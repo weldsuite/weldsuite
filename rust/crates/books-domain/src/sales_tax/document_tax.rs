@@ -21,15 +21,13 @@ use weldsuite_db::{Keyring, PgPool, orm};
 use weldsuite_ports::OutboundHttp;
 use weldsuite_schema::tenant::{entities, invoice_items, invoices, parties, products};
 
-use super::engine::{Engine, EngineConfig, create_engine};
+use super::engine::Engine;
 use super::errors::{DocumentError, EngineError, SalesTaxError, address_required};
-use super::load::{
-    LoadError, LoadOptions, load_customer_certificates, load_manual_data, load_sales_tax_context,
-};
+use super::load::{LoadError, LoadOptions, load_customer_certificates, load_sales_tax_context};
 use super::rounding::round_half_up;
 use super::sourcing::{pick_ship_to, state_code_of, zip5_of};
 pub use super::tax_codes::DEFAULT_WELD_TAX_CODE;
-use super::tax_codes::{is_avalara_tax_code, is_stripe_tax_code, is_weld_tax_code};
+use super::tax_codes::{is_avalara_tax_code, is_weld_tax_code};
 use super::to_tax_lines::{
     TaxLineContext, line_gross, reverse_result_for_credit_memo, sales_tax_result_to_breakdown,
 };
@@ -427,8 +425,7 @@ fn usable_tax_code(value: Option<&str>) -> Option<String> {
     if code.is_empty() {
         return None;
     }
-    (is_weld_tax_code(code) || is_stripe_tax_code(code) || is_avalara_tax_code(code))
-        .then(|| code.to_owned())
+    (is_weld_tax_code(code) || is_avalara_tax_code(code)).then(|| code.to_owned())
 }
 
 /// A product's tax fields.
@@ -550,23 +547,13 @@ fn load_options(runtime: Option<&Runtime>) -> LoadOptions<'_> {
     }
 }
 
-/// `loadEngine(db, entityId, runtime, purpose)`: the entity's engine, or for
-/// use tax under Stripe (which can't compute it) the manual engine's own data.
+/// `loadEngine(db, entityId, runtime)`: the entity's engine.
 async fn load_engine(
     db: &PgPool,
     entity_id: &str,
     runtime: Option<&Runtime>,
-    use_tax: bool,
 ) -> Result<EngineContext, TaxError> {
     let ctx = load_sales_tax_context(db, entity_id, load_options(runtime)).await?;
-    if use_tax && ctx.engine_id == "stripe_tax" {
-        let data = load_manual_data(db, entity_id).await?;
-        return Ok(EngineContext {
-            engine: create_engine(EngineConfig::Manual(Some(data)), None)?,
-            engine_id: "manual",
-            registrations: ctx.registrations,
-        });
-    }
     Ok(EngineContext {
         engine: ctx.engine,
         engine_id: ctx.engine_id,
@@ -808,7 +795,7 @@ async fn calculate_sale(
     items: &[TaxItem],
     runtime: Option<&Runtime>,
 ) -> Result<Calculation, TaxError> {
-    let ctx = load_engine(db, &entity.id, runtime, false).await?;
+    let ctx = load_engine(db, &entity.id, runtime).await?;
     let bundle = build_request(db, entity, doc, items, &ctx.registrations, false).await?;
     let result = ctx.engine.calculate(&bundle.request).await?;
     let rows = sales_tax_result_to_breakdown(
@@ -1148,7 +1135,7 @@ pub struct UseTaxAccrual {
 
 /// `accrueUseTax(db, entity, doc, items, lineNets, runtime)`: use tax on the
 /// bill lines marked "accrue use tax", at the delivery address, through the
-/// entity's engine (Stripe entities use their manual rates). Zero use tax
+/// entity's engine. Zero use tax
 /// where no rate is configured is an error: a line marked for accrual never
 /// silently accrues nothing. `None` when nothing accrues.
 #[allow(clippy::implicit_hasher)]
@@ -1169,7 +1156,7 @@ pub async fn accrue_use_tax(
     if accrued.is_empty() {
         return Ok(None);
     }
-    let ctx = load_engine(db, &entity.id, runtime, true).await?;
+    let ctx = load_engine(db, &entity.id, runtime).await?;
     let sized: Vec<TaxItem> = accrued
         .iter()
         .map(|i| TaxItem {
@@ -1188,14 +1175,9 @@ pub async fn accrue_use_tax(
     let bundle = build_request(db, entity, &bill, &sized, &ctx.registrations, true).await?;
     let result = ctx.engine.calculate(&bundle.request).await?;
     if result.total_tax == 0.0 && result.warnings.iter().any(|w| w == "rates_not_configured") {
-        let stripe = ctx.engine_id == "manual" && entity_uses_stripe(db, &entity.id).await?;
         return Err(DocumentError::new(
             "TAX_RATES_NOT_CONFIGURED",
-            if stripe {
-                "Stripe Tax calculates sales tax only. To accrue use tax, add the state's jurisdictions and rates under Sales tax, or switch the engine to Avalara."
-            } else {
-                "No sales tax rates are set up for the delivery state, so use tax cannot be accrued. Add its jurisdictions and rates under Sales tax first."
-            },
+            "No sales tax rates are set up for the delivery state, so use tax cannot be accrued. Add its jurisdictions and rates under Sales tax first.",
         )
         .into());
     }
@@ -1220,17 +1202,6 @@ pub async fn accrue_use_tax(
     }))
 }
 
-async fn entity_uses_stripe(db: &PgPool, entity_id: &str) -> Result<bool, DbErr> {
-    let engine: Option<Option<String>> = entities::Entity::find()
-        .select_only()
-        .column(entities::Column::SalesTaxEngine)
-        .filter(entities::Column::Id.eq(entity_id))
-        .into_tuple()
-        .one(&orm(db))
-        .await?;
-    Ok(engine.flatten().as_deref() == Some("stripe_tax"))
-}
-
 /// `buildStoredRequest(db, entity, doc, items, runtime)`: the request the
 /// engine got for a stored document, for `commit` (provider engines record
 /// the finalized document).
@@ -1241,7 +1212,7 @@ pub async fn build_stored_request(
     items: &[TaxItem],
     runtime: Option<&Runtime>,
 ) -> Result<(SalesTaxRequest, EngineContext), TaxError> {
-    let ctx = load_engine(db, &entity.id, runtime, false).await?;
+    let ctx = load_engine(db, &entity.id, runtime).await?;
     let bundle = build_request(db, entity, doc, items, &ctx.registrations, false).await?;
     Ok((bundle.request, ctx))
 }

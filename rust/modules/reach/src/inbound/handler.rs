@@ -1,10 +1,9 @@
 //! `email/handler.ts`: replies, auto-replies and bounces of WeldReach
 //! mailboxes, on the Kubernetes editions.
 //!
-//! Each Mailpool mailbox forwards its incoming mail to
-//! `reply+<inboundToken>@<REACH_INBOUND_DOMAIN>`. On Global, Cloudflare Email
-//! Routing delivers it to reach-api's `email()`; here Haraka is the MX of
-//! that domain (MAIL-010): its RCPT check accepts the address while master
+//! Each mailbox forwards its incoming mail to
+//! `reply+<inboundToken>@<REACH_INBOUND_DOMAIN>`. Haraka is the MX of that
+//! domain (MAIL-010): its RCPT check accepts the address while master
 //! `reach_routes` holds an active `inbound_token` route for the token
 //! ([`accepts_recipient`]), and `weldsuite consume`'s `mail-inbound`
 //! subscriber hands the spooled message to [`ReachInbound::process`] before

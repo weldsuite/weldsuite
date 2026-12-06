@@ -9,6 +9,8 @@ const state = vi.hoisted(() => ({
   issue: { isLoading: false, data: undefined as unknown },
   pullRequest: { isLoading: false, data: undefined as unknown },
   release: { isLoading: false, data: undefined as unknown },
+  finding: { isLoading: false, data: undefined as unknown },
+  flag: true,
   approve: vi.fn(),
   snooze: vi.fn(),
 }));
@@ -18,6 +20,8 @@ vi.mock('@/lib/i18n/provider', async () => {
   return { useI18n: () => ({ t: english, language: 'en' }) };
 });
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: (key: string) => state.can[key] === true }));
+vi.mock('@/hooks/queries/use-feature-flags-queries', () => ({ useFeatureFlag: () => state.flag }));
+vi.mock('@/hooks/queries/use-merge-security-queries', () => ({ useMergeFinding: () => state.finding }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@weldsuite/api-client', () => ({ isApiError: (err: unknown) => (err as { isApi?: boolean })?.isApi === true }));
 vi.mock('@/hooks/queries/use-weldmerge-queries', () => ({
@@ -47,6 +51,12 @@ beforeEach(() => {
     'merge_pull_requests:read': true,
     'merge_pull_requests:review': true,
     'merge_releases:read': true,
+    'merge_security:read': true,
+  };
+  state.flag = true;
+  state.finding = {
+    isLoading: false,
+    data: { id: 'mfd_1', title: 'Prototype pollution in lodash', severity: 'critical', repository: { fullName: 'acme/api' } },
   };
   state.issue = { isLoading: false, data: makeIssue() };
   state.pullRequest = { isLoading: false, data: makePullRequest() };
@@ -117,6 +127,24 @@ describe('MessageWeldMergeCard', () => {
     render(<MessageWeldMergeCard message={message({ kind: 'release_shipped', releaseId: 'mrl_1' })} />);
     expect(screen.getByText('Spring release v1.4.0')).toBeTruthy();
     expect(screen.getByRole('link', { name: en.weldmerge.across.chat.open }).getAttribute('href')).toBe('/weldmerge/releases/mrl_1');
+  });
+
+  it('shows a vulnerability that opens the finding', () => {
+    render(<MessageWeldMergeCard message={message({ kind: 'vulnerability_found', findingId: 'mfd_1', repositoryId: 'mrp_1' })} />);
+    expect(screen.getByText('Prototype pollution in lodash')).toBeTruthy();
+    expect(screen.getByText('acme/api')).toBeTruthy();
+    expect(screen.getByRole('link', { name: en.weldmerge.across.chat.open }).getAttribute('href')).toBe('/weldmerge/security/findings/mfd_1');
+  });
+
+  it('hides a vulnerability from a viewer without security access or while the feature is off', () => {
+    state.can['merge_security:read'] = false;
+    const first = render(<MessageWeldMergeCard message={message({ kind: 'vulnerability_found', findingId: 'mfd_1' })} />);
+    expect(first.container.firstChild).toBeNull();
+    first.unmount();
+    state.can['merge_security:read'] = true;
+    state.flag = false;
+    const second = render(<MessageWeldMergeCard message={message({ kind: 'vulnerability_found', findingId: 'mfd_1' })} />);
+    expect(second.container.firstChild).toBeNull();
   });
 
   it('links the daily digest to the inbox', () => {

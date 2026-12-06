@@ -73,21 +73,15 @@ scheduled jobs. It serves every module:
   (`/api/products/:id/variants`, SKUs and barcodes unique among live products
   and variants) and `/api/categories` (the tree, manual members, automated
   members evaluated on read) are Rust only
-- **ads** (WeldAds: Meta connections, ad accounts and campaigns, synced
-  with Meta's Marketing API through the outbound HTTP port; the shared sync
-  code is `crates/ads-domain`, for connect-api's integration endpoints
-  when they are ported)
+- **ads** (WeldAds: ad platform connections, listed and disconnected, their
+  ad accounts and the campaigns on them, created and edited in WeldSuite)
 - **social** (WeldSocial: accounts, posts, campaigns, media, approvals, team,
-  settings and analytics, publishing through PostPeer's API with the
-  prepaid-credit metering, and PostPeer's delivery webhook at
-  `/public/social/postpeer/webhook`; the publishing service is
-  `crates/social-domain`, for external-api and mcp-server when they are
-  ported)
+  settings and analytics: a planner, nothing is sent to the networks)
 - **data** (WeldData: the Lemlist lead database search with its cache,
   lists and saved leads, converting leads into CRM people and companies and
   onto CRM lists, enrichment columns and cells, the enrich field definitions
   and enrichment views; a column run is the `data.welddata-enrich` job,
-  the `WELDDATA_ENRICH` Workflow: Findymail or Prospeo for emails through
+  the `WELDDATA_ENRICH` Workflow: Findymail for emails through
   the outbound HTTP port, the company's own website for phone numbers, read
   on public addresses only, and the AI action stubbed as on Global)
 - **hr** (WeldHR: the employee directory, departments, client assignments,
@@ -131,8 +125,8 @@ scheduled jobs. It serves every module:
   from the master `domain_pricing`, the registrar toggles, sync, auth codes,
   registration polling and incoming transfers on Realtime Register (and the
   legacy Cloudflare Registrar for its rows), external domains and their
-  ownership check over DNS over HTTPS, DNS zones and records on Cloudflare's
-  API (behind the `DnsHost` port, so another DNS host can be plugged in),
+  ownership check over DNS over HTTPS, DNS zones and records on Hetzner's
+  Cloud DNS (behind the `DnsHost` port),
   email forwards and Realtime Register's process webhook at
   `/public/webhooks/realtime-register`; the WeldReach guards read the tenant's
   `reach_domains`. Buying and renewing a domain is a Stripe charge, so the
@@ -156,22 +150,19 @@ scheduled jobs. It serves every module:
   the recording-copy and backfill Workflows (the routes answer as the worker
   without the binding does), and the recordings bucket, so there is nothing
   to transcribe yet; see `meet-transcription` and `meet-recordings` below)
-- **reach** (WeldReach, cold-email outreach: access, settings, domains
-  connected to Mailpool through its Cloudflare integration with the DNS
-  guards over DNS-over-HTTPS, mailboxes provisioned at Mailpool and entered
-  in the warmup pool, prospects and their imports, lists, campaigns,
-  suppressions, the overview, the reply inbox with answers sent from the
-  customer's own mailbox over SMTP (lettre), the CRM hand-off, and
-  Mailpool's webhook at `/public/reach/webhooks/mailpool`, all behind the
-  `weldreach` app-access gate; the shared logic is `crates/reach-domain`.
+- **reach** (WeldReach, cold-email outreach: access, settings, the
+  connected domains and mailboxes (listed, read, updated and deleted; there
+  is no mailbox provider to create them at), prospects and their imports,
+  lists, campaigns, suppressions, the overview, the reply inbox with answers
+  sent from the customer's own mailbox over SMTP (lettre), and the CRM
+  hand-off, all behind the `weldreach` app-access gate; the shared logic is `crates/reach-domain`.
   The inbox subscription is Global's billing-worker (Stripe); here billing
   is off, as for bank connections: mailboxes are provisioned unbilled,
   `GET /billing` is `null` and `POST /billing/setup` answers 409
   `BILLING_OFF` (the platform leaves out the payment step). The send engine
   runs as `weldsuite cron reach-send-sweep` and the `reach-send`
   subscriber of `weldsuite consume` (NATS stream `REACH_SEND`; without
-  NATS the cron sends itself), with the hourly `reach-warmup-sweep` and the
-  daily `reach-slot-reconciliation`. Replies, auto-replies and bounces
+  NATS the cron sends itself), with the hourly `reach-warmup-sweep`. Replies, auto-replies and bounces
   (reach-api's `email()` handler, Cloudflare Email Routing on Global) come
   in through Haraka: see "Inbound mail" below. The AI label of a reply is
   not available (no AI port, as for mail AI): a reply that answers a
@@ -199,10 +190,9 @@ scheduled jobs. It serves every module:
   invoices); purchases (bills, accounting contacts, documents, W-9 requests
   and `/public/w9`, payment runs with NACHA, checks and Positive Pay);
   banking (accounts, transactions, deposits, reconciliation and its rules,
-  bank feeds on Plaid, Stripe Financial Connections, Ponto over mTLS and
-  Enable Banking); US sales tax (settings, agencies, jurisdictions, rules,
+  bank feeds on Ponto over mTLS and Enable Banking); US sales tax (settings, agencies, jurisdictions, rules,
   zones, exemption certificates, reports, nexus, returns and the tax
-  calendar, on the manual engine, Stripe Tax and Avalara); reports and US
+  calendar, on the manual engine and Avalara); reports and US
   compliance (financial reports, dashboard, XAF export, payroll imports and
   Gusto, fixed assets and depreciation, Form 1099 and its filings); VAT, GST
   and Brazil (VAT returns, ICP declarations, the GST worksheet, br-tax, NF-e
@@ -300,9 +290,9 @@ scheduled jobs. It serves every module:
   integration routes are core functionality in `modules/core-integrations`:
   workflow integrations, outbound webhooks, the GitHub connection, the CRM
   and ad integrations, and the store and accounting connectors (WooCommerce,
-  Shopify, Picqer, Moneybird, Stripe): connecting (API keys, WooCommerce's
+  Shopify, Picqer, Moneybird, Odoo): connecting (API keys, WooCommerce's
   app authorisation with its public callback
-  `POST /webhooks/woocommerce/auth`, the Moneybird and Stripe OAuth flows),
+  `POST /webhooks/woocommerce/auth`, the Moneybird OAuth flow),
   the sync engine with its mappers and ingest (`crates/connect-domain`),
   provider webhook registration and ingest, and the WeldBooks to Moneybird
   push. Not ported: AI workflow generation and AI steps (`weldconnect-ai`)
@@ -337,9 +327,7 @@ have no module id; `modules/integrations` serves their parts that are ported at 
 workers' own paths beside `/api` (point a provider, or an `integration-webhooks.<domain>`
 ingress host, at the server), with conformance suites named `integrations: …`:
 
-- **bank feeds**: `POST /webhooks/bank-feeds/:provider` (Stripe Financial Connections'
-  HMAC with `STRIPE_FC_WEBHOOK_SECRET`, Plaid's ES256 token with its key fetched from
-  Plaid and cached; Ponto's RS512 token with `PONTO_APPLICATION_ID`, its key fetched from
+- **bank feeds**: `POST /webhooks/bank-feeds/:provider` (Ponto's RS512 token with `PONTO_APPLICATION_ID`, its key fetched from
   Ibanity's webhooks API over the Ponto mTLS certificate and cached, the events keyed by
   the Ponto organization a link indexes; Enable Banking, and Ponto without the id, are
   polled, so refused), forwarding to
@@ -378,11 +366,6 @@ ingress host, at the server), with conformance suites named `integrations: …`:
   deliver to `APP_API_PUBLIC_URL` (this server) when it is set: WeldConnect registers
   Attio's webhook and Google's watch channels there instead of Global's
   integration-webhook hosts
-- **WeldAds**: Meta's `GET`/`POST /webhooks/meta/ads` (the subscription handshake with
-  `FACEBOOK_WEBHOOK_VERIFY_TOKEN`; changes signed with `FACEBOOK_APP_SECRET`, each handed
-  to WeldConnect's internal `/api/integrations/ad-events` for the account's `adsconn:` KV
-  entry) and `weldsuite cron ad-sync` (the master `ad_sync_index` rows that are due,
-  synced through WeldConnect's internal ad-connection sync)
 - **WeldConnect's integration triggers**: `POST /integration-webhook/slack` (Slack's app
   URL, `SLACK_SIGNING_SECRET`, the team's `slack_team:` KV entry),
   `/integration-webhook/twilio/:id` and `/github/:id` (the connection's own secret), each
@@ -396,9 +379,8 @@ ingress host, at the server), with conformance suites named `integrations: …`:
   `tests/fixtures/poll_jobs.json`
 - **WeldConnect's connectors**: `POST /webhooks/connectors/:connectionId` (a store's or
   Moneybird's webhook, handed with its signature headers to WeldConnect's internal
-  `connector-event` route for the workspace of the `connconn:` KV entry) and
-  `POST /webhooks/stripe-connect` (`STRIPE_CONNECT_WEBHOOK_SECRET`; each connection of the
-  event's account, `stripeacct:`); `weldsuite cron connector-catchup`, where Global keeps
+  `connector-event` route for the workspace of the `connconn:` KV entry);
+  `weldsuite cron connector-catchup`, where Global keeps
   one D1 `connector_sync_index` row per connection with a copy of its credentials: the
   master `workspace_due_index` (kind `connector_catchup`, marked by every sync a person or
   a connect flow starts) says which workspaces to open, the tenant's connections say what
@@ -655,9 +637,8 @@ rust/
                         helpdesk widget API, at /public/helpdesk-widget), modules/stash (the WMS),
                         modules/commerce (WeldCommerce, Rust only: the catalogue, `/api/products`
                         included; tools/tables.mts writes its table descriptors),
-                        modules/ads (with
-                        crates/ads-domain: Meta's API, the campaign sync, the ad sync index),
-                        modules/social (with crates/social-domain: PostPeer publishing, credits),
+                        modules/ads (WeldAds),
+                        modules/social (WeldSocial, the planner),
                         modules/data (WeldData, and the welddata-enrich job),
                         modules/reach (WeldReach, with crates/reach-domain: campaigns, prospects,
                         the inbox, the send window, the warmup pool and network, MIME),
@@ -668,8 +649,8 @@ rust/
                         GitHub App and CRM receivers, the GitHub and CRM sync jobs, the bank
                         feed and CRM due sweeps;
                         tests/fixtures: what the integration workers did, frozen),
-                        modules/host (WeldHost: Realtime Register, Cloudflare's zones and
-                        registrar, DNS over HTTPS, the Realtime Register webhook),
+                        modules/host (WeldHost: Realtime Register, Hetzner's DNS zones,
+                        the legacy Cloudflare Registrar, DNS over HTTPS, the Realtime Register webhook),
                         modules/meet (WeldMeet, with crates/video-rooms: RealtimeKit and LiveKit
                         rooms, and LiveKit's webhook verification),
                         modules/panel (WeldPanel: projects and their secret keys, the registry
@@ -1219,8 +1200,8 @@ import that is due: desk-api's sweep on Global, core-objects' code here),
 `reach-send-sweep` every minute (WeldReach's sends: queued
 on NATS for `weldsuite consume`'s `reach-send` with `REACH_SEND_QUEUE=nats`,
 which the chart sets with `consume.enabled`, else sent by the job itself),
-`reach-warmup-sweep` hourly and `reach-slot-reconciliation` daily (WeldReach's
-warmup progress and Mailpool slots), `reach-warmup-dispatch` every minute,
+`reach-warmup-sweep` hourly (WeldReach's warmup progress),
+`reach-warmup-dispatch` every minute,
 `reach-warmup-plan` every 30 minutes and `reach-warmup-daily` at 02:30 UTC
 (WeldReach's warmup network; the dispatch queues on NATS for
 `weldsuite consume`'s `reach-warmup-send` and `reach-warmup-engage` with
@@ -1235,7 +1216,10 @@ scheduled runs, started on Restate; skipped without `RESTATE_INGRESS_URL`) and
 books is not served), `connector-catchup` every 15 minutes and `moneybird-push`
 every 5 (WeldConnect's connectors; nothing while connect is not served), and
 `merge-digest-sweep` hourly (WeldMerge's daily WeldChat digests over the `merge_digest`
-due index; nothing while merge is not served), `mail-outbound-ledgers` every 5
+due index; nothing while merge is not served), `merge-security-sweep` hourly at :20
+(WeldMerge security scanning's rematches and rescans over the `merge_security` due
+index; nothing while merge is not served or scanning is not configured),
+`mail-outbound-ledgers` every 5
 minutes (WeldMail's outbound ledgers' alarms; skipped without `VALKEY_URL`),
 `panel-usage` every 5 minutes (WeldPanel's events and recordings the collector
 counted in Valkey, settled into `panel_usage_monthly` with the overage charged
@@ -1274,24 +1258,23 @@ log none.
 | `OIDC_WORKSPACE_SOURCE` | `claim` (default; `header` with `IDENTITY_PROVIDER=weldid` or `oidc`, which refuse `claim`): the workspace is the token's `OIDC_ORG_CLAIM`. `header`: membership mode (self-hosted plan E1): the provider only authenticates, every request names its workspace in `X-Weld-Workspace` (`workspaces.id`, its slug or its organization id), and the user must be an active member in the master `user_workspaces` (`crates/db/src/membership.rs`; no header: `ORG_REQUIRED`, not a member: 403). The realtime gateway's sockets, which a browser can't give headers, name it in `?workspace=` and are checked alike (`crates/realtime`). `/config.json` then sends provider-neutral scopes, `audienceScope`, `organizationScope` and `orgClaim` `null` (unless the next row's settings say otherwise), and `workspaceSource: "header"`; `GET /api/workspaces` needs no workspace and names each by `workspaces.id` |
 | `OIDC_SCOPES`, `OIDC_AUDIENCE_SCOPE`, `OIDC_ORGANIZATION_SCOPE`, `OIDC_ACCOUNT_URL` | what `/config.json` tells the platform, the mobile apps and the desktop app to ask for (self-hosted plan E2, `public_auth.rs`); unset, the mode's defaults above. `OIDC_SCOPES`: every scope, space or comma separated, `openid` among them (default `openid profile email offline_access`, plus Zitadel's roles scope in claim mode). `OIDC_AUDIENCE_SCOPE`: the scope that puts the API in the access token's `aud`, `{audience}` standing for `OIDC_AUDIENCE`'s first value (Microsoft Entra ID: `api://{audience}/access_as_user`), or `none`. `OIDC_ORGANIZATION_SCOPE`: claim mode only, with `{orgId}` for the workspace's organization, or `none`. `OIDC_ACCOUNT_URL`: where people manage their account at the provider, linked from the platform (default: WeldID's `{OIDC_ISSUER}/account`, else none). Settings that can't work stop the start |
 | `OIDC_SIGN_IN`, `ZITADEL_LOGIN_TOKEN`, `PLATFORM_URL` | `platform`: the platform shows its own sign-in screens (the ones Global shows) and the server is Zitadel's login client behind them at `/api/sign-in` (`modules/core-signin`, ADR SEC-016); `/config.json` then says `auth.signIn: "platform"`. Needs `ZITADEL_*`, and a service user with the `IAM_LOGIN_CLIENT` role: `ZITADEL_LOGIN_TOKEN`, else `ZITADEL_SERVICE_TOKEN`. `PLATFORM_URL` is where the links in its emails open the platform (unset: Zitadel's own pages). Invitations are accepted there too, on `/invite` at `PUBLIC_APP_URL` (`/api/sign-in/invitation/accept`). Attempts are counted in Valkey (`VALKEY_URL`; unset: per process). Unset or `provider`: the provider's own pages, and no `/api/sign-in` |
-| `DATABASE_ENCRYPTION_KEY`, `DATABASE_ENCRYPTION_KEY_V2` | open encrypted `workspaces.database_url`; seal and open WeldAds' Meta tokens (`encryptField`); seal and open WeldConnect's store connection credentials; seal and open WeldBooks' stored credentials, tax ids and bank account numbers |
+| `DATABASE_ENCRYPTION_KEY`, `DATABASE_ENCRYPTION_KEY_V2` | open encrypted `workspaces.database_url`; seal and open WeldConnect's store connection credentials; seal and open WeldBooks' stored credentials, tax ids and bank account numbers |
 | `MOLLIE_API_KEY`, `MOLLIE_WEBHOOK_URL`, `MOLLIE_REDIRECT_URL`, `MOLLIE_API_URL` | Buying credits (the `credit-top-up` feature; unset key: unavailable, and `POST /api/credits/checkout` answers as without billing-worker): Mollie's API key, where Mollie posts payment changes (default `<PUBLIC_API_URL>/api/webhooks/mollie`, else `APP_API_PUBLIC_URL`, `PUBLIC_URL`), where a checkout returns when the client names no address (default `<PUBLIC_APP_URL>/settings/billing?credits=success`, else `PUBLIC_URL`), and the API's base URL (tests). A key without a webhook or return address stops the start. A top-up buys 1,000 to 1,000,000 credits at €0.01 each before VAT (ADR BILL-016; `credit_packages` is no longer read); pending checkouts are kept a week in Valkey (or this process) for the return page |
 | `MOLLIE_CONNECT_CLIENT_ID`, `MOLLIE_CONNECT_CLIENT_SECRET`, `INTERNAL_API_SECRET` | WeldCommerce taking payments into each workspace's own Mollie account (ADR COM-013): the Mollie Connect app (both or neither; without it a workspace connects with its own API key and `oauthAvailable` is false), and the key that signs the OAuth `state` (`INTERNAL_API_SECRET`). The OAuth callback is `<CONNECTOR_WEBHOOK_BASE_URL, else WEBHOOK_BASE_URL, else PUBLIC_URL>/api/commerce-payments/connection/mollie/callback`, Mollie's webhook `<same>/webhooks/commerce/mollie/<connection id>`, and the merchant returns to `PUBLIC_APP_URL` (else the same). Stored tokens and keys are sealed with `DATABASE_ENCRYPTION_KEY` |
 | `TELNYX_API_KEY`, `TELNYX_CONNECTION_ID`, `TELNYX_SIP_CONNECTION_ID`, `TELNYX_PUBLIC_KEY` | WeldCall: Telnyx's API key (unset: the phone service is not activated), the Call Control connection numbers are synced from and the WebRTC credential connection, and the account's Ed25519 public key `/public/webhooks/telnyx` checks every webhook with (unset: every webhook is refused, 401). The voice agent's tool tokens are signed with the API key |
 | `APP_API_PUBLIC_URL` | WeldDesk, WeldCall and WeldConnect: this server's public base URL, for the URLs a third party calls back on (OAuth redirects, the voice agent's `lookup_crm` tool, the CRM providers' webhooks and Google Calendar watch channels); by `ENVIRONMENT` otherwise |
-| `PLATFORM_URL`, `BOOKS_API_URL`, `BANK_FEED_PROVIDERS`, `BANK_FEED_WEBHOOK_URL`, `PLAID_CLIENT_ID`/`_SECRET`/`_ENV`/`_COUNTRY_CODES`/`_REDIRECT_URI`, `STRIPE_FC_SECRET_KEY`/`_API_VERSION`, `PONTO_CLIENT_ID`/`_CLIENT_SECRET`/`_ENV`/`_APPLICATION_ID`, `PONTO_MTLS_CERT`/`_KEY`, `PONTO_SIGNATURE_CERT_ID`, `PONTO_SIGNATURE_KEY`, `ENABLE_BANKING_APP_ID`/`_PRIVATE_KEY`, `FIELD_ENCRYPTION_AAD_WRITES` | WeldBooks: the platform origin for W-9 links, this API's public URL for Focus NFe's webhook, the bank feed providers on offer and their webhook URL, each provider's credentials (Ponto's mTLS client certificate and key as PEM, `PONTO_ENV=sandbox` for a sandbox application, whose people authorize on the sandbox's own page, `PONTO_APPLICATION_ID` (the application's id in Isabel's developer portal) to turn on Ponto's webhooks, which then poll each connection once a day instead of every six hours, and optionally the signature certificate's id from Isabel's developer portal and its unencrypted private key as PEM, which then sign every Ponto request; Ponto requires signatures for payments only; Ponto's "sync now" sends the member's address, the `X-Forwarded-For` entry `TRUSTED_PROXIES` from the right, as Ponto API v2 requires, and waits up to 15 seconds for Ponto's synchronizations, while `bank-feed-due` only reads what Ponto's own four daily syncs fetched), and the field-encryption AAD switch the workers share. Starting a bank link asks for a second factor verified in the last 10 minutes only with Clerk sign-in; with `AUTH_PROVIDER=oidc` that step-up is off for now, as Zitadel's access tokens carry no `auth_time` or `amr` and the platform has no OIDC step-up yet. Stripe Tax, Avalara, Gusto and Focus NFe use the credentials a workspace stores (sealed with `DATABASE_ENCRYPTION_KEY`). The daily `books-sweep` keeps the tax reminders' markers in Valkey: without `VALKEY_URL` it sends none |
+| `PLATFORM_URL`, `BOOKS_API_URL`, `BANK_FEED_PROVIDERS`, `PONTO_CLIENT_ID`/`_CLIENT_SECRET`/`_ENV`/`_APPLICATION_ID`, `PONTO_MTLS_CERT`/`_KEY`, `PONTO_SIGNATURE_CERT_ID`, `PONTO_SIGNATURE_KEY`, `ENABLE_BANKING_APP_ID`/`_PRIVATE_KEY`, `FIELD_ENCRYPTION_AAD_WRITES` | WeldBooks: the platform origin for W-9 links, this API's public URL for Focus NFe's webhook, the bank feed providers on offer, each provider's credentials (Ponto's mTLS client certificate and key as PEM, `PONTO_ENV=sandbox` for a sandbox application, whose people authorize on the sandbox's own page, `PONTO_APPLICATION_ID` (the application's id in Isabel's developer portal) to turn on Ponto's webhooks, which then poll each connection once a day instead of every six hours, and optionally the signature certificate's id from Isabel's developer portal and its unencrypted private key as PEM, which then sign every Ponto request; Ponto requires signatures for payments only; Ponto's "sync now" sends the member's address, the `X-Forwarded-For` entry `TRUSTED_PROXIES` from the right, as Ponto API v2 requires, and waits up to 15 seconds for Ponto's synchronizations, while `bank-feed-due` only reads what Ponto's own four daily syncs fetched), and the field-encryption AAD switch the workers share. Starting a bank link asks for a second factor verified in the last 10 minutes only with Clerk sign-in; with `AUTH_PROVIDER=oidc` that step-up is off for now, as Zitadel's access tokens carry no `auth_time` or `amr` and the platform has no OIDC step-up yet. Avalara, Gusto and Focus NFe use the credentials a workspace stores (sealed with `DATABASE_ENCRYPTION_KEY`). The daily `books-sweep` keeps the tax reminders' markers in Valkey: without `VALKEY_URL` it sends none |
 | `DIGIPOORT_MODE`, `DIGIPOORT_AANLEVER_URL`, `DIGIPOORT_STATUS_URL`, `DIGIPOORT_CERT`, `DIGIPOORT_KEY`, `DIGIPOORT_CA` | WeldBooks' filing through Logius Digipoort (`crates/digipoort`): the BTW-aangifte and the Opgaaf ICP (Belastingdienst) and the jaarrekening (KvK), signed (WS-Security, RSA-SHA256) and sent over mutual TLS with the install's one PKIoverheid services server certificate, as the intermediary for every workspace. `DIGIPOORT_MODE` is `preprod` or `production`; unset or `simulated` keeps the worker's simulated submission and lists `vat-digipoort` and `kvk-digipoort` in `/config.json`. With a mode set, the two endpoints (the environment's aanleverservice and statusinformatieservice 1.2, from Logius' Aansluit Suite), the certificate chain and its unencrypted key (PEM) are required, and a start without them, or with a key that doesn't load, is refused. `DIGIPOORT_CA` adds the PKIoverheid roots Digipoort's server certificate chains to (Staat der Nederlanden Private Root CA – G1). `weldsuite cron digipoort-status` reads the open deliveries' statuses. Not yet tried against Logius: run the Aansluit Suite dialogues and a pre-production delivery per message type before production (`crates/digipoort/src/profile.rs` names the values to check) |
-| `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET` | WeldAds: the Meta app ad connections authorize (unset: connecting answers 500 `Facebook OAuth is not configured`); the OAuth callback page is on `PUBLIC_APP_URL` (default `https://app.weldsuite.org`). The OAuth state lives in Valkey, or in this process without it |
-| `POSTPEER_API_KEY`, `POSTPEER_BASE_URL`, `POSTPEER_APP_IDS`, `POSTPEER_WEBHOOK_SECRET` | WeldSocial: PostPeer's API key (unset: connecting and publishing answer 400 `Social publishing is not configured`), its base URL (default `https://api.postpeer.dev/v1`), the BYOK OAuth apps as a JSON object of platform → app id, and the secret PostPeer signs its delivery webhooks with (unset: every delivery is refused). Publishing charges the workspace's prepaid credits (2 per platform) |
 | `GITHUB_APP_ID`, `GITHUB_APP_SLUG`, `GITHUB_APP_PRIVATE_KEY`, `CONNECT_API_URL` | WeldConnect: the GitHub App (WeldFlow's repositories and Projects, the workflow GitHub integration; unset: those routes answer 500 `GitHub App is not configured`) and the public origin of the workflow webhook URLs (default by `ENVIRONMENT`). The install state is signed with `INTERNAL_API_SECRET`; the install callback lands on `PUBLIC_APP_URL`. `SLACK_CLIENT_ID`/`SLACK_CLIENT_SECRET` and `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`: the workflow integrations' OAuth apps |
 | `TELNYX_API_KEY` | WeldConnect: the `send_sms` step's Telnyx key (unset: the step fails `TELNYX_API_KEY not configured`). `send_email` steps go out through the customer-mail relay (`MAIL_SMTP_URL`) and the outbound guard, from one of the workspace's mailboxes; `INTERNAL_API_SECRET` is the bearer of `/api/internal/workflow-actions/*` (the engine runs those actions in the process) |
 | `LEMLIST_API_KEY` | WeldData: the shared Lemlist key for the lead database (unset: searches and the filter catalog answer 500 `Lead database is not configured`). Search pages and the catalog are cached in Valkey when it is set |
-| `MAILPOOL_API_KEY`, `MAILPOOL_API_URL`, `MAILPOOL_WEBHOOK_SECRET`, `WELDREACH_WARMUP_KEY`, `REACH_INBOUND_DOMAIN` | WeldReach: the Mailpool account mailboxes and domains are provisioned on (unset: those routes answer 503 `SERVICE_UNAVAILABLE`), its API base (default `https://app.mailpool.io/v1/api`), the secret its webhooks are signed with (unset: 503), the key the warmup pool seals mailbox logins with (the workers' value; unset: a mailbox create answers 503 `WARMUP_NOT_CONFIGURED`, and the warmup jobs cannot open any login, so they park the mailboxes they touch with `credentials_unavailable`), and the domain Mailpool forwards replies to (`reply+<token>@…`; unset: 503 `INBOUND_NOT_CONFIGURED`, and no replies are taken in: `serve`'s RCPT check and `consume` read it too) |
+| `WELDREACH_WARMUP_KEY`, `REACH_INBOUND_DOMAIN` | WeldReach: the key the warmup pool seals mailbox logins with (the workers' value; unset: the warmup jobs cannot open any login, so they park the mailboxes they touch with `credentials_unavailable`), and the domain mailboxes forward replies to (`reply+<token>@…`; unset: no replies are taken in: `serve`'s RCPT check and `consume` read it) |
 | `REACH_SEND_QUEUE` | `nats`: `weldsuite cron reach-send-sweep` queues each workspace with outreach due on NATS for the `reach-send` subscriber of `weldsuite consume` (the chart sets it with `consume.enabled`); unset: the job sends itself |
 | `REACH_WARMUP_QUEUE` | `nats`: `weldsuite cron reach-warmup-dispatch` queues the warmup mail due to be sent or engaged on NATS (`REACH_WARMUP`) for the `reach-warmup-send` and `reach-warmup-engage` subscribers of `weldsuite consume` (the chart sets it with `consume.enabled`); unset: the job sends and engages itself |
-| `FINDYMAIL_API_KEY`, `PROSPEO_API_KEY` | WeldData: the email finder's providers, read by the `data.welddata-enrich` job (unset: the cells of that provider fail with `… is not configured`) |
+| `FINDYMAIL_API_KEY` | WeldData: the email finder's provider, read by the `data.welddata-enrich` job (unset: email-finder cells fail with `Findymail is not configured`) |
 | `REALTIME_REGISTER_API_KEY`, `REALTIME_REGISTER_CUSTOMER`, `REALTIME_REGISTER_OTE`, `REALTIME_REGISTER_ADAC_API_KEY`, `REALTIME_REGISTER_ADAC_TLD_SET_TOKEN`, `REALTIME_REGISTER_CONTACT_ADMIN`/`_TECH`/`_BILLING`, `REALTIME_REGISTER_WEBHOOK_SECRET` | WeldHost: Realtime Register's API key and customer handle (unset: search, availability, transfers and the registrar toggles answer as the worker does without them), `true` for its OTE, the ADAC key and TLD set for search, the platform contact handles domains are registered on, and the `?token=` of its process webhook (unset: every delivery is refused) |
-| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (or `CF_ACCOUNT_ID`) | WeldHost: Cloudflare's API for DNS zones and records (and the legacy Cloudflare Registrar's rows); unset: the DNS record routes and the ownership check answer 500 `Cloudflare integration is not configured.` |
+| `HETZNER_DNS_API_TOKEN`, `WELDHOST_NAMESERVERS` | WeldHost: Hetzner's Cloud DNS for customer DNS zones and records (ADR HOST-008), and the branded nameservers customers point their domains at (comma separated); unset token: the DNS record routes and the ownership check answer 500 `Hetzner integration is not configured.` |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (or `CF_ACCOUNT_ID`) | WeldHost: the legacy Cloudflare Registrar, for domains with `registrar = 'cloudflare'` only |
 | `PERMISSIONS_APP_ENFORCE` | `true` refuses per-app denials instead of logging them |
 | `VIDEO_PROVIDER`, `LIVEKIT_URL`, `LIVEKIT_API_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `LIVEKIT_TOKEN_TTL_SECONDS` | WeldMeet's video provider (`crates/video-rooms`): `livekit` (the default once `LIVEKIT_URL` is set) or `realtimekit` (`CF_ACCOUNT_ID`, `CF_REALTIME_APP_ID`, `CF_REALTIME_APP_SECRET`). `LIVEKIT_URL` is what browsers connect to and what `/config.json` gives the platform (`videoProvider`, `videoUrl`); `LIVEKIT_API_URL` the API when it is reached elsewhere (in the cluster); the key pair signs join tokens and admin calls and verifies `/api/webhooks/livekit`; tokens can be used for `LIVEKIT_TOKEN_TTL_SECONDS` (600). Without the chosen provider's credentials (`weldsuite_video_rooms::configured`), `/config.json` leaves `meet` out of `modules`, so the platform hides WeldMeet. See "WeldMeet on LiveKit" below |
 | `VALKEY_URL`, `VALKEY_CACHE_PREFIX`, `VALKEY_REALTIME_PREFIX` | cache, realtime publish and the WebSocket gateway (optional; without it, upload tokens live in the server process, enough for one replica only, and the gateway is off) |
@@ -1299,10 +1282,10 @@ log none.
 | `REALTIME_MAX_CONNECTIONS`, `REALTIME_MAX_CONNECTIONS_PER_USER`, `REALTIME_MAX_SUBSCRIPTIONS`, `REALTIME_MAX_MESSAGE_BYTES`, `REALTIME_SEND_QUEUE` | gateway limits per pod (20,000 sockets, 100 per person, 2,000 topics per socket, 1 MiB messages, 1,024 queued messages before a slow client is dropped) |
 | `REALTIME_INTERNAL_SECRET` | `x-internal-secret` of `/publish/*` and `/internal/presence` (optional; unset refuses them) |
 | `VALKEY_DESK_ASSIGNMENT_PREFIX` | WeldDesk: where the `AssignmentRouter` keeps each workspace's rotation and recent picks on Valkey (default `weldsuite:desk-assignment:`), so auto-assignment's round robin holds across pods. Without `VALKEY_URL` they live in the server process (one replica's worth) |
-| `STRIPE_CONNECT_WEBHOOK_SECRET` | The Stripe connector's ingress: the signing secret of the platform's Connect webhook endpoint (`POST /webhooks/stripe-connect`; unset: 503). `STRIPE_SECRET_KEY` and `STRIPE_CONNECT_CLIENT_ID` are the platform key OAuth Stripe connections are read with and the Connect OAuth app; `MONEYBIRD_CLIENT_ID`/`MONEYBIRD_CLIENT_SECRET` the Moneybird OAuth app; `CONNECTOR_WEBHOOK_BASE_URL` the public origin stores deliver their webhooks to (default by `ENVIRONMENT`) |
+| `MONEYBIRD_CLIENT_ID`, `MONEYBIRD_CLIENT_SECRET`, `CONNECTOR_WEBHOOK_BASE_URL` | The connectors: the Moneybird OAuth app, and the public origin stores deliver their webhooks to (default by `ENVIRONMENT`) |
 | `CONNECT_ALLOW_PRIVATE_NETWORKS` | WeldConnect: `true` lets workflow steps (HTTP Request, webhooks, the providers) and the connectors whose store or server URL a member types (WooCommerce, Shopify, MCP servers, and their catch-up probes) reach a private or reserved address, for a self-hosted install that automates its own network (refused by default, on every redirect too: a workflow's author chooses the URL, and the pod sits next to the cluster's own services) |
 | `ODOO_ALLOW_PRIVATE_NETWORKS` | The Odoo connector: `true` lets its syncs, credential tests and WeldStash's RFQ push reach an Odoo on a private or reserved address, for a self-hosted install whose Odoo is on its own network (refused by default: a member chooses the host, and the pod sits next to the cluster's own services) |
-| `STRIPE_FC_WEBHOOK_SECRET` | The bank feed receiver: the signing secret of Stripe Financial Connections' webhook endpoint (unset: every Stripe FC delivery is refused, 401). Plaid's deliveries are checked with `PLAID_CLIENT_ID`/`PLAID_SECRET`/`PLAID_ENV` (unset: 404), Ponto's with `PONTO_APPLICATION_ID` and the `PONTO_MTLS_CERT`/`_KEY` certificate (without the id: refused, 401; neither it nor the OAuth client: 404) |
+| `PONTO_APPLICATION_ID` | The bank feed receiver: Ponto's deliveries are checked with it and the `PONTO_MTLS_CERT`/`_KEY` certificate (without the id: refused, 401; neither it nor the OAuth client: 404) |
 | `GITHUB_APP_SLUG`, `GITHUB_APP_CLIENT_ID`/`_SECRET`, `GITLAB_OAUTH_CLIENT_ID`/`_SECRET`, `BITBUCKET_OAUTH_CLIENT_ID`/`_SECRET`, `AZURE_DEVOPS_CLIENT_ID`/`_SECRET`, `APP_URL`, `WEBHOOK_BASE_URL` | WeldMerge: the GitHub App's install page (unset: `install-url` answers 503) and its user authorization for members, the OAuth apps of GitLab.com, Bitbucket Cloud and Azure DevOps (unset: their authorize URLs answer 503), the platform origin OAuth and the App's setup redirect land on (`/weldmerge/oauth/callback`; required for OAuth), and the public origin provider webhooks deliver to (`${WEBHOOK_BASE_URL}/webhooks/merge/<provider>/<key>`). Tokens are sealed with `DATABASE_ENCRYPTION_KEY`; the install state is signed with `INTERNAL_API_SECRET`; the OAuth state lives in Valkey, or in this process without it |
 | `CF_ACCOUNT_ID` (or `CLOUDFLARE_ACCOUNT_ID`), `AI_GATEWAY_API_TOKEN` (else `CLOUDFLARE_API_TOKEN`, `CF_API_TOKEN`), `CF_AI_GATEWAY`, `CF_AIG_TOKEN`, `AI_FALLBACK_MODEL` | WeldMerge: a release's notes written by the model on the Cloudflare AI Gateway's OpenAI-compatible endpoint (`@weldsuite/ai`'s settings: the account, its token, the gateway id (default `default`), a separate gateway token, and the model a refused third-party call falls back to, `none` to disable). Unset account: `generate-notes` answers 503. With the master database the call is charged to the workspace's prepaid credits |
 | `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_WEBHOOK_SECRET` | The GitHub App: its id and private key (PKCS#1 or PKCS#8 PEM) for installation tokens (unset: the GitHub jobs fail at `acquire-token`, as on Global), and the App-level secret `POST /webhooks/github` checks each delivery with (else the connection's own; neither: 401) |
@@ -1703,6 +1686,44 @@ the install's own cluster: `crates/sandbox` (`weldsuite-sandbox`), the image
   `SEARXNG_URL` (chart `searxng`). Without `SANDBOX_ENABLED` the grants aren't
   offered and `/config.json` lists `agent-sandbox` as unavailable.
 
+## WeldMerge security scanning
+
+SBOMs, dependency vulnerabilities, secrets and code findings for connected
+repositories (ADRs MERGE-007 and MERGE-008; the module's side is
+`modules/merge/src/security`, the protocol `crates/merge-scan`, the scanner
+binary `bins/weldsuite-scanner`). Off until configured: a scan then fails with
+`scanner_unavailable`.
+
+- **Scanner pods** (`crates/sandbox/src/scanner.rs`, `scanner_config.rs`): one
+  per scan in the `weldsuite-scanner` namespace, the sandbox's isolation
+  (gVisor, no service-account token, read-only root, uid 1000) plus no egress
+  at all. The server (`bins/weldsuite/src/merge_security.rs`) uploads the
+  snapshot (streamed: `DynOutboundHttp::send_body_stream`), starts the scan
+  and polls; pods are counted by label (`MERGE_SCANNER_MAX_PER_WORKSPACE`,
+  `_MAX_TOTAL`, a full pool answers busy). The isolation probe (`/v1/probe`)
+  must find nothing reachable, else no pod is used, unless
+  `MERGE_SCANNER_REQUIRE_ISOLATION=false`. `weldsuite cron sandbox-cleanup`
+  sweeps leftover scanner pods too.
+- **Configuration** (chart `scanner`): `MERGE_SCANNER_IMAGE` (switches it on),
+  `_NAMESPACE`, `_IMAGE_PULL_SECRET`, `_RUNTIME_CLASS`, `_CPU` / `_CPU_REQUEST` /
+  `_MEMORY` / `_DISK`, `_IDLE_TIMEOUT_SECONDS`, `_MAX_LIFETIME_SECONDS`,
+  `_START_TIMEOUT_SECONDS`, `_MAX_PER_WORKSPACE`, `_MAX_TOTAL`, `_EGRESS_PROBES`,
+  `_NODE_SELECTOR`, `_TOLERATIONS`, `_REQUIRE_ISOLATION`, `_KUBE_*`;
+  `MERGE_SCAN_MAX_ARCHIVE_BYTES` / `_EXTRACTED_BYTES` / `_FILES`;
+  `MERGE_VULNDB_URL`; the secrets `MERGE_SCANNER_TOKEN_SECRET` (falls back to
+  `SANDBOX_TOKEN_SECRET`), `MERGE_SECRET_FINGERPRINT_KEY` (secret findings are
+  kept as keyed fingerprints; at least 32 characters) and `MERGE_VULNDB_TOKEN`;
+  `MERGE_SECURITY_MAX_REPOSITORIES` and `_MAX_SCANS_PER_HOUR`.
+- **merge-vulndb**: a Deployment of the scanner image (`vulndb serve`, 5Gi
+  volume) mirroring OSV, EPSS, KEV and EUVD hourly; the only part with
+  internet egress. `weldsuite admin merge-vulndb status` shows the snapshot,
+  `import <file>` loads an air-gapped bundle (`MERGE_VULNDB_REFRESH=false`).
+- **Jobs**: `merge.scan` and `merge.rematch` run on Restate (in `serve`), or in
+  the cron process without it; `weldsuite cron merge-security-sweep` starts the
+  due ones. `weldsuite doctor` checks the settings, the Role, the isolation
+  (unless `--no-sandbox-probe`), merge-vulndb and the snapshot's age (warns
+  after 24 hours).
+
 ## Plan billing
 
 The EU edition sells plans and seats through Mollie (ADR BILL-014; Global
@@ -1855,7 +1876,7 @@ On Global, Cloudflare Email Routing hands each message to
    until then that one is a no-op). A storage failure is retried with
    backoff, then dead-lettered; a redelivery after success finds no spooled
    object and does nothing, and every mailbox ignores a Message-ID it holds.
-5. **WeldReach's replies.** Each Mailpool mailbox forwards its mail to
+5. **WeldReach's replies.** Each mailbox forwards its mail to
    `reply+<token>@REACH_INBOUND_DOMAIN`; with that domain's MX on Haraka and
    `REACH_INBOUND_DOMAIN` set for `serve` and `consume`, the RCPT check
    accepts the address while master `reach_routes` has an active

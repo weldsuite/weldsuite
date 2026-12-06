@@ -1138,7 +1138,7 @@ export const admin = {
       allowConsumer: 'Autoriser les destinataires de messageries gratuites',
       allowConsumerHint: 'gmail.com, outlook.com et similaires. Désactivé, l’espace de travail reste limité aux adresses professionnelles.',
       forceAllow: 'Domaines autorisés malgré un e-mail ou un site web existant',
-      forceAllowHint: 'Un par ligne. Ils peuvent être connectés même s’ils ont des enregistrements MX ou un site web ; Mailpool remplace alors leurs enregistrements de messagerie.',
+      forceAllowHint: 'Un par ligne. Ils peuvent être connectés même s’ils ont des enregistrements MX ou un site web , qui perdent alors leurs enregistrements de messagerie.',
       save: 'Enregistrer les limites',
       reset: 'Réinitialiser',
     },

@@ -162,6 +162,7 @@ fn pr_sync_on(repository: &Row) -> bool {
 async fn pull_request_event(
     scope: &Scope<'_>,
     fields: crate::github::MirrorFields,
+    fork: bool,
 ) -> Result<Outcome, MergeError> {
     if !pr_sync_on(scope.repository()) {
         return Ok(ignored("pr_sync_off"));
@@ -181,6 +182,16 @@ async fn pull_request_event(
             Err(error) => return Err(error),
         }
     }
+    // A scan decision compares the mirror before and after this delivery.
+    let scanning = scope.hooks.state.security.is_some()
+        && scope.repository().get("securityScan") == Some(&Value::Bool(true));
+    let number = fields.number.as_i64();
+    let before = match (scanning, number) {
+        (true, Some(number)) => {
+            mirror_by_number(scope.db, text(scope.repository(), "id"), number).await?
+        }
+        _ => None,
+    };
     let outcome = upsert_mirror(
         scope.db,
         scope.repository(),
@@ -193,7 +204,62 @@ async fn pull_request_event(
     if outcome.status == UpsertStatus::Stale {
         return Ok(ignored("stale"));
     }
+    if let (true, Some(number)) = (scanning, number) {
+        scan_pull_request(scope, before.as_ref(), number, fork).await;
+    }
     Ok(applied(outcome.events))
+}
+
+/// Starts the security scan a pull request delivery calls for, if any. A
+/// scan that can't start is logged, never the delivery's failure.
+async fn scan_pull_request(scope: &Scope<'_>, before: Option<&Row>, number: i64, fork: bool) {
+    let after = match mirror_by_number(scope.db, text(scope.repository(), "id"), number).await {
+        Ok(Some(after)) => after,
+        Ok(None) => return,
+        Err(error) => {
+            crate::security::triggers::log_failure(&MergeError::from(error), "a pull request");
+            return;
+        }
+    };
+    if let Err(error) = crate::security::triggers::on_pull_request(
+        scope.hooks,
+        scope.repository(),
+        Some(&scope.target.connection),
+        before,
+        &after,
+        fork,
+        None,
+    )
+    .await
+    {
+        crate::security::triggers::log_failure(&error, "a pull request");
+    }
+}
+
+/// A push to the default branch of a scanned repository starts a scan of the
+/// new head.
+async fn push_event(
+    scope: &Scope<'_>,
+    git_ref: &str,
+    before: Option<&str>,
+    after: &str,
+) -> Result<Outcome, MergeError> {
+    match crate::security::triggers::on_push(
+        scope.hooks,
+        scope.repository(),
+        git_ref,
+        before,
+        after,
+    )
+    .await
+    {
+        Ok(Some(_)) => Ok(applied(Vec::new())),
+        Ok(None) => Ok(ignored("not_scanned")),
+        Err(error) => {
+            crate::security::triggers::log_failure(&error, "a push");
+            Ok(ignored("scan_not_started"))
+        }
+    }
 }
 
 async fn review_event(
@@ -348,9 +414,15 @@ async fn apply_event(scope: &Scope<'_>, event: WebhookEvent) -> Result<Outcome, 
         hooks: Some(scope.hooks),
     };
     match event {
-        WebhookEvent::PullRequest { pull_request, .. } => {
-            pull_request_event(scope, *pull_request).await
-        }
+        WebhookEvent::PullRequest {
+            pull_request, fork, ..
+        } => pull_request_event(scope, *pull_request, fork).await,
+        WebhookEvent::Push {
+            git_ref,
+            before,
+            after,
+            ..
+        } => push_event(scope, &git_ref, before.as_deref(), &after).await,
         WebhookEvent::Review {
             number, decision, ..
         } => review_event(scope, number, decision).await,

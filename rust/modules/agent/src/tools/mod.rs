@@ -82,7 +82,7 @@ pub(crate) fn not_editor() -> Value {
 }
 
 /// Tool ids ported to Rust.
-pub const PORTED: [&str; 45] = [
+pub const PORTED: [&str; 48] = [
     "tickets.list",
     "tickets.create",
     "sheets.create",
@@ -102,11 +102,14 @@ pub const PORTED: [&str; 45] = [
     "presentations.update",
     "merge.comment_on_issue",
     "merge.create_issue",
+    "merge.get_finding",
     "merge.get_issue",
     "merge.get_pull_request",
+    "merge.list_findings",
     "merge.list_issues",
     "merge.list_pull_requests",
     "merge.open_draft_pull_request",
+    "merge.update_finding",
     "merge.update_issue",
     "agent.show_chart",
     "agent.show_stats",

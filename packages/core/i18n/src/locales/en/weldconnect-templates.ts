@@ -151,6 +151,21 @@ export const weldconnectTemplates = {
       body: '<p>{release} {version} has shipped.</p><p>Support tickets linked to the issues in this release: {tickets}.</p><p>Reply to those customers to let them know the fix is live.</p>',
     },
   },
+  weldmergeKnownExploited: {
+    name: 'Alert the team to an exploited vulnerability',
+    description:
+      'When WeldMerge finds a vulnerability that is known to be exploited in the wild, post it in a WeldChat channel and email the repository team, so it is fixed first.',
+    steps: {
+      check: 'Known to be exploited?',
+      announce: 'Announce in WeldChat',
+      email: 'Email the repository team',
+    },
+    text: {
+      message: 'Known-exploited vulnerability ({severity}): {title} in {package}.',
+      subject: 'Known-exploited vulnerability: {title}',
+      body: '<p>{title} ({severity}) in {package} is known to be exploited in the wild.</p><p>Open WeldMerge security to see where it is used and the version that fixes it.</p>',
+    },
+  },
   alertToTicket: {
     name: 'Alerts to tickets (Splunk, Datadog, Grafana)',
     description:

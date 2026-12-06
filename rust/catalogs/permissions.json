@@ -334,7 +334,8 @@
         "merge_pull_requests",
         "merge_releases",
         "merge_teams",
-        "merge_connections"
+        "merge_connections",
+        "merge_security"
       ]
     },
     {
@@ -1976,6 +1977,27 @@
           "description": "Decides which repositories WeldMerge reads pull requests from.",
           "key": "merge_connections:manage",
           "label": "Connect git providers and choose repositories"
+        }
+      ]
+    },
+    {
+      "key": "merge_security",
+      "label": "Security scanning (WeldMerge)",
+      "permissions": [
+        {
+          "description": "Includes the SBOM export and asking AI to explain a finding (billed).",
+          "key": "merge_security:read",
+          "label": "View security findings, scans and dependencies"
+        },
+        {
+          "description": "Dismiss and reopen findings and create issues from them.",
+          "key": "merge_security:triage",
+          "label": "Triage security findings"
+        },
+        {
+          "description": "Turn scanning on per repository, start scans and change the security policy.",
+          "key": "merge_security:manage",
+          "label": "Manage security scanning"
         }
       ]
     },
@@ -3879,6 +3901,9 @@
         "merge_teams:manage",
         "merge_connections:read",
         "merge_connections:manage",
+        "merge_security:read",
+        "merge_security:triage",
+        "merge_security:manage",
         "reach_campaigns:read",
         "reach_campaigns:create",
         "reach_campaigns:update",
@@ -4167,6 +4192,8 @@
         "merge_releases:read",
         "merge_teams:read",
         "merge_connections:read",
+        "merge_security:read",
+        "merge_security:triage",
         "employees:self",
         "reach_campaigns:read",
         "reach_campaigns:create",

@@ -256,8 +256,8 @@ export function useAppApi() {
       // WeldAgent chat + one-shot generation via the Cloudflare AI Gateway.
       ai: createAiApi(lazyClient),
 
-      // WeldSocial — accounts, posts (PostPeer publish/schedule), campaigns,
-      // media, analytics, approvals, team, settings.
+      // WeldSocial — accounts, posts, campaigns, media, analytics, approvals,
+      // team, settings.
       social: createSocialApi(lazyClient),
 
       // Account self-service (deletion) — org-less.

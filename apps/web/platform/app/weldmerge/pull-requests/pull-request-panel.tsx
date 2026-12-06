@@ -31,6 +31,7 @@ import {
   Link as LinkIcon,
   ListChecks,
   RefreshCw,
+  ShieldAlert,
   Tag,
   Unlink,
   User,
@@ -76,6 +77,7 @@ import {
 } from '@/components/objects/_shared/tab-empty-state';
 import { TabListRow, TabListScope } from '@/components/objects/_shared/tab-list-row';
 import { usePanelInitialTab } from '@/components/objects/_shared/use-panel-initial-tab';
+import { useFeatureFlag } from '@/hooks/queries/use-feature-flags-queries';
 import {
   useLinkMergePullRequest,
   useMergePullRequest,
@@ -93,6 +95,7 @@ import { Link, useRouter } from '@/lib/router';
 import type { DraftComment } from '../components/diff/file-diff';
 import { FilesChanged } from '../components/diff/files-changed';
 import { LinkIssuePopover } from '../components/link-issue-popover';
+import { PullRequestSecurity } from '../security/components/pull-request-security';
 import { Conversation } from '../components/review/conversation';
 import { MergeBox } from '../components/review/merge-box';
 import { ReviewPopover } from '../components/review/review-popover';
@@ -113,7 +116,7 @@ import { MERGE_PULL_REQUEST_PANEL_TYPE } from './pull-request-panel-type';
 /** The width every record panel opens at, so a pull request takes the same room as a company. */
 const PULL_REQUEST_PANEL_WIDTH = 400;
 
-type PullRequestTab = 'overview' | 'description' | 'files' | 'issues' | 'merge';
+type PullRequestTab = 'overview' | 'description' | 'files' | 'issues' | 'security' | 'merge';
 
 let draftSequence = 0;
 
@@ -461,6 +464,8 @@ export function PullRequestPanel(props: Readonly<ObjectPanelComponentProps>) {
   const canUpdateIssues = useCan('merge_issues:update');
   const canReview = useCan('merge_pull_requests:review');
   const canMerge = useCan('merge_pull_requests:merge');
+  const securityOn = useFeatureFlag('weldmerge-security');
+  const canReadSecurity = useCan('merge_security:read');
   const submitReview = useSubmitMergeReview(id);
   const createComment = useCreateMergePullRequestComment(id);
   const mergeOnProvider = useMergePullRequestOnProvider(id);
@@ -482,10 +487,13 @@ export function PullRequestPanel(props: Readonly<ObjectPanelComponentProps>) {
       { id: 'description', label: tr.tabs.description, icon: FileText },
       { id: 'files', label: tr.tabs.files, icon: FileDiff, count: pr?.changedFiles ?? undefined },
       { id: 'issues', label: tr.tabs.issues, icon: CircleDot, count: pr?.issues.length || undefined },
+      ...(securityOn && canReadSecurity
+        ? [{ id: 'security' as const, label: tm.security.pullRequest.title, icon: ShieldAlert }]
+        : []),
       // Merging is only offered while it can happen, to members who may do it.
       ...(canMerge && pr?.state === 'open' ? [{ id: 'merge' as const, label: tr.tabs.merge, icon: GitMerge }] : []),
     ],
-    [st, tr.tabs, pr?.changedFiles, pr?.issues.length, pr?.state, canMerge],
+    [st, tr.tabs, tm.security.pullRequest.title, pr?.changedFiles, pr?.issues.length, pr?.state, canMerge, securityOn, canReadSecurity],
   );
   const [chosenTab, setActiveTab] = usePanelInitialTab<PullRequestTab>(tabs, initialTab, 'overview');
   // A tab that went away (Merge, once the pull request is merged) falls back to Details.
@@ -639,6 +647,8 @@ export function PullRequestPanel(props: Readonly<ObjectPanelComponentProps>) {
             onUnlink={setUnlinking}
           />
         )}
+
+        {pr && activeTab === 'security' && <PullRequestSecurity pullRequestId={id} />}
 
         {pr && activeTab === 'merge' && (
           <div className="p-4">

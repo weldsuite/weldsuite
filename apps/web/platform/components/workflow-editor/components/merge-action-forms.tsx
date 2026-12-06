@@ -3,6 +3,7 @@ import { Label } from '@weldsuite/ui/components/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import type { VariableGroup } from '@weldsuite/ui/components/workflow-canvas/parts/variable-picker';
 import { MERGE_ISSUE_PRIORITIES, MERGE_ISSUE_STATUSES } from '@weldsuite/app-api-client/schemas/weldmerge';
+import { MERGE_FINDING_RESOLUTIONS } from '@weldsuite/app-api-client/schemas/weldmerge-security';
 import { useMergeTeams } from '@/hooks/queries/use-weldmerge-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { FormFieldIdProvider } from '../lib/editor-field-context';
@@ -220,6 +221,92 @@ export function MergeCommentForm({ config, onChange, triggerType, steps = [], wo
           placeholder={tc.commentPlaceholder}
           multiline
           rows={4}
+          {...variableProps}
+        />
+      </Field>
+    </div>
+  );
+}
+
+const FINDING_STATUSES = ['dismissed', 'open'] as const;
+
+/**
+ * `merge.update_finding`: dismiss a security finding with a reason, or reopen it.
+ * The status is always stored (the backend requires it); the reason and the reopen date only apply to a dismissal.
+ */
+export function MergeUpdateFindingForm({ config, onChange, triggerType, steps = [], workflowVariables = [], extraVariableGroups, excludeGroups }: Readonly<MergeStepFormProps>) {
+  const { t } = useI18n();
+  const tc = t.weldmerge.across.connect;
+  const ts = t.weldmerge.security;
+  const variableProps = { triggerType, steps, workflowVariables, extraVariableGroups, excludeGroups };
+  const status = text(config, 'status') || 'dismissed';
+  const dismissing = status === 'dismissed';
+  const setStatus = (value: string) => {
+    const next: Record<string, unknown> = { ...config, status: value };
+    if (value !== 'dismissed') {
+      delete next.resolution;
+      delete next.dismissedUntil;
+    }
+    onChange(next);
+  };
+  return (
+    <div className="space-y-4">
+      <p className="text-xs text-muted-foreground">{tc.variablesHint}</p>
+      <Field label={tc.finding} required description={tc.findingDesc}>
+        <VariableInput
+          value={text(config, 'findingId')}
+          onChange={(value) => onChange({ ...config, findingId: value })}
+          placeholder={tc.findingPlaceholder}
+          {...variableProps}
+        />
+      </Field>
+      <Field label={tc.findingAction} required>
+        <Select value={status} onValueChange={setStatus}>
+          <SelectTrigger aria-label={tc.findingAction}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {FINDING_STATUSES.map((value) => (
+              <SelectItem key={value} value={value}>
+                {ts.status[value]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Field>
+      {dismissing && (
+        <>
+          <Field label={ts.dismiss.resolution} required>
+            <Select value={text(config, 'resolution')} onValueChange={(value) => onChange({ ...config, resolution: value })}>
+              <SelectTrigger aria-label={ts.dismiss.resolution}>
+                <SelectValue placeholder={tc.selectReason} />
+              </SelectTrigger>
+              <SelectContent>
+                {MERGE_FINDING_RESOLUTIONS.map((value) => (
+                  <SelectItem key={value} value={value}>
+                    {ts.resolution[value]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+          <Field label={tc.findingUntil} description={tc.findingUntilDesc}>
+            <VariableInput
+              value={text(config, 'dismissedUntil')}
+              onChange={(value) => onChange(withOptionalText(config, 'dismissedUntil', value))}
+              placeholder={tc.findingUntilPlaceholder}
+              {...variableProps}
+            />
+          </Field>
+        </>
+      )}
+      <Field label={tc.findingNote}>
+        <VariableInput
+          value={text(config, 'note')}
+          onChange={(value) => onChange(withOptionalText(config, 'note', value))}
+          placeholder={tc.findingNotePlaceholder}
+          multiline
+          rows={3}
           {...variableProps}
         />
       </Field>

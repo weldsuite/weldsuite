@@ -142,6 +142,21 @@ export const weldconnectTemplates = {
       body: '<p>{release} {version} is live.</p><p>Supporttickets die aan de issues in deze release gekoppeld zijn: {tickets}.</p><p>Laat die klanten weten dat de oplossing live staat.</p>',
     },
   },
+  weldmergeKnownExploited: {
+    name: 'Team waarschuwen bij een misbruikt beveiligingslek',
+    description:
+      'Als WeldMerge een kwetsbaarheid vindt waarvan bekend is dat ze actief wordt misbruikt, plaats je die in een WeldChat-kanaal en mail je het team van de repository, zodat ze als eerste wordt verholpen.',
+    steps: {
+      check: 'Bekend als misbruikt?',
+      announce: 'Melden in WeldChat',
+      email: 'Het repositoryteam mailen',
+    },
+    text: {
+      message: 'Actief misbruikte kwetsbaarheid ({severity}): {title} in {package}.',
+      subject: 'Actief misbruikte kwetsbaarheid: {title}',
+      body: '<p>{title} ({severity}) in {package} wordt actief misbruikt.</p><p>Open WeldMerge-beveiliging om te zien waar het wordt gebruikt en welke versie het oplost.</p>',
+    },
+  },
   alertToTicket: {
     name: 'Alerts naar tickets (Splunk, Datadog, Grafana)',
     description:

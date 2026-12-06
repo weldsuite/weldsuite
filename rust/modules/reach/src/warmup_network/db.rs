@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use sea_orm::sea_query::Expr;
+use sea_orm::sea_query::{Expr, Query};
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, FromQueryResult, QueryFilter, QuerySelect, Select};
 use sqlx::PgPool;
 use time::OffsetDateTime;
@@ -14,7 +14,7 @@ use weldsuite_db::orm;
 use weldsuite_ports::{DynFlagSource, FlagContext, FlagSourceExt};
 use weldsuite_reach_domain::credentials::{MailServerCredentials, open, warmup_keyring};
 use weldsuite_reach_domain::{epoch_ms, from_epoch_ms, iso, js_len, js_slice};
-use weldsuite_schema::master::{reach_warmup_mailboxes, reach_warmup_messages};
+use weldsuite_schema::master::{reach_routes, reach_warmup_mailboxes, reach_warmup_messages};
 
 use super::corpus::CorpusPerson;
 
@@ -26,6 +26,18 @@ pub fn is_eligible(status: &str) -> bool {
     ELIGIBLE_STATUSES.contains(&status)
 }
 
+/// The pool mailboxes the network may use. Mailboxes provisioned at Mailpool
+/// are not used.
+fn usable() -> Expr {
+    reach_warmup_mailboxes::Column::TenantMailboxId.not_in_subquery(
+        Query::select()
+            .column(reach_routes::Column::TenantEntityId)
+            .from(reach_routes::Entity)
+            .and_where(reach_routes::Column::Kind.eq("mailpool_mailbox"))
+            .to_owned(),
+    )
+}
+
 /// Whether any pool mailbox takes part in the network ([`is_eligible`]):
 /// without one, nothing is planned and the corpus isn't needed.
 pub async fn has_eligible_mailboxes(master: &PgPool) -> Result<bool, DbErr> {
@@ -34,6 +46,7 @@ pub async fn has_eligible_mailboxes(master: &PgPool) -> Result<bool, DbErr> {
         .select_only()
         .column(Column::Id)
         .filter(Column::Status.is_in(ELIGIBLE_STATUSES))
+        .filter(usable())
         .limit(1)
         .into_tuple()
         .one(&orm(master))
@@ -106,8 +119,8 @@ impl From<PoolRow> for PoolMailbox {
     }
 }
 
-/// The select list of [`PoolMailbox`]: add the conditions, then read it with
-/// [`pool_mailboxes`].
+/// The select list of [`PoolMailbox`] over the usable pool mailboxes: add the
+/// conditions, then read it with [`pool_mailboxes`].
 pub(crate) fn pool_query() -> Select<reach_warmup_mailboxes::Entity> {
     use reach_warmup_mailboxes::Column;
     reach_warmup_mailboxes::Entity::find()
@@ -132,6 +145,7 @@ pub(crate) fn pool_query() -> Select<reach_warmup_mailboxes::Entity> {
             Column::PausedReason,
             Column::LastLoginError,
         ])
+        .filter(usable())
 }
 
 /// The pool mailboxes `query` ([`pool_query`]) finds.

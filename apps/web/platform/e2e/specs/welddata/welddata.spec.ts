@@ -3,7 +3,7 @@
  *
  * Covers the whole module through the UI with the `/welddata/*` API fully
  * mocked (see helpers/welddata.ts), so it runs deterministically without
- * Lemlist / Findymail / Prospeo / Anthropic keys or DB seeding:
+ * Lemlist / Findymail / Anthropic keys or DB seeding:
  *
  *   · Navigation + module sidebar (Find Leads, All Lists, dynamic Lists group)
  *   · Find Leads search — gating, people vs company columns, tabs
@@ -237,7 +237,7 @@ test.describe('WeldData · list detail', () => {
     expect(mock.runCellCount).toBeGreaterThan(0);
   });
 
-  test('Add column dialog exposes templates, web search and the email-finder provider', async ({ page }) => {
+  test('Add column dialog exposes templates, web search and the email finder', async ({ page }) => {
     await page.goto(`/welddata/lists/${PERSON_LIST.id}`);
     await waitForShell(page);
     await new EntityGridPage(page).waitForReady();
@@ -250,10 +250,10 @@ test.describe('WeldData · list detail', () => {
     await expect(dialog.getByText(/start from a template/i)).toBeVisible();
     await expect(dialog.getByText(/search the web/i)).toBeVisible();
 
-    // Switching the action to Email finder reveals the provider picker.
+    // Switching the action to Email finder explains what it looks up.
     await dialog.getByRole('combobox').first().click();
     await page.getByRole('option', { name: /email finder/i }).click();
-    await expect(dialog.getByText(/provider/i)).toBeVisible();
+    await expect(dialog.getByText(/verified work email/i)).toBeVisible();
   });
 
   test('row context menu offers Move to CRM bulk action via selection', async ({ page }) => {

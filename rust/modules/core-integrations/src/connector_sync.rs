@@ -1,9 +1,8 @@
 //! Running a connector sync from connect-api: "Sync now"
 //! (`POST /api/connectors/connections/:id/sync`, in the background like
 //! `c.executionCtx.waitUntil(syncConnection(…))`) and what the other routes
-//! start (the first sync of a new connection, a re-read after a Stripe start
-//! date change, the internal catch-up). The engine is
-//! `weldsuite_connect_domain::sync`.
+//! start (the first sync of a new connection, the internal catch-up). The
+//! engine is `weldsuite_connect_domain::sync`.
 
 use axum::body::Bytes;
 use axum::extract::{Path, State};
@@ -20,7 +19,7 @@ use weldsuite_kit::{ApiError, Data};
 
 use crate::{Caller, IntegrationsState, Overrides, validate};
 
-/// The env a sync reads: the keyring, the Stripe platform key, `STORAGE`,
+/// The env a sync reads: the keyring, `STORAGE`,
 /// third-party HTTP, the event publisher, and the app's own master database
 /// for the connector catch-up's due index (the sync's workspace looked up;
 /// conformance builds have none, as Global's tests bind no D1 index).
@@ -30,7 +29,6 @@ pub(crate) fn sync_env(overrides: &Overrides, state: &IntegrationsState) -> Sync
             overrides.env(state, "DATABASE_ENCRYPTION_KEY"),
             overrides.env(state, "DATABASE_ENCRYPTION_KEY_V2"),
         ),
-        stripe_secret_key: overrides.env(state, "STRIPE_SECRET_KEY"),
         storage: overrides.storage(state),
         http: overrides.http(state),
         events: state.events.clone(),
@@ -79,7 +77,7 @@ impl Background {
     pub(crate) async fn run(
         self,
     ) -> Result<Vec<String>, weldsuite_connect_domain::sync::SyncError> {
-        // ADR OPS-026: a store outside the EU (Stripe, Shopify) is read only
+        // ADR OPS-026: a store outside the EU (Shopify) is read only
         // for a workspace that switched it on; otherwise nothing is synced.
         if let Some(service) = outside_eu_service(&self.connection)
             && !weldsuite_outside_eu::allowed(
@@ -155,7 +153,7 @@ async fn push_after_sync(
     }
 }
 
-/// The service outside the EU a connection's store is (`stripe`, `shopify`;
+/// The service outside the EU a connection's store is (`shopify`;
 /// ADR OPS-026), `None` for the EU and self-hosted ones.
 pub(crate) fn outside_eu_service(connection: &Value) -> Option<weldsuite_outside_eu::ServiceId> {
     weldsuite_outside_eu::ServiceId::for_integration(

@@ -14,6 +14,7 @@ name: Rust images
 #   ghcr.io/weldsuite/weldsuite-collab-rooms:sha-<same>
 #   ghcr.io/weldsuite/weldsuite-haraka:sha-<same>  (WeldMail's MX, rust/deploy/haraka)
 #   ghcr.io/weldsuite/weldsuite-sandbox:sha-<same>  (WeldAgent's sandbox pods)
+#   ghcr.io/weldsuite/weldsuite-scanner:sha-<same>  (WeldMerge's scanner pods and merge-vulndb, rust/deploy/scanner)
 # A push to main also moves the tag `main` on the images to that build,
 # and publishes the weldsuite chart for it as
 #   oci://ghcr.io/weldsuite/charts/weldsuite:<chart version>-main.<run number>
@@ -62,6 +63,7 @@ on:
       - 'rust/deploy/helm/**'
       - 'rust/deploy/haraka/**'
       - 'rust/deploy/sandbox/**'
+      - 'rust/deploy/scanner/**'
       - 'apps/web/platform/**'
       - 'apps/web/sign-portal/**'
       - 'apps/web/forms-portal/**'
@@ -106,10 +108,36 @@ env:
     weldsuite weldsuite-sign-portal weldsuite-forms-portal weldsuite-storefront
     weldsuite-pay-portal weldsuite-present-portal weldsuite-bound-portal
     weldsuite-docs weldsuite-admin weldsuite-collab-rooms weldsuite-haraka
-    weldsuite-sandbox
+    weldsuite-sandbox weldsuite-scanner
 
 jobs:
-  # One platform's twelve images, pushed by digest (untagged); "publish"
+  # The scanner's rule pack (rust/deploy/scanner/rules): every rule's own test
+  # file, run under Opengrep (the pinned build in the scanner image). Fails on
+  # a rule that fails its test and is not in known-failures.txt, on one that
+  # cannot be loaded, and on a known failure that now passes. It gates no
+  # image: the platform images must not wait on a rule pack.
+  scanner-rules:
+    name: Rust · scanner rule tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the rule pack
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: rust/deploy/scanner/Dockerfile
+          target: rules
+          load: true
+          tags: scanner-rules:ci
+          cache-from: type=gha,scope=rust-scanner
+      - name: Run the rules' tests
+        run: docker run --rm scanner-rules:ci /rules-src/test.sh /out/rules-test /rules-src/known-failures.txt
+
+  # One platform's thirteen images, pushed by digest (untagged); "publish"
   # tags them. The build is the one "Rust · image and chart" in ci.yml runs,
   # and reuses its layer cache.
   images:
@@ -141,6 +169,7 @@ jobs:
             backend-cache-to: type=gha,mode=max,scope=rust-image
             haraka-cache: rust-haraka
             sandbox-cache: rust-sandbox
+            scanner-cache: rust-scanner
           - arch: arm64
             backend-cache-from: |
               type=gha,scope=rust-image-arm64
@@ -148,6 +177,7 @@ jobs:
             backend-cache-to: ''
             haraka-cache: rust-haraka-arm64
             sandbox-cache: rust-sandbox-arm64
+            scanner-cache: rust-scanner-arm64
     env:
       PLATFORM: linux/${{ matrix.arch }}
       LABELS: |
@@ -379,6 +409,27 @@ jobs:
           labels: ${{ env.LABELS }}
           cache-from: type=gha,scope=${{ matrix.sandbox-cache }}
           cache-to: type=gha,mode=max,scope=${{ matrix.sandbox-cache }}
+      # WeldMerge's scanner pods (ADRs MERGE-007 to MERGE-009) and merge-vulndb:
+      # the scanner binary from the workspace and the pinned, verified tools
+      # (rust/deploy/scanner/Dockerfile). Built from the repo root for the
+      # workspace; its Go and Rust stages run on the build machine, so arm64
+      # cross-compiles instead of running under QEMU. The rule pack's tests
+      # run in "scanner rule tests".
+      - name: Build the scanner image
+        id: weldsuite-scanner
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: rust/deploy/scanner/Dockerfile
+          platforms: ${{ env.PLATFORM }}
+          build-args: |
+            SCANNER_REVISION=${{ github.sha }}
+          outputs: type=image,name=${{ env.REGISTRY }}/weldsuite-scanner,push-by-digest=true,name-canonical=true,push=true
+          provenance: false
+          sbom: false
+          labels: ${{ env.LABELS }}
+          cache-from: type=gha,scope=${{ matrix.scanner-cache }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.scanner-cache }}
       - name: Record the digests
         env:
           ARCH: ${{ matrix.arch }}
@@ -394,6 +445,7 @@ jobs:
           D_weldsuite_collab_rooms: ${{ steps.weldsuite-collab-rooms.outputs.digest }}
           D_weldsuite_haraka: ${{ steps.weldsuite-haraka.outputs.digest }}
           D_weldsuite_sandbox: ${{ steps.weldsuite-sandbox.outputs.digest }}
+          D_weldsuite_scanner: ${{ steps.weldsuite-scanner.outputs.digest }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/digests"
@@ -590,6 +642,7 @@ jobs:
           - weldsuite-collab-rooms
           - weldsuite-haraka
           - weldsuite-sandbox
+          - weldsuite-scanner
     env:
       IMAGE: ${{ matrix.image }}
       TAG: ${{ needs.publish.outputs.tag }}

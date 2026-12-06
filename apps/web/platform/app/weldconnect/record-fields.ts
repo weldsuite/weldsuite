@@ -107,6 +107,32 @@ const RECORD_FIELDS: Record<string, readonly RecordFieldDef[]> = {
     { path: 'authorLogin', sample: 'octocat' },
     { path: 'repositoryId' },
   ],
+  // WeldMerge security: finding_event and scan_event in rust/modules/merge/src/security (identity and risk only,
+  // never a snippet or a secret).
+  merge_finding: [
+    { path: 'id', sample: 'mfd_test' },
+    { path: 'repositoryId' },
+    { path: 'kind', sample: 'dependency' },
+    { path: 'severity', sample: 'critical' },
+    { path: 'status', sample: 'open' },
+    { path: 'ruleId', sample: 'GHSA-xxxx-xxxx-xxxx' },
+    { path: 'title', labelKey: 'merge.title', sample: 'Prototype pollution in lodash' },
+    { path: 'scanId' },
+    // Used by the "known exploited" template. finding_event must carry them.
+    { path: 'packageName', sample: 'lodash' },
+    { path: 'knownExploited', sample: 'true' },
+  ],
+  merge_scan: [
+    { path: 'id', sample: 'msc_test' },
+    { path: 'repositoryId' },
+    { path: 'pullRequestId' },
+    { path: 'trigger', sample: 'pull_request' },
+    { path: 'mode', sample: 'diff' },
+    { path: 'status', sample: 'succeeded' },
+    { path: 'commitSha', sample: 'abcdef1' },
+    { path: 'conclusion', sample: 'success', events: ['completed'] },
+    { path: 'errorCode', events: ['failed'] },
+  ],
   // WeldForms: FormResponseEventData (packages/core/entity-events/src/events/data.ts); answers are keyed by question ref.
   form_response: [
     { path: 'id', sample: 'frs_test' },

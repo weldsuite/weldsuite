@@ -34,6 +34,7 @@ pub(crate) const ACTION_TYPES: &[&str] = &[
     // WeldBound: subscribe or unsubscribe an address, as the workflow's owner.
     "bound.subscribe",
     "bound.unsubscribe",
+    "merge.update_finding",
     "create_conversation",
     "parse_alert",
     "send_notification",
@@ -204,6 +205,15 @@ fn required_fields(kind: &str, c: &Map<String, Value>) -> Vec<&'static str> {
         "merge.comment_on_issue" => missing(c, &["issue", "body"]),
         "bound.subscribe" => missing(c, &["email", "consentNote"]),
         "bound.unsubscribe" => missing(c, &["email"]),
+        "merge.update_finding" => {
+            let mut out = missing(c, &["findingId", "status"]);
+            if c.get("status").and_then(Value::as_str) == Some("dismissed")
+                && blank(c, "resolution")
+            {
+                out.push("resolution");
+            }
+            out
+        }
         "create_conversation" => missing(c, &["message"]),
         "send_notification" | "manual_step" => missing(c, &["title"]),
         "post_chat_message" => {

@@ -1,21 +1,16 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BankFeedLinkSession } from '@/lib/api/domains/weldbooks-bank-feeds';
 
-const loadStripe = vi.hoisted(() => vi.fn());
-vi.mock('@stripe/stripe-js/pure', () => ({ loadStripe }));
-
 import { launcherFor } from './index';
-import { launchPlaid, plaidPayload, resetPlaidLoaderForTests, resumePlaidOAuth } from './plaid';
 import { readPendingLink, clearPendingLink, safeReturnPath, savePendingLink } from './pending-link';
 import { launchRedirect } from './redirect';
-import { launchStripeFc, stripeFcPublishableKey } from './stripe-fc';
-import { BankFeedLaunchError, type LaunchContext } from './types';
+import type { LaunchContext } from './types';
 
 const navigate = vi.fn();
 
 function context(overrides: Partial<LaunchContext> = {}): LaunchContext {
   return {
-    provider: 'plaid',
+    provider: 'ponto',
     mode: 'create',
     redirectUrl: 'https://app.example/weldbooks/banking/feeds/callback',
     returnTo: '/weldbooks/banking',
@@ -25,174 +20,17 @@ function context(overrides: Partial<LaunchContext> = {}): LaunchContext {
 }
 
 function session(overrides: Partial<BankFeedLinkSession> = {}): BankFeedLinkSession {
-  return { provider: 'plaid', kind: 'plaid_link', historyDays: 730, ...overrides };
+  return { provider: 'ponto', kind: 'redirect', historyDays: 540, ...overrides };
 }
 
 beforeEach(() => {
   navigate.mockReset();
-  loadStripe.mockReset();
   window.sessionStorage.clear();
-  resetPlaidLoaderForTests();
-});
-
-afterEach(() => {
-  delete (window as unknown as { Plaid?: unknown }).Plaid;
-  vi.unstubAllEnvs();
 });
 
 describe('launcherFor', () => {
   it('picks the launcher by the link session kind', () => {
-    expect(launcherFor('plaid_link')).toBe(launchPlaid);
-    expect(launcherFor('stripe_fc')).toBe(launchStripeFc);
     expect(launcherFor('redirect')).toBe(launchRedirect);
-  });
-});
-
-describe('Plaid launcher', () => {
-  function installPlaid() {
-    const handler = { open: vi.fn(), exit: vi.fn(), destroy: vi.fn() };
-    const create = vi.fn(() => handler);
-    (window as unknown as { Plaid: unknown }).Plaid = { create };
-    return { create, handler };
-  }
-
-  type CreateOptions = {
-    token: string;
-    receivedRedirectUri?: string;
-    onSuccess: (publicToken: string, metadata: unknown) => void;
-    onExit: (error: unknown, metadata: unknown) => void;
-  };
-  const optionsOf = (create: ReturnType<typeof vi.fn>): CreateOptions =>
-    (create.mock.calls[0] as unknown as [CreateOptions])[0];
-
-  it('opens Link with the link token and returns the public token and institution', async () => {
-    const { create, handler } = installPlaid();
-    const pending = launchPlaid(session({ token: 'link-sandbox-1' }), context());
-
-    await vi.waitFor(() => expect(handler.open).toHaveBeenCalled());
-    expect(optionsOf(create).token).toBe('link-sandbox-1');
-    optionsOf(create).onSuccess('public-sandbox-1', { institution: { institution_id: 'ins_3', name: 'Chase' } });
-
-    await expect(pending).resolves.toEqual({
-      status: 'completed',
-      payload: { publicToken: 'public-sandbox-1', institution: { institutionId: 'ins_3', name: 'Chase' } },
-    });
-    expect(handler.destroy).toHaveBeenCalled();
-  });
-
-  it('sends no public token in update mode: the stored access token is reused', () => {
-    expect(plaidPayload('reauth', 'public-x', { institution: { institution_id: 'ins_3', name: 'Chase' } })).toEqual({});
-    expect(plaidPayload('add_accounts', 'public-x', {})).toEqual({});
-    expect(plaidPayload('create', 'public-x', {})).toEqual({ publicToken: 'public-x' });
-  });
-
-  it('reports a closed window as cancelled and a Link error as a launch error', async () => {
-    const closed = installPlaid();
-    const first = launchPlaid(session({ token: 't' }), context());
-    await vi.waitFor(() => expect(closed.handler.open).toHaveBeenCalled());
-    optionsOf(closed.create).onExit(null, {});
-    await expect(first).resolves.toEqual({ status: 'cancelled' });
-
-    const failing = installPlaid();
-    const second = launchPlaid(session({ token: 't' }), context());
-    await vi.waitFor(() => expect(failing.handler.open).toHaveBeenCalled());
-    optionsOf(failing.create).onExit({ error_message: 'bad', display_message: 'Try another bank' }, {});
-    await expect(second).rejects.toMatchObject({ code: 'provider_error', detail: 'Try another bank' });
-  });
-
-  it('keeps what the callback route needs for an OAuth bank, and clears it once Link finishes', async () => {
-    const { create, handler } = installPlaid();
-    const pending = launchPlaid(
-      session({ token: 'link-oauth' }),
-      context({ connectionId: 'bkc_1', mode: 'reauth', defaultBankAccountId: 'ba_9' }),
-    );
-    await vi.waitFor(() => expect(handler.open).toHaveBeenCalled());
-
-    expect(readPendingLink()).toMatchObject({
-      provider: 'plaid',
-      kind: 'plaid_link',
-      mode: 'reauth',
-      connectionId: 'bkc_1',
-      linkToken: 'link-oauth',
-      defaultBankAccountId: 'ba_9',
-    });
-
-    optionsOf(create).onSuccess('public', {});
-    await pending;
-    expect(readPendingLink()).toBeNull();
-  });
-
-  it('re-opens Link with the received redirect URI after an OAuth bank returns', async () => {
-    const { create, handler } = installPlaid();
-    const resumed = resumePlaidOAuth({
-      linkToken: 'link-oauth',
-      mode: 'create',
-      receivedRedirectUri: 'https://app.example/weldbooks/banking/feeds/callback?oauth_state_id=abc',
-    });
-    await vi.waitFor(() => expect(handler.open).toHaveBeenCalled());
-    expect(optionsOf(create)).toMatchObject({
-      token: 'link-oauth',
-      receivedRedirectUri: 'https://app.example/weldbooks/banking/feeds/callback?oauth_state_id=abc',
-    });
-    optionsOf(create).onSuccess('public-2', {});
-    await expect(resumed).resolves.toMatchObject({ status: 'completed', payload: { publicToken: 'public-2' } });
-  });
-
-  it('fails without a link token', async () => {
-    installPlaid();
-    await expect(launchPlaid(session(), context())).rejects.toMatchObject({ code: 'incomplete_session' });
-  });
-});
-
-describe('Stripe Financial Connections launcher', () => {
-  function installStripe(result: unknown) {
-    const collect = vi.fn().mockResolvedValue(result);
-    loadStripe.mockResolvedValue({ collectFinancialConnectionsAccounts: collect });
-    return collect;
-  }
-
-  it('collects the accounts with the client secret and returns the session id', async () => {
-    vi.stubEnv('VITE_STRIPE_FC_PUBLISHABLE_KEY', 'pk_test_fc');
-    const collect = installStripe({ financialConnectionsSession: { id: 'fcsess_1', accounts: [{ id: 'fca_1' }] } });
-
-    const result = await launchStripeFc(session({ provider: 'stripe_fc', kind: 'stripe_fc', clientSecret: 'fcsess_secret' }), context({ provider: 'stripe_fc' }));
-
-    expect(loadStripe).toHaveBeenCalledWith('pk_test_fc');
-    expect(collect).toHaveBeenCalledWith({ clientSecret: 'fcsess_secret' });
-    expect(result).toEqual({ status: 'completed', payload: { sessionId: 'fcsess_1' } });
-  });
-
-  it('treats a closed modal (no accounts) as cancelled', async () => {
-    vi.stubEnv('VITE_STRIPE_FC_PUBLISHABLE_KEY', 'pk_test_fc');
-    installStripe({ financialConnectionsSession: { id: 'fcsess_1', accounts: [] } });
-    const result = await launchStripeFc(session({ kind: 'stripe_fc', clientSecret: 's' }), context());
-    expect(result).toEqual({ status: 'cancelled' });
-  });
-
-  it('raises Stripe errors as launch errors', async () => {
-    vi.stubEnv('VITE_STRIPE_FC_PUBLISHABLE_KEY', 'pk_test_fc');
-    installStripe({ error: { message: 'Session expired' } });
-    await expect(launchStripeFc(session({ kind: 'stripe_fc', clientSecret: 's' }), context())).rejects.toMatchObject({
-      code: 'provider_error',
-      detail: 'Session expired',
-    });
-  });
-
-  it('reads the Financial Connections publishable key', () => {
-    vi.stubEnv('VITE_STRIPE_FC_PUBLISHABLE_KEY', ' pk_test_fc ');
-    expect(stripeFcPublishableKey()).toBe('pk_test_fc');
-  });
-
-  it('fails clearly when no publishable key is configured', async () => {
-    vi.stubEnv('VITE_STRIPE_FC_PUBLISHABLE_KEY', '');
-    await expect(launchStripeFc(session({ kind: 'stripe_fc', clientSecret: 's' }), context())).rejects.toMatchObject({
-      code: 'stripe_not_configured',
-    });
-    expect(loadStripe).not.toHaveBeenCalled();
-  });
-
-  it('fails without a client secret', async () => {
-    await expect(launchStripeFc(session({ kind: 'stripe_fc' }), context())).rejects.toBeInstanceOf(BankFeedLaunchError);
   });
 });
 

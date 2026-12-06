@@ -21,6 +21,7 @@ import {
 } from '@/hooks/queries/use-weldmerge-sync-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
+import { MergeSeverityBadge } from './security/components/security-badges';
 import { ConnectGithubButton } from './components/connect-github-button';
 import { GithubUsernameForm } from './components/github-username-form';
 import { InboxItemMenu } from './components/inbox-item-menu';
@@ -222,6 +223,7 @@ export default function WeldMergeInboxPage() {
                     </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
+                    {item.security && <MergeSeverityBadge severity={item.security.highestSeverity} />}
                     {!item.read && (
                       <span className="size-2 rounded-full bg-primary" role="img" aria-label={tm.sync.inbox.unread} />
                     )}
@@ -269,6 +271,17 @@ function InboxPreview({ item, onBack }: Readonly<{ item: MergeInboxItem; onBack:
         <div className="rounded-md border bg-muted/40 p-3">
           <p className="text-xs font-medium uppercase text-muted-foreground">{tm.inbox.whyTitle}</p>
           <p className="mt-1 text-sm">{tm.inbox.why[item.kind]}</p>
+          {item.security && (
+            <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+              <MergeSeverityBadge severity={item.security.highestSeverity} />
+              {item.security.count === 1
+                ? fill(tm.security.inbox.securityIntroducedOne, { severity: tm.security.severity[item.security.highestSeverity] })
+                : fill(tm.security.inbox.securityIntroducedTitle, {
+                    count: item.security.count,
+                    severity: tm.security.severity[item.security.highestSeverity],
+                  })}
+            </p>
+          )}
         </div>
 
         {pr && (

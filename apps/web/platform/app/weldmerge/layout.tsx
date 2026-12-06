@@ -7,7 +7,7 @@ import { useAppAccess } from '@/hooks/use-app-access';
 import { useI18n } from '@/lib/i18n/provider';
 
 /** Any of these opens the module; each page and action checks its own permission. */
-export const WELDMERGE_READ_PERMISSIONS = ['merge_pull_requests:read', 'merge_issues:read', 'merge_connections:read'];
+export const WELDMERGE_READ_PERMISSIONS = ['merge_pull_requests:read', 'merge_issues:read', 'merge_connections:read', 'merge_security:read'];
 
 /**
  * WeldMerge layout: breadcrumb root, `AppHeader`, `ModuleContent`; gated on the

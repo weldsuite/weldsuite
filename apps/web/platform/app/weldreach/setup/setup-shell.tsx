@@ -5,20 +5,18 @@ import { useTranslations } from '@weldsuite/i18n/client';
 import { cn } from '@/lib/utils';
 import { SETUP_STEPS, type SetupStep } from './steps';
 
-/** The wizard's progress: numbered steps on wide screens, "Step 2 of 5" on phones. */
+/** The wizard's progress: numbered steps on wide screens, "Step 1 of 2" on phones. */
 export function Stepper({
   current,
   completed,
   onSelect,
-  steps = SETUP_STEPS,
 }: Readonly<{
   current: SetupStep;
   completed: ReadonlySet<SetupStep>;
   onSelect: (step: SetupStep) => void;
-  /** The steps shown (`setupSteps`): without billing there is no payment step. */
-  steps?: readonly SetupStep[];
 }>) {
   const t = useTranslations();
+  const steps = SETUP_STEPS;
   const index = steps.indexOf(current);
 
   return (
@@ -78,18 +76,16 @@ export function StepFrame({
   );
 }
 
-/** Back, Skip and Continue under every step. */
+/** Back and Continue under a step. */
 export function StepFooter({
   onBack,
   onNext,
-  onSkip,
   nextDisabled,
   nextLabel,
   nextBusy,
 }: Readonly<{
   onBack?: () => void;
   onNext?: () => void;
-  onSkip?: () => void;
   nextDisabled?: boolean;
   nextLabel?: string;
   nextBusy?: boolean;
@@ -104,18 +100,11 @@ export function StepFooter({
           </Button>
         )}
       </div>
-      <div className="flex items-center gap-2">
-        {onSkip && (
-          <Button type="button" variant="ghost" onClick={onSkip}>
-            {t('reach.setup.skip')}
-          </Button>
-        )}
-        {onNext && (
-          <Button type="button" disabled={nextDisabled || nextBusy} onClick={onNext}>
-            {nextLabel ?? t('reach.setup.next')}
-          </Button>
-        )}
-      </div>
+      {onNext && (
+        <Button type="button" disabled={nextDisabled || nextBusy} onClick={onNext}>
+          {nextLabel ?? t('reach.setup.next')}
+        </Button>
+      )}
     </div>
   );
 }

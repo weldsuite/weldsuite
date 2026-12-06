@@ -39,6 +39,10 @@
     "default": true,
     "type": "boolean"
   },
+  "weldmerge-security": {
+    "default": false,
+    "type": "boolean"
+  },
   "weldreach-sending": {
     "default": true,
     "type": "boolean"

@@ -42,7 +42,7 @@ pub struct EntityLockDates {
 /// The sales tax engine columns of an entity (`loadSalesTaxEngineSettings`).
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct SalesTaxEngineSettings {
-    /// `manual` | `stripe_tax` | `avalara`; `None` reads as manual.
+    /// `manual` | `avalara`; `None` reads as manual.
     pub engine: Option<String>,
     pub config: Option<Value>,
     /// The sealed provider credentials.

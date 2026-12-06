@@ -41,11 +41,7 @@ export function safeReturnPath(returnUrl: string | undefined): string {
   return INTEGRATIONS_PATH;
 }
 
-function providerFromState(state: string): 'stripe' | 'moneybird' {
-  return state.startsWith('stripe_') ? 'stripe' : 'moneybird';
-}
-
-/** Finishes a Moneybird or Stripe connect, with Moneybird's administration picker. */
+/** Finishes a Moneybird connect, with Moneybird's administration picker. */
 export function ConnectorCallback({ code, state, error }: Readonly<ConnectorCallbackProps>) {
   const { t } = useI18n();
   const tc = t.settings.integrations.connectors;
@@ -58,7 +54,6 @@ export function ConnectorCallback({ code, state, error }: Readonly<ConnectorCall
   const [connectionId, setConnectionId] = useState<string | null>(null);
   const [returnPath, setReturnPath] = useState(INTEGRATIONS_PATH);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [provider, setProvider] = useState<'stripe' | 'moneybird'>('moneybird');
 
   useEffect(() => {
     if (calledRef.current) return;
@@ -76,11 +71,8 @@ export function ConnectorCallback({ code, state, error }: Readonly<ConnectorCall
       return;
     }
 
-    const resolvedProvider = providerFromState(state);
-    setProvider(resolvedProvider);
-
     callback.mutate(
-      { provider: resolvedProvider, code, state },
+      { provider: 'moneybird', code, state },
       {
         onSuccess: (result) => {
           const data = result.data;
@@ -131,12 +123,8 @@ export function ConnectorCallback({ code, state, error }: Readonly<ConnectorCall
         {status === 'loading' && (
           <>
             <Loader2 className="h-12 w-12 animate-spin text-muted-foreground mx-auto mb-4" />
-            <h1 className="text-lg font-semibold">
-              {provider === 'stripe' ? tc.callbackConnectingStripe : tc.callbackConnecting}
-            </h1>
-            <p className="text-sm text-muted-foreground mt-2">
-              {provider === 'stripe' ? tc.callbackConnectingHintStripe : tc.callbackConnectingHint}
-            </p>
+            <h1 className="text-lg font-semibold">{tc.callbackConnecting}</h1>
+            <p className="text-sm text-muted-foreground mt-2">{tc.callbackConnectingHint}</p>
           </>
         )}
 

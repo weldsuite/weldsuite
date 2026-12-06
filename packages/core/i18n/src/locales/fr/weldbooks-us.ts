@@ -969,8 +969,6 @@ export const weldbooksUs = {
       providersLoadError: "Les options de connexion bancaire disponibles n'ont pas pu être chargées.",
     },
     providers: {
-      plaid: 'Plaid',
-      stripe_fc: 'Stripe',
       ponto: 'Ponto',
       enable_banking: 'Enable Banking',
       teller: 'Teller',
@@ -1099,13 +1097,8 @@ export const weldbooksUs = {
       accountsAdded: 'Comptes mis à jour pour {bank}.',
       syncStarted: 'Première synchronisation lancée. Les nouvelles transactions apparaissent dans un instant.',
       consent: {
-        withProviderPolicy: 'En continuant, vous acceptez que WeldSuite et {provider} accèdent aux données de votre compte bancaire et de vos transactions pour tenir votre comptabilité, comme décrit dans la {weldsuitePolicy} et la {providerPolicy}.',
-        withoutProviderPolicy: 'En continuant, vous acceptez que WeldSuite et {provider} accèdent aux données de votre compte bancaire et de vos transactions pour tenir votre comptabilité, comme décrit dans la {weldsuitePolicy}.',
+        agreement: 'En continuant, vous acceptez que WeldSuite et {provider} accèdent aux données de votre compte bancaire et de vos transactions pour tenir votre comptabilité, comme décrit dans la {weldsuitePolicy}.',
         weldsuitePolicy: 'Politique de confidentialité de WeldSuite',
-        providerPolicies: {
-          plaid: 'Politique de confidentialité de Plaid pour les utilisateurs finaux',
-          stripe_fc: 'Politique de confidentialité de Stripe',
-        },
       },
       extra: {
         title: 'Ajouter une connexion bancaire payante ?',
@@ -1181,7 +1174,6 @@ export const weldbooksUs = {
         missingCode: "Votre banque n'a pas renvoyé de code d'autorisation.",
         deniedWithReason: "Votre banque n'a pas approuvé la connexion : {reason}",
         stateMismatch: 'La réponse de votre banque ne correspond pas à la connexion que vous avez lancée. Recommencez depuis Flux bancaires.',
-        missingOAuthState: "Votre banque n'est pas revenue à la connexion que vous avez lancée. Recommencez depuis Flux bancaires.",
       },
     },
     account: {
@@ -1220,11 +1212,8 @@ export const weldbooksUs = {
       providerFailed: "Le fournisseur de données bancaires n'a pas pu traiter la demande. Réessayez dans quelques minutes.",
       unavailable: "Ce fournisseur de flux bancaires n'est pas encore configuré. Contactez le support si le problème persiste.",
       badRequest: "Le fournisseur de flux bancaires n'a pas accepté la demande.",
-      scriptFailed: "La fenêtre de connexion bancaire n'a pas pu être chargée. Vérifiez votre connexion ou votre bloqueur de publicités et réessayez.",
       incompleteSession: "La connexion bancaire n'a pas pu être lancée. Réessayez.",
       insecureUrl: 'La banque a envoyé un lien non sécurisé, la connexion a donc été interrompue.',
-      stripeNotConfigured: 'Les connexions bancaires Stripe ne sont pas configurées dans cet environnement.',
-      providerWindow: 'La fenêtre de connexion bancaire a signalé un problème.',
       detail: 'Signalé : {detail}',
       limitReached: 'Les connexions bancaires incluses dans votre offre sont toutes utilisées.',
       billingAdminRequired: "Seuls les administrateurs de l'espace de travail peuvent ajouter une connexion bancaire facturée en plus de votre offre. Demandez à un administrateur de connecter cette banque.",
@@ -1914,12 +1903,11 @@ export const weldbooksUs = {
           description: 'La taxe calculée par votre fournisseur pour chaque facture, comparée au registre des taxes.',
           engine: 'Moteur',
           engines: {
-            stripe_tax: 'Stripe Tax',
             avalara: 'Avalara AvaTax',
             manual: 'Manuel',
           },
           notApplicableTitle: 'Aucun fournisseur à rapprocher',
-          notApplicableDescription: 'Cette entité calcule la taxe avec le moteur manuel. Passez à Stripe Tax ou Avalara dans les paramètres de la taxe de vente pour rapprocher avec un fournisseur.',
+          notApplicableDescription: 'Cette entité calcule la taxe avec le moteur manuel. Passez à Avalara dans les paramètres de la taxe de vente pour rapprocher avec un fournisseur.',
           note: "Le côté fournisseur correspond à ce que WeldBooks a enregistré lors de l'enregistrement de chaque document : sa référence de moteur, l'heure d'enregistrement et la taxe. Les écarts au sein du compte du fournisseur ne sont pas visibles ici.",
           showAll: 'Afficher tous les documents',
           byMonth: 'Par mois',
@@ -1941,7 +1929,6 @@ export const weldbooksUs = {
           statuses: {
             ok: 'Correspond',
             missing_commit: 'Non enregistré',
-            not_committed: 'Non consigné',
             commit_failed: "Échec de l'enregistrement",
             ledger_mismatch: 'Le grand livre diffère',
             no_ledger: 'Aucune ligne de grand livre',
@@ -2166,7 +2153,6 @@ export const weldbooksUs = {
       },
       engines: {
         manual: 'Taux manuels',
-        stripe_tax: 'Stripe Tax',
         avalara: 'Avalara AvaTax',
       },
       levels: {
@@ -2508,7 +2494,6 @@ export const weldbooksUs = {
         zipInvalid: 'Corrigez les codes ZIP : {problems}',
         priority: 'La priorité est un nombre entier de 0 à 10 000.',
         invoice: 'Choisissez la facture couverte par ce certificat.',
-        apiKey: "Saisissez la clé d'API.",
         accountId: "Saisissez l'ID du compte.",
         licenseKey: 'Saisissez la clé de licence.',
         companyCode: 'Saisissez le code de la société.',
@@ -2895,7 +2880,7 @@ export const weldbooksUs = {
         loadError: "Les paramètres du moteur n'ont pas pu être chargés.",
         manualWarning: {
           title: 'Avec le moteur manuel, les taux relèvent de votre responsabilité',
-          description: 'WeldBooks utilise les juridictions, taux, zones et règles que vous saisissez, et les tenir à jour vous incombe. Cela convient à une entreprise qui perçoit la taxe dans un ou deux États. Si vous vendez dans de nombreux États, utilisez Stripe Tax ou Avalara, qui recherchent le taux de chaque adresse.',
+          description: 'WeldBooks utilise les juridictions, taux, zones et règles que vous saisissez, et les tenir à jour vous incombe. Cela convient à une entreprise qui perçoit la taxe dans un ou deux États. Si vous vendez dans de nombreux États, utilisez Avalara, qui recherchent le taux de chaque adresse.',
         },
         current: 'Utilisé',
         options: {
@@ -2903,20 +2888,10 @@ export const weldbooksUs = {
             name: 'Manuel',
             description: 'Vous tenez vous-même les taux, zones et règles. Aucun coût supplémentaire.',
           },
-          stripe_tax: {
-            name: 'Stripe Tax',
-            description: 'Taux pour chaque adresse américaine, calculés par Stripe sur votre propre compte Stripe. Stripe vous facture chaque calcul.',
-          },
           avalara: {
             name: 'Avalara AvaTax',
             description: 'Pour les entreprises qui ont déjà un compte Avalara. Taux pour chaque adresse américaine, et voie facultative vers le dépôt.',
           },
-        },
-        stripe: {
-          title: 'Identifiants Stripe Tax',
-          apiKey: "Clé d'API Stripe",
-          apiKeyHelp: 'Créez une clé restreinte dans votre tableau de bord Stripe avec accès en lecture et en écriture à Tax.',
-          note: 'Stripe Tax ne calcule que dans les États où vous avez un enregistrement dans Stripe. Utilisez le contrôle des enregistrements ci-dessous pour les comparer à vos administrations.',
         },
         avalara: {
           title: 'Identifiants Avalara',
@@ -2950,7 +2925,7 @@ export const weldbooksUs = {
         registrations: {
           title: 'Contrôle des enregistrements',
           description: 'Comparez les enregistrements chez {engine} avec vos administrations. {engine} ne calcule la taxe que dans les États où il a un enregistrement.',
-          manual: "Le moteur manuel n'a aucun enregistrement à comparer. Choisissez d'abord Stripe Tax ou Avalara et enregistrez.",
+          manual: "Le moteur manuel n'a aucun enregistrement à comparer. Choisissez d'abord Avalara et enregistrez.",
           run: 'Contrôler les enregistrements',
           running: 'Contrôle en cours…',
           inSync: 'Vos administrations et les enregistrements chez {engine} correspondent.',

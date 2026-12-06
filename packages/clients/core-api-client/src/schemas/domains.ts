@@ -283,7 +283,7 @@ export interface Domain {
 
   /**
    * The TXT record that proves ownership of an external domain. Set on the
-   * detail response while the domain still waits for it (no Cloudflare zone
+   * detail response while the domain still waits for it (no DNS zone
    * yet), so the user can pick the verification up again later.
    */
   verificationRecord?: DomainVerificationRecord | null;
@@ -362,7 +362,7 @@ export interface VerifyOwnershipResponse extends Domain {
 export interface RefreshZoneStatusResponse {
   zoneStatus: string;
   domainStatus: string;
-  cloudflareStatus: string | null;
+  providerStatus: string | null;
   nameservers?: string[];
 }
 

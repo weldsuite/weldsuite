@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { appAccessRequestInputSchema, createReachMailboxSchema } from '@weldsuite/app-api-client/schemas/reach';
+import {
+  appAccessRequestInputSchema,
+  createReachListSchema,
+  updateReachSettingsSchema,
+} from '@weldsuite/app-api-client/schemas/reach';
 import { createReachSchemaOptions } from './zod-error-map';
 
 // Echo the key and its parameters so the test shows which message was picked.
 const t = (path: string, params?: Record<string, unknown>) => (params ? `${path}:${JSON.stringify(params)}` : path);
 
-function messages(schema: typeof createReachMailboxSchema | typeof appAccessRequestInputSchema, input: unknown) {
+function messages(schema: z.ZodType, input: unknown) {
   const result = schema.safeParse(input, createReachSchemaOptions(t));
   if (result.success) return {} as Record<string, string>;
   return Object.fromEntries(result.error.issues.map((issue) => [issue.path.join('.'), issue.message]));
@@ -14,21 +18,14 @@ function messages(schema: typeof createReachMailboxSchema | typeof appAccessRequ
 
 describe('createReachSchemaOptions', () => {
   it('translates required and blank strings', () => {
-    const issues = messages(createReachMailboxSchema, {
-      domainId: '',
-      localPart: '',
-      firstName: '  ',
-      lastName: 'x',
-      type: 'shared',
-    });
-    expect(issues.domainId).toBe('reach.validation.required');
-    expect(issues.firstName).toBe('reach.validation.required');
+    const issues = messages(updateReachSettingsSchema, { senderCompanyName: '  ', defaultTimezone: '' });
+    expect(issues.senderCompanyName).toBe('reach.validation.required');
+    expect(issues.defaultTimezone).toBe('reach.validation.required');
   });
 
   it('translates a missing field as required, not as an invalid type', () => {
-    const issues = messages(createReachMailboxSchema, { domainId: 'd1', lastName: 'x', type: 'shared' });
-    expect(issues.firstName).toBe('reach.validation.required');
-    expect(issues.localPart).toBe('reach.validation.required');
+    const issues = messages(createReachListSchema, { description: 'x' });
+    expect(issues.name).toBe('reach.validation.required');
   });
 
   it('translates email, length, number and array checks', () => {
@@ -51,14 +48,8 @@ describe('createReachSchemaOptions', () => {
   });
 
   it('keeps a message written into the schema itself', () => {
-    const issues = messages(createReachMailboxSchema, {
-      domainId: 'd1',
-      localPart: 'bad address!',
-      firstName: 'A',
-      lastName: 'B',
-      type: 'shared',
-    });
-    expect(issues.localPart).toBe('Letters, digits, dots, dashes and underscores only');
+    const issues = messages(updateReachSettingsSchema, { defaultWindowStart: "9 o'clock" });
+    expect(issues.defaultWindowStart).toBe('Use HH:MM');
   });
 });
 

@@ -14,6 +14,8 @@ use serde_json::{Value, json};
 use super::{ToolContext, ToolError, ToolSpec, modules};
 
 const UNAVAILABLE: &str = "WeldMerge is not available to agents here";
+const KINDS: [&str; 5] = ["dependency", "secret", "code", "config", "licence"];
+const SEVERITIES: [&str; 5] = ["critical", "high", "medium", "low", "unknown"];
 /// `MERGE_ISSUE_STATUSES`.
 const STATUSES: [&str; 6] = [
     "backlog",
@@ -175,6 +177,57 @@ pub(super) fn specs() -> Vec<ToolSpec> {
                 "required": ["repositoryId", "title", "branch", "commitMessage", "files"],
             }),
         },
+        ToolSpec {
+            id: "merge.list_findings",
+            name: "merge_list_findings",
+            description: "List WeldMerge security findings (open by default), worst first: known-exploited, then severity. \
+                Secrets are listed without their value or any preview.",
+            required_permissions: &["merge_security:read"],
+            parameters: json!({
+                "type": "object",
+                "properties": {
+                    "repositoryId": { "type": "string", "maxLength": 255 },
+                    "kind": { "type": "array", "maxItems": 5, "items": { "type": "string", "enum": KINDS } },
+                    "severity": { "type": "array", "maxItems": 5, "items": { "type": "string", "enum": SEVERITIES } },
+                    "status": { "type": "array", "maxItems": 3, "items": { "type": "string", "enum": ["open", "fixed", "dismissed"] },
+                        "description": "Default open" },
+                    "knownExploited": { "type": "boolean" },
+                    "q": { "type": "string", "maxLength": 200, "description": "Part of the title, package, rule or file path" },
+                    "limit": { "type": "integer", "minimum": 1, "maximum": 50 },
+                    "offset": { "type": "integer", "minimum": 0 },
+                },
+            }),
+        },
+        ToolSpec {
+            id: "merge.get_finding",
+            name: "merge_get_finding",
+            description: "Read one security finding: advisory, package and versions, location, SLA and the issue it is linked to.",
+            required_permissions: &["merge_security:read"],
+            parameters: json!({
+                "type": "object",
+                "properties": { "findingId": { "type": "string", "minLength": 1, "maxLength": 255 } },
+                "required": ["findingId"],
+            }),
+        },
+        ToolSpec {
+            id: "merge.update_finding",
+            name: "merge_update_finding",
+            description: "Triage a security finding: dismiss it with a resolution (and a note, optionally until a date), or reopen it. \
+                The finding changes as the person you work for.",
+            required_permissions: &["merge_security:triage"],
+            parameters: json!({
+                "type": "object",
+                "properties": {
+                    "findingId": { "type": "string", "minLength": 1, "maxLength": 255 },
+                    "status": { "type": "string", "enum": ["open", "dismissed"] },
+                    "resolution": { "type": ["string", "null"], "maxLength": 30,
+                        "description": "Required to dismiss: false_positive, accepted_risk, not_affected, wont_fix or revoked" },
+                    "note": { "type": ["string", "null"], "maxLength": 2000 },
+                    "dismissedUntil": { "type": ["string", "null"], "maxLength": 40, "description": "ISO date and time the dismissal ends" },
+                },
+                "required": ["findingId", "status"],
+            }),
+        },
     ]
 }
 
@@ -240,6 +293,41 @@ mod tests {
             "files": [{ "path": "a.txt", "content": "x" }] })
             )
             .is_ok()
+        );
+    }
+
+    #[test]
+    fn the_finding_tools_ask_for_the_security_permissions() {
+        assert_eq!(
+            spec("merge_list_findings").required_permissions,
+            &["merge_security:read"]
+        );
+        assert_eq!(
+            spec("merge_get_finding").required_permissions,
+            &["merge_security:read"]
+        );
+        let update = spec("merge_update_finding");
+        assert_eq!(update.required_permissions, &["merge_security:triage"]);
+        assert!(
+            schema::validate(
+                &update.parameters,
+                &json!({ "findingId": "mfd_1", "status": "dismissed", "resolution": "wont_fix" })
+            )
+            .is_ok()
+        );
+        assert!(
+            schema::validate(
+                &update.parameters,
+                &json!({ "findingId": "mfd_1", "status": "fixed" })
+            )
+            .is_err()
+        );
+        assert!(
+            schema::validate(
+                &spec("merge_list_findings").parameters,
+                &json!({ "severity": ["critical"], "limit": 51 })
+            )
+            .is_err()
         );
     }
 

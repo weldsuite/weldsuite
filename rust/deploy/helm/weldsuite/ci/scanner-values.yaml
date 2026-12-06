@@ -1,0 +1,18 @@
+# WeldMerge security scanning on (scanner.enabled): the scanner namespace, its
+# network policies and admission policy, merge-vulndb and the server's
+# MERGE_SCANNER_* settings. Layered over the default values or test-values.yaml.
+scanner:
+  enabled: true
+  createNamespace: true
+  image:
+    digest: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+  nodeSelector:
+    weldsuite.org/pool: scanner
+  tolerations:
+    - key: weldsuite.org/scanner
+      operator: Exists
+      effect: NoSchedule
+  vulndb:
+    licenceBundleUrl: https://bundles.example.org/licences.jsonl.gz
+secret:
+  generate: true

@@ -225,15 +225,11 @@ fn moneybird_sync_handler(
     let http = weldsuite_adapters_oss::ReqwestOutbound::new(Duration::from_secs(30))
         .ok()
         .map(|client| weldsuite_ports::OutboundHttp(Arc::new(client)));
-    let stripe_secret_key = std::env::var("STRIPE_SECRET_KEY")
-        .ok()
-        .filter(|key| !key.is_empty());
     let subscriber = weldsuite_core_integrations::MoneybirdSyncSubscriber::new(
         Arc::clone(tenants),
         config.keyring.clone(),
         http,
         events,
-        stripe_secret_key,
         Some(master.clone()),
     );
     Arc::new(Routed::new(

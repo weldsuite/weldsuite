@@ -96,7 +96,7 @@ pub use mail::{
 };
 pub use outbound::{
     DynOutboundHttp, HttpBodyStream, HttpRequest, HttpResponse, HttpStreamResponse, OutboundHttp,
-    is_public_ip,
+    body_from_bytes, is_public_ip,
 };
 pub use presence::{DynPresence, PresenceReader};
 pub use realtime::{

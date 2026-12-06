@@ -27,6 +27,11 @@
 //!   account's rights, `SearXNG` answers, and a new sandbox can't reach the
 //!   metadata service or the Kubernetes API (it is started and deleted
 //!   again). `--no-sandbox-probe` starts none.
+//! - WeldMerge's security scanning: the scanner pods' settings (gVisor, the
+//!   image by digest, isolation required), that a new scanner pod reaches
+//!   nothing (not even DNS or the public internet; started and deleted again,
+//!   so `--no-sandbox-probe` skips it), and that `merge-vulndb` answers with a
+//!   snapshot under 24 hours old.
 
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -39,6 +44,7 @@ use weldsuite_ports::{HttpRequest, OutboundHttp};
 use crate::config::Config;
 use crate::edition::Edition;
 
+mod merge_security;
 mod services;
 
 const USAGE: &str = "\
@@ -49,7 +55,8 @@ at: the master database, the AI providers' keys and the install provider's
 default models. One line per check; exits 1 when one fails.
 
   --no-model-calls    check the AI keys but call no model
-  --no-sandbox-probe  check the sandbox's API and search but start no sandbox";
+  --no-sandbox-probe  check the sandbox's API and search but start no sandbox
+                      (nor a scanner pod for WeldMerge's isolation check)";
 
 /// How long one provider may take to answer a check.
 const KEY_TIMEOUT: Duration = Duration::from_secs(15);
@@ -181,6 +188,7 @@ async fn checks(config: &Config, model_calls: bool, sandbox_probe: bool) -> Vec<
         .then(|| Ai::new(config.ai.clone(), http.clone(), None));
     out.extend(ai_checks(&config.ai, config.edition.edition, &http, ai.as_ref()).await);
     out.extend(sandbox_checks(config, sandbox_probe).await);
+    out.extend(merge_security::checks(config, sandbox_probe).await);
     out
 }
 

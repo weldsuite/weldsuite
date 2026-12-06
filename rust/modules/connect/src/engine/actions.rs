@@ -159,9 +159,10 @@ pub(crate) async fn execute_action(
         "create_task" => records::create_task(inputs, ctx).await,
         "bound.subscribe" => bound::subscribe(inputs, ctx).await,
         "bound.unsubscribe" => bound::unsubscribe(inputs, ctx).await,
-        "merge.create_issue" | "merge.update_issue" | "merge.comment_on_issue" => {
-            merge::run(kind, inputs, ctx).await
-        }
+        "merge.create_issue"
+        | "merge.update_issue"
+        | "merge.comment_on_issue"
+        | "merge.update_finding" => merge::run(kind, inputs, ctx).await,
         "send_email" => comms::send_email(inputs, ctx).await,
         "create_record" => data::create_record(inputs, ctx).await,
         "update_record" => data::update_record(inputs, ctx).await,

@@ -15,7 +15,6 @@ WeldBooks is accounting for your workspace — sales documents, expenses, ledger
 - **Chart of accounts** and **journal entries** — double-entry bookkeeping
 - **VAT returns** and **financial reports** — P&L, balance sheet, aged receivables
 - **Moneybird** — optional sync of contacts, sales invoices, products, and purchase invoices. Changes in Moneybird arrive within seconds, and you can choose per object to also send what you create in WeldBooks to Moneybird (see [Connectors](/weldconnect)). Imported documents keep Moneybird’s numbers and do not create journal entries.
-- **Stripe** — import paid Stripe invoices, payments, fees and payouts, and [send them on to Moneybird](/weldconnect/stripe-to-moneybird).
 
 The module sidebar starts with **Overview** and **To process**, then groups **Sales**, **Purchases**, **Bank**, **Contacts** and **Reports**. The **Accountant** group holds the books themselves: journal entries, ledger accounts, fiscal periods, the trial balance, annual report, fixed assets and payroll. **Credit notes** are a filter on the **Invoices** list, and customers and suppliers are one **Contacts** list with a role filter.
 

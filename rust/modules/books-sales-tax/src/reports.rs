@@ -1220,7 +1220,7 @@ async fn reconcile(
         .unwrap_or("manual")
         .to_owned();
     let note = "The provider API has no transaction listing here, so the provider side is what WeldBooks recorded when it committed each document: its engine reference, commit time and tax breakdown. Differences inside the provider account itself are not visible.";
-    if engine != "stripe_tax" && engine != "avalara" {
+    if engine != "avalara" {
         return Ok(json!({
             "engine": engine,
             "applicable": false,
@@ -1306,19 +1306,11 @@ async fn reconcile(
                 )),
             )
         } else if !committed {
-            if engine == "avalara" {
-                (
-                    "missing_commit",
-                    "error",
-                    json!("The document was never committed to Avalara."),
-                )
-            } else {
-                (
-                    "not_committed",
-                    "info",
-                    json!("The document was calculated by Stripe Tax but not recorded there."),
-                )
-            }
+            (
+                "missing_commit",
+                "error",
+                json!("The document was never committed to Avalara."),
+            )
         } else {
             ("ok", "ok", Value::Null)
         };

@@ -352,8 +352,8 @@ pub(crate) fn record_chat_binding(state: &AppState) -> Option<weldsuite_crm::Ser
     }))
 }
 
-/// WeldAds (`weldsuite-ads`): ads-api's `/api/ad-accounts`,
-/// `/api/ad-campaigns` and `/api/ad-connections`.
+/// WeldAds (`weldsuite-ads`): `/api/ad-accounts`, `/api/ad-campaigns` and
+/// `/api/ad-connections`.
 fn ads(router: Router<AppState>, state: &AppState) -> Router<AppState> {
     if !mounts("ads") {
         return router;
@@ -590,23 +590,10 @@ pub(crate) fn integrations_webhook_http() -> Option<Arc<dyn weldsuite_subscriber
     .clone()
 }
 
-/// WeldAds' handle on the app: events, the cache its OAuth state lives in, the
-/// master database (the ad sync index) and Meta's API.
+/// WeldAds' handle on the app: its events.
 fn ads_state(state: &AppState) -> weldsuite_ads::AdsState {
-    static HTTP: OnceLock<Option<weldsuite_ports::OutboundHttp>> = OnceLock::new();
     weldsuite_ads::AdsState {
         events: state.infra.events.clone(),
-        // Without Valkey the OAuth state lives in this process (one replica's worth).
-        cache: Some(upload_token_cache(state)),
-        master: Some(state.workspaces.master().clone()),
-        http: {
-            HTTP.get_or_init(|| {
-                weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_secs(30))
-                    .ok()
-                    .map(|client| weldsuite_ports::OutboundHttp(Arc::new(client)))
-            })
-            .clone()
-        },
     }
 }
 
@@ -899,10 +886,11 @@ fn merge(router: Router<AppState>, state: &AppState) -> Router<AppState> {
     if !mounts("merge") {
         return router;
     }
-    router.nest(
-        "/merge",
-        weldsuite_merge::router(merge_state(state), &state.permissions),
-    )
+    let merge = merge_state(state);
+    // `merge.scan` and `merge.rematch`, where the jobs adapter calls them: in
+    // this process, or from Restate through this pod's jobs endpoint.
+    weldsuite_merge::security::register_jobs(&state.infra.job_registry, &merge);
+    router.nest("/merge", weldsuite_merge::router(merge, &state.permissions))
 }
 
 /// WeldMerge's handle on the app: GitHub over HTTP with the App's id and key
@@ -937,6 +925,8 @@ pub(crate) fn merge_state(state: &AppState) -> weldsuite_merge::MergeState {
         mail: deployment_outbound(state),
         // A release's notes, written by the install's AI.
         ai: state.ai.clone(),
+        // Security scanning, when a scanner or merge-vulndb is configured.
+        security: state.merge_security.clone(),
     }
 }
 
@@ -1229,18 +1219,9 @@ fn reach(router: Router<AppState>, state: &AppState) -> Router<AppState> {
     )
 }
 
-/// Mailpool's webhook (`/public/reach/webhooks/mailpool`), ahead of the
-/// session; served with the reach module.
-fn reach_public(state: &AppState) -> Router<AppState> {
-    if !mounts("reach") {
-        return Router::new();
-    }
-    weldsuite_reach::public_router(reach_state(state))
-}
-
 /// WeldReach's handle on the app: events, the master database (app access,
-/// routes, the warmup pool, the due index), Mailpool and DNS-over-HTTPS, the
-/// files (raw replies), the field keys and the workspaces' tenant databases.
+/// routes, the warmup pool, the due index), DNS-over-HTTPS, the files (raw
+/// replies) and the field keys.
 fn reach_state(state: &AppState) -> weldsuite_reach::ReachState {
     let master = state.workspaces.master().clone();
     weldsuite_reach::ReachState {
@@ -1263,7 +1244,6 @@ fn reach_state(state: &AppState) -> weldsuite_reach::ReachState {
                 weldsuite_reach::weldsuite_reach_domain::schemas::WELDREACH_APP_CODE,
             ))
         }),
-        tenants: Some(tenant_databases(state)),
         // With plans billed through Mollie, inboxes ride on the plan's charge
         // (ADR BILL-014); otherwise they are provisioned unbilled.
         inbox_billing: crate::billing::billing_state(state).map(|billing| {
@@ -1294,7 +1274,6 @@ fn data(router: Router<AppState>, state: &AppState) -> Router<AppState> {
                 pages: Arc::new(pages),
                 keys: weldsuite_data::ActionKeys {
                     findymail_api_key: std::env::var("FINDYMAIL_API_KEY").ok(),
-                    prospeo_api_key: std::env::var("PROSPEO_API_KEY").ok(),
                 },
                 ai: state.ai.clone(),
                 master: Some(state.workspaces.master().clone()),
@@ -1402,44 +1381,10 @@ impl weldsuite_ports::DynOutboundHttp for NoOutbound {
     }
 }
 
-/// PostPeer's delivery webhook (`/public/social/postpeer/webhook`), ahead of
-/// the session; served with the social module.
-fn social_public(state: &AppState) -> Router<AppState> {
-    if !mounts("social") {
-        return Router::new();
-    }
-    weldsuite_social::public_router(social_state(state))
-}
-
-/// WeldSocial's handle on the app: events, the cache (the webhook's legacy post
-/// mapping), the master database (credits and the PostPeer post index),
-/// PostPeer's API and the workspaces' tenant databases.
+/// WeldSocial's handle on the app: events.
 fn social_state(state: &AppState) -> weldsuite_social::SocialState {
-    static HTTP: OnceLock<Option<weldsuite_ports::OutboundHttp>> = OnceLock::new();
-    let workspaces = Arc::clone(&state.workspaces);
-    let tenants: weldsuite_social::TenantDatabases = Arc::new(move |reference: String| {
-        let workspaces = Arc::clone(&workspaces);
-        Box::pin(async move {
-            workspaces
-                .tenant(&reference)
-                .await
-                .map(|tenant| tenant.db)
-                .map_err(|error| error.to_string())
-        })
-    });
     weldsuite_social::SocialState {
         events: state.infra.events.clone(),
-        cache: state.infra.cache.clone(),
-        master: Some(state.workspaces.master().clone()),
-        http: {
-            HTTP.get_or_init(|| {
-                weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_secs(30))
-                    .ok()
-                    .map(|client| weldsuite_ports::OutboundHttp(Arc::new(client)))
-            })
-            .clone()
-        },
-        tenants: Some(tenants),
     }
 }
 
@@ -2179,11 +2124,9 @@ fn core_files(router: Router<AppState>, state: &AppState) -> Router<AppState> {
 pub(crate) fn public(state: &AppState) -> Router<AppState> {
     let router = public_core(state)
         .merge(desk_public(state))
-        .merge(social_public(state))
         .merge(call_public(state))
         .merge(meet_public(state))
         .merge(chat_public(state))
-        .merge(reach_public(state))
         .merge(bound_public(state))
         .merge(books::public(state))
         .merge(commerce_public(state))
@@ -3149,8 +3092,10 @@ pub(crate) fn external_api(state: &AppState) -> Router {
         weldsuite_external_api::router::<()>(external.clone(), &mounts),
         state,
     );
-    // Innermost, after `authenticate` has set the workspace: the routes that
-    // read a feature flag (WeldBound's sending switch) get the workspace's.
+    // Innermost, after `authenticate` has put the tenant and the actor in:
+    // the workspace's feature flags (`weldmerge-security` gates
+    // `/v1/merge/findings` and the rest of the security reads; WeldBound's
+    // sending switch is read when a campaign is scheduled).
     let api = api
         .layer(axum::middleware::from_fn_with_state(
             Arc::clone(&state.flags),
@@ -3199,10 +3144,16 @@ fn with_slides(api: Router, state: &AppState) -> Router {
 /// token is checked by the server's session verifier.
 pub(crate) fn mcp(state: &AppState) -> Router {
     static ENV: OnceLock<Arc<std::collections::HashMap<String, String>>> = OnceLock::new();
+    // The tools call these in process with the tenant and the actor already
+    // in the request (`weldsuite_mcp::call`), so the flags layer can read them.
     let v1 = with_slides(
         weldsuite_external_api::router::<()>(external_api_state(state), &mounts),
         state,
-    );
+    )
+    .layer(axum::middleware::from_fn_with_state(
+        Arc::clone(&state.flags),
+        weldsuite_pipeline::feature_flags,
+    ));
     let env = Arc::clone(ENV.get_or_init(|| Arc::new(weldsuite_mcp::McpState::env_from_process())));
     let issuer = std::env::var("OIDC_ISSUER")
         .ok()
@@ -3284,7 +3235,6 @@ pub(crate) fn mcp(state: &AppState) -> Router {
 
 fn external_api_state(state: &AppState) -> weldsuite_external_api::ExternalApiState {
     static ENV: OnceLock<Arc<std::collections::HashMap<String, String>>> = OnceLock::new();
-    static HTTP: OnceLock<Option<weldsuite_ports::OutboundHttp>> = OnceLock::new();
     weldsuite_external_api::ExternalApiState {
         events: state.infra.events.clone(),
         master: state.workspaces.master().clone(),
@@ -3294,14 +3244,6 @@ fn external_api_state(state: &AppState) -> weldsuite_external_api::ExternalApiSt
         files: state.infra.files.clone(),
         realtime: state.infra.realtime.clone(),
         assignment: Some(desk_assignment_router()),
-        http: {
-            HTTP.get_or_init(|| {
-                weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_secs(30))
-                    .ok()
-                    .map(|client| weldsuite_ports::OutboundHttp(Arc::new(client)))
-            })
-            .clone()
-        },
         env: Arc::clone(ENV.get_or_init(|| {
             Arc::new(weldsuite_external_api::ExternalApiState::env_from_process())
         })),

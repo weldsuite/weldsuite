@@ -6,7 +6,7 @@
  * connections - included).
  *
  * One connection is one bank login, with every account at that bank: that is
- * how the aggregators charge (a Plaid Item, a Stripe FC institution). It counts
+ * how the aggregators charge. It counts
  * from the moment it is linked until it is disconnected or removed, also while
  * it waits for the user to sign in again, because the provider keeps charging
  * for it.

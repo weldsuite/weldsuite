@@ -2,9 +2,9 @@
  * WeldReach shell, overview, mailboxes & domains and the blocked states.
  *
  * reach-api is mocked at the network layer (`/api/reach/*`), so the spec needs
- * no approved workspace and never creates a real mailbox (which costs money).
- * WeldReach is made to look installed through the installed-apps response, the
- * same way the WeldData spec does.
+ * no approved workspace and changes no real data. WeldReach is made to look
+ * installed through the installed-apps response, the same way the WeldData
+ * spec does.
  */
 
 import type { Page, Route } from '@playwright/test';
@@ -56,7 +56,6 @@ const DOMAIN = {
   id: 'rdm_1',
   hostDomainId: 'dom_1',
   name: 'getacme.com',
-  mailpoolDomainId: 'mp_1',
   status: 'active',
   dnsStatus: { spf: true, dkim: true, dmarc: false, mx: true, checkedAt: NOW },
   dmarcPolicy: null,
@@ -145,13 +144,10 @@ async function mockReach(page: Page, options: { accessStatus?: string } = {}): P
     if (path === '/overview') return json(route, 200, { data: OVERVIEW });
     if (path === '/settings') return json(route, 200, { data: SETTINGS });
     if (path === '/domains') return json(route, 200, list([DOMAIN]));
-    if (path === '/domains/candidates') return json(route, 200, list([]));
     if (path.startsWith('/mailboxes') && req.method() === 'GET') {
       return json(route, 200, list([mailbox('rmb_1', 'Anna', 'active'), mailbox('rmb_2', 'Ben', 'warming', { warmupDay: 6, sentToday: 0 })]));
     }
-    if (path.startsWith('/mailboxes') && req.method() === 'POST') {
-      return json(route, 402, { error: { code: 'PAYMENT_METHOD_REQUIRED', message: 'Payment method required' } });
-    }
+    if (path.startsWith('/mailboxes/') && req.method() === 'DELETE') return route.fulfill({ status: 204 });
     return route.continue();
   });
 
@@ -190,20 +186,18 @@ test.describe('WeldReach · mailboxes & domains', () => {
     await expect(page.getByText('Day 6 of 14')).toBeVisible();
   });
 
-  test('turns a 402 on mailbox creation into a prompt to add a payment method', async ({ page }) => {
-    await mockReach(page);
+  test('offers no way to create a mailbox, and deletes one after confirming', async ({ page }) => {
+    const reach = await mockReach(page);
     await page.goto('/weldreach/mailboxes');
     await expect(page.getByText('anna@getacme.com')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('button', { name: 'New mailbox' })).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'New mailbox' }).click();
-    const dialog = page.getByRole('dialog', { name: 'New mailbox' });
-    await dialog.getByLabel('Address').fill('carla');
-    await dialog.getByLabel('First name').fill('Carla');
-    await dialog.getByLabel('Last name').fill('Smit');
-    await dialog.getByRole('button', { name: 'Create mailbox' }).click();
+    await page.getByRole('button', { name: 'Delete', exact: true }).first().click();
+    const dialog = page.getByRole('dialog', { name: 'Delete anna@getacme.com?' });
+    await dialog.getByRole('button', { name: 'Delete mailbox' }).click();
 
-    await expect(dialog.getByText('Add a payment method first')).toBeVisible();
-    await expect(dialog.getByRole('button', { name: 'Add payment method' })).toBeVisible();
+    await expect(page.getByText('Mailbox deleted.')).toBeVisible();
+    expect(reach.calls).toContain('DELETE /mailboxes/rmb_1');
   });
 });
 

@@ -53,6 +53,7 @@ mod know;
 mod legal_entities;
 mod list;
 mod mail;
+mod merge;
 mod oauth;
 mod odata;
 mod owner;
@@ -111,8 +112,6 @@ pub struct ExternalApiState {
     /// WeldDesk's `AssignmentRouter` (`HELPDESK_WORKFLOW`); `None` picks in
     /// the request, as the worker does without the binding.
     pub assignment: Option<Arc<weldsuite_desk_domain::assignment_router::AssignmentRouter>>,
-    /// Outbound HTTP (PostPeer, for social publishing).
-    pub http: Option<weldsuite_ports::OutboundHttp>,
     /// WeldMail's sending: customer mail and the outbound guard's ledgers,
     /// and the MX lookups' DNS-over-HTTPS client.
     pub mail: MailBindings,
@@ -269,6 +268,11 @@ where
     };
     let router = if mounts("mail") {
         mail::routes(router)
+    } else {
+        router
+    };
+    let router = if mounts("merge") {
+        merge::routes(router)
     } else {
         router
     };

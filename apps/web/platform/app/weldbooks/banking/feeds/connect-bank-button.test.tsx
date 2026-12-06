@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -20,12 +20,9 @@ const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn(
 vi.mock('sonner', () => ({ toast }));
 const navigateAway = vi.hoisted(() => vi.fn());
 vi.mock('./navigate-away', () => ({ navigateAway }));
-const loadStripe = vi.hoisted(() => vi.fn());
-vi.mock('@stripe/stripe-js/pure', () => ({ loadStripe }));
 
 import { ConnectBankButton } from './connect-bank-button';
 import { readPendingLink } from './launchers';
-import { resetPlaidLoaderForTests } from './launchers/plaid';
 import {
   installPointerPolyfills,
   makeAccount,
@@ -46,14 +43,6 @@ function respond(providers: unknown, extra: Record<string, unknown> = {}) {
   });
 }
 
-function installPlaid() {
-  const handler = { open: vi.fn(), exit: vi.fn(), destroy: vi.fn() };
-  const create = vi.fn(() => handler);
-  (window as unknown as { Plaid: unknown }).Plaid = { create };
-  type Options = { token: string; onSuccess: (token: string, metadata: unknown) => void; onExit: (e: unknown, m: unknown) => void };
-  return { handler, options: () => (create.mock.calls[0] as unknown as [Options])[0] };
-}
-
 /** A new link opens the connect dialog first (provider, consent notice); go on from it. */
 async function continueInConnectDialog(user: ReturnType<typeof userEvent.setup>) {
   const dialog = await screen.findByRole('dialog', { name: 'Connect your bank' });
@@ -68,90 +57,16 @@ beforeEach(() => {
   toast.success.mockReset();
   toast.error.mockReset();
   navigateAway.mockReset();
-  loadStripe.mockReset();
   permissions.allowed = new Set(['banking:read', 'banking:create', 'banking:update', 'banking:manage']);
   window.sessionStorage.clear();
-  resetPlaidLoaderForTests();
-});
-
-afterEach(() => {
-  delete (window as unknown as { Plaid?: unknown }).Plaid;
-  vi.unstubAllEnvs();
 });
 
 describe('ConnectBankButton', () => {
-  it('starts Plaid Link after the consent notice when it is the only provider, and ends in the account mapping', async () => {
-    const user = userEvent.setup();
-    respond({ country: 'US', providers: [makeProvider('plaid', 'plaid_link')] });
-    const linked = makeConnection({ accounts: [makeAccount({ feedAccountId: 'fa_9', name: 'Everyday' })] });
-    api.post.mockImplementation(async (path: string) => {
-      if (path === '/bank-connections/link-session') {
-        return { data: { provider: 'plaid', kind: 'plaid_link', token: 'link-sandbox-1', historyDays: 730 } };
-      }
-      return { data: { connection: linked, accounts: linked.accounts } };
-    });
-    const plaid = installPlaid();
-
-    renderWithProviders(<ConnectBankButton />);
-    const button = await screen.findByRole('button', { name: 'Connect bank' });
-    await waitFor(() => expect(button).toBeEnabled());
-    await user.click(button);
-    await continueInConnectDialog(user);
-
-    await waitFor(() => expect(plaid.handler.open).toHaveBeenCalled());
-    expect(api.post).toHaveBeenCalledWith('/bank-connections/link-session', {
-      provider: 'plaid',
-      mode: 'create',
-      redirectUrl: CALLBACK,
-    });
-    expect(plaid.options().token).toBe('link-sandbox-1');
-
-    plaid.options().onSuccess('public-1', { institution: { institution_id: 'ins_1', name: 'First Platypus Bank' } });
-
-    await waitFor(() =>
-      expect(api.post).toHaveBeenCalledWith('/bank-connections/complete', {
-        provider: 'plaid',
-        payload: { publicToken: 'public-1', institution: { institutionId: 'ins_1', name: 'First Platypus Bank' } },
-      }),
-    );
-    expect(await screen.findByRole('dialog', { name: 'Link your First Platypus Bank accounts' })).toBeInTheDocument();
-    expect(toast.success).toHaveBeenCalledWith('First Platypus Bank connected.');
-  });
-
-  it('opens Stripe Financial Connections for a stripe_fc session and completes with the session id', async () => {
-    const user = userEvent.setup();
-    vi.stubEnv('VITE_STRIPE_FC_PUBLISHABLE_KEY', 'pk_test_fc');
-    respond({ country: 'US', providers: [makeProvider('stripe_fc', 'stripe_fc')] });
-    const collect = vi.fn().mockResolvedValue({ financialConnectionsSession: { id: 'fcsess_9', accounts: [{ id: 'fca_1' }] } });
-    loadStripe.mockResolvedValue({ collectFinancialConnectionsAccounts: collect });
-    const linked = makeConnection({ provider: 'stripe_fc', accounts: [makeAccount({ bankAccountId: 'ba_1' })] });
-    api.post.mockImplementation(async (path: string) => {
-      if (path === '/bank-connections/link-session') {
-        return { data: { provider: 'stripe_fc', kind: 'stripe_fc', clientSecret: 'fcsess_secret', sessionId: 'fcsess_9', historyDays: 180 } };
-      }
-      return { data: { connection: linked, accounts: linked.accounts } };
-    });
-
-    renderWithProviders(<ConnectBankButton />);
-    const button = await screen.findByRole('button', { name: 'Connect bank' });
-    await waitFor(() => expect(button).toBeEnabled());
-    await user.click(button);
-    await continueInConnectDialog(user);
-
-    await waitFor(() => expect(collect).toHaveBeenCalledWith({ clientSecret: 'fcsess_secret' }));
-    await waitFor(() =>
-      expect(api.post).toHaveBeenCalledWith('/bank-connections/complete', {
-        provider: 'stripe_fc',
-        payload: { sessionId: 'fcsess_9' },
-      }),
-    );
-  });
-
   it('lets the user choose among the providers that are configured, and redirects for Ponto', async () => {
     const user = userEvent.setup();
     respond({
       country: 'NL',
-      providers: [makeProvider('plaid', 'plaid_link'), makeProvider('ponto', 'redirect')],
+      providers: [makeProvider('enable_banking', 'redirect'), makeProvider('ponto', 'redirect')],
     });
     api.post.mockResolvedValue({
       data: { provider: 'ponto', kind: 'redirect', url: 'https://auth.ponto.example/authorize?state=s-1', historyDays: 90 },
@@ -163,7 +78,7 @@ describe('ConnectBankButton', () => {
     await user.click(button);
 
     const dialog = await screen.findByRole('dialog', { name: 'Connect your bank' });
-    expect(within(dialog).getAllByRole('radio').map((r) => r.getAttribute('value'))).toEqual(['plaid', 'ponto']);
+    expect(within(dialog).getAllByRole('radio').map((r) => r.getAttribute('value'))).toEqual(['enable_banking', 'ponto']);
     await user.click(within(dialog).getByRole('radio', { name: /Ponto/ }));
     expect(within(dialog).getByText(/sent to your bank to sign in/)).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Continue' }));
@@ -223,45 +138,30 @@ describe('ConnectBankButton', () => {
     });
   });
 
-  it('signs a connection in again: link-session in reauth mode, then complete without a public token', async () => {
+  it('signs a connection in again: link-session in reauth mode, then the browser goes to the bank', async () => {
     const user = userEvent.setup();
-    respond({ country: 'US', providers: [makeProvider('plaid', 'plaid_link')] });
+    respond({ country: 'NL', providers: [makeProvider('ponto', 'redirect')] });
     const connection = makeConnection({
       status: 'reauth_required',
       accounts: [makeAccount({ bankAccountId: 'ba_1', bankAccountName: 'Operating' })],
     });
-    api.post.mockImplementation(async (path: string) => {
-      if (path === '/bank-connections/link-session') {
-        return { data: { provider: 'plaid', kind: 'plaid_link', token: 'link-update-1', historyDays: 730 } };
-      }
-      return { data: { connection: { ...connection, status: 'active' }, accounts: connection.accounts } };
+    api.post.mockResolvedValue({
+      data: { provider: 'ponto', kind: 'redirect', url: 'https://auth.ponto.example/authorize?state=s-2', historyDays: 540 },
     });
-    const plaid = installPlaid();
 
     renderWithProviders(<ConnectBankButton mode="reauth" connection={connection} label="Reconnect" />);
     const button = await screen.findByRole('button', { name: 'Reconnect' });
     await waitFor(() => expect(button).toBeEnabled());
     await user.click(button);
 
-    await waitFor(() => expect(plaid.handler.open).toHaveBeenCalled());
+    await waitFor(() => expect(navigateAway).toHaveBeenCalledWith('https://auth.ponto.example/authorize?state=s-2'));
     expect(api.post).toHaveBeenCalledWith('/bank-connections/link-session', {
-      provider: 'plaid',
+      provider: 'ponto',
       mode: 'reauth',
       connectionId: 'bkc_1',
       redirectUrl: CALLBACK,
     });
-    plaid.options().onSuccess('public-ignored', {});
-
-    await waitFor(() =>
-      expect(api.post).toHaveBeenCalledWith('/bank-connections/complete', {
-        provider: 'plaid',
-        payload: {},
-        connectionId: 'bkc_1',
-      }),
-    );
-    // The sync that was refused while the bank needed a sign-in runs right away.
-    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/bank-connections/bkc_1/sync', { refresh: false }));
-    expect(toast.success).toHaveBeenCalledWith('First Platypus Bank reconnected.');
+    expect(readPendingLink()).toMatchObject({ provider: 'ponto', mode: 'reauth', connectionId: 'bkc_1', state: 's-2' });
   });
 
   it('shows nothing the user may not use, and a disabled button when no provider is configured', async () => {
@@ -280,8 +180,8 @@ describe('ConnectBankButton', () => {
 
   it('reports a link that could not start, with what the provider said', async () => {
     const user = userEvent.setup();
-    respond({ country: 'US', providers: [makeProvider('plaid', 'plaid_link')] });
-    api.post.mockRejectedValue(Object.assign(new Error('Plaid INVALID_CONFIGURATION'), { status: 502, code: 'UPSTREAM_ERROR' }));
+    respond({ country: 'US', providers: [makeProvider('ponto', 'redirect')] });
+    api.post.mockRejectedValue(Object.assign(new Error('Ponto INVALID_CONFIGURATION'), { status: 502, code: 'UPSTREAM_ERROR' }));
 
     renderWithProviders(<ConnectBankButton />);
     const button = await screen.findByRole('button', { name: 'Connect bank' });
@@ -291,15 +191,15 @@ describe('ConnectBankButton', () => {
 
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
     expect(toast.error).toHaveBeenCalledWith(
-      'The bank data provider could not complete the request. Try again in a few minutes. Reported: Plaid INVALID_CONFIGURATION',
+      'The bank data provider could not complete the request. Try again in a few minutes. Reported: Ponto INVALID_CONFIGURATION',
     );
     expect(await screen.findByRole('button', { name: 'Connect bank' })).toBeEnabled();
   });
 
   it('says when a provider is not set up (503)', async () => {
     const user = userEvent.setup();
-    respond({ country: 'US', providers: [makeProvider('plaid', 'plaid_link')] });
-    api.post.mockRejectedValue(Object.assign(new Error('Plaid is not configured'), { status: 503, code: 'SERVICE_UNAVAILABLE' }));
+    respond({ country: 'US', providers: [makeProvider('ponto', 'redirect')] });
+    api.post.mockRejectedValue(Object.assign(new Error('Ponto is not configured'), { status: 503, code: 'SERVICE_UNAVAILABLE' }));
 
     renderWithProviders(<ConnectBankButton />);
     const button = await screen.findByRole('button', { name: 'Connect bank' });
@@ -320,7 +220,7 @@ describe('ConnectBankButton above the connections the plan includes', () => {
 
   function respondWithBilling() {
     api.get.mockImplementation(async (path: string) => {
-      if (path.startsWith('/bank-connections/providers')) return { data: { country: 'US', providers: [makeProvider('plaid', 'plaid_link')] } };
+      if (path.startsWith('/bank-connections/providers')) return { data: { country: 'US', providers: [makeProvider('ponto', 'redirect')] } };
       if (path === '/bank-connections/billing') return { data: billing };
       return { data: [] };
     });
@@ -334,12 +234,10 @@ describe('ConnectBankButton above the connections the plan includes', () => {
       if (path === '/bank-connections/link-session') {
         sessions += 1;
         if (sessions === 1) throw requestError(402, 'BANK_CONNECTION_LIMIT_REACHED');
-        return { data: { provider: 'plaid', kind: 'plaid_link', token: 'link-extra', historyDays: 730 } };
+        return { data: { provider: 'ponto', kind: 'redirect', url: 'https://auth.ponto.example/authorize', historyDays: 540 } };
       }
       return { data: {} };
     });
-    const plaid = installPlaid();
-
     renderWithProviders(<ConnectBankButton />);
     const button = await screen.findByRole('button', { name: 'Connect bank' });
     await waitFor(() => expect(button).toBeEnabled());
@@ -349,13 +247,13 @@ describe('ConnectBankButton above the connections the plan includes', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Add a paid bank connection?' });
     expect(dialog).toHaveTextContent('Your plan includes 1 bank connection, and it is in use.');
     expect(dialog).toHaveTextContent('€5.00 per month');
-    expect(plaid.handler.open).not.toHaveBeenCalled();
+    expect(navigateAway).not.toHaveBeenCalled();
 
     await user.click(within(dialog).getByRole('button', { name: 'Add for €5.00/month' }));
 
-    await waitFor(() => expect(plaid.handler.open).toHaveBeenCalled());
+    await waitFor(() => expect(navigateAway).toHaveBeenCalledWith('https://auth.ponto.example/authorize'));
     expect(api.post).toHaveBeenLastCalledWith('/bank-connections/link-session', {
-      provider: 'plaid',
+      provider: 'ponto',
       mode: 'create',
       redirectUrl: CALLBACK,
       acceptExtraCharge: true,
@@ -385,7 +283,7 @@ describe('ConnectBankButton above the connections the plan includes', () => {
 describe('ConnectBankButton without two-step verification', () => {
   it('points to the security settings when the account has no second factor', async () => {
     const user = userEvent.setup();
-    respond({ country: 'US', providers: [makeProvider('plaid', 'plaid_link')] });
+    respond({ country: 'US', providers: [makeProvider('ponto', 'redirect')] });
     api.post.mockRejectedValue(Object.assign(new Error('MFA_REQUIRED'), { status: 403, code: 'MFA_REQUIRED' }));
 
     renderWithProviders(<ConnectBankButton />);

@@ -954,6 +954,13 @@
     "updated",
     "deleted"
   ],
+  "merge_finding": [
+    "created",
+    "updated",
+    "fixed",
+    "dismissed",
+    "reopened"
+  ],
   "merge_issue": [
     "created",
     "updated",
@@ -985,6 +992,14 @@
     "created",
     "updated",
     "deleted"
+  ],
+  "merge_scan": [
+    "created",
+    "completed",
+    "failed"
+  ],
+  "merge_security_settings": [
+    "updated"
   ],
   "merge_team": [
     "created",

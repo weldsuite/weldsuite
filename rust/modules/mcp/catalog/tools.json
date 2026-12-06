@@ -14307,7 +14307,7 @@
    "definition": {
     "name": "create_social_post",
     "title": "Create social post",
-    "description": "Create a new social post. This only stores the post — it does not send it. For human-approved weekly content: set status \"pending_approval\", include scheduledAt + timezone, then call create_social_approval. Approving in the UI auto-schedules at scheduledAt — do NOT call schedule_social_post or publish_social_post yourself. A post created with status \"scheduled\" is never delivered on its own.",
+    "description": "Create a new social post. This only stores the post as a plan: WeldSocial does not send posts to the networks. For human-approved weekly content: set status \"pending_approval\", include scheduledAt + timezone, then call create_social_approval.",
     "inputSchema": {
      "type": "object",
      "properties": {
@@ -14528,7 +14528,7 @@
    "definition": {
     "name": "delete_social_post",
     "title": "Delete social post",
-    "description": "Delete a social post. If it was scheduled, the pending delivery is cancelled too, so it will not still go out — use cancel_social_post instead to call off the schedule but keep the post. A post that has already been published cannot be recalled; only the record is removed.",
+    "description": "Delete a social post. The record is removed from WeldSocial; nothing is recalled from any network.",
     "inputSchema": {
      "type": "object",
      "properties": {
@@ -14549,141 +14549,6 @@
      "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
-    },
-    "execution": {
-     "taskSupport": "forbidden"
-    }
-   }
-  },
-  {
-   "name": "publish_social_post",
-   "scope": "social_posts:write",
-   "method": "POST",
-   "path": "/v1/social-posts/:id/publish",
-   "pathParams": [
-    [
-     "id",
-     "id"
-    ]
-   ],
-   "exactId": false,
-   "definition": {
-    "name": "publish_social_post",
-    "title": "Publish social post",
-    "description": "Publish an existing social post to its target channels now. Required to actually post — create_social_post only stores a draft, it never publishes. The post must have at least one connected target account.",
-    "inputSchema": {
-     "type": "object",
-     "properties": {
-      "id": {
-       "type": "string",
-       "description": "The social post — its name, or the id from an earlier search"
-      }
-     },
-     "required": [
-      "id"
-     ],
-     "additionalProperties": false,
-     "$schema": "http://json-schema.org/draft-07/schema#"
-    },
-    "annotations": {
-     "title": "Publish social post",
-     "readOnlyHint": false,
-     "destructiveHint": false,
-     "idempotentHint": false,
-     "openWorldHint": true
-    },
-    "execution": {
-     "taskSupport": "forbidden"
-    }
-   }
-  },
-  {
-   "name": "schedule_social_post",
-   "scope": "social_posts:write",
-   "method": "POST",
-   "path": "/v1/social-posts/:id/schedule",
-   "pathParams": [
-    [
-     "id",
-     "id"
-    ]
-   ],
-   "exactId": false,
-   "definition": {
-    "name": "schedule_social_post",
-    "title": "Schedule social post",
-    "description": "Schedule an existing social post to go out at a future time. Required for the post to actually be delivered — setting a status or scheduledAt via create_social_post/update_social_post only stores those fields and will never publish. Also use this to move an already-scheduled post to a new time.",
-    "inputSchema": {
-     "type": "object",
-     "properties": {
-      "id": {
-       "type": "string",
-       "description": "The social post — its name, or the id from an earlier search"
-      },
-      "scheduledAt": {
-       "type": "string",
-       "description": "When to publish, ISO-8601 with UTC offset (e.g. 2026-08-05T09:30:00+02:00). Must be in the future."
-      },
-      "timezone": {
-       "type": "string",
-       "description": "IANA timezone the schedule is interpreted in (e.g. Europe/Amsterdam)"
-      }
-     },
-     "required": [
-      "id",
-      "scheduledAt"
-     ],
-     "additionalProperties": false,
-     "$schema": "http://json-schema.org/draft-07/schema#"
-    },
-    "annotations": {
-     "title": "Schedule social post",
-     "readOnlyHint": false,
-     "destructiveHint": false,
-     "idempotentHint": false,
-     "openWorldHint": true
-    },
-    "execution": {
-     "taskSupport": "forbidden"
-    }
-   }
-  },
-  {
-   "name": "cancel_social_post",
-   "scope": "social_posts:write",
-   "method": "POST",
-   "path": "/v1/social-posts/:id/cancel",
-   "pathParams": [
-    [
-     "id",
-     "id"
-    ]
-   ],
-   "exactId": false,
-   "definition": {
-    "name": "cancel_social_post",
-    "title": "Cancel social post",
-    "description": "Cancel a scheduled social post so it will not go out, keeping the post itself. Required to actually call off a schedule — the scheduled time is held upstream, so setting the status via update_social_post does not stop the delivery. Credits charged when it was scheduled are refunded. A post that is already published cannot be cancelled.",
-    "inputSchema": {
-     "type": "object",
-     "properties": {
-      "id": {
-       "type": "string",
-       "description": "The social post — its name, or the id from an earlier search"
-      }
-     },
-     "required": [
-      "id"
-     ],
-     "additionalProperties": false,
-     "$schema": "http://json-schema.org/draft-07/schema#"
-    },
-    "annotations": {
-     "title": "Cancel social post",
-     "readOnlyHint": false,
-     "destructiveHint": true,
-     "idempotentHint": false,
-     "openWorldHint": true
     },
     "execution": {
      "taskSupport": "forbidden"
@@ -15031,7 +14896,7 @@
    "definition": {
     "name": "create_social_media",
     "title": "Create social media",
-    "description": "Register a social media asset from an already-hosted public URL (metadata only). Prefer upload_social_media when you have image/video bytes or a URL that should be copied into WeldSuite storage — that returns a ready asset PostPeer can fetch. Pass fileName + url (+ optional mediaType, altText). Returns an id for create_social_post.mediaIds.",
+    "description": "Register a social media asset from an already-hosted public URL (metadata only). Prefer upload_social_media when you have image/video bytes or a URL that should be copied into WeldSuite storage. Pass fileName + url (+ optional mediaType, altText). Returns an id for create_social_post.mediaIds.",
     "inputSchema": {
      "type": "object",
      "properties": {
@@ -15302,7 +15167,7 @@
    "definition": {
     "name": "create_social_approval",
     "title": "Create social approval",
-    "description": "Submit a social post for human approval. Sets the post to pending_approval. The post should already have content, targetAccountIds, and ideally scheduledAt + timezone. When a human approves in WeldSocial → Approvals, delivery is auto-scheduled at scheduledAt. Do not call schedule_social_post after this.",
+    "description": "Submit a social post for human approval. Sets the post to pending_approval. The post should already have content, targetAccountIds, and ideally scheduledAt + timezone. A human approves in WeldSocial → Approvals, which marks the post approved.",
     "inputSchema": {
      "type": "object",
      "properties": {
@@ -15352,7 +15217,7 @@
    "definition": {
     "name": "approve_social_approval",
     "title": "Approve social approval",
-    "description": "Approve a pending social approval. Automatically schedules the post at its scheduledAt (if set) via PostPeer. Prefer humans doing this in the UI; agents should rarely call this.",
+    "description": "Approve a pending social approval. Marks the post approved. Prefer humans doing this in the UI; agents should rarely call this.",
     "inputSchema": {
      "type": "object",
      "properties": {
@@ -18763,6 +18628,201 @@
    }
   },
   {
+   "name": "merge_list_findings",
+   "scope": "merge_security:read",
+   "method": "GET",
+   "path": "/v1/merge/findings",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "merge_list_findings",
+    "title": "Merge list findings",
+    "description": "List WeldMerge security findings (open by default), newest first: vulnerable dependencies, exposed secrets, code and infrastructure issues and licence problems. Filter by repository, kind, severity (comma lists), status, known-exploited or text. Cursor-paginated. Needs WeldMerge security access.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "repositoryId": {
+       "type": "string",
+       "description": "Only this repository"
+      },
+      "kind": {
+       "type": "string",
+       "description": "Comma list of dependency, secret, code, config, licence"
+      },
+      "severity": {
+       "type": "string",
+       "description": "Comma list of critical, high, medium, low, unknown"
+      },
+      "status": {
+       "type": "string",
+       "description": "Comma list of open, fixed, dismissed (default open)"
+      },
+      "knownExploited": {
+       "type": "boolean"
+      },
+      "q": {
+       "type": "string",
+       "description": "Part of the title, package, rule or file path"
+      },
+      "cursor": {
+       "type": "string"
+      },
+      "limit": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 25
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Merge list findings",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "merge_get_finding",
+   "scope": "merge_security:read",
+   "method": "GET",
+   "path": "/v1/merge/findings/:id",
+   "pathParams": [
+    [
+     "id",
+     "findingId"
+    ]
+   ],
+   "exactId": true,
+   "definition": {
+    "name": "merge_get_finding",
+    "title": "Merge get finding",
+    "description": "Get one WeldMerge security finding: advisory, package and versions, location, status and SLA. Needs WeldMerge security access.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "findingId": {
+       "type": "string",
+       "description": "The finding id from an earlier list"
+      }
+     },
+     "required": [
+      "findingId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Merge get finding",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "merge_list_scans",
+   "scope": "merge_security:read",
+   "method": "GET",
+   "path": "/v1/merge/scans",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "merge_list_scans",
+    "title": "Merge list scans",
+    "description": "List WeldMerge security scans, newest first, optionally of one repository or pull request or in one status. Cursor-paginated. Needs WeldMerge security access.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "repositoryId": {
+       "type": "string"
+      },
+      "pullRequestId": {
+       "type": "string"
+      },
+      "status": {
+       "type": "string",
+       "description": "Comma list of queued, running, succeeded, partial, failed, skipped, canceled"
+      },
+      "cursor": {
+       "type": "string"
+      },
+      "limit": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 25
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Merge list scans",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "merge_get_scan",
+   "scope": "merge_security:read",
+   "method": "GET",
+   "path": "/v1/merge/scans/:id",
+   "pathParams": [
+    [
+     "id",
+     "scanId"
+    ]
+   ],
+   "exactId": true,
+   "definition": {
+    "name": "merge_get_scan",
+    "title": "Merge get scan",
+    "description": "Get one WeldMerge security scan: status, scanners, counts per kind and severity, and for a pull request scan the findings it introduced. Needs WeldMerge security access.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "scanId": {
+       "type": "string",
+       "description": "The scan id from an earlier list"
+      }
+     },
+     "required": [
+      "scanId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Merge get scan",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
    "name": "bound_list_topics",
    "scope": "bound_settings:read",
    "method": "GET",
@@ -22158,34 +22218,6 @@
    "/v1/social-posts/:id"
   ],
   [
-   "POST",
-   "/v1/social-posts/:id/publish"
-  ],
-  [
-   "POST",
-   "/v1/social-posts/:id/publish"
-  ],
-  [
-   "POST",
-   "/v1/social-posts/:id/schedule"
-  ],
-  [
-   "POST",
-   "/v1/social-posts/:id/schedule"
-  ],
-  [
-   "POST",
-   "/v1/social-posts/:id/schedule"
-  ],
-  [
-   "POST",
-   "/v1/social-posts/:id/cancel"
-  ],
-  [
-   "POST",
-   "/v1/social-posts/:id/cancel"
-  ],
-  [
    "GET",
    "/v1/sprints"
   ],
@@ -22960,6 +22992,30 @@
   [
    "PATCH",
    "/v1/bound/campaigns/:id"
+  ],
+  [
+   "GET",
+   "/v1/merge/findings"
+  ],
+  [
+   "GET",
+   "/v1/merge/findings/:id"
+  ],
+  [
+   "GET",
+   "/v1/merge/scans"
+  ],
+  [
+   "GET",
+   "/v1/merge/scans/:id"
+  ],
+  [
+   "GET",
+   "/v1/merge/repositories/:id/sbom"
+  ],
+  [
+   "GET",
+   "/v1/merge/repositories/:id/vex"
   ]
  ]
 }

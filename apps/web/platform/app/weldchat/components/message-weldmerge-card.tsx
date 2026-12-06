@@ -7,6 +7,10 @@ import { Button } from '@weldsuite/ui/components/button';
 import type { MergeChatCardMetadata } from '@weldsuite/app-api-client/schemas/weldmerge-across';
 import { ChecksIndicator, IssueStatusIcon, PullRequestStateBadge } from '@/app/weldmerge/components/primitives';
 import { fill } from '@/app/weldmerge/lib/format';
+import { MergeSeverityBadge } from '@/app/weldmerge/security/components/security-badges';
+import { findingPath } from '@/app/weldmerge/security/components/finding-row';
+import { useFeatureFlag } from '@/hooks/queries/use-feature-flags-queries';
+import { useMergeFinding } from '@/hooks/queries/use-merge-security-queries';
 import { useApproveMergePullRequest, useMergeRelease } from '@/hooks/queries/use-weldmerge-across-queries';
 import { useUpdateMergeInboxItem } from '@/hooks/queries/use-weldmerge-sync-queries';
 import { useMergeIssue, useMergePullRequest } from '@/hooks/queries/use-weldmerge-queries';
@@ -23,6 +27,7 @@ const KIND_ICON = {
   issue_done: SquareCheckBig,
   release_shipped: Rocket,
   daily_digest: Inbox,
+  vulnerability_found: ShieldAlert,
   shared_issue: SquareCheckBig,
   shared_pull_request: GitPullRequest,
 } as const;
@@ -32,6 +37,7 @@ const KIND_TONE: Partial<Record<MergeChatCardMetadata['kind'], string>> = {
   review_requested: 'border-amber-500/30 bg-amber-500/[0.04]',
   pull_request_merged: 'border-violet-500/30 bg-violet-500/[0.04]',
   release_shipped: 'border-emerald-500/30 bg-emerald-500/[0.04]',
+  vulnerability_found: 'border-destructive/30 bg-destructive/[0.04]',
 };
 
 function CardFrame({
@@ -191,6 +197,30 @@ function ReleaseCard({ card, releaseId }: Readonly<{ card: MergeChatCardMetadata
   );
 }
 
+function FindingCard({ card, findingId }: Readonly<{ card: MergeChatCardMetadata; findingId: string }>) {
+  const { t } = useI18n();
+  const query = useMergeFinding(findingId);
+  const finding = query.data;
+  if (query.isLoading) return <CardFrame card={card}><Loader2 className="size-4 animate-spin text-muted-foreground" /></CardFrame>;
+  if (!finding) return <Unavailable card={card} />;
+  return (
+    <CardFrame
+      card={card}
+      actions={
+        <Button asChild size="sm" variant="outline" className="h-7 px-2 text-xs">
+          <Link href={findingPath(finding.id)}>{t.weldmerge.across.chat.open}</Link>
+        </Button>
+      }
+    >
+      <p className="flex items-center gap-2">
+        <MergeSeverityBadge severity={finding.severity} />
+        <span className="min-w-0 truncate font-medium">{finding.title}</span>
+      </p>
+      <p className="truncate text-xs text-muted-foreground">{finding.repository.fullName}</p>
+    </CardFrame>
+  );
+}
+
 function DigestCard({ card }: Readonly<{ card: MergeChatCardMetadata }>) {
   const { t } = useI18n();
   return (
@@ -216,8 +246,11 @@ function CardGate({ card, subject }: Readonly<{ card: MergeChatCardMetadata; sub
   const canRead = useCan('merge_issues:read');
   const canReadPullRequests = useCan('merge_pull_requests:read');
   const canReadReleases = useCan('merge_releases:read');
+  const canReadSecurity = useCan('merge_security:read');
+  const securityOn = useFeatureFlag('weldmerge-security');
   if (subject.type === 'issue' && !canRead) return null;
   if (subject.type === 'release' && !canReadReleases) return null;
+  if (subject.type === 'finding' && (!canReadSecurity || !securityOn)) return null;
   if ((subject.type === 'pull_request' || subject.type === 'digest') && !canReadPullRequests) return null;
 
   let body: ReactNode;
@@ -230,6 +263,9 @@ function CardGate({ card, subject }: Readonly<{ card: MergeChatCardMetadata; sub
       break;
     case 'release':
       body = <ReleaseCard card={card} releaseId={subject.id} />;
+      break;
+    case 'finding':
+      body = <FindingCard card={card} findingId={subject.id} />;
       break;
     default:
       body = <DigestCard card={card} />;

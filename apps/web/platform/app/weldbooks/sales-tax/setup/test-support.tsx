@@ -106,7 +106,6 @@ export function makeSettings(overrides: Partial<SalesTaxSettings> = {}): SalesTa
     hasCredentials: false,
     engineOptions: [
       { id: 'manual', credentialFields: [], configFields: [] },
-      { id: 'stripe_tax', credentialFields: ['apiKey'], configFields: [] },
       { id: 'avalara', credentialFields: ['accountId', 'licenseKey'], configFields: ['companyCode', 'environment'] },
     ],
     agencies: [],

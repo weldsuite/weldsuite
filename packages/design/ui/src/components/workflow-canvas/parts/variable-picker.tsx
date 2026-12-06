@@ -184,6 +184,10 @@ const STEP_OUTPUTS: Record<string, OutputDef[]> = {
     { path: 'issueId', key: 'issueId', type: 'string' },
     { path: 'issueKey', key: 'issueKey', type: 'string' },
   ],
+  'merge.update_finding': [
+    { path: 'findingId', key: 'findingId', type: 'string' },
+    { path: 'ok', key: 'success', type: 'boolean' },
+  ],
   'merge.comment_on_issue': [
     { path: 'issueId', key: 'issueId', type: 'string' },
     { path: 'issueKey', key: 'issueKey', type: 'string' },

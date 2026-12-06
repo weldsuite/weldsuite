@@ -1,15 +1,15 @@
-//! `/api/ad-accounts`: the ad accounts the connections reach, and which of
-//! them sync.
+//! `/api/ad-accounts`: the ad accounts the connections hold, and which of
+//! them campaigns are created on.
 
 use axum::body::Bytes;
 use axum::extract::{Path, RawQuery, State};
 use axum::response::{IntoResponse, Response};
 use http::HeaderMap;
+use sea_orm::sea_query::Expr;
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter};
 use serde_json::Value;
-use weldsuite_ads_domain::sync::{AccountSelection, set_account_selection};
 use weldsuite_catalogs::entity_events::AD_ACCOUNT_UPDATED;
-use weldsuite_db::orm;
+use weldsuite_db::{orm, utc_now};
 use weldsuite_kit::validation::{Presence, query_values};
 use weldsuite_kit::{ApiError, Data};
 use weldsuite_schema::tenant::{ad_accounts, ad_platform_connections};
@@ -64,8 +64,8 @@ async fn live_connection(caller: &Caller, id: &str) -> Result<bool, DbErr> {
     Ok(found.is_some())
 }
 
-/// `PATCH /api/ad-accounts/:id { isSelected }`: (un)select the account for
-/// sync; the connection's sync index entry follows.
+/// `PATCH /api/ad-accounts/:id { isSelected }`: (un)select the account
+/// campaigns are created on.
 pub(crate) async fn update(
     State(state): State<AdsState>,
     caller: Caller,
@@ -95,22 +95,12 @@ pub(crate) async fn update(
         }
         Err(error) => return internal(&error, "Internal server error"),
     }
-    let Some(org_id) = caller.org_id.clone() else {
-        return ApiError::bad_request("No active workspace").into_response();
-    };
-    let master = caller.master(&state);
-    let selected = set_account_selection(
-        &caller.db,
-        master.as_ref(),
-        AccountSelection {
-            account_id: &id,
-            is_selected,
-            workspace_id: &caller.workspace_id,
-            clerk_org_id: &org_id,
-            connection_id: &connection_id,
-        },
-    )
-    .await;
+    let selected = ad_accounts::Entity::update_many()
+        .col_expr(ad_accounts::Column::IsSelected, Expr::value(is_selected))
+        .col_expr(ad_accounts::Column::UpdatedAt, Expr::value(utc_now()))
+        .filter(ad_accounts::Column::Id.eq(&id))
+        .exec(&orm(&caller.db))
+        .await;
     if let Err(error) = selected {
         return internal(&error, "Failed to update ad account");
     }

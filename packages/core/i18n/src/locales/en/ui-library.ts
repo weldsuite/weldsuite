@@ -352,6 +352,7 @@ export const uiLibrary = {
         issueId: 'Issue ID',
         issueKey: 'Issue Key',
         commentId: 'Comment ID',
+        findingId: 'Finding ID',
         conversationId: 'Conversation ID',
         conversationNumber: 'Conversation Number',
         state: 'State',

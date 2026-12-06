@@ -1,12 +1,12 @@
 //! `/api/social-analytics`: read-only aggregates (overview, dashboard
-//! stats, search) and pulling a post's metrics from PostPeer.
+//! stats, search).
 
 use std::sync::Arc;
 
 use axum::Router;
-use axum::extract::{Path, RawQuery, State};
+use axum::extract::RawQuery;
 use axum::response::{IntoResponse, Response};
-use axum::routing::{get, post};
+use axum::routing::get;
 use sea_orm::{
     ActiveEnum, ColumnTrait, Condition, DbErr, EntityTrait, PaginatorTrait, QueryFilter,
     QuerySelect,
@@ -17,13 +17,12 @@ use weldsuite_catalogs::permission_keys as perm;
 use weldsuite_core_domain::js::{number_value, slice_utf16};
 use weldsuite_db::orm;
 use weldsuite_events::iso_timestamp;
-use weldsuite_kit::{ApiError, Data};
+use weldsuite_kit::Data;
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::enums::{
     SocialAccountStatus, SocialAnalyticsSnapshotPeriod, SocialPlatform, SocialPostStatus,
 };
 use weldsuite_schema::tenant::{social_accounts, social_analytics, social_campaigns, social_posts};
-use weldsuite_social_domain::publishing::{PublishError, sync_analytics};
 
 use crate::js::query_param;
 use crate::table::iso;
@@ -34,32 +33,9 @@ pub(crate) fn routes<Q: PermissionQueries + 'static>(
 ) -> Router<SocialState> {
     let read = || gate.require([perm::ANALYTICS_READ]);
     Router::new()
-        .route(
-            "/{post_id}/sync",
-            post(sync).route_layer(gate.require([perm::POSTS_UPDATE])),
-        )
         .route("/overview", get(overview).route_layer(read()))
         .route("/stats", get(stats).route_layer(read()))
         .route("/search", get(search).route_layer(read()))
-}
-
-/// `POST /api/social-analytics/:postId/sync`.
-async fn sync(
-    State(state): State<SocialState>,
-    caller: Caller,
-    Path(post_id): Path<String>,
-) -> Response {
-    let context = match caller.postpeer(&state).await {
-        Ok(context) => context,
-        Err(response) => return *response,
-    };
-    match sync_analytics(&caller.db, &context, &post_id).await {
-        Ok(result) => Data(result).into_response(),
-        Err(PublishError::NotConfigured) => {
-            ApiError::bad_request("Social publishing is not configured").into_response()
-        }
-        Err(error) => crate::internal(&error, "Failed to sync analytics"),
-    }
 }
 
 /// A lifetime snapshot's impressions, reach, engagement and clicks.

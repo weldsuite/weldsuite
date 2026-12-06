@@ -287,7 +287,6 @@ export interface ReachDomain {
   id: string;
   hostDomainId: string;
   name: string;
-  mailpoolDomainId: string | null;
   status: ReachDomainStatus;
   dnsStatus: ReachDnsStatus | null;
   dmarcPolicy: string | null;
@@ -296,28 +295,6 @@ export interface ReachDomain {
   mailboxCount: number;
   createdAt: string;
 }
-
-export const reachDomainIneligibleReasonSchema = z.enum([
-  'already_connected',
-  'not_active',
-  'not_on_cloudflare',
-  'has_mx',
-  'has_website',
-  'limit_reached',
-]);
-export type ReachDomainIneligibleReason = z.infer<typeof reachDomainIneligibleReasonSchema>;
-
-/** A WeldHost domain of this workspace, and whether it can be connected. */
-export interface ReachDomainCandidate {
-  hostDomainId: string;
-  name: string;
-  hostStatus: string;
-  eligible: boolean;
-  reason: ReachDomainIneligibleReason | null;
-}
-
-export const connectReachDomainSchema = z.object({ hostDomainId: z.string().min(1).max(30) });
-export type ConnectReachDomainInput = z.infer<typeof connectReachDomainSchema>;
 
 // ---------------------------------------------------------------------------
 // Mailboxes
@@ -366,22 +343,6 @@ export interface ReachMailbox {
   lastError: string | null;
   createdAt: string;
 }
-
-export const createReachMailboxSchema = z.object({
-  domainId: z.string().min(1).max(30),
-  localPart: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .min(1)
-    .max(64)
-    .regex(/^[a-z0-9]([a-z0-9._-]*[a-z0-9])?$/, 'Letters, digits, dots, dashes and underscores only'),
-  firstName: z.string().trim().min(1).max(100),
-  lastName: z.string().trim().min(1).max(100),
-  signature: z.string().max(2000).optional(),
-  type: reachMailboxTypeSchema,
-});
-export type CreateReachMailboxInput = z.infer<typeof createReachMailboxSchema>;
 
 export const updateReachMailboxSchema = z.object({
   firstName: z.string().trim().min(1).max(100).optional(),

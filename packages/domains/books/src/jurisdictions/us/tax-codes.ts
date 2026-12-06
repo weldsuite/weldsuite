@@ -4,13 +4,11 @@
  *
  * Products store a WeldBooks code in `products.tax_class` and invoice and bill
  * lines in `tax_code`. The manual engine keys its taxability rules on the
- * WeldBooks code; Stripe Tax and Avalara AvaTax get the provider's own code.
- * A line may also carry a provider code directly (`txcd_20030000`,
- * `PC040100`) for a product the short list doesn't describe; the converters
- * pass such a code through to its own provider.
+ * WeldBooks code; Avalara AvaTax gets its own code. A line may also carry an
+ * Avalara code directly (`PC040100`) for a product the short list doesn't
+ * describe; the converter passes such a code through.
  *
- * The Stripe codes come from Stripe's published product tax code list. The
- * Avalara codes come from Avalara's list as reproduced by integration
+ * The Avalara codes come from Avalara's list as reproduced by integration
  * vendors (PA0010000 and SW054002 in particular appear only there); Avalara
  * adds and retires codes, so confirm each in the AvaTax tax code search
  * (taxcode.avatax.avalara.com) before the provider engine goes live.
@@ -125,7 +123,7 @@ export const WELD_TAX_CODE_INFO: Readonly<Record<WeldTaxCode, WeldTaxCodeInfo>> 
 };
 
 // ---------------------------------------------------------------------------
-// Stripe Tax
+// Avalara AvaTax
 // ---------------------------------------------------------------------------
 
 interface UseSplit {
@@ -135,35 +133,6 @@ interface UseSplit {
 
 type ProviderCode = string | UseSplit;
 
-/**
- * Stripe Tax product tax codes (`txcd_...`). SaaS is the only product code
- * Stripe splits by use. Stripe also has a combined shipping and handling code
- * (`txcd_92010000`) for one charge covering both.
- * Digital goods use Stripe's general electronically supplied services code;
- * for a specific product (an e-book, a downloaded video) set the provider code
- * on the product (`txcd_10302000`, `txcd_10402100`, ...).
- */
-const STRIPE_CODES: Record<WeldTaxCode, ProviderCode> = {
-  general: 'txcd_99999999', // General - Tangible Goods
-  saas: { business: 'txcd_10103001', personal: 'txcd_10103000' }, // SaaS, business / personal use
-  digital_goods: 'txcd_10000000', // General - Electronically Supplied Services
-  services: 'txcd_20030000', // General - Services
-  professional_services: 'txcd_20060000', // Professional Services
-  shipping: 'txcd_92010001', // Shipping
-  handling: 'txcd_92010004', // Handling Charge
-  food_grocery: 'txcd_40040000', // Food for Non-Immediate Consumption
-  prepared_food: 'txcd_40060003', // Food for Immediate Consumption
-  clothing: 'txcd_30011000', // Clothing & Footwear
-  prescription_drugs: 'txcd_32020001', // Prescription Drugs
-  non_taxable: 'txcd_00000000', // Nontaxable
-};
-
-const STRIPE_CODE_RE = /^txcd_\d{8}$/;
-
-export function isStripeTaxCode(value: unknown): boolean {
-  return typeof value === 'string' && STRIPE_CODE_RE.test(value);
-}
-
 function pick(code: ProviderCode, use: TaxUse): string {
   return typeof code === 'string' ? code : code[use];
 }
@@ -172,22 +141,6 @@ function pick(code: ProviderCode, use: TaxUse): string {
 function unmapped(provider: string, code: string): SalesTaxEngineError {
   return new SalesTaxEngineError(`No ${provider} tax code is mapped for "${code}"`, 'invalid_request');
 }
-
-/**
- * The Stripe product tax code for a WeldBooks code. A `txcd_` code passes
- * through; an empty code means general tangible goods; any other unknown code
- * throws a `SalesTaxEngineError` ('invalid_request').
- */
-export function toStripeTaxCode(code: WeldTaxCode | string, use: TaxUse = 'business'): string {
-  if (isWeldTaxCode(code)) return pick(STRIPE_CODES[code], use);
-  if (isStripeTaxCode(code)) return code;
-  if (code.trim() === '') return pick(STRIPE_CODES[DEFAULT_WELD_TAX_CODE], use);
-  throw unmapped('Stripe', code);
-}
-
-// ---------------------------------------------------------------------------
-// Avalara AvaTax
-// ---------------------------------------------------------------------------
 
 /**
  * Avalara tax codes. Clothing and SaaS split by use (B2B / B2C code

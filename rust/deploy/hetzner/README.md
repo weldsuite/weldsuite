@@ -1370,12 +1370,9 @@ certificate through Traefik. It needs the mail bucket
 
 ## WeldHost DNS
 
-WeldHost keeps its customers' zones in Hetzner's Cloud DNS (ADR HOST-008)
-when `config.host.dnsProvider` is `hetzner`. Customers point their domains at
-branded nameservers, `ns1.weldhost.com` to `ns3.weldhost.com`, which are glue
-for Hetzner's three nameservers. Without these settings WeldHost uses
-Cloudflare, as Global does, and needs `CLOUDFLARE_API_TOKEN` and
-`CLOUDFLARE_ACCOUNT_ID`.
+WeldHost keeps its customers' zones in Hetzner's Cloud DNS (ADR HOST-008).
+Customers point their domains at branded nameservers, `ns1.weldhost.com` to
+`ns3.weldhost.com`, which are glue for Hetzner's three nameservers.
 
 1. **A Hetzner project for the zones only.** A Cloud API token reaches every
    resource in its project, so keep customer zones out of the cluster's
@@ -1388,7 +1385,6 @@ Cloudflare, as Global does, and needs `CLOUDFLARE_API_TOKEN` and
    ```yaml
    config:
      host:
-       dnsProvider: hetzner
        nameservers: [ns1.weldhost.com, ns2.weldhost.com, ns3.weldhost.com]
    ```
 

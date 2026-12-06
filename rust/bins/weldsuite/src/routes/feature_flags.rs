@@ -8,7 +8,7 @@ use http::header::CACHE_CONTROL;
 use serde_json::json;
 use weldsuite_catalogs::flags::{
     CHAT_VISUALS_GALLERY, UPGRADE_BUTTON, WELDFLOW_MOVE_TASK, WELDHR_PAYROLL,
-    WELDHR_PAYROLL_DIGIPOORT,
+    WELDHR_PAYROLL_DIGIPOORT, WELDMERGE_SECURITY,
 };
 use weldsuite_kit::Data;
 use weldsuite_pipeline::Flags;
@@ -20,6 +20,7 @@ pub(crate) async fn list(flags: Flags) -> Response {
         "weldhr-payroll": flags.is_on(WELDHR_PAYROLL).await,
         "weldhr-payroll-digipoort": flags.is_on(WELDHR_PAYROLL_DIGIPOORT).await,
         "chat-visuals-gallery": flags.is_on(CHAT_VISUALS_GALLERY).await,
+        "weldmerge-security": flags.is_on(WELDMERGE_SECURITY).await,
     });
     // Never cached: a flag flip must take effect at once.
     ([(CACHE_CONTROL, "no-store")], Data(body)).into_response()

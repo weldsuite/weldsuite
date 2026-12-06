@@ -22,7 +22,6 @@ weldsuite-adapters-oss = { path = "crates/adapters-oss" }
 weldsuite-ai = { path = "crates/ai" }
 weldsuite-ads = { path = "modules/ads" }
 weldsuite-agent = { path = "modules/agent" }
-weldsuite-ads-domain = { path = "crates/ads-domain" }
 weldsuite-auth = { path = "crates/auth" }
 weldsuite-call = { path = "modules/call" }
 weldsuite-calendar = { path = "modules/calendar" }
@@ -98,6 +97,7 @@ weldsuite-mta = { path = "crates/mta" }
 weldsuite-meet = { path = "modules/meet" }
 weldsuite-merge = { path = "modules/merge" }
 weldsuite-merge-domain = { path = "crates/merge-domain" }
+weldsuite-merge-scan = { path = "crates/merge-scan" }
 weldsuite-panel = { path = "modules/panel" }
 weldsuite-panel-domain = { path = "crates/panel-domain" }
 weldsuite-pass = { path = "modules/pass" }
@@ -109,7 +109,6 @@ weldsuite-sign = { path = "modules/sign" }
 weldsuite-trust-services = { path = "crates/trust-services" }
 weldsuite-social = { path = "modules/social" }
 weldsuite-staff-domain = { path = "crates/staff-domain" }
-weldsuite-social-domain = { path = "crates/social-domain" }
 weldsuite-stash = { path = "modules/stash" }
 weldsuite-notifications = { path = "crates/notifications" }
 weldsuite-subscribers = { path = "crates/subscribers" }
@@ -155,8 +154,12 @@ flate2 = { version = "1.1.10", default-features = false, features = ["zlib-rs"] 
 form_urlencoded = "1.2.2"
 futures-util = { version = "0.3.31", default-features = false }
 getrandom = "0.4.3"
+# Bitbucket snapshots: a shallow fetch over HTTPS (memory-safe git), no checkout, no C.
+gix = { version = "0.91.0", default-features = false, features = ["sha1", "blocking-http-transport-reqwest-rust-tls"] }
 indexmap = { version = "2.14.2", features = ["serde"] }
 hex = "0.4.3"
+# MD5 for merge-vulndb: the OSV bucket publishes md5 and crc32c of every object.
+md-5 = "0.11.0"
 hkdf = "0.13.0"
 hmac = "0.13.0"
 http = "1.5.0"
@@ -211,6 +214,9 @@ tokio = "1.54.1"
 tokio-rustls = { version = "0.26.6", default-features = false }
 tokio-tungstenite = { version = "0.29.0", default-features = false }
 tokio-util = "0.7.19"
+# The scanner pod agent's archive readers (rust/bins/weldsuite-scanner): parsed entry by entry, never unpacked by the crate.
+tar = { version = "0.4.46", default-features = false }
+zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 tower = "0.5.3"
 tower-http = "0.7.1"
 tracing = "0.1.44"

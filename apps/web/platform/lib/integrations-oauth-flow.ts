@@ -1,8 +1,8 @@
 /**
  * Which OAuth flow `/settings/integrations/callback` is finishing.
  *
- * Store and accounting connectors (Moneybird, Stripe) and the connections
- * workflow steps use (Google, Slack) return to the same URL. Each flow records
+ * The Moneybird connector and the connections workflow steps use (Google,
+ * Slack) return to the same URL. Each flow records
  * itself here right before the browser leaves for the provider, and the
  * callback reads it back. A workflow flow also keeps its provider under the
  * key it always used (`wf_oauth_provider`), so a flow that started before

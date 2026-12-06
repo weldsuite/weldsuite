@@ -23,11 +23,12 @@ export function readWeldMergeCard(metadata: unknown): MergeChatCardMetadata | nu
   return parsed.success ? parsed.data : null;
 }
 
-/** What a card needs to load: an issue, a pull request, a release, or nothing (the digest). */
+/** What a card needs to load: an issue, a pull request, a release, a security finding, or nothing (the digest). */
 export type WeldMergeCardSubject =
   | { type: 'issue'; id: string }
   | { type: 'pull_request'; id: string }
   | { type: 'release'; id: string }
+  | { type: 'finding'; id: string }
   | { type: 'digest' };
 
 /** The record a card is about, or null when the card lacks the id its kind needs. */
@@ -44,6 +45,8 @@ export function cardSubject(card: MergeChatCardMetadata): WeldMergeCardSubject |
       return card.pullRequestId ? { type: 'pull_request', id: card.pullRequestId } : null;
     case 'release_shipped':
       return card.releaseId ? { type: 'release', id: card.releaseId } : null;
+    case 'vulnerability_found':
+      return card.findingId ? { type: 'finding', id: card.findingId } : null;
     case 'daily_digest':
       return { type: 'digest' };
     default:

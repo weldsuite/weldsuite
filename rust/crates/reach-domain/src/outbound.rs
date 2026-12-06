@@ -123,6 +123,8 @@ pub async fn send_from_mailbox(
 ) -> ReachResult<SendResult> {
     let mailbox = mailboxes::Entity::find_by_id(input.mailbox_id.as_str())
         .filter(mailboxes::Column::DeletedAt.is_null())
+        // Mailboxes provisioned at Mailpool are not used.
+        .filter(mailboxes::Column::MailpoolMailboxId.is_null())
         .one(&orm(deps.db))
         .await?
         .map(serde_json::to_value)

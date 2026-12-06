@@ -424,6 +424,7 @@ export const WORKFLOW_CANVAS_LABELS = {
       issueId: "Issue ID",
       issueKey: "Issue Key",
       commentId: "Comment ID",
+      findingId: "Finding ID",
       conversationId: "Conversation ID",
       conversationNumber: "Conversation Number",
       state: "State",

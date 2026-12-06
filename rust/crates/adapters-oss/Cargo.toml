@@ -24,7 +24,7 @@ jiff = { workspace = true }
 lettre = { workspace = true }
 metrics = { workspace = true }
 regex = { workspace = true }
-reqwest = { workspace = true }
+reqwest = { workspace = true, features = ["stream"] }
 restate-sdk = { workspace = true }
 rustls = { workspace = true }
 rustls-platform-verifier = { workspace = true }

@@ -142,6 +142,13 @@
     },
     {
       "category": "data",
+      "description": "Triage a WeldMerge security finding: dismiss it with a resolution, or reopen it",
+      "icon": "shield-alert",
+      "id": "merge.update_finding",
+      "name": "Update Merge Finding"
+    },
+    {
+      "category": "data",
       "description": "Subscribe a contact to a WeldBound topic (double opt-in by default)",
       "icon": "mail-plus",
       "id": "bound.subscribe",
@@ -1197,6 +1204,60 @@
         }
       ],
       "label": "Merge Release"
+    },
+    {
+      "category": "WeldMerge",
+      "entityType": "merge_finding",
+      "events": [
+        {
+          "description": "When a merge security finding is created",
+          "id": "created",
+          "name": "Merge Finding Created"
+        },
+        {
+          "description": "When a merge security finding is updated",
+          "id": "updated",
+          "name": "Merge Finding Updated"
+        },
+        {
+          "description": "When a merge security finding \"Fixed\" event occurs",
+          "id": "fixed",
+          "name": "Merge Finding Fixed"
+        },
+        {
+          "description": "When a merge security finding \"Dismissed\" event occurs",
+          "id": "dismissed",
+          "name": "Merge Finding Dismissed"
+        },
+        {
+          "description": "When a merge security finding \"Reopened\" event occurs",
+          "id": "reopened",
+          "name": "Merge Finding Reopened"
+        }
+      ],
+      "label": "Merge Finding"
+    },
+    {
+      "category": "WeldMerge",
+      "entityType": "merge_scan",
+      "events": [
+        {
+          "description": "When a merge security scan is created",
+          "id": "created",
+          "name": "Merge Scan Created"
+        },
+        {
+          "description": "When a merge security scan \"Completed\" event occurs",
+          "id": "completed",
+          "name": "Merge Scan Completed"
+        },
+        {
+          "description": "When a merge security scan \"Failed\" event occurs",
+          "id": "failed",
+          "name": "Merge Scan Failed"
+        }
+      ],
+      "label": "Merge Scan"
     },
     {
       "category": "Forms",
@@ -2664,6 +2725,70 @@
         ]
       },
       {
+        "category": "development",
+        "description": "When WeldMerge finds a vulnerability that is known to be exploited in the wild, post it in a WeldChat channel and email the repository team, so it is fixed first.",
+        "icon": "ShieldCheck",
+        "id": "builtin_merge_known_exploited",
+        "key": "weldmergeKnownExploited",
+        "name": "Alert the team to an exploited vulnerability",
+        "setup": [
+          {
+            "field": "channelId",
+            "stepId": "step_announce"
+          },
+          {
+            "field": "to",
+            "stepId": "step_email"
+          }
+        ],
+        "steps": [
+          {
+            "config": {
+              "field": "{{trigger.record.knownExploited}}",
+              "operator": "eq",
+              "value": "true"
+            },
+            "id": "step_check",
+            "name": "Known to be exploited?",
+            "order": 0,
+            "type": "condition"
+          },
+          {
+            "config": {
+              "channelId": "",
+              "message": "Known-exploited vulnerability ({{trigger.record.severity}}): {{trigger.record.title}} in {{trigger.record.packageName}}."
+            },
+            "id": "step_announce",
+            "name": "Announce in WeldChat",
+            "order": 1,
+            "parentBranchId": "step_check_if",
+            "type": "post_chat_message"
+          },
+          {
+            "config": {
+              "body": "<p>{{trigger.record.title}} ({{trigger.record.severity}}) in {{trigger.record.packageName}} is known to be exploited in the wild.</p><p>Open WeldMerge security to see where it is used and the version that fixes it.</p>",
+              "isHtml": true,
+              "subject": "Known-exploited vulnerability: {{trigger.record.title}}",
+              "to": ""
+            },
+            "id": "step_email",
+            "name": "Email the repository team",
+            "order": 2,
+            "parentBranchId": "step_check_if",
+            "type": "send_email"
+          }
+        ],
+        "triggers": [
+          {
+            "entityType": "merge_finding",
+            "eventType": "created",
+            "id": "trigger_main",
+            "isEnabled": true,
+            "type": "entity_event"
+          }
+        ]
+      },
+      {
         "category": "support",
         "description": "Open a ticket in the WeldDesk inbox for every alert, set its priority from the alert severity, update the same ticket when the alert fires again, and close it when the alert resolves. Paste the webhook URL of this workflow into Splunk (alert action \"Webhook\"), Datadog (Webhooks integration) or Grafana (contact point \"Webhook\").",
         "icon": "Siren",
@@ -3225,6 +3350,70 @@
           {
             "entityType": "merge_release",
             "eventType": "shipped",
+            "id": "trigger_main",
+            "isEnabled": true,
+            "type": "entity_event"
+          }
+        ]
+      },
+      {
+        "category": "development",
+        "description": "Als WeldMerge een kwetsbaarheid vindt waarvan bekend is dat ze actief wordt misbruikt, plaats je die in een WeldChat-kanaal en mail je het team van de repository, zodat ze als eerste wordt verholpen.",
+        "icon": "ShieldCheck",
+        "id": "builtin_merge_known_exploited",
+        "key": "weldmergeKnownExploited",
+        "name": "Team waarschuwen bij een misbruikt beveiligingslek",
+        "setup": [
+          {
+            "field": "channelId",
+            "stepId": "step_announce"
+          },
+          {
+            "field": "to",
+            "stepId": "step_email"
+          }
+        ],
+        "steps": [
+          {
+            "config": {
+              "field": "{{trigger.record.knownExploited}}",
+              "operator": "eq",
+              "value": "true"
+            },
+            "id": "step_check",
+            "name": "Bekend als misbruikt?",
+            "order": 0,
+            "type": "condition"
+          },
+          {
+            "config": {
+              "channelId": "",
+              "message": "Actief misbruikte kwetsbaarheid ({{trigger.record.severity}}): {{trigger.record.title}} in {{trigger.record.packageName}}."
+            },
+            "id": "step_announce",
+            "name": "Melden in WeldChat",
+            "order": 1,
+            "parentBranchId": "step_check_if",
+            "type": "post_chat_message"
+          },
+          {
+            "config": {
+              "body": "<p>{{trigger.record.title}} ({{trigger.record.severity}}) in {{trigger.record.packageName}} wordt actief misbruikt.</p><p>Open WeldMerge-beveiliging om te zien waar het wordt gebruikt en welke versie het oplost.</p>",
+              "isHtml": true,
+              "subject": "Actief misbruikte kwetsbaarheid: {{trigger.record.title}}",
+              "to": ""
+            },
+            "id": "step_email",
+            "name": "Het repositoryteam mailen",
+            "order": 2,
+            "parentBranchId": "step_check_if",
+            "type": "send_email"
+          }
+        ],
+        "triggers": [
+          {
+            "entityType": "merge_finding",
+            "eventType": "created",
             "id": "trigger_main",
             "isEnabled": true,
             "type": "entity_event"
@@ -4670,6 +4859,15 @@
     "merge_chat_subscription.created",
     "merge_chat_subscription.updated",
     "merge_chat_subscription.deleted",
+    "merge_scan.created",
+    "merge_scan.completed",
+    "merge_scan.failed",
+    "merge_finding.created",
+    "merge_finding.updated",
+    "merge_finding.fixed",
+    "merge_finding.dismissed",
+    "merge_finding.reopened",
+    "merge_security_settings.updated",
     "form.created",
     "form.updated",
     "form.deleted",

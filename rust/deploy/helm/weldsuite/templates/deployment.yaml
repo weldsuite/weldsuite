@@ -44,7 +44,7 @@ spec:
       serviceAccountName: {{ include "weldsuite.serviceAccountName" . }}
       {{- /* The server talks to the Kubernetes API with the sandbox on (its pods, the sandbox Role) and with
       WeldPanel's or WeldCommerce's custom domains on (their Certificates and Ingresses, the custom-domains Role). */}}
-      automountServiceAccountToken: {{ or .Values.sandbox.enabled (eq (include "weldsuite.customDomains.enabled" .) "true") }}
+      automountServiceAccountToken: {{ or .Values.sandbox.enabled .Values.scanner.enabled (eq (include "weldsuite.customDomains.enabled" .) "true") }}
       terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}

@@ -26,6 +26,7 @@ import {
 } from '@/hooks/queries/use-weldmerge-across-queries';
 import { useMergeRepositories, useMergeTeams } from '@/hooks/queries/use-weldmerge-queries';
 import { useChannels } from '@/hooks/queries/use-weldchat-queries';
+import { useFeatureFlag } from '@/hooks/queries/use-feature-flags-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { fill } from '../lib/format';
 
@@ -51,6 +52,7 @@ function SubscriptionDialog({
   const create = useCreateMergeChatSubscription();
   const update = useUpdateMergeChatSubscription();
   const channels = useChannels(open);
+  const securityOn = useFeatureFlag('weldmerge-security');
   const teams = useMergeTeams();
   const repositories = useMergeRepositories(open);
   const channelRows = useMemo(() => usableChannels(channels.data), [channels.data]);
@@ -157,7 +159,7 @@ function SubscriptionDialog({
           </div>
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">{tn.events}</legend>
-            {MERGE_CHAT_EVENTS.map((event) => (
+            {MERGE_CHAT_EVENTS.filter((event) => event !== 'vulnerability_found' || securityOn || events.includes(event)).map((event) => (
               <div key={event} className="flex items-center gap-2">
                 <Checkbox
                   id={`merge-chat-event-${event}`}

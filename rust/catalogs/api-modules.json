@@ -589,8 +589,7 @@
       "/api/social-media",
       "/api/social-posts",
       "/api/social-settings",
-      "/api/social-team-members",
-      "/public/social/postpeer"
+      "/api/social-team-members"
     ],
     "rust": true,
     "rustOnly": false,
@@ -634,8 +633,7 @@
     "devPort": 8821,
     "id": "reach",
     "prefixes": [
-      "/api/reach",
-      "/public/reach"
+      "/api/reach"
     ],
     "rust": true,
     "rustOnly": false,

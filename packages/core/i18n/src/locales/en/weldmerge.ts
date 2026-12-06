@@ -5,6 +5,7 @@
  * apps/web/platform/app/weldmerge/lib/format.ts).
  */
 import { weldmergeAcross } from './weldmerge-across';
+import { weldmergeSecurity } from './weldmerge-security';
 import { weldmergeReviewing } from './weldmerge-reviewing';
 import { weldmergeSync } from './weldmerge-sync';
 
@@ -81,6 +82,7 @@ export const weldmerge = {
       changes_requested: 'Changes requested',
       assigned: 'Assigned to you',
       merged: 'Merged',
+      security_introduced: 'Security',
     },
     why: {
       review_requested: 'You were asked to review this pull request.',
@@ -88,6 +90,7 @@ export const weldmerge = {
       changes_requested: 'A reviewer asked for changes on your pull request.',
       assigned: 'This issue is assigned to you.',
       merged: 'Your pull request was merged.',
+      security_introduced: 'Your pull request introduced security findings.',
     },
     whyTitle: 'Why this is in your inbox',
     emptyTitle: 'Nothing needs you',
@@ -455,4 +458,5 @@ export const weldmerge = {
   sync: weldmergeSync,
   reviewing: weldmergeReviewing,
   across: weldmergeAcross,
+  security: weldmergeSecurity,
 };

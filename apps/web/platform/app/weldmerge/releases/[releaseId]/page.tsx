@@ -17,6 +17,7 @@ import {
 import { useI18n } from '@/lib/i18n/provider';
 import { useParams, useRouter } from '@/lib/router';
 import { fill, relativeTime } from '../../lib/format';
+import { ReleaseSecurity } from '../../security/components/release-security';
 import { PublishReleaseDialog } from '../publish-dialog';
 import { ReleaseNotesCard } from './release-notes-card';
 import { ReleaseIssuesAndTickets, ReleasePullRequests } from './release-lists';
@@ -144,6 +145,7 @@ export default function WeldMergeReleasePage() {
           <ReleasePullRequests release={release} />
         </div>
         <aside className="space-y-6">
+          <ReleaseSecurity release={release} />
           <ReleaseIssuesAndTickets release={release} />
         </aside>
       </div>

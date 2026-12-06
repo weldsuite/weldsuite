@@ -9,6 +9,7 @@ mod admin;
 mod admin_billing;
 mod admin_bound;
 mod admin_import_global;
+mod admin_merge_vulndb;
 mod admin_outside_eu;
 mod admin_platform;
 mod admin_weldpass;
@@ -29,6 +30,7 @@ mod install_state;
 mod licence_api;
 mod licence_cli;
 mod mail_cli;
+mod merge_security;
 mod migrate;
 mod monitoring;
 mod mta;
@@ -249,6 +251,12 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
     let sign_in = sign_in_screens(&config, infra.cache.clone(), infra.mail.clone())?;
     let ai = ai::for_app(&config.ai, infra.cache.clone())?;
     let sandboxes = sandbox::build(config.sandbox.as_ref())?;
+    let merge_security = merge_security::build(
+        &config.merge_security,
+        Arc::clone(&infra.jobs),
+        infra.files.clone(),
+        Arc::clone(&infra.flags),
+    )?;
     let panel_sql = panel_sql::engine(config.infra.panel.as_ref(), workspaces.master())?;
     let panel_project =
         panel_project::serve_ports(&config.infra, &workspaces, infra.events.bus().cloned()).await?;
@@ -300,6 +308,7 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
             .map(|host| Arc::from(host.as_str())),
         ai,
         sandboxes,
+        merge_security,
         panel_sql,
         panel_project_state: panel_project.state,
         panel_collector_state: panel_project.collector,

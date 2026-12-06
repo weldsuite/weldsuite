@@ -21,7 +21,7 @@ vi.mock('sonner', () => ({ toast }));
 
 import { ConnectionCard } from './connection-card';
 import {
-  PONTO_CAPABILITIES,
+  ENABLE_BANKING_CAPABILITIES,
   installPointerPolyfills,
   makeAccount,
   makeBankAccount,
@@ -59,7 +59,7 @@ function syncOutcome(overrides: Record<string, unknown> = {}) {
 function routes(extra: Record<string, unknown> = {}) {
   api.get.mockImplementation(async (path: string) => {
     if (path.startsWith('/bank-connections/providers')) {
-      return { data: { country: 'US', providers: [makeProvider('plaid', 'plaid_link')] } };
+      return { data: { country: 'US', providers: [makeProvider('ponto', 'redirect')] } };
     }
     if (path.startsWith('/bank-connections/bkc_1/pending')) return { data: extra.pending ?? [] };
     if (path.startsWith('/bank-accounts')) return { data: [makeBankAccount()] };
@@ -93,7 +93,7 @@ describe('ConnectionCard health', () => {
 
     const card = screen.getByRole('region', { name: 'First Platypus Bank' });
     expect(within(card).getByText('Connected')).toBeInTheDocument();
-    expect(within(card).getByText(/via Plaid/)).toHaveTextContent('Last synced 5 minutes ago');
+    expect(within(card).getByText(/via Ponto/)).toHaveTextContent('Last synced 5 minutes ago');
     expect(within(card).getByText('Linked to Operating')).toBeInTheDocument();
     expect(within(card).getByText('Importing from date:2026-09-01')).toBeInTheDocument();
     expect(within(card).getByText('Not linked')).toBeInTheDocument();
@@ -218,7 +218,7 @@ describe('ConnectionCard sync', () => {
       <ConnectionCard
         connection={makeConnection({
           provider: 'ponto',
-          capabilities: PONTO_CAPABILITIES,
+          capabilities: ENABLE_BANKING_CAPABILITIES,
           accounts: [mapped],
         })}
       />,
@@ -268,7 +268,7 @@ describe('ConnectionCard pending transactions', () => {
 
   it('is left out for providers that report no pending transactions', () => {
     renderWithProviders(
-      <ConnectionCard connection={makeConnection({ provider: 'ponto', capabilities: PONTO_CAPABILITIES, accounts: [mapped] })} />,
+      <ConnectionCard connection={makeConnection({ provider: 'ponto', capabilities: ENABLE_BANKING_CAPABILITIES, accounts: [mapped] })} />,
     );
     expect(screen.queryByRole('button', { name: 'Pending transactions' })).not.toBeInTheDocument();
   });
@@ -310,7 +310,7 @@ describe('ConnectionCard disconnect and remove', () => {
 
   it('keeps the dialog and reports the failure when the bank cannot be reached', async () => {
     const user = userEvent.setup();
-    api.post.mockRejectedValue(Object.assign(new Error('Plaid timeout'), { status: 502, code: 'UPSTREAM_ERROR' }));
+    api.post.mockRejectedValue(Object.assign(new Error('Ponto timeout'), { status: 502, code: 'UPSTREAM_ERROR' }));
     renderWithProviders(<ConnectionCard connection={makeConnection({ accounts: [mapped] })} />);
 
     await user.click(screen.getByRole('button', { name: 'More actions' }));

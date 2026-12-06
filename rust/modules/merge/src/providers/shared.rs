@@ -35,6 +35,53 @@ pub(crate) fn id_string(value: Option<&Value>) -> Option<String> {
     }
 }
 
+/// A repository path or branch name for a URL path: each segment
+/// percent-encoded, the `/` between them kept.
+pub(crate) fn encode_path(path: &str) -> String {
+    path.split('/')
+        .map(crate::github_client::encode_uri_component)
+        .collect::<Vec<_>>()
+        .join("/")
+}
+
+/// The `rel="next"` URL of a `Link` header (GitLab's keyset pagination).
+pub(crate) fn link_next(link: &str) -> Option<String> {
+    link.split(',').find_map(|part| {
+        let (target, params) = part.split_once(';')?;
+        params
+            .split(';')
+            .any(|param| param.trim().replace(' ', "") == "rel=\"next\"")
+            .then(|| {
+                target
+                    .trim()
+                    .trim_start_matches('<')
+                    .trim_end_matches('>')
+                    .to_owned()
+            })
+    })
+}
+
+/// A branch push as the neutral event: `None` for a tag, a deleted branch
+/// (an all-zero `after`) or an empty value. An all-zero `before` (a new
+/// branch) is `None`.
+pub(crate) fn push_event(
+    repository: &str,
+    git_ref: &str,
+    before: Option<&str>,
+    after: &str,
+) -> Option<super::WebhookEvent> {
+    let zero = |sha: &str| sha.is_empty() || sha.bytes().all(|b| b == b'0');
+    if !git_ref.starts_with("refs/heads/") || zero(after) {
+        return None;
+    }
+    Some(super::WebhookEvent::Push {
+        repository: repository.to_owned(),
+        git_ref: git_ref.to_owned(),
+        before: before.filter(|sha| !zero(sha)).map(str::to_owned),
+        after: after.to_owned(),
+    })
+}
+
 /// `lowerLogin(value)`.
 pub(crate) fn lower_login(value: Option<&Value>) -> Option<String> {
     str_of(value).map(|login| login.to_lowercase())

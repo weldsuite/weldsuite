@@ -1,6 +1,6 @@
 /**
- * WeldBooks bank feeds client: link a bank through an aggregator (Plaid,
- * Stripe Financial Connections, Ponto, Enable Banking), map its accounts to
+ * WeldBooks bank feeds client: link a bank through an aggregator (Ponto,
+ * Enable Banking), map its accounts to
  * WeldBooks bank accounts, sync, disconnect. Talks to books-api through the
  * same `weldbooksApi` transport as `accountingApi`; shapes mirror
  * `apps/workers/books-api/src/routes/bank-connections` and
@@ -25,8 +25,8 @@ export type BankFeedConnectionStatus =
 
 export type BankFeedAccountType = 'depository' | 'credit' | 'loan';
 
-/** How the client starts a link: Plaid Link, Stripe.js, or a redirect to the bank. */
-export type BankFeedLinkKind = 'plaid_link' | 'stripe_fc' | 'redirect';
+/** How the client starts a link: a redirect to the bank. */
+export type BankFeedLinkKind = 'redirect';
 
 export type BankFeedLinkMode = 'create' | 'reauth' | 'add_accounts';
 
@@ -45,7 +45,7 @@ export interface BankFeedCapabilities {
   changeCursor: boolean;
   webhooks: boolean;
   pendingTransactions: boolean;
-  /** How far back the first sync can reach: Plaid 730 days, Stripe Financial Connections 180. */
+  /** How far back the first sync can reach: Ponto 540 days, Enable Banking 730. */
   maxHistoryDays: number;
   onDemandRefresh: boolean;
   consentTtlDays?: number;
@@ -142,18 +142,13 @@ export {
 export interface BankFeedLinkSession {
   provider: string;
   kind: BankFeedLinkKind;
-  /** Plaid Link token. */
-  token?: string;
-  /** Stripe.js client secret. */
-  clientSecret?: string;
   /** Redirect providers: where to send the browser. */
   url?: string;
-  sessionId?: string;
   expiresAt?: string | null;
   historyDays: number;
 }
 
-/** What a launcher hands back: Plaid `{ publicToken, institution }`, Stripe `{ sessionId }`, redirect `{ code, state, redirectUrl }`. */
+/** What a launcher hands back: redirect `{ code, state, redirectUrl }`. */
 export type BankFeedCompletePayload = Record<string, unknown>;
 
 export interface BankFeedCompleteInput {

@@ -137,7 +137,7 @@ describe('ExternalDomainClient, resuming a pending domain', () => {
 
   it('continues at the import step once the domain is verified', () => {
     domainQuery = {
-      data: { data: { ...pendingDomain, verificationRecord: null, nameservers: ['a.ns.cloudflare.com'] } },
+      data: { data: { ...pendingDomain, verificationRecord: null, nameservers: ['ns1.weldhost.com'] } },
       isError: false,
       isFetching: false,
     };

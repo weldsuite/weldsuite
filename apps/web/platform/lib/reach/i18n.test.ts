@@ -4,7 +4,6 @@ import { nl } from '@weldsuite/i18n/locales/nl';
 import {
   appAccessStatusSchema,
   listSourceSchema,
-  reachDomainIneligibleReasonSchema,
   reachDomainStatusSchema,
   reachMailboxStatusSchema,
   reachMailboxTypeSchema,
@@ -49,8 +48,6 @@ describe('reach i18n', () => {
       ...reachMailboxStatusSchema.options.map((v) => `status.mailbox.${v}`),
       ...reachDomainStatusSchema.options.map((v) => `status.domain.${v}`),
       ...reachMailboxTypeSchema.options.map((v) => `mailboxTypes.${v}`),
-      ...reachMailboxTypeSchema.options.flatMap((v) => [`mailboxes.create.types.${v}.label`, `mailboxes.create.types.${v}.description`]),
-      ...reachDomainIneligibleReasonSchema.options.map((v) => `mailboxes.reasons.${v}`),
       ...reachSuppressionReasonSchema.options.map((v) => `settings.suppressions.reasons.${v}`),
       ...listSourceSchema.options.map((v) => `access.form.listSources.${v}`),
       ...WELDREACH_TERMS.map((v) => `access.terms.${v}`),
@@ -58,7 +55,7 @@ describe('reach i18n', () => {
       ...['none', 'active', 'past_due', 'canceled'].map((v) => `status.billing.${v}`),
       ...['spf', 'dkim', 'dmarc', 'mx'].map((v) => `mailboxes.domains.dns.${v}`),
       ...[1, 2, 3, 4, 5, 6, 7].map((v) => `settings.weekdays.${v}`),
-      ...['identity', 'payment', 'domains', 'mailboxes', 'done'].map((v) => `setup.steps.${v}`),
+      ...['identity', 'done'].map((v) => `setup.steps.${v}`),
     ];
     expect(expected.filter((key) => !(key in english))).toEqual([]);
     expect(expected.filter((key) => !(key in dutch))).toEqual([]);

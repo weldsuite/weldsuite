@@ -21,8 +21,6 @@ export const weldbooksUsBankFeeds = {
   },
 
   providers: {
-    plaid: 'Plaid',
-    stripe_fc: 'Stripe',
     ponto: 'Ponto',
     enable_banking: 'Enable Banking',
     teller: 'Teller',
@@ -169,15 +167,9 @@ export const weldbooksUsBankFeeds = {
     syncStarted: 'Eerste synchronisatie gestart. Nieuwe transacties verschijnen zo.',
     /** Getoond voordat het venster van de aanbieder opent: waar de gebruiker mee instemt. */
     consent: {
-      withProviderPolicy:
-        'Door verder te gaan, ga je ermee akkoord dat WeldSuite en {provider} je bankrekening- en transactiegegevens gebruiken voor je boekhouding, zoals beschreven in het {weldsuitePolicy} en het {providerPolicy}.',
-      withoutProviderPolicy:
+      agreement:
         'Door verder te gaan, ga je ermee akkoord dat WeldSuite en {provider} je bankrekening- en transactiegegevens gebruiken voor je boekhouding, zoals beschreven in het {weldsuitePolicy}.',
       weldsuitePolicy: 'privacybeleid van WeldSuite',
-      providerPolicies: {
-        plaid: 'privacybeleid voor eindgebruikers van Plaid',
-        stripe_fc: 'privacybeleid van Stripe',
-      },
     },
     /** Een koppeling bevestigen boven de koppelingen die het abonnement bevat. */
     extra: {
@@ -261,7 +253,6 @@ export const weldbooksUsBankFeeds = {
       deniedWithReason: 'Je bank heeft de koppeling niet goedgekeurd: {reason}',
       stateMismatch:
         'Het antwoord van je bank hoort niet bij de koppeling die je was gestart. Begin opnieuw bij Bankkoppelingen.',
-      missingOAuthState: 'Je bank is niet teruggekeerd naar de koppeling die je was gestart. Begin opnieuw bij Bankkoppelingen.',
     },
   },
 
@@ -307,12 +298,8 @@ export const weldbooksUsBankFeeds = {
     providerFailed: 'De aanbieder van de bankgegevens kon het verzoek niet afronden. Probeer het over een paar minuten opnieuw.',
     unavailable: 'Deze aanbieder van bankkoppelingen is nog niet ingesteld. Neem contact op met support als dit blijft gebeuren.',
     badRequest: 'De aanbieder van de bankkoppeling heeft het verzoek niet geaccepteerd.',
-    scriptFailed:
-      'Het koppelvenster van de bank kon niet worden geladen. Controleer je verbinding of adblocker en probeer het opnieuw.',
     incompleteSession: 'De bankkoppeling kon niet worden gestart. Probeer het opnieuw.',
     insecureUrl: 'De bank stuurde een link die niet veilig is, dus de koppeling is gestopt.',
-    stripeNotConfigured: 'Stripe-bankkoppelingen zijn in deze omgeving niet ingesteld.',
-    providerWindow: 'Het koppelvenster van de bank meldde een probleem.',
     detail: 'Gemeld: {detail}',
     limitReached: 'De bankkoppelingen in je abonnement zijn allemaal in gebruik.',
     billingAdminRequired:

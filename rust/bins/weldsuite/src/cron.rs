@@ -39,6 +39,11 @@
 //!   subscription posts at its own `digest_hour`;
 //!   `apps/workers/merge-api/src/cron/digest-sweep.ts`). Nothing while merge is
 //!   not served.
+//! - `merge-security-sweep` (hourly, at :20): WeldMerge security scanning's
+//!   daily rematch of stored SBOMs against a newer `merge-vulndb` snapshot and
+//!   the rescan after a scanner image change, for the workspaces the
+//!   `merge_security` due index lists (no tenant is opened on a timer). Nothing
+//!   while merge is not served or scanning is not configured.
 //! - `flow-benefit-measure` (daily, 03:30 UTC): WeldFlow's monthly measuring of
 //!   benefits from the metric catalogue, in the workspaces the due index lists
 //!   (kind `benefit_measure`, `apps/workers/flow-api/src/cron/benefit-measure.ts`).
@@ -83,9 +88,6 @@
 //!   `BILLING_PROVIDER=mollie`.
 //! - `reach-warmup-sweep` (hourly, at :15): WeldReach's warmup progress
 //!   over the due index (kind `reach_warmup`, `cron/warmup-sweep.ts`).
-//! - `reach-slot-reconciliation` (daily, 03:15 UTC): gives back Mailpool
-//!   slots no active mailbox needs (`cron/slot-reconciliation.ts`; master
-//!   database only).
 //! - `reach-warmup-dispatch` (every minute), `reach-warmup-plan` (every 30
 //!   minutes), `reach-warmup-daily` (02:30 UTC): the WeldReach warmup
 //!   network (`apps/workers/reach-warmup-worker`; master database only,
@@ -238,18 +240,17 @@ const JOBS: &[&str] = &[
     "reach-send-sweep",
     "bound-send-sweep",
     "reach-warmup-sweep",
-    "reach-slot-reconciliation",
     "reach-warmup-dispatch",
     "reach-warmup-plan",
     "reach-warmup-daily",
     "bank-feed-due",
     "crm-due",
-    "ad-sync",
     "workflow-polls",
     "workflow-schedules",
     "connector-catchup",
     "moneybird-push",
     "merge-digest-sweep",
+    "merge-security-sweep",
     "forms-reminders",
     "forms-digest",
     "weldagent-routines",
@@ -316,16 +317,16 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "asset-import-sweep" => Box::pin(asset_import_sweep(config)).await,
             "reach-send-sweep" => reach_send_sweep(config).await,
             "bound-send-sweep" => bound_send_sweep(config).await,
-            "reach-warmup-sweep" | "reach-slot-reconciliation" => reach_warmup(config, job).await,
+            "reach-warmup-sweep" => reach_warmup(config, job).await,
             "reach-warmup-dispatch" | "reach-warmup-plan" | "reach-warmup-daily" => {
                 reach_warmup_network(config, job).await
             }
             "bank-feed-due" => bank_feed_due(config).await,
             "crm-due" => crm_due(config).await,
-            "ad-sync" => ad_sync(config).await,
             "connector-catchup" | "moneybird-push" => connectors(config, job).await,
             "workflow-polls" => workflow_polls(config).await,
             "merge-digest-sweep" => merge_digest_sweep(config).await,
+            "merge-security-sweep" => merge_security_sweep(config).await,
             "forms-reminders" | "forms-digest" => Box::pin(forms_sweep(config, job)).await,
             "weldagent-routines" => Box::pin(weldagent_routines(config)).await,
             "sandbox-cleanup" => sandbox_cleanup(config).await,
@@ -683,16 +684,22 @@ async fn billing_renewals(config: Config) -> Result<(), Box<dyn std::error::Erro
     Ok(())
 }
 
-/// `merge-digest-sweep`: WeldMerge's daily WeldChat digests of the due
-/// workspaces (`runDigestSweep`); nothing while merge is not served.
-async fn merge_digest_sweep(config: Config) -> Result<(), Box<dyn std::error::Error>> {
-    if !crate::routes::mounts("merge") {
-        println!(
-            "{}",
-            serde_json::json!({ "job": "merge-digest-sweep", "result": { "skipped": "merge is not served" } })
-        );
-        return Ok(());
-    }
+/// WeldMerge's state for a cron job: the master database, the event
+/// publisher and what the job needs. `with_security` adds the scanning
+/// services (the digest has none) and registers `merge.scan` and
+/// `merge.rematch` in this process's job registry, which runs them when
+/// Restate is not configured.
+async fn merge_cron_state(
+    config: &Config,
+    with_security: bool,
+) -> Result<
+    (
+        weldsuite_merge::MergeState,
+        weldsuite_db::PgPool,
+        weldsuite_events::TaskTracker,
+    ),
+    Box<dyn std::error::Error>,
+> {
     let master =
         weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
     let workspaces = Arc::new(Workspaces::new(
@@ -712,6 +719,16 @@ async fn merge_digest_sweep(config: Config) -> Result<(), Box<dyn std::error::Er
                 .map_err(|error| error.to_string())
         })
     });
+    let security = if with_security {
+        crate::merge_security::build(
+            &config.merge_security,
+            Arc::clone(&infra.jobs),
+            infra.files.clone(),
+            Arc::clone(&infra.flags),
+        )?
+    } else {
+        None
+    };
     let state = weldsuite_merge::MergeState {
         events: infra.events.clone(),
         env: Arc::new(weldsuite_merge::env_from_process()),
@@ -722,11 +739,74 @@ async fn merge_digest_sweep(config: Config) -> Result<(), Box<dyn std::error::Er
         realtime: infra.realtime.clone(),
         // Push for the WeldChat posts' mentions.
         push_http: crate::routes::shared_outbound(),
-        // The digest sends no mail.
+        // The cron jobs send no mail.
         mail: weldsuite_mail_domain::outbound::OutboundBindings::default(),
-        // Nor writes release notes.
+        // Nor write release notes.
         ai: None,
+        security,
     };
+    if with_security {
+        weldsuite_merge::security::register_jobs(&infra.job_registry, &state);
+    }
+    Ok((state, master, tracker))
+}
+
+/// `merge-security-sweep`: WeldMerge security scanning's rematches and
+/// rescans of the workspaces the `merge_security` due index lists
+/// (`run_security_sweep`: it starts the jobs, and a tenant opens only when it
+/// is due). Nothing while merge is not served or scanning is not configured.
+async fn merge_security_sweep(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let skipped = |why: &str| {
+        println!(
+            "{}",
+            serde_json::json!({ "job": "merge-security-sweep", "result": { "skipped": why } })
+        );
+    };
+    if !crate::routes::mounts("merge") {
+        skipped("merge is not served");
+        return Ok(());
+    }
+    if config.merge_security.scanner.is_none() && config.merge_security.vulndb_url.is_none() {
+        skipped("security scanning is not configured");
+        return Ok(());
+    }
+    let (state, master, tracker) = merge_cron_state(&config, true).await?;
+    let now = time::OffsetDateTime::now_utc();
+    let result = weldsuite_merge::security::run_security_sweep(&state, &master, now).await;
+    println!(
+        "{}",
+        serde_json::json!({
+            "job": "merge-security-sweep",
+            "result": {
+                "due": result.due,
+                "processed": result.processed,
+                "failed": result.failed,
+            },
+        })
+    );
+    // Entity events go out in the background, and in-process jobs (without
+    // Restate) run as tasks of this process: let them finish.
+    tracker.close();
+    if tokio::time::timeout(Duration::from_mins(20), tracker.wait())
+        .await
+        .is_err()
+    {
+        tracing::warn!("stopped with work still in flight");
+    }
+    Ok(())
+}
+
+/// `merge-digest-sweep`: WeldMerge's daily WeldChat digests of the due
+/// workspaces (`runDigestSweep`); nothing while merge is not served.
+async fn merge_digest_sweep(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    if !crate::routes::mounts("merge") {
+        println!(
+            "{}",
+            serde_json::json!({ "job": "merge-digest-sweep", "result": { "skipped": "merge is not served" } })
+        );
+        return Ok(());
+    }
+    let (state, master, tracker) = merge_cron_state(&config, false).await?;
     let now = time::OffsetDateTime::now_utc();
     let result = weldsuite_merge::run_digest_sweep(&state, &master, now).await;
     println!(
@@ -833,21 +913,52 @@ async fn present_links(config: Config) -> Result<(), Box<dyn std::error::Error>>
 
 /// `weldsuite cron sandbox-cleanup`: deletes WeldAgent's sandbox pods that
 /// are done (their agent exited when idle, Kubernetes stopped them at their
-/// lifetime, or they never started). Nothing without `SANDBOX_ENABLED`.
+/// lifetime, or they never started), and the same for WeldMerge's scanner
+/// pods (`MERGE_SCANNER_IMAGE`). Nothing without either.
 async fn sandbox_cleanup(config: Config) -> Result<(), Box<dyn std::error::Error>> {
-    let Some(sandboxes) = crate::sandbox::build(config.sandbox.as_ref())? else {
+    let sandboxes = crate::sandbox::build(config.sandbox.as_ref())?;
+    let scanners = config
+        .merge_security
+        .scanner
+        .as_ref()
+        .map(crate::merge_security::scanner_pods)
+        .transpose()?;
+    if sandboxes.is_none() && scanners.is_none() {
         println!(
             "{}",
             serde_json::json!({ "job": "sandbox-cleanup", "result": { "skipped": "no sandbox" } })
         );
         return Ok(());
+    }
+    let now = time::OffsetDateTime::now_utc();
+    let mut result = serde_json::Map::new();
+    let mut failed = None;
+    if let Some(sandboxes) = &sandboxes {
+        match sandboxes.cleanup(now).await {
+            Ok(report) => {
+                result.insert("sandboxes".to_owned(), report.to_json());
+            }
+            Err(error) => failed = Some(error),
+        }
+    }
+    if let Some(scanners) = &scanners {
+        match scanners.cleanup(now).await {
+            Ok(report) => {
+                result.insert("scanners".to_owned(), report.to_json());
+            }
+            Err(error) => failed = Some(error),
+        }
+    }
+    // A sandbox alone keeps its old report shape: flat.
+    let result = match (sandboxes.is_some(), scanners.is_some()) {
+        (true, false) => result.remove("sandboxes").unwrap_or_default(),
+        _ => serde_json::Value::Object(result),
     };
-    let report = sandboxes.cleanup(time::OffsetDateTime::now_utc()).await?;
     println!(
         "{}",
-        serde_json::json!({ "job": "sandbox-cleanup", "result": report.to_json() })
+        serde_json::json!({ "job": "sandbox-cleanup", "result": result })
     );
-    Ok(())
+    failed.map_or(Ok(()), |error| Err(error.into()))
 }
 
 /// `weldsuite cron stash-replenishment`: start the planning run of each
@@ -2049,7 +2160,7 @@ async fn reach_warmup_network(config: Config, job: &str) -> Result<(), Box<dyn s
     Ok(())
 }
 
-/// `reach-warmup-sweep` and `reach-slot-reconciliation`.
+/// `reach-warmup-sweep`.
 async fn reach_warmup(config: Config, job: &str) -> Result<(), Box<dyn std::error::Error>> {
     let master =
         weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
@@ -2061,22 +2172,14 @@ async fn reach_warmup(config: Config, job: &str) -> Result<(), Box<dyn std::erro
     let tracker = weldsuite_events::TaskTracker::new();
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    let engine = crate::reach::warmup_engine(
-        master,
-        &workspaces,
-        config.keyring.clone(),
-        infra.events.clone(),
-    )?;
-    let result = if job == "reach-warmup-sweep" {
-        let result =
-            weldsuite_reach::warmup::run_warmup_sweep(&engine, time::OffsetDateTime::now_utc())
-                .await;
-        serde_json::json!({ "due": result.due, "processed": result.processed, "failed": result.failed })
-    } else {
-        weldsuite_reach::warmup::run_slot_reconciliation(&engine)
-            .await?
-            .unwrap_or(serde_json::Value::Null)
-    };
+    let engine = crate::reach::warmup_engine(master, &workspaces, infra.events.clone());
+    let swept =
+        weldsuite_reach::warmup::run_warmup_sweep(&engine, time::OffsetDateTime::now_utc()).await;
+    let result = serde_json::json!({
+        "due": swept.due,
+        "processed": swept.processed,
+        "failed": swept.failed,
+    });
     println!("{}", serde_json::json!({ "job": job, "result": result }));
     tracker.close();
     if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
@@ -2201,52 +2304,6 @@ async fn workflow_polls(config: Config) -> Result<(), Box<dyn std::error::Error>
             "result": { "due": result.due, "processed": result.processed, "failed": result.failed, "dispatched": dispatched },
         })
     );
-    Ok(())
-}
-
-/// `ad-sync`: WeldAds connections whose metrics sync is due (the master
-/// `ad_sync_index`), synced through the internal integration route in this
-/// process (integration-sync-worker's `runAdSyncSweep`). Nothing while
-/// core is not served.
-async fn ad_sync(config: Config) -> Result<(), Box<dyn std::error::Error>> {
-    let master =
-        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
-    let workspaces = Arc::new(Workspaces::new(
-        master.clone(),
-        config.keyring.clone(),
-        config.workspaces.clone(),
-    ));
-    let tracker = weldsuite_events::TaskTracker::new();
-    let infra =
-        crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    let jobs = Arc::clone(&infra.jobs);
-    let integrations =
-        crate::routes::cron_core_integrations_state(&infra, &workspaces, &config.environment);
-    let Some(binding) = crate::routes::integrations::cron_connect_internal(integrations, jobs)
-    else {
-        println!(
-            "{}",
-            serde_json::json!({ "job": "ad-sync", "skipped": "core is not served" })
-        );
-        return Ok(());
-    };
-    let result = weldsuite_integrations::meta_ads::run_ad_sync_sweep(
-        &master,
-        binding.as_ref(),
-        time::OffsetDateTime::now_utc(),
-    )
-    .await?;
-    println!(
-        "{}",
-        serde_json::json!({ "job": "ad-sync", "result": { "due": result.due, "triggered": result.triggered } })
-    );
-    tracker.close();
-    if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
-        .await
-        .is_err()
-    {
-        tracing::warn!("stopped with publishes still in flight");
-    }
     Ok(())
 }
 
@@ -2388,7 +2445,6 @@ async fn connectors(config: Config, job: &str) -> Result<(), Box<dyn std::error:
         // the store URLs members typed.
         let env = weldsuite_integrations::connectors::probe_env(
             config.keyring.clone(),
-            std::env::var("STRIPE_SECRET_KEY").ok(),
             crate::routes::connect_http(),
             infra.events.clone(),
         );

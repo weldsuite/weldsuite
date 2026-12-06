@@ -13,11 +13,8 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { useAppApi } from '@/lib/api/use-app-api';
 import { isAppAccessRequiredError } from '@/lib/reach/errors';
 import type {
-  ConnectReachDomainInput,
-  CreateReachMailboxInput,
   ReachBillingSetupInput,
   ReachMailboxStatus,
-  UpdateReachMailboxInput,
   UpdateReachSettingsInput,
 } from '@weldsuite/app-api-client/schemas/reach';
 
@@ -28,7 +25,6 @@ export const reachKeys = {
   settings: () => [...reachKeys.all, 'settings'] as const,
   billing: () => [...reachKeys.all, 'billing'] as const,
   domains: () => [...reachKeys.all, 'domains'] as const,
-  domainCandidates: () => [...reachKeys.all, 'domain-candidates'] as const,
   mailboxes: (params?: { domainId?: string; status?: ReachMailboxStatus }) =>
     [...reachKeys.all, 'mailboxes', params ?? {}] as const,
   suppressions: (search?: string) => [...reachKeys.all, 'suppressions', search ?? ''] as const,
@@ -141,46 +137,13 @@ export function useReachDomains() {
   });
 }
 
-/** The workspace's WeldHost domains and whether each can be connected. */
-export function useReachDomainCandidates(enabled = true) {
-  const { reach } = useAppApi();
-  return useQuery({
-    queryKey: reachKeys.domainCandidates(),
-    queryFn: () => reach.domainCandidates(),
-    select: (res) => res.data,
-    enabled,
-    retry: retryUnlessAccessRefused,
-  });
-}
-
 function useInvalidateAfterDomainChange() {
   const qc = useQueryClient();
   return () => {
     void qc.invalidateQueries({ queryKey: reachKeys.domains() });
-    void qc.invalidateQueries({ queryKey: reachKeys.domainCandidates() });
     void qc.invalidateQueries({ queryKey: reachKeys.mailboxes() });
     void qc.invalidateQueries({ queryKey: reachKeys.access() });
   };
-}
-
-export function useConnectReachDomain() {
-  const { reach } = useAppApi();
-  const invalidate = useInvalidateAfterDomainChange();
-  return useMutation({
-    mutationFn: (input: ConnectReachDomainInput) => reach.connectDomain(input),
-    onSuccess: invalidate,
-  });
-}
-
-export function useRefreshReachDomainDns() {
-  const { reach } = useAppApi();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string) => reach.refreshDomainDns(id),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: reachKeys.domains() });
-    },
-  });
 }
 
 export function useDisconnectReachDomain() {
@@ -216,42 +179,6 @@ function useInvalidateAfterMailboxChange() {
     void qc.invalidateQueries({ queryKey: reachKeys.access() });
     void qc.invalidateQueries({ queryKey: reachKeys.billing() });
   };
-}
-
-export function useCreateReachMailbox() {
-  const { reach } = useAppApi();
-  const invalidate = useInvalidateAfterMailboxChange();
-  return useMutation({
-    mutationFn: (input: CreateReachMailboxInput) => reach.createMailbox(input),
-    onSuccess: invalidate,
-  });
-}
-
-export function useUpdateReachMailbox() {
-  const { reach } = useAppApi();
-  const invalidate = useInvalidateAfterMailboxChange();
-  return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: UpdateReachMailboxInput }) => reach.updateMailbox(id, input),
-    onSuccess: invalidate,
-  });
-}
-
-export function usePauseReachMailbox() {
-  const { reach } = useAppApi();
-  const invalidate = useInvalidateAfterMailboxChange();
-  return useMutation({
-    mutationFn: (id: string) => reach.pauseMailbox(id),
-    onSuccess: invalidate,
-  });
-}
-
-export function useResumeReachMailbox() {
-  const { reach } = useAppApi();
-  const invalidate = useInvalidateAfterMailboxChange();
-  return useMutation({
-    mutationFn: (id: string) => reach.resumeMailbox(id),
-    onSuccess: invalidate,
-  });
 }
 
 export function useDeleteReachMailbox() {

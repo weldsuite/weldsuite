@@ -1,25 +1,25 @@
-//! Recording finalized documents with a provider engine (Stripe Tax,
-//! Avalara) (`services/sales-tax/provider-sync.ts`): an invoice is committed
+//! Recording finalized documents with the provider engine (Avalara)
+//! (`services/sales-tax/provider-sync.ts`): an invoice is committed
 //! after it posts, a credit memo reversed against the committed invoice. A
 //! failure never rolls anything back: it is kept in `tax_warnings`
 //! (`commit_failed`, `reverse_failed`, …) and retried by `POST
 //! /api/invoices/:id/commit-tax`.
 //!
 //! The provider calls are the sales-tax area's engines
-//! ([`weldsuite_books_domain::sales_tax`]): Stripe Tax and Avalara through
-//! the outbound HTTP port. Entities without a provider engine (the manual
+//! ([`weldsuite_books_domain::sales_tax`]): Avalara through the outbound
+//! HTTP port. Entities without a provider engine (the manual
 //! engine, every non-US entity) answer `not_applicable`, as in TypeScript.
 
 use sea_orm::{DbErr, EntityTrait, RuntimeErr};
 use serde_json::{Value, json};
 use weldsuite_books_domain::http::now;
+use weldsuite_books_domain::sales_tax::ReverseLine;
 use weldsuite_books_domain::sales_tax::document_tax::{
     CreditLine, OriginalLine, Runtime, SalesTaxEntity, TaxItem, build_stored_request,
     load_sales_tax_entity, map_credit_items_to_original, uses_sales_tax,
 };
 use weldsuite_books_domain::sales_tax::errors::DocumentError;
 use weldsuite_books_domain::sales_tax::load::{LoadOptions, load_sales_tax_context};
-use weldsuite_books_domain::sales_tax::{ReverseLine, SalesTaxResult};
 use weldsuite_books_domain::tables::INVOICES;
 use weldsuite_books_domain::tax::TaxError;
 use weldsuite_db::{PgPool, orm};
@@ -271,20 +271,7 @@ async fn provider_call(
         Some(runtime),
     )
     .await?;
-    let result = SalesTaxResult {
-        engine: ctx.engine_id.to_owned(),
-        engine_ref: owned(invoice, "taxEngineRef"),
-        calculated_at: owned(invoice, "taxCalculatedAt").unwrap_or_else(now),
-        sourcing: "none",
-        ship_to_state: None,
-        ship_to_postal_code: None,
-        lines: Vec::new(),
-        total_tax: weldsuite_books_domain::js::parse_float(
-            text(invoice, "taxTotal").unwrap_or("0"),
-        ),
-        warnings: Vec::new(),
-    };
-    let Some(committed) = ctx.engine.commit(&request, &result).await else {
+    let Some(committed) = ctx.engine.commit(&request).await else {
         return Ok(Outcome::Done(ProviderSync::status("not_applicable")));
     };
     Ok(Outcome::Recorded(committed?, "committed"))

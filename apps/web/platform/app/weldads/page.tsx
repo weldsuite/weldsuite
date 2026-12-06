@@ -43,7 +43,7 @@ export default function WeldAdsOverviewPage() {
           icon={Link2}
         />
         <KpiCardLink
-          label={t.syncedAccounts}
+          label={t.selectedAccounts}
           value={counts.accounts}
           loading={counts.accountsLoading}
           href="/weldads/accounts"
