@@ -225,27 +225,30 @@ export function deepMerge<T extends Record<string, any>>(
   if (!source) return target;
 
   if (isPlainObject(target) && isPlainObject(source)) {
-    for (const key in source) {
-      if (
-        key === '__proto__' ||
-        key === 'constructor' ||
-        key === 'prototype' ||
-        !Object.prototype.hasOwnProperty.call(source, key)
-      ) {
-        continue;
-      }
-      if (isPlainObject(source[key])) {
-        if (!target[key]) {
-          Object.assign(target, { [key]: {} });
-        }
-        deepMerge(target[key], source[key] as any);
-      } else {
-        Object.assign(target, { [key]: source[key] });
+    for (const key of Object.keys(source)) {
+      if (!PROTOTYPE_KEYS.has(key)) {
+        mergeKey(target, source, key);
       }
     }
   }
 
   return deepMerge(target, ...sources);
+}
+
+/** Keys that would reach `Object.prototype` instead of the target. */
+const PROTOTYPE_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
+
+/** Copy one own key of `source` into `target`, merging plain objects. */
+function mergeKey(target: Record<string, unknown>, source: Record<string, unknown>, key: string) {
+  const value = source[key];
+  if (!isPlainObject(value)) {
+    Object.assign(target, { [key]: value });
+    return;
+  }
+  if (!target[key]) {
+    Object.assign(target, { [key]: {} });
+  }
+  deepMerge(target[key] as Record<string, unknown>, value);
 }
 
 /**
