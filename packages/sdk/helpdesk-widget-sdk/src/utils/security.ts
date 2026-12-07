@@ -8,7 +8,7 @@ import { Logger } from './logger';
 import { stripScriptPatterns } from './validation';
 
 /** The URL schemes a widget iframe may be loaded from. */
-const IFRAME_SOURCE_PROTOCOLS = ['https:', 'http:'];
+const IFRAME_SOURCE_PROTOCOLS: ReadonlySet<string> = new Set(['https:', 'http:']);
 
 /**
  * SecurityManager class
@@ -154,7 +154,7 @@ export class SecurityManager {
 
       // Only web pages: `javascript:`, `data:`, `blob:` and any other scheme
       // are refused, whatever the allowed origins say.
-      if (!IFRAME_SOURCE_PROTOCOLS.includes(url.protocol)) {
+      if (!IFRAME_SOURCE_PROTOCOLS.has(url.protocol)) {
         this.logger.warn('Iframe source must be an http(s) URL', { src });
         return false;
       }
