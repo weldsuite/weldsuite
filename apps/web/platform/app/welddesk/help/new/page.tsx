@@ -62,6 +62,8 @@ import {
   SelectValue,
 } from '@weldsuite/ui/components/select';
 import { cn } from '@/lib/utils';
+import { safeImageSrc, safeLinkHref } from '@/lib/safe-url';
+import { insertLinkAtSelection } from '@/lib/editor-link';
 import { runEditorCommand, isEditorCommandActive } from '@weldsuite/ui/lib/editor-commands';
 
 interface CommandItem {
@@ -560,7 +562,8 @@ export default function NewHelpArticlePage() {
   };
 
   const insertImageAtCursor = (imageUrl: string, altText: string = 'Image') => {
-    if (!contentRef.current) return;
+    const src = safeImageSrc(imageUrl);
+    if (!src || !contentRef.current) return;
 
     // Create image container
     const imageWrapper = document.createElement('div');
@@ -569,7 +572,7 @@ export default function NewHelpArticlePage() {
     imageWrapper.dataset.imageWrapper = 'true';
 
     const img = document.createElement('img');
-    img.src = imageUrl;
+    img.src = src;
     img.alt = altText;
     img.className = 'max-w-full h-auto rounded-lg';
     img.style.maxHeight = '400px';
@@ -906,36 +909,7 @@ export default function NewHelpArticlePage() {
     const selection = window.getSelection();
     if (!selection) return;
 
-    const range = selection.getRangeAt(0);
-
-    const textNode = range.startContainer;
-    if (textNode.nodeType === Node.TEXT_NODE && textNode.textContent) {
-      const text = textNode.textContent;
-      const slashIndex = text.lastIndexOf('/', range.startOffset);
-      if (slashIndex >= 0) {
-        const newRange = document.createRange();
-        newRange.setStart(textNode, slashIndex);
-        newRange.setEnd(textNode, range.startOffset);
-        newRange.deleteContents();
-      }
-    }
-
-    const link = document.createElement('a');
-    link.href = linkUrl;
-    link.textContent = linkText || linkUrl;
-    link.setAttribute('dir', 'ltr');
-    link.setAttribute('target', '_blank');
-    link.setAttribute('rel', 'noopener noreferrer');
-    link.className = 'text-primary underline hover:text-primary/80';
-
-    range.deleteContents();
-    range.insertNode(link);
-
-    const newRange = document.createRange();
-    newRange.setStartAfter(link);
-    newRange.collapse(true);
-    selection.removeAllRanges();
-    selection.addRange(newRange);
+    if (!insertLinkAtSelection(selection, linkUrl, linkText)) return;
 
     setContent(contentRef.current.innerHTML);
     setShowLinkDialog(false);
@@ -1573,7 +1547,7 @@ export default function NewHelpArticlePage() {
         {/* Cover Image Section */}
         {coverImage && (
           <div className="relative mb-12 -mx-24 group">
-            <img src={coverImage} alt={st('sweep.welddesk.helpEditor.coverImageAlt')} className="w-full h-[40vh] object-cover rounded-lg" />
+            <img src={safeImageSrc(coverImage)} alt={st('sweep.welddesk.helpEditor.coverImageAlt')} className="w-full h-[40vh] object-cover rounded-lg" />
             <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
               <Button
                 variant="secondary"
@@ -1833,7 +1807,7 @@ export default function NewHelpArticlePage() {
                 >
                   {th.cancel}
                 </Button>
-                <Button onClick={insertLink} disabled={!linkUrl}>
+                <Button onClick={insertLink} disabled={!safeLinkHref(linkUrl)}>
                   {th.insertLink}
                 </Button>
               </div>

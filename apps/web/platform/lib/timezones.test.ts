@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import {
   getUtcOffset,
   getBrowserTimezone,
@@ -10,6 +10,18 @@ import {
 describe('getUtcOffset', () => {
   it('returns GMT+00:00 for UTC', () => {
     expect(getUtcOffset('UTC')).toMatch(/GMT[+-]?(00|0):?(00)?/);
+  });
+
+  it('spells out a zero offset that the engine prints as a bare GMT', () => {
+    // Browsers print UTC's short offset as `GMT`; Node prints `GMT+0`.
+    const formatToParts = vi
+      .spyOn(Intl.DateTimeFormat.prototype, 'formatToParts')
+      .mockReturnValue([{ type: 'timeZoneName', value: 'GMT' }]);
+    try {
+      expect(getUtcOffset('UTC')).toBe('GMT+00:00');
+    } finally {
+      formatToParts.mockRestore();
+    }
   });
 
   it('handles an unknown timezone gracefully', () => {

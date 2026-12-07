@@ -11,7 +11,7 @@ export function getUtcOffset(tz: string): string {
       timeZoneName: 'shortOffset',
     }).formatToParts(new Date());
     const off = parts.find((p) => p.type === 'timeZoneName')?.value || 'GMT';
-    return off === 'GMT' ? 'GMT+00:00' : off.replace(/^GMT/, 'GMT');
+    return off === 'GMT' ? 'GMT+00:00' : off;
   } catch {
     return 'GMT';
   }

@@ -6,6 +6,8 @@
 
 import { test, expect } from '../../fixtures';
 
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+
 test.describe('WeldBooks · invoices CTA', () => {
   test('New Invoice button on /weldbooks/invoices opens the invoice dialog', async ({ page }) => {
     await page.goto('/weldbooks/invoices');
@@ -81,7 +83,7 @@ test.describe('WeldBooks · add-form navigation', () => {
     test(`${label} page renders a form`, async ({ page }) => {
       await page.goto(path);
       await expect(page.getByTestId('app-sidebar')).toBeVisible({ timeout: 15_000 });
-      await expect(page).toHaveURL(new RegExp(path.replace(/\//g, '\\/')));
+      await expect(page).toHaveURL(new RegExp(escapeRegExp(path)));
       // Every add form has at least one submit button
       await expect(page.getByRole('button', { name: /create|submit|save/i }).first()).toBeVisible({
         timeout: 10_000,

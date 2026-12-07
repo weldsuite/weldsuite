@@ -28,7 +28,7 @@ import {
 import { cn } from '@/lib/utils';
 import { useCreateArticle, useUpdateArticle, useHelpdeskFolders } from '@/hooks/queries/use-helpdesk-queries';
 import { useI18n } from '@/lib/i18n/provider';
-import { sanitizeArticleHtml } from '@/lib/sanitize-article-html';
+import { articleExcerpt, sanitizeArticleHtml } from '@/lib/sanitize-article-html';
 import { DocumentEditorPage } from '@/components/document-editor-page';
 import { formatLocalized } from '@/lib/i18n/date-locale';
 
@@ -132,7 +132,7 @@ export function ArticleEditor({ article: initialArticle }: Readonly<ArticleEdito
     try {
       const content = currentContentRef.current;
       const title = currentTitleRef.current || article.title;
-      const excerpt = article.excerpt || content.replace(/<[^<>]*>/g, '').slice(0, 200).trim();
+      const excerpt = articleExcerpt(article.excerpt, content);
 
       const articleData = {
         title: title || t.helpdesk.sweep.untitled,

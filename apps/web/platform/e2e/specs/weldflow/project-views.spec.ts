@@ -81,7 +81,7 @@ test.describe('WeldFlow · project sub-views (seeded)', () => {
       await page.goto(`/weldflow/project/${project.id}/${sub}`);
       await expect(page.getByTestId('app-sidebar')).toBeVisible({ timeout: 15_000 });
       await expect(page).toHaveURL(
-        new RegExp(`/weldflow/project/${project.id}/${sub.replace('/', '/')}`),
+        new RegExp(`/weldflow/project/${project.id}/${sub}`),
         { timeout: 10_000 },
       );
     });

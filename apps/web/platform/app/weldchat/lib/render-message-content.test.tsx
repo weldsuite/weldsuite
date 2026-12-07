@@ -86,7 +86,17 @@ describe('renderMessageContent', () => {
       const out = html('see https://example.com/a?b=1 now');
       expect(out).toContain('<a href="https://example.com/a?b=1" target="_blank" rel="noopener noreferrer"');
       expect(out).toContain('>https://example.com/a?b=1</a> now');
-      expect(html('http://example.com')).toContain('href="http://example.com"');
+      expect(html('http://example.com')).toContain('href="http://example.com/"');
+    });
+
+    it('opens the parsed URL but shows the text as typed', () => {
+      const out = html('see HTTPS://Example.com/Path');
+      expect(out).toContain('href="https://example.com/Path"');
+      expect(out).toContain('>HTTPS://Example.com/Path</a>');
+    });
+
+    it('does not link text that is not a valid URL', () => {
+      expect(html('https://[x')).not.toContain('<a');
     });
 
     it('leaves trailing punctuation outside the link', () => {
@@ -98,7 +108,7 @@ describe('renderMessageContent', () => {
 
     it('does not let emphasis markers swallow the URL end', () => {
       const out = html('**https://example.com**');
-      expect(out).toContain('<strong><a href="https://example.com"');
+      expect(out).toContain('<strong><a href="https://example.com/"');
     });
 
     it('never links javascript: or other schemes', () => {
@@ -110,6 +120,9 @@ describe('renderMessageContent', () => {
 
     it('does not link a bare scheme with no host', () => {
       expect(html('https://')).not.toContain('<a');
+      expect(html('see https://.')).not.toContain('<a');
+      expect(html('https:///path')).not.toContain('<a');
+      expect(html('https://?q=1')).not.toContain('<a');
     });
 
     it('does not link URLs glued to a preceding word', () => {
@@ -250,7 +263,7 @@ describe('renderMessageContent', () => {
     it('skips emphasis above the cap but still links and renders mentions', () => {
       const out = html('**bold** https://example.com <@u1> ' + 'x'.repeat(MAX_EMPHASIS_CHARS), new Map([['u1', 'Ann']]));
       expect(out).not.toContain('<strong>');
-      expect(out).toContain('href="https://example.com"');
+      expect(out).toContain('href="https://example.com/"');
       expect(out).toContain('@Ann');
     });
 
