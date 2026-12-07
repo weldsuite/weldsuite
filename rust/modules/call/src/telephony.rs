@@ -1,21 +1,18 @@
-//! `/api/telephony` (`routes/telephony`): the workspace's Telnyx numbers
-//! (display name, default, removal, searching, buying, syncing), Telnyx
-//! addresses, ordering requirements and documents, and the price list.
+//! `/api/telephony` (`routes/telephony`): the workspace's numbers (display
+//! name, default, removal, syncing Telnyx's), a Telnyx order's regulatory
+//! requirements, and the price list.
 //!
-//! Buying a number is a Stripe Checkout through Global's billing-worker,
-//! which the Kubernetes editions don't have: `provision` checks what the
-//! worker checks before that call (Telnyx configured, the address, a
-//! price), then answers as the worker does when billing-worker cannot be
-//! reached. Removing a number releases nothing there either: no number
-//! was bought through Stripe here (`/config.json` lists
-//! `phone-number-purchase` as unavailable).
+//! Buying a number is DIDWW's now (ADR CALL-012): searching, the
+//! registration (identities, addresses, documents) and the order are
+//! `didww_search`, `didww_registration` and `didww_buy`. Removing a number
+//! bought there ends it at DIDWW (`didww_buy::release`).
 //!
 //! A number on a customer's own phone system (provider `sip_trunk`,
 //! `sip_trunks`) is not Telnyx's to describe: a sync leaves it as it is and
 //! it is removed from its phone system, not here (409).
 
 use axum::body::Bytes;
-use axum::extract::{Path, RawQuery, State};
+use axum::extract::{Path, State};
 use axum::response::{IntoResponse, Response};
 use http::HeaderMap;
 use sea_orm::prelude::BigDecimal;
@@ -26,26 +23,29 @@ use weldsuite_catalogs::entity_events::{
     VOIP_PHONE_NUMBER_CREATED, VOIP_PHONE_NUMBER_DELETED, VOIP_PHONE_NUMBER_UPDATED,
 };
 use weldsuite_db::{orm, utc_now};
-use weldsuite_kit::validation::{Issues, Number, Presence, Text, query_values};
-use weldsuite_kit::{ApiError, Created, Data};
+use weldsuite_kit::validation::{Issues, Presence, Text};
+use weldsuite_kit::{ApiError, Data};
 use weldsuite_schema::master::{phone_number_registry, telephony_service_rates as rates};
 use weldsuite_schema::tenant::{voip_phone_numbers as voip_numbers, voip_porting_orders};
 
-use crate::calls::query_param;
-use crate::numbers::{self, PriceRow};
-use crate::porting::{FormFile, read_form_file};
+use crate::didww_buy;
+use crate::didww_support::{self, PROVIDER};
+use crate::numbers;
 use crate::registry::{self, Entry};
 use crate::sip_trunks::{TRUNK_NUMBER_REFUSAL, TRUNK_PROVIDER};
-use crate::telnyx::{Body, COUNTRIES_REQUIRING_ADDRESS};
 use crate::{CallState, Caller, internal, js, validate};
 
 const NOT_ACTIVATED: &str = "Phone service is not activated";
 
-/// `GET /api/telephony/configured`. On the EU edition a workspace that has
-/// not switched Telnyx on (ADR OPS-026) reads `configured: false` with
-/// `outsideEuOff: true`, so the platform explains why instead of offering
-/// numbers every Telnyx route would refuse.
+/// `GET /api/telephony/configured`: numbers can be bought here, through
+/// DIDWW (ADR CALL-010) or Telnyx. Where Telnyx is the only carrier, a
+/// workspace on the EU edition that has not switched Telnyx on (ADR OPS-026)
+/// reads `configured: false` with `outsideEuOff: true`, so the platform
+/// explains why instead of offering numbers every Telnyx route would refuse.
 pub(crate) async fn configured(State(state): State<CallState>, caller: Caller) -> Response {
+    if state.didww.is_some() {
+        return Data(json!({ "configured": true })).into_response();
+    }
     let configured = caller.telnyx(&state).configured();
     if configured
         && matches!(
@@ -156,6 +156,23 @@ pub(crate) async fn delete_number(
         if provider == TRUNK_PROVIDER {
             return Ok(ApiError::conflict(TRUNK_NUMBER_REFUSAL).into_response());
         }
+        // A number bought at DIDWW is ended there first (ADR CALL-012); the
+        // month paid is not refunded.
+        if provider == PROVIDER {
+            let Some(model) = didww_support::find_number(&caller.db, &id).await? else {
+                return Ok(ApiError::not_found("Phone number", Some(&id)).into_response());
+            };
+            if let Err(response) = didww_buy::release(&state, &caller, &model).await {
+                return Ok(response);
+            }
+            caller.publish(
+                &state,
+                VOIP_PHONE_NUMBER_DELETED,
+                &id,
+                &json!({ "id": id, "phoneNumber": phone, "status": "released" }),
+            );
+            return Ok(Data(json!({ "success": true })).into_response());
+        }
         // The worker asks billing-worker to drop the number's Stripe price
         // here, ignoring any failure; billing is Global-only.
         let now = utc_now();
@@ -229,239 +246,6 @@ pub(crate) async fn set_default(
     }
     .await;
     result.unwrap_or_else(|error| internal(&error, "Failed to set default phone number"))
-}
-
-/// `searchSchema`.
-struct Search {
-    country: String,
-    area_code: Option<String>,
-    contains: Option<String>,
-    kind: String,
-    limit: f64,
-}
-
-fn read_search(issues: &mut Issues, fields: &Map<String, Value>) -> Search {
-    Search {
-        country: issues
-            .text(fields, "country", Presence::Required, Some(2), Some(2))
-            .into_option()
-            .unwrap_or_default(),
-        area_code: issues
-            .text_with(fields, "areaCode", Presence::Optional, Text::default())
-            .into_option(),
-        contains: issues
-            .text_with(fields, "contains", Presence::Optional, Text::default())
-            .into_option(),
-        kind: issues
-            .choice(
-                fields,
-                "type",
-                Presence::Optional,
-                &["local", "toll-free", "mobile"],
-            )
-            .into_option()
-            .unwrap_or_else(|| "local".to_owned()),
-        limit: issues
-            .number(
-                fields,
-                "limit",
-                Presence::Optional,
-                Number {
-                    coerce: true,
-                    min: Some(1.0),
-                    max: Some(50.0),
-                    ..Number::default()
-                },
-            )
-            .into_option()
-            .unwrap_or(20.0),
-    }
-}
-
-/// `POST /api/telephony/phone-numbers/search`: available numbers on Telnyx,
-/// priced with the price list's markup.
-pub(crate) async fn search(
-    State(state): State<CallState>,
-    caller: Caller,
-    headers: HeaderMap,
-    body: Bytes,
-) -> Response {
-    let data = match validate(&headers, &body, read_search) {
-        Ok(data) => data,
-        Err(response) => return *response,
-    };
-    let telnyx = caller.telnyx(&state);
-    if !telnyx.configured() {
-        return ApiError::bad_request(NOT_ACTIVATED).into_response();
-    }
-    let result = async {
-        let limit = js::number(data.limit);
-        let kind = match data.kind.as_str() {
-            "toll-free" => "toll_free",
-            "mobile" => "mobile",
-            _ => "local",
-        };
-        let mut pairs: Vec<(&str, &str)> = vec![
-            ("filter[country_code]", &data.country),
-            ("filter[limit]", &limit),
-            ("filter[features][]", "voice"),
-            ("filter[phone_number_type]", kind),
-        ];
-        if let Some(area) = data.area_code.as_deref().filter(|a| !a.is_empty()) {
-            pairs.push(("filter[national_destination_code]", area));
-        }
-        if let Some(contains) = data.contains.as_deref().filter(|c| !c.is_empty()) {
-            pairs.push(("filter[phone_number][contains]", contains));
-        }
-        let response = telnyx
-            .request(
-                "GET",
-                &format!("/available_phone_numbers?{}", js::search_params(&pairs)),
-                None,
-            )
-            .await
-            .map_err(|e| e.to_string())?;
-        let mapped: Vec<Value> = response["data"]
-            .as_array()
-            .map(|rows| {
-                rows.iter()
-                    .filter_map(|r| numbers::map_available(r, &data.country))
-                    .collect()
-            })
-            .unwrap_or_default();
-        let master = caller.master(&state).ok_or("no master database")?;
-        let rows = numbers::price_list(&master, false)
-            .await
-            .map_err(|e| e.to_string())?;
-        let numbers: Vec<Value> = mapped
-            .into_iter()
-            .map(|mut number| {
-                let iso = number["iso_country"]
-                    .as_str()
-                    .unwrap_or_default()
-                    .to_owned();
-                let markup = numbers::resolve_markup(&rows, &iso, &data.kind);
-                if let Some(cost) = number.get("cost_information").cloned() {
-                    number["cost_information"] =
-                        numbers::apply_markup_to_cost(&cost, markup.as_ref());
-                }
-                number
-            })
-            .collect();
-        Ok::<_, String>(json!({ "numbers": numbers }))
-    }
-    .await;
-    match result {
-        Ok(found) => Data(found).into_response(),
-        Err(error) => internal(&error, "Failed to search phone numbers"),
-    }
-}
-
-/// `provisionSchema`.
-struct Provision {
-    phone_number: String,
-    country_code: String,
-    number_type: String,
-    address_id: Option<String>,
-}
-
-fn read_provision(issues: &mut Issues, fields: &Map<String, Value>) -> Provision {
-    let phone_number = issues
-        .text(fields, "phoneNumber", Presence::Required, Some(1), None)
-        .into_option()
-        .unwrap_or_default();
-    issues.text_with(fields, "friendlyName", Presence::Optional, Text::default());
-    issues.text_with(fields, "displayName", Presence::Optional, Text::default());
-    let country_code = issues
-        .text(fields, "countryCode", Presence::Required, Some(2), Some(2))
-        .into_option()
-        .unwrap_or_default();
-    let number_type = issues
-        .choice(
-            fields,
-            "numberType",
-            Presence::Optional,
-            &["local", "toll-free", "mobile"],
-        )
-        .into_option()
-        .unwrap_or_else(|| "local".to_owned());
-    let address_id = issues
-        .text_with(fields, "addressId", Presence::Optional, Text::default())
-        .into_option();
-    Provision {
-        phone_number,
-        country_code,
-        number_type,
-        address_id,
-    }
-}
-
-/// `c.json({ error: { code: 'ADDRESS_REQUIRED', message, details } }, 400)`.
-fn address_required_error(message: &str) -> Response {
-    ApiError::new(http::StatusCode::BAD_REQUEST, "ADDRESS_REQUIRED", message)
-        .with_details(json!({ "requiresAddress": true }))
-        .into_response()
-}
-
-/// `POST /api/telephony/phone-numbers/provision`: on Global a Stripe
-/// Checkout for the number; here the checks before it, then billing-worker's
-/// absence.
-pub(crate) async fn provision(
-    State(state): State<CallState>,
-    caller: Caller,
-    headers: HeaderMap,
-    body: Bytes,
-) -> Response {
-    let data = match validate(&headers, &body, read_provision) {
-        Ok(data) => data,
-        Err(response) => return *response,
-    };
-    let telnyx = caller.telnyx(&state);
-    if !telnyx.configured() {
-        return ApiError::bad_request(NOT_ACTIVATED).into_response();
-    }
-    let upper = data.country_code.to_uppercase();
-    if COUNTRIES_REQUIRING_ADDRESS.contains(&upper.as_str())
-        && data.address_id.as_deref().is_none_or(str::is_empty)
-    {
-        return address_required_error(&format!(
-            "Phone numbers in {} require a verified address.",
-            data.country_code
-        ));
-    }
-    let priced = async {
-        let master = caller.master(&state).ok_or("no master database")?;
-        let rows: Vec<PriceRow> = numbers::price_list(&master, false)
-            .await
-            .map_err(|e| e.to_string())?;
-        numbers::has_customer_price(
-            &telnyx,
-            &rows,
-            &data.country_code,
-            &data.number_type,
-            &data.phone_number,
-        )
-        .await
-        .map_err(|e| e.to_string())
-    }
-    .await;
-    let failed = |message: &str| {
-        if message.contains("address") || message.contains("regulatory") {
-            return address_required_error("Address or regulatory document required");
-        }
-        internal(&message, "Failed to provision phone number")
-    };
-    match priced {
-        Ok(true) => {
-            // billing-worker (`POST /api/billing/phone/checkout`) is
-            // Global-only: answer as when it cannot be reached.
-            tracing::warn!("telephony: no billing-worker on this edition, checkout refused");
-            failed("fetch failed")
-        }
-        Ok(false) => ApiError::bad_request("No pricing configured for this phone number type")
-            .into_response(),
-        Err(error) => failed(&error),
-    }
 }
 
 /// A number on the Telnyx account (`GET /phone_numbers`).
@@ -700,142 +484,6 @@ pub(crate) async fn sync(State(state): State<CallState>, caller: Caller) -> Resp
     }
 }
 
-/// `GET /api/telephony/addresses`.
-pub(crate) async fn addresses(State(state): State<CallState>, caller: Caller) -> Response {
-    let telnyx = caller.telnyx(&state);
-    if !telnyx.configured() {
-        return Data(json!({ "addresses": [] })).into_response();
-    }
-    match telnyx.request("GET", "/addresses", None).await {
-        Ok(response) => {
-            let list = if js::truthy(&response["data"]) {
-                response["data"].clone()
-            } else {
-                json!([])
-            };
-            Data(json!({ "addresses": list })).into_response()
-        }
-        Err(error) => internal(&error, "Failed to list addresses"),
-    }
-}
-
-/// `POST /api/telephony/addresses`: a Telnyx address (address book).
-pub(crate) async fn create_address(
-    State(state): State<CallState>,
-    caller: Caller,
-    headers: HeaderMap,
-    body: Bytes,
-) -> Response {
-    let address = match validate(&headers, &body, |issues, fields| {
-        let mut out = Map::new();
-        let mut required = |issues: &mut Issues, key: &str, target: &str| {
-            if let Some(value) = issues
-                .text(fields, key, Presence::Required, Some(1), None)
-                .into_option()
-            {
-                out.insert(target.to_owned(), json!(value));
-            }
-        };
-        required(issues, "businessName", "business_name");
-        required(issues, "firstName", "first_name");
-        required(issues, "lastName", "last_name");
-        required(issues, "streetAddress", "street_address");
-        if let Some(extended) = issues
-            .text_with(
-                fields,
-                "extendedAddress",
-                Presence::Optional,
-                Text::default(),
-            )
-            .into_option()
-        {
-            out.insert("extended_address".to_owned(), json!(extended));
-        }
-        if let Some(locality) = issues
-            .text(fields, "locality", Presence::Required, Some(1), None)
-            .into_option()
-        {
-            out.insert("locality".to_owned(), json!(locality));
-        }
-        let area = issues
-            .text_with(
-                fields,
-                "administrativeArea",
-                Presence::Optional,
-                Text::default(),
-            )
-            .into_option()
-            .unwrap_or_default();
-        out.insert("administrative_area".to_owned(), json!(area));
-        if let Some(postal) = issues
-            .text(fields, "postalCode", Presence::Required, Some(1), None)
-            .into_option()
-        {
-            out.insert("postal_code".to_owned(), json!(postal));
-        }
-        if let Some(country) = issues
-            .text(fields, "countryCode", Presence::Required, Some(2), Some(2))
-            .into_option()
-        {
-            out.insert("country_code".to_owned(), json!(country));
-        }
-        out.insert("address_book".to_owned(), json!(true));
-        out
-    }) {
-        Ok(address) => address,
-        Err(response) => return *response,
-    };
-    let telnyx = caller.telnyx(&state);
-    if !telnyx.configured() {
-        return ApiError::bad_request(NOT_ACTIVATED).into_response();
-    }
-    match telnyx
-        .request(
-            "POST",
-            "/addresses",
-            Some(Body::Json(Value::Object(address))),
-        )
-        .await
-    {
-        Ok(response) => {
-            let mut body = Map::new();
-            if let Some(data) = response.get("data") {
-                body.insert("address".to_owned(), data.clone());
-            }
-            Created(Value::Object(body)).into_response()
-        }
-        Err(error) => internal(&error, "Failed to create address"),
-    }
-}
-
-/// `GET /api/telephony/bundles`: Telnyx has none.
-pub(crate) async fn bundles() -> Response {
-    Data(json!({ "bundles": [] })).into_response()
-}
-
-/// `GET /api/telephony/requirements?countryCode=&numberType=`.
-pub(crate) async fn requirements(
-    State(state): State<CallState>,
-    caller: Caller,
-    RawQuery(query): RawQuery,
-) -> Response {
-    let telnyx = caller.telnyx(&state);
-    if !telnyx.configured() {
-        return Data(json!({ "requirements": [] })).into_response();
-    }
-    let query = query_values(query.as_deref());
-    let Some(country) = query_param(&query, "countryCode").filter(|c| !c.is_empty()) else {
-        return ApiError::bad_request("countryCode query parameter is required").into_response();
-    };
-    let kind = query_param(&query, "numberType")
-        .filter(|k| !k.is_empty())
-        .unwrap_or_else(|| "local".to_owned());
-    match numbers::ordering_requirements(&telnyx, &country, &kind).await {
-        Ok(list) => Data(json!({ "requirements": list })).into_response(),
-        Err(error) => internal(&error, "Failed to list requirements"),
-    }
-}
-
 /// `GET /api/telephony/phone-numbers/:id/regulatory-requirements`: what the
 /// number's Telnyx order still owes.
 pub(crate) async fn order_requirements(
@@ -973,59 +621,6 @@ pub(crate) async fn submit_order_requirements(
     })
 }
 
-/// `POST /api/telephony/documents` (multipart, `file`): the file uploaded
-/// to Telnyx, for an order's requirements.
-pub(crate) async fn upload_document(
-    State(state): State<CallState>,
-    caller: Caller,
-    request: axum::extract::Request,
-) -> Response {
-    let telnyx = caller.telnyx(&state);
-    if !telnyx.configured() {
-        return ApiError::bad_request(NOT_ACTIVATED).into_response();
-    }
-    let file: Option<FormFile> = match read_form_file(request).await {
-        Ok(file) => file,
-        Err(message) => return ApiError::internal().with_message(message).into_response(),
-    };
-    let Some(file) = file else {
-        return ApiError::bad_request("file is required").into_response();
-    };
-    let uploaded = telnyx
-        .request(
-            "POST",
-            "/documents",
-            Some(Body::File {
-                name: file.name.clone(),
-                content_type: file.content_type.clone(),
-                bytes: file.bytes,
-            }),
-        )
-        .await;
-    match uploaded {
-        Ok(response) => {
-            let data = &response["data"];
-            if !js::truthy(&data["id"]) {
-                return ApiError::internal()
-                    .with_message("Telnyx did not return a document id")
-                    .into_response();
-            }
-            let filename = if js::truthy(&data["filename"]) {
-                data["filename"].clone()
-            } else {
-                json!(file.name)
-            };
-            Data(json!({ "id": data["id"], "filename": filename })).into_response()
-        }
-        Err(error) => {
-            tracing::error!(%error, "[Telephony] Failed to upload document");
-            ApiError::internal()
-                .with_message(error.to_string())
-                .into_response()
-        }
-    }
-}
-
 /// `GET /api/telephony/pricing`: the price list with markup, without the
 /// default row.
 pub(crate) async fn pricing(State(state): State<CallState>, caller: Caller) -> Response {
@@ -1108,13 +703,4 @@ pub(crate) async fn service_rates(State(state): State<CallState>, caller: Caller
         }
         Err(error) => internal(&error, "Failed to fetch service rates"),
     }
-}
-
-/// `GET /api/telephony/address-required/:countryCode`.
-pub(crate) async fn address_required_for(Path(country): Path<String>) -> Response {
-    Data(json!({
-        "required": COUNTRIES_REQUIRING_ADDRESS.contains(&country.to_uppercase().as_str()),
-        "countryCode": country,
-    }))
-    .into_response()
 }

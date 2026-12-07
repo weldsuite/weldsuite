@@ -57,6 +57,7 @@ weldsuite-crm-domain = { path = "crates/crm-domain" }
 weldsuite-data = { path = "modules/data" }
 weldsuite-custom-domains = { path = "crates/custom-domains" }
 weldsuite-db = { path = "crates/db" }
+weldsuite-didww = { path = "crates/didww" }
 weldsuite-digipoort = { path = "crates/digipoort" }
 weldsuite-dump = { path = "crates/dump" }
 weldsuite-pades = { path = "crates/pades" }

@@ -1,0 +1,10 @@
+{
+  "url": "https://mycompany.com/didww_callbacks?opaque=123",
+  "secret": "szrdgh6547umt7tht7xbqhj6g9gdbyp7",
+  "fields": [
+    ["type", "orders"],
+    ["status", "completed"],
+    ["id", "bf2cee72-6caa-4ae2-917e-bea01945691e"]
+  ],
+  "signature": "30f66e9d72eb5e193051fd02952f70d8e934b4ff"
+}

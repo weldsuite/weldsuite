@@ -46,6 +46,9 @@ config:
   # Phone calls through a LiveKit outbound SIP trunk.
   telephony:
     sipOutboundTrunkId: ST_example
+    didww:
+      callbackBaseUrl: https://api.example.org
+      inboundTrunkId: ib_example
   sign:
     portalUrl: https://sign.example.org
   identity:

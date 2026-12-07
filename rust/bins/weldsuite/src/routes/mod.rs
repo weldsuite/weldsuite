@@ -1187,7 +1187,22 @@ fn call_state(state: &AppState) -> weldsuite_call::CallState {
             }),
             _ => None,
         },
+        didww: didww_client(),
     }
+}
+
+/// DIDWW, the carrier numbers are bought from, once for the process (its
+/// token and caches are shared); `None` unless it is fully configured.
+fn didww_client() -> Option<weldsuite_didww::Didww> {
+    static CLIENT: std::sync::OnceLock<Option<weldsuite_didww::Didww>> = std::sync::OnceLock::new();
+    CLIENT
+        .get_or_init(|| {
+            let settings =
+                weldsuite_didww::Settings::from_lookup(&|name| std::env::var(name).ok())?;
+            let http = shared_outbound()?;
+            Some(weldsuite_didww::Didww::new(settings, http))
+        })
+        .clone()
 }
 
 /// WeldReach (`weldsuite-reach`): reach-api's `/api/reach/*`, behind the

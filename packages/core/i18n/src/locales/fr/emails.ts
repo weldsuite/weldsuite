@@ -338,6 +338,8 @@ export const emails: Strings<typeof en> = {
     workspace: 'Espace de travail',
     renewsOn: "Crédits de l'offre renouvelés le",
     credits: 'Crédits',
+    numbersRenewOn: 'Numéros de téléphone renouvelés le',
+    numbersCredits: 'Crédits nécessaires',
     empty: {
       subject: '"{workspace}" n\'a plus de crédits',
       preview: "L'usage qui coûte des crédits s'arrête jusqu'à ce que vous en achetiez.",
@@ -361,6 +363,14 @@ export const emails: Strings<typeof en> = {
       body: "Nous n'avons pas pu prélever la recharge automatique de {credits} crédits pour {workspace} sur son mode de paiement : la recharge automatique est donc désactivée.",
       note: "Vérifiez le mode de paiement sur la page de facturation, puis réactivez la recharge automatique. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.",
       button: 'Ouvrir la facturation',
+    },
+    numbersRenewal: {
+      subject: 'Ajoutez des crédits pour garder les numéros de téléphone de "{workspace}"',
+      preview: 'Vos numéros de téléphone sont renouvelés le {date} et ont besoin de {credits} crédits.',
+      heading: 'Vos numéros de téléphone ont besoin de crédits pour être renouvelés',
+      body: "Les numéros de téléphone de {workspace} sont renouvelés le {date} pour un total de {credits} crédits, et les crédits que vous avez achetés ne suffisent pas. Un numéro qui ne peut pas être renouvelé est mis en pause : il ne reçoit ni n'émet d'appels tant que les crédits manquent.",
+      note: "Ajoutez des crédits avant le {date} pour que vos numéros continuent de fonctionner. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.",
+      button: 'Acheter des crédits',
     },
   },
   billingUsage: {

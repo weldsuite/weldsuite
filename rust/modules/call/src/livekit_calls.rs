@@ -20,7 +20,7 @@ use weldsuite_schema::tenant::{voip_calls, voip_phone_numbers};
 
 use crate::call_rooms::{member_identity, room_name, sip_identity};
 use crate::credits::{self, Hundredths, Rate};
-use crate::registry::normalize_e164;
+use crate::registry::{self, normalize_e164};
 use crate::{CallState, Caller, internal};
 
 /// `voip_calls.provider` of a call that runs on the media server.
@@ -52,6 +52,14 @@ fn destination_blocked() -> Response {
         StatusCode::UNPROCESSABLE_ENTITY,
         "DESTINATION_BLOCKED",
         "This destination is not available",
+    )
+    .into_response()
+}
+
+fn number_paused() -> Response {
+    ApiError::payment_required(
+        "PHONE_NUMBER_PAUSED",
+        "This phone number is paused until its monthly fee is paid",
     )
     .into_response()
 }
@@ -182,6 +190,14 @@ pub(crate) async fn route(
     };
     if allow_outbound != Some(true) || status != "active" {
         return Err(Box::new(number_cannot_call()));
+    }
+    // A month that wasn't paid pauses the number until a top-up pays it.
+    if let Some(master) = caller.master(state) {
+        match registry::is_paused(&master, &from).await {
+            Ok(true) => return Err(Box::new(number_paused())),
+            Ok(false) => {}
+            Err(error) => return Err(Box::new(internal(&error, "Internal server error"))),
+        }
     }
     let Some(to) = e164(to) else {
         return Err(Box::new(invalid_number()));

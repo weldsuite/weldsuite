@@ -21,6 +21,8 @@ interface OutboundNumberOption {
   phoneNumber: string;
   isDefault?: boolean;
   status?: string;
+  /** Set while the number's month is unpaid: it takes no calls. */
+  pausedAt?: string | null;
   allowOutbound?: boolean;
 }
 
@@ -81,7 +83,9 @@ export function pickOutboundNumber(
   /** The number the customer called, used when it is one of the usable numbers. */
   preferred?: string | null,
 ): string | null {
-  const usable = (numbers ?? []).filter((n) => (!n.status || n.status === 'active') && n.allowOutbound !== false);
+  const usable = (numbers ?? []).filter(
+    (n) => (!n.status || n.status === 'active') && !n.pausedAt && n.allowOutbound !== false,
+  );
   const wanted = preferred ? digitsOf(preferred) : '';
   const called = wanted ? usable.find((n) => digitsOf(n.phoneNumber) === wanted) : undefined;
   if (called) return called.phoneNumber;

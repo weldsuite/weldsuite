@@ -94,6 +94,7 @@ fn app(tenant: PgPool, master: PgPool, telnyx: &Arc<FakeTelnyx>) -> Router {
         assignment: None,
         media: None,
         livekit_keys: None,
+        didww: None,
     };
     let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));
     let resolved = ResolvedPermissions {
@@ -213,16 +214,9 @@ async fn telnyx_follows_the_switch(master: PgPool, tenant: PgPool) {
     switch(&tenant, false).await;
     let telnyx = Arc::new(FakeTelnyx::default());
     let app = app(tenant.clone(), master, &telnyx);
-    let search = json!({ "country": "NL" });
 
     // Off: refused before anything reaches Telnyx, and the platform is told why.
-    let (status, body) = call(
-        &app,
-        "POST",
-        "/telephony/phone-numbers/search",
-        Some(search.clone()),
-    )
-    .await;
+    let (status, body) = call(&app, "POST", "/telephony/phone-numbers/sync", None).await;
     assert_eq!(status, StatusCode::FORBIDDEN, "{body}");
     assert_eq!(body["error"]["code"], OFF_CODE);
     assert_eq!(body["error"]["details"]["service"], "telnyx");
@@ -239,30 +233,18 @@ async fn telnyx_follows_the_switch(master: PgPool, tenant: PgPool) {
 
     // On: the same request goes out to Telnyx.
     switch(&tenant, true).await;
-    let (status, body) = call(
-        &app,
-        "POST",
-        "/telephony/phone-numbers/search",
-        Some(search.clone()),
-    )
-    .await;
+    let (status, body) = call(&app, "POST", "/telephony/phone-numbers/sync", None).await;
     assert_eq!(status, StatusCode::OK, "{body}");
-    assert_eq!(body["data"]["numbers"], json!([]));
+    assert_eq!(body["data"]["count"], 0);
     let urls = telnyx.urls();
     assert_eq!(urls.len(), 1, "{urls:?}");
-    assert!(urls[0].starts_with("https://api.telnyx.com/v2/available_phone_numbers?"));
+    assert!(urls[0].starts_with("https://api.telnyx.com/v2/phone_numbers?"));
     let (_, body) = call(&app, "GET", "/telephony/configured", None).await;
     assert_eq!(body["data"], json!({ "configured": true }));
 
     // Off again: the calls stop.
     switch(&tenant, false).await;
-    let (status, _) = call(
-        &app,
-        "POST",
-        "/telephony/phone-numbers/search",
-        Some(search),
-    )
-    .await;
+    let (status, _) = call(&app, "POST", "/telephony/phone-numbers/sync", None).await;
     assert_eq!(status, StatusCode::FORBIDDEN);
     assert_eq!(telnyx.urls().len(), 1);
 }

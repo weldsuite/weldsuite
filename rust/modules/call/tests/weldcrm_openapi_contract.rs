@@ -61,6 +61,7 @@ fn app(tenant: &PgPool) -> Router {
         assignment: None,
         media: None,
         livekit_keys: None,
+        didww: None,
     };
     let resolved = ResolvedPermissions {
         permissions: vec![ACTIVITIES_READ.to_owned(), "companies:read".to_owned()],

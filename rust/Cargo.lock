@@ -8644,6 +8644,7 @@ dependencies = [
  "weldsuite-desk",
  "weldsuite-desk-domain",
  "weldsuite-desk-widget",
+ "weldsuite-didww",
  "weldsuite-digipoort",
  "weldsuite-docs",
  "weldsuite-dump",
@@ -9200,6 +9201,7 @@ dependencies = [
  "weldsuite-core-domain",
  "weldsuite-db",
  "weldsuite-desk-domain",
+ "weldsuite-didww",
  "weldsuite-events",
  "weldsuite-i18n",
  "weldsuite-kit",
@@ -9884,6 +9886,21 @@ dependencies = [
  "weldsuite-notifications",
  "weldsuite-ports",
  "weldsuite-schema",
+]
+
+[[package]]
+name = "weldsuite-didww"
+version = "0.0.0"
+dependencies = [
+ "base64 0.22.1",
+ "getrandom 0.4.3",
+ "hex",
+ "hmac",
+ "serde_json",
+ "sha1 0.11.0",
+ "tokio",
+ "url",
+ "weldsuite-ports",
 ]
 
 [[package]]

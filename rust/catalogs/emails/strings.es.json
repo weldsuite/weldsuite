@@ -200,6 +200,16 @@
       "subject": "\"{workspace}\" se ha quedado sin créditos"
     },
     "kicker": "Créditos",
+    "numbersCredits": "Créditos necesarios",
+    "numbersRenewOn": "Los números de teléfono se renuevan el",
+    "numbersRenewal": {
+      "body": "Los números de teléfono de {workspace} se renuevan el {date} por un total de {credits} créditos, y los créditos que compraste no bastan. Un número que no se puede renovar se pausa: no recibe ni hace llamadas hasta que haya créditos.",
+      "button": "Comprar créditos",
+      "heading": "Tus números de teléfono necesitan créditos para renovarse",
+      "note": "Añade créditos antes del {date} para que tus números sigan funcionando. Recibes este correo porque gestionas la facturación del espacio de trabajo.",
+      "preview": "Tus números de teléfono se renuevan el {date} y necesitan {credits} créditos.",
+      "subject": "Añade créditos para conservar los números de teléfono de \"{workspace}\""
+    },
     "planUsed": {
       "body": "{workspace} ha usado todos los créditos que incluye su plan en este periodo. Hasta que se renueven el {date}, el uso sale de los créditos que compraste.",
       "button": "Ver créditos",

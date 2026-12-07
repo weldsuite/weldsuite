@@ -55,6 +55,15 @@ describe('pickOutboundNumber', () => {
     ).toBe('+3');
   });
 
+  it('skips a number paused for an unpaid month', () => {
+    expect(
+      pickOutboundNumber([
+        { phoneNumber: '+1', isDefault: true, status: 'active', pausedAt: '2026-12-01T00:00:00Z' },
+        { phoneNumber: '+2', status: 'active' },
+      ]),
+    ).toBe('+2');
+  });
+
   it('is null without a usable number', () => {
     expect(pickOutboundNumber(undefined)).toBeNull();
     expect(pickOutboundNumber([])).toBeNull();

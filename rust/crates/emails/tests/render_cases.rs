@@ -391,6 +391,7 @@ fn render(case: &Case) -> RenderedEmail {
                 kind: match p["kind"].as_str() {
                     Some("planUsed") => billing::WalletKind::PlanUsed,
                     Some("autoTopUpFailed") => billing::WalletKind::AutoTopUpFailed,
+                    Some("numbersRenewal") => billing::WalletKind::NumbersRenewal,
                     _ => billing::WalletKind::Empty,
                 },
                 workspace_name: s(p, "workspaceName"),

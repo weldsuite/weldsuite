@@ -87,6 +87,7 @@ pub use settings::{BillingSettings, WEBHOOK_PATH};
 pub use settle::{Settled, settle_payment};
 pub use top_up::{QuotedTopUp, TopUpRequest, quote_top_up};
 pub use vat::{Treatment, VatDecision};
+pub use wallet::send_numbers_renewal;
 
 /// The language a customer's invoices and emails are in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

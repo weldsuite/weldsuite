@@ -3738,6 +3738,7 @@ export const sweep = {
       "notEnoughCredits": "Onvoldoende tegoed om een gesprek te starten. Vul uw saldo aan bij Instellingen → Facturering.",
       "failedToCreateCallRecord": "Aanmaken van gespreksrecord mislukt",
       "destinationNotAllowed": "Dit nummer kan niet gebeld worden vanuit je werkruimte",
+      "numberPaused": "Dit nummer is gepauzeerd tot de maand betaald is. Koop tokens bij om er weer mee te bellen",
       "telephonyNotConfigured": "Bellen is voor dit nummer nog niet ingesteld. Vraag het aan je beheerder.",
       "failedToStartCall": "Starten van gesprek mislukt",
       "endCallFirst": "Beëindig eerst het gesprek",

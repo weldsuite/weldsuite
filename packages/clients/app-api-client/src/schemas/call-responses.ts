@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { phoneNumberRegistrationFieldsSchema } from './phone-number-registration';
 
 // ============================================================================
 // WeldCall (call-api) response shapes, matching what the platform reads
@@ -118,6 +119,8 @@ export const voipPhoneNumberSchema = z.object({
   sipTrunkId: nullableText,
   callerIdVerifiedAt: timestamp.nullable(),
   deletedAt: timestamp.nullable(),
+  // DIDWW numbers: verification, emergency calling, billing (absent for other carriers).
+  ...phoneNumberRegistrationFieldsSchema.shape,
 });
 
 /** `POST /api/call-intelligence/token`. */

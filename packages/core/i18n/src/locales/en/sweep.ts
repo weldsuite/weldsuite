@@ -3738,6 +3738,7 @@ export const sweep = {
       "notEnoughCredits": "Not enough credits to start a call. Top up your balance in Settings → Billing.",
       "failedToCreateCallRecord": "Failed to create call record",
       "destinationNotAllowed": "This number cannot be called from your workspace",
+      "numberPaused": "This number is paused until its month is paid. Top up your tokens to call from it again",
       "telephonyNotConfigured": "Calling is not set up for this number yet. Ask your administrator.",
       "failedToStartCall": "Failed to start call",
       "endCallFirst": "Please end the call first",

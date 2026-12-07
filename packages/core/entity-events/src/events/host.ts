@@ -8,6 +8,8 @@ export const HOST_ENTITY_EVENTS = {
   dns_zone: ['created', 'updated', 'deleted'],
   email_forward: ['created', 'updated', 'deleted'],
   voip_phone_number: ['created', 'updated', 'deleted'],
+  // The identities, addresses and documents a bought number is registered with.
+  voip_registration: ['created', 'updated', 'deleted'],
   sip_trunk: ['created', 'updated', 'deleted'],
   voip_porting_order: ['created', 'updated', 'deleted', 'approved', 'rejected'],
 } as const;

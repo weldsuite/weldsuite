@@ -200,6 +200,16 @@
       "subject": "\"{workspace}\" has no credits left"
     },
     "kicker": "Credits",
+    "numbersCredits": "Credits needed",
+    "numbersRenewOn": "Phone numbers renew on",
+    "numbersRenewal": {
+      "body": "The phone numbers of {workspace} renew on {date} for {credits} credits in total, and the credits you bought will not cover it. A number that cannot be renewed is paused: it takes and makes no calls until the credits are there.",
+      "button": "Buy credits",
+      "heading": "Your phone numbers need credits to renew",
+      "note": "Add credits before {date} to keep your numbers running. You get this email because you manage billing for the workspace.",
+      "preview": "Your phone numbers renew on {date} and need {credits} credits.",
+      "subject": "Add credits to keep the phone numbers of \"{workspace}\""
+    },
     "planUsed": {
       "body": "{workspace} has used all the credits its plan includes for this period. Until they renew on {date}, usage comes from the credits you bought.",
       "button": "View credits",
