@@ -745,7 +745,13 @@ export const REACH_TEMPLATE_VARIABLES = [
   'senderFullName',
 ] as const;
 
-const VARIABLE_RE = /\{\{\s*([a-zA-Z0-9_.-]+)\s*(?:\|([^}]*))?\}\}/g;
+/**
+ * A placeholder up to its closing `}}`, or up to the `|` before its fallback.
+ * The fallback runs to the next `}` and is read by `renderReachTemplate`: a
+ * pattern spanning it would rescan the rest of the text from every `{{x|`
+ * that is never closed.
+ */
+const VARIABLE_HEAD_RE = /\{\{\s*([a-zA-Z0-9_.-]+)\s*(\||\}\})/g;
 
 /**
  * Render `{{name}}` / `{{name|fallback}}` placeholders. A variable that is
@@ -757,12 +763,41 @@ export function renderReachTemplate(
   values: Record<string, string | null | undefined>,
 ): { text: string; missing: string[] } {
   const missing = new Set<string>();
-  const text = template.replace(VARIABLE_RE, (match, name: string, fallback: string | undefined) => {
+  const heads = new RegExp(VARIABLE_HEAD_RE);
+  let text = '';
+  let last = 0;
+  // The first `}` from where it was last looked for, or `template.length`
+  // when there is none. Looked for again only once passed, so many unclosed
+  // `{{x|` stay linear.
+  let brace = -1;
+  for (let head = heads.exec(template); head; head = heads.exec(template)) {
+    const name = head[1]!;
+    let end = heads.lastIndex;
+    let fallback: string | undefined;
+    if (head[2] === '|') {
+      if (brace < end) {
+        const at = template.indexOf('}', end);
+        brace = at === -1 ? template.length : at;
+      }
+      if (template[brace + 1] !== '}') {
+        // Not closed by `}}`: no placeholder starts here.
+        heads.lastIndex = head.index + 1;
+        continue;
+      }
+      fallback = template.slice(end, brace);
+      end = brace + 2;
+      heads.lastIndex = end;
+    }
     const value = values[name];
-    if (value != null && String(value).trim() !== '') return String(value);
-    if (fallback !== undefined) return fallback.trim();
-    missing.add(name);
-    return match;
-  });
-  return { text, missing: [...missing] };
+    let rendered: string;
+    if (value != null && String(value).trim() !== '') rendered = String(value);
+    else if (fallback !== undefined) rendered = fallback.trim();
+    else {
+      missing.add(name);
+      rendered = template.slice(head.index, end);
+    }
+    text += template.slice(last, head.index) + rendered;
+    last = end;
+  }
+  return { text: text + template.slice(last), missing: [...missing] };
 }

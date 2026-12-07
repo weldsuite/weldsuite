@@ -18,7 +18,12 @@ let provider: FakeProvider;
 const env: Record<string, string> = {};
 
 beforeAll(async () => {
-  provider = await startFakeProvider({ clientId: 'admin-console', clientSecret: 'client-secret', person });
+  provider = await startFakeProvider({
+    clientId: 'admin-console',
+    clientSecret: 'client-secret',
+    redirectUris: ['https://admin.eu.example/auth/callback'],
+    person,
+  });
   Object.assign(env, {
     ADMIN_OIDC_ISSUER: provider.issuer,
     ADMIN_OIDC_CLIENT_ID: 'admin-console',

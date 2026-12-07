@@ -1,10 +1,11 @@
 /**
  * A small OpenID provider for the sign-in tests and for trying the console
  * locally: discovery, an authorization endpoint that signs in one configured
- * person without asking, a token endpoint that checks the client secret, the
- * redirect URI and PKCE, RS256 ID tokens, userinfo (with Zitadel's
- * resource-owner claim when its scope is asked for) and end-session. Plain
- * HTTP on 127.0.0.1. Not for anything but tests.
+ * person without asking (to a registered redirect URI only), a token endpoint
+ * that checks the client secret, the redirect URI and PKCE, RS256 ID tokens,
+ * userinfo (with Zitadel's resource-owner claim when its scope is asked for)
+ * and end-session (back to a registered URI only). Plain HTTP on 127.0.0.1.
+ * Not for anything but tests.
  */
 
 import { createServer, type IncomingMessage, type Server } from 'node:http';
@@ -22,6 +23,10 @@ export interface FakePerson {
 export interface FakeProviderOptions {
   clientId: string;
   clientSecret: string;
+  /** The client's registered redirect URIs: the authorization endpoint sends a code to no other. */
+  redirectUris: string[];
+  /** Where end-session may send someone back to; it sends no one anywhere else. */
+  postLogoutRedirectUris?: string[];
   person: FakePerson;
 }
 
@@ -93,15 +98,18 @@ export async function startFakeProvider(options: FakeProviderOptions, port = 0):
     const q = url.searchParams;
     if (q.get('client_id') !== options.clientId) throw new Error('unknown client');
     if (q.get('response_type') !== 'code' || q.get('code_challenge_method') !== 'S256') throw new Error('bad request');
+    // Compared whole, as OpenID Connect asks: the registered URI is the one used.
+    const redirectUri = options.redirectUris.find((uri) => uri === q.get('redirect_uri'));
+    if (!redirectUri) throw new Error('unregistered redirect_uri');
     const code = crypto.randomUUID();
     grants.set(code, {
       clientId: q.get('client_id')!,
-      redirectUri: q.get('redirect_uri')!,
+      redirectUri,
       challenge: q.get('code_challenge')!,
       nonce: q.get('nonce')!,
       scope: q.get('scope') ?? '',
     });
-    const callback = new URL(q.get('redirect_uri')!);
+    const callback = new URL(redirectUri);
     callback.searchParams.set('code', code);
     callback.searchParams.set('state', q.get('state')!);
     callback.searchParams.set('iss', issuer);
@@ -163,6 +171,16 @@ export async function startFakeProvider(options: FakeProviderOptions, port = 0):
     });
   }
 
+  /** Signing out: back to a registered post-logout URI, or to the issuer when none is asked for. */
+  function endSession(q: URLSearchParams): Answer {
+    const asked = q.get('post_logout_redirect_uri');
+    if (asked === null) return { status: 302, location: issuer };
+    const clientId = q.get('client_id');
+    if (clientId !== null && clientId !== options.clientId) return json(400, { error: 'invalid_request' });
+    const back = options.postLogoutRedirectUris?.find((uri) => uri === asked);
+    return back ? { status: 302, location: back } : json(400, { error: 'invalid_request' });
+  }
+
   async function handle(req: IncomingMessage): Promise<Answer> {
     const url = new URL(req.url ?? '/', issuer);
     switch (url.pathname) {
@@ -173,7 +191,7 @@ export async function startFakeProvider(options: FakeProviderOptions, port = 0):
       case '/authorize':
         return { status: 302, location: authorize(url.href) };
       case '/end_session':
-        return { status: 302, location: url.searchParams.get('post_logout_redirect_uri') ?? issuer };
+        return endSession(url.searchParams);
       case '/token':
         return req.method === 'POST' ? token(req) : json(405, { error: 'method_not_allowed' });
       case '/userinfo':

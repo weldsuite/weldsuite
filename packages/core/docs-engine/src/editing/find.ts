@@ -106,17 +106,47 @@ function expandAt(sticky: RegExp, text: string, from: number, replacement: strin
   return m ? expandReplacement(replacement, m, text) : replacement;
 }
 
+/**
+ * A `$` pattern of a replacement. For `$<name>` only its start: the name up to
+ * the next `>` is read by `expandReplacement`, since a pattern spanning it
+ * would rescan the rest of the text at every `$<` that has no `>` after it.
+ */
+const REPLACEMENT_TOKEN = /\$(\$|&|`|'|\d{1,2}|<)/g;
+
 /** `String.prototype.replace`'s `$` patterns, for one match. */
 function expandReplacement(replacement: string, m: RegExpExecArray, input: string): string {
-  return replacement.replace(/\$(\$|&|`|'|\d{1,2}|<[^>]*>)/g, (whole, token: string) => {
-    if (token === '$') return '$';
-    if (token === '&') return m[0];
-    if (token === '`') return input.slice(0, m.index);
-    if (token === "'") return input.slice(m.index + m[0].length);
-    if (token.startsWith('<')) return m.groups?.[token.slice(1, -1)] ?? '';
-    const n = Number(token);
-    return n > 0 && n < m.length ? (m[n] ?? '') : whole;
-  });
+  const tokens = new RegExp(REPLACEMENT_TOKEN);
+  let out = '';
+  let last = 0;
+  // Where a `$<name>` ends: the first `>` from where it was last looked for,
+  // or `replacement.length` when there is none. Looked for again only once
+  // passed, so a run of `$<` with no `>` stays linear.
+  let nameEnd = -1;
+  for (let t = tokens.exec(replacement); t; t = tokens.exec(replacement)) {
+    const token = t[1]!;
+    let end = tokens.lastIndex;
+    let value: string;
+    if (token === '<') {
+      if (nameEnd < end) {
+        const close = replacement.indexOf('>', end);
+        nameEnd = close === -1 ? replacement.length : close;
+      }
+      if (nameEnd === replacement.length) continue; // No `>`: the `$<` stays as written.
+      value = m.groups?.[replacement.slice(end, nameEnd)] ?? '';
+      end = nameEnd + 1;
+      tokens.lastIndex = end;
+    } else if (token === '$') value = '$';
+    else if (token === '&') value = m[0];
+    else if (token === '`') value = input.slice(0, m.index);
+    else if (token === "'") value = input.slice(m.index + m[0].length);
+    else {
+      const n = Number(token);
+      value = n > 0 && n < m.length ? (m[n] ?? '') : t[0];
+    }
+    out += replacement.slice(last, t.index) + value;
+    last = end;
+  }
+  return out + replacement.slice(last);
 }
 
 /**

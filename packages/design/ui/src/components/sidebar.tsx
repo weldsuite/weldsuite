@@ -614,6 +614,18 @@ function SidebarMenuBadge({
   )
 }
 
+/** A uniform integer in [0, max) for max ≤ 256: rejection sampling, so no modulo bias. */
+function randomBelow(max: number): number {
+  const limit = 256 - (256 % max)
+  const bytes = new Uint8Array(1)
+  let value: number
+  do {
+    crypto.getRandomValues(bytes)
+    value = bytes[0] ?? 0
+  } while (value >= limit)
+  return value % max
+}
+
 function SidebarMenuSkeleton({
   className,
   showIcon = false,
@@ -622,9 +634,7 @@ function SidebarMenuSkeleton({
   showIcon?: boolean
 }) {
   // Random width between 50 to 90%.
-  const width = React.useMemo(() => {
-    return `${((crypto.getRandomValues(new Uint32Array(1))[0] ?? 0) % 40) + 50}%`
-  }, [])
+  const width = React.useMemo(() => `${randomBelow(40) + 50}%`, [])
 
   return (
     <div

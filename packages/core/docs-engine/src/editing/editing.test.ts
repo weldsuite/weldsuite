@@ -197,6 +197,24 @@ describe('regex replace', () => {
     expect(replacementFor(d, '(?<name>jan)@new', { regex: true }, m!, '$<name>!$$')).toBe('jan!$');
   });
 
+  it('expands $ patterns as String.prototype.replace does', () => {
+    const d = doc('x jan@new y');
+    const query = '(?<name>jan)@new';
+    const [m] = findAll(d, query, { regex: true });
+    const text = d.body.text();
+    for (const replacement of ["[$&|$`|$'|$1|$<name>|$<nope>|$$|$0|$<a$<b>|$<open", '$<name', '$', '$$$<name>$']) {
+      const ours = replacementFor(d, query, { regex: true }, m!, replacement);
+      expect(text.slice(0, m!.from) + ours + text.slice(m!.to)).toBe(text.replace(new RegExp(query, 'u'), replacement));
+    }
+  });
+
+  it('stays linear on a long run of $< without a closing >', () => {
+    const d = doc('jan@new');
+    const [m] = findAll(d, '(?<name>jan)@new', { regex: true });
+    const replacement = '$<'.repeat(100_000);
+    expect(replacementFor(d, '(?<name>jan)@new', { regex: true }, m!, replacement)).toBe(replacement);
+  });
+
   it('replaces thousands of matches in one op, groups expanded', () => {
     const words = Array.from({ length: 5000 }, (_, i) => `w${i}`);
     const d = doc(words.join('  '));

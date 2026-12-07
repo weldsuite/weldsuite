@@ -62,6 +62,8 @@ type BrandKey = (typeof BRANDS)[number];
 /** Sentinels for values React or the brand helpers would otherwise change. */
 const ACCENT = '#0a1b2c';
 const LOGO = 'https://weld-logo.invalid/LOGO';
+/** Each swapped for a placeholder: one left in a rendering is a missed spot. */
+const BRAND_SENTINELS: readonly string[] = [ACCENT, LOGO];
 const SAMPLE_DATE = '2001-02-03T12:00:00.000Z';
 /** The characters React Email's `<Preview>` pads the preview text with. */
 const PREVIEW_FILLER_CHARS = '\u00A0\u200C\u200B\u200D\u200E\u200F\uFEFF';
@@ -1072,7 +1074,8 @@ function guard(text: string, where: string): void {
 function assertClean(text: string, where: string): void {
   const at = text.indexOf('⟦');
   if (at >= 0) throw new Error(`${where}: a sentinel was left: ${text.slice(at, at + 40)}`);
-  if (text.includes(ACCENT) || text.includes(LOGO)) throw new Error(`${where}: a brand sentinel was left`);
+  const brand = BRAND_SENTINELS.find((sentinel) => text.includes(sentinel));
+  if (brand) throw new Error(`${where}: the brand sentinel ${brand} was left`);
 }
 
 type Mode = 'html' | 'text' | 'plain';

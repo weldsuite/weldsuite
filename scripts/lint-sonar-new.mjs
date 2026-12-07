@@ -125,7 +125,7 @@ if (process.env.GITHUB_ACTIONS) {
     );
   }
   if (process.env.GITHUB_STEP_SUMMARY && findings.length) {
-    const cell = s => s.replace(/\|/g, '\\|').replace(/\n/g, ' ');
+    const cell = s => s.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\n/g, ' ');
     const rows = findings.map(f => `| \`${f.file}:${f.line}\` | ${cell(f.message)} | \`${rule(f)}\` |`);
     appendFileSync(
       process.env.GITHUB_STEP_SUMMARY,
