@@ -23,7 +23,7 @@ overrides:
   "builder-util-runtime@^9.0.0": ^9.7.0 # electron-updater 6
   "cross-spawn@^7.0.0": ^7.1.2 # eslint, execa 5, cross-env, builder-util, @modelcontextprotocol/sdk
   "engine.io@^6.0.0": ^6.6.13 # socket.io 4.8
-  "fast-xml-parser@^5.0.0": ^5.7.0 # @aws-sdk/xml-builder
+  "fast-xml-parser@^5.0.0": ^5.12.1 # @aws-sdk/xml-builder
   "http-cache-semantics@^4.0.0": ^4.3.0 # make-fetch-happen 9/10 (node-gyp 8/9)
   "postcss@^8.0.0": ^8.5.23 # next 15
   "undici@^6.0.0": ^6.28.1 # discord.js
