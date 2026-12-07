@@ -128,9 +128,10 @@ function isLinkable(url: string): boolean {
 /**
  * What a linkified URL opens: the URL parser's form of it, and only an http(s)
  * one, checked at the link itself rather than trusted to the regex that found
- * it. Null when the text does not parse as a URL.
+ * it. Null when the URL is not worth linking or does not parse.
  */
 function linkHref(url: string): string | null {
+  if (!isLinkable(url)) return null;
   try {
     const parsed = new URL(url);
     return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : null;
@@ -196,7 +197,7 @@ function lex(flat: string, atoms: Atom[], emphasis: boolean): Tok[] {
       const match = URL_AT.exec(flat);
       if (match && match[0].length <= MAX_URL_CHARS) {
         const url = trimUrl(match[0]);
-        const href = isLinkable(url) ? linkHref(url) : null;
+        const href = linkHref(url);
         if (href) {
           flush();
           toks.push({

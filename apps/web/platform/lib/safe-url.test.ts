@@ -59,10 +59,16 @@ describe('safeImageSrc', () => {
     expect(safeImageSrc('/api/files/f_1')).toBe(new URL('/api/files/f_1', document.baseURI).href);
   });
 
-  it.each([null, undefined, '', 'javascript:alert(1)', 'data:text/html,<script>alert(1)</script>', 'file:///c:/a.png'])(
-    'rejects %j',
-    (input) => {
-      expect(safeImageSrc(input)).toBeNull();
-    },
-  );
+  it.each([
+    null,
+    undefined,
+    '',
+    '   ',
+    'javascript:alert(1)',
+    'data:text/html,<script>alert(1)</script>',
+    'file:///c:/a.png',
+    'http://[not-a-host',
+  ])('rejects %j', (input) => {
+    expect(safeImageSrc(input)).toBeUndefined();
+  });
 });

@@ -156,3 +156,11 @@ export function articleHtmlToText(html: string | null | undefined): string {
   if (!safe) return '';
   return new DOMParser().parseFromString(safe, 'text/html').body.textContent ?? '';
 }
+
+/**
+ * The excerpt an article is saved with: the one it was given, or else the first
+ * 200 characters of its body's text.
+ */
+export function articleExcerpt(excerpt: string | null | undefined, html: string | null | undefined): string {
+  return excerpt || articleHtmlToText(html).slice(0, 200).trim();
+}

@@ -46,19 +46,19 @@ export function safeLinkHref(raw: string): string | null {
 /**
  * The `src` for an image an editor shows (a cover image, an inserted picture):
  * http(s), a `blob:` URL for a file picked on this device, or an inline
- * `data:image/…` URL. A relative path resolves against the page. Null for
- * anything else.
+ * `data:image/…` URL. A relative path resolves against the page. Undefined for
+ * anything else, so it can go straight into an `<img src>`.
  */
-export function safeImageSrc(value: string | null | undefined): string | null {
+export function safeImageSrc(value: string | null | undefined): string | undefined {
   const trimmed = value?.trim();
-  if (!trimmed) return null;
+  if (!trimmed) return undefined;
 
   try {
     const url = new URL(trimmed, document.baseURI);
     if (IMAGE_PROTOCOLS.has(url.protocol)) return url.href;
     if (url.protocol === 'data:' && url.pathname.toLowerCase().startsWith('image/')) return url.href;
-    return null;
+    return undefined;
   } catch {
-    return null;
+    return undefined;
   }
 }

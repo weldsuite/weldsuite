@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { articleHtmlToText, filterInlineStyle, sanitizeArticleHtml } from './sanitize-article-html';
+import { articleExcerpt, articleHtmlToText, filterInlineStyle, sanitizeArticleHtml } from './sanitize-article-html';
 
 function parse(html: string): HTMLDivElement {
   const el = document.createElement('div');
@@ -209,5 +209,17 @@ describe('articleHtmlToText', () => {
 
   it('drops the content of scripts and styles', () => {
     expect(articleHtmlToText('<p>hi</p><script>alert(1)</script><style>p{color:red}</style>')).toBe('hi');
+  });
+});
+
+describe('articleExcerpt', () => {
+  it('keeps the excerpt the article was given', () => {
+    expect(articleExcerpt('Given excerpt', '<p>Body text</p>')).toBe('Given excerpt');
+  });
+
+  it('falls back to the first 200 characters of the body text, trimmed', () => {
+    expect(articleExcerpt('', '<p>  Fish &amp; <b>chips</b>  </p>')).toBe('Fish & chips');
+    expect(articleExcerpt(null, `<p>${'a'.repeat(250)}</p>`)).toBe('a'.repeat(200));
+    expect(articleExcerpt(undefined, '')).toBe('');
   });
 });

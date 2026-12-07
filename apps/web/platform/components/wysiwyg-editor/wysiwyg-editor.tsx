@@ -4,6 +4,7 @@ import { useTranslations } from '@weldsuite/i18n/client';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { safeImageSrc, safeLinkHref } from '@/lib/safe-url';
+import { insertLinkAtSelection } from '@/lib/editor-link';
 import {
   Command,
   CommandEmpty,
@@ -859,42 +860,12 @@ export function WysiwygEditor({
   }, []);
 
   const insertLink = () => {
-    const href = safeLinkHref(linkUrl);
-    if (!href || !contentRef.current) return;
+    if (!linkUrl || !contentRef.current) return;
 
     const selection = window.getSelection();
     if (!selection) return;
 
-    const range = selection.getRangeAt(0);
-
-    const textNode = range.startContainer;
-    if (textNode.nodeType === Node.TEXT_NODE && textNode.textContent) {
-      const text = textNode.textContent;
-      const slashIndex = text.lastIndexOf('/', range.startOffset);
-      if (slashIndex >= 0) {
-        const newRange = document.createRange();
-        newRange.setStart(textNode, slashIndex);
-        newRange.setEnd(textNode, range.startOffset);
-        newRange.deleteContents();
-      }
-    }
-
-    const link = document.createElement('a');
-    link.href = href;
-    link.textContent = linkText || linkUrl;
-    link.setAttribute('dir', 'ltr');
-    link.setAttribute('target', '_blank');
-    link.setAttribute('rel', 'noopener noreferrer');
-    link.className = 'text-primary underline hover:text-primary/80';
-
-    range.deleteContents();
-    range.insertNode(link);
-
-    const newRange = document.createRange();
-    newRange.setStartAfter(link);
-    newRange.collapse(true);
-    selection.removeAllRanges();
-    selection.addRange(newRange);
+    if (!insertLinkAtSelection(selection, linkUrl, linkText)) return;
 
     const htmlContent = contentRef.current.innerHTML;
     onContentChange?.(htmlContent);
@@ -1003,8 +974,6 @@ export function WysiwygEditor({
     openLinkDialog,
   };
 
-  const coverSrc = safeImageSrc(coverImage);
-
   return (
     <div className={cn("flex flex-col h-full overflow-hidden", className)}>
       {/* Default Toolbar (if no custom renderer) */}
@@ -1021,9 +990,9 @@ export function WysiwygEditor({
       <div className="flex-1 overflow-auto">
         <div className="mx-auto w-full max-w-[900px] px-4 md:px-24 py-8 md:py-16">
           {/* Cover Image Section */}
-          {showCoverImage && coverSrc && (
+          {showCoverImage && coverImage && (
             <div className="relative mb-8 md:mb-12 -mx-4 md:-mx-24 group">
-              <img src={coverSrc} alt={t('sweep.shared.cover')} className="w-full h-[30vh] md:h-[40vh] object-cover md:rounded-lg" />
+              <img src={safeImageSrc(coverImage)} alt={t('sweep.shared.cover')} className="w-full h-[30vh] md:h-[40vh] object-cover md:rounded-lg" />
               {editable && (
                 <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
                   <Button

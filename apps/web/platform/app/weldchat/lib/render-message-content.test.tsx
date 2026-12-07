@@ -120,6 +120,9 @@ describe('renderMessageContent', () => {
 
     it('does not link a bare scheme with no host', () => {
       expect(html('https://')).not.toContain('<a');
+      expect(html('see https://.')).not.toContain('<a');
+      expect(html('https:///path')).not.toContain('<a');
+      expect(html('https://?q=1')).not.toContain('<a');
     });
 
     it('does not link URLs glued to a preceding word', () => {

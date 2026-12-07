@@ -39,6 +39,15 @@ describe('personSeedFromQuery', () => {
     expect(personSeedFromQuery('Ada <not-an-email>')).toEqual({ firstName: 'Ada', lastName: '<not-an-email>', email: '' });
     expect(personSeedFromQuery('a <b> c@d.com')).toEqual({ firstName: 'a', lastName: '<b> c@d.com', email: '' });
     expect(personSeedFromQuery('Ada <ada@x.dev> >')).toEqual({ firstName: 'Ada', lastName: '<ada@x.dev> >', email: '' });
+    expect(personSeedFromQuery('Ada ada@x.dev>')).toEqual({ firstName: 'Ada', lastName: 'ada@x.dev>', email: '' });
+  });
+
+  it('only reads a single-line name before "<email>"', () => {
+    expect(personSeedFromQuery('Ada\nLovelace <ada@x.dev>')).toEqual({
+      firstName: 'Ada',
+      lastName: 'Lovelace <ada@x.dev>',
+      email: '',
+    });
   });
 
   it.each(['a@b.c', 'first.last@sub.example.co.uk', 'a@b..c', 'a@b.c.'])('takes %j as an email', (query) => {
