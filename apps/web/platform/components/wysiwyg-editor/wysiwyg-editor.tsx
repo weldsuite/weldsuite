@@ -3,6 +3,7 @@ import { useState, useRef, useEffect, useCallback, KeyboardEvent } from 'react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
+import { safeImageSrc, safeLinkHref } from '@/lib/safe-url';
 import {
   Command,
   CommandEmpty,
@@ -858,7 +859,8 @@ export function WysiwygEditor({
   }, []);
 
   const insertLink = () => {
-    if (!linkUrl || !contentRef.current) return;
+    const href = safeLinkHref(linkUrl);
+    if (!href || !contentRef.current) return;
 
     const selection = window.getSelection();
     if (!selection) return;
@@ -878,7 +880,7 @@ export function WysiwygEditor({
     }
 
     const link = document.createElement('a');
-    link.href = linkUrl;
+    link.href = href;
     link.textContent = linkText || linkUrl;
     link.setAttribute('dir', 'ltr');
     link.setAttribute('target', '_blank');
@@ -1001,6 +1003,8 @@ export function WysiwygEditor({
     openLinkDialog,
   };
 
+  const coverSrc = safeImageSrc(coverImage);
+
   return (
     <div className={cn("flex flex-col h-full overflow-hidden", className)}>
       {/* Default Toolbar (if no custom renderer) */}
@@ -1017,9 +1021,9 @@ export function WysiwygEditor({
       <div className="flex-1 overflow-auto">
         <div className="mx-auto w-full max-w-[900px] px-4 md:px-24 py-8 md:py-16">
           {/* Cover Image Section */}
-          {showCoverImage && coverImage && (
+          {showCoverImage && coverSrc && (
             <div className="relative mb-8 md:mb-12 -mx-4 md:-mx-24 group">
-              <img src={coverImage} alt={t('sweep.shared.cover')} className="w-full h-[30vh] md:h-[40vh] object-cover md:rounded-lg" />
+              <img src={coverSrc} alt={t('sweep.shared.cover')} className="w-full h-[30vh] md:h-[40vh] object-cover md:rounded-lg" />
               {editable && (
                 <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
                   <Button
@@ -1233,7 +1237,7 @@ export function WysiwygEditor({
                   >
                     {t('sweep.shared.cancel')}
                   </Button>
-                  <Button onClick={insertLink} disabled={!linkUrl}>
+                  <Button onClick={insertLink} disabled={!safeLinkHref(linkUrl)}>
                     {t('sweep.shared.insertLink')}
                   </Button>
                 </div>

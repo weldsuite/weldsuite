@@ -37,6 +37,7 @@ import {
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
 import { sanitizeArticleHtml } from '@/lib/sanitize-article-html';
+import { safeImageSrc, safeLinkHref } from '@/lib/safe-url';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { formatLocalized } from '@/lib/i18n/date-locale';
 
@@ -427,7 +428,8 @@ export function NewsEditorClient({ newsId }: Readonly<NewsEditorClientProps>) {
   };
 
   const insertLink = () => {
-    if (!linkUrl || !contentRef.current) return;
+    const href = safeLinkHref(linkUrl);
+    if (!href || !contentRef.current) return;
 
     const selection = window.getSelection();
     if (!selection) return;
@@ -449,7 +451,7 @@ export function NewsEditorClient({ newsId }: Readonly<NewsEditorClientProps>) {
 
     // Create link element
     const link = document.createElement('a');
-    link.href = linkUrl;
+    link.href = href;
     link.textContent = linkText || linkUrl;
     link.setAttribute('dir', 'ltr');
     link.setAttribute('target', '_blank');
@@ -553,6 +555,8 @@ export function NewsEditorClient({ newsId }: Readonly<NewsEditorClientProps>) {
     cmd.description.toLowerCase().includes(commandFilter.toLowerCase())
   );
 
+  const coverSrc = safeImageSrc(coverImage);
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -579,9 +583,9 @@ export function NewsEditorClient({ newsId }: Readonly<NewsEditorClientProps>) {
         {/* Editor Content */}
         <div className="flex-1 mx-auto max-w-[900px] px-24 py-16">
         {/* Cover Image Section */}
-        {coverImage ? (
+        {coverSrc ? (
           <div className="relative mb-12 -mx-24 group">
-            <img src={coverImage} alt={st('sweep.welddesk.newsEditor.coverImageAlt')} className="w-full h-[40vh] object-cover rounded-lg" />
+            <img src={coverSrc} alt={st('sweep.welddesk.newsEditor.coverImageAlt')} className="w-full h-[40vh] object-cover rounded-lg" />
             <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
               <Button
                 variant="secondary"
@@ -881,7 +885,7 @@ export function NewsEditorClient({ newsId }: Readonly<NewsEditorClientProps>) {
                 >
                   {tn.cancel}
                 </Button>
-                <Button onClick={insertLink} disabled={!linkUrl}>
+                <Button onClick={insertLink} disabled={!safeLinkHref(linkUrl)}>
                   {tn.insertLink}
                 </Button>
               </div>

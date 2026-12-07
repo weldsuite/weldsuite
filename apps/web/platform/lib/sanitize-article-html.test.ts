@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { filterInlineStyle, sanitizeArticleHtml } from './sanitize-article-html';
+import { articleHtmlToText, filterInlineStyle, sanitizeArticleHtml } from './sanitize-article-html';
 
 function parse(html: string): HTMLDivElement {
   const el = document.createElement('div');
@@ -188,5 +188,26 @@ describe('filterInlineStyle', () => {
   it('is case-insensitive on property names and survives junk', () => {
     expect(filterInlineStyle('COLOR: Red;;: ;nonsense;')).toBe('color: Red');
     expect(filterInlineStyle('')).toBe('');
+  });
+});
+
+describe('articleHtmlToText', () => {
+  it('returns the text without markup, decoding character references', () => {
+    expect(articleHtmlToText('<h1>Title</h1><p>Fish &amp; <strong>chips</strong></p>')).toBe('TitleFish & chips');
+    expect(articleHtmlToText('plain text')).toBe('plain text');
+    expect(articleHtmlToText('')).toBe('');
+    expect(articleHtmlToText(null)).toBe('');
+  });
+
+  it('leaves no tag behind, however the markup is nested or broken', () => {
+    for (const html of ['<scr<script>ipt>alert(1)</script>', '<<script>script>alert(1)<</script>/script>', '<img src=x onerror=alert(1)//']) {
+      const text = articleHtmlToText(html);
+      expect(text).not.toMatch(/<script/i);
+      expect(text).not.toMatch(/<img/i);
+    }
+  });
+
+  it('drops the content of scripts and styles', () => {
+    expect(articleHtmlToText('<p>hi</p><script>alert(1)</script><style>p{color:red}</style>')).toBe('hi');
   });
 });

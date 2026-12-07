@@ -144,3 +144,15 @@ export function sanitizeArticleHtml(html: string | null | undefined): string {
     ALLOW_ARIA_ATTR: false,
   });
 }
+
+/**
+ * The text of an article body without its markup, e.g. for an excerpt. The body
+ * goes through the allowlist first (which drops scripts and styles with their
+ * content) and is then parsed into an inert document, where nothing runs or
+ * loads, to read its text. Character references come out decoded.
+ */
+export function articleHtmlToText(html: string | null | undefined): string {
+  const safe = sanitizeArticleHtml(html);
+  if (!safe) return '';
+  return new DOMParser().parseFromString(safe, 'text/html').body.textContent ?? '';
+}

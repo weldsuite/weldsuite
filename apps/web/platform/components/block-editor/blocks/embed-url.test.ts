@@ -54,6 +54,15 @@ describe('resolveEmbed', () => {
     });
   });
 
+  it('matches YouTube by its exact host, not by a host that merely ends in youtube.com', () => {
+    expect(resolveEmbed('https://m.youtube.com/watch?v=dQw4w9WgXcQ')).toMatchObject({ provider: 'youtube' });
+    expect(resolveEmbed('https://notyoutube.com/watch?v=dQw4w9WgXcQ')).toEqual({
+      src: 'https://notyoutube.com/watch?v=dQw4w9WgXcQ',
+      provider: 'generic',
+      layout: 'document',
+    });
+  });
+
   it.each([
     'javascript:alert(1)',
     'http://example.com',

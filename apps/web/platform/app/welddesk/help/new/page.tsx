@@ -62,6 +62,7 @@ import {
   SelectValue,
 } from '@weldsuite/ui/components/select';
 import { cn } from '@/lib/utils';
+import { safeImageSrc, safeLinkHref } from '@/lib/safe-url';
 import { runEditorCommand, isEditorCommandActive } from '@weldsuite/ui/lib/editor-commands';
 
 interface CommandItem {
@@ -560,7 +561,8 @@ export default function NewHelpArticlePage() {
   };
 
   const insertImageAtCursor = (imageUrl: string, altText: string = 'Image') => {
-    if (!contentRef.current) return;
+    const src = safeImageSrc(imageUrl);
+    if (!src || !contentRef.current) return;
 
     // Create image container
     const imageWrapper = document.createElement('div');
@@ -569,7 +571,7 @@ export default function NewHelpArticlePage() {
     imageWrapper.dataset.imageWrapper = 'true';
 
     const img = document.createElement('img');
-    img.src = imageUrl;
+    img.src = src;
     img.alt = altText;
     img.className = 'max-w-full h-auto rounded-lg';
     img.style.maxHeight = '400px';
@@ -901,7 +903,8 @@ export default function NewHelpArticlePage() {
   };
 
   const insertLink = () => {
-    if (!linkUrl || !contentRef.current) return;
+    const href = safeLinkHref(linkUrl);
+    if (!href || !contentRef.current) return;
 
     const selection = window.getSelection();
     if (!selection) return;
@@ -921,7 +924,7 @@ export default function NewHelpArticlePage() {
     }
 
     const link = document.createElement('a');
-    link.href = linkUrl;
+    link.href = href;
     link.textContent = linkText || linkUrl;
     link.setAttribute('dir', 'ltr');
     link.setAttribute('target', '_blank');
@@ -1133,6 +1136,8 @@ export default function NewHelpArticlePage() {
     cmd.label.toLowerCase().includes(commandFilter.toLowerCase()) ||
     cmd.description.toLowerCase().includes(commandFilter.toLowerCase())
   );
+
+  const coverSrc = safeImageSrc(coverImage);
 
   return (
     <div
@@ -1571,9 +1576,9 @@ export default function NewHelpArticlePage() {
       {/* Editor Content */}
       <div className="mx-auto max-w-[900px] px-24 py-8">
         {/* Cover Image Section */}
-        {coverImage && (
+        {coverSrc && (
           <div className="relative mb-12 -mx-24 group">
-            <img src={coverImage} alt={st('sweep.welddesk.helpEditor.coverImageAlt')} className="w-full h-[40vh] object-cover rounded-lg" />
+            <img src={coverSrc} alt={st('sweep.welddesk.helpEditor.coverImageAlt')} className="w-full h-[40vh] object-cover rounded-lg" />
             <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
               <Button
                 variant="secondary"
@@ -1833,7 +1838,7 @@ export default function NewHelpArticlePage() {
                 >
                   {th.cancel}
                 </Button>
-                <Button onClick={insertLink} disabled={!linkUrl}>
+                <Button onClick={insertLink} disabled={!safeLinkHref(linkUrl)}>
                   {th.insertLink}
                 </Button>
               </div>

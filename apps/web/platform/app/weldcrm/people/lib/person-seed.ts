@@ -7,7 +7,31 @@
  * be completed in the form.
  */
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// The query is typed by the person but can be pasted text of any length, so it
+// is split with plain string scans rather than a backtracking regex.
+
+/** `local@domain.tld`: no whitespace, one `@`, and a dot inside the domain (not its first or last character). */
+function isEmailAddress(value: string): boolean {
+  if (/\s/.test(value)) return false;
+  const at = value.indexOf('@');
+  if (at < 1 || value.includes('@', at + 1)) return false;
+  return value.slice(at + 2, -1).includes('.');
+}
+
+/**
+ * `Name <address>`: the text ends with `>` and the last `<` opens it. The name
+ * is everything before that `<`, which must be a single line.
+ */
+function splitAngled(value: string): { name: string; address: string } | null {
+  if (!value.endsWith('>')) return null;
+  const open = value.lastIndexOf('<');
+  if (open < 0) return null;
+  const address = value.slice(open + 1, -1);
+  if (!address || address.includes('>')) return null;
+  const name = value.slice(0, open).trimEnd();
+  if (/[\n\r\p{Zl}\p{Zp}]/u.test(name)) return null;
+  return { name, address: address.trim() };
+}
 
 export interface PersonSeed {
   firstName: string;
@@ -39,19 +63,16 @@ export function personSeedFromQuery(query: string): PersonSeed {
   const trimmed = query.trim();
   if (!trimmed) return { firstName: '', lastName: '', email: '' };
 
-  const angled = /^(.*?)\s*<([^<>]+)>\s*$/.exec(trimmed);
-  if (angled) {
-    const email = angled[2]!.trim();
-    if (EMAIL_RE.test(email)) {
-      const fromName = seedFromName(angled[1] ?? '');
-      return {
-        firstName: fromName.firstName,
-        lastName: fromName.lastName,
-        email,
-      };
-    }
+  const angled = splitAngled(trimmed);
+  if (angled && isEmailAddress(angled.address)) {
+    const fromName = seedFromName(angled.name);
+    return {
+      firstName: fromName.firstName,
+      lastName: fromName.lastName,
+      email: angled.address,
+    };
   }
 
-  if (EMAIL_RE.test(trimmed)) return seedFromEmail(trimmed);
+  if (isEmailAddress(trimmed)) return seedFromEmail(trimmed);
   return seedFromName(trimmed);
 }

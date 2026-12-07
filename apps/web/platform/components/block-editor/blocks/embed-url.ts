@@ -94,7 +94,7 @@ export function resolveEmbed(raw: string): ResolvedEmbed | null {
   const h = host(url);
   const parts = url.pathname.split('/').filter(Boolean);
 
-  if (h === 'youtu.be' || h.endsWith('youtube.com') || h === 'youtube-nocookie.com') {
+  if (h === 'youtu.be' || h === 'youtube.com' || h.endsWith('.youtube.com') || h === 'youtube-nocookie.com') {
     const id = youtubeId(url);
     if (!id) return null;
     const start = youtubeStart(url);
