@@ -210,7 +210,10 @@ export function isPlainObject(value: any): value is Record<string, any> {
 }
 
 /**
- * Merge objects deeply
+ * Merge objects deeply. Only the sources' own properties are copied, and
+ * `__proto__`, `constructor` and `prototype` are skipped: a source parsed from
+ * JSON can hold them as own keys, and merging them would write to
+ * `Object.prototype`.
  */
 export function deepMerge<T extends Record<string, any>>(
   target: T,
@@ -223,6 +226,14 @@ export function deepMerge<T extends Record<string, any>>(
 
   if (isPlainObject(target) && isPlainObject(source)) {
     for (const key in source) {
+      if (
+        key === '__proto__' ||
+        key === 'constructor' ||
+        key === 'prototype' ||
+        !Object.prototype.hasOwnProperty.call(source, key)
+      ) {
+        continue;
+      }
       if (isPlainObject(source[key])) {
         if (!target[key]) {
           Object.assign(target, { [key]: {} });
