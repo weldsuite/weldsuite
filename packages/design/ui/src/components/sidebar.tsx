@@ -6,6 +6,7 @@ import { cva, VariantProps } from "class-variance-authority"
 import { PanelLeftIcon } from "lucide-react"
 
 import { useIsMobile } from "../hooks/use-mobile"
+import { randomBelow } from "../lib/random"
 import { cn } from "../lib/utils"
 import { useUiLabels } from "../providers/ui-labels-provider"
 import { Button } from "./button"
@@ -612,18 +613,6 @@ function SidebarMenuBadge({
       {...props}
     />
   )
-}
-
-/** A uniform integer in [0, max) for max ≤ 256: rejection sampling, so no modulo bias. */
-function randomBelow(max: number): number {
-  const limit = 256 - (256 % max)
-  const bytes = new Uint8Array(1)
-  let value: number
-  do {
-    crypto.getRandomValues(bytes)
-    value = bytes[0] ?? 0
-  } while (value >= limit)
-  return value % max
 }
 
 function SidebarMenuSkeleton({
