@@ -11,6 +11,7 @@ import {
   planSeatLimit,
   planSeatLine,
   resolvePlanKey,
+  withStorefrontFeeLine,
 } from './plan-features';
 
 describe('formatPlanFeatures', () => {
@@ -93,6 +94,17 @@ describe('planStorefrontFeeLine', () => {
     expect(planStorefrontFeeLine({ storefrontFeeBasisPoints: 200 }, copy)).toBe('2% transaction fee on online store sales');
     expect(planStorefrontFeeLine({ storefrontFeeBasisPoints: 0 }, copy)).toBe(copy.storefrontFeeNone);
     expect(planStorefrontFeeLine({}, copy)).toBeNull();
+  });
+
+  it('adds the line after the listed features, and nothing without a rate', () => {
+    const listed = ['Email', 'Calendar'];
+    expect(withStorefrontFeeLine(listed, { storefrontFeeBasisPoints: 50 }, copy, 'en-US')).toEqual([
+      'Email',
+      'Calendar',
+      '0.5% transaction fee on online store sales',
+    ]);
+    expect(withStorefrontFeeLine(listed, { storefrontFeeBasisPoints: null }, copy)).toEqual(listed);
+    expect(listed).toEqual(['Email', 'Calendar']);
   });
 });
 

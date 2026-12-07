@@ -42,7 +42,7 @@ import { useManagedBilling } from '@/hooks/queries/use-partner-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { getLocale } from '@/lib/i18n';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
-import { planStorefrontFeeLine } from '@/components/settings/plan-features';
+import { withStorefrontFeeLine } from '@/components/settings/plan-features';
 
 // Monthly email options (values in emails)
 const EMAIL_CREDIT_OPTIONS = [
@@ -992,8 +992,7 @@ function PricingDialogInner({ open, onOpenChange, onPlanChanged, excludePlans = 
   const getPlanFeatures = (plan: Billing.BillingPlan): string[] => {
     const features: Record<string, string[]> = tp.features;
     const listed = features[plan.slug] ?? features[plan.name.toLowerCase()] ?? [];
-    const fee = planStorefrontFeeLine(plan, t.settings.billingComparison.planCard, getIntlLocale(getLocale()));
-    return fee ? [...listed, fee] : listed;
+    return withStorefrontFeeLine(listed, plan, t.settings.billingComparison.planCard, getIntlLocale(getLocale()));
   };
 
   const isPlanHighlighted = (plan: Billing.BillingPlan): boolean => {

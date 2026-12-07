@@ -206,6 +206,24 @@ impl ChargeRow {
         Ok(row.map(Self::from))
     }
 
+    /// Whether the workspace's charge with `key` is written already: a look
+    /// on master before anything costlier is done for it.
+    pub(crate) async fn key_taken(
+        master: &PgPool,
+        workspace_id: &str,
+        key: &str,
+    ) -> Result<bool, DbErr> {
+        let found = billing_payments::Entity::find()
+            .select_only()
+            .column(billing_payments::Column::Id)
+            .filter(billing_payments::Column::WorkspaceId.eq(workspace_id))
+            .filter(billing_payments::Column::IdempotencyKey.eq(key))
+            .into_tuple::<String>()
+            .one(&orm(master))
+            .await?;
+        Ok(found.is_some())
+    }
+
     /// Writes a charge before Mollie is called. A row with the same `key`
     /// (the same intended charge) is returned instead of a second one.
     pub(crate) async fn create(

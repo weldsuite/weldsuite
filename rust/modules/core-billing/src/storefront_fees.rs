@@ -75,6 +75,12 @@ async fn invoice_workspace(
     if found.net() <= 0 {
         return Ok(None);
     }
+    // This month's invoice is written already: what is left (a fee settled
+    // after it) waits for next month's, without opening the tenant daily.
+    let key = charge_key(workspace_id, period);
+    if ChargeRow::key_taken(&state.master, workspace_id, &key).await? {
+        return Ok(None);
+    }
     let Some(workspace) = Workspace::load(&state.master, workspace_id).await? else {
         return Ok(None);
     };
@@ -117,7 +123,6 @@ async fn invoice_workspace(
         package_id: None,
         auto_top_up: None,
     };
-    let key = format!("storefront-fees:{workspace_id}:{period}");
     let row = ChargeRow::create_in(&OrmConn::new(&mut tx), workspace_id, &key, &meta).await?;
     if row.status != "processing" || row.provider_payment_id.is_some() {
         return Ok(None);
@@ -126,6 +131,11 @@ async fn invoice_workspace(
     ledger::mark_invoiced(&OrmConn::new(&mut tx), &found, &row.id).await?;
     tx.commit().await?;
     Ok(ChargeRow::load(&state.master, &row.id).await?)
+}
+
+/// The idempotency key of a workspace's fee charge in `period`: one a month.
+fn charge_key(workspace_id: &str, period: &str) -> String {
+    format!("storefront-fees:{workspace_id}:{period}")
 }
 
 /// What a fee invoice bills: the totals of [`ToInvoice`].

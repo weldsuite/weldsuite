@@ -27,6 +27,7 @@ import {
   useOrderPayments,
   usePaymentConnection,
   useRetryOrderInvoice,
+  useStorefrontFee,
   useUpdatePaymentConnection,
 } from './use-commerce-payments-queries';
 import { commerceKeys } from './use-commerce-queries';
@@ -84,7 +85,20 @@ describe('connection reads', () => {
   it('does not ask when disabled', () => {
     renderHook(() => usePaymentConnection(false), { wrapper });
     renderHook(() => useMollieProfiles(false), { wrapper });
+    renderHook(() => useStorefrontFee(false), { wrapper });
     expect(api.get).not.toHaveBeenCalled();
+  });
+});
+
+describe('useStorefrontFee', () => {
+  it('reads the fee under the payments keys', async () => {
+    const fee = { mode: 'live', basisPoints: 150, currency: 'EUR', method: 'application_fee' };
+    api.get.mockResolvedValue({ data: fee });
+    const { result } = renderHook(() => useStorefrontFee(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(api.get).toHaveBeenCalledWith('/commerce-payments/fee');
+    expect(result.current.data?.data).toEqual(fee);
+    expect(commercePaymentKeys.fee().slice(0, 2)).toEqual(['weldcommerce', 'payments']);
   });
 });
 

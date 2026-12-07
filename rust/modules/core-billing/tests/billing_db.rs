@@ -1413,6 +1413,23 @@ async fn storefront_fees_are_invoiced_once_a_month() {
     let report = run_renewals(&state, datetime!(2026-12-01 06:30:00 UTC)).await;
     assert_eq!(report.fee_invoices, 0, "{report:?}");
 
+    // A November fee settled after this month's invoice waits for next
+    // month's: this month's charge is found on master, before the tenant.
+    exec(
+        &master,
+        "insert into commerce_platform_fees (id, workspace_id, payment_id, order_id, method, status,
+             currency, payment_minor, base_minor, basis_points, fee_minor, charged_minor,
+             returned_minor, period, paid_at)
+         values ('cpf_billingdb5', $1, 'cpy_billingdb5', 'ord_billingdb5', 'application_fee', 'collected',
+                 'EUR', 12100, 10000, 121, 121, 121, 0, '2026-11', '2026-11-30T23:00:00Z')",
+        &[WS],
+    )
+    .await;
+    let report = run_renewals(&state, datetime!(2026-12-02 06:00:00 UTC)).await;
+    assert_eq!(report.fee_invoices, 0, "{report:?}");
+    assert_eq!(fee_invoices(&issuer).len(), 1);
+    assert_eq!(fee_row(&master, "cpf_billingdb5").await, (None, 0));
+
     // October's fee given back in full: more than there is to bill, so it
     // waits for January's invoice, which bills December's fee less it.
     exec(
@@ -1424,7 +1441,10 @@ async fn storefront_fees_are_invoiced_once_a_month() {
     let report = run_renewals(&state, datetime!(2026-12-02 06:00:00 UTC)).await;
     assert_eq!(report.fee_invoices, 0, "{report:?}");
     let report = run_renewals(&state, datetime!(2027-01-01 06:00:00 UTC)).await;
-    assert_eq!(report.fee_invoices, 0, "€9.99 less €12.10: {report:?}");
+    assert_eq!(
+        report.fee_invoices, 0,
+        "€9.99 and €1.21 less €12.10: {report:?}"
+    );
     exec(
         &master,
         "update commerce_platform_fees set charged_minor = 2420, fee_minor = 2420 where id = 'cpf_billingdb4'",
@@ -1435,9 +1455,10 @@ async fn storefront_fees_are_invoiced_once_a_month() {
     assert_eq!(report.fee_invoices, 1, "{report:?}");
     let billed = fee_invoices(&issuer);
     assert_eq!(billed.len(), 2);
-    assert_eq!(billed[1].charge.gross, 1210, "€24.20 less €12.10");
+    assert_eq!(billed[1].charge.gross, 1331, "€24.20 and €1.21 less €12.10");
     assert_eq!(fee_row(&master, "cpf_billingdb1").await.1, 1210);
     assert!(fee_row(&master, "cpf_billingdb4").await.0.is_some());
+    assert!(fee_row(&master, "cpf_billingdb5").await.0.is_some());
 
     reset(&master, &tenant).await;
 }

@@ -77,6 +77,17 @@ export function planStorefrontFeeLine(
   return fillTemplate(copy.storefrontFee, { percent: basisPointsPercent(basisPoints, intlLocale) });
 }
 
+/** A plan's listed features, with its storefront fee line after them when it has one. */
+export function withStorefrontFeeLine(
+  listed: readonly string[],
+  plan: Pick<Billing.BillingPlan, 'storefrontFeeBasisPoints'>,
+  copy: StorefrontFeeCopy,
+  intlLocale = 'en',
+): string[] {
+  const fee = planStorefrontFeeLine(plan, copy, intlLocale);
+  return fee ? [...listed, fee] : [...listed];
+}
+
 /** The seat line on a plan card, e.g. "1 user" or "Up to 10 users". */
 export function planSeatLine(plan: Pick<Billing.BillingPlan, 'slug' | 'maxMembers'>, copy: PlanCardCopy): string {
   const limit = planSeatLimit(plan);
