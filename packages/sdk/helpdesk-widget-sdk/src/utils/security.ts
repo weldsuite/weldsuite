@@ -5,6 +5,10 @@
 
 import type { SecurityConfig } from '../types/config';
 import { Logger } from './logger';
+import { stripScriptPatterns } from './validation';
+
+/** The URL schemes a widget iframe may be loaded from. */
+const IFRAME_SOURCE_PROTOCOLS: ReadonlySet<string> = new Set(['https:', 'http:']);
 
 /**
  * SecurityManager class
@@ -123,14 +127,13 @@ export class SecurityManager {
   }
 
   /**
-   * Sanitize string to prevent XSS
+   * Sanitize string to prevent XSS: HTML-escape it, then remove script URL
+   * schemes and inline event handlers.
    */
   private sanitizeString(str: string): string {
     const div = document.createElement('div');
     div.textContent = str;
-    return div.innerHTML
-      .replace(/javascript:/gi, '')
-      .replace(/on\w+\s*=/gi, '');
+    return stripScriptPatterns(div.innerHTML);
   }
 
   /**
@@ -149,15 +152,16 @@ export class SecurityManager {
     try {
       const url = new URL(src, window.location.origin);
 
-      // Check if URL is from allowed origin
-      if (!this.isOriginAllowed(url.origin)) {
-        this.logger.warn('Invalid iframe source origin', { src });
+      // Only web pages: `javascript:`, `data:`, `blob:` and any other scheme
+      // are refused, whatever the allowed origins say.
+      if (!IFRAME_SOURCE_PROTOCOLS.has(url.protocol)) {
+        this.logger.warn('Iframe source must be an http(s) URL', { src });
         return false;
       }
 
-      // Prevent javascript: protocol
-      if (url.protocol === 'javascript:') {
-        this.logger.warn('Javascript protocol not allowed in iframe source');
+      // Check if URL is from allowed origin
+      if (!this.isOriginAllowed(url.origin)) {
+        this.logger.warn('Invalid iframe source origin', { src });
         return false;
       }
 

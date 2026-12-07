@@ -65,18 +65,41 @@ export function sanitizeHtml(html: string): string {
 }
 
 /**
- * Sanitize user input
+ * The URL schemes a browser runs as script or renders as a document straight
+ * from the URL. A scheme is the run of letters, digits, `+`, `-` and `.` before
+ * its colon, so a match starts at the beginning of the text or after any other
+ * character (kept as `$1`): `metadata:` is not a `data:` URL.
+ */
+const SCRIPT_URL_SCHEME = /(^|[^a-z\d+.-])(?:javascript|vbscript|data):/gi;
+
+/** An inline event handler attribute: `onclick=`, `onerror =`, … */
+const EVENT_HANDLER_ATTRIBUTE = /on\w+\s*=/gi;
+
+/**
+ * Remove script URL schemes and inline event handlers. Removing one can join
+ * the text around it into another (`javasonx=cript:` loses `onx=` and becomes
+ * `javascript:`), so this repeats until nothing changes.
+ */
+export function stripScriptPatterns(text: string): string {
+  let previous: string;
+  let stripped = text;
+  do {
+    previous = stripped;
+    stripped = stripped.replace(SCRIPT_URL_SCHEME, '$1').replace(EVENT_HANDLER_ATTRIBUTE, '');
+  } while (stripped !== previous);
+  return stripped;
+}
+
+/**
+ * Sanitize user input: trims it and removes angle brackets, script URL schemes
+ * (`javascript:`, `vbscript:`, `data:`) and inline event handlers.
  */
 export function sanitizeInput(input: string): string {
   if (typeof input !== 'string') {
     return '';
   }
 
-  return input
-    .trim()
-    .replace(/[<>]/g, '') // Remove angle brackets
-    .replace(/javascript:/gi, '') // Remove javascript: protocol
-    .replace(/on\w+\s*=/gi, ''); // Remove event handlers
+  return stripScriptPatterns(input.trim().replace(/[<>]/g, ''));
 }
 
 /**
@@ -187,7 +210,10 @@ export function isPlainObject(value: any): value is Record<string, any> {
 }
 
 /**
- * Merge objects deeply
+ * Merge objects deeply. Only the sources' own properties are copied, and
+ * `__proto__`, `constructor` and `prototype` are skipped: a source parsed from
+ * JSON can hold them as own keys, and merging them would write to
+ * `Object.prototype`.
  */
 export function deepMerge<T extends Record<string, any>>(
   target: T,
@@ -199,19 +225,30 @@ export function deepMerge<T extends Record<string, any>>(
   if (!source) return target;
 
   if (isPlainObject(target) && isPlainObject(source)) {
-    for (const key in source) {
-      if (isPlainObject(source[key])) {
-        if (!target[key]) {
-          Object.assign(target, { [key]: {} });
-        }
-        deepMerge(target[key], source[key] as any);
-      } else {
-        Object.assign(target, { [key]: source[key] });
+    for (const key of Object.keys(source)) {
+      if (!PROTOTYPE_KEYS.has(key)) {
+        mergeKey(target, source, key);
       }
     }
   }
 
   return deepMerge(target, ...sources);
+}
+
+/** Keys that would reach `Object.prototype` instead of the target. */
+const PROTOTYPE_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
+
+/** Copy one own key of `source` into `target`, merging plain objects. */
+function mergeKey(target: Record<string, unknown>, source: Record<string, unknown>, key: string) {
+  const value = source[key];
+  if (!isPlainObject(value)) {
+    Object.assign(target, { [key]: value });
+    return;
+  }
+  if (!target[key]) {
+    Object.assign(target, { [key]: {} });
+  }
+  deepMerge(target[key] as Record<string, unknown>, value);
 }
 
 /**
