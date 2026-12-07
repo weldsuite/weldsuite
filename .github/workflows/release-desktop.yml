@@ -52,6 +52,11 @@ concurrency:
   group: release-desktop
   cancel-in-progress: false
 
+# The token only checks out the code: artifacts go through the runner's own
+# token, and the installers go to the bucket with its own keys.
+permissions:
+  contents: read
+
 env:
   # Where installed apps and the marketing site read the releases.
   DOWNLOADS_URL: https://downloads.weldsuite.eu
