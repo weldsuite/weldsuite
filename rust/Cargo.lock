@@ -9557,6 +9557,7 @@ dependencies = [
  "weldsuite-books-domain",
  "weldsuite-catalogs",
  "weldsuite-commerce-domain",
+ "weldsuite-core-domain",
  "weldsuite-custom-domains",
  "weldsuite-db",
  "weldsuite-emails",

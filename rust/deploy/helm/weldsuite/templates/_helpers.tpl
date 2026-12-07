@@ -380,6 +380,13 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 - name: METERS_ENFORCE
   value: {{ . | toString | quote }}
 {{- end }}
+{{- with .storefrontFee }}
+{{- if not (has . (list "off" "shadow" "live")) }}
+{{- fail "config.billing.storefrontFee must be off, shadow or live" }}
+{{- end }}
+- name: STOREFRONT_FEE
+  value: {{ . | quote }}
+{{- end }}
 {{- end }}
 {{- with include "weldsuite.portalUrl" (dict "url" .Values.config.sign.portalUrl "portal" .Values.signPortal) }}
 - name: SIGN_PORTAL_URL

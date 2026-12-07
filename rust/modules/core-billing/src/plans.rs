@@ -11,6 +11,8 @@
 
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder};
 use serde_json::{Value, json};
+use weldsuite_core_domain::plan_catalogue::PlanLimits;
+use weldsuite_core_domain::storefront_fee::storefront_fee_mode;
 use weldsuite_db::{PgPool, orm};
 use weldsuite_mollie::Money;
 use weldsuite_schema::master::plans;
@@ -172,9 +174,20 @@ impl Plan {
         })
     }
 
+    /// The plan's storefront transaction fee (ADR COM-015), in hundredths of
+    /// a percent; `None` until the install takes it (`live`), or when the
+    /// row states none.
+    fn storefront_fee(features: &Value, live: bool) -> Option<i64> {
+        if !live {
+            return None;
+        }
+        PlanLimits::parse(features).0.storefront_fee_basis_points
+    }
+
     /// `GET /plans-page` row (app-api's shape, prices in cents).
     pub(crate) fn page_json(&self) -> Value {
         let features = self.features();
+        let storefront_fee = Self::storefront_fee(&features, storefront_fee_mode().is_live());
         let on_request = self.on_request();
         let (monthly, yearly) = if on_request {
             (0, 0)
@@ -215,6 +228,7 @@ impl Plan {
             "customEmailDomain": flag("customEmailDomain"),
             "sso": flag("sso"),
             "customIntegrations": flag("customIntegrations"),
+            "storefrontFeeBasisPoints": storefront_fee,
             "stripePriceIdMonthly": Value::Null,
             "stripePriceIdYearly": Value::Null,
         })
@@ -272,5 +286,13 @@ mod tests {
         assert_eq!(starter.page_json()["monthlyPrice"], 1200);
         assert_eq!(enterprise.page_json()["requiresContact"], true);
         assert_eq!(starter.list_json()["priceYearly"], "120.00");
+    }
+
+    #[test]
+    fn the_storefront_fee_shows_once_it_is_live() {
+        let features = json!({ "limits": { "storefrontFeeBasisPoints": 150 } });
+        assert_eq!(Plan::storefront_fee(&features, true), Some(150));
+        assert_eq!(Plan::storefront_fee(&features, false), None);
+        assert_eq!(Plan::storefront_fee(&json!({}), true), None);
     }
 }

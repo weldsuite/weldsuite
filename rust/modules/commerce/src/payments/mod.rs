@@ -8,6 +8,7 @@
 //! publishes the events.
 
 mod connection;
+mod fee;
 mod order;
 mod public;
 mod registry;
@@ -24,6 +25,7 @@ use crate::wire::{amount, iso};
 use crate::{CommerceState, Refusal};
 
 pub(crate) use connection::routes;
+pub(crate) use fee::rule as fee_rule;
 pub(crate) use order::routes as order_routes;
 pub use public::{PaymentsPublicState, public_router};
 pub(crate) use settle::{Settle, settle_after_apply, settle_created};

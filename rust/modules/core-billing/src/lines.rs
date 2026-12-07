@@ -19,6 +19,9 @@ pub enum LineKind {
     Addon,
     /// A credit package, priced before VAT.
     Credits,
+    /// The storefront fees Mollie collected as application fees in the
+    /// months of the line's period (ADR COM-015).
+    StorefrontFees,
 }
 
 /// One line, in cents, before VAT.

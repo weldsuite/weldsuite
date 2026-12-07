@@ -9,6 +9,8 @@
 //! - [`service`]: payments and refunds of an order, and the read-back that
 //!   applies a provider's state to `commerce_payments`, `commerce_refunds`
 //!   and the order.
+//! - [`fee`]: WeldSuite's storefront transaction fee on a payment (ADR
+//!   COM-015): which payments carry it, and how much.
 //! - [`books`]: the WeldBooks side (an invoice for a paid order, a credit
 //!   note for a refund) behind a port the books module implements.
 //!
@@ -23,6 +25,7 @@
 
 pub mod books;
 pub mod connection;
+pub mod fee;
 pub mod provider;
 pub mod service;
 
@@ -163,6 +166,8 @@ pub(crate) fn payment_row(row: &commerce_payments::Model) -> Value {
         "expiredAt": iso_or_null(row.expired_at),
         "canceledAt": iso_or_null(row.canceled_at),
         "expiresAt": iso_or_null(row.expires_at),
+        "platformFeeMinor": row.platform_fee_minor,
+        "platformFeeStatus": row.platform_fee_status,
     })
 }
 

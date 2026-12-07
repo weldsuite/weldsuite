@@ -496,6 +496,7 @@ impl TopUp {
             sequence: mollie::Sequence::OneOff,
             methods: Vec::new(),
             locale: None,
+            application_fee: None,
         };
         let created = self
             .mollie

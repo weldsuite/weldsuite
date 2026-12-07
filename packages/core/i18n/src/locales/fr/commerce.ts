@@ -1136,6 +1136,18 @@ export const commerce = {
       keyInvalid: 'Mollie n’a pas accepté cette clé d’API. Vérifiez que vous avez copié la clé entière.',
       testmodeFixed: 'Le mode test d’une clé d’API suit la clé.',
     },
+    fee: {
+      title: 'Frais de transaction de la boutique en ligne',
+      rate: 'Votre forfait comprend des frais de {percent} % sur les ventes de la boutique en ligne, calculés sur le total de la commande hors TVA.',
+      none: 'Votre forfait n’a pas de frais de transaction sur les ventes de la boutique en ligne.',
+      methodApplicationFee: 'Mollie prélève les frais sur chaque paiement de la boutique et les reverse à WeldSuite. Vous recevez une facture des frais chaque mois.',
+      methodWallet: 'Avec une clé d’API, les frais sont payés avec les jetons de votre espace de travail lorsqu’une commande est payée. Connectez-vous avec Mollie pour que Mollie les prélève sur le paiement.',
+      waivedTitle: 'Certains frais ont été annulés',
+      waived: 'Ce mois-ci, {amount} de frais ont été annulés, car votre espace de travail n’avait plus de jetons. Rechargez des jetons ou connectez-vous avec Mollie.',
+      monthPayments: 'Paiements de la boutique ce mois-ci',
+      monthFees: 'Frais ce mois-ci',
+      monthReturned: 'Rendus sur les remboursements',
+    },
   },
   buyers: {
     tab: 'Acheteurs',

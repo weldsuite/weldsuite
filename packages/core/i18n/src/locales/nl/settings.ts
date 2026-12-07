@@ -3306,6 +3306,8 @@ export const settings = {
         seatsUnlimited: 'Onbeperkt aantal gebruikers',
         seatsCustom: 'Aangepast aantal gebruikers',
         allAppsIncluded: 'Alle apps inbegrepen (telefoonnummers en gesprekken worden apart berekend)',
+        storefrontFee: '{percent}% transactiekosten op webwinkelverkopen',
+        storefrontFeeNone: 'Geen transactiekosten op webwinkelverkopen',
       },
     },
 

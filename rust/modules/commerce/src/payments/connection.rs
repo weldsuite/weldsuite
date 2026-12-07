@@ -66,6 +66,7 @@ where
             post(api_key).route_layer(update()),
         )
         .route("/connection/profiles", get(profiles).route_layer(read()))
+        .route("/fee", get(super::fee::read).route_layer(read()))
 }
 
 /// A connection as the API shows it.

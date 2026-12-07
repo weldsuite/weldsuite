@@ -9,6 +9,8 @@
  *               send the member to) and /mollie/api-key, GET
  *               /connection/profiles, PATCH and DELETE /connection. Tokens and
  *               keys never come back from the API.
+ * - Fee:        GET /commerce-payments/fee, the plan's storefront transaction
+ *               fee and this month's fees (ADR COM-015).
  * - Orders:     GET /orders/:id/payments, POST /orders/:id/payment-link,
  *               POST /orders/:id/refunds, POST /orders/:id/invoice
  *
@@ -125,9 +127,42 @@ export interface OrderInvoiceResult {
   status: string;
 }
 
+/**
+ * `off` and `shadow`: the install doesn't take the fee yet (shadow only
+ * records it), and the platform shows nothing of it.
+ */
+export type StorefrontFeeMode = 'off' | 'shadow' | 'live';
+
+/** This month's fees, in cents of `StorefrontFee.currency`. */
+export interface StorefrontFeeMonth {
+  /** `2026-12`. */
+  period: string;
+  /** Paid storefront payments that carried a fee. */
+  payments: number;
+  fees: number;
+  /** Taken by Mollie or from the wallet. */
+  charged: number;
+  /** Written off: the wallet was empty. */
+  waived: number;
+  /** Given back on refunds, as tokens. */
+  returned: number;
+}
+
+/** `GET /commerce-payments/fee`. Only `mode` when the install has no ledger. */
+export interface StorefrontFee {
+  mode: StorefrontFeeMode;
+  /** The plan's rate in hundredths of a percent (150 is 1.5%). */
+  basisPoints?: number;
+  currency?: string;
+  /** How this shop pays it: Mollie Connect or the wallet (an API key); `null` when Mollie isn't connected. */
+  method?: 'application_fee' | 'wallet' | null;
+  month?: StorefrontFeeMonth;
+}
+
 export const commercePaymentKeys = {
   all: () => [...commerceKeys.all, 'payments'] as const,
   connection: () => [...commercePaymentKeys.all(), 'connection'] as const,
+  fee: () => [...commercePaymentKeys.all(), 'fee'] as const,
   profiles: () => [...commercePaymentKeys.all(), 'profiles'] as const,
   order: (orderId: string) => [...commercePaymentKeys.all(), 'order', orderId] as const,
 };
@@ -148,6 +183,19 @@ export function usePaymentConnection(enabled = true) {
     queryFn: async () => {
       const client = await getClient();
       return client.get<PaymentConnectionResponse>('/commerce-payments/connection');
+    },
+    enabled,
+  });
+}
+
+/** The plan's storefront transaction fee and this month's fees (`commerce_settings:read`). */
+export function useStorefrontFee(enabled = true) {
+  const { getClient } = useAppApiClient();
+  return useQuery({
+    queryKey: commercePaymentKeys.fee(),
+    queryFn: async () => {
+      const client = await getClient();
+      return client.get<DataResponse<StorefrontFee>>('/commerce-payments/fee');
     },
     enabled,
   });

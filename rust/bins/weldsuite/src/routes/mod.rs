@@ -1891,6 +1891,7 @@ fn commerce_payments(state: &AppState) -> weldsuite_commerce::PaymentsConfig {
         invoicing: Some(Arc::new(weldsuite_books_sales::CommerceInvoicing::new(
             books::books_state(state),
         ))),
+        master: Some(state.workspaces.master().clone()),
         ..weldsuite_commerce::PaymentsConfig::default()
     }
 }

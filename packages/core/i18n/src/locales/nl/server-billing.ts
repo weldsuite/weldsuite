@@ -13,4 +13,8 @@ export const serverStrings = {
     upgrade: 'Overstap naar {plan} ({seats} gebruikers), rest van de periode',
   },
   invoiceNote: 'Betaald via Mollie ({payment}). Werkruimte: {workspace}.',
+  storefrontFees: {
+    line: 'Transactiekosten webwinkel',
+    lineLessReturned: 'Transactiekosten webwinkel, min {returned} teruggegeven bij terugbetalingen',
+  },
 };

@@ -5,7 +5,9 @@
  * then removed from the URL; an API key is the fallback when the install has
  * no Mollie Connect app. Reading is `commerce_settings:read`, changing is
  * `commerce_settings:update`. Keys and tokens never come back from the API, so
- * nothing here can show them.
+ * nothing here can show them. Once the install takes WeldSuite's storefront
+ * transaction fee (ADR COM-015), a card under the connection shows the plan's
+ * rate, how this shop pays it and this month's fees.
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -16,6 +18,7 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FieldGrid } from '@weldsuite/ui/components/field-grid';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
+import { KpiCard, KpiGrid } from '@weldsuite/ui/components/kpi-card';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
@@ -28,12 +31,16 @@ import {
   useDisconnectPayments,
   useMollieProfiles,
   usePaymentConnection,
+  useStorefrontFee,
   useUpdatePaymentConnection,
   type MollieProfile,
   type PaymentConnection,
+  type StorefrontFee,
 } from '@/hooks/queries/use-commerce-payments-queries';
+import { basisPointsPercent } from '@/components/settings/plan-features';
 import { formatPanelDate } from '@/components/objects/_shared/simple-object-panel';
-import { getTranslations } from '@/lib/i18n';
+import { getLocale, getTranslations } from '@/lib/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { connectionStatusLabel, connectionStatusTone, httpsUrl, paymentErrorMessage } from '@/app/weldcommerce/lib/payments';
 import { fill } from '@/app/weldcommerce/lib/text';
 import { MollieKeyDialog } from './mollie-key-dialog';
@@ -330,6 +337,42 @@ function NotConnectedCard({ oauthAvailable, canUpdate }: Readonly<{ oauthAvailab
   );
 }
 
+/** The plan's storefront transaction fee: its rate, how this shop pays it, this month's fees. */
+function StorefrontFeeCard({ fee }: Readonly<{ fee: StorefrontFee }>) {
+  const t = getTranslations('commerce').payments.fee;
+  const intlLocale = getIntlLocale(getLocale());
+  const basisPoints = fee.basisPoints ?? 0;
+  const money = (cents: number) =>
+    new Intl.NumberFormat(intlLocale, { style: 'currency', currency: fee.currency ?? 'EUR' }).format(cents / 100);
+  const month = fee.month;
+  const charged = basisPoints > 0;
+  let method: string | null = null;
+  if (charged && fee.method === 'application_fee') method = t.methodApplicationFee;
+  else if (charged && fee.method === 'wallet') method = t.methodWallet;
+
+  return (
+    <SectionCard
+      title={t.title}
+      description={charged ? fill(t.rate, { percent: basisPointsPercent(basisPoints, intlLocale) }) : t.none}
+      contentClassName="space-y-4"
+    >
+      {method && <p className="text-sm text-muted-foreground">{method}</p>}
+      {month && month.waived > 0 && (
+        <InfoBanner variant="warning" title={t.waivedTitle}>
+          {fill(t.waived, { amount: money(month.waived) })}
+        </InfoBanner>
+      )}
+      {month && (charged || month.payments > 0) && (
+        <KpiGrid fit="container">
+          <KpiCard label={t.monthPayments} value={month.payments} />
+          <KpiCard label={t.monthFees} value={money(month.fees)} />
+          <KpiCard label={t.monthReturned} value={money(month.returned)} />
+        </KpiGrid>
+      )}
+    </SectionCard>
+  );
+}
+
 export function PaymentsTab({
   callback,
   onCallbackHandled,
@@ -339,6 +382,7 @@ export function PaymentsTab({
   const canRead = permissions?.can('commerce_settings:read') ?? false;
   const canUpdate = permissions?.can('commerce_settings:update') ?? false;
   const connection = usePaymentConnection(canRead);
+  const fee = useStorefrontFee(canRead);
   const { notice, dismiss } = useCallbackNotice(callback, onCallbackHandled);
 
   if (!canRead) return <p className="text-sm text-muted-foreground">{t.noPermission}</p>;
@@ -366,6 +410,7 @@ export function PaymentsTab({
         <NotConnectedCard oauthAvailable={oauthAvailable} canUpdate={canUpdate} />
       )}
       {!canUpdate && connected && <p className="text-sm text-muted-foreground">{t.readOnly}</p>}
+      {fee.data?.data.mode === 'live' && <StorefrontFeeCard fee={fee.data.data} />}
     </div>
   );
 }

@@ -82,6 +82,16 @@ pub struct Model {
     pub canceled_at: Option<TimeDateTime>,
     #[serde(rename = "expiredAt", with = "crate::js::timestamp::option")]
     pub expired_at: Option<TimeDateTime>,
+    /// WeldSuite's storefront transaction fee on this payment, in cents
+    /// (ADR COM-015); null on a payment that isn't a storefront sale.
+    #[serde(rename = "platformFeeMinor")]
+    pub platform_fee_minor: Option<i64>,
+    /// `exempt` (no fee), `shadow` (what it would have been), `test`,
+    /// `pending` (taken once paid), `collected`, `charged`, `waived` or
+    /// `returned`; null with no fee.
+    #[sea_orm(column_type = "String(StringLen::N(20))")]
+    #[serde(rename = "platformFeeStatus")]
+    pub platform_fee_status: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

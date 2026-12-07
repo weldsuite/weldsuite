@@ -32,6 +32,10 @@ pub struct PaymentsConfig {
     /// WeldBooks, for invoices and credit notes; without it nothing is
     /// invoiced and every order says so.
     pub invoicing: Option<Arc<dyn Invoicing>>,
+    /// The master database: the plan's storefront fee, its ledger
+    /// (`commerce_platform_fees`) and the wallet that pays it (ADR
+    /// COM-015). Without it no payment carries the fee.
+    pub master: Option<PgPool>,
 }
 
 impl Default for PaymentsConfig {
@@ -44,6 +48,7 @@ impl Default for PaymentsConfig {
             connect: None,
             state_secret: None,
             invoicing: None,
+            master: None,
         }
     }
 }
@@ -54,6 +59,7 @@ impl std::fmt::Debug for PaymentsConfig {
             .field("public_url", &self.public_url)
             .field("connect", &self.connect.is_some())
             .field("invoicing", &self.invoicing.is_some())
+            .field("master", &self.master.is_some())
             .finish_non_exhaustive()
     }
 }

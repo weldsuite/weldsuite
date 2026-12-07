@@ -45,6 +45,10 @@ pub(crate) enum Purpose {
     /// An add-on added between anchors (a WeldReach inbox), for the rest of
     /// the month, on the mandate ([`crate::addons`]).
     Addon,
+    /// The storefront fees Mollie collected as application fees (ADR
+    /// COM-015): paid already, never sent to Mollie, billed once a month
+    /// ([`crate::storefront_fees`]).
+    StorefrontFees,
 }
 
 impl Purpose {
@@ -57,6 +61,7 @@ impl Purpose {
             Self::Mandate => "mandate",
             Self::Credits => "credits",
             Self::Addon => "addon",
+            Self::StorefrontFees => "storefront_fees",
         }
     }
 }
@@ -344,6 +349,26 @@ impl ChargeRow {
                 P::RefundedAmount,
                 Expr::value(i32::try_from(refunded).unwrap_or(i32::MAX)),
             )
+            .col_expr(P::UpdatedAt, Expr::current_timestamp())
+            .filter(P::Id.eq(id))
+            .exec(tx)
+            .await?;
+        Ok(())
+    }
+
+    /// A charge Mollie collected outside a payment of ours (the storefront
+    /// fees it took as application fees), paid at `paid_at`. Its own id
+    /// stands in for the payment id the invoice is keyed on.
+    pub(crate) async fn mark_collected(
+        tx: &impl ConnectionTrait,
+        id: &str,
+        paid_at: OffsetDateTime,
+    ) -> Result<(), DbErr> {
+        use billing_payments::Column as P;
+        billing_payments::Entity::update_many()
+            .col_expr(P::Status, Expr::value("succeeded"))
+            .col_expr(P::ProviderPaymentId, Expr::value(id.to_owned()))
+            .col_expr(P::PaidAt, Expr::value(utc_timestamp(paid_at)))
             .col_expr(P::UpdatedAt, Expr::current_timestamp())
             .filter(P::Id.eq(id))
             .exec(tx)

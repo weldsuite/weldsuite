@@ -9,6 +9,7 @@
 //! nobody took retried by the renewal job). And a workspace that moved from
 //! Global without a payment method: warned once before its renewal, asked
 //! for one when the renewal is refused, and paying through the pay link.
+//! And the monthly invoice of the storefront fees Mollie collected.
 
 #![allow(
     clippy::disallowed_methods,
@@ -304,6 +305,7 @@ async fn clear(master: &PgPool, workspace_id: &str) {
         "delete from credit_transactions where workspace_id = $1",
         "delete from workspace_credits where workspace_id = $1",
         "delete from usage_meters where workspace_id = $1",
+        "delete from commerce_platform_fees where workspace_id = $1",
         "delete from user_workspaces where workspace_id = $1",
         "delete from workspace_app_access where workspace_id = $1",
         "delete from workspaces where id = $1",
@@ -1290,6 +1292,152 @@ async fn a_wallet_alerts_its_owners_and_tops_itself_up() {
         (0, 0),
         "{report:?}"
     );
+
+    reset(&master, &tenant).await;
+}
+
+/// The storefront fee invoices of `WS` the issuer was asked for.
+fn fee_invoices(issuer: &CountingIssuer) -> Vec<IssueRequest> {
+    issuer
+        .issued
+        .lock()
+        .expect("lock")
+        .iter()
+        .filter(|request| {
+            request.workspace_id == WS
+                && request.charge.lines.first().map(|line| line.kind)
+                    == Some(LineKind::StorefrontFees)
+        })
+        .cloned()
+        .collect()
+}
+
+/// A fee row's invoice charge and what of its give-backs an invoice netted.
+async fn fee_row(master: &PgPool, id: &str) -> (Option<String>, i64) {
+    sqlx::query_as(
+        "select invoice_charge_id, returned_invoiced_minor from commerce_platform_fees where id = $1",
+    )
+    .bind(id)
+    .fetch_one(master)
+    .await
+    .expect("fee row")
+}
+
+/// ADR COM-015: the application fees Mollie collected are billed once a
+/// month, VAT included, less what refunds gave back; wallet fees and this
+/// month's fees are not; give-backs larger than the fees wait for more fees.
+#[tokio::test(flavor = "multi_thread")]
+#[allow(clippy::too_many_lines)] // one workspace's fees over three months
+async fn storefront_fees_are_invoiced_once_a_month() {
+    let Some((master, tenant)) = databases().await else {
+        eprintln!("skipped: WELDSUITE_TEST_MASTER_URL / WELDSUITE_TEST_TENANT_URL unset");
+        return;
+    };
+    let _serial = serial().await;
+    reset(&master, &tenant).await;
+    seed(&master, &tenant).await;
+    let mollie = Arc::new(FakeMollie::default());
+    let issuer = Arc::new(CountingIssuer::default());
+    let inboxes = Arc::new(FakeInboxes::default());
+    let mailer = Arc::new(RecordingMailer::default());
+    let state = state(&master, &tenant, &mollie, &issuer, &inboxes, &mailer);
+    // October and November: €12.10 and €2.42 collected, €1.21 of November's
+    // given back. A wallet fee, and December's fee, are not billed now.
+    exec(
+        &master,
+        "insert into commerce_platform_fees (id, workspace_id, payment_id, order_id, method, status,
+             currency, payment_minor, base_minor, basis_points, fee_minor, charged_minor,
+             returned_minor, period, paid_at)
+         values ('cpf_billingdb1', $1, 'cpy_billingdb1', 'ord_billingdb1', 'application_fee', 'collected',
+                 'EUR', 121000, 100000, 121, 1210, 1210, 0, '2026-10', '2026-10-15T10:00:00Z'),
+                ('cpf_billingdb2', $1, 'cpy_billingdb2', 'ord_billingdb2', 'application_fee', 'collected',
+                 'EUR', 24200, 20000, 121, 242, 242, 121, '2026-11', '2026-11-20T10:00:00Z'),
+                ('cpf_billingdb3', $1, 'cpy_billingdb3', 'ord_billingdb3', 'wallet', 'charged',
+                 'EUR', 50000, 41322, 121, 500, 500, 0, '2026-11', '2026-11-21T10:00:00Z'),
+                ('cpf_billingdb4', $1, 'cpy_billingdb4', 'ord_billingdb4', 'application_fee', 'collected',
+                 'EUR', 99900, 82562, 121, 999, 999, 0, '2026-12', '2026-12-01T01:00:00Z')",
+        &[WS],
+    )
+    .await;
+
+    // Only at the invoice hour.
+    let report = run_renewals(&state, datetime!(2026-12-01 05:00:00 UTC)).await;
+    assert_eq!(report.fee_invoices, 0, "{report:?}");
+    assert!(fee_invoices(&issuer).is_empty());
+
+    // €14.52 collected less €1.21 given back: €13.31 with Dutch VAT in it.
+    let report = run_renewals(&state, datetime!(2026-12-01 06:00:00 UTC)).await;
+    assert_eq!(report.fee_invoices, 1, "{report:?}");
+    let billed = fee_invoices(&issuer);
+    assert_eq!(billed.len(), 1);
+    let charge = &billed[0].charge;
+    assert_eq!((charge.net, charge.tax, charge.gross), (1100, 231, 1331));
+    assert_eq!(charge.vat.treatment, Treatment::Domestic);
+    let line = &charge.lines[0];
+    assert!(
+        line.description.starts_with("Transactiekosten webwinkel"),
+        "{line:?}"
+    );
+    assert_eq!(
+        (line.period_start.as_deref(), line.period_end.as_deref()),
+        (
+            Some("2026-10-01T00:00:00.000Z"),
+            Some("2026-12-01T00:00:00.000Z")
+        )
+    );
+    let charge_row: (String, String, i32, bool) = sqlx::query_as(
+        "select id, status, amount, invoice_id is not null from billing_payments
+         where workspace_id = $1 and kind = 'storefront_fees'",
+    )
+    .bind(WS)
+    .fetch_one(&master)
+    .await
+    .expect("the fee charge");
+    assert_eq!(
+        (charge_row.1.as_str(), charge_row.2, charge_row.3),
+        ("succeeded", 1331, true)
+    );
+    assert_eq!(billed[0].payment_id, charge_row.0);
+    assert_eq!(
+        fee_row(&master, "cpf_billingdb1").await,
+        (Some(charge_row.0.clone()), 0)
+    );
+    assert_eq!(
+        fee_row(&master, "cpf_billingdb2").await,
+        (Some(charge_row.0.clone()), 121)
+    );
+    assert_eq!(fee_row(&master, "cpf_billingdb3").await, (None, 0));
+    assert_eq!(fee_row(&master, "cpf_billingdb4").await, (None, 0));
+
+    // Nothing left to bill this month.
+    let report = run_renewals(&state, datetime!(2026-12-01 06:30:00 UTC)).await;
+    assert_eq!(report.fee_invoices, 0, "{report:?}");
+
+    // October's fee given back in full: more than there is to bill, so it
+    // waits for January's invoice, which bills December's fee less it.
+    exec(
+        &master,
+        "update commerce_platform_fees set returned_minor = 1210, status = 'returned' where id = 'cpf_billingdb1'",
+        &[],
+    )
+    .await;
+    let report = run_renewals(&state, datetime!(2026-12-02 06:00:00 UTC)).await;
+    assert_eq!(report.fee_invoices, 0, "{report:?}");
+    let report = run_renewals(&state, datetime!(2027-01-01 06:00:00 UTC)).await;
+    assert_eq!(report.fee_invoices, 0, "€9.99 less €12.10: {report:?}");
+    exec(
+        &master,
+        "update commerce_platform_fees set charged_minor = 2420, fee_minor = 2420 where id = 'cpf_billingdb4'",
+        &[],
+    )
+    .await;
+    let report = run_renewals(&state, datetime!(2027-01-02 06:00:00 UTC)).await;
+    assert_eq!(report.fee_invoices, 1, "{report:?}");
+    let billed = fee_invoices(&issuer);
+    assert_eq!(billed.len(), 2);
+    assert_eq!(billed[1].charge.gross, 1210, "€24.20 less €12.10");
+    assert_eq!(fee_row(&master, "cpf_billingdb1").await.1, 1210);
+    assert!(fee_row(&master, "cpf_billingdb4").await.0.is_some());
 
     reset(&master, &tenant).await;
 }

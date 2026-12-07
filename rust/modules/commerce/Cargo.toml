@@ -14,6 +14,7 @@ weldsuite-auth = { workspace = true }
 weldsuite-books-domain = { workspace = true }
 weldsuite-catalogs = { workspace = true }
 weldsuite-commerce-domain = { workspace = true }
+weldsuite-core-domain = { workspace = true }
 # Shop domains on Kubernetes: cert-manager certificates and ingresses (storefronts plan).
 weldsuite-custom-domains = { workspace = true }
 weldsuite-db = { workspace = true }

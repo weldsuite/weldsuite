@@ -145,6 +145,8 @@ pub(super) async fn create(
             redirect_url: &redirect,
             public_url,
             locale: None,
+            fee: crate::payments::fee_rule(&principal.state.payments, &principal.workspace_id)
+                .await,
         },
     )
     .await
