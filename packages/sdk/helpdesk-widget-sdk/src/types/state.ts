@@ -327,7 +327,8 @@ export function getStateValue<T = any>(state: WeldState, path: string): T {
   let value: any = state;
 
   for (const key of keys) {
-    if (value && typeof value === 'object' && key in value) {
+    // Own properties only: a path never resolves into a prototype.
+    if (value && typeof value === 'object' && Object.prototype.hasOwnProperty.call(value, key)) {
       value = value[key];
     } else {
       return undefined as T;
@@ -338,7 +339,9 @@ export function getStateValue<T = any>(state: WeldState, path: string): T {
 }
 
 /**
- * State update utility
+ * State update utility. A path that names `__proto__`, `constructor` or
+ * `prototype` (which would write to `Object.prototype` instead of the state)
+ * leaves the state as it is.
  */
 export function setStateValue(
   state: WeldState,
@@ -352,13 +355,19 @@ export function setStateValue(
 
   for (let i = 0; i < keys.length - 1; i++) {
     const key = keys[i];
-    if (!(key in current)) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+      return state;
+    }
+    if (!Object.prototype.hasOwnProperty.call(current, key)) {
       current[key] = {};
     }
     current = current[key];
   }
 
   const lastKey = keys[keys.length - 1];
+  if (lastKey === '__proto__' || lastKey === 'constructor' || lastKey === 'prototype') {
+    return state;
+  }
 
   if (merge && typeof current[lastKey] === 'object' && typeof value === 'object') {
     current[lastKey] = { ...current[lastKey], ...value };

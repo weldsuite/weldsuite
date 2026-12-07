@@ -65,18 +65,41 @@ export function sanitizeHtml(html: string): string {
 }
 
 /**
- * Sanitize user input
+ * The URL schemes a browser runs as script or renders as a document straight
+ * from the URL. A scheme is the run of letters, digits, `+`, `-` and `.` before
+ * its colon, so a match starts at the beginning of the text or after any other
+ * character (kept as `$1`): `metadata:` is not a `data:` URL.
+ */
+const SCRIPT_URL_SCHEME = /(^|[^a-z\d+.-])(?:javascript|vbscript|data):/gi;
+
+/** An inline event handler attribute: `onclick=`, `onerror =`, … */
+const EVENT_HANDLER_ATTRIBUTE = /on\w+\s*=/gi;
+
+/**
+ * Remove script URL schemes and inline event handlers. Removing one can join
+ * the text around it into another (`javasonx=cript:` loses `onx=` and becomes
+ * `javascript:`), so this repeats until nothing changes.
+ */
+export function stripScriptPatterns(text: string): string {
+  let previous: string;
+  let stripped = text;
+  do {
+    previous = stripped;
+    stripped = stripped.replace(SCRIPT_URL_SCHEME, '$1').replace(EVENT_HANDLER_ATTRIBUTE, '');
+  } while (stripped !== previous);
+  return stripped;
+}
+
+/**
+ * Sanitize user input: trims it and removes angle brackets, script URL schemes
+ * (`javascript:`, `vbscript:`, `data:`) and inline event handlers.
  */
 export function sanitizeInput(input: string): string {
   if (typeof input !== 'string') {
     return '';
   }
 
-  return input
-    .trim()
-    .replace(/[<>]/g, '') // Remove angle brackets
-    .replace(/javascript:/gi, '') // Remove javascript: protocol
-    .replace(/on\w+\s*=/gi, ''); // Remove event handlers
+  return stripScriptPatterns(input.trim().replace(/[<>]/g, ''));
 }
 
 /**

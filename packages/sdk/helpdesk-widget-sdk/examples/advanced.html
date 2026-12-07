@@ -239,15 +239,20 @@
     let widget = null;
     const logElement = document.getElementById('log');
 
+    // Messages include what was typed into the form, so they go in as text, never as HTML.
     function log(message) {
-      const time = new Date().toLocaleTimeString();
+      const time = document.createElement('span');
+      time.className = 'log-time';
+      time.textContent = `[${new Date().toLocaleTimeString()}]`;
+
+      const text = document.createElement('span');
+      text.className = 'log-message';
+      text.textContent = message;
+
       const entry = document.createElement('div');
       entry.className = 'log-entry';
-      entry.innerHTML = `
-        <span class="log-time">[${time}]</span>
-        <span class="log-message">${message}</span>
-      `;
-      logElement.insertBefore(entry, logElement.firstChild);
+      entry.append(time, ' ', text);
+      logElement.prepend(entry);
     }
 
     function initializeWidget() {
