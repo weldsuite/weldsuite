@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { PaymentConnection } from '@/hooks/queries/use-commerce-payments-queries';
+import type { PaymentConnection, StorefrontFee } from '@/hooks/queries/use-commerce-payments-queries';
 
 const env = vi.hoisted(() => ({
   allowed: new Set<string>(['commerce_settings:read', 'commerce_settings:update']),
@@ -16,6 +16,7 @@ const env = vi.hoisted(() => ({
     isPending: boolean;
     isError: boolean;
   },
+  fee: { data: undefined } as { data?: { data: unknown } },
   authorize: vi.fn(),
   update: vi.fn(),
   disconnect: vi.fn(),
@@ -31,6 +32,7 @@ vi.mock('@/hooks/queries/use-commerce-payments-queries', async (importOriginal) 
   ...(await importOriginal<typeof import('@/hooks/queries/use-commerce-payments-queries')>()),
   usePaymentConnection: () => env.connection,
   useMollieProfiles: () => env.profiles,
+  useStorefrontFee: () => env.fee,
   useAuthorizeMollie: () => ({ mutateAsync: env.authorize, isPending: false }),
   useUpdatePaymentConnection: () => ({ mutateAsync: env.update, isPending: false }),
   useDisconnectPayments: () => ({ mutateAsync: env.disconnect, isPending: false }),
@@ -74,6 +76,7 @@ beforeAll(() => {
 beforeEach(() => {
   env.allowed = new Set(['commerce_settings:read', 'commerce_settings:update']);
   give(null, { oauthAvailable: true });
+  env.fee = { data: undefined };
   env.profiles = { data: { data: [{ id: 'pfl_1', name: 'Webshop', website: 'https://shop.example', mode: 'live' }, { id: 'pfl_2', name: 'Outlet', website: null, mode: 'live' }] }, isPending: false, isError: false };
   env.authorize.mockReset();
   env.update.mockReset();
@@ -298,5 +301,52 @@ describe('the Mollie callback', () => {
     render(<PaymentsTab callback={{}} onCallbackHandled={handled} />);
     expect(handled).not.toHaveBeenCalled();
     expect(toast.success).not.toHaveBeenCalled();
+  });
+});
+
+describe('the storefront transaction fee', () => {
+  const month = { period: '2026-12', payments: 3, fees: 450, charged: 450, waived: 0, returned: 0 };
+  const fee = (over: Partial<StorefrontFee> = {}): StorefrontFee => ({
+    mode: 'live',
+    basisPoints: 150,
+    currency: 'EUR',
+    method: 'application_fee',
+    month,
+    ...over,
+  });
+
+  it('shows nothing while the install only records it', () => {
+    give(connection());
+    env.fee = { data: { data: fee({ mode: 'shadow' }) } };
+    render(<PaymentsTab onCallbackHandled={noop} />);
+    expect(screen.queryByText('Storefront transaction fee')).toBeNull();
+  });
+
+  it('shows the rate, how Mollie takes it and this month', () => {
+    give(connection());
+    env.fee = { data: { data: fee() } };
+    render(<PaymentsTab onCallbackHandled={noop} />);
+    expect(screen.getByText('Storefront transaction fee')).toBeTruthy();
+    expect(screen.getByText(/has a 1.5% fee on online store sales/)).toBeTruthy();
+    expect(screen.getByText(/Mollie takes the fee from each storefront payment/)).toBeTruthy();
+    expect(screen.getByText('Storefront payments this month')).toBeTruthy();
+    expect(screen.getByText('3')).toBeTruthy();
+  });
+
+  it('warns a shop on an API key whose fees were waived', () => {
+    give(connection({ authMethod: 'api_key' }));
+    env.fee = { data: { data: fee({ method: 'wallet', month: { ...month, charged: 150, waived: 300 } }) } };
+    render(<PaymentsTab onCallbackHandled={noop} />);
+    expect(screen.getByText(/paid from your workspace tokens/)).toBeTruthy();
+    expect(screen.getByText('Some fees were waived')).toBeTruthy();
+    expect(screen.getByText(/€3.00 in fees was waived/)).toBeTruthy();
+  });
+
+  it('says when the plan has no fee', () => {
+    give(connection());
+    env.fee = { data: { data: fee({ basisPoints: 0, month: { ...month, payments: 0, fees: 0, charged: 0 } }) } };
+    render(<PaymentsTab onCallbackHandled={noop} />);
+    expect(screen.getByText('Your plan has no transaction fee on online store sales.')).toBeTruthy();
+    expect(screen.queryByText('Storefront payments this month')).toBeNull();
   });
 });

@@ -124,6 +124,12 @@ export namespace Billing {
     customEmailDomain?: boolean;
     sso?: boolean;
     customIntegrations?: boolean;
+    /**
+     * The storefront transaction fee on WeldCommerce online store sales, in
+     * hundredths of a percent (150 is 1.5%). `null` until the install takes
+     * the fee, or when the plan states none (ADR COM-015).
+     */
+    storefrontFeeBasisPoints?: number | null;
   }
 
   // ==========================================

@@ -351,6 +351,27 @@ impl Payment {
     }
 }
 
+/// The fee an OAuth app (Mollie Connect) takes on a payment it creates on a
+/// connected merchant's account: Mollie pays it from the merchant's balance
+/// to the app owner's once the payment is paid, and keeps it on a refund.
+/// A payment made with an API key can't carry one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ApplicationFee {
+    /// At least 0.01; at most the payment less €0.35 and 6% of it.
+    pub amount: Money,
+    /// On both settlement reports (Mollie takes at most 255 characters;
+    /// longer is cut).
+    pub description: String,
+}
+
+impl ApplicationFee {
+    /// Mollie's `applicationFee`.
+    pub fn to_json(&self) -> Value {
+        let description: String = self.description.chars().take(255).collect();
+        json!({ "amount": self.amount.to_json(), "description": description })
+    }
+}
+
 /// A payment to create.
 #[derive(Debug, Clone)]
 pub struct NewPayment<'a> {
@@ -374,6 +395,8 @@ pub struct NewPayment<'a> {
     pub methods: Vec<String>,
     /// The checkout's language (`nl_NL`, `en_US`).
     pub locale: Option<String>,
+    /// The app's fee, on a payment created through Mollie Connect only.
+    pub application_fee: Option<ApplicationFee>,
 }
 
 impl NewPayment<'_> {
@@ -412,6 +435,9 @@ impl NewPayment<'_> {
         }
         if let Some(locale) = &self.locale {
             body["locale"] = json!(locale);
+        }
+        if let Some(fee) = &self.application_fee {
+            body["applicationFee"] = fee.to_json();
         }
         body
     }

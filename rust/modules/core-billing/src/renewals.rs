@@ -18,7 +18,10 @@
 //!    issued, or nobody took it), then issues the invoices of paid charges
 //!    the issuer couldn't take earlier, emailing each as it is issued;
 //! 5. tops up the wallets with auto top-up on that ran low, and emails the
-//!    wallet alerts that are due (ADR BILL-018, `crate::wallet`).
+//!    wallet alerts that are due (ADR BILL-018, `crate::wallet`);
+//! 6. once a day, bills the storefront fees Mollie collected in the months
+//!    before this one (ADR COM-015, `crate::storefront_fees`), before step 4
+//!    issues the invoices.
 
 use sea_orm::sea_query::extension::postgres as pg;
 use sea_orm::sea_query::{Expr, LockBehavior, LockType, Query};
@@ -44,7 +47,10 @@ use crate::plans::{CURRENCY, Plan};
 use crate::settle::{self, go_past_due};
 use crate::store::{ChargeMeta, ChargeRow, Purpose, status_of};
 use crate::workspace::Workspace;
-use crate::{BillingError, BillingResult, BillingState, Language, credits, seats, usage, wallet};
+use crate::{
+    BillingError, BillingResult, BillingState, Language, credits, seats, storefront_fees, usage,
+    wallet,
+};
 
 /// At most this many anchors per run; the rest wait for the next hour.
 const BATCH: usize = 200;
@@ -69,6 +75,8 @@ pub struct RenewalReport {
     /// Auto top-ups charged, and those that failed (now off).
     pub auto_top_ups: usize,
     pub auto_top_ups_failed: usize,
+    /// Storefront fee invoices written (`crate::storefront_fees`).
+    pub fee_invoices: usize,
     pub failed: usize,
 }
 
@@ -88,6 +96,7 @@ impl RenewalReport {
             "usageWarnings": self.usage_warnings,
             "autoTopUps": self.auto_top_ups,
             "autoTopUpsFailed": self.auto_top_ups_failed,
+            "feeInvoices": self.fee_invoices,
             "failed": self.failed,
         })
     }
@@ -146,6 +155,12 @@ pub async fn run_renewals(state: &BillingState, now: OffsetDateTime) -> RenewalR
     }
     if let Err(error) = usage::send_warnings(state, now, &mut report).await {
         tracing::error!(?error, "billing-renewals: usage warnings not sent");
+        report.failed += 1;
+    }
+    if now.hour() == storefront_fees::FEE_INVOICE_HOUR
+        && let Err(error) = storefront_fees::invoice_fees(state, now, &mut report).await
+    {
+        tracing::error!(?error, "billing-renewals: storefront fees not invoiced");
         report.failed += 1;
     }
     // Before the invoices below, so one whose email nobody takes now waits

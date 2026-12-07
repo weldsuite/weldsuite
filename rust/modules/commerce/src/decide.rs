@@ -103,6 +103,7 @@ impl Followup<'_> {
                 redirect_url: &redirect,
                 public_url,
                 locale: None,
+                fee: crate::payments::fee_rule(self.config, self.workspace_id).await,
             },
         )
         .await

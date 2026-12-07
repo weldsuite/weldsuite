@@ -10,6 +10,8 @@
   "billing.plan.seats.other": "{count} gebruikers",
   "billing.proration.seatChange": "{plan}: van {from} naar {to} gebruikers, rest van de periode",
   "billing.proration.upgrade": "Overstap naar {plan} ({seats} gebruikers), rest van de periode",
+  "billing.storefrontFees.line": "Transactiekosten webwinkel",
+  "billing.storefrontFees.lineLessReturned": "Transactiekosten webwinkel, min {returned} teruggegeven bij terugbetalingen",
   "books.currency.BRL": "Braziliaanse real",
   "books.currency.INR": "Indiase Roepie",
   "books.delivery.openInvoices": "Openstaande facturen:",

@@ -1845,6 +1845,16 @@ that spends prepays each block of use from the wallet (plan tokens first),
 and one that stops refuses with 402 `USAGE_LIMIT_REACHED`. The renewal job
 emails the billing owners at 80% and 100% of an enforced allowance, once a
 month. A meter that can't read master or Valkey lets the use through.
+`STOREFRONT_FEE` (`off`, `shadow`, the default, or `live`; chart
+`config.billing.storefrontFee`) is WeldCommerce's storefront transaction fee
+(ADR COM-015, `crates/core-domain/src/storefront_fee.rs`): the plan's
+`storefrontFeeBasisPoints` of a storefront order excluding VAT, recorded on
+the payment and in master's `commerce_platform_fees` once it is paid. Under
+`shadow` it only records what the fee would have been. Under `live` a shop
+on Mollie Connect pays it as Mollie's application fee, which the renewal job
+bills once a month (06:00 UTC) as a paid invoice, and a shop on a pasted API
+key pays it from the wallet when the payment is paid (an empty wallet waives
+it). A refund gives back its share of the fee as tokens.
 `BILLING_PROVIDER=mollie` with one missing stops the start. Chart:
 `config.billing` and `cron.jobs.billing-renewals`. Credit top-ups join plan
 billing: a package's price is before VAT, so `POST /api/credits/checkout`

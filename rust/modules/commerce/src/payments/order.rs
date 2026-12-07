@@ -97,7 +97,9 @@ async fn list(
             let env = state.payments.env(&caller.db, http);
             for payment in service::stale_open(&caller.db, &id).await? {
                 match service::read_back(&env, &payment).await {
-                    Ok(applied) => settle_after_apply(&settle(&state, &caller), &applied).await,
+                    Ok(applied) => {
+                        settle_after_apply(&settle(&state, &caller), &applied).await;
+                    }
                     Err(error) => {
                         tracing::warn!(%error, "[commerce] a payment could not be read back");
                     }
@@ -143,6 +145,7 @@ async fn payment_link(
                 redirect_url: &redirect,
                 public_url,
                 locale: None,
+                fee: super::fee::rule(&state.payments, &caller.workspace_id).await,
             },
         )
         .await

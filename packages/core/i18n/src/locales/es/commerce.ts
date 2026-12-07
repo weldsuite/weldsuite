@@ -1136,6 +1136,18 @@ export const commerce = {
       keyInvalid: 'Mollie no aceptó esta clave de API. Comprueba que copiaste la clave completa.',
       testmodeFixed: 'El modo de prueba de una clave de API depende de la clave.',
     },
+    fee: {
+      title: 'Comisión por transacción de la tienda online',
+      rate: 'Tu plan tiene una comisión del {percent} % en las ventas de la tienda online, sobre el total del pedido sin IVA.',
+      none: 'Tu plan no tiene comisión por transacción en las ventas de la tienda online.',
+      methodApplicationFee: 'Mollie descuenta la comisión de cada pago de la tienda y se la pasa a WeldSuite. Recibes una factura de las comisiones cada mes.',
+      methodWallet: 'Con una clave de API, la comisión se paga con los tokens de tu espacio de trabajo cuando se paga un pedido. Conecta con Mollie para que Mollie la descuente del pago.',
+      waivedTitle: 'Se han perdonado algunas comisiones',
+      waived: 'Este mes se han perdonado {amount} en comisiones porque tu espacio de trabajo se quedó sin tokens. Recarga tokens o conecta con Mollie.',
+      monthPayments: 'Pagos de la tienda este mes',
+      monthFees: 'Comisiones este mes',
+      monthReturned: 'Devuelto por reembolsos',
+    },
   },
   buyers: {
     tab: 'Compradores',

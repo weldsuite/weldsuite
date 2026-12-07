@@ -5,7 +5,10 @@
 //!   invoice with the payment recorded);
 //! - each refund that reached `refunded`: `order:refunded`, then the credit
 //!   note;
-//! - any change to the order: `order:updated`.
+//! - any change to the order: `order:updated`;
+//! - a paid payment's storefront fee: recorded in the master ledger (and on
+//!   a pasted key taken from the wallet), the refunded share given back
+//!   (ADR COM-015, [`super::fee`]).
 //!
 //! WeldBooks failures never undo a payment: the domain keeps the message on
 //! the order (`metadata.invoiceError`) and the invoice route runs it again.
@@ -72,11 +75,22 @@ impl Settle<'_> {
     }
 }
 
-/// Effects of a read-back or webhook.
-pub(crate) async fn settle_after_apply(settle: &Settle<'_>, applied: &Applied) {
+impl Settle<'_> {
+    /// The payment's storefront fee: `false` when it should be tried again.
+    async fn fee(&self, payment_id: &str) -> bool {
+        super::fee::settle(self.config, self.db, self.workspace_id, payment_id).await
+    }
+}
+
+/// Effects of a read-back or webhook. `false` when the payment's storefront
+/// fee couldn't be settled yet: the webhook asks Mollie to call again.
+pub(crate) async fn settle_after_apply(settle: &Settle<'_>, applied: &Applied) -> bool {
+    // Every read of a paid payment, so a fee a failure left behind is
+    // settled by the next one.
+    let fee_settled = applied.status != "paid" || settle.fee(&applied.payment_id).await;
     let changed = applied.order_changed || applied.status_changed;
     if !changed && !applied.newly_paid && applied.refunds_completed.is_empty() {
-        return;
+        return fee_settled;
     }
     let order_id = applied.order_id.as_str();
     let data = settle.order_data(order_id).await;
@@ -95,6 +109,7 @@ pub(crate) async fn settle_after_apply(settle: &Settle<'_>, applied: &Applied) {
         let data = settle.order_data(order_id).await;
         settle.publish(ORDER_UPDATED, order_id, &data);
     }
+    fee_settled
 }
 
 /// Effects of a refund made by staff.
@@ -107,6 +122,10 @@ pub(crate) async fn settle_refund(settle: &Settle<'_>, made: &Refunded) {
         refunded["refundId"] = json!(refund_id);
         settle.publish(ORDER_REFUNDED, order_id, &refunded);
         settle.credit(refund_id).await;
+        if let Some(payment_id) = made.refund["paymentId"].as_str() {
+            // A failure is settled by the payment's next read.
+            settle.fee(payment_id).await;
+        }
     }
     let data = settle.order_data(order_id).await;
     settle.publish(ORDER_UPDATED, order_id, &data);

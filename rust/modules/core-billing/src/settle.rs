@@ -485,6 +485,9 @@ async fn paid(
             clear_past_due_on(tx, workspace_id, &row.id).await?;
             Ok(Settled::AddonPaid)
         }
+        // Mollie collected these fees as application fees: the row is
+        // written paid and never sent to Mollie (`crate::storefront_fees`).
+        Purpose::StorefrontFees => Ok(Settled::Ignored("storefront fees are paid already")),
     }
 }
 
@@ -781,7 +784,7 @@ async fn try_issue_invoice(state: &BillingState, row: &ChargeRow) -> BillingResu
         Purpose::Checkout => "subscription_create",
         Purpose::Renewal => "subscription_cycle",
         Purpose::Change | Purpose::Addon => "subscription_update",
-        Purpose::PayLink | Purpose::Credits => "manual",
+        Purpose::PayLink | Purpose::Credits | Purpose::StorefrontFees => "manual",
         Purpose::Mandate => "setup",
     };
     mirror_invoice(

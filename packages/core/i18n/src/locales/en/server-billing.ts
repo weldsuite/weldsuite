@@ -17,4 +17,9 @@ export const serverStrings = {
     upgrade: 'Upgrade to {plan} ({seats} seats), rest of the period',
   },
   invoiceNote: 'Paid through Mollie ({payment}). Workspace: {workspace}.',
+  /** The monthly invoice of the storefront fees Mollie collected (ADR COM-015). */
+  storefrontFees: {
+    line: 'Storefront transaction fees',
+    lineLessReturned: 'Storefront transaction fees, less {returned} given back on refunds',
+  },
 };

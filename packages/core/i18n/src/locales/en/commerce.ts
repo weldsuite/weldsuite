@@ -1103,6 +1103,19 @@ export const commerce = {
       keyInvalid: 'Mollie did not accept this API key. Check that you copied the whole key.',
       testmodeFixed: 'The test mode of an API key follows the key.',
     },
+    /** WeldSuite's storefront transaction fee (ADR COM-015), shown once the install takes it. */
+    fee: {
+      title: 'Storefront transaction fee',
+      rate: 'Your plan has a {percent}% fee on online store sales, taken on the order total excluding VAT.',
+      none: 'Your plan has no transaction fee on online store sales.',
+      methodApplicationFee: 'Mollie takes the fee from each storefront payment and passes it to WeldSuite. You get one invoice for the fees each month.',
+      methodWallet: 'With an API key, the fee is paid from your workspace tokens when an order is paid. Connect with Mollie to have Mollie take it from the payment instead.',
+      waivedTitle: 'Some fees were waived',
+      waived: '{amount} in fees was waived this month because your workspace had no tokens left. Top up tokens or connect with Mollie.',
+      monthPayments: 'Storefront payments this month',
+      monthFees: 'Fees this month',
+      monthReturned: 'Given back on refunds',
+    },
   },
 
   /** Phase 6: the buyers and the approval threshold of a CRM company. */

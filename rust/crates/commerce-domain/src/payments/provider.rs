@@ -4,7 +4,8 @@
 
 use serde_json::Value;
 use weldsuite_mollie::{
-    Mollie, MollieError, Money, NewPayment, Payment, PaymentStatus, Refund, Sequence,
+    ApplicationFee, Mollie, MollieError, Money, NewPayment, Payment, PaymentStatus, Refund,
+    Sequence,
 };
 use weldsuite_ports::{BoxFuture, OutboundHttp};
 
@@ -54,6 +55,17 @@ pub struct PaymentRequest<'a> {
     /// Makes a retried request create the payment once.
     pub idempotency_key: &'a str,
     pub locale: Option<String>,
+    /// WeldSuite's storefront fee, taken by the provider from the payment
+    /// (Mollie Connect's application fee, ADR COM-015).
+    pub platform_fee: Option<PlatformFee>,
+}
+
+/// A fee the platform takes from a payment at the provider.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlatformFee {
+    /// In the payment's currency's cents.
+    pub amount_cents: i64,
+    pub description: String,
 }
 
 /// A payment as the provider reports it.
@@ -160,6 +172,10 @@ impl PaymentProvider for MollieProvider<'_> {
                 sequence: Sequence::OneOff,
                 methods: Vec::new(),
                 locale: request.locale.clone(),
+                application_fee: request.platform_fee.as_ref().map(|fee| ApplicationFee {
+                    amount: Money::from_cents(request.currency, fee.amount_cents),
+                    description: fee.description.clone(),
+                }),
             };
             let payment = self
                 .mollie

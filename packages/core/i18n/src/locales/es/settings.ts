@@ -3205,6 +3205,8 @@ export const settings = {
       seatsUnlimited: 'Usuarios ilimitados',
       seatsCustom: 'Límite de puestos personalizado',
       allAppsIncluded: 'Todas las aplicaciones incluidas (los números de teléfono y las llamadas se facturan aparte)',
+      storefrontFee: 'Comisión del {percent} % por transacción en las ventas de la tienda online',
+      storefrontFeeNone: 'Sin comisión por transacción en las ventas de la tienda online',
     },
   },
   fieldMappingFields: {

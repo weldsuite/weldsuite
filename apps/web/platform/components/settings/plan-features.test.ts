@@ -7,9 +7,11 @@ import {
   formatPlanFeatures,
   planCardFeatures,
   planSeatCell,
+  planStorefrontFeeLine,
   planSeatLimit,
   planSeatLine,
   resolvePlanKey,
+  withStorefrontFeeLine,
 } from './plan-features';
 
 describe('formatPlanFeatures', () => {
@@ -41,6 +43,8 @@ const copy = {
   seatsUnlimited: 'Unlimited users',
   seatsCustom: 'Custom seat limit',
   allAppsIncluded: 'All apps included (calls billed separately)',
+  storefrontFee: '{percent}% transaction fee on online store sales',
+  storefrontFeeNone: 'No transaction fee on online store sales',
 };
 
 describe('planSeatLimit / planSeatLine', () => {
@@ -74,6 +78,33 @@ describe('planCardFeatures', () => {
     const business = planCardFeatures({ slug: 'business', name: 'Business', maxMembers: 10 }, copy);
     expect(business[0]).toBe('Up to 10 users');
     expect(business).not.toContain(copy.allAppsIncluded);
+  });
+
+  it('adds the storefront fee once the plans page sends one', () => {
+    const shadow = planCardFeatures({ slug: 'business', name: 'Business', maxMembers: 10, storefrontFeeBasisPoints: null }, copy);
+    expect(shadow.some((line) => line.includes('transaction fee'))).toBe(false);
+    const live = planCardFeatures({ slug: 'business', name: 'Business', maxMembers: 10, storefrontFeeBasisPoints: 150 }, copy);
+    expect(live[1]).toBe('1.5% transaction fee on online store sales');
+  });
+});
+
+describe('planStorefrontFeeLine', () => {
+  it('formats the rate for the locale and says when there is none', () => {
+    expect(planStorefrontFeeLine({ storefrontFeeBasisPoints: 150 }, copy, 'nl-NL')).toBe('1,5% transaction fee on online store sales');
+    expect(planStorefrontFeeLine({ storefrontFeeBasisPoints: 200 }, copy)).toBe('2% transaction fee on online store sales');
+    expect(planStorefrontFeeLine({ storefrontFeeBasisPoints: 0 }, copy)).toBe(copy.storefrontFeeNone);
+    expect(planStorefrontFeeLine({}, copy)).toBeNull();
+  });
+
+  it('adds the line after the listed features, and nothing without a rate', () => {
+    const listed = ['Email', 'Calendar'];
+    expect(withStorefrontFeeLine(listed, { storefrontFeeBasisPoints: 50 }, copy, 'en-US')).toEqual([
+      'Email',
+      'Calendar',
+      '0.5% transaction fee on online store sales',
+    ]);
+    expect(withStorefrontFeeLine(listed, { storefrontFeeBasisPoints: null }, copy)).toEqual(listed);
+    expect(listed).toEqual(['Email', 'Calendar']);
   });
 });
 

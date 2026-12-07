@@ -1097,6 +1097,18 @@ export const commerce = {
       keyInvalid: 'Mollie accepteerde deze API-sleutel niet. Controleer of je de hele sleutel hebt gekopieerd.',
       testmodeFixed: 'De testmodus van een API-sleutel volgt de sleutel.',
     },
+    fee: {
+      title: 'Transactiekosten webwinkel',
+      rate: 'Je abonnement heeft {percent}% transactiekosten op verkopen in je webwinkel, over het ordertotaal zonder btw.',
+      none: 'Je abonnement heeft geen transactiekosten op verkopen in je webwinkel.',
+      methodApplicationFee: 'Mollie houdt de kosten in op elke betaling in je webwinkel en draagt ze af aan WeldSuite. Je krijgt elke maand één factuur voor de kosten.',
+      methodWallet: 'Met een API-sleutel worden de kosten uit de tokens van je werkruimte betaald zodra een bestelling betaald is. Koppel met Mollie om ze in plaats daarvan door Mollie te laten inhouden.',
+      waivedTitle: 'Een deel van de kosten is kwijtgescholden',
+      waived: 'Deze maand is {amount} aan kosten kwijtgescholden, omdat je werkruimte geen tokens meer had. Koop tokens bij of koppel met Mollie.',
+      monthPayments: 'Webwinkelbetalingen deze maand',
+      monthFees: 'Kosten deze maand',
+      monthReturned: 'Teruggegeven bij terugbetalingen',
+    },
   },
 
   /** Fase 6: de kopers en de goedkeuringsgrens van een CRM-bedrijf. */

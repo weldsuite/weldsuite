@@ -19,4 +19,8 @@ export const serverStrings = {
     upgrade: 'Cambio a {plan} ({seats} puestos), resto del período',
   },
   invoiceNote: 'Pagado con Mollie ({payment}). Espacio de trabajo: {workspace}.',
+  storefrontFees: {
+    line: 'Comisiones por transacción de la tienda online',
+    lineLessReturned: 'Comisiones por transacción de la tienda online, menos {returned} devueltos por reembolsos',
+  },
 };

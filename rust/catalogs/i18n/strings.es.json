@@ -10,6 +10,8 @@
   "billing.plan.seats.other": "{count} puestos",
   "billing.proration.seatChange": "{plan}: de {from} a {to} puestos, resto del período",
   "billing.proration.upgrade": "Cambio a {plan} ({seats} puestos), resto del período",
+  "billing.storefrontFees.line": "Comisiones por transacción de la tienda online",
+  "billing.storefrontFees.lineLessReturned": "Comisiones por transacción de la tienda online, menos {returned} devueltos por reembolsos",
   "books.currency.BRL": "Real brasileño",
   "books.currency.INR": "Rupia india",
   "books.delivery.openInvoices": "Facturas abiertas:",

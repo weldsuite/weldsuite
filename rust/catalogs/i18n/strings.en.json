@@ -10,6 +10,8 @@
   "billing.plan.seats.other": "{count} seats",
   "billing.proration.seatChange": "{plan}: {from} to {to} seats, rest of the period",
   "billing.proration.upgrade": "Upgrade to {plan} ({seats} seats), rest of the period",
+  "billing.storefrontFees.line": "Storefront transaction fees",
+  "billing.storefrontFees.lineLessReturned": "Storefront transaction fees, less {returned} given back on refunds",
   "books.currency.BRL": "Brazilian Real",
   "books.currency.INR": "Indian Rupee",
   "books.delivery.openInvoices": "Open invoices:",

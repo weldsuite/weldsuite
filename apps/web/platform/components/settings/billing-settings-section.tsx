@@ -1013,7 +1013,7 @@ function PlanPricingCard({
 }>) {
   const t = useTranslations();
   const { t: i18n } = useI18n();
-  const features = planCardFeatures(plan, i18n.settings.billingComparison.planCard);
+  const features = planCardFeatures(plan, i18n.settings.billingComparison.planCard, getIntlLocale(getLocale()));
   let priceSubtitle: string;
   // Free has no price and so no billing period: keep the line's height only.
   if (isFreePlan(plan)) priceSubtitle = ' ';

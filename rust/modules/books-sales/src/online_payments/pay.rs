@@ -307,6 +307,7 @@ pub(crate) async fn start(
         sequence: Sequence::OneOff,
         methods,
         locale: None,
+        application_fee: None,
     };
     // Concurrent requests for the same balance and attempt share Mollie's
     // idempotency key, so they make one payment.

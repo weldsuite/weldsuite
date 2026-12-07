@@ -16,6 +16,7 @@ pub mod billing_payments;
 pub mod bound_publishable_keys;
 pub mod bound_sending_policies;
 pub mod commerce_connection_registry;
+pub mod commerce_platform_fees;
 pub mod credit_packages;
 pub mod credit_transactions;
 pub mod database_pool;
@@ -121,6 +122,7 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<commerce_connection_registry::Entity>(
             &commerce_connection_registry::DDL,
         ),
+        crate::snapshot::table::<commerce_platform_fees::Entity>(&commerce_platform_fees::DDL),
         crate::snapshot::table::<credit_packages::Entity>(&credit_packages::DDL),
         crate::snapshot::table::<credit_transactions::Entity>(&credit_transactions::DDL),
         crate::snapshot::table::<database_pool::Entity>(&database_pool::DDL),
@@ -267,6 +269,9 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
         }
         "commerce_connection_registry" => {
             json(Box::pin(commerce_connection_registry::Entity::find().all(db)).await?)
+        }
+        "commerce_platform_fees" => {
+            json(Box::pin(commerce_platform_fees::Entity::find().all(db)).await?)
         }
         "credit_packages" => json(Box::pin(credit_packages::Entity::find().all(db)).await?),
         "credit_transactions" => json(Box::pin(credit_transactions::Entity::find().all(db)).await?),

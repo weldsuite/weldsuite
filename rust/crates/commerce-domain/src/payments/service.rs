@@ -25,7 +25,8 @@ use weldsuite_kit::generate_id;
 use weldsuite_schema::tenant::{commerce_payments, commerce_refunds, orders as order_rows};
 
 use super::connection::{self, with_provider};
-use super::provider::{PaymentRequest, ProviderPayment, ProviderRefund};
+use super::fee::{self, FeeFacts, FeeRule};
+use super::provider::{PaymentRequest, PlatformFee, ProviderPayment, ProviderRefund};
 use super::{Env, Error, cents, is_open, payment_row, refund_row, text};
 use crate::db;
 use crate::money::{self, Cents};
@@ -206,10 +207,13 @@ pub struct NewOrderPayment<'a> {
     /// `<public_url>/webhooks/commerce/mollie/<connection id>`.
     pub public_url: &'a str,
     pub locale: Option<&'a str>,
+    /// WeldSuite's storefront fee (ADR COM-015): the plan's rate and whether
+    /// it is live; `None` when the install runs it off.
+    pub fee: Option<FeeRule>,
 }
 
 /// An order's columns a new payment looks at: number, currency, total,
-/// status, payment status, approval status.
+/// status, payment status, approval status, source, VAT.
 type PayableOrder = (
     String,
     Option<String>,
@@ -217,11 +221,23 @@ type PayableOrder = (
     String,
     Option<String>,
     Option<String>,
+    Option<String>,
+    Option<BigDecimal>,
 );
 
+/// What a new payment needs to know of its order.
+struct Payable {
+    number: String,
+    currency: String,
+    outstanding: Cents,
+    total: Cents,
+    tax: Cents,
+    source: Option<String>,
+}
+
 /// The order's payment state for a new payment: its number, currency, what
-/// is outstanding.
-async fn payable(db: &PgPool, order_id: &str) -> Result<(String, String, Cents), Error> {
+/// is outstanding, and what its fee is taken on.
+async fn payable(db: &PgPool, order_id: &str) -> Result<Payable, Error> {
     let orm = orm(db);
     let order: Option<PayableOrder> = order_rows::Entity::find_by_id(order_id)
         .filter(order_rows::Column::DeletedAt.is_null())
@@ -233,11 +249,14 @@ async fn payable(db: &PgPool, order_id: &str) -> Result<(String, String, Cents),
             order_rows::Column::Status,
             order_rows::Column::PaymentStatus,
             order_rows::Column::ApprovalStatus,
+            order_rows::Column::Source,
+            order_rows::Column::TaxTotal,
         ])
         .into_tuple()
         .one(&orm)
         .await?;
-    let Some((number, currency, total, status, payment_status, approval)) = order else {
+    let Some((number, currency, total, status, payment_status, approval, source, tax)) = order
+    else {
         return Err(Error::NotFound {
             resource: "Order",
             id: order_id.to_owned(),
@@ -264,7 +283,14 @@ async fn payable(db: &PgPool, order_id: &str) -> Result<(String, String, Cents),
     if outstanding <= 0 {
         return Err(Error::AlreadyPaid);
     }
-    Ok((number, currency, outstanding))
+    Ok(Payable {
+        number,
+        currency,
+        outstanding,
+        total: db::cents(&total),
+        tax: db::cents_or_zero(tax.as_ref()),
+        source,
+    })
 }
 
 fn mollie_status(status: &str) -> &str {
@@ -289,7 +315,14 @@ fn mollie_status(status: &str) -> &str {
     reason = "reuse, the provider call, then the row and the order"
 )]
 pub async fn create_for_order(env: &Env<'_>, new: &NewOrderPayment<'_>) -> Result<Value, Error> {
-    let (number, currency, outstanding) = payable(env.db, new.order_id).await?;
+    let Payable {
+        number,
+        currency,
+        outstanding,
+        total,
+        tax,
+        source,
+    } = payable(env.db, new.order_id).await?;
     let orm = orm(env.db);
     let reusable = commerce_payments::Entity::find()
         .filter(commerce_payments::Column::OrderId.eq(new.order_id))
@@ -334,6 +367,18 @@ pub async fn create_for_order(env: &Env<'_>, new: &NewOrderPayment<'_>) -> Resul
     let description = format!("Order {number}");
     let amount_cents = i64::try_from(outstanding)
         .map_err(|_| Error::Provider("The amount is too large".to_owned()))?;
+    let platform_fee = fee::decide(
+        new.fee,
+        &FeeFacts {
+            source: source.as_deref(),
+            currency: &currency,
+            payment: amount_cents,
+            order_total: i64::try_from(total).unwrap_or(i64::MAX),
+            order_tax: i64::try_from(tax).unwrap_or(0),
+            oauth: active.auth_method == "oauth",
+            testmode: active.testmode,
+        },
+    );
     let request = PaymentRequest {
         amount_cents,
         currency: &currency,
@@ -343,6 +388,12 @@ pub async fn create_for_order(env: &Env<'_>, new: &NewOrderPayment<'_>) -> Resul
         metadata: json!({ "orderId": new.order_id, "workspace": new.workspace_id }),
         idempotency_key: &key,
         locale: new.locale.map(str::to_owned),
+        platform_fee: platform_fee
+            .filter(|fee| fee.application_fee)
+            .map(|fee| PlatformFee {
+                amount_cents: fee.minor,
+                description: format!("WeldSuite storefront fee, order {number}"),
+            }),
     };
     let created = with_provider!(env, |provider| provider.create_payment(&request));
 
@@ -363,6 +414,8 @@ pub async fn create_for_order(env: &Env<'_>, new: &NewOrderPayment<'_>) -> Resul
         provider_data: Set(Some(created.raw.clone())),
         idempotency_key: Set(Some(key.clone())),
         expires_at: Set(utc_time(created.expires_at.as_deref())?),
+        platform_fee_minor: Set(platform_fee.map(|fee| fee.minor)),
+        platform_fee_status: Set(platform_fee.map(|fee| fee.status.to_owned())),
         ..Default::default()
     };
     // Any unique index (the provider's id, the idempotency key) turns a
@@ -396,6 +449,8 @@ pub struct Applied {
     pub payment_id: String,
     /// The payment turned paid and the order with it (once).
     pub newly_paid: bool,
+    /// The payment's status as read (`paid`, `open`, …).
+    pub status: String,
     /// The payment's status moved.
     pub status_changed: bool,
     /// Refunds that just reached `refunded`.
@@ -520,6 +575,7 @@ pub async fn apply(
     .update(&db::on(conn))
     .await?;
     applied.status_changed = status != old_status;
+    status.clone_into(&mut applied.status);
 
     sync_refunds(
         &mut *conn,

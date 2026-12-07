@@ -60,6 +60,7 @@ mod seats;
 pub mod settings;
 pub mod settle;
 mod store;
+mod storefront_fees;
 pub mod top_up;
 mod usage;
 pub mod vat;

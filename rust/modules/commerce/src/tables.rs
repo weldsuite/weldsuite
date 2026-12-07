@@ -508,7 +508,10 @@ pub(crate) const COMMERCE_PAYMENTS: Table = Table {
         Column { prop: "canceledAt", name: "canceled_at", kind: Kind::Date, default_fn: false },
         Column { prop: "expiredAt", name: "expired_at", kind: Kind::Date, default_fn: false },
     ],
-    entity_only: &[],
+    entity_only: &[
+        Column { prop: "platformFeeMinor", name: "platform_fee_minor", kind: Kind::Number, default_fn: false },
+        Column { prop: "platformFeeStatus", name: "platform_fee_status", kind: Kind::Text, default_fn: false },
+    ],
 };
 
 /// `commerceRefunds` (`commerce_refunds`).

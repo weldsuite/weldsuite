@@ -476,6 +476,14 @@ config:
     # comma-separated list of meter keys (emails,sign_requests). Load the
     # plans' meters (scripts/pricing/2026-12-eu-meters.sql) first.
     metersEnforce: ""
+    # STOREFRONT_FEE (ADR COM-015): WeldSuite's transaction fee on storefront
+    # payments, the plan's storefrontFeeBasisPoints of the order excluding
+    # VAT. shadow records on each paid payment what the fee would have been
+    # and takes nothing; live sends it to Mollie as an application fee (Mollie
+    # Connect shops) or takes it from the wallet (shops on a pasted API key),
+    # bills the application fees monthly and shows the fee in the platform;
+    # off records nothing. Update the merchant terms before going live.
+    storefrontFee: shadow
   # The identity provider's management API (Zitadel, ADR SEC-012):
   # onboarding creates a workspace's organization through it, the team
   # routes change members, and the identity-sync cron reads its changes.

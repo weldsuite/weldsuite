@@ -3311,6 +3311,8 @@ export const settings = {
         seatsUnlimited: 'Unlimited users',
         seatsCustom: 'Custom seat limit',
         allAppsIncluded: 'All apps included (phone numbers and calls are billed separately)',
+        storefrontFee: '{percent}% transaction fee on online store sales',
+        storefrontFeeNone: 'No transaction fee on online store sales',
       },
     },
 

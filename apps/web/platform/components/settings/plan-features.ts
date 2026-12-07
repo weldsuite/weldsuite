@@ -42,12 +42,50 @@ export function planSeatLimit(plan: Pick<Billing.BillingPlan, 'slug' | 'maxMembe
   return { kind: 'upTo', count: max };
 }
 
-export interface PlanCardCopy {
+export interface PlanCardCopy extends StorefrontFeeCopy {
   seatsOne: string;
   seatsUpTo: string;
   seatsUnlimited: string;
   seatsCustom: string;
   allAppsIncluded: string;
+}
+
+/** The storefront transaction fee line of a plan card (ADR COM-015). */
+export interface StorefrontFeeCopy {
+  /** `{percent}% transaction fee on online store sales`. */
+  storefrontFee: string;
+  storefrontFeeNone: string;
+}
+
+/** `150` basis points as `1.5` (`1,5` in Dutch): a percentage without the sign. */
+export function basisPointsPercent(basisPoints: number, intlLocale = 'en'): string {
+  return new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 2 }).format(basisPoints / 100);
+}
+
+/**
+ * The plan's storefront transaction fee line, or `null` while the install
+ * doesn't take the fee (the plans page then sends no rate).
+ */
+export function planStorefrontFeeLine(
+  plan: Pick<Billing.BillingPlan, 'storefrontFeeBasisPoints'>,
+  copy: StorefrontFeeCopy,
+  intlLocale = 'en',
+): string | null {
+  const basisPoints = plan.storefrontFeeBasisPoints;
+  if (basisPoints == null) return null;
+  if (basisPoints <= 0) return copy.storefrontFeeNone;
+  return fillTemplate(copy.storefrontFee, { percent: basisPointsPercent(basisPoints, intlLocale) });
+}
+
+/** A plan's listed features, with its storefront fee line after them when it has one. */
+export function withStorefrontFeeLine(
+  listed: readonly string[],
+  plan: Pick<Billing.BillingPlan, 'storefrontFeeBasisPoints'>,
+  copy: StorefrontFeeCopy,
+  intlLocale = 'en',
+): string[] {
+  const fee = planStorefrontFeeLine(plan, copy, intlLocale);
+  return fee ? [...listed, fee] : [...listed];
 }
 
 /** The seat line on a plan card, e.g. "1 user" or "Up to 10 users". */
@@ -68,14 +106,18 @@ export function planSeatLine(plan: Pick<Billing.BillingPlan, 'slug' | 'maxMember
 /**
  * The feature lines of a plan card: the derived seat line first, then (Free
  * only, the others say it in their description) what the plan includes of the
- * apps, then the curated list.
+ * apps, then the storefront fee once the install takes it, then the curated
+ * list.
  */
 export function planCardFeatures(
-  plan: Pick<Billing.BillingPlan, 'slug' | 'name' | 'maxMembers'>,
+  plan: Pick<Billing.BillingPlan, 'slug' | 'name' | 'maxMembers' | 'storefrontFeeBasisPoints'>,
   copy: PlanCardCopy,
+  intlLocale = 'en',
 ): string[] {
   const lines = [planSeatLine(plan, copy)];
   if (resolvePlanKey(plan, PLAN_FEATURE_SLUGS) === 'free') lines.push(copy.allAppsIncluded);
+  const fee = planStorefrontFeeLine(plan, copy, intlLocale);
+  if (fee) lines.push(fee);
   return [...lines, ...formatPlanFeatures(plan)];
 }
 

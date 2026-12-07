@@ -121,7 +121,10 @@ async fn webhook(
                 workspace_id: &tenant.workspace_id,
                 user_id: "system",
             };
-            settle_after_apply(&settle, &applied).await;
+            if !settle_after_apply(&settle, &applied).await {
+                // Mollie calls again: the storefront fee is settled then.
+                return status(StatusCode::INTERNAL_SERVER_ERROR);
+            }
         }
         Err(error) => {
             tracing::error!(%error, payment = payment_id, "[commerce] webhook: the payment could not be read back");

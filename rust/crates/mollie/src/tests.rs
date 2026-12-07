@@ -105,6 +105,7 @@ async fn creates_a_one_off_payment_with_the_amount_urls_and_metadata() {
         sequence: Sequence::OneOff,
         methods: Vec::new(),
         locale: None,
+        application_fee: None,
     };
     let created = mollie
         .create(&http, &payment, "ctp_1")
@@ -155,6 +156,7 @@ fn first_and_recurring_payments_name_the_customer_and_mandate() {
         },
         methods: vec!["creditcard".to_owned()],
         locale: Some("nl_NL".to_owned()),
+        application_fee: None,
     };
     let body = first.body();
     assert_eq!(body["sequenceType"], "first");
@@ -162,6 +164,10 @@ fn first_and_recurring_payments_name_the_customer_and_mandate() {
     assert_eq!(body["method"], json!(["creditcard"]));
     assert_eq!(body["locale"], "nl_NL");
     assert!(body.get("mandateId").is_none());
+    assert!(
+        body.get("applicationFee").is_none(),
+        "no fee unless one is set"
+    );
 
     let recurring = NewPayment {
         redirect_url: None,
@@ -407,6 +413,10 @@ async fn an_oauth_client_sends_its_profile_and_test_mode() {
         sequence: Sequence::OneOff,
         methods: Vec::new(),
         locale: None,
+        application_fee: Some(ApplicationFee {
+            amount: Money::from_cents("EUR", 10),
+            description: "WeldSuite storefront fee, order WC-1".to_owned(),
+        }),
     };
     mollie
         .create(&http, &payment, "ord_1-1")
@@ -421,6 +431,13 @@ async fn an_oauth_client_sends_its_profile_and_test_mode() {
     let create = body_of(&requests[0]);
     assert_eq!(create["profileId"], "pfl_abc");
     assert_eq!(create["testmode"], true);
+    assert_eq!(
+        create["applicationFee"],
+        json!({
+            "amount": { "currency": "EUR", "value": "0.10" },
+            "description": "WeldSuite storefront fee, order WC-1"
+        })
+    );
     assert_eq!(
         requests[1].url,
         "https://api.mollie.com/v2/payments/tr_a?testmode=true"

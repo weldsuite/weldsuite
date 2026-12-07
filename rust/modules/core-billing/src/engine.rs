@@ -163,6 +163,7 @@ pub(crate) async fn first_payment(
         },
         methods,
         locale: checkout_locale(language),
+        application_fee: None,
     };
     let created = state
         .mollie
@@ -225,6 +226,7 @@ pub(crate) async fn recurring_payment_with(
         },
         methods: Vec::new(),
         locale: None,
+        application_fee: None,
     };
     let created = state.mollie.create(http, &payment, &row.id).await?;
     if let Err(error) = ChargeRow::set_payment(master, &row.id, &created.id).await {
