@@ -4,8 +4,8 @@
 *
 
 # The pnpm workspace, for the platform SPA, the sign and forms portals, the
-# admin console, the storefront renderer, the pay portal, the help site and
-# the helpdesk widget.
+# admin console, the storefront renderer, the pay portal, WeldBound's portal,
+# the help site and the helpdesk widget.
 !package.json
 !pnpm-lock.yaml
 !pnpm-workspace.yaml
@@ -19,6 +19,7 @@
 !apps/web/storefront
 !apps/web/pay-portal
 !apps/web/present-portal
+!apps/web/bound-portal
 !apps/web/docs
 !apps/web/helpdesk-widget
 # The collab-rooms service, which bundles the room classes of

@@ -14,6 +14,14 @@ A history of notable changes to the WeldSuite External API. The API is served un
 
 The current stable version. All endpoints live under `https://api.weldsuite.eu/v1`.
 
+### 2026-12-06: WeldBound
+
+- **New resources**, the [WeldBound overview](/weldbound), [Contacts](/bound-contacts) and [Campaigns](/bound-campaigns): `GET /v1/bound/topics`, `POST /v1/bound/contacts` (subscribe, with the consent text and double opt-in by default), `GET /v1/bound/contacts/:email`, `POST /v1/bound/contacts/:email/unsubscribe`, `GET /v1/bound/campaigns`, `GET /v1/bound/campaigns/:id` and `GET /v1/bound/campaigns/:id/report`.
+- **Campaign drafts**, `POST /v1/bound/campaigns` and `PATCH /v1/bound/campaigns/:id` create and change a draft (a paused campaign keeps its subject and content). The MCP server gets the tools `bound_create_campaign_draft` and `bound_update_campaign_draft`.
+- **Scheduling**, `POST /v1/bound/campaigns/:id/schedule` runs the app's checks (`422 CHECKS_FAILED` with the report when one fails) and schedules the draft now or at `scheduledAt`.
+- **New scopes**, `bound_settings:read`, `bound_contacts:read`, `bound_contacts:write`, `bound_campaigns:read` and `bound_campaigns:write`, and `bound_campaigns:send`, which is named only: neither `*` nor `bound_campaigns:*` grants it, and a personal key also needs its owner to be allowed to send campaigns in the app.
+- **No send tool in MCP.** The MCP server reads campaigns and creates drafts; it has no tool that schedules or sends one.
+
 ### 2026-11-26: Search by words, in any case
 
 - **`search` on lists matches words.** Every word of `search` has to appear somewhere in the fields the list searches, in any case and any order. `search=password reset` now finds "Resetting your password", and `search=acme` finds "Acme Industries". Until now the whole text had to appear exactly as typed, capitals included.

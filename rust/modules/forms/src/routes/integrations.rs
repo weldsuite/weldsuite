@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! GET    /forms/:id/integrations                          the form's integrations
-//! POST   /forms/:id/integrations                          add one (crm | desk | flow)
+//! POST   /forms/:id/integrations                          add one (crm | desk | flow | bound)
 //! PATCH  /forms/:id/integrations/:integrationId           switch it on or off, or change its settings
 //! DELETE /forms/:id/integrations/:integrationId           remove it (earlier runs stay on their responses)
 //! POST   /forms/:id/integrations/:integrationId/test      a dry run against the latest completed response
@@ -36,7 +36,7 @@ use crate::FormsState;
 use crate::access::Need;
 use crate::common::{answer, text};
 use crate::input;
-use crate::integration_config::{read_crm, read_desk, read_flow};
+use crate::integration_config::{read_bound, read_crm, read_desk, read_flow};
 use crate::integration_test::test_integration;
 use crate::integrations::{
     create_integration, delete_integration, get_integration, list_integrations,
@@ -83,7 +83,7 @@ struct NewIntegration {
 }
 
 fn new_integration(issues: &mut Issues, b: &Map<String, Value>) -> Option<NewIntegration> {
-    const KINDS: &[&str] = &["crm", "desk", "flow"];
+    const KINDS: &[&str] = &["crm", "desk", "flow", "bound"];
     let Some(kind) = b
         .get("kind")
         .and_then(Value::as_str)
@@ -106,6 +106,9 @@ fn new_integration(issues: &mut Issues, b: &Map<String, Value>) -> Option<NewInt
             }
             "desk" => {
                 read_desk(issues, config);
+            }
+            "bound" => {
+                read_bound(issues, config);
             }
             _ => {
                 read_flow(issues, config);

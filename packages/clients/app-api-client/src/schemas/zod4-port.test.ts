@@ -27,6 +27,7 @@ import * as m_connect_integrations_responses from './connect-integrations-respon
 import * as m_credits from './credits';
 import * as m_custom_fields from './custom-fields';
 import * as m_custom_objects from './custom-objects';
+import * as m_bound from './bound';
 import * as m_dashboard from './dashboard';
 import * as m_desk_knowledge from './desk-knowledge';
 import * as m_desk_portal from './desk-portal';
@@ -40,7 +41,6 @@ import * as m_host_responses from './host-responses';
 import * as m_inventory_ledger from './inventory-ledger';
 import * as m_legal_entities from './legal-entities';
 import * as m_mail_accounts from './mail-accounts';
-import * as m_mail_campaigns from './mail-campaigns';
 import * as m_mail_domains from './mail-domains';
 import * as m_mail_drafts from './mail-drafts';
 import * as m_mail_groups from './mail-groups';
@@ -128,6 +128,7 @@ const modules: Record<string, Record<string, unknown>> = {
   'credits': m_credits,
   'custom-fields': m_custom_fields,
   'custom-objects': m_custom_objects,
+  'bound': m_bound,
   'dashboard': m_dashboard,
   'desk-knowledge': m_desk_knowledge,
   'desk-portal': m_desk_portal,
@@ -141,7 +142,6 @@ const modules: Record<string, Record<string, unknown>> = {
   'inventory-ledger': m_inventory_ledger,
   'legal-entities': m_legal_entities,
   'mail-accounts': m_mail_accounts,
-  'mail-campaigns': m_mail_campaigns,
   'mail-domains': m_mail_domains,
   'mail-drafts': m_mail_drafts,
   'mail-groups': m_mail_groups,

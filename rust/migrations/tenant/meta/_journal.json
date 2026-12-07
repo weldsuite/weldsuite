@@ -1982,6 +1982,13 @@
       "when": 1796570906956,
       "tag": "0282_didww_number_registration",
       "breakpoints": true
+    },
+    {
+      "idx": 283,
+      "version": "7",
+      "when": 1796602334955,
+      "tag": "0283_weldbound",
+      "breakpoints": true
     }
   ]
 }

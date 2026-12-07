@@ -11,10 +11,20 @@
 //! | recipient hard-bounced or complained in this pool recently | `550 5.1.1 recipient suppressed` | `E_RECIPIENT_SUPPRESSED` |
 //! | no DKIM key covers the sender's domain for this pool | `550 5.7.1 sender domain not authorised` | `E_SENDER_NOT_VERIFIED` |
 //! | the database cannot be reached | `451 4.3.0` | a plain failure, retried |
+//! | `X-WeldSuite-Tag` is not `[A-Za-z0-9._:-]{1,200}`, or is there twice | `550 5.6.0` | a plain failure |
 //!
-//! `250` only after the message and its recipients are committed. The MSA
-//! fixes what RFC 6409 §8 lets it: `Bcc` is removed, a missing `Date` or
-//! `Message-ID` is added.
+//! `250` only after the message and its recipients are committed; the reply
+//! text is `2.0.0 queued as <message id>` (the MTA's message id: `m` and 26
+//! lower-case base32 characters, the token after `queued as `; one per
+//! submission, shared by its recipients). The MSA fixes what RFC 6409
+//! §8 lets it: `Bcc` is removed, a missing `Date` or `Message-ID` is added.
+//!
+//! **The tag.** A submission may carry one `X-WeldSuite-Tag` header
+//! ([`TAG_HEADER`]); `WeldBound` sets `bound.<workspace id>.<send id>`. It is
+//! taken off the message here, so it is neither stored in the body nor
+//! delivered, kept on each recipient row, and written as `payload.tag` on
+//! every delivery event of the recipient ([`crate::events`]). No header, no
+//! tag: nothing changes.
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -49,6 +59,49 @@ fn unavailable() -> Reply {
 
 fn sender_refused() -> Reply {
     Reply::new(550, "5.7.1 sender domain not authorised for this pool")
+}
+
+/// The header a submission tags its message with.
+pub const TAG_HEADER: &str = "X-WeldSuite-Tag";
+
+/// The longest tag.
+const MAX_TAG: usize = 200;
+
+/// Whether `tag` is 1 to 200 characters of `A-Z a-z 0-9 . _ : -`.
+pub fn valid_tag(tag: &str) -> bool {
+    !tag.is_empty()
+        && tag.len() <= MAX_TAG
+        && tag
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b':' | b'-'))
+}
+
+/// An `X-WeldSuite-Tag` that is not valid.
+#[derive(Debug, PartialEq, Eq)]
+pub struct InvalidTag;
+
+/// The tag of a message and the message without the header. `Err`: the
+/// header is there twice or its value is not a [`valid_tag`] (the message is
+/// refused). Without the header the message comes back as it is.
+pub fn take_tag(message_bytes: &[u8]) -> Result<(Option<String>, Vec<u8>), InvalidTag> {
+    let (block, body) = message::split(message_bytes);
+    let fields = message::headers(block);
+    let is_tag = |name: &str| name.eq_ignore_ascii_case(TAG_HEADER);
+    let mut tags = fields.iter().filter(|f| is_tag(&f.name));
+    let Some(first) = tags.next() else {
+        return Ok((None, message_bytes.to_vec()));
+    };
+    if tags.next().is_some() || !valid_tag(&first.value) {
+        return Err(InvalidTag);
+    }
+    let tag = first.value.clone();
+    let mut out = Vec::with_capacity(message_bytes.len());
+    for field in fields.iter().filter(|f| !is_tag(&f.name)) {
+        out.extend_from_slice(&field.raw);
+    }
+    out.extend_from_slice(b"\r\n");
+    out.extend_from_slice(body);
+    Ok((Some(tag), out))
 }
 
 impl Submission {
@@ -197,15 +250,22 @@ impl Policy for Submission {
                 Ok(false) => return sender_refused(),
                 Err(reply) => return reply,
             }
-            let body = fix_headers(&transaction.message, &self.hostname);
+            let Ok((tag, message)) = take_tag(&transaction.message) else {
+                return Reply::new(
+                    550,
+                    "5.6.0 X-WeldSuite-Tag must be one header of 1 to 200 characters: letters, digits and . _ : -",
+                );
+            };
+            let body = fix_headers(&message, &self.hostname);
             match self
                 .store
-                .enqueue(
+                .enqueue_tagged(
                     &pool,
                     &transaction.mail_from,
                     &header_from,
                     &body,
                     &transaction.recipients,
+                    tag.as_deref(),
                 )
                 .await
             {
@@ -249,6 +309,65 @@ mod tests {
             None
         );
         assert_eq!(sender("From: undisclosed\r\n\r\n"), None);
+    }
+
+    #[tokio::test]
+    async fn each_pool_authenticates_as_its_own_user() {
+        let store = Store::connect("postgres://mta@localhost/none", 1).expect("lazy store");
+        let keys = crate::crypto::Keys::from_base64("AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=")
+            .expect("keys");
+        let customer = crate::e2e::secret();
+        let marketing = crate::e2e::secret();
+        let submission = Submission {
+            hostname: "mta.test".into(),
+            max_message_bytes: 1024,
+            tls: None,
+            passwords: BTreeMap::from([
+                ("customer".to_owned(), customer.clone()),
+                ("marketing".to_owned(), marketing.clone()),
+            ]),
+            signers: Arc::new(Signers::new(store.clone(), keys)),
+            store,
+        };
+        assert_eq!(
+            submission.authenticate("marketing", &marketing).as_deref(),
+            Some("marketing")
+        );
+        assert_eq!(
+            submission.authenticate("Marketing", &marketing).as_deref(),
+            Some("marketing")
+        );
+        assert_eq!(submission.authenticate("marketing", &customer), None);
+        assert_eq!(submission.authenticate("customer", &marketing), None);
+        assert_eq!(submission.authenticate("system", &marketing), None);
+    }
+
+    #[test]
+    fn takes_the_tag_off_the_message() {
+        let message = b"From: a@acme.eu\r\nx-weldsuite-tag: bound.ws_1.bsnd_9\r\nSubject: s\r\n\r\nX-WeldSuite-Tag: in the body\r\n";
+        let (tag, rest) = take_tag(message).expect("tagged");
+        assert_eq!(tag.as_deref(), Some("bound.ws_1.bsnd_9"));
+        assert_eq!(
+            rest,
+            b"From: a@acme.eu\r\nSubject: s\r\n\r\nX-WeldSuite-Tag: in the body\r\n"
+        );
+
+        let plain = b"From: a@acme.eu\r\n\r\nbody\r\n";
+        assert_eq!(take_tag(plain), Ok((None, plain.to_vec())));
+
+        for bad in [
+            "X-WeldSuite-Tag: \r\n",
+            "X-WeldSuite-Tag: has space\r\n",
+            "X-WeldSuite-Tag: a\r\nX-WeldSuite-Tag: b\r\n",
+        ] {
+            let message = format!("From: a@acme.eu\r\n{bad}\r\nx");
+            assert_eq!(take_tag(message.as_bytes()), Err(InvalidTag), "{bad}");
+        }
+        assert!(valid_tag(&"a".repeat(200)));
+        assert!(!valid_tag(&"a".repeat(201)));
+        assert!(valid_tag("bound.ws_1.bsnd_2:x-y"));
+        assert!(!valid_tag("a@b"));
+        assert!(!valid_tag("caf\u{e9}"));
     }
 
     #[test]

@@ -1,7 +1,7 @@
 /**
  * Integrations tab, laid out as the App Store: a categories column on the
- * left and app cards on the right. WeldCRM, WeldDesk and WeldFlow run on
- * every response; their card opens the settings (field mapping, a test run)
+ * left and app cards on the right. WeldCRM, WeldDesk, WeldFlow and (when it is
+ * installed) WeldBound run on every response; their card opens the settings (field mapping, a test run)
  * in place, with a back arrow. WeldConnect and webhooks, which already have
  * the form response events, open a page that links to them.
  */
@@ -13,12 +13,14 @@ import { Button } from '@weldsuite/ui/components/button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { useInstalledApps } from '@/hooks/use-installed-apps';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
 import { cn } from '@/lib/utils';
 import { useFormIntegrations } from '@/hooks/queries/use-weldforms-results-queries';
 import { FormGate, FormTabFrame } from '../results/form-gate';
 import { AppCardButton, CATEGORY_TITLE, IntegrationHeader, IntegrationLogo, IntegrationStatus } from './app-tile';
+import { BoundCard } from './bound-card';
 import { CrmCard } from './crm-card';
 import { DeskCard } from './desk-card';
 import { FlowCard } from './flow-card';
@@ -28,11 +30,11 @@ const APP_IDS = [...FORM_INTEGRATION_KINDS, 'connect', 'webhooks'] as const;
 type AppId = (typeof APP_IDS)[number];
 
 /** The app each card belongs to, for its logo. */
-const APP_CODES: Record<Exclude<AppId, 'webhooks'>, string> = { crm: 'weldcrm', desk: 'welddesk', flow: 'weldflow', connect: 'weldconnect' };
+const APP_CODES: Record<Exclude<AppId, 'webhooks'>, string> = { crm: 'weldcrm', desk: 'welddesk', flow: 'weldflow', bound: 'weldbound', connect: 'weldconnect' };
 
 /** The App Store's categories the cards fall in, in its order. */
 const CATEGORIES: ReadonlyArray<{ id: 'customers' | 'work' | 'developers'; apps: readonly AppId[] }> = [
-  { id: 'customers', apps: ['crm', 'desk'] },
+  { id: 'customers', apps: ['crm', 'desk', 'bound'] },
   { id: 'work', apps: ['flow', 'connect'] },
   { id: 'developers', apps: ['webhooks'] },
 ];
@@ -56,9 +58,12 @@ function IntegrationsContent({ form }: Readonly<{ form: FormDetail }>) {
   const { t } = useI18n();
   const ti = t.weldformsResults.integrations;
   const query = useFormIntegrations(form.id);
+  // WeldBound's card is offered only where the app is installed; the step skips itself otherwise.
+  const installedApps = useInstalledApps();
+  const boundInstalled = installedApps.data?.some((app) => app.appCode === 'weldbound') ?? false;
   const search = useSearch({ strict: false }) as Record<string, unknown>;
   const navigate = useNavigate();
-  const open = APP_IDS.find((app) => app === search.app) ?? null;
+  const open = APP_IDS.find((app) => app === search.app && (app !== 'bound' || boundInstalled)) ?? null;
 
   const openApp = (app: AppId | null) =>
     void navigate({
@@ -92,6 +97,7 @@ function IntegrationsContent({ form }: Readonly<{ form: FormDetail }>) {
     crm: { name: ti.crm.title, subtitle: ti.crm.creates, description: ti.crm.description },
     desk: { name: ti.desk.title, subtitle: ti.desk.creates, description: ti.desk.description },
     flow: { name: ti.flow.title, subtitle: ti.flow.creates, description: ti.flow.description },
+    bound: { name: ti.bound.title, subtitle: ti.bound.creates, description: ti.bound.description },
     connect: { name: ti.connect.title, subtitle: ti.connect.creates, description: ti.connect.description },
     webhooks: { name: ti.webhooks.title, subtitle: ti.webhooks.creates, description: ti.webhooks.description },
   };
@@ -107,6 +113,7 @@ function IntegrationsContent({ form }: Readonly<{ form: FormDetail }>) {
         {open === 'crm' && <CrmCard key={key} {...props} />}
         {open === 'desk' && <DeskCard key={key} {...props} />}
         {open === 'flow' && <FlowCard key={key} {...props} />}
+        {open === 'bound' && <BoundCard key={key} {...props} />}
       </FormTabFrame>
     );
   }
@@ -154,7 +161,7 @@ function IntegrationsContent({ form }: Readonly<{ form: FormDetail }>) {
                 {categoryLabel[category.id]}
               </h3>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {category.apps.map((app) => (
+                {category.apps.filter((app) => app !== 'bound' || boundInstalled).map((app) => (
                   <AppCardButton
                     key={app}
                     logo={<AppLogo app={app} />}

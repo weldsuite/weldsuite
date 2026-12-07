@@ -16,6 +16,7 @@ secret:
     MTA_API_SECRET: not-a-real-secret
     MTA_SUBMISSION_PASSWORD_SYSTEM: 0123456789abcdef
     MTA_SUBMISSION_PASSWORD_CUSTOMER: fedcba9876543210
+    MTA_SUBMISSION_PASSWORD_MARKETING: 00112233445566778899aabbccddeeff
     ZITADEL_SERVICE_TOKEN: not-a-real-token
     TENANT_SHARDS: '[{"name":"tenants-1","adminUrl":"postgres://tenant:x@tenants-1-rw:5432/tenants","poolerHost":"tenants-1-pooler"}]'
     MISTRAL_API_KEY: not-a-real-key
@@ -111,6 +112,10 @@ networkPolicy:
     - namespaceSelector:
         matchLabels:
           kubernetes.io/metadata.name: traefik
+  boundPortalFrom:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: traefik
   docsFrom:
     - namespaceSelector:
         matchLabels:
@@ -136,6 +141,16 @@ payPortal:
   enabled: true
   ingress:
     enabled: true
+# WeldBound's link domain. BOUND_LINK_KEY is left out of secret.values on
+# purpose: it comes from the generated Secret.
+boundPortal:
+  enabled: true
+  host: links.example.net
+  ingress:
+    enabled: true
+    className: traefik
+    tls:
+      - secretName: weldsuite-bound-tls
 docs:
   enabled: true
   ingress:
@@ -204,6 +219,9 @@ mta:
     - name: system
       hostname: mail1-system.example.org
     - name: customer
+  marketingPool:
+    enabled: true
+    hostname: mail1-marketing.example.org
   submission:
     tls:
       enabled: true

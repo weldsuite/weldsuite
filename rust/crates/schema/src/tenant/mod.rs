@@ -34,6 +34,17 @@ pub mod bank_transactions;
 pub mod bill_items;
 pub mod bills;
 pub mod board_versions;
+pub mod bound_campaigns;
+pub mod bound_consent_events;
+pub mod bound_events;
+pub mod bound_imports;
+pub mod bound_links;
+pub mod bound_sends;
+pub mod bound_settings;
+pub mod bound_subscriptions;
+pub mod bound_suppressions;
+pub mod bound_templates;
+pub mod bound_topics;
 pub mod boxes;
 pub mod brand_kits;
 pub mod calendar_booking_pages;
@@ -585,6 +596,17 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<bill_items::Entity>(&bill_items::DDL),
         crate::snapshot::table::<bills::Entity>(&bills::DDL),
         crate::snapshot::table::<board_versions::Entity>(&board_versions::DDL),
+        crate::snapshot::table::<bound_campaigns::Entity>(&bound_campaigns::DDL),
+        crate::snapshot::table::<bound_consent_events::Entity>(&bound_consent_events::DDL),
+        crate::snapshot::table::<bound_events::Entity>(&bound_events::DDL),
+        crate::snapshot::table::<bound_imports::Entity>(&bound_imports::DDL),
+        crate::snapshot::table::<bound_links::Entity>(&bound_links::DDL),
+        crate::snapshot::table::<bound_sends::Entity>(&bound_sends::DDL),
+        crate::snapshot::table::<bound_settings::Entity>(&bound_settings::DDL),
+        crate::snapshot::table::<bound_subscriptions::Entity>(&bound_subscriptions::DDL),
+        crate::snapshot::table::<bound_suppressions::Entity>(&bound_suppressions::DDL),
+        crate::snapshot::table::<bound_templates::Entity>(&bound_templates::DDL),
+        crate::snapshot::table::<bound_topics::Entity>(&bound_topics::DDL),
         crate::snapshot::table::<boxes::Entity>(&boxes::DDL),
         crate::snapshot::table::<brand_kits::Entity>(&brand_kits::DDL),
         crate::snapshot::table::<calendar_booking_pages::Entity>(&calendar_booking_pages::DDL),
@@ -1230,6 +1252,19 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
         "bill_items" => json(Box::pin(bill_items::Entity::find().all(db)).await?),
         "bills" => json(Box::pin(bills::Entity::find().all(db)).await?),
         "board_versions" => json(Box::pin(board_versions::Entity::find().all(db)).await?),
+        "bound_campaigns" => json(Box::pin(bound_campaigns::Entity::find().all(db)).await?),
+        "bound_consent_events" => {
+            json(Box::pin(bound_consent_events::Entity::find().all(db)).await?)
+        }
+        "bound_events" => json(Box::pin(bound_events::Entity::find().all(db)).await?),
+        "bound_imports" => json(Box::pin(bound_imports::Entity::find().all(db)).await?),
+        "bound_links" => json(Box::pin(bound_links::Entity::find().all(db)).await?),
+        "bound_sends" => json(Box::pin(bound_sends::Entity::find().all(db)).await?),
+        "bound_settings" => json(Box::pin(bound_settings::Entity::find().all(db)).await?),
+        "bound_subscriptions" => json(Box::pin(bound_subscriptions::Entity::find().all(db)).await?),
+        "bound_suppressions" => json(Box::pin(bound_suppressions::Entity::find().all(db)).await?),
+        "bound_templates" => json(Box::pin(bound_templates::Entity::find().all(db)).await?),
+        "bound_topics" => json(Box::pin(bound_topics::Entity::find().all(db)).await?),
         "boxes" => json(Box::pin(boxes::Entity::find().all(db)).await?),
         "calendar_booking_pages" => {
             json(Box::pin(calendar_booking_pages::Entity::find().all(db)).await?)

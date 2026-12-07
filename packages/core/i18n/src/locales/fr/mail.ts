@@ -2,7 +2,6 @@ export const mail = {
   sweep: {
     to: 'à',
     enterLinkUrl: "Saisissez l'URL du lien :",
-    campaign: 'Campagne',
     noSubject: '(Sans objet)',
     requestFailed: 'Échec de la requête',
     networkError: 'Erreur réseau',

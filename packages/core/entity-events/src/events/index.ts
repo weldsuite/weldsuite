@@ -41,6 +41,7 @@ import { PANEL_ENTITY_EVENTS } from './panel';
 import { MERGE_ENTITY_EVENTS } from './merge';
 import { FORMS_ENTITY_EVENTS } from './forms';
 import { SLIDES_ENTITY_EVENTS } from './slides';
+import { BOUND_ENTITY_EVENTS } from './bound';
 
 export const ENTITY_EVENTS = {
   ...CRM_ENTITY_EVENTS,
@@ -70,6 +71,7 @@ export const ENTITY_EVENTS = {
   ...MERGE_ENTITY_EVENTS,
   ...FORMS_ENTITY_EVENTS,
   ...SLIDES_ENTITY_EVENTS,
+  ...BOUND_ENTITY_EVENTS,
 } as const;
 
 export type EntityType = keyof typeof ENTITY_EVENTS;

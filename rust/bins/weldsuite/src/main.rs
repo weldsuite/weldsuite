@@ -7,6 +7,7 @@
 
 mod admin;
 mod admin_billing;
+mod admin_bound;
 mod admin_import_global;
 mod admin_merge_vulndb;
 mod admin_outside_eu;
@@ -15,6 +16,7 @@ mod admin_platform;
 mod admin_weldpass;
 mod ai;
 mod billing;
+mod bound;
 mod collab;
 mod config;
 mod consume;

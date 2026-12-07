@@ -148,6 +148,20 @@
       "name": "Update Merge Finding"
     },
     {
+      "category": "data",
+      "description": "Subscribe a contact to a WeldBound topic (double opt-in by default)",
+      "icon": "mail-plus",
+      "id": "bound.subscribe",
+      "name": "WeldBound: Subscribe Contact"
+    },
+    {
+      "category": "data",
+      "description": "Unsubscribe a contact from a WeldBound topic, or from all topics",
+      "icon": "mail-minus",
+      "id": "bound.unsubscribe",
+      "name": "WeldBound: Unsubscribe Contact"
+    },
+    {
       "category": "logic",
       "description": "Branch based on conditions",
       "icon": "git-branch",
@@ -1266,6 +1280,50 @@
         }
       ],
       "label": "Form Response"
+    },
+    {
+      "category": "WeldBound",
+      "entityType": "bound_subscription",
+      "events": [
+        {
+          "description": "When a contact is subscribed to a topic",
+          "id": "subscribed",
+          "name": "Contact Subscribed"
+        },
+        {
+          "description": "When a contact confirms a double opt-in",
+          "id": "confirmed",
+          "name": "Subscription Confirmed"
+        },
+        {
+          "description": "When a contact unsubscribes from a topic",
+          "id": "unsubscribed",
+          "name": "Contact Unsubscribed"
+        },
+        {
+          "description": "When an address is cleaned after a hard bounce",
+          "id": "cleaned",
+          "name": "Address Cleaned"
+        },
+        {
+          "description": "When a contact reports a campaign as spam",
+          "id": "complained",
+          "name": "Complaint Received"
+        }
+      ],
+      "label": "Subscription"
+    },
+    {
+      "category": "WeldBound",
+      "entityType": "bound_campaign",
+      "events": [
+        {
+          "description": "When a campaign has been sent to its audience",
+          "id": "sent",
+          "name": "Campaign Sent"
+        }
+      ],
+      "label": "Campaign"
     }
   ],
   "integrations": [
@@ -3974,11 +4032,6 @@
     "mail_attachment.created",
     "mail_attachment.updated",
     "mail_attachment.deleted",
-    "mail_campaign.created",
-    "mail_campaign.updated",
-    "mail_campaign.deleted",
-    "mail_campaign.sent",
-    "mail_campaign.scheduled",
     "mail_domain.created",
     "mail_domain.updated",
     "mail_domain.deleted",
@@ -4853,6 +4906,30 @@
     "presentation_show.ended",
     "presentation_poll_response.created",
     "presentation_poll_response.updated",
-    "presentation_settings.updated"
+    "presentation_settings.updated",
+    "bound_campaign.created",
+    "bound_campaign.updated",
+    "bound_campaign.deleted",
+    "bound_campaign.scheduled",
+    "bound_campaign.sent",
+    "bound_campaign.paused",
+    "bound_campaign.cancelled",
+    "bound_subscription.subscribed",
+    "bound_subscription.confirmed",
+    "bound_subscription.unsubscribed",
+    "bound_subscription.cleaned",
+    "bound_subscription.complained",
+    "bound_topic.created",
+    "bound_topic.updated",
+    "bound_topic.deleted",
+    "bound_template.created",
+    "bound_template.updated",
+    "bound_template.deleted",
+    "bound_import.completed",
+    "bound_settings.updated",
+    "bound_suppression.created",
+    "bound_suppression.deleted",
+    "bound_publishable_key.created",
+    "bound_publishable_key.deleted"
   ]
 }

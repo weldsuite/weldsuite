@@ -94,6 +94,7 @@ import { formsPortal } from './forms-portal';
 import { weldslides } from './weldslides';
 import { weldslidesPresent } from './weldslides-present';
 import { weldslidesFiles } from './weldslides-files';
+import { weldbound } from './weldbound';
 import { presentPortal } from './present-portal';
 import { weldstashPurchasing } from './weldstash-purchasing';
 import { weldstashReplenishment } from './weldstash-replenishment';
@@ -198,6 +199,7 @@ export const fr = {
   weldslides,
   weldslidesPresent,
   weldslidesFiles,
+  weldbound,
   presentPortal,
   weldstashPurchasing,
   weldstashReplenishment,

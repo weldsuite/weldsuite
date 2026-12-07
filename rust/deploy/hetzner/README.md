@@ -50,11 +50,12 @@ servers later; only this OpenTofu module is replaced by Talos on bare metal.
 | weldsuite forms portal | this repository | `forms.<domain>`, 2 replicas (Node; ADR FORMS-002) |
 | weldsuite pay portal (off) | this repository | `pay.<domain>`, 2 replicas (Node; ADR BOOKS-014): WeldBooks' public invoice and quote page, calls the server's `/public/weldbooks`. On with `PAY_PORTAL_ENABLED` once `pay.` resolves |
 | weldsuite present portal (off) | this repository | `present.<domain>`, 2 replicas (Node): WeldSlides' audience page (join a live show by code, polls, published and embedded decks), calls the server's `/public/present/*` and tunnels `/ws/show/*`. On with `PRESENT_PORTAL_ENABLED` once `present.` resolves. The server needs `PRESENT_TOKEN_SECRET`, which the chart generates; with `secret.generate: false` put it in your Secret, or those routes answer 503 |
+| weldsuite bound portal (off) | this repository | The `BOUND_LINK_DOMAIN` host (a domain of its own, e.g. `links.<domain>`), 2 replicas (Node): WeldBound's link domain (unsubscribe, preferences and double opt-in pages; tracking, the web view and images through the server's `/public/bound/*`). On with `BOUND_PORTAL_ENABLED` once the link domain resolves. The server needs `BOUND_LINK_KEY`, which the chart generates |
 | weldsuite help site (off) | this repository | `help.<domain>`, 2 replicas (Node): the help guides (`apps/web/docs`). On with `DOCS_ENABLED` once `help.` resolves |
 | weldsuite storefront renderer (off) | this repository | WeldCommerce's online stores: the server's storefront edge takes every shop host (`*.<shop domain>`, merchants' own domains CNAMEd to `shops.<domain>`) and proxies builder shops to the renderer, 2 replicas (Node; ADR COM-015), reached only by the edge. On once the shop domain is picked (`STOREFRONT_ENABLED`, "DNS" below) |
-| LiveKit | chart 1.9.0 (livekit-server v1.13.10) | WeldMeet and WeldChat calls: one pod on each of two general workers, host network; `livekit.<domain>` and TURN at `turn.<domain>` ("Video" below)
+| LiveKit | chart 1.9.0 (livekit-server v1.13.10) | WeldMeet and WeldChat calls: one pod on each of two general workers, host network; `livekit.<domain>` and TURN at `turn.<domain>` ("Video" below) |
 | LiveKit SIP (opt-in) | v1.25.0 | WeldCall's phone calls through the carrier (DIDWW): one pod beside LiveKit on each LiveKit node, host network (`telephony` layer; "Telephony: LiveKit SIP and DIDWW" below) |
-| weldsuite MTA | this repository (`weldsuite mta`) | Outgoing mail from the mail nodes' own addresses, pools `system` and `customer`; bounce MX at `bounces.<domain>` ("Mail" below) |
+| weldsuite MTA | this repository (`weldsuite mta`) | Outgoing mail from the mail nodes' own addresses, pools `system` and `customer`, and `marketing` (WeldBound, on its own nodes) once enabled; bounce MX at `bounces.<domain>` ("Mail" below) |
 | kube-prometheus-stack | chart 92.3.1 | Prometheus (30 days), Alertmanager, Grafana at `grafana.<domain>` ("Monitoring, alerts and logs" below) |
 | Blackbox exporter | chart 11.20.2 | Probes the public hosts through the load balancer |
 | Loki | chart 7.5.0 | Logs, single binary, chunks in the logs bucket, 30 days |
@@ -693,9 +694,9 @@ A cluster runs a release, never a development build. (WeldSuite's own EU
 production is the exception: it follows the main builds its test cluster ran,
 ADR OPS-020.) WeldSuite cuts a release with the "Rust release" workflow (`.github/workflows/rust-release.yml`)
 from a build its own test cluster already ran, promoted unchanged: the
-eleven images under the version tag (`ghcr.io/weldsuite/weldsuite:X.Y.Z`,
+twelve images under the version tag (`ghcr.io/weldsuite/weldsuite:X.Y.Z`,
 `-sign-portal`, `-forms-portal`, `-storefront`, `-pay-portal`,
-`-present-portal`, `-docs`, `-admin`, `-collab-rooms`, `-haraka`,
+`-present-portal`, `-bound-portal`, `-docs`, `-admin`, `-collab-rooms`, `-haraka`,
 `-sandbox`; the same digests as the build, linux/amd64 and arm64), the
 chart of the same commit as `oci://ghcr.io/weldsuite/releases/weldsuite`
 X.Y.Z (its appVersion names those images), and the GitHub release

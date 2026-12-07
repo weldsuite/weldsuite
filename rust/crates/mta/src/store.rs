@@ -148,6 +148,13 @@ CREATE TABLE mta_nodes (
 );
 ",
     ),
+    (
+        3,
+        "recipient tag: the submission's X-WeldSuite-Tag, copied onto every delivery event (WeldBound)",
+        r"
+ALTER TABLE mta_recipients ADD COLUMN tag text;
+",
+    ),
 ];
 
 const MIGRATION_LOCK: i64 = 0x5745_4c44_4d54_4131; // "WELDMTA1"
@@ -163,6 +170,8 @@ pub struct Claimed {
     pub attempts: i32,
     /// Seconds since the message was received.
     pub age_seconds: f64,
+    /// The submission's `X-WeldSuite-Tag`, when it had one.
+    pub tag: Option<String>,
 }
 
 #[derive(Debug, Clone, sqlx::FromRow)]
@@ -183,6 +192,8 @@ pub struct RecipientInfo {
     pub status: String,
     pub header_from: String,
     pub complained: bool,
+    /// The submission's `X-WeldSuite-Tag`, when it had one.
+    pub tag: Option<String>,
 }
 
 #[derive(Debug, Clone, sqlx::FromRow)]
@@ -338,6 +349,22 @@ impl Store {
         body: &[u8],
         recipients: &[String],
     ) -> Result<String> {
+        self.enqueue_tagged(pool, mail_from, header_from, body, recipients, None)
+            .await
+    }
+
+    /// [`Store::enqueue`] with the submission's `X-WeldSuite-Tag` (already
+    /// removed from `body`): every recipient keeps it, and every delivery
+    /// event for the recipient carries it.
+    pub async fn enqueue_tagged(
+        &self,
+        pool: &str,
+        mail_from: &str,
+        header_from: &str,
+        body: &[u8],
+        recipients: &[String],
+        tag: Option<&str>,
+    ) -> Result<String> {
         let message_id = new_id("m");
         let size = i32::try_from(body.len()).unwrap_or(i32::MAX);
         let mut tx = self.pool.begin().await?;
@@ -355,13 +382,14 @@ impl Store {
         for address in recipients {
             let domain = crate::message::domain_of(address).unwrap_or_default();
             sqlx::query(
-                "INSERT INTO mta_recipients (id, message_id, pool, address, domain) VALUES ($1, $2, $3, $4, $5)",
+                "INSERT INTO mta_recipients (id, message_id, pool, address, domain, tag) VALUES ($1, $2, $3, $4, $5, $6)",
             )
             .bind(new_id("r"))
             .bind(&message_id)
             .bind(pool)
             .bind(address.to_lowercase())
             .bind(domain)
+            .bind(tag)
             .execute(&mut *tx)
             .await?;
         }
@@ -404,7 +432,7 @@ impl Store {
                      LIMIT $3
                      FOR UPDATE SKIP LOCKED)
           RETURNING r.id, r.message_id, r.pool, r.address, r.domain, r.attempts,
-                    extract(epoch FROM now() - m.received_at)::float8 AS age_seconds",
+                    extract(epoch FROM now() - m.received_at)::float8 AS age_seconds, r.tag",
         )
         .bind(pools)
         .bind(owner)
@@ -476,6 +504,7 @@ impl Store {
                     sender,
                     &claimed.address,
                     response,
+                    claimed.tag.as_deref(),
                 )),
             ),
             Outcome::Bounced { response, hard } => {
@@ -486,7 +515,13 @@ impl Store {
                 };
                 (
                     "bounced",
-                    Some(events::event(kind, sender, &claimed.address, response)),
+                    Some(events::event(
+                        kind,
+                        sender,
+                        &claimed.address,
+                        response,
+                        claimed.tag.as_deref(),
+                    )),
                 )
             }
             Outcome::Expired { response } => (
@@ -496,38 +531,13 @@ impl Store {
                     sender,
                     &claimed.address,
                     response,
+                    claimed.tag.as_deref(),
                 )),
             ),
             Outcome::Deferred { response, delay } => {
-                // `first`: this is the recipient's first deferral (one
-                // `deferred` event per recipient, as Cloudflare sends).
-                let first: Option<bool> = sqlx::query_scalar(
-                    "WITH before AS (
-                         SELECT deferred_reported FROM mta_recipients WHERE id = $1 FOR UPDATE)
-                     UPDATE mta_recipients SET attempts = attempts + 1, last_response = $3,
-                            next_attempt_at = now() + make_interval(secs => $4),
-                            lease_owner = NULL, lease_until = NULL, deferred_reported = true
-                      WHERE id = $1 AND lease_owner = $2 AND status = 'queued'
-                  RETURNING NOT (SELECT deferred_reported FROM before)",
-                )
-                .bind(&claimed.id)
-                .bind(owner)
-                .bind(response)
-                .bind(delay.as_secs_f64())
-                .fetch_optional(&mut *tx)
-                .await?;
-                let Some(first) = first else {
-                    return Ok(false);
-                };
-                if first {
-                    outbox(
-                        &mut tx,
-                        events::event(Kind::Deferred, sender, &claimed.address, response),
-                    )
-                    .await?;
-                }
-                tx.commit().await?;
-                return Ok(true);
+                return self
+                    .defer(tx, claimed, owner, sender, response, *delay)
+                    .await;
             }
         };
         let response = match outcome {
@@ -552,6 +562,59 @@ impl Store {
         {
             self.suppress(&mut tx, &claimed.pool, &claimed.address, "bounce", response)
                 .await?;
+        }
+        tx.commit().await?;
+        Ok(true)
+    }
+
+    /// Records a deferral and, for the recipient's first one, its event; the
+    /// transaction is committed. `false` when `owner` no longer holds the
+    /// lease.
+    async fn defer(
+        &self,
+        mut tx: Transaction<'_, Postgres>,
+        claimed: &Claimed,
+        owner: &str,
+        sender: &str,
+        response: &str,
+        delay: Duration,
+    ) -> Result<bool> {
+        // `first`: this is the recipient's first deferral (one `deferred`
+        // event per recipient, as Cloudflare sends). The value before the
+        // update is read in FROM, ahead of it: a CTE read only in RETURNING
+        // runs after the update, and its FOR UPDATE then skips the row this
+        // statement changed, so it came back NULL.
+        let first: Option<bool> = sqlx::query_scalar(
+            "UPDATE mta_recipients AS r
+                SET attempts = r.attempts + 1, last_response = $3,
+                    next_attempt_at = now() + make_interval(secs => $4),
+                    lease_owner = NULL, lease_until = NULL, deferred_reported = true
+               FROM (SELECT deferred_reported AS was FROM mta_recipients
+                      WHERE id = $1 FOR UPDATE) AS before
+              WHERE r.id = $1 AND r.lease_owner = $2 AND r.status = 'queued'
+          RETURNING NOT before.was",
+        )
+        .bind(&claimed.id)
+        .bind(owner)
+        .bind(response)
+        .bind(delay.as_secs_f64())
+        .fetch_optional(&mut *tx)
+        .await?;
+        let Some(first) = first else {
+            return Ok(false);
+        };
+        if first {
+            outbox(
+                &mut tx,
+                events::event(
+                    Kind::Deferred,
+                    sender,
+                    &claimed.address,
+                    response,
+                    claimed.tag.as_deref(),
+                ),
+            )
+            .await?;
         }
         tx.commit().await?;
         Ok(true)
@@ -750,7 +813,7 @@ impl Store {
 
     pub async fn recipient(&self, id: &str) -> Result<Option<RecipientInfo>> {
         Ok(sqlx::query_as::<_, RecipientInfo>(
-            "SELECT r.id, r.pool, r.address, r.status, m.header_from, r.complained
+            "SELECT r.id, r.pool, r.address, r.status, m.header_from, r.complained, r.tag
                FROM mta_recipients r JOIN mta_messages m ON m.id = r.message_id
               WHERE r.id = $1",
         )
@@ -793,7 +856,13 @@ impl Store {
         };
         outbox(
             &mut tx,
-            events::event(kind, &info.header_from, &info.address, detail),
+            events::event(
+                kind,
+                &info.header_from,
+                &info.address,
+                detail,
+                info.tag.as_deref(),
+            ),
         )
         .await?;
         if hard {
@@ -816,7 +885,13 @@ impl Store {
             .await?;
         outbox(
             &mut tx,
-            events::event(Kind::Complained, &info.header_from, &info.address, kind),
+            events::event(
+                Kind::Complained,
+                &info.header_from,
+                &info.address,
+                kind,
+                info.tag.as_deref(),
+            ),
         )
         .await?;
         self.suppress(&mut tx, &info.pool, &info.address, "complaint", kind)
@@ -862,6 +937,21 @@ impl Store {
         .execute(&self.pool)
         .await?;
         Ok(inserted.rows_affected() == 1)
+    }
+
+    /// Adds `pools` to the pools a domain's key may sign for (the ones it
+    /// has already are kept once).
+    pub async fn add_domain_pools(&self, domain: &str, pools: &[String]) -> Result<()> {
+        sqlx::query(
+            "UPDATE mta_domains
+                SET pools = pools || ARRAY(SELECT p FROM unnest($2::text[]) AS p WHERE NOT p = ANY(pools))
+              WHERE domain = $1",
+        )
+        .bind(domain.to_ascii_lowercase())
+        .bind(pools)
+        .execute(&self.pool)
+        .await?;
+        Ok(())
     }
 
     pub async fn delete_domain(&self, domain: &str) -> Result<bool> {
@@ -1054,6 +1144,160 @@ mod tests {
             );
         }
         out
+    }
+
+    const BODY: &[u8] = b"From: a@acme.eu\r\nSubject: x\r\n\r\nx\r\n";
+
+    /// One message to `recipient` in the marketing pool, tagged when `tag` is given.
+    async fn enqueue_to(store: &Store, recipient: &str, tag: Option<&str>) -> String {
+        store
+            .enqueue_tagged(
+                "marketing",
+                "a@acme.eu",
+                "a@acme.eu",
+                BODY,
+                &[recipient.to_owned()],
+                tag,
+            )
+            .await
+            .expect("enqueue")
+    }
+
+    async fn claim_marketing(store: &Store) -> Vec<Claimed> {
+        store
+            .claim(&["marketing".to_owned()], "w", 10, Duration::from_secs(60))
+            .await
+            .expect("claim")
+    }
+
+    async fn finish_as(store: &Store, claimed: &Claimed, outcome: &Outcome) {
+        assert!(
+            store
+                .finish(claimed, "w", "a@acme.eu", outcome)
+                .await
+                .expect("finish")
+        );
+    }
+
+    fn delivered() -> Outcome {
+        Outcome::Delivered {
+            response: "250 ok".into(),
+        }
+    }
+
+    #[tokio::test]
+    async fn the_tag_rides_on_every_event() {
+        let Some(scratch) = Scratch::create().await else {
+            eprintln!("WELDSUITE_TEST_DATABASE_URL not set: skipped");
+            return;
+        };
+        let store = Store::connect(&scratch.url, 4).expect("store");
+        store.migrate().await.expect("migrate");
+        let tag = "bound.ws_1.bsnd_1";
+        let tagged = enqueue_to(&store, "bob@example.test", Some(tag)).await;
+        let plain = enqueue_to(&store, "eve@example.test", None).await;
+
+        let claimed = claim_marketing(&store).await;
+        assert_eq!(claimed.len(), 2);
+        let bob = claimed
+            .iter()
+            .find(|c| c.message_id == tagged)
+            .expect("bob");
+        let eve = claimed.iter().find(|c| c.message_id == plain).expect("eve");
+        assert_eq!(bob.tag.as_deref(), Some(tag));
+        assert_eq!(eve.tag, None);
+
+        // A deferral, then the delivery, of the tagged recipient; the plain
+        // one is delivered at once.
+        let deferred = Outcome::Deferred {
+            response: "451 try later".into(),
+            delay: Duration::ZERO,
+        };
+        finish_as(&store, bob, &deferred).await;
+        finish_as(&store, eve, &delivered()).await;
+        let again = claim_marketing(&store).await.remove(0);
+        assert_eq!(again.tag.as_deref(), Some(tag));
+        finish_as(&store, &again, &delivered()).await;
+
+        let events: Vec<(String, String, Option<String>)> = sqlx::query_as(
+            "SELECT event->>'type', event->'payload'->>'recipient', event->'payload'->>'tag'
+               FROM mta_outbox ORDER BY id",
+        )
+        .fetch_all(store.pool())
+        .await
+        .expect("outbox");
+        let bob_events: Vec<_> = events
+            .iter()
+            .filter(|e| e.1 == "bob@example.test")
+            .collect();
+        assert_eq!(bob_events.len(), 2, "deferred and delivered");
+        assert!(bob_events.iter().all(|e| e.2.as_deref() == Some(tag)));
+        let eve_events: Vec<_> = events
+            .iter()
+            .filter(|e| e.1 == "eve@example.test")
+            .collect();
+        assert_eq!(eve_events.len(), 1);
+        assert_eq!(eve_events[0].2, None, "no header, no tag");
+
+        // The return path keeps the tag: a late bounce.
+        let info = store
+            .recipient(&again.id)
+            .await
+            .expect("info")
+            .expect("row");
+        assert_eq!(info.tag.as_deref(), Some(tag));
+        assert!(
+            store
+                .late_bounce(&info, true, "550 gone")
+                .await
+                .expect("late")
+        );
+        let late: Option<String> = sqlx::query_scalar(
+            "SELECT event->'payload'->>'tag' FROM mta_outbox ORDER BY id DESC LIMIT 1",
+        )
+        .fetch_one(store.pool())
+        .await
+        .expect("late event");
+        assert_eq!(late.as_deref(), Some(tag));
+
+        drop(store);
+        scratch.drop_it().await;
+    }
+
+    #[tokio::test]
+    async fn final_messages_lose_their_bodies() {
+        let Some(scratch) = Scratch::create().await else {
+            eprintln!("WELDSUITE_TEST_DATABASE_URL not set: skipped");
+            return;
+        };
+        let store = Store::connect(&scratch.url, 4).expect("store");
+        store.migrate().await.expect("migrate");
+
+        // A delivered message is final; one with a recipient still queued
+        // is not, and keeps its body through housekeeping.
+        let done = enqueue_to(&store, "bob@example.test", None).await;
+        let claimed = claim_marketing(&store).await;
+        finish_as(&store, &claimed[0], &delivered()).await;
+        let waiting = enqueue_to(&store, "zed@example.test", None).await;
+
+        store.housekeep().await.expect("housekeep");
+        let sizes: Vec<(String, i32)> =
+            sqlx::query_as("SELECT id, octet_length(body) FROM mta_messages")
+                .fetch_all(store.pool())
+                .await
+                .expect("sizes");
+        assert_eq!(sizes.len(), 2);
+        for (id, size) in sizes {
+            if id == waiting {
+                assert!(size > 0, "a queued message keeps its body");
+            } else {
+                assert_eq!(id, done);
+                assert_eq!(size, 0, "a final message loses its body");
+            }
+        }
+
+        drop(store);
+        scratch.drop_it().await;
     }
 
     #[tokio::test]

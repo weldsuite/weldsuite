@@ -45,7 +45,7 @@ spec:
     {{- end }}
 ---
 {{- end }}
-{{- range $pool := .pools }}
+{{- range $pool := (include "weldsuite.mta.pools" $ | fromJsonArray) }}
 # The MTA for pool {{ $pool.name }}: one pod on each node labelled
 # weldsuite.org/mail-pool={{ $pool.name }} (OpenTofu's mail_pools), on the host
 # network so it sends from the node's public IPv4. Submission and the API
@@ -211,7 +211,7 @@ spec:
             {{- end }}
             # Every pool's password: any node takes submissions for any pool
             # and queues them for that pool's nodes.
-            {{- range $.Values.mta.pools }}
+            {{- range (include "weldsuite.mta.pools" $ | fromJsonArray) }}
             - name: MTA_SUBMISSION_PASSWORD_{{ upper .name }}
               valueFrom:
                 secretKeyRef:

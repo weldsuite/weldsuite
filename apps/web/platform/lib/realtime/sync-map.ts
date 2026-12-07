@@ -556,7 +556,6 @@ export const platformSyncMap: EntitySyncMap = {
   // An email group (ADR MAIL-017): the groups list and the From picker's send-as choices.
   mail_group: inv(['mail', 'groups']),
   mail_label: inv(['mail', 'labels']),
-  mail_campaign: inv(['mail', 'campaigns']),
   mail_signature: inv(['mail', 'signatures']),
   email_rule: inv(['mail', 'rules']),
   email_template: inv(['mail', 'templates']),
@@ -787,6 +786,20 @@ export const platformSyncMap: EntitySyncMap = {
   reach_domain: inv(['reach']),
   reach_prospect: inv(['reach']),
   reach_reply: inv(['reach']),
+
+  // =========================================================================
+  // WeldBound — ['bound', …] query keys. A subscription change moves the
+  // contact list, the topics' subscriber counts and the overview; a campaign
+  // change moves its list and the overview.
+  // =========================================================================
+  bound_campaign: inv(['bound', 'campaigns'], ['bound', 'overview']),
+  bound_subscription: inv(['bound', 'contacts'], ['bound', 'topics'], ['bound', 'overview']),
+  bound_topic: inv(['bound', 'topics']),
+  bound_template: inv(['bound', 'templates']),
+  bound_import: inv(['bound', 'imports']),
+  bound_settings: inv(['bound', 'settings'], ['bound', 'sending']),
+  bound_suppression: inv(['bound', 'suppressions'], ['bound', 'contacts']),
+  bound_publishable_key: inv(['bound', 'keys']),
 
   // =========================================================================
   // WeldData — welddataKeys.all in use-welddata-queries.ts

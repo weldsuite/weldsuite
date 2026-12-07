@@ -82,6 +82,16 @@ without writing.
         switches services on; --via move records an integration the
         workspace had connected on Global before it moved
   outside-eu off <workspace> --service <id>[,<id>…] --reason <text>
+  bound show <workspace>
+        WeldBound's sending policy: tier, daily limit, today's count and
+        the paused campaigns
+  bound policy <workspace> [--tier new|standard|trusted|restricted|suspended]
+        [--daily-limit <n>|none] [--note <text>] --reason <text>
+        sets the tier, the daily limit override (none removes it) and the
+        note, and marks the review done
+  bound resume <workspace> <campaign> --reason <text>
+        resumes a paused campaign as staff (a member may resume one the
+        policy paused only once)
   phone-numbers list --workspace <workspace>
         the workspace's numbers, with the carrier's DID id
   phone-numbers add --workspace <workspace> --number <E.164> [--did-id <id>]
@@ -186,6 +196,8 @@ enum Command {
     Billing(crate::admin_billing::BillingCommand),
     /// `outside-eu …` (`crate::admin_outside_eu`).
     OutsideEu(crate::admin_outside_eu::OutsideEuCommand),
+    /// `bound …` (`crate::admin_bound`).
+    Bound(crate::admin_bound::BoundCommand),
     /// `phone-numbers …` (`crate::admin_phone_numbers`).
     PhoneNumbers(crate::admin_phone_numbers::PhoneNumbersCommand),
     /// `weldpass …` (`crate::admin_weldpass`).
@@ -230,6 +242,7 @@ impl Options {
         match &self.command {
             Command::Billing(billing) => billing.writes(),
             Command::OutsideEu(outside_eu) => outside_eu.writes(),
+            Command::Bound(bound) => bound.writes(),
             Command::PhoneNumbers(numbers) => numbers.writes(),
             Command::Weldpass(weldpass) => weldpass.writes(),
             Command::Platform(platform) => platform.writes(),
@@ -266,6 +279,9 @@ const VALUE_FLAGS: &[&str] = &[
     "--until",
     "--amount",
     "--service",
+    "--tier",
+    "--daily-limit",
+    "--note",
     "--via",
     "--workspace",
     "--limit",
@@ -409,6 +425,14 @@ fn parse(args: &[String], actor_env: Option<String>) -> Result<Parsed, String> {
                 &mut take,
             )?)
         }
+        (Some("bound"), action) => Command::Bound(crate::admin_bound::BoundCommand::parse(
+            action,
+            (
+                words.get(2).map(String::as_str),
+                words.get(3).map(String::as_str),
+            ),
+            &mut take,
+        )?),
         (Some("phone-numbers"), action) => {
             Command::PhoneNumbers(crate::admin_phone_numbers::PhoneNumbersCommand::parse(
                 action,
@@ -438,7 +462,7 @@ fn parse(args: &[String], actor_env: Option<String>) -> Result<Parsed, String> {
         (Some(area), _) => return Err(format!("unknown area {area}")),
         (None, _) => {
             return Err(
-                "name an area: access, staff, billing, outside-eu, phone-numbers, weldpass, flags, apps, workspaces or                  merge-vulndb"
+                "name an area: access, staff, billing, outside-eu, bound, phone-numbers, weldpass, flags, apps, workspaces or                  merge-vulndb"
                     .to_owned(),
             );
         }
@@ -597,6 +621,17 @@ async fn execute(options: &Options, master_url: &str) -> StaffResult<String> {
             crate::admin_outside_eu::execute(
                 &master,
                 outside_eu,
+                options.actor.as_deref(),
+                &options.reason,
+                options.dry_run,
+                options.json,
+            )
+            .await
+        }
+        Command::Bound(bound) => {
+            crate::admin_bound::execute(
+                &master,
+                bound,
                 options.actor.as_deref(),
                 &options.reason,
                 options.dry_run,

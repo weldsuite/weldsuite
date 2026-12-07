@@ -112,6 +112,20 @@ const resources: Array<Resource> = [
     },
   },
   {
+    href: '/weldbound',
+    name: 'WeldBound',
+    description:
+      'Email marketing to people who opted in: list topics, subscribe and unsubscribe addresses, and read campaigns and their reports.',
+    icon: PaperAirplaneIcon,
+    pattern: {
+      y: 14,
+      squares: [
+        [0, 2],
+        [1, 3],
+      ],
+    },
+  },
+  {
     href: '/files',
     name: 'Files',
     description:

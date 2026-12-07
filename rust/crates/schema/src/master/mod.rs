@@ -13,6 +13,8 @@ pub mod bank_feed_connection_index;
 pub mod billing_accounts;
 pub mod billing_invoices;
 pub mod billing_payments;
+pub mod bound_publishable_keys;
+pub mod bound_sending_policies;
 pub mod commerce_connection_registry;
 pub mod credit_packages;
 pub mod credit_transactions;
@@ -114,6 +116,8 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<billing_accounts::Entity>(&billing_accounts::DDL),
         crate::snapshot::table::<billing_invoices::Entity>(&billing_invoices::DDL),
         crate::snapshot::table::<billing_payments::Entity>(&billing_payments::DDL),
+        crate::snapshot::table::<bound_publishable_keys::Entity>(&bound_publishable_keys::DDL),
+        crate::snapshot::table::<bound_sending_policies::Entity>(&bound_sending_policies::DDL),
         crate::snapshot::table::<commerce_connection_registry::Entity>(
             &commerce_connection_registry::DDL,
         ),
@@ -255,6 +259,12 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
         "billing_accounts" => json(Box::pin(billing_accounts::Entity::find().all(db)).await?),
         "billing_invoices" => json(Box::pin(billing_invoices::Entity::find().all(db)).await?),
         "billing_payments" => json(Box::pin(billing_payments::Entity::find().all(db)).await?),
+        "bound_publishable_keys" => {
+            json(Box::pin(bound_publishable_keys::Entity::find().all(db)).await?)
+        }
+        "bound_sending_policies" => {
+            json(Box::pin(bound_sending_policies::Entity::find().all(db)).await?)
+        }
         "commerce_connection_registry" => {
             json(Box::pin(commerce_connection_registry::Entity::find().all(db)).await?)
         }

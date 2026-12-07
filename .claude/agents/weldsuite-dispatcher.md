@@ -35,6 +35,7 @@ with `ToolSearch` (`+get_task`, …) if deferred.
 | lead, opportunity, pipeline, deal, contact, CRM, weldcrm | weldcrm |
 | ticket, support, SLA, helpdesk, welddesk, article, KB | welddesk-helpdesk |
 | email, thread, inbox, deliverability, weldmail, DKIM | weldmail |
+| newsletter, email marketing, subscribers, opt-in, weldbound | weldbound |
 | invoice, bill, payment, reconciliation, ledger, chart of accounts, weldbooks | weldbooks-accounting |
 | dunning, subscription billing, plan billing, seats, Mollie | weldsuite-invoicing |
 | time tracking, timesheet, timer, billable hours | weldsuite-time-tracking |

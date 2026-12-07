@@ -32,6 +32,7 @@ const DIRS = [
   'apps/web/sign-portal',
   'apps/web/forms-portal',
   'apps/web/pay-portal',
+  'apps/web/bound-portal',
   'apps/web/storefront',
   'apps/web/developer',
   'apps/web/partner',

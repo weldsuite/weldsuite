@@ -1,6 +1,6 @@
 //! The settings of an integration, per kind
 //! (`crmIntegrationConfigSchema`, `deskIntegrationConfigSchema`,
-//! `flowIntegrationConfigSchema` in `@weldsuite/app-api-client/schemas/weldforms`):
+//! `flowIntegrationConfigSchema`, `boundIntegrationConfigSchema` in `@weldsuite/app-api-client/schemas/weldforms`):
 //! read as Zod reads them, with its defaults, its stripping of unknown keys
 //! and its issues (path and message), so a refusal says the same as the
 //! worker's and the stored settings are Zod's output.
@@ -63,12 +63,27 @@ pub(crate) struct FlowConfig {
     pub attach_files: bool,
 }
 
+/// `BoundIntegrationConfig`: subscribe the respondent to WeldBound topics
+/// when they tick the consent question.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct BoundSubscribeConfig {
+    pub topic_ids: Vec<String>,
+    pub email_field_id: String,
+    pub first_name_field_id: Option<String>,
+    pub last_name_field_id: Option<String>,
+    /// The yes/no or legal question that is the consent box.
+    pub consent_field_id: String,
+    /// The wording the respondent agreed to, kept as the proof.
+    pub consent_text: String,
+}
+
 /// The settings of one integration, by kind.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum IntegrationConfig {
     Crm(CrmConfig),
     Desk(DeskConfig),
     Flow(FlowConfig),
+    Bound(BoundSubscribeConfig),
 }
 
 /// `recallTemplate`: `z.string().max(5000)`.
@@ -255,6 +270,56 @@ pub(crate) fn read_flow(issues: &mut Issues, body: &Map<String, Value>) -> FlowC
     }
 }
 
+/// The most characters of consent wording kept.
+const CONSENT_TEXT_MAX: usize = 1000;
+
+pub(crate) fn read_bound(issues: &mut Issues, body: &Map<String, Value>) -> BoundSubscribeConfig {
+    let topic_ids = issues
+        .list(
+            body,
+            "topicIds",
+            Presence::Required,
+            Some(1),
+            Some(20),
+            |issues, item| {
+                issues.item_text(
+                    item,
+                    weldsuite_kit::validation::Text::length(None, Some(30)),
+                )
+            },
+        )
+        .into_option()
+        .unwrap_or_default();
+    let email_field_id = issues
+        .text(body, "emailFieldId", Presence::Required, None, Some(30))
+        .into_option()
+        .unwrap_or_default();
+    let first_name_field_id = optional_text(issues, body, "firstNameFieldId", 30);
+    let last_name_field_id = optional_text(issues, body, "lastNameFieldId", 30);
+    let consent_field_id = issues
+        .text(body, "consentFieldId", Presence::Required, None, Some(30))
+        .into_option()
+        .unwrap_or_default();
+    let consent_text = issues
+        .text(
+            body,
+            "consentText",
+            Presence::Required,
+            Some(1),
+            Some(CONSENT_TEXT_MAX),
+        )
+        .into_option()
+        .unwrap_or_default();
+    BoundSubscribeConfig {
+        topic_ids,
+        email_field_id,
+        first_name_field_id,
+        last_name_field_id,
+        consent_field_id,
+        consent_text,
+    }
+}
+
 fn put(out: &mut Map<String, Value>, key: &str, value: impl Into<Value>) {
     out.insert(key.to_owned(), value.into());
 }
@@ -331,12 +396,35 @@ impl FlowConfig {
     }
 }
 
+impl BoundSubscribeConfig {
+    /// Zod's output, in the schema's key order.
+    pub(crate) fn to_json(&self) -> Value {
+        let mut out = Map::new();
+        put(&mut out, "topicIds", self.topic_ids.clone());
+        put(&mut out, "emailFieldId", self.email_field_id.as_str());
+        put_some(
+            &mut out,
+            "firstNameFieldId",
+            self.first_name_field_id.as_ref(),
+        );
+        put_some(
+            &mut out,
+            "lastNameFieldId",
+            self.last_name_field_id.as_ref(),
+        );
+        put(&mut out, "consentFieldId", self.consent_field_id.as_str());
+        put(&mut out, "consentText", self.consent_text.as_str());
+        Value::Object(out)
+    }
+}
+
 impl IntegrationConfig {
     pub(crate) fn to_json(&self) -> Value {
         match self {
             Self::Crm(config) => config.to_json(),
             Self::Desk(config) => config.to_json(),
             Self::Flow(config) => config.to_json(),
+            Self::Bound(config) => config.to_json(),
         }
     }
 }
@@ -345,7 +433,7 @@ impl IntegrationConfig {
 /// Zod's output, or the issues as `(path joined with '.', message)` in
 /// Zod's order (a root issue has the empty path; the worker reports it as
 /// `config`). An unknown kind reads as `flow`, as the worker's lookup only
-/// ever sees the three.
+/// ever sees the four.
 pub(crate) fn parse_config(
     kind: &str,
     raw: &Value,
@@ -354,6 +442,7 @@ pub(crate) fn parse_config(
     let config = issues.object(raw).map(|body| match kind {
         "crm" => IntegrationConfig::Crm(read_crm(&mut issues, body)),
         "desk" => IntegrationConfig::Desk(read_desk(&mut issues, body)),
+        "bound" => IntegrationConfig::Bound(read_bound(&mut issues, body)),
         _ => IntegrationConfig::Flow(read_flow(&mut issues, body)),
     });
     match (issues.finish(), config) {
@@ -409,6 +498,14 @@ pub(crate) fn flow_config(raw: &Value) -> Option<FlowConfig> {
     }
 }
 
+/// The WeldBound settings of a stored integration, `None` when they no longer parse.
+pub(crate) fn bound_config(raw: &Value) -> Option<BoundSubscribeConfig> {
+    match parse_config("bound", raw) {
+        Ok((IntegrationConfig::Bound(config), _)) => Some(config),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod tests {
@@ -435,6 +532,43 @@ mod tests {
         let (_, desk) = parse_config("desk", &json!({ "priority": "high" })).unwrap();
         assert_eq!(desk["subject"], DEFAULT_TITLE);
         assert_eq!(desk["priority"], "high");
+    }
+
+    #[test]
+    fn bound_settings_need_topics_email_and_consent() {
+        let (config, output) = parse_config(
+            "bound",
+            &json!({
+                "topicIds": ["btop_1"],
+                "emailFieldId": "b_email",
+                "consentFieldId": "b_ok",
+                "consentText": "Yes, send me the newsletter",
+                "extra": true
+            }),
+        )
+        .unwrap();
+        assert!(matches!(config, IntegrationConfig::Bound(ref c) if c.topic_ids == ["btop_1"]));
+        assert_eq!(
+            output,
+            json!({ "topicIds": ["btop_1"], "emailFieldId": "b_email", "consentFieldId": "b_ok", "consentText": "Yes, send me the newsletter" })
+        );
+        let issues =
+            parse_config("bound", &json!({ "topicIds": [], "consentText": "" })).unwrap_err();
+        assert_eq!(
+            issues,
+            vec![
+                (
+                    "topicIds".to_owned(),
+                    "Array must contain at least 1 element(s)".to_owned()
+                ),
+                ("emailFieldId".to_owned(), "Required".to_owned()),
+                ("consentFieldId".to_owned(), "Required".to_owned()),
+                (
+                    "consentText".to_owned(),
+                    "String must contain at least 1 character(s)".to_owned()
+                ),
+            ]
+        );
     }
 
     #[test]

@@ -1,6 +1,6 @@
 ---
 name: weldmail
-description: Use for WeldMail, email accounts, messages, templates, rules, signatures, labels, campaigns, domains. Routes in rust/modules/mail; inbound mail through the MX and the mail-inbound consumer (rust/crates/mail-inbound), outbound through WeldSuite's own MTA (rust/crates/mta).
+description: Use for WeldMail, email accounts, messages, templates, rules, signatures, labels, domains (email marketing campaigns are WeldBound's, see the weldbound agent). Routes in rust/modules/mail; inbound mail through the MX and the mail-inbound consumer (rust/crates/mail-inbound), outbound through WeldSuite's own MTA (rust/crates/mta).
 model: sonnet
 ---
 
@@ -14,14 +14,13 @@ You are the WeldMail (Email) domain specialist for WeldSuite.
 - **Rule**, inbox automation (move, label, forward, auto-reply).
 - **Signature**, per-account signatures.
 - **Label**, email labels/folders (Gmail-style).
-- **Campaign**, outbound marketing email run. `mail-campaigns.ts`.
 - **Domain**, `mail-domains.ts`, custom sending domains with DKIM/SPF/DMARC records.
 
 ## Where the code lives
 
 - Platform UI: `apps/web/platform/app/weldmail/*`.
 - Mobile: the native WeldMail apps, `apps/ios/Apps/WeldMail` and `apps/android/apps/weldmail`.
-- API: `rust/modules/mail/src/routes/`, one file per route group, e.g. `mail_accounts.rs`, `mail_messages.rs`, `mail_threads.rs`, `mail_drafts.rs`, `mail_templates.rs`, `mail_rules.rs`, `mail_campaigns.rs`, `mail_domains.rs`, `mail_sync.rs`. Jobs and consumers: `rust/modules/mail/src/cron/`, `consumers.rs`. Owned prefixes: the `mail` entry in `rust/catalogs/api-modules.json`.
+- API: `rust/modules/mail/src/routes/`, one file per route group, e.g. `mail_accounts.rs`, `mail_messages.rs`, `mail_threads.rs`, `mail_drafts.rs`, `mail_templates.rs`, `mail_rules.rs`, `mail_domains.rs`, `mail_sync.rs`. Jobs and consumers: `rust/modules/mail/src/cron/`, `consumers.rs`. Owned prefixes: the `mail` entry in `rust/catalogs/api-modules.json`.
 - Shared mail logic: `rust/crates/mail-domain` (send in `send.rs`, the outbound guard in `outbound/`, recipients, contacts, the mailbox store in `store.rs`).
 - Client domains: `packages/clients/app-api-client/src/domains/mail-*.ts`.
 - Inbound: the MX (`rust/deploy/haraka`) hands each message to the `mail-inbound` consumer in `rust/crates/mail-inbound` (parsing, spam scoring, thread matching, rules). README "Inbound mail".
@@ -34,7 +33,7 @@ You are the WeldMail (Email) domain specialist for WeldSuite.
 - **Token refresh.** OAuth tokens expire, refresh on every request path that hits the provider. Failing silently is a top source of bugs.
 - **Attachments** stored in object storage (the files port), not inline. Size limits are enforced in `rust/crates/mail-inbound`.
 - **DKIM/SPF/DMARC**, when a user adds a sending domain, the platform displays the records and periodically re-checks via DNS. If checks fail, outbound sending is blocked for that domain.
-- **Campaign deliverability**, warm-up, unsubscribe link injection (legally required), suppression lists. Respect the `mail-campaigns.ts` schema.
+- **No campaigns here.** WeldMail is one-to-one email. Newsletters and other email marketing to opted-in people are WeldBound (`rust/modules/bound`, agent `weldbound`); cold outreach is WeldReach (`rust/modules/reach`). The old `/api/mail-campaigns` CRUD was removed; the `mail_campaigns` table only waits for its drop migration.
 - **PII.** Email body content is PII, don't log full bodies; redact on error logs.
 
 ## Delegate

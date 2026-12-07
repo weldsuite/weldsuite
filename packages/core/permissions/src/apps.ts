@@ -79,7 +79,7 @@ export const PERMISSION_APPS: readonly PermissionAppDefinition[] = [
     code: 'weldmail',
     label: 'WeldMail',
     objects: [
-      'accounts', 'messages', 'templates', 'campaigns', 'companies', 'people', 'contacts',
+      'accounts', 'messages', 'templates', 'companies', 'people', 'contacts',
       'opportunities', 'pipelines', 'activities', 'channels', 'tasks', 'events',
       'calendars', 'domains',
     ],
@@ -193,6 +193,12 @@ export const PERMISSION_APPS: readonly PermissionAppDefinition[] = [
     objects: ['reach_campaigns', 'reach_prospects', 'reach_inbox', 'reach_mailboxes', 'reach_settings'],
   },
   {
+    // Email marketing to people who opted in (weldsuite-documentation/plans/weldbound.md).
+    code: 'weldbound',
+    label: 'WeldBound',
+    objects: ['bound_campaigns', 'bound_templates', 'bound_contacts', 'bound_send', 'bound_settings'],
+  },
+  {
     code: 'weldhr',
     label: 'WeldHR',
     objects: ['employees', 'attendance', 'leave', 'declarations', 'absences', 'coaching', 'evaluations', 'announcements', 'payroll', 'companies', 'people'],
@@ -232,6 +238,7 @@ export const APP_CODE_ALIASES: Readonly<Record<string, string>> = {
   social: 'weldsocial',
   knowledge: 'weldknow',
   know: 'weldknow',
+  bound: 'weldbound',
 };
 
 // ---------------------------------------------------------------------------

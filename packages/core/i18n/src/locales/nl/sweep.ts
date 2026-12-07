@@ -1012,6 +1012,7 @@ export const sweep = {
         "analyticsProject": "Analyseproject aanmaken",
         "issue": "Issue aanmaken",
         "outreachCampaign": "Outreachcampagne aanmaken",
+        "boundCampaign": "E-mailcampagne aanmaken",
         "adCampaign": "Advertentiecampagne aanmaken",
         "agent": "Agent aanmaken",
         "folder": "Map aanmaken",
@@ -2277,6 +2278,7 @@ export const sweep = {
       "notAvailable": "Niet beschikbaar",
       "sendScopeHint": "Mail verzenden valt nooit onder Alles. Vink Verzenden aan als de sleutel e-mail moet kunnen versturen.",
       "replyScopeHint": "Prospects beantwoorden valt nooit onder Alles. Vink Beantwoorden aan als de sleutel antwoorden vanuit WeldReach moet kunnen versturen.",
+      "sendCampaignScopeHint": "Een campagne inplannen valt nooit onder Alles. Vink Verzenden aan als de sleutel WeldBound-campagnes moet kunnen inplannen.",
       "selectedCount": "{count} recht(en) geselecteerd",
       "filters": {
         "usage": "Gebruik",

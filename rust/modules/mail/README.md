@@ -19,7 +19,7 @@ them. Groups outside `/api` (`/internal/*`) have their own router.
 | `/api/mail-labels`, `/api/mail-folders`, `/api/mail-signatures` | `routes::mail_labels`, `mail_folders`, `mail_signatures` | ported |
 | `/api/mail-drafts`, `/api/mail-attachments` | `routes::mail_drafts`, `mail_attachments` | ported |
 | `/api/mail-threads`, `/api/mail-snooze`, `/api/mail-sync` | `routes::mail_threads`, `mail_snooze`, `mail_sync` | ported |
-| `/api/mail-templates`, `/api/mail-rules`, `/api/mail-campaigns` | `routes::mail_templates`, `mail_rules`, `mail_campaigns` | ported |
+| `/api/mail-templates`, `/api/mail-rules` | `routes::mail_templates`, `mail_rules` | ported |
 | `/api/mail-scheduled` | | not started (needs the SendScheduledEmail job) |
 | `/api/mail-subscriptions` | | not started |
 | `/api/mailboxes` | | not started (cross-workspace, org-less) |

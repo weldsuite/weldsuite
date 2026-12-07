@@ -365,6 +365,11 @@ export const EDITION_FEATURES = [
    * Without it the Custom domains section of WeldForms' settings is hidden.
    */
   'forms-custom-domains',
+  /**
+   * WeldBound, email marketing (`/api/bound`, `rust/modules/bound`): offered on the EU and
+   * self-hosted installs. Without it the whole module is hidden (`MODULE_FEATURES`).
+   */
+  'bound',
 ] as const;
 
 export type EditionFeature = (typeof EDITION_FEATURES)[number];
@@ -392,6 +397,7 @@ const MODULE_FEATURES: Readonly<Partial<Record<ApiModuleId, EditionFeature>>> = 
   board: 'collab-rooms',
   slides: 'collab-rooms',
   commerce: 'commerce',
+  bound: 'bound',
 };
 
 /**

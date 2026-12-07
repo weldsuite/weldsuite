@@ -15,9 +15,10 @@ use weldsuite_schema::tenant::{form_responses, form_versions, forms};
 use crate::common::{Ctx, FormsResult, row_json, text};
 use crate::creator_access::{CreatorAccess, CreatorForbidden, load_creator_access};
 use crate::engine::FormDefinition;
-use crate::integration_config::{crm_config, desk_config, flow_config};
+use crate::integration_config::{bound_config, crm_config, desk_config, flow_config};
 use crate::integration_support::{
-    TemplateContext, answer_text, email_answer, find_person_by_email, render_template,
+    TemplateContext, answer_text, consent_ticked, email_answer, find_person_by_email,
+    render_template,
 };
 
 fn answer(ok: bool, message: impl Into<String>) -> Value {
@@ -184,6 +185,44 @@ async fn dry_run(
                 format!(
                     "{prefix} would open the ticket \"{}\".",
                     js_trim(&render_template(&config.subject, template))
+                ),
+            )))
+        }
+        "bound" => {
+            let Some(config) = bound_config(&row["config"]) else {
+                return Ok(Dry::Answer(answer(
+                    false,
+                    "The WeldBound integration is not set up correctly.",
+                )));
+            };
+            if let Err(forbidden) = access.require(
+                "bound_contacts:create",
+                "weldbound",
+                "subscribe contacts to WeldBound",
+            ) {
+                return Ok(forbidden.into());
+            }
+            let answers = &template.response["answers"];
+            let email = email_answer(template.definition, answers, &config.email_field_id);
+            if email.is_empty() {
+                return Ok(Dry::Answer(answer(
+                    false,
+                    format!("{prefix} no email address in the chosen question."),
+                )));
+            }
+            if !consent_ticked(answers, &config.consent_field_id) {
+                return Ok(Dry::Answer(answer(
+                    true,
+                    format!(
+                        "{prefix} the consent box was not ticked, so nobody would be subscribed."
+                    ),
+                )));
+            }
+            Ok(Dry::Answer(answer(
+                true,
+                format!(
+                    "{prefix} would send {email} a confirmation email to subscribe to {} topic(s).",
+                    config.topic_ids.len()
                 ),
             )))
         }

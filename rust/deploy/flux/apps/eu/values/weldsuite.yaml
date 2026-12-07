@@ -432,6 +432,32 @@ presentPortal:
         hosts:
           - present.${DOMAIN}
 
+# WeldBound's recipient pages on the link domain (apps/web/bound-portal):
+# unsubscribe, email preferences and the double opt-in confirmation, and the
+# pass-through of /public/bound/* (clicks, opens, one-click unsubscribe, the
+# web view, signups) to the server. Its image is the `bound-portal` target of
+# rust/Dockerfile, released with the server's. The link's token is the only
+# credential: no portal secret; the server signs the tokens with BOUND_LINK_KEY
+# (weldsuite-env). The link domain is a host of its own, apart from
+# ${DOMAIN}: mail clients and blocklists judge it with every campaign.
+# Off until the operator has registered that domain and pointed it at the
+# ingress load balancer (BOUND_LINK_DOMAIN and BOUND_PORTAL_ENABLED, cluster
+# settings). Off, the server has no BOUND_LINK_DOMAIN and refuses to send
+# campaigns.
+boundPortal:
+  enabled: ${BOUND_PORTAL_ENABLED:=false}
+  image:
+    repository: ghcr.io/weldsuite/weldsuite-bound-portal
+    tag: ${WELDSUITE_IMAGE_TAG}
+  host: "${BOUND_LINK_DOMAIN:=}"
+  ingress:
+    enabled: true
+    className: traefik
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt
+    tls:
+      - secretName: weldsuite-bound-tls
+
 # The help site at help.${DOMAIN} (apps/web/docs): the guides, their
 # screenshots and videos. Its image is the `docs` target of rust/Dockerfile,
 # released with the server's. It calls nothing and needs no secret. Off until
@@ -616,6 +642,15 @@ mta:
   pools:
     - name: system
     - name: customer
+  # WeldBound's campaigns send from a pool of their own, so their reputation
+  # never touches system or customer mail. Off: the server has no
+  # MAIL_MARKETING_SMTP_URL and WeldBound says sending isn't set up. To turn it
+  # on: a mail node for the pool (hetzner mail_pools), its name in
+  # inbound.tls.dnsNames (mail1-marketing.${DOMAIN}), the store key
+  # weldsuite/mta MTA_SUBMISSION_PASSWORD_MARKETING with its two entries in
+  # secrets/mta/mta.yaml, and the warm-up in the Hetzner runbook, "Mail".
+  marketingPool:
+    enabled: false
   inbound:
     tls:
       dnsNames:

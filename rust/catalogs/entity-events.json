@@ -135,6 +135,46 @@
     "created",
     "updated"
   ],
+  "bound_campaign": [
+    "created",
+    "updated",
+    "deleted",
+    "scheduled",
+    "sent",
+    "paused",
+    "cancelled"
+  ],
+  "bound_import": [
+    "completed"
+  ],
+  "bound_publishable_key": [
+    "created",
+    "deleted"
+  ],
+  "bound_settings": [
+    "updated"
+  ],
+  "bound_subscription": [
+    "subscribed",
+    "confirmed",
+    "unsubscribed",
+    "cleaned",
+    "complained"
+  ],
+  "bound_suppression": [
+    "created",
+    "deleted"
+  ],
+  "bound_template": [
+    "created",
+    "updated",
+    "deleted"
+  ],
+  "bound_topic": [
+    "created",
+    "updated",
+    "deleted"
+  ],
   "brand_kit": [
     "created",
     "updated",
@@ -822,13 +862,6 @@
     "created",
     "updated",
     "deleted"
-  ],
-  "mail_campaign": [
-    "created",
-    "updated",
-    "deleted",
-    "sent",
-    "scheduled"
   ],
   "mail_dmarc_source": [
     "updated"
