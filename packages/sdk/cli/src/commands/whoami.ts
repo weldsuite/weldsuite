@@ -20,8 +20,7 @@ export async function run(args: ParsedArgs): Promise<void> {
 
   if (envKey) {
     info(`${bold('Auth')}: environment ${cyan('WELD_API_KEY')} (overrides local login)`);
-    // No part of the key itself: CI logs keep whatever a step prints.
-    info(`${bold('Key')}: ${envKey.startsWith('wsk_') ? 'wsk_…' : yellow('not a wsk_… key')}`);
+    info(`${bold('Key')}: ${keyKind(envKey)}`);
   } else if (stored) {
     info(`${bold('Auth')}: local credentials (${cyan(credentialsPath())})`);
     if (stored.email) info(`${bold('User')}: ${stored.email}`);
@@ -51,4 +50,9 @@ export async function run(args: ParsedArgs): Promise<void> {
       ),
     );
   }
+}
+
+/** What kind of key `key` is, with no part of it: CI logs keep whatever a step prints. */
+function keyKind(key: string): string {
+  return key.startsWith('wsk_') ? 'wsk_…' : yellow('not a wsk_… key');
 }

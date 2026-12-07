@@ -764,21 +764,14 @@ export function renderReachTemplate(
 ): { text: string; missing: string[] } {
   const missing = new Set<string>();
   const heads = new RegExp(VARIABLE_HEAD_RE);
+  const braceFrom = firstFrom(template, '}');
   let text = '';
   let last = 0;
-  // The first `}` from where it was last looked for, or `template.length`
-  // when there is none. Looked for again only once passed, so many unclosed
-  // `{{x|` stay linear.
-  let brace = -1;
   for (let head = heads.exec(template); head; head = heads.exec(template)) {
-    const name = head[1]!;
     let end = heads.lastIndex;
     let fallback: string | undefined;
     if (head[2] === '|') {
-      if (brace < end) {
-        const at = template.indexOf('}', end);
-        brace = at === -1 ? template.length : at;
-      }
+      const brace = braceFrom(end);
       if (template[brace + 1] !== '}') {
         // Not closed by `}}`: no placeholder starts here.
         heads.lastIndex = head.index + 1;
@@ -788,16 +781,41 @@ export function renderReachTemplate(
       end = brace + 2;
       heads.lastIndex = end;
     }
-    const value = values[name];
-    let rendered: string;
-    if (value != null && String(value).trim() !== '') rendered = String(value);
-    else if (fallback !== undefined) rendered = fallback.trim();
-    else {
-      missing.add(name);
-      rendered = template.slice(head.index, end);
-    }
-    text += template.slice(last, head.index) + rendered;
+    const written = template.slice(head.index, end);
+    text += template.slice(last, head.index) + renderVariable(head[1]!, fallback, written, values, missing);
     last = end;
   }
   return { text: text + template.slice(last), missing: [...missing] };
+}
+
+/** One placeholder: its value, else its fallback, else as `written`, reported in `missing`. */
+function renderVariable(
+  name: string,
+  fallback: string | undefined,
+  written: string,
+  values: Record<string, string | null | undefined>,
+  missing: Set<string>,
+): string {
+  const value = values[name];
+  if (value != null && String(value).trim() !== '') return String(value);
+  if (fallback !== undefined) return fallback.trim();
+  missing.add(name);
+  return written;
+}
+
+/**
+ * The index of the first `char` in `text` at or after a position, or
+ * `text.length` when there is none, for positions that only grow: found once
+ * and reused while it lies ahead, so a scan that asks at every step stays
+ * linear.
+ */
+function firstFrom(text: string, char: string): (from: number) => number {
+  let found = -1;
+  return (from) => {
+    if (found < from) {
+      const at = text.indexOf(char, from);
+      found = at === -1 ? text.length : at;
+    }
+    return found;
+  };
 }
