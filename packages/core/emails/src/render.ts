@@ -34,13 +34,18 @@ export async function renderHtml(element: ReactElement): Promise<string> {
   const { renderToReadableStream } = await import('react-dom/server.edge');
   const stream = await renderToReadableStream(element);
   await stream.allReady;
-  const html = (await new Response(stream).text())
+  let html = (await new Response(stream).text())
     // React 19 writes an HTML5 doctype; email clients get the XHTML one.
     .replace(/^<!DOCTYPE html>/i, '')
     // Image preload hints React 19 adds to <head>: meaningless in a mail client.
-    .replace(/<link rel="preload" as="image"[^>]*\/?>/g, '')
-    // Suspense boundary markers (<!--$-->), which some clients show.
-    .replace(/<!--\/?\$-->/g, '');
+    .replace(/<link rel="preload" as="image"[^>]*\/?>/g, '');
+  // Suspense boundary markers (<!--$-->), which some clients show. Removed
+  // until none is left, since taking one out can join the halves of another.
+  let previous: string;
+  do {
+    previous = html;
+    html = html.replace(/<!--\/?\$-->/g, '');
+  } while (html !== previous);
   return `${DOCTYPE}${html}`;
 }
 

@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { appendDeskMessage, normalizeEmailSubject, type DeskConversation } from './desk';
+import { appendDeskMessage, isDeskSchemaMissing, normalizeEmailSubject, type DeskConversation } from './desk';
 
 /**
  * Just enough of the query builder: one stored conversation, and the columns
@@ -88,6 +88,28 @@ describe('appendDeskMessage owner write-back', () => {
       metadata: { eventType: 'unassigned' },
     });
     expect(updates[0]).toHaveProperty('assigneeId', null);
+  });
+});
+
+describe('isDeskSchemaMissing', () => {
+  it('takes the Postgres codes and messages of a missing table or column', () => {
+    expect(isDeskSchemaMissing({ code: '42P01' })).toBe(true);
+    expect(isDeskSchemaMissing({ code: '42703' })).toBe(true);
+    expect(isDeskSchemaMissing(new Error('column "sla_status" does not exist'))).toBe(true);
+    expect(isDeskSchemaMissing(new Error('Relation "desk_messages" Does Not Exist'))).toBe(true);
+    expect(isDeskSchemaMissing('failed\nrelation x does not exist\n')).toBe(true);
+  });
+
+  it('wants the subject and "does not exist" on one line, something between them', () => {
+    expect(isDeskSchemaMissing(new Error('column  does not exist'))).toBe(false);
+    expect(isDeskSchemaMissing(new Error('column "x"\n does not exist'))).toBe(false);
+    expect(isDeskSchemaMissing(new Error('does not exist: column "x"'))).toBe(false);
+    expect(isDeskSchemaMissing(new Error('duplicate key value violates unique constraint'))).toBe(false);
+  });
+
+  it('answers a long message without the phrase quickly', () => {
+    expect(isDeskSchemaMissing(new Error('column '.repeat(50_000)))).toBe(false);
+    expect(isDeskSchemaMissing(new Error('relation '.repeat(50_000)))).toBe(false);
   });
 });
 

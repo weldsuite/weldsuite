@@ -1,6 +1,6 @@
 import { loadConfig, listApps } from '../api.js';
 import { CliError } from '../errors.js';
-import { bold, cyan, dim, info, renderTable, success } from '../log.js';
+import { bold, cyan, dim, info, renderTable, success, yellow } from '../log.js';
 import { credentialsPath, readCredentials } from '../credentials.js';
 import { flagBool, type ParsedArgs } from '../args.js';
 
@@ -20,7 +20,7 @@ export async function run(args: ParsedArgs): Promise<void> {
 
   if (envKey) {
     info(`${bold('Auth')}: environment ${cyan('WELD_API_KEY')} (overrides local login)`);
-    info(`${bold('Key')}: ${maskKey(envKey)}`);
+    info(`${bold('Key')}: ${keyKind(envKey)}`);
   } else if (stored) {
     info(`${bold('Auth')}: local credentials (${cyan(credentialsPath())})`);
     if (stored.email) info(`${bold('User')}: ${stored.email}`);
@@ -52,7 +52,7 @@ export async function run(args: ParsedArgs): Promise<void> {
   }
 }
 
-function maskKey(key: string): string {
-  if (key.length <= 12) return 'wsk_…';
-  return `${key.slice(0, 8)}…`;
+/** What kind of key `key` is, with no part of it: CI logs keep whatever a step prints. */
+function keyKind(key: string): string {
+  return key.startsWith('wsk_') ? 'wsk_…' : yellow('not a wsk_… key');
 }

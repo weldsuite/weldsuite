@@ -1,10 +1,11 @@
+import { createElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import { emails as en } from '@weldsuite/i18n/locales/en/emails';
 import { emails as nl } from '@weldsuite/i18n/locales/nl/emails';
 import { accentOf } from './brand';
 import type { EmailTemplate } from './define';
 import { EMAIL_LOCALES, fill, resolveEmailLocale } from './i18n';
-import { renderEmail, renderTemplate } from './render';
+import { renderEmail, renderHtml, renderTemplate } from './render';
 import { templates } from './templates';
 import { theme } from './theme';
 
@@ -82,6 +83,14 @@ describe('renderEmail', () => {
     expect(out.html).toContain('#112233');
     expect(out.html).not.toContain(theme.logo.url);
     expect(out.text).toContain('Sent via WeldSuite');
+  });
+});
+
+describe('renderHtml', () => {
+  it('leaves no Suspense marker, not even one that removing another puts together', async () => {
+    const html = await renderHtml(createElement('div', { dangerouslySetInnerHTML: { __html: 'a<!-<!--$-->-$-->b<!--/$-->' } }));
+    expect(html).not.toMatch(/<!--\/?\$-->/);
+    expect(html).toContain('<div>ab</div>');
   });
 });
 

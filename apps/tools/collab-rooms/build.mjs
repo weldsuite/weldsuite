@@ -36,7 +36,9 @@ await build({
     {
       name: 'workers-runtime',
       setup(b) {
-        const filter = new RegExp(`^(${Object.keys(replacements).map((k) => k.replace(/[/.:-]/g, '\\$&')).join('|')})$`);
+        // The module names as literal alternatives: every regex metacharacter escaped, backslash included.
+        const names = Object.keys(replacements).map((k) => k.replace(/[\\^$.*+?()[\]{}|/:-]/g, String.raw`\$&`));
+        const filter = new RegExp(`^(${names.join('|')})$`);
         b.onResolve({ filter }, (args) => ({ path: replacements[args.path] }));
         b.onResolve({ filter: refused }, (args) => ({
           errors: [{ text: `${args.path}, imported by ${args.importer}: collab-rooms must not bundle @weldsuite/worker-kit` }],

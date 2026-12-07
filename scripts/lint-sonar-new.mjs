@@ -125,7 +125,8 @@ if (process.env.GITHUB_ACTIONS) {
     );
   }
   if (process.env.GITHUB_STEP_SUMMARY && findings.length) {
-    const cell = s => s.replace(/\|/g, '\\|').replace(/\n/g, ' ');
+    // Backslashes first, so the one put before a pipe is not doubled.
+    const cell = s => s.replaceAll('\\', String.raw`\\`).replaceAll('|', String.raw`\|`).replaceAll('\n', ' ');
     const rows = findings.map(f => `| \`${f.file}:${f.line}\` | ${cell(f.message)} | \`${rule(f)}\` |`);
     appendFileSync(
       process.env.GITHUB_STEP_SUMMARY,

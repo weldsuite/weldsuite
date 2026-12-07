@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const html = fs.readFileSync('apps/web/platform/dist/stats.html', 'utf8');
-const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
 const dataScript = scripts[1][1];
 const m = dataScript.match(/const\s+data\s*=\s*(\{[\s\S]*?\});\s*const\s+run/);
 const data = JSON.parse(m[1]);

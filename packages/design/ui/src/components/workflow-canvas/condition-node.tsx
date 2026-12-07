@@ -68,7 +68,7 @@ function ConditionNodeComponent({ data, selected }: NodeProps) {
   } else if (hasMultiBranch) {
     isExpression = !!config.field;
     bodyText = config.field
-      ? config.field.replace(/\{\{steps\.[^.]+\./, '{{agent.').replace(/\}\}$/, '}}')
+      ? config.field.replace(/\{\{steps\.[^.]+\./, '{{agent.')
       : (labels.checkAgentStatus || text.checkAgentStatus);
   } else if (summary) {
     isExpression = true;

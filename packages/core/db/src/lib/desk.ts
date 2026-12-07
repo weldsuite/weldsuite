@@ -79,7 +79,24 @@ export function isDeskSchemaMissing(err: unknown): boolean {
       : '';
   if (code === '42P01' || code === '42703') return true;
   const msg = err instanceof Error ? err.message : asText(err);
-  return /column .+ does not exist/i.test(msg) || /relation .+ does not exist/i.test(msg);
+  return saysDoesNotExist(msg, 'column') || saysDoesNotExist(msg, 'relation');
+}
+
+/**
+ * Whether a line of `msg` reads `<subject> … does not exist`, case aside, as
+ * Postgres words a missing column or relation: what `/column .+ does not
+ * exist/i` tests, found by position, since that pattern rescans the rest of
+ * the line from every `column ` in it.
+ */
+function saysDoesNotExist(msg: string, subject: string): boolean {
+  const head = `${subject} `;
+  return msg
+    .toLowerCase()
+    .split(/[\n\r\u2028\u2029]/)
+    .some((line) => {
+      const at = line.indexOf(head);
+      return at !== -1 && line.lastIndexOf(' does not exist') > at + head.length;
+    });
 }
 
 /**

@@ -33,7 +33,7 @@ describe('renderLocalShellHtml', () => {
 
   it('emits an inline script that parses (template-literal escapes intact)', () => {
     const html = renderLocalShellHtml({ appUrl: 'http://localhost:5173/', appCode: 'x', appName: 'X' });
-    const match = html.match(/<script>([\s\S]*?)<\/script>/);
+    const match = html.match(/<script>([\s\S]*?)<\/script>/i);
     assert.ok(match, 'inline script present');
     assert.doesNotThrow(() => new Script(match[1] ?? ''));
   });

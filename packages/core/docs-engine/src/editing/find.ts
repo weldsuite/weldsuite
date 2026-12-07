@@ -106,17 +106,62 @@ function expandAt(sticky: RegExp, text: string, from: number, replacement: strin
   return m ? expandReplacement(replacement, m, text) : replacement;
 }
 
+/**
+ * A `$` pattern of a replacement. For `$<name>` only its start: the name up to
+ * the next `>` is read by `expandReplacement`, since a pattern spanning it
+ * would rescan the rest of the text at every `$<` that has no `>` after it.
+ */
+const REPLACEMENT_TOKEN = /\$(\$|&|`|'|\d{1,2}|<)/g;
+
 /** `String.prototype.replace`'s `$` patterns, for one match. */
 function expandReplacement(replacement: string, m: RegExpExecArray, input: string): string {
-  return replacement.replace(/\$(\$|&|`|'|\d{1,2}|<[^>]*>)/g, (whole, token: string) => {
-    if (token === '$') return '$';
-    if (token === '&') return m[0];
-    if (token === '`') return input.slice(0, m.index);
-    if (token === "'") return input.slice(m.index + m[0].length);
-    if (token.startsWith('<')) return m.groups?.[token.slice(1, -1)] ?? '';
-    const n = Number(token);
-    return n > 0 && n < m.length ? (m[n] ?? '') : whole;
-  });
+  const tokens = new RegExp(REPLACEMENT_TOKEN);
+  const closeFrom = firstFrom(replacement, '>');
+  let out = '';
+  let last = 0;
+  for (let t = tokens.exec(replacement); t; t = tokens.exec(replacement)) {
+    let end = tokens.lastIndex;
+    let value: string;
+    if (t[1] === '<') {
+      const close = closeFrom(end);
+      if (close === replacement.length) continue; // No `>`: the `$<` stays as written.
+      value = m.groups?.[replacement.slice(end, close)] ?? '';
+      end = close + 1;
+      tokens.lastIndex = end;
+    } else {
+      value = patternValue(t[1]!, t[0], m, input);
+    }
+    out += replacement.slice(last, t.index) + value;
+    last = end;
+  }
+  return out + replacement.slice(last);
+}
+
+/** What a `$` pattern other than `$<name>` (`token`, written `whole`) stands for, for match `m` of `input`. */
+function patternValue(token: string, whole: string, m: RegExpExecArray, input: string): string {
+  if (token === '$') return '$';
+  if (token === '&') return m[0];
+  if (token === '`') return input.slice(0, m.index);
+  if (token === "'") return input.slice(m.index + m[0].length);
+  const n = Number(token);
+  return n > 0 && n < m.length ? (m[n] ?? '') : whole;
+}
+
+/**
+ * The index of the first `char` in `text` at or after a position, or
+ * `text.length` when there is none, for positions that only grow: found once
+ * and reused while it lies ahead, so a scan that asks at every step stays
+ * linear.
+ */
+function firstFrom(text: string, char: string): (from: number) => number {
+  let found = -1;
+  return (from) => {
+    if (found < from) {
+      const at = text.indexOf(char, from);
+      found = at === -1 ? text.length : at;
+    }
+    return found;
+  };
 }
 
 /**

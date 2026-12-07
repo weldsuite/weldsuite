@@ -22,7 +22,13 @@ let provider: FakeProvider;
 let config: OidcConfig;
 
 beforeAll(async () => {
-  provider = await startFakeProvider({ clientId: 'admin-console', clientSecret: 'client-secret', person });
+  provider = await startFakeProvider({
+    clientId: 'admin-console',
+    clientSecret: 'client-secret',
+    redirectUris: ['https://admin.eu.example/auth/callback'],
+    postLogoutRedirectUris: ['https://admin.eu.example/sign-in?signed_out=1'],
+    person,
+  });
   config = oidcConfig({
     ADMIN_OIDC_ISSUER: provider.issuer,
     ADMIN_OIDC_CLIENT_ID: 'admin-console',
@@ -152,6 +158,23 @@ describe('signOutLocation', () => {
     const url = new URL(await signOutLocation(config));
     expect(url.origin + url.pathname).toBe(`${provider.issuer}/end_session`);
     expect(url.searchParams.get('post_logout_redirect_uri')).toBe('https://admin.eu.example/sign-in?signed_out=1');
+    const back = await fetch(url, { redirect: 'manual' });
+    expect(back.status).toBe(302);
+    expect(back.headers.get('location')).toBe('https://admin.eu.example/sign-in?signed_out=1');
+  });
+});
+
+describe('the fake provider', () => {
+  it('sends codes and people back to registered URIs only, as a real one does', async () => {
+    const start = await startSignIn(config, '/workspaces');
+    const elsewhere = new URL(start.location);
+    elsewhere.searchParams.set('redirect_uri', 'https://evil.example/auth/callback');
+    expect(() => provider.authorize(elsewhere.href)).toThrow('unregistered redirect_uri');
+    const signOut = new URL(`${provider.issuer}/end_session`);
+    signOut.searchParams.set('client_id', 'admin-console');
+    signOut.searchParams.set('post_logout_redirect_uri', 'https://evil.example/');
+    const refused = await fetch(signOut, { redirect: 'manual' });
+    expect(refused.status).toBe(400);
   });
 });
 

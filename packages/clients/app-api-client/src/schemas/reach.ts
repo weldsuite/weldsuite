@@ -745,7 +745,13 @@ export const REACH_TEMPLATE_VARIABLES = [
   'senderFullName',
 ] as const;
 
-const VARIABLE_RE = /\{\{\s*([a-zA-Z0-9_.-]+)\s*(?:\|([^}]*))?\}\}/g;
+/**
+ * A placeholder up to its closing `}}`, or up to the `|` before its fallback.
+ * The fallback runs to the next `}` and is read by `renderReachTemplate`: a
+ * pattern spanning it would rescan the rest of the text from every `{{x|`
+ * that is never closed.
+ */
+const VARIABLE_HEAD_RE = /\{\{\s*([a-zA-Z0-9_.-]+)\s*(\||\}\})/g;
 
 /**
  * Render `{{name}}` / `{{name|fallback}}` placeholders. A variable that is
@@ -757,12 +763,59 @@ export function renderReachTemplate(
   values: Record<string, string | null | undefined>,
 ): { text: string; missing: string[] } {
   const missing = new Set<string>();
-  const text = template.replace(VARIABLE_RE, (match, name: string, fallback: string | undefined) => {
-    const value = values[name];
-    if (value != null && String(value).trim() !== '') return String(value);
-    if (fallback !== undefined) return fallback.trim();
-    missing.add(name);
-    return match;
-  });
-  return { text, missing: [...missing] };
+  const heads = new RegExp(VARIABLE_HEAD_RE);
+  const braceFrom = firstFrom(template, '}');
+  let text = '';
+  let last = 0;
+  for (let head = heads.exec(template); head; head = heads.exec(template)) {
+    let end = heads.lastIndex;
+    let fallback: string | undefined;
+    if (head[2] === '|') {
+      const brace = braceFrom(end);
+      if (template[brace + 1] !== '}') {
+        // Not closed by `}}`: no placeholder starts here.
+        heads.lastIndex = head.index + 1;
+        continue;
+      }
+      fallback = template.slice(end, brace);
+      end = brace + 2;
+      heads.lastIndex = end;
+    }
+    const written = template.slice(head.index, end);
+    text += template.slice(last, head.index) + renderVariable(head[1]!, fallback, written, values, missing);
+    last = end;
+  }
+  return { text: text + template.slice(last), missing: [...missing] };
+}
+
+/** One placeholder: its value, else its fallback, else as `written`, reported in `missing`. */
+function renderVariable(
+  name: string,
+  fallback: string | undefined,
+  written: string,
+  values: Record<string, string | null | undefined>,
+  missing: Set<string>,
+): string {
+  const value = values[name];
+  if (value != null && String(value).trim() !== '') return String(value);
+  if (fallback !== undefined) return fallback.trim();
+  missing.add(name);
+  return written;
+}
+
+/**
+ * The index of the first `char` in `text` at or after a position, or
+ * `text.length` when there is none, for positions that only grow: found once
+ * and reused while it lies ahead, so a scan that asks at every step stays
+ * linear.
+ */
+function firstFrom(text: string, char: string): (from: number) => number {
+  let found = -1;
+  return (from) => {
+    if (found < from) {
+      const at = text.indexOf(char, from);
+      found = at === -1 ? text.length : at;
+    }
+    return found;
+  };
 }
