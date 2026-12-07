@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@weldsuite/commerce-sdk": "workspace:*",
-    "next": "16.4.1",
+    "next": "16.4.6",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
     "server-only": "^0.0.1"
@@ -31,6 +31,6 @@
     "globals": "^16.5.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.2",
-    "typescript-eslint": "^8.51.0"
+    "typescript-eslint": "^8.74.0"
   }
 }
