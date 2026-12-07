@@ -9,6 +9,9 @@ on:
       - 'apps/web/platform/scripts/validate-translations.ts'
       - '.github/workflows/i18n-check.yml'
 
+permissions:
+  contents: read
+
 jobs:
   parity:
     name: EN/NL parity
