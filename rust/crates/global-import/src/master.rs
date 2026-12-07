@@ -152,6 +152,10 @@ pub const TABLES: &[Table] = &[
         "Global had no WeldBound (ADR BOUND-001 came after the move)",
     ),
     moves("commerce_connection_registry", WORKSPACE),
+    stays(
+        "commerce_platform_fees",
+        "Global had no storefront fee (ADR COM-015 came after the move)",
+    ),
     stays("credit_packages", "this install's own credit packages"),
     moves("credit_transactions", WORKSPACE),
     stays(

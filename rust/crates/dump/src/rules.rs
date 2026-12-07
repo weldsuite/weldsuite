@@ -132,6 +132,10 @@ pub(crate) const MASTER: &[MasterTable] = &[
     rows("bound_publishable_keys", Workspace),
     rows("bound_sending_policies", Workspace),
     rows("commerce_connection_registry", Workspace),
+    // The storefront fees its payments carried go with the workspace, like
+    // its credit ledger, so a payment read back on the new install neither
+    // takes nor invoices its fee again.
+    rows("commerce_platform_fees", Workspace),
     skip("credit_packages", PRICES),
     rows("credit_transactions", Workspace),
     skip("database_pool", INSTALL),
