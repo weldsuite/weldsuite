@@ -38,7 +38,6 @@ export const apiErrors: Record<string, string> = {
   "The request is too large": "La solicitud es demasiado grande",
   "The template does not exist": "La plantilla no existe",
   "The topic does not exist": "El tema no existe",
-  "The upload could not be read": "No se pudo leer el archivo subido",
   "This address is already on the suppression list": "Esta dirección ya está en la lista de bloqueo",
   "This address is on the suppression list and cannot be subscribed": "Esta dirección está en la lista de bloqueo y no se puede suscribir",
   "This campaign was paused again: contact support to resume it": "Esta campaña se ha vuelto a pausar: contacta con soporte para reanudarla",

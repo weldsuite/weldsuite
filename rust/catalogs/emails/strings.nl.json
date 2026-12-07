@@ -200,6 +200,16 @@
       "subject": "\"{workspace}\" heeft geen credits meer"
     },
     "kicker": "Credits",
+    "numbersCredits": "Benodigde credits",
+    "numbersRenewOn": "Telefoonnummers vernieuwen op",
+    "numbersRenewal": {
+      "body": "De telefoonnummers van {workspace} vernieuwen op {date} voor in totaal {credits} credits, en de credits die je hebt gekocht zijn daarvoor niet genoeg. Een nummer dat niet vernieuwd kan worden, wordt gepauzeerd: het ontvangt en maakt geen gesprekken tot de credits er zijn.",
+      "button": "Credits kopen",
+      "heading": "Je telefoonnummers hebben credits nodig om te vernieuwen",
+      "note": "Voeg credits toe vóór {date} om je nummers te laten doorlopen. Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.",
+      "preview": "Je telefoonnummers vernieuwen op {date} en hebben {credits} credits nodig.",
+      "subject": "Voeg credits toe om de telefoonnummers van \"{workspace}\" te houden"
+    },
     "planUsed": {
       "body": "{workspace} heeft alle credits gebruikt die het abonnement voor deze periode bevat. Tot ze op {date} vernieuwen, gaat het gebruik van de credits af die je hebt gekocht.",
       "button": "Credits bekijken",

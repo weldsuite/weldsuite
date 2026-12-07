@@ -88,6 +88,8 @@ pub enum WalletKind {
     PlanUsed,
     /// An automatic top-up couldn't be charged, so auto top-up is off.
     AutoTopUpFailed,
+    /// The credits bought won't cover the renewal of the phone numbers.
+    NumbersRenewal,
 }
 
 /// `BillingWalletEmailProps`. Sent to the workspace's billing owners.
@@ -95,9 +97,11 @@ pub enum WalletKind {
 pub struct Wallet {
     pub kind: WalletKind,
     pub workspace_name: String,
-    /// [`WalletKind::PlanUsed`]: when the plan's credits renew, formatted.
+    /// [`WalletKind::PlanUsed`]: when the plan's credits renew,
+    /// [`WalletKind::NumbersRenewal`]: when the numbers do, formatted.
     pub renews_on: String,
-    /// [`WalletKind::AutoTopUpFailed`]: the credits it tried to buy, formatted.
+    /// [`WalletKind::AutoTopUpFailed`]: the credits it tried to buy,
+    /// [`WalletKind::NumbersRenewal`]: the credits the numbers need, formatted.
     pub credits: String,
     /// The billing page.
     pub url: String,
@@ -113,6 +117,7 @@ pub fn wallet(
         WalletKind::Empty => &[],
         WalletKind::PlanUsed => &["planused"],
         WalletKind::AutoTopUpFailed => &["topupfailed"],
+        WalletKind::NumbersRenewal => &["numbersrenewal"],
     };
     let mut values = BTreeMap::new();
     for (key, value) in [

@@ -36,6 +36,8 @@ import {
   Star,
   Loader2,
   EllipsisVertical,
+  ShieldAlert,
+  Wrench,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -60,7 +62,24 @@ import {
 } from '@/hooks/use-phone-numbers';
 import { usePortingOrders, type PortingOrderStatus } from '@/hooks/use-porting';
 import { ExpandingSearchInput } from '@/components/settings/expanding-search-input';
-import { PendingNumberDocuments } from './pending-number-documents';
+import { NumberAttentionSection, NumberStatusBadge } from './number-attention-section';
+import { ResubmitVerificationDialog } from './resubmit-verification-dialog';
+import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
+import { fillTemplate } from '@weldsuite/ui/lib/ui-text';
+import { usePermissions } from '@weldsuite/permissions/react';
+import { useRegisterEmergency } from '@/hooks/queries/use-phone-number-registration-queries';
+import { isPlaceholderNumber } from '@/lib/telephony/registration';
+import {
+  canRegisterEmergency,
+  canRelease,
+  canSubmitVerification,
+  emergencyState,
+  normalizeNumberType,
+  numberLifecycle,
+  supportsEmergencyRegistration,
+} from '@/lib/telephony/number-status';
+import { isApiError } from '@weldsuite/api-client';
+import { tokensText } from './new-number/number-step';
 import { isFeatureAvailable } from '@/lib/edition';
 import { OutsideEuNotice } from '@/components/outside-eu/outside-eu-notice';
 
@@ -190,6 +209,7 @@ const COUNTRIES = COUNTRY_DATA.map((c) => ({
 
 const NUMBER_TYPES = [
   { value: 'local', labelKey: 'local' },
+  { value: 'national', labelKey: 'national' },
   { value: 'toll-free', labelKey: 'tollFree' },
   { value: 'mobile', labelKey: 'mobile' },
 ] as const;
@@ -197,21 +217,50 @@ const NUMBER_TYPES = [
 type PhoneNumberTranslations = ReturnType<typeof getTranslations<'settings'>>['phoneNumbers'];
 
 function numberTypeLabel(numberType: string, labels: PhoneNumberTranslations['numberTypes']): string {
-  const match = NUMBER_TYPES.find((t) => t.value === numberType);
+  const match = NUMBER_TYPES.find((t) => t.value === normalizeNumberType(numberType));
   return match ? labels[match.labelKey] : numberType;
+}
+
+/** The number as shown: formatted, or a dash while an order for "any number of the group" has none yet. */
+function displayNumber(phone: VoipPhoneNumber): string {
+  if (isPlaceholderNumber(phone.phoneNumber)) return '—';
+  return phone.formattedNumber || formatPhoneNumber(phone.phoneNumber);
 }
 
 interface PhoneNumberColumnHandlers {
   onSetDefault: (numberId: string) => void;
   onEdit: (phoneNumber: VoipPhoneNumber) => void;
   onDelete: (phoneNumber: VoipPhoneNumber) => void;
+  onFix: (phoneNumber: VoipPhoneNumber) => void;
+  onRegisterEmergency: (phoneNumber: VoipPhoneNumber) => void;
+  canManage: boolean;
+}
+
+const EMERGENCY_TONE = {
+  'not-registered': 'neutral',
+  pending: 'warning',
+  approved: 'success',
+  rejected: 'danger',
+} as const;
+
+function emergencyText(state: ReturnType<typeof emergencyState>, t: PhoneNumberTranslations['emergency']): string {
+  switch (state) {
+    case 'pending':
+      return t.pending;
+    case 'approved':
+      return t.approved;
+    case 'rejected':
+      return t.rejected;
+    default:
+      return t.notRegistered;
+  }
 }
 
 // Kept outside the component so the cell renderers are not re-declared as
 // nested component definitions on every render.
 function buildPhoneNumberColumns(
   tp: PhoneNumberTranslations,
-  { onSetDefault, onEdit, onDelete }: PhoneNumberColumnHandlers,
+  { onSetDefault, onEdit, onDelete, onFix, onRegisterEmergency, canManage }: PhoneNumberColumnHandlers,
 ): ColumnDef<VoipPhoneNumber>[] {
   const trunkLabels = getTranslations('deskSipTrunks').listBadges;
   return [
@@ -224,7 +273,7 @@ function buildPhoneNumberColumns(
       return (
         <div className="flex items-center gap-2">
           <span className="font-mono font-medium">
-            {phone.formattedNumber || formatPhoneNumber(phone.phoneNumber)}
+            {displayNumber(phone)}
           </span>
           {phone.isDefault && (
             <TooltipProvider>
@@ -237,11 +286,6 @@ function buildPhoneNumberColumns(
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
-          )}
-          {phone.status === 'pending' && (
-            <Badge variant="outline" className="text-xs">
-              {tp.pendingDocuments}
-            </Badge>
           )}
           {phone.provider === 'sip_trunk' && (
             <Badge variant="secondary" className="text-xs" title={trunkLabels.releaseHint}>
@@ -280,6 +324,45 @@ function buildPhoneNumberColumns(
     ),
   },
   {
+    id: 'status',
+    header: tp.status.statusColumn,
+    cell: ({ row }) => <NumberStatusBadge phone={row.original} />,
+  },
+  {
+    id: 'price',
+    header: tp.status.priceColumn,
+    cell: ({ row }) => {
+      const phone = row.original;
+      if (phone.monthlyPriceTokens == null) return <span className="text-sm text-muted-foreground">{'—'}</span>;
+      const tokens = tokensText(phone.monthlyPriceTokens, tp.newNumber);
+      return (
+        <div className="text-sm leading-tight">
+          <div>{fillTemplate(tp.status.perMonth, { price: tokens })}</div>
+          {phone.paidUntil ? (
+            <div className="text-xs text-muted-foreground">
+              {/* `paidUntil` is midnight UTC on the 1st the next month is charged, so read it in UTC. */}
+              {fillTemplate(tp.status.nextCharge, {
+                date: new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium', timeZone: 'UTC' }).format(
+                  new Date(phone.paidUntil),
+                ),
+              })}
+            </div>
+          ) : null}
+        </div>
+      );
+    },
+  },
+  {
+    id: 'emergency',
+    header: tp.emergency.label,
+    cell: ({ row }) => {
+      const phone = row.original;
+      if (!supportsEmergencyRegistration(phone) || phone.status !== 'active') return null;
+      const state = emergencyState(phone);
+      return <SoftBadge tone={EMERGENCY_TONE[state]}>{emergencyText(state, tp.emergency)}</SoftBadge>;
+    },
+  },
+  {
     id: 'actions',
     header: '',
     cell: ({ row }) => {
@@ -306,8 +389,19 @@ function buildPhoneNumberColumns(
                 <Settings className="h-4 w-4 mr-0.5" />
                 {tp.menu.settings}
               </DropdownMenuItem>
-              {/* A number on the customer's own phone system is removed from that system, not released here. */}
-              {phone.provider !== 'sip_trunk' && (
+              {canManage && canSubmitVerification(phone) && (
+                <DropdownMenuItem onClick={() => onFix(phone)}>
+                  <Wrench className="h-4 w-4 mr-0.5" />
+                  {numberLifecycle(phone) === 'rejected' ? tp.status.fixAndResubmit : tp.status.submitVerification}
+                </DropdownMenuItem>
+              )}
+              {canManage && canRegisterEmergency(phone) && (
+                <DropdownMenuItem onClick={() => onRegisterEmergency(phone)}>
+                  <ShieldAlert className="h-4 w-4 mr-0.5" />
+                  {tp.emergency.register}
+                </DropdownMenuItem>
+              )}
+              {canManage && canRelease(phone) && (
                 <>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
@@ -329,36 +423,49 @@ function buildPhoneNumberColumns(
 }
 
 export function PhoneNumberSettingsClient({
-  phoneNumbers: initialPhoneNumbers,
+  phoneNumbers,
   isConfigured,
 }: Readonly<PhoneNumberSettingsClientProps>) {
   const router = useRouter();
   const ts = getTranslations('settings');
   const tp = ts.phoneNumbers;
+  const { can } = usePermissions();
+  const canManage = can('telephony:manage');
   // Where numbers can't be bought or ported, say so rather than "activate first".
   let noNumbersHint = isConfigured ? tp.noNumbersConfigured : tp.noNumbersUnconfigured;
   if (!isFeatureAvailable('phone-number-purchase')) noNumbersHint = tp.noNumbersPurchaseUnavailable;
-  const [phoneNumbers, setPhoneNumbers] = useState(initialPhoneNumbers);
   const [selectedNumber, setSelectedNumber] = useState<VoipPhoneNumber | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [editDisplayName, setEditDisplayName] = useState('');
+  const [fixing, setFixing] = useState<VoipPhoneNumber | null>(null);
 
-  // Mutation hooks
+  // Mutation hooks. Each one refetches the list, which this component reads from its props.
   const updateMutation = useUpdatePhoneNumber();
   const deleteMutation = useDeletePhoneNumber();
   const setDefaultMutation = useSetDefaultPhoneNumber();
+  const emergencyMutation = useRegisterEmergency();
 
   const isSaving = updateMutation.isPending;
   const isDeleting = deleteMutation.isPending;
+
+  const handleRegisterEmergency = (phone: VoipPhoneNumber) => {
+    emergencyMutation.mutate(
+      { id: phone.id },
+      {
+        onSuccess: () => toast.success(tp.emergency.sent),
+        onError: (error) =>
+          toast.error(
+            isApiError(error) && error.code === 'EMERGENCY_UNAVAILABLE' ? tp.emergency.unavailable : tp.emergency.failed,
+          ),
+      },
+    );
+  };
 
   const handleSetDefault = (numberId: string) => {
     setDefaultMutation.mutate(numberId, {
       onSuccess: () => {
         toast.success(tp.messages.defaultUpdated);
-        setPhoneNumbers(prev =>
-          prev.map(p => ({ ...p, isDefault: p.id === numberId }))
-        );
       },
       onError: () => {
         toast.error(tp.messages.defaultFailed);
@@ -379,11 +486,6 @@ export function PhoneNumberSettingsClient({
       {
         onSuccess: () => {
           toast.success(tp.messages.updated);
-          setPhoneNumbers(prev =>
-            prev.map(p =>
-              p.id === selectedNumber.id ? { ...p, displayName: editDisplayName } : p
-            )
-          );
           setIsEditDialogOpen(false);
         },
         onError: () => {
@@ -398,7 +500,6 @@ export function PhoneNumberSettingsClient({
     deleteMutation.mutate(selectedNumber.id, {
       onSuccess: () => {
         toast.success(tp.messages.removed);
-        setPhoneNumbers(prev => prev.filter(p => p.id !== selectedNumber.id));
         setIsDeleteDialogOpen(false);
       },
       onError: () => {
@@ -414,6 +515,9 @@ export function PhoneNumberSettingsClient({
       setSelectedNumber(phoneNumber);
       setIsDeleteDialogOpen(true);
     },
+    onFix: setFixing,
+    onRegisterEmergency: handleRegisterEmergency,
+    canManage,
   });
 
   const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([]);
@@ -448,7 +552,7 @@ export function PhoneNumberSettingsClient({
     return phoneNumbers.filter((p) => {
       for (const f of activeFilters) {
         if (!f.value) continue;
-        if (f.field === 'type' && (p.numberType ?? 'local') !== f.value) return false;
+        if (f.field === 'type' && normalizeNumberType(p.numberType) !== f.value) return false;
         if (f.field === 'country' && p.countryCode !== f.value) return false;
       }
       if (q) {
@@ -486,13 +590,11 @@ export function PhoneNumberSettingsClient({
 
       <PendingPortsSection />
 
-      <PendingNumberDocuments
+      <NumberAttentionSection
         phoneNumbers={phoneNumbers}
-        onActivated={(id) => {
-          setPhoneNumbers((prev) =>
-            prev.map((p) => (p.id === id ? { ...p, status: 'active' } : p)),
-          );
-        }}
+        formatNumber={displayNumber}
+        onFix={setFixing}
+        canManage={canManage}
       />
 
       <div className="space-y-3">
@@ -510,7 +612,7 @@ export function PhoneNumberSettingsClient({
           <div className="flex items-center gap-2">
             <ExpandingSearchInput value={searchQuery} onChange={setSearchQuery} placeholder={tp.searchPlaceholder} />
             {/* Buying and porting numbers are Stripe checkouts (Global only). */}
-            {isFeatureAvailable('phone-number-purchase') && (
+            {isFeatureAvailable('phone-number-purchase') && canManage && (
               <>
                 <Button
                   variant="outline"
@@ -631,7 +733,7 @@ export function PhoneNumberSettingsClient({
           <DialogHeader>
             <DialogTitle>{tp.deleteDialog.title}</DialogTitle>
             <DialogDescription>
-              {tp.deleteDialog.description}
+              {selectedNumber?.provider === 'didww' ? tp.status.releaseDescription : tp.deleteDialog.description}
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">
@@ -660,6 +762,13 @@ export function PhoneNumberSettingsClient({
         </DialogContent>
       </Dialog>
 
+      <ResubmitVerificationDialog
+        phone={fixing}
+        displayNumber={fixing ? displayNumber(fixing) : ''}
+        onOpenChange={(open) => {
+          if (!open) setFixing(null);
+        }}
+      />
     </div>
   );
 }

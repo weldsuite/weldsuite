@@ -134,7 +134,7 @@ async fn mail_alert(
     let Some(kind) = kind else {
         return Ok(false);
     };
-    wallet_mail(state, workspace_id, kind, None).await
+    wallet_mail(state, workspace_id, kind, None, None).await
 }
 
 /// Puts claimed stamps back, where no spend has stamped the wallet again
@@ -222,6 +222,7 @@ async fn wallet_mail(
     workspace_id: &str,
     kind: WalletMailKind,
     credits: Option<i64>,
+    renews_at: Option<OffsetDateTime>,
 ) -> BillingResult<bool> {
     let master = &state.master;
     let Some(workspace) = Workspace::load(master, workspace_id).await? else {
@@ -237,7 +238,9 @@ async fn wallet_mail(
         details.as_ref().and_then(|d| d.email.as_deref()),
     )
     .await?;
-    let renews_on = if kind == WalletMailKind::PlanUsed {
+    let renews_on = if renews_at.is_some() {
+        renews_at.map(|at| notify::date_text(at, language))
+    } else if kind == WalletMailKind::PlanUsed {
         let period_end: Option<OffsetDateTime> = workspace_credits::Entity::find()
             .select_only()
             .column(W::PeriodEnd)
@@ -557,6 +560,7 @@ async fn fail(
         workspace_id,
         WalletMailKind::AutoTopUpFailed,
         Some(credits),
+        None,
     )
     .await?;
     Ok(AutoTopUp::Failed)
@@ -590,6 +594,7 @@ pub(crate) async fn notify_auto_top_up_failed(
         workspace_id,
         WalletMailKind::AutoTopUpFailed,
         Some(credits),
+        None,
     )
     .await
     {
@@ -599,6 +604,25 @@ pub(crate) async fn notify_auto_top_up_failed(
             "billing: auto top-up failure email not built"
         );
     }
+}
+
+/// The billing owners' email when the credits bought won't cover the
+/// renewal of the workspace's phone numbers (`credits` in all, on `renews_at`).
+/// `true` when it went out.
+pub async fn send_numbers_renewal(
+    state: &BillingState,
+    workspace_id: &str,
+    credits: i64,
+    renews_at: OffsetDateTime,
+) -> BillingResult<bool> {
+    wallet_mail(
+        state,
+        workspace_id,
+        WalletMailKind::NumbersRenewal,
+        Some(credits),
+        Some(renews_at),
+    )
+    .await
 }
 
 #[cfg(test)]

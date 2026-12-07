@@ -334,6 +334,8 @@ export const emails = {
     workspace: 'Workspace',
     renewsOn: 'Plan credits renew on',
     credits: 'Credits',
+    numbersRenewOn: 'Phone numbers renew on',
+    numbersCredits: 'Credits needed',
     empty: {
       subject: '"{workspace}" has no credits left',
       preview: 'Usage that costs credits stops until you buy more.',
@@ -357,6 +359,14 @@ export const emails = {
       body: 'We couldn’t charge the automatic top-up of {credits} credits for {workspace} to its payment method, so auto top-up is now off.',
       note: 'Check the payment method on the billing page, then turn auto top-up on again. You get this email because you manage billing for the workspace.',
       button: 'Open billing',
+    },
+    numbersRenewal: {
+      subject: 'Add credits to keep the phone numbers of "{workspace}"',
+      preview: 'Your phone numbers renew on {date} and need {credits} credits.',
+      heading: 'Your phone numbers need credits to renew',
+      body: 'The phone numbers of {workspace} renew on {date} for {credits} credits in total, and the credits you bought will not cover it. A number that cannot be renewed is paused: it takes and makes no calls until the credits are there.',
+      note: 'Add credits before {date} to keep your numbers running. You get this email because you manage billing for the workspace.',
+      button: 'Buy credits',
     },
   },
   billingUsage: {

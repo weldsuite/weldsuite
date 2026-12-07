@@ -610,6 +610,8 @@ export const platformSyncMap: EntitySyncMap = {
   email_forward: inv(['host', 'email-forwards'], ['host', 'domains']),
   voip_phone_number: inv(['phone-numbers'], ['crm', 'voip-calls', 'phone-numbers']),
   voip_porting_order: inv(['porting']),
+  // A number's registration identities, addresses and documents (DIDWW).
+  voip_registration: inv(['phone-numbers', 'registration']),
 
   // =========================================================================
   // Drive — Files & Folders (+ native rich-text docs)

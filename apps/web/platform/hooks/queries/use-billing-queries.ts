@@ -399,12 +399,16 @@ export function useBuyCredits() {
   const { getClient } = useAppApiClient();
   const workspaceUrl = useWorkspaceUrl();
   return useMutation({
-    mutationFn: async (amount: number) => {
+    // `returnPath`: the page the checkout comes back to (default: Settings > Billing), for a
+    // purchase that stops for lack of tokens and goes on afterwards.
+    mutationFn: async (input: number | { amount: number; returnPath?: string }) => {
+      const { amount, returnPath = '/settings/billing' } =
+        typeof input === 'number' ? { amount: input } : input;
       const client = await getClient();
       const res = await client.post<{ data: { url: string } }>('/credits/checkout', {
         amount,
-        successUrl: workspaceUrl('/settings/billing?credits=success'),
-        cancelUrl: workspaceUrl('/settings/billing?credits=cancelled'),
+        successUrl: workspaceUrl(`${returnPath}?credits=success`),
+        cancelUrl: workspaceUrl(`${returnPath}?credits=cancelled`),
       });
       return res.data;
     },

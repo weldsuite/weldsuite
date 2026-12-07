@@ -1,6 +1,7 @@
 
 import { createContext, useContext, useState, ReactNode, useCallback, useRef, useEffect, useMemo } from 'react';
 import { appApi } from '@/lib/api/app-api-browser-client';
+import { isCallableNumber } from '@/lib/telephony/number-status';
 import { joinLiveKitCall, type LiveKitCallMedia, type LiveKitCallSession } from './livekit-call-session';
 
 // Outbound WeldCall calls run on one of two engines, chosen per call by the
@@ -66,7 +67,16 @@ interface CallStreams {
 const NO_STREAMS: CallStreams = { local: null, remote: null };
 
 /** The phone numbers the dialer offers; `provider` says which carrier (and so which engine) a number uses. */
-type DialerPhoneNumber = { id: string; phoneNumber: string; formattedNumber?: string; displayName?: string; isDefault?: boolean; provider?: string };
+type DialerPhoneNumber = {
+  id: string;
+  phoneNumber: string;
+  formattedNumber?: string;
+  displayName?: string;
+  isDefault?: boolean;
+  provider?: string;
+  status?: string | null;
+  pausedAt?: string | null;
+};
 
 type CallStatus = 'idle' | 'dialing' | 'ringing' | 'connecting' | 'connected' | 'ended' | 'failed';
 
@@ -220,7 +230,13 @@ export function CallProvider({ children }: Readonly<{ children: ReactNode }>) {
   const [isMinimized, setIsMinimized] = useState(false);
   const [callState, setCallState] = useState<CallState | null>(null);
   const [callStreams, setCallStreams] = useState<CallStreams>(NO_STREAMS);
-  const [phoneNumbers, setPhoneNumbers] = useState<DialerPhoneNumber[]>([]);
+  const [callableNumbers, setCallableNumbers] = useState<DialerPhoneNumber[]>([]);
+  // The dialer offers only numbers that can call: not one still being ordered
+  // or verified, and not one paused for an unpaid month.
+  const setPhoneNumbers = useCallback(
+    (numbers: DialerPhoneNumber[]) => setCallableNumbers(numbers.filter(isCallableNumber)),
+    [],
+  );
   const [voipConfigured, setVoipConfigured] = useState(false);
   const [voiceToken, setVoiceToken] = useState<string | null>(null);
   const [isVoipReady, setIsVoipReady] = useState(false);
@@ -918,7 +934,7 @@ export function CallProvider({ children }: Readonly<{ children: ReactNode }>) {
       sendDigits,
       isMinimized,
       setIsMinimized,
-      phoneNumbers,
+      phoneNumbers: callableNumbers,
       setPhoneNumbers,
       voipConfigured,
       setVoipConfigured,
@@ -938,7 +954,7 @@ export function CallProvider({ children }: Readonly<{ children: ReactNode }>) {
     }),
     [
       isDialerOpen, setIsDialerOpen, callState, callStreams, startCall, endCall, dismissCall, toggleMute,
-      toggleHold, sendDigits, isMinimized, setIsMinimized, phoneNumbers, setPhoneNumbers,
+      toggleHold, sendDigits, isMinimized, setIsMinimized, callableNumbers, setPhoneNumbers,
       voipConfigured, setVoipConfigured, voiceToken, setVoiceToken, initializeVoip, resetVoip,
       isVoipReady, voipCredential, voipConnection, waitForVoipReady, incomingCall, acceptIncomingCall,
       declineIncomingCall, initialDialerNumber, setInitialDialerNumber,

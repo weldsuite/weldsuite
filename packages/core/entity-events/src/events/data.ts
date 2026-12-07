@@ -470,6 +470,15 @@ export interface VoipPhoneNumberEventData {
   id: string;
   phoneNumber: string;
   status?: string | null;
+  verificationStatus?: string | null;
+  emergencyStatus?: string | null;
+}
+
+/** An identity, address or document a number is registered with at the carrier. */
+export interface VoipRegistrationEventData {
+  id: string;
+  kind: 'identity' | 'address' | 'document';
+  identityId?: string | null;
 }
 
 /** A customer's own phone system (SIP trunk / PBX) connected to WeldDesk. */
@@ -1048,6 +1057,7 @@ export interface EntityEventData {
   email_forward: EmailForwardEventData;
   domain_transfer: DomainTransferEventData;
   voip_phone_number: VoipPhoneNumberEventData;
+  voip_registration: VoipRegistrationEventData;
   sip_trunk: SipTrunkEventData;
 
   // WeldDrive

@@ -63,6 +63,11 @@ mod desk_phone_schema;
 mod desk_phone_softphone;
 mod desk_phone_translation;
 mod desk_routing;
+mod didww_buy;
+mod didww_callback;
+mod didww_registration;
+mod didww_search;
+mod didww_support;
 mod intelligence;
 mod internal;
 mod js;
@@ -71,6 +76,7 @@ mod livekit_webhook;
 mod numbers;
 mod porting;
 mod registry;
+pub mod renewals;
 mod sip_trunk_inbound;
 mod sip_trunk_number;
 mod sip_trunk_routes;
@@ -157,6 +163,9 @@ pub struct CallState {
     /// The media server's webhook key pair; without it
     /// `/public/webhooks/livekit-call` answers 503.
     pub livekit_keys: Option<LiveKitKeys>,
+    /// DIDWW, where numbers are bought (`DIDWW_*`); without it the buying
+    /// routes answer 503 `TELEPHONY_UNAVAILABLE`.
+    pub didww: Option<weldsuite_didww::Didww>,
 }
 
 impl std::fmt::Debug for CallState {
@@ -210,6 +219,11 @@ where
     let conversations_read = || gate.require([CONVERSATIONS_READ]);
     let conversations_update = || gate.require([CONVERSATIONS_UPDATE]);
     let telnyx = || axum::middleware::from_fn(telnyx_switch);
+    // The routes that talk to DIDWW answer 503 `TELEPHONY_UNAVAILABLE` on a
+    // server without it.
+    let gate_state = state.clone();
+    let didww =
+        move || axum::middleware::from_fn_with_state(gate_state.clone(), didww_support::gate);
     let calls = Router::new()
         .route("/", get(calls::list).route_layer(activities_read()))
         .route("/", post(calls::create).route_layer(activities_create()))
@@ -434,15 +448,39 @@ where
             get(telephony::configured).route_layer(telephony_read()),
         )
         .route(
+            "/coverage/cities",
+            get(didww_search::cities)
+                .route_layer(didww())
+                .route_layer(telephony_read()),
+        )
+        .route(
             "/phone-numbers/search",
-            post(telephony::search)
-                .route_layer(telnyx())
+            post(didww_search::search)
+                .route_layer(didww())
                 .route_layer(telephony_manage()),
         )
         .route(
-            "/phone-numbers/provision",
-            post(telephony::provision)
-                .route_layer(telnyx())
+            "/phone-numbers/reserve",
+            post(didww_search::reserve)
+                .route_layer(didww())
+                .route_layer(telephony_manage()),
+        )
+        .route(
+            "/phone-numbers/buy",
+            post(didww_buy::buy)
+                .route_layer(didww())
+                .route_layer(telephony_manage()),
+        )
+        .route(
+            "/phone-numbers/{id}/verification",
+            post(didww_buy::resubmit)
+                .route_layer(didww())
+                .route_layer(telephony_manage()),
+        )
+        .route(
+            "/phone-numbers/{id}/emergency",
+            post(didww_buy::emergency)
+                .route_layer(didww())
                 .route_layer(telephony_manage()),
         )
         .route(
@@ -474,32 +512,74 @@ where
                 .route_layer(telephony_manage()),
         )
         .route(
-            "/addresses",
-            get(telephony::addresses)
-                .route_layer(telnyx())
+            "/requirements/{requirement_id}",
+            get(didww_search::requirement)
+                .route_layer(didww())
                 .route_layer(telephony_read()),
         )
         .route(
-            "/addresses",
-            post(telephony::create_address)
-                .route_layer(telnyx())
+            "/identities",
+            get(didww_registration::list_identities).route_layer(telephony_read()),
+        )
+        .route(
+            "/identities",
+            post(didww_registration::create_identity)
+                .route_layer(didww())
                 .route_layer(telephony_manage()),
         )
         .route(
-            "/bundles",
-            get(telephony::bundles).route_layer(telephony_read()),
+            "/identities/{id}",
+            get(didww_registration::identity)
+                .route_layer(didww())
+                .route_layer(telephony_read()),
         )
         .route(
-            "/requirements",
-            get(telephony::requirements)
-                .route_layer(telnyx())
+            "/identities/{id}",
+            patch(didww_registration::update_identity)
+                .route_layer(didww())
+                .route_layer(telephony_manage()),
+        )
+        .route(
+            "/addresses",
+            get(didww_registration::list_addresses).route_layer(telephony_read()),
+        )
+        .route(
+            "/addresses",
+            post(didww_registration::create_address)
+                .route_layer(didww())
+                .route_layer(telephony_manage()),
+        )
+        .route(
+            "/addresses/{id}",
+            patch(didww_registration::update_address)
+                .route_layer(didww())
+                .route_layer(telephony_manage()),
+        )
+        .route(
+            "/encryption-keys",
+            get(didww_registration::encryption_keys)
+                .route_layer(didww())
                 .route_layer(telephony_read()),
         )
         .route(
             "/documents",
-            post(telephony::upload_document)
+            post(didww_registration::upload_document)
                 .layer(porting::upload_limit())
-                .route_layer(telnyx())
+                .route_layer(didww())
+                .route_layer(telephony_manage()),
+        )
+        .route(
+            "/documents",
+            get(didww_registration::list_documents).route_layer(telephony_read()),
+        )
+        .route(
+            "/documents/{id}",
+            delete(didww_registration::delete_document).route_layer(telephony_manage()),
+        )
+        .route(
+            "/registration/check",
+            post(didww_registration::check)
+                .route_layer(didww())
                 .route_layer(telephony_manage()),
         )
         .route(
@@ -509,10 +589,6 @@ where
         .route(
             "/service-rates",
             get(telephony::service_rates).route_layer(telephony_read()),
-        )
-        .route(
-            "/address-required/{country_code}",
-            get(telephony::address_required_for).route_layer(telephony_read()),
         );
     Router::new()
         .nest("/calls", calls)
@@ -546,6 +622,7 @@ where
             "/public/webhooks/livekit-call",
             post(livekit_webhook::receive),
         )
+        .route("/public/webhooks/didww", post(didww_callback::receive))
         .route(
             desk_phone_audio::RINGBACK_PATH,
             get(desk_phone_audio::ringback),

@@ -15,13 +15,6 @@ use crate::js::{self, Ordered};
 
 pub(crate) const TELNYX_API_BASE: &str = "https://api.telnyx.com/v2";
 
-/// Countries whose numbers need a verified Telnyx address before purchase
-/// (`COUNTRIES_REQUIRING_ADDRESS`).
-pub(crate) const COUNTRIES_REQUIRING_ADDRESS: [&str; 18] = [
-    "NL", "DE", "BE", "AT", "CH", "FR", "ES", "IT", "PT", "SE", "NO", "DK", "FI", "PL", "CZ", "HU",
-    "IE", "LU",
-];
-
 /// A request body: JSON, or a multipart form with one file.
 pub(crate) enum Body {
     Json(Value),

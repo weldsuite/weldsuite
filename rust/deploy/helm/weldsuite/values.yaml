@@ -98,6 +98,22 @@ config:
     # (ST_…), made once with `lk sip outbound create`
     # (LIVEKIT_SIP_OUTBOUND_TRUNK_ID). Empty: no outbound phone calls.
     sipOutboundTrunkId: ""
+    # Buying and routing phone numbers at DIDWW (ADR CALL-012). The API key and
+    # the callback secret are DIDWW_API_KEY and DIDWW_CALLBACK_SECRET in the
+    # Secret (below). Without them and the two values here, phone numbers can't
+    # be bought (feature phone-number-purchase is unavailable). The callback
+    # URL DIDWW posts to is <callbackBaseUrl>/public/webhooks/didww.
+    didww:
+      # The public origin of this API (DIDWW_CALLBACK_BASE_URL), e.g.
+      # https://api.<domain>: the signature of a callback covers the URL.
+      callbackBaseUrl: ""
+      # The DIDWW inbound trunk numbers are routed to (DIDWW_INBOUND_TRUNK_ID):
+      # the one that sends calls to LiveKit SIP.
+      inboundTrunkId: ""
+      # DIDWW_API_BASE_URL and DIDWW_AUTH_URL: only to point at a sandbox
+      # account; empty is the production API.
+      apiBaseUrl: ""
+      authUrl: ""
   # Who signs people in (ADR SEC-012): an OIDC provider (WeldID, Zitadel, or
   # the customer's own); oidc.issuer and oidc.audience are required. OIDC is
   # the only provider since Clerk sign-in was removed with the Global edition.
@@ -669,6 +685,10 @@ config:
 #                                account of the Firebase project every app is in, with the
 #                                Firebase Cloud Messaging API Admin role (optional; unset: their
 #                                fcm and fcm_call tokens are skipped)
+#   DIDWW_API_KEY               WeldCall's phone numbers at DIDWW (config.telephony.didww): the
+#                                account's API key, and DIDWW_CALLBACK_SECRET the enabled callback
+#                                secret DIDWW signs its callbacks with (both or neither; optional:
+#                                unset, phone numbers can't be bought)
 #   CALL_RING_SECRET            WeldChat: signs the ring token an incoming-call push carries, with
 #                                which the lock-screen or CallKit Decline ends the ring at
 #                                /public/chat-calls/decline without a session; any random value
@@ -2227,6 +2247,14 @@ cron:
     billing-renewals:
       enabled: false
       schedule: "5 * * * *"
+      activeDeadlineSeconds: 3000
+    # The monthly fee of bought phone numbers (ADR CALL-012): charged from the
+    # bought tokens, a number they don't cover paused, and a reminder to the
+    # billing owners in the last days of the month. Hourly; master database
+    # only. Enable it with config.telephony.didww.
+    phone-number-renewals:
+      enabled: false
+      schedule: "10 * * * *"
       activeDeadlineSeconds: 3000
     # WeldHost's daily domain auto-renew sweep. Renewals are charged through
     # Stripe, which stays with Global (feature domain-purchase), so for now it

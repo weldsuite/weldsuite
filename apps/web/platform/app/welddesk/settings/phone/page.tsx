@@ -18,6 +18,7 @@ import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Link } from '@/lib/router';
 import { getTranslations } from '@/lib/i18n';
 import { isFeatureAvailable } from '@/lib/edition';
+import { isPlaceholderNumber } from '@/lib/telephony/registration';
 import {
   useDeskPhoneNumbers,
   useDeskPhoneRoutes,
@@ -38,6 +39,11 @@ export function PhoneSettingsClient() {
   const trunkLabels = getTranslations('deskSipTrunks').listBadges;
   const canEdit = useCan('settings:manage');
   const numbers = useDeskPhoneNumbers();
+  // A number still being ordered has no digits yet: it is routed once it has.
+  const listed = useMemo(
+    () => numbers.data?.filter((number) => !isPlaceholderNumber(number.phoneNumber)),
+    [numbers.data],
+  );
   const routes = useDeskPhoneRoutes();
   const agents = useDeskPhoneVoiceAgents();
   const teams = useDeskTeams();
@@ -78,7 +84,7 @@ export function PhoneSettingsClient() {
         }}
       />
     );
-  } else if (!numbers.data || numbers.data.length === 0) {
+  } else if (!listed || listed.length === 0) {
     body = (
       <EmptyState
         icon={Phone}
@@ -102,7 +108,7 @@ export function PhoneSettingsClient() {
   } else {
     body = (
       <ul className="divide-y rounded-lg border" data-testid="phone-number-list">
-        {numbers.data.map((number) => {
+        {listed.map((number) => {
           const name = number.displayName || number.phoneNumber;
           return (
             <li key={number.id} className="flex flex-wrap items-center gap-3 p-4 sm:flex-nowrap" data-testid="phone-number-row">

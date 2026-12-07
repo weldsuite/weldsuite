@@ -517,6 +517,7 @@ impl SystemMailer {
                 WalletMailKind::Empty => WalletKind::Empty,
                 WalletMailKind::PlanUsed => WalletKind::PlanUsed,
                 WalletMailKind::AutoTopUpFailed => WalletKind::AutoTopUpFailed,
+                WalletMailKind::NumbersRenewal => WalletKind::NumbersRenewal,
             },
             workspace_name: message.workspace_name.clone(),
             renews_on: message.renews_on.clone().unwrap_or_default(),

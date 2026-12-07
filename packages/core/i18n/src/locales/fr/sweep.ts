@@ -3738,6 +3738,7 @@ export const sweep = {
       notEnoughCredits: 'Crédits insuffisants pour lancer un appel. Rechargez votre solde dans Paramètres → Facturation.',
       failedToCreateCallRecord: "Échec de la création de l'enregistrement d'appel",
       destinationNotAllowed: "Ce numéro ne peut pas être appelé depuis votre espace de travail",
+      numberPaused: "Ce numéro est en pause jusqu'au paiement de son mois. Rechargez vos jetons pour appeler à nouveau depuis ce numéro",
       telephonyNotConfigured: "Les appels ne sont pas encore configurés pour ce numéro. Demandez à votre administrateur.",
       failedToStartCall: 'Échec du démarrage de l’appel',
       endCallFirst: "Veuillez d'abord terminer l'appel",

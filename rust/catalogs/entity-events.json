@@ -1806,6 +1806,11 @@
     "approved",
     "rejected"
   ],
+  "voip_registration": [
+    "created",
+    "updated",
+    "deleted"
+  ],
   "w9_request": [
     "created",
     "updated",

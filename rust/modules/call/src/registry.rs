@@ -5,8 +5,9 @@ use sea_orm::sea_query::{Expr, OnConflict};
 use sea_orm::{
     ActiveValue::Set, ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QuerySelect,
 };
+use time::PrimitiveDateTime;
 use weldsuite_db::{PgPool, orm, utc_now};
-use weldsuite_schema::master::phone_number_registry as registry;
+use weldsuite_schema::master::{phone_number_registry as registry, workspaces};
 
 /// `normalizeE164(raw)`: digits with a leading `+`.
 pub(crate) fn normalize_e164(raw: &str) -> String {
@@ -71,6 +72,7 @@ pub(crate) async fn upsert(master: Option<&PgPool>, entry: Entry<'_>) -> Result<
         is_active: Set(entry.is_active),
         created_at: Set(now),
         updated_at: Set(now),
+        ..Default::default()
     })
     .exec_without_returning(&master)
     .await
@@ -141,6 +143,7 @@ pub(crate) async fn claim(
         is_active: Set(true),
         created_at: Set(now),
         updated_at: Set(now),
+        ..Default::default()
     })
     .on_conflict(
         OnConflict::column(registry::Column::PhoneNumber)
@@ -160,6 +163,173 @@ pub(crate) async fn claim(
     .await
     .map_err(|error| error.to_string())?;
     Ok(claimed > 0)
+}
+
+/// The reference a workspace's registry rows carry: its Clerk org id, or
+/// its own id for a workspace without one. The tenant resolver takes either.
+pub(crate) fn reference(clerk_org_id: Option<&str>, workspace_id: &str) -> String {
+    clerk_org_id
+        .filter(|org| !org.is_empty())
+        .unwrap_or(workspace_id)
+        .to_owned()
+}
+
+/// [`reference`] of a workspace known by its id only (a callback).
+pub(crate) async fn reference_of(
+    master: &PgPool,
+    workspace_id: &str,
+) -> Result<Option<String>, DbErr> {
+    let found: Option<Option<String>> = workspaces::Entity::find()
+        .select_only()
+        .column(workspaces::Column::ClerkOrgId)
+        .filter(workspaces::Column::Id.eq(workspace_id))
+        .into_tuple()
+        .one(&orm(master))
+        .await?;
+    Ok(found.map(|org| reference(org.as_deref(), workspace_id)))
+}
+
+/// A number bought from the carrier, as its registry row records it.
+pub(crate) struct Bought<'a> {
+    pub(crate) phone_number: &'a str,
+    pub(crate) clerk_org_id: &'a str,
+    pub(crate) voip_phone_number_id: &'a str,
+    pub(crate) provider: &'a str,
+    pub(crate) country_code: &'a str,
+    pub(crate) number_type: &'a str,
+    pub(crate) monthly_price_tokens: i32,
+    /// The start of the first month not paid for.
+    pub(crate) paid_until: PrimitiveDateTime,
+}
+
+/// Registers a bought number to the workspace, with what the renewal job
+/// bills it by. False when another workspace holds the number.
+pub(crate) async fn register_bought(
+    master: Option<&PgPool>,
+    bought: Bought<'_>,
+) -> Result<bool, String> {
+    let master = orm(master.ok_or("no master database")?);
+    let now = utc_now();
+    let written = registry::Entity::insert(registry::ActiveModel {
+        phone_number: Set(normalize_e164(bought.phone_number)),
+        clerk_org_id: Set(bought.clerk_org_id.to_owned()),
+        voip_phone_number_id: Set(bought.voip_phone_number_id.to_owned()),
+        is_active: Set(true),
+        created_at: Set(now),
+        updated_at: Set(now),
+        provider: Set(Some(bought.provider.to_owned())),
+        country_code: Set(Some(bought.country_code.to_owned())),
+        number_type: Set(Some(bought.number_type.to_owned())),
+        monthly_price_tokens: Set(Some(bought.monthly_price_tokens)),
+        paid_until: Set(Some(bought.paid_until)),
+        paused_at: Set(None),
+        renewal_reminded_at: Set(None),
+    })
+    .on_conflict(
+        OnConflict::column(registry::Column::PhoneNumber)
+            .update_columns([
+                registry::Column::VoipPhoneNumberId,
+                registry::Column::IsActive,
+                registry::Column::UpdatedAt,
+                registry::Column::Provider,
+                registry::Column::CountryCode,
+                registry::Column::NumberType,
+                registry::Column::MonthlyPriceTokens,
+                registry::Column::PaidUntil,
+                registry::Column::PausedAt,
+                registry::Column::RenewalRemindedAt,
+            ])
+            // A number the carrier sold again, after this workspace
+            // released it, may be taken over by its new owner.
+            .action_cond_where(
+                Condition::any()
+                    .add(registry::Column::ClerkOrgId.eq(bought.clerk_org_id))
+                    .add(registry::Column::IsActive.eq(false)),
+            )
+            .to_owned(),
+    )
+    .exec_without_returning(&master)
+    .await
+    .map_err(|error| error.to_string())?;
+    Ok(written > 0)
+}
+
+/// Stops billing a released number: no more renewals, nothing paused.
+pub(crate) async fn stop_billing(master: Option<&PgPool>, row: OwnRow<'_>) -> Result<(), String> {
+    let master = orm(master.ok_or("no master database")?);
+    registry::Entity::update_many()
+        .col_expr(registry::Column::IsActive, Expr::value(false))
+        .col_expr(
+            registry::Column::MonthlyPriceTokens,
+            Expr::value(Option::<i32>::None),
+        )
+        .col_expr(
+            registry::Column::PausedAt,
+            Expr::value(Option::<PrimitiveDateTime>::None),
+        )
+        .col_expr(registry::Column::UpdatedAt, Expr::value(utc_now()))
+        .filter(own(&row))
+        .exec(&master)
+        .await
+        .map_err(|error| error.to_string())?;
+    Ok(())
+}
+
+/// What the registry records about one of the workspace's numbers beyond who
+/// owns it: `(monthly tokens, paid until, paused at)`.
+pub(crate) type Billing = (
+    Option<i32>,
+    Option<PrimitiveDateTime>,
+    Option<PrimitiveDateTime>,
+);
+
+/// The billing columns of the active registry rows of `ids` (the workspace's
+/// `voip_phone_numbers` ids), keyed by that id.
+pub(crate) async fn billing_of(
+    master: &PgPool,
+    clerk_org_id: &str,
+    ids: &[String],
+) -> Result<std::collections::HashMap<String, Billing>, DbErr> {
+    if ids.is_empty() {
+        return Ok(std::collections::HashMap::new());
+    }
+    let rows: Vec<(String, Billing)> = registry::Entity::find()
+        .select_only()
+        .columns([
+            registry::Column::VoipPhoneNumberId,
+            registry::Column::MonthlyPriceTokens,
+            registry::Column::PaidUntil,
+            registry::Column::PausedAt,
+        ])
+        .filter(registry::Column::ClerkOrgId.eq(clerk_org_id))
+        .filter(registry::Column::VoipPhoneNumberId.is_in(ids))
+        .into_tuple::<(
+            String,
+            Option<i32>,
+            Option<PrimitiveDateTime>,
+            Option<PrimitiveDateTime>,
+        )>()
+        .all(&orm(master))
+        .await?
+        .into_iter()
+        .map(|(id, price, until, paused)| (id, (price, until, paused)))
+        .collect();
+    Ok(rows.into_iter().collect())
+}
+
+/// Whether the number's registry entry is paused for an unpaid month: such a
+/// number takes and makes no calls.
+pub(crate) async fn is_paused(master: &PgPool, phone_number: &str) -> Result<bool, DbErr> {
+    let paused: Option<Option<PrimitiveDateTime>> = registry::Entity::find()
+        .select_only()
+        .column(registry::Column::PausedAt)
+        .filter(registry::Column::PhoneNumber.eq(normalize_e164(phone_number)))
+        .filter(registry::Column::IsActive.eq(true))
+        .limit(1)
+        .into_tuple()
+        .one(&orm(master))
+        .await?;
+    Ok(paused.flatten().is_some())
 }
 
 /// `lookupPhoneNumberRegistry(masterDb, phoneNumber)`: the active entry's

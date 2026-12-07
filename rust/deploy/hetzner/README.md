@@ -1003,6 +1003,21 @@ Test cluster first.
    `external` address (step 3); 500 "No suitable media" is SRTP on one side
    only. DIDWW speaks PCMA and PCMU only.
 
+### Buying numbers at DIDWW
+
+Workspaces buy numbers in WeldCall's settings; the server orders them at
+DIDWW, routes them to the inbound trunk and bills them in tokens each month.
+To turn it on: `DIDWW_API_KEY` and `DIDWW_CALLBACK_SECRET` in `weldsuite-env`,
+`config.telephony.didww.callbackBaseUrl` (the public API origin) and
+`inboundTrunkId` (the DIDWW trunk that sends calls to LiveKit SIP) in the
+cluster values, and `cron.jobs.phone-number-renewals` enabled. In DIDWW's
+API callbacks, enable the secret and point the callback at
+`https://api.<domain>/public/webhooks/didww` (the signature covers that URL,
+so it must match `callbackBaseUrl` exactly). Without these, the feature
+`phone-number-purchase` is unavailable and nothing else changes. The price of
+a number comes from the master `telephony_number_pricing` rows (an active
+EUR row per country and number type; one token is one euro cent).
+
 ## AI (Mistral)
 
 Every AI feature of the EU edition runs on Mistral, in the EU (ADR AI-012,

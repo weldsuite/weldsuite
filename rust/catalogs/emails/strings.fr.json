@@ -200,6 +200,16 @@
       "subject": "\"{workspace}\" n'a plus de crédits"
     },
     "kicker": "Crédits",
+    "numbersCredits": "Crédits nécessaires",
+    "numbersRenewOn": "Numéros de téléphone renouvelés le",
+    "numbersRenewal": {
+      "body": "Les numéros de téléphone de {workspace} sont renouvelés le {date} pour un total de {credits} crédits, et les crédits que vous avez achetés ne suffisent pas. Un numéro qui ne peut pas être renouvelé est mis en pause : il ne reçoit ni n'émet d'appels tant que les crédits manquent.",
+      "button": "Acheter des crédits",
+      "heading": "Vos numéros de téléphone ont besoin de crédits pour être renouvelés",
+      "note": "Ajoutez des crédits avant le {date} pour que vos numéros continuent de fonctionner. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.",
+      "preview": "Vos numéros de téléphone sont renouvelés le {date} et ont besoin de {credits} crédits.",
+      "subject": "Ajoutez des crédits pour garder les numéros de téléphone de \"{workspace}\""
+    },
     "planUsed": {
       "body": "{workspace} a utilisé tous les crédits que son offre inclut pour cette période. Jusqu'à leur renouvellement le {date}, l'usage est pris sur les crédits que vous avez achetés.",
       "button": "Voir les crédits",
