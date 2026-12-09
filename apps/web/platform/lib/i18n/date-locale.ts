@@ -14,13 +14,104 @@ import { es } from 'date-fns/locale/es';
 import { fr } from 'date-fns/locale/fr';
 import { nl } from 'date-fns/locale/nl';
 import { ptBR } from 'date-fns/locale/pt-BR';
-import { localeConfig, type Language } from '@/lib/i18n/locales';
+import { localeConfig, registerLocaleDependency, type Language } from '@/lib/i18n/locales';
 import { useI18n } from '@/lib/i18n/provider';
 
-const DATE_FNS_LOCALES: Record<Language, Locale> = { en: enUS, nl, fr, es, pt: ptBR };
+type MonthWidth = 'narrow' | 'abbreviated' | 'wide';
+
+/**
+ * A date-fns locale for a language date-fns has none for (Irish, Romansh):
+ * month and day names and relative times come from `Intl`, the rest from the
+ * base locale.
+ */
+function intlDateFnsLocale(code: string, intlTag: string, base: Locale): Locale {
+  const names = (options: Intl.DateTimeFormatOptions, width?: MonthWidth) =>
+    new Intl.DateTimeFormat(intlTag, { ...options, ...(options.month ? { month: width === 'wide' ? 'long' : width === 'narrow' ? 'narrow' : 'short' } : { weekday: width === 'wide' ? 'long' : width === 'narrow' ? 'narrow' : 'short' }) });
+  const units: Record<string, Intl.RelativeTimeFormatUnit> = {
+    Seconds: 'second', Minutes: 'minute', Hours: 'hour', Days: 'day', Weeks: 'week', Months: 'month', Years: 'year',
+  };
+  return {
+    ...base,
+    code,
+    localize: {
+      ...base.localize,
+      month: (value: number, options?: { width?: MonthWidth }) => names({ month: 'short' }, options?.width).format(new Date(2000, value, 1)),
+      // date-fns counts the days from Sunday (0); 2000-01-02 was a Sunday.
+      day: (value: number, options?: { width?: MonthWidth }) => names({}, options?.width).format(new Date(2000, 0, 2 + value)),
+    } as unknown as Locale['localize'],
+    formatDistance: (token: string, count: number, options?: { addSuffix?: boolean; comparison?: number }) => {
+      const unitKey = Object.keys(units).find((key) => token.endsWith(key));
+      const unit = unitKey ? units[unitKey] : 'minute';
+      const amount = token === 'halfAMinute' ? 30 : count;
+      const effectiveUnit = token === 'halfAMinute' ? 'second' : (unit as Intl.RelativeTimeFormatUnit);
+      if (options?.addSuffix) {
+        return new Intl.RelativeTimeFormat(intlTag, { numeric: 'auto' }).format((options.comparison ?? 0) > 0 ? amount : -amount, effectiveUnit);
+      }
+      return new Intl.NumberFormat(intlTag, { style: 'unit', unit: effectiveUnit, unitDisplay: 'long' }).format(amount);
+    },
+  } as Locale;
+}
+
+/**
+ * The date-fns locale of each language. English, Dutch, French, Spanish and
+ * Portuguese are in the bundle; the others load with the language
+ * (`registerLocaleDependency`), so the app does not carry 30 date locales a
+ * user never picks. Until one has loaded, dates read in English.
+ */
+const DATE_FNS_LOADERS: Partial<Record<Language, () => Promise<Locale>>> = {
+  sq: () => import('date-fns/locale/sq').then((m) => m.sq),
+  be: () => import('date-fns/locale/be').then((m) => m.be),
+  bs: () => import('date-fns/locale/bs').then((m) => m.bs),
+  bg: () => import('date-fns/locale/bg').then((m) => m.bg),
+  ca: () => import('date-fns/locale/ca').then((m) => m.ca),
+  hr: () => import('date-fns/locale/hr').then((m) => m.hr),
+  cs: () => import('date-fns/locale/cs').then((m) => m.cs),
+  da: () => import('date-fns/locale/da').then((m) => m.da),
+  et: () => import('date-fns/locale/et').then((m) => m.et),
+  fi: () => import('date-fns/locale/fi').then((m) => m.fi),
+  de: () => import('date-fns/locale/de').then((m) => m.de),
+  el: () => import('date-fns/locale/el').then((m) => m.el),
+  hu: () => import('date-fns/locale/hu').then((m) => m.hu),
+  is: () => import('date-fns/locale/is').then((m) => m.is),
+  it: () => import('date-fns/locale/it').then((m) => m.it),
+  // ICU, and so date-fns, has no Latin: Italian names stand in.
+  la: () => import('date-fns/locale/it').then((m) => m.it),
+  lv: () => import('date-fns/locale/lv').then((m) => m.lv),
+  lt: () => import('date-fns/locale/lt').then((m) => m.lt),
+  lb: () => import('date-fns/locale/lb').then((m) => m.lb),
+  mk: () => import('date-fns/locale/mk').then((m) => m.mk),
+  mt: () => import('date-fns/locale/mt').then((m) => m.mt),
+  // Montenegrin is written in Latin, like Serbian Latin.
+  cnr: () => import('date-fns/locale/sr-Latn').then((m) => m.srLatn),
+  no: () => import('date-fns/locale/nb').then((m) => m.nb),
+  pl: () => import('date-fns/locale/pl').then((m) => m.pl),
+  ro: () => import('date-fns/locale/ro').then((m) => m.ro),
+  ru: () => import('date-fns/locale/ru').then((m) => m.ru),
+  se: () => import('date-fns/locale/se').then((m) => m.se),
+  sr: () => import('date-fns/locale/sr').then((m) => m.sr),
+  sk: () => import('date-fns/locale/sk').then((m) => m.sk),
+  sl: () => import('date-fns/locale/sl').then((m) => m.sl),
+  sv: () => import('date-fns/locale/sv').then((m) => m.sv),
+  tr: () => import('date-fns/locale/tr').then((m) => m.tr),
+  uk: () => import('date-fns/locale/uk').then((m) => m.uk),
+  ga: () => Promise.resolve(intlDateFnsLocale('ga', localeConfig.ga.intlLocale, enUS)),
+  rm: () => Promise.resolve(intlDateFnsLocale('rm', localeConfig.rm.intlLocale, enUS)),
+};
+
+const loadedDateFnsLocales: Partial<Record<Language, Locale>> = { en: enUS, nl, fr, es, pt: ptBR };
+
+/** Loads the date-fns locale of a language (a no-op for one already in memory). */
+export async function loadDateFnsLocale(language: Language): Promise<void> {
+  if (loadedDateFnsLocales[language]) return;
+  const load = DATE_FNS_LOADERS[language];
+  if (load) loadedDateFnsLocales[language] = await load();
+}
+
+// `loadLocale` waits for it, so a language switch re-renders once, words and dates together.
+registerLocaleDependency(loadDateFnsLocale);
 
 export function getDateFnsLocale(language: Language): Locale {
-  return DATE_FNS_LOCALES[language] ?? enUS;
+  return loadedDateFnsLocales[language] ?? enUS;
 }
 
 export function getIntlLocale(language: Language): string {
@@ -93,7 +184,8 @@ export function formatMonthYear(value: DateInput, language: Language): string {
  */
 export function useDateLocale() {
   const { language } = useI18n();
-  const dateFnsLocale = useMemo(() => getDateFnsLocale(language), [language]);
+  // A lookup, not memoised: the locale may finish loading while `language` stays the same.
+  const dateFnsLocale = getDateFnsLocale(language);
   const intlLocale = useMemo(() => getIntlLocale(language), [language]);
 
   const formatShort = useCallback((value: DateInput) => formatShortDate(value, language), [language]);

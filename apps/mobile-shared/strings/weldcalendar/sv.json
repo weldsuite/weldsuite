@@ -1,0 +1,205 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "Din kalender, var du än är"
+  },
+  "common": {
+    "create": "Skapa",
+    "notSet": "Ej angiven",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Möte",
+    "call": "Ring",
+    "appointment": "Möte",
+    "event": "Händelse",
+    "reminder": "Uppgift",
+    "other": "Övrigt"
+  },
+  "status": {
+    "confirmed": "Bekräftad",
+    "tentative": "Preliminär",
+    "cancelled": "Avbruten"
+  },
+  "priority": {
+    "low": "Låg",
+    "normal": "Normal",
+    "high": "Hög",
+    "urgent": "Brådskande"
+  },
+  "response": {
+    "accepted": "Deltar",
+    "declined": "Deltar inte",
+    "tentative": "Kanske",
+    "pending": "Inte besvarad"
+  },
+  "tabs": {
+    "agenda": "Schema",
+    "month": "Månad",
+    "calendars": "Kalendrar",
+    "more": "Mer"
+  },
+  "agenda": {
+    "title": "Schema",
+    "newEvent": "Ny händelse",
+    "emptyTitle": "Inga kommande händelser",
+    "emptyDescription": "Inga händelser schemalagda under den här perioden.",
+    "allDay": "Heldag",
+    "eventCount": {
+      "one": "{count} händelse",
+      "other": "{count} händelser"
+    }
+  },
+  "schedule": {
+    "earlier": "Tidigare",
+    "yesterday": "Igår",
+    "today": "Idag",
+    "tomorrow": "Imorgon",
+    "thisWeek": "Denna vecka",
+    "nextWeek": "Nästa vecka",
+    "later": "Senare"
+  },
+  "month": {
+    "previousMonth": "Föregående månad",
+    "nextMonth": "Nästa månad",
+    "noEventsTitle": "Inget den här dagen",
+    "noEventsDescription": "Tryck på plustecknet för att lägga till en händelse."
+  },
+  "calendars": {
+    "title": "Kalendrar",
+    "mine": "Mina kalendrar",
+    "shared": "Delade med mig",
+    "newCalendar": "Skapa kalender",
+    "nameLabel": "Namn",
+    "namePlaceholder": "t.ex. Arbete, Privat",
+    "colorLabel": "Färg",
+    "colorNames": {
+      "blue": "Blå",
+      "red": "Röd",
+      "green": "Grön",
+      "amber": "Bärnsten",
+      "violet": "Violett",
+      "pink": "Rosa",
+      "cyan": "Cyan",
+      "orange": "Orange",
+      "teal": "Turkos",
+      "indigo": "Indigo"
+    },
+    "createFailed": "Det gick inte att skapa kalendern",
+    "emptyTitle": "Inga kalendrar ännu",
+    "emptyDescription": "Skapa en för att börja schemalägga.",
+    "ensureFailed": "Det gick inte att konfigurera din standardkalender"
+  },
+  "event": {
+    "detailTitle": "Händelse",
+    "notFound": "Den händelsen finns inte längre.",
+    "edit": "Redigera händelse",
+    "delete": "Radera händelse",
+    "deleteFailed": "Det gick inte att radera händelsen",
+    "deleteTitle": "Radera händelse?",
+    "deleteMessage": "\"{title}\" raderas. Detta kan inte ångras.",
+    "deleteAttendeesMessage": "Är du säker på att du vill radera den här händelsen? Det här går inte att ångra.",
+    "deleteAndNotify": "Radera och meddela",
+    "deleteQuietly": "Radera utan att meddela",
+    "addDescription": "Lägg till beskrivning...",
+    "details": "Detaljer",
+    "type": "Typ",
+    "calendar": "Kalender",
+    "when": "När",
+    "repeats": "Upprepa",
+    "priority": "Prioritet",
+    "status": "Status",
+    "location": "Plats",
+    "meeting": "Möte",
+    "attendees": "Deltagare",
+    "created": "Skapad",
+    "setPriority": "Ange prioritet",
+    "setLocation": "Ange plats",
+    "addAttendees": "Lägg till deltagare",
+    "task": "Uppgift",
+    "autoScheduled": "Automatiskt schemalagd",
+    "autoScheduledHint": "Placerad av WeldSuite från en kopplad uppgift eller aktivitet.",
+    "readOnly": "Endast visning",
+    "readOnlyHint": "Den här kalendern är delad med dig för visning."
+  },
+  "eventForm": {
+    "newTitle": "Ny händelse",
+    "editTitle": "Redigera händelse",
+    "titleLabel": "Titel",
+    "titlePlaceholder": "Händelsens titel",
+    "titleRequired": "Titel krävs",
+    "descriptionLabel": "Beskrivning",
+    "descriptionPlaceholder": "Lägg till beskrivning",
+    "calendarLabel": "Kalender",
+    "typeLabel": "Typ",
+    "allDayLabel": "Heldagshändelse",
+    "startsLabel": "Starta",
+    "endsLabel": "Slut",
+    "locationLabel": "Plats",
+    "locationPlaceholder": "Lägg till plats",
+    "virtualLabel": "Virtuellt möte",
+    "meetingUrlLabel": "Mötes-URL",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Ange en giltig URL som börjar med http:// eller https://",
+    "statusLabel": "Status",
+    "priorityLabel": "Prioritet",
+    "repeatLabel": "Upprepa",
+    "attendeesLabel": "Gäster",
+    "addGuests": "Lägg till gäster",
+    "attendeeEmailPlaceholder": "E-postadress",
+    "addAttendee": "Lägg till gäst",
+    "removeAttendee": "Ta bort {name}",
+    "attendeeInvalid": "Ange en giltig e-postadress",
+    "attendeeDuplicate": "Gästen finns redan på listan",
+    "attendeeLimit": "En händelse kan ha högst 100 gäster",
+    "notifyLabel": "Skicka uppdateringsmejl till alla deltagare",
+    "submitCreate": "Skapa",
+    "submitSave": "Uppdatera",
+    "noWritableCalendar": "Du behöver en kalender du kan redigera innan du lägger till händelser.",
+    "endBeforeStart": "Slutet måste vara efter starten",
+    "pickDate": "Välj ett datum",
+    "pickTime": "Välj en tid",
+    "createFailed": "Det gick inte att skapa händelsen",
+    "updateFailed": "Det gick inte att spara händelsen"
+  },
+  "repeat": {
+    "none": "Upprepas inte",
+    "daily": "Varje dag",
+    "weekdays": "Varje vardag",
+    "weekly": "Varje vecka",
+    "monthly": "Varje månad",
+    "yearly": "Varje år",
+    "everyDays": {
+      "one": "Var {count}:e dag",
+      "other": "Var {count}:e dag"
+    },
+    "everyWeeks": {
+      "one": "Var {count}:e vecka",
+      "other": "Var {count}:e vecka"
+    },
+    "everyMonths": {
+      "one": "Var {count}:e månad",
+      "other": "Var {count}:e månad"
+    },
+    "everyYears": {
+      "one": "Vart {count}:e år",
+      "other": "Vart {count}:e år"
+    },
+    "onDays": "{rule} på {days}",
+    "until": "{rule}, till {date}",
+    "times": {
+      "one": "{count} gång",
+      "other": "{count} gånger"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Upprepas enligt ett anpassat schema",
+    "keepCustom": "Behåll det nuvarande schemat"
+  },
+  "settings": {
+    "title": "Mer",
+    "privacy": "Integritet",
+    "privacyPolicy": "Integritetspolicy",
+    "terms": "Användarvillkor",
+    "contactSupport": "Kontakta supporten"
+  }
+}

@@ -73,4 +73,10 @@ describe('LanguageFormatSync', () => {
     render(<LanguageFormatSync />);
     expect(getWorkspaceFormat()).toEqual({ moneyLocale: 'nl', dateLocale: 'nl', dateFormat: null });
   });
+
+  it('formats a language ICU has no data for (Latin) as the locale it is configured with', () => {
+    format.language = 'la';
+    render(<LanguageFormatSync />);
+    expect(getWorkspaceFormat()).toEqual({ moneyLocale: 'it-IT', dateLocale: 'it-IT', dateFormat: null });
+  });
 });

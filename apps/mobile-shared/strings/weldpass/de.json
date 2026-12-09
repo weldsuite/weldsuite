@@ -1,0 +1,426 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "Englisch",
+    "nl": "Nederlands",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Français",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Español",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Wird geladen…",
+    "tryAgain": "Erneut versuchen",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "saving": "Wird gespeichert…",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "close": "Schließen",
+    "copy": "Kopieren",
+    "done": "Fertig",
+    "add": "Hinzufügen",
+    "back": "Zurück",
+    "on": "Aktiv",
+    "off": "Aus",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Passwörter",
+    "vaults": "Tresore",
+    "generator": "Generator",
+    "settings": "Einstellungen"
+  },
+  "auth": {
+    "subtitle": "Die Passwörter deines Teams, auf deinem Telefon",
+    "signInTitle": "Bei WeldPass anmelden"
+  },
+  "noWorkspace": {
+    "title": "Noch kein Arbeitsbereich",
+    "description": "Dein Konto gehört zu keinem WeldSuite-Arbeitsbereich. Erstelle einen im Web oder bitte um eine Einladung und prüfe dann erneut.",
+    "create": "Arbeitsbereich erstellen",
+    "check": "Erneut prüfen",
+    "signOut": "Abmelden"
+  },
+  "lock": {
+    "title": "WeldPass ist gesperrt",
+    "description": "Entsperre, um deine Tresore zu sehen.",
+    "unlock": "Entsperren",
+    "prompt": "WeldPass entsperren",
+    "revealPrompt": "Dieses Element anzeigen",
+    "copyPrompt": "Aus WeldPass kopieren",
+    "editPrompt": "Dieses Element bearbeiten",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "Fingerabdruck",
+    "biometrics": "Biometrie",
+    "noScreenLockTitle": "Bildschirmsperre einrichten",
+    "noScreenLockDescription": "WeldPass schützt deine Passwörter hinter der Bildschirmsperre deines Telefons. Lege in den Einstellungen einen Passcode, eine PIN oder ein Muster fest und komm dann zurück.",
+    "openSettings": "Einstellungen öffnen"
+  },
+  "types": {
+    "login": "Anmeldedaten",
+    "note": "Sichere Notiz",
+    "card": "Karte",
+    "loginPlural": "Anmeldungen",
+    "notePlural": "Notizen",
+    "cardPlural": "Karten"
+  },
+  "items": {
+    "title": "Passwörter",
+    "search": "Passwörter suchen",
+    "all": "Alle",
+    "empty": "Noch keine Passwörter",
+    "emptyDescription": "Füge eine Anmeldung, eine sichere Notiz oder eine Karte hinzu. Sie wird in deinem persönlichen Tresor gespeichert, außer du wählst einen gemeinsamen.",
+    "noMatches": "Nichts passt",
+    "noMatchesDescription": "Versuchen Sie eine andere Suche oder einen anderen Filter.",
+    "offlineBanner": "Offline · Kopie von {time}",
+    "add": "Position hinzufügen",
+    "count": {
+      "one": "{count} Element",
+      "other": "{count} Elemente"
+    },
+    "hasTotp": "Hat einen 2FA-Code"
+  },
+  "vaults": {
+    "title": "Tresore",
+    "personal": "Persönlich",
+    "personalDescription": "Nur du kannst diesen Tresor sehen.",
+    "shared": "Geteilt",
+    "empty": "Noch keine Tresore",
+    "emptyDescription": "Dein persönlicher Tresor erscheint hier, sobald WeldPass ihn eingerichtet hat.",
+    "roles": {
+      "viewer": "Betrachter",
+      "editor": "Editor",
+      "manager": "Leitung",
+      "none": "Kein Mitglied"
+    },
+    "members": {
+      "one": "{count} Mitglied",
+      "other": "{count} Mitglieder"
+    },
+    "noItems": "Dieser Tresor ist leer",
+    "noItemsDescription": "Hier hinzugefügte Elemente werden mit allen im Tresor geteilt.",
+    "noItemsPersonalDescription": "Hier hinzugefügte Elemente sind nur für dich sichtbar.",
+    "readOnly": "Du kannst diesen Tresor ansehen, aber nicht ändern.",
+    "notMember": "Als Administrator des Arbeitsbereichs kannst du verwalten, wer Zugriff auf diesen Tresor hat, aber du kannst die darin enthaltenen Passwörter nicht sehen. Füge dich selbst als Mitglied hinzu, um sie zu öffnen.",
+    "notMemberTitle": "Du bist kein Mitglied dieses Tresors"
+  },
+  "item": {
+    "username": "Benutzername",
+    "password": "Passwort",
+    "website": "Website",
+    "openWebsite": "Website öffnen",
+    "totp": "2FA-Code",
+    "totpExpires": {
+      "one": "{count} s übrig",
+      "other": "{count} s übrig"
+    },
+    "totpOffline": "Verbindung erforderlich",
+    "notes": "Notizen",
+    "content": "Notiz",
+    "cardholder": "Karteninhaber",
+    "number": "Kartennummer",
+    "expiry": "Ablauf",
+    "cvc": "Sicherheitscode",
+    "apps": "Android-Apps",
+    "vault": "Tresor",
+    "show": "Anzeigen",
+    "hide": "Ausblenden",
+    "hidden": "Ausgeblendet",
+    "copied": "{field} kopiert",
+    "copiedSecret": "{field} kopiert. Nach 30 Sekunden wird sie aus der Zwischenablage gelöscht.",
+    "deleteTitle": "„{title}“ löschen?",
+    "deleteMessage": "Dies entfernt das Element für alle, die es in diesem Tresor sehen können. Dies kann nicht rückgängig gemacht werden.",
+    "deletePersonalMessage": "Dies entfernt das Element aus deinem persönlichen Tresor. Dies kann nicht rückgängig gemacht werden.",
+    "deleted": "Artikel gelöscht",
+    "notFound": "Dieses Element existiert nicht mehr",
+    "totpExpired": "Code abgelaufen.",
+    "totpFailed": "Es konnte kein Code erzeugt werden.",
+    "showCode": "Code anzeigen",
+    "copyCode": "Code kopieren",
+    "copyUsername": "Benutzernamen kopieren",
+    "copyPassword": "Passwort kopieren",
+    "copyNumber": "Kartennummer kopieren",
+    "copyCvc": "Sicherheitscode kopieren",
+    "updatedMeta": "Aktualisiert {time} · v{version}",
+    "auditNote": "Das Anzeigen oder Kopieren eines Secrets wird in der Tresor-Aktivität protokolliert."
+  },
+  "form": {
+    "editTitle": "„{title}“ bearbeiten",
+    "type": "Typ",
+    "vault": "Tresor",
+    "title": "Titel",
+    "titleRequired": "Geben Sie einen Titel ein.",
+    "url": "Website",
+    "urlPlaceholder": "https://example.com",
+    "username": "Benutzername",
+    "password": "Passwort",
+    "generate": "Erstellen",
+    "totp": "2FA-Code",
+    "totpHelp": "Fügen Sie den Einrichtungsschlüssel (base32) oder den otpauth://-Link von der Website ein.",
+    "notes": "Notizen",
+    "content": "Notiz",
+    "cardholder": "Karteninhaber",
+    "number": "Kartennummer",
+    "expiry": "Ablauf",
+    "cvc": "Sicherheitscode",
+    "apps": "Android-Apps",
+    "appsHelp": "Paketnamen, einer pro Zeile (z. B. com.example.app). Dein Android-Telefon bietet diese Anmeldung in diesen Apps an.",
+    "appsInvalid": "Kein Android-Paketname: {apps}",
+    "noWritableVault": "Du kannst keine Elemente zu einem Tresor hinzufügen.",
+    "saved": "Artikel gespeichert",
+    "created": "Element hinzugefügt",
+    "fromAutofill": "Speichere die Anmeldung, die du gerade verwendet hast",
+    "addTitle": "Position hinzufügen",
+    "addDescription": "Wählen Sie, was gespeichert werden soll und wo es aufbewahrt wird.",
+    "editDescription": "Beim Speichern wird das Element ersetzt und die frühere Version im Verlauf aufbewahrt.",
+    "typeLocked": "Der Typ kann nach dem Erstellen des Elements nicht mehr geändert werden.",
+    "sharedVaultHint": "Alle in diesem Tresor können dieses Element sehen.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "MM/JJ"
+  },
+  "customFields": {
+    "title": "Benutzerdefinierte Felder",
+    "add": "Feld hinzufügen",
+    "label": "Bezeichnung",
+    "labelPlaceholder": "Feldname",
+    "labelRequired": "Geben Sie eine Bezeichnung ein.",
+    "value": "Wert",
+    "kind": "Art",
+    "remove": "Feld entfernen",
+    "moveUp": "Nach oben",
+    "moveDown": "Nach unten",
+    "dateInvalid": "Verwende JJJJ-MM-TT.",
+    "datePlaceholder": "JJJJ-MM-TT",
+    "limit": "Ein Element kann bis zu 50 benutzerdefinierte Felder haben.",
+    "copy": "{field} kopieren",
+    "openLink": "Link öffnen",
+    "sendEmail": "E-Mail senden",
+    "call": "Anrufen",
+    "revealHint": "Zeigen Sie das Element an, um seine benutzerdefinierten Felder zu sehen.",
+    "kinds": {
+      "text": "Text",
+      "multiline": "Mehrzeiliger Text",
+      "hidden": "Ausgeblendet",
+      "url": "Link",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "date": "Datum"
+    }
+  },
+  "templates": {
+    "startFrom": "Vorlage",
+    "blank": "Keine Vorlage",
+    "builtIn": "Integriert",
+    "workspace": "Ihr Arbeitsbereich",
+    "switchHint": "Beim Wechseln bleiben die ausgefüllten Felder erhalten."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Server",
+      "fields": {
+        "hostname": "Hostname",
+        "port": "Port",
+        "admin_url": "Admin-URL"
+      }
+    },
+    "database": {
+      "name": "Datenbank",
+      "fields": {
+        "host": "Gastgeber",
+        "port": "Port",
+        "database": "Datenbank",
+        "connection_string": "Verbindungszeichenfolge"
+      }
+    },
+    "api_key": {
+      "name": "API-Schlüssel",
+      "fields": {
+        "key_id": "Schlüssel-ID",
+        "secret": "Secret",
+        "endpoint": "Endpunkt",
+        "expires": "Läuft ab"
+      }
+    },
+    "ssh_key": {
+      "name": "SSH-Schlüssel",
+      "fields": {
+        "public_key": "Öffentlicher Schlüssel",
+        "private_key": "Privater Schlüssel",
+        "passphrase": "Passphrase",
+        "fingerprint": "Fingerabdruck"
+      }
+    },
+    "wifi": {
+      "name": "WLAN-Netzwerk",
+      "fields": {
+        "network_name": "Netzwerkname",
+        "password": "Passwort",
+        "security": "Sicherheit"
+      }
+    },
+    "software_licence": {
+      "name": "Softwarelizenz",
+      "fields": {
+        "licence_key": "Lizenzschlüssel",
+        "licensed_to": "Lizenziert für",
+        "email": "E-Mail",
+        "purchased": "Gekauft am",
+        "expires": "Läuft ab"
+      }
+    },
+    "bank_account": {
+      "name": "Bankkonto",
+      "fields": {
+        "account_holder": "Kontoinhaber",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Bank"
+      }
+    },
+    "identity_document": {
+      "name": "Ausweisdokument",
+      "fields": {
+        "document_number": "Dokumentnummer",
+        "full_name": "Vollständiger Name",
+        "date_of_birth": "Geburtsdatum",
+        "issued": "Ausgestellt",
+        "expires": "Läuft ab",
+        "country": "Land"
+      }
+    },
+    "card_pin": {
+      "name": "Karte mit PIN",
+      "fields": {
+        "pin": "PIN",
+        "billing_address": "Rechnungsadresse"
+      }
+    }
+  },
+  "generator": {
+    "title": "Generator",
+    "length": "Länge: {count}",
+    "uppercase": "Großbuchstaben",
+    "digits": "Stellen",
+    "symbols": "Symbole",
+    "regenerate": "Ein weiteres erzeugen",
+    "copy": "Passwort kopieren",
+    "use": "Dieses Passwort verwenden",
+    "hint": "Verwechselbare Zeichen (l, 1, I, O, 0) werden weggelassen, damit er vorgelesen oder vom Bildschirm abgetippt werden kann."
+  },
+  "strength": {
+    "weak": "Schwach",
+    "fair": "Mittel",
+    "strong": "Stark"
+  },
+  "health": {
+    "title": "Passwortzustand",
+    "weak": "Schwach",
+    "reused": "Mehrfach verwendet",
+    "old": "Alt",
+    "fixHint": "Schwächste zuerst. Öffnen Sie eine Anmeldung, um ihr Passwort zu ändern.",
+    "reusedOn": {
+      "one": "In {count} Anmeldung wiederverwendet",
+      "other": "In {count} Anmeldungen wiederverwendet"
+    },
+    "attentionTitle": "Braucht Aufmerksamkeit",
+    "allHealthy": "Alle Passwörter sind in Ordnung.",
+    "emptyDescription": "Fügen Sie Anmeldungen mit einem Passwort hinzu, dann werden sie hier geprüft."
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "offline": "Offline-Kopie",
+    "offlineFooter": "Eine verschlüsselte Kopie der Tresore, die du öffnen kannst, damit WeldPass ohne Verbindung funktioniert. Änderungen benötigen eine Verbindung.",
+    "offlineReady": "Auf diesem Telefon · synchronisiert {time}",
+    "offlineSyncing": "Auf diesem Telefon · wird synchronisiert…",
+    "offlineLocked": "Wird geöffnet, wenn du WeldPass entsperrst",
+    "offlineUnavailable": "Erfordert Face ID, Touch ID oder einen auf diesem Telefon eingerichteten Fingerabdruck.",
+    "offlineDisabled": "Dein Arbeitsbereich hat Offline-Kopien ausgeschaltet.",
+    "offlineRevoked": "Die Kopie dieses Telefons wurde entfernt. Schalte sie wieder ein, um hier eine Kopie zu behalten.",
+    "offlineOff": "Dieser Server bewahrt keine Offline-Kopien auf.",
+    "offlineNoConnection": "Du bist offline · die Kopie von {time}",
+    "syncNow": "Jetzt synchronisieren",
+    "turnOnAgain": "Wieder einschalten",
+    "devices": "Telefone mit einer Kopie",
+    "thisPhone": "Dieses Telefon",
+    "removeDevice": "Entfernen",
+    "removeDeviceTitle": "„{name}“ entfernen?",
+    "removeDeviceMessage": "Seine Offline-Kopie wird beim nächsten Verbinden gelöscht.",
+    "removed": "Entfernt",
+    "lastSync": "Synchronisiert {time}",
+    "neverSynced": "Noch nie synchronisiert",
+    "autofill": "Autofill",
+    "autofillOn": "WeldPass füllt Passwörter in Apps und Websites aus.",
+    "autofillOff": "Schalte WeldPass in den Autofill-Einstellungen des Telefons ein, um Passwörter in Apps und Websites auszufüllen.",
+    "autofillNeedsCopy": "Autofill liest die Offline-Kopie, daher wird sie auf diesem Telefon benötigt.",
+    "autofillTurnOn": "Aktivieren",
+    "security": "Sicherheit",
+    "lock": "Mit {method} sperren",
+    "lockAlwaysOn": "Immer aktiv. WeldPass fragt nach einer Minute im Hintergrund erneut und bevor es ein Passwort anzeigt oder kopiert.",
+    "health": "Passwortzustand",
+    "workspace": "Arbeitsbereich",
+    "switchWorkspace": "Arbeitsbereich wechseln",
+    "server": "Server",
+    "appearance": "Darstellung",
+    "system": "System",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "language": "Sprache",
+    "account": "Konto",
+    "signOut": "Abmelden",
+    "signOutTitle": "Von WeldPass abmelden?",
+    "signOutMessage": "Du musst dich erneut anmelden, um deine Tresore auf diesem Telefon zu sehen.",
+    "version": "Version {version}"
+  },
+  "errors": {
+    "generic": "Etwas ist schiefgegangen. Bitte versuchen Sie es erneut.",
+    "offline": "Du bist offline. Verbinde dich mit dem Internet und versuche es erneut.",
+    "forbidden": "Du hast keinen Zugriff, dies zu tun. Frag den Tresorverwalter.",
+    "viewerOnly": "Du kannst diesen Tresor ansehen, aber nicht ändern.",
+    "notFound": "Dieses Element oder dieser Tresor existiert nicht mehr.",
+    "crypto": "WeldPass kann auf diesem Server im Moment keine Tresore öffnen. Bitte deinen Administrator, den WeldPass-Schlüssel zu prüfen.",
+    "loadFailed": "Deine Tresore konnten nicht geladen werden."
+  },
+  "autofill": {
+    "fillWith": "Mit WeldPass ausfüllen",
+    "unlockReason": "WeldPass zum Ausfüllen entsperren",
+    "choose": "Anmeldung wählen",
+    "empty": "Keine Anmeldungen in WeldPass.",
+    "noCopy": "Öffne WeldPass und entsperre es einmal, dann kann es hier ausfüllen."
+  }
+}

@@ -10,7 +10,22 @@ import {
 } from '@blocknote/react';
 import type { Block, PartialBlock } from '@blocknote/core';
 import { CommentsExtension } from '@blocknote/core/comments';
-import { en as blockNoteEn, es as blockNoteEs, fr as blockNoteFr, nl as blockNoteNl } from '@blocknote/core/locales';
+import {
+  de as blockNoteDe,
+  en as blockNoteEn,
+  es as blockNoteEs,
+  fr as blockNoteFr,
+  hr as blockNoteHr,
+  is as blockNoteIs,
+  it as blockNoteIt,
+  nl as blockNoteNl,
+  no as blockNoteNo,
+  pl as blockNotePl,
+  pt as blockNotePt,
+  ru as blockNoteRu,
+  sk as blockNoteSk,
+  uk as blockNoteUk,
+} from '@blocknote/core/locales';
 import { undoDepth, redoDepth } from 'prosemirror-history';
 import '@blocknote/shadcn/style.css';
 import { cn } from '@/lib/utils';
@@ -153,12 +168,25 @@ export interface BlockEditorProps {
   };
 }
 
-/** BlockNote's own UI strings (built-in slash commands, placeholders, menus) per app language. */
+/**
+ * BlockNote's own UI strings (built-in slash commands, placeholders, menus) per app language. BlockNote ships
+ * these languages only; the others fall back to English.
+ */
 const BLOCKNOTE_DICTIONARIES: Record<string, typeof blockNoteEn> = {
   en: blockNoteEn,
   nl: blockNoteNl,
   es: blockNoteEs,
   fr: blockNoteFr,
+  de: blockNoteDe,
+  hr: blockNoteHr,
+  is: blockNoteIs,
+  it: blockNoteIt,
+  no: blockNoteNo,
+  pl: blockNotePl,
+  pt: blockNotePt,
+  ru: blockNoteRu,
+  sk: blockNoteSk,
+  uk: blockNoteUk,
 };
 
 // Uploads the editor accepts: images, plus what the video, audio and file

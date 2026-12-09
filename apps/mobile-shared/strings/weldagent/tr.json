@@ -1,0 +1,188 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "Çalışma alanınız için yapay zeka ajanları"
+  },
+  "tabs": {
+    "home": "Ana sayfa",
+    "agents": "Ajanlar",
+    "newChat": "Yeni sohbet",
+    "activity": "Etkinlik",
+    "more": "Daha fazla"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Düşünüyor…",
+    "send": "Gönder",
+    "pause": "Duraklat",
+    "activate": "Etkinleştir",
+    "runNow": "Şimdi çalıştır",
+    "running": "Çalışıyor…",
+    "back": "Geri"
+  },
+  "status": {
+    "draft": "Taslak",
+    "setup": "Kuruluyor…",
+    "active": "Aktif",
+    "paused": "Duraklatıldı",
+    "queued": "Sırada",
+    "running": "Çalışıyor",
+    "completed": "Tamamlandı",
+    "failed": "Başarısız",
+    "cancelled": "İptal edildi",
+    "deferred": "Ertelendi",
+    "success": "Başarılı"
+  },
+  "relativeTime": {
+    "never": "Hiçbir zaman",
+    "justNow": "Az önce",
+    "minutesAgo": "{count} dakika önce",
+    "hoursAgo": "{count} sa önce",
+    "daysAgo": "{count} gün önce"
+  },
+  "home": {
+    "title": "Ana sayfa",
+    "credits": "Alacaklar",
+    "creditsSub": {
+      "one": "{count} kaldı",
+      "other": "{count} kaldı"
+    },
+    "creditsLow": "Azalıyor",
+    "creditsEmpty": "Boş",
+    "newChat": "Yeni sohbet",
+    "newChatSub": "Çalışma alanı ajanlarınızdan biriyle sohbet edin",
+    "newAgent": "Yeni ajan",
+    "recentChats": "Son sohbetler",
+    "recentRuns": "Son çalıştırmalar",
+    "emptyChats": "Henüz görüşme yok",
+    "emptyChatsSub": "Çalışma alanı ajanlarınızdan biriyle bir sohbet başlatın.",
+    "emptyRuns": "Henüz ajan çalıştırması yok",
+    "emptyRunsSub": "Bir ajanı etkinleştirip çalıştırın veya bir olayın tetiklemesini bekleyin."
+  },
+  "agents": {
+    "title": "Ajanlar",
+    "searchPlaceholder": "Ajanlarda ara",
+    "createButton": "Yeni ajan",
+    "emptyTitle": "Henüz ajan yok",
+    "emptySub": "Talimatlar ve izinlerle bir çalışma alanı ajanı oluşturun.",
+    "noResultsTitle": "Eşleşen ajan yok",
+    "untitled": "Adsız ajan",
+    "readyPreview": "Sohbete hazır",
+    "lastRun": "Son çalıştırma {time}",
+    "runs": {
+      "one": "{count} çalıştırma",
+      "other": "{count} çalıştırma"
+    }
+  },
+  "agentDetail": {
+    "title": "Ajan",
+    "name": "Ad",
+    "namePlaceholder": "Potansiyel müşteri yardımcısı",
+    "description": "Açıklama",
+    "descriptionPlaceholder": "Bu ajanın yaptığı iş",
+    "instructions": "Talimatlar",
+    "instructionsPlaceholder": "Yeni bir kişi oluşturulduğunda son kişileri listele…",
+    "permissions": "Yetkiler",
+    "permissionsHint": "Eşleşen izin verildiğinde araçların kilidi açılır.",
+    "tools": "Kilidi açılmış araçlar",
+    "noTools": "Henüz kilidi açılmış araç yok. Yukarıdan izin verin.",
+    "runs": "Son çalıştırmalar",
+    "noRuns": "Henüz çalıştırma yok",
+    "save": "Kaydet",
+    "saved": "Kaydedildi",
+    "readOnly": "Bunu yalnızca ajanın sahibi veya bir çalışma alanı yöneticisi değiştirebilir.",
+    "delete": "Ajanı sil",
+    "deleteConfirm": "Bu ajan silinsin mi? Mevcut çalıştırma geçmişi korunur.",
+    "runNow": "Şimdi çalıştır",
+    "runPromptPlaceholder": "Bu çalıştırma için isteğe bağlı mesaj",
+    "runFailed": "Çalıştırma başarısız",
+    "runSucceeded": "Çalıştırma tamamlandı",
+    "eventSubscriptions": "Olay abonelikleri",
+    "chat": "Bu ajanla sohbet et"
+  },
+  "agentNew": {
+    "title": "Yeni ajan",
+    "create": "Oluştur"
+  },
+  "chat": {
+    "title": "Sohbet",
+    "newTitle": "Yeni sohbet",
+    "pickAgent": "Kim yanıtlasın?",
+    "yourAgents": "Ajanlarınız",
+    "needsCredits": "Sohbetler kredi gerektirir ve çalışma alanınızda kalan kredi yok. Sohbet başlatmak için yükleme yapın.",
+    "composerNoCredits": "Kredi bitti",
+    "composerPlaceholder": "Bir şey sorun…",
+    "empty": "Başlamak için bir mesaj gönderin",
+    "creditsEmpty": "Çalışma alanınızın yapay zeka kredisi bitti. Sohbete devam etmek için webden yükleme yapın.",
+    "aiUnavailable": "Yapay zeka şu anda bu sunucuda kullanılamıyor.",
+    "topUp": "Kredileri görüntüle"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Grafik",
+      "stats": "Rakamlar",
+      "table": "Tablo",
+      "records": "Kayıtlar"
+    },
+    "expand": "Genişlet",
+    "share": "Veriyi paylaş",
+    "other": "Diğer",
+    "showAllRows": {
+      "one": "{count} satırı göster",
+      "other": "Tüm {count} satırı göster"
+    },
+    "askPrompt": "“{title}” içindeki “{label}” hakkında daha fazla bilgi verin.",
+    "askPromptValue": "“{title}” içindeki “{label}” ({value}) hakkında daha fazla bilgi verin.",
+    "csv": {
+      "label": "Etiket",
+      "value": "Değer",
+      "change": "Değişim (%)",
+      "type": "Tür",
+      "status": "Durum",
+      "details": "Ayrıntılar",
+      "id": "Kimlik"
+    }
+  },
+  "activity": {
+    "title": "Etkinlik",
+    "emptyTitle": "Henüz yok",
+    "emptySub": "Ajan çalıştırmaları ve yanıtlar burada görünecek.",
+    "triggerManual": "Elle",
+    "triggerEvent": "Olay",
+    "triggerChat": "Sohbet",
+    "triggerRoutine": "Rutin"
+  },
+  "more": {
+    "title": "Daha fazla",
+    "workspace": "Çalışma alanı",
+    "credits": "Alacaklar",
+    "creditsSub": "Bakiye ve kullanım",
+    "settings": "Ayarlar",
+    "settingsSub": "Görünüm, bildirimler, oturumu kapatma"
+  },
+  "credits": {
+    "title": "Alacaklar",
+    "balance": "Bakiye",
+    "remaining": {
+      "one": "{count} kaldı",
+      "other": "{count} kaldı"
+    },
+    "allocation": "Aylık tahsisat",
+    "used": "Bu dönemde {percent}% kullanıldı",
+    "exhausted": "Bu çalışma alanının yapay zeka kredisi bitti.",
+    "low": "Krediler azalıyor.",
+    "topUpWeb": "Webde yükleme yapın",
+    "topUpHint": "Krediyi webde satın alın — uygulama içi satın alma henüz kullanılamıyor.",
+    "resets": "Şu süre içinde sıfırlanır",
+    "daysRemaining": {
+      "one": "{count} gün",
+      "other": "{count} gün"
+    }
+  },
+  "settings": {
+    "title": "Ayarlar"
+  },
+  "notifications": {
+    "channel": "Ajan çalıştırmaları ve yanıtlar"
+  }
+}

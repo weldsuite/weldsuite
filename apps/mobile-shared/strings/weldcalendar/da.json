@@ -1,0 +1,205 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "Din kalender, uanset hvor du er"
+  },
+  "common": {
+    "create": "Opret",
+    "notSet": "Ikke angivet",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Møde",
+    "call": "Ring op",
+    "appointment": "Aftale",
+    "event": "Hændelse",
+    "reminder": "Opgave",
+    "other": "Andet"
+  },
+  "status": {
+    "confirmed": "Bekræftet",
+    "tentative": "Foreløbig",
+    "cancelled": "Annulleret"
+  },
+  "priority": {
+    "low": "Lav",
+    "normal": "Normal",
+    "high": "Høj",
+    "urgent": "Hastende"
+  },
+  "response": {
+    "accepted": "Deltager",
+    "declined": "Deltager ikke",
+    "tentative": "Måske",
+    "pending": "Ikke besvaret"
+  },
+  "tabs": {
+    "agenda": "Plan",
+    "month": "Måned",
+    "calendars": "Kalendere",
+    "more": "Mere"
+  },
+  "agenda": {
+    "title": "Plan",
+    "newEvent": "Ny begivenhed",
+    "emptyTitle": "Ingen kommende begivenheder",
+    "emptyDescription": "Ingen begivenheder planlagt i denne periode.",
+    "allDay": "Hele dagen",
+    "eventCount": {
+      "one": "{count} begivenhed",
+      "other": "{count} begivenheder"
+    }
+  },
+  "schedule": {
+    "earlier": "Tidligere",
+    "yesterday": "I går",
+    "today": "I dag",
+    "tomorrow": "I morgen",
+    "thisWeek": "Denne uge",
+    "nextWeek": "Næste uge",
+    "later": "Senere"
+  },
+  "month": {
+    "previousMonth": "Forrige måned",
+    "nextMonth": "Næste måned",
+    "noEventsTitle": "Intet på denne dag",
+    "noEventsDescription": "Tryk på plus for at tilføje en begivenhed."
+  },
+  "calendars": {
+    "title": "Kalendere",
+    "mine": "Mine kalendere",
+    "shared": "Delt med mig",
+    "newCalendar": "Opret kalender",
+    "nameLabel": "Navn",
+    "namePlaceholder": "f.eks. Arbejde, Privat",
+    "colorLabel": "Farve",
+    "colorNames": {
+      "blue": "Blå",
+      "red": "Rød",
+      "green": "Grøn",
+      "amber": "Rav",
+      "violet": "Violet",
+      "pink": "Pink",
+      "cyan": "Cyan",
+      "orange": "Orange",
+      "teal": "Turkis",
+      "indigo": "Indigo"
+    },
+    "createFailed": "Kalenderen kunne ikke oprettes",
+    "emptyTitle": "Ingen kalendere endnu",
+    "emptyDescription": "Opret en for at begynde at planlægge.",
+    "ensureFailed": "Din standardkalender kunne ikke opsættes"
+  },
+  "event": {
+    "detailTitle": "Hændelse",
+    "notFound": "Denne begivenhed findes ikke længere.",
+    "edit": "Rediger begivenhed",
+    "delete": "Slet begivenhed",
+    "deleteFailed": "Begivenheden kunne ikke slettes",
+    "deleteTitle": "Slet begivenhed?",
+    "deleteMessage": "\"{title}\" slettes. Dette kan ikke fortrydes.",
+    "deleteAttendeesMessage": "Er du sikker på, at du vil slette denne begivenhed? Handlingen kan ikke fortrydes.",
+    "deleteAndNotify": "Slet og underret",
+    "deleteQuietly": "Slet uden at underrette",
+    "addDescription": "Tilføj beskrivelse...",
+    "details": "Detaljer",
+    "type": "Type",
+    "calendar": "Kalender",
+    "when": "Hvornår",
+    "repeats": "Gentag",
+    "priority": "Prioritet",
+    "status": "Status",
+    "location": "Placering",
+    "meeting": "Møde",
+    "attendees": "Deltagere",
+    "created": "Oprettet",
+    "setPriority": "Angiv prioritet",
+    "setLocation": "Angiv sted",
+    "addAttendees": "Tilføj deltagere",
+    "task": "Opgave",
+    "autoScheduled": "Automatisk planlagt",
+    "autoScheduledHint": "Oprettet af WeldSuite fra en tilknyttet opgave eller aktivitet.",
+    "readOnly": "Kun visning",
+    "readOnlyHint": "Denne kalender er delt med dig til visning."
+  },
+  "eventForm": {
+    "newTitle": "Ny begivenhed",
+    "editTitle": "Rediger begivenhed",
+    "titleLabel": "Titel",
+    "titlePlaceholder": "Begivenhedens titel",
+    "titleRequired": "Titel er påkrævet",
+    "descriptionLabel": "Beskrivelse",
+    "descriptionPlaceholder": "Tilføj beskrivelse",
+    "calendarLabel": "Kalender",
+    "typeLabel": "Type",
+    "allDayLabel": "Hele dagen",
+    "startsLabel": "Start",
+    "endsLabel": "Slut",
+    "locationLabel": "Placering",
+    "locationPlaceholder": "Tilføj placering",
+    "virtualLabel": "Virtuelt møde",
+    "meetingUrlLabel": "Mødelink",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Indtast en gyldig URL, der starter med http:// eller https://",
+    "statusLabel": "Status",
+    "priorityLabel": "Prioritet",
+    "repeatLabel": "Gentag",
+    "attendeesLabel": "Gæster",
+    "addGuests": "Tilføj gæster",
+    "attendeeEmailPlaceholder": "Vis e-mailadresse",
+    "addAttendee": "Tilføj gæst",
+    "removeAttendee": "Fjern {name}",
+    "attendeeInvalid": "Angiv en gyldig e-mailadresse",
+    "attendeeDuplicate": "Denne gæst er allerede på listen",
+    "attendeeLimit": "En begivenhed kan have højst 100 gæster",
+    "notifyLabel": "Send opdateringsmail til alle deltagere",
+    "submitCreate": "Opret",
+    "submitSave": "Opdater",
+    "noWritableCalendar": "Du har brug for en kalender, du kan redigere, før du tilføjer begivenheder.",
+    "endBeforeStart": "Slut skal være efter start",
+    "pickDate": "Vælg en dato",
+    "pickTime": "Vælg et tidspunkt",
+    "createFailed": "Begivenheden kunne ikke oprettes",
+    "updateFailed": "Begivenheden kunne ikke gemmes"
+  },
+  "repeat": {
+    "none": "Gentages ikke",
+    "daily": "Hver dag",
+    "weekdays": "Alle hverdage",
+    "weekly": "Hver uge",
+    "monthly": "Hver måned",
+    "yearly": "Hvert år",
+    "everyDays": {
+      "one": "Every day",
+      "other": "Every {count} days"
+    },
+    "everyWeeks": {
+      "one": "Every week",
+      "other": "Every {count} weeks"
+    },
+    "everyMonths": {
+      "one": "Every month",
+      "other": "Every {count} months"
+    },
+    "everyYears": {
+      "one": "Every year",
+      "other": "Every {count} years"
+    },
+    "onDays": "{rule} på {days}",
+    "until": "{rule}, indtil {date}",
+    "times": {
+      "one": "once",
+      "other": "{count} times"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Gentages efter en tilpasset plan",
+    "keepCustom": "Behold den nuværende plan"
+  },
+  "settings": {
+    "title": "Mere",
+    "privacy": "Privatliv",
+    "privacyPolicy": "Privatlivspolitik",
+    "terms": "Servicevilkår",
+    "contactSupport": "Kontakt support"
+  }
+}

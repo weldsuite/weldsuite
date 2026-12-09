@@ -1,0 +1,211 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "Váš kalendář, kdekoli jste"
+  },
+  "common": {
+    "create": "Vytvořit",
+    "notSet": "Nenastaveno",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Schůzka",
+    "call": "Hovor",
+    "appointment": "Schůzka",
+    "event": "Událost",
+    "reminder": "Úkol",
+    "other": "Ostatní"
+  },
+  "status": {
+    "confirmed": "Potvrzeno",
+    "tentative": "Předběžné",
+    "cancelled": "Zrušeno"
+  },
+  "priority": {
+    "low": "Nízká",
+    "normal": "Normální",
+    "high": "Vysoká",
+    "urgent": "Naléhavé"
+  },
+  "response": {
+    "accepted": "Účastním se",
+    "declined": "Neúčastním se",
+    "tentative": "Možná",
+    "pending": "Nezodpovězeno"
+  },
+  "tabs": {
+    "agenda": "Plán",
+    "month": "Měsíc",
+    "calendars": "Kalendáře",
+    "more": "Více"
+  },
+  "agenda": {
+    "title": "Plán",
+    "newEvent": "Nová událost",
+    "emptyTitle": "Žádné nadcházející události",
+    "emptyDescription": "V tomto období nejsou naplánované žádné události.",
+    "allDay": "Celý den",
+    "eventCount": {
+      "one": "{count} událost",
+      "few": "{count} události",
+      "other": "{count} událostí"
+    }
+  },
+  "schedule": {
+    "earlier": "Dříve",
+    "yesterday": "Včera",
+    "today": "Dnes",
+    "tomorrow": "Zítra",
+    "thisWeek": "Tento týden",
+    "nextWeek": "Příští týden",
+    "later": "Později"
+  },
+  "month": {
+    "previousMonth": "Předchozí měsíc",
+    "nextMonth": "Příští měsíc",
+    "noEventsTitle": "Tento den nic není",
+    "noEventsDescription": "Klepnutím na plus přidáte událost."
+  },
+  "calendars": {
+    "title": "Kalendáře",
+    "mine": "Moje kalendáře",
+    "shared": "Sdílené se mnou",
+    "newCalendar": "Vytvořit kalendář",
+    "nameLabel": "Název",
+    "namePlaceholder": "např. Práce, Osobní",
+    "colorLabel": "Barva",
+    "colorNames": {
+      "blue": "Modrá",
+      "red": "Červená",
+      "green": "Zelená",
+      "amber": "Jantarová",
+      "violet": "Fialková",
+      "pink": "Růžová",
+      "cyan": "Azurová",
+      "orange": "Oranžová",
+      "teal": "Modrozelená",
+      "indigo": "Indigo"
+    },
+    "createFailed": "Kalendář nelze vytvořit",
+    "emptyTitle": "Zatím žádné kalendáře",
+    "emptyDescription": "Vytvořte jeden a začněte plánovat.",
+    "ensureFailed": "Výchozí kalendář nelze nastavit"
+  },
+  "event": {
+    "detailTitle": "Událost",
+    "notFound": "Tato událost již neexistuje.",
+    "edit": "Upravit událost",
+    "delete": "Smazat událost",
+    "deleteFailed": "Událost nelze smazat",
+    "deleteTitle": "Smazat událost?",
+    "deleteMessage": "„{title}“ bude smazána. Nelze to vrátit zpět.",
+    "deleteAttendeesMessage": "Opravdu chcete smazat tuto událost? Tuto akci nelze vrátit zpět.",
+    "deleteAndNotify": "Smazat a upozornit",
+    "deleteQuietly": "Smazat bez upozornění",
+    "addDescription": "Přidejte popis...",
+    "details": "Podrobnosti",
+    "type": "Typ",
+    "calendar": "Kalendář",
+    "when": "Kdy",
+    "repeats": "Opakovat",
+    "priority": "Priorita",
+    "status": "Stav",
+    "location": "Umístění",
+    "meeting": "Schůzka",
+    "attendees": "Účastníci",
+    "created": "Vytvořeno",
+    "setPriority": "Nastavit prioritu",
+    "setLocation": "Nastavit umístění",
+    "addAttendees": "Přidat účastníky",
+    "task": "Úkol",
+    "autoScheduled": "Automaticky naplánováno",
+    "autoScheduledHint": "Vytvořeno systémem WeldSuite z propojeného úkolu nebo aktivity.",
+    "readOnly": "Pouze pro čtení",
+    "readOnlyHint": "Tento kalendář je s vámi sdílen pro zobrazení."
+  },
+  "eventForm": {
+    "newTitle": "Nová událost",
+    "editTitle": "Upravit událost",
+    "titleLabel": "Název",
+    "titlePlaceholder": "Název události",
+    "titleRequired": "Název je povinný",
+    "descriptionLabel": "Popis",
+    "descriptionPlaceholder": "Přidat popis",
+    "calendarLabel": "Kalendář",
+    "typeLabel": "Typ",
+    "allDayLabel": "Celodenní událost",
+    "startsLabel": "Začít",
+    "endsLabel": "Konec",
+    "locationLabel": "Umístění",
+    "locationPlaceholder": "Přidat polohu",
+    "virtualLabel": "Virtuální schůzka",
+    "meetingUrlLabel": "URL schůzky",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Zadejte platnou URL začínající http:// nebo https://",
+    "statusLabel": "Stav",
+    "priorityLabel": "Priorita",
+    "repeatLabel": "Opakovat",
+    "attendeesLabel": "Hosté",
+    "addGuests": "Přidat hosty",
+    "attendeeEmailPlaceholder": "E-mailová adresa",
+    "addAttendee": "Přidat hosta",
+    "removeAttendee": "Odebrat {name}",
+    "attendeeInvalid": "Zadejte platnou e-mailovou adresu",
+    "attendeeDuplicate": "Tento host je již na seznamu",
+    "attendeeLimit": "Událost může mít nejvýše 100 hostů",
+    "notifyLabel": "Odeslat e-mail o aktualizaci všem účastníkům",
+    "submitCreate": "Vytvořit",
+    "submitSave": "Aktualizovat",
+    "noWritableCalendar": "Před přidáním událostí potřebujete kalendář, který můžete upravovat.",
+    "endBeforeStart": "Konec musí být po začátku",
+    "pickDate": "Vyberte datum",
+    "pickTime": "Vyberte čas",
+    "createFailed": "Událost nelze vytvořit",
+    "updateFailed": "Událost nelze uložit"
+  },
+  "repeat": {
+    "none": "Neopakuje se",
+    "daily": "Každý den",
+    "weekdays": "Každý pracovní den",
+    "weekly": "Každý týden",
+    "monthly": "Každý měsíc",
+    "yearly": "Každý rok",
+    "everyDays": {
+      "one": "Každý {count}. den",
+      "few": "Každé {count} dny",
+      "other": "Každých {count} dní"
+    },
+    "everyWeeks": {
+      "one": "Každý {count}. týden",
+      "few": "Každé {count} týdny",
+      "other": "Každých {count} týdnů"
+    },
+    "everyMonths": {
+      "one": "Každý {count}. měsíc",
+      "few": "Každé {count} měsíce",
+      "other": "Každých {count} měsíců"
+    },
+    "everyYears": {
+      "one": "Každý {count}. rok",
+      "few": "Každé {count} roky",
+      "other": "Každých {count} let"
+    },
+    "onDays": "{rule} v {days}",
+    "until": "{rule}, do {date}",
+    "times": {
+      "one": "{count}×",
+      "few": "{count}×",
+      "other": "{count}×"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Opakuje se podle vlastního plánu",
+    "keepCustom": "Ponechat aktuální plán"
+  },
+  "settings": {
+    "title": "Více",
+    "privacy": "Soukromí",
+    "privacyPolicy": "Zásady ochrany osobních údajů",
+    "terms": "Podmínky služby",
+    "contactSupport": "Kontaktovat podporu"
+  }
+}

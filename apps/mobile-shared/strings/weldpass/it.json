@@ -1,0 +1,426 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "Inglese",
+    "nl": "Nederlands",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Français",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Español",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Caricamento…",
+    "tryAgain": "Riprova",
+    "cancel": "Annulla",
+    "save": "Salva",
+    "saving": "Salvataggio…",
+    "delete": "Elimina",
+    "edit": "Modifica",
+    "close": "Chiudi",
+    "copy": "Copia",
+    "done": "Fine",
+    "add": "Aggiungi",
+    "back": "Indietro",
+    "on": "Attivo",
+    "off": "Disattivato",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Password",
+    "vaults": "Vault",
+    "generator": "Generatore",
+    "settings": "Impostazioni"
+  },
+  "auth": {
+    "subtitle": "Le password del tuo team, sul telefono",
+    "signInTitle": "Accedi a WeldPass"
+  },
+  "noWorkspace": {
+    "title": "Nessuno spazio di lavoro ancora",
+    "description": "Il tuo account non fa parte di uno spazio di lavoro WeldSuite. Creane uno sul web oppure chiedi di essere invitato, poi ricontrolla.",
+    "create": "Crea uno spazio di lavoro",
+    "check": "Controlla di nuovo",
+    "signOut": "Esci"
+  },
+  "lock": {
+    "title": "WeldPass è bloccato",
+    "description": "Sblocca per vedere le tue casseforti.",
+    "unlock": "Sblocca",
+    "prompt": "Sblocca WeldPass",
+    "revealPrompt": "Mostra questo elemento",
+    "copyPrompt": "Copia da WeldPass",
+    "editPrompt": "Modifica questo elemento",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "impronta digitale",
+    "biometrics": "biometria",
+    "noScreenLockTitle": "Imposta un blocco schermo",
+    "noScreenLockDescription": "WeldPass tiene le tue password dietro il blocco schermo del telefono. Imposta un codice, un PIN o una sequenza nelle Impostazioni, poi torna qui.",
+    "openSettings": "Apri Impostazioni"
+  },
+  "types": {
+    "login": "Accesso",
+    "note": "Nota sicura",
+    "card": "Carta",
+    "loginPlural": "Accessi",
+    "notePlural": "Note",
+    "cardPlural": "Carte"
+  },
+  "items": {
+    "title": "Password",
+    "search": "Cerca password",
+    "all": "Tutte",
+    "empty": "Nessuna password ancora",
+    "emptyDescription": "Aggiungi un accesso, una nota sicura o una carta. Viene salvato nella tua cassaforte personale, a meno che tu non scelga una condivisa.",
+    "noMatches": "Nessun risultato",
+    "noMatchesDescription": "Prova un'altra ricerca o un altro filtro.",
+    "offlineBanner": "Offline · mostra la copia del {time}",
+    "add": "Aggiungi articolo",
+    "count": {
+      "one": "{count} elemento",
+      "other": "{count} elementi"
+    },
+    "hasTotp": "Ha un codice 2FA"
+  },
+  "vaults": {
+    "title": "Vault",
+    "personal": "Personali",
+    "personalDescription": "Solo tu puoi vedere questa cassaforte.",
+    "shared": "Condiviso",
+    "empty": "Nessuna cassaforte ancora",
+    "emptyDescription": "La tua cassaforte personale compare qui dopo che WeldPass l'ha configurata.",
+    "roles": {
+      "viewer": "Visualizzatore",
+      "editor": "Editor",
+      "manager": "Responsabile",
+      "none": "Non un membro"
+    },
+    "members": {
+      "one": "{count} membro",
+      "other": "{count} membri"
+    },
+    "noItems": "Questa cassaforte è vuota",
+    "noItemsDescription": "Gli elementi aggiunti qui sono condivisi con tutti nella cassaforte.",
+    "noItemsPersonalDescription": "Gli elementi aggiunti qui sono visibili solo a te.",
+    "readOnly": "Puoi visualizzare questa cassaforte, ma non modificarla.",
+    "notMember": "Come amministratore dello spazio di lavoro puoi gestire chi ha accesso a questa cassaforte, ma non vedi le password che contiene. Aggiungiti come membro per aprirle.",
+    "notMemberTitle": "Non sei membro di questa cassaforte"
+  },
+  "item": {
+    "username": "Nome utente",
+    "password": "Password",
+    "website": "Sito web",
+    "openWebsite": "Apri sito web",
+    "totp": "Codice 2FA",
+    "totpExpires": {
+      "one": "{count}s rimanente",
+      "other": "{count}s rimanenti"
+    },
+    "totpOffline": "Richiede una connessione",
+    "notes": "Note",
+    "content": "Nota",
+    "cardholder": "Titolare della carta",
+    "number": "Numero della carta",
+    "expiry": "Scadenza",
+    "cvc": "Codice di sicurezza",
+    "apps": "App Android",
+    "vault": "Cassaforte",
+    "show": "Mostra",
+    "hide": "Nascondi",
+    "hidden": "Nascosto",
+    "copied": "{field} copiato",
+    "copiedSecret": "{field} copiato. Viene rimosso dagli appunti tra 30 secondi.",
+    "deleteTitle": "Eliminare “{title}”?",
+    "deleteMessage": "Questo rimuove l'elemento per tutti quelli che lo vedono in questa cassaforte. Questa operazione non può essere annullata.",
+    "deletePersonalMessage": "Questo rimuove l'elemento dalla tua cassaforte personale. Non è possibile annullare l'operazione.",
+    "deleted": "Elemento eliminato",
+    "notFound": "Questo elemento non esiste più",
+    "totpExpired": "Codice scaduto.",
+    "totpFailed": "Impossibile generare un codice.",
+    "showCode": "Mostra codice",
+    "copyCode": "Copia codice",
+    "copyUsername": "Copia nome utente",
+    "copyPassword": "Copia password",
+    "copyNumber": "Copia numero di carta",
+    "copyCvc": "Copia codice di sicurezza",
+    "updatedMeta": "Aggiornato {time} · v{version}",
+    "auditNote": "Visualizzare o copiare un segreto viene registrato nell'attività della cassaforte."
+  },
+  "form": {
+    "editTitle": "Modifica “{title}”",
+    "type": "Tipo",
+    "vault": "Cassaforte",
+    "title": "Titolo",
+    "titleRequired": "Inserisci un titolo.",
+    "url": "Sito web",
+    "urlPlaceholder": "https://example.com",
+    "username": "Nome utente",
+    "password": "Password",
+    "generate": "Genera",
+    "totp": "Codice 2FA",
+    "totpHelp": "Incolla la chiave di configurazione (base32) o il link otpauth:// dal sito.",
+    "notes": "Note",
+    "content": "Nota",
+    "cardholder": "Titolare della carta",
+    "number": "Numero della carta",
+    "expiry": "Scadenza",
+    "cvc": "Codice di sicurezza",
+    "apps": "App Android",
+    "appsHelp": "Nomi dei pacchetti, uno per riga (ad esempio com.example.app). Il tuo telefono Android propone questo accesso in quelle app.",
+    "appsInvalid": "Non è un nome di pacchetto Android: {apps}",
+    "noWritableVault": "Non puoi aggiungere elementi a nessuna cassaforte.",
+    "saved": "Elemento salvato",
+    "created": "Elemento aggiunto",
+    "fromAutofill": "Salva l'accesso appena usato",
+    "addTitle": "Aggiungi articolo",
+    "addDescription": "Scegli cosa conservare e dove.",
+    "editDescription": "Il salvataggio sostituisce l'elemento e conserva la versione precedente nella cronologia.",
+    "typeLocked": "Il tipo non può essere modificato dopo la creazione dell'elemento.",
+    "sharedVaultHint": "Tutti in questa cassaforte potranno vedere questo elemento.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "MM/AA"
+  },
+  "customFields": {
+    "title": "Campi personalizzati",
+    "add": "Aggiungi campo",
+    "label": "Etichetta",
+    "labelPlaceholder": "Nome campo",
+    "labelRequired": "Inserisci un’etichetta.",
+    "value": "Valore",
+    "kind": "Tipo",
+    "remove": "Rimuovi campo",
+    "moveUp": "Sposta su",
+    "moveDown": "Sposta giù",
+    "dateInvalid": "Usa AAAA-MM-GG.",
+    "datePlaceholder": "AAAA-MM-GG",
+    "limit": "Un elemento può contenere fino a 50 campi personalizzati.",
+    "copy": "Copia {field}",
+    "openLink": "Apri link",
+    "sendEmail": "Invia e-mail",
+    "call": "Chiama",
+    "revealHint": "Mostra l'elemento per vedere i suoi campi personalizzati.",
+    "kinds": {
+      "text": "Testo",
+      "multiline": "Testo su più righe",
+      "hidden": "Nascosto",
+      "url": "Link",
+      "email": "Email",
+      "phone": "Telefono",
+      "date": "Data"
+    }
+  },
+  "templates": {
+    "startFrom": "Modello",
+    "blank": "Nessun modello",
+    "builtIn": "Integrati",
+    "workspace": "Il tuo spazio di lavoro",
+    "switchHint": "Il cambio mantiene i campi che hai compilato."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Server",
+      "fields": {
+        "hostname": "Nome host",
+        "port": "Porta",
+        "admin_url": "URL di amministrazione"
+      }
+    },
+    "database": {
+      "name": "Database",
+      "fields": {
+        "host": "Ospite",
+        "port": "Porta",
+        "database": "Database",
+        "connection_string": "Stringa di connessione"
+      }
+    },
+    "api_key": {
+      "name": "Chiave API",
+      "fields": {
+        "key_id": "ID chiave",
+        "secret": "Segreto",
+        "endpoint": "Endpoint",
+        "expires": "Scade"
+      }
+    },
+    "ssh_key": {
+      "name": "Chiave SSH",
+      "fields": {
+        "public_key": "Chiave pubblica",
+        "private_key": "Chiave privata",
+        "passphrase": "Passphrase",
+        "fingerprint": "Impronta"
+      }
+    },
+    "wifi": {
+      "name": "Rete Wi-Fi",
+      "fields": {
+        "network_name": "Nome rete",
+        "password": "Password",
+        "security": "Sicurezza"
+      }
+    },
+    "software_licence": {
+      "name": "Licenza software",
+      "fields": {
+        "licence_key": "Chiave di licenza",
+        "licensed_to": "Concessa a",
+        "email": "Email",
+        "purchased": "Acquistata",
+        "expires": "Scade"
+      }
+    },
+    "bank_account": {
+      "name": "Conto bancario",
+      "fields": {
+        "account_holder": "Intestatario del conto",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Banca"
+      }
+    },
+    "identity_document": {
+      "name": "Documento d'identità",
+      "fields": {
+        "document_number": "Numero del documento",
+        "full_name": "Nome completo",
+        "date_of_birth": "Data di nascita",
+        "issued": "Emessa il",
+        "expires": "Scade",
+        "country": "Paese"
+      }
+    },
+    "card_pin": {
+      "name": "Carta con PIN",
+      "fields": {
+        "pin": "PIN",
+        "billing_address": "Indirizzo di fatturazione"
+      }
+    }
+  },
+  "generator": {
+    "title": "Generatore",
+    "length": "Lunghezza: {count}",
+    "uppercase": "Maiuscolo",
+    "digits": "Cifre",
+    "symbols": "Simboli",
+    "regenerate": "Genera un'altra",
+    "copy": "Copia password",
+    "use": "Usa questa password",
+    "hint": "I caratteri simili (l, 1, I, O, 0) sono esclusi, così può essere letto ad alta voce o digitato dallo schermo."
+  },
+  "strength": {
+    "weak": "Debole",
+    "fair": "Discreta",
+    "strong": "Forte"
+  },
+  "health": {
+    "title": "Stato delle password",
+    "weak": "Debole",
+    "reused": "Riutilizzate",
+    "old": "Vecchie",
+    "fixHint": "Dalla più debole. Apri un accesso per cambiarne la password.",
+    "reusedOn": {
+      "one": "Riutilizzata in {count} accesso",
+      "other": "Riutilizzata in {count} accessi"
+    },
+    "attentionTitle": "Richiede attenzione",
+    "allHealthy": "Tutte le password sembrano sicure.",
+    "emptyDescription": "Aggiungi accessi con una password e verranno controllati qui."
+  },
+  "settings": {
+    "title": "Impostazioni",
+    "offline": "Copia offline",
+    "offlineFooter": "Una copia cifrata delle casseforti a cui puoi accedere, così WeldPass funziona senza connessione. Le modifiche richiedono una connessione.",
+    "offlineReady": "Su questo telefono · sincronizzato {time}",
+    "offlineSyncing": "Su questo telefono · sincronizzazione…",
+    "offlineLocked": "Si apre quando sblocchi WeldPass",
+    "offlineUnavailable": "Richiede Face ID, Touch ID o un'impronta digitale configurata su questo telefono.",
+    "offlineDisabled": "Il tuo spazio di lavoro ha disattivato le copie offline.",
+    "offlineRevoked": "La copia di questo telefono è stata rimossa. Riattivala per mantenere una copia qui.",
+    "offlineOff": "Questo server non conserva copie offline.",
+    "offlineNoConnection": "Sei offline · la copia del {time}",
+    "syncNow": "Sincronizza ora",
+    "turnOnAgain": "Riattiva",
+    "devices": "Telefoni con una copia",
+    "thisPhone": "Questo telefono",
+    "removeDevice": "Rimuovi",
+    "removeDeviceTitle": "Rimuovere “{name}”?",
+    "removeDeviceMessage": "La sua copia offline viene cancellata alla prossima connessione.",
+    "removed": "Rimossi",
+    "lastSync": "Sincronizzato {time}",
+    "neverSynced": "Mai sincronizzato",
+    "autofill": "Compilazione automatica",
+    "autofillOn": "WeldPass compila le password nelle app e nei siti web.",
+    "autofillOff": "Attiva WeldPass nelle impostazioni di compilazione automatica del telefono per compilare le password nelle app e nei siti web.",
+    "autofillNeedsCopy": "La compilazione automatica usa la copia offline, quindi serve una copia su questo telefono.",
+    "autofillTurnOn": "Attiva",
+    "security": "Sicurezza",
+    "lock": "Blocca con {method}",
+    "lockAlwaysOn": "Sempre attiva. WeldPass chiede di nuovo dopo un minuto in background, e prima di mostrare o copiare una password.",
+    "health": "Stato delle password",
+    "workspace": "Spazio di lavoro",
+    "switchWorkspace": "Cambia spazio di lavoro",
+    "server": "Server",
+    "appearance": "Aspetto",
+    "system": "Sistema",
+    "light": "Chiaro",
+    "dark": "Scuro",
+    "language": "Lingua",
+    "account": "Conto",
+    "signOut": "Esci",
+    "signOutTitle": "Uscire da WeldPass?",
+    "signOutMessage": "Devi accedere di nuovo per vedere le tue casseforti su questo telefono.",
+    "version": "Versione {version}"
+  },
+  "errors": {
+    "generic": "Qualcosa è andato storto. Riprova.",
+    "offline": "Sei offline. Connettiti a internet e riprova.",
+    "forbidden": "Non hai accesso per farlo. Chiedi al gestore della cassaforte.",
+    "viewerOnly": "Puoi visualizzare questa cassaforte, ma non modificarla.",
+    "notFound": "Questo elemento o questa cassaforte non esiste più.",
+    "crypto": "WeldPass non può aprire le casseforti su questo server al momento. Chiedi al tuo amministratore di controllare la chiave di WeldPass.",
+    "loadFailed": "Impossibile caricare le tue casseforti."
+  },
+  "autofill": {
+    "fillWith": "Compila con WeldPass",
+    "unlockReason": "Sblocca WeldPass per compilare",
+    "choose": "Scegli un accesso",
+    "empty": "Nessun accesso in WeldPass.",
+    "noCopy": "Apri WeldPass e sbloccalo una volta, poi potrà compilare qui."
+  }
+}

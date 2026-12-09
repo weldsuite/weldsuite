@@ -105,9 +105,13 @@ fn encode_uri_component(text: &str) -> String {
     out
 }
 
-/// The recipient's language (`EmailLocale`): any language with a catalog
-/// under `rust/catalogs/i18n` (`weldsuite_i18n::Locale`). A template a
-/// language has no translation of is sent in English.
+/// The recipient's language (`EmailLocale`): a language with email strings
+/// under `rust/catalogs/emails` (`pnpm rust:emails`). The server writes in more
+/// languages than it has email templates for (`weldsuite_i18n::Locale`: the
+/// translation-memory languages have no pre-rendered mail); a recipient who
+/// speaks one of those gets the next candidate's language, else English, never
+/// an English mail with another language's dates. A template a language has no
+/// translation of is sent in English.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub struct EmailLocale(weldsuite_i18n::Locale);
 
@@ -119,16 +123,28 @@ impl EmailLocale {
         self.0.as_str()
     }
 
-    /// `nl-BE` as Dutch; English for a tag without a catalog.
-    #[must_use]
-    pub fn from_tag(tag: &str) -> Self {
-        Self(weldsuite_i18n::Locale::parse(tag).unwrap_or_default())
+    /// Whether mail can be written in `locale`: it has email strings.
+    fn parse(tag: &str) -> Option<weldsuite_i18n::Locale> {
+        weldsuite_i18n::Locale::parse(tag)
+            .filter(|locale| data::locales().any(|code| code == locale.as_str()))
     }
 
-    /// `resolveEmailLocale`: the first candidate whose base language is
-    /// supported (`nl-BE` → `nl`), else English.
+    /// `nl-BE` as Dutch; English for a tag without email strings.
+    #[must_use]
+    pub fn from_tag(tag: &str) -> Self {
+        Self(Self::parse(tag).unwrap_or_default())
+    }
+
+    /// `resolveEmailLocale`: the first candidate whose base language has
+    /// email strings (`nl-BE` → `nl`), else English.
     pub fn resolve<'a>(candidates: impl IntoIterator<Item = Option<&'a str>>) -> Self {
-        Self(weldsuite_i18n::Locale::resolve(candidates))
+        Self(
+            candidates
+                .into_iter()
+                .flatten()
+                .find_map(Self::parse)
+                .unwrap_or_default(),
+        )
     }
 }
 
@@ -223,6 +239,16 @@ mod tests {
         assert_eq!(EmailLocale::resolve([Some("nl-BE")]), nl);
         assert_eq!(EmailLocale::resolve([Some("xx"), Some("NL")]), nl);
         assert_eq!(EmailLocale::resolve([None, Some("xx")]), EmailLocale::EN);
+    }
+
+    /// Polish has server strings but no email templates: mail goes to the next candidate's
+    /// language, else English.
+    #[test]
+    fn a_language_without_email_strings_is_skipped() {
+        let nl = EmailLocale::from_tag("nl");
+        assert_eq!(EmailLocale::from_tag("pl-PL"), EmailLocale::EN);
+        assert_eq!(EmailLocale::resolve([Some("pl"), Some("nl")]), nl);
+        assert_eq!(EmailLocale::resolve([Some("pl")]), EmailLocale::EN);
     }
 
     #[test]

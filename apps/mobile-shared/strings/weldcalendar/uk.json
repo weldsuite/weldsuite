@@ -1,0 +1,217 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "Ваш календар, де б ви не були"
+  },
+  "common": {
+    "create": "Створити",
+    "notSet": "Не задано",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Зустріч",
+    "call": "Дзвінок",
+    "appointment": "Зустріч",
+    "event": "Подія",
+    "reminder": "Завдання",
+    "other": "Інше"
+  },
+  "status": {
+    "confirmed": "Підтверджено",
+    "tentative": "Попередньо",
+    "cancelled": "Скасовано"
+  },
+  "priority": {
+    "low": "Низький",
+    "normal": "Звичайний",
+    "high": "Високий",
+    "urgent": "Терміново"
+  },
+  "response": {
+    "accepted": "Буду",
+    "declined": "Не буду",
+    "tentative": "Можливо",
+    "pending": "Без відповіді"
+  },
+  "tabs": {
+    "agenda": "Графік",
+    "month": "Місяць",
+    "calendars": "Календарі",
+    "more": "Ще"
+  },
+  "agenda": {
+    "title": "Графік",
+    "newEvent": "Нова подія",
+    "emptyTitle": "Немає майбутніх подій",
+    "emptyDescription": "У цей період подій не заплановано.",
+    "allDay": "Увесь день",
+    "eventCount": {
+      "one": "{count} подія",
+      "few": "{count} події",
+      "many": "{count} подій",
+      "other": "{count} подій"
+    }
+  },
+  "schedule": {
+    "earlier": "Раніше",
+    "yesterday": "Вчора",
+    "today": "Сьогодні",
+    "tomorrow": "Завтра",
+    "thisWeek": "Цього тижня",
+    "nextWeek": "Наступного тижня",
+    "later": "Пізніше"
+  },
+  "month": {
+    "previousMonth": "Попередній місяць",
+    "nextMonth": "Наступного місяця",
+    "noEventsTitle": "Цього дня нічого немає",
+    "noEventsDescription": "Натисніть плюс, щоб додати подію."
+  },
+  "calendars": {
+    "title": "Календарі",
+    "mine": "Мої календарі",
+    "shared": "Спільні зі мною",
+    "newCalendar": "Створити календар",
+    "nameLabel": "Назва",
+    "namePlaceholder": "Наприклад: Робота, Особисте",
+    "colorLabel": "Колір",
+    "colorNames": {
+      "blue": "Синій",
+      "red": "Червоний",
+      "green": "Зелений",
+      "amber": "Бурштиновий",
+      "violet": "Фіолетовий",
+      "pink": "Рожевий (Pink)",
+      "cyan": "Ціан",
+      "orange": "Помаранчевий",
+      "teal": "Бірюзовий",
+      "indigo": "Індиго"
+    },
+    "createFailed": "Календар не вдалося створити",
+    "emptyTitle": "Календарів ще немає",
+    "emptyDescription": "Створіть один, щоб почати планувати.",
+    "ensureFailed": "Не вдалося налаштувати ваш типовий календар"
+  },
+  "event": {
+    "detailTitle": "Подія",
+    "notFound": "Цієї події більше не існує.",
+    "edit": "Редагувати подію",
+    "delete": "Видалити подію",
+    "deleteFailed": "Подію не вдалося видалити",
+    "deleteTitle": "Видалити подію?",
+    "deleteMessage": "«{title}» буде видалено. Це неможливо скасувати.",
+    "deleteAttendeesMessage": "Ви впевнені, що хочете видалити цю подію? Це неможливо скасувати.",
+    "deleteAndNotify": "Видалити та повідомити",
+    "deleteQuietly": "Видалити без повідомлення",
+    "addDescription": "Додайте опис...",
+    "details": "Деталі",
+    "type": "Тип",
+    "calendar": "Календар",
+    "when": "Коли",
+    "repeats": "Повторення",
+    "priority": "Пріоритет",
+    "status": "Статус",
+    "location": "Розташування",
+    "meeting": "Зустріч",
+    "attendees": "Учасники",
+    "created": "Створено",
+    "setPriority": "Встановити пріоритет",
+    "setLocation": "Вказати місце",
+    "addAttendees": "Додати учасників",
+    "task": "Завдання",
+    "autoScheduled": "Автоматично заплановано",
+    "autoScheduledHint": "Створено WeldSuite з пов'язаного завдання або активності.",
+    "readOnly": "Лише перегляд",
+    "readOnlyHint": "Цим календарем з вами поділилися для перегляду."
+  },
+  "eventForm": {
+    "newTitle": "Нова подія",
+    "editTitle": "Редагувати подію",
+    "titleLabel": "Заголовок",
+    "titlePlaceholder": "Назва події",
+    "titleRequired": "Назва обов'язкова",
+    "descriptionLabel": "Опис",
+    "descriptionPlaceholder": "Додати опис",
+    "calendarLabel": "Календар",
+    "typeLabel": "Тип",
+    "allDayLabel": "Цілоденна подія",
+    "startsLabel": "Почати",
+    "endsLabel": "Кінець",
+    "locationLabel": "Розташування",
+    "locationPlaceholder": "Додати локацію",
+    "virtualLabel": "Віртуальна зустріч",
+    "meetingUrlLabel": "URL зустрічі",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Введіть дійсний URL, що починається з http:// або https://",
+    "statusLabel": "Статус",
+    "priorityLabel": "Пріоритет",
+    "repeatLabel": "Повторення",
+    "attendeesLabel": "Гості",
+    "addGuests": "Додати гостей",
+    "attendeeEmailPlaceholder": "Адреса електронної пошти",
+    "addAttendee": "Додати гостя",
+    "removeAttendee": "Видалити {name}",
+    "attendeeInvalid": "Введіть коректну адресу електронної пошти",
+    "attendeeDuplicate": "Цей гість уже є у списку",
+    "attendeeLimit": "До події можна додати не більше 100 гостей",
+    "notifyLabel": "Надіслати всім учасникам лист про оновлення",
+    "submitCreate": "Створити",
+    "submitSave": "Оновити",
+    "noWritableCalendar": "Перш ніж додавати події, потрібен календар, який можна редагувати.",
+    "endBeforeStart": "Кінець має бути після початку",
+    "pickDate": "Оберіть дату",
+    "pickTime": "Оберіть час",
+    "createFailed": "Подію не вдалося створити",
+    "updateFailed": "Подію не вдалося зберегти"
+  },
+  "repeat": {
+    "none": "Не повторюється",
+    "daily": "Щодня",
+    "weekdays": "Щодня в робочі дні",
+    "weekly": "Щотижня",
+    "monthly": "Щомісяця",
+    "yearly": "Щороку",
+    "everyDays": {
+      "one": "Кожен {count}-й день",
+      "few": "Кожні {count} дні",
+      "many": "Кожні {count} днів",
+      "other": "Кожні {count} днів"
+    },
+    "everyWeeks": {
+      "one": "Кожен {count}-й тиждень",
+      "few": "Кожні {count} тижні",
+      "many": "Кожні {count} тижнів",
+      "other": "Кожні {count} тижнів"
+    },
+    "everyMonths": {
+      "one": "Кожен {count}-й місяць",
+      "few": "Кожні {count} місяці",
+      "many": "Кожні {count} місяців",
+      "other": "Кожні {count} місяців"
+    },
+    "everyYears": {
+      "one": "Кожен {count}-й рік",
+      "few": "Кожні {count} роки",
+      "many": "Кожні {count} років",
+      "other": "Кожні {count} років"
+    },
+    "onDays": "{rule} у {days}",
+    "until": "{rule}, до {date}",
+    "times": {
+      "one": "{count} раз",
+      "few": "{count} рази",
+      "many": "{count} разів",
+      "other": "{count} разів"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Повторюється за власним розкладом",
+    "keepCustom": "Залишити поточний розклад"
+  },
+  "settings": {
+    "title": "Ще",
+    "privacy": "Приватність",
+    "privacyPolicy": "Політика конфіденційності",
+    "terms": "Умови використання",
+    "contactSupport": "Зв'язатися з підтримкою"
+  }
+}

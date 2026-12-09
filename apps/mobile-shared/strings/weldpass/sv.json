@@ -1,0 +1,426 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "Engelska",
+    "nl": "Nederländska",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Franska",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Spanska",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Laddar…",
+    "tryAgain": "Försök igen",
+    "cancel": "Avbryt",
+    "save": "Spara",
+    "saving": "Sparar…",
+    "delete": "Radera",
+    "edit": "Redigera",
+    "close": "Stäng",
+    "copy": "Kopiera",
+    "done": "Klar",
+    "add": "Lägg till",
+    "back": "Tillbaka",
+    "on": "På",
+    "off": "Av",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Lösenord",
+    "vaults": "Valv",
+    "generator": "Generator",
+    "settings": "Inställningar"
+  },
+  "auth": {
+    "subtitle": "Ditt teams lösenord, i din telefon",
+    "signInTitle": "Logga in i WeldPass"
+  },
+  "noWorkspace": {
+    "title": "Ingen arbetsyta än",
+    "description": "Ditt konto finns inte i en WeldSuite-arbetsyta. Skapa en på webben eller be om en inbjudan och kontrollera sedan igen.",
+    "create": "Skapa en arbetsyta",
+    "check": "Kontrollera igen",
+    "signOut": "Logga ut"
+  },
+  "lock": {
+    "title": "WeldPass är låst",
+    "description": "Lås upp för att se dina valv.",
+    "unlock": "Lås upp",
+    "prompt": "Lås upp WeldPass",
+    "revealPrompt": "Visa den här artikeln",
+    "copyPrompt": "Kopiera från WeldPass",
+    "editPrompt": "Redigera den här artikeln",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "fingeravtryck",
+    "biometrics": "biometri",
+    "noScreenLockTitle": "Konfigurera skärmlås",
+    "noScreenLockDescription": "WeldPass skyddar dina lösenord bakom telefonens skärmlås. Ange en kod, PIN-kod eller ett mönster i Inställningar och kom sedan tillbaka.",
+    "openSettings": "Öppna Inställningar"
+  },
+  "types": {
+    "login": "Inloggning",
+    "note": "Säker anteckning",
+    "card": "Kort",
+    "loginPlural": "Inloggningar",
+    "notePlural": "Anteckningar",
+    "cardPlural": "Kort"
+  },
+  "items": {
+    "title": "Lösenord",
+    "search": "Sök lösenord",
+    "all": "Alla",
+    "empty": "Inga lösenord ännu",
+    "emptyDescription": "Lägg till en inloggning, en säker anteckning eller ett kort. Den sparas i ditt personliga valv om du inte väljer ett delat.",
+    "noMatches": "Inget matchar",
+    "noMatchesDescription": "Prova en annan sökning eller ett annat filter.",
+    "offlineBanner": "Offline · visar kopian från {time}",
+    "add": "Lägg till artikel",
+    "count": {
+      "one": "{count} objekt",
+      "other": "{count} objekt"
+    },
+    "hasTotp": "Har en 2FA-kod"
+  },
+  "vaults": {
+    "title": "Valv",
+    "personal": "Personligt",
+    "personalDescription": "Endast du kan se det här valvet.",
+    "shared": "Delad",
+    "empty": "Inga valv ännu",
+    "emptyDescription": "Ditt personliga valv visas här när WeldPass har konfigurerat det.",
+    "roles": {
+      "viewer": "Läsare",
+      "editor": "Redigerare",
+      "manager": "Chef",
+      "none": "Ingen medlem"
+    },
+    "members": {
+      "one": "{count} medlem",
+      "other": "{count} medlemmar"
+    },
+    "noItems": "Det här valvet är tomt",
+    "noItemsDescription": "Artiklar som läggs till här delas med alla i valvet.",
+    "noItemsPersonalDescription": "Artiklar som läggs till här är endast synliga för dig.",
+    "readOnly": "Du kan visa det här valvet men inte ändra det.",
+    "notMember": "Som arbetsytadministratör kan du hantera vem som har åtkomst till det här valvet, men du kan inte se lösenorden i det. Lägg till dig själv som medlem för att öppna dem.",
+    "notMemberTitle": "Du är inte medlem i det här valvet"
+  },
+  "item": {
+    "username": "Användarnamn",
+    "password": "Lösenord",
+    "website": "Webbplats",
+    "openWebsite": "Öppna webbplats",
+    "totp": "2FA-kod",
+    "totpExpires": {
+      "one": "{count} s kvar",
+      "other": "{count} s kvar"
+    },
+    "totpOffline": "Behöver en anslutning",
+    "notes": "Anteckningar",
+    "content": "Anteckning",
+    "cardholder": "Kortinnehavare",
+    "number": "Kortnummer",
+    "expiry": "Utgång",
+    "cvc": "Säkerhetskod",
+    "apps": "Android-appar",
+    "vault": "Valv",
+    "show": "Visa",
+    "hide": "Dölj",
+    "hidden": "Dold",
+    "copied": "{field} kopierades",
+    "copiedSecret": "{field} kopierades. Den rensas från urklippet om 30 sekunder.",
+    "deleteTitle": "Radera “{title}”?",
+    "deleteMessage": "Detta tar bort objektet för alla som kan se det i det här valvet. Detta kan inte ångras.",
+    "deletePersonalMessage": "Det här tar bort artikeln från ditt personliga valv. Det går inte att ångra.",
+    "deleted": "Post raderad",
+    "notFound": "Den här artikeln finns inte längre",
+    "totpExpired": "Koden har gått ut.",
+    "totpFailed": "Det gick inte att generera en kod.",
+    "showCode": "Visa kod",
+    "copyCode": "Kopiera kod",
+    "copyUsername": "Kopiera användarnamn",
+    "copyPassword": "Kopiera lösenord",
+    "copyNumber": "Kopiera kortnummer",
+    "copyCvc": "Kopiera säkerhetskod",
+    "updatedMeta": "Uppdaterad {time} · v{version}",
+    "auditNote": "Att visa eller kopiera en hemlighet registreras i valvets aktivitet."
+  },
+  "form": {
+    "editTitle": "Redigera “{title}”",
+    "type": "Typ",
+    "vault": "Valv",
+    "title": "Titel",
+    "titleRequired": "Ange en titel.",
+    "url": "Webbplats",
+    "urlPlaceholder": "https://example.com",
+    "username": "Användarnamn",
+    "password": "Lösenord",
+    "generate": "Skapa",
+    "totp": "2FA-kod",
+    "totpHelp": "Klistra in installationsnyckeln (base32) eller otpauth://-länken från webbplatsen.",
+    "notes": "Anteckningar",
+    "content": "Anteckning",
+    "cardholder": "Kortinnehavare",
+    "number": "Kortnummer",
+    "expiry": "Utgång",
+    "cvc": "Säkerhetskod",
+    "apps": "Android-appar",
+    "appsHelp": "Paketnamn, ett per rad (t.ex. com.example.app). Din Android-telefon erbjuder den här inloggningen i de apparna.",
+    "appsInvalid": "Inte ett Android-paketnamn: {apps}",
+    "noWritableVault": "Du kan inte lägga till artiklar i något valv.",
+    "saved": "Post sparad",
+    "created": "Posten har lagts till",
+    "fromAutofill": "Spara inloggningen du just använde",
+    "addTitle": "Lägg till artikel",
+    "addDescription": "Välj vad som ska lagras och var det ska sparas.",
+    "editDescription": "Att spara ersätter objektet och behåller den tidigare versionen i historiken.",
+    "typeLocked": "Typen kan inte ändras efter att artikeln har skapats.",
+    "sharedVaultHint": "Alla i det här valvet kommer att kunna se det här objektet.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "MM/ÅÅ"
+  },
+  "customFields": {
+    "title": "Anpassade fält",
+    "add": "Lägg till fält",
+    "label": "Etikett",
+    "labelPlaceholder": "Fältnamn",
+    "labelRequired": "Ange en etikett.",
+    "value": "Värde",
+    "kind": "Typ",
+    "remove": "Ta bort fält",
+    "moveUp": "Flytta upp",
+    "moveDown": "Flytta ned",
+    "dateInvalid": "Använd ÅÅÅÅ-MM-DD.",
+    "datePlaceholder": "ÅÅÅÅ-MM-DD",
+    "limit": "En artikel kan ha högst 50 anpassade fält.",
+    "copy": "Kopiera {field}",
+    "openLink": "Öppna länk",
+    "sendEmail": "Skicka e-post",
+    "call": "Ring",
+    "revealHint": "Visa objektet för att se dess egna fält.",
+    "kinds": {
+      "text": "Text",
+      "multiline": "Flerradig text",
+      "hidden": "Dold",
+      "url": "Länk",
+      "email": "E-post",
+      "phone": "Telefon",
+      "date": "Datum"
+    }
+  },
+  "templates": {
+    "startFrom": "Mall",
+    "blank": "Ingen mall",
+    "builtIn": "Inbyggda",
+    "workspace": "Din arbetsyta",
+    "switchHint": "Byte behåller de fält du fyllt i."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Server",
+      "fields": {
+        "hostname": "Värdnamn",
+        "port": "Port",
+        "admin_url": "Admin-URL"
+      }
+    },
+    "database": {
+      "name": "Databas",
+      "fields": {
+        "host": "Värd",
+        "port": "Port",
+        "database": "Databas",
+        "connection_string": "Anslutningssträng"
+      }
+    },
+    "api_key": {
+      "name": "API-nyckel",
+      "fields": {
+        "key_id": "Nyckel-ID",
+        "secret": "Hemlighet",
+        "endpoint": "Slutpunkt",
+        "expires": "Upphör"
+      }
+    },
+    "ssh_key": {
+      "name": "SSH-nyckel",
+      "fields": {
+        "public_key": "Publik nyckel",
+        "private_key": "Privat nyckel",
+        "passphrase": "Lösenfras",
+        "fingerprint": "Fingeravtryck"
+      }
+    },
+    "wifi": {
+      "name": "Wi-Fi-nätverk",
+      "fields": {
+        "network_name": "Nätverksnamn",
+        "password": "Lösenord",
+        "security": "Säkerhet"
+      }
+    },
+    "software_licence": {
+      "name": "Programvarulicens",
+      "fields": {
+        "licence_key": "Licensnyckel",
+        "licensed_to": "Licensierad till",
+        "email": "E-post",
+        "purchased": "Köpt",
+        "expires": "Upphör"
+      }
+    },
+    "bank_account": {
+      "name": "Bankkonto",
+      "fields": {
+        "account_holder": "Kontoinnehavare",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Bank"
+      }
+    },
+    "identity_document": {
+      "name": "Identitetshandling",
+      "fields": {
+        "document_number": "Dokumentnummer",
+        "full_name": "Fullständigt namn",
+        "date_of_birth": "Födelsedatum",
+        "issued": "Utfärdad",
+        "expires": "Upphör",
+        "country": "Land"
+      }
+    },
+    "card_pin": {
+      "name": "Kort med PIN",
+      "fields": {
+        "pin": "PIN",
+        "billing_address": "Faktureringsadress"
+      }
+    }
+  },
+  "generator": {
+    "title": "Generator",
+    "length": "Längd: {count}",
+    "uppercase": "Versaler",
+    "digits": "Siffror",
+    "symbols": "Symboler",
+    "regenerate": "Generera en till",
+    "copy": "Kopiera lösenord",
+    "use": "Använd det här lösenordet",
+    "hint": "Tecken som liknar varandra (l, 1, I, O, 0) utelämnas, så att det kan läsas upp eller skrivas av från en skärm."
+  },
+  "strength": {
+    "weak": "Svag",
+    "fair": "Godkänt",
+    "strong": "Stark"
+  },
+  "health": {
+    "title": "Lösenordshälsa",
+    "weak": "Svag",
+    "reused": "Återanvända",
+    "old": "Gamla",
+    "fixHint": "Svagast först. Öppna en inloggning för att ändra dess lösenord.",
+    "reusedOn": {
+      "one": "Återanvänd på {count} inloggning",
+      "other": "Återanvänd på {count} inloggningar"
+    },
+    "attentionTitle": "Behöver uppmärksamhet",
+    "allHealthy": "Alla lösenord ser friska ut.",
+    "emptyDescription": "Lägg till inloggningar med lösenord så kontrolleras de här."
+  },
+  "settings": {
+    "title": "Inställningar",
+    "offline": "Offlinekopia",
+    "offlineFooter": "En krypterad kopia av de valv du kan öppna, så att WeldPass fungerar utan anslutning. Ändringar kräver en anslutning.",
+    "offlineReady": "På den här telefonen · synkroniserad {time}",
+    "offlineSyncing": "På den här telefonen · synkroniserar…",
+    "offlineLocked": "Öppnas när du låser upp WeldPass",
+    "offlineUnavailable": "Kräver att Face ID, Touch ID eller ett fingeravtryck är konfigurerat på den här telefonen.",
+    "offlineDisabled": "Din arbetsyta har stängt av offlinekopior.",
+    "offlineRevoked": "Kopian på den här telefonen togs bort. Sätt på den igen för att behålla en kopia här.",
+    "offlineOff": "Den här servern sparar inga offlinekopior.",
+    "offlineNoConnection": "Du är offline · kopian från {time}",
+    "syncNow": "Synkronisera nu",
+    "turnOnAgain": "Sätt på igen",
+    "devices": "Telefoner med en kopia",
+    "thisPhone": "Den här telefonen",
+    "removeDevice": "Ta bort",
+    "removeDeviceTitle": "Ta bort “{name}”?",
+    "removeDeviceMessage": "Dess offlinekopia rensas nästa gång den ansluter.",
+    "removed": "Borttagna",
+    "lastSync": "Synkroniserad {time}",
+    "neverSynced": "Aldrig synkroniserad",
+    "autofill": "Autofyll",
+    "autofillOn": "WeldPass fyller i lösenord i appar och webbplatser.",
+    "autofillOff": "Aktivera WeldPass i telefonens autofyllinställningar för att fylla i lösenord i appar och webbplatser.",
+    "autofillNeedsCopy": "Autofyll läser offlinekopian, så den behöver en på den här telefonen.",
+    "autofillTurnOn": "Slå på",
+    "security": "Säkerhet",
+    "lock": "Lås med {method}",
+    "lockAlwaysOn": "Alltid på. WeldPass frågar igen efter en minut i bakgrunden, och innan det visar eller kopierar ett lösenord.",
+    "health": "Lösenordshälsa",
+    "workspace": "Arbetsyta",
+    "switchWorkspace": "Byt arbetsyta",
+    "server": "Server",
+    "appearance": "Utseende",
+    "system": "System",
+    "light": "Ljust",
+    "dark": "Mörkt",
+    "language": "Språk",
+    "account": "Konto",
+    "signOut": "Logga ut",
+    "signOutTitle": "Logga ut från WeldPass?",
+    "signOutMessage": "Du behöver logga in igen för att se dina valv på den här telefonen.",
+    "version": "Version {version}"
+  },
+  "errors": {
+    "generic": "Något gick fel. Försök igen.",
+    "offline": "Du är offline. Anslut till internet och försök igen.",
+    "forbidden": "Du har inte åtkomst att göra det här. Fråga valvets ansvariga.",
+    "viewerOnly": "Du kan visa det här valvet men inte ändra det.",
+    "notFound": "Den här artikeln eller det här valvet finns inte längre.",
+    "crypto": "WeldPass kan inte öppna valv på den här servern just nu. Be din administratör kontrollera WeldPass-nyckeln.",
+    "loadFailed": "Det gick inte att läsa in dina valv."
+  },
+  "autofill": {
+    "fillWith": "Fyll i med WeldPass",
+    "unlockReason": "Lås upp WeldPass för att fylla i",
+    "choose": "Välj en inloggning",
+    "empty": "Inga inloggningar i WeldPass.",
+    "noCopy": "Öppna WeldPass och lås upp det en gång, så kan det fylla i här."
+  }
+}

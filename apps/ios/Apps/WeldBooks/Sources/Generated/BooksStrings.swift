@@ -1007,10 +1007,86 @@ enum BooksStrings {
     static var invoicesSearchPlaceholder: String { tr("invoices.searchPlaceholder") }
     /// Invoices
     static var invoicesTitle: String { tr("invoices.title") }
+    /// Беларуская
+    static var languageNamesBe: String { tr("languageNames.be") }
+    /// Български
+    static var languageNamesBg: String { tr("languageNames.bg") }
+    /// Bosanski
+    static var languageNamesBs: String { tr("languageNames.bs") }
+    /// Català
+    static var languageNamesCa: String { tr("languageNames.ca") }
+    /// Crnogorski
+    static var languageNamesCnr: String { tr("languageNames.cnr") }
+    /// Čeština
+    static var languageNamesCs: String { tr("languageNames.cs") }
+    /// Dansk
+    static var languageNamesDa: String { tr("languageNames.da") }
+    /// Deutsch
+    static var languageNamesDe: String { tr("languageNames.de") }
+    /// Ελληνικά
+    static var languageNamesEl: String { tr("languageNames.el") }
     /// English
     static var languageNamesEn: String { tr("languageNames.en") }
+    /// Español
+    static var languageNamesEs: String { tr("languageNames.es") }
+    /// Eesti
+    static var languageNamesEt: String { tr("languageNames.et") }
+    /// Suomi
+    static var languageNamesFi: String { tr("languageNames.fi") }
+    /// Français
+    static var languageNamesFr: String { tr("languageNames.fr") }
+    /// Gaeilge
+    static var languageNamesGa: String { tr("languageNames.ga") }
+    /// Hrvatski
+    static var languageNamesHr: String { tr("languageNames.hr") }
+    /// Magyar
+    static var languageNamesHu: String { tr("languageNames.hu") }
+    /// Íslenska
+    static var languageNamesIs: String { tr("languageNames.is") }
+    /// Italiano
+    static var languageNamesIt: String { tr("languageNames.it") }
+    /// Latina
+    static var languageNamesLa: String { tr("languageNames.la") }
+    /// Lëtzebuergesch
+    static var languageNamesLb: String { tr("languageNames.lb") }
+    /// Lietuvių
+    static var languageNamesLt: String { tr("languageNames.lt") }
+    /// Latviešu
+    static var languageNamesLv: String { tr("languageNames.lv") }
+    /// Македонски
+    static var languageNamesMk: String { tr("languageNames.mk") }
+    /// Malti
+    static var languageNamesMt: String { tr("languageNames.mt") }
     /// Nederlands
     static var languageNamesNl: String { tr("languageNames.nl") }
+    /// Norsk
+    static var languageNamesNo: String { tr("languageNames.no") }
+    /// Polski
+    static var languageNamesPl: String { tr("languageNames.pl") }
+    /// Português (Brasil)
+    static var languageNamesPt: String { tr("languageNames.pt") }
+    /// Rumantsch
+    static var languageNamesRm: String { tr("languageNames.rm") }
+    /// Română
+    static var languageNamesRo: String { tr("languageNames.ro") }
+    /// Русский
+    static var languageNamesRu: String { tr("languageNames.ru") }
+    /// Davvisámegiella
+    static var languageNamesSe: String { tr("languageNames.se") }
+    /// Slovenčina
+    static var languageNamesSk: String { tr("languageNames.sk") }
+    /// Slovenščina
+    static var languageNamesSl: String { tr("languageNames.sl") }
+    /// Shqip
+    static var languageNamesSq: String { tr("languageNames.sq") }
+    /// Српски
+    static var languageNamesSr: String { tr("languageNames.sr") }
+    /// Svenska
+    static var languageNamesSv: String { tr("languageNames.sv") }
+    /// Türkçe
+    static var languageNamesTr: String { tr("languageNames.tr") }
+    /// Українська
+    static var languageNamesUk: String { tr("languageNames.uk") }
     /// Couldn't load your company details. Check your connection and try again.
     static var layoutCompanyLoadError: String { tr("layout.companyLoadError") }
     /// Accrue use tax

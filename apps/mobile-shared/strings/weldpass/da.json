@@ -1,0 +1,426 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "Engelsk",
+    "nl": "Nederlands",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Français",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Español",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Indlæser…",
+    "tryAgain": "Prøv igen",
+    "cancel": "Annuller",
+    "save": "Gem",
+    "saving": "Gemmer…",
+    "delete": "Slet",
+    "edit": "Rediger",
+    "close": "Luk",
+    "copy": "Kopiér",
+    "done": "Færdig",
+    "add": "Tilføj",
+    "back": "Tilbage",
+    "on": "Til",
+    "off": "Fra",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Adgangskoder",
+    "vaults": "Bokse",
+    "generator": "Generator",
+    "settings": "Indstillinger"
+  },
+  "auth": {
+    "subtitle": "Dit teams adgangskoder, på din telefon",
+    "signInTitle": "Log ind på WeldPass"
+  },
+  "noWorkspace": {
+    "title": "Ingen arbejdsområde endnu",
+    "description": "Din konto er ikke i et WeldSuite-arbejdsområde. Opret et på nettet, eller bed om en invitation, og tjek derefter igen.",
+    "create": "Opret et arbejdsområde",
+    "check": "Kontrollér igen",
+    "signOut": "Log ud"
+  },
+  "lock": {
+    "title": "WeldPass er låst",
+    "description": "Lås op for at se dine bokse.",
+    "unlock": "Lås op",
+    "prompt": "Lås WeldPass op",
+    "revealPrompt": "Vis denne post",
+    "copyPrompt": "Kopiér fra WeldPass",
+    "editPrompt": "Rediger denne post",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "fingeraftryk",
+    "biometrics": "biometri",
+    "noScreenLockTitle": "Opsæt skærmlås",
+    "noScreenLockDescription": "WeldPass beskytter dine adgangskoder bag telefonens skærmlås. Opsæt en adgangskode, pinkode eller mønster under Indstillinger, og kom derefter tilbage.",
+    "openSettings": "Åbn Indstillinger"
+  },
+  "types": {
+    "login": "Login",
+    "note": "Sikker note",
+    "card": "Kort",
+    "loginPlural": "Logins",
+    "notePlural": "Noter",
+    "cardPlural": "Kort"
+  },
+  "items": {
+    "title": "Adgangskoder",
+    "search": "Søg adgangskoder",
+    "all": "Alle",
+    "empty": "Ingen adgangskoder endnu",
+    "emptyDescription": "Tilføj et login, en sikker note eller et kort. Det gemmes i din personlige boks, medmindre du vælger en delt.",
+    "noMatches": "Intet matcher",
+    "noMatchesDescription": "Prøv en anden søgning eller et andet filter.",
+    "offlineBanner": "Offline · viser kopien fra {time}",
+    "add": "Tilføj vare",
+    "count": {
+      "one": "{count} element",
+      "other": "{count} elementer"
+    },
+    "hasTotp": "Har en 2FA-kode"
+  },
+  "vaults": {
+    "title": "Bokse",
+    "personal": "Personlig",
+    "personalDescription": "Kun du kan se denne boks.",
+    "shared": "Delt",
+    "empty": "Ingen bokse endnu",
+    "emptyDescription": "Din personlige boks vises her, når WeldPass har opsat den.",
+    "roles": {
+      "viewer": "Læser",
+      "editor": "Editor",
+      "manager": "Leder",
+      "none": "Ikke medlem"
+    },
+    "members": {
+      "one": "{count} medlem",
+      "other": "{count} medlemmer"
+    },
+    "noItems": "Denne boks er tom",
+    "noItemsDescription": "Poster, der tilføjes her, deles med alle i boksen.",
+    "noItemsPersonalDescription": "Poster, der tilføjes her, er kun synlige for dig.",
+    "readOnly": "Du kan se denne boks, men ikke ændre den.",
+    "notMember": "Som administrator for arbejdsområdet kan du administrere, hvem der har adgang til denne boks, men du kan ikke se adgangskoderne i den. Tilføj dig selv som medlem for at åbne dem.",
+    "notMemberTitle": "Du er ikke medlem af denne boks"
+  },
+  "item": {
+    "username": "Brugernavn",
+    "password": "Adgangskode",
+    "website": "Websted",
+    "openWebsite": "Åbn websted",
+    "totp": "2FA-kode",
+    "totpExpires": {
+      "one": "{count} s tilbage",
+      "other": "{count} s tilbage"
+    },
+    "totpOffline": "Kræver en forbindelse",
+    "notes": "Noter",
+    "content": "Note",
+    "cardholder": "Kortholder",
+    "number": "Kortnummer",
+    "expiry": "Udløb",
+    "cvc": "Sikkerhedskode",
+    "apps": "Android-apps",
+    "vault": "Boks",
+    "show": "Vis",
+    "hide": "Skjul",
+    "hidden": "Skjult",
+    "copied": "{field} kopieret",
+    "copiedSecret": "{field} kopieret. Den ryddes fra udklipsholderen om 30 sekunder.",
+    "deleteTitle": "Slet “{title}”?",
+    "deleteMessage": "Dette fjerner elementet for alle, der kan se det i denne boks. Dette kan ikke fortrydes.",
+    "deletePersonalMessage": "Dette fjerner posten fra din personlige boks. Dette kan ikke fortrydes.",
+    "deleted": "Element slettet",
+    "notFound": "Denne post findes ikke længere",
+    "totpExpired": "Koden er udløbet.",
+    "totpFailed": "Der kunne ikke genereres en kode.",
+    "showCode": "Vis kode",
+    "copyCode": "Kopiér kode",
+    "copyUsername": "Kopiér brugernavn",
+    "copyPassword": "Kopiér adgangskode",
+    "copyNumber": "Kopiér kortnummer",
+    "copyCvc": "Kopiér sikkerhedskode",
+    "updatedMeta": "Opdateret {time} · v{version}",
+    "auditNote": "Visning eller kopiering af en hemmelighed registreres i boksens aktivitet."
+  },
+  "form": {
+    "editTitle": "Rediger “{title}”",
+    "type": "Type",
+    "vault": "Boks",
+    "title": "Titel",
+    "titleRequired": "Indtast en titel.",
+    "url": "Websted",
+    "urlPlaceholder": "https://example.com",
+    "username": "Brugernavn",
+    "password": "Adgangskode",
+    "generate": "Generer",
+    "totp": "2FA-kode",
+    "totpHelp": "Indsæt opsætningsnøglen (base32) eller otpauth://-linket fra websitet.",
+    "notes": "Noter",
+    "content": "Note",
+    "cardholder": "Kortholder",
+    "number": "Kortnummer",
+    "expiry": "Udløb",
+    "cvc": "Sikkerhedskode",
+    "apps": "Android-apps",
+    "appsHelp": "Pakkenavne, ét pr. linje (f.eks. com.example.app). Din Android-telefon tilbyder dette login i disse apps.",
+    "appsInvalid": "Ikke et Android-pakkenavn: {apps}",
+    "noWritableVault": "Du kan ikke tilføje poster til nogen boks.",
+    "saved": "Element gemt",
+    "created": "Element tilføjet",
+    "fromAutofill": "Gem det login, du lige brugte",
+    "addTitle": "Tilføj vare",
+    "addDescription": "Vælg hvad der skal gemmes, og hvor det skal opbevares.",
+    "editDescription": "Ved at gemme erstattes elementet, og den tidligere version bevares i historikken.",
+    "typeLocked": "Typen kan ikke ændres, efter posten er oprettet.",
+    "sharedVaultHint": "Alle i denne boks vil kunne se dette element.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "MM/ÅÅ"
+  },
+  "customFields": {
+    "title": "Brugerdefinerede felter",
+    "add": "Tilføj felt",
+    "label": "Tekst",
+    "labelPlaceholder": "Feltnavn",
+    "labelRequired": "Indtast en tekst.",
+    "value": "Værdi",
+    "kind": "Type",
+    "remove": "Fjern felt",
+    "moveUp": "Flyt op",
+    "moveDown": "Flyt ned",
+    "dateInvalid": "Brug ÅÅÅÅ-MM-DD.",
+    "datePlaceholder": "ÅÅÅÅ-MM-DD",
+    "limit": "En post kan have op til 50 brugerdefinerede felter.",
+    "copy": "Kopiér {field}",
+    "openLink": "Åbn link",
+    "sendEmail": "Send e-mail",
+    "call": "Ring op",
+    "revealHint": "Vis elementet for at se dets brugerdefinerede felter.",
+    "kinds": {
+      "text": "Tekst",
+      "multiline": "Flere linjer tekst",
+      "hidden": "Skjult",
+      "url": "Link",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "date": "Dato"
+    }
+  },
+  "templates": {
+    "startFrom": "Skabelon",
+    "blank": "Ingen skabelon",
+    "builtIn": "Indbygget",
+    "workspace": "Dit arbejdsområde",
+    "switchHint": "Skift beholder de felter, du har udfyldt."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Server",
+      "fields": {
+        "hostname": "Værtsnavn",
+        "port": "Port",
+        "admin_url": "Admin-URL"
+      }
+    },
+    "database": {
+      "name": "Database",
+      "fields": {
+        "host": "Vært",
+        "port": "Port",
+        "database": "Database",
+        "connection_string": "Forbindelsesstreng"
+      }
+    },
+    "api_key": {
+      "name": "API-nøgle",
+      "fields": {
+        "key_id": "Nøgle-ID",
+        "secret": "Hemmelighed",
+        "endpoint": "Endpoint",
+        "expires": "Udløber"
+      }
+    },
+    "ssh_key": {
+      "name": "SSH-nøgle",
+      "fields": {
+        "public_key": "Offentlig nøgle",
+        "private_key": "Privat nøgle",
+        "passphrase": "Adgangssætning",
+        "fingerprint": "Fingeraftryk"
+      }
+    },
+    "wifi": {
+      "name": "Wi-Fi-netværk",
+      "fields": {
+        "network_name": "Netværksnavn",
+        "password": "Adgangskode",
+        "security": "Sikkerhed"
+      }
+    },
+    "software_licence": {
+      "name": "Softwarelicens",
+      "fields": {
+        "licence_key": "Licensnøgle",
+        "licensed_to": "Licenseret til",
+        "email": "E-mail",
+        "purchased": "Købt",
+        "expires": "Udløber"
+      }
+    },
+    "bank_account": {
+      "name": "Bankkonto",
+      "fields": {
+        "account_holder": "Kontohaver",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Bank"
+      }
+    },
+    "identity_document": {
+      "name": "Identitetsdokument",
+      "fields": {
+        "document_number": "Dokumentnummer",
+        "full_name": "Fulde navn",
+        "date_of_birth": "Fødselsdato",
+        "issued": "Udstedt",
+        "expires": "Udløber",
+        "country": "Land"
+      }
+    },
+    "card_pin": {
+      "name": "Kort med pinkode",
+      "fields": {
+        "pin": "PIN",
+        "billing_address": "Faktureringsadresse"
+      }
+    }
+  },
+  "generator": {
+    "title": "Generator",
+    "length": "Længde: {count}",
+    "uppercase": "Versaler",
+    "digits": "Cifre",
+    "symbols": "Symboler",
+    "regenerate": "Generer en anden",
+    "copy": "Kopiér adgangskode",
+    "use": "Brug denne adgangskode",
+    "hint": "Tegn, der ligner hinanden (l, 1, I, O, 0), er udeladt, så den kan læses op eller skrives af fra en skærm."
+  },
+  "strength": {
+    "weak": "Svag",
+    "fair": "Middel",
+    "strong": "Stærk"
+  },
+  "health": {
+    "title": "Adgangskodesikkerhed",
+    "weak": "Svag",
+    "reused": "Genbrugt",
+    "old": "Gammel",
+    "fixHint": "Svageste først. Åbn et login for at ændre dets adgangskode.",
+    "reusedOn": {
+      "one": "Genbrugt på {count} login",
+      "other": "Genbrugt på {count} login"
+    },
+    "attentionTitle": "Kræver opmærksomhed",
+    "allHealthy": "Alle adgangskoder ser sunde ud.",
+    "emptyDescription": "Tilføj logins med en adgangskode, så kontrolleres de her."
+  },
+  "settings": {
+    "title": "Indstillinger",
+    "offline": "Offlinekopi",
+    "offlineFooter": "En krypteret kopi af de bokse, du kan åbne, så WeldPass virker uden forbindelse. Ændringer kræver en forbindelse.",
+    "offlineReady": "På denne telefon · synkroniseret {time}",
+    "offlineSyncing": "På denne telefon · synkroniserer…",
+    "offlineLocked": "Åbnes, når du låser WeldPass op",
+    "offlineUnavailable": "Kræver Face ID, Touch ID eller et fingeraftryk opsat på denne telefon.",
+    "offlineDisabled": "Dit arbejdsområde har slået offlinekopier fra.",
+    "offlineRevoked": "Kopien på denne telefon blev fjernet. Slå den til igen for at beholde en kopi her.",
+    "offlineOff": "Denne server gemmer ikke offlinekopier.",
+    "offlineNoConnection": "Du er offline · kopien fra {time}",
+    "syncNow": "Synkroniser nu",
+    "turnOnAgain": "Slå til igen",
+    "devices": "Telefoner med en kopi",
+    "thisPhone": "Denne telefon",
+    "removeDevice": "Fjern",
+    "removeDeviceTitle": "Fjern “{name}”?",
+    "removeDeviceMessage": "Dens offline-kopi slettes, næste gang den forbinder.",
+    "removed": "Fjernet",
+    "lastSync": "Synkroniseret {time}",
+    "neverSynced": "Aldrig synkroniseret",
+    "autofill": "Autoudfyld",
+    "autofillOn": "WeldPass udfylder adgangskoder i apps og websteder.",
+    "autofillOff": "Slå WeldPass til i telefonens autoudfyldningsindstillinger for at udfylde adgangskoder i apps og websteder.",
+    "autofillNeedsCopy": "Autoudfyldning læser offlinekopien, så den kræver en på denne telefon.",
+    "autofillTurnOn": "Slå til",
+    "security": "Sikkerhed",
+    "lock": "Lås med {method}",
+    "lockAlwaysOn": "Altid til. WeldPass spørger igen efter et minut i baggrunden, og før den viser eller kopierer en adgangskode.",
+    "health": "Adgangskodesikkerhed",
+    "workspace": "Arbejdsområde",
+    "switchWorkspace": "Skift arbejdsområde",
+    "server": "Server",
+    "appearance": "Udseende",
+    "system": "System",
+    "light": "Lys",
+    "dark": "Mørk",
+    "language": "Sprog",
+    "account": "Konto",
+    "signOut": "Log ud",
+    "signOutTitle": "Log ud af WeldPass?",
+    "signOutMessage": "Du skal logge ind igen for at se dine bokse på denne telefon.",
+    "version": "Version {version}"
+  },
+  "errors": {
+    "generic": "Noget gik galt. Prøv igen.",
+    "offline": "Du er offline. Opret forbindelse til internettet, og prøv igen.",
+    "forbidden": "Du har ikke adgang til at gøre dette. Spørg bokssens administrator.",
+    "viewerOnly": "Du kan se denne boks, men ikke ændre den.",
+    "notFound": "Denne post eller boks findes ikke længere.",
+    "crypto": "WeldPass kan ikke åbne bokse på denne server lige nu. Bed din administrator om at kontrollere WeldPass-nøglen.",
+    "loadFailed": "Dine bokse kunne ikke indlæses."
+  },
+  "autofill": {
+    "fillWith": "Udfyld med WeldPass",
+    "unlockReason": "Lås WeldPass op for at udfylde",
+    "choose": "Vælg et login",
+    "empty": "Ingen logins i WeldPass.",
+    "noCopy": "Åbn WeldPass, og lås den op én gang, så kan den udfylde her."
+  }
+}

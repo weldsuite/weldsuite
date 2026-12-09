@@ -1,9 +1,17 @@
 {
   "default": "en",
   "locales": [
+    "cs",
+    "da",
+    "de",
     "en",
     "es",
     "fr",
-    "nl"
+    "it",
+    "nl",
+    "ru",
+    "sv",
+    "tr",
+    "uk"
   ]
 }

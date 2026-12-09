@@ -1,0 +1,212 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Yolda video toplantıları"
+  },
+  "tabs": {
+    "upcoming": "Yaklaşan",
+    "history": "Geçmiş",
+    "people": "Kişiler",
+    "settings": "Ayarlar"
+  },
+  "upcoming": {
+    "title": "Yaklaşan",
+    "liveNow": "Şu an canlı",
+    "today": "Bugün",
+    "tomorrow": "Yarın",
+    "later": "Daha sonra",
+    "noDate": "Planlanmadı",
+    "empty": "Yaklaşan toplantı yok",
+    "emptyDescription": "Şimdi bir toplantı başlatın ya da daha sonrası için planlayın.",
+    "newMeeting": "Yeni toplantı",
+    "joinWithCode": "Kodla katıl"
+  },
+  "history": {
+    "title": "Geçmiş",
+    "searchPlaceholder": "Toplantılarda ara",
+    "searchClear": "Aramayı temizle",
+    "empty": "Geçmiş toplantı yok",
+    "emptyDescription": "Sona eren toplantılar burada görünür.",
+    "noResults": "Aramanızla eşleşen toplantı yok",
+    "participants": {
+      "one": "{count} kişi",
+      "other": "{count} kişi"
+    }
+  },
+  "people": {
+    "title": "Kişiler",
+    "searchPlaceholder": "Kişilerde ara",
+    "empty": "Henüz kişi yok",
+    "emptyDescription": "Çalışma alanınızın kişileri burada görünür.",
+    "noResults": "Aramanızla eşleşen kimse yok",
+    "meetings": "Toplantılar",
+    "noMeetings": "Bu kişiyle henüz toplantı yok",
+    "email": "E-posta",
+    "phone": "Telefon",
+    "meetNow": "Şimdi toplantı yap",
+    "meetNowHint": "Bir toplantı başlatır ve bağlantıyı e-posta ile gönderir.",
+    "meetingWith": "{name} ile toplantı"
+  },
+  "list": {
+    "loadMoreError": "Daha fazlası yüklenemedi.",
+    "untitled": "Adsız toplantı"
+  },
+  "status": {
+    "scheduled": "Zamanlandı",
+    "inProgress": "Canlı",
+    "completed": "Tamamlandı",
+    "cancelled": "İptal edildi",
+    "failed": "Başarısız"
+  },
+  "meeting": {
+    "title": "Toplantı",
+    "join": "Toplantıya katıl",
+    "start": "Toplantıyı başlat",
+    "notScheduled": "Planlanmadı",
+    "organizer": "Düzenleyen",
+    "you": "Siz",
+    "joinCode": "Katılım kodu",
+    "copyCode": "Kodu kopyala",
+    "codeCopied": "Kod kopyalandı",
+    "copyLink": "Bağlantıyı kopyala",
+    "linkCopied": "Bağlantı kopyalandı",
+    "share": "Davetiye paylaş",
+    "shareText": "WeldMeet toplantım \"{title}\" içine katılın: {link}",
+    "attendees": "Kişiler",
+    "noAttendees": "Şimdilik yalnızca siz",
+    "invite": "Kişileri davet et",
+    "inviteHint": "Bağlantıyı içeren bir e-posta alırlar.",
+    "inviteEmail": "E-posta adresi",
+    "inviteSend": "Davet gönder",
+    "invited": "Davet gönderildi",
+    "invalidEmail": "Geçerli bir e-posta adresi girin",
+    "rename": "Yeniden adlandır",
+    "renameTitle": "Toplantıyı yeniden adlandır",
+    "renamed": "Toplantı yeniden adlandırıldı",
+    "nameLabel": "Ad",
+    "waitingRoom": "Bekleme odası",
+    "waitingRoomHint": "Bağlantıdan gelen misafirler, siz onaylayana kadar bekler.",
+    "cancel": "Toplantıyı iptal et",
+    "cancelTitle": "Bu toplantı iptal edilsin mi?",
+    "cancelMessage": "Davet edilen herkes iptal edildiğini görür. Bu geri alınamaz.",
+    "cancelKeep": "Tut",
+    "cancelled": "Toplantı iptal edildi",
+    "chatHistory": "Sohbet",
+    "noChat": "Sohbete kimse yazmadı.",
+    "loadError": "Bu toplantı yüklenemedi",
+    "actionFailed": "Bu işe yaramadı. Tekrar deneyin.",
+    "durationMinutes": "{minutes} dk",
+    "durationHours": "{hours} sa {minutes} dk"
+  },
+  "recording": {
+    "title": "Kayıt",
+    "recording": "Şimdi kaydediliyor",
+    "processing": "Kayıt işleniyor…",
+    "failed": "Kayıt başarısız oldu",
+    "play": "Kaydı izle",
+    "listen": "Dinle"
+  },
+  "transcript": {
+    "title": "Transkript",
+    "summary": "Özet",
+    "processing": "Transkript hazırlanıyor…",
+    "failed": "Transkript hazırlanamadı",
+    "empty": "Hiçbir şey söylenmedi.",
+    "show": "Transkripti göster",
+    "speaker": "Konuşmacı"
+  },
+  "newMeeting": {
+    "title": "Yeni toplantı",
+    "startNow": "Şimdi bir toplantı başlatın",
+    "startNowHint": "Paylaşmak için bir kod alın ve doğrudan girin.",
+    "schedule": "Daha sonra için planla",
+    "nameLabel": "Ad",
+    "description": "Açıklama",
+    "date": "Tarih",
+    "start": "Başlangıç",
+    "duration": "Süre",
+    "minutes": "{minutes} dakika",
+    "audioOnly": "Yalnızca ses",
+    "waitingRoom": "Bekleme odası",
+    "create": "Zamanlama",
+    "nameRequired": "Toplantıya bir ad verin",
+    "created": "Toplantı planlandı",
+    "failed": "Toplantı oluşturulamadı",
+    "joinTitle": "Toplantıya katıl",
+    "joinHint": "wm-abc-def-ghi gibi bir kod girin ya da toplantı bağlantısını yapıştırın.",
+    "joinPlaceholder": "Kod ya da bağlantı",
+    "join": "Katıl"
+  },
+  "join": {
+    "title": "Toplantıya katıl",
+    "looking": "Toplantı aranıyor…",
+    "invalid": "Bu bir toplantı kodu ya da bağlantısı değil",
+    "notFound": "Bu koda sahip toplantı yok",
+    "otherWorkspace": "Bu bağlantı başka bir çalışma alanına ait. Önce Ayarlar'dan o çalışma alanına geçin."
+  },
+  "room": {
+    "connecting": "Katılınıyor…",
+    "reconnecting": "Yeniden bağlanılıyor…",
+    "waitingForHost": "Ev sahibi bekleniyor",
+    "waitingForHostHint": "Toplantı, organizatör katıldığında başlar.",
+    "locked": "Bu toplantı kilitli",
+    "unjoinable": "Bu sunucunun toplantılarına uygulamadan katılınamaz.",
+    "failed": "Toplantıya katılınamadı",
+    "ended": "Toplantı sona erdi",
+    "leave": "Ayrıl",
+    "leaveMeeting": "Toplantıdan ayrıl",
+    "backToMeeting": "Toplantıya dön",
+    "minimize": "Uygulamaya dön (toplantı devam eder)",
+    "endForAll": "Toplantıyı herkes için bitir",
+    "endTitle": "Toplantıdan ayrılınsın mı?",
+    "endMessage": "Diğerleri için devam ettirin ya da herkes için sonlandırın.",
+    "mute": "Sessize al",
+    "unmute": "Sessizden çıkar",
+    "cameraOff": "Kamerayı kapat",
+    "cameraOn": "Kamerayı aç",
+    "flipCamera": "Kamerayı değiştir",
+    "audioRoute": "Ses çıkışı",
+    "speaker": "Konuşmacı",
+    "earpiece": "Telefon",
+    "headset": "Kulaklık",
+    "bluetooth": "Bluetooth",
+    "people": "Kişiler",
+    "chat": "Sohbet",
+    "you": "Siz",
+    "host": "Ev sahibi",
+    "muted": "Soluk",
+    "sharing": "{name} ekran paylaşıyor",
+    "alone": "Burada yalnızca siz varsınız",
+    "aloneHint": "Başkalarını davet etmek için {code} kodunu paylaşın.",
+    "micDenied": "WeldMeet mikrofonu kullanamıyor. Duyulmak için Ayarlar'dan açın.",
+    "cameraDenied": "WeldMeet kamerayı kullanamıyor. Ayarlar'dan açın.",
+    "waiting": {
+      "one": "Katılmak için {count} kişi bekliyor",
+      "other": "Katılmak için {count} kişi bekliyor"
+    }
+  },
+  "chat": {
+    "title": "Sohbet",
+    "empty": "Henüz mesaj yok",
+    "placeholder": "Herkese mesaj gönderin",
+    "send": "Gönder",
+    "failed": "Mesaj gönderilemedi"
+  },
+  "waitlist": {
+    "title": "Bekleme odası",
+    "admit": "Kabul et",
+    "deny": "Reddet",
+    "empty": "Bekleyen kimse yok"
+  },
+  "settings": {
+    "title": "Ayarlar"
+  },
+  "notifications": {
+    "channel": "Toplantılar"
+  },
+  "service": {
+    "channel": "Toplantı devam ediyor",
+    "title": "Toplantıda",
+    "text": "{title} sayfasına dönmek için dokunun"
+  }
+}

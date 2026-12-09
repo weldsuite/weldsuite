@@ -1,0 +1,193 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "AI agenti pro váš pracovní prostor"
+  },
+  "tabs": {
+    "home": "Domů",
+    "agents": "Agenti",
+    "newChat": "Nový chat",
+    "activity": "Aktivita",
+    "more": "Více"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Přemýšlím…",
+    "send": "Odeslat",
+    "pause": "Pozastavit",
+    "activate": "Aktivovat",
+    "runNow": "Spustit nyní",
+    "running": "Spouštění…",
+    "back": "Zpět"
+  },
+  "status": {
+    "draft": "Koncept",
+    "setup": "Připravuje se…",
+    "active": "Aktivní",
+    "paused": "Pozastaveno",
+    "queued": "Ve frontě",
+    "running": "Probíhá",
+    "completed": "Dokončeno",
+    "failed": "Selhalo",
+    "cancelled": "Zrušeno",
+    "deferred": "Odloženo",
+    "success": "Úspěch"
+  },
+  "relativeTime": {
+    "never": "Nikdy",
+    "justNow": "Právě teď",
+    "minutesAgo": "před {count} min",
+    "hoursAgo": "před {count} h",
+    "daysAgo": "před {count} d"
+  },
+  "home": {
+    "title": "Domů",
+    "credits": "Kredity",
+    "creditsSub": {
+      "one": "{count} zbývá",
+      "few": "{count} zbývají",
+      "other": "{count} zbývá"
+    },
+    "creditsLow": "Dochází",
+    "creditsEmpty": "Prázdné",
+    "newChat": "Nový chat",
+    "newChatSub": "Chatujte s jedním z agentů pracovního prostoru",
+    "newAgent": "Nový agent",
+    "recentChats": "Nedávné chaty",
+    "recentRuns": "Nedávná spuštění",
+    "emptyChats": "Zatím žádné konverzace",
+    "emptyChatsSub": "Zahajte chat s jedním z agentů pracovního prostoru.",
+    "emptyRuns": "Zatím žádné běhy agentů",
+    "emptyRunsSub": "Aktivujte agenta a spusťte jej, nebo počkejte, až jej spustí událost."
+  },
+  "agents": {
+    "title": "Agenti",
+    "searchPlaceholder": "Hledat agenty",
+    "createButton": "Nový agent",
+    "emptyTitle": "Zatím žádní agenti",
+    "emptySub": "Vytvořte agenta pracovního prostoru s pokyny a oprávněními.",
+    "noResultsTitle": "Žádní odpovídající agenti",
+    "untitled": "Agent bez názvu",
+    "readyPreview": "Připraven k chatu",
+    "lastRun": "Poslední běh {time}",
+    "runs": {
+      "one": "{count} běh",
+      "few": "{count} běhy",
+      "other": "{count} běhů"
+    }
+  },
+  "agentDetail": {
+    "title": "Agent",
+    "name": "Název",
+    "namePlaceholder": "Pomocník pro leady",
+    "description": "Popis",
+    "descriptionPlaceholder": "Co tento agent dělá",
+    "instructions": "Pokyny",
+    "instructionsPlaceholder": "Když se vytvoří nový kontakt, vypiš nedávné osoby…",
+    "permissions": "Oprávnění",
+    "permissionsHint": "Nástroje se odemknou, až bude uděleno odpovídající oprávnění.",
+    "tools": "Odemčené nástroje",
+    "noTools": "Zatím žádné odemčené nástroje. Udělte oprávnění výše.",
+    "runs": "Nedávná spuštění",
+    "noRuns": "Zatím žádné běhy",
+    "save": "Uložit",
+    "saved": "Uloženo",
+    "readOnly": "Změnit jej může jen vlastník agenta nebo správce pracovního prostoru.",
+    "delete": "Smazat agenta",
+    "deleteConfirm": "Smazat tohoto agenta? Historie existujících běhů se zachová.",
+    "runNow": "Spustit nyní",
+    "runPromptPlaceholder": "Volitelná zpráva pro tento běh",
+    "runFailed": "Běh selhal",
+    "runSucceeded": "Běh dokončen",
+    "eventSubscriptions": "Odběry událostí",
+    "chat": "Chatovat s tímto agentem"
+  },
+  "agentNew": {
+    "title": "Nový agent",
+    "create": "Vytvořit"
+  },
+  "chat": {
+    "title": "Chat",
+    "newTitle": "Nový chat",
+    "pickAgent": "Kdo má odpovědět?",
+    "yourAgents": "Vaši agenti",
+    "needsCredits": "Chaty potřebují kredity, a váš pracovní prostor žádné nemá. Dobijte kredity a začněte chatovat.",
+    "composerNoCredits": "Došly kredity",
+    "composerPlaceholder": "Zeptejte se na cokoli…",
+    "empty": "Pro zahájení odešlete zprávu",
+    "creditsEmpty": "V pracovním prostoru došly kredity AI. Pro pokračování v chatování je dobijte na webu.",
+    "aiUnavailable": "AI momentálně není na tomto serveru k dispozici.",
+    "topUp": "Zobrazit kredity"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Graf",
+      "stats": "Údaje",
+      "table": "Tabulka",
+      "records": "Záznamy"
+    },
+    "expand": "Rozbalit",
+    "share": "Sdílet data",
+    "other": "Ostatní",
+    "showAllRows": {
+      "one": "Zobrazit {count} řádek",
+      "few": "Zobrazit {count} řádky",
+      "other": "Zobrazit všech {count} řádků"
+    },
+    "askPrompt": "Řekněte mi více o „{label}“ v „{title}“.",
+    "askPromptValue": "Řekněte mi více o „{label}“ ({value}) v „{title}“.",
+    "csv": {
+      "label": "Popisek",
+      "value": "Hodnota",
+      "change": "Změna (%)",
+      "type": "Typ",
+      "status": "Stav",
+      "details": "Podrobnosti",
+      "id": "ID"
+    }
+  },
+  "activity": {
+    "title": "Aktivita",
+    "emptyTitle": "Zatím nic",
+    "emptySub": "Běhy agentů a odpovědi se zobrazí zde.",
+    "triggerManual": "Ručně",
+    "triggerEvent": "Událost",
+    "triggerChat": "Chat",
+    "triggerRoutine": "Rutina"
+  },
+  "more": {
+    "title": "Více",
+    "workspace": "Pracovní prostor",
+    "credits": "Kredity",
+    "creditsSub": "Zůstatek a využití",
+    "settings": "Nastavení",
+    "settingsSub": "Vzhled, oznámení, odhlášení"
+  },
+  "credits": {
+    "title": "Kredity",
+    "balance": "Zůstatek",
+    "remaining": {
+      "one": "{count} zbývá",
+      "few": "{count} zbývají",
+      "other": "{count} zbývá"
+    },
+    "allocation": "Měsíční přidělení",
+    "used": "Využito {percent} % v tomto období",
+    "exhausted": "Tomuto pracovnímu prostoru došly kredity AI.",
+    "low": "Kredity docházejí.",
+    "topUpWeb": "Dobijte na webu",
+    "topUpHint": "Kredity kupte na webu – nákup v aplikaci zatím není k dispozici.",
+    "resets": "Obnoví se za",
+    "daysRemaining": {
+      "one": "{count} den",
+      "few": "{count} dny",
+      "other": "{count} dnů"
+    }
+  },
+  "settings": {
+    "title": "Nastavení"
+  },
+  "notifications": {
+    "channel": "Běhy agentů a odpovědi"
+  }
+}

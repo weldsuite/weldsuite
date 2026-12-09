@@ -1,0 +1,214 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Video schůzky na cestách"
+  },
+  "tabs": {
+    "upcoming": "Nadcházející",
+    "history": "Historie",
+    "people": "Lidé",
+    "settings": "Nastavení"
+  },
+  "upcoming": {
+    "title": "Nadcházející",
+    "liveNow": "Živě nyní",
+    "today": "Dnes",
+    "tomorrow": "Zítra",
+    "later": "Později",
+    "noDate": "Nenaplánováno",
+    "empty": "Žádné nadcházející schůzky",
+    "emptyDescription": "Zahajte schůzku hned, nebo ji naplánujte na později.",
+    "newMeeting": "Nová schůzka",
+    "joinWithCode": "Připojit se kódem"
+  },
+  "history": {
+    "title": "Historie",
+    "searchPlaceholder": "Hledat schůzky",
+    "searchClear": "Vymazat hledání",
+    "empty": "Žádné minulé schůzky",
+    "emptyDescription": "Ukončené schůzky se zobrazí zde.",
+    "noResults": "Hledání neodpovídá žádné schůzce",
+    "participants": {
+      "one": "{count} osoba",
+      "few": "{count} osoby",
+      "other": "{count} osob"
+    }
+  },
+  "people": {
+    "title": "Lidé",
+    "searchPlaceholder": "Hledat osoby",
+    "empty": "Zatím žádné kontakty",
+    "emptyDescription": "Kontakty vašeho pracovního prostoru se zobrazí zde.",
+    "noResults": "Hledání neodpovídá nikomu",
+    "meetings": "Schůzky",
+    "noMeetings": "Zatím žádné schůzky s touto osobou",
+    "email": "E-mail",
+    "phone": "Telefon",
+    "meetNow": "Setkat se hned",
+    "meetNowHint": "Zahájí schůzku a pošle jim odkaz e-mailem.",
+    "meetingWith": "Schůzka s {name}"
+  },
+  "list": {
+    "loadMoreError": "Další položky nelze načíst.",
+    "untitled": "Schůzka bez názvu"
+  },
+  "status": {
+    "scheduled": "Naplánováno",
+    "inProgress": "Ostrý provoz",
+    "completed": "Dokončeno",
+    "cancelled": "Zrušeno",
+    "failed": "Selhalo"
+  },
+  "meeting": {
+    "title": "Schůzka",
+    "join": "Připojit se ke schůzce",
+    "start": "Zahájit schůzku",
+    "notScheduled": "Nenaplánováno",
+    "organizer": "Pořadatel",
+    "you": "Vy",
+    "joinCode": "Připojovací kód",
+    "copyCode": "Kopírovat kód",
+    "codeCopied": "Kód zkopírován",
+    "copyLink": "Kopírovat odkaz",
+    "linkCopied": "Odkaz zkopírován",
+    "share": "Sdílet pozvánku",
+    "shareText": "Připojte se ke mně na schůzku WeldMeet „{title}“: {link}",
+    "attendees": "Lidé",
+    "noAttendees": "Zatím jen vy",
+    "invite": "Pozvat osoby",
+    "inviteHint": "Dostanou e-mail s odkazem.",
+    "inviteEmail": "E-mailová adresa",
+    "inviteSend": "Odeslat pozvánku",
+    "invited": "Pozvánka odeslána",
+    "invalidEmail": "Zadejte platnou e-mailovou adresu",
+    "rename": "Přejmenovat",
+    "renameTitle": "Přejmenovat schůzku",
+    "renamed": "Schůzka přejmenována",
+    "nameLabel": "Název",
+    "waitingRoom": "Čekárna",
+    "waitingRoomHint": "Hosté z odkazu čekají, dokud je nepustíte.",
+    "cancel": "Zrušit schůzku",
+    "cancelTitle": "Zrušit tuto schůzku?",
+    "cancelMessage": "Všichni pozvaní ji uvidí jako zrušenou. Tuto akci nelze vrátit.",
+    "cancelKeep": "Ponechat",
+    "cancelled": "Schůzka zrušena",
+    "chatHistory": "Chat",
+    "noChat": "Nikdo nenapsal do chatu.",
+    "loadError": "Tuto schůzku nelze načíst",
+    "actionFailed": "To nefungovalo. Zkuste to znovu.",
+    "durationMinutes": "{minutes} min",
+    "durationHours": "{hours} h {minutes} min"
+  },
+  "recording": {
+    "title": "Nahrávka",
+    "recording": "Právě nahráváno",
+    "processing": "Zpracování nahrávky…",
+    "failed": "Nahrávání selhalo",
+    "play": "Sledovat nahrávku",
+    "listen": "Poslech"
+  },
+  "transcript": {
+    "title": "Přepis",
+    "summary": "Souhrn",
+    "processing": "Přepis se vytváří…",
+    "failed": "Přepis se nepodařilo vytvořit",
+    "empty": "Nic nebylo řečeno.",
+    "show": "Zobrazit přepis",
+    "speaker": "Reproduktor"
+  },
+  "newMeeting": {
+    "title": "Nová schůzka",
+    "startNow": "Zahájit schůzku hned",
+    "startNowHint": "Získejte kód ke sdílení a rovnou vstupte.",
+    "schedule": "Naplánovat na později",
+    "nameLabel": "Název",
+    "description": "Popis",
+    "date": "Datum",
+    "start": "Začíná",
+    "duration": "Trvání",
+    "minutes": "{minutes} min",
+    "audioOnly": "Pouze zvuk",
+    "waitingRoom": "Čekárna",
+    "create": "Plán",
+    "nameRequired": "Pojmenujte schůzku",
+    "created": "Schůzka naplánována",
+    "failed": "Schůzku nelze vytvořit",
+    "joinTitle": "Připojit se ke schůzce",
+    "joinHint": "Zadejte kód, například wm-abc-def-ghi, nebo vložte odkaz na schůzku.",
+    "joinPlaceholder": "Kód nebo odkaz",
+    "join": "Připojit se"
+  },
+  "join": {
+    "title": "Připojit se ke schůzce",
+    "looking": "Hledání schůzky…",
+    "invalid": "Toto není kód ani odkaz na schůzku",
+    "notFound": "Žádná schůzka tento kód nemá",
+    "otherWorkspace": "Tento odkaz patří jinému pracovnímu prostoru. Nejprve se do něj přepněte v Nastavení."
+  },
+  "room": {
+    "connecting": "Připojování…",
+    "reconnecting": "Opětovné připojování…",
+    "waitingForHost": "Čeká se na hostitele",
+    "waitingForHostHint": "Schůzka začne, až se připojí organizátor.",
+    "locked": "Tato schůzka je uzamčena",
+    "unjoinable": "Schůzkám tohoto serveru se z aplikace nelze připojit.",
+    "failed": "Ke schůzce se nelze připojit",
+    "ended": "Schůzka skončila",
+    "leave": "Odejít",
+    "leaveMeeting": "Opustit schůzku",
+    "backToMeeting": "Zpět na schůzku",
+    "minimize": "Zpět do aplikace (schůzka pokračuje)",
+    "endForAll": "Ukončit schůzku pro všechny",
+    "endTitle": "Opustit schůzku?",
+    "endMessage": "Ponechat běžet pro ostatní, nebo ji ukončit pro všechny.",
+    "mute": "Ztlumit",
+    "unmute": "Zrušit ztlumení",
+    "cameraOff": "Vypnout kameru",
+    "cameraOn": "Zapnout kameru",
+    "flipCamera": "Přepnout kameru",
+    "audioRoute": "Výstup zvuku",
+    "speaker": "Reproduktor",
+    "earpiece": "Telefon",
+    "headset": "Sluchátka",
+    "bluetooth": "Bluetooth",
+    "people": "Lidé",
+    "chat": "Chat",
+    "you": "Vy",
+    "host": "Hostitel",
+    "muted": "Tlumená",
+    "sharing": "{name} sdílí obrazovku",
+    "alone": "Jste tu sami",
+    "aloneHint": "Sdílejte kód {code} a pozvěte ostatní.",
+    "micDenied": "WeldMeet nemůže použít mikrofon. Zapněte jej v Nastavení, abyste byli slyšet.",
+    "cameraDenied": "WeldMeet nemůže použít kameru. Zapněte ji v Nastavení.",
+    "waiting": {
+      "one": "{count} čeká na připojení",
+      "few": "{count} čekají na připojení",
+      "other": "{count} čeká na připojení"
+    }
+  },
+  "chat": {
+    "title": "Chat",
+    "empty": "Zatím žádné zprávy",
+    "placeholder": "Napsat všem",
+    "send": "Odeslat",
+    "failed": "Zprávu nelze odeslat"
+  },
+  "waitlist": {
+    "title": "Čekárna",
+    "admit": "Přijmout",
+    "deny": "Zamítnout",
+    "empty": "Nikdo nečeká"
+  },
+  "settings": {
+    "title": "Nastavení"
+  },
+  "notifications": {
+    "channel": "Schůzky"
+  },
+  "service": {
+    "channel": "Schůzka probíhá",
+    "title": "Na schůzce",
+    "text": "Klepnutím se vrátíte k {title}"
+  }
+}

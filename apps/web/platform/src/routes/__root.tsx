@@ -6,6 +6,8 @@ import { realtimeSocketUrl } from '@/lib/api/realtime-url';
 import { QueryProvider } from '@/providers/query-provider';
 import { ThemeProvider } from '@/providers/theme-provider';
 import { I18nProvider } from '@/lib/i18n/provider';
+// Registers the date-fns locales that load with a language: before the provider's first `loadLocale`.
+import '@/lib/i18n/date-locale';
 import { SettingsProvider } from '@/providers/settings-provider';
 import { UnifiedNotificationProvider } from '@/contexts/unified-notification-context';
 import { WorkspaceProvider } from '@/contexts/workspace-context';

@@ -1,0 +1,205 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "Her yerde takviminiz"
+  },
+  "common": {
+    "create": "Oluştur",
+    "notSet": "Ayarlanmadı",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Toplantı",
+    "call": "Ara",
+    "appointment": "Randevu",
+    "event": "Olay",
+    "reminder": "Görev",
+    "other": "Diğer"
+  },
+  "status": {
+    "confirmed": "Onaylandı",
+    "tentative": "Geçici",
+    "cancelled": "İptal edildi"
+  },
+  "priority": {
+    "low": "Düşük",
+    "normal": "Normal",
+    "high": "Yüksek",
+    "urgent": "Acil"
+  },
+  "response": {
+    "accepted": "Katılıyorum",
+    "declined": "Katılmıyorum",
+    "tentative": "Belki",
+    "pending": "Yanıtlanmadı"
+  },
+  "tabs": {
+    "agenda": "Zamanlama",
+    "month": "Ay",
+    "calendars": "Takvimler",
+    "more": "Daha fazla"
+  },
+  "agenda": {
+    "title": "Zamanlama",
+    "newEvent": "Yeni etkinlik",
+    "emptyTitle": "Yaklaşan etkinlik yok",
+    "emptyDescription": "Bu dönemde planlanmış etkinlik yok.",
+    "allDay": "Tüm gün",
+    "eventCount": {
+      "one": "{count} etkinlik",
+      "other": "{count} etkinlik"
+    }
+  },
+  "schedule": {
+    "earlier": "Daha önce",
+    "yesterday": "Dün",
+    "today": "Bugün",
+    "tomorrow": "Yarın",
+    "thisWeek": "Bu hafta",
+    "nextWeek": "Gelecek hafta",
+    "later": "Daha sonra"
+  },
+  "month": {
+    "previousMonth": "Önceki ay",
+    "nextMonth": "Gelecek ay",
+    "noEventsTitle": "Bu gün hiçbir şey yok",
+    "noEventsDescription": "Etkinlik eklemek için artı işaretine dokunun."
+  },
+  "calendars": {
+    "title": "Takvimler",
+    "mine": "Takvimlerim",
+    "shared": "Benimle paylaşılanlar",
+    "newCalendar": "Takvim oluştur",
+    "nameLabel": "Ad",
+    "namePlaceholder": "Örneğin: İş, Kişisel",
+    "colorLabel": "Renk",
+    "colorNames": {
+      "blue": "Mavi",
+      "red": "Kırmızı",
+      "green": "Yeşil",
+      "amber": "Kehribar",
+      "violet": "Menekşe",
+      "pink": "Pembe",
+      "cyan": "Camgöbeği",
+      "orange": "Turuncu",
+      "teal": "Deniz yeşili",
+      "indigo": "Çivit"
+    },
+    "createFailed": "Takvim oluşturulamadı",
+    "emptyTitle": "Henüz takvim yok",
+    "emptyDescription": "Planlamaya başlamak için bir tane oluşturun.",
+    "ensureFailed": "Varsayılan takviminiz kurulamadı"
+  },
+  "event": {
+    "detailTitle": "Olay",
+    "notFound": "Bu etkinlik artık yok.",
+    "edit": "Etkinliği düzenle",
+    "delete": "Etkinliği sil",
+    "deleteFailed": "Etkinlik silinemedi",
+    "deleteTitle": "Etkinlik silinsin mi?",
+    "deleteMessage": "\"{title}\" silinecek. Bu işlem geri alınamaz.",
+    "deleteAttendeesMessage": "Bu etkinliği silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
+    "deleteAndNotify": "Sil ve bildir",
+    "deleteQuietly": "Bildirmeden sil",
+    "addDescription": "Açıklama ekleyin...",
+    "details": "Ayrıntılar",
+    "type": "Tür",
+    "calendar": "Takvim",
+    "when": "Ne zaman",
+    "repeats": "Tekrarla",
+    "priority": "Öncelik",
+    "status": "Durum",
+    "location": "Konum",
+    "meeting": "Toplantı",
+    "attendees": "Katılımcılar",
+    "created": "Oluşturuldu",
+    "setPriority": "Önceliği ayarla",
+    "setLocation": "Konum ayarla",
+    "addAttendees": "Katılımcılar ekle",
+    "task": "Görev",
+    "autoScheduled": "Otomatik planlandı",
+    "autoScheduledHint": "WeldSuite tarafından bağlı bir görevden veya aktiviteden oluşturuldu.",
+    "readOnly": "Yalnızca görüntüleme",
+    "readOnlyHint": "Bu takvim sizinle görüntülenmek üzere paylaşıldı."
+  },
+  "eventForm": {
+    "newTitle": "Yeni etkinlik",
+    "editTitle": "Etkinliği düzenle",
+    "titleLabel": "Başlık",
+    "titlePlaceholder": "Etkinlik başlığı",
+    "titleRequired": "Başlık gerekli",
+    "descriptionLabel": "Açıklama",
+    "descriptionPlaceholder": "Açıklama ekleyin",
+    "calendarLabel": "Takvim",
+    "typeLabel": "Tür",
+    "allDayLabel": "Tüm gün etkinliği",
+    "startsLabel": "Başla",
+    "endsLabel": "Bitiş",
+    "locationLabel": "Konum",
+    "locationPlaceholder": "Konum ekle",
+    "virtualLabel": "Sanal toplantı",
+    "meetingUrlLabel": "Toplantı URL'si",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "http:// veya https:// ile başlayan geçerli bir URL girin",
+    "statusLabel": "Durum",
+    "priorityLabel": "Öncelik",
+    "repeatLabel": "Tekrarla",
+    "attendeesLabel": "Konuklar",
+    "addGuests": "Konuk ekleyin",
+    "attendeeEmailPlaceholder": "E-posta adresi",
+    "addAttendee": "Konuk ekle",
+    "removeAttendee": "{name} grafiğini kaldır",
+    "attendeeInvalid": "Geçerli bir e-posta adresi girin",
+    "attendeeDuplicate": "Bu konuk zaten listede",
+    "attendeeLimit": "Bir etkinlikte en fazla 100 konuk olabilir",
+    "notifyLabel": "Tüm katılımcılara güncelleme e-postası gönder",
+    "submitCreate": "Oluştur",
+    "submitSave": "Güncelle",
+    "noWritableCalendar": "Etkinlik eklemeden önce düzenleyebileceğiniz bir takvime ihtiyacınız var.",
+    "endBeforeStart": "Bitiş, başlangıçtan sonra olmalı",
+    "pickDate": "Bir tarih seçin",
+    "pickTime": "Bir saat seçin",
+    "createFailed": "Etkinlik oluşturulamadı",
+    "updateFailed": "Etkinlik kaydedilemedi"
+  },
+  "repeat": {
+    "none": "Tekrarlanmaz",
+    "daily": "Her gün",
+    "weekdays": "Her hafta içi",
+    "weekly": "Her hafta",
+    "monthly": "Her ay",
+    "yearly": "Her yıl",
+    "everyDays": {
+      "one": "Her {count} günde bir",
+      "other": "Her {count} günde bir"
+    },
+    "everyWeeks": {
+      "one": "Her {count} haftada bir",
+      "other": "Her {count} haftada bir"
+    },
+    "everyMonths": {
+      "one": "Her {count} ayda bir",
+      "other": "Her {count} ayda bir"
+    },
+    "everyYears": {
+      "one": "Her {count} yılda bir",
+      "other": "Her {count} yılda bir"
+    },
+    "onDays": "{days} günlerinde {rule}",
+    "until": "{rule}, {date} tarihine kadar",
+    "times": {
+      "one": "{count} kez",
+      "other": "{count} kez"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Özel bir programda tekrarlanır",
+    "keepCustom": "Mevcut programı koru"
+  },
+  "settings": {
+    "title": "Daha fazla",
+    "privacy": "Gizlilik",
+    "privacyPolicy": "Gizlilik politikası",
+    "terms": "Hizmet koşulları",
+    "contactSupport": "Destekle iletişime geçin"
+  }
+}

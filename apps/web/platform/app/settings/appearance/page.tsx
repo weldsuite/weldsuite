@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import { useUserPreferences, useUpdateTheme, useUpdateFontSize } from '@/hooks/queries/use-settings-queries';
 import { useTheme } from '@/hooks/use-theme';
 import { toast } from 'sonner';
-import { stableLanguages, languageNames, type Language } from '@/lib/i18n/locales';
+import { pickerLanguages, languageNames, type Language } from '@/lib/i18n/locales';
 import { useI18n } from '@/lib/i18n/provider';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 
@@ -328,9 +328,10 @@ export default function AppearanceSettingsPage() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {/* An incomplete language is not offered, but someone who already uses it keeps it selected. */}
-            {(stableLanguages.includes(language) ? stableLanguages : [...stableLanguages, language]).map((lang) => (
-              <SelectItem key={lang} value={lang}>
+            {/* An incomplete language is not offered, but someone who already uses it keeps it selected.
+                Each name is in its own language: `lang` has a screen reader pronounce it that way (WCAG 3.1.2). */}
+            {(pickerLanguages.includes(language) ? pickerLanguages : [...pickerLanguages, language]).map((lang) => (
+              <SelectItem key={lang} value={lang} lang={lang}>
                 {languageNames[lang]}
               </SelectItem>
             ))}

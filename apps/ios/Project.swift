@@ -302,7 +302,7 @@ let project = Project(
     name: "WeldSuite",
     options: .options(
         automaticSchemesOptions: .disabled,
-        defaultKnownRegions: ["en", "nl"],
+        defaultKnownRegions: ["en", "cs", "da", "de", "es", "fr", "it", "nl", "ru", "sv", "tr", "uk"],
         developmentRegion: "en"
     ),
     packages: [

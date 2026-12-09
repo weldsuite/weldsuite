@@ -6,6 +6,7 @@ import {
   isLocaleLoaded,
   languages,
   loadLocale,
+  resolveLanguage,
   type Language,
 } from './locales';
 import type { LocaleAdapter } from './adapter';
@@ -48,9 +49,14 @@ interface I18nProviderProps {
 
 function detectBrowserLanguage(): Language | undefined {
   if (typeof navigator === 'undefined') return undefined;
-  const browserLang = navigator.language?.toLowerCase();
-  if (!browserLang) return undefined;
-  return languages.find(lang => browserLang.startsWith(lang));
+  // The first of the browser's preferred languages WeldSuite has, in the
+  // browser's own order (`nb-NO` finds Norwegian, `sr-Latn-RS` Serbian).
+  const preferred = navigator.languages?.length ? navigator.languages : [navigator.language];
+  for (const tag of preferred) {
+    const match = resolveLanguage(tag, { stableOnly: true });
+    if (match) return match;
+  }
+  return undefined;
 }
 
 export function I18nProvider({

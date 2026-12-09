@@ -19,6 +19,7 @@
     "check:mojibake": "node scripts/check-mojibake.mjs",
     "check:i18n-strings": "node scripts/check-hardcoded-strings.mjs",
     "mobile:generate": "node scripts/mobile/generate.mjs",
+    "i18n:translate": "tsx packages/core/i18n/scripts/i18n-translate.mts",
     "db:generate": "cd rust && cargo run -q -p weldsuite-schema --bin weldsuite-schema -- generate tenant",
     "db:generate:master": "cd rust && cargo run -q -p weldsuite-schema --bin weldsuite-schema -- generate master",
     "rust:catalogs": "tsx scripts/rust-catalogs.ts",

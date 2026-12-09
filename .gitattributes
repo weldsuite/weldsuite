@@ -1,0 +1,4 @@
+# Translation memories (`pnpm i18n:translate`) and the server's catalogs
+# (`pnpm rust:i18n`): generated, collapsed in pull request diffs.
+packages/core/i18n/src/catalogs/*.ts linguist-generated=true
+rust/catalogs/i18n/*.json linguist-generated=true
