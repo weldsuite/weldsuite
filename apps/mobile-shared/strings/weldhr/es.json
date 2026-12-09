@@ -49,11 +49,13 @@
     "toDo": "Por hacer",
     "openTasks": {
       "one": "{count} tarea abierta",
-      "other": "{count} tareas abiertas"
+      "other": "{count} tareas abiertas",
+      "many": "{count} tareas abiertas"
     },
     "toAcknowledge": {
       "one": "{count} por leer",
-      "other": "{count} por leer"
+      "other": "{count} por leer",
+      "many": "{count} por leer"
     },
     "requestTimeOff": "Solicitar días libres",
     "reportSick": "Notificar baja",
@@ -69,11 +71,13 @@
     "photoReceipt": "Haz una foto de un recibo",
     "openShiftsToSignUp": {
       "one": "{count} turno abierto al que apuntarse",
-      "other": "{count} turnos abiertos a los que apuntarse"
+      "other": "{count} turnos abiertos a los que apuntarse",
+      "many": "{count} turnos abiertos a los que apuntarse"
     },
     "unreadAnnouncements": {
       "one": "{count} anuncio sin leer",
-      "other": "{count} anuncios sin leer"
+      "other": "{count} anuncios sin leer",
+      "many": "{count} anuncios sin leer"
     },
     "openTasksLabel": "Tareas abiertas",
     "toConfirm": "Por confirmar",
@@ -91,7 +95,8 @@
     "prorated": "Prorrateado para este año",
     "days": {
       "one": "{count} día",
-      "other": "{count} días"
+      "other": "{count} días",
+      "many": "{count} días"
     },
     "daysFraction": "{days} días",
     "used": "Usados: {days}",
@@ -122,7 +127,8 @@
     "reasonPlaceholder": "Opcional, para tu responsable",
     "estimate": {
       "one": "Aprox. {count} día laborable",
-      "other": "Aprox. {count} días laborables"
+      "other": "Aprox. {count} días laborables",
+      "many": "Aprox. {count} días laborables"
     },
     "needsApproval": "Tu responsable aprueba esta solicitud.",
     "autoApproved": "Este tipo se aprueba de inmediato.",
@@ -361,7 +367,8 @@
     "details": "Turno abierto",
     "spotsLeft": {
       "one": "Queda {count} plaza",
-      "other": "Quedan {count} plazas"
+      "other": "Quedan {count} plazas",
+      "many": "Quedan {count} plazas"
     },
     "spots": "Plazas",
     "spotsOf": "Quedan {left} de {total}",

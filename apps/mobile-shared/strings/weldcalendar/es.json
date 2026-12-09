@@ -47,7 +47,8 @@
     "allDay": "Todo el día",
     "eventCount": {
       "one": "{count} evento",
-      "other": "{count} eventos"
+      "other": "{count} eventos",
+      "many": "{count} eventos"
     }
   },
   "schedule": {
@@ -171,25 +172,30 @@
     "yearly": "Todos los años",
     "everyDays": {
       "one": "Cada {count} día",
-      "other": "Cada {count} días"
+      "other": "Cada {count} días",
+      "many": "Cada {count} días"
     },
     "everyWeeks": {
       "one": "Cada {count} semana",
-      "other": "Cada {count} semanas"
+      "other": "Cada {count} semanas",
+      "many": "Cada {count} semanas"
     },
     "everyMonths": {
       "one": "Cada {count} mes",
-      "other": "Cada {count} meses"
+      "other": "Cada {count} meses",
+      "many": "Cada {count} meses"
     },
     "everyYears": {
       "one": "Cada {count} año",
-      "other": "Cada {count} años"
+      "other": "Cada {count} años",
+      "many": "Cada {count} años"
     },
     "onDays": "{rule}: {days}",
     "until": "{rule}, hasta el {date}",
     "times": {
       "one": "{count} vez",
-      "other": "{count} veces"
+      "other": "{count} veces",
+      "many": "{count} veces"
     },
     "withLimit": "{rule}, {limit}",
     "custom": "Se repite según una programación personalizada",

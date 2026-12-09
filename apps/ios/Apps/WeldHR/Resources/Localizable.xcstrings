@@ -5124,6 +5124,12 @@
                   "state": "translated",
                   "value": "%lld dnů"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld dnů"
+                }
               }
             }
           }
@@ -5178,6 +5184,12 @@
                   "state": "translated",
                   "value": "%lld días"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld días"
+                }
               }
             }
           }
@@ -5196,6 +5208,12 @@
                   "state": "translated",
                   "value": "%lld jours"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld jours"
+                }
               }
             }
           }
@@ -5210,6 +5228,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld giorni"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld giorni"
@@ -14923,6 +14947,12 @@
                   "state": "translated",
                   "value": "%lld otevřených směn k přihlášení"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld otevřených směn k přihlášení"
+                }
               }
             }
           }
@@ -14977,6 +15007,12 @@
                   "state": "translated",
                   "value": "%lld turnos abiertos a los que apuntarse"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld turnos abiertos a los que apuntarse"
+                }
               }
             }
           }
@@ -14995,6 +15031,12 @@
                   "state": "translated",
                   "value": "%lld créneaux ouverts pour s’inscrire"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld créneaux ouverts pour s’inscrire"
+                }
               }
             }
           }
@@ -15009,6 +15051,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld turni aperti a cui iscriversi"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld turni aperti a cui iscriversi"
@@ -15174,6 +15222,12 @@
                   "state": "translated",
                   "value": "%lld otevřených úkolů"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld otevřených úkolů"
+                }
               }
             }
           }
@@ -15228,6 +15282,12 @@
                   "state": "translated",
                   "value": "%lld tareas abiertas"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld tareas abiertas"
+                }
               }
             }
           }
@@ -15246,6 +15306,12 @@
                   "state": "translated",
                   "value": "%lld tâches ouvertes"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld tâches ouvertes"
+                }
               }
             }
           }
@@ -15260,6 +15326,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld attività aperte"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld attività aperte"
@@ -16349,6 +16421,12 @@
                   "state": "translated",
                   "value": "%lld k přečtení"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld k přečtení"
+                }
               }
             }
           }
@@ -16403,6 +16481,12 @@
                   "state": "translated",
                   "value": "%lld por leer"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld por leer"
+                }
               }
             }
           }
@@ -16421,6 +16505,12 @@
                   "state": "translated",
                   "value": "%lld à lire"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld à lire"
+                }
               }
             }
           }
@@ -16435,6 +16525,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld da leggere"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld da leggere"
@@ -16754,6 +16850,12 @@
                   "state": "translated",
                   "value": "%lld nepřečtených oznámení"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld nepřečtených oznámení"
+                }
               }
             }
           }
@@ -16808,6 +16910,12 @@
                   "state": "translated",
                   "value": "%lld anuncios sin leer"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld anuncios sin leer"
+                }
               }
             }
           }
@@ -16826,6 +16934,12 @@
                   "state": "translated",
                   "value": "%lld annonces non lues"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld annonces non lues"
+                }
               }
             }
           }
@@ -16840,6 +16954,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld annunci non letti"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld annunci non letti"
@@ -18468,6 +18588,12 @@
                   "state": "translated",
                   "value": "Přibližně %lld pracovních dnů"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Přibližně %lld pracovních dnů"
+                }
               }
             }
           }
@@ -18522,6 +18648,12 @@
                   "state": "translated",
                   "value": "Aprox. %lld días laborables"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Aprox. %lld días laborables"
+                }
               }
             }
           }
@@ -18540,6 +18672,12 @@
                   "state": "translated",
                   "value": "Environ %lld jours ouvrés"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Environ %lld jours ouvrés"
+                }
               }
             }
           }
@@ -18554,6 +18692,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Circa %lld giorni lavorativi"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "Circa %lld giorni lavorativi"
@@ -22954,6 +23098,12 @@
                   "state": "translated",
                   "value": "%lld míst volných"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld míst volných"
+                }
               }
             }
           }
@@ -23008,6 +23158,12 @@
                   "state": "translated",
                   "value": "Quedan %lld plazas"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Quedan %lld plazas"
+                }
               }
             }
           }
@@ -23026,6 +23182,12 @@
                   "state": "translated",
                   "value": "%lld places restantes"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld places restantes"
+                }
               }
             }
           }
@@ -23040,6 +23202,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld posti liberi"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld posti liberi"

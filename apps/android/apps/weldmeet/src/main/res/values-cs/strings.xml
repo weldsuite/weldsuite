@@ -15,6 +15,7 @@
         <item quantity="one">%1$d osoba</item>
         <item quantity="few">%1$d osoby</item>
         <item quantity="other">%1$d osob</item>
+        <item quantity="many">%1$d osob</item>
     </plurals>
     <string name="weldmeet_history_search_clear">Vymazat hledání</string>
     <string name="weldmeet_history_search_placeholder">Hledat schůzky</string>
@@ -139,6 +140,7 @@
         <item quantity="one">%1$d čeká na připojení</item>
         <item quantity="few">%1$d čekají na připojení</item>
         <item quantity="other">%1$d čeká na připojení</item>
+        <item quantity="many">%1$d čeká na připojení</item>
     </plurals>
     <string name="weldmeet_room_waiting_for_host">Čeká se na hostitele</string>
     <string name="weldmeet_room_waiting_for_host_hint">Schůzka začne, až se připojí organizátor.</string>

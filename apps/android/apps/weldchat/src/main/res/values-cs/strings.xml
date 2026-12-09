@@ -55,6 +55,7 @@
         <item quantity="one">%1$d účastník</item>
         <item quantity="few">%1$d účastníci</item>
         <item quantity="other">%1$d účastníků</item>
+        <item quantity="many">%1$d účastníků</item>
     </plurals>
     <string name="weldchat_calls_recent">Nedávné</string>
     <string name="weldchat_calls_unknown">Neznámé</string>
@@ -75,12 +76,14 @@
         <item quantity="one">%1$d hodina</item>
         <item quantity="few">%1$d hodiny</item>
         <item quantity="other">%1$d hodin</item>
+        <item quantity="many">%1$d hodin</item>
     </plurals>
     <string name="weldchat_channel_call_lasted">%1$s — %2$s</string>
     <plurals name="weldchat_channel_call_minutes">
         <item quantity="one">%1$d minuta</item>
         <item quantity="few">%1$d minuty</item>
         <item quantity="other">%1$d minut</item>
+        <item quantity="many">%1$d minut</item>
     </plurals>
     <string name="weldchat_channel_call_ongoing">Probíhající hovor</string>
     <string name="weldchat_channel_call_started">Hovor zahájen</string>
@@ -123,6 +126,7 @@
         <item quantity="one">%1$d odpověď</item>
         <item quantity="few">%1$d odpovědi</item>
         <item quantity="other">%1$d odpovědí</item>
+        <item quantity="many">%1$d odpovědí</item>
     </plurals>
     <string name="weldchat_channel_replying_to">Odpověď uživateli %1$s</string>
     <string name="weldchat_channel_save_message_failed">Zprávu nelze uložit.</string>
@@ -169,6 +173,7 @@
         <item quantity="one">%1$d člen</item>
         <item quantity="few">%1$d členové</item>
         <item quantity="other">%1$d členů</item>
+        <item quantity="many">%1$d členů</item>
     </plurals>
     <string name="weldchat_channel_info_members">Členové</string>
     <string name="weldchat_channel_info_no_description">Zatím bez popisu</string>
@@ -254,6 +259,7 @@
         <item quantity="one">%1$d kanál</item>
         <item quantity="few">%1$d kanály</item>
         <item quantity="other">%1$d kanálů</item>
+        <item quantity="many">%1$d kanálů</item>
     </plurals>
     <string name="weldchat_home_channels_group">Kanály</string>
     <string name="weldchat_home_compose_category">Kategorie</string>
@@ -272,12 +278,14 @@
         <item quantity="one">%1$d položka</item>
         <item quantity="few">%1$d položky</item>
         <item quantity="other">%1$d položek</item>
+        <item quantity="many">%1$d položek</item>
     </plurals>
     <string name="weldchat_home_item_count_capped">%1$d+ položek</string>
     <plurals name="weldchat_home_live_count">
         <item quantity="one">%1$d aktivní</item>
         <item quantity="few">%1$d aktivní</item>
         <item quantity="other">%1$d aktivních</item>
+        <item quantity="many">%1$d aktivních</item>
     </plurals>
     <string name="weldchat_home_new_item">Nový</string>
     <string name="weldchat_home_other_channels_group">Ostatní kanály</string>
@@ -305,6 +313,7 @@
         <item quantity="one">Přidána %1$d osoba</item>
         <item quantity="few">Přidány %1$d osoby</item>
         <item quantity="other">Přidáno %1$d osob</item>
+        <item quantity="many">Přidáno %1$d osob</item>
     </plurals>
     <string name="weldchat_invite_people_everyone_in">Všichni už jsou v tomto kanálu</string>
     <string name="weldchat_invite_people_failed">Osoby nelze do tohoto kanálu přidat.</string>
@@ -335,6 +344,7 @@
         <item quantity="one">%1$d přestávka</item>
         <item quantity="few">%1$d přestávky</item>
         <item quantity="other">%1$d přestávek</item>
+        <item quantity="many">%1$d přestávek</item>
     </plurals>
     <string name="weldchat_member_call">Hovor</string>
     <string name="weldchat_member_common_channels">Kanály a přímé zprávy</string>
@@ -349,6 +359,7 @@
         <item quantity="one">%1$d člen</item>
         <item quantity="few">%1$d členové</item>
         <item quantity="other">%1$d členů</item>
+        <item quantity="many">%1$d členů</item>
     </plurals>
     <string name="weldchat_member_common_projects">Projekty</string>
     <string name="weldchat_member_common_tasks">Úkoly</string>

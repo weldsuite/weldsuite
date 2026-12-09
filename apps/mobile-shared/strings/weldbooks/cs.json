@@ -368,22 +368,26 @@
     "itemsWaiting": {
       "one": "{count} položka čeká na synchronizaci.",
       "few": "{count} položky čekají na synchronizaci.",
-      "other": "{count} položek čeká na synchronizaci."
+      "other": "{count} položek čeká na synchronizaci.",
+      "many": "{count} položek čeká na synchronizaci."
     },
     "offlineQueued": {
       "one": "Offline. {count} položka ve frontě.",
       "few": "Offline. {count} položky ve frontě.",
-      "other": "Offline. {count} položek ve frontě."
+      "other": "Offline. {count} položek ve frontě.",
+      "many": "Offline. {count} položek ve frontě."
     },
     "invoiceCount": {
       "one": "{count} faktura",
       "few": "{count} faktury",
-      "other": "{count} faktur"
+      "other": "{count} faktur",
+      "many": "{count} faktur"
     },
     "billCount": {
       "one": "{count} přijatá faktura",
       "few": "{count} přijaté faktury",
-      "other": "{count} přijatých faktur"
+      "other": "{count} přijatých faktur",
+      "many": "{count} přijatých faktur"
     },
     "today": "Dnes",
     "revenue": "Tržby",
@@ -395,20 +399,23 @@
     "bankAccountCount": {
       "one": "{count} bankovní účet",
       "few": "{count} bankovní účty",
-      "other": "{count} bankovních účtů"
+      "other": "{count} bankovních účtů",
+      "many": "{count} bankovních účtů"
     },
     "toReceive": "K přijetí",
     "overdueAmount": "{amount} po splatnosti",
     "openInvoiceCount": {
       "one": "{count} otevřená faktura",
       "few": "{count} otevřené faktury",
-      "other": "{count} otevřených faktur"
+      "other": "{count} otevřených faktur",
+      "many": "{count} otevřených faktur"
     },
     "toPay": "K úhradě",
     "openBillCount": {
       "one": "{count} otevřená přijatá faktura",
       "few": "{count} otevřené přijaté faktury",
-      "other": "{count} otevřených přijatých faktur"
+      "other": "{count} otevřených přijatých faktur",
+      "many": "{count} otevřených přijatých faktur"
     },
     "documents": "Dokumenty ke zpracování",
     "documentsWaiting": "Čeká na zaúčtování",
@@ -515,12 +522,14 @@
     "overdueBy": {
       "one": "Po splatnosti {count} den",
       "few": "Po splatnosti {count} dny",
-      "other": "Po splatnosti {count} dní"
+      "other": "Po splatnosti {count} dní",
+      "many": "Po splatnosti {count} dní"
     },
     "dueIn": {
       "one": "Splatnost za {count} den",
       "few": "Splatnost za {count} dny",
-      "other": "Splatnost za {count} dní"
+      "other": "Splatnost za {count} dní",
+      "many": "Splatnost za {count} dní"
     }
   },
   "invoiceDocument": {
@@ -654,12 +663,14 @@
     "overdueBy": {
       "one": "Po splatnosti {count} den",
       "few": "Po splatnosti {count} dny",
-      "other": "Po splatnosti {count} dní"
+      "other": "Po splatnosti {count} dní",
+      "many": "Po splatnosti {count} dní"
     },
     "dueIn": {
       "one": "Splatnost za {count} den",
       "few": "Splatnost za {count} dny",
-      "other": "Splatnost za {count} dní"
+      "other": "Splatnost za {count} dní",
+      "many": "Splatnost za {count} dní"
     },
     "rejectReason": "Důvod",
     "rejectReasonPlaceholder": "Zadejte důvod zamítnutí…"
@@ -953,7 +964,8 @@
     "signOutQueued": {
       "one": "{count} nesynchronizovaná položka zůstane na tomto zařízení.",
       "few": "{count} nesynchronizované položky zůstanou na tomto zařízení.",
-      "other": "{count} nesynchronizovaných položek zůstane na tomto zařízení."
+      "other": "{count} nesynchronizovaných položek zůstane na tomto zařízení.",
+      "many": "{count} nesynchronizovaných položek zůstane na tomto zařízení."
     },
     "signOutFailed": "Odhlášení se nezdařilo",
     "loadFailed": "Nastavení se nepodařilo načíst"

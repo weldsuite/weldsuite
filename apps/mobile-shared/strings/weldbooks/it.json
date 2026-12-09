@@ -367,19 +367,23 @@
     "noInvoicesDescription": "Crea la tua prima fattura per iniziare a monitorare i ricavi.",
     "itemsWaiting": {
       "one": "{count} elemento in attesa di sincronizzazione.",
-      "other": "{count} elementi in attesa di sincronizzazione."
+      "other": "{count} elementi in attesa di sincronizzazione.",
+      "many": "{count} elementi in attesa di sincronizzazione."
     },
     "offlineQueued": {
       "one": "Offline. {count} elemento in coda.",
-      "other": "Offline. {count} elementi in coda."
+      "other": "Offline. {count} elementi in coda.",
+      "many": "Offline. {count} elementi in coda."
     },
     "invoiceCount": {
       "one": "{count} fattura",
-      "other": "{count} fatture"
+      "other": "{count} fatture",
+      "many": "{count} fatture"
     },
     "billCount": {
       "one": "{count} fattura fornitore",
-      "other": "{count} fatture fornitori"
+      "other": "{count} fatture fornitori",
+      "many": "{count} fatture fornitori"
     },
     "today": "Oggi",
     "revenue": "Ricavi",
@@ -390,18 +394,21 @@
     "cashBalance": "Saldo di cassa",
     "bankAccountCount": {
       "one": "{count} conto bancario",
-      "other": "{count} conti bancari"
+      "other": "{count} conti bancari",
+      "many": "{count} conti bancari"
     },
     "toReceive": "Da incassare",
     "overdueAmount": "{amount} scaduti",
     "openInvoiceCount": {
       "one": "{count} fattura aperta",
-      "other": "{count} fatture aperte"
+      "other": "{count} fatture aperte",
+      "many": "{count} fatture aperte"
     },
     "toPay": "Da pagare",
     "openBillCount": {
       "one": "{count} fattura fornitore aperta",
-      "other": "{count} fatture fornitori aperte"
+      "other": "{count} fatture fornitori aperte",
+      "many": "{count} fatture fornitori aperte"
     },
     "documents": "Documenti da elaborare",
     "documentsWaiting": "In attesa di registrazione",
@@ -507,11 +514,13 @@
     "dueToday": "In scadenza oggi",
     "overdueBy": {
       "one": "Scaduta da {count} giorno",
-      "other": "Scaduta da {count} giorni"
+      "other": "Scaduta da {count} giorni",
+      "many": "Scaduta da {count} giorni"
     },
     "dueIn": {
       "one": "Scade tra {count} giorno",
-      "other": "Scade tra {count} giorni"
+      "other": "Scade tra {count} giorni",
+      "many": "Scade tra {count} giorni"
     }
   },
   "invoiceDocument": {
@@ -644,11 +653,13 @@
     "dueToday": "In scadenza oggi",
     "overdueBy": {
       "one": "Scaduta da {count} giorno",
-      "other": "Scaduta da {count} giorni"
+      "other": "Scaduta da {count} giorni",
+      "many": "Scaduta da {count} giorni"
     },
     "dueIn": {
       "one": "Scade tra {count} giorno",
-      "other": "Scade tra {count} giorni"
+      "other": "Scade tra {count} giorni",
+      "many": "Scade tra {count} giorni"
     },
     "rejectReason": "Motivo",
     "rejectReasonPlaceholder": "Inserisci il motivo del rifiuto…"
@@ -941,7 +952,8 @@
     "signOutTitle": "Disconnettersi?",
     "signOutQueued": {
       "one": "{count} elemento non sincronizzato resterà su questo dispositivo.",
-      "other": "{count} elementi non sincronizzati resteranno su questo dispositivo."
+      "other": "{count} elementi non sincronizzati resteranno su questo dispositivo.",
+      "many": "{count} elementi non sincronizzati resteranno su questo dispositivo."
     },
     "signOutFailed": "Impossibile disconnettersi",
     "loadFailed": "Impossibile caricare le impostazioni"

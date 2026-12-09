@@ -367,19 +367,23 @@
     "noInvoicesDescription": "Crea tu primera factura para empezar a hacer un seguimiento de los ingresos.",
     "itemsWaiting": {
       "one": "{count} elemento pendiente de sincronizar.",
-      "other": "{count} elementos pendientes de sincronizar."
+      "other": "{count} elementos pendientes de sincronizar.",
+      "many": "{count} elementos pendientes de sincronizar."
     },
     "offlineQueued": {
       "one": "Sin conexión. {count} elemento en cola.",
-      "other": "Sin conexión. {count} elementos en cola."
+      "other": "Sin conexión. {count} elementos en cola.",
+      "many": "Sin conexión. {count} elementos en cola."
     },
     "invoiceCount": {
       "one": "{count} factura",
-      "other": "{count} facturas"
+      "other": "{count} facturas",
+      "many": "{count} facturas"
     },
     "billCount": {
       "one": "{count} factura de proveedor",
-      "other": "{count} facturas de proveedor"
+      "other": "{count} facturas de proveedor",
+      "many": "{count} facturas de proveedor"
     },
     "today": "Hoy",
     "revenue": "Ingresos",
@@ -390,18 +394,21 @@
     "cashBalance": "Saldo de caja",
     "bankAccountCount": {
       "one": "{count} cuenta bancaria",
-      "other": "{count} cuentas bancarias"
+      "other": "{count} cuentas bancarias",
+      "many": "{count} cuentas bancarias"
     },
     "toReceive": "Por cobrar",
     "overdueAmount": "{amount} vencido",
     "openInvoiceCount": {
       "one": "{count} factura abierta",
-      "other": "{count} facturas abiertas"
+      "other": "{count} facturas abiertas",
+      "many": "{count} facturas abiertas"
     },
     "toPay": "Por pagar",
     "openBillCount": {
       "one": "{count} factura de proveedor abierta",
-      "other": "{count} facturas de proveedor abiertas"
+      "other": "{count} facturas de proveedor abiertas",
+      "many": "{count} facturas de proveedor abiertas"
     },
     "documents": "Documentos por procesar",
     "documentsWaiting": "Pendientes de contabilizar",
@@ -507,11 +514,13 @@
     "dueToday": "Vence hoy",
     "overdueBy": {
       "one": "Vencida hace {count} día",
-      "other": "Vencida hace {count} días"
+      "other": "Vencida hace {count} días",
+      "many": "Vencida hace {count} días"
     },
     "dueIn": {
       "one": "Vence en {count} día",
-      "other": "Vence en {count} días"
+      "other": "Vence en {count} días",
+      "many": "Vence en {count} días"
     }
   },
   "invoiceDocument": {
@@ -644,11 +653,13 @@
     "dueToday": "Vence hoy",
     "overdueBy": {
       "one": "Vencida hace {count} día",
-      "other": "Vencida hace {count} días"
+      "other": "Vencida hace {count} días",
+      "many": "Vencida hace {count} días"
     },
     "dueIn": {
       "one": "Vence en {count} día",
-      "other": "Vence en {count} días"
+      "other": "Vence en {count} días",
+      "many": "Vence en {count} días"
     },
     "rejectReason": "Motivo",
     "rejectReasonPlaceholder": "Introduce el motivo del rechazo…"
@@ -941,7 +952,8 @@
     "signOutTitle": "¿Cerrar sesión?",
     "signOutQueued": {
       "one": "{count} elemento sin sincronizar permanecerá en este dispositivo.",
-      "other": "{count} elementos sin sincronizar permanecerán en este dispositivo."
+      "other": "{count} elementos sin sincronizar permanecerán en este dispositivo.",
+      "many": "{count} elementos sin sincronizar permanecerán en este dispositivo."
     },
     "signOutFailed": "No se ha podido cerrar la sesión",
     "loadFailed": "No se han podido cargar los ajustes"

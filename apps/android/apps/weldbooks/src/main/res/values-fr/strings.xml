@@ -69,6 +69,7 @@
     <plurals name="weldbooks_bill_detail_due_in">
         <item quantity="one">Échéance dans %1$d jour</item>
         <item quantity="other">Échéance dans %1$d jours</item>
+        <item quantity="many">Échéance dans %1$d jours</item>
     </plurals>
     <string name="weldbooks_bill_detail_due_today">À échéance aujourd’hui</string>
     <string name="weldbooks_bill_detail_issue_date">Date d’émission</string>
@@ -78,6 +79,7 @@
     <plurals name="weldbooks_bill_detail_overdue_by">
         <item quantity="one">En retard de %1$d jour</item>
         <item quantity="other">En retard de %1$d jours</item>
+        <item quantity="many">En retard de %1$d jours</item>
     </plurals>
     <string name="weldbooks_bill_detail_paid">Payée</string>
     <string name="weldbooks_bill_detail_payment_recorded">Paiement enregistré</string>
@@ -245,10 +247,12 @@
     <plurals name="weldbooks_dashboard_bank_account_count">
         <item quantity="one">%1$d compte bancaire</item>
         <item quantity="other">%1$d comptes bancaires</item>
+        <item quantity="many">%1$d comptes bancaires</item>
     </plurals>
     <plurals name="weldbooks_dashboard_bill_count">
         <item quantity="one">%1$d facture fournisseur</item>
         <item quantity="other">%1$d factures fournisseur</item>
+        <item quantity="many">%1$d factures fournisseur</item>
     </plurals>
     <string name="weldbooks_dashboard_cash_balance">Solde de trésorerie</string>
     <string name="weldbooks_dashboard_documents">Documents à traiter</string>
@@ -260,10 +264,12 @@
     <plurals name="weldbooks_dashboard_invoice_count">
         <item quantity="one">%1$d facture</item>
         <item quantity="other">%1$d factures</item>
+        <item quantity="many">%1$d factures</item>
     </plurals>
     <plurals name="weldbooks_dashboard_items_waiting">
         <item quantity="one">%1$d élément en attente de synchronisation.</item>
         <item quantity="other">%1$d éléments en attente de synchronisation.</item>
+        <item quantity="many">%1$d éléments en attente de synchronisation.</item>
     </plurals>
     <string name="weldbooks_dashboard_last_year">Année dernière</string>
     <string name="weldbooks_dashboard_latest_payments">Derniers paiements</string>
@@ -277,14 +283,17 @@
     <plurals name="weldbooks_dashboard_offline_queued">
         <item quantity="one">Hors ligne. %1$d élément en file d’attente.</item>
         <item quantity="other">Hors ligne. %1$d éléments en file d’attente.</item>
+        <item quantity="many">Hors ligne. %1$d éléments en file d’attente.</item>
     </plurals>
     <plurals name="weldbooks_dashboard_open_bill_count">
         <item quantity="one">%1$d facture fournisseur ouverte</item>
         <item quantity="other">%1$d factures fournisseur ouvertes</item>
+        <item quantity="many">%1$d factures fournisseur ouvertes</item>
     </plurals>
     <plurals name="weldbooks_dashboard_open_invoice_count">
         <item quantity="one">%1$d facture ouverte</item>
         <item quantity="other">%1$d factures ouvertes</item>
+        <item quantity="many">%1$d factures ouvertes</item>
     </plurals>
     <string name="weldbooks_dashboard_outstanding">Encours</string>
     <string name="weldbooks_dashboard_overdue">En retard</string>
@@ -461,6 +470,7 @@
     <plurals name="weldbooks_invoice_detail_due_in">
         <item quantity="one">Échéance dans %1$d jour</item>
         <item quantity="other">Échéance dans %1$d jours</item>
+        <item quantity="many">Échéance dans %1$d jours</item>
     </plurals>
     <string name="weldbooks_invoice_detail_due_today">À échéance aujourd’hui</string>
     <string name="weldbooks_invoice_detail_duplicate">Dupliquer</string>
@@ -477,6 +487,7 @@
     <plurals name="weldbooks_invoice_detail_overdue_by">
         <item quantity="one">En retard de %1$d jour</item>
         <item quantity="other">En retard de %1$d jours</item>
+        <item quantity="many">En retard de %1$d jours</item>
     </plurals>
     <string name="weldbooks_invoice_detail_paid">Payée</string>
     <string name="weldbooks_invoice_detail_payment_recorded">Paiement enregistré</string>
@@ -796,6 +807,7 @@
     <plurals name="weldbooks_settings_sign_out_queued">
         <item quantity="one">%1$d élément non synchronisé restera sur cet appareil.</item>
         <item quantity="other">%1$d éléments non synchronisés resteront sur cet appareil.</item>
+        <item quantity="many">%1$d éléments non synchronisés resteront sur cet appareil.</item>
     </plurals>
     <string name="weldbooks_settings_sign_out_title">Se déconnecter ?</string>
     <string name="weldbooks_settings_sync">Synchronisation</string>

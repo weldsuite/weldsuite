@@ -221,8 +221,8 @@ function isDone(unit: Unit, catalog: Map<string, string>): boolean {
 // ─────────────────────────────────────────────────────────────────────────
 
 const escapeField = (text: string): string => text.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/\t/g, '\\t');
-const unescapeField = (text: string): string =>
-  text.replace(/\\(n|t|\\)/g, (_m, ch: string) => (ch === 'n' ? '\n' : ch === 't' ? '\t' : '\\'));
+const FIELD_ESCAPES: Record<string, string> = { n: '\n', t: '\t', '\\': '\\' };
+const unescapeField = (text: string): string => text.replace(/\\([nt\\])/g, (_m, ch: string) => FIELD_ESCAPES[ch] ?? ch);
 
 interface ChunkManifest {
   locale: string;
@@ -251,6 +251,17 @@ function kindsFromArgs(locale: string): Set<SourceKind> {
   if (given) return new Set(given.split(',').map((s) => s.trim()) as SourceKind[]);
   // Spanish and French have hand-kept web modules: only the mobile strings are missing.
   return locale === 'es' || locale === 'fr' ? new Set<SourceKind>(['mobile']) : new Set<SourceKind>(['web', 'api', 'mobile']);
+}
+
+/** The numbered texts of a unit in a chunk file: `<n>` for a string, `<n>.<category>` for each form of a plural group. */
+function unitParts(unit: Unit, n: number): Array<[string, string]> {
+  if (unit.kind === 'string') return [[String(n), unit.text]];
+  const parts: Array<[string, string]> = [];
+  for (const category of PLURAL_ORDER) {
+    const text = unit.forms[category];
+    if (text !== undefined) parts.push([`${n}.${category}`, text]);
+  }
+  return parts;
 }
 
 async function prepare(): Promise<void> {
@@ -294,19 +305,11 @@ async function prepare(): Promise<void> {
     }
     n += 1;
     const retry = rejects.get(unit.key);
-    // Where a string sits only matters for short ones ("Open", "Draft"); a sentence explains itself.
-    const tail = (hint: string, text: string) =>
-      [text.length <= 30 ? hint : '', retry ? `retry: ${retry}` : ''].filter(Boolean).join('\t');
-    if (unit.kind === 'string') {
-      lines.push([String(n), escapeField(unit.text), tail(unit.hint, unit.text)].filter(Boolean).join('\t'));
-      size += unit.text.length + 12;
-    } else {
-      for (const category of PLURAL_ORDER) {
-        const text = unit.forms[category];
-        if (text === undefined) continue;
-        lines.push([`${n}.${category}`, escapeField(text), tail(unit.hint, text)].filter(Boolean).join('\t'));
-        size += text.length + 12;
-      }
+    for (const [id, text] of unitParts(unit, n)) {
+      // Where a string sits only matters for short ones ("Open", "Draft"); a sentence explains itself.
+      const tail = [text.length <= 30 ? unit.hint : '', retry ? `retry: ${retry}` : ''].filter(Boolean).join('\t');
+      lines.push([id, escapeField(text), tail].filter(Boolean).join('\t'));
+      size += text.length + 12;
     }
     manifest.units.push([n, unit.key, unit.kind]);
   }
@@ -340,41 +343,63 @@ function wrongScript(text: string, locale: string): boolean {
   return expected === 'latin' ? right / letters.length < 0.85 : right / letters.length < 0.5;
 }
 
-/** Why a translation is not acceptable, or `null`. `forPlural` relaxes the `{count}` rule of a singular form. */
+const distinctPlaceholders = (text: string): string => [...new Set(text.match(PLACEHOLDER) ?? [])].sort().join('\u0000');
+
+/**
+ * `placeholders` when the translation does not carry the source's placeholders (and `**` and backticks).
+ * `forPlural` relaxes the `{count}` rule of a singular form: every form of a group carries the placeholders of
+ * English's `other` form, `{count}` included even in a singular that English writes as "1 invoice": it reads
+ * the same for 1, and is right for the languages whose `one` is also 21, 31, ... (Android lint rejects a
+ * numberless one).
+ */
+function placeholderProblem(source: string, translation: string, forPlural: boolean): string | null {
+  const same = forPlural
+    ? distinctPlaceholders(source) === distinctPlaceholders(translation)
+    : tokensOf(source) === tokensOf(translation);
+  return same ? null : 'placeholders';
+}
+
+/** `brand` or `url` when the translation dropped a name or a link the source has. */
+function keptTextProblem(source: string, translation: string): string | null {
+  if ((source.match(BRAND) ?? []).some((brand) => !translation.includes(brand))) return 'brand';
+  if ((source.match(URL_LIKE) ?? []).some((url) => !translation.includes(url))) return 'url';
+  return null;
+}
+
+/** `newlines` or `length` when the translation is not the source's shape or size. */
+function shapeProblem(source: string, translation: string): string | null {
+  if ((source.match(/\n/g) ?? []).length !== (translation.match(/\n/g) ?? []).length) return 'newlines';
+  const tooLong = translation.length > source.length * 4 + 20;
+  const tooShort = translation.length < source.length * 0.25;
+  return source.length >= 12 && (tooLong || tooShort) ? 'length' : null;
+}
+
+/** `script` or `identical`: the translation is in the wrong script, or is the English text left as it is. */
+function untranslatedProblem(source: string, translation: string, locale: string, acceptIdentical: boolean): string | null {
+  const unchanged = translation === source;
+  // A text kept as it is (an example value, a name) is Latin in a Cyrillic language: `--accept-identical` allows it.
+  if (wrongScript(translation, locale) && !(acceptIdentical && unchanged)) return 'script';
+  if (acceptIdentical || !unchanged || source.split(/\s+/).length < 4) return null;
+  const plain = source.replace(PLACEHOLDER, '').replace(URL_LIKE, '').replace(BRAND, '');
+  return /[a-z]/.test(plain) ? 'identical' : null;
+}
+
+/** Why a translation is not acceptable, or `null`. */
 function problemWith(source: string, translation: string, locale: string, acceptIdentical: boolean, forPlural = false): string | null {
   if (translation.trim() === '') return 'empty';
   if (/\[(TRANSLATE|REVIEW)\]/.test(translation)) return 'marker';
-  if (forPlural) {
-    // Every form of a group carries the placeholders of English's `other` form, `{count}` included
-    // even in a singular that English writes as "1 invoice": it reads the same for 1, and is right
-    // for the languages whose `one` is also 21, 31, ... (Android lint rejects a numberless one).
-    const wanted = [...new Set(source.match(PLACEHOLDER) ?? [])].sort().join('\u0000');
-    const given = [...new Set(translation.match(PLACEHOLDER) ?? [])].sort().join('\u0000');
-    if (wanted !== given) return 'placeholders';
-  } else if (tokensOf(source) !== tokensOf(translation)) {
-    return 'placeholders';
-  }
-  for (const brand of source.match(BRAND) ?? []) if (!translation.includes(brand)) return 'brand';
-  for (const url of source.match(URL_LIKE) ?? []) if (!translation.includes(url)) return 'url';
-  if ((source.match(/\n/g) ?? []).length !== (translation.match(/\n/g) ?? []).length) return 'newlines';
-  if (source.length >= 12 && (translation.length > source.length * 4 + 20 || translation.length < source.length * 0.25)) return 'length';
-  // A text kept as it is (an example value, a name) is Latin in a Cyrillic language: `--accept-identical` allows it.
-  if (wrongScript(translation, locale) && !(acceptIdentical && translation === source)) return 'script';
-  if (
-    !acceptIdentical &&
-    translation === source &&
-    source.split(/\s+/).length >= 4 &&
-    /[a-z]/.test(source.replace(PLACEHOLDER, '').replace(URL_LIKE, '').replace(BRAND, ''))
-  ) {
-    return 'identical';
-  }
-  return null;
+  return (
+    placeholderProblem(source, translation, forPlural) ??
+    keptTextProblem(source, translation) ??
+    shapeProblem(source, translation) ??
+    untranslatedProblem(source, translation, locale, acceptIdentical)
+  );
 }
 
 /** The translation with the source's own leading and trailing whitespace, which a line-based answer loses. */
 function withSourceSpacing(source: string, translation: string): string {
-  const lead = /^\s*/.exec(source)?.[0] ?? '';
-  const trail = /\s*$/.exec(source)?.[0] ?? '';
+  const lead = source.slice(0, source.length - source.trimStart().length);
+  const trail = source.slice(source.trimEnd().length);
   return `${lead}${translation.trim()}${trail}`;
 }
 
@@ -387,90 +412,111 @@ function readRejects(work: string, locale: string): Map<string, string> {
   return existsSync(file) ? new Map(Object.entries(JSON.parse(readFileSync(file, 'utf8')) as Record<string, string>)) : new Map();
 }
 
+/** What `ingest` is filling: the catalog, the answers' checks and what has been kept or turned down so far. */
+interface Ingest {
+  locale: string;
+  acceptIdentical: boolean;
+  catalog: Map<string, string>;
+  rejects: Map<string, string>;
+  reasons: Map<string, number>;
+  accepted: number;
+}
+
+/** The `<n>` or `<n>.<category>` to text map of an answer file (comments, hint columns and bad lines are dropped). */
+function readAnswers(answerFile: string): Map<string, string> {
+  const answers = new Map<string, string>();
+  for (const raw of readFileSync(answerFile, 'utf8').split(/\r?\n/)) {
+    const tab = raw.indexOf('\t');
+    if (raw.startsWith('#') || tab <= 0) continue;
+    const label = raw.slice(0, tab).trim();
+    // Only the second column: a model that echoes the hint column back is not an error.
+    const rest = raw.slice(tab + 1).split('\t')[0] ?? '';
+    if (/^\d+(\.[a-z]+)?$/.test(label)) answers.set(label, unescapeField(rest));
+  }
+  return answers;
+}
+
+/** Stores the answer of a plain string, or says why it cannot be. */
+function takeString(state: Ingest, unit: Unit, answer: string | undefined): string | null {
+  if (answer === undefined) return 'missing';
+  const reason = problemWith(unit.text, answer, state.locale, state.acceptIdentical);
+  if (!reason) state.catalog.set(unit.key, withSourceSpacing(unit.text, answer));
+  return reason;
+}
+
+/** Stores the answers of a plural group (all its categories or none), or says why they cannot be. */
+function takePlural(state: Ingest, unit: Unit, n: number, categories: readonly PluralCategory[], answers: Map<string, string>): string | null {
+  const entries: Array<[string, string]> = [];
+  for (const category of categories) {
+    const answer = answers.get(`${n}.${category}`);
+    if (answer === undefined) return `missing ${category}`;
+    const reason = problemWith(unit.forms.other ?? '', answer, state.locale, state.acceptIdentical, true);
+    if (reason) return reason;
+    entries.push([category, withSourceSpacing(unit.forms[category] ?? unit.forms.other ?? '', answer)]);
+  }
+  for (const [category, text] of entries) state.catalog.set(`${unit.key}.${category}`, text);
+  return null;
+}
+
+/** Checks and takes the answers of one chunk. */
+function ingestChunk(state: Ingest, manifest: ChunkManifest, units: Map<string, Unit>, answers: Map<string, string>): void {
+  for (const [n, key, kind] of manifest.units) {
+    const unit = units.get(key);
+    if (!unit) continue;
+    const reason =
+      kind === 'string' ? takeString(state, unit, answers.get(String(n))) : takePlural(state, unit, n, manifest.categories, answers);
+    if (reason) {
+      state.rejects.set(key, reason);
+      state.reasons.set(reason, (state.reasons.get(reason) ?? 0) + 1);
+    } else {
+      state.rejects.delete(key);
+      state.accepted += 1;
+    }
+  }
+}
+
+/** An answer older than its chunk belongs to an earlier `prepare` (the ids may mean other strings now). */
+function hasFreshAnswer(answerFile: string, manifestFile: string): boolean {
+  return existsSync(answerFile) && statSync(answerFile).mtimeMs >= statSync(manifestFile).mtimeMs;
+}
+
 async function ingest(): Promise<void> {
   const locale = arg('locale');
   if (!locale) throw new Error('--locale is required');
   const work = needWork();
-  const acceptIdentical = flag('accept-identical');
   const todoDir = path.join(work, 'todo', locale);
   const outDir = path.join(work, 'out', locale);
   if (!existsSync(todoDir)) throw new Error(`${todoDir} does not exist: run prepare first`);
 
   const units = new Map((await collectUnits(kindsFromArgs(locale))).map((u) => [u.key, u]));
-  const catalog = await readCatalog(locale);
-  const rejects = readRejects(work, locale);
-  const reasons = new Map<string, number>();
-  let accepted = 0;
-  let missingFiles = 0;
-  const reject = (key: string, reason: string) => {
-    rejects.set(key, reason);
-    reasons.set(reason, (reasons.get(reason) ?? 0) + 1);
+  const state: Ingest = {
+    locale,
+    acceptIdentical: flag('accept-identical'),
+    catalog: await readCatalog(locale),
+    rejects: readRejects(work, locale),
+    reasons: new Map(),
+    accepted: 0,
   };
+  let missingFiles = 0;
 
   for (const file of readdirSync(todoDir).filter((f) => f.endsWith('.json')).sort()) {
-    const id = file.replace(/\.json$/, '');
-    const answerFile = path.join(outDir, `${id}.tsv`);
+    const answerFile = path.join(outDir, `${file.replace(/\.json$/, '')}.tsv`);
     const manifestFile = path.join(todoDir, file);
-    const manifest = JSON.parse(readFileSync(manifestFile, 'utf8')) as ChunkManifest;
-    // An answer older than its chunk belongs to an earlier `prepare` (the ids may mean other strings now).
-    if (!existsSync(answerFile) || statSync(answerFile).mtimeMs < statSync(manifestFile).mtimeMs) {
+    if (!hasFreshAnswer(answerFile, manifestFile)) {
       missingFiles += 1;
       continue;
     }
-    const answers = new Map<string, string>();
-    for (const raw of readFileSync(answerFile, 'utf8').split(/\r?\n/)) {
-      if (raw === '' || raw.startsWith('#')) continue;
-      const tab = raw.indexOf('\t');
-      if (tab <= 0) continue;
-      const label = raw.slice(0, tab).trim();
-      // Only the second column: a model that echoes the hint column back is not an error.
-      const rest = raw.slice(tab + 1).split('\t')[0] ?? '';
-      if (/^\d+(\.[a-z]+)?$/.test(label)) answers.set(label, unescapeField(rest));
-    }
-    for (const [n, key, kind] of manifest.units) {
-      const unit = units.get(key);
-      if (!unit) continue;
-      if (kind === 'string') {
-        const answer = answers.get(String(n));
-        if (answer === undefined) {
-          reject(key, 'missing');
-          continue;
-        }
-        const reason = problemWith(unit.text, answer, locale, acceptIdentical);
-        if (reason) reject(key, reason);
-        else {
-          catalog.set(key, withSourceSpacing(unit.text, answer));
-          rejects.delete(key);
-          accepted += 1;
-        }
-      } else {
-        const entries: Array<[string, string]> = [];
-        let reason: string | null = null;
-        for (const category of manifest.categories) {
-          const answer = answers.get(`${n}.${category}`);
-          if (answer === undefined) {
-            reason = `missing ${category}`;
-            break;
-          }
-          reason = problemWith(unit.forms.other ?? '', answer, locale, acceptIdentical, true);
-          if (reason) break;
-          entries.push([category, withSourceSpacing(unit.forms[category] ?? unit.forms.other ?? '', answer)]);
-        }
-        if (reason) reject(key, reason);
-        else {
-          for (const [category, text] of entries) catalog.set(`${key}.${category}`, text);
-          rejects.delete(key);
-          accepted += 1;
-        }
-      }
-    }
+    const manifest = JSON.parse(readFileSync(manifestFile, 'utf8')) as ChunkManifest;
+    ingestChunk(state, manifest, units, readAnswers(answerFile));
   }
 
-  await writeCatalog(locale, catalog);
+  await writeCatalog(locale, state.catalog);
   mkdirSync(path.dirname(rejectsPath(work, locale)), { recursive: true });
-  writeFileSync(rejectsPath(work, locale), JSON.stringify(Object.fromEntries(rejects), null, 1));
-  const summary = [...reasons.entries()].map(([reason, count]) => `${reason}: ${count}`).join(', ');
-  console.log(`${locale}: accepted ${accepted}; rejected ${[...reasons.values()].reduce((a, b) => a + b, 0)}${summary ? ` (${summary})` : ''}; chunk files without an answer: ${missingFiles}`);
+  writeFileSync(rejectsPath(work, locale), JSON.stringify(Object.fromEntries(state.rejects), null, 1));
+  const rejected = [...state.reasons.values()].reduce((a, b) => a + b, 0);
+  const summary = [...state.reasons.entries()].map(([reason, count]) => `${reason}: ${count}`).join(', ');
+  const detail = summary ? ` (${summary})` : '';
+  console.log(`${locale}: accepted ${state.accepted}; rejected ${rejected}${detail}; chunk files without an answer: ${missingFiles}`);
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -550,7 +596,7 @@ async function mobile(): Promise<void> {
     const categories = pluralCategoriesFor((localeConfig as Record<string, { intlLocale: string }>)[locale]!.intlLocale);
     for (const app of apps) {
       const en = JSON.parse(readFileSync(path.join(mobileDir, app, 'en.json'), 'utf8')) as unknown;
-      const tree = applyCatalog(en, catalog, categories);
+      const tree = withManyForms(applyCatalog(en, catalog, categories), locale);
       writeFileSync(path.join(mobileDir, app, `${locale}.json`), `${JSON.stringify(tree, null, 2)}\n`);
       written += 1;
     }

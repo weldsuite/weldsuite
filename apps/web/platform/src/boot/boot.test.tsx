@@ -11,6 +11,10 @@ vi.mock('../app', () => ({
 }));
 vi.mock('@weldsuite/i18n/locales', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@weldsuite/i18n/locales')>()),
+  // `lib/i18n/date-locale` registers the date-fns locales through this when it is first imported.
+  registerLocaleDependency: vi.fn(() => {
+    calls.order.push('date-locale');
+  }),
   loadLocale: vi.fn(async () => {
     calls.order.push('locale');
   }),
@@ -62,6 +66,17 @@ describe('boot', () => {
     expect(calls.order.indexOf('config')).toBeLessThan(calls.order.indexOf('render'));
     expect(renderApp).toHaveBeenCalledTimes(1);
     expect(setAuthImplementation).not.toHaveBeenCalled();
+  });
+
+  it('registers the date locales before it loads the stored language', async () => {
+    serve({ backend: 'rust', modules: ['core'] });
+    // The registration happens when `date-locale` is first evaluated: start from a clean module registry.
+    vi.resetModules();
+    const { startApp } = await import('./runtime');
+    await startApp();
+    expect(calls.order).toContain('date-locale');
+    expect(calls.order.indexOf('date-locale')).toBeLessThan(calls.order.indexOf('locale'));
+    expect(calls.order.indexOf('locale')).toBeLessThan(calls.order.indexOf('render'));
   });
 
   it('switches to OIDC when the backend names it', async () => {

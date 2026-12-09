@@ -48,7 +48,8 @@
     "eventCount": {
       "one": "{count} událost",
       "few": "{count} události",
-      "other": "{count} událostí"
+      "other": "{count} událostí",
+      "many": "{count} událostí"
     }
   },
   "schedule": {
@@ -173,29 +174,34 @@
     "everyDays": {
       "one": "Každý {count}. den",
       "few": "Každé {count} dny",
-      "other": "Každých {count} dní"
+      "other": "Každých {count} dní",
+      "many": "Každých {count} dní"
     },
     "everyWeeks": {
       "one": "Každý {count}. týden",
       "few": "Každé {count} týdny",
-      "other": "Každých {count} týdnů"
+      "other": "Každých {count} týdnů",
+      "many": "Každých {count} týdnů"
     },
     "everyMonths": {
       "one": "Každý {count}. měsíc",
       "few": "Každé {count} měsíce",
-      "other": "Každých {count} měsíců"
+      "other": "Každých {count} měsíců",
+      "many": "Každých {count} měsíců"
     },
     "everyYears": {
       "one": "Každý {count}. rok",
       "few": "Každé {count} roky",
-      "other": "Každých {count} let"
+      "other": "Každých {count} let",
+      "many": "Každých {count} let"
     },
     "onDays": "{rule} v {days}",
     "until": "{rule}, do {date}",
     "times": {
       "one": "{count}×",
       "few": "{count}×",
-      "other": "{count}×"
+      "other": "{count}×",
+      "many": "{count}×"
     },
     "withLimit": "{rule}, {limit}",
     "custom": "Opakuje se podle vlastního plánu",

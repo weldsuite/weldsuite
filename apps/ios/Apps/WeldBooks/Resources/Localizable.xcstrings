@@ -5047,6 +5047,12 @@
                   "state": "translated",
                   "value": "Splatnost za %lld dní"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Splatnost za %lld dní"
+                }
               }
             }
           }
@@ -5101,6 +5107,12 @@
                   "state": "translated",
                   "value": "Vence en %lld días"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Vence en %lld días"
+                }
               }
             }
           }
@@ -5119,6 +5131,12 @@
                   "state": "translated",
                   "value": "Échéance dans %lld jours"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Échéance dans %lld jours"
+                }
               }
             }
           }
@@ -5133,6 +5151,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Scade tra %lld giorni"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "Scade tra %lld giorni"
@@ -5683,6 +5707,12 @@
                   "state": "translated",
                   "value": "Po splatnosti %lld dní"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Po splatnosti %lld dní"
+                }
               }
             }
           }
@@ -5737,6 +5767,12 @@
                   "state": "translated",
                   "value": "Vencida hace %lld días"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Vencida hace %lld días"
+                }
               }
             }
           }
@@ -5755,6 +5791,12 @@
                   "state": "translated",
                   "value": "En retard de %lld jours"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "En retard de %lld jours"
+                }
               }
             }
           }
@@ -5769,6 +5811,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Scaduta da %lld giorni"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "Scaduta da %lld giorni"
@@ -18485,6 +18533,12 @@
                   "state": "translated",
                   "value": "%lld bankovních účtů"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld bankovních účtů"
+                }
               }
             }
           }
@@ -18539,6 +18593,12 @@
                   "state": "translated",
                   "value": "%lld cuentas bancarias"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld cuentas bancarias"
+                }
               }
             }
           }
@@ -18557,6 +18617,12 @@
                   "state": "translated",
                   "value": "%lld comptes bancaires"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld comptes bancaires"
+                }
               }
             }
           }
@@ -18571,6 +18637,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld conti bancari"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld conti bancari"
@@ -18736,6 +18808,12 @@
                   "state": "translated",
                   "value": "%lld přijatých faktur"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld přijatých faktur"
+                }
               }
             }
           }
@@ -18790,6 +18868,12 @@
                   "state": "translated",
                   "value": "%lld facturas de proveedor"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld facturas de proveedor"
+                }
               }
             }
           }
@@ -18808,6 +18892,12 @@
                   "state": "translated",
                   "value": "%lld factures fournisseur"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld factures fournisseur"
+                }
               }
             }
           }
@@ -18822,6 +18912,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fatture fornitori"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld fatture fornitori"
@@ -19526,6 +19622,12 @@
                   "state": "translated",
                   "value": "%lld faktur"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld faktur"
+                }
               }
             }
           }
@@ -19580,6 +19682,12 @@
                   "state": "translated",
                   "value": "%lld facturas"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld facturas"
+                }
               }
             }
           }
@@ -19598,6 +19706,12 @@
                   "state": "translated",
                   "value": "%lld factures"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld factures"
+                }
               }
             }
           }
@@ -19612,6 +19726,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fatture"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld fatture"
@@ -19777,6 +19897,12 @@
                   "state": "translated",
                   "value": "%lld položek čeká na synchronizaci."
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld položek čeká na synchronizaci."
+                }
               }
             }
           }
@@ -19831,6 +19957,12 @@
                   "state": "translated",
                   "value": "%lld elementos pendientes de sincronizar."
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld elementos pendientes de sincronizar."
+                }
               }
             }
           }
@@ -19849,6 +19981,12 @@
                   "state": "translated",
                   "value": "%lld éléments en attente de synchronisation."
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld éléments en attente de synchronisation."
+                }
               }
             }
           }
@@ -19863,6 +20001,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld elementi in attesa di sincronizzazione."
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld elementi in attesa di sincronizzazione."
@@ -20721,6 +20865,12 @@
                   "state": "translated",
                   "value": "Offline. %lld položek ve frontě."
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Offline. %lld položek ve frontě."
+                }
               }
             }
           }
@@ -20775,6 +20925,12 @@
                   "state": "translated",
                   "value": "Sin conexión. %lld elementos en cola."
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sin conexión. %lld elementos en cola."
+                }
               }
             }
           }
@@ -20793,6 +20949,12 @@
                   "state": "translated",
                   "value": "Hors ligne. %lld éléments en file d’attente."
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Hors ligne. %lld éléments en file d’attente."
+                }
               }
             }
           }
@@ -20807,6 +20969,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Offline. %lld elementi in coda."
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "Offline. %lld elementi in coda."
@@ -20972,6 +21140,12 @@
                   "state": "translated",
                   "value": "%lld otevřených přijatých faktur"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld otevřených přijatých faktur"
+                }
               }
             }
           }
@@ -21026,6 +21200,12 @@
                   "state": "translated",
                   "value": "%lld facturas de proveedor abiertas"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld facturas de proveedor abiertas"
+                }
               }
             }
           }
@@ -21044,6 +21224,12 @@
                   "state": "translated",
                   "value": "%lld factures fournisseur ouvertes"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld factures fournisseur ouvertes"
+                }
               }
             }
           }
@@ -21058,6 +21244,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fatture fornitori aperte"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld fatture fornitori aperte"
@@ -21223,6 +21415,12 @@
                   "state": "translated",
                   "value": "%lld otevřených faktur"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld otevřených faktur"
+                }
               }
             }
           }
@@ -21277,6 +21475,12 @@
                   "state": "translated",
                   "value": "%lld facturas abiertas"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld facturas abiertas"
+                }
               }
             }
           }
@@ -21295,6 +21499,12 @@
                   "state": "translated",
                   "value": "%lld factures ouvertes"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld factures ouvertes"
+                }
               }
             }
           }
@@ -21309,6 +21519,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fatture aperte"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld fatture aperte"
@@ -34718,6 +34934,12 @@
                   "state": "translated",
                   "value": "Splatnost za %lld dní"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Splatnost za %lld dní"
+                }
               }
             }
           }
@@ -34772,6 +34994,12 @@
                   "state": "translated",
                   "value": "Vence en %lld días"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Vence en %lld días"
+                }
               }
             }
           }
@@ -34790,6 +35018,12 @@
                   "state": "translated",
                   "value": "Échéance dans %lld jours"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Échéance dans %lld jours"
+                }
               }
             }
           }
@@ -34804,6 +35038,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Scade tra %lld giorni"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "Scade tra %lld giorni"
@@ -35893,6 +36133,12 @@
                   "state": "translated",
                   "value": "Po splatnosti %lld dní"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Po splatnosti %lld dní"
+                }
               }
             }
           }
@@ -35947,6 +36193,12 @@
                   "state": "translated",
                   "value": "Vencida hace %lld días"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Vencida hace %lld días"
+                }
               }
             }
           }
@@ -35965,6 +36217,12 @@
                   "state": "translated",
                   "value": "En retard de %lld jours"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "En retard de %lld jours"
+                }
               }
             }
           }
@@ -35979,6 +36237,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Scaduta da %lld giorni"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "Scaduta da %lld giorni"
@@ -60399,6 +60663,12 @@
                   "state": "translated",
                   "value": "%lld nesynchronizovaných položek zůstane na tomto zařízení."
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld nesynchronizovaných položek zůstane na tomto zařízení."
+                }
               }
             }
           }
@@ -60453,6 +60723,12 @@
                   "state": "translated",
                   "value": "%lld elementos sin sincronizar permanecerán en este dispositivo."
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld elementos sin sincronizar permanecerán en este dispositivo."
+                }
               }
             }
           }
@@ -60471,6 +60747,12 @@
                   "state": "translated",
                   "value": "%lld éléments non synchronisés resteront sur cet appareil."
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld éléments non synchronisés resteront sur cet appareil."
+                }
               }
             }
           }
@@ -60485,6 +60767,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld elementi non sincronizzati resteranno su questo dispositivo."
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld elementi non sincronizzati resteranno su questo dispositivo."

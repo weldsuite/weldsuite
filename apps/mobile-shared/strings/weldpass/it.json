@@ -112,7 +112,8 @@
     "add": "Aggiungi articolo",
     "count": {
       "one": "{count} elemento",
-      "other": "{count} elementi"
+      "other": "{count} elementi",
+      "many": "{count} elementi"
     },
     "hasTotp": "Ha un codice 2FA"
   },
@@ -131,7 +132,8 @@
     },
     "members": {
       "one": "{count} membro",
-      "other": "{count} membri"
+      "other": "{count} membri",
+      "many": "{count} membri"
     },
     "noItems": "Questa cassaforte è vuota",
     "noItemsDescription": "Gli elementi aggiunti qui sono condivisi con tutti nella cassaforte.",
@@ -148,7 +150,8 @@
     "totp": "Codice 2FA",
     "totpExpires": {
       "one": "{count}s rimanente",
-      "other": "{count}s rimanenti"
+      "other": "{count}s rimanenti",
+      "many": "{count}s rimanenti"
     },
     "totpOffline": "Richiede una connessione",
     "notes": "Note",
@@ -356,7 +359,8 @@
     "fixHint": "Dalla più debole. Apri un accesso per cambiarne la password.",
     "reusedOn": {
       "one": "Riutilizzata in {count} accesso",
-      "other": "Riutilizzata in {count} accessi"
+      "other": "Riutilizzata in {count} accessi",
+      "many": "Riutilizzata in {count} accessi"
     },
     "attentionTitle": "Richiede attenzione",
     "allHealthy": "Tutte le password sembrano sicure.",

@@ -18,7 +18,8 @@
     "noContent": "Aucun contenu",
     "andMore": {
       "one": "et {count} autre",
-      "other": "et {count} autres"
+      "other": "et {count} autres",
+      "many": "et {count} autres"
     }
   },
   "labels": {
@@ -40,7 +41,8 @@
     "allInboxes": "Tous les comptes",
     "accounts": {
       "one": "{count} compte",
-      "other": "{count} comptes"
+      "other": "{count} comptes",
+      "many": "{count} comptes"
     },
     "more": "Plus",
     "less": "Moins",
@@ -65,14 +67,16 @@
     "lastWeek": "Semaine dernière",
     "weeksAgo": {
       "one": "il y a {count} semaine",
-      "other": "il y a {count} semaines"
+      "other": "il y a {count} semaines",
+      "many": "il y a {count} semaines"
     },
     "toPrefix": "À :",
     "noRecipient": "Aucun destinataire",
     "isImportant": "Importants",
     "unreadInThread": {
       "one": "{count} non lu",
-      "other": "{count} non lus"
+      "other": "{count} non lus",
+      "many": "{count} non lus"
     },
     "hasAttachments": "Avec pièces jointes",
     "isStarred": "Favoris",
@@ -86,7 +90,8 @@
     "offlineCached": "Vous êtes hors ligne. Voici les e-mails que vous avez chargés en dernier.",
     "outboxWaiting": {
       "one": "{count} modification attend une connexion",
-      "other": "{count} modifications attendent une connexion"
+      "other": "{count} modifications attendent une connexion",
+      "many": "{count} modifications attendent une connexion"
     }
   },
   "swipe": {
@@ -133,11 +138,13 @@
     "hideDetails": "Masquer les détails",
     "recipients": {
       "one": "Destinataires ({count})",
-      "other": "Destinataires ({count})"
+      "other": "Destinataires ({count})",
+      "many": "Destinataires ({count})"
     },
     "attachments": {
       "one": "{count} pièce jointe",
-      "other": "{count} pièces jointes"
+      "other": "{count} pièces jointes",
+      "many": "{count} pièces jointes"
     },
     "attachment": "Pièce jointe",
     "reply": "Répondre",
@@ -162,7 +169,8 @@
     "loadFailed": "Impossible de charger cet e-mail",
     "conversation": {
       "one": "{count} message dans cette conversation",
-      "other": "{count} messages dans cette conversation"
+      "other": "{count} messages dans cette conversation",
+      "many": "{count} messages dans cette conversation"
     },
     "openContact": "Ouvrir le contact",
     "downloading": "Téléchargement de « {name} »…",
@@ -307,16 +315,19 @@
     "whenMoment": "dans un instant",
     "whenMinutes": {
       "one": "dans {count} minute",
-      "other": "dans {count} minutes"
+      "other": "dans {count} minutes",
+      "many": "dans {count} minutes"
     },
     "whenHours": {
       "one": "dans {count} heure",
-      "other": "dans {count} heures"
+      "other": "dans {count} heures",
+      "many": "dans {count} heures"
     },
     "whenTomorrow": "demain",
     "whenDays": {
       "one": "dans {count} jour",
-      "other": "dans {count} jours"
+      "other": "dans {count} jours",
+      "many": "dans {count} jours"
     },
     "weldReachHint": "WeldMail est conçu pour les e-mails en tête-à-tête. Pour les campagnes de prospection auprès de personnes qui ne vous connaissent pas encore, utilisez WeldReach : un administrateur de l’espace de travail peut demander l’accès dans l’App Store sur le web.",
     "firstContactTitle": "Limite de nouveaux contacts atteinte",
@@ -412,7 +423,8 @@
     "outboxEmpty": "Rien en attente",
     "outboxWaiting": {
       "one": "{count} modification en attente",
-      "other": "{count} modifications en attente"
+      "other": "{count} modifications en attente",
+      "many": "{count} modifications en attente"
     },
     "sendNow": "Synchroniser maintenant",
     "outboxDescription": "Ce que vous faites hors ligne est conservé sur ce téléphone et envoyé dès que vous êtes de nouveau en ligne."
@@ -428,7 +440,8 @@
     "unsubscribedTab": "Désabonné ({count})",
     "emails": {
       "one": "{count} e-mail",
-      "other": "{count} e-mails"
+      "other": "{count} e-mails",
+      "many": "{count} e-mails"
     },
     "last": "Dernier : {date}",
     "noMatches": "Aucun expéditeur ne correspond à votre recherche",

@@ -112,7 +112,8 @@
     "add": "Ajouter un élément",
     "count": {
       "one": "{count} élément",
-      "other": "{count} éléments"
+      "other": "{count} éléments",
+      "many": "{count} éléments"
     },
     "hasTotp": "A un code 2FA"
   },
@@ -131,7 +132,8 @@
     },
     "members": {
       "one": "{count} membre",
-      "other": "{count} membres"
+      "other": "{count} membres",
+      "many": "{count} membres"
     },
     "noItems": "Ce coffre est vide",
     "noItemsDescription": "Les éléments ajoutés ici sont partagés avec tous les membres du coffre.",
@@ -148,7 +150,8 @@
     "totp": "Code 2FA",
     "totpExpires": {
       "one": "{count} s restante",
-      "other": "{count} s restantes"
+      "other": "{count} s restantes",
+      "many": "{count} s restantes"
     },
     "totpOffline": "Connexion requise",
     "notes": "Notes",
@@ -356,7 +359,8 @@
     "fixHint": "Les plus faibles d’abord. Ouvrez un identifiant pour changer son mot de passe.",
     "reusedOn": {
       "one": "Réutilisé sur {count} identifiants",
-      "other": "Réutilisé sur {count} identifiants"
+      "other": "Réutilisé sur {count} identifiants",
+      "many": "Réutilisé sur {count} identifiants"
     },
     "attentionTitle": "À surveiller",
     "allHealthy": "Tous les mots de passe semblent sains.",

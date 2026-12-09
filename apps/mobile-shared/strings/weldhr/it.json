@@ -49,11 +49,13 @@
     "toDo": "Da fare",
     "openTasks": {
       "one": "{count} attività aperta",
-      "other": "{count} attività aperte"
+      "other": "{count} attività aperte",
+      "many": "{count} attività aperte"
     },
     "toAcknowledge": {
       "one": "{count} da leggere",
-      "other": "{count} da leggere"
+      "other": "{count} da leggere",
+      "many": "{count} da leggere"
     },
     "requestTimeOff": "Richiedi ferie",
     "reportSick": "Segnala malattia",
@@ -69,11 +71,13 @@
     "photoReceipt": "Scatta una foto di una ricevuta",
     "openShiftsToSignUp": {
       "one": "{count} turno aperto a cui iscriversi",
-      "other": "{count} turni aperti a cui iscriversi"
+      "other": "{count} turni aperti a cui iscriversi",
+      "many": "{count} turni aperti a cui iscriversi"
     },
     "unreadAnnouncements": {
       "one": "{count} annuncio non letto",
-      "other": "{count} annunci non letti"
+      "other": "{count} annunci non letti",
+      "many": "{count} annunci non letti"
     },
     "openTasksLabel": "Task aperti",
     "toConfirm": "Da confermare",
@@ -91,7 +95,8 @@
     "prorated": "Proporzionale per quest'anno",
     "days": {
       "one": "{count} giorno",
-      "other": "{count} giorni"
+      "other": "{count} giorni",
+      "many": "{count} giorni"
     },
     "daysFraction": "{days} giorni",
     "used": "Usati {days}",
@@ -122,7 +127,8 @@
     "reasonPlaceholder": "Facoltativo, per il tuo responsabile",
     "estimate": {
       "one": "Circa {count} giorno lavorativo",
-      "other": "Circa {count} giorni lavorativi"
+      "other": "Circa {count} giorni lavorativi",
+      "many": "Circa {count} giorni lavorativi"
     },
     "needsApproval": "Il tuo responsabile approva questa richiesta.",
     "autoApproved": "Questo tipo è approvato subito.",
@@ -361,7 +367,8 @@
     "details": "Turno aperto",
     "spotsLeft": {
       "one": "{count} posto libero",
-      "other": "{count} posti liberi"
+      "other": "{count} posti liberi",
+      "many": "{count} posti liberi"
     },
     "spots": "Posti",
     "spotsOf": "{left} su {total} rimasti",

@@ -54,6 +54,7 @@
     <plurals name="weldchat_calls_participant_count">
         <item quantity="one">%1$d participant</item>
         <item quantity="other">%1$d participants</item>
+        <item quantity="many">%1$d participants</item>
     </plurals>
     <string name="weldchat_calls_recent">Récents</string>
     <string name="weldchat_calls_unknown">Inconnu</string>
@@ -73,11 +74,13 @@
     <plurals name="weldchat_channel_call_hours">
         <item quantity="one">%1$d heure</item>
         <item quantity="other">%1$d heures</item>
+        <item quantity="many">%1$d heures</item>
     </plurals>
     <string name="weldchat_channel_call_lasted">%1$s — %2$s</string>
     <plurals name="weldchat_channel_call_minutes">
         <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d minutes</item>
+        <item quantity="many">%1$d minutes</item>
     </plurals>
     <string name="weldchat_channel_call_ongoing">Appel en cours</string>
     <string name="weldchat_channel_call_started">Appel démarré</string>
@@ -119,6 +122,7 @@
     <plurals name="weldchat_channel_reply_count">
         <item quantity="one">%1$d réponse</item>
         <item quantity="other">%1$d réponses</item>
+        <item quantity="many">%1$d réponses</item>
     </plurals>
     <string name="weldchat_channel_replying_to">Réponse à %1$s</string>
     <string name="weldchat_channel_save_message_failed">Impossible d’enregistrer le message.</string>
@@ -164,6 +168,7 @@
     <plurals name="weldchat_channel_info_member_count">
         <item quantity="one">%1$d membre</item>
         <item quantity="other">%1$d membres</item>
+        <item quantity="many">%1$d membres</item>
     </plurals>
     <string name="weldchat_channel_info_members">Membres</string>
     <string name="weldchat_channel_info_no_description">Aucune description pour l’instant</string>
@@ -248,6 +253,7 @@
     <plurals name="weldchat_home_channel_count">
         <item quantity="one">%1$d canal</item>
         <item quantity="other">%1$d canaux</item>
+        <item quantity="many">%1$d canaux</item>
     </plurals>
     <string name="weldchat_home_channels_group">Canaux</string>
     <string name="weldchat_home_compose_category">Catégorie</string>
@@ -265,11 +271,13 @@
     <plurals name="weldchat_home_item_count">
         <item quantity="one">%1$d élément</item>
         <item quantity="other">%1$d éléments</item>
+        <item quantity="many">%1$d éléments</item>
     </plurals>
     <string name="weldchat_home_item_count_capped">%1$d+ éléments</string>
     <plurals name="weldchat_home_live_count">
         <item quantity="one">%1$d en direct</item>
         <item quantity="other">%1$d en direct</item>
+        <item quantity="many">%1$d en direct</item>
     </plurals>
     <string name="weldchat_home_new_item">Nouveau</string>
     <string name="weldchat_home_other_channels_group">Autres canaux</string>
@@ -296,6 +304,7 @@
     <plurals name="weldchat_invite_people_added">
         <item quantity="one">%1$d personne ajoutée</item>
         <item quantity="other">%1$d personnes ajoutées</item>
+        <item quantity="many">%1$d personnes ajoutées</item>
     </plurals>
     <string name="weldchat_invite_people_everyone_in">Tout le monde est déjà dans ce canal</string>
     <string name="weldchat_invite_people_failed">Impossible d’ajouter des personnes à ce canal.</string>
@@ -325,6 +334,7 @@
     <plurals name="weldchat_member_breaks">
         <item quantity="one">%1$d pause</item>
         <item quantity="other">%1$d pauses</item>
+        <item quantity="many">%1$d pauses</item>
     </plurals>
     <string name="weldchat_member_call">Appel</string>
     <string name="weldchat_member_common_channels">Canaux et MP</string>
@@ -338,6 +348,7 @@
     <plurals name="weldchat_member_common_member_count">
         <item quantity="one">%1$d membre</item>
         <item quantity="other">%1$d membres</item>
+        <item quantity="many">%1$d membres</item>
     </plurals>
     <string name="weldchat_member_common_projects">Projets</string>
     <string name="weldchat_member_common_tasks">Tâches</string>

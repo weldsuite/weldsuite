@@ -14,6 +14,7 @@
     <plurals name="weldmeet_history_participants">
         <item quantity="one">%1$d persona</item>
         <item quantity="other">%1$d persone</item>
+        <item quantity="many">%1$d persone</item>
     </plurals>
     <string name="weldmeet_history_search_clear">Cancella ricerca</string>
     <string name="weldmeet_history_search_placeholder">Cerca riunioni</string>
@@ -137,6 +138,7 @@
     <plurals name="weldmeet_room_waiting">
         <item quantity="one">%1$d in attesa di entrare</item>
         <item quantity="other">%1$d in attesa di entrare</item>
+        <item quantity="many">%1$d in attesa di entrare</item>
     </plurals>
     <string name="weldmeet_room_waiting_for_host">In attesa dell\'organizzatore</string>
     <string name="weldmeet_room_waiting_for_host_hint">La riunione inizia quando l\'organizzatore si unisce.</string>

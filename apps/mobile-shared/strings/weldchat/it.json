@@ -22,7 +22,8 @@
     "createChannelHint": "Uno spazio per un team, un progetto o un argomento.",
     "channelCount": {
       "one": "{count} canale",
-      "other": "{count} canali"
+      "other": "{count} canali",
+      "many": "{count} canali"
     },
     "emptyTitle": "Nessun canale",
     "emptyHint": "Crea un canale per il tuo team, oppure avvia un messaggio diretto.",
@@ -41,12 +42,14 @@
     "profileAndSettings": "Profilo e impostazioni",
     "itemCount": {
       "one": "{count} elemento",
-      "other": "{count} elementi"
+      "other": "{count} elementi",
+      "many": "{count} elementi"
     },
     "itemCountCapped": "{count}+ elementi",
     "liveCount": {
       "one": "{count} in diretta",
-      "other": "{count} in diretta"
+      "other": "{count} in diretta",
+      "many": "{count} in diretta"
     },
     "sectionActions": "Azioni della sezione",
     "addChannel": "Aggiungi canale",
@@ -100,7 +103,8 @@
     "ongoingVideoCall": "Videochiamata in corso",
     "participantCount": {
       "one": "{count} partecipante",
-      "other": "{count} partecipanti"
+      "other": "{count} partecipanti",
+      "many": "{count} partecipanti"
     },
     "voiceCall": "Chiamata vocale",
     "videoCall": "Videochiamata",
@@ -159,7 +163,8 @@
     },
     "replyCount": {
       "one": "{count} risposta",
-      "other": "{count} risposte"
+      "other": "{count} risposte",
+      "many": "{count} risposte"
     },
     "joinCall": "Partecipa",
     "missedCall": "Chiamata persa",
@@ -169,11 +174,13 @@
     "callFewSeconds": "pochi secondi",
     "callMinutes": {
       "one": "{count} minuto",
-      "other": "{count} minuti"
+      "other": "{count} minuti",
+      "many": "{count} minuti"
     },
     "callHours": {
       "one": "{count} ora",
-      "other": "{count} ore"
+      "other": "{count} ore",
+      "many": "{count} ore"
     },
     "callLasted": "{duration} — {when}",
     "editingMessage": "Modifica messaggio",
@@ -286,7 +293,8 @@
     "hoursRange": "{open} – {close}",
     "breaks": {
       "one": "{count} pausa",
-      "other": "{count} pause"
+      "other": "{count} pause",
+      "many": "{count} pause"
     },
     "weekdays": {
       "monday": "Lunedì",
@@ -316,7 +324,8 @@
       "helpdesk": "Helpdesk",
       "memberCount": {
         "one": "{count} membro",
-        "other": "{count} membri"
+        "other": "{count} membri",
+        "many": "{count} membri"
       },
       "delegated": "{status} · delegato"
     },
@@ -449,7 +458,8 @@
     "members": "Membri",
     "memberCount": {
       "one": "{count} membro",
-      "other": "{count} membri"
+      "other": "{count} membri",
+      "many": "{count} membri"
     },
     "actions": "Azioni",
     "rename": "Rinomina canale",
@@ -498,7 +508,8 @@
     "noMatch": "Nessuna persona corrisponde alla ricerca",
     "added": {
       "one": "{count} persona aggiunta",
-      "other": "{count} persone aggiunte"
+      "other": "{count} persone aggiunte",
+      "many": "{count} persone aggiunte"
     },
     "failed": "Impossibile aggiungere persone a questo canale."
   },

@@ -40,6 +40,7 @@
         <item quantity="one">a %1$d další</item>
         <item quantity="few">a %1$d další</item>
         <item quantity="other">a %1$d dalších</item>
+        <item quantity="many">a %1$d dalších</item>
     </plurals>
     <string name="weldmail_common_discard">Zahodit</string>
     <string name="weldmail_common_me">já</string>
@@ -137,6 +138,7 @@
         <item quantity="one">%1$d účet</item>
         <item quantity="few">%1$d účty</item>
         <item quantity="other">%1$d účtů</item>
+        <item quantity="many">%1$d účtů</item>
     </plurals>
     <string name="weldmail_drawer_add_account">Přidat účet</string>
     <string name="weldmail_drawer_add_label">Přidat štítek</string>
@@ -197,6 +199,7 @@
         <item quantity="one">%1$d změna čeká na připojení.</item>
         <item quantity="few">%1$d změny čekají na připojení.</item>
         <item quantity="other">%1$d změn čeká na připojení.</item>
+        <item quantity="many">%1$d změn čeká na připojení.</item>
     </plurals>
     <string name="weldmail_inbox_pinned">Připnuto</string>
     <string name="weldmail_inbox_search_mail">Hledat v poště</string>
@@ -207,11 +210,13 @@
         <item quantity="one">%1$d nepřečtený</item>
         <item quantity="few">%1$d nepřečtené</item>
         <item quantity="other">%1$d nepřečtených</item>
+        <item quantity="many">%1$d nepřečtených</item>
     </plurals>
     <plurals name="weldmail_inbox_weeks_ago">
         <item quantity="one">před %1$d týdnem</item>
         <item quantity="few">před %1$d týdny</item>
         <item quantity="other">před %1$d týdny</item>
+        <item quantity="many">před %1$d týdny</item>
     </plurals>
     <string name="weldmail_label_picker_empty">Zatím žádné štítky. Vytvořte jej v nabídce poštovní schránky.</string>
     <string name="weldmail_label_picker_title">Štítky</string>
@@ -235,6 +240,7 @@
         <item quantity="one">%1$d příloha</item>
         <item quantity="few">%1$d přílohy</item>
         <item quantity="other">%1$d příloh</item>
+        <item quantity="many">%1$d příloh</item>
     </plurals>
     <string name="weldmail_message_blocked_link">Tento odkaz nelze otevřít.</string>
     <string name="weldmail_message_cannot_open_title">Přílohu nelze otevřít</string>
@@ -242,6 +248,7 @@
         <item quantity="one">%1$d zpráva v této konverzaci</item>
         <item quantity="few">%1$d zprávy v této konverzaci</item>
         <item quantity="other">%1$d zpráv v této konverzaci</item>
+        <item quantity="many">%1$d zpráv v této konverzaci</item>
     </plurals>
     <string name="weldmail_message_delete">Smazat</string>
     <string name="weldmail_message_download_failed">„%1$s“ nelze stáhnout. Zkontrolujte připojení a zkuste to znovu.</string>
@@ -264,6 +271,7 @@
         <item quantity="one">Příjemce (%1$d)</item>
         <item quantity="few">Příjemci (%1$d)</item>
         <item quantity="other">Příjemců (%1$d)</item>
+        <item quantity="many">Příjemců (%1$d)</item>
     </plurals>
     <string name="weldmail_message_reply">Odpovědět</string>
     <string name="weldmail_message_reply_all">Odpovědět všem</string>
@@ -349,16 +357,19 @@
         <item quantity="one">za %1$d den</item>
         <item quantity="few">za %1$d dny</item>
         <item quantity="other">za %1$d dní</item>
+        <item quantity="many">za %1$d dní</item>
     </plurals>
     <plurals name="weldmail_send_error_when_hours">
         <item quantity="one">za %1$d hodinu</item>
         <item quantity="few">za %1$d hodiny</item>
         <item quantity="other">za %1$d hodin</item>
+        <item quantity="many">za %1$d hodin</item>
     </plurals>
     <plurals name="weldmail_send_error_when_minutes">
         <item quantity="one">za %1$d minutu</item>
         <item quantity="few">za %1$d minuty</item>
         <item quantity="other">za %1$d minut</item>
+        <item quantity="many">za %1$d minut</item>
     </plurals>
     <string name="weldmail_send_error_when_moment">za chvilku</string>
     <string name="weldmail_send_error_when_tomorrow">zítra</string>
@@ -385,6 +396,7 @@
         <item quantity="one">%1$d změna čeká</item>
         <item quantity="few">%1$d změny čekají</item>
         <item quantity="other">%1$d změn čeká</item>
+        <item quantity="many">%1$d změn čeká</item>
     </plurals>
     <string name="weldmail_settings_send_now">Synchronizovat nyní</string>
     <string name="weldmail_settings_subscriptions">Předplatná</string>
@@ -397,6 +409,7 @@
         <item quantity="one">%1$d e-mail</item>
         <item quantity="few">%1$d e-maily</item>
         <item quantity="other">%1$d e-mailů</item>
+        <item quantity="many">%1$d e-mailů</item>
     </plurals>
     <string name="weldmail_subscriptions_empty_active">Nebyly nalezeny žádné odběry</string>
     <string name="weldmail_subscriptions_empty_hint">Newslettery se zde zobrazují, jakmile přijdou. Prohledejte schránku a najděte ty, které již odebíráte.</string>

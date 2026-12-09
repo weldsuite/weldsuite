@@ -19,7 +19,8 @@
     "andMore": {
       "one": "a {count} další",
       "few": "a {count} další",
-      "other": "a {count} dalších"
+      "other": "a {count} dalších",
+      "many": "a {count} dalších"
     }
   },
   "labels": {
@@ -42,7 +43,8 @@
     "accounts": {
       "one": "{count} účet",
       "few": "{count} účty",
-      "other": "{count} účtů"
+      "other": "{count} účtů",
+      "many": "{count} účtů"
     },
     "more": "Více",
     "less": "Méně",
@@ -68,7 +70,8 @@
     "weeksAgo": {
       "one": "před {count} týdnem",
       "few": "před {count} týdny",
-      "other": "před {count} týdny"
+      "other": "před {count} týdny",
+      "many": "před {count} týdny"
     },
     "toPrefix": "Komu:",
     "noRecipient": "Bez příjemce",
@@ -76,7 +79,8 @@
     "unreadInThread": {
       "one": "{count} nepřečtený",
       "few": "{count} nepřečtené",
-      "other": "{count} nepřečtených"
+      "other": "{count} nepřečtených",
+      "many": "{count} nepřečtených"
     },
     "hasAttachments": "Má přílohy",
     "isStarred": "Oblíbené",
@@ -91,7 +95,8 @@
     "outboxWaiting": {
       "one": "{count} změna čeká na připojení.",
       "few": "{count} změny čekají na připojení.",
-      "other": "{count} změn čeká na připojení."
+      "other": "{count} změn čeká na připojení.",
+      "many": "{count} změn čeká na připojení."
     }
   },
   "swipe": {
@@ -139,12 +144,14 @@
     "recipients": {
       "one": "Příjemce ({count})",
       "few": "Příjemci ({count})",
-      "other": "Příjemců ({count})"
+      "other": "Příjemců ({count})",
+      "many": "Příjemců ({count})"
     },
     "attachments": {
       "one": "{count} příloha",
       "few": "{count} přílohy",
-      "other": "{count} příloh"
+      "other": "{count} příloh",
+      "many": "{count} příloh"
     },
     "attachment": "Příloha",
     "reply": "Odpovědět",
@@ -170,7 +177,8 @@
     "conversation": {
       "one": "{count} zpráva v této konverzaci",
       "few": "{count} zprávy v této konverzaci",
-      "other": "{count} zpráv v této konverzaci"
+      "other": "{count} zpráv v této konverzaci",
+      "many": "{count} zpráv v této konverzaci"
     },
     "openContact": "Otevřít kontakt",
     "downloading": "Stahování „{name}“…",
@@ -316,18 +324,21 @@
     "whenMinutes": {
       "one": "za {count} minutu",
       "few": "za {count} minuty",
-      "other": "za {count} minut"
+      "other": "za {count} minut",
+      "many": "za {count} minut"
     },
     "whenHours": {
       "one": "za {count} hodinu",
       "few": "za {count} hodiny",
-      "other": "za {count} hodin"
+      "other": "za {count} hodin",
+      "many": "za {count} hodin"
     },
     "whenTomorrow": "zítra",
     "whenDays": {
       "one": "za {count} den",
       "few": "za {count} dny",
-      "other": "za {count} dní"
+      "other": "za {count} dní",
+      "many": "za {count} dní"
     },
     "weldReachHint": "WeldMail slouží k e-mailové komunikaci jeden na jednoho. Pro kampaně oslovující lidi, kteří vás zatím neznají, použijte WeldReach: správce pracovního prostoru může požádat o přístup v App Store na webu.",
     "firstContactTitle": "Dosažen limit nových kontaktů",
@@ -424,7 +435,8 @@
     "outboxWaiting": {
       "one": "{count} změna čeká",
       "few": "{count} změny čekají",
-      "other": "{count} změn čeká"
+      "other": "{count} změn čeká",
+      "many": "{count} změn čeká"
     },
     "sendNow": "Synchronizovat nyní",
     "outboxDescription": "Co uděláte offline, se uchová v tomto telefonu a odešle se, až budete zase online."
@@ -441,7 +453,8 @@
     "emails": {
       "one": "{count} e-mail",
       "few": "{count} e-maily",
-      "other": "{count} e-mailů"
+      "other": "{count} e-mailů",
+      "many": "{count} e-mailů"
     },
     "last": "Naposledy {date}",
     "noMatches": "Hledání neodpovídá žádnému odesílateli",

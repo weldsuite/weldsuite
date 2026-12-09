@@ -102,13 +102,13 @@ function escapeValue(text: string): string {
 }
 
 function unescapeValue(text: string): string {
-  return text.replace(/\\(n|\\)/g, (_match, ch: string) => (ch === 'n' ? '\n' : '\\'));
+  return text.replace(/\\([n\\])/g, (_match, ch: string) => (ch === 'n' ? '\n' : '\\'));
 }
 
 /** The lines of a catalog (`<key> <escaped value>`, sorted by key), for tools that diff or merge them. */
 export function catalogToText(entries: Catalog): string {
   return [...entries.keys()]
-    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+    .sort((a, b) => (a < b ? -1 : Number(a > b)))
     .map((key) => `${key} ${escapeValue(entries.get(key) as string)}`)
     .join('\n');
 }
@@ -145,6 +145,18 @@ function cachedHash(text: string): string {
   return hash;
 }
 
+/** A plural group as the catalog has it, limited to the language's `wanted` categories; English's when it has no `other`. */
+function applyPlural(node: Parameters<typeof pluralKey>[0], catalog: Catalog, wanted: ReadonlySet<string>): unknown {
+  const key = pluralKey(node);
+  const out: Record<string, string> = {};
+  for (const category of PLURAL_ORDER) {
+    if (!wanted.has(category)) continue;
+    const text = catalog.get(`${key}.${category}`);
+    if (text !== undefined) out[category] = text;
+  }
+  return out.other === undefined ? node : out;
+}
+
 /**
  * `base` (the English tree) with every string the catalog translates replaced:
  * the same shape, arrays and plural groups kept. A string with no entry stays
@@ -158,16 +170,7 @@ export function applyCatalog<T>(base: T, catalog: Catalog, categories: readonly 
   const walk = (node: unknown): unknown => {
     if (typeof node === 'string') return catalog.get(cachedHash(node)) ?? node;
     if (Array.isArray(node)) return node.map(walk);
-    if (isPluralForms(node)) {
-      const key = pluralKey(node);
-      const out: Record<string, string> = {};
-      for (const category of PLURAL_ORDER) {
-        if (!wanted.has(category)) continue;
-        const text = catalog.get(`${key}.${category}`);
-        if (text !== undefined) out[category] = text;
-      }
-      return out.other === undefined ? node : out;
-    }
+    if (isPluralForms(node)) return applyPlural(node, catalog, wanted);
     if (isTree(node)) {
       const out: Tree = {};
       for (const [name, value] of Object.entries(node)) out[name] = walk(value);

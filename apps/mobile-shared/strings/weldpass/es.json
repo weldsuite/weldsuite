@@ -112,7 +112,8 @@
     "add": "Añadir elemento",
     "count": {
       "one": "{count} elemento",
-      "other": "{count} elementos"
+      "other": "{count} elementos",
+      "many": "{count} elementos"
     },
     "hasTotp": "Tiene un código 2FA"
   },
@@ -131,7 +132,8 @@
     },
     "members": {
       "one": "{count} miembro",
-      "other": "{count} miembros"
+      "other": "{count} miembros",
+      "many": "{count} miembros"
     },
     "noItems": "Esta bóveda está vacía",
     "noItemsDescription": "Los elementos añadidos aquí se comparten con todos los miembros de la bóveda.",
@@ -148,7 +150,8 @@
     "totp": "Código 2FA",
     "totpExpires": {
       "one": "Queda {count} s",
-      "other": "Quedan {count} s"
+      "other": "Quedan {count} s",
+      "many": "Quedan {count} s"
     },
     "totpOffline": "Requiere conexión",
     "notes": "Notas",
@@ -356,7 +359,8 @@
     "fixHint": "Primero las más débiles. Abre un inicio de sesión para cambiar su contraseña.",
     "reusedOn": {
       "one": "Reutilizada en {count} inicio de sesión",
-      "other": "Reutilizada en {count} inicios de sesión"
+      "other": "Reutilizada en {count} inicios de sesión",
+      "many": "Reutilizada en {count} inicios de sesión"
     },
     "attentionTitle": "Requieren atención",
     "allHealthy": "Todas las contraseñas parecen seguras.",

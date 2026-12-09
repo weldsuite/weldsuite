@@ -50,12 +50,14 @@
     "openTasks": {
       "one": "{count} otevřený úkol",
       "few": "{count} otevřené úkoly",
-      "other": "{count} otevřených úkolů"
+      "other": "{count} otevřených úkolů",
+      "many": "{count} otevřených úkolů"
     },
     "toAcknowledge": {
       "one": "{count} k přečtení",
       "few": "{count} k přečtení",
-      "other": "{count} k přečtení"
+      "other": "{count} k přečtení",
+      "many": "{count} k přečtení"
     },
     "requestTimeOff": "Požádat o volno",
     "reportSick": "Nahlásit nemoc",
@@ -72,12 +74,14 @@
     "openShiftsToSignUp": {
       "one": "{count} otevřená směna k přihlášení",
       "few": "{count} otevřené směny k přihlášení",
-      "other": "{count} otevřených směn k přihlášení"
+      "other": "{count} otevřených směn k přihlášení",
+      "many": "{count} otevřených směn k přihlášení"
     },
     "unreadAnnouncements": {
       "one": "{count} nepřečtené oznámení",
       "few": "{count} nepřečtená oznámení",
-      "other": "{count} nepřečtených oznámení"
+      "other": "{count} nepřečtených oznámení",
+      "many": "{count} nepřečtených oznámení"
     },
     "openTasksLabel": "Otevřené úkoly",
     "toConfirm": "K potvrzení",
@@ -96,7 +100,8 @@
     "days": {
       "one": "{count} den",
       "few": "{count} dny",
-      "other": "{count} dnů"
+      "other": "{count} dnů",
+      "many": "{count} dnů"
     },
     "daysFraction": "{days} dní",
     "used": "Využito {days}",
@@ -128,7 +133,8 @@
     "estimate": {
       "one": "Přibližně {count} pracovní den",
       "few": "Přibližně {count} pracovní dny",
-      "other": "Přibližně {count} pracovních dnů"
+      "other": "Přibližně {count} pracovních dnů",
+      "many": "Přibližně {count} pracovních dnů"
     },
     "needsApproval": "Tuto žádost schvaluje váš nadřízený.",
     "autoApproved": "Tento typ je schválen okamžitě.",
@@ -368,7 +374,8 @@
     "spotsLeft": {
       "one": "{count} místo volné",
       "few": "{count} místa volná",
-      "other": "{count} míst volných"
+      "other": "{count} míst volných",
+      "many": "{count} míst volných"
     },
     "spots": "Místa",
     "spotsOf": "Zbývá {left} z {total}",

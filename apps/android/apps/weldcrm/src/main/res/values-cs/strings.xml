@@ -209,11 +209,13 @@
         <item quantity="one">%1$d společnost</item>
         <item quantity="few">%1$d společnosti</item>
         <item quantity="other">%1$d společností</item>
+        <item quantity="many">%1$d společností</item>
     </plurals>
     <plurals name="weldcrm_lists_member_count_person">
         <item quantity="one">%1$d osoba</item>
         <item quantity="few">%1$d osoby</item>
         <item quantity="other">%1$d osob</item>
+        <item quantity="many">%1$d osob</item>
     </plurals>
     <string name="weldcrm_lists_members_load_failed">Členy seznamu se nepodařilo načíst</string>
     <string name="weldcrm_lists_name_label">Název</string>
@@ -339,6 +341,7 @@
         <item quantity="one">%1$d účastník</item>
         <item quantity="few">%1$d účastníci</item>
         <item quantity="other">%1$d účastníků</item>
+        <item quantity="many">%1$d účastníků</item>
     </plurals>
     <string name="weldcrm_records_company">Společnost</string>
     <string name="weldcrm_records_compose_email">Napsat e-mail</string>
@@ -431,6 +434,7 @@
         <item quantity="one">%1$d osoba zařazena</item>
         <item quantity="few">%1$d osoby zařazeny</item>
         <item quantity="other">%1$d osob zařazeno</item>
+        <item quantity="many">%1$d osob zařazeno</item>
     </plurals>
     <string name="weldcrm_sequences_enrolled_on">Zařazeno %1$s</string>
     <string name="weldcrm_sequences_enrolled_toast">%1$s zařazen</string>
@@ -487,6 +491,7 @@
         <item quantity="one">%1$d krok</item>
         <item quantity="few">%1$d kroky</item>
         <item quantity="other">%1$d kroků</item>
+        <item quantity="many">%1$d kroků</item>
     </plurals>
     <string name="weldcrm_sequences_step_progress">Krok %1$s z %2$s</string>
     <string name="weldcrm_sequences_title">Číselné řady</string>

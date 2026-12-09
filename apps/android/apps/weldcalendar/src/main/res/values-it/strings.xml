@@ -7,6 +7,7 @@
     <plurals name="weldcalendar_agenda_event_count">
         <item quantity="one">%1$d evento</item>
         <item quantity="other">%1$d eventi</item>
+        <item quantity="many">%1$d eventi</item>
     </plurals>
     <string name="weldcalendar_agenda_new_event">Nuovo evento</string>
     <string name="weldcalendar_agenda_title">Pianificazione</string>
@@ -123,18 +124,22 @@
     <plurals name="weldcalendar_repeat_every_days">
         <item quantity="one">Every day</item>
         <item quantity="other">Every %1$d days</item>
+        <item quantity="many">Every %1$d days</item>
     </plurals>
     <plurals name="weldcalendar_repeat_every_months">
         <item quantity="one">Every month</item>
         <item quantity="other">Every %1$d months</item>
+        <item quantity="many">Every %1$d months</item>
     </plurals>
     <plurals name="weldcalendar_repeat_every_weeks">
         <item quantity="one">Every week</item>
         <item quantity="other">Every %1$d weeks</item>
+        <item quantity="many">Every %1$d weeks</item>
     </plurals>
     <plurals name="weldcalendar_repeat_every_years">
         <item quantity="one">Every year</item>
         <item quantity="other">Every %1$d years</item>
+        <item quantity="many">Every %1$d years</item>
     </plurals>
     <string name="weldcalendar_repeat_keep_custom">Mantieni la pianificazione attuale</string>
     <string name="weldcalendar_repeat_monthly">Ogni mese</string>
@@ -143,6 +148,7 @@
     <plurals name="weldcalendar_repeat_times">
         <item quantity="one">once</item>
         <item quantity="other">%1$d times</item>
+        <item quantity="many">%1$d times</item>
     </plurals>
     <string name="weldcalendar_repeat_until">%1$s, fino al %2$s</string>
     <string name="weldcalendar_repeat_weekdays">Ogni giorno feriale</string>

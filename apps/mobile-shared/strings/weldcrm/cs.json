@@ -373,12 +373,14 @@
     "memberCountCompany": {
       "one": "{count} společnost",
       "few": "{count} společnosti",
-      "other": "{count} společností"
+      "other": "{count} společností",
+      "many": "{count} společností"
     },
     "memberCountPerson": {
       "one": "{count} osoba",
       "few": "{count} osoby",
-      "other": "{count} osob"
+      "other": "{count} osob",
+      "many": "{count} osob"
     },
     "add": "Nový seznam",
     "createTitle": "Nový seznam",
@@ -433,12 +435,14 @@
     "stepCount": {
       "one": "{count} krok",
       "few": "{count} kroky",
-      "other": "{count} kroků"
+      "other": "{count} kroků",
+      "many": "{count} kroků"
     },
     "enrolledCount": {
       "one": "{count} osoba zařazena",
       "few": "{count} osoby zařazeny",
-      "other": "{count} osob zařazeno"
+      "other": "{count} osob zařazeno",
+      "many": "{count} osob zařazeno"
     },
     "lastRun": "Poslední běh {date}",
     "neverRun": "Zatím nespuštěno",
@@ -620,7 +624,8 @@
     "attendees": {
       "one": "{count} účastník",
       "few": "{count} účastníci",
-      "other": "{count} účastníků"
+      "other": "{count} účastníků",
+      "many": "{count} účastníků"
     },
     "meetingStatus": {
       "scheduled": "Naplánováno",

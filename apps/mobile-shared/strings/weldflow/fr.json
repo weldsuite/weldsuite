@@ -74,15 +74,18 @@
     "noTasksDescription": "Les tâches qui vous sont assignées s’afficheront ici.",
     "projectCount": {
       "one": "{count} projet",
-      "other": "{count} projets"
+      "other": "{count} projets",
+      "many": "{count} projets"
     },
     "taskCount": {
       "one": "{count} tâche",
-      "other": "{count} tâches"
+      "other": "{count} tâches",
+      "many": "{count} tâches"
     },
     "assignedCount": {
       "one": "{count} assignée",
-      "other": "{count} assignées"
+      "other": "{count} assignées",
+      "many": "{count} assignées"
     }
   },
   "projects": {
@@ -170,7 +173,8 @@
     "unassigned": "Non assignée",
     "assigneeCount": {
       "one": "{count} assigné",
-      "other": "{count} assignés"
+      "other": "{count} assignés",
+      "many": "{count} assignés"
     },
     "noMembers": "Ce projet n’a pas encore de membres.",
     "estimatedHours": "Heures estimées",

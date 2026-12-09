@@ -208,10 +208,12 @@
     <plurals name="weldcrm_lists_member_count_company">
         <item quantity="one">%1$d entreprise</item>
         <item quantity="other">%1$d entreprises</item>
+        <item quantity="many">%1$d entreprises</item>
     </plurals>
     <plurals name="weldcrm_lists_member_count_person">
         <item quantity="one">%1$d personne</item>
         <item quantity="other">%1$d personnes</item>
+        <item quantity="many">%1$d personnes</item>
     </plurals>
     <string name="weldcrm_lists_members_load_failed">Échec du chargement des membres de la liste</string>
     <string name="weldcrm_lists_name_label">Nom</string>
@@ -336,6 +338,7 @@
     <plurals name="weldcrm_records_attendees">
         <item quantity="one">%1$d participant</item>
         <item quantity="other">%1$d participants</item>
+        <item quantity="many">%1$d participants</item>
     </plurals>
     <string name="weldcrm_records_company">Entreprise</string>
     <string name="weldcrm_records_compose_email">Écrire un e-mail</string>
@@ -427,6 +430,7 @@
     <plurals name="weldcrm_sequences_enrolled_count">
         <item quantity="one">%1$d personne inscrite</item>
         <item quantity="other">%1$d personnes inscrites</item>
+        <item quantity="many">%1$d personnes inscrites</item>
     </plurals>
     <string name="weldcrm_sequences_enrolled_on">Inscrit le %1$s</string>
     <string name="weldcrm_sequences_enrolled_toast">Inscription de %1$s réussie</string>
@@ -482,6 +486,7 @@
     <plurals name="weldcrm_sequences_step_count">
         <item quantity="one">%1$d étape</item>
         <item quantity="other">%1$d étapes</item>
+        <item quantity="many">%1$d étapes</item>
     </plurals>
     <string name="weldcrm_sequences_step_progress">Étape %1$s sur %2$s</string>
     <string name="weldcrm_sequences_title">Séquences</string>

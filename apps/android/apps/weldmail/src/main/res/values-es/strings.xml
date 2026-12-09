@@ -39,6 +39,7 @@
     <plurals name="weldmail_common_and_more">
         <item quantity="one">y %1$d más</item>
         <item quantity="other">y %1$d más</item>
+        <item quantity="many">y %1$d más</item>
     </plurals>
     <string name="weldmail_common_discard">Descartar</string>
     <string name="weldmail_common_me">yo</string>
@@ -135,6 +136,7 @@
     <plurals name="weldmail_drawer_accounts">
         <item quantity="one">%1$d cuenta</item>
         <item quantity="other">%1$d cuentas</item>
+        <item quantity="many">%1$d cuentas</item>
     </plurals>
     <string name="weldmail_drawer_add_account">Añadir cuenta</string>
     <string name="weldmail_drawer_add_label">Añadir etiqueta</string>
@@ -194,6 +196,7 @@
     <plurals name="weldmail_inbox_outbox_waiting">
         <item quantity="one">%1$d cambio espera una conexión</item>
         <item quantity="other">%1$d cambios esperan una conexión</item>
+        <item quantity="many">%1$d cambios esperan una conexión</item>
     </plurals>
     <string name="weldmail_inbox_pinned">Fijadas</string>
     <string name="weldmail_inbox_search_mail">Buscar en el correo</string>
@@ -203,10 +206,12 @@
     <plurals name="weldmail_inbox_unread_in_thread">
         <item quantity="one">%1$d sin leer</item>
         <item quantity="other">%1$d sin leer</item>
+        <item quantity="many">%1$d sin leer</item>
     </plurals>
     <plurals name="weldmail_inbox_weeks_ago">
         <item quantity="one">hace %1$d semana</item>
         <item quantity="other">hace %1$d semanas</item>
+        <item quantity="many">hace %1$d semanas</item>
     </plurals>
     <string name="weldmail_label_picker_empty">Aún no hay etiquetas. Crea una desde el menú del buzón.</string>
     <string name="weldmail_label_picker_title">Etiquetas</string>
@@ -229,12 +234,14 @@
     <plurals name="weldmail_message_attachments">
         <item quantity="one">%1$d adjunto</item>
         <item quantity="other">%1$d adjuntos</item>
+        <item quantity="many">%1$d adjuntos</item>
     </plurals>
     <string name="weldmail_message_blocked_link">No se puede abrir este enlace.</string>
     <string name="weldmail_message_cannot_open_title">No se puede abrir el adjunto</string>
     <plurals name="weldmail_message_conversation">
         <item quantity="one">%1$d mensaje en esta conversación</item>
         <item quantity="other">%1$d mensajes en esta conversación</item>
+        <item quantity="many">%1$d mensajes en esta conversación</item>
     </plurals>
     <string name="weldmail_message_delete">Eliminar</string>
     <string name="weldmail_message_download_failed">No se ha podido descargar «%1$s». Comprueba tu conexión e inténtalo de nuevo.</string>
@@ -256,6 +263,7 @@
     <plurals name="weldmail_message_recipients">
         <item quantity="one">Destinatarios (%1$d)</item>
         <item quantity="other">Destinatarios (%1$d)</item>
+        <item quantity="many">Destinatarios (%1$d)</item>
     </plurals>
     <string name="weldmail_message_reply">Responder</string>
     <string name="weldmail_message_reply_all">Responder a todos</string>
@@ -340,14 +348,17 @@
     <plurals name="weldmail_send_error_when_days">
         <item quantity="one">en %1$d día</item>
         <item quantity="other">en %1$d días</item>
+        <item quantity="many">en %1$d días</item>
     </plurals>
     <plurals name="weldmail_send_error_when_hours">
         <item quantity="one">en %1$d hora</item>
         <item quantity="other">en %1$d horas</item>
+        <item quantity="many">en %1$d horas</item>
     </plurals>
     <plurals name="weldmail_send_error_when_minutes">
         <item quantity="one">en %1$d minuto</item>
         <item quantity="other">en %1$d minutos</item>
+        <item quantity="many">en %1$d minutos</item>
     </plurals>
     <string name="weldmail_send_error_when_moment">en un momento</string>
     <string name="weldmail_send_error_when_tomorrow">mañana</string>
@@ -373,6 +384,7 @@
     <plurals name="weldmail_settings_outbox_waiting">
         <item quantity="one">%1$d cambio en espera</item>
         <item quantity="other">%1$d cambios en espera</item>
+        <item quantity="many">%1$d cambios en espera</item>
     </plurals>
     <string name="weldmail_settings_send_now">Sincronizar ahora</string>
     <string name="weldmail_settings_subscriptions">Suscripciones</string>
@@ -384,6 +396,7 @@
     <plurals name="weldmail_subscriptions_emails">
         <item quantity="one">%1$d correo</item>
         <item quantity="other">%1$d correos</item>
+        <item quantity="many">%1$d correos</item>
     </plurals>
     <string name="weldmail_subscriptions_empty_active">No se han encontrado suscripciones</string>
     <string name="weldmail_subscriptions_empty_hint">Los boletines aparecen aquí a medida que llegan. Escanea el buzón para encontrar los que ya tienes.</string>

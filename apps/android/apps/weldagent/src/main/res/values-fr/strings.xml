@@ -43,6 +43,7 @@
     <plurals name="weldagent_agents_runs">
         <item quantity="one">%1$d exécution</item>
         <item quantity="other">%1$d exécutions</item>
+        <item quantity="many">%1$d exécutions</item>
     </plurals>
     <string name="weldagent_agents_search_placeholder">Rechercher des agents</string>
     <string name="weldagent_agents_title">Agents</string>
@@ -73,12 +74,14 @@
     <plurals name="weldagent_credits_days_remaining">
         <item quantity="one">%1$d jour</item>
         <item quantity="other">%1$d jours</item>
+        <item quantity="many">%1$d jours</item>
     </plurals>
     <string name="weldagent_credits_exhausted">Cet espace de travail n’a plus de crédits IA.</string>
     <string name="weldagent_credits_low">Les crédits sont bientôt épuisés.</string>
     <plurals name="weldagent_credits_remaining">
         <item quantity="one">%1$d restant</item>
         <item quantity="other">%1$d restants</item>
+        <item quantity="many">%1$d restants</item>
     </plurals>
     <string name="weldagent_credits_resets">Réinitialisation dans</string>
     <string name="weldagent_credits_title">Crédits</string>
@@ -91,6 +94,7 @@
     <plurals name="weldagent_home_credits_sub">
         <item quantity="one">%1$d restant</item>
         <item quantity="other">%1$d restants</item>
+        <item quantity="many">%1$d restants</item>
     </plurals>
     <string name="weldagent_home_empty_chats">Aucune conversation pour l’instant</string>
     <string name="weldagent_home_empty_chats_sub">Démarrez une discussion avec l’un des agents de votre espace de travail.</string>
@@ -150,5 +154,6 @@
     <plurals name="weldagent_visuals_show_all_rows">
         <item quantity="one">Afficher %1$d ligne</item>
         <item quantity="other">Afficher les %1$d lignes</item>
+        <item quantity="many">Afficher les %1$d lignes</item>
     </plurals>
 </resources>

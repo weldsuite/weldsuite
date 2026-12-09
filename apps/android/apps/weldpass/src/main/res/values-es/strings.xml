@@ -150,6 +150,7 @@
     <plurals name="weldpass_health_reused_on">
         <item quantity="one">Reutilizada en %1$d inicio de sesión</item>
         <item quantity="other">Reutilizada en %1$d inicios de sesión</item>
+        <item quantity="many">Reutilizada en %1$d inicios de sesión</item>
     </plurals>
     <string name="weldpass_health_title">Estado de las contraseñas</string>
     <string name="weldpass_health_weak">Débil</string>
@@ -184,6 +185,7 @@
     <plurals name="weldpass_item_totp_expires">
         <item quantity="one">Queda %1$d s</item>
         <item quantity="other">Quedan %1$d s</item>
+        <item quantity="many">Quedan %1$d s</item>
     </plurals>
     <string name="weldpass_item_totp_failed">No se ha podido generar un código.</string>
     <string name="weldpass_item_totp_offline">Requiere conexión</string>
@@ -196,6 +198,7 @@
     <plurals name="weldpass_items_count">
         <item quantity="one">%1$d elemento</item>
         <item quantity="other">%1$d elementos</item>
+        <item quantity="many">%1$d elementos</item>
     </plurals>
     <string name="weldpass_items_empty">Aún no hay contraseñas</string>
     <string name="weldpass_items_empty_description">Añade un inicio de sesión, una nota segura o una tarjeta. Se guarda en tu bóveda personal, salvo que elijas una compartida.</string>
@@ -330,6 +333,7 @@
     <plurals name="weldpass_vaults_members">
         <item quantity="one">%1$d miembro</item>
         <item quantity="other">%1$d miembros</item>
+        <item quantity="many">%1$d miembros</item>
     </plurals>
     <string name="weldpass_vaults_no_items">Esta bóveda está vacía</string>
     <string name="weldpass_vaults_no_items_description">Los elementos añadidos aquí se comparten con todos los miembros de la bóveda.</string>

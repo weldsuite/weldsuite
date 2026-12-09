@@ -150,6 +150,7 @@
     <plurals name="weldpass_health_reused_on">
         <item quantity="one">Réutilisé sur %1$d identifiants</item>
         <item quantity="other">Réutilisé sur %1$d identifiants</item>
+        <item quantity="many">Réutilisé sur %1$d identifiants</item>
     </plurals>
     <string name="weldpass_health_title">État des mots de passe</string>
     <string name="weldpass_health_weak">Faible</string>
@@ -184,6 +185,7 @@
     <plurals name="weldpass_item_totp_expires">
         <item quantity="one">%1$d s restante</item>
         <item quantity="other">%1$d s restantes</item>
+        <item quantity="many">%1$d s restantes</item>
     </plurals>
     <string name="weldpass_item_totp_failed">Impossible de générer un code.</string>
     <string name="weldpass_item_totp_offline">Connexion requise</string>
@@ -196,6 +198,7 @@
     <plurals name="weldpass_items_count">
         <item quantity="one">%1$d élément</item>
         <item quantity="other">%1$d éléments</item>
+        <item quantity="many">%1$d éléments</item>
     </plurals>
     <string name="weldpass_items_empty">Aucun mot de passe pour l’instant</string>
     <string name="weldpass_items_empty_description">Ajoutez un identifiant, une note sécurisée ou une carte. Il est enregistré dans votre coffre personnel, sauf si vous en choisissez un partagé.</string>
@@ -330,6 +333,7 @@
     <plurals name="weldpass_vaults_members">
         <item quantity="one">%1$d membre</item>
         <item quantity="other">%1$d membres</item>
+        <item quantity="many">%1$d membres</item>
     </plurals>
     <string name="weldpass_vaults_no_items">Ce coffre est vide</string>
     <string name="weldpass_vaults_no_items_description">Les éléments ajoutés ici sont partagés avec tous les membres du coffre.</string>

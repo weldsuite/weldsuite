@@ -151,6 +151,7 @@
         <item quantity="one">Použito na %1$d přihlášení</item>
         <item quantity="few">Použito na %1$d přihlášeních</item>
         <item quantity="other">Použito na %1$d přihlášeních</item>
+        <item quantity="many">Použito na %1$d přihlášeních</item>
     </plurals>
     <string name="weldpass_health_title">Stav hesel</string>
     <string name="weldpass_health_weak">Slabý</string>
@@ -186,6 +187,7 @@
         <item quantity="one">%1$d s zbývá</item>
         <item quantity="few">%1$d s zbývají</item>
         <item quantity="other">%1$d s zbývá</item>
+        <item quantity="many">%1$d s zbývá</item>
     </plurals>
     <string name="weldpass_item_totp_failed">Kód se nepodařilo vygenerovat.</string>
     <string name="weldpass_item_totp_offline">Vyžaduje připojení</string>
@@ -199,6 +201,7 @@
         <item quantity="one">%1$d položka</item>
         <item quantity="few">%1$d položky</item>
         <item quantity="other">%1$d položek</item>
+        <item quantity="many">%1$d položek</item>
     </plurals>
     <string name="weldpass_items_empty">Zatím žádná hesla</string>
     <string name="weldpass_items_empty_description">Přidejte přihlášení, bezpečnou poznámku nebo kartu. Uloží se do vašeho osobního trezoru, pokud nevyberete sdílený.</string>
@@ -334,6 +337,7 @@
         <item quantity="one">%1$d člen</item>
         <item quantity="few">%1$d členové</item>
         <item quantity="other">%1$d členů</item>
+        <item quantity="many">%1$d členů</item>
     </plurals>
     <string name="weldpass_vaults_no_items">Tento trezor je prázdný</string>
     <string name="weldpass_vaults_no_items_description">Položky přidané zde jsou sdíleny se všemi v trezoru.</string>

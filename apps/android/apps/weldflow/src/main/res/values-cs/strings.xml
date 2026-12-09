@@ -36,6 +36,7 @@
         <item quantity="one">Přiřazeno: %1$d</item>
         <item quantity="few">Přiřazeno: %1$d</item>
         <item quantity="other">Přiřazeno: %1$d</item>
+        <item quantity="many">Přiřazeno: %1$d</item>
     </plurals>
     <string name="weldflow_dashboard_done">Hotovo</string>
     <string name="weldflow_dashboard_load_error">Řídicí panel nelze načíst.</string>
@@ -51,6 +52,7 @@
         <item quantity="one">%1$d projekt</item>
         <item quantity="few">%1$d projekty</item>
         <item quantity="other">%1$d projektů</item>
+        <item quantity="many">%1$d projektů</item>
     </plurals>
     <string name="weldflow_dashboard_projects">Projekty</string>
     <string name="weldflow_dashboard_recent_projects">Nedávné projekty</string>
@@ -60,6 +62,7 @@
         <item quantity="one">%1$d úkol</item>
         <item quantity="few">%1$d úkoly</item>
         <item quantity="other">%1$d úkolů</item>
+        <item quantity="many">%1$d úkolů</item>
     </plurals>
     <string name="weldflow_dashboard_title">WeldFlow</string>
     <string name="weldflow_more_account">Účet</string>
@@ -143,6 +146,7 @@
         <item quantity="one">%1$d přiřazená osoba</item>
         <item quantity="few">%1$d přiřazené osoby</item>
         <item quantity="other">%1$d přiřazených osob</item>
+        <item quantity="many">%1$d přiřazených osob</item>
     </plurals>
     <string name="weldflow_task_assignees">Přiřazení</string>
     <string name="weldflow_task_change_priority">Změnit prioritu</string>

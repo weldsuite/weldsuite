@@ -23,7 +23,8 @@
     "channelCount": {
       "one": "{count} kanál",
       "few": "{count} kanály",
-      "other": "{count} kanálů"
+      "other": "{count} kanálů",
+      "many": "{count} kanálů"
     },
     "emptyTitle": "Zatím žádné kanály",
     "emptyHint": "Vytvořte kanál pro svůj tým, nebo zahajte přímou zprávu.",
@@ -43,13 +44,15 @@
     "itemCount": {
       "one": "{count} položka",
       "few": "{count} položky",
-      "other": "{count} položek"
+      "other": "{count} položek",
+      "many": "{count} položek"
     },
     "itemCountCapped": "{count}+ položek",
     "liveCount": {
       "one": "{count} aktivní",
       "few": "{count} aktivní",
-      "other": "{count} aktivních"
+      "other": "{count} aktivních",
+      "many": "{count} aktivních"
     },
     "sectionActions": "Akce sekce",
     "addChannel": "Přidat kanál",
@@ -104,7 +107,8 @@
     "participantCount": {
       "one": "{count} účastník",
       "few": "{count} účastníci",
-      "other": "{count} účastníků"
+      "other": "{count} účastníků",
+      "many": "{count} účastníků"
     },
     "voiceCall": "Hlasový hovor",
     "videoCall": "Videohovor",
@@ -164,7 +168,8 @@
     "replyCount": {
       "one": "{count} odpověď",
       "few": "{count} odpovědi",
-      "other": "{count} odpovědí"
+      "other": "{count} odpovědí",
+      "many": "{count} odpovědí"
     },
     "joinCall": "Připojit se",
     "missedCall": "Zmeškaný hovor",
@@ -175,12 +180,14 @@
     "callMinutes": {
       "one": "{count} minuta",
       "few": "{count} minuty",
-      "other": "{count} minut"
+      "other": "{count} minut",
+      "many": "{count} minut"
     },
     "callHours": {
       "one": "{count} hodina",
       "few": "{count} hodiny",
-      "other": "{count} hodin"
+      "other": "{count} hodin",
+      "many": "{count} hodin"
     },
     "callLasted": "{duration} — {when}",
     "editingMessage": "Úprava zprávy",
@@ -294,7 +301,8 @@
     "breaks": {
       "one": "{count} přestávka",
       "few": "{count} přestávky",
-      "other": "{count} přestávek"
+      "other": "{count} přestávek",
+      "many": "{count} přestávek"
     },
     "weekdays": {
       "monday": "Pondělí",
@@ -325,7 +333,8 @@
       "memberCount": {
         "one": "{count} člen",
         "few": "{count} členové",
-        "other": "{count} členů"
+        "other": "{count} členů",
+        "many": "{count} členů"
       },
       "delegated": "{status} · delegováno"
     },
@@ -459,7 +468,8 @@
     "memberCount": {
       "one": "{count} člen",
       "few": "{count} členové",
-      "other": "{count} členů"
+      "other": "{count} členů",
+      "many": "{count} členů"
     },
     "actions": "Akce",
     "rename": "Přejmenovat kanál",
@@ -509,7 +519,8 @@
     "added": {
       "one": "Přidána {count} osoba",
       "few": "Přidány {count} osoby",
-      "other": "Přidáno {count} osob"
+      "other": "Přidáno {count} osob",
+      "many": "Přidáno {count} osob"
     },
     "failed": "Osoby nelze do tohoto kanálu přidat."
   },

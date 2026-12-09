@@ -44,6 +44,7 @@
         <item quantity="one">%1$d běh</item>
         <item quantity="few">%1$d běhy</item>
         <item quantity="other">%1$d běhů</item>
+        <item quantity="many">%1$d běhů</item>
     </plurals>
     <string name="weldagent_agents_search_placeholder">Hledat agenty</string>
     <string name="weldagent_agents_title">Agenti</string>
@@ -75,6 +76,7 @@
         <item quantity="one">%1$d den</item>
         <item quantity="few">%1$d dny</item>
         <item quantity="other">%1$d dnů</item>
+        <item quantity="many">%1$d dnů</item>
     </plurals>
     <string name="weldagent_credits_exhausted">Tomuto pracovnímu prostoru došly kredity AI.</string>
     <string name="weldagent_credits_low">Kredity docházejí.</string>
@@ -82,6 +84,7 @@
         <item quantity="one">%1$d zbývá</item>
         <item quantity="few">%1$d zbývají</item>
         <item quantity="other">%1$d zbývá</item>
+        <item quantity="many">%1$d zbývá</item>
     </plurals>
     <string name="weldagent_credits_resets">Obnoví se za</string>
     <string name="weldagent_credits_title">Kredity</string>
@@ -95,6 +98,7 @@
         <item quantity="one">%1$d zbývá</item>
         <item quantity="few">%1$d zbývají</item>
         <item quantity="other">%1$d zbývá</item>
+        <item quantity="many">%1$d zbývá</item>
     </plurals>
     <string name="weldagent_home_empty_chats">Zatím žádné konverzace</string>
     <string name="weldagent_home_empty_chats_sub">Zahajte chat s jedním z agentů pracovního prostoru.</string>
@@ -155,5 +159,6 @@
         <item quantity="one">Zobrazit %1$d řádek</item>
         <item quantity="few">Zobrazit %1$d řádky</item>
         <item quantity="other">Zobrazit všech %1$d řádků</item>
+        <item quantity="many">Zobrazit všech %1$d řádků</item>
     </plurals>
 </resources>

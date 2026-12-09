@@ -71,6 +71,7 @@
         <item quantity="one">%1$d den</item>
         <item quantity="few">%1$d dny</item>
         <item quantity="other">%1$d dnů</item>
+        <item quantity="many">%1$d dnů</item>
     </plurals>
     <string name="weldhr_balance_days_fraction">%1$s dní</string>
     <string name="weldhr_balance_left">Zbývá %1$s</string>
@@ -200,11 +201,13 @@
         <item quantity="one">%1$d otevřená směna k přihlášení</item>
         <item quantity="few">%1$d otevřené směny k přihlášení</item>
         <item quantity="other">%1$d otevřených směn k přihlášení</item>
+        <item quantity="many">%1$d otevřených směn k přihlášení</item>
     </plurals>
     <plurals name="weldhr_home_open_tasks">
         <item quantity="one">%1$d otevřený úkol</item>
         <item quantity="few">%1$d otevřené úkoly</item>
         <item quantity="other">%1$d otevřených úkolů</item>
+        <item quantity="many">%1$d otevřených úkolů</item>
     </plurals>
     <string name="weldhr_home_open_tasks_label">Otevřené úkoly</string>
     <string name="weldhr_home_photo_receipt">Vyfotit účtenku</string>
@@ -222,6 +225,7 @@
         <item quantity="one">%1$d k přečtení</item>
         <item quantity="few">%1$d k přečtení</item>
         <item quantity="other">%1$d k přečtení</item>
+        <item quantity="many">%1$d k přečtení</item>
     </plurals>
     <string name="weldhr_home_to_confirm">K potvrzení</string>
     <string name="weldhr_home_to_do">K vyřízení</string>
@@ -229,6 +233,7 @@
         <item quantity="one">%1$d nepřečtené oznámení</item>
         <item quantity="few">%1$d nepřečtená oznámení</item>
         <item quantity="other">%1$d nepřečtených oznámení</item>
+        <item quantity="many">%1$d nepřečtených oznámení</item>
     </plurals>
     <string name="weldhr_home_upload_receipt">Nahrát účtenku</string>
     <string name="weldhr_home_upload_receipt_hint">Vyberte fotografii účtenky</string>
@@ -253,6 +258,7 @@
         <item quantity="one">Přibližně %1$d pracovní den</item>
         <item quantity="few">Přibližně %1$d pracovní dny</item>
         <item quantity="other">Přibližně %1$d pracovních dnů</item>
+        <item quantity="many">Přibližně %1$d pracovních dnů</item>
     </plurals>
     <string name="weldhr_leave_form_from">Od</string>
     <string name="weldhr_leave_form_needs_approval">Tuto žádost schvaluje váš nadřízený.</string>
@@ -313,6 +319,7 @@
         <item quantity="one">%1$d místo volné</item>
         <item quantity="few">%1$d místa volná</item>
         <item quantity="other">%1$d míst volných</item>
+        <item quantity="many">%1$d míst volných</item>
     </plurals>
     <string name="weldhr_open_shifts_spots_of">Zbývá %1$s z %2$s</string>
     <string name="weldhr_open_shifts_submit">Registrovat se</string>

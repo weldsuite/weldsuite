@@ -70,6 +70,7 @@
         <item quantity="one">Splatnost za %1$d den</item>
         <item quantity="few">Splatnost za %1$d dny</item>
         <item quantity="other">Splatnost za %1$d dní</item>
+        <item quantity="many">Splatnost za %1$d dní</item>
     </plurals>
     <string name="weldbooks_bill_detail_due_today">Splatné dnes</string>
     <string name="weldbooks_bill_detail_issue_date">Datum vystavení</string>
@@ -80,6 +81,7 @@
         <item quantity="one">Po splatnosti %1$d den</item>
         <item quantity="few">Po splatnosti %1$d dny</item>
         <item quantity="other">Po splatnosti %1$d dní</item>
+        <item quantity="many">Po splatnosti %1$d dní</item>
     </plurals>
     <string name="weldbooks_bill_detail_paid">Vyplaceno</string>
     <string name="weldbooks_bill_detail_payment_recorded">Platba zaznamenána</string>
@@ -248,11 +250,13 @@
         <item quantity="one">%1$d bankovní účet</item>
         <item quantity="few">%1$d bankovní účty</item>
         <item quantity="other">%1$d bankovních účtů</item>
+        <item quantity="many">%1$d bankovních účtů</item>
     </plurals>
     <plurals name="weldbooks_dashboard_bill_count">
         <item quantity="one">%1$d přijatá faktura</item>
         <item quantity="few">%1$d přijaté faktury</item>
         <item quantity="other">%1$d přijatých faktur</item>
+        <item quantity="many">%1$d přijatých faktur</item>
     </plurals>
     <string name="weldbooks_dashboard_cash_balance">Zůstatek hotovosti</string>
     <string name="weldbooks_dashboard_documents">Dokumenty ke zpracování</string>
@@ -265,11 +269,13 @@
         <item quantity="one">%1$d faktura</item>
         <item quantity="few">%1$d faktury</item>
         <item quantity="other">%1$d faktur</item>
+        <item quantity="many">%1$d faktur</item>
     </plurals>
     <plurals name="weldbooks_dashboard_items_waiting">
         <item quantity="one">%1$d položka čeká na synchronizaci.</item>
         <item quantity="few">%1$d položky čekají na synchronizaci.</item>
         <item quantity="other">%1$d položek čeká na synchronizaci.</item>
+        <item quantity="many">%1$d položek čeká na synchronizaci.</item>
     </plurals>
     <string name="weldbooks_dashboard_last_year">Loni</string>
     <string name="weldbooks_dashboard_latest_payments">Nejnovější platby</string>
@@ -284,16 +290,19 @@
         <item quantity="one">Offline. %1$d položka ve frontě.</item>
         <item quantity="few">Offline. %1$d položky ve frontě.</item>
         <item quantity="other">Offline. %1$d položek ve frontě.</item>
+        <item quantity="many">Offline. %1$d položek ve frontě.</item>
     </plurals>
     <plurals name="weldbooks_dashboard_open_bill_count">
         <item quantity="one">%1$d otevřená přijatá faktura</item>
         <item quantity="few">%1$d otevřené přijaté faktury</item>
         <item quantity="other">%1$d otevřených přijatých faktur</item>
+        <item quantity="many">%1$d otevřených přijatých faktur</item>
     </plurals>
     <plurals name="weldbooks_dashboard_open_invoice_count">
         <item quantity="one">%1$d otevřená faktura</item>
         <item quantity="few">%1$d otevřené faktury</item>
         <item quantity="other">%1$d otevřených faktur</item>
+        <item quantity="many">%1$d otevřených faktur</item>
     </plurals>
     <string name="weldbooks_dashboard_outstanding">Nezaplaceno</string>
     <string name="weldbooks_dashboard_overdue">Po splatnosti</string>
@@ -471,6 +480,7 @@
         <item quantity="one">Splatnost za %1$d den</item>
         <item quantity="few">Splatnost za %1$d dny</item>
         <item quantity="other">Splatnost za %1$d dní</item>
+        <item quantity="many">Splatnost za %1$d dní</item>
     </plurals>
     <string name="weldbooks_invoice_detail_due_today">Splatné dnes</string>
     <string name="weldbooks_invoice_detail_duplicate">Duplikovat</string>
@@ -488,6 +498,7 @@
         <item quantity="one">Po splatnosti %1$d den</item>
         <item quantity="few">Po splatnosti %1$d dny</item>
         <item quantity="other">Po splatnosti %1$d dní</item>
+        <item quantity="many">Po splatnosti %1$d dní</item>
     </plurals>
     <string name="weldbooks_invoice_detail_paid">Vyplaceno</string>
     <string name="weldbooks_invoice_detail_payment_recorded">Platba zaznamenána</string>
@@ -808,6 +819,7 @@
         <item quantity="one">%1$d nesynchronizovaná položka zůstane na tomto zařízení.</item>
         <item quantity="few">%1$d nesynchronizované položky zůstanou na tomto zařízení.</item>
         <item quantity="other">%1$d nesynchronizovaných položek zůstane na tomto zařízení.</item>
+        <item quantity="many">%1$d nesynchronizovaných položek zůstane na tomto zařízení.</item>
     </plurals>
     <string name="weldbooks_settings_sign_out_title">Odhlásit se?</string>
     <string name="weldbooks_settings_sync">Synchronizovat</string>

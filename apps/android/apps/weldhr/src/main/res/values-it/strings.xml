@@ -70,6 +70,7 @@
     <plurals name="weldhr_balance_days">
         <item quantity="one">%1$d giorno</item>
         <item quantity="other">%1$d giorni</item>
+        <item quantity="many">%1$d giorni</item>
     </plurals>
     <string name="weldhr_balance_days_fraction">%1$s giorni</string>
     <string name="weldhr_balance_left">%1$s rimasti</string>
@@ -198,10 +199,12 @@
     <plurals name="weldhr_home_open_shifts_to_sign_up">
         <item quantity="one">%1$d turno aperto a cui iscriversi</item>
         <item quantity="other">%1$d turni aperti a cui iscriversi</item>
+        <item quantity="many">%1$d turni aperti a cui iscriversi</item>
     </plurals>
     <plurals name="weldhr_home_open_tasks">
         <item quantity="one">%1$d attività aperta</item>
         <item quantity="other">%1$d attività aperte</item>
+        <item quantity="many">%1$d attività aperte</item>
     </plurals>
     <string name="weldhr_home_open_tasks_label">Task aperti</string>
     <string name="weldhr_home_photo_receipt">Scatta una foto di una ricevuta</string>
@@ -218,12 +221,14 @@
     <plurals name="weldhr_home_to_acknowledge">
         <item quantity="one">%1$d da leggere</item>
         <item quantity="other">%1$d da leggere</item>
+        <item quantity="many">%1$d da leggere</item>
     </plurals>
     <string name="weldhr_home_to_confirm">Da confermare</string>
     <string name="weldhr_home_to_do">Da fare</string>
     <plurals name="weldhr_home_unread_announcements">
         <item quantity="one">%1$d annuncio non letto</item>
         <item quantity="other">%1$d annunci non letti</item>
+        <item quantity="many">%1$d annunci non letti</item>
     </plurals>
     <string name="weldhr_home_upload_receipt">Carica ricevuta</string>
     <string name="weldhr_home_upload_receipt_hint">Scegli una foto di una ricevuta</string>
@@ -247,6 +252,7 @@
     <plurals name="weldhr_leave_form_estimate">
         <item quantity="one">Circa %1$d giorno lavorativo</item>
         <item quantity="other">Circa %1$d giorni lavorativi</item>
+        <item quantity="many">Circa %1$d giorni lavorativi</item>
     </plurals>
     <string name="weldhr_leave_form_from">Da</string>
     <string name="weldhr_leave_form_needs_approval">Il tuo responsabile approva questa richiesta.</string>
@@ -306,6 +312,7 @@
     <plurals name="weldhr_open_shifts_spots_left">
         <item quantity="one">%1$d posto libero</item>
         <item quantity="other">%1$d posti liberi</item>
+        <item quantity="many">%1$d posti liberi</item>
     </plurals>
     <string name="weldhr_open_shifts_spots_of">%1$s su %2$s rimasti</string>
     <string name="weldhr_open_shifts_submit">Registrati</string>

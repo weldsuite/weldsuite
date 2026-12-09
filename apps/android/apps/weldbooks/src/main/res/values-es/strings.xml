@@ -69,6 +69,7 @@
     <plurals name="weldbooks_bill_detail_due_in">
         <item quantity="one">Vence en %1$d día</item>
         <item quantity="other">Vence en %1$d días</item>
+        <item quantity="many">Vence en %1$d días</item>
     </plurals>
     <string name="weldbooks_bill_detail_due_today">Vence hoy</string>
     <string name="weldbooks_bill_detail_issue_date">Fecha de emisión</string>
@@ -78,6 +79,7 @@
     <plurals name="weldbooks_bill_detail_overdue_by">
         <item quantity="one">Vencida hace %1$d día</item>
         <item quantity="other">Vencida hace %1$d días</item>
+        <item quantity="many">Vencida hace %1$d días</item>
     </plurals>
     <string name="weldbooks_bill_detail_paid">Pagada</string>
     <string name="weldbooks_bill_detail_payment_recorded">Pago registrado</string>
@@ -245,10 +247,12 @@
     <plurals name="weldbooks_dashboard_bank_account_count">
         <item quantity="one">%1$d cuenta bancaria</item>
         <item quantity="other">%1$d cuentas bancarias</item>
+        <item quantity="many">%1$d cuentas bancarias</item>
     </plurals>
     <plurals name="weldbooks_dashboard_bill_count">
         <item quantity="one">%1$d factura de proveedor</item>
         <item quantity="other">%1$d facturas de proveedor</item>
+        <item quantity="many">%1$d facturas de proveedor</item>
     </plurals>
     <string name="weldbooks_dashboard_cash_balance">Saldo de caja</string>
     <string name="weldbooks_dashboard_documents">Documentos por procesar</string>
@@ -260,10 +264,12 @@
     <plurals name="weldbooks_dashboard_invoice_count">
         <item quantity="one">%1$d factura</item>
         <item quantity="other">%1$d facturas</item>
+        <item quantity="many">%1$d facturas</item>
     </plurals>
     <plurals name="weldbooks_dashboard_items_waiting">
         <item quantity="one">%1$d elemento pendiente de sincronizar.</item>
         <item quantity="other">%1$d elementos pendientes de sincronizar.</item>
+        <item quantity="many">%1$d elementos pendientes de sincronizar.</item>
     </plurals>
     <string name="weldbooks_dashboard_last_year">Año pasado</string>
     <string name="weldbooks_dashboard_latest_payments">Últimos pagos</string>
@@ -277,14 +283,17 @@
     <plurals name="weldbooks_dashboard_offline_queued">
         <item quantity="one">Sin conexión. %1$d elemento en cola.</item>
         <item quantity="other">Sin conexión. %1$d elementos en cola.</item>
+        <item quantity="many">Sin conexión. %1$d elementos en cola.</item>
     </plurals>
     <plurals name="weldbooks_dashboard_open_bill_count">
         <item quantity="one">%1$d factura de proveedor abierta</item>
         <item quantity="other">%1$d facturas de proveedor abiertas</item>
+        <item quantity="many">%1$d facturas de proveedor abiertas</item>
     </plurals>
     <plurals name="weldbooks_dashboard_open_invoice_count">
         <item quantity="one">%1$d factura abierta</item>
         <item quantity="other">%1$d facturas abiertas</item>
+        <item quantity="many">%1$d facturas abiertas</item>
     </plurals>
     <string name="weldbooks_dashboard_outstanding">Pendiente de cobro</string>
     <string name="weldbooks_dashboard_overdue">Vencida</string>
@@ -461,6 +470,7 @@
     <plurals name="weldbooks_invoice_detail_due_in">
         <item quantity="one">Vence en %1$d día</item>
         <item quantity="other">Vence en %1$d días</item>
+        <item quantity="many">Vence en %1$d días</item>
     </plurals>
     <string name="weldbooks_invoice_detail_due_today">Vence hoy</string>
     <string name="weldbooks_invoice_detail_duplicate">Duplicar</string>
@@ -477,6 +487,7 @@
     <plurals name="weldbooks_invoice_detail_overdue_by">
         <item quantity="one">Vencida hace %1$d día</item>
         <item quantity="other">Vencida hace %1$d días</item>
+        <item quantity="many">Vencida hace %1$d días</item>
     </plurals>
     <string name="weldbooks_invoice_detail_paid">Pagada</string>
     <string name="weldbooks_invoice_detail_payment_recorded">Pago registrado</string>
@@ -796,6 +807,7 @@
     <plurals name="weldbooks_settings_sign_out_queued">
         <item quantity="one">%1$d elemento sin sincronizar permanecerá en este dispositivo.</item>
         <item quantity="other">%1$d elementos sin sincronizar permanecerán en este dispositivo.</item>
+        <item quantity="many">%1$d elementos sin sincronizar permanecerán en este dispositivo.</item>
     </plurals>
     <string name="weldbooks_settings_sign_out_title">¿Cerrar sesión?</string>
     <string name="weldbooks_settings_sync">Sincronización</string>

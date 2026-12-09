@@ -273,6 +273,12 @@
                   "state": "translated",
                   "value": "%lld událostí"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld událostí"
+                }
               }
             }
           }
@@ -327,6 +333,12 @@
                   "state": "translated",
                   "value": "%lld eventos"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld eventos"
+                }
               }
             }
           }
@@ -345,6 +357,12 @@
                   "state": "translated",
                   "value": "%lld événements"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld événements"
+                }
               }
             }
           }
@@ -359,6 +377,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld eventi"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld eventi"
@@ -9148,6 +9172,12 @@
                   "state": "translated",
                   "value": "Každých %lld dní"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Každých %lld dní"
+                }
               }
             }
           }
@@ -9202,6 +9232,12 @@
                   "state": "translated",
                   "value": "Cada %lld días"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Cada %lld días"
+                }
               }
             }
           }
@@ -9220,6 +9256,12 @@
                   "state": "translated",
                   "value": "Tous les %lld jours"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Tous les %lld jours"
+                }
               }
             }
           }
@@ -9234,6 +9276,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Every %lld days"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "Every %lld days"
@@ -9399,6 +9447,12 @@
                   "state": "translated",
                   "value": "Každých %lld měsíců"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Každých %lld měsíců"
+                }
               }
             }
           }
@@ -9453,6 +9507,12 @@
                   "state": "translated",
                   "value": "Cada %lld meses"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Cada %lld meses"
+                }
               }
             }
           }
@@ -9471,6 +9531,12 @@
                   "state": "translated",
                   "value": "Tous les %lld mois"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Tous les %lld mois"
+                }
               }
             }
           }
@@ -9485,6 +9551,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Every %lld months"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "Every %lld months"
@@ -9650,6 +9722,12 @@
                   "state": "translated",
                   "value": "Každých %lld týdnů"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Každých %lld týdnů"
+                }
               }
             }
           }
@@ -9704,6 +9782,12 @@
                   "state": "translated",
                   "value": "Cada %lld semanas"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Cada %lld semanas"
+                }
               }
             }
           }
@@ -9722,6 +9806,12 @@
                   "state": "translated",
                   "value": "Toutes les %lld semaines"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Toutes les %lld semaines"
+                }
               }
             }
           }
@@ -9736,6 +9826,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Every %lld weeks"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "Every %lld weeks"
@@ -9901,6 +9997,12 @@
                   "state": "translated",
                   "value": "Každých %lld let"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Každých %lld let"
+                }
               }
             }
           }
@@ -9955,6 +10057,12 @@
                   "state": "translated",
                   "value": "Cada %lld años"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Cada %lld años"
+                }
               }
             }
           }
@@ -9973,6 +10081,12 @@
                   "state": "translated",
                   "value": "Tous les %lld ans"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Tous les %lld ans"
+                }
               }
             }
           }
@@ -9987,6 +10101,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Every %lld years"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "Every %lld years"
@@ -10460,6 +10580,12 @@
                   "state": "translated",
                   "value": "%lld×"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld×"
+                }
               }
             }
           }
@@ -10514,6 +10640,12 @@
                   "state": "translated",
                   "value": "%lld veces"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld veces"
+                }
               }
             }
           }
@@ -10532,6 +10664,12 @@
                   "state": "translated",
                   "value": "%lld fois"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fois"
+                }
               }
             }
           }
@@ -10546,6 +10684,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld times"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld times"

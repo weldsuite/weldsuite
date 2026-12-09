@@ -19,14 +19,19 @@ import { useI18n } from '@/lib/i18n/provider';
 
 type MonthWidth = 'narrow' | 'abbreviated' | 'wide';
 
+/** The `Intl` style of each date-fns width. */
+const NAME_STYLES = { wide: 'long', narrow: 'narrow', abbreviated: 'short' } as const satisfies Record<MonthWidth, 'long' | 'narrow' | 'short'>;
+
 /**
  * A date-fns locale for a language date-fns has none for (Irish, Romansh):
  * month and day names and relative times come from `Intl`, the rest from the
  * base locale.
  */
 function intlDateFnsLocale(code: string, intlTag: string, base: Locale): Locale {
-  const names = (options: Intl.DateTimeFormatOptions, width?: MonthWidth) =>
-    new Intl.DateTimeFormat(intlTag, { ...options, ...(options.month ? { month: width === 'wide' ? 'long' : width === 'narrow' ? 'narrow' : 'short' } : { weekday: width === 'wide' ? 'long' : width === 'narrow' ? 'narrow' : 'short' }) });
+  const names = (options: Intl.DateTimeFormatOptions, width: MonthWidth = 'abbreviated') => {
+    const style = NAME_STYLES[width];
+    return new Intl.DateTimeFormat(intlTag, { ...options, ...(options.month ? { month: style } : { weekday: style }) });
+  };
   const units: Record<string, Intl.RelativeTimeFormatUnit> = {
     Seconds: 'second', Minutes: 'minute', Hours: 'hour', Days: 'day', Weeks: 'week', Months: 'month', Years: 'year',
   };

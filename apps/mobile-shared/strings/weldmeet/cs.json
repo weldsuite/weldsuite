@@ -31,7 +31,8 @@
     "participants": {
       "one": "{count} osoba",
       "few": "{count} osoby",
-      "other": "{count} osob"
+      "other": "{count} osob",
+      "many": "{count} osob"
     }
   },
   "people": {
@@ -184,7 +185,8 @@
     "waiting": {
       "one": "{count} čeká na připojení",
       "few": "{count} čekají na připojení",
-      "other": "{count} čeká na připojení"
+      "other": "{count} čeká na připojení",
+      "many": "{count} čeká na připojení"
     }
   },
   "chat": {

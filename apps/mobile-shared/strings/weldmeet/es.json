@@ -30,7 +30,8 @@
     "noResults": "Ninguna reunión coincide con tu búsqueda",
     "participants": {
       "one": "{count} persona",
-      "other": "{count} personas"
+      "other": "{count} personas",
+      "many": "{count} personas"
     }
   },
   "people": {
@@ -182,7 +183,8 @@
     "cameraDenied": "WeldMeet no puede usar la cámara. Actívala en Ajustes.",
     "waiting": {
       "one": "{count} esperando para unirse",
-      "other": "{count} esperando para unirse"
+      "other": "{count} esperando para unirse",
+      "many": "{count} esperando para unirse"
     }
   },
   "chat": {

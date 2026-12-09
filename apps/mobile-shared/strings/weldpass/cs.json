@@ -113,7 +113,8 @@
     "count": {
       "one": "{count} položka",
       "few": "{count} položky",
-      "other": "{count} položek"
+      "other": "{count} položek",
+      "many": "{count} položek"
     },
     "hasTotp": "Má kód 2FA"
   },
@@ -133,7 +134,8 @@
     "members": {
       "one": "{count} člen",
       "few": "{count} členové",
-      "other": "{count} členů"
+      "other": "{count} členů",
+      "many": "{count} členů"
     },
     "noItems": "Tento trezor je prázdný",
     "noItemsDescription": "Položky přidané zde jsou sdíleny se všemi v trezoru.",
@@ -151,7 +153,8 @@
     "totpExpires": {
       "one": "{count} s zbývá",
       "few": "{count} s zbývají",
-      "other": "{count} s zbývá"
+      "other": "{count} s zbývá",
+      "many": "{count} s zbývá"
     },
     "totpOffline": "Vyžaduje připojení",
     "notes": "Poznámky",
@@ -360,7 +363,8 @@
     "reusedOn": {
       "one": "Použito na {count} přihlášení",
       "few": "Použito na {count} přihlášeních",
-      "other": "Použito na {count} přihlášeních"
+      "other": "Použito na {count} přihlášeních",
+      "many": "Použito na {count} přihlášeních"
     },
     "attentionTitle": "Vyžaduje pozornost",
     "allHealthy": "Všechna hesla vypadají v pořádku.",

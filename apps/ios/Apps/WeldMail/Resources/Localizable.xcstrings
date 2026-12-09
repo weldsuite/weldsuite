@@ -2737,6 +2737,12 @@
                   "state": "translated",
                   "value": "a %lld dalších"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "a %lld dalších"
+                }
               }
             }
           }
@@ -2791,6 +2797,12 @@
                   "state": "translated",
                   "value": "y %lld más"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "y %lld más"
+                }
               }
             }
           }
@@ -2809,6 +2821,12 @@
                   "state": "translated",
                   "value": "et %lld autres"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "et %lld autres"
+                }
               }
             }
           }
@@ -2823,6 +2841,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "e altri %lld"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "e altri %lld"
@@ -10072,6 +10096,12 @@
                   "state": "translated",
                   "value": "%lld účtů"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld účtů"
+                }
               }
             }
           }
@@ -10126,6 +10156,12 @@
                   "state": "translated",
                   "value": "%lld cuentas"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld cuentas"
+                }
               }
             }
           }
@@ -10144,6 +10180,12 @@
                   "state": "translated",
                   "value": "%lld comptes"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld comptes"
+                }
               }
             }
           }
@@ -10158,6 +10200,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld conti"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld conti"
@@ -14558,6 +14606,12 @@
                   "state": "translated",
                   "value": "%lld změn čeká na připojení."
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld změn čeká na připojení."
+                }
               }
             }
           }
@@ -14612,6 +14666,12 @@
                   "state": "translated",
                   "value": "%lld cambios esperan una conexión"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld cambios esperan una conexión"
+                }
               }
             }
           }
@@ -14630,6 +14690,12 @@
                   "state": "translated",
                   "value": "%lld modifications attendent une connexion"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld modifications attendent une connexion"
+                }
               }
             }
           }
@@ -14644,6 +14710,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld modifiche in attesa di connessione"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld modifiche in attesa di connessione"
@@ -15194,6 +15266,12 @@
                   "state": "translated",
                   "value": "%lld nepřečtených"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld nepřečtených"
+                }
               }
             }
           }
@@ -15248,6 +15326,12 @@
                   "state": "translated",
                   "value": "%lld sin leer"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld sin leer"
+                }
               }
             }
           }
@@ -15266,6 +15350,12 @@
                   "state": "translated",
                   "value": "%lld non lus"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld non lus"
+                }
               }
             }
           }
@@ -15280,6 +15370,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld non letti"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld non letti"
@@ -15445,6 +15541,12 @@
                   "state": "translated",
                   "value": "před %lld týdny"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "před %lld týdny"
+                }
               }
             }
           }
@@ -15499,6 +15601,12 @@
                   "state": "translated",
                   "value": "hace %lld semanas"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "hace %lld semanas"
+                }
               }
             }
           }
@@ -15517,6 +15625,12 @@
                   "state": "translated",
                   "value": "il y a %lld semaines"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "il y a %lld semaines"
+                }
               }
             }
           }
@@ -15531,6 +15645,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld settimane fa"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld settimane fa"
@@ -17082,6 +17202,12 @@
                   "state": "translated",
                   "value": "%lld příloh"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld příloh"
+                }
               }
             }
           }
@@ -17136,6 +17262,12 @@
                   "state": "translated",
                   "value": "%lld adjuntos"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld adjuntos"
+                }
               }
             }
           }
@@ -17154,6 +17286,12 @@
                   "state": "translated",
                   "value": "%lld pièces jointes"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld pièces jointes"
+                }
               }
             }
           }
@@ -17168,6 +17306,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld allegati"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld allegati"
@@ -17487,6 +17631,12 @@
                   "state": "translated",
                   "value": "%lld zpráv v této konverzaci"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld zpráv v této konverzaci"
+                }
               }
             }
           }
@@ -17541,6 +17691,12 @@
                   "state": "translated",
                   "value": "%lld mensajes en esta conversación"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld mensajes en esta conversación"
+                }
               }
             }
           }
@@ -17559,6 +17715,12 @@
                   "state": "translated",
                   "value": "%lld messages dans cette conversation"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld messages dans cette conversation"
+                }
               }
             }
           }
@@ -17573,6 +17735,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld messaggi in questa conversazione"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld messaggi in questa conversazione"
@@ -19047,6 +19215,12 @@
                   "state": "translated",
                   "value": "Příjemců (%lld)"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Příjemců (%lld)"
+                }
               }
             }
           }
@@ -19101,6 +19275,12 @@
                   "state": "translated",
                   "value": "Destinatarios (%lld)"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Destinatarios (%lld)"
+                }
               }
             }
           }
@@ -19119,6 +19299,12 @@
                   "state": "translated",
                   "value": "Destinataires (%lld)"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Destinataires (%lld)"
+                }
               }
             }
           }
@@ -19133,6 +19319,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Destinatari (%lld)"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "Destinatari (%lld)"
@@ -25458,6 +25650,12 @@
                   "state": "translated",
                   "value": "za %lld dní"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "za %lld dní"
+                }
               }
             }
           }
@@ -25512,6 +25710,12 @@
                   "state": "translated",
                   "value": "en %lld días"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "en %lld días"
+                }
               }
             }
           }
@@ -25530,6 +25734,12 @@
                   "state": "translated",
                   "value": "dans %lld jours"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "dans %lld jours"
+                }
               }
             }
           }
@@ -25544,6 +25754,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "tra %lld giorni"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "tra %lld giorni"
@@ -25709,6 +25925,12 @@
                   "state": "translated",
                   "value": "za %lld hodin"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "za %lld hodin"
+                }
               }
             }
           }
@@ -25763,6 +25985,12 @@
                   "state": "translated",
                   "value": "en %lld horas"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "en %lld horas"
+                }
               }
             }
           }
@@ -25781,6 +26009,12 @@
                   "state": "translated",
                   "value": "dans %lld heures"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "dans %lld heures"
+                }
               }
             }
           }
@@ -25795,6 +26029,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "tra %lld ore"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "tra %lld ore"
@@ -25960,6 +26200,12 @@
                   "state": "translated",
                   "value": "za %lld minut"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "za %lld minut"
+                }
               }
             }
           }
@@ -26014,6 +26260,12 @@
                   "state": "translated",
                   "value": "en %lld minutos"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "en %lld minutos"
+                }
               }
             }
           }
@@ -26032,6 +26284,12 @@
                   "state": "translated",
                   "value": "dans %lld minutes"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "dans %lld minutes"
+                }
               }
             }
           }
@@ -26046,6 +26304,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "tra %lld minuti"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "tra %lld minuti"
@@ -27828,6 +28092,12 @@
                   "state": "translated",
                   "value": "%lld změn čeká"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld změn čeká"
+                }
               }
             }
           }
@@ -27882,6 +28152,12 @@
                   "state": "translated",
                   "value": "%lld cambios en espera"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld cambios en espera"
+                }
               }
             }
           }
@@ -27900,6 +28176,12 @@
                   "state": "translated",
                   "value": "%lld modifications en attente"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld modifications en attente"
+                }
               }
             }
           }
@@ -27914,6 +28196,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld modifiche in attesa"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld modifiche in attesa"
@@ -28618,6 +28906,12 @@
                   "state": "translated",
                   "value": "%lld e-mailů"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld e-mailů"
+                }
               }
             }
           }
@@ -28672,6 +28966,12 @@
                   "state": "translated",
                   "value": "%lld correos"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld correos"
+                }
               }
             }
           }
@@ -28690,6 +28990,12 @@
                   "state": "translated",
                   "value": "%lld e-mails"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld e-mails"
+                }
               }
             }
           }
@@ -28704,6 +29010,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld email"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld email"

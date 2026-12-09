@@ -2429,6 +2429,12 @@
                   "state": "translated",
                   "value": "Přiřazeno: %lld"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Přiřazeno: %lld"
+                }
               }
             }
           }
@@ -2483,6 +2489,12 @@
                   "state": "translated",
                   "value": "%lld asignadas"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld asignadas"
+                }
               }
             }
           }
@@ -2501,6 +2513,12 @@
                   "state": "translated",
                   "value": "%lld assignées"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld assignées"
+                }
               }
             }
           }
@@ -2515,6 +2533,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld assegnate"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld assegnate"
@@ -3450,6 +3474,12 @@
                   "state": "translated",
                   "value": "%lld projektů"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld projektů"
+                }
               }
             }
           }
@@ -3504,6 +3534,12 @@
                   "state": "translated",
                   "value": "%lld proyectos"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld proyectos"
+                }
               }
             }
           }
@@ -3522,6 +3558,12 @@
                   "state": "translated",
                   "value": "%lld projets"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld projets"
+                }
               }
             }
           }
@@ -3536,6 +3578,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld progetti"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld progetti"
@@ -4009,6 +4057,12 @@
                   "state": "translated",
                   "value": "%lld úkolů"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld úkolů"
+                }
               }
             }
           }
@@ -4063,6 +4117,12 @@
                   "state": "translated",
                   "value": "%lld tareas"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld tareas"
+                }
               }
             }
           }
@@ -4081,6 +4141,12 @@
                   "state": "translated",
                   "value": "%lld tâches"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld tâches"
+                }
               }
             }
           }
@@ -4095,6 +4161,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld task"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld task"
@@ -10266,6 +10338,12 @@
                   "state": "translated",
                   "value": "%lld přiřazených osob"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld přiřazených osob"
+                }
               }
             }
           }
@@ -10320,6 +10398,12 @@
                   "state": "translated",
                   "value": "%lld asignados"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld asignados"
+                }
               }
             }
           }
@@ -10338,6 +10422,12 @@
                   "state": "translated",
                   "value": "%lld assignés"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld assignés"
+                }
               }
             }
           }
@@ -10352,6 +10442,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld assegnatari"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld assegnatari"

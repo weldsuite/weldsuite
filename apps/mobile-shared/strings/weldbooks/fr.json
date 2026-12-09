@@ -367,19 +367,23 @@
     "noInvoicesDescription": "Créez votre première facture pour commencer à suivre votre chiffre d’affaires.",
     "itemsWaiting": {
       "one": "{count} élément en attente de synchronisation.",
-      "other": "{count} éléments en attente de synchronisation."
+      "other": "{count} éléments en attente de synchronisation.",
+      "many": "{count} éléments en attente de synchronisation."
     },
     "offlineQueued": {
       "one": "Hors ligne. {count} élément en file d’attente.",
-      "other": "Hors ligne. {count} éléments en file d’attente."
+      "other": "Hors ligne. {count} éléments en file d’attente.",
+      "many": "Hors ligne. {count} éléments en file d’attente."
     },
     "invoiceCount": {
       "one": "{count} facture",
-      "other": "{count} factures"
+      "other": "{count} factures",
+      "many": "{count} factures"
     },
     "billCount": {
       "one": "{count} facture fournisseur",
-      "other": "{count} factures fournisseur"
+      "other": "{count} factures fournisseur",
+      "many": "{count} factures fournisseur"
     },
     "today": "Aujourd’hui",
     "revenue": "Chiffre d’affaires",
@@ -390,18 +394,21 @@
     "cashBalance": "Solde de trésorerie",
     "bankAccountCount": {
       "one": "{count} compte bancaire",
-      "other": "{count} comptes bancaires"
+      "other": "{count} comptes bancaires",
+      "many": "{count} comptes bancaires"
     },
     "toReceive": "À recevoir",
     "overdueAmount": "{amount} en retard",
     "openInvoiceCount": {
       "one": "{count} facture ouverte",
-      "other": "{count} factures ouvertes"
+      "other": "{count} factures ouvertes",
+      "many": "{count} factures ouvertes"
     },
     "toPay": "À payer",
     "openBillCount": {
       "one": "{count} facture fournisseur ouverte",
-      "other": "{count} factures fournisseur ouvertes"
+      "other": "{count} factures fournisseur ouvertes",
+      "many": "{count} factures fournisseur ouvertes"
     },
     "documents": "Documents à traiter",
     "documentsWaiting": "En attente de comptabilisation",
@@ -507,11 +514,13 @@
     "dueToday": "À échéance aujourd’hui",
     "overdueBy": {
       "one": "En retard de {count} jour",
-      "other": "En retard de {count} jours"
+      "other": "En retard de {count} jours",
+      "many": "En retard de {count} jours"
     },
     "dueIn": {
       "one": "Échéance dans {count} jour",
-      "other": "Échéance dans {count} jours"
+      "other": "Échéance dans {count} jours",
+      "many": "Échéance dans {count} jours"
     }
   },
   "invoiceDocument": {
@@ -644,11 +653,13 @@
     "dueToday": "À échéance aujourd’hui",
     "overdueBy": {
       "one": "En retard de {count} jour",
-      "other": "En retard de {count} jours"
+      "other": "En retard de {count} jours",
+      "many": "En retard de {count} jours"
     },
     "dueIn": {
       "one": "Échéance dans {count} jour",
-      "other": "Échéance dans {count} jours"
+      "other": "Échéance dans {count} jours",
+      "many": "Échéance dans {count} jours"
     },
     "rejectReason": "Motif",
     "rejectReasonPlaceholder": "Saisissez le motif du rejet…"
@@ -941,7 +952,8 @@
     "signOutTitle": "Se déconnecter ?",
     "signOutQueued": {
       "one": "{count} élément non synchronisé restera sur cet appareil.",
-      "other": "{count} éléments non synchronisés resteront sur cet appareil."
+      "other": "{count} éléments non synchronisés resteront sur cet appareil.",
+      "many": "{count} éléments non synchronisés resteront sur cet appareil."
     },
     "signOutFailed": "Impossible de se déconnecter",
     "loadFailed": "Échec du chargement des paramètres"

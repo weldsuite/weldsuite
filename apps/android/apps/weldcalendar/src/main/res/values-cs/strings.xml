@@ -8,6 +8,7 @@
         <item quantity="one">%1$d událost</item>
         <item quantity="few">%1$d události</item>
         <item quantity="other">%1$d událostí</item>
+        <item quantity="many">%1$d událostí</item>
     </plurals>
     <string name="weldcalendar_agenda_new_event">Nová událost</string>
     <string name="weldcalendar_agenda_title">Plán</string>
@@ -125,21 +126,25 @@
         <item quantity="one">Každý %1$d. den</item>
         <item quantity="few">Každé %1$d dny</item>
         <item quantity="other">Každých %1$d dní</item>
+        <item quantity="many">Každých %1$d dní</item>
     </plurals>
     <plurals name="weldcalendar_repeat_every_months">
         <item quantity="one">Každý %1$d. měsíc</item>
         <item quantity="few">Každé %1$d měsíce</item>
         <item quantity="other">Každých %1$d měsíců</item>
+        <item quantity="many">Každých %1$d měsíců</item>
     </plurals>
     <plurals name="weldcalendar_repeat_every_weeks">
         <item quantity="one">Každý %1$d. týden</item>
         <item quantity="few">Každé %1$d týdny</item>
         <item quantity="other">Každých %1$d týdnů</item>
+        <item quantity="many">Každých %1$d týdnů</item>
     </plurals>
     <plurals name="weldcalendar_repeat_every_years">
         <item quantity="one">Každý %1$d. rok</item>
         <item quantity="few">Každé %1$d roky</item>
         <item quantity="other">Každých %1$d let</item>
+        <item quantity="many">Každých %1$d let</item>
     </plurals>
     <string name="weldcalendar_repeat_keep_custom">Ponechat aktuální plán</string>
     <string name="weldcalendar_repeat_monthly">Každý měsíc</string>
@@ -149,6 +154,7 @@
         <item quantity="one">%1$d×</item>
         <item quantity="few">%1$d×</item>
         <item quantity="other">%1$d×</item>
+        <item quantity="many">%1$d×</item>
     </plurals>
     <string name="weldcalendar_repeat_until">%1$s, do %2$s</string>
     <string name="weldcalendar_repeat_weekdays">Každý pracovní den</string>

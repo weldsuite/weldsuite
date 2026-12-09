@@ -150,6 +150,7 @@
     <plurals name="weldpass_health_reused_on">
         <item quantity="one">Riutilizzata in %1$d accesso</item>
         <item quantity="other">Riutilizzata in %1$d accessi</item>
+        <item quantity="many">Riutilizzata in %1$d accessi</item>
     </plurals>
     <string name="weldpass_health_title">Stato delle password</string>
     <string name="weldpass_health_weak">Debole</string>
@@ -184,6 +185,7 @@
     <plurals name="weldpass_item_totp_expires">
         <item quantity="one">%1$ds rimanente</item>
         <item quantity="other">%1$ds rimanenti</item>
+        <item quantity="many">%1$ds rimanenti</item>
     </plurals>
     <string name="weldpass_item_totp_failed">Impossibile generare un codice.</string>
     <string name="weldpass_item_totp_offline">Richiede una connessione</string>
@@ -196,6 +198,7 @@
     <plurals name="weldpass_items_count">
         <item quantity="one">%1$d elemento</item>
         <item quantity="other">%1$d elementi</item>
+        <item quantity="many">%1$d elementi</item>
     </plurals>
     <string name="weldpass_items_empty">Nessuna password ancora</string>
     <string name="weldpass_items_empty_description">Aggiungi un accesso, una nota sicura o una carta. Viene salvato nella tua cassaforte personale, a meno che tu non scelga una condivisa.</string>
@@ -330,6 +333,7 @@
     <plurals name="weldpass_vaults_members">
         <item quantity="one">%1$d membro</item>
         <item quantity="other">%1$d membri</item>
+        <item quantity="many">%1$d membri</item>
     </plurals>
     <string name="weldpass_vaults_no_items">Questa cassaforte è vuota</string>
     <string name="weldpass_vaults_no_items_description">Gli elementi aggiunti qui sono condivisi con tutti nella cassaforte.</string>

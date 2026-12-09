@@ -45,7 +45,8 @@
     "credits": "Avere",
     "creditsSub": {
       "one": "{count} rimanente",
-      "other": "{count} rimanenti"
+      "other": "{count} rimanenti",
+      "many": "{count} rimanenti"
     },
     "creditsLow": "In esaurimento",
     "creditsEmpty": "Vuoto",
@@ -71,7 +72,8 @@
     "lastRun": "Ultima esecuzione {time}",
     "runs": {
       "one": "{count} esecuzione",
-      "other": "{count} esecuzioni"
+      "other": "{count} esecuzioni",
+      "many": "{count} esecuzioni"
     }
   },
   "agentDetail": {
@@ -129,7 +131,8 @@
     "other": "Altro",
     "showAllRows": {
       "one": "Mostra {count} riga",
-      "other": "Mostra tutte le {count} righe"
+      "other": "Mostra tutte le {count} righe",
+      "many": "Mostra tutte le {count} righe"
     },
     "askPrompt": "Dimmi di più su “{label}” in “{title}”.",
     "askPromptValue": "Dimmi di più su “{label}” ({value}) in “{title}”.",
@@ -165,7 +168,8 @@
     "balance": "Saldo",
     "remaining": {
       "one": "{count} rimanente",
-      "other": "{count} rimanenti"
+      "other": "{count} rimanenti",
+      "many": "{count} rimanenti"
     },
     "allocation": "Assegnazione mensile",
     "used": "{percent}% utilizzato in questo periodo",
@@ -176,7 +180,8 @@
     "resets": "Si ripristina tra",
     "daysRemaining": {
       "one": "{count} giorno",
-      "other": "{count} giorni"
+      "other": "{count} giorni",
+      "many": "{count} giorni"
     }
   },
   "settings": {

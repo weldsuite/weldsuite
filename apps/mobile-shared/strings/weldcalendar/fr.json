@@ -47,7 +47,8 @@
     "allDay": "Toute la journée",
     "eventCount": {
       "one": "{count} événement",
-      "other": "{count} événements"
+      "other": "{count} événements",
+      "many": "{count} événements"
     }
   },
   "schedule": {
@@ -171,25 +172,30 @@
     "yearly": "Tous les ans",
     "everyDays": {
       "one": "Tous les {count} jour",
-      "other": "Tous les {count} jours"
+      "other": "Tous les {count} jours",
+      "many": "Tous les {count} jours"
     },
     "everyWeeks": {
       "one": "Toutes les {count} semaine",
-      "other": "Toutes les {count} semaines"
+      "other": "Toutes les {count} semaines",
+      "many": "Toutes les {count} semaines"
     },
     "everyMonths": {
       "one": "Tous les {count} mois",
-      "other": "Tous les {count} mois"
+      "other": "Tous les {count} mois",
+      "many": "Tous les {count} mois"
     },
     "everyYears": {
       "one": "Tous les {count} an",
-      "other": "Tous les {count} ans"
+      "other": "Tous les {count} ans",
+      "many": "Tous les {count} ans"
     },
     "onDays": "{rule}, {days}",
     "until": "{rule}, jusqu’au {date}",
     "times": {
       "one": "{count} fois",
-      "other": "{count} fois"
+      "other": "{count} fois",
+      "many": "{count} fois"
     },
     "withLimit": "{rule}, {limit}",
     "custom": "Se répète selon un calendrier personnalisé",

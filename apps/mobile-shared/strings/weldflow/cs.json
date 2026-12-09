@@ -75,17 +75,20 @@
     "projectCount": {
       "one": "{count} projekt",
       "few": "{count} projekty",
-      "other": "{count} projektů"
+      "other": "{count} projektů",
+      "many": "{count} projektů"
     },
     "taskCount": {
       "one": "{count} úkol",
       "few": "{count} úkoly",
-      "other": "{count} úkolů"
+      "other": "{count} úkolů",
+      "many": "{count} úkolů"
     },
     "assignedCount": {
       "one": "Přiřazeno: {count}",
       "few": "Přiřazeno: {count}",
-      "other": "Přiřazeno: {count}"
+      "other": "Přiřazeno: {count}",
+      "many": "Přiřazeno: {count}"
     }
   },
   "projects": {
@@ -174,7 +177,8 @@
     "assigneeCount": {
       "one": "{count} přiřazená osoba",
       "few": "{count} přiřazené osoby",
-      "other": "{count} přiřazených osob"
+      "other": "{count} přiřazených osob",
+      "many": "{count} přiřazených osob"
     },
     "noMembers": "Tento projekt zatím nemá členy.",
     "estimatedHours": "Odhadované hodiny",

@@ -74,15 +74,18 @@
     "noTasksDescription": "Le attività assegnate a te compariranno qui.",
     "projectCount": {
       "one": "{count} progetto",
-      "other": "{count} progetti"
+      "other": "{count} progetti",
+      "many": "{count} progetti"
     },
     "taskCount": {
       "one": "{count} task",
-      "other": "{count} task"
+      "other": "{count} task",
+      "many": "{count} task"
     },
     "assignedCount": {
       "one": "{count} assegnata",
-      "other": "{count} assegnate"
+      "other": "{count} assegnate",
+      "many": "{count} assegnate"
     }
   },
   "projects": {
@@ -170,7 +173,8 @@
     "unassigned": "Non assegnato",
     "assigneeCount": {
       "one": "{count} assegnatario",
-      "other": "{count} assegnatari"
+      "other": "{count} assegnatari",
+      "many": "{count} assegnatari"
     },
     "noMembers": "Questo progetto non ha ancora membri.",
     "estimatedHours": "Ore stimate",

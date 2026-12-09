@@ -11284,6 +11284,12 @@
                   "state": "translated",
                   "value": "Použito na %lld přihlášeních"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Použito na %lld přihlášeních"
+                }
               }
             }
           }
@@ -11338,6 +11344,12 @@
                   "state": "translated",
                   "value": "Reutilizada en %lld inicios de sesión"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Reutilizada en %lld inicios de sesión"
+                }
               }
             }
           }
@@ -11356,6 +11368,12 @@
                   "state": "translated",
                   "value": "Réutilisé sur %lld identifiants"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Réutilisé sur %lld identifiants"
+                }
               }
             }
           }
@@ -11370,6 +11388,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Riutilizzata in %lld accessi"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "Riutilizzata in %lld accessi"
@@ -13845,6 +13869,12 @@
                   "state": "translated",
                   "value": "%lld s zbývá"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld s zbývá"
+                }
               }
             }
           }
@@ -13899,6 +13929,12 @@
                   "state": "translated",
                   "value": "Quedan %lld s"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Quedan %lld s"
+                }
               }
             }
           }
@@ -13917,6 +13953,12 @@
                   "state": "translated",
                   "value": "%lld s restantes"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld s restantes"
+                }
               }
             }
           }
@@ -13931,6 +13973,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%llds rimanenti"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%llds rimanenti"
@@ -14712,6 +14760,12 @@
                   "state": "translated",
                   "value": "%lld položek"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld položek"
+                }
               }
             }
           }
@@ -14766,6 +14820,12 @@
                   "state": "translated",
                   "value": "%lld elementos"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld elementos"
+                }
               }
             }
           }
@@ -14784,6 +14844,12 @@
                   "state": "translated",
                   "value": "%lld éléments"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld éléments"
+                }
               }
             }
           }
@@ -14798,6 +14864,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld elementi"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld elementi"
@@ -24973,6 +25045,12 @@
                   "state": "translated",
                   "value": "%lld členů"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld členů"
+                }
               }
             }
           }
@@ -25027,6 +25105,12 @@
                   "state": "translated",
                   "value": "%lld miembros"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld miembros"
+                }
               }
             }
           }
@@ -25045,6 +25129,12 @@
                   "state": "translated",
                   "value": "%lld membres"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld membres"
+                }
               }
             }
           }
@@ -25059,6 +25149,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld membri"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld membri"

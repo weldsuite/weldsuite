@@ -274,6 +274,73 @@ function namePart(intl: string, options: Intl.DateTimeFormatOptions, date: Date,
 
 const NUMERIC_PARTS = new Set(['integer', 'group', 'decimal', 'fraction']);
 
+/** `format.number.*`: the separators and the percent pattern of a language. */
+function numberData(intl: string): Strings {
+  const number = new Intl.NumberFormat(intl);
+  const parts = number.formatToParts(1234567.5);
+  const group = parts.find((part) => part.type === 'group')?.value ?? '';
+  let percent = '';
+  let wrote = false;
+  for (const part of new Intl.NumberFormat(intl, { style: 'percent', maximumFractionDigits: 1 }).formatToParts(0.125)) {
+    if (!NUMERIC_PARTS.has(part.type)) percent += part.value;
+    else if (!wrote) {
+      percent += '{n}';
+      wrote = true;
+    }
+  }
+  return {
+    'format.number.group': group,
+    'format.number.decimal': parts.find((part) => part.type === 'decimal')?.value ?? '.',
+    'format.number.minGroup': group !== '' && number.format(1234).includes(group) ? '1' : '2',
+    'format.number.percent': percent,
+  };
+}
+
+/** `format.currency.*`: whether the symbol comes before the number, and what sits between them. */
+function currencyData(intl: string): Strings {
+  const money = new Intl.NumberFormat(intl, { style: 'currency', currency: 'EUR' }).formatToParts(1234.5);
+  const symbolAt = money.findIndex((part) => part.type === 'currency');
+  const firstNumber = money.findIndex((part) => NUMERIC_PARTS.has(part.type));
+  const before = symbolAt < firstNumber;
+  const lastNumber = money.length - 1 - [...money].reverse().findIndex((part) => NUMERIC_PARTS.has(part.type));
+  const between = before ? money.slice(symbolAt + 1, firstNumber) : money.slice(lastNumber + 1, symbolAt);
+  return {
+    'format.currency.position': before ? 'before' : 'after',
+    'format.currency.space': between.map((part) => part.value).join(''),
+  };
+}
+
+/**
+ * A month or weekday name. `names` takes it from the translation memory for a language Intl has no data for
+ * (Latin); a language that writes a day and a short month with digits (Bulgarian, Finnish) still has the name.
+ */
+function monthName(intl: string, style: 'short' | 'long', date: Date, names?: (english: string) => string | undefined): string {
+  const options = { day: 'numeric', month: style } as const;
+  const fromMemory = names?.(namePart('en-US', options, date, 'month'));
+  let name = fromMemory ?? namePart(intl, options, date, 'month');
+  if (/^\d+$/.test(name)) name = namePart(intl, { month: style }, date, 'month') || name;
+  if (/^\d+$/.test(name)) name = namePart(intl, { month: 'long' }, date, 'month') || name;
+  return name;
+}
+
+/** `format.month.*` and `format.weekday.*`: the names, short and long. */
+function nameData(intl: string, names?: (english: string) => string | undefined): Strings {
+  const out: Strings = {};
+  for (let month = 1; month <= 12; month += 1) {
+    const date = new Date(Date.UTC(2026, month - 1, 15));
+    for (const style of ['short', 'long'] as const) out[`format.month.${style}.${month}`] = monthName(intl, style, date, names);
+  }
+  for (let weekday = 0; weekday < 7; weekday += 1) {
+    const date = new Date(Date.UTC(2026, 0, 5 + weekday)); // 5 January 2026 is a Monday
+    for (const style of ['short', 'long'] as const) {
+      const options = { weekday: style } as const;
+      const fromMemory = names?.(namePart('en-US', options, date, 'weekday'));
+      out[`format.weekday.${style}.${weekday}`] = fromMemory ?? namePart(intl, options, date, 'weekday');
+    }
+  }
+  return out;
+}
+
 /**
  * `format.*`, the data behind `weldsuite_i18n::format`, for a language written
  * from `Intl` (CLDR) instead of a hand-kept `server-format.ts`. `names` takes
@@ -281,59 +348,14 @@ const NUMERIC_PARTS = new Set(['integer', 'group', 'decimal', 'fraction']);
  * no data for (Latin).
  */
 function formatData(intl: string, names?: (english: string) => string | undefined): Strings {
-  const out: Strings = {};
-  const number = new Intl.NumberFormat(intl);
-  const parts = number.formatToParts(1234567.5);
-  const group = parts.find((part) => part.type === 'group')?.value ?? '';
-  out['format.number.group'] = group;
-  out['format.number.decimal'] = parts.find((part) => part.type === 'decimal')?.value ?? '.';
-  out['format.number.minGroup'] = group !== '' && number.format(1234).includes(group) ? '1' : '2';
-
-  let percent = '';
-  let wrote = false;
-  for (const part of new Intl.NumberFormat(intl, { style: 'percent', maximumFractionDigits: 1 }).formatToParts(0.125)) {
-    if (NUMERIC_PARTS.has(part.type)) {
-      if (!wrote) percent += '{n}';
-      wrote = true;
-    } else percent += part.value;
-  }
-  out['format.number.percent'] = percent;
-
-  const money = new Intl.NumberFormat(intl, { style: 'currency', currency: 'EUR' }).formatToParts(1234.5);
-  const symbolAt = money.findIndex((part) => part.type === 'currency');
-  const firstNumber = money.findIndex((part) => NUMERIC_PARTS.has(part.type));
-  const before = symbolAt < firstNumber;
-  const lastNumber = money.length - 1 - [...money].reverse().findIndex((part) => NUMERIC_PARTS.has(part.type));
-  const between = before ? money.slice(symbolAt + 1, firstNumber) : money.slice(lastNumber + 1, symbolAt);
-  out['format.currency.position'] = before ? 'before' : 'after';
-  out['format.currency.space'] = between.map((part) => part.value).join('');
-
-  out['format.date.short'] = datePattern(intl, { year: 'numeric', month: '2-digit', day: '2-digit' });
-  out['format.date.medium'] = datePattern(intl, { year: 'numeric', month: 'short', day: 'numeric' });
-  out['format.date.long'] = datePattern(intl, { year: 'numeric', month: 'long', day: 'numeric' });
-
-  const english = (options: Intl.DateTimeFormatOptions, date: Date, type: 'month' | 'weekday') =>
-    namePart('en-US', options, date, type);
-  for (let month = 1; month <= 12; month += 1) {
-    const date = new Date(Date.UTC(2026, month - 1, 15));
-    for (const style of ['short', 'long'] as const) {
-      const options = { day: 'numeric', month: style } as const;
-      let name = names?.(english(options, date, 'month')) ?? namePart(intl, options, date, 'month');
-      // A language that writes a day and a short month with digits (Bulgarian, Finnish) still has the name.
-      if (/^\d+$/.test(name)) name = namePart(intl, { month: style }, date, 'month') || name;
-      if (/^\d+$/.test(name)) name = namePart(intl, { month: 'long' }, date, 'month') || name;
-      out[`format.month.${style}.${month}`] = name;
-    }
-  }
-  for (let weekday = 0; weekday < 7; weekday += 1) {
-    const date = new Date(Date.UTC(2026, 0, 5 + weekday)); // 5 January 2026 is a Monday
-    for (const style of ['short', 'long'] as const) {
-      const options = { weekday: style } as const;
-      out[`format.weekday.${style}.${weekday}`] =
-        names?.(english(options, date, 'weekday')) ?? namePart(intl, options, date, 'weekday');
-    }
-  }
-  return out;
+  return {
+    ...numberData(intl),
+    ...currencyData(intl),
+    'format.date.short': datePattern(intl, { year: 'numeric', month: '2-digit', day: '2-digit' }),
+    'format.date.medium': datePattern(intl, { year: 'numeric', month: 'short', day: 'numeric' }),
+    'format.date.long': datePattern(intl, { year: 'numeric', month: 'long', day: 'numeric' }),
+    ...nameData(intl, names),
+  };
 }
 
 /** Languages Intl has no data for: the tag stands in for numbers and dates, the names come from the memory. */

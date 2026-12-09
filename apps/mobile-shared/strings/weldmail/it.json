@@ -18,7 +18,8 @@
     "noContent": "Nessun contenuto",
     "andMore": {
       "one": "e {count} altro",
-      "other": "e altri {count}"
+      "other": "e altri {count}",
+      "many": "e altri {count}"
     }
   },
   "labels": {
@@ -40,7 +41,8 @@
     "allInboxes": "Tutti i conti",
     "accounts": {
       "one": "{count} conto",
-      "other": "{count} conti"
+      "other": "{count} conti",
+      "many": "{count} conti"
     },
     "more": "Altro",
     "less": "Meno",
@@ -65,14 +67,16 @@
     "lastWeek": "Settimana scorsa",
     "weeksAgo": {
       "one": "{count} settimana fa",
-      "other": "{count} settimane fa"
+      "other": "{count} settimane fa",
+      "many": "{count} settimane fa"
     },
     "toPrefix": "A:",
     "noRecipient": "Nessun destinatario",
     "isImportant": "Importante",
     "unreadInThread": {
       "one": "{count} non letto",
-      "other": "{count} non letti"
+      "other": "{count} non letti",
+      "many": "{count} non letti"
     },
     "hasAttachments": "Ha allegati",
     "isStarred": "Speciali",
@@ -86,7 +90,8 @@
     "offlineCached": "Sei offline. Questa è la posta caricata per ultima.",
     "outboxWaiting": {
       "one": "{count} modifica in attesa di connessione",
-      "other": "{count} modifiche in attesa di connessione"
+      "other": "{count} modifiche in attesa di connessione",
+      "many": "{count} modifiche in attesa di connessione"
     }
   },
   "swipe": {
@@ -133,11 +138,13 @@
     "hideDetails": "Nascondi dettagli",
     "recipients": {
       "one": "Destinatari ({count})",
-      "other": "Destinatari ({count})"
+      "other": "Destinatari ({count})",
+      "many": "Destinatari ({count})"
     },
     "attachments": {
       "one": "{count} allegato",
-      "other": "{count} allegati"
+      "other": "{count} allegati",
+      "many": "{count} allegati"
     },
     "attachment": "Allegato",
     "reply": "Rispondi",
@@ -162,7 +169,8 @@
     "loadFailed": "Impossibile caricare questa email",
     "conversation": {
       "one": "{count} messaggio in questa conversazione",
-      "other": "{count} messaggi in questa conversazione"
+      "other": "{count} messaggi in questa conversazione",
+      "many": "{count} messaggi in questa conversazione"
     },
     "openContact": "Apri contatto",
     "downloading": "Download di “{name}”…",
@@ -307,16 +315,19 @@
     "whenMoment": "tra poco",
     "whenMinutes": {
       "one": "tra {count} minuto",
-      "other": "tra {count} minuti"
+      "other": "tra {count} minuti",
+      "many": "tra {count} minuti"
     },
     "whenHours": {
       "one": "tra {count} ora",
-      "other": "tra {count} ore"
+      "other": "tra {count} ore",
+      "many": "tra {count} ore"
     },
     "whenTomorrow": "domani",
     "whenDays": {
       "one": "tra {count} giorno",
-      "other": "tra {count} giorni"
+      "other": "tra {count} giorni",
+      "many": "tra {count} giorni"
     },
     "weldReachHint": "WeldMail serve per le email uno a uno. Per le campagne di outreach verso persone che non ti conoscono ancora, usa WeldReach: un amministratore dello spazio di lavoro può richiedere l'accesso nello App Store sul web.",
     "firstContactTitle": "Limite di nuovi contatti raggiunto",
@@ -412,7 +423,8 @@
     "outboxEmpty": "Nulla in attesa",
     "outboxWaiting": {
       "one": "{count} modifica in attesa",
-      "other": "{count} modifiche in attesa"
+      "other": "{count} modifiche in attesa",
+      "many": "{count} modifiche in attesa"
     },
     "sendNow": "Sincronizza ora",
     "outboxDescription": "Ciò che fai offline viene conservato su questo telefono e inviato quando torni online."
@@ -428,7 +440,8 @@
     "unsubscribedTab": "Disiscritto ({count})",
     "emails": {
       "one": "{count} email",
-      "other": "{count} email"
+      "other": "{count} email",
+      "many": "{count} email"
     },
     "last": "Ultimo {date}",
     "noMatches": "Nessun mittente corrisponde alla ricerca",

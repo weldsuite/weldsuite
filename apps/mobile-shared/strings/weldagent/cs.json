@@ -46,7 +46,8 @@
     "creditsSub": {
       "one": "{count} zbývá",
       "few": "{count} zbývají",
-      "other": "{count} zbývá"
+      "other": "{count} zbývá",
+      "many": "{count} zbývá"
     },
     "creditsLow": "Dochází",
     "creditsEmpty": "Prázdné",
@@ -73,7 +74,8 @@
     "runs": {
       "one": "{count} běh",
       "few": "{count} běhy",
-      "other": "{count} běhů"
+      "other": "{count} běhů",
+      "many": "{count} běhů"
     }
   },
   "agentDetail": {
@@ -132,7 +134,8 @@
     "showAllRows": {
       "one": "Zobrazit {count} řádek",
       "few": "Zobrazit {count} řádky",
-      "other": "Zobrazit všech {count} řádků"
+      "other": "Zobrazit všech {count} řádků",
+      "many": "Zobrazit všech {count} řádků"
     },
     "askPrompt": "Řekněte mi více o „{label}“ v „{title}“.",
     "askPromptValue": "Řekněte mi více o „{label}“ ({value}) v „{title}“.",
@@ -169,7 +172,8 @@
     "remaining": {
       "one": "{count} zbývá",
       "few": "{count} zbývají",
-      "other": "{count} zbývá"
+      "other": "{count} zbývá",
+      "many": "{count} zbývá"
     },
     "allocation": "Měsíční přidělení",
     "used": "Využito {percent} % v tomto období",
@@ -181,7 +185,8 @@
     "daysRemaining": {
       "one": "{count} den",
       "few": "{count} dny",
-      "other": "{count} dnů"
+      "other": "{count} dnů",
+      "many": "{count} dnů"
     }
   },
   "settings": {

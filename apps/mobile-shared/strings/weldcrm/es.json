@@ -372,11 +372,13 @@
     "kindPerson": "Personas",
     "memberCountCompany": {
       "one": "{count} empresa",
-      "other": "{count} empresas"
+      "other": "{count} empresas",
+      "many": "{count} empresas"
     },
     "memberCountPerson": {
       "one": "{count} persona",
-      "other": "{count} personas"
+      "other": "{count} personas",
+      "many": "{count} personas"
     },
     "add": "Nueva lista",
     "createTitle": "Nueva lista",
@@ -430,11 +432,13 @@
     },
     "stepCount": {
       "one": "{count} paso",
-      "other": "{count} pasos"
+      "other": "{count} pasos",
+      "many": "{count} pasos"
     },
     "enrolledCount": {
       "one": "{count} persona inscrita",
-      "other": "{count} personas inscritas"
+      "other": "{count} personas inscritas",
+      "many": "{count} personas inscritas"
     },
     "lastRun": "Última ejecución: {date}",
     "neverRun": "Aún sin ejecutar",
@@ -615,7 +619,8 @@
     "noMeetings": "Aún no hay reuniones",
     "attendees": {
       "one": "{count} asistente",
-      "other": "{count} asistentes"
+      "other": "{count} asistentes",
+      "many": "{count} asistentes"
     },
     "meetingStatus": {
       "scheduled": "Programada",

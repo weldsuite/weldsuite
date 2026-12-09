@@ -812,6 +812,12 @@
                   "state": "translated",
                   "value": "%lld osob"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld osob"
+                }
               }
             }
           }
@@ -866,6 +872,12 @@
                   "state": "translated",
                   "value": "%lld personas"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld personas"
+                }
               }
             }
           }
@@ -884,6 +896,12 @@
                   "state": "translated",
                   "value": "%lld personnes"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld personnes"
+                }
               }
             }
           }
@@ -898,6 +916,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld persone"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld persone"
@@ -10226,6 +10250,12 @@
                   "state": "translated",
                   "value": "%lld čeká na připojení"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld čeká na připojení"
+                }
               }
             }
           }
@@ -10280,6 +10310,12 @@
                   "state": "translated",
                   "value": "%lld esperando para unirse"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld esperando para unirse"
+                }
               }
             }
           }
@@ -10298,6 +10334,12 @@
                   "state": "translated",
                   "value": "%lld en attente pour rejoindre"
                 }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld en attente pour rejoindre"
+                }
               }
             }
           }
@@ -10312,6 +10354,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld in attesa di entrare"
+                }
+              },
+              "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld in attesa di entrare"

@@ -49,11 +49,13 @@
     "toDo": "À faire",
     "openTasks": {
       "one": "{count} tâche ouverte",
-      "other": "{count} tâches ouvertes"
+      "other": "{count} tâches ouvertes",
+      "many": "{count} tâches ouvertes"
     },
     "toAcknowledge": {
       "one": "{count} à lire",
-      "other": "{count} à lire"
+      "other": "{count} à lire",
+      "many": "{count} à lire"
     },
     "requestTimeOff": "Demander un congé",
     "reportSick": "Déclarer un arrêt maladie",
@@ -69,11 +71,13 @@
     "photoReceipt": "Prendre un reçu en photo",
     "openShiftsToSignUp": {
       "one": "{count} créneau ouvert pour s’inscrire",
-      "other": "{count} créneaux ouverts pour s’inscrire"
+      "other": "{count} créneaux ouverts pour s’inscrire",
+      "many": "{count} créneaux ouverts pour s’inscrire"
     },
     "unreadAnnouncements": {
       "one": "{count} annonce non lue",
-      "other": "{count} annonces non lues"
+      "other": "{count} annonces non lues",
+      "many": "{count} annonces non lues"
     },
     "openTasksLabel": "Tâches ouvertes",
     "toConfirm": "À confirmer",
@@ -91,7 +95,8 @@
     "prorated": "Au prorata pour cette année",
     "days": {
       "one": "{count} jour",
-      "other": "{count} jours"
+      "other": "{count} jours",
+      "many": "{count} jours"
     },
     "daysFraction": "{days} jours",
     "used": "Utilisés : {days}",
@@ -122,7 +127,8 @@
     "reasonPlaceholder": "Facultatif, pour votre responsable",
     "estimate": {
       "one": "Environ {count} jour ouvré",
-      "other": "Environ {count} jours ouvrés"
+      "other": "Environ {count} jours ouvrés",
+      "many": "Environ {count} jours ouvrés"
     },
     "needsApproval": "Votre responsable approuve cette demande.",
     "autoApproved": "Ce type est approuvé immédiatement.",
@@ -361,7 +367,8 @@
     "details": "Créneau ouvert",
     "spotsLeft": {
       "one": "{count} place restante",
-      "other": "{count} places restantes"
+      "other": "{count} places restantes",
+      "many": "{count} places restantes"
     },
     "spots": "Places",
     "spotsOf": "{left} sur {total} restantes",
