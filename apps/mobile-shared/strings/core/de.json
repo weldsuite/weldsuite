@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "Abbrechen",
+    "tryAgain": "Erneut versuchen",
+    "continue": "Weiter",
+    "signOut": "Abmelden",
+    "loading": "Wird geladen…",
+    "save": "Speichern",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "done": "Fertig",
+    "close": "Schließen",
+    "add": "Hinzufügen",
+    "search": "Suchen",
+    "today": "Heute",
+    "yesterday": "Gestern",
+    "tomorrow": "Morgen",
+    "none": "Keine"
+  },
+  "signIn": {
+    "button": "Anmelden",
+    "createAccount": "Konto erstellen",
+    "server": "Server: {server}",
+    "failed": "Anmeldung hat nicht funktioniert. Versuche es erneut.",
+    "unreachable": "Der Anmeldeserver ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
+  },
+  "server": {
+    "unreachable": "{server} ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+    "notWeldsuite": "{server} ist kein WeldSuite-Server.",
+    "noMobileSignIn": "{server} erlaubt die mobilen Apps noch nicht. Frage den Administrator.",
+    "appUnavailable": "{app} ist auf {server} nicht verfügbar."
+  },
+  "workspace": {
+    "choose": "Arbeitsbereich auswählen",
+    "loading": "Ihre Arbeitsbereiche werden geladen…",
+    "noneTitle": "Noch kein Arbeitsbereich",
+    "noneDescription": "Dein Konto gehört zu keinem WeldSuite-Arbeitsbereich. Erstelle einen im Web oder bitte um eine Einladung und prüfe dann erneut.",
+    "checkAgain": "Erneut prüfen"
+  },
+  "lock": {
+    "title": "{app} ist gesperrt",
+    "unlock": "Entsperren",
+    "noScreenLockTitle": "Bildschirmsperre einrichten",
+    "noScreenLockDescription": "{app} schützt deine Daten mit der Bildschirmsperre deines Telefons. Lege in den Einstellungen einen Passcode, eine PIN oder ein Muster fest und komm dann zurück.",
+    "openSettings": "Einstellungen öffnen"
+  },
+  "update": {
+    "title": "{app} aktualisieren",
+    "description": "Diese Version von {app} funktioniert nicht mehr mit deinem Server. Aktualisiere sie, um weiterzumachen.",
+    "button": "Store öffnen"
+  },
+  "errors": {
+    "generic": "Etwas ist schiefgegangen. Bitte versuchen Sie es erneut.",
+    "offline": "Du bist offline. Verbinde dich mit dem Internet und versuche es erneut.",
+    "forbidden": "Du hast keinen Zugriff darauf. Frag einen Administrator des Arbeitsbereichs.",
+    "notFound": "Das existiert nicht mehr.",
+    "loadFailed": "Dies konnte nicht geladen werden."
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "account": "Konto",
+    "workspace": "Arbeitsbereich",
+    "switchWorkspace": "Arbeitsbereich wechseln",
+    "server": "Server",
+    "security": "Sicherheit",
+    "lock": "Mit {method} sperren",
+    "lockDescription": "{app} fragt beim Öffnen nach {method} und erneut nach einer Minute im Hintergrund.",
+    "passcode": "Passcode",
+    "appearance": "Darstellung",
+    "system": "System",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "language": "Sprache",
+    "notifications": "Benachrichtigungen",
+    "notificationsOn": "Aktiv",
+    "notificationsOff": "Benachrichtigungen sind für {app} aus. Schalte sie in den Einstellungen deines Telefons ein.",
+    "openSettings": "Einstellungen öffnen",
+    "signOut": "Abmelden",
+    "signOutTitle": "Von {app} abmelden?",
+    "signOutMessage": "Du musst dich erneut anmelden, um {app} auf diesem Telefon zu verwenden.",
+    "version": "Version {version}",
+    "deleteAccount": "Konto löschen",
+    "deleteAccountTitle": "Konto löschen?",
+    "deleteAccountMessage": "Dein Konto, dein Profil und der Zugriff auf alle Arbeitsbereiche werden endgültig entfernt. Den Abschluss erledigst du auf deiner Kontoseite.",
+    "deleteAccountContinue": "Zu meinem Konto",
+    "deleteAccountUnavailable": "Dein Server bietet dies nicht in der App an. Bitte den Administrator, dein Konto zu löschen."
+  }
+}

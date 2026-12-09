@@ -473,37 +473,25 @@ const SUPPORTED_CURRENCIES: [(&str, &str, &str); 15] = [
     ("BRL", "Brazilian Real", "R$"),
 ];
 
-/// Currency names in a UI language the server has no strings for yet (one
-/// not in `rust/catalogs/i18n/locales.json`), as language, code and name.
-/// A line goes when its language gets a `server-books.ts` with the name.
-const NAMES_WITHOUT_CATALOG: [(&str, &str, &str); 1] = [("pt", "BRL", "Real brasileiro")];
-
 /// `getSupportedCurrencies(locale)`: the currency list, INR and BRL named
 /// in the locale's language.
 pub fn supported_currencies(locale: &str) -> Value {
-    let language = locale.get(..2).unwrap_or(locale).to_ascii_lowercase();
+    let language = locale
+        .split(['-', '_'])
+        .next()
+        .unwrap_or(locale)
+        .to_ascii_lowercase();
     let catalog = weldsuite_i18n::Locale::parse(&language);
     Value::Array(
         SUPPORTED_CURRENCIES
             .iter()
             .map(|(code, name, symbol)| {
                 // A currency a language names differently has a catalog key.
-                let own = if catalog.is_none() {
-                    NAMES_WITHOUT_CATALOG
-                        .iter()
-                        .find(|(l, c, _)| *l == language && c == code)
-                        .map(|(_, _, name)| *name)
-                } else {
-                    None
-                };
-                let name = own
-                    .or_else(|| {
-                        weldsuite_i18n::lookup(
-                            catalog.unwrap_or_default(),
-                            &format!("books.currency.{code}"),
-                        )
-                    })
-                    .unwrap_or(name);
+                let name = weldsuite_i18n::lookup(
+                    catalog.unwrap_or_default(),
+                    &format!("books.currency.{code}"),
+                )
+                .unwrap_or(name);
                 json!({ "code": code, "name": name, "symbol": symbol })
             })
             .collect(),
@@ -527,9 +515,9 @@ mod tests {
         assert_eq!(name("en", "BRL"), Some(json!("Brazilian Real")));
         assert_eq!(name("nl-NL", "BRL"), Some(json!("Braziliaanse real")));
         assert_eq!(name("nl", "INR"), Some(json!("Indiase Roepie")));
-        // Portuguese has no server strings yet: its name for the real stays.
-        assert_eq!(name("pt-BR", "BRL"), Some(json!("Real brasileiro")));
-        assert_eq!(name("pt", "INR"), Some(json!("Indian Rupee")));
+        // German is a translation memory: its own name for the real.
+        assert_ne!(name("de-DE", "BRL"), Some(json!("Brazilian Real")));
+        assert!(name("de-DE", "BRL").is_some());
         assert_eq!(name("xx", "EUR"), Some(json!("Euro")));
     }
 

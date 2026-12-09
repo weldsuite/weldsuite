@@ -1,8 +1,23 @@
 import { useEffect } from 'react';
+import { localeConfig } from '@weldsuite/i18n/locales';
 import { useWeldbooksFormat } from './use-weldbooks-format';
 import { useI18n } from '@/lib/i18n/provider';
 import { useUserPreferences } from '@/hooks/queries/use-settings-queries';
 import { emitWorkspaceFormat, setWorkspaceFormat, type WorkspaceFormat } from './workspace-format';
+
+/**
+ * The BCP 47 locale the UI language formats with. The language code itself when
+ * `Intl` knows it; otherwise the tag `@weldsuite/i18n` formats it as (Latin has
+ * no ICU data and formats like Italian).
+ */
+function formatLocaleOf(language: string): string {
+  try {
+    if (Intl.NumberFormat.supportedLocalesOf([language]).length > 0) return language;
+  } catch {
+    // an invalid tag falls through to the configured one
+  }
+  return localeConfig[language as keyof typeof localeConfig]?.intlLocale ?? language;
+}
 
 /** Publishes `format` for the plain helpers and tells subscribers after the commit. */
 function usePublishWorkspaceFormat(format: WorkspaceFormat): void {
@@ -29,7 +44,7 @@ export function useSyncWorkspaceFormat(): void {
   const { data: preferences } = useUserPreferences();
   // An entity without a locale: the UI language, like WeldBooks' dates, not the browser's.
   usePublishWorkspaceFormat({
-    moneyLocale: entityLocale || language,
+    moneyLocale: entityLocale || formatLocaleOf(language),
     dateLocale,
     dateFormat: preferences?.dateFormat ?? null,
   });
@@ -40,8 +55,8 @@ export function useSyncLanguageFormat(): void {
   const { language } = useI18n();
   const { data: preferences } = useUserPreferences();
   usePublishWorkspaceFormat({
-    moneyLocale: language,
-    dateLocale: language,
+    moneyLocale: formatLocaleOf(language),
+    dateLocale: formatLocaleOf(language),
     dateFormat: preferences?.dateFormat ?? null,
   });
 }

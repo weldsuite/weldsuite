@@ -39,10 +39,13 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { applyCatalog, hashText, parseCatalog, pluralCategoriesFor } from '../packages/core/i18n/src/translation-memory';
+import { localeConfig } from '../packages/core/i18n/src/locales/index';
 import { byCodeUnit, extractMessages } from './rust-i18n-extract';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const localesDir = path.join(repo, 'packages', 'core', 'i18n', 'src', 'locales');
+const catalogsDir = path.join(repo, 'packages', 'core', 'i18n', 'src', 'catalogs');
 const outDir = path.join(repo, 'rust', 'catalogs', 'i18n');
 const rustDir = path.join(repo, 'rust');
 
@@ -180,7 +183,7 @@ async function exportErrors(
   files: Map<string, string>,
   problems: string[],
   listDynamic: boolean,
-): Promise<{ messages: number; dynamic: number }> {
+): Promise<{ messages: number; dynamic: number; msgids: string[] }> {
   const extracted = extractMessages(rustDir);
   const msgids = [...new Set([...extracted.exact, ...extracted.patterns, ...extracted.entities])].sort(byCodeUnit);
   files.set(
@@ -199,7 +202,207 @@ async function exportErrors(
     problems.push(...checkErrors(l.locale, msgids, map));
     files.set(`errors.${l.locale}.json`, json(sortedEntries(map)));
   }
-  return { messages: msgids.length, dynamic: extracted.dynamic.length };
+  return { messages: msgids.length, dynamic: extracted.dynamic.length, msgids };
+}
+
+
+// ─────────────────────────────────────────────────────────────────────────
+// The languages kept as a translation memory
+// ─────────────────────────────────────────────────────────────────────────
+
+/** Number and date data a translation cannot carry: written by `Intl`, as the Spanish and French modules are. */
+const DATA_MODULES = new Set(['server-format.ts', 'server-email-format.ts']);
+
+/** The language's Intl tag, from the registry the apps use. */
+async function intlTagOf(locale: string): Promise<string> {
+  const { localeConfig } = (await import(pathToFileURL(path.join(localesDir, 'index.ts')).href)) as {
+    localeConfig: Record<string, { intlLocale: string }>;
+  };
+  const config = localeConfig[locale];
+  if (!config) throw new Error(`${locale} is not in localeConfig (packages/core/i18n/src/locales/index.ts)`);
+  return config.intlLocale;
+}
+
+/**
+ * The languages with a translation memory and no TypeScript modules for the server's text. An experimental
+ * language (its memory is still partial, see `localeConfig`) is left out: nobody can pick it yet.
+ */
+function discoverMemories(own: Set<string>): string[] {
+  if (!existsSync(catalogsDir)) return [];
+  const experimental = (locale: string): boolean =>
+    (localeConfig as Record<string, { experimental: boolean } | undefined>)[locale]?.experimental ?? false;
+  return readdirSync(catalogsDir)
+    .filter((file) => file.endsWith('.ts'))
+    .map((file) => file.replace(/\.ts$/, ''))
+    .filter((locale) => !own.has(locale) && !experimental(locale))
+    .sort();
+}
+
+async function readMemory(locale: string): Promise<Map<string, string>> {
+  const mod = (await import(pathToFileURL(path.join(catalogsDir, `${locale}.ts`)).href)) as { default: string };
+  return parseCatalog(mod.default);
+}
+
+/** The date a pattern is read off: 5 March 2026, a Thursday, so a one-digit day and month show whether the language pads them. */
+const SAMPLE = new Date(Date.UTC(2026, 2, 5));
+
+/** `{d}`, `{mon}`... pattern of a date as `Intl` writes it with `options`. */
+function datePattern(intl: string, options: Intl.DateTimeFormatOptions): string {
+  const parts = new Intl.DateTimeFormat(intl, { ...options, timeZone: 'UTC' }).formatToParts(SAMPLE);
+  return parts
+    .map((part) => {
+      switch (part.type) {
+        case 'day':
+          return part.value.length > 1 ? '{dd}' : '{d}';
+        case 'month':
+          if (/^\d+$/.test(part.value)) return part.value.length > 1 ? '{mm}' : '{m}';
+          return options.month === 'long' ? '{month}' : '{mon}';
+        case 'year':
+          return '{y}';
+        default:
+          return part.value;
+      }
+    })
+    .join('');
+}
+
+/** What `Intl` calls the month (as a date writes it) or the weekday. */
+function namePart(intl: string, options: Intl.DateTimeFormatOptions, date: Date, type: 'month' | 'weekday'): string {
+  const parts = new Intl.DateTimeFormat(intl, { ...options, timeZone: 'UTC' }).formatToParts(date);
+  return parts.find((part) => part.type === type)?.value ?? '';
+}
+
+const NUMERIC_PARTS = new Set(['integer', 'group', 'decimal', 'fraction']);
+
+/** `format.number.*`: the separators and the percent pattern of a language. */
+function numberData(intl: string): Strings {
+  const number = new Intl.NumberFormat(intl);
+  const parts = number.formatToParts(1234567.5);
+  const group = parts.find((part) => part.type === 'group')?.value ?? '';
+  let percent = '';
+  let wrote = false;
+  for (const part of new Intl.NumberFormat(intl, { style: 'percent', maximumFractionDigits: 1 }).formatToParts(0.125)) {
+    if (!NUMERIC_PARTS.has(part.type)) percent += part.value;
+    else if (!wrote) {
+      percent += '{n}';
+      wrote = true;
+    }
+  }
+  return {
+    'format.number.group': group,
+    'format.number.decimal': parts.find((part) => part.type === 'decimal')?.value ?? '.',
+    'format.number.minGroup': group !== '' && number.format(1234).includes(group) ? '1' : '2',
+    'format.number.percent': percent,
+  };
+}
+
+/** `format.currency.*`: whether the symbol comes before the number, and what sits between them. */
+function currencyData(intl: string): Strings {
+  const money = new Intl.NumberFormat(intl, { style: 'currency', currency: 'EUR' }).formatToParts(1234.5);
+  const symbolAt = money.findIndex((part) => part.type === 'currency');
+  const firstNumber = money.findIndex((part) => NUMERIC_PARTS.has(part.type));
+  const before = symbolAt < firstNumber;
+  const lastNumber = money.length - 1 - [...money].reverse().findIndex((part) => NUMERIC_PARTS.has(part.type));
+  const between = before ? money.slice(symbolAt + 1, firstNumber) : money.slice(lastNumber + 1, symbolAt);
+  return {
+    'format.currency.position': before ? 'before' : 'after',
+    'format.currency.space': between.map((part) => part.value).join(''),
+  };
+}
+
+/**
+ * A month or weekday name. `names` takes it from the translation memory for a language Intl has no data for
+ * (Latin); a language that writes a day and a short month with digits (Bulgarian, Finnish) still has the name.
+ */
+function monthName(intl: string, style: 'short' | 'long', date: Date, names?: (english: string) => string | undefined): string {
+  const options = { day: 'numeric', month: style } as const;
+  const fromMemory = names?.(namePart('en-US', options, date, 'month'));
+  let name = fromMemory ?? namePart(intl, options, date, 'month');
+  if (/^\d+$/.test(name)) name = namePart(intl, { month: style }, date, 'month') || name;
+  if (/^\d+$/.test(name)) name = namePart(intl, { month: 'long' }, date, 'month') || name;
+  return name;
+}
+
+/** `format.month.*` and `format.weekday.*`: the names, short and long. */
+function nameData(intl: string, names?: (english: string) => string | undefined): Strings {
+  const out: Strings = {};
+  for (let month = 1; month <= 12; month += 1) {
+    const date = new Date(Date.UTC(2026, month - 1, 15));
+    for (const style of ['short', 'long'] as const) out[`format.month.${style}.${month}`] = monthName(intl, style, date, names);
+  }
+  for (let weekday = 0; weekday < 7; weekday += 1) {
+    const date = new Date(Date.UTC(2026, 0, 5 + weekday)); // 5 January 2026 is a Monday
+    for (const style of ['short', 'long'] as const) {
+      const options = { weekday: style } as const;
+      const fromMemory = names?.(namePart('en-US', options, date, 'weekday'));
+      out[`format.weekday.${style}.${weekday}`] = fromMemory ?? namePart(intl, options, date, 'weekday');
+    }
+  }
+  return out;
+}
+
+/**
+ * `format.*`, the data behind `weldsuite_i18n::format`, for a language written
+ * from `Intl` (CLDR) instead of a hand-kept `server-format.ts`. `names` takes
+ * month and weekday names from the translation memory for a language Intl has
+ * no data for (Latin).
+ */
+function formatData(intl: string, names?: (english: string) => string | undefined): Strings {
+  return {
+    ...numberData(intl),
+    ...currencyData(intl),
+    'format.date.short': datePattern(intl, { year: 'numeric', month: '2-digit', day: '2-digit' }),
+    'format.date.medium': datePattern(intl, { year: 'numeric', month: 'short', day: 'numeric' }),
+    'format.date.long': datePattern(intl, { year: 'numeric', month: 'long', day: 'numeric' }),
+    ...nameData(intl, names),
+  };
+}
+
+/** Languages Intl has no data for: the tag stands in for numbers and dates, the names come from the memory. */
+const NAMES_FROM_MEMORY = new Set(['la']);
+
+/**
+ * `strings.<locale>.json` and `errors.<locale>.json` of a language kept as a
+ * translation memory: the English `server-*.ts` and API messages with the memory
+ * applied. Only what the memory translated is written; the server reads English
+ * for the rest, per key.
+ */
+async function exportMemory(
+  locale: string,
+  msgids: string[],
+  files: Map<string, string>,
+): Promise<{ strings: number; errors: number }> {
+  const memory = await readMemory(locale);
+  const intl = await intlTagOf(locale);
+  const categories = pluralCategoriesFor(intl);
+  const english = readdirSync(path.join(localesDir, DEFAULT)).filter(
+    (f) => /^server-[a-z0-9-]+\.ts$/.test(f) && !DATA_MODULES.has(f),
+  );
+
+  const strings: Strings = {};
+  for (const file of english.sort()) {
+    const area = file.replace(/^server-/, '').replace(/\.ts$/, '');
+    const tree = await load<Tree>(path.join(localesDir, DEFAULT, file), 'serverStrings');
+    const source: Strings = {};
+    const translated: Strings = {};
+    flatten(tree, area, source, `en/${file}`);
+    flatten(applyCatalog(tree, memory, categories), area, translated, `${locale}/${file}`);
+    for (const [key, text] of Object.entries(translated)) {
+      if (text !== source[key] || !(key in source)) strings[key] = text;
+    }
+  }
+  const names = NAMES_FROM_MEMORY.has(locale) ? (text: string) => memory.get(hashText(text)) : undefined;
+  Object.assign(strings, formatData(intl, names));
+  const sortedStrings = sortedEntries(strings);
+  files.set(`strings.${locale}.json`, json(sortedStrings));
+
+  const errors: Strings = {};
+  for (const id of msgids) {
+    const text = memory.get(hashText(id));
+    if (text !== undefined && text !== id) errors[id] = text;
+  }
+  files.set(`errors.${locale}.json`, json(sortedEntries(errors)));
+  return { strings: Object.keys(sortedStrings).length, errors: Object.keys(errors).length };
 }
 
 /** Writes the files, or with `check` reports each one that differs; either way reports a file nothing exports any more. */
@@ -233,7 +436,9 @@ async function main(): Promise<void> {
   const files = new Map<string, string>();
 
   const locales = discover();
-  files.set('locales.json', json({ default: DEFAULT, locales: locales.map((l) => l.locale) }));
+  const memories = discoverMemories(new Set(locales.map((l) => l.locale)));
+  const all = [...locales.map((l) => l.locale), ...memories].sort((a, b) => (a < b ? -1 : 1));
+  files.set('locales.json', json({ default: DEFAULT, locales: all }));
 
   const strings = await exportStrings(locales, files);
   const reference = strings.get(DEFAULT) ?? {};
@@ -243,13 +448,14 @@ async function main(): Promise<void> {
   }
 
   const errors = await exportErrors(locales, files, problems, process.argv.includes('--list-dynamic'));
+  for (const locale of memories) await exportMemory(locale, errors.msgids, files);
   // Every email locale module must be in the email registry: `pnpm rust:emails`
   // checks that, as it owns the registry.
   problems.push(...syncFiles(files, check));
 
   if (problems.length > 0) fail(problems);
   console.log(
-    `${check ? 'checked' : 'wrote'} ${files.size} files: ${locales.map((l) => l.locale).join(', ')}; ` +
+    `${check ? 'checked' : 'wrote'} ${files.size} files: ${all.join(', ')}; ` +
       `${errors.messages} API messages (${errors.dynamic} dynamic, English only)`,
   );
 }

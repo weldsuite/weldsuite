@@ -34,11 +34,9 @@ export function formatDate(date: string | Date): string {
   }).format(d)
 }
 
-const ISO_DATE_LOCALES: Record<string, string> = {
-  en: "en-US",
-  nl: "nl-NL",
-  fr: "fr-FR",
-  es: "es-ES",
+/** BCP 47 tag of a language code (every language `@weldsuite/i18n` ships); any other value is taken as a tag. */
+function intlTagOf(locale: string): string {
+  return localeConfig[locale as keyof typeof localeConfig]?.intlLocale ?? locale
 }
 
 /**
@@ -52,7 +50,7 @@ export function formatIsoDate(
   if (date == null || date === "") return "—"
   const d = typeof date === "string" ? new Date(date) : date
   if (Number.isNaN(d.getTime())) return "—"
-  return new Intl.DateTimeFormat(locale ? (ISO_DATE_LOCALES[locale] ?? locale) : currentIntlLocale(), {
+  return new Intl.DateTimeFormat(locale ? intlTagOf(locale) : currentIntlLocale(), {
     year: "numeric",
     month: "short",
     day: "numeric",

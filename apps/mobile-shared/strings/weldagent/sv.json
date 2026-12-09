@@ -1,0 +1,188 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "AI-agenter för din arbetsyta"
+  },
+  "tabs": {
+    "home": "Hem",
+    "agents": "Agenter",
+    "newChat": "Ny chatt",
+    "activity": "Aktivitet",
+    "more": "Mer"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Tänker…",
+    "send": "Skicka",
+    "pause": "Pausa",
+    "activate": "Aktivera",
+    "runNow": "Kör nu",
+    "running": "Kör…",
+    "back": "Tillbaka"
+  },
+  "status": {
+    "draft": "Utkast",
+    "setup": "Konfigureras…",
+    "active": "Aktiv",
+    "paused": "Pausad",
+    "queued": "Köad",
+    "running": "Körs",
+    "completed": "Slutförd",
+    "failed": "Misslyckad",
+    "cancelled": "Avbruten",
+    "deferred": "Uppskjuten",
+    "success": "Lyckades"
+  },
+  "relativeTime": {
+    "never": "Aldrig",
+    "justNow": "Just nu",
+    "minutesAgo": "{count} min sedan",
+    "hoursAgo": "{count} h sedan",
+    "daysAgo": "{count} d sedan"
+  },
+  "home": {
+    "title": "Hem",
+    "credits": "Kredit",
+    "creditsSub": {
+      "one": "{count} kvar",
+      "other": "{count} kvar"
+    },
+    "creditsLow": "Nästan slut",
+    "creditsEmpty": "Tom",
+    "newChat": "Ny chatt",
+    "newChatSub": "Chatta med en av din arbetsytas agenter",
+    "newAgent": "Ny agent",
+    "recentChats": "Senaste chattar",
+    "recentRuns": "Senaste körningar",
+    "emptyChats": "Inga konversationer ännu",
+    "emptyChatsSub": "Starta en chatt med en av din arbetsytas agenter.",
+    "emptyRuns": "Inga agentkörningar ännu",
+    "emptyRunsSub": "Aktivera en agent och kör den, eller vänta tills en händelse utlöser den."
+  },
+  "agents": {
+    "title": "Agenter",
+    "searchPlaceholder": "Sök agenter",
+    "createButton": "Ny agent",
+    "emptyTitle": "Inga agenter ännu",
+    "emptySub": "Skapa en arbetsytagent med instruktioner och behörigheter.",
+    "noResultsTitle": "Inga matchande agenter",
+    "untitled": "Namnlös agent",
+    "readyPreview": "Redo att chatta",
+    "lastRun": "Senaste körning {time}",
+    "runs": {
+      "one": "{count} körning",
+      "other": "{count} körningar"
+    }
+  },
+  "agentDetail": {
+    "title": "Agent",
+    "name": "Namn",
+    "namePlaceholder": "Leadhjälpare",
+    "description": "Beskrivning",
+    "descriptionPlaceholder": "Vad agenten gör",
+    "instructions": "Instruktioner",
+    "instructionsPlaceholder": "När en ny kontakt skapas, lista de senaste personerna…",
+    "permissions": "Behörigheter",
+    "permissionsHint": "Verktygen låses upp när motsvarande behörighet beviljas.",
+    "tools": "Upplåsta verktyg",
+    "noTools": "Inga verktyg upplåsta ännu. Bevilja behörigheter ovan.",
+    "runs": "Senaste körningar",
+    "noRuns": "Inga körningar ännu",
+    "save": "Spara",
+    "saved": "Sparat",
+    "readOnly": "Endast agentens ägare eller en arbetsytadministratör kan ändra den.",
+    "delete": "Radera agent",
+    "deleteConfirm": "Radera den här agenten? Befintlig körningshistorik sparas.",
+    "runNow": "Kör nu",
+    "runPromptPlaceholder": "Valfritt meddelande för den här körningen",
+    "runFailed": "Körningen misslyckades",
+    "runSucceeded": "Körningen slutfördes",
+    "eventSubscriptions": "Händelseprenumerationer",
+    "chat": "Chatta med den här agenten"
+  },
+  "agentNew": {
+    "title": "Ny agent",
+    "create": "Skapa"
+  },
+  "chat": {
+    "title": "Chatt",
+    "newTitle": "Ny chatt",
+    "pickAgent": "Vem ska svara?",
+    "yourAgents": "Dina agenter",
+    "needsCredits": "Chattar kräver krediter, och din arbetsyta har inga kvar. Fyll på för att starta en chatt.",
+    "composerNoCredits": "Slut på krediter",
+    "composerPlaceholder": "Fråga vad som helst…",
+    "empty": "Skicka ett meddelande för att börja",
+    "creditsEmpty": "Din arbetsyta har slut på AI-krediter. Fyll på på webben för att fortsätta chatta.",
+    "aiUnavailable": "AI är inte tillgängligt på den här servern just nu.",
+    "topUp": "Visa krediter"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Diagram",
+      "stats": "Siffror",
+      "table": "Tabell",
+      "records": "Poster"
+    },
+    "expand": "Expandera",
+    "share": "Dela data",
+    "other": "Övrigt",
+    "showAllRows": {
+      "one": "Visa {count} rad",
+      "other": "Visa alla {count} rader"
+    },
+    "askPrompt": "Berätta mer om \"{label}\" i \"{title}\".",
+    "askPromptValue": "Berätta mer om \"{label}\" ({value}) i \"{title}\".",
+    "csv": {
+      "label": "Etikett",
+      "value": "Värde",
+      "change": "Förändring (%)",
+      "type": "Typ",
+      "status": "Status",
+      "details": "Detaljer",
+      "id": "Id"
+    }
+  },
+  "activity": {
+    "title": "Aktivitet",
+    "emptyTitle": "Inget ännu",
+    "emptySub": "Agentkörningar och svar visas här.",
+    "triggerManual": "Manuell",
+    "triggerEvent": "Händelse",
+    "triggerChat": "Chatt",
+    "triggerRoutine": "Rutin"
+  },
+  "more": {
+    "title": "Mer",
+    "workspace": "Arbetsyta",
+    "credits": "Kredit",
+    "creditsSub": "Saldo och användning",
+    "settings": "Inställningar",
+    "settingsSub": "Utseende, aviseringar, logga ut"
+  },
+  "credits": {
+    "title": "Kredit",
+    "balance": "Saldo",
+    "remaining": {
+      "one": "{count} kvar",
+      "other": "{count} kvar"
+    },
+    "allocation": "Månadsallokering",
+    "used": "{percent} % använt under perioden",
+    "exhausted": "Den här arbetsytan har slut på AI-krediter.",
+    "low": "Krediterna håller på att ta slut.",
+    "topUpWeb": "Fyll på på webben",
+    "topUpHint": "Köp krediter på webben – köp i appen är inte tillgängligt ännu.",
+    "resets": "Återställs om",
+    "daysRemaining": {
+      "one": "{count} dag",
+      "other": "{count} dagar"
+    }
+  },
+  "settings": {
+    "title": "Inställningar"
+  },
+  "notifications": {
+    "channel": "Agentkörningar och svar"
+  }
+}

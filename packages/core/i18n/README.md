@@ -28,17 +28,51 @@ WeldSuite uses an **auto-inferred translation system** that provides:
 
 ### Supported Languages
 
-- `en` - English (primary/reference)
-- `nl` - Dutch (Nederlandse)
-- `es` - Spanish (Spain)
-- `fr` - French (France)
-- `pt` - Portuguese (Brazil): partial, WeldBooks Brasil first, and kept out of the
-  language pickers (`experimental` in `locales/index.ts`)
+Forty languages, in two tiers (`localeConfig` in `locales/index.ts` lists them all;
+the pickers show English first, then the rest by English name). All forty are registered
+and load, but a language whose translation memory is not complete is `experimental: true`:
+it is left out of the pickers, of browser and header language detection, and of the server
+and native exports, so nobody lands in a half-English UI. Set it to `false` when
+`pnpm i18n:translate status` shows the language complete, then run `pnpm rust:i18n`,
+`pnpm i18n:translate mobile` and `pnpm mobile:generate`. Offered today: `en`, `nl`, `es`,
+`fr` and the memories `cs`, `da`, `de`, `it`, `ru`, `sv`, `tr`, `uk`.
 
-Every new string needs `en`, `nl`, `es` and `fr`; `pt` falls back to English.
-That includes the modules only the Rust backend reads (`server-*.ts`,
-`api-errors*.ts`, `emails.ts`): `pnpm rust:i18n` and `pnpm rust:emails` fail
-when `nl`, `es` or `fr` lacks a key or a placeholder.
+- **Hand-kept modules**: `en` (reference), `nl`, `es` and `fr`, one TypeScript module
+  per namespace in `locales/<locale>/`. Every new string needs all four. That includes
+  the modules only the Rust backend reads (`server-*.ts`, `api-errors*.ts`,
+  `emails.ts`): `pnpm rust:i18n` and `pnpm rust:emails` fail when `nl`, `es` or `fr`
+  lacks a key or a placeholder. `pt` (Brazilian Portuguese) has a few hand-kept
+  WeldBooks Brasil modules on top of its translation memory.
+- **Translation memories**: sq, be, bs, bg, ca, hr, cs, da, et, fi, de, el, hu, is,
+  ga, it, la, lv, lt, lb, mk, mt, cnr (Montenegrin, Latin), no (Bokmål), pl, pt, ro, rm,
+  ru, se (Northern Sámi), sr (Cyrillic), sk, sl, sv, tr, uk. Each is one file,
+  `src/catalogs/<locale>.ts`, see below.
+
+#### Translation memories
+
+A translation-memory language has no namespace modules. The file is one line per distinct
+English string, `<hash of the English text> <translation>`, and a plural group is one
+line per plural category the language needs (`few`, `many`, ... come from CLDR through
+`Intl.PluralRules`). `loadLocale` applies the memory to the English tree
+(`applyCatalog`), so the shape always comes from English: a string with no entry reads in
+English, and an English string that changes (a new hash) reads in English until it is
+translated again, never as a stale or shifted translation. `translation-memory.ts` is the
+one module the runtime and the tooling share.
+
+You do not add keys for these languages. New or changed English strings are translated in
+batches with `pnpm i18n:translate` (`status`, `prepare`, `ingest`, `mobile`; the header of
+`scripts/i18n-translate.mts` explains each step): `prepare` writes chunk files of what a
+language lacks, whoever translates (an LLM agent, a vendor, a person) answers them, and
+`ingest` keeps what passes the checks (placeholders, brand names, markdown, script,
+length) and lists the rest. The same memories feed the server (`pnpm rust:i18n`: the
+`server-*.ts` text and the API error messages) and the native apps
+(`pnpm i18n:translate mobile`, then `pnpm mobile:generate`). Number, date, month and
+weekday data of these languages is not translated: `pnpm rust:i18n` writes it from `Intl`.
+
+The translations are machine translations that no native speaker has reviewed yet. System
+emails (`emails.ts`) are not exported for these languages, so mail to them is written in
+English, as are the legally authored texts (eIDAS signing, form and shop templates) and the
+portals, which keep their own four-language dictionaries.
 
 ---
 

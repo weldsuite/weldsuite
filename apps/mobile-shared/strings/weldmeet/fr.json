@@ -1,0 +1,214 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Les réunions vidéo en déplacement"
+  },
+  "tabs": {
+    "upcoming": "À venir",
+    "history": "Historique",
+    "people": "Personnes",
+    "settings": "Paramètres"
+  },
+  "upcoming": {
+    "title": "À venir",
+    "liveNow": "En direct maintenant",
+    "today": "Aujourd’hui",
+    "tomorrow": "Demain",
+    "later": "Plus tard",
+    "noDate": "Non planifiée",
+    "empty": "Aucune réunion à venir",
+    "emptyDescription": "Démarrez une réunion maintenant ou planifiez-en une pour plus tard.",
+    "newMeeting": "Nouvelle réunion",
+    "joinWithCode": "Rejoindre avec un code"
+  },
+  "history": {
+    "title": "Historique",
+    "searchPlaceholder": "Rechercher des réunions",
+    "searchClear": "Effacer la recherche",
+    "empty": "Aucune réunion passée",
+    "emptyDescription": "Les réunions terminées s’affichent ici.",
+    "noResults": "Aucune réunion ne correspond à votre recherche",
+    "participants": {
+      "one": "{count} personne",
+      "other": "{count} personnes",
+      "many": "{count} personnes"
+    }
+  },
+  "people": {
+    "title": "Personnes",
+    "searchPlaceholder": "Rechercher des personnes",
+    "empty": "Aucun contact pour l’instant",
+    "emptyDescription": "Les contacts de votre espace de travail s’affichent ici.",
+    "noResults": "Personne ne correspond à votre recherche",
+    "meetings": "Réunions",
+    "noMeetings": "Aucune réunion avec cette personne pour l’instant",
+    "email": "E-mail",
+    "phone": "Téléphone",
+    "meetNow": "Se réunir maintenant",
+    "meetNowHint": "Démarre une réunion et leur envoie le lien par e-mail.",
+    "meetingWith": "Réunion avec {name}"
+  },
+  "list": {
+    "loadMoreError": "Impossible d’en charger davantage.",
+    "untitled": "Réunion sans titre"
+  },
+  "status": {
+    "scheduled": "Planifiée",
+    "inProgress": "En direct",
+    "completed": "Terminé",
+    "cancelled": "Annulé",
+    "failed": "Échec"
+  },
+  "meeting": {
+    "title": "Réunion",
+    "join": "Rejoindre la réunion",
+    "start": "Démarrer la réunion",
+    "notScheduled": "Non planifiée",
+    "organizer": "Organisateur",
+    "you": "Vous",
+    "joinCode": "Code d’accès",
+    "copyCode": "Copier le code",
+    "codeCopied": "Code copié",
+    "copyLink": "Copier le lien",
+    "linkCopied": "Lien copié",
+    "share": "Partager l’invitation",
+    "shareText": "Rejoignez ma réunion WeldMeet « {title} » : {link}",
+    "attendees": "Personnes",
+    "noAttendees": "Vous seul pour l’instant",
+    "invite": "Inviter des personnes",
+    "inviteHint": "Un e-mail contenant le lien leur est envoyé.",
+    "inviteEmail": "Adresse e-mail",
+    "inviteSend": "Envoyer l’invitation",
+    "invited": "Invitation envoyée",
+    "invalidEmail": "Saisissez une adresse e-mail valide",
+    "rename": "Renommer",
+    "renameTitle": "Renommer la réunion",
+    "renamed": "Réunion renommée",
+    "nameLabel": "Nom",
+    "waitingRoom": "Salle d’attente",
+    "waitingRoomHint": "Les invités arrivant par le lien attendent que vous les admettiez.",
+    "cancel": "Annuler la réunion",
+    "cancelTitle": "Annuler cette réunion ?",
+    "cancelMessage": "Toutes les personnes invitées la voient comme annulée. Cette action est irréversible.",
+    "cancelKeep": "La conserver",
+    "cancelled": "Réunion annulée",
+    "chatHistory": "Discussion",
+    "noChat": "Personne n’a écrit dans le chat.",
+    "loadError": "Impossible de charger cette réunion",
+    "actionFailed": "Cela n’a pas fonctionné. Réessayez.",
+    "durationMinutes": "{minutes} min",
+    "durationHours": "{hours} h {minutes} min"
+  },
+  "recording": {
+    "title": "Enregistrement",
+    "recording": "Enregistrement en cours",
+    "processing": "Traitement de l’enregistrement…",
+    "failed": "L’enregistrement a échoué",
+    "play": "Regarder l’enregistrement",
+    "listen": "Écouter"
+  },
+  "transcript": {
+    "title": "Transcription",
+    "summary": "Récapitulatif",
+    "processing": "La transcription est en cours de création…",
+    "failed": "La transcription n’a pas pu être créée",
+    "empty": "Rien n’a été dit.",
+    "show": "Afficher la transcription",
+    "speaker": "Haut-parleur"
+  },
+  "newMeeting": {
+    "title": "Nouvelle réunion",
+    "startNow": "Démarrer une réunion maintenant",
+    "startNowHint": "Obtenez un code à partager et entrez directement.",
+    "schedule": "Planifier pour plus tard",
+    "nameLabel": "Nom",
+    "description": "Description",
+    "date": "Date",
+    "start": "Début",
+    "duration": "Durée",
+    "minutes": "{minutes} minutes",
+    "audioOnly": "Audio uniquement",
+    "waitingRoom": "Salle d’attente",
+    "create": "Planning",
+    "nameRequired": "Donnez un nom à la réunion",
+    "created": "Réunion planifiée",
+    "failed": "Impossible de créer la réunion",
+    "joinTitle": "Rejoindre une réunion",
+    "joinHint": "Saisissez un code tel que wm-abc-def-ghi, ou collez un lien de réunion.",
+    "joinPlaceholder": "Code ou lien",
+    "join": "Rejoindre"
+  },
+  "join": {
+    "title": "Rejoindre une réunion",
+    "looking": "Recherche de la réunion…",
+    "invalid": "Ce n’est pas un code ou un lien de réunion",
+    "notFound": "Aucune réunion n’a ce code",
+    "otherWorkspace": "Ce lien concerne un autre espace de travail. Basculez d’abord vers celui-ci dans les Paramètres."
+  },
+  "room": {
+    "connecting": "Connexion…",
+    "reconnecting": "Reconnexion…",
+    "waitingForHost": "En attente de l’hôte",
+    "waitingForHostHint": "La réunion démarre lorsque l’organisateur la rejoint.",
+    "locked": "Cette réunion est verrouillée",
+    "unjoinable": "Les réunions de ce serveur ne peuvent pas être rejointes depuis l’application.",
+    "failed": "Impossible de rejoindre la réunion",
+    "ended": "La réunion est terminée",
+    "leave": "Congés",
+    "leaveMeeting": "Quitter la réunion",
+    "backToMeeting": "Retour à la réunion",
+    "minimize": "Retour à l’application (la réunion continue)",
+    "endForAll": "Terminer la réunion pour tous",
+    "endTitle": "Quitter la réunion ?",
+    "endMessage": "La laisser se poursuivre pour les autres, ou y mettre fin pour tout le monde.",
+    "mute": "Mettre en sourdine",
+    "unmute": "Réactiver le son",
+    "cameraOff": "Désactiver la caméra",
+    "cameraOn": "Activer la caméra",
+    "flipCamera": "Changer de caméra",
+    "audioRoute": "Sortie audio",
+    "speaker": "Haut-parleur",
+    "earpiece": "Téléphone",
+    "headset": "Casque",
+    "bluetooth": "Bluetooth",
+    "people": "Personnes",
+    "chat": "Discussion",
+    "you": "Vous",
+    "host": "Hôte",
+    "muted": "En sourdine",
+    "sharing": "{name} partage son écran",
+    "alone": "Vous êtes seul ici",
+    "aloneHint": "Partagez le code {code} pour inviter d’autres personnes.",
+    "micDenied": "WeldMeet ne peut pas utiliser le microphone. Activez-le dans les Paramètres pour être entendu.",
+    "cameraDenied": "WeldMeet ne peut pas utiliser la caméra. Activez-la dans les Paramètres.",
+    "waiting": {
+      "one": "{count} en attente pour rejoindre",
+      "other": "{count} en attente pour rejoindre",
+      "many": "{count} en attente pour rejoindre"
+    }
+  },
+  "chat": {
+    "title": "Discussion",
+    "empty": "Aucun message pour l’instant",
+    "placeholder": "Écrire à tout le monde",
+    "send": "Envoyer",
+    "failed": "Impossible d’envoyer le message"
+  },
+  "waitlist": {
+    "title": "Salle d’attente",
+    "admit": "Admettre",
+    "deny": "Refuser",
+    "empty": "Personne n’attend"
+  },
+  "settings": {
+    "title": "Paramètres"
+  },
+  "notifications": {
+    "channel": "Réunions"
+  },
+  "service": {
+    "channel": "Réunion en cours",
+    "title": "En réunion",
+    "text": "Touchez pour revenir à {title}"
+  }
+}

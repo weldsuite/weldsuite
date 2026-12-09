@@ -1,0 +1,193 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "Des agents IA pour votre espace de travail"
+  },
+  "tabs": {
+    "home": "Accueil",
+    "agents": "Agents",
+    "newChat": "Nouvelle discussion",
+    "activity": "Activité",
+    "more": "Plus"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Réflexion…",
+    "send": "Envoyer",
+    "pause": "Mettre en pause",
+    "activate": "Activer",
+    "runNow": "Exécuter maintenant",
+    "running": "Exécution…",
+    "back": "Retour"
+  },
+  "status": {
+    "draft": "Brouillon",
+    "setup": "Configuration…",
+    "active": "Actif",
+    "paused": "En pause",
+    "queued": "En file d’attente",
+    "running": "En cours",
+    "completed": "Terminé",
+    "failed": "Échec",
+    "cancelled": "Annulé",
+    "deferred": "Différé",
+    "success": "Réussi"
+  },
+  "relativeTime": {
+    "never": "Jamais",
+    "justNow": "À l’instant",
+    "minutesAgo": "il y a {count} min",
+    "hoursAgo": "il y a {count} h",
+    "daysAgo": "il y a {count} j"
+  },
+  "home": {
+    "title": "Accueil",
+    "credits": "Crédits",
+    "creditsSub": {
+      "one": "{count} restant",
+      "other": "{count} restants",
+      "many": "{count} restants"
+    },
+    "creditsLow": "Bientôt épuisés",
+    "creditsEmpty": "Épuisés",
+    "newChat": "Nouvelle discussion",
+    "newChatSub": "Discutez avec l’un des agents de votre espace de travail",
+    "newAgent": "Nouvel agent",
+    "recentChats": "Discussions récentes",
+    "recentRuns": "Exécutions récentes",
+    "emptyChats": "Aucune conversation pour l’instant",
+    "emptyChatsSub": "Démarrez une discussion avec l’un des agents de votre espace de travail.",
+    "emptyRuns": "Aucune exécution d’agent pour l’instant",
+    "emptyRunsSub": "Activez un agent et lancez-le, ou attendez qu’un événement le déclenche."
+  },
+  "agents": {
+    "title": "Agents",
+    "searchPlaceholder": "Rechercher des agents",
+    "createButton": "Nouvel agent",
+    "emptyTitle": "Aucun agent pour l’instant",
+    "emptySub": "Créez un agent d’espace de travail avec des instructions et des autorisations.",
+    "noResultsTitle": "Aucun agent correspondant",
+    "untitled": "Agent sans titre",
+    "readyPreview": "Prêt à discuter",
+    "lastRun": "Dernière exécution {time}",
+    "runs": {
+      "one": "{count} exécution",
+      "other": "{count} exécutions",
+      "many": "{count} exécutions"
+    }
+  },
+  "agentDetail": {
+    "title": "Agent",
+    "name": "Nom",
+    "namePlaceholder": "Assistant prospects",
+    "description": "Description",
+    "descriptionPlaceholder": "Ce que fait cet agent",
+    "instructions": "Instructions",
+    "instructionsPlaceholder": "Quand un nouveau contact est créé, lister les personnes récentes…",
+    "permissions": "Autorisations",
+    "permissionsHint": "Les outils se débloquent lorsque l’autorisation correspondante est accordée.",
+    "tools": "Outils débloqués",
+    "noTools": "Aucun outil débloqué pour l’instant. Accordez des autorisations ci-dessus.",
+    "runs": "Exécutions récentes",
+    "noRuns": "Aucune exécution pour l’instant",
+    "save": "Enregistrer",
+    "saved": "Enregistré",
+    "readOnly": "Seul le propriétaire de l’agent ou un administrateur de l’espace de travail peut le modifier.",
+    "delete": "Supprimer l’agent",
+    "deleteConfirm": "Supprimer cet agent ? L’historique des exécutions est conservé.",
+    "runNow": "Exécuter maintenant",
+    "runPromptPlaceholder": "Message facultatif pour cette exécution",
+    "runFailed": "Échec de l’exécution",
+    "runSucceeded": "Exécution terminée",
+    "eventSubscriptions": "Abonnements aux événements",
+    "chat": "Discuter avec cet agent"
+  },
+  "agentNew": {
+    "title": "Nouvel agent",
+    "create": "Créer"
+  },
+  "chat": {
+    "title": "Discussion",
+    "newTitle": "Nouvelle discussion",
+    "pickAgent": "Qui doit répondre ?",
+    "yourAgents": "Vos agents",
+    "needsCredits": "Les discussions nécessitent des crédits, et votre espace de travail n’en a plus. Rechargez pour démarrer une discussion.",
+    "composerNoCredits": "Plus de crédits",
+    "composerPlaceholder": "Posez n’importe quelle question…",
+    "empty": "Envoyez un message pour commencer",
+    "creditsEmpty": "Votre espace de travail n’a plus de crédits IA. Rechargez sur le web pour continuer à discuter.",
+    "aiUnavailable": "L’IA n’est pas disponible sur ce serveur pour le moment.",
+    "topUp": "Voir les crédits"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Graphique",
+      "stats": "Chiffres",
+      "table": "Tableau",
+      "records": "Fiches"
+    },
+    "expand": "Développer",
+    "share": "Partager les données",
+    "other": "Autre",
+    "showAllRows": {
+      "one": "Afficher {count} ligne",
+      "other": "Afficher les {count} lignes",
+      "many": "Afficher les {count} lignes"
+    },
+    "askPrompt": "Dites-m’en plus sur « {label} » dans « {title} ».",
+    "askPromptValue": "Dites-m’en plus sur « {label} » ({value}) dans « {title} ».",
+    "csv": {
+      "label": "Libellé",
+      "value": "Valeur",
+      "change": "Variation (%)",
+      "type": "Type",
+      "status": "Statut",
+      "details": "Détails",
+      "id": "ID"
+    }
+  },
+  "activity": {
+    "title": "Activité",
+    "emptyTitle": "Rien pour l’instant",
+    "emptySub": "Les exécutions et réponses des agents s’afficheront ici.",
+    "triggerManual": "Manuel",
+    "triggerEvent": "Événement",
+    "triggerChat": "Discussion",
+    "triggerRoutine": "Routine"
+  },
+  "more": {
+    "title": "Plus",
+    "workspace": "Espace de travail",
+    "credits": "Crédits",
+    "creditsSub": "Solde et consommation",
+    "settings": "Paramètres",
+    "settingsSub": "Apparence, notifications, déconnexion"
+  },
+  "credits": {
+    "title": "Crédits",
+    "balance": "Solde",
+    "remaining": {
+      "one": "{count} restant",
+      "other": "{count} restants",
+      "many": "{count} restants"
+    },
+    "allocation": "Allocation mensuelle",
+    "used": "{percent} % utilisés sur cette période",
+    "exhausted": "Cet espace de travail n’a plus de crédits IA.",
+    "low": "Les crédits sont bientôt épuisés.",
+    "topUpWeb": "Recharger sur le web",
+    "topUpHint": "Achetez des crédits sur le web — l’achat dans l’application n’est pas encore disponible.",
+    "resets": "Réinitialisation dans",
+    "daysRemaining": {
+      "one": "{count} jour",
+      "other": "{count} jours",
+      "many": "{count} jours"
+    }
+  },
+  "settings": {
+    "title": "Paramètres"
+  },
+  "notifications": {
+    "channel": "Exécutions et réponses des agents"
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Videomeetings unterwegs"
+  },
+  "tabs": {
+    "upcoming": "Demnächst",
+    "history": "Verlauf",
+    "people": "Personen",
+    "settings": "Einstellungen"
+  },
+  "upcoming": {
+    "title": "Demnächst",
+    "liveNow": "Jetzt live",
+    "today": "Heute",
+    "tomorrow": "Morgen",
+    "later": "Später",
+    "noDate": "Nicht terminiert",
+    "empty": "Keine kommenden Besprechungen",
+    "emptyDescription": "Starte jetzt ein Meeting oder plane eins für später.",
+    "newMeeting": "Neue Besprechung",
+    "joinWithCode": "Mit Code beitreten"
+  },
+  "history": {
+    "title": "Verlauf",
+    "searchPlaceholder": "Meetings durchsuchen",
+    "searchClear": "Suche löschen",
+    "empty": "Keine vergangenen Besprechungen",
+    "emptyDescription": "Beendete Meetings erscheinen hier.",
+    "noResults": "Keine Meetings passen zu deiner Suche",
+    "participants": {
+      "one": "{count} Person",
+      "other": "{count} Personen"
+    }
+  },
+  "people": {
+    "title": "Personen",
+    "searchPlaceholder": "Personen durchsuchen",
+    "empty": "Noch keine Kontakte",
+    "emptyDescription": "Die Kontakte deines Arbeitsbereichs erscheinen hier.",
+    "noResults": "Niemand passt zu deiner Suche",
+    "meetings": "Meetings",
+    "noMeetings": "Noch keine Meetings mit dieser Person",
+    "email": "E-Mail",
+    "phone": "Telefon",
+    "meetNow": "Jetzt meeten",
+    "meetNowHint": "Startet ein Meeting und sendet ihnen den Link per E-Mail.",
+    "meetingWith": "Meeting mit {name}"
+  },
+  "list": {
+    "loadMoreError": "Mehr konnte nicht geladen werden.",
+    "untitled": "Meeting ohne Titel"
+  },
+  "status": {
+    "scheduled": "Geplant",
+    "inProgress": "Live",
+    "completed": "Abgeschlossen",
+    "cancelled": "Storniert",
+    "failed": "Fehlgeschlagen"
+  },
+  "meeting": {
+    "title": "Meeting",
+    "join": "Meeting beitreten",
+    "start": "Meeting starten",
+    "notScheduled": "Nicht terminiert",
+    "organizer": "Organisator",
+    "you": "Sie",
+    "joinCode": "Beitrittscode",
+    "copyCode": "Code kopieren",
+    "codeCopied": "Code kopiert",
+    "copyLink": "Link kopieren",
+    "linkCopied": "Link kopiert",
+    "share": "Einladung teilen",
+    "shareText": "Tritt meinem WeldMeet-Meeting „{title}“ bei: {link}",
+    "attendees": "Personen",
+    "noAttendees": "Bisher nur du",
+    "invite": "Personen einladen",
+    "inviteHint": "Sie erhalten eine E-Mail mit dem Link.",
+    "inviteEmail": "E-Mail-Adresse",
+    "inviteSend": "Einladung senden",
+    "invited": "Einladung gesendet",
+    "invalidEmail": "Geben Sie eine gültige E-Mail-Adresse ein",
+    "rename": "Umbenennen",
+    "renameTitle": "Besprechung umbenennen",
+    "renamed": "Besprechung umbenannt",
+    "nameLabel": "Name",
+    "waitingRoom": "Warteraum",
+    "waitingRoomHint": "Gäste über den Link warten, bis du sie einlässt.",
+    "cancel": "Besprechung absagen",
+    "cancelTitle": "Dieses Meeting absagen?",
+    "cancelMessage": "Alle Eingeladenen sehen es als abgesagt. Dies kann nicht rückgängig gemacht werden.",
+    "cancelKeep": "Behalten",
+    "cancelled": "Besprechung abgesagt",
+    "chatHistory": "Chat",
+    "noChat": "Niemand hat im Chat geschrieben.",
+    "loadError": "Dieses Meeting konnte nicht geladen werden",
+    "actionFailed": "Das hat nicht funktioniert. Versuchen Sie es erneut.",
+    "durationMinutes": "{minutes} Min.",
+    "durationHours": "{hours} Std. {minutes} Min."
+  },
+  "recording": {
+    "title": "Aufnahme",
+    "recording": "Wird jetzt aufgenommen",
+    "processing": "Aufnahme wird verarbeitet…",
+    "failed": "Die Aufnahme ist fehlgeschlagen",
+    "play": "Aufnahme ansehen",
+    "listen": "Anhören"
+  },
+  "transcript": {
+    "title": "Transkript",
+    "summary": "Zusammenfassung",
+    "processing": "Das Transkript wird erstellt…",
+    "failed": "Das Transkript konnte nicht erstellt werden",
+    "empty": "Es wurde nichts gesagt.",
+    "show": "Transkript anzeigen",
+    "speaker": "Sprecher"
+  },
+  "newMeeting": {
+    "title": "Neue Besprechung",
+    "startNow": "Jetzt Meeting starten",
+    "startNowHint": "Hol dir einen Code zum Teilen und tritt direkt bei.",
+    "schedule": "Für später planen",
+    "nameLabel": "Name",
+    "description": "Beschreibung",
+    "date": "Datum",
+    "start": "Beginnt",
+    "duration": "Dauer",
+    "minutes": "{minutes} Minuten",
+    "audioOnly": "Nur Audio",
+    "waitingRoom": "Warteraum",
+    "create": "Zeitplan",
+    "nameRequired": "Gib dem Meeting einen Namen",
+    "created": "Besprechung geplant",
+    "failed": "Meeting konnte nicht erstellt werden",
+    "joinTitle": "Einem Meeting beitreten",
+    "joinHint": "Gib einen Code wie wm-abc-def-ghi ein oder füge einen Meeting-Link ein.",
+    "joinPlaceholder": "Code oder Link",
+    "join": "Beitreten"
+  },
+  "join": {
+    "title": "Einem Meeting beitreten",
+    "looking": "Meeting wird gesucht…",
+    "invalid": "Das ist kein Meeting-Code und kein Meeting-Link",
+    "notFound": "Für diesen Code gibt es kein Meeting",
+    "otherWorkspace": "Dieser Link gehört zu einem anderen Arbeitsbereich. Wechsle zuerst in den Einstellungen dorthin."
+  },
+  "room": {
+    "connecting": "Wird beigetreten…",
+    "reconnecting": "Verbindung wird wiederhergestellt…",
+    "waitingForHost": "Warten auf den Gastgeber",
+    "waitingForHostHint": "Das Meeting beginnt, sobald die Organisatorin oder der Organisator beitritt.",
+    "locked": "Dieses Meeting ist gesperrt",
+    "unjoinable": "Meetings dieses Servers können nicht über die App beigetreten werden.",
+    "failed": "Dem Meeting konnte nicht beigetreten werden",
+    "ended": "Das Meeting ist beendet",
+    "leave": "Verlassen",
+    "leaveMeeting": "Besprechung verlassen",
+    "backToMeeting": "Zurück zum Meeting",
+    "minimize": "Zurück zur App (das Meeting läuft weiter)",
+    "endForAll": "Besprechung für alle beenden",
+    "endTitle": "Meeting verlassen?",
+    "endMessage": "Lass es für die anderen laufen oder beende es für alle.",
+    "mute": "Stummschalten",
+    "unmute": "Stummschaltung aufheben",
+    "cameraOff": "Kamera ausschalten",
+    "cameraOn": "Kamera einschalten",
+    "flipCamera": "Kamera wechseln",
+    "audioRoute": "Audioausgabe",
+    "speaker": "Sprecher",
+    "earpiece": "Telefon",
+    "headset": "Kopfhörer",
+    "bluetooth": "Bluetooth",
+    "people": "Personen",
+    "chat": "Chat",
+    "you": "Sie",
+    "host": "Gastgeber",
+    "muted": "Gedämpft",
+    "sharing": "{name} teilt den Bildschirm",
+    "alone": "Du bist die Einzige hier",
+    "aloneHint": "Teile den Code {code}, um andere einzuladen.",
+    "micDenied": "WeldMeet kann das Mikrofon nicht verwenden. Schalte es in den Einstellungen ein, damit man dich hört.",
+    "cameraDenied": "WeldMeet kann die Kamera nicht verwenden. Schalte sie in den Einstellungen ein.",
+    "waiting": {
+      "one": "{count} wartet auf Beitritt",
+      "other": "{count} warten auf Beitritt"
+    }
+  },
+  "chat": {
+    "title": "Chat",
+    "empty": "Noch keine Nachrichten",
+    "placeholder": "An alle schreiben",
+    "send": "Senden",
+    "failed": "Nachricht konnte nicht gesendet werden"
+  },
+  "waitlist": {
+    "title": "Warteraum",
+    "admit": "Zulassen",
+    "deny": "Ablehnen",
+    "empty": "Niemand wartet"
+  },
+  "settings": {
+    "title": "Einstellungen"
+  },
+  "notifications": {
+    "channel": "Meetings"
+  },
+  "service": {
+    "channel": "Meeting läuft",
+    "title": "In einem Meeting",
+    "text": "Tippe, um zu {title} zurückzukehren"
+  }
+}

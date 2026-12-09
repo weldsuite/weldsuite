@@ -1,4 +1,4 @@
-import type { Language } from './locales';
+import { localeConfig, type Language } from './locales';
 
 export type PluralForm = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other';
 
@@ -20,7 +20,9 @@ export type PluralForms = Partial<Record<PluralForm, string>> & { other: string 
  *   plural(5, { one: '{count} item', other: '{count} items' }, 'en') // "5 items"
  */
 export function plural(count: number, forms: PluralForms, locale: Language): string {
-  const category = new Intl.PluralRules(locale).select(count) as PluralForm;
+  // The Intl tag, not the language code: ICU has no Latin (`la` would read in the
+  // system's language), and `cnr` or `se` want their country to be found.
+  const category = new Intl.PluralRules(localeConfig[locale]?.intlLocale ?? locale).select(count) as PluralForm;
   const template = forms[category] ?? forms.other;
   return template.replaceAll('{count}', String(count));
 }

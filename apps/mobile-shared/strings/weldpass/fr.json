@@ -1,0 +1,430 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "English",
+    "nl": "Nederlands",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Français",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Español",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Chargement…",
+    "tryAgain": "Réessayer",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "close": "Fermer",
+    "copy": "Copier",
+    "done": "Terminé",
+    "add": "Ajouter",
+    "back": "Retour",
+    "on": "Activées",
+    "off": "Désactivé",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Mots de passe",
+    "vaults": "Coffres",
+    "generator": "Générateur",
+    "settings": "Paramètres"
+  },
+  "auth": {
+    "subtitle": "Les mots de passe de votre équipe, sur votre téléphone",
+    "signInTitle": "Se connecter à WeldPass"
+  },
+  "noWorkspace": {
+    "title": "Aucun espace de travail pour l’instant",
+    "description": "Votre compte ne fait partie d’aucun espace de travail WeldSuite. Créez-en un sur le web ou demandez à être invité, puis vérifiez à nouveau.",
+    "create": "Créer un espace de travail",
+    "check": "Vérifier à nouveau",
+    "signOut": "Se déconnecter"
+  },
+  "lock": {
+    "title": "WeldPass est verrouillé",
+    "description": "Déverrouillez pour voir vos coffres.",
+    "unlock": "Déverrouiller",
+    "prompt": "Déverrouiller WeldPass",
+    "revealPrompt": "Afficher cet élément",
+    "copyPrompt": "Copier depuis WeldPass",
+    "editPrompt": "Modifier cet élément",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "empreinte digitale",
+    "biometrics": "biométrie",
+    "noScreenLockTitle": "Configurer un verrouillage d’écran",
+    "noScreenLockDescription": "WeldPass protège vos mots de passe derrière le verrouillage d’écran de votre téléphone. Définissez un code, un code PIN ou un schéma dans les Paramètres, puis revenez.",
+    "openSettings": "Ouvrir les paramètres"
+  },
+  "types": {
+    "login": "Identifiant",
+    "note": "Note sécurisée",
+    "card": "Carte",
+    "loginPlural": "Identifiants",
+    "notePlural": "Notes",
+    "cardPlural": "Cartes"
+  },
+  "items": {
+    "title": "Mots de passe",
+    "search": "Rechercher des mots de passe",
+    "all": "Tout",
+    "empty": "Aucun mot de passe pour l’instant",
+    "emptyDescription": "Ajoutez un identifiant, une note sécurisée ou une carte. Il est enregistré dans votre coffre personnel, sauf si vous en choisissez un partagé.",
+    "noMatches": "Aucun résultat",
+    "noMatchesDescription": "Essayez une autre recherche ou un autre filtre.",
+    "offlineBanner": "Hors ligne · copie affichée : {time}",
+    "add": "Ajouter un élément",
+    "count": {
+      "one": "{count} élément",
+      "other": "{count} éléments",
+      "many": "{count} éléments"
+    },
+    "hasTotp": "A un code 2FA"
+  },
+  "vaults": {
+    "title": "Coffres",
+    "personal": "Personnel",
+    "personalDescription": "Vous seul pouvez voir ce coffre.",
+    "shared": "Partagé",
+    "empty": "Aucun coffre pour l’instant",
+    "emptyDescription": "Votre coffre personnel apparaît ici dès que WeldPass l’a configuré.",
+    "roles": {
+      "viewer": "Lecteur",
+      "editor": "Éditeur",
+      "manager": "Responsable",
+      "none": "Non membre"
+    },
+    "members": {
+      "one": "{count} membre",
+      "other": "{count} membres",
+      "many": "{count} membres"
+    },
+    "noItems": "Ce coffre est vide",
+    "noItemsDescription": "Les éléments ajoutés ici sont partagés avec tous les membres du coffre.",
+    "noItemsPersonalDescription": "Les éléments ajoutés ici ne sont visibles que par vous.",
+    "readOnly": "Vous pouvez consulter ce coffre, mais pas le modifier.",
+    "notMember": "En tant qu’administrateur de l’espace de travail, vous pouvez gérer qui a accès à ce coffre, mais vous ne pouvez pas voir les mots de passe qu’il contient. Ajoutez-vous comme membre pour les ouvrir.",
+    "notMemberTitle": "Vous n’êtes pas membre de ce coffre"
+  },
+  "item": {
+    "username": "Nom d’utilisateur",
+    "password": "Mot de passe",
+    "website": "Site web",
+    "openWebsite": "Ouvrir le site web",
+    "totp": "Code 2FA",
+    "totpExpires": {
+      "one": "{count} s restante",
+      "other": "{count} s restantes",
+      "many": "{count} s restantes"
+    },
+    "totpOffline": "Connexion requise",
+    "notes": "Notes",
+    "content": "Note",
+    "cardholder": "Titulaire de la carte",
+    "number": "Numéro de carte",
+    "expiry": "Expiration",
+    "cvc": "Code de sécurité",
+    "apps": "Applications Android",
+    "vault": "Coffre",
+    "show": "Afficher",
+    "hide": "Masquer",
+    "hidden": "Masqué",
+    "copied": "Copié : {field}",
+    "copiedSecret": "Copié : {field}. Effacement du presse-papiers dans 30 secondes.",
+    "deleteTitle": "Supprimer « {title} » ?",
+    "deleteMessage": "L’élément sera supprimé pour toutes les personnes qui le voient dans ce coffre. Cette action est irréversible.",
+    "deletePersonalMessage": "L’élément sera supprimé de votre coffre personnel. Cette action est irréversible.",
+    "deleted": "Élément supprimé",
+    "notFound": "Cet élément n’existe plus",
+    "totpExpired": "Code expiré.",
+    "totpFailed": "Impossible de générer un code.",
+    "showCode": "Afficher le code",
+    "copyCode": "Copier le code",
+    "copyUsername": "Copier le nom d’utilisateur",
+    "copyPassword": "Copier le mot de passe",
+    "copyNumber": "Copier le numéro de carte",
+    "copyCvc": "Copier le code de sécurité",
+    "updatedMeta": "Mis à jour {time} · v{version}",
+    "auditNote": "L’affichage ou la copie d’un secret est consigné dans l’activité du coffre."
+  },
+  "form": {
+    "editTitle": "Modifier « {title} »",
+    "type": "Type",
+    "vault": "Coffre",
+    "title": "Titre",
+    "titleRequired": "Saisissez un titre.",
+    "url": "Site web",
+    "urlPlaceholder": "https://example.com",
+    "username": "Nom d’utilisateur",
+    "password": "Mot de passe",
+    "generate": "Générer",
+    "totp": "Code 2FA",
+    "totpHelp": "Collez la clé de configuration (base32) ou le lien otpauth:// du site.",
+    "notes": "Notes",
+    "content": "Note",
+    "cardholder": "Titulaire de la carte",
+    "number": "Numéro de carte",
+    "expiry": "Expiration",
+    "cvc": "Code de sécurité",
+    "apps": "Applications Android",
+    "appsHelp": "Noms de paquets, un par ligne (p. ex. com.example.app). Votre téléphone Android propose cet identifiant dans ces applications.",
+    "appsInvalid": "Nom de paquet Android non valide : {apps}",
+    "noWritableVault": "Vous ne pouvez ajouter d’éléments à aucun coffre.",
+    "saved": "Élément enregistré",
+    "created": "Élément ajouté",
+    "fromAutofill": "Enregistrer l’identifiant que vous venez d’utiliser",
+    "addTitle": "Ajouter un élément",
+    "addDescription": "Choisissez ce que vous stockez et où le conserver.",
+    "editDescription": "L’enregistrement remplace l’élément et conserve la version précédente dans son historique.",
+    "typeLocked": "Le type ne peut plus être modifié après la création de l’élément.",
+    "sharedVaultHint": "Tous les membres de ce coffre pourront voir cet élément.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "MM/AA"
+  },
+  "customFields": {
+    "title": "Champs personnalisés",
+    "add": "Ajouter un champ",
+    "label": "Libellé",
+    "labelPlaceholder": "Nom du champ",
+    "labelRequired": "Saisissez un libellé.",
+    "value": "Valeur",
+    "kind": "Type",
+    "remove": "Supprimer le champ",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "dateInvalid": "Utilisez AAAA-MM-JJ.",
+    "datePlaceholder": "AAAA-MM-JJ",
+    "limit": "Un élément peut contenir jusqu’à 50 champs personnalisés.",
+    "copy": "Copier {field}",
+    "openLink": "Ouvrir le lien",
+    "sendEmail": "Envoyer un e-mail",
+    "call": "Appel",
+    "revealHint": "Affichez l’élément pour voir ses champs personnalisés.",
+    "kinds": {
+      "text": "Texte",
+      "multiline": "Texte multiligne",
+      "hidden": "Masqué",
+      "url": "Lien",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "date": "Date"
+    }
+  },
+  "templates": {
+    "startFrom": "Modèle",
+    "blank": "Aucun modèle",
+    "builtIn": "Intégrés",
+    "workspace": "Votre espace de travail",
+    "switchHint": "Le changement conserve les champs que vous avez remplis."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Serveur",
+      "fields": {
+        "hostname": "Nom d’hôte",
+        "port": "Port",
+        "admin_url": "URL d’administration"
+      }
+    },
+    "database": {
+      "name": "Base de données",
+      "fields": {
+        "host": "Hôte",
+        "port": "Port",
+        "database": "Base de données",
+        "connection_string": "Chaîne de connexion"
+      }
+    },
+    "api_key": {
+      "name": "Clé API",
+      "fields": {
+        "key_id": "ID de clé",
+        "secret": "Secret",
+        "endpoint": "Point de terminaison",
+        "expires": "Expire le"
+      }
+    },
+    "ssh_key": {
+      "name": "Clé SSH",
+      "fields": {
+        "public_key": "Clé publique",
+        "private_key": "Clé privée",
+        "passphrase": "Phrase secrète",
+        "fingerprint": "Empreinte"
+      }
+    },
+    "wifi": {
+      "name": "Réseau Wi-Fi",
+      "fields": {
+        "network_name": "Nom du réseau",
+        "password": "Mot de passe",
+        "security": "Sécurité"
+      }
+    },
+    "software_licence": {
+      "name": "Licence logicielle",
+      "fields": {
+        "licence_key": "Clé de licence",
+        "licensed_to": "Licence accordée à",
+        "email": "E-mail",
+        "purchased": "Acheté le",
+        "expires": "Expire le"
+      }
+    },
+    "bank_account": {
+      "name": "Compte bancaire",
+      "fields": {
+        "account_holder": "Titulaire du compte",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Banque"
+      }
+    },
+    "identity_document": {
+      "name": "Pièce d’identité",
+      "fields": {
+        "document_number": "Numéro de document",
+        "full_name": "Nom complet",
+        "date_of_birth": "Date de naissance",
+        "issued": "Délivré le",
+        "expires": "Expire le",
+        "country": "Pays"
+      }
+    },
+    "card_pin": {
+      "name": "Carte avec code PIN",
+      "fields": {
+        "pin": "Code PIN",
+        "billing_address": "Adresse de facturation"
+      }
+    }
+  },
+  "generator": {
+    "title": "Générateur",
+    "length": "Longueur : {count}",
+    "uppercase": "Majuscules",
+    "digits": "Chiffres",
+    "symbols": "Symboles",
+    "regenerate": "En générer un autre",
+    "copy": "Copier le mot de passe",
+    "use": "Utiliser ce mot de passe",
+    "hint": "Les caractères qui se ressemblent (l, 1, I, O, 0) sont exclus, afin de pouvoir le lire à voix haute ou le saisir depuis un écran."
+  },
+  "strength": {
+    "weak": "Faible",
+    "fair": "Moyen",
+    "strong": "Fort"
+  },
+  "health": {
+    "title": "État des mots de passe",
+    "weak": "Faible",
+    "reused": "Réutilisés",
+    "old": "Anciens",
+    "fixHint": "Les plus faibles d’abord. Ouvrez un identifiant pour changer son mot de passe.",
+    "reusedOn": {
+      "one": "Réutilisé sur {count} identifiants",
+      "other": "Réutilisé sur {count} identifiants",
+      "many": "Réutilisé sur {count} identifiants"
+    },
+    "attentionTitle": "À surveiller",
+    "allHealthy": "Tous les mots de passe semblent sains.",
+    "emptyDescription": "Ajoutez des identifiants avec un mot de passe et ils seront vérifiés ici."
+  },
+  "settings": {
+    "title": "Paramètres",
+    "offline": "Copie hors ligne",
+    "offlineFooter": "Une copie chiffrée des coffres que vous pouvez ouvrir, pour que WeldPass fonctionne sans connexion. Les modifications nécessitent une connexion.",
+    "offlineReady": "Sur ce téléphone · synchronisé {time}",
+    "offlineSyncing": "Sur ce téléphone · synchronisation…",
+    "offlineLocked": "S’ouvre lorsque vous déverrouillez WeldPass",
+    "offlineUnavailable": "Nécessite Face ID, Touch ID ou une empreinte digitale configurée sur ce téléphone.",
+    "offlineDisabled": "Votre espace de travail a désactivé les copies hors ligne.",
+    "offlineRevoked": "La copie de ce téléphone a été supprimée. Réactivez-la pour garder une copie ici.",
+    "offlineOff": "Ce serveur ne conserve pas de copies hors ligne.",
+    "offlineNoConnection": "Vous êtes hors ligne · copie de {time}",
+    "syncNow": "Synchroniser maintenant",
+    "turnOnAgain": "Réactiver",
+    "devices": "Téléphones avec une copie",
+    "thisPhone": "Ce téléphone",
+    "removeDevice": "Supprimer",
+    "removeDeviceTitle": "Retirer « {name} » ?",
+    "removeDeviceMessage": "Sa copie hors ligne sera effacée à sa prochaine connexion.",
+    "removed": "Retiré",
+    "lastSync": "Synchronisé {time}",
+    "neverSynced": "Jamais synchronisé",
+    "autofill": "Remplissage automatique",
+    "autofillOn": "WeldPass remplit les mots de passe dans les applications et les sites web.",
+    "autofillOff": "Activez WeldPass dans les paramètres de remplissage automatique du téléphone pour remplir les mots de passe dans les applications et les sites web.",
+    "autofillNeedsCopy": "Le remplissage automatique lit la copie hors ligne ; il en faut donc une sur ce téléphone.",
+    "autofillTurnOn": "Activer",
+    "security": "Sécurité",
+    "lock": "Verrouiller avec {method}",
+    "lockAlwaysOn": "Toujours activé. WeldPass redemande après une minute en arrière-plan, et avant d’afficher ou de copier un mot de passe.",
+    "health": "État des mots de passe",
+    "workspace": "Espace de travail",
+    "switchWorkspace": "Changer d’espace de travail",
+    "server": "Serveur",
+    "appearance": "Apparence",
+    "system": "Système",
+    "light": "Clair",
+    "dark": "Sombre",
+    "language": "Langue",
+    "account": "Compte",
+    "signOut": "Se déconnecter",
+    "signOutTitle": "Se déconnecter de WeldPass ?",
+    "signOutMessage": "Vous devrez vous reconnecter pour voir vos coffres sur ce téléphone.",
+    "version": "Version {version}"
+  },
+  "errors": {
+    "generic": "Une erreur s’est produite. Réessayez.",
+    "offline": "Vous êtes hors ligne. Connectez-vous à Internet et réessayez.",
+    "forbidden": "Vous n’avez pas l’accès nécessaire pour faire cela. Demandez au gestionnaire du coffre.",
+    "viewerOnly": "Vous pouvez consulter ce coffre, mais pas le modifier.",
+    "notFound": "Cet élément ou ce coffre n’existe plus.",
+    "crypto": "WeldPass ne peut pas ouvrir les coffres sur ce serveur pour le moment. Demandez à votre administrateur de vérifier la clé WeldPass.",
+    "loadFailed": "Impossible de charger vos coffres."
+  },
+  "autofill": {
+    "fillWith": "Remplir avec WeldPass",
+    "unlockReason": "Déverrouillez WeldPass pour remplir",
+    "choose": "Choisir un identifiant",
+    "empty": "Aucun identifiant dans WeldPass.",
+    "noCopy": "Ouvrez WeldPass et déverrouillez-le une fois ; il pourra ensuite remplir ici."
+  }
+}

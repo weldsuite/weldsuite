@@ -1,0 +1,217 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "Ваш календарь, где бы вы ни были"
+  },
+  "common": {
+    "create": "Создать",
+    "notSet": "Не задано",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Встреча",
+    "call": "Звонок",
+    "appointment": "Встреча",
+    "event": "Событие",
+    "reminder": "Задача",
+    "other": "Прочее"
+  },
+  "status": {
+    "confirmed": "Подтверждён",
+    "tentative": "Предварительно",
+    "cancelled": "Отменён"
+  },
+  "priority": {
+    "low": "Низкий",
+    "normal": "Обычный",
+    "high": "Высокий",
+    "urgent": "Срочный"
+  },
+  "response": {
+    "accepted": "Приду",
+    "declined": "Не приду",
+    "tentative": "Возможно",
+    "pending": "Без ответа"
+  },
+  "tabs": {
+    "agenda": "Расписание",
+    "month": "Месяц",
+    "calendars": "Календари",
+    "more": "Ещё"
+  },
+  "agenda": {
+    "title": "Расписание",
+    "newEvent": "Новое событие",
+    "emptyTitle": "Предстоящих событий нет",
+    "emptyDescription": "В этом периоде событий не запланировано.",
+    "allDay": "Весь день",
+    "eventCount": {
+      "one": "{count} событие",
+      "few": "{count} события",
+      "many": "{count} событий",
+      "other": "{count} события"
+    }
+  },
+  "schedule": {
+    "earlier": "Раньше",
+    "yesterday": "Вчера",
+    "today": "Сегодня",
+    "tomorrow": "Завтра",
+    "thisWeek": "На этой неделе",
+    "nextWeek": "На следующей неделе",
+    "later": "Позже"
+  },
+  "month": {
+    "previousMonth": "Предыдущий месяц",
+    "nextMonth": "В следующем месяце",
+    "noEventsTitle": "В этот день ничего нет",
+    "noEventsDescription": "Нажмите «плюс», чтобы добавить событие."
+  },
+  "calendars": {
+    "title": "Календари",
+    "mine": "Мои календари",
+    "shared": "Доступные мне",
+    "newCalendar": "Создать календарь",
+    "nameLabel": "Название",
+    "namePlaceholder": "Например: Работа, Личный",
+    "colorLabel": "Цвет",
+    "colorNames": {
+      "blue": "Синий",
+      "red": "Красный",
+      "green": "Зелёный",
+      "amber": "Янтарный",
+      "violet": "Лиловый",
+      "pink": "Розовый",
+      "cyan": "Циан",
+      "orange": "Оранжевый",
+      "teal": "Бирюзовый",
+      "indigo": "Индиго"
+    },
+    "createFailed": "Не удалось создать календарь",
+    "emptyTitle": "Календарей пока нет",
+    "emptyDescription": "Создайте календарь, чтобы начать планирование.",
+    "ensureFailed": "Не удалось настроить календарь по умолчанию"
+  },
+  "event": {
+    "detailTitle": "Событие",
+    "notFound": "Этого события больше нет.",
+    "edit": "Изменить событие",
+    "delete": "Удалить событие",
+    "deleteFailed": "Не удалось удалить событие",
+    "deleteTitle": "Удалить событие?",
+    "deleteMessage": "«{title}» будет удалено. Это нельзя отменить.",
+    "deleteAttendeesMessage": "Вы уверены, что хотите удалить это событие? Это действие нельзя отменить.",
+    "deleteAndNotify": "Удалить и уведомить",
+    "deleteQuietly": "Удалить без уведомления",
+    "addDescription": "Добавьте описание...",
+    "details": "Подробности",
+    "type": "Тип",
+    "calendar": "Календарь",
+    "when": "Когда",
+    "repeats": "Повтор",
+    "priority": "Приоритет",
+    "status": "Статус",
+    "location": "Местоположение",
+    "meeting": "Встреча",
+    "attendees": "Участники",
+    "created": "Создано",
+    "setPriority": "Задать приоритет",
+    "setLocation": "Указать место",
+    "addAttendees": "Добавить участников",
+    "task": "Задача",
+    "autoScheduled": "Запланировано автоматически",
+    "autoScheduledHint": "Создано WeldSuite из связанной задачи или активности.",
+    "readOnly": "Только просмотр",
+    "readOnlyHint": "Этот календарь открыт вам для просмотра."
+  },
+  "eventForm": {
+    "newTitle": "Новое событие",
+    "editTitle": "Изменить событие",
+    "titleLabel": "Заголовок",
+    "titlePlaceholder": "Название события",
+    "titleRequired": "Укажите название",
+    "descriptionLabel": "Описание",
+    "descriptionPlaceholder": "Добавить описание",
+    "calendarLabel": "Календарь",
+    "typeLabel": "Тип",
+    "allDayLabel": "Событие на весь день",
+    "startsLabel": "Начать",
+    "endsLabel": "Конец",
+    "locationLabel": "Местоположение",
+    "locationPlaceholder": "Добавить местоположение",
+    "virtualLabel": "Онлайн-встреча",
+    "meetingUrlLabel": "Ссылка на встречу",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Введите корректный URL, начинающийся с http:// или https://",
+    "statusLabel": "Статус",
+    "priorityLabel": "Приоритет",
+    "repeatLabel": "Повтор",
+    "attendeesLabel": "Гости",
+    "addGuests": "Добавить гостей",
+    "attendeeEmailPlaceholder": "Email",
+    "addAttendee": "Добавить гостя",
+    "removeAttendee": "Удалить {name}",
+    "attendeeInvalid": "Введите корректный email",
+    "attendeeDuplicate": "Этот гость уже в списке",
+    "attendeeLimit": "Событие может включать не более 100 гостей",
+    "notifyLabel": "Отправить письмо об обновлении всем участникам",
+    "submitCreate": "Создать",
+    "submitSave": "Обновить",
+    "noWritableCalendar": "Чтобы добавлять события, нужен календарь, который вы можете редактировать.",
+    "endBeforeStart": "Окончание должно быть позже начала",
+    "pickDate": "Выберите дату",
+    "pickTime": "Выберите время",
+    "createFailed": "Не удалось создать событие",
+    "updateFailed": "Не удалось сохранить событие"
+  },
+  "repeat": {
+    "none": "Не повторяется",
+    "daily": "Каждый день",
+    "weekdays": "Каждый будний день",
+    "weekly": "Каждую неделю",
+    "monthly": "Каждый месяц",
+    "yearly": "Каждый год",
+    "everyDays": {
+      "one": "Каждый {count}-й день",
+      "few": "Каждые {count} дня",
+      "many": "Каждые {count} дней",
+      "other": "Каждые {count} дня"
+    },
+    "everyWeeks": {
+      "one": "Каждую {count}-ю неделю",
+      "few": "Каждые {count} недели",
+      "many": "Каждые {count} недель",
+      "other": "Каждые {count} недели"
+    },
+    "everyMonths": {
+      "one": "Каждый {count}-й месяц",
+      "few": "Каждые {count} месяца",
+      "many": "Каждые {count} месяцев",
+      "other": "Каждые {count} месяца"
+    },
+    "everyYears": {
+      "one": "Каждый {count}-й год",
+      "few": "Каждые {count} года",
+      "many": "Каждые {count} лет",
+      "other": "Каждые {count} года"
+    },
+    "onDays": "{rule}, по дням: {days}",
+    "until": "{rule}, до {date}",
+    "times": {
+      "one": "{count} раз",
+      "few": "{count} раза",
+      "many": "{count} раз",
+      "other": "{count} раза"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Повторяется по своему расписанию",
+    "keepCustom": "Оставить текущее расписание"
+  },
+  "settings": {
+    "title": "Ещё",
+    "privacy": "Конфиденциальность",
+    "privacyPolicy": "Политика конфиденциальности",
+    "terms": "Условия использования",
+    "contactSupport": "Связаться с поддержкой"
+  }
+}

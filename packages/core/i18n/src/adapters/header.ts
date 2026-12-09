@@ -1,5 +1,5 @@
 import type { LocaleAdapter } from '../adapter';
-import { languages, type Language } from '../locales';
+import { languages, resolveLanguage, type Language } from '../locales';
 
 const COOKIE_NAME = 'locale';
 
@@ -19,12 +19,12 @@ function parseCookie(cookieHeader: string | null | undefined): Language | undefi
 function parseAcceptLanguage(header: string | null | undefined): Language | undefined {
   if (!header) return undefined;
   const tags = header
-    .toLowerCase()
     .split(',')
     .map(part => part.trim().split(';')[0])
     .filter((tag): tag is string => Boolean(tag));
   for (const tag of tags) {
-    const match = languages.find(l => tag === l || tag.startsWith(`${l}-`));
+    // `nb-NO` is Norwegian (`no`), `sr-Latn` Serbian: the base language decides.
+    const match = resolveLanguage(tag, { stableOnly: true });
     if (match) return match;
   }
   return undefined;

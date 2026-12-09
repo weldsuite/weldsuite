@@ -34,6 +34,18 @@ pub const DEFAULT: &str = "en";
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Locale(&'static str);
 
+/// The code a language is kept under, for the other codes it goes by:
+/// Norwegian Bokmål and Nynorsk (`nb`, `nn`) are `no`, the old Serbo-Croatian
+/// (`sh`) is `sr`, Moldovan (`mo`) is `ro`.
+fn alias(code: &str) -> &str {
+    match code {
+        "nb" | "nn" => "no",
+        "sh" => "sr",
+        "mo" => "ro",
+        other => other,
+    }
+}
+
 impl Default for Locale {
     fn default() -> Self {
         Self::EN
@@ -54,6 +66,7 @@ impl Locale {
             .next()
             .unwrap_or_default()
             .to_ascii_lowercase();
+        let base = alias(&base);
         generated::LOCALES
             .iter()
             .find(|locale| **locale == base)
@@ -212,18 +225,135 @@ pub fn tf(locale: Locale, key: &str, args: &[(&str, &str)]) -> String {
     fill(t(locale, key), args)
 }
 
-/// The CLDR plural category of a whole `count` in `locale`: `"one"` or
-/// `"other"`, the two every WeldSuite language uses (French and Portuguese
-/// count 0 as one; Japanese, Chinese, Korean, Vietnamese and Thai have one
-/// form).
+/// The CLDR plural category of a whole `count` in `locale`: `"zero"`, `"one"`,
+/// `"two"`, `"few"`, `"many"` or `"other"`. Most languages use `one` for 1 and
+/// `other` for the rest; French and Portuguese count 0 as one; Japanese,
+/// Chinese, Korean, Vietnamese and Thai have one form; the Slavic, Baltic and
+/// Celtic languages and a few others have the families below. The categories
+/// only a fraction or a million reaches (Czech `many`, the Romance `many`)
+/// are left out: a count here is a whole number.
 #[must_use]
+#[allow(clippy::too_many_lines)] // one arm per CLDR plural family
 pub fn plural_category(locale: Locale, count: i64) -> &'static str {
-    let one = match locale.0 {
-        "ja" | "zh" | "ko" | "vi" | "th" => false,
-        "fr" | "pt" => (0..2).contains(&count),
-        _ => count == 1,
-    };
-    if one { "one" } else { "other" }
+    let n = count.unsigned_abs();
+    let (n10, n100) = (n % 10, n % 100);
+    let teens = (11..=19).contains(&n100);
+    let slavic_few = (2..=4).contains(&n10) && !(12..=14).contains(&n100);
+    match locale.0 {
+        "ja" | "zh" | "ko" | "vi" | "th" => "other",
+        "fr" | "pt" => {
+            if n <= 1 {
+                "one"
+            } else {
+                "other"
+            }
+        }
+        // 1, 21, 31, ... but not 11.
+        "mk" | "is" => {
+            if n10 == 1 && n100 != 11 {
+                "one"
+            } else {
+                "other"
+            }
+        }
+        "lv" => {
+            if n10 == 0 || teens {
+                "zero"
+            } else if n10 == 1 && n100 != 11 {
+                "one"
+            } else {
+                "other"
+            }
+        }
+        "lt" => {
+            if n10 == 1 && !teens {
+                "one"
+            } else if (2..=9).contains(&n10) && !teens {
+                "few"
+            } else {
+                "other"
+            }
+        }
+        "be" | "ru" | "uk" => {
+            if n10 == 1 && n100 != 11 {
+                "one"
+            } else if slavic_few {
+                "few"
+            } else {
+                "many"
+            }
+        }
+        "pl" => {
+            if n == 1 {
+                "one"
+            } else if slavic_few {
+                "few"
+            } else {
+                "many"
+            }
+        }
+        "cs" | "sk" => match n {
+            1 => "one",
+            2..=4 => "few",
+            _ => "other",
+        },
+        "sl" => match n100 {
+            1 => "one",
+            2 => "two",
+            3 | 4 => "few",
+            _ => "other",
+        },
+        "hr" | "sr" | "bs" | "cnr" => {
+            if n10 == 1 && n100 != 11 {
+                "one"
+            } else if slavic_few {
+                "few"
+            } else {
+                "other"
+            }
+        }
+        "ro" => {
+            if n == 1 {
+                "one"
+            } else if n == 0 || (1..=19).contains(&n100) {
+                "few"
+            } else {
+                "other"
+            }
+        }
+        "ga" => match n {
+            1 => "one",
+            2 => "two",
+            3..=6 => "few",
+            7..=10 => "many",
+            _ => "other",
+        },
+        "mt" => {
+            if n == 1 {
+                "one"
+            } else if n == 2 {
+                "two"
+            } else if n == 0 || (3..=10).contains(&n100) {
+                "few"
+            } else if teens {
+                "many"
+            } else {
+                "other"
+            }
+        }
+        "se" => match n {
+            1 => "one",
+            2 => "two",
+            _ => "other",
+        },
+        _ => {
+            if n == 1 {
+                "one"
+            } else {
+                "other"
+            }
+        }
+    }
 }
 
 /// A counted text: `key.one` or `key.other` (`{ one, other }` in the
@@ -299,5 +429,362 @@ mod tests {
         assert_eq!(plural_category(Locale::EN, 1), "one");
         assert_eq!(plural_category(Locale::EN, 0), "other");
         assert_eq!(plural_category(Locale::EN, 2), "other");
+    }
+
+    /// `Intl.PluralRules` (CLDR) for `COUNTS`, all 40 languages: the rules belong to the language, so
+    /// they are checked for the ones whose catalog is not exported yet (see `experimental` in
+    /// `localeConfig`) as well, and `Locale` is built directly.
+    #[test]
+    fn plural_categories_follow_cldr() {
+        const COUNTS: [i64; 24] = [
+            0, 1, 2, 3, 4, 5, 7, 10, 11, 12, 14, 19, 20, 21, 22, 25, 100, 101, 102, 103, 111, 112,
+            200, 1000,
+        ];
+        let expected: &[(&str, [&str; 24])] = &[
+            (
+                "mt",
+                [
+                    "few", "one", "two", "few", "few", "few", "few", "few", "many", "many", "many",
+                    "many", "other", "other", "other", "other", "other", "other", "other", "few",
+                    "many", "many", "other", "other",
+                ],
+            ),
+            (
+                "se",
+                [
+                    "other", "one", "two", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "ga",
+                [
+                    "other", "one", "two", "few", "few", "few", "many", "many", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "sl",
+                [
+                    "other", "one", "two", "few", "few", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other", "one",
+                    "two", "few", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "ro",
+                [
+                    "few", "one", "few", "few", "few", "few", "few", "few", "few", "few", "few",
+                    "few", "other", "other", "other", "other", "other", "few", "few", "few", "few",
+                    "few", "other", "other",
+                ],
+            ),
+            (
+                "lt",
+                [
+                    "other", "one", "few", "few", "few", "few", "few", "other", "other", "other",
+                    "other", "other", "other", "one", "few", "few", "other", "one", "few", "few",
+                    "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "lv",
+                [
+                    "zero", "one", "other", "other", "other", "other", "other", "zero", "zero",
+                    "zero", "zero", "zero", "zero", "one", "other", "other", "zero", "one",
+                    "other", "other", "zero", "zero", "zero", "zero",
+                ],
+            ),
+            (
+                "mk",
+                [
+                    "other", "one", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "one", "other", "other", "other", "one",
+                    "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "is",
+                [
+                    "other", "one", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "one", "other", "other", "other", "one",
+                    "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "cs",
+                [
+                    "other", "one", "few", "few", "few", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "sk",
+                [
+                    "other", "one", "few", "few", "few", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "pl",
+                [
+                    "many", "one", "few", "few", "few", "many", "many", "many", "many", "many",
+                    "many", "many", "many", "many", "few", "many", "many", "many", "few", "few",
+                    "many", "many", "many", "many",
+                ],
+            ),
+            (
+                "ru",
+                [
+                    "many", "one", "few", "few", "few", "many", "many", "many", "many", "many",
+                    "many", "many", "many", "one", "few", "many", "many", "one", "few", "few",
+                    "many", "many", "many", "many",
+                ],
+            ),
+            (
+                "be",
+                [
+                    "many", "one", "few", "few", "few", "many", "many", "many", "many", "many",
+                    "many", "many", "many", "one", "few", "many", "many", "one", "few", "few",
+                    "many", "many", "many", "many",
+                ],
+            ),
+            (
+                "uk",
+                [
+                    "many", "one", "few", "few", "few", "many", "many", "many", "many", "many",
+                    "many", "many", "many", "one", "few", "many", "many", "one", "few", "few",
+                    "many", "many", "many", "many",
+                ],
+            ),
+            (
+                "hr",
+                [
+                    "other", "one", "few", "few", "few", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "one", "few", "other", "other", "one",
+                    "few", "few", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "sr",
+                [
+                    "other", "one", "few", "few", "few", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "one", "few", "other", "other", "one",
+                    "few", "few", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "bs",
+                [
+                    "other", "one", "few", "few", "few", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "one", "few", "other", "other", "one",
+                    "few", "few", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "cnr",
+                [
+                    "other", "one", "few", "few", "few", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "one", "few", "other", "other", "one",
+                    "few", "few", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "fr",
+                [
+                    "one", "one", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "pt",
+                [
+                    "one", "one", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "la",
+                [
+                    "other", "one", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "lb",
+                [
+                    "other", "one", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "rm",
+                [
+                    "other", "one", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "de",
+                [
+                    "other", "one", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "no",
+                [
+                    "other", "one", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "sq",
+                [
+                    "other", "one", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "fi",
+                [
+                    "other", "one", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "et",
+                [
+                    "other", "one", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "el",
+                [
+                    "other", "one", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "bg",
+                [
+                    "other", "one", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "ca",
+                [
+                    "other", "one", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "hu",
+                [
+                    "other", "one", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "da",
+                [
+                    "other", "one", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "sv",
+                [
+                    "other", "one", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "tr",
+                [
+                    "other", "one", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "it",
+                [
+                    "other", "one", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "es",
+                [
+                    "other", "one", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "nl",
+                [
+                    "other", "one", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+            (
+                "en",
+                [
+                    "other", "one", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other", "other",
+                    "other", "other", "other", "other", "other", "other", "other",
+                ],
+            ),
+        ];
+        for (code, categories) in expected {
+            let locale = Locale(code);
+            for (count, category) in COUNTS.iter().zip(categories) {
+                assert_eq!(
+                    plural_category(locale, *count),
+                    *category,
+                    "{code}: {count}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn other_codes_of_a_language_find_its_catalog() {
+        // The aliases map to the code a catalog is kept under, whether or not that catalog is exported.
+        assert_eq!(alias("nb"), "no");
+        assert_eq!(alias("nn"), "no");
+        assert_eq!(alias("sh"), "sr");
+        assert_eq!(alias("mo"), "ro");
+        assert_eq!(alias("de"), "de");
+        // A regional or script variant finds the language's catalog.
+        assert!(Locale::parse("de-AT").is_some());
+        assert_eq!(Locale::parse("SV_fi"), Locale::parse("sv"));
+        assert!(Locale::parse("zh-CN").is_none());
     }
 }

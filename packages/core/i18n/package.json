@@ -13,6 +13,7 @@
     "./adapters/header": "./src/adapters/header.ts",
     "./adapters/async-storage": "./src/adapters/async-storage.ts",
     "./plural": "./src/plural.ts",
+    "./translation-memory": "./src/translation-memory.ts",
     "./trans": "./src/trans.tsx",
     "./lazy": "./src/lazy.ts",
     "./lazy-provider": "./src/lazy-provider.tsx",
@@ -53,6 +54,10 @@
     "./locales/en/weldsheets-functions": "./src/locales/en/weldsheets-functions.ts",
     "./locales/nl/weldsheets-functions": "./src/locales/nl/weldsheets-functions.ts"
   },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0"
   },
@@ -62,7 +67,9 @@
   "devDependencies": {
     "@weldsuite/typescript-config": "workspace:*",
     "@types/react": "^19.0.0",
+    "@vitest/coverage-v8": "^4.1.12",
     "react": "^19.0.0",
-    "typescript": "^5.7"
+    "typescript": "^5.7",
+    "vitest": "^4.1.12"
   }
 }

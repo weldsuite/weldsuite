@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "Cancelar",
+    "tryAgain": "Reintentar",
+    "continue": "Continuar",
+    "signOut": "Cerrar sesión",
+    "loading": "Cargando…",
+    "save": "Guardar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "done": "Listo",
+    "close": "Cerrar",
+    "add": "Añadir",
+    "search": "Buscar",
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "tomorrow": "Mañana",
+    "none": "Ninguno"
+  },
+  "signIn": {
+    "button": "Iniciar sesión",
+    "createAccount": "Crear una cuenta",
+    "server": "Servidor: {server}",
+    "failed": "No se ha podido iniciar sesión. Inténtalo de nuevo.",
+    "unreachable": "No se puede acceder al servidor de inicio de sesión. Comprueba tu conexión e inténtalo de nuevo."
+  },
+  "server": {
+    "unreachable": "No se puede acceder a {server}. Comprueba tu conexión e inténtalo de nuevo.",
+    "notWeldsuite": "{server} no es un servidor de WeldSuite.",
+    "noMobileSignIn": "{server} aún no admite las aplicaciones móviles. Consulta a su administrador.",
+    "appUnavailable": "{app} no está disponible en {server}."
+  },
+  "workspace": {
+    "choose": "Elige un espacio de trabajo",
+    "loading": "Cargando tus espacios de trabajo…",
+    "noneTitle": "Aún no hay ningún espacio de trabajo",
+    "noneDescription": "Tu cuenta no pertenece a ningún espacio de trabajo de WeldSuite. Crea uno en la web o pide que te inviten y vuelve a comprobarlo.",
+    "checkAgain": "Comprobar de nuevo"
+  },
+  "lock": {
+    "title": "{app} está bloqueado",
+    "unlock": "Desbloquear",
+    "noScreenLockTitle": "Configurar un bloqueo de pantalla",
+    "noScreenLockDescription": "{app} protege tus datos con el bloqueo de pantalla del teléfono. Configura un código, un PIN o un patrón en Ajustes y vuelve.",
+    "openSettings": "Abrir Ajustes"
+  },
+  "update": {
+    "title": "Actualizar {app}",
+    "description": "Esta versión de {app} ya no funciona con tu servidor. Actualízala para continuar.",
+    "button": "Abrir la tienda"
+  },
+  "errors": {
+    "generic": "Algo ha salido mal. Inténtalo de nuevo.",
+    "offline": "No tienes conexión. Conéctate a internet e inténtalo de nuevo.",
+    "forbidden": "No tienes acceso a esto. Consulta a un administrador del espacio de trabajo.",
+    "notFound": "Esto ya no existe.",
+    "loadFailed": "No se ha podido cargar."
+  },
+  "settings": {
+    "title": "Ajustes",
+    "account": "Cuenta",
+    "workspace": "Espacio de trabajo",
+    "switchWorkspace": "Cambiar de espacio de trabajo",
+    "server": "Servidor",
+    "security": "Seguridad",
+    "lock": "Bloquear con {method}",
+    "lockDescription": "{app} solicita {method} al abrirse y de nuevo tras un minuto en segundo plano.",
+    "passcode": "Código de acceso",
+    "appearance": "Apariencia",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "language": "Idioma",
+    "notifications": "Notificaciones",
+    "notificationsOn": "Activadas",
+    "notificationsOff": "Las notificaciones de {app} están desactivadas. Actívalas en los ajustes del teléfono.",
+    "openSettings": "Abrir ajustes",
+    "signOut": "Cerrar sesión",
+    "signOutTitle": "¿Cerrar sesión en {app}?",
+    "signOutMessage": "Tendrás que volver a iniciar sesión para usar {app} en este teléfono.",
+    "version": "Versión {version}",
+    "deleteAccount": "Eliminar cuenta",
+    "deleteAccountTitle": "¿Eliminar tu cuenta?",
+    "deleteAccountMessage": "Tu cuenta, tu perfil y el acceso a todos los espacios de trabajo se eliminan de forma definitiva. Lo completas en la página de tu cuenta.",
+    "deleteAccountContinue": "Ir a mi cuenta",
+    "deleteAccountUnavailable": "Tu servidor no ofrece esto en la aplicación. Pide a su administrador que elimine tu cuenta."
+  }
+}

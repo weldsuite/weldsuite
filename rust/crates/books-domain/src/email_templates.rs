@@ -362,7 +362,7 @@ mod tests {
         }
         for bad in [
             json!({ "welcome": { "en": { "subject": "a", "body": "b" } } }),
-            json!({ "quote": { "de": { "subject": "a", "body": "b" } } }),
+            json!({ "quote": { "ja": { "subject": "a", "body": "b" } } }),
             json!({ "quote": { "en": { "subject": "", "body": "b" } } }),
             json!({ "quote": { "en": { "subject": "a" } } }),
             json!({ "quote": "x" }),
@@ -389,7 +389,8 @@ mod tests {
         assert_eq!(locale_of(Some("en-US")), "en");
         assert_eq!(locale_of(Some("fr-BE")), "fr");
         assert_eq!(locale_of(Some("es")), "es");
-        assert_eq!(locale_of(Some("de-DE")), "en");
+        assert_eq!(locale_of(Some("de-DE")), "de");
+        assert_eq!(locale_of(Some("ja-JP")), "en");
         assert_eq!(locale_of(None), "en");
     }
 }

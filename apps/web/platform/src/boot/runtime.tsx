@@ -46,6 +46,19 @@ export async function selectIdentityProvider(config: RuntimeConfig | null): Prom
 }
 
 /**
+ * The stored language's bundle. The date-fns locales that load with a language
+ * register themselves in `lib/i18n/date-locale` (`registerLocaleDependency`),
+ * and `loadLocale` waits only for what is registered when it runs, so that
+ * module comes first: imported later (with the app), a German user would have
+ * a cached German bundle and English month names. It has no runtime-config
+ * reads, so it is safe before `/config.json` settles.
+ */
+async function loadStoredLocale(): Promise<void> {
+  await import('@/lib/i18n/date-locale').catch(() => undefined);
+  await loadLocale(getLocale()).catch(() => undefined);
+}
+
+/**
  * Runtime config and the locale's bundle, then the app. Non-English bundles
  * are lazy chunks and many screens read translations synchronously
  * (`getTranslations()`), which never re-renders when a bundle lands later, so
@@ -55,7 +68,7 @@ export async function selectIdentityProvider(config: RuntimeConfig | null): Prom
 export async function startApp(): Promise<void> {
   await Promise.all([
     loadRuntimeConfig().then(selectIdentityProvider),
-    loadLocale(getLocale()).catch(() => undefined),
+    loadStoredLocale(),
   ]);
   const { renderApp } = await import('../app');
   renderApp();

@@ -938,7 +938,7 @@ mod tests {
             json!({ "recipients": ["not-an-email"] }),
             json!({ "recipients": (0..21).map(|i| format!("r{i}@example.com")).collect::<Vec<_>>() }),
             json!({ "range": "forever" }),
-            json!({ "locale": "de" }),
+            json!({ "locale": "ja" }),
         ] {
             assert!(!issues_of(&with(&patch), false).is_empty(), "{patch}");
         }
@@ -1008,7 +1008,7 @@ mod tests {
             timezone: "Europe/Amsterdam".to_owned(),
             recipients: json!(["lead@example.com"]),
             attach_csv: true,
-            locale: "de".to_owned(),
+            locale: "ja".to_owned(),
             enabled: true,
             created_by_id: Some("user_1".to_owned()),
             next_run_at: Some(time::macros::datetime!(2026-03-16 08:00:00)),

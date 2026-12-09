@@ -327,13 +327,21 @@ is stale. The catalogs only the backend reads (`api-modules.json`,
   (component plus story), never a copy in a module folder. Library components
   hold no translations: labels come from `UiLabelsProvider` or props.
 - **Every new user-visible string needs an entry in `en`, `nl`, `es` and
-  `fr`**, the languages the pickers offer, in
+  `fr`**, the hand-kept languages, in
   `packages/core/i18n/src/locales/<locale>/*.ts` (TypeScript modules, not
-  JSON). `pt` is partial and not required. That includes system emails
-  (`emails.ts`), the server's strings (`server-*.ts`), the API's error
+  JSON). The other thirty-six languages (de, pl, uk, ...) are translation
+  memories, `packages/core/i18n/src/catalogs/<locale>.ts`, keyed by a hash of
+  the English text: you add nothing there. The pickers offer the ones whose
+  memory is complete (`experimental: false` in `localeConfig`: de, it, cs, da,
+  sv, tr, ru, uk so far); the others are registered but hidden. A string with no
+  entry reads in English until `pnpm i18n:translate` translates it (see the
+  i18n README, "Translation memories"). The hand-kept requirement includes
+  system emails (`emails.ts`, written in English for the memory languages),
+  the server's strings (`server-*.ts`), the API's error
   messages (`api-errors*.ts`; `pnpm rust:i18n` fails on a Rust message
   without them) and the portals' and the helpdesk widget's own dictionaries.
-  The mobile apps' strings are `en` and `nl` only. A wrong key path fails at
+  The mobile apps' strings are `en` and `nl` by hand, the rest from the
+  memories (`pnpm i18n:translate mobile`). A wrong key path fails at
   runtime, not at compile time (`t.common.actions.cancel`, not
   `t.common.cancel`).
 - Zod 4 (`import { z } from 'zod'`), at 4.6.6 or later: older versions,

@@ -1,0 +1,430 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "English",
+    "nl": "Nederlands",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Français",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Español",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Cargando…",
+    "tryAgain": "Reintentar",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "close": "Cerrar",
+    "copy": "Copiar",
+    "done": "Listo",
+    "add": "Añadir",
+    "back": "Atrás",
+    "on": "Activadas",
+    "off": "Desactivado",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Contraseñas",
+    "vaults": "Bóvedas",
+    "generator": "Generador",
+    "settings": "Ajustes"
+  },
+  "auth": {
+    "subtitle": "Las contraseñas de tu equipo, en tu teléfono",
+    "signInTitle": "Inicia sesión en WeldPass"
+  },
+  "noWorkspace": {
+    "title": "Aún no hay ningún espacio de trabajo",
+    "description": "Tu cuenta no pertenece a ningún espacio de trabajo de WeldSuite. Crea uno en la web o pide que te inviten y vuelve a comprobarlo.",
+    "create": "Crear un espacio de trabajo",
+    "check": "Comprobar de nuevo",
+    "signOut": "Cerrar sesión"
+  },
+  "lock": {
+    "title": "WeldPass está bloqueado",
+    "description": "Desbloquea para ver tus bóvedas.",
+    "unlock": "Desbloquear",
+    "prompt": "Desbloquear WeldPass",
+    "revealPrompt": "Mostrar este elemento",
+    "copyPrompt": "Copiar desde WeldPass",
+    "editPrompt": "Editar este elemento",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "huella digital",
+    "biometrics": "biometría",
+    "noScreenLockTitle": "Configurar un bloqueo de pantalla",
+    "noScreenLockDescription": "WeldPass protege tus contraseñas con el bloqueo de pantalla del teléfono. Configura un código, un PIN o un patrón en Ajustes y vuelve.",
+    "openSettings": "Abrir Ajustes"
+  },
+  "types": {
+    "login": "Inicio de sesión",
+    "note": "Nota segura",
+    "card": "Tarjeta",
+    "loginPlural": "Inicios de sesión",
+    "notePlural": "Notas",
+    "cardPlural": "Tarjetas"
+  },
+  "items": {
+    "title": "Contraseñas",
+    "search": "Buscar contraseñas",
+    "all": "Todos",
+    "empty": "Aún no hay contraseñas",
+    "emptyDescription": "Añade un inicio de sesión, una nota segura o una tarjeta. Se guarda en tu bóveda personal, salvo que elijas una compartida.",
+    "noMatches": "Nada coincide",
+    "noMatchesDescription": "Prueba con otra búsqueda o filtro.",
+    "offlineBanner": "Sin conexión · mostrando la copia de {time}",
+    "add": "Añadir elemento",
+    "count": {
+      "one": "{count} elemento",
+      "other": "{count} elementos",
+      "many": "{count} elementos"
+    },
+    "hasTotp": "Tiene un código 2FA"
+  },
+  "vaults": {
+    "title": "Bóvedas",
+    "personal": "Personal",
+    "personalDescription": "Solo tú puedes ver esta bóveda.",
+    "shared": "Compartida",
+    "empty": "Aún no hay bóvedas",
+    "emptyDescription": "Tu bóveda personal aparece aquí cuando WeldPass la haya configurado.",
+    "roles": {
+      "viewer": "Lector",
+      "editor": "Editor",
+      "manager": "Responsable",
+      "none": "No es miembro"
+    },
+    "members": {
+      "one": "{count} miembro",
+      "other": "{count} miembros",
+      "many": "{count} miembros"
+    },
+    "noItems": "Esta bóveda está vacía",
+    "noItemsDescription": "Los elementos añadidos aquí se comparten con todos los miembros de la bóveda.",
+    "noItemsPersonalDescription": "Los elementos añadidos aquí solo los ves tú.",
+    "readOnly": "Puedes ver esta bóveda, pero no modificarla.",
+    "notMember": "Como administrador del espacio de trabajo puedes gestionar quién tiene acceso a esta bóveda, pero no puedes ver las contraseñas que contiene. Añádete como miembro para abrirlas.",
+    "notMemberTitle": "No eres miembro de esta bóveda"
+  },
+  "item": {
+    "username": "Nombre de usuario",
+    "password": "Contraseña",
+    "website": "Sitio web",
+    "openWebsite": "Abrir sitio web",
+    "totp": "Código 2FA",
+    "totpExpires": {
+      "one": "Queda {count} s",
+      "other": "Quedan {count} s",
+      "many": "Quedan {count} s"
+    },
+    "totpOffline": "Requiere conexión",
+    "notes": "Notas",
+    "content": "Nota",
+    "cardholder": "Titular de la tarjeta",
+    "number": "Número de tarjeta",
+    "expiry": "Caducidad",
+    "cvc": "Código de seguridad",
+    "apps": "Aplicaciones Android",
+    "vault": "Bóveda",
+    "show": "Mostrar",
+    "hide": "Ocultar",
+    "hidden": "Oculto",
+    "copied": "{field} copiado",
+    "copiedSecret": "{field} copiado. Se borrará del portapapeles en 30 segundos.",
+    "deleteTitle": "¿Eliminar «{title}»?",
+    "deleteMessage": "Esto elimina el elemento para todos los que pueden verlo en esta bóveda. Esta acción no se puede deshacer.",
+    "deletePersonalMessage": "Esto elimina el elemento de tu bóveda personal. Esta acción no se puede deshacer.",
+    "deleted": "Elemento eliminado",
+    "notFound": "Este elemento ya no existe",
+    "totpExpired": "Código caducado.",
+    "totpFailed": "No se ha podido generar un código.",
+    "showCode": "Mostrar código",
+    "copyCode": "Copiar código",
+    "copyUsername": "Copiar nombre de usuario",
+    "copyPassword": "Copiar contraseña",
+    "copyNumber": "Copiar número de tarjeta",
+    "copyCvc": "Copiar código de seguridad",
+    "updatedMeta": "Actualizado {time} · v{version}",
+    "auditNote": "Mostrar o copiar un secreto queda registrado en la actividad de la bóveda."
+  },
+  "form": {
+    "editTitle": "Editar «{title}»",
+    "type": "Tipo",
+    "vault": "Bóveda",
+    "title": "Título",
+    "titleRequired": "Introduce un título.",
+    "url": "Sitio web",
+    "urlPlaceholder": "https://example.com",
+    "username": "Nombre de usuario",
+    "password": "Contraseña",
+    "generate": "Generar",
+    "totp": "Código 2FA",
+    "totpHelp": "Pega la clave de configuración (base32) o el enlace otpauth:// del sitio.",
+    "notes": "Notas",
+    "content": "Nota",
+    "cardholder": "Titular de la tarjeta",
+    "number": "Número de tarjeta",
+    "expiry": "Caducidad",
+    "cvc": "Código de seguridad",
+    "apps": "Aplicaciones Android",
+    "appsHelp": "Nombres de paquete, uno por línea (p. ej., com.example.app). Tu teléfono Android ofrece este inicio de sesión en esas aplicaciones.",
+    "appsInvalid": "No es un nombre de paquete de Android: {apps}",
+    "noWritableVault": "No puedes añadir elementos a ninguna bóveda.",
+    "saved": "Elemento guardado",
+    "created": "Elemento añadido",
+    "fromAutofill": "Guarda el inicio de sesión que acabas de usar",
+    "addTitle": "Añadir elemento",
+    "addDescription": "Elige qué guardar y dónde conservarlo.",
+    "editDescription": "Al guardar se reemplaza el elemento y la versión anterior se conserva en su historial.",
+    "typeLocked": "El tipo no se puede cambiar después de crear el elemento.",
+    "sharedVaultHint": "Todos los miembros de esta bóveda podrán ver este elemento.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "MM/AA"
+  },
+  "customFields": {
+    "title": "Campos personalizados",
+    "add": "Añadir campo",
+    "label": "Etiqueta",
+    "labelPlaceholder": "Nombre del campo",
+    "labelRequired": "Introduce una etiqueta.",
+    "value": "Valor",
+    "kind": "Tipo",
+    "remove": "Quitar campo",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "dateInvalid": "Usa AAAA-MM-DD.",
+    "datePlaceholder": "AAAA-MM-DD",
+    "limit": "Un elemento admite hasta 50 campos personalizados.",
+    "copy": "Copiar {field}",
+    "openLink": "Abrir enlace",
+    "sendEmail": "Enviar correo",
+    "call": "Llamada",
+    "revealHint": "Muestra el elemento para ver sus campos personalizados.",
+    "kinds": {
+      "text": "Texto",
+      "multiline": "Texto multilínea",
+      "hidden": "Oculto",
+      "url": "Enlace",
+      "email": "Correo electrónico",
+      "phone": "Teléfono",
+      "date": "Fecha"
+    }
+  },
+  "templates": {
+    "startFrom": "Plantilla",
+    "blank": "Sin plantilla",
+    "builtIn": "Integradas",
+    "workspace": "Tu espacio de trabajo",
+    "switchHint": "Al cambiar se conservan los campos que has rellenado."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Servidor",
+      "fields": {
+        "hostname": "Nombre de host",
+        "port": "Puerto",
+        "admin_url": "URL de administración"
+      }
+    },
+    "database": {
+      "name": "Base de datos",
+      "fields": {
+        "host": "Anfitrión",
+        "port": "Puerto",
+        "database": "Base de datos",
+        "connection_string": "Cadena de conexión"
+      }
+    },
+    "api_key": {
+      "name": "Clave de API",
+      "fields": {
+        "key_id": "ID de clave",
+        "secret": "Secreto",
+        "endpoint": "Endpoint",
+        "expires": "Caduca"
+      }
+    },
+    "ssh_key": {
+      "name": "Clave SSH",
+      "fields": {
+        "public_key": "Clave pública",
+        "private_key": "Clave privada",
+        "passphrase": "Frase de contraseña",
+        "fingerprint": "Huella digital"
+      }
+    },
+    "wifi": {
+      "name": "Red Wi-Fi",
+      "fields": {
+        "network_name": "Nombre de red",
+        "password": "Contraseña",
+        "security": "Seguridad"
+      }
+    },
+    "software_licence": {
+      "name": "Licencia de software",
+      "fields": {
+        "licence_key": "Clave de licencia",
+        "licensed_to": "Licenciado a",
+        "email": "Correo electrónico",
+        "purchased": "Comprado",
+        "expires": "Caduca"
+      }
+    },
+    "bank_account": {
+      "name": "Cuenta bancaria",
+      "fields": {
+        "account_holder": "Titular de la cuenta",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Banco"
+      }
+    },
+    "identity_document": {
+      "name": "Documento de identidad",
+      "fields": {
+        "document_number": "Número de documento",
+        "full_name": "Nombre completo",
+        "date_of_birth": "Fecha de nacimiento",
+        "issued": "Emitido",
+        "expires": "Caduca",
+        "country": "País"
+      }
+    },
+    "card_pin": {
+      "name": "Tarjeta con PIN",
+      "fields": {
+        "pin": "PIN",
+        "billing_address": "Dirección de facturación"
+      }
+    }
+  },
+  "generator": {
+    "title": "Generador",
+    "length": "Longitud: {count}",
+    "uppercase": "Mayúsculas",
+    "digits": "Dígitos",
+    "symbols": "Símbolos",
+    "regenerate": "Generar otra",
+    "copy": "Copiar contraseña",
+    "use": "Usar esta contraseña",
+    "hint": "Se omiten los caracteres parecidos (l, 1, I, O, 0), para que se pueda leer en voz alta o teclear desde una pantalla."
+  },
+  "strength": {
+    "weak": "Débil",
+    "fair": "Aceptable",
+    "strong": "Fuerte"
+  },
+  "health": {
+    "title": "Estado de las contraseñas",
+    "weak": "Débil",
+    "reused": "Reutilizadas",
+    "old": "Antiguas",
+    "fixHint": "Primero las más débiles. Abre un inicio de sesión para cambiar su contraseña.",
+    "reusedOn": {
+      "one": "Reutilizada en {count} inicio de sesión",
+      "other": "Reutilizada en {count} inicios de sesión",
+      "many": "Reutilizada en {count} inicios de sesión"
+    },
+    "attentionTitle": "Requieren atención",
+    "allHealthy": "Todas las contraseñas parecen seguras.",
+    "emptyDescription": "Añade inicios de sesión con contraseña y se comprobarán aquí."
+  },
+  "settings": {
+    "title": "Ajustes",
+    "offline": "Copia sin conexión",
+    "offlineFooter": "Una copia cifrada de las bóvedas que puedes abrir, para que WeldPass funcione sin conexión. Los cambios requieren conexión.",
+    "offlineReady": "En este teléfono · sincronizada {time}",
+    "offlineSyncing": "En este teléfono · sincronizando…",
+    "offlineLocked": "Se abre al desbloquear WeldPass",
+    "offlineUnavailable": "Requiere Face ID, Touch ID o una huella digital configurados en este teléfono.",
+    "offlineDisabled": "Tu espacio de trabajo ha desactivado las copias sin conexión.",
+    "offlineRevoked": "Se ha eliminado la copia de este teléfono. Actívala de nuevo para conservar una copia aquí.",
+    "offlineOff": "Este servidor no conserva copias sin conexión.",
+    "offlineNoConnection": "Estás sin conexión · la copia de {time}",
+    "syncNow": "Sincronizar ahora",
+    "turnOnAgain": "Activar de nuevo",
+    "devices": "Teléfonos con copia",
+    "thisPhone": "Este teléfono",
+    "removeDevice": "Quitar",
+    "removeDeviceTitle": "¿Quitar «{name}»?",
+    "removeDeviceMessage": "Su copia sin conexión se borra la próxima vez que se conecte.",
+    "removed": "Quitado",
+    "lastSync": "Sincronizada {time}",
+    "neverSynced": "Nunca sincronizada",
+    "autofill": "Autocompletar",
+    "autofillOn": "WeldPass rellena contraseñas en aplicaciones y sitios web.",
+    "autofillOff": "Activa WeldPass en los ajustes de autocompletado del teléfono para rellenar contraseñas en aplicaciones y sitios web.",
+    "autofillNeedsCopy": "El autocompletado lee la copia sin conexión, por lo que necesita una en este teléfono.",
+    "autofillTurnOn": "Activar",
+    "security": "Seguridad",
+    "lock": "Bloquear con {method}",
+    "lockAlwaysOn": "Siempre activado. WeldPass vuelve a pedirlo tras un minuto en segundo plano y antes de mostrar o copiar una contraseña.",
+    "health": "Estado de las contraseñas",
+    "workspace": "Espacio de trabajo",
+    "switchWorkspace": "Cambiar de espacio de trabajo",
+    "server": "Servidor",
+    "appearance": "Apariencia",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "language": "Idioma",
+    "account": "Cuenta",
+    "signOut": "Cerrar sesión",
+    "signOutTitle": "¿Cerrar sesión en WeldPass?",
+    "signOutMessage": "Tienes que volver a iniciar sesión para ver tus bóvedas en este teléfono.",
+    "version": "Versión {version}"
+  },
+  "errors": {
+    "generic": "Algo ha salido mal. Inténtalo de nuevo.",
+    "offline": "No tienes conexión. Conéctate a internet e inténtalo de nuevo.",
+    "forbidden": "No tienes acceso para hacer esto. Consulta al gestor de la bóveda.",
+    "viewerOnly": "Puedes ver esta bóveda, pero no modificarla.",
+    "notFound": "Este elemento o bóveda ya no existe.",
+    "crypto": "WeldPass no puede abrir bóvedas en este servidor ahora mismo. Pide a tu administrador que revise la clave de WeldPass.",
+    "loadFailed": "No se han podido cargar tus bóvedas."
+  },
+  "autofill": {
+    "fillWith": "Rellenar con WeldPass",
+    "unlockReason": "Desbloquea WeldPass para rellenar",
+    "choose": "Elige un inicio de sesión",
+    "empty": "No hay inicios de sesión en WeldPass.",
+    "noCopy": "Abre WeldPass y desbloquéalo una vez; después podrá rellenar aquí."
+  }
+}

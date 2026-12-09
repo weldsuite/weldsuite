@@ -1,0 +1,212 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Videomøder på farten"
+  },
+  "tabs": {
+    "upcoming": "Kommende",
+    "history": "Historik",
+    "people": "Personer",
+    "settings": "Indstillinger"
+  },
+  "upcoming": {
+    "title": "Kommende",
+    "liveNow": "Live nu",
+    "today": "I dag",
+    "tomorrow": "I morgen",
+    "later": "Senere",
+    "noDate": "Ikke planlagt",
+    "empty": "Ingen kommende møder",
+    "emptyDescription": "Start et møde nu, eller planlæg et til senere.",
+    "newMeeting": "Nyt møde",
+    "joinWithCode": "Deltag med en kode"
+  },
+  "history": {
+    "title": "Historik",
+    "searchPlaceholder": "Søg møder",
+    "searchClear": "Ryd søgning",
+    "empty": "Ingen tidligere møder",
+    "emptyDescription": "Afsluttede møder vises her.",
+    "noResults": "Ingen møder matcher din søgning",
+    "participants": {
+      "one": "{count} person",
+      "other": "{count} personer"
+    }
+  },
+  "people": {
+    "title": "Personer",
+    "searchPlaceholder": "Søg efter personer",
+    "empty": "Ingen kontakter endnu",
+    "emptyDescription": "Kontakter i dit arbejdsområde vises her.",
+    "noResults": "Ingen matcher din søgning",
+    "meetings": "Møder",
+    "noMeetings": "Ingen møder med denne person endnu",
+    "email": "E-mail",
+    "phone": "Telefon",
+    "meetNow": "Mød nu",
+    "meetNowHint": "Starter et møde og sender dem linket på e-mail.",
+    "meetingWith": "Møde med {name}"
+  },
+  "list": {
+    "loadMoreError": "Flere kunne ikke indlæses.",
+    "untitled": "Møde uden titel"
+  },
+  "status": {
+    "scheduled": "Planlagt",
+    "inProgress": "Live",
+    "completed": "Gennemført",
+    "cancelled": "Annulleret",
+    "failed": "Mislykket"
+  },
+  "meeting": {
+    "title": "Møde",
+    "join": "Deltag i mødet",
+    "start": "Start møde",
+    "notScheduled": "Ikke planlagt",
+    "organizer": "Arrangør",
+    "you": "Du",
+    "joinCode": "Deltagerkode",
+    "copyCode": "Kopiér kode",
+    "codeCopied": "Kode kopieret",
+    "copyLink": "Kopiér link",
+    "linkCopied": "Link kopieret",
+    "share": "Del invitation",
+    "shareText": "Deltag i mit WeldMeet-møde \"{title}\": {link}",
+    "attendees": "Personer",
+    "noAttendees": "Kun dig indtil videre",
+    "invite": "Inviter personer",
+    "inviteHint": "De får en e-mail med linket.",
+    "inviteEmail": "E-mailadresse",
+    "inviteSend": "Send invitation",
+    "invited": "Invitation sendt",
+    "invalidEmail": "Angiv en gyldig e-mailadresse",
+    "rename": "Omdøb",
+    "renameTitle": "Omdøb møde",
+    "renamed": "Mødet er omdøbt",
+    "nameLabel": "Navn",
+    "waitingRoom": "Venteværelse",
+    "waitingRoomHint": "Gæster via linket venter, til du lukker dem ind.",
+    "cancel": "Annuller møde",
+    "cancelTitle": "Annullér dette møde?",
+    "cancelMessage": "Alle inviterede ser det som annulleret. Dette kan ikke fortrydes.",
+    "cancelKeep": "Behold det",
+    "cancelled": "Mødet er annulleret",
+    "chatHistory": "Chat",
+    "noChat": "Ingen har skrevet i chatten.",
+    "loadError": "Dette møde kunne ikke indlæses",
+    "actionFailed": "Det virkede ikke. Prøv igen.",
+    "durationMinutes": "{minutes} min",
+    "durationHours": "{hours} t {minutes} min"
+  },
+  "recording": {
+    "title": "Optagelse",
+    "recording": "Optager nu",
+    "processing": "Behandler optagelsen…",
+    "failed": "Optagelsen mislykkedes",
+    "play": "Se optagelse",
+    "listen": "Lyt"
+  },
+  "transcript": {
+    "title": "Transskription",
+    "summary": "Oversigt",
+    "processing": "Transskriptionen laves…",
+    "failed": "Transskriptionen kunne ikke laves",
+    "empty": "Der blev ikke sagt noget.",
+    "show": "Vis transskription",
+    "speaker": "Taler"
+  },
+  "newMeeting": {
+    "title": "Nyt møde",
+    "startNow": "Start et møde nu",
+    "startNowHint": "Få en kode at dele og gå direkte ind.",
+    "schedule": "Planlæg til senere",
+    "nameLabel": "Navn",
+    "description": "Beskrivelse",
+    "date": "Dato",
+    "start": "Starter",
+    "duration": "Varighed",
+    "minutes": "{minutes} minutter",
+    "audioOnly": "Kun lyd",
+    "waitingRoom": "Venteværelse",
+    "create": "Plan",
+    "nameRequired": "Giv mødet et navn",
+    "created": "Møde planlagt",
+    "failed": "Mødet kunne ikke oprettes",
+    "joinTitle": "Deltag i et møde",
+    "joinHint": "Angiv en kode som wm-abc-def-ghi, eller indsæt et mødelink.",
+    "joinPlaceholder": "Kode eller link",
+    "join": "Deltag"
+  },
+  "join": {
+    "title": "Deltag i et møde",
+    "looking": "Finder mødet…",
+    "invalid": "Dette er ikke en mødekode eller et mødelink",
+    "notFound": "Intet møde har den kode",
+    "otherWorkspace": "Dette link hører til et andet arbejdsområde. Skift til det under Indstillinger først."
+  },
+  "room": {
+    "connecting": "Tilslutter…",
+    "reconnecting": "Genopretter forbindelse…",
+    "waitingForHost": "Venter på værten",
+    "waitingForHostHint": "Mødet starter, når arrangøren deltager.",
+    "locked": "Dette møde er låst",
+    "unjoinable": "Møder på denne server kan ikke deltages i fra appen.",
+    "failed": "Mødet kunne ikke deltages i",
+    "ended": "Mødet er slut",
+    "leave": "Forlad",
+    "leaveMeeting": "Forlad møde",
+    "backToMeeting": "Tilbage til mødet",
+    "minimize": "Tilbage til appen (mødet fortsætter)",
+    "endForAll": "Afslut mødet for alle",
+    "endTitle": "Forlad mødet?",
+    "endMessage": "Lad det køre for de andre, eller afslut det for alle.",
+    "mute": "Slå lyd fra",
+    "unmute": "Slå lyd til",
+    "cameraOff": "Sluk kamera",
+    "cameraOn": "Tænd kamera",
+    "flipCamera": "Skift kamera",
+    "audioRoute": "Lydudgang",
+    "speaker": "Taler",
+    "earpiece": "Telefon",
+    "headset": "Hovedtelefoner",
+    "bluetooth": "Bluetooth",
+    "people": "Personer",
+    "chat": "Chat",
+    "you": "Du",
+    "host": "Vært",
+    "muted": "Dæmpet",
+    "sharing": "{name} deler sin skærm",
+    "alone": "Du er den eneste her",
+    "aloneHint": "Del koden {code} for at invitere andre.",
+    "micDenied": "WeldMeet kan ikke bruge mikrofonen. Slå den til under Indstillinger for at blive hørt.",
+    "cameraDenied": "WeldMeet kan ikke bruge kameraet. Slå det til under Indstillinger.",
+    "waiting": {
+      "one": "{count} venter på at deltage",
+      "other": "{count} venter på at deltage"
+    }
+  },
+  "chat": {
+    "title": "Chat",
+    "empty": "Ingen beskeder endnu",
+    "placeholder": "Skriv til alle",
+    "send": "Send",
+    "failed": "Beskeden kunne ikke sendes"
+  },
+  "waitlist": {
+    "title": "Venteværelse",
+    "admit": "Lad ind",
+    "deny": "Afvis",
+    "empty": "Ingen venter"
+  },
+  "settings": {
+    "title": "Indstillinger"
+  },
+  "notifications": {
+    "channel": "Møder"
+  },
+  "service": {
+    "channel": "Møde i gang",
+    "title": "I et møde",
+    "text": "Tryk for at vende tilbage til {title}"
+  }
+}

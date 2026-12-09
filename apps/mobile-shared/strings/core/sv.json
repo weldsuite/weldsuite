@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "Avbryt",
+    "tryAgain": "Försök igen",
+    "continue": "Fortsätt",
+    "signOut": "Logga ut",
+    "loading": "Laddar…",
+    "save": "Spara",
+    "delete": "Radera",
+    "edit": "Redigera",
+    "done": "Klar",
+    "close": "Stäng",
+    "add": "Lägg till",
+    "search": "Sök",
+    "today": "Idag",
+    "yesterday": "Igår",
+    "tomorrow": "Imorgon",
+    "none": "Ingen"
+  },
+  "signIn": {
+    "button": "Logga in",
+    "createAccount": "Skapa ett konto",
+    "server": "Server: {server}",
+    "failed": "Inloggningen fungerade inte. Försök igen.",
+    "unreachable": "Inloggningsservern kan inte nås. Kontrollera din anslutning och försök igen."
+  },
+  "server": {
+    "unreachable": "{server} kan inte nås. Kontrollera din anslutning och försök igen.",
+    "notWeldsuite": "{server} är inte en WeldSuite-server.",
+    "noMobileSignIn": "{server} tillåter inte mobilapparna ännu. Fråga administratören.",
+    "appUnavailable": "{app} är inte tillgänglig på {server}."
+  },
+  "workspace": {
+    "choose": "Välj en arbetsyta",
+    "loading": "Läser in dina arbetsytor…",
+    "noneTitle": "Ingen arbetsyta än",
+    "noneDescription": "Ditt konto finns inte i en WeldSuite-arbetsyta. Skapa en på webben eller be om en inbjudan och kontrollera sedan igen.",
+    "checkAgain": "Kontrollera igen"
+  },
+  "lock": {
+    "title": "{app} är låst",
+    "unlock": "Lås upp",
+    "noScreenLockTitle": "Konfigurera skärmlås",
+    "noScreenLockDescription": "{app} skyddar dina data bakom telefonens skärmlås. Ange en kod, PIN-kod eller ett mönster i Inställningar och kom sedan tillbaka.",
+    "openSettings": "Öppna Inställningar"
+  },
+  "update": {
+    "title": "Uppdatera {app}",
+    "description": "Den här versionen av {app} fungerar inte längre med din server. Uppdatera för att fortsätta.",
+    "button": "Öppna butiken"
+  },
+  "errors": {
+    "generic": "Något gick fel. Försök igen.",
+    "offline": "Du är offline. Anslut till internet och försök igen.",
+    "forbidden": "Du har inte åtkomst till det här. Fråga en arbetsytadministratör.",
+    "notFound": "Det finns inte längre.",
+    "loadFailed": "Detta kunde inte läsas in."
+  },
+  "settings": {
+    "title": "Inställningar",
+    "account": "Konto",
+    "workspace": "Arbetsyta",
+    "switchWorkspace": "Byt arbetsyta",
+    "server": "Server",
+    "security": "Säkerhet",
+    "lock": "Lås med {method}",
+    "lockDescription": "{app} frågar efter {method} när du öppnar den, och igen efter en minut i bakgrunden.",
+    "passcode": "Kod",
+    "appearance": "Utseende",
+    "system": "System",
+    "light": "Ljust",
+    "dark": "Mörkt",
+    "language": "Språk",
+    "notifications": "Aviseringar",
+    "notificationsOn": "På",
+    "notificationsOff": "Aviseringar är avstängda för {app}. Aktivera dem i telefonens inställningar.",
+    "openSettings": "Öppna inställningar",
+    "signOut": "Logga ut",
+    "signOutTitle": "Logga ut från {app}?",
+    "signOutMessage": "Du behöver logga in igen för att använda {app} på den här telefonen.",
+    "version": "Version {version}",
+    "deleteAccount": "Radera konto",
+    "deleteAccountTitle": "Radera ditt konto?",
+    "deleteAccountMessage": "Ditt konto, din profil och åtkomsten till alla arbetsytor tas bort för gott. Du slutför detta på din kontosida.",
+    "deleteAccountContinue": "Gå till mitt konto",
+    "deleteAccountUnavailable": "Din server erbjuder inte detta i appen. Be administratören radera ditt konto."
+  }
+}

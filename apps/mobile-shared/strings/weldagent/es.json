@@ -1,0 +1,193 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "Agentes de IA para tu espacio de trabajo"
+  },
+  "tabs": {
+    "home": "Inicio",
+    "agents": "Agentes",
+    "newChat": "Nuevo chat",
+    "activity": "Actividad",
+    "more": "Más"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Pensando…",
+    "send": "Enviar",
+    "pause": "Pausar",
+    "activate": "Activar",
+    "runNow": "Ejecutar ahora",
+    "running": "Ejecutando…",
+    "back": "Atrás"
+  },
+  "status": {
+    "draft": "Borrador",
+    "setup": "Configurando…",
+    "active": "Activo",
+    "paused": "En pausa",
+    "queued": "En cola",
+    "running": "En ejecución",
+    "completed": "Completado",
+    "failed": "Fallido",
+    "cancelled": "Cancelado",
+    "deferred": "Aplazado",
+    "success": "Correcto"
+  },
+  "relativeTime": {
+    "never": "Nunca",
+    "justNow": "Ahora mismo",
+    "minutesAgo": "hace {count} min",
+    "hoursAgo": "hace {count} h",
+    "daysAgo": "hace {count} d"
+  },
+  "home": {
+    "title": "Inicio",
+    "credits": "Créditos",
+    "creditsSub": {
+      "one": "{count} restante",
+      "other": "{count} restantes",
+      "many": "{count} restantes"
+    },
+    "creditsLow": "Quedan pocos",
+    "creditsEmpty": "Agotados",
+    "newChat": "Nuevo chat",
+    "newChatSub": "Chatea con uno de los agentes de tu espacio de trabajo",
+    "newAgent": "Nuevo agente",
+    "recentChats": "Chats recientes",
+    "recentRuns": "Ejecuciones recientes",
+    "emptyChats": "Aún no hay conversaciones",
+    "emptyChatsSub": "Inicia un chat con uno de los agentes de tu espacio de trabajo.",
+    "emptyRuns": "Aún no hay ejecuciones de agentes",
+    "emptyRunsSub": "Activa un agente y ejecútalo, o espera a que lo inicie un evento."
+  },
+  "agents": {
+    "title": "Agentes",
+    "searchPlaceholder": "Buscar agentes",
+    "createButton": "Nuevo agente",
+    "emptyTitle": "Aún no hay agentes",
+    "emptySub": "Crea un agente del espacio de trabajo con instrucciones y permisos.",
+    "noResultsTitle": "Ningún agente coincide",
+    "untitled": "Agente sin título",
+    "readyPreview": "Listo para chatear",
+    "lastRun": "Última ejecución: {time}",
+    "runs": {
+      "one": "{count} ejecución",
+      "other": "{count} ejecuciones",
+      "many": "{count} ejecuciones"
+    }
+  },
+  "agentDetail": {
+    "title": "Agente",
+    "name": "Nombre",
+    "namePlaceholder": "Asistente de leads",
+    "description": "Descripción",
+    "descriptionPlaceholder": "Qué hace este agente",
+    "instructions": "Instrucciones",
+    "instructionsPlaceholder": "Cuando se cree un contacto nuevo, lista las personas recientes…",
+    "permissions": "Permisos",
+    "permissionsHint": "Las herramientas se desbloquean cuando se concede el permiso correspondiente.",
+    "tools": "Herramientas desbloqueadas",
+    "noTools": "Aún no hay herramientas desbloqueadas. Concede permisos arriba.",
+    "runs": "Ejecuciones recientes",
+    "noRuns": "Aún no hay ejecuciones",
+    "save": "Guardar",
+    "saved": "Guardado",
+    "readOnly": "Solo el propietario del agente o un administrador del espacio de trabajo puede cambiarlo.",
+    "delete": "Eliminar agente",
+    "deleteConfirm": "¿Eliminar este agente? Se conserva el historial de ejecuciones.",
+    "runNow": "Ejecutar ahora",
+    "runPromptPlaceholder": "Mensaje opcional para esta ejecución",
+    "runFailed": "Error en la ejecución",
+    "runSucceeded": "Ejecución finalizada",
+    "eventSubscriptions": "Suscripciones a eventos",
+    "chat": "Chatear con este agente"
+  },
+  "agentNew": {
+    "title": "Nuevo agente",
+    "create": "Crear"
+  },
+  "chat": {
+    "title": "Chat",
+    "newTitle": "Nuevo chat",
+    "pickAgent": "¿Quién debe responder?",
+    "yourAgents": "Tus agentes",
+    "needsCredits": "Los chats requieren créditos y tu espacio de trabajo se ha quedado sin ellos. Recarga para iniciar un chat.",
+    "composerNoCredits": "Sin créditos",
+    "composerPlaceholder": "Pregunta lo que quieras…",
+    "empty": "Envía un mensaje para empezar",
+    "creditsEmpty": "Tu espacio de trabajo se ha quedado sin créditos de IA. Recarga en la web para seguir chateando.",
+    "aiUnavailable": "La IA no está disponible en este servidor ahora mismo.",
+    "topUp": "Ver créditos"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Gráfico",
+      "stats": "Cifras",
+      "table": "Tabla",
+      "records": "Registros"
+    },
+    "expand": "Expandir",
+    "share": "Compartir datos",
+    "other": "Otros",
+    "showAllRows": {
+      "one": "Mostrar {count} fila",
+      "other": "Mostrar las {count} filas",
+      "many": "Mostrar las {count} filas"
+    },
+    "askPrompt": "Cuéntame más sobre «{label}» en «{title}».",
+    "askPromptValue": "Cuéntame más sobre «{label}» ({value}) en «{title}».",
+    "csv": {
+      "label": "Etiqueta",
+      "value": "Valor",
+      "change": "Cambio (%)",
+      "type": "Tipo",
+      "status": "Estado",
+      "details": "Detalles",
+      "id": "Id"
+    }
+  },
+  "activity": {
+    "title": "Actividad",
+    "emptyTitle": "Aún no hay nada",
+    "emptySub": "Aquí aparecerán las ejecuciones y respuestas de los agentes.",
+    "triggerManual": "Manual",
+    "triggerEvent": "Evento",
+    "triggerChat": "Chat",
+    "triggerRoutine": "Rutina"
+  },
+  "more": {
+    "title": "Más",
+    "workspace": "Espacio de trabajo",
+    "credits": "Créditos",
+    "creditsSub": "Saldo y uso",
+    "settings": "Ajustes",
+    "settingsSub": "Apariencia, notificaciones, cerrar sesión"
+  },
+  "credits": {
+    "title": "Créditos",
+    "balance": "Saldo",
+    "remaining": {
+      "one": "{count} restante",
+      "other": "{count} restantes",
+      "many": "{count} restantes"
+    },
+    "allocation": "Asignación mensual",
+    "used": "{percent}% utilizado este periodo",
+    "exhausted": "Este espacio de trabajo se ha quedado sin créditos de IA.",
+    "low": "Quedan pocos créditos.",
+    "topUpWeb": "Recargar en la web",
+    "topUpHint": "Compra créditos en la web: la compra dentro de la aplicación aún no está disponible.",
+    "resets": "Se restablece en",
+    "daysRemaining": {
+      "one": "{count} día",
+      "other": "{count} días",
+      "many": "{count} días"
+    }
+  },
+  "settings": {
+    "title": "Ajustes"
+  },
+  "notifications": {
+    "channel": "Ejecuciones y respuestas de agentes"
+  }
+}

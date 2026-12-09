@@ -448,6 +448,7 @@ mod tests {
         };
         assert_eq!(target_path(&report), "/weldpanel/insights?report=pnr_1");
         assert_eq!(email_locale(&[None, Some("nl-NL".to_owned())]), "nl");
-        assert_eq!(email_locale(&[Some("de".to_owned())]), "en");
+        assert_eq!(email_locale(&[Some("de".to_owned())]), "de");
+        assert_eq!(email_locale(&[Some("ja".to_owned())]), "en");
     }
 }

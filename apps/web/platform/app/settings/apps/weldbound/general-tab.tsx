@@ -19,7 +19,7 @@ import { Textarea } from '@weldsuite/ui/components/textarea';
 import { useBoundSettings, useUpdateBoundSettings } from '@/hooks/queries/use-bound-queries';
 import { boundErrorMessage } from '@/app/weldbound/lib/format';
 import { useI18n } from '@/lib/i18n/provider';
-import { localeConfig, stableLanguages } from '@/lib/i18n/locales';
+import { localeConfig, pickerLanguages } from '@/lib/i18n/locales';
 
 const AUTO = '__auto__';
 
@@ -252,8 +252,8 @@ export function GeneralTab() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value={AUTO}>{tg.locale.auto}</SelectItem>
-                    {stableLanguages.map((language) => (
-                      <SelectItem key={language} value={language}>
+                    {pickerLanguages.map((language) => (
+                      <SelectItem key={language} value={language} lang={language}>
                         {localeConfig[language].name}
                       </SelectItem>
                     ))}

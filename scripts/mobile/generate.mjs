@@ -3,9 +3,12 @@
  * Writes what the native apps (`apps/ios`, `apps/android`) read from
  * `apps/mobile-shared`:
  *
- * - strings: `strings/<source>/{en,nl}.json` → `Localizable.xcstrings` plus a
- *   typed Swift accessor per iOS bundle, and `values/strings.xml` plus
- *   `values-nl/strings.xml` per Android module;
+ * - strings: `strings/<source>/<locale>.json` (English first, then every language
+ *   the core strings have a file for; `pnpm i18n:translate mobile` writes them
+ *   from the translation memories) → `Localizable.xcstrings` plus a typed Swift
+ *   accessor per iOS bundle, `values/strings.xml` plus `values-<locale>/strings.xml`
+ *   per Android module, each Android app's `locales_config.xml` and the
+ *   `defaultKnownRegions` of `apps/ios/Project.swift`;
  * - tokens: `tokens.json` → `Tokens.swift` (WeldUI) and `Tokens.kt` (`:ui`);
  * - OpenAPI: `openapi/<module>.yaml` → a copy inside each Swift target that
  *   swift-openapi-generator builds from (Android's Gradle reads the originals);
@@ -25,14 +28,36 @@
  * only `zero/one/two/few/many/other` keys is a plural on `{count}`.
  */
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SHARED = join(ROOT, 'apps/mobile-shared');
-const LOCALES = ['en', 'nl'];
 const SOURCE_LOCALE = 'en';
+/** English, then every language that has a file next to the core strings, in code order. */
+const LOCALES = [
+  SOURCE_LOCALE,
+  ...readdirSync(join(SHARED, 'strings', 'core'))
+    .filter((file) => file.endsWith('.json'))
+    .map((file) => file.slice(0, -'.json'.length))
+    .filter((code) => code !== SOURCE_LOCALE)
+    .sort(),
+];
+
+/** Where the platforms name a language differently from our code (ISO 639-1; Norwegian is Bokmål, `nb`). */
+const PLATFORM_CODES = { no: 'nb' };
+
+function platformCode(locale) {
+  return PLATFORM_CODES[locale] ?? locale;
+}
+
+/** An Android resource folder: `values`, `values-pl`, `values-b+cnr` (a three-letter language needs the BCP 47 form). */
+function androidFolder(locale) {
+  if (locale === SOURCE_LOCALE) return 'values';
+  const code = platformCode(locale);
+  return code.length === 3 ? `values-b+${code}` : `values-${code}`;
+}
 const INTEGER_NAMES = new Set(['count', 'bits', 'healthy', 'checked']);
 const INTEGER_PLACEHOLDERS = { has: (name) => INTEGER_NAMES.has(name) || /[a-z]Count$/.test(name) };
 const PLURAL_KEYS = new Set(['zero', 'one', 'two', 'few', 'many', 'other']);
@@ -206,13 +231,13 @@ function xcstrings({ base, tables }) {
     for (const locale of LOCALES) {
       const value = tables.get(locale).get(key);
       if (typeof value === 'string') {
-        localizations[locale] = { stringUnit: { state: 'translated', value: iosFormat(value, order, false) } };
+        localizations[platformCode(locale)] = { stringUnit: { state: 'translated', value: iosFormat(value, order, false) } };
       } else {
         const plural = {};
         for (const [quantity, text] of Object.entries(value)) {
           plural[quantity] = { stringUnit: { state: 'translated', value: iosFormat(text, order, true) } };
         }
-        localizations[locale] = { variations: { plural } };
+        localizations[platformCode(locale)] = { variations: { plural } };
       }
     }
     strings[key] = { extractionState: 'manual', localizations };
@@ -310,6 +335,26 @@ function stringsXml({ base, tables }, locale, prefix) {
   }
   lines.push('</resources>', '');
   return lines.join('\n');
+}
+
+/** Android 13's per-app language list: the languages the strings come in. */
+function localesConfig() {
+  return [
+    '<?xml version="1.0" encoding="utf-8"?>',
+    `<!-- ${BANNER} The languages the strings come in (apps/mobile-shared/strings), for Android 13's per-app language. -->`,
+    '<locale-config xmlns:android="http://schemas.android.com/apk/res/android">',
+    ...LOCALES.map((locale) => `    <locale android:name="${platformCode(locale)}" />`),
+    '</locale-config>',
+    '',
+  ].join('\n');
+}
+
+/** `apps/ios/Project.swift` with `defaultKnownRegions` listing the languages the strings come in. */
+function projectWithRegions(project) {
+  const regions = LOCALES.map((locale) => `"${platformCode(locale)}"`).join(', ');
+  const pattern = /defaultKnownRegions: \[[^\]]*\]/;
+  if (!pattern.test(project)) throw new Error('apps/ios/Project.swift: defaultKnownRegions not found');
+  return project.replace(pattern, `defaultKnownRegions: [${regions}]`);
 }
 
 // ── tokens ───────────────────────────────────────────────────────────────────
@@ -543,14 +588,19 @@ function outputs(only) {
     files.set(entry.ios.catalog, xcstrings(loaded));
     files.set(entry.ios.accessor, swiftAccessor(loaded, entry.ios));
     for (const locale of LOCALES) {
-      const folder = locale === SOURCE_LOCALE ? 'values' : `values-${locale}`;
-      files.set(`${entry.android.res}/${folder}/strings.xml`, stringsXml(loaded, locale, entry.android.prefix));
+      files.set(`${entry.android.res}/${androidFolder(locale)}/strings.xml`, stringsXml(loaded, locale, entry.android.prefix));
     }
     if (entry.source === 'weldpass') {
       const templates = passTemplates(loaded);
       files.set(PASS_TEMPLATES.swift, passTemplatesSwift(templates));
       files.set(PASS_TEMPLATES.kotlin, passTemplatesKotlin(templates));
     }
+  }
+  if (!only) {
+    for (const app of APPS) {
+      files.set(`apps/android/apps/${app.code}/src/main/res/xml/locales_config.xml`, localesConfig());
+    }
+    files.set('apps/ios/Project.swift', projectWithRegions(normalise(readFileSync(join(ROOT, 'apps/ios/Project.swift'), 'utf8'))));
   }
   const tokens = readJson(join(SHARED, 'tokens.json'));
   files.set('apps/ios/WeldKit/Sources/WeldUI/Generated/Tokens.swift', tokensSwift(tokens));

@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "İptal",
+    "tryAgain": "Tekrar dene",
+    "continue": "Devam et",
+    "signOut": "Oturumu kapat",
+    "loading": "Yükleniyor…",
+    "save": "Kaydet",
+    "delete": "Sil",
+    "edit": "Düzenle",
+    "done": "Bitti",
+    "close": "Kapat",
+    "add": "Ekle",
+    "search": "Ara",
+    "today": "Bugün",
+    "yesterday": "Dün",
+    "tomorrow": "Yarın",
+    "none": "Yok"
+  },
+  "signIn": {
+    "button": "Oturum aç",
+    "createAccount": "Hesap oluşturun",
+    "server": "Sunucu: {server}",
+    "failed": "Oturum açma işe yaramadı. Tekrar deneyin.",
+    "unreachable": "Oturum açma sunucusuna ulaşılamıyor. Bağlantınızı kontrol edip tekrar deneyin."
+  },
+  "server": {
+    "unreachable": "{server} sunucusuna ulaşılamıyor. Bağlantınızı kontrol edip tekrar deneyin.",
+    "notWeldsuite": "{server} bir WeldSuite sunucusu değil.",
+    "noMobileSignIn": "{server} henüz mobil uygulamalara izin vermiyor. Yöneticisine danışın.",
+    "appUnavailable": "{app}, {server} üzerinde kullanılamıyor."
+  },
+  "workspace": {
+    "choose": "Bir çalışma alanı seçin",
+    "loading": "Çalışma alanlarınız yükleniyor…",
+    "noneTitle": "Henüz çalışma alanı yok",
+    "noneDescription": "Hesabınız bir WeldSuite çalışma alanında değil. Webde bir tane oluşturun veya davet isteyin, sonra tekrar kontrol edin.",
+    "checkAgain": "Yeniden kontrol et"
+  },
+  "lock": {
+    "title": "{app} kilitli",
+    "unlock": "Kilidi aç",
+    "noScreenLockTitle": "Ekran kilidi ayarlayın",
+    "noScreenLockDescription": "{app} verilerinizi telefonunuzun ekran kilidinin arkasında tutar. Ayarlarda bir şifre, PIN veya desen belirleyin, sonra geri dönün.",
+    "openSettings": "Ayarları aç"
+  },
+  "update": {
+    "title": "{app} uygulamasını güncelleyin",
+    "description": "Bu {app} sürümü artık sunucunuzla çalışmıyor. Devam etmek için güncelleyin.",
+    "button": "Mağazayı aç"
+  },
+  "errors": {
+    "generic": "Bir şeyler ters gitti. Tekrar deneyin.",
+    "offline": "Çevrimdışısınız. İnternete bağlanıp tekrar deneyin.",
+    "forbidden": "Buna erişiminiz yok. Bir çalışma alanı yöneticisine danışın.",
+    "notFound": "Bu artık mevcut değil.",
+    "loadFailed": "Bu yüklenemedi."
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "account": "Hesap",
+    "workspace": "Çalışma alanı",
+    "switchWorkspace": "Çalışma alanı değiştir",
+    "server": "Sunucu",
+    "security": "Güvenlik",
+    "lock": "{method} ile kilitle",
+    "lockDescription": "{app}, açtığınızda ve arka planda bir dakika sonra yeniden {method} ister.",
+    "passcode": "Geçiş kodu",
+    "appearance": "Görünüm",
+    "system": "Sistem",
+    "light": "Açık",
+    "dark": "Koyu",
+    "language": "Dil",
+    "notifications": "Bildirimler",
+    "notificationsOn": "Açık",
+    "notificationsOff": "{app} için bildirimler kapalı. Telefonunuzun ayarlarından açın.",
+    "openSettings": "Ayarları aç",
+    "signOut": "Oturumu kapat",
+    "signOutTitle": "{app} oturumu kapatılsın mı?",
+    "signOutMessage": "Bu telefonda {app} kullanmak için yeniden giriş yapmanız gerekir.",
+    "version": "Sürüm {version}",
+    "deleteAccount": "Hesabı sil",
+    "deleteAccountTitle": "Hesabınız silinsin mi?",
+    "deleteAccountMessage": "Hesabınız, profiliniz ve tüm çalışma alanlarına erişiminiz kalıcı olarak silinir. Bunu hesap sayfanızda tamamlarsınız.",
+    "deleteAccountContinue": "Hesabıma git",
+    "deleteAccountUnavailable": "Sunucunuz bunu uygulamada sunmuyor. Hesabınızı silmesi için yöneticisine danışın."
+  }
+}

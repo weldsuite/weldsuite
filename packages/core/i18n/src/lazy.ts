@@ -1,7 +1,10 @@
-import type { Language } from './locales';
+import { loadLocale, type Language } from './locales';
 import type { TranslationNamespaces } from './types';
 
 export type NamespaceName = keyof TranslationNamespaces;
+
+/** The languages whose strings are a module per namespace (`locales/<locale>/<ns>.ts`). */
+const HAND_KEPT: ReadonlySet<string> = new Set(['en', 'nl', 'es', 'fr']);
 
 type CacheEntry<T> = {
   status: 'pending' | 'success' | 'error';
@@ -37,9 +40,14 @@ export async function loadNamespace<NS extends NamespaceName>(
   let entry = cache.get(key) as CacheEntry<TranslationNamespaces[NS]> | undefined;
   if (entry) return entry.promise;
 
-  const promise = import(`./locales/${locale}/${String(ns)}.ts`).then(
-    mod => mod[String(ns)] as TranslationNamespaces[NS]
-  );
+  // The hand-kept languages have a module per namespace. Every other language
+  // is a translation memory over English, whole: its namespaces are slices of
+  // the loaded bundle (nothing to split per namespace).
+  const promise = (
+    HAND_KEPT.has(locale)
+      ? import(`./locales/${locale}/${String(ns)}.ts`).then(mod => mod[String(ns)])
+      : loadLocale(locale).then(bundle => (bundle as unknown as Record<string, unknown>)[String(ns)])
+  ) as Promise<TranslationNamespaces[NS]>;
   entry = { status: 'pending', promise };
   cache.set(key, entry as CacheEntry<unknown>);
   promise.then(

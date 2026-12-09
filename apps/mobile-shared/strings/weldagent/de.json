@@ -1,0 +1,188 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "KI-Agenten für deinen Arbeitsbereich"
+  },
+  "tabs": {
+    "home": "Start",
+    "agents": "Agenten",
+    "newChat": "Neuer Chat",
+    "activity": "Aktivität",
+    "more": "Mehr"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Denke nach…",
+    "send": "Senden",
+    "pause": "Pausieren",
+    "activate": "Aktivieren",
+    "runNow": "Jetzt ausführen",
+    "running": "Läuft…",
+    "back": "Zurück"
+  },
+  "status": {
+    "draft": "Entwurf",
+    "setup": "Wird eingerichtet…",
+    "active": "Aktiv",
+    "paused": "Angehalten",
+    "queued": "In der Warteschlange",
+    "running": "Läuft",
+    "completed": "Abgeschlossen",
+    "failed": "Fehlgeschlagen",
+    "cancelled": "Storniert",
+    "deferred": "Zurückgestellt",
+    "success": "Erfolg"
+  },
+  "relativeTime": {
+    "never": "Nie",
+    "justNow": "Gerade eben",
+    "minutesAgo": "vor {count} Min.",
+    "hoursAgo": "vor {count} Std.",
+    "daysAgo": "vor {count} T."
+  },
+  "home": {
+    "title": "Start",
+    "credits": "Haben",
+    "creditsSub": {
+      "one": "{count} übrig",
+      "other": "{count} übrig"
+    },
+    "creditsLow": "Fast leer",
+    "creditsEmpty": "Leer",
+    "newChat": "Neuer Chat",
+    "newChatSub": "Mit einem deiner Arbeitsbereichs-Agenten chatten",
+    "newAgent": "Neuer Agent",
+    "recentChats": "Letzte Chats",
+    "recentRuns": "Letzte Ausführungen",
+    "emptyChats": "Noch keine Unterhaltungen",
+    "emptyChatsSub": "Starte einen Chat mit einem deiner Arbeitsbereichs-Agenten.",
+    "emptyRuns": "Noch keine Agenten-Läufe",
+    "emptyRunsSub": "Aktiviere einen Agenten und starte ihn, oder warte, bis ein Ereignis ihn auslöst."
+  },
+  "agents": {
+    "title": "Agenten",
+    "searchPlaceholder": "Agenten suchen",
+    "createButton": "Neuer Agent",
+    "emptyTitle": "Noch keine Agenten",
+    "emptySub": "Erstelle einen Arbeitsbereichs-Agenten mit Anweisungen und Berechtigungen.",
+    "noResultsTitle": "Keine passenden Agenten",
+    "untitled": "Agent ohne Titel",
+    "readyPreview": "Bereit zum Chatten",
+    "lastRun": "Letzter Lauf {time}",
+    "runs": {
+      "one": "{count} Lauf",
+      "other": "{count} Läufe"
+    }
+  },
+  "agentDetail": {
+    "title": "Agent",
+    "name": "Name",
+    "namePlaceholder": "Lead-Helfer",
+    "description": "Beschreibung",
+    "descriptionPlaceholder": "Was dieser Agent macht",
+    "instructions": "Anweisungen",
+    "instructionsPlaceholder": "Wenn ein neuer Kontakt angelegt wird, neueste Personen auflisten…",
+    "permissions": "Berechtigungen",
+    "permissionsHint": "Werkzeuge werden freigeschaltet, sobald die passende Berechtigung erteilt ist.",
+    "tools": "Freigeschaltete Werkzeuge",
+    "noTools": "Noch keine Werkzeuge freigeschaltet. Erteile oben Berechtigungen.",
+    "runs": "Letzte Ausführungen",
+    "noRuns": "Noch keine Läufe",
+    "save": "Speichern",
+    "saved": "Gespeichert",
+    "readOnly": "Nur der Eigentümer des Agenten oder ein Administrator des Arbeitsbereichs kann ihn ändern.",
+    "delete": "Agent löschen",
+    "deleteConfirm": "Diesen Agenten löschen? Der bisherige Laufverlauf bleibt erhalten.",
+    "runNow": "Jetzt ausführen",
+    "runPromptPlaceholder": "Optionale Nachricht für diesen Lauf",
+    "runFailed": "Lauf fehlgeschlagen",
+    "runSucceeded": "Lauf abgeschlossen",
+    "eventSubscriptions": "Ereignisabonnements",
+    "chat": "Mit diesem Agenten chatten"
+  },
+  "agentNew": {
+    "title": "Neuer Agent",
+    "create": "Erstellen"
+  },
+  "chat": {
+    "title": "Chat",
+    "newTitle": "Neuer Chat",
+    "pickAgent": "Wer soll antworten?",
+    "yourAgents": "Deine Agenten",
+    "needsCredits": "Chats benötigen Credits, und dein Arbeitsbereich hat keine mehr. Lade Guthaben auf, um einen Chat zu starten.",
+    "composerNoCredits": "Keine Credits mehr",
+    "composerPlaceholder": "Frag etwas…",
+    "empty": "Sende eine Nachricht, um zu beginnen",
+    "creditsEmpty": "Dein Arbeitsbereich hat keine KI-Credits mehr. Lade im Web Guthaben auf, um weiter zu chatten.",
+    "aiUnavailable": "KI ist auf diesem Server gerade nicht verfügbar.",
+    "topUp": "Credits anzeigen"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Diagramm",
+      "stats": "Kennzahlen",
+      "table": "Tabelle",
+      "records": "Datensätze"
+    },
+    "expand": "Erweitern",
+    "share": "Daten teilen",
+    "other": "Sonstiges",
+    "showAllRows": {
+      "one": "{count} Zeile anzeigen",
+      "other": "Alle {count} Zeilen anzeigen"
+    },
+    "askPrompt": "Erzähl mir mehr über „{label}“ in „{title}“.",
+    "askPromptValue": "Erzähl mir mehr über „{label}“ ({value}) in „{title}“.",
+    "csv": {
+      "label": "Bezeichnung",
+      "value": "Wert",
+      "change": "Änderung (%)",
+      "type": "Typ",
+      "status": "Status",
+      "details": "Details",
+      "id": "ID"
+    }
+  },
+  "activity": {
+    "title": "Aktivität",
+    "emptyTitle": "Noch nichts",
+    "emptySub": "Antworten und Läufe von Agenten erscheinen hier.",
+    "triggerManual": "Manuell",
+    "triggerEvent": "Ereignis",
+    "triggerChat": "Chat",
+    "triggerRoutine": "Routine"
+  },
+  "more": {
+    "title": "Mehr",
+    "workspace": "Arbeitsbereich",
+    "credits": "Haben",
+    "creditsSub": "Saldo und Nutzung",
+    "settings": "Einstellungen",
+    "settingsSub": "Darstellung, Benachrichtigungen, Abmelden"
+  },
+  "credits": {
+    "title": "Haben",
+    "balance": "Saldo",
+    "remaining": {
+      "one": "{count} übrig",
+      "other": "{count} übrig"
+    },
+    "allocation": "Monatliches Kontingent",
+    "used": "{percent} % in diesem Zeitraum genutzt",
+    "exhausted": "Dieser Arbeitsbereich hat keine KI-Credits mehr.",
+    "low": "Credits werden knapp.",
+    "topUpWeb": "Im Web aufladen",
+    "topUpHint": "Credits im Web kaufen — In-App-Kauf ist noch nicht verfügbar.",
+    "resets": "Wird zurückgesetzt in",
+    "daysRemaining": {
+      "one": "{count} Tag",
+      "other": "{count} Tage"
+    }
+  },
+  "settings": {
+    "title": "Einstellungen"
+  },
+  "notifications": {
+    "channel": "Agenten-Läufe und Antworten"
+  }
+}

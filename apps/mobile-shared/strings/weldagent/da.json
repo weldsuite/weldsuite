@@ -1,0 +1,188 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "AI-agenter til dit arbejdsområde"
+  },
+  "tabs": {
+    "home": "Start",
+    "agents": "Agenter",
+    "newChat": "Ny chat",
+    "activity": "Aktivitet",
+    "more": "Mere"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Tænker…",
+    "send": "Send",
+    "pause": "Sæt på pause",
+    "activate": "Aktivér",
+    "runNow": "Kør nu",
+    "running": "Kører…",
+    "back": "Tilbage"
+  },
+  "status": {
+    "draft": "Kladde",
+    "setup": "Opsætter…",
+    "active": "Aktiv",
+    "paused": "Sat på pause",
+    "queued": "I kø",
+    "running": "Kører",
+    "completed": "Gennemført",
+    "failed": "Mislykket",
+    "cancelled": "Annulleret",
+    "deferred": "Udskudt",
+    "success": "Lykkedes"
+  },
+  "relativeTime": {
+    "never": "Aldrig",
+    "justNow": "Lige nu",
+    "minutesAgo": "for {count} min. siden",
+    "hoursAgo": "for {count} t. siden",
+    "daysAgo": "for {count} d. siden"
+  },
+  "home": {
+    "title": "Start",
+    "credits": "Kredit",
+    "creditsSub": {
+      "one": "{count} tilbage",
+      "other": "{count} tilbage"
+    },
+    "creditsLow": "Løber tør",
+    "creditsEmpty": "Tom",
+    "newChat": "Ny chat",
+    "newChatSub": "Chat med en af dit arbejdsområdes agenter",
+    "newAgent": "Ny agent",
+    "recentChats": "Seneste chats",
+    "recentRuns": "Seneste kørsler",
+    "emptyChats": "Ingen samtaler endnu",
+    "emptyChatsSub": "Start en chat med en af dit arbejdsområdes agenter.",
+    "emptyRuns": "Ingen agentkørsler endnu",
+    "emptyRunsSub": "Aktivér en agent og kør den, eller vent på, at en hændelse udløser den."
+  },
+  "agents": {
+    "title": "Agenter",
+    "searchPlaceholder": "Søg agenter",
+    "createButton": "Ny agent",
+    "emptyTitle": "Ingen agenter endnu",
+    "emptySub": "Opret en agent for arbejdsområdet med instruktioner og tilladelser.",
+    "noResultsTitle": "Ingen matchende agenter",
+    "untitled": "Agent uden navn",
+    "readyPreview": "Klar til chat",
+    "lastRun": "Sidste kørsel {time}",
+    "runs": {
+      "one": "{count} kørsel",
+      "other": "{count} kørsler"
+    }
+  },
+  "agentDetail": {
+    "title": "Agent",
+    "name": "Navn",
+    "namePlaceholder": "Lead-assistent",
+    "description": "Beskrivelse",
+    "descriptionPlaceholder": "Hvad denne agent gør",
+    "instructions": "Instruktioner",
+    "instructionsPlaceholder": "Når en ny kontakt oprettes, vis de seneste personer…",
+    "permissions": "Tilladelser",
+    "permissionsHint": "Værktøjer låses op, når den tilsvarende tilladelse er givet.",
+    "tools": "Oplåste værktøjer",
+    "noTools": "Ingen værktøjer er oplåst endnu. Giv tilladelser ovenfor.",
+    "runs": "Seneste kørsler",
+    "noRuns": "Ingen kørsler endnu",
+    "save": "Gem",
+    "saved": "Gemt",
+    "readOnly": "Kun agentens ejer eller en administrator for arbejdsområdet kan ændre den.",
+    "delete": "Slet agent",
+    "deleteConfirm": "Slet denne agent? Eksisterende kørselshistorik bevares.",
+    "runNow": "Kør nu",
+    "runPromptPlaceholder": "Valgfri besked til denne kørsel",
+    "runFailed": "Kørsel mislykkedes",
+    "runSucceeded": "Kørsel afsluttet",
+    "eventSubscriptions": "Hændelsesabonnementer",
+    "chat": "Chat med denne agent"
+  },
+  "agentNew": {
+    "title": "Ny agent",
+    "create": "Opret"
+  },
+  "chat": {
+    "title": "Chat",
+    "newTitle": "Ny chat",
+    "pickAgent": "Hvem skal svare?",
+    "yourAgents": "Dine agenter",
+    "needsCredits": "Chats kræver kreditter, og dit arbejdsområde har ingen tilbage. Påfyld for at starte en chat.",
+    "composerNoCredits": "Ingen kreditter tilbage",
+    "composerPlaceholder": "Spørg om hvad som helst…",
+    "empty": "Send en besked for at starte",
+    "creditsEmpty": "Dit arbejdsområde er løbet tør for AI-kreditter. Påfyld på nettet for at blive ved med at chatte.",
+    "aiUnavailable": "AI er ikke tilgængelig på denne server lige nu.",
+    "topUp": "Se kreditter"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Diagram",
+      "stats": "Tal",
+      "table": "Tabel",
+      "records": "Poster"
+    },
+    "expand": "Udvid",
+    "share": "Del data",
+    "other": "Andet",
+    "showAllRows": {
+      "one": "Vis {count} række",
+      "other": "Vis alle {count} rækker"
+    },
+    "askPrompt": "Fortæl mig mere om “{label}” i “{title}”.",
+    "askPromptValue": "Fortæl mig mere om “{label}” ({value}) i “{title}”.",
+    "csv": {
+      "label": "Tekst",
+      "value": "Værdi",
+      "change": "Ændring (%)",
+      "type": "Type",
+      "status": "Status",
+      "details": "Detaljer",
+      "id": "Id"
+    }
+  },
+  "activity": {
+    "title": "Aktivitet",
+    "emptyTitle": "Intet endnu",
+    "emptySub": "Agentkørsler og svar vises her.",
+    "triggerManual": "Manuel",
+    "triggerEvent": "Hændelse",
+    "triggerChat": "Chat",
+    "triggerRoutine": "Rutine"
+  },
+  "more": {
+    "title": "Mere",
+    "workspace": "Arbejdsområde",
+    "credits": "Kredit",
+    "creditsSub": "Saldo og forbrug",
+    "settings": "Indstillinger",
+    "settingsSub": "Udseende, notifikationer, log ud"
+  },
+  "credits": {
+    "title": "Kredit",
+    "balance": "Saldo",
+    "remaining": {
+      "one": "{count} tilbage",
+      "other": "{count} tilbage"
+    },
+    "allocation": "Månedlig tildeling",
+    "used": "{percent}% brugt i denne periode",
+    "exhausted": "Dette arbejdsområde er løbet tør for AI-kreditter.",
+    "low": "Kreditterne løber tør.",
+    "topUpWeb": "Påfyld på nettet",
+    "topUpHint": "Køb kreditter på nettet – køb i appen er endnu ikke tilgængeligt.",
+    "resets": "Nulstilles om",
+    "daysRemaining": {
+      "one": "{count} dag",
+      "other": "{count} dage"
+    }
+  },
+  "settings": {
+    "title": "Indstillinger"
+  },
+  "notifications": {
+    "channel": "Agentkørsler og svar"
+  }
+}

@@ -1,0 +1,426 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "İngilizce",
+    "nl": "Nederlands",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Français",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Español",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Yükleniyor…",
+    "tryAgain": "Tekrar dene",
+    "cancel": "İptal",
+    "save": "Kaydet",
+    "saving": "Kaydediliyor…",
+    "delete": "Sil",
+    "edit": "Düzenle",
+    "close": "Kapat",
+    "copy": "Kopyala",
+    "done": "Bitti",
+    "add": "Ekle",
+    "back": "Geri",
+    "on": "Açık",
+    "off": "Kapalı",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Parolalar",
+    "vaults": "Kasalar",
+    "generator": "Oluşturucu",
+    "settings": "Ayarlar"
+  },
+  "auth": {
+    "subtitle": "Ekibinizin şifreleri, telefonunuzda",
+    "signInTitle": "WeldPass'e giriş yapın"
+  },
+  "noWorkspace": {
+    "title": "Henüz çalışma alanı yok",
+    "description": "Hesabınız bir WeldSuite çalışma alanında değil. Webde bir tane oluşturun veya davet isteyin, sonra tekrar kontrol edin.",
+    "create": "Çalışma alanı oluşturun",
+    "check": "Yeniden kontrol et",
+    "signOut": "Oturumu kapat"
+  },
+  "lock": {
+    "title": "WeldPass kilitli",
+    "description": "Kasalarınızı görmek için kilidi açın.",
+    "unlock": "Kilidi aç",
+    "prompt": "WeldPass kilidini aç",
+    "revealPrompt": "Bu öğeyi göster",
+    "copyPrompt": "WeldPass'ten kopyala",
+    "editPrompt": "Bu öğeyi düzenle",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "parmak izi",
+    "biometrics": "biyometri",
+    "noScreenLockTitle": "Ekran kilidi ayarlayın",
+    "noScreenLockDescription": "WeldPass şifrelerinizi telefonunuzun ekran kilidinin arkasında tutar. Ayarlar'dan bir şifre, PIN ya da desen belirleyip geri dönün.",
+    "openSettings": "Ayarları aç"
+  },
+  "types": {
+    "login": "Giriş",
+    "note": "Güvenli not",
+    "card": "Kart",
+    "loginPlural": "Giriş bilgileri",
+    "notePlural": "Notlar",
+    "cardPlural": "Kartlar"
+  },
+  "items": {
+    "title": "Parolalar",
+    "search": "Şifrelerde ara",
+    "all": "Tümü",
+    "empty": "Henüz şifre yok",
+    "emptyDescription": "Bir giriş bilgisi, güvenli not ya da kart ekleyin. Paylaşılan bir kasa seçmezseniz kişisel kasanıza kaydedilir.",
+    "noMatches": "Eşleşen sonuç yok",
+    "noMatchesDescription": "Farklı bir arama veya filtre deneyin.",
+    "offlineBanner": "Çevrimdışı · {time} tarihli kopya gösteriliyor",
+    "add": "Kalem ekle",
+    "count": {
+      "one": "{count} öğe",
+      "other": "{count} öğe"
+    },
+    "hasTotp": "2FA kodu var"
+  },
+  "vaults": {
+    "title": "Kasalar",
+    "personal": "Kişisel",
+    "personalDescription": "Bu kasayı yalnızca siz görebilirsiniz.",
+    "shared": "Paylaşıldı",
+    "empty": "Henüz kasa yok",
+    "emptyDescription": "WeldPass kişisel kasanızı kurduğunda burada görünür.",
+    "roles": {
+      "viewer": "Görüntüleyici",
+      "editor": "Düzenleyici",
+      "manager": "Yönetici",
+      "none": "Üye değil"
+    },
+    "members": {
+      "one": "{count} üye",
+      "other": "{count} üye"
+    },
+    "noItems": "Bu kasa boş",
+    "noItemsDescription": "Buraya eklenen öğeler kasadaki herkesle paylaşılır.",
+    "noItemsPersonalDescription": "Buraya eklenen öğeleri yalnızca siz görebilirsiniz.",
+    "readOnly": "Bu kasayı görüntüleyebilirsiniz, değiştiremezsiniz.",
+    "notMember": "Bir çalışma alanı yöneticisi olarak bu kasaya kimin erişebileceğini yönetebilirsiniz, ancak içindeki şifreleri göremezsiniz. Açmak için kendinizi üye olarak ekleyin.",
+    "notMemberTitle": "Bu kasanın üyesi değilsiniz"
+  },
+  "item": {
+    "username": "Kullanıcı adı",
+    "password": "Parola",
+    "website": "Web sitesi",
+    "openWebsite": "Web sitesini aç",
+    "totp": "2FA kodu",
+    "totpExpires": {
+      "one": "{count} sn kaldı",
+      "other": "{count} sn kaldı"
+    },
+    "totpOffline": "Bağlantı gerekiyor",
+    "notes": "Notlar",
+    "content": "Not",
+    "cardholder": "Kart sahibi",
+    "number": "Kart numarası",
+    "expiry": "Son kullanma",
+    "cvc": "Güvenlik kodu",
+    "apps": "Android uygulamaları",
+    "vault": "Kasa",
+    "show": "Göster",
+    "hide": "Gizle",
+    "hidden": "Gizli",
+    "copied": "{field} kopyalandı",
+    "copiedSecret": "{field} kopyalandı. Pano 30 saniye içinde temizlenir.",
+    "deleteTitle": "“{title}” silinsin mi?",
+    "deleteMessage": "Bu, öğeyi bu kasada görebilen herkes için kaldırır. Bu işlem geri alınamaz.",
+    "deletePersonalMessage": "Bu, öğeyi kişisel kasanızdan kaldırır. Bu geri alınamaz.",
+    "deleted": "Öğe silindi",
+    "notFound": "Bu öğe artık yok",
+    "totpExpired": "Kodun süresi doldu.",
+    "totpFailed": "Kod üretilemedi.",
+    "showCode": "Kodu göster",
+    "copyCode": "Kodu kopyala",
+    "copyUsername": "Kullanıcı adını kopyala",
+    "copyPassword": "Şifreyi kopyala",
+    "copyNumber": "Kart numarasını kopyala",
+    "copyCvc": "Güvenlik kodunu kopyala",
+    "updatedMeta": "{time} tarihinde güncellendi · v{version}",
+    "auditNote": "Bir gizli bilginin gösterilmesi veya kopyalanması kasa etkinliğine kaydedilir."
+  },
+  "form": {
+    "editTitle": "“{title}” düzenle",
+    "type": "Tür",
+    "vault": "Kasa",
+    "title": "Başlık",
+    "titleRequired": "Bir başlık girin.",
+    "url": "Web sitesi",
+    "urlPlaceholder": "https://example.com",
+    "username": "Kullanıcı adı",
+    "password": "Parola",
+    "generate": "Oluştur",
+    "totp": "2FA kodu",
+    "totpHelp": "Sitenin kurulum anahtarını (base32) veya otpauth:// bağlantısını yapıştırın.",
+    "notes": "Notlar",
+    "content": "Not",
+    "cardholder": "Kart sahibi",
+    "number": "Kart numarası",
+    "expiry": "Son kullanma",
+    "cvc": "Güvenlik kodu",
+    "apps": "Android uygulamaları",
+    "appsHelp": "Paket adları, her satıra bir tane (örn. com.example.app). Android telefonunuz bu giriş bilgisini bu uygulamalarda sunar.",
+    "appsInvalid": "Geçerli bir Android paket adı değil: {apps}",
+    "noWritableVault": "Hiçbir kasaya öğe ekleyemezsiniz.",
+    "saved": "Öğe kaydedildi",
+    "created": "Öğe eklendi",
+    "fromAutofill": "Az önce kullandığınız giriş bilgisini kaydedin",
+    "addTitle": "Kalem ekle",
+    "addDescription": "Neyin saklanacağını ve nerede tutulacağını seçin.",
+    "editDescription": "Kaydetmek öğeyi değiştirir ve önceki sürümü geçmişinde tutar.",
+    "typeLocked": "Öğe oluşturulduktan sonra tür değiştirilemez.",
+    "sharedVaultHint": "Bu kasadaki herkes bu öğeyi görebilecek.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "AA/YY"
+  },
+  "customFields": {
+    "title": "Özel alanlar",
+    "add": "Alan ekle",
+    "label": "Etiket",
+    "labelPlaceholder": "Alan adı",
+    "labelRequired": "Bir etiket girin.",
+    "value": "Değer",
+    "kind": "Tür",
+    "remove": "Alanı kaldır",
+    "moveUp": "Yukarı taşı",
+    "moveDown": "Aşağı taşı",
+    "dateInvalid": "YYYY-AA-GG biçimini kullanın.",
+    "datePlaceholder": "YYYY-MM-DD",
+    "limit": "Bir öğede en fazla 50 özel alan olabilir.",
+    "copy": "{field} kopyala",
+    "openLink": "Bağlantıyı aç",
+    "sendEmail": "E-posta gönder",
+    "call": "Ara",
+    "revealHint": "Özel alanlarını görmek için öğeyi gösterin.",
+    "kinds": {
+      "text": "Metin",
+      "multiline": "Çok satırlı metin",
+      "hidden": "Gizli",
+      "url": "Bağlantı",
+      "email": "E-posta",
+      "phone": "Telefon",
+      "date": "Tarih"
+    }
+  },
+  "templates": {
+    "startFrom": "Şablon",
+    "blank": "Şablon yok",
+    "builtIn": "Yerleşik",
+    "workspace": "Çalışma alanınız",
+    "switchHint": "Değiştirmek, doldurduğunuz alanları korur."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Sunucu",
+      "fields": {
+        "hostname": "Ana bilgisayar adı",
+        "port": "Bağlantı noktası",
+        "admin_url": "Yönetici URL'si"
+      }
+    },
+    "database": {
+      "name": "Veritabanı",
+      "fields": {
+        "host": "Ev sahibi",
+        "port": "Bağlantı noktası",
+        "database": "Veritabanı",
+        "connection_string": "Bağlantı dizesi"
+      }
+    },
+    "api_key": {
+      "name": "API anahtarı",
+      "fields": {
+        "key_id": "Anahtar kimliği",
+        "secret": "Gizli bilgi",
+        "endpoint": "Uç nokta",
+        "expires": "Sona erer"
+      }
+    },
+    "ssh_key": {
+      "name": "SSH anahtarı",
+      "fields": {
+        "public_key": "Ortak anahtar",
+        "private_key": "Özel anahtar",
+        "passphrase": "Parola",
+        "fingerprint": "Parmak izi"
+      }
+    },
+    "wifi": {
+      "name": "Wi-Fi ağı",
+      "fields": {
+        "network_name": "Ağ adı",
+        "password": "Parola",
+        "security": "Güvenlik"
+      }
+    },
+    "software_licence": {
+      "name": "Yazılım lisansı",
+      "fields": {
+        "licence_key": "Lisans anahtarı",
+        "licensed_to": "Lisans sahibi",
+        "email": "E-posta",
+        "purchased": "Satın alındı",
+        "expires": "Sona erer"
+      }
+    },
+    "bank_account": {
+      "name": "Banka hesabı",
+      "fields": {
+        "account_holder": "Hesap sahibi",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Banka"
+      }
+    },
+    "identity_document": {
+      "name": "Kimlik belgesi",
+      "fields": {
+        "document_number": "Belge numarası",
+        "full_name": "Ad soyad",
+        "date_of_birth": "Doğum tarihi",
+        "issued": "Düzenlenme tarihi",
+        "expires": "Sona erer",
+        "country": "Ülke"
+      }
+    },
+    "card_pin": {
+      "name": "PIN'li kart",
+      "fields": {
+        "pin": "PIN",
+        "billing_address": "Fatura adresi"
+      }
+    }
+  },
+  "generator": {
+    "title": "Oluşturucu",
+    "length": "Uzunluk: {count}",
+    "uppercase": "Büyük harf",
+    "digits": "Basamak",
+    "symbols": "Simgeler",
+    "regenerate": "Başka birini üret",
+    "copy": "Şifreyi kopyala",
+    "use": "Bu şifreyi kullan",
+    "hint": "Karıştırılabilecek karakterler (l, 1, I, O, 0) çıkarılır; böylece ekrandan okunabilir ya da yazılabilir."
+  },
+  "strength": {
+    "weak": "Zayıf",
+    "fair": "Orta",
+    "strong": "Güçlü"
+  },
+  "health": {
+    "title": "Parola sağlığı",
+    "weak": "Zayıf",
+    "reused": "Yeniden kullanılan",
+    "old": "Eski",
+    "fixHint": "En zayıf önce. Şifreyi değiştirmek için bir girişi açın.",
+    "reusedOn": {
+      "one": "{count} giriş bilgisinde yeniden kullanılmış",
+      "other": "{count} giriş bilgisinde yeniden kullanılmış"
+    },
+    "attentionTitle": "Dikkat gerektiriyor",
+    "allHealthy": "Tüm şifreler sağlıklı görünüyor.",
+    "emptyDescription": "Şifreli girişler ekleyin, burada kontrol edilecekler."
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "offline": "Çevrimdışı kopya",
+    "offlineFooter": "Bağlantı olmadan WeldPass çalışsın diye açabildiğiniz kasaların şifreli bir kopyası. Değişiklikler bağlantı gerektirir.",
+    "offlineReady": "Bu telefonda · {time} senkronize edildi",
+    "offlineSyncing": "Bu telefonda · senkronize ediliyor…",
+    "offlineLocked": "WeldPass kilidi açıldığında açılır",
+    "offlineUnavailable": "Bu telefonda Face ID, Touch ID ya da parmak izi kurulu olmalı.",
+    "offlineDisabled": "Çalışma alanınız çevrimdışı kopyaları kapattı.",
+    "offlineRevoked": "Bu telefondaki kopya kaldırıldı. Burada kopya tutmak için yeniden açın.",
+    "offlineOff": "Bu sunucu çevrimdışı kopya tutmaz.",
+    "offlineNoConnection": "Çevrimdışısınız · {time} tarihli kopya",
+    "syncNow": "Şimdi senkronize et",
+    "turnOnAgain": "Yeniden aç",
+    "devices": "Kopyası olan telefonlar",
+    "thisPhone": "Bu telefon",
+    "removeDevice": "Kaldır",
+    "removeDeviceTitle": "“{name}” kaldırılsın mı?",
+    "removeDeviceMessage": "Bir sonraki bağlantıda çevrimdışı kopyası silinir.",
+    "removed": "Çıkarılan",
+    "lastSync": "{time} tarihinde senkronize edildi",
+    "neverSynced": "Hiç eşitlenmedi",
+    "autofill": "Otomatik doldurma",
+    "autofillOn": "WeldPass, uygulamalarda ve web sitelerinde şifreleri doldurur.",
+    "autofillOff": "Uygulamalarda ve web sitelerinde şifreleri doldurmak için telefonun otomatik doldurma ayarlarında WeldPass'i açın.",
+    "autofillNeedsCopy": "Otomatik doldurma çevrimdışı kopyayı kullanır, bu yüzden bu telefonda bir kopya olmalı.",
+    "autofillTurnOn": "Aç",
+    "security": "Güvenlik",
+    "lock": "{method} ile kilitle",
+    "lockAlwaysOn": "Her zaman açık. WeldPass arka planda bir dakika sonra yeniden sorar ve bir şifreyi göstermeden ya da kopyalamadan önce de sorar.",
+    "health": "Parola sağlığı",
+    "workspace": "Çalışma alanı",
+    "switchWorkspace": "Çalışma alanı değiştir",
+    "server": "Sunucu",
+    "appearance": "Görünüm",
+    "system": "Sistem",
+    "light": "Açık",
+    "dark": "Koyu",
+    "language": "Dil",
+    "account": "Hesap",
+    "signOut": "Oturumu kapat",
+    "signOutTitle": "WeldPass oturumu kapatılsın mı?",
+    "signOutMessage": "Kasalarınızı bu telefonda görmek için yeniden giriş yapmanız gerekir.",
+    "version": "Sürüm {version}"
+  },
+  "errors": {
+    "generic": "Bir şeyler ters gitti. Tekrar deneyin.",
+    "offline": "Çevrimdışısınız. İnternete bağlanıp tekrar deneyin.",
+    "forbidden": "Bunu yapmaya yetkiniz yok. Kasanın yöneticisine sorun.",
+    "viewerOnly": "Bu kasayı görüntüleyebilirsiniz, değiştiremezsiniz.",
+    "notFound": "Bu öğe ya da kasa artık yok.",
+    "crypto": "WeldPass bu sunucuda şu anda kasaları açamıyor. Yöneticinizden WeldPass anahtarını kontrol etmesini isteyin.",
+    "loadFailed": "Kasalarınız yüklenemedi."
+  },
+  "autofill": {
+    "fillWith": "WeldPass ile doldur",
+    "unlockReason": "Doldurmak için WeldPass'in kilidini açın",
+    "choose": "Giriş bilgisi seçin",
+    "empty": "WeldPass'te giriş bilgisi yok.",
+    "noCopy": "WeldPass'i açıp bir kez kilidini açın, ardından buradan doldurabilir."
+  }
+}

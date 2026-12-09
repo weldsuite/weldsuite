@@ -1,0 +1,212 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Videomöten på språng"
+  },
+  "tabs": {
+    "upcoming": "Kommande",
+    "history": "Historik",
+    "people": "Personer",
+    "settings": "Inställningar"
+  },
+  "upcoming": {
+    "title": "Kommande",
+    "liveNow": "Live nu",
+    "today": "Idag",
+    "tomorrow": "Imorgon",
+    "later": "Senare",
+    "noDate": "Inte schemalagd",
+    "empty": "Inga kommande möten",
+    "emptyDescription": "Starta ett möte nu eller schemalägg ett till senare.",
+    "newMeeting": "Nytt möte",
+    "joinWithCode": "Gå med med en kod"
+  },
+  "history": {
+    "title": "Historik",
+    "searchPlaceholder": "Sök möten",
+    "searchClear": "Rensa sökningen",
+    "empty": "Inga tidigare möten",
+    "emptyDescription": "Möten som är slutförda visas här.",
+    "noResults": "Inga möten matchar din sökning",
+    "participants": {
+      "one": "{count} person",
+      "other": "{count} personer"
+    }
+  },
+  "people": {
+    "title": "Personer",
+    "searchPlaceholder": "Sök personer",
+    "empty": "Inga kontakter ännu",
+    "emptyDescription": "Din arbetsytas kontakter visas här.",
+    "noResults": "Ingen matchar din sökning",
+    "meetings": "Möten",
+    "noMeetings": "Inga möten med den här personen ännu",
+    "email": "E-post",
+    "phone": "Telefon",
+    "meetNow": "Träffas nu",
+    "meetNowHint": "Startar ett möte och skickar länken till dem via e-post.",
+    "meetingWith": "Möte med {name}"
+  },
+  "list": {
+    "loadMoreError": "Det gick inte att läsa in fler.",
+    "untitled": "Namnlöst möte"
+  },
+  "status": {
+    "scheduled": "Schemalagd",
+    "inProgress": "Live",
+    "completed": "Slutförd",
+    "cancelled": "Avbruten",
+    "failed": "Misslyckad"
+  },
+  "meeting": {
+    "title": "Möte",
+    "join": "Gå med i mötet",
+    "start": "Starta möte",
+    "notScheduled": "Inte schemalagd",
+    "organizer": "Arrangör",
+    "you": "Du",
+    "joinCode": "Anslutningskod",
+    "copyCode": "Kopiera kod",
+    "codeCopied": "Koden kopierad",
+    "copyLink": "Kopiera länk",
+    "linkCopied": "Länken kopierades",
+    "share": "Dela inbjudan",
+    "shareText": "Gå med i mitt WeldMeet-möte \"{title}\": {link}",
+    "attendees": "Personer",
+    "noAttendees": "Hittills bara du",
+    "invite": "Bjud in personer",
+    "inviteHint": "De får ett e-postmeddelande med länken.",
+    "inviteEmail": "E-postadress",
+    "inviteSend": "Skicka inbjudan",
+    "invited": "Inbjudan skickad",
+    "invalidEmail": "Ange en giltig e-postadress",
+    "rename": "Byt namn",
+    "renameTitle": "Byt namn på mötet",
+    "renamed": "Mötet döptes om",
+    "nameLabel": "Namn",
+    "waitingRoom": "Väntrum",
+    "waitingRoomHint": "Gäster från länken väntar tills du släpper in dem.",
+    "cancel": "Avboka möte",
+    "cancelTitle": "Avboka det här mötet?",
+    "cancelMessage": "Alla inbjudna ser det som avbokat. Det går inte att ångra.",
+    "cancelKeep": "Behåll den",
+    "cancelled": "Mötet avbokades",
+    "chatHistory": "Chatt",
+    "noChat": "Ingen skrev i chatten.",
+    "loadError": "Det gick inte att läsa in mötet",
+    "actionFailed": "Det fungerade inte. Försök igen.",
+    "durationMinutes": "{minutes} min",
+    "durationHours": "{hours} t {minutes} min"
+  },
+  "recording": {
+    "title": "Inspelning",
+    "recording": "Spelar in nu",
+    "processing": "Bearbetar inspelningen…",
+    "failed": "Inspelningen misslyckades",
+    "play": "Titta på inspelningen",
+    "listen": "Lyssna"
+  },
+  "transcript": {
+    "title": "Transkription",
+    "summary": "Sammanfattning",
+    "processing": "Transkriptet skapas…",
+    "failed": "Transkriptet kunde inte skapas",
+    "empty": "Ingenting sades.",
+    "show": "Visa transkript",
+    "speaker": "Högtalare"
+  },
+  "newMeeting": {
+    "title": "Nytt möte",
+    "startNow": "Starta ett möte nu",
+    "startNowHint": "Få en kod att dela och gå rakt in.",
+    "schedule": "Schemalägg till senare",
+    "nameLabel": "Namn",
+    "description": "Beskrivning",
+    "date": "Datum",
+    "start": "Startar",
+    "duration": "Varaktighet",
+    "minutes": "{minutes} minuter",
+    "audioOnly": "Endast ljud",
+    "waitingRoom": "Väntrum",
+    "create": "Schema",
+    "nameRequired": "Ge mötet ett namn",
+    "created": "Mötet schemalagt",
+    "failed": "Det gick inte att skapa mötet",
+    "joinTitle": "Gå med i ett möte",
+    "joinHint": "Ange en kod som wm-abc-def-ghi, eller klistra in en möteslänk.",
+    "joinPlaceholder": "Kod eller länk",
+    "join": "Anslut"
+  },
+  "join": {
+    "title": "Gå med i ett möte",
+    "looking": "Hittar mötet…",
+    "invalid": "Det där är inte en mötes kod eller länk",
+    "notFound": "Inget möte har den koden",
+    "otherWorkspace": "Den här länken är för en annan arbetsyta. Byt till den i Inställningar först."
+  },
+  "room": {
+    "connecting": "Ansluter…",
+    "reconnecting": "Ansluter igen…",
+    "waitingForHost": "Väntar på värden",
+    "waitingForHostHint": "Mötet startar när arrangören ansluter.",
+    "locked": "Det här mötet är låst",
+    "unjoinable": "Mötena på den här servern kan inte anslutas till från appen.",
+    "failed": "Det gick inte att ansluta till mötet",
+    "ended": "Mötet har avslutats",
+    "leave": "Lämna",
+    "leaveMeeting": "Lämna mötet",
+    "backToMeeting": "Tillbaka till mötet",
+    "minimize": "Tillbaka till appen (mötet fortsätter)",
+    "endForAll": "Avsluta mötet för alla",
+    "endTitle": "Lämna mötet?",
+    "endMessage": "Låt det fortsätta för de andra, eller avsluta det för alla.",
+    "mute": "Tysta",
+    "unmute": "Ljud på",
+    "cameraOff": "Stäng av kameran",
+    "cameraOn": "Sätt på kameran",
+    "flipCamera": "Byt kamera",
+    "audioRoute": "Ljudutgång",
+    "speaker": "Högtalare",
+    "earpiece": "Telefon",
+    "headset": "Hörlurar",
+    "bluetooth": "Bluetooth",
+    "people": "Personer",
+    "chat": "Chatt",
+    "you": "Du",
+    "host": "Värd",
+    "muted": "Dämpad",
+    "sharing": "{name} delar sin skärm",
+    "alone": "Du är ensam här",
+    "aloneHint": "Dela koden {code} för att bjuda in andra.",
+    "micDenied": "WeldMeet kan inte använda mikrofonen. Sätt på den i Inställningar för att bli hörd.",
+    "cameraDenied": "WeldMeet kan inte använda kameran. Sätt på den i Inställningar.",
+    "waiting": {
+      "one": "{count} väntar på att gå med",
+      "other": "{count} väntar på att gå med"
+    }
+  },
+  "chat": {
+    "title": "Chatt",
+    "empty": "Inga meddelanden än",
+    "placeholder": "Skriv till alla",
+    "send": "Skicka",
+    "failed": "Det gick inte att skicka meddelandet"
+  },
+  "waitlist": {
+    "title": "Väntrum",
+    "admit": "Släpp in",
+    "deny": "Neka",
+    "empty": "Ingen väntar"
+  },
+  "settings": {
+    "title": "Inställningar"
+  },
+  "notifications": {
+    "channel": "Möten"
+  },
+  "service": {
+    "channel": "Pågående möte",
+    "title": "I ett möte",
+    "text": "Tryck för att gå tillbaka till {title}"
+  }
+}
