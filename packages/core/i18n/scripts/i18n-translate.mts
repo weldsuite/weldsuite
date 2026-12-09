@@ -109,8 +109,16 @@ const PLACEHOLDER = /\{\{[^{}]*\}\}|\{[^{}\s]*\}|\$\{[^}]*\}|<\/?[A-Za-z][^<>]*>
 const BRAND = /\bWeld[A-Z][A-Za-z]*|\bWeldSuite\b/g;
 const URL_LIKE = /https?:\/\/[^\s)"'>]+/g;
 
+/**
+ * The text with its placeholders, URLs and brand names blanked out, for counting what is left to translate.
+ * They become spaces, not nothing, so the pieces around one never join into something else (a tag, a word).
+ */
+function withoutKept(text: string): string {
+  return text.replace(PLACEHOLDER, ' ').replace(URL_LIKE, ' ').replace(BRAND, ' ');
+}
+
 function hasLetters(text: string): boolean {
-  return /\p{L}/u.test(text.replace(PLACEHOLDER, '').replace(URL_LIKE, '').replace(BRAND, ''));
+  return /\p{L}/u.test(withoutKept(text));
 }
 
 async function readWebSources(): Promise<Array<{ label: string; tree: unknown }>> {
@@ -335,8 +343,7 @@ function letterScript(char: string): 'latin' | 'cyrillic' | 'greek' | 'other' {
 }
 
 function wrongScript(text: string, locale: string): boolean {
-  const stripped = text.replace(PLACEHOLDER, '').replace(URL_LIKE, '').replace(BRAND, '');
-  const letters = stripped.match(/\p{L}/gu) ?? [];
+  const letters = withoutKept(text).match(/\p{L}/gu) ?? [];
   if (letters.length < 6) return false;
   const expected = SCRIPT[locale] ?? 'latin';
   const right = letters.filter((ch) => letterScript(ch) === expected).length;
@@ -380,8 +387,7 @@ function untranslatedProblem(source: string, translation: string, locale: string
   // A text kept as it is (an example value, a name) is Latin in a Cyrillic language: `--accept-identical` allows it.
   if (wrongScript(translation, locale) && !(acceptIdentical && unchanged)) return 'script';
   if (acceptIdentical || !unchanged || source.split(/\s+/).length < 4) return null;
-  const plain = source.replace(PLACEHOLDER, '').replace(URL_LIKE, '').replace(BRAND, '');
-  return /[a-z]/.test(plain) ? 'identical' : null;
+  return /[a-z]/.test(withoutKept(source)) ? 'identical' : null;
 }
 
 /** Why a translation is not acceptable, or `null`. */
