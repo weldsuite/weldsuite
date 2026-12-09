@@ -98,7 +98,7 @@ export function pluralCategoriesFor(intlLocale: string): PluralCategory[] {
 // ─────────────────────────────────────────────────────────────────────────
 
 function escapeValue(text: string): string {
-  return text.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n');
+  return text.replaceAll('\\', String.raw`\\`).replace(/\r?\n/g, String.raw`\n`);
 }
 
 function unescapeValue(text: string): string {
@@ -187,8 +187,12 @@ export interface Units {
   plurals: Map<string, Partial<Record<PluralCategory, string>>>;
 }
 
+function emptyUnits(): Units {
+  return { strings: new Set(), plurals: new Map() };
+}
+
 /** Collects the strings and plural groups of `tree` into `into`. */
-export function collectUnits(tree: unknown, into: Units = { strings: new Set(), plurals: new Map() }): Units {
+export function collectUnits(tree: unknown, into: Units = emptyUnits()): Units {
   const walk = (node: unknown): void => {
     if (typeof node === 'string') into.strings.add(node);
     else if (Array.isArray(node)) node.forEach(walk);

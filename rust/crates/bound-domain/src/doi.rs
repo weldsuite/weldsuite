@@ -219,7 +219,7 @@ mod tests {
         assert_eq!(words(Some("FR")).subject, "Confirmez votre inscription");
         assert_eq!(words(Some("es_ES")).subject, "Confirma tu suscripción");
         assert_eq!(
-            words(Some("de")).subject,
+            words(Some("ja")).subject,
             "Please confirm your subscription"
         );
         assert_eq!(words(None).subject, "Please confirm your subscription");

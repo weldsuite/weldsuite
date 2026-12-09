@@ -54,6 +54,10 @@
     "./locales/en/weldsheets-functions": "./src/locales/en/weldsheets-functions.ts",
     "./locales/nl/weldsheets-functions": "./src/locales/nl/weldsheets-functions.ts"
   },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0"
   },
@@ -63,7 +67,9 @@
   "devDependencies": {
     "@weldsuite/typescript-config": "workspace:*",
     "@types/react": "^19.0.0",
+    "@vitest/coverage-v8": "^4.1.12",
     "react": "^19.0.0",
-    "typescript": "^5.7"
+    "typescript": "^5.7",
+    "vitest": "^4.1.12"
   }
 }

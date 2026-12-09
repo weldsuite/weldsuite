@@ -57,6 +57,9 @@ const msgidsFile = path.join(repo, 'rust', 'catalogs', 'i18n', 'error-msgids.jso
 /** Namespaces nobody but WeldSuite staff reads: not translated. */
 const STAFF_ONLY = new Set(['admin.ts']);
 
+/** Orders strings by UTF-16 code unit, as `sort()` does, so file order, hashes and the answers' checks stay as they were. */
+const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : Number(a > b));
+
 type SourceKind = 'web' | 'api' | 'mobile';
 type Forms = Partial<Record<PluralCategory, string>>;
 
@@ -124,7 +127,7 @@ function hasLetters(text: string): boolean {
 async function readWebSources(): Promise<Array<{ label: string; tree: unknown }>> {
   const files = readdirSync(enDir)
     .filter((f) => f.endsWith('.ts') && f !== 'index.ts' && !STAFF_ONLY.has(f))
-    .sort();
+    .sort(byCodeUnit);
   const out: Array<{ label: string; tree: unknown }> = [];
   for (const file of files) {
     const mod = (await import(pathToFileURL(path.join(enDir, file)).href)) as Record<string, unknown>;
@@ -135,7 +138,7 @@ async function readWebSources(): Promise<Array<{ label: string; tree: unknown }>
 
 function readApiSource(): Array<{ label: string; tree: unknown }> {
   const ids = JSON.parse(readFileSync(msgidsFile, 'utf8')) as { exact: string[]; patterns: string[]; entities: string[] };
-  const all = [...new Set([...ids.exact, ...ids.patterns, ...ids.entities])].sort();
+  const all = [...new Set([...ids.exact, ...ids.patterns, ...ids.entities])].sort(byCodeUnit);
   return [{ label: 'api-errors', tree: all }];
 }
 
@@ -148,7 +151,7 @@ function readMobileEnglish(dir: string): Record<string, unknown> {
 
 function readMobileSources(): Array<{ label: string; tree: unknown }> {
   return readdirSync(mobileDir)
-    .sort()
+    .sort(byCodeUnit)
     .filter((dir) => existsSync(path.join(mobileDir, dir, 'en.json')))
     .map((dir) => {
       const tree = readMobileEnglish(dir);
@@ -228,7 +231,8 @@ function isDone(unit: Unit, catalog: Map<string, string>): boolean {
 // Chunk files
 // ─────────────────────────────────────────────────────────────────────────
 
-const escapeField = (text: string): string => text.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/\t/g, '\\t');
+const escapeField = (text: string): string =>
+  text.replaceAll('\\', String.raw`\\`).replace(/\r?\n/g, String.raw`\n`).replaceAll('\t', String.raw`\t`);
 const FIELD_ESCAPES: Record<string, string> = { n: '\n', t: '\t', '\\': '\\' };
 const unescapeField = (text: string): string => text.replace(/\\([nt\\])/g, (_m, ch: string) => FIELD_ESCAPES[ch] ?? ch);
 
@@ -332,7 +336,7 @@ async function prepare(): Promise<void> {
 function tokensOf(text: string): string {
   const found = text.match(PLACEHOLDER) ?? [];
   const marks = [...(text.match(/\*\*/g) ?? []), ...(text.match(/`/g) ?? [])];
-  return [...found, ...marks].sort().join('\u0000');
+  return [...found, ...marks].sort(byCodeUnit).join('\u0000');
 }
 
 function letterScript(char: string): 'latin' | 'cyrillic' | 'greek' | 'other' {
@@ -350,7 +354,7 @@ function wrongScript(text: string, locale: string): boolean {
   return expected === 'latin' ? right / letters.length < 0.85 : right / letters.length < 0.5;
 }
 
-const distinctPlaceholders = (text: string): string => [...new Set(text.match(PLACEHOLDER) ?? [])].sort().join('\u0000');
+const distinctPlaceholders = (text: string): string => [...new Set(text.match(PLACEHOLDER) ?? [])].sort(byCodeUnit).join('\u0000');
 
 /**
  * `placeholders` when the translation does not carry the source's placeholders (and `**` and backticks).
@@ -505,7 +509,7 @@ async function ingest(): Promise<void> {
   };
   let missingFiles = 0;
 
-  for (const file of readdirSync(todoDir).filter((f) => f.endsWith('.json')).sort()) {
+  for (const file of readdirSync(todoDir).filter((f) => f.endsWith('.json')).sort(byCodeUnit)) {
     const answerFile = path.join(outDir, `${file.replace(/\.json$/, '')}.tsv`);
     const manifestFile = path.join(todoDir, file);
     if (!hasFreshAnswer(answerFile, manifestFile)) {
@@ -617,7 +621,9 @@ if (!run) {
   console.error(`Usage: i18n-translate.mts <${Object.keys(commands).join('|')}> [options] (see the header of this file)`);
   process.exit(2);
 }
-run().catch((error: unknown) => {
+try {
+  await run();
+} catch (error: unknown) {
   console.error(error instanceof Error ? error.message : error);
   process.exit(1);
-});
+}
