@@ -7,8 +7,10 @@
 //! `WALLET_RULES` (`weldsuite_core_domain::wallet`):
 //!
 //! - **shadow** (the default until the customer notice): the plan's flat
-//!   `monthly_credits`, added on top of the balance, as always. The grant's
-//!   metadata records what the live rules would have granted and expired.
+//!   `monthly_credits`, added on top of the balance, as always. What the
+//!   live rules would have granted and expired is logged at every grant
+//!   ([`ShadowReport`]), and kept in the grant's metadata when there is a
+//!   grant: a plan whose flat credits are 0 writes no ledger row.
 //! - **live**: `includedTokensPerSeat` × the billed seats where the plan's
 //!   catalogue states it (the flat credits where it doesn't). The plan tokens
 //!   left from the last period expire first, and seats added in a period
@@ -21,7 +23,7 @@ use sea_orm::{
 use serde_json::{Value, json};
 use time::OffsetDateTime;
 use weldsuite_core_domain::plan_catalogue::PlanLimits;
-use weldsuite_core_domain::wallet::{self, PlanGrant, WalletRules, expiring, wallet_rules};
+use weldsuite_core_domain::wallet::{self, PlanGrant, WalletRules, wallet_rules};
 use weldsuite_db::utc_timestamp;
 use weldsuite_kit::generate_id;
 use weldsuite_schema::master::{credit_transactions, workspace_credits};
@@ -81,45 +83,95 @@ impl GrantSize {
     }
 }
 
-/// What the live rules would have done at a shadow grant: the grant per
-/// seat, and the last grant's tokens left unused (estimated from the
-/// consumption since it, within the balance).
+/// What the live rules would have done at a shadow grant (ADR BILL-018).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct ShadowReport {
+    size: GrantSize,
+    /// The tokens used since the wallet's last period began; `None` when
+    /// the wallet starts with this grant.
+    used: Option<i64>,
+}
+
+impl ShadowReport {
+    /// The plan tokens the live rules would expire at this grant: the last
+    /// period's grant (taken as this one's) less what was used since, as
+    /// usage spends plan tokens first. Nothing when the wallet is new.
+    fn would_expire(self) -> i64 {
+        self.used
+            .map_or(0, |used| (self.size.live() - used.max(0)).max(0))
+    }
+
+    /// The report kept in the grant's ledger metadata.
+    fn json(self) -> Value {
+        json!({
+            "rules": "shadow",
+            "liveGrant": self.size.live(),
+            "includedTokensPerSeat": self.size.per_seat,
+            "seats": self.size.seats,
+            "flatGrant": self.size.flat,
+            "usedLastPeriod": self.used,
+            "wouldExpire": self.would_expire(),
+        })
+    }
+
+    /// Logs the report: the only record of it when the flat grant is 0 and
+    /// no ledger row is written, which on the EU plans is every grant.
+    fn log(self, workspace_id: &str, anchor: OffsetDateTime) {
+        tracing::info!(
+            workspace = workspace_id,
+            period_start = %iso(anchor),
+            live_grant = self.size.live(),
+            per_seat = ?self.size.per_seat,
+            seats = self.size.seats,
+            flat_grant = self.size.flat,
+            used_last_period = ?self.used,
+            would_expire = self.would_expire(),
+            "billing: wallet rules shadow grant"
+        );
+    }
+}
+
+/// The tokens a workspace's usage took since `since`.
+async fn used_since(
+    tx: &impl ConnectionTrait,
+    workspace_id: &str,
+    since: OffsetDateTime,
+) -> Result<i64, DbErr> {
+    let spent: Option<Option<i64>> = credit_transactions::Entity::find()
+        .select_only()
+        .expr(Func::sum(Expr::col(credit_transactions::Column::Amount)))
+        .filter(credit_transactions::Column::WorkspaceId.eq(workspace_id))
+        .filter(credit_transactions::Column::Type.eq("consumption"))
+        .filter(credit_transactions::Column::CreatedAt.gte(since))
+        .into_tuple()
+        .one(tx)
+        .await?;
+    Ok(-spent.flatten().unwrap_or(0))
+}
+
+/// The shadow report for a grant at `anchor`, read before the wallet moves
+/// to the new period: `None` when its period already starts there (this
+/// period was granted before).
 async fn shadow_report(
     tx: &impl ConnectionTrait,
     workspace_id: &str,
     size: GrantSize,
-) -> Result<Value, DbErr> {
+    anchor: OffsetDateTime,
+) -> Result<Option<ShadowReport>, DbErr> {
     use workspace_credits::Column as W;
-    let wallet: Option<(i32, i32, Option<OffsetDateTime>)> = workspace_credits::Entity::find()
+    let period_start: Option<OffsetDateTime> = workspace_credits::Entity::find()
         .select_only()
-        .columns([W::CurrentBalance, W::MonthlyAllocation, W::LastResetAt])
+        .column(W::PeriodStart)
         .filter(W::WorkspaceId.eq(workspace_id))
         .into_tuple()
         .one(tx)
         .await?;
-    let would_expire = match wallet {
-        Some((balance, allocation, Some(since))) if allocation > 0 => {
-            let spent: Option<Option<i64>> = credit_transactions::Entity::find()
-                .select_only()
-                .expr(Func::sum(Expr::col(credit_transactions::Column::Amount)))
-                .filter(credit_transactions::Column::WorkspaceId.eq(workspace_id))
-                .filter(credit_transactions::Column::Type.eq("consumption"))
-                .filter(credit_transactions::Column::CreatedAt.gte(since))
-                .into_tuple()
-                .one(tx)
-                .await?;
-            let used = -spent.flatten().unwrap_or(0);
-            expiring(i64::from(balance), (i64::from(allocation) - used).max(0))
-        }
-        _ => 0,
+    let used = match period_start {
+        Some(since) if since >= instant(anchor) => return Ok(None),
+        Some(since) => Some(used_since(tx, workspace_id, since).await?),
+        None => None,
     };
-    Ok(json!({
-        "rules": "shadow",
-        "liveGrant": size.live(),
-        "includedTokensPerSeat": size.per_seat,
-        "seats": size.seats,
-        "wouldExpire": would_expire,
-    }))
+    Ok(Some(ShadowReport { size, used }))
 }
 
 /// Points the wallet's allocation at the period's grant and grants it for
@@ -134,6 +186,13 @@ pub(crate) async fn grant_monthly(
 ) -> Result<i64, DbErr> {
     use workspace_credits::Column as W;
     let rules = wallet_rules();
+    let shadow = match rules {
+        WalletRules::Shadow => shadow_report(tx, workspace_id, size, anchor).await?,
+        WalletRules::Live => None,
+    };
+    if let Some(report) = shadow {
+        report.log(workspace_id, anchor);
+    }
     workspace_credits::Entity::insert(workspace_credits::ActiveModel {
         id: Set(generate_id("wcr")),
         workspace_id: Set(workspace_id.to_owned()),
@@ -151,10 +210,6 @@ pub(crate) async fn grant_monthly(
     .on_conflict(OnConflict::new().do_nothing().to_owned())
     .exec_without_returning(tx)
     .await?;
-    let shadow = match rules {
-        WalletRules::Shadow => Some(shadow_report(tx, workspace_id, size).await?),
-        WalletRules::Live => None,
-    };
     let credits = i32::try_from(size.tokens(rules)).unwrap_or(i32::MAX);
     workspace_credits::Entity::update_many()
         .col_expr(W::PlanCredits, Expr::value(credits))
@@ -211,7 +266,7 @@ pub(crate) async fn grant_monthly(
         workspace_id,
         credits,
         grant_key(workspace_id, anchor),
-        metadata(shadow),
+        metadata(shadow.map(ShadowReport::json)),
     )
     .await
 }
@@ -268,8 +323,8 @@ async fn add_flat_grant(
 
 /// Under live rules, the plan tokens a change within a period adds (more
 /// seats, a dearer plan): the difference in the period's grant, prorated to
-/// what is left of the period (ADR BILL-018), once per change. The tokens
-/// granted.
+/// what is left of the period (ADR BILL-018), once per change. Under shadow
+/// rules they are only logged. The tokens granted.
 pub(crate) async fn grant_for_change(
     tx: &impl ConnectionTrait,
     workspace_id: &str,
@@ -278,12 +333,21 @@ pub(crate) async fn grant_for_change(
     period: (OffsetDateTime, OffsetDateTime),
     now: OffsetDateTime,
 ) -> Result<i64, DbErr> {
-    if wallet_rules() != WalletRules::Live {
-        return Ok(0);
-    }
     let (start, end) = period;
     let tokens = prorate(to.live() - from.live(), start, end, now);
     if tokens <= 0 {
+        return Ok(0);
+    }
+    if wallet_rules() != WalletRules::Live {
+        tracing::info!(
+            workspace = workspace_id,
+            period_start = %iso(start),
+            from = from.live(),
+            to = to.live(),
+            seats = to.seats,
+            would_grant = tokens,
+            "billing: wallet rules shadow change"
+        );
         return Ok(0);
     }
     wallet::add_plan_tokens(
@@ -360,6 +424,40 @@ mod tests {
         let starter = size(500, Some(200), 3);
         assert_eq!(starter.tokens(WalletRules::Shadow), 500);
         assert_eq!(starter.tokens(WalletRules::Live), 600);
+    }
+
+    #[test]
+    fn a_shadow_report_holds_the_live_grant_when_the_flat_grant_is_zero() {
+        // Business on the EU rows: no flat credits, 500 per seat, 5 seats.
+        let business = size(0, Some(500), 5);
+        let report = ShadowReport {
+            size: business,
+            used: Some(1_000),
+        };
+        assert_eq!(business.tokens(WalletRules::Shadow), 0);
+        assert_eq!(report.would_expire(), 1_500);
+        let json = report.json();
+        assert_eq!(json["rules"], "shadow");
+        assert_eq!(json["liveGrant"], 2_500);
+        assert_eq!(json["flatGrant"], 0);
+        assert_eq!(json["usedLastPeriod"], 1_000);
+        assert_eq!(json["wouldExpire"], 1_500);
+    }
+
+    #[test]
+    fn a_shadow_report_expires_nothing_used_up_or_on_a_new_wallet() {
+        let starter = size(0, Some(200), 2);
+        let used_up = ShadowReport {
+            size: starter,
+            used: Some(900),
+        };
+        assert_eq!(used_up.would_expire(), 0);
+        let new_wallet = ShadowReport {
+            size: starter,
+            used: None,
+        };
+        assert_eq!(new_wallet.would_expire(), 0);
+        assert_eq!(new_wallet.json()["usedLastPeriod"], Value::Null);
     }
 
     #[test]
