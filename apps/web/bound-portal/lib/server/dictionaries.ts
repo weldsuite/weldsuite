@@ -13,33 +13,19 @@ import { boundPortal as en } from '@weldsuite/i18n/locales/en/bound-portal'
 import { boundPortal as es } from '@weldsuite/i18n/locales/es/bound-portal'
 import { boundPortal as fr } from '@weldsuite/i18n/locales/fr/bound-portal'
 import { boundPortal as nl } from '@weldsuite/i18n/locales/nl/bound-portal'
-import { resolveLanguage } from '@weldsuite/i18n/locales/config'
+import { portalDictionaries } from '@weldsuite/i18n/portal'
 import { chooseLocale, type Locale, type Localized, type PortalStrings } from '../i18n'
 
-const handKept: Partial<Record<Locale, PortalStrings>> = { en, nl, es, fr }
-
-/** A loader per memory language file; none is read until a reader asks for it. */
-const memoryFiles = import.meta.glob<PortalStrings>('../locales/*.json', { import: 'default' })
-
-const memories = new Map<Locale, () => Promise<PortalStrings>>()
-for (const [file, load] of Object.entries(memoryFiles)) {
-  const name = file.slice(file.lastIndexOf('/') + 1).replace(/\.json$/, '')
-  const locale = resolveLanguage(name)
-  if (locale && locale === name) memories.set(locale, load)
-}
+const dictionaries = portalDictionaries<PortalStrings>(
+  { en, nl, es, fr },
+  import.meta.glob<PortalStrings>('../locales/*.json', { import: 'default' }),
+)
 
 /** Is there a dictionary for this language? */
-export function hasDictionary(locale: Locale): boolean {
-  return handKept[locale] !== undefined || memories.has(locale)
-}
+export const hasDictionary: (locale: Locale) => boolean = dictionaries.has
 
 /** The dictionary of a language. English when there is none, which `localize` never picks. */
-export async function dictionaryFor(locale: Locale): Promise<PortalStrings> {
-  const kept = handKept[locale]
-  if (kept) return kept
-  const load = memories.get(locale)
-  return load ? load() : en
-}
+export const dictionaryFor: (locale: Locale) => Promise<PortalStrings> = dictionaries.get
 
 /** The language of a page (its own, else the browser's, else English) and its dictionary. */
 export async function localize(pageLocale: string | null | undefined, acceptLanguage: string | null | undefined): Promise<Localized> {

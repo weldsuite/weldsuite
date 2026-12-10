@@ -72,13 +72,16 @@ runs `check` on each answer file, which applies `ingest`'s rules so mistakes are
 first; `ingest` keeps what passes the checks (placeholders, brand names, markdown, script,
 length) and lists the rest. The same memories feed the server (`pnpm rust:i18n`: the
 `server-*.ts` text and the API error messages) and, through `pnpm i18n:translate write`,
-everything that does not load these catalogs: the portals (`<app>/lib/locales/<locale>.json`),
+everything that does not load these catalogs: the portals (`<app>/lib/locales/<locale>.json`,
+read with `portalDictionaries` and `requestLocale` of `@weldsuite/i18n/portal`),
 the helpdesk widget, the WeldPass extension (Chrome's `_locales` format), the system emails
 (`packages/core/emails/src/locales`, then `pnpm rust:emails`) and the native apps (then
 `pnpm mobile:generate`). `write --check` fails when one of those files is stale (CI, Lint).
 Number, date, month and weekday data of these languages is not translated: `pnpm rust:i18n`
 writes it from `Intl`, the system emails' date, time and zone formats included
 (`scripts/email-intl-format.ts`, which checks what the Rust emails write against `Intl`).
+The emails' month names come from `Intl` too, in the form a month takes before a year
+(`write`): the memory keys a text by its English, and "May" is both a full and a short month.
 
 The translations are machine translations that no native speaker has reviewed yet. The
 legally authored texts (eIDAS signing, form and shop templates) stay in the four hand-kept

@@ -13,6 +13,7 @@
     "./adapters/header": "./src/adapters/header.ts",
     "./adapters/async-storage": "./src/adapters/async-storage.ts",
     "./plural": "./src/plural.ts",
+    "./portal": "./src/portal.ts",
     "./translation-memory": "./src/translation-memory.ts",
     "./trans": "./src/trans.tsx",
     "./lazy": "./src/lazy.ts",
