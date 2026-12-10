@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "Preferenze email",
+    "unsubscribeTitle": "Annulla iscrizione · {workspace}",
+    "preferencesTitle": "Preferenze email · {workspace}",
+    "confirmTitle": "Conferma la tua iscrizione"
+  },
+  "notFound": {
+    "title": "Pagina non trovata",
+    "body": "Qui non c'è nulla. Apri il link nell'email ricevuta."
+  },
+  "invalid": {
+    "title": "Questo link non funziona più",
+    "body": "Apri il link in un'email più recente del mittente."
+  },
+  "error": {
+    "title": "Si è verificato un errore",
+    "body": "Impossibile caricare questa pagina. Controlla la connessione e riprova.",
+    "retry": "Riprova"
+  },
+  "rateLimited": "Troppi tentativi. Attendi un minuto e riprova.",
+  "unsubscribe": {
+    "title": "Annulla iscrizione",
+    "intro": "Ricevi email da {workspace} all'indirizzo {email}.",
+    "topicIntro": "Questa email ti è stata inviata nell'ambito di {topic}.",
+    "topicButton": "Annulla iscrizione da {topic}",
+    "allButton": "Annulla iscrizione da tutto",
+    "reasonLegend": "Perché annulli l'iscrizione? (facoltativo)",
+    "reasons": {
+      "tooMany": "Ricevo troppe email",
+      "notRelevant": "Le email non sono pertinenti per me",
+      "neverSignedUp": "Non mi sono mai iscritto a queste email",
+      "other": "Altro motivo"
+    },
+    "detailsLabel": "Vuoi aggiungere altro? (facoltativo)",
+    "working": "Annullamento iscrizione…",
+    "failed": "Impossibile annullare l'iscrizione. Riprova.",
+    "doneTopicTitle": "Hai annullato l'iscrizione da {topic}",
+    "doneTopicBody": "{workspace} non invierà più email su {topic} a {email}. Un'email già in viaggio potrebbe comunque arrivare.",
+    "doneAllTitle": "Hai annullato l'iscrizione",
+    "doneAllBody": "{workspace} non invierà più email promozionali a {email}. Un'email già in viaggio potrebbe comunque arrivare.",
+    "preferencesLink": "Gestisci le tue preferenze email"
+  },
+  "preferences": {
+    "title": "Preferenze email",
+    "intro": "Scegli quali email {workspace} invia a {email}.",
+    "legend": "Argomenti",
+    "empty": "Non ci sono argomenti tra cui scegliere.",
+    "save": "Salva preferenze",
+    "saving": "Salvataggio…",
+    "saved": "Le tue preferenze sono salvate.",
+    "failed": "Impossibile salvare le preferenze. Riprova.",
+    "unsubscribeAll": "Annulla iscrizione da tutto",
+    "unsubscribedAll": "Hai annullato l'iscrizione a tutto. Riattiva un argomento e salva per riceverlo di nuovo."
+  },
+  "confirm": {
+    "working": "Conferma dell'iscrizione…",
+    "noScript": "Seleziona il pulsante per confermare la tua iscrizione.",
+    "submit": "Conferma la mia iscrizione",
+    "confirmedTitle": "La tua iscrizione è confermata",
+    "confirmedBody": "Grazie. Riceverai email da {workspace} a questo indirizzo.",
+    "confirmedGeneric": "Grazie. Riceverai le email a cui ti sei iscritto.",
+    "topicsLabel": "Sei iscritto a:",
+    "expiredTitle": "Questo link è scaduto",
+    "expiredBody": "I link di conferma sono validi per 7 giorni. Iscriviti di nuovo per riceverne uno nuovo.",
+    "invalidTitle": "Questo link non funziona",
+    "invalidBody": "Questo link di conferma non è valido. Verifica di aver aperto il link completo dall'email.",
+    "failed": "Impossibile confermare l'iscrizione. Riprova."
+  }
+}

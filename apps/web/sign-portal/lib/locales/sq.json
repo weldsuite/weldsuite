@@ -1,0 +1,180 @@
+{
+  "metaTitle": "Nënshkruani një dokument",
+  "metaDescription": "Rishikoni dhe nënshkruani dokumentin që ju është dërguar.",
+  "home": {
+    "title": "Nënshkruani një dokument",
+    "body": "Hapni lidhjen në email-in që morët për të rishikuar dhe nënshkruar dokumentin."
+  },
+  "poweredBy": "Nënshkrime elektronike nga WeldSign",
+  "language": "Gjuha",
+  "loading": "Po ngarkohet",
+  "opening": {
+    "title": "Po hapet dokumenti juaj"
+  },
+  "notFound": {
+    "title": "Kjo lidhje nuk funksionon",
+    "body": "Lidhja nuk është e vlefshme ose nuk është më aktive. Kërkojini personit që jua dërgoi një të re."
+  },
+  "error": {
+    "title": "Diçka shkoi keq",
+    "body": "Nuk mundëm ta ngarkonim dokumentin tuaj. Kontrolloni lidhjen me internetin dhe provoni përsëri.",
+    "retry": "Provo përsëri",
+    "generic": "Diçka shkoi keq. Ju lutemi provoni përsëri.",
+    "network": "Nuk mundëm të lidheshim me serverin. Kontrolloni lidhjen me internetin dhe provoni përsëri."
+  },
+  "code": {
+    "emailTitle": "Jepni kodin tuaj",
+    "emailBody": "Dërguam një kod te {hint}. Shkruajeni për të hapur dokumentin.",
+    "emailBodyNoHint": "Dërguam një kod në adresën tuaj të email-it. Shkruajeni për të hapur dokumentin.",
+    "accessTitle": "Shkruani kodin e qasjes",
+    "accessBody": "Dërguesi ndau me ju një kod qasjeje. Shkruajeni për të hapur dokumentin.",
+    "label": "Kodi",
+    "submit": "Vazhdo",
+    "verifying": "Rrjedhëse",
+    "resend": "Dërgo një kod të ri",
+    "resent": "Ju dërguam një kod të ri.",
+    "wrongCode": "Kodi nuk është i saktë.",
+    "wrongCodeAttemptsLeft": {
+      "one": "Kodi nuk është i saktë. Ju ka mbetur {count} përpjekje.",
+      "other": "Kodi nuk është i saktë. Ju kanë mbetur {count} përpjekje."
+    },
+    "locked": "Shumë përpjekje të gabuara. Kërkojini dërguesit t'ju dërgojë një lidhje të re.",
+    "tooManyResends": "Kërkuat një kod para pak çastesh. Prisni një minutë dhe provoni përsëri."
+  },
+  "closed": {
+    "expired": {
+      "title": "Kjo kërkesë ka skaduar",
+      "body": "Koha për të nënshkruar këtë dokument ka kaluar. Kërkojini dërguesit ta dërgojë përsëri."
+    },
+    "voided": {
+      "title": "Kjo kërkesë u anulua",
+      "body": "Dërguesi e anuloi këtë kërkesë, ndaj dokumenti nuk mund të nënshkruhet më."
+    },
+    "declined": {
+      "title": "Kjo kërkesë u refuzua",
+      "body": "Një nënshkrues refuzoi të nënshkruajë, ndaj dokumenti nuk mund të nënshkruhet më."
+    },
+    "youDeclined": {
+      "title": "Refuzuat të nënshkruani",
+      "body": "E njoftuam dërguesin. Mund ta mbyllni këtë faqe."
+    }
+  },
+  "consent": {
+    "title": "Para se të nënshkruani",
+    "intro": "{sender} ju kërkoi të rishikoni dhe të nënshkruani „{title}“.",
+    "introNoSender": "Ju është kërkuar të rishikoni dhe të nënshkruani „{title}“.",
+    "disclosureTitle": "Të dhëna dhe nënshkrime elektronike",
+    "disclosure": [
+      "Duke zgjedhur „Pajtohem“, pranoni ta rishikoni dhe ta nënshkruani këtë dokument në mënyrë elektronike.",
+      "Nënshkrimi juaj elektronik është po aq detyrues sa një nënshkrim i shkruar me dorë.",
+      "Mund të shkarkoni një kopje të dokumentit të nënshkruar sapo ta kenë nënshkruar të gjithë.",
+      "Mund t'i kërkoni dërguesit një kopje në letër në çdo kohë.",
+      "Nuk jeni të detyruar të pajtoheni. Në vend të kësaj, mund të refuzoni të nënshkruani."
+    ],
+    "agree": "Pajtohem",
+    "agreeing": "Po ruhet",
+    "decline": "Refuzo nënshkrimin",
+    "review": "Rishiko dokumentin"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Nënshkrim elektronik i avancuar",
+      "qes": "Nënshkrim elektronik i kualifikuar"
+    },
+    "levelBody": {
+      "aes": "Ky dokument kërkon një nënshkrim elektronik të avancuar. Ai lidhet vetëm me ju dhe tregon nëse dokumenti ndryshon më pas.",
+      "qes": "Ky dokument kërkon një nënshkrim elektronik të kualifikuar. Në BE ai ka të njëjtën fuqi ligjore si një nënshkrim i shkruar me dorë."
+    },
+    "confirmWith": "Do të konfirmoni identitetin tuaj me {provider}. Mbajeni pranë pasaportën ose kartën e identitetit: mund t'ju duhet ta skanoni me telefon.",
+    "confirmWithoutProvider": "Do të konfirmoni identitetin tuaj me një ofrues shërbimesh besimi. Mbajeni pranë pasaportën ose kartën e identitetit: mund t'ju duhet ta skanoni me telefon.",
+    "finish": "Vazhdo te {provider}",
+    "finishNoProvider": "Vazhdo te verifikimi i identitetit",
+    "finishing": "Po hapet",
+    "unavailable": "Nënshkrimi me certifikatë nuk është i disponueshëm për momentin. Provoni përsëri më vonë ose pyesni dërguesin.",
+    "returnedFailed": "Nënshkrimi me {provider} nuk funksionoi. Mund të provoni përsëri ose të refuzoni të nënshkruani.",
+    "returnedFailedNoProvider": "Nënshkrimi nuk funksionoi. Mund të provoni përsëri ose të refuzoni të nënshkruani.",
+    "returnedCancelled": "U ndalët para se të nënshkruanit. Mund të provoni përsëri ose të refuzoni të nënshkruani.",
+    "signedWith": {
+      "aes": "Nënshkruar me nënshkrim elektronik të avancuar",
+      "qes": "Nënshkruar me nënshkrim elektronik të kualifikuar"
+    },
+    "evidence": "Shkarko raportin e provave"
+  },
+  "sign": {
+    "from": "Nga {sender}",
+    "page": "Faqja {page} nga {total}",
+    "pdfLoading": "Po ngarkohet dokumenti",
+    "pdfFailed": "Nuk mundëm ta shfaqnim këtë dokument.",
+    "pdfRetry": "Provo përsëri",
+    "fieldsLeft": {
+      "one": "Ka mbetur {count} fushë e detyrueshme",
+      "other": "Kanë mbetur {count} fusha të detyrueshme"
+    },
+    "allDone": "Të gjitha fushat e detyrueshme janë plotësuar",
+    "next": "Fusha tjetër",
+    "start": "Fillo",
+    "finish": "Përfundo",
+    "finishing": "Po përfundohet",
+    "menu": "Më shumë opsione",
+    "decline": "Refuzo nënshkrimin",
+    "finishFailed": "Nuk mundëm ta përfundonim nënshkrimin. Kontrolloni fushat tuaja dhe provoni përsëri.",
+    "finishPending": "Nënshkrimi juaj u ruajt, por ende nuk mundëm ta plotësonim kërkesën. Zgjidhni përsëri „Përfundo“ pas pak.",
+    "sessionExpired": "Sesioni juaj skadoi. Hapeni përsëri lidhjen nëse kjo vazhdon të ndodhë.",
+    "signHere": "Nënshkruani këtu",
+    "initialHere": "Fillestar",
+    "signatureField": "Fusha e nënshkrimit",
+    "initialsField": "Fusha e inicialeve",
+    "changeSignature": "Ndrysho nënshkrimin",
+    "changeInitials": "Ndrysho inicialet",
+    "textField": "Fushë teksti",
+    "checkboxField": "Kuti zgjedhjeje",
+    "autoField": "Plotësohet automatikisht",
+    "required": "e detyrueshme"
+  },
+  "adopt": {
+    "signatureTitle": "Përcaktoni nënshkrimin tuaj",
+    "initialsTitle": "Përcaktoni inicialet tuaja",
+    "description": "Ky përdoret për çdo fushë të këtij lloji në dokument.",
+    "tabDraw": "Vizato",
+    "tabType": "Lloji",
+    "tabUpload": "Ngarko",
+    "drawLabel": "Vizatoni këtu me gisht ose me mi",
+    "drawArea": "Zona e vizatimit",
+    "clear": "Pastro",
+    "typeLabel": "Emri juaj",
+    "typeLabelInitials": "Inicialet tuaja",
+    "typePreview": "Pamja paraprake",
+    "uploadChoose": "Zgjidhni një imazh",
+    "uploadReplace": "Zgjidh një imazh tjetër",
+    "uploadHint": "Përdorni një foto ose skanim të nënshkrimit tuaj në letër të bardhë. PNG ose JPG.",
+    "uploadInvalid": "Ky skedar nuk është një imazh që mund ta lexojmë.",
+    "uploadTooBig": "Ky imazh është shumë i madh. Zgjidhni një nën 8 MB.",
+    "empty": "Shtoni fillimisht nënshkrimin tuaj.",
+    "emptyInitials": "Shtoni fillimisht inicialet tuaja.",
+    "tooLarge": "Ky nënshkrim është shumë i detajuar. Pastrojeni dhe provoni një më të thjeshtë.",
+    "confirm": "Përcakto dhe përdor",
+    "cancel": "Anulo",
+    "close": "Mbyll"
+  },
+  "decline": {
+    "title": "Refuzo nënshkrimin",
+    "body": "Dërguesi do të njoftohet se refuzuat dhe pse. Ky veprim nuk mund të zhbëhet.",
+    "reasonLabel": "Arsyeja",
+    "reasonPlaceholder": "Tregojini dërguesit pse nuk po nënshkruani",
+    "reasonRequired": "Shkruani një arsye.",
+    "submit": "Refuzo",
+    "submitting": "Po refuzohet",
+    "cancel": "Kthehu",
+    "failed": "Nuk mundëm ta dërgonim përgjigjen tuaj. Ju lutemi provoni përsëri."
+  },
+  "result": {
+    "signedTitle": "Keni nënshkruar",
+    "signedBody": "Faleminderit. Do t'ju dërgojmë me email dokumentin e nënshkruar kur ta kenë nënshkruar të gjithë.",
+    "notYetTitle": "Nuk është ende radha juaj",
+    "notYetBody": "Persona të tjerë duhet të nënshkruajnë më parë. Do t'ju dërgojmë email kur të vijë radha juaj.",
+    "completedTitle": "Të gjithë kanë nënshkruar",
+    "completedBody": "Dokumenti është i plotë. Shkarkoni më poshtë kopjen tuaj të nënshkruar.",
+    "download": "Shkarko PDF-në e nënshkruar",
+    "sentBy": "Dërguar nga {sender}"
+  }
+}

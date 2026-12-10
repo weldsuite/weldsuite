@@ -1,0 +1,124 @@
+{
+  "rating": {
+    "prompt": "Co èsi stà?",
+    "hint": "Valitai questa conversaziun",
+    "star": "{rating} da 5",
+    "labels": [
+      "Terribel",
+      "Nausch",
+      "OK",
+      "Bun",
+      "Fantastic"
+    ],
+    "commentPlaceholder": "Raquintai dapli (facultativ)",
+    "submit": "Trametter",
+    "thanks": "Grazia per Voss feedback!",
+    "failed": "Vossa valitaziun n'ha betg pudì vegnir tramessa. Empruvai per plaschair anc ina giada.",
+    "rated": "Vus avais valità questa conversaziun cun {rating}/5"
+  },
+  "away": {
+    "title": "Nus essan actualmain absents",
+    "message": "Laschai ina missiva e nus As respundain per e-mail.",
+    "backAt": "Puspè qua a las {time}",
+    "backOn": "Puspè qua {day} a las {time}",
+    "emailTitle": "Laschai Vossa adressa d'e-mail, per che nus possian respunder",
+    "emailHint": "Nus essan actualmain absents, perquai respundain nus per e-mail."
+  },
+  "replyTime": {
+    "few_minutes": "Respunda normalmain entaifer paucas minutas",
+    "hour": "Respunda normalmain entaifer in'ura",
+    "few_hours": "Respunda normalmain entaifer paucas uras",
+    "day": "Respunda normalmain entaifer in di"
+  },
+  "signIn": {
+    "title": "S'annunziar per chattar cun nus",
+    "message": "Faschai l'annunzia sin {site} per chattar cun nus.",
+    "messageNoSite": "Faschai l'annunzia sin questa website per chattar cun nus.",
+    "hint": "Uschespert che Vus essas annunzià, cumparan Vossas conversaziuns qua."
+  },
+  "selfService": {
+    "suggestionsTitle": "Questas artitgels pudessan gidar",
+    "openArticle": "Avrir l'artitgel",
+    "showExcerpt": "Mussar la resumaziun",
+    "hideExcerpt": "Zuppar la resumaziun",
+    "dismiss": "Bittar davent"
+  },
+  "thread": {
+    "you": "Vus",
+    "justNow": "Ussa"
+  },
+  "common": {
+    "close": "Serrar",
+    "back": "Enavos",
+    "support": "Support",
+    "conversation": "Conversaziun"
+  },
+  "launcher": {
+    "open": "Avrir il widget d'agid",
+    "close": "Serrar il widget d'agid",
+    "logoAlt": "Agid"
+  },
+  "nav": {
+    "home": "Entschatta",
+    "messages": "Missivas"
+  },
+  "home": {
+    "greeting": "Allegra {name} 👋",
+    "greetingNoName": "Allegra 👋",
+    "recentMessage": "Ultima missiva",
+    "sendMessage": "Trametter ina missiva"
+  },
+  "messages": {
+    "title": "Missivas",
+    "empty": "Naginas missivas",
+    "emptyHint": "Las missivas dal team vegnan mussadas qua",
+    "closed": "Serrà"
+  },
+  "conversation": {
+    "notSent": "Betg tramess · Tutgar per empruvar danovamain",
+    "sending": "Trametter…",
+    "closedEvent": "Conversaziun serrada",
+    "reopenedEvent": "Conversaziun reaverta",
+    "assignedEvent": "In commember dal team è entrà en la conversaziun",
+    "replySoon": "Il team respunda uschè spert sco pussaivel",
+    "typing": "{name} scriva…",
+    "typingLabel": "Scriva",
+    "closedNotice": "Questa conversaziun è vegnida serrada. Tramettai ina missiva per l'avrir danovamain.",
+    "askPlaceholder": "Far ina dumonda…",
+    "replyPlaceholder": "Scriver ina resposta…",
+    "messageLabel": "Missiva",
+    "attach": "Agiuntar ina datoteca",
+    "send": "Trametter",
+    "removeFile": "Allontanar {name}"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "Vus pudais agiuntar fin {count} datoteca",
+      "other": "Vus pudais agiuntar fin {count} datotecas"
+    },
+    "unsupportedType": "Quest tip da datoteca na vegn betg sustegnì",
+    "tooLarge": "La datoteca è memia gronda (max. {size} MB)",
+    "uploadFailed": "Il transferiment n'è betg reussì"
+  },
+  "email": {
+    "notifiedAt": "Vus survegnis ina notificaziun a {email}",
+    "title": "Survegnir notificaziuns per e-mail",
+    "hint": "Nus As tramettain in e-mail, cura che nus respundain, en cas che Vus avais bandunà la pagina.",
+    "placeholder": "you@example.com",
+    "save": "Memorisar",
+    "invalid": "Endatai per plaschair ina adressa d'e-mail valida."
+  },
+  "time": {
+    "now": "ussa",
+    "minutes": "{count}m",
+    "hours": "{count}h",
+    "days": "{count}d"
+  },
+  "poweredBy": "Realisà cun",
+  "errors": {
+    "title": "Insatge n'ha betg funcziunà",
+    "body": "Il widget ha gì ina errur.",
+    "retry": "Empruvar danovamain",
+    "loadFailed": "Il chat n'ha betg pudì vegnir chargià. Empruvai pli tard anc ina giada."
+  }
+}

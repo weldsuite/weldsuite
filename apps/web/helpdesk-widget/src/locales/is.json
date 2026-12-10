@@ -1,0 +1,124 @@
+{
+  "rating": {
+    "prompt": "Hvernig stóðum við okkur?",
+    "hint": "Gefðu þessu samtali einkunn",
+    "star": "{rating} af 5",
+    "labels": [
+      "Hræðilegt",
+      "Slæmt",
+      "Í lagi",
+      "Góð",
+      "Frábært"
+    ],
+    "commentPlaceholder": "Segðu okkur meira (valfrjálst)",
+    "submit": "Senda",
+    "thanks": "Takk fyrir endurgjöfina!",
+    "failed": "Ekki tókst að senda einkunnina. Reyndu aftur.",
+    "rated": "Þú gafst þessu samtali {rating}/5"
+  },
+  "away": {
+    "title": "Við erum ekki við núna",
+    "message": "Skildu eftir skilaboð og við svörum þér með tölvupósti.",
+    "backAt": "Aftur kl. {time}",
+    "backOn": "Aftur {day} kl. {time}",
+    "emailTitle": "Skildu eftir netfangið þitt svo við getum svarað",
+    "emailHint": "Við erum ekki við núna, svo við svörum með tölvupósti."
+  },
+  "replyTime": {
+    "few_minutes": "Svarar yfirleitt innan nokkurra mínútna",
+    "hour": "Svarar yfirleitt innan klukkustundar",
+    "few_hours": "Svarar yfirleitt innan nokkurra klukkustunda",
+    "day": "Svarar yfirleitt innan sólarhrings"
+  },
+  "signIn": {
+    "title": "Skráðu þig inn til að spjalla við okkur",
+    "message": "Skráðu þig inn á {site} til að spjalla við okkur.",
+    "messageNoSite": "Skráðu þig inn á þessu vefsvæði til að spjalla við okkur.",
+    "hint": "Þegar þú hefur skráð þig inn birtast samtölin þín hér."
+  },
+  "selfService": {
+    "suggestionsTitle": "Þessar greinar gætu hjálpað",
+    "openArticle": "Opna grein",
+    "showExcerpt": "Sýna samantekt",
+    "hideExcerpt": "Fela samantekt",
+    "dismiss": "Hunsa"
+  },
+  "thread": {
+    "you": "Þú",
+    "justNow": "Rétt í þessu"
+  },
+  "common": {
+    "close": "Loka",
+    "back": "Til baka",
+    "support": "Þjónusta",
+    "conversation": "Samtal"
+  },
+  "launcher": {
+    "open": "Opna hjálparglugga",
+    "close": "Loka hjálparglugga",
+    "logoAlt": "Hjálp"
+  },
+  "nav": {
+    "home": "Heim",
+    "messages": "Skilaboð"
+  },
+  "home": {
+    "greeting": "Hæ {name} 👋",
+    "greetingNoName": "Halló 👋",
+    "recentMessage": "Nýleg skilaboð",
+    "sendMessage": "Sendu okkur skilaboð"
+  },
+  "messages": {
+    "title": "Skilaboð",
+    "empty": "Engin skilaboð",
+    "emptyHint": "Skilaboð frá teyminu birtast hér",
+    "closed": "Lokað"
+  },
+  "conversation": {
+    "notSent": "Ekki sent · Ýttu til að reyna aftur",
+    "sending": "Sendi…",
+    "closedEvent": "Samtali lokað",
+    "reopenedEvent": "Samtal opnað aftur",
+    "assignedEvent": "Liðsmaður bættist í samtalið",
+    "replySoon": "Teymið svarar eins fljótt og það getur",
+    "typing": "{name} er að skrifa…",
+    "typingLabel": "Skrifar",
+    "closedNotice": "Þessu samtali var lokað. Sendu skilaboð til að opna það aftur.",
+    "askPlaceholder": "Spyrðu spurningar…",
+    "replyPlaceholder": "Skrifaðu svar…",
+    "messageLabel": "Skilaboð",
+    "attach": "Hengja við skrá",
+    "send": "Senda",
+    "removeFile": "Fjarlægja {name}"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "Þú getur hengt við allt að {count} skrá",
+      "other": "Þú getur hengt við allt að {count} skrár"
+    },
+    "unsupportedType": "Þessi skráartegund er ekki studd",
+    "tooLarge": "Skráin er of stór (hámark {size} MB)",
+    "uploadFailed": "Upphleðsla mistókst"
+  },
+  "email": {
+    "notifiedAt": "Þú færð tilkynningu á {email}",
+    "title": "Fá tilkynningu með tölvupósti",
+    "hint": "Við sendum þér tölvupóst þegar við svörum, ef þú skyldir hafa yfirgefið síðuna.",
+    "placeholder": "thu@example.com",
+    "save": "Vista",
+    "invalid": "Sláðu inn gilt netfang."
+  },
+  "time": {
+    "now": "núna",
+    "minutes": "{count} mín.",
+    "hours": "{count} klst.",
+    "days": "{count} d."
+  },
+  "poweredBy": "Knúið af",
+  "errors": {
+    "title": "Eitthvað fór úrskeiðis",
+    "body": "Villa kom upp í hjálparglugganum.",
+    "retry": "Reyna aftur",
+    "loadFailed": "Ekki tókst að hlaða spjallinu. Reyndu aftur síðar."
+  }
+}

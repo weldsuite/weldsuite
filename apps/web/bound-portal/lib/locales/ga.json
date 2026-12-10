@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "Sainroghanna ríomhphoist",
+    "unsubscribeTitle": "Díliostáil · {workspace}",
+    "preferencesTitle": "Sainroghanna ríomhphoist · {workspace}",
+    "confirmTitle": "Deimhnigh do shíntiús"
+  },
+  "notFound": {
+    "title": "Níor aimsíodh an leathanach",
+    "body": "Níl aon rud anseo. Oscail an nasc sa ríomhphost a fuair tú."
+  },
+  "invalid": {
+    "title": "Ní oibríonn an nasc seo a thuilleadh",
+    "body": "Oscail an nasc i ríomhphost níos déanaí ón seoltóir."
+  },
+  "error": {
+    "title": "Chuaigh rud éigin ar strae",
+    "body": "Níorbh fhéidir an leathanach seo a lódáil. Seiceáil do cheangal agus bain triail eile as.",
+    "retry": "Bain triail eile as"
+  },
+  "rateLimited": "An iomarca iarrachtaí. Fan nóiméad agus bain triail eile as.",
+  "unsubscribe": {
+    "title": "Díliostáil",
+    "intro": "Faigheann tú ríomhphoist ó {workspace} ag {email}.",
+    "topicIntro": "Seoladh an ríomhphost seo chugat mar chuid de {topic}.",
+    "topicButton": "Díliostáil ó {topic}",
+    "allButton": "Díliostáil ó gach rud",
+    "reasonLegend": "Cén fáth a bhfuil tú ag díliostáil? (roghnach)",
+    "reasons": {
+      "tooMany": "Faighim an iomarca ríomhphost",
+      "notRelevant": "Níl na ríomhphoist ábhartha dom",
+      "neverSignedUp": "Níor chláraigh mé riamh do na ríomhphoist seo",
+      "other": "Cúis eile"
+    },
+    "detailsLabel": "An bhfuil aon rud eile le cur leis agat? (roghnach)",
+    "working": "Ag díliostáil…",
+    "failed": "Níorbh fhéidir tú a dhíliostáil. Bain triail eile as.",
+    "doneTopicTitle": "Tá tú díliostáilte ó {topic}",
+    "doneTopicBody": "Ní sheolfaidh {workspace} ríomhphoist {topic} chuig {email} a thuilleadh. Is féidir go sroichfidh ríomhphost a bhí ar an mbealach cheana.",
+    "doneAllTitle": "Tá tú díliostáilte",
+    "doneAllBody": "Ní sheolfaidh {workspace} ríomhphoist mhargaíochta chuig {email} a thuilleadh. Is féidir go sroichfidh ríomhphost a bhí ar an mbealach cheana.",
+    "preferencesLink": "Bainistigh do shainroghanna ríomhphoist"
+  },
+  "preferences": {
+    "title": "Sainroghanna ríomhphoist",
+    "intro": "Roghnaigh na ríomhphoist a sheolann {workspace} chuig {email}.",
+    "legend": "Topaicí",
+    "empty": "Níl aon topaic le roghnú.",
+    "save": "Sábháil na sainroghanna",
+    "saving": "Ag sábháil…",
+    "saved": "Sábháladh do shainroghanna.",
+    "failed": "Níorbh fhéidir do shainroghanna a shábháil. Bain triail eile as.",
+    "unsubscribeAll": "Díliostáil ó gach rud",
+    "unsubscribedAll": "Tá tú díliostáilte ó gach rud. Cuir topaic ar ais air agus sábháil chun í a fháil arís."
+  },
+  "confirm": {
+    "working": "Ag deimhniú do shíntiúis…",
+    "noScript": "Roghnaigh an cnaipe chun do shíntiús a dheimhniú.",
+    "submit": "Deimhnigh mo shíntiús",
+    "confirmedTitle": "Deimhníodh do shíntiús",
+    "confirmedBody": "Go raibh maith agat. Gheobhaidh tú ríomhphoist ó {workspace} ag an seoladh seo.",
+    "confirmedGeneric": "Go raibh maith agat. Gheobhaidh tú na ríomhphoist ar chláraigh tú dóibh.",
+    "topicsLabel": "Tá tú suibscríofa do:",
+    "expiredTitle": "Tá an nasc seo imithe in éag",
+    "expiredBody": "Oibríonn naisc dheimhniúcháin ar feadh 7 lá. Cláraigh arís chun ceann nua a fháil.",
+    "invalidTitle": "Ní oibríonn an nasc seo",
+    "invalidBody": "Níl an nasc deimhniúcháin seo bailí. Cinntigh gur osclaíodh an nasc iomlán ón ríomhphost.",
+    "failed": "Níorbh fhéidir do shíntiús a dheimhniú. Bain triail eile as."
+  }
+}

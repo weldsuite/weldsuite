@@ -4,6 +4,7 @@ import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { Button } from '@weldsuite/ui/components/button';
 import type { SignPortalEnvelope } from '@weldsuite/app-api-client/schemas/weldsign';
 import type { SigningState } from '@/lib/fields';
+import { fill } from '@/lib/i18n';
 import { openPdf } from '@/lib/pdf';
 import { portalBytes } from '@/lib/portal-client';
 import { FieldBox } from './field-box';
@@ -43,7 +44,7 @@ export function DocumentView({ envelope, state, withSession, autoText, highlight
             register={register}
             onValue={onValue}
             onAdopt={onAdopt}
-            pageLabel={(n) => t.sign.page(n, doc.pageCount)}
+            pageLabel={(n) => fill(t.sign.page, { page: n, total: doc.pageCount })}
           />
         </section>
       ))}

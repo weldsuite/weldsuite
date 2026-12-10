@@ -5,7 +5,7 @@ import type { AcceptResult, DocumentLine, PublicDocument } from '@/lib/contract'
 import type { PortalActions } from '@/lib/actions'
 import { bannerFor, canAccept, canPay, showTransferDetails } from '@/lib/document-state'
 import { addressLines, formatDate, formatDateTime, formatMoney, formatNumber, isPositive, safeImageUrl } from '@/lib/format'
-import { dictionaries, type Dictionary, type Locale } from '@/lib/i18n'
+import { fill, type Dictionary, type Locale } from '@/lib/i18n'
 import { AcceptQuoteForm } from './accept-quote-form'
 import { PayButton } from './pay-button'
 import { bannerText, StatusBanner } from './status-banner'
@@ -14,14 +14,15 @@ interface DocumentPageProps {
   document: PublicDocument
   /** The language of the page: the document's own, else the browser's. */
   locale: Locale
+  /** The text in that language. */
+  t: Dictionary
   /** Where the PDF is served (this portal streams it from the backend). */
   pdfHref: string
   actions: PortalActions
 }
 
 /** The document the customer was sent: sender, parties, lines, totals, and what they can do with it. */
-export function DocumentPage({ document, locale, pdfHref, actions }: DocumentPageProps) {
-  const t = dictionaries[locale]
+export function DocumentPage({ document, locale, t, pdfHref, actions }: DocumentPageProps) {
   const [accepted, setAccepted] = useState<AcceptResult | null>(
     document.quote?.acceptedAt && document.quote.acceptedBy ? { acceptedAt: document.quote.acceptedAt, acceptedBy: document.quote.acceptedBy } : null,
   )
@@ -102,7 +103,7 @@ function ActionsBar({
       </a>
       {showPay ? (
         <div className="grid w-full gap-2 sm:w-auto">
-          <PayButton t={t} label={t.actions.payNow(money(document.totals.balanceDue))} pay={actions.pay} navigate={actions.navigate} />
+          <PayButton t={t} label={fill(t.actions.payNow, { amount: money(document.totals.balanceDue) })} pay={actions.pay} navigate={actions.navigate} />
           {document.payment.methods.length > 0 ? <p className="text-xs text-muted-foreground">{t.pay.methods}</p> : null}
         </div>
       ) : null}
@@ -171,7 +172,7 @@ function TotalsList({ document, t, locale, money }: SectionProps & { locale: Loc
     <dl className="totals ml-auto grid w-full max-w-sm gap-1.5 text-sm">
       <TotalRow label={t.totals.subtotal} value={money(document.totals.subtotal)} />
       {document.totals.taxes.map((tax) => (
-        <TotalRow key={tax.rate} label={t.totals.vatAt(formatNumber(tax.rate, locale))} value={money(tax.amount)} />
+        <TotalRow key={tax.rate} label={fill(t.totals.vatAt, { rate: formatNumber(tax.rate, locale) })} value={money(tax.amount)} />
       ))}
       <TotalRow label={t.totals.total} value={money(document.totals.total)} strong />
       {!isQuote && isPositive(document.totals.paid) ? <TotalRow label={t.totals.paid} value={money(document.totals.paid)} /> : null}
@@ -186,7 +187,7 @@ function AcceptedNotice({ accepted, t, locale }: { accepted: AcceptResult; t: Di
       <h2 id="accepted-title" className="font-semibold">
         {t.accept.doneTitle}
       </h2>
-      <p>{t.accept.doneBody(accepted.acceptedBy, formatDateTime(accepted.acceptedAt, locale))}</p>
+      <p>{fill(t.accept.doneBody, { name: accepted.acceptedBy, when: formatDateTime(accepted.acceptedAt, locale) })}</p>
       <p className="text-sm">{t.accept.thanks}</p>
     </section>
   )

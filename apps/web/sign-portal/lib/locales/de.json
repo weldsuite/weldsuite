@@ -1,0 +1,180 @@
+{
+  "metaTitle": "Dokument unterschreiben",
+  "metaDescription": "Prüfen und unterschreiben Sie das Dokument, das Ihnen gesendet wurde.",
+  "home": {
+    "title": "Dokument unterschreiben",
+    "body": "Öffnen Sie den Link in der erhaltenen E-Mail, um das Dokument zu prüfen und zu unterschreiben."
+  },
+  "poweredBy": "Elektronische Signaturen von WeldSign",
+  "language": "Sprache",
+  "loading": "Wird geladen",
+  "opening": {
+    "title": "Ihr Dokument wird geöffnet"
+  },
+  "notFound": {
+    "title": "Dieser Link funktioniert nicht",
+    "body": "Der Link ist ungültig oder nicht mehr aktiv. Bitten Sie die Person, die ihn Ihnen gesendet hat, um einen neuen."
+  },
+  "error": {
+    "title": "Etwas ist schiefgelaufen",
+    "body": "Wir konnten Ihr Dokument nicht laden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "retry": "Erneut versuchen",
+    "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+    "network": "Wir konnten den Server nicht erreichen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+  },
+  "code": {
+    "emailTitle": "Geben Sie Ihren Code ein",
+    "emailBody": "Wir haben einen Code an {hint} gesendet. Geben Sie ihn ein, um das Dokument zu öffnen.",
+    "emailBodyNoHint": "Wir haben einen Code an Ihre E-Mail-Adresse gesendet. Geben Sie ihn ein, um das Dokument zu öffnen.",
+    "accessTitle": "Zugangscode eingeben",
+    "accessBody": "Der Absender hat Ihnen einen Zugangscode mitgeteilt. Geben Sie ihn ein, um das Dokument zu öffnen.",
+    "label": "Code",
+    "submit": "Weiter",
+    "verifying": "Girokonto",
+    "resend": "Neuen Code senden",
+    "resent": "Wir haben Ihnen einen neuen Code gesendet.",
+    "wrongCode": "Dieser Code ist nicht korrekt.",
+    "wrongCodeAttemptsLeft": {
+      "one": "Dieser Code ist nicht korrekt. Sie haben noch {count} Versuch.",
+      "other": "Dieser Code ist nicht korrekt. Sie haben noch {count} Versuche."
+    },
+    "locked": "Zu viele falsche Versuche. Bitten Sie den Absender, Ihnen einen neuen Link zu senden.",
+    "tooManyResends": "Sie haben gerade erst einen Code angefordert. Warten Sie eine Minute und versuchen Sie es erneut."
+  },
+  "closed": {
+    "expired": {
+      "title": "Diese Anfrage ist abgelaufen",
+      "body": "Die Frist zum Unterschreiben dieses Dokuments ist abgelaufen. Bitten Sie den Absender, es erneut zu senden."
+    },
+    "voided": {
+      "title": "Diese Anfrage wurde zurückgezogen",
+      "body": "Der Absender hat diese Anfrage zurückgezogen, daher kann das Dokument nicht mehr unterschrieben werden."
+    },
+    "declined": {
+      "title": "Diese Anfrage wurde abgelehnt",
+      "body": "Ein Unterzeichner hat die Unterschrift abgelehnt, daher kann das Dokument nicht mehr unterschrieben werden."
+    },
+    "youDeclined": {
+      "title": "Sie haben die Unterschrift abgelehnt",
+      "body": "Wir haben den Absender informiert. Sie können diese Seite schließen."
+    }
+  },
+  "consent": {
+    "title": "Bevor Sie unterschreiben",
+    "intro": "{sender} hat Sie gebeten, „{title}“ zu prüfen und zu unterschreiben.",
+    "introNoSender": "Sie wurden gebeten, „{title}“ zu prüfen und zu unterschreiben.",
+    "disclosureTitle": "Elektronische Dokumente und Signaturen",
+    "disclosure": [
+      "Indem Sie „Ich stimme zu“ auswählen, erklären Sie sich damit einverstanden, dieses Dokument elektronisch zu prüfen und zu unterschreiben.",
+      "Ihre elektronische Unterschrift ist ebenso verbindlich wie eine handschriftliche Unterschrift.",
+      "Sobald alle unterschrieben haben, können Sie eine Kopie des unterschriebenen Dokuments herunterladen.",
+      "Sie können den Absender jederzeit um eine Papierkopie bitten.",
+      "Sie müssen nicht zustimmen. Sie können die Unterschrift stattdessen ablehnen."
+    ],
+    "agree": "Ich stimme zu",
+    "agreeing": "Wird gespeichert",
+    "decline": "Unterschrift ablehnen",
+    "review": "Dokument prüfen"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Fortgeschrittene elektronische Signatur",
+      "qes": "Qualifizierte elektronische Signatur"
+    },
+    "levelBody": {
+      "aes": "Für dieses Dokument ist eine fortgeschrittene elektronische Signatur erforderlich. Sie ist eindeutig Ihnen zugeordnet und macht erkennbar, wenn das Dokument nachträglich geändert wird.",
+      "qes": "Für dieses Dokument ist eine qualifizierte elektronische Signatur erforderlich. In der EU hat sie dieselbe Rechtswirkung wie eine handschriftliche Unterschrift."
+    },
+    "confirmWith": "Sie bestätigen Ihre Identität bei {provider}. Halten Sie Ihren Reisepass oder Personalausweis bereit: Möglicherweise müssen Sie ihn mit Ihrem Smartphone scannen.",
+    "confirmWithoutProvider": "Sie bestätigen Ihre Identität bei einem Vertrauensdiensteanbieter. Halten Sie Ihren Reisepass oder Personalausweis bereit: Möglicherweise müssen Sie ihn mit Ihrem Smartphone scannen.",
+    "finish": "Weiter zu {provider}",
+    "finishNoProvider": "Weiter zur Identitätsprüfung",
+    "finishing": "Wird geöffnet",
+    "unavailable": "Das Signieren mit einem Zertifikat ist derzeit nicht verfügbar. Versuchen Sie es später erneut oder wenden Sie sich an den Absender.",
+    "returnedFailed": "Das Signieren mit {provider} hat nicht funktioniert. Sie können es erneut versuchen oder die Unterschrift ablehnen.",
+    "returnedFailedNoProvider": "Das Signieren hat nicht funktioniert. Sie können es erneut versuchen oder die Unterschrift ablehnen.",
+    "returnedCancelled": "Sie haben vor dem Unterschreiben abgebrochen. Sie können es erneut versuchen oder die Unterschrift ablehnen.",
+    "signedWith": {
+      "aes": "Mit einer fortgeschrittenen elektronischen Signatur signiert",
+      "qes": "Mit einer qualifizierten elektronischen Signatur signiert"
+    },
+    "evidence": "Nachweisbericht herunterladen"
+  },
+  "sign": {
+    "from": "Von {sender}",
+    "page": "Seite {page} von {total}",
+    "pdfLoading": "Dokument wird geladen",
+    "pdfFailed": "Wir konnten dieses Dokument nicht anzeigen.",
+    "pdfRetry": "Erneut versuchen",
+    "fieldsLeft": {
+      "one": "Noch {count} Pflichtfeld",
+      "other": "Noch {count} Pflichtfelder"
+    },
+    "allDone": "Alle Pflichtfelder sind ausgefüllt",
+    "next": "Nächstes Feld",
+    "start": "Start",
+    "finish": "Fertigstellen",
+    "finishing": "Wird abgeschlossen",
+    "menu": "Weitere Optionen",
+    "decline": "Unterschrift ablehnen",
+    "finishFailed": "Wir konnten das Unterschreiben nicht abschließen. Prüfen Sie Ihre Felder und versuchen Sie es erneut.",
+    "finishPending": "Ihre Unterschrift ist gespeichert, aber wir konnten die Anfrage noch nicht abschließen. Wählen Sie gleich noch einmal „Abschließen“.",
+    "sessionExpired": "Ihre Sitzung ist abgelaufen. Öffnen Sie den Link erneut, wenn dies wiederholt auftritt.",
+    "signHere": "Hier unterschreiben",
+    "initialHere": "Erstmalig",
+    "signatureField": "Unterschriftsfeld",
+    "initialsField": "Initialenfeld",
+    "changeSignature": "Unterschrift ändern",
+    "changeInitials": "Initialen ändern",
+    "textField": "Textfeld",
+    "checkboxField": "Kontrollkästchen",
+    "autoField": "Automatisch ausgefüllt",
+    "required": "erforderlich"
+  },
+  "adopt": {
+    "signatureTitle": "Unterschrift festlegen",
+    "initialsTitle": "Initialen festlegen",
+    "description": "Dies wird für alle Felder dieser Art im Dokument verwendet.",
+    "tabDraw": "Zeichnen",
+    "tabType": "Typ",
+    "tabUpload": "Hochladen",
+    "drawLabel": "Zeichnen Sie hier mit dem Finger oder der Maus",
+    "drawArea": "Zeichenbereich",
+    "clear": "Zurücksetzen",
+    "typeLabel": "Ihr Name",
+    "typeLabelInitials": "Ihre Initialen",
+    "typePreview": "Vorschau",
+    "uploadChoose": "Bild auswählen",
+    "uploadReplace": "Anderes Bild wählen",
+    "uploadHint": "Verwenden Sie ein Foto oder einen Scan Ihrer Unterschrift auf weißem Papier. PNG oder JPG.",
+    "uploadInvalid": "Diese Datei ist kein Bild, das wir lesen können.",
+    "uploadTooBig": "Dieses Bild ist zu groß. Wählen Sie eines unter 8 MB.",
+    "empty": "Fügen Sie zuerst Ihre Unterschrift hinzu.",
+    "emptyInitials": "Fügen Sie zuerst Ihre Initialen hinzu.",
+    "tooLarge": "Diese Unterschrift ist zu detailliert. Löschen Sie sie und versuchen Sie es mit einer einfacheren.",
+    "confirm": "Übernehmen und verwenden",
+    "cancel": "Abbrechen",
+    "close": "Schließen"
+  },
+  "decline": {
+    "title": "Unterschrift ablehnen",
+    "body": "Der Absender wird darüber informiert, dass Sie abgelehnt haben und warum. Dies kann nicht rückgängig gemacht werden.",
+    "reasonLabel": "Grund",
+    "reasonPlaceholder": "Teilen Sie dem Absender mit, warum Sie nicht unterschreiben",
+    "reasonRequired": "Geben Sie einen Grund ein.",
+    "submit": "Ablehnen",
+    "submitting": "Wird abgelehnt",
+    "cancel": "Zurück",
+    "failed": "Wir konnten Ihre Antwort nicht senden. Bitte versuchen Sie es erneut."
+  },
+  "result": {
+    "signedTitle": "Sie haben unterschrieben",
+    "signedBody": "Vielen Dank. Wir senden Ihnen das unterschriebene Dokument per E-Mail, sobald alle unterschrieben haben.",
+    "notYetTitle": "Sie sind noch nicht an der Reihe",
+    "notYetBody": "Andere Personen müssen zuerst unterschreiben. Wir benachrichtigen Sie per E-Mail, sobald Sie an der Reihe sind.",
+    "completedTitle": "Alle haben signiert",
+    "completedBody": "Das Dokument ist vollständig. Laden Sie unten Ihre unterschriebene Kopie herunter.",
+    "download": "Signiertes PDF herunterladen",
+    "sentBy": "Gesendet von {sender}"
+  }
+}

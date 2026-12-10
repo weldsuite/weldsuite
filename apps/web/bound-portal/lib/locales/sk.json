@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "Predvoľby e-mailov",
+    "unsubscribeTitle": "Odhlásenie z odberu · {workspace}",
+    "preferencesTitle": "Predvoľby e-mailov · {workspace}",
+    "confirmTitle": "Potvrďte svoj odber"
+  },
+  "notFound": {
+    "title": "Stránka sa nenašla",
+    "body": "Nič tu nie je. Otvorte odkaz v e-maile, ktorý ste dostali."
+  },
+  "invalid": {
+    "title": "Tento odkaz už nefunguje",
+    "body": "Otvorte odkaz v novšom e-maile od odosielateľa."
+  },
+  "error": {
+    "title": "Niečo sa pokazilo",
+    "body": "Túto stránku sa nepodarilo načítať. Skontrolujte pripojenie a skúste to znova.",
+    "retry": "Skúsiť znova"
+  },
+  "rateLimited": "Príliš veľa pokusov. Počkajte minútu a skúste to znova.",
+  "unsubscribe": {
+    "title": "Odhlásiť odber",
+    "intro": "Dostávate e-maily od {workspace} na adresu {email}.",
+    "topicIntro": "Tento e-mail vám bol odoslaný v rámci témy {topic}.",
+    "topicButton": "Odhlásiť odber témy {topic}",
+    "allButton": "Odhlásiť odber všetkého",
+    "reasonLegend": "Prečo odber odhlasujete? (voliteľné)",
+    "reasons": {
+      "tooMany": "Dostávam príliš veľa e-mailov",
+      "notRelevant": "E-maily pre mňa nie sú relevantné",
+      "neverSignedUp": "Na tieto e-maily som sa nikdy neprihlásil(a)",
+      "other": "Iný dôvod"
+    },
+    "detailsLabel": "Chcete niečo doplniť? (voliteľné)",
+    "working": "Odhlasuje sa odber…",
+    "failed": "Odber sa nepodarilo odhlásiť. Skúste to znova.",
+    "doneTopicTitle": "Odber témy {topic} bol odhlásený",
+    "doneTopicBody": "{workspace} už nebude posielať e-maily k téme {topic} na adresu {email}. E-mail, ktorý už bol na ceste, môže ešte doraziť.",
+    "doneAllTitle": "Odber bol odhlásený",
+    "doneAllBody": "{workspace} už nebude posielať marketingové e-maily na adresu {email}. E-mail, ktorý už bol na ceste, môže ešte doraziť.",
+    "preferencesLink": "Spravovať predvoľby e-mailov"
+  },
+  "preferences": {
+    "title": "Predvoľby e-mailov",
+    "intro": "Vyberte, ktoré e-maily posiela {workspace} na adresu {email}.",
+    "legend": "Témy",
+    "empty": "Nie sú k dispozícii žiadne témy na výber.",
+    "save": "Uložiť predvoľby",
+    "saving": "Ukladá sa…",
+    "saved": "Vaše predvoľby boli uložené.",
+    "failed": "Predvoľby sa nepodarilo uložiť. Skúste to znova.",
+    "unsubscribeAll": "Odhlásiť odber všetkého",
+    "unsubscribedAll": "Odhlásili ste odber všetkého. Ak chcete niektorú tému opäť dostávať, zapnite ju a uložte."
+  },
+  "confirm": {
+    "working": "Potvrdzuje sa váš odber…",
+    "noScript": "Odber potvrdíte výberom tlačidla.",
+    "submit": "Potvrdiť môj odber",
+    "confirmedTitle": "Váš odber je potvrdený",
+    "confirmedBody": "Ďakujeme. Na túto adresu budete dostávať e-maily od {workspace}.",
+    "confirmedGeneric": "Ďakujeme. Budete dostávať e-maily, na ktoré ste sa prihlásili.",
+    "topicsLabel": "Odoberáte:",
+    "expiredTitle": "Platnosť tohto odkazu vypršala",
+    "expiredBody": "Potvrdzovacie odkazy fungujú 7 dní. Prihláste sa znova a získate nový.",
+    "invalidTitle": "Tento odkaz nefunguje",
+    "invalidBody": "Tento potvrdzovací odkaz nie je platný. Uistite sa, že ste otvorili celý odkaz z e-mailu.",
+    "failed": "Odber sa nepodarilo potvrdiť. Skúste to znova."
+  }
+}

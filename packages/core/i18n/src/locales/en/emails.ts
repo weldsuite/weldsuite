@@ -12,6 +12,8 @@ export const emails = {
   },
   dates: {
     allDay: '{date} (all day)',
+    /** Month names of a report period ("November 2026"), the same as the server's `format.month.long`. */
+    months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
   },
   calendar: {
     subject: {
@@ -837,6 +839,47 @@ export const emails = {
       comment: 'Comment',
       pay: 'Pay now',
       footer: 'This message was sent on behalf of {shop}.',
+    },
+  },
+  /** The partner (reseller) emails: dunning and invitations. */
+  partner: {
+    dunning: {
+      pastDue: {
+        subject: 'Payment overdue: WeldSuite statement for {period}',
+        preview: 'Your WeldSuite statement for {period} is overdue.',
+        kicker: 'Payment overdue',
+        body: 'Your WeldSuite statement for {period} ({amount}) was due on {dueDate}. If it stays unpaid, the workspaces you manage become read-only on {readOnlyDate}.',
+      },
+      finalWarning: {
+        subject: 'Final warning: your workspaces go read-only on {readOnlyDate}',
+        preview: 'Pay the statement for {period} before {readOnlyDate}.',
+        kicker: 'Final warning',
+        body: 'Your WeldSuite statement for {period} ({amount}) is still unpaid. On {readOnlyDate} every workspace you manage becomes read-only: members can still sign in, view and export their data, but cannot change anything.',
+      },
+      suspended: {
+        subject: 'Your workspaces are read-only: WeldSuite statement for {period} unpaid',
+        preview: 'The workspaces you manage are read-only until the statement is paid.',
+        kicker: 'Workspaces read-only',
+        body: 'Your WeldSuite statement for {period} ({amount}) is {days} days overdue, so every workspace you manage is now read-only. Members can still sign in, view and export their data. Nothing is deleted, and paying the statement lifts the restriction automatically.',
+      },
+      statement: 'Statement',
+      amount: 'Amount',
+      dueDate: 'Due date',
+      overdue: 'Overdue',
+      overdueDays: '{days} days',
+      readOnlyDate: 'Read-only from',
+      payInvoice: 'Pay invoice',
+      openPortal: 'Open partner portal',
+      alreadyPaid: 'If you have already paid, no action is needed: the status updates when the payment arrives.',
+    },
+    invitation: {
+      subject: 'You are invited to the {partner} partner portal',
+      preview: 'Manage {partner} workspaces and licences in WeldSuite.',
+      kicker: 'Partner portal invitation',
+      body: 'You have been added to {partner} in the WeldSuite partner portal as {role}. Sign in with this email address to manage workspaces, licences and statements.',
+      open: 'Open partner portal',
+      footer: 'This invitation was sent to {email}.',
+      roles: { owner: 'Owner', admin: 'Admin', billing: 'Billing', viewer: 'Viewer' },
     },
   },
 };

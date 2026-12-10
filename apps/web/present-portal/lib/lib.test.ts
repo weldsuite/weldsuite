@@ -5,8 +5,13 @@ import { showSocketUrl, unwrapData } from '@/lib/client/api'
 import { ANY_FRAMING, NO_FRAMING, frameAncestorsFor, isEmbedPath } from '@/lib/csp'
 import { canAdvance, keyIndex, stepIndex, swipeDelta } from '@/lib/deck-nav'
 import { playOptions, parsePlaySearch } from '@/lib/embed-options'
-import { dictionaryFor } from '@/lib/server/dictionaries'
-import { fill, localeFromRequest } from '@/lib/i18n'
+import { languages } from '@weldsuite/i18n/locales/config'
+import { presentPortal } from '@weldsuite/i18n/locales/en/present-portal'
+import { dictionaryFor, hasDictionary, localeFromRequest } from '@/lib/server/dictionaries'
+import { fill, formatNumber } from '@/lib/i18n'
+import de from '@/lib/locales/de.json'
+import no from '@/lib/locales/no.json'
+import pl from '@/lib/locales/pl.json'
 import { JOIN_CODE_LENGTH, isJoinCode, normalizeJoinCode } from '@/lib/join-code'
 import {
   buildAnswer,
@@ -365,10 +370,26 @@ describe('language', () => {
   it('uses the locale cookie, then Accept-Language, then English', () => {
     expect(localeFromRequest('locale=nl', 'en')).toBe('nl')
     expect(localeFromRequest(null, 'nl-NL,nl;q=0.9,en;q=0.8')).toBe('nl')
-    expect(localeFromRequest('locale=de', 'it')).toBe('en')
-    expect(localeFromRequest('locale=de', 'fr')).toBe('fr')
+    expect(localeFromRequest('locale=de', 'it')).toBe('de')
+    expect(localeFromRequest('locale=xx', 'fr')).toBe('fr')
     expect(localeFromRequest('locale=es', 'nl')).toBe('es')
+    expect(localeFromRequest(null, 'ja, ko;q=0.5')).toBe('en')
     expect(localeFromRequest(null, null)).toBe('en')
+  })
+
+  it('matches a tag on its language, across all forty', () => {
+    expect(localeFromRequest(null, 'de-AT,de;q=0.9')).toBe('de')
+    expect(localeFromRequest(null, 'nb-NO,nb;q=0.9,en;q=0.5')).toBe('no')
+    expect(localeFromRequest('locale=nn', 'en')).toBe('no')
+    expect(localeFromRequest('locale=pl-PL', 'en')).toBe('pl')
+    expect(localeFromRequest('locale=toString', 'xx, cs;q=0.5')).toBe('cs')
+  })
+
+  it('writes numbers as the language does', () => {
+    expect(formatNumber(4.25, 'en', 1)).toBe('4.3')
+    expect(formatNumber(4.25, 'de', 1)).toBe('4,3')
+    expect(formatNumber(4, 'pl', 1)).toBe('4')
+    expect(formatNumber(1234, 'en')).toBe('1,234')
   })
 
   it('fills placeholders and leaves unknown ones', () => {
@@ -378,15 +399,26 @@ describe('language', () => {
 })
 
 describe('dictionaryFor', () => {
-  it('gives each language a dictionary with every key English has', () => {
-    const keys = (value: unknown, prefix = ''): string[] =>
-      value && typeof value === 'object'
-        ? Object.entries(value).flatMap(([key, inner]) => keys(inner, `${prefix}${key}.`))
-        : [prefix]
-    const english = keys(dictionaryFor('en')).sort()
-    for (const locale of ['nl', 'es', 'fr'] as const) {
-      expect(dictionaryFor(locale)).not.toBe(dictionaryFor('en'))
-      expect(keys(dictionaryFor(locale)).sort()).toEqual(english)
+  const keys = (value: unknown, prefix = ''): string[] =>
+    value && typeof value === 'object'
+      ? Object.entries(value).flatMap(([key, inner]) => keys(inner, `${prefix}${key}.`))
+      : [prefix]
+
+  it('gives each language a dictionary with every key English has', async () => {
+    const english = keys(await dictionaryFor('en')).sort()
+    for (const locale of languages.filter((l) => l !== 'en')) {
+      expect(hasDictionary(locale), locale).toBe(true)
+      const strings = await dictionaryFor(locale)
+      expect(strings, locale).not.toBe(presentPortal)
+      expect(keys(strings).sort(), locale).toEqual(english)
     }
+  })
+
+  it('reads German and Polish from their generated files', async () => {
+    expect(await dictionaryFor('en')).toBe(presentPortal)
+    expect(await dictionaryFor(localeFromRequest(null, 'de-DE,de;q=0.9'))).toEqual(de)
+    expect(await dictionaryFor(localeFromRequest('locale=pl', 'en'))).toEqual(pl)
+    expect(await dictionaryFor(localeFromRequest(null, 'nb-NO'))).toEqual(no)
+    expect((await dictionaryFor('pl')).notFound.title).not.toBe(presentPortal.notFound.title)
   })
 })

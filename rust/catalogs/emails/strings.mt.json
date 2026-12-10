@@ -1,0 +1,895 @@
+{
+  "aiProvider": {
+    "body": "{who} attiva {provider} bħala fornitur tal-AI għal {workspace}. Il-funzjonijiet issettjati biex jużawh jibagħtu l-kontenut tagħhom lil {provider}, li jipproċessah barra mill-UE.",
+    "enabledBy": "Attivat minn",
+    "greeting": "Bonġu {name},",
+    "greetingNoName": "Bonġu,",
+    "heading": "{provider} ġie attivat għall-AI",
+    "keyOwn": "Iċ-ċavetta tal-ispazju tax-xogħol stess",
+    "keySource": "Imħallas b'",
+    "keyWeldsuite": "Il-kont ta' WeldSuite, imħallas bħala krediti tal-AI",
+    "kicker": "Settings tal-AI",
+    "note": "Qed tirċievi din l-email għax int is-sid tal-ispazju tax-xogħol. Tista' terġa' titfi l-fornitur fis-settings tal-AI.",
+    "open": "Iftaħ is-settings tal-AI",
+    "outsideEu": "Barra mill-UE",
+    "preview": "{provider} jipproċessa d-data barra mill-UE.",
+    "provider": "Fornitur",
+    "region": "Reġjun",
+    "subject": "{provider} ġie attivat għall-AI f'\"{workspace}\""
+  },
+  "appAccess": {
+    "company": "Kumpanija",
+    "consent": "Regoli tal-kunsens",
+    "consentValue": "{countries}: il-kunsens minn qabel japplika wkoll għall-indirizzi tan-negozju",
+    "contact": "Kuntatt",
+    "countries": "Pajjiżi",
+    "email": "Email",
+    "kicker": "Talba ġdida ta' aċċess għal {app}",
+    "listSource": "Sors tal-lista",
+    "listSourceDetails": "Dettalji tal-lista",
+    "listSources": {
+      "bought_list": "Lista mixtrija",
+      "other": "Oħrajn",
+      "own_customers": "Klijenti proprji",
+      "own_research": "Riċerka proprja"
+    },
+    "preview": "{company} talab aċċess għal {app}.",
+    "review": "Irrevedi t-talba",
+    "subject": "Talba ta' aċċess: {app} għal {workspace}",
+    "terms": "Verżjoni tat-termini",
+    "useCase": "Każ ta' użu",
+    "volume": "Bgħatiet kuljum",
+    "website": "Websajt",
+    "workspace": "Spazju tax-xogħol",
+    "workspaceId": "ID tal-ispazju tax-xogħol"
+  },
+  "auth": {
+    "passwordReset": {
+      "body": "Irċevejna talba biex nirrisettjaw il-password ta' {email}.",
+      "expires": "Ir-rabta u l-kodiċi jiskadu fi {minutes} minuti.",
+      "footer": "Jekk ma talabtx dan, tista' tinjora din l-email. Il-password tiegħek tibqa' l-istess.",
+      "heading": "Agħżel password ġdida",
+      "kicker": "Reset tal-password",
+      "preview": "Agħżel password ġdida għal {email}.",
+      "reset": "Irrisettja l-password",
+      "subject": "Irrisettja l-password tiegħek ta' WeldSuite",
+      "useCode": "Jew daħħal dan il-kodiċi fuq l-iskrin tar-reset:"
+    },
+    "signInCode": {
+      "body": "Daħħal dan il-kodiċi biex tispiċċa tidħol:",
+      "expires": "Il-kodiċi jiskadi fi {minutes} minuti.",
+      "footer": "Jekk ma ppruvajtx tidħol, xi ħadd jista' jkun jaf il-password tiegħek. Biddilha kemm jista' jkun malajr.",
+      "heading": "Idħol f'WeldSuite",
+      "kicker": "Il-kodiċi tad-dħul tiegħek",
+      "preview": "Il-kodiċi tad-dħul tiegħek huwa {code}.",
+      "subject": "Il-kodiċi tad-dħul tiegħek għal WeldSuite: {code}"
+    },
+    "verifyEmail": {
+      "body": "Ikkonferma dan l-indirizz biex tispiċċa tissettja l-kont tiegħek.",
+      "confirm": "Ikkonferma l-indirizz tal-email",
+      "expires": "Ir-rabta u l-kodiċi jiskadu fi {minutes} minuti.",
+      "footer": "Jekk ma ħloqtx kont WeldSuite, tista' tinjora din l-email.",
+      "heading": "Merħba fi WeldSuite",
+      "kicker": "Ikkonferma l-indirizz tal-email tiegħek",
+      "preview": "Il-kodiċi ta' konferma tiegħek huwa {code}.",
+      "subject": "Ikkonferma l-indirizz tal-email tiegħek għal WeldSuite",
+      "useCode": "Jew daħħal dan il-kodiċi fuq l-iskrin tad-dħul:"
+    }
+  },
+  "billingDunning": {
+    "amount": "Ammont dovut",
+    "ended": {
+      "body": "Ħlas ta' {amount} għall-pjan {plan} ta' {workspace} baqa' miftuħ, għalhekk l-ispazju tax-xogħol għadda għall-pjan Free. Id-data tiegħek tinżamm. Agħżel pjan mill-ġdid biex terġa' tikseb is-seats u l-funzjonijiet tiegħek.",
+      "button": "Agħżel pjan",
+      "heading": "Il-pjan tiegħek intemm",
+      "note": "Qed tirċievi din l-email għax timmaniġġja l-fatturazzjoni tal-ispazju tax-xogħol.",
+      "preview": "Il-pjan {plan} intemm għax ħlas baqa' miftuħ.",
+      "subject": "\"{workspace}\" issa qiegħed fuq il-pjan Free"
+    },
+    "endsOn": "Il-pjan jispiċċa fi",
+    "failed": {
+      "body": "Ma stajniex niġbru {amount} għall-pjan {plan} ta' {workspace}. Il-pjan tiegħek jibqa' jaħdem sa {date}. Ħallas qabel dik id-data biex iżommu.",
+      "button": "Ħallas issa",
+      "heading": "Il-ħlas tiegħek ma għadax",
+      "note": "Il-ħlas isalva wkoll il-metodu tal-ħlas għat-tiġdid li jmiss. Qed tirċievi din l-email għax timmaniġġja l-fatturazzjoni tal-ispazju tax-xogħol.",
+      "preview": "Ħallas {amount} qabel {date} biex iżżomm {plan}.",
+      "subject": "Il-ħlas falla għal \"{workspace}\""
+    },
+    "failedNoMethod": {
+      "body": "Il-pjan {plan} ta' {workspace} ġġedded, imma m'hemm l-ebda metodu tal-ħlas reġistrat biex jitħallas {amount} minnu. Il-pjan tiegħek jibqa' jaħdem sa {date}. Żid metodu tal-ħlas qabel dik id-data biex iżommu.",
+      "button": "Ħallas u żid metodu tal-ħlas",
+      "heading": "Il-pjan tiegħek jeħtieġ metodu tal-ħlas",
+      "note": "Il-ħlas tal-ammont miftuħ isalva l-metodu tal-ħlas tiegħek għat-tiġdid li jmiss. Qed tirċievi din l-email għax timmaniġġja l-fatturazzjoni tal-ispazju tax-xogħol.",
+      "preview": "Żid metodu tal-ħlas qabel {date} biex iżżomm {plan}.",
+      "subject": "Żid metodu tal-ħlas għal \"{workspace}\""
+    },
+    "kicker": "Fatturazzjoni",
+    "plan": "Pjan",
+    "reminder": {
+      "body": "Il-pjan {plan} ta' {workspace} għadu għandu {amount} miftuħ. Jekk ma jitħallasx sa {date}, l-ispazju tax-xogħol jgħaddi għall-pjan Free.",
+      "button": "Ħallas issa",
+      "heading": "Il-ħlas tiegħek għadu miftuħ",
+      "note": "Qed tirċievi din l-email għax timmaniġġja l-fatturazzjoni tal-ispazju tax-xogħol.",
+      "preview": "Ħallas {amount} qabel {date} biex iżżomm {plan}.",
+      "subject": "Tfakkira: ħlas għadu miftuħ għal \"{workspace}\""
+    },
+    "reminderNoMethod": {
+      "body": "Il-pjan {plan} ta' {workspace} għadu għandu {amount} miftuħ għax m'hemm l-ebda metodu tal-ħlas reġistrat. Jekk ma jitħallasx sa {date}, l-ispazju tax-xogħol jgħaddi għall-pjan Free.",
+      "button": "Ħallas u żid metodu tal-ħlas",
+      "heading": "Il-pjan tiegħek għadu jeħtieġ metodu tal-ħlas",
+      "note": "Il-ħlas tal-ammont miftuħ isalva l-metodu tal-ħlas tiegħek għat-tiġdid li jmiss. Qed tirċievi din l-email għax timmaniġġja l-fatturazzjoni tal-ispazju tax-xogħol.",
+      "preview": "Żid metodu tal-ħlas qabel {date} biex iżżomm {plan}.",
+      "subject": "Tfakkira: \"{workspace}\" għadu jeħtieġ metodu tal-ħlas"
+    },
+    "renewsOn": "Jiġġedded fi",
+    "upcoming": {
+      "body": "Il-pjan {plan} ta' {workspace} jiġġedded fil-{date}, imma m'hemm l-ebda metodu tal-ħlas reġistrat biex jitħallas minnu. Żid metodu tal-ħlas qabel {date} biex iżżomm {plan}.",
+      "button": "Żid metodu tal-ħlas",
+      "heading": "Żid metodu tal-ħlas qabel {date}",
+      "note": "Jekk it-tiġdid ma jistax jitħallas, il-pjan tiegħek jibqa' jaħdem għal perjodu qasir ta' grazzja u mbagħad jgħaddi għall-pjan Free. Qed tirċievi din l-email għax timmaniġġja l-fatturazzjoni tal-ispazju tax-xogħol.",
+      "preview": "Żid metodu tal-ħlas qabel {date} biex iżżomm {plan}.",
+      "subject": "Żid metodu tal-ħlas għal \"{workspace}\" qabel {date}"
+    },
+    "workspace": "Spazju tax-xogħol"
+  },
+  "billingInvoice": {
+    "amount": "Total",
+    "amountInclVat": "Total inkluża l-VAT",
+    "body": "Grazzi għall-ħlas tiegħek. Il-fattura għal {workspace} hija lesta u diġà mħallsa, għalhekk m'hemm xejn aktar x'tħallas.",
+    "button": "Iftaħ il-fatturazzjoni",
+    "date": "Data tal-fattura",
+    "heading": "Fattura {number}",
+    "kicker": "Fatturazzjoni",
+    "note": "Iftaħ jew stampa l-fattura taħt Storja f'Settings › Fatturazzjoni. Qed tirċievi din l-email għax timmaniġġja l-fatturazzjoni tal-ispazju tax-xogħol.",
+    "number": "Numru tal-fattura",
+    "preview": "Il-fattura {number} hija mħallsa: {amount}",
+    "reverseNote": "Il-VAT hija bl-inverżjoni tal-ħlas: inti tikkontabilizzaha fid-dikjarazzjoni tal-VAT tiegħek stess (Artikolu 196 tad-Direttiva tal-VAT tal-UE).",
+    "subject": "Il-fattura WeldSuite tiegħek {number} għal \"{workspace}\"",
+    "vat": "VAT",
+    "vatCharged": "{amount} ({rate}%)",
+    "vatOutside": "Xejn, barra mill-UE",
+    "vatReverse": "Inverżjoni tal-ħlas",
+    "workspace": "Spazju tax-xogħol"
+  },
+  "billingUsage": {
+    "button": "Ara l-użu",
+    "full": {
+      "heading": "L-allowance ta' kull xahar intużat",
+      "preview": "{allowance} {meter} kollha ta' dan ix-xahar intużaw.",
+      "spends": "{workspace} uża {allowance} {meter} kollha li jinkludi l-pjan tiegħu dan ix-xahar. Sakemm l-allowance terġa' tibda fil-{date}, aktar użu jiswa krediti, u jieqaf meta jispiċċaw il-krediti.",
+      "stops": "{workspace} uża {allowance} {meter} kollha li jinkludi l-pjan tiegħu dan ix-xahar, għalhekk dan l-użu jieqaf sakemm l-allowance terġa' tibda fil-{date}. Agħmel upgrade tal-pjan biex tkompli qabel.",
+      "subject": "\"{workspace}\" uża {meter} kollha tiegħu dan ix-xahar"
+    },
+    "kicker": "Użu",
+    "meters": {
+      "campaign_emails": "emails tal-kampanji",
+      "emails": "emails",
+      "form_responses": "risposti tal-formoli",
+      "sign_requests": "talbiet ta' firma",
+      "workflow_runs": "eżekuzzjonijiet ta' flussi tax-xogħol"
+    },
+    "near": {
+      "heading": "L-allowance ta' kull xahar kważi spiċċat",
+      "preview": "{used} minn {allowance} {meter} użati dan ix-xahar.",
+      "spends": "{workspace} uża {used} mill-{allowance} {meter} li jinkludi l-pjan tiegħu dan ix-xahar. Wara l-allowance, aktar użu jiswa krediti sakemm terġa' tibda fil-{date}.",
+      "stops": "{workspace} uża {used} mill-{allowance} {meter} li jinkludi l-pjan tiegħu dan ix-xahar. Ladarba l-allowance tintuża kollha, dan l-użu jieqaf sakemm terġa' tibda fil-{date}, sakemm ma tagħmilx upgrade tal-pjan.",
+      "subject": "\"{workspace}\" uża 80% mill-{meter} tiegħu dan ix-xahar"
+    },
+    "note": "Qed tirċievi din l-email għax timmaniġġja l-fatturazzjoni tal-ispazju tax-xogħol.",
+    "resetsOn": "L-allowance terġa' tibda fi",
+    "used": "Użat dan ix-xahar",
+    "usedOf": "{used} minn {allowance} {meter}",
+    "workspace": "Spazju tax-xogħol"
+  },
+  "billingWallet": {
+    "autoTopUpFailed": {
+      "body": "Ma stajniex inħallsu mill-metodu tal-ħlas it-top-up awtomatiku ta' {credits} krediti għal {workspace}, għalhekk it-top-up awtomatiku issa huwa mitfi.",
+      "button": "Iftaħ il-fatturazzjoni",
+      "heading": "It-top-up awtomatiku falla",
+      "note": "Iċċekkja l-metodu tal-ħlas fil-paġna tal-fatturazzjoni, imbagħad erġa' ixgħel it-top-up awtomatiku. Qed tirċievi din l-email għax timmaniġġja l-fatturazzjoni tal-ispazju tax-xogħol.",
+      "preview": "It-top-up awtomatiku huwa mitfi sakemm terġa' tixgħelu.",
+      "subject": "It-top-up awtomatiku falla għal \"{workspace}\""
+    },
+    "credits": "Kreditu",
+    "empty": {
+      "body": "{workspace} uża l-krediti kollha tiegħu. L-AI, is-sejħiet u użu ieħor li jiswa krediti jieqfu sakemm tixtri aktar.",
+      "button": "Ixtri krediti",
+      "heading": "Ebda krediti li fadal",
+      "note": "It-top-up awtomatiku jista' jixtrilek krediti meta l-bilanċ jonqos. Qed tirċievi din l-email għax timmaniġġja l-fatturazzjoni tal-ispazju tax-xogħol.",
+      "preview": "L-użu li jiswa krediti jieqaf sakemm tixtri aktar.",
+      "subject": "\"{workspace}\" m'għandux krediti li fadal"
+    },
+    "kicker": "Kreditu",
+    "numbersCredits": "Krediti meħtieġa",
+    "numbersRenewOn": "In-numri tat-telefon jiġġeddu fi",
+    "numbersRenewal": {
+      "body": "In-numri tat-telefon ta' {workspace} jiġġeddu fil-{date} għal {credits} krediti b'kollox, u l-krediti li xtrajt mhux se jkoprux. Numru li ma jistax jiġġedded jiġi sospiż: ma jirċevi u ma jagħmel l-ebda sejħa sakemm ikun hemm il-krediti.",
+      "button": "Ixtri krediti",
+      "heading": "In-numri tat-telefon tiegħek jeħtieġu krediti biex jiġġeddu",
+      "note": "Żid krediti qabel {date} biex iżżomm in-numri tiegħek jaħdmu. Qed tirċievi din l-email għax timmaniġġja l-fatturazzjoni tal-ispazju tax-xogħol.",
+      "preview": "In-numri tat-telefon tiegħek jiġġeddu fil-{date} u jeħtieġu {credits} krediti.",
+      "subject": "Żid krediti biex iżżomm in-numri tat-telefon ta' \"{workspace}\""
+    },
+    "planUsed": {
+      "body": "{workspace} uża l-krediti kollha li jinkludi l-pjan tiegħu għal dan il-perjodu. Sakemm jiġġeddu fil-{date}, l-użu jiġi mill-krediti li xtrajt.",
+      "button": "Ara l-krediti",
+      "heading": "Il-krediti tal-pjan tiegħek intużaw kollha",
+      "note": "Meta jispiċċaw ukoll il-krediti mixtrija, l-użu li jiswa krediti jieqaf. Qed tirċievi din l-email għax timmaniġġja l-fatturazzjoni tal-ispazju tax-xogħol.",
+      "preview": "L-użu issa jiġi mill-krediti mixtrija sa {date}.",
+      "subject": "Il-krediti tal-pjan ta' \"{workspace}\" intużaw kollha"
+    },
+    "renewsOn": "Il-krediti tal-pjan jiġġeddu fi",
+    "workspace": "Spazju tax-xogħol"
+  },
+  "booking": {
+    "date": "Data",
+    "host": "Ospitant",
+    "intro": {
+      "cancelled": "Bonġu {name}, il-laqgħa tiegħek ma' {host} ġiet ikkanċellata.",
+      "confirmed": "Bonġu {name}, il-laqgħa tiegħek ma' {host} hija kkonfermata. L-istedina hija mwaħħla, biex tkun tista' żżidha mal-kalendarju tiegħek.",
+      "guest": "{booker} żiedek bħala mistieden ma' laqgħa ma' {host}. L-istedina hija mwaħħla.",
+      "rescheduled": "Bonġu {name}, il-laqgħa tiegħek ma' {host} ġiet imċaqalqa għal ħin ġdid. L-istedina aġġornata hija mwaħħla."
+    },
+    "joinVideoCall": "Ingħaqad mas-sejħa bil-vidjo",
+    "kicker": {
+      "cancelled": "Prenotazzjoni kkanċellata",
+      "confirmed": "Prenotazzjoni kkonfermata",
+      "guest": "Int mistieden",
+      "rescheduled": "Prenotazzjoni ppjanata mill-ġdid"
+    },
+    "location": "Lokazzjoni",
+    "manage": {
+      "cancel": "tikkanċella",
+      "cancelled": "Kienet żball, jew tixtieq tipprenota mill-ġdid? Wieġeb din l-email biex tikkuntattja lil {host}.",
+      "guest": "Mistoqsijiet? Wieġeb din l-email biex tikkuntattja lil {host}.",
+      "reschedule": "tippjana mill-ġdid",
+      "withLinks": "Għandek bżonn tagħmel tibdil? Tista' {reschedule} jew {cancel} din il-prenotazzjoni, jew twieġeb din l-email biex tikkuntattja lil {host}.",
+      "withoutLinks": "Għandek bżonn tagħmel tibdil? Wieġeb din l-email biex tikkuntattja lil {host}."
+    },
+    "messageFrom": "Nota minn {host}",
+    "phone": "Telefon",
+    "preview": {
+      "cancelled": "Il-laqgħa tiegħek ma' {host} fil-{date} ġiet ikkanċellata.",
+      "confirmed": "Il-laqgħa tiegħek ma' {host} hija kkonfermata għal {date}.",
+      "guest": "{booker} żiedek ma' laqgħa ma' {host} fil-{date}.",
+      "rescheduled": "Il-laqgħa tiegħek ma' {host} ġiet imċaqalqa għal {date}."
+    },
+    "subject": {
+      "cancelled": "Prenotazzjoni kkanċellata: {page} fil-{date}",
+      "confirmed": "Prenotazzjoni kkonfermata: {page} fil-{date}",
+      "guest": "Stedina: {page} fil-{date}",
+      "rescheduled": "Prenotazzjoni ppjanata mill-ġdid: {page} fil-{date}"
+    },
+    "time": "Ħin",
+    "videoCall": "Sejħa bil-vidjo"
+  },
+  "calendar": {
+    "footer": "Jekk ma kontx qed tistenna din l-istedina, tista' tinjora din l-email.",
+    "intro": {
+      "cancel": "{organizer} ikkanċella avveniment.",
+      "invite": "{organizer} stiednek għal avveniment.",
+      "removed": "{organizer} neħħak minn avveniment.",
+      "reschedule": "{organizer} ċaqlaq avveniment għal ħin ġdid.",
+      "restored": "{organizer} reġa' wettaq avveniment ikkanċellat.",
+      "update": "{organizer} aġġorna avveniment."
+    },
+    "joinVideo": "Ingħaqad mal-laqgħa bil-vidjo",
+    "joinWeldMeet": "Ingħaqad mal-laqgħa WeldMeet",
+    "preview": {
+      "cancel": "{organizer} ikkanċella {title}",
+      "invite": "{organizer} stiednek għal {title}",
+      "removed": "{organizer} neħħak minn {title}",
+      "reschedule": "{organizer} ċaqlaq {title} għal ħin ġdid",
+      "restored": "{organizer} reġa' wettaq {title}",
+      "update": "{organizer} aġġorna {title}"
+    },
+    "subject": {
+      "cancel": "Ikkanċellat: {title}",
+      "invite": "Stedina: {title}",
+      "removed": "Tneħħejt minn: {title}",
+      "reschedule": "Ippjanat mill-ġdid: {title}",
+      "restored": "Reġa' ġie rrestawrat: {title}",
+      "update": "Aġġornat: {title}"
+    },
+    "viewInCalendar": "Ara fil-WeldCalendar",
+    "when": "Meta",
+    "where": "Fejn"
+  },
+  "commerce": {
+    "approvalDecided": {
+      "bodyApproved": "L-ordni tiegħek {order} fil-{shop} għal {currency} {total} ġiet approvata.",
+      "bodyRejected": "L-ordni tiegħek {order} fil-{shop} għal {currency} {total} ġiet rifjutata. Mhux se tiġi pproċessata.",
+      "comment": "Kumment",
+      "decidedBy": "Deċiża minn {name}.",
+      "footer": "Dan il-messaġġ inbagħat f'isem {shop}.",
+      "heading": "Ordni {order}",
+      "kickerApproved": "L-ordni ġiet approvata",
+      "kickerRejected": "L-ordni ġiet rifjutata",
+      "pay": "Ħallas issa",
+      "previewApproved": "L-ordni tiegħek {order} għal {currency} {total} ġiet approvata.",
+      "previewRejected": "L-ordni tiegħek {order} għal {currency} {total} ġiet rifjutata.",
+      "subjectApproved": "L-ordni {order} ġiet approvata",
+      "subjectRejected": "L-ordni {order} ġiet rifjutata"
+    },
+    "approvalRequested": {
+      "body": "{requester} għamel l-ordni {order} fil-{shop} għal {currency} {total}. Teħtieġ l-approvazzjoni tiegħek.",
+      "bodyCompany": "{requester} minn {company} għamel l-ordni {order} fil-{shop} għal {currency} {total}. Teħtieġ l-approvazzjoni tiegħek.",
+      "footer": "Qed tirċievi dan għax tista' tapprova ordnijiet fil-{shop}.",
+      "heading": "Ordni {order}",
+      "kicker": "Approvazzjoni meħtieġa",
+      "open": "Irrevedi l-ordni",
+      "preview": "{requester} għamel l-ordni {order} għal {currency} {total}.",
+      "reasons": {
+        "buyer_limit": "It-total huwa 'l fuq mil-limitu tal-ordnijiet ta' dan ix-xerrej.",
+        "company_threshold": "It-total huwa 'l fuq mil-limitu ta' approvazzjoni tal-kumpanija tiegħek."
+      },
+      "subject": "L-ordni {order} teħtieġ l-approvazzjoni tiegħek"
+    },
+    "buyerInvitation": {
+      "body": "{company} tak aċċess biex tordna għalih fil-{shop} bħala {role}.",
+      "footer": "Dan il-messaġġ inbagħat f'isem {shop}. Jekk ma kontx qed tistennieh, tista' tinjora din l-email.",
+      "kicker": "{inviter} tak aċċess",
+      "kickerNoInviter": "Ngħatajt aċċess",
+      "open": "Iftaħ il-ħanut",
+      "preview": "{company} tak aċċess biex tordna fil-{shop}.",
+      "roles": {
+        "admin": "amministratur",
+        "approver": "approvatur",
+        "buyer": "xerrej"
+      },
+      "signIn": "Tidħol bl-indirizz tal-email tiegħek. Nibagħtulek kodiċi kull darba, għalhekk m'għandekx bżonn password.",
+      "subject": "{company} tak aċċess biex tordna fil-{shop}"
+    },
+    "orderConfirmation": {
+      "amount": "{currency} {amount}",
+      "awaitingApproval": "Din l-ordni tistenna l-approvazzjoni ta' kollega fil-kumpanija tiegħek. Nipproċessawha ladarba tiġi approvata.",
+      "body": "Irċevejna l-ordni tiegħek fil-{shop}. Dan huwa dak li ordnajt.",
+      "footer": "Dan il-messaġġ inbagħat f'isem {shop}.",
+      "heading": "Ordni {order}",
+      "kicker": "Konferma tal-ordni",
+      "line": "{quantity} × {name}",
+      "onInvoice": "Se tirċievi fattura għal din l-ordni.",
+      "preview": "Irċevejna l-ordni tiegħek {order}.",
+      "shipping": "Konsenja",
+      "subject": "L-ordni tiegħek {order} fil-{shop}",
+      "subtotal": "Subtotal",
+      "tax": "Taxxa",
+      "total": "Total",
+      "view": "Ara l-ordni tiegħek"
+    }
+  },
+  "dates": {
+    "allDay": "{date} (jum sħiħ)",
+    "months": [
+      "Jannar",
+      "Frar",
+      "Marzu",
+      "April",
+      "Mej",
+      "Ġunju",
+      "Lulju",
+      "Awwissu",
+      "Settembru",
+      "Ottubru",
+      "Novembru",
+      "Diċembru"
+    ]
+  },
+  "deletion": {
+    "cancelled": {
+      "body": "It-tħassir skedat ta' {workspace} ġie kkanċellat. L-ispazju tax-xogħol huwa attiv mill-ġdid.",
+      "kicker": "It-tħassir ikkanċellat",
+      "preview": "It-tħassir ta' {workspace} ġie kkanċellat.",
+      "subject": "L-ispazju tax-xogħol WeldSuite tiegħek \"{workspace}\" huwa attiv mill-ġdid"
+    },
+    "scheduled": {
+      "body": "{workspace} ġie sospiż u se jitħassar b'mod permanenti fil-{date}. L-aċċess huwa diżattivat waqt li huwa sospiż.",
+      "contact": "Jekk temmen li din hija żball, ikkuntattja s-sapport ta' WeldSuite qabel dik id-data. Wara, l-ispazju tax-xogħol u d-data kollha tiegħu jitneħħew għal dejjem.",
+      "kicker": "Spazju tax-xogħol sospiż",
+      "preview": "{workspace} se jitħassar fil-{date}.",
+      "reason": "Raġuni",
+      "subject": "L-ispazju tax-xogħol WeldSuite tiegħek \"{workspace}\" huwa skedat biex jitħassar"
+    }
+  },
+  "deskReport": {
+    "agentResolved": "{count} solvuti",
+    "agents": "L-aqwa aġenti",
+    "backlog": "Backlog bħalissa",
+    "backlogOpen": "Iftaħ",
+    "backlogUnassigned": "Mhux assenjat",
+    "backlogWaiting": "Qed jistennew lit-tim",
+    "csatShort": "CSAT",
+    "csvAttached": "In-numri huma mwaħħla bħala fajl CSV.",
+    "footer": "{name} ippjana dan ir-rapport (\"{schedule}\") fil-WeldDesk. Biex twaqqfu, itfi l-iskeda taħt Rapporti.",
+    "footerNoName": "Dan ir-rapport jinbagħat mill-iskeda \"{schedule}\" fil-WeldDesk. Biex twaqqfu, itfi l-iskeda taħt Rapporti.",
+    "introOverview": "Kif għamel it-tim f'dan il-perjodu, meta mqabbel mal-perjodu ta' qabel.",
+    "introSaved": "L-aħħar numri ta' dan ir-rapport.",
+    "kicker": "Rapport tal-WeldDesk · {period}",
+    "kpi": {
+      "created": "Biljetti ġodda",
+      "csat": "CSAT",
+      "firstResponseMedian": "L-ewwel tweġiba (medjan)",
+      "resolutionMedian": "Riżoluzzjoni (medjan)",
+      "resolved": "Solvuta",
+      "slaCompliance": "Kisba tal-SLA"
+    },
+    "newValue": "ġdid",
+    "noChange": "l-ebda tibdil",
+    "noData": "{title}: ebda data.",
+    "noValue": "Ebda data",
+    "open": "Iftaħ ir-rapport",
+    "overview": "Ħarsa ġenerali",
+    "periodRange": "{start} sa {end}",
+    "points": "punti",
+    "preview": "{report}, {period}.",
+    "subject": "Rapport tal-WeldDesk: {report} ({period})",
+    "units": {
+      "day": "j",
+      "hour": "h",
+      "minute": "m",
+      "second": "s"
+    }
+  },
+  "digest": {
+    "footer": "Qed tirċievi dan bħala membru ta' {workspace}.",
+    "heading": "Il-kompiti tiegħek",
+    "intro": "Bonġu {name}, hawn x'għandek quddiemek.",
+    "kicker": "Sommarju ta' kuljum · {date}",
+    "manage": "Settings tas-sommarju",
+    "overdue": "Skadut",
+    "personal": "Personali",
+    "preview": "{overdue} skaduti, {today} dovuti llum, {week} dovuti din il-ġimgħa.",
+    "subject": {
+      "overdue": "Il-kompiti tiegħek: {count} skaduti",
+      "upcoming": "Il-kompiti tiegħek għal illum: {count}"
+    },
+    "today": "Dovuti llum",
+    "viewAll": "Ara l-kompiti kollha",
+    "week": "Dovuti din il-ġimgħa"
+  },
+  "enterprise": {
+    "contact": "Kuntatt",
+    "email": "Email",
+    "kicker": "Mistoqsija Enterprise ġdida",
+    "org": "Org ta' Clerk",
+    "plan": "Pjan attwali",
+    "replyHint": "Wieġeb din l-email biex twieġeb direttament lil {contact}.",
+    "source": "Sors",
+    "subject": "Mistoqsija Enterprise: {company} ({size})",
+    "teamSize": "Daqs tat-tim",
+    "useCase": "Każ ta' użu",
+    "user": "Utent ta' Clerk",
+    "workspace": "Spazju tax-xogħol"
+  },
+  "forms": {
+    "code": {
+      "body": "Daħħal dan il-kodiċi fil-formola:",
+      "expires": "Il-kodiċi jiskadi fi {minutes} minuti.",
+      "footer": "Jekk ma talabtx dan il-kodiċi, tista' tinjora din l-email.",
+      "kicker": "Il-kodiċi tiegħek biex tiftaħ il-formola",
+      "preview": "Il-kodiċi tiegħek huwa {code}.",
+      "subject": "Il-kodiċi tiegħek biex tiftaħ \"{title}\": {code}"
+    },
+    "digest": {
+      "anonymous": "Anonimu",
+      "button": "Ara t-tweġibiet kollha",
+      "footer": "Qed tirċievi dan is-sommarju ta' kuljum minn {workspace} għax issegwi din il-formola.",
+      "intro": "{count} tweġibiet ġodda waslu mill-aħħar sommarju.",
+      "kicker": "Sommarju ta' kuljum",
+      "latest": "L-aħħar tweġibiet",
+      "more": "U {count} oħra.",
+      "preview": "{count} tweġibiet ġodda għal \"{title}\" mill-aħħar sommarju.",
+      "subject": "{count} tweġibiet ġodda għal \"{title}\""
+    },
+    "invite": {
+      "button": "Iftaħ il-formola",
+      "closes": "Il-formola tagħlaq fil-{date}.",
+      "footer": "Din ir-rabta hija personali. Jekk jogħġbok tibgħatha 'l quddiem.",
+      "kicker": "{sender} stiednek timla formola",
+      "messageFrom": "Messaġġ minn {sender}",
+      "preview": "{title}: ir-rabta personali tiegħek hija ġewwa.",
+      "reminderKicker": "Tfakkira minn {sender}: għadek ma weġibtx",
+      "reminderPreview": "Għadek ma mlejtx \"{title}\".",
+      "reminderSubject": "Tfakkira: \"{title}\"",
+      "subject": "{sender} stiednek timla \"{title}\""
+    },
+    "quota": {
+      "bodyFull": "Il-formoli tiegħek juru \"ma jaċċettawx tweġibiet bħalissa\" liż-żjara ġodda. In-nies li diġà qed jimlew formola xorta jistgħu jibagħtuha.",
+      "bodyNear": "Il-formoli jibqgħu jaċċettaw tweġibiet sakemm jintlaħaq il-limitu.",
+      "button": "Ara l-pjanijiet",
+      "footer": "Qed tirċievi dan għax int amministratur tal-ispazju tax-xogħol.",
+      "headingFull": "Użajt it-tweġibiet kollha ta' kull xahar tiegħek",
+      "headingNear": "Użajt {percent}% mit-tweġibiet ta' kull xahar tiegħek",
+      "kicker": "Użu ta' WeldForms",
+      "previewFull": "It-tweġibiet {limit} kollha ta' dan ix-xahar intużaw ({used}).",
+      "previewNear": "{used} minn {limit} tweġibiet użati dan ix-xahar.",
+      "resets": "L-għadd jerġa' jibda fil-{date}.",
+      "subjectFull": "{workspace} laħaq il-limitu ta' risposti tal-formoli ta' kull xahar",
+      "subjectNear": "{workspace} uża 80% mir-risposti tal-formoli ta' kull xahar tiegħu",
+      "usage": "{used} minn {limit} tweġibiet mitmuma dan ix-xahar."
+    },
+    "receipt": {
+      "body": "Hawn kopja tat-tweġibiet tiegħek.",
+      "footer": "Qed tirċievi din il-kopja għax ivverifikajt dan l-indirizz fuq il-formola.",
+      "kicker": "Grazzi għat-tweġiba tiegħek",
+      "preview": "Kopja ta' dak li bgħatt f'\"{title}\".",
+      "reference": "Tweġiba #{number}",
+      "subject": "It-tweġibiet tiegħek għal \"{title}\""
+    },
+    "response": {
+      "button": "Iftaħ it-tweġiba",
+      "footer": "Qed tirċievi dan għax issegwi din il-formola. Ibdlu fis-settings tan-notifiki tal-formola.",
+      "kicker": "Tweġiba ġdida",
+      "kickerFrom": "Tweġiba ġdida minn {respondent}",
+      "linkOnly": "Din il-formola għandha oqsma privati, għalhekk it-tweġibiet mhumiex f'din l-email. Iftaħ it-tweġiba biex taqraha.",
+      "preview": "Xi ħadd wieġeb \"{title}\".",
+      "subject": "Tweġiba ġdida għal \"{title}\""
+    }
+  },
+  "hrBank": {
+    "byHr": "Id-dettalji bankarji li għalihom {employer} iħallsek is-salarju nbidlu mill-HR, fil-{when}.",
+    "byYou": "Biddilt id-dettalji bankarji li għalihom {employer} iħallsek is-salarju, fil-{when}.",
+    "greeting": "Bonġu {name},",
+    "greetingNoName": "Bonġu,",
+    "heading": "Id-dettalji bankarji tiegħek nbidlu",
+    "kicker": "Pagi",
+    "notYou": "Jekk ma kontx qed tistenna dan, għid lill-HR minnufih, qabel il-ħlas tal-pagi li jmiss.",
+    "preview": "Il-kont li fih jitħallas is-salarju tiegħek inbidel.",
+    "privacy": "Għall-privatezza tiegħek, in-numru tal-kont qatt ma jinbagħat bl-email.",
+    "subject": "Id-dettalji bankarji tiegħek għall-pagi nbidlu"
+  },
+  "hrPayslip": {
+    "body": "Il-payslip tiegħek minn {employer} għall-ħlas tal-{date} hija lesta. Tista' taqraha u tniżżilha f'My HR.",
+    "greeting": "Bonġu {name},",
+    "greetingNoName": "Bonġu,",
+    "heading": "Il-payslip tiegħek hija lesta",
+    "kicker": "Payslip",
+    "open": "Iftaħ il-payslip tiegħi",
+    "preview": "Payslip ġdida minn {employer} hija lesta biex taqraha.",
+    "privacy": "Għall-privatezza tiegħek, id-dettalji tal-pagi qatt ma jinbagħtu bl-email.",
+    "subject": "Il-payslip tiegħek minn {employer} hija lesta"
+  },
+  "layout": {
+    "linkFallback": "Jew iftaħ din ir-rabta:",
+    "sentVia": "Mibgħut permezz ta' {product}"
+  },
+  "meet": {
+    "footer": "Jekk ma kontx qed tistenna din l-istedina, tista' tinjora din l-email.",
+    "intro": "{organizer} stiednek għal laqgħa bil-vidjo.",
+    "join": "Ingħaqad mal-laqgħa",
+    "noAccount": "Ma teħtieġ l-ebda kont. Ir-rabta tiftaħ il-laqgħa fil-brawżer tiegħek.",
+    "subject": "{organizer} stiednek għal {title}",
+    "when": "Meta"
+  },
+  "notifications": {
+    "footer": "Qed tirċievi dan għax in-notifiki bl-email huma mixgħula.",
+    "manage": "Settings tan-notifiki",
+    "open": "Iftaħ f'WeldSuite"
+  },
+  "outboundAlert": {
+    "domains": "Dominji tar-riċevituri",
+    "kicker": "Twissija tal-posta ħierġa",
+    "preview": "{summary}",
+    "recipients": "Riċevituri tal-ewwel kuntatt illum",
+    "review": "Iftaħ fil-console tal-amministratur",
+    "riskScore": "Punteġġ tar-riskju",
+    "severities": {
+      "info": "Info",
+      "urgent": "Urġenti",
+      "warning": "Twissija"
+    },
+    "severity": "Severità",
+    "sources": "Mibgħut permezz ta'",
+    "state": "Stat tal-bgħit",
+    "subject": "[{severity}] Posta ħierġa: {trigger} f'{workspace}",
+    "templateSubject": "Suġġett tal-mudell",
+    "trigger": "Trigger",
+    "triggers": {
+      "bounce_rate": "Rata għolja ta' bounce",
+      "cold_outreach_template": "Mudell ta' cold outreach",
+      "complaints": "Ilmenti dwar spam",
+      "phishing": "Phishing jew frodi",
+      "platform_budget": "Baġit tal-bgħit tal-pjattaforma",
+      "risk_score": "Punteġġ għoli tar-riskju",
+      "staff_review": "Rieżami mill-persunal"
+    },
+    "verdict": "Verdett tal-AI",
+    "workspace": "Spazju tax-xogħol",
+    "workspaceId": "ID tal-ispazju tax-xogħol"
+  },
+  "panel": {
+    "alert": {
+      "bodyFired": "{metric} kien {value} għal {period}: {condition}.",
+      "bodyResolved": "{metric} kien {value} għal {period}, m'għadux {condition}.",
+      "bodyTest": "Dan huwa test. Meta t-twissija taħdem, il-messaġġ tagħha jasal hawn bħal dan.",
+      "button": "Iftaħ it-twissija",
+      "checked": "Ċċekkjat",
+      "condition": "Kundizzjoni",
+      "conditionAbove": "'l fuq minn {value}",
+      "conditionAnomaly": "barra mill-firxa mistennija",
+      "conditionAny": "inbidel b'{percent}% jew aktar meta mqabbel mal-perjodu ta' qabel",
+      "conditionBelow": "'l isfel minn {value}",
+      "conditionDecrease": "{percent}% 'l isfel jew aktar mill-perjodu ta' qabel",
+      "conditionIncrease": "{percent}% 'l fuq jew aktar mill-perjodu ta' qabel",
+      "footer": "Qed tirċievi dan għax int riċevitur ta' din it-twissija ta' WeldPanel.",
+      "headingFired": "{alert} qed taħdem",
+      "headingResolved": "{alert} reġgħet għan-normal",
+      "headingTest": "Messaġġ tat-test għal {alert}",
+      "intervals": {
+        "daily": "Kuljum",
+        "hourly": "Kull siegħa",
+        "weekly": "Kull ġimgħa"
+      },
+      "kicker": "Twissija ta' WeldPanel · {project}",
+      "limit": "Limitu",
+      "metric": "Metrika",
+      "noData": "ebda data",
+      "period": "Perjodu",
+      "preview": "{metric}: {value}",
+      "sensitivity": {
+        "high": "sensittività għolja",
+        "low": "sensittività baxxa",
+        "medium": "sensittività medja"
+      },
+      "subjectFired": "Twissija: {alert}",
+      "subjectResolved": "Solvuta: {alert}",
+      "subjectTest": "Test: {alert}",
+      "value": "Valur",
+      "weekOf": "ġimgħa ta' {date}"
+    },
+    "exportFailing": {
+      "body": "L-aħħar {count} tentattivi biex jinkiteb f'{bucket} falliet. WeldPanel jibqa' jipprova; xejn ma jinqabeż, għalhekk l-esportazzjoni taqbad malli d-destinazzjoni terġa' taċċetta fajls.",
+      "button": "Iftaħ l-esportazzjonijiet",
+      "error": "L-aħħar żball",
+      "footer": "Qed tirċievi dan għax issettjajt din l-esportazzjoni.",
+      "heading": "L-esportazzjoni {name} qed tfalli",
+      "kicker": "Esportazzjoni ta' WeldPanel · {project}",
+      "subject": "L-esportazzjoni {name} ta' WeldPanel qed tfalli"
+    },
+    "reportDigest": {
+      "button": "Iftaħ f'WeldPanel",
+      "failed": "Dan ir-rapport ma setax jitħaddem.",
+      "footer": "Qed tirċievi dan għax int riċevitur tar-rapport skedat {name}.",
+      "introDashboard": "L-aħħar numri minn dan id-dashboard.",
+      "introReport": "L-aħħar numri minn dan ir-rapport.",
+      "kicker": "Rapport skedat ta' WeldPanel · {project}",
+      "labels": {
+        "bounceRate": "Rata ta' bounce",
+        "breakdown": "L-aqwa valuri",
+        "cohortSize": "Nies fl-ewwel perjodu",
+        "conversion": "Konverżjoni",
+        "pageviews": "Veduti tal-paġni",
+        "period": "Perjodu {n}",
+        "periods": "Żamma skont il-perjodu",
+        "retained": "Mżomm wara perjodu wieħed",
+        "steps": "Passi",
+        "topPages": "L-aqwa paġni",
+        "visitors": "Viżitaturi",
+        "visits": "Żjarat"
+      },
+      "more": "{count} rapporti oħra fid-dashboard.",
+      "newValue": "ġdid",
+      "noChange": "l-ebda tibdil",
+      "noData": "Ebda data f'dan il-perjodu.",
+      "openToSee": "Iftaħ ir-rapport f'WeldPanel biex taraħ.",
+      "preview": "L-aħħar numri minn {target}.",
+      "previous": "perjodu preċedenti {value}",
+      "subject": "{name}: {target}"
+    },
+    "usage": {
+      "amount": "{used} minn {allowance}",
+      "bodyEventsBlocked": "Il-wallet tal-krediti tiegħek ma jistax ikopri l-blokk li jmiss ta' użu u l-avvenimenti huma aktar minn 10% 'l fuq mill-allowance, għalhekk l-avvenimenti u r-reġistrazzjonijiet ġodda jitwaqqgħu sax-xahar li jmiss, top-up jew upgrade tal-pjan. L-avvenimenti mwaqqgħa ma jistgħux jiġu rkuprati.",
+      "bodyFull": "L-użu 'l fuq mill-allowance issa jitħallas mill-wallet tal-krediti tiegħek f'blokok, għalhekk it-traċċar ikompli jaħdem.",
+      "bodyNear": "L-użu 'l fuq mill-allowance jitħallas mill-wallet tal-krediti tiegħek f'blokok, għalhekk it-traċċar ikompli jaħdem.",
+      "bodyReplayBlocked": "Il-wallet tal-krediti tiegħek ma jistax ikopri l-blokk li jmiss ta' użu, għalhekk ma jsirux reġistrazzjonijiet ġodda. L-avvenimenti xorta jingħaddu. Żid krediti jew agħmel upgrade tal-pjan tiegħek biex tkompli.",
+      "button": "Ara l-użu",
+      "events": "Avvenimenti",
+      "footer": "Qed tirċievi dan għax int is-sid tal-ispazju tax-xogħol.",
+      "headingEventsBlocked": "L-avvenimenti ġodda qed jitwaqqgħu",
+      "headingFull": "Użajt l-allowance ta' kull xahar tiegħek",
+      "headingNear": "Użajt 80% mill-allowance ta' kull xahar tiegħek",
+      "headingReplayBlocked": "Ir-reġistrazzjonijiet ġodda waqfu",
+      "kicker": "Użu ta' WeldPanel",
+      "previewBlocked": "Il-wallet tal-krediti tiegħek ma jistax ikopri aktar użu ta' WeldPanel.",
+      "previewFull": "L-allowance ta' dan ix-xahar intużat: {events} avvenimenti u {recordings} reġistrazzjonijiet.",
+      "previewNear": "{events} avvenimenti u {recordings} reġistrazzjonijiet użati dan ix-xahar.",
+      "recordings": "Reġistrazzjonijiet",
+      "resets": "L-għadd jerġa' jibda fil-{date}.",
+      "subjectEventsBlocked": "WeldPanel qed iwaqqa' avvenimenti għal {workspace}",
+      "subjectFull": "{workspace} uża l-allowance ta' WeldPanel tiegħu għal dan ix-xahar",
+      "subjectNear": "{workspace} uża 80% mill-allowance ta' WeldPanel tiegħu",
+      "subjectReplayBlocked": "WeldPanel waqaf jirreġistra sessjonijiet għal {workspace}"
+    }
+  },
+  "partner": {
+    "dunning": {
+      "alreadyPaid": "Jekk diġà ħallast, m'għandek bżonn tagħmel xejn: l-istatus jiġi aġġornat meta jasal il-ħlas.",
+      "amount": "Ammont",
+      "dueDate": "Data tal-iskadenza",
+      "finalWarning": {
+        "body": "Ir-rendikont tiegħek ta' WeldSuite għal {period} ({amount}) għadu ma tħallasx. Nhar {readOnlyDate} kull spazju tax-xogħol li timmaniġġja jsir għall-qari biss: il-membri xorta jistgħu jidħlu, jaraw u jesportaw id-data tagħhom, iżda ma jistgħu jibdlu xejn.",
+        "kicker": "Twissija finali",
+        "preview": "Ħallas ir-rendikont għal {period} qabel {readOnlyDate}.",
+        "subject": "Twissija finali: l-ispazji tax-xogħol tiegħek isiru għall-qari biss nhar {readOnlyDate}"
+      },
+      "openPortal": "Iftaħ il-portal tal-imsieħba",
+      "overdue": "Skadut",
+      "overdueDays": "{days} jum",
+      "pastDue": {
+        "body": "Ir-rendikont tiegħek ta' WeldSuite għal {period} ({amount}) kellu jitħallas sa {dueDate}. Jekk jibqa' ma jitħallasx, l-ispazji tax-xogħol li timmaniġġja jsiru għall-qari biss nhar {readOnlyDate}.",
+        "kicker": "Ħlas skadut",
+        "preview": "Ir-rendikont tiegħek ta' WeldSuite għal {period} huwa skadut.",
+        "subject": "Ħlas skadut: rendikont ta' WeldSuite għal {period}"
+      },
+      "payInvoice": "Ħallas il-fattura",
+      "readOnlyDate": "Għall-qari biss minn",
+      "statement": "Dikjarazzjoni",
+      "suspended": {
+        "body": "Ir-rendikont tiegħek ta' WeldSuite għal {period} ({amount}) ilu skadut {days} jum, għalhekk kull spazju tax-xogħol li timmaniġġja issa huwa għall-qari biss. Il-membri xorta jistgħu jidħlu, jaraw u jesportaw id-data tagħhom. Xejn ma jitħassar, u meta jitħallas ir-rendikont ir-restrizzjoni titneħħa awtomatikament.",
+        "kicker": "Spazji tax-xogħol għall-qari biss",
+        "preview": "L-ispazji tax-xogħol li timmaniġġja huma għall-qari biss sakemm jitħallas ir-rendikont.",
+        "subject": "L-ispazji tax-xogħol tiegħek huma għall-qari biss: rendikont ta' WeldSuite għal {period} mhux imħallas"
+      }
+    },
+    "invitation": {
+      "body": "Ġejt miżjud ma' {partner} fil-portal tal-imsieħba ta' WeldSuite bħala {role}. Idħol b'dan l-indirizz tal-email biex timmaniġġja spazji tax-xogħol, liċenzji u rendikonti.",
+      "footer": "Din l-istedina ntbagħtet lil {email}.",
+      "kicker": "Stedina għall-portal tal-imsieħba",
+      "open": "Iftaħ il-portal tal-imsieħba",
+      "preview": "Immaniġġja l-ispazji tax-xogħol u l-liċenzji ta' {partner} f'WeldSuite.",
+      "roles": {
+        "admin": "Amministratur",
+        "billing": "Fatturazzjoni",
+        "owner": "Sid",
+        "viewer": "Osservatur"
+      },
+      "subject": "Ġejt mistieden fil-portal tal-imsieħba ta' {partner}"
+    }
+  },
+  "portal": {
+    "expiresCode": "Il-kodiċi jiskadi fi {minutes} minuti.",
+    "expiresLink": "Ir-rabta u l-kodiċi jiskadu fi {minutes} minuti.",
+    "footer": "Jekk ma ppruvajtx tidħol, tista' tinjora din l-email.",
+    "kickerCode": "Il-kodiċi tad-dħul tiegħek",
+    "kickerLink": "Idħol",
+    "preview": "Il-kodiċi tad-dħul tiegħek huwa {code}.",
+    "signIn": "Idħol",
+    "subject": {
+      "code": "Il-kodiċi tad-dħul tiegħek għal {portal}: {code}",
+      "link": "Idħol f'{portal}"
+    },
+    "useCode": "Daħħal dan il-kodiċi biex tidħol:",
+    "useLink": "Jew daħħal dan il-kodiċi:"
+  },
+  "portalInvite": {
+    "body": "Fil-portal tal-proġett ta' {workspace} tista' ssegwi l-progress ta' dan il-proġett, taqra r-rapporti tal-istatus tiegħu u tapprova dak li jeħtieġ id-deċiżjoni tiegħek.",
+    "footer": "Din l-istedina nbagħtet f'isem {workspace}. Jekk ma kontx qed tistenniha, tista' tinjora din l-email.",
+    "greeting": "Bonġu {name},",
+    "greetingNoName": "Bonġu,",
+    "kicker": "{inviter} stiednek issegwi proġett",
+    "kickerNoInviter": "Ġejt mistieden issegwi proġett",
+    "open": "Iftaħ il-portal tal-proġett",
+    "preview": "{inviter} stiednek issegwi {project}.",
+    "previewNoInviter": "Ġejt mistieden issegwi {project}.",
+    "signIn": "M'għandekx bżonn password. Iftaħ il-portal u daħħal dan l-indirizz tal-email: nibagħtulek kodiċi darba biex tidħol.",
+    "subject": "Ġejt mistieden issegwi {project}"
+  },
+  "reachApproved": {
+    "body": "Approvajna {workspace} għal WeldReach. Iftaħu biex iżżid id-dettalji tas-sender tiegħek, metodu tal-ħlas għall-inboxes u l-ewwel dominju tiegħek.",
+    "greeting": "Bonġu {name},",
+    "greetingNoName": "Bonġu,",
+    "heading": "WeldReach huwa lest",
+    "kicker": "Aċċess approvat",
+    "limits": "Biex tibda, tista' tqabbad sa {domains} dominji u {mailboxes} inboxes, u tibgħat sa {sends} emails kuljum. Staqsina jekk għandek bżonn aktar.",
+    "open": "Iftaħ WeldReach",
+    "preview": "L-aċċess tiegħek għal WeldReach ġie approvat.",
+    "subject": "WeldReach huwa lest għal {workspace}",
+    "terms": "Il-bgħit jibqa' suġġett għat-termini li aċċettajt: indirizzi tan-negozju biss, l-identità tiegħek u opt-out f'kull email, u opt-outs rispettati għal dejjem. WeldSuite jista' jissospendi l-bgħit jekk l-ilmenti jew il-bounces jogħlew."
+  },
+  "reachRejected": {
+    "again": "Jekk is-sitwazzjoni tiegħek tinbidel, tista' titlob aċċess mill-ġdid mill-app store. Għal mistoqsijiet, ikkuntattja s-sapport ta' WeldSuite.",
+    "body": "Irrevedejna t-talba ta' aċċess għal WeldReach għal {workspace} u ma stajniex napprovawha bħalissa.",
+    "greeting": "Bonġu {name},",
+    "greetingNoName": "Bonġu,",
+    "heading": "Ma stajniex napprovaw it-talba tiegħek",
+    "kicker": "Talba ta' aċċess",
+    "open": "Iftaħ l-app store",
+    "preview": "Ma stajniex napprovaw it-talba tiegħek ta' aċċess għal WeldReach.",
+    "reason": "Raġuni",
+    "subject": "It-talba tiegħek ta' aċċess għal WeldReach għal {workspace}"
+  },
+  "sign": {
+    "code": {
+      "body": "Daħħal dan il-kodiċi fil-paġna tal-iffirmar:",
+      "expires": "Il-kodiċi jiskadi fi {minutes} minuti.",
+      "footer": "Jekk ma fetaħtx rabta ta' firma għadni kif, tista' tinjora din l-email.",
+      "kicker": "Il-kodiċi tiegħek biex tiftaħ id-dokument",
+      "preview": "Il-kodiċi tiegħek huwa {code}.",
+      "subject": "Il-kodiċi tiegħek biex tiftaħ \"{title}\": {code}"
+    },
+    "completed": {
+      "attached": "Id-dokument iffirmat huwa mwaħħal, b'ċertifikat ta' tlestija li jirreġistra min iffirma u meta.",
+      "button": "Niżżel il-PDF iffirmat",
+      "download": "Niżżel id-dokument iffirmat biċ-ċertifikat ta' tlestija tiegħu:",
+      "footer": "Żomm din l-email jew il-PDF bħala kopja tiegħek tad-dokument iffirmat.",
+      "kicker": "Kulħadd iffirma",
+      "open": "Iftaħ it-talba",
+      "preview": "Kulħadd iffirma \"{title}\".",
+      "signers": "Iffirmat minn",
+      "subject": "\"{title}\" huwa ffirmat"
+    },
+    "declined": {
+      "body": "It-talba hija magħluqa; ħadd ieħor ma jista' jiffirmaha. Tista' tibgħat talba ġdida ladarba tissolva l-kwistjoni.",
+      "kicker": "{name} irrifjuta li jiffirma",
+      "open": "Iftaħ it-talba",
+      "preview": "{name} irrifjuta li jiffirma.",
+      "reason": "Ir-raġuni tiegħu",
+      "subject": "{name} irrifjuta li jiffirma \"{title}\""
+    },
+    "expired": {
+      "body": "Mhux kulħadd iffirma qabel id-data tal-iskadenza, għalhekk it-talba hija magħluqa u r-rabtiet tagħha ma jaħdmux aktar. Ibgħat talba ġdida jekk għad għandek bżonn il-firem.",
+      "kicker": "It-talba tiegħek ta' firma skadiet",
+      "open": "Iftaħ it-talba",
+      "preview": "Mhux kulħadd iffirma \"{title}\" fil-ħin.",
+      "subject": "\"{title}\" skada qabel ma kulħadd iffirma",
+      "unsigned": "Mhux iffirmat minn"
+    },
+    "request": {
+      "button": "Irrevedi u iffirma",
+      "expires": "Iffirma qabel {date}. Wara dik id-data r-rabta tieqaf taħdem.",
+      "footer": "Ir-rabta f'din l-email hija personali. Tibgħatha 'l quddiem: kull min għandha jista' jiftaħ u jiffirma d-dokument bħalek.",
+      "kicker": "{sender} bagħtlek dokument biex tiffirma",
+      "messageFrom": "Messaġġ minn {sender}",
+      "preview": "Irrevedi u iffirma \"{title}\".",
+      "reminderKicker": "Tfakkira: {sender} qed jistenna l-firma tiegħek",
+      "reminderPreview": "Tfakkira biex tirrevedi u tiffirma \"{title}\".",
+      "reminderSubject": "Tfakkira: {sender} qed jistenna li tiffirma \"{title}\"",
+      "subject": "{sender} bagħtlek \"{title}\" biex tiffirma"
+    },
+    "voided": {
+      "body": "M'għandekx għalfejn tiffirmaha aktar, u r-rabta tal-firma ma taħdimx aktar.",
+      "kicker": "{sender} ikkanċella din it-talba ta' firma",
+      "preview": "{sender} ikkanċella din it-talba ta' firma.",
+      "reason": "Ir-raġuni tiegħu",
+      "subject": "\"{title}\" ġie kkanċellat"
+    }
+  },
+  "statusReport": {
+    "footer": "Qed tirċievi dan għax issegwi {project}.",
+    "intro": "Bonġu {name}, hawn l-aħħar rapport tal-istatus.",
+    "introNoName": "Hawn l-aħħar rapport tal-istatus.",
+    "kicker": "Rapport tal-istatus · {period}",
+    "preview": "{project}: {status}. Rapport tal-istatus għal {period}.",
+    "publishedBy": "Ippubblikat minn {name}.",
+    "status": {
+      "amber": "Friskju",
+      "green": "Fuq triq tajba",
+      "red": "Barra mit-triq"
+    },
+    "statusLabel": "Status ġenerali",
+    "subject": "Rapport tal-istatus: {project}, {period} ({status})",
+    "view": "Ara r-rapport sħiħ"
+  },
+  "task": {
+    "due": "Dovut",
+    "intro": "{assigner} assenjalek kompitu.",
+    "priorities": {
+      "high": "Għolja",
+      "low": "Baxxa",
+      "medium": "Medja",
+      "urgent": "Urġenti"
+    },
+    "priority": "Prijorità",
+    "project": "Proġett",
+    "subject": "{assigner} assenjalek: {title}",
+    "view": "Ara l-kompitu"
+  },
+  "workspaceInvite": {
+    "accept": "Aċċetta l-istedina",
+    "body": "Ġejt mistieden għal {workspace} fuq WeldSuite bħala {role}. Aċċetta l-istedina biex tibda.",
+    "footer": "Din l-istedina nbagħtet lil {email}. Jekk ma kontx qed tistenniha, tista' tinjora din l-email.",
+    "intro": "{inviter} stiednek tingħaqad ma'",
+    "preview": "Ingħaqad ma' {workspace} fuq WeldSuite.",
+    "subject": "{inviter} stiednek għal {workspace} fuq WeldSuite"
+  }
+}

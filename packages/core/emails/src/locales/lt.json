@@ -1,0 +1,895 @@
+{
+  "layout": {
+    "sentVia": "Išsiųsta per {product}",
+    "linkFallback": "Arba atidarykite šią nuorodą:"
+  },
+  "dates": {
+    "allDay": "{date} (visą dieną)",
+    "months": [
+      "Sausis",
+      "Vasaris",
+      "Kovas",
+      "Balandis",
+      "Geg",
+      "Birželis",
+      "Liepa",
+      "Rugpjūtis",
+      "Rugsėjis",
+      "Spalis",
+      "Lapkritis",
+      "Gruodis"
+    ]
+  },
+  "calendar": {
+    "subject": {
+      "invite": "Kvietimas: {title}",
+      "update": "Atnaujinta: {title}",
+      "reschedule": "Perplanuota: {title}",
+      "cancel": "Atšaukta: {title}",
+      "removed": "Buvote pašalinti iš: {title}",
+      "restored": "Vėl vyks: {title}"
+    },
+    "preview": {
+      "invite": "{organizer} pakvietė jus į: {title}",
+      "update": "{organizer} atnaujino: {title}",
+      "reschedule": "{organizer} perkėlė „{title}“ į naują laiką",
+      "cancel": "{organizer} atšaukė: {title}",
+      "removed": "{organizer} pašalino jus iš: {title}",
+      "restored": "{organizer} vėl įtraukė į planą: {title}"
+    },
+    "intro": {
+      "invite": "{organizer} pakvietė jus į įvykį.",
+      "update": "{organizer} atnaujino įvykį.",
+      "reschedule": "{organizer} perkėlė įvykį į naują laiką.",
+      "cancel": "{organizer} atšaukė įvykį.",
+      "removed": "{organizer} pašalino jus iš įvykio.",
+      "restored": "{organizer} vėl įtraukė į planą atšauktą įvykį."
+    },
+    "when": "Kada",
+    "where": "Kur",
+    "joinWeldMeet": "Prisijungti prie WeldMeet susitikimo",
+    "joinVideo": "Prisijungti prie vaizdo susitikimo",
+    "viewInCalendar": "Peržiūrėti WeldCalendar",
+    "footer": "Jei šio kvietimo nesitikėjote, galite ignoruoti šį el. laišką."
+  },
+  "meet": {
+    "subject": "{organizer} pakvietė jus į: {title}",
+    "intro": "{organizer} pakvietė jus į vaizdo susitikimą.",
+    "when": "Kada",
+    "join": "Prisijungti prie susitikimo",
+    "noAccount": "Paskyros nereikia. Nuoroda atidaro susitikimą jūsų naršyklėje.",
+    "footer": "Jei šio kvietimo nesitikėjote, galite ignoruoti šį el. laišką."
+  },
+  "booking": {
+    "subject": {
+      "confirmed": "Rezervacija patvirtinta: {page}, {date}",
+      "rescheduled": "Rezervacija perplanuota: {page}, {date}",
+      "cancelled": "Rezervacija atšaukta: {page}, {date}",
+      "guest": "Kvietimas: {page}, {date}"
+    },
+    "preview": {
+      "confirmed": "Jūsų susitikimas su {host} patvirtintas: {date}.",
+      "rescheduled": "Jūsų susitikimas su {host} perkeltas į {date}.",
+      "cancelled": "Jūsų susitikimas su {host} {date} atšauktas.",
+      "guest": "{booker} pridėjo jus į susitikimą su {host}: {date}."
+    },
+    "kicker": {
+      "confirmed": "Rezervacija patvirtinta",
+      "rescheduled": "Rezervacija perplanuota",
+      "cancelled": "Rezervacija atšaukta",
+      "guest": "Esate pakviesti"
+    },
+    "intro": {
+      "confirmed": "Sveiki, {name}, jūsų susitikimas su {host} patvirtintas. Kvietimas pridėtas, todėl galite įtraukti jį į kalendorių.",
+      "rescheduled": "Sveiki, {name}, jūsų susitikimas su {host} perkeltas į naują laiką. Atnaujintas kvietimas pridėtas.",
+      "cancelled": "Sveiki, {name}, jūsų susitikimas su {host} atšauktas.",
+      "guest": "{booker} pridėjo jus kaip svečią į susitikimą su {host}. Kvietimas pridėtas."
+    },
+    "host": "Šeimininkas",
+    "date": "Data",
+    "time": "Laikas",
+    "location": "Vieta",
+    "phone": "Telefonas",
+    "videoCall": "Vaizdo skambutis",
+    "joinVideoCall": "Prisijungti prie vaizdo skambučio",
+    "messageFrom": "Žinutė nuo {host}",
+    "manage": {
+      "withLinks": "Reikia ką nors pakeisti? Galite {reschedule} arba {cancel} šią rezervaciją arba atsakyti į šį el. laišką, kad susisiektumėte su {host}.",
+      "withoutLinks": "Reikia ką nors pakeisti? Atsakykite į šį el. laišką, kad susisiektumėte su {host}.",
+      "cancelled": "Tai buvo klaida arba norite rezervuoti iš naujo? Atsakykite į šį el. laišką, kad susisiektumėte su {host}.",
+      "guest": "Klausimų? Atsakykite į šį el. laišką, kad susisiektumėte su {host}.",
+      "reschedule": "perplanuoti",
+      "cancel": "atšaukti"
+    }
+  },
+  "workspaceInvite": {
+    "subject": "{inviter} pakvietė jus į {workspace} WeldSuite",
+    "preview": "Prisijunkite prie {workspace} WeldSuite.",
+    "intro": "{inviter} pakvietė jus prisijungti prie",
+    "body": "Esate pakviesti į {workspace} WeldSuite kaip {role}. Priimkite kvietimą, kad pradėtumėte.",
+    "accept": "Priimti kvietimą",
+    "footer": "Šis kvietimas išsiųstas adresu {email}. Jei jo nesitikėjote, galite ignoruoti šį el. laišką."
+  },
+  "notifications": {
+    "open": "Atidaryti WeldSuite",
+    "footer": "Gaunate tai, nes įjungti el. pašto pranešimai.",
+    "manage": "Pranešimų nustatymai"
+  },
+  "task": {
+    "subject": "{assigner} jums priskyrė: {title}",
+    "intro": "{assigner} jums priskyrė užduotį.",
+    "project": "Projekto",
+    "priority": "Prioritetas",
+    "due": "Terminas",
+    "view": "Peržiūrėti užduotį",
+    "priorities": {
+      "low": "Žemas",
+      "medium": "Vidutinis",
+      "high": "Aukštas",
+      "urgent": "Skubus"
+    }
+  },
+  "digest": {
+    "subject": {
+      "overdue": "Jūsų užduotys: pradelsta {count}",
+      "upcoming": "Jūsų šiandienos užduotys: {count}"
+    },
+    "preview": "Pradelsta: {overdue}, terminas šiandien: {today}, terminas šią savaitę: {week}.",
+    "kicker": "Dienos santrauka · {date}",
+    "heading": "Jūsų užduotys",
+    "intro": "Sveiki, {name}, štai kas laukia jūsų.",
+    "overdue": "Pradelsta",
+    "today": "Terminas šiandien",
+    "week": "Terminas šią savaitę",
+    "personal": "Asmeninės",
+    "viewAll": "Peržiūrėti visas užduotis",
+    "footer": "Gaunate tai kaip {workspace} narys.",
+    "manage": "Santraukos nustatymai"
+  },
+  "deskReport": {
+    "subject": "WeldDesk ataskaita: {report} ({period})",
+    "preview": "{report}, {period}.",
+    "kicker": "WeldDesk ataskaita · {period}",
+    "overview": "Apžvalga",
+    "introOverview": "Kaip sekėsi komandai šiuo laikotarpiu, palyginti su ankstesniu.",
+    "introSaved": "Naujausi šios ataskaitos skaičiai.",
+    "kpi": {
+      "created": "Naujos užklausos",
+      "resolved": "Išspręsta",
+      "firstResponseMedian": "Pirmasis atsakymas (mediana)",
+      "resolutionMedian": "Išsprendimas (mediana)",
+      "slaCompliance": "SLA įvykdymas",
+      "csat": "CSAT"
+    },
+    "periodRange": "{start} – {end}",
+    "noValue": "Nėra duomenų",
+    "noChange": "be pokyčio",
+    "newValue": "nauja",
+    "points": "p. p.",
+    "units": {
+      "second": "s",
+      "minute": "min",
+      "hour": "val.",
+      "day": "d."
+    },
+    "backlog": "Užsilikusių dabar",
+    "backlogOpen": "Atidaryti",
+    "backlogUnassigned": "Nepriskirta",
+    "backlogWaiting": "Laukia komandos",
+    "agents": "Geriausi agentai",
+    "agentResolved": "Išspręsta: {count}",
+    "csatShort": "CSAT",
+    "noData": "{title}: nėra duomenų.",
+    "open": "Atidaryti ataskaitą",
+    "csvAttached": "Skaičiai pridėti kaip CSV failas.",
+    "footer": "{name} suplanavo šią ataskaitą („{schedule}“) WeldDesk. Kad ją sustabdytumėte, išjunkite tvarkaraštį skiltyje „Ataskaitos“.",
+    "footerNoName": "Ši ataskaita siunčiama pagal tvarkaraštį „{schedule}“ WeldDesk. Kad ją sustabdytumėte, išjunkite tvarkaraštį skiltyje „Ataskaitos“."
+  },
+  "portal": {
+    "subject": {
+      "code": "Jūsų {portal} prisijungimo kodas: {code}",
+      "link": "Prisijungti prie {portal}"
+    },
+    "preview": "Jūsų prisijungimo kodas yra {code}.",
+    "kickerCode": "Jūsų prisijungimo kodas",
+    "kickerLink": "Prisijungti",
+    "useLink": "Arba įveskite šį kodą:",
+    "useCode": "Įveskite šį kodą, kad prisijungtumėte:",
+    "signIn": "Prisijungti",
+    "expiresCode": "Kodas nustoja galioti po {minutes} min.",
+    "expiresLink": "Nuoroda ir kodas nustoja galioti po {minutes} min.",
+    "footer": "Jei nebandėte prisijungti, galite ignoruoti šį el. laišką."
+  },
+  "auth": {
+    "verifyEmail": {
+      "subject": "Patvirtinkite savo el. pašto adresą WeldSuite",
+      "preview": "Jūsų patvirtinimo kodas yra {code}.",
+      "kicker": "Patvirtinkite savo el. pašto adresą",
+      "heading": "Sveiki atvykę į WeldSuite",
+      "body": "Patvirtinkite šį adresą, kad baigtumėte paskyros sąranką.",
+      "confirm": "Patvirtinti el. pašto adresą",
+      "useCode": "Arba įveskite šį kodą prisijungimo ekrane:",
+      "expires": "Nuoroda ir kodas nustoja galioti po {minutes} min.",
+      "footer": "Jei nekūrėte WeldSuite paskyros, galite ignoruoti šį el. laišką."
+    },
+    "signInCode": {
+      "subject": "Jūsų WeldSuite prisijungimo kodas: {code}",
+      "preview": "Jūsų prisijungimo kodas yra {code}.",
+      "kicker": "Jūsų prisijungimo kodas",
+      "heading": "Prisijunkite prie WeldSuite",
+      "body": "Įveskite šį kodą, kad užbaigtumėte prisijungimą:",
+      "expires": "Kodas nustoja galioti po {minutes} min.",
+      "footer": "Jei nebandėte prisijungti, kas nors gali žinoti jūsų slaptažodį. Pakeiskite jį kuo greičiau."
+    },
+    "passwordReset": {
+      "subject": "Atkurkite savo WeldSuite slaptažodį",
+      "preview": "Pasirinkite naują slaptažodį adresui {email}.",
+      "kicker": "Slaptažodžio atkūrimas",
+      "heading": "Pasirinkite naują slaptažodį",
+      "body": "Gavome prašymą atkurti slaptažodį adresui {email}.",
+      "reset": "Atkurti slaptažodį",
+      "useCode": "Arba įveskite šį kodą atkūrimo ekrane:",
+      "expires": "Nuoroda ir kodas nustoja galioti po {minutes} min.",
+      "footer": "Jei to neprašėte, galite ignoruoti šį el. laišką. Jūsų slaptažodis išlieka tas pats."
+    }
+  },
+  "statusReport": {
+    "subject": "Būsenos ataskaita: {project}, {period} ({status})",
+    "preview": "{project}: {status}. Būsenos ataskaita už {period}.",
+    "kicker": "Būsenos ataskaita · {period}",
+    "intro": "Sveiki, {name}, štai naujausia būsenos ataskaita.",
+    "introNoName": "Štai naujausia būsenos ataskaita.",
+    "statusLabel": "Bendra būsena",
+    "status": {
+      "green": "Laiku",
+      "amber": "Rizika",
+      "red": "Vėluoja"
+    },
+    "publishedBy": "Paskelbė {name}.",
+    "view": "Peržiūrėti visą ataskaitą",
+    "footer": "Gaunate tai, nes sekate projektą {project}."
+  },
+  "portalInvite": {
+    "subject": "Esate pakviesti sekti projektą {project}",
+    "preview": "{inviter} pakvietė jus sekti projektą {project}.",
+    "previewNoInviter": "Esate pakviesti sekti projektą {project}.",
+    "kicker": "{inviter} pakvietė jus sekti projektą",
+    "kickerNoInviter": "Esate pakviesti sekti projektą",
+    "greeting": "Sveiki, {name},",
+    "greetingNoName": "Sveiki,",
+    "body": "{workspace} projektų portale galite sekti šio projekto eigą, skaityti jo būsenos ataskaitas ir tvirtinti tai, dėl ko reikia jūsų sprendimo.",
+    "signIn": "Slaptažodžio nereikia. Atidarykite portalą ir įveskite šį el. pašto adresą: atsiųsime vienkartinį kodą prisijungti.",
+    "open": "Atidaryti projekto portalą",
+    "footer": "Šis kvietimas išsiųstas {workspace} vardu. Jei jo nesitikėjote, galite ignoruoti šį el. laišką."
+  },
+  "hrPayslip": {
+    "subject": "Jūsų {employer} atlyginimo lapelis paruoštas",
+    "preview": "Naujas {employer} atlyginimo lapelis paruoštas skaityti.",
+    "kicker": "Atlyginimo lapelis",
+    "heading": "Jūsų atlyginimo lapelis paruoštas",
+    "greeting": "Sveiki, {name},",
+    "greetingNoName": "Sveiki,",
+    "body": "Jūsų {employer} atlyginimo lapelis už {date} mokėjimą paruoštas. Galite jį perskaityti ir atsisiųsti skiltyje „Mano HR“.",
+    "open": "Atidaryti mano atlyginimo lapelį",
+    "privacy": "Siekiant jūsų privatumo, duomenys apie atlyginimą niekada nesiunčiami el. paštu."
+  },
+  "hrBank": {
+    "subject": "Jūsų banko duomenys darbo užmokesčiui pakeisti",
+    "preview": "Sąskaita, į kurią mokamas jūsų atlyginimas, pakeista.",
+    "kicker": "Darbo užmokestis",
+    "heading": "Jūsų banko duomenys pakeisti",
+    "greeting": "Sveiki, {name},",
+    "greetingNoName": "Sveiki,",
+    "byYou": "{when} pakeitėte banko duomenis, į kuriuos {employer} moka jūsų atlyginimą.",
+    "byHr": "{when} personalo skyrius pakeitė banko duomenis, į kuriuos {employer} moka jūsų atlyginimą.",
+    "notYou": "Jei to nesitikėjote, nedelsdami pasakykite personalo skyriui, prieš kitą darbo užmokesčio mokėjimą.",
+    "privacy": "Siekiant jūsų privatumo, sąskaitos numeris niekada nesiunčiamas el. paštu."
+  },
+  "billingDunning": {
+    "kicker": "Atsiskaitymas",
+    "workspace": "Darbo erdvė",
+    "plan": "Planas",
+    "amount": "Mokėtina suma",
+    "endsOn": "Planas baigiasi",
+    "renewsOn": "Atnaujinama",
+    "failed": {
+      "subject": "Mokėjimas nepavyko: „{workspace}“",
+      "preview": "Sumokėkite {amount} iki {date}, kad išlaikytumėte planą {plan}.",
+      "heading": "Jūsų mokėjimas neįvyko",
+      "body": "Nepavyko surinkti {amount} už {workspace} planą {plan}. Jūsų planas veiks iki {date}. Sumokėkite iki tol, kad jį išlaikytumėte.",
+      "note": "Sumokėjus išsaugomas ir mokėjimo būdas kitiems atnaujinimams. Šį el. laišką gaunate, nes tvarkote darbo erdvės atsiskaitymą.",
+      "button": "Mokėti dabar"
+    },
+    "reminder": {
+      "subject": "Priminimas: laukia mokėjimo už „{workspace}“",
+      "preview": "Sumokėkite {amount} iki {date}, kad išlaikytumėte planą {plan}.",
+      "heading": "Jūsų mokėjimas vis dar neatliktas",
+      "body": "Dėl {workspace} plano {plan} vis dar neapmokėta {amount}. Jei iki {date} nebus sumokėta, darbo erdvė bus perkelta į nemokamą planą.",
+      "note": "Šį el. laišką gaunate, nes tvarkote darbo erdvės atsiskaitymą.",
+      "button": "Mokėti dabar"
+    },
+    "ended": {
+      "subject": "„{workspace}“ dabar naudoja nemokamą planą",
+      "preview": "Planas {plan} baigėsi, nes mokėjimas liko neatliktas.",
+      "heading": "Jūsų planas baigėsi",
+      "body": "Mokėjimas {amount} už {workspace} planą {plan} liko neatliktas, todėl darbo erdvė perkelta į nemokamą planą. Jūsų duomenys išsaugoti. Dar kartą pasirinkite planą, kad atgautumėte vietas ir funkcijas.",
+      "note": "Šį el. laišką gaunate, nes tvarkote darbo erdvės atsiskaitymą.",
+      "button": "Pasirinkite planą"
+    },
+    "upcoming": {
+      "subject": "Pridėkite mokėjimo būdą „{workspace}“ iki {date}",
+      "preview": "Pridėkite mokėjimo būdą iki {date}, kad išlaikytumėte planą {plan}.",
+      "heading": "Pridėkite mokėjimo būdą iki {date}",
+      "body": "{workspace} planas {plan} atnaujinamas {date}, tačiau nėra mokėjimo būdo, iš kurio galima nuskaityti sumą. Pridėkite mokėjimo būdą iki {date}, kad išlaikytumėte planą {plan}.",
+      "note": "Jei atnaujinimo nepavyks apmokestinti, jūsų planas dar trumpą laiką veiks, o tada bus perkeltas į nemokamą planą. Šį el. laišką gaunate, nes tvarkote darbo erdvės atsiskaitymą.",
+      "button": "Pridėti mokėjimo būdą"
+    },
+    "failedNoMethod": {
+      "subject": "Pridėkite mokėjimo būdą „{workspace}“",
+      "preview": "Pridėkite mokėjimo būdą iki {date}, kad išlaikytumėte planą {plan}.",
+      "heading": "Jūsų planui reikia mokėjimo būdo",
+      "body": "{workspace} planas {plan} atnaujintas, tačiau nėra mokėjimo būdo, iš kurio galima nuskaityti {amount}. Jūsų planas veiks iki {date}. Pridėkite mokėjimo būdą iki tol, kad jį išlaikytumėte.",
+      "note": "Sumokėjus neapmokėtą sumą jūsų mokėjimo būdas išsaugomas kitiems atnaujinimams. Šį el. laišką gaunate, nes tvarkote darbo erdvės atsiskaitymą.",
+      "button": "Sumokėti ir pridėti mokėjimo būdą"
+    },
+    "reminderNoMethod": {
+      "subject": "Priminimas: „{workspace}“ vis dar reikia mokėjimo būdo",
+      "preview": "Pridėkite mokėjimo būdą iki {date}, kad išlaikytumėte planą {plan}.",
+      "heading": "Jūsų planui vis dar reikia mokėjimo būdo",
+      "body": "Dėl {workspace} plano {plan} vis dar neapmokėta {amount}, nes nėra mokėjimo būdo. Jei iki {date} nebus sumokėta, darbo erdvė bus perkelta į nemokamą planą.",
+      "note": "Sumokėjus neapmokėtą sumą jūsų mokėjimo būdas išsaugomas kitiems atnaujinimams. Šį el. laišką gaunate, nes tvarkote darbo erdvės atsiskaitymą.",
+      "button": "Sumokėti ir pridėti mokėjimo būdą"
+    }
+  },
+  "billingWallet": {
+    "kicker": "Kreditas",
+    "workspace": "Darbo erdvė",
+    "renewsOn": "Plano kreditai atnaujinami",
+    "credits": "Kreditas",
+    "numbersRenewOn": "Telefono numeriai atnaujinami",
+    "numbersCredits": "Reikia kreditų",
+    "empty": {
+      "subject": "„{workspace}“ nebeturi kreditų",
+      "preview": "Kreditų reikalaujantis naudojimas sustoja, kol nusipirksite daugiau.",
+      "heading": "Kreditų nebėra",
+      "body": "{workspace} panaudojo visus savo kreditus. DI, skambučiai ir kitas kreditų reikalaujantis naudojimas sustoja, kol nusipirksite daugiau.",
+      "note": "Automatinis papildymas gali nupirkti kreditų už jus, kai likutis mažėja. Šį el. laišką gaunate, nes tvarkote darbo erdvės atsiskaitymą.",
+      "button": "Pirkti kreditų"
+    },
+    "planUsed": {
+      "subject": "„{workspace}“ plano kreditai išnaudoti",
+      "preview": "Iki {date} naudojimas dengiamas iš nupirktų kreditų.",
+      "heading": "Jūsų plano kreditai išnaudoti",
+      "body": "{workspace} panaudojo visus šio laikotarpio plano kreditus. Kol jie atsinaujins {date}, naudojimas dengiamas iš jūsų nupirktų kreditų.",
+      "note": "Kai pasibaigs ir nupirkti kreditai, kreditų reikalaujantis naudojimas sustos. Šį el. laišką gaunate, nes tvarkote darbo erdvės atsiskaitymą.",
+      "button": "Peržiūrėti kreditus"
+    },
+    "autoTopUpFailed": {
+      "subject": "Automatinis papildymas nepavyko: „{workspace}“",
+      "preview": "Automatinis papildymas išjungtas, kol vėl jį įjungsite.",
+      "heading": "Automatinis papildymas nepavyko",
+      "body": "Nepavyko nuskaityti {workspace} automatinio {credits} kreditų papildymo iš mokėjimo būdo, todėl automatinis papildymas dabar išjungtas.",
+      "note": "Patikrinkite mokėjimo būdą atsiskaitymo puslapyje, tada vėl įjunkite automatinį papildymą. Šį el. laišką gaunate, nes tvarkote darbo erdvės atsiskaitymą.",
+      "button": "Atidaryti atsiskaitymą"
+    },
+    "numbersRenewal": {
+      "subject": "Pridėkite kreditų, kad išlaikytumėte „{workspace}“ telefono numerius",
+      "preview": "Jūsų telefono numeriai atnaujinami {date} ir jiems reikia {credits} kreditų.",
+      "heading": "Jūsų telefono numeriams atnaujinti reikia kreditų",
+      "body": "{workspace} telefono numeriai atnaujinami {date}, iš viso už {credits} kreditų, o jūsų nupirktų kreditų nepakanka. Numeris, kurio nepavyksta atnaujinti, pristabdomas: jis nepriima ir nesiunčia skambučių, kol bus kreditų.",
+      "note": "Pridėkite kreditų iki {date}, kad numeriai toliau veiktų. Šį el. laišką gaunate, nes tvarkote darbo erdvės atsiskaitymą.",
+      "button": "Pirkti kreditų"
+    }
+  },
+  "billingUsage": {
+    "kicker": "Naudojimas",
+    "workspace": "Darbo erdvė",
+    "used": "Panaudota šį mėnesį",
+    "usedOf": "{used} iš {allowance} {meter}",
+    "resetsOn": "Limitas atsinaujina",
+    "note": "Šį el. laišką gaunate, nes tvarkote darbo erdvės atsiskaitymą.",
+    "button": "Peržiūrėti naudojimą",
+    "meters": {
+      "emails": "el. laiškai",
+      "campaign_emails": "kampanijos el. laiškai",
+      "sign_requests": "parašų užklausos",
+      "workflow_runs": "darbo eigų vykdymai",
+      "form_responses": "formų atsakymai"
+    },
+    "near": {
+      "subject": "„{workspace}“ šį mėnesį panaudojo 80 % savo limito: {meter}",
+      "preview": "Šį mėnesį panaudota {used} iš {allowance} ({meter}).",
+      "heading": "Mėnesio limitas beveik išnaudotas",
+      "spends": "{workspace} šį mėnesį panaudojo {used} iš {allowance} ({meter}), įtrauktų į planą. Viršijus limitą, tolesnis naudojimas kainuoja kreditus, kol limitas atsinaujins {date}.",
+      "stops": "{workspace} šį mėnesį panaudojo {used} iš {allowance} ({meter}), įtrauktų į planą. Išnaudojus limitą, šis naudojimas sustos, kol limitas atsinaujins {date}, nebent pakeisite planą į aukštesnį."
+    },
+    "full": {
+      "subject": "„{workspace}“ šį mėnesį išnaudojo visą limitą: {meter}",
+      "preview": "Išnaudota visa šio mėnesio {allowance} ({meter}).",
+      "heading": "Mėnesio limitas išnaudotas",
+      "spends": "{workspace} šį mėnesį išnaudojo visą plano limitą: {allowance} ({meter}). Kol limitas atsinaujins {date}, tolesnis naudojimas kainuoja kreditus ir sustoja, kai kreditai pasibaigia.",
+      "stops": "{workspace} šį mėnesį išnaudojo visą plano limitą: {allowance} ({meter}), todėl šis naudojimas sustos, kol limitas atsinaujins {date}. Prieš tai pakeiskite planą į aukštesnį, kad galėtumėte tęsti."
+    }
+  },
+  "billingInvoice": {
+    "subject": "Jūsų WeldSuite sąskaita faktūra {number}: „{workspace}“",
+    "preview": "Sąskaita faktūra {number} apmokėta: {amount}",
+    "kicker": "Atsiskaitymas",
+    "heading": "Sąskaita faktūra {number}",
+    "body": "Dėkojame už mokėjimą. {workspace} sąskaita faktūra paruošta ir jau apmokėta, todėl mokėti nieko nebereikia.",
+    "workspace": "Darbo erdvė",
+    "number": "Sąskaitos faktūros numeris",
+    "date": "Sąskaitos faktūros data",
+    "amount": "Iš viso",
+    "amountInclVat": "Iš viso su PVM",
+    "vat": "PVM",
+    "vatCharged": "{amount} ({rate}%)",
+    "vatReverse": "Atvirkštinis apmokestinimas",
+    "vatOutside": "Nėra, ne ES",
+    "reverseNote": "PVM apmokestinamas atvirkštiniu būdu: jį apskaičiuojate savo PVM deklaracijoje (ES PVM direktyvos 196 straipsnis).",
+    "note": "Atidarykite arba atsispausdinkite sąskaitą faktūrą skiltyje „Istorija“ („Nustatymai › Atsiskaitymas“). Šį el. laišką gaunate, nes tvarkote darbo erdvės atsiskaitymą.",
+    "button": "Atidaryti atsiskaitymą"
+  },
+  "aiProvider": {
+    "subject": "{provider} įjungtas DI „{workspace}“",
+    "preview": "{provider} tvarko duomenis už ES ribų.",
+    "kicker": "DI nustatymai",
+    "heading": "{provider} įjungtas DI",
+    "greeting": "Sveiki, {name},",
+    "greetingNoName": "Sveiki,",
+    "body": "{who} įjungė {provider} kaip DI teikėją darbo erdvei {workspace}. Funkcijos, nustatytos jį naudoti, siunčia savo turinį į {provider}, kuris jį tvarko už ES ribų.",
+    "provider": "Teikėjas",
+    "region": "Regionas",
+    "outsideEu": "Už ES ribų",
+    "keySource": "Apmokama iš",
+    "keyWeldsuite": "WeldSuite paskyros, apmokestinama kaip DI kreditai",
+    "keyOwn": "Paties darbo erdvės rakto",
+    "enabledBy": "Įjungė",
+    "note": "Šį el. laišką gaunate, nes esate darbo erdvės savininkas. Teikėją vėl galite išjungti DI nustatymuose.",
+    "open": "Atidaryti DI nustatymus"
+  },
+  "deletion": {
+    "scheduled": {
+      "subject": "Jūsų WeldSuite darbo erdvė „{workspace}“ suplanuota ištrinti",
+      "preview": "{workspace} bus ištrinta {date}.",
+      "kicker": "Darbo erdvė sustabdyta",
+      "body": "{workspace} sustabdyta ir bus visam laikui ištrinta {date}. Kol sustabdyta, prieiga išjungta.",
+      "contact": "Jei manote, kad tai klaida, susisiekite su WeldSuite palaikymo tarnyba iki tos datos. Po jos darbo erdvė ir visi jos duomenys pašalinami visam laikui.",
+      "reason": "Priežastis"
+    },
+    "cancelled": {
+      "subject": "Jūsų WeldSuite darbo erdvė „{workspace}“ vėl aktyvi",
+      "preview": "{workspace} ištrynimas atšauktas.",
+      "kicker": "Ištrynimas atšauktas",
+      "body": "Suplanuotas {workspace} ištrynimas atšauktas. Darbo erdvė vėl aktyvi."
+    }
+  },
+  "enterprise": {
+    "subject": "Verslo (Enterprise) užklausa: {company} ({size})",
+    "kicker": "Nauja verslo (Enterprise) užklausa",
+    "replyHint": "Atsakykite į šį el. laišką, kad atsakytumėte {contact} tiesiogiai.",
+    "teamSize": "Komandos dydis",
+    "contact": "Kontaktas",
+    "email": "El. paštas",
+    "useCase": "Naudojimo atvejis",
+    "source": "Šaltinis",
+    "workspace": "Darbo erdvė",
+    "org": "Clerk org",
+    "user": "Clerk user",
+    "plan": "Dabartinis planas"
+  },
+  "appAccess": {
+    "subject": "Prieigos prašymas: {app} darbo erdvei {workspace}",
+    "preview": "{company} paprašė prieigos prie {app}.",
+    "kicker": "Naujas prieigos prie {app} prašymas",
+    "workspace": "Darbo erdvė",
+    "workspaceId": "Darbo erdvės ID",
+    "company": "Įmonė",
+    "website": "Svetainė",
+    "contact": "Kontaktas",
+    "email": "El. paštas",
+    "countries": "Šalys",
+    "consent": "Sutikimo taisyklės",
+    "consentValue": "{countries}: išankstinis sutikimas taikomas ir verslo adresams",
+    "volume": "Siuntimų per dieną",
+    "listSource": "Sąrašo šaltinis",
+    "listSourceDetails": "Sąrašo informacija",
+    "terms": "Sąlygų versija",
+    "useCase": "Naudojimo atvejis",
+    "review": "Peržiūrėti prašymą",
+    "listSources": {
+      "own_customers": "Nuosavi klientai",
+      "own_research": "Nuosavi tyrimai",
+      "bought_list": "Nupirktas sąrašas",
+      "other": "Kita"
+    }
+  },
+  "outboundAlert": {
+    "subject": "[{severity}] Siunčiamas paštas: {trigger} darbo erdvėje {workspace}",
+    "preview": "{summary}",
+    "kicker": "Siunčiamo pašto įspėjimas",
+    "workspace": "Darbo erdvė",
+    "workspaceId": "Darbo erdvės ID",
+    "trigger": "Sukėlėjas",
+    "severity": "Svarbos lygis",
+    "riskScore": "Rizikos įvertis",
+    "state": "Siuntimo būsena",
+    "verdict": "DI verdiktas",
+    "templateSubject": "Šablono tema",
+    "recipients": "Šiandien pirmą kartą kontaktuojami gavėjai",
+    "sources": "Siųsta per",
+    "domains": "Gavėjų domenai",
+    "review": "Atidaryti administravimo konsolėje",
+    "triggers": {
+      "cold_outreach_template": "Šaltojo kontakto šablonas",
+      "phishing": "Sukčiavimas",
+      "bounce_rate": "Didelė grąžinimų dalis",
+      "complaints": "Skundai dėl šlamšto",
+      "risk_score": "Aukštas rizikos įvertis",
+      "platform_budget": "Platformos siuntimo biudžetas",
+      "staff_review": "Darbuotojų peržiūra"
+    },
+    "severities": {
+      "info": "Informacija",
+      "warning": "Įspėjimas",
+      "urgent": "Skubus"
+    }
+  },
+  "reachApproved": {
+    "subject": "WeldReach paruoštas darbo erdvei {workspace}",
+    "preview": "Jūsų prieiga prie WeldReach patvirtinta.",
+    "kicker": "Prieiga patvirtinta",
+    "heading": "WeldReach paruoštas",
+    "greeting": "Sveiki, {name},",
+    "greetingNoName": "Sveiki,",
+    "body": "Patvirtinome {workspace} prieigą prie WeldReach. Atidarykite jį, kad pridėtumėte siuntėjo duomenis, mokėjimo būdą pašto dėžutėms ir pirmąjį domeną.",
+    "limits": "Pradžiai galite prijungti iki {domains} domenų ir {mailboxes} pašto dėžučių ir siųsti iki {sends} el. laiškų per dieną. Jei reikia daugiau, kreipkitės.",
+    "open": "Atidaryti WeldReach",
+    "terms": "Siuntimui ir toliau taikomos jūsų priimtos sąlygos: tik verslo adresai, jūsų tapatybė ir atsisakymo nuoroda kiekviename el. laiške, o atsisakymai gerbiami visam laikui. WeldSuite gali pristabdyti siuntimą, jei skundų ar grąžinimų daug."
+  },
+  "reachRejected": {
+    "subject": "Jūsų WeldReach prieigos prašymas darbo erdvei {workspace}",
+    "preview": "Jūsų WeldReach prieigos prašymo patvirtinti negalėjome.",
+    "kicker": "Prieigos prašymas",
+    "heading": "Jūsų prašymo patvirtinti negalėjome",
+    "greeting": "Sveiki, {name},",
+    "greetingNoName": "Sveiki,",
+    "body": "Peržiūrėjome WeldReach prieigos prašymą darbo erdvei {workspace} ir šiuo metu jo patvirtinti negalėjome.",
+    "reason": "Priežastis",
+    "again": "Jei jūsų situacija pasikeis, galėsite vėl paprašyti prieigos iš programų parduotuvės. Kilus klausimų, susisiekite su WeldSuite palaikymo tarnyba.",
+    "open": "Atidaryti programų parduotuvę"
+  },
+  "sign": {
+    "request": {
+      "subject": "{sender} atsiuntė jums „{title}“ pasirašyti",
+      "preview": "Peržiūrėkite ir pasirašykite „{title}“.",
+      "kicker": "{sender} atsiuntė jums dokumentą pasirašyti",
+      "messageFrom": "Žinutė nuo {sender}",
+      "button": "Peržiūrėti ir pasirašyti",
+      "expires": "Pasirašykite iki {date}. Po to nuoroda nustos veikti.",
+      "footer": "Šio el. laiško nuoroda yra asmeninė. Neperduokite jos: bet kas, turintis ją, gali atidaryti ir pasirašyti dokumentą jūsų vardu.",
+      "reminderSubject": "Priminimas: {sender} laukia, kol pasirašysite „{title}“",
+      "reminderPreview": "Priminimas peržiūrėti ir pasirašyti „{title}“.",
+      "reminderKicker": "Priminimas: {sender} laukia jūsų parašo"
+    },
+    "code": {
+      "subject": "Jūsų kodas „{title}“ atidaryti: {code}",
+      "preview": "Jūsų kodas yra {code}.",
+      "kicker": "Jūsų kodas dokumentui atidaryti",
+      "body": "Įveskite šį kodą pasirašymo puslapyje:",
+      "expires": "Kodas nustoja galioti po {minutes} min.",
+      "footer": "Jei ką tik neatidarėte pasirašymo nuorodos, galite ignoruoti šį el. laišką."
+    },
+    "completed": {
+      "subject": "„{title}“ pasirašyta",
+      "preview": "Visi pasirašė „{title}“.",
+      "kicker": "Visi pasirašė",
+      "attached": "Pasirašytas dokumentas pridėtas kartu su užbaigimo sertifikatu, kuriame užfiksuota, kas ir kada pasirašė.",
+      "download": "Atsisiųskite pasirašytą dokumentą su užbaigimo sertifikatu:",
+      "button": "Atsisiųsti pasirašytą PDF",
+      "open": "Atidaryti užklausą",
+      "signers": "Pasirašė",
+      "footer": "Išsaugokite šį el. laišką arba PDF kaip pasirašyto dokumento kopiją."
+    },
+    "declined": {
+      "subject": "{name} atsisakė pasirašyti „{title}“",
+      "preview": "{name} atsisakė pasirašyti.",
+      "kicker": "{name} atsisakė pasirašyti",
+      "reason": "Jų priežastis",
+      "body": "Užklausa uždaryta; niekas daugiau jos pasirašyti negali. Naują užklausą galėsite siųsti, kai viską sutvarkysite.",
+      "open": "Atidaryti užklausą"
+    },
+    "voided": {
+      "subject": "„{title}“ atšaukta",
+      "preview": "{sender} atšaukė šią pasirašymo užklausą.",
+      "kicker": "{sender} atšaukė šią pasirašymo užklausą",
+      "reason": "Jų priežastis",
+      "body": "Jums jos pasirašyti nebereikia, o pasirašymo nuoroda nustojo veikti."
+    },
+    "expired": {
+      "subject": "„{title}“ galiojimas baigėsi, nespėjus visiems pasirašyti",
+      "preview": "Ne visi laiku pasirašė „{title}“.",
+      "kicker": "Jūsų pasirašymo užklausos galiojimas baigėsi",
+      "body": "Ne visi pasirašė iki galiojimo pabaigos, todėl užklausa uždaryta, o jos nuorodos nustojo veikti. Jei vis dar reikia parašų, išsiųskite naują užklausą.",
+      "unsigned": "Nepasirašė",
+      "open": "Atidaryti užklausą"
+    }
+  },
+  "forms": {
+    "code": {
+      "subject": "Jūsų kodas „{title}“ atidaryti: {code}",
+      "preview": "Jūsų kodas yra {code}.",
+      "kicker": "Jūsų kodas formai atidaryti",
+      "body": "Įveskite šį kodą formoje:",
+      "expires": "Kodas nustoja galioti po {minutes} min.",
+      "footer": "Jei šio kodo neprašėte, galite ignoruoti šį el. laišką."
+    },
+    "invite": {
+      "subject": "{sender} pakvietė jus užpildyti „{title}“",
+      "preview": "{title}: jūsų asmeninė nuoroda viduje.",
+      "kicker": "{sender} pakvietė jus užpildyti formą",
+      "reminderSubject": "Priminimas: „{title}“",
+      "reminderPreview": "Dar neužpildėte „{title}“.",
+      "reminderKicker": "{sender} priminimas: dar neatsakėte",
+      "messageFrom": "Žinutė nuo {sender}",
+      "button": "Atidaryti formą",
+      "closes": "Forma užsidaro {date}.",
+      "footer": "Ši nuoroda yra asmeninė. Prašome jos neperduoti."
+    },
+    "receipt": {
+      "subject": "Jūsų atsakymai į „{title}“",
+      "preview": "Jūsų „{title}“ išsiųstų duomenų kopija.",
+      "kicker": "Dėkojame už atsakymą",
+      "body": "Štai jūsų atsakymų kopija.",
+      "reference": "Atsakymas Nr. {number}",
+      "footer": "Šią kopiją gaunate, nes patvirtinote šį adresą formoje."
+    },
+    "response": {
+      "subject": "Naujas atsakymas į „{title}“",
+      "preview": "Kažkas atsakė į „{title}“.",
+      "kicker": "Naujas atsakymas",
+      "kickerFrom": "Naujas atsakymas nuo {respondent}",
+      "linkOnly": "Šioje formoje yra privačių laukų, todėl atsakymų šiame el. laiške nėra. Atidarykite atsakymą, kad juos perskaitytumėte.",
+      "button": "Atidaryti atsakymą",
+      "footer": "Tai gaunate, nes sekate šią formą. Pakeiskite tai formos pranešimų nustatymuose."
+    },
+    "digest": {
+      "subject": "Naujų atsakymų į „{title}“: {count}",
+      "preview": "Naujų atsakymų į „{title}“ nuo paskutinės santraukos: {count}.",
+      "kicker": "Dienos santrauka",
+      "intro": "Nuo paskutinės santraukos gauta naujų atsakymų: {count}.",
+      "latest": "Naujausi atsakymai",
+      "anonymous": "Anonimas",
+      "more": "Ir dar {count}.",
+      "button": "Peržiūrėti visus atsakymus",
+      "footer": "Šią dienos santrauką iš {workspace} gaunate, nes sekate šią formą."
+    },
+    "quota": {
+      "subjectNear": "{workspace} panaudojo 80 % mėnesio formų atsakymų limito",
+      "subjectFull": "{workspace} pasiekė mėnesio formų atsakymų limitą",
+      "previewNear": "Šį mėnesį panaudota {used} iš {limit} atsakymų.",
+      "previewFull": "Išnaudoti visi šio mėnesio {limit} atsakymų ({used}).",
+      "kicker": "WeldForms naudojimas",
+      "headingNear": "Panaudojote {percent} % mėnesio atsakymų",
+      "headingFull": "Panaudojote visus mėnesio atsakymus",
+      "usage": "Šį mėnesį užpildyta {used} iš {limit} atsakymų.",
+      "bodyNear": "Formos toliau priima atsakymus, kol pasiekiama riba.",
+      "bodyFull": "Jūsų formos naujiems lankytojams rodo „šiuo metu atsakymai nepriimami“. Jau pildantys formą žmonės dar gali ją išsiųsti.",
+      "resets": "Skaičiavimas pradedamas iš naujo {date}.",
+      "button": "Peržiūrėti planus",
+      "footer": "Tai gaunate, nes esate darbo erdvės administratorius."
+    }
+  },
+  "panel": {
+    "usage": {
+      "subjectNear": "{workspace} panaudojo 80 % WeldPanel limito",
+      "subjectFull": "{workspace} šį mėnesį išnaudojo WeldPanel limitą",
+      "subjectReplayBlocked": "WeldPanel nustojo įrašyti {workspace} sesijas",
+      "subjectEventsBlocked": "WeldPanel atmeta {workspace} įvykius",
+      "previewNear": "Šį mėnesį panaudota įvykių: {events}, įrašų: {recordings}.",
+      "previewFull": "Šio mėnesio limitas išnaudotas: įvykių {events}, įrašų {recordings}.",
+      "previewBlocked": "Jūsų kreditų piniginė nebegali padengti daugiau WeldPanel naudojimo.",
+      "kicker": "WeldPanel naudojimas",
+      "headingNear": "Panaudojote 80 % mėnesio limito",
+      "headingFull": "Panaudojote mėnesio limitą",
+      "headingReplayBlocked": "Nauji įrašai nebedaromi",
+      "headingEventsBlocked": "Nauji įvykiai atmetami",
+      "bodyNear": "Naudojimas virš limito apmokestinamas iš jūsų kreditų piniginės blokais, todėl sekimas veikia toliau.",
+      "bodyFull": "Naudojimas virš limito dabar apmokestinamas iš jūsų kreditų piniginės blokais, todėl sekimas veikia toliau.",
+      "bodyReplayBlocked": "Jūsų kreditų piniginė negali padengti kito naudojimo bloko, todėl nauji įrašai nedaromi. Įvykiai vis dar skaičiuojami. Papildykite kreditus arba pakeiskite planą į aukštesnį, kad tęstumėte.",
+      "bodyEventsBlocked": "Jūsų kreditų piniginė negali padengti kito naudojimo bloko, o įvykių yra daugiau nei 10 % virš limito, todėl nauji įvykiai ir įrašai atmetami iki kito mėnesio, papildymo ar plano pakeitimo. Atmestų įvykių atkurti negalima.",
+      "events": "Įvykiai",
+      "recordings": "Įrašai",
+      "amount": "{used} iš {allowance}",
+      "resets": "Skaičiavimas pradedamas iš naujo {date}.",
+      "button": "Peržiūrėti naudojimą",
+      "footer": "Tai gaunate, nes esate darbo erdvės savininkas."
+    },
+    "alert": {
+      "subjectFired": "Įspėjimas: {alert}",
+      "subjectResolved": "Išspręsta: {alert}",
+      "subjectTest": "Bandymas: {alert}",
+      "kicker": "WeldPanel įspėjimas · {project}",
+      "headingFired": "{alert} suveikė",
+      "headingResolved": "{alert} grįžo į normą",
+      "headingTest": "Bandomoji žinutė: {alert}",
+      "bodyFired": "{metric} buvo {value} per {period}: {condition}.",
+      "bodyResolved": "{metric} buvo {value} per {period}, nebe {condition}.",
+      "bodyTest": "Tai bandymas. Kai įspėjimas suveiks, jo žinutė ateis čia, kaip ši.",
+      "conditionAbove": "virš {value}",
+      "conditionBelow": "žemiau {value}",
+      "conditionIncrease": "{percent} % ar daugiau aukštyn, palyginti su ankstesniu laikotarpiu",
+      "conditionDecrease": "{percent} % ar daugiau žemyn, palyginti su ankstesniu laikotarpiu",
+      "conditionAny": "pasikeitė {percent} % ar daugiau, palyginti su ankstesniu laikotarpiu",
+      "conditionAnomaly": "už numatomo intervalo ribų",
+      "sensitivity": {
+        "low": "žemas jautrumas",
+        "medium": "vidutinis jautrumas",
+        "high": "aukštas jautrumas"
+      },
+      "intervals": {
+        "hourly": "Kas valandą",
+        "daily": "Kasdien",
+        "weekly": "Kas savaitę"
+      },
+      "metric": "Rodiklis",
+      "value": "Reikšmė",
+      "limit": "Riba",
+      "period": "Laikotarpis",
+      "condition": "Sąlyga",
+      "checked": "Patikrinta",
+      "noData": "nėra duomenų",
+      "weekOf": "savaitė, prasidedanti {date}",
+      "preview": "{metric}: {value}",
+      "button": "Atidaryti įspėjimą",
+      "footer": "Tai gaunate, nes esate šio WeldPanel įspėjimo gavėjas."
+    },
+    "reportDigest": {
+      "subject": "{name}: {target}",
+      "kicker": "WeldPanel suplanuota ataskaita · {project}",
+      "introReport": "Naujausi šios ataskaitos skaičiai.",
+      "introDashboard": "Naujausi šio informacijos skydelio skaičiai.",
+      "preview": "Naujausi skaičiai: {target}.",
+      "previous": "ankstesnis laikotarpis: {value}",
+      "noChange": "be pokyčio",
+      "newValue": "nauja",
+      "noData": "Šiuo laikotarpiu duomenų nėra.",
+      "more": "Dar ataskaitų informacijos skydelyje: {count}.",
+      "failed": "Šios ataskaitos paleisti nepavyko.",
+      "openToSee": "Atidarykite ataskaitą WeldPanel, kad ją pamatytumėte.",
+      "labels": {
+        "visitors": "Lankytojai",
+        "visits": "Apsilankymai",
+        "pageviews": "Puslapių peržiūros",
+        "bounceRate": "Atmetimo rodiklis",
+        "conversion": "Konversija",
+        "retained": "Išlaikyta po vieno laikotarpio",
+        "cohortSize": "Asmenys pirmajame laikotarpyje",
+        "topPages": "Populiariausi puslapiai",
+        "steps": "Žingsniai",
+        "breakdown": "Populiariausios reikšmės",
+        "periods": "Išlaikymas pagal laikotarpį",
+        "period": "{n} laikotarpis"
+      },
+      "button": "Atidaryti WeldPanel",
+      "footer": "Tai gaunate, nes esate suplanuotos ataskaitos „{name}“ gavėjas."
+    },
+    "exportFailing": {
+      "subject": "WeldPanel eksportas {name} nepavyksta",
+      "kicker": "WeldPanel eksportas · {project}",
+      "heading": "Eksportas {name} nepavyksta",
+      "body": "Paskutiniai {count} bandymai rašyti į {bucket} nepavyko. WeldPanel bando toliau; niekas nepraleidžiama, todėl eksportas pasivys, kai paskirties vieta vėl priims failus.",
+      "error": "Paskutinė klaida",
+      "button": "Atidaryti eksportus",
+      "footer": "Tai gaunate, nes nustatėte šį eksportą."
+    }
+  },
+  "commerce": {
+    "buyerInvitation": {
+      "subject": "{company} suteikė jums prieigą užsakyti {shop}",
+      "preview": "{company} suteikė jums prieigą užsakyti {shop}.",
+      "kicker": "{inviter} suteikė jums prieigą",
+      "kickerNoInviter": "Jums suteikta prieiga",
+      "body": "{company} suteikė jums prieigą užsakyti jos vardu {shop} kaip {role}.",
+      "roles": {
+        "buyer": "pirkėjas",
+        "approver": "tvirtintojas",
+        "admin": "administratorius"
+      },
+      "signIn": "Prisijungiate su savo el. pašto adresu. Kiekvieną kartą atsiunčiame kodą, todėl slaptažodžio nereikia.",
+      "open": "Atidaryti parduotuvę",
+      "footer": "Šis pranešimas išsiųstas {shop} vardu. Jei jo nesitikėjote, galite ignoruoti šį el. laišką."
+    },
+    "orderConfirmation": {
+      "subject": "Jūsų užsakymas {order}: {shop}",
+      "preview": "Gavome jūsų užsakymą {order}.",
+      "kicker": "Užsakymo patvirtinimas",
+      "heading": "Užsakymas {order}",
+      "body": "Gavome jūsų užsakymą {shop}. Štai ką užsakėte.",
+      "awaitingApproval": "Šis užsakymas laukia jūsų įmonės kolegos patvirtinimo. Jį apdorosime, kai tik bus patvirtintas.",
+      "onInvoice": "Už šį užsakymą gausite sąskaitą faktūrą.",
+      "line": "{quantity} × {name}",
+      "amount": "{currency} {amount}",
+      "subtotal": "Tarpinė suma",
+      "shipping": "Pristatymas",
+      "tax": "Mokestis",
+      "total": "Iš viso",
+      "view": "Peržiūrėti užsakymą",
+      "footer": "Šis pranešimas išsiųstas {shop} vardu."
+    },
+    "approvalRequested": {
+      "subject": "Užsakymui {order} reikia jūsų patvirtinimo",
+      "preview": "{requester} pateikė užsakymą {order} už {currency} {total}.",
+      "kicker": "Reikia patvirtinimo",
+      "heading": "Užsakymas {order}",
+      "body": "{requester} pateikė užsakymą {order} {shop} už {currency} {total}. Jam reikia jūsų patvirtinimo.",
+      "bodyCompany": "{requester} iš {company} pateikė užsakymą {order} {shop} už {currency} {total}. Jam reikia jūsų patvirtinimo.",
+      "reasons": {
+        "buyer_limit": "Suma viršija šio pirkėjo užsakymų limitą.",
+        "company_threshold": "Suma viršija jūsų įmonės patvirtinimo ribą."
+      },
+      "open": "Peržiūrėti užsakymą",
+      "footer": "Tai gaunate, nes galite tvirtinti užsakymus {shop}."
+    },
+    "approvalDecided": {
+      "subjectApproved": "Užsakymas {order} patvirtintas",
+      "subjectRejected": "Užsakymas {order} atmestas",
+      "previewApproved": "Jūsų užsakymas {order} už {currency} {total} patvirtintas.",
+      "previewRejected": "Jūsų užsakymas {order} už {currency} {total} atmestas.",
+      "kickerApproved": "Užsakymas patvirtintas",
+      "kickerRejected": "Užsakymas atmestas",
+      "heading": "Užsakymas {order}",
+      "bodyApproved": "Jūsų užsakymas {order} {shop} už {currency} {total} patvirtintas.",
+      "bodyRejected": "Jūsų užsakymas {order} {shop} už {currency} {total} atmestas. Jis nebus apdorojamas.",
+      "decidedBy": "Sprendė {name}.",
+      "comment": "Komentaras",
+      "pay": "Mokėti dabar",
+      "footer": "Šis pranešimas išsiųstas {shop} vardu."
+    }
+  },
+  "partner": {
+    "dunning": {
+      "pastDue": {
+        "subject": "Mokėjimas pradelstas: WeldSuite išrašas už {period}",
+        "preview": "Jūsų WeldSuite išrašo už {period} mokėjimas pradelstas.",
+        "kicker": "Mokėjimas pradelstas",
+        "body": "Jūsų WeldSuite išrašą už {period} ({amount}) reikėjo apmokėti iki {dueDate}. Jei jis liks neapmokėtas, jūsų valdomos darbo erdvės {readOnlyDate} taps tik skaitomos."
+      },
+      "finalWarning": {
+        "subject": "Paskutinis įspėjimas: {readOnlyDate} jūsų darbo erdvės taps tik skaitomos",
+        "preview": "Apmokėkite išrašą už {period} iki {readOnlyDate}.",
+        "kicker": "Paskutinis įspėjimas",
+        "body": "Jūsų WeldSuite išrašas už {period} ({amount}) vis dar neapmokėtas. {readOnlyDate} visos jūsų valdomos darbo erdvės taps tik skaitomos: nariai vis tiek galės prisijungti, peržiūrėti ir eksportuoti savo duomenis, bet nieko negalės keisti."
+      },
+      "suspended": {
+        "subject": "Jūsų darbo erdvės tik skaitomos: neapmokėtas WeldSuite išrašas už {period}",
+        "preview": "Jūsų valdomos darbo erdvės bus tik skaitomos, kol išrašas bus apmokėtas.",
+        "kicker": "Darbo erdvės tik skaitomos",
+        "body": "Jūsų WeldSuite išrašo už {period} ({amount}) mokėjimas vėluoja {days} d., todėl visos jūsų valdomos darbo erdvės dabar yra tik skaitomos. Nariai vis tiek gali prisijungti, peržiūrėti ir eksportuoti savo duomenis. Niekas nėra ištrinama, o apmokėjus išrašą apribojimas panaikinamas automatiškai."
+      },
+      "statement": "Išrašas",
+      "amount": "Suma",
+      "dueDate": "Apmokėjimo terminas",
+      "overdue": "Pradelsta",
+      "overdueDays": "{days} d.",
+      "readOnlyDate": "Tik skaitoma nuo",
+      "payInvoice": "Apmokėti sąskaitą faktūrą",
+      "openPortal": "Atidaryti partnerių portalą",
+      "alreadyPaid": "Jei jau sumokėjote, nieko daryti nereikia: būsena atsinaujins, kai mokėjimas bus gautas."
+    },
+    "invitation": {
+      "subject": "Kvietimas į {partner} partnerių portalą",
+      "preview": "Valdykite {partner} darbo erdves ir licencijas WeldSuite platformoje.",
+      "kicker": "Kvietimas į partnerių portalą",
+      "body": "Jus pridėjo prie {partner} WeldSuite partnerių portale su vaidmeniu {role}. Prisijunkite šiuo el. pašto adresu, kad galėtumėte valdyti darbo erdves, licencijas ir išrašus.",
+      "open": "Atidaryti partnerių portalą",
+      "footer": "Šis kvietimas išsiųstas adresu {email}.",
+      "roles": {
+        "owner": "Savininkas",
+        "admin": "Administratorius",
+        "billing": "Atsiskaitymas",
+        "viewer": "Žiūrovas"
+      }
+    }
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Prezentācija"
+  },
+  "join": {
+    "title": "Pievienoties prezentācijai",
+    "body": "Ievadiet kodu, ko redzat prezentētāja ekrānā.",
+    "codeLabel": "Kods",
+    "submit": "Pievienoties",
+    "submitting": "Notiek pievienošanās…",
+    "invalidCode": "Šis kods nav derīgs. Pārbaudiet kodu ekrānā.",
+    "notFound": "Šim kodam neviena prezentācija nenotiek. Pārbaudiet kodu vai pajautājiet prezentētājam.",
+    "failed": "Neizdevās pievienoties prezentācijai. Mēģiniet vēlreiz.",
+    "tooManyAttempts": "Pārāk daudz mēģinājumu. Uzgaidiet brīdi un mēģiniet vēlreiz."
+  },
+  "notFound": {
+    "title": "Lapa nav atrasta",
+    "body": "Šī saite neved uz prezentāciju. Pārbaudiet adresi vai pajautājiet personai, kas to nosūtīja."
+  },
+  "error": {
+    "title": "Kaut kas nogāja greizi",
+    "body": "Lapu neizdevās ielādēt. Mēģiniet vēlreiz pēc brīža.",
+    "retry": "Mēģināt vēlreiz"
+  },
+  "live": {
+    "loading": "Ielādē prezentāciju…",
+    "loadFailed": "Prezentāciju neizdevās ielādēt.",
+    "retry": "Mēģināt vēlreiz",
+    "connecting": "Notiek savienošana…",
+    "reconnecting": "Savienojums zaudēts. Mēģina izveidot savienojumu atkārtoti…",
+    "ended": {
+      "title": "Šī prezentācija ir beigusies",
+      "body": "Paldies par skatīšanos.",
+      "joinAnother": "Pievienoties citai prezentācijai"
+    },
+    "waiting": "Gaida, kad prezentētājs sāks.",
+    "slideLabel": "{number}. slaids no {total}",
+    "slideChanged": "{number}. slaids no {total}: {title}",
+    "untitledSlide": "Slaids bez nosaukuma",
+    "textHeading": "Šī slaida teksts",
+    "followingHint": "Jūs sekojat prezentētājam."
+  },
+  "poll": {
+    "heading": "Aptauja",
+    "waiting": "Prezentētājs šo aptauju vēl nav atvēris.",
+    "closed": "Šī aptauja ir slēgta.",
+    "opened": "Aptauja ir atvērta: {question}",
+    "closedAnnouncement": "Aptauja ir slēgta.",
+    "resultsAnnouncement": "Rezultāti tiek rādīti.",
+    "singleHint": "Izvēlieties vienu variantu.",
+    "multipleHint": "Izvēlieties līdz {max} variantiem.",
+    "multipleHintAny": "Izvēlieties vienu vai vairākus variantus.",
+    "maxReached": "Jūs varat izvēlēties ne vairāk kā {max} variantus.",
+    "ratingHint": "Izvēlieties vērtējumu.",
+    "ratingScale": "Vērtējums no {min} līdz {max}",
+    "rankingHint": "Sakārtojiet variantus pēc kārtas, labāko pirmo. Velciet variantu, izmantojiet tā pogas vai nospiediet Alt kopā ar bulttaustiņiem.",
+    "nameLabel": "Jūsu vārds (neobligāti)",
+    "nameHint": "Bez vārda jūsu atbilde ir anonīma.",
+    "submit": "Sūtīt atbildi",
+    "update": "Mainīt atbildi",
+    "sending": "Sūta…",
+    "sent": "Jūsu atbilde ir nosūtīta. Jūs to varat mainīt, kamēr aptauja ir atvērta.",
+    "updated": "Jūsu atbilde ir mainīta.",
+    "chooseFirst": "Vispirms izvēlieties atbildi.",
+    "error": "Jūsu atbildi neizdevās nosūtīt. Mēģiniet vēlreiz.",
+    "notOpen": "Šī aptauja vairs nav atvērta.",
+    "rateLimited": "Pārāk daudz atbilžu. Uzgaidiet brīdi un mēģiniet vēlreiz.",
+    "moveUp": "Pārvietot {option} uz augšu",
+    "moveDown": "Pārvietot {option} uz leju",
+    "dragHandle": "Velciet {option}, lai mainītu secību",
+    "moved": "{option} tagad ir {position}. vietā no {total}",
+    "results": "Rezultāti",
+    "responses": "Atbilžu skaits: {count}",
+    "oneResponse": "1 atbilde",
+    "average": "Vidējais vērtējums: {value}",
+    "points": "Punkti: {count}",
+    "votes": "Balsis: {count}",
+    "noResultsYet": "Atbilžu vēl nav."
+  },
+  "published": {
+    "passwordTitle": "Šī prezentācija ir aizsargāta",
+    "passwordBody": "Ievadiet paroli, ko saņēmāt, lai atvērtu {title}.",
+    "passwordLabel": "Parole",
+    "unlock": "Atvērt prezentāciju",
+    "unlocking": "Atver…",
+    "wrongPassword": "Šī parole nav pareiza.",
+    "unlockFailed": "Neizdevās pārbaudīt paroli. Mēģiniet vēlreiz.",
+    "notFound": {
+      "title": "Prezentācija nav atrasta",
+      "body": "Šī saite vairs neved uz prezentāciju. Iespējams, tai beidzies derīguma termiņš vai tā ir atsaukta."
+    },
+    "loading": "Ielādē prezentāciju…",
+    "loadFailed": "Prezentāciju neizdevās ielādēt.",
+    "retry": "Mēģināt vēlreiz",
+    "sessionExpired": "Paroles pārbaudes derīgums ir beidzies. Ievadiet paroli vēlreiz.",
+    "controls": "Prezentācijas vadīklas",
+    "previous": "Iepriekšējais slaids",
+    "next": "Nākamais slaids",
+    "play": "Atskaņot automātiski",
+    "pause": "Pauzēt",
+    "slideOf": "{number}. slaids no {total}",
+    "slidePicker": "Doties uz slaidu",
+    "slideChanged": "{number}. slaids no {total}: {title}",
+    "untitledSlide": "Slaids bez nosaukuma",
+    "keyboardHint": "Izmantojiet bulttaustiņus, lai pārvietotos starp slaidiem.",
+    "emptyDeck": "Šajā prezentācijā nav slaidu."
+  }
+}

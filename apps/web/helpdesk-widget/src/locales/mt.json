@@ -1,0 +1,127 @@
+{
+  "rating": {
+    "prompt": "Kif morna?",
+    "hint": "Ivvaluta din il-konversazzjoni",
+    "star": "{rating} minn 5",
+    "labels": [
+      "Terribbli",
+      "Ħażin",
+      "OK",
+      "Tajjeb",
+      "Fantastiku"
+    ],
+    "commentPlaceholder": "Għidilna aktar (mhux obbligatorju)",
+    "submit": "Ibgħat",
+    "thanks": "Grazzi tal-feedback tiegħek!",
+    "failed": "Ma stajniex nibagħtu l-valutazzjoni tiegħek. Jekk jogħġbok erġa' pprova.",
+    "rated": "Tajt lil din il-konversazzjoni {rating}/5"
+  },
+  "away": {
+    "title": "M'aħniex disponibbli bħalissa",
+    "message": "Ħalli messaġġ u nwieġbuk bl-email.",
+    "backAt": "Lura fil-{time}",
+    "backOn": "Lura {day} fil-{time}",
+    "emailTitle": "Ħalli l-email tiegħek biex inkunu nistgħu nwieġbuk",
+    "emailHint": "M'aħniex disponibbli bħalissa, għalhekk nwieġbuk bl-email."
+  },
+  "replyTime": {
+    "few_minutes": "Normalment iwieġbu fi ftit minuti",
+    "hour": "Normalment iwieġbu fi żmien siegħa",
+    "few_hours": "Normalment iwieġbu fi ftit sigħat",
+    "day": "Normalment iwieġbu fi żmien ġurnata"
+  },
+  "signIn": {
+    "title": "Idħol biex tiċċettja magħna",
+    "message": "Idħol fuq {site} biex tiċċettja magħna.",
+    "messageNoSite": "Idħol f'din il-websajt biex tiċċettja magħna.",
+    "hint": "Ladarba tkun dħalt, il-konversazzjonijiet tiegħek jidhru hawn."
+  },
+  "selfService": {
+    "suggestionsTitle": "Dawn l-artikoli jistgħu jgħinuk",
+    "openArticle": "Iftaħ l-artikolu",
+    "showExcerpt": "Uri s-sommarju",
+    "hideExcerpt": "Aħbi s-sommarju",
+    "dismiss": "Warrab"
+  },
+  "thread": {
+    "you": "Int",
+    "justNow": "Għadu kif"
+  },
+  "common": {
+    "close": "Għalaq",
+    "back": "Lura",
+    "support": "Appoġġ",
+    "conversation": "Konversazzjoni"
+  },
+  "launcher": {
+    "open": "Iftaħ il-widget tal-għajnuna",
+    "close": "Agħlaq il-widget tal-għajnuna",
+    "logoAlt": "Għajnuna"
+  },
+  "nav": {
+    "home": "Dar",
+    "messages": "Messaġġi"
+  },
+  "home": {
+    "greeting": "Ħello {name} 👋",
+    "greetingNoName": "Ħello 👋",
+    "recentMessage": "Messaġġ reċenti",
+    "sendMessage": "Ibgħatilna messaġġ"
+  },
+  "messages": {
+    "title": "Messaġġi",
+    "empty": "L-ebda messaġġ",
+    "emptyHint": "Il-messaġġi mit-tim jidhru hawn",
+    "closed": "Magħluqa"
+  },
+  "conversation": {
+    "notSent": "Ma ntbagħatx · Agħfas biex terġa' tipprova",
+    "sending": "Qed jinbagħat…",
+    "closedEvent": "Il-konversazzjoni ngħalqet",
+    "reopenedEvent": "Il-konversazzjoni nfetħet mill-ġdid",
+    "assignedEvent": "Membru tat-tim ingħaqad mal-konversazzjoni",
+    "replySoon": "It-tim iwieġeb malajr kemm jista'",
+    "typing": "{name} qed jikteb…",
+    "typingLabel": "Qed jikteb",
+    "closedNotice": "Din il-konversazzjoni ngħalqet. Ibgħat messaġġ biex terġa' tiftaħha.",
+    "askPlaceholder": "Staqsi mistoqsija…",
+    "replyPlaceholder": "Ikteb tweġiba…",
+    "messageLabel": "Messaġġ",
+    "attach": "Ehmeż fajl",
+    "send": "Ibgħat",
+    "removeFile": "Neħħi {name}"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "Tista' tehmeż sa {count} fajl",
+      "two": "Tista' tehmeż sa {count} fajls",
+      "few": "Tista' tehmeż sa {count} fajls",
+      "many": "Tista' tehmeż sa {count} fajl",
+      "other": "Tista' tehmeż sa {count} fajl"
+    },
+    "unsupportedType": "Dan it-tip ta' fajl mhuwiex appoġġat",
+    "tooLarge": "Il-fajl kbir wisq (massimu {size} MB)",
+    "uploadFailed": "It-tlugħ falla"
+  },
+  "email": {
+    "notifiedAt": "Tiġi nnotifikat fuq {email}",
+    "title": "Irċievi notifiki bl-email",
+    "hint": "Nibagħtulek email meta nwieġbu, f'każ li tkun tlaqt.",
+    "placeholder": "you@example.com",
+    "save": "Issejvja",
+    "invalid": "Jekk jogħġbok daħħal indirizz tal-email validu."
+  },
+  "time": {
+    "now": "issa",
+    "minutes": "{count}m",
+    "hours": "{count}h",
+    "days": "{count}j"
+  },
+  "poweredBy": "Imħaddem minn",
+  "errors": {
+    "title": "Xi ħaġa marret ħażin",
+    "body": "Il-widget iltaqa' ma' żball.",
+    "retry": "Erġa' pprova",
+    "loadFailed": "Iċ-chat ma setax jitgħabba. Erġa' pprova aktar tard."
+  }
+}

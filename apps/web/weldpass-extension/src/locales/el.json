@@ -1,0 +1,650 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Συμπληρώστε και αποθηκεύστε τα στοιχεία σύνδεσης WeldPass της ομάδας σας, απευθείας στα πεδία όπου τα χρειάζεστε."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "el-GR"
+  },
+  "loading": {
+    "message": "Φόρτωση…"
+  },
+  "retry": {
+    "message": "Δοκιμάστε ξανά"
+  },
+  "cancel": {
+    "message": "Ακύρωση"
+  },
+  "openWebApp": {
+    "message": "Άνοιγμα WeldSuite"
+  },
+  "signedOutTitle": {
+    "message": "Σύνδεση στο WeldPass"
+  },
+  "signedOutBody": {
+    "message": "Συνδεθείτε με τον λογαριασμό σας WeldSuite στο $1."
+  },
+  "noWorkspaceTitle": {
+    "message": "Δεν υπάρχει ακόμη χώρος εργασίας"
+  },
+  "noWorkspaceBody": {
+    "message": "Ο λογαριασμός σας δεν έχει ακόμη χώρο εργασίας σε αυτόν τον διακομιστή. Δημιουργήστε έναν ή συμμετάσχετε σε κάποιον στο WeldSuite."
+  },
+  "authFailedTitle": {
+    "message": "Δεν είναι δυνατός ο έλεγχος της σύνδεσής σας"
+  },
+  "tabLogins": {
+    "message": "Στοιχεία σύνδεσης"
+  },
+  "searchLabel": {
+    "message": "Αναζήτηση στοιχείων σύνδεσης"
+  },
+  "forHost": {
+    "message": "Για το $1"
+  },
+  "allLogins": {
+    "message": "Όλα τα στοιχεία σύνδεσης"
+  },
+  "searchResults": {
+    "message": "Αποτελέσματα"
+  },
+  "noMatches": {
+    "message": "Δεν υπάρχουν αποθηκευμένα στοιχεία σύνδεσης για αυτόν τον ιστότοπο."
+  },
+  "noResults": {
+    "message": "Κανένα στοιχείο σύνδεσης δεν ταιριάζει με την αναζήτησή σας."
+  },
+  "noItems": {
+    "message": "Δεν έχουν αποθηκευτεί ακόμη στοιχεία σύνδεσης."
+  },
+  "saveForSite": {
+    "message": "Αποθήκευση στοιχείων σύνδεσης για αυτόν τον ιστότοπο"
+  },
+  "fill": {
+    "message": "Γέμισμα"
+  },
+  "fillItem": {
+    "message": "Συμπλήρωση $1"
+  },
+  "copyUsername": {
+    "message": "Αντιγραφή ονόματος χρήστη"
+  },
+  "copyPassword": {
+    "message": "Αντιγραφή κωδικού πρόσβασης"
+  },
+  "copyTotp": {
+    "message": "Αντιγραφή κωδικού 2FA"
+  },
+  "openSite": {
+    "message": "Άνοιγμα ιστότοπου"
+  },
+  "usernameCopied": {
+    "message": "Το όνομα χρήστη αντιγράφηκε."
+  },
+  "passwordCopied": {
+    "message": "Ο κωδικός πρόσβασης αντιγράφηκε."
+  },
+  "totpCopied_one": {
+    "message": "Ο κωδικός 2FA αντιγράφηκε. Ισχύει για $1 δευτερόλεπτο ακόμη."
+  },
+  "totpCopied_other": {
+    "message": "Ο κωδικός 2FA αντιγράφηκε. Ισχύει για $1 δευτερόλεπτα ακόμη."
+  },
+  "noPassword": {
+    "message": "Αυτό το στοιχείο σύνδεσης δεν έχει κωδικό πρόσβασης."
+  },
+  "copyFailed": {
+    "message": "Δεν ήταν δυνατή η αντιγραφή στο πρόχειρο."
+  },
+  "filledBoth": {
+    "message": "Συμπληρώθηκαν το όνομα χρήστη και ο κωδικός πρόσβασης."
+  },
+  "filledPassword": {
+    "message": "Συμπληρώθηκε ο κωδικός πρόσβασης."
+  },
+  "filledUsername": {
+    "message": "Συμπληρώθηκε το όνομα χρήστη. Συνεχίστε στο βήμα του κωδικού πρόσβασης και πατήστε ξανά «Συμπλήρωση»."
+  },
+  "fillNoFields": {
+    "message": "Δεν βρέθηκε φόρμα σύνδεσης σε αυτή τη σελίδα."
+  },
+  "fillInsecure": {
+    "message": "Για την ασφάλειά σας, το WeldPass συμπληρώνει μόνο σε σελίδες https."
+  },
+  "fillUnsupported": {
+    "message": "Το WeldPass δεν μπορεί να συμπληρώσει σε αυτή τη σελίδα."
+  },
+  "fillNoPage": {
+    "message": "Δεν υπάρχει σελίδα για συμπλήρωση. Ανοίξτε τον ιστότοπο και δοκιμάστε ξανά."
+  },
+  "fillHostMismatch": {
+    "message": "Αυτό το στοιχείο σύνδεσης ανήκει σε διαφορετικό ιστότοπο."
+  },
+  "fillPageChanged": {
+    "message": "Η σελίδα άλλαξε κατά τη συμπλήρωση. Δεν συμπληρώθηκε τίποτα."
+  },
+  "fillFailed": {
+    "message": "Δεν ήταν δυνατή η πρόσβαση στη σελίδα. Ανανεώστε την και δοκιμάστε ξανά."
+  },
+  "fieldTitle": {
+    "message": "Τίτλος"
+  },
+  "fieldUrl": {
+    "message": "Ιστότοπος"
+  },
+  "fieldUsername": {
+    "message": "Όνομα χρήστη"
+  },
+  "fieldPassword": {
+    "message": "Κωδικός πρόσβασης"
+  },
+  "fieldVault": {
+    "message": "Θησαυροφυλάκιο"
+  },
+  "personalVault": {
+    "message": "Προσωπικές"
+  },
+  "showPassword": {
+    "message": "Εμφάνιση κωδικού πρόσβασης"
+  },
+  "hidePassword": {
+    "message": "Απόκρυψη κωδικού πρόσβασης"
+  },
+  "save": {
+    "message": "Αποθήκευση στοιχείων σύνδεσης"
+  },
+  "saving": {
+    "message": "Αποθήκευση…"
+  },
+  "saved": {
+    "message": "Τα στοιχεία σύνδεσης αποθηκεύτηκαν."
+  },
+  "noWritableVault": {
+    "message": "Δεν έχετε θησαυροφυλάκιο στο οποίο μπορείτε να προσθέσετε στοιχεία σύνδεσης."
+  },
+  "validationFailed": {
+    "message": "Ελέγξτε τα πεδία και δοκιμάστε ξανά."
+  },
+  "genPassword": {
+    "message": "Δημιουργημένος κωδικός πρόσβασης"
+  },
+  "genLength": {
+    "message": "Μήκος"
+  },
+  "genUppercase": {
+    "message": "Κεφαλαία γράμματα"
+  },
+  "genDigits": {
+    "message": "Ψηφία"
+  },
+  "genSymbols": {
+    "message": "Σύμβολα"
+  },
+  "genRegenerate": {
+    "message": "Νέος κωδικός πρόσβασης"
+  },
+  "genCopy": {
+    "message": "Αντιγραφή"
+  },
+  "genFill": {
+    "message": "Συμπλήρωση στη σελίδα"
+  },
+  "genFilled_one": {
+    "message": "Συμπληρώθηκε $1 πεδίο κωδικού πρόσβασης."
+  },
+  "genFilled_other": {
+    "message": "Συμπληρώθηκαν $1 πεδία κωδικού πρόσβασης."
+  },
+  "genNoFields": {
+    "message": "Δεν βρέθηκε πεδίο νέου κωδικού πρόσβασης σε αυτή τη σελίδα."
+  },
+  "strengthLabel": {
+    "message": "Ισχύς"
+  },
+  "strengthWeak": {
+    "message": "Αδύναμη"
+  },
+  "strengthFair": {
+    "message": "Μέτριος"
+  },
+  "strengthStrong": {
+    "message": "Ισχυρή"
+  },
+  "errorSession": {
+    "message": "Η περίοδος σύνδεσής σας έληξε. Συνδεθείτε ξανά."
+  },
+  "errorForbidden": {
+    "message": "Δεν έχετε πρόσβαση στη διαχείριση κωδικών πρόσβασης σε αυτόν τον χώρο εργασίας."
+  },
+  "errorNotFound": {
+    "message": "Αυτό το στοιχείο σύνδεσης δεν υπάρχει πλέον."
+  },
+  "errorNetwork": {
+    "message": "Δεν είναι δυνατή η σύνδεση με το WeldSuite. Ελέγξτε τη σύνδεσή σας."
+  },
+  "errorGeneric": {
+    "message": "Κάτι πήγε στραβά. Δοκιμάστε ξανά."
+  },
+  "close": {
+    "message": "Κλείσιμο"
+  },
+  "moreTabs": {
+    "message": "Περισσότερες καρτέλες"
+  },
+  "moreTabsCount": {
+    "message": "+{count} ακόμη"
+  },
+  "errorServer": {
+    "message": "Το WeldPass δεν μπορεί να επικοινωνήσει με την υπηρεσία παρασκηνίου του. Κλείστε το παράθυρο και δοκιμάστε ξανά."
+  },
+  "inlineOpen": {
+    "message": "Άνοιγμα WeldPass"
+  },
+  "inlineMenuTitle": {
+    "message": "Στοιχεία σύνδεσης WeldPass"
+  },
+  "loadingWorkspaces": {
+    "message": "Φόρτωση των χώρων εργασίας σας…"
+  },
+  "menuExpired": {
+    "message": "Αυτό το μενού έκλεισε. Κάντε ξανά κλικ στο πεδίο."
+  },
+  "menuFrameOrigin": {
+    "message": "Συμπληρώνει στο $1, ένα πλαίσιο μέσα σε αυτή τη σελίδα."
+  },
+  "menuListLabel": {
+    "message": "Αποθηκευμένα στοιχεία σύνδεσης για αυτόν τον ιστότοπο"
+  },
+  "menuNoTotp": {
+    "message": "Δεν υπάρχουν αποθηκευμένοι κωδικοί 2FA για αυτόν τον ιστότοπο."
+  },
+  "menuTotpFor": {
+    "message": "Κωδικός 2FA για $1"
+  },
+  "menuUnsupported": {
+    "message": "Αυτό το πρόγραμμα περιήγησης δεν μπορεί να επιβεβαιώσει ότι το μενού είναι ορατό, οπότε το WeldPass δεν θα συμπληρώσει από αυτό. Χρησιμοποιήστε αντί γι' αυτό το κουμπί της γραμμής εργαλείων."
+  },
+  "menuUseGenerated": {
+    "message": "Χρήση αυτού του κωδικού πρόσβασης"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Επιλέξτε χώρο εργασίας"
+  },
+  "promptExpired": {
+    "message": "Αυτό το στοιχείο σύνδεσης δεν αναμένει πλέον αποθήκευση."
+  },
+  "promptNever": {
+    "message": "Ποτέ για αυτόν τον ιστότοπο"
+  },
+  "promptNoUsername": {
+    "message": "Χωρίς όνομα χρήστη"
+  },
+  "promptNotNow": {
+    "message": "Όχι τώρα"
+  },
+  "promptSaveTitle": {
+    "message": "Αποθήκευση στοιχείων σύνδεσης για το $1;"
+  },
+  "promptTitle": {
+    "message": "Αποθήκευση στοιχείων σύνδεσης με το WeldPass"
+  },
+  "promptUpdate": {
+    "message": "Ενημέρωση"
+  },
+  "promptUpdateTitle": {
+    "message": "Ενημέρωση του κωδικού πρόσβασης για το $1;"
+  },
+  "serverAddressEmpty": {
+    "message": "Εισαγάγετε τη διεύθυνση του διακομιστή σας."
+  },
+  "serverAddressInsecure": {
+    "message": "Χρησιμοποιήστε διεύθυνση https. Το απλό http λειτουργεί μόνο για το localhost."
+  },
+  "serverAddressInvalid": {
+    "message": "Αυτή δεν είναι διεύθυνση διακομιστή."
+  },
+  "serverChange": {
+    "message": "Χρήση άλλου διακομιστή"
+  },
+  "serverGrant": {
+    "message": "Παραχώρηση πρόσβασης"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Αυτός ο διακομιστής δεν υποστηρίζει ακόμη σύνδεση από την επέκταση WeldPass. Ζητήστε από τον διαχειριστή του να ορίσει το OIDC_EXTENSION_CLIENT_ID."
+  },
+  "serverNoPermission": {
+    "message": "Το WeldPass χρειάζεται την άδειά σας για να έχει πρόσβαση σε αυτόν τον διακομιστή και στη σελίδα σύνδεσής του."
+  },
+  "serverNoWeldPass": {
+    "message": "Αυτός ο διακομιστής δεν προσφέρει το WeldPass."
+  },
+  "serverNotWeldSuite": {
+    "message": "Αυτή η διεύθυνση δεν είναι διακομιστής WeldSuite ή εκτελεί μια έκδοση που δεν μπορεί να χρησιμοποιήσει το WeldPass."
+  },
+  "serverUnreachable": {
+    "message": "Δεν είναι δυνατή η πρόσβαση στον διακομιστή. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά."
+  },
+  "settingsAccount": {
+    "message": "Ο λογαριασμός σας"
+  },
+  "settingsAddSite": {
+    "message": "Προσθήκη ιστότοπου"
+  },
+  "settingsInline": {
+    "message": "Μενού στα πεδία σύνδεσης"
+  },
+  "settingsInlineMenus": {
+    "message": "Εμφάνιση του WeldPass στα πεδία σύνδεσης"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "Ένα εικονίδιο στα πεδία σύνδεσης, εγγραφής και 2FA ανοίγει τα αποθηκευμένα στοιχεία σύνδεσης για τον ιστότοπο. Ποτέ στους ιστότοπους που αναφέρονται εδώ."
+  },
+  "settingsManageAccount": {
+    "message": "Διαχείριση του λογαριασμού σας"
+  },
+  "settingsNoSites": {
+    "message": "Δεν έχουν εξαιρεθεί ιστότοποι."
+  },
+  "settingsRemoveSite": {
+    "message": "Αφαίρεση $1"
+  },
+  "settingsSave": {
+    "message": "Προτάσεις αποθήκευσης"
+  },
+  "settingsSavePrompts": {
+    "message": "Πρόταση αποθήκευσης και ενημέρωσης στοιχείων σύνδεσης"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "Αφού συνδεθείτε κάπου, το WeldPass ρωτά αν θα αποθηκευτούν τα στοιχεία σύνδεσης. Οι ιστότοποι όπου επιλέξατε «Ποτέ» αναφέρονται εδώ."
+  },
+  "settingsServer": {
+    "message": "Διακομιστής WeldSuite"
+  },
+  "settingsServerBack": {
+    "message": "Χρήση ξανά του WeldSuite EU"
+  },
+  "settingsServerConnect": {
+    "message": "Σύνδεση"
+  },
+  "settingsServerCurrent": {
+    "message": "Το WeldPass χρησιμοποιεί το $1."
+  },
+  "settingsServerDefault": {
+    "message": "(προεπιλογή)"
+  },
+  "settingsServerHelp": {
+    "message": "Για αυτοφιλοξενούμενο WeldSuite. Το WeldPass ζητά άδεια πρόσβασης σε αυτό και, στη συνέχεια, συνδέεστε εκεί."
+  },
+  "settingsServerIssuer": {
+    "message": "Αυτός ο διακομιστής σάς συνδέει μέσω του $1. Επιτρέψτε στο WeldPass να έχει πρόσβαση και σε αυτό."
+  },
+  "settingsServerOwn": {
+    "message": "Χρήση δικού σας διακομιστή"
+  },
+  "settingsSignedInAs": {
+    "message": "Έχετε συνδεθεί ως $1 στο $2."
+  },
+  "settingsTitle": {
+    "message": "Ρυθμίσεις"
+  },
+  "settingsWorkspace": {
+    "message": "Χώρος εργασίας: $1"
+  },
+  "signIn": {
+    "message": "Σύνδεση"
+  },
+  "signInFailed": {
+    "message": "Η σύνδεση απέτυχε. Δοκιμάστε ξανά."
+  },
+  "signInUnreachable": {
+    "message": "Δεν ήταν δυνατό το άνοιγμα της σελίδας σύνδεσης. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά."
+  },
+  "signOut": {
+    "message": "Αποσύνδεση"
+  },
+  "signingIn": {
+    "message": "Σύνδεση…"
+  },
+  "workspaceLabel": {
+    "message": "Χώρος εργασίας"
+  },
+  "sortButton": {
+    "message": "Ταξινόμηση"
+  },
+  "sortClear": {
+    "message": "Εκκαθάριση ταξινόμησης"
+  },
+  "filterButton": {
+    "message": "Φίλτρο"
+  },
+  "filterVault": {
+    "message": "Θησαυροφυλάκιο"
+  },
+  "filterTotp": {
+    "message": "Κωδικός 2FA"
+  },
+  "noFilterMatches": {
+    "message": "Κανένα στοιχείο σύνδεσης δεν ταιριάζει με αυτά τα φίλτρα."
+  },
+  "sortFieldName": {
+    "message": "Όνομα"
+  },
+  "sortFieldUpdated": {
+    "message": "Τελευταία ενημέρωση"
+  },
+  "sortAscending": {
+    "message": "Αύξουσα"
+  },
+  "sortDescending": {
+    "message": "Φθίνουσα"
+  },
+  "filterIs": {
+    "message": "είναι"
+  },
+  "filterIsNot": {
+    "message": "δεν είναι"
+  },
+  "filterSelectCondition": {
+    "message": "Επιλογή συνθήκης"
+  },
+  "filterYes": {
+    "message": "Ναι"
+  },
+  "filterNo": {
+    "message": "Όχι"
+  },
+  "filterRemove": {
+    "message": "Αφαίρεση φίλτρου"
+  },
+  "filterContains": {
+    "message": "περιέχει"
+  },
+  "filterNotContains": {
+    "message": "δεν περιέχει"
+  },
+  "filterEquals": {
+    "message": "ισούται με"
+  },
+  "filterGreaterThan": {
+    "message": "μεγαλύτερο από"
+  },
+  "filterLessThan": {
+    "message": "μικρότερο από"
+  },
+  "filterBefore": {
+    "message": "πριν"
+  },
+  "filterAfter": {
+    "message": "μετά"
+  },
+  "filterTypeField": {
+    "message": "Πληκτρολογήστε {field}"
+  },
+  "filterSelectField": {
+    "message": "Επιλογή {field}"
+  },
+  "filterSelectValue": {
+    "message": "Επιλογή τιμής"
+  },
+  "filterEnterValue": {
+    "message": "Εισαγάγετε τιμή"
+  },
+  "filterApply": {
+    "message": "Εφαρμογή"
+  },
+  "filterNoOptions": {
+    "message": "Δεν υπάρχουν διαθέσιμες επιλογές"
+  },
+  "filterSearch": {
+    "message": "Αναζήτηση..."
+  },
+  "filterNoResults": {
+    "message": "Κανένα αποτέλεσμα"
+  },
+  "toolsTitle": {
+    "message": "Εργαλεία"
+  },
+  "toolsBack": {
+    "message": "Πίσω στα εργαλεία"
+  },
+  "toolGenerator": {
+    "message": "Γεννήτρια κωδικών πρόσβασης"
+  },
+  "toolGeneratorBody": {
+    "message": "Δημιουργήστε έναν ισχυρό κωδικό πρόσβασης και συμπληρώστε τον."
+  },
+  "toolHealth": {
+    "message": "Υγεία κωδικών πρόσβασης"
+  },
+  "toolHealthBody": {
+    "message": "Αδύναμοι, επαναχρησιμοποιημένοι και παλιοί κωδικοί πρόσβασης σε όλα τα θησαυροφυλάκιά σας."
+  },
+  "toolBreach": {
+    "message": "Σαρωτής παραβιάσεων δεδομένων"
+  },
+  "toolBreachBody": {
+    "message": "Δείτε αν τα στοιχεία σύνδεσής σας εμφανίστηκαν σε κάποια παραβίαση δεδομένων."
+  },
+  "comingSoon": {
+    "message": "Σύντομα διαθέσιμο"
+  },
+  "healthChecked": {
+    "message": "Ελέγχθηκε"
+  },
+  "healthHealthy": {
+    "message": "Υγιείς"
+  },
+  "healthWeak": {
+    "message": "Αδύναμη"
+  },
+  "healthReused": {
+    "message": "Επαναχρησιμοποιημένοι"
+  },
+  "healthOld": {
+    "message": "Παλιοί"
+  },
+  "healthReusedOn_one": {
+    "message": "Επαναχρησιμοποιείται σε $1 στοιχείο σύνδεσης"
+  },
+  "healthReusedOn_other": {
+    "message": "Επαναχρησιμοποιείται σε $1 στοιχεία σύνδεσης"
+  },
+  "healthAttention": {
+    "message": "Χρειάζεται προσοχή"
+  },
+  "healthAllHealthy": {
+    "message": "Όλοι οι κωδικοί πρόσβασης φαίνονται υγιείς."
+  },
+  "healthEmpty": {
+    "message": "Προσθέστε συνδέσεις με κωδικό πρόσβασης και θα ελέγχονται εδώ."
+  },
+  "healthFixInWebApp": {
+    "message": "Διόρθωση στο WeldSuite"
+  },
+  "notificationsTitle": {
+    "message": "Ειδοποιήσεις"
+  },
+  "notificationsUnread": {
+    "message": "Ειδοποιήσεις, $1 μη αναγνωσμένες"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Επισήμανση όλων ως αναγνωσμένων"
+  },
+  "notificationsEmpty": {
+    "message": "Δεν υπάρχει τίποτα νέο."
+  },
+  "notificationsNew": {
+    "message": "Νέο"
+  },
+  "justNow": {
+    "message": "Μόλις τώρα"
+  },
+  "backToLogins": {
+    "message": "Πίσω στα στοιχεία σύνδεσης"
+  },
+  "detailsTab": {
+    "message": "Λεπτομέρειες"
+  },
+  "historyTab": {
+    "message": "Ιστορικό"
+  },
+  "openLogin": {
+    "message": "Άνοιγμα $1"
+  },
+  "detailsUpdated": {
+    "message": "Τελευταία ενημέρωση"
+  },
+  "detailsPasswordChanged": {
+    "message": "Ο κωδικός πρόσβασης άλλαξε"
+  },
+  "showCode": {
+    "message": "Εμφάνιση κωδικού"
+  },
+  "historyEmpty": {
+    "message": "Δεν υπάρχουν προηγούμενες εκδόσεις."
+  },
+  "historyCurrent": {
+    "message": "τρέχουσα"
+  },
+  "historyCreated": {
+    "message": "Δημιουργήθηκε"
+  },
+  "historyUpdated": {
+    "message": "Ενημερώθηκαν"
+  },
+  "historyRestored": {
+    "message": "Αποκαταστάθηκε"
+  },
+  "historyDeleted": {
+    "message": "Διαγράφηκε"
+  },
+  "historyVersion": {
+    "message": "Έκδοση $1"
+  },
+  "workspaceCurrent": {
+    "message": "Χώρος εργασίας: $1"
+  },
+  "searchClear": {
+    "message": "Εκκαθάριση αναζήτησης"
+  },
+  "customFieldsHint": {
+    "message": "Εμφανίστε τον κωδικό πρόσβασης για να δείτε τα προσαρμοσμένα πεδία αυτού του στοιχείου σύνδεσης."
+  },
+  "copyField": {
+    "message": "Αντιγραφή $1"
+  },
+  "fieldCopied": {
+    "message": "Το πεδίο $1 αντιγράφηκε."
+  },
+  "showField": {
+    "message": "Εμφάνιση $1"
+  },
+  "hideField": {
+    "message": "Απόκρυψη $1"
+  }
+}

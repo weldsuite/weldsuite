@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "defaultTitle": "Formulär",
+    "landingTitle": "WeldForms",
+    "landingDescription": "Formulär och enkäter skapade med WeldForms."
+  },
+  "landing": {
+    "title": "WeldForms",
+    "body": "Öppna länken till ett formulär för att svara på det."
+  },
+  "notFound": {
+    "title": "Formuläret hittades inte",
+    "body": "Länken leder inte till ett formulär. Kontrollera adressen eller fråga personen som skickade den."
+  },
+  "states": {
+    "closed": {
+      "title": "Det här formuläret är stängt",
+      "body": "Det tar inte emot svar just nu."
+    },
+    "not_open_yet": {
+      "title": "Det här formuläret är inte öppet ännu",
+      "body": "Det börjar ta emot svar senare. Försök igen då."
+    },
+    "past_close_date": {
+      "title": "Det här formuläret har stängt",
+      "body": "Slutdatumet har passerat, så det tar inte längre emot svar."
+    },
+    "limit_reached": {
+      "title": "Det här formuläret är fullt",
+      "body": "Det har nått det högsta antalet svar."
+    },
+    "over_quota": {
+      "title": "Det här formuläret kan inte ta emot svar just nu",
+      "body": "Kontakta personen som skickade länken till dig."
+    },
+    "suspended": {
+      "title": "Det här formuläret är inte tillgängligt",
+      "body": "Det har tagits offline efter en anmälan."
+    },
+    "held": {
+      "title": "Det här formuläret är inte tillgängligt ännu",
+      "body": "Det granskas och kommer tillbaka om det godkänns."
+    },
+    "unpublished": {
+      "title": "Det här formuläret är inte tillgängligt",
+      "body": "Det har inte publicerats ännu."
+    }
+  },
+  "members": {
+    "title": "Endast medlemmar i arbetsytan kan svara",
+    "body": "Logga in i WeldSuite för att öppna det här formuläret.",
+    "button": "Öppna i WeldSuite"
+  },
+  "completed": {
+    "title": "Du har redan svarat",
+    "body": "Det här formuläret tar ett svar per person. Tack för ditt."
+  },
+  "invitation": {
+    "revokedTitle": "Den här inbjudan är inte längre giltig",
+    "revokedBody": "Personen som skickade den har dragit tillbaka den. Be dem om en ny länk.",
+    "invalidTitle": "Den här inbjudningslänken fungerar inte",
+    "invalidBody": "Kontrollera att du kopierade hela länken, eller fråga personen som skickade den."
+  },
+  "loading": "Öppnar formuläret",
+  "error": {
+    "title": "Något gick fel",
+    "body": "Formuläret kunde inte öppnas. Kontrollera din anslutning och försök igen.",
+    "retry": "Försök igen"
+  },
+  "submit": {
+    "rejected": "Dina svar godkändes inte. Vänta några sekunder och skicka dem igen.",
+    "rateLimited": "Det skickas för många svar just nu. Vänta en minut och försök igen.",
+    "alreadySubmitted": "Dessa svar har redan skickats.",
+    "failed": "Dina svar kunde inte skickas. Försök igen."
+  },
+  "verify": {
+    "emailTitle": "Verifiera din e-postadress",
+    "emailBody": "Det här formuläret kräver en verifierad e-postadress. Vi skickar en kod med 6 siffror.",
+    "emailLabel": "E-postadress",
+    "emailPlaceholder": "name@example.com",
+    "sendCode": "Skicka kod",
+    "sending": "Skickar",
+    "codeTitle": "Ange din kod",
+    "codeBody": "Vi skickade en kod med 6 siffror till {email}. Den är giltig i 10 minuter.",
+    "codeLabel": "Kod med 6 siffror",
+    "verify": "Fortsätt",
+    "verifying": "Transaktionskonto",
+    "wrongCode": "Koden är fel. {attemptsLeft} försök återstår.",
+    "locked": "För många felaktiga koder. Försök igen om 15 minuter.",
+    "rateLimited": "För många förfrågningar. Vänta en stund och försök igen.",
+    "resend": "Skicka en ny kod",
+    "changeEmail": "Använd en annan adress",
+    "sent": "En ny kod är på väg.",
+    "botFailed": "Kontrollen att du är en människa misslyckades. Ladda om sidan och försök igen.",
+    "generic": "Det fungerade inte. Försök igen."
+  },
+  "botCheck": {
+    "checking": "Kontrollerar att du är en människa",
+    "unavailable": "Kontrollen att du är en människa kunde inte läsas in. Stäng av innehållsblockerare för den här sidan och ladda om."
+  },
+  "footer": {
+    "badge": "Skapat med WeldForms",
+    "passwords": "Skicka aldrig lösenord via WeldForms.",
+    "report": "Anmäl missbruk"
+  },
+  "report": {
+    "title": "Anmäl det här formuläret",
+    "body": "Berätta vad som är fel. Vårt team granskar varje anmälan.",
+    "reasonLabel": "Vad är fel?",
+    "reasons": {
+      "phishing": "Det begär lösenord eller försöker stjäla information",
+      "spam": "Det är skräppost",
+      "illegal": "Det är olagligt eller skadligt",
+      "other": "Något annat"
+    },
+    "detailsLabel": "Detaljer (valfritt)",
+    "detailsPlaceholder": "Vad såg du?",
+    "emailLabel": "Din e-post (valfritt)",
+    "emailPlaceholder": "Så att vi kan följa upp",
+    "cancel": "Avbryt",
+    "submit": "Skicka anmälan",
+    "submitting": "Skickar",
+    "thanksTitle": "Tack",
+    "thanksBody": "Vi har tagit emot din anmälan.",
+    "failed": "Anmälan kunde inte skickas. Försök igen.",
+    "close": "Stäng"
+  },
+  "renderer": {
+    "next": "Nästa",
+    "ok": "OK",
+    "submit": "Skicka in",
+    "back": "Tillbaka",
+    "start": "Starta",
+    "shiftEnterHint": "Skift + Retur för att göra en radbrytning",
+    "typeAnswer": "Skriv ditt svar här...",
+    "other": "Övrigt",
+    "otherPlaceholder": "Skriv ditt svar",
+    "chooseUpTo": "Välj upp till {max}",
+    "chooseAtLeast": "Välj minst {min}",
+    "chooseBetween": "Välj {min} till {max}",
+    "chooseAny": "Välj så många du vill",
+    "yes": "Ja",
+    "no": "Nej",
+    "accept": "Jag godkänner",
+    "decline": "Jag godkänner inte",
+    "select": "Välj ett alternativ",
+    "search": "Sök",
+    "noResults": "Inga resultat",
+    "dropFiles": "Släpp filer här",
+    "browse": "Välj en fil",
+    "removeFile": "Ta bort {name}",
+    "uploading": "Laddar upp",
+    "uploadFailed": "Uppladdningen misslyckades. Försök igen.",
+    "fileTooLarge": "Filen är större än {max} MB.",
+    "fileTypeNotAllowed": "Den här filtypen är inte tillåten.",
+    "signatureHint": "Signera i rutan",
+    "signatureClear": "Rensa",
+    "signatureSaving": "Sparar din signatur",
+    "signatureSaved": "Signatur sparad",
+    "rankingHint": "Dra alternativen, eller använd pilarna, för att ordna dem",
+    "rankingKeep": "Behåll den här ordningen",
+    "moveUp": "Flytta {item} uppåt",
+    "moveDown": "Flytta {item} nedåt",
+    "ratingOption": "{value} av {max}",
+    "progressLabel": "Förlopp",
+    "progressPercent": "{percent} % klart",
+    "progressProportion": "{current} av {total}",
+    "pageOf": "Sida {current} av {total}",
+    "day": "Dag",
+    "month": "Månad",
+    "year": "År",
+    "firstName": "Förnamn",
+    "lastName": "Efternamn",
+    "email": "E-post",
+    "phone": "Telefon",
+    "company": "Företag",
+    "line1": "Adress",
+    "line2": "Adressrad 2",
+    "city": "Stad",
+    "state": "Län eller region",
+    "postalCode": "Postnummer",
+    "country": "Land",
+    "required": "obligatoriskt",
+    "optional": "valfritt",
+    "submitting": "Skickar",
+    "submitFailed": "Dina svar kunde inte skickas. Kontrollera din anslutning och försök igen.",
+    "fixErrors": "Vissa svar behöver din uppmärksamhet.",
+    "yourScore": "Ditt resultat: {score}",
+    "quizHeading": "Dina svar",
+    "quizCorrect": "Rätt",
+    "quizIncorrect": "Fel",
+    "yourAnswer": "Ditt svar",
+    "correctAnswer": "Rätt svar",
+    "noAnswer": "Inget svar",
+    "redirecting": "Skickar dig vidare...",
+    "previewRedirect": "Svarande skickas till {url}",
+    "video": "Video",
+    "errors": {
+      "required": "Den här frågan behöver ett svar",
+      "invalid": "Det svaret är inte giltigt",
+      "invalid_email": "Ange en giltig e-postadress",
+      "invalid_url": "Ange en giltig webbadress",
+      "invalid_phone": "Ange ett giltigt telefonnummer",
+      "invalid_date": "Ange ett giltigt datum",
+      "date_too_early": "Datumet kan inte vara före {min}",
+      "date_too_late": "Datumet kan inte vara efter {max}",
+      "too_long": "Använd högst {max} tecken",
+      "too_small": "Talet måste vara minst {min}",
+      "too_large": "Talet får högst vara {max}",
+      "not_integer": "Använd ett heltal",
+      "too_many_decimals": "Använd högst {decimals} decimaler",
+      "invalid_choice": "Välj ett av alternativen",
+      "too_few_choices": "Välj minst {min}",
+      "too_many_choices": "Välj högst {max}",
+      "must_accept": "Du måste godkänna för att fortsätta",
+      "too_many_files": "Du kan lägga till högst {max} filer"
+    }
+  }
+}

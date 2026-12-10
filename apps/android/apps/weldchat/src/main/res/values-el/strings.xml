@@ -332,7 +332,7 @@
     <string name="weldchat_member_common_delegated">%1$s · με εκχώρηση</string>
     <string name="weldchat_member_common_empty_description">Δεν υπάρχουν κοινά κανάλια, έργα, εργασίες, εγγραφές CRM ή αιτήματα μεταξύ σας.</string>
     <string name="weldchat_member_common_empty_title">Δεν υπάρχει ακόμη κάτι κοινό</string>
-    <string name="weldchat_member_common_helpdesk">Helpdesk</string>
+    <string name="weldchat_member_common_helpdesk">Υποστήριξη</string>
     <string name="weldchat_member_common_load_failed_description">Κάτι πήγε στραβά κατά τη φόρτωση όσων έχετε κοινά.</string>
     <string name="weldchat_member_common_load_failed_title">Δεν ήταν δυνατή η φόρτωση των κοινών στοιχείων</string>
     <plurals name="weldchat_member_common_member_count">

@@ -1,0 +1,180 @@
+{
+  "metaTitle": "Allekirjoita asiakirja",
+  "metaDescription": "Tarkista ja allekirjoita sinulle lähetetty asiakirja.",
+  "home": {
+    "title": "Allekirjoita asiakirja",
+    "body": "Avaa saamasi sähköpostin linkki tarkistaaksesi ja allekirjoittaaksesi asiakirjan."
+  },
+  "poweredBy": "Sähköiset allekirjoitukset – WeldSign",
+  "language": "Kieli",
+  "loading": "Ladataan",
+  "opening": {
+    "title": "Avataan asiakirjaasi"
+  },
+  "notFound": {
+    "title": "Tämä linkki ei toimi",
+    "body": "Linkki ei ole kelvollinen tai se ei ole enää käytössä. Pyydä linkin lähettäjältä uusi."
+  },
+  "error": {
+    "title": "Jokin meni pieleen",
+    "body": "Asiakirjan lataaminen ei onnistunut. Tarkista yhteys ja yritä uudelleen.",
+    "retry": "Yritä uudelleen",
+    "generic": "Jokin meni pieleen. Yritä uudelleen.",
+    "network": "Palvelimeen ei saatu yhteyttä. Tarkista yhteys ja yritä uudelleen."
+  },
+  "code": {
+    "emailTitle": "Anna koodisi",
+    "emailBody": "Lähetimme koodin osoitteeseen {hint}. Avaa asiakirja antamalla koodi.",
+    "emailBodyNoHint": "Lähetimme koodin sähköpostiosoitteeseesi. Avaa asiakirja antamalla koodi.",
+    "accessTitle": "Anna pääsykoodi",
+    "accessBody": "Lähettäjä on jakanut sinulle pääsykoodin. Avaa asiakirja antamalla koodi.",
+    "label": "Numero",
+    "submit": "Jatka",
+    "verifying": "Shekkitili",
+    "resend": "Lähetä uusi koodi",
+    "resent": "Lähetimme sinulle uuden koodin.",
+    "wrongCode": "Koodi on virheellinen.",
+    "wrongCodeAttemptsLeft": {
+      "one": "Koodi on virheellinen. Sinulla on {count} yritys jäljellä.",
+      "other": "Koodi on virheellinen. Sinulla on {count} yritystä jäljellä."
+    },
+    "locked": "Liian monta virheellistä yritystä. Pyydä lähettäjää lähettämään sinulle uusi linkki.",
+    "tooManyResends": "Pyysit koodia hetki sitten. Odota minuutti ja yritä uudelleen."
+  },
+  "closed": {
+    "expired": {
+      "title": "Tämä pyyntö on vanhentunut",
+      "body": "Asiakirjan allekirjoitusaika on päättynyt. Pyydä lähettäjää lähettämään se uudelleen."
+    },
+    "voided": {
+      "title": "Tämä pyyntö peruttiin",
+      "body": "Lähettäjä perui tämän pyynnön, joten asiakirjaa ei voi enää allekirjoittaa."
+    },
+    "declined": {
+      "title": "Tämä pyyntö hylättiin",
+      "body": "Allekirjoittaja kieltäytyi allekirjoittamasta, joten asiakirjaa ei voi enää allekirjoittaa."
+    },
+    "youDeclined": {
+      "title": "Kieltäydyit allekirjoittamasta",
+      "body": "Ilmoitimme asiasta lähettäjälle. Voit sulkea tämän sivun."
+    }
+  },
+  "consent": {
+    "title": "Ennen allekirjoittamista",
+    "intro": "{sender} pyysi sinua tarkistamaan ja allekirjoittamaan asiakirjan ”{title}”.",
+    "introNoSender": "Sinua pyydettiin tarkistamaan ja allekirjoittamaan asiakirja ”{title}”.",
+    "disclosureTitle": "Sähköiset asiakirjat ja allekirjoitukset",
+    "disclosure": [
+      "Valitsemalla ”Hyväksyn” hyväksyt, että tarkistat ja allekirjoitat tämän asiakirjan sähköisesti.",
+      "Sähköinen allekirjoituksesi on yhtä sitova kuin käsin kirjoitettu allekirjoitus.",
+      "Voit ladata kopion allekirjoitetusta asiakirjasta, kun kaikki ovat allekirjoittaneet.",
+      "Voit milloin tahansa pyytää lähettäjältä paperikopion.",
+      "Sinun ei ole pakko hyväksyä. Voit sen sijaan kieltäytyä allekirjoittamasta."
+    ],
+    "agree": "Hyväksyn",
+    "agreeing": "Tallennetaan",
+    "decline": "Kieltäydy allekirjoittamasta",
+    "review": "Tarkista asiakirja"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Kehittynyt sähköinen allekirjoitus",
+      "qes": "Hyväksytty sähköinen allekirjoitus"
+    },
+    "levelBody": {
+      "aes": "Tämä asiakirja edellyttää kehittynyttä sähköistä allekirjoitusta. Se yhdistetään yksinomaan sinuun ja paljastaa, jos asiakirjaa muutetaan jälkikäteen.",
+      "qes": "Tämä asiakirja edellyttää hyväksyttyä sähköistä allekirjoitusta. EU:ssa sillä on sama oikeusvaikutus kuin käsin kirjoitetulla allekirjoituksella."
+    },
+    "confirmWith": "Vahvistat henkilöllisyytesi palvelussa {provider}. Pidä passi tai henkilökortti käden ulottuvilla: saatat joutua skannaamaan sen puhelimellasi.",
+    "confirmWithoutProvider": "Vahvistat henkilöllisyytesi luottamuspalvelun tarjoajan kautta. Pidä passi tai henkilökortti käden ulottuvilla: saatat joutua skannaamaan sen puhelimellasi.",
+    "finish": "Jatka palveluun {provider}",
+    "finishNoProvider": "Jatka henkilöllisyyden tarkistukseen",
+    "finishing": "Avataan",
+    "unavailable": "Varmenteella allekirjoittaminen ei ole juuri nyt käytettävissä. Yritä myöhemmin uudelleen tai kysy lähettäjältä.",
+    "returnedFailed": "Allekirjoittaminen palvelussa {provider} ei onnistunut. Voit yrittää uudelleen tai kieltäytyä allekirjoittamasta.",
+    "returnedFailedNoProvider": "Allekirjoittaminen ei onnistunut. Voit yrittää uudelleen tai kieltäytyä allekirjoittamasta.",
+    "returnedCancelled": "Keskeytit ennen allekirjoittamista. Voit yrittää uudelleen tai kieltäytyä allekirjoittamasta.",
+    "signedWith": {
+      "aes": "Allekirjoitettu kehittyneellä sähköisellä allekirjoituksella",
+      "qes": "Allekirjoitettu hyväksytyllä sähköisellä allekirjoituksella"
+    },
+    "evidence": "Lataa todisteraportti"
+  },
+  "sign": {
+    "from": "Lähettäjä: {sender}",
+    "page": "Sivu {page} / {total}",
+    "pdfLoading": "Ladataan asiakirjaa",
+    "pdfFailed": "Asiakirjan näyttäminen ei onnistunut.",
+    "pdfRetry": "Yritä uudelleen",
+    "fieldsLeft": {
+      "one": "{count} pakollinen kenttä jäljellä",
+      "other": "{count} pakollista kenttää jäljellä"
+    },
+    "allDone": "Kaikki pakolliset kentät on täytetty",
+    "next": "Seuraava kenttä",
+    "start": "Aloita",
+    "finish": "Valmis",
+    "finishing": "Viimeistellään",
+    "menu": "Lisää vaihtoehtoja",
+    "decline": "Kieltäydy allekirjoittamasta",
+    "finishFailed": "Allekirjoittamisen viimeistely ei onnistunut. Tarkista kentät ja yritä uudelleen.",
+    "finishPending": "Allekirjoituksesi on tallennettu, mutta pyyntöä ei vielä voitu viimeistellä. Valitse Viimeistele uudelleen hetken kuluttua.",
+    "sessionExpired": "Istuntosi vanheni. Avaa linkki uudelleen, jos tämä toistuu.",
+    "signHere": "Allekirjoita tähän",
+    "initialHere": "Alkutuonti",
+    "signatureField": "Allekirjoituskenttä",
+    "initialsField": "Nimikirjainkenttä",
+    "changeSignature": "Vaihda allekirjoitus",
+    "changeInitials": "Vaihda nimikirjaimet",
+    "textField": "Tekstikenttä",
+    "checkboxField": "Valintaruutu",
+    "autoField": "Täytetty automaattisesti",
+    "required": "pakollinen"
+  },
+  "adopt": {
+    "signatureTitle": "Ota allekirjoitus käyttöön",
+    "initialsTitle": "Ota nimikirjaimet käyttöön",
+    "description": "Tätä käytetään asiakirjan kaikissa tämäntyyppisissä kentissä.",
+    "tabDraw": "Piirrä",
+    "tabType": "Tyyppi",
+    "tabUpload": "Lataa",
+    "drawLabel": "Piirrä tähän sormella tai hiirellä",
+    "drawArea": "Piirtoalue",
+    "clear": "Tyhjennä",
+    "typeLabel": "Nimesi",
+    "typeLabelInitials": "Nimikirjaimesi",
+    "typePreview": "Esikatselu",
+    "uploadChoose": "Valitse kuva",
+    "uploadReplace": "Valitse toinen kuva",
+    "uploadHint": "Käytä valokuvaa tai skannausta allekirjoituksestasi valkoisella paperilla. PNG tai JPG.",
+    "uploadInvalid": "Tiedostoa ei voi lukea kuvana.",
+    "uploadTooBig": "Kuva on liian suuri. Valitse alle 8 Mt:n kuva.",
+    "empty": "Lisää ensin allekirjoituksesi.",
+    "emptyInitials": "Lisää ensin nimikirjaimesi.",
+    "tooLarge": "Allekirjoitus on liian yksityiskohtainen. Tyhjennä se ja kokeile yksinkertaisempaa.",
+    "confirm": "Ota käyttöön",
+    "cancel": "Peruuta",
+    "close": "Sulje"
+  },
+  "decline": {
+    "title": "Kieltäydy allekirjoittamasta",
+    "body": "Lähettäjälle ilmoitetaan, että kieltäydyit, ja syy siihen. Tätä ei voi kumota.",
+    "reasonLabel": "Syy",
+    "reasonPlaceholder": "Kerro lähettäjälle, miksi et allekirjoita",
+    "reasonRequired": "Anna syy.",
+    "submit": "Hylkää",
+    "submitting": "Kieltäydytään",
+    "cancel": "Takaisin",
+    "failed": "Vastauksesi lähettäminen ei onnistunut. Yritä uudelleen."
+  },
+  "result": {
+    "signedTitle": "Olet allekirjoittanut",
+    "signedBody": "Kiitos. Lähetämme allekirjoitetun asiakirjan sähköpostitse, kun kaikki ovat allekirjoittaneet.",
+    "notYetTitle": "Ei ole vielä sinun vuorosi",
+    "notYetBody": "Muiden on allekirjoitettava ensin. Ilmoitamme sinulle sähköpostitse, kun on sinun vuorosi.",
+    "completedTitle": "Kaikki ovat allekirjoittaneet",
+    "completedBody": "Asiakirja on valmis. Lataa allekirjoitettu kopiosi alta.",
+    "download": "Lataa allekirjoitettu PDF",
+    "sentBy": "Lähettänyt {sender}"
+  }
+}

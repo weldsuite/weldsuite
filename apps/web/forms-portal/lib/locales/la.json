@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "defaultTitle": "Formula",
+    "landingTitle": "WeldForms",
+    "landingDescription": "Formulae et inquisitiones cum WeldForms factae."
+  },
+  "landing": {
+    "title": "WeldForms",
+    "body": "Nexum formulae aperi ut ei respondeas."
+  },
+  "notFound": {
+    "title": "Formula non inventa",
+    "body": "Hic nexus ad formulam non ducit. Inspice inscriptionem, aut roga eum qui misit."
+  },
+  "states": {
+    "closed": {
+      "title": "Haec formula clausa est",
+      "body": "Responsa nunc non accipit."
+    },
+    "not_open_yet": {
+      "title": "Haec formula nondum aperta est",
+      "body": "Responsa postea accipere incipiet. Tunc iterum conare."
+    },
+    "past_close_date": {
+      "title": "Haec formula clausa est",
+      "body": "Dies clausurae praeteriit, itaque responsa iam non accipit."
+    },
+    "limit_reached": {
+      "title": "Haec formula plena est",
+      "body": "Maximum numerum responsorum attigit."
+    },
+    "over_quota": {
+      "title": "Haec formula nunc responsa accipere non potest",
+      "body": "Quaeso contacta eum qui nexum tibi misit."
+    },
+    "suspended": {
+      "title": "Haec formula praesto non est",
+      "body": "Post relationem e linea remota est."
+    },
+    "held": {
+      "title": "Haec formula nondum praesto est",
+      "body": "Recensetur et redibit si probatur."
+    },
+    "unpublished": {
+      "title": "Haec formula praesto non est",
+      "body": "Nondum edita est."
+    }
+  },
+  "members": {
+    "title": "Soli socii spatii operis respondere possunt",
+    "body": "Ingredere in WeldSuite ut hanc formulam aperias.",
+    "button": "Aperire in WeldSuite"
+  },
+  "completed": {
+    "title": "Iam respondisti",
+    "body": "Haec formula unum responsum per personam accipit. Gratias pro tuo."
+  },
+  "invitation": {
+    "revokedTitle": "Haec invitatio iam non valet",
+    "revokedBody": "Qui eam misit retraxit. Roga eum novum nexum.",
+    "invalidTitle": "Hic nexus invitationis non operatur",
+    "invalidBody": "Inspice an totum nexum exscripsisti, aut roga eum qui misit."
+  },
+  "loading": "Formula aperitur",
+  "error": {
+    "title": "Aliquid erravit",
+    "body": "Formula aperiri non potuit. Nexum tuum inspice et iterum conare.",
+    "retry": "Iterum temptare"
+  },
+  "submit": {
+    "rejected": "Responsa tua accepta non sunt. Paucas secundas exspecta et ea iterum mitte.",
+    "rateLimited": "Nimis multa responsa nunc mittuntur. Unam minutam exspecta et iterum conare.",
+    "alreadySubmitted": "Haec responsa iam missa sunt.",
+    "failed": "Responsa tua mitti non potuerunt. Quaeso iterum conare."
+  },
+  "verify": {
+    "emailTitle": "Inscriptionem epistulae electronicae tuae verifica",
+    "emailBody": "Haec formula inscriptionem epistulae electronicae verificatam petit. Codicem 6 digitorum tibi mittemus.",
+    "emailLabel": "Inscriptio epistulae electronicae",
+    "emailPlaceholder": "nomen@exemplum.com",
+    "sendCode": "Mitte codicem",
+    "sending": "Mittitur",
+    "codeTitle": "Codicem tuum inscribe",
+    "codeBody": "Codicem 6 digitorum ad {email} misimus. Per 10 minutas valet.",
+    "codeLabel": "Codex 6 digitorum",
+    "verify": "Perge",
+    "verifying": "Currens",
+    "wrongCode": "Ille codex rectus non est. {attemptsLeft} conatus relicti.",
+    "locked": "Nimis multi codices falsi. Post 15 minutas iterum conare.",
+    "rateLimited": "Nimis multae petitiones. Paulisper exspecta et iterum conare.",
+    "resend": "Mitte novum codicem",
+    "changeEmail": "Aliam inscriptionem uti",
+    "sent": "Novus codex in itinere est.",
+    "botFailed": "Probatio te hominem esse defecit. Paginam renova et iterum conare.",
+    "generic": "Hoc non successit. Quaeso iterum conare."
+  },
+  "botCheck": {
+    "checking": "Probatur te hominem esse",
+    "unavailable": "Probatio te hominem esse onerari non potuit. Impeditores contentorum pro hac pagina inactiva et renova."
+  },
+  "footer": {
+    "badge": "Factum cum WeldForms",
+    "passwords": "Numquam tesseras per WeldForms mitte.",
+    "report": "Abusum nuntiare"
+  },
+  "report": {
+    "title": "Hanc formulam nuntiare",
+    "body": "Dic nobis quid in ea erret. Turma nostra omnem nuntium recensit.",
+    "reasonLabel": "Quid erret?",
+    "reasons": {
+      "phishing": "Tesseras petit aut informationes furari conatur",
+      "spam": "Spam est",
+      "illegal": "Illegalis aut noxia est",
+      "other": "Aliud"
+    },
+    "detailsLabel": "Singula (optionalia)",
+    "detailsPlaceholder": "Quid vidisti?",
+    "emailLabel": "Epistula electronica tua (optionalis)",
+    "emailPlaceholder": "Ut sequi possimus",
+    "cancel": "Abrogare",
+    "submit": "Nuntium mittere",
+    "submitting": "Mittitur",
+    "thanksTitle": "Gratias",
+    "thanksBody": "Nuntium tuum accepimus.",
+    "failed": "Nuntium mitti non potuit. Quaeso iterum conare.",
+    "close": "Claudere"
+  },
+  "renderer": {
+    "next": "Proximum",
+    "ok": "OK",
+    "submit": "Submitte",
+    "back": "Retro",
+    "start": "Incipere",
+    "shiftEnterHint": "Shift + Enter ad lineam novam",
+    "typeAnswer": "Responsum tuum hic scribe...",
+    "other": "Aliud",
+    "otherPlaceholder": "Scribe responsum tuum",
+    "chooseUpTo": "Elige usque ad {max}",
+    "chooseAtLeast": "Elige saltem {min}",
+    "chooseBetween": "Elige {min} ad {max}",
+    "chooseAny": "Elige quot vis",
+    "yes": "Ita",
+    "no": "Non",
+    "accept": "Accipio",
+    "decline": "Non accipio",
+    "select": "Selige optionem",
+    "search": "Quaerere",
+    "noResults": "Nulli eventus",
+    "dropFiles": "Demitte fasciculos hic",
+    "browse": "Fasciculum eligere",
+    "removeFile": "Removere {name}",
+    "uploading": "Oneratur",
+    "uploadFailed": "Onerare defecit. Iterum conare.",
+    "fileTooLarge": "Ille fasciculus maior est quam {max} MB.",
+    "fileTypeNotAllowed": "Hoc genus fasciculi non permittitur.",
+    "signatureHint": "Subscribe in arca",
+    "signatureClear": "Purgare",
+    "signatureSaving": "Subscriptio tua servatur",
+    "signatureSaved": "Subscriptio servata",
+    "rankingHint": "Optiones trahe, aut sagittis utere, ut eas ordines",
+    "rankingKeep": "Hunc ordinem servare",
+    "moveUp": "{item} sursum movere",
+    "moveDown": "{item} deorsum movere",
+    "ratingOption": "{value} ex {max}",
+    "progressLabel": "Progressus",
+    "progressPercent": "{percent}% perfectum",
+    "progressProportion": "{current} ex {total}",
+    "pageOf": "Pagina {current} ex {total}",
+    "day": "Dies",
+    "month": "Mensis",
+    "year": "Annus",
+    "firstName": "Praenomen",
+    "lastName": "Cognomen",
+    "email": "Epistula electronica",
+    "phone": "Telephonum",
+    "company": "Societas",
+    "line1": "Locus",
+    "line2": "Linea loci 2",
+    "city": "Urbs",
+    "state": "Status aut provincia",
+    "postalCode": "Codex postalis",
+    "country": "Terra",
+    "required": "requiritur",
+    "optional": "optionale",
+    "submitting": "Mittitur",
+    "submitFailed": "Responsa tua mitti non potuerunt. Nexum tuum inspice et iterum conare.",
+    "fixErrors": "Quaedam responsa attentionem tuam requirunt.",
+    "yourScore": "Scorea tua: {score}",
+    "quizHeading": "Responsa tua",
+    "quizCorrect": "Rectum",
+    "quizIncorrect": "Non rectum",
+    "yourAnswer": "Responsum tuum",
+    "correctAnswer": "Responsum rectum",
+    "noAnswer": "Nullum responsum",
+    "redirecting": "Te ducimus...",
+    "previewRedirect": "Respondentes ad {url} mittuntur",
+    "video": "Video",
+    "errors": {
+      "required": "Haec quaestio responsum requirit",
+      "invalid": "Illud responsum validum non est",
+      "invalid_email": "Inscribe inscriptionem epistulae electronicae validam",
+      "invalid_url": "Inscriptionem interretialem validam inscribe",
+      "invalid_phone": "Numerum telephonicum validum inscribe",
+      "invalid_date": "Diem validum inscribe",
+      "date_too_early": "Dies ante {min} esse non potest",
+      "date_too_late": "Dies post {max} esse non potest",
+      "too_long": "Utere maximum {max} litteris",
+      "too_small": "Numerus saltem {min} esse debet",
+      "too_large": "Numerus maxime {max} esse debet",
+      "not_integer": "Numerum integrum utere",
+      "too_many_decimals": "Utere maxime {decimals} decimalibus",
+      "invalid_choice": "Unam ex optionibus elige",
+      "too_few_choices": "Elige saltem {min}",
+      "too_many_choices": "Elige maxime {max}",
+      "must_accept": "Accipere debes ut pergas",
+      "too_many_files": "Maxime {max} fasciculos addere potes"
+    }
+  }
+}

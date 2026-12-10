@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Peržiūrėkite, atsisiųskite ir apmokėkite sąskaitą faktūrą arba priimkite komercinį pasiūlymą.",
+  "home": {
+    "title": "Sąskaitos faktūros ir komerciniai pasiūlymai",
+    "body": "Atidarykite gautame el. laiške esančią nuorodą, kad peržiūrėtumėte sąskaitą faktūrą ar komercinį pasiūlymą, jį atsisiųstumėte ir apmokėtumėte ar priimtumėte internetu."
+  },
+  "invalid": {
+    "title": "Ši nuoroda nebegalioja",
+    "body": "Ši nuoroda nebegalioja. Paprašykite siuntėjo naujos."
+  },
+  "error": {
+    "title": "Kažkas nepavyko",
+    "body": "Nepavyko įkelti šio puslapio. Patikrinkite ryšį ir bandykite dar kartą.",
+    "retry": "Bandyti dar kartą"
+  },
+  "kind": {
+    "invoice": "Sąskaita faktūra",
+    "quote": "Citata"
+  },
+  "from": "Nuo",
+  "billTo": "Pirkėjas",
+  "quoteFor": "Parengta",
+  "issueDate": "Išrašymo data",
+  "dueDate": "Apmokėjimo terminas",
+  "validUntil": "Galioja iki",
+  "lines": {
+    "caption": "Eilutės",
+    "description": "Aprašas",
+    "quantity": "Kiekis",
+    "unitPrice": "Vieneto kaina",
+    "vat": "PVM",
+    "total": "Iš viso"
+  },
+  "totals": {
+    "subtotal": "Tarpinė suma",
+    "vatAt": "PVM {rate} %",
+    "total": "Iš viso",
+    "paid": "Sumokėta",
+    "balanceDue": "Likusi mokėti suma"
+  },
+  "notes": "Pastabos",
+  "paymentTerms": "Apmokėjimo sąlygos",
+  "details": {
+    "title": "Mokėti banko pavedimu",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Nuoroda",
+    "vatNumber": "PVM mokėtojo kodas",
+    "registrationNumber": "Prekybos rūmai",
+    "email": "El. paštas",
+    "phone": "Telefonas"
+  },
+  "status": {
+    "paid": {
+      "title": "Sumokėta",
+      "body": "Ši sąskaita faktūra apmokėta. Ačiū."
+    },
+    "partiallyPaid": {
+      "title": "Iš dalies apmokėta",
+      "body": "Dar liko sumokėti {balance}."
+    },
+    "overdue": {
+      "title": "Pradelsta",
+      "body": "Šios sąskaitos faktūros apmokėjimo terminas buvo {date}. Apmokėkite ją kuo greičiau."
+    },
+    "cancelled": {
+      "title": "Atšaukta",
+      "body": "Šis dokumentas atšauktas. Mokėti nieko nereikia."
+    },
+    "pending": {
+      "title": "Mokėjimas laukiamas",
+      "body": "Jūsų mokėjimas apdorojamas. Tai gali šiek tiek užtrukti."
+    },
+    "accepted": {
+      "title": "Priimta",
+      "body": "Šis komercinis pasiūlymas priimtas."
+    },
+    "declined": {
+      "title": "Atmesta",
+      "body": "Šis komercinis pasiūlymas atmestas."
+    },
+    "expired": {
+      "title": "Nebegalioja",
+      "body": "Šis komercinis pasiūlymas galiojo iki {date} ir jo nebegalima priimti.",
+      "bodyWithoutDate": "Šio komercinio pasiūlymo galiojimas baigėsi ir jo nebegalima priimti."
+    }
+  },
+  "actions": {
+    "downloadPdf": "Atsisiųsti PDF",
+    "payNow": "Mokėti dabar {amount}",
+    "paying": "Atidaromas mokėjimo puslapis",
+    "printPage": "Spausdinti"
+  },
+  "pay": {
+    "methods": "Mokėkite internetu per iDEAL, Bancontact, kortele ar kitu būdu.",
+    "conflict": "Pagal šį dokumentą mokėti nebeliko. Įkelkite puslapį iš naujo, kad pamatytumėte naujausią jo būseną.",
+    "unavailable": "Mokėjimas internetu šiuo metu negalimas. Galite sumokėti banko pavedimu pagal toliau pateiktus rekvizitus.",
+    "rateLimited": "Per daug bandymų. Palaukite minutę ir bandykite dar kartą.",
+    "notFound": "Ši nuoroda nebegalioja. Paprašykite siuntėjo naujos.",
+    "generic": "Nepavyko pradėti mokėjimo. Bandykite dar kartą."
+  },
+  "accept": {
+    "title": "Priimti šį komercinį pasiūlymą",
+    "intro": "Įveskite savo vardą ir el. pašto adresą, kad priimtumėte šį komercinį pasiūlymą.",
+    "name": "Pilnas vardas",
+    "email": "El. pašto adresas",
+    "emailHint": "Formatas: you@example.com",
+    "agree": "Priimu šį komercinį pasiūlymą ir jo sąlygas",
+    "submit": "Priimti pasiūlymą",
+    "submitting": "Priimama",
+    "nameRequired": "Įveskite savo vardą ir pavardę.",
+    "emailInvalid": "Įveskite el. pašto adresą formatu you@example.com.",
+    "agreeRequired": "Pažymėkite langelį, kad priimtumėte komercinį pasiūlymą.",
+    "errorPrefix": "Klaida",
+    "conflict": "Šio komercinio pasiūlymo nebegalima priimti. Įkelkite puslapį iš naujo, kad pamatytumėte naujausią jo būseną.",
+    "rateLimited": "Per daug bandymų. Palaukite minutę ir bandykite dar kartą.",
+    "notFound": "Ši nuoroda nebegalioja. Paprašykite siuntėjo naujos.",
+    "generic": "Nepavyko išsaugoti jūsų atsakymo. Bandykite dar kartą.",
+    "doneTitle": "Pasiūlymas priimtas",
+    "doneBody": "Priėmė {name}, {when}.",
+    "thanks": "Ačiū. Siuntėjas informuotas."
+  },
+  "return": {
+    "title": "Mokėjimas",
+    "received": {
+      "title": "Mokėjimas gautas",
+      "body": "Ačiū. Jūsų mokėjimas gautas."
+    },
+    "pending": {
+      "title": "Mokėjimas laukiamas",
+      "body": "Jūsų mokėjimas dar nepatvirtintas. Tai gali šiek tiek užtrukti: patikrinkite dar kartą po minutės."
+    },
+    "notCompleted": {
+      "title": "Mokėjimas neužbaigtas",
+      "body": "Mokėjimas nebuvo užbaigtas ir pinigai nenuskaičiuoti. Galite bandyti dar kartą."
+    },
+    "tryAgain": "Bandyti dar kartą",
+    "refresh": "Patikrinti dar kartą",
+    "back": "Atgal į dokumentą"
+  }
+}

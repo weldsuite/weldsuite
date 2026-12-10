@@ -1,0 +1,650 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Udfyld og gem dit teams WeldPass-logins direkte i de felter, hvor du skal bruge dem."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "da-DK"
+  },
+  "loading": {
+    "message": "Indlæser…"
+  },
+  "retry": {
+    "message": "Prøv igen"
+  },
+  "cancel": {
+    "message": "Annuller"
+  },
+  "openWebApp": {
+    "message": "Åbn WeldSuite"
+  },
+  "signedOutTitle": {
+    "message": "Log ind på WeldPass"
+  },
+  "signedOutBody": {
+    "message": "Log ind med din WeldSuite-konto på $1."
+  },
+  "noWorkspaceTitle": {
+    "message": "Ingen arbejdsområde endnu"
+  },
+  "noWorkspaceBody": {
+    "message": "Din konto har endnu intet arbejdsområde på denne server. Opret eller tilslut dig et i WeldSuite."
+  },
+  "authFailedTitle": {
+    "message": "Kan ikke kontrollere dit login"
+  },
+  "tabLogins": {
+    "message": "Logins"
+  },
+  "searchLabel": {
+    "message": "Søg i logins"
+  },
+  "forHost": {
+    "message": "Til $1"
+  },
+  "allLogins": {
+    "message": "Alle logins"
+  },
+  "searchResults": {
+    "message": "Resultater"
+  },
+  "noMatches": {
+    "message": "Ingen gemte logins til dette websted."
+  },
+  "noResults": {
+    "message": "Ingen logins matcher din søgning."
+  },
+  "noItems": {
+    "message": "Ingen logins gemt endnu."
+  },
+  "saveForSite": {
+    "message": "Gem login til dette websted"
+  },
+  "fill": {
+    "message": "Udfyldning"
+  },
+  "fillItem": {
+    "message": "Udfyld $1"
+  },
+  "copyUsername": {
+    "message": "Kopiér brugernavn"
+  },
+  "copyPassword": {
+    "message": "Kopiér adgangskode"
+  },
+  "copyTotp": {
+    "message": "Kopiér 2FA-kode"
+  },
+  "openSite": {
+    "message": "Åbn websted"
+  },
+  "usernameCopied": {
+    "message": "Brugernavn kopieret."
+  },
+  "passwordCopied": {
+    "message": "Adgangskode kopieret."
+  },
+  "totpCopied_one": {
+    "message": "2FA-kode kopieret. Gyldig i $1 sekund mere."
+  },
+  "totpCopied_other": {
+    "message": "2FA-kode kopieret. Gyldig i $1 sekunder mere."
+  },
+  "noPassword": {
+    "message": "Dette login har ingen adgangskode."
+  },
+  "copyFailed": {
+    "message": "Kunne ikke kopiere til udklipsholderen."
+  },
+  "filledBoth": {
+    "message": "Brugernavn og adgangskode er udfyldt."
+  },
+  "filledPassword": {
+    "message": "Adgangskoden er udfyldt."
+  },
+  "filledUsername": {
+    "message": "Brugernavnet er udfyldt. Fortsæt til adgangskodetrinnet, og tryk derefter på Udfyld igen."
+  },
+  "fillNoFields": {
+    "message": "Der blev ikke fundet nogen loginformular på denne side."
+  },
+  "fillInsecure": {
+    "message": "Af hensyn til din sikkerhed udfylder WeldPass kun på https-sider."
+  },
+  "fillUnsupported": {
+    "message": "WeldPass kan ikke udfylde på denne side."
+  },
+  "fillNoPage": {
+    "message": "Ingen side at udfylde. Åbn webstedet, og prøv igen."
+  },
+  "fillHostMismatch": {
+    "message": "Dette login hører til et andet websted."
+  },
+  "fillPageChanged": {
+    "message": "Siden ændrede sig under udfyldningen. Intet blev udfyldt."
+  },
+  "fillFailed": {
+    "message": "Kunne ikke nå siden. Genindlæs den, og prøv igen."
+  },
+  "fieldTitle": {
+    "message": "Titel"
+  },
+  "fieldUrl": {
+    "message": "Websted"
+  },
+  "fieldUsername": {
+    "message": "Brugernavn"
+  },
+  "fieldPassword": {
+    "message": "Adgangskode"
+  },
+  "fieldVault": {
+    "message": "Boks"
+  },
+  "personalVault": {
+    "message": "Personlig"
+  },
+  "showPassword": {
+    "message": "Vis adgangskode"
+  },
+  "hidePassword": {
+    "message": "Skjul adgangskode"
+  },
+  "save": {
+    "message": "Gem login"
+  },
+  "saving": {
+    "message": "Gemmer…"
+  },
+  "saved": {
+    "message": "Login gemt."
+  },
+  "noWritableVault": {
+    "message": "Du har ingen boks, du kan tilføje logins til."
+  },
+  "validationFailed": {
+    "message": "Tjek felterne, og prøv igen."
+  },
+  "genPassword": {
+    "message": "Genereret adgangskode"
+  },
+  "genLength": {
+    "message": "Længde"
+  },
+  "genUppercase": {
+    "message": "Store bogstaver"
+  },
+  "genDigits": {
+    "message": "Cifre"
+  },
+  "genSymbols": {
+    "message": "Symboler"
+  },
+  "genRegenerate": {
+    "message": "Ny adgangskode"
+  },
+  "genCopy": {
+    "message": "Kopiér"
+  },
+  "genFill": {
+    "message": "Udfyld på siden"
+  },
+  "genFilled_one": {
+    "message": "Udfyldte $1 adgangskodefelt."
+  },
+  "genFilled_other": {
+    "message": "Udfyldte $1 adgangskodefelter."
+  },
+  "genNoFields": {
+    "message": "Der blev ikke fundet noget felt til ny adgangskode på denne side."
+  },
+  "strengthLabel": {
+    "message": "Styrke"
+  },
+  "strengthWeak": {
+    "message": "Svag"
+  },
+  "strengthFair": {
+    "message": "Middel"
+  },
+  "strengthStrong": {
+    "message": "Stærk"
+  },
+  "errorSession": {
+    "message": "Din session er udløbet. Log ind igen."
+  },
+  "errorForbidden": {
+    "message": "Du har ikke adgang til adgangskodeadministratoren i dette arbejdsområde."
+  },
+  "errorNotFound": {
+    "message": "Dette login findes ikke længere."
+  },
+  "errorNetwork": {
+    "message": "Kan ikke nå WeldSuite. Tjek din forbindelse."
+  },
+  "errorGeneric": {
+    "message": "Noget gik galt. Prøv igen."
+  },
+  "close": {
+    "message": "Luk"
+  },
+  "moreTabs": {
+    "message": "Flere faner"
+  },
+  "moreTabsCount": {
+    "message": "+{count} flere"
+  },
+  "errorServer": {
+    "message": "WeldPass kan ikke nå sin baggrundstjeneste. Luk dette, og prøv igen."
+  },
+  "inlineOpen": {
+    "message": "Åbn WeldPass"
+  },
+  "inlineMenuTitle": {
+    "message": "WeldPass-logins"
+  },
+  "loadingWorkspaces": {
+    "message": "Indlæser dine arbejdsområder…"
+  },
+  "menuExpired": {
+    "message": "Menuen er lukket. Klik på feltet igen."
+  },
+  "menuFrameOrigin": {
+    "message": "Udfylder i $1, en ramme på denne side."
+  },
+  "menuListLabel": {
+    "message": "Gemte logins til dette websted"
+  },
+  "menuNoTotp": {
+    "message": "Ingen 2FA-koder gemt til dette websted."
+  },
+  "menuTotpFor": {
+    "message": "2FA-kode til $1"
+  },
+  "menuUnsupported": {
+    "message": "Denne browser kan ikke bekræfte, at menuen er synlig, så WeldPass udfylder ikke fra den. Brug knappen på værktøjslinjen i stedet."
+  },
+  "menuUseGenerated": {
+    "message": "Brug denne adgangskode"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Vælg et arbejdsområde"
+  },
+  "promptExpired": {
+    "message": "Dette login venter ikke længere på at blive gemt."
+  },
+  "promptNever": {
+    "message": "Aldrig for dette websted"
+  },
+  "promptNoUsername": {
+    "message": "Intet brugernavn"
+  },
+  "promptNotNow": {
+    "message": "Ikke nu"
+  },
+  "promptSaveTitle": {
+    "message": "Gem login til $1?"
+  },
+  "promptTitle": {
+    "message": "Gem login med WeldPass"
+  },
+  "promptUpdate": {
+    "message": "Opdater"
+  },
+  "promptUpdateTitle": {
+    "message": "Opdater adgangskoden til $1?"
+  },
+  "serverAddressEmpty": {
+    "message": "Angiv din servers adresse."
+  },
+  "serverAddressInsecure": {
+    "message": "Brug en https-adresse. Almindelig http virker kun for localhost."
+  },
+  "serverAddressInvalid": {
+    "message": "Det er ikke en serveradresse."
+  },
+  "serverChange": {
+    "message": "Brug en anden server"
+  },
+  "serverGrant": {
+    "message": "Tillad adgang"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Denne server understøtter endnu ikke login fra WeldPass-udvidelsen. Bed dens administrator om at angive OIDC_EXTENSION_CLIENT_ID."
+  },
+  "serverNoPermission": {
+    "message": "WeldPass skal have din tilladelse til at nå denne server og dens loginside."
+  },
+  "serverNoWeldPass": {
+    "message": "Denne server tilbyder ikke WeldPass."
+  },
+  "serverNotWeldSuite": {
+    "message": "Den adresse er ikke en WeldSuite-server, eller den kører en udgave, som WeldPass ikke kan bruge."
+  },
+  "serverUnreachable": {
+    "message": "Kan ikke nå serveren. Tjek din forbindelse, og prøv igen."
+  },
+  "settingsAccount": {
+    "message": "Din konto"
+  },
+  "settingsAddSite": {
+    "message": "Tilføj websted"
+  },
+  "settingsInline": {
+    "message": "Menuer i loginfelter"
+  },
+  "settingsInlineMenus": {
+    "message": "Vis WeldPass i loginfelter"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "Et ikon i login-, tilmeldings- og 2FA-felter åbner dine gemte logins til webstedet. Aldrig på de websteder, der er angivet her."
+  },
+  "settingsManageAccount": {
+    "message": "Administrer din konto"
+  },
+  "settingsNoSites": {
+    "message": "Ingen udelukkede websteder."
+  },
+  "settingsRemoveSite": {
+    "message": "Fjern $1"
+  },
+  "settingsSave": {
+    "message": "Tilbyd at gemme"
+  },
+  "settingsSavePrompts": {
+    "message": "Tilbyd at gemme og opdatere logins"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "Når du logger ind et sted, spørger WeldPass, om login skal gemmes. Websteder, hvor du valgte Aldrig, er angivet her."
+  },
+  "settingsServer": {
+    "message": "WeldSuite-server"
+  },
+  "settingsServerBack": {
+    "message": "Brug WeldSuite EU igen"
+  },
+  "settingsServerConnect": {
+    "message": "Forbind"
+  },
+  "settingsServerCurrent": {
+    "message": "WeldPass bruger $1."
+  },
+  "settingsServerDefault": {
+    "message": "(standard)"
+  },
+  "settingsServerHelp": {
+    "message": "Til en selvhostet WeldSuite. WeldPass beder om tilladelse til at nå den, og derefter logger du ind der."
+  },
+  "settingsServerIssuer": {
+    "message": "Denne server logger dig ind på $1. Tillad, at WeldPass også når den."
+  },
+  "settingsServerOwn": {
+    "message": "Brug din egen server"
+  },
+  "settingsSignedInAs": {
+    "message": "Logget ind som $1 på $2."
+  },
+  "settingsTitle": {
+    "message": "Indstillinger"
+  },
+  "settingsWorkspace": {
+    "message": "Arbejdsområde: $1"
+  },
+  "signIn": {
+    "message": "Log ind"
+  },
+  "signInFailed": {
+    "message": "Login mislykkedes. Prøv igen."
+  },
+  "signInUnreachable": {
+    "message": "Loginsiden kunne ikke åbnes. Tjek din forbindelse, og prøv igen."
+  },
+  "signOut": {
+    "message": "Log ud"
+  },
+  "signingIn": {
+    "message": "Logger ind…"
+  },
+  "workspaceLabel": {
+    "message": "Arbejdsområde"
+  },
+  "sortButton": {
+    "message": "Sortér"
+  },
+  "sortClear": {
+    "message": "Ryd sortering"
+  },
+  "filterButton": {
+    "message": "Filtrer"
+  },
+  "filterVault": {
+    "message": "Boks"
+  },
+  "filterTotp": {
+    "message": "2FA-kode"
+  },
+  "noFilterMatches": {
+    "message": "Ingen logins matcher disse filtre."
+  },
+  "sortFieldName": {
+    "message": "Navn"
+  },
+  "sortFieldUpdated": {
+    "message": "Sidst opdateret"
+  },
+  "sortAscending": {
+    "message": "Stigende"
+  },
+  "sortDescending": {
+    "message": "Faldende"
+  },
+  "filterIs": {
+    "message": "er"
+  },
+  "filterIsNot": {
+    "message": "er ikke"
+  },
+  "filterSelectCondition": {
+    "message": "Vælg betingelse"
+  },
+  "filterYes": {
+    "message": "Ja"
+  },
+  "filterNo": {
+    "message": "Nej"
+  },
+  "filterRemove": {
+    "message": "Fjern filter"
+  },
+  "filterContains": {
+    "message": "indeholder"
+  },
+  "filterNotContains": {
+    "message": "indeholder ikke"
+  },
+  "filterEquals": {
+    "message": "er lig med"
+  },
+  "filterGreaterThan": {
+    "message": "større end"
+  },
+  "filterLessThan": {
+    "message": "mindre end"
+  },
+  "filterBefore": {
+    "message": "før"
+  },
+  "filterAfter": {
+    "message": "efter"
+  },
+  "filterTypeField": {
+    "message": "Skriv {field}"
+  },
+  "filterSelectField": {
+    "message": "Vælg {field}"
+  },
+  "filterSelectValue": {
+    "message": "Vælg værdi"
+  },
+  "filterEnterValue": {
+    "message": "Angiv værdi"
+  },
+  "filterApply": {
+    "message": "Anvend"
+  },
+  "filterNoOptions": {
+    "message": "Ingen valgmuligheder tilgængelige"
+  },
+  "filterSearch": {
+    "message": "Søg..."
+  },
+  "filterNoResults": {
+    "message": "Ingen resultater"
+  },
+  "toolsTitle": {
+    "message": "Værktøjer"
+  },
+  "toolsBack": {
+    "message": "Tilbage til værktøjer"
+  },
+  "toolGenerator": {
+    "message": "Adgangskodegenerator"
+  },
+  "toolGeneratorBody": {
+    "message": "Lav en stærk adgangskode, og udfyld den."
+  },
+  "toolHealth": {
+    "message": "Adgangskodesikkerhed"
+  },
+  "toolHealthBody": {
+    "message": "Svage, genbrugte og gamle adgangskoder på tværs af dine bokse."
+  },
+  "toolBreach": {
+    "message": "Scanner for databrud"
+  },
+  "toolBreachBody": {
+    "message": "Se, om dine logins er dukket op i et databrud."
+  },
+  "comingSoon": {
+    "message": "Kommer snart"
+  },
+  "healthChecked": {
+    "message": "Kontrolleret"
+  },
+  "healthHealthy": {
+    "message": "Sund"
+  },
+  "healthWeak": {
+    "message": "Svag"
+  },
+  "healthReused": {
+    "message": "Genbrugt"
+  },
+  "healthOld": {
+    "message": "Gammel"
+  },
+  "healthReusedOn_one": {
+    "message": "Genbrugt i $1 login"
+  },
+  "healthReusedOn_other": {
+    "message": "Genbrugt i $1 logins"
+  },
+  "healthAttention": {
+    "message": "Kræver opmærksomhed"
+  },
+  "healthAllHealthy": {
+    "message": "Alle adgangskoder ser sunde ud."
+  },
+  "healthEmpty": {
+    "message": "Tilføj logins med en adgangskode, så kontrolleres de her."
+  },
+  "healthFixInWebApp": {
+    "message": "Ret i WeldSuite"
+  },
+  "notificationsTitle": {
+    "message": "Notifikationer"
+  },
+  "notificationsUnread": {
+    "message": "Notifikationer, $1 ulæste"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Markér alle som læst"
+  },
+  "notificationsEmpty": {
+    "message": "Du er helt opdateret."
+  },
+  "notificationsNew": {
+    "message": "Ny"
+  },
+  "justNow": {
+    "message": "Lige nu"
+  },
+  "backToLogins": {
+    "message": "Tilbage til logins"
+  },
+  "detailsTab": {
+    "message": "Detaljer"
+  },
+  "historyTab": {
+    "message": "Historik"
+  },
+  "openLogin": {
+    "message": "Åbn $1"
+  },
+  "detailsUpdated": {
+    "message": "Sidst opdateret"
+  },
+  "detailsPasswordChanged": {
+    "message": "Adgangskode ændret"
+  },
+  "showCode": {
+    "message": "Vis kode"
+  },
+  "historyEmpty": {
+    "message": "Ingen tidligere versioner."
+  },
+  "historyCurrent": {
+    "message": "aktuel"
+  },
+  "historyCreated": {
+    "message": "Oprettet"
+  },
+  "historyUpdated": {
+    "message": "Opdateret"
+  },
+  "historyRestored": {
+    "message": "Gendannet"
+  },
+  "historyDeleted": {
+    "message": "Slettet"
+  },
+  "historyVersion": {
+    "message": "Version $1"
+  },
+  "workspaceCurrent": {
+    "message": "Arbejdsområde: $1"
+  },
+  "searchClear": {
+    "message": "Ryd søgning"
+  },
+  "customFieldsHint": {
+    "message": "Vis adgangskoden for at se dette logins brugerdefinerede felter."
+  },
+  "copyField": {
+    "message": "Kopiér $1"
+  },
+  "fieldCopied": {
+    "message": "$1 kopieret."
+  },
+  "showField": {
+    "message": "Vis $1"
+  },
+  "hideField": {
+    "message": "Skjul $1"
+  }
+}

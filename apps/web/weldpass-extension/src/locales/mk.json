@@ -1,0 +1,650 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Пополнувајте и зачувувајте ги најавите на вашиот тим од WeldPass, директно во полињата каде што ви се потребни."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "mk-MK"
+  },
+  "loading": {
+    "message": "Се вчитува…"
+  },
+  "retry": {
+    "message": "Обидете се повторно"
+  },
+  "cancel": {
+    "message": "Откажи"
+  },
+  "openWebApp": {
+    "message": "Отвори WeldSuite"
+  },
+  "signedOutTitle": {
+    "message": "Најавете се на WeldPass"
+  },
+  "signedOutBody": {
+    "message": "Најавете се со вашата WeldSuite сметка на $1."
+  },
+  "noWorkspaceTitle": {
+    "message": "Сѐ уште нема работен простор"
+  },
+  "noWorkspaceBody": {
+    "message": "Вашата сметка сè уште нема работен простор на овој сервер. Создајте или придружете се на еден во WeldSuite."
+  },
+  "authFailedTitle": {
+    "message": "Не може да се провери вашата најава"
+  },
+  "tabLogins": {
+    "message": "Најави се"
+  },
+  "searchLabel": {
+    "message": "Пребарај најави"
+  },
+  "forHost": {
+    "message": "За $1"
+  },
+  "allLogins": {
+    "message": "Сите најави"
+  },
+  "searchResults": {
+    "message": "Резултати"
+  },
+  "noMatches": {
+    "message": "Нема зачувани најави за оваа страница."
+  },
+  "noResults": {
+    "message": "Ниедна најава не одговара на пребарувањето."
+  },
+  "noItems": {
+    "message": "Сè уште нема зачувани најави."
+  },
+  "saveForSite": {
+    "message": "Зачувај најава за оваа страница"
+  },
+  "fill": {
+    "message": "Пополнување"
+  },
+  "fillItem": {
+    "message": "Пополни $1"
+  },
+  "copyUsername": {
+    "message": "Копирај корисничко име"
+  },
+  "copyPassword": {
+    "message": "Копирај лозинка"
+  },
+  "copyTotp": {
+    "message": "Копирај 2FA-код"
+  },
+  "openSite": {
+    "message": "Отвори страница"
+  },
+  "usernameCopied": {
+    "message": "Корисничкото име е копирано."
+  },
+  "passwordCopied": {
+    "message": "Лозинката е копирана."
+  },
+  "totpCopied_one": {
+    "message": "2FA-кодот е копиран. Важи уште $1 секунда."
+  },
+  "totpCopied_other": {
+    "message": "2FA-кодот е копиран. Важи уште $1 секунди."
+  },
+  "noPassword": {
+    "message": "Оваа најава нема лозинка."
+  },
+  "copyFailed": {
+    "message": "Не можеше да се копира во меѓуспремникот."
+  },
+  "filledBoth": {
+    "message": "Пополнети се корисничкото име и лозинката."
+  },
+  "filledPassword": {
+    "message": "Лозинката е пополнета."
+  },
+  "filledUsername": {
+    "message": "Корисничкото име е пополнето. Продолжете на чекорот за лозинка, а потоа повторно притиснете Пополни."
+  },
+  "fillNoFields": {
+    "message": "На оваа страница не е пронајден формулар за најава."
+  },
+  "fillInsecure": {
+    "message": "За ваша безбедност, WeldPass пополнува само на https-страници."
+  },
+  "fillUnsupported": {
+    "message": "WeldPass не може да пополнува на оваа страница."
+  },
+  "fillNoPage": {
+    "message": "Нема страница за пополнување. Отворете ја веб-страницата и обидете се повторно."
+  },
+  "fillHostMismatch": {
+    "message": "Оваа најава припаѓа на друга веб-страница."
+  },
+  "fillPageChanged": {
+    "message": "Страницата се промени за време на пополнувањето. Ништо не е пополнето."
+  },
+  "fillFailed": {
+    "message": "Не може да се пристапи до страницата. Освежете ја и обидете се повторно."
+  },
+  "fieldTitle": {
+    "message": "Наслов"
+  },
+  "fieldUrl": {
+    "message": "Веб-страница"
+  },
+  "fieldUsername": {
+    "message": "Корисничко име"
+  },
+  "fieldPassword": {
+    "message": "Лозинка"
+  },
+  "fieldVault": {
+    "message": "Сеф"
+  },
+  "personalVault": {
+    "message": "Лично"
+  },
+  "showPassword": {
+    "message": "Прикажи лозинка"
+  },
+  "hidePassword": {
+    "message": "Скриј лозинка"
+  },
+  "save": {
+    "message": "Зачувај најава"
+  },
+  "saving": {
+    "message": "Се зачувува…"
+  },
+  "saved": {
+    "message": "Најавата е зачувана."
+  },
+  "noWritableVault": {
+    "message": "Немате сеф во кој можете да додавате најави."
+  },
+  "validationFailed": {
+    "message": "Проверете ги полињата и обидете се повторно."
+  },
+  "genPassword": {
+    "message": "Генерирана лозинка"
+  },
+  "genLength": {
+    "message": "Должина"
+  },
+  "genUppercase": {
+    "message": "Големи букви"
+  },
+  "genDigits": {
+    "message": "Цифри"
+  },
+  "genSymbols": {
+    "message": "Симболи"
+  },
+  "genRegenerate": {
+    "message": "Нова лозинка"
+  },
+  "genCopy": {
+    "message": "Копирај"
+  },
+  "genFill": {
+    "message": "Пополни на страницата"
+  },
+  "genFilled_one": {
+    "message": "Пополнето е $1 поле за лозинка."
+  },
+  "genFilled_other": {
+    "message": "Пополнети се $1 полиња за лозинка."
+  },
+  "genNoFields": {
+    "message": "На оваа страница не е пронајдено поле за нова лозинка."
+  },
+  "strengthLabel": {
+    "message": "Јачина"
+  },
+  "strengthWeak": {
+    "message": "Слаба"
+  },
+  "strengthFair": {
+    "message": "Умерена"
+  },
+  "strengthStrong": {
+    "message": "Силна"
+  },
+  "errorSession": {
+    "message": "Вашата сесија истече. Најавете се повторно."
+  },
+  "errorForbidden": {
+    "message": "Немате пристап до менаџерот на лозинки во овој работен простор."
+  },
+  "errorNotFound": {
+    "message": "Таа најава веќе не постои."
+  },
+  "errorNetwork": {
+    "message": "Не може да се поврзе со WeldSuite. Проверете ја интернет-врската."
+  },
+  "errorGeneric": {
+    "message": "Нешто тргна наопаку. Обидете се повторно."
+  },
+  "close": {
+    "message": "Затвори"
+  },
+  "moreTabs": {
+    "message": "Повеќе картички"
+  },
+  "moreTabsCount": {
+    "message": "+{count} повеќе"
+  },
+  "errorServer": {
+    "message": "WeldPass не може да пристапи до својата позадинска услуга. Затворете го ова и обидете се повторно."
+  },
+  "inlineOpen": {
+    "message": "Отвори WeldPass"
+  },
+  "inlineMenuTitle": {
+    "message": "Најави во WeldPass"
+  },
+  "loadingWorkspaces": {
+    "message": "Се вчитуваат вашите работни простори…"
+  },
+  "menuExpired": {
+    "message": "Ова мени се затвори. Кликнете повторно на полето."
+  },
+  "menuFrameOrigin": {
+    "message": "Пополнува во $1, рамка во оваа страница."
+  },
+  "menuListLabel": {
+    "message": "Зачувани најави за оваа страница"
+  },
+  "menuNoTotp": {
+    "message": "Нема зачувани 2FA-кодови за оваа страница."
+  },
+  "menuTotpFor": {
+    "message": "2FA-код за $1"
+  },
+  "menuUnsupported": {
+    "message": "Овој прелистувач не може да потврди дека менито е видливо, па WeldPass нема да пополнува од него. Наместо тоа, користете го копчето во лентата со алатки."
+  },
+  "menuUseGenerated": {
+    "message": "Користи ја оваа лозинка"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Изберете работен простор"
+  },
+  "promptExpired": {
+    "message": "Оваа најава веќе не чека да биде зачувана."
+  },
+  "promptNever": {
+    "message": "Никогаш за оваа страница"
+  },
+  "promptNoUsername": {
+    "message": "Без корисничко име"
+  },
+  "promptNotNow": {
+    "message": "Не сега"
+  },
+  "promptSaveTitle": {
+    "message": "Да се зачува најавата за $1?"
+  },
+  "promptTitle": {
+    "message": "Зачувај најава со WeldPass"
+  },
+  "promptUpdate": {
+    "message": "Ажурирај"
+  },
+  "promptUpdateTitle": {
+    "message": "Да се ажурира лозинката за $1?"
+  },
+  "serverAddressEmpty": {
+    "message": "Внесете ја адресата на вашиот сервер."
+  },
+  "serverAddressInsecure": {
+    "message": "Користете https-адреса. Обичен http работи само за localhost."
+  },
+  "serverAddressInvalid": {
+    "message": "Тоа не е адреса на сервер."
+  },
+  "serverChange": {
+    "message": "Користи друг сервер"
+  },
+  "serverGrant": {
+    "message": "Дозволи пристап"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Овој сервер сè уште не поддржува најавување од проширувањето WeldPass. Побарајте од неговиот администратор да постави OIDC_EXTENSION_CLIENT_ID."
+  },
+  "serverNoPermission": {
+    "message": "На WeldPass му е потребна ваша дозвола за да пристапи до овој сервер и неговата страница за најава."
+  },
+  "serverNoWeldPass": {
+    "message": "Овој сервер не нуди WeldPass."
+  },
+  "serverNotWeldSuite": {
+    "message": "Таа адреса не е сервер на WeldSuite или користи издание што WeldPass не може да го користи."
+  },
+  "serverUnreachable": {
+    "message": "Не може да се поврзе со серверот. Проверете ја интернет-врската и обидете се повторно."
+  },
+  "settingsAccount": {
+    "message": "Вашата сметка"
+  },
+  "settingsAddSite": {
+    "message": "Додај страница"
+  },
+  "settingsInline": {
+    "message": "Менија во полињата за најава"
+  },
+  "settingsInlineMenus": {
+    "message": "Прикажи WeldPass во полињата за најава"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "Икона во полињата за најава, регистрација и 2FA ги отвора вашите зачувани најави за страницата. Никогаш на страниците наведени тука."
+  },
+  "settingsManageAccount": {
+    "message": "Управувај со сметката"
+  },
+  "settingsNoSites": {
+    "message": "Нема исклучени страници."
+  },
+  "settingsRemoveSite": {
+    "message": "Отстрани $1"
+  },
+  "settingsSave": {
+    "message": "Понуди за зачувување"
+  },
+  "settingsSavePrompts": {
+    "message": "Нуди зачувување и ажурирање на најавите"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "Откако ќе се најавите некаде, WeldPass прашува дали да ја зачува најавата. Страниците за кои избравте Никогаш се наведени тука."
+  },
+  "settingsServer": {
+    "message": "Сервер на WeldSuite"
+  },
+  "settingsServerBack": {
+    "message": "Повторно користи WeldSuite EU"
+  },
+  "settingsServerConnect": {
+    "message": "Поврзи"
+  },
+  "settingsServerCurrent": {
+    "message": "WeldPass користи $1."
+  },
+  "settingsServerDefault": {
+    "message": "(стандардно)"
+  },
+  "settingsServerHelp": {
+    "message": "За WeldSuite на сопствен сервер. WeldPass бара дозвола да пристапи до него, а потоа се најавувате таму."
+  },
+  "settingsServerIssuer": {
+    "message": "Овој сервер ве најавува на $1. Дозволете WeldPass да пристапи и до таму."
+  },
+  "settingsServerOwn": {
+    "message": "Користи сопствен сервер"
+  },
+  "settingsSignedInAs": {
+    "message": "Најавени сте како $1 на $2."
+  },
+  "settingsTitle": {
+    "message": "Поставки"
+  },
+  "settingsWorkspace": {
+    "message": "Работен простор: $1"
+  },
+  "signIn": {
+    "message": "Најави се"
+  },
+  "signInFailed": {
+    "message": "Најавувањето не успеа. Обидете се повторно."
+  },
+  "signInUnreachable": {
+    "message": "Страницата за најава не можеше да се отвори. Проверете ја интернет-врската и обидете се повторно."
+  },
+  "signOut": {
+    "message": "Одјави се"
+  },
+  "signingIn": {
+    "message": "Се најавува…"
+  },
+  "workspaceLabel": {
+    "message": "Работен простор"
+  },
+  "sortButton": {
+    "message": "Подреди"
+  },
+  "sortClear": {
+    "message": "Исчисти подредување"
+  },
+  "filterButton": {
+    "message": "Филтрирај"
+  },
+  "filterVault": {
+    "message": "Сеф"
+  },
+  "filterTotp": {
+    "message": "2FA код"
+  },
+  "noFilterMatches": {
+    "message": "Ниедна најава не одговара на овие филтри."
+  },
+  "sortFieldName": {
+    "message": "Назив"
+  },
+  "sortFieldUpdated": {
+    "message": "Последно ажурирано"
+  },
+  "sortAscending": {
+    "message": "Растечки"
+  },
+  "sortDescending": {
+    "message": "Опаѓачки"
+  },
+  "filterIs": {
+    "message": "е"
+  },
+  "filterIsNot": {
+    "message": "не е"
+  },
+  "filterSelectCondition": {
+    "message": "Изберете услов"
+  },
+  "filterYes": {
+    "message": "Да"
+  },
+  "filterNo": {
+    "message": "Не"
+  },
+  "filterRemove": {
+    "message": "Отстрани филтер"
+  },
+  "filterContains": {
+    "message": "содржи"
+  },
+  "filterNotContains": {
+    "message": "не содржи"
+  },
+  "filterEquals": {
+    "message": "е еднакво на"
+  },
+  "filterGreaterThan": {
+    "message": "поголемо од"
+  },
+  "filterLessThan": {
+    "message": "помало од"
+  },
+  "filterBefore": {
+    "message": "пред"
+  },
+  "filterAfter": {
+    "message": "по"
+  },
+  "filterTypeField": {
+    "message": "Внесете {field}"
+  },
+  "filterSelectField": {
+    "message": "Изберете {field}"
+  },
+  "filterSelectValue": {
+    "message": "Изберете вредност"
+  },
+  "filterEnterValue": {
+    "message": "Внесете вредност"
+  },
+  "filterApply": {
+    "message": "Примени"
+  },
+  "filterNoOptions": {
+    "message": "Нема достапни опции"
+  },
+  "filterSearch": {
+    "message": "Пребарај..."
+  },
+  "filterNoResults": {
+    "message": "Нема резултати"
+  },
+  "toolsTitle": {
+    "message": "Алатки"
+  },
+  "toolsBack": {
+    "message": "Назад кон алатките"
+  },
+  "toolGenerator": {
+    "message": "Генератор на лозинки"
+  },
+  "toolGeneratorBody": {
+    "message": "Создајте силна лозинка и пополнете ја."
+  },
+  "toolHealth": {
+    "message": "Здравје на лозинките"
+  },
+  "toolHealthBody": {
+    "message": "Слаби, повторно користени и стари лозинки во вашите сефови."
+  },
+  "toolBreach": {
+    "message": "Скенер за протекување податоци"
+  },
+  "toolBreachBody": {
+    "message": "Проверете дали вашите најави се појавиле во некое протекување податоци."
+  },
+  "comingSoon": {
+    "message": "Наскоро"
+  },
+  "healthChecked": {
+    "message": "Проверено"
+  },
+  "healthHealthy": {
+    "message": "Здрави"
+  },
+  "healthWeak": {
+    "message": "Слаба"
+  },
+  "healthReused": {
+    "message": "Повторени"
+  },
+  "healthOld": {
+    "message": "Стари"
+  },
+  "healthReusedOn_one": {
+    "message": "Повторно користена во $1 најава"
+  },
+  "healthReusedOn_other": {
+    "message": "Повторно користена во $1 најави"
+  },
+  "healthAttention": {
+    "message": "Бара внимание"
+  },
+  "healthAllHealthy": {
+    "message": "Сите лозинки изгледаат здраво."
+  },
+  "healthEmpty": {
+    "message": "Додајте најави со лозинка и тие ќе се проверуваат овде."
+  },
+  "healthFixInWebApp": {
+    "message": "Поправи во WeldSuite"
+  },
+  "notificationsTitle": {
+    "message": "Известувања"
+  },
+  "notificationsUnread": {
+    "message": "Известувања, непрочитани: $1"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Означи сè како прочитано"
+  },
+  "notificationsEmpty": {
+    "message": "Сè е прегледано."
+  },
+  "notificationsNew": {
+    "message": "Ново"
+  },
+  "justNow": {
+    "message": "Токму сега"
+  },
+  "backToLogins": {
+    "message": "Назад кон најавите"
+  },
+  "detailsTab": {
+    "message": "Детали"
+  },
+  "historyTab": {
+    "message": "Историја"
+  },
+  "openLogin": {
+    "message": "Отвори $1"
+  },
+  "detailsUpdated": {
+    "message": "Последно ажурирано"
+  },
+  "detailsPasswordChanged": {
+    "message": "Лозинката е променета"
+  },
+  "showCode": {
+    "message": "Прикажи код"
+  },
+  "historyEmpty": {
+    "message": "Нема претходни верзии."
+  },
+  "historyCurrent": {
+    "message": "тековна"
+  },
+  "historyCreated": {
+    "message": "Создадено"
+  },
+  "historyUpdated": {
+    "message": "Ажурирано"
+  },
+  "historyRestored": {
+    "message": "Вратено"
+  },
+  "historyDeleted": {
+    "message": "Избришано"
+  },
+  "historyVersion": {
+    "message": "Верзија $1"
+  },
+  "workspaceCurrent": {
+    "message": "Работен простор: $1"
+  },
+  "searchClear": {
+    "message": "Исчисти пребарување"
+  },
+  "customFieldsHint": {
+    "message": "Прикажете ја лозинката за да ги видите приспособените полиња на оваа најава."
+  },
+  "copyField": {
+    "message": "Копирај $1"
+  },
+  "fieldCopied": {
+    "message": "Копирано: $1."
+  },
+  "showField": {
+    "message": "Прикажи $1"
+  },
+  "hideField": {
+    "message": "Скриј $1"
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "metaTitle": "Dokument ënnerschreiwen",
+  "metaDescription": "Iwwerpréift an ënnerschreift d'Dokument, dat Iech geschéckt gouf.",
+  "home": {
+    "title": "Dokument ënnerschreiwen",
+    "body": "Maacht de Link an der E-Mail op, déi Dir kritt hutt, fir d'Dokument z'iwwerpréiwen an z'ënnerschreiwen."
+  },
+  "poweredBy": "Elektronesch Ënnerschrëfte vu WeldSign",
+  "language": "Sprooch",
+  "loading": "Gëtt gelueden",
+  "opening": {
+    "title": "Äert Dokument gëtt opgemaach"
+  },
+  "notFound": {
+    "title": "Dëse Link funktionéiert net",
+    "body": "De Link ass net gülteg oder net méi aktiv. Frot d'Persoun, déi en Iech geschéckt huet, no engem neien."
+  },
+  "error": {
+    "title": "Et ass eppes schifgaang",
+    "body": "Mir konnten Äert Dokument net lueden. Kontrolléiert Är Verbindung a probéiert et nach eng Kéier.",
+    "retry": "Nach eng Kéier probéieren",
+    "generic": "Et ass eppes schifgaang. Probéiert et w.e.g. nach eng Kéier.",
+    "network": "Mir konnten de Server net erreechen. Kontrolléiert Är Verbindung a probéiert et nach eng Kéier."
+  },
+  "code": {
+    "emailTitle": "Gitt Äre Code an",
+    "emailBody": "Mir hunn e Code un {hint} geschéckt. Gitt en an, fir d'Dokument opzemaachen.",
+    "emailBodyNoHint": "Mir hunn e Code un Är E-Mail-Adress geschéckt. Gitt en an, fir d'Dokument opzemaachen.",
+    "accessTitle": "Zougangscode aginn",
+    "accessBody": "Den Ofsender huet en Zougangscode mat Iech gedeelt. Gitt en an, fir d'Dokument opzemaachen.",
+    "label": "Code",
+    "submit": "Weider",
+    "verifying": "Girokonto",
+    "resend": "Nei Code schécken",
+    "resent": "Mir hunn Iech en neie Code geschéckt.",
+    "wrongCode": "Dëse Code ass net korrekt.",
+    "wrongCodeAttemptsLeft": {
+      "one": "Dëse Code ass net korrekt. Dir hutt nach {count} Versuch.",
+      "other": "Dëse Code ass net korrekt. Dir hutt nach {count} Versich."
+    },
+    "locked": "Ze vill falsch Versich. Frot den Ofsender, fir Iech en neie Link ze schécken.",
+    "tooManyResends": "Dir hutt grad eréischt e Code ugefrot. Waart eng Minutt a probéiert et nach eng Kéier."
+  },
+  "closed": {
+    "expired": {
+      "title": "Dës Ufro ass ofgelaf",
+      "body": "D'Frist, fir dëst Dokument z'ënnerschreiwen, ass eriwwer. Frot den Ofsender, et nach eng Kéier ze schécken."
+    },
+    "voided": {
+      "title": "Dës Ufro gouf zréckgezunn",
+      "body": "Den Ofsender huet dës Ufro zréckgezunn, dofir kann d'Dokument net méi ënnerschriwwe ginn."
+    },
+    "declined": {
+      "title": "Dës Ufro gouf ofgeleent",
+      "body": "Een Ënnerzeechner huet d'Ënnerschrëft ofgeleent, dofir kann d'Dokument net méi ënnerschriwwe ginn."
+    },
+    "youDeclined": {
+      "title": "Dir hutt d'Ënnerschrëft ofgeleent",
+      "body": "Mir hunn den Ofsender informéiert. Dir kënnt dës Säit zoumaachen."
+    }
+  },
+  "consent": {
+    "title": "Ier Dir ënnerschreift",
+    "intro": "{sender} huet Iech gefrot, „{title}“ z'iwwerpréiwen an z'ënnerschreiwen.",
+    "introNoSender": "Dir gouft gefrot, „{title}“ z'iwwerpréiwen an z'ënnerschreiwen.",
+    "disclosureTitle": "Elektronesch Dokumenter an Ënnerschrëften",
+    "disclosure": [
+      "Wann Dir „Ech sinn averstanen“ auswielt, sidd Dir domat averstanen, dëst Dokument elektronesch z'iwwerpréiwen an z'ënnerschreiwen.",
+      "Är elektronesch Ënnerschrëft ass grad esou verbindlech wéi eng handgeschriwwen Ënnerschrëft.",
+      "Dir kënnt eng Kopie vum ënnerschriwwenen Dokument eroflueden, soubal jiddereen ënnerschriwwen huet.",
+      "Dir kënnt den Ofsender zu all Moment no enger Pabeierkopie froen.",
+      "Dir musst net averstane sinn. Dir kënnt d'Ënnerschrëft amplaz ofleenen."
+    ],
+    "agree": "Ech sinn averstanen",
+    "agreeing": "Gëtt gespäichert",
+    "decline": "Ënnerschrëft ofleenen",
+    "review": "Dokument iwwerpréiwen"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Fortgeschratt elektronesch Ënnerschrëft",
+      "qes": "Qualifizéiert elektronesch Ënnerschrëft"
+    },
+    "levelBody": {
+      "aes": "Dëst Dokument brauch eng fortgeschratt elektronesch Ënnerschrëft. Si ass eendeiteg mat Iech verbonnen a weist, wann d'Dokument duerno geännert gëtt.",
+      "qes": "Dëst Dokument brauch eng qualifizéiert elektronesch Ënnerschrëft. An der EU huet se déiselwecht Rechtswierkung wéi eng handgeschriwwen Ënnerschrëft."
+    },
+    "confirmWith": "Dir bestätegt Är Identitéit bei {provider}. Hutt Äre Pass oder Är Identitéitskaart prett: Dir musst se eventuell mat Ärem Handy scannen.",
+    "confirmWithoutProvider": "Dir bestätegt Är Identitéit bei engem Vertrauensdéngschtleeschter. Hutt Äre Pass oder Är Identitéitskaart prett: Dir musst se eventuell mat Ärem Handy scannen.",
+    "finish": "Weider op {provider}",
+    "finishNoProvider": "Weider op d'Identitéitskontroll",
+    "finishing": "Gëtt opgemaach",
+    "unavailable": "D'Ënnerschreiwe mat engem Zertifikat ass de Moment net disponibel. Probéiert et méi spéit nach eng Kéier oder frot den Ofsender.",
+    "returnedFailed": "D'Ënnerschreiwe mat {provider} huet net geklappt. Dir kënnt et nach eng Kéier probéieren oder d'Ënnerschrëft ofleenen.",
+    "returnedFailedNoProvider": "D'Ënnerschreiwen huet net geklappt. Dir kënnt et nach eng Kéier probéieren oder d'Ënnerschrëft ofleenen.",
+    "returnedCancelled": "Dir hutt virum Ënnerschreiwen opgehalen. Dir kënnt et nach eng Kéier probéieren oder d'Ënnerschrëft ofleenen.",
+    "signedWith": {
+      "aes": "Mat enger fortgeschrattener elektronescher Ënnerschrëft ënnerschriwwen",
+      "qes": "Mat enger qualifizéierter elektronescher Ënnerschrëft ënnerschriwwen"
+    },
+    "evidence": "Nowäisrapport eroflueden"
+  },
+  "sign": {
+    "from": "Vun {sender}",
+    "page": "Säit {page} vun {total}",
+    "pdfLoading": "Dokument gëtt gelueden",
+    "pdfFailed": "Mir konnten dëst Dokument net uweisen.",
+    "pdfRetry": "Nach eng Kéier probéieren",
+    "fieldsLeft": {
+      "one": "Nach {count} obligatorescht Feld",
+      "other": "Nach {count} obligatoresch Felder"
+    },
+    "allDone": "All obligatoresch Felder sinn ausgefëllt",
+    "next": "Nächst Feld",
+    "start": "Start",
+    "finish": "Ofschléissen",
+    "finishing": "Gëtt ofgeschloss",
+    "menu": "Méi Optiounen",
+    "decline": "Ënnerschrëft ofleenen",
+    "finishFailed": "Mir konnten d'Ënnerschreiwen net ofschléissen. Kontrolléiert Är Felder a probéiert et nach eng Kéier.",
+    "finishPending": "Är Ënnerschrëft ass gespäichert, mee mir konnten d'Ufro nach net ofschléissen. Wielt gläich nach eng Kéier „Ofschléissen“.",
+    "sessionExpired": "Är Sessioun ass ofgelaf. Maacht de Link nach eng Kéier op, wann dat ëmmer erëm geschitt.",
+    "signHere": "Hei ënnerschreiwen",
+    "initialHere": "Éischt",
+    "signatureField": "Ënnerschrëftsfeld",
+    "initialsField": "Feld fir d'Initialen",
+    "changeSignature": "Ënnerschrëft änneren",
+    "changeInitials": "Initialen änneren",
+    "textField": "Textfeld",
+    "checkboxField": "Kontrollkäschtchen",
+    "autoField": "Automatesch ausgefëllt",
+    "required": "erfuerderlech"
+  },
+  "adopt": {
+    "signatureTitle": "Är Ënnerschrëft festleeën",
+    "initialsTitle": "Är Initialen festleeën",
+    "description": "Dat gëtt fir all Feld vun dëser Aart am Dokument benotzt.",
+    "tabDraw": "Zeechnen",
+    "tabType": "Typ",
+    "tabUpload": "Eroplueden",
+    "drawLabel": "Zeechent hei mat Ärem Fanger oder der Maus",
+    "drawArea": "Zeechefläch",
+    "clear": "Zrécksetzen",
+    "typeLabel": "Ären Numm",
+    "typeLabelInitials": "Är Initialen",
+    "typePreview": "Virschau",
+    "uploadChoose": "E Bild auswielen",
+    "uploadReplace": "En anert Bild wielen",
+    "uploadHint": "Benotzt eng Foto oder e Scan vun Ärer Ënnerschrëft op wäissem Pabeier. PNG oder JPG.",
+    "uploadInvalid": "Dëse Fichier ass kee Bild, dat mir liese kënnen.",
+    "uploadTooBig": "Dëst Bild ass ze grouss. Wielt eent ënner 8 MB.",
+    "empty": "Setzt fir d'éischt Är Ënnerschrëft derbäi.",
+    "emptyInitials": "Setzt fir d'éischt Är Initialen derbäi.",
+    "tooLarge": "Dës Ënnerschrëft ass ze detailléiert. Läscht se a probéiert eng méi einfach.",
+    "confirm": "Iwwerhuelen a benotzen",
+    "cancel": "Ofbriechen",
+    "close": "Zoumaachen"
+  },
+  "decline": {
+    "title": "Ënnerschrëft ofleenen",
+    "body": "Den Ofsender kritt matgedeelt, datt Dir ofgeleent hutt a firwat. Dat kann net réckgängeg gemaach ginn.",
+    "reasonLabel": "Grond",
+    "reasonPlaceholder": "Sot dem Ofsender, firwat Dir net ënnerschreift",
+    "reasonRequired": "Gitt e Grond an.",
+    "submit": "Oflehnen",
+    "submitting": "Gëtt ofgeleent",
+    "cancel": "Zréck",
+    "failed": "Mir konnten Är Äntwert net schécken. Probéiert et w.e.g. nach eng Kéier."
+  },
+  "result": {
+    "signedTitle": "Dir hutt ënnerschriwwen",
+    "signedBody": "Merci. Mir schécken Iech dat ënnerschriwwent Dokument per E-Mail, soubal jiddereen ënnerschriwwen huet.",
+    "notYetTitle": "Dir sidd nach net drun",
+    "notYetBody": "Aner Persoune mussen als éischt ënnerschreiwen. Mir schécken Iech eng E-Mail, soubal Dir drun sidd.",
+    "completedTitle": "Jiddereen huet ennerschriwwen",
+    "completedBody": "D'Dokument ass komplett. Luet hei ënnendrënner Är ënnerschriwwe Kopie erof.",
+    "download": "Ennerschriwwene PDF eroflueden",
+    "sentBy": "Geschéckt vun {sender}"
+  }
+}

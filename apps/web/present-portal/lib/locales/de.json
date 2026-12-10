@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Präsentation"
+  },
+  "join": {
+    "title": "Einer Präsentation beitreten",
+    "body": "Geben Sie den Code ein, den Sie auf dem Bildschirm des Präsentierenden sehen.",
+    "codeLabel": "Code",
+    "submit": "Beitreten",
+    "submitting": "Wird beigetreten…",
+    "invalidCode": "Das ist kein gültiger Code. Prüfen Sie den Code auf dem Bildschirm.",
+    "notFound": "Für diesen Code läuft keine Präsentation. Prüfen Sie den Code oder fragen Sie den Präsentierenden.",
+    "failed": "Der Präsentation konnte nicht beigetreten werden. Versuchen Sie es erneut.",
+    "tooManyAttempts": "Zu viele Versuche. Warten Sie einen Moment und versuchen Sie es erneut."
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "body": "Dieser Link führt nicht zu einer Präsentation. Prüfen Sie die Adresse oder fragen Sie die Person, die sie Ihnen geschickt hat."
+  },
+  "error": {
+    "title": "Etwas ist schiefgelaufen",
+    "body": "Die Seite konnte nicht geladen werden. Versuchen Sie es in einem Moment erneut.",
+    "retry": "Erneut versuchen"
+  },
+  "live": {
+    "loading": "Die Präsentation wird geladen…",
+    "loadFailed": "Die Präsentation konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "connecting": "Wird verbunden…",
+    "reconnecting": "Verbindung verloren. Verbindung wird wiederhergestellt…",
+    "ended": {
+      "title": "Diese Präsentation ist beendet",
+      "body": "Danke fürs Zusehen.",
+      "joinAnother": "Einer anderen Präsentation beitreten"
+    },
+    "waiting": "Warten, bis der Präsentierende startet.",
+    "slideLabel": "Folie {number} von {total}",
+    "slideChanged": "Folie {number} von {total}: {title}",
+    "untitledSlide": "Folie ohne Titel",
+    "textHeading": "Text dieser Folie",
+    "followingHint": "Sie folgen dem Präsentierenden."
+  },
+  "poll": {
+    "heading": "Umfrage",
+    "waiting": "Der Präsentierende hat diese Umfrage noch nicht geöffnet.",
+    "closed": "Diese Umfrage ist geschlossen.",
+    "opened": "Eine Umfrage ist geöffnet: {question}",
+    "closedAnnouncement": "Die Umfrage ist geschlossen.",
+    "resultsAnnouncement": "Die Ergebnisse werden angezeigt.",
+    "singleHint": "Wählen Sie eine Option.",
+    "multipleHint": "Wählen Sie bis zu {max} Optionen.",
+    "multipleHintAny": "Wählen Sie eine oder mehrere Optionen.",
+    "maxReached": "Sie können höchstens {max} Optionen wählen.",
+    "ratingHint": "Wählen Sie eine Bewertung.",
+    "ratingScale": "Bewertung von {min} bis {max}",
+    "rankingHint": "Bringen Sie die Optionen in Reihenfolge, die beste zuerst. Ziehen Sie eine Option, nutzen Sie ihre Schaltflächen oder drücken Sie Alt mit den Pfeiltasten.",
+    "nameLabel": "Ihr Name (optional)",
+    "nameHint": "Ohne Namen ist Ihre Antwort anonym.",
+    "submit": "Antwort senden",
+    "update": "Antwort ändern",
+    "sending": "Wird gesendet…",
+    "sent": "Ihre Antwort wurde gesendet. Sie können sie ändern, solange die Umfrage geöffnet ist.",
+    "updated": "Ihre Antwort wurde geändert.",
+    "chooseFirst": "Wählen Sie zuerst eine Antwort aus.",
+    "error": "Ihre Antwort konnte nicht gesendet werden. Versuchen Sie es erneut.",
+    "notOpen": "Diese Umfrage ist nicht mehr geöffnet.",
+    "rateLimited": "Zu viele Antworten. Warten Sie einen Moment und versuchen Sie es erneut.",
+    "moveUp": "{option} nach oben verschieben",
+    "moveDown": "{option} nach unten verschieben",
+    "dragHandle": "{option} ziehen, um die Reihenfolge zu ändern",
+    "moved": "{option} ist jetzt Nummer {position} von {total}",
+    "results": "Ergebnisse",
+    "responses": "{count} Antworten",
+    "oneResponse": "1 Antwort",
+    "average": "Durchschnittliche Bewertung: {value}",
+    "points": "{count} Punkte",
+    "votes": "{count} Stimmen",
+    "noResultsYet": "Noch keine Antworten."
+  },
+  "published": {
+    "passwordTitle": "Diese Präsentation ist geschützt",
+    "passwordBody": "Geben Sie das Passwort ein, das Sie erhalten haben, um {title} zu öffnen.",
+    "passwordLabel": "Passwort",
+    "unlock": "Präsentation öffnen",
+    "unlocking": "Wird geöffnet…",
+    "wrongPassword": "Das Passwort ist nicht richtig.",
+    "unlockFailed": "Das Passwort konnte nicht überprüft werden. Versuchen Sie es erneut.",
+    "notFound": {
+      "title": "Präsentation nicht gefunden",
+      "body": "Dieser Link führt nicht mehr zu einer Präsentation. Er ist möglicherweise abgelaufen oder zurückgezogen worden."
+    },
+    "loading": "Die Präsentation wird geladen…",
+    "loadFailed": "Die Präsentation konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "sessionExpired": "Die Passwortprüfung ist abgelaufen. Geben Sie das Passwort erneut ein.",
+    "controls": "Präsentationssteuerung",
+    "previous": "Vorherige Folie",
+    "next": "Nächste Folie",
+    "play": "Automatisch abspielen",
+    "pause": "Pausieren",
+    "slideOf": "Folie {number} von {total}",
+    "slidePicker": "Zu Folie springen",
+    "slideChanged": "Folie {number} von {total}: {title}",
+    "untitledSlide": "Folie ohne Titel",
+    "keyboardHint": "Mit den Pfeiltasten zwischen den Folien wechseln.",
+    "emptyDeck": "Diese Präsentation hat keine Folien."
+  }
+}

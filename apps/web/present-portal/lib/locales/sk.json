@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Prezentácia"
+  },
+  "join": {
+    "title": "Pripojiť sa k prezentácii",
+    "body": "Zadajte kód, ktorý vidíte na obrazovke prezentujúceho.",
+    "codeLabel": "Kód",
+    "submit": "Pripojiť sa",
+    "submitting": "Pripája sa…",
+    "invalidCode": "Toto nie je platný kód. Skontrolujte kód na obrazovke.",
+    "notFound": "Pre tento kód nebeží žiadna prezentácia. Skontrolujte kód alebo sa opýtajte prezentujúceho.",
+    "failed": "K prezentácii sa nepodarilo pripojiť. Skúste to znova.",
+    "tooManyAttempts": "Príliš veľa pokusov. Chvíľu počkajte a skúste to znova."
+  },
+  "notFound": {
+    "title": "Stránka sa nenašla",
+    "body": "Tento odkaz nevedie na prezentáciu. Skontrolujte adresu alebo sa opýtajte osoby, ktorá ho poslala."
+  },
+  "error": {
+    "title": "Niečo sa pokazilo",
+    "body": "Stránku sa nepodarilo načítať. Skúste to o chvíľu znova.",
+    "retry": "Skúsiť znova"
+  },
+  "live": {
+    "loading": "Načítava sa prezentácia…",
+    "loadFailed": "Prezentáciu sa nepodarilo načítať.",
+    "retry": "Skúsiť znova",
+    "connecting": "Pripája sa…",
+    "reconnecting": "Spojenie sa prerušilo. Pokúšame sa znova pripojiť…",
+    "ended": {
+      "title": "Táto prezentácia skončila",
+      "body": "Ďakujeme za sledovanie.",
+      "joinAnother": "Pripojiť sa k ďalšej prezentácii"
+    },
+    "waiting": "Čaká sa, kým prezentujúci začne.",
+    "slideLabel": "Snímka {number} z {total}",
+    "slideChanged": "Snímka {number} z {total}: {title}",
+    "untitledSlide": "Snímka bez názvu",
+    "textHeading": "Text tejto snímky",
+    "followingHint": "Sledujete prezentujúceho."
+  },
+  "poll": {
+    "heading": "Anketa",
+    "waiting": "Prezentujúci túto anketu ešte neotvoril.",
+    "closed": "Táto anketa je uzavretá.",
+    "opened": "Anketa je otvorená: {question}",
+    "closedAnnouncement": "Anketa je uzavretá.",
+    "resultsAnnouncement": "Výsledky sú zobrazené.",
+    "singleHint": "Vyberte jednu možnosť.",
+    "multipleHint": "Vyberte najviac {max} možností.",
+    "multipleHintAny": "Vyberte jednu alebo viac možností.",
+    "maxReached": "Môžete vybrať najviac {max} možností.",
+    "ratingHint": "Vyberte skóre.",
+    "ratingScale": "Skóre od {min} do {max}",
+    "rankingHint": "Zoraďte možnosti od najlepšej. Presuňte možnosť, použite jej tlačidlá alebo stlačte Alt so šípkami.",
+    "nameLabel": "Vaše meno (voliteľné)",
+    "nameHint": "Bez mena je vaša odpoveď anonymná.",
+    "submit": "Odoslať odpoveď",
+    "update": "Zmeniť odpoveď",
+    "sending": "Odosiela sa…",
+    "sent": "Vaša odpoveď bola odoslaná. Môžete ju zmeniť, kým je anketa otvorená.",
+    "updated": "Vaša odpoveď bola zmenená.",
+    "chooseFirst": "Najprv vyberte odpoveď.",
+    "error": "Vašu odpoveď sa nepodarilo odoslať. Skúste to znova.",
+    "notOpen": "Táto anketa už nie je otvorená.",
+    "rateLimited": "Príliš veľa odpovedí. Chvíľu počkajte a skúste to znova.",
+    "moveUp": "Posunúť {option} nahor",
+    "moveDown": "Posunúť {option} nadol",
+    "dragHandle": "Presunutím zmeníte poradie: {option}",
+    "moved": "{option} je teraz na mieste {position} z {total}",
+    "results": "Výsledky",
+    "responses": "{count} odpovedí",
+    "oneResponse": "1 odpoveď",
+    "average": "Priemerné skóre: {value}",
+    "points": "{count} bodov",
+    "votes": "{count} hlasov",
+    "noResultsYet": "Zatiaľ žiadne odpovede."
+  },
+  "published": {
+    "passwordTitle": "Táto prezentácia je chránená",
+    "passwordBody": "Zadajte heslo, ktoré ste dostali, aby ste otvorili {title}.",
+    "passwordLabel": "Heslo",
+    "unlock": "Otvoriť prezentáciu",
+    "unlocking": "Otvára sa…",
+    "wrongPassword": "Toto heslo nie je správne.",
+    "unlockFailed": "Heslo sa nepodarilo overiť. Skúste to znova.",
+    "notFound": {
+      "title": "Prezentácia sa nenašla",
+      "body": "Tento odkaz už nevedie na prezentáciu. Mohol vypršať alebo byť stiahnutý."
+    },
+    "loading": "Načítava sa prezentácia…",
+    "loadFailed": "Prezentáciu sa nepodarilo načítať.",
+    "retry": "Skúsiť znova",
+    "sessionExpired": "Platnosť overenia hesla vypršala. Zadajte heslo znova.",
+    "controls": "Ovládanie prezentácie",
+    "previous": "Predchádzajúca snímka",
+    "next": "Ďalšia snímka",
+    "play": "Prehrávať automaticky",
+    "pause": "Pozastaviť",
+    "slideOf": "Snímka {number} z {total}",
+    "slidePicker": "Prejsť na snímku",
+    "slideChanged": "Snímka {number} z {total}: {title}",
+    "untitledSlide": "Snímka bez názvu",
+    "keyboardHint": "Medzi snímkami sa môžete pohybovať šípkami.",
+    "emptyDeck": "Táto prezentácia nemá žiadne snímky."
+  }
+}

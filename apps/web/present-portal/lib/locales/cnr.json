@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Prezentacija"
+  },
+  "join": {
+    "title": "Pridruži se prezentaciji",
+    "body": "Unesite kod koji vidite na ekranu prezentera.",
+    "codeLabel": "Šifra",
+    "submit": "Pridruži se",
+    "submitting": "Pridruživanje…",
+    "invalidCode": "Ovo nije važeći kod. Provjerite kod na ekranu.",
+    "notFound": "Nijedna prezentacija nije u toku za ovaj kod. Provjerite kod ili pitajte prezentera.",
+    "failed": "Pridruživanje prezentaciji nije uspjelo. Pokušajte ponovo.",
+    "tooManyAttempts": "Previše pokušaja. Sačekajte trenutak i pokušajte ponovo."
+  },
+  "notFound": {
+    "title": "Stranica nije pronađena",
+    "body": "Ova veza ne vodi do prezentacije. Provjerite adresu ili pitajte osobu koja vam ju je poslala."
+  },
+  "error": {
+    "title": "Nešto je pošlo naopako",
+    "body": "Stranica nije mogla biti učitana. Pokušajte ponovo za trenutak.",
+    "retry": "Pokušaj ponovo"
+  },
+  "live": {
+    "loading": "Učitavanje prezentacije…",
+    "loadFailed": "Prezentaciju nije moguće učitati.",
+    "retry": "Pokušaj ponovo",
+    "connecting": "Povezivanje…",
+    "reconnecting": "Veza je prekinuta. Pokušavamo da se ponovo povežemo…",
+    "ended": {
+      "title": "Ova prezentacija je završena",
+      "body": "Hvala što ste gledali.",
+      "joinAnother": "Pridruži se drugoj prezentaciji"
+    },
+    "waiting": "Čeka se da prezenter počne.",
+    "slideLabel": "Slajd {number} od {total}",
+    "slideChanged": "Slajd {number} od {total}: {title}",
+    "untitledSlide": "Slajd bez naslova",
+    "textHeading": "Tekst ovog slajda",
+    "followingHint": "Pratite prezentera."
+  },
+  "poll": {
+    "heading": "Anketa",
+    "waiting": "Prezenter još nije otvorio ovu anketu.",
+    "closed": "Ova anketa je zatvorena.",
+    "opened": "Anketa je otvorena: {question}",
+    "closedAnnouncement": "Anketa je zatvorena.",
+    "resultsAnnouncement": "Rezultati su prikazani.",
+    "singleHint": "Izaberite jednu opciju.",
+    "multipleHint": "Izaberite do {max} opcija.",
+    "multipleHintAny": "Izaberite jednu ili više opcija.",
+    "maxReached": "Možete izabrati najviše {max} opcija.",
+    "ratingHint": "Izaberite ocjenu.",
+    "ratingScale": "Ocjena od {min} do {max}",
+    "rankingHint": "Poredajte opcije redom, najbolju prvo. Prevucite opciju, koristite njena dugmad ili pritisnite Alt sa tasterima sa strelicama.",
+    "nameLabel": "Vaše ime (opcionalno)",
+    "nameHint": "Bez imena vaš odgovor je anoniman.",
+    "submit": "Pošalji odgovor",
+    "update": "Promijeni odgovor",
+    "sending": "Slanje…",
+    "sent": "Vaš odgovor je poslat. Možete ga promijeniti dok je anketa otvorena.",
+    "updated": "Vaš odgovor je promijenjen.",
+    "chooseFirst": "Prvo izaberite odgovor.",
+    "error": "Vaš odgovor nije mogao biti poslat. Pokušajte ponovo.",
+    "notOpen": "Ova anketa više nije otvorena.",
+    "rateLimited": "Previše odgovora. Sačekajte trenutak i pokušajte ponovo.",
+    "moveUp": "Pomjeri {option} gore",
+    "moveDown": "Pomjeri {option} dolje",
+    "dragHandle": "Prevucite {option} da promijenite redoslijed",
+    "moved": "{option} je sada broj {position} od {total}",
+    "results": "Rezultati",
+    "responses": "{count} odgovora",
+    "oneResponse": "1 odgovor",
+    "average": "Prosječna ocjena: {value}",
+    "points": "{count} bodova",
+    "votes": "{count} glasova",
+    "noResultsYet": "Još nema odgovora."
+  },
+  "published": {
+    "passwordTitle": "Ova prezentacija je zaštićena",
+    "passwordBody": "Unesite lozinku koju ste dobili da biste otvorili {title}.",
+    "passwordLabel": "Lozinka",
+    "unlock": "Otvori prezentaciju",
+    "unlocking": "Otvaranje…",
+    "wrongPassword": "Ta lozinka nije tačna.",
+    "unlockFailed": "Provjera lozinke nije uspjela. Pokušajte ponovo.",
+    "notFound": {
+      "title": "Prezentacija nije pronađena",
+      "body": "Ova veza više ne vodi do prezentacije. Možda je istekla ili povučena."
+    },
+    "loading": "Učitavanje prezentacije…",
+    "loadFailed": "Prezentaciju nije moguće učitati.",
+    "retry": "Pokušaj ponovo",
+    "sessionExpired": "Provjera lozinke je istekla. Ponovo unesite lozinku.",
+    "controls": "Kontrole prezentacije",
+    "previous": "Prethodni slajd",
+    "next": "Sljedeći slajd",
+    "play": "Reprodukuj automatski",
+    "pause": "Pauziraj",
+    "slideOf": "Slajd {number} od {total}",
+    "slidePicker": "Idi na slajd",
+    "slideChanged": "Slajd {number} od {total}: {title}",
+    "untitledSlide": "Slajd bez naslova",
+    "keyboardHint": "Koristite tastere sa strelicama za kretanje između slajdova.",
+    "emptyDeck": "Ova prezentacija nema slajdova."
+  }
+}

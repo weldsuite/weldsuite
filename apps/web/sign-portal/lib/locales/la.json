@@ -1,0 +1,180 @@
+{
+  "metaTitle": "Documentum subscribere",
+  "metaDescription": "Documentum tibi missum recense et subscribe.",
+  "home": {
+    "title": "Documentum subscribere",
+    "body": "Nexum in epistula electronica quam accepisti aperi ut documentum recenseas et subscribas."
+  },
+  "poweredBy": "Subscriptiones electronicae per WeldSign",
+  "language": "Lingua",
+  "loading": "Oneratur",
+  "opening": {
+    "title": "Documentum tuum aperitur"
+  },
+  "notFound": {
+    "title": "Hic nexus non operatur",
+    "body": "Nexus non valet aut iam non est activus. Pete a persona quae eum tibi misit novum."
+  },
+  "error": {
+    "title": "Aliquid erravit",
+    "body": "Documentum tuum onerare non potuimus. Conexionem tuam inspice et iterum conare.",
+    "retry": "Iterum temptare",
+    "generic": "Aliquid erravit. Tenta iterum.",
+    "network": "Servitrum attingere non potuimus. Conexionem tuam inspice et iterum conare."
+  },
+  "code": {
+    "emailTitle": "Codicem tuum inscribe",
+    "emailBody": "Codicem ad {hint} misimus. Insere eum ut documentum aperias.",
+    "emailBodyNoHint": "Codicem ad inscriptionem tuam electronicam misimus. Insere eum ut documentum aperias.",
+    "accessTitle": "Codicem accessus insere",
+    "accessBody": "Missor tecum codicem accessus communicavit. Insere eum ut documentum aperias.",
+    "label": "Codex",
+    "submit": "Perge",
+    "verifying": "Currens",
+    "resend": "Mitte novum codicem",
+    "resent": "Novum codicem tibi misimus.",
+    "wrongCode": "Ille codex rectus non est.",
+    "wrongCodeAttemptsLeft": {
+      "one": "Ille codex rectus non est. {count} conatus tibi reliquus est.",
+      "other": "Ille codex rectus non est. {count} conatus tibi reliqui sunt."
+    },
+    "locked": "Nimis multi conatus errati. Pete a missore ut novum nexum tibi mittat.",
+    "tooManyResends": "Codicem modo petivisti. Minutam exspecta et iterum conare."
+  },
+  "closed": {
+    "expired": {
+      "title": "Haec petitio exspiravit",
+      "body": "Tempus ad hoc documentum subscribendum praeteriit. Pete a missore ut id iterum mittat."
+    },
+    "voided": {
+      "title": "Haec petitio cancellata est",
+      "body": "Missor hanc petitionem cancellavit, itaque documentum iam subscribi non potest."
+    },
+    "declined": {
+      "title": "Haec petitio recusata est",
+      "body": "Subscriptor subscribere recusavit, itaque documentum iam subscribi non potest."
+    },
+    "youDeclined": {
+      "title": "Subscribere recusavisti",
+      "body": "Missorem certiorem fecimus. Hanc paginam claudere potes."
+    }
+  },
+  "consent": {
+    "title": "Antequam subscribis",
+    "intro": "{sender} te rogavit ut “{title}” recenseas et subscribas.",
+    "introNoSender": "Petitum est ut “{title}” recenseas et subscribas.",
+    "disclosureTitle": "Documenta et subscriptiones electronicae",
+    "disclosure": [
+      "Eligendo “Consentio” consentis ut hoc documentum electronice recenseas et subscribas.",
+      "Subscriptio tua electronica tam firmiter obligat quam subscriptio manu scripta.",
+      "Exemplar documenti subscripti deponere poteris postquam omnes subscripserint.",
+      "Exemplar chartaceum a missore quovis tempore petere potes.",
+      "Consentire non debes. Pro eo subscribere recusare potes."
+    ],
+    "agree": "Consentio",
+    "agreeing": "Servatur",
+    "decline": "Subscribere recusare",
+    "review": "Documentum recensere"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Subscriptio electronica provecta",
+      "qes": "Subscriptio electronica qualificata"
+    },
+    "levelBody": {
+      "aes": "Hoc documentum subscriptionem electronicam provectam requirit. Tibi soli coniungitur et ostendit si documentum postea mutatur.",
+      "qes": "Hoc documentum subscriptionem electronicam qualificatam requirit. In Unione Europaea eandem vim legalem habet ac subscriptio manu scripta."
+    },
+    "confirmWith": "Identitatem tuam per {provider} confirmabis. Diploma commeatus aut chartam identitatis ad manum habe: fortasse ea telephono tuo perlustrare debebis.",
+    "confirmWithoutProvider": "Identitatem tuam per praebitorem officiorum fiduciariorum confirmabis. Diploma commeatus aut chartam identitatis ad manum habe: fortasse ea telephono tuo perlustrare debebis.",
+    "finish": "Pergere ad {provider}",
+    "finishNoProvider": "Pergere ad probationem identitatis",
+    "finishing": "Aperitur",
+    "unavailable": "Subscriptio per certificatum nunc praesto non est. Postea iterum conare, aut missorem roga.",
+    "returnedFailed": "Subscriptio per {provider} non successit. Iterum conari aut subscribere recusare potes.",
+    "returnedFailedNoProvider": "Subscriptio non successit. Iterum conari aut subscribere recusare potes.",
+    "returnedCancelled": "Ante subscriptionem destitisti. Iterum conari aut subscribere recusare potes.",
+    "signedWith": {
+      "aes": "Subscriptum subscriptione electronica provecta",
+      "qes": "Subscriptum subscriptione electronica qualificata"
+    },
+    "evidence": "Deponere relationem testimoniorum"
+  },
+  "sign": {
+    "from": "A {sender}",
+    "page": "Pagina {page} ex {total}",
+    "pdfLoading": "Documentum oneratur",
+    "pdfFailed": "Hoc documentum ostendere non potuimus.",
+    "pdfRetry": "Iterum temptare",
+    "fieldsLeft": {
+      "one": "{count} campus necessarius restat",
+      "other": "{count} campi necessarii restant"
+    },
+    "allDone": "Omnes campi necessarii impleti sunt",
+    "next": "Campus proximus",
+    "start": "Incipere",
+    "finish": "Finire",
+    "finishing": "Perficitur",
+    "menu": "Plures optiones",
+    "decline": "Subscribere recusare",
+    "finishFailed": "Subscriptionem perficere non potuimus. Campos tuos inspice et iterum conare.",
+    "finishPending": "Subscriptio tua servata est, sed petitionem nondum perficere potuimus. Mox iterum Perficere elige.",
+    "sessionExpired": "Sessio tua exspiravit. Si hoc iterum fit, nexum denuo aperi.",
+    "signHere": "Hic subscribe",
+    "initialHere": "Initialis",
+    "signatureField": "Campus subscriptionis",
+    "initialsField": "Campus litterarum initialium",
+    "changeSignature": "Mutare subscriptionem",
+    "changeInitials": "Mutare litteras initiales",
+    "textField": "Campus textus",
+    "checkboxField": "Cista signandi",
+    "autoField": "Sponte impletum",
+    "required": "requiritur"
+  },
+  "adopt": {
+    "signatureTitle": "Subscriptionem tuam constitue",
+    "initialsTitle": "Litteras initiales tuas constitue",
+    "description": "Hoc pro omni campo huius generis in documento adhibetur.",
+    "tabDraw": "Delineare",
+    "tabType": "Genus",
+    "tabUpload": "Onerare",
+    "drawLabel": "Hic digito aut mure delinea",
+    "drawArea": "Area delineandi",
+    "clear": "Purgare",
+    "typeLabel": "Nomen tuum",
+    "typeLabelInitials": "Litterae initiales tuae",
+    "typePreview": "Praevisio",
+    "uploadChoose": "Elige imaginem",
+    "uploadReplace": "Aliam imaginem eligere",
+    "uploadHint": "Photographiam aut imaginem perlustratam subscriptionis tuae in charta alba adhibe. PNG aut JPG.",
+    "uploadInvalid": "Ille fasciculus non est imago quam legere possumus.",
+    "uploadTooBig": "Illa imago nimis magna est. Elige minorem quam 8 MB.",
+    "empty": "Primum subscriptionem tuam adde.",
+    "emptyInitials": "Primum litteras initiales tuas adde.",
+    "tooLarge": "Illa subscriptio nimis subtilis est. Purga eam et simpliciorem tempta.",
+    "confirm": "Constituere et adhibere",
+    "cancel": "Abrogare",
+    "close": "Claudere"
+  },
+  "decline": {
+    "title": "Subscribere recusare",
+    "body": "Missor certior fiet te recusavisse et cur. Hoc irritum fieri non potest.",
+    "reasonLabel": "Causa",
+    "reasonPlaceholder": "Dic missori cur non subscribas",
+    "reasonRequired": "Causam insere.",
+    "submit": "Recusare",
+    "submitting": "Recusatur",
+    "cancel": "Redire",
+    "failed": "Responsum tuum mittere non potuimus. Quaesumus, iterum conare."
+  },
+  "result": {
+    "signedTitle": "Subscripsisti",
+    "signedBody": "Gratias tibi agimus. Documentum subscriptum tibi per epistulam electronicam mittemus cum omnes subscripserint.",
+    "notYetTitle": "Nondum tempus tuum est",
+    "notYetBody": "Alii prius subscribere debent. Tibi epistulam electronicam mittemus cum tempus tuum venerit.",
+    "completedTitle": "Omnes subscripserunt",
+    "completedBody": "Documentum perfectum est. Exemplar tuum subscriptum infra depone.",
+    "download": "Deponere PDF subscriptum",
+    "sentBy": "Missum a {sender}"
+  }
+}

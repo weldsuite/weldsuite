@@ -1,0 +1,182 @@
+{
+  "metaTitle": "Podepsat dokument",
+  "metaDescription": "Zkontrolujte a podepište dokument, který vám byl zaslán.",
+  "home": {
+    "title": "Podepsat dokument",
+    "body": "Otevřete odkaz v e-mailu, který jste obdrželi, a zkontrolujte a podepište dokument."
+  },
+  "poweredBy": "Elektronické podpisy zajišťuje WeldSign",
+  "language": "Jazyk",
+  "loading": "Načítání",
+  "opening": {
+    "title": "Otevírání dokumentu"
+  },
+  "notFound": {
+    "title": "Tento odkaz nefunguje",
+    "body": "Odkaz není platný nebo již není aktivní. Požádejte osobu, která vám ho poslala, o nový."
+  },
+  "error": {
+    "title": "Něco se pokazilo",
+    "body": "Dokument se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.",
+    "retry": "Zkusit znovu",
+    "generic": "Něco se pokazilo. Zkuste to prosím znovu.",
+    "network": "Nepodařilo se spojit se serverem. Zkontrolujte připojení a zkuste to znovu."
+  },
+  "code": {
+    "emailTitle": "Zadejte svůj kód",
+    "emailBody": "Poslali jsme kód na {hint}. Zadejte ho a otevřete dokument.",
+    "emailBodyNoHint": "Poslali jsme kód na vaši e-mailovou adresu. Zadejte ho a otevřete dokument.",
+    "accessTitle": "Zadejte přístupový kód",
+    "accessBody": "Odesílatel vám sdílel přístupový kód. Zadejte ho a otevřete dokument.",
+    "label": "Číslo",
+    "submit": "Pokračovat",
+    "verifying": "Běžný účet",
+    "resend": "Odeslat nový kód",
+    "resent": "Poslali jsme vám nový kód.",
+    "wrongCode": "Tento kód není správný.",
+    "wrongCodeAttemptsLeft": {
+      "one": "Tento kód není správný. Zbývá vám {count} pokus.",
+      "few": "Tento kód není správný. Zbývají vám {count} pokusy.",
+      "other": "Tento kód není správný. Zbývá vám {count} pokusů."
+    },
+    "locked": "Příliš mnoho chybných pokusů. Požádejte odesílatele o nový odkaz.",
+    "tooManyResends": "O kód jste žádali před chvílí. Počkejte minutu a zkuste to znovu."
+  },
+  "closed": {
+    "expired": {
+      "title": "Platnost této žádosti vypršela",
+      "body": "Čas na podepsání tohoto dokumentu uplynul. Požádejte odesílatele, aby ho poslal znovu."
+    },
+    "voided": {
+      "title": "Tato žádost byla zrušena",
+      "body": "Odesílatel tuto žádost zrušil, takže dokument již nelze podepsat."
+    },
+    "declined": {
+      "title": "Tato žádost byla odmítnuta",
+      "body": "Jeden z podepisujících odmítl podepsat, takže dokument již nelze podepsat."
+    },
+    "youDeclined": {
+      "title": "Podpis jste odmítli",
+      "body": "Odesílatele jsme informovali. Tuto stránku můžete zavřít."
+    }
+  },
+  "consent": {
+    "title": "Než podepíšete",
+    "intro": "{sender} vás žádá o kontrolu a podpis dokumentu „{title}“.",
+    "introNoSender": "Byli jste požádáni o kontrolu a podpis dokumentu „{title}“.",
+    "disclosureTitle": "Elektronické záznamy a podpisy",
+    "disclosure": [
+      "Výběrem možnosti „Souhlasím“ souhlasíte s elektronickou kontrolou a podpisem tohoto dokumentu.",
+      "Váš elektronický podpis je stejně závazný jako vlastnoruční podpis.",
+      "Kopii podepsaného dokumentu si můžete stáhnout, jakmile ho všichni podepíšou.",
+      "O papírovou kopii můžete odesílatele kdykoli požádat.",
+      "Souhlasit nemusíte. Místo toho můžete podpis odmítnout."
+    ],
+    "agree": "Souhlasím",
+    "agreeing": "Ukládání",
+    "decline": "Odmítnout podpis",
+    "review": "Zkontrolovat dokument"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Zaručený elektronický podpis",
+      "qes": "Kvalifikovaný elektronický podpis"
+    },
+    "levelBody": {
+      "aes": "Tento dokument vyžaduje zaručený elektronický podpis. Je spojen výhradně s vámi a ukazuje, zda byl dokument později změněn.",
+      "qes": "Tento dokument vyžaduje kvalifikovaný elektronický podpis. V EU má stejnou právní sílu jako vlastnoruční podpis."
+    },
+    "confirmWith": "Svou totožnost ověříte pomocí služby {provider}. Mějte po ruce cestovní pas nebo občanský průkaz: možná ho budete muset naskenovat telefonem.",
+    "confirmWithoutProvider": "Svou totožnost ověříte u poskytovatele služeb vytvářejících důvěru. Mějte po ruce cestovní pas nebo občanský průkaz: možná ho budete muset naskenovat telefonem.",
+    "finish": "Pokračovat na {provider}",
+    "finishNoProvider": "Pokračovat k ověření totožnosti",
+    "finishing": "Otevírání",
+    "unavailable": "Podepisování certifikátem nyní není k dispozici. Zkuste to později nebo se obraťte na odesílatele.",
+    "returnedFailed": "Podepisování pomocí {provider} se nezdařilo. Můžete to zkusit znovu nebo podpis odmítnout.",
+    "returnedFailedNoProvider": "Podepisování se nezdařilo. Můžete to zkusit znovu nebo podpis odmítnout.",
+    "returnedCancelled": "Proces jste přerušili před podpisem. Můžete to zkusit znovu nebo podpis odmítnout.",
+    "signedWith": {
+      "aes": "Podepsáno zaručeným elektronickým podpisem",
+      "qes": "Podepsáno kvalifikovaným elektronickým podpisem"
+    },
+    "evidence": "Stáhnout důkazní zprávu"
+  },
+  "sign": {
+    "from": "Od: {sender}",
+    "page": "Stránka {page} z {total}",
+    "pdfLoading": "Načítání dokumentu",
+    "pdfFailed": "Tento dokument se nepodařilo zobrazit.",
+    "pdfRetry": "Zkusit znovu",
+    "fieldsLeft": {
+      "one": "Zbývá {count} povinné pole",
+      "few": "Zbývají {count} povinná pole",
+      "other": "Zbývá {count} povinných polí"
+    },
+    "allDone": "Všechna povinná pole jsou vyplněna",
+    "next": "Další pole",
+    "start": "Začít",
+    "finish": "Dokončit",
+    "finishing": "Dokončování",
+    "menu": "Další možnosti",
+    "decline": "Odmítnout podpis",
+    "finishFailed": "Podepisování se nepodařilo dokončit. Zkontrolujte pole a zkuste to znovu.",
+    "finishPending": "Váš podpis je uložen, ale žádost se zatím nepodařilo dokončit. Za chvíli znovu vyberte Dokončit.",
+    "sessionExpired": "Vaše relace vypršela. Pokud se to opakuje, otevřete odkaz znovu.",
+    "signHere": "Podepište zde",
+    "initialHere": "Počáteční",
+    "signatureField": "Pole pro podpis",
+    "initialsField": "Pole pro iniciály",
+    "changeSignature": "Změnit podpis",
+    "changeInitials": "Změnit iniciály",
+    "textField": "Textové pole",
+    "checkboxField": "Zaškrtávací políčko",
+    "autoField": "Vyplněno automaticky",
+    "required": "povinné"
+  },
+  "adopt": {
+    "signatureTitle": "Nastavte svůj podpis",
+    "initialsTitle": "Nastavte své iniciály",
+    "description": "Použije se pro každé pole tohoto typu v dokumentu.",
+    "tabDraw": "Kreslit",
+    "tabType": "Typ",
+    "tabUpload": "Nahrát",
+    "drawLabel": "Kreslete sem prstem nebo myší",
+    "drawArea": "Oblast kreslení",
+    "clear": "Vymazat",
+    "typeLabel": "Vaše jméno",
+    "typeLabelInitials": "Vaše iniciály",
+    "typePreview": "Náhled",
+    "uploadChoose": "Vyberte obrázek",
+    "uploadReplace": "Vybrat jiný obrázek",
+    "uploadHint": "Použijte fotografii nebo sken svého podpisu na bílém papíře. PNG nebo JPG.",
+    "uploadInvalid": "Tento soubor není obrázek, který dokážeme přečíst.",
+    "uploadTooBig": "Obrázek je příliš velký. Vyberte obrázek menší než 8 MB.",
+    "empty": "Nejprve přidejte podpis.",
+    "emptyInitials": "Nejprve přidejte iniciály.",
+    "tooLarge": "Podpis je příliš detailní. Vymažte ho a zkuste jednodušší.",
+    "confirm": "Nastavit a použít",
+    "cancel": "Zrušit",
+    "close": "Zavřít"
+  },
+  "decline": {
+    "title": "Odmítnout podpis",
+    "body": "Odesílatel se dozví, že jste podpis odmítli, a z jakého důvodu. Tuto akci nelze vrátit zpět.",
+    "reasonLabel": "Důvod",
+    "reasonPlaceholder": "Napište odesílateli, proč nepodepisujete",
+    "reasonRequired": "Zadejte důvod.",
+    "submit": "Zamítnout",
+    "submitting": "Odmítání",
+    "cancel": "Zpět",
+    "failed": "Vaši odpověď se nepodařilo odeslat. Zkuste to prosím znovu."
+  },
+  "result": {
+    "signedTitle": "Podepsali jste",
+    "signedBody": "Děkujeme. Podepsaný dokument vám pošleme e-mailem, jakmile ho podepíšou všichni.",
+    "notYetTitle": "Ještě nejste na řadě",
+    "notYetBody": "Nejprve musí podepsat ostatní. Až budete na řadě, pošleme vám e-mail.",
+    "completedTitle": "Všichni podepsali",
+    "completedBody": "Dokument je kompletní. Podepsanou kopii si stáhněte níže.",
+    "download": "Stáhnout podepsané PDF",
+    "sentBy": "Odesílatel: {sender}"
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Faturanızı görüntüleyin, indirin ve ödeyin ya da teklifinizi kabul edin.",
+  "home": {
+    "title": "Faturalar ve teklifler",
+    "body": "Faturanızı veya teklifinizi görüntülemek, indirmek ve çevrimiçi ödemek ya da kabul etmek için aldığınız e-postadaki bağlantıyı açın."
+  },
+  "invalid": {
+    "title": "Bu bağlantı artık geçerli değil",
+    "body": "Bu bağlantı artık geçerli değil. Gönderenden yeni bir bağlantı isteyin."
+  },
+  "error": {
+    "title": "Bir şeyler ters gitti",
+    "body": "Bu sayfa yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+    "retry": "Tekrar dene"
+  },
+  "kind": {
+    "invoice": "Fatura",
+    "quote": "Alıntı"
+  },
+  "from": "Başlangıç",
+  "billTo": "Fatura adresi",
+  "quoteFor": "Hazırlandığı kişi",
+  "issueDate": "Düzenleme tarihi",
+  "dueDate": "Vade tarihi",
+  "validUntil": "Geçerlilik sonu",
+  "lines": {
+    "caption": "Satırlar",
+    "description": "Açıklama",
+    "quantity": "Adet",
+    "unitPrice": "Birim fiyat",
+    "vat": "KDV",
+    "total": "Toplam"
+  },
+  "totals": {
+    "subtotal": "Ara toplam",
+    "vatAt": "KDV {rate}%",
+    "total": "Toplam",
+    "paid": "Ödenen",
+    "balanceDue": "Ödenecek bakiye"
+  },
+  "notes": "Notlar",
+  "paymentTerms": "Ödeme koşulları",
+  "details": {
+    "title": "Banka havalesiyle ödeme",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Referans",
+    "vatNumber": "KDV numarası",
+    "registrationNumber": "Ticaret odası",
+    "email": "E-posta",
+    "phone": "Telefon"
+  },
+  "status": {
+    "paid": {
+      "title": "Ödenen",
+      "body": "Bu fatura ödendi. Teşekkür ederiz."
+    },
+    "partiallyPaid": {
+      "title": "Kısmen ödendi",
+      "body": "{balance} tutarında bakiye hâlâ açık."
+    },
+    "overdue": {
+      "title": "Gecikmiş",
+      "body": "Bu faturanın son ödeme tarihi {date} idi. Lütfen en kısa sürede ödeyin."
+    },
+    "cancelled": {
+      "title": "İptal edildi",
+      "body": "Bu belge iptal edildi. Ödenecek bir şey yok."
+    },
+    "pending": {
+      "title": "Ödeme bekliyor",
+      "body": "Ödemeniz işleniyor. Bu biraz zaman alabilir."
+    },
+    "accepted": {
+      "title": "Kabul edildi",
+      "body": "Bu teklif kabul edildi."
+    },
+    "declined": {
+      "title": "Reddedildi",
+      "body": "Bu teklif reddedildi."
+    },
+    "expired": {
+      "title": "Süresi doldu",
+      "body": "Bu teklif {date} tarihine kadar geçerliydi ve artık kabul edilemez.",
+      "bodyWithoutDate": "Bu teklifin süresi doldu ve artık kabul edilemez."
+    }
+  },
+  "actions": {
+    "downloadPdf": "PDF indir",
+    "payNow": "Şimdi öde {amount}",
+    "paying": "Ödeme sayfası açılıyor",
+    "printPage": "Yazdır"
+  },
+  "pay": {
+    "methods": "iDEAL, Bancontact, kart veya başka bir yöntemle çevrimiçi ödeyin.",
+    "conflict": "Bu belgede ödenecek başka bir şey kalmadı. Son durumunu görmek için sayfayı yeniden yükleyin.",
+    "unavailable": "Çevrimiçi ödeme şu anda kullanılamıyor. Aşağıdaki bilgilerle banka havalesiyle ödeyebilirsiniz.",
+    "rateLimited": "Çok fazla deneme yapıldı. Bir dakika bekleyip tekrar deneyin.",
+    "notFound": "Bu bağlantı artık geçerli değil. Gönderenden yeni bir bağlantı isteyin.",
+    "generic": "Ödeme başlatılamadı. Lütfen tekrar deneyin."
+  },
+  "accept": {
+    "title": "Bu teklifi kabul et",
+    "intro": "Bu teklifi kabul etmek için adınızı ve e-posta adresinizi girin.",
+    "name": "Ad soyad",
+    "email": "E-posta adresi",
+    "emailHint": "Biçim: you@example.com",
+    "agree": "Bu teklifi ve koşullarını kabul ediyorum",
+    "submit": "Teklifi kabul et",
+    "submitting": "Kabul ediliyor",
+    "nameRequired": "Adınızı ve soyadınızı girin.",
+    "emailInvalid": "you@example.com biçiminde bir e-posta adresi girin.",
+    "agreeRequired": "Teklifi kabul etmek için kutuyu işaretleyin.",
+    "errorPrefix": "Hata",
+    "conflict": "Bu teklif artık kabul edilemez. Son durumunu görmek için sayfayı yeniden yükleyin.",
+    "rateLimited": "Çok fazla deneme yapıldı. Bir dakika bekleyip tekrar deneyin.",
+    "notFound": "Bu bağlantı artık geçerli değil. Gönderenden yeni bir bağlantı isteyin.",
+    "generic": "Yanıtınız kaydedilemedi. Lütfen tekrar deneyin.",
+    "doneTitle": "Teklif kabul edildi",
+    "doneBody": "{name} tarafından {when} tarihinde kabul edildi.",
+    "thanks": "Teşekkür ederiz. Gönderene bilgi verildi."
+  },
+  "return": {
+    "title": "Ödeme",
+    "received": {
+      "title": "Ödeme alındı",
+      "body": "Teşekkür ederiz. Ödemeniz alındı."
+    },
+    "pending": {
+      "title": "Ödeme bekliyor",
+      "body": "Ödemeniz henüz onaylanmadı. Bu biraz zaman alabilir: bir dakika sonra tekrar kontrol edin."
+    },
+    "notCompleted": {
+      "title": "Ödeme tamamlanmadı",
+      "body": "Ödeme tamamlanmadı ve hiçbir ücret alınmadı. Tekrar deneyebilirsiniz."
+    },
+    "tryAgain": "Tekrar dene",
+    "refresh": "Yeniden kontrol et",
+    "back": "Belgeye dön"
+  }
+}

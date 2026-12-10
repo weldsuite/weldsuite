@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { SignPortalEnvelope } from '@weldsuite/app-api-client/schemas/weldsign'
-import { dictionaries } from '@/lib/i18n'
+import { english } from '@/lib/i18n'
 import { PortalProvider } from './portal-context'
 import { CompletedView, WaitingView } from './result-view'
 
-const t = dictionaries.en
+const t = english
 
 function envelope(over: Partial<SignPortalEnvelope> = {}): SignPortalEnvelope {
   return {
@@ -18,7 +18,7 @@ function envelope(over: Partial<SignPortalEnvelope> = {}): SignPortalEnvelope {
 
 function inPortal(node: React.ReactNode) {
   return render(
-    <PortalProvider value={{ locale: 'en', t, brandColor: null, brandForeground: null }}>{node}</PortalProvider>,
+    <PortalProvider value={{ locale: 'en', t, pendingLocale: null, brandColor: null, brandForeground: null }}>{node}</PortalProvider>,
   )
 }
 

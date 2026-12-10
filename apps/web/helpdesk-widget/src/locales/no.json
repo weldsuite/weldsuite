@@ -1,0 +1,124 @@
+{
+  "rating": {
+    "prompt": "Hvordan gjorde vi det?",
+    "hint": "Vurder denne samtalen",
+    "star": "{rating} av 5",
+    "labels": [
+      "Elendig",
+      "Dårlig",
+      "OK",
+      "God",
+      "Fantastisk"
+    ],
+    "commentPlaceholder": "Fortell oss mer (valgfritt)",
+    "submit": "Send",
+    "thanks": "Takk for tilbakemeldingen!",
+    "failed": "Kunne ikke sende vurderingen din. Prøv igjen.",
+    "rated": "Du ga denne samtalen {rating}/5"
+  },
+  "away": {
+    "title": "Vi er ikke tilgjengelige akkurat nå",
+    "message": "Legg igjen en melding, så svarer vi deg på e-post.",
+    "backAt": "Tilbake kl. {time}",
+    "backOn": "Tilbake {day} kl. {time}",
+    "emailTitle": "Legg igjen e-postadressen din, så vi kan svare",
+    "emailHint": "Vi er ikke tilgjengelige akkurat nå, så vi svarer på e-post."
+  },
+  "replyTime": {
+    "few_minutes": "Svarer vanligvis innen noen få minutter",
+    "hour": "Svarer vanligvis innen en time",
+    "few_hours": "Svarer vanligvis innen noen timer",
+    "day": "Svarer vanligvis innen en dag"
+  },
+  "signIn": {
+    "title": "Logg inn for å chatte med oss",
+    "message": "Logg inn på {site} for å chatte med oss.",
+    "messageNoSite": "Logg inn på dette nettstedet for å chatte med oss.",
+    "hint": "Når du er logget inn, vises samtalene dine her."
+  },
+  "selfService": {
+    "suggestionsTitle": "Disse artiklene kan hjelpe",
+    "openArticle": "Åpne artikkel",
+    "showExcerpt": "Vis sammendrag",
+    "hideExcerpt": "Skjul sammendrag",
+    "dismiss": "Avvis"
+  },
+  "thread": {
+    "you": "Du",
+    "justNow": "Akkurat nå"
+  },
+  "common": {
+    "close": "Lukk",
+    "back": "Tilbake",
+    "support": "Support",
+    "conversation": "Samtale"
+  },
+  "launcher": {
+    "open": "Åpne hjelpewidgeten",
+    "close": "Lukk hjelpewidgeten",
+    "logoAlt": "Hjelp"
+  },
+  "nav": {
+    "home": "Hjem",
+    "messages": "Meldinger"
+  },
+  "home": {
+    "greeting": "Hei {name} 👋",
+    "greetingNoName": "Hei der 👋",
+    "recentMessage": "Siste melding",
+    "sendMessage": "Send oss en melding"
+  },
+  "messages": {
+    "title": "Meldinger",
+    "empty": "Ingen meldinger",
+    "emptyHint": "Meldinger fra teamet vises her",
+    "closed": "Lukket"
+  },
+  "conversation": {
+    "notSent": "Ikke sendt · Trykk for å prøve igjen",
+    "sending": "Sender …",
+    "closedEvent": "Samtalen ble lukket",
+    "reopenedEvent": "Samtalen ble gjenåpnet",
+    "assignedEvent": "En kollega ble med i samtalen",
+    "replySoon": "Teamet svarer så snart de kan",
+    "typing": "{name} skriver …",
+    "typingLabel": "Skriver",
+    "closedNotice": "Denne samtalen er lukket. Send en melding for å åpne den igjen.",
+    "askPlaceholder": "Still et spørsmål …",
+    "replyPlaceholder": "Skriv et svar …",
+    "messageLabel": "Melding",
+    "attach": "Legg ved en fil",
+    "send": "Send",
+    "removeFile": "Fjern {name}"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "Du kan legge ved opptil {count} fil",
+      "other": "Du kan legge ved opptil {count} filer"
+    },
+    "unsupportedType": "Denne filtypen støttes ikke",
+    "tooLarge": "Filen er for stor (maks. {size} MB)",
+    "uploadFailed": "Opplastingen mislyktes"
+  },
+  "email": {
+    "notifiedAt": "Du blir varslet på {email}",
+    "title": "Få varsel på e-post",
+    "hint": "Vi sender deg en e-post når vi svarer, i tilfelle du har gått.",
+    "placeholder": "deg@example.com",
+    "save": "Lagre",
+    "invalid": "Skriv inn en gyldig e-postadresse."
+  },
+  "time": {
+    "now": "nå",
+    "minutes": "{count} m",
+    "hours": "{count} t",
+    "days": "{count} d"
+  },
+  "poweredBy": "Levert av",
+  "errors": {
+    "title": "Noe gikk galt",
+    "body": "Det oppstod en feil i widgeten.",
+    "retry": "Prøv igjen",
+    "loadFailed": "Chatten kunne ikke lastes inn. Prøv igjen senere."
+  }
+}

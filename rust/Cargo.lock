@@ -10230,6 +10230,7 @@ dependencies = [
 name = "weldsuite-emails"
 version = "0.0.0"
 dependencies = [
+ "flate2",
  "jiff 0.2.38",
  "minijinja",
  "serde",

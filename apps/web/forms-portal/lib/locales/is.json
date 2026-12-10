@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "defaultTitle": "Eyðublað",
+    "landingTitle": "WeldForms",
+    "landingDescription": "Eyðublöð og kannanir gerðar með WeldForms."
+  },
+  "landing": {
+    "title": "WeldForms",
+    "body": "Opnaðu tengil eyðublaðs til að svara því."
+  },
+  "notFound": {
+    "title": "Eyðublað fannst ekki",
+    "body": "Þessi tengill leiðir ekki að eyðublaði. Athugaðu veffangið eða spurðu þann sem sendi hann."
+  },
+  "states": {
+    "closed": {
+      "title": "Þessu eyðublaði er lokað",
+      "body": "Það tekur ekki við svörum eins og er."
+    },
+    "not_open_yet": {
+      "title": "Þetta eyðublað er ekki opið enn",
+      "body": "Það byrjar að taka við svörum síðar. Reyndu þá aftur."
+    },
+    "past_close_date": {
+      "title": "Þessu eyðublaði er lokað",
+      "body": "Lokadagsetningin er liðin, því tekur það ekki lengur við svörum."
+    },
+    "limit_reached": {
+      "title": "Þetta eyðublað er fullt",
+      "body": "Það hefur náð hámarksfjölda svara."
+    },
+    "over_quota": {
+      "title": "Þetta eyðublað getur ekki tekið við svörum núna",
+      "body": "Hafðu samband við þann sem sendi þér tengilinn."
+    },
+    "suspended": {
+      "title": "Þetta eyðublað er ekki aðgengilegt",
+      "body": "Það var tekið niður eftir tilkynningu."
+    },
+    "held": {
+      "title": "Þetta eyðublað er ekki aðgengilegt enn",
+      "body": "Það er til skoðunar og kemur aftur ef það stenst hana."
+    },
+    "unpublished": {
+      "title": "Þetta eyðublað er ekki aðgengilegt",
+      "body": "Það hefur ekki verið birt enn."
+    }
+  },
+  "members": {
+    "title": "Aðeins meðlimir vinnusvæðisins geta svarað",
+    "body": "Skráðu þig inn í WeldSuite til að opna þetta eyðublað.",
+    "button": "Opna í WeldSuite"
+  },
+  "completed": {
+    "title": "Þú hefur þegar svarað",
+    "body": "Þetta eyðublað tekur við einu svari frá hverjum einstaklingi. Takk fyrir þitt."
+  },
+  "invitation": {
+    "revokedTitle": "Þetta boð er ekki lengur í gildi",
+    "revokedBody": "Sá sem sendi það dró það til baka. Biddu hann um nýjan tengil.",
+    "invalidTitle": "Þessi boðstengill virkar ekki",
+    "invalidBody": "Athugaðu hvort þú afritaðir allan tengilinn eða spurðu þann sem sendi hann."
+  },
+  "loading": "Opna eyðublaðið",
+  "error": {
+    "title": "Eitthvað fór úrskeiðis",
+    "body": "Ekki tókst að opna eyðublaðið. Athugaðu tenginguna og reyndu aftur.",
+    "retry": "Reyna aftur"
+  },
+  "submit": {
+    "rejected": "Svör þín voru ekki samþykkt. Bíddu í nokkrar sekúndur og sendu þau aftur.",
+    "rateLimited": "Of mörg svör eru send núna. Bíddu í eina mínútu og reyndu aftur.",
+    "alreadySubmitted": "Þessi svör hafa þegar verið send.",
+    "failed": "Ekki tókst að senda svör þín. Reyndu aftur."
+  },
+  "verify": {
+    "emailTitle": "Staðfestu netfangið þitt",
+    "emailBody": "Þetta eyðublað krefst staðfests netfangs. Við sendum þér 6 stafa kóða.",
+    "emailLabel": "Netfang",
+    "emailPlaceholder": "name@example.com",
+    "sendCode": "Senda kóða",
+    "sending": "Sendi",
+    "codeTitle": "Sláðu inn kóðann þinn",
+    "codeBody": "Við sendum 6 stafa kóða á {email}. Hann gildir í 10 mínútur.",
+    "codeLabel": "6 stafa kóði",
+    "verify": "Halda áfram",
+    "verifying": "Tékkareikningur",
+    "wrongCode": "Þessi kóði er ekki réttur. {attemptsLeft} tilraunir eftir.",
+    "locked": "Of margir rangir kóðar. Reyndu aftur eftir 15 mínútur.",
+    "rateLimited": "Of margar beiðnir. Bíddu augnablik og reyndu aftur.",
+    "resend": "Senda nýjan kóða",
+    "changeEmail": "Nota annað netfang",
+    "sent": "Nýr kóði er á leiðinni.",
+    "botFailed": "Staðfesting á því að þú sért manneskja mistókst. Endurhlaðaðu síðuna og reyndu aftur.",
+    "generic": "Það gekk ekki. Reyndu aftur."
+  },
+  "botCheck": {
+    "checking": "Athuga að þú sért manneskja",
+    "unavailable": "Ekki tókst að hlaða staðfestingunni á því að þú sért manneskja. Slökktu á efnisblokkurum fyrir þessa síðu og endurhlaððu."
+  },
+  "footer": {
+    "badge": "Gert með WeldForms",
+    "passwords": "Sendu aldrei lykilorð í gegnum WeldForms.",
+    "report": "Tilkynna misnotkun"
+  },
+  "report": {
+    "title": "Tilkynna þetta eyðublað",
+    "body": "Segðu okkur hvað er að því. Teymið okkar fer yfir allar tilkynningar.",
+    "reasonLabel": "Hvað er að?",
+    "reasons": {
+      "phishing": "Það biður um lykilorð eða reynir að stela upplýsingum",
+      "spam": "Það er ruslpóstur",
+      "illegal": "Það er ólöglegt eða skaðlegt",
+      "other": "Eitthvað annað"
+    },
+    "detailsLabel": "Nánar (valfrjálst)",
+    "detailsPlaceholder": "Hvað sástu?",
+    "emailLabel": "Netfangið þitt (valfrjálst)",
+    "emailPlaceholder": "Svo við getum fylgt þessu eftir",
+    "cancel": "Hætta við",
+    "submit": "Senda tilkynningu",
+    "submitting": "Sendi",
+    "thanksTitle": "Takk fyrir",
+    "thanksBody": "Við fengum tilkynninguna þína.",
+    "failed": "Ekki tókst að senda tilkynninguna. Reyndu aftur.",
+    "close": "Loka"
+  },
+  "renderer": {
+    "next": "Næsta",
+    "ok": "Í lagi",
+    "submit": "Senda inn",
+    "back": "Til baka",
+    "start": "Byrja",
+    "shiftEnterHint": "Shift + Enter fyrir línuskil",
+    "typeAnswer": "Skrifaðu svarið þitt hér...",
+    "other": "Annað",
+    "otherPlaceholder": "Skrifaðu svarið þitt",
+    "chooseUpTo": "Veldu allt að {max}",
+    "chooseAtLeast": "Veldu að minnsta kosti {min}",
+    "chooseBetween": "Veldu {min} til {max}",
+    "chooseAny": "Veldu eins mörg og þú vilt",
+    "yes": "Já",
+    "no": "Nei",
+    "accept": "Ég samþykki",
+    "decline": "Ég samþykki ekki",
+    "select": "Veldu valkost",
+    "search": "Leita",
+    "noResults": "Engar niðurstöður",
+    "dropFiles": "Slepptu skrám hér",
+    "browse": "Veldu skrá",
+    "removeFile": "Fjarlægja {name}",
+    "uploading": "Hleð upp",
+    "uploadFailed": "Upphleðsla mistókst. Reyndu aftur.",
+    "fileTooLarge": "Sú skrá er stærri en {max} MB.",
+    "fileTypeNotAllowed": "Þessi tegund skráar er ekki leyfð.",
+    "signatureHint": "Skrifaðu undir í reitnum",
+    "signatureClear": "Hreinsa",
+    "signatureSaving": "Vista undirskriftina þína",
+    "signatureSaved": "Undirskrift vistuð",
+    "rankingHint": "Dragðu valkostina eða notaðu örvarnar til að raða þeim",
+    "rankingKeep": "Halda þessari röð",
+    "moveUp": "Færa {item} upp",
+    "moveDown": "Færa {item} niður",
+    "ratingOption": "{value} af {max}",
+    "progressLabel": "Framvinda",
+    "progressPercent": "{percent}% lokið",
+    "progressProportion": "{current} af {total}",
+    "pageOf": "Síða {current} af {total}",
+    "day": "Dagur",
+    "month": "Mánuður",
+    "year": "Ár",
+    "firstName": "Fornafn",
+    "lastName": "Eftirnafn",
+    "email": "Netfang",
+    "phone": "Sími",
+    "company": "Fyrirtæki",
+    "line1": "Heimilisfang",
+    "line2": "Heimilisfang, lína 2",
+    "city": "Borg",
+    "state": "Fylki eða hérað",
+    "postalCode": "Póstnúmer",
+    "country": "Land",
+    "required": "nauðsynlegt",
+    "optional": "valfrjálst",
+    "submitting": "Sendi",
+    "submitFailed": "Ekki tókst að senda svör þín. Athugaðu tenginguna og reyndu aftur.",
+    "fixErrors": "Sum svör þarfnast athygli þinnar.",
+    "yourScore": "Einkunn þín: {score}",
+    "quizHeading": "Svör þín",
+    "quizCorrect": "Rétt",
+    "quizIncorrect": "Rangt",
+    "yourAnswer": "Svar þitt",
+    "correctAnswer": "Rétt svar",
+    "noAnswer": "Ekkert svar",
+    "redirecting": "Færi þig áfram...",
+    "previewRedirect": "Svarendur eru sendir á {url}",
+    "video": "Myndband",
+    "errors": {
+      "required": "Þessi spurning þarf svar",
+      "invalid": "Þetta svar er ekki gilt",
+      "invalid_email": "Sláðu inn gilt netfang",
+      "invalid_url": "Sláðu inn gilt veffang",
+      "invalid_phone": "Sláðu inn gilt símanúmer",
+      "invalid_date": "Sláðu inn gilda dagsetningu",
+      "date_too_early": "Dagsetningin má ekki vera fyrir {min}",
+      "date_too_late": "Dagsetningin má ekki vera eftir {max}",
+      "too_long": "Notaðu í mesta lagi {max} stafi",
+      "too_small": "Talan þarf að vera að minnsta kosti {min}",
+      "too_large": "Talan má vera í mesta lagi {max}",
+      "not_integer": "Notaðu heila tölu",
+      "too_many_decimals": "Notaðu í mesta lagi {decimals} aukastafi",
+      "invalid_choice": "Veldu einn valkostanna",
+      "too_few_choices": "Veldu að minnsta kosti {min}",
+      "too_many_choices": "Veldu í mesta lagi {max}",
+      "must_accept": "Þú þarft að samþykkja til að halda áfram",
+      "too_many_files": "Þú getur bætt við í mesta lagi {max} skrám"
+    }
+  }
+}

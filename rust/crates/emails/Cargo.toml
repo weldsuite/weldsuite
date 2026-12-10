@@ -11,11 +11,15 @@ publish.workspace = true
 [dependencies]
 weldsuite-i18n = { workspace = true }
 weldsuite-ports = { workspace = true }
+flate2 = { workspace = true }
 jiff = { workspace = true }
 minijinja = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 url = { workspace = true }
+
+[build-dependencies]
+flate2 = { workspace = true }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt"] }

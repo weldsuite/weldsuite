@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Zobrazte, stiahnite a zaplaťte svoju faktúru alebo prijmite cenovú ponuku.",
+  "home": {
+    "title": "Faktúry a cenové ponuky",
+    "body": "Otvorte odkaz v e-maile, ktorý ste dostali, a zobrazte faktúru alebo cenovú ponuku, stiahnite ju a zaplaťte alebo prijmite online."
+  },
+  "invalid": {
+    "title": "Tento odkaz už nie je platný",
+    "body": "Tento odkaz už nie je platný. Požiadajte odosielateľa o nový."
+  },
+  "error": {
+    "title": "Niečo sa pokazilo",
+    "body": "Túto stránku sa nepodarilo načítať. Skontrolujte pripojenie a skúste to znova.",
+    "retry": "Skúsiť znova"
+  },
+  "kind": {
+    "invoice": "Faktúra",
+    "quote": "Citát"
+  },
+  "from": "Od",
+  "billTo": "Odberateľ",
+  "quoteFor": "Pripravené pre",
+  "issueDate": "Dátum vystavenia",
+  "dueDate": "Dátum splatnosti",
+  "validUntil": "Platné do",
+  "lines": {
+    "caption": "Riadky",
+    "description": "Popis",
+    "quantity": "Mn.",
+    "unitPrice": "Jednotková cena",
+    "vat": "DPH",
+    "total": "Spolu"
+  },
+  "totals": {
+    "subtotal": "Medzisúčet",
+    "vatAt": "DPH {rate} %",
+    "total": "Spolu",
+    "paid": "Zaplatené",
+    "balanceDue": "Zostáva uhradiť"
+  },
+  "notes": "Poznámky",
+  "paymentTerms": "Platobné podmienky",
+  "details": {
+    "title": "Platba bankovým prevodom",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Referencia",
+    "vatNumber": "IČ DPH",
+    "registrationNumber": "Obchodný register",
+    "email": "E-mail",
+    "phone": "Telefón"
+  },
+  "status": {
+    "paid": {
+      "title": "Zaplatené",
+      "body": "Táto faktúra bola zaplatená. Ďakujeme."
+    },
+    "partiallyPaid": {
+      "title": "Čiastočne zaplatené",
+      "body": "Zostáva uhradiť {balance}."
+    },
+    "overdue": {
+      "title": "Po splatnosti",
+      "body": "Táto faktúra bola splatná {date}. Zaplaťte ju, prosím, čo najskôr."
+    },
+    "cancelled": {
+      "title": "Zrušené",
+      "body": "Tento doklad bol zrušený. Nie je čo platiť."
+    },
+    "pending": {
+      "title": "Platba čaká",
+      "body": "Vaša platba sa spracúva. Môže to chvíľu trvať."
+    },
+    "accepted": {
+      "title": "Prijaté",
+      "body": "Táto cenová ponuka bola prijatá."
+    },
+    "declined": {
+      "title": "Zamietnuté",
+      "body": "Táto cenová ponuka bola odmietnutá."
+    },
+    "expired": {
+      "title": "Platnosť vypršala",
+      "body": "Táto cenová ponuka bola platná do {date} a už ju nemožno prijať.",
+      "bodyWithoutDate": "Platnosť tejto cenovej ponuky vypršala a už ju nemožno prijať."
+    }
+  },
+  "actions": {
+    "downloadPdf": "Stiahnuť PDF",
+    "payNow": "Zaplatiť teraz {amount}",
+    "paying": "Otvára sa platobná stránka",
+    "printPage": "Tlačiť"
+  },
+  "pay": {
+    "methods": "Zaplaťte online cez iDEAL, Bancontact, kartou alebo iným spôsobom.",
+    "conflict": "Na tomto doklade už nezostáva nič na zaplatenie. Znova načítajte stránku, aby ste videli jeho aktuálny stav.",
+    "unavailable": "Online platba teraz nie je k dispozícii. Môžete zaplatiť bankovým prevodom podľa údajov nižšie.",
+    "rateLimited": "Príliš veľa pokusov. Počkajte minútu a skúste to znova.",
+    "notFound": "Tento odkaz už nie je platný. Požiadajte odosielateľa o nový.",
+    "generic": "Platbu sa nepodarilo spustiť. Skúste to, prosím, znova."
+  },
+  "accept": {
+    "title": "Prijať túto cenovú ponuku",
+    "intro": "Zadajte svoje meno a e-mailovú adresu, aby ste prijali túto cenovú ponuku.",
+    "name": "Celé meno",
+    "email": "E-mailová adresa",
+    "emailHint": "Formát: you@example.com",
+    "agree": "Prijímam túto cenovú ponuku a jej podmienky",
+    "submit": "Prijať ponuku",
+    "submitting": "Prijíma sa",
+    "nameRequired": "Zadajte celé meno.",
+    "emailInvalid": "Zadajte e-mailovú adresu vo formáte you@example.com.",
+    "agreeRequired": "Začiarknutím políčka prijmete cenovú ponuku.",
+    "errorPrefix": "Chyba",
+    "conflict": "Túto cenovú ponuku už nemožno prijať. Znova načítajte stránku, aby ste videli jej aktuálny stav.",
+    "rateLimited": "Príliš veľa pokusov. Počkajte minútu a skúste to znova.",
+    "notFound": "Tento odkaz už nie je platný. Požiadajte odosielateľa o nový.",
+    "generic": "Vašu odpoveď sa nepodarilo uložiť. Skúste to, prosím, znova.",
+    "doneTitle": "Ponuka prijatá",
+    "doneBody": "Prijal(a) {name} dňa {when}.",
+    "thanks": "Ďakujeme. Odosielateľ bol informovaný."
+  },
+  "return": {
+    "title": "Platba",
+    "received": {
+      "title": "Platba prijatá",
+      "body": "Ďakujeme. Vaša platba bola prijatá."
+    },
+    "pending": {
+      "title": "Platba čaká",
+      "body": "Vaša platba zatiaľ nebola potvrdená. Môže to chvíľu trvať: skontrolujte to znova o minútu."
+    },
+    "notCompleted": {
+      "title": "Platba nebola dokončená",
+      "body": "Platba nebola dokončená a nič vám nebolo strhnuté. Môžete to skúsiť znova."
+    },
+    "tryAgain": "Skúsiť znova",
+    "refresh": "Skontrolovať znova",
+    "back": "Späť na doklad"
+  }
+}

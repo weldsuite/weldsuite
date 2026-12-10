@@ -1,16 +1,16 @@
 /// <reference types="vite/client" />
 import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router'
 import { getPageData } from '@/lib/page-data'
-import { dictionaries } from '@/lib/i18n'
+import { english } from '@/lib/i18n'
 import { MessageScreen } from '@/components/message-screen'
 import appCss from '@/styles.css?url'
 
 export const Route = createRootRoute({
   loader: () => getPageData(),
-  // The language and disclosure version don't change while the page is open.
+  // The first-paint language, its text and the disclosure version don't change while the page is open.
   staleTime: Infinity,
   head: ({ loaderData }) => {
-    const t = dictionaries[loaderData?.locale ?? 'en']
+    const t = loaderData?.t ?? english
     return {
       meta: [
         { charSet: 'utf-8' },
@@ -44,6 +44,6 @@ function RootDocument({ children }: Readonly<{ children: React.ReactNode }>) {
 }
 
 function NotFound() {
-  const t = dictionaries[Route.useLoaderData().locale]
+  const { t } = Route.useLoaderData()
   return <MessageScreen title={t.home.title} body={t.home.body} footer={t.poweredBy} />
 }

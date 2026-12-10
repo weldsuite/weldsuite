@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Tekintse meg, töltse le és fizesse ki számláját, vagy fogadja el árajánlatát.",
+  "home": {
+    "title": "Számlák és árajánlatok",
+    "body": "Nyissa meg a kapott e-mailben található hivatkozást, hogy megtekintse számláját vagy árajánlatát, letöltse, és online kifizesse vagy elfogadja."
+  },
+  "invalid": {
+    "title": "Ez a hivatkozás már nem érvényes",
+    "body": "Ez a hivatkozás már nem érvényes. Kérjen újat a feladótól."
+  },
+  "error": {
+    "title": "Valami elromlott",
+    "body": "Az oldalt nem sikerült betölteni. Ellenőrizze a kapcsolatot, és próbálja újra.",
+    "retry": "Újra"
+  },
+  "kind": {
+    "invoice": "Számla",
+    "quote": "Idézet"
+  },
+  "from": "Ettől",
+  "billTo": "Számlázás ennek",
+  "quoteFor": "Címzett",
+  "issueDate": "Kiállítás dátuma",
+  "dueDate": "Esedékesség",
+  "validUntil": "Érvényes eddig",
+  "lines": {
+    "caption": "Sorok",
+    "description": "Leírás",
+    "quantity": "Menny.",
+    "unitPrice": "Egységár",
+    "vat": "ÁFA",
+    "total": "Összesen"
+  },
+  "totals": {
+    "subtotal": "Részösszeg",
+    "vatAt": "ÁFA {rate}%",
+    "total": "Összesen",
+    "paid": "Kifizetett",
+    "balanceDue": "Fennmaradó összeg"
+  },
+  "notes": "Megjegyzések",
+  "paymentTerms": "Fizetési feltételek",
+  "details": {
+    "title": "Fizetés banki átutalással",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Hivatkozás",
+    "vatNumber": "Adószám",
+    "registrationNumber": "Cégbíróság",
+    "email": "E-mail",
+    "phone": "Telefon"
+  },
+  "status": {
+    "paid": {
+      "title": "Kifizetett",
+      "body": "Ez a számla ki van fizetve. Köszönjük."
+    },
+    "partiallyPaid": {
+      "title": "Részben fizetve",
+      "body": "Fennálló egyenleg: {balance}."
+    },
+    "overdue": {
+      "title": "Lejárt",
+      "body": "A számla fizetési határideje {date} volt. Kérjük, mielőbb fizesse ki."
+    },
+    "cancelled": {
+      "title": "Törölve",
+      "body": "Ezt a dokumentumot érvénytelenítették. Nincs mit fizetni."
+    },
+    "pending": {
+      "title": "Fizetés függőben",
+      "body": "Fizetése feldolgozás alatt van. Ez eltarthat egy ideig."
+    },
+    "accepted": {
+      "title": "Elfogadva",
+      "body": "Ezt az árajánlatot elfogadták."
+    },
+    "declined": {
+      "title": "Elutasítva",
+      "body": "Ezt az árajánlatot elutasították."
+    },
+    "expired": {
+      "title": "Lejárt",
+      "body": "Ez az árajánlat {date} napjáig volt érvényes, és már nem fogadható el.",
+      "bodyWithoutDate": "Ez az árajánlat lejárt, és már nem fogadható el."
+    }
+  },
+  "actions": {
+    "downloadPdf": "PDF letöltése",
+    "payNow": "Fizetés most: {amount}",
+    "paying": "Fizetési oldal megnyitása",
+    "printPage": "Nyomtatás"
+  },
+  "pay": {
+    "methods": "Fizessen online iDEAL, Bancontact, bankkártya vagy más fizetési mód használatával.",
+    "conflict": "Ezen a dokumentumon nincs több fizetendő összeg. Töltse be újra az oldalt a legfrissebb állapot megtekintéséhez.",
+    "unavailable": "Az online fizetés jelenleg nem érhető el. Banki átutalással fizethet az alábbi adatok alapján.",
+    "rateLimited": "Túl sok próbálkozás. Várjon egy percet, és próbálja újra.",
+    "notFound": "Ez a hivatkozás már nem érvényes. Kérjen újat a feladótól.",
+    "generic": "Nem sikerült elindítani a fizetést. Kérjük, próbálja újra."
+  },
+  "accept": {
+    "title": "Az árajánlat elfogadása",
+    "intro": "Adja meg nevét és e-mail-címét az árajánlat elfogadásához.",
+    "name": "Teljes név",
+    "email": "E-mail-cím",
+    "emailHint": "Formátum: you@example.com",
+    "agree": "Elfogadom ezt az árajánlatot és feltételeit",
+    "submit": "Árajánlat elfogadása",
+    "submitting": "Elfogadás folyamatban",
+    "nameRequired": "Adja meg teljes nevét.",
+    "emailInvalid": "Adjon meg egy e-mail-címet you@example.com formátumban.",
+    "agreeRequired": "Jelölje be a négyzetet az árajánlat elfogadásához.",
+    "errorPrefix": "Hiba",
+    "conflict": "Ez az árajánlat már nem fogadható el. Töltse be újra az oldalt a legfrissebb állapot megtekintéséhez.",
+    "rateLimited": "Túl sok próbálkozás. Várjon egy percet, és próbálja újra.",
+    "notFound": "Ez a hivatkozás már nem érvényes. Kérjen újat a feladótól.",
+    "generic": "Nem sikerült menteni a válaszát. Kérjük, próbálja újra.",
+    "doneTitle": "Árajánlat elfogadva",
+    "doneBody": "Elfogadta: {name}, {when}.",
+    "thanks": "Köszönjük. A feladót értesítettük."
+  },
+  "return": {
+    "title": "Kifizetés",
+    "received": {
+      "title": "Fizetés beérkezett",
+      "body": "Köszönjük. Fizetése beérkezett."
+    },
+    "pending": {
+      "title": "Fizetés függőben",
+      "body": "Fizetése még nincs megerősítve. Ez eltarthat egy ideig: nézzen vissza egy perc múlva."
+    },
+    "notCompleted": {
+      "title": "A fizetés nem fejeződött be",
+      "body": "A fizetés nem fejeződött be, és semmilyen terhelés nem történt. Próbálja újra."
+    },
+    "tryAgain": "Újra",
+    "refresh": "Újraellenőrzés",
+    "back": "Vissza a dokumentumhoz"
+  }
+}

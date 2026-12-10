@@ -1,0 +1,895 @@
+{
+  "aiProvider": {
+    "body": "{who} hat {provider} als KI-Anbieter für {workspace} aktiviert. Funktionen, die ihn nutzen, senden ihre Inhalte an {provider}, das sie außerhalb der EU verarbeitet.",
+    "enabledBy": "Aktiviert von",
+    "greeting": "Hallo {name},",
+    "greetingNoName": "Hallo,",
+    "heading": "{provider} wurde für KI aktiviert",
+    "keyOwn": "Der eigene Schlüssel des Arbeitsbereichs",
+    "keySource": "Bezahlt mit",
+    "keyWeldsuite": "Das Konto von WeldSuite, abgerechnet als KI-Credits",
+    "kicker": "KI-Einstellungen",
+    "note": "Sie erhalten diese E-Mail, weil Ihnen der Arbeitsbereich gehört. Sie können den Anbieter in den KI-Einstellungen wieder ausschalten.",
+    "open": "KI-Einstellungen öffnen",
+    "outsideEu": "Außerhalb der EU",
+    "preview": "{provider} verarbeitet Daten außerhalb der EU.",
+    "provider": "Anbieter",
+    "region": "Region",
+    "subject": "{provider} wurde für KI in „{workspace}“ aktiviert"
+  },
+  "appAccess": {
+    "company": "Unternehmen",
+    "consent": "Einwilligungsregeln",
+    "consentValue": "{countries}: Eine frühere Einwilligung gilt auch für Geschäftsadressen",
+    "contact": "Kontakt",
+    "countries": "Länder",
+    "email": "E-Mail",
+    "kicker": "Neue Zugriffsanfrage für {app}",
+    "listSource": "Listenquelle",
+    "listSourceDetails": "Details zur Liste",
+    "listSources": {
+      "bought_list": "Gekaufte Liste",
+      "other": "Sonstiges",
+      "own_customers": "Eigene Kunden",
+      "own_research": "Eigene Recherche"
+    },
+    "preview": "{company} hat Zugriff auf {app} angefragt.",
+    "review": "Anfrage prüfen",
+    "subject": "Zugriffsanfrage: {app} für {workspace}",
+    "terms": "Version der Nutzungsbedingungen",
+    "useCase": "Anwendungsfall",
+    "volume": "Versand pro Tag",
+    "website": "Website",
+    "workspace": "Arbeitsbereich",
+    "workspaceId": "Arbeitsbereichs-ID"
+  },
+  "auth": {
+    "passwordReset": {
+      "body": "Wir haben eine Anfrage erhalten, das Passwort für {email} zurückzusetzen.",
+      "expires": "Der Link und der Code laufen in {minutes} Minuten ab.",
+      "footer": "Wenn Sie dies nicht angefordert haben, können Sie diese E-Mail ignorieren. Ihr Passwort bleibt unverändert.",
+      "heading": "Wählen Sie ein neues Passwort",
+      "kicker": "Passwort zurücksetzen",
+      "preview": "Wählen Sie ein neues Passwort für {email}.",
+      "reset": "Passwort zurücksetzen",
+      "subject": "Ihr WeldSuite-Passwort zurücksetzen",
+      "useCode": "Oder geben Sie diesen Code auf dem Zurücksetzungsbildschirm ein:"
+    },
+    "signInCode": {
+      "body": "Geben Sie diesen Code ein, um die Anmeldung abzuschließen:",
+      "expires": "Der Code läuft in {minutes} Minuten ab.",
+      "footer": "Wenn Sie nicht versucht haben, sich anzumelden, könnte jemand Ihr Passwort kennen. Ändern Sie es so bald wie möglich.",
+      "heading": "Bei WeldSuite anmelden",
+      "kicker": "Ihr Anmeldecode",
+      "preview": "Ihr Anmeldecode lautet {code}.",
+      "subject": "Ihr WeldSuite-Anmeldecode: {code}"
+    },
+    "verifyEmail": {
+      "body": "Bestätigen Sie diese Adresse, um die Einrichtung Ihres Kontos abzuschließen.",
+      "confirm": "E-Mail-Adresse bestätigen",
+      "expires": "Der Link und der Code laufen in {minutes} Minuten ab.",
+      "footer": "Wenn Sie kein WeldSuite-Konto erstellt haben, können Sie diese E-Mail ignorieren.",
+      "heading": "Willkommen bei WeldSuite",
+      "kicker": "Bestätigen Sie Ihre E-Mail-Adresse",
+      "preview": "Ihr Bestätigungscode lautet {code}.",
+      "subject": "Bestätigen Sie Ihre E-Mail-Adresse für WeldSuite",
+      "useCode": "Oder geben Sie diesen Code auf dem Anmeldebildschirm ein:"
+    }
+  },
+  "billingDunning": {
+    "amount": "Fälliger Betrag",
+    "ended": {
+      "body": "Eine Zahlung über {amount} für den Tarif {plan} von {workspace} blieb offen, daher wechselte der Arbeitsbereich in den Tarif Free. Ihre Daten bleiben erhalten. Wählen Sie erneut einen Tarif, um Ihre Plätze und Funktionen zurückzuerhalten.",
+      "button": "Tarif auswählen",
+      "heading": "Ihr Tarif ist beendet",
+      "note": "Sie erhalten diese E-Mail, weil Sie die Abrechnung für den Arbeitsbereich verwalten.",
+      "preview": "Der Tarif {plan} ist beendet, weil eine Zahlung offen geblieben ist.",
+      "subject": "„{workspace}“ ist jetzt im Tarif Free"
+    },
+    "endsOn": "Tarif endet am",
+    "failed": {
+      "body": "Wir konnten {amount} für den Tarif {plan} von {workspace} nicht abbuchen. Ihr Tarif bleibt bis {date} aktiv. Zahlen Sie bis dahin, um ihn zu behalten.",
+      "button": "Jetzt bezahlen",
+      "heading": "Ihre Zahlung ist nicht durchgegangen",
+      "note": "Mit der Zahlung wird das Zahlungsmittel auch für die nächsten Verlängerungen gespeichert. Sie erhalten diese E-Mail, weil Sie die Abrechnung für den Arbeitsbereich verwalten.",
+      "preview": "Zahlen Sie {amount} bis {date}, um {plan} zu behalten.",
+      "subject": "Zahlung für „{workspace}“ fehlgeschlagen"
+    },
+    "failedNoMethod": {
+      "body": "Der Tarif {plan} von {workspace} wurde verlängert, aber es ist kein Zahlungsmittel hinterlegt, um {amount} abzubuchen. Ihr Tarif bleibt bis {date} aktiv. Fügen Sie bis dahin ein Zahlungsmittel hinzu, um ihn zu behalten.",
+      "button": "Bezahlen und Zahlungsmittel hinzufügen",
+      "heading": "Ihr Tarif benötigt ein Zahlungsmittel",
+      "note": "Wenn Sie den offenen Betrag bezahlen, wird Ihr Zahlungsmittel für die nächsten Verlängerungen gespeichert. Sie erhalten diese E-Mail, weil Sie die Abrechnung für den Arbeitsbereich verwalten.",
+      "preview": "Fügen Sie bis {date} ein Zahlungsmittel hinzu, um {plan} zu behalten.",
+      "subject": "Zahlungsmittel für „{workspace}“ hinzufügen"
+    },
+    "kicker": "Abrechnung",
+    "plan": "Tarif",
+    "reminder": {
+      "body": "Der Tarif {plan} von {workspace} hat noch {amount} offen. Wird er nicht bis {date} bezahlt, wechselt der Arbeitsbereich in den Tarif Free.",
+      "button": "Jetzt bezahlen",
+      "heading": "Ihre Zahlung ist noch offen",
+      "note": "Sie erhalten diese E-Mail, weil Sie die Abrechnung für den Arbeitsbereich verwalten.",
+      "preview": "Zahlen Sie {amount} bis {date}, um {plan} zu behalten.",
+      "subject": "Erinnerung: Eine Zahlung ist für „{workspace}“ offen"
+    },
+    "reminderNoMethod": {
+      "body": "Der Tarif {plan} von {workspace} hat noch {amount} offen, weil kein Zahlungsmittel hinterlegt ist. Wird er nicht bis {date} bezahlt, wechselt der Arbeitsbereich in den Tarif Free.",
+      "button": "Bezahlen und Zahlungsmittel hinzufügen",
+      "heading": "Ihr Tarif benötigt noch ein Zahlungsmittel",
+      "note": "Wenn Sie den offenen Betrag bezahlen, wird Ihr Zahlungsmittel für die nächsten Verlängerungen gespeichert. Sie erhalten diese E-Mail, weil Sie die Abrechnung für den Arbeitsbereich verwalten.",
+      "preview": "Fügen Sie bis {date} ein Zahlungsmittel hinzu, um {plan} zu behalten.",
+      "subject": "Erinnerung: „{workspace}“ benötigt noch ein Zahlungsmittel"
+    },
+    "renewsOn": "Verlängert sich am",
+    "upcoming": {
+      "body": "Der Tarif {plan} von {workspace} verlängert sich am {date}, aber es ist kein Zahlungsmittel hinterlegt, mit dem er abgebucht werden kann. Fügen Sie bis {date} ein Zahlungsmittel hinzu, um {plan} zu behalten.",
+      "button": "Zahlungsmittel hinzufügen",
+      "heading": "Zahlungsmittel bis {date} hinzufügen",
+      "note": "Kann die Verlängerung nicht abgebucht werden, bleibt Ihr Tarif für eine kurze Schonfrist aktiv und wechselt danach in den Tarif Free. Sie erhalten diese E-Mail, weil Sie die Abrechnung für den Arbeitsbereich verwalten.",
+      "preview": "Fügen Sie bis {date} ein Zahlungsmittel hinzu, um {plan} zu behalten.",
+      "subject": "Zahlungsmittel für „{workspace}“ bis {date} hinzufügen"
+    },
+    "workspace": "Arbeitsbereich"
+  },
+  "billingInvoice": {
+    "amount": "Gesamt",
+    "amountInclVat": "Gesamt inkl. USt.",
+    "body": "Vielen Dank für Ihre Zahlung. Die Rechnung für {workspace} ist fertig und bereits bezahlt, es ist nichts mehr offen.",
+    "button": "Abrechnung öffnen",
+    "date": "Rechnungsdatum",
+    "heading": "Rechnung {number}",
+    "kicker": "Abrechnung",
+    "note": "Die Rechnung öffnen oder drucken Sie unter Verlauf in Einstellungen › Abrechnung. Sie erhalten diese E-Mail, weil Sie die Abrechnung für den Arbeitsbereich verwalten.",
+    "number": "Rechnungsnummer",
+    "preview": "Rechnung {number} ist bezahlt: {amount}",
+    "reverseNote": "Die Umsatzsteuer wird im Reverse-Charge-Verfahren erhoben: Sie weisen sie in Ihrer eigenen Umsatzsteuererklärung aus (Artikel 196 der EU-Mehrwertsteuerrichtlinie).",
+    "subject": "Ihre WeldSuite-Rechnung {number} für „{workspace}“",
+    "vat": "USt",
+    "vatCharged": "{amount} ({rate}%)",
+    "vatOutside": "Keine, außerhalb der EU",
+    "vatReverse": "Reverse-Charge",
+    "workspace": "Arbeitsbereich"
+  },
+  "billingUsage": {
+    "button": "Nutzung anzeigen",
+    "full": {
+      "heading": "Monatliches Kontingent aufgebraucht",
+      "preview": "Alle {allowance} {meter} dieses Monats sind aufgebraucht.",
+      "spends": "{workspace} hat alle {allowance} {meter} aufgebraucht, die der Tarif in diesem Monat enthält. Bis das Kontingent am {date} wieder beginnt, kostet weitere Nutzung Credits, und sie wird gestoppt, wenn die Credits aufgebraucht sind.",
+      "stops": "{workspace} hat alle {allowance} {meter} aufgebraucht, die der Tarif in diesem Monat enthält, daher wird diese Nutzung gestoppt, bis das Kontingent am {date} wieder beginnt. Upgraden Sie den Tarif, um vorher weiterzumachen.",
+      "subject": "„{workspace}“ hat in diesem Monat alle seine {meter} genutzt"
+    },
+    "kicker": "Nutzung",
+    "meters": {
+      "campaign_emails": "Kampagnen-E-Mails",
+      "emails": "E-Mails",
+      "form_responses": "Formularantworten",
+      "sign_requests": "Signaturanfragen",
+      "workflow_runs": "Workflow-Ausführungen"
+    },
+    "near": {
+      "heading": "Monatliches Kontingent fast aufgebraucht",
+      "preview": "{used} von {allowance} {meter} in diesem Monat genutzt.",
+      "spends": "{workspace} hat in diesem Monat {used} der {allowance} {meter} genutzt, die der Tarif enthält. Über das Kontingent hinaus kostet die Nutzung Credits, bis es am {date} wieder beginnt.",
+      "stops": "{workspace} hat in diesem Monat {used} der {allowance} {meter} genutzt, die der Tarif enthält. Ist das Kontingent aufgebraucht, wird diese Nutzung gestoppt, bis es am {date} wieder beginnt, sofern Sie den Tarif nicht upgraden.",
+      "subject": "„{workspace}“ hat in diesem Monat 80 % seiner {meter} genutzt"
+    },
+    "note": "Sie erhalten diese E-Mail, weil Sie die Abrechnung für den Arbeitsbereich verwalten.",
+    "resetsOn": "Das Kontingent beginnt wieder am",
+    "used": "In diesem Monat genutzt",
+    "usedOf": "{used} von {allowance} {meter}",
+    "workspace": "Arbeitsbereich"
+  },
+  "billingWallet": {
+    "autoTopUpFailed": {
+      "body": "Wir konnten die automatische Aufladung von {credits} Credits für {workspace} nicht über das Zahlungsmittel abbuchen, daher ist die automatische Aufladung jetzt ausgeschaltet.",
+      "button": "Abrechnung öffnen",
+      "heading": "Automatische Aufladung fehlgeschlagen",
+      "note": "Prüfen Sie das Zahlungsmittel auf der Abrechnungsseite und schalten Sie die automatische Aufladung dann wieder ein. Sie erhalten diese E-Mail, weil Sie die Abrechnung für den Arbeitsbereich verwalten.",
+      "preview": "Die automatische Aufladung ist aus, bis Sie sie wieder einschalten.",
+      "subject": "Automatische Aufladung für „{workspace}“ fehlgeschlagen"
+    },
+    "credits": "Haben",
+    "empty": {
+      "body": "{workspace} hat alle seine Credits aufgebraucht. KI, Anrufe und andere Nutzung, die Credits kostet, werden gestoppt, bis Sie mehr kaufen.",
+      "button": "Credits kaufen",
+      "heading": "Keine Credits mehr",
+      "note": "Die automatische Aufladung kann Credits für Sie kaufen, wenn das Guthaben niedrig ist. Sie erhalten diese E-Mail, weil Sie die Abrechnung für den Arbeitsbereich verwalten.",
+      "preview": "Nutzung, die Credits kostet, wird gestoppt, bis Sie mehr kaufen.",
+      "subject": "„{workspace}“ hat keine Credits mehr"
+    },
+    "kicker": "Haben",
+    "numbersCredits": "Benötigte Credits",
+    "numbersRenewOn": "Telefonnummern werden erneuert am",
+    "numbersRenewal": {
+      "body": "Die Telefonnummern von {workspace} werden am {date} für insgesamt {credits} Credits erneuert, und die gekauften Credits reichen dafür nicht aus. Eine Nummer, die nicht erneuert werden kann, wird pausiert: Sie nimmt keine Anrufe an und tätigt keine, bis die Credits vorhanden sind.",
+      "button": "Credits kaufen",
+      "heading": "Ihre Telefonnummern benötigen Credits für die Erneuerung",
+      "note": "Fügen Sie bis {date} Credits hinzu, damit Ihre Nummern weiterlaufen. Sie erhalten diese E-Mail, weil Sie die Abrechnung für den Arbeitsbereich verwalten.",
+      "preview": "Ihre Telefonnummern werden am {date} erneuert und benötigen {credits} Credits.",
+      "subject": "Credits hinzufügen, um die Telefonnummern von „{workspace}“ zu behalten"
+    },
+    "planUsed": {
+      "body": "{workspace} hat alle Credits aufgebraucht, die der Tarif für diesen Zeitraum enthält. Bis sie am {date} erneuert werden, wird die Nutzung aus den Credits bezahlt, die Sie gekauft haben.",
+      "button": "Credits anzeigen",
+      "heading": "Ihre Tarif-Credits sind aufgebraucht",
+      "note": "Wenn auch die gekauften Credits aufgebraucht sind, wird Nutzung, die Credits kostet, gestoppt. Sie erhalten diese E-Mail, weil Sie die Abrechnung für den Arbeitsbereich verwalten.",
+      "preview": "Die Nutzung wird bis {date} aus gekauften Credits bezahlt.",
+      "subject": "Die Tarif-Credits von „{workspace}“ sind aufgebraucht"
+    },
+    "renewsOn": "Tarif-Credits werden erneuert am",
+    "workspace": "Arbeitsbereich"
+  },
+  "booking": {
+    "date": "Datum",
+    "host": "Gastgeber",
+    "intro": {
+      "cancelled": "Hallo {name}, Ihr Meeting mit {host} wurde abgesagt.",
+      "confirmed": "Hallo {name}, Ihr Meeting mit {host} ist bestätigt. Die Einladung ist angehängt, damit Sie sie in Ihren Kalender übernehmen können.",
+      "guest": "{booker} hat Sie als Gast zu einem Meeting mit {host} hinzugefügt. Die Einladung ist angehängt.",
+      "rescheduled": "Hallo {name}, Ihr Meeting mit {host} wurde auf einen neuen Termin verschoben. Die aktualisierte Einladung ist angehängt."
+    },
+    "joinVideoCall": "Videoanruf beitreten",
+    "kicker": {
+      "cancelled": "Termin abgesagt",
+      "confirmed": "Termin bestätigt",
+      "guest": "Sie sind eingeladen",
+      "rescheduled": "Termin neu geplant"
+    },
+    "location": "Standort",
+    "manage": {
+      "cancel": "absagen",
+      "cancelled": "War das ein Fehler, oder möchten Sie erneut buchen? Antworten Sie auf diese E-Mail, um {host} zu erreichen.",
+      "guest": "Fragen? Antworten Sie auf diese E-Mail, um {host} zu erreichen.",
+      "reschedule": "neu planen",
+      "withLinks": "Möchten Sie etwas ändern? Sie können diese Buchung {reschedule} oder {cancel}, oder auf diese E-Mail antworten, um {host} zu erreichen.",
+      "withoutLinks": "Möchten Sie etwas ändern? Antworten Sie auf diese E-Mail, um {host} zu erreichen."
+    },
+    "messageFrom": "Eine Notiz von {host}",
+    "phone": "Telefon",
+    "preview": {
+      "cancelled": "Ihr Meeting mit {host} am {date} wurde abgesagt.",
+      "confirmed": "Ihr Meeting mit {host} ist für den {date} bestätigt.",
+      "guest": "{booker} hat Sie am {date} zu einem Meeting mit {host} hinzugefügt.",
+      "rescheduled": "Ihr Meeting mit {host} wurde auf {date} verschoben."
+    },
+    "subject": {
+      "cancelled": "Termin abgesagt: {page} am {date}",
+      "confirmed": "Termin bestätigt: {page} am {date}",
+      "guest": "Einladung: {page} am {date}",
+      "rescheduled": "Termin neu geplant: {page} am {date}"
+    },
+    "time": "Zeit",
+    "videoCall": "Videoanruf"
+  },
+  "calendar": {
+    "footer": "Wenn Sie diese Einladung nicht erwartet haben, können Sie diese E-Mail ignorieren.",
+    "intro": {
+      "cancel": "{organizer} hat einen Termin abgesagt.",
+      "invite": "{organizer} hat Sie zu einem Termin eingeladen.",
+      "removed": "{organizer} hat Sie aus einem Termin entfernt.",
+      "reschedule": "{organizer} hat einen Termin auf einen neuen Zeitpunkt verschoben.",
+      "restored": "{organizer} hat einen abgesagten Termin wieder aufgenommen.",
+      "update": "{organizer} hat einen Termin aktualisiert."
+    },
+    "joinVideo": "Videomeeting beitreten",
+    "joinWeldMeet": "WeldMeet-Meeting beitreten",
+    "preview": {
+      "cancel": "{organizer} hat {title} abgesagt",
+      "invite": "{organizer} hat Sie zu {title} eingeladen",
+      "removed": "{organizer} hat Sie aus {title} entfernt",
+      "reschedule": "{organizer} hat {title} auf einen neuen Termin verschoben",
+      "restored": "{organizer} hat {title} wieder aufgenommen",
+      "update": "{organizer} hat {title} aktualisiert"
+    },
+    "subject": {
+      "cancel": "Abgesagt: {title}",
+      "invite": "Einladung: {title}",
+      "removed": "Sie wurden aus {title} entfernt",
+      "reschedule": "Neu geplant: {title}",
+      "restored": "Wieder dabei: {title}",
+      "update": "Aktualisiert: {title}"
+    },
+    "viewInCalendar": "In WeldCalendar ansehen",
+    "when": "Wann",
+    "where": "Wo"
+  },
+  "commerce": {
+    "approvalDecided": {
+      "bodyApproved": "Ihre Bestellung {order} bei {shop} über {currency} {total} wurde genehmigt.",
+      "bodyRejected": "Ihre Bestellung {order} bei {shop} über {currency} {total} wurde abgelehnt. Sie wird nicht bearbeitet.",
+      "comment": "Kommentar",
+      "decidedBy": "Entschieden von {name}.",
+      "footer": "Diese Nachricht wurde im Namen von {shop} gesendet.",
+      "heading": "Bestellung {order}",
+      "kickerApproved": "Bestellung freigegeben",
+      "kickerRejected": "Bestellung abgelehnt",
+      "pay": "Jetzt bezahlen",
+      "previewApproved": "Ihre Bestellung {order} über {currency} {total} wurde genehmigt.",
+      "previewRejected": "Ihre Bestellung {order} über {currency} {total} wurde abgelehnt.",
+      "subjectApproved": "Bestellung {order} wurde genehmigt",
+      "subjectRejected": "Bestellung {order} wurde abgelehnt"
+    },
+    "approvalRequested": {
+      "body": "{requester} hat Bestellung {order} bei {shop} über {currency} {total} aufgegeben. Sie benötigt Ihre Genehmigung.",
+      "bodyCompany": "{requester} von {company} hat Bestellung {order} bei {shop} über {currency} {total} aufgegeben. Sie benötigt Ihre Genehmigung.",
+      "footer": "Sie erhalten dies, weil Sie Bestellungen bei {shop} genehmigen können.",
+      "heading": "Bestellung {order}",
+      "kicker": "Genehmigung erforderlich",
+      "open": "Bestellung prüfen",
+      "preview": "{requester} hat Bestellung {order} über {currency} {total} aufgegeben.",
+      "reasons": {
+        "buyer_limit": "Der Gesamtbetrag liegt über dem Bestelllimit dieses Einkäufers.",
+        "company_threshold": "Der Gesamtbetrag liegt über der Genehmigungsschwelle Ihres Unternehmens."
+      },
+      "subject": "Bestellung {order} benötigt Ihre Genehmigung"
+    },
+    "buyerInvitation": {
+      "body": "{company} hat Ihnen Zugriff gegeben, für das Unternehmen bei {shop} als {role} zu bestellen.",
+      "footer": "Diese Nachricht wurde im Namen von {shop} gesendet. Wenn Sie sie nicht erwartet haben, können Sie diese E-Mail ignorieren.",
+      "kicker": "{inviter} hat Ihnen Zugriff gegeben",
+      "kickerNoInviter": "Ihnen wurde Zugriff gewährt",
+      "open": "Shop öffnen",
+      "preview": "{company} hat Ihnen Zugriff gegeben, um bei {shop} zu bestellen.",
+      "roles": {
+        "admin": "ein Administrator",
+        "approver": "ein Genehmigender",
+        "buyer": "ein Einkäufer"
+      },
+      "signIn": "Sie melden sich mit Ihrer E-Mail-Adresse an. Wir senden jedes Mal einen Code, daher brauchen Sie kein Passwort.",
+      "subject": "{company} hat Ihnen Zugriff gegeben, um bei {shop} zu bestellen"
+    },
+    "orderConfirmation": {
+      "amount": "{currency} {amount}",
+      "awaitingApproval": "Diese Bestellung wartet auf die Genehmigung einer Kollegin oder eines Kollegen in Ihrem Unternehmen. Wir bearbeiten sie, sobald sie genehmigt ist.",
+      "body": "Wir haben Ihre Bestellung bei {shop} erhalten. Dies haben Sie bestellt.",
+      "footer": "Diese Nachricht wurde im Namen von {shop} gesendet.",
+      "heading": "Bestellung {order}",
+      "kicker": "Bestellbestätigung",
+      "line": "{quantity} × {name}",
+      "onInvoice": "Sie erhalten eine Rechnung für diese Bestellung.",
+      "preview": "Wir haben Ihre Bestellung {order} erhalten.",
+      "shipping": "Versand",
+      "subject": "Ihre Bestellung {order} bei {shop}",
+      "subtotal": "Zwischensumme",
+      "tax": "Steuer",
+      "total": "Gesamt",
+      "view": "Bestellung ansehen"
+    }
+  },
+  "dates": {
+    "allDay": "{date} (ganztägig)",
+    "months": [
+      "Januar",
+      "Februar",
+      "März",
+      "April",
+      "Mai",
+      "Juni",
+      "Juli",
+      "August",
+      "September",
+      "Oktober",
+      "November",
+      "Dezember"
+    ]
+  },
+  "deletion": {
+    "cancelled": {
+      "body": "Die geplante Löschung von {workspace} wurde abgebrochen. Der Arbeitsbereich ist wieder aktiv.",
+      "kicker": "Löschung abgebrochen",
+      "preview": "Die Löschung von {workspace} wurde abgebrochen.",
+      "subject": "Ihr WeldSuite-Arbeitsbereich „{workspace}“ ist wieder aktiv"
+    },
+    "scheduled": {
+      "body": "{workspace} wurde gesperrt und wird am {date} endgültig gelöscht. Der Zugriff ist während der Sperre deaktiviert.",
+      "contact": "Wenn Sie glauben, dass dies ein Fehler ist, wenden Sie sich vor diesem Datum an den WeldSuite-Support. Danach werden der Arbeitsbereich und alle seine Daten endgültig entfernt.",
+      "kicker": "Arbeitsbereich gesperrt",
+      "preview": "{workspace} wird am {date} gelöscht.",
+      "reason": "Grund",
+      "subject": "Ihr WeldSuite-Arbeitsbereich „{workspace}“ ist zur Löschung vorgemerkt"
+    }
+  },
+  "deskReport": {
+    "agentResolved": "{count} gelöst",
+    "agents": "Top-Agenten",
+    "backlog": "Aktueller Rückstand",
+    "backlogOpen": "Öffnen",
+    "backlogUnassigned": "Nicht zugewiesen",
+    "backlogWaiting": "Wartet im Team",
+    "csatShort": "CSAT",
+    "csvAttached": "Die Zahlen sind als CSV-Datei angehängt.",
+    "footer": "{name} hat diesen Bericht im Zeitplan „{schedule}“ in WeldDesk eingerichtet. Um ihn zu stoppen, schalten Sie den Zeitplan unter Berichte aus.",
+    "footerNoName": "Dieser Bericht wird durch den Zeitplan „{schedule}“ in WeldDesk gesendet. Um ihn zu stoppen, schalten Sie den Zeitplan unter Berichte aus.",
+    "introOverview": "Wie das Team im Zeitraum im Vergleich zum Zeitraum davor abgeschnitten hat.",
+    "introSaved": "Die neuesten Zahlen dieses Berichts.",
+    "kicker": "WeldDesk-Bericht · {period}",
+    "kpi": {
+      "created": "Neue Tickets",
+      "csat": "CSAT",
+      "firstResponseMedian": "Erste Antwort (Median)",
+      "resolutionMedian": "Lösung (Median)",
+      "resolved": "Gelöst",
+      "slaCompliance": "SLA-Einhaltung"
+    },
+    "newValue": "neu",
+    "noChange": "keine Änderung",
+    "noData": "{title}: keine Daten.",
+    "noValue": "Keine Daten",
+    "open": "Bericht öffnen",
+    "overview": "Überblick",
+    "periodRange": "{start} bis {end}",
+    "points": "Pkt.",
+    "preview": "{report}, {period}.",
+    "subject": "WeldDesk-Bericht: {report} ({period})",
+    "units": {
+      "day": "T.",
+      "hour": "Std.",
+      "minute": "Min.",
+      "second": "s"
+    }
+  },
+  "digest": {
+    "footer": "Sie erhalten diese E-Mail als Mitglied von {workspace}.",
+    "heading": "Ihre Aufgaben",
+    "intro": "Hallo {name}, hier ist, was ansteht.",
+    "kicker": "Tägliche Übersicht · {date}",
+    "manage": "Einstellungen der Übersicht",
+    "overdue": "Überfällig",
+    "personal": "Persönlich",
+    "preview": "{overdue} überfällig, {today} heute fällig, {week} diese Woche fällig.",
+    "subject": {
+      "overdue": "Ihre Aufgaben: {count} überfällig",
+      "upcoming": "Ihre Aufgaben für heute: {count}"
+    },
+    "today": "Heute fällig",
+    "viewAll": "Alle Aufgaben ansehen",
+    "week": "Fällig diese Woche"
+  },
+  "enterprise": {
+    "contact": "Kontakt",
+    "email": "E-Mail",
+    "kicker": "Neue Enterprise-Anfrage",
+    "org": "Clerk-Organisation",
+    "plan": "Aktueller Tarif",
+    "replyHint": "Antworten Sie auf diese E-Mail, um {contact} direkt zu antworten.",
+    "source": "Quelle",
+    "subject": "Anfrage für Enterprise: {company} ({size})",
+    "teamSize": "Teamgröße",
+    "useCase": "Anwendungsfall",
+    "user": "Clerk-Benutzer",
+    "workspace": "Arbeitsbereich"
+  },
+  "forms": {
+    "code": {
+      "body": "Geben Sie diesen Code im Formular ein:",
+      "expires": "Der Code läuft in {minutes} Minuten ab.",
+      "footer": "Wenn Sie diesen Code nicht angefordert haben, können Sie diese E-Mail ignorieren.",
+      "kicker": "Ihr Code zum Öffnen des Formulars",
+      "preview": "Ihr Code lautet {code}.",
+      "subject": "Ihr Code zum Öffnen von „{title}“: {code}"
+    },
+    "digest": {
+      "anonymous": "Anonym",
+      "button": "Alle Antworten ansehen",
+      "footer": "Sie erhalten diese tägliche Übersicht von {workspace}, weil Sie dieses Formular verfolgen.",
+      "intro": "{count} neue Antworten sind seit der letzten Übersicht eingegangen.",
+      "kicker": "Tägliche Übersicht",
+      "latest": "Neueste Antworten",
+      "more": "Und {count} weitere.",
+      "preview": "{count} neue Antworten auf „{title}“ seit der letzten Übersicht.",
+      "subject": "{count} neue Antworten auf „{title}“"
+    },
+    "invite": {
+      "button": "Formular öffnen",
+      "closes": "Das Formular schließt am {date}.",
+      "footer": "Dieser Link ist persönlich. Bitte leiten Sie ihn nicht weiter.",
+      "kicker": "{sender} hat Sie eingeladen, ein Formular auszufüllen",
+      "messageFrom": "Eine Nachricht von {sender}",
+      "preview": "{title}: Ihr persönlicher Link steht darin.",
+      "reminderKicker": "Eine Erinnerung von {sender}: Sie haben noch nicht geantwortet",
+      "reminderPreview": "Sie haben „{title}“ noch nicht ausgefüllt.",
+      "reminderSubject": "Erinnerung: „{title}“",
+      "subject": "{sender} hat Sie eingeladen, „{title}“ auszufüllen"
+    },
+    "quota": {
+      "bodyFull": "Ihre Formulare zeigen neuen Besuchern „nimmt im Moment keine Antworten an“. Personen, die bereits ein Formular ausfüllen, können es weiterhin absenden.",
+      "bodyNear": "Formulare nehmen Antworten an, bis das Limit erreicht ist.",
+      "button": "Tarife ansehen",
+      "footer": "Sie erhalten dies, weil Sie Administrator des Arbeitsbereichs sind.",
+      "headingFull": "Sie haben alle Ihre monatlichen Antworten aufgebraucht",
+      "headingNear": "Sie haben {percent} % Ihrer monatlichen Antworten genutzt",
+      "kicker": "Nutzung von WeldForms",
+      "previewFull": "Alle {limit} Antworten für diesen Monat sind aufgebraucht ({used}).",
+      "previewNear": "{used} von {limit} Antworten in diesem Monat genutzt.",
+      "resets": "Die Zählung beginnt am {date} wieder.",
+      "subjectFull": "{workspace} hat das monatliche Limit für Formularantworten erreicht",
+      "subjectNear": "{workspace} hat 80 % seiner monatlichen Formularantworten genutzt",
+      "usage": "{used} von {limit} abgeschlossenen Antworten in diesem Monat."
+    },
+    "receipt": {
+      "body": "Hier ist eine Kopie Ihrer Antworten.",
+      "footer": "Sie erhalten diese Kopie, weil Sie diese Adresse im Formular bestätigt haben.",
+      "kicker": "Danke für Ihre Antwort",
+      "preview": "Eine Kopie dessen, was Sie in „{title}“ gesendet haben.",
+      "reference": "Antwort Nr. {number}",
+      "subject": "Ihre Antworten auf „{title}“"
+    },
+    "response": {
+      "button": "Antwort öffnen",
+      "footer": "Sie erhalten dies, weil Sie dieses Formular verfolgen. Ändern Sie es in den Benachrichtigungseinstellungen des Formulars.",
+      "kicker": "Neue Antwort",
+      "kickerFrom": "Neue Antwort von {respondent}",
+      "linkOnly": "Dieses Formular hat private Felder, daher stehen die Antworten nicht in dieser E-Mail. Öffnen Sie die Antwort, um sie zu lesen.",
+      "preview": "Jemand hat „{title}“ beantwortet.",
+      "subject": "Neue Antwort auf „{title}“"
+    }
+  },
+  "hrBank": {
+    "byHr": "Die Bankverbindung, auf die {employer} Ihr Gehalt überweist, wurde am {when} von der Personalabteilung geändert.",
+    "byYou": "Sie haben die Bankverbindung, auf die {employer} Ihr Gehalt überweist, am {when} geändert.",
+    "greeting": "Hallo {name},",
+    "greetingNoName": "Hallo,",
+    "heading": "Ihre Bankverbindung wurde geändert",
+    "kicker": "Lohnaufwand",
+    "notYou": "Wenn Sie das nicht erwartet haben, informieren Sie die Personalabteilung sofort, noch vor dem nächsten Lauf der Gehaltsabrechnung.",
+    "preview": "Das Konto, auf das Ihr Gehalt überwiesen wird, wurde geändert.",
+    "privacy": "Aus Datenschutzgründen wird die Kontonummer nie per E-Mail versendet.",
+    "subject": "Ihre Bankverbindung für die Lohnabrechnung wurde geändert"
+  },
+  "hrPayslip": {
+    "body": "Ihre Gehaltsabrechnung von {employer} für die Zahlung am {date} ist bereit. Sie können sie in Mein HR lesen und herunterladen.",
+    "greeting": "Hallo {name},",
+    "greetingNoName": "Hallo,",
+    "heading": "Ihre Gehaltsabrechnung ist bereit",
+    "kicker": "Gehaltsabrechnung",
+    "open": "Meine Gehaltsabrechnung öffnen",
+    "preview": "Eine neue Gehaltsabrechnung von {employer} steht zum Lesen bereit.",
+    "privacy": "Aus Datenschutzgründen werden Zahlungsdetails nie per E-Mail versendet.",
+    "subject": "Ihre Gehaltsabrechnung von {employer} ist bereit"
+  },
+  "layout": {
+    "linkFallback": "Oder öffnen Sie diesen Link:",
+    "sentVia": "Gesendet über {product}"
+  },
+  "meet": {
+    "footer": "Wenn Sie diese Einladung nicht erwartet haben, können Sie diese E-Mail ignorieren.",
+    "intro": "{organizer} hat Sie zu einem Videomeeting eingeladen.",
+    "join": "Meeting beitreten",
+    "noAccount": "Kein Konto nötig. Der Link öffnet das Meeting in Ihrem Browser.",
+    "subject": "{organizer} hat Sie zu {title} eingeladen",
+    "when": "Wann"
+  },
+  "notifications": {
+    "footer": "Sie erhalten diese E-Mail, weil E-Mail-Benachrichtigungen aktiviert sind.",
+    "manage": "Benachrichtigungseinstellungen",
+    "open": "In WeldSuite öffnen"
+  },
+  "outboundAlert": {
+    "domains": "Empfänger-Domains",
+    "kicker": "Warnung zu ausgehender E-Mail",
+    "preview": "{summary}",
+    "recipients": "Erstkontakt-Empfänger heute",
+    "review": "In der Admin-Konsole öffnen",
+    "riskScore": "Risikobewertung",
+    "severities": {
+      "info": "Info",
+      "urgent": "Dringend",
+      "warning": "Warnung"
+    },
+    "severity": "Schweregrad",
+    "sources": "Versendet über",
+    "state": "Versandstatus",
+    "subject": "[{severity}] Ausgehende E-Mail: {trigger} in {workspace}",
+    "templateSubject": "Betreff der Vorlage",
+    "trigger": "Auslöser",
+    "triggers": {
+      "bounce_rate": "Hohe Bounce-Rate",
+      "cold_outreach_template": "Vorlage für Kaltakquise",
+      "complaints": "Spam-Beschwerden",
+      "phishing": "Phishing oder Betrug",
+      "platform_budget": "Versandbudget der Plattform",
+      "risk_score": "Hohe Risikobewertung",
+      "staff_review": "Prüfung durch Mitarbeiter"
+    },
+    "verdict": "KI-Urteil",
+    "workspace": "Arbeitsbereich",
+    "workspaceId": "Arbeitsbereichs-ID"
+  },
+  "panel": {
+    "alert": {
+      "bodyFired": "{metric} war {value} für {period}: {condition}.",
+      "bodyResolved": "{metric} war {value} für {period}, nicht mehr {condition}.",
+      "bodyTest": "Dies ist ein Test. Wenn der Alarm ausgelöst wird, kommt seine Nachricht hier so an wie diese.",
+      "button": "Alarm öffnen",
+      "checked": "Geprüft",
+      "condition": "Bedingung",
+      "conditionAbove": "über {value}",
+      "conditionAnomaly": "außerhalb des erwarteten Bereichs",
+      "conditionAny": "um {percent} % oder mehr verändert gegenüber dem Zeitraum davor",
+      "conditionBelow": "unter {value}",
+      "conditionDecrease": "um {percent} % oder mehr gesunken gegenüber dem Zeitraum davor",
+      "conditionIncrease": "um {percent} % oder mehr gestiegen gegenüber dem Zeitraum davor",
+      "footer": "Sie erhalten dies, weil Sie Empfänger dieses WeldPanel-Alarms sind.",
+      "headingFired": "{alert} wird ausgelöst",
+      "headingResolved": "{alert} ist wieder normal",
+      "headingTest": "Testnachricht für {alert}",
+      "intervals": {
+        "daily": "Jeden Tag",
+        "hourly": "Jede Stunde",
+        "weekly": "Jede Woche"
+      },
+      "kicker": "WeldPanel-Alarm · {project}",
+      "limit": "Grenzwert",
+      "metric": "Kennzahl",
+      "noData": "keine Daten",
+      "period": "Zeitraum",
+      "preview": "{metric}: {value}",
+      "sensitivity": {
+        "high": "hohe Empfindlichkeit",
+        "low": "niedrige Empfindlichkeit",
+        "medium": "mittlere Empfindlichkeit"
+      },
+      "subjectFired": "Alarm: {alert}",
+      "subjectResolved": "Behoben: {alert}",
+      "subjectTest": "Test: {alert}",
+      "value": "Wert",
+      "weekOf": "Woche vom {date}"
+    },
+    "exportFailing": {
+      "body": "Die letzten {count} Schreibversuche nach {bucket} sind fehlgeschlagen. WeldPanel versucht es weiter; nichts wird übersprungen, daher holt der Export nach, sobald das Ziel wieder Dateien annimmt.",
+      "button": "Exporte öffnen",
+      "error": "Letzter Fehler",
+      "footer": "Sie erhalten dies, weil Sie diesen Export eingerichtet haben.",
+      "heading": "Der Export {name} schlägt fehl",
+      "kicker": "WeldPanel-Export · {project}",
+      "subject": "WeldPanel-Export {name} schlägt fehl"
+    },
+    "reportDigest": {
+      "button": "In WeldPanel öffnen",
+      "failed": "Dieser Bericht konnte nicht ausgeführt werden.",
+      "footer": "Sie erhalten dies, weil Sie Empfänger des Berichts nach Zeitplan {name} sind.",
+      "introDashboard": "Die neuesten Zahlen aus diesem Dashboard.",
+      "introReport": "Die neuesten Zahlen aus diesem Bericht.",
+      "kicker": "WeldPanel-Bericht nach Zeitplan · {project}",
+      "labels": {
+        "bounceRate": "Absprungrate",
+        "breakdown": "Top-Werte",
+        "cohortSize": "Personen im ersten Zeitraum",
+        "conversion": "Konversion",
+        "pageviews": "Seitenaufrufe",
+        "period": "Zeitraum {n}",
+        "periods": "Bindung nach Zeitraum",
+        "retained": "Nach einem Zeitraum gehalten",
+        "steps": "Schritte",
+        "topPages": "Top-Seiten",
+        "visitors": "Besucher",
+        "visits": "Besuche"
+      },
+      "more": "{count} weitere Berichte auf dem Dashboard.",
+      "newValue": "neu",
+      "noChange": "keine Änderung",
+      "noData": "Keine Daten in diesem Zeitraum.",
+      "openToSee": "Öffnen Sie den Bericht in WeldPanel, um ihn zu sehen.",
+      "preview": "Die neuesten Zahlen aus {target}.",
+      "previous": "Vorheriger Zeitraum {value}",
+      "subject": "{name}: {target}"
+    },
+    "usage": {
+      "amount": "{used} von {allowance}",
+      "bodyEventsBlocked": "Ihr Credit-Guthaben reicht nicht für den nächsten Nutzungsblock, und die Ereignisse liegen mehr als 10 % über dem Kontingent. Daher werden neue Ereignisse und Aufnahmen verworfen, bis zum nächsten Monat, einer Aufladung oder einem Tarif-Upgrade. Verworfene Ereignisse können nicht wiederhergestellt werden.",
+      "bodyFull": "Nutzung über dem Kontingent wird jetzt in Blöcken aus Ihrem Credit-Guthaben bezahlt, damit das Tracking weiterläuft.",
+      "bodyNear": "Nutzung über dem Kontingent wird in Blöcken aus Ihrem Credit-Guthaben bezahlt, damit das Tracking weiterläuft.",
+      "bodyReplayBlocked": "Ihr Credit-Guthaben reicht nicht für den nächsten Nutzungsblock, daher werden keine neuen Aufnahmen gemacht. Ereignisse werden weiterhin gezählt. Laden Sie Ihre Credits auf oder upgraden Sie Ihren Tarif, um fortzufahren.",
+      "button": "Nutzung anzeigen",
+      "events": "Ereignisse",
+      "footer": "Sie erhalten dies, weil Sie Eigentümer des Arbeitsbereichs sind.",
+      "headingEventsBlocked": "Neue Ereignisse werden verworfen",
+      "headingFull": "Sie haben Ihr monatliches Kontingent aufgebraucht",
+      "headingNear": "Sie haben 80 % Ihres monatlichen Kontingents genutzt",
+      "headingReplayBlocked": "Neue Aufnahmen wurden gestoppt",
+      "kicker": "Nutzung von WeldPanel",
+      "previewBlocked": "Ihr Credit-Guthaben reicht für keine weitere WeldPanel-Nutzung.",
+      "previewFull": "Das Kontingent für diesen Monat ist aufgebraucht: {events} Ereignisse und {recordings} Aufnahmen.",
+      "previewNear": "In diesem Monat genutzt: {events} Ereignisse und {recordings} Aufnahmen.",
+      "recordings": "Aufnahmen",
+      "resets": "Die Zählung beginnt am {date} wieder.",
+      "subjectEventsBlocked": "WeldPanel verwirft Ereignisse für {workspace}",
+      "subjectFull": "{workspace} hat sein WeldPanel-Kontingent für diesen Monat genutzt",
+      "subjectNear": "{workspace} hat 80 % seines WeldPanel-Kontingents genutzt",
+      "subjectReplayBlocked": "WeldPanel hat die Aufzeichnung von Sitzungen für {workspace} gestoppt"
+    }
+  },
+  "partner": {
+    "dunning": {
+      "alreadyPaid": "Wenn Sie bereits bezahlt haben, müssen Sie nichts tun: Der Status wird aktualisiert, sobald die Zahlung eingeht.",
+      "amount": "Betrag",
+      "dueDate": "Fälligkeitsdatum",
+      "finalWarning": {
+        "body": "Ihre WeldSuite-Abrechnung für {period} ({amount}) ist noch immer unbezahlt. Am {readOnlyDate} wird jeder von Ihnen verwaltete Arbeitsbereich schreibgeschützt: Mitglieder können sich weiterhin anmelden sowie ihre Daten ansehen und exportieren, aber nichts mehr ändern.",
+        "kicker": "Letzte Warnung",
+        "preview": "Bezahlen Sie die Abrechnung für {period} vor dem {readOnlyDate}.",
+        "subject": "Letzte Warnung: Ihre Arbeitsbereiche werden am {readOnlyDate} schreibgeschützt"
+      },
+      "openPortal": "Partnerportal öffnen",
+      "overdue": "Überfällig",
+      "overdueDays": "{days} Tage",
+      "pastDue": {
+        "body": "Ihre WeldSuite-Abrechnung für {period} ({amount}) war am {dueDate} fällig. Bleibt sie unbezahlt, werden die von Ihnen verwalteten Arbeitsbereiche am {readOnlyDate} schreibgeschützt.",
+        "kicker": "Zahlung überfällig",
+        "preview": "Ihre WeldSuite-Abrechnung für {period} ist überfällig.",
+        "subject": "Zahlung überfällig: WeldSuite-Abrechnung für {period}"
+      },
+      "payInvoice": "Rechnung bezahlen",
+      "readOnlyDate": "Schreibgeschützt ab",
+      "statement": "Kontoauszug",
+      "suspended": {
+        "body": "Ihre WeldSuite-Abrechnung für {period} ({amount}) ist seit {days} Tagen überfällig, daher ist jeder von Ihnen verwaltete Arbeitsbereich jetzt schreibgeschützt. Mitglieder können sich weiterhin anmelden sowie ihre Daten ansehen und exportieren. Es wird nichts gelöscht, und sobald die Abrechnung bezahlt ist, wird die Einschränkung automatisch aufgehoben.",
+        "kicker": "Arbeitsbereiche schreibgeschützt",
+        "preview": "Die von Ihnen verwalteten Arbeitsbereiche bleiben schreibgeschützt, bis die Abrechnung bezahlt ist.",
+        "subject": "Ihre Arbeitsbereiche sind schreibgeschützt: WeldSuite-Abrechnung für {period} unbezahlt"
+      }
+    },
+    "invitation": {
+      "body": "Sie wurden im WeldSuite-Partnerportal als {role} zu {partner} hinzugefügt. Melden Sie sich mit dieser E-Mail-Adresse an, um Arbeitsbereiche, Lizenzen und Abrechnungen zu verwalten.",
+      "footer": "Diese Einladung wurde an {email} gesendet.",
+      "kicker": "Einladung zum Partnerportal",
+      "open": "Partnerportal öffnen",
+      "preview": "Verwalten Sie Arbeitsbereiche und Lizenzen von {partner} in WeldSuite.",
+      "roles": {
+        "admin": "Administrator",
+        "billing": "Abrechnung",
+        "owner": "Eigentümer",
+        "viewer": "Betrachter"
+      },
+      "subject": "Sie wurden zum Partnerportal von {partner} eingeladen"
+    }
+  },
+  "portal": {
+    "expiresCode": "Der Code läuft in {minutes} Minuten ab.",
+    "expiresLink": "Der Link und der Code laufen in {minutes} Minuten ab.",
+    "footer": "Wenn Sie nicht versucht haben, sich anzumelden, können Sie diese E-Mail ignorieren.",
+    "kickerCode": "Ihr Anmeldecode",
+    "kickerLink": "Anmelden",
+    "preview": "Ihr Anmeldecode lautet {code}.",
+    "signIn": "Anmelden",
+    "subject": {
+      "code": "Ihr Anmeldecode für {portal}: {code}",
+      "link": "Bei {portal} anmelden"
+    },
+    "useCode": "Geben Sie diesen Code zur Anmeldung ein:",
+    "useLink": "Oder geben Sie diesen Code ein:"
+  },
+  "portalInvite": {
+    "body": "Im Projektportal von {workspace} können Sie den Fortschritt dieses Projekts verfolgen, seine Statusberichte lesen und das genehmigen, was Ihre Entscheidung braucht.",
+    "footer": "Diese Einladung wurde im Namen von {workspace} gesendet. Wenn Sie sie nicht erwartet haben, können Sie diese E-Mail ignorieren.",
+    "greeting": "Hallo {name},",
+    "greetingNoName": "Hallo,",
+    "kicker": "{inviter} hat Sie eingeladen, einem Projekt zu folgen",
+    "kickerNoInviter": "Sie wurden eingeladen, einem Projekt zu folgen",
+    "open": "Projektportal öffnen",
+    "preview": "{inviter} hat Sie eingeladen, {project} zu folgen.",
+    "previewNoInviter": "Sie wurden eingeladen, {project} zu folgen.",
+    "signIn": "Sie benötigen kein Passwort. Öffnen Sie das Portal und geben Sie diese E-Mail-Adresse ein: Wir senden Ihnen einen Einmalcode zur Anmeldung.",
+    "subject": "Sie wurden eingeladen, {project} zu folgen"
+  },
+  "reachApproved": {
+    "body": "Wir haben {workspace} für WeldReach genehmigt. Öffnen Sie es, um Ihre Absenderdaten, ein Zahlungsmittel für Postfächer und Ihre erste Domain hinzuzufügen.",
+    "greeting": "Hallo {name},",
+    "greetingNoName": "Hallo,",
+    "heading": "WeldReach ist bereit",
+    "kicker": "Zugriff genehmigt",
+    "limits": "Zum Start können Sie bis zu {domains} Domains und {mailboxes} Postfächer verbinden und bis zu {sends} E-Mails pro Tag versenden. Fragen Sie uns, wenn Sie mehr benötigen.",
+    "open": "WeldReach öffnen",
+    "preview": "Ihr Zugriff auf WeldReach wurde genehmigt.",
+    "subject": "WeldReach ist für {workspace} bereit",
+    "terms": "Der Versand unterliegt weiterhin den Nutzungsbedingungen, die Sie akzeptiert haben: nur Geschäftsadressen, Ihre Identität und eine Abmeldemöglichkeit in jeder E-Mail, und Abmeldungen werden dauerhaft beachtet. WeldSuite kann den Versand pausieren, wenn Beschwerden oder Bounces zu hoch werden."
+  },
+  "reachRejected": {
+    "again": "Wenn sich Ihre Situation ändert, können Sie im App Store erneut Zugriff anfragen. Bei Fragen wenden Sie sich an den WeldSuite-Support.",
+    "body": "Wir haben die WeldReach-Zugriffsanfrage für {workspace} geprüft und konnten sie derzeit nicht genehmigen.",
+    "greeting": "Hallo {name},",
+    "greetingNoName": "Hallo,",
+    "heading": "Wir konnten Ihre Anfrage nicht genehmigen",
+    "kicker": "Zugriffsanfrage",
+    "open": "App Store öffnen",
+    "preview": "Wir konnten Ihre WeldReach-Zugriffsanfrage nicht genehmigen.",
+    "reason": "Grund",
+    "subject": "Ihre WeldReach-Zugriffsanfrage für {workspace}"
+  },
+  "sign": {
+    "code": {
+      "body": "Geben Sie diesen Code auf der Signaturseite ein:",
+      "expires": "Der Code läuft in {minutes} Minuten ab.",
+      "footer": "Wenn Sie soeben keinen Signaturlink geöffnet haben, können Sie diese E-Mail ignorieren.",
+      "kicker": "Ihr Code zum Öffnen des Dokuments",
+      "preview": "Ihr Code lautet {code}.",
+      "subject": "Ihr Code zum Öffnen von „{title}“: {code}"
+    },
+    "completed": {
+      "attached": "Das signierte Dokument ist angehängt, zusammen mit einem Abschlusszertifikat, das festhält, wer wann signiert hat.",
+      "button": "Signiertes PDF herunterladen",
+      "download": "Laden Sie das signierte Dokument mit seinem Abschlusszertifikat herunter:",
+      "footer": "Bewahren Sie diese E-Mail oder das PDF als Ihre Kopie des signierten Dokuments auf.",
+      "kicker": "Alle haben signiert",
+      "open": "Anfrage öffnen",
+      "preview": "Alle haben „{title}“ signiert.",
+      "signers": "Signiert von",
+      "subject": "„{title}“ ist signiert"
+    },
+    "declined": {
+      "body": "Die Anfrage ist geschlossen; niemand kann sie mehr signieren. Sie können eine neue Anfrage senden, sobald Sie die Angelegenheit geklärt haben.",
+      "kicker": "{name} hat die Signatur abgelehnt",
+      "open": "Anfrage öffnen",
+      "preview": "{name} hat die Signatur abgelehnt.",
+      "reason": "Ihr Grund",
+      "subject": "{name} hat die Signatur von „{title}“ abgelehnt"
+    },
+    "expired": {
+      "body": "Nicht alle haben vor dem Ablaufdatum signiert, daher ist die Anfrage geschlossen und ihre Links funktionieren nicht mehr. Senden Sie eine neue Anfrage, wenn Sie die Signaturen noch benötigen.",
+      "kicker": "Ihre Signaturanfrage ist abgelaufen",
+      "open": "Anfrage öffnen",
+      "preview": "Nicht alle haben „{title}“ rechtzeitig signiert.",
+      "subject": "„{title}“ ist abgelaufen, bevor alle signiert haben",
+      "unsigned": "Nicht signiert von"
+    },
+    "request": {
+      "button": "Prüfen und signieren",
+      "expires": "Signieren Sie bis {date}. Danach funktioniert der Link nicht mehr.",
+      "footer": "Der Link in dieser E-Mail ist persönlich. Leiten Sie ihn nicht weiter: Wer ihn hat, kann das Dokument in Ihrem Namen öffnen und signieren.",
+      "kicker": "{sender} hat Ihnen ein Dokument zur Signatur gesendet",
+      "messageFrom": "Nachricht von {sender}",
+      "preview": "„{title}“ prüfen und signieren.",
+      "reminderKicker": "Erinnerung: {sender} wartet auf Ihre Signatur",
+      "reminderPreview": "Eine Erinnerung, „{title}“ zu prüfen und zu signieren.",
+      "reminderSubject": "Erinnerung: {sender} wartet darauf, dass Sie „{title}“ signieren",
+      "subject": "{sender} hat Ihnen „{title}“ zur Signatur gesendet"
+    },
+    "voided": {
+      "body": "Sie müssen sie nicht mehr signieren, und der Signaturlink funktioniert nicht mehr.",
+      "kicker": "{sender} hat diese Signaturanfrage storniert",
+      "preview": "{sender} hat diese Signaturanfrage storniert.",
+      "reason": "Ihr Grund",
+      "subject": "„{title}“ wurde storniert"
+    }
+  },
+  "statusReport": {
+    "footer": "Sie erhalten diese E-Mail, weil Sie {project} folgen.",
+    "intro": "Hallo {name}, hier ist der neueste Statusbericht.",
+    "introNoName": "Hier ist der neueste Statusbericht.",
+    "kicker": "Statusbericht · {period}",
+    "preview": "{project}: {status}. Statusbericht für {period}.",
+    "publishedBy": "Veröffentlicht von {name}.",
+    "status": {
+      "amber": "Gefährdet",
+      "green": "Im Plan",
+      "red": "Abweichend"
+    },
+    "statusLabel": "Gesamtstatus",
+    "subject": "Statusbericht: {project}, {period} ({status})",
+    "view": "Den vollständigen Bericht ansehen"
+  },
+  "task": {
+    "due": "Fällig",
+    "intro": "{assigner} hat Ihnen eine Aufgabe zugewiesen.",
+    "priorities": {
+      "high": "Hoch",
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "urgent": "Dringend"
+    },
+    "priority": "Priorität",
+    "project": "Projekt",
+    "subject": "{assigner} hat Ihnen zugewiesen: {title}",
+    "view": "Aufgabe ansehen"
+  },
+  "workspaceInvite": {
+    "accept": "Einladung annehmen",
+    "body": "Sie wurden als {role} zu {workspace} in WeldSuite eingeladen. Nehmen Sie die Einladung an, um loszulegen.",
+    "footer": "Diese Einladung wurde an {email} gesendet. Wenn Sie sie nicht erwartet haben, können Sie diese E-Mail ignorieren.",
+    "intro": "{inviter} hat Sie eingeladen beizutreten",
+    "preview": "{workspace} in WeldSuite beitreten.",
+    "subject": "{inviter} hat Sie zu {workspace} in WeldSuite eingeladen"
+  }
+}

@@ -1,0 +1,895 @@
+{
+  "aiProvider": {
+    "body": "{who} virkjaði {provider} sem gervigreindarveitu fyrir {workspace}. Eiginleikar sem stilltir eru á að nota hana senda efni sitt til {provider}, sem vinnur það utan ESB.",
+    "enabledBy": "Virkjað af",
+    "greeting": "Hæ {name},",
+    "greetingNoName": "Hæ,",
+    "heading": "{provider} var virkjað fyrir gervigreind",
+    "keyOwn": "Eigin lykill vinnusvæðisins",
+    "keySource": "Greitt með",
+    "keyWeldsuite": "Reikningi WeldSuite, gjaldfært sem gervigreindarinneign",
+    "kicker": "Stillingar gervigreindar",
+    "note": "Þú færð þennan tölvupóst vegna þess að þú átt vinnusvæðið. Þú getur slökkt aftur á veitunni í stillingum gervigreindar.",
+    "open": "Opna stillingar gervigreindar",
+    "outsideEu": "Utan ESB",
+    "preview": "{provider} vinnur gögn utan ESB.",
+    "provider": "Veita",
+    "region": "Svæði",
+    "subject": "{provider} var virkjað fyrir gervigreind í „{workspace}“"
+  },
+  "appAccess": {
+    "company": "Fyrirtæki",
+    "consent": "Samþykkisreglur",
+    "consentValue": "{countries}: fyrra samþykki gildir einnig um fyrirtækjanetföng",
+    "contact": "Tengiliður",
+    "countries": "Lönd",
+    "email": "Netfang",
+    "kicker": "Ný aðgangsbeiðni fyrir {app}",
+    "listSource": "Uppruni lista",
+    "listSourceDetails": "Upplýsingar um lista",
+    "listSources": {
+      "bought_list": "Keyptur listi",
+      "other": "Annað",
+      "own_customers": "Eigin viðskiptavinir",
+      "own_research": "Eigin rannsókn"
+    },
+    "preview": "{company} bað um aðgang að {app}.",
+    "review": "Fara yfir beiðni",
+    "subject": "Aðgangsbeiðni: {app} fyrir {workspace}",
+    "terms": "Útgáfa skilmála",
+    "useCase": "Notkunartilvik",
+    "volume": "Sendingar á dag",
+    "website": "Vefsvæði",
+    "workspace": "Vinnusvæði",
+    "workspaceId": "Auðkenni vinnusvæðis"
+  },
+  "auth": {
+    "passwordReset": {
+      "body": "Við fengum beiðni um að endurstilla lykilorðið fyrir {email}.",
+      "expires": "Tengillinn og kóðinn renna út eftir {minutes} mínútur.",
+      "footer": "Ef þú baðst ekki um þetta geturðu hunsað þennan tölvupóst. Lykilorðið þitt helst óbreytt.",
+      "heading": "Veldu nýtt lykilorð",
+      "kicker": "Endurstilling lykilorðs",
+      "preview": "Veldu nýtt lykilorð fyrir {email}.",
+      "reset": "Endurstilla lykilorð",
+      "subject": "Endurstilltu WeldSuite-lykilorðið þitt",
+      "useCode": "Eða sláðu inn þennan kóða á endurstillingarskjánum:"
+    },
+    "signInCode": {
+      "body": "Sláðu inn þennan kóða til að ljúka innskráningu:",
+      "expires": "Kóðinn rennur út eftir {minutes} mínútur.",
+      "footer": "Ef þú reyndir ekki að skrá þig inn gæti einhver þekkt lykilorðið þitt. Breyttu því sem fyrst.",
+      "heading": "Skrá inn í WeldSuite",
+      "kicker": "Innskráningarkóði þinn",
+      "preview": "Innskráningarkóði þinn er {code}.",
+      "subject": "Innskráningarkóði þinn í WeldSuite: {code}"
+    },
+    "verifyEmail": {
+      "body": "Staðfestu þetta netfang til að ljúka uppsetningu reikningsins.",
+      "confirm": "Staðfesta netfang",
+      "expires": "Tengillinn og kóðinn renna út eftir {minutes} mínútur.",
+      "footer": "Ef þú bjóst ekki til WeldSuite-reikning geturðu hunsað þennan tölvupóst.",
+      "heading": "Velkomin í WeldSuite",
+      "kicker": "Staðfestu netfangið þitt",
+      "preview": "Staðfestingarkóði þinn er {code}.",
+      "subject": "Staðfestu netfangið þitt fyrir WeldSuite",
+      "useCode": "Eða sláðu inn þennan kóða á innskráningarskjánum:"
+    }
+  },
+  "billingDunning": {
+    "amount": "Upphæð til greiðslu",
+    "ended": {
+      "body": "Greiðsla að upphæð {amount} fyrir áskriftarleiðina {plan} hjá {workspace} var áfram útistandandi, því færðist vinnusvæðið á ókeypis áskriftarleiðina. Gögnin þín eru varðveitt. Veldu áskriftarleið aftur til að fá notendaleyfin þín og eiginleika til baka.",
+      "button": "Veldu áskriftarleið",
+      "heading": "Áskriftarleiðinni þinni lauk",
+      "note": "Þú færð þennan tölvupóst vegna þess að þú stjórnar reikningagerð vinnusvæðisins.",
+      "preview": "Áskriftarleiðinni {plan} lauk þar sem greiðsla var áfram útistandandi.",
+      "subject": "„{workspace}“ er nú á ókeypis áskriftarleiðinni"
+    },
+    "endsOn": "Áskriftarleið lýkur",
+    "failed": {
+      "body": "Við gátum ekki innheimt {amount} fyrir áskriftarleiðina {plan} hjá {workspace}. Áskriftarleiðin þín virkar áfram til {date}. Greiddu fyrir þann tíma til að halda henni.",
+      "button": "Greiða núna",
+      "heading": "Greiðslan þín fór ekki í gegn",
+      "note": "Greiðsla vistar einnig greiðslumátann fyrir næstu endurnýjanir. Þú færð þennan tölvupóst vegna þess að þú stjórnar reikningagerð vinnusvæðisins.",
+      "preview": "Greiddu {amount} fyrir {date} til að halda {plan}.",
+      "subject": "Greiðsla mistókst fyrir „{workspace}“"
+    },
+    "failedNoMethod": {
+      "body": "Áskriftarleiðin {plan} hjá {workspace} var endurnýjuð, en enginn greiðslumáti er skráður til að innheimta {amount}. Áskriftarleiðin þín virkar áfram til {date}. Bættu við greiðslumáta fyrir þann tíma til að halda henni.",
+      "button": "Greiða og bæta við greiðslumáta",
+      "heading": "Áskriftarleiðin þín þarf greiðslumáta",
+      "note": "Greiðsla útistandandi upphæðar vistar greiðslumátann þinn fyrir næstu endurnýjanir. Þú færð þennan tölvupóst vegna þess að þú stjórnar reikningagerð vinnusvæðisins.",
+      "preview": "Bættu við greiðslumáta fyrir {date} til að halda {plan}.",
+      "subject": "Bættu við greiðslumáta fyrir „{workspace}“"
+    },
+    "kicker": "Reikningagerð",
+    "plan": "Áskriftarleið",
+    "reminder": {
+      "body": "Áskriftarleiðin {plan} hjá {workspace} er enn með {amount} útistandandi. Ef hún er ekki greidd fyrir {date} fer vinnusvæðið á ókeypis áskriftarleiðina.",
+      "button": "Greiða núna",
+      "heading": "Greiðslan þín er enn útistandandi",
+      "note": "Þú færð þennan tölvupóst vegna þess að þú stjórnar reikningagerð vinnusvæðisins.",
+      "preview": "Greiddu {amount} fyrir {date} til að halda {plan}.",
+      "subject": "Áminning: greiðsla er útistandandi fyrir „{workspace}“"
+    },
+    "reminderNoMethod": {
+      "body": "Áskriftarleiðin {plan} hjá {workspace} er enn með {amount} útistandandi þar sem enginn greiðslumáti er skráður. Ef hún er ekki greidd fyrir {date} fer vinnusvæðið á ókeypis áskriftarleiðina.",
+      "button": "Greiða og bæta við greiðslumáta",
+      "heading": "Áskriftarleiðin þín þarf enn greiðslumáta",
+      "note": "Greiðsla útistandandi upphæðar vistar greiðslumátann þinn fyrir næstu endurnýjanir. Þú færð þennan tölvupóst vegna þess að þú stjórnar reikningagerð vinnusvæðisins.",
+      "preview": "Bættu við greiðslumáta fyrir {date} til að halda {plan}.",
+      "subject": "Áminning: „{workspace}“ þarf enn greiðslumáta"
+    },
+    "renewsOn": "Endurnýjast",
+    "upcoming": {
+      "body": "Áskriftarleiðin {plan} hjá {workspace} endurnýjast {date}, en enginn greiðslumáti er skráður til að innheimta hana. Bættu við greiðslumáta fyrir {date} til að halda {plan}.",
+      "button": "Bæta við greiðslumáta",
+      "heading": "Bættu við greiðslumáta fyrir {date}",
+      "note": "Ef ekki tekst að innheimta endurnýjunina virkar áskriftarleiðin þín áfram í stuttan frest og færist síðan á ókeypis áskriftarleiðina. Þú færð þennan tölvupóst vegna þess að þú stjórnar reikningagerð vinnusvæðisins.",
+      "preview": "Bættu við greiðslumáta fyrir {date} til að halda {plan}.",
+      "subject": "Bættu við greiðslumáta fyrir „{workspace}“ fyrir {date}"
+    },
+    "workspace": "Vinnusvæði"
+  },
+  "billingInvoice": {
+    "amount": "Samtals",
+    "amountInclVat": "Samtals með VSK",
+    "body": "Takk fyrir greiðsluna. Reikningurinn fyrir {workspace} er tilbúinn og þegar greiddur, svo ekkert er eftir að greiða.",
+    "button": "Opna reikningagerð",
+    "date": "Reikningsdagsetning",
+    "heading": "Reikningur {number}",
+    "kicker": "Reikningagerð",
+    "note": "Opnaðu eða prentaðu reikninginn undir Saga í Stillingar › Reikningagerð. Þú færð þennan tölvupóst vegna þess að þú stjórnar reikningagerð vinnusvæðisins.",
+    "number": "Reikningsnúmer",
+    "preview": "Reikningur {number} er greiddur: {amount}",
+    "reverseNote": "VSK er með öfugri skattskyldu: þú gerir grein fyrir honum í þinni eigin VSK-skýrslu (gr. 196 í VSK-tilskipun ESB).",
+    "subject": "WeldSuite-reikningur þinn {number} fyrir „{workspace}“",
+    "vat": "VSK",
+    "vatCharged": "{amount} ({rate}%)",
+    "vatOutside": "Enginn, utan ESB",
+    "vatReverse": "Öfug skattskylda",
+    "workspace": "Vinnusvæði"
+  },
+  "billingUsage": {
+    "button": "Skoða notkun",
+    "full": {
+      "heading": "Mánaðarlegt innifalið magn uppurið",
+      "preview": "Öll {allowance} {meter} þessa mánaðar eru notuð.",
+      "spends": "{workspace} hefur notað öll {allowance} {meter} sem áskriftarleiðin felur í sér í þessum mánuði. Þar til innifalda magnið byrjar aftur {date} kostar frekari notkun inneign og hún stöðvast þegar inneignin klárast.",
+      "stops": "{workspace} hefur notað öll {allowance} {meter} sem áskriftarleiðin felur í sér í þessum mánuði, svo þessi notkun stöðvast þar til innifalda magnið byrjar aftur {date}. Uppfærðu áskriftarleiðina til að halda áfram fyrir þann tíma.",
+      "subject": "„{workspace}“ hefur notað öll {meter} sín í þessum mánuði"
+    },
+    "kicker": "Notkun",
+    "meters": {
+      "campaign_emails": "herferðartölvupóstar",
+      "emails": "tölvupóstar",
+      "form_responses": "eyðublaðssvör",
+      "sign_requests": "undirskriftarbeiðnir",
+      "workflow_runs": "verkflæðiskeyrslur"
+    },
+    "near": {
+      "heading": "Mánaðarlegt innifalið magn næstum uppurið",
+      "preview": "{used} af {allowance} {meter} notað í þessum mánuði.",
+      "spends": "{workspace} hefur notað {used} af þeim {allowance} {meter} sem áskriftarleiðin felur í sér í þessum mánuði. Umfram innifalið magn kostar frekari notkun inneign þar til það byrjar aftur {date}.",
+      "stops": "{workspace} hefur notað {used} af þeim {allowance} {meter} sem áskriftarleiðin felur í sér í þessum mánuði. Þegar innifalda magnið er uppurið stöðvast þessi notkun þar til það byrjar aftur {date}, nema þú uppfærir áskriftarleiðina.",
+      "subject": "„{workspace}“ hefur notað 80% af {meter} sínum í þessum mánuði"
+    },
+    "note": "Þú færð þennan tölvupóst vegna þess að þú stjórnar reikningagerð vinnusvæðisins.",
+    "resetsOn": "Innifalið magn byrjar aftur",
+    "used": "Notað í þessum mánuði",
+    "usedOf": "{used} af {allowance} {meter}",
+    "workspace": "Vinnusvæði"
+  },
+  "billingWallet": {
+    "autoTopUpFailed": {
+      "body": "Við gátum ekki gjaldfært sjálfvirka áfyllingu að upphæð {credits} inneigna fyrir {workspace} á greiðslumátann, því er nú slökkt á sjálfvirkri áfyllingu.",
+      "button": "Opna reikningagerð",
+      "heading": "Sjálfvirk áfylling mistókst",
+      "note": "Athugaðu greiðslumátann á reikningasíðunni og kveiktu síðan aftur á sjálfvirkri áfyllingu. Þú færð þennan tölvupóst vegna þess að þú stjórnar reikningagerð vinnusvæðisins.",
+      "preview": "Slökkt er á sjálfvirkri áfyllingu þar til þú kveikir aftur á henni.",
+      "subject": "Sjálfvirk áfylling mistókst fyrir „{workspace}“"
+    },
+    "credits": "Kredit",
+    "empty": {
+      "body": "{workspace} hefur notað alla inneign sína. Gervigreind, símtöl og önnur notkun sem kostar inneign stöðvast þar til þú kaupir meira.",
+      "button": "Kaupa inneign",
+      "heading": "Engin inneign eftir",
+      "note": "Sjálfvirk áfylling getur keypt inneign fyrir þig þegar staðan lækkar. Þú færð þennan tölvupóst vegna þess að þú stjórnar reikningagerð vinnusvæðisins.",
+      "preview": "Notkun sem kostar inneign stöðvast þar til þú kaupir meira.",
+      "subject": "„{workspace}“ á enga inneign eftir"
+    },
+    "kicker": "Kredit",
+    "numbersCredits": "Inneign sem þarf",
+    "numbersRenewOn": "Símanúmer endurnýjast",
+    "numbersRenewal": {
+      "body": "Símanúmer {workspace} endurnýjast {date} fyrir samtals {credits} inneignir og keypta inneignin þín dugir ekki til. Númer sem ekki er hægt að endurnýja er sett í bið: það tekur við og hringir engin símtöl þar til inneignin er til staðar.",
+      "button": "Kaupa inneign",
+      "heading": "Símanúmerin þín þurfa inneign til að endurnýjast",
+      "note": "Bættu við inneign fyrir {date} til að halda númerunum þínum í gangi. Þú færð þennan tölvupóst vegna þess að þú stjórnar reikningagerð vinnusvæðisins.",
+      "preview": "Símanúmerin þín endurnýjast {date} og þurfa {credits} inneignir.",
+      "subject": "Bættu við inneign til að halda símanúmerum „{workspace}“"
+    },
+    "planUsed": {
+      "body": "{workspace} hefur notað alla inneignina sem áskriftarleiðin felur í sér á þessu tímabili. Þar til hún endurnýjast {date} er notkun tekin af inneigninni sem þú keyptir.",
+      "button": "Skoða inneign",
+      "heading": "Inneign áskriftarleiðarinnar þinnar er uppurin",
+      "note": "Þegar keypta inneignin klárast líka stöðvast notkun sem kostar inneign. Þú færð þennan tölvupóst vegna þess að þú stjórnar reikningagerð vinnusvæðisins.",
+      "preview": "Notkun er nú tekin af keyptri inneign til {date}.",
+      "subject": "Inneign áskriftarleiðar „{workspace}“ er uppurin"
+    },
+    "renewsOn": "Inneign áskriftarleiðar endurnýjast",
+    "workspace": "Vinnusvæði"
+  },
+  "booking": {
+    "date": "Dagsetning",
+    "host": "Gestgjafi",
+    "intro": {
+      "cancelled": "Hæ {name}, fundur þinn með {host} hefur verið afboðaður.",
+      "confirmed": "Hæ {name}, fundur þinn með {host} er staðfestur. Boðið fylgir með svo þú getir bætt því í dagatalið þitt.",
+      "guest": "{booker} bætti þér við sem gesti á fund með {host}. Boðið fylgir með.",
+      "rescheduled": "Hæ {name}, fundur þinn með {host} hefur verið færður á nýjan tíma. Uppfærða boðið fylgir með."
+    },
+    "joinVideoCall": "Taka þátt í myndsímtali",
+    "kicker": {
+      "cancelled": "Bókun afboðuð",
+      "confirmed": "Bókun staðfest",
+      "guest": "Þér er boðið",
+      "rescheduled": "Bókun færð"
+    },
+    "location": "Staðsetning",
+    "manage": {
+      "cancel": "afboðað",
+      "cancelled": "Var þetta mistök, eða viltu bóka aftur? Svaraðu þessum tölvupósti til að ná í {host}.",
+      "guest": "Spurningar? Svaraðu þessum tölvupósti til að ná í {host}.",
+      "reschedule": "fært",
+      "withLinks": "Þarftu að gera breytingu? Þú getur {reschedule} eða {cancel} þessa bókun, eða svarað þessum tölvupósti til að ná í {host}.",
+      "withoutLinks": "Þarftu að gera breytingu? Svaraðu þessum tölvupósti til að ná í {host}."
+    },
+    "messageFrom": "Skilaboð frá {host}",
+    "phone": "Sími",
+    "preview": {
+      "cancelled": "Fundur þinn með {host} þann {date} hefur verið afboðaður.",
+      "confirmed": "Fundur þinn með {host} er staðfestur {date}.",
+      "guest": "{booker} bætti þér við fund með {host} þann {date}.",
+      "rescheduled": "Fundur þinn með {host} hefur verið færður á {date}."
+    },
+    "subject": {
+      "cancelled": "Bókun afboðuð: {page} þann {date}",
+      "confirmed": "Bókun staðfest: {page} þann {date}",
+      "guest": "Boð: {page} þann {date}",
+      "rescheduled": "Bókun færð: {page} þann {date}"
+    },
+    "time": "Tími",
+    "videoCall": "Myndsímtal"
+  },
+  "calendar": {
+    "footer": "Ef þú áttir ekki von á þessu boði geturðu hunsað þennan tölvupóst.",
+    "intro": {
+      "cancel": "{organizer} afboðaði viðburð.",
+      "invite": "{organizer} bauð þér á viðburð.",
+      "removed": "{organizer} fjarlægði þig af viðburði.",
+      "reschedule": "{organizer} færði viðburð á nýjan tíma.",
+      "restored": "{organizer} setti afboðaðan viðburð aftur á dagskrá.",
+      "update": "{organizer} uppfærði viðburð."
+    },
+    "joinVideo": "Taka þátt í myndfundi",
+    "joinWeldMeet": "Taka þátt í WeldMeet-fundi",
+    "preview": {
+      "cancel": "{organizer} afboðaði {title}",
+      "invite": "{organizer} bauð þér á {title}",
+      "removed": "{organizer} fjarlægði þig úr {title}",
+      "reschedule": "{organizer} færði {title} á nýjan tíma",
+      "restored": "{organizer} setti {title} aftur á dagskrá",
+      "update": "{organizer} uppfærði {title}"
+    },
+    "subject": {
+      "cancel": "Afboðað: {title}",
+      "invite": "Boð: {title}",
+      "removed": "Þú varst fjarlægð(ur) úr: {title}",
+      "reschedule": "Fært á annan tíma: {title}",
+      "restored": "Aftur á dagskrá: {title}",
+      "update": "Uppfært: {title}"
+    },
+    "viewInCalendar": "Skoða í WeldCalendar",
+    "when": "Hvenær",
+    "where": "Hvar"
+  },
+  "commerce": {
+    "approvalDecided": {
+      "bodyApproved": "Pöntun þín {order} hjá {shop} að upphæð {currency} {total} var samþykkt.",
+      "bodyRejected": "Pöntun þinni {order} hjá {shop} að upphæð {currency} {total} var hafnað. Hún verður ekki afgreidd.",
+      "comment": "Athugasemd",
+      "decidedBy": "Ákveðið af {name}.",
+      "footer": "Þessi skilaboð voru send fyrir hönd {shop}.",
+      "heading": "Pöntun {order}",
+      "kickerApproved": "Pöntun samþykkt",
+      "kickerRejected": "Pöntun hafnað",
+      "pay": "Greiða núna",
+      "previewApproved": "Pöntun þín {order} að upphæð {currency} {total} var samþykkt.",
+      "previewRejected": "Pöntun þinni {order} að upphæð {currency} {total} var hafnað.",
+      "subjectApproved": "Pöntun {order} var samþykkt",
+      "subjectRejected": "Pöntun {order} var hafnað"
+    },
+    "approvalRequested": {
+      "body": "{requester} lagði inn pöntun {order} hjá {shop} að upphæð {currency} {total}. Hún þarfnast samþykkis þíns.",
+      "bodyCompany": "{requester} hjá {company} lagði inn pöntun {order} hjá {shop} að upphæð {currency} {total}. Hún þarfnast samþykkis þíns.",
+      "footer": "Þú færð þetta vegna þess að þú getur samþykkt pantanir hjá {shop}.",
+      "heading": "Pöntun {order}",
+      "kicker": "Samþykkis krafist",
+      "open": "Fara yfir pöntunina",
+      "preview": "{requester} lagði inn pöntun {order} að upphæð {currency} {total}.",
+      "reasons": {
+        "buyer_limit": "Heildarupphæðin er yfir pöntunarmörkum þessa kaupanda.",
+        "company_threshold": "Heildarupphæðin er yfir samþykkismörkum fyrirtækisins þíns."
+      },
+      "subject": "Pöntun {order} þarfnast samþykkis þíns"
+    },
+    "buyerInvitation": {
+      "body": "{company} hefur veitt þér aðgang að því að panta fyrir það hjá {shop} sem {role}.",
+      "footer": "Þessi skilaboð voru send fyrir hönd {shop}. Ef þú áttir ekki von á þeim geturðu hunsað þennan tölvupóst.",
+      "kicker": "{inviter} veitti þér aðgang",
+      "kickerNoInviter": "Þér var veittur aðgangur",
+      "open": "Opna verslunina",
+      "preview": "{company} veitti þér aðgang að því að panta hjá {shop}.",
+      "roles": {
+        "admin": "stjórnandi",
+        "approver": "samþykkjandi",
+        "buyer": "kaupandi"
+      },
+      "signIn": "Þú skráir þig inn með netfanginu þínu. Við sendum þér kóða í hvert skipti, svo þú þarft ekkert lykilorð.",
+      "subject": "{company} veitti þér aðgang að því að panta hjá {shop}"
+    },
+    "orderConfirmation": {
+      "amount": "{currency} {amount}",
+      "awaitingApproval": "Þessi pöntun bíður samþykkis frá samstarfsmanni hjá fyrirtækinu þínu. Við afgreiðum hana þegar hún hefur verið samþykkt.",
+      "body": "Við móttókum pöntun þína hjá {shop}. Þetta er það sem þú pantaðir.",
+      "footer": "Þessi skilaboð voru send fyrir hönd {shop}.",
+      "heading": "Pöntun {order}",
+      "kicker": "Pöntunarstaðfesting",
+      "line": "{quantity} × {name}",
+      "onInvoice": "Þú færð reikning fyrir þessa pöntun.",
+      "preview": "Við móttókum pöntun þína {order}.",
+      "shipping": "Sending",
+      "subject": "Pöntun þín {order} hjá {shop}",
+      "subtotal": "Millisumma",
+      "tax": "Skattur",
+      "total": "Samtals",
+      "view": "Skoða pöntunina þína"
+    }
+  },
+  "dates": {
+    "allDay": "{date} (allan daginn)",
+    "months": [
+      "janúar",
+      "febrúar",
+      "mars",
+      "apríl",
+      "maí",
+      "júní",
+      "júlí",
+      "ágúst",
+      "september",
+      "október",
+      "nóvember",
+      "desember"
+    ]
+  },
+  "deletion": {
+    "cancelled": {
+      "body": "Hætt hefur verið við áætlaða eyðingu {workspace}. Vinnusvæðið er virkt aftur.",
+      "kicker": "Hætt við eyðingu",
+      "preview": "Hætt var við eyðingu {workspace}.",
+      "subject": "WeldSuite-vinnusvæðið þitt „{workspace}“ er virkt aftur"
+    },
+    "scheduled": {
+      "body": "{workspace} hefur verið sett í bið og verður eytt varanlega {date}. Aðgangur er óvirkur meðan það er í bið.",
+      "contact": "Ef þú telur þetta vera mistök skaltu hafa samband við þjónustuver WeldSuite fyrir þann dag. Eftir hann er vinnusvæðinu og öllum gögnum þess eytt fyrir fullt og allt.",
+      "kicker": "Vinnusvæði sett í bið",
+      "preview": "{workspace} verður eytt {date}.",
+      "reason": "Ástæða",
+      "subject": "WeldSuite-vinnusvæðið þitt „{workspace}“ er áætlað til eyðingar"
+    }
+  },
+  "deskReport": {
+    "agentResolved": "{count} leyst",
+    "agents": "Bestu þjónustufulltrúar",
+    "backlog": "Óleyst núna",
+    "backlogOpen": "Opna",
+    "backlogUnassigned": "Óúthlutað",
+    "backlogWaiting": "Bíður eftir teyminu",
+    "csatShort": "CSAT",
+    "csvAttached": "Tölurnar fylgja með sem CSV-skrá.",
+    "footer": "{name} tímasetti þessa skýrslu („{schedule}“) í WeldDesk. Til að stöðva hana skaltu slökkva á tímasetningunni undir Skýrslur.",
+    "footerNoName": "Þessi skýrsla er send samkvæmt tímasetningunni „{schedule}“ í WeldDesk. Til að stöðva hana skaltu slökkva á tímasetningunni undir Skýrslur.",
+    "introOverview": "Hvernig teymið stóð sig á þessu tímabili, miðað við tímabilið á undan.",
+    "introSaved": "Nýjustu tölur þessarar skýrslu.",
+    "kicker": "WeldDesk-skýrsla · {period}",
+    "kpi": {
+      "created": "Nýjar beiðnir",
+      "csat": "CSAT",
+      "firstResponseMedian": "Fyrsta svar (miðgildi)",
+      "resolutionMedian": "Úrlausn (miðgildi)",
+      "resolved": "Leyst",
+      "slaCompliance": "SLA-árangur"
+    },
+    "newValue": "nýtt",
+    "noChange": "engin breyting",
+    "noData": "{title}: engin gögn.",
+    "noValue": "Engin gögn",
+    "open": "Opna skýrsluna",
+    "overview": "Yfirlit",
+    "periodRange": "{start} til {end}",
+    "points": "stig",
+    "preview": "{report}, {period}.",
+    "subject": "WeldDesk-skýrsla: {report} ({period})",
+    "units": {
+      "day": "d",
+      "hour": "klst",
+      "minute": "mín",
+      "second": "s"
+    }
+  },
+  "digest": {
+    "footer": "Þú færð þetta sem meðlimur í {workspace}.",
+    "heading": "Verkin þín",
+    "intro": "Hæ {name}, hér er það sem er á könnu þinni.",
+    "kicker": "Daglegt yfirlit · {date}",
+    "manage": "Stillingar yfirlits",
+    "overdue": "Í vanskilum",
+    "personal": "Persónulegt",
+    "preview": "{overdue} á eftir áætlun, {today} á skiladegi í dag, {week} á skiladegi í þessari viku.",
+    "subject": {
+      "overdue": "Verkin þín: {count} á eftir áætlun",
+      "upcoming": "Verkin þín í dag: {count}"
+    },
+    "today": "Á að skila í dag",
+    "viewAll": "Skoða öll verk",
+    "week": "Á gjalddaga í þessari viku"
+  },
+  "enterprise": {
+    "contact": "Tengiliður",
+    "email": "Netfang",
+    "kicker": "Ný fyrirspurn frá stórfyrirtæki",
+    "org": "Clerk-fyrirtæki",
+    "plan": "Núverandi áskriftarleið",
+    "replyHint": "Svaraðu þessum tölvupósti til að svara {contact} beint.",
+    "source": "Uppruni",
+    "subject": "Fyrirspurn frá stórfyrirtæki: {company} ({size})",
+    "teamSize": "Stærð teymis",
+    "useCase": "Notkunartilvik",
+    "user": "Clerk-notandi",
+    "workspace": "Vinnusvæði"
+  },
+  "forms": {
+    "code": {
+      "body": "Sláðu inn þennan kóða á eyðublaðinu:",
+      "expires": "Kóðinn rennur út eftir {minutes} mínútur.",
+      "footer": "Ef þú baðst ekki um þennan kóða geturðu hunsað þennan tölvupóst.",
+      "kicker": "Kóðinn þinn til að opna eyðublaðið",
+      "preview": "Kóðinn þinn er {code}.",
+      "subject": "Kóðinn þinn til að opna „{title}“: {code}"
+    },
+    "digest": {
+      "anonymous": "Nafnlaust",
+      "button": "Sjá öll svör",
+      "footer": "Þú færð þetta daglega yfirlit frá {workspace} vegna þess að þú fylgist með þessu eyðublaði.",
+      "intro": "{count} ný svör bárust frá síðasta yfirliti.",
+      "kicker": "Daglegt yfirlit",
+      "latest": "Nýjustu svör",
+      "more": "Og {count} til viðbótar.",
+      "preview": "{count} ný svör við „{title}“ frá síðasta yfirliti.",
+      "subject": "{count} ný svör við „{title}“"
+    },
+    "invite": {
+      "button": "Opna eyðublaðið",
+      "closes": "Eyðublaðinu lokar {date}.",
+      "footer": "Þessi tengill er persónulegur. Vinsamlegast áframsendu hann ekki.",
+      "kicker": "{sender} bauð þér að fylla út eyðublað",
+      "messageFrom": "Skilaboð frá {sender}",
+      "preview": "{title}: persónulegi tengillinn þinn er inni í póstinum.",
+      "reminderKicker": "Áminning frá {sender}: þú hefur ekki svarað ennþá",
+      "reminderPreview": "Þú hefur ekki fyllt út „{title}“ ennþá.",
+      "reminderSubject": "Áminning: „{title}“",
+      "subject": "{sender} bauð þér að fylla út „{title}“"
+    },
+    "quota": {
+      "bodyFull": "Eyðublöðin þín sýna nýjum gestum „tekur ekki við svörum núna“. Fólk sem er þegar að fylla út eyðublað getur enn sent það.",
+      "bodyNear": "Eyðublöð taka áfram við svörum þar til hámarkinu er náð.",
+      "button": "Skoða áskriftarleiðir",
+      "footer": "Þú færð þetta vegna þess að þú ert stjórnandi vinnusvæðisins.",
+      "headingFull": "Þú hefur notað öll mánaðarleg svör þín",
+      "headingNear": "Þú hefur notað {percent}% af mánaðarlegum svörum þínum",
+      "kicker": "Notkun WeldForms",
+      "previewFull": "Öll {limit} svör þessa mánaðar eru notuð ({used}).",
+      "previewNear": "{used} af {limit} svörum notuð í þessum mánuði.",
+      "resets": "Talningin byrjar aftur {date}.",
+      "subjectFull": "{workspace} náði mánaðarlegu hámarki eyðublaðssvara",
+      "subjectNear": "{workspace} hefur notað 80% af mánaðarlegum eyðublaðssvörum sínum",
+      "usage": "{used} af {limit} fullgerðum svörum í þessum mánuði."
+    },
+    "receipt": {
+      "body": "Hér er afrit af svörum þínum.",
+      "footer": "Þú færð þetta afrit vegna þess að þú staðfestir þetta netfang á eyðublaðinu.",
+      "kicker": "Takk fyrir svarið",
+      "preview": "Afrit af því sem þú sendir í „{title}“.",
+      "reference": "Svar #{number}",
+      "subject": "Svör þín við „{title}“"
+    },
+    "response": {
+      "button": "Opna svarið",
+      "footer": "Þú færð þetta vegna þess að þú fylgist með þessu eyðublaði. Breyttu því í tilkynningastillingum eyðublaðsins.",
+      "kicker": "Nýtt svar",
+      "kickerFrom": "Nýtt svar frá {respondent}",
+      "linkOnly": "Þetta eyðublað hefur einkareiti, því eru svörin ekki í þessum tölvupósti. Opnaðu svarið til að lesa þau.",
+      "preview": "Einhver svaraði „{title}“.",
+      "subject": "Nýtt svar við „{title}“"
+    }
+  },
+  "hrBank": {
+    "byHr": "Mannauðsdeild breytti bankaupplýsingunum sem {employer} greiðir launin þín inn á, þann {when}.",
+    "byYou": "Þú breyttir bankaupplýsingunum sem {employer} greiðir launin þín inn á, þann {when}.",
+    "greeting": "Hæ {name},",
+    "greetingNoName": "Hæ,",
+    "heading": "Bankaupplýsingum þínum var breytt",
+    "kicker": "Laun",
+    "notYou": "Ef þú áttir ekki von á þessu skaltu láta mannauðsdeild vita strax, áður en næsta launakeyrsla fer fram.",
+    "preview": "Reikningnum sem launin þín eru greidd inn á var breytt.",
+    "privacy": "Þér til verndar er reikningsnúmerið aldrei sent í tölvupósti.",
+    "subject": "Bankaupplýsingum þínum fyrir laun var breytt"
+  },
+  "hrPayslip": {
+    "body": "Launaseðillinn þinn frá {employer} fyrir greiðsluna {date} er tilbúinn. Þú getur lesið hann og sótt í Mínu HR.",
+    "greeting": "Hæ {name},",
+    "greetingNoName": "Hæ,",
+    "heading": "Launaseðillinn þinn er tilbúinn",
+    "kicker": "Launaseðill",
+    "open": "Opna launaseðilinn minn",
+    "preview": "Nýr launaseðill frá {employer} er tilbúinn til lestrar.",
+    "privacy": "Þér til verndar eru launaupplýsingar aldrei sendar í tölvupósti.",
+    "subject": "Launaseðillinn þinn frá {employer} er tilbúinn"
+  },
+  "layout": {
+    "linkFallback": "Eða opnaðu þennan tengil:",
+    "sentVia": "Sent í gegnum {product}"
+  },
+  "meet": {
+    "footer": "Ef þú áttir ekki von á þessu boði geturðu hunsað þennan tölvupóst.",
+    "intro": "{organizer} bauð þér á myndfund.",
+    "join": "Taka þátt í fundi",
+    "noAccount": "Enginn reikningur nauðsynlegur. Tengillinn opnar fundinn í vafranum þínum.",
+    "subject": "{organizer} bauð þér á {title}",
+    "when": "Hvenær"
+  },
+  "notifications": {
+    "footer": "Þú færð þetta vegna þess að kveikt er á tölvupósttilkynningum.",
+    "manage": "Tilkynningastillingar",
+    "open": "Opna í WeldSuite"
+  },
+  "outboundAlert": {
+    "domains": "Lén viðtakenda",
+    "kicker": "Viðvörun um útsendan póst",
+    "preview": "{summary}",
+    "recipients": "Viðtakendur fyrstu samskipta í dag",
+    "review": "Opna í stjórnborðinu",
+    "riskScore": "Áhættueinkunn",
+    "severities": {
+      "info": "Upplýsingar",
+      "urgent": "Brýnt",
+      "warning": "Viðvörun"
+    },
+    "severity": "Alvarleiki",
+    "sources": "Sent í gegnum",
+    "state": "Sendingarstaða",
+    "subject": "[{severity}] Útsendur póstur: {trigger} í {workspace}",
+    "templateSubject": "Efni sniðmáts",
+    "trigger": "Kveikja",
+    "triggers": {
+      "bounce_rate": "Hátt hlutfall endursendinga",
+      "cold_outreach_template": "Sniðmát fyrir kaldar útsendingar",
+      "complaints": "Kvartanir um ruslpóst",
+      "phishing": "Gabb eða svik",
+      "platform_budget": "Sendingarkvóti vettvangs",
+      "risk_score": "Há áhættueinkunn",
+      "staff_review": "Yfirferð starfsfólks"
+    },
+    "verdict": "Úrskurður gervigreindar",
+    "workspace": "Vinnusvæði",
+    "workspaceId": "Auðkenni vinnusvæðis"
+  },
+  "panel": {
+    "alert": {
+      "bodyFired": "{metric} var {value} fyrir {period}: {condition}.",
+      "bodyResolved": "{metric} var {value} fyrir {period}, ekki lengur {condition}.",
+      "bodyTest": "Þetta er prófun. Þegar viðvörunin fer af stað berast skilaboð hennar hingað eins og þessi.",
+      "button": "Opna viðvörun",
+      "checked": "Athugað",
+      "condition": "Skilyrði",
+      "conditionAbove": "yfir {value}",
+      "conditionAnomaly": "utan væntanlegs bils",
+      "conditionAny": "breyttist um {percent}% eða meira miðað við tímabilið á undan",
+      "conditionBelow": "undir {value}",
+      "conditionDecrease": "niður um {percent}% eða meira miðað við tímabilið á undan",
+      "conditionIncrease": "upp um {percent}% eða meira miðað við tímabilið á undan",
+      "footer": "Þú færð þetta vegna þess að þú ert viðtakandi þessarar WeldPanel-viðvörunar.",
+      "headingFired": "{alert} er í gangi",
+      "headingResolved": "{alert} er aftur komin í eðlilegt horf",
+      "headingTest": "Prufuskilaboð fyrir {alert}",
+      "intervals": {
+        "daily": "Á hverjum degi",
+        "hourly": "Á klukkustundar fresti",
+        "weekly": "Í hverri viku"
+      },
+      "kicker": "WeldPanel-viðvörun · {project}",
+      "limit": "Mörk",
+      "metric": "Mælikvarði",
+      "noData": "engin gögn",
+      "period": "Tímabil",
+      "preview": "{metric}: {value}",
+      "sensitivity": {
+        "high": "mikið næmi",
+        "low": "lítið næmi",
+        "medium": "miðlungs næmi"
+      },
+      "subjectFired": "Viðvörun: {alert}",
+      "subjectResolved": "Leyst: {alert}",
+      "subjectTest": "Prófun: {alert}",
+      "value": "Gildi",
+      "weekOf": "vika {date}"
+    },
+    "exportFailing": {
+      "body": "Síðustu {count} tilraunir til að skrifa í {bucket} mistókust. WeldPanel reynir áfram; engu er sleppt, svo útflutningurinn nær í skottið á sér þegar áfangastaðurinn tekur aftur við skrám.",
+      "button": "Opna útflutning",
+      "error": "Síðasta villa",
+      "footer": "Þú færð þetta vegna þess að þú settir upp þennan útflutning.",
+      "heading": "Útflutningurinn {name} mistekst",
+      "kicker": "WeldPanel-útflutningur · {project}",
+      "subject": "WeldPanel-útflutningurinn {name} mistekst"
+    },
+    "reportDigest": {
+      "button": "Opna í WeldPanel",
+      "failed": "Ekki tókst að keyra þessa skýrslu.",
+      "footer": "Þú færð þetta vegna þess að þú ert viðtakandi tímasettu skýrslunnar {name}.",
+      "introDashboard": "Nýjustu tölur úr þessu mælaborði.",
+      "introReport": "Nýjustu tölur úr þessari skýrslu.",
+      "kicker": "Tímasett WeldPanel-skýrsla · {project}",
+      "labels": {
+        "bounceRate": "Hoppshlutfall",
+        "breakdown": "Vinsælustu gildi",
+        "cohortSize": "Fólk á fyrsta tímabili",
+        "conversion": "Umbreyting",
+        "pageviews": "Síðuflettingar",
+        "period": "Tímabil {n}",
+        "periods": "Viðhald eftir tímabili",
+        "retained": "Haldið eftir eitt tímabil",
+        "steps": "Skref",
+        "topPages": "Vinsælustu síður",
+        "visitors": "Gestir",
+        "visits": "Heimsóknir"
+      },
+      "more": "{count} skýrslur til viðbótar á mælaborðinu.",
+      "newValue": "nýtt",
+      "noChange": "engin breyting",
+      "noData": "Engin gögn á þessu tímabili.",
+      "openToSee": "Opnaðu skýrsluna í WeldPanel til að sjá hana.",
+      "preview": "Nýjustu tölur úr {target}.",
+      "previous": "fyrra tímabil {value}",
+      "subject": "{name}: {target}"
+    },
+    "usage": {
+      "amount": "{used} af {allowance}",
+      "bodyEventsBlocked": "Inneignarveskið þitt getur ekki staðið undir næstu notkunarblokk og atburðir eru meira en 10% umfram innifalið magn, því er nýjum atburðum og upptökum sleppt fram að næsta mánuði, áfyllingu eða uppfærslu áskriftarleiðar. Ekki er hægt að endurheimta atburði sem er sleppt.",
+      "bodyFull": "Notkun umfram innifalið magn er nú gjaldfærð af inneignarveskinu þínu í blokkum, svo rakning heldur áfram.",
+      "bodyNear": "Notkun umfram innifalið magn er gjaldfærð af inneignarveskinu þínu í blokkum, svo rakning heldur áfram.",
+      "bodyReplayBlocked": "Inneignarveskið þitt getur ekki staðið undir næstu notkunarblokk, því eru engar nýjar upptökur gerðar. Atburðir eru enn taldir. Fylltu á inneignina eða uppfærðu áskriftarleiðina til að halda áfram.",
+      "button": "Skoða notkun",
+      "events": "Atburðir",
+      "footer": "Þú færð þetta vegna þess að þú ert eigandi vinnusvæðisins.",
+      "headingEventsBlocked": "Nýjum atburðum er sleppt",
+      "headingFull": "Þú hefur notað mánaðarlegt innifalið magn þitt",
+      "headingNear": "Þú hefur notað 80% af mánaðarlegu innifalda magni þínu",
+      "headingReplayBlocked": "Nýjar upptökur hafa stöðvast",
+      "kicker": "Notkun WeldPanel",
+      "previewBlocked": "Inneignarveskið þitt getur ekki staðið undir meiri notkun WeldPanel.",
+      "previewFull": "Innifalda magnið fyrir þennan mánuð er uppurið: {events} atburðir og {recordings} upptökur.",
+      "previewNear": "{events} atburðir og {recordings} upptökur notaðar í þessum mánuði.",
+      "recordings": "Upptökur",
+      "resets": "Talningin byrjar aftur {date}.",
+      "subjectEventsBlocked": "WeldPanel er að sleppa atburðum fyrir {workspace}",
+      "subjectFull": "{workspace} hefur notað innifalda notkun WeldPanel fyrir þennan mánuð",
+      "subjectNear": "{workspace} hefur notað 80% af innifalinni notkun WeldPanel",
+      "subjectReplayBlocked": "WeldPanel hætti að taka upp lotur fyrir {workspace}"
+    }
+  },
+  "partner": {
+    "dunning": {
+      "alreadyPaid": "Ef þú hefur þegar greitt þarftu ekki að gera neitt: staðan uppfærist þegar greiðslan berst.",
+      "amount": "Upphæð",
+      "dueDate": "Gjalddagi",
+      "finalWarning": {
+        "body": "Reikningsyfirlitið þitt frá WeldSuite fyrir {period} ({amount}) er enn ógreitt. Þann {readOnlyDate} verða öll vinnusvæði sem þú stýrir skrifvarin: meðlimir geta áfram skráð sig inn, skoðað og flutt út gögnin sín en geta engu breytt.",
+        "kicker": "Lokaviðvörun",
+        "preview": "Greiddu yfirlitið fyrir {period} áður en {readOnlyDate} rennur upp.",
+        "subject": "Lokaviðvörun: vinnusvæðin þín verða skrifvarin þann {readOnlyDate}"
+      },
+      "openPortal": "Opna samstarfsaðilagátt",
+      "overdue": "Í vanskilum",
+      "overdueDays": "{days} dagar",
+      "pastDue": {
+        "body": "Reikningsyfirlitið þitt frá WeldSuite fyrir {period} ({amount}) var á gjalddaga þann {dueDate}. Ef það verður áfram ógreitt verða vinnusvæðin sem þú stýrir skrifvarin þann {readOnlyDate}.",
+        "kicker": "Greiðsla í vanskilum",
+        "preview": "Reikningsyfirlitið þitt frá WeldSuite fyrir {period} er komið fram yfir gjalddaga.",
+        "subject": "Greiðsla í vanskilum: reikningsyfirlit frá WeldSuite fyrir {period}"
+      },
+      "payInvoice": "Greiða reikning",
+      "readOnlyDate": "Skrifvarið frá",
+      "statement": "Yfirlit",
+      "suspended": {
+        "body": "Reikningsyfirlitið þitt frá WeldSuite fyrir {period} ({amount}) er {days} dögum fram yfir gjalddaga, svo öll vinnusvæði sem þú stýrir eru nú skrifvarin. Meðlimir geta áfram skráð sig inn, skoðað og flutt út gögnin sín. Engu er eytt og þegar yfirlitið er greitt fellur takmörkunin sjálfkrafa niður.",
+        "kicker": "Vinnusvæði skrifvarin",
+        "preview": "Vinnusvæðin sem þú stýrir eru skrifvarin þar til yfirlitið hefur verið greitt.",
+        "subject": "Vinnusvæðin þín eru skrifvarin: reikningsyfirlit frá WeldSuite fyrir {period} er ógreitt"
+      }
+    },
+    "invitation": {
+      "body": "Þér hefur verið bætt við {partner} í samstarfsaðilagátt WeldSuite sem {role}. Skráðu þig inn með þessu netfangi til að stýra vinnusvæðum, leyfum og yfirlitum.",
+      "footer": "Þetta boð var sent á {email}.",
+      "kicker": "Boð í samstarfsaðilagátt",
+      "open": "Opna samstarfsaðilagátt",
+      "preview": "Stýrðu vinnusvæðum og leyfum fyrir {partner} í WeldSuite.",
+      "roles": {
+        "admin": "Stjórnandi",
+        "billing": "Reikningagerð",
+        "owner": "Eigandi",
+        "viewer": "Áhorfandi"
+      },
+      "subject": "Þér er boðið í samstarfsaðilagáttina fyrir {partner}"
+    }
+  },
+  "portal": {
+    "expiresCode": "Kóðinn rennur út eftir {minutes} mínútur.",
+    "expiresLink": "Tengillinn og kóðinn renna út eftir {minutes} mínútur.",
+    "footer": "Ef þú reyndir ekki að skrá þig inn geturðu hunsað þennan tölvupóst.",
+    "kickerCode": "Innskráningarkóði þinn",
+    "kickerLink": "Skrá inn",
+    "preview": "Innskráningarkóði þinn er {code}.",
+    "signIn": "Skrá inn",
+    "subject": {
+      "code": "Innskráningarkóði þinn fyrir {portal}: {code}",
+      "link": "Skrá inn á {portal}"
+    },
+    "useCode": "Sláðu inn þennan kóða til að skrá þig inn:",
+    "useLink": "Eða sláðu inn þennan kóða:"
+  },
+  "portalInvite": {
+    "body": "Í verkefnagátt {workspace} geturðu fylgst með framvindu þessa verkefnis, lesið stöðuskýrslur þess og samþykkt það sem þarfnast ákvörðunar þinnar.",
+    "footer": "Þetta boð var sent fyrir hönd {workspace}. Ef þú áttir ekki von á því geturðu hunsað þennan tölvupóst.",
+    "greeting": "Hæ {name},",
+    "greetingNoName": "Hæ,",
+    "kicker": "{inviter} bauð þér að fylgjast með verkefni",
+    "kickerNoInviter": "Þér hefur verið boðið að fylgjast með verkefni",
+    "open": "Opna verkefnagáttina",
+    "preview": "{inviter} bauð þér að fylgjast með {project}.",
+    "previewNoInviter": "Þér hefur verið boðið að fylgjast með {project}.",
+    "signIn": "Þú þarft ekkert lykilorð. Opnaðu gáttina og sláðu inn þetta netfang: við sendum þér einnota kóða til að skrá þig inn.",
+    "subject": "Þér hefur verið boðið að fylgjast með {project}"
+  },
+  "reachApproved": {
+    "body": "Við samþykktum {workspace} fyrir WeldReach. Opnaðu það til að bæta við upplýsingum um sendanda, greiðslumáta fyrir pósthólf og fyrsta léninu þínu.",
+    "greeting": "Hæ {name},",
+    "greetingNoName": "Hæ,",
+    "heading": "WeldReach er tilbúið",
+    "kicker": "Aðgangur samþykktur",
+    "limits": "Til að byrja með geturðu tengt allt að {domains} lén og {mailboxes} pósthólf og sent allt að {sends} tölvupósta á dag. Spyrðu okkur ef þú þarft meira.",
+    "open": "Opna WeldReach",
+    "preview": "Aðgangur þinn að WeldReach var samþykktur.",
+    "subject": "WeldReach er tilbúið fyrir {workspace}",
+    "terms": "Sending er áfram háð skilmálunum sem þú samþykktir: aðeins fyrirtækjanetföng, auðkenni þitt og afskráning í hverjum tölvupósti, og afskráningar eru virtar til frambúðar. WeldSuite getur sett sendingar í bið ef kvörtunum eða endursendingum fjölgar."
+  },
+  "reachRejected": {
+    "again": "Ef aðstæður þínar breytast geturðu beðið um aðgang aftur í forritaversluninni. Hafðu samband við þjónustuver WeldSuite ef þú hefur spurningar.",
+    "body": "Við fórum yfir WeldReach-aðgangsbeiðni fyrir {workspace} og gátum ekki samþykkt hana að svo stöddu.",
+    "greeting": "Hæ {name},",
+    "greetingNoName": "Hæ,",
+    "heading": "Við gátum ekki samþykkt beiðni þína",
+    "kicker": "Aðgangsbeiðni",
+    "open": "Opna forritaverslunina",
+    "preview": "Við gátum ekki samþykkt WeldReach-aðgangsbeiðni þína.",
+    "reason": "Ástæða",
+    "subject": "WeldReach-aðgangsbeiðni þín fyrir {workspace}"
+  },
+  "sign": {
+    "code": {
+      "body": "Sláðu inn þennan kóða á undirritunarsíðunni:",
+      "expires": "Kóðinn rennur út eftir {minutes} mínútur.",
+      "footer": "Ef þú opnaðir ekki undirritunartengil rétt í þessu geturðu hunsað þennan tölvupóst.",
+      "kicker": "Kóðinn þinn til að opna skjalið",
+      "preview": "Kóðinn þinn er {code}.",
+      "subject": "Kóðinn þinn til að opna „{title}“: {code}"
+    },
+    "completed": {
+      "attached": "Undirritaða skjalið fylgir með, ásamt staðfestingarvottorði sem skráir hver undirritaði og hvenær.",
+      "button": "Sækja undirritað PDF",
+      "download": "Sæktu undirritaða skjalið með staðfestingarvottorði þess:",
+      "footer": "Geymdu þennan tölvupóst eða PDF-skjalið sem afrit þitt af undirritaða skjalinu.",
+      "kicker": "Allir hafa undirritað",
+      "open": "Opna beiðnina",
+      "preview": "Allir hafa undirritað „{title}“.",
+      "signers": "Undirritað af",
+      "subject": "„{title}“ er undirritað"
+    },
+    "declined": {
+      "body": "Beiðninni er lokað; enginn annar getur undirritað hana. Þú getur sent nýja beiðni þegar þú hefur leyst málið.",
+      "kicker": "{name} neitaði að undirrita",
+      "open": "Opna beiðnina",
+      "preview": "{name} neitaði að undirrita.",
+      "reason": "Ástæða viðkomandi",
+      "subject": "{name} neitaði að undirrita „{title}“"
+    },
+    "expired": {
+      "body": "Ekki undirrituðu allir fyrir lokadag, því er beiðninni lokað og tenglar hennar hættir að virka. Sendu nýja beiðni ef þú þarft enn á undirskriftunum að halda.",
+      "kicker": "Undirritunarbeiðni þín rann út",
+      "open": "Opna beiðnina",
+      "preview": "Ekki undirrituðu allir „{title}“ í tæka tíð.",
+      "subject": "„{title}“ rann út áður en allir undirrituðu",
+      "unsigned": "Ekki undirritað af"
+    },
+    "request": {
+      "button": "Fara yfir og undirrita",
+      "expires": "Undirritaðu fyrir {date}. Eftir það hættir tengillinn að virka.",
+      "footer": "Tengillinn í þessum tölvupósti er persónulegur. Ekki áframsenda hann: hver sem hefur hann getur opnað og undirritað skjalið í þínu nafni.",
+      "kicker": "{sender} sendi þér skjal til undirritunar",
+      "messageFrom": "Skilaboð frá {sender}",
+      "preview": "Farðu yfir og undirritaðu „{title}“.",
+      "reminderKicker": "Áminning: {sender} bíður eftir undirskrift þinni",
+      "reminderPreview": "Áminning um að fara yfir og undirrita „{title}“.",
+      "reminderSubject": "Áminning: {sender} bíður eftir að þú undirritir „{title}“",
+      "subject": "{sender} sendi þér „{title}“ til undirritunar"
+    },
+    "voided": {
+      "body": "Þú þarft ekki lengur að undirrita hana og undirritunartengillinn hættir að virka.",
+      "kicker": "{sender} afturkallaði þessa undirritunarbeiðni",
+      "preview": "{sender} afturkallaði þessa undirritunarbeiðni.",
+      "reason": "Ástæða viðkomandi",
+      "subject": "„{title}“ var afturkallað"
+    }
+  },
+  "statusReport": {
+    "footer": "Þú færð þetta vegna þess að þú fylgist með {project}.",
+    "intro": "Hæ {name}, hér er nýjasta stöðuskýrslan.",
+    "introNoName": "Hér er nýjasta stöðuskýrslan.",
+    "kicker": "Stöðuskýrsla · {period}",
+    "preview": "{project}: {status}. Stöðuskýrsla fyrir {period}.",
+    "publishedBy": "Birt af {name}.",
+    "status": {
+      "amber": "Í hættu",
+      "green": "Á áætlun",
+      "red": "Á eftir áætlun"
+    },
+    "statusLabel": "Heildarstaða",
+    "subject": "Stöðuskýrsla: {project}, {period} ({status})",
+    "view": "Skoða alla skýrsluna"
+  },
+  "task": {
+    "due": "Á gjalddaga",
+    "intro": "{assigner} úthlutaði þér verki.",
+    "priorities": {
+      "high": "Hátt",
+      "low": "Lágt",
+      "medium": "Miðlungs",
+      "urgent": "Brýnt"
+    },
+    "priority": "Forgangur",
+    "project": "Verkefni",
+    "subject": "{assigner} úthlutaði þér: {title}",
+    "view": "Skoða verk"
+  },
+  "workspaceInvite": {
+    "accept": "Samþykkja boð",
+    "body": "Þér hefur verið boðið í {workspace} í WeldSuite sem {role}. Samþykktu boðið til að byrja.",
+    "footer": "Þetta boð var sent á {email}. Ef þú áttir ekki von á því geturðu hunsað þennan tölvupóst.",
+    "intro": "{inviter} bauð þér að taka þátt í",
+    "preview": "Vertu með í {workspace} í WeldSuite.",
+    "subject": "{inviter} bauð þér í {workspace} í WeldSuite"
+  }
+}

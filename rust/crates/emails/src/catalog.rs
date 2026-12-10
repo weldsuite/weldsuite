@@ -1,8 +1,12 @@
-//! The exported templates (`rust/catalogs/emails/`), compiled once into one
-//! minijinja environment, and [`render`].
+//! The exported templates (`rust/catalogs/emails/`), compiled into minijinja
+//! environments, and [`render`]. The hand-kept languages (`layouts.json`,
+//! `templates/<id>.json`) are compiled with the first email; each other
+//! language (`locales/<code>.json`, compressed into the binary by `build.rs`)
+//! the first time an email is written in it.
 
-use std::collections::BTreeMap;
-use std::sync::LazyLock;
+use std::collections::{BTreeMap, BTreeSet};
+use std::io::Read as _;
+use std::sync::{LazyLock, OnceLock};
 
 use minijinja::{AutoEscape, Environment, UndefinedBehavior, Value};
 use serde::Deserialize;
@@ -204,6 +208,11 @@ const TEMPLATE_FILES: &[(&str, &str)] = &[
 ];
 const LAYOUTS: &str = include_str!("../../../catalogs/emails/layouts.json");
 
+mod generated {
+    include!(concat!(env!("OUT_DIR"), "/memory_files.rs"));
+}
+use generated::MEMORY_FILES;
+
 #[derive(Deserialize)]
 struct LayoutFile {
     theme: Theme,
@@ -274,24 +283,39 @@ impl From<minijinja::Error> for EmailError {
     }
 }
 
-struct Catalog {
+/// The templates and layouts of some locales, compiled into one environment.
+struct Compiled {
     env: Environment<'static>,
-    accent: String,
-    /// Each template's flags, in the order its variant keys use.
-    flags: BTreeMap<String, Vec<String>>,
     /// Which variants have a footer.
     footers: BTreeMap<String, bool>,
     /// The `(template, locale)` pairs that were exported.
-    translated: std::collections::BTreeSet<(String, String)>,
+    translated: BTreeSet<(String, String)>,
     /// The locales that have layouts.
-    layout_locales: std::collections::BTreeSet<String>,
+    layout_locales: BTreeSet<String>,
+}
+
+/// The hand-kept locales, compiled when the first email is rendered.
+struct Catalog {
+    compiled: Compiled,
+    accent: String,
+    /// Each template's flags, in the order its variant keys use.
+    flags: BTreeMap<String, Vec<String>>,
+}
+
+/// A language outside the hand-kept four: its layouts and every template's
+/// variants (`rust/catalogs/emails/locales/<locale>.json`).
+#[derive(Deserialize)]
+struct LocaleFile {
+    locale: String,
+    layouts: BTreeMap<String, Layout>,
+    templates: BTreeMap<String, BTreeMap<String, Variant>>,
 }
 
 fn template_name(id: &str, locale: &str, key: &str, part: &str) -> String {
     format!("{id}/{locale}/{key}/{part}")
 }
 
-fn build() -> Catalog {
+fn environment() -> Environment<'static> {
     let mut env = Environment::new();
     env.set_undefined_behavior(UndefinedBehavior::Strict);
     env.set_auto_escape_callback(|name| {
@@ -318,60 +342,119 @@ fn build() -> Catalog {
     env.add_filter("preview_block", |value: String| {
         escape::preview_block(&value)
     });
+    env
+}
 
+impl Compiled {
+    fn new() -> Self {
+        Self {
+            env: environment(),
+            footers: BTreeMap::new(),
+            translated: BTreeSet::new(),
+            layout_locales: BTreeSet::new(),
+        }
+    }
+
+    fn add_layout(&mut self, locale: &str, brand: &str, layout: Layout) {
+        self.layout_locales.insert(locale.to_owned());
+        self.env
+            .add_template_owned(format!("layout/{locale}/{brand}/plain"), layout.plain)
+            .expect("a layout compiles");
+        self.env
+            .add_template_owned(format!("layout/{locale}/{brand}/footer"), layout.footer)
+            .expect("a layout compiles");
+    }
+
+    /// A template's variants in one locale (`file` names it in a panic).
+    fn add_variants(
+        &mut self,
+        file: &str,
+        id: &str,
+        locale: &str,
+        variants: BTreeMap<String, Variant>,
+    ) {
+        self.translated.insert((id.to_owned(), locale.to_owned()));
+        for (key, variant) in variants {
+            let name = |part: &str| template_name(id, locale, &key, part);
+            let mut parts = vec![
+                (name("subject"), variant.subject),
+                (name("preview"), variant.preview),
+                (name("html"), variant.html),
+            ];
+            self.footers
+                .insert(name("footer"), variant.footer.is_some());
+            if let Some(footer) = variant.footer {
+                parts.push((name("footer"), footer));
+            }
+            for (brand, text) in variant.text {
+                parts.push((name(&format!("text/{brand}")), text));
+            }
+            for (part, source) in parts {
+                self.env
+                    .add_template_owned(part, source)
+                    .unwrap_or_else(|error| panic!("{file}: a template compiles: {error}"));
+            }
+        }
+    }
+}
+
+fn build() -> Catalog {
+    let mut compiled = Compiled::new();
     let layouts: LayoutFile = serde_json::from_str(LAYOUTS).expect("layouts.json parses");
-    let mut layout_locales = std::collections::BTreeSet::new();
     for (locale, brands) in layouts.layouts {
-        layout_locales.insert(locale.clone());
         for (brand, layout) in brands {
-            env.add_template_owned(format!("layout/{locale}/{brand}/plain"), layout.plain)
-                .expect("a layout compiles");
-            env.add_template_owned(format!("layout/{locale}/{brand}/footer"), layout.footer)
-                .expect("a layout compiles");
+            compiled.add_layout(&locale, &brand, layout);
         }
     }
 
     let mut flags = BTreeMap::new();
-    let mut footers = BTreeMap::new();
-    let mut translated = std::collections::BTreeSet::new();
     for (file, json) in TEMPLATE_FILES {
         let template: TemplateFile = serde_json::from_str(json)
             .unwrap_or_else(|error| panic!("{file}.json parses: {error}"));
         for (locale, variants) in template.variants {
-            translated.insert((template.id.clone(), locale.clone()));
-            for (key, variant) in variants {
-                let name = |part: &str| template_name(&template.id, &locale, &key, part);
-                let mut parts = vec![
-                    (name("subject"), variant.subject),
-                    (name("preview"), variant.preview),
-                    (name("html"), variant.html),
-                ];
-                footers.insert(name("footer"), variant.footer.is_some());
-                if let Some(footer) = variant.footer {
-                    parts.push((name("footer"), footer));
-                }
-                for (brand, text) in variant.text {
-                    parts.push((name(&format!("text/{brand}")), text));
-                }
-                for (part, source) in parts {
-                    env.add_template_owned(part, source)
-                        .unwrap_or_else(|error| panic!("{file}: a template compiles: {error}"));
-                }
-            }
+            compiled.add_variants(file, &template.id, &locale, variants);
         }
         flags.insert(template.id, template.flags);
     }
     Catalog {
-        env,
+        compiled,
         accent: layouts.theme.accent,
         flags,
-        footers,
-        translated,
-        layout_locales,
     }
 }
 
 static CATALOG: LazyLock<Catalog> = LazyLock::new(build);
+
+/// One per `MEMORY_FILES` entry, compiled the first time an email is written
+/// in that language: forty languages at once would make every server start
+/// compile ten times the templates it needs.
+static MEMORY: LazyLock<Vec<OnceLock<Compiled>>> =
+    LazyLock::new(|| MEMORY_FILES.iter().map(|_| OnceLock::new()).collect());
+
+fn build_locale(file: &str, compressed: &[u8]) -> Compiled {
+    let mut json = String::new();
+    flate2::read::ZlibDecoder::new(compressed)
+        .read_to_string(&mut json)
+        .unwrap_or_else(|error| panic!("locales/{file}.json decompresses: {error}"));
+    let parsed: LocaleFile = serde_json::from_str(&json)
+        .unwrap_or_else(|error| panic!("locales/{file}.json parses: {error}"));
+    let mut compiled = Compiled::new();
+    for (brand, layout) in parsed.layouts {
+        compiled.add_layout(&parsed.locale, &brand, layout);
+    }
+    for (id, variants) in parsed.templates {
+        compiled.add_variants(file, &id, &parsed.locale, variants);
+    }
+    compiled
+}
+
+/// The compiled templates of a language outside the hand-kept four, when it
+/// has a file.
+fn memory_locale(locale: &str) -> Option<&'static Compiled> {
+    let index = MEMORY_FILES.iter().position(|(code, _)| *code == locale)?;
+    let (file, compressed) = MEMORY_FILES[index];
+    Some(MEMORY[index].get_or_init(|| build_locale(file, compressed)))
+}
 
 /// Where the exported WeldSuite layout loads its logo from: the hosted EU
 /// install's platform, which serves it as a static asset.
@@ -406,8 +489,18 @@ pub(crate) fn theme_accent() -> &'static str {
     &CATALOG.accent
 }
 
-fn render_part(name: &str, ctx: &Value) -> Result<String, EmailError> {
-    Ok(CATALOG.env.get_template(name)?.render(ctx.clone())?)
+/// Where `locale` is compiled, when it has templates at all.
+fn compiled_for(locale: &str) -> Option<&'static Compiled> {
+    let catalog = &*CATALOG;
+    if catalog.compiled.layout_locales.contains(locale) {
+        Some(&catalog.compiled)
+    } else {
+        memory_locale(locale)
+    }
+}
+
+fn render_part(compiled: &Compiled, name: &str, ctx: &Value) -> Result<String, EmailError> {
+    Ok(compiled.env.get_template(name)?.render(ctx.clone())?)
 }
 
 /// Render template `id` (`renderEmail`): `flags` picks the variant (the set
@@ -436,18 +529,23 @@ pub fn render(
         .join("+");
     // A template (or layout) a language has no translation of is sent in
     // English.
-    let template_locale = if catalog
-        .translated
-        .contains(&(id.to_owned(), locale.as_str().to_owned()))
-    {
-        locale.as_str()
-    } else {
-        weldsuite_i18n::DEFAULT
+    let english = &catalog.compiled;
+    let own = compiled_for(locale.as_str());
+    let (templates, template_locale) = match own {
+        Some(compiled)
+            if compiled
+                .translated
+                .contains(&(id.to_owned(), locale.as_str().to_owned())) =>
+        {
+            (compiled, locale.as_str())
+        }
+        _ => (english, weldsuite_i18n::DEFAULT),
     };
-    let layout_locale = if catalog.layout_locales.contains(locale.as_str()) {
-        locale.as_str()
-    } else {
-        weldsuite_i18n::DEFAULT
+    let (layouts, layout_locale) = match own {
+        Some(compiled) if compiled.layout_locales.contains(locale.as_str()) => {
+            (compiled, locale.as_str())
+        }
+        _ => (english, weldsuite_i18n::DEFAULT),
     };
     let locale = template_locale;
     let name = |part: &str| template_name(id, locale, &key, part);
@@ -458,7 +556,7 @@ pub fn render(
     let ctx = Value::from(vars);
 
     // `subject(...).replace(/[\r\n]+/g, ' ').trim()`
-    let subject = render_part(&name("subject"), &ctx)?;
+    let subject = render_part(templates, &name("subject"), &ctx)?;
     let subject = subject
         .split(['\r', '\n'])
         .filter(|part| !part.is_empty())
@@ -466,18 +564,18 @@ pub fn render(
         .join(" ")
         .trim()
         .to_owned();
-    let preview = render_part(&name("preview"), &ctx)?;
-    let has_footer = catalog
+    let preview = render_part(templates, &name("preview"), &ctx)?;
+    let has_footer = templates
         .footers
         .get(&name("footer"))
         .copied()
         .unwrap_or(false);
     let footer = if has_footer {
-        Some(render_part(&name("footer"), &ctx)?)
+        Some(render_part(templates, &name("footer"), &ctx)?)
     } else {
         None
     };
-    let content = render_part(&name("html"), &ctx)?;
+    let content = render_part(templates, &name("html"), &ctx)?;
 
     let mut layout = BTreeMap::new();
     layout.insert("__preview".to_owned(), Value::from(preview));
@@ -492,6 +590,7 @@ pub fn render(
     }
     let shape = if has_footer { "footer" } else { "plain" };
     let html = render_part(
+        layouts,
         &format!("layout/{layout_locale}/{}/{shape}", brand.key()),
         &Value::from(layout),
     )?;
@@ -499,7 +598,7 @@ pub fn render(
         (EmailBrand::WeldSuite { .. }, Some(origin)) => with_logo_from(&html, origin),
         _ => html,
     };
-    let text = render_part(&name(&format!("text/{}", brand.key())), &ctx)?;
+    let text = render_part(templates, &name(&format!("text/{}", brand.key())), &ctx)?;
     Ok(RenderedEmail {
         subject,
         html,
@@ -543,6 +642,7 @@ mod tests {
     #[test]
     fn the_logo_comes_from_the_platform_the_install_names() {
         let layout = CATALOG
+            .compiled
             .env
             .get_template("layout/en/weldsuite/plain")
             .expect("layout")
@@ -575,12 +675,47 @@ mod tests {
                 for shape in ["plain", "footer"] {
                     assert!(
                         CATALOG
+                            .compiled
                             .env
                             .get_template(&format!("layout/{locale}/{brand}/{shape}"))
                             .is_ok()
                     );
                 }
             }
+        }
+    }
+
+    /// Every language with email strings has its own templates: the
+    /// hand-kept four compiled at start, the others from `locales/`, each
+    /// with every template and every brand's layout.
+    #[test]
+    fn every_language_has_every_template() {
+        let ids: BTreeSet<&str> = CATALOG.flags.keys().map(String::as_str).collect();
+        for locale in crate::data::locales() {
+            let compiled = compiled_for(locale)
+                .unwrap_or_else(|| panic!("{locale} has email strings but no templates"));
+            let translated: BTreeSet<&str> = compiled
+                .translated
+                .iter()
+                .filter(|(_, l)| l == locale)
+                .map(|(id, _)| id.as_str())
+                .collect();
+            assert_eq!(translated, ids, "{locale}");
+            for brand in BRANDS {
+                for shape in ["plain", "footer"] {
+                    assert!(
+                        compiled
+                            .env
+                            .get_template(&format!("layout/{locale}/{brand}/{shape}"))
+                            .is_ok(),
+                        "{locale} {brand} {shape}"
+                    );
+                }
+            }
+        }
+        // The hand-kept four are not in `locales/` too.
+        for locale in LOCALES {
+            assert!(MEMORY_FILES.iter().all(|(code, _)| *code != locale));
         }
     }
 

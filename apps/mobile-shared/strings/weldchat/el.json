@@ -313,7 +313,7 @@
       "projects": "Έργα",
       "tasks": "Εργασίες",
       "crm": "CRM",
-      "helpdesk": "Helpdesk",
+      "helpdesk": "Υποστήριξη",
       "memberCount": {
         "one": "{count} μέλος",
         "other": "{count} μέλη"

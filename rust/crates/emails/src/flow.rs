@@ -162,7 +162,11 @@ pub fn period_label(locale: EmailLocale, period: &str) -> String {
     }
     match two_digits(rest) {
         Some(month @ 1..=12) => {
-            let name = crate::data::month_long(locale, u8::try_from(month).unwrap_or(1));
+            // `dates.months` of the email strings, as `periodLabel` reads them.
+            let name = crate::data::strings(locale)["dates"]["months"]
+                [usize::try_from(month - 1).unwrap_or_default()]
+            .as_str()
+            .unwrap_or_default();
             format!("{name} {year}")
         }
         _ => period.to_owned(),

@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Libellum rationum tuum inspice, depone et solve, aut pretium propositum accipe.",
+  "home": {
+    "title": "Libelli rationum et pretia proposita",
+    "body": "Nexum in epistula electronica quam accepisti aperi ut libellum rationum vel pretium propositum inspicias, deponas et interrete solvas vel accipias."
+  },
+  "invalid": {
+    "title": "Hic nexus iam non valet",
+    "body": "Hic nexus iam non valet. Pete a missore novum."
+  },
+  "error": {
+    "title": "Aliquid erravit",
+    "body": "Haec pagina onerari non potuit. Verifica nexum tuum et tenta iterum.",
+    "retry": "Iterum temptare"
+  },
+  "kind": {
+    "invoice": "Ratio",
+    "quote": "Citatio"
+  },
+  "from": "A",
+  "billTo": "Rationem mittere ad",
+  "quoteFor": "Paratum pro",
+  "issueDate": "Dies editionis",
+  "dueDate": "Dies solutionis",
+  "validUntil": "Valet usque ad",
+  "lines": {
+    "caption": "Lineae",
+    "description": "Descriptio",
+    "quantity": "Qt.",
+    "unitPrice": "Pretium unitarium",
+    "vat": "TVA",
+    "total": "Summa"
+  },
+  "totals": {
+    "subtotal": "Summa partialis",
+    "vatAt": "IVA {rate}%",
+    "total": "Summa",
+    "paid": "Solutum",
+    "balanceDue": "Residuum solvendum"
+  },
+  "notes": "Notae",
+  "paymentTerms": "Condiciones solutionis",
+  "details": {
+    "title": "Solve per translationem argentariam",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Referentia",
+    "vatNumber": "Numerus TVA",
+    "registrationNumber": "Camera mercaturae",
+    "email": "Epistula electronica",
+    "phone": "Telephonum"
+  },
+  "status": {
+    "paid": {
+      "title": "Solutum",
+      "body": "Hic libellus rationum solutus est. Gratias tibi agimus."
+    },
+    "partiallyPaid": {
+      "title": "Ex parte solutum",
+      "body": "Reliquum {balance} adhuc solvendum est."
+    },
+    "overdue": {
+      "title": "Serum",
+      "body": "Hic libellus rationum die {date} solvendus erat. Quaesumus, solve quam primum."
+    },
+    "cancelled": {
+      "title": "Abrogatum",
+      "body": "Hoc documentum cancellatum est. Nihil solvendum est."
+    },
+    "pending": {
+      "title": "Solutio pendens",
+      "body": "Solutio tua tractatur. Hoc paulisper durare potest."
+    },
+    "accepted": {
+      "title": "Acceptum",
+      "body": "Hoc pretium propositum acceptum est."
+    },
+    "declined": {
+      "title": "Recusatum",
+      "body": "Hoc pretium propositum recusatum est."
+    },
+    "expired": {
+      "title": "Exspiratum",
+      "body": "Hoc pretium propositum usque ad {date} valebat neque iam accipi potest.",
+      "bodyWithoutDate": "Hoc pretium propositum exspiravit neque iam accipi potest."
+    }
+  },
+  "actions": {
+    "downloadPdf": "Onerare PDF",
+    "payNow": "Solve nunc {amount}",
+    "paying": "Pagina solutionis aperitur",
+    "printPage": "Imprime"
+  },
+  "pay": {
+    "methods": "Solve interrete per iDEAL, Bancontact, chartam creditoriam aliamve rationem.",
+    "conflict": "In hoc documento nihil iam solvendum est. Paginam renova ut statum recentissimum videas.",
+    "unavailable": "Solutio interretialis nunc praesto non est. Per translationem argentariam solvere potes, notis infra positis adhibitis.",
+    "rateLimited": "Nimis multi conatus. Exspecta minutum et tenta iterum.",
+    "notFound": "Hic nexus iam non valet. Pete a missore novum.",
+    "generic": "Solutionem incipere non potuimus. Quaesumus, iterum conare."
+  },
+  "accept": {
+    "title": "Hoc pretium propositum accipe",
+    "intro": "Nomen tuum et inscriptionem electronicam insere ut hoc pretium propositum accipias.",
+    "name": "Nomen plenum",
+    "email": "Inscriptio epistulae electronicae",
+    "emailHint": "Forma: you@example.com",
+    "agree": "Hoc pretium propositum eiusque condiciones accipio",
+    "submit": "Accipere pretium propositum",
+    "submitting": "Accipitur",
+    "nameRequired": "Nomen tuum plenum insere.",
+    "emailInvalid": "Inscriptionem electronicam forma you@example.com insere.",
+    "agreeRequired": "Capsulam nota ut pretium propositum accipias.",
+    "errorPrefix": "Error",
+    "conflict": "Hoc pretium propositum iam accipi non potest. Paginam renova ut statum recentissimum videas.",
+    "rateLimited": "Nimis multi conatus. Exspecta minutum et tenta iterum.",
+    "notFound": "Hic nexus iam non valet. Pete a missore novum.",
+    "generic": "Responsum tuum servare non potuimus. Quaesumus, iterum conare.",
+    "doneTitle": "Pretium propositum acceptum",
+    "doneBody": "Acceptum a {name} die {when}.",
+    "thanks": "Gratias tibi agimus. Missor certior factus est."
+  },
+  "return": {
+    "title": "Solutio",
+    "received": {
+      "title": "Solutio accepta",
+      "body": "Gratias tibi agimus. Solutio tua accepta est."
+    },
+    "pending": {
+      "title": "Solutio pendens",
+      "body": "Solutio tua nondum confirmata est. Hoc paulisper durare potest: post minutam iterum inspice."
+    },
+    "notCompleted": {
+      "title": "Solutio non perfecta",
+      "body": "Solutio perfecta non est, neque quicquam exactum est. Iterum conari potes."
+    },
+    "tryAgain": "Iterum temptare",
+    "refresh": "Examina iterum",
+    "back": "Retro ad documentum"
+  }
+}

@@ -1,0 +1,659 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Deavdde ja vurke du joavkku WeldPass-sisačálihandieđuid njuolgga daid gieddiide gos dárbbašat daid."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "se-NO"
+  },
+  "loading": {
+    "message": "Viežžamin…"
+  },
+  "retry": {
+    "message": "Geahččal fas"
+  },
+  "cancel": {
+    "message": "Gaskkalduhte"
+  },
+  "openWebApp": {
+    "message": "Raba WeldSuite"
+  },
+  "signedOutTitle": {
+    "message": "Čálit sisa WeldPass:ii"
+  },
+  "signedOutBody": {
+    "message": "Čále sisa WeldSuite-kontoin čujuhusas $1."
+  },
+  "noWorkspaceTitle": {
+    "message": "Ii vel bargosadji"
+  },
+  "noWorkspaceBody": {
+    "message": "Du kontos ii leat vel bargosadji dán serveris. Ráhkat bargosaji dahje searvva dakkárii WeldSuite-vuogádagas."
+  },
+  "authFailedTitle": {
+    "message": "Ii sáhte dárkkistit du sisačáliheami"
+  },
+  "tabLogins": {
+    "message": "Sisačálihusat"
+  },
+  "searchLabel": {
+    "message": "Oza sisačálihandieđuid"
+  },
+  "forHost": {
+    "message": "$1 várás"
+  },
+  "allLogins": {
+    "message": "Buot sisačálihandieđut"
+  },
+  "searchResults": {
+    "message": "Bohtosat"
+  },
+  "noMatches": {
+    "message": "Dán neahttabáikái eai leat vurkejuvvon sisačálihandieđut."
+  },
+  "noResults": {
+    "message": "Sisačálihandieđut eai heive du ohcamii."
+  },
+  "noItems": {
+    "message": "Sisačálihandieđut eai leat vel vurkejuvvon."
+  },
+  "saveForSite": {
+    "message": "Vurke sisačálihandieđuid dán neahttabáikái"
+  },
+  "fill": {
+    "message": "Deavdin"
+  },
+  "fillItem": {
+    "message": "Deavdde $1"
+  },
+  "copyUsername": {
+    "message": "Kopieara geavaheaddjinama"
+  },
+  "copyPassword": {
+    "message": "Kopieara beassansáni"
+  },
+  "copyTotp": {
+    "message": "Kopiere 2FA-koda"
+  },
+  "openSite": {
+    "message": "Raba neahttabáikki"
+  },
+  "usernameCopied": {
+    "message": "Geavaheaddjinamma kopierejuvvon."
+  },
+  "passwordCopied": {
+    "message": "Beassansátni kopierejuvvon."
+  },
+  "totpCopied_one": {
+    "message": "2FA-koda kopierejuvvon. Gustovaš vel $1 sekunda."
+  },
+  "totpCopied_two": {
+    "message": "2FA-koda kopierejuvvon. Gustovaš vel $1 sekundda."
+  },
+  "totpCopied_other": {
+    "message": "2FA-koda kopierejuvvon. Gustovaš vel $1 sekundda."
+  },
+  "noPassword": {
+    "message": "Dáin sisačálihandieđuin ii leat beassansátni."
+  },
+  "copyFailed": {
+    "message": "Ii sáhttán kopieret čuohpusgirjái."
+  },
+  "filledBoth": {
+    "message": "Geavaheaddjinamma ja beassansátni devdojuvvon."
+  },
+  "filledPassword": {
+    "message": "Beassansátni devdojuvvon."
+  },
+  "filledUsername": {
+    "message": "Geavaheaddjinamma devdojuvvon. Joatkke beassansátnevuhkii, ja deaddil de fas Deavdde."
+  },
+  "fillNoFields": {
+    "message": "Dán siiddus ii gávdnon sisačálihanskovvi."
+  },
+  "fillInsecure": {
+    "message": "Du sihkkarvuođa dihtii WeldPass deavdá dušše https-siidduin."
+  },
+  "fillUnsupported": {
+    "message": "WeldPass ii sáhte deavdit dán siiddus."
+  },
+  "fillNoPage": {
+    "message": "Ii leat siidu maid deavdit. Raba neahttabáikki ja geahččal fas."
+  },
+  "fillHostMismatch": {
+    "message": "Dát sisačálihandieđut gullet eará neahttabáikái."
+  },
+  "fillPageChanged": {
+    "message": "Siidu rievddai deavdima áigge. Mihkkege ii devdojuvvon."
+  },
+  "fillFailed": {
+    "message": "Ii olahan siiddu. Ođasmahte dan ja geahččal fas."
+  },
+  "fieldTitle": {
+    "message": "Namahus"
+  },
+  "fieldUrl": {
+    "message": "Neahttabáiki"
+  },
+  "fieldUsername": {
+    "message": "Geavaheaddjinamma"
+  },
+  "fieldPassword": {
+    "message": "Beassansátni"
+  },
+  "fieldVault": {
+    "message": "Čiehkavuorká"
+  },
+  "personalVault": {
+    "message": "Persovnnalaš"
+  },
+  "showPassword": {
+    "message": "Čájet beassansáni"
+  },
+  "hidePassword": {
+    "message": "Čiega beassansáni"
+  },
+  "save": {
+    "message": "Vurke sisačálihandieđuid"
+  },
+  "saving": {
+    "message": "Vurkemin…"
+  },
+  "saved": {
+    "message": "Sisačálihandieđut vurkejuvvon."
+  },
+  "noWritableVault": {
+    "message": "Dus ii leat čiehkavuorká masa sáhtát lasihit sisačálihandieđuid."
+  },
+  "validationFailed": {
+    "message": "Dárkkis gieddiid ja geahččal fas."
+  },
+  "genPassword": {
+    "message": "Ráhkaduvvon beassansátni"
+  },
+  "genLength": {
+    "message": "Guhkkodat"
+  },
+  "genUppercase": {
+    "message": "Stuora bustávat"
+  },
+  "genDigits": {
+    "message": "Lohkut"
+  },
+  "genSymbols": {
+    "message": "Symbolat"
+  },
+  "genRegenerate": {
+    "message": "Ođđa beassansátni"
+  },
+  "genCopy": {
+    "message": "Kopiere"
+  },
+  "genFill": {
+    "message": "Deavdde siidui"
+  },
+  "genFilled_one": {
+    "message": "Devdojuvvon $1 beassansátnegieddi."
+  },
+  "genFilled_two": {
+    "message": "Devdojuvvon $1 beassansátnegietti."
+  },
+  "genFilled_other": {
+    "message": "Devdojuvvon $1 beassansátnegietti."
+  },
+  "genNoFields": {
+    "message": "Dán siiddus ii gávdnon ođđa beassansáni gieddi."
+  },
+  "strengthLabel": {
+    "message": "Gievravuohta"
+  },
+  "strengthWeak": {
+    "message": "Hearki"
+  },
+  "strengthFair": {
+    "message": "Gaskalaš"
+  },
+  "strengthStrong": {
+    "message": "Nanus"
+  },
+  "errorSession": {
+    "message": "Du sešuvdna lea nohkan. Čále sisa ođđasit."
+  },
+  "errorForbidden": {
+    "message": "Dus ii leat beassan beassansátnehálddašeapmái dán bargosajis."
+  },
+  "errorNotFound": {
+    "message": "Dát sisačálihandieđut eai leat šat."
+  },
+  "errorNetwork": {
+    "message": "Ii olahan WeldSuite-vuogádaga. Dárkkis oktavuođa."
+  },
+  "errorGeneric": {
+    "message": "Juoga mannjánii. Geahččal ođđasit."
+  },
+  "close": {
+    "message": "Gidde"
+  },
+  "moreTabs": {
+    "message": "Eanet gilkorat"
+  },
+  "moreTabsCount": {
+    "message": "+{count} eanet"
+  },
+  "errorServer": {
+    "message": "WeldPass ii olat iežas duogášbálvalusa. Gidde dán ja geahččal fas."
+  },
+  "inlineOpen": {
+    "message": "Raba WeldPass"
+  },
+  "inlineMenuTitle": {
+    "message": "WeldPass-sisačálihandieđut"
+  },
+  "loadingWorkspaces": {
+    "message": "Du bargosajit viežžojuvvojit…"
+  },
+  "menuExpired": {
+    "message": "Dát fállu lea giddejuvvon. Coahkkal gieddái fas."
+  },
+  "menuFrameOrigin": {
+    "message": "Deavdá $1, rámma dán siiddus."
+  },
+  "menuListLabel": {
+    "message": "Dán neahttabáikki vurkejuvvon sisačálihandieđut"
+  },
+  "menuNoTotp": {
+    "message": "Dán neahttabáikái eai leat vurkejuvvon 2FA-kodat."
+  },
+  "menuTotpFor": {
+    "message": "2FA-koda: $1"
+  },
+  "menuUnsupported": {
+    "message": "Dát neahttalohkki ii sáhte duođaštit ahte fállu oidno, nu ahte WeldPass ii deavdde das. Geavat baicca reaidoholgga boalu."
+  },
+  "menuUseGenerated": {
+    "message": "Geavat dán beassansáni"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Vállje bargosaji"
+  },
+  "promptExpired": {
+    "message": "Dát sisačálihandieđut eai šat vuordde vurkejuvvot."
+  },
+  "promptNever": {
+    "message": "Ii goassige dán neahttabáikái"
+  },
+  "promptNoUsername": {
+    "message": "Ii geavaheaddjinamma"
+  },
+  "promptNotNow": {
+    "message": "Eai dál"
+  },
+  "promptSaveTitle": {
+    "message": "Vurket sisačálihandieđuid neahttabáikái $1?"
+  },
+  "promptTitle": {
+    "message": "Vurke sisačálihandieđuid WeldPass-prográmmain"
+  },
+  "promptUpdate": {
+    "message": "Ođasmahte"
+  },
+  "promptUpdateTitle": {
+    "message": "Ođasmahttit $1 beassansáni?"
+  },
+  "serverAddressEmpty": {
+    "message": "Čále du servera čujuhusa."
+  },
+  "serverAddressInsecure": {
+    "message": "Geavat https-čujuhusa. Dábálaš http doaibmá dušše localhost-čujuhusas."
+  },
+  "serverAddressInvalid": {
+    "message": "Dát ii leat servera čujuhus."
+  },
+  "serverChange": {
+    "message": "Geavat eará servera"
+  },
+  "serverGrant": {
+    "message": "Divtte beassat"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Dát server ii vel doarjo sisačáliheami WeldPass-lassemoduvllas. Bivdde dan administráhtora bidjat OIDC_EXTENSION_CLIENT_ID."
+  },
+  "serverNoPermission": {
+    "message": "WeldPass dárbbaša du lobi olahit dán servera ja dan sisačálihansiiddu."
+  },
+  "serverNoWeldPass": {
+    "message": "Dát server ii fála WeldPass-bálvalusa."
+  },
+  "serverNotWeldSuite": {
+    "message": "Dát čujuhus ii leat WeldSuite-server, dahje das lea veršuvdna maid WeldPass ii sáhte geavahit."
+  },
+  "serverUnreachable": {
+    "message": "Ii olahan servera. Dárkkis oktavuođa ja geahččal fas."
+  },
+  "settingsAccount": {
+    "message": "Du konto"
+  },
+  "settingsAddSite": {
+    "message": "Lasit neahttabáikki"
+  },
+  "settingsInline": {
+    "message": "Fálut sisačálihangieddiin"
+  },
+  "settingsInlineMenus": {
+    "message": "Čájet WeldPass sisačálihangieddiin"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "Govaš sisačálihan-, registrerén- ja 2FA-gieddiin rahpá neahttabáikki vurkejuvvon sisačálihandieđuid. Ii goassige dáppe listejuvvon neahttabáikkiin."
+  },
+  "settingsManageAccount": {
+    "message": "Hálddaš du konto"
+  },
+  "settingsNoSites": {
+    "message": "Eai leat spiehkastuvvon neahttabáikkit."
+  },
+  "settingsRemoveSite": {
+    "message": "Váldde eret $1"
+  },
+  "settingsSave": {
+    "message": "Vurkenfálaldagat"
+  },
+  "settingsSavePrompts": {
+    "message": "Fála vurket ja ođasmahttit sisačálihandieđuid"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "Go čálát sisa muhtun sadjái, de WeldPass jearrá galgá go vurket sisačálihandieđuid. Neahttabáikkit main válljejit Ii goassige leat listejuvvon dáppe."
+  },
+  "settingsServer": {
+    "message": "WeldSuite-server"
+  },
+  "settingsServerBack": {
+    "message": "Geavat fas WeldSuite EU"
+  },
+  "settingsServerConnect": {
+    "message": "Čatnat"
+  },
+  "settingsServerCurrent": {
+    "message": "WeldPass geavaha $1."
+  },
+  "settingsServerDefault": {
+    "message": "(standárda)"
+  },
+  "settingsServerHelp": {
+    "message": "Iežas hálddašan WeldSuite várás. WeldPass jearrá lobi olahit dan, ja de čálát sisa doppe."
+  },
+  "settingsServerIssuer": {
+    "message": "Dát server čálíha du sisa čujuhusas $1. Divtte WeldPass olahit dan maid."
+  },
+  "settingsServerOwn": {
+    "message": "Geavat iežat servera"
+  },
+  "settingsSignedInAs": {
+    "message": "Čálihan sisa $1 geavaheaddjin serveris $2."
+  },
+  "settingsTitle": {
+    "message": "Heivehusat"
+  },
+  "settingsWorkspace": {
+    "message": "Bargosadji: $1"
+  },
+  "signIn": {
+    "message": "Čálit sisa"
+  },
+  "signInFailed": {
+    "message": "Sisačáliheapmi ii lihkostuvvan. Geahččal fas."
+  },
+  "signInUnreachable": {
+    "message": "Sisačálihansiiddu ii sáhttán rahpat. Dárkkis oktavuođa ja geahččal fas."
+  },
+  "signOut": {
+    "message": "Čálit olggos"
+  },
+  "signingIn": {
+    "message": "Čálimin sisa…"
+  },
+  "workspaceLabel": {
+    "message": "Bargosadji"
+  },
+  "sortButton": {
+    "message": "Čoahkkáigeassu"
+  },
+  "sortClear": {
+    "message": "Čorge sorterema"
+  },
+  "filterButton": {
+    "message": "Siidut"
+  },
+  "filterVault": {
+    "message": "Čiehkavuorká"
+  },
+  "filterTotp": {
+    "message": "2FA-koda"
+  },
+  "noFilterMatches": {
+    "message": "Sisačálihandieđut eai heive dáidda filtariidda."
+  },
+  "sortFieldName": {
+    "message": "Namma"
+  },
+  "sortFieldUpdated": {
+    "message": "Maŋemus ođasmahtton"
+  },
+  "sortAscending": {
+    "message": "Lassáneaddji"
+  },
+  "sortDescending": {
+    "message": "Unnánaddji"
+  },
+  "filterIs": {
+    "message": "lea"
+  },
+  "filterIsNot": {
+    "message": "ii leat"
+  },
+  "filterSelectCondition": {
+    "message": "Vállje eaktu"
+  },
+  "filterYes": {
+    "message": "Juo"
+  },
+  "filterNo": {
+    "message": "Ii"
+  },
+  "filterRemove": {
+    "message": "Eret sihkkelahka"
+  },
+  "filterContains": {
+    "message": "sisttisdoallá"
+  },
+  "filterNotContains": {
+    "message": "ii sisttis"
+  },
+  "filterEquals": {
+    "message": "lea seammá go"
+  },
+  "filterGreaterThan": {
+    "message": "stuorit go"
+  },
+  "filterLessThan": {
+    "message": "unnit go"
+  },
+  "filterBefore": {
+    "message": "ovdal"
+  },
+  "filterAfter": {
+    "message": "maŋŋel"
+  },
+  "filterTypeField": {
+    "message": "Čále {field}"
+  },
+  "filterSelectField": {
+    "message": "Vállje {field}"
+  },
+  "filterSelectValue": {
+    "message": "Vállje árvvu"
+  },
+  "filterEnterValue": {
+    "message": "Čále árvu"
+  },
+  "filterApply": {
+    "message": "Geavat"
+  },
+  "filterNoOptions": {
+    "message": "Ii válljejumit gávdnamis"
+  },
+  "filterSearch": {
+    "message": "Ohcet..."
+  },
+  "filterNoResults": {
+    "message": "Ii bohtosiid"
+  },
+  "toolsTitle": {
+    "message": "Reaiddut"
+  },
+  "toolsBack": {
+    "message": "Ruovttoluotta reaidduide"
+  },
+  "toolGenerator": {
+    "message": "Beassansátnegenerátor"
+  },
+  "toolGeneratorBody": {
+    "message": "Ráhkat gievrras beassansáni ja deavdde dan."
+  },
+  "toolHealth": {
+    "message": "Beassansániid dilli"
+  },
+  "toolHealthBody": {
+    "message": "Headju, máŋgii geavahuvvon ja boares beassansánit du čiehkavuorkkáin."
+  },
+  "toolBreach": {
+    "message": "Dáhtasuoládanskánner"
+  },
+  "toolBreachBody": {
+    "message": "Geahča leat go du sisačálihandieđut boahtán ovdan dáhtasuoládeamis."
+  },
+  "comingSoon": {
+    "message": "Boahtá árrat"
+  },
+  "healthChecked": {
+    "message": "Dárkkistuvvon"
+  },
+  "healthHealthy": {
+    "message": "Dearvvaš"
+  },
+  "healthWeak": {
+    "message": "Hearki"
+  },
+  "healthReused": {
+    "message": "Geardduhuvvon"
+  },
+  "healthOld": {
+    "message": "Boares"
+  },
+  "healthReusedOn_one": {
+    "message": "Geavahuvvon ođđasit $1 sisačálihandieđuin"
+  },
+  "healthReusedOn_two": {
+    "message": "Geavahuvvon ođđasit $1 sisačálihandieđuin"
+  },
+  "healthReusedOn_other": {
+    "message": "Geavahuvvon ođđasit $1 sisačálihandieđuin"
+  },
+  "healthAttention": {
+    "message": "Dárbbaša fuolahusa"
+  },
+  "healthAllHealthy": {
+    "message": "Buot beassansánit orrot dearvvašin."
+  },
+  "healthEmpty": {
+    "message": "Lasit sisačálihusaid beassansániin ja daid dárkkistuvvo dás."
+  },
+  "healthFixInWebApp": {
+    "message": "Divo WeldSuite-vuogádagas"
+  },
+  "notificationsTitle": {
+    "message": "Dieđáhusat"
+  },
+  "notificationsUnread": {
+    "message": "Dieđáhusat, $1 lohkkojuvvomeahttun"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Merke buot lohkkon"
+  },
+  "notificationsEmpty": {
+    "message": "Don leat lohkan buot."
+  },
+  "notificationsNew": {
+    "message": "Ođđa"
+  },
+  "justNow": {
+    "message": "Dál dalán"
+  },
+  "backToLogins": {
+    "message": "Ruovttoluotta sisačálihandieđuide"
+  },
+  "detailsTab": {
+    "message": "Dieđut"
+  },
+  "historyTab": {
+    "message": "Historjá"
+  },
+  "openLogin": {
+    "message": "Raba $1"
+  },
+  "detailsUpdated": {
+    "message": "Maŋemus ođasmahtton"
+  },
+  "detailsPasswordChanged": {
+    "message": "Beassansátni rievdaduvvon"
+  },
+  "showCode": {
+    "message": "Čájet koda"
+  },
+  "historyEmpty": {
+    "message": "Eai leat ovddit veršuvnnat."
+  },
+  "historyCurrent": {
+    "message": "dálá"
+  },
+  "historyCreated": {
+    "message": "Ráhkaduvvon"
+  },
+  "historyUpdated": {
+    "message": "Ođasmahtton"
+  },
+  "historyRestored": {
+    "message": "Ruovttoluotta biddjon"
+  },
+  "historyDeleted": {
+    "message": "Sihkkojuvvon"
+  },
+  "historyVersion": {
+    "message": "Veršuvdna $1"
+  },
+  "workspaceCurrent": {
+    "message": "Bargosadji: $1"
+  },
+  "searchClear": {
+    "message": "Čorge ohcama"
+  },
+  "customFieldsHint": {
+    "message": "Čájet beassansáni oaidnin dihtii dáid sisačálihandieđuid iešmearriduvvon gieddiid."
+  },
+  "copyField": {
+    "message": "Kopiere $1"
+  },
+  "fieldCopied": {
+    "message": "$1 kopierejuvvon."
+  },
+  "showField": {
+    "message": "Čájet $1"
+  },
+  "hideField": {
+    "message": "Čiega $1"
+  }
+}

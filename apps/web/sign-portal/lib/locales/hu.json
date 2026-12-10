@@ -1,0 +1,180 @@
+{
+  "metaTitle": "Dokumentum aláírása",
+  "metaDescription": "Tekintse át és írja alá a részére küldött dokumentumot.",
+  "home": {
+    "title": "Dokumentum aláírása",
+    "body": "Nyissa meg a kapott e-mailben található hivatkozást a dokumentum áttekintéséhez és aláírásához."
+  },
+  "poweredBy": "Az elektronikus aláírást a WeldSign biztosítja",
+  "language": "Nyelv",
+  "loading": "Betöltés",
+  "opening": {
+    "title": "Dokumentum megnyitása"
+  },
+  "notFound": {
+    "title": "Ez a hivatkozás nem működik",
+    "body": "A hivatkozás érvénytelen vagy már nem aktív. Kérjen újat attól, aki elküldte Önnek."
+  },
+  "error": {
+    "title": "Valami elromlott",
+    "body": "Nem sikerült betölteni a dokumentumot. Ellenőrizze a kapcsolatot, és próbálja újra.",
+    "retry": "Újra",
+    "generic": "Valami elromlott. Próbálja újra.",
+    "network": "Nem sikerült elérni a kiszolgálót. Ellenőrizze a kapcsolatot, és próbálja újra."
+  },
+  "code": {
+    "emailTitle": "Adja meg a kódját",
+    "emailBody": "Kódot küldtünk ide: {hint}. Adja meg a dokumentum megnyitásához.",
+    "emailBodyNoHint": "Kódot küldtünk az e-mail-címére. Adja meg a dokumentum megnyitásához.",
+    "accessTitle": "Adja meg a hozzáférési kódot",
+    "accessBody": "A feladó megosztott Önnel egy hozzáférési kódot. Adja meg a dokumentum megnyitásához.",
+    "label": "Kód",
+    "submit": "Tovább",
+    "verifying": "Folyószámla",
+    "resend": "Új kód küldése",
+    "resent": "Új kódot küldtünk Önnek.",
+    "wrongCode": "A kód helytelen.",
+    "wrongCodeAttemptsLeft": {
+      "one": "A kód helytelen. Még {count} próbálkozása maradt.",
+      "other": "A kód helytelen. Még {count} próbálkozása maradt."
+    },
+    "locked": "Túl sok sikertelen próbálkozás. Kérje meg a feladót, hogy küldjön új hivatkozást.",
+    "tooManyResends": "Az imént kért kódot. Várjon egy percet, és próbálja újra."
+  },
+  "closed": {
+    "expired": {
+      "title": "Ez a kérés lejárt",
+      "body": "A dokumentum aláírására rendelkezésre álló idő lejárt. Kérje meg a feladót, hogy küldje el újra."
+    },
+    "voided": {
+      "title": "Ezt a kérést visszavonták",
+      "body": "A feladó visszavonta ezt a kérést, így a dokumentum már nem írható alá."
+    },
+    "declined": {
+      "title": "Ezt a kérést elutasították",
+      "body": "Egy aláíró elutasította az aláírást, így a dokumentum már nem írható alá."
+    },
+    "youDeclined": {
+      "title": "Ön elutasította az aláírást",
+      "body": "Értesítettük a feladót. Bezárhatja ezt az oldalt."
+    }
+  },
+  "consent": {
+    "title": "Aláírás előtt",
+    "intro": "{sender} arra kéri, hogy tekintse át és írja alá a következőt: „{title}”.",
+    "introNoSender": "Arra kérték, hogy tekintse át és írja alá a következőt: „{title}”.",
+    "disclosureTitle": "Elektronikus dokumentumok és aláírások",
+    "disclosure": [
+      "Az „Elfogadom” lehetőség kiválasztásával Ön hozzájárul, hogy ezt a dokumentumot elektronikusan tekintse át és írja alá.",
+      "Elektronikus aláírása ugyanolyan kötelező erejű, mint a saját kezű aláírás.",
+      "Az aláírt dokumentum másolatát letöltheti, amint mindenki aláírta.",
+      "Bármikor kérhet papíralapú másolatot a feladótól.",
+      "Nem kötelező elfogadnia. Ehelyett elutasíthatja az aláírást."
+    ],
+    "agree": "Elfogadom",
+    "agreeing": "Mentés",
+    "decline": "Aláírás elutasítása",
+    "review": "Dokumentum áttekintése"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Fokozott biztonságú elektronikus aláírás",
+      "qes": "Minősített elektronikus aláírás"
+    },
+    "levelBody": {
+      "aes": "Ehhez a dokumentumhoz fokozott biztonságú elektronikus aláírás szükséges. Kizárólag Önhöz kapcsolódik, és jelzi, ha a dokumentum később megváltozik.",
+      "qes": "Ehhez a dokumentumhoz minősített elektronikus aláírás szükséges. Az EU-ban ugyanolyan joghatású, mint a saját kezű aláírás."
+    },
+    "confirmWith": "Személyazonosságát a(z) {provider} szolgáltatónál erősíti meg. Tartsa kéznél útlevelét vagy személyi igazolványát: lehet, hogy telefonjával be kell szkennelnie.",
+    "confirmWithoutProvider": "Személyazonosságát egy bizalmi szolgáltatónál erősíti meg. Tartsa kéznél útlevelét vagy személyi igazolványát: lehet, hogy telefonjával be kell szkennelnie.",
+    "finish": "Tovább ide: {provider}",
+    "finishNoProvider": "Tovább a személyazonosság ellenőrzéséhez",
+    "finishing": "Megnyitás folyamatban",
+    "unavailable": "A tanúsítvánnyal történő aláírás jelenleg nem érhető el. Próbálja újra később, vagy forduljon a feladóhoz.",
+    "returnedFailed": "Az aláírás a(z) {provider} szolgáltatóval nem sikerült. Próbálja újra, vagy utasítsa el az aláírást.",
+    "returnedFailedNoProvider": "Az aláírás nem sikerült. Próbálja újra, vagy utasítsa el az aláírást.",
+    "returnedCancelled": "Az aláírás előtt megszakította a folyamatot. Próbálja újra, vagy utasítsa el az aláírást.",
+    "signedWith": {
+      "aes": "Fokozott biztonságú elektronikus aláírással aláírva",
+      "qes": "Minősített elektronikus aláírással aláírva"
+    },
+    "evidence": "Bizonyítéki jelentés letöltése"
+  },
+  "sign": {
+    "from": "Feladó: {sender}",
+    "page": "{page}. oldal / {total}",
+    "pdfLoading": "Dokumentum betöltése",
+    "pdfFailed": "Nem sikerült megjeleníteni ezt a dokumentumot.",
+    "pdfRetry": "Újra",
+    "fieldsLeft": {
+      "one": "{count} kötelező mező van hátra",
+      "other": "{count} kötelező mező van hátra"
+    },
+    "allDone": "Minden kötelező mező ki van töltve",
+    "next": "Következő mező",
+    "start": "Indítás",
+    "finish": "Befejezés",
+    "finishing": "Befejezés folyamatban",
+    "menu": "További lehetőségek",
+    "decline": "Aláírás elutasítása",
+    "finishFailed": "Nem sikerült befejezni az aláírást. Ellenőrizze a mezőket, és próbálja újra.",
+    "finishPending": "Aláírását mentettük, de a kérést még nem sikerült lezárni. Egy pillanat múlva válassza újra a Befejezés lehetőséget.",
+    "sessionExpired": "A munkamenet lejárt. Ha ez ismételten előfordul, nyissa meg újra a hivatkozást.",
+    "signHere": "Írja alá itt",
+    "initialHere": "Kezdeti",
+    "signatureField": "Aláírásmező",
+    "initialsField": "Monogrammező",
+    "changeSignature": "Aláírás módosítása",
+    "changeInitials": "Monogram módosítása",
+    "textField": "Szövegmező",
+    "checkboxField": "Jelölőnégyzet",
+    "autoField": "Automatikusan kitöltve",
+    "required": "kötelező"
+  },
+  "adopt": {
+    "signatureTitle": "Aláírás megadása",
+    "initialsTitle": "Monogram megadása",
+    "description": "Ezt használjuk a dokumentum minden ilyen típusú mezőjéhez.",
+    "tabDraw": "Rajzolás",
+    "tabType": "Típus",
+    "tabUpload": "Feltöltés",
+    "drawLabel": "Rajzoljon ide ujjával vagy egérrel",
+    "drawArea": "Rajzterület",
+    "clear": "Törlés",
+    "typeLabel": "Az Ön neve",
+    "typeLabelInitials": "Az Ön monogramja",
+    "typePreview": "Előnézet",
+    "uploadChoose": "Kép kiválasztása",
+    "uploadReplace": "Másik kép választása",
+    "uploadHint": "Használjon fényképet vagy szkennelt képet a fehér papírra írt aláírásáról. PNG vagy JPG.",
+    "uploadInvalid": "Ez a fájl nem olvasható képként.",
+    "uploadTooBig": "A kép túl nagy. Válasszon 8 MB alatti képet.",
+    "empty": "Előbb adja meg az aláírását.",
+    "emptyInitials": "Előbb adja meg a monogramját.",
+    "tooLarge": "Ez az aláírás túl részletes. Törölje, és próbáljon egyszerűbbet.",
+    "confirm": "Elfogadás és használat",
+    "cancel": "Mégse",
+    "close": "Bezárás"
+  },
+  "decline": {
+    "title": "Aláírás elutasítása",
+    "body": "A feladó értesítést kap arról, hogy elutasította, és miért. Ez nem vonható vissza.",
+    "reasonLabel": "Indok",
+    "reasonPlaceholder": "Írja meg a feladónak, miért nem írja alá",
+    "reasonRequired": "Adjon meg egy indokot.",
+    "submit": "Elutasítás",
+    "submitting": "Elutasítás folyamatban",
+    "cancel": "Vissza",
+    "failed": "Nem sikerült elküldeni a válaszát. Kérjük, próbálja újra."
+  },
+  "result": {
+    "signedTitle": "Ön aláírta a dokumentumot",
+    "signedBody": "Köszönjük. Amint mindenki aláírta, e-mailben elküldjük Önnek az aláírt dokumentumot.",
+    "notYetTitle": "Még nem Ön következik",
+    "notYetBody": "Előbb másoknak kell aláírniuk. E-mailt küldünk, amikor Ön következik.",
+    "completedTitle": "Mindenki aláírta",
+    "completedBody": "A dokumentum elkészült. Az aláírt példányát alább töltheti le.",
+    "download": "Aláírt PDF letöltése",
+    "sentBy": "Küldte: {sender}"
+  }
+}

@@ -1,0 +1,895 @@
+{
+  "aiProvider": {
+    "body": "{who} ha activat {provider} com a proveïdor d'IA per a {workspace}. Les funcions configurades per utilitzar-lo envien el contingut a {provider}, que el tracta fora de la UE.",
+    "enabledBy": "Activat per",
+    "greeting": "Hola, {name}:",
+    "greetingNoName": "Hola,",
+    "heading": "S'ha activat {provider} per a la IA",
+    "keyOwn": "La clau pròpia de l'espai de treball",
+    "keySource": "Pagat amb",
+    "keyWeldsuite": "El compte de WeldSuite, cobrat com a crèdits d'IA",
+    "kicker": "Configuració de la IA",
+    "note": "Reps aquest correu perquè ets el propietari de l'espai de treball. Pots tornar a desactivar el proveïdor a la configuració de la IA.",
+    "open": "Obre la configuració de la IA",
+    "outsideEu": "Fora de la UE",
+    "preview": "{provider} tracta dades fora de la UE.",
+    "provider": "Proveïdor",
+    "region": "Regió",
+    "subject": "S'ha activat {provider} per a la IA a «{workspace}»"
+  },
+  "appAccess": {
+    "company": "Empresa",
+    "consent": "Regles de consentiment",
+    "consentValue": "{countries}: el consentiment previ també s'aplica a les adreces professionals",
+    "contact": "Contacte",
+    "countries": "Països",
+    "email": "Correu electrònic",
+    "kicker": "Nova sol·licitud d'accés a {app}",
+    "listSource": "Origen de la llista",
+    "listSourceDetails": "Detalls de la llista",
+    "listSources": {
+      "bought_list": "Llista comprada",
+      "other": "Altres",
+      "own_customers": "Clients propis",
+      "own_research": "Recerca pròpia"
+    },
+    "preview": "{company} ha sol·licitat accés a {app}.",
+    "review": "Revisa la sol·licitud",
+    "subject": "Sol·licitud d'accés: {app} per a {workspace}",
+    "terms": "Versió dels termes",
+    "useCase": "Cas d'ús",
+    "volume": "Enviaments per dia",
+    "website": "Lloc web",
+    "workspace": "Espai de treball",
+    "workspaceId": "ID de l'espai de treball"
+  },
+  "auth": {
+    "passwordReset": {
+      "body": "Hem rebut una sol·licitud per restablir la contrasenya de {email}.",
+      "expires": "L'enllaç i el codi caduquen d'aquí a {minutes} minuts.",
+      "footer": "Si no ho has demanat tu, pots ignorar aquest correu. La contrasenya no canviarà.",
+      "heading": "Tria una contrasenya nova",
+      "kicker": "Restabliment de la contrasenya",
+      "preview": "Tria una contrasenya nova per a {email}.",
+      "reset": "Restableix la contrasenya",
+      "subject": "Restableix la contrasenya de WeldSuite",
+      "useCode": "O introdueix aquest codi a la pantalla de restabliment:"
+    },
+    "signInCode": {
+      "body": "Introdueix aquest codi per acabar d'iniciar la sessió:",
+      "expires": "El codi caduca d'aquí a {minutes} minuts.",
+      "footer": "Si no has intentat iniciar la sessió, algú podria conèixer la teva contrasenya. Canvia-la com més aviat puguis.",
+      "heading": "Inicia la sessió a WeldSuite",
+      "kicker": "El teu codi d'inici de sessió",
+      "preview": "El teu codi d'inici de sessió és {code}.",
+      "subject": "El teu codi d'inici de sessió de WeldSuite: {code}"
+    },
+    "verifyEmail": {
+      "body": "Confirma aquesta adreça per acabar de configurar el compte.",
+      "confirm": "Confirma l'adreça de correu",
+      "expires": "L'enllaç i el codi caduquen d'aquí a {minutes} minuts.",
+      "footer": "Si no has creat cap compte de WeldSuite, pots ignorar aquest correu.",
+      "heading": "Et donem la benvinguda a WeldSuite",
+      "kicker": "Confirma la teva adreça de correu electrònic",
+      "preview": "El teu codi de confirmació és {code}.",
+      "subject": "Confirma la teva adreça de correu electrònic per a WeldSuite",
+      "useCode": "O introdueix aquest codi a la pantalla d'inici de sessió:"
+    }
+  },
+  "billingDunning": {
+    "amount": "Import pendent",
+    "ended": {
+      "body": "Un pagament de {amount} pel pla {plan} de {workspace} ha quedat pendent, de manera que l'espai de treball ha passat al pla Free. Les teves dades es conserven. Torna a triar un pla per recuperar les llicències i les funcions.",
+      "button": "Tria un pla",
+      "heading": "El teu pla ha acabat",
+      "note": "Reps aquest correu perquè gestiones la facturació de l'espai de treball.",
+      "preview": "El pla {plan} ha acabat perquè un pagament ha quedat pendent.",
+      "subject": "«{workspace}» ara és al pla Free"
+    },
+    "endsOn": "El pla acaba el",
+    "failed": {
+      "body": "No hem pogut cobrar {amount} pel pla {plan} de {workspace}. El pla continua funcionant fins al {date}. Paga abans d'aquesta data per mantenir-lo.",
+      "button": "Paga ara",
+      "heading": "El teu pagament no s'ha completat",
+      "note": "En pagar, també es desa el mètode de pagament per a les renovacions següents. Reps aquest correu perquè gestiones la facturació de l'espai de treball.",
+      "preview": "Paga {amount} abans del {date} per mantenir el pla {plan}.",
+      "subject": "El pagament ha fallat per a «{workspace}»"
+    },
+    "failedNoMethod": {
+      "body": "El pla {plan} de {workspace} s'ha renovat, però no hi ha cap mètode de pagament desat on cobrar {amount}. El pla continua funcionant fins al {date}. Afegeix un mètode de pagament abans d'aquesta data per mantenir-lo.",
+      "button": "Paga i afegeix un mètode de pagament",
+      "heading": "El teu pla necessita un mètode de pagament",
+      "note": "En pagar l'import pendent, es desa el mètode de pagament per a les renovacions següents. Reps aquest correu perquè gestiones la facturació de l'espai de treball.",
+      "preview": "Afegeix un mètode de pagament abans del {date} per mantenir el pla {plan}.",
+      "subject": "Afegeix un mètode de pagament per a «{workspace}»"
+    },
+    "kicker": "Facturació",
+    "plan": "Pla",
+    "reminder": {
+      "body": "El pla {plan} de {workspace} encara té {amount} pendents. Si no es paga abans del {date}, l'espai de treball passarà al pla Free.",
+      "button": "Paga ara",
+      "heading": "El teu pagament continua pendent",
+      "note": "Reps aquest correu perquè gestiones la facturació de l'espai de treball.",
+      "preview": "Paga {amount} abans del {date} per mantenir el pla {plan}.",
+      "subject": "Recordatori: hi ha un pagament pendent per a «{workspace}»"
+    },
+    "reminderNoMethod": {
+      "body": "El pla {plan} de {workspace} encara té {amount} pendents perquè no hi ha cap mètode de pagament desat. Si no es paga abans del {date}, l'espai de treball passarà al pla Free.",
+      "button": "Paga i afegeix un mètode de pagament",
+      "heading": "El teu pla encara necessita un mètode de pagament",
+      "note": "En pagar l'import pendent, es desa el mètode de pagament per a les renovacions següents. Reps aquest correu perquè gestiones la facturació de l'espai de treball.",
+      "preview": "Afegeix un mètode de pagament abans del {date} per mantenir el pla {plan}.",
+      "subject": "Recordatori: «{workspace}» encara necessita un mètode de pagament"
+    },
+    "renewsOn": "Es renova el",
+    "upcoming": {
+      "body": "El pla {plan} de {workspace} es renova el {date}, però no hi ha cap mètode de pagament desat on cobrar-lo. Afegeix un mètode de pagament abans del {date} per mantenir el pla {plan}.",
+      "button": "Afegeix un mètode de pagament",
+      "heading": "Afegeix un mètode de pagament abans del {date}",
+      "note": "Si no es pot cobrar la renovació, el pla continua funcionant durant un breu període de gràcia i després passa al pla Free. Reps aquest correu perquè gestiones la facturació de l'espai de treball.",
+      "preview": "Afegeix un mètode de pagament abans del {date} per mantenir el pla {plan}.",
+      "subject": "Afegeix un mètode de pagament per a «{workspace}» abans del {date}"
+    },
+    "workspace": "Espai de treball"
+  },
+  "billingInvoice": {
+    "amount": "Total",
+    "amountInclVat": "Total amb IVA",
+    "body": "Gràcies pel pagament. La factura de {workspace} ja està disponible i pagada, de manera que no queda res per pagar.",
+    "button": "Obre la facturació",
+    "date": "Data de la factura",
+    "heading": "Factura {number}",
+    "kicker": "Facturació",
+    "note": "Obre o imprimeix la factura a Historial, a Configuració › Facturació. Reps aquest correu perquè gestiones la facturació de l'espai de treball.",
+    "number": "Número de factura",
+    "preview": "La factura {number} està pagada: {amount}",
+    "reverseNote": "L'IVA s'inverteix: l'has de declarar tu mateix a la teva declaració d'IVA (article 196 de la Directiva de l'IVA de la UE).",
+    "subject": "La teva factura {number} de WeldSuite per a «{workspace}»",
+    "vat": "IVA",
+    "vatCharged": "{amount} ({rate}%)",
+    "vatOutside": "Cap, fora de la UE",
+    "vatReverse": "Inversió del subjecte passiu",
+    "workspace": "Espai de treball"
+  },
+  "billingUsage": {
+    "button": "Mostra l'ús",
+    "full": {
+      "heading": "Quota mensual esgotada",
+      "preview": "S'han utilitzat tots els {allowance} {meter} d'aquest mes.",
+      "spends": "{workspace} ha utilitzat tots els {allowance} {meter} que inclou el seu pla aquest mes. Fins que la quota es restableixi el {date}, l'ús addicional costa crèdits i s'atura quan s'esgoten.",
+      "stops": "{workspace} ha utilitzat tots els {allowance} {meter} que inclou el seu pla aquest mes, de manera que aquest ús s'atura fins que la quota es restableixi el {date}. Millora el pla per continuar abans d'aquesta data.",
+      "subject": "«{workspace}» ha utilitzat tots els seus {meter} d'aquest mes"
+    },
+    "kicker": "Ús",
+    "meters": {
+      "campaign_emails": "correus de campanya",
+      "emails": "correus",
+      "form_responses": "respostes de formularis",
+      "sign_requests": "sol·licituds de signatura",
+      "workflow_runs": "execucions de fluxos de treball"
+    },
+    "near": {
+      "heading": "Quota mensual gairebé esgotada",
+      "preview": "S'han utilitzat {used} de {allowance} {meter} aquest mes.",
+      "spends": "{workspace} ha utilitzat {used} dels {allowance} {meter} que inclou el seu pla aquest mes. Un cop superada la quota, l'ús addicional costa crèdits fins que es restableixi el {date}.",
+      "stops": "{workspace} ha utilitzat {used} dels {allowance} {meter} que inclou el seu pla aquest mes. Quan s'esgoti la quota, aquest ús s'aturarà fins que es restableixi el {date}, tret que milloris el pla.",
+      "subject": "«{workspace}» ha utilitzat el 80% dels seus {meter} d'aquest mes"
+    },
+    "note": "Reps aquest correu perquè gestiones la facturació de l'espai de treball.",
+    "resetsOn": "La quota es restableix el",
+    "used": "Utilitzat aquest mes",
+    "usedOf": "{used} de {allowance} {meter}",
+    "workspace": "Espai de treball"
+  },
+  "billingWallet": {
+    "autoTopUpFailed": {
+      "body": "No hem pogut cobrar al mètode de pagament de {workspace} la recàrrega automàtica de {credits} crèdits, de manera que la recàrrega automàtica ara està desactivada.",
+      "button": "Obre la facturació",
+      "heading": "La recàrrega automàtica ha fallat",
+      "note": "Comprova el mètode de pagament a la pàgina de facturació i torna a activar la recàrrega automàtica. Reps aquest correu perquè gestiones la facturació de l'espai de treball.",
+      "preview": "La recàrrega automàtica està desactivada fins que la tornis a activar.",
+      "subject": "La recàrrega automàtica ha fallat per a «{workspace}»"
+    },
+    "credits": "Crèdits",
+    "empty": {
+      "body": "{workspace} ha gastat tots els crèdits. La IA, les trucades i altres usos que costen crèdits s'aturen fins que en compris més.",
+      "button": "Compra crèdits",
+      "heading": "Sense crèdits",
+      "note": "La recàrrega automàtica pot comprar crèdits per tu quan el saldo és baix. Reps aquest correu perquè gestiones la facturació de l'espai de treball.",
+      "preview": "L'ús que costa crèdits s'atura fins que en compris més.",
+      "subject": "«{workspace}» s'ha quedat sense crèdits"
+    },
+    "kicker": "Crèdits",
+    "numbersCredits": "Crèdits necessaris",
+    "numbersRenewOn": "Els números de telèfon es renoven el",
+    "numbersRenewal": {
+      "body": "Els números de telèfon de {workspace} es renoven el {date} per un total de {credits} crèdits, i els crèdits que has comprat no ho cobriran. Un número que no es pot renovar queda en pausa: no rep ni fa trucades fins que hi hagi els crèdits.",
+      "button": "Compra crèdits",
+      "heading": "Els teus números de telèfon necessiten crèdits per renovar-se",
+      "note": "Afegeix crèdits abans del {date} per mantenir els números en funcionament. Reps aquest correu perquè gestiones la facturació de l'espai de treball.",
+      "preview": "Els teus números de telèfon es renoven el {date} i necessiten {credits} crèdits.",
+      "subject": "Afegeix crèdits per mantenir els números de telèfon de «{workspace}»"
+    },
+    "planUsed": {
+      "body": "{workspace} ha gastat tots els crèdits que inclou el seu pla en aquest període. Fins que es renovin el {date}, l'ús es descompta dels crèdits que has comprat.",
+      "button": "Mostra els crèdits",
+      "heading": "S'han esgotat els crèdits del teu pla",
+      "note": "Quan també s'esgotin els crèdits comprats, l'ús que costa crèdits s'aturarà. Reps aquest correu perquè gestiones la facturació de l'espai de treball.",
+      "preview": "Fins al {date}, l'ús es descomptarà dels crèdits comprats.",
+      "subject": "S'han esgotat els crèdits del pla de «{workspace}»"
+    },
+    "renewsOn": "Els crèdits del pla es renoven el",
+    "workspace": "Espai de treball"
+  },
+  "booking": {
+    "date": "Data",
+    "host": "Amfitrió",
+    "intro": {
+      "cancelled": "Hola, {name}: la teva reunió amb {host} s'ha cancel·lat.",
+      "confirmed": "Hola, {name}: la teva reunió amb {host} està confirmada. Adjuntem la invitació perquè puguis afegir-la al calendari.",
+      "guest": "{booker} t'ha afegit com a convidat a una reunió amb {host}. Adjuntem la invitació.",
+      "rescheduled": "Hola, {name}: la teva reunió amb {host} s'ha mogut a una altra hora. Adjuntem la invitació actualitzada."
+    },
+    "joinVideoCall": "Uneix-te a la videotrucada",
+    "kicker": {
+      "cancelled": "Reserva cancel·lada",
+      "confirmed": "Reserva confirmada",
+      "guest": "Estàs convidat",
+      "rescheduled": "Reserva reprogramada"
+    },
+    "location": "Ubicació",
+    "manage": {
+      "cancel": "cancel·lar",
+      "cancelled": "Ha estat un error, o vols tornar a fer una reserva? Respon a aquest correu per contactar amb {host}.",
+      "guest": "Tens preguntes? Respon a aquest correu per contactar amb {host}.",
+      "reschedule": "reprogramar",
+      "withLinks": "Cal fer algun canvi? Pots {reschedule} o {cancel} aquesta reserva, o respondre a aquest correu per contactar amb {host}.",
+      "withoutLinks": "Cal fer algun canvi? Respon a aquest correu per contactar amb {host}."
+    },
+    "messageFrom": "Una nota de {host}",
+    "phone": "Telèfon",
+    "preview": {
+      "cancelled": "La teva reunió amb {host} del {date} s'ha cancel·lat.",
+      "confirmed": "La teva reunió amb {host} està confirmada per al {date}.",
+      "guest": "{booker} t'ha afegit a una reunió amb {host} el {date}.",
+      "rescheduled": "La teva reunió amb {host} s'ha mogut al {date}."
+    },
+    "subject": {
+      "cancelled": "Reserva cancel·lada: {page} el {date}",
+      "confirmed": "Reserva confirmada: {page} el {date}",
+      "guest": "Invitació: {page} el {date}",
+      "rescheduled": "Reserva reprogramada: {page} el {date}"
+    },
+    "time": "Hora",
+    "videoCall": "Videotrucada"
+  },
+  "calendar": {
+    "footer": "Si no esperaves aquesta invitació, pots ignorar aquest correu.",
+    "intro": {
+      "cancel": "{organizer} ha cancel·lat un esdeveniment.",
+      "invite": "{organizer} t'ha convidat a un esdeveniment.",
+      "removed": "{organizer} t'ha eliminat d'un esdeveniment.",
+      "reschedule": "{organizer} ha canviat un esdeveniment a una altra hora.",
+      "restored": "{organizer} ha tornat a convocar un esdeveniment cancel·lat.",
+      "update": "{organizer} ha actualitzat un esdeveniment."
+    },
+    "joinVideo": "Uneix-te a la videoreunió",
+    "joinWeldMeet": "Uneix-te a la reunió de WeldMeet",
+    "preview": {
+      "cancel": "{organizer} ha cancel·lat {title}",
+      "invite": "{organizer} t'ha convidat a {title}",
+      "removed": "{organizer} t'ha eliminat de {title}",
+      "reschedule": "{organizer} ha canviat {title} a una altra hora",
+      "restored": "{organizer} ha tornat a convocar {title}",
+      "update": "{organizer} ha actualitzat {title}"
+    },
+    "subject": {
+      "cancel": "Cancel·lat: {title}",
+      "invite": "Invitació: {title}",
+      "removed": "Se t'ha eliminat de: {title}",
+      "reschedule": "Reprogramat: {title}",
+      "restored": "Tornem-hi: {title}",
+      "update": "Actualitzat: {title}"
+    },
+    "viewInCalendar": "Mostra a WeldCalendar",
+    "when": "Quan",
+    "where": "On"
+  },
+  "commerce": {
+    "approvalDecided": {
+      "bodyApproved": "La teva comanda {order} a {shop} per {currency} {total} s'ha aprovat.",
+      "bodyRejected": "La teva comanda {order} a {shop} per {currency} {total} s'ha rebutjat. No es processarà.",
+      "comment": "Comentari",
+      "decidedBy": "Decidit per {name}.",
+      "footer": "Aquest missatge s'ha enviat en nom de {shop}.",
+      "heading": "Comanda {order}",
+      "kickerApproved": "Comanda aprovada",
+      "kickerRejected": "Comanda rebutjada",
+      "pay": "Paga ara",
+      "previewApproved": "La teva comanda {order} per {currency} {total} s'ha aprovat.",
+      "previewRejected": "La teva comanda {order} per {currency} {total} s'ha rebutjat.",
+      "subjectApproved": "La comanda {order} s'ha aprovat",
+      "subjectRejected": "La comanda {order} s'ha rebutjat"
+    },
+    "approvalRequested": {
+      "body": "{requester} ha fet la comanda {order} a {shop} per {currency} {total}. Necessita la teva aprovació.",
+      "bodyCompany": "{requester} de {company} ha fet la comanda {order} a {shop} per {currency} {total}. Necessita la teva aprovació.",
+      "footer": "Reps això perquè pots aprovar comandes a {shop}.",
+      "heading": "Comanda {order}",
+      "kicker": "Cal aprovació",
+      "open": "Revisa la comanda",
+      "preview": "{requester} ha fet la comanda {order} per {currency} {total}.",
+      "reasons": {
+        "buyer_limit": "El total supera el límit de comanda d'aquest comprador.",
+        "company_threshold": "El total supera el llindar d'aprovació de la teva empresa."
+      },
+      "subject": "La comanda {order} necessita la teva aprovació"
+    },
+    "buyerInvitation": {
+      "body": "{company} t'ha donat accés per fer comandes en nom seu a {shop} com a {role}.",
+      "footer": "Aquest missatge s'ha enviat en nom de {shop}. Si no l'esperaves, pots ignorar aquest correu.",
+      "kicker": "{inviter} t'ha donat accés",
+      "kickerNoInviter": "T'han donat accés",
+      "open": "Obre la botiga",
+      "preview": "{company} t'ha donat accés per fer comandes a {shop}.",
+      "roles": {
+        "admin": "administrador",
+        "approver": "aprovador",
+        "buyer": "comprador"
+      },
+      "signIn": "Inicies la sessió amb la teva adreça de correu electrònic. Cada vegada t'enviem un codi, de manera que no necessites contrasenya.",
+      "subject": "{company} t'ha donat accés per fer comandes a {shop}"
+    },
+    "orderConfirmation": {
+      "amount": "{currency} {amount}",
+      "awaitingApproval": "Aquesta comanda espera l'aprovació d'un company de la teva empresa. La processarem quan s'aprovi.",
+      "body": "Hem rebut la teva comanda a {shop}. Això és el que has demanat.",
+      "footer": "Aquest missatge s'ha enviat en nom de {shop}.",
+      "heading": "Comanda {order}",
+      "kicker": "Confirmació de la comanda",
+      "line": "{quantity} × {name}",
+      "onInvoice": "Rebràs una factura per aquesta comanda.",
+      "preview": "Hem rebut la teva comanda {order}.",
+      "shipping": "Enviament",
+      "subject": "La teva comanda {order} a {shop}",
+      "subtotal": "Subtotal",
+      "tax": "Impostos",
+      "total": "Total",
+      "view": "Mostra la teva comanda"
+    }
+  },
+  "dates": {
+    "allDay": "{date} (tot el dia)",
+    "months": [
+      "gener",
+      "febrer",
+      "març",
+      "abril",
+      "maig",
+      "juny",
+      "juliol",
+      "agost",
+      "setembre",
+      "octubre",
+      "novembre",
+      "desembre"
+    ]
+  },
+  "deletion": {
+    "cancelled": {
+      "body": "S'ha cancel·lat la supressió programada de {workspace}. L'espai de treball torna a estar actiu.",
+      "kicker": "Supressió cancel·lada",
+      "preview": "S'ha cancel·lat la supressió de {workspace}.",
+      "subject": "L'espai de treball de WeldSuite «{workspace}» torna a estar actiu"
+    },
+    "scheduled": {
+      "body": "{workspace} s'ha suspès i se suprimirà definitivament el {date}. L'accés està desactivat mentre estigui suspès.",
+      "contact": "Si creus que és un error, contacta amb el suport de WeldSuite abans d'aquesta data. Després, l'espai de treball i totes les seves dades s'eliminaran definitivament.",
+      "kicker": "Espai de treball suspès",
+      "preview": "{workspace} se suprimirà el {date}.",
+      "reason": "Motiu",
+      "subject": "L'espai de treball de WeldSuite «{workspace}» està programat per suprimir-se"
+    }
+  },
+  "deskReport": {
+    "agentResolved": "{count} resolts",
+    "agents": "Millors agents",
+    "backlog": "Endarreriment actual",
+    "backlogOpen": "Obre",
+    "backlogUnassigned": "Sense assignar",
+    "backlogWaiting": "A l'espera de l'equip",
+    "csatShort": "CSAT",
+    "csvAttached": "Les xifres s'adjunten en un fitxer CSV.",
+    "footer": "{name} ha programat aquest informe («{schedule}») a WeldDesk. Per aturar-lo, desactiva la programació a Informes.",
+    "footerNoName": "Aquest informe l'envia la programació «{schedule}» de WeldDesk. Per aturar-lo, desactiva la programació a Informes.",
+    "introOverview": "Com ha anat l'equip en aquest període, en comparació amb el període anterior.",
+    "introSaved": "Les darreres xifres d'aquest informe.",
+    "kicker": "Informe de WeldDesk · {period}",
+    "kpi": {
+      "created": "Tiquets nous",
+      "csat": "CSAT",
+      "firstResponseMedian": "Primera resposta (mediana)",
+      "resolutionMedian": "Resolució (mediana)",
+      "resolved": "Resolta",
+      "slaCompliance": "Compliment de l'SLA"
+    },
+    "newValue": "nou",
+    "noChange": "sense canvis",
+    "noData": "{title}: sense dades.",
+    "noValue": "Sense dades",
+    "open": "Obre l'informe",
+    "overview": "Resum",
+    "periodRange": "{start} a {end}",
+    "points": "pts",
+    "preview": "{report}, {period}.",
+    "subject": "Informe de WeldDesk: {report} ({period})",
+    "units": {
+      "day": "d",
+      "hour": "h",
+      "minute": "min",
+      "second": "s"
+    }
+  },
+  "digest": {
+    "footer": "Rebs aquest correu com a membre de {workspace}.",
+    "heading": "Les teves tasques",
+    "intro": "Hola, {name}: això és el que tens pendent.",
+    "kicker": "Resum diari · {date}",
+    "manage": "Configuració del resum",
+    "overdue": "Vençut",
+    "personal": "Personal",
+    "preview": "{overdue} endarrerides, {today} per a avui, {week} per a aquesta setmana.",
+    "subject": {
+      "overdue": "Les teves tasques: {count} endarrerides",
+      "upcoming": "Les teves tasques per a avui: {count}"
+    },
+    "today": "Per a avui",
+    "viewAll": "Mostra totes les tasques",
+    "week": "Venç aquesta setmana"
+  },
+  "enterprise": {
+    "contact": "Contacte",
+    "email": "Correu electrònic",
+    "kicker": "Consulta empresarial nova",
+    "org": "Organització de Clerk",
+    "plan": "Pla actual",
+    "replyHint": "Respon a aquest correu per respondre directament a {contact}.",
+    "source": "Origen",
+    "subject": "Consulta empresarial: {company} ({size})",
+    "teamSize": "Mida de l'equip",
+    "useCase": "Cas d'ús",
+    "user": "Usuari de Clerk",
+    "workspace": "Espai de treball"
+  },
+  "forms": {
+    "code": {
+      "body": "Introdueix aquest codi al formulari:",
+      "expires": "El codi caduca d'aquí a {minutes} minuts.",
+      "footer": "Si no has demanat aquest codi, pots ignorar aquest correu.",
+      "kicker": "El teu codi per obrir el formulari",
+      "preview": "El teu codi és {code}.",
+      "subject": "El teu codi per obrir «{title}»: {code}"
+    },
+    "digest": {
+      "anonymous": "Anònim",
+      "button": "Mostra totes les respostes",
+      "footer": "Reps aquest resum diari de {workspace} perquè segueixes aquest formulari.",
+      "intro": "Han arribat {count} respostes noves des de l'últim resum.",
+      "kicker": "Resum diari",
+      "latest": "Últimes respostes",
+      "more": "I {count} més.",
+      "preview": "{count} respostes noves a «{title}» des de l'últim resum.",
+      "subject": "{count} respostes noves a «{title}»"
+    },
+    "invite": {
+      "button": "Obre el formulari",
+      "closes": "El formulari es tanca el {date}.",
+      "footer": "Aquest enllaç és personal. Si us plau, no el reenviïs.",
+      "kicker": "{sender} t'ha convidat a omplir un formulari",
+      "messageFrom": "Un missatge de {sender}",
+      "preview": "{title}: dins hi trobaràs el teu enllaç personal.",
+      "reminderKicker": "Un recordatori de {sender}: encara no has respost",
+      "reminderPreview": "Encara no has omplert «{title}».",
+      "reminderSubject": "Recordatori: «{title}»",
+      "subject": "{sender} t'ha convidat a omplir «{title}»"
+    },
+    "quota": {
+      "bodyFull": "Els teus formularis mostren «ara no s'accepten respostes» als visitants nous. Les persones que ja estan omplint un formulari encara el poden enviar.",
+      "bodyNear": "Els formularis continuen acceptant respostes fins que s'assoleixi el límit.",
+      "button": "Mostra els plans",
+      "footer": "Reps això perquè ets administrador de l'espai de treball.",
+      "headingFull": "Has utilitzat totes les teves respostes mensuals",
+      "headingNear": "Has utilitzat el {percent}% de les teves respostes mensuals",
+      "kicker": "Ús de WeldForms",
+      "previewFull": "S'han utilitzat totes les {limit} respostes d'aquest mes ({used}).",
+      "previewNear": "S'han utilitzat {used} de {limit} respostes aquest mes.",
+      "resets": "El recompte es restableix el {date}.",
+      "subjectFull": "{workspace} ha assolit el límit mensual de respostes de formularis",
+      "subjectNear": "{workspace} ha utilitzat el 80% de les respostes mensuals de formularis",
+      "usage": "{used} de {limit} respostes completades aquest mes."
+    },
+    "receipt": {
+      "body": "Aquí tens una còpia de les teves respostes.",
+      "footer": "Reps aquesta còpia perquè has verificat aquesta adreça al formulari.",
+      "kicker": "Gràcies per la teva resposta",
+      "preview": "Una còpia del que has enviat a «{title}».",
+      "reference": "Resposta núm. {number}",
+      "subject": "Les teves respostes a «{title}»"
+    },
+    "response": {
+      "button": "Obre la resposta",
+      "footer": "Reps això perquè segueixes aquest formulari. Canvia-ho a la configuració de notificacions del formulari.",
+      "kicker": "Nova resposta",
+      "kickerFrom": "Nova resposta de {respondent}",
+      "linkOnly": "Aquest formulari té camps privats, de manera que les respostes no són en aquest correu. Obre la resposta per llegir-les.",
+      "preview": "Algú ha respost «{title}».",
+      "subject": "Nova resposta a «{title}»"
+    }
+  },
+  "hrBank": {
+    "byHr": "El {when}, RH va canviar les dades bancàries on {employer} et paga el sou.",
+    "byYou": "El {when} vas canviar les dades bancàries on {employer} et paga el sou.",
+    "greeting": "Hola, {name}:",
+    "greetingNoName": "Hola,",
+    "heading": "S'han canviat les teves dades bancàries",
+    "kicker": "Nòmines",
+    "notYou": "Si no t'ho esperaves, avisa immediatament RH, abans de la propera execució de nòmines.",
+    "preview": "S'ha canviat el compte on es paga el teu sou.",
+    "privacy": "Per protegir la teva privadesa, el número de compte mai s'envia per correu.",
+    "subject": "S'han canviat les teves dades bancàries per a la nòmina"
+  },
+  "hrPayslip": {
+    "body": "La teva nòmina de {employer} corresponent al pagament del {date} ja està disponible. La pots llegir i baixar a Les meves dades de RH.",
+    "greeting": "Hola, {name}:",
+    "greetingNoName": "Hola,",
+    "heading": "La teva nòmina ja està disponible",
+    "kicker": "Nòmina",
+    "open": "Obre la meva nòmina",
+    "preview": "Ja pots llegir una nova nòmina de {employer}.",
+    "privacy": "Per protegir la teva privadesa, les dades de pagament mai s'envien per correu.",
+    "subject": "La teva nòmina de {employer} ja està disponible"
+  },
+  "layout": {
+    "linkFallback": "O obre aquest enllaç:",
+    "sentVia": "Enviat mitjançant {product}"
+  },
+  "meet": {
+    "footer": "Si no esperaves aquesta invitació, pots ignorar aquest correu.",
+    "intro": "{organizer} t'ha convidat a una videoreunió.",
+    "join": "Uneix-te a la reunió",
+    "noAccount": "No cal cap compte. L'enllaç obre la reunió al navegador.",
+    "subject": "{organizer} t'ha convidat a {title}",
+    "when": "Quan"
+  },
+  "notifications": {
+    "footer": "Rebs aquest correu perquè les notificacions per correu estan activades.",
+    "manage": "Configuració de notificacions",
+    "open": "Obre a WeldSuite"
+  },
+  "outboundAlert": {
+    "domains": "Dominis dels destinataris",
+    "kicker": "Alerta de correu sortint",
+    "preview": "{summary}",
+    "recipients": "Destinataris de primer contacte avui",
+    "review": "Obre a la consola d'administració",
+    "riskScore": "Puntuació de risc",
+    "severities": {
+      "info": "Informació",
+      "urgent": "Urgent",
+      "warning": "Advertència"
+    },
+    "severity": "Gravetat",
+    "sources": "Enviat mitjançant",
+    "state": "Estat d'enviament",
+    "subject": "[{severity}] Correu sortint: {trigger} a {workspace}",
+    "templateSubject": "Assumpte de la plantilla",
+    "trigger": "Desencadenant",
+    "triggers": {
+      "bounce_rate": "Taxa de rebots alta",
+      "cold_outreach_template": "Plantilla de captació en fred",
+      "complaints": "Queixes de correu brossa",
+      "phishing": "Pesca o estafa",
+      "platform_budget": "Pressupost d'enviament de la plataforma",
+      "risk_score": "Puntuació de risc alta",
+      "staff_review": "Revisió de l'equip"
+    },
+    "verdict": "Veredicte de la IA",
+    "workspace": "Espai de treball",
+    "workspaceId": "ID de l'espai de treball"
+  },
+  "panel": {
+    "alert": {
+      "bodyFired": "{metric} ha estat {value} durant {period}: {condition}.",
+      "bodyResolved": "{metric} ha estat {value} durant {period}, ja no {condition}.",
+      "bodyTest": "Això és una prova. Quan l'alerta s'activi, el missatge arribarà aquí com aquest.",
+      "button": "Obre l'alerta",
+      "checked": "Comprovat",
+      "condition": "Condició",
+      "conditionAbove": "per sobre de {value}",
+      "conditionAnomaly": "fora de l'interval esperat",
+      "conditionAny": "ha canviat un {percent}% o més respecte al període anterior",
+      "conditionBelow": "per sota de {value}",
+      "conditionDecrease": "un {percent}% o més per sota del període anterior",
+      "conditionIncrease": "un {percent}% o més per sobre del període anterior",
+      "footer": "Reps això perquè ets destinatari d'aquesta alerta de WeldPanel.",
+      "headingFired": "{alert} s'ha activat",
+      "headingResolved": "{alert} ha tornat a la normalitat",
+      "headingTest": "Missatge de prova per a {alert}",
+      "intervals": {
+        "daily": "Cada dia",
+        "hourly": "Cada hora",
+        "weekly": "Cada setmana"
+      },
+      "kicker": "Alerta de WeldPanel · {project}",
+      "limit": "Límit",
+      "metric": "Mètrica",
+      "noData": "sense dades",
+      "period": "Període",
+      "preview": "{metric}: {value}",
+      "sensitivity": {
+        "high": "sensibilitat alta",
+        "low": "sensibilitat baixa",
+        "medium": "sensibilitat mitjana"
+      },
+      "subjectFired": "Alerta: {alert}",
+      "subjectResolved": "Resolta: {alert}",
+      "subjectTest": "Prova: {alert}",
+      "value": "Valor",
+      "weekOf": "setmana del {date}"
+    },
+    "exportFailing": {
+      "body": "Els darrers {count} intents d'escriure a {bucket} han fallat. WeldPanel continua intentant-ho; no s'omet res, de manera que l'exportació es posarà al dia quan la destinació torni a acceptar fitxers.",
+      "button": "Obre les exportacions",
+      "error": "Darrer error",
+      "footer": "Reps això perquè has configurat aquesta exportació.",
+      "heading": "L'exportació {name} està fallant",
+      "kicker": "Exportació de WeldPanel · {project}",
+      "subject": "L'exportació {name} de WeldPanel està fallant"
+    },
+    "reportDigest": {
+      "button": "Obre a WeldPanel",
+      "failed": "No s'ha pogut executar aquest informe.",
+      "footer": "Reps això perquè ets destinatari de l'informe programat {name}.",
+      "introDashboard": "Les darreres xifres d'aquest tauler de control.",
+      "introReport": "Les darreres xifres d'aquest informe.",
+      "kicker": "Informe programat de WeldPanel · {project}",
+      "labels": {
+        "bounceRate": "Taxa de rebot",
+        "breakdown": "Valors principals",
+        "cohortSize": "Persones al primer període",
+        "conversion": "Conversió",
+        "pageviews": "Visualitzacions de pàgina",
+        "period": "Període {n}",
+        "periods": "Retenció per període",
+        "retained": "Retinguts després d'un període",
+        "steps": "Passos",
+        "topPages": "Pàgines més visitades",
+        "visitors": "Visitants",
+        "visits": "Visites"
+      },
+      "more": "{count} informes més al tauler de control.",
+      "newValue": "nou",
+      "noChange": "sense canvis",
+      "noData": "Sense dades en aquest període.",
+      "openToSee": "Obre l'informe a WeldPanel per veure'l.",
+      "preview": "Les darreres xifres de {target}.",
+      "previous": "període anterior {value}",
+      "subject": "{name}: {target}"
+    },
+    "usage": {
+      "amount": "{used} de {allowance}",
+      "bodyEventsBlocked": "El teu moneder de crèdits no pot cobrir el bloc d'ús següent i els esdeveniments superen la quota en més d'un 10%, de manera que els esdeveniments i enregistraments nous es descarten fins al mes vinent, una recàrrega o una millora del pla. Els esdeveniments descartats no es poden recuperar.",
+      "bodyFull": "L'ús que supera la quota ara es cobra del teu moneder de crèdits per blocs, de manera que el seguiment continua funcionant.",
+      "bodyNear": "L'ús que supera la quota es cobra del teu moneder de crèdits per blocs, de manera que el seguiment continua funcionant.",
+      "bodyReplayBlocked": "El teu moneder de crèdits no pot cobrir el bloc d'ús següent, de manera que no es fan enregistraments nous. Els esdeveniments encara es compten. Recarrega crèdits o millora el pla per continuar.",
+      "button": "Mostra l'ús",
+      "events": "Esdeveniments",
+      "footer": "Reps això perquè ets propietari de l'espai de treball.",
+      "headingEventsBlocked": "S'estan descartant els esdeveniments nous",
+      "headingFull": "Has utilitzat la teva quota mensual",
+      "headingNear": "Has utilitzat el 80% de la teva quota mensual",
+      "headingReplayBlocked": "Els enregistraments nous s'han aturat",
+      "kicker": "Ús de WeldPanel",
+      "previewBlocked": "El teu moneder de crèdits no pot cobrir més ús de WeldPanel.",
+      "previewFull": "S'ha esgotat la quota d'aquest mes: {events} esdeveniments i {recordings} enregistraments.",
+      "previewNear": "S'han utilitzat {events} esdeveniments i {recordings} enregistraments aquest mes.",
+      "recordings": "Gravacions",
+      "resets": "El recompte es restableix el {date}.",
+      "subjectEventsBlocked": "WeldPanel està descartant esdeveniments de {workspace}",
+      "subjectFull": "{workspace} ha utilitzat la quota de WeldPanel d'aquest mes",
+      "subjectNear": "{workspace} ha utilitzat el 80% de la quota de WeldPanel",
+      "subjectReplayBlocked": "WeldPanel ha deixat de gravar sessions per a {workspace}"
+    }
+  },
+  "partner": {
+    "dunning": {
+      "alreadyPaid": "Si ja has pagat, no cal que facis res: l'estat s'actualitzarà quan arribi el pagament.",
+      "amount": "Import",
+      "dueDate": "Data de venciment",
+      "finalWarning": {
+        "body": "El teu extracte de WeldSuite de {period} ({amount}) encara no s'ha pagat. El {readOnlyDate} tots els espais de treball que gestiones passaran a ser només de lectura: els membres encara podran iniciar la sessió, veure i exportar les seves dades, però no podran canviar res.",
+        "kicker": "Últim avís",
+        "preview": "Paga l'extracte de {period} abans del {readOnlyDate}.",
+        "subject": "Últim avís: els teus espais de treball passaran a ser només de lectura el {readOnlyDate}"
+      },
+      "openPortal": "Obre el portal de socis",
+      "overdue": "Vençut",
+      "overdueDays": "{days} dies",
+      "pastDue": {
+        "body": "El teu extracte de WeldSuite de {period} ({amount}) vencia el {dueDate}. Si continua sense pagar-se, els espais de treball que gestiones passaran a ser només de lectura el {readOnlyDate}.",
+        "kicker": "Pagament endarrerit",
+        "preview": "El teu extracte de WeldSuite de {period} ha vençut.",
+        "subject": "Pagament vençut: extracte de WeldSuite de {period}"
+      },
+      "payInvoice": "Paga la factura",
+      "readOnlyDate": "Només de lectura des del",
+      "statement": "Extracte",
+      "suspended": {
+        "body": "El teu extracte de WeldSuite de {period} ({amount}) fa {days} dies que ha vençut, de manera que tots els espais de treball que gestiones ara són només de lectura. Els membres encara poden iniciar la sessió, veure i exportar les seves dades. No s'elimina res, i en pagar l'extracte la restricció s'aixeca automàticament.",
+        "kicker": "Espais de treball només de lectura",
+        "preview": "Els espais de treball que gestiones són només de lectura fins que es pagui l'extracte.",
+        "subject": "Els teus espais de treball són només de lectura: extracte de WeldSuite de {period} sense pagar"
+      }
+    },
+    "invitation": {
+      "body": "T'han afegit a {partner} al portal de socis de WeldSuite com a {role}. Inicia la sessió amb aquesta adreça electrònica per gestionar espais de treball, llicències i extractes.",
+      "footer": "Aquesta invitació s'ha enviat a {email}.",
+      "kicker": "Invitació al portal de socis",
+      "open": "Obre el portal de socis",
+      "preview": "Gestiona els espais de treball i les llicències de {partner} a WeldSuite.",
+      "roles": {
+        "admin": "Administrador",
+        "billing": "Facturació",
+        "owner": "Propietari",
+        "viewer": "Visualitzador"
+      },
+      "subject": "T'han convidat al portal de socis de {partner}"
+    }
+  },
+  "portal": {
+    "expiresCode": "El codi caduca d'aquí a {minutes} minuts.",
+    "expiresLink": "L'enllaç i el codi caduquen d'aquí a {minutes} minuts.",
+    "footer": "Si no has intentat iniciar la sessió, pots ignorar aquest correu.",
+    "kickerCode": "El teu codi d'inici de sessió",
+    "kickerLink": "Inicia la sessió",
+    "preview": "El teu codi d'inici de sessió és {code}.",
+    "signIn": "Inicia la sessió",
+    "subject": {
+      "code": "El teu codi d'inici de sessió de {portal}: {code}",
+      "link": "Inicia la sessió a {portal}"
+    },
+    "useCode": "Introdueix aquest codi per iniciar la sessió:",
+    "useLink": "O introdueix aquest codi:"
+  },
+  "portalInvite": {
+    "body": "Al portal de projectes de {workspace} pots seguir el progrés d'aquest projecte, llegir-ne els informes d'estat i aprovar el que necessiti la teva decisió.",
+    "footer": "Aquesta invitació s'ha enviat en nom de {workspace}. Si no l'esperaves, pots ignorar aquest correu.",
+    "greeting": "Hola, {name}:",
+    "greetingNoName": "Hola,",
+    "kicker": "{inviter} t'ha convidat a seguir un projecte",
+    "kickerNoInviter": "T'han convidat a seguir un projecte",
+    "open": "Obre el portal del projecte",
+    "preview": "{inviter} t'ha convidat a seguir {project}.",
+    "previewNoInviter": "T'han convidat a seguir {project}.",
+    "signIn": "No necessites contrasenya. Obre el portal i introdueix aquesta adreça de correu: t'enviarem un codi d'un sol ús per iniciar la sessió.",
+    "subject": "T'han convidat a seguir {project}"
+  },
+  "reachApproved": {
+    "body": "Hem aprovat {workspace} per a WeldReach. Obre'l per afegir les dades del remitent, un mètode de pagament per a les bústies i el primer domini.",
+    "greeting": "Hola, {name}:",
+    "greetingNoName": "Hola,",
+    "heading": "WeldReach ja està a punt",
+    "kicker": "Accés aprovat",
+    "limits": "Per començar, pots connectar fins a {domains} dominis i {mailboxes} bústies, i enviar fins a {sends} correus per dia. Demana-ho si en necessites més.",
+    "open": "Obre WeldReach",
+    "preview": "S'ha aprovat el teu accés a WeldReach.",
+    "subject": "WeldReach ja està a punt per a {workspace}",
+    "terms": "L'enviament continua subjecte als termes que has acceptat: només adreces professionals, la teva identitat i una opció de baixa a cada correu, i les baixes es respecten per sempre. WeldSuite pot posar en pausa l'enviament si les queixes o els rebots són alts."
+  },
+  "reachRejected": {
+    "again": "Si la teva situació canvia, pots tornar a sol·licitar l'accés des de la botiga d'aplicacions. Per a qualsevol consulta, contacta amb el suport de WeldSuite.",
+    "body": "Hem revisat la sol·licitud d'accés a WeldReach per a {workspace} i ara per ara no l'hem pogut aprovar.",
+    "greeting": "Hola, {name}:",
+    "greetingNoName": "Hola,",
+    "heading": "No hem pogut aprovar la teva sol·licitud",
+    "kicker": "Sol·licitud d'accés",
+    "open": "Obre la botiga d'aplicacions",
+    "preview": "No hem pogut aprovar la teva sol·licitud d'accés a WeldReach.",
+    "reason": "Motiu",
+    "subject": "La teva sol·licitud d'accés a WeldReach per a {workspace}"
+  },
+  "sign": {
+    "code": {
+      "body": "Introdueix aquest codi a la pàgina de signatura:",
+      "expires": "El codi caduca d'aquí a {minutes} minuts.",
+      "footer": "Si no has obert cap enllaç de signatura ara mateix, pots ignorar aquest correu.",
+      "kicker": "El teu codi per obrir el document",
+      "preview": "El teu codi és {code}.",
+      "subject": "El teu codi per obrir «{title}»: {code}"
+    },
+    "completed": {
+      "attached": "El document signat s'adjunta, amb un certificat de compleció que registra qui ha signat i quan.",
+      "button": "Baixa el PDF signat",
+      "download": "Baixa el document signat amb el seu certificat de compleció:",
+      "footer": "Conserva aquest correu o el PDF com a còpia del document signat.",
+      "kicker": "Tothom ha signat",
+      "open": "Obre la sol·licitud",
+      "preview": "Tothom ha signat «{title}».",
+      "signers": "Signat per",
+      "subject": "«{title}» està signat"
+    },
+    "declined": {
+      "body": "La sol·licitud està tancada; ningú més la pot signar. Pots enviar una sol·licitud nova quan ho hagis resolt.",
+      "kicker": "{name} ha rebutjat signar",
+      "open": "Obre la sol·licitud",
+      "preview": "{name} ha rebutjat signar.",
+      "reason": "El seu motiu",
+      "subject": "{name} ha rebutjat signar «{title}»"
+    },
+    "expired": {
+      "body": "No tothom ha signat abans de la data de caducitat, de manera que la sol·licitud està tancada i els seus enllaços han deixat de funcionar. Envia una sol·licitud nova si encara necessites les signatures.",
+      "kicker": "La teva sol·licitud de signatura ha caducat",
+      "open": "Obre la sol·licitud",
+      "preview": "No tothom ha signat «{title}» a temps.",
+      "subject": "«{title}» ha caducat abans que tothom el signés",
+      "unsigned": "No signat per"
+    },
+    "request": {
+      "button": "Revisa i signa",
+      "expires": "Signa abans del {date}. Després, l'enllaç deixarà de funcionar.",
+      "footer": "L'enllaç d'aquest correu és personal. No el reenviïs: qualsevol persona que el tingui pot obrir i signar el document com si fossis tu.",
+      "kicker": "{sender} t'ha enviat un document per signar",
+      "messageFrom": "Missatge de {sender}",
+      "preview": "Revisa i signa «{title}».",
+      "reminderKicker": "Recordatori: {sender} està esperant la teva signatura",
+      "reminderPreview": "Un recordatori per revisar i signar «{title}».",
+      "reminderSubject": "Recordatori: {sender} està esperant que signis «{title}»",
+      "subject": "{sender} t'ha enviat «{title}» per signar"
+    },
+    "voided": {
+      "body": "Ja no cal que la signis, i l'enllaç de signatura ha deixat de funcionar.",
+      "kicker": "{sender} ha cancel·lat aquesta sol·licitud de signatura",
+      "preview": "{sender} ha cancel·lat aquesta sol·licitud de signatura.",
+      "reason": "El seu motiu",
+      "subject": "«{title}» s'ha cancel·lat"
+    }
+  },
+  "statusReport": {
+    "footer": "Rebs aquest correu perquè segueixes {project}.",
+    "intro": "Hola, {name}: aquest és l'últim informe d'estat.",
+    "introNoName": "Aquest és l'últim informe d'estat.",
+    "kicker": "Informe d'estat · {period}",
+    "preview": "{project}: {status}. Informe d'estat de {period}.",
+    "publishedBy": "Publicat per {name}.",
+    "status": {
+      "amber": "En risc",
+      "green": "En bon camí",
+      "red": "Fora de rumb"
+    },
+    "statusLabel": "Estat general",
+    "subject": "Informe d'estat: {project}, {period} ({status})",
+    "view": "Mostra l'informe complet"
+  },
+  "task": {
+    "due": "Venciment",
+    "intro": "{assigner} t'ha assignat una tasca.",
+    "priorities": {
+      "high": "Alta",
+      "low": "Baixa",
+      "medium": "Mitjana",
+      "urgent": "Urgent"
+    },
+    "priority": "Prioritat",
+    "project": "Projecte",
+    "subject": "{assigner} t'ha assignat: {title}",
+    "view": "Mostra la tasca"
+  },
+  "workspaceInvite": {
+    "accept": "Accepta la invitació",
+    "body": "T'han convidat a {workspace} a WeldSuite com a {role}. Accepta la invitació per començar.",
+    "footer": "Aquesta invitació s'ha enviat a {email}. Si no l'esperaves, pots ignorar aquest correu.",
+    "intro": "{inviter} t'ha convidat a unir-te a",
+    "preview": "Uneix-te a {workspace} a WeldSuite.",
+    "subject": "{inviter} t'ha convidat a {workspace} a WeldSuite"
+  }
+}

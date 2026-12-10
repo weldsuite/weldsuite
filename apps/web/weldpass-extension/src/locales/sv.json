@@ -1,0 +1,650 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Fyll i och spara ditt teams WeldPass-inloggningar direkt i fälten där du behöver dem."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "sv-SE"
+  },
+  "loading": {
+    "message": "Laddar…"
+  },
+  "retry": {
+    "message": "Försök igen"
+  },
+  "cancel": {
+    "message": "Avbryt"
+  },
+  "openWebApp": {
+    "message": "Öppna WeldSuite"
+  },
+  "signedOutTitle": {
+    "message": "Logga in i WeldPass"
+  },
+  "signedOutBody": {
+    "message": "Logga in med ditt WeldSuite-konto på $1."
+  },
+  "noWorkspaceTitle": {
+    "message": "Ingen arbetsyta än"
+  },
+  "noWorkspaceBody": {
+    "message": "Ditt konto har ingen arbetsyta på den här servern än. Skapa eller gå med i en i WeldSuite."
+  },
+  "authFailedTitle": {
+    "message": "Det går inte att kontrollera din inloggning"
+  },
+  "tabLogins": {
+    "message": "Inloggningar"
+  },
+  "searchLabel": {
+    "message": "Sök inloggningar"
+  },
+  "forHost": {
+    "message": "För $1"
+  },
+  "allLogins": {
+    "message": "Alla inloggningar"
+  },
+  "searchResults": {
+    "message": "Resultat"
+  },
+  "noMatches": {
+    "message": "Inga sparade inloggningar för den här webbplatsen."
+  },
+  "noResults": {
+    "message": "Inga inloggningar matchar din sökning."
+  },
+  "noItems": {
+    "message": "Inga inloggningar har sparats än."
+  },
+  "saveForSite": {
+    "message": "Spara inloggning för den här webbplatsen"
+  },
+  "fill": {
+    "message": "Fyllning"
+  },
+  "fillItem": {
+    "message": "Fyll i $1"
+  },
+  "copyUsername": {
+    "message": "Kopiera användarnamn"
+  },
+  "copyPassword": {
+    "message": "Kopiera lösenord"
+  },
+  "copyTotp": {
+    "message": "Kopiera 2FA-kod"
+  },
+  "openSite": {
+    "message": "Öppna webbplats"
+  },
+  "usernameCopied": {
+    "message": "Användarnamnet har kopierats."
+  },
+  "passwordCopied": {
+    "message": "Lösenordet har kopierats."
+  },
+  "totpCopied_one": {
+    "message": "2FA-koden har kopierats. Giltig i $1 sekund till."
+  },
+  "totpCopied_other": {
+    "message": "2FA-koden har kopierats. Giltig i $1 sekunder till."
+  },
+  "noPassword": {
+    "message": "Den här inloggningen har inget lösenord."
+  },
+  "copyFailed": {
+    "message": "Det gick inte att kopiera till urklipp."
+  },
+  "filledBoth": {
+    "message": "Användarnamn och lösenord har fyllts i."
+  },
+  "filledPassword": {
+    "message": "Lösenordet har fyllts i."
+  },
+  "filledUsername": {
+    "message": "Användarnamnet har fyllts i. Fortsätt till lösenordssteget och tryck sedan på Fyll i igen."
+  },
+  "fillNoFields": {
+    "message": "Inget inloggningsformulär hittades på den här sidan."
+  },
+  "fillInsecure": {
+    "message": "Av säkerhetsskäl fyller WeldPass bara i på https-sidor."
+  },
+  "fillUnsupported": {
+    "message": "WeldPass kan inte fylla i på den här sidan."
+  },
+  "fillNoPage": {
+    "message": "Ingen sida att fylla i. Öppna webbplatsen och försök igen."
+  },
+  "fillHostMismatch": {
+    "message": "Den här inloggningen hör till en annan webbplats."
+  },
+  "fillPageChanged": {
+    "message": "Sidan ändrades under ifyllningen. Inget fylldes i."
+  },
+  "fillFailed": {
+    "message": "Det gick inte att nå sidan. Läs in den igen och försök på nytt."
+  },
+  "fieldTitle": {
+    "message": "Titel"
+  },
+  "fieldUrl": {
+    "message": "Webbplats"
+  },
+  "fieldUsername": {
+    "message": "Användarnamn"
+  },
+  "fieldPassword": {
+    "message": "Lösenord"
+  },
+  "fieldVault": {
+    "message": "Valv"
+  },
+  "personalVault": {
+    "message": "Personligt"
+  },
+  "showPassword": {
+    "message": "Visa lösenord"
+  },
+  "hidePassword": {
+    "message": "Dölj lösenord"
+  },
+  "save": {
+    "message": "Spara inloggning"
+  },
+  "saving": {
+    "message": "Sparar…"
+  },
+  "saved": {
+    "message": "Inloggningen har sparats."
+  },
+  "noWritableVault": {
+    "message": "Du har inget valv som du kan lägga till inloggningar i."
+  },
+  "validationFailed": {
+    "message": "Kontrollera fälten och försök igen."
+  },
+  "genPassword": {
+    "message": "Genererat lösenord"
+  },
+  "genLength": {
+    "message": "Längd"
+  },
+  "genUppercase": {
+    "message": "Versaler"
+  },
+  "genDigits": {
+    "message": "Siffror"
+  },
+  "genSymbols": {
+    "message": "Symboler"
+  },
+  "genRegenerate": {
+    "message": "Nytt lösenord"
+  },
+  "genCopy": {
+    "message": "Kopiera"
+  },
+  "genFill": {
+    "message": "Fyll i på sidan"
+  },
+  "genFilled_one": {
+    "message": "Fyllde i $1 lösenordsfält."
+  },
+  "genFilled_other": {
+    "message": "Fyllde i $1 lösenordsfält."
+  },
+  "genNoFields": {
+    "message": "Inget fält för nytt lösenord hittades på den här sidan."
+  },
+  "strengthLabel": {
+    "message": "Styrka"
+  },
+  "strengthWeak": {
+    "message": "Svag"
+  },
+  "strengthFair": {
+    "message": "Godkänt"
+  },
+  "strengthStrong": {
+    "message": "Stark"
+  },
+  "errorSession": {
+    "message": "Din session har gått ut. Logga in igen."
+  },
+  "errorForbidden": {
+    "message": "Du har inte åtkomst till lösenordshanteraren i den här arbetsytan."
+  },
+  "errorNotFound": {
+    "message": "Inloggningen finns inte längre."
+  },
+  "errorNetwork": {
+    "message": "Det går inte att nå WeldSuite. Kontrollera anslutningen."
+  },
+  "errorGeneric": {
+    "message": "Något gick fel. Försök igen."
+  },
+  "close": {
+    "message": "Stäng"
+  },
+  "moreTabs": {
+    "message": "Fler flikar"
+  },
+  "moreTabsCount": {
+    "message": "+{count} till"
+  },
+  "errorServer": {
+    "message": "WeldPass kan inte nå sin bakgrundstjänst. Stäng och försök igen."
+  },
+  "inlineOpen": {
+    "message": "Öppna WeldPass"
+  },
+  "inlineMenuTitle": {
+    "message": "WeldPass-inloggningar"
+  },
+  "loadingWorkspaces": {
+    "message": "Läser in dina arbetsytor…"
+  },
+  "menuExpired": {
+    "message": "Menyn har stängts. Klicka på fältet igen."
+  },
+  "menuFrameOrigin": {
+    "message": "Fyller i $1, en ram på den här sidan."
+  },
+  "menuListLabel": {
+    "message": "Sparade inloggningar för den här webbplatsen"
+  },
+  "menuNoTotp": {
+    "message": "Inga 2FA-koder sparade för den här webbplatsen."
+  },
+  "menuTotpFor": {
+    "message": "2FA-kod för $1"
+  },
+  "menuUnsupported": {
+    "message": "Webbläsaren kan inte bekräfta att menyn är synlig, så WeldPass fyller inte i från den. Använd knappen i verktygsfältet i stället."
+  },
+  "menuUseGenerated": {
+    "message": "Använd det här lösenordet"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Välj en arbetsyta"
+  },
+  "promptExpired": {
+    "message": "Inloggningen väntar inte längre på att sparas."
+  },
+  "promptNever": {
+    "message": "Aldrig för den här webbplatsen"
+  },
+  "promptNoUsername": {
+    "message": "Inget användarnamn"
+  },
+  "promptNotNow": {
+    "message": "Inte nu"
+  },
+  "promptSaveTitle": {
+    "message": "Spara inloggning för $1?"
+  },
+  "promptTitle": {
+    "message": "Spara inloggning med WeldPass"
+  },
+  "promptUpdate": {
+    "message": "Uppdatera"
+  },
+  "promptUpdateTitle": {
+    "message": "Uppdatera lösenordet för $1?"
+  },
+  "serverAddressEmpty": {
+    "message": "Ange serverns adress."
+  },
+  "serverAddressInsecure": {
+    "message": "Använd en https-adress. Vanlig http fungerar bara för localhost."
+  },
+  "serverAddressInvalid": {
+    "message": "Det är inte en serveradress."
+  },
+  "serverChange": {
+    "message": "Använd en annan server"
+  },
+  "serverGrant": {
+    "message": "Tillåt åtkomst"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Den här servern har ännu inte stöd för inloggning från WeldPass-tillägget. Be administratören att ange OIDC_EXTENSION_CLIENT_ID."
+  },
+  "serverNoPermission": {
+    "message": "WeldPass behöver din tillåtelse för att nå den här servern och dess inloggningssida."
+  },
+  "serverNoWeldPass": {
+    "message": "Den här servern erbjuder inte WeldPass."
+  },
+  "serverNotWeldSuite": {
+    "message": "Adressen är inte en WeldSuite-server, eller så kör den en utgåva som WeldPass inte kan använda."
+  },
+  "serverUnreachable": {
+    "message": "Det går inte att nå servern. Kontrollera anslutningen och försök igen."
+  },
+  "settingsAccount": {
+    "message": "Ditt konto"
+  },
+  "settingsAddSite": {
+    "message": "Lägg till webbplats"
+  },
+  "settingsInline": {
+    "message": "Menyer i inloggningsfält"
+  },
+  "settingsInlineMenus": {
+    "message": "Visa WeldPass i inloggningsfält"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "En ikon i fält för inloggning, registrering och 2FA öppnar dina sparade inloggningar för webbplatsen. Aldrig på webbplatserna som listas här."
+  },
+  "settingsManageAccount": {
+    "message": "Hantera ditt konto"
+  },
+  "settingsNoSites": {
+    "message": "Inga undantagna webbplatser."
+  },
+  "settingsRemoveSite": {
+    "message": "Ta bort $1"
+  },
+  "settingsSave": {
+    "message": "Erbjud att spara"
+  },
+  "settingsSavePrompts": {
+    "message": "Erbjud att spara och uppdatera inloggningar"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "När du loggar in någonstans frågar WeldPass om inloggningen ska sparas. Webbplatser där du valde Aldrig listas här."
+  },
+  "settingsServer": {
+    "message": "WeldSuite-server"
+  },
+  "settingsServerBack": {
+    "message": "Använd WeldSuite EU igen"
+  },
+  "settingsServerConnect": {
+    "message": "Anslut"
+  },
+  "settingsServerCurrent": {
+    "message": "WeldPass använder $1."
+  },
+  "settingsServerDefault": {
+    "message": "(standard)"
+  },
+  "settingsServerHelp": {
+    "message": "För en självhostad WeldSuite. WeldPass ber om tillåtelse att nå den, och sedan loggar du in där."
+  },
+  "settingsServerIssuer": {
+    "message": "Den här servern loggar in dig på $1. Tillåt att WeldPass når den också."
+  },
+  "settingsServerOwn": {
+    "message": "Använd din egen server"
+  },
+  "settingsSignedInAs": {
+    "message": "Inloggad som $1 på $2."
+  },
+  "settingsTitle": {
+    "message": "Inställningar"
+  },
+  "settingsWorkspace": {
+    "message": "Arbetsyta: $1"
+  },
+  "signIn": {
+    "message": "Logga in"
+  },
+  "signInFailed": {
+    "message": "Inloggningen misslyckades. Försök igen."
+  },
+  "signInUnreachable": {
+    "message": "Inloggningssidan kunde inte öppnas. Kontrollera anslutningen och försök igen."
+  },
+  "signOut": {
+    "message": "Logga ut"
+  },
+  "signingIn": {
+    "message": "Loggar in…"
+  },
+  "workspaceLabel": {
+    "message": "Arbetsyta"
+  },
+  "sortButton": {
+    "message": "Sortera"
+  },
+  "sortClear": {
+    "message": "Rensa sortering"
+  },
+  "filterButton": {
+    "message": "Filtrera"
+  },
+  "filterVault": {
+    "message": "Valv"
+  },
+  "filterTotp": {
+    "message": "2FA-kod"
+  },
+  "noFilterMatches": {
+    "message": "Inga inloggningar matchar filtren."
+  },
+  "sortFieldName": {
+    "message": "Namn"
+  },
+  "sortFieldUpdated": {
+    "message": "Senast uppdaterad"
+  },
+  "sortAscending": {
+    "message": "Stigande"
+  },
+  "sortDescending": {
+    "message": "Fallande"
+  },
+  "filterIs": {
+    "message": "är"
+  },
+  "filterIsNot": {
+    "message": "är inte"
+  },
+  "filterSelectCondition": {
+    "message": "Välj villkor"
+  },
+  "filterYes": {
+    "message": "Ja"
+  },
+  "filterNo": {
+    "message": "Nej"
+  },
+  "filterRemove": {
+    "message": "Ta bort filter"
+  },
+  "filterContains": {
+    "message": "innehåller"
+  },
+  "filterNotContains": {
+    "message": "innehåller inte"
+  },
+  "filterEquals": {
+    "message": "är lika med"
+  },
+  "filterGreaterThan": {
+    "message": "större än"
+  },
+  "filterLessThan": {
+    "message": "mindre än"
+  },
+  "filterBefore": {
+    "message": "före"
+  },
+  "filterAfter": {
+    "message": "efter"
+  },
+  "filterTypeField": {
+    "message": "Skriv {field}"
+  },
+  "filterSelectField": {
+    "message": "Välj {field}"
+  },
+  "filterSelectValue": {
+    "message": "Välj värde"
+  },
+  "filterEnterValue": {
+    "message": "Ange värde"
+  },
+  "filterApply": {
+    "message": "Tillämpa"
+  },
+  "filterNoOptions": {
+    "message": "Inga alternativ tillgängliga"
+  },
+  "filterSearch": {
+    "message": "Sök..."
+  },
+  "filterNoResults": {
+    "message": "Inga resultat"
+  },
+  "toolsTitle": {
+    "message": "Verktyg"
+  },
+  "toolsBack": {
+    "message": "Tillbaka till verktyg"
+  },
+  "toolGenerator": {
+    "message": "Lösenordsgenerator"
+  },
+  "toolGeneratorBody": {
+    "message": "Skapa ett starkt lösenord och fyll i det."
+  },
+  "toolHealth": {
+    "message": "Lösenordshälsa"
+  },
+  "toolHealthBody": {
+    "message": "Svaga, återanvända och gamla lösenord i alla dina valv."
+  },
+  "toolBreach": {
+    "message": "Skanner för dataintrång"
+  },
+  "toolBreachBody": {
+    "message": "Se om dina inloggningar har förekommit i ett dataintrång."
+  },
+  "comingSoon": {
+    "message": "Kommer snart"
+  },
+  "healthChecked": {
+    "message": "Kontrollerad"
+  },
+  "healthHealthy": {
+    "message": "Felfria"
+  },
+  "healthWeak": {
+    "message": "Svag"
+  },
+  "healthReused": {
+    "message": "Återanvända"
+  },
+  "healthOld": {
+    "message": "Gamla"
+  },
+  "healthReusedOn_one": {
+    "message": "Återanvänt i $1 inloggning"
+  },
+  "healthReusedOn_other": {
+    "message": "Återanvänt i $1 inloggningar"
+  },
+  "healthAttention": {
+    "message": "Behöver uppmärksamhet"
+  },
+  "healthAllHealthy": {
+    "message": "Alla lösenord ser friska ut."
+  },
+  "healthEmpty": {
+    "message": "Lägg till inloggningar med lösenord så kontrolleras de här."
+  },
+  "healthFixInWebApp": {
+    "message": "Åtgärda i WeldSuite"
+  },
+  "notificationsTitle": {
+    "message": "Aviseringar"
+  },
+  "notificationsUnread": {
+    "message": "Aviseringar, $1 olästa"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Markera alla som lästa"
+  },
+  "notificationsEmpty": {
+    "message": "Du är helt i fas."
+  },
+  "notificationsNew": {
+    "message": "Ny"
+  },
+  "justNow": {
+    "message": "Just nu"
+  },
+  "backToLogins": {
+    "message": "Tillbaka till inloggningar"
+  },
+  "detailsTab": {
+    "message": "Detaljer"
+  },
+  "historyTab": {
+    "message": "Historik"
+  },
+  "openLogin": {
+    "message": "Öppna $1"
+  },
+  "detailsUpdated": {
+    "message": "Senast uppdaterad"
+  },
+  "detailsPasswordChanged": {
+    "message": "Lösenordet ändrat"
+  },
+  "showCode": {
+    "message": "Visa kod"
+  },
+  "historyEmpty": {
+    "message": "Inga tidigare versioner."
+  },
+  "historyCurrent": {
+    "message": "aktuell"
+  },
+  "historyCreated": {
+    "message": "Skapad"
+  },
+  "historyUpdated": {
+    "message": "Uppdaterade"
+  },
+  "historyRestored": {
+    "message": "Återställd"
+  },
+  "historyDeleted": {
+    "message": "Raderad"
+  },
+  "historyVersion": {
+    "message": "Version $1"
+  },
+  "workspaceCurrent": {
+    "message": "Arbetsyta: $1"
+  },
+  "searchClear": {
+    "message": "Rensa sökningen"
+  },
+  "customFieldsHint": {
+    "message": "Visa lösenordet för att se inloggningens anpassade fält."
+  },
+  "copyField": {
+    "message": "Kopiera $1"
+  },
+  "fieldCopied": {
+    "message": "$1 har kopierats."
+  },
+  "showField": {
+    "message": "Visa $1"
+  },
+  "hideField": {
+    "message": "Dölj $1"
+  }
+}

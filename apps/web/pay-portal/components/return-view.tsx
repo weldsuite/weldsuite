@@ -4,12 +4,14 @@ import type { PublicDocument } from '@/lib/contract'
 import type { PortalActions } from '@/lib/actions'
 import { canPay, paymentOutcome, type PaymentOutcome } from '@/lib/document-state'
 import { formatMoney } from '@/lib/format'
-import { dictionaries, type Locale } from '@/lib/i18n'
+import type { Dictionary, Locale } from '@/lib/i18n'
 import { PayButton } from './pay-button'
 
 interface ReturnViewProps {
   document: PublicDocument
   locale: Locale
+  /** The text in that language. */
+  t: Dictionary
   /** The document page of this link. */
   backHref: string
   /** Reads the document again (the payment can settle a moment after the customer is back). */
@@ -23,7 +25,7 @@ const TONE: Record<PaymentOutcome, string> = {
   not_completed: 'border-red-600/40 bg-red-50 text-red-950 dark:bg-red-950/30 dark:text-red-100',
 }
 
-function outcomeCopy(t: (typeof dictionaries)[Locale], outcome: PaymentOutcome) {
+function outcomeCopy(t: Dictionary, outcome: PaymentOutcome) {
   if (outcome === 'received') return t.return.received
   if (outcome === 'pending') return t.return.pending
   return t.return.notCompleted
@@ -34,8 +36,7 @@ function outcomeCopy(t: (typeof dictionaries)[Locale], outcome: PaymentOutcome) 
  * visit, so what it says is the truth: received, pending, or not completed (with
  * a way to try again).
  */
-export function ReturnView({ document, locale, backHref, onRefresh, actions }: ReturnViewProps) {
-  const t = dictionaries[locale]
+export function ReturnView({ document, locale, t, backHref, onRefresh, actions }: ReturnViewProps) {
   const outcome = paymentOutcome(document)
   const copy = outcomeCopy(t, outcome)
   const retry = outcome === 'not_completed' && canPay(document)

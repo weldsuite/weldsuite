@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "E-Mail-Preferenzen",
+    "unsubscribeTitle": "Ofmellen · {workspace}",
+    "preferencesTitle": "E-Mail-Preferenzen · {workspace}",
+    "confirmTitle": "Äre Abonnement confirméieren"
+  },
+  "notFound": {
+    "title": "Säit net fonnt",
+    "body": "Hei ass näischt. Maacht de Link an der E-Mail op, déi Dir kritt hutt."
+  },
+  "invalid": {
+    "title": "Dëse Link funktionéiert net méi",
+    "body": "Maacht de Link an enger méi rezenter E-Mail vum Absender op."
+  },
+  "error": {
+    "title": "Et ass eppes schifgaang",
+    "body": "Mir konnten dës Säit net lueden. Kontrolléiert Är Verbindung a probéiert et nach eng Kéier.",
+    "retry": "Nach eng Kéier probéieren"
+  },
+  "rateLimited": "Ze vill Versich. Waart eng Minutt a probéiert et nach eng Kéier.",
+  "unsubscribe": {
+    "title": "Ofmellen",
+    "intro": "Dir kritt E-Mailen vun {workspace} un {email}.",
+    "topicIntro": "Dës E-Mail gouf Iech als Deel vun {topic} geschéckt.",
+    "topicButton": "{topic} ofmellen",
+    "allButton": "Vun allem ofmellen",
+    "reasonLegend": "Firwat mellt Dir Iech of? (optional)",
+    "reasons": {
+      "tooMany": "Ech kréie ze vill E-Mailen",
+      "notRelevant": "D'E-Mailen sinn net relevant fir mech",
+      "neverSignedUp": "Ech hunn mech ni fir dës E-Mailen ugemellt",
+      "other": "Een anere Grond"
+    },
+    "detailsLabel": "Wëllt Dir nach eppes derbäisetzen? (optional)",
+    "working": "Gëtt ofgemellt…",
+    "failed": "Mir konnten Iech net ofmellen. Probéiert et nach eng Kéier.",
+    "doneTopicTitle": "Dir sidd vun {topic} ofgemellt",
+    "doneTopicBody": "{workspace} schéckt keng {topic}-E-Mailen méi un {email}. Eng E-Mail, déi schonn ënnerwee war, ka géigebenefalls nach ukommen.",
+    "doneAllTitle": "Dir sidd ofgemellt",
+    "doneAllBody": "{workspace} schéckt keng Marketing-E-Mailen méi un {email}. Eng E-Mail, déi schonn ënnerwee war, ka géigebenefalls nach ukommen.",
+    "preferencesLink": "Är E-Mail-Preferenzen verwalten"
+  },
+  "preferences": {
+    "title": "E-Mail-Preferenzen",
+    "intro": "Wielt, wéi eng E-Mailen {workspace} un {email} schéckt.",
+    "legend": "Themen",
+    "empty": "Et gëtt keng Themen zur Auswiel.",
+    "save": "Preferenze späicheren",
+    "saving": "Gëtt gespäichert…",
+    "saved": "Är Preferenze goufen gespäichert.",
+    "failed": "Mir konnten Är Preferenze net späicheren. Probéiert et nach eng Kéier.",
+    "unsubscribeAll": "Vun allem ofmellen",
+    "unsubscribedAll": "Dir sidd vun allem ofgemellt. Schalt en Thema erëm un a späichert, fir et erëm ze kréien."
+  },
+  "confirm": {
+    "working": "Ären Abonnement gëtt confirméiert…",
+    "noScript": "Wielt de Knäppchen, fir Ären Abonnement ze confirméieren.",
+    "submit": "Mäin Abonnement confirméieren",
+    "confirmedTitle": "Ären Abonnement ass confirméiert",
+    "confirmedBody": "Merci. Dir kritt E-Mailen vun {workspace} un dës Adress.",
+    "confirmedGeneric": "Merci. Dir kritt déi E-Mailen, fir déi Dir Iech ugemellt hutt.",
+    "topicsLabel": "Dir sidd ugemellt fir:",
+    "expiredTitle": "Dëse Link ass ofgelaf",
+    "expiredBody": "Confirmatiounslinke si 7 Deeg gülteg. Mellt Iech nei un, fir en neie Link ze kréien.",
+    "invalidTitle": "Dëse Link funktionéiert net",
+    "invalidBody": "Dëse Confirmatiounslink ass net gülteg. Vergewëssert Iech, dass Dir de ganze Link aus der E-Mail opgemaach hutt.",
+    "failed": "Mir konnten Ären Abonnement net confirméieren. Probéiert et nach eng Kéier."
+  }
+}

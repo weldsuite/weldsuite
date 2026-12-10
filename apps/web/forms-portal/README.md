@@ -52,9 +52,15 @@ and window before acting. Change the SDK and the portal together.
 
 ## Texts
 
-`packages/core/i18n/src/locales/{en,nl,es,fr}/forms-portal.ts`: the page's own texts
-and `renderer`, the renderer's labels. Language: the form's `presentation.language`,
-then the `locale` cookie, then Accept-Language.
+The portal speaks all 40 WeldSuite languages. English, Dutch, Spanish and French
+are `packages/core/i18n/src/locales/{en,nl,es,fr}/forms-portal.ts`, kept by hand:
+the page's own texts and `renderer`, the renderer's labels. The other languages
+are `lib/locales/<locale>.json`, the English text with the translation memory
+applied, written by `pnpm i18n:translate write` (never edit them by hand). The
+server reads one the first time a reader asks for it and sends only that
+dictionary with the page. Language: the form's `presentation.language`, then the
+`locale` cookie, then Accept-Language, then English. A tag matches on its
+language (`de-AT` is German, `nb-NO` is Norwegian).
 
 ## Running and deploying
 

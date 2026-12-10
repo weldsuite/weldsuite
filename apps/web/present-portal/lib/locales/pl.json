@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Prezentacja"
+  },
+  "join": {
+    "title": "Dołącz do prezentacji",
+    "body": "Wpisz kod widoczny na ekranie prezentującego.",
+    "codeLabel": "Numer",
+    "submit": "Dołącz",
+    "submitting": "Dołączanie…",
+    "invalidCode": "To nieprawidłowy kod. Sprawdź kod na ekranie.",
+    "notFound": "Dla tego kodu nie trwa żadna prezentacja. Sprawdź kod lub zapytaj prezentującego.",
+    "failed": "Nie udało się dołączyć do prezentacji. Spróbuj ponownie.",
+    "tooManyAttempts": "Zbyt wiele prób. Poczekaj chwilę i spróbuj ponownie."
+  },
+  "notFound": {
+    "title": "Nie znaleziono strony",
+    "body": "Ten link nie prowadzi do prezentacji. Sprawdź adres lub zapytaj osobę, która go wysłała."
+  },
+  "error": {
+    "title": "Coś poszło nie tak",
+    "body": "Nie udało się wczytać strony. Spróbuj ponownie za chwilę.",
+    "retry": "Spróbuj ponownie"
+  },
+  "live": {
+    "loading": "Wczytywanie prezentacji…",
+    "loadFailed": "Nie udało się wczytać prezentacji.",
+    "retry": "Spróbuj ponownie",
+    "connecting": "Łączenie…",
+    "reconnecting": "Utracono połączenie. Próba ponownego połączenia…",
+    "ended": {
+      "title": "Ta prezentacja się zakończyła",
+      "body": "Dziękujemy za oglądanie.",
+      "joinAnother": "Dołącz do innej prezentacji"
+    },
+    "waiting": "Oczekiwanie na rozpoczęcie prezentacji.",
+    "slideLabel": "Slajd {number} z {total}",
+    "slideChanged": "Slajd {number} z {total}: {title}",
+    "untitledSlide": "Slajd bez tytułu",
+    "textHeading": "Tekst tego slajdu",
+    "followingHint": "Śledzisz prezentującego."
+  },
+  "poll": {
+    "heading": "Ankieta",
+    "waiting": "Prezentujący jeszcze nie otworzył tej ankiety.",
+    "closed": "Ta ankieta jest zamknięta.",
+    "opened": "Ankieta jest otwarta: {question}",
+    "closedAnnouncement": "Ankieta jest zamknięta.",
+    "resultsAnnouncement": "Wyniki są wyświetlane.",
+    "singleHint": "Wybierz jedną opcję.",
+    "multipleHint": "Wybierz do {max} opcji.",
+    "multipleHintAny": "Wybierz jedną lub więcej opcji.",
+    "maxReached": "Możesz wybrać najwyżej {max} opcji.",
+    "ratingHint": "Wybierz ocenę.",
+    "ratingScale": "Ocena od {min} do {max}",
+    "rankingHint": "Ułóż opcje w kolejności, od najlepszej. Przeciągnij opcję, użyj jej przycisków lub naciśnij Alt wraz z klawiszami strzałek.",
+    "nameLabel": "Twoje imię (opcjonalnie)",
+    "nameHint": "Bez imienia Twoja odpowiedź będzie anonimowa.",
+    "submit": "Wyślij odpowiedź",
+    "update": "Zmień odpowiedź",
+    "sending": "Wysyłanie…",
+    "sent": "Odpowiedź została wysłana. Możesz ją zmienić, dopóki ankieta jest otwarta.",
+    "updated": "Odpowiedź została zmieniona.",
+    "chooseFirst": "Najpierw wybierz odpowiedź.",
+    "error": "Nie udało się wysłać odpowiedzi. Spróbuj ponownie.",
+    "notOpen": "Ta ankieta nie jest już otwarta.",
+    "rateLimited": "Zbyt wiele odpowiedzi. Poczekaj chwilę i spróbuj ponownie.",
+    "moveUp": "Przesuń opcję {option} w górę",
+    "moveDown": "Przesuń opcję {option} w dół",
+    "dragHandle": "Przeciągnij opcję {option}, aby zmienić kolejność",
+    "moved": "Opcja {option} jest teraz numer {position} z {total}",
+    "results": "Wyniki",
+    "responses": "Odpowiedzi: {count}",
+    "oneResponse": "1 odpowiedź",
+    "average": "Średnia ocena: {value}",
+    "points": "{count} pkt",
+    "votes": "Głosy: {count}",
+    "noResultsYet": "Brak odpowiedzi."
+  },
+  "published": {
+    "passwordTitle": "Ta prezentacja jest chroniona",
+    "passwordBody": "Wpisz hasło do otwarcia {title}.",
+    "passwordLabel": "Hasło",
+    "unlock": "Otwórz prezentację",
+    "unlocking": "Otwieranie…",
+    "wrongPassword": "To hasło jest nieprawidłowe.",
+    "unlockFailed": "Nie udało się sprawdzić hasła. Spróbuj ponownie.",
+    "notFound": {
+      "title": "Nie znaleziono prezentacji",
+      "body": "Ten link nie prowadzi już do prezentacji. Mógł wygasnąć lub zostać wycofany."
+    },
+    "loading": "Wczytywanie prezentacji…",
+    "loadFailed": "Nie udało się wczytać prezentacji.",
+    "retry": "Spróbuj ponownie",
+    "sessionExpired": "Sprawdzenie hasła wygasło. Wpisz hasło ponownie.",
+    "controls": "Sterowanie prezentacją",
+    "previous": "Poprzedni slajd",
+    "next": "Następny slajd",
+    "play": "Odtwórz automatycznie",
+    "pause": "Wstrzymaj",
+    "slideOf": "Slajd {number} z {total}",
+    "slidePicker": "Przejdź do slajdu",
+    "slideChanged": "Slajd {number} z {total}: {title}",
+    "untitledSlide": "Slajd bez tytułu",
+    "keyboardHint": "Użyj klawiszy strzałek, aby przechodzić między slajdami.",
+    "emptyDeck": "Ta prezentacja nie ma slajdów."
+  }
+}

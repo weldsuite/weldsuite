@@ -4,6 +4,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import type { SignPortalSessionResponse } from '@weldsuite/app-api-client/schemas/weldsign';
+import { fill, plural } from '@/lib/i18n';
 import { PortalApiError, PortalNetworkError, portalJson } from '@/lib/portal-client';
 import { BrandButton } from './brand-button';
 import { usePortal } from './portal-context';
@@ -19,7 +20,7 @@ interface CodeFormProps {
 
 /** Asks for the emailed code or the access code the sender shared. */
 export function CodeForm({ token, method, emailHint, onAnswer }: Readonly<CodeFormProps>) {
-  const { t } = usePortal();
+  const { t, locale } = usePortal();
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [resending, setResending] = useState(false);
@@ -33,10 +34,15 @@ export function CodeForm({ token, method, emailHint, onAnswer }: Readonly<CodeFo
     if (err instanceof PortalApiError) {
       if (err.code === 'INVALID_CODE') {
         const left = err.details?.attemptsLeft;
-        return t.code.wrongCode(typeof left === 'number' ? left : null);
+        return typeof left === 'number' ? plural(t.code.wrongCodeAttemptsLeft, left, locale) : t.code.wrongCode;
       }
     }
     return fallback;
+  }
+
+  function emailBody(): string {
+    if (!isEmail) return t.code.accessBody;
+    return emailHint ? fill(t.code.emailBody, { hint: emailHint }) : t.code.emailBodyNoHint;
   }
 
   async function submit(e: React.FormEvent) {
@@ -79,7 +85,7 @@ export function CodeForm({ token, method, emailHint, onAnswer }: Readonly<CodeFo
     <StatusCard
       icon={KeyRound}
       title={isEmail ? t.code.emailTitle : t.code.accessTitle}
-      body={isEmail ? t.code.emailBody(emailHint) : t.code.accessBody}
+      body={emailBody()}
     >
       <form onSubmit={submit} className="flex flex-col gap-3 text-left">
         <div className="flex flex-col gap-1.5">

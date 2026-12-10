@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Ihre Rechnung ansehen, herunterladen und bezahlen oder Ihr Angebot annehmen.",
+  "home": {
+    "title": "Rechnungen und Angebote",
+    "body": "Öffnen Sie den Link in der erhaltenen E-Mail, um Ihre Rechnung oder Ihr Angebot anzusehen, herunterzuladen und online zu bezahlen bzw. anzunehmen."
+  },
+  "invalid": {
+    "title": "Dieser Link ist nicht mehr gültig",
+    "body": "Dieser Link ist nicht mehr gültig. Bitten Sie den Absender um einen neuen."
+  },
+  "error": {
+    "title": "Etwas ist schiefgelaufen",
+    "body": "Diese Seite konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "retry": "Erneut versuchen"
+  },
+  "kind": {
+    "invoice": "Rechnung",
+    "quote": "Zitat"
+  },
+  "from": "Von",
+  "billTo": "Rechnungsempfänger",
+  "quoteFor": "Erstellt für",
+  "issueDate": "Rechnungsdatum",
+  "dueDate": "Fälligkeitsdatum",
+  "validUntil": "Gültig bis",
+  "lines": {
+    "caption": "Zeilen",
+    "description": "Beschreibung",
+    "quantity": "Menge",
+    "unitPrice": "Einzelpreis",
+    "vat": "USt",
+    "total": "Gesamt"
+  },
+  "totals": {
+    "subtotal": "Zwischensumme",
+    "vatAt": "USt {rate} %",
+    "total": "Gesamt",
+    "paid": "Gezahlt",
+    "balanceDue": "Offener Betrag"
+  },
+  "notes": "Notizen",
+  "paymentTerms": "Zahlungsbedingungen",
+  "details": {
+    "title": "Per Banküberweisung bezahlen",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Referenz",
+    "vatNumber": "USt-IdNr.",
+    "registrationNumber": "Handelskammer-Nummer",
+    "email": "E-Mail",
+    "phone": "Telefon"
+  },
+  "status": {
+    "paid": {
+      "title": "Gezahlt",
+      "body": "Diese Rechnung wurde bezahlt. Vielen Dank."
+    },
+    "partiallyPaid": {
+      "title": "Teilweise bezahlt",
+      "body": "Es ist noch ein Restbetrag von {balance} offen."
+    },
+    "overdue": {
+      "title": "Überfällig",
+      "body": "Diese Rechnung war am {date} fällig. Bitte bezahlen Sie sie so bald wie möglich."
+    },
+    "cancelled": {
+      "title": "Storniert",
+      "body": "Dieses Dokument wurde storniert. Es ist nichts zu bezahlen."
+    },
+    "pending": {
+      "title": "Zahlung ausstehend",
+      "body": "Ihre Zahlung wird verarbeitet. Das kann einen Moment dauern."
+    },
+    "accepted": {
+      "title": "Akzeptiert",
+      "body": "Dieses Angebot wurde angenommen."
+    },
+    "declined": {
+      "title": "Abgelehnt",
+      "body": "Dieses Angebot wurde abgelehnt."
+    },
+    "expired": {
+      "title": "Abgelaufen",
+      "body": "Dieses Angebot war bis zum {date} gültig und kann nicht mehr angenommen werden.",
+      "bodyWithoutDate": "Dieses Angebot ist abgelaufen und kann nicht mehr angenommen werden."
+    }
+  },
+  "actions": {
+    "downloadPdf": "PDF herunterladen",
+    "payNow": "Jetzt {amount} bezahlen",
+    "paying": "Zahlungsseite wird geöffnet",
+    "printPage": "Drucken"
+  },
+  "pay": {
+    "methods": "Online bezahlen mit iDEAL, Bancontact, Karte oder einer anderen Zahlungsart.",
+    "conflict": "Für dieses Dokument ist nichts mehr zu bezahlen. Laden Sie die Seite neu, um den aktuellen Stand zu sehen.",
+    "unavailable": "Online-Zahlung ist derzeit nicht verfügbar. Sie können per Banküberweisung mit den unten stehenden Angaben bezahlen.",
+    "rateLimited": "Zu viele Versuche. Warten Sie eine Minute und versuchen Sie es erneut.",
+    "notFound": "Dieser Link ist nicht mehr gültig. Bitten Sie den Absender um einen neuen.",
+    "generic": "Wir konnten die Zahlung nicht starten. Bitte versuchen Sie es erneut."
+  },
+  "accept": {
+    "title": "Dieses Angebot annehmen",
+    "intro": "Geben Sie Ihren Namen und Ihre E-Mail-Adresse ein, um dieses Angebot anzunehmen.",
+    "name": "Vollständiger Name",
+    "email": "E-Mail-Adresse",
+    "emailHint": "Format: you@example.com",
+    "agree": "Ich nehme dieses Angebot und seine Bedingungen an",
+    "submit": "Angebot annehmen",
+    "submitting": "Wird angenommen",
+    "nameRequired": "Geben Sie Ihren vollständigen Namen ein.",
+    "emailInvalid": "Geben Sie eine E-Mail-Adresse im Format you@example.com ein.",
+    "agreeRequired": "Setzen Sie das Häkchen, um das Angebot anzunehmen.",
+    "errorPrefix": "Fehler",
+    "conflict": "Dieses Angebot kann nicht mehr angenommen werden. Laden Sie die Seite neu, um den aktuellen Stand zu sehen.",
+    "rateLimited": "Zu viele Versuche. Warten Sie eine Minute und versuchen Sie es erneut.",
+    "notFound": "Dieser Link ist nicht mehr gültig. Bitten Sie den Absender um einen neuen.",
+    "generic": "Wir konnten Ihre Antwort nicht speichern. Bitte versuchen Sie es erneut.",
+    "doneTitle": "Angebot angenommen",
+    "doneBody": "Angenommen von {name} am {when}.",
+    "thanks": "Vielen Dank. Der Absender wurde benachrichtigt."
+  },
+  "return": {
+    "title": "Ausgabe",
+    "received": {
+      "title": "Zahlung eingegangen",
+      "body": "Vielen Dank. Ihre Zahlung ist eingegangen."
+    },
+    "pending": {
+      "title": "Zahlung ausstehend",
+      "body": "Ihre Zahlung wurde noch nicht bestätigt. Das kann einen Moment dauern: Sehen Sie in einer Minute noch einmal nach."
+    },
+    "notCompleted": {
+      "title": "Zahlung nicht abgeschlossen",
+      "body": "Die Zahlung wurde nicht abgeschlossen, und es wurde nichts abgebucht. Sie können es erneut versuchen."
+    },
+    "tryAgain": "Erneut versuchen",
+    "refresh": "Erneut prüfen",
+    "back": "Zurück zum Dokument"
+  }
+}

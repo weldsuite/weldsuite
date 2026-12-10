@@ -5,7 +5,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import type { SignPortalCompleteInput, SignPortalEnvelope } from '@weldsuite/app-api-client/schemas/weldsign';
 import { EMPTY_SIGNING_STATE, missingRequired, sortedFields, type SigningState } from '@/lib/fields';
 import { finishErrorMessage, finishLabel, startProviderSignature } from '@/lib/eidas';
-import type { Locale } from '@/lib/i18n';
+import { fill, intlLocale, plural, type Locale } from '@/lib/i18n';
 import { PortalNetworkError, portalJson } from '@/lib/portal-client';
 import { initialsFromName } from '@/lib/signature';
 import type { AdoptedSignature } from '@/lib/signing-types';
@@ -38,7 +38,7 @@ function submittedValue(type: SignPortalEnvelope['fields'][number]['type'], raw:
 
 /** The signer's turn: consent, then the document with its fields, then Finish. */
 export function SignView({ envelope, disclosureVersion, withSession, onEnvelope, onLocaleChange, returned = null }: Readonly<SignViewProps>) {
-  const { t } = usePortal();
+  const { t, locale } = usePortal();
   const [consented, setConsented] = useState(envelope.recipient.consented);
   const [consentBusy, setConsentBusy] = useState(false);
   const [consentError, setConsentError] = useState<string | null>(null);
@@ -92,9 +92,9 @@ export function SignView({ envelope, disclosureVersion, withSession, onEnvelope,
       if (type === 'name') return envelope.recipient.name ?? '';
       if (type === 'email') return envelope.recipient.email ?? '';
       // The server stamps the real date; this is what the signer will see.
-      return new Intl.DateTimeFormat(t.intlLocale, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+      return new Intl.DateTimeFormat(intlLocale(locale), { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
     },
-    [envelope.recipient.name, envelope.recipient.email, t.intlLocale],
+    [envelope.recipient.name, envelope.recipient.email, locale],
   );
 
   async function agree() {
@@ -205,7 +205,7 @@ export function SignView({ envelope, disclosureVersion, withSession, onEnvelope,
         <div className="mx-auto w-full max-w-3xl px-3 pt-4 sm:px-4">
           <div className="rounded-xl border bg-card p-4 shadow-sm">
             <h1 className="text-base font-semibold sm:text-lg">{envelope.title}</h1>
-            {envelope.senderName ? <p className="text-sm text-muted-foreground">{t.sign.from(envelope.senderName)}</p> : null}
+            {envelope.senderName ? <p className="text-sm text-muted-foreground">{fill(t.sign.from, { sender: envelope.senderName })}</p> : null}
             {envelope.message ? <p className="mt-2 whitespace-pre-line text-sm text-muted-foreground">{envelope.message}</p> : null}
           </div>
           {returned ? <ReturnedNotice returned={returned} provider={provider} t={t} /> : null}
@@ -233,7 +233,7 @@ export function SignView({ envelope, disclosureVersion, withSession, onEnvelope,
           ) : null}
           <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
             <p className="w-full text-sm text-muted-foreground sm:w-auto sm:min-w-0 sm:flex-1" aria-live="polite">
-              {missing.length > 0 ? t.sign.fieldsLeft(missing.length) : t.sign.allDone}
+              {missing.length > 0 ? plural(t.sign.fieldsLeft, missing.length, locale) : t.sign.allDone}
             </p>
             {missing.length > 0 ? (
               <Button variant="outline" className="flex-1 sm:flex-none" onClick={goToNext}>

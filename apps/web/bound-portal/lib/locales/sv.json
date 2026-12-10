@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "E-postinställningar",
+    "unsubscribeTitle": "Avsluta prenumeration · {workspace}",
+    "preferencesTitle": "E-postinställningar · {workspace}",
+    "confirmTitle": "Bekräfta din prenumeration"
+  },
+  "notFound": {
+    "title": "Sidan hittades inte",
+    "body": "Det finns inget här. Öppna länken i e-postmeddelandet du fick."
+  },
+  "invalid": {
+    "title": "Den här länken fungerar inte längre",
+    "body": "Öppna länken i ett nyare e-postmeddelande från avsändaren."
+  },
+  "error": {
+    "title": "Något gick fel",
+    "body": "Sidan kunde inte läsas in. Kontrollera din anslutning och försök igen.",
+    "retry": "Försök igen"
+  },
+  "rateLimited": "För många försök. Vänta en minut och försök igen.",
+  "unsubscribe": {
+    "title": "Avsluta prenumeration",
+    "intro": "Du får e-post från {workspace} på {email}.",
+    "topicIntro": "Det här e-postmeddelandet skickades till dig som en del av {topic}.",
+    "topicButton": "Avsluta prenumeration på {topic}",
+    "allButton": "Avsluta prenumeration på allt",
+    "reasonLegend": "Varför avslutar du prenumerationen? (valfritt)",
+    "reasons": {
+      "tooMany": "Jag får för många e-postmeddelanden",
+      "notRelevant": "E-postmeddelandena är inte relevanta för mig",
+      "neverSignedUp": "Jag har aldrig anmält mig till de här e-postmeddelandena",
+      "other": "Annan anledning"
+    },
+    "detailsLabel": "Vill du lägga till något? (valfritt)",
+    "working": "Avslutar prenumeration…",
+    "failed": "Vi kunde inte avsluta din prenumeration. Försök igen.",
+    "doneTopicTitle": "Du har avslutat prenumerationen på {topic}",
+    "doneTopicBody": "{workspace} skickar inte längre {topic}-e-post till {email}. Ett e-postmeddelande som redan var på väg kan ändå komma fram.",
+    "doneAllTitle": "Du har avslutat din prenumeration",
+    "doneAllBody": "{workspace} skickar inte längre marknadsföringsmejl till {email}. Ett e-postmeddelande som redan var på väg kan ändå komma fram.",
+    "preferencesLink": "Hantera dina e-postinställningar"
+  },
+  "preferences": {
+    "title": "E-postinställningar",
+    "intro": "Välj vilka e-postmeddelanden {workspace} skickar till {email}.",
+    "legend": "Ämnen",
+    "empty": "Det finns inga ämnen att välja mellan.",
+    "save": "Spara inställningar",
+    "saving": "Sparar…",
+    "saved": "Dina inställningar är sparade.",
+    "failed": "Vi kunde inte spara dina inställningar. Försök igen.",
+    "unsubscribeAll": "Avsluta prenumeration på allt",
+    "unsubscribedAll": "Du har avslutat prenumerationen på allt. Slå på ett ämne igen och spara för att få det igen."
+  },
+  "confirm": {
+    "working": "Bekräftar din prenumeration…",
+    "noScript": "Välj knappen för att bekräfta din prenumeration.",
+    "submit": "Bekräfta min prenumeration",
+    "confirmedTitle": "Din prenumeration är bekräftad",
+    "confirmedBody": "Tack. Du får e-post från {workspace} på den här adressen.",
+    "confirmedGeneric": "Tack. Du får de e-postmeddelanden du har anmält dig till.",
+    "topicsLabel": "Du prenumererar på:",
+    "expiredTitle": "Den här länken har gått ut",
+    "expiredBody": "Bekräftelselänkar gäller i 7 dagar. Anmäl dig igen för att få en ny.",
+    "invalidTitle": "Den här länken fungerar inte",
+    "invalidBody": "Den här bekräftelselänken är inte giltig. Kontrollera att du öppnade hela länken från e-postmeddelandet.",
+    "failed": "Vi kunde inte bekräfta din prenumeration. Försök igen."
+  }
+}

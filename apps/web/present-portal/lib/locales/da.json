@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Præsentation"
+  },
+  "join": {
+    "title": "Deltag i en præsentation",
+    "body": "Skriv koden, du ser på præsentatorens skærm.",
+    "codeLabel": "Kode",
+    "submit": "Deltag",
+    "submitting": "Tilslutter…",
+    "invalidCode": "Det er ikke en gyldig kode. Tjek koden på skærmen.",
+    "notFound": "Der kører ingen præsentation med denne kode. Tjek koden, eller spørg præsentatoren.",
+    "failed": "Kunne ikke deltage i præsentationen. Prøv igen.",
+    "tooManyAttempts": "For mange forsøg. Vent et øjeblik, og prøv igen."
+  },
+  "notFound": {
+    "title": "Siden blev ikke fundet",
+    "body": "Dette link fører ikke til en præsentation. Tjek adressen, eller spørg den, der sendte det."
+  },
+  "error": {
+    "title": "Noget gik galt",
+    "body": "Siden kunne ikke indlæses. Prøv igen om et øjeblik.",
+    "retry": "Prøv igen"
+  },
+  "live": {
+    "loading": "Indlæser præsentationen …",
+    "loadFailed": "Præsentationen kunne ikke indlæses.",
+    "retry": "Prøv igen",
+    "connecting": "Forbinder…",
+    "reconnecting": "Forbindelsen er tabt. Forsøger at oprette forbindelse igen …",
+    "ended": {
+      "title": "Denne præsentation er afsluttet",
+      "body": "Tak for at du så med.",
+      "joinAnother": "Deltag i en anden præsentation"
+    },
+    "waiting": "Venter på, at præsentatoren starter.",
+    "slideLabel": "Slide {number} af {total}",
+    "slideChanged": "Slide {number} af {total}: {title}",
+    "untitledSlide": "Slide uden titel",
+    "textHeading": "Tekst på dette slide",
+    "followingHint": "Du følger præsentatoren."
+  },
+  "poll": {
+    "heading": "Afstemning",
+    "waiting": "Præsentatoren har endnu ikke åbnet denne afstemning.",
+    "closed": "Denne afstemning er lukket.",
+    "opened": "En afstemning er åben: {question}",
+    "closedAnnouncement": "Afstemningen er lukket.",
+    "resultsAnnouncement": "Resultaterne vises.",
+    "singleHint": "Vælg én mulighed.",
+    "multipleHint": "Vælg op til {max} muligheder.",
+    "multipleHintAny": "Vælg en eller flere muligheder.",
+    "maxReached": "Du kan højst vælge {max} muligheder.",
+    "ratingHint": "Vælg en score.",
+    "ratingScale": "Score fra {min} til {max}",
+    "rankingHint": "Sæt mulighederne i rækkefølge, bedste først. Træk en mulighed, brug dens knapper, eller tryk på Alt med piletasterne.",
+    "nameLabel": "Dit navn (valgfrit)",
+    "nameHint": "Uden et navn er dit svar anonymt.",
+    "submit": "Send svar",
+    "update": "Ændr svar",
+    "sending": "Sender…",
+    "sent": "Dit svar er sendt. Du kan ændre det, mens afstemningen er åben.",
+    "updated": "Dit svar er ændret.",
+    "chooseFirst": "Vælg først et svar.",
+    "error": "Dit svar kunne ikke sendes. Prøv igen.",
+    "notOpen": "Denne afstemning er ikke længere åben.",
+    "rateLimited": "For mange svar. Vent et øjeblik, og prøv igen.",
+    "moveUp": "Flyt {option} op",
+    "moveDown": "Flyt {option} ned",
+    "dragHandle": "Træk {option} for at ændre rækkefølgen",
+    "moved": "{option} er nu nummer {position} af {total}",
+    "results": "Resultater",
+    "responses": "{count} svar",
+    "oneResponse": "1 svar",
+    "average": "Gennemsnitlig score: {value}",
+    "points": "{count} point",
+    "votes": "{count} stemmer",
+    "noResultsYet": "Ingen svar endnu."
+  },
+  "published": {
+    "passwordTitle": "Denne præsentation er beskyttet",
+    "passwordBody": "Skriv adgangskoden, du fik, for at åbne {title}.",
+    "passwordLabel": "Adgangskode",
+    "unlock": "Åbn præsentation",
+    "unlocking": "Åbner …",
+    "wrongPassword": "Adgangskoden er ikke korrekt.",
+    "unlockFailed": "Adgangskoden kunne ikke kontrolleres. Prøv igen.",
+    "notFound": {
+      "title": "Præsentationen blev ikke fundet",
+      "body": "Dette link fører ikke længere til en præsentation. Det er muligvis udløbet eller trukket tilbage."
+    },
+    "loading": "Indlæser præsentationen …",
+    "loadFailed": "Præsentationen kunne ikke indlæses.",
+    "retry": "Prøv igen",
+    "sessionExpired": "Kontrollen af adgangskoden er udløbet. Skriv adgangskoden igen.",
+    "controls": "Præsentationskontroller",
+    "previous": "Forrige slide",
+    "next": "Næste slide",
+    "play": "Afspil automatisk",
+    "pause": "Sæt på pause",
+    "slideOf": "Slide {number} af {total}",
+    "slidePicker": "Gå til slide",
+    "slideChanged": "Slide {number} af {total}: {title}",
+    "untitledSlide": "Slide uden titel",
+    "keyboardHint": "Brug piletasterne til at navigere mellem slides.",
+    "emptyDeck": "Denne præsentation har ingen slides."
+  }
+}

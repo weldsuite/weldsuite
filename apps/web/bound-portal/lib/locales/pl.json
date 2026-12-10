@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "Preferencje e-mail",
+    "unsubscribeTitle": "Rezygnacja z subskrypcji · {workspace}",
+    "preferencesTitle": "Preferencje e-mail · {workspace}",
+    "confirmTitle": "Potwierdź subskrypcję"
+  },
+  "notFound": {
+    "title": "Nie znaleziono strony",
+    "body": "Tu nic nie ma. Otwórz link z otrzymanego e-maila."
+  },
+  "invalid": {
+    "title": "Ten link już nie działa",
+    "body": "Otwórz link z nowszej wiadomości od nadawcy."
+  },
+  "error": {
+    "title": "Coś poszło nie tak",
+    "body": "Nie udało się wczytać tej strony. Sprawdź połączenie i spróbuj ponownie.",
+    "retry": "Spróbuj ponownie"
+  },
+  "rateLimited": "Zbyt wiele prób. Poczekaj minutę i spróbuj ponownie.",
+  "unsubscribe": {
+    "title": "Zrezygnuj z subskrypcji",
+    "intro": "Otrzymujesz e-maile od {workspace} na adres {email}.",
+    "topicIntro": "Ten e-mail wysłano do Ciebie w ramach: {topic}.",
+    "topicButton": "Zrezygnuj z: {topic}",
+    "allButton": "Zrezygnuj ze wszystkiego",
+    "reasonLegend": "Dlaczego rezygnujesz z subskrypcji? (opcjonalnie)",
+    "reasons": {
+      "tooMany": "Dostaję zbyt wiele e-maili",
+      "notRelevant": "E-maile nie są dla mnie istotne",
+      "neverSignedUp": "Nigdy nie zapisywałem się na te e-maile",
+      "other": "Inny powód"
+    },
+    "detailsLabel": "Chcesz coś dodać? (opcjonalnie)",
+    "working": "Rezygnacja z subskrypcji…",
+    "failed": "Nie udało się zrezygnować z subskrypcji. Spróbuj ponownie.",
+    "doneTopicTitle": "Zrezygnowano z subskrypcji: {topic}",
+    "doneTopicBody": "{workspace} nie będzie już wysyłać e-maili o: {topic} na adres {email}. E-mail, który był już w drodze, może jeszcze dotrzeć.",
+    "doneAllTitle": "Zrezygnowano z subskrypcji",
+    "doneAllBody": "{workspace} nie będzie już wysyłać e-maili marketingowych na adres {email}. E-mail, który był już w drodze, może jeszcze dotrzeć.",
+    "preferencesLink": "Zarządzaj preferencjami e-mail"
+  },
+  "preferences": {
+    "title": "Preferencje e-mail",
+    "intro": "Wybierz, jakie e-maile {workspace} wysyła na adres {email}.",
+    "legend": "Tematy",
+    "empty": "Brak tematów do wyboru.",
+    "save": "Zapisz preferencje",
+    "saving": "Zapisywanie…",
+    "saved": "Twoje preferencje zostały zapisane.",
+    "failed": "Nie udało się zapisać preferencji. Spróbuj ponownie.",
+    "unsubscribeAll": "Zrezygnuj ze wszystkiego",
+    "unsubscribedAll": "Zrezygnowano ze wszystkiego. Włącz temat i zapisz, aby znów go otrzymywać."
+  },
+  "confirm": {
+    "working": "Potwierdzanie subskrypcji…",
+    "noScript": "Kliknij przycisk, aby potwierdzić subskrypcję.",
+    "submit": "Potwierdź subskrypcję",
+    "confirmedTitle": "Subskrypcja została potwierdzona",
+    "confirmedBody": "Dziękujemy. Będziesz otrzymywać e-maile od {workspace} na ten adres.",
+    "confirmedGeneric": "Dziękujemy. Będziesz otrzymywać e-maile, na które się zapisano.",
+    "topicsLabel": "Jesteś zapisany do:",
+    "expiredTitle": "Ten link wygasł",
+    "expiredBody": "Linki potwierdzające działają przez 7 dni. Zapisz się ponownie, aby otrzymać nowy.",
+    "invalidTitle": "Ten link nie działa",
+    "invalidBody": "Ten link potwierdzający jest nieprawidłowy. Upewnij się, że otworzono cały link z e-maila.",
+    "failed": "Nie udało się potwierdzić subskrypcji. Spróbuj ponownie."
+  }
+}

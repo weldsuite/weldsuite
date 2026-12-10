@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "Sähköpostiasetukset",
+    "unsubscribeTitle": "Peruuta tilaus · {workspace}",
+    "preferencesTitle": "Sähköpostiasetukset · {workspace}",
+    "confirmTitle": "Vahvista tilauksesi"
+  },
+  "notFound": {
+    "title": "Sivua ei löytynyt",
+    "body": "Täällä ei ole mitään. Avaa linkki saamastasi sähköpostista."
+  },
+  "invalid": {
+    "title": "Tämä linkki ei enää toimi",
+    "body": "Avaa linkki lähettäjän uudemmasta sähköpostista."
+  },
+  "error": {
+    "title": "Jokin meni pieleen",
+    "body": "Tämän sivun lataaminen epäonnistui. Tarkista yhteytesi ja yritä uudelleen.",
+    "retry": "Yritä uudelleen"
+  },
+  "rateLimited": "Liian monta yritystä. Odota minuutti ja yritä uudelleen.",
+  "unsubscribe": {
+    "title": "Peruuta tilaus",
+    "intro": "Saat sähköposteja lähettäjältä {workspace} osoitteeseen {email}.",
+    "topicIntro": "Tämä sähköposti lähetettiin sinulle osana aihetta {topic}.",
+    "topicButton": "Peruuta tilaus: {topic}",
+    "allButton": "Peruuta kaikki tilaukset",
+    "reasonLegend": "Miksi peruutat tilauksen? (vapaaehtoinen)",
+    "reasons": {
+      "tooMany": "Saan liikaa sähköposteja",
+      "notRelevant": "Sähköpostit eivät ole minulle relevantteja",
+      "neverSignedUp": "En ole koskaan tilannut näitä sähköposteja",
+      "other": "Muu syy"
+    },
+    "detailsLabel": "Haluatko lisätä jotain? (vapaaehtoinen)",
+    "working": "Perutaan tilausta…",
+    "failed": "Tilauksen peruutus epäonnistui. Yritä uudelleen.",
+    "doneTopicTitle": "Olet peruuttanut tilauksen: {topic}",
+    "doneTopicBody": "{workspace} ei enää lähetä {topic}-sähköposteja osoitteeseen {email}. Jo matkalla ollut sähköposti voi silti saapua.",
+    "doneAllTitle": "Olet peruuttanut tilauksen",
+    "doneAllBody": "{workspace} ei enää lähetä markkinointisähköposteja osoitteeseen {email}. Jo matkalla ollut sähköposti voi silti saapua.",
+    "preferencesLink": "Hallitse sähköpostiasetuksiasi"
+  },
+  "preferences": {
+    "title": "Sähköpostiasetukset",
+    "intro": "Valitse, mitä sähköposteja {workspace} lähettää osoitteeseen {email}.",
+    "legend": "Aiheet",
+    "empty": "Valittavia aiheita ei ole.",
+    "save": "Tallenna asetukset",
+    "saving": "Tallennetaan…",
+    "saved": "Asetuksesi on tallennettu.",
+    "failed": "Asetustesi tallennus epäonnistui. Yritä uudelleen.",
+    "unsubscribeAll": "Peruuta kaikki tilaukset",
+    "unsubscribedAll": "Olet peruuttanut kaikki tilaukset. Kytke aihe takaisin päälle ja tallenna saadaksesi sen uudelleen."
+  },
+  "confirm": {
+    "working": "Vahvistetaan tilaustasi…",
+    "noScript": "Vahvista tilauksesi valitsemalla painike.",
+    "submit": "Vahvista tilaukseni",
+    "confirmedTitle": "Tilauksesi on vahvistettu",
+    "confirmedBody": "Kiitos. Saat sähköposteja lähettäjältä {workspace} tähän osoitteeseen.",
+    "confirmedGeneric": "Kiitos. Saat sähköpostit, joihin rekisteröidyit.",
+    "topicsLabel": "Olet tilannut:",
+    "expiredTitle": "Tämä linkki on vanhentunut",
+    "expiredBody": "Vahvistuslinkit toimivat 7 päivää. Rekisteröidy uudelleen saadaksesi uuden.",
+    "invalidTitle": "Tämä linkki ei toimi",
+    "invalidBody": "Tämä vahvistuslinkki ei kelpaa. Varmista, että avasit koko linkin sähköpostista.",
+    "failed": "Tilauksesi vahvistus epäonnistui. Yritä uudelleen."
+  }
+}

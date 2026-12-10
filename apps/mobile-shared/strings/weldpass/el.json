@@ -273,7 +273,7 @@
       "fields": {
         "key_id": "Αναγνωριστικό κλειδιού",
         "secret": "Μυστικό",
-        "endpoint": "Endpoint",
+        "endpoint": "Τελικό σημείο",
         "expires": "Λήγει"
       }
     },

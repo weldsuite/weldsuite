@@ -1,0 +1,182 @@
+{
+  "metaTitle": "Vuolláičále dokumeantta",
+  "metaDescription": "Dárkkis ja vuolláičále dokumeantta mii sáddejuvvui dutnje.",
+  "home": {
+    "title": "Vuolláičále dokumeantta",
+    "body": "Raba liŋkka e-poasttas maid oaččut, vai sáhtát dárkkistit ja vuolláičállit dokumeantta."
+  },
+  "poweredBy": "Elektrovnnalaš vuolláičállosat – WeldSign",
+  "language": "Giella",
+  "loading": "Viežžá",
+  "opening": {
+    "title": "Rahpamin du dokumeantta"
+  },
+  "notFound": {
+    "title": "Dát liŋka ii doaimma",
+    "body": "Liŋka ii leat gustovaš dahje ii leat šat aktiivalaš. Bivdde olbmos guhte sáddii dan dutnje ođđa liŋkka."
+  },
+  "error": {
+    "title": "Juoga manai boastut",
+    "body": "Eat sáhttán viežžat du dokumeantta. Dárkkis oktavuođa ja geahččal fas.",
+    "retry": "Geahččal fas",
+    "generic": "Juoga manai boastut. Geahččal fas.",
+    "network": "Eat olahan servera. Dárkkis oktavuođa ja geahččal fas."
+  },
+  "code": {
+    "emailTitle": "Čále du koda",
+    "emailBody": "Sáddiimet koda čujuhussii {hint}. Čále dan rahpan dihtii dokumeantta.",
+    "emailBodyNoHint": "Sáddiimet koda du e-poastačujuhussii. Čále dan rahpan dihtii dokumeantta.",
+    "accessTitle": "Čále beassankoda",
+    "accessBody": "Sáddejeaddji juogadii beassankoda duinna. Čále dan rahpan dihtii dokumeantta.",
+    "label": "Koda",
+    "submit": "Joatkke",
+    "verifying": "Čekkakonto",
+    "resend": "Sádde ođđa koda",
+    "resent": "Sáddiimet dutnje ođđa koda.",
+    "wrongCode": "Koda ii leat riekta.",
+    "wrongCodeAttemptsLeft": {
+      "one": "Koda ii leat riekta. Dus lea {count} geahččaleapmi báhcán.",
+      "two": "Koda ii leat riekta. Dus leat {count} geahččaleami báhcán.",
+      "other": "Koda ii leat riekta. Dus leat {count} geahččaleami báhcán."
+    },
+    "locked": "Menddo ollu boasttu geahččalemiid. Bivdde sáddejeaddji sáddet dutnje ođđa liŋkka.",
+    "tooManyResends": "Bivdet koda áiddo. Vuorde minuhta ja geahččal fas."
+  },
+  "closed": {
+    "expired": {
+      "title": "Dát bivdu lea boarrásmuvvan",
+      "body": "Áigi vuolláičállit dán dokumeantta lea nohkan. Bivdde sáddejeaddji sáddet dan ođđasit."
+    },
+    "voided": {
+      "title": "Dát bivdu gaskkalduvvui",
+      "body": "Sáddejeaddji gaskkalduhtii dán bivddu, nu ahte dokumeantta ii sáhte šat vuolláičállit."
+    },
+    "declined": {
+      "title": "Dát bivdu hilgojuvvui",
+      "body": "Okta vuolláičálli hilggui vuolláičállimis, nu ahte dokumeantta ii sáhte šat vuolláičállit."
+    },
+    "youDeclined": {
+      "title": "Don hilgot vuolláičállimis",
+      "body": "Mii dieđiheimmet sáddejeaddjái. Sáhtát giddet dán siiddu."
+    }
+  },
+  "consent": {
+    "title": "Ovdal go vuolláičálát",
+    "intro": "{sender} bivddii du dárkkistit ja vuolláičállit dokumeantta ”{title}”.",
+    "introNoSender": "Don bivdojuvvot dárkkistit ja vuolláičállit dokumeantta ”{title}”.",
+    "disclosureTitle": "Elektrovnnalaš dokumeanttat ja vuolláičállosat",
+    "disclosure": [
+      "Go válljet ”Mun dohkkehan”, de dohkkehat dárkkistit ja vuolláičállit dán dokumeantta elektrovnnalaččat.",
+      "Du elektrovnnalaš vuolláičála čatná seamma láhkai go gieđain čállojuvvon vuolláičála.",
+      "Sáhtát viežžat vuolláičállojuvvon dokumeantta máŋgosa go buohkat leat vuolláičállán.",
+      "Sáhtát goas beare bivdit sáddejeaddjis bábirmáŋgosa.",
+      "Don it dárbbaš dohkkehit. Sáhtát baicca hilgut vuolláičállimis."
+    ],
+    "agree": "Mun dohkkehan",
+    "agreeing": "Vurkejuvvo",
+    "decline": "Hilgo vuolláičállima",
+    "review": "Dárkkis dokumeantta"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Ovdánan elektrovnnalaš vuolláičála",
+      "qes": "Kvalifiserejuvvon elektrovnnalaš vuolláičála"
+    },
+    "levelBody": {
+      "aes": "Dát dokumeanta gáibida ovdánan elektrovnnalaš vuolláičállosa. Dat lea čadnon dušše dutnje ja čájeha jus dokumeanta rievdaduvvo maŋŋil.",
+      "qes": "Dát dokumeanta gáibida kvalifiserejuvvon elektrovnnalaš vuolláičállosa. EU:s das lea seamma lágalaš fápmu go gieđain čállojuvvon vuolláičállosis."
+    },
+    "confirmWith": "Don duođaštat gii don leat {provider} bokte. Doala pássa dahje ID-koartta lahka: soaitá dárbbašat skánnet dan telefovnnainat.",
+    "confirmWithoutProvider": "Don duođaštat gii don leat luohttámušbálvalusfálli bokte. Doala pássa dahje ID-koartta lahka: soaitá dárbbašat skánnet dan telefovnnainat.",
+    "finish": "Joatkke {provider} bálvalussii",
+    "finishNoProvider": "Joatkke identitehtadárkkisteapmái",
+    "finishing": "Rahpamin",
+    "unavailable": "Vuolláičállin sertifikáhtain ii leat dál olámuttus. Geahččal maŋŋelis, dahje jeara sáddejeaddjis.",
+    "returnedFailed": "Vuolláičállin {provider} bokte ii lihkostuvvan. Sáhtát geahččalit fas dahje hilgut vuolláičállimis.",
+    "returnedFailedNoProvider": "Vuolláičállin ii lihkostuvvan. Sáhtát geahččalit fas dahje hilgut vuolláičállimis.",
+    "returnedCancelled": "Don bisánit ovdal vuolláičállima. Sáhtát geahččalit fas dahje hilgut vuolláičállimis.",
+    "signedWith": {
+      "aes": "Vuolláičállojuvvon ovdánan elektrovnnalaš vuolláičállosiin",
+      "qes": "Vuolláičállojuvvon kvalifiserejuvvon elektrovnnalaš vuolláičállosiin"
+    },
+    "evidence": "Viečča duođaštusraportta"
+  },
+  "sign": {
+    "from": "Sáddejeaddji: {sender}",
+    "page": "Siidu {page} {total} siiddus",
+    "pdfLoading": "Viežžamin dokumeantta",
+    "pdfFailed": "Eat sáhttán čájehit dán dokumeantta.",
+    "pdfRetry": "Geahččal fas",
+    "fieldsLeft": {
+      "one": "{count} bákkolaš gieddi báhcán",
+      "two": "{count} bákkolaš gietti báhcán",
+      "other": "{count} bákkolaš gietti báhcán"
+    },
+    "allDone": "Buot bákkolaš gieddit leat devdojuvvon",
+    "next": "Boahtte gieddi",
+    "start": "Álggat",
+    "finish": "Gárvvis",
+    "finishing": "Loahpaheamen",
+    "menu": "Eanet válljejumit",
+    "decline": "Hilgo vuolláičállima",
+    "finishFailed": "Eat sáhttán loahpahit vuolláičállima. Dárkkis gieddiid ja geahččal fas.",
+    "finishPending": "Du vuolláičála lea vurkejuvvon, muhto eat sáhttán vel čađahit bivddu. Vállje Loahpat fas veaháš maŋŋil.",
+    "sessionExpired": "Du sešuvdna nogai. Raba liŋkka ođđasit jus dát dáhpáhuvvá fas.",
+    "signHere": "Vuolláičále dása",
+    "initialHere": "Vuosttaš",
+    "signatureField": "Vuolláičállingieddi",
+    "initialsField": "Initiálagieddi",
+    "changeSignature": "Rievdat vuolláičállosa",
+    "changeInitials": "Rievdat initiálaid",
+    "textField": "Teakstagieddi",
+    "checkboxField": "Merkenruvtu",
+    "autoField": "Devdojuvvon automáhtalaččat",
+    "required": "gáibiduvvon"
+  },
+  "adopt": {
+    "signatureTitle": "Váldde vuolláičállosa atnui",
+    "initialsTitle": "Váldde initiálaid atnui",
+    "description": "Dát geavahuvvo buot dán šlája gieddiin dokumeanttas.",
+    "tabDraw": "Sárgo",
+    "tabType": "Šládja",
+    "tabUpload": "Viečča",
+    "drawLabel": "Sárgo dása suorpmain dahje sáhpániin",
+    "drawArea": "Sárgunguovlu",
+    "clear": "Čorge",
+    "typeLabel": "Du namma",
+    "typeLabelInitials": "Du initiálat",
+    "typePreview": "Ovdalgeahčču",
+    "uploadChoose": "Válljes govva",
+    "uploadReplace": "Vállje eará gova",
+    "uploadHint": "Geavat gova dahje skánnejuvvon gova du vuolláičállosis vilges bábiris. PNG dahje JPG.",
+    "uploadInvalid": "Dát fiila ii leat govva maid mii sáhttit lohkat.",
+    "uploadTooBig": "Govva lea menddo stuoris. Vállje gova mii lea unnit go 8 MB.",
+    "empty": "Lasit vuos du vuolláičállosa.",
+    "emptyInitials": "Lasit vuos du initiálaid.",
+    "tooLarge": "Vuolláičála lea menddo dárkil. Čorge dan ja geahččal álkit vuolláičállosa.",
+    "confirm": "Váldde atnui",
+    "cancel": "Gaskkalduhte",
+    "close": "Gidde"
+  },
+  "decline": {
+    "title": "Hilgo vuolláičállima",
+    "body": "Sáddejeaddji oažžu diehtit ahte don hilgot ja manne. Dán ii sáhte máhcahit.",
+    "reasonLabel": "Sivva",
+    "reasonPlaceholder": "Čilge sáddejeaddjái manne it vuolláičála",
+    "reasonRequired": "Čále siva.",
+    "submit": "Hilgut",
+    "submitting": "Hilgomin",
+    "cancel": "Ruovttoluotta",
+    "failed": "Eat sáhttán sáddet du vástádusa. Geahččal fas."
+  },
+  "result": {
+    "signedTitle": "Don leat vuolláičállán",
+    "signedBody": "Giitu. Mii sáddet dutnje vuolláičállojuvvon dokumeantta e-poasttain go buohkat leat vuolláičállán.",
+    "notYetTitle": "Ii leat vel du vuorru",
+    "notYetBody": "Earát galget vuos vuolláičállit. Mii sáddet dutnje e-poasta go lea du vuorru.",
+    "completedTitle": "Buohkat leat vuolláičállan",
+    "completedBody": "Dokumeanta lea gárvvis. Viečča du vuolláičállojuvvon máŋgosa vuolábealde.",
+    "download": "Viečča vuolláičállojuvvon PDF",
+    "sentBy": "{sender} sáddii"
+  }
+}

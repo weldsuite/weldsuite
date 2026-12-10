@@ -1,0 +1,650 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Emplena i desa els inicis de sessió de WeldPass del teu equip, directament als camps on els necessites."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "ca-ES"
+  },
+  "loading": {
+    "message": "S'està carregant…"
+  },
+  "retry": {
+    "message": "Torna-ho a provar"
+  },
+  "cancel": {
+    "message": "Cancel·la"
+  },
+  "openWebApp": {
+    "message": "Obre WeldSuite"
+  },
+  "signedOutTitle": {
+    "message": "Inicia la sessió a WeldPass"
+  },
+  "signedOutBody": {
+    "message": "Inicia la sessió amb el teu compte de WeldSuite a $1."
+  },
+  "noWorkspaceTitle": {
+    "message": "Encara no tens cap espai de treball"
+  },
+  "noWorkspaceBody": {
+    "message": "El teu compte encara no té cap espai de treball en aquest servidor. Crea'n un o uneix-te a un a WeldSuite."
+  },
+  "authFailedTitle": {
+    "message": "No es pot comprovar l'inici de sessió"
+  },
+  "tabLogins": {
+    "message": "Inicis de sessió"
+  },
+  "searchLabel": {
+    "message": "Cerca inicis de sessió"
+  },
+  "forHost": {
+    "message": "Per a $1"
+  },
+  "allLogins": {
+    "message": "Tots els inicis de sessió"
+  },
+  "searchResults": {
+    "message": "Resultats"
+  },
+  "noMatches": {
+    "message": "No hi ha inicis de sessió desats per a aquest lloc."
+  },
+  "noResults": {
+    "message": "Cap inici de sessió coincideix amb la cerca."
+  },
+  "noItems": {
+    "message": "Encara no hi ha inicis de sessió desats."
+  },
+  "saveForSite": {
+    "message": "Desa l'inici de sessió per a aquest lloc"
+  },
+  "fill": {
+    "message": "Farciment"
+  },
+  "fillItem": {
+    "message": "Emplena $1"
+  },
+  "copyUsername": {
+    "message": "Copia el nom d'usuari"
+  },
+  "copyPassword": {
+    "message": "Copia la contrasenya"
+  },
+  "copyTotp": {
+    "message": "Copia el codi 2FA"
+  },
+  "openSite": {
+    "message": "Obre el lloc"
+  },
+  "usernameCopied": {
+    "message": "S'ha copiat el nom d'usuari."
+  },
+  "passwordCopied": {
+    "message": "S'ha copiat la contrasenya."
+  },
+  "totpCopied_one": {
+    "message": "S'ha copiat el codi 2FA. És vàlid $1 segon més."
+  },
+  "totpCopied_other": {
+    "message": "S'ha copiat el codi 2FA. És vàlid $1 segons més."
+  },
+  "noPassword": {
+    "message": "Aquest inici de sessió no té contrasenya."
+  },
+  "copyFailed": {
+    "message": "No s'ha pogut copiar al porta-retalls."
+  },
+  "filledBoth": {
+    "message": "S'han emplenat el nom d'usuari i la contrasenya."
+  },
+  "filledPassword": {
+    "message": "S'ha emplenat la contrasenya."
+  },
+  "filledUsername": {
+    "message": "S'ha emplenat el nom d'usuari. Continua al pas de la contrasenya i torna a prémer Emplena."
+  },
+  "fillNoFields": {
+    "message": "No s'ha trobat cap formulari d'inici de sessió en aquesta pàgina."
+  },
+  "fillInsecure": {
+    "message": "Per seguretat, WeldPass només emplena pàgines https."
+  },
+  "fillUnsupported": {
+    "message": "WeldPass no pot emplenar res en aquesta pàgina."
+  },
+  "fillNoPage": {
+    "message": "No hi ha cap pàgina per emplenar. Obre el lloc i torna-ho a provar."
+  },
+  "fillHostMismatch": {
+    "message": "Aquest inici de sessió pertany a un altre lloc."
+  },
+  "fillPageChanged": {
+    "message": "La pàgina ha canviat mentre s'emplenava. No s'ha emplenat res."
+  },
+  "fillFailed": {
+    "message": "No s'ha pogut accedir a la pàgina. Torna-la a carregar i torna-ho a provar."
+  },
+  "fieldTitle": {
+    "message": "Títol"
+  },
+  "fieldUrl": {
+    "message": "Lloc web"
+  },
+  "fieldUsername": {
+    "message": "Nom d'usuari"
+  },
+  "fieldPassword": {
+    "message": "Contrasenya"
+  },
+  "fieldVault": {
+    "message": "Caixa forta"
+  },
+  "personalVault": {
+    "message": "Personal"
+  },
+  "showPassword": {
+    "message": "Mostra la contrasenya"
+  },
+  "hidePassword": {
+    "message": "Amaga la contrasenya"
+  },
+  "save": {
+    "message": "Desa l'inici de sessió"
+  },
+  "saving": {
+    "message": "Desant…"
+  },
+  "saved": {
+    "message": "S'ha desat l'inici de sessió."
+  },
+  "noWritableVault": {
+    "message": "No tens cap caixa forta on puguis afegir inicis de sessió."
+  },
+  "validationFailed": {
+    "message": "Comprova els camps i torna-ho a provar."
+  },
+  "genPassword": {
+    "message": "Contrasenya generada"
+  },
+  "genLength": {
+    "message": "Llargada"
+  },
+  "genUppercase": {
+    "message": "Majúscules"
+  },
+  "genDigits": {
+    "message": "Dígits"
+  },
+  "genSymbols": {
+    "message": "Símbols"
+  },
+  "genRegenerate": {
+    "message": "Contrasenya nova"
+  },
+  "genCopy": {
+    "message": "Copia"
+  },
+  "genFill": {
+    "message": "Emplena a la pàgina"
+  },
+  "genFilled_one": {
+    "message": "S'ha emplenat $1 camp de contrasenya."
+  },
+  "genFilled_other": {
+    "message": "S'han emplenat $1 camps de contrasenya."
+  },
+  "genNoFields": {
+    "message": "No s'ha trobat cap camp de contrasenya nova en aquesta pàgina."
+  },
+  "strengthLabel": {
+    "message": "Seguretat"
+  },
+  "strengthWeak": {
+    "message": "Feble"
+  },
+  "strengthFair": {
+    "message": "Acceptable"
+  },
+  "strengthStrong": {
+    "message": "Forta"
+  },
+  "errorSession": {
+    "message": "La sessió ha caducat. Torna a iniciar la sessió."
+  },
+  "errorForbidden": {
+    "message": "No tens accés al gestor de contrasenyes en aquest espai de treball."
+  },
+  "errorNotFound": {
+    "message": "Aquest inici de sessió ja no existeix."
+  },
+  "errorNetwork": {
+    "message": "No es pot connectar amb WeldSuite. Comprova la connexió."
+  },
+  "errorGeneric": {
+    "message": "Alguna cosa ha fallat. Torna-ho a provar."
+  },
+  "close": {
+    "message": "Tanca"
+  },
+  "moreTabs": {
+    "message": "Més pestanyes"
+  },
+  "moreTabsCount": {
+    "message": "+{count} més"
+  },
+  "errorServer": {
+    "message": "WeldPass no pot connectar amb el seu servei en segon pla. Tanca això i torna-ho a provar."
+  },
+  "inlineOpen": {
+    "message": "Obre WeldPass"
+  },
+  "inlineMenuTitle": {
+    "message": "Inicis de sessió de WeldPass"
+  },
+  "loadingWorkspaces": {
+    "message": "S'estan carregant els teus espais de treball…"
+  },
+  "menuExpired": {
+    "message": "Aquest menú s'ha tancat. Torna a fer clic al camp."
+  },
+  "menuFrameOrigin": {
+    "message": "Emplena a $1, un marc dins d'aquesta pàgina."
+  },
+  "menuListLabel": {
+    "message": "Inicis de sessió desats per a aquest lloc"
+  },
+  "menuNoTotp": {
+    "message": "No hi ha codis 2FA desats per a aquest lloc."
+  },
+  "menuTotpFor": {
+    "message": "Codi 2FA per a $1"
+  },
+  "menuUnsupported": {
+    "message": "Aquest navegador no pot confirmar que el menú sigui visible, així que WeldPass no emplenarà res des d'aquí. Fes servir el botó de la barra d'eines."
+  },
+  "menuUseGenerated": {
+    "message": "Usa aquesta contrasenya"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Tria un espai de treball"
+  },
+  "promptExpired": {
+    "message": "Aquest inici de sessió ja no està pendent de desar-se."
+  },
+  "promptNever": {
+    "message": "Mai per a aquest lloc"
+  },
+  "promptNoUsername": {
+    "message": "Sense nom d'usuari"
+  },
+  "promptNotNow": {
+    "message": "Ara no"
+  },
+  "promptSaveTitle": {
+    "message": "Vols desar l'inici de sessió per a $1?"
+  },
+  "promptTitle": {
+    "message": "Desa l'inici de sessió amb WeldPass"
+  },
+  "promptUpdate": {
+    "message": "Actualitza"
+  },
+  "promptUpdateTitle": {
+    "message": "Vols actualitzar la contrasenya de $1?"
+  },
+  "serverAddressEmpty": {
+    "message": "Introdueix l'adreça del teu servidor."
+  },
+  "serverAddressInsecure": {
+    "message": "Fes servir una adreça https. L'http simple només funciona per a localhost."
+  },
+  "serverAddressInvalid": {
+    "message": "Això no és una adreça de servidor."
+  },
+  "serverChange": {
+    "message": "Fes servir un altre servidor"
+  },
+  "serverGrant": {
+    "message": "Permet l'accés"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Aquest servidor encara no admet l'inici de sessió des de l'extensió WeldPass. Demana al seu administrador que configuri OIDC_EXTENSION_CLIENT_ID."
+  },
+  "serverNoPermission": {
+    "message": "WeldPass necessita el teu permís per accedir a aquest servidor i a la seva pàgina d'inici de sessió."
+  },
+  "serverNoWeldPass": {
+    "message": "Aquest servidor no ofereix WeldPass."
+  },
+  "serverNotWeldSuite": {
+    "message": "Aquesta adreça no és un servidor de WeldSuite, o executa una edició que WeldPass no pot utilitzar."
+  },
+  "serverUnreachable": {
+    "message": "No es pot connectar amb el servidor. Comprova la connexió i torna-ho a provar."
+  },
+  "settingsAccount": {
+    "message": "El teu compte"
+  },
+  "settingsAddSite": {
+    "message": "Afegeix un lloc"
+  },
+  "settingsInline": {
+    "message": "Menús als camps d'inici de sessió"
+  },
+  "settingsInlineMenus": {
+    "message": "Mostra WeldPass als camps d'inici de sessió"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "Una icona als camps d'inici de sessió, de registre i de 2FA obre els teus inicis de sessió desats per al lloc. Mai als llocs que apareixen aquí."
+  },
+  "settingsManageAccount": {
+    "message": "Gestiona el teu compte"
+  },
+  "settingsNoSites": {
+    "message": "No hi ha cap lloc exclòs."
+  },
+  "settingsRemoveSite": {
+    "message": "Elimina $1"
+  },
+  "settingsSave": {
+    "message": "Ofertes per desar"
+  },
+  "settingsSavePrompts": {
+    "message": "Ofereix desar i actualitzar inicis de sessió"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "Després d'iniciar la sessió en algun lloc, WeldPass et pregunta si vols desar l'inici de sessió. Aquí apareixen els llocs en què has triat Mai."
+  },
+  "settingsServer": {
+    "message": "Servidor de WeldSuite"
+  },
+  "settingsServerBack": {
+    "message": "Torna a fer servir WeldSuite EU"
+  },
+  "settingsServerConnect": {
+    "message": "Connecta"
+  },
+  "settingsServerCurrent": {
+    "message": "WeldPass fa servir $1."
+  },
+  "settingsServerDefault": {
+    "message": "(per defecte)"
+  },
+  "settingsServerHelp": {
+    "message": "Per a un WeldSuite autoallotjat. WeldPass demana permís per accedir-hi i, després, hi inicies la sessió."
+  },
+  "settingsServerIssuer": {
+    "message": "Aquest servidor t'inicia la sessió a $1. Permet que WeldPass també hi accedeixi."
+  },
+  "settingsServerOwn": {
+    "message": "Fes servir el teu propi servidor"
+  },
+  "settingsSignedInAs": {
+    "message": "Has iniciat la sessió com a $1 a $2."
+  },
+  "settingsTitle": {
+    "message": "Configuració"
+  },
+  "settingsWorkspace": {
+    "message": "Espai de treball: $1"
+  },
+  "signIn": {
+    "message": "Inicia la sessió"
+  },
+  "signInFailed": {
+    "message": "No s'ha pogut iniciar la sessió. Torna-ho a provar."
+  },
+  "signInUnreachable": {
+    "message": "No s'ha pogut obrir la pàgina d'inici de sessió. Comprova la connexió i torna-ho a provar."
+  },
+  "signOut": {
+    "message": "Tanca la sessió"
+  },
+  "signingIn": {
+    "message": "S'està iniciant la sessió…"
+  },
+  "workspaceLabel": {
+    "message": "Espai de treball"
+  },
+  "sortButton": {
+    "message": "Ordena"
+  },
+  "sortClear": {
+    "message": "Esborra l'ordenació"
+  },
+  "filterButton": {
+    "message": "Filtra"
+  },
+  "filterVault": {
+    "message": "Caixa forta"
+  },
+  "filterTotp": {
+    "message": "Codi 2FA"
+  },
+  "noFilterMatches": {
+    "message": "Cap inici de sessió coincideix amb aquests filtres."
+  },
+  "sortFieldName": {
+    "message": "Nom"
+  },
+  "sortFieldUpdated": {
+    "message": "Darrera actualització"
+  },
+  "sortAscending": {
+    "message": "Ascendent"
+  },
+  "sortDescending": {
+    "message": "Descendent"
+  },
+  "filterIs": {
+    "message": "és"
+  },
+  "filterIsNot": {
+    "message": "no és"
+  },
+  "filterSelectCondition": {
+    "message": "Selecciona una condició"
+  },
+  "filterYes": {
+    "message": "Sí"
+  },
+  "filterNo": {
+    "message": "No"
+  },
+  "filterRemove": {
+    "message": "Elimina el filtre"
+  },
+  "filterContains": {
+    "message": "conté"
+  },
+  "filterNotContains": {
+    "message": "no conté"
+  },
+  "filterEquals": {
+    "message": "és igual a"
+  },
+  "filterGreaterThan": {
+    "message": "més gran que"
+  },
+  "filterLessThan": {
+    "message": "més petit que"
+  },
+  "filterBefore": {
+    "message": "before"
+  },
+  "filterAfter": {
+    "message": "després de"
+  },
+  "filterTypeField": {
+    "message": "Escriu {field}"
+  },
+  "filterSelectField": {
+    "message": "Selecciona {field}"
+  },
+  "filterSelectValue": {
+    "message": "Selecciona un valor"
+  },
+  "filterEnterValue": {
+    "message": "Introdueix un valor"
+  },
+  "filterApply": {
+    "message": "Aplica"
+  },
+  "filterNoOptions": {
+    "message": "No hi ha opcions disponibles"
+  },
+  "filterSearch": {
+    "message": "Cerca…"
+  },
+  "filterNoResults": {
+    "message": "Sense resultats"
+  },
+  "toolsTitle": {
+    "message": "Eines"
+  },
+  "toolsBack": {
+    "message": "Torna a les eines"
+  },
+  "toolGenerator": {
+    "message": "Generador de contrasenyes"
+  },
+  "toolGeneratorBody": {
+    "message": "Crea una contrasenya segura i emplena-la."
+  },
+  "toolHealth": {
+    "message": "Salut de les contrasenyes"
+  },
+  "toolHealthBody": {
+    "message": "Contrasenyes febles, reutilitzades i antigues a les teves caixes fortes."
+  },
+  "toolBreach": {
+    "message": "Escàner de filtracions de dades"
+  },
+  "toolBreachBody": {
+    "message": "Comprova si els teus inicis de sessió han aparegut en una filtració de dades."
+  },
+  "comingSoon": {
+    "message": "Properament"
+  },
+  "healthChecked": {
+    "message": "Comprovat"
+  },
+  "healthHealthy": {
+    "message": "Saludable"
+  },
+  "healthWeak": {
+    "message": "Feble"
+  },
+  "healthReused": {
+    "message": "Reutilitzada"
+  },
+  "healthOld": {
+    "message": "Antiga"
+  },
+  "healthReusedOn_one": {
+    "message": "Reutilitzada en $1 inici de sessió"
+  },
+  "healthReusedOn_other": {
+    "message": "Reutilitzada en $1 inicis de sessió"
+  },
+  "healthAttention": {
+    "message": "Requereix atenció"
+  },
+  "healthAllHealthy": {
+    "message": "Totes les contrasenyes semblen saludables."
+  },
+  "healthEmpty": {
+    "message": "Afegeix inicis de sessió amb una contrasenya i es comprovaran aquí."
+  },
+  "healthFixInWebApp": {
+    "message": "Corregeix a WeldSuite"
+  },
+  "notificationsTitle": {
+    "message": "Notificacions"
+  },
+  "notificationsUnread": {
+    "message": "Notificacions, $1 sense llegir"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Marca-ho tot com a llegit"
+  },
+  "notificationsEmpty": {
+    "message": "Ho tens tot al dia."
+  },
+  "notificationsNew": {
+    "message": "Nou"
+  },
+  "justNow": {
+    "message": "Ara mateix"
+  },
+  "backToLogins": {
+    "message": "Torna als inicis de sessió"
+  },
+  "detailsTab": {
+    "message": "Detalls"
+  },
+  "historyTab": {
+    "message": "Historial"
+  },
+  "openLogin": {
+    "message": "Obre $1"
+  },
+  "detailsUpdated": {
+    "message": "Darrera actualització"
+  },
+  "detailsPasswordChanged": {
+    "message": "Contrasenya canviada"
+  },
+  "showCode": {
+    "message": "Mostra el codi"
+  },
+  "historyEmpty": {
+    "message": "No hi ha versions anteriors."
+  },
+  "historyCurrent": {
+    "message": "actual"
+  },
+  "historyCreated": {
+    "message": "Creat"
+  },
+  "historyUpdated": {
+    "message": "Actualitzats"
+  },
+  "historyRestored": {
+    "message": "Restaurat"
+  },
+  "historyDeleted": {
+    "message": "Suprimit"
+  },
+  "historyVersion": {
+    "message": "Versió $1"
+  },
+  "workspaceCurrent": {
+    "message": "Espai de treball: $1"
+  },
+  "searchClear": {
+    "message": "Esborra la cerca"
+  },
+  "customFieldsHint": {
+    "message": "Mostra la contrasenya per veure els camps personalitzats d'aquest inici de sessió."
+  },
+  "copyField": {
+    "message": "Copia $1"
+  },
+  "fieldCopied": {
+    "message": "S'ha copiat $1."
+  },
+  "showField": {
+    "message": "Mostra $1"
+  },
+  "hideField": {
+    "message": "Amaga $1"
+  }
+}

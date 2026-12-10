@@ -1,0 +1,895 @@
+{
+  "aiProvider": {
+    "body": "{who} aktivizoi {provider} si ofrues AI për {workspace}. Funksionet e vendosura ta përdorin e dërgojnë përmbajtjen e tyre te {provider}, i cili e përpunon jashtë BE-së.",
+    "enabledBy": "Aktivizuar nga",
+    "greeting": "Përshëndetje {name},",
+    "greetingNoName": "Përshëndetje,",
+    "heading": "{provider} u aktivizua për AI",
+    "keyOwn": "Çelësi i vetë hapësirës së punës",
+    "keySource": "Paguar me",
+    "keyWeldsuite": "Llogaria e WeldSuite, e tarifuar si kredite AI",
+    "kicker": "Cilësimet e AI",
+    "note": "Po e merrni këtë email sepse jeni pronar i hapësirës së punës. Mund ta çaktivizoni sërish ofruesin te cilësimet e AI.",
+    "open": "Hap cilësimet e AI",
+    "outsideEu": "Jashtë BE-së",
+    "preview": "{provider} përpunon të dhëna jashtë BE-së.",
+    "provider": "Ofruesi",
+    "region": "Rajoni",
+    "subject": "{provider} u aktivizua për AI në \"{workspace}\""
+  },
+  "appAccess": {
+    "company": "Kompania",
+    "consent": "Rregullat e pëlqimit",
+    "consentValue": "{countries}: pëlqimi paraprak vlen edhe për adresat e biznesit",
+    "contact": "Kontakt",
+    "countries": "Shtetet",
+    "email": "Email",
+    "kicker": "Kërkesë e re qasjeje për {app}",
+    "listSource": "Burimi i listës",
+    "listSourceDetails": "Detajet e listës",
+    "listSources": {
+      "bought_list": "Listë e blerë",
+      "other": "Tjetër",
+      "own_customers": "Klientë të vet",
+      "own_research": "Kërkim i vet"
+    },
+    "preview": "{company} kërkoi qasje në {app}.",
+    "review": "Shqyrto kërkesën",
+    "subject": "Kërkesë qasjeje: {app} për {workspace}",
+    "terms": "Versioni i kushteve",
+    "useCase": "Rasti i përdorimit",
+    "volume": "Dërgime në ditë",
+    "website": "Faqja e internetit",
+    "workspace": "Hapësira e punës",
+    "workspaceId": "ID e hapësirës së punës"
+  },
+  "auth": {
+    "passwordReset": {
+      "body": "Morëm një kërkesë për të rivendosur fjalëkalimin për {email}.",
+      "expires": "Lidhja dhe kodi skadojnë pas {minutes} minutash.",
+      "footer": "Nëse nuk e kërkuat këtë, mund ta shpërfillni këtë email. Fjalëkalimi juaj mbetet i njëjtë.",
+      "heading": "Zgjidhni një fjalëkalim të ri",
+      "kicker": "Rivendosja e fjalëkalimit",
+      "preview": "Zgjidhni një fjalëkalim të ri për {email}.",
+      "reset": "Rivendos fjalëkalimin",
+      "subject": "Rivendosni fjalëkalimin tuaj WeldSuite",
+      "useCode": "Ose shkruani këtë kod në ekranin e rivendosjes:"
+    },
+    "signInCode": {
+      "body": "Shkruani këtë kod për të përfunduar hyrjen:",
+      "expires": "Kodi skadon pas {minutes} minutash.",
+      "footer": "Nëse nuk provuat të hyni, dikush mund ta dijë fjalëkalimin tuaj. Ndryshojeni sa më shpejt që të mundeni.",
+      "heading": "Identifikohuni në WeldSuite",
+      "kicker": "Kodi juaj i hyrjes",
+      "preview": "Kodi juaj i hyrjes është {code}.",
+      "subject": "Kodi juaj i hyrjes në WeldSuite: {code}"
+    },
+    "verifyEmail": {
+      "body": "Konfirmoni këtë adresë për të përfunduar konfigurimin e llogarisë tuaj.",
+      "confirm": "Konfirmo adresën email",
+      "expires": "Lidhja dhe kodi skadojnë pas {minutes} minutash.",
+      "footer": "Nëse nuk krijuat një llogari WeldSuite, mund ta shpërfillni këtë email.",
+      "heading": "Mirë se vini në WeldSuite",
+      "kicker": "Konfirmoni adresën tuaj email",
+      "preview": "Kodi juaj i konfirmimit është {code}.",
+      "subject": "Konfirmoni adresën tuaj email për WeldSuite",
+      "useCode": "Ose shkruani këtë kod në ekranin e hyrjes:"
+    }
+  },
+  "billingDunning": {
+    "amount": "Shuma e detyruar",
+    "ended": {
+      "body": "Një pagesë prej {amount} për planin {plan} të {workspace} mbeti e hapur, ndaj hapësira e punës kaloi në planin Falas. Të dhënat tuaja ruhen. Zgjidhni përsëri një plan për të rikthyer vendet dhe funksionet tuaja.",
+      "button": "Zgjidhni një plan",
+      "heading": "Plani juaj përfundoi",
+      "note": "Po e merrni këtë email sepse menaxhoni faturimin për hapësirën e punës.",
+      "preview": "Plani {plan} përfundoi sepse një pagesë mbeti e hapur.",
+      "subject": "\"{workspace}\" tani është në planin Falas"
+    },
+    "endsOn": "Plani përfundon më",
+    "failed": {
+      "body": "Nuk mundëm të arkëtonim {amount} për planin {plan} të {workspace}. Plani juaj vazhdon të funksionojë deri më {date}. Paguani përpara kësaj date për ta mbajtur.",
+      "button": "Paguaj tani",
+      "heading": "Pagesa juaj nuk kaloi",
+      "note": "Pagesa ruan gjithashtu mënyrën e pagesës për rinovimet e ardhshme. Po e merrni këtë email sepse menaxhoni faturimin për hapësirën e punës.",
+      "preview": "Paguani {amount} përpara {date} për të mbajtur {plan}.",
+      "subject": "Pagesa dështoi për \"{workspace}\""
+    },
+    "failedNoMethod": {
+      "body": "Plani {plan} i {workspace} u rinovua, por nuk ka mënyrë pagese të ruajtur për të tarifuar {amount}. Plani juaj vazhdon të funksionojë deri më {date}. Shtoni një mënyrë pagese përpara kësaj date për ta mbajtur.",
+      "button": "Paguaj dhe shto mënyrë pagese",
+      "heading": "Plani juaj ka nevojë për një mënyrë pagese",
+      "note": "Pagesa e shumës së hapur ruan mënyrën tuaj të pagesës për rinovimet e ardhshme. Po e merrni këtë email sepse menaxhoni faturimin për hapësirën e punës.",
+      "preview": "Shtoni një mënyrë pagese përpara {date} për të mbajtur {plan}.",
+      "subject": "Shtoni një mënyrë pagese për \"{workspace}\""
+    },
+    "kicker": "Faturimi",
+    "plan": "Plani",
+    "reminder": {
+      "body": "Plani {plan} i {workspace} ka ende {amount} të hapura. Nëse nuk paguhet deri më {date}, hapësira e punës kalon në planin Falas.",
+      "button": "Paguaj tani",
+      "heading": "Pagesa juaj është ende e hapur",
+      "note": "Po e merrni këtë email sepse menaxhoni faturimin për hapësirën e punës.",
+      "preview": "Paguani {amount} përpara {date} për të mbajtur {plan}.",
+      "subject": "Kujtesë: një pagesë është e hapur për \"{workspace}\""
+    },
+    "reminderNoMethod": {
+      "body": "Plani {plan} i {workspace} ka ende {amount} të hapura sepse nuk ka mënyrë pagese të ruajtur. Nëse nuk paguhet deri më {date}, hapësira e punës kalon në planin Falas.",
+      "button": "Paguaj dhe shto mënyrë pagese",
+      "heading": "Plani juaj ka ende nevojë për një mënyrë pagese",
+      "note": "Pagesa e shumës së hapur ruan mënyrën tuaj të pagesës për rinovimet e ardhshme. Po e merrni këtë email sepse menaxhoni faturimin për hapësirën e punës.",
+      "preview": "Shtoni një mënyrë pagese përpara {date} për të mbajtur {plan}.",
+      "subject": "Kujtesë: \"{workspace}\" ka ende nevojë për një mënyrë pagese"
+    },
+    "renewsOn": "Rinovohet më",
+    "upcoming": {
+      "body": "Plani {plan} i {workspace} rinovohet më {date}, por nuk ka mënyrë pagese të ruajtur për ta tarifuar. Shtoni një mënyrë pagese përpara {date} për të mbajtur {plan}.",
+      "button": "Shto mënyrë pagese",
+      "heading": "Shtoni një mënyrë pagese përpara {date}",
+      "note": "Nëse rinovimi nuk mund të tarifohet, plani juaj vazhdon të funksionojë për një periudhë të shkurtër tolerance dhe pastaj kalon në planin Falas. Po e merrni këtë email sepse menaxhoni faturimin për hapësirën e punës.",
+      "preview": "Shtoni një mënyrë pagese përpara {date} për të mbajtur {plan}.",
+      "subject": "Shtoni një mënyrë pagese për \"{workspace}\" përpara {date}"
+    },
+    "workspace": "Hapësira e punës"
+  },
+  "billingInvoice": {
+    "amount": "Totali",
+    "amountInclVat": "Totali me TVSH",
+    "body": "Faleminderit për pagesën. Fatura për {workspace} është gati dhe tashmë e paguar, ndaj nuk ka asgjë tjetër për të paguar.",
+    "button": "Hap faturimin",
+    "date": "Data e faturës",
+    "heading": "Fatura {number}",
+    "kicker": "Faturimi",
+    "note": "Hapni ose printoni faturën te Historiku në Cilësimet › Faturimi. Po e merrni këtë email sepse menaxhoni faturimin për hapësirën e punës.",
+    "number": "Numri i faturës",
+    "preview": "Fatura {number} është paguar: {amount}",
+    "reverseNote": "TVSH tarifohet në mënyrë të kundërt: ju e llogaritni në deklaratën tuaj të TVSH-së (Neni 196 i Direktivës së BE-së për TVSH).",
+    "subject": "Fatura juaj WeldSuite {number} për \"{workspace}\"",
+    "vat": "TVSH",
+    "vatCharged": "{amount} ({rate}%)",
+    "vatOutside": "Asnjë, jashtë BE-së",
+    "vatReverse": "Tarifim i kundërt",
+    "workspace": "Hapësira e punës"
+  },
+  "billingUsage": {
+    "button": "Shiko përdorimin",
+    "full": {
+      "heading": "Kuota mujore e shfrytëzuar",
+      "preview": "Të gjitha {allowance} {meter} të këtij muaji janë shfrytëzuar.",
+      "spends": "{workspace} ka përdorur të gjitha {allowance} {meter} që përfshin plani i saj këtë muaj. Deri sa kuota të fillojë sërish më {date}, përdorimi i mëtejshëm kushton kredite dhe ndalon kur mbarojnë kreditet.",
+      "stops": "{workspace} ka përdorur të gjitha {allowance} {meter} që përfshin plani i saj këtë muaj, ndaj ky përdorim ndalon derisa kuota të fillojë sërish më {date}. Përmirësoni planin për të vazhduar para asaj date.",
+      "subject": "\"{workspace}\" ka përdorur të gjitha {meter} këtë muaj"
+    },
+    "kicker": "Përdorimi",
+    "meters": {
+      "campaign_emails": "email-e fushatash",
+      "emails": "email-e",
+      "form_responses": "përgjigje formularësh",
+      "sign_requests": "kërkesa për nënshkrim",
+      "workflow_runs": "ekzekutime të rrjedhave të punës"
+    },
+    "near": {
+      "heading": "Kuota mujore pothuajse e shfrytëzuar",
+      "preview": "{used} nga {allowance} {meter} të përdorura këtë muaj.",
+      "spends": "{workspace} ka përdorur {used} nga {allowance} {meter} që përfshin plani i saj këtë muaj. Mbi kuotë, përdorimi i mëtejshëm kushton kredite deri sa kuota të fillojë sërish më {date}.",
+      "stops": "{workspace} ka përdorur {used} nga {allowance} {meter} që përfshin plani i saj këtë muaj. Kur kuota të shfrytëzohet, ky përdorim ndalon deri sa kuota të fillojë sërish më {date}, nëse nuk e përmirësoni planin.",
+      "subject": "\"{workspace}\" ka përdorur 80% të {meter} këtë muaj"
+    },
+    "note": "Po e merrni këtë email sepse menaxhoni faturimin për hapësirën e punës.",
+    "resetsOn": "Kuota fillon sërish më",
+    "used": "Përdorur këtë muaj",
+    "usedOf": "{used} nga {allowance} {meter}",
+    "workspace": "Hapësira e punës"
+  },
+  "billingWallet": {
+    "autoTopUpFailed": {
+      "body": "Nuk mundëm të tarifonim rimbushjen automatike prej {credits} kreditesh për {workspace} në mënyrën e saj të pagesës, ndaj rimbushja automatike tani është e çaktivizuar.",
+      "button": "Hap faturimin",
+      "heading": "Rimbushja automatike dështoi",
+      "note": "Kontrolloni mënyrën e pagesës në faqen e faturimit, pastaj aktivizoni sërish rimbushjen automatike. Po e merrni këtë email sepse menaxhoni faturimin për hapësirën e punës.",
+      "preview": "Rimbushja automatike është e çaktivizuar derisa ta aktivizoni sërish.",
+      "subject": "Rimbushja automatike dështoi për \"{workspace}\""
+    },
+    "credits": "Kreditë",
+    "empty": {
+      "body": "{workspace} i ka përdorur të gjitha kreditet. AI, thirrjet dhe përdorimi tjetër që kushton kredite ndalojnë derisa të blini më shumë.",
+      "button": "Bli kredite",
+      "heading": "Nuk ka më kredite",
+      "note": "Rimbushja automatike mund të blejë kredite për ju kur bilanci bie. Po e merrni këtë email sepse menaxhoni faturimin për hapësirën e punës.",
+      "preview": "Përdorimi që kushton kredite ndalon derisa të blini më shumë.",
+      "subject": "\"{workspace}\" nuk ka më kredite"
+    },
+    "kicker": "Kreditë",
+    "numbersCredits": "Kredite të nevojshme",
+    "numbersRenewOn": "Numrat e telefonit rinovohen më",
+    "numbersRenewal": {
+      "body": "Numrat e telefonit të {workspace} rinovohen më {date} për gjithsej {credits} kredite, dhe kreditet që keni blerë nuk do ta mbulojnë. Një numër që nuk mund të rinovohet vihet në pauzë: nuk merr dhe nuk bën thirrje derisa të ketë kredite.",
+      "button": "Bli kredite",
+      "heading": "Numrat tuaj të telefonit kanë nevojë për kredite për t'u rinovuar",
+      "note": "Shtoni kredite përpara {date} për t'i mbajtur numrat tuaj në punë. Po e merrni këtë email sepse menaxhoni faturimin për hapësirën e punës.",
+      "preview": "Numrat tuaj të telefonit rinovohen më {date} dhe kërkojnë {credits} kredite.",
+      "subject": "Shtoni kredite për të mbajtur numrat e telefonit të \"{workspace}\""
+    },
+    "planUsed": {
+      "body": "{workspace} ka përdorur të gjitha kreditet që përfshin plani i saj për këtë periudhë. Deri sa të rinovohen më {date}, përdorimi vjen nga kreditet që keni blerë.",
+      "button": "Shiko kreditet",
+      "heading": "Kreditet e planit tuaj janë shfrytëzuar",
+      "note": "Kur mbarojnë edhe kreditet e blera, përdorimi që kushton kredite ndalon. Po e merrni këtë email sepse menaxhoni faturimin për hapësirën e punës.",
+      "preview": "Përdorimi tani vjen nga kreditet e blera deri më {date}.",
+      "subject": "Kreditet e planit të \"{workspace}\" janë shfrytëzuar"
+    },
+    "renewsOn": "Kreditet e planit rinovohen më",
+    "workspace": "Hapësira e punës"
+  },
+  "booking": {
+    "date": "Data",
+    "host": "Organizatori",
+    "intro": {
+      "cancelled": "Përshëndetje {name}, takimi juaj me {host} është anuluar.",
+      "confirmed": "Përshëndetje {name}, takimi juaj me {host} është konfirmuar. Ftesa është e bashkëngjitur, që ta shtoni në kalendarin tuaj.",
+      "guest": "{booker} ju shtoi si i ftuar në një takim me {host}. Ftesa është e bashkëngjitur.",
+      "rescheduled": "Përshëndetje {name}, takimi juaj me {host} është zhvendosur në një orë të re. Ftesa e përditësuar është e bashkëngjitur."
+    },
+    "joinVideoCall": "Bashkohu në thirrjen video",
+    "kicker": {
+      "cancelled": "Rezervimi u anulua",
+      "confirmed": "Rezervimi u konfirmua",
+      "guest": "Jeni të ftuar",
+      "rescheduled": "Rezervimi u riplanifikua"
+    },
+    "location": "Vendndodhja",
+    "manage": {
+      "cancel": "anuloni",
+      "cancelled": "Ishte një gabim, apo dëshironi të rezervoni përsëri? Përgjigjuni këtij email-i për të kontaktuar {host}.",
+      "guest": "Pyetje? Përgjigjuni këtij email-i për të kontaktuar {host}.",
+      "reschedule": "riplanifikoni",
+      "withLinks": "Duhet të bëni një ndryshim? Mund ta {reschedule} ose ta {cancel} këtë rezervim, ose t'i përgjigjeni këtij email-i për të kontaktuar {host}.",
+      "withoutLinks": "Duhet të bëni një ndryshim? Përgjigjuni këtij email-i për të kontaktuar {host}."
+    },
+    "messageFrom": "Një shënim nga {host}",
+    "phone": "Telefoni",
+    "preview": {
+      "cancelled": "Takimi juaj me {host} më {date} është anuluar.",
+      "confirmed": "Takimi juaj me {host} është konfirmuar për {date}.",
+      "guest": "{booker} ju shtoi në një takim me {host} më {date}.",
+      "rescheduled": "Takimi juaj me {host} është zhvendosur për {date}."
+    },
+    "subject": {
+      "cancelled": "Rezervimi u anulua: {page} më {date}",
+      "confirmed": "Rezervimi u konfirmua: {page} më {date}",
+      "guest": "Ftesë: {page} më {date}",
+      "rescheduled": "Rezervimi u riplanifikua: {page} më {date}"
+    },
+    "time": "Koha",
+    "videoCall": "Thirrje video"
+  },
+  "calendar": {
+    "footer": "Nëse nuk e prisnit këtë ftesë, mund ta shpërfillni këtë email.",
+    "intro": {
+      "cancel": "{organizer} anuloi një ngjarje.",
+      "invite": "{organizer} ju ftoi në një ngjarje.",
+      "removed": "{organizer} ju hoqi nga një ngjarje.",
+      "reschedule": "{organizer} zhvendosi një ngjarje në një orë të re.",
+      "restored": "{organizer} riktheu një ngjarje të anuluar.",
+      "update": "{organizer} përditësoi një ngjarje."
+    },
+    "joinVideo": "Bashkohu në takimin video",
+    "joinWeldMeet": "Bashkohu në takimin WeldMeet",
+    "preview": {
+      "cancel": "{organizer} anuloi {title}",
+      "invite": "{organizer} ju ftoi në {title}",
+      "removed": "{organizer} ju hoqi nga {title}",
+      "reschedule": "{organizer} e zhvendosi {title} në një orë të re",
+      "restored": "{organizer} e riktheu {title}",
+      "update": "{organizer} përditësoi {title}"
+    },
+    "subject": {
+      "cancel": "Anuluar: {title}",
+      "invite": "Ftesë: {title}",
+      "removed": "U hoqët nga: {title}",
+      "reschedule": "Riplanifikuar: {title}",
+      "restored": "Rikthyer: {title}",
+      "update": "Përditësuar: {title}"
+    },
+    "viewInCalendar": "Shiko në WeldCalendar",
+    "when": "Kur",
+    "where": "Ku"
+  },
+  "commerce": {
+    "approvalDecided": {
+      "bodyApproved": "Porosia juaj {order} te {shop} për {currency} {total} u miratua.",
+      "bodyRejected": "Porosia juaj {order} te {shop} për {currency} {total} u refuzua. Nuk do të përpunohet.",
+      "comment": "Koment",
+      "decidedBy": "Vendosur nga {name}.",
+      "footer": "Ky mesazh u dërgua në emër të {shop}.",
+      "heading": "Porosia {order}",
+      "kickerApproved": "Porosia u miratua",
+      "kickerRejected": "Porosia u refuzua",
+      "pay": "Paguaj tani",
+      "previewApproved": "Porosia juaj {order} për {currency} {total} u miratua.",
+      "previewRejected": "Porosia juaj {order} për {currency} {total} u refuzua.",
+      "subjectApproved": "Porosia {order} u miratua",
+      "subjectRejected": "Porosia {order} u refuzua"
+    },
+    "approvalRequested": {
+      "body": "{requester} bëri porosinë {order} te {shop} për {currency} {total}. Ka nevojë për miratimin tuaj.",
+      "bodyCompany": "{requester} nga {company} bëri porosinë {order} te {shop} për {currency} {total}. Ka nevojë për miratimin tuaj.",
+      "footer": "Po e merrni këtë sepse mund të miratoni porosi te {shop}.",
+      "heading": "Porosia {order}",
+      "kicker": "Nevojitet miratim",
+      "open": "Shqyrto porosinë",
+      "preview": "{requester} bëri porosinë {order} për {currency} {total}.",
+      "reasons": {
+        "buyer_limit": "Totali është mbi kufirin e porosive të këtij blerësi.",
+        "company_threshold": "Totali është mbi pragun e miratimit të kompanisë suaj."
+      },
+      "subject": "Porosia {order} ka nevojë për miratimin tuaj"
+    },
+    "buyerInvitation": {
+      "body": "{company} ju ka dhënë qasje për të porositur për të te {shop} si {role}.",
+      "footer": "Ky mesazh u dërgua në emër të {shop}. Nëse nuk e prisnit, mund ta shpërfillni këtë email.",
+      "kicker": "{inviter} ju dha qasje",
+      "kickerNoInviter": "Ju është dhënë qasje",
+      "open": "Hap dyqanin",
+      "preview": "{company} ju dha qasje për të porositur te {shop}.",
+      "roles": {
+        "admin": "administrator",
+        "approver": "miratues",
+        "buyer": "blerës"
+      },
+      "signIn": "Hyni me adresën tuaj email. Çdo herë ju dërgojmë një kod, ndaj nuk keni nevojë për fjalëkalim.",
+      "subject": "{company} ju dha qasje për të porositur te {shop}"
+    },
+    "orderConfirmation": {
+      "amount": "{currency} {amount}",
+      "awaitingApproval": "Kjo porosi pret miratimin e një koleg në kompaninë tuaj. E përpunojmë sapo të miratohet.",
+      "body": "E morëm porosinë tuaj te {shop}. Ja çfarë porositët.",
+      "footer": "Ky mesazh u dërgua në emër të {shop}.",
+      "heading": "Porosia {order}",
+      "kicker": "Konfirmim porosie",
+      "line": "{quantity} × {name}",
+      "onInvoice": "Do të merrni një faturë për këtë porosi.",
+      "preview": "E morëm porosinë tuaj {order}.",
+      "shipping": "Dërgesa",
+      "subject": "Porosia juaj {order} te {shop}",
+      "subtotal": "Nëntotali",
+      "tax": "Tatimi",
+      "total": "Totali",
+      "view": "Shiko porosinë tuaj"
+    }
+  },
+  "dates": {
+    "allDay": "{date} (gjithë ditën)",
+    "months": [
+      "Janar",
+      "Shkurt",
+      "Mars",
+      "Prill",
+      "Maj",
+      "Qershor",
+      "Korrik",
+      "Gusht",
+      "Shtator",
+      "Tetor",
+      "Nëntor",
+      "Dhjetor"
+    ]
+  },
+  "deletion": {
+    "cancelled": {
+      "body": "Fshirja e planifikuar e {workspace} u anulua. Hapësira e punës është sërish aktive.",
+      "kicker": "Fshirja u anulua",
+      "preview": "Fshirja e {workspace} u anulua.",
+      "subject": "Hapësira juaj e punës WeldSuite \"{workspace}\" është sërish aktive"
+    },
+    "scheduled": {
+      "body": "{workspace} u pezullua dhe do të fshihet përfundimisht më {date}. Qasja është e çaktivizuar gjatë pezullimit.",
+      "contact": "Nëse mendoni se ky është gabim, kontaktoni mbështetjen e WeldSuite para asaj date. Pas saj, hapësira e punës dhe të gjitha të dhënat e saj hiqen përgjithmonë.",
+      "kicker": "Hapësira e punës u pezullua",
+      "preview": "{workspace} do të fshihet më {date}.",
+      "reason": "Arsyeja",
+      "subject": "Hapësira juaj e punës WeldSuite \"{workspace}\" është planifikuar për fshirje"
+    }
+  },
+  "deskReport": {
+    "agentResolved": "{count} të zgjidhura",
+    "agents": "Agjentët kryesorë",
+    "backlog": "Prapambetjet tani",
+    "backlogOpen": "Hap",
+    "backlogUnassigned": "Pa caktuar",
+    "backlogWaiting": "Në pritje të ekipit",
+    "csatShort": "CSAT",
+    "csvAttached": "Numrat janë të bashkëngjitur si skedar CSV.",
+    "footer": "{name} e planifikoi këtë raport (\"{schedule}\") në WeldDesk. Për ta ndaluar, çaktivizoni planifikimin te Raportet.",
+    "footerNoName": "Ky raport dërgohet nga planifikimi \"{schedule}\" në WeldDesk. Për ta ndaluar, çaktivizoni planifikimin te Raportet.",
+    "introOverview": "Si ia doli ekipi në këtë periudhë, krahasuar me periudhën e mëparshme.",
+    "introSaved": "Numrat më të fundit të këtij raporti.",
+    "kicker": "Raport WeldDesk · {period}",
+    "kpi": {
+      "created": "Tiketa të reja",
+      "csat": "CSAT",
+      "firstResponseMedian": "Përgjigjja e parë (mediana)",
+      "resolutionMedian": "Zgjidhja (mediana)",
+      "resolved": "Zgjidhur",
+      "slaCompliance": "Arritja e SLA-së"
+    },
+    "newValue": "e re",
+    "noChange": "pa ndryshim",
+    "noData": "{title}: pa të dhëna.",
+    "noValue": "Pa të dhëna",
+    "open": "Hap raportin",
+    "overview": "Përmbledhje",
+    "periodRange": "{start} deri {end}",
+    "points": "pikë",
+    "preview": "{report}, {period}.",
+    "subject": "Raporti WeldDesk: {report} ({period})",
+    "units": {
+      "day": "d",
+      "hour": "h",
+      "minute": "m",
+      "second": "s"
+    }
+  },
+  "digest": {
+    "footer": "Po e merrni këtë si anëtar i {workspace}.",
+    "heading": "Detyrat tuaja",
+    "intro": "Përshëndetje {name}, ja çfarë keni përpara.",
+    "kicker": "Përmbledhja ditore · {date}",
+    "manage": "Cilësimet e përmbledhjes",
+    "overdue": "Me vonesë",
+    "personal": "Personale",
+    "preview": "{overdue} me vonesë, {today} afat sot, {week} afat këtë javë.",
+    "subject": {
+      "overdue": "Detyrat tuaja: {count} me vonesë",
+      "upcoming": "Detyrat tuaja për sot: {count}"
+    },
+    "today": "Afat sot",
+    "viewAll": "Shiko të gjitha detyrat",
+    "week": "Skadon këtë javë"
+  },
+  "enterprise": {
+    "contact": "Kontakt",
+    "email": "Email",
+    "kicker": "Kërkesë e re për ndërmarrje",
+    "org": "Org. Clerk",
+    "plan": "Plani aktual",
+    "replyHint": "Përgjigjuni këtij email-i për t'iu përgjigjur drejtpërdrejt {contact}.",
+    "source": "Burimi",
+    "subject": "Kërkesë për ndërmarrje: {company} ({size})",
+    "teamSize": "Madhësia e ekipit",
+    "useCase": "Rasti i përdorimit",
+    "user": "Përdorues Clerk",
+    "workspace": "Hapësira e punës"
+  },
+  "forms": {
+    "code": {
+      "body": "Shkruani këtë kod në formular:",
+      "expires": "Kodi skadon pas {minutes} minutash.",
+      "footer": "Nëse nuk e kërkuat këtë kod, mund ta shpërfillni këtë email.",
+      "kicker": "Kodi juaj për të hapur formularin",
+      "preview": "Kodi juaj është {code}.",
+      "subject": "Kodi juaj për të hapur \"{title}\": {code}"
+    },
+    "digest": {
+      "anonymous": "Anonim",
+      "button": "Shiko të gjitha përgjigjet",
+      "footer": "Po e merrni këtë përmbledhje ditore nga {workspace} sepse ndiqni këtë formular.",
+      "intro": "{count} përgjigje të reja kanë ardhur që nga përmbledhja e fundit.",
+      "kicker": "Përmbledhja ditore",
+      "latest": "Përgjigjet e fundit",
+      "more": "Dhe {count} të tjera.",
+      "preview": "{count} përgjigje të reja te \"{title}\" që nga përmbledhja e fundit.",
+      "subject": "{count} përgjigje të reja te \"{title}\""
+    },
+    "invite": {
+      "button": "Hap formularin",
+      "closes": "Formulari mbyllet më {date}.",
+      "footer": "Kjo lidhje është personale. Mos e përcillni, ju lutemi.",
+      "kicker": "{sender} ju ftoi të plotësoni një formular",
+      "messageFrom": "Një mesazh nga {sender}",
+      "preview": "{title}: lidhja juaj personale është brenda.",
+      "reminderKicker": "Një kujtesë nga {sender}: ende nuk keni përgjigjur",
+      "reminderPreview": "Ende nuk e keni plotësuar \"{title}\".",
+      "reminderSubject": "Kujtesë: \"{title}\"",
+      "subject": "{sender} ju ftoi të plotësoni \"{title}\""
+    },
+    "quota": {
+      "bodyFull": "Formularët tuaj u shfaqin vizitorëve të rinj \"nuk pranon përgjigje tani\". Personat që po plotësojnë tashmë një formular mund ta dërgojnë ende.",
+      "bodyNear": "Formularët vazhdojnë të pranojnë përgjigje derisa të arrihet kufiri.",
+      "button": "Shiko planet",
+      "footer": "Po e merrni këtë sepse jeni administrator i hapësirës së punës.",
+      "headingFull": "Keni përdorur të gjitha përgjigjet tuaja mujore",
+      "headingNear": "Keni përdorur {percent}% të përgjigjeve tuaja mujore",
+      "kicker": "Përdorimi i WeldForms",
+      "previewFull": "Të gjitha {limit} përgjigjet e këtij muaji janë shfrytëzuar ({used}).",
+      "previewNear": "{used} nga {limit} përgjigje të përdorura këtë muaj.",
+      "resets": "Numërimi fillon sërish më {date}.",
+      "subjectFull": "{workspace} arriti kufirin mujor të përgjigjeve të formularëve",
+      "subjectNear": "{workspace} ka përdorur 80% të përgjigjeve mujore të formularëve",
+      "usage": "{used} nga {limit} përgjigje të plota këtë muaj."
+    },
+    "receipt": {
+      "body": "Ja një kopje e përgjigjeve tuaja.",
+      "footer": "Po e merrni këtë kopje sepse verifikuat këtë adresë në formular.",
+      "kicker": "Faleminderit për përgjigjen",
+      "preview": "Një kopje e asaj që dërguat te \"{title}\".",
+      "reference": "Përgjigjja #{number}",
+      "subject": "Përgjigjet tuaja për \"{title}\""
+    },
+    "response": {
+      "button": "Hap përgjigjen",
+      "footer": "Po e merrni këtë sepse ndiqni këtë formular. Ndryshojeni te cilësimet e njoftimeve të formularit.",
+      "kicker": "Përgjigje e re",
+      "kickerFrom": "Përgjigje e re nga {respondent}",
+      "linkOnly": "Ky formular ka fusha private, ndaj përgjigjet nuk janë në këtë email. Hapni përgjigjen për t'i lexuar.",
+      "preview": "Dikush iu përgjigj \"{title}\".",
+      "subject": "Përgjigje e re te \"{title}\""
+    }
+  },
+  "hrBank": {
+    "byHr": "Të dhënat bankare ku {employer} ju paguan pagën u ndryshuan nga HR, më {when}.",
+    "byYou": "Keni ndryshuar të dhënat bankare ku {employer} ju paguan pagën, më {when}.",
+    "greeting": "Përshëndetje {name},",
+    "greetingNoName": "Përshëndetje,",
+    "heading": "Të dhënat tuaja bankare u ndryshuan",
+    "kicker": "Listëpagesa",
+    "notYou": "Nëse nuk e prisnit këtë, lajmëroni menjëherë HR, përpara pagesës së radhës së pagave.",
+    "preview": "Llogaria ku paguhet paga juaj u ndryshua.",
+    "privacy": "Për privatësinë tuaj, numri i llogarisë nuk dërgohet kurrë me email.",
+    "subject": "Të dhënat tuaja bankare për listëpagesën u ndryshuan"
+  },
+  "hrPayslip": {
+    "body": "Fleta juaj e pagës nga {employer} për pagesën e datës {date} është gati. Mund ta lexoni dhe shkarkoni te Burimet e mia njerëzore.",
+    "greeting": "Përshëndetje {name},",
+    "greetingNoName": "Përshëndetje,",
+    "heading": "Fleta juaj e pagës është gati",
+    "kicker": "Fletë page",
+    "open": "Hap fletën time të pagës",
+    "preview": "Një fletë e re page nga {employer} është gati për t'u lexuar.",
+    "privacy": "Për privatësinë tuaj, detajet e pagesës nuk dërgohen kurrë me email.",
+    "subject": "Fleta juaj e pagës nga {employer} është gati"
+  },
+  "layout": {
+    "linkFallback": "Ose hapni këtë lidhje:",
+    "sentVia": "Dërguar përmes {product}"
+  },
+  "meet": {
+    "footer": "Nëse nuk e prisnit këtë ftesë, mund ta shpërfillni këtë email.",
+    "intro": "{organizer} ju ftoi në një takim video.",
+    "join": "Bashkohu në takim",
+    "noAccount": "Nuk nevojitet llogari. Lidhja e hap takimin në shfletuesin tuaj.",
+    "subject": "{organizer} ju ftoi në {title}",
+    "when": "Kur"
+  },
+  "notifications": {
+    "footer": "Po e merrni këtë sepse njoftimet me email janë të aktivizuara.",
+    "manage": "Cilësimet e njoftimeve",
+    "open": "Hap në WeldSuite"
+  },
+  "outboundAlert": {
+    "domains": "Domenet e marrësve",
+    "kicker": "Alarm i postës dalëse",
+    "preview": "{summary}",
+    "recipients": "Marrësit e kontaktit të parë sot",
+    "review": "Hap në konsolën e administrimit",
+    "riskScore": "Pikët e rrezikut",
+    "severities": {
+      "info": "Info",
+      "urgent": "Urgjent",
+      "warning": "Paralajmërim"
+    },
+    "severity": "Ashpërsia",
+    "sources": "Dërguar përmes",
+    "state": "Gjendja e dërgimit",
+    "subject": "[{severity}] Posta dalëse: {trigger} në {workspace}",
+    "templateSubject": "Subjekti i shabllonit",
+    "trigger": "Shkaktari",
+    "triggers": {
+      "bounce_rate": "Shkallë e lartë kthimesh",
+      "cold_outreach_template": "Shabllon i ofertës së ftohtë",
+      "complaints": "Ankesa për spam",
+      "phishing": "Phishing ose mashtrim",
+      "platform_budget": "Buxheti i dërgimit të platformës",
+      "risk_score": "Pikë e lartë rreziku",
+      "staff_review": "Shqyrtim nga stafi"
+    },
+    "verdict": "Verdikti i AI",
+    "workspace": "Hapësira e punës",
+    "workspaceId": "ID e hapësirës së punës"
+  },
+  "panel": {
+    "alert": {
+      "bodyFired": "{metric} ishte {value} për {period}: {condition}.",
+      "bodyResolved": "{metric} ishte {value} për {period}, jo më {condition}.",
+      "bodyTest": "Kjo është një provë. Kur alarmi aktivizohet, mesazhi i tij mbërrin këtu si ky.",
+      "button": "Hap alarmin",
+      "checked": "Kontrolluar",
+      "condition": "Kushti",
+      "conditionAbove": "mbi {value}",
+      "conditionAnomaly": "jashtë intervalit të pritur",
+      "conditionAny": "ndryshim {percent}% ose më shumë kundrejt periudhës së mëparshme",
+      "conditionBelow": "nën {value}",
+      "conditionDecrease": "rënie {percent}% ose më shumë kundrejt periudhës së mëparshme",
+      "conditionIncrease": "rritje {percent}% ose më shumë kundrejt periudhës së mëparshme",
+      "footer": "Po e merrni këtë sepse jeni marrës i këtij alarmi WeldPanel.",
+      "headingFired": "{alert} është aktiv",
+      "headingResolved": "{alert} u kthye në normale",
+      "headingTest": "Mesazh prove për {alert}",
+      "intervals": {
+        "daily": "Çdo ditë",
+        "hourly": "Çdo orë",
+        "weekly": "Çdo javë"
+      },
+      "kicker": "Alarm WeldPanel · {project}",
+      "limit": "Kufiri",
+      "metric": "Metrika",
+      "noData": "pa të dhëna",
+      "period": "Periudha",
+      "preview": "{metric}: {value}",
+      "sensitivity": {
+        "high": "ndjeshmëri e lartë",
+        "low": "ndjeshmëri e ulët",
+        "medium": "ndjeshmëri mesatare"
+      },
+      "subjectFired": "Alarm: {alert}",
+      "subjectResolved": "Zgjidhur: {alert}",
+      "subjectTest": "Provë: {alert}",
+      "value": "Vlera",
+      "weekOf": "java e {date}"
+    },
+    "exportFailing": {
+      "body": "{count} përpjekjet e fundit për të shkruar te {bucket} dështuan. WeldPanel vazhdon të provojë; asgjë nuk anashkalohet, ndaj eksporti arrin pas kur destinacioni të pranojë sërish skedarë.",
+      "button": "Hap eksportet",
+      "error": "Gabimi i fundit",
+      "footer": "Po e merrni këtë sepse e keni konfiguruar këtë eksport.",
+      "heading": "Eksporti {name} po dështon",
+      "kicker": "Eksport WeldPanel · {project}",
+      "subject": "Eksporti WeldPanel {name} po dështon"
+    },
+    "reportDigest": {
+      "button": "Hap në WeldPanel",
+      "failed": "Ky raport nuk mund të ekzekutohej.",
+      "footer": "Po e merrni këtë sepse jeni marrës i raportit të planifikuar {name}.",
+      "introDashboard": "Numrat më të fundit nga ky panel.",
+      "introReport": "Numrat më të fundit nga ky raport.",
+      "kicker": "Raport i planifikuar WeldPanel · {project}",
+      "labels": {
+        "bounceRate": "Shkalla e kthimit",
+        "breakdown": "Vlerat kryesore",
+        "cohortSize": "Persona në periudhën e parë",
+        "conversion": "Konvertimi",
+        "pageviews": "Shikime faqesh",
+        "period": "Periudha {n}",
+        "periods": "Mbajtja sipas periudhës",
+        "retained": "Të mbajtur pas një periudhe",
+        "steps": "Hapa",
+        "topPages": "Faqet kryesore",
+        "visitors": "Vizitorë",
+        "visits": "Vizita"
+      },
+      "more": "{count} raporte të tjera në panel.",
+      "newValue": "e re",
+      "noChange": "pa ndryshim",
+      "noData": "Nuk ka të dhëna në këtë periudhë.",
+      "openToSee": "Hapni raportin në WeldPanel për ta parë.",
+      "preview": "Numrat më të fundit nga {target}.",
+      "previous": "periudha e mëparshme {value}",
+      "subject": "{name}: {target}"
+    },
+    "usage": {
+      "amount": "{used} nga {allowance}",
+      "bodyEventsBlocked": "Portofoli juaj i krediteve nuk mund të mbulojë bllokun e radhës të përdorimit dhe ngjarjet janë më shumë se 10% mbi kuotë, ndaj ngjarjet dhe incizimet e reja hidhen deri në muajin tjetër, një rimbushje ose një përmirësim plani. Ngjarjet e hedhura nuk mund të rikuperohen.",
+      "bodyFull": "Përdorimi mbi kuotë tani tarifohet nga portofoli juaj i krediteve në blloqe, ndaj ndjekja vazhdon.",
+      "bodyNear": "Përdorimi mbi kuotë tarifohet nga portofoli juaj i krediteve në blloqe, ndaj ndjekja vazhdon.",
+      "bodyReplayBlocked": "Portofoli juaj i krediteve nuk mund të mbulojë bllokun e radhës të përdorimit, ndaj nuk bëhen incizime të reja. Ngjarjet ende numërohen. Rimbushni kreditet ose përmirësoni planin për të vazhduar.",
+      "button": "Shiko përdorimin",
+      "events": "Ngjarje",
+      "footer": "Po e merrni këtë sepse jeni pronar i hapësirës së punës.",
+      "headingEventsBlocked": "Ngjarjet e reja po hidhen",
+      "headingFull": "Keni përdorur kuotën tuaj mujore",
+      "headingNear": "Keni përdorur 80% të kuotës suaj mujore",
+      "headingReplayBlocked": "Incizimet e reja kanë ndaluar",
+      "kicker": "Përdorimi i WeldPanel",
+      "previewBlocked": "Portofoli juaj i krediteve nuk mund të mbulojë më shumë përdorim të WeldPanel.",
+      "previewFull": "Kuota për këtë muaj është shfrytëzuar: {events} ngjarje dhe {recordings} incizime.",
+      "previewNear": "{events} ngjarje dhe {recordings} incizime të përdorura këtë muaj.",
+      "recordings": "Incizime",
+      "resets": "Numërimi fillon sërish më {date}.",
+      "subjectEventsBlocked": "WeldPanel po hedh ngjarje për {workspace}",
+      "subjectFull": "{workspace} ka përdorur kuotën e WeldPanel për këtë muaj",
+      "subjectNear": "{workspace} ka përdorur 80% të kuotës së WeldPanel",
+      "subjectReplayBlocked": "WeldPanel pushoi së incizuari sesionet për {workspace}"
+    }
+  },
+  "partner": {
+    "dunning": {
+      "alreadyPaid": "Nëse e keni paguar tashmë, nuk nevojitet asnjë veprim: statusi përditësohet kur të mbërrijë pagesa.",
+      "amount": "Shuma",
+      "dueDate": "Afati i pagesës",
+      "finalWarning": {
+        "body": "Pasqyra juaj e llogarisë WeldSuite për {period} ({amount}) është ende e papaguar. Më {readOnlyDate} çdo hapësirë pune që menaxhoni bëhet vetëm për lexim: anëtarët mund të hyjnë ende, të shohin dhe të eksportojnë të dhënat e tyre, por nuk mund të ndryshojnë asgjë.",
+        "kicker": "Paralajmërim i fundit",
+        "preview": "Paguani pasqyrën e llogarisë për {period} para {readOnlyDate}.",
+        "subject": "Paralajmërim i fundit: hapësirat tuaja të punës bëhen vetëm për lexim më {readOnlyDate}"
+      },
+      "openPortal": "Hap portalin e partnerëve",
+      "overdue": "Me vonesë",
+      "overdueDays": "{days} ditë",
+      "pastDue": {
+        "body": "Pasqyra juaj e llogarisë WeldSuite për {period} ({amount}) duhej paguar më {dueDate}. Nëse mbetet e papaguar, hapësirat e punës që menaxhoni do të bëhen vetëm për lexim më {readOnlyDate}.",
+        "kicker": "Pagesë me vonesë",
+        "preview": "Pasqyra juaj e llogarisë WeldSuite për {period} është me vonesë.",
+        "subject": "Pagesë e vonuar: pasqyra e llogarisë WeldSuite për {period}"
+      },
+      "payInvoice": "Paguaj faturën",
+      "readOnlyDate": "Vetëm për lexim nga",
+      "statement": "Pasqyra",
+      "suspended": {
+        "body": "Pasqyra juaj e llogarisë WeldSuite për {period} ({amount}) është {days} ditë me vonesë, ndaj çdo hapësirë pune që menaxhoni tani është vetëm për lexim. Anëtarët mund të hyjnë ende, të shohin dhe të eksportojnë të dhënat e tyre. Asgjë nuk fshihet dhe pagesa e pasqyrës e heq kufizimin automatikisht.",
+        "kicker": "Hapësirat e punës vetëm për lexim",
+        "preview": "Hapësirat e punës që menaxhoni janë vetëm për lexim derisa të paguhet pasqyra e llogarisë.",
+        "subject": "Hapësirat tuaja të punës janë vetëm për lexim: pasqyra e llogarisë WeldSuite për {period} e papaguar"
+      }
+    },
+    "invitation": {
+      "body": "Jeni shtuar te {partner} në portalin e partnerëve të WeldSuite si {role}. Hyni me këtë adresë email-i për të menaxhuar hapësirat e punës, licencat dhe pasqyrat e llogarisë.",
+      "footer": "Kjo ftesë u dërgua te {email}.",
+      "kicker": "Ftesë për portalin e partnerëve",
+      "open": "Hap portalin e partnerëve",
+      "preview": "Menaxhoni hapësirat e punës dhe licencat e {partner} në WeldSuite.",
+      "roles": {
+        "admin": "Administrator",
+        "billing": "Faturimi",
+        "owner": "Pronari",
+        "viewer": "Shikues"
+      },
+      "subject": "Jeni ftuar në portalin e partnerëve të {partner}"
+    }
+  },
+  "portal": {
+    "expiresCode": "Kodi skadon pas {minutes} minutash.",
+    "expiresLink": "Lidhja dhe kodi skadojnë pas {minutes} minutash.",
+    "footer": "Nëse nuk provuat të hyni, mund ta shpërfillni këtë email.",
+    "kickerCode": "Kodi juaj i hyrjes",
+    "kickerLink": "Hyr",
+    "preview": "Kodi juaj i hyrjes është {code}.",
+    "signIn": "Hyr",
+    "subject": {
+      "code": "Kodi juaj i hyrjes në {portal}: {code}",
+      "link": "Hyni në {portal}"
+    },
+    "useCode": "Shkruani këtë kod për të hyrë:",
+    "useLink": "Ose shkruani këtë kod:"
+  },
+  "portalInvite": {
+    "body": "Në portalin e projektit të {workspace} mund të ndiqni progresin e këtij projekti, të lexoni raportet e tij të statusit dhe të miratoni çfarë kërkon vendimin tuaj.",
+    "footer": "Kjo ftesë u dërgua në emër të {workspace}. Nëse nuk e prisnit, mund ta shpërfillni këtë email.",
+    "greeting": "Përshëndetje {name},",
+    "greetingNoName": "Përshëndetje,",
+    "kicker": "{inviter} ju ftoi të ndiqni një projekt",
+    "kickerNoInviter": "Jeni ftuar të ndiqni një projekt",
+    "open": "Hap portalin e projektit",
+    "preview": "{inviter} ju ftoi të ndiqni {project}.",
+    "previewNoInviter": "Jeni ftuar të ndiqni {project}.",
+    "signIn": "Nuk keni nevojë për fjalëkalim. Hapni portalin dhe shkruani këtë adresë email: ju dërgojmë një kod njëpërdorimsh për të hyrë.",
+    "subject": "Jeni ftuar të ndiqni {project}"
+  },
+  "reachApproved": {
+    "body": "E miratuam {workspace} për WeldReach. Hapeni për të shtuar të dhënat e dërguesit, një mënyrë pagese për kutitë postare dhe domenin tuaj të parë.",
+    "greeting": "Përshëndetje {name},",
+    "greetingNoName": "Përshëndetje,",
+    "heading": "WeldReach është gati",
+    "kicker": "Qasja u miratua",
+    "limits": "Për të filluar, mund të lidhni deri në {domains} domene dhe {mailboxes} kuti postare, dhe të dërgoni deri në {sends} email në ditë. Na pyesni nëse ju duhet më shumë.",
+    "open": "Hap WeldReach",
+    "preview": "Qasja juaj në WeldReach u miratua.",
+    "subject": "WeldReach është gati për {workspace}",
+    "terms": "Dërgimi mbetet subjekt i kushteve që pranuat: vetëm adresa biznesi, identiteti juaj dhe një çregjistrim në çdo email, dhe çregjistrimet respektohen përgjithmonë. WeldSuite mund ta vërë dërgimin në pauzë nëse ankesat ose kthimet rriten."
+  },
+  "reachRejected": {
+    "again": "Nëse situata juaj ndryshon, mund të kërkoni qasje përsëri nga dyqani i aplikacioneve. Për pyetje, kontaktoni mbështetjen e WeldSuite.",
+    "body": "Shqyrtuam kërkesën për qasje në WeldReach për {workspace} dhe nuk mundëm ta miratonim tani.",
+    "greeting": "Përshëndetje {name},",
+    "greetingNoName": "Përshëndetje,",
+    "heading": "Nuk mundëm ta miratonim kërkesën tuaj",
+    "kicker": "Kërkesë qasjeje",
+    "open": "Hap dyqanin e aplikacioneve",
+    "preview": "Nuk mundëm ta miratonim kërkesën tuaj për qasje në WeldReach.",
+    "reason": "Arsyeja",
+    "subject": "Kërkesa juaj për qasje në WeldReach për {workspace}"
+  },
+  "sign": {
+    "code": {
+      "body": "Shkruani këtë kod në faqen e nënshkrimit:",
+      "expires": "Kodi skadon pas {minutes} minutash.",
+      "footer": "Nëse nuk hapët një lidhje nënshkrimi pikërisht tani, mund ta shpërfillni këtë email.",
+      "kicker": "Kodi juaj për të hapur dokumentin",
+      "preview": "Kodi juaj është {code}.",
+      "subject": "Kodi juaj për të hapur \"{title}\": {code}"
+    },
+    "completed": {
+      "attached": "Dokumenti i nënshkruar është i bashkëngjitur, me një certifikatë përfundimi që regjistron kush nënshkroi dhe kur.",
+      "button": "Shkarko PDF-në e nënshkruar",
+      "download": "Shkarkoni dokumentin e nënshkruar me certifikatën e tij të përfundimit:",
+      "footer": "Ruajeni këtë email ose PDF-në si kopjen tuaj të dokumentit të nënshkruar.",
+      "kicker": "Të gjithë kanë nënshkruar",
+      "open": "Hap kërkesën",
+      "preview": "Të gjithë kanë nënshkruar \"{title}\".",
+      "signers": "Nënshkruar nga",
+      "subject": "\"{title}\" u nënshkrua"
+    },
+    "declined": {
+      "body": "Kërkesa është e mbyllur; askush tjetër nuk mund ta nënshkruajë. Mund të dërgoni një kërkesë të re kur ta keni zgjidhur çështjen.",
+      "kicker": "{name} refuzoi të nënshkruajë",
+      "open": "Hap kërkesën",
+      "preview": "{name} refuzoi të nënshkruajë.",
+      "reason": "Arsyeja e tyre",
+      "subject": "{name} refuzoi të nënshkruajë \"{title}\""
+    },
+    "expired": {
+      "body": "Jo të gjithë nënshkruan përpara datës së skadimit, ndaj kërkesa është e mbyllur dhe lidhjet e saj kanë pushuar së punuari. Dërgoni një kërkesë të re nëse ju duhen ende nënshkrimet.",
+      "kicker": "Kërkesa juaj për nënshkrim skadoi",
+      "open": "Hap kërkesën",
+      "preview": "Jo të gjithë e nënshkruan \"{title}\" me kohë.",
+      "subject": "\"{title}\" skadoi përpara se të nënshkruanin të gjithë",
+      "unsigned": "Pa nënshkruar nga"
+    },
+    "request": {
+      "button": "Shqyrto dhe nënshkruaj",
+      "expires": "Nënshkruani përpara {date}. Pas kësaj lidhja pushon së punuari.",
+      "footer": "Lidhja në këtë email është personale. Mos e përcillni: kushdo që e ka mund ta hapë dhe ta nënshkruajë dokumentin si ju.",
+      "kicker": "{sender} ju dërgoi një dokument për nënshkrim",
+      "messageFrom": "Mesazh nga {sender}",
+      "preview": "Shqyrtoni dhe nënshkruani \"{title}\".",
+      "reminderKicker": "Kujtesë: {sender} po pret nënshkrimin tuaj",
+      "reminderPreview": "Një kujtesë për të shqyrtuar dhe nënshkruar \"{title}\".",
+      "reminderSubject": "Kujtesë: {sender} po pret që të nënshkruani \"{title}\"",
+      "subject": "{sender} ju dërgoi \"{title}\" për nënshkrim"
+    },
+    "voided": {
+      "body": "Nuk keni më nevojë ta nënshkruani dhe lidhja e nënshkrimit ka pushuar së punuari.",
+      "kicker": "{sender} anuloi këtë kërkesë nënshkrimi",
+      "preview": "{sender} anuloi këtë kërkesë nënshkrimi.",
+      "reason": "Arsyeja e tyre",
+      "subject": "\"{title}\" u anulua"
+    }
+  },
+  "statusReport": {
+    "footer": "Po e merrni këtë sepse ndiqni {project}.",
+    "intro": "Përshëndetje {name}, ja raporti më i fundit i statusit.",
+    "introNoName": "Ja raporti më i fundit i statusit.",
+    "kicker": "Raporti i statusit · {period}",
+    "preview": "{project}: {status}. Raporti i statusit për {period}.",
+    "publishedBy": "Publikuar nga {name}.",
+    "status": {
+      "amber": "Në rrezik",
+      "green": "Në rrugën e duhur",
+      "red": "Jashtë rrugës"
+    },
+    "statusLabel": "Statusi i përgjithshëm",
+    "subject": "Raporti i statusit: {project}, {period} ({status})",
+    "view": "Shiko raportin e plotë"
+  },
+  "task": {
+    "due": "Afati",
+    "intro": "{assigner} ju caktoi një detyrë.",
+    "priorities": {
+      "high": "E lartë",
+      "low": "E ulët",
+      "medium": "Mesatare",
+      "urgent": "Urgjent"
+    },
+    "priority": "Prioriteti",
+    "project": "Projekt",
+    "subject": "{assigner} ju caktoi: {title}",
+    "view": "Shiko detyrën"
+  },
+  "workspaceInvite": {
+    "accept": "Prano ftesën",
+    "body": "Jeni ftuar në {workspace} në WeldSuite si {role}. Pranoni ftesën për të filluar.",
+    "footer": "Kjo ftesë u dërgua te {email}. Nëse nuk e prisnit, mund ta shpërfillni këtë email.",
+    "intro": "{inviter} ju ftoi të bashkoheni me",
+    "preview": "Bashkohuni në {workspace} në WeldSuite.",
+    "subject": "{inviter} ju ftoi në {workspace} në WeldSuite"
+  }
+}

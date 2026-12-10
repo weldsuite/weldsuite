@@ -1,0 +1,124 @@
+{
+  "rating": {
+    "prompt": "Hur gjorde vi ifrån oss?",
+    "hint": "Betygsätt konversationen",
+    "star": "{rating} av 5",
+    "labels": [
+      "Mycket dåligt",
+      "Dåligt",
+      "OK",
+      "Bra",
+      "Fantastiskt"
+    ],
+    "commentPlaceholder": "Berätta mer (valfritt)",
+    "submit": "Skicka",
+    "thanks": "Tack för din feedback!",
+    "failed": "Det gick inte att skicka ditt betyg. Försök igen.",
+    "rated": "Du gav den här konversationen {rating}/5"
+  },
+  "away": {
+    "title": "Vi är inte tillgängliga just nu",
+    "message": "Lämna ett meddelande så återkommer vi till dig via e-post.",
+    "backAt": "Tillbaka kl. {time}",
+    "backOn": "Tillbaka {day} kl. {time}",
+    "emailTitle": "Lämna din e-postadress så att vi kan svara",
+    "emailHint": "Vi är inte tillgängliga just nu, så vi svarar via e-post."
+  },
+  "replyTime": {
+    "few_minutes": "Svarar oftast inom några minuter",
+    "hour": "Svarar oftast inom en timme",
+    "few_hours": "Svarar oftast inom några timmar",
+    "day": "Svarar oftast inom en dag"
+  },
+  "signIn": {
+    "title": "Logga in för att chatta med oss",
+    "message": "Logga in på {site} för att chatta med oss.",
+    "messageNoSite": "Logga in på den här webbplatsen för att chatta med oss.",
+    "hint": "När du har loggat in visas dina konversationer här."
+  },
+  "selfService": {
+    "suggestionsTitle": "Dessa artiklar kan hjälpa dig",
+    "openArticle": "Öppna artikel",
+    "showExcerpt": "Visa sammanfattning",
+    "hideExcerpt": "Dölj sammanfattning",
+    "dismiss": "Avfärda"
+  },
+  "thread": {
+    "you": "Du",
+    "justNow": "Just nu"
+  },
+  "common": {
+    "close": "Stäng",
+    "back": "Tillbaka",
+    "support": "Support",
+    "conversation": "Konversation"
+  },
+  "launcher": {
+    "open": "Öppna hjälpwidgeten",
+    "close": "Stäng hjälpwidgeten",
+    "logoAlt": "Hjälp"
+  },
+  "nav": {
+    "home": "Hem",
+    "messages": "Meddelanden"
+  },
+  "home": {
+    "greeting": "Hej {name} 👋",
+    "greetingNoName": "Hej där 👋",
+    "recentMessage": "Senaste meddelande",
+    "sendMessage": "Skicka ett meddelande till oss"
+  },
+  "messages": {
+    "title": "Meddelanden",
+    "empty": "Inga meddelanden",
+    "emptyHint": "Meddelanden från teamet visas här",
+    "closed": "Stängd"
+  },
+  "conversation": {
+    "notSent": "Inte skickat · Tryck för att försöka igen",
+    "sending": "Skickar…",
+    "closedEvent": "Konversationen stängdes",
+    "reopenedEvent": "Konversationen öppnades igen",
+    "assignedEvent": "En kollega har anslutit till konversationen",
+    "replySoon": "Teamet svarar så snart de kan",
+    "typing": "{name} skriver…",
+    "typingLabel": "Skriver",
+    "closedNotice": "Konversationen har stängts. Skicka ett meddelande för att öppna den igen.",
+    "askPlaceholder": "Ställ en fråga…",
+    "replyPlaceholder": "Skriv ett svar…",
+    "messageLabel": "Meddelande",
+    "attach": "Bifoga en fil",
+    "send": "Skicka",
+    "removeFile": "Ta bort {name}"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "Du kan bifoga upp till {count} fil",
+      "other": "Du kan bifoga upp till {count} filer"
+    },
+    "unsupportedType": "Filtypen stöds inte",
+    "tooLarge": "Filen är för stor (max {size} MB)",
+    "uploadFailed": "Uppladdningen misslyckades"
+  },
+  "email": {
+    "notifiedAt": "Du meddelas på {email}",
+    "title": "Få aviseringar via e-post",
+    "hint": "Vi mejlar dig när vi svarar, ifall du har lämnat sidan.",
+    "placeholder": "du@example.com",
+    "save": "Spara",
+    "invalid": "Ange en giltig e-postadress."
+  },
+  "time": {
+    "now": "nu",
+    "minutes": "{count} min",
+    "hours": "{count} t",
+    "days": "{count} d"
+  },
+  "poweredBy": "Drivs av",
+  "errors": {
+    "title": "Något gick fel",
+    "body": "Ett fel uppstod i widgeten.",
+    "retry": "Försök igen",
+    "loadFailed": "Chatten kunde inte läsas in. Försök igen senare."
+  }
+}

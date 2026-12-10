@@ -1,0 +1,659 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Aizpildiet un saglabājiet savas komandas WeldPass pieteikšanās datus tieši tajos laukos, kur tie nepieciešami."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "lv-LV"
+  },
+  "loading": {
+    "message": "Notiek ielāde…"
+  },
+  "retry": {
+    "message": "Mēģināt vēlreiz"
+  },
+  "cancel": {
+    "message": "Atcelt"
+  },
+  "openWebApp": {
+    "message": "Atvērt WeldSuite"
+  },
+  "signedOutTitle": {
+    "message": "Pieteikties WeldPass"
+  },
+  "signedOutBody": {
+    "message": "Piesakieties ar savu WeldSuite kontu vietnē $1."
+  },
+  "noWorkspaceTitle": {
+    "message": "Vēl nav darbvietas"
+  },
+  "noWorkspaceBody": {
+    "message": "Jūsu kontam šajā serverī vēl nav darbvietas. Izveidojiet darbvietu vai pievienojieties tai platformā WeldSuite."
+  },
+  "authFailedTitle": {
+    "message": "Nevar pārbaudīt jūsu pieteikšanos"
+  },
+  "tabLogins": {
+    "message": "Pieteikšanās dati"
+  },
+  "searchLabel": {
+    "message": "Meklēt pieteikšanās datus"
+  },
+  "forHost": {
+    "message": "Vietnei $1"
+  },
+  "allLogins": {
+    "message": "Visi pieteikšanās dati"
+  },
+  "searchResults": {
+    "message": "Rezultāti"
+  },
+  "noMatches": {
+    "message": "Šai vietnei nav saglabātu pieteikšanās datu."
+  },
+  "noResults": {
+    "message": "Neviens ieraksts neatbilst jūsu meklēšanai."
+  },
+  "noItems": {
+    "message": "Vēl nav saglabātu pieteikšanās datu."
+  },
+  "saveForSite": {
+    "message": "Saglabāt pieteikšanās datus šai vietnei"
+  },
+  "fill": {
+    "message": "Aizpildījums"
+  },
+  "fillItem": {
+    "message": "Aizpildīt $1"
+  },
+  "copyUsername": {
+    "message": "Kopēt lietotājvārdu"
+  },
+  "copyPassword": {
+    "message": "Kopēt paroli"
+  },
+  "copyTotp": {
+    "message": "Kopēt 2FA kodu"
+  },
+  "openSite": {
+    "message": "Atvērt vietni"
+  },
+  "usernameCopied": {
+    "message": "Lietotājvārds nokopēts."
+  },
+  "passwordCopied": {
+    "message": "Parole nokopēta."
+  },
+  "totpCopied_zero": {
+    "message": "2FA kods nokopēts. Derīgs vēl $1 sekundes."
+  },
+  "totpCopied_one": {
+    "message": "2FA kods nokopēts. Derīgs vēl $1 sekundi."
+  },
+  "totpCopied_other": {
+    "message": "2FA kods nokopēts. Derīgs vēl $1 sekundes."
+  },
+  "noPassword": {
+    "message": "Šim ierakstam nav paroles."
+  },
+  "copyFailed": {
+    "message": "Neizdevās kopēt starpliktuvē."
+  },
+  "filledBoth": {
+    "message": "Lietotājvārds un parole aizpildīti."
+  },
+  "filledPassword": {
+    "message": "Parole aizpildīta."
+  },
+  "filledUsername": {
+    "message": "Lietotājvārds aizpildīts. Pārejiet uz paroles soli un vēlreiz nospiediet „Aizpildīt”."
+  },
+  "fillNoFields": {
+    "message": "Šajā lapā netika atrasta pieteikšanās veidlapa."
+  },
+  "fillInsecure": {
+    "message": "Jūsu drošībai WeldPass aizpilda laukus tikai https lapās."
+  },
+  "fillUnsupported": {
+    "message": "WeldPass nevar aizpildīt laukus šajā lapā."
+  },
+  "fillNoPage": {
+    "message": "Nav lapas, ko aizpildīt. Atveriet vietni un mēģiniet vēlreiz."
+  },
+  "fillHostMismatch": {
+    "message": "Šis ieraksts pieder citai vietnei."
+  },
+  "fillPageChanged": {
+    "message": "Lapa mainījās aizpildīšanas laikā. Nekas netika aizpildīts."
+  },
+  "fillFailed": {
+    "message": "Neizdevās piekļūt lapai. Pārlādējiet to un mēģiniet vēlreiz."
+  },
+  "fieldTitle": {
+    "message": "Nosaukums"
+  },
+  "fieldUrl": {
+    "message": "Tīmekļa vietne"
+  },
+  "fieldUsername": {
+    "message": "Lietotājvārds"
+  },
+  "fieldPassword": {
+    "message": "Parole"
+  },
+  "fieldVault": {
+    "message": "Glabātuve"
+  },
+  "personalVault": {
+    "message": "Personīgie"
+  },
+  "showPassword": {
+    "message": "Rādīt paroli"
+  },
+  "hidePassword": {
+    "message": "Paslēpt paroli"
+  },
+  "save": {
+    "message": "Saglabāt pieteikšanās datus"
+  },
+  "saving": {
+    "message": "Notiek saglabāšana…"
+  },
+  "saved": {
+    "message": "Pieteikšanās dati saglabāti."
+  },
+  "noWritableVault": {
+    "message": "Jums nav glabātuves, kurai varat pievienot pieteikšanās datus."
+  },
+  "validationFailed": {
+    "message": "Pārbaudiet laukus un mēģiniet vēlreiz."
+  },
+  "genPassword": {
+    "message": "Ģenerētā parole"
+  },
+  "genLength": {
+    "message": "Garums"
+  },
+  "genUppercase": {
+    "message": "Lielie burti"
+  },
+  "genDigits": {
+    "message": "Cipari"
+  },
+  "genSymbols": {
+    "message": "Simboli"
+  },
+  "genRegenerate": {
+    "message": "Jaunā parole"
+  },
+  "genCopy": {
+    "message": "Kopēt"
+  },
+  "genFill": {
+    "message": "Aizpildīt lapā"
+  },
+  "genFilled_zero": {
+    "message": "Aizpildīti $1 paroles lauki."
+  },
+  "genFilled_one": {
+    "message": "Aizpildīts $1 paroles lauks."
+  },
+  "genFilled_other": {
+    "message": "Aizpildīti $1 paroles lauki."
+  },
+  "genNoFields": {
+    "message": "Šajā lapā netika atrasts jaunās paroles lauks."
+  },
+  "strengthLabel": {
+    "message": "Stiprums"
+  },
+  "strengthWeak": {
+    "message": "Vāja"
+  },
+  "strengthFair": {
+    "message": "Vidēja"
+  },
+  "strengthStrong": {
+    "message": "Stipra"
+  },
+  "errorSession": {
+    "message": "Jūsu sesija ir beigusies. Piesakieties vēlreiz."
+  },
+  "errorForbidden": {
+    "message": "Jums nav piekļuves paroļu pārvaldniekam šajā darbvietā."
+  },
+  "errorNotFound": {
+    "message": "Šis ieraksts vairs nepastāv."
+  },
+  "errorNetwork": {
+    "message": "Nevar sazināties ar WeldSuite. Pārbaudiet savienojumu."
+  },
+  "errorGeneric": {
+    "message": "Kaut kas nogāja greizi. Mēģiniet vēlreiz."
+  },
+  "close": {
+    "message": "Aizvērt"
+  },
+  "moreTabs": {
+    "message": "Citas cilnes"
+  },
+  "moreTabsCount": {
+    "message": "+{count} vēl"
+  },
+  "errorServer": {
+    "message": "WeldPass nevar sazināties ar savu fona pakalpojumu. Aizveriet šo logu un mēģiniet vēlreiz."
+  },
+  "inlineOpen": {
+    "message": "Atvērt WeldPass"
+  },
+  "inlineMenuTitle": {
+    "message": "WeldPass pieteikšanās dati"
+  },
+  "loadingWorkspaces": {
+    "message": "Notiek jūsu darbvietu ielāde…"
+  },
+  "menuExpired": {
+    "message": "Šī izvēlne ir aizvērta. Noklikšķiniet uz lauka vēlreiz."
+  },
+  "menuFrameOrigin": {
+    "message": "Aizpilda $1, kas ir rāmis šajā lapā."
+  },
+  "menuListLabel": {
+    "message": "Saglabātie pieteikšanās dati šai vietnei"
+  },
+  "menuNoTotp": {
+    "message": "Šai vietnei nav saglabātu 2FA kodu."
+  },
+  "menuTotpFor": {
+    "message": "2FA kods: $1"
+  },
+  "menuUnsupported": {
+    "message": "Šī pārlūkprogramma nevar apstiprināt, ka izvēlne ir redzama, tāpēc WeldPass no tās neaizpildīs laukus. Tā vietā izmantojiet rīkjoslas pogu."
+  },
+  "menuUseGenerated": {
+    "message": "Izmantot šo paroli"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Izvēlieties darbvietu"
+  },
+  "promptExpired": {
+    "message": "Šis ieraksts vairs negaida saglabāšanu."
+  },
+  "promptNever": {
+    "message": "Nekad šai vietnei"
+  },
+  "promptNoUsername": {
+    "message": "Nav lietotājvārda"
+  },
+  "promptNotNow": {
+    "message": "Ne tagad"
+  },
+  "promptSaveTitle": {
+    "message": "Vai saglabāt pieteikšanās datus vietnei $1?"
+  },
+  "promptTitle": {
+    "message": "Saglabāt pieteikšanās datus ar WeldPass"
+  },
+  "promptUpdate": {
+    "message": "Atjaunināt"
+  },
+  "promptUpdateTitle": {
+    "message": "Vai atjaunināt paroli ierakstam $1?"
+  },
+  "serverAddressEmpty": {
+    "message": "Ievadiet sava servera adresi."
+  },
+  "serverAddressInsecure": {
+    "message": "Izmantojiet https adresi. Parasts http darbojas tikai ar localhost."
+  },
+  "serverAddressInvalid": {
+    "message": "Tā nav servera adrese."
+  },
+  "serverChange": {
+    "message": "Izmantot citu serveri"
+  },
+  "serverGrant": {
+    "message": "Atļaut piekļuvi"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Šis serveris vēl neatbalsta pieteikšanos no WeldPass paplašinājuma. Lūdziet tā administratoram iestatīt OIDC_EXTENSION_CLIENT_ID."
+  },
+  "serverNoPermission": {
+    "message": "WeldPass nepieciešama jūsu atļauja piekļūt šim serverim un tā pieteikšanās lapai."
+  },
+  "serverNoWeldPass": {
+    "message": "Šis serveris nepiedāvā WeldPass."
+  },
+  "serverNotWeldSuite": {
+    "message": "Šī adrese nav WeldSuite serveris, vai arī tajā darbojas izdevums, ko WeldPass nevar izmantot."
+  },
+  "serverUnreachable": {
+    "message": "Nevar sazināties ar serveri. Pārbaudiet savienojumu un mēģiniet vēlreiz."
+  },
+  "settingsAccount": {
+    "message": "Jūsu konts"
+  },
+  "settingsAddSite": {
+    "message": "Pievienot vietni"
+  },
+  "settingsInline": {
+    "message": "Izvēlnes pieteikšanās laukos"
+  },
+  "settingsInlineMenus": {
+    "message": "Rādīt WeldPass pieteikšanās laukos"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "Ikona pieteikšanās, reģistrēšanās un 2FA laukos atver vietnei saglabātos pieteikšanās datus. Nekad šeit norādītajās vietnēs."
+  },
+  "settingsManageAccount": {
+    "message": "Pārvaldīt kontu"
+  },
+  "settingsNoSites": {
+    "message": "Nav izslēgtu vietņu."
+  },
+  "settingsRemoveSite": {
+    "message": "Noņemt $1"
+  },
+  "settingsSave": {
+    "message": "Saglabāšanas piedāvājumi"
+  },
+  "settingsSavePrompts": {
+    "message": "Piedāvāt saglabāt un atjaunināt pieteikšanās datus"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "Kad kaut kur piesakāties, WeldPass jautā, vai saglabāt pieteikšanās datus. Vietnes, kurās izvēlējāties „Nekad”, ir norādītas šeit."
+  },
+  "settingsServer": {
+    "message": "WeldSuite serveris"
+  },
+  "settingsServerBack": {
+    "message": "Atkal izmantot WeldSuite EU"
+  },
+  "settingsServerConnect": {
+    "message": "Savienot"
+  },
+  "settingsServerCurrent": {
+    "message": "WeldPass izmanto $1."
+  },
+  "settingsServerDefault": {
+    "message": "(noklusējums)"
+  },
+  "settingsServerHelp": {
+    "message": "Pašmitinātai WeldSuite instancei. WeldPass lūgs atļauju tai piekļūt, pēc tam jūs tur piesakāties."
+  },
+  "settingsServerIssuer": {
+    "message": "Šis serveris jūs piesaka vietnē $1. Atļaujiet WeldPass piekļūt arī tai."
+  },
+  "settingsServerOwn": {
+    "message": "Izmantot savu serveri"
+  },
+  "settingsSignedInAs": {
+    "message": "Pieteikts kā $1 vietnē $2."
+  },
+  "settingsTitle": {
+    "message": "Iestatījumi"
+  },
+  "settingsWorkspace": {
+    "message": "Darbvieta: $1"
+  },
+  "signIn": {
+    "message": "Pieteikties"
+  },
+  "signInFailed": {
+    "message": "Pieteikšanās neizdevās. Mēģiniet vēlreiz."
+  },
+  "signInUnreachable": {
+    "message": "Neizdevās atvērt pieteikšanās lapu. Pārbaudiet savienojumu un mēģiniet vēlreiz."
+  },
+  "signOut": {
+    "message": "Izrakstīties"
+  },
+  "signingIn": {
+    "message": "Notiek pieteikšanās…"
+  },
+  "workspaceLabel": {
+    "message": "Darbvieta"
+  },
+  "sortButton": {
+    "message": "Kārtot"
+  },
+  "sortClear": {
+    "message": "Notīrīt kārtošanu"
+  },
+  "filterButton": {
+    "message": "Filtrēt"
+  },
+  "filterVault": {
+    "message": "Glabātuve"
+  },
+  "filterTotp": {
+    "message": "2FA kods"
+  },
+  "noFilterMatches": {
+    "message": "Neviens ieraksts neatbilst šiem filtriem."
+  },
+  "sortFieldName": {
+    "message": "Nosaukums"
+  },
+  "sortFieldUpdated": {
+    "message": "Pēdējoreiz atjaunināts"
+  },
+  "sortAscending": {
+    "message": "Augošā secībā"
+  },
+  "sortDescending": {
+    "message": "Dilstošā secībā"
+  },
+  "filterIs": {
+    "message": "ir"
+  },
+  "filterIsNot": {
+    "message": "nav"
+  },
+  "filterSelectCondition": {
+    "message": "Atlasiet nosacījumu"
+  },
+  "filterYes": {
+    "message": "Jā"
+  },
+  "filterNo": {
+    "message": "Nē"
+  },
+  "filterRemove": {
+    "message": "Noņemt filtru"
+  },
+  "filterContains": {
+    "message": "satur"
+  },
+  "filterNotContains": {
+    "message": "nesatur"
+  },
+  "filterEquals": {
+    "message": "ir vienāds ar"
+  },
+  "filterGreaterThan": {
+    "message": "lielāks par"
+  },
+  "filterLessThan": {
+    "message": "mazāks par"
+  },
+  "filterBefore": {
+    "message": "pirms"
+  },
+  "filterAfter": {
+    "message": "pēc"
+  },
+  "filterTypeField": {
+    "message": "Ievadiet: {field}"
+  },
+  "filterSelectField": {
+    "message": "Atlasiet {field}"
+  },
+  "filterSelectValue": {
+    "message": "Atlasīt vērtību"
+  },
+  "filterEnterValue": {
+    "message": "Ievadiet vērtību"
+  },
+  "filterApply": {
+    "message": "Lietot"
+  },
+  "filterNoOptions": {
+    "message": "Nav pieejamu opciju"
+  },
+  "filterSearch": {
+    "message": "Meklēt..."
+  },
+  "filterNoResults": {
+    "message": "Nav rezultātu"
+  },
+  "toolsTitle": {
+    "message": "Rīki"
+  },
+  "toolsBack": {
+    "message": "Atpakaļ uz rīkiem"
+  },
+  "toolGenerator": {
+    "message": "Paroļu ģenerators"
+  },
+  "toolGeneratorBody": {
+    "message": "Izveidojiet stipru paroli un aizpildiet to."
+  },
+  "toolHealth": {
+    "message": "Paroļu stāvoklis"
+  },
+  "toolHealthBody": {
+    "message": "Vājas, atkārtoti izmantotas un vecas paroles jūsu glabātuvēs."
+  },
+  "toolBreach": {
+    "message": "Datu noplūžu skeneris"
+  },
+  "toolBreachBody": {
+    "message": "Pārbaudiet, vai jūsu pieteikšanās dati ir parādījušies datu noplūdē."
+  },
+  "comingSoon": {
+    "message": "Drīzumā"
+  },
+  "healthChecked": {
+    "message": "Pārbaudīts"
+  },
+  "healthHealthy": {
+    "message": "Drošas"
+  },
+  "healthWeak": {
+    "message": "Vāja"
+  },
+  "healthReused": {
+    "message": "Atkārtoti izmantotas"
+  },
+  "healthOld": {
+    "message": "Vecas"
+  },
+  "healthReusedOn_zero": {
+    "message": "Atkārtoti izmantota $1 ierakstos"
+  },
+  "healthReusedOn_one": {
+    "message": "Atkārtoti izmantota $1 ierakstā"
+  },
+  "healthReusedOn_other": {
+    "message": "Atkārtoti izmantota $1 ierakstos"
+  },
+  "healthAttention": {
+    "message": "Nepieciešama uzmanība"
+  },
+  "healthAllHealthy": {
+    "message": "Visas paroles šķiet drošas."
+  },
+  "healthEmpty": {
+    "message": "Pievienojiet pieteikšanās datus ar paroli, un tie tiks pārbaudīti šeit."
+  },
+  "healthFixInWebApp": {
+    "message": "Labot WeldSuite"
+  },
+  "notificationsTitle": {
+    "message": "Paziņojumi"
+  },
+  "notificationsUnread": {
+    "message": "Paziņojumi, nelasīti: $1"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Atzīmēt visus kā izlasītus"
+  },
+  "notificationsEmpty": {
+    "message": "Jums nav jaunu paziņojumu."
+  },
+  "notificationsNew": {
+    "message": "Jauns"
+  },
+  "justNow": {
+    "message": "Tikko"
+  },
+  "backToLogins": {
+    "message": "Atpakaļ uz pieteikšanās datiem"
+  },
+  "detailsTab": {
+    "message": "Informācija"
+  },
+  "historyTab": {
+    "message": "Vēsture"
+  },
+  "openLogin": {
+    "message": "Atvērt $1"
+  },
+  "detailsUpdated": {
+    "message": "Pēdējoreiz atjaunināts"
+  },
+  "detailsPasswordChanged": {
+    "message": "Parole mainīta"
+  },
+  "showCode": {
+    "message": "Rādīt kodu"
+  },
+  "historyEmpty": {
+    "message": "Nav agrāku versiju."
+  },
+  "historyCurrent": {
+    "message": "pašreizējā"
+  },
+  "historyCreated": {
+    "message": "Izveidots"
+  },
+  "historyUpdated": {
+    "message": "Atjauninātas"
+  },
+  "historyRestored": {
+    "message": "Atjaunots"
+  },
+  "historyDeleted": {
+    "message": "Dzēsts"
+  },
+  "historyVersion": {
+    "message": "Versija $1"
+  },
+  "workspaceCurrent": {
+    "message": "Darbvieta: $1"
+  },
+  "searchClear": {
+    "message": "Notīrīt meklēšanu"
+  },
+  "customFieldsHint": {
+    "message": "Parādiet paroli, lai redzētu šī ieraksta pielāgotos laukus."
+  },
+  "copyField": {
+    "message": "Kopēt $1"
+  },
+  "fieldCopied": {
+    "message": "Nokopēts: $1."
+  },
+  "showField": {
+    "message": "Rādīt $1"
+  },
+  "hideField": {
+    "message": "Paslēpt $1"
+  }
+}

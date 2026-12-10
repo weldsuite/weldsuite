@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Skoðaðu, sæktu og greiddu reikninginn þinn eða samþykktu tilboðið þitt.",
+  "home": {
+    "title": "Reikningar og tilboð",
+    "body": "Opnaðu tengilinn í tölvupóstinum sem þú fékkst til að skoða reikninginn eða tilboðið, sækja það og greiða eða samþykkja á netinu."
+  },
+  "invalid": {
+    "title": "Þessi tengill er ekki lengur gildur",
+    "body": "Þessi tengill er ekki lengur gildur. Biddu sendandann um nýjan."
+  },
+  "error": {
+    "title": "Eitthvað fór úrskeiðis",
+    "body": "Ekki tókst að hlaða þessari síðu. Athugaðu nettenginguna og reyndu aftur.",
+    "retry": "Reyna aftur"
+  },
+  "kind": {
+    "invoice": "Reikningur",
+    "quote": "Tilvitnun"
+  },
+  "from": "Frá",
+  "billTo": "Reikningur til",
+  "quoteFor": "Útbúið fyrir",
+  "issueDate": "Útgáfudagur",
+  "dueDate": "Gjalddagi",
+  "validUntil": "Gildir til",
+  "lines": {
+    "caption": "Línur",
+    "description": "Lýsing",
+    "quantity": "Magn",
+    "unitPrice": "Einingarverð",
+    "vat": "VSK",
+    "total": "Samtals"
+  },
+  "totals": {
+    "subtotal": "Millisumma",
+    "vatAt": "VSK {rate}%",
+    "total": "Samtals",
+    "paid": "Greitt",
+    "balanceDue": "Eftirstöðvar"
+  },
+  "notes": "Athugasemdir",
+  "paymentTerms": "Greiðsluskilmálar",
+  "details": {
+    "title": "Greiða með millifærslu",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Tilvísun",
+    "vatNumber": "VSK-númer",
+    "registrationNumber": "Fyrirtækjaskrá",
+    "email": "Netfang",
+    "phone": "Sími"
+  },
+  "status": {
+    "paid": {
+      "title": "Greitt",
+      "body": "Þessi reikningur hefur verið greiddur. Takk fyrir."
+    },
+    "partiallyPaid": {
+      "title": "Greitt að hluta",
+      "body": "Eftirstöðvar upp á {balance} eru enn ógreiddar."
+    },
+    "overdue": {
+      "title": "Í vanskilum",
+      "body": "Gjalddagi þessa reiknings var {date}. Vinsamlegast greiddu hann eins fljótt og þú getur."
+    },
+    "cancelled": {
+      "title": "Hætt við",
+      "body": "Þetta skjal var fellt niður. Ekkert er til að greiða."
+    },
+    "pending": {
+      "title": "Greiðsla í bið",
+      "body": "Verið er að vinna úr greiðslunni þinni. Það getur tekið smástund."
+    },
+    "accepted": {
+      "title": "Samþykkt",
+      "body": "Þetta tilboð hefur verið samþykkt."
+    },
+    "declined": {
+      "title": "Hafnað",
+      "body": "Þessu tilboði var hafnað."
+    },
+    "expired": {
+      "title": "Runnið út",
+      "body": "Þetta tilboð gilti til {date} og ekki er lengur hægt að samþykkja það.",
+      "bodyWithoutDate": "Þetta tilboð er runnið út og ekki er lengur hægt að samþykkja það."
+    }
+  },
+  "actions": {
+    "downloadPdf": "Sækja PDF",
+    "payNow": "Greiða núna {amount}",
+    "paying": "Opnar greiðslusíðuna",
+    "printPage": "Prenta"
+  },
+  "pay": {
+    "methods": "Greiddu á netinu með iDEAL, Bancontact, korti eða annarri greiðsluleið.",
+    "conflict": "Ekkert er eftir að greiða af þessu skjali. Endurnýjaðu síðuna til að sjá nýjustu stöðuna.",
+    "unavailable": "Netgreiðsla er ekki í boði eins og er. Þú getur greitt með millifærslu með upplýsingunum hér að neðan.",
+    "rateLimited": "Of margar tilraunir. Bíddu í eina mínútu og reyndu aftur.",
+    "notFound": "Þessi tengill er ekki lengur gildur. Biddu sendandann um nýjan.",
+    "generic": "Ekki tókst að hefja greiðsluna. Reyndu aftur."
+  },
+  "accept": {
+    "title": "Samþykkja þetta tilboð",
+    "intro": "Sláðu inn nafn þitt og netfang til að samþykkja þetta tilboð.",
+    "name": "Fullt nafn",
+    "email": "Netfang",
+    "emailHint": "Snið: you@example.com",
+    "agree": "Ég samþykki þetta tilboð og skilmála þess",
+    "submit": "Samþykkja tilboð",
+    "submitting": "Samþykkir",
+    "nameRequired": "Sláðu inn fullt nafn þitt.",
+    "emailInvalid": "Sláðu inn netfang á sniðinu you@example.com.",
+    "agreeRequired": "Hakaðu í reitinn til að samþykkja tilboðið.",
+    "errorPrefix": "Villa",
+    "conflict": "Ekki er lengur hægt að samþykkja þetta tilboð. Endurnýjaðu síðuna til að sjá nýjustu stöðuna.",
+    "rateLimited": "Of margar tilraunir. Bíddu í eina mínútu og reyndu aftur.",
+    "notFound": "Þessi tengill er ekki lengur gildur. Biddu sendandann um nýjan.",
+    "generic": "Ekki tókst að vista svarið þitt. Reyndu aftur.",
+    "doneTitle": "Tilboð samþykkt",
+    "doneBody": "Samþykkt af {name} þann {when}.",
+    "thanks": "Takk fyrir. Sendandanum hefur verið tilkynnt það."
+  },
+  "return": {
+    "title": "Greiðsla",
+    "received": {
+      "title": "Greiðsla móttekin",
+      "body": "Takk fyrir. Greiðslan þín hefur borist."
+    },
+    "pending": {
+      "title": "Greiðsla í bið",
+      "body": "Greiðslan þín hefur ekki verið staðfest enn. Það getur tekið smástund: athugaðu aftur eftir mínútu."
+    },
+    "notCompleted": {
+      "title": "Greiðslu ekki lokið",
+      "body": "Greiðslunni var ekki lokið og ekkert var skuldfært. Þú getur reynt aftur."
+    },
+    "tryAgain": "Reyna aftur",
+    "refresh": "Athuga aftur",
+    "back": "Aftur í skjalið"
+  }
+}

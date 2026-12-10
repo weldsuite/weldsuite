@@ -1,0 +1,650 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Emplenir e memorisar ils logins WeldPass da Voss team, directamain en ils champs nua che Vus als duvrais."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "rm-CH"
+  },
+  "loading": {
+    "message": "Chargiar…"
+  },
+  "retry": {
+    "message": "Empruvar danovamain"
+  },
+  "cancel": {
+    "message": "Interrumper"
+  },
+  "openWebApp": {
+    "message": "Avrir WeldSuite"
+  },
+  "signedOutTitle": {
+    "message": "S'annunziar tar WeldPass"
+  },
+  "signedOutBody": {
+    "message": "Duvrai Voss conto WeldSuite per s'annunziar sin $1."
+  },
+  "noWorkspaceTitle": {
+    "message": "Anc nagin spazi da lavur"
+  },
+  "noWorkspaceBody": {
+    "message": "Voss conto n'ha anc nagin spazi da lavur sin quest server. Creai in en WeldSuite u participai ad in existent."
+  },
+  "authFailedTitle": {
+    "message": "Impussibel da verifitgar Vossa annunzia"
+  },
+  "tabLogins": {
+    "message": "Logins"
+  },
+  "searchLabel": {
+    "message": "Tschertgar logins"
+  },
+  "forHost": {
+    "message": "Per $1"
+  },
+  "allLogins": {
+    "message": "Tut ils logins"
+  },
+  "searchResults": {
+    "message": "Resultats"
+  },
+  "noMatches": {
+    "message": "Nagins logins memorisads per questa website."
+  },
+  "noResults": {
+    "message": "Nagins logins na correspundan a Vossa tschertga."
+  },
+  "noItems": {
+    "message": "Anc nagins logins memorisads."
+  },
+  "saveForSite": {
+    "message": "Memorisar il login per questa website"
+  },
+  "fill": {
+    "message": "Emplenir"
+  },
+  "fillItem": {
+    "message": "Emplenir $1"
+  },
+  "copyUsername": {
+    "message": "Copiar il num d'utilisader"
+  },
+  "copyPassword": {
+    "message": "Copiar il pled-clav"
+  },
+  "copyTotp": {
+    "message": "Copiar il code 2FA"
+  },
+  "openSite": {
+    "message": "Avrir la website"
+  },
+  "usernameCopied": {
+    "message": "Num d'utilisader copià."
+  },
+  "passwordCopied": {
+    "message": "Pled-clav copià."
+  },
+  "totpCopied_one": {
+    "message": "Code 2FA copià. Valid anc $1 secunda."
+  },
+  "totpCopied_other": {
+    "message": "Code 2FA copià. Valid anc $1 secundas."
+  },
+  "noPassword": {
+    "message": "Quest login n'ha nagin pled-clav."
+  },
+  "copyFailed": {
+    "message": "Impussibel da copiar en la memoria intermediara."
+  },
+  "filledBoth": {
+    "message": "Num d'utilisader e pled-clav emplenids."
+  },
+  "filledPassword": {
+    "message": "Pled-clav emplenì."
+  },
+  "filledUsername": {
+    "message": "Num d'utilisader emplenì. Cuntinuai cun il pass dal pled-clav e smatgai lura puspè «Emplenir»."
+  },
+  "fillNoFields": {
+    "message": "Nagin formular d'annunzia chattà sin questa pagina."
+  },
+  "fillInsecure": {
+    "message": "Per Vossa segirezza emplenescha WeldPass mo paginas https."
+  },
+  "fillUnsupported": {
+    "message": "WeldPass na po betg emplenir sin questa pagina."
+  },
+  "fillNoPage": {
+    "message": "Nagina pagina per emplenir. Avri la website ed empruvai anc ina giada."
+  },
+  "fillHostMismatch": {
+    "message": "Quest login tutga tar in'autra website."
+  },
+  "fillPageChanged": {
+    "message": "La pagina è sa midada durant l'emplenir. Nagut n'è vegnì emplenì."
+  },
+  "fillFailed": {
+    "message": "Impussibel da cuntanscher la pagina. Chargiai la pagina da nov ed empruvai anc ina giada."
+  },
+  "fieldTitle": {
+    "message": "Titel"
+  },
+  "fieldUrl": {
+    "message": "Website"
+  },
+  "fieldUsername": {
+    "message": "Num d'utilisader"
+  },
+  "fieldPassword": {
+    "message": "Pled-clav"
+  },
+  "fieldVault": {
+    "message": "Safe"
+  },
+  "personalVault": {
+    "message": "Persunal"
+  },
+  "showPassword": {
+    "message": "Mussar il pled-clav"
+  },
+  "hidePassword": {
+    "message": "Zuppar il pled-clav"
+  },
+  "save": {
+    "message": "Memorisar il login"
+  },
+  "saving": {
+    "message": "Memorisar…"
+  },
+  "saved": {
+    "message": "Login memorisà."
+  },
+  "noWritableVault": {
+    "message": "Vus n'avais nagin safe al qual Vus pudais agiuntar logins."
+  },
+  "validationFailed": {
+    "message": "Controllai ils champs ed empruvai anc ina giada."
+  },
+  "genPassword": {
+    "message": "Pled-clav generà"
+  },
+  "genLength": {
+    "message": "Lunghezza"
+  },
+  "genUppercase": {
+    "message": "Bustabs majusculs"
+  },
+  "genDigits": {
+    "message": "Cifras"
+  },
+  "genSymbols": {
+    "message": "Segns"
+  },
+  "genRegenerate": {
+    "message": "Nov pled-clav"
+  },
+  "genCopy": {
+    "message": "Copiar"
+  },
+  "genFill": {
+    "message": "Emplenir en la pagina"
+  },
+  "genFilled_one": {
+    "message": "$1 champ da pled-clav emplenì."
+  },
+  "genFilled_other": {
+    "message": "$1 champs da pled-clav emplenids."
+  },
+  "genNoFields": {
+    "message": "Nagin champ per in nov pled-clav chattà sin questa pagina."
+  },
+  "strengthLabel": {
+    "message": "Forza"
+  },
+  "strengthWeak": {
+    "message": "Flaivel"
+  },
+  "strengthFair": {
+    "message": "Mesaun"
+  },
+  "strengthStrong": {
+    "message": "Ferm"
+  },
+  "errorSession": {
+    "message": "Vossa sessiun è scadida. Faschai danovamain l'annunzia."
+  },
+  "errorForbidden": {
+    "message": "Vus n'avais nagin access al manager da pleds-clav en quest spazi da lavur."
+  },
+  "errorNotFound": {
+    "message": "Quest login n'exista betg pli."
+  },
+  "errorNetwork": {
+    "message": "Impussibel da cuntanscher WeldSuite. Controllai Vossa connexiun."
+  },
+  "errorGeneric": {
+    "message": "Insatge n'è betg ì bain. Empruvai danovamain."
+  },
+  "close": {
+    "message": "Serrar"
+  },
+  "moreTabs": {
+    "message": "Dapli tabs"
+  },
+  "moreTabsCount": {
+    "message": "+{count} dapli"
+  },
+  "errorServer": {
+    "message": "WeldPass na po betg cuntanscher ses servetsch da fund. Serrai quai ed empruvai anc ina giada."
+  },
+  "inlineOpen": {
+    "message": "Avrir WeldPass"
+  },
+  "inlineMenuTitle": {
+    "message": "Logins WeldPass"
+  },
+  "loadingWorkspaces": {
+    "message": "Chargiar Voss spazis da lavur…"
+  },
+  "menuExpired": {
+    "message": "Quest menu è vegnì serrà. Cliccai anc ina giada sin il champ."
+  },
+  "menuFrameOrigin": {
+    "message": "Emplenescha en $1, in frame en questa pagina."
+  },
+  "menuListLabel": {
+    "message": "Logins memorisads per questa website"
+  },
+  "menuNoTotp": {
+    "message": "Nagins codes 2FA memorisads per questa website."
+  },
+  "menuTotpFor": {
+    "message": "Code 2FA per $1"
+  },
+  "menuUnsupported": {
+    "message": "Quest navigatur na po betg confermar ch'il menu è visibel, perquai n'emplenescha WeldPass betg a partir da quel. Duvrai empè il buttun en la trav d'utensils."
+  },
+  "menuUseGenerated": {
+    "message": "Utilisar quest pled-clav"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Tscherner in spazi da lavur"
+  },
+  "promptExpired": {
+    "message": "Quest login na spetga betg pli da vegnir memorisà."
+  },
+  "promptNever": {
+    "message": "Mai per questa website"
+  },
+  "promptNoUsername": {
+    "message": "Nagin num d'utilisader"
+  },
+  "promptNotNow": {
+    "message": "Betg ussa"
+  },
+  "promptSaveTitle": {
+    "message": "Memorisar il login per $1?"
+  },
+  "promptTitle": {
+    "message": "Memorisar il login cun WeldPass"
+  },
+  "promptUpdate": {
+    "message": "Actualisar"
+  },
+  "promptUpdateTitle": {
+    "message": "Actualisar il pled-clav da $1?"
+  },
+  "serverAddressEmpty": {
+    "message": "Endatai l'adressa da Voss server."
+  },
+  "serverAddressInsecure": {
+    "message": "Duvrai ina adressa https. Http simpel funcziuna mo per localhost."
+  },
+  "serverAddressInvalid": {
+    "message": "Quai n'è betg ina adressa da server."
+  },
+  "serverChange": {
+    "message": "Duvrar in auter server"
+  },
+  "serverGrant": {
+    "message": "Permetter l'access"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Quest server na sustegna anc betg l'annunzia cun l'extensiun WeldPass. Dumandai ses administratur da definir OIDC_EXTENSION_CLIENT_ID."
+  },
+  "serverNoPermission": {
+    "message": "WeldPass dovra Vossa permissiun per cuntanscher quest server e sia pagina d'annunzia."
+  },
+  "serverNoWeldPass": {
+    "message": "Quest server na porscha betg WeldPass."
+  },
+  "serverNotWeldSuite": {
+    "message": "Questa adressa n'è betg in server WeldSuite, u ch'ella fa ir ina ediziun che WeldPass na po betg duvrar."
+  },
+  "serverUnreachable": {
+    "message": "Impussibel da cuntanscher il server. Controllai Vossa connexiun ed empruvai anc ina giada."
+  },
+  "settingsAccount": {
+    "message": "Voss conto"
+  },
+  "settingsAddSite": {
+    "message": "Agiuntar ina website"
+  },
+  "settingsInline": {
+    "message": "Menus en champs d'annunzia"
+  },
+  "settingsInlineMenus": {
+    "message": "Mussar WeldPass en champs d'annunzia"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "In simbol en ils champs d'annunzia, da registraziun e 2FA avra Voss logins memorisads per la website. Mai sin las websites enumeradas qua."
+  },
+  "settingsManageAccount": {
+    "message": "Administrar Voss conto"
+  },
+  "settingsNoSites": {
+    "message": "Naginas websites exclusas."
+  },
+  "settingsRemoveSite": {
+    "message": "Allontanar $1"
+  },
+  "settingsSave": {
+    "message": "Propostas da memorisar"
+  },
+  "settingsSavePrompts": {
+    "message": "Proponer da memorisar ed actualisar logins"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "Suenter l'annunzia sin ina website dumonda WeldPass, sch'il login duai vegnir memorisà. Las websites, nua che Vus avais tschernì «Mai», èn enumeradas qua."
+  },
+  "settingsServer": {
+    "message": "Server WeldSuite"
+  },
+  "settingsServerBack": {
+    "message": "Duvrar puspè WeldSuite EU"
+  },
+  "settingsServerConnect": {
+    "message": "Colliar"
+  },
+  "settingsServerCurrent": {
+    "message": "WeldPass dovra $1."
+  },
+  "settingsServerDefault": {
+    "message": "(standard)"
+  },
+  "settingsServerHelp": {
+    "message": "Per in WeldSuite ospità sez. WeldPass dumonda la permissiun da cuntanscher il server, e lura faschais Vus l'annunzia là."
+  },
+  "settingsServerIssuer": {
+    "message": "Quest server fa l'annunzia sin $1. Permettai a WeldPass da cuntanscher era quella adressa."
+  },
+  "settingsServerOwn": {
+    "message": "Duvrar Voss agen server"
+  },
+  "settingsSignedInAs": {
+    "message": "Annunzià sco $1 sin $2."
+  },
+  "settingsTitle": {
+    "message": "Parameters"
+  },
+  "settingsWorkspace": {
+    "message": "Spazi da lavur: $1"
+  },
+  "signIn": {
+    "message": "S'annunziar"
+  },
+  "signInFailed": {
+    "message": "L'annunzia n'ha betg funcziunà. Empruvai anc ina giada."
+  },
+  "signInUnreachable": {
+    "message": "La pagina d'annunzia n'ha betg pudì vegnir averta. Controllai Vossa connexiun ed empruvai anc ina giada."
+  },
+  "signOut": {
+    "message": "S'deconnectar"
+  },
+  "signingIn": {
+    "message": "Annunzia…"
+  },
+  "workspaceLabel": {
+    "message": "Spazi da lavur"
+  },
+  "sortButton": {
+    "message": "Zavrar"
+  },
+  "sortClear": {
+    "message": "Stizzar l'urden"
+  },
+  "filterButton": {
+    "message": "Filtrar"
+  },
+  "filterVault": {
+    "message": "Safe"
+  },
+  "filterTotp": {
+    "message": "Code 2FA"
+  },
+  "noFilterMatches": {
+    "message": "Nagins logins na correspundan a quests filters."
+  },
+  "sortFieldName": {
+    "message": "Num"
+  },
+  "sortFieldUpdated": {
+    "message": "Ultima actualisaziun"
+  },
+  "sortAscending": {
+    "message": "Ascendent"
+  },
+  "sortDescending": {
+    "message": "Descendent"
+  },
+  "filterIs": {
+    "message": "è"
+  },
+  "filterIsNot": {
+    "message": "n'è betg"
+  },
+  "filterSelectCondition": {
+    "message": "Tscherner la cundiziun"
+  },
+  "filterYes": {
+    "message": "Gea"
+  },
+  "filterNo": {
+    "message": "Na"
+  },
+  "filterRemove": {
+    "message": "Allontanar il filter"
+  },
+  "filterContains": {
+    "message": "cuntegna"
+  },
+  "filterNotContains": {
+    "message": "na cuntegna betg"
+  },
+  "filterEquals": {
+    "message": "è egual a"
+  },
+  "filterGreaterThan": {
+    "message": "pli grond che"
+  },
+  "filterLessThan": {
+    "message": "pli pitschen che"
+  },
+  "filterBefore": {
+    "message": "avant"
+  },
+  "filterAfter": {
+    "message": "suenter"
+  },
+  "filterTypeField": {
+    "message": "Endatar {field}"
+  },
+  "filterSelectField": {
+    "message": "Tscherner {field}"
+  },
+  "filterSelectValue": {
+    "message": "Tscherner ina valur"
+  },
+  "filterEnterValue": {
+    "message": "Endatar la valur"
+  },
+  "filterApply": {
+    "message": "Applitgar"
+  },
+  "filterNoOptions": {
+    "message": "Naginas opziuns disponiblas"
+  },
+  "filterSearch": {
+    "message": "Tschertgar..."
+  },
+  "filterNoResults": {
+    "message": "Nagins resultats"
+  },
+  "toolsTitle": {
+    "message": "Meds"
+  },
+  "toolsBack": {
+    "message": "Enavos als utensils"
+  },
+  "toolGenerator": {
+    "message": "Generatur da pleds-clav"
+  },
+  "toolGeneratorBody": {
+    "message": "Crear in pled-clav ferm ed al emplenir."
+  },
+  "toolHealth": {
+    "message": "Sanadad dals pleds-clav"
+  },
+  "toolHealthBody": {
+    "message": "Pleds-clav debels, reduvrads e vegls en tut Voss safes."
+  },
+  "toolBreach": {
+    "message": "Scanner da violaziuns da datas"
+  },
+  "toolBreachBody": {
+    "message": "Verifitgai sche Voss logins èn cumparids en ina violaziun da datas."
+  },
+  "comingSoon": {
+    "message": "Prossimamain"
+  },
+  "healthChecked": {
+    "message": "Controllà"
+  },
+  "healthHealthy": {
+    "message": "Sauns"
+  },
+  "healthWeak": {
+    "message": "Flaivel"
+  },
+  "healthReused": {
+    "message": "Reutilisads"
+  },
+  "healthOld": {
+    "message": "Vegls"
+  },
+  "healthReusedOn_one": {
+    "message": "Reduvrà en $1 login"
+  },
+  "healthReusedOn_other": {
+    "message": "Reduvrà en $1 logins"
+  },
+  "healthAttention": {
+    "message": "Dovra attenziun"
+  },
+  "healthAllHealthy": {
+    "message": "Tut ils pleds-clav paran sauns."
+  },
+  "healthEmpty": {
+    "message": "Agiuntai logins cun in pled-clav ed els vegnan controllads qua."
+  },
+  "healthFixInWebApp": {
+    "message": "Curreger en WeldSuite"
+  },
+  "notificationsTitle": {
+    "message": "Notificaziuns"
+  },
+  "notificationsUnread": {
+    "message": "Notificaziuns, $1 betg legidas"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Marcar tut sco legì"
+  },
+  "notificationsEmpty": {
+    "message": "Vus essas al current cun tut."
+  },
+  "notificationsNew": {
+    "message": "Nov"
+  },
+  "justNow": {
+    "message": "Ussa"
+  },
+  "backToLogins": {
+    "message": "Enavos als logins"
+  },
+  "detailsTab": {
+    "message": "Detagls"
+  },
+  "historyTab": {
+    "message": "Cronologia"
+  },
+  "openLogin": {
+    "message": "Avrir $1"
+  },
+  "detailsUpdated": {
+    "message": "Ultima actualisaziun"
+  },
+  "detailsPasswordChanged": {
+    "message": "Pled-clav midà"
+  },
+  "showCode": {
+    "message": "Mussar il code"
+  },
+  "historyEmpty": {
+    "message": "Naginas versiuns pli veglias."
+  },
+  "historyCurrent": {
+    "message": "actual"
+  },
+  "historyCreated": {
+    "message": "Creà"
+  },
+  "historyUpdated": {
+    "message": "Actualisads"
+  },
+  "historyRestored": {
+    "message": "Restaurà"
+  },
+  "historyDeleted": {
+    "message": "Stizzà"
+  },
+  "historyVersion": {
+    "message": "Versiun $1"
+  },
+  "workspaceCurrent": {
+    "message": "Spazi da lavur: $1"
+  },
+  "searchClear": {
+    "message": "Stizzar la tschertga"
+  },
+  "customFieldsHint": {
+    "message": "Mussai il pled-clav per vesair ils champs persunalisads da quest login."
+  },
+  "copyField": {
+    "message": "Copiar $1"
+  },
+  "fieldCopied": {
+    "message": "$1 copià."
+  },
+  "showField": {
+    "message": "Mussar $1"
+  },
+  "hideField": {
+    "message": "Zuppar $1"
+  }
+}

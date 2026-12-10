@@ -1,5 +1,6 @@
 import type { PollResult, ShowPoll } from '@weldsuite/app-api-client/schemas/presentations'
 import { usePortal } from '@/components/portal-context'
+import { formatNumber } from '@/lib/i18n'
 import { scoreRange } from '@/lib/poll-answer'
 
 interface Row {
@@ -23,15 +24,15 @@ export function resultTotal(poll: ShowPoll, result: PollResult, rows: readonly R
 }
 
 export function PollResults({ poll, result }: Readonly<{ poll: ShowPoll; result: PollResult | undefined }>) {
-  const { t, fill } = usePortal()
+  const { t, fill, locale } = usePortal()
   if (!result || result.responses === 0) return <p className="text-sm text-muted-foreground">{t.poll.noResultsYet}</p>
   const rows = resultRows(poll, result)
   const total = resultTotal(poll, result, rows)
   const unit = poll.kind === 'ranking' ? t.poll.points : t.poll.votes
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm text-muted-foreground">{result.responses === 1 ? t.poll.oneResponse : fill(t.poll.responses, { count: result.responses })}</p>
-      {poll.kind === 'rating' && result.average !== undefined ? <p className="text-sm font-medium">{fill(t.poll.average, { value: Math.round(result.average * 10) / 10 })}</p> : null}
+      <p className="text-sm text-muted-foreground">{result.responses === 1 ? t.poll.oneResponse : fill(t.poll.responses, { count: formatNumber(result.responses, locale) })}</p>
+      {poll.kind === 'rating' && result.average !== undefined ? <p className="text-sm font-medium">{fill(t.poll.average, { value: formatNumber(result.average, locale, 1) })}</p> : null}
       <ul className="flex flex-col gap-2">
         {rows.map((row) => {
           const percent = total > 0 ? Math.round((row.count / total) * 100) : 0
@@ -39,7 +40,7 @@ export function PollResults({ poll, result }: Readonly<{ poll: ShowPoll; result:
             <li key={row.key} className="flex flex-col gap-1">
               <div className="flex items-baseline justify-between gap-3 text-sm">
                 <span>{row.label}</span>
-                <span className="tabular-nums text-muted-foreground">{fill(unit, { count: row.count })}</span>
+                <span className="tabular-nums text-muted-foreground">{fill(unit, { count: formatNumber(row.count, locale) })}</span>
               </div>
               <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-muted">
                 <div className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />

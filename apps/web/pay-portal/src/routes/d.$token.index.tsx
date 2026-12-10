@@ -10,8 +10,8 @@ export const Route = createFileRoute('/d/$token/')({
 
 function DocumentView() {
   const { token } = Route.useParams()
-  const { result, locale } = layout.useLoaderData()
+  const { result, locale, t } = layout.useLoaderData()
   const actions = usePortalActions(token)
   if (!result.ok) return null
-  return <DocumentPage document={result.data} locale={locale} pdfHref={`/d/${encodeURIComponent(token)}/pdf`} actions={actions} />
+  return <DocumentPage document={result.data} locale={locale} t={t} pdfHref={`/d/${encodeURIComponent(token)}/pdf`} actions={actions} />
 }

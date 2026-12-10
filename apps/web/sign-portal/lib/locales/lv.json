@@ -1,0 +1,182 @@
+{
+  "metaTitle": "Parakstīt dokumentu",
+  "metaDescription": "Pārskatiet un parakstiet jums nosūtīto dokumentu.",
+  "home": {
+    "title": "Parakstīt dokumentu",
+    "body": "Atveriet saiti saņemtajā e-pastā, lai pārskatītu un parakstītu dokumentu."
+  },
+  "poweredBy": "Elektroniskos parakstus nodrošina WeldSign",
+  "language": "Valoda",
+  "loading": "Ielādē",
+  "opening": {
+    "title": "Notiek dokumenta atvēršana"
+  },
+  "notFound": {
+    "title": "Šī saite nedarbojas",
+    "body": "Saite nav derīga vai vairs nav aktīva. Lūdziet sūtītājam jaunu saiti."
+  },
+  "error": {
+    "title": "Kaut kas nogāja greizi",
+    "body": "Neizdevās ielādēt jūsu dokumentu. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
+    "retry": "Mēģināt vēlreiz",
+    "generic": "Kaut kas nogāja greizi. Lūdzu, mēģiniet vēlreiz.",
+    "network": "Neizdevās sazināties ar serveri. Pārbaudiet savienojumu un mēģiniet vēlreiz."
+  },
+  "code": {
+    "emailTitle": "Ievadiet savu kodu",
+    "emailBody": "Mēs nosūtījām kodu uz {hint}. Ievadiet to, lai atvērtu dokumentu.",
+    "emailBodyNoHint": "Mēs nosūtījām kodu uz jūsu e-pasta adresi. Ievadiet to, lai atvērtu dokumentu.",
+    "accessTitle": "Ievadiet piekļuves kodu",
+    "accessBody": "Sūtītājs jums nodeva piekļuves kodu. Ievadiet to, lai atvērtu dokumentu.",
+    "label": "Kods",
+    "submit": "Turpināt",
+    "verifying": "Norēķinu konts",
+    "resend": "Nosūtīt jaunu kodu",
+    "resent": "Mēs jums nosūtījām jaunu kodu.",
+    "wrongCode": "Šis kods nav pareizs.",
+    "wrongCodeAttemptsLeft": {
+      "zero": "Kods nav pareizs. Jums atlikuši {count} mēģinājumi.",
+      "one": "Kods nav pareizs. Jums atlicis {count} mēģinājums.",
+      "other": "Kods nav pareizs. Jums atlikuši {count} mēģinājumi."
+    },
+    "locked": "Pārāk daudz nepareizu mēģinājumu. Lūdziet sūtītājam nosūtīt jums jaunu saiti.",
+    "tooManyResends": "Jūs nupat pieprasījāt kodu. Uzgaidiet minūti un mēģiniet vēlreiz."
+  },
+  "closed": {
+    "expired": {
+      "title": "Šī pieprasījuma termiņš ir beidzies",
+      "body": "Šī dokumenta parakstīšanas laiks ir beidzies. Lūdziet sūtītājam to nosūtīt vēlreiz."
+    },
+    "voided": {
+      "title": "Šis pieprasījums tika atcelts",
+      "body": "Sūtītājs atcēla šo pieprasījumu, tāpēc dokumentu vairs nevar parakstīt."
+    },
+    "declined": {
+      "title": "Šis pieprasījums tika noraidīts",
+      "body": "Kāds parakstītājs atteicās parakstīt, tāpēc dokumentu vairs nevar parakstīt."
+    },
+    "youDeclined": {
+      "title": "Jūs atteicāties parakstīt",
+      "body": "Mēs informējām sūtītāju. Varat aizvērt šo lapu."
+    }
+  },
+  "consent": {
+    "title": "Pirms parakstīšanas",
+    "intro": "{sender} lūdz jūs pārskatīt un parakstīt dokumentu „{title}”.",
+    "introNoSender": "Jums tika lūgts pārskatīt un parakstīt dokumentu „{title}”.",
+    "disclosureTitle": "Elektroniskie ieraksti un paraksti",
+    "disclosure": [
+      "Atlasot „Piekrītu”, jūs piekrītat pārskatīt un parakstīt šo dokumentu elektroniski.",
+      "Jūsu elektroniskais paraksts ir tikpat saistošs kā pašrocīgs paraksts.",
+      "Parakstītā dokumenta kopiju varēsiet lejupielādēt, kad visi būs parakstījuši.",
+      "Jebkurā laikā varat lūgt sūtītājam papīra kopiju.",
+      "Jums nav jāpiekrīt. Tā vietā varat atteikties parakstīt."
+    ],
+    "agree": "Piekrītu",
+    "agreeing": "Notiek saglabāšana",
+    "decline": "Atteikties parakstīt",
+    "review": "Pārskatīt dokumentu"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Uzlabots elektroniskais paraksts",
+      "qes": "Kvalificēts elektroniskais paraksts"
+    },
+    "levelBody": {
+      "aes": "Šim dokumentam nepieciešams uzlabots elektroniskais paraksts. Tas ir saistīts tikai ar jums un parāda, ja dokuments pēc tam tiek mainīts.",
+      "qes": "Šim dokumentam nepieciešams kvalificēts elektroniskais paraksts. ES tam ir tāds pats juridiskais spēks kā pašrocīgam parakstam."
+    },
+    "confirmWith": "Jūs apstiprināsiet savu identitāti, izmantojot {provider}. Turiet pie rokas pasi vai personas apliecību: iespējams, tā būs jānoskenē ar tālruni.",
+    "confirmWithoutProvider": "Jūs apstiprināsiet savu identitāti pie uzticamības pakalpojumu sniedzēja. Turiet pie rokas pasi vai personas apliecību: iespējams, tā būs jānoskenē ar tālruni.",
+    "finish": "Turpināt uz {provider}",
+    "finishNoProvider": "Turpināt uz identitātes pārbaudi",
+    "finishing": "Notiek atvēršana",
+    "unavailable": "Parakstīšana ar sertifikātu pašlaik nav pieejama. Mēģiniet vēlreiz vēlāk vai sazinieties ar sūtītāju.",
+    "returnedFailed": "Parakstīšana ar {provider} neizdevās. Varat mēģināt vēlreiz vai atteikties parakstīt.",
+    "returnedFailedNoProvider": "Parakstīšana neizdevās. Varat mēģināt vēlreiz vai atteikties parakstīt.",
+    "returnedCancelled": "Jūs pārtraucāt pirms parakstīšanas. Varat mēģināt vēlreiz vai atteikties parakstīt.",
+    "signedWith": {
+      "aes": "Parakstīts ar uzlabotu elektronisko parakstu",
+      "qes": "Parakstīts ar kvalificētu elektronisko parakstu"
+    },
+    "evidence": "Lejupielādēt pierādījumu atskaiti"
+  },
+  "sign": {
+    "from": "No: {sender}",
+    "page": "{page}. lapa no {total}",
+    "pdfLoading": "Notiek dokumenta ielāde",
+    "pdfFailed": "Neizdevās parādīt šo dokumentu.",
+    "pdfRetry": "Mēģināt vēlreiz",
+    "fieldsLeft": {
+      "zero": "Atlikuši {count} obligātie lauki",
+      "one": "Atlicis {count} obligātais lauks",
+      "other": "Atlikuši {count} obligātie lauki"
+    },
+    "allDone": "Visi obligātie lauki ir aizpildīti",
+    "next": "Nākamais lauks",
+    "start": "Sākt",
+    "finish": "Pabeigt",
+    "finishing": "Notiek pabeigšana",
+    "menu": "Vairāk opciju",
+    "decline": "Atteikties parakstīt",
+    "finishFailed": "Neizdevās pabeigt parakstīšanu. Pārbaudiet laukus un mēģiniet vēlreiz.",
+    "finishPending": "Jūsu paraksts ir saglabāts, bet pieprasījumu vēl neizdevās pabeigt. Pēc brīža vēlreiz atlasiet „Pabeigt”.",
+    "sessionExpired": "Jūsu sesija ir beigusies. Ja tas atkārtojas, atveriet saiti vēlreiz.",
+    "signHere": "Parakstieties šeit",
+    "initialHere": "Sākotnējā",
+    "signatureField": "Paraksta lauks",
+    "initialsField": "Iniciāļu lauks",
+    "changeSignature": "Mainīt parakstu",
+    "changeInitials": "Mainīt iniciāļus",
+    "textField": "Teksta lauks",
+    "checkboxField": "Izvēles rūtiņa",
+    "autoField": "Aizpildīts automātiski",
+    "required": "obligāts"
+  },
+  "adopt": {
+    "signatureTitle": "Izvēlieties savu parakstu",
+    "initialsTitle": "Izvēlieties savus iniciāļus",
+    "description": "Tas tiks izmantots visiem šāda veida laukiem dokumentā.",
+    "tabDraw": "Zīmēt",
+    "tabType": "Veids",
+    "tabUpload": "Augšupielādēt",
+    "drawLabel": "Zīmējiet šeit ar pirkstu vai peli",
+    "drawArea": "Zīmēšanas laukums",
+    "clear": "Notīrīt",
+    "typeLabel": "Jūsu vārds",
+    "typeLabelInitials": "Jūsu iniciāļi",
+    "typePreview": "Priekšskatījums",
+    "uploadChoose": "Izvēlēties attēlu",
+    "uploadReplace": "Izvēlēties citu attēlu",
+    "uploadHint": "Izmantojiet sava paraksta fotoattēlu vai skenējumu uz balta papīra. PNG vai JPG.",
+    "uploadInvalid": "Šo failu nevar nolasīt kā attēlu.",
+    "uploadTooBig": "Attēls ir pārāk liels. Izvēlieties attēlu, kas mazāks par 8 MB.",
+    "empty": "Vispirms pievienojiet savu parakstu.",
+    "emptyInitials": "Vispirms pievienojiet savus iniciāļus.",
+    "tooLarge": "Paraksts ir pārāk detalizēts. Notīriet to un mēģiniet vienkāršāku.",
+    "confirm": "Apstiprināt un izmantot",
+    "cancel": "Atcelt",
+    "close": "Aizvērt"
+  },
+  "decline": {
+    "title": "Atteikties parakstīt",
+    "body": "Sūtītājs tiks informēts, ka atteicāties, un par iemeslu. Šo darbību nevar atsaukt.",
+    "reasonLabel": "Iemesls",
+    "reasonPlaceholder": "Paskaidrojiet sūtītājam, kāpēc neparakstāt",
+    "reasonRequired": "Ievadiet iemeslu.",
+    "submit": "Noraidīt",
+    "submitting": "Notiek atteikšana",
+    "cancel": "Atgriezties",
+    "failed": "Neizdevās nosūtīt jūsu atbildi. Lūdzu, mēģiniet vēlreiz."
+  },
+  "result": {
+    "signedTitle": "Jūs parakstījāt",
+    "signedBody": "Paldies! Kad visi būs parakstījuši, mēs jums nosūtīsim parakstīto dokumentu pa e-pastu.",
+    "notYetTitle": "Vēl nav jūsu kārta",
+    "notYetBody": "Vispirms jāparakstās citiem. Mēs jums nosūtīsim e-pastu, kad būs jūsu kārta.",
+    "completedTitle": "Visi ir parakstījuši",
+    "completedBody": "Dokuments ir pabeigts. Lejupielādējiet savu parakstīto kopiju tālāk.",
+    "download": "Lejupielādēt parakstīto PDF",
+    "sentBy": "Nosūtīja {sender}"
+  }
+}

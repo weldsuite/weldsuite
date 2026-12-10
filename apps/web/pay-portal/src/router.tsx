@@ -2,7 +2,7 @@ import { createRouter } from '@tanstack/react-router'
 import { createIsomorphicFn } from '@tanstack/react-start'
 import { getRequestHeader } from '@tanstack/react-start/server'
 import { MessageScreen } from '@/components/message-screen'
-import { dictionaries } from '@/lib/i18n'
+import { usePageText } from '@/lib/use-page-text'
 import { routeTree } from './routeTree.gen'
 
 /**
@@ -23,17 +23,20 @@ export function getRouter() {
     scrollRestoration: true,
     // A document is read when it is opened ("viewed"): never in the background on a hover.
     defaultPreload: false,
-    defaultErrorComponent: ({ reset }) => {
-      const t = dictionaries.en
-      return (
-        <MessageScreen title={t.error.title} body={t.error.body}>
-          <button type="button" className="mx-auto underline" onClick={reset}>
-            {t.error.retry}
-          </button>
-        </MessageScreen>
-      )
-    },
+    defaultErrorComponent: PageError,
   })
+}
+
+/** An error while loading or rendering, in the page's language when a loader got that far, else English. */
+function PageError({ reset }: { reset: () => void }) {
+  const { t } = usePageText()
+  return (
+    <MessageScreen title={t.error.title} body={t.error.body}>
+      <button type="button" className="mx-auto underline" onClick={reset}>
+        {t.error.retry}
+      </button>
+    </MessageScreen>
+  )
 }
 
 declare module '@tanstack/react-router' {

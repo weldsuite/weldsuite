@@ -1,0 +1,650 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Fylltu út og vistaðu innskráningar teymisins úr WeldPass beint í reitunum þar sem þú þarft á þeim að halda."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "is-IS"
+  },
+  "loading": {
+    "message": "Hleð…"
+  },
+  "retry": {
+    "message": "Reyna aftur"
+  },
+  "cancel": {
+    "message": "Hætta við"
+  },
+  "openWebApp": {
+    "message": "Opna WeldSuite"
+  },
+  "signedOutTitle": {
+    "message": "Skrá inn í WeldPass"
+  },
+  "signedOutBody": {
+    "message": "Skráðu þig inn með aðganginum þínum að WeldSuite á $1."
+  },
+  "noWorkspaceTitle": {
+    "message": "Ekkert vinnusvæði enn"
+  },
+  "noWorkspaceBody": {
+    "message": "Aðgangurinn þinn er ekki enn með vinnusvæði á þessum þjóni. Búðu til eða gakktu í eitt í WeldSuite."
+  },
+  "authFailedTitle": {
+    "message": "Ekki hægt að staðfesta innskráninguna þína"
+  },
+  "tabLogins": {
+    "message": "Innskráningar"
+  },
+  "searchLabel": {
+    "message": "Leita í innskráningum"
+  },
+  "forHost": {
+    "message": "Fyrir $1"
+  },
+  "allLogins": {
+    "message": "Allar innskráningar"
+  },
+  "searchResults": {
+    "message": "Niðurstöður"
+  },
+  "noMatches": {
+    "message": "Engar vistaðar innskráningar fyrir þetta vefsvæði."
+  },
+  "noResults": {
+    "message": "Engar innskráningar passa við leitina."
+  },
+  "noItems": {
+    "message": "Engar innskráningar vistaðar enn."
+  },
+  "saveForSite": {
+    "message": "Vista innskráningu fyrir þetta vefsvæði"
+  },
+  "fill": {
+    "message": "Fylling"
+  },
+  "fillItem": {
+    "message": "Fylla út $1"
+  },
+  "copyUsername": {
+    "message": "Afrita notandanafn"
+  },
+  "copyPassword": {
+    "message": "Afrita lykilorð"
+  },
+  "copyTotp": {
+    "message": "Afrita 2FA-kóða"
+  },
+  "openSite": {
+    "message": "Opna vefsvæði"
+  },
+  "usernameCopied": {
+    "message": "Notandanafn afritað."
+  },
+  "passwordCopied": {
+    "message": "Lykilorð afritað."
+  },
+  "totpCopied_one": {
+    "message": "2FA-kóði afritaður. Gildir í $1 sekúndu í viðbót."
+  },
+  "totpCopied_other": {
+    "message": "2FA-kóði afritaður. Gildir í $1 sekúndur í viðbót."
+  },
+  "noPassword": {
+    "message": "Þessi innskráning er ekki með lykilorð."
+  },
+  "copyFailed": {
+    "message": "Ekki tókst að afrita á klippispjaldið."
+  },
+  "filledBoth": {
+    "message": "Notandanafn og lykilorð fyllt út."
+  },
+  "filledPassword": {
+    "message": "Lykilorð fyllt út."
+  },
+  "filledUsername": {
+    "message": "Notandanafn fyllt út. Haltu áfram í lykilorðsskrefið og ýttu svo aftur á Fylla út."
+  },
+  "fillNoFields": {
+    "message": "Ekkert innskráningareyðublað fannst á þessari síðu."
+  },
+  "fillInsecure": {
+    "message": "Af öryggisástæðum fyllir WeldPass aðeins út á https-síðum."
+  },
+  "fillUnsupported": {
+    "message": "WeldPass getur ekki fyllt út á þessari síðu."
+  },
+  "fillNoPage": {
+    "message": "Engin síða til að fylla út. Opnaðu vefsvæðið og reyndu aftur."
+  },
+  "fillHostMismatch": {
+    "message": "Þessi innskráning tilheyrir öðru vefsvæði."
+  },
+  "fillPageChanged": {
+    "message": "Síðan breyttist meðan verið var að fylla út. Ekkert var fyllt út."
+  },
+  "fillFailed": {
+    "message": "Ekki náðist í síðuna. Endurnýjaðu hana og reyndu aftur."
+  },
+  "fieldTitle": {
+    "message": "Titill"
+  },
+  "fieldUrl": {
+    "message": "Vefsvæði"
+  },
+  "fieldUsername": {
+    "message": "Notandanafn"
+  },
+  "fieldPassword": {
+    "message": "Lykilorð"
+  },
+  "fieldVault": {
+    "message": "Hvelfing"
+  },
+  "personalVault": {
+    "message": "Persónulegt"
+  },
+  "showPassword": {
+    "message": "Sýna lykilorð"
+  },
+  "hidePassword": {
+    "message": "Fela lykilorð"
+  },
+  "save": {
+    "message": "Vista innskráningu"
+  },
+  "saving": {
+    "message": "Vista…"
+  },
+  "saved": {
+    "message": "Innskráning vistuð."
+  },
+  "noWritableVault": {
+    "message": "Þú ert ekki með hvelfingu sem þú getur bætt innskráningum í."
+  },
+  "validationFailed": {
+    "message": "Athugaðu reitina og reyndu aftur."
+  },
+  "genPassword": {
+    "message": "Myndað lykilorð"
+  },
+  "genLength": {
+    "message": "Lengd"
+  },
+  "genUppercase": {
+    "message": "Hástafir"
+  },
+  "genDigits": {
+    "message": "Tölustafir"
+  },
+  "genSymbols": {
+    "message": "Tákn"
+  },
+  "genRegenerate": {
+    "message": "Nýtt lykilorð"
+  },
+  "genCopy": {
+    "message": "Afrita"
+  },
+  "genFill": {
+    "message": "Fylla út á síðu"
+  },
+  "genFilled_one": {
+    "message": "Fyllti út $1 lykilorðsreit."
+  },
+  "genFilled_other": {
+    "message": "Fyllti út $1 lykilorðsreiti."
+  },
+  "genNoFields": {
+    "message": "Enginn reitur fyrir nýtt lykilorð fannst á þessari síðu."
+  },
+  "strengthLabel": {
+    "message": "Styrkur"
+  },
+  "strengthWeak": {
+    "message": "Veik"
+  },
+  "strengthFair": {
+    "message": "Sæmilegt"
+  },
+  "strengthStrong": {
+    "message": "Sterk"
+  },
+  "errorSession": {
+    "message": "Lotan þín er útrunnin. Skráðu þig inn aftur."
+  },
+  "errorForbidden": {
+    "message": "Þú hefur ekki aðgang að lykilorðastjóranum á þessu vinnusvæði."
+  },
+  "errorNotFound": {
+    "message": "Þessi innskráning er ekki lengur til."
+  },
+  "errorNetwork": {
+    "message": "Ekki næst í WeldSuite. Athugaðu tenginguna."
+  },
+  "errorGeneric": {
+    "message": "Eitthvað fór úrskeiðis. Reyndu aftur."
+  },
+  "close": {
+    "message": "Loka"
+  },
+  "moreTabs": {
+    "message": "Fleiri flipar"
+  },
+  "moreTabsCount": {
+    "message": "+{count} í viðbót"
+  },
+  "errorServer": {
+    "message": "WeldPass nær ekki sambandi við bakgrunnsþjónustuna sína. Lokaðu þessu og reyndu aftur."
+  },
+  "inlineOpen": {
+    "message": "Opna WeldPass"
+  },
+  "inlineMenuTitle": {
+    "message": "Innskráningar í WeldPass"
+  },
+  "loadingWorkspaces": {
+    "message": "Hleð vinnusvæðum þínum…"
+  },
+  "menuExpired": {
+    "message": "Þessi valmynd hefur lokast. Smelltu aftur á reitinn."
+  },
+  "menuFrameOrigin": {
+    "message": "Fyllir út í $1, ramma innan þessarar síðu."
+  },
+  "menuListLabel": {
+    "message": "Vistaðar innskráningar fyrir þetta vefsvæði"
+  },
+  "menuNoTotp": {
+    "message": "Engir 2FA-kóðar vistaðir fyrir þetta vefsvæði."
+  },
+  "menuTotpFor": {
+    "message": "2FA-kóði fyrir $1"
+  },
+  "menuUnsupported": {
+    "message": "Þessi vafri getur ekki staðfest að valmyndin sé sýnileg, svo WeldPass fyllir ekki út úr henni. Notaðu hnappinn á tækjastikunni í staðinn."
+  },
+  "menuUseGenerated": {
+    "message": "Nota þetta lykilorð"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Veldu vinnusvæði"
+  },
+  "promptExpired": {
+    "message": "Þessi innskráning bíður ekki lengur eftir að vera vistuð."
+  },
+  "promptNever": {
+    "message": "Aldrei fyrir þetta vefsvæði"
+  },
+  "promptNoUsername": {
+    "message": "Ekkert notandanafn"
+  },
+  "promptNotNow": {
+    "message": "Ekki núna"
+  },
+  "promptSaveTitle": {
+    "message": "Vista innskráningu fyrir $1?"
+  },
+  "promptTitle": {
+    "message": "Vista innskráningu með WeldPass"
+  },
+  "promptUpdate": {
+    "message": "Uppfæra"
+  },
+  "promptUpdateTitle": {
+    "message": "Uppfæra lykilorðið fyrir $1?"
+  },
+  "serverAddressEmpty": {
+    "message": "Sláðu inn vistfang þjónsins þíns."
+  },
+  "serverAddressInsecure": {
+    "message": "Notaðu https-vistfang. Venjulegt http virkar aðeins fyrir localhost."
+  },
+  "serverAddressInvalid": {
+    "message": "Þetta er ekki vistfang þjóns."
+  },
+  "serverChange": {
+    "message": "Nota annan þjón"
+  },
+  "serverGrant": {
+    "message": "Leyfa aðgang"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Þessi þjónn styður ekki enn innskráningu úr vafraviðbót WeldPass. Biddu kerfisstjórann um að stilla OIDC_EXTENSION_CLIENT_ID."
+  },
+  "serverNoPermission": {
+    "message": "WeldPass þarf leyfi þitt til að ná í þennan þjón og innskráningarsíðu hans."
+  },
+  "serverNoWeldPass": {
+    "message": "Þessi þjónn býður ekki upp á WeldPass."
+  },
+  "serverNotWeldSuite": {
+    "message": "Þetta vistfang tilheyrir ekki þjóni fyrir WeldSuite, eða þjónninn keyrir útgáfu sem WeldPass getur ekki notað."
+  },
+  "serverUnreachable": {
+    "message": "Ekki næst í þjóninn. Athugaðu tenginguna og reyndu aftur."
+  },
+  "settingsAccount": {
+    "message": "Aðgangurinn þinn"
+  },
+  "settingsAddSite": {
+    "message": "Bæta við vefsvæði"
+  },
+  "settingsInline": {
+    "message": "Valmyndir í innskráningarreitum"
+  },
+  "settingsInlineMenus": {
+    "message": "Sýna WeldPass í innskráningarreitum"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "Tákn í reitum fyrir innskráningu, nýskráningu og 2FA opnar vistaðar innskráningar þínar fyrir vefsvæðið. Aldrei á vefsvæðunum sem eru talin upp hér."
+  },
+  "settingsManageAccount": {
+    "message": "Stjórna aðganginum þínum"
+  },
+  "settingsNoSites": {
+    "message": "Engin vefsvæði undanskilin."
+  },
+  "settingsRemoveSite": {
+    "message": "Fjarlægja $1"
+  },
+  "settingsSave": {
+    "message": "Bjóða að vista"
+  },
+  "settingsSavePrompts": {
+    "message": "Bjóða að vista og uppfæra innskráningar"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "Eftir að þú skráir þig inn einhvers staðar spyr WeldPass hvort vista eigi innskráninguna. Vefsvæði þar sem þú valdir Aldrei eru talin upp hér."
+  },
+  "settingsServer": {
+    "message": "WeldSuite-þjónn"
+  },
+  "settingsServerBack": {
+    "message": "Nota WeldSuite EU aftur"
+  },
+  "settingsServerConnect": {
+    "message": "Tengja"
+  },
+  "settingsServerCurrent": {
+    "message": "WeldPass notar $1."
+  },
+  "settingsServerDefault": {
+    "message": "(sjálfgefið)"
+  },
+  "settingsServerHelp": {
+    "message": "Fyrir sjálfhýst WeldSuite. WeldPass biður um leyfi til að ná í það og síðan skráir þú þig inn þar."
+  },
+  "settingsServerIssuer": {
+    "message": "Þessi þjónn skráir þig inn á $1. Leyfðu WeldPass að ná í það líka."
+  },
+  "settingsServerOwn": {
+    "message": "Nota eigin þjón"
+  },
+  "settingsSignedInAs": {
+    "message": "Innskráning sem $1 á $2."
+  },
+  "settingsTitle": {
+    "message": "Stillingar"
+  },
+  "settingsWorkspace": {
+    "message": "Vinnusvæði: $1"
+  },
+  "signIn": {
+    "message": "Skrá inn"
+  },
+  "signInFailed": {
+    "message": "Innskráning tókst ekki. Reyndu aftur."
+  },
+  "signInUnreachable": {
+    "message": "Ekki var hægt að opna innskráningarsíðuna. Athugaðu tenginguna og reyndu aftur."
+  },
+  "signOut": {
+    "message": "Skrá út"
+  },
+  "signingIn": {
+    "message": "Skrái inn…"
+  },
+  "workspaceLabel": {
+    "message": "Vinnusvæði"
+  },
+  "sortButton": {
+    "message": "Raða"
+  },
+  "sortClear": {
+    "message": "Hreinsa röðun"
+  },
+  "filterButton": {
+    "message": "Sía"
+  },
+  "filterVault": {
+    "message": "Hvelfing"
+  },
+  "filterTotp": {
+    "message": "2FA-kóði"
+  },
+  "noFilterMatches": {
+    "message": "Engar innskráningar passa við þessar síur."
+  },
+  "sortFieldName": {
+    "message": "Nafn"
+  },
+  "sortFieldUpdated": {
+    "message": "Síðast uppfært"
+  },
+  "sortAscending": {
+    "message": "Hækkandi"
+  },
+  "sortDescending": {
+    "message": "Lækkandi"
+  },
+  "filterIs": {
+    "message": "er"
+  },
+  "filterIsNot": {
+    "message": "er ekki"
+  },
+  "filterSelectCondition": {
+    "message": "Veldu skilyrði"
+  },
+  "filterYes": {
+    "message": "Já"
+  },
+  "filterNo": {
+    "message": "Nei"
+  },
+  "filterRemove": {
+    "message": "Fjarlægja síu"
+  },
+  "filterContains": {
+    "message": "inniheldur"
+  },
+  "filterNotContains": {
+    "message": "inniheldur ekki"
+  },
+  "filterEquals": {
+    "message": "er jafnt og"
+  },
+  "filterGreaterThan": {
+    "message": "stærra en"
+  },
+  "filterLessThan": {
+    "message": "minna en"
+  },
+  "filterBefore": {
+    "message": "before"
+  },
+  "filterAfter": {
+    "message": "eftir"
+  },
+  "filterTypeField": {
+    "message": "Sláðu inn {field}"
+  },
+  "filterSelectField": {
+    "message": "Veldu {field}"
+  },
+  "filterSelectValue": {
+    "message": "Velja gildi"
+  },
+  "filterEnterValue": {
+    "message": "Sláðu inn gildi"
+  },
+  "filterApply": {
+    "message": "Virkja"
+  },
+  "filterNoOptions": {
+    "message": "Engir valkostir tiltækir"
+  },
+  "filterSearch": {
+    "message": "Leita…"
+  },
+  "filterNoResults": {
+    "message": "Engar niðurstöður"
+  },
+  "toolsTitle": {
+    "message": "Verkfæri"
+  },
+  "toolsBack": {
+    "message": "Aftur í verkfæri"
+  },
+  "toolGenerator": {
+    "message": "Lykilorðasmiður"
+  },
+  "toolGeneratorBody": {
+    "message": "Búðu til sterkt lykilorð og fylltu það út."
+  },
+  "toolHealth": {
+    "message": "Heilsa lykilorða"
+  },
+  "toolHealthBody": {
+    "message": "Veik, endurnýtt og gömul lykilorð í öllum hvelfingunum þínum."
+  },
+  "toolBreach": {
+    "message": "Gagnalekaskanni"
+  },
+  "toolBreachBody": {
+    "message": "Athugaðu hvort innskráningarnar þínar hafi komið fram í gagnaleka."
+  },
+  "comingSoon": {
+    "message": "Kemur fljótlega"
+  },
+  "healthChecked": {
+    "message": "Athugað"
+  },
+  "healthHealthy": {
+    "message": "Heilbrigt"
+  },
+  "healthWeak": {
+    "message": "Veik"
+  },
+  "healthReused": {
+    "message": "Endurnotað"
+  },
+  "healthOld": {
+    "message": "Gamalt"
+  },
+  "healthReusedOn_one": {
+    "message": "Endurnýtt í $1 innskráningu"
+  },
+  "healthReusedOn_other": {
+    "message": "Endurnýtt í $1 innskráningum"
+  },
+  "healthAttention": {
+    "message": "Þarfnast athygli"
+  },
+  "healthAllHealthy": {
+    "message": "Öll lykilorð líta vel út."
+  },
+  "healthEmpty": {
+    "message": "Bættu við innskráningum með lykilorði og þær verða athugaðar hér."
+  },
+  "healthFixInWebApp": {
+    "message": "Lagfæra í WeldSuite"
+  },
+  "notificationsTitle": {
+    "message": "Tilkynningar"
+  },
+  "notificationsUnread": {
+    "message": "Tilkynningar, $1 ólesnar"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Merkja allt sem lesið"
+  },
+  "notificationsEmpty": {
+    "message": "Ekkert nýtt að sjá."
+  },
+  "notificationsNew": {
+    "message": "Nýtt"
+  },
+  "justNow": {
+    "message": "Rétt í þessu"
+  },
+  "backToLogins": {
+    "message": "Aftur í innskráningar"
+  },
+  "detailsTab": {
+    "message": "Nánar"
+  },
+  "historyTab": {
+    "message": "Saga"
+  },
+  "openLogin": {
+    "message": "Opna $1"
+  },
+  "detailsUpdated": {
+    "message": "Síðast uppfært"
+  },
+  "detailsPasswordChanged": {
+    "message": "Lykilorði breytt"
+  },
+  "showCode": {
+    "message": "Sýna kóða"
+  },
+  "historyEmpty": {
+    "message": "Engar eldri útgáfur."
+  },
+  "historyCurrent": {
+    "message": "núverandi"
+  },
+  "historyCreated": {
+    "message": "Búið til"
+  },
+  "historyUpdated": {
+    "message": "Uppfærð"
+  },
+  "historyRestored": {
+    "message": "Endurheimt"
+  },
+  "historyDeleted": {
+    "message": "Eytt"
+  },
+  "historyVersion": {
+    "message": "Útgáfa $1"
+  },
+  "workspaceCurrent": {
+    "message": "Vinnusvæði: $1"
+  },
+  "searchClear": {
+    "message": "Hreinsa leit"
+  },
+  "customFieldsHint": {
+    "message": "Sýndu lykilorðið til að sjá sérsniðna reiti þessarar innskráningar."
+  },
+  "copyField": {
+    "message": "Afrita $1"
+  },
+  "fieldCopied": {
+    "message": "$1 afritað."
+  },
+  "showField": {
+    "message": "Sýna $1"
+  },
+  "hideField": {
+    "message": "Fela $1"
+  }
+}

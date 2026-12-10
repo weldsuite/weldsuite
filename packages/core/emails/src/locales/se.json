@@ -1,0 +1,895 @@
+{
+  "layout": {
+    "sentVia": "Sáddejuvvon {product} bokte",
+    "linkFallback": "Dahje raba dán liŋkka:"
+  },
+  "dates": {
+    "allDay": "{date} (miehtá beaivvi)",
+    "months": [
+      "Ođđajagimánnu",
+      "Guovvamánnu",
+      "Njukčamánnu",
+      "Cuoŋománnu",
+      "Mies",
+      "Geassemánnu",
+      "Suoidnemánnu",
+      "Borgemánnu",
+      "Čakčamánnu",
+      "Golggotmánnu",
+      "Skábmamánnu",
+      "Juovlamánnu"
+    ]
+  },
+  "calendar": {
+    "subject": {
+      "invite": "Bovdehus: {title}",
+      "update": "Ođasmahttojuvvon: {title}",
+      "reschedule": "Sirdojuvvon: {title}",
+      "cancel": "Heaittihuvvon: {title}",
+      "removed": "Don leat sihkkojuvvon: {title}",
+      "restored": "Ruovttoluotta: {title}"
+    },
+    "preview": {
+      "invite": "{organizer} bovdii du {title}:ii",
+      "update": "{organizer} ođasmahtii {title}",
+      "reschedule": "{organizer} sirddii {title} ođđa áigái",
+      "cancel": "{organizer} heaittihii {title}",
+      "removed": "{organizer} sihkkui du {title}:s",
+      "restored": "{organizer} bijai {title} ruovttoluotta"
+    },
+    "intro": {
+      "invite": "{organizer} bovdii du dáhpáhussii.",
+      "update": "{organizer} ođasmahtii dáhpáhusa.",
+      "reschedule": "{organizer} sirddii dáhpáhusa ođđa áigái.",
+      "cancel": "{organizer} heaittihii dáhpáhusa.",
+      "removed": "{organizer} sihkkui du dáhpáhusas.",
+      "restored": "{organizer} bijai heaittihuvvon dáhpáhusa ruovttoluotta."
+    },
+    "when": "Goas",
+    "where": "Gos",
+    "joinWeldMeet": "Searvva WeldMeet-čoahkkimii",
+    "joinVideo": "Searvva videočoahkkimii",
+    "viewInCalendar": "Čájet WeldCalendaris",
+    "footer": "Jos it vuordán dán bovdehusa, sáhtát jagehit dán e-poastta."
+  },
+  "meet": {
+    "subject": "{organizer} bovdii du {title}:ii",
+    "intro": "{organizer} bovdii du videočoahkkimii.",
+    "when": "Goas",
+    "join": "Searvva čoahkkimii",
+    "noAccount": "Ii dárbbaš duođaštusa. Liŋka rahpá čoahkkima du bargoleavgabeavddis.",
+    "footer": "Jos it vuordán dán bovdehusa, sáhtát jagehit dán e-poastta."
+  },
+  "booking": {
+    "subject": {
+      "confirmed": "Várren dohkkehuvvon: {page} {date}",
+      "rescheduled": "Várren sirdojuvvon: {page} {date}",
+      "cancelled": "Várren heaittihuvvon: {page} {date}",
+      "guest": "Bovdehus: {page} {date}"
+    },
+    "preview": {
+      "confirmed": "Du čoahkkin {host}:in lea dohkkehuvvon {date}.",
+      "rescheduled": "Du čoahkkin {host}:in lea sirdojuvvon {date}.",
+      "cancelled": "Du čoahkkin {host}:in {date} lea heaittihuvvon.",
+      "guest": "{booker} lasihii du čoahkkimii {host}:in {date}."
+    },
+    "kicker": {
+      "confirmed": "Várren dohkkehuvvon",
+      "rescheduled": "Várren sirdojuvvon",
+      "cancelled": "Várren heaittihuvvon",
+      "guest": "Don leat bovdejuvvon"
+    },
+    "intro": {
+      "confirmed": "Bures {name}, du čoahkkin {host}:in lea dohkkehuvvon. Bovdehus lea mielddusin, nu sáhtát lasihit dan du kaleandarii.",
+      "rescheduled": "Bures {name}, du čoahkkin {host}:in lea sirdojuvvon ođđa áigái. Ođasmahttojuvvon bovdehus lea mielddusin.",
+      "cancelled": "Bures {name}, du čoahkkin {host}:in lea heaittihuvvon.",
+      "guest": "{booker} lasihii du guossin čoahkkimii {host}:in. Bovdehus lea mielddusin."
+    },
+    "host": "Hoastta",
+    "date": "Dáhta",
+    "time": "Áigi",
+    "location": "Sadji",
+    "phone": "Telefovdna",
+    "videoCall": "Videočuojahus",
+    "joinVideoCall": "Searva videočuojahussii",
+    "messageFrom": "Mearkkašupmi {host}:s",
+    "manage": {
+      "withLinks": "Dárbbat rievdadit juoga? Don sáhtát {reschedule} dahje {cancel} dán várrema, dahje vástit dán e-poastii olahit {host}.",
+      "withoutLinks": "Dárbbat rievdadit juoga? Vástte dán e-poastii olahit {host}.",
+      "cancelled": "Lei dát meattáhus, dahje háliidat várret ođđasit? Vástte dán e-poastii olahit {host}.",
+      "guest": "Jearaldagat? Vástte dán e-poastii olahit {host}.",
+      "reschedule": "sirdit ođđa áigái",
+      "cancel": "heaitit"
+    }
+  },
+  "workspaceInvite": {
+    "subject": "{inviter} bovdii du {workspace}:ii WeldSuite:s",
+    "preview": "Searvva {workspace}:ii WeldSuite:s.",
+    "intro": "{inviter} bovddii du searvat",
+    "body": "Don leat bovdejuvvon {workspace}:ii WeldSuite:s {role}:in. Dohkket bovdehusa álgit.",
+    "accept": "Dohkket bovdehusa",
+    "footer": "Dát bovdehus lea sáddejuvvon {email}:ii. Jos it vuordán dan, sáhtát jagehit dán e-poastta."
+  },
+  "notifications": {
+    "open": "Raba WeldSuite:s",
+    "footer": "Don oaččut dán go e-poastadieđáhusat leat johtui.",
+    "manage": "Dieđáhusheivehusat"
+  },
+  "task": {
+    "subject": "{assigner} mearridii dutnje: {title}",
+    "intro": "{assigner} mearridii dutnje barggu.",
+    "project": "Prošeakta",
+    "priority": "Vuoruheapmi",
+    "due": "Áigemearri",
+    "view": "Čájet barggu",
+    "priorities": {
+      "low": "Vuolit",
+      "medium": "Gaskkalas",
+      "high": "Alla",
+      "urgent": "Hoahpus"
+    }
+  },
+  "digest": {
+    "subject": {
+      "overdue": "Du barggut: {count} maŋiduvvon",
+      "upcoming": "Du barggut odne: {count}"
+    },
+    "preview": "{overdue} maŋiduvvon, {today} áigemearri odne, {week} áigemearri dán vahkus.",
+    "kicker": "Beaivválaš čoahkkáigeassu · {date}",
+    "heading": "Du barggut",
+    "intro": "Bures {name}, dás lea mii du ovddas lea.",
+    "overdue": "Maŋiduvvon",
+    "today": "Áigemearri odne",
+    "week": "Áigemearri dán vahkus",
+    "personal": "Persovnnalaš",
+    "viewAll": "Čájet buot barggut",
+    "footer": "Don oaččut dán {workspace}:a lahttun.",
+    "manage": "Čoahkkáigeasu heivehusat"
+  },
+  "deskReport": {
+    "subject": "WeldDesk-raporta: {report} ({period})",
+    "preview": "{report}, {period}.",
+    "kicker": "WeldDesk-raporta · {period}",
+    "overview": "Oppalašgeahčastat",
+    "introOverview": "Got joavku lihkostuvai dán áigodagas, ovddit áigodaga vuostá.",
+    "introSaved": "Dán raporta ođđaseamos loguid.",
+    "kpi": {
+      "created": "Ođđa doarjjaáššit",
+      "resolved": "Čoavdon",
+      "firstResponseMedian": "Vuosttaš vástádus (gaskaárvu)",
+      "resolutionMedian": "Čoavddus (gaskaárvu)",
+      "slaCompliance": "SLA-ollašuhttin",
+      "csat": "CSAT"
+    },
+    "periodRange": "{start}–{end}",
+    "noValue": "Ii dieđuid",
+    "noChange": "ii rievdan",
+    "newValue": "ođđa",
+    "points": "čuokkis",
+    "units": {
+      "second": "s",
+      "minute": "m",
+      "hour": "d",
+      "day": "b"
+    },
+    "backlog": "Ovddasteaddji dál",
+    "backlogOpen": "Raba",
+    "backlogUnassigned": "Ii ovddasvástideaddji",
+    "backlogWaiting": "Vurdá joavkku",
+    "agents": "Buoremus ageanttat",
+    "agentResolved": "{count} čoavddastuvvon",
+    "csatShort": "CSAT",
+    "noData": "{title}: ii dieđuid.",
+    "open": "Raba raporta",
+    "csvAttached": "Loguid lea mielddusin CSV-fiillan.",
+    "footer": "{name} plánii dán raporta (\"{schedule}\") WeldDeskas. Heaitit dan jorgalemiin plána badjel Raporttat vuolde.",
+    "footerNoName": "Dát raporta sáddejuvvo plána \"{schedule}\" bokte WeldDeskas. Heaitit dan jorgalemiin plána badjel Raporttat vuolde."
+  },
+  "portal": {
+    "subject": {
+      "code": "Du {portal}-sisačálihankoda: {code}",
+      "link": "Čálit sisa {portal}:ii"
+    },
+    "preview": "Du sisačálihankoda lea {code}.",
+    "kickerCode": "Du sisačálihankoda",
+    "kickerLink": "Čálit sisa",
+    "useLink": "Dahje čále dán koda:",
+    "useCode": "Čále dán koda čálit sisa:",
+    "signIn": "Čálit sisa",
+    "expiresCode": "Koda nogai {minutes} minuhta siste.",
+    "expiresLink": "Liŋka ja koda nohkket {minutes} minuhta siste.",
+    "footer": "Jos it geahččalan čálit sisa, sáhtát jagehit dán e-poastta."
+  },
+  "auth": {
+    "verifyEmail": {
+      "subject": "Duođašte du e-poastačujuhusa WeldSuite:i",
+      "preview": "Du duođaštankoda lea {code}.",
+      "kicker": "Duođašte du e-poastačujuhusa",
+      "heading": "Bures boahtin WeldSuite:i",
+      "body": "Duođašte dán čujuhusa gárvvistit du dili heivehemiid.",
+      "confirm": "Duođašte e-poastačujuhusa",
+      "useCode": "Dahje čále dán koda sisačálihanláhppas:",
+      "expires": "Liŋka ja koda nohkket {minutes} minuhta siste.",
+      "footer": "Jos it ráhkadan WeldSuite-dili, sáhtát jagehit dán e-poastta."
+    },
+    "signInCode": {
+      "subject": "Du WeldSuite-sisačálihankoda: {code}",
+      "preview": "Du sisačálihankoda lea {code}.",
+      "kicker": "Du sisačálihankoda",
+      "heading": "Čálit sisa WeldSuitei",
+      "body": "Čále dán koda gárvvistit sisačálihemiid:",
+      "expires": "Koda nogai {minutes} minuhta siste.",
+      "footer": "Jos it geahččalan čálit sisa, soaitá muhtun dovdat du beassansáni. Rievdat dan nu jođánit go sáhtát."
+    },
+    "passwordReset": {
+      "subject": "Bija ođđasit du WeldSuite-beassansáni",
+      "preview": "Vállje ođđa beassansáni {email}:ii.",
+      "kicker": "Beassansáni ođđasitbidjan",
+      "heading": "Vállje ođđa beassansáni",
+      "body": "Mii ožžo bivdima bidjat ođđasit beassansáni {email}:ii.",
+      "reset": "Bija ođđasit beassansáni",
+      "useCode": "Dahje čále dán koda ođđasitbidjanláhppas:",
+      "expires": "Liŋka ja koda nohkket {minutes} minuhta siste.",
+      "footer": "Jos it bivdán dán, sáhtát jagehit dán e-poastta. Du beassansátni báhcá nugo lea."
+    }
+  },
+  "statusReport": {
+    "subject": "Dilleraporta: {project}, {period} ({status})",
+    "preview": "{project}: {status}. Dilleraporta {period}:ii.",
+    "kicker": "Dilleraporta · {period}",
+    "intro": "Bures {name}, dás lea ođđaseamos dilleraporta.",
+    "introNoName": "Dás lea ođđaseamos dilleraporta.",
+    "statusLabel": "Oppalaš dilli",
+    "status": {
+      "green": "Plána mielde",
+      "amber": "Várra",
+      "red": "Plána olggobealde"
+    },
+    "publishedBy": "Almmuhan {name}.",
+    "view": "Geahča ollis raporta",
+    "footer": "Don oaččut dán go čuovut {project}."
+  },
+  "portalInvite": {
+    "subject": "Don leat bovdejuvvon čuovvut {project}",
+    "preview": "{inviter} bovdii du čuovvut {project}.",
+    "previewNoInviter": "Don leat bovdejuvvon čuovvut {project}.",
+    "kicker": "{inviter} bovdii du čuovvut prošeavtta",
+    "kickerNoInviter": "Don leat bovdejuvvon čuovvut prošeavtta",
+    "greeting": "Bures {name},",
+    "greetingNoName": "Bures,",
+    "body": "{workspace} prošeaktaportálas sáhtát čuovvut dán prošeavtta ovdáneami, lohkat dilleraporttaid ja dohkkehit maid dárbbaša du mearrádusa.",
+    "signIn": "Don it dárbbaš beassansáni. Raba portála ja čále dán e-poastačujuhusa: mii sáddet dutnje oktageardán koda sisačálihit.",
+    "open": "Raba prošeaktaportála",
+    "footer": "Dát bovdehus lea sáddejuvvon {workspace} ovddas. Jos it vuordán dan, sáhtát jagehit dán e-poastta."
+  },
+  "hrPayslip": {
+    "subject": "Du bálkágirji {employer}:s lea gárvvis",
+    "preview": "Ođđa bálkágirji {employer}:s lea gárvvis lohkat.",
+    "kicker": "Bálkágirji",
+    "heading": "Du bálkágirji lea gárvvis",
+    "greeting": "Bures {name},",
+    "greetingNoName": "Bures,",
+    "body": "Du bálkágirji {employer}:s máksima {date} várás lea gárvvis. Don sáhtát lohkat ja viežžat dan My HR:s.",
+    "open": "Raba mu bálkágirjji",
+    "privacy": "Du suddjemis dihte bálkádieđut eai goassige sáddejuvvo e-poastta bokte."
+  },
+  "hrBank": {
+    "subject": "Du báŋkodieđut bálkárehkenastima várás leat rievdan",
+    "preview": "Rehket masa du bálká máksojuvvo lea rievdan.",
+    "kicker": "Bálkárehkenastin",
+    "heading": "Du báŋkodieđut leat rievdan",
+    "greeting": "Bures {name},",
+    "greetingNoName": "Bures,",
+    "byYou": "Don rievdadit báŋkodieđuid maidda {employer} máksá du bálkká, {when}.",
+    "byHr": "Báŋkodieđut maidda {employer} máksá du bálkká rievdaduvvojedje HR:s, {when}.",
+    "notYou": "Jos it vuordán dán, muital HR:ii dalán, ovdal boahtte bálkámáksima.",
+    "privacy": "Du suddjemis dihte rehketnummir ii goassige sáddejuvvo e-poastta bokte."
+  },
+  "billingDunning": {
+    "kicker": "Fakturen",
+    "workspace": "Bargosadji",
+    "plan": "Plána",
+    "amount": "Máksimis",
+    "endsOn": "Plána nohká",
+    "renewsOn": "Ođasmahttojuvvo",
+    "failed": {
+      "subject": "Máksin mannjánii \"{workspace}\" várás",
+      "preview": "Mákse {amount} ovdal {date} doallat {plan}.",
+      "heading": "Du máksin ii manná čađa",
+      "body": "Eat sáhttán váldit {amount} {plan}-plána {workspace} várás. Du plána doaibmá gitta {date}. Mákse dan rádjái doallat dan.",
+      "note": "Máksin maiddái vurkká máksinvuogi boahtte ođasmahttimiid várás. Don oaččut dán e-poastta go hálddašat bargosaji fakturema.",
+      "button": "Mákse dál"
+    },
+    "reminder": {
+      "subject": "Muittuhus: máksin lea rabas \"{workspace}\" várás",
+      "preview": "Mákse {amount} ovdal {date} doallat {plan}.",
+      "heading": "Du máksin lea ain rabas",
+      "body": "{workspace} {plan}-plánas lea ain {amount} rabas. Jos dat ii máksojuvvo ovdal {date}, bargosadji sirdojuvvo Free-plánii.",
+      "note": "Don oaččut dán e-poastta go hálddašat bargosaji fakturema.",
+      "button": "Mákse dál"
+    },
+    "ended": {
+      "subject": "\"{workspace}\" lea dál Free-plánas",
+      "preview": "{plan}-plána nogai go máksin báhtai rabasin.",
+      "heading": "Du plána nogai",
+      "body": "Máksin {amount} {workspace} {plan}-plána várás báhtai rabasin, nuba bargosadji sirdojuvvui Free-plánii. Du dieđut vurkejuvvojit. Vállje plána ođđasit oažžut ruovttoluotta du sajiid ja doaimmaid.",
+      "note": "Don oaččut dán e-poastta go hálddašat bargosaji fakturema.",
+      "button": "Vállje plána"
+    },
+    "upcoming": {
+      "subject": "Lasit máksinvuogi \"{workspace}\" várás ovdal {date}",
+      "preview": "Lasit máksinvuogi ovdal {date} doallat {plan}.",
+      "heading": "Lasit máksinvuogi ovdal {date}",
+      "body": "{workspace} {plan}-plána ođasmahttojuvvo {date}, muhto ii leat máksinvuohki vurkejuvvon masa váldit máksima. Lasit máksinvuogi ovdal {date} doallat {plan}.",
+      "note": "Jos ođasmahttima ii sáhte váldit, du plána doaibmá oanehis ráfáiduhttináiggi, ja dasto sirdojuvvo Free-plánii. Don oaččut dán e-poastta go hálddašat bargosaji fakturema.",
+      "button": "Lasit máksinvuogi"
+    },
+    "failedNoMethod": {
+      "subject": "Lasit máksinvuogi \"{workspace}\" várás",
+      "preview": "Lasit máksinvuogi ovdal {date} doallat {plan}.",
+      "heading": "Du plána dárbbaša máksinvuogi",
+      "body": "{workspace} {plan}-plána ođasmahttojuvvui, muhto ii leat máksinvuohki vurkejuvvon masa váldit {amount}. Du plána doaibmá gitta {date}. Lasit máksinvuogi ovdal dan doallat plána.",
+      "note": "Rabas meari máksin vurkká du máksinvuogi boahtte ođasmahttimiid várás. Don oaččut dán e-poastta go hálddašat bargosaji fakturema.",
+      "button": "Mákse ja lasit máksinvuogi"
+    },
+    "reminderNoMethod": {
+      "subject": "Muittuhus: \"{workspace}\" dárbbaša ain máksinvuogi",
+      "preview": "Lasit máksinvuogi ovdal {date} doallat {plan}.",
+      "heading": "Du plána dárbbaša ain máksinvuogi",
+      "body": "{workspace} {plan}-plánas lea ain {amount} rabas go ii leat máksinvuohki vurkejuvvon. Jos dat ii máksojuvvo ovdal {date}, bargosadji sirdojuvvo Free-plánii.",
+      "note": "Rabas meari máksin vurkká du máksinvuogi boahtte ođasmahttimiid várás. Don oaččut dán e-poastta go hálddašat bargosaji fakturema.",
+      "button": "Mákse ja lasit máksinvuogi"
+    }
+  },
+  "billingWallet": {
+    "kicker": "Gredihtat",
+    "workspace": "Bargosadji",
+    "renewsOn": "Plána gredihtat ođasmahttojuvvojit",
+    "credits": "Gredihtat",
+    "numbersRenewOn": "Telefovdnanummirat ođasmahttojuvvojit",
+    "numbersCredits": "Gredihtat dárbbašuvvojit",
+    "empty": {
+      "subject": "\"{workspace}\" eai leat šat gredihtat",
+      "preview": "Geavaheapmi mii máksá gredihtaid heaitá gitta don oasttát eanet.",
+      "heading": "Eai gredihtat",
+      "body": "{workspace} lea geavahan buot gredihtaideaset. AI, čuojahusat ja eará geavaheapmi mii máksá gredihtaid heaitá gitta don oasttát eanet.",
+      "note": "Automáhtalaš ollašuhttin sáhttá oastit gredihtaid dutnje go saldo vuolgá vuollin. Don oaččut dán e-poastta go hálddašat bargosaji fakturema.",
+      "button": "Oasti gredihtaid"
+    },
+    "planUsed": {
+      "subject": "{workspace} plána gredihtat leat geavahuvvon",
+      "preview": "Geavaheapmi boahtá dál oastojuvvon gredihtain gitta {date}.",
+      "heading": "Du plána gredihtat leat geavahuvvon",
+      "body": "{workspace} lea geavahan buot gredihtaid maid plána sisttisdoallá dán áigodahkii. Gitta dat ođasmahttojuvvojit {date}, geavaheapmi boahtá gredihtain maid don leat oastán.",
+      "note": "Go maiddái oastojuvvon gredihtat nohket, geavaheapmi mii máksá gredihtaid heaitá. Don oaččut dán e-poastta go hálddašat bargosaji fakturema.",
+      "button": "Geahča gredihtaid"
+    },
+    "autoTopUpFailed": {
+      "subject": "Automáhtalaš ollašuhttin mannjánii \"{workspace}\" várás",
+      "preview": "Automáhtalaš ollašuhttin lea jávkkaduvvon gitta don bidjat dan ođđasit johtui.",
+      "heading": "Automáhtalaš ollašuhttin mannjánii",
+      "body": "Eat sáhttán váldit {credits} gredihta automáhtalaš ollašuhttima {workspace} máksinvuogis, nuba automáhtalaš ollašuhttin lea dál jávkkaduvvon.",
+      "note": "Dárkkis máksinvuogi fakturensiiddus, de bija automáhtalaš ollašuhttima ođđasit johtui. Don oaččut dán e-poastta go hálddašat bargosaji fakturema.",
+      "button": "Raba fakturema"
+    },
+    "numbersRenewal": {
+      "subject": "Lasit gredihtaid doallat \"{workspace}\" telefovdnanummiriid",
+      "preview": "Du telefovdnanummirat ođasmahttojuvvojit {date} ja dárbbašit {credits} gredihta.",
+      "heading": "Du telefovdnanummirat dárbbašit gredihtaid ođasmahttimii",
+      "body": "{workspace} telefovdnanummirat ođasmahttojuvvojit {date} oktiibuot {credits} gredihtain, ja gredihtat maid leat oastán eai doarvái. Nummir mii ii sáhte ođasmahttojuvvot bisánahttojuvvo: dat ii váldde ii ge dahke čuojahusaid gitta gredihtat leat dás.",
+      "note": "Lasit gredihtaid ovdal {date} doallat du nummiriid doaibmamin. Don oaččut dán e-poastta go hálddašat bargosaji fakturema.",
+      "button": "Oasti gredihtaid"
+    }
+  },
+  "billingUsage": {
+    "kicker": "Geavaheapmi",
+    "workspace": "Bargosadji",
+    "used": "Geavahuvvon dán mánus",
+    "usedOf": "{used} {allowance}:s {meter}",
+    "resetsOn": "Rádji álgá ođđasit",
+    "note": "Don oaččut dán e-poastta go hálddašat bargosaji fakturema.",
+    "button": "Geahča geavaheami",
+    "meters": {
+      "emails": "e-poasttat",
+      "campaign_emails": "kampánnjae-poasttat",
+      "sign_requests": "vuolláičállinohcamat",
+      "workflow_runs": "bargoproseassaváldimat",
+      "form_responses": "skovvivástádusat"
+    },
+    "near": {
+      "subject": "\"{workspace}\" lea geavahan 80 % iežas {meter}:s dán mánus",
+      "preview": "{used} {allowance}:s {meter} geavahuvvon dán mánus.",
+      "heading": "Mánnolaš rádji lea measta geavahuvvon",
+      "spends": "{workspace} lea geavahan {used} {allowance}:s {meter} maid plána sisttisdoallá dán mánus. Rádji maŋŋá eanet geavaheapmi máksá gredihtaid gitta rádji álgá ođđasit {date}.",
+      "stops": "{workspace} lea geavahan {used} {allowance}:s {meter} maid plána sisttisdoallá dán mánus. Go rádji lea geavahuvvon, dát geavaheapmi heaitá gitta rádji álgá ođđasit {date}, juos it bajiduva plána."
+    },
+    "full": {
+      "subject": "\"{workspace}\" lea geavahan buot iežas {meter} dán mánus",
+      "preview": "Buot {allowance} {meter} dán mánus leat geavahuvvon.",
+      "heading": "Mánnolaš rádji geavahuvvon",
+      "spends": "{workspace} lea geavahan buot {allowance} {meter} maid plána sisttisdoallá dán mánus. Gitta rádji álgá ođđasit {date}, eanet geavaheapmi máksá gredihtaid, ja dat heaitá go gredihtat nohket.",
+      "stops": "{workspace} lea geavahan buot {allowance} {meter} maid plána sisttisdoallá dán mánus, nuba dát geavaheapmi heaitá gitta rádji álgá ođđasit {date}. Bajit plána joatkit ovdal dan."
+    }
+  },
+  "billingInvoice": {
+    "subject": "Du WeldSuite-fakturá {number} \"{workspace}\" várás",
+    "preview": "Fakturá {number} lea máksojuvvon: {amount}",
+    "kicker": "Fakturen",
+    "heading": "Fakturá {number}",
+    "body": "Giitu máksimis. {workspace} fakturá lea gárvvis ja juo máksojuvvon, nuba ii leat maidege eanet máksit.",
+    "workspace": "Bargosadji",
+    "number": "Fakturanummir",
+    "date": "Fakturabeaivi",
+    "amount": "Oktiibuot",
+    "amountInclVat": "Oppalaš moms mielde",
+    "vat": "Moms",
+    "vatCharged": "{amount} ({rate}%)",
+    "vatReverse": "Reverse charge",
+    "vatOutside": "Ii, olggobealde EU",
+    "reverseNote": "Moms lea reverse-charge: don rehkenastát dan iežat moms-čilgehusas (EU moms-direktiivva artihkal 196).",
+    "note": "Raba dahje deaddil fakturá Historjá vuolde Heivehusat › Fakturen. Don oaččut dán e-poastta go hálddašat bargosaji fakturema.",
+    "button": "Raba fakturema"
+  },
+  "aiProvider": {
+    "subject": "{provider} lea biddjojuvvon johtui AI várás \"{workspace}\":s",
+    "preview": "{provider} gieddá dieđuid olggobealde EU.",
+    "kicker": "AI-heivehusat",
+    "heading": "{provider} lea biddjojuvvon johtui AI várás",
+    "greeting": "Bures {name},",
+    "greetingNoName": "Bures,",
+    "body": "{who} bijai {provider} AI-fálaldahkan {workspace} várás. Doaimmat mat leat heivehuvvon geavahit dan sádde sisdoalu {provider}:ii, mii gieddá dan olggobealde EU.",
+    "provider": "Fálaldahkki",
+    "region": "Guovlu",
+    "outsideEu": "Olggobealde EU",
+    "keySource": "Máksojuvvo",
+    "keyWeldsuite": "WeldSuite-dilli, máksojuvvo AI-gredihtan",
+    "keyOwn": "Bargosaji iežas čoavdda",
+    "enabledBy": "Biddjojuvvon johtui",
+    "note": "Don oaččut dán e-poastta go leat bargosaji eaiggát. Don sáhtát bidjat fálaldahkki eret AI-heivehusain.",
+    "open": "Raba AI-heivehusaid"
+  },
+  "deletion": {
+    "scheduled": {
+      "subject": "Du WeldSuite-bargosadji \"{workspace}\" lea plánejuvvon sihkkui",
+      "preview": "{workspace} sihkkojuvvo {date}.",
+      "kicker": "Bargosadji gaskkalduhttojuvvon",
+      "body": "{workspace} lea gaskkalduhttojuvvon ja sihkkojuvvo bissovaččat {date}. Beassan lea gildojuvvon go dat lea gaskkalduhttojuvvon.",
+      "contact": "Jos jáhkát ahte dát lea meattáhus, váldde oktavuođa WeldSuite-doarjagiin ovdal dan beaivvi. Dan maŋŋá bargosadji ja buot su dieđut sihkkojuvvojit bissovaččat.",
+      "reason": "Sivva"
+    },
+    "cancelled": {
+      "subject": "Du WeldSuite-bargosadji \"{workspace}\" lea doaibmi ođđasit",
+      "preview": "{workspace} sihkkuma lea heaittihuvvon.",
+      "kicker": "Sihkkun heaittihuvvon",
+      "body": "{workspace} plánejuvvon sihkkun lea heaittihuvvon. Bargosadji lea doaibmi ođđasit."
+    }
+  },
+  "enterprise": {
+    "subject": "Fitnodatjearaldat: {company} ({size})",
+    "kicker": "Ođđa fitnodatjearaldat",
+    "replyHint": "Vástit dán e-poastii vástidit {contact}:ii njuolgga.",
+    "teamSize": "Joavkku stuorrodat",
+    "contact": "Oktavuohta",
+    "email": "E-poasta",
+    "useCase": "Geavahusdilálašvuohta",
+    "source": "Gáldu",
+    "workspace": "Bargosadji",
+    "org": "Clerk org",
+    "user": "Clerk user",
+    "plan": "Dálá plána"
+  },
+  "appAccess": {
+    "subject": "Beassanohcan: {app} {workspace} várás",
+    "preview": "{company} bivddii beassama {app}:ii.",
+    "kicker": "Ođđa beassanohcan {app}:ii",
+    "workspace": "Bargosadji",
+    "workspaceId": "Bargosaji ID",
+    "company": "Fitnodat",
+    "website": "Neahttabáiki",
+    "contact": "Oktavuohta",
+    "email": "E-poasta",
+    "countries": "Riikkat",
+    "consent": "Ráhkkanusnjuolggadusat",
+    "consentValue": "{countries}: ovddit ráhkkanus guoská maiddái fitnodatčujuhusaide",
+    "volume": "Sáddemat beaivvis",
+    "listSource": "Listtu gáldu",
+    "listSourceDetails": "Listtu dieđut",
+    "terms": "Eavttuid veršuvdna",
+    "useCase": "Geavahusdilálašvuohta",
+    "review": "Árvvoštala ohcama",
+    "listSources": {
+      "own_customers": "Iežas kunddat",
+      "own_research": "Iežas dutkan",
+      "bought_list": "Oastojuvvon listu",
+      "other": "Eará"
+    }
+  },
+  "outboundAlert": {
+    "subject": "[{severity}] Olggosmannan poasta: {trigger} {workspace}:s",
+    "preview": "{summary}",
+    "kicker": "Olggosmannan poastta várrejupmi",
+    "workspace": "Bargosadji",
+    "workspaceId": "Bargosaji ID",
+    "trigger": "Sivva",
+    "severity": "Duođalašvuohta",
+    "riskScore": "Riskačuokkis",
+    "state": "Sáddenstáhtus",
+    "verdict": "AI-mearrádus",
+    "templateSubject": "Málle fáddá",
+    "recipients": "Vuosttaš oktavuođa vuostáiváldit odne",
+    "sources": "Sáddejuvvon bokte",
+    "domains": "Vuostáiváldiid domeanat",
+    "review": "Raba hálddašanbeavddis",
+    "triggers": {
+      "cold_outreach_template": "Gálma-oktavuođamálle",
+      "phishing": "Phishing dahje skeabma",
+      "bounce_rate": "Alla bounce-mearri",
+      "complaints": "Spam-váidagat",
+      "risk_score": "Alla riskačuokkis",
+      "platform_budget": "Platformma sáddenbušeahtta",
+      "staff_review": "Bargeovddasteaddji árvvoštallan"
+    },
+    "severities": {
+      "info": "Dieđu",
+      "warning": "Várrehus",
+      "urgent": "Hoahpus"
+    }
+  },
+  "reachApproved": {
+    "subject": "WeldReach lea gárvvis {workspace} várás",
+    "preview": "Du beassan WeldReach:ii lea dohkkehuvvon.",
+    "kicker": "Beassan dohkkehuvvon",
+    "heading": "WeldReach lea gárvvis",
+    "greeting": "Bures {name},",
+    "greetingNoName": "Bures,",
+    "body": "Mii dohkkeheimmet {workspace} WeldReach:ii. Raba dan lasihit du sáddejeaddji dieđuid, máksinvuogi poastaboksaid várás ja du vuosttaš domeana.",
+    "limits": "Álgit don sáhtát čatnat gitta {domains} domeana ja {mailboxes} poastaboksa, ja sáddet gitta {sends} e-poastta beaivvis. Jearrat midjiin jos dárbbat eanet.",
+    "open": "Raba WeldReach",
+    "terms": "Sáddema vuolde báhcá eavttuid maid don dohkkehit: dušše fitnodatčujuhusat, du identitehta ja heaitinvejolašvuohta juohke e-poastta siste, ja heaitimat gudnejahttojuvvojit bissovaččat. WeldSuite sáhttá bisánahttit sáddema jos váidagat dahje bounce-mearit šaddet alladin."
+  },
+  "reachRejected": {
+    "subject": "Du WeldReach-beassanohcan {workspace} várás",
+    "preview": "Mii eat sáhttán dohkkehit du WeldReach-beassanohcama.",
+    "kicker": "Beassanohcan",
+    "heading": "Mii eat sáhttán dohkkehit du ohcama",
+    "greeting": "Bures {name},",
+    "greetingNoName": "Bures,",
+    "body": "Mii árvvoštalaimet {workspace} WeldReach-beassanohcama ja eat sáhttán dohkkehit dan dál.",
+    "reason": "Sivva",
+    "again": "Jos du dilli rievdá, sáhtát ohcat beassama ođđasit app-gávpegottis. Jearaldagaid várás váldde oktavuođa WeldSuite-doarjagiin.",
+    "open": "Raba app-gávpegotti"
+  },
+  "sign": {
+    "request": {
+      "subject": "{sender} sáddii dutnje \"{title}\" vuolláičállit",
+      "preview": "Árvvoštala ja vuolláičále \"{title}\".",
+      "kicker": "{sender} sáddii dutnje dokumeanta vuolláičállit",
+      "messageFrom": "Reive {sender}:s",
+      "button": "Árvvoštala ja vuolláičále",
+      "expires": "Vuolláičále ovdal {date}. Dan maŋŋá liŋka heaitá doaibmamis.",
+      "footer": "Liŋka dán e-poasttas lea persovnnalaš. Ale sádde dan viidáseappot: juohke gii das lea sáhttá rahpat ja vuolláičállit dokumeantta du namas.",
+      "reminderSubject": "Muittuhus: {sender} vurdá ahte don vuolláičállet \"{title}\"",
+      "reminderPreview": "Muittuhus árvvoštallat ja vuolláičállit \"{title}\".",
+      "reminderKicker": "Muittuhus: {sender} vurdá du vuolláičállosa"
+    },
+    "code": {
+      "subject": "Du koda rahpat \"{title}\": {code}",
+      "preview": "Du koda lea {code}.",
+      "kicker": "Du koda rahpat dokumeantta",
+      "body": "Čále dán koda vuolláičállinsiidui:",
+      "expires": "Koda nogai {minutes} minuhta siste.",
+      "footer": "Jos it rahpan vuolláičállinliŋkka juste dál, sáhtát jagehit dán e-poastta."
+    },
+    "completed": {
+      "subject": "\"{title}\" lea vuolláičállojuvvon",
+      "preview": "Buohkat leat vuolláičállan \"{title}\".",
+      "kicker": "Buohkat leat vuolláičállan",
+      "attached": "Vuolláičállojuvvon dokumeanta lea mielddusin, ja das lea gárvvistanduođaštus mii čájeha gii vuolláičáli ja goas.",
+      "download": "Viečča vuolláičállojuvvon dokumeantta gárvvistanduođaštusain:",
+      "button": "Viečča vuolláičállojuvvon PDF",
+      "open": "Raba ohcama",
+      "signers": "Vuolláičállen",
+      "footer": "Doalat dán e-poastta dahje PDF du kopiján vuolláičállojuvvon dokumeantta."
+    },
+    "declined": {
+      "subject": "{name} hilggui vuolláičállit \"{title}\"",
+      "preview": "{name} hilggui vuolláičállit.",
+      "kicker": "{name} hilggui vuolláičállit",
+      "reason": "Sin siva",
+      "body": "Ohcan lea giddejuvvon; ii oktage eará sáhte vuolláičállit dan. Don sáhtát sáddet ođđa ohcama go leat čoavdán dan.",
+      "open": "Raba ohcama"
+    },
+    "voided": {
+      "subject": "\"{title}\" lea heaittihuvvon",
+      "preview": "{sender} heaittihii dán vuolláičállinohcama.",
+      "kicker": "{sender} heaittihii dán vuolláičállinohcama",
+      "reason": "Sin siva",
+      "body": "Don it dárbbaš šat vuolláičállit dan, ja vuolláičállinliŋkka lea heaitán doaibmamis."
+    },
+    "expired": {
+      "subject": "\"{title}\" nogai ovdal go buohkat vuolláičalle",
+      "preview": "Eai buohkat vuolláičallan \"{title}\" áiggis.",
+      "kicker": "Du vuolláičállinohcan nogai",
+      "body": "Eai buohkat vuolláičallan ovdal nohkanbeaivvi, nuba ohcan lea giddejuvvon ja su liŋkkat leat heaitán doaibmamis. Sádde ođđa ohcama jos ain dárbbat vuolláičállosiid.",
+      "unsigned": "Ii vuolláičállon",
+      "open": "Raba ohcama"
+    }
+  },
+  "forms": {
+    "code": {
+      "subject": "Du koda rahpat \"{title}\": {code}",
+      "preview": "Du koda lea {code}.",
+      "kicker": "Du koda rahpat skovvi",
+      "body": "Čále dán koda skovviin:",
+      "expires": "Koda nogai {minutes} minuhta siste.",
+      "footer": "Jos it bivdán dán koda, sáhtát jagehit dán e-poastta."
+    },
+    "invite": {
+      "subject": "{sender} bovdii du deavdit \"{title}\"",
+      "preview": "{title}: du persovnnalaš liŋka lea siskkobealde.",
+      "kicker": "{sender} bovdii du deavdit skovvi",
+      "reminderSubject": "Muittuhus: \"{title}\"",
+      "reminderPreview": "Don it leat vel deavdán \"{title}\".",
+      "reminderKicker": "Muittuhus {sender}:s: it leat vel vástidan",
+      "messageFrom": "Reive {sender}:s",
+      "button": "Raba skovvi",
+      "closes": "Skovvi giddejuvvo {date}.",
+      "footer": "Dát liŋka lea persovnnalaš. Ale sádde dan viidáseappot."
+    },
+    "receipt": {
+      "subject": "Du vástádusat \"{title}\":ii",
+      "preview": "Kopia das maid don sáddet \"{title}\":s.",
+      "kicker": "Giitu du vástádusas",
+      "body": "Dás lea kopia du vástádusain.",
+      "reference": "Vástádus #{number}",
+      "footer": "Don oaččut dán kopia go dárkkistit dán čujuhusa skovvis."
+    },
+    "response": {
+      "subject": "Ođđa vástádus \"{title}\":ii",
+      "preview": "Muhtun vástidii \"{title}\".",
+      "kicker": "Ođđa vástádus",
+      "kickerFrom": "Ođđa vástádus {respondent}:s",
+      "linkOnly": "Dán skovvis leat priváhta gieddát, nuba vástádusat eai leat dán e-poasttas. Raba vástádusa lohkat daid.",
+      "button": "Raba vástádusa",
+      "footer": "Don oaččut dán go čuovut dán skovvi. Rievdat dan skovvi dieđáhusheivehusain."
+    },
+    "digest": {
+      "subject": "{count} ođđa vástádusa \"{title}\":ii",
+      "preview": "{count} ođđa vástádusa \"{title}\":ii maŋemus čoahkkáigeasu rájes.",
+      "kicker": "Beaivválaš čoahkkáigeassu",
+      "intro": "{count} ođđa vástádusa lea boahtán maŋemus čoahkkáigeasu rájes.",
+      "latest": "Ođđaseamos vástádusat",
+      "anonymous": "Anonyma",
+      "more": "Ja {count} eanet.",
+      "button": "Geahča buot vástádusaid",
+      "footer": "Don oaččut dán beaivválaš čoahkkáigeasu {workspace}:s go čuovut dán skovvi."
+    },
+    "quota": {
+      "subjectNear": "{workspace} lea geavahan 80 % mánnolaš skovvivástádusain",
+      "subjectFull": "{workspace} joavddii mánnolaš skovvivástádusaid rádjái",
+      "previewNear": "{used} {limit}:s vástádusa geavahuvvon dán mánus.",
+      "previewFull": "Buot {limit} vástádusa dán mánus leat geavahuvvon ({used}).",
+      "kicker": "WeldForms-geavaheapmi",
+      "headingNear": "Don leat geavahan {percent} % mánnolaš vástádusain",
+      "headingFull": "Don leat geavahan buot mánnolaš vástádusaid",
+      "usage": "{used} {limit}:s gárvvistuvvon vástádusa dán mánus.",
+      "bodyNear": "Skovit váldet ain vástádusaid gitta rádji joavdá.",
+      "bodyFull": "Du skovit čájehit \"ii váldde vástádusaid dál\" ođđa guossiide. Olbmot geat deavdet skovvi juo sáhttet ain sáddet dan.",
+      "resets": "Lohku álgá ođđasit {date}.",
+      "button": "Geahča pláid",
+      "footer": "Don oaččut dán go leat bargosaji hálddašeaddji."
+    }
+  },
+  "panel": {
+    "usage": {
+      "subjectNear": "{workspace} lea geavahan 80 % WeldPanel-rájis",
+      "subjectFull": "{workspace} lea geavahan WeldPanel-rádji dán mánus",
+      "subjectReplayBlocked": "WeldPanel bisánahtii seassuvnnaid čállima {workspace} várás",
+      "subjectEventsBlocked": "WeldPanel luoitá dáhpáhusaid {workspace} várás",
+      "previewNear": "{events} dáhpáhusa ja {recordings} doallama geavahuvvon dán mánus.",
+      "previewFull": "Dán mánu rádji lea geavahuvvon: {events} dáhpáhusa ja {recordings} doallama.",
+      "previewBlocked": "Du gredihttabeaivi ii sáhte máksit eanet WeldPanel-geavaheami.",
+      "kicker": "WeldPanel-geavaheapmi",
+      "headingNear": "Don leat geavahan 80 % du mánnolaš rájis",
+      "headingFull": "Don leat geavahan du mánnolaš rádji",
+      "headingReplayBlocked": "Ođđa doallamat leat bisánan",
+      "headingEventsBlocked": "Ođđa dáhpáhusat luoitojuvvojit",
+      "bodyNear": "Geavaheapmi rájis bajábealde máksojuvvo du gredihttabeavddis blohkain, nuba čuovvun joatká.",
+      "bodyFull": "Geavaheapmi rájis bajábealde máksojuvvo dál du gredihttabeavddis blohkain, nuba čuovvun joatká.",
+      "bodyReplayBlocked": "Du gredihttabeaivi ii sáhte máksit boahtte geavaheami blohka, nuba ođđa doallamat eai dahkkojuvvo. Dáhpáhusat lohkkojuvvojit ain. Ollašuhte gredihtaid dahje bajit plána joatkit.",
+      "bodyEventsBlocked": "Du gredihttabeaivi ii sáhte máksit boahtte geavaheami blohka ja dáhpáhusat leat eanet go 10 % badjel rádji, nuba ođđa dáhpáhusat ja doallamat luoitojuvvojit gitta boahtte mánu, ollašuhttima dahje plána bajideami. Luoitojuvvon dáhpáhusaid ii sáhte ruovttoluotta oažžut.",
+      "events": "Dáhpáhusat",
+      "recordings": "Doallamat",
+      "amount": "{used} {allowance}:s",
+      "resets": "Lohku álgá ođđasit {date}.",
+      "button": "Geahča geavaheami",
+      "footer": "Don oaččut dán go leat bargosaji eaiggát."
+    },
+    "alert": {
+      "subjectFired": "Várrehus: {alert}",
+      "subjectResolved": "Čoavddastuvvon: {alert}",
+      "subjectTest": "Geahččalus: {alert}",
+      "kicker": "WeldPanel-várrehus · {project}",
+      "headingFired": "{alert} lea doaibmamin",
+      "headingResolved": "{alert} lea máhccan dábálažžan",
+      "headingTest": "Geahččalusreive {alert} várás",
+      "bodyFired": "{metric} lei {value} {period} várás: {condition}.",
+      "bodyResolved": "{metric} lei {value} {period} várás, ii šat {condition}.",
+      "bodyTest": "Dát lea geahččalus. Go várrehus doaibmá, su reive boahtá deike nugo dát.",
+      "conditionAbove": "badjel {value}",
+      "conditionBelow": "vuolábealde {value}",
+      "conditionIncrease": "bajábealde {percent} % dahje eanet ovddit áigodahkii",
+      "conditionDecrease": "vuolábealde {percent} % dahje eanet ovddit áigodahkii",
+      "conditionAny": "rievdan {percent} % dahje eanet ovddit áigodaga ektui",
+      "conditionAnomaly": "olggobealde vuordojuvvon gaskka",
+      "sensitivity": {
+        "low": "unna sensitiivvalašvuohta",
+        "medium": "gaskkalaš sensitiivvalašvuohta",
+        "high": "alla sensitiivvalašvuohta"
+      },
+      "intervals": {
+        "hourly": "Juohke diibmu",
+        "daily": "Juohke beaivvi",
+        "weekly": "Juohke vahku"
+      },
+      "metric": "Mihttu",
+      "value": "Árvu",
+      "limit": "Rádji",
+      "period": "Áigodat",
+      "condition": "Eaktu",
+      "checked": "Dárkkistuvvon",
+      "noData": "ii dieđuid",
+      "weekOf": "vahku {date}",
+      "preview": "{metric}: {value}",
+      "button": "Raba várrehusa",
+      "footer": "Don oaččut dán go leat dán WeldPanel-várrehusa vuostáiváldi."
+    },
+    "reportDigest": {
+      "subject": "{name}: {target}",
+      "kicker": "WeldPanel-plánejuvvon raporta · {project}",
+      "introReport": "Dán raporta ođđaseamos loguid.",
+      "introDashboard": "Dán gieđahallanbeavddi ođđaseamos loguid.",
+      "preview": "Ođđaseamos loguid {target}:s.",
+      "previous": "ovddit áigodat {value}",
+      "noChange": "ii rievdan",
+      "newValue": "ođđa",
+      "noData": "Ii dieđuid dán áigodagas.",
+      "more": "{count} eanet raporta gieđahallanbeavddis.",
+      "failed": "Dán raporta ii sáhttán čađahit.",
+      "openToSee": "Raba raporta WeldPanel:s oaidnit dan.",
+      "labels": {
+        "visitors": "Guossit",
+        "visits": "Guossimat",
+        "pageviews": "Siidduogeahčademat",
+        "bounceRate": "Bounce-mearri",
+        "conversion": "Konversuvdna",
+        "retained": "Doallojuvvon ovtta áigodaga maŋŋá",
+        "cohortSize": "Olbmot vuosttaš áigodagas",
+        "topPages": "Buoremus siiddut",
+        "steps": "Lávkkit",
+        "breakdown": "Buoremus árvvut",
+        "periods": "Doallan áigodagaid mielde",
+        "period": "Áigodat {n}"
+      },
+      "button": "Raba WeldPanel:is",
+      "footer": "Don oaččut dán go leat plánejuvvon raporta {name} vuostáiváldi."
+    },
+    "exportFailing": {
+      "subject": "WeldPanel-eksporta {name} ii doaibma",
+      "kicker": "WeldPanel-eksporta · {project}",
+      "heading": "Eksporta {name} ii doaibma",
+      "body": "Maŋemus {count} geahččalusa čállit {bucket}:ii mannjánii. WeldPanel geahččala ain; ii maidege báhtaruvvo, nuba eksporta gieđahallá maŋŋá go mihttu váldá fiillaid ođđasit.",
+      "error": "Maŋemus meattáhus",
+      "button": "Raba eksporttaid",
+      "footer": "Don oaččut dán go heivehit dán eksporta."
+    }
+  },
+  "commerce": {
+    "buyerInvitation": {
+      "subject": "{company} attii dutnje beassama diŋgut {shop}:s",
+      "preview": "{company} attii dutnje beassama diŋgut {shop}:s.",
+      "kicker": "{inviter} attii dutnje beassama",
+      "kickerNoInviter": "Don ožžot beassama",
+      "body": "{company} lea addán dutnje beassama diŋgut su ovddas {shop}:s {role}:n.",
+      "roles": {
+        "buyer": "oasti",
+        "approver": "dohkkeheaddji",
+        "admin": "hálddašeaddji"
+      },
+      "signIn": "Don čálát sisa du e-poastačujuhusain. Mii sáddet dutnje koda juohke háve, nuba it dárbbaš beassansáni.",
+      "open": "Raba šoba",
+      "footer": "Dát reive lea sáddejuvvon {shop} ovddas. Jos it vuordán dan, sáhtát jagehit dán e-poastta."
+    },
+    "orderConfirmation": {
+      "subject": "Du diŋgon {order} {shop}:s",
+      "preview": "Mii vuostáiváldimet du diŋgona {order}.",
+      "kicker": "Diŋgoma duođaštus",
+      "heading": "Diŋgon {order}",
+      "body": "Mii vuostáiváldimet du diŋgona {shop}:s. Dát lea maid don diŋgojit.",
+      "awaitingApproval": "Dát diŋgon vurdá du fitnodaga ustiba dohkkeheami. Mii gieđahallat dan go lea dohkkehuvvon.",
+      "onInvoice": "Don oaččut fakturá dán diŋgoma várás.",
+      "line": "{quantity} × {name}",
+      "amount": "{currency} {amount}",
+      "subtotal": "Oasseoktiibuot",
+      "shipping": "Sáddejupmi",
+      "tax": "Vearru",
+      "total": "Oktiibuot",
+      "view": "Geahča du diŋgona",
+      "footer": "Dát reive lea sáddejuvvon {shop} ovddas."
+    },
+    "approvalRequested": {
+      "subject": "Diŋgon {order} dárbbaša du dohkkeheami",
+      "preview": "{requester} lea diŋgon {order} {currency} {total} várás.",
+      "kicker": "Dohkkeheapmi dárbbašuvvo",
+      "heading": "Diŋgon {order}",
+      "body": "{requester} lea diŋgon {order} {shop}:s {currency} {total} várás. Dat dárbbaša du dohkkeheami.",
+      "bodyCompany": "{requester} {company}:s lea diŋgon {order} {shop}:s {currency} {total} várás. Dat dárbbaša du dohkkeheami.",
+      "reasons": {
+        "buyer_limit": "Oppalašsumma lea badjel dán oasti diŋgomráji.",
+        "company_threshold": "Oppalašsumma lea badjel du fitnodaga dohkkehanráji."
+      },
+      "open": "Árvvoštala diŋgona",
+      "footer": "Don oaččut dán go sáhtát dohkkehit diŋgomiid {shop}:s."
+    },
+    "approvalDecided": {
+      "subjectApproved": "Diŋgon {order} dohkkehuvvui",
+      "subjectRejected": "Diŋgon {order} hilgojuvvui",
+      "previewApproved": "Du diŋgon {order} {currency} {total} várás dohkkehuvvui.",
+      "previewRejected": "Du diŋgon {order} {currency} {total} várás hilgojuvvui.",
+      "kickerApproved": "Diŋgon dohkkehuvvon",
+      "kickerRejected": "Diŋgon hilgojuvvon",
+      "heading": "Diŋgon {order}",
+      "bodyApproved": "Du diŋgon {order} {shop}:s {currency} {total} várás dohkkehuvvui.",
+      "bodyRejected": "Du diŋgon {order} {shop}:s {currency} {total} várás hilgojuvvui. Dat ii gieđahallojuvvo.",
+      "decidedBy": "Mearridan {name}.",
+      "comment": "Kommentára",
+      "pay": "Mákse dál",
+      "footer": "Dát reive lea sáddejuvvon {shop} ovddas."
+    }
+  },
+  "partner": {
+    "dunning": {
+      "pastDue": {
+        "subject": "Máksu lea maŋiduvvon: áigodaga {period} WeldSuite-čoahkkefakturá",
+        "preview": "Du áigodaga {period} WeldSuite-čoahkkefakturá lea maŋiduvvon.",
+        "kicker": "Máksin maŋiduvvon",
+        "body": "Du áigodaga {period} WeldSuite-čoahkkefakturá ({amount}) galggai máksojuvvot {dueDate}. Jus dat ii máksojuvvo, de bargosajit maid don hálddašat šaddet dušše lohkamii {readOnlyDate}."
+      },
+      "finalWarning": {
+        "subject": "Maŋimuš várrehus: du bargosajit šaddet dušše lohkamii {readOnlyDate}",
+        "preview": "Mávsse áigodaga {period} čoahkkefakturá ovdal {readOnlyDate}.",
+        "kicker": "Maŋimuš várrehus",
+        "body": "Du áigodaga {period} WeldSuite-čoahkkefakturá ({amount}) ii leat ain máksojuvvon. {readOnlyDate} šaddet buot bargosajit maid don hálddašat dušše lohkamii: lahtut sáhttet ain čálit sisa, geahččat ja eksporteret iežaset dieđuid, muhto eai sáhte rievdadit maidege."
+      },
+      "suspended": {
+        "subject": "Du bargosajit leat dušše lohkamii: áigodaga {period} WeldSuite-čoahkkefakturá ii leat máksojuvvon",
+        "preview": "Bargosajit maid don hálddašat leat dušše lohkamii dassážii go čoahkkefakturá lea máksojuvvon.",
+        "kicker": "Bargosajit dušše lohkamii",
+        "body": "Du áigodaga {period} WeldSuite-čoahkkefakturá ({amount}) lea {days} beaivvi maŋiduvvon, nu ahte buot bargosajit maid don hálddašat leat dál dušše lohkamii. Lahtut sáhttet ain čálit sisa, geahččat ja eksporteret iežaset dieđuid. Mihkkege ii sihkkojuvvo, ja go čoahkkefakturá máksojuvvo, de ráddjehus jávká automáhtalaččat."
+      },
+      "statement": "Čielggadus",
+      "amount": "Mearri",
+      "dueDate": "Áigemearri",
+      "overdue": "Maŋiduvvon",
+      "overdueDays": "{days} beaivvi",
+      "readOnlyDate": "Dušše lohkamii dan beaivvis",
+      "payInvoice": "Mákso fakturá",
+      "openPortal": "Raba gávpeguoibmeportála",
+      "alreadyPaid": "Jus leat juo máksán, de ii dárbbaš dahkat maidege: dilli ođasmahttojuvvo go máksu boahtá."
+    },
+    "invitation": {
+      "subject": "Don leat bovdejuvvon {partner} gávpeguoibmeportálii",
+      "preview": "Hálddaš {partner} bargosajiid ja liseanssaid WeldSuite-vuogádagas.",
+      "kicker": "Bovdejupmi gávpeguoibmeportálii",
+      "body": "Don leat lasihuvvon {partner} gávpeguoibmái WeldSuite-gávpeguoibmeportálas rollain {role}. Čále sisa dáinna e-poastačujuhusain hálddašan dihtii bargosajiid, liseanssaid ja čoahkkefakturáid.",
+      "open": "Raba gávpeguoibmeportála",
+      "footer": "Dát bovdejupmi sáddejuvvui čujuhussii {email}.",
+      "roles": {
+        "owner": "Eaiggát",
+        "admin": "Hálddašeaddji",
+        "billing": "Fakturen",
+        "viewer": "Geahčči"
+      }
+    }
+  }
+}

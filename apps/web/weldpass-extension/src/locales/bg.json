@@ -1,0 +1,650 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Попълвайте и запазвайте данните за вход на екипа си от WeldPass директно в полетата, където ви трябват."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "bg-BG"
+  },
+  "loading": {
+    "message": "Зареждане…"
+  },
+  "retry": {
+    "message": "Опитайте отново"
+  },
+  "cancel": {
+    "message": "Отказ"
+  },
+  "openWebApp": {
+    "message": "Отвори WeldSuite"
+  },
+  "signedOutTitle": {
+    "message": "Вход в WeldPass"
+  },
+  "signedOutBody": {
+    "message": "Влезте с акаунта си в WeldSuite на $1."
+  },
+  "noWorkspaceTitle": {
+    "message": "Още няма работно пространство"
+  },
+  "noWorkspaceBody": {
+    "message": "Акаунтът ви все още няма работно пространство на този сървър. Създайте такова или се присъединете към съществуващо в WeldSuite."
+  },
+  "authFailedTitle": {
+    "message": "Входът ви не може да бъде проверен"
+  },
+  "tabLogins": {
+    "message": "Данни за вход"
+  },
+  "searchLabel": {
+    "message": "Търсене на данни за вход"
+  },
+  "forHost": {
+    "message": "За $1"
+  },
+  "allLogins": {
+    "message": "Всички данни за вход"
+  },
+  "searchResults": {
+    "message": "Резултати"
+  },
+  "noMatches": {
+    "message": "Няма запазени данни за вход за този сайт."
+  },
+  "noResults": {
+    "message": "Няма данни за вход, отговарящи на търсенето."
+  },
+  "noItems": {
+    "message": "Все още няма запазени данни за вход."
+  },
+  "saveForSite": {
+    "message": "Запази данни за вход за този сайт"
+  },
+  "fill": {
+    "message": "Запълване"
+  },
+  "fillItem": {
+    "message": "Попълни $1"
+  },
+  "copyUsername": {
+    "message": "Копиране на потребителското име"
+  },
+  "copyPassword": {
+    "message": "Копиране на паролата"
+  },
+  "copyTotp": {
+    "message": "Копирай 2FA кода"
+  },
+  "openSite": {
+    "message": "Отвори сайта"
+  },
+  "usernameCopied": {
+    "message": "Потребителското име е копирано."
+  },
+  "passwordCopied": {
+    "message": "Паролата е копирана."
+  },
+  "totpCopied_one": {
+    "message": "2FA кодът е копиран. Валиден още $1 секунда."
+  },
+  "totpCopied_other": {
+    "message": "2FA кодът е копиран. Валиден още $1 секунди."
+  },
+  "noPassword": {
+    "message": "Тези данни за вход нямат парола."
+  },
+  "copyFailed": {
+    "message": "Неуспешно копиране в клипборда."
+  },
+  "filledBoth": {
+    "message": "Потребителското име и паролата са попълнени."
+  },
+  "filledPassword": {
+    "message": "Паролата е попълнена."
+  },
+  "filledUsername": {
+    "message": "Потребителското име е попълнено. Продължете към стъпката за паролата, след което натиснете „Попълни“ отново."
+  },
+  "fillNoFields": {
+    "message": "На тази страница не е намерен формуляр за вход."
+  },
+  "fillInsecure": {
+    "message": "За ваша сигурност WeldPass попълва само на https страници."
+  },
+  "fillUnsupported": {
+    "message": "WeldPass не може да попълва на тази страница."
+  },
+  "fillNoPage": {
+    "message": "Няма страница за попълване. Отворете сайта и опитайте отново."
+  },
+  "fillHostMismatch": {
+    "message": "Тези данни за вход са за друг сайт."
+  },
+  "fillPageChanged": {
+    "message": "Страницата се промени по време на попълването. Нищо не е попълнено."
+  },
+  "fillFailed": {
+    "message": "Страницата не е достъпна. Презаредете я и опитайте отново."
+  },
+  "fieldTitle": {
+    "message": "Заглавие"
+  },
+  "fieldUrl": {
+    "message": "Уебсайт"
+  },
+  "fieldUsername": {
+    "message": "Потребителско име"
+  },
+  "fieldPassword": {
+    "message": "Парола"
+  },
+  "fieldVault": {
+    "message": "Трезор"
+  },
+  "personalVault": {
+    "message": "Лични"
+  },
+  "showPassword": {
+    "message": "Показване на паролата"
+  },
+  "hidePassword": {
+    "message": "Скриване на паролата"
+  },
+  "save": {
+    "message": "Запази данните за вход"
+  },
+  "saving": {
+    "message": "Запазване…"
+  },
+  "saved": {
+    "message": "Данните за вход са запазени."
+  },
+  "noWritableVault": {
+    "message": "Нямате трезор, в който да добавяте данни за вход."
+  },
+  "validationFailed": {
+    "message": "Проверете полетата и опитайте отново."
+  },
+  "genPassword": {
+    "message": "Генерирана парола"
+  },
+  "genLength": {
+    "message": "Дължина"
+  },
+  "genUppercase": {
+    "message": "Главни букви"
+  },
+  "genDigits": {
+    "message": "Цифри"
+  },
+  "genSymbols": {
+    "message": "Символи"
+  },
+  "genRegenerate": {
+    "message": "Нова парола"
+  },
+  "genCopy": {
+    "message": "Копиране"
+  },
+  "genFill": {
+    "message": "Попълни в страницата"
+  },
+  "genFilled_one": {
+    "message": "Попълнено е $1 поле за парола."
+  },
+  "genFilled_other": {
+    "message": "Попълнени са $1 полета за парола."
+  },
+  "genNoFields": {
+    "message": "На тази страница не е намерено поле за нова парола."
+  },
+  "strengthLabel": {
+    "message": "Сила"
+  },
+  "strengthWeak": {
+    "message": "Слаба"
+  },
+  "strengthFair": {
+    "message": "Задоволителна"
+  },
+  "strengthStrong": {
+    "message": "Силна"
+  },
+  "errorSession": {
+    "message": "Сесията ви изтече. Влезте отново."
+  },
+  "errorForbidden": {
+    "message": "Нямате достъп до мениджъра на пароли в това работно пространство."
+  },
+  "errorNotFound": {
+    "message": "Тези данни за вход вече не съществуват."
+  },
+  "errorNetwork": {
+    "message": "Няма връзка с WeldSuite. Проверете интернет връзката си."
+  },
+  "errorGeneric": {
+    "message": "Нещо се обърка. Опитайте отново."
+  },
+  "close": {
+    "message": "Затваряне"
+  },
+  "moreTabs": {
+    "message": "Още раздели"
+  },
+  "moreTabsCount": {
+    "message": "+{count} още"
+  },
+  "errorServer": {
+    "message": "WeldPass не може да се свърже с фоновата си услуга. Затворете това и опитайте отново."
+  },
+  "inlineOpen": {
+    "message": "Отвори WeldPass"
+  },
+  "inlineMenuTitle": {
+    "message": "Данни за вход в WeldPass"
+  },
+  "loadingWorkspaces": {
+    "message": "Зареждане на вашите работни пространства…"
+  },
+  "menuExpired": {
+    "message": "Това меню се затвори. Щракнете отново върху полето."
+  },
+  "menuFrameOrigin": {
+    "message": "Попълва в $1 – рамка в тази страница."
+  },
+  "menuListLabel": {
+    "message": "Запазени данни за вход за този сайт"
+  },
+  "menuNoTotp": {
+    "message": "Няма запазени 2FA кодове за този сайт."
+  },
+  "menuTotpFor": {
+    "message": "2FA код за $1"
+  },
+  "menuUnsupported": {
+    "message": "Този браузър не може да потвърди, че менюто е видимо, затова WeldPass няма да попълва от него. Вместо това използвайте бутона в лентата с инструменти."
+  },
+  "menuUseGenerated": {
+    "message": "Използвай тази парола"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Изберете работно пространство"
+  },
+  "promptExpired": {
+    "message": "Тези данни за вход вече не чакат да бъдат запазени."
+  },
+  "promptNever": {
+    "message": "Никога за този сайт"
+  },
+  "promptNoUsername": {
+    "message": "Без потребителско име"
+  },
+  "promptNotNow": {
+    "message": "Не сега"
+  },
+  "promptSaveTitle": {
+    "message": "Да се запазят ли данните за вход за $1?"
+  },
+  "promptTitle": {
+    "message": "Запазване на данните за вход с WeldPass"
+  },
+  "promptUpdate": {
+    "message": "Обновяване"
+  },
+  "promptUpdateTitle": {
+    "message": "Да се обнови ли паролата за $1?"
+  },
+  "serverAddressEmpty": {
+    "message": "Въведете адреса на сървъра си."
+  },
+  "serverAddressInsecure": {
+    "message": "Използвайте https адрес. Обикновен http работи само за localhost."
+  },
+  "serverAddressInvalid": {
+    "message": "Това не е адрес на сървър."
+  },
+  "serverChange": {
+    "message": "Използвай друг сървър"
+  },
+  "serverGrant": {
+    "message": "Разреши достъп"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Този сървър все още не поддържа вход от разширението WeldPass. Помолете администратора му да зададе OIDC_EXTENSION_CLIENT_ID."
+  },
+  "serverNoPermission": {
+    "message": "WeldPass се нуждае от разрешението ви, за да достига до този сървър и страницата му за вход."
+  },
+  "serverNoWeldPass": {
+    "message": "Този сървър не предлага WeldPass."
+  },
+  "serverNotWeldSuite": {
+    "message": "Този адрес не е сървър на WeldSuite или на него работи издание, което WeldPass не може да използва."
+  },
+  "serverUnreachable": {
+    "message": "Няма връзка със сървъра. Проверете интернет връзката си и опитайте отново."
+  },
+  "settingsAccount": {
+    "message": "Вашият акаунт"
+  },
+  "settingsAddSite": {
+    "message": "Добави сайт"
+  },
+  "settingsInline": {
+    "message": "Менюта в полетата за вход"
+  },
+  "settingsInlineMenus": {
+    "message": "Показвай WeldPass в полетата за вход"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "Икона в полетата за вход, регистрация и 2FA отваря запазените ви данни за вход за сайта. Никога на изброените тук сайтове."
+  },
+  "settingsManageAccount": {
+    "message": "Управление на акаунта"
+  },
+  "settingsNoSites": {
+    "message": "Няма изключени сайтове."
+  },
+  "settingsRemoveSite": {
+    "message": "Премахни $1"
+  },
+  "settingsSave": {
+    "message": "Предложения за запазване"
+  },
+  "settingsSavePrompts": {
+    "message": "Предлагай запазване и обновяване на данни за вход"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "След като влезете някъде, WeldPass пита дали да запази данните за вход. Сайтовете, за които сте избрали „Никога“, са изброени тук."
+  },
+  "settingsServer": {
+    "message": "Сървър на WeldSuite"
+  },
+  "settingsServerBack": {
+    "message": "Използвай отново WeldSuite EU"
+  },
+  "settingsServerConnect": {
+    "message": "Свързване"
+  },
+  "settingsServerCurrent": {
+    "message": "WeldPass използва $1."
+  },
+  "settingsServerDefault": {
+    "message": "(по подразбиране)"
+  },
+  "settingsServerHelp": {
+    "message": "За WeldSuite на собствен сървър. WeldPass иска разрешение да достига до него, след което влизате там."
+  },
+  "settingsServerIssuer": {
+    "message": "Този сървър ви вписва чрез $1. Разрешете на WeldPass да достига и до него."
+  },
+  "settingsServerOwn": {
+    "message": "Използвай собствен сървър"
+  },
+  "settingsSignedInAs": {
+    "message": "Влезли сте като $1 в $2."
+  },
+  "settingsTitle": {
+    "message": "Настройки"
+  },
+  "settingsWorkspace": {
+    "message": "Работно пространство: $1"
+  },
+  "signIn": {
+    "message": "Вход"
+  },
+  "signInFailed": {
+    "message": "Влизането не беше успешно. Опитайте отново."
+  },
+  "signInUnreachable": {
+    "message": "Страницата за вход не можа да бъде отворена. Проверете интернет връзката си и опитайте отново."
+  },
+  "signOut": {
+    "message": "Изход"
+  },
+  "signingIn": {
+    "message": "Влизане…"
+  },
+  "workspaceLabel": {
+    "message": "Работно пространство"
+  },
+  "sortButton": {
+    "message": "Сортиране"
+  },
+  "sortClear": {
+    "message": "Изчистване на сортирането"
+  },
+  "filterButton": {
+    "message": "Филтриране"
+  },
+  "filterVault": {
+    "message": "Трезор"
+  },
+  "filterTotp": {
+    "message": "Код за 2FA"
+  },
+  "noFilterMatches": {
+    "message": "Няма данни за вход, отговарящи на тези филтри."
+  },
+  "sortFieldName": {
+    "message": "Име"
+  },
+  "sortFieldUpdated": {
+    "message": "Последно обновяване"
+  },
+  "sortAscending": {
+    "message": "Във възходящ ред"
+  },
+  "sortDescending": {
+    "message": "В низходящ ред"
+  },
+  "filterIs": {
+    "message": "е"
+  },
+  "filterIsNot": {
+    "message": "не е"
+  },
+  "filterSelectCondition": {
+    "message": "Изберете условие"
+  },
+  "filterYes": {
+    "message": "Да"
+  },
+  "filterNo": {
+    "message": "Не"
+  },
+  "filterRemove": {
+    "message": "Премахване на филтъра"
+  },
+  "filterContains": {
+    "message": "съдържа"
+  },
+  "filterNotContains": {
+    "message": "не съдържа"
+  },
+  "filterEquals": {
+    "message": "е равно на"
+  },
+  "filterGreaterThan": {
+    "message": "по-голям от"
+  },
+  "filterLessThan": {
+    "message": "по-малък от"
+  },
+  "filterBefore": {
+    "message": "преди"
+  },
+  "filterAfter": {
+    "message": "след"
+  },
+  "filterTypeField": {
+    "message": "Въведете {field}"
+  },
+  "filterSelectField": {
+    "message": "Изберете {field}"
+  },
+  "filterSelectValue": {
+    "message": "Изберете стойност"
+  },
+  "filterEnterValue": {
+    "message": "Въведете стойност"
+  },
+  "filterApply": {
+    "message": "Прилагане"
+  },
+  "filterNoOptions": {
+    "message": "Няма налични опции"
+  },
+  "filterSearch": {
+    "message": "Търсене..."
+  },
+  "filterNoResults": {
+    "message": "Няма резултати"
+  },
+  "toolsTitle": {
+    "message": "Инструменти"
+  },
+  "toolsBack": {
+    "message": "Обратно към инструментите"
+  },
+  "toolGenerator": {
+    "message": "Генератор на пароли"
+  },
+  "toolGeneratorBody": {
+    "message": "Създайте силна парола и я попълнете."
+  },
+  "toolHealth": {
+    "message": "Здраве на паролите"
+  },
+  "toolHealthBody": {
+    "message": "Слаби, повторно използвани и стари пароли във вашите трезори."
+  },
+  "toolBreach": {
+    "message": "Проверка за изтичане на данни"
+  },
+  "toolBreachBody": {
+    "message": "Проверете дали данните ви за вход са се появили при изтичане на данни."
+  },
+  "comingSoon": {
+    "message": "Очаквайте скоро"
+  },
+  "healthChecked": {
+    "message": "Проверено"
+  },
+  "healthHealthy": {
+    "message": "Добра"
+  },
+  "healthWeak": {
+    "message": "Слаба"
+  },
+  "healthReused": {
+    "message": "Повторно използвана"
+  },
+  "healthOld": {
+    "message": "Стара"
+  },
+  "healthReusedOn_one": {
+    "message": "Използвана повторно в $1 запис за вход"
+  },
+  "healthReusedOn_other": {
+    "message": "Използвана повторно в $1 записа за вход"
+  },
+  "healthAttention": {
+    "message": "Изисква внимание"
+  },
+  "healthAllHealthy": {
+    "message": "Всички пароли изглеждат здрави."
+  },
+  "healthEmpty": {
+    "message": "Добавете входове с парола и те ще бъдат проверени тук."
+  },
+  "healthFixInWebApp": {
+    "message": "Поправи в WeldSuite"
+  },
+  "notificationsTitle": {
+    "message": "Известия"
+  },
+  "notificationsUnread": {
+    "message": "Известия, $1 непрочетени"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Отбелязване на всички като прочетени"
+  },
+  "notificationsEmpty": {
+    "message": "Нямате нови известия."
+  },
+  "notificationsNew": {
+    "message": "Ново"
+  },
+  "justNow": {
+    "message": "Току-що"
+  },
+  "backToLogins": {
+    "message": "Обратно към данните за вход"
+  },
+  "detailsTab": {
+    "message": "Подробности"
+  },
+  "historyTab": {
+    "message": "История"
+  },
+  "openLogin": {
+    "message": "Отвори $1"
+  },
+  "detailsUpdated": {
+    "message": "Последно обновяване"
+  },
+  "detailsPasswordChanged": {
+    "message": "Паролата е променена"
+  },
+  "showCode": {
+    "message": "Показване на кода"
+  },
+  "historyEmpty": {
+    "message": "Няма предишни версии."
+  },
+  "historyCurrent": {
+    "message": "текуща"
+  },
+  "historyCreated": {
+    "message": "Създадена"
+  },
+  "historyUpdated": {
+    "message": "Обновени"
+  },
+  "historyRestored": {
+    "message": "Възстановено"
+  },
+  "historyDeleted": {
+    "message": "Изтрито"
+  },
+  "historyVersion": {
+    "message": "Версия $1"
+  },
+  "workspaceCurrent": {
+    "message": "Работно пространство: $1"
+  },
+  "searchClear": {
+    "message": "Изчистване на търсенето"
+  },
+  "customFieldsHint": {
+    "message": "Покажете паролата, за да видите персонализираните полета на тези данни за вход."
+  },
+  "copyField": {
+    "message": "Копирай $1"
+  },
+  "fieldCopied": {
+    "message": "$1 е копирано."
+  },
+  "showField": {
+    "message": "Покажи $1"
+  },
+  "hideField": {
+    "message": "Скрий $1"
+  }
+}

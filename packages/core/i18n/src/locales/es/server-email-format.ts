@@ -6,19 +6,31 @@
 export const serverStrings = {
   date: {
     long: '{weekday}, {d} de {month} de {y}',
+    weekday: {
+      '0': 'lunes',
+      '1': 'martes',
+      '2': 'miércoles',
+      '3': 'jueves',
+      '4': 'viernes',
+      '5': 'sábado',
+      '6': 'domingo',
+    },
   },
   time: {
     pattern: '{h}:{mm}',
-    am: 'a. m.',
-    pm: 'p. m.',
+    zoned: '{h}:{mm} {zone}',
+    am: '',
+    pm: '',
   },
   when: {
     pattern: '{date}, {time}',
   },
   zone: {
-    column: '1',
+    column: 'es-ES',
     prefix: 'GMT',
+    plus: '+',
     minus: '-',
+    separator: ':',
     zero: 'GMT',
   },
 };

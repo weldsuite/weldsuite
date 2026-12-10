@@ -1,0 +1,124 @@
+{
+  "rating": {
+    "prompt": "Hogyan teljesítettünk?",
+    "hint": "Értékelje ezt a beszélgetést",
+    "star": "{rating} / 5",
+    "labels": [
+      "Szörnyű",
+      "Rossz",
+      "OK",
+      "Jó",
+      "Kiváló"
+    ],
+    "commentPlaceholder": "Mondjon többet (nem kötelező)",
+    "submit": "Küldés",
+    "thanks": "Köszönjük a visszajelzését!",
+    "failed": "Nem sikerült elküldeni az értékelését. Kérjük, próbálja újra.",
+    "rated": "Ön {rating}/5 értékelést adott erre a beszélgetésre"
+  },
+  "away": {
+    "title": "Jelenleg nem vagyunk elérhetők",
+    "message": "Hagyjon üzenetet, és e-mailben válaszolunk.",
+    "backAt": "Visszatérünk: {time}",
+    "backOn": "Visszatérünk: {day}, {time}",
+    "emailTitle": "Adja meg e-mail-címét, hogy válaszolhassunk",
+    "emailHint": "Jelenleg nem vagyunk elérhetők, ezért e-mailben válaszolunk."
+  },
+  "replyTime": {
+    "few_minutes": "Általában néhány percen belül válaszol",
+    "hour": "Általában egy órán belül válaszol",
+    "few_hours": "Általában néhány órán belül válaszol",
+    "day": "Általában egy napon belül válaszol"
+  },
+  "signIn": {
+    "title": "Jelentkezzen be a csevegéshez",
+    "message": "Jelentkezzen be itt: {site}, hogy csevegjen velünk.",
+    "messageNoSite": "Jelentkezzen be ezen a weboldalon, hogy csevegjen velünk.",
+    "hint": "Bejelentkezés után itt jelennek meg a beszélgetései."
+  },
+  "selfService": {
+    "suggestionsTitle": "Ezek a cikkek segíthetnek",
+    "openArticle": "Cikk megnyitása",
+    "showExcerpt": "Összefoglaló megjelenítése",
+    "hideExcerpt": "Összefoglaló elrejtése",
+    "dismiss": "Elvetés"
+  },
+  "thread": {
+    "you": "Ön",
+    "justNow": "Épp most"
+  },
+  "common": {
+    "close": "Bezárás",
+    "back": "Vissza",
+    "support": "Támogatás",
+    "conversation": "Beszélgetés"
+  },
+  "launcher": {
+    "open": "Súgó widget megnyitása",
+    "close": "Súgó widget bezárása",
+    "logoAlt": "Súgó"
+  },
+  "nav": {
+    "home": "Kezdőlap",
+    "messages": "Üzenetek"
+  },
+  "home": {
+    "greeting": "Üdvözöljük, {name} 👋",
+    "greetingNoName": "Üdvözöljük 👋",
+    "recentMessage": "Legutóbbi üzenet",
+    "sendMessage": "Írjon nekünk üzenetet"
+  },
+  "messages": {
+    "title": "Üzenetek",
+    "empty": "Nincsenek üzenetek",
+    "emptyHint": "A csapat üzenetei itt jelennek meg",
+    "closed": "Lezárt"
+  },
+  "conversation": {
+    "notSent": "Nincs elküldve · Koppintson az újrapróbáláshoz",
+    "sending": "Küldés…",
+    "closedEvent": "Beszélgetés lezárva",
+    "reopenedEvent": "Beszélgetés újranyitva",
+    "assignedEvent": "Egy csapattag csatlakozott a beszélgetéshez",
+    "replySoon": "A csapat a lehető leghamarabb válaszol",
+    "typing": "{name} éppen ír…",
+    "typingLabel": "Gépel",
+    "closedNotice": "Ez a beszélgetés lezárult. Küldjön üzenetet az újranyitásához.",
+    "askPlaceholder": "Tegyen fel egy kérdést…",
+    "replyPlaceholder": "Írjon választ…",
+    "messageLabel": "Üzenet",
+    "attach": "Fájl csatolása",
+    "send": "Küldés",
+    "removeFile": "{name} eltávolítása"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "Legfeljebb {count} fájlt csatolhat",
+      "other": "Legfeljebb {count} fájlt csatolhat"
+    },
+    "unsupportedType": "Ez a fájltípus nem támogatott",
+    "tooLarge": "A fájl túl nagy (max. {size} MB)",
+    "uploadFailed": "A feltöltés sikertelen"
+  },
+  "email": {
+    "notifiedAt": "Értesítést kap ide: {email}",
+    "title": "Értesítés e-mailben",
+    "hint": "Ha már távozott, e-mailt küldünk, amikor válaszolunk.",
+    "placeholder": "on@example.com",
+    "save": "Mentés",
+    "invalid": "Kérjük, adjon meg egy érvényes e-mail-címet."
+  },
+  "time": {
+    "now": "most",
+    "minutes": "{count} perc",
+    "hours": "{count} óra",
+    "days": "{count} nap"
+  },
+  "poweredBy": "Működteti",
+  "errors": {
+    "title": "Valami elromlott",
+    "body": "A widgetben hiba történt.",
+    "retry": "Újra",
+    "loadFailed": "A csevegés nem tölthető be. Próbálja újra később."
+  }
+}

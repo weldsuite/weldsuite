@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "E-mail-beállítások",
+    "unsubscribeTitle": "Leiratkozás · {workspace}",
+    "preferencesTitle": "E-mail-beállítások · {workspace}",
+    "confirmTitle": "Erősítse meg a feliratkozását"
+  },
+  "notFound": {
+    "title": "Az oldal nem található",
+    "body": "Itt nincs semmi. Nyissa meg a kapott e-mailben lévő hivatkozást."
+  },
+  "invalid": {
+    "title": "Ez a hivatkozás már nem működik",
+    "body": "Nyissa meg a küldő egy újabb e-mailjében lévő hivatkozást."
+  },
+  "error": {
+    "title": "Valami elromlott",
+    "body": "Az oldalt nem sikerült betölteni. Ellenőrizze a kapcsolatot, és próbálja újra.",
+    "retry": "Újra"
+  },
+  "rateLimited": "Túl sok próbálkozás. Várjon egy percet, és próbálja újra.",
+  "unsubscribe": {
+    "title": "Leiratkozás",
+    "intro": "Ön a(z) {workspace} e-mailjeit kapja a(z) {email} címre.",
+    "topicIntro": "Ezt az e-mailt a következő keretében küldtük Önnek: {topic}.",
+    "topicButton": "Leiratkozás erről: {topic}",
+    "allButton": "Leiratkozás mindenről",
+    "reasonLegend": "Miért iratkozik le? (opcionális)",
+    "reasons": {
+      "tooMany": "Túl sok e-mailt kapok",
+      "notRelevant": "Az e-mailek nem relevánsak számomra",
+      "neverSignedUp": "Soha nem iratkoztam fel ezekre az e-mailekre",
+      "other": "Egyéb ok"
+    },
+    "detailsLabel": "Szeretne még valamit hozzáfűzni? (opcionális)",
+    "working": "Leiratkozás…",
+    "failed": "A leiratkozás nem sikerült. Próbálja újra.",
+    "doneTopicTitle": "Leiratkozott erről: {topic}",
+    "doneTopicBody": "A(z) {workspace} többé nem küld {topic} e-maileket a(z) {email} címre. Az már úton lévő e-mail még megérkezhet.",
+    "doneAllTitle": "Leiratkozott",
+    "doneAllBody": "A(z) {workspace} többé nem küld marketing e-maileket a(z) {email} címre. Az már úton lévő e-mail még megérkezhet.",
+    "preferencesLink": "E-mail-beállítások kezelése"
+  },
+  "preferences": {
+    "title": "E-mail-beállítások",
+    "intro": "Válassza ki, hogy a(z) {workspace} milyen e-maileket küldjön a(z) {email} címre.",
+    "legend": "Témák",
+    "empty": "Nincsenek választható témák.",
+    "save": "Beállítások mentése",
+    "saving": "Mentés…",
+    "saved": "A beállítások mentve.",
+    "failed": "A beállításokat nem sikerült menteni. Próbálja újra.",
+    "unsubscribeAll": "Leiratkozás mindenről",
+    "unsubscribedAll": "Mindenről leiratkozott. Kapcsoljon vissza egy témát, és mentse, hogy újra megkapja."
+  },
+  "confirm": {
+    "working": "Feliratkozás megerősítése…",
+    "noScript": "A feliratkozás megerősítéséhez válassza a gombot.",
+    "submit": "Feliratkozásom megerősítése",
+    "confirmedTitle": "A feliratkozása megerősítve",
+    "confirmedBody": "Köszönjük. A(z) {workspace} e-mailjeit ezen a címen fogja megkapni.",
+    "confirmedGeneric": "Köszönjük. Megkapja azokat az e-maileket, amelyekre feliratkozott.",
+    "topicsLabel": "Feliratkozott ezekre:",
+    "expiredTitle": "Ez a hivatkozás lejárt",
+    "expiredBody": "A megerősítő hivatkozások 7 napig érvényesek. Iratkozzon fel újra, hogy újat kapjon.",
+    "invalidTitle": "Ez a hivatkozás nem működik",
+    "invalidBody": "Ez a megerősítő hivatkozás érvénytelen. Győződjön meg arról, hogy az egész hivatkozást megnyitotta az e-mailből.",
+    "failed": "A feliratkozását nem sikerült megerősíteni. Próbálja újra."
+  }
+}

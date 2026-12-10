@@ -1,0 +1,180 @@
+{
+  "metaTitle": "Allkirjasta dokument",
+  "metaDescription": "Vaata üle ja allkirjasta sulle saadetud dokument.",
+  "home": {
+    "title": "Allkirjasta dokument",
+    "body": "Ava saadud e-kirjas olev link, et dokument üle vaadata ja allkirjastada."
+  },
+  "poweredBy": "Elektroonilised allkirjad – WeldSign",
+  "language": "Keel",
+  "loading": "Laadimine",
+  "opening": {
+    "title": "Dokumendi avamine"
+  },
+  "notFound": {
+    "title": "See link ei tööta",
+    "body": "Link ei kehti või pole enam aktiivne. Küsi lingi saatjalt uut."
+  },
+  "error": {
+    "title": "Midagi läks valesti",
+    "body": "Dokumendi laadimine ebaõnnestus. Kontrolli ühendust ja proovi uuesti.",
+    "retry": "Proovi uuesti",
+    "generic": "Midagi läks valesti. Proovi uuesti.",
+    "network": "Serveriga ei õnnestunud ühendust luua. Kontrolli ühendust ja proovi uuesti."
+  },
+  "code": {
+    "emailTitle": "Sisesta oma kood",
+    "emailBody": "Saatsime koodi aadressile {hint}. Dokumendi avamiseks sisesta see.",
+    "emailBodyNoHint": "Saatsime koodi sinu e-posti aadressile. Dokumendi avamiseks sisesta see.",
+    "accessTitle": "Sisesta juurdepääsukood",
+    "accessBody": "Saatja jagas sinuga juurdepääsukoodi. Dokumendi avamiseks sisesta see.",
+    "label": "Kood",
+    "submit": "Jätka",
+    "verifying": "Arvelduskonto",
+    "resend": "Saada uus kood",
+    "resent": "Saatsime sulle uue koodi.",
+    "wrongCode": "See kood ei ole õige.",
+    "wrongCodeAttemptsLeft": {
+      "one": "See kood ei ole õige. Sul on jäänud {count} katse.",
+      "other": "See kood ei ole õige. Sul on jäänud {count} katset."
+    },
+    "locked": "Liiga palju valesid katseid. Palu saatjal saata sulle uus link.",
+    "tooManyResends": "Küsisid koodi just hetk tagasi. Oota minut ja proovi uuesti."
+  },
+  "closed": {
+    "expired": {
+      "title": "See taotlus on aegunud",
+      "body": "Selle dokumendi allkirjastamise aeg on möödas. Palu saatjal see uuesti saata."
+    },
+    "voided": {
+      "title": "See taotlus tühistati",
+      "body": "Saatja tühistas selle taotluse, seega ei saa dokumenti enam allkirjastada."
+    },
+    "declined": {
+      "title": "See taotlus lükati tagasi",
+      "body": "Üks allkirjastajatest keeldus allkirjastamast, seega ei saa dokumenti enam allkirjastada."
+    },
+    "youDeclined": {
+      "title": "Keeldusid allkirjastamast",
+      "body": "Teavitasime saatjat. Võid selle lehe sulgeda."
+    }
+  },
+  "consent": {
+    "title": "Enne allkirjastamist",
+    "intro": "{sender} palus sul dokumendi „{title}“ üle vaadata ja allkirjastada.",
+    "introNoSender": "Sul paluti dokument „{title}“ üle vaadata ja allkirjastada.",
+    "disclosureTitle": "Elektroonilised dokumendid ja allkirjad",
+    "disclosure": [
+      "Valides „Nõustun“, nõustud selle dokumendi elektroonilise ülevaatamise ja allkirjastamisega.",
+      "Sinu elektrooniline allkiri on sama siduv kui omakäeline allkiri.",
+      "Kui kõik on allkirjastanud, saad allkirjastatud dokumendi koopia alla laadida.",
+      "Võid saatjalt igal ajal paberkoopiat küsida.",
+      "Sa ei pea nõustuma. Selle asemel võid allkirjastamisest keelduda."
+    ],
+    "agree": "Nõustun",
+    "agreeing": "Salvestamine",
+    "decline": "Keeldu allkirjastamast",
+    "review": "Vaata dokument üle"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Täiustatud elektrooniline allkiri",
+      "qes": "Kvalifitseeritud elektrooniline allkiri"
+    },
+    "levelBody": {
+      "aes": "See dokument nõuab täiustatud elektroonilist allkirja. See on seotud ainult sinuga ja näitab, kui dokumenti hiljem muudetakse.",
+      "qes": "See dokument nõuab kvalifitseeritud elektroonilist allkirja. ELis on sellel sama õiguslik jõud kui omakäelisel allkirjal."
+    },
+    "confirmWith": "Kinnitad oma isikut teenuse {provider} kaudu. Hoia pass või ID-kaart käepärast: võib-olla pead selle telefoniga skannima.",
+    "confirmWithoutProvider": "Kinnitad oma isikut usaldusteenuse osutaja kaudu. Hoia pass või ID-kaart käepärast: võib-olla pead selle telefoniga skannima.",
+    "finish": "Jätka teenusega {provider}",
+    "finishNoProvider": "Jätka isikutuvastusega",
+    "finishing": "Avamine",
+    "unavailable": "Sertifikaadiga allkirjastamine pole praegu saadaval. Proovi hiljem uuesti või küsi saatjalt.",
+    "returnedFailed": "Allkirjastamine teenusega {provider} ebaõnnestus. Võid uuesti proovida või allkirjastamisest keelduda.",
+    "returnedFailedNoProvider": "Allkirjastamine ebaõnnestus. Võid uuesti proovida või allkirjastamisest keelduda.",
+    "returnedCancelled": "Katkestasid enne allkirjastamist. Võid uuesti proovida või allkirjastamisest keelduda.",
+    "signedWith": {
+      "aes": "Allkirjastatud täiustatud elektroonilise allkirjaga",
+      "qes": "Allkirjastatud kvalifitseeritud elektroonilise allkirjaga"
+    },
+    "evidence": "Laadi alla tõendusaruanne"
+  },
+  "sign": {
+    "from": "Saatja: {sender}",
+    "page": "Lehekülg {page} / {total}",
+    "pdfLoading": "Dokumendi laadimine",
+    "pdfFailed": "Seda dokumenti ei õnnestunud kuvada.",
+    "pdfRetry": "Proovi uuesti",
+    "fieldsLeft": {
+      "one": "{count} kohustuslik väli täitmata",
+      "other": "{count} kohustuslikku välja täitmata"
+    },
+    "allDone": "Kõik kohustuslikud väljad on täidetud",
+    "next": "Järgmine väli",
+    "start": "Alusta",
+    "finish": "Lõpeta",
+    "finishing": "Lõpetamine",
+    "menu": "Rohkem valikuid",
+    "decline": "Keeldu allkirjastamast",
+    "finishFailed": "Allkirjastamist ei õnnestunud lõpetada. Kontrolli välju ja proovi uuesti.",
+    "finishPending": "Sinu allkiri on salvestatud, kuid taotlust ei õnnestunud veel lõpule viia. Vali hetke pärast uuesti Lõpeta.",
+    "sessionExpired": "Sinu seanss aegus. Kui see kordub, ava link uuesti.",
+    "signHere": "Allkirjasta siin",
+    "initialHere": "Esmane",
+    "signatureField": "Allkirjaväli",
+    "initialsField": "Initsiaalide väli",
+    "changeSignature": "Muuda allkirja",
+    "changeInitials": "Muuda initsiaale",
+    "textField": "Tekstiväli",
+    "checkboxField": "Märkeruut",
+    "autoField": "Täidetud automaatselt",
+    "required": "kohustuslik"
+  },
+  "adopt": {
+    "signatureTitle": "Võta allkiri kasutusele",
+    "initialsTitle": "Võta initsiaalid kasutusele",
+    "description": "Seda kasutatakse dokumendi kõigil seda tüüpi väljadel.",
+    "tabDraw": "Joonista",
+    "tabType": "Tüüp",
+    "tabUpload": "Laadi üles",
+    "drawLabel": "Joonista siia sõrme või hiirega",
+    "drawArea": "Joonistusala",
+    "clear": "Tühjenda",
+    "typeLabel": "Sinu nimi",
+    "typeLabelInitials": "Sinu initsiaalid",
+    "typePreview": "Eelvaade",
+    "uploadChoose": "Vali pilt",
+    "uploadReplace": "Vali teine pilt",
+    "uploadHint": "Kasuta fotot või skannitud pilti oma allkirjast valgel paberil. PNG või JPG.",
+    "uploadInvalid": "See fail pole pilt, mida saaksime lugeda.",
+    "uploadTooBig": "See pilt on liiga suur. Vali pilt, mis on väiksem kui 8 MB.",
+    "empty": "Lisa esmalt oma allkiri.",
+    "emptyInitials": "Lisa esmalt oma initsiaalid.",
+    "tooLarge": "See allkiri on liiga detailne. Tühjenda see ja proovi lihtsamat.",
+    "confirm": "Võta kasutusele",
+    "cancel": "Tühista",
+    "close": "Sulge"
+  },
+  "decline": {
+    "title": "Keeldu allkirjastamast",
+    "body": "Saatjat teavitatakse, et keeldusid, ja põhjusest. Seda ei saa tagasi võtta.",
+    "reasonLabel": "Põhjus",
+    "reasonPlaceholder": "Kirjuta saatjale, miks sa ei allkirjasta",
+    "reasonRequired": "Sisesta põhjus.",
+    "submit": "Lükka tagasi",
+    "submitting": "Keeldumine",
+    "cancel": "Mine tagasi",
+    "failed": "Sinu vastust ei õnnestunud saata. Palun proovi uuesti."
+  },
+  "result": {
+    "signedTitle": "Oled allkirjastanud",
+    "signedBody": "Aitäh! Saadame sulle allkirjastatud dokumendi e-postiga, kui kõik on allkirjastanud.",
+    "notYetTitle": "Sinu kord pole veel käes",
+    "notYetBody": "Teised peavad esmalt allkirjastama. Saadame sulle e-kirja, kui on sinu kord.",
+    "completedTitle": "Kõik on allkirjastanud",
+    "completedBody": "Dokument on valmis. Laadi oma allkirjastatud koopia allpool alla.",
+    "download": "Laadi alla allkirjastatud PDF",
+    "sentBy": "Saatnud {sender}"
+  }
+}

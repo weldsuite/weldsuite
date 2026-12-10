@@ -4,7 +4,7 @@
  * `apps/mobile-shared`:
  *
  * - strings: `strings/<source>/<locale>.json` (English first, then every language
- *   the core strings have a file for; `pnpm i18n:translate mobile` writes them
+ *   the core strings have a file for; `pnpm i18n:translate write` writes them
  *   from the translation memories) → `Localizable.xcstrings` plus a typed Swift
  *   accessor per iOS bundle, `values/strings.xml` plus `values-<locale>/strings.xml`
  *   per Android module, each Android app's `locales_config.xml` and the

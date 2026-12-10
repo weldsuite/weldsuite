@@ -1,0 +1,895 @@
+{
+  "aiProvider": {
+    "body": "Chumasaigh {who} {provider} mar sholáthraí AI do {workspace}. Seolann gnéithe atá socraithe chun é a úsáid a n-ábhar chuig {provider}, a phróiseálann é lasmuigh den AE.",
+    "enabledBy": "Cumasaithe ag",
+    "greeting": "Dia duit {name},",
+    "greetingNoName": "Dia duit,",
+    "heading": "Cumasaíodh {provider} le haghaidh AI",
+    "keyOwn": "Eochair féin an spáis oibre",
+    "keySource": "Íoctha le",
+    "keyWeldsuite": "Cuntas WeldSuite, muirearaithe mar chreidmheasanna AI",
+    "kicker": "Socruithe AI",
+    "note": "Faigheann tú an ríomhphost seo toisc gur leatsa an spás oibre. Is féidir leat an soláthraí a chur as feidhm arís i socruithe AI.",
+    "open": "Oscail socruithe AI",
+    "outsideEu": "Lasmuigh den AE",
+    "preview": "Próiseálann {provider} sonraí lasmuigh den AE.",
+    "provider": "Soláthraí",
+    "region": "Réigiún",
+    "subject": "Cumasaíodh {provider} le haghaidh AI i \"{workspace}\""
+  },
+  "appAccess": {
+    "company": "Cuideachta",
+    "consent": "Rialacha toilithe",
+    "consentValue": "{countries}: baineann toiliú roimh ré le seoltaí gnó freisin",
+    "contact": "Teagmhálaí",
+    "countries": "Tíortha",
+    "email": "Ríomhphost",
+    "kicker": "Iarratas nua ar rochtain ar {app}",
+    "listSource": "Foinse an liosta",
+    "listSourceDetails": "Sonraí an liosta",
+    "listSources": {
+      "bought_list": "Liosta ceannaithe",
+      "other": "Eile",
+      "own_customers": "Custaiméirí féin",
+      "own_research": "Taighde féin"
+    },
+    "preview": "D'iarr {company} rochtain ar {app}.",
+    "review": "Athbhreithnigh an t-iarratas",
+    "subject": "Iarratas ar rochtain: {app} do {workspace}",
+    "terms": "Leagan na dtéarmaí",
+    "useCase": "Cás úsáide",
+    "volume": "Seoltaí in aghaidh an lae",
+    "website": "Suíomh gréasáin",
+    "workspace": "Spás oibre",
+    "workspaceId": "ID an spáis oibre"
+  },
+  "auth": {
+    "passwordReset": {
+      "body": "Fuaireamar iarratas chun pasfhocal {email} a athshocrú.",
+      "expires": "Rachaidh an nasc agus an cód in éag i gceann {minutes} nóiméad.",
+      "footer": "Mura ndearna tú an t-iarratas seo, is féidir leat neamhaird a dhéanamh den ríomhphost seo. Fanann do phasfhocal mar atá.",
+      "heading": "Roghnaigh pasfhocal nua",
+      "kicker": "Athshocrú pasfhocail",
+      "preview": "Roghnaigh pasfhocal nua do {email}.",
+      "reset": "Athshocraigh an pasfhocal",
+      "subject": "Athshocraigh do phasfhocal WeldSuite",
+      "useCode": "Nó cuir isteach an cód seo ar an scáileán athshocraithe:"
+    },
+    "signInCode": {
+      "body": "Cuir isteach an cód seo chun síniú isteach a chríochnú:",
+      "expires": "Rachaidh an cód in éag i gceann {minutes} nóiméad.",
+      "footer": "Mura raibh tú ag iarraidh síniú isteach, b'fhéidir go bhfuil do phasfhocal ar eolas ag duine éigin. Athraigh é a luaithe is féidir.",
+      "heading": "Sínigh isteach i WeldSuite",
+      "kicker": "Do chód síniú isteach",
+      "preview": "Is é {code} do chód síniú isteach.",
+      "subject": "Do chód síniú isteach WeldSuite: {code}"
+    },
+    "verifyEmail": {
+      "body": "Deimhnigh an seoladh seo chun socrú do chuntais a chríochnú.",
+      "confirm": "Deimhnigh an seoladh ríomhphoist",
+      "expires": "Rachaidh an nasc agus an cód in éag i gceann {minutes} nóiméad.",
+      "footer": "Mura ndearna tú cuntas WeldSuite a chruthú, is féidir leat neamhaird a dhéanamh den ríomhphost seo.",
+      "heading": "Fáilte go WeldSuite",
+      "kicker": "Deimhnigh do sheoladh ríomhphoist",
+      "preview": "Is é {code} do chód deimhniúcháin.",
+      "subject": "Deimhnigh do sheoladh ríomhphoist do WeldSuite",
+      "useCode": "Nó cuir isteach an cód seo ar an scáileán síniú isteach:"
+    }
+  },
+  "billingDunning": {
+    "amount": "Méid dlite",
+    "ended": {
+      "body": "D'fhan íocaíocht {amount} do phlean {plan} {workspace} oscailte, mar sin aistríodh an spás oibre chuig an bplean Saor in Aisce. Coinnítear do shonraí. Roghnaigh plean arís chun do shuíocháin agus do ghnéithe a fháil ar ais.",
+      "button": "Roghnaigh plean",
+      "heading": "Chríochnaigh do phlean",
+      "note": "Faigheann tú an ríomhphost seo toisc go mbainistíonn tú an bhilleáil don spás oibre.",
+      "preview": "Chríochnaigh plean {plan} mar gur fhan íocaíocht oscailte.",
+      "subject": "Tá \"{workspace}\" ar an bplean Saor in Aisce anois"
+    },
+    "endsOn": "Críochnaíonn an plean ar",
+    "failed": {
+      "body": "Níorbh fhéidir linn {amount} a bhailiú le haghaidh plean {plan} {workspace}. Leanann do phlean ag obair go dtí {date}. Íoc roimhe sin chun é a choinneáil.",
+      "button": "Íoc anois",
+      "heading": "Níor éirigh le d'íocaíocht",
+      "note": "Sábhálann íoc an modh íocaíochta do na hathnuachaintí seo chugainn freisin. Faigheann tú an ríomhphost seo toisc go mbainistíonn tú an bhilleáil don spás oibre.",
+      "preview": "Íoc {amount} roimh {date} chun {plan} a choinneáil.",
+      "subject": "Theip ar an íocaíocht do \"{workspace}\""
+    },
+    "failedNoMethod": {
+      "body": "Athnuadh plean {plan} {workspace}, ach níl aon mhodh íocaíochta ar comhad chun {amount} a mhuirearú. Leanann do phlean ag obair go dtí {date}. Cuir modh íocaíochta leis roimhe sin chun é a choinneáil.",
+      "button": "Íoc agus cuir modh íocaíochta leis",
+      "heading": "Teastaíonn modh íocaíochta ó do phlean",
+      "note": "Sábhálann íoc an méid oscailte do mhodh íocaíochta do na hathnuachaintí seo chugainn. Faigheann tú an ríomhphost seo toisc go mbainistíonn tú an bhilleáil don spás oibre.",
+      "preview": "Cuir modh íocaíochta leis roimh {date} chun {plan} a choinneáil.",
+      "subject": "Cuir modh íocaíochta le \"{workspace}\""
+    },
+    "kicker": "Billeáil",
+    "plan": "Plean",
+    "reminder": {
+      "body": "Tá {amount} oscailte fós ar phlean {plan} {workspace}. Mura n-íoctar é faoi {date}, aistríonn an spás oibre chuig an bplean Saor in Aisce.",
+      "button": "Íoc anois",
+      "heading": "Tá d'íocaíocht oscailte fós",
+      "note": "Faigheann tú an ríomhphost seo toisc go mbainistíonn tú an bhilleáil don spás oibre.",
+      "preview": "Íoc {amount} roimh {date} chun {plan} a choinneáil.",
+      "subject": "Meabhrúchán: tá íocaíocht oscailte do \"{workspace}\""
+    },
+    "reminderNoMethod": {
+      "body": "Tá {amount} oscailte fós ar phlean {plan} {workspace} toisc nach bhfuil aon mhodh íocaíochta ar comhad. Mura n-íoctar é faoi {date}, aistríonn an spás oibre chuig an bplean Saor in Aisce.",
+      "button": "Íoc agus cuir modh íocaíochta leis",
+      "heading": "Teastaíonn modh íocaíochta fós ó do phlean",
+      "note": "Sábhálann íoc an méid oscailte do mhodh íocaíochta do na hathnuachaintí seo chugainn. Faigheann tú an ríomhphost seo toisc go mbainistíonn tú an bhilleáil don spás oibre.",
+      "preview": "Cuir modh íocaíochta leis roimh {date} chun {plan} a choinneáil.",
+      "subject": "Meabhrúchán: teastaíonn modh íocaíochta fós ó \"{workspace}\""
+    },
+    "renewsOn": "Athnuaitear ar",
+    "upcoming": {
+      "body": "Athnuaitear plean {plan} {workspace} ar {date}, ach níl aon mhodh íocaíochta ar comhad chun é a mhuirearú. Cuir modh íocaíochta leis roimh {date} chun {plan} a choinneáil.",
+      "button": "Cuir modh íocaíochta leis",
+      "heading": "Cuir modh íocaíochta leis roimh {date}",
+      "note": "Mura féidir an athnuachan a mhuirearú, leanann do phlean ag obair ar feadh tréimhse ghearr fhoilsithe agus ansin aistríonn sé chuig an bplean Saor in Aisce. Faigheann tú an ríomhphost seo toisc go mbainistíonn tú an bhilleáil don spás oibre.",
+      "preview": "Cuir modh íocaíochta leis roimh {date} chun {plan} a choinneáil.",
+      "subject": "Cuir modh íocaíochta le \"{workspace}\" roimh {date}"
+    },
+    "workspace": "Spás oibre"
+  },
+  "billingInvoice": {
+    "amount": "Iomlán",
+    "amountInclVat": "Iomlán lena CBL",
+    "body": "Go raibh maith agat as d'íocaíocht. Tá an sonrasc do {workspace} réidh agus íoctha cheana, mar sin níl aon rud fágtha le híoc.",
+    "button": "Oscail an bhilleáil",
+    "date": "Dáta an tsonraisc",
+    "heading": "Sonrasc {number}",
+    "kicker": "Billeáil",
+    "note": "Oscail nó priontáil an sonrasc faoi Stair in Socruithe › Billeáil. Faigheann tú an ríomhphost seo toisc go mbainistíonn tú an bhilleáil don spás oibre.",
+    "number": "Uimhir an tsonraisc",
+    "preview": "Tá sonrasc {number} íoctha: {amount}",
+    "reverseNote": "Tá an CBL ar muirear droim ar ais: cuntasaíonn tú air i d'fhoirm CBL féin (Airteagal 196 de Threoir CBL an AE).",
+    "subject": "Do shonrasc WeldSuite {number} do \"{workspace}\"",
+    "vat": "CBL",
+    "vatCharged": "{amount} ({rate}%)",
+    "vatOutside": "Dada, lasmuigh den AE",
+    "vatReverse": "Muirear droim ar ais",
+    "workspace": "Spás oibre"
+  },
+  "billingUsage": {
+    "button": "Féach ar an úsáid",
+    "full": {
+      "heading": "Liúntas míosúil úsáidte",
+      "preview": "Tá gach {allowance} {meter} den mhí seo úsáidte.",
+      "spends": "D'úsáid {workspace} gach {allowance} {meter} a chuimsíonn a phlean an mhí seo. Go dtí go dtosaíonn an liúntas arís ar {date}, cosnaíonn tuilleadh úsáide creidmheasanna, agus stopann sé nuair a ídítear na creidmheasanna.",
+      "stops": "D'úsáid {workspace} gach {allowance} {meter} a chuimsíonn a phlean an mhí seo, mar sin stopann an úsáid seo go dtí go dtosaíonn an liúntas arís ar {date}. Uasghrádaigh an plean chun leanúint roimhe sin.",
+      "subject": "D'úsáid \"{workspace}\" a {meter} go léir an mhí seo"
+    },
+    "kicker": "Úsáid",
+    "meters": {
+      "campaign_emails": "ríomhphoist feachtais",
+      "emails": "ríomhphoist",
+      "form_responses": "freagraí foirme",
+      "sign_requests": "iarratais shínithe",
+      "workflow_runs": "rith sreafaí oibre"
+    },
+    "near": {
+      "heading": "Beagnach an liúntas míosúil go léir úsáidte",
+      "preview": "{used} as {allowance} {meter} úsáidte an mhí seo.",
+      "spends": "D'úsáid {workspace} {used} as na {allowance} {meter} a chuimsíonn a phlean an mhí seo. Thar an liúntas, cosnaíonn tuilleadh úsáide creidmheasanna go dtí go dtosaíonn sé arís ar {date}.",
+      "stops": "D'úsáid {workspace} {used} as na {allowance} {meter} a chuimsíonn a phlean an mhí seo. Nuair a bheidh an liúntas úsáidte, stopann an úsáid seo go dtí go dtosaíonn sé arís ar {date}, mura n-uasghrádaíonn tú an plean.",
+      "subject": "D'úsáid \"{workspace}\" 80% dá {meter} an mhí seo"
+    },
+    "note": "Faigheann tú an ríomhphost seo toisc go mbainistíonn tú an bhilleáil don spás oibre.",
+    "resetsOn": "Tosaíonn an liúntas arís ar",
+    "used": "Úsáidte an mhí seo",
+    "usedOf": "{used} as {allowance} {meter}",
+    "workspace": "Spás oibre"
+  },
+  "billingWallet": {
+    "autoTopUpFailed": {
+      "body": "Níorbh fhéidir linn uas-suimiú uathoibríoch {credits} creidmheas do {workspace} a mhuirearú ar a mhodh íocaíochta, mar sin tá uas-suimiú uathoibríoch as anois.",
+      "button": "Oscail an bhilleáil",
+      "heading": "Theip ar uas-suimiú uathoibríoch",
+      "note": "Seiceáil an modh íocaíochta ar an leathanach billeála, ansin cuir uas-suimiú uathoibríoch air arís. Faigheann tú an ríomhphost seo toisc go mbainistíonn tú an bhilleáil don spás oibre.",
+      "preview": "Tá uas-suimiú uathoibríoch as go dtí go gcuirfidh tú air arís é.",
+      "subject": "Theip ar uas-suimiú uathoibríoch do \"{workspace}\""
+    },
+    "credits": "Creidmheasanna",
+    "empty": {
+      "body": "D'úsáid {workspace} a chreidmheasanna go léir. Stopann AI, glaonna agus úsáid eile a chosnaíonn creidmheasanna go dtí go gceannóidh tú tuilleadh.",
+      "button": "Ceannaigh creidmheasanna",
+      "heading": "Gan creidmheasanna fágtha",
+      "note": "Is féidir le huas-suimiú uathoibríoch creidmheasanna a cheannach duit nuair a thagann laghdú ar an iarmhéid. Faigheann tú an ríomhphost seo toisc go mbainistíonn tú an bhilleáil don spás oibre.",
+      "preview": "Stopann úsáid a chosnaíonn creidmheasanna go dtí go gceannóidh tú tuilleadh.",
+      "subject": "Níl aon chreidmheasanna fágtha ag \"{workspace}\""
+    },
+    "kicker": "Creidmheasanna",
+    "numbersCredits": "Creidmheasanna de dhíth",
+    "numbersRenewOn": "Athnuaitear uimhreacha gutháin ar",
+    "numbersRenewal": {
+      "body": "Athnuaitear uimhreacha gutháin {workspace} ar {date} ar {credits} creidmheas san iomlán, agus ní chlúdóidh na creidmheasanna a cheannaigh tú é. Cuirtear uimhir nach féidir a athnuachan ar sos: ní ghlacann sí ná ní dhéanann sí aon ghlao go dtí go mbeidh na creidmheasanna ann.",
+      "button": "Ceannaigh creidmheasanna",
+      "heading": "Teastaíonn creidmheasanna ó d'uimhreacha gutháin chun athnuachan",
+      "note": "Cuir creidmheasanna leis roimh {date} chun d'uimhreacha a choinneáil ag obair. Faigheann tú an ríomhphost seo toisc go mbainistíonn tú an bhilleáil don spás oibre.",
+      "preview": "Athnuaitear d'uimhreacha gutháin ar {date} agus teastaíonn {credits} creidmheas uathu.",
+      "subject": "Cuir creidmheasanna leis chun uimhreacha gutháin \"{workspace}\" a choinneáil"
+    },
+    "planUsed": {
+      "body": "D'úsáid {workspace} na creidmheasanna go léir a chuimsíonn a phlean don tréimhse seo. Go dtí go n-athnuaitear iad ar {date}, tagann úsáid ó na creidmheasanna a cheannaigh tú.",
+      "button": "Féach ar chreidmheasanna",
+      "heading": "Tá creidmheasanna do phlean ídithe",
+      "note": "Nuair a ídítear na creidmheasanna ceannaithe freisin, stopann úsáid a chosnaíonn creidmheasanna. Faigheann tú an ríomhphost seo toisc go mbainistíonn tú an bhilleáil don spás oibre.",
+      "preview": "Tagann úsáid ó chreidmheasanna ceannaithe anois go dtí {date}.",
+      "subject": "Tá creidmheasanna phlean \"{workspace}\" ídithe"
+    },
+    "renewsOn": "Athnuaitear creidmheasanna an phlean ar",
+    "workspace": "Spás oibre"
+  },
+  "booking": {
+    "date": "Dáta",
+    "host": "Óstach",
+    "intro": {
+      "cancelled": "Dia duit {name}, cuireadh do chruinniú le {host} ar ceal.",
+      "confirmed": "Dia duit {name}, tá do chruinniú le {host} deimhnithe. Tá an cuireadh ceangailte, ionas gur féidir leat é a chur le do fhéilire.",
+      "guest": "Chuir {booker} thú mar aoi ar chruinniú le {host}. Tá an cuireadh ceangailte.",
+      "rescheduled": "Dia duit {name}, tá do chruinniú le {host} bogtha go ham nua. Tá an cuireadh nuashonraithe ceangailte."
+    },
+    "joinVideoCall": "Glac páirt sa fhíschruinniú",
+    "kicker": {
+      "cancelled": "Áirithint curtha ar ceal",
+      "confirmed": "Áirithint deimhnithe",
+      "guest": "Tá cuireadh agat",
+      "rescheduled": "Áirithint athsceidealaithe"
+    },
+    "location": "Suíomh",
+    "manage": {
+      "cancel": "cealú",
+      "cancelled": "An botún a bhí ann, nó ar mhaith leat áirithint a dhéanamh arís? Freagair an ríomhphost seo chun dul i dteagmháil le {host}.",
+      "guest": "Ceisteanna? Freagair an ríomhphost seo chun dul i dteagmháil le {host}.",
+      "reschedule": "athsceidealú",
+      "withLinks": "An bhfuil athrú le déanamh? Is féidir leat an áirithint seo a {reschedule} nó a {cancel}, nó freagra a thabhairt ar an ríomhphost seo chun dul i dteagmháil le {host}.",
+      "withoutLinks": "An bhfuil athrú le déanamh? Freagair an ríomhphost seo chun dul i dteagmháil le {host}."
+    },
+    "messageFrom": "Nóta ó {host}",
+    "phone": "Guthán",
+    "preview": {
+      "cancelled": "Cuireadh do chruinniú le {host} ar {date} ar ceal.",
+      "confirmed": "Tá do chruinniú le {host} deimhnithe do {date}.",
+      "guest": "Chuir {booker} chuig cruinniú thú le {host} ar {date}.",
+      "rescheduled": "Tá do chruinniú le {host} bogtha go {date}."
+    },
+    "subject": {
+      "cancelled": "Cuireadh an áirithint ar ceal: {page} ar {date}",
+      "confirmed": "Cuireadh an áirithint i gcrích: {page} ar {date}",
+      "guest": "Cuireadh: {page} ar {date}",
+      "rescheduled": "Athsceidealaíodh an áirithint: {page} ar {date}"
+    },
+    "time": "Am",
+    "videoCall": "Físghlao"
+  },
+  "calendar": {
+    "footer": "Mura raibh tú ag súil leis an gcuireadh seo, is féidir leat neamhaird a dhéanamh den ríomhphost seo.",
+    "intro": {
+      "cancel": "Chuir {organizer} imeacht ar ceal.",
+      "invite": "Thug {organizer} cuireadh duit chuig imeacht.",
+      "removed": "Bhain {organizer} thú d'imeacht.",
+      "reschedule": "Bhog {organizer} imeacht go ham nua.",
+      "restored": "Chuir {organizer} imeacht curtha ar ceal ar ais air.",
+      "update": "Nuashonraigh {organizer} imeacht."
+    },
+    "joinVideo": "Glac páirt sa chruinniú físe",
+    "joinWeldMeet": "Glac páirt i gcruinniú WeldMeet",
+    "preview": {
+      "cancel": "Chuir {organizer} {title} ar ceal",
+      "invite": "Thug {organizer} cuireadh duit chuig {title}",
+      "removed": "Bhain {organizer} thú de {title}",
+      "reschedule": "Bhog {organizer} {title} go ham nua",
+      "restored": "Chuir {organizer} {title} ar ais air",
+      "update": "Nuashonraigh {organizer} {title}"
+    },
+    "subject": {
+      "cancel": "Curtha ar ceal: {title}",
+      "invite": "Cuireadh: {title}",
+      "removed": "Baineadh thú de: {title}",
+      "reschedule": "Athsceidealaithe: {title}",
+      "restored": "Ar ais air: {title}",
+      "update": "Nuashonraithe: {title}"
+    },
+    "viewInCalendar": "Féach i WeldCalendar",
+    "when": "Cathain",
+    "where": "Cén áit"
+  },
+  "commerce": {
+    "approvalDecided": {
+      "bodyApproved": "Formheasadh d'ordú {order} ag {shop} ar {currency} {total}.",
+      "bodyRejected": "Diúltaíodh d'ordú {order} ag {shop} ar {currency} {total}. Ní phróiseálfar é.",
+      "comment": "Trácht",
+      "decidedBy": "Cinneadh ag {name}.",
+      "footer": "Seoladh an teachtaireacht seo ar son {shop}.",
+      "heading": "Ordú {order}",
+      "kickerApproved": "Formheasadh an t-ordú",
+      "kickerRejected": "Diúltaíodh don ordú",
+      "pay": "Íoc anois",
+      "previewApproved": "Formheasadh d'ordú {order} ar {currency} {total}.",
+      "previewRejected": "Diúltaíodh d'ordú {order} ar {currency} {total}.",
+      "subjectApproved": "Formheasadh ordú {order}",
+      "subjectRejected": "Diúltaíodh d'ordú {order}"
+    },
+    "approvalRequested": {
+      "body": "Rinne {requester} ordú {order} ag {shop} ar {currency} {total}. Teastaíonn do fhormheas uaidh.",
+      "bodyCompany": "Rinne {requester} ó {company} ordú {order} ag {shop} ar {currency} {total}. Teastaíonn do fhormheas uaidh.",
+      "footer": "Faigheann tú é seo toisc gur féidir leat orduithe a fhormheas ag {shop}.",
+      "heading": "Ordú {order}",
+      "kicker": "Formheas de dhíth",
+      "open": "Athbhreithnigh an t-ordú",
+      "preview": "Rinne {requester} ordú {order} ar {currency} {total}.",
+      "reasons": {
+        "buyer_limit": "Tá an t-iomlán os cionn theorainn ordaithe an cheannaitheora seo.",
+        "company_threshold": "Tá an t-iomlán os cionn tairseach formheasa do chuideachta."
+      },
+      "subject": "Teastaíonn do fhormheas ó ordú {order}"
+    },
+    "buyerInvitation": {
+      "body": "Thug {company} rochtain duit ordú a dhéanamh ar a shon ag {shop} mar {role}.",
+      "footer": "Seoladh an teachtaireacht seo ar son {shop}. Mura raibh tú ag súil léi, is féidir leat neamhaird a dhéanamh den ríomhphost seo.",
+      "kicker": "Thug {inviter} rochtain duit",
+      "kickerNoInviter": "Tugadh rochtain duit",
+      "open": "Oscail an siopa",
+      "preview": "Thug {company} rochtain duit ordú a dhéanamh ag {shop}.",
+      "roles": {
+        "admin": "riarthóir",
+        "approver": "formheasóir",
+        "buyer": "ceannaitheoir"
+      },
+      "signIn": "Síníonn tú isteach le do sheoladh ríomhphoist. Seolaimid cód chugat gach uair, mar sin níl pasfhocal de dhíth ort.",
+      "subject": "Thug {company} rochtain duit ordú a dhéanamh ag {shop}"
+    },
+    "orderConfirmation": {
+      "amount": "{currency} {amount}",
+      "awaitingApproval": "Tá an t-ordú seo ag fanacht le formheas ó chomhghleacaí i do chuideachta. Próiseálaimid é nuair a fhormheastar é.",
+      "body": "Fuaireamar d'ordú ag {shop}. Seo an méid a d'ordaigh tú.",
+      "footer": "Seoladh an teachtaireacht seo ar son {shop}.",
+      "heading": "Ordú {order}",
+      "kicker": "Deimhniú ordaithe",
+      "line": "{quantity} × {name}",
+      "onInvoice": "Gheobhaidh tú sonrasc don ordú seo.",
+      "preview": "Fuaireamar d'ordú {order}.",
+      "shipping": "Seachadadh",
+      "subject": "Do ordú {order} ag {shop}",
+      "subtotal": "Fo-iomlán",
+      "tax": "Cáin",
+      "total": "Iomlán",
+      "view": "Féach ar d'ordú"
+    }
+  },
+  "dates": {
+    "allDay": "{date} (lá iomlán)",
+    "months": [
+      "Eanáir",
+      "Feabhra",
+      "Márta",
+      "Aibreán",
+      "Bea",
+      "Meitheamh",
+      "Iúil",
+      "Lúnasa",
+      "Meán Fómhair",
+      "Deireadh Fómhair",
+      "Samhain",
+      "Nollaig"
+    ]
+  },
+  "deletion": {
+    "cancelled": {
+      "body": "Cealaíodh scriosadh sceidealaithe {workspace}. Tá an spás oibre gníomhach arís.",
+      "kicker": "Scriosadh curtha ar ceal",
+      "preview": "Cealaíodh scriosadh {workspace}.",
+      "subject": "Tá do spás oibre WeldSuite \"{workspace}\" gníomhach arís"
+    },
+    "scheduled": {
+      "body": "Cuireadh {workspace} ar fionraí agus scriosfar go buan é ar {date}. Tá rochtain díchumasaithe cé go bhfuil sé ar fionraí.",
+      "contact": "Más dóigh leat gur botún é, déan teagmháil le tacaíocht WeldSuite roimh an dáta sin. Ina dhiaidh sin, baintear an spás oibre agus a chuid sonraí go léir go buan.",
+      "kicker": "Spás oibre curtha ar fionraí",
+      "preview": "Scriosfar {workspace} ar {date}.",
+      "reason": "Cúis",
+      "subject": "Tá do spás oibre WeldSuite \"{workspace}\" sceidealaithe lena scriosadh"
+    }
+  },
+  "deskReport": {
+    "agentResolved": "{count} réitithe",
+    "agents": "Gníomhairí is fearr",
+    "backlog": "Riaráiste anois",
+    "backlogOpen": "Oscail",
+    "backlogUnassigned": "Gan sannadh",
+    "backlogWaiting": "Ag fanacht leis an bhfoireann",
+    "csatShort": "CSAT",
+    "csvAttached": "Tá na huimhreacha ceangailte mar chomhad CSV.",
+    "footer": "Sceidealaigh {name} an tuarascáil seo (\"{schedule}\") i WeldDesk. Chun é a stopadh, cuir an sceideal as feidhm faoi Tuarascálacha.",
+    "footerNoName": "Seoltar an tuarascáil seo de réir an sceidil \"{schedule}\" i WeldDesk. Chun é a stopadh, cuir an sceideal as feidhm faoi Tuarascálacha.",
+    "introOverview": "Conas a d'éirigh leis an bhfoireann sa tréimhse seo, i gcomparáid leis an tréimhse roimhe.",
+    "introSaved": "Uimhreacha is déanaí na tuarascála seo.",
+    "kicker": "Tuarascáil WeldDesk · {period}",
+    "kpi": {
+      "created": "Ticéid nua",
+      "csat": "CSAT",
+      "firstResponseMedian": "An chéad fhreagra (airmheán)",
+      "resolutionMedian": "Réiteach (airmheán)",
+      "resolved": "Réitithe",
+      "slaCompliance": "Comhlíonadh SLA"
+    },
+    "newValue": "nua",
+    "noChange": "gan athrú",
+    "noData": "{title}: gan sonraí.",
+    "noValue": "Gan sonraí",
+    "open": "Oscail an tuarascáil",
+    "overview": "Forbhreathnú",
+    "periodRange": "{start} go {end}",
+    "points": "pt.",
+    "preview": "{report}, {period}.",
+    "subject": "Tuarascáil WeldDesk: {report} ({period})",
+    "units": {
+      "day": "l",
+      "hour": "u",
+      "minute": "nóim",
+      "second": "s"
+    }
+  },
+  "digest": {
+    "footer": "Tá tú ag fáil seo mar bhall de {workspace}.",
+    "heading": "Do thascanna",
+    "intro": "Dia duit {name}, seo a bhfuil ar do phláta.",
+    "kicker": "Achoimre laethúil · {date}",
+    "manage": "Socruithe achoimre",
+    "overdue": "Thar téarma",
+    "personal": "Pearsanta",
+    "preview": "{overdue} thar téarma, {today} dlite inniu, {week} dlite an tseachtain seo.",
+    "subject": {
+      "overdue": "Do thascanna: {count} thar téarma",
+      "upcoming": "Do thascanna inniu: {count}"
+    },
+    "today": "Dlite inniu",
+    "viewAll": "Féach ar gach tasc",
+    "week": "Dlite an tseachtain seo"
+  },
+  "enterprise": {
+    "contact": "Teagmhálaí",
+    "email": "Ríomhphost",
+    "kicker": "Fiosrúchán fiontair nua",
+    "org": "Eagraíocht Clerk",
+    "plan": "Plean reatha",
+    "replyHint": "Freagair an ríomhphost seo chun freagra a thabhairt ar {contact} go díreach.",
+    "source": "Foinse",
+    "subject": "Fiosrúchán fiontair: {company} ({size})",
+    "teamSize": "Méid na foirne",
+    "useCase": "Cás úsáide",
+    "user": "Úsáideoir Clerk",
+    "workspace": "Spás oibre"
+  },
+  "forms": {
+    "code": {
+      "body": "Cuir isteach an cód seo ar an bhfoirm:",
+      "expires": "Rachaidh an cód in éag i gceann {minutes} nóiméad.",
+      "footer": "Mura n-iarr tú an cód seo, is féidir leat neamhaird a dhéanamh den ríomhphost seo.",
+      "kicker": "Do chód chun an fhoirm a oscailt",
+      "preview": "Is é {code} do chód.",
+      "subject": "Do chód chun \"{title}\" a oscailt: {code}"
+    },
+    "digest": {
+      "anonymous": "Gan ainm",
+      "button": "Féach ar gach freagra",
+      "footer": "Faigheann tú an achoimre laethúil seo ó {workspace} toisc go leanann tú an fhoirm seo.",
+      "intro": "Tháinig {count} freagra nua isteach ón achoimre dheireanach.",
+      "kicker": "Achoimre laethúil",
+      "latest": "Na freagraí is déanaí",
+      "more": "Agus {count} eile.",
+      "preview": "{count} freagra nua ar \"{title}\" ón achoimre dheireanach.",
+      "subject": "{count} freagra nua ar \"{title}\""
+    },
+    "invite": {
+      "button": "Oscail an fhoirm",
+      "closes": "Dúntar an fhoirm ar {date}.",
+      "footer": "Is pearsanta an nasc seo. Ná seol ar aghaidh é, le do thoil.",
+      "kicker": "Thug {sender} cuireadh duit foirm a líonadh isteach",
+      "messageFrom": "Teachtaireacht ó {sender}",
+      "preview": "{title}: tá do nasc pearsanta istigh.",
+      "reminderKicker": "Meabhrúchán ó {sender}: níor fhreagair tú fós",
+      "reminderPreview": "Níor líon tú \"{title}\" isteach fós.",
+      "reminderSubject": "Meabhrúchán: \"{title}\"",
+      "subject": "Thug {sender} cuireadh duit \"{title}\" a líonadh isteach"
+    },
+    "quota": {
+      "bodyFull": "Taispeánann do chuid foirmeacha \"níl freagraí á nglacadh faoi láthair\" do chuairteoirí nua. Is féidir le daoine atá ag líonadh foirme cheana í a sheoladh fós.",
+      "bodyNear": "Leanann foirmeacha ag glacadh le freagraí go dtí go sroichtear an teorainn.",
+      "button": "Féach ar phleananna",
+      "footer": "Faigheann tú é seo toisc gur riarthóir tú ar an spás oibre.",
+      "headingFull": "D'úsáid tú do fhreagraí míosúla go léir",
+      "headingNear": "D'úsáid tú {percent}% de do fhreagraí míosúla",
+      "kicker": "Úsáid WeldForms",
+      "previewFull": "Tá gach {limit} freagra don mhí seo úsáidte ({used}).",
+      "previewNear": "{used} as {limit} freagra úsáidte an mhí seo.",
+      "resets": "Tosaíonn an comhaireamh arís ar {date}.",
+      "subjectFull": "Shroich {workspace} a theorainn freagraí foirme míosúla",
+      "subjectNear": "D'úsáid {workspace} 80% dá fhreagraí foirme míosúla",
+      "usage": "{used} as {limit} freagra críochnaithe an mhí seo."
+    },
+    "receipt": {
+      "body": "Seo cóip de do fhreagraí.",
+      "footer": "Faigheann tú an chóip seo toisc gur fhíoraigh tú an seoladh seo ar an bhfoirm.",
+      "kicker": "Go raibh maith agat as do fhreagra",
+      "preview": "Cóip den méid a sheol tú i \"{title}\".",
+      "reference": "Freagra #{number}",
+      "subject": "Do fhreagraí ar \"{title}\""
+    },
+    "response": {
+      "button": "Oscail an freagra",
+      "footer": "Faigheann tú é seo toisc go leanann tú an fhoirm seo. Athraigh é i socruithe fógra na foirme.",
+      "kicker": "Freagra nua",
+      "kickerFrom": "Freagra nua ó {respondent}",
+      "linkOnly": "Tá réimsí príobháideacha ar an bhfoirm seo, mar sin níl na freagraí sa ríomhphost seo. Oscail an freagra chun iad a léamh.",
+      "preview": "D'fhreagair duine éigin \"{title}\".",
+      "subject": "Freagra nua ar \"{title}\""
+    }
+  },
+  "hrBank": {
+    "byHr": "D'athraigh HR na sonraí bainc a n-íocann {employer} do thuarastal leo, ar {when}.",
+    "byYou": "D'athraigh tú na sonraí bainc a n-íocann {employer} do thuarastal leo, ar {when}.",
+    "greeting": "Dia duit {name},",
+    "greetingNoName": "Dia duit,",
+    "heading": "Athraíodh do shonraí bainc",
+    "kicker": "Párolla",
+    "notYou": "Mura raibh tú ag súil leis seo, inis do HR láithreach, roimh an gcéad rith pá eile.",
+    "preview": "Athraíodh an cuntas a n-íoctar do thuarastal leis.",
+    "privacy": "Ar mhaithe le do phríobháideachas, ní sheoltar an uimhir chuntais le ríomhphost choíche.",
+    "subject": "Athraíodh do shonraí bainc le haghaidh párolla"
+  },
+  "hrPayslip": {
+    "body": "Tá do pháipéar pá ó {employer} don íocaíocht ar {date} réidh. Is féidir leat é a léamh agus a íoslódáil i Mo HR.",
+    "greeting": "Dia duit {name},",
+    "greetingNoName": "Dia duit,",
+    "heading": "Tá do pháipéar pá réidh",
+    "kicker": "Páipéar pá",
+    "open": "Oscail mo pháipéar pá",
+    "preview": "Tá páipéar pá nua ó {employer} réidh le léamh.",
+    "privacy": "Ar mhaithe le do phríobháideachas, ní sheoltar sonraí pá le ríomhphost choíche.",
+    "subject": "Tá do pháipéar pá ó {employer} réidh"
+  },
+  "layout": {
+    "linkFallback": "Nó oscail an nasc seo:",
+    "sentVia": "Seolta trí {product}"
+  },
+  "meet": {
+    "footer": "Mura raibh tú ag súil leis an gcuireadh seo, is féidir leat neamhaird a dhéanamh den ríomhphost seo.",
+    "intro": "Thug {organizer} cuireadh duit chuig cruinniú físe.",
+    "join": "Glac páirt sa chruinniú",
+    "noAccount": "Níl cuntas ag teastáil. Osclaíonn an nasc an cruinniú i do bhrabhsálaí.",
+    "subject": "Thug {organizer} cuireadh duit chuig {title}",
+    "when": "Cathain"
+  },
+  "notifications": {
+    "footer": "Tá tú ag fáil seo toisc go bhfuil fógraí ríomhphoist ar siúl.",
+    "manage": "Socruithe fógra",
+    "open": "Oscail i WeldSuite"
+  },
+  "outboundAlert": {
+    "domains": "Fearainn na bhfaighteoirí",
+    "kicker": "Rabhadh poist amach",
+    "preview": "{summary}",
+    "recipients": "Faighteoirí chéad teagmhála inniu",
+    "review": "Oscail sa chonsól riaracháin",
+    "riskScore": "Scór riosca",
+    "severities": {
+      "info": "Eolas",
+      "urgent": "Práinneach",
+      "warning": "Rabhadh"
+    },
+    "severity": "Déine",
+    "sources": "Seolta trí",
+    "state": "Staid seolta",
+    "subject": "[{severity}] Post amach: {trigger} i {workspace}",
+    "templateSubject": "Ábhar an teimpléid",
+    "trigger": "Truicear",
+    "triggers": {
+      "bounce_rate": "Ráta ard preab",
+      "cold_outreach_template": "Teimpléad fógraíochta fuar",
+      "complaints": "Gearáin turscair",
+      "phishing": "Iascaireacht ghréasáin nó calaois",
+      "platform_budget": "Buiséad seolta an ardáin",
+      "risk_score": "Scór ard riosca",
+      "staff_review": "Athbhreithniú foirne"
+    },
+    "verdict": "Breithiúnas AI",
+    "workspace": "Spás oibre",
+    "workspaceId": "ID an spáis oibre"
+  },
+  "panel": {
+    "alert": {
+      "bodyFired": "Bhí {metric} {value} le haghaidh {period}: {condition}.",
+      "bodyResolved": "Bhí {metric} {value} le haghaidh {period}, gan {condition} a thuilleadh.",
+      "bodyTest": "Is tástáil é seo. Nuair a tharraingíonn an rabhadh, tagann a theachtaireacht anseo mar seo.",
+      "button": "Oscail an rabhadh",
+      "checked": "Seiceáilte",
+      "condition": "Coinníoll",
+      "conditionAbove": "os cionn {value}",
+      "conditionAnomaly": "lasmuigh den raon a bhfuiltear ag súil leis",
+      "conditionAny": "athraithe {percent}% nó níos mó i gcomparáid leis an tréimhse roimhe",
+      "conditionBelow": "faoi bhun {value}",
+      "conditionDecrease": "síos {percent}% nó níos mó ar an tréimhse roimhe",
+      "conditionIncrease": "suas {percent}% nó níos mó ar an tréimhse roimhe",
+      "footer": "Faigheann tú é seo toisc gur faighteoir tú den rabhadh WeldPanel seo.",
+      "headingFired": "Tá {alert} ag tarraingt",
+      "headingResolved": "Tá {alert} ar ais go gnáth",
+      "headingTest": "Teachtaireacht thástála do {alert}",
+      "intervals": {
+        "daily": "Gach lá",
+        "hourly": "Gach uair an chloig",
+        "weekly": "Gach seachtain"
+      },
+      "kicker": "Rabhadh WeldPanel · {project}",
+      "limit": "Teorainn",
+      "metric": "Méadracht",
+      "noData": "gan sonraí",
+      "period": "Tréimhse",
+      "preview": "{metric}: {value}",
+      "sensitivity": {
+        "high": "íogaireacht ard",
+        "low": "íogaireacht íseal",
+        "medium": "íogaireacht mheánach"
+      },
+      "subjectFired": "Rabhadh: {alert}",
+      "subjectResolved": "Réitithe: {alert}",
+      "subjectTest": "Tástáil: {alert}",
+      "value": "Luach",
+      "weekOf": "seachtain an {date}"
+    },
+    "exportFailing": {
+      "body": "Theip ar na {count} iarracht dheireanacha scríobh chuig {bucket}. Coinníonn WeldPanel air ag iarraidh; ní scipeáiltear aon rud, mar sin tagann an easpórtáil suas nuair a ghlacann an ceann scríbe le comhaid arís.",
+      "button": "Oscail easpórtálacha",
+      "error": "An earráid dheireanach",
+      "footer": "Faigheann tú é seo toisc gur shocraigh tú an easpórtáil seo.",
+      "heading": "Tá an easpórtáil {name} ag teipeadh",
+      "kicker": "Easpórtáil WeldPanel · {project}",
+      "subject": "Tá easpórtáil WeldPanel {name} ag teipeadh"
+    },
+    "reportDigest": {
+      "button": "Oscail i WeldPanel",
+      "failed": "Níorbh fhéidir an tuarascáil seo a rith.",
+      "footer": "Faigheann tú é seo toisc gur faighteoir tú den tuarascáil sceidealaithe {name}.",
+      "introDashboard": "Uimhreacha is déanaí an phainéil seo.",
+      "introReport": "Uimhreacha is déanaí na tuarascála seo.",
+      "kicker": "Tuarascáil sceidealaithe WeldPanel · {project}",
+      "labels": {
+        "bounceRate": "Ráta preab",
+        "breakdown": "Luachanna is mó",
+        "cohortSize": "Daoine sa chéad tréimhse",
+        "conversion": "Tiontú",
+        "pageviews": "Radhairc leathanaigh",
+        "period": "Tréimhse {n}",
+        "periods": "Coinneáil de réir tréimhse",
+        "retained": "Coinnithe tar éis tréimhse amháin",
+        "steps": "Céimeanna",
+        "topPages": "Leathanaigh is mó",
+        "visitors": "Cuairteoirí",
+        "visits": "Cuairteanna"
+      },
+      "more": "{count} tuarascáil eile ar an bpainéal.",
+      "newValue": "nua",
+      "noChange": "gan athrú",
+      "noData": "Gan sonraí sa tréimhse seo.",
+      "openToSee": "Oscail an tuarascáil i WeldPanel chun í a fheiceáil.",
+      "preview": "Uimhreacha is déanaí {target}.",
+      "previous": "an tréimhse roimhe {value}",
+      "subject": "{name}: {target}"
+    },
+    "usage": {
+      "amount": "{used} as {allowance}",
+      "bodyEventsBlocked": "Ní féidir le do sparán creidmheasanna an chéad bhloc úsáide eile a chlúdach agus tá imeachtaí níos mó ná 10% os cionn an liúntais, mar sin scaoiltear imeachtaí agus taifeadtaí nua go dtí an mhí seo chugainn, uas-suimiú nó uasghrádú pleana. Ní féidir imeachtaí scaoilte a aisghabháil.",
+      "bodyFull": "Muirearaítear úsáid thar an liúntas anois ó do sparán creidmheasanna i mbloic, mar sin leanann an rianú ar aghaidh.",
+      "bodyNear": "Muirearaítear úsáid thar an liúntas ó do sparán creidmheasanna i mbloic, mar sin leanann an rianú ar aghaidh.",
+      "bodyReplayBlocked": "Ní féidir le do sparán creidmheasanna an chéad bhloc úsáide eile a chlúdach, mar sin ní dhéantar taifeadtaí nua. Comhaireamh fós imeachtaí. Cuir creidmheasanna leis nó uasghrádaigh do phlean chun leanúint.",
+      "button": "Féach ar an úsáid",
+      "events": "Imeachtaí",
+      "footer": "Faigheann tú é seo toisc gur úinéir tú ar an spás oibre.",
+      "headingEventsBlocked": "Tá imeachtaí nua á scaoileadh",
+      "headingFull": "D'úsáid tú do liúntas míosúil",
+      "headingNear": "D'úsáid tú 80% de do liúntas míosúil",
+      "headingReplayBlocked": "Stop taifeadtaí nua",
+      "kicker": "Úsáid WeldPanel",
+      "previewBlocked": "Ní féidir le do sparán creidmheasanna tuilleadh úsáide WeldPanel a chlúdach.",
+      "previewFull": "Tá an liúntas don mhí seo úsáidte: {events} imeacht agus {recordings} taifeadadh.",
+      "previewNear": "{events} imeacht agus {recordings} taifeadadh úsáidte an mhí seo.",
+      "recordings": "Taifeadtaí",
+      "resets": "Tosaíonn an comhaireamh arís ar {date}.",
+      "subjectEventsBlocked": "Tá WeldPanel ag scaoileadh imeachtaí do {workspace}",
+      "subjectFull": "D'úsáid {workspace} a liúntas WeldPanel don mhí seo",
+      "subjectNear": "D'úsáid {workspace} 80% dá liúntas WeldPanel",
+      "subjectReplayBlocked": "Stop WeldPanel de sheisiúin a thaifeadadh do {workspace}"
+    }
+  },
+  "partner": {
+    "dunning": {
+      "alreadyPaid": "Má d'íoc tú cheana, níl gá le haon ghníomh: nuashonrófar an stádas nuair a thiocfaidh an íocaíocht.",
+      "amount": "Méid",
+      "dueDate": "Dáta dlite",
+      "finalWarning": {
+        "body": "Tá do ráiteas WeldSuite do {period} ({amount}) gan íoc fós. Ar {readOnlyDate} beidh gach spás oibre a bhainistíonn tú inléite amháin: is féidir le baill síniú isteach agus a gcuid sonraí a fheiceáil agus a easpórtáil fós, ach ní féidir leo aon rud a athrú.",
+        "kicker": "Rabhadh deiridh",
+        "preview": "Íoc an ráiteas do {period} roimh {readOnlyDate}.",
+        "subject": "Rabhadh deiridh: beidh do spásanna oibre inléite amháin ar {readOnlyDate}"
+      },
+      "openPortal": "Oscail an tairseach comhpháirtí",
+      "overdue": "Thar téarma",
+      "overdueDays": "{days} lá",
+      "pastDue": {
+        "body": "Bhí do ráiteas WeldSuite do {period} ({amount}) dlite ar {dueDate}. Mura n-íoctar é, beidh na spásanna oibre a bhainistíonn tú inléite amháin ar {readOnlyDate}.",
+        "kicker": "Íocaíocht thar téarma",
+        "preview": "Tá do ráiteas WeldSuite do {period} thar téarma.",
+        "subject": "Íocaíocht thar téarma: ráiteas WeldSuite do {period}"
+      },
+      "payInvoice": "Íoc sonrasc",
+      "readOnlyDate": "Inléite amháin ó",
+      "statement": "Ráiteas",
+      "suspended": {
+        "body": "Tá do ráiteas WeldSuite do {period} ({amount}) {days} lá thar téarma, mar sin tá gach spás oibre a bhainistíonn tú inléite amháin anois. Is féidir le baill síniú isteach agus a gcuid sonraí a fheiceáil agus a easpórtáil fós. Ní scriostar aon rud, agus nuair a íocfar an ráiteas bainfear an srian go huathoibríoch.",
+        "kicker": "Spásanna oibre inléite amháin",
+        "preview": "Tá na spásanna oibre a bhainistíonn tú inléite amháin go dtí go n-íocfar an ráiteas.",
+        "subject": "Tá do spásanna oibre inléite amháin: ráiteas WeldSuite do {period} gan íoc"
+      }
+    },
+    "invitation": {
+      "body": "Cuireadh tú le {partner} i dtairseach comhpháirtí WeldSuite mar {role}. Sínigh isteach leis an seoladh ríomhphoist seo chun spásanna oibre, ceadúnais agus ráitis a bhainistiú.",
+      "footer": "Seoladh an cuireadh seo chuig {email}.",
+      "kicker": "Cuireadh chuig an tairseach comhpháirtí",
+      "open": "Oscail an tairseach comhpháirtí",
+      "preview": "Bainistigh spásanna oibre agus ceadúnais {partner} le WeldSuite.",
+      "roles": {
+        "admin": "Riarthóir",
+        "billing": "Billeáil",
+        "owner": "Úinéir",
+        "viewer": "Breathnóir"
+      },
+      "subject": "Tugadh cuireadh duit chuig tairseach comhpháirtí {partner}"
+    }
+  },
+  "portal": {
+    "expiresCode": "Rachaidh an cód in éag i gceann {minutes} nóiméad.",
+    "expiresLink": "Rachaidh an nasc agus an cód in éag i gceann {minutes} nóiméad.",
+    "footer": "Mura raibh tú ag iarraidh síniú isteach, is féidir leat neamhaird a dhéanamh den ríomhphost seo.",
+    "kickerCode": "Do chód síniú isteach",
+    "kickerLink": "Sínigh isteach",
+    "preview": "Is é {code} do chód síniú isteach.",
+    "signIn": "Sínigh isteach",
+    "subject": {
+      "code": "Do chód síniú isteach {portal}: {code}",
+      "link": "Sínigh isteach i {portal}"
+    },
+    "useCode": "Cuir isteach an cód seo chun síniú isteach:",
+    "useLink": "Nó cuir isteach an cód seo:"
+  },
+  "portalInvite": {
+    "body": "I dtairseach tionscadail {workspace} is féidir leat dul chun cinn an tionscadail seo a leanúint, a thuarascálacha stádais a léamh agus an méid a theastaíonn do chinneadh a fhormheas.",
+    "footer": "Seoladh an cuireadh seo ar son {workspace}. Mura raibh tú ag súil leis, is féidir leat neamhaird a dhéanamh den ríomhphost seo.",
+    "greeting": "Dia duit {name},",
+    "greetingNoName": "Dia duit,",
+    "kicker": "Thug {inviter} cuireadh duit tionscadal a leanúint",
+    "kickerNoInviter": "Tugadh cuireadh duit tionscadal a leanúint",
+    "open": "Oscail tairseach an tionscadail",
+    "preview": "Thug {inviter} cuireadh duit {project} a leanúint.",
+    "previewNoInviter": "Tugadh cuireadh duit {project} a leanúint.",
+    "signIn": "Níl pasfhocal de dhíth ort. Oscail an tairseach agus cuir isteach an seoladh ríomhphoist seo: seolaimid cód aon úsáide chugat chun síniú isteach.",
+    "subject": "Tugadh cuireadh duit {project} a leanúint"
+  },
+  "reachApproved": {
+    "body": "Fhormheasamar {workspace} do WeldReach. Oscail é chun do shonraí seoltóra, modh íocaíochta do bhoscaí isteach agus do chéad fhearann a chur leis.",
+    "greeting": "Dia duit {name},",
+    "greetingNoName": "Dia duit,",
+    "heading": "Tá WeldReach réidh",
+    "kicker": "Rochtain formheasta",
+    "limits": "Chun tús a chur leis, is féidir leat suas le {domains} fearann agus {mailboxes} bosca isteach a cheangal, agus suas le {sends} ríomhphost in aghaidh an lae a sheoladh. Iarr orainn má theastaíonn níos mó uait.",
+    "open": "Oscail WeldReach",
+    "preview": "Formheasadh do rochtain ar WeldReach.",
+    "subject": "Tá WeldReach réidh do {workspace}",
+    "terms": "Fanann an seoladh faoi réir na dtéarmaí a ghlac tú leo: seoltaí gnó amháin, d'aitheantas agus rogha diúltaithe i ngach ríomhphost, agus urramaítear diúltuithe go buan. Is féidir le WeldSuite an seoladh a chur ar sos má éiríonn gearáin nó preabanna ard."
+  },
+  "reachRejected": {
+    "again": "Má athraíonn do chás, is féidir leat rochtain a iarraidh arís ón siopa aipeanna. Le haghaidh ceisteanna, déan teagmháil le tacaíocht WeldSuite.",
+    "body": "Rinneamar athbhreithniú ar an iarratas ar rochtain WeldReach do {workspace} agus níorbh fhéidir linn é a fhormheas faoi láthair.",
+    "greeting": "Dia duit {name},",
+    "greetingNoName": "Dia duit,",
+    "heading": "Níorbh fhéidir linn d'iarratas a fhormheas",
+    "kicker": "Iarratas ar rochtain",
+    "open": "Oscail an siopa aipeanna",
+    "preview": "Níorbh fhéidir linn d'iarratas ar rochtain WeldReach a fhormheas.",
+    "reason": "Cúis",
+    "subject": "Do iarratas ar rochtain WeldReach do {workspace}"
+  },
+  "sign": {
+    "code": {
+      "body": "Cuir isteach an cód seo ar an leathanach síniúcháin:",
+      "expires": "Rachaidh an cód in éag i gceann {minutes} nóiméad.",
+      "footer": "Mura ndearna tú nasc síniúcháin a oscailt díreach anois, is féidir leat neamhaird a dhéanamh den ríomhphost seo.",
+      "kicker": "Do chód chun an doiciméad a oscailt",
+      "preview": "Is é {code} do chód.",
+      "subject": "Do chód chun \"{title}\" a oscailt: {code}"
+    },
+    "completed": {
+      "attached": "Tá an doiciméad sínithe ceangailte, mar aon le deimhniú críochnaithe a thaifeadann cé a shínigh agus cathain.",
+      "button": "Íoslódáil an PDF sínithe",
+      "download": "Íoslódáil an doiciméad sínithe lena dheimhniú críochnaithe:",
+      "footer": "Coinnigh an ríomhphost seo nó an PDF mar chóip den doiciméad sínithe.",
+      "kicker": "Shínigh gach duine",
+      "open": "Oscail an t-iarratas",
+      "preview": "Shínigh gach duine \"{title}\".",
+      "signers": "Sínithe ag",
+      "subject": "Tá \"{title}\" sínithe"
+    },
+    "declined": {
+      "body": "Tá an t-iarratas dúnta; ní féidir le haon duine eile é a shíniú. Is féidir leat iarratas nua a sheoladh nuair a bheidh sé réitithe agat.",
+      "kicker": "Dhiúltaigh {name} síniú",
+      "open": "Oscail an t-iarratas",
+      "preview": "Dhiúltaigh {name} síniú.",
+      "reason": "A gcúis",
+      "subject": "Dhiúltaigh {name} \"{title}\" a shíniú"
+    },
+    "expired": {
+      "body": "Níor shínigh gach duine roimh an dáta éaga, mar sin tá an t-iarratas dúnta agus stop a naisc ag obair. Seol iarratas nua má theastaíonn na síniúcháin fós.",
+      "kicker": "Chuaigh d'iarratas síniúcháin in éag",
+      "open": "Oscail an t-iarratas",
+      "preview": "Níor shínigh gach duine \"{title}\" in am.",
+      "subject": "Chuaigh \"{title}\" in éag sular shínigh gach duine",
+      "unsigned": "Gan síniú ag"
+    },
+    "request": {
+      "button": "Athbhreithnigh agus sínigh",
+      "expires": "Sínigh roimh {date}. Ina dhiaidh sin stopann an nasc ag obair.",
+      "footer": "Is pearsanta an nasc sa ríomhphost seo. Ná seol ar aghaidh é: is féidir le haon duine a bhfuil sé aige an doiciméad a oscailt agus a shíniú mar thusa.",
+      "kicker": "Sheol {sender} doiciméad chugat le síniú",
+      "messageFrom": "Teachtaireacht ó {sender}",
+      "preview": "Athbhreithnigh agus sínigh \"{title}\".",
+      "reminderKicker": "Meabhrúchán: tá {sender} ag fanacht le do shíniú",
+      "reminderPreview": "Meabhrúchán chun \"{title}\" a athbhreithniú agus a shíniú.",
+      "reminderSubject": "Meabhrúchán: tá {sender} ag fanacht leat chun \"{title}\" a shíniú",
+      "subject": "Sheol {sender} \"{title}\" chugat le síniú"
+    },
+    "voided": {
+      "body": "Ní gá duit é a shíniú a thuilleadh, agus stop an nasc síniúcháin ag obair.",
+      "kicker": "Chuir {sender} an t-iarratas síniúcháin seo ar ceal",
+      "preview": "Chuir {sender} an t-iarratas síniúcháin seo ar ceal.",
+      "reason": "A gcúis",
+      "subject": "Cuireadh \"{title}\" ar ceal"
+    }
+  },
+  "statusReport": {
+    "footer": "Tá tú ag fáil seo toisc go leanann tú {project}.",
+    "intro": "Dia duit {name}, seo an tuarascáil stádais is déanaí.",
+    "introNoName": "Seo an tuarascáil stádais is déanaí.",
+    "kicker": "Tuarascáil stádais · {period}",
+    "preview": "{project}: {status}. Tuarascáil stádais do {period}.",
+    "publishedBy": "Foilsithe ag {name}.",
+    "status": {
+      "amber": "I mbaol",
+      "green": "Ar an mbóthar ceart",
+      "red": "Ar strae"
+    },
+    "statusLabel": "Stádas foriomlán",
+    "subject": "Tuarascáil stádais: {project}, {period} ({status})",
+    "view": "Féach ar an tuarascáil iomlán"
+  },
+  "task": {
+    "due": "Dlite",
+    "intro": "Shann {assigner} tasc duit.",
+    "priorities": {
+      "high": "Ard",
+      "low": "Íseal",
+      "medium": "Meánach",
+      "urgent": "Práinneach"
+    },
+    "priority": "Tosaíocht",
+    "project": "Tionscadal",
+    "subject": "Shann {assigner} duit: {title}",
+    "view": "Féach ar an tasc"
+  },
+  "workspaceInvite": {
+    "accept": "Glac leis an gcuireadh",
+    "body": "Tugadh cuireadh duit chuig {workspace} ar WeldSuite mar {role}. Glac leis an gcuireadh chun tús a chur leis.",
+    "footer": "Seoladh an cuireadh seo chuig {email}. Mura raibh tú ag súil leis, is féidir leat neamhaird a dhéanamh den ríomhphost seo.",
+    "intro": "Thug {inviter} cuireadh duit dul isteach i",
+    "preview": "Glac páirt i {workspace} ar WeldSuite.",
+    "subject": "Thug {inviter} cuireadh duit chuig {workspace} ar WeldSuite"
+  }
+}

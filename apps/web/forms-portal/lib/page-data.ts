@@ -18,11 +18,15 @@ export interface PageData {
  * dictionaries stay out of the browser bundle: the page carries just the one
  * the reader needs.
  */
-export const getPageData = createServerFn({ method: 'GET' }).handler((): PageData => {
+export const getPageData = createServerFn({ method: 'GET' }).handler((): Promise<PageData> => {
   const request = getRequest()
-  const locale = localeFromRequest(request.headers.get('cookie'), request.headers.get('accept-language'))
-  return { locale, strings: dictionaryFor(locale) }
+  return pageData(localeFromRequest(request.headers.get('cookie'), request.headers.get('accept-language')))
 })
+
+/** A language and its dictionary. */
+async function pageData(locale: Locale): Promise<PageData> {
+  return { locale, strings: await dictionaryFor(locale) }
+}
 
 export type FormPageData =
   | (PageData & { kind: 'ready'; form: PublicForm; seed: string })
@@ -66,11 +70,11 @@ export const getFormPage = createServerFn({ method: 'GET' })
 
 async function formPage(request: Request, data: FormPageInput): Promise<FormPageData> {
   const fallback = localeFromRequest(request.headers.get('cookie'), request.headers.get('accept-language'))
-  if (!/^[A-Za-z0-9_-]{1,40}$/.test(data.publicId)) return { kind: 'not_found', locale: fallback, strings: dictionaryFor(fallback) }
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(data.publicId)) return { kind: 'not_found', ...(await pageData(fallback)) }
 
   const found = await cachedForm(request, data.publicId)
   if (!('form' in found)) {
-    if (found.status === 404) return { kind: 'not_found', locale: fallback, strings: dictionaryFor(fallback) }
+    if (found.status === 404) return { kind: 'not_found', ...(await pageData(fallback)) }
     // Anything else is a failure worth showing as one (and logging).
     throw new Error(`forms-api answered ${found.status} for a public form`)
   }
@@ -82,9 +86,9 @@ async function formPage(request: Request, data: FormPageInput): Promise<FormPage
 
   const embed: EmbedMode | null = isEmbedMode(data.embed) ? data.embed : null
   if (form.respondentMode === 'members' && form.membersUrl && !embed && form.state === 'open') {
-    return { kind: 'redirect', href: form.membersUrl, locale, strings: dictionaryFor(locale) }
+    return { kind: 'redirect', href: form.membersUrl, ...(await pageData(locale)) }
   }
-  return { kind: 'ready', form, seed: crypto.randomUUID().slice(0, 8), locale, strings: dictionaryFor(locale) }
+  return { kind: 'ready', form, seed: crypto.randomUUID().slice(0, 8), ...(await pageData(locale)) }
 }
 
 export type HomePageData = (PageData & { kind: 'landing' }) | FormPageData
@@ -111,5 +115,5 @@ export const getHomePage = createServerFn({ method: 'GET' }).handler(async (): P
   const publicId = await homeForm(request)
   if (publicId) return formPage(request, { publicId })
   const locale = localeFromRequest(request.headers.get('cookie'), request.headers.get('accept-language'))
-  return { kind: 'landing', locale, strings: dictionaryFor(locale) }
+  return { kind: 'landing', ...(await pageData(locale)) }
 })

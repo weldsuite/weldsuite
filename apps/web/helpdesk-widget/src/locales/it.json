@@ -1,0 +1,124 @@
+{
+  "rating": {
+    "prompt": "Com'è andata?",
+    "hint": "Valuta questa conversazione",
+    "star": "{rating} su 5",
+    "labels": [
+      "Pessimo",
+      "Scarso",
+      "OK",
+      "Buona",
+      "Fantastico"
+    ],
+    "commentPlaceholder": "Raccontaci di più (facoltativo)",
+    "submit": "Invia",
+    "thanks": "Grazie per il tuo feedback!",
+    "failed": "Impossibile inviare la tua valutazione. Riprova.",
+    "rated": "Hai valutato questa conversazione {rating}/5"
+  },
+  "away": {
+    "title": "Al momento non siamo disponibili",
+    "message": "Lascia un messaggio e ti risponderemo via email.",
+    "backAt": "Di ritorno alle {time}",
+    "backOn": "Di ritorno {day} alle {time}",
+    "emailTitle": "Lascia la tua email così possiamo risponderti",
+    "emailHint": "Al momento non siamo disponibili, quindi ti risponderemo via email."
+  },
+  "replyTime": {
+    "few_minutes": "Di solito risponde in pochi minuti",
+    "hour": "Di solito risponde entro un'ora",
+    "few_hours": "Di solito risponde in poche ore",
+    "day": "Di solito risponde entro un giorno"
+  },
+  "signIn": {
+    "title": "Accedi per chattare con noi",
+    "message": "Accedi su {site} per chattare con noi.",
+    "messageNoSite": "Accedi a questo sito web per chattare con noi.",
+    "hint": "Dopo l'accesso, le tue conversazioni appariranno qui."
+  },
+  "selfService": {
+    "suggestionsTitle": "Questi articoli potrebbero aiutarti",
+    "openArticle": "Apri articolo",
+    "showExcerpt": "Mostra riepilogo",
+    "hideExcerpt": "Nascondi riepilogo",
+    "dismiss": "Ignora"
+  },
+  "thread": {
+    "you": "Tu",
+    "justNow": "Adesso"
+  },
+  "common": {
+    "close": "Chiudi",
+    "back": "Indietro",
+    "support": "Supporto",
+    "conversation": "Conversazione"
+  },
+  "launcher": {
+    "open": "Apri il widget di assistenza",
+    "close": "Chiudi il widget di assistenza",
+    "logoAlt": "Aiuto"
+  },
+  "nav": {
+    "home": "Home",
+    "messages": "Messaggi"
+  },
+  "home": {
+    "greeting": "Ciao {name} 👋",
+    "greetingNoName": "Ciao 👋",
+    "recentMessage": "Messaggio recente",
+    "sendMessage": "Inviaci un messaggio"
+  },
+  "messages": {
+    "title": "Messaggi",
+    "empty": "Nessun messaggio",
+    "emptyHint": "Qui verranno mostrati i messaggi del team",
+    "closed": "Chiuse"
+  },
+  "conversation": {
+    "notSent": "Non inviato · Tocca per riprovare",
+    "sending": "Invio in corso…",
+    "closedEvent": "Conversazione chiusa",
+    "reopenedEvent": "Conversazione riaperta",
+    "assignedEvent": "Un membro del team si è unito alla conversazione",
+    "replySoon": "Il team risponderà il prima possibile",
+    "typing": "{name} sta scrivendo…",
+    "typingLabel": "Sta scrivendo",
+    "closedNotice": "Questa conversazione è stata chiusa. Invia un messaggio per riaprirla.",
+    "askPlaceholder": "Fai una domanda…",
+    "replyPlaceholder": "Scrivi una risposta…",
+    "messageLabel": "Messaggio",
+    "attach": "Allega un file",
+    "send": "Invia",
+    "removeFile": "Rimuovi {name}"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "Puoi allegare fino a {count} file",
+      "other": "Puoi allegare fino a {count} file"
+    },
+    "unsupportedType": "Questo tipo di file non è supportato",
+    "tooLarge": "Il file è troppo grande (max {size} MB)",
+    "uploadFailed": "Caricamento non riuscito"
+  },
+  "email": {
+    "notifiedAt": "Riceverai una notifica a {email}",
+    "title": "Ricevi notifiche via email",
+    "hint": "Ti invieremo un'email quando rispondiamo, nel caso tu abbia lasciato la pagina.",
+    "placeholder": "tu@example.com",
+    "save": "Salva",
+    "invalid": "Inserisci un indirizzo email valido."
+  },
+  "time": {
+    "now": "ora",
+    "minutes": "{count}m",
+    "hours": "{count}h",
+    "days": "{count} g"
+  },
+  "poweredBy": "Fornito da",
+  "errors": {
+    "title": "Si è verificato un errore",
+    "body": "Si è verificato un errore nel widget.",
+    "retry": "Riprova",
+    "loadFailed": "Impossibile caricare la chat. Riprova più tardi."
+  }
+}

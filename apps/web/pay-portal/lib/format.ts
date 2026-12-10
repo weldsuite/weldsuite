@@ -29,11 +29,22 @@ export function formatDate(value: string, locale: Locale): string {
   return new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: 'long', timeZone: 'UTC' }).format(date)
 }
 
-/** A moment in UTC, labelled as such. */
+/**
+ * A moment in UTC, labelled as such. The parts are named one by one: `Intl`
+ * refuses `timeZoneName` next to `dateStyle` or `timeStyle` (a TypeError).
+ */
 export function formatDateTime(value: string, locale: Locale): string {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
-  return new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC', timeZoneName: 'short' }).format(date)
+  return new Intl.DateTimeFormat(intlLocale(locale), {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'UTC',
+    timeZoneName: 'short',
+  }).format(date)
 }
 
 /** The lines of an address, empty ones left out: street, then "postal code city", then country. */

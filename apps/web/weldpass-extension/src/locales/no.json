@@ -1,0 +1,650 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Fyll ut og lagre teamets WeldPass-pålogginger rett i feltene der du trenger dem."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "nb-NO"
+  },
+  "loading": {
+    "message": "Laster …"
+  },
+  "retry": {
+    "message": "Prøv igjen"
+  },
+  "cancel": {
+    "message": "Avbryt"
+  },
+  "openWebApp": {
+    "message": "Åpne WeldSuite"
+  },
+  "signedOutTitle": {
+    "message": "Logg inn på WeldPass"
+  },
+  "signedOutBody": {
+    "message": "Logg inn med WeldSuite-kontoen din på $1."
+  },
+  "noWorkspaceTitle": {
+    "message": "Ingen arbeidsområde ennå"
+  },
+  "noWorkspaceBody": {
+    "message": "Kontoen din har ikke noe arbeidsområde på denne serveren ennå. Opprett eller bli med i et i WeldSuite."
+  },
+  "authFailedTitle": {
+    "message": "Kan ikke kontrollere påloggingen din"
+  },
+  "tabLogins": {
+    "message": "Pålogginger"
+  },
+  "searchLabel": {
+    "message": "Søk i pålogginger"
+  },
+  "forHost": {
+    "message": "For $1"
+  },
+  "allLogins": {
+    "message": "Alle pålogginger"
+  },
+  "searchResults": {
+    "message": "Resultater"
+  },
+  "noMatches": {
+    "message": "Ingen lagrede pålogginger for dette nettstedet."
+  },
+  "noResults": {
+    "message": "Ingen pålogginger samsvarer med søket."
+  },
+  "noItems": {
+    "message": "Ingen pålogginger er lagret ennå."
+  },
+  "saveForSite": {
+    "message": "Lagre pålogging for dette nettstedet"
+  },
+  "fill": {
+    "message": "Fyll"
+  },
+  "fillItem": {
+    "message": "Fyll ut $1"
+  },
+  "copyUsername": {
+    "message": "Kopier brukernavn"
+  },
+  "copyPassword": {
+    "message": "Kopier passord"
+  },
+  "copyTotp": {
+    "message": "Kopier 2FA-kode"
+  },
+  "openSite": {
+    "message": "Åpne nettsted"
+  },
+  "usernameCopied": {
+    "message": "Brukernavnet er kopiert."
+  },
+  "passwordCopied": {
+    "message": "Passordet er kopiert."
+  },
+  "totpCopied_one": {
+    "message": "2FA-koden er kopiert. Gyldig i $1 sekund til."
+  },
+  "totpCopied_other": {
+    "message": "2FA-koden er kopiert. Gyldig i $1 sekunder til."
+  },
+  "noPassword": {
+    "message": "Denne påloggingen har ikke noe passord."
+  },
+  "copyFailed": {
+    "message": "Kunne ikke kopiere til utklippstavlen."
+  },
+  "filledBoth": {
+    "message": "Fylte ut brukernavn og passord."
+  },
+  "filledPassword": {
+    "message": "Fylte ut passordet."
+  },
+  "filledUsername": {
+    "message": "Fylte ut brukernavnet. Gå videre til passordtrinnet, og trykk deretter på Fyll ut igjen."
+  },
+  "fillNoFields": {
+    "message": "Fant ikke noe påloggingsskjema på denne siden."
+  },
+  "fillInsecure": {
+    "message": "Av sikkerhetshensyn fyller WeldPass bare ut på https-sider."
+  },
+  "fillUnsupported": {
+    "message": "WeldPass kan ikke fylle ut på denne siden."
+  },
+  "fillNoPage": {
+    "message": "Ingen side å fylle ut. Åpne nettstedet og prøv igjen."
+  },
+  "fillHostMismatch": {
+    "message": "Denne påloggingen hører til et annet nettsted."
+  },
+  "fillPageChanged": {
+    "message": "Siden endret seg under utfyllingen. Ingenting ble fylt ut."
+  },
+  "fillFailed": {
+    "message": "Kunne ikke nå siden. Last den inn på nytt og prøv igjen."
+  },
+  "fieldTitle": {
+    "message": "Tittel"
+  },
+  "fieldUrl": {
+    "message": "Nettsted"
+  },
+  "fieldUsername": {
+    "message": "Brukernavn"
+  },
+  "fieldPassword": {
+    "message": "Passord"
+  },
+  "fieldVault": {
+    "message": "Hvelv"
+  },
+  "personalVault": {
+    "message": "Personlig"
+  },
+  "showPassword": {
+    "message": "Vis passord"
+  },
+  "hidePassword": {
+    "message": "Skjul passord"
+  },
+  "save": {
+    "message": "Lagre pålogging"
+  },
+  "saving": {
+    "message": "Lagrer …"
+  },
+  "saved": {
+    "message": "Påloggingen er lagret."
+  },
+  "noWritableVault": {
+    "message": "Du har ikke noe hvelv du kan legge til pålogginger i."
+  },
+  "validationFailed": {
+    "message": "Sjekk feltene og prøv igjen."
+  },
+  "genPassword": {
+    "message": "Generert passord"
+  },
+  "genLength": {
+    "message": "Lengde"
+  },
+  "genUppercase": {
+    "message": "Store bokstaver"
+  },
+  "genDigits": {
+    "message": "Siffer"
+  },
+  "genSymbols": {
+    "message": "Symboler"
+  },
+  "genRegenerate": {
+    "message": "Nytt passord"
+  },
+  "genCopy": {
+    "message": "Kopier"
+  },
+  "genFill": {
+    "message": "Fyll ut på siden"
+  },
+  "genFilled_one": {
+    "message": "Fylte ut $1 passordfelt."
+  },
+  "genFilled_other": {
+    "message": "Fylte ut $1 passordfelt."
+  },
+  "genNoFields": {
+    "message": "Fant ikke noe felt for nytt passord på denne siden."
+  },
+  "strengthLabel": {
+    "message": "Styrke"
+  },
+  "strengthWeak": {
+    "message": "Svak"
+  },
+  "strengthFair": {
+    "message": "Middels"
+  },
+  "strengthStrong": {
+    "message": "Sterk"
+  },
+  "errorSession": {
+    "message": "Økten din er utløpt. Logg inn på nytt."
+  },
+  "errorForbidden": {
+    "message": "Du har ikke tilgang til passordbehandleren i dette arbeidsområdet."
+  },
+  "errorNotFound": {
+    "message": "Den påloggingen finnes ikke lenger."
+  },
+  "errorNetwork": {
+    "message": "Får ikke kontakt med WeldSuite. Sjekk tilkoblingen."
+  },
+  "errorGeneric": {
+    "message": "Noe gikk galt. Prøv igjen."
+  },
+  "close": {
+    "message": "Lukk"
+  },
+  "moreTabs": {
+    "message": "Flere faner"
+  },
+  "moreTabsCount": {
+    "message": "+{count} til"
+  },
+  "errorServer": {
+    "message": "WeldPass får ikke kontakt med bakgrunnstjenesten sin. Lukk dette og prøv igjen."
+  },
+  "inlineOpen": {
+    "message": "Åpne WeldPass"
+  },
+  "inlineMenuTitle": {
+    "message": "WeldPass-pålogginger"
+  },
+  "loadingWorkspaces": {
+    "message": "Laster arbeidsområdene dine …"
+  },
+  "menuExpired": {
+    "message": "Denne menyen er lukket. Klikk på feltet igjen."
+  },
+  "menuFrameOrigin": {
+    "message": "Fyller ut i $1, en ramme på denne siden."
+  },
+  "menuListLabel": {
+    "message": "Lagrede pålogginger for dette nettstedet"
+  },
+  "menuNoTotp": {
+    "message": "Ingen 2FA-koder lagret for dette nettstedet."
+  },
+  "menuTotpFor": {
+    "message": "2FA-kode for $1"
+  },
+  "menuUnsupported": {
+    "message": "Denne nettleseren kan ikke bekrefte at menyen er synlig, så WeldPass fyller ikke ut fra den. Bruk knappen på verktøylinjen i stedet."
+  },
+  "menuUseGenerated": {
+    "message": "Bruk dette passordet"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Velg et arbeidsområde"
+  },
+  "promptExpired": {
+    "message": "Denne påloggingen venter ikke lenger på å bli lagret."
+  },
+  "promptNever": {
+    "message": "Aldri for dette nettstedet"
+  },
+  "promptNoUsername": {
+    "message": "Uten brukernavn"
+  },
+  "promptNotNow": {
+    "message": "Ikke nå"
+  },
+  "promptSaveTitle": {
+    "message": "Lagre pålogging for $1?"
+  },
+  "promptTitle": {
+    "message": "Lagre pålogging med WeldPass"
+  },
+  "promptUpdate": {
+    "message": "Oppdater"
+  },
+  "promptUpdateTitle": {
+    "message": "Oppdatere passordet for $1?"
+  },
+  "serverAddressEmpty": {
+    "message": "Skriv inn adressen til serveren din."
+  },
+  "serverAddressInsecure": {
+    "message": "Bruk en https-adresse. Vanlig http fungerer bare for localhost."
+  },
+  "serverAddressInvalid": {
+    "message": "Det er ikke en serveradresse."
+  },
+  "serverChange": {
+    "message": "Bruk en annen server"
+  },
+  "serverGrant": {
+    "message": "Gi tilgang"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Denne serveren støtter ennå ikke pålogging fra WeldPass-utvidelsen. Be administratoren om å angi OIDC_EXTENSION_CLIENT_ID."
+  },
+  "serverNoPermission": {
+    "message": "WeldPass trenger tillatelse fra deg for å nå denne serveren og påloggingssiden dens."
+  },
+  "serverNoWeldPass": {
+    "message": "Denne serveren tilbyr ikke WeldPass."
+  },
+  "serverNotWeldSuite": {
+    "message": "Den adressen er ikke en WeldSuite-server, eller den kjører en utgave WeldPass ikke kan bruke."
+  },
+  "serverUnreachable": {
+    "message": "Får ikke kontakt med serveren. Sjekk tilkoblingen og prøv igjen."
+  },
+  "settingsAccount": {
+    "message": "Kontoen din"
+  },
+  "settingsAddSite": {
+    "message": "Legg til nettsted"
+  },
+  "settingsInline": {
+    "message": "Menyer i påloggingsfelt"
+  },
+  "settingsInlineMenus": {
+    "message": "Vis WeldPass i påloggingsfelt"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "Et ikon i felt for pålogging, registrering og 2FA åpner de lagrede påloggingene dine for nettstedet. Aldri på nettstedene som er oppført her."
+  },
+  "settingsManageAccount": {
+    "message": "Administrer kontoen din"
+  },
+  "settingsNoSites": {
+    "message": "Ingen ekskluderte nettsteder."
+  },
+  "settingsRemoveSite": {
+    "message": "Fjern $1"
+  },
+  "settingsSave": {
+    "message": "Tilby å lagre"
+  },
+  "settingsSavePrompts": {
+    "message": "Tilby å lagre og oppdatere pålogginger"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "Når du logger inn et sted, spør WeldPass om påloggingen skal lagres. Nettsteder der du valgte Aldri, er oppført her."
+  },
+  "settingsServer": {
+    "message": "WeldSuite-server"
+  },
+  "settingsServerBack": {
+    "message": "Bruk WeldSuite EU igjen"
+  },
+  "settingsServerConnect": {
+    "message": "Koble til"
+  },
+  "settingsServerCurrent": {
+    "message": "WeldPass bruker $1."
+  },
+  "settingsServerDefault": {
+    "message": "(standard)"
+  },
+  "settingsServerHelp": {
+    "message": "For en selvhostet WeldSuite. WeldPass ber om tillatelse til å nå den, og deretter logger du inn der."
+  },
+  "settingsServerIssuer": {
+    "message": "Denne serveren logger deg inn på $1. Gi WeldPass tilgang til den også."
+  },
+  "settingsServerOwn": {
+    "message": "Bruk din egen server"
+  },
+  "settingsSignedInAs": {
+    "message": "Logget inn som $1 på $2."
+  },
+  "settingsTitle": {
+    "message": "Innstillinger"
+  },
+  "settingsWorkspace": {
+    "message": "Arbeidsområde: $1"
+  },
+  "signIn": {
+    "message": "Logg inn"
+  },
+  "signInFailed": {
+    "message": "Påloggingen mislyktes. Prøv igjen."
+  },
+  "signInUnreachable": {
+    "message": "Påloggingssiden kunne ikke åpnes. Sjekk tilkoblingen og prøv igjen."
+  },
+  "signOut": {
+    "message": "Logg ut"
+  },
+  "signingIn": {
+    "message": "Logger inn …"
+  },
+  "workspaceLabel": {
+    "message": "Arbeidsområde"
+  },
+  "sortButton": {
+    "message": "Sorter"
+  },
+  "sortClear": {
+    "message": "Fjern sortering"
+  },
+  "filterButton": {
+    "message": "Filtrer"
+  },
+  "filterVault": {
+    "message": "Hvelv"
+  },
+  "filterTotp": {
+    "message": "2FA-kode"
+  },
+  "noFilterMatches": {
+    "message": "Ingen pålogginger samsvarer med disse filtrene."
+  },
+  "sortFieldName": {
+    "message": "Navn"
+  },
+  "sortFieldUpdated": {
+    "message": "Sist oppdatert"
+  },
+  "sortAscending": {
+    "message": "Stigende"
+  },
+  "sortDescending": {
+    "message": "Synkende"
+  },
+  "filterIs": {
+    "message": "er"
+  },
+  "filterIsNot": {
+    "message": "er ikke"
+  },
+  "filterSelectCondition": {
+    "message": "Velg vilkår"
+  },
+  "filterYes": {
+    "message": "Ja"
+  },
+  "filterNo": {
+    "message": "Nei"
+  },
+  "filterRemove": {
+    "message": "Fjern filter"
+  },
+  "filterContains": {
+    "message": "inneholder"
+  },
+  "filterNotContains": {
+    "message": "inneholder ikke"
+  },
+  "filterEquals": {
+    "message": "er lik"
+  },
+  "filterGreaterThan": {
+    "message": "større enn"
+  },
+  "filterLessThan": {
+    "message": "mindre enn"
+  },
+  "filterBefore": {
+    "message": "før"
+  },
+  "filterAfter": {
+    "message": "etter"
+  },
+  "filterTypeField": {
+    "message": "Skriv {field}"
+  },
+  "filterSelectField": {
+    "message": "Velg {field}"
+  },
+  "filterSelectValue": {
+    "message": "Velg verdi"
+  },
+  "filterEnterValue": {
+    "message": "Skriv inn verdi"
+  },
+  "filterApply": {
+    "message": "Bruk"
+  },
+  "filterNoOptions": {
+    "message": "Ingen alternativer tilgjengelig"
+  },
+  "filterSearch": {
+    "message": "Søk …"
+  },
+  "filterNoResults": {
+    "message": "Ingen resultater"
+  },
+  "toolsTitle": {
+    "message": "Verktøy"
+  },
+  "toolsBack": {
+    "message": "Tilbake til verktøy"
+  },
+  "toolGenerator": {
+    "message": "Passordgenerator"
+  },
+  "toolGeneratorBody": {
+    "message": "Lag et sterkt passord og fyll det ut."
+  },
+  "toolHealth": {
+    "message": "Passordhelse"
+  },
+  "toolHealthBody": {
+    "message": "Svake, gjenbrukte og gamle passord på tvers av hvelvene dine."
+  },
+  "toolBreach": {
+    "message": "Skanner for datalekkasjer"
+  },
+  "toolBreachBody": {
+    "message": "Se om påloggingene dine har dukket opp i en datalekkasje."
+  },
+  "comingSoon": {
+    "message": "Kommer snart"
+  },
+  "healthChecked": {
+    "message": "Kontrollert"
+  },
+  "healthHealthy": {
+    "message": "Sunne"
+  },
+  "healthWeak": {
+    "message": "Svak"
+  },
+  "healthReused": {
+    "message": "Gjenbrukt"
+  },
+  "healthOld": {
+    "message": "Gamle"
+  },
+  "healthReusedOn_one": {
+    "message": "Gjenbrukt i $1 pålogging"
+  },
+  "healthReusedOn_other": {
+    "message": "Gjenbrukt i $1 pålogginger"
+  },
+  "healthAttention": {
+    "message": "Trenger oppmerksomhet"
+  },
+  "healthAllHealthy": {
+    "message": "Alle passord ser sunne ut."
+  },
+  "healthEmpty": {
+    "message": "Legg til pålogginger med passord, så sjekkes de her."
+  },
+  "healthFixInWebApp": {
+    "message": "Rett i WeldSuite"
+  },
+  "notificationsTitle": {
+    "message": "Varsler"
+  },
+  "notificationsUnread": {
+    "message": "Varsler, $1 uleste"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Merk alle som lest"
+  },
+  "notificationsEmpty": {
+    "message": "Du har sett alt."
+  },
+  "notificationsNew": {
+    "message": "Ny"
+  },
+  "justNow": {
+    "message": "Akkurat nå"
+  },
+  "backToLogins": {
+    "message": "Tilbake til pålogginger"
+  },
+  "detailsTab": {
+    "message": "Detaljer"
+  },
+  "historyTab": {
+    "message": "Historikk"
+  },
+  "openLogin": {
+    "message": "Åpne $1"
+  },
+  "detailsUpdated": {
+    "message": "Sist oppdatert"
+  },
+  "detailsPasswordChanged": {
+    "message": "Passord endret"
+  },
+  "showCode": {
+    "message": "Vis kode"
+  },
+  "historyEmpty": {
+    "message": "Ingen tidligere versjoner."
+  },
+  "historyCurrent": {
+    "message": "gjeldende"
+  },
+  "historyCreated": {
+    "message": "Opprettet"
+  },
+  "historyUpdated": {
+    "message": "Oppdatert"
+  },
+  "historyRestored": {
+    "message": "Gjenopprettet"
+  },
+  "historyDeleted": {
+    "message": "Slettet"
+  },
+  "historyVersion": {
+    "message": "Versjon $1"
+  },
+  "workspaceCurrent": {
+    "message": "Arbeidsområde: $1"
+  },
+  "searchClear": {
+    "message": "Tøm søk"
+  },
+  "customFieldsHint": {
+    "message": "Vis passordet for å se de egendefinerte feltene til denne påloggingen."
+  },
+  "copyField": {
+    "message": "Kopier $1"
+  },
+  "fieldCopied": {
+    "message": "$1 er kopiert."
+  },
+  "showField": {
+    "message": "Vis $1"
+  },
+  "hideField": {
+    "message": "Skjul $1"
+  }
+}

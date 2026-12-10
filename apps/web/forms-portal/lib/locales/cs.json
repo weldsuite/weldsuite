@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "defaultTitle": "Formulář",
+    "landingTitle": "WeldForms",
+    "landingDescription": "Formuláře a průzkumy vytvořené ve WeldForms."
+  },
+  "landing": {
+    "title": "WeldForms",
+    "body": "Otevřete odkaz formuláře a odpovězte na něj."
+  },
+  "notFound": {
+    "title": "Formulář nenalezen",
+    "body": "Tento odkaz nevede k formuláři. Zkontrolujte adresu nebo se zeptejte osoby, která vám ho poslala."
+  },
+  "states": {
+    "closed": {
+      "title": "Tento formulář je uzavřen",
+      "body": "Momentálně nepřijímá odpovědi."
+    },
+    "not_open_yet": {
+      "title": "Tento formulář ještě není otevřen",
+      "body": "Odpovědi začne přijímat později. Zkuste to tehdy znovu."
+    },
+    "past_close_date": {
+      "title": "Tento formulář je uzavřen",
+      "body": "Datum uzávěrky uplynulo, proto už nepřijímá odpovědi."
+    },
+    "limit_reached": {
+      "title": "Tento formulář je plný",
+      "body": "Dosáhl maximálního počtu odpovědí."
+    },
+    "over_quota": {
+      "title": "Tento formulář teď nemůže přijímat odpovědi",
+      "body": "Kontaktujte osobu, která vám poslala odkaz."
+    },
+    "suspended": {
+      "title": "Tento formulář není dostupný",
+      "body": "Po nahlášení byl stažen z provozu."
+    },
+    "held": {
+      "title": "Tento formulář ještě není dostupný",
+      "body": "Probíhá kontrola a vrátí se, pokud projde."
+    },
+    "unpublished": {
+      "title": "Tento formulář není dostupný",
+      "body": "Ještě nebyl zveřejněn."
+    }
+  },
+  "members": {
+    "title": "Odpovídat mohou jen členové pracovního prostoru",
+    "body": "Pro otevření tohoto formuláře se přihlaste do WeldSuite.",
+    "button": "Otevřít ve WeldSuite"
+  },
+  "completed": {
+    "title": "Už jste odpověděli",
+    "body": "Tento formulář přijímá jednu odpověď na osobu. Děkujeme za vaši."
+  },
+  "invitation": {
+    "revokedTitle": "Tato pozvánka již neplatí",
+    "revokedBody": "Osoba, která ji poslala, ji stáhla. Požádejte ji o nový odkaz.",
+    "invalidTitle": "Tento odkaz na pozvánku nefunguje",
+    "invalidBody": "Zkontrolujte, že jste zkopírovali celý odkaz, nebo se zeptejte osoby, která ji poslala."
+  },
+  "loading": "Otevírání formuláře",
+  "error": {
+    "title": "Něco se pokazilo",
+    "body": "Formulář nelze otevřít. Zkontrolujte připojení a zkuste to znovu.",
+    "retry": "Zkusit znovu"
+  },
+  "submit": {
+    "rejected": "Vaše odpovědi nebyly přijaty. Počkejte několik sekund a odešlete je znovu.",
+    "rateLimited": "Právě se odesílá příliš mnoho odpovědí. Počkejte minutu a zkuste to znovu.",
+    "alreadySubmitted": "Tyto odpovědi už byly odeslány.",
+    "failed": "Vaše odpovědi nelze odeslat. Zkuste to prosím znovu."
+  },
+  "verify": {
+    "emailTitle": "Ověřte svou e-mailovou adresu",
+    "emailBody": "Tento formulář vyžaduje ověřenou e-mailovou adresu. Pošleme vám šestimístný kód.",
+    "emailLabel": "E-mailová adresa",
+    "emailPlaceholder": "jmeno@example.com",
+    "sendCode": "Odeslat kód",
+    "sending": "Odesílání",
+    "codeTitle": "Zadejte svůj kód",
+    "codeBody": "Poslali jsme šestimístný kód na {email}. Platí 10 minut.",
+    "codeLabel": "Šestimístný kód",
+    "verify": "Pokračovat",
+    "verifying": "Běžný účet",
+    "wrongCode": "Kód není správný. Zbývá pokusů: {attemptsLeft}.",
+    "locked": "Příliš mnoho špatných kódů. Zkuste to znovu za 15 minut.",
+    "rateLimited": "Příliš mnoho žádostí. Počkejte chvíli a zkuste to znovu.",
+    "resend": "Odeslat nový kód",
+    "changeEmail": "Použít jinou adresu",
+    "sent": "Nový kód je na cestě.",
+    "botFailed": "Kontrola, že jste člověk, selhala. Obnovte stránku a zkuste to znovu.",
+    "generic": "To nefungovalo. Zkuste to prosím znovu."
+  },
+  "botCheck": {
+    "checking": "Kontroluje se, že jste člověk",
+    "unavailable": "Kontrolu, že jste člověk, nelze načíst. Pro tuto stránku vypněte blokátory obsahu a stránku znovu načtěte."
+  },
+  "footer": {
+    "badge": "Vytvořeno pomocí WeldForms",
+    "passwords": "Hesla nikdy neodesílejte přes WeldForms.",
+    "report": "Nahlásit zneužití"
+  },
+  "report": {
+    "title": "Nahlásit tento formulář",
+    "body": "Řekněte nám, co je na něm špatně. Každé hlášení projde kontrolou našeho týmu.",
+    "reasonLabel": "Co je špatně?",
+    "reasons": {
+      "phishing": "Žádá o hesla nebo se snaží ukrást údaje",
+      "spam": "Je to spam",
+      "illegal": "Je nezákonný nebo škodlivý",
+      "other": "Něco jiného"
+    },
+    "detailsLabel": "Podrobnosti (nepovinné)",
+    "detailsPlaceholder": "Co jste viděli?",
+    "emailLabel": "Váš e-mail (nepovinné)",
+    "emailPlaceholder": "Abychom mohli reagovat",
+    "cancel": "Zrušit",
+    "submit": "Odeslat hlášení",
+    "submitting": "Odesílání",
+    "thanksTitle": "Děkujeme",
+    "thanksBody": "Vaše hlášení jsme obdrželi.",
+    "failed": "Hlášení nelze odeslat. Zkuste to prosím znovu.",
+    "close": "Zavřít"
+  },
+  "renderer": {
+    "next": "Další",
+    "ok": "OK",
+    "submit": "Odeslat",
+    "back": "Zpět",
+    "start": "Začít",
+    "shiftEnterHint": "Shift + Enter pro zalomení řádku",
+    "typeAnswer": "Napište svou odpověď zde...",
+    "other": "Ostatní",
+    "otherPlaceholder": "Napište svou odpověď",
+    "chooseUpTo": "Vyberte až {max}",
+    "chooseAtLeast": "Vyberte alespoň {min}",
+    "chooseBetween": "Vyberte {min} až {max}",
+    "chooseAny": "Vyberte, kolik chcete",
+    "yes": "Ano",
+    "no": "Ne",
+    "accept": "Souhlasím",
+    "decline": "Nesouhlasím",
+    "select": "Vyberte možnost",
+    "search": "Hledat",
+    "noResults": "Žádné výsledky",
+    "dropFiles": "Sem přetáhněte soubory",
+    "browse": "Vyberte soubor",
+    "removeFile": "Odebrat {name}",
+    "uploading": "Nahrává se",
+    "uploadFailed": "Nahrání se nezdařilo. Zkuste to znovu.",
+    "fileTooLarge": "Soubor je větší než {max} MB.",
+    "fileTypeNotAllowed": "Tento typ souboru není povolen.",
+    "signatureHint": "Podepište se do pole",
+    "signatureClear": "Vymazat",
+    "signatureSaving": "Ukládání vašeho podpisu",
+    "signatureSaved": "Podpis uložen",
+    "rankingHint": "Přetáhněte možnosti nebo použijte šipky a seřaďte je",
+    "rankingKeep": "Ponechat toto pořadí",
+    "moveUp": "Posunout {item} nahoru",
+    "moveDown": "Posunout {item} dolů",
+    "ratingOption": "{value} z {max}",
+    "progressLabel": "Průběh",
+    "progressPercent": "Dokončeno z {percent} %",
+    "progressProportion": "{current} z {total}",
+    "pageOf": "Strana {current} z {total}",
+    "day": "Den",
+    "month": "Měsíc",
+    "year": "Rok",
+    "firstName": "Jméno",
+    "lastName": "Příjmení",
+    "email": "E-mail",
+    "phone": "Telefon",
+    "company": "Společnost",
+    "line1": "Adresa",
+    "line2": "Adresa – řádek 2",
+    "city": "Město",
+    "state": "Kraj nebo provincie",
+    "postalCode": "PSČ",
+    "country": "Země",
+    "required": "povinné",
+    "optional": "nepovinné",
+    "submitting": "Odesílání",
+    "submitFailed": "Vaše odpovědi nelze odeslat. Zkontrolujte připojení a zkuste to znovu.",
+    "fixErrors": "Některé odpovědi vyžadují vaši pozornost.",
+    "yourScore": "Vaše skóre: {score}",
+    "quizHeading": "Vaše odpovědi",
+    "quizCorrect": "Správně",
+    "quizIncorrect": "Nesprávně",
+    "yourAnswer": "Vaše odpověď",
+    "correctAnswer": "Správná odpověď",
+    "noAnswer": "Bez odpovědi",
+    "redirecting": "Přesměrováváme vás...",
+    "previewRedirect": "Respondenti budou přesměrováni na {url}",
+    "video": "Video",
+    "errors": {
+      "required": "Tato otázka vyžaduje odpověď",
+      "invalid": "Tato odpověď není platná",
+      "invalid_email": "Zadejte platnou e-mailovou adresu",
+      "invalid_url": "Zadejte platnou webovou adresu",
+      "invalid_phone": "Zadejte platné telefonní číslo",
+      "invalid_date": "Zadejte platné datum",
+      "date_too_early": "Datum nemůže být před {min}",
+      "date_too_late": "Datum nemůže být po {max}",
+      "too_long": "Použijte nejvýše {max} znaků",
+      "too_small": "Číslo musí být alespoň {min}",
+      "too_large": "Číslo musí být nejvýše {max}",
+      "not_integer": "Zadejte celé číslo",
+      "too_many_decimals": "Použijte nejvýše {decimals} desetinná místa",
+      "invalid_choice": "Vyberte jednu z možností",
+      "too_few_choices": "Vyberte alespoň {min}",
+      "too_many_choices": "Vyberte nejvýše {max}",
+      "must_accept": "Pro pokračování musíte souhlasit",
+      "too_many_files": "Můžete přidat nejvýše {max} souborů"
+    }
+  }
+}

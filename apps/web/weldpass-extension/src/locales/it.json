@@ -1,0 +1,650 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Compila e salva i login WeldPass del tuo team, direttamente nei campi in cui ti servono."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "it-IT"
+  },
+  "loading": {
+    "message": "Caricamento…"
+  },
+  "retry": {
+    "message": "Riprova"
+  },
+  "cancel": {
+    "message": "Annulla"
+  },
+  "openWebApp": {
+    "message": "Apri WeldSuite"
+  },
+  "signedOutTitle": {
+    "message": "Accedi a WeldPass"
+  },
+  "signedOutBody": {
+    "message": "Accedi con il tuo account WeldSuite su $1."
+  },
+  "noWorkspaceTitle": {
+    "message": "Nessuno spazio di lavoro ancora"
+  },
+  "noWorkspaceBody": {
+    "message": "Il tuo account non ha ancora uno spazio di lavoro su questo server. Creane uno o unisciti a uno in WeldSuite."
+  },
+  "authFailedTitle": {
+    "message": "Impossibile verificare l'accesso"
+  },
+  "tabLogins": {
+    "message": "Accessi"
+  },
+  "searchLabel": {
+    "message": "Cerca login"
+  },
+  "forHost": {
+    "message": "Per $1"
+  },
+  "allLogins": {
+    "message": "Tutti i login"
+  },
+  "searchResults": {
+    "message": "Risultati"
+  },
+  "noMatches": {
+    "message": "Nessun login salvato per questo sito."
+  },
+  "noResults": {
+    "message": "Nessun login corrisponde alla ricerca."
+  },
+  "noItems": {
+    "message": "Nessun login ancora salvato."
+  },
+  "saveForSite": {
+    "message": "Salva login per questo sito"
+  },
+  "fill": {
+    "message": "Riempimento"
+  },
+  "fillItem": {
+    "message": "Compila $1"
+  },
+  "copyUsername": {
+    "message": "Copia nome utente"
+  },
+  "copyPassword": {
+    "message": "Copia password"
+  },
+  "copyTotp": {
+    "message": "Copia codice 2FA"
+  },
+  "openSite": {
+    "message": "Apri sito"
+  },
+  "usernameCopied": {
+    "message": "Nome utente copiato."
+  },
+  "passwordCopied": {
+    "message": "Password copiata."
+  },
+  "totpCopied_one": {
+    "message": "Codice 2FA copiato. Valido ancora per $1 secondo."
+  },
+  "totpCopied_other": {
+    "message": "Codice 2FA copiato. Valido ancora per $1 secondi."
+  },
+  "noPassword": {
+    "message": "Questo login non ha una password."
+  },
+  "copyFailed": {
+    "message": "Impossibile copiare negli appunti."
+  },
+  "filledBoth": {
+    "message": "Nome utente e password compilati."
+  },
+  "filledPassword": {
+    "message": "Password compilata."
+  },
+  "filledUsername": {
+    "message": "Nome utente compilato. Prosegui al passaggio della password, poi premi di nuovo Compila."
+  },
+  "fillNoFields": {
+    "message": "Nessun modulo di accesso trovato in questa pagina."
+  },
+  "fillInsecure": {
+    "message": "Per la tua sicurezza, WeldPass compila solo pagine https."
+  },
+  "fillUnsupported": {
+    "message": "WeldPass non può compilare questa pagina."
+  },
+  "fillNoPage": {
+    "message": "Nessuna pagina da compilare. Apri il sito e riprova."
+  },
+  "fillHostMismatch": {
+    "message": "Questo login appartiene a un altro sito."
+  },
+  "fillPageChanged": {
+    "message": "La pagina è cambiata durante la compilazione. Non è stato compilato nulla."
+  },
+  "fillFailed": {
+    "message": "Impossibile raggiungere la pagina. Ricaricala e riprova."
+  },
+  "fieldTitle": {
+    "message": "Titolo"
+  },
+  "fieldUrl": {
+    "message": "Sito web"
+  },
+  "fieldUsername": {
+    "message": "Nome utente"
+  },
+  "fieldPassword": {
+    "message": "Password"
+  },
+  "fieldVault": {
+    "message": "Cassaforte"
+  },
+  "personalVault": {
+    "message": "Personali"
+  },
+  "showPassword": {
+    "message": "Mostra password"
+  },
+  "hidePassword": {
+    "message": "Nascondi password"
+  },
+  "save": {
+    "message": "Salva login"
+  },
+  "saving": {
+    "message": "Salvataggio…"
+  },
+  "saved": {
+    "message": "Login salvato."
+  },
+  "noWritableVault": {
+    "message": "Non hai una cassaforte a cui aggiungere login."
+  },
+  "validationFailed": {
+    "message": "Controlla i campi e riprova."
+  },
+  "genPassword": {
+    "message": "Password generata"
+  },
+  "genLength": {
+    "message": "Lunghezza"
+  },
+  "genUppercase": {
+    "message": "Lettere maiuscole"
+  },
+  "genDigits": {
+    "message": "Cifre"
+  },
+  "genSymbols": {
+    "message": "Simboli"
+  },
+  "genRegenerate": {
+    "message": "Nuova password"
+  },
+  "genCopy": {
+    "message": "Copia"
+  },
+  "genFill": {
+    "message": "Inserisci nella pagina"
+  },
+  "genFilled_one": {
+    "message": "$1 campo password compilato."
+  },
+  "genFilled_other": {
+    "message": "$1 campi password compilati."
+  },
+  "genNoFields": {
+    "message": "Nessun campo per una nuova password trovato in questa pagina."
+  },
+  "strengthLabel": {
+    "message": "Robustezza"
+  },
+  "strengthWeak": {
+    "message": "Debole"
+  },
+  "strengthFair": {
+    "message": "Discreta"
+  },
+  "strengthStrong": {
+    "message": "Forte"
+  },
+  "errorSession": {
+    "message": "La sessione è scaduta. Accedi di nuovo."
+  },
+  "errorForbidden": {
+    "message": "Non hai accesso al gestore di password in questo spazio di lavoro."
+  },
+  "errorNotFound": {
+    "message": "Questo login non esiste più."
+  },
+  "errorNetwork": {
+    "message": "Impossibile raggiungere WeldSuite. Controlla la connessione."
+  },
+  "errorGeneric": {
+    "message": "Qualcosa è andato storto. Riprova."
+  },
+  "close": {
+    "message": "Chiudi"
+  },
+  "moreTabs": {
+    "message": "Altre schede"
+  },
+  "moreTabsCount": {
+    "message": "+{count} altri"
+  },
+  "errorServer": {
+    "message": "WeldPass non riesce a raggiungere il suo servizio in background. Chiudi e riprova."
+  },
+  "inlineOpen": {
+    "message": "Apri WeldPass"
+  },
+  "inlineMenuTitle": {
+    "message": "Login WeldPass"
+  },
+  "loadingWorkspaces": {
+    "message": "Caricamento dei tuoi spazi di lavoro…"
+  },
+  "menuExpired": {
+    "message": "Questo menu si è chiuso. Fai di nuovo clic sul campo."
+  },
+  "menuFrameOrigin": {
+    "message": "Compila in $1, un frame all'interno di questa pagina."
+  },
+  "menuListLabel": {
+    "message": "Login salvati per questo sito"
+  },
+  "menuNoTotp": {
+    "message": "Nessun codice 2FA salvato per questo sito."
+  },
+  "menuTotpFor": {
+    "message": "Codice 2FA per $1"
+  },
+  "menuUnsupported": {
+    "message": "Questo browser non può confermare che il menu sia visibile, quindi WeldPass non compilerà da qui. Usa invece il pulsante nella barra degli strumenti."
+  },
+  "menuUseGenerated": {
+    "message": "Usa questa password"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Scegli uno spazio di lavoro"
+  },
+  "promptExpired": {
+    "message": "Questo login non è più in attesa di essere salvato."
+  },
+  "promptNever": {
+    "message": "Mai per questo sito"
+  },
+  "promptNoUsername": {
+    "message": "Nessun nome utente"
+  },
+  "promptNotNow": {
+    "message": "Non ora"
+  },
+  "promptSaveTitle": {
+    "message": "Salvare il login per $1?"
+  },
+  "promptTitle": {
+    "message": "Salva login con WeldPass"
+  },
+  "promptUpdate": {
+    "message": "Aggiorna"
+  },
+  "promptUpdateTitle": {
+    "message": "Aggiornare la password di $1?"
+  },
+  "serverAddressEmpty": {
+    "message": "Inserisci l'indirizzo del tuo server."
+  },
+  "serverAddressInsecure": {
+    "message": "Usa un indirizzo https. Il semplice http funziona solo per localhost."
+  },
+  "serverAddressInvalid": {
+    "message": "Questo non è un indirizzo di server."
+  },
+  "serverChange": {
+    "message": "Usa un altro server"
+  },
+  "serverGrant": {
+    "message": "Consenti accesso"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Questo server non supporta ancora l'accesso dall'estensione WeldPass. Chiedi al suo amministratore di impostare OIDC_EXTENSION_CLIENT_ID."
+  },
+  "serverNoPermission": {
+    "message": "WeldPass ha bisogno della tua autorizzazione per raggiungere questo server e la sua pagina di accesso."
+  },
+  "serverNoWeldPass": {
+    "message": "Questo server non offre WeldPass."
+  },
+  "serverNotWeldSuite": {
+    "message": "Questo indirizzo non è un server WeldSuite, oppure esegue un'edizione che WeldPass non può usare."
+  },
+  "serverUnreachable": {
+    "message": "Impossibile raggiungere il server. Controlla la connessione e riprova."
+  },
+  "settingsAccount": {
+    "message": "Il tuo account"
+  },
+  "settingsAddSite": {
+    "message": "Aggiungi sito"
+  },
+  "settingsInline": {
+    "message": "Menu nei campi di accesso"
+  },
+  "settingsInlineMenus": {
+    "message": "Mostra WeldPass nei campi di accesso"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "Un'icona nei campi di accesso, registrazione e 2FA apre i login salvati per il sito. Mai sui siti elencati qui."
+  },
+  "settingsManageAccount": {
+    "message": "Gestisci il tuo account"
+  },
+  "settingsNoSites": {
+    "message": "Nessun sito escluso."
+  },
+  "settingsRemoveSite": {
+    "message": "Rimuovi $1"
+  },
+  "settingsSave": {
+    "message": "Proposte di salvataggio"
+  },
+  "settingsSavePrompts": {
+    "message": "Proponi di salvare e aggiornare i login"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "Dopo che hai effettuato l'accesso a un sito, WeldPass chiede se salvare il login. I siti per cui hai scelto Mai sono elencati qui."
+  },
+  "settingsServer": {
+    "message": "Server WeldSuite"
+  },
+  "settingsServerBack": {
+    "message": "Usa di nuovo WeldSuite EU"
+  },
+  "settingsServerConnect": {
+    "message": "Collega"
+  },
+  "settingsServerCurrent": {
+    "message": "WeldPass usa $1."
+  },
+  "settingsServerDefault": {
+    "message": "(predefinito)"
+  },
+  "settingsServerHelp": {
+    "message": "Per un'installazione self-hosted di WeldSuite. WeldPass chiede l'autorizzazione per raggiungerla, poi accedi lì."
+  },
+  "settingsServerIssuer": {
+    "message": "Questo server ti fa accedere su $1. Consenti a WeldPass di raggiungere anche quello."
+  },
+  "settingsServerOwn": {
+    "message": "Usa il tuo server"
+  },
+  "settingsSignedInAs": {
+    "message": "Accesso eseguito come $1 su $2."
+  },
+  "settingsTitle": {
+    "message": "Impostazioni"
+  },
+  "settingsWorkspace": {
+    "message": "Spazio di lavoro: $1"
+  },
+  "signIn": {
+    "message": "Accedi"
+  },
+  "signInFailed": {
+    "message": "L'accesso non è riuscito. Riprova."
+  },
+  "signInUnreachable": {
+    "message": "Impossibile aprire la pagina di accesso. Controlla la connessione e riprova."
+  },
+  "signOut": {
+    "message": "Esci"
+  },
+  "signingIn": {
+    "message": "Accesso in corso…"
+  },
+  "workspaceLabel": {
+    "message": "Spazio di lavoro"
+  },
+  "sortButton": {
+    "message": "Ordina"
+  },
+  "sortClear": {
+    "message": "Cancella ordinamento"
+  },
+  "filterButton": {
+    "message": "Filtra"
+  },
+  "filterVault": {
+    "message": "Cassaforte"
+  },
+  "filterTotp": {
+    "message": "Codice 2FA"
+  },
+  "noFilterMatches": {
+    "message": "Nessun login corrisponde a questi filtri."
+  },
+  "sortFieldName": {
+    "message": "Nome"
+  },
+  "sortFieldUpdated": {
+    "message": "Ultimo aggiornamento"
+  },
+  "sortAscending": {
+    "message": "Crescente"
+  },
+  "sortDescending": {
+    "message": "Decrescente"
+  },
+  "filterIs": {
+    "message": "è"
+  },
+  "filterIsNot": {
+    "message": "non è"
+  },
+  "filterSelectCondition": {
+    "message": "Seleziona condizione"
+  },
+  "filterYes": {
+    "message": "Sì"
+  },
+  "filterNo": {
+    "message": "No"
+  },
+  "filterRemove": {
+    "message": "Rimuovi filtro"
+  },
+  "filterContains": {
+    "message": "contiene"
+  },
+  "filterNotContains": {
+    "message": "non contiene"
+  },
+  "filterEquals": {
+    "message": "è uguale a"
+  },
+  "filterGreaterThan": {
+    "message": "maggiore di"
+  },
+  "filterLessThan": {
+    "message": "minore di"
+  },
+  "filterBefore": {
+    "message": "prima"
+  },
+  "filterAfter": {
+    "message": "dopo"
+  },
+  "filterTypeField": {
+    "message": "Digita {field}"
+  },
+  "filterSelectField": {
+    "message": "Seleziona {field}"
+  },
+  "filterSelectValue": {
+    "message": "Seleziona valore"
+  },
+  "filterEnterValue": {
+    "message": "Inserisci valore"
+  },
+  "filterApply": {
+    "message": "Applica"
+  },
+  "filterNoOptions": {
+    "message": "Nessuna opzione disponibile"
+  },
+  "filterSearch": {
+    "message": "Cerca..."
+  },
+  "filterNoResults": {
+    "message": "Nessun risultato"
+  },
+  "toolsTitle": {
+    "message": "Strumenti"
+  },
+  "toolsBack": {
+    "message": "Torna agli strumenti"
+  },
+  "toolGenerator": {
+    "message": "Generatore di password"
+  },
+  "toolGeneratorBody": {
+    "message": "Crea una password sicura e inseriscila."
+  },
+  "toolHealth": {
+    "message": "Stato delle password"
+  },
+  "toolHealthBody": {
+    "message": "Password deboli, riutilizzate e vecchie nelle tue casseforti."
+  },
+  "toolBreach": {
+    "message": "Scanner di violazioni dei dati"
+  },
+  "toolBreachBody": {
+    "message": "Verifica se i tuoi login sono comparsi in una violazione dei dati."
+  },
+  "comingSoon": {
+    "message": "Prossimamente"
+  },
+  "healthChecked": {
+    "message": "Verificato"
+  },
+  "healthHealthy": {
+    "message": "Sicure"
+  },
+  "healthWeak": {
+    "message": "Debole"
+  },
+  "healthReused": {
+    "message": "Riutilizzate"
+  },
+  "healthOld": {
+    "message": "Vecchie"
+  },
+  "healthReusedOn_one": {
+    "message": "Riutilizzata in $1 login"
+  },
+  "healthReusedOn_other": {
+    "message": "Riutilizzata in $1 login"
+  },
+  "healthAttention": {
+    "message": "Richiede attenzione"
+  },
+  "healthAllHealthy": {
+    "message": "Tutte le password sembrano sicure."
+  },
+  "healthEmpty": {
+    "message": "Aggiungi accessi con una password e verranno controllati qui."
+  },
+  "healthFixInWebApp": {
+    "message": "Correggi in WeldSuite"
+  },
+  "notificationsTitle": {
+    "message": "Notifiche"
+  },
+  "notificationsUnread": {
+    "message": "Notifiche, $1 non lette"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Segna tutte come lette"
+  },
+  "notificationsEmpty": {
+    "message": "Hai letto tutto."
+  },
+  "notificationsNew": {
+    "message": "Nuovo"
+  },
+  "justNow": {
+    "message": "Adesso"
+  },
+  "backToLogins": {
+    "message": "Torna ai login"
+  },
+  "detailsTab": {
+    "message": "Dettagli"
+  },
+  "historyTab": {
+    "message": "Cronologia"
+  },
+  "openLogin": {
+    "message": "Apri $1"
+  },
+  "detailsUpdated": {
+    "message": "Ultimo aggiornamento"
+  },
+  "detailsPasswordChanged": {
+    "message": "Password modificata"
+  },
+  "showCode": {
+    "message": "Mostra codice"
+  },
+  "historyEmpty": {
+    "message": "Nessuna versione precedente."
+  },
+  "historyCurrent": {
+    "message": "attuale"
+  },
+  "historyCreated": {
+    "message": "Creato"
+  },
+  "historyUpdated": {
+    "message": "Aggiornati"
+  },
+  "historyRestored": {
+    "message": "Ripristinato"
+  },
+  "historyDeleted": {
+    "message": "Eliminato"
+  },
+  "historyVersion": {
+    "message": "Versione $1"
+  },
+  "workspaceCurrent": {
+    "message": "Spazio di lavoro: $1"
+  },
+  "searchClear": {
+    "message": "Cancella ricerca"
+  },
+  "customFieldsHint": {
+    "message": "Mostra la password per vedere i campi personalizzati di questo login."
+  },
+  "copyField": {
+    "message": "Copia $1"
+  },
+  "fieldCopied": {
+    "message": "$1 copiato."
+  },
+  "showField": {
+    "message": "Mostra $1"
+  },
+  "hideField": {
+    "message": "Nascondi $1"
+  }
+}

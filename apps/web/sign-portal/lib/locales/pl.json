@@ -1,0 +1,184 @@
+{
+  "metaTitle": "Podpisz dokument",
+  "metaDescription": "Przejrzyj i podpisz przesłany ci dokument.",
+  "home": {
+    "title": "Podpisz dokument",
+    "body": "Otwórz link z otrzymanej wiadomości e-mail, aby przejrzeć i podpisać dokument."
+  },
+  "poweredBy": "Podpisy elektroniczne zapewnia WeldSign",
+  "language": "Język",
+  "loading": "Wczytywanie",
+  "opening": {
+    "title": "Otwieranie dokumentu"
+  },
+  "notFound": {
+    "title": "Ten link nie działa",
+    "body": "Link jest nieprawidłowy lub już nieaktywny. Poproś osobę, która go wysłała, o nowy."
+  },
+  "error": {
+    "title": "Coś poszło nie tak",
+    "body": "Nie udało się wczytać dokumentu. Sprawdź połączenie i spróbuj ponownie.",
+    "retry": "Spróbuj ponownie",
+    "generic": "Coś poszło nie tak. Spróbuj ponownie.",
+    "network": "Nie udało się połączyć z serwerem. Sprawdź połączenie i spróbuj ponownie."
+  },
+  "code": {
+    "emailTitle": "Wpisz swój kod",
+    "emailBody": "Wysłaliśmy kod na {hint}. Wpisz go, aby otworzyć dokument.",
+    "emailBodyNoHint": "Wysłaliśmy kod na twój adres e-mail. Wpisz go, aby otworzyć dokument.",
+    "accessTitle": "Wpisz kod dostępu",
+    "accessBody": "Nadawca udostępnił ci kod dostępu. Wpisz go, aby otworzyć dokument.",
+    "label": "Numer",
+    "submit": "Kontynuuj",
+    "verifying": "Rachunek bieżący",
+    "resend": "Wyślij nowy kod",
+    "resent": "Wysłaliśmy ci nowy kod.",
+    "wrongCode": "Ten kod jest nieprawidłowy.",
+    "wrongCodeAttemptsLeft": {
+      "one": "Ten kod jest nieprawidłowy. Została ci {count} próba.",
+      "few": "Ten kod jest nieprawidłowy. Zostały ci {count} próby.",
+      "many": "Ten kod jest nieprawidłowy. Zostało ci {count} prób.",
+      "other": "Ten kod jest nieprawidłowy. Zostało ci {count} próby."
+    },
+    "locked": "Zbyt wiele błędnych prób. Poproś nadawcę o przesłanie nowego linku.",
+    "tooManyResends": "Prośba o kod została wysłana przed chwilą. Odczekaj minutę i spróbuj ponownie."
+  },
+  "closed": {
+    "expired": {
+      "title": "Prośba o podpis wygasła",
+      "body": "Czas na podpisanie tego dokumentu minął. Poproś nadawcę o ponowne wysłanie."
+    },
+    "voided": {
+      "title": "Prośba o podpis została anulowana",
+      "body": "Nadawca anulował tę prośbę, więc dokumentu nie można już podpisać."
+    },
+    "declined": {
+      "title": "Prośba o podpis została odrzucona",
+      "body": "Jeden z sygnatariuszy odmówił podpisu, więc dokumentu nie można już podpisać."
+    },
+    "youDeclined": {
+      "title": "Odmówiono podpisania",
+      "body": "Powiadomiliśmy nadawcę. Możesz zamknąć tę stronę."
+    }
+  },
+  "consent": {
+    "title": "Zanim podpiszesz",
+    "intro": "{sender} prosi o przejrzenie i podpisanie dokumentu „{title}”.",
+    "introNoSender": "Poproszono cię o przejrzenie i podpisanie dokumentu „{title}”.",
+    "disclosureTitle": "Elektroniczne dokumenty i podpisy",
+    "disclosure": [
+      "Wybierając „Zgadzam się”, zgadzasz się na elektroniczne przejrzenie i podpisanie tego dokumentu.",
+      "Twój podpis elektroniczny jest tak samo wiążący jak podpis odręczny.",
+      "Kopię podpisanego dokumentu możesz pobrać, gdy wszyscy go podpiszą.",
+      "W każdej chwili możesz poprosić nadawcę o kopię papierową.",
+      "Nie musisz się zgadzać. Zamiast tego możesz odmówić podpisania."
+    ],
+    "agree": "Zgadzam się",
+    "agreeing": "Zapisywanie",
+    "decline": "Odmów podpisania",
+    "review": "Przejrzyj dokument"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Zaawansowany podpis elektroniczny",
+      "qes": "Kwalifikowany podpis elektroniczny"
+    },
+    "levelBody": {
+      "aes": "Ten dokument wymaga zaawansowanego podpisu elektronicznego. Jest on powiązany wyłącznie z tobą i pokazuje, czy dokument został później zmieniony.",
+      "qes": "Ten dokument wymaga kwalifikowanego podpisu elektronicznego. W UE ma on taką samą moc prawną jak podpis odręczny."
+    },
+    "confirmWith": "Potwierdzisz swoją tożsamość za pośrednictwem {provider}. Przygotuj paszport lub dowód osobisty: może być konieczne zeskanowanie go telefonem.",
+    "confirmWithoutProvider": "Potwierdzisz swoją tożsamość u dostawcy usług zaufania. Przygotuj paszport lub dowód osobisty: może być konieczne zeskanowanie go telefonem.",
+    "finish": "Przejdź do {provider}",
+    "finishNoProvider": "Przejdź do weryfikacji tożsamości",
+    "finishing": "Otwieranie",
+    "unavailable": "Podpisywanie certyfikatem jest teraz niedostępne. Spróbuj ponownie później lub skontaktuj się z nadawcą.",
+    "returnedFailed": "Podpisywanie przez {provider} nie powiodło się. Możesz spróbować ponownie lub odmówić podpisania.",
+    "returnedFailedNoProvider": "Podpisywanie nie powiodło się. Możesz spróbować ponownie lub odmówić podpisania.",
+    "returnedCancelled": "Przerwano przed podpisaniem. Możesz spróbować ponownie lub odmówić podpisania.",
+    "signedWith": {
+      "aes": "Podpisano zaawansowanym podpisem elektronicznym",
+      "qes": "Podpisano kwalifikowanym podpisem elektronicznym"
+    },
+    "evidence": "Pobierz raport dowodowy"
+  },
+  "sign": {
+    "from": "Od: {sender}",
+    "page": "Strona {page} z {total}",
+    "pdfLoading": "Wczytywanie dokumentu",
+    "pdfFailed": "Nie udało się wyświetlić tego dokumentu.",
+    "pdfRetry": "Spróbuj ponownie",
+    "fieldsLeft": {
+      "one": "Pozostało {count} wymagane pole",
+      "few": "Pozostały {count} wymagane pola",
+      "many": "Pozostało {count} wymaganych pól",
+      "other": "Pozostało {count} wymaganego pola"
+    },
+    "allDone": "Wszystkie wymagane pola są wypełnione",
+    "next": "Następne pole",
+    "start": "Start",
+    "finish": "Zakończ",
+    "finishing": "Kończenie",
+    "menu": "Więcej opcji",
+    "decline": "Odmów podpisania",
+    "finishFailed": "Nie udało się zakończyć podpisywania. Sprawdź pola i spróbuj ponownie.",
+    "finishPending": "Twój podpis został zapisany, ale nie udało się jeszcze zakończyć prośby. Za chwilę ponownie wybierz Zakończ.",
+    "sessionExpired": "Sesja wygasła. Jeśli to się powtarza, otwórz link ponownie.",
+    "signHere": "Podpisz tutaj",
+    "initialHere": "Początkowe",
+    "signatureField": "Pole podpisu",
+    "initialsField": "Pole inicjałów",
+    "changeSignature": "Zmień podpis",
+    "changeInitials": "Zmień inicjały",
+    "textField": "Pole tekstowe",
+    "checkboxField": "Pole wyboru",
+    "autoField": "Wypełniane automatycznie",
+    "required": "wymagane"
+  },
+  "adopt": {
+    "signatureTitle": "Ustaw swój podpis",
+    "initialsTitle": "Ustaw swoje inicjały",
+    "description": "Zostanie użyty w każdym polu tego typu w dokumencie.",
+    "tabDraw": "Rysuj",
+    "tabType": "Typ",
+    "tabUpload": "Prześlij",
+    "drawLabel": "Narysuj tutaj palcem lub myszą",
+    "drawArea": "Obszar rysowania",
+    "clear": "Wyczyść",
+    "typeLabel": "Twoje imię i nazwisko",
+    "typeLabelInitials": "Twoje inicjały",
+    "typePreview": "Podgląd",
+    "uploadChoose": "Wybierz obraz",
+    "uploadReplace": "Wybierz inny obraz",
+    "uploadHint": "Użyj zdjęcia lub skanu podpisu na białym papierze. PNG lub JPG.",
+    "uploadInvalid": "Nie możemy odczytać tego pliku jako obrazu.",
+    "uploadTooBig": "Ten obraz jest za duży. Wybierz obraz mniejszy niż 8 MB.",
+    "empty": "Najpierw dodaj podpis.",
+    "emptyInitials": "Najpierw dodaj inicjały.",
+    "tooLarge": "Ten podpis jest zbyt szczegółowy. Wyczyść go i spróbuj prostszego.",
+    "confirm": "Ustaw i użyj",
+    "cancel": "Anuluj",
+    "close": "Zamknij"
+  },
+  "decline": {
+    "title": "Odmów podpisania",
+    "body": "Nadawca zostanie poinformowany o twojej odmowie i jej powodzie. Tej operacji nie można cofnąć.",
+    "reasonLabel": "Powód",
+    "reasonPlaceholder": "Napisz nadawcy, dlaczego nie podpisujesz",
+    "reasonRequired": "Podaj powód.",
+    "submit": "Odrzuć",
+    "submitting": "Odrzucanie",
+    "cancel": "Wstecz",
+    "failed": "Nie udało się wysłać odpowiedzi. Spróbuj ponownie."
+  },
+  "result": {
+    "signedTitle": "Dokument został podpisany",
+    "signedBody": "Dziękujemy. Gdy wszyscy podpiszą dokument, wyślemy ci go e-mailem.",
+    "notYetTitle": "To jeszcze nie twoja kolej",
+    "notYetBody": "Inne osoby muszą podpisać jako pierwsze. Wyślemy ci e-mail, gdy przyjdzie twoja kolej.",
+    "completedTitle": "Wszyscy podpisali",
+    "completedBody": "Dokument jest kompletny. Pobierz poniżej swoją podpisaną kopię.",
+    "download": "Pobierz podpisany PDF",
+    "sentBy": "Wysłane przez: {sender}"
+  }
+}

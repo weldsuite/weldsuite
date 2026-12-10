@@ -11,6 +11,7 @@ export const emails: Strings<typeof en> = {
   },
   dates: {
     allDay: '{date} (hele dag)',
+    months: ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'],
   },
   calendar: {
     subject: {
@@ -832,6 +833,47 @@ export const emails: Strings<typeof en> = {
       comment: 'Opmerking',
       pay: 'Nu betalen',
       footer: 'Dit bericht is verstuurd namens {shop}.',
+    },
+  },
+  /** The partner (reseller) emails: dunning and invitations. */
+  partner: {
+    dunning: {
+      pastDue: {
+        subject: 'Betaling te laat: WeldSuite-afrekening over {period}',
+        preview: 'Je WeldSuite-afrekening over {period} is te laat.',
+        kicker: 'Betaling te laat',
+        body: 'Je WeldSuite-afrekening over {period} ({amount}) had op {dueDate} betaald moeten zijn. Blijft die onbetaald, dan worden de workspaces die je beheert op {readOnlyDate} alleen-lezen.',
+      },
+      finalWarning: {
+        subject: 'Laatste waarschuwing: je workspaces worden op {readOnlyDate} alleen-lezen',
+        preview: 'Betaal de afrekening over {period} vóór {readOnlyDate}.',
+        kicker: 'Laatste waarschuwing',
+        body: 'Je WeldSuite-afrekening over {period} ({amount}) is nog niet betaald. Op {readOnlyDate} worden alle workspaces die je beheert alleen-lezen: leden kunnen nog inloggen en hun gegevens bekijken en exporteren, maar niets meer wijzigen.',
+      },
+      suspended: {
+        subject: 'Je workspaces zijn alleen-lezen: WeldSuite-afrekening over {period} onbetaald',
+        preview: 'De workspaces die je beheert zijn alleen-lezen tot de afrekening is betaald.',
+        kicker: 'Workspaces alleen-lezen',
+        body: 'Je WeldSuite-afrekening over {period} ({amount}) is {days} dagen te laat, dus alle workspaces die je beheert zijn nu alleen-lezen. Leden kunnen nog inloggen en hun gegevens bekijken en exporteren. Er wordt niets verwijderd, en zodra je betaalt wordt de beperking automatisch opgeheven.',
+      },
+      statement: 'Afrekening',
+      amount: 'Bedrag',
+      dueDate: 'Vervaldatum',
+      overdue: 'Te laat',
+      overdueDays: '{days} dagen',
+      readOnlyDate: 'Alleen-lezen vanaf',
+      payInvoice: 'Factuur betalen',
+      openPortal: 'Partnerportaal openen',
+      alreadyPaid: 'Heb je al betaald, dan hoef je niets te doen: de status wordt bijgewerkt zodra de betaling binnen is.',
+    },
+    invitation: {
+      subject: 'Je bent uitgenodigd voor het partnerportaal van {partner}',
+      preview: 'Beheer de workspaces en licenties van {partner} in WeldSuite.',
+      kicker: 'Uitnodiging partnerportaal',
+      body: 'Je bent als {role} toegevoegd aan {partner} in het WeldSuite-partnerportaal. Log in met dit e-mailadres om workspaces, licenties en afrekeningen te beheren.',
+      open: 'Partnerportaal openen',
+      footer: 'Deze uitnodiging is verstuurd naar {email}.',
+      roles: { owner: 'Eigenaar', admin: 'Beheerder', billing: 'Facturatie', viewer: 'Alleen lezen' },
     },
   },
 };

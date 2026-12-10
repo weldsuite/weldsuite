@@ -9,10 +9,10 @@ import {
   readSignatureReturn,
   startProviderSignature,
 } from './eidas'
-import { dictionaries } from './i18n'
+import { english, fill } from './i18n'
 import { PortalApiError, PortalNetworkError } from './portal-client'
 
-const t = dictionaries.en
+const t = english
 
 const apiError = (status: number) => new PortalApiError(status, 'X', 'x', null)
 
@@ -32,7 +32,8 @@ describe('finishErrorMessage', () => {
 
 describe('finishLabel', () => {
   it('sends an advanced or qualified signer to their provider', () => {
-    expect(finishLabel(false, 'qes', 'Test QTSP', t)).toBe(t.eidas.finish('Test QTSP'))
+    expect(finishLabel(false, 'qes', 'Test QTSP', t)).toBe(fill(t.eidas.finish, { provider: 'Test QTSP' }))
+    expect(finishLabel(false, 'aes', null, t)).toBe(t.eidas.finishNoProvider)
     expect(finishLabel(true, 'aes', null, t)).toBe(t.eidas.finishing)
   })
 

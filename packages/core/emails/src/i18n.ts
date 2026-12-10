@@ -3,28 +3,115 @@ import { emails as en } from '@weldsuite/i18n/locales/en/emails';
 import { emails as nl } from '@weldsuite/i18n/locales/nl/emails';
 import { emails as es } from '@weldsuite/i18n/locales/es/emails';
 import { emails as fr } from '@weldsuite/i18n/locales/fr/emails';
+import { localeConfig, resolveLanguage, type Language } from '@weldsuite/i18n/locales/config';
+// The other languages: the English with the translation memory applied, written by
+// `pnpm i18n:translate write` (never edit by hand).
+import be from './locales/be.json';
+import bg from './locales/bg.json';
+import bs from './locales/bs.json';
+import ca from './locales/ca.json';
+import cnr from './locales/cnr.json';
+import cs from './locales/cs.json';
+import da from './locales/da.json';
+import de from './locales/de.json';
+import el from './locales/el.json';
+import et from './locales/et.json';
+import fi from './locales/fi.json';
+import ga from './locales/ga.json';
+import hr from './locales/hr.json';
+import hu from './locales/hu.json';
+import isStrings from './locales/is.json';
+import it from './locales/it.json';
+import la from './locales/la.json';
+import lb from './locales/lb.json';
+import lt from './locales/lt.json';
+import lv from './locales/lv.json';
+import mk from './locales/mk.json';
+import mt from './locales/mt.json';
+import noStrings from './locales/no.json';
+import pl from './locales/pl.json';
+import pt from './locales/pt.json';
+import rm from './locales/rm.json';
+import ro from './locales/ro.json';
+import ru from './locales/ru.json';
+import se from './locales/se.json';
+import sk from './locales/sk.json';
+import sl from './locales/sl.json';
+import sq from './locales/sq.json';
+import sr from './locales/sr.json';
+import sv from './locales/sv.json';
+import tr from './locales/tr.json';
+import uk from './locales/uk.json';
 
 export type EmailStrings = typeof en;
 
 /**
- * The languages system emails are written in: one line per language, next to
- * its `locales/<code>/emails.ts` and the `@weldsuite/i18n/locales/<code>/emails`
- * export. `intl` is the BCP 47 tag dates are formatted with. `pnpm rust:emails`
- * exports every registered language for the Rust backend, and fails when a
- * `locales/*\/emails.ts` exists that is not registered here. The Rust side
- * needs no change: it reads the exported catalogs (and `server-format.ts` /
+ * The languages system emails are written in: all forty WeldSuite speaks.
+ * English, Dutch, Spanish and French are hand-kept modules
+ * (`locales/<code>/emails.ts` in @weldsuite/i18n); the others are the English
+ * with the translation memory applied (`./locales/<code>.json`). `intl` is
+ * the BCP 47 tag dates are formatted with (`localeConfig`). `pnpm rust:emails`
+ * exports every registered language for the Rust backend. The Rust side needs
+ * no change: it reads the exported catalogs (and `server-format.ts` /
  * `server-email-format.ts` for number and date formats).
  */
-export const EMAIL_REGISTRY = {
-  en: { strings: en, intl: 'en-US' },
-  nl: { strings: nl as EmailStrings, intl: 'nl-NL' },
-  es: { strings: es as EmailStrings, intl: 'es-ES' },
-  fr: { strings: fr as EmailStrings, intl: 'fr-FR' },
-} as const satisfies Record<string, { strings: EmailStrings; intl: string }>;
+const STRINGS = {
+  en,
+  nl: nl as EmailStrings,
+  es: es as EmailStrings,
+  fr: fr as EmailStrings,
+  be,
+  bg,
+  bs,
+  ca,
+  cnr,
+  cs,
+  da,
+  de,
+  el,
+  et,
+  fi,
+  ga,
+  hr,
+  hu,
+  is: isStrings,
+  it,
+  la,
+  lb,
+  lt,
+  lv,
+  mk,
+  mt,
+  no: noStrings,
+  pl,
+  pt,
+  rm,
+  ro,
+  ru,
+  se,
+  sk,
+  sl,
+  sq,
+  sr,
+  sv,
+  tr,
+  uk,
+} satisfies Record<Language, EmailStrings>;
 
-export type EmailLocale = keyof typeof EMAIL_REGISTRY;
+export type EmailLocale = Language;
 
-export const EMAIL_LOCALES = Object.keys(EMAIL_REGISTRY) as readonly EmailLocale[];
+export const EMAIL_REGISTRY = Object.fromEntries(
+  (Object.keys(STRINGS) as EmailLocale[]).map((locale) => [
+    locale,
+    { strings: STRINGS[locale], intl: localeConfig[locale].intlLocale },
+  ]),
+) as Record<EmailLocale, { strings: EmailStrings; intl: string }>;
+
+/** English first, then the other languages in `localeConfig` order. */
+export const EMAIL_LOCALES = Object.keys(localeConfig) as readonly EmailLocale[];
+
+/** The languages whose email text is kept by hand: the ones the rendered snapshots cover. */
+export const HAND_KEPT_EMAIL_LOCALES: readonly EmailLocale[] = ['en', 'nl', 'es', 'fr'];
 
 export function emailStrings(locale: EmailLocale): EmailStrings {
   return EMAIL_REGISTRY[locale].strings;
@@ -42,14 +129,14 @@ export function decimalSeparator(locale: EmailLocale): string {
 /**
  * The locale to write to a recipient in, from the most specific preference that
  * is set: the recipient's own language, then the workspace's, then English.
- * Unsupported languages (de, pt, …) fall through to the next candidate.
+ * A language WeldSuite does not speak falls through to the next candidate.
  */
 export function resolveEmailLocale(
   ...candidates: Array<string | null | undefined>
 ): EmailLocale {
   for (const candidate of candidates) {
-    const base = candidate?.trim().toLowerCase().split(/[-_]/)[0];
-    if (base && (EMAIL_LOCALES as readonly string[]).includes(base)) return base as EmailLocale;
+    const language = resolveLanguage(candidate);
+    if (language) return language;
   }
   return 'en';
 }

@@ -4,7 +4,7 @@ import type { MessageAttachment, ThreadMessage, WidgetConfigResponse } from '@/l
 import { DRAFT_ID, type Messenger } from '@/hooks/use-messenger';
 import { useAvailability } from '@/hooks/use-availability';
 import { useArticleSuggestions } from '@/hooks/use-self-service';
-import { fill, locale, plural, sentAgoText, t } from '@/lib/i18n';
+import { fill, intlLocale, plural, sentAgoText, t } from '@/lib/i18n';
 import { cn } from '@/lib/utils/cn';
 import {
   ATTACHMENT_ACCEPT,
@@ -157,7 +157,7 @@ function MessageRow({ message, prev, next, color, onColor, rating, latest, onRet
             message.status === 'failed' && 'opacity-60',
           )}
           style={mine && !mediaOnly ? { backgroundColor: color, color: onColor } : undefined}
-          title={new Date(message.createdAt).toLocaleString(locale)}
+          title={new Date(message.createdAt).toLocaleString(intlLocale)}
         >
           {message.body && <LinkifiedText text={message.body} />}
           {attachments.length > 0 && (

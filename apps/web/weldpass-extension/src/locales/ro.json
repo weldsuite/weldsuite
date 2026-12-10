@@ -1,0 +1,659 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Completați și salvați datele de conectare WeldPass ale echipei, direct în câmpurile în care aveți nevoie de ele."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "ro-RO"
+  },
+  "loading": {
+    "message": "Se încarcă…"
+  },
+  "retry": {
+    "message": "Încercați din nou"
+  },
+  "cancel": {
+    "message": "Anulați"
+  },
+  "openWebApp": {
+    "message": "Deschideți WeldSuite"
+  },
+  "signedOutTitle": {
+    "message": "Conectați-vă la WeldPass"
+  },
+  "signedOutBody": {
+    "message": "Conectați-vă cu contul WeldSuite pe $1."
+  },
+  "noWorkspaceTitle": {
+    "message": "Niciun spațiu de lucru încă"
+  },
+  "noWorkspaceBody": {
+    "message": "Contul dumneavoastră nu are încă un spațiu de lucru pe acest server. Creați unul sau alăturați-vă unuia în WeldSuite."
+  },
+  "authFailedTitle": {
+    "message": "Nu se poate verifica conectarea"
+  },
+  "tabLogins": {
+    "message": "Autentificări"
+  },
+  "searchLabel": {
+    "message": "Căutați date de conectare"
+  },
+  "forHost": {
+    "message": "Pentru $1"
+  },
+  "allLogins": {
+    "message": "Toate datele de conectare"
+  },
+  "searchResults": {
+    "message": "Rezultate"
+  },
+  "noMatches": {
+    "message": "Nu există date de conectare salvate pentru acest site."
+  },
+  "noResults": {
+    "message": "Nicio dată de conectare nu corespunde căutării."
+  },
+  "noItems": {
+    "message": "Nu există încă date de conectare salvate."
+  },
+  "saveForSite": {
+    "message": "Salvați datele de conectare pentru acest site"
+  },
+  "fill": {
+    "message": "Umplere"
+  },
+  "fillItem": {
+    "message": "Completați $1"
+  },
+  "copyUsername": {
+    "message": "Copiați numele de utilizator"
+  },
+  "copyPassword": {
+    "message": "Copiați parola"
+  },
+  "copyTotp": {
+    "message": "Copiați codul 2FA"
+  },
+  "openSite": {
+    "message": "Deschideți site-ul"
+  },
+  "usernameCopied": {
+    "message": "Nume de utilizator copiat."
+  },
+  "passwordCopied": {
+    "message": "Parolă copiată."
+  },
+  "totpCopied_one": {
+    "message": "Cod 2FA copiat. Mai este valabil $1 secundă."
+  },
+  "totpCopied_few": {
+    "message": "Cod 2FA copiat. Mai este valabil $1 secunde."
+  },
+  "totpCopied_other": {
+    "message": "Cod 2FA copiat. Mai este valabil $1 de secunde."
+  },
+  "noPassword": {
+    "message": "Aceste date de conectare nu au parolă."
+  },
+  "copyFailed": {
+    "message": "Nu s-a putut copia în clipboard."
+  },
+  "filledBoth": {
+    "message": "Numele de utilizator și parola au fost completate."
+  },
+  "filledPassword": {
+    "message": "Parola a fost completată."
+  },
+  "filledUsername": {
+    "message": "Numele de utilizator a fost completat. Continuați la pasul pentru parolă, apoi apăsați din nou Completați."
+  },
+  "fillNoFields": {
+    "message": "Nu s-a găsit niciun formular de conectare pe această pagină."
+  },
+  "fillInsecure": {
+    "message": "Pentru siguranța dumneavoastră, WeldPass completează doar pe pagini https."
+  },
+  "fillUnsupported": {
+    "message": "WeldPass nu poate completa pe această pagină."
+  },
+  "fillNoPage": {
+    "message": "Nicio pagină de completat. Deschideți site-ul și încercați din nou."
+  },
+  "fillHostMismatch": {
+    "message": "Aceste date de conectare aparțin altui site."
+  },
+  "fillPageChanged": {
+    "message": "Pagina s-a schimbat în timpul completării. Nu s-a completat nimic."
+  },
+  "fillFailed": {
+    "message": "Nu s-a putut accesa pagina. Reîncărcați-o și încercați din nou."
+  },
+  "fieldTitle": {
+    "message": "Titlu"
+  },
+  "fieldUrl": {
+    "message": "Site web"
+  },
+  "fieldUsername": {
+    "message": "Nume de utilizator"
+  },
+  "fieldPassword": {
+    "message": "Parolă"
+  },
+  "fieldVault": {
+    "message": "Seif"
+  },
+  "personalVault": {
+    "message": "Personale"
+  },
+  "showPassword": {
+    "message": "Afișați parola"
+  },
+  "hidePassword": {
+    "message": "Ascundeți parola"
+  },
+  "save": {
+    "message": "Salvați datele de conectare"
+  },
+  "saving": {
+    "message": "Se salvează…"
+  },
+  "saved": {
+    "message": "Date de conectare salvate."
+  },
+  "noWritableVault": {
+    "message": "Nu aveți niciun seif în care să puteți adăuga date de conectare."
+  },
+  "validationFailed": {
+    "message": "Verificați câmpurile și încercați din nou."
+  },
+  "genPassword": {
+    "message": "Parolă generată"
+  },
+  "genLength": {
+    "message": "Lungime"
+  },
+  "genUppercase": {
+    "message": "Litere mari"
+  },
+  "genDigits": {
+    "message": "Cifre"
+  },
+  "genSymbols": {
+    "message": "Simboluri"
+  },
+  "genRegenerate": {
+    "message": "Parolă nouă"
+  },
+  "genCopy": {
+    "message": "Copiați"
+  },
+  "genFill": {
+    "message": "Completați în pagină"
+  },
+  "genFilled_one": {
+    "message": "$1 câmp de parolă completat."
+  },
+  "genFilled_few": {
+    "message": "$1 câmpuri de parolă completate."
+  },
+  "genFilled_other": {
+    "message": "$1 de câmpuri de parolă completate."
+  },
+  "genNoFields": {
+    "message": "Nu s-a găsit niciun câmp pentru parolă nouă pe această pagină."
+  },
+  "strengthLabel": {
+    "message": "Putere"
+  },
+  "strengthWeak": {
+    "message": "Slabă"
+  },
+  "strengthFair": {
+    "message": "Acceptabilă"
+  },
+  "strengthStrong": {
+    "message": "Puternică"
+  },
+  "errorSession": {
+    "message": "Sesiunea dumneavoastră a expirat. Conectați-vă din nou."
+  },
+  "errorForbidden": {
+    "message": "Nu aveți acces la managerul de parole în acest spațiu de lucru."
+  },
+  "errorNotFound": {
+    "message": "Aceste date de conectare nu mai există."
+  },
+  "errorNetwork": {
+    "message": "Nu se poate accesa WeldSuite. Verificați conexiunea."
+  },
+  "errorGeneric": {
+    "message": "Ceva nu a funcționat. Încercați din nou."
+  },
+  "close": {
+    "message": "Închideți"
+  },
+  "moreTabs": {
+    "message": "Mai multe file"
+  },
+  "moreTabsCount": {
+    "message": "+{count} în plus"
+  },
+  "errorServer": {
+    "message": "WeldPass nu poate accesa serviciul său de fundal. Închideți și încercați din nou."
+  },
+  "inlineOpen": {
+    "message": "Deschideți WeldPass"
+  },
+  "inlineMenuTitle": {
+    "message": "Date de conectare WeldPass"
+  },
+  "loadingWorkspaces": {
+    "message": "Se încarcă spațiile dumneavoastră de lucru…"
+  },
+  "menuExpired": {
+    "message": "Acest meniu s-a închis. Faceți din nou clic pe câmp."
+  },
+  "menuFrameOrigin": {
+    "message": "Completează în $1, un cadru din această pagină."
+  },
+  "menuListLabel": {
+    "message": "Date de conectare salvate pentru acest site"
+  },
+  "menuNoTotp": {
+    "message": "Niciun cod 2FA salvat pentru acest site."
+  },
+  "menuTotpFor": {
+    "message": "Cod 2FA pentru $1"
+  },
+  "menuUnsupported": {
+    "message": "Acest browser nu poate confirma că meniul este vizibil, așa că WeldPass nu va completa din el. Folosiți în schimb butonul din bara de instrumente."
+  },
+  "menuUseGenerated": {
+    "message": "Folosiți această parolă"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Alegeți un spațiu de lucru"
+  },
+  "promptExpired": {
+    "message": "Aceste date de conectare nu mai așteaptă să fie salvate."
+  },
+  "promptNever": {
+    "message": "Niciodată pentru acest site"
+  },
+  "promptNoUsername": {
+    "message": "Fără nume de utilizator"
+  },
+  "promptNotNow": {
+    "message": "Nu acum"
+  },
+  "promptSaveTitle": {
+    "message": "Salvați datele de conectare pentru $1?"
+  },
+  "promptTitle": {
+    "message": "Salvați datele de conectare cu WeldPass"
+  },
+  "promptUpdate": {
+    "message": "Actualizați"
+  },
+  "promptUpdateTitle": {
+    "message": "Actualizați parola pentru $1?"
+  },
+  "serverAddressEmpty": {
+    "message": "Introduceți adresa serverului dumneavoastră."
+  },
+  "serverAddressInsecure": {
+    "message": "Folosiți o adresă https. Simplul http funcționează doar pentru localhost."
+  },
+  "serverAddressInvalid": {
+    "message": "Aceasta nu este o adresă de server."
+  },
+  "serverChange": {
+    "message": "Folosiți alt server"
+  },
+  "serverGrant": {
+    "message": "Permiteți accesul"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Acest server nu acceptă încă conectarea din extensia WeldPass. Cereți administratorului să seteze OIDC_EXTENSION_CLIENT_ID."
+  },
+  "serverNoPermission": {
+    "message": "WeldPass are nevoie de permisiunea dumneavoastră pentru a accesa acest server și pagina sa de conectare."
+  },
+  "serverNoWeldPass": {
+    "message": "Acest server nu oferă WeldPass."
+  },
+  "serverNotWeldSuite": {
+    "message": "Această adresă nu este un server WeldSuite sau rulează o ediție pe care WeldPass nu o poate folosi."
+  },
+  "serverUnreachable": {
+    "message": "Nu se poate accesa serverul. Verificați conexiunea și încercați din nou."
+  },
+  "settingsAccount": {
+    "message": "Contul dumneavoastră"
+  },
+  "settingsAddSite": {
+    "message": "Adăugați site"
+  },
+  "settingsInline": {
+    "message": "Meniuri în câmpurile de conectare"
+  },
+  "settingsInlineMenus": {
+    "message": "Afișați WeldPass în câmpurile de conectare"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "O pictogramă în câmpurile de conectare, înregistrare și 2FA deschide datele de conectare salvate pentru site. Niciodată pe site-urile enumerate aici."
+  },
+  "settingsManageAccount": {
+    "message": "Gestionați contul"
+  },
+  "settingsNoSites": {
+    "message": "Niciun site exclus."
+  },
+  "settingsRemoveSite": {
+    "message": "Eliminați $1"
+  },
+  "settingsSave": {
+    "message": "Propuneri de salvare"
+  },
+  "settingsSavePrompts": {
+    "message": "Propune salvarea și actualizarea datelor de conectare"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "După ce vă conectați undeva, WeldPass întreabă dacă să salveze datele de conectare. Site-urile pentru care ați ales Niciodată sunt enumerate aici."
+  },
+  "settingsServer": {
+    "message": "Server WeldSuite"
+  },
+  "settingsServerBack": {
+    "message": "Folosiți din nou WeldSuite EU"
+  },
+  "settingsServerConnect": {
+    "message": "Conectați"
+  },
+  "settingsServerCurrent": {
+    "message": "WeldPass folosește $1."
+  },
+  "settingsServerDefault": {
+    "message": "(implicit)"
+  },
+  "settingsServerHelp": {
+    "message": "Pentru o instalare WeldSuite găzduită pe propriul server. WeldPass cere permisiunea de a o accesa, apoi vă conectați acolo."
+  },
+  "settingsServerIssuer": {
+    "message": "Acest server vă conectează la $1. Permiteți WeldPass să acceseze și această adresă."
+  },
+  "settingsServerOwn": {
+    "message": "Folosiți propriul server"
+  },
+  "settingsSignedInAs": {
+    "message": "Conectat ca $1 pe $2."
+  },
+  "settingsTitle": {
+    "message": "Setări"
+  },
+  "settingsWorkspace": {
+    "message": "Spațiu de lucru: $1"
+  },
+  "signIn": {
+    "message": "Conectați-vă"
+  },
+  "signInFailed": {
+    "message": "Conectarea nu a reușit. Încercați din nou."
+  },
+  "signInUnreachable": {
+    "message": "Pagina de conectare nu a putut fi deschisă. Verificați conexiunea și încercați din nou."
+  },
+  "signOut": {
+    "message": "Deconectați-vă"
+  },
+  "signingIn": {
+    "message": "Se conectează…"
+  },
+  "workspaceLabel": {
+    "message": "Spațiu de lucru"
+  },
+  "sortButton": {
+    "message": "Sortare"
+  },
+  "sortClear": {
+    "message": "Eliminați sortarea"
+  },
+  "filterButton": {
+    "message": "Filtrați"
+  },
+  "filterVault": {
+    "message": "Seif"
+  },
+  "filterTotp": {
+    "message": "Cod 2FA"
+  },
+  "noFilterMatches": {
+    "message": "Nicio dată de conectare nu corespunde acestor filtre."
+  },
+  "sortFieldName": {
+    "message": "Nume"
+  },
+  "sortFieldUpdated": {
+    "message": "Ultima actualizare"
+  },
+  "sortAscending": {
+    "message": "Crescător"
+  },
+  "sortDescending": {
+    "message": "Descrescător"
+  },
+  "filterIs": {
+    "message": "este"
+  },
+  "filterIsNot": {
+    "message": "nu este"
+  },
+  "filterSelectCondition": {
+    "message": "Selectați condiția"
+  },
+  "filterYes": {
+    "message": "Da"
+  },
+  "filterNo": {
+    "message": "Nu"
+  },
+  "filterRemove": {
+    "message": "Eliminați filtrul"
+  },
+  "filterContains": {
+    "message": "conține"
+  },
+  "filterNotContains": {
+    "message": "nu conține"
+  },
+  "filterEquals": {
+    "message": "este egal cu"
+  },
+  "filterGreaterThan": {
+    "message": "mai mare decât"
+  },
+  "filterLessThan": {
+    "message": "mai mic decât"
+  },
+  "filterBefore": {
+    "message": "înainte"
+  },
+  "filterAfter": {
+    "message": "după"
+  },
+  "filterTypeField": {
+    "message": "Tastați {field}"
+  },
+  "filterSelectField": {
+    "message": "Selectați {field}"
+  },
+  "filterSelectValue": {
+    "message": "Selectați valoarea"
+  },
+  "filterEnterValue": {
+    "message": "Introduceți valoarea"
+  },
+  "filterApply": {
+    "message": "Aplicați"
+  },
+  "filterNoOptions": {
+    "message": "Nicio opțiune disponibilă"
+  },
+  "filterSearch": {
+    "message": "Căutare..."
+  },
+  "filterNoResults": {
+    "message": "Niciun rezultat"
+  },
+  "toolsTitle": {
+    "message": "Instrumente"
+  },
+  "toolsBack": {
+    "message": "Înapoi la instrumente"
+  },
+  "toolGenerator": {
+    "message": "Generator de parole"
+  },
+  "toolGeneratorBody": {
+    "message": "Creați o parolă puternică și completați-o."
+  },
+  "toolHealth": {
+    "message": "Starea parolelor"
+  },
+  "toolHealthBody": {
+    "message": "Parole slabe, refolosite și vechi din seifurile dumneavoastră."
+  },
+  "toolBreach": {
+    "message": "Scaner de breșe de date"
+  },
+  "toolBreachBody": {
+    "message": "Verificați dacă datele dumneavoastră de conectare au apărut într-o breșă de date."
+  },
+  "comingSoon": {
+    "message": "În curând"
+  },
+  "healthChecked": {
+    "message": "Verificat"
+  },
+  "healthHealthy": {
+    "message": "Sănătoase"
+  },
+  "healthWeak": {
+    "message": "Slabă"
+  },
+  "healthReused": {
+    "message": "Reutilizate"
+  },
+  "healthOld": {
+    "message": "Vechi"
+  },
+  "healthReusedOn_one": {
+    "message": "Refolosită la $1 cont"
+  },
+  "healthReusedOn_few": {
+    "message": "Refolosită la $1 conturi"
+  },
+  "healthReusedOn_other": {
+    "message": "Refolosită la $1 de conturi"
+  },
+  "healthAttention": {
+    "message": "Necesită atenție"
+  },
+  "healthAllHealthy": {
+    "message": "Toate parolele arată sănătos."
+  },
+  "healthEmpty": {
+    "message": "Adăugați autentificări cu parolă și vor fi verificate aici."
+  },
+  "healthFixInWebApp": {
+    "message": "Remediați în WeldSuite"
+  },
+  "notificationsTitle": {
+    "message": "Notificări"
+  },
+  "notificationsUnread": {
+    "message": "Notificări, $1 necitite"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Marcați tot ca citit"
+  },
+  "notificationsEmpty": {
+    "message": "Sunteți la zi."
+  },
+  "notificationsNew": {
+    "message": "Nou"
+  },
+  "justNow": {
+    "message": "Chiar acum"
+  },
+  "backToLogins": {
+    "message": "Înapoi la datele de conectare"
+  },
+  "detailsTab": {
+    "message": "Detalii"
+  },
+  "historyTab": {
+    "message": "Istoric"
+  },
+  "openLogin": {
+    "message": "Deschideți $1"
+  },
+  "detailsUpdated": {
+    "message": "Ultima actualizare"
+  },
+  "detailsPasswordChanged": {
+    "message": "Parolă schimbată"
+  },
+  "showCode": {
+    "message": "Afișați codul"
+  },
+  "historyEmpty": {
+    "message": "Nicio versiune anterioară."
+  },
+  "historyCurrent": {
+    "message": "curentă"
+  },
+  "historyCreated": {
+    "message": "Creat"
+  },
+  "historyUpdated": {
+    "message": "Actualizate"
+  },
+  "historyRestored": {
+    "message": "Restaurat"
+  },
+  "historyDeleted": {
+    "message": "Șters"
+  },
+  "historyVersion": {
+    "message": "Versiunea $1"
+  },
+  "workspaceCurrent": {
+    "message": "Spațiu de lucru: $1"
+  },
+  "searchClear": {
+    "message": "Ștergeți căutarea"
+  },
+  "customFieldsHint": {
+    "message": "Afișați parola pentru a vedea câmpurile personalizate ale acestor date de conectare."
+  },
+  "copyField": {
+    "message": "Copiați $1"
+  },
+  "fieldCopied": {
+    "message": "$1 copiat."
+  },
+  "showField": {
+    "message": "Afișați $1"
+  },
+  "hideField": {
+    "message": "Ascundeți $1"
+  }
+}

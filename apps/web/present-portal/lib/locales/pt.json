@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Apresentação"
+  },
+  "join": {
+    "title": "Participar de uma apresentação",
+    "body": "Digite o código que você vê na tela do apresentador.",
+    "codeLabel": "Código",
+    "submit": "Participar",
+    "submitting": "Entrando…",
+    "invalidCode": "Este código não é válido. Confira o código na tela.",
+    "notFound": "Nenhuma apresentação está em andamento para este código. Confira o código ou pergunte ao apresentador.",
+    "failed": "Não foi possível participar da apresentação. Tente novamente.",
+    "tooManyAttempts": "Muitas tentativas. Aguarde um momento e tente novamente."
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "body": "Este link não leva a uma apresentação. Confira o endereço ou pergunte a quem o enviou."
+  },
+  "error": {
+    "title": "Algo deu errado",
+    "body": "Não foi possível carregar a página. Tente novamente em instantes.",
+    "retry": "Tentar novamente"
+  },
+  "live": {
+    "loading": "Carregando a apresentação…",
+    "loadFailed": "Não foi possível carregar a apresentação.",
+    "retry": "Tentar novamente",
+    "connecting": "Conectando…",
+    "reconnecting": "Conexão perdida. Tentando reconectar…",
+    "ended": {
+      "title": "Esta apresentação terminou",
+      "body": "Obrigado por assistir.",
+      "joinAnother": "Participar de outra apresentação"
+    },
+    "waiting": "Aguardando o apresentador começar.",
+    "slideLabel": "Slide {number} de {total}",
+    "slideChanged": "Slide {number} de {total}: {title}",
+    "untitledSlide": "Slide sem título",
+    "textHeading": "Texto deste slide",
+    "followingHint": "Você está acompanhando o apresentador."
+  },
+  "poll": {
+    "heading": "Enquete",
+    "waiting": "O apresentador ainda não abriu esta enquete.",
+    "closed": "Esta enquete está encerrada.",
+    "opened": "Uma enquete está aberta: {question}",
+    "closedAnnouncement": "A enquete está encerrada.",
+    "resultsAnnouncement": "Os resultados estão sendo exibidos.",
+    "singleHint": "Escolha uma opção.",
+    "multipleHint": "Escolha até {max} opções.",
+    "multipleHintAny": "Escolha uma ou mais opções.",
+    "maxReached": "Você pode escolher no máximo {max} opções.",
+    "ratingHint": "Escolha uma nota.",
+    "ratingScale": "Nota de {min} a {max}",
+    "rankingHint": "Coloque as opções em ordem, da melhor para a pior. Arraste uma opção, use os botões dela ou pressione Alt com as setas.",
+    "nameLabel": "Seu nome (opcional)",
+    "nameHint": "Sem um nome, sua resposta é anônima.",
+    "submit": "Enviar resposta",
+    "update": "Alterar resposta",
+    "sending": "Enviando…",
+    "sent": "Sua resposta foi enviada. Você pode alterá-la enquanto a enquete estiver aberta.",
+    "updated": "Sua resposta foi alterada.",
+    "chooseFirst": "Escolha uma resposta primeiro.",
+    "error": "Não foi possível enviar sua resposta. Tente novamente.",
+    "notOpen": "Esta enquete não está mais aberta.",
+    "rateLimited": "Respostas demais. Aguarde um momento e tente novamente.",
+    "moveUp": "Mover {option} para cima",
+    "moveDown": "Mover {option} para baixo",
+    "dragHandle": "Arraste {option} para reordenar",
+    "moved": "{option} agora é o número {position} de {total}",
+    "results": "Resultados",
+    "responses": "{count} respostas",
+    "oneResponse": "1 resposta",
+    "average": "Nota média: {value}",
+    "points": "{count} pontos",
+    "votes": "{count} votos",
+    "noResultsYet": "Ainda sem respostas."
+  },
+  "published": {
+    "passwordTitle": "Esta apresentação é protegida",
+    "passwordBody": "Digite a senha que você recebeu para abrir {title}.",
+    "passwordLabel": "Senha",
+    "unlock": "Abrir apresentação",
+    "unlocking": "Abrindo…",
+    "wrongPassword": "Esta senha não está correta.",
+    "unlockFailed": "Não foi possível verificar a senha. Tente novamente.",
+    "notFound": {
+      "title": "Apresentação não encontrada",
+      "body": "Este link não leva mais a uma apresentação. Ele pode ter expirado ou sido retirado."
+    },
+    "loading": "Carregando a apresentação…",
+    "loadFailed": "Não foi possível carregar a apresentação.",
+    "retry": "Tentar novamente",
+    "sessionExpired": "A verificação da senha expirou. Digite a senha novamente.",
+    "controls": "Controles da apresentação",
+    "previous": "Slide anterior",
+    "next": "Próximo slide",
+    "play": "Reproduzir automaticamente",
+    "pause": "Pausar",
+    "slideOf": "Slide {number} de {total}",
+    "slidePicker": "Ir para o slide",
+    "slideChanged": "Slide {number} de {total}: {title}",
+    "untitledSlide": "Slide sem título",
+    "keyboardHint": "Use as setas do teclado para navegar entre os slides.",
+    "emptyDeck": "Esta apresentação não tem slides."
+  }
+}

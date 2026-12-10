@@ -1,0 +1,677 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Imla u ssejvja l-logins ta' WeldPass tat-tim tiegħek, dritt fl-oqsma fejn għandek bżonnhom."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "mt-MT"
+  },
+  "loading": {
+    "message": "Qed jitgħabba…"
+  },
+  "retry": {
+    "message": "Erġa' pprova"
+  },
+  "cancel": {
+    "message": "Ikkanċella"
+  },
+  "openWebApp": {
+    "message": "Iftaħ WeldSuite"
+  },
+  "signedOutTitle": {
+    "message": "Idħol f'WeldPass"
+  },
+  "signedOutBody": {
+    "message": "Idħol bil-kont WeldSuite tiegħek fuq $1."
+  },
+  "noWorkspaceTitle": {
+    "message": "Għad m'hemm l-ebda spazju tax-xogħol"
+  },
+  "noWorkspaceBody": {
+    "message": "Il-kont tiegħek għad m'għandu l-ebda spazju tax-xogħol fuq dan is-server. Oħloq wieħed jew ingħaqad ma' wieħed f'WeldSuite."
+  },
+  "authFailedTitle": {
+    "message": "Ma nistgħux niċċekkjaw id-dħul tiegħek"
+  },
+  "tabLogins": {
+    "message": "Logins"
+  },
+  "searchLabel": {
+    "message": "Fittex logins"
+  },
+  "forHost": {
+    "message": "Għal $1"
+  },
+  "allLogins": {
+    "message": "Il-logins kollha"
+  },
+  "searchResults": {
+    "message": "Riżultati"
+  },
+  "noMatches": {
+    "message": "M'hemm l-ebda login issejvjat għal dan is-sit."
+  },
+  "noResults": {
+    "message": "L-ebda login ma jaqbel mat-tfittxija tiegħek."
+  },
+  "noItems": {
+    "message": "L-ebda login għadu ma ġie ssejvjat."
+  },
+  "saveForSite": {
+    "message": "Issejvja l-login għal dan is-sit"
+  },
+  "fill": {
+    "message": "Mili"
+  },
+  "fillItem": {
+    "message": "Imla $1"
+  },
+  "copyUsername": {
+    "message": "Ikkopja l-isem tal-utent"
+  },
+  "copyPassword": {
+    "message": "Ikkopja l-password"
+  },
+  "copyTotp": {
+    "message": "Ikkopja l-kodiċi 2FA"
+  },
+  "openSite": {
+    "message": "Iftaħ is-sit"
+  },
+  "usernameCopied": {
+    "message": "L-isem tal-utent ikkupjat."
+  },
+  "passwordCopied": {
+    "message": "Il-password ikkupjata."
+  },
+  "totpCopied_one": {
+    "message": "Il-kodiċi 2FA ġie kkupjat. Validu għal $1 sekonda oħra."
+  },
+  "totpCopied_two": {
+    "message": "Il-kodiċi 2FA ġie kkupjat. Validu għal $1 sekondi oħra."
+  },
+  "totpCopied_few": {
+    "message": "Il-kodiċi 2FA ġie kkupjat. Validu għal $1 sekondi oħra."
+  },
+  "totpCopied_many": {
+    "message": "Il-kodiċi 2FA ġie kkupjat. Validu għal $1 sekonda oħra."
+  },
+  "totpCopied_other": {
+    "message": "Il-kodiċi 2FA ġie kkupjat. Validu għal $1 sekonda oħra."
+  },
+  "noPassword": {
+    "message": "Dan il-login m'għandux password."
+  },
+  "copyFailed": {
+    "message": "Ma stajniex nikkopjaw fil-clipboard."
+  },
+  "filledBoth": {
+    "message": "Imtlew l-isem tal-utent u l-password."
+  },
+  "filledPassword": {
+    "message": "Imtliet il-password."
+  },
+  "filledUsername": {
+    "message": "Imtela l-isem tal-utent. Kompli għall-pass tal-password, imbagħad erġa' agħfas Imla."
+  },
+  "fillNoFields": {
+    "message": "Ma nstabet l-ebda formola tal-login f'din il-paġna."
+  },
+  "fillInsecure": {
+    "message": "Għas-sigurtà tiegħek, WeldPass jimla biss f'paġni https."
+  },
+  "fillUnsupported": {
+    "message": "WeldPass ma jistax jimla f'din il-paġna."
+  },
+  "fillNoPage": {
+    "message": "M'hemm l-ebda paġna x'timla. Iftaħ is-sit u erġa' pprova."
+  },
+  "fillHostMismatch": {
+    "message": "Dan il-login jappartjeni għal sit ieħor."
+  },
+  "fillPageChanged": {
+    "message": "Il-paġna nbidlet waqt il-mili. Ma mtela xejn."
+  },
+  "fillFailed": {
+    "message": "Ma stajniex nilħqu l-paġna. Erġa' tellagħha u erġa' pprova."
+  },
+  "fieldTitle": {
+    "message": "Titlu"
+  },
+  "fieldUrl": {
+    "message": "Websajt"
+  },
+  "fieldUsername": {
+    "message": "Isem tal-utent"
+  },
+  "fieldPassword": {
+    "message": "Password"
+  },
+  "fieldVault": {
+    "message": "Vault"
+  },
+  "personalVault": {
+    "message": "Personali"
+  },
+  "showPassword": {
+    "message": "Uri l-password"
+  },
+  "hidePassword": {
+    "message": "Aħbi l-password"
+  },
+  "save": {
+    "message": "Issejvja l-login"
+  },
+  "saving": {
+    "message": "Qed jiġi ssejvjat…"
+  },
+  "saved": {
+    "message": "Il-login ġie ssejvjat."
+  },
+  "noWritableVault": {
+    "message": "M'għandekx kaxxaforti fejn tista' żżid logins."
+  },
+  "validationFailed": {
+    "message": "Iċċekkja l-oqsma u erġa' pprova."
+  },
+  "genPassword": {
+    "message": "Password iġġenerata"
+  },
+  "genLength": {
+    "message": "Tul"
+  },
+  "genUppercase": {
+    "message": "Ittri kbar"
+  },
+  "genDigits": {
+    "message": "Ċifri"
+  },
+  "genSymbols": {
+    "message": "Simboli"
+  },
+  "genRegenerate": {
+    "message": "Password ġdida"
+  },
+  "genCopy": {
+    "message": "Ikkopja"
+  },
+  "genFill": {
+    "message": "Imla fil-paġna"
+  },
+  "genFilled_one": {
+    "message": "Imtela $1 qasam tal-password."
+  },
+  "genFilled_two": {
+    "message": "Imtlew $1 oqsma tal-password."
+  },
+  "genFilled_few": {
+    "message": "Imtlew $1 oqsma tal-password."
+  },
+  "genFilled_many": {
+    "message": "Imtlew $1 qasam tal-password."
+  },
+  "genFilled_other": {
+    "message": "Imtlew $1 qasam tal-password."
+  },
+  "genNoFields": {
+    "message": "Ma nstab l-ebda qasam għal password ġdida f'din il-paġna."
+  },
+  "strengthLabel": {
+    "message": "Saħħa"
+  },
+  "strengthWeak": {
+    "message": "Dgħajjef"
+  },
+  "strengthFair": {
+    "message": "Aċċettabbli"
+  },
+  "strengthStrong": {
+    "message": "Qawwi"
+  },
+  "errorSession": {
+    "message": "Is-sessjoni tiegħek skadiet. Erġa' idħol."
+  },
+  "errorForbidden": {
+    "message": "M'għandekx aċċess għall-maniġer tal-passwords f'dan l-ispazju tax-xogħol."
+  },
+  "errorNotFound": {
+    "message": "Dak il-login m'għadux jeżisti."
+  },
+  "errorNetwork": {
+    "message": "Ma nistgħux nilħqu WeldSuite. Iċċekkja l-konnessjoni tiegħek."
+  },
+  "errorGeneric": {
+    "message": "Xi ħaġa marret ħażin. Erġa' pprova."
+  },
+  "close": {
+    "message": "Għalaq"
+  },
+  "moreTabs": {
+    "message": "Aktar tabs"
+  },
+  "moreTabsCount": {
+    "message": "+{count} oħra"
+  },
+  "errorServer": {
+    "message": "WeldPass ma jistax jilħaq is-servizz fl-isfond tiegħu. Agħlaq dan u erġa' pprova."
+  },
+  "inlineOpen": {
+    "message": "Iftaħ WeldPass"
+  },
+  "inlineMenuTitle": {
+    "message": "Logins ta' WeldPass"
+  },
+  "loadingWorkspaces": {
+    "message": "Qed jitgħabbew l-ispazji tax-xogħol tiegħek…"
+  },
+  "menuExpired": {
+    "message": "Dan il-menu ngħalaq. Ikklikkja l-qasam mill-ġdid."
+  },
+  "menuFrameOrigin": {
+    "message": "Jimla f'$1, qafas ġewwa din il-paġna."
+  },
+  "menuListLabel": {
+    "message": "Logins issejvjati għal dan is-sit"
+  },
+  "menuNoTotp": {
+    "message": "L-ebda kodiċi 2FA ma ġie ssejvjat għal dan is-sit."
+  },
+  "menuTotpFor": {
+    "message": "Kodiċi 2FA għal $1"
+  },
+  "menuUnsupported": {
+    "message": "Dan il-browser ma jistax jikkonferma li l-menu jidher, għalhekk WeldPass mhux se jimla minnu. Uża l-buttuna fit-toolbar minflok."
+  },
+  "menuUseGenerated": {
+    "message": "Uża din il-password"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Agħżel spazju tax-xogħol"
+  },
+  "promptExpired": {
+    "message": "Dan il-login m'għadux qed jistenna biex jiġi ssejvjat."
+  },
+  "promptNever": {
+    "message": "Qatt għal dan is-sit"
+  },
+  "promptNoUsername": {
+    "message": "L-ebda isem tal-utent"
+  },
+  "promptNotNow": {
+    "message": "Mhux issa"
+  },
+  "promptSaveTitle": {
+    "message": "Issejvja l-login għal $1?"
+  },
+  "promptTitle": {
+    "message": "Issejvja l-login b'WeldPass"
+  },
+  "promptUpdate": {
+    "message": "Aġġorna"
+  },
+  "promptUpdateTitle": {
+    "message": "Taġġorna l-password ta' $1?"
+  },
+  "serverAddressEmpty": {
+    "message": "Daħħal l-indirizz tas-server tiegħek."
+  },
+  "serverAddressInsecure": {
+    "message": "Uża indirizz https. L-http sempliċi jaħdem biss għal localhost."
+  },
+  "serverAddressInvalid": {
+    "message": "Dak mhuwiex indirizz ta' server."
+  },
+  "serverChange": {
+    "message": "Uża server ieħor"
+  },
+  "serverGrant": {
+    "message": "Ippermetti l-aċċess"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Dan is-server għadu ma jappoġġjax id-dħul mill-estensjoni WeldPass. Itlob lill-amministratur tiegħu jissettja OIDC_EXTENSION_CLIENT_ID."
+  },
+  "serverNoPermission": {
+    "message": "WeldPass jeħtieġ il-permess tiegħek biex jilħaq dan is-server u l-paġna tad-dħul tiegħu."
+  },
+  "serverNoWeldPass": {
+    "message": "Dan is-server ma joffrix WeldPass."
+  },
+  "serverNotWeldSuite": {
+    "message": "Dak l-indirizz mhuwiex server ta' WeldSuite, jew iħaddem edizzjoni li WeldPass ma jistax juża."
+  },
+  "serverUnreachable": {
+    "message": "Ma nistgħux nilħqu s-server. Iċċekkja l-konnessjoni tiegħek u erġa' pprova."
+  },
+  "settingsAccount": {
+    "message": "Il-kont tiegħek"
+  },
+  "settingsAddSite": {
+    "message": "Żid sit"
+  },
+  "settingsInline": {
+    "message": "Menus fl-oqsma tal-login"
+  },
+  "settingsInlineMenus": {
+    "message": "Uri WeldPass fl-oqsma tal-login"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "Ikona fl-oqsma tal-login, tar-reġistrazzjoni u tal-2FA tiftaħ il-logins issejvjati tiegħek għas-sit. Qatt fuq is-siti elenkati hawn."
+  },
+  "settingsManageAccount": {
+    "message": "Immaniġġja l-kont tiegħek"
+  },
+  "settingsNoSites": {
+    "message": "L-ebda sit eskluż."
+  },
+  "settingsRemoveSite": {
+    "message": "Neħħi $1"
+  },
+  "settingsSave": {
+    "message": "Offerti biex tissejvja"
+  },
+  "settingsSavePrompts": {
+    "message": "Offri biex tissejvja u taġġorna l-logins"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "Wara li tidħol x'imkien, WeldPass jistaqsik jekk tridx tissejvja l-login. Is-siti fejn għażilt Qatt huma elenkati hawn."
+  },
+  "settingsServer": {
+    "message": "Server ta' WeldSuite"
+  },
+  "settingsServerBack": {
+    "message": "Erġa' uża WeldSuite EU"
+  },
+  "settingsServerConnect": {
+    "message": "Qabbad"
+  },
+  "settingsServerCurrent": {
+    "message": "WeldPass juża $1."
+  },
+  "settingsServerDefault": {
+    "message": "(il-default)"
+  },
+  "settingsServerHelp": {
+    "message": "Għal WeldSuite ospitat minnek stess. WeldPass jitlob permess biex jilħqu, imbagħad tidħol hemmhekk."
+  },
+  "settingsServerIssuer": {
+    "message": "Dan is-server idaħħlek fuq $1. Ippermetti lil WeldPass jilħaq dak ukoll."
+  },
+  "settingsServerOwn": {
+    "message": "Uża s-server tiegħek"
+  },
+  "settingsSignedInAs": {
+    "message": "Dħalt bħala $1 fuq $2."
+  },
+  "settingsTitle": {
+    "message": "Settings"
+  },
+  "settingsWorkspace": {
+    "message": "Spazju tax-xogħol: $1"
+  },
+  "signIn": {
+    "message": "Idħol"
+  },
+  "signInFailed": {
+    "message": "Id-dħul ma rnexxiex. Erġa' pprova."
+  },
+  "signInUnreachable": {
+    "message": "Il-paġna tad-dħul ma setgħetx tinfetaħ. Iċċekkja l-konnessjoni tiegħek u erġa' pprova."
+  },
+  "signOut": {
+    "message": "Oħroġ"
+  },
+  "signingIn": {
+    "message": "Qed tidħol…"
+  },
+  "workspaceLabel": {
+    "message": "Spazju tax-xogħol"
+  },
+  "sortButton": {
+    "message": "Ordna"
+  },
+  "sortClear": {
+    "message": "Neħħi l-issortjar"
+  },
+  "filterButton": {
+    "message": "Iffiltra"
+  },
+  "filterVault": {
+    "message": "Vault"
+  },
+  "filterTotp": {
+    "message": "Kodiċi 2FA"
+  },
+  "noFilterMatches": {
+    "message": "L-ebda login ma jaqbel ma' dawn il-filtri."
+  },
+  "sortFieldName": {
+    "message": "Isem"
+  },
+  "sortFieldUpdated": {
+    "message": "Aġġornat l-aħħar"
+  },
+  "sortAscending": {
+    "message": "Axxendenti"
+  },
+  "sortDescending": {
+    "message": "Dixxendenti"
+  },
+  "filterIs": {
+    "message": "huwa"
+  },
+  "filterIsNot": {
+    "message": "mhuwiex"
+  },
+  "filterSelectCondition": {
+    "message": "Agħżel kundizzjoni"
+  },
+  "filterYes": {
+    "message": "Iva"
+  },
+  "filterNo": {
+    "message": "Le"
+  },
+  "filterRemove": {
+    "message": "Neħħi l-filtru"
+  },
+  "filterContains": {
+    "message": "fih"
+  },
+  "filterNotContains": {
+    "message": "ma fihx"
+  },
+  "filterEquals": {
+    "message": "huwa ugwali għal"
+  },
+  "filterGreaterThan": {
+    "message": "akbar minn"
+  },
+  "filterLessThan": {
+    "message": "iżgħar minn"
+  },
+  "filterBefore": {
+    "message": "qabel"
+  },
+  "filterAfter": {
+    "message": "wara"
+  },
+  "filterTypeField": {
+    "message": "Ikteb {field}"
+  },
+  "filterSelectField": {
+    "message": "Agħżel {field}"
+  },
+  "filterSelectValue": {
+    "message": "Agħżel valur"
+  },
+  "filterEnterValue": {
+    "message": "Daħħal valur"
+  },
+  "filterApply": {
+    "message": "Applika"
+  },
+  "filterNoOptions": {
+    "message": "Ebda għażla disponibbli"
+  },
+  "filterSearch": {
+    "message": "Fittex..."
+  },
+  "filterNoResults": {
+    "message": "Ebda riżultat"
+  },
+  "toolsTitle": {
+    "message": "Għodod"
+  },
+  "toolsBack": {
+    "message": "Lura għall-għodod"
+  },
+  "toolGenerator": {
+    "message": "Ġeneratur tal-passwords"
+  },
+  "toolGeneratorBody": {
+    "message": "Oħloq password b'saħħitha u imliha."
+  },
+  "toolHealth": {
+    "message": "Saħħa tal-passwords"
+  },
+  "toolHealthBody": {
+    "message": "Passwords dgħajfa, użati mill-ġdid u qodma fil-kaxxiforti tiegħek."
+  },
+  "toolBreach": {
+    "message": "Skaner tal-ksur tad-data"
+  },
+  "toolBreachBody": {
+    "message": "Ara jekk il-logins tiegħek dehrux f'ksur tad-data."
+  },
+  "comingSoon": {
+    "message": "Dalwaqt"
+  },
+  "healthChecked": {
+    "message": "Ċċekkjat"
+  },
+  "healthHealthy": {
+    "message": "F'saħħtu"
+  },
+  "healthWeak": {
+    "message": "Dgħajjef"
+  },
+  "healthReused": {
+    "message": "Użat mill-ġdid"
+  },
+  "healthOld": {
+    "message": "Qadim"
+  },
+  "healthReusedOn_one": {
+    "message": "Użata mill-ġdid fuq $1 login"
+  },
+  "healthReusedOn_two": {
+    "message": "Użata mill-ġdid fuq $1 logins"
+  },
+  "healthReusedOn_few": {
+    "message": "Użata mill-ġdid fuq $1 logins"
+  },
+  "healthReusedOn_many": {
+    "message": "Użata mill-ġdid fuq $1 login"
+  },
+  "healthReusedOn_other": {
+    "message": "Użata mill-ġdid fuq $1 login"
+  },
+  "healthAttention": {
+    "message": "Jeħtieġ attenzjoni"
+  },
+  "healthAllHealthy": {
+    "message": "Il-passwords kollha jidhru f'saħħithom."
+  },
+  "healthEmpty": {
+    "message": "Żid logins b'password u jiġu ċċekkjati hawn."
+  },
+  "healthFixInWebApp": {
+    "message": "Irranġa f'WeldSuite"
+  },
+  "notificationsTitle": {
+    "message": "Notifiki"
+  },
+  "notificationsUnread": {
+    "message": "Notifiki, $1 mhux moqrija"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Immarka kollha bħala mqarra"
+  },
+  "notificationsEmpty": {
+    "message": "Int aġġornat għal kollox."
+  },
+  "notificationsNew": {
+    "message": "Ġdid"
+  },
+  "justNow": {
+    "message": "Għadu kif"
+  },
+  "backToLogins": {
+    "message": "Lura għal-logins"
+  },
+  "detailsTab": {
+    "message": "Dettalji"
+  },
+  "historyTab": {
+    "message": "Storja"
+  },
+  "openLogin": {
+    "message": "Iftaħ $1"
+  },
+  "detailsUpdated": {
+    "message": "Aġġornat l-aħħar"
+  },
+  "detailsPasswordChanged": {
+    "message": "Il-password inbidlet"
+  },
+  "showCode": {
+    "message": "Uri l-kodiċi"
+  },
+  "historyEmpty": {
+    "message": "L-ebda verżjoni preċedenti."
+  },
+  "historyCurrent": {
+    "message": "preżenti"
+  },
+  "historyCreated": {
+    "message": "Maħluq"
+  },
+  "historyUpdated": {
+    "message": "Aġġornati"
+  },
+  "historyRestored": {
+    "message": "Ripristinat"
+  },
+  "historyDeleted": {
+    "message": "Imħassar"
+  },
+  "historyVersion": {
+    "message": "Verżjoni $1"
+  },
+  "workspaceCurrent": {
+    "message": "Spazju tax-xogħol: $1"
+  },
+  "searchClear": {
+    "message": "Neħħi t-tfittxija"
+  },
+  "customFieldsHint": {
+    "message": "Uri l-password biex tara l-oqsma personalizzati ta' dan il-login."
+  },
+  "copyField": {
+    "message": "Ikkopja $1"
+  },
+  "fieldCopied": {
+    "message": "$1 ikkupjat."
+  },
+  "showField": {
+    "message": "Uri $1"
+  },
+  "hideField": {
+    "message": "Aħbi $1"
+  }
+}

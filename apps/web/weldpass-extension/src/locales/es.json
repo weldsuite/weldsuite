@@ -1,0 +1,650 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Rellena y guarda los inicios de sesión de WeldPass de tu equipo, directamente en los campos donde los necesitas."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "es-ES"
+  },
+  "loading": {
+    "message": "Cargando…"
+  },
+  "retry": {
+    "message": "Reintentar"
+  },
+  "cancel": {
+    "message": "Cancelar"
+  },
+  "openWebApp": {
+    "message": "Abrir WeldSuite"
+  },
+  "signedOutTitle": {
+    "message": "Inicia sesión en WeldPass"
+  },
+  "signedOutBody": {
+    "message": "Inicia sesión con tu cuenta de WeldSuite en $1."
+  },
+  "noWorkspaceTitle": {
+    "message": "Aún no hay ningún espacio de trabajo"
+  },
+  "noWorkspaceBody": {
+    "message": "Tu cuenta aún no tiene ningún espacio de trabajo en este servidor. Crea uno o únete a uno en WeldSuite."
+  },
+  "authFailedTitle": {
+    "message": "No se puede comprobar tu inicio de sesión"
+  },
+  "tabLogins": {
+    "message": "Inicios de sesión"
+  },
+  "searchLabel": {
+    "message": "Buscar inicios de sesión"
+  },
+  "forHost": {
+    "message": "Para $1"
+  },
+  "allLogins": {
+    "message": "Todos los inicios de sesión"
+  },
+  "searchResults": {
+    "message": "Resultados"
+  },
+  "noMatches": {
+    "message": "No hay inicios de sesión guardados para este sitio."
+  },
+  "noResults": {
+    "message": "Ningún inicio de sesión coincide con tu búsqueda."
+  },
+  "noItems": {
+    "message": "Aún no hay inicios de sesión guardados."
+  },
+  "saveForSite": {
+    "message": "Guardar inicio de sesión para este sitio"
+  },
+  "fill": {
+    "message": "Rellenar"
+  },
+  "fillItem": {
+    "message": "Rellenar $1"
+  },
+  "copyUsername": {
+    "message": "Copiar nombre de usuario"
+  },
+  "copyPassword": {
+    "message": "Copiar contraseña"
+  },
+  "copyTotp": {
+    "message": "Copiar código 2FA"
+  },
+  "openSite": {
+    "message": "Abrir sitio"
+  },
+  "usernameCopied": {
+    "message": "Nombre de usuario copiado."
+  },
+  "passwordCopied": {
+    "message": "Contraseña copiada."
+  },
+  "totpCopied_one": {
+    "message": "Código 2FA copiado. Válido durante $1 segundo más."
+  },
+  "totpCopied_other": {
+    "message": "Código 2FA copiado. Válido durante $1 segundos más."
+  },
+  "noPassword": {
+    "message": "Este inicio de sesión no tiene contraseña."
+  },
+  "copyFailed": {
+    "message": "No se ha podido copiar al portapapeles."
+  },
+  "filledBoth": {
+    "message": "Nombre de usuario y contraseña rellenados."
+  },
+  "filledPassword": {
+    "message": "Contraseña rellenada."
+  },
+  "filledUsername": {
+    "message": "Nombre de usuario rellenado. Continúa al paso de la contraseña y vuelve a pulsar Rellenar."
+  },
+  "fillNoFields": {
+    "message": "No se ha encontrado ningún formulario de inicio de sesión en esta página."
+  },
+  "fillInsecure": {
+    "message": "Por tu seguridad, WeldPass solo rellena en páginas https."
+  },
+  "fillUnsupported": {
+    "message": "WeldPass no puede rellenar nada en esta página."
+  },
+  "fillNoPage": {
+    "message": "No hay ninguna página que rellenar. Abre el sitio y vuelve a intentarlo."
+  },
+  "fillHostMismatch": {
+    "message": "Este inicio de sesión pertenece a otro sitio."
+  },
+  "fillPageChanged": {
+    "message": "La página cambió mientras se rellenaba. No se ha rellenado nada."
+  },
+  "fillFailed": {
+    "message": "No se ha podido acceder a la página. Recárgala y vuelve a intentarlo."
+  },
+  "fieldTitle": {
+    "message": "Título"
+  },
+  "fieldUrl": {
+    "message": "Sitio web"
+  },
+  "fieldUsername": {
+    "message": "Nombre de usuario"
+  },
+  "fieldPassword": {
+    "message": "Contraseña"
+  },
+  "fieldVault": {
+    "message": "Bóveda"
+  },
+  "personalVault": {
+    "message": "Personal"
+  },
+  "showPassword": {
+    "message": "Mostrar contraseña"
+  },
+  "hidePassword": {
+    "message": "Ocultar contraseña"
+  },
+  "save": {
+    "message": "Guardar inicio de sesión"
+  },
+  "saving": {
+    "message": "Guardando…"
+  },
+  "saved": {
+    "message": "Inicio de sesión guardado."
+  },
+  "noWritableVault": {
+    "message": "No tienes ninguna caja fuerte a la que puedas añadir inicios de sesión."
+  },
+  "validationFailed": {
+    "message": "Revisa los campos y vuelve a intentarlo."
+  },
+  "genPassword": {
+    "message": "Contraseña generada"
+  },
+  "genLength": {
+    "message": "Duración"
+  },
+  "genUppercase": {
+    "message": "Mayúsculas"
+  },
+  "genDigits": {
+    "message": "Dígitos"
+  },
+  "genSymbols": {
+    "message": "Símbolos"
+  },
+  "genRegenerate": {
+    "message": "Nueva contraseña"
+  },
+  "genCopy": {
+    "message": "Copiar"
+  },
+  "genFill": {
+    "message": "Rellenar en la página"
+  },
+  "genFilled_one": {
+    "message": "$1 campo de contraseña rellenado."
+  },
+  "genFilled_other": {
+    "message": "$1 campos de contraseña rellenados."
+  },
+  "genNoFields": {
+    "message": "No se ha encontrado ningún campo de nueva contraseña en esta página."
+  },
+  "strengthLabel": {
+    "message": "Seguridad"
+  },
+  "strengthWeak": {
+    "message": "Débil"
+  },
+  "strengthFair": {
+    "message": "Aceptable"
+  },
+  "strengthStrong": {
+    "message": "Fuerte"
+  },
+  "errorSession": {
+    "message": "Tu sesión ha caducado. Vuelve a iniciar sesión."
+  },
+  "errorForbidden": {
+    "message": "No tienes acceso al gestor de contraseñas en este espacio de trabajo."
+  },
+  "errorNotFound": {
+    "message": "Ese inicio de sesión ya no existe."
+  },
+  "errorNetwork": {
+    "message": "No se puede conectar con WeldSuite. Comprueba tu conexión."
+  },
+  "errorGeneric": {
+    "message": "Algo ha salido mal. Inténtalo de nuevo."
+  },
+  "close": {
+    "message": "Cerrar"
+  },
+  "moreTabs": {
+    "message": "Más pestañas"
+  },
+  "moreTabsCount": {
+    "message": "+{count} más"
+  },
+  "errorServer": {
+    "message": "WeldPass no puede conectar con su servicio en segundo plano. Cierra esto y vuelve a intentarlo."
+  },
+  "inlineOpen": {
+    "message": "Abrir WeldPass"
+  },
+  "inlineMenuTitle": {
+    "message": "Inicios de sesión de WeldPass"
+  },
+  "loadingWorkspaces": {
+    "message": "Cargando tus espacios de trabajo…"
+  },
+  "menuExpired": {
+    "message": "Este menú se ha cerrado. Vuelve a hacer clic en el campo."
+  },
+  "menuFrameOrigin": {
+    "message": "Rellena en $1, un marco dentro de esta página."
+  },
+  "menuListLabel": {
+    "message": "Inicios de sesión guardados para este sitio"
+  },
+  "menuNoTotp": {
+    "message": "No hay códigos 2FA guardados para este sitio."
+  },
+  "menuTotpFor": {
+    "message": "Código 2FA para $1"
+  },
+  "menuUnsupported": {
+    "message": "Este navegador no puede confirmar que el menú esté visible, así que WeldPass no rellenará desde él. Usa el botón de la barra de herramientas."
+  },
+  "menuUseGenerated": {
+    "message": "Usar esta contraseña"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Elige un espacio de trabajo"
+  },
+  "promptExpired": {
+    "message": "Este inicio de sesión ya no está pendiente de guardarse."
+  },
+  "promptNever": {
+    "message": "Nunca para este sitio"
+  },
+  "promptNoUsername": {
+    "message": "Sin nombre de usuario"
+  },
+  "promptNotNow": {
+    "message": "Ahora no"
+  },
+  "promptSaveTitle": {
+    "message": "¿Guardar inicio de sesión para $1?"
+  },
+  "promptTitle": {
+    "message": "Guardar inicio de sesión con WeldPass"
+  },
+  "promptUpdate": {
+    "message": "Actualizar"
+  },
+  "promptUpdateTitle": {
+    "message": "¿Actualizar la contraseña de $1?"
+  },
+  "serverAddressEmpty": {
+    "message": "Introduce la dirección de tu servidor."
+  },
+  "serverAddressInsecure": {
+    "message": "Usa una dirección https. El http simple solo funciona con localhost."
+  },
+  "serverAddressInvalid": {
+    "message": "Esa no es una dirección de servidor."
+  },
+  "serverChange": {
+    "message": "Usar otro servidor"
+  },
+  "serverGrant": {
+    "message": "Permitir acceso"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Este servidor aún no admite el inicio de sesión desde la extensión WeldPass. Pide a su administrador que configure OIDC_EXTENSION_CLIENT_ID."
+  },
+  "serverNoPermission": {
+    "message": "WeldPass necesita tu permiso para acceder a este servidor y a su página de inicio de sesión."
+  },
+  "serverNoWeldPass": {
+    "message": "Este servidor no ofrece WeldPass."
+  },
+  "serverNotWeldSuite": {
+    "message": "Esa dirección no es un servidor de WeldSuite, o ejecuta una edición que WeldPass no puede usar."
+  },
+  "serverUnreachable": {
+    "message": "No se puede conectar con el servidor. Comprueba tu conexión y vuelve a intentarlo."
+  },
+  "settingsAccount": {
+    "message": "Tu cuenta"
+  },
+  "settingsAddSite": {
+    "message": "Añadir sitio"
+  },
+  "settingsInline": {
+    "message": "Menús en los campos de inicio de sesión"
+  },
+  "settingsInlineMenus": {
+    "message": "Mostrar WeldPass en los campos de inicio de sesión"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "Un icono en los campos de inicio de sesión, registro y 2FA abre tus inicios de sesión guardados para el sitio. Nunca en los sitios que aparecen aquí."
+  },
+  "settingsManageAccount": {
+    "message": "Gestionar tu cuenta"
+  },
+  "settingsNoSites": {
+    "message": "No hay sitios excluidos."
+  },
+  "settingsRemoveSite": {
+    "message": "Quitar $1"
+  },
+  "settingsSave": {
+    "message": "Ofertas para guardar"
+  },
+  "settingsSavePrompts": {
+    "message": "Ofrecer guardar y actualizar inicios de sesión"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "Cuando inicias sesión en algún sitio, WeldPass te pregunta si quieres guardar el inicio de sesión. Los sitios en los que elegiste Nunca aparecen aquí."
+  },
+  "settingsServer": {
+    "message": "Servidor de WeldSuite"
+  },
+  "settingsServerBack": {
+    "message": "Volver a usar WeldSuite EU"
+  },
+  "settingsServerConnect": {
+    "message": "Conectar"
+  },
+  "settingsServerCurrent": {
+    "message": "WeldPass usa $1."
+  },
+  "settingsServerDefault": {
+    "message": "(predeterminado)"
+  },
+  "settingsServerHelp": {
+    "message": "Para un WeldSuite autoalojado. WeldPass pide permiso para acceder a él y después inicias sesión allí."
+  },
+  "settingsServerIssuer": {
+    "message": "Este servidor te hace iniciar sesión en $1. Permite que WeldPass acceda también a él."
+  },
+  "settingsServerOwn": {
+    "message": "Usar tu propio servidor"
+  },
+  "settingsSignedInAs": {
+    "message": "Sesión iniciada como $1 en $2."
+  },
+  "settingsTitle": {
+    "message": "Ajustes"
+  },
+  "settingsWorkspace": {
+    "message": "Espacio de trabajo: $1"
+  },
+  "signIn": {
+    "message": "Iniciar sesión"
+  },
+  "signInFailed": {
+    "message": "No se ha podido iniciar sesión. Vuelve a intentarlo."
+  },
+  "signInUnreachable": {
+    "message": "No se ha podido abrir la página de inicio de sesión. Comprueba tu conexión y vuelve a intentarlo."
+  },
+  "signOut": {
+    "message": "Cerrar sesión"
+  },
+  "signingIn": {
+    "message": "Iniciando sesión…"
+  },
+  "workspaceLabel": {
+    "message": "Espacio de trabajo"
+  },
+  "sortButton": {
+    "message": "Ordenar"
+  },
+  "sortClear": {
+    "message": "Quitar orden"
+  },
+  "filterButton": {
+    "message": "Filtrar"
+  },
+  "filterVault": {
+    "message": "Bóveda"
+  },
+  "filterTotp": {
+    "message": "Código 2FA"
+  },
+  "noFilterMatches": {
+    "message": "Ningún inicio de sesión coincide con estos filtros."
+  },
+  "sortFieldName": {
+    "message": "Nombre"
+  },
+  "sortFieldUpdated": {
+    "message": "Última actualización"
+  },
+  "sortAscending": {
+    "message": "Ascendente"
+  },
+  "sortDescending": {
+    "message": "Descendente"
+  },
+  "filterIs": {
+    "message": "es"
+  },
+  "filterIsNot": {
+    "message": "no es"
+  },
+  "filterSelectCondition": {
+    "message": "Seleccionar condición"
+  },
+  "filterYes": {
+    "message": "Sí"
+  },
+  "filterNo": {
+    "message": "No"
+  },
+  "filterRemove": {
+    "message": "Quitar filtro"
+  },
+  "filterContains": {
+    "message": "contiene"
+  },
+  "filterNotContains": {
+    "message": "no contiene"
+  },
+  "filterEquals": {
+    "message": "es igual a"
+  },
+  "filterGreaterThan": {
+    "message": "mayor que"
+  },
+  "filterLessThan": {
+    "message": "menor que"
+  },
+  "filterBefore": {
+    "message": "antes de"
+  },
+  "filterAfter": {
+    "message": "después de"
+  },
+  "filterTypeField": {
+    "message": "Escribe {field}"
+  },
+  "filterSelectField": {
+    "message": "Seleccionar {field}"
+  },
+  "filterSelectValue": {
+    "message": "Seleccionar valor"
+  },
+  "filterEnterValue": {
+    "message": "Introducir valor"
+  },
+  "filterApply": {
+    "message": "Aplicar"
+  },
+  "filterNoOptions": {
+    "message": "No hay opciones disponibles"
+  },
+  "filterSearch": {
+    "message": "Buscar..."
+  },
+  "filterNoResults": {
+    "message": "Sin resultados"
+  },
+  "toolsTitle": {
+    "message": "Herramientas"
+  },
+  "toolsBack": {
+    "message": "Volver a herramientas"
+  },
+  "toolGenerator": {
+    "message": "Generador de contraseñas"
+  },
+  "toolGeneratorBody": {
+    "message": "Crea una contraseña segura y rellénala."
+  },
+  "toolHealth": {
+    "message": "Estado de las contraseñas"
+  },
+  "toolHealthBody": {
+    "message": "Contraseñas débiles, reutilizadas y antiguas en tus cajas fuertes."
+  },
+  "toolBreach": {
+    "message": "Escáner de filtraciones de datos"
+  },
+  "toolBreachBody": {
+    "message": "Comprueba si tus inicios de sesión han aparecido en una filtración de datos."
+  },
+  "comingSoon": {
+    "message": "Próximamente"
+  },
+  "healthChecked": {
+    "message": "Comprobadas"
+  },
+  "healthHealthy": {
+    "message": "En buen estado"
+  },
+  "healthWeak": {
+    "message": "Débil"
+  },
+  "healthReused": {
+    "message": "Reutilizadas"
+  },
+  "healthOld": {
+    "message": "Antiguas"
+  },
+  "healthReusedOn_one": {
+    "message": "Reutilizada en $1 inicio de sesión"
+  },
+  "healthReusedOn_other": {
+    "message": "Reutilizada en $1 inicios de sesión"
+  },
+  "healthAttention": {
+    "message": "Requieren atención"
+  },
+  "healthAllHealthy": {
+    "message": "Todas las contraseñas parecen seguras."
+  },
+  "healthEmpty": {
+    "message": "Añade inicios de sesión con contraseña y se comprobarán aquí."
+  },
+  "healthFixInWebApp": {
+    "message": "Corregir en WeldSuite"
+  },
+  "notificationsTitle": {
+    "message": "Notificaciones"
+  },
+  "notificationsUnread": {
+    "message": "Notificaciones, $1 sin leer"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Marcar todo como leído"
+  },
+  "notificationsEmpty": {
+    "message": "Estás al día."
+  },
+  "notificationsNew": {
+    "message": "Nuevo"
+  },
+  "justNow": {
+    "message": "Ahora mismo"
+  },
+  "backToLogins": {
+    "message": "Volver a inicios de sesión"
+  },
+  "detailsTab": {
+    "message": "Detalles"
+  },
+  "historyTab": {
+    "message": "Historial"
+  },
+  "openLogin": {
+    "message": "Abrir $1"
+  },
+  "detailsUpdated": {
+    "message": "Última actualización"
+  },
+  "detailsPasswordChanged": {
+    "message": "Contraseña cambiada"
+  },
+  "showCode": {
+    "message": "Mostrar código"
+  },
+  "historyEmpty": {
+    "message": "No hay versiones anteriores."
+  },
+  "historyCurrent": {
+    "message": "actual"
+  },
+  "historyCreated": {
+    "message": "Creado"
+  },
+  "historyUpdated": {
+    "message": "Actualizado"
+  },
+  "historyRestored": {
+    "message": "Restaurado"
+  },
+  "historyDeleted": {
+    "message": "Eliminado"
+  },
+  "historyVersion": {
+    "message": "Versión $1"
+  },
+  "workspaceCurrent": {
+    "message": "Espacio de trabajo: $1"
+  },
+  "searchClear": {
+    "message": "Borrar búsqueda"
+  },
+  "customFieldsHint": {
+    "message": "Muestra la contraseña para ver los campos personalizados de este inicio de sesión."
+  },
+  "copyField": {
+    "message": "Copiar $1"
+  },
+  "fieldCopied": {
+    "message": "$1 copiado."
+  },
+  "showField": {
+    "message": "Mostrar $1"
+  },
+  "hideField": {
+    "message": "Ocultar $1"
+  }
+}

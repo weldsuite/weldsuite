@@ -1,6 +1,7 @@
 import { Loader2, ShieldCheck } from 'lucide-react';
 import type { SignTrustLevel } from '@weldsuite/app-api-client/schemas/weldsign';
 import { Button } from '@weldsuite/ui/components/button';
+import { fill } from '@/lib/i18n';
 import { BrandButton } from './brand-button';
 import { usePortal } from './portal-context';
 
@@ -24,7 +25,7 @@ export function ConsentStep({ title, senderName, message, level, provider, busy,
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 p-3 sm:p-6">
       <section className="flex flex-col gap-3 rounded-xl border bg-card p-5 shadow-sm sm:p-6">
         <h1 className="text-xl font-semibold">{t.consent.title}</h1>
-        <p className="text-sm">{senderName ? t.consent.intro(senderName, title) : t.consent.introNoSender(title)}</p>
+        <p className="text-sm">{senderName ? fill(t.consent.intro, { sender: senderName, title }) : fill(t.consent.introNoSender, { title })}</p>
         {message ? <p className="whitespace-pre-line rounded-md bg-muted/60 p-3 text-sm text-muted-foreground">{message}</p> : null}
       </section>
 
@@ -38,7 +39,7 @@ export function ConsentStep({ title, senderName, message, level, provider, busy,
             {t.eidas.levelTitle[level]}
           </h2>
           <p className="text-sm">{t.eidas.levelBody[level]}</p>
-          <p className="text-sm text-muted-foreground">{provider ? t.eidas.confirmWith(provider) : t.eidas.confirmWithoutProvider}</p>
+          <p className="text-sm text-muted-foreground">{provider ? fill(t.eidas.confirmWith, { provider }) : t.eidas.confirmWithoutProvider}</p>
         </section>
       ) : null}
 

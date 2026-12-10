@@ -1,0 +1,895 @@
+{
+  "layout": {
+    "sentVia": "Geschéckt iwwer {product}",
+    "linkFallback": "Oder dës Link opmaachen:"
+  },
+  "dates": {
+    "allDay": "{date} (ganzen Dag)",
+    "months": [
+      "Januar",
+      "Februar",
+      "Mäerz",
+      "Abrëll",
+      "Mee",
+      "Juni",
+      "Juli",
+      "August",
+      "September",
+      "Oktober",
+      "November",
+      "Dezember"
+    ]
+  },
+  "calendar": {
+    "subject": {
+      "invite": "Invitatioun: {title}",
+      "update": "Aktualiséiert: {title}",
+      "reschedule": "Verréckelt: {title}",
+      "cancel": "Annuléiert: {title}",
+      "removed": "Dir sidd aus {title} ewechgeholl ginn",
+      "restored": "Erëm op: {title}"
+    },
+    "preview": {
+      "invite": "{organizer} huet Iech op {title} invitéiert",
+      "update": "{organizer} huet {title} aktualiséiert",
+      "reschedule": "{organizer} huet {title} op eng nei Zäit verréckelt",
+      "cancel": "{organizer} huet {title} annuléiert",
+      "removed": "{organizer} huet Iech aus {title} ewechgeholl",
+      "restored": "{organizer} huet {title} erëm ugesat"
+    },
+    "intro": {
+      "invite": "{organizer} huet Iech op een Evenement invitéiert.",
+      "update": "{organizer} huet en Evenement aktualiséiert.",
+      "reschedule": "{organizer} huet en Evenement op eng nei Zäit verréckelt.",
+      "cancel": "{organizer} huet en Evenement annuléiert.",
+      "removed": "{organizer} huet Iech aus engem Evenement ewechgeholl.",
+      "restored": "{organizer} huet en annuléierten Evenement erëm ugesat."
+    },
+    "when": "Wéini",
+    "where": "Wou",
+    "joinWeldMeet": "Un der WeldMeet-Reunioun deelhuelen",
+    "joinVideo": "Un der Videoreunioun deelhuelen",
+    "viewInCalendar": "An WeldCalendar kucken",
+    "footer": "Wann Dir dës Invitatioun net erwaart hutt, kënnt Dir dës E-Mail ignoréieren."
+  },
+  "meet": {
+    "subject": "{organizer} huet Iech op {title} invitéiert",
+    "intro": "{organizer} huet Iech op eng Videoreunioun invitéiert.",
+    "when": "Wéini",
+    "join": "Reunioun bäitrieden",
+    "noAccount": "Kee Konto néideg. De Link mécht d'Reunioun an Ärem Browser op.",
+    "footer": "Wann Dir dës Invitatioun net erwaart hutt, kënnt Dir dës E-Mail ignoréieren."
+  },
+  "booking": {
+    "subject": {
+      "confirmed": "Buchung bestätegt: {page} den {date}",
+      "rescheduled": "Buchung verréckelt: {page} den {date}",
+      "cancelled": "Buchung annuléiert: {page} den {date}",
+      "guest": "Invitatioun: {page} den {date}"
+    },
+    "preview": {
+      "confirmed": "Är Reunioun mat {host} ass fir den {date} bestätegt.",
+      "rescheduled": "Är Reunioun mat {host} gouf op den {date} verréckelt.",
+      "cancelled": "Är Reunioun mat {host} den {date} gouf annuléiert.",
+      "guest": "{booker} huet Iech zu enger Reunioun mat {host} den {date} derbäigesat."
+    },
+    "kicker": {
+      "confirmed": "Buchung bestätegt",
+      "rescheduled": "Buchung verréckelt",
+      "cancelled": "Buchung annuléiert",
+      "guest": "Dir sidd invitéiert"
+    },
+    "intro": {
+      "confirmed": "Moien {name}, Är Reunioun mat {host} ass bestätegt. D'Invitatioun ass ugehaangen, sou datt Dir se an Äre Kalenner setze kënnt.",
+      "rescheduled": "Moien {name}, Är Reunioun mat {host} gouf op eng nei Zäit verréckelt. Déi aktualiséiert Invitatioun ass ugehaangen.",
+      "cancelled": "Moien {name}, Är Reunioun mat {host} gouf annuléiert.",
+      "guest": "{booker} huet Iech als Gaascht zu enger Reunioun mat {host} derbäigesat. D'Invitatioun ass ugehaangen."
+    },
+    "host": "Gaascht",
+    "date": "Datum",
+    "time": "Zäit",
+    "location": "Standuert",
+    "phone": "Telefon",
+    "videoCall": "Videouruff",
+    "joinVideoCall": "Um Videouruff deelhuelen",
+    "messageFrom": "Eng Notiz vun {host}",
+    "manage": {
+      "withLinks": "Wëllt Dir eppes änneren? Dir kënnt dës Buchung {reschedule} oder {cancel}, oder op dës E-Mail äntweren, fir {host} z'erreechen.",
+      "withoutLinks": "Wëllt Dir eppes änneren? Äntwert op dës E-Mail, fir {host} z'erreechen.",
+      "cancelled": "War dat e Feeler, oder wëllt Dir nei buchen? Äntwert op dës E-Mail, fir {host} z'erreechen.",
+      "guest": "Froen? Äntwert op dës E-Mail, fir {host} z'erreechen.",
+      "reschedule": "verréckelen",
+      "cancel": "annuléieren"
+    }
+  },
+  "workspaceInvite": {
+    "subject": "{inviter} huet Iech op {workspace} op WeldSuite invitéiert",
+    "preview": "Trieden {workspace} op WeldSuite bäi.",
+    "intro": "{inviter} huet Iech invitéiert, bäizetrieden bei",
+    "body": "Dir gouft als {role} op {workspace} op WeldSuite invitéiert. Akzeptéiert d'Invitatioun, fir unzefänken.",
+    "accept": "Invitatioun akzeptéieren",
+    "footer": "Dës Invitatioun gouf un {email} geschéckt. Wann Dir se net erwaart hutt, kënnt Dir dës E-Mail ignoréieren."
+  },
+  "notifications": {
+    "open": "An WeldSuite opmaachen",
+    "footer": "Dir kritt dëst, well E-Mail-Notifikatioune ageschalt sinn.",
+    "manage": "Notifikatiounsastellungen"
+  },
+  "task": {
+    "subject": "{assigner} huet Iech zougewisen: {title}",
+    "intro": "{assigner} huet Iech eng Aufgab zougewisen.",
+    "project": "Projet",
+    "priority": "Prioritéit",
+    "due": "Fälleg",
+    "view": "Aufgab kucken",
+    "priorities": {
+      "low": "Niddereg",
+      "medium": "Mëttel",
+      "high": "Héich",
+      "urgent": "Dringend"
+    }
+  },
+  "digest": {
+    "subject": {
+      "overdue": "Är Aufgaben: {count} iwwerfälleg",
+      "upcoming": "Är Aufgabe fir haut: {count}"
+    },
+    "preview": "{overdue} iwwerfälleg, {today} haut fälleg, {week} dës Woch fälleg.",
+    "kicker": "Dageszesummefaassung · {date}",
+    "heading": "Är Aufgaben",
+    "intro": "Moien {name}, hei ass, wat op Iech waart.",
+    "overdue": "Iwwerfälleg",
+    "today": "Haut fälleg",
+    "week": "Dës Woch fälleg",
+    "personal": "Perséinlech",
+    "viewAll": "All Aufgabe kucken",
+    "footer": "Dir kritt dëst als Member vun {workspace}.",
+    "manage": "Astellunge vun der Zesummefaassung"
+  },
+  "deskReport": {
+    "subject": "WeldDesk-Rapport: {report} ({period})",
+    "preview": "{report}, {period}.",
+    "kicker": "WeldDesk-Rapport · {period}",
+    "overview": "Iwwersiicht",
+    "introOverview": "Wéi d'Team an dëser Period ofgeschnidden huet, am Verglach zur Period dovir.",
+    "introSaved": "Déi lescht Zuelen vun dësem Rapport.",
+    "kpi": {
+      "created": "Nei Tickets",
+      "resolved": "Geléist",
+      "firstResponseMedian": "Éischt Äntwert (Median)",
+      "resolutionMedian": "Léisung (Median)",
+      "slaCompliance": "SLA-Erfëllung",
+      "csat": "CSAT"
+    },
+    "periodRange": "{start} bis {end}",
+    "noValue": "Keng Daten",
+    "noChange": "keng Ännerung",
+    "newValue": "nei",
+    "points": "Pkt.",
+    "units": {
+      "second": "s",
+      "minute": "m",
+      "hour": "h",
+      "day": "d"
+    },
+    "backlog": "Backlog elo",
+    "backlogOpen": "Opmaachen",
+    "backlogUnassigned": "Net zougewisen",
+    "backlogWaiting": "Waart um Team",
+    "agents": "Beschten Agenten",
+    "agentResolved": "{count} geléist",
+    "csatShort": "CSAT",
+    "noData": "{title}: Keng Daten.",
+    "open": "Rapport opmaachen",
+    "csvAttached": "D'Zuelen sinn als CSV-Datei ugehaangen.",
+    "footer": "{name} huet dëse Rapport („{schedule}“) a WeldDesk geplangt. Fir en ze stoppen, schalt de Zäitplang ënner Rapporten of.",
+    "footerNoName": "Dëse Rapport gëtt vum Zäitplang „{schedule}“ a WeldDesk geschéckt. Fir en ze stoppen, schalt de Zäitplang ënner Rapporten of."
+  },
+  "portal": {
+    "subject": {
+      "code": "Äre {portal}-Umeldungscode: {code}",
+      "link": "Bei {portal} umellen"
+    },
+    "preview": "Äre Umeldungscode ass {code}.",
+    "kickerCode": "Äre Umeldungscode",
+    "kickerLink": "Aloggen",
+    "useLink": "Oder gitt dëse Code an:",
+    "useCode": "Gitt dëse Code an, fir Iech unzemellen:",
+    "signIn": "Aloggen",
+    "expiresCode": "De Code leeft an {minutes} Minutte of.",
+    "expiresLink": "De Link an de Code lafen an {minutes} Minutte of.",
+    "footer": "Wann Dir net probéiert hutt, Iech unzemellen, kënnt Dir dës E-Mail ignoréieren."
+  },
+  "auth": {
+    "verifyEmail": {
+      "subject": "Bestätegt Är E-Mail-Adress fir WeldSuite",
+      "preview": "Äre Bestätegungscode ass {code}.",
+      "kicker": "Är E-Mail-Adress bestätegen",
+      "heading": "Wëllkomm bei WeldSuite",
+      "body": "Bestätegt dës Adress, fir d'Ariichte vun Ärem Konto ofzeschléissen.",
+      "confirm": "E-Mail-Adress bestätegen",
+      "useCode": "Oder gitt dëse Code um Umeldungsbildschierm an:",
+      "expires": "De Link an de Code lafen an {minutes} Minutte of.",
+      "footer": "Wann Dir kee WeldSuite-Konto erstallt hutt, kënnt Dir dës E-Mail ignoréieren."
+    },
+    "signInCode": {
+      "subject": "Äre WeldSuite-Umeldungscode: {code}",
+      "preview": "Äre Umeldungscode ass {code}.",
+      "kicker": "Äre Umeldungscode",
+      "heading": "Bei WeldSuite aloggen",
+      "body": "Gitt dëse Code an, fir d'Umeldung ofzeschléissen:",
+      "expires": "De Code leeft an {minutes} Minutte of.",
+      "footer": "Wann Dir net probéiert hutt, Iech unzemellen, kennt vläicht een Äert Passwuert. Ännert et esou séier wéi méiglech."
+    },
+    "passwordReset": {
+      "subject": "Äert WeldSuite-Passwuert zrécksetzen",
+      "preview": "Wielt en neit Passwuert fir {email}.",
+      "kicker": "Passwuert zrécksetzen",
+      "heading": "Wielt en neit Passwuert",
+      "body": "Mir hunn eng Ufro kritt, d'Passwuert fir {email} zréckzesetzen.",
+      "reset": "Passwuert zrécksetzen",
+      "useCode": "Oder gitt dëse Code um Zrécksetzungsbildschierm an:",
+      "expires": "De Link an de Code lafen an {minutes} Minutte of.",
+      "footer": "Wann Dir dat net ugefrot hutt, kënnt Dir dës E-Mail ignoréieren. Äert Passwuert bleift d'selwecht."
+    }
+  },
+  "statusReport": {
+    "subject": "Statusrapport: {project}, {period} ({status})",
+    "preview": "{project}: {status}. Statusrapport fir {period}.",
+    "kicker": "Statusrapport · {period}",
+    "intro": "Moien {name}, hei ass de leschte Statusrapport.",
+    "introNoName": "Hei ass de leschte Statusrapport.",
+    "statusLabel": "Gesamtstatus",
+    "status": {
+      "green": "Op Kurs",
+      "amber": "A Gefor",
+      "red": "Aus dem Kurs"
+    },
+    "publishedBy": "Publizéiert vun {name}.",
+    "view": "De ganze Rapport kucken",
+    "footer": "Dir kritt dëst, well Dir {project} follegt."
+  },
+  "portalInvite": {
+    "subject": "Dir sidd invitéiert ginn, {project} ze verfollegen",
+    "preview": "{inviter} huet Iech invitéiert, {project} ze verfollegen.",
+    "previewNoInviter": "Dir sidd invitéiert ginn, {project} ze verfollegen.",
+    "kicker": "{inviter} huet Iech invitéiert, e Projet ze verfollegen",
+    "kickerNoInviter": "Dir sidd invitéiert ginn, e Projet ze verfollegen",
+    "greeting": "Moien {name},",
+    "greetingNoName": "Moien,",
+    "body": "Am Projetsportal vun {workspace} kënnt Dir de Fortschrëtt vun dësem Projet verfollegen, seng Statusrapporten liesen an dat guttheeschen, wat Är Entscheedung brauch.",
+    "signIn": "Dir braucht kee Passwuert. Maacht de Portal op a gitt dës E-Mail-Adress an: Mir schécken Iech e Code fir eemolegt Benotzen, fir Iech unzemellen.",
+    "open": "Projetsportal opmaachen",
+    "footer": "Dës Invitatioun gouf am Numm vun {workspace} geschéckt. Wann Dir se net erwaart hutt, kënnt Dir dës E-Mail ignoréieren."
+  },
+  "hrPayslip": {
+    "subject": "Är Loun-Ofrechnung vun {employer} ass prett",
+    "preview": "Eng nei Loun-Ofrechnung vun {employer} ass prett zum Liesen.",
+    "kicker": "Loun-Ofrechnung",
+    "heading": "Är Loun-Ofrechnung ass prett",
+    "greeting": "Moien {name},",
+    "greetingNoName": "Moien,",
+    "body": "Är Loun-Ofrechnung vun {employer} fir d'Bezuelung vum {date} ass prett. Dir kënnt se a Mäi HR liesen an erofluede.",
+    "open": "Meng Loun-Ofrechnung opmaachen",
+    "privacy": "Aus Dateschutzgrënn gi Bezuelungsdetailer ni per E-Mail geschéckt."
+  },
+  "hrBank": {
+    "subject": "Är Bankdetailer fir de Loun goufen geännert",
+    "preview": "De Konto, op deen Äre Loun bezuelt gëtt, gouf geännert.",
+    "kicker": "Loun",
+    "heading": "Är Bankdetailer goufen geännert",
+    "greeting": "Moien {name},",
+    "greetingNoName": "Moien,",
+    "byYou": "Dir hutt den {when} d'Bankdetailer geännert, op déi {employer} Äre Loun bezuelt.",
+    "byHr": "D'Bankdetailer, op déi {employer} Äre Loun bezuelt, goufen den {when} vun HR geännert.",
+    "notYou": "Wann Dir dat net erwaart hutt, sot HR direkt Bescheed, virun der nächster Lounofrechnung.",
+    "privacy": "Aus Dateschutzgrënn gëtt d'Kontonummer ni per E-Mail geschéckt."
+  },
+  "billingDunning": {
+    "kicker": "Ofrechnung",
+    "workspace": "Aarbechtsraum",
+    "plan": "Offer-Plang",
+    "amount": "Ausstoend Betrag",
+    "endsOn": "Plang ass eriwwer um",
+    "renewsOn": "Gëtt erneiert um",
+    "failed": {
+      "subject": "Bezuelung fir „{workspace}“ feelgeschloen",
+      "preview": "Bezuelt {amount} virum {date}, fir {plan} ze behalen.",
+      "heading": "Är Bezuelung ass net duerchgaangen",
+      "body": "Mir konnten {amount} fir de Plang {plan} vun {workspace} net abannen. Äre Plang funktionéiert bis den {date} weider. Bezuelt dovir, fir en ze behalen.",
+      "note": "D'Bezuele späichert och d'Bezuelmethod fir déi nächst Erneierungen. Dir kritt dës E-Mail, well Dir d'Ofrechnung vum Aarbechtsraum verwaltet.",
+      "button": "Elo bezuelen"
+    },
+    "reminder": {
+      "subject": "Erënnerung: Eng Bezuelung ass oppen fir „{workspace}“",
+      "preview": "Bezuelt {amount} virum {date}, fir {plan} ze behalen.",
+      "heading": "Är Bezuelung ass nach oppen",
+      "body": "Beim Plang {plan} vun {workspace} sinn nach {amount} oppen. Wann et net bis den {date} bezuelt ass, geet den Aarbechtsraum op de Free-Plang.",
+      "note": "Dir kritt dës E-Mail, well Dir d'Ofrechnung vum Aarbechtsraum verwaltet.",
+      "button": "Elo bezuelen"
+    },
+    "ended": {
+      "subject": "„{workspace}“ ass elo um Free-Plang",
+      "preview": "De Plang {plan} ass ofgelaf, well eng Bezuelung oppe bliwwen ass.",
+      "heading": "Äre Plang ass ofgelaf",
+      "body": "Eng Bezuelung vun {amount} fir de Plang {plan} vun {workspace} ass oppe bliwwen, dofir ass den Aarbechtsraum op de Free-Plang gewiesselt. Är Daten bleiwen erhalen. Wielt erëm e Plang, fir Är Plaze a Funktiounen zréckzekréien.",
+      "note": "Dir kritt dës E-Mail, well Dir d'Ofrechnung vum Aarbechtsraum verwaltet.",
+      "button": "E Plang wielen"
+    },
+    "upcoming": {
+      "subject": "Setzt virum {date} eng Bezuelmethod fir „{workspace}“ derbäi",
+      "preview": "Setzt virum {date} eng Bezuelmethod derbäi, fir {plan} ze behalen.",
+      "heading": "Setzt virum {date} eng Bezuelmethod derbäi",
+      "body": "De Plang {plan} vun {workspace} gëtt den {date} erneiert, awer et ass keng Bezuelmethod hannerluecht, fir se ofzebuchen. Setzt virum {date} eng Bezuelmethod derbäi, fir {plan} ze behalen.",
+      "note": "Wann d'Erneierung net ofgebucht ka ginn, funktionéiert Äre Plang nach eng kuerz Gnodefrist weider a geet dann op de Free-Plang. Dir kritt dës E-Mail, well Dir d'Ofrechnung vum Aarbechtsraum verwaltet.",
+      "button": "Bezuelmethod derbäisetzen"
+    },
+    "failedNoMethod": {
+      "subject": "Setzt eng Bezuelmethod fir „{workspace}“ derbäi",
+      "preview": "Setzt virum {date} eng Bezuelmethod derbäi, fir {plan} ze behalen.",
+      "heading": "Äre Plang brauch eng Bezuelmethod",
+      "body": "De Plang {plan} vun {workspace} gouf erneiert, awer et ass keng Bezuelmethod hannerluecht, fir {amount} ofzebuchen. Äre Plang funktionéiert bis den {date} weider. Setzt virdru eng Bezuelmethod derbäi, fir en ze behalen.",
+      "note": "Wann Dir de oppene Betrag bezuelt, gëtt Är Bezuelmethod fir déi nächst Erneierunge gespäichert. Dir kritt dës E-Mail, well Dir d'Ofrechnung vum Aarbechtsraum verwaltet.",
+      "button": "Bezuelen a Bezuelmethod derbäisetzen"
+    },
+    "reminderNoMethod": {
+      "subject": "Erënnerung: „{workspace}“ brauch nach ëmmer eng Bezuelmethod",
+      "preview": "Setzt virum {date} eng Bezuelmethod derbäi, fir {plan} ze behalen.",
+      "heading": "Äre Plang brauch nach ëmmer eng Bezuelmethod",
+      "body": "Beim Plang {plan} vun {workspace} sinn nach {amount} oppen, well keng Bezuelmethod hannerluecht ass. Wann et net bis den {date} bezuelt ass, geet den Aarbechtsraum op de Free-Plang.",
+      "note": "Wann Dir de oppene Betrag bezuelt, gëtt Är Bezuelmethod fir déi nächst Erneierunge gespäichert. Dir kritt dës E-Mail, well Dir d'Ofrechnung vum Aarbechtsraum verwaltet.",
+      "button": "Bezuelen a Bezuelmethod derbäisetzen"
+    }
+  },
+  "billingWallet": {
+    "kicker": "Krediter",
+    "workspace": "Aarbechtsraum",
+    "renewsOn": "Plang-Credits ginn erneiert um",
+    "credits": "Krediter",
+    "numbersRenewOn": "Telefonsnummere ginn erneiert um",
+    "numbersCredits": "Néideg Credits",
+    "empty": {
+      "subject": "„{workspace}“ huet keng Credits méi",
+      "preview": "Notzung, déi Credits kascht, stoppt, bis Dir méi kaaft.",
+      "heading": "Keng Credits méi",
+      "body": "{workspace} huet all seng Credits benotzt. AI, Uruffer an aner Notzung, déi Credits kascht, stoppen, bis Dir méi kaaft.",
+      "note": "Automatescht Oplueden ka Credits fir Iech kafen, wann de Saldo niddereg gëtt. Dir kritt dës E-Mail, well Dir d'Ofrechnung vum Aarbechtsraum verwaltet.",
+      "button": "Credits kafen"
+    },
+    "planUsed": {
+      "subject": "D'Plang-Credits vun „{workspace}“ sinn opgebraucht",
+      "preview": "D'Notzung gëtt bis den {date} aus kaafte Credits gedeckt.",
+      "heading": "Är Plang-Credits sinn opgebraucht",
+      "body": "{workspace} huet all Credits benotzt, déi säi Plang fir dës Period enthält. Bis si den {date} erneiert ginn, gëtt d'Notzung aus de Credits gedeckt, déi Dir kaaft hutt.",
+      "note": "Wann déi kaaft Credits och opgebraucht sinn, stoppt d'Notzung, déi Credits kascht. Dir kritt dës E-Mail, well Dir d'Ofrechnung vum Aarbechtsraum verwaltet.",
+      "button": "Credits kucken"
+    },
+    "autoTopUpFailed": {
+      "subject": "Automatescht Oplueden fir „{workspace}“ feelgeschloen",
+      "preview": "Automatescht Oplueden ass ausgeschalt, bis Dir et erëm uschalt.",
+      "heading": "Automatescht Oplueden feelgeschloen",
+      "body": "Mir konnten d'automatescht Oplueden vun {credits} Credits fir {workspace} net vun der Bezuelmethod ofbuchen, dofir ass automatescht Oplueden elo ausgeschalt.",
+      "note": "Kontrolléiert d'Bezuelmethod op der Ofrechnungssäit, a schalt dann automatescht Oplueden erëm un. Dir kritt dës E-Mail, well Dir d'Ofrechnung vum Aarbechtsraum verwaltet.",
+      "button": "Ofrechnung opmaachen"
+    },
+    "numbersRenewal": {
+      "subject": "Setzt Credits derbäi, fir d'Telefonsnummere vun „{workspace}“ ze behalen",
+      "preview": "Är Telefonsnummere ginn den {date} erneiert a brauchen {credits} Credits.",
+      "heading": "Är Telefonsnummere brauche Credits fir d'Erneierung",
+      "body": "D'Telefonsnummere vun {workspace} ginn den {date} fir insgesamt {credits} Credits erneiert, an déi kaaft Credits reechen net duer. Eng Nummer, déi net erneiert ka ginn, gëtt ënnerbrach: Si hëlt a mécht keng Uruffer, bis d'Credits do sinn.",
+      "note": "Setzt virum {date} Credits derbäi, fir Är Nummeren um Lafen ze halen. Dir kritt dës E-Mail, well Dir d'Ofrechnung vum Aarbechtsraum verwaltet.",
+      "button": "Credits kafen"
+    }
+  },
+  "billingUsage": {
+    "kicker": "Notzung",
+    "workspace": "Aarbechtsraum",
+    "used": "Dëse Mount benotzt",
+    "usedOf": "{used} vun {allowance} {meter}",
+    "resetsOn": "D'Kontingent fänkt erëm un um",
+    "note": "Dir kritt dës E-Mail, well Dir d'Ofrechnung vum Aarbechtsraum verwaltet.",
+    "button": "Notzung kucken",
+    "meters": {
+      "emails": "E-Mailen",
+      "campaign_emails": "Kampagne-E-Mailen",
+      "sign_requests": "Ennerschrëftsufroen",
+      "workflow_runs": "Workflow-Ausféierungen",
+      "form_responses": "Formulairereaktiounen"
+    },
+    "near": {
+      "subject": "„{workspace}“ huet 80 % vu senge {meter} dëse Mount benotzt",
+      "preview": "{used} vun {allowance} {meter} dëse Mount benotzt.",
+      "heading": "Monatskontingent bal opgebraucht",
+      "spends": "{workspace} huet {used} vun de {allowance} {meter} benotzt, déi säi Plang dëse Mount enthält. Iwwer dem Kontingent kascht weider Notzung Credits, bis et den {date} erëm ufänkt.",
+      "stops": "{workspace} huet {used} vun de {allowance} {meter} benotzt, déi säi Plang dëse Mount enthält. Soubal d'Kontingent opgebraucht ass, stoppt dës Notzung, bis et den {date} erëm ufänkt, ausser Dir upgradet de Plang."
+    },
+    "full": {
+      "subject": "„{workspace}“ huet all seng {meter} dëse Mount benotzt",
+      "preview": "All {allowance} {meter} vun dësem Mount sinn opgebraucht.",
+      "heading": "Monatskontingent opgebraucht",
+      "spends": "{workspace} huet all {allowance} {meter} benotzt, déi säi Plang dëse Mount enthält. Bis d'Kontingent den {date} erëm ufänkt, kascht weider Notzung Credits, a si stoppt, wann d'Credits opgebraucht sinn.",
+      "stops": "{workspace} huet all {allowance} {meter} benotzt, déi säi Plang dëse Mount enthält, dofir stoppt dës Notzung, bis d'Kontingent den {date} erëm ufänkt. Upgradet de Plang, fir virdru weiderzemaachen."
+    }
+  },
+  "billingInvoice": {
+    "subject": "Är WeldSuite-Rechnung {number} fir „{workspace}“",
+    "preview": "Rechnung {number} ass bezuelt: {amount}",
+    "kicker": "Ofrechnung",
+    "heading": "Rechnung {number}",
+    "body": "Merci fir Är Bezuelung. D'Rechnung fir {workspace} ass prett a scho bezuelt, et ass also näischt méi ze bezuelen.",
+    "workspace": "Aarbechtsraum",
+    "number": "Rechnungsnummer",
+    "date": "Rechnungsdatum",
+    "amount": "Total",
+    "amountInclVat": "Total inkl. TVA",
+    "vat": "TVA",
+    "vatCharged": "{amount} ({rate}%)",
+    "vatReverse": "Reverse Charge",
+    "vatOutside": "Keng, ausserhalb vun der EU",
+    "reverseNote": "D'TVA gëtt per Reverse Charge ofgerechent: Dir mellt se an Ärer eegener TVA-Deklaratioun un (Artikel 196 vun der EU-Mehrwertsteierrichtlinn).",
+    "note": "Maacht d'Rechnung ënner Verlaf an den Astellungen › Ofrechnung op oder dréckt se. Dir kritt dës E-Mail, well Dir d'Ofrechnung vum Aarbechtsraum verwaltet.",
+    "button": "Ofrechnung opmaachen"
+  },
+  "aiProvider": {
+    "subject": "{provider} gouf fir AI a „{workspace}“ aktivéiert",
+    "preview": "{provider} veraarbecht Daten ausserhalb vun der EU.",
+    "kicker": "AI-Astellungen",
+    "heading": "{provider} gouf fir AI aktivéiert",
+    "greeting": "Moien {name},",
+    "greetingNoName": "Moien,",
+    "body": "{who} huet {provider} als AI-Provider fir {workspace} aktivéiert. Funktiounen, déi dofir ageriicht sinn, schécken hiren Inhalt un {provider}, deen en ausserhalb vun der EU veraarbecht.",
+    "provider": "Provider",
+    "region": "Regioun",
+    "outsideEu": "Ausserhalb vun der EU",
+    "keySource": "Bezuelt mat",
+    "keyWeldsuite": "WeldSuite-Konto, als AI-Credits ofgerechent",
+    "keyOwn": "Dem Aarbechtsraum säi eegene Schlëssel",
+    "enabledBy": "Aktivéiert vun",
+    "note": "Dir kritt dës E-Mail, well Dir den Aarbechtsraum besëtzt. Dir kënnt de Provider an den AI-Astellungen erëm ausschalten.",
+    "open": "AI-Astellungen opmaachen"
+  },
+  "deletion": {
+    "scheduled": {
+      "subject": "Äre WeldSuite-Aarbechtsraum „{workspace}“ ass fir d'Läsche geplangt",
+      "preview": "{workspace} gëtt den {date} geläscht.",
+      "kicker": "Aarbechtsraum suspendéiert",
+      "body": "{workspace} gouf suspendéiert a gëtt den {date} endgülteg geläscht. De Zougrëff ass deaktivéiert, wärend en suspendéiert ass.",
+      "contact": "Wann Dir mengt, datt dat e Feeler ass, kontaktéiert de WeldSuite-Support virun deem Datum. Duerno ginn den Aarbechtsraum an all seng Daten endgülteg ewechgeholl.",
+      "reason": "Grond"
+    },
+    "cancelled": {
+      "subject": "Äre WeldSuite-Aarbechtsraum „{workspace}“ ass erëm aktiv",
+      "preview": "D'Läsche vun {workspace} gouf annuléiert.",
+      "kicker": "Läsche annuléiert",
+      "body": "Dat geplangt Läsche vun {workspace} gouf annuléiert. Den Aarbechtsraum ass erëm aktiv."
+    }
+  },
+  "enterprise": {
+    "subject": "Enterprise-Ufro: {company} ({size})",
+    "kicker": "Nei Enterprise-Ufro",
+    "replyHint": "Äntwert op dës E-Mail, fir {contact} direkt ze äntweren.",
+    "teamSize": "Gréisst vum Team",
+    "contact": "Kontakt",
+    "email": "E-Mail",
+    "useCase": "Notzungsfall",
+    "source": "Quell",
+    "workspace": "Aarbechtsraum",
+    "org": "Clerk-Org",
+    "user": "Clerk-Benotzer",
+    "plan": "Aktuelle Plang"
+  },
+  "appAccess": {
+    "subject": "Zougrëffsufro: {app} fir {workspace}",
+    "preview": "{company} huet Zougrëff op {app} ugefrot.",
+    "kicker": "Nei Zougrëffsufro fir {app}",
+    "workspace": "Aarbechtsraum",
+    "workspaceId": "ID vum Aarbechtsraum",
+    "company": "Firma",
+    "website": "Websäit",
+    "contact": "Kontakt",
+    "email": "E-Mail",
+    "countries": "Länner",
+    "consent": "Zoustëmmungsreegelen",
+    "consentValue": "{countries}: virheriger Zoustëmmung gëllt och fir Geschäftsadressen",
+    "volume": "Sendungen pro Dag",
+    "listSource": "Quell vun der Lëscht",
+    "listSourceDetails": "Detailer vun der Lëscht",
+    "terms": "Versioun vun de Konditiounen",
+    "useCase": "Notzungsfall",
+    "review": "Ufro préifen",
+    "listSources": {
+      "own_customers": "Eege Clienten",
+      "own_research": "Eege Recherche",
+      "bought_list": "Kaaft Lëscht",
+      "other": "Aner"
+    }
+  },
+  "outboundAlert": {
+    "subject": "[{severity}] Erausgaangen E-Mail: {trigger} an {workspace}",
+    "preview": "{summary}",
+    "kicker": "Alarm fir erausgaangen E-Mailen",
+    "workspace": "Aarbechtsraum",
+    "workspaceId": "ID vum Aarbechtsraum",
+    "trigger": "Ausléiser",
+    "severity": "Schwéieregkeet",
+    "riskScore": "Risikoscore",
+    "state": "Sendestatus",
+    "verdict": "AI-Urteel",
+    "templateSubject": "Betreff vum Virlag",
+    "recipients": "Empfänger vum Éischtkontakt haut",
+    "sources": "Geschéckt iwwer",
+    "domains": "Domainen vun den Empfänger",
+    "review": "An der Admin-Konsol opmaachen",
+    "triggers": {
+      "cold_outreach_template": "Cold-Outreach-Virlag",
+      "phishing": "Phishing oder Bedruch",
+      "bounce_rate": "Héich Bounce-Rate",
+      "complaints": "Spam-Beschwerden",
+      "risk_score": "Héije Risikoscore",
+      "platform_budget": "Sendebudget vun der Plattform",
+      "staff_review": "Personalpréiwung"
+    },
+    "severities": {
+      "info": "Info",
+      "warning": "Warnung",
+      "urgent": "Dringend"
+    }
+  },
+  "reachApproved": {
+    "subject": "WeldReach ass prett fir {workspace}",
+    "preview": "Ären Zougrëff op WeldReach gouf genehmegt.",
+    "kicker": "Zougrëff genehmegt",
+    "heading": "WeldReach ass prett",
+    "greeting": "Moien {name},",
+    "greetingNoName": "Moien,",
+    "body": "Mir hunn {workspace} fir WeldReach genehmegt. Maacht et op, fir Är Ofsenderdetailer, eng Bezuelmethod fir Inboxen an Är éischt Domain derbäizesetzen.",
+    "limits": "Fir unzefänken kënnt Dir bis zu {domains} Domainen an {mailboxes} Inboxe verbannen a bis zu {sends} E-Mailen pro Dag schécken. Frot eis, wann Dir méi braucht.",
+    "open": "WeldReach opmaachen",
+    "terms": "D'Schécke bleift un d'Konditioune gebonnen, déi Dir akzeptéiert hutt: nëmmen Geschäftsadressen, Är Identitéit an eng Ofmeldung an all E-Mail, an Ofmeldunge ginn dauerhaft respektéiert. WeldSuite ka d'Schécke ënnerbriechen, wann Beschwerden oder Bounces héich ginn."
+  },
+  "reachRejected": {
+    "subject": "Är WeldReach-Zougrëffsufro fir {workspace}",
+    "preview": "Mir konnten Är WeldReach-Zougrëffsufro net genehmegen.",
+    "kicker": "Zougrëffsufro",
+    "heading": "Mir konnten Är Ufro net genehmegen",
+    "greeting": "Moien {name},",
+    "greetingNoName": "Moien,",
+    "body": "Mir hunn d'WeldReach-Zougrëffsufro fir {workspace} gepréift a konnten se de Moment net genehmegen.",
+    "reason": "Grond",
+    "again": "Wann sech Är Situatioun ännert, kënnt Dir de Zougrëff nach eng Kéier am App Store ufroen. Fir Froen kontaktéiert de WeldSuite-Support.",
+    "open": "App Store opmaachen"
+  },
+  "sign": {
+    "request": {
+      "subject": "{sender} huet Iech „{title}“ zum Ennerschreiwe geschéckt",
+      "preview": "„{title}“ préifen an ennerschreiwen.",
+      "kicker": "{sender} huet Iech en Dokument zum Ennerschreiwe geschéckt",
+      "messageFrom": "Message vun {sender}",
+      "button": "Préifen an ennerschreiwen",
+      "expires": "Ennerschreift virum {date}. Duerno funktionéiert de Link net méi.",
+      "footer": "De Link an dëser E-Mail ass perséinlech. Gitt en net weider: Jiddereen domat kann d'Dokument a Ärem Numm opmaachen an ennerschreiwen.",
+      "reminderSubject": "Erënnerung: {sender} waart drop, datt Dir „{title}“ ennerschreift",
+      "reminderPreview": "Eng Erënnerung, „{title}“ ze préifen an z'ennerschreiwen.",
+      "reminderKicker": "Erënnerung: {sender} waart op Är Ennerschrëft"
+    },
+    "code": {
+      "subject": "Äre Code fir „{title}“ opzemaachen: {code}",
+      "preview": "Äre Code ass {code}.",
+      "kicker": "Äre Code fir d'Dokument opzemaachen",
+      "body": "Gitt dëse Code op der Ennerschreiwesäit an:",
+      "expires": "De Code leeft an {minutes} Minutte of.",
+      "footer": "Wann Dir elo kee Link zum Ennerschreiwen opgemaach hutt, kënnt Dir dës E-Mail ignoréieren."
+    },
+    "completed": {
+      "subject": "„{title}“ ass ennerschriwwen",
+      "preview": "Jiddereen huet „{title}“ ennerschriwwen.",
+      "kicker": "Jiddereen huet ennerschriwwen",
+      "attached": "Dat ennerschriwwent Dokument ass ugehaangen, zesumme mat engem Ofschlosszertifikat, dat opgeholl huet, wien wéini ennerschriwwen huet.",
+      "download": "Luet dat ennerschriwwent Dokument mat sengem Ofschlosszertifikat erof:",
+      "button": "Ennerschriwwene PDF eroflueden",
+      "open": "Ufro opmaachen",
+      "signers": "Ennerschriwwen vun",
+      "footer": "Behält dës E-Mail oder de PDF als Är Kopie vum ennerschriwwenen Dokument."
+    },
+    "declined": {
+      "subject": "{name} huet d'Ennerschreiwe vu „{title}“ refuséiert",
+      "preview": "{name} huet d'Ennerschreiwe refuséiert.",
+      "kicker": "{name} huet d'Ennerschreiwe refuséiert",
+      "reason": "Hire Grond",
+      "body": "D'Ufro ass zou; kee soss ka se ennerschreiwen. Dir kënnt eng nei Ufro schécken, soubal Dir et geklärt hutt.",
+      "open": "Ufro opmaachen"
+    },
+    "voided": {
+      "subject": "„{title}“ gouf annuléiert",
+      "preview": "{sender} huet dës Ennerschreiwesufro annuléiert.",
+      "kicker": "{sender} huet dës Ennerschreiwesufro annuléiert",
+      "reason": "Hire Grond",
+      "body": "Dir musst se net méi ennerschreiwen, an de Link zum Ennerschreiwen funktionéiert net méi."
+    },
+    "expired": {
+      "subject": "„{title}“ ass ofgelaf, ier jiddereen ennerschriwwen huet",
+      "preview": "Net jiddereen huet „{title}“ rechtzäiteg ennerschriwwen.",
+      "kicker": "Är Ennerschreiwesufro ass ofgelaf",
+      "body": "Net jiddereen huet virum Ofleefdatum ennerschriwwen, dofir ass d'Ufro zou a seng Linke funktionéieren net méi. Schéckt eng nei Ufro, wann Dir d'Ennerschrëfte nach braucht.",
+      "unsigned": "Net ennerschriwwen vun",
+      "open": "Ufro opmaachen"
+    }
+  },
+  "forms": {
+    "code": {
+      "subject": "Äre Code fir „{title}“ opzemaachen: {code}",
+      "preview": "Äre Code ass {code}.",
+      "kicker": "Äre Code fir de Formulaire opzemaachen",
+      "body": "Gitt dëse Code am Formulaire an:",
+      "expires": "De Code leeft an {minutes} Minutte of.",
+      "footer": "Wann Dir dëse Code net ugefrot hutt, kënnt Dir dës E-Mail ignoréieren."
+    },
+    "invite": {
+      "subject": "{sender} huet Iech invitéiert, „{title}“ auszefëllen",
+      "preview": "{title}: Äre perséinleche Link ass dobannen.",
+      "kicker": "{sender} huet Iech invitéiert, e Formulaire auszefëllen",
+      "reminderSubject": "Erënnerung: „{title}“",
+      "reminderPreview": "Dir hutt „{title}“ nach net ausgefëllt.",
+      "reminderKicker": "Eng Erënnerung vun {sender}: Dir hutt nach net geäntwert",
+      "messageFrom": "Eng Message vun {sender}",
+      "button": "Formulaire opmaachen",
+      "closes": "De Formulaire schléisst den {date}.",
+      "footer": "Dëse Link ass perséinlech. Gitt en w.e.g. net weider."
+    },
+    "receipt": {
+      "subject": "Är Äntwerten op „{title}“",
+      "preview": "Eng Kopie vun deem, wat Dir an „{title}“ geschéckt hutt.",
+      "kicker": "Merci fir Är Äntwert",
+      "body": "Hei ass eng Kopie vun Ären Äntwerten.",
+      "reference": "Äntwert #{number}",
+      "footer": "Dir kritt dës Kopie, well Dir dës Adress um Formulaire verifizéiert hutt."
+    },
+    "response": {
+      "subject": "Nei Äntwert op „{title}“",
+      "preview": "Een huet „{title}“ beäntwert.",
+      "kicker": "Nei Äntwert",
+      "kickerFrom": "Nei Äntwert vun {respondent}",
+      "linkOnly": "Dëse Formulaire huet privat Felder, dofir sinn d'Äntwerten net an dëser E-Mail. Maacht d'Äntwert op, fir se ze liesen.",
+      "button": "Äntwert opmaachen",
+      "footer": "Dir kritt dëst, well Dir dësem Formulaire follegt. Ännert et an den Notifikatiounsastellunge vum Formulaire."
+    },
+    "digest": {
+      "subject": "{count} nei Äntwerten op „{title}“",
+      "preview": "{count} nei Äntwerten op „{title}“ zënter der leschter Zesummefaassung.",
+      "kicker": "Deeglech Zesummefaassung",
+      "intro": "{count} nei Äntwerten sinn zënter der leschter Zesummefaassung erakomm.",
+      "latest": "Lescht Äntwerten",
+      "anonymous": "Anonym",
+      "more": "An {count} weider.",
+      "button": "All Äntwerte kucken",
+      "footer": "Dir kritt dës deeglech Zesummefaassung vun {workspace}, well Dir dësem Formulaire follegt."
+    },
+    "quota": {
+      "subjectNear": "{workspace} huet 80 % vu senge monatleche Formulaireäntwerte benotzt",
+      "subjectFull": "{workspace} huet seng monatlech Limit un Formulaireäntwerte erreecht",
+      "previewNear": "{used} vun {limit} Äntwerten dëse Mount benotzt.",
+      "previewFull": "All {limit} Äntwerte fir dëse Mount sinn opgebraucht ({used}).",
+      "kicker": "WeldForms-Notzung",
+      "headingNear": "Dir hutt {percent} % vun Äre monatlechen Äntwerte benotzt",
+      "headingFull": "Dir hutt all Är monatlech Äntwerte benotzt",
+      "usage": "{used} vun {limit} ofgeschloss Äntwerten dëse Mount.",
+      "bodyNear": "Formulairen huelen Äntwerten un, bis d'Limit erreecht ass.",
+      "bodyFull": "Är Formulairen weise neie Besucher „akzeptéieren de Moment keng Äntwerten“. Leit, déi schonn en Formulaire ausfëllen, kënnen en nach ofschécken.",
+      "resets": "D'Zielung fänkt den {date} erëm un.",
+      "button": "Pläng kucken",
+      "footer": "Dir kritt dëst, well Dir Admin vum Aarbechtsraum sidd."
+    }
+  },
+  "panel": {
+    "usage": {
+      "subjectNear": "{workspace} huet 80 % vu sengem WeldPanel-Kontingent benotzt",
+      "subjectFull": "{workspace} huet säi WeldPanel-Kontingent fir dëse Mount benotzt",
+      "subjectReplayBlocked": "WeldPanel huet d'Opname vu Sessioune fir {workspace} gestoppt",
+      "subjectEventsBlocked": "WeldPanel verwerft Evenementer fir {workspace}",
+      "previewNear": "{events} Evenementer an {recordings} Opname dëse Mount benotzt.",
+      "previewFull": "D'Kontingent fir dëse Mount ass opgebraucht: {events} Evenementer an {recordings} Opnamen.",
+      "previewBlocked": "Äre Credit-Portemonnaie kann net méi WeldPanel-Notzung decken.",
+      "kicker": "WeldPanel-Notzung",
+      "headingNear": "Dir hutt 80 % vun Ärem Monatskontingent benotzt",
+      "headingFull": "Dir hutt Äert Monatskontingent benotzt",
+      "headingReplayBlocked": "Nei Opnamen hunn opgehalen",
+      "headingEventsBlocked": "Nei Evenementer ginn verworf",
+      "bodyNear": "Notzung iwwer dem Kontingent gëtt a Blöck aus Ärem Credit-Portemonnaie ofgebucht, sou datt d'Tracking weider leeft.",
+      "bodyFull": "Notzung iwwer dem Kontingent gëtt elo a Blöck aus Ärem Credit-Portemonnaie ofgebucht, sou datt d'Tracking weider leeft.",
+      "bodyReplayBlocked": "Äre Credit-Portemonnaie kann de nächste Block un Notzung net decken, dofir ginn et keng nei Opnamen. Evenementer ginn nach geziëlt. Luet Är Credits op oder upgradet Äre Plang, fir weiderzemaachen.",
+      "bodyEventsBlocked": "Äre Credit-Portemonnaie kann de nächste Block un Notzung net decken, an d'Evenementer sinn méi wéi 10 % iwwer dem Kontingent, dofir ginn nei Evenementer an Opname verworf, bis den nächste Mount, eng Opluedung oder en Plang-Upgrade. Verworfe Evenementer kënnen net erëmgewonne ginn.",
+      "events": "Evenementer",
+      "recordings": "Opnamen",
+      "amount": "{used} vun {allowance}",
+      "resets": "D'Zielung fänkt den {date} erëm un.",
+      "button": "Notzung kucken",
+      "footer": "Dir kritt dëst, well Dir Besëtzer vum Aarbechtsraum sidd."
+    },
+    "alert": {
+      "subjectFired": "Alarm: {alert}",
+      "subjectResolved": "Geléist: {alert}",
+      "subjectTest": "Test: {alert}",
+      "kicker": "WeldPanel-Alarm · {project}",
+      "headingFired": "{alert} gëtt ausgeléist",
+      "headingResolved": "{alert} ass erëm normal",
+      "headingTest": "Testmessage fir {alert}",
+      "bodyFired": "{metric} war {value} fir {period}: {condition}.",
+      "bodyResolved": "{metric} war {value} fir {period}, net méi {condition}.",
+      "bodyTest": "Dëst ass en Test. Wann den Alarm ausgeléist gëtt, kënnt seng Message esou wéi dës hei un.",
+      "conditionAbove": "iwwer {value}",
+      "conditionBelow": "ënner {value}",
+      "conditionIncrease": "{percent} % oder méi eropgaangen géintiwwer der Period virdrun",
+      "conditionDecrease": "{percent} % oder méi erofgaangen géintiwwer der Period virdrun",
+      "conditionAny": "{percent} % oder méi geännert géintiwwer der Period virdrun",
+      "conditionAnomaly": "ausserhalb vum erwaarten Beräich",
+      "sensitivity": {
+        "low": "niddreg Empfindlechkeet",
+        "medium": "mëttel Empfindlechkeet",
+        "high": "héich Empfindlechkeet"
+      },
+      "intervals": {
+        "hourly": "All Stonn",
+        "daily": "All Dag",
+        "weekly": "All Woch"
+      },
+      "metric": "Kennzuel",
+      "value": "Wäert",
+      "limit": "Limit",
+      "period": "Period",
+      "condition": "Bedingung",
+      "checked": "Gepréift",
+      "noData": "keng Daten",
+      "weekOf": "Woch vum {date}",
+      "preview": "{metric}: {value}",
+      "button": "Alarm opmaachen",
+      "footer": "Dir kritt dëst, well Dir Empfänger vun dësem WeldPanel-Alarm sidd."
+    },
+    "reportDigest": {
+      "subject": "{name}: {target}",
+      "kicker": "Geplangte WeldPanel-Rapport · {project}",
+      "introReport": "Déi lescht Zuelen aus dësem Rapport.",
+      "introDashboard": "Déi lescht Zuelen aus dësem Dashboard.",
+      "preview": "Déi lescht Zuelen aus {target}.",
+      "previous": "virun Period {value}",
+      "noChange": "keng Ännerung",
+      "newValue": "nei",
+      "noData": "Keng Daten an dëser Period.",
+      "more": "{count} weider Rapporten um Dashboard.",
+      "failed": "Dëse Rapport konnt net ausgefouert ginn.",
+      "openToSee": "Maacht de Rapport a WeldPanel op, fir en ze gesinn.",
+      "labels": {
+        "visitors": "Besucher",
+        "visits": "Besicher",
+        "pageviews": "Säitenopruffer",
+        "bounceRate": "Absprongquote",
+        "conversion": "Konversioun",
+        "retained": "No enger Period gehalen",
+        "cohortSize": "Leit an der éischter Period",
+        "topPages": "Top-Säiten",
+        "steps": "Schrëtt",
+        "breakdown": "Top-Wäerter",
+        "periods": "Retention no Period",
+        "period": "Period {n}"
+      },
+      "button": "An WeldPanel opmaachen",
+      "footer": "Dir kritt dëst, well Dir Empfänger vum geplangte Rapport {name} sidd."
+    },
+    "exportFailing": {
+      "subject": "WeldPanel-Export {name} feelt",
+      "kicker": "WeldPanel-Export · {project}",
+      "heading": "Den Export {name} feelt",
+      "body": "De leschte {count} Versich, a {bucket} ze schreiwen, sinn feelgeschloen. WeldPanel probéiert et weider; näischt gëtt iwwersprongen, sou datt den Export nohëlt, soubal d'Destinatioun erëm Dateien unhëlt.",
+      "error": "Leschte Feeler",
+      "button": "Exporter opmaachen",
+      "footer": "Dir kritt dëst, well Dir dësen Export ageriicht hutt."
+    }
+  },
+  "commerce": {
+    "buyerInvitation": {
+      "subject": "{company} huet Iech Zougrëff ginn, bei {shop} ze bestellen",
+      "preview": "{company} huet Iech Zougrëff ginn, bei {shop} ze bestellen.",
+      "kicker": "{inviter} huet Iech Zougrëff ginn",
+      "kickerNoInviter": "Dir hutt Zougrëff kritt",
+      "body": "{company} huet Iech als {role} Zougrëff ginn, fir bei {shop} fir si ze bestellen.",
+      "roles": {
+        "buyer": "Keefer",
+        "approver": "Genehmeger",
+        "admin": "Admin"
+      },
+      "signIn": "Dir mellt Iech mat Ärer E-Mail-Adress un. Mir schécken Iech all Kéier e Code, Dir braucht also kee Passwuert.",
+      "open": "De Shop opmaachen",
+      "footer": "Dës Message gouf am Numm vun {shop} geschéckt. Wann Dir se net erwaart hutt, kënnt Dir dës E-Mail ignoréieren."
+    },
+    "orderConfirmation": {
+      "subject": "Är Bestellung {order} bei {shop}",
+      "preview": "Mir hunn Är Bestellung {order} kritt.",
+      "kicker": "Bestellungsbestätegung",
+      "heading": "Bestellung {order}",
+      "body": "Mir hunn Är Bestellung bei {shop} kritt. Dat hutt Dir bestallt.",
+      "awaitingApproval": "Dës Bestellung waart op d'Genehmegung vun engem Kolleeg an Ärer Firma. Mir veraarbechte se, soubal se genehmegt ass.",
+      "onInvoice": "Dir kritt eng Rechnung fir dës Bestellung.",
+      "line": "{quantity} × {name}",
+      "amount": "{currency} {amount}",
+      "subtotal": "Zwëschesumm",
+      "shipping": "Versand",
+      "tax": "TVA",
+      "total": "Total",
+      "view": "Är Bestellung kucken",
+      "footer": "Dës Message gouf am Numm vun {shop} geschéckt."
+    },
+    "approvalRequested": {
+      "subject": "Bestellung {order} brauch Är Genehmegung",
+      "preview": "{requester} huet d'Bestellung {order} fir {currency} {total} opgi.",
+      "kicker": "Genehmegung néideg",
+      "heading": "Bestellung {order}",
+      "body": "{requester} huet d'Bestellung {order} bei {shop} fir {currency} {total} opgi. Si brauch Är Genehmegung.",
+      "bodyCompany": "{requester} vun {company} huet d'Bestellung {order} bei {shop} fir {currency} {total} opgi. Si brauch Är Genehmegung.",
+      "reasons": {
+        "buyer_limit": "Den Total ass iwwer dem Bestellungslimit vun dësem Keefer.",
+        "company_threshold": "Den Total ass iwwer der Genehmegungsschwell vun Ärer Firma."
+      },
+      "open": "D'Bestellung préifen",
+      "footer": "Dir kritt dëst, well Dir Bestellungen bei {shop} genehmege kënnt."
+    },
+    "approvalDecided": {
+      "subjectApproved": "Bestellung {order} gouf genehmegt",
+      "subjectRejected": "Bestellung {order} gouf ofgeleent",
+      "previewApproved": "Är Bestellung {order} fir {currency} {total} gouf genehmegt.",
+      "previewRejected": "Är Bestellung {order} fir {currency} {total} gouf ofgeleent.",
+      "kickerApproved": "Bestellung genehmegt",
+      "kickerRejected": "Bestellung ofgeleent",
+      "heading": "Bestellung {order}",
+      "bodyApproved": "Är Bestellung {order} bei {shop} fir {currency} {total} gouf genehmegt.",
+      "bodyRejected": "Är Bestellung {order} bei {shop} fir {currency} {total} gouf ofgeleent. Si gëtt net veraarbecht.",
+      "decidedBy": "Entscheet vu(n) {name}.",
+      "comment": "Kommentar",
+      "pay": "Elo bezuelen",
+      "footer": "Dës Message gouf am Numm vun {shop} geschéckt."
+    }
+  },
+  "partner": {
+    "dunning": {
+      "pastDue": {
+        "subject": "Bezuelung iwwerfälleg: WeldSuite-Ofrechnung fir {period}",
+        "preview": "Är WeldSuite-Ofrechnung fir {period} ass iwwerfälleg.",
+        "kicker": "Bezuelung iwwerfälleg",
+        "body": "Är WeldSuite-Ofrechnung fir {period} ({amount}) war den {dueDate} fälleg. Wann se onbezuelt bleift, ginn d'Aarbechtsraim, déi Dir verwalt, den {readOnlyDate} schreifgeschützt."
+      },
+      "finalWarning": {
+        "subject": "Lescht Warnung: Är Aarbechtsraim ginn den {readOnlyDate} schreifgeschützt",
+        "preview": "Bezuelt d'Ofrechnung fir {period} virum {readOnlyDate}.",
+        "kicker": "Lescht Warnung",
+        "body": "Är WeldSuite-Ofrechnung fir {period} ({amount}) ass ëmmer nach net bezuelt. Den {readOnlyDate} gëtt all Aarbechtsraum, deen Dir verwalt, schreifgeschützt: Membere kënne sech weider aloggen an hir Donnéeën ukucken an exportéieren, mee näischt méi änneren."
+      },
+      "suspended": {
+        "subject": "Är Aarbechtsraim si schreifgeschützt: WeldSuite-Ofrechnung fir {period} net bezuelt",
+        "preview": "D'Aarbechtsraim, déi Dir verwalt, bleiwe schreifgeschützt, bis d'Ofrechnung bezuelt ass.",
+        "kicker": "Aarbechtsraim schreifgeschützt",
+        "body": "Är WeldSuite-Ofrechnung fir {period} ({amount}) ass zënter {days} Deeg iwwerfälleg, dofir ass all Aarbechtsraum, deen Dir verwalt, elo schreifgeschützt. Membere kënne sech weider aloggen an hir Donnéeën ukucken an exportéieren. Et gëtt näischt geläscht, a soubal d'Ofrechnung bezuelt ass, gëtt d'Aschränkung automatesch opgehuewen."
+      },
+      "statement": "Kontoauszug",
+      "amount": "Betrag",
+      "dueDate": "Fälligkeetsdatum",
+      "overdue": "Iwwerfälleg",
+      "overdueDays": "{days} Deeg",
+      "readOnlyDate": "Schreifgeschützt ab",
+      "payInvoice": "Rechnung bezuelen",
+      "openPortal": "Partnerportal opmaachen",
+      "alreadyPaid": "Wann Dir scho bezuelt hutt, musst Dir näischt maachen: de Status gëtt aktualiséiert, soubal d'Bezuelung erakënnt."
+    },
+    "invitation": {
+      "subject": "Dir sidd an de Partnerportal vun {partner} agelueden",
+      "preview": "Verwalt Aarbechtsraim a Lizenze vun {partner} a WeldSuite.",
+      "kicker": "Invitatioun an de Partnerportal",
+      "body": "Dir gouft am WeldSuite-Partnerportal als {role} bei {partner} derbäigesat. Loggt Iech mat dëser E-Mail-Adress an, fir Aarbechtsraim, Lizenzen an Ofrechnungen ze verwalten.",
+      "open": "Partnerportal opmaachen",
+      "footer": "Dës Invitatioun gouf un {email} geschéckt.",
+      "roles": {
+        "owner": "Besëtzer",
+        "admin": "Admin",
+        "billing": "Ofrechnung",
+        "viewer": "Betrachter"
+      }
+    }
+  }
+}

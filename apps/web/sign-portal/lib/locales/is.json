@@ -1,0 +1,180 @@
+{
+  "metaTitle": "Undirrita skjal",
+  "metaDescription": "Yfirfarðu og undirritaðu skjalið sem var sent til þín.",
+  "home": {
+    "title": "Undirrita skjal",
+    "body": "Opnaðu tengilinn í tölvupóstinum sem þú fékkst til að yfirfara og undirrita skjalið."
+  },
+  "poweredBy": "Rafrænar undirskriftir frá WeldSign",
+  "language": "Tungumál",
+  "loading": "Hleð",
+  "opening": {
+    "title": "Opnar skjalið þitt"
+  },
+  "notFound": {
+    "title": "Þessi tengill virkar ekki",
+    "body": "Tengillinn er ekki gildur eða er ekki lengur virkur. Biddu þann sem sendi þér hann um nýjan."
+  },
+  "error": {
+    "title": "Eitthvað fór úrskeiðis",
+    "body": "Ekki tókst að hlaða skjalinu þínu. Athugaðu tenginguna og reyndu aftur.",
+    "retry": "Reyna aftur",
+    "generic": "Eitthvað fór úrskeiðis. Reyndu aftur.",
+    "network": "Ekki náðist samband við þjóninn. Athugaðu tenginguna og reyndu aftur."
+  },
+  "code": {
+    "emailTitle": "Sláðu inn kóðann þinn",
+    "emailBody": "Við sendum kóða á {hint}. Sláðu hann inn til að opna skjalið.",
+    "emailBodyNoHint": "Við sendum kóða á netfangið þitt. Sláðu hann inn til að opna skjalið.",
+    "accessTitle": "Sláðu inn aðgangskóðann",
+    "accessBody": "Sendandinn deildi aðgangskóða með þér. Sláðu hann inn til að opna skjalið.",
+    "label": "Kóði",
+    "submit": "Halda áfram",
+    "verifying": "Tékkareikningur",
+    "resend": "Senda nýjan kóða",
+    "resent": "Við sendum þér nýjan kóða.",
+    "wrongCode": "Þessi kóði er ekki réttur.",
+    "wrongCodeAttemptsLeft": {
+      "one": "Þessi kóði er ekki réttur. Þú átt {count} tilraun eftir.",
+      "other": "Þessi kóði er ekki réttur. Þú átt {count} tilraunir eftir."
+    },
+    "locked": "Of margar rangar tilraunir. Biddu sendandann um að senda þér nýjan tengil.",
+    "tooManyResends": "Þú baðst um kóða rétt í þessu. Bíddu í mínútu og reyndu aftur."
+  },
+  "closed": {
+    "expired": {
+      "title": "Þessi beiðni er runnin út",
+      "body": "Fresturinn til að undirrita þetta skjal er liðinn. Biddu sendandann um að senda það aftur."
+    },
+    "voided": {
+      "title": "Þessi beiðni var afturkölluð",
+      "body": "Sendandinn afturkallaði þessa beiðni, svo ekki er lengur hægt að undirrita skjalið."
+    },
+    "declined": {
+      "title": "Þessari beiðni var hafnað",
+      "body": "Undirritandi hafnaði því að undirrita, svo ekki er lengur hægt að undirrita skjalið."
+    },
+    "youDeclined": {
+      "title": "Þú hafnaðir því að undirrita",
+      "body": "Við létum sendandann vita. Þú getur lokað þessari síðu."
+    }
+  },
+  "consent": {
+    "title": "Áður en þú undirritar",
+    "intro": "{sender} bað þig um að yfirfara og undirrita „{title}“.",
+    "introNoSender": "Beðið var um að þú yfirfærir og undirritaðir „{title}“.",
+    "disclosureTitle": "Rafræn gögn og undirskriftir",
+    "disclosure": [
+      "Með því að velja „Ég samþykki“ samþykkir þú að yfirfara og undirrita þetta skjal rafrænt.",
+      "Rafræna undirskriftin þín er jafn bindandi og eigin handar undirskrift.",
+      "Þú getur sótt afrit af undirritaða skjalinu þegar allir hafa undirritað.",
+      "Þú getur hvenær sem er beðið sendandann um afrit á pappír.",
+      "Þú þarft ekki að samþykkja. Þú getur í staðinn hafnað því að undirrita."
+    ],
+    "agree": "Ég samþykki",
+    "agreeing": "Vista",
+    "decline": "Hafna undirritun",
+    "review": "Yfirfara skjalið"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Útfærð rafræn undirskrift",
+      "qes": "Fullgild rafræn undirskrift"
+    },
+    "levelBody": {
+      "aes": "Þetta skjal krefst útfærðrar rafrænnar undirskriftar. Hún er eingöngu tengd þér og sýnir ef skjalinu er breytt eftir á.",
+      "qes": "Þetta skjal krefst fullgildrar rafrænnar undirskriftar. Innan ESB hefur hún sama lagagildi og eigin handar undirskrift."
+    },
+    "confirmWith": "Þú staðfestir hver þú ert hjá {provider}. Hafðu vegabréfið eða persónuskilríkin við höndina: þú gætir þurft að skanna þau með símanum.",
+    "confirmWithoutProvider": "Þú staðfestir hver þú ert hjá traustþjónustuveitanda. Hafðu vegabréfið eða persónuskilríkin við höndina: þú gætir þurft að skanna þau með símanum.",
+    "finish": "Áfram til {provider}",
+    "finishNoProvider": "Áfram í auðkenningu",
+    "finishing": "Opnar",
+    "unavailable": "Undirritun með skilríki er ekki í boði eins og er. Reyndu aftur síðar eða hafðu samband við sendandann.",
+    "returnedFailed": "Undirritun með {provider} tókst ekki. Þú getur reynt aftur eða hafnað undirritun.",
+    "returnedFailedNoProvider": "Undirritun tókst ekki. Þú getur reynt aftur eða hafnað undirritun.",
+    "returnedCancelled": "Þú hættir áður en þú undirritaðir. Þú getur reynt aftur eða hafnað undirritun.",
+    "signedWith": {
+      "aes": "Undirritað með útfærðri rafrænni undirskrift",
+      "qes": "Undirritað með fullgildri rafrænni undirskrift"
+    },
+    "evidence": "Sækja sönnunarskýrslu"
+  },
+  "sign": {
+    "from": "Frá {sender}",
+    "page": "Síða {page} af {total}",
+    "pdfLoading": "Hleð skjali",
+    "pdfFailed": "Ekki tókst að birta þetta skjal.",
+    "pdfRetry": "Reyna aftur",
+    "fieldsLeft": {
+      "one": "{count} skyldureitur eftir",
+      "other": "{count} skyldureitir eftir"
+    },
+    "allDone": "Allir skyldureitir hafa verið fylltir út",
+    "next": "Næsti reitur",
+    "start": "Byrja",
+    "finish": "Ljúka",
+    "finishing": "Lýkur",
+    "menu": "Fleiri valkostir",
+    "decline": "Hafna undirritun",
+    "finishFailed": "Ekki tókst að ljúka undirrituninni. Athugaðu reitina og reyndu aftur.",
+    "finishPending": "Undirskriftin þín er vistuð en ekki tókst að ljúka beiðninni enn. Veldu Ljúka aftur eftir smástund.",
+    "sessionExpired": "Lotan þín er útrunnin. Opnaðu tengilinn aftur ef þetta heldur áfram að gerast.",
+    "signHere": "Undirritaðu hér",
+    "initialHere": "Upphaflegt",
+    "signatureField": "Undirskriftarreitur",
+    "initialsField": "Upphafsstafareitur",
+    "changeSignature": "Breyta undirskrift",
+    "changeInitials": "Breyta upphafsstöfum",
+    "textField": "Textareitur",
+    "checkboxField": "Gátreitur",
+    "autoField": "Fyllt út sjálfkrafa",
+    "required": "nauðsynlegt"
+  },
+  "adopt": {
+    "signatureTitle": "Búðu til undirskriftina þína",
+    "initialsTitle": "Búðu til upphafsstafina þína",
+    "description": "Þetta er notað fyrir alla reiti af þessari gerð í skjalinu.",
+    "tabDraw": "Teikna",
+    "tabType": "Tegund",
+    "tabUpload": "Hlaða upp",
+    "drawLabel": "Teiknaðu hér með fingri eða mús",
+    "drawArea": "Teiknisvæði",
+    "clear": "Hreinsa",
+    "typeLabel": "Nafnið þitt",
+    "typeLabelInitials": "Upphafsstafirnir þínir",
+    "typePreview": "Forskoðun",
+    "uploadChoose": "Veldu mynd",
+    "uploadReplace": "Velja aðra mynd",
+    "uploadHint": "Notaðu ljósmynd eða skönnun af undirskriftinni þinni á hvítum pappír. PNG eða JPG.",
+    "uploadInvalid": "Þessi skrá er ekki mynd sem við getum lesið.",
+    "uploadTooBig": "Þessi mynd er of stór. Veldu mynd undir 8 MB.",
+    "empty": "Bættu fyrst við undirskrift.",
+    "emptyInitials": "Bættu fyrst við upphafsstöfum.",
+    "tooLarge": "Þessi undirskrift er of nákvæm. Hreinsaðu hana og prófaðu einfaldari.",
+    "confirm": "Búa til og nota",
+    "cancel": "Hætta við",
+    "close": "Loka"
+  },
+  "decline": {
+    "title": "Hafna undirritun",
+    "body": "Sendandanum verður tilkynnt að þú hafir hafnað og hvers vegna. Ekki er hægt að afturkalla þetta.",
+    "reasonLabel": "Ástæða",
+    "reasonPlaceholder": "Segðu sendandanum hvers vegna þú undirritar ekki",
+    "reasonRequired": "Sláðu inn ástæðu.",
+    "submit": "Hafna",
+    "submitting": "Hafnar",
+    "cancel": "Til baka",
+    "failed": "Ekki tókst að senda svarið þitt. Reyndu aftur."
+  },
+  "result": {
+    "signedTitle": "Þú hefur undirritað",
+    "signedBody": "Takk fyrir. Við sendum þér undirritaða skjalið í tölvupósti þegar allir hafa undirritað.",
+    "notYetTitle": "Það er ekki komið að þér enn",
+    "notYetBody": "Aðrir þurfa að undirrita fyrst. Við sendum þér tölvupóst þegar komið er að þér.",
+    "completedTitle": "Allir hafa undirritað",
+    "completedBody": "Skjalið er fullfrágengið. Sæktu undirritaða afritið þitt hér að neðan.",
+    "download": "Sækja undirritað PDF",
+    "sentBy": "Sent af {sender}"
+  }
+}

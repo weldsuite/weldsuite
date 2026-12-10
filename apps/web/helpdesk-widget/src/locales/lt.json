@@ -1,0 +1,125 @@
+{
+  "rating": {
+    "prompt": "Kaip mums sekėsi?",
+    "hint": "Įvertinkite šį pokalbį",
+    "star": "{rating} iš 5",
+    "labels": [
+      "Siaubingai",
+      "Blogai",
+      "Gerai",
+      "Geras",
+      "Puikiai"
+    ],
+    "commentPlaceholder": "Papasakokite daugiau (neprivaloma)",
+    "submit": "Siųsti",
+    "thanks": "Ačiū už atsiliepimą!",
+    "failed": "Nepavyko išsiųsti jūsų įvertinimo. Bandykite dar kartą.",
+    "rated": "Šį pokalbį įvertinote {rating}/5"
+  },
+  "away": {
+    "title": "Šiuo metu nesame pasiekiami",
+    "message": "Palikite žinutę ir mes atsakysime jums el. paštu.",
+    "backAt": "Grįšime {time}",
+    "backOn": "Grįšime {day} {time}",
+    "emailTitle": "Palikite savo el. pašto adresą, kad galėtume atsakyti",
+    "emailHint": "Šiuo metu nesame pasiekiami, todėl atsakysime el. paštu."
+  },
+  "replyTime": {
+    "few_minutes": "Paprastai atsako per kelias minutes",
+    "hour": "Paprastai atsako per valandą",
+    "few_hours": "Paprastai atsako per kelias valandas",
+    "day": "Paprastai atsako per dieną"
+  },
+  "signIn": {
+    "title": "Prisijunkite, kad galėtumėte pasikalbėti su mumis",
+    "message": "Prisijunkite svetainėje {site}, kad galėtumėte pasikalbėti su mumis.",
+    "messageNoSite": "Prisijunkite šioje svetainėje, kad galėtumėte pasikalbėti su mumis.",
+    "hint": "Kai prisijungsite, jūsų pokalbiai bus rodomi čia."
+  },
+  "selfService": {
+    "suggestionsTitle": "Šie straipsniai gali padėti",
+    "openArticle": "Atidaryti straipsnį",
+    "showExcerpt": "Rodyti santrauką",
+    "hideExcerpt": "Slėpti santrauką",
+    "dismiss": "Atsisakyti"
+  },
+  "thread": {
+    "you": "Jūs",
+    "justNow": "Ką tik"
+  },
+  "common": {
+    "close": "Uždaryti",
+    "back": "Atgal",
+    "support": "Pagalba",
+    "conversation": "Pokalbis"
+  },
+  "launcher": {
+    "open": "Atidaryti pagalbos valdiklį",
+    "close": "Uždaryti pagalbos valdiklį",
+    "logoAlt": "Pagalba"
+  },
+  "nav": {
+    "home": "Pradžia",
+    "messages": "Žinutės"
+  },
+  "home": {
+    "greeting": "Sveiki, {name} 👋",
+    "greetingNoName": "Sveiki 👋",
+    "recentMessage": "Naujausia žinutė",
+    "sendMessage": "Atsiųskite mums žinutę"
+  },
+  "messages": {
+    "title": "Žinutės",
+    "empty": "Pranešimų nėra",
+    "emptyHint": "Komandos žinutės bus rodomos čia",
+    "closed": "Uždarytos"
+  },
+  "conversation": {
+    "notSent": "Neišsiųsta · Palieskite, kad bandytumėte dar kartą",
+    "sending": "Siunčiama…",
+    "closedEvent": "Pokalbis uždarytas",
+    "reopenedEvent": "Pokalbis atidarytas iš naujo",
+    "assignedEvent": "Prie pokalbio prisijungė komandos narys",
+    "replySoon": "Komanda atsakys, kai tik galės",
+    "typing": "{name} rašo…",
+    "typingLabel": "Rašo",
+    "closedNotice": "Šis pokalbis uždarytas. Išsiųskite žinutę, kad jį vėl atidarytumėte.",
+    "askPlaceholder": "Užduokite klausimą…",
+    "replyPlaceholder": "Rašykite atsakymą…",
+    "messageLabel": "Pranešimas",
+    "attach": "Pridėti failą",
+    "send": "Siųsti",
+    "removeFile": "Pašalinti {name}"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "Galite pridėti iki {count} failo",
+      "few": "Galite pridėti iki {count} failų",
+      "other": "Galite pridėti iki {count} failų"
+    },
+    "unsupportedType": "Šis failo tipas nepalaikomas",
+    "tooLarge": "Failas per didelis (daugiausia {size} MB)",
+    "uploadFailed": "Įkelti nepavyko"
+  },
+  "email": {
+    "notifiedAt": "Pranešimą gausite adresu {email}",
+    "title": "Gauti pranešimą el. paštu",
+    "hint": "Kai atsakysime, parašysime jums el. laišką, jei jūsų čia nebebus.",
+    "placeholder": "jus@example.com",
+    "save": "Išsaugoti",
+    "invalid": "Įveskite galiojantį el. pašto adresą."
+  },
+  "time": {
+    "now": "dabar",
+    "minutes": "{count} min.",
+    "hours": "{count} val.",
+    "days": "{count} d."
+  },
+  "poweredBy": "Veikia su",
+  "errors": {
+    "title": "Kažkas nepavyko",
+    "body": "Valdiklyje įvyko klaida.",
+    "retry": "Bandyti dar kartą",
+    "loadFailed": "Nepavyko įkelti pokalbių. Bandykite vėliau."
+  }
+}

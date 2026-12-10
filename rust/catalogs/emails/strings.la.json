@@ -1,0 +1,895 @@
+{
+  "aiProvider": {
+    "body": "{who} {provider} ut praebitorem AI pro {workspace} activavit. Functiones quae eo uti statutae sunt contentum suum ad {provider} mittunt, qui id extra UE tractat.",
+    "enabledBy": "Activatum a",
+    "greeting": "Salve {name},",
+    "greetingNoName": "Salve,",
+    "heading": "{provider} pro AI activatus est",
+    "keyOwn": "Clavis propria spatii operis",
+    "keySource": "Solutum cum",
+    "keyWeldsuite": "Ratio WeldSuite, ut crediti AI exacta",
+    "kicker": "Optiones AI",
+    "note": "Hanc epistulam accipis quia spatium operis possides. Praebitorem in optionibus AI iterum exstinguere potes.",
+    "open": "Aperire optiones AI",
+    "outsideEu": "Extra UE",
+    "preview": "{provider} data extra UE tractat.",
+    "provider": "Praebitor",
+    "region": "Regio",
+    "subject": "{provider} pro AI in \"{workspace}\" activatus est"
+  },
+  "appAccess": {
+    "company": "Societas",
+    "consent": "Regulae consensus",
+    "consentValue": "{countries}: consensus prior etiam ad inscriptiones negotii valet",
+    "contact": "Contactus",
+    "countries": "Terrae",
+    "email": "Epistula electronica",
+    "kicker": "Nova petitio accessus ad {app}",
+    "listSource": "Fons indicis",
+    "listSourceDetails": "Singula indicis",
+    "listSources": {
+      "bought_list": "Index emptus",
+      "other": "Aliud",
+      "own_customers": "Clientes proprii",
+      "own_research": "Investigatio propria"
+    },
+    "preview": "{company} accessum ad {app} petivit.",
+    "review": "Recensere petitionem",
+    "subject": "Petitio accessus: {app} pro {workspace}",
+    "terms": "Versio condicionum",
+    "useCase": "Casus usus",
+    "volume": "Missiones per diem",
+    "website": "Situs interretialis",
+    "workspace": "Spatium operis",
+    "workspaceId": "ID spatii operis"
+  },
+  "auth": {
+    "passwordReset": {
+      "body": "Petitionem accepimus ad tesseram pro {email} reponendam.",
+      "expires": "Nexus et codex exspirant post {minutes} minuta.",
+      "footer": "Si hoc non petivisti, hanc epistulam ignorare potes. Tessera tua eadem manet.",
+      "heading": "Selige novam tesseram",
+      "kicker": "Repositio tesserae",
+      "preview": "Selige novam tesseram pro {email}.",
+      "reset": "Reponere tesseram",
+      "subject": "Reponere tesseram WeldSuite tuam",
+      "useCode": "Vel inscribe hunc codicem in ecrano repositionis:"
+    },
+    "signInCode": {
+      "body": "Inscribe hunc codicem ut ingressum perficias:",
+      "expires": "Codex exspirat post {minutes} minuta.",
+      "footer": "Si ingredi non temptavisti, aliquis tesseram tuam scire potest. Eam quam primum muta.",
+      "heading": "Ingredere in WeldSuite",
+      "kicker": "Codex ingressus tuus",
+      "preview": "Codex ingressus tuus est {code}.",
+      "subject": "Codex ingressus WeldSuite tuus: {code}"
+    },
+    "verifyEmail": {
+      "body": "Confirma hanc inscriptionem ut institutionem rationis tuae perficias.",
+      "confirm": "Confirmare inscriptionem epistulae",
+      "expires": "Nexus et codex exspirant post {minutes} minuta.",
+      "footer": "Si rationem WeldSuite non creavisti, hanc epistulam ignorare potes.",
+      "heading": "Bene advenisti ad WeldSuite",
+      "kicker": "Confirma inscriptionem epistulae tuae",
+      "preview": "Codex confirmationis tuus est {code}.",
+      "subject": "Confirma inscriptionem epistulae tuae pro WeldSuite",
+      "useCode": "Vel inscribe hunc codicem in ecrano ingressus:"
+    }
+  },
+  "billingDunning": {
+    "amount": "Quantitas debita",
+    "ended": {
+      "body": "Solutio {amount} pro consilio {plan} spatii operis {workspace} aperta mansit, itaque spatium operis ad consilium Free motum est. Data tua servantur. Iterum consilium elige ut sedes et functiones recipias.",
+      "button": "Elige consilium",
+      "heading": "Consilium tuum finitum est",
+      "note": "Hanc epistulam accipis quia facturationem spatii operis administras.",
+      "preview": "Consilium {plan} finitum est quia solutio aperta mansit.",
+      "subject": "\"{workspace}\" nunc in consilio Free est"
+    },
+    "endsOn": "Consilium finitur die",
+    "failed": {
+      "body": "{amount} pro consilio {plan} spatii operis {workspace} exigere non potuimus. Consilium tuum usque ad {date} pergit. Ante id solve ut id serves.",
+      "button": "Solvere nunc",
+      "heading": "Solutio tua non perfecta est",
+      "note": "Solvendo etiam modum solutionis pro proximis renovationibus servas. Hanc epistulam accipis quia facturationem spatii operis administras.",
+      "preview": "Solve {amount} ante {date} ut {plan} serves.",
+      "subject": "Solutio pro \"{workspace}\" defecit"
+    },
+    "failedNoMethod": {
+      "body": "Consilium {plan} spatii operis {workspace} renovatum est, sed nullus modus solutionis in tabulis est quo {amount} exigatur. Consilium tuum usque ad {date} pergit. Adde modum solutionis ante id ut id serves.",
+      "button": "Solvere et addere modum solutionis",
+      "heading": "Consilium tuum modum solutionis requirit",
+      "note": "Solvendo quantitatem apertam modum solutionis pro proximis renovationibus servas. Hanc epistulam accipis quia facturationem spatii operis administras.",
+      "preview": "Adde modum solutionis ante {date} ut {plan} serves.",
+      "subject": "Adde modum solutionis pro \"{workspace}\""
+    },
+    "kicker": "Facturatio",
+    "plan": "Consilium pretii",
+    "reminder": {
+      "body": "Consilium {plan} spatii operis {workspace} adhuc {amount} apertum habet. Si ante {date} non solvitur, spatium operis ad consilium Free movetur.",
+      "button": "Solvere nunc",
+      "heading": "Solutio tua adhuc aperta est",
+      "note": "Hanc epistulam accipis quia facturationem spatii operis administras.",
+      "preview": "Solve {amount} ante {date} ut {plan} serves.",
+      "subject": "Monitum: solutio pro \"{workspace}\" aperta est"
+    },
+    "reminderNoMethod": {
+      "body": "Consilium {plan} spatii operis {workspace} adhuc {amount} apertum habet quia nullus modus solutionis in tabulis est. Si ante {date} non solvitur, spatium operis ad consilium Free movetur.",
+      "button": "Solvere et addere modum solutionis",
+      "heading": "Consilium tuum adhuc modum solutionis requirit",
+      "note": "Solvendo quantitatem apertam modum solutionis pro proximis renovationibus servas. Hanc epistulam accipis quia facturationem spatii operis administras.",
+      "preview": "Adde modum solutionis ante {date} ut {plan} serves.",
+      "subject": "Monitum: \"{workspace}\" adhuc modum solutionis requirit"
+    },
+    "renewsOn": "Renovatur die",
+    "upcoming": {
+      "body": "Consilium {plan} spatii operis {workspace} renovatur die {date}, sed nullus modus solutionis in tabulis est quo exigatur. Adde modum solutionis ante {date} ut {plan} serves.",
+      "button": "Addere modum solutionis",
+      "heading": "Adde modum solutionis ante {date}",
+      "note": "Si renovatio exigi non potest, consilium tuum brevi tempore gratiae pergit et deinde ad consilium Free movetur. Hanc epistulam accipis quia facturationem spatii operis administras.",
+      "preview": "Adde modum solutionis ante {date} ut {plan} serves.",
+      "subject": "Adde modum solutionis pro \"{workspace}\" ante {date}"
+    },
+    "workspace": "Spatium operis"
+  },
+  "billingInvoice": {
+    "amount": "Summa",
+    "amountInclVat": "Summa cum IVA",
+    "body": "Gratias pro solutione tua. Libellus rationum pro {workspace} paratus et iam solutus est, itaque nihil solvendum manet.",
+    "button": "Aperire facturationem",
+    "date": "Dies libelli",
+    "heading": "Libellus rationum {number}",
+    "kicker": "Facturatio",
+    "note": "Aperi vel typis exscribe libellum rationum sub Historia in Optionibus › Facturatio. Hanc epistulam accipis quia facturationem spatii operis administras.",
+    "number": "Numerus rationis",
+    "preview": "Libellus rationum {number} solutus est: {amount}",
+    "reverseNote": "IVA per reverse charge computatur: eam in tua declaratione IVA propria rationem reddis (Articulus 196 Directivae IVA UE).",
+    "subject": "Libellus rationum WeldSuite {number} pro \"{workspace}\"",
+    "vat": "TVA",
+    "vatCharged": "{amount} ({rate}%)",
+    "vatOutside": "Nullum, extra UE",
+    "vatReverse": "Reverse charge",
+    "workspace": "Spatium operis"
+  },
+  "billingUsage": {
+    "button": "Spectare usum",
+    "full": {
+      "heading": "Permissio mensualis consumpta",
+      "preview": "Omnia {allowance} {meter} huius mensis consumpta sunt.",
+      "spends": "{workspace} omnia {allowance} {meter} quae consilium eius hoc mense includit consumpsit. Usque ad diem {date} quo permissio iterum incipit, usus ulterior creditos consumit, et cessat cum crediti deficiunt.",
+      "stops": "{workspace} omnia {allowance} {meter} quae consilium eius hoc mense includit consumpsit, itaque hic usus cessat donec permissio die {date} iterum incipiat. Meliorem consilium ut ante id pergas.",
+      "subject": "\"{workspace}\" omnia {meter} sua hoc mense consumpsit"
+    },
+    "kicker": "Usus",
+    "meters": {
+      "campaign_emails": "epistulae expeditionum",
+      "emails": "epistulae",
+      "form_responses": "responsa formularum",
+      "sign_requests": "petitiones subscriptionum",
+      "workflow_runs": "cursus fluxuum operis"
+    },
+    "near": {
+      "heading": "Permissio mensualis paene consumpta",
+      "preview": "{used} ex {allowance} {meter} hoc mense consumpta.",
+      "spends": "{workspace} {used} ex {allowance} {meter} quae consilium eius hoc mense includit consumpsit. Post permissionem, usus ulterior creditos consumit donec die {date} iterum incipiat.",
+      "stops": "{workspace} {used} ex {allowance} {meter} quae consilium eius hoc mense includit consumpsit. Cum permissio consumpta erit, hic usus cessat donec die {date} iterum incipiat, nisi consilium meliorem facis.",
+      "subject": "\"{workspace}\" 80% {meter} sui hoc mense consumpsit"
+    },
+    "note": "Hanc epistulam accipis quia facturationem spatii operis administras.",
+    "resetsOn": "Permissio iterum incipit die",
+    "used": "Hoc mense usum",
+    "usedOf": "{used} ex {allowance} {meter}",
+    "workspace": "Spatium operis"
+  },
+  "billingWallet": {
+    "autoTopUpFailed": {
+      "body": "Supplementum automaticum {credits} creditorum pro {workspace} ad modum solutionis eius exigere non potuimus, itaque supplementum automaticum nunc exstinctum est.",
+      "button": "Aperire facturationem",
+      "heading": "Supplementum automaticum defecit",
+      "note": "Inspice modum solutionis in pagina facturationis, deinde supplementum automaticum iterum accende. Hanc epistulam accipis quia facturationem spatii operis administras.",
+      "preview": "Supplementum automaticum exstinctum est donec iterum accendas.",
+      "subject": "Supplementum automaticum pro \"{workspace}\" defecit"
+    },
+    "credits": "Credita",
+    "empty": {
+      "body": "{workspace} omnes creditos suos consumpsit. AI, vocationes et alius usus qui creditos consumit cessant donec plures emas.",
+      "button": "Emere creditos",
+      "heading": "Nulli crediti reliqui",
+      "note": "Supplementum automaticum creditos tibi emere potest cum bilanx humilis fit. Hanc epistulam accipis quia facturationem spatii operis administras.",
+      "preview": "Usus qui creditos consumit cessat donec plures emas.",
+      "subject": "\"{workspace}\" nullos creditos reliquos habet"
+    },
+    "kicker": "Credita",
+    "numbersCredits": "Crediti necessarii",
+    "numbersRenewOn": "Numeri telephonici renovantur die",
+    "numbersRenewal": {
+      "body": "Numeri telephonici {workspace} renovantur die {date} pro {credits} creditis in totum, et crediti empti id non tegent. Numerus qui renovari non potest intermittitur: vocationes nec accipit nec facit donec crediti adsint.",
+      "button": "Emere creditos",
+      "heading": "Numeri telephonici tui creditos ad renovandum requirunt",
+      "note": "Adde creditos ante {date} ut numeri tui currant. Hanc epistulam accipis quia facturationem spatii operis administras.",
+      "preview": "Numeri telephonici tui renovantur die {date} et {credits} creditos requirunt.",
+      "subject": "Adde creditos ut numeros telephonicos \"{workspace}\" serves"
+    },
+    "planUsed": {
+      "body": "{workspace} omnes creditos quos consilium eius hoc periodo includit consumpsit. Usque ad renovationem die {date}, usus ex creditis emptis venit.",
+      "button": "Spectare creditos",
+      "heading": "Crediti consilii tui consumpti sunt",
+      "note": "Cum crediti empti quoque deficient, usus qui creditos consumit cessat. Hanc epistulam accipis quia facturationem spatii operis administras.",
+      "preview": "Usus nunc ex creditis emptis venit usque ad {date}.",
+      "subject": "Crediti consilii \"{workspace}\" consumpti sunt"
+    },
+    "renewsOn": "Crediti consilii renovantur die",
+    "workspace": "Spatium operis"
+  },
+  "booking": {
+    "date": "Dies",
+    "host": "Hospes",
+    "intro": {
+      "cancelled": "Salve {name}, conventus tuus cum {host} cancellatus est.",
+      "confirmed": "Salve {name}, conventus tuus cum {host} confirmatus est. Invitatio adnexa est, ut eam calendario tuo addere possis.",
+      "guest": "{booker} te ut hospitem ad conventum cum {host} addidit. Invitatio adnexa est.",
+      "rescheduled": "Salve {name}, conventus tuus cum {host} ad novum tempus motus est. Invitatio renovata adnexa est."
+    },
+    "joinVideoCall": "Vocationi visificae adesse",
+    "kicker": {
+      "cancelled": "Reservatio cancellata",
+      "confirmed": "Reservatio confirmata",
+      "guest": "Invitatus es",
+      "rescheduled": "Reservatio iterum programmata"
+    },
+    "location": "Locus",
+    "manage": {
+      "cancel": "cancellare",
+      "cancelled": "Erratumne fuit, an iterum reservare vis? Huic epistulae responde ut {host} contingas.",
+      "guest": "Quaestiones? Huic epistulae responde ut {host} contingas.",
+      "reschedule": "iterum programmare",
+      "withLinks": "Mutatione eges? Hanc reservationem {reschedule} vel {cancel} potes, vel huic epistulae responde ut {host} contingas.",
+      "withoutLinks": "Mutatione eges? Huic epistulae responde ut {host} contingas."
+    },
+    "messageFrom": "Nota a {host}",
+    "phone": "Telephonum",
+    "preview": {
+      "cancelled": "Conventus tuus cum {host} die {date} cancellatus est.",
+      "confirmed": "Conventus tuus cum {host} confirmatus est pro {date}.",
+      "guest": "{booker} te ad conventum cum {host} die {date} addidit.",
+      "rescheduled": "Conventus tuus cum {host} ad {date} motus est."
+    },
+    "subject": {
+      "cancelled": "Reservatio cancellata: {page} die {date}",
+      "confirmed": "Reservatio confirmata: {page} die {date}",
+      "guest": "Invitatio: {page} die {date}",
+      "rescheduled": "Reservatio iterum programmata: {page} die {date}"
+    },
+    "time": "Tempus",
+    "videoCall": "Vocatio visifica"
+  },
+  "calendar": {
+    "footer": "Si hanc invitationem non exspectabas, hanc epistulam ignorare potes.",
+    "intro": {
+      "cancel": "{organizer} eventum cancellavit.",
+      "invite": "{organizer} te ad eventum invitavit.",
+      "removed": "{organizer} te ex eventu removit.",
+      "reschedule": "{organizer} eventum ad novum tempus movit.",
+      "restored": "{organizer} eventum cancellatum iterum in programma posuit.",
+      "update": "{organizer} eventum renovavit."
+    },
+    "joinVideo": "Conventui visifico adesse",
+    "joinWeldMeet": "Conventui WeldMeet adesse",
+    "preview": {
+      "cancel": "{organizer} cancellavit {title}",
+      "invite": "{organizer} te ad {title} invitavit",
+      "removed": "{organizer} te ex {title} removit",
+      "reschedule": "{organizer} {title} ad novum tempus movit",
+      "restored": "{organizer} {title} iterum in programma posuit",
+      "update": "{organizer} renovavit {title}"
+    },
+    "subject": {
+      "cancel": "Cancellatum: {title}",
+      "invite": "Invitatio: {title}",
+      "removed": "Remotus es ex: {title}",
+      "reschedule": "Iterum programmatum: {title}",
+      "restored": "Iterum in programmate: {title}",
+      "update": "Renovatum: {title}"
+    },
+    "viewInCalendar": "Spectare in WeldCalendar",
+    "when": "Quando",
+    "where": "Ubi"
+  },
+  "commerce": {
+    "approvalDecided": {
+      "bodyApproved": "Mandatum tuum {order} apud {shop} pro {currency} {total} approbatum est.",
+      "bodyRejected": "Mandatum tuum {order} apud {shop} pro {currency} {total} reiectum est. Non tractabitur.",
+      "comment": "Commentarium",
+      "decidedBy": "Decisum a {name}.",
+      "footer": "Hic nuntius nomine {shop} missus est.",
+      "heading": "Mandatum {order}",
+      "kickerApproved": "Mandatum approbatum",
+      "kickerRejected": "Mandatum reiectum",
+      "pay": "Solvere nunc",
+      "previewApproved": "Mandatum tuum {order} pro {currency} {total} approbatum est.",
+      "previewRejected": "Mandatum tuum {order} pro {currency} {total} reiectum est.",
+      "subjectApproved": "Mandatum {order} approbatum est",
+      "subjectRejected": "Mandatum {order} reiectum est"
+    },
+    "approvalRequested": {
+      "body": "{requester} mandatum {order} apud {shop} pro {currency} {total} fecit. Approbationem tuam requirit.",
+      "bodyCompany": "{requester} ex {company} mandatum {order} apud {shop} pro {currency} {total} fecit. Approbationem tuam requirit.",
+      "footer": "Hoc accipis quia mandata apud {shop} approbare potes.",
+      "heading": "Mandatum {order}",
+      "kicker": "Approbatio necessaria",
+      "open": "Recensere mandatum",
+      "preview": "{requester} mandatum {order} pro {currency} {total} fecit.",
+      "reasons": {
+        "buyer_limit": "Summa supra limitem mandati huius emptoris est.",
+        "company_threshold": "Summa supra limen approbationis societatis tuae est."
+      },
+      "subject": "Mandatum {order} approbationem tuam requirit"
+    },
+    "buyerInvitation": {
+      "body": "{company} tibi accessum dedit ut pro ea apud {shop} mandes ut {role}.",
+      "footer": "Hic nuntius nomine {shop} missus est. Si eum non exspectabas, hanc epistulam ignorare potes.",
+      "kicker": "{inviter} tibi accessum dedit",
+      "kickerNoInviter": "Accessus tibi datus est",
+      "open": "Aperire tabernam",
+      "preview": "{company} tibi accessum dedit ad mandandum apud {shop}.",
+      "roles": {
+        "admin": "administrator",
+        "approver": "approbator",
+        "buyer": "emptor"
+      },
+      "signIn": "Cum inscriptione epistulae tuae ingrederis. Codicem tibi quoque tempore mittimus, itaque tessera non necessaria est.",
+      "subject": "{company} tibi accessum dedit ad mandandum apud {shop}"
+    },
+    "orderConfirmation": {
+      "amount": "{currency} {amount}",
+      "awaitingApproval": "Hoc mandatum approbationem collegae in societate tua exspectat. Id tractamus cum approbatum erit.",
+      "body": "Mandatum tuum apud {shop} accepimus. Hoc est quod mandavisti.",
+      "footer": "Hic nuntius nomine {shop} missus est.",
+      "heading": "Mandatum {order}",
+      "kicker": "Confirmatio mandati",
+      "line": "{quantity} × {name}",
+      "onInvoice": "Libellum rationum pro hoc mandato accipies.",
+      "preview": "Mandatum tuum {order} accepimus.",
+      "shipping": "Missio",
+      "subject": "Mandatum tuum {order} apud {shop}",
+      "subtotal": "Summa partialis",
+      "tax": "Tributum",
+      "total": "Summa",
+      "view": "Spectare mandatum tuum"
+    }
+  },
+  "dates": {
+    "allDay": "{date} (totum diem)",
+    "months": [
+      "Ianuarius",
+      "Februarius",
+      "Martius",
+      "Aprilis",
+      "Mai",
+      "Iunius",
+      "Iulius",
+      "Augustus",
+      "September",
+      "October",
+      "November",
+      "December"
+    ]
+  },
+  "deletion": {
+    "cancelled": {
+      "body": "Deletio programmata {workspace} cancellata est. Spatium operis iterum activum est.",
+      "kicker": "Deletio cancellata",
+      "preview": "Deletio {workspace} cancellata est.",
+      "subject": "Spatium operis WeldSuite tuum \"{workspace}\" iterum activum est"
+    },
+    "scheduled": {
+      "body": "{workspace} suspensum est et die {date} in perpetuum delebitur. Accessus dum suspensum est inactivus est.",
+      "contact": "Si hoc errorem esse credis, contacta auxilium WeldSuite ante illum diem. Post eum spatium operis et omnia data eius in perpetuum removentur.",
+      "kicker": "Spatium operis suspensum",
+      "preview": "{workspace} die {date} delebitur.",
+      "reason": "Causa",
+      "subject": "Spatium operis WeldSuite tuum \"{workspace}\" ad deletionem programmatum est"
+    }
+  },
+  "deskReport": {
+    "agentResolved": "{count} soluta",
+    "agents": "Agentes principes",
+    "backlog": "Retardata nunc",
+    "backlogOpen": "Aperire",
+    "backlogUnassigned": "Non assignatum",
+    "backlogWaiting": "Turmam exspectantia",
+    "csatShort": "CSAT",
+    "csvAttached": "Numeri ut fasciculus CSV adnexi sunt.",
+    "footer": "{name} hanc relationem (\"{schedule}\") in WeldDesk programmavit. Ut desinat, programma sub Relationibus exstingue.",
+    "footerNoName": "Haec relatio per programma \"{schedule}\" in WeldDesk mittitur. Ut desinat, programma sub Relationibus exstingue.",
+    "introOverview": "Quomodo turma hoc periodo se gesserit, comparatum cum periodo priore.",
+    "introSaved": "Numeri novissimi huius relationis.",
+    "kicker": "Relatio WeldDesk · {period}",
+    "kpi": {
+      "created": "Novae tesserae",
+      "csat": "CSAT",
+      "firstResponseMedian": "Primum responsum (mediana)",
+      "resolutionMedian": "Resolutio (mediana)",
+      "resolved": "Resolutum",
+      "slaCompliance": "Observantia SLA"
+    },
+    "newValue": "novum",
+    "noChange": "sine mutatione",
+    "noData": "{title}: nulla data.",
+    "noValue": "Nulla data",
+    "open": "Aperire relationem",
+    "overview": "Conspectus",
+    "periodRange": "{start} ad {end}",
+    "points": "punct.",
+    "preview": "{report}, {period}.",
+    "subject": "Relatio WeldDesk: {report} ({period})",
+    "units": {
+      "day": "d",
+      "hour": "h",
+      "minute": "m",
+      "second": "s"
+    }
+  },
+  "digest": {
+    "footer": "Hoc accipis ut socius {workspace}.",
+    "heading": "Munera tua",
+    "intro": "Salve {name}, hoc est quod in mensa tua est.",
+    "kicker": "Summarium cotidianum · {date}",
+    "manage": "Optiones summarii",
+    "overdue": "Serum",
+    "personal": "Personalia",
+    "preview": "{overdue} praeterita, {today} hodie debita, {week} hac hebdomade debita.",
+    "subject": {
+      "overdue": "Munera tua: {count} praeterita",
+      "upcoming": "Munera tua pro hodie: {count}"
+    },
+    "today": "Hodie debita",
+    "viewAll": "Spectare omnia munera",
+    "week": "Hac hebdomade solvendae"
+  },
+  "enterprise": {
+    "contact": "Contactus",
+    "email": "Epistula electronica",
+    "kicker": "Nova quaestio pro enterprise",
+    "org": "Org Clerk",
+    "plan": "Consilium currens",
+    "replyHint": "Responde huic epistulae ut {contact} directe respondeas.",
+    "source": "Fons",
+    "subject": "Quaestio pro enterprise: {company} ({size})",
+    "teamSize": "Magnitudo turmae",
+    "useCase": "Casus usus",
+    "user": "Utens Clerk",
+    "workspace": "Spatium operis"
+  },
+  "forms": {
+    "code": {
+      "body": "Inscribe hunc codicem in formula:",
+      "expires": "Codex exspirat post {minutes} minuta.",
+      "footer": "Si hunc codicem non petivisti, hanc epistulam ignorare potes.",
+      "kicker": "Codex tuus ad formulam aperiendam",
+      "preview": "Codex tuus est {code}.",
+      "subject": "Codex tuus ad \"{title}\" aperiendum: {code}"
+    },
+    "digest": {
+      "anonymous": "Anonymus",
+      "button": "Spectare omnia responsa",
+      "footer": "Hoc summarium cotidianum a {workspace} accipis quia hanc formulam sequeris.",
+      "intro": "{count} nova responsa venerunt ab ultimo summario.",
+      "kicker": "Summarium cotidianum",
+      "latest": "Responsa novissima",
+      "more": "Et {count} plura.",
+      "preview": "{count} nova responsa ad \"{title}\" ab ultimo summario.",
+      "subject": "{count} nova responsa ad \"{title}\""
+    },
+    "invite": {
+      "button": "Aperire formulam",
+      "closes": "Formula die {date} clauditur.",
+      "footer": "Hic nexus personalis est. Quaeso noli eum praemittere.",
+      "kicker": "{sender} te invitavit ad formulam implendam",
+      "messageFrom": "Nuntius a {sender}",
+      "preview": "{title}: nexus tuus personalis intus est.",
+      "reminderKicker": "Monitum a {sender}: nondum respondisti",
+      "reminderPreview": "\"{title}\" nondum implevisti.",
+      "reminderSubject": "Monitum: \"{title}\"",
+      "subject": "{sender} te invitavit ad \"{title}\" implendum"
+    },
+    "quota": {
+      "bodyFull": "Formulae tuae novis visitatoribus \"responsa nunc non accipiuntur\" ostendunt. Homines qui iam formulam implent eam adhuc mittere possunt.",
+      "bodyNear": "Formulae responsa accipere pergunt donec limes attingatur.",
+      "button": "Spectare consilia pretii",
+      "footer": "Hoc accipis quia administrator spatii operis es.",
+      "headingFull": "Omnia responsa mensualia tua consumpsisti",
+      "headingNear": "{percent}% responsorum mensualium tuorum consumpsisti",
+      "kicker": "Usus WeldForms",
+      "previewFull": "Omnia {limit} responsa huius mensis consumpta sunt ({used}).",
+      "previewNear": "{used} ex {limit} responsis hoc mense consumpta.",
+      "resets": "Numeratio die {date} iterum incipit.",
+      "subjectFull": "{workspace} limitem responsorum formularum mensualium attigit",
+      "subjectNear": "{workspace} 80% responsorum formularum mensualium consumpsit",
+      "usage": "{used} ex {limit} responsis completis hoc mense."
+    },
+    "receipt": {
+      "body": "Hic est exemplar responsorum tuorum.",
+      "footer": "Hoc exemplar accipis quia hanc inscriptionem in formula verificavisti.",
+      "kicker": "Gratias pro responso tuo",
+      "preview": "Exemplar eius quod in \"{title}\" misisti.",
+      "reference": "Responsum #{number}",
+      "subject": "Responsa tua ad \"{title}\""
+    },
+    "response": {
+      "button": "Aperire responsum",
+      "footer": "Hoc accipis quia hanc formulam sequeris. Muta id in optionibus notificationum formulae.",
+      "kicker": "Novum responsum",
+      "kickerFrom": "Novum responsum a {respondent}",
+      "linkOnly": "Haec formula campos privatos habet, itaque responsa in hac epistula non sunt. Aperi responsum ut ea legas.",
+      "preview": "Aliquis \"{title}\" respondit.",
+      "subject": "Novum responsum ad \"{title}\""
+    }
+  },
+  "hrBank": {
+    "byHr": "Singula argentaria in quae {employer} mercedem tuam solvit ab HR die {when} mutata sunt.",
+    "byYou": "Singula argentaria in quae {employer} mercedem tuam solvit die {when} mutavisti.",
+    "greeting": "Salve {name},",
+    "greetingNoName": "Salve,",
+    "heading": "Singula argentaria tua mutata sunt",
+    "kicker": "Merces",
+    "notYou": "Si hoc non exspectabas, HR statim dic, ante proximum cursum mercedum.",
+    "preview": "Ratio in quam merces tua solvitur mutata est.",
+    "privacy": "Propter privatitatem tuam numerus rationis numquam per epistulam mittitur.",
+    "subject": "Singula argentaria tua pro mercede mutata sunt"
+  },
+  "hrPayslip": {
+    "body": "Libellus mercedis tuus ab {employer} pro solutione die {date} paratus est. In My HR eum legere et deponere potes.",
+    "greeting": "Salve {name},",
+    "greetingNoName": "Salve,",
+    "heading": "Libellus mercedis tuus paratus est",
+    "kicker": "Libellus mercedis",
+    "open": "Aperire libellum mercedis meum",
+    "preview": "Novus libellus mercedis ab {employer} ad legendum paratus est.",
+    "privacy": "Propter privatitatem tuam singula solutionis numquam per epistulam mittuntur.",
+    "subject": "Libellus mercedis tuus ab {employer} paratus est"
+  },
+  "layout": {
+    "linkFallback": "Vel aperi hunc nexum:",
+    "sentVia": "Missum per {product}"
+  },
+  "meet": {
+    "footer": "Si hanc invitationem non exspectabas, hanc epistulam ignorare potes.",
+    "intro": "{organizer} te ad conventum visificum invitavit.",
+    "join": "Conventui adesse",
+    "noAccount": "Ratio non necessaria est. Nexus conventum in navigatro tuo aperit.",
+    "subject": "{organizer} te ad {title} invitavit",
+    "when": "Quando"
+  },
+  "notifications": {
+    "footer": "Hoc accipis quia notificationes epistularum activae sunt.",
+    "manage": "Optiones notificationum",
+    "open": "Aperire in WeldSuite"
+  },
+  "outboundAlert": {
+    "domains": "Dominia recipientium",
+    "kicker": "Monitum epistularum egredientium",
+    "preview": "{summary}",
+    "recipients": "Recipientes primi contactus hodie",
+    "review": "Aperire in consola administratoris",
+    "riskScore": "Aestimatio periculi",
+    "severities": {
+      "info": "Informatio",
+      "urgent": "Urgens",
+      "warning": "Admonitio"
+    },
+    "severity": "Gravitas",
+    "sources": "Missum per",
+    "state": "Status missionis",
+    "subject": "[{severity}] Epistula egrediens: {trigger} in {workspace}",
+    "templateSubject": "Argumentum exemplaris",
+    "trigger": "Causa",
+    "triggers": {
+      "bounce_rate": "Ratio reiectionum alta",
+      "cold_outreach_template": "Exemplar cold-outreach",
+      "complaints": "Querellae spam",
+      "phishing": "Phishing vel fraus",
+      "platform_budget": "Praesumptio missionis suggesti",
+      "risk_score": "Aestimatio periculi alta",
+      "staff_review": "Recensio personarum"
+    },
+    "verdict": "Iudicium AI",
+    "workspace": "Spatium operis",
+    "workspaceId": "ID spatii operis"
+  },
+  "panel": {
+    "alert": {
+      "bodyFired": "{metric} erat {value} pro {period}: {condition}.",
+      "bodyResolved": "{metric} erat {value} pro {period}, non iam {condition}.",
+      "bodyTest": "Haec est probatio. Cum monitum incenditur, nuntius eius hic ut hic advenit.",
+      "button": "Aperire monitum",
+      "checked": "Inspectum",
+      "condition": "Condicio",
+      "conditionAbove": "supra {value}",
+      "conditionAnomaly": "extra ambitum exspectatum",
+      "conditionAny": "{percent}% vel plus mutatum comparatum cum periodo priore",
+      "conditionBelow": "infra {value}",
+      "conditionDecrease": "{percent}% vel plus infra periodum priorem",
+      "conditionIncrease": "{percent}% vel plus supra periodum priorem",
+      "footer": "Hoc accipis quia recipiens huius monitus WeldPanel es.",
+      "headingFired": "{alert} incenditur",
+      "headingResolved": "{alert} ad normam rediit",
+      "headingTest": "Nuntius probationis pro {alert}",
+      "intervals": {
+        "daily": "Cotidie",
+        "hourly": "Omni hora",
+        "weekly": "Singulis hebdomadibus"
+      },
+      "kicker": "Monitum WeldPanel · {project}",
+      "limit": "Limes",
+      "metric": "Mensura",
+      "noData": "nulla data",
+      "period": "Tempus",
+      "preview": "{metric}: {value}",
+      "sensitivity": {
+        "high": "sensus altus",
+        "low": "sensus humilis",
+        "medium": "sensus medius"
+      },
+      "subjectFired": "Monitum: {alert}",
+      "subjectResolved": "Solutum: {alert}",
+      "subjectTest": "Probatio: {alert}",
+      "value": "Valor",
+      "weekOf": "hebdomada diei {date}"
+    },
+    "exportFailing": {
+      "body": "Ultimi {count} conatus ad {bucket} scribendum defecerunt. WeldPanel conari pergit; nihil omittitur, itaque exportatio se recipit simulatque destinatio fasciculos iterum accipit.",
+      "button": "Aperire exportationes",
+      "error": "Ultimus error",
+      "footer": "Hoc accipis quia hanc exportationem instituisti.",
+      "heading": "Exportatio {name} deficit",
+      "kicker": "Exportatio WeldPanel · {project}",
+      "subject": "Exportatio WeldPanel {name} deficit"
+    },
+    "reportDigest": {
+      "button": "Aperire in WeldPanel",
+      "failed": "Haec relatio currere non potuit.",
+      "footer": "Hoc accipis quia recipiens relationis programmatae {name} es.",
+      "introDashboard": "Numeri novissimi huius tabulae instrumentorum.",
+      "introReport": "Numeri novissimi huius relationis.",
+      "kicker": "Relatio programmata WeldPanel · {project}",
+      "labels": {
+        "bounceRate": "Ratio resiliendi",
+        "breakdown": "Valores principes",
+        "cohortSize": "Personae in prima periodo",
+        "conversion": "Conversio",
+        "pageviews": "Visus paginarum",
+        "period": "Periodus {n}",
+        "periods": "Retentio per periodum",
+        "retained": "Retenti post unam periodum",
+        "steps": "Gradus",
+        "topPages": "Paginae principes",
+        "visitors": "Visitatores",
+        "visits": "Visitationes"
+      },
+      "more": "{count} plures relationes in tabula instrumentorum.",
+      "newValue": "novum",
+      "noChange": "sine mutatione",
+      "noData": "Nulla data hoc periodo.",
+      "openToSee": "Aperi relationem in WeldPanel ut eam videas.",
+      "preview": "Numeri novissimi ex {target}.",
+      "previous": "periodus prior {value}",
+      "subject": "{name}: {target}"
+    },
+    "usage": {
+      "amount": "{used} ex {allowance}",
+      "bodyEventsBlocked": "Marsupium creditorum tuum proximum blocum usus tegere non potest et eventus plus quam 10% supra permissionem sunt, itaque novi eventus et registrationes omittuntur usque ad proximum mensem, supplementum vel meliorationem consilii. Eventus omissi recuperari non possunt.",
+      "bodyFull": "Usus supra permissionem nunc ex marsupio creditorum tuo in blocis exigitur, itaque sequi pergit.",
+      "bodyNear": "Usus supra permissionem ex marsupio creditorum tuo in blocis exigitur, itaque sequi pergit.",
+      "bodyReplayBlocked": "Marsupium creditorum tuum proximum blocum usus tegere non potest, itaque novae registrationes non fiunt. Eventus adhuc numerantur. Adde creditos vel meliorem consilium ut pergas.",
+      "button": "Spectare usum",
+      "events": "Eventus",
+      "footer": "Hoc accipis quia dominus spatii operis es.",
+      "headingEventsBlocked": "Novi eventus omittuntur",
+      "headingFull": "Permissionem mensualem tuam consumpsisti",
+      "headingNear": "80% permissionis mensualis tuae consumpsisti",
+      "headingReplayBlocked": "Novae registrationes cessaverunt",
+      "kicker": "Usus WeldPanel",
+      "previewBlocked": "Marsupium creditorum tuum plus usum WeldPanel tegere non potest.",
+      "previewFull": "Permissio huius mensis consumpta est: {events} eventus et {recordings} registrationes.",
+      "previewNear": "{events} eventus et {recordings} registrationes hoc mense consumpti.",
+      "recordings": "Registrationes",
+      "resets": "Numeratio die {date} iterum incipit.",
+      "subjectEventsBlocked": "WeldPanel eventus pro {workspace} omittit",
+      "subjectFull": "{workspace} permissionem WeldPanel suam pro hoc mense consumpsit",
+      "subjectNear": "{workspace} 80% permissionis WeldPanel suae consumpsit",
+      "subjectReplayBlocked": "WeldPanel sessiones pro {workspace} registrare desiit"
+    }
+  },
+  "partner": {
+    "dunning": {
+      "alreadyPaid": "Si iam solvisti, nihil agendum est: status renovatur cum solutio advenit.",
+      "amount": "Summa",
+      "dueDate": "Dies solutionis",
+      "finalWarning": {
+        "body": "Conspectus rationum WeldSuite tuus pro {period} ({amount}) adhuc insolutus est. Die {readOnlyDate} omne spatium operis quod administras tantum ad legendum patebit: socii adhuc ingredi, data sua inspicere et exportare poterunt, sed nihil mutare.",
+        "kicker": "Monitio ultima",
+        "preview": "Solve conspectum rationum pro {period} ante diem {readOnlyDate}.",
+        "subject": "Monitio ultima: spatia operis tua die {readOnlyDate} tantum ad legendum patebunt"
+      },
+      "openPortal": "Aperire portam participum",
+      "overdue": "Serum",
+      "overdueDays": "{days} dies",
+      "pastDue": {
+        "body": "Conspectus rationum WeldSuite tuus pro {period} ({amount}) solvendus erat die {dueDate}. Si insolutus manebit, spatia operis quae administras die {readOnlyDate} tantum ad legendum patebunt.",
+        "kicker": "Solutio praeterita",
+        "preview": "Conspectus rationum WeldSuite tuus pro {period} post diem debitum insolutus manet.",
+        "subject": "Solutio praeterita: conspectus rationum WeldSuite pro {period}"
+      },
+      "payInvoice": "Libellum solvere",
+      "readOnlyDate": "Tantum ad legendum ab",
+      "statement": "Extractum",
+      "suspended": {
+        "body": "Conspectus rationum WeldSuite tuus pro {period} ({amount}) iam {days} dies post diem debitum insolutus est, itaque omne spatium operis quod administras nunc tantum ad legendum patet. Socii adhuc ingredi, data sua inspicere et exportare possunt. Nihil deletur, et solutio conspectus restrictionem sponte tollit.",
+        "kicker": "Spatia operis tantum ad legendum",
+        "preview": "Spatia operis quae administras tantum ad legendum patent donec conspectus rationum solvatur.",
+        "subject": "Spatia operis tua tantum ad legendum patent: conspectus rationum WeldSuite pro {period} insolutus"
+      }
+    },
+    "invitation": {
+      "body": "Te ad {partner} in porta participum WeldSuite addidimus munere {role}. Hac inscriptione electronica ingredere ut spatia operis, licentias et conspectus rationum administres.",
+      "footer": "Haec invitatio ad {email} missa est.",
+      "kicker": "Invitatio ad portam participum",
+      "open": "Aperire portam participum",
+      "preview": "Spatia operis et licentias {partner} in WeldSuite administra.",
+      "roles": {
+        "admin": "Administrator",
+        "billing": "Facturatio",
+        "owner": "Dominus",
+        "viewer": "Spectator"
+      },
+      "subject": "Te invitamus ad portam participum {partner}"
+    }
+  },
+  "portal": {
+    "expiresCode": "Codex exspirat post {minutes} minuta.",
+    "expiresLink": "Nexus et codex exspirant post {minutes} minuta.",
+    "footer": "Si ingredi non temptavisti, hanc epistulam ignorare potes.",
+    "kickerCode": "Codex ingressus tuus",
+    "kickerLink": "Ingredere",
+    "preview": "Codex ingressus tuus est {code}.",
+    "signIn": "Ingredere",
+    "subject": {
+      "code": "Codex ingressus {portal} tuus: {code}",
+      "link": "Ingredere in {portal}"
+    },
+    "useCode": "Inscribe hunc codicem ut ingrediaris:",
+    "useLink": "Vel inscribe hunc codicem:"
+  },
+  "portalInvite": {
+    "body": "In portali propositi {workspace} progressum huius propositi sequi, relationes status eius legere et approbare potes quae decisionem tuam requirunt.",
+    "footer": "Haec invitatio nomine {workspace} missa est. Si eam non exspectabas, hanc epistulam ignorare potes.",
+    "greeting": "Salve {name},",
+    "greetingNoName": "Salve,",
+    "kicker": "{inviter} te invitavit ad propositum sequendum",
+    "kickerNoInviter": "Invitatus es ad propositum sequendum",
+    "open": "Aperire portale propositi",
+    "preview": "{inviter} te invitavit ad {project} sequendum.",
+    "previewNoInviter": "Invitatus es ad {project} sequendum.",
+    "signIn": "Tessera non necessaria est. Aperi portale et inscribe hanc inscriptionem epistulae: codicem unius usus tibi mittimus ad ingrediendum.",
+    "subject": "Invitatus es ad {project} sequendum"
+  },
+  "reachApproved": {
+    "body": "{workspace} pro WeldReach approbavimus. Aperi illud ut singula missoris, modum solutionis pro arcis ingressis et primum dominium tuum addas.",
+    "greeting": "Salve {name},",
+    "greetingNoName": "Salve,",
+    "heading": "WeldReach paratum est",
+    "kicker": "Accessus approbatus",
+    "limits": "Ad initium, usque ad {domains} dominia et {mailboxes} arcas ingressas coniungere potes, et usque ad {sends} epistulas per diem mittere. Pete a nobis si plura necessaria sunt.",
+    "open": "Aperire WeldReach",
+    "preview": "Accessus tuus ad WeldReach approbatus est.",
+    "subject": "WeldReach pro {workspace} paratum est",
+    "terms": "Missio condicionibus quas accepisti subiecta manet: solum inscriptiones negotii, identitas tua et optio recusandi in omni epistula, et recusationes in perpetuum observatae. WeldSuite missionem intermittere potest si querellae vel reiectiones altae fiunt."
+  },
+  "reachRejected": {
+    "again": "Si condicio tua mutatur, accessum iterum ex taberna appium petere potes. Pro quaestionibus, contacta auxilium WeldSuite.",
+    "body": "Petitionem accessus ad WeldReach pro {workspace} recensuimus et nunc approbare non potuimus.",
+    "greeting": "Salve {name},",
+    "greetingNoName": "Salve,",
+    "heading": "Petitionem tuam approbare non potuimus",
+    "kicker": "Petitio accessus",
+    "open": "Aperire tabernam appium",
+    "preview": "Petitionem accessus tui ad WeldReach approbare non potuimus.",
+    "reason": "Causa",
+    "subject": "Petitio accessus tui ad WeldReach pro {workspace}"
+  },
+  "sign": {
+    "code": {
+      "body": "Inscribe hunc codicem in pagina subscriptionis:",
+      "expires": "Codex exspirat post {minutes} minuta.",
+      "footer": "Si modo nexum subscriptionis non aperuisti, hanc epistulam ignorare potes.",
+      "kicker": "Codex tuus ad documentum aperiendum",
+      "preview": "Codex tuus est {code}.",
+      "subject": "Codex tuus ad \"{title}\" aperiendum: {code}"
+    },
+    "completed": {
+      "attached": "Documentum subscriptum adnexum est, cum testimonio completionis quod quis et quando subscripserit inscribit.",
+      "button": "Deponere PDF subscriptum",
+      "download": "Depone documentum subscriptum cum testimonio completionis suo:",
+      "footer": "Serva hanc epistulam vel PDF ut exemplar documenti subscripti tui.",
+      "kicker": "Omnes subscripserunt",
+      "open": "Aperire petitionem",
+      "preview": "Omnes \"{title}\" subscripserunt.",
+      "signers": "Subscriptum a",
+      "subject": "\"{title}\" subscriptum est"
+    },
+    "declined": {
+      "body": "Petitio clausa est; nemo alius eam subscribere potest. Novam petitionem mittere potes cum rem ordinaveris.",
+      "kicker": "{name} subscribere recusavit",
+      "open": "Aperire petitionem",
+      "preview": "{name} subscribere recusavit.",
+      "reason": "Causa eius",
+      "subject": "{name} \"{title}\" subscribere recusavit"
+    },
+    "expired": {
+      "body": "Non omnes ante diem exspirationis subscripserunt, itaque petitio clausa est et nexus eius operari desierunt. Mitte novam petitionem si subscriptiones adhuc necessariae sunt.",
+      "kicker": "Petitio subscriptionis tuae exspiravit",
+      "open": "Aperire petitionem",
+      "preview": "Non omnes \"{title}\" tempestive subscripserunt.",
+      "subject": "\"{title}\" exspiravit antequam omnes subscripserunt",
+      "unsigned": "Non subscriptum a"
+    },
+    "request": {
+      "button": "Recensere et subscribere",
+      "expires": "Subscribe ante {date}. Post id nexus non iam operatur.",
+      "footer": "Nexus in hac epistula personalis est. Noli eum praemittere: quisquis eum habet documentum tuo nomine aperire et subscribere potest.",
+      "kicker": "{sender} tibi documentum ad subscribendum misit",
+      "messageFrom": "Nuntius a {sender}",
+      "preview": "Recense et subscribe \"{title}\".",
+      "reminderKicker": "Monitum: {sender} subscriptionem tuam exspectat",
+      "reminderPreview": "Monitum ad recensendum et subscribendum \"{title}\".",
+      "reminderSubject": "Monitum: {sender} te exspectat ut \"{title}\" subscribas",
+      "subject": "{sender} tibi \"{title}\" ad subscribendum misit"
+    },
+    "voided": {
+      "body": "Eam subscribere iam non debes, et nexus subscriptionis operari desiit.",
+      "kicker": "{sender} hanc petitionem subscriptionis cancellavit",
+      "preview": "{sender} hanc petitionem subscriptionis cancellavit.",
+      "reason": "Causa eius",
+      "subject": "\"{title}\" cancellatum est"
+    }
+  },
+  "statusReport": {
+    "footer": "Hoc accipis quia {project} sequeris.",
+    "intro": "Salve {name}, haec est relatio status novissima.",
+    "introNoName": "Haec est relatio status novissima.",
+    "kicker": "Relatio status · {period}",
+    "preview": "{project}: {status}. Relatio status pro {period}.",
+    "publishedBy": "Publicatum a {name}.",
+    "status": {
+      "amber": "In periculo",
+      "green": "In cursu",
+      "red": "Extra cursum"
+    },
+    "statusLabel": "Status generalis",
+    "subject": "Relatio status: {project}, {period} ({status})",
+    "view": "Spectare relationem plenam"
+  },
+  "task": {
+    "due": "Solvendum",
+    "intro": "{assigner} tibi munus assignavit.",
+    "priorities": {
+      "high": "Alta",
+      "low": "Humilis",
+      "medium": "Media",
+      "urgent": "Urgens"
+    },
+    "priority": "Prioritas",
+    "project": "Inceptum",
+    "subject": "{assigner} tibi assignavit: {title}",
+    "view": "Spectare munus"
+  },
+  "workspaceInvite": {
+    "accept": "Accipere invitationem",
+    "body": "Ad {workspace} in WeldSuite invitatus es ut {role}. Accipe invitationem ut incipias.",
+    "footer": "Haec invitatio ad {email} missa est. Si eam non exspectabas, hanc epistulam ignorare potes.",
+    "intro": "{inviter} te invitavit ut coniungaris",
+    "preview": "Adesto {workspace} in WeldSuite.",
+    "subject": "{inviter} te ad {workspace} in WeldSuite invitavit"
+  }
+}

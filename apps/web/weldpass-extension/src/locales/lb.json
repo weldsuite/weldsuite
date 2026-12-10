@@ -1,0 +1,650 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "D'WeldPass-Logins vun Ärem Team ausfëllen a späicheren, direkt an de Felder, wou Dir se braucht."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "lb-LU"
+  },
+  "loading": {
+    "message": "Lueden…"
+  },
+  "retry": {
+    "message": "Nach eng Kéier probéieren"
+  },
+  "cancel": {
+    "message": "Ofbriechen"
+  },
+  "openWebApp": {
+    "message": "WeldSuite opmaachen"
+  },
+  "signedOutTitle": {
+    "message": "Bei WeldPass aloggen"
+  },
+  "signedOutBody": {
+    "message": "Loggt Iech mat Ärem WeldSuite-Konto op $1 an."
+  },
+  "noWorkspaceTitle": {
+    "message": "Nach keen Aarbechtsraum"
+  },
+  "noWorkspaceBody": {
+    "message": "Äre Konto huet op dësem Server nach keen Aarbechtsraum. Erstellt een a WeldSuite oder trëtt engem bäi."
+  },
+  "authFailedTitle": {
+    "message": "Umeldung kann net iwwerpréift ginn"
+  },
+  "tabLogins": {
+    "message": "Logins"
+  },
+  "searchLabel": {
+    "message": "Logins sichen"
+  },
+  "forHost": {
+    "message": "Fir $1"
+  },
+  "allLogins": {
+    "message": "All Logins"
+  },
+  "searchResults": {
+    "message": "Resultater"
+  },
+  "noMatches": {
+    "message": "Keng gespäichert Logins fir dës Websäit."
+  },
+  "noResults": {
+    "message": "Keng Logins passen zu Ärer Sich."
+  },
+  "noItems": {
+    "message": "Nach keng Logins gespäichert."
+  },
+  "saveForSite": {
+    "message": "Login fir dës Websäit späicheren"
+  },
+  "fill": {
+    "message": "Fëllung"
+  },
+  "fillItem": {
+    "message": "$1 ausfëllen"
+  },
+  "copyUsername": {
+    "message": "Benotzernumm kopéieren"
+  },
+  "copyPassword": {
+    "message": "Passwuert kopéieren"
+  },
+  "copyTotp": {
+    "message": "2FA-Code kopéieren"
+  },
+  "openSite": {
+    "message": "Websäit opmaachen"
+  },
+  "usernameCopied": {
+    "message": "Benotzernumm kopéiert."
+  },
+  "passwordCopied": {
+    "message": "Passwuert kopéiert."
+  },
+  "totpCopied_one": {
+    "message": "2FA-Code kopéiert. Nach $1 Sekonn gülteg."
+  },
+  "totpCopied_other": {
+    "message": "2FA-Code kopéiert. Nach $1 Sekonne gülteg."
+  },
+  "noPassword": {
+    "message": "Dëse Login huet kee Passwuert."
+  },
+  "copyFailed": {
+    "message": "Kopéieren an d'Tëschenoflag ass feelgeschloen."
+  },
+  "filledBoth": {
+    "message": "Benotzernumm a Passwuert ausgefëllt."
+  },
+  "filledPassword": {
+    "message": "Passwuert ausgefëllt."
+  },
+  "filledUsername": {
+    "message": "Benotzernumm ausgefëllt. Gitt weider op de Passwuert-Schrëtt a klickt dann nach eng Kéier op „Ausfëllen“."
+  },
+  "fillNoFields": {
+    "message": "Keen Umeldeformulaire op dëser Säit fonnt."
+  },
+  "fillInsecure": {
+    "message": "Fir Är Sécherheet fëllt WeldPass nëmmen op https-Säiten aus."
+  },
+  "fillUnsupported": {
+    "message": "WeldPass kann op dëser Säit net ausfëllen."
+  },
+  "fillNoPage": {
+    "message": "Keng Säit fir auszefëllen. Maacht d'Websäit op a probéiert et nach eng Kéier."
+  },
+  "fillHostMismatch": {
+    "message": "Dëse Login gehéiert zu enger anerer Websäit."
+  },
+  "fillPageChanged": {
+    "message": "D'Säit huet sech beim Ausfëllen geännert. Et gouf näischt ausgefëllt."
+  },
+  "fillFailed": {
+    "message": "D'Säit ass net z'erreechen. Luet se nei a probéiert et nach eng Kéier."
+  },
+  "fieldTitle": {
+    "message": "Titel"
+  },
+  "fieldUrl": {
+    "message": "Websäit"
+  },
+  "fieldUsername": {
+    "message": "Benotzernumm"
+  },
+  "fieldPassword": {
+    "message": "Passwuert"
+  },
+  "fieldVault": {
+    "message": "Tresor"
+  },
+  "personalVault": {
+    "message": "Perséinlech"
+  },
+  "showPassword": {
+    "message": "Passwuert uweisen"
+  },
+  "hidePassword": {
+    "message": "Passwuert verstoppen"
+  },
+  "save": {
+    "message": "Login späicheren"
+  },
+  "saving": {
+    "message": "Gëtt gespäichert…"
+  },
+  "saved": {
+    "message": "Login gespäichert."
+  },
+  "noWritableVault": {
+    "message": "Dir hutt keen Tresor, an deen Dir Logins derbäisetze kënnt."
+  },
+  "validationFailed": {
+    "message": "Kontrolléiert d'Felder a probéiert et nach eng Kéier."
+  },
+  "genPassword": {
+    "message": "Generéiert Passwuert"
+  },
+  "genLength": {
+    "message": "Längt"
+  },
+  "genUppercase": {
+    "message": "Groussbuschtawen"
+  },
+  "genDigits": {
+    "message": "Zifferen"
+  },
+  "genSymbols": {
+    "message": "Symboler"
+  },
+  "genRegenerate": {
+    "message": "Neit Passwuert"
+  },
+  "genCopy": {
+    "message": "Kopéieren"
+  },
+  "genFill": {
+    "message": "Op der Säit ausfëllen"
+  },
+  "genFilled_one": {
+    "message": "$1 Passwuertfeld ausgefëllt."
+  },
+  "genFilled_other": {
+    "message": "$1 Passwuertfelder ausgefëllt."
+  },
+  "genNoFields": {
+    "message": "Kee Feld fir en neit Passwuert op dëser Säit fonnt."
+  },
+  "strengthLabel": {
+    "message": "Stäerkt"
+  },
+  "strengthWeak": {
+    "message": "Schwaach"
+  },
+  "strengthFair": {
+    "message": "Mëttelméisseg"
+  },
+  "strengthStrong": {
+    "message": "Staark"
+  },
+  "errorSession": {
+    "message": "Är Sessioun ass ofgelaf. Loggt Iech nach eng Kéier an."
+  },
+  "errorForbidden": {
+    "message": "Dir hutt an dësem Aarbechtsraum keen Zougang zum Passwuertmanager."
+  },
+  "errorNotFound": {
+    "message": "Dëse Login gëtt et net méi."
+  },
+  "errorNetwork": {
+    "message": "WeldSuite ass net z'erreechen. Kontrolléiert Är Verbindung."
+  },
+  "errorGeneric": {
+    "message": "Et ass eppes schifgaangen. Probéiert et nach eng Kéier."
+  },
+  "close": {
+    "message": "Zoumaachen"
+  },
+  "moreTabs": {
+    "message": "Méi Tabs"
+  },
+  "moreTabsCount": {
+    "message": "+{count} méi"
+  },
+  "errorServer": {
+    "message": "WeldPass kann säin Hannergrondservice net erreechen. Maacht dëst zou a probéiert et nach eng Kéier."
+  },
+  "inlineOpen": {
+    "message": "WeldPass opmaachen"
+  },
+  "inlineMenuTitle": {
+    "message": "WeldPass-Logins"
+  },
+  "loadingWorkspaces": {
+    "message": "Är Aarbechtsraim ginn gelueden…"
+  },
+  "menuExpired": {
+    "message": "Dëse Menü gouf zougemaach. Klickt nach eng Kéier op d'Feld."
+  },
+  "menuFrameOrigin": {
+    "message": "Fëllt an $1 aus, e Frame an dëser Säit."
+  },
+  "menuListLabel": {
+    "message": "Gespäichert Logins fir dës Websäit"
+  },
+  "menuNoTotp": {
+    "message": "Keng 2FA-Coden fir dës Websäit gespäichert."
+  },
+  "menuTotpFor": {
+    "message": "2FA-Code fir $1"
+  },
+  "menuUnsupported": {
+    "message": "Dëse Browser kann net bestätegen, datt de Menü siichtbar ass, dofir fëllt WeldPass net doriwwer aus. Benotzt amplaz de Knäppchen an der Toolbar."
+  },
+  "menuUseGenerated": {
+    "message": "Dëst Passwuert benotzen"
+  },
+  "pickWorkspaceTitle": {
+    "message": "E Aarbechtsraum wielen"
+  },
+  "promptExpired": {
+    "message": "Dëse Login waart net méi drop, gespäichert ze ginn."
+  },
+  "promptNever": {
+    "message": "Ni fir dës Websäit"
+  },
+  "promptNoUsername": {
+    "message": "Kee Benotzernumm"
+  },
+  "promptNotNow": {
+    "message": "Net elo"
+  },
+  "promptSaveTitle": {
+    "message": "Login fir $1 späicheren?"
+  },
+  "promptTitle": {
+    "message": "Login mat WeldPass späicheren"
+  },
+  "promptUpdate": {
+    "message": "Aktualiséieren"
+  },
+  "promptUpdateTitle": {
+    "message": "Passwuert vun $1 aktualiséieren?"
+  },
+  "serverAddressEmpty": {
+    "message": "Gitt d'Adress vun Ärem Server an."
+  },
+  "serverAddressInsecure": {
+    "message": "Benotzt eng https-Adress. Einfacht http funktionéiert nëmme fir localhost."
+  },
+  "serverAddressInvalid": {
+    "message": "Dat ass keng Serveradress."
+  },
+  "serverChange": {
+    "message": "En anere Server benotzen"
+  },
+  "serverGrant": {
+    "message": "Zougang erlaben"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Dëse Server ënnerstëtzt d'Aloggen iwwer d'WeldPass-Extensioun nach net. Frot säin Administrateur, OIDC_EXTENSION_CLIENT_ID ze setzen."
+  },
+  "serverNoPermission": {
+    "message": "WeldPass brauch Är Erlaabnes, fir dëse Server a seng Umeldsäit z'erreechen."
+  },
+  "serverNoWeldPass": {
+    "message": "Dëse Server bitt WeldPass net un."
+  },
+  "serverNotWeldSuite": {
+    "message": "Dës Adress ass kee WeldSuite-Server, oder do leeft eng Editioun, déi WeldPass net benotze kann."
+  },
+  "serverUnreachable": {
+    "message": "De Server ass net z'erreechen. Kontrolléiert Är Verbindung a probéiert et nach eng Kéier."
+  },
+  "settingsAccount": {
+    "message": "Äre Konto"
+  },
+  "settingsAddSite": {
+    "message": "Websäit derbäisetzen"
+  },
+  "settingsInline": {
+    "message": "Menüen an de Loginfelder"
+  },
+  "settingsInlineMenus": {
+    "message": "WeldPass an de Loginfelder weisen"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "En Ikon an de Login-, Registréierungs- a 2FA-Felder mécht Är gespäichert Logins fir d'Websäit op. Ni op de Websäiten, déi hei opgelëscht sinn."
+  },
+  "settingsManageAccount": {
+    "message": "Äre Konto verwalten"
+  },
+  "settingsNoSites": {
+    "message": "Keng Websäiten ausgeschloss."
+  },
+  "settingsRemoveSite": {
+    "message": "$1 ewechhuelen"
+  },
+  "settingsSave": {
+    "message": "Späicheren ubidden"
+  },
+  "settingsSavePrompts": {
+    "message": "Späicheren an Aktualiséiere vu Logins ubidden"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "Nodeems Dir Iech iergendwou ageloggt hutt, freet WeldPass, ob de Login gespäichert soll ginn. Websäiten, wou Dir „Ni“ gewielt hutt, sinn hei opgelëscht."
+  },
+  "settingsServer": {
+    "message": "WeldSuite-Server"
+  },
+  "settingsServerBack": {
+    "message": "Nees WeldSuite EU benotzen"
+  },
+  "settingsServerConnect": {
+    "message": "Verbannen"
+  },
+  "settingsServerCurrent": {
+    "message": "WeldPass benotzt $1."
+  },
+  "settingsServerDefault": {
+    "message": "(Standard)"
+  },
+  "settingsServerHelp": {
+    "message": "Fir e selwer gehoste WeldSuite. WeldPass freet no der Erlaabnes, fir en z'erreechen, an dann loggt Dir Iech do an."
+  },
+  "settingsServerIssuer": {
+    "message": "Dëse Server loggt Iech op $1 an. Erlaabt WeldPass, déi Adress och z'erreechen."
+  },
+  "settingsServerOwn": {
+    "message": "Ären eegene Server benotzen"
+  },
+  "settingsSignedInAs": {
+    "message": "Ageloggt als $1 op $2."
+  },
+  "settingsTitle": {
+    "message": "Astellungen"
+  },
+  "settingsWorkspace": {
+    "message": "Aarbechtsraum: $1"
+  },
+  "signIn": {
+    "message": "Aloggen"
+  },
+  "signInFailed": {
+    "message": "D'Aloggen huet net geklappt. Probéiert et nach eng Kéier."
+  },
+  "signInUnreachable": {
+    "message": "D'Umeldsäit konnt net opgemaach ginn. Kontrolléiert Är Verbindung a probéiert et nach eng Kéier."
+  },
+  "signOut": {
+    "message": "Ofloggen"
+  },
+  "signingIn": {
+    "message": "Aloggen…"
+  },
+  "workspaceLabel": {
+    "message": "Aarbechtsraum"
+  },
+  "sortButton": {
+    "message": "Zortéieren"
+  },
+  "sortClear": {
+    "message": "Zortéierung zrécksetzen"
+  },
+  "filterButton": {
+    "message": "Filteren"
+  },
+  "filterVault": {
+    "message": "Tresor"
+  },
+  "filterTotp": {
+    "message": "2FA-Code"
+  },
+  "noFilterMatches": {
+    "message": "Keng Logins passen zu dëse Filteren."
+  },
+  "sortFieldName": {
+    "message": "Numm"
+  },
+  "sortFieldUpdated": {
+    "message": "Lescht aktualiséiert"
+  },
+  "sortAscending": {
+    "message": "Opsteigend"
+  },
+  "sortDescending": {
+    "message": "Ofsteigend"
+  },
+  "filterIs": {
+    "message": "ass"
+  },
+  "filterIsNot": {
+    "message": "ass net"
+  },
+  "filterSelectCondition": {
+    "message": "Kondition auswielen"
+  },
+  "filterYes": {
+    "message": "Jo"
+  },
+  "filterNo": {
+    "message": "Nee"
+  },
+  "filterRemove": {
+    "message": "Filter ewechhuelen"
+  },
+  "filterContains": {
+    "message": "enthält"
+  },
+  "filterNotContains": {
+    "message": "enthält net"
+  },
+  "filterEquals": {
+    "message": "ass gläich"
+  },
+  "filterGreaterThan": {
+    "message": "méi grouss wéi"
+  },
+  "filterLessThan": {
+    "message": "méi kleng wéi"
+  },
+  "filterBefore": {
+    "message": "virun"
+  },
+  "filterAfter": {
+    "message": "no"
+  },
+  "filterTypeField": {
+    "message": "{field} aginn"
+  },
+  "filterSelectField": {
+    "message": "{field} auswielen"
+  },
+  "filterSelectValue": {
+    "message": "Wäert wielen"
+  },
+  "filterEnterValue": {
+    "message": "Wäert aginn"
+  },
+  "filterApply": {
+    "message": "Uwenden"
+  },
+  "filterNoOptions": {
+    "message": "Keng Optioune disponibel"
+  },
+  "filterSearch": {
+    "message": "Sichen..."
+  },
+  "filterNoResults": {
+    "message": "Keng Resultater"
+  },
+  "toolsTitle": {
+    "message": "Tools"
+  },
+  "toolsBack": {
+    "message": "Zréck bei d'Tools"
+  },
+  "toolGenerator": {
+    "message": "Passwuertgenerator"
+  },
+  "toolGeneratorBody": {
+    "message": "E staarkt Passwuert erstellen an ausfëllen."
+  },
+  "toolHealth": {
+    "message": "Passwuertgesondheet"
+  },
+  "toolHealthBody": {
+    "message": "Schwaach, erëmbenotzt an al Passwierder an Ären Tresoren."
+  },
+  "toolBreach": {
+    "message": "Donnéeëlek-Scanner"
+  },
+  "toolBreachBody": {
+    "message": "Kuckt, ob Är Logins an engem Donnéeëlek opgedaucht sinn."
+  },
+  "comingSoon": {
+    "message": "Kënnt geschwënn"
+  },
+  "healthChecked": {
+    "message": "Gepréift"
+  },
+  "healthHealthy": {
+    "message": "Gesond"
+  },
+  "healthWeak": {
+    "message": "Schwaach"
+  },
+  "healthReused": {
+    "message": "Widderbenotzt"
+  },
+  "healthOld": {
+    "message": "Al"
+  },
+  "healthReusedOn_one": {
+    "message": "Erëmbenotzt bei $1 Login"
+  },
+  "healthReusedOn_other": {
+    "message": "Erëmbenotzt bei $1 Logins"
+  },
+  "healthAttention": {
+    "message": "Brauch Opmierksamkeet"
+  },
+  "healthAllHealthy": {
+    "message": "All Passwierder gesinn gesond aus."
+  },
+  "healthEmpty": {
+    "message": "Setzt Logins mat engem Passwuert derbäi, a si ginn hei kontrolléiert."
+  },
+  "healthFixInWebApp": {
+    "message": "A WeldSuite behiewen"
+  },
+  "notificationsTitle": {
+    "message": "Notifikatiounen"
+  },
+  "notificationsUnread": {
+    "message": "Notifikatiounen, $1 net gelies"
+  },
+  "notificationsMarkAllRead": {
+    "message": "All als gelies markéieren"
+  },
+  "notificationsEmpty": {
+    "message": "Dir sidd um neiste Stand."
+  },
+  "notificationsNew": {
+    "message": "Nei"
+  },
+  "justNow": {
+    "message": "Grad elo"
+  },
+  "backToLogins": {
+    "message": "Zréck bei d'Logins"
+  },
+  "detailsTab": {
+    "message": "Detailer"
+  },
+  "historyTab": {
+    "message": "Verlaf"
+  },
+  "openLogin": {
+    "message": "$1 opmaachen"
+  },
+  "detailsUpdated": {
+    "message": "Lescht aktualiséiert"
+  },
+  "detailsPasswordChanged": {
+    "message": "Passwuert geännert"
+  },
+  "showCode": {
+    "message": "Code weisen"
+  },
+  "historyEmpty": {
+    "message": "Keng fréier Versiounen."
+  },
+  "historyCurrent": {
+    "message": "aktuell"
+  },
+  "historyCreated": {
+    "message": "Erstallt"
+  },
+  "historyUpdated": {
+    "message": "Aktualiséiert"
+  },
+  "historyRestored": {
+    "message": "Restauréiert"
+  },
+  "historyDeleted": {
+    "message": "Geläscht"
+  },
+  "historyVersion": {
+    "message": "Versioun $1"
+  },
+  "workspaceCurrent": {
+    "message": "Aarbechtsraum: $1"
+  },
+  "searchClear": {
+    "message": "Sich läschen"
+  },
+  "customFieldsHint": {
+    "message": "Weist d'Passwuert, fir déi personaliséiert Felder vun dësem Login ze gesinn."
+  },
+  "copyField": {
+    "message": "$1 kopéieren"
+  },
+  "fieldCopied": {
+    "message": "$1 kopéiert."
+  },
+  "showField": {
+    "message": "$1 weisen"
+  },
+  "hideField": {
+    "message": "$1 verstoppen"
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "defaultTitle": "Formola",
+    "landingTitle": "WeldForms",
+    "landingDescription": "Formoli u stħarriġ magħmulin b'WeldForms."
+  },
+  "landing": {
+    "title": "WeldForms",
+    "body": "Iftaħ il-link ta' formola biex twieġeb għaliha."
+  },
+  "notFound": {
+    "title": "Formola ma nstabitx",
+    "body": "Dan il-link ma jwassal għal ebda formola. Ivverifika l-indirizz, jew staqsi lil min bagħtu."
+  },
+  "states": {
+    "closed": {
+      "title": "Din il-formola hija magħluqa",
+      "body": "Bħalissa mhix qed taċċetta tweġibiet."
+    },
+    "not_open_yet": {
+      "title": "Din il-formola għadha mhix miftuħa",
+      "body": "Se tibda taċċetta tweġibiet aktar tard. Erġa' pprova mbagħad."
+    },
+    "past_close_date": {
+      "title": "Din il-formola ngħalqet",
+      "body": "Id-data tal-għeluq għaddiet, għalhekk m'għadhiex tieħu tweġibiet."
+    },
+    "limit_reached": {
+      "title": "Din il-formola hija mimlija",
+      "body": "Laħqet in-numru massimu ta' tweġibiet."
+    },
+    "over_quota": {
+      "title": "Din il-formola ma tistax tieħu tweġibiet bħalissa",
+      "body": "Jekk jogħġbok ikkuntattja lil min bagħtlek il-link."
+    },
+    "suspended": {
+      "title": "Din il-formola mhix disponibbli",
+      "body": "Tneħħiet mill-linja wara rapport."
+    },
+    "held": {
+      "title": "Din il-formola għadha mhix disponibbli",
+      "body": "Qed tiġi rivedut u terġa' tkun disponibbli jekk tgħaddi."
+    },
+    "unpublished": {
+      "title": "Din il-formola mhix disponibbli",
+      "body": "Għadha ma ġietx ippubblikata."
+    }
+  },
+  "members": {
+    "title": "Membri tal-ispazju tax-xogħol biss jistgħu jweġbu",
+    "body": "Idħol f'WeldSuite biex tiftaħ din il-formola.",
+    "button": "Iftaħ f'WeldSuite"
+  },
+  "completed": {
+    "title": "Diġà weġibt",
+    "body": "Din il-formola tieħu tweġiba waħda għal kull persuna. Grazzi għal tiegħek."
+  },
+  "invitation": {
+    "revokedTitle": "Din l-istedina m'għadhiex valida",
+    "revokedBody": "Il-persuna li bagħtitha rtirathha. Itlobha link ġdid.",
+    "invalidTitle": "Dan il-link tal-istedina ma jaħdimx",
+    "invalidBody": "Ivverifika li kkupjajt il-link kollu, jew staqsi lil min bagħtu."
+  },
+  "loading": "Qed tinfetaħ il-formola",
+  "error": {
+    "title": "Xi ħaġa marret ħażin",
+    "body": "Il-formola ma setgħetx tinfetaħ. Ivverifika l-konnessjoni tiegħek u erġa' pprova.",
+    "retry": "Erġa' pprova"
+  },
+  "submit": {
+    "rejected": "It-tweġibiet tiegħek ma ġewx aċċettati. Stenna ftit sekondi u erġa' ibgħathom.",
+    "rateLimited": "Qed jintbagħtu ħafna tweġibiet bħalissa. Stenna minuta u erġa' pprova.",
+    "alreadySubmitted": "Dawn it-tweġibiet diġà ntbagħtu.",
+    "failed": "It-tweġibiet tiegħek ma setgħux jintbagħtu. Jekk jogħġbok erġa' pprova."
+  },
+  "verify": {
+    "emailTitle": "Ivverifika l-indirizz tal-email tiegħek",
+    "emailBody": "Din il-formola titlob indirizz tal-email ivverifikat. Se nibagħtulek kodiċi ta' 6 ċifri.",
+    "emailLabel": "Indirizz tal-email",
+    "emailPlaceholder": "name@example.com",
+    "sendCode": "Ibgħat il-kodiċi",
+    "sending": "Qed jintbagħat",
+    "codeTitle": "Daħħal il-kodiċi tiegħek",
+    "codeBody": "Bgħatna kodiċi ta' 6 ċifri lil {email}. Huwa validu għal 10 minuti.",
+    "codeLabel": "Kodiċi ta' 6 ċifri",
+    "verify": "Kompli",
+    "verifying": "Kurrenti",
+    "wrongCode": "Dak il-kodiċi mhuwiex korrett. {attemptsLeft} tentattivi li fadal.",
+    "locked": "Wisq kodiċijiet ħżiena. Erġa' pprova wara 15-il minuta.",
+    "rateLimited": "Wisq talbiet. Stenna ftit u erġa' pprova.",
+    "resend": "Ibgħat kodiċi ġdid",
+    "changeEmail": "Uża indirizz ieħor",
+    "sent": "Kodiċi ġdid qed jiġi lejk.",
+    "botFailed": "Il-verifika li int bniedem falliet. Erġa' tella' l-paġna u erġa' pprova.",
+    "generic": "Dan ma ħadimx. Jekk jogħġbok erġa' pprova."
+  },
+  "botCheck": {
+    "checking": "Qed niċċekkjaw li int bniedem",
+    "unavailable": "Il-verifika li int bniedem ma setgħetx titgħabba. Itfi l-blockers tal-kontenut għal din il-paġna u erġa' tella' l-paġna."
+  },
+  "footer": {
+    "badge": "Magħmul b'WeldForms",
+    "passwords": "Qatt tibgħat passwords permezz ta' WeldForms.",
+    "report": "Irrapporta abbuż"
+  },
+  "report": {
+    "title": "Irrapporta din il-formola",
+    "body": "Għidilna x'inhu ħażin fiha. It-tim tagħna jirrevedi kull rapport.",
+    "reasonLabel": "X'inhu ħażin?",
+    "reasons": {
+      "phishing": "Titlob passwords jew tipprova tisraq informazzjoni",
+      "spam": "Hija spam",
+      "illegal": "Hija illegali jew ta' ħsara",
+      "other": "Xi ħaġa oħra"
+    },
+    "detailsLabel": "Dettalji (mhux obbligatorji)",
+    "detailsPlaceholder": "X'rajt?",
+    "emailLabel": "L-email tiegħek (mhux obbligatorja)",
+    "emailPlaceholder": "Biex inkunu nistgħu nsegwu",
+    "cancel": "Ikkanċella",
+    "submit": "Ibgħat ir-rapport",
+    "submitting": "Qed jintbagħat",
+    "thanksTitle": "Grazzi",
+    "thanksBody": "Irċevejna r-rapport tiegħek.",
+    "failed": "Ir-rapport ma setax jintbagħat. Jekk jogħġbok erġa' pprova.",
+    "close": "Għalaq"
+  },
+  "renderer": {
+    "next": "Li jmiss",
+    "ok": "OK",
+    "submit": "Ibgħat",
+    "back": "Lura",
+    "start": "Ibda",
+    "shiftEnterHint": "Shift + Enter biex tagħmel qtugħ tal-linja",
+    "typeAnswer": "Ikteb it-tweġiba tiegħek hawn...",
+    "other": "Oħrajn",
+    "otherPlaceholder": "Ikteb it-tweġiba tiegħek",
+    "chooseUpTo": "Agħżel sa {max}",
+    "chooseAtLeast": "Agħżel mill-inqas {min}",
+    "chooseBetween": "Agħżel {min} sa {max}",
+    "chooseAny": "Agħżel kemm tixtieq",
+    "yes": "Iva",
+    "no": "Le",
+    "accept": "Naċċetta",
+    "decline": "Ma naċċettax",
+    "select": "Agħżel għażla",
+    "search": "Fittex",
+    "noResults": "Ebda riżultat",
+    "dropFiles": "Ħalli l-fajls hawn",
+    "browse": "Agħżel fajl",
+    "removeFile": "Neħħi {name}",
+    "uploading": "Qed jitgħabba",
+    "uploadFailed": "It-tlugħ falla. Erġa' pprova.",
+    "fileTooLarge": "Dak il-fajl huwa akbar minn {max} MB.",
+    "fileTypeNotAllowed": "Dak it-tip ta' fajl mhuwiex permess.",
+    "signatureHint": "Iffirma fil-kaxxa",
+    "signatureClear": "Neħħi",
+    "signatureSaving": "Qed tiġi ssejvjata l-firma tiegħek",
+    "signatureSaved": "Firma ssejvjata",
+    "rankingHint": "Kaxkar l-għażliet, jew uża l-vleġeġ, biex tqegħedhom f'ordni",
+    "rankingKeep": "Żomm dan l-ordni",
+    "moveUp": "Mexxi {item} 'l fuq",
+    "moveDown": "Mexxi {item} 'l isfel",
+    "ratingOption": "{value} minn {max}",
+    "progressLabel": "Progress",
+    "progressPercent": "{percent}% imlesta",
+    "progressProportion": "{current} minn {total}",
+    "pageOf": "Paġna {current} minn {total}",
+    "day": "Jum",
+    "month": "Xahar",
+    "year": "Sena",
+    "firstName": "Isem",
+    "lastName": "Kunjom",
+    "email": "Email",
+    "phone": "Telefon",
+    "company": "Kumpanija",
+    "line1": "Indirizz",
+    "line2": "Linja 2 tal-indirizz",
+    "city": "Belt",
+    "state": "Stat jew provinċja",
+    "postalCode": "Kodiċi postali",
+    "country": "Pajjiż",
+    "required": "meħtieġ",
+    "optional": "mhux obbligatorju",
+    "submitting": "Qed jintbagħat",
+    "submitFailed": "It-tweġibiet tiegħek ma setgħux jintbagħtu. Ivverifika l-konnessjoni tiegħek u erġa' pprova.",
+    "fixErrors": "Xi tweġibiet jeħtieġu l-attenzjoni tiegħek.",
+    "yourScore": "Il-punteġġ tiegħek: {score}",
+    "quizHeading": "It-tweġibiet tiegħek",
+    "quizCorrect": "Korrett",
+    "quizIncorrect": "Skorrett",
+    "yourAnswer": "It-tweġiba tiegħek",
+    "correctAnswer": "Tweġiba korretta",
+    "noAnswer": "L-ebda tweġiba",
+    "redirecting": "Qed nieħduk 'il quddiem...",
+    "previewRedirect": "Dawk li jweġbu jintbagħtu lejn {url}",
+    "video": "Vidjo",
+    "errors": {
+      "required": "Din il-mistoqsija teħtieġ tweġiba",
+      "invalid": "Dik it-tweġiba mhijiex valida",
+      "invalid_email": "Daħħal indirizz tal-email validu",
+      "invalid_url": "Daħħal indirizz web validu",
+      "invalid_phone": "Daħħal numru tat-telefon validu",
+      "invalid_date": "Daħħal data valida",
+      "date_too_early": "Id-data ma tistax tkun qabel {min}",
+      "date_too_late": "Id-data ma tistax tkun wara {max}",
+      "too_long": "Uża mhux aktar minn {max} karattri",
+      "too_small": "In-numru jrid ikun mill-inqas {min}",
+      "too_large": "In-numru jrid ikun l-aktar {max}",
+      "not_integer": "Uża numru sħiħ",
+      "too_many_decimals": "Uża l-aktar {decimals} deċimali",
+      "invalid_choice": "Agħżel waħda mill-għażliet",
+      "too_few_choices": "Agħżel mill-inqas {min}",
+      "too_many_choices": "Agħżel l-aktar {max}",
+      "must_accept": "Trid taċċetta biex tkompli",
+      "too_many_files": "Tista' żżid l-aktar {max} fajls"
+    }
+  }
+}
