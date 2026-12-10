@@ -3,6 +3,7 @@ import { en } from '@weldsuite/i18n/locales/en';
 import type { MenuGroupProps } from '@/components/app-sidebar-layout';
 import { menuPermissionAllows } from '@/components/layout/menu-permission';
 import { MODULE_CONFIGS } from '@/components/layout/module-sidebar-configs';
+import { MY_HR_GROUP_KEY } from '../access';
 import { adjustWeldhrMenu, type WeldhrMenuState } from './use-weldhr-sidebar-items';
 
 const MENU = MODULE_CONFIGS.weldhr!.getMenuItems(en);
@@ -117,6 +118,11 @@ describe('WeldHR sidebar', () => {
     const myHr = sidebar(EMPLOYEE, { myPayroll: true, counts: { tasks: 0, reviews: 0, payroll: 3, announcements: 0 } })[0]!;
     expect(hrefs(myHr)).toEqual([...MY_HR_HREFS.slice(0, 4), '/weldhr/me/payroll', ...MY_HR_HREFS.slice(4)]);
     expect(myHr.items.find((item) => item.href === '/weldhr/me/payroll')?.badge).toBe('3');
+  });
+
+  it('leaves a menu without My HR as it is', () => {
+    const teamOnly = MENU.filter((group) => group.groupKey !== MY_HR_GROUP_KEY);
+    expect(adjustWeldhrMenu(teamOnly, state(HR_MANAGER))).toBe(teamOnly);
   });
 
   it('shows nothing of My HR to someone without employees:self', () => {
