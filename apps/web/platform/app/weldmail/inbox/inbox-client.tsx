@@ -731,6 +731,7 @@ function EmailCard({ hoverTimeoutRef, hoverTimeoutRefCollapsed, hoveredWeldMailT
         <MemberAvatar
           name={fromDisplayString(selectedEmail.from)}
           email={selectedEmail.fromEmail}
+          maxInitials={1}
           className="w-7 h-7"
           fallbackClassName="bg-[#fbbf24] text-white font-semibold text-xs"
         />
@@ -949,6 +950,7 @@ function EmailCard({ hoverTimeoutRef, hoverTimeoutRefCollapsed, hoveredWeldMailT
                           <MemberAvatar
                             name={recipient.name}
                             email={recipient.email}
+                            maxInitials={1}
                             className="h-7 w-7"
                             fallbackClassName="text-[11px] font-medium text-white"
                             fallbackStyle={{ backgroundColor: recipient.color }}
@@ -2860,6 +2862,7 @@ export function InboxClient({
                         <MemberAvatar
                           name={fromDisplayString(email.from)}
                           email={email.fromEmail}
+                          maxInitials={1}
                           className="w-6 h-6"
                           fallbackClassName="text-white font-semibold text-[10px]"
                           fallbackStyle={{ backgroundColor: getAvatarColor(senderColorKey(fromDisplayString(email.from))) }}

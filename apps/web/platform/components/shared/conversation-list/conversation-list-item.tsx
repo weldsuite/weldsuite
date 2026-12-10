@@ -68,7 +68,11 @@ function useLabelDrop(onLabelDrop: LabelDropHandler) {
   };
 }
 
-function ItemAvatar({ item, showUnreadDot }: Readonly<{ item: ConversationItem; showUnreadDot: boolean }>) {
+function ItemAvatar({ item, showUnreadDot, maxInitials }: Readonly<{
+  item: ConversationItem;
+  showUnreadDot: boolean;
+  maxInitials?: 1 | 2;
+}>) {
   const person = item.avatarPerson ?? { name: item.name, email: item.email };
   return (
     <div className="relative flex-shrink-0 mt-[3px]">
@@ -76,6 +80,7 @@ function ItemAvatar({ item, showUnreadDot }: Readonly<{ item: ConversationItem; 
         name={person.name}
         email={person.email}
         picture={item.avatarUrl}
+        maxInitials={maxInitials}
         className="w-7 h-7"
         fallbackClassName="text-white font-semibold text-xs"
         fallbackStyle={{ backgroundColor: getAvatarColor(person.name || '') }}
@@ -187,6 +192,7 @@ export function ConversationListItem({
   onLabelDrop,
   compact,
   hideUnreadCount = false,
+  avatarInitials,
 }: Readonly<ConversationListItemProps>) {
   const t = useTranslations();
   const hasUnread = item.unreadCount > 0;
@@ -212,7 +218,7 @@ export function ConversationListItem({
       <div className={cn('px-3 md:px-4', compact ? 'py-2' : 'py-3')}>
         <div className="flex items-start gap-2.5">
           {/* Avatar */}
-          <ItemAvatar item={item} showUnreadDot={hasUnread && !isSelected} />
+          <ItemAvatar item={item} showUnreadDot={hasUnread && !isSelected} maxInitials={avatarInitials} />
 
           {/* Content */}
           <div className="flex-1 min-w-0">

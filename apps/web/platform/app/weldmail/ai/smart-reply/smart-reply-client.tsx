@@ -240,7 +240,7 @@ export function SmartReplyClient({ emails, suggestedReplies: initialReplies, sta
                     onClick={() => handleSelectEmail(email)}
                   >
                     <span className="flex items-start gap-3">
-                      <MemberAvatar name={email.from} email={email.from} className="h-8 w-8" />
+                      <MemberAvatar name={email.from} email={email.from} maxInitials={1} className="h-8 w-8" />
                       <span className="block flex-1 min-w-0">
                         <span className="flex items-center justify-between">
                           <span className="text-sm font-medium">{email.from}</span>

@@ -35,6 +35,11 @@ describe('memberInitials', () => {
     expect(memberInitials('  Grace  ')).toBe('G');
   });
 
+  it('takes only the first letter when asked for one', () => {
+    expect(memberInitials('ada byron lovelace', 1)).toBe('A');
+    expect(memberInitials('', 1)).toBe('?');
+  });
+
   it('falls back to a question mark without a name', () => {
     expect(memberInitials('')).toBe('?');
     expect(memberInitials(null)).toBe('?');
@@ -64,6 +69,12 @@ describe('MemberAvatar', () => {
     render(<MemberAvatar email="grace@example.com" picture="https://cdn.test/row.png" />);
     expect(avatar.resolve).toHaveBeenCalledWith(undefined, 'https://cdn.test/row.png', 'grace@example.com');
     expect(screen.getByTestId('fallback')).toHaveTextContent(/^G$/);
+  });
+
+  it('shows one letter with maxInitials 1', () => {
+    avatar.resolve.mockReturnValue(undefined);
+    render(<MemberAvatar userId="user_ada" name="Ada Lovelace" maxInitials={1} />);
+    expect(screen.getByTestId('fallback')).toHaveTextContent(/^A$/);
   });
 
   it('uses the fallback it is given instead of the initials', () => {

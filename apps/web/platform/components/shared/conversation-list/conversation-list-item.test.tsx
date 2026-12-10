@@ -36,10 +36,10 @@ function item(overrides: Partial<ConversationItem> = {}): ConversationItem {
   };
 }
 
-function renderRow(row: ConversationItem) {
+function renderRow(row: ConversationItem, avatarInitials?: 1 | 2) {
   return render(
     <I18nProvider initialLanguage="en">
-      <ConversationListItem item={row} href="/weldmail/t1" />
+      <ConversationListItem item={row} href="/weldmail/t1" avatarInitials={avatarInitials} />
     </I18nProvider>,
   );
 }
@@ -68,5 +68,11 @@ describe('ConversationListItem avatar', () => {
     expect(avatarFallback(container)).toHaveStyle({ backgroundColor: getAvatarColor('Jane Doe') });
     expect(useMemberAvatar).toHaveBeenCalledWith(undefined, undefined, 'jane@example.com');
     expect(useMemberAvatar).not.toHaveBeenCalledWith(undefined, undefined, 'weldhost@example.com');
+  });
+
+  it('shows two letters by default and one when the list asks for one (WeldMail)', () => {
+    const row = item({ name: 'Jane Doe', email: 'jane@example.com' });
+    expect(avatarFallback(renderRow(row).container)).toHaveTextContent(/^JD$/);
+    expect(avatarFallback(renderRow(row, 1).container)).toHaveTextContent(/^J$/);
   });
 });
