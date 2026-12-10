@@ -932,7 +932,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      NODE_OPTIONS: --max-old-space-size=5120
+      # Vite's chunk rendering peaks at about 4.5 GB of heap, and the 36
+      # translation memories (packages/core/i18n/src/catalogs, ~75 MB of text)
+      # add about 1 GB: 5120 ran out of memory (2026-12-10). The job has the
+      # runner to itself.
+      NODE_OPTIONS: --max-old-space-size=8192
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-monorepo
