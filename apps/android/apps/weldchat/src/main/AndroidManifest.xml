@@ -86,6 +86,17 @@
             </intent-filter>
         </activity>
 
+        <!--
+            The ring on its own, over the lock screen (it turns the screen on itself):
+            the ring notification's full-screen intent and tap. A task of its own,
+            out of the recents, so the app's screen never comes up behind the lock screen.
+        -->
+        <activity
+            android:name=".calls.IncomingCallActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance" />
+
         <!-- Decline on the ringing call notification, also with the app closed. -->
         <receiver
             android:name=".calls.CallActionReceiver"

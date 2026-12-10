@@ -409,9 +409,12 @@ private fun MinimizedBar(manager: CallManager, state: CallUiState, session: Call
     }
 }
 
-/** The in-app ring (`IncomingCallModal`): who is calling, Decline and Accept. */
+/**
+ * The ring (`IncomingCallModal`): who is calling, Decline and Accept. In the
+ * app, and on its own over the lock screen ([IncomingCallActivity]).
+ */
 @Composable
-private fun IncomingCallScreen(call: IncomingCall, onAccept: () -> Unit, onDecline: () -> Unit) {
+internal fun IncomingCallScreen(call: IncomingCall, onAccept: () -> Unit, onDecline: () -> Unit) {
     val name = call.callerName ?: stringResource(R.string.weldchat_call_unknown_caller)
     val video = call.callType == CallType.VIDEO
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

@@ -194,6 +194,12 @@ object CallRules {
     const val DEFAULT_RING_MS = 60_000L
 
     /**
+     * How long a ring has left: until its `expiresAt`, or [DEFAULT_RING_MS]
+     * when it names none; zero or less once it is over.
+     */
+    fun ringRemainingMs(expiresAt: Long?, now: Long): Long = (expiresAt ?: (now + DEFAULT_RING_MS)) - now
+
+    /**
      * The ring to recover after the app was away: a DM call someone else
      * started that only they are in, still ringing or live (the backend's
      * rule for who gets rung).

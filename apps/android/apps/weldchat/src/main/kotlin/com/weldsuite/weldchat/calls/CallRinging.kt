@@ -20,6 +20,9 @@ import androidx.core.app.Person
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import com.weldsuite.weldchat.R
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.push.PushPayload
 import org.weldsuite.push.WeldPush
@@ -30,8 +33,9 @@ import org.weldsuite.push.WeldPush
  * (`fcm_call`) a data-only, high-priority FCM message for every ring
  * (`chat_call_ring`) and when it stops (`chat_call_cancel`). With the app on
  * screen the ring shows in the app; otherwise as the system's call
- * notification (`CallStyle`), over the lock screen, ringing until answered,
- * declined, cancelled by the server or timed out.
+ * notification (`CallStyle`), ringing until answered, declined, cancelled by
+ * the server or timed out. Its full-screen intent, and a tap on it, open
+ * [IncomingCallActivity]: the ring on its own, over the lock screen.
  */
 object CallRinging {
     /** The ring's channel (the server's `incoming_call`): high importance, the ringtone. */
@@ -58,6 +62,11 @@ object CallRinging {
     internal var env: AppEnvironment? = null
 
     private val main = Handler(Looper.getMainLooper())
+
+    private val endedRings = MutableSharedFlow<String>(extraBufferCapacity = 8)
+
+    /** A call whose ring stopped here (answered, declined, cancelled, taken over by the app): the ring screen closes. */
+    val ringEnded: SharedFlow<String> = endedRings.asSharedFlow()
 
     /** Make the call channels and take the call pushes. Call once, in `Application.onCreate`, after `WeldPush.init`. */
     fun install(application: Application, env: AppEnvironment) {
@@ -89,13 +98,12 @@ object CallRinging {
     private fun ring(context: Context, call: IncomingCall) {
         val manager = manager
         if (manager != null && (manager.wasEnded(call.callId) || manager.isInCall(call.callId))) return
-        if (manager != null && manager.isForeground()) manager.present(call) else showRing(context, call)
+        if (manager != null && manager.isOnScreen()) manager.present(call) else showRing(context, call)
     }
 
     /** The ringing call notification. False when it isn't shown (expired, or notifications off). */
     internal fun showRing(context: Context, call: IncomingCall): Boolean {
-        val now = System.currentTimeMillis()
-        val remaining = (call.expiresAt ?: (now + CallRules.DEFAULT_RING_MS)) - now
+        val remaining = CallRules.ringRemainingMs(call.expiresAt, System.currentTimeMillis())
         if (remaining <= 0) return false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -107,7 +115,7 @@ object CallRinging {
         val video = call.callType == CallType.VIDEO
         val name = call.callerName ?: context.getString(R.string.weldchat_call_unknown_caller)
         val caller = Person.Builder().setName(name).setImportant(true).build()
-        val open = activityIntent(context, call, ACTION_OPEN)
+        val open = ringScreenIntent(context, call)
         val answer = activityIntent(context, call, ACTION_ACCEPT)
         val decline = receiverIntent(context, CallActionReceiver.ACTION_DECLINE, call)
         val notification = NotificationCompat.Builder(context, CHANNEL_INCOMING)
@@ -120,7 +128,7 @@ object CallRinging {
             .setOngoing(true)
             .setAutoCancel(false)
             .setContentIntent(open)
-            // Over the lock screen, or a heads-up while the phone is in use.
+            // The ring screen over the lock screen, or a heads-up while the phone is in use.
             .setFullScreenIntent(open, true)
             .setTimeoutAfter(remaining)
             .setStyle(NotificationCompat.CallStyle.forIncomingCall(caller, decline, answer).setIsVideo(video))
@@ -135,10 +143,29 @@ object CallRinging {
         }
     }
 
-    /** Stop the ring's notification for a call. */
+    /** Stop the ring's notification for a call, and its ring screen. */
     fun cancelRing(context: Context, callId: String) {
         NotificationManagerCompat.from(context).cancel(TAG, notificationId(callId))
+        endedRings.tryEmit(callId)
     }
+
+    /** Whether the ring's notification for a call is still up (it times out on its own). */
+    internal fun isRinging(context: Context, callId: String): Boolean {
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return false
+        return manager.activeNotifications.any { it.tag == TAG && it.id == notificationId(callId) }
+    }
+
+    /** Answer a ring: the app opens and joins the call. */
+    internal fun answerIntent(context: Context, call: IncomingCall): Intent =
+        launchIntent(context)
+            .putExtra(EXTRA_ACTION, ACTION_ACCEPT)
+            .putExtra(EXTRA_PAYLOAD, payloadBundle(call))
+
+    /** Decline a ring, as the notification's Decline does. */
+    internal fun declineIntent(context: Context, call: IncomingCall): Intent =
+        Intent(context, CallActionReceiver::class.java)
+            .setAction(CallActionReceiver.ACTION_DECLINE)
+            .putExtra(EXTRA_PAYLOAD, payloadBundle(call))
 
     /** The joined call's notification, for its foreground service: hang up, or back to the call. */
     internal fun ongoingNotification(context: Context, title: String?, video: Boolean): Notification {
@@ -200,6 +227,19 @@ object CallRinging {
         return PendingIntent.getActivity(
             context,
             "${call.callId}:$action".hashCode(),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+
+    /** The ring screen for a call, over the lock screen. */
+    private fun ringScreenIntent(context: Context, call: IncomingCall): PendingIntent {
+        val intent = Intent(context, IncomingCallActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION)
+            .putExtra(EXTRA_PAYLOAD, payloadBundle(call))
+        return PendingIntent.getActivity(
+            context,
+            "${call.callId}:ring".hashCode(),
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
