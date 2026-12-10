@@ -1589,16 +1589,23 @@ Customers point their domains at branded nameservers, `ns1.weldhost.com` to
 
 5. **The same A and AAAA records in the weldhost.com zone**, DNS only, never
    proxied. Resolvers that re-check the glue against the zone must get the
-   same addresses. weldhost.com's zone answers every name today (a wildcard
-   to Cloudflare's proxy), so without explicit records `ns1.weldhost.com`
-   resolves to the proxy and those resolvers get no answer.
+   same addresses. On EU, weldhost.com's zone is in Hetzner's Cloud DNS (the
+   cluster's project) and has them. At a provider with a wildcard or a proxy
+   the names need explicit records, or `ns1.weldhost.com` resolves to
+   something else and those resolvers get no answer.
 6. **Check:**
 
    ```sh
-   dig +norec @a.gtld-servers.net ns1.weldhost.com A   # the glue, from .com
-   dig +short ns1.weldhost.com A                       # the zone agrees
-   dig @ns1.weldhost.com SOA <a customer domain>       # Hetzner answers through the brand
+   curl -s https://rdap.verisign.com/com/v1/nameserver/ns1.weldhost.com    # the glue: ipAddresses, v4 and v6
+   dig +norec @a.gtld-servers.net <a domain on the branded names> NS      # .com hands it out, under ADDITIONAL
+   dig +short ns1.weldhost.com A                                          # the zone agrees
+   dig @ns1.weldhost.com SOA <a customer domain>                          # Hetzner answers through the brand
    ```
+
+   Asking `.com` for `ns1.weldhost.com A` shows no glue: weldhost.com is
+   delegated to Hetzner's own names, so `.com` refers the question to them.
+   The glue only travels with a referral for a domain that uses the branded
+   names.
 
 What happens:
 
