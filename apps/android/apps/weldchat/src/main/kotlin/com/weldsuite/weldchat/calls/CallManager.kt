@@ -14,10 +14,6 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.annotation.RawRes
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.ProcessLifecycleOwner
 import com.weldsuite.weldchat.R
 import io.livekit.android.events.RoomEvent
 import io.livekit.android.room.track.VideoTrack
@@ -67,8 +63,8 @@ data class CallUiState(
 /**
  * WeldChat's calls, app-wide (`CallContext.tsx` and `CallHost.tsx` of the
  * Expo app): the ring (realtime `call_incoming` on `chat.user.<id>`, the
- * native ring's actions, recovery from `/chat-calls/active` when the app
- * comes back), the call lifecycle over `/chat-calls/...`, and the media on
+ * native ring's actions, recovery from `/chat-calls/active` when the app's
+ * screen comes back), the call lifecycle over `/chat-calls/...`, and the media on
  * LiveKit (ADR CHAT-008, the shared `:call` module) with the call's audio
  * routed by [CallAudio].
  *
@@ -130,19 +126,35 @@ class CallManager(context: Context, private val env: AppEnvironment) {
     /** Calls that stopped ringing here, so a late event can't ring them again. */
     private val ended = mutableMapOf<String, Long>()
 
+    /** The app's own screen is started ([onScreenStarted]). */
+    @Volatile
+    private var onScreen = false
+
     init {
         CallRinging.manager = this
-        ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
-            override fun onStart(owner: LifecycleOwner) {
-                scope.launch { recoverIncoming() }
-            }
-        })
     }
 
     private val available: Boolean get() = env.isAvailable(FEATURE)
 
-    /** Whether the app is on screen (a ring then shows in the app instead of as a notification). */
-    internal fun isForeground(): Boolean = ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+    /**
+     * Whether the app's own screen is in front: only then does a ring show in
+     * the app. Not the process's foreground state, which the ring screen over
+     * the lock screen (and the app's screen started behind it) also raises:
+     * the in-app ring would cancel the system's ring and show where nobody
+     * can see it.
+     */
+    internal fun isOnScreen(): Boolean = onScreen
+
+    /** The app's screen came to the front (its activity's `onStart`): a ring the socket missed shows now. */
+    fun onScreenStarted() {
+        onScreen = true
+        scope.launch { recoverIncoming() }
+    }
+
+    /** The app's screen went away (its activity's `onStop`). */
+    fun onScreenStopped() {
+        onScreen = false
+    }
 
     /**
      * The person is signed in, in a workspace: listen on their own topic
@@ -280,7 +292,7 @@ class CallManager(context: Context, private val env: AppEnvironment) {
         stateFlow.update { it.copy(status = CallStatus.RINGING_INCOMING, incoming = ring) }
         sounds.ring()
         ringTimeoutJob?.cancel()
-        val remaining = (ring.expiresAt ?: (System.currentTimeMillis() + CallRules.DEFAULT_RING_MS)) - System.currentTimeMillis()
+        val remaining = CallRules.ringRemainingMs(ring.expiresAt, System.currentTimeMillis())
         ringTimeoutJob = scope.launch {
             delay(remaining.coerceIn(0, CallRules.DEFAULT_RING_MS))
             if (stateFlow.value.incoming?.callId == ring.callId) dropRing(ring.callId)
@@ -374,10 +386,10 @@ class CallManager(context: Context, private val env: AppEnvironment) {
     /** After the app was away the socket may have missed a ring: a DM call ringing for the person. */
     private suspend fun recoverIncoming() {
         val me = userId ?: return
-        if (!available || stateFlow.value.status != CallStatus.IDLE) return
+        if (!available || !onScreen || stateFlow.value.status != CallStatus.IDLE) return
         val calls = runCatching { api.active() }.getOrElse { if (it is CancellationException) throw it else return }
         val candidate = CallRules.recoveryCandidate(calls, me) ?: return
-        if (stateFlow.value.status != CallStatus.IDLE) return
+        if (!onScreen || stateFlow.value.status != CallStatus.IDLE) return
         present(
             IncomingCall(
                 callId = candidate.callId,
@@ -400,7 +412,8 @@ class CallManager(context: Context, private val env: AppEnvironment) {
 
     private fun onPersonalEvent(event: RealtimeEvent) {
         when (event.event) {
-            "call_incoming" -> CallPushes.fromRealtime(event.data)?.let(::present)
+            // Off screen the system's ring (the push) has it.
+            "call_incoming" -> if (onScreen) CallPushes.fromRealtime(event.data)?.let(::present)
             "call_started" -> {
                 val channelId = event.data.field("channelId")
                 val callId = event.data.field("callId")

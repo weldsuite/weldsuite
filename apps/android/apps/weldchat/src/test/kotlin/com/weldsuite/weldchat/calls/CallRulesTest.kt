@@ -243,4 +243,12 @@ class CallRulesTest {
         assertEquals(CallType.VOICE, CallType.of(null))
         assertEquals(CallType.VOICE, CallType.of("screen"))
     }
+
+    @Test
+    fun aRingLastsUntilItsExpiryOrAMinute() {
+        val now = 1_767_261_600_000
+        assertEquals(45_000L, CallRules.ringRemainingMs(now + 45_000, now))
+        assertEquals(CallRules.DEFAULT_RING_MS, CallRules.ringRemainingMs(null, now))
+        assertTrue(CallRules.ringRemainingMs(now - 1, now) <= 0)
+    }
 }
