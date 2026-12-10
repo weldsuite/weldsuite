@@ -1361,6 +1361,7 @@ export function MessageList({
       items={items}
       // The unread dot and bold sender already mark unread mail.
       hideUnreadCount
+      avatarInitials={1}
       selectedId={getSelectedId()}
       getItemUrl={getItemUrl}
       filterContent={filterPopover}

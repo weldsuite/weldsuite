@@ -34,6 +34,13 @@ describe('MailAccountAvatar', () => {
     expect(fallback).toHaveStyle({ backgroundColor: getAvatarColor('WeldHost') });
   });
 
+  it('shows one letter, also for a name of two words', () => {
+    const { container } = render(
+      <MailAccountAvatar account={{ email: 'support@example.com', displayName: 'Acme Support' }} />,
+    );
+    expect(fallbackOf(container)).toHaveTextContent(/^A$/);
+  });
+
   it('goes by the address when the account has no display name', () => {
     const { container } = render(<MailAccountAvatar account={{ email: 'sales@example.com', displayName: null }} />);
     expect(fallbackOf(container)).toHaveStyle({ backgroundColor: getAvatarColor('sales@example.com') });

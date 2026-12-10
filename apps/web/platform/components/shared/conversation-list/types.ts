@@ -60,6 +60,8 @@ export interface ConversationListProps {
   onSearchChange?: (query: string) => void;
   /** Leave out the "N unread" chip under a multi-message row (the unread dot stays). */
   hideUnreadCount?: boolean;
+  /** How many letters a row's avatar shows at most (2 by default; WeldMail shows 1). */
+  avatarInitials?: 1 | 2;
 }
 
 export interface ConversationListItemProps {
@@ -75,4 +77,6 @@ export interface ConversationListItemProps {
   compact?: boolean;
   /** Leave out the "N unread" chip (the unread dot stays). */
   hideUnreadCount?: boolean;
+  /** How many letters the avatar shows at most (2 by default). */
+  avatarInitials?: 1 | 2;
 }
