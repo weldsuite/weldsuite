@@ -6,7 +6,8 @@
  * written from the translation memory by `pnpm i18n:translate write`, as is
  * the list of languages and their Intl tags (languages.json). Only the
  * visitor's language is downloaded: `loadLanguage` runs before the widget
- * renders (main.tsx), and `t`, `locale` and `intlLocale` are set from then on.
+ * renders (main.tsx), and `t`, `widgetLocale()` and `intlLocale()` give it
+ * from then on.
  *
  * The widget keeps its own strings rather than loading @weldsuite/i18n: it is
  * embedded on customers' sites, and the shared bundle would multiply its size.
@@ -62,14 +63,23 @@ export async function stringsFor(code: WidgetLocale): Promise<WidgetStrings> {
   return file ? file() : en;
 }
 
-/** The visitor's language code (`de`). */
-export let locale: WidgetLocale = DEFAULT_LOCALE;
-/** The BCP 47 tag dates, numbers and plurals are written with (`de-DE`; Latin formats like Italian). */
-export let intlLocale: string = languages[DEFAULT_LOCALE];
-export let t: WidgetStrings = en;
+const current: { locale: WidgetLocale; intlLocale: string } = { locale: DEFAULT_LOCALE, intlLocale: languages[DEFAULT_LOCALE] };
 
-let pluralRules = new Intl.PluralRules(intlLocale);
-let relativeTime = new Intl.RelativeTimeFormat(intlLocale, { style: 'narrow', numeric: 'auto' });
+/** The visitor's language code (`de`). */
+export function widgetLocale(): WidgetLocale {
+  return current.locale;
+}
+
+/** The BCP 47 tag dates, numbers and plurals are written with (`de-DE`; Latin formats like Italian). */
+export function intlLocale(): string {
+  return current.intlLocale;
+}
+
+/** The widget's text. One object, whose texts `loadLanguage` replaces with the visitor's language. */
+export const t: WidgetStrings = { ...en };
+
+let pluralRules = new Intl.PluralRules(current.intlLocale);
+let relativeTime = new Intl.RelativeTimeFormat(current.intlLocale, { style: 'narrow', numeric: 'auto' });
 
 /**
  * Switches the widget to the visitor's language, downloading its strings.
@@ -84,11 +94,11 @@ export async function loadLanguage(visitorLanguages?: readonly string[]): Promis
   } catch {
     return;
   }
-  locale = code;
-  intlLocale = languages[code];
-  t = strings;
-  pluralRules = new Intl.PluralRules(intlLocale);
-  relativeTime = new Intl.RelativeTimeFormat(intlLocale, { style: 'narrow', numeric: 'auto' });
+  current.locale = code;
+  current.intlLocale = languages[code];
+  Object.assign(t, strings);
+  pluralRules = new Intl.PluralRules(current.intlLocale);
+  relativeTime = new Intl.RelativeTimeFormat(current.intlLocale, { style: 'narrow', numeric: 'auto' });
 }
 
 /**
@@ -98,7 +108,7 @@ export async function loadLanguage(visitorLanguages?: readonly string[]): Promis
  */
 export function detectArticleLocale(visitorLanguages: readonly string[] = globalThis.navigator?.languages ?? []): string {
   const primary = visitorLanguages[0]?.toLowerCase().split('-')[0] ?? '';
-  return /^[a-z]{2,3}$/.test(primary) ? primary : locale;
+  return /^[a-z]{2,3}$/.test(primary) ? primary : current.locale;
 }
 
 export const articleLocale: string = detectArticleLocale();
@@ -125,14 +135,14 @@ export function sentAgoText(iso: string, now: number = Date.now()): string {
   if (hours < 24) return relativeTime.format(-hours, 'hour');
   const days = Math.floor(hours / 24);
   if (days < 7) return relativeTime.format(-days, 'day');
-  return new Intl.DateTimeFormat(intlLocale, { day: 'numeric', month: 'short' }).format(new Date(iso));
+  return new Intl.DateTimeFormat(current.intlLocale, { day: 'numeric', month: 'short' }).format(new Date(iso));
 }
 
 /** "Back at 09:00" today, otherwise "Back Monday at 09:00", in the visitor's own timezone. */
 export function backAtText(nextOpenAt: string, now: Date = new Date()): string {
   const at = new Date(nextOpenAt);
-  const time = new Intl.DateTimeFormat(intlLocale, { hour: '2-digit', minute: '2-digit' }).format(at);
+  const time = new Intl.DateTimeFormat(current.intlLocale, { hour: '2-digit', minute: '2-digit' }).format(at);
   if (at.toDateString() === now.toDateString()) return fill(t.away.backAt, { time });
-  const day = new Intl.DateTimeFormat(intlLocale, { weekday: 'long' }).format(at);
+  const day = new Intl.DateTimeFormat(current.intlLocale, { weekday: 'long' }).format(at);
   return fill(t.away.backOn, { day, time });
 }

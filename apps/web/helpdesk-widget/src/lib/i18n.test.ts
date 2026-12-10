@@ -3,7 +3,7 @@ import de from '../locales/de.json';
 import { en } from '../locales/en';
 import { nl } from '../locales/nl';
 import languages from './languages.json';
-import { detectLocale, fill, intlLocale, loadLanguage, locale, plural, sentAgoText, stringsFor, t } from './i18n';
+import { detectLocale, fill, intlLocale, loadLanguage, plural, sentAgoText, stringsFor, t, widgetLocale } from './i18n';
 
 const NOW = new Date('2026-11-27T15:00:00Z').getTime();
 const ago = (ms: number) => new Date(NOW - ms).toISOString();
@@ -64,14 +64,14 @@ describe('loadLanguage', () => {
 
   it('switches to a hand-kept language', async () => {
     await loadLanguage(['nl-NL']);
-    expect(locale).toBe('nl');
-    expect(t).toBe(nl);
+    expect(widgetLocale()).toBe('nl');
+    expect(t).toEqual(nl);
   });
 
   it('switches to a language from the translation memory, with its Intl tag', async () => {
     await loadLanguage(['de-AT']);
-    expect(locale).toBe('de');
-    expect(intlLocale).toBe('de-DE');
+    expect(widgetLocale()).toBe('de');
+    expect(intlLocale()).toBe('de-DE');
     expect(t).toEqual(de);
   });
 

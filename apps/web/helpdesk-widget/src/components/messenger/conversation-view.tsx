@@ -157,7 +157,7 @@ function MessageRow({ message, prev, next, color, onColor, rating, latest, onRet
             message.status === 'failed' && 'opacity-60',
           )}
           style={mine && !mediaOnly ? { backgroundColor: color, color: onColor } : undefined}
-          title={new Date(message.createdAt).toLocaleString(intlLocale)}
+          title={new Date(message.createdAt).toLocaleString(intlLocale())}
         >
           {message.body && <LinkifiedText text={message.body} />}
           {attachments.length > 0 && (

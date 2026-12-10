@@ -22,7 +22,7 @@ interface DocumentPageProps {
 }
 
 /** The document the customer was sent: sender, parties, lines, totals, and what they can do with it. */
-export function DocumentPage({ document, locale, t, pdfHref, actions }: DocumentPageProps) {
+export function DocumentPage({ document, locale, t, pdfHref, actions }: Readonly<DocumentPageProps>) {
   const [accepted, setAccepted] = useState<AcceptResult | null>(
     document.quote?.acceptedAt && document.quote.acceptedBy ? { acceptedAt: document.quote.acceptedAt, acceptedBy: document.quote.acceptedBy } : null,
   )

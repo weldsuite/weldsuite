@@ -8,7 +8,7 @@ function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   // Megabytes with one decimal, written as the visitor's language writes numbers ("1.5" / "1,5").
-  const megabytes = new Intl.NumberFormat(intlLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const megabytes = new Intl.NumberFormat(intlLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   return `${megabytes.format(bytes / (1024 * 1024))} MB`;
 }
 

@@ -28,7 +28,7 @@ export function getRouter() {
 }
 
 /** An error while loading or rendering, in the page's language when a loader got that far, else English. */
-function PageError({ reset }: { reset: () => void }) {
+function PageError({ reset }: Readonly<{ reset: () => void }>) {
   const { t } = usePageText()
   return (
     <MessageScreen title={t.error.title} body={t.error.body}>

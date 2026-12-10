@@ -27,7 +27,7 @@ export function timeAgo(iso: string | null | undefined): string {
   if (hours < 24) return fill(t.time.hours, { count: hours });
   const days = Math.floor(hours / 24);
   if (days < 7) return fill(t.time.days, { count: days });
-  return new Date(iso).toLocaleDateString(intlLocale, { day: 'numeric', month: 'short' });
+  return new Date(iso).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short' });
 }
 
 const AVATAR_COLORS = ['#4F46E5', '#7C3AED', '#DB2777', '#EA580C', '#16A34A', '#0891B2', '#2563EB'];

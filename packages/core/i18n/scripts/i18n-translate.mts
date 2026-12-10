@@ -812,19 +812,19 @@ const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`;
 
 /** The English tree of each of the `NAMESPACE_FILES`, with the folder its languages are written to. */
 async function readNamespaceFiles(): Promise<Array<Required<Pick<NamespaceFile, 'dir' | 'adjust'>> & { tree: unknown }>> {
-  const namespaces: Array<Required<Pick<NamespaceFile, 'dir' | 'adjust'>> & { tree: unknown }> = [];
-  for (const { file, name, dir, adjust = (tree: unknown) => tree } of NAMESPACE_FILES) {
-    const source = path.join(enDir, file);
-    if (!existsSync(source)) {
-      if (flag('check')) throw new Error(`${file} is listed in NAMESPACE_FILES but does not exist`);
-      console.warn(`skipped ${file}: it does not exist`);
-      continue;
-    }
-    const mod = (await import(pathToFileURL(source).href)) as Record<string, unknown>;
-    if (mod[name] === undefined) throw new Error(`${file} exports no ${name}`);
-    namespaces.push({ tree: mod[name], dir: path.join(repo, dir), adjust });
-  }
-  return namespaces;
+  const present = NAMESPACE_FILES.filter(({ file }) => {
+    if (existsSync(path.join(enDir, file))) return true;
+    if (flag('check')) throw new Error(`${file} is listed in NAMESPACE_FILES but does not exist`);
+    console.warn(`skipped ${file}: it does not exist`);
+    return false;
+  });
+  return Promise.all(
+    present.map(async ({ file, name, dir, adjust = (tree: unknown) => tree }) => {
+      const mod = (await import(pathToFileURL(path.join(enDir, file)).href)) as Record<string, unknown>;
+      if (mod[name] === undefined) throw new Error(`${file} exports no ${name}`);
+      return { tree: mod[name], dir: path.join(repo, dir), adjust };
+    }),
+  );
 }
 
 /**
@@ -853,8 +853,9 @@ async function derivedFiles(): Promise<Array<[string, string]>> {
   const files: Array<[string, string]> = [
     [path.join(widgetDir, '..', 'lib', 'languages.json'), json(Object.fromEntries(offered.map(([code, c]) => [code, c.intlLocale])))],
   ];
-  for (const locale of locales) {
-    const catalog = await readCatalog(locale);
+  const catalogs = await Promise.all(locales.map(readCatalog));
+  for (const [index, locale] of locales.entries()) {
+    const catalog = catalogs[index]!;
     const categories = pluralCategoriesFor(config[locale]!.intlLocale);
     const translate = (tree: unknown) => applyCatalog(tree, catalog, categories);
     for (const app of apps) {

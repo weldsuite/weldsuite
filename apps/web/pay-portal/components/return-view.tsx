@@ -36,7 +36,7 @@ function outcomeCopy(t: Dictionary, outcome: PaymentOutcome) {
  * visit, so what it says is the truth: received, pending, or not completed (with
  * a way to try again).
  */
-export function ReturnView({ document, locale, t, backHref, onRefresh, actions }: ReturnViewProps) {
+export function ReturnView({ document, locale, t, backHref, onRefresh, actions }: Readonly<ReturnViewProps>) {
   const outcome = paymentOutcome(document)
   const copy = outcomeCopy(t, outcome)
   const retry = outcome === 'not_completed' && canPay(document)
