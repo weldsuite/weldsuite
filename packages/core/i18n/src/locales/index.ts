@@ -1,6 +1,6 @@
 import { en } from './en';
 import { applyCatalog, parseCatalog, pluralCategoriesFor } from '../translation-memory';
-import { defaultLanguage, localeConfig, type Language } from './config';
+import { localeConfig, type Language } from './config';
 
 // Default locale (en) is eagerly imported: it's always the fallback for
 // `getTranslations()` calls that fire before a non-default locale has

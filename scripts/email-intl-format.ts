@@ -92,7 +92,10 @@ export function zoneRows(): ZoneRow[] {
       if (!seen.has(key)) seen.set(key, { zone, minutes, at });
     }
   }
-  rows = [...seen.values()].sort((a, b) => (a.zone < b.zone ? -1 : a.zone > b.zone ? 1 : a.minutes - b.minutes));
+  rows = [...seen.values()].sort((a, b) => {
+    if (a.zone !== b.zone) return a.zone < b.zone ? -1 : 1;
+    return a.minutes - b.minutes;
+  });
   return rows;
 }
 
@@ -141,7 +144,8 @@ export function offsetText(form: OffsetForm, minutes: number): string {
   const hours = Math.floor(Math.abs(minutes) / 60);
   const rest = Math.abs(minutes) % 60;
   const sign = minutes < 0 ? form.minus : form.plus;
-  return `${form.prefix}${sign}${hours}${rest === 0 ? '' : `${form.separator}${String(rest).padStart(2, '0')}`}`;
+  const restText = rest === 0 ? '' : form.separator + String(rest).padStart(2, '0');
+  return `${form.prefix}${sign}${hours}${restText}`;
 }
 
 /** The zone names table: a column per distinct set of names, and the rows that have a name in any. */

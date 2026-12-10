@@ -129,8 +129,16 @@ async function intlTagOf(locale: string): Promise<string> {
 // Reading the English sources
 // ─────────────────────────────────────────────────────────────────────────
 
-// A merge tag is one name (`{{ first_name }}`); prose between braces ("every '{{' needs a matching '}}'") is text.
-const PLACEHOLDER = /\{\{\s*[^{}\s]*\s*\}\}|\{[^{}\s]*\}|\$\{[^}]*\}|<\/?[A-Za-z][^<>]*>|%[sd]/g;
+/**
+ * What a translation keeps as it is: a merge tag, which is one name (`{{ first_name }}`; prose between
+ * braces, "every '{{' needs a matching '}}'", is text), `{name}`, `${name}`, an HTML tag, `%s` and `%d`.
+ */
+const PLACEHOLDER = new RegExp(
+  [/\{\{\s*(?:[^{}\s]+\s*)?\}\}/, /\{[^{}\s]*\}/, /\$\{[^}]*\}/, /<\/?[A-Za-z][^<>]*>/, /%[sd]/]
+    .map((part) => part.source)
+    .join('|'),
+  'g',
+);
 const BRAND = /\bWeld[A-Z][A-Za-z]*|\bWeldSuite\b/g;
 const URL_LIKE = /https?:\/\/[^\s)"'>]+/g;
 
@@ -187,7 +195,8 @@ function chromeToTree(messages: ChromeMessages): Record<string, unknown> {
     const plural = /^(.+)_(zero|one|two|few|many|other)$/.exec(key);
     if (plural) {
       const [, base, category] = plural as unknown as [string, string, PluralCategory];
-      const forms = (tree[base] ??= {}) as Forms;
+      tree[base] ??= {};
+      const forms = tree[base] as Forms;
       forms[category] = text;
     } else {
       tree[key] = text;
@@ -768,6 +777,23 @@ const EXTENSION_FILE_NAMES: Partial<Record<string, readonly string[]>> = { pt: [
 
 const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`;
 
+/** The English tree of each of the `NAMESPACE_FILES`, with the folder its languages are written to. */
+async function readNamespaceFiles(): Promise<Array<{ tree: unknown; dir: string }>> {
+  const namespaces: Array<{ tree: unknown; dir: string }> = [];
+  for (const { file, name, dir } of NAMESPACE_FILES) {
+    const source = path.join(enDir, file);
+    if (!existsSync(source)) {
+      if (flag('check')) throw new Error(`${file} is listed in NAMESPACE_FILES but does not exist`);
+      console.warn(`skipped ${file}: it does not exist`);
+      continue;
+    }
+    const mod = (await import(pathToFileURL(source).href)) as Record<string, unknown>;
+    if (mod[name] === undefined) throw new Error(`${file} exports no ${name}`);
+    namespaces.push({ tree: mod[name], dir: path.join(repo, dir) });
+  }
+  return namespaces;
+}
+
 /**
  * Every string file the apps read a memory language from, from the catalogs, as `[path, content]`:
  *
@@ -784,18 +810,7 @@ async function derivedFiles(): Promise<Array<[string, string]>> {
   const config = localeConfig as Record<string, { intlLocale: string; experimental: boolean }>;
   const locales = CATALOG_LOCALES.filter((l) => l in config && !config[l]!.experimental);
   const apps = readdirSync(mobileDir).filter((dir) => existsSync(path.join(mobileDir, dir, 'en.json')));
-  const namespaces: Array<{ tree: unknown; dir: string }> = [];
-  for (const { file, name, dir } of NAMESPACE_FILES) {
-    const source = path.join(enDir, file);
-    if (!existsSync(source)) {
-      if (flag('check')) throw new Error(`${file} is listed in NAMESPACE_FILES but does not exist`);
-      console.warn(`skipped ${file}: it does not exist`);
-      continue;
-    }
-    const mod = (await import(pathToFileURL(source).href)) as Record<string, unknown>;
-    if (mod[name] === undefined) throw new Error(`${file} exports no ${name}`);
-    namespaces.push({ tree: mod[name], dir: path.join(repo, dir) });
-  }
+  const namespaces = await readNamespaceFiles();
   const widget = await readWidgetEnglish();
   const extension = readExtensionEnglish();
   const extensionTree = chromeToTree(extension);

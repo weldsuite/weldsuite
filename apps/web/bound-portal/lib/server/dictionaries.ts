@@ -23,7 +23,7 @@ const memoryFiles = import.meta.glob<PortalStrings>('../locales/*.json', { impor
 
 const memories = new Map<Locale, () => Promise<PortalStrings>>()
 for (const [file, load] of Object.entries(memoryFiles)) {
-  const name = /([^/]+)\.json$/.exec(file)?.[1]
+  const name = file.slice(file.lastIndexOf('/') + 1).replace(/\.json$/, '')
   const locale = resolveLanguage(name)
   if (locale && locale === name) memories.set(locale, load)
 }
