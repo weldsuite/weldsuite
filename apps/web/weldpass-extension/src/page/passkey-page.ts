@@ -120,6 +120,40 @@ export function readGetOptions(options: CredentialRequestOptions | undefined): P
   };
 }
 
+/** `{ [key]: value }` when the value is there, `{}` otherwise: for spreading optional fields. */
+function present<K extends string, V>(key: K, value: V | undefined): Partial<Record<K, V>> {
+  return value === undefined ? {} : ({ [key]: value } as Record<K, V>);
+}
+
+function readParams(value: unknown): CreateRequestJson['pubKeyCredParams'] | null {
+  if (!Array.isArray(value)) return null;
+  const params: CreateRequestJson['pubKeyCredParams'] = [];
+  for (const param of value) {
+    if (!isRecord(param) || typeof param.type !== 'string' || typeof param.alg !== 'number') return null;
+    params.push({ type: param.type, alg: param.alg });
+  }
+  return params;
+}
+
+function readUser(user: unknown): CreateRequestJson['user'] | null {
+  if (!isRecord(user)) return null;
+  const id = b64(user.id);
+  if (!id || typeof user.name !== 'string') return null;
+  return { id, name: user.name, ...present('displayName', text(user.displayName)) };
+}
+
+function readSelection(value: unknown): Pick<CreateRequestJson, 'authenticatorSelection'> {
+  if (!isRecord(value)) return {};
+  return {
+    authenticatorSelection: {
+      ...present('authenticatorAttachment', text(value.authenticatorAttachment) || undefined),
+      ...present('residentKey', text(value.residentKey) || undefined),
+      ...present('requireResidentKey', typeof value.requireResidentKey === 'boolean' ? value.requireResidentKey : undefined),
+      ...present('userVerification', text(value.userVerification) || undefined),
+    },
+  };
+}
+
 /** A `create` request as JSON, or null when WeldPass leaves it to the browser. */
 export function readCreateOptions(options: CredentialCreationOptions | undefined): PasskeyRequestJson | null {
   const publicKey = options?.publicKey as unknown;
@@ -128,44 +162,22 @@ export function readCreateOptions(options: CredentialCreationOptions | undefined
   const mediation = (options as { mediation?: unknown } | undefined)?.mediation;
   if (!options || !isRecord(publicKey) || mediation === 'conditional') return null;
   if (wantsUnsupportedExtension(publicKey.extensions as ExtensionsInput)) return null;
-  const { rp, user, pubKeyCredParams, authenticatorSelection } = publicKey;
-  if (!isRecord(rp) || !isRecord(user) || !Array.isArray(pubKeyCredParams)) return null;
+  const { rp } = publicKey;
   const challenge = b64(publicKey.challenge);
-  const userId = b64(user.id);
+  const user = readUser(publicKey.user);
+  const pubKeyCredParams = readParams(publicKey.pubKeyCredParams);
   const excludeCredentials = credentialRefs(publicKey.excludeCredentials);
-  if (!challenge || !userId || typeof user.name !== 'string' || excludeCredentials === null) return null;
-  const params: CreateRequestJson['pubKeyCredParams'] = [];
-  for (const param of pubKeyCredParams) {
-    if (!isRecord(param) || typeof param.type !== 'string' || typeof param.alg !== 'number') return null;
-    params.push({ type: param.type, alg: param.alg });
-  }
-  const selection = isRecord(authenticatorSelection) ? authenticatorSelection : null;
+  if (!isRecord(rp) || !challenge || !user || !pubKeyCredParams || excludeCredentials === null) return null;
   return {
     kind: 'create',
     publicKey: {
       challenge,
-      rp: {
-        ...(text(rp.id) !== undefined ? { id: text(rp.id) } : {}),
-        ...(text(rp.name) !== undefined ? { name: text(rp.name) } : {}),
-      },
-      user: {
-        id: userId,
-        name: user.name,
-        ...(text(user.displayName) !== undefined ? { displayName: text(user.displayName) } : {}),
-      },
-      pubKeyCredParams: params,
-      ...(excludeCredentials ? { excludeCredentials } : {}),
-      ...(selection
-        ? {
-            authenticatorSelection: {
-              ...(text(selection.authenticatorAttachment) ? { authenticatorAttachment: text(selection.authenticatorAttachment) } : {}),
-              ...(text(selection.residentKey) ? { residentKey: text(selection.residentKey) } : {}),
-              ...(typeof selection.requireResidentKey === 'boolean' ? { requireResidentKey: selection.requireResidentKey } : {}),
-              ...(text(selection.userVerification) ? { userVerification: text(selection.userVerification) } : {}),
-            },
-          }
-        : {}),
-      ...(text(publicKey.attestation) ? { attestation: text(publicKey.attestation) } : {}),
+      rp: { ...present('id', text(rp.id)), ...present('name', text(rp.name)) },
+      user,
+      pubKeyCredParams,
+      ...present('excludeCredentials', excludeCredentials),
+      ...readSelection(publicKey.authenticatorSelection),
+      ...present('attestation', text(publicKey.attestation) || undefined),
     },
   };
 }
@@ -311,54 +323,54 @@ export function installPasskeyProvider(win: ProviderWindow): void {
       let settled = false;
       let browser: AbortController | null = null;
 
-      const finish = (settle: () => void) => {
-        if (settled) return;
+      /** Ends WeldPass's part of the request, once: false when it had ended already. */
+      const claim = () => {
+        if (settled) return false;
         settled = true;
         pending.delete(id);
         signal?.removeEventListener('abort', onAbort);
-        settle();
+        return true;
       };
       const onAbort = () => {
         post({ source: PAGE_SOURCE, type: 'abort', id });
-        finish(() => reject(signal?.reason ?? new DOMException(MESSAGES.AbortError, 'AbortError')));
+        if (claim()) reject(signal?.reason ?? new DOMException(MESSAGES.AbortError, 'AbortError'));
       };
       signal?.addEventListener('abort', onAbort, { once: true });
 
       /** The browser's own request, alongside WeldPass's offer: whichever answers first wins. */
-      const race = () => {
+      const race = async () => {
         browser = new AbortController();
         const own = signal ? AbortSignal.any([signal, browser.signal]) : browser.signal;
-        original({ ...options, signal: own }).then(
-          (credential) => {
-            if (settled) return;
-            post({ source: PAGE_SOURCE, type: 'abort', id });
-            finish(() => resolve(credential));
-          },
-          (error: unknown) => {
-            // Aborted by us (WeldPass answered) or by the site (handled above).
-            if (settled) return;
-            post({ source: PAGE_SOURCE, type: 'abort', id });
-            finish(() => reject(error));
-          },
-        );
+        let outcome: { credential: Credential | null } | { error: unknown };
+        try {
+          outcome = { credential: await original({ ...options, signal: own }) };
+        } catch (error) {
+          outcome = { error };
+        }
+        // Aborted by us (WeldPass answered) or by the site (handled above).
+        if (settled) return;
+        post({ source: PAGE_SOURCE, type: 'abort', id });
+        claim();
+        if ('error' in outcome) reject(outcome.error);
+        else resolve(outcome.credential);
       };
 
       pending.set(id, (result) => {
         if (settled) return;
         switch (result.kind) {
           case 'native':
-            if (!browser) finish(() => original(options).then(resolve, reject));
+            if (!browser && claim()) original(options).then(resolve, reject);
             return;
           case 'race':
-            if (!browser) race();
+            if (!browser) void race();
             return;
           case 'error':
-            finish(() => reject(new DOMException(MESSAGES[result.name] ?? MESSAGES.NotAllowedError, result.name)));
+            if (claim()) reject(new DOMException(MESSAGES[result.name] ?? MESSAGES.NotAllowedError, result.name));
             browser?.abort();
             return;
           case 'assertion':
           case 'attestation':
-            finish(() => resolve(buildCredential(win, result, extensions)));
+            if (claim()) resolve(buildCredential(win, result, extensions));
             browser?.abort();
             return;
         }

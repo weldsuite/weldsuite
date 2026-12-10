@@ -81,46 +81,63 @@ function readGet(publicKey: Record<string, unknown>): GetRequestJson | null {
   };
 }
 
-function readCreate(publicKey: Record<string, unknown>): CreateRequestJson | null {
-  const challenge = b64(publicKey.challenge, MAX_CHALLENGE, 16);
-  const { rp, user, pubKeyCredParams, authenticatorSelection } = publicKey;
-  if (!challenge || !isRecord(rp) || !isRecord(user) || !Array.isArray(pubKeyCredParams)) return null;
-  if (rp.id !== undefined && typeof rp.id !== 'string') return null;
-  const userId = b64(user.id, MAX_USER_HANDLE);
-  if (!userId || typeof user.name !== 'string' || user.name.length > MAX_NAME) return null;
-  if (pubKeyCredParams.length > MAX_PARAMS) return null;
-  const params: Array<{ type: string; alg: number }> = [];
-  for (const param of pubKeyCredParams) {
+/** `{ [key]: value }` when the value is there, `{}` otherwise: for spreading optional fields. */
+function present<K extends string, V>(key: K, value: V | undefined): Partial<Record<K, V>> {
+  return value === undefined ? {} : ({ [key]: value } as Record<K, V>);
+}
+
+function readParams(value: unknown): CreateRequestJson['pubKeyCredParams'] | null {
+  if (!Array.isArray(value) || value.length > MAX_PARAMS) return null;
+  const params: CreateRequestJson['pubKeyCredParams'] = [];
+  for (const param of value) {
     if (!isRecord(param) || typeof param.type !== 'string' || !Number.isInteger(param.alg)) return null;
     params.push({ type: param.type.slice(0, 32), alg: param.alg as number });
   }
+  return params;
+}
+
+function readRp(rp: unknown): CreateRequestJson['rp'] | null {
+  if (!isRecord(rp) || (rp.id !== undefined && typeof rp.id !== 'string')) return null;
+  return {
+    ...present('id', typeof rp.id === 'string' ? rp.id : undefined),
+    ...present('name', text(rp.name, MAX_NAME)),
+  };
+}
+
+function readUser(user: unknown): CreateRequestJson['user'] | null {
+  if (!isRecord(user)) return null;
+  const id = b64(user.id, MAX_USER_HANDLE);
+  if (!id || typeof user.name !== 'string' || user.name.length > MAX_NAME) return null;
+  return { id, name: user.name, ...present('displayName', text(user.displayName, MAX_NAME)) };
+}
+
+function readSelection(value: unknown): Pick<CreateRequestJson, 'authenticatorSelection'> {
+  if (!isRecord(value)) return {};
+  return {
+    authenticatorSelection: {
+      ...present('authenticatorAttachment', word(value.authenticatorAttachment)),
+      ...present('residentKey', word(value.residentKey)),
+      ...present('requireResidentKey', typeof value.requireResidentKey === 'boolean' ? value.requireResidentKey : undefined),
+      ...present('userVerification', word(value.userVerification)),
+    },
+  };
+}
+
+function readCreate(publicKey: Record<string, unknown>): CreateRequestJson | null {
+  const challenge = b64(publicKey.challenge, MAX_CHALLENGE, 16);
+  const rp = readRp(publicKey.rp);
+  const user = readUser(publicKey.user);
+  const pubKeyCredParams = readParams(publicKey.pubKeyCredParams);
   const excludeCredentials = credentialRefs(publicKey.excludeCredentials);
-  if (excludeCredentials === null) return null;
-  const selection = isRecord(authenticatorSelection) ? authenticatorSelection : undefined;
+  if (!challenge || !rp || !user || !pubKeyCredParams || excludeCredentials === null) return null;
   return {
     challenge,
-    rp: {
-      ...(typeof rp.id === 'string' ? { id: rp.id } : {}),
-      ...(text(rp.name, MAX_NAME) !== undefined ? { name: text(rp.name, MAX_NAME) } : {}),
-    },
-    user: {
-      id: userId,
-      name: user.name,
-      ...(text(user.displayName, MAX_NAME) !== undefined ? { displayName: text(user.displayName, MAX_NAME) } : {}),
-    },
-    pubKeyCredParams: params,
-    ...(excludeCredentials ? { excludeCredentials } : {}),
-    ...(selection
-      ? {
-          authenticatorSelection: {
-            ...(word(selection.authenticatorAttachment) ? { authenticatorAttachment: word(selection.authenticatorAttachment) } : {}),
-            ...(word(selection.residentKey) ? { residentKey: word(selection.residentKey) } : {}),
-            ...(typeof selection.requireResidentKey === 'boolean' ? { requireResidentKey: selection.requireResidentKey } : {}),
-            ...(word(selection.userVerification) ? { userVerification: word(selection.userVerification) } : {}),
-          },
-        }
-      : {}),
-    ...(word(publicKey.attestation) ? { attestation: word(publicKey.attestation) } : {}),
+    rp,
+    user,
+    pubKeyCredParams,
+    ...present('excludeCredentials', excludeCredentials),
+    ...readSelection(publicKey.authenticatorSelection),
+    ...present('attestation', word(publicKey.attestation)),
   };
 }
 

@@ -37,6 +37,21 @@ export interface SenderLike {
 
 const PAGES = new Set(['/popup.html', '/settings.html']);
 
+/** The extension pages framed into a web page, by path. */
+const FRAMED: Record<string, 'menu' | 'prompt' | 'passkey'> = {
+  '/menu.html': 'menu',
+  '/prompt.html': 'prompt',
+  '/passkey.html': 'passkey',
+};
+
+/** An extension page's sender: the popup or settings, or a framed page in a tab. */
+function extensionPage(pathname: string, tabId: number | undefined): SenderKind | null {
+  if (PAGES.has(pathname)) return { kind: 'page' };
+  const kind = Object.hasOwn(FRAMED, pathname) ? FRAMED[pathname] : undefined;
+  if (!kind || tabId === undefined || tabId < 0) return null;
+  return { kind, tabId };
+}
+
 export function senderKind(sender: SenderLike, extensionId: string): SenderKind | null {
   if (sender.id !== extensionId || !sender.url) return null;
 
@@ -51,13 +66,7 @@ export function senderKind(sender: SenderLike, extensionId: string): SenderKind 
     // `use_dynamic_url` serves framed pages from a per-session host, so the
     // path, not the host, says which page this is. Only this extension's
     // pages can carry its id (checked above).
-    if (PAGES.has(url.pathname)) return { kind: 'page' };
-    const tabId = sender.tab?.id;
-    if (tabId === undefined || tabId < 0) return null;
-    if (url.pathname === '/menu.html') return { kind: 'menu', tabId };
-    if (url.pathname === '/prompt.html') return { kind: 'prompt', tabId };
-    if (url.pathname === '/passkey.html') return { kind: 'passkey', tabId };
-    return null;
+    return extensionPage(url.pathname, sender.tab?.id);
   }
 
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;

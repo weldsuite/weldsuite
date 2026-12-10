@@ -46,6 +46,7 @@ import {
   readPasskeyRequest,
   rpVerdict,
   userVerificationOf,
+  type PasskeyRequestJson,
 } from '../lib/webauthn';
 import type { MemoryStore } from './save-queue';
 import type { SenderKind } from './senders';
@@ -105,6 +106,13 @@ export interface PasskeyBrokerDeps {
 /** Editors and managers may save to a vault. */
 const canEdit = (vault: { role: string | null }) => vault.role === 'editor' || vault.role === 'manager';
 
+const NATIVE: PasskeyStart = { action: 'native' };
+
+/** What every registration carries, before its ceremony's own fields. */
+type RegistrationBase = Omit<PasskeyRegistration, 'ceremony' | 'conditional' | 'allowCredentialIds' | 'create'>;
+type GetPasskeyRequest = Extract<PasskeyRequestJson, { kind: 'get' }>;
+type CreatePasskeyRequest = Extract<PasskeyRequestJson, { kind: 'create' }>;
+
 const isReverification = (error: unknown) => isApiError(error) && error.code === 'REVERIFICATION_REQUIRED';
 const isExists = (error: unknown) => isApiError(error) && error.status === 409;
 
@@ -121,22 +129,21 @@ export class PasskeyBroker {
 
   /** The page asked for a passkey: WeldPass's dialog, its inline menu, or the browser's own flow. */
   async start(sender: Content, requestId: unknown, raw: unknown): Promise<PasskeyStart> {
-    const native: PasskeyStart = { action: 'native' };
     // Top-level documents only. A framed request needs `crossOrigin: true` and
     // the top origin in clientDataJSON, and the worker can't vouch for the top
     // origin a frame reports, so the browser answers those itself.
-    if (sender.frameId !== 0 || !isRequestId(requestId)) return native;
+    if (sender.frameId !== 0 || !isRequestId(requestId)) return NATIVE;
     const request = readPasskeyRequest(raw);
-    if (!request || (request.kind === 'get' && request.mediation === 'silent')) return native;
+    if (!request || (request.kind === 'get' && request.mediation === 'silent')) return NATIVE;
     const verdict = rpVerdict(sender.url, request.kind === 'get' ? request.publicKey.rpId : request.publicKey.rp.id);
-    if (!verdict.ok) return native;
+    if (!verdict.ok) return NATIVE;
 
     const settings = await this.deps.settings();
-    if (!settings.passkeys || !(await this.deps.ready())) return native;
+    if (!settings.passkeys || !(await this.deps.ready())) return NATIVE;
     // A newer request from the same document replaces any older one.
     await this.dropFor(sender);
 
-    const base = {
+    const base: RegistrationBase = {
       tabId: sender.tabId,
       frameId: sender.frameId,
       ...(sender.documentId ? { documentId: sender.documentId } : {}),
@@ -149,25 +156,31 @@ export class PasskeyBroker {
       at: this.deps.now(),
     };
 
-    if (request.kind === 'get') {
-      const conditional = request.mediation === 'conditional';
-      // The autofill flow shows in WeldPass's inline menu: not where it never shows.
-      if (conditional && (!settings.inlineMenus || isListed(verdict.host, settings.neverMenuHosts))) return native;
-      const registration: PasskeyRegistration = {
-        ...base,
-        ceremony: 'get',
-        conditional,
-        allowCredentialIds: request.publicKey.allowCredentials?.map((ref) => ref.id) ?? [],
-      };
-      if ((await this.offered(registration)).length === 0) return native;
-      const nonce = await this.register(registration);
-      return conditional ? { action: 'menu', nonce } : { action: 'frame', nonce, mode: 'pick' };
-    }
+    return request.kind === 'get' ? this.startGet(base, request, settings) : this.startCreate(base, request);
+  }
 
-    if (createUnsupported(request.publicKey)) return native;
+  /** A sign-in: the dialog for a button, the inline menu for the autofill flow. */
+  private async startGet(base: RegistrationBase, request: GetPasskeyRequest, settings: Settings): Promise<PasskeyStart> {
+    const conditional = request.mediation === 'conditional';
+    // The autofill flow shows in WeldPass's inline menu: not where it never shows.
+    if (conditional && (!settings.inlineMenus || isListed(base.host, settings.neverMenuHosts))) return NATIVE;
+    const registration: PasskeyRegistration = {
+      ...base,
+      ceremony: 'get',
+      conditional,
+      allowCredentialIds: request.publicKey.allowCredentials?.map((ref) => ref.id) ?? [],
+    };
+    if ((await this.offered(registration)).length === 0) return NATIVE;
+    const nonce = await this.register(registration);
+    return conditional ? { action: 'menu', nonce } : { action: 'frame', nonce, mode: 'pick' };
+  }
+
+  /** A new passkey: the dialog to save it, when WeldPass can make it and the person can edit a vault. */
+  private async startCreate(base: RegistrationBase, request: CreatePasskeyRequest): Promise<PasskeyStart> {
+    if (createUnsupported(request.publicKey)) return NATIVE;
     const api = await this.deps.api();
     const vaults = (await api.listVaults()).data.filter(canEdit);
-    if (vaults.length === 0) return native;
+    if (vaults.length === 0) return NATIVE;
     const { rp, user, excludeCredentials } = request.publicKey;
     const nonce = await this.register({
       ...base,
