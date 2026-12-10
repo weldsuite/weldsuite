@@ -435,6 +435,7 @@ mod tests {
     /// they are checked for the ones whose catalog is not exported yet (see `experimental` in
     /// `localeConfig`) as well, and `Locale` is built directly.
     #[test]
+    #[allow(clippy::too_many_lines)] // one CLDR table, a row per language
     fn plural_categories_follow_cldr() {
         const COUNTS: [i64; 24] = [
             0, 1, 2, 3, 4, 5, 7, 10, 11, 12, 14, 19, 20, 21, 22, 25, 100, 101, 102, 103, 111, 112,
