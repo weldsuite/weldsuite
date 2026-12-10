@@ -9,9 +9,10 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { getDefaultStore } from 'jotai';
 import { ApiError } from '@weldsuite/api-client';
 
+const ui = vi.hoisted(() => ({ locale: 'en' }));
 vi.mock('@/lib/i18n', async () => {
   const { en: english } = await import('@weldsuite/i18n/locales/en');
-  return { getTranslations: (ns: keyof typeof english) => english[ns], getLocale: () => 'en' };
+  return { getTranslations: (ns: keyof typeof english) => english[ns], getLocale: () => ui.locale };
 });
 
 const gate = vi.hoisted(() => ({ available: true }));
@@ -73,6 +74,7 @@ const line = (id: string, speaker: 'caller' | 'agent', text: string, translation
 });
 
 beforeEach(() => {
+  ui.locale = 'en';
   gate.available = true;
   api.state = null;
   for (const m of [api.start, api.update, api.stop]) {
@@ -112,6 +114,19 @@ describe('DeskCallTranslation', () => {
       expect.anything(),
     );
     expect(screen.queryByTestId('call-translation-dialog')).toBeNull();
+  });
+
+  it.each([
+    ['de', 'de'],
+    ['pl', 'pl'],
+    ['no', 'nb'],
+    ['hr', 'en'],
+  ])('defaults "your language" to the %s UI language as %s', (locale, agentLanguage) => {
+    ui.locale = locale;
+    render(<DeskCallTranslation callId={CALL} />);
+    fireEvent.click(screen.getByTestId('call-translate-button'));
+    fireEvent.click(screen.getByTestId('call-translation-submit'));
+    expect(api.start.mutate).toHaveBeenCalledWith(expect.objectContaining({ agentLanguage }), expect.anything());
   });
 
   it('shows no-credits and AI-unavailable as inline banners', () => {

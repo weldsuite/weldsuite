@@ -22,11 +22,13 @@ vi.mock('@/components/object-panel', () => ({
   useObjectPanel: () => ({ open: env.open }),
   useObjectPanelUrlSync: vi.fn(),
 }));
+const books = vi.hoisted(() => ({ entityLocale: undefined as string | undefined }));
 vi.mock('@/lib/weldbooks/use-weldbooks-format', () => ({
   useWeldbooksFormat: () => ({
     formatMoney: (value: string | number | null | undefined) => `€${Number(value ?? 0).toFixed(2)}`,
     formatNumber: (value: string | number | null | undefined) => String(Number(value ?? 0)),
     formatDate: (value: string | null | undefined) => `d:${value ?? ''}`,
+    entity: { id: 'ent_1', baseCurrency: 'EUR', locale: books.entityLocale },
   }),
 }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
@@ -103,6 +105,7 @@ beforeEach(() => {
   for (const fn of Object.values(api)) fn.mockReset();
   env.open.mockReset();
   env.search = {};
+  books.entityLocale = undefined;
   toast.success.mockReset();
   toast.error.mockReset();
   setRuntimeConfig(RUST);
@@ -187,6 +190,14 @@ describe('Unbilled time: the preview of the invoice lines', () => {
     expect(within(section).getAllByText('€1187.50').length).toBeGreaterThan(0);
     expect(within(section).getByText(copy.vatNote)).toBeInTheDocument();
     expect(within(section).getByText('12.5 h')).toBeInTheDocument();
+  });
+
+  it('writes the lines in the entity’s language, as the server does, whatever the interface language', async () => {
+    books.entityLocale = 'de-DE';
+    serve();
+    renderWithProviders(<UnbilledTimePage />);
+    const section = await screen.findByRole('region', { name: copy.previewTitle });
+    expect(within(section).getByText('Renovatie kantoor · 24–26 Nov. · 12,5 h')).toBeInTheDocument();
   });
 
   it('follows the ticks: an unticked hour leaves the lines and the totals', async () => {

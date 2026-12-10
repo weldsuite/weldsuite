@@ -3,7 +3,7 @@ import { useAtom } from 'jotai';
 import { Languages } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
-import { callTranslationTtsLocale } from '@weldsuite/core-api-client/schemas/desk-call-translation';
+import { callTranslationLanguage, callTranslationTtsLocale } from '@weldsuite/core-api-client/schemas/desk-call-translation';
 import { getLocale, getTranslations } from '@/lib/i18n';
 import { useDeskTranslationAvailable } from '@/app/welddesk/inbox/translation/translation-state';
 import {
@@ -18,12 +18,12 @@ import { CallCaptionsPanel, CallTranslationStoppedBanner } from './call-captions
 import { CallTranslationDialog, DETECT, toRequest, type CallTranslationChoice } from './call-translation-dialog';
 import { cleared, deskCallTranslationAtom } from './call-translation-state';
 
-const OFFERED_UI_LANGUAGES = new Set(['en', 'nl', 'es', 'fr']);
-
-/** The agent's UI language as the default for "your language". */
+/**
+ * The agent's UI language as the default for "your language" when the call
+ * translation offers it (`de`, `no` as `nb`), else English (`hr`, `ga`).
+ */
 function defaultAgentLanguage(): string {
-  const ui = getLocale().split('-')[0]!.toLowerCase();
-  return OFFERED_UI_LANGUAGES.has(ui) ? ui : 'en';
+  return callTranslationLanguage(getLocale())?.code ?? 'en';
 }
 
 /**

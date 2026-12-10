@@ -9068,6 +9068,7 @@ dependencies = [
  "weldsuite-db",
  "weldsuite-events",
  "weldsuite-flow-domain",
+ "weldsuite-i18n",
  "weldsuite-kit",
  "weldsuite-permissions",
  "weldsuite-ports",

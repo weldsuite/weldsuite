@@ -58,7 +58,6 @@ export function BoardAiIsland({ controller: c, boardId }: { controller: BoardCon
   const [make, setMake] = useState<MakeAction>('mindmap');
   const island = useRef<AgentIslandHandle>(null);
   const selected = c.selected.filter((el) => el.type !== 'connector' && el.type !== 'comment');
-  const locale = (['en', 'nl', 'es', 'fr'] as const).find((l) => l === language);
 
   const run = useMutation({
     mutationFn: async (input: BoardAiInput): Promise<BoardAiResult> => (await appApi.boards.ai(boardId, input)).data,
@@ -83,7 +82,8 @@ export function BoardAiIsland({ controller: c, boardId }: { controller: BoardCon
         action,
         ...(prompt ? { prompt } : {}),
         ...(MAKE.includes(action as MakeAction) ? { at: c.center() } : { elementIds: selected.map((el) => el.id).slice(0, 500) }),
-        ...(locale ? { locale } : {}),
+        // The AI writes in every UI language (`BOARD_AI_LOCALES`).
+        locale: language,
       })
       .then(
         () => true,

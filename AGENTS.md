@@ -331,9 +331,11 @@ is stale. The catalogs only the backend reads (`api-modules.json`,
   `packages/core/i18n/src/locales/<locale>/*.ts` (TypeScript modules, not
   JSON). The other thirty-six languages (de, pl, uk, ...) are translation
   memories, `packages/core/i18n/src/catalogs/<locale>.ts`, keyed by a hash of
-  the English text: you add nothing there. The pickers offer the ones whose
-  memory is complete (`experimental: false` in `localeConfig`: de, it, cs, da,
-  sv, tr, ru, uk so far); the others are registered but hidden. A string with no
+  the English text: you add nothing there. The pickers offer all forty
+  (`experimental: false` in `localeConfig`; the flag hides a language added
+  later until its memory is complete). Code that takes a language takes all
+  forty, not the hand-kept four (`resolveLanguage`, `languages` in
+  `@weldsuite/i18n/locales`; `weldsuite_i18n::Locale` in Rust). A string with no
   entry reads in English until `pnpm i18n:translate` translates it (see the
   i18n README, "Translation memories"). The hand-kept requirement includes
   system emails (`emails.ts`, written in English for the memory languages),

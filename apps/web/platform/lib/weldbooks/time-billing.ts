@@ -9,6 +9,7 @@
  * decimals, so a line's quantity can differ from the invoice's in the fourth
  * decimal. The description, the grouping and the rates are the same.
  */
+import { localeConfig, resolveLanguage, type Language } from '@weldsuite/i18n/locales';
 import type { TimeGrouping, UnbilledCustomer, UnbilledEntry } from '@/lib/api/domains/weldbooks-time-billing';
 
 /** An entry with the project it belongs to, as the grouping needs it. */
@@ -30,17 +31,59 @@ export interface PreviewLine {
   entryIds: string[];
 }
 
-/** The languages the server writes line texts in (`rust/catalogs/i18n`). */
-const LINE_LOCALES = ['en', 'nl', 'es', 'fr'] as const;
-export type LineLocale = (typeof LINE_LOCALES)[number];
+/** A language the server writes line texts in: any of the forty (`rust/catalogs/i18n`). */
+export type LineLocale = Language;
 
-/** The catalog's short month names (`format.month.short` in `server-format.ts`). */
-const MONTHS: Readonly<Record<LineLocale, readonly string[]>> = {
+/**
+ * Short month names that don't come from `Intl`: the hand-kept catalogs'
+ * (`format.month.short` in `server-format.ts`) and Latin's, which `Intl` has
+ * no data for (the translation memory's, `NAMES_FROM_MEMORY` in
+ * `scripts/rust-i18n.ts`).
+ */
+const CATALOG_MONTHS: Partial<Record<LineLocale, readonly string[]>> = {
   en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
   nl: ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'],
   es: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'],
   fr: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
+  la: ['Ian', 'Feb', 'Mar', 'Apr', 'Mai', 'Iun', 'Iul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
 };
+
+/** What `Intl` calls the month in `options`, or '' (`namePart` in `scripts/rust-i18n.ts`). */
+function intlMonthPart(intl: string, options: Intl.DateTimeFormatOptions, date: Date): string {
+  const parts = new Intl.DateTimeFormat(intl, { ...options, timeZone: 'UTC' }).formatToParts(date);
+  return parts.find((part) => part.type === 'month')?.value ?? '';
+}
+
+/**
+ * A short month name as the server's catalog has it for a language written
+ * from `Intl` (`monthName` in `scripts/rust-i18n.ts`): the name a date with a
+ * day writes, or the bare name where that is a number (Bulgarian, Finnish).
+ */
+function intlMonth(intl: string, month: number): string {
+  const date = new Date(Date.UTC(2026, month - 1, 15));
+  let name = intlMonthPart(intl, { day: 'numeric', month: 'short' }, date);
+  if (/^\d+$/.test(name)) name = intlMonthPart(intl, { month: 'short' }, date) || name;
+  if (/^\d+$/.test(name)) name = intlMonthPart(intl, { month: 'long' }, date) || name;
+  return name;
+}
+
+const monthsCache = new Map<LineLocale, readonly string[]>();
+
+/** The twelve short month names the server writes in `locale` (`format.month.short.<n>`). */
+export function monthNames(locale: LineLocale): readonly string[] {
+  const known = CATALOG_MONTHS[locale] ?? monthsCache.get(locale);
+  if (known) return known;
+  const intl = localeConfig[locale].intlLocale;
+  const names = Array.from({ length: 12 }, (_, index) => intlMonth(intl, index + 1));
+  monthsCache.set(locale, names);
+  return names;
+}
+
+/** The decimal separator the server writes in `locale` (`format.number.decimal`, from `Intl`). */
+export function decimalSeparator(locale: LineLocale): string {
+  const parts = new Intl.NumberFormat(localeConfig[locale].intlLocale).formatToParts(1234567.5);
+  return parts.find((part) => part.type === 'decimal')?.value ?? '.';
+}
 
 interface Ymd {
   year: number;
@@ -57,7 +100,7 @@ function parseDate(value: string): Ymd {
 export function dateRange(first: string, last: string, locale: LineLocale): string {
   const a = parseDate(first);
   const b = parseDate(last);
-  const names = MONTHS[locale];
+  const names = monthNames(locale);
   const day = (d: Ymd) => `${d.day} ${names[d.month - 1]}`;
   if (first.slice(0, 10) === last.slice(0, 10)) return day(a);
   if (a.year !== b.year) return `${day(a)} ${a.year} – ${day(b)} ${b.year}`;
@@ -71,10 +114,9 @@ function trimmed(value: number, digits: number): string {
   return String(Math.round(value * factor) / factor);
 }
 
-/** Hours as the description shows them: two decimals at most, a decimal comma except in English. */
+/** Hours as the description shows them: two decimals at most, with the language's decimal separator. */
 export function hoursText(hours: number, locale: LineLocale): string {
-  const text = trimmed(hours, 2);
-  return locale === 'en' ? text : text.replace('.', ',');
+  return trimmed(hours, 2).replace('.', decimalSeparator(locale));
 }
 
 /** The entries of every project of one customer row, with their project. */
@@ -184,7 +226,10 @@ export function hasUnratedEntries(entries: readonly TimedEntry[]): boolean {
   return entries.some((entry) => entry.rateSource === 'none');
 }
 
-/** The locale the line texts are written in (the server writes the entity's language, or English). */
-export function lineLocale(language: string | undefined): LineLocale {
-  return LINE_LOCALES.find((locale) => locale === language) ?? 'en';
+/**
+ * The language the line texts are written in: the entity's (`nl-NL` is `nl`,
+ * `nb` is `no`), else English, as the server's `locale_of` reads it.
+ */
+export function lineLocale(entityLocale: string | null | undefined): LineLocale {
+  return resolveLanguage(entityLocale, { stableOnly: true }) ?? 'en';
 }

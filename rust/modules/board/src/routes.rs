@@ -25,6 +25,7 @@ use weldsuite_core_domain::files::{
 };
 use weldsuite_flow_domain::access::{ProjectAccess, member_project_ids, resolve_project_access};
 use weldsuite_flow_domain::tasks::{CreateError, create_task};
+use weldsuite_i18n::Locale;
 use weldsuite_kit::validation::{Field, Issues, Number, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, List, NoContent, Pagination, generate_id};
 use weldsuite_ports::collab::value_bytes;
@@ -1007,13 +1008,10 @@ fn ai_input(issues: &mut Issues, body: &Map<String, Value>) -> (String, Value) {
     if let Some(at) = at {
         input.insert("at".into(), at);
     }
+    // `BOARD_AI_LOCALES`: every language WeldSuite offers.
+    let locales: Vec<&str> = Locale::all().into_iter().map(Locale::as_str).collect();
     if let Some(locale) = issues
-        .choice(
-            body,
-            "locale",
-            Presence::Optional,
-            &["en", "nl", "es", "fr"],
-        )
+        .choice(body, "locale", Presence::Optional, &locales)
         .into_option()
     {
         input.insert("locale".into(), json!(locale));
@@ -1455,4 +1453,31 @@ pub(crate) async fn thumbnail(
         }
         .await,
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+    use weldsuite_kit::validation::Issues;
+
+    use super::ai_input;
+
+    /// `ai_input` of `body`: the input and whether it read cleanly.
+    fn read(body: &serde_json::Value) -> (serde_json::Value, bool) {
+        let mut issues = Issues::default();
+        let (_, input) = ai_input(&mut issues, body.as_object().expect("an object"));
+        (input, issues.is_empty())
+    }
+
+    #[test]
+    fn ai_writes_in_every_offered_language() {
+        for locale in ["en", "de", "pl", "no", "cnr", "uk"] {
+            let (input, clean) = read(&json!({ "action": "stickies", "locale": locale }));
+            assert!(clean, "{locale} is refused");
+            assert_eq!(input["locale"], locale);
+        }
+        let (input, clean) = read(&json!({ "action": "stickies", "locale": "xx" }));
+        assert!(!clean);
+        assert!(input.get("locale").is_none());
+    }
 }

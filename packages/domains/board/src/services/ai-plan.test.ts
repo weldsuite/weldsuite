@@ -71,6 +71,16 @@ describe('boardAiAsk', () => {
     expect(stickies.system).toContain('Write every text in English');
   });
 
+  it.each([
+    ['de', 'German'],
+    ['pt', 'Brazilian Portuguese'],
+    ['no', 'Norwegian Bokmål'],
+    ['sr', 'Serbian (Cyrillic script)'],
+  ] as const)('writes in every WeldSuite language: %s is %s', (locale, name) => {
+    const ask = boardAiAsk(workshop(), input('stickies', { prompt: 'Retro', locale }));
+    expect(ask.system).toContain(`Write every text in ${name},`);
+  });
+
   it('numbers the notes to cluster, frames opened up, and marks the board text as data', () => {
     const ask = boardAiAsk(workshop(), input('cluster', { elementIds: ['frame', 'n_loose', 'n_loose', 'card', 'shape', 'text'] }));
     expect(ask).toMatchObject({ task: 'classify', schemaName: 'themes' });

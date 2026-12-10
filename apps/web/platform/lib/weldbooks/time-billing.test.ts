@@ -1,15 +1,29 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { stableLanguages } from '@weldsuite/i18n/locales';
 import type { UnbilledCustomer, UnbilledEntry } from '@/lib/api/domains/weldbooks-time-billing';
 import {
   dateRange,
+  decimalSeparator,
   entriesOf,
   groupTimeLines,
   hasUnratedEntries,
   hoursText,
   lineLocale,
+  monthNames,
   previewTotals,
   type TimedEntry,
 } from './time-billing';
+
+const SERVER_CATALOGS = join(__dirname, '..', '..', '..', '..', '..', 'rust', 'catalogs', 'i18n');
+
+/** The server's strings of a language (`pnpm rust:i18n`); English where a key is missing. */
+function serverStrings(locale: string): Record<string, string> {
+  const read = (l: string) =>
+    JSON.parse(readFileSync(join(SERVER_CATALOGS, `strings.${l}.json`), 'utf8')) as Record<string, string>;
+  return { ...read('en'), ...read(locale) };
+}
 
 /**
  * The same four entries as the server's own `group_lines` tests in
@@ -107,15 +121,29 @@ describe('date ranges', () => {
     expect(dateRange('2026-01-28', '2026-02-02', 'es')).toBe('28 ene – 2 feb');
     expect(dateRange('2026-07-28', '2026-08-02', 'fr')).toBe('28 juil. – 2 août');
   });
+
+  it('reads in the memory languages too', () => {
+    expect(dateRange('2026-11-24', '2026-11-26', 'de')).toBe('24–26 Nov.');
+    expect(dateRange('2026-02-28', '2026-03-02', 'pl')).toBe('28 lut – 2 mar');
+    expect(dateRange('2026-01-05', '2026-01-05', 'la')).toBe('5 Ian');
+  });
+
+  it.each(stableLanguages)('names the months as the server does in %s', (locale) => {
+    const server = serverStrings(locale);
+    expect(monthNames(locale)).toEqual(Array.from({ length: 12 }, (_, i) => server[`format.month.short.${i + 1}`]));
+    expect(decimalSeparator(locale)).toBe(server['format.number.decimal']);
+  });
 });
 
 describe('small helpers', () => {
-  it('writes hours with two decimals at most, and a comma in Dutch', () => {
+  it('writes hours with two decimals at most, with the language’s decimal separator', () => {
     expect(hoursText(12.5, 'en')).toBe('12.5');
     expect(hoursText(1, 'en')).toBe('1');
     expect(hoursText(0.1167, 'nl')).toBe('0,12');
     expect(hoursText(12.5, 'es')).toBe('12,5');
     expect(hoursText(12.5, 'fr')).toBe('12,5');
+    expect(hoursText(12.5, 'de')).toBe('12,5');
+    expect(hoursText(12.5, 'ga')).toBe('12.5');
   });
 
   it('flattens a customer row into entries that know their project', () => {
@@ -140,12 +168,18 @@ describe('small helpers', () => {
     expect(hasUnratedEntries([...sample(), entry('n', 'x', 'ann', '2026-11-27', '1', '0.00', { rateSource: 'none' })])).toBe(true);
   });
 
-  it('writes the lines in the interface language when the server writes it, and in English otherwise', () => {
+  it('writes the lines in the entity’s language, as the server reads it, and in English without one', () => {
     expect(lineLocale('nl')).toBe('nl');
+    expect(lineLocale('nl-NL')).toBe('nl');
     expect(lineLocale('es')).toBe('es');
-    expect(lineLocale('fr')).toBe('fr');
+    expect(lineLocale('fr_BE')).toBe('fr');
     expect(lineLocale('en')).toBe('en');
-    expect(lineLocale('de')).toBe('en');
+    expect(lineLocale('de-DE')).toBe('de');
+    expect(lineLocale('pt-BR')).toBe('pt');
+    expect(lineLocale('nb-NO')).toBe('no');
+    expect(lineLocale('ja-JP')).toBe('en');
+    expect(lineLocale('')).toBe('en');
+    expect(lineLocale(null)).toBe('en');
     expect(lineLocale(undefined)).toBe('en');
   });
 });
