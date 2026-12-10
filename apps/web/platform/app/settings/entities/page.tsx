@@ -13,7 +13,6 @@ import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useInstalledApps } from '@/hooks/use-installed-apps';
-import { useHrPayrollFlag } from '@/hooks/queries/use-weldhr-payroll-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { emptyIcon } from '@/app/weldhr/components/page-kit';
 import { PayrollEmployersSection } from '@/app/weldhr/payroll/components/employers-section';
@@ -32,7 +31,6 @@ export default function EntitiesSettingsPage() {
   const { can, isOwner, isLoading: permissionsLoading } = usePermissions();
   const canSeeLegalEntities = can('legal_entities:read');
   const { data: apps, isLoading: appsLoading } = useInstalledApps();
-  const payrollFlag = useHrPayrollFlag();
   // Not strict, so the page also renders when mounted under another route.
   const search: { tab?: string } = useSearch({ strict: false });
   const navigate = useNavigate();
@@ -43,7 +41,7 @@ export default function EntitiesSettingsPage() {
   );
 
   const showAccounting = installed.has('weldbooks') && (isOwner || can('entities:read'));
-  const showEmployers = installed.has('weldhr') && payrollFlag.enabled && (isOwner || can('payroll:manage'));
+  const showEmployers = installed.has('weldhr') && (isOwner || can('payroll:manage'));
 
   const tabs: PageTab[] = [
     ...(showAccounting ? [{ id: 'accounting', label: ts.tabs.accounting, icon: Building2 }] : []),
@@ -58,7 +56,7 @@ export default function EntitiesSettingsPage() {
     navigate({ to: '/settings/entities', search: { tab } });
   }
 
-  const loading = permissionsLoading || appsLoading || payrollFlag.isLoading;
+  const loading = permissionsLoading || appsLoading;
 
   let content: React.ReactNode;
   if (loading) {

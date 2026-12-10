@@ -473,7 +473,7 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
           { title: t.navigation.moduleSidebar.weldhr.me.timeOff, href: MY_HR_PATHS.timeOff, icon: Palmtree, permission: 'employees:self' },
           { title: t.navigation.moduleSidebar.weldhr.me.expenses, href: MY_HR_PATHS.expenses, icon: Wallet, permission: 'employees:self' },
           { title: t.navigation.moduleSidebar.weldhr.me.schedule, href: MY_HR_PATHS.schedule, icon: CalendarRange, permission: 'employees:self' },
-          // Only with the weldhr-payroll flag and once the member is on payroll (see useWeldhrSidebarItems).
+          // Only once the member is on payroll (see useWeldhrSidebarItems).
           { title: t.navigation.moduleSidebar.weldhr.me.payroll, href: MY_HR_PATHS.payroll, icon: FileText, permission: 'employees:self' },
           { title: t.navigation.moduleSidebar.weldhr.me.tasks, href: MY_HR_PATHS.tasks, icon: SquareCheck, permission: 'employees:self' },
           { title: t.navigation.moduleSidebar.weldhr.me.reviews, href: MY_HR_PATHS.reviews, icon: Trophy, permission: 'employees:self' },
@@ -503,7 +503,6 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
         ],
       },
       {
-        // Hidden until the weldhr-payroll flag is on (see useWeldhrSidebarItems).
         group: t.navigation.moduleSidebar.weldhr.groups.payroll,
         items: [
           { title: t.navigation.moduleSidebar.weldhr.payroll, href: '/weldhr/payroll', icon: Banknote, permission: 'payroll:read' },

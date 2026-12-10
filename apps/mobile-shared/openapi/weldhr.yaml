@@ -442,7 +442,7 @@ paths:
   /api/weldhr/me/payslips:
     get:
       operationId: listMyPayslips
-      summary: The caller's final payslips, newest first. 404 while payroll is off for the workspace.
+      summary: The caller's final payslips, newest first. 404 on an older server that still has the weldhr-payroll flag, while it is off.
       responses:
         '200':
           description: The payslips.
@@ -455,7 +455,7 @@ paths:
   /api/weldhr/me/annual-statements:
     get:
       operationId: listMyAnnualStatements
-      summary: The years and employers the caller has an annual statement for. 404 while payroll is off.
+      summary: The years and employers the caller has an annual statement for. 404 on an older server, as listMyPayslips.
       responses:
         '200':
           description: The statements.

@@ -35,7 +35,6 @@ const { mutation } = vi.hoisted(() => ({
 }));
 
 vi.mock('@/hooks/queries/use-weldhr-payroll-queries', () => ({
-  useHrPayrollFlag: () => ({ enabled: true, isLoading: false }),
   useHrPayRun: () => ({ data: run, isLoading: false, error: null }),
   useApproveHrPayRun: mutation,
   useCalculateHrPayRun: mutation,

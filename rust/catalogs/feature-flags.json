@@ -19,10 +19,6 @@
     "default": false,
     "type": "boolean"
   },
-  "weldhr-payroll": {
-    "default": false,
-    "type": "boolean"
-  },
   "weldhr-payroll-digipoort": {
     "default": false,
     "type": "boolean"

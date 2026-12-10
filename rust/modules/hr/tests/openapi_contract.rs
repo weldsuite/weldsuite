@@ -18,7 +18,6 @@ use axum::Router;
 use serde_json::{Value, json};
 use time::{Duration, OffsetDateTime};
 use weldsuite_auth::AuthContext;
-use weldsuite_catalogs::flags::WELDHR_PAYROLL;
 use weldsuite_catalogs::permission_keys::{
     ABSENCES_READ, ANNOUNCEMENTS_CREATE, ATTENDANCE_READ, DECLARATIONS_APPROVE, DECLARATIONS_READ,
     EMPLOYEES_READ, EMPLOYEES_SELF, LEAVE_APPROVE, LEAVE_READ,
@@ -209,7 +208,7 @@ impl PermissionQueries for NoQueries {
 /// `user`. The permissions are the keys these routes check, so a route that
 /// starts asking for another fails here; the caller is the owner so every
 /// legal entity is in reach whatever other tests left in the shared tenant
-/// database. Payroll (`weldhr-payroll`) is on.
+/// database.
 fn app(db: PgPool, user: &'static str) -> Router {
     let state = HrState {
         events: EntityEventPublisher::new(None, TaskTracker::new()),
@@ -240,7 +239,7 @@ fn app(db: PgPool, user: &'static str) -> Router {
         ..ResolvedPermissions::default()
     };
     let flags = Flags::new(
-        Arc::new(StaticFlags::new().with(WELDHR_PAYROLL.key, json!(true))),
+        Arc::new(StaticFlags::new()),
         FlagContext {
             workspace_id: WORKSPACE.to_owned(),
             clerk_org_id: Some(ORG.to_owned()),

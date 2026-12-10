@@ -6,7 +6,6 @@ import WeldHrSettingsPage from './page';
 let tab: string | undefined;
 let canManage = true;
 let canPayroll = false;
-let payrollEnabled = false;
 const navigate = vi.fn();
 
 vi.mock('@tanstack/react-router', () => ({
@@ -19,10 +18,6 @@ vi.mock('@weldsuite/permissions/react', () => ({
     can: (permission: string) =>
       (canManage && permission === 'employees:manage') || (canPayroll && permission === 'payroll:manage'),
   }),
-}));
-
-vi.mock('@/hooks/queries/use-weldhr-payroll-queries', () => ({
-  useHrPayrollFlag: () => ({ enabled: payrollEnabled, isLoading: false }),
 }));
 
 vi.mock('./pay-schedules-tab', () => ({
@@ -47,7 +42,6 @@ describe('WeldHR settings page', () => {
     tab = undefined;
     canManage = true;
     canPayroll = false;
-    payrollEnabled = false;
     navigate.mockClear();
   });
 
@@ -95,9 +89,8 @@ describe('WeldHR settings page', () => {
     });
   });
 
-  it('adds the pay schedules with the payroll flag and payroll:manage', () => {
+  it('adds the pay schedules with payroll:manage', () => {
     canPayroll = true;
-    payrollEnabled = true;
     tab = 'pay-schedules';
     render(<WeldHrSettingsPage />);
 
@@ -105,8 +98,7 @@ describe('WeldHR settings page', () => {
     expect(screen.getByText('pay schedules panel')).toBeTruthy();
   });
 
-  it('leaves the pay schedules out while the payroll flag is off', () => {
-    canPayroll = true;
+  it('leaves the pay schedules out without payroll:manage', () => {
     tab = 'pay-schedules';
     render(<WeldHrSettingsPage />);
 
@@ -117,7 +109,6 @@ describe('WeldHR settings page', () => {
   it('shows only the pay schedules to a payroll manager without employees:manage', () => {
     canManage = false;
     canPayroll = true;
-    payrollEnabled = true;
     render(<WeldHrSettingsPage />);
 
     expect(screen.getAllByRole('tab')).toHaveLength(1);

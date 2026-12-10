@@ -16,11 +16,6 @@ export const weldhrPayroll = {
     employeeTab: 'Salaris',
     ready: 'Gereed',
 
-    notEnabled: {
-      title: 'Salarisverwerking staat nog niet aan',
-      description: 'Salarisverwerking wordt per werkruimte uitgerold. Vraag WeldSuite het voor jouw werkruimte aan te zetten.',
-    },
-
     common: {
       employer: 'Werkgever',
       employee: 'Medewerker',

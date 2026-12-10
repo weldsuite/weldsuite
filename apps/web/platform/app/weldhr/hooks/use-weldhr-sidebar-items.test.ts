@@ -3,6 +3,7 @@ import { en } from '@weldsuite/i18n/locales/en';
 import type { MenuGroupProps } from '@/components/app-sidebar-layout';
 import { menuPermissionAllows } from '@/components/layout/menu-permission';
 import { MODULE_CONFIGS } from '@/components/layout/module-sidebar-configs';
+import { MY_HR_GROUP_KEY } from '../access';
 import { adjustWeldhrMenu, type WeldhrMenuState } from './use-weldhr-sidebar-items';
 
 const MENU = MODULE_CONFIGS.weldhr!.getMenuItems(en);
@@ -13,11 +14,10 @@ const HR_MANAGER = [
   'declarations:read', 'absences:read', 'coaching:read', 'evaluations:read', 'payroll:read', 'payroll:manage',
 ];
 
-/** A member with `permissions`, linked to an employee, payroll flag off, nothing waiting. */
+/** A member with `permissions`, linked to an employee, not on payroll, nothing waiting. */
 function state(permissions: string[], overrides: Partial<WeldhrMenuState> = {}): WeldhrMenuState {
   return {
     hasEmployee: true,
-    payrollEnabled: false,
     myPayroll: false,
     collapsed: false,
     pathname: '/weldhr',
@@ -63,7 +63,7 @@ describe('WeldHR sidebar', () => {
 
   it('gives an HR manager My HR on top, collapsible, above the team view', () => {
     const groups = sidebar(HR_MANAGER);
-    expect(groupNames(groups)).toEqual(['My HR', 'Team', 'Time', 'Expenses']);
+    expect(groupNames(groups)).toEqual(['My HR', 'Team', 'Time', 'Expenses', 'Payroll']);
     expect(hrefs(groups[0])).toEqual(MY_HR_HREFS);
     expect(groups[0]!.onToggleCollapse).toBeTypeOf('function');
     expect(hrefs(groups[2])).toEqual(['/weldhr/attendance', '/weldhr/absenteeism', '/weldhr/leave']);
@@ -106,18 +106,23 @@ describe('WeldHR sidebar', () => {
     expect(hrefs(team)).toEqual(['/weldhr', '/weldhr/employees', '/weldhr/announcements']);
   });
 
-  it('hides the payroll team pages while the weldhr-payroll flag is off', () => {
-    expect(groupNames(sidebar(HR_MANAGER))).not.toContain('Payroll');
-    const payroll = sidebar(HR_MANAGER, { payrollEnabled: true }).find((group) => group.group === 'Payroll');
-    expect(hrefs(payroll)[0]).toBe('/weldhr/payroll');
+  it('shows the payroll team pages to whoever holds payroll:read', () => {
+    const payroll = sidebar(HR_MANAGER).find((group) => group.group === 'Payroll');
+    expect(hrefs(payroll)).toEqual(['/weldhr/payroll', '/weldhr/payroll/runs', '/weldhr/payroll/employees', '/weldhr/payroll/filings']);
+    expect(groupNames(sidebar(HR_MANAGER.filter((permission) => !permission.startsWith('payroll:'))))).not.toContain('Payroll');
   });
 
   it('adds My HR → Payroll, with what is still to do, only for a member on payroll', () => {
-    expect(hrefs(sidebar(EMPLOYEE, { payrollEnabled: true })[0])).not.toContain('/weldhr/me/payroll');
+    expect(hrefs(sidebar(EMPLOYEE)[0])).not.toContain('/weldhr/me/payroll');
 
-    const myHr = sidebar(EMPLOYEE, { payrollEnabled: true, myPayroll: true, counts: { tasks: 0, reviews: 0, payroll: 3, announcements: 0 } })[0]!;
+    const myHr = sidebar(EMPLOYEE, { myPayroll: true, counts: { tasks: 0, reviews: 0, payroll: 3, announcements: 0 } })[0]!;
     expect(hrefs(myHr)).toEqual([...MY_HR_HREFS.slice(0, 4), '/weldhr/me/payroll', ...MY_HR_HREFS.slice(4)]);
     expect(myHr.items.find((item) => item.href === '/weldhr/me/payroll')?.badge).toBe('3');
+  });
+
+  it('leaves a menu without My HR as it is', () => {
+    const teamOnly = MENU.filter((group) => group.groupKey !== MY_HR_GROUP_KEY);
+    expect(adjustWeldhrMenu(teamOnly, state(HR_MANAGER))).toBe(teamOnly);
   });
 
   it('shows nothing of My HR to someone without employees:self', () => {

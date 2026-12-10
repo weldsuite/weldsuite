@@ -6,7 +6,6 @@ import EntitiesSettingsPage from './page';
 let tab: string | undefined;
 let installed: string[] = [];
 let permissions: string[] = [];
-let payrollFlag = true;
 const navigate = vi.fn();
 
 vi.mock('@tanstack/react-router', () => ({
@@ -31,10 +30,6 @@ vi.mock('@/hooks/use-installed-apps', () => ({
   useInstalledApps: () => ({ data: installed.map((appCode) => ({ appCode, status: 'active' })), isLoading: false }),
 }));
 
-vi.mock('@/hooks/queries/use-weldhr-payroll-queries', () => ({
-  useHrPayrollFlag: () => ({ enabled: payrollFlag, isLoading: false }),
-}));
-
 vi.mock('./components/accounting-entities-tab', () => ({
   AccountingEntitiesTab: () => <div>accounting panel</div>,
 }));
@@ -47,7 +42,6 @@ describe('Settings → Entities page', () => {
     tab = undefined;
     installed = ['weldbooks', 'weldhr'];
     permissions = ['entities:read', 'payroll:manage'];
-    payrollFlag = true;
     navigate.mockClear();
   });
 
@@ -95,16 +89,11 @@ describe('Settings → Entities page', () => {
     expect(screen.queryByRole('tab')).toBeNull();
   });
 
-  it('leaves the employers out while payroll is off or without payroll:manage', () => {
-    payrollFlag = false;
-    const { unmount } = render(<EntitiesSettingsPage />);
-    expect(screen.queryByRole('tab')).toBeNull();
-    expect(screen.getByText('accounting panel')).toBeTruthy();
-    unmount();
-
-    payrollFlag = true;
+  it('leaves the employers out without payroll:manage', () => {
     permissions = ['entities:read'];
     render(<EntitiesSettingsPage />);
+    expect(screen.queryByRole('tab')).toBeNull();
+    expect(screen.getByText('accounting panel')).toBeTruthy();
     expect(screen.queryByText('employers panel')).toBeNull();
   });
 

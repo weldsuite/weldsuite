@@ -489,7 +489,6 @@ export const apiErrors: Record<string, string> = {
   'Payment method': 'Betaalmethode',
   'Payment not found': 'Betaling niet gevonden',
   'Payments are not available on this server': 'Betalingen zijn niet beschikbaar op deze server',
-  'Payroll': 'Salarisadministratie',
   'Pending member has no email address.': 'Lid in afwachting heeft geen e-mailadres.',
   'People data cannot be shared publicly: remove person, URL and element-text breakdowns': 'Persoonsgegevens kunnen niet openbaar worden gedeeld: verwijder de uitsplitsingen naar persoon, URL en elementtekst',
   'Person': 'Persoon',

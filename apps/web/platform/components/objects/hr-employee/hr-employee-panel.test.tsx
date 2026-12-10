@@ -39,7 +39,6 @@ vi.mock('@/hooks/queries/use-weldhr-queries', () => ({
   useHrDepartments: () => ({ data: departments }),
   useHrEmployees: () => ({ data: { data: colleagues } }),
 }));
-vi.mock('@/hooks/queries/use-weldhr-payroll-queries', () => ({ useHrPayrollFlag: () => ({ enabled: false }) }));
 // The tab bodies and dialogs that come from WeldHR have tests of their own.
 vi.mock('@/app/weldhr/components/employee-tabs/attendance-tab', () => ({ EmployeeAttendanceTab: () => null }));
 vi.mock('@/app/weldhr/components/employee-tabs/leave-tab', () => ({ EmployeeLeaveTab: () => null }));
