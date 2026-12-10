@@ -26,6 +26,9 @@
     <string name="weldchat_call_connecting">Verbinden…</string>
     <string name="weldchat_call_decline">Weigeren</string>
     <string name="weldchat_call_end_call">Gesprek beëindigen</string>
+    <string name="weldchat_call_full_screen_body">Sta meldingen op volledig scherm toe voor WeldChat, zodat inkomende gesprekken ook verschijnen als de app dicht is of je telefoon vergrendeld is.</string>
+    <string name="weldchat_call_full_screen_later">Niet nu</string>
+    <string name="weldchat_call_full_screen_title">Overgaan als WeldChat dicht is</string>
     <string name="weldchat_call_incoming_video">Inkomend videogesprek</string>
     <string name="weldchat_call_incoming_voice">Inkomend audiogesprek</string>
     <string name="weldchat_call_mute">Dempen</string>

@@ -26,6 +26,9 @@
     <string name="weldchat_call_connecting">Падключэнне…</string>
     <string name="weldchat_call_decline">Адхіліць</string>
     <string name="weldchat_call_end_call">Завяршыць выклік</string>
+    <string name="weldchat_call_full_screen_body">To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.</string>
+    <string name="weldchat_call_full_screen_later">Not now</string>
+    <string name="weldchat_call_full_screen_title">Ring when WeldChat is closed</string>
     <string name="weldchat_call_incoming_video">Уваходны відэавыклік</string>
     <string name="weldchat_call_incoming_voice">Уваходны галасавы выклік</string>
     <string name="weldchat_call_mute">Адключыць апавяшчэнні</string>

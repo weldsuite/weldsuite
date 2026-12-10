@@ -53,6 +53,12 @@ enum ChatStrings {
     static var callDecline: String { tr("call.decline") }
     /// End call
     static var callEndCall: String { tr("call.endCall") }
+    /// To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.
+    static var callFullScreenBody: String { tr("call.fullScreenBody") }
+    /// Not now
+    static var callFullScreenLater: String { tr("call.fullScreenLater") }
+    /// Ring when WeldChat is closed
+    static var callFullScreenTitle: String { tr("call.fullScreenTitle") }
     /// Incoming video call
     static var callIncomingVideo: String { tr("call.incomingVideo") }
     /// Incoming voice call

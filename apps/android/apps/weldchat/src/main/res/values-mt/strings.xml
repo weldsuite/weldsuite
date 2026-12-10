@@ -26,6 +26,9 @@
     <string name="weldchat_call_connecting">Qed jiġi konness…</string>
     <string name="weldchat_call_decline">Irrifjuta</string>
     <string name="weldchat_call_end_call">Itemm is-sejħa</string>
+    <string name="weldchat_call_full_screen_body">To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.</string>
+    <string name="weldchat_call_full_screen_later">Not now</string>
+    <string name="weldchat_call_full_screen_title">Ring when WeldChat is closed</string>
     <string name="weldchat_call_incoming_video">Sejħa tal-vidjo li dieħla</string>
     <string name="weldchat_call_incoming_voice">Sejħa tal-vuċi li dieħla</string>
     <string name="weldchat_call_mute">Ikkimda</string>

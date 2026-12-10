@@ -134,7 +134,10 @@
     "ongoingNotification": "Vocatio in progressu",
     "unjoinable": "Hic servitor servitium vocationum non habet cum quo vocationi iungaris.",
     "permissionTitle": "Aditus ad microphonum necessarius",
-    "permissionBody": "Permitte WeldChat microphono (et camera pro visu) in Optionibus uti ut vocationibus intersis."
+    "permissionBody": "Permitte WeldChat microphono (et camera pro visu) in Optionibus uti ut vocationibus intersis.",
+    "fullScreenTitle": "Ring when WeldChat is closed",
+    "fullScreenBody": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.",
+    "fullScreenLater": "Not now"
   },
   "channel": {
     "loadingTitle": "Onerans…",

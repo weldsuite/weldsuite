@@ -26,6 +26,9 @@
     <string name="weldchat_call_connecting">Povezivanje…</string>
     <string name="weldchat_call_decline">Odbij</string>
     <string name="weldchat_call_end_call">Završi poziv</string>
+    <string name="weldchat_call_full_screen_body">To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.</string>
+    <string name="weldchat_call_full_screen_later">Not now</string>
+    <string name="weldchat_call_full_screen_title">Ring when WeldChat is closed</string>
     <string name="weldchat_call_incoming_video">Dolazni video poziv</string>
     <string name="weldchat_call_incoming_voice">Dolazni glasovni poziv</string>
     <string name="weldchat_call_mute">Utišaj</string>

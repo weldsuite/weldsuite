@@ -138,7 +138,10 @@
     "ongoingNotification": "Chiamata in corso",
     "unjoinable": "Questo server non ha un servizio di chiamata a cui unirsi.",
     "permissionTitle": "Accesso al microfono necessario",
-    "permissionBody": "Consenti a WeldChat di usare il microfono (e la fotocamera per il video) nelle Impostazioni per partecipare alle chiamate."
+    "permissionBody": "Consenti a WeldChat di usare il microfono (e la fotocamera per il video) nelle Impostazioni per partecipare alle chiamate.",
+    "fullScreenTitle": "Ring when WeldChat is closed",
+    "fullScreenBody": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.",
+    "fullScreenLater": "Not now"
   },
   "channel": {
     "loadingTitle": "Caricamento…",

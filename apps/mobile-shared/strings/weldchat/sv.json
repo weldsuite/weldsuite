@@ -134,7 +134,10 @@
     "ongoingNotification": "Samtal pågår",
     "unjoinable": "Den här servern har ingen samtalstjänst att ansluta till samtalet med.",
     "permissionTitle": "Mikrofonåtkomst krävs",
-    "permissionBody": "Tillåt WeldChat att använda mikrofonen (och kameran för video) i Inställningar för att delta i samtal."
+    "permissionBody": "Tillåt WeldChat att använda mikrofonen (och kameran för video) i Inställningar för att delta i samtal.",
+    "fullScreenTitle": "Ring when WeldChat is closed",
+    "fullScreenBody": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.",
+    "fullScreenLater": "Not now"
   },
   "channel": {
     "loadingTitle": "Laddar…",

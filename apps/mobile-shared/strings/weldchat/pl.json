@@ -142,7 +142,10 @@
     "ongoingNotification": "Połączenie w toku",
     "unjoinable": "Ten serwer nie ma usługi połączeń, za pomocą której można dołączyć do połączenia.",
     "permissionTitle": "Wymagany dostęp do mikrofonu",
-    "permissionBody": "Zezwól WeldChat na używanie mikrofonu (i aparatu w przypadku wideo) w Ustawieniach, aby brać udział w połączeniach."
+    "permissionBody": "Zezwól WeldChat na używanie mikrofonu (i aparatu w przypadku wideo) w Ustawieniach, aby brać udział w połączeniach.",
+    "fullScreenTitle": "Ring when WeldChat is closed",
+    "fullScreenBody": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.",
+    "fullScreenLater": "Not now"
   },
   "channel": {
     "loadingTitle": "Ładowanie…",

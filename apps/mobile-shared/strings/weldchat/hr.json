@@ -138,7 +138,10 @@
     "ongoingNotification": "Poziv u tijeku",
     "unjoinable": "Ovaj poslužitelj nema uslugu poziva za pridruživanje pozivu.",
     "permissionTitle": "Potreban je pristup mikrofonu",
-    "permissionBody": "Dopustite WeldChatu korištenje mikrofona (i kamere za video) u Postavkama da biste sudjelovali u pozivima."
+    "permissionBody": "Dopustite WeldChatu korištenje mikrofona (i kamere za video) u Postavkama da biste sudjelovali u pozivima.",
+    "fullScreenTitle": "Ring when WeldChat is closed",
+    "fullScreenBody": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.",
+    "fullScreenLater": "Not now"
   },
   "channel": {
     "loadingTitle": "Učitavanje…",

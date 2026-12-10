@@ -134,7 +134,10 @@
     "ongoingNotification": "Повик во тек",
     "unjoinable": "Овој сервер нема услуга за повици за придружување на повикот.",
     "permissionTitle": "Потребен е пристап до микрофонот",
-    "permissionBody": "Дозволете му на WeldChat да го користи микрофонот (и камерата за видео) во Поставки за да учествувате во повици."
+    "permissionBody": "Дозволете му на WeldChat да го користи микрофонот (и камерата за видео) во Поставки за да учествувате во повици.",
+    "fullScreenTitle": "Ring when WeldChat is closed",
+    "fullScreenBody": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.",
+    "fullScreenLater": "Not now"
   },
   "channel": {
     "loadingTitle": "Се вчитува…",

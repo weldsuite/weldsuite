@@ -37,6 +37,7 @@ import com.weldsuite.weldchat.PushRoute
 import com.weldsuite.weldchat.calls.CallManager
 import com.weldsuite.weldchat.calls.CallOverlay
 import com.weldsuite.weldchat.calls.CallsScreen
+import com.weldsuite.weldchat.calls.FullScreenCallPermission
 import com.weldsuite.weldchat.ui.channel.ChannelInfoScreen
 import com.weldsuite.weldchat.ui.channel.ChannelScreen
 import com.weldsuite.weldchat.ui.channel.InvitePeopleScreen
@@ -76,6 +77,8 @@ fun WeldChatApp(
     calls: CallManager,
 ) {
     NotificationPermissionRequest()
+    // Without it a call rings with the screen off and is gone before anyone sees it.
+    if (env.isAvailable("chat-calls")) FullScreenCallPermission()
     val toaster = remember { Toaster() }
     val scope = rememberCoroutineScope()
     val notify: (String) -> Unit = { toaster.show(it, scope) }

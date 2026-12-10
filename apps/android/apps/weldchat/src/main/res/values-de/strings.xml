@@ -26,6 +26,9 @@
     <string name="weldchat_call_connecting">Wird verbunden…</string>
     <string name="weldchat_call_decline">Ablehnen</string>
     <string name="weldchat_call_end_call">Anruf beenden</string>
+    <string name="weldchat_call_full_screen_body">To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.</string>
+    <string name="weldchat_call_full_screen_later">Not now</string>
+    <string name="weldchat_call_full_screen_title">Ring when WeldChat is closed</string>
     <string name="weldchat_call_incoming_video">Eingehender Videoanruf</string>
     <string name="weldchat_call_incoming_voice">Eingehender Sprachanruf</string>
     <string name="weldchat_call_mute">Stummschalten</string>
