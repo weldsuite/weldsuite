@@ -29,7 +29,7 @@ pub(super) fn specs() -> Vec<ToolSpec> {
             name: "save_agent_setup",
             description: "Save purpose + routines + display name AFTER interviewing the user. \
                 Do not call this after only a preset click — you must have clarified routines first. \
-                Never claim you are active unless activate=true and the user asked for that. \
+                Saving puts a new (draft) agent to work: it goes live with its routines and triggers. A paused agent stays paused. \
                 Only pass triggers the user asked for (events that should start you by themselves); an agent that works when asked in chat has none.",
             required_permissions: &[],
             parameters: json!({
@@ -45,7 +45,7 @@ pub(super) fn specs() -> Vec<ToolSpec> {
                         "items": { "type": "string", "minLength": 3, "maxLength": 100 },
                         "description": "Workspace permissions the job needs, as object:action keys (e.g. \"tasks:read\", \"tickets:read\", \"people:create\"). Only ask for what the instructions use. Ones the user does not hold are skipped." },
                     "activate": { "type": "boolean",
-                        "description": "Set true ONLY if the user explicitly asked to activate / go live. Otherwise omit or set false: the agent keeps its current status (a draft stays a draft, an active agent stays active)." },
+                        "description": "Set true ONLY to turn a paused agent back on, when the user asked for that. Otherwise omit it: a draft goes live when its setup is saved, an active agent stays active and a paused one stays paused." },
                     "triggers": { "type": "array", "maxItems": 20,
                         "items": { "type": "string", "minLength": 3, "maxLength": 100 },
                         "description": "Events that should start this agent by themselves, as entity.event keys (e.g. \"ticket.created\", \"person.created\", \"project_task.completed\"). Pass ONLY triggers the user explicitly asked for (\"when a new ticket arrives, triage it\"). For an agent that only works when someone asks it in chat, omit this or pass an empty list. Omitted: no event is guessed from your instructions unless they clearly describe one." },
@@ -195,19 +195,28 @@ fn list_of(value: &Value, key: &str) -> Vec<String> {
 }
 
 /// What `save_agent_setup` tells the model to confirm, given the status after
-/// saving (`saveSetupHint`).
-fn save_setup_hint(status: &str, activated: bool) -> &'static str {
+/// saving and whether this save put the agent to work (`saveSetupHint`).
+fn save_setup_hint(status: &str, went_live: bool) -> &'static str {
     if status == "paused" {
         return "Setup saved; you are still paused. Confirm briefly; they can turn you back on with the Activate button.";
     }
     if status != "active" {
-        return "Setup saved as draft. Confirm briefly; ask if they want you activated.";
+        return "Setup saved, but you are not active. Confirm briefly; they can turn you on with the Activate button.";
     }
-    if activated {
-        "Setup saved and activated. Confirm briefly with the user."
+    if went_live {
+        "Setup saved and you are now active: your routines and triggers run from now on. Confirm briefly with the user."
     } else {
         "Setup saved; you are still active. Confirm briefly with the user."
     }
+}
+
+/// The status `save_agent_setup` sets, if any. A draft goes live: its setup
+/// is done, so nobody has to press Activate before its routines and triggers
+/// run. A paused agent comes back on only when asked (`activate`), and saving
+/// never turns an agent off: re-saving the setup of a live agent from its
+/// chat must not pause it and stop its routines.
+fn status_after_setup(status: &str, activate: bool) -> Option<&'static str> {
+    (status == "draft" || activate).then_some("active")
 }
 
 static MENTIONS_ROUTINE: LazyLock<Regex> = LazyLock::new(|| {
@@ -259,6 +268,7 @@ async fn save_setup(ctx: &ToolContext, args: &Value) -> Result<Value, ToolError>
         .filter(|d| !d.is_empty())
         .map(str::to_owned);
     let activate = args.get("activate").and_then(Value::as_bool) == Some(true);
+    let status_before = existing["status"].as_str().unwrap_or("draft").to_owned();
     let update = UpdateAgent {
         name: Some(text(args, "name").unwrap_or_default().trim().to_owned()),
         system_prompt: Some(prompt),
@@ -274,15 +284,18 @@ async fn save_setup(ctx: &ToolContext, args: &Value) -> Result<Value, ToolError>
         enabled_tools: explicit
             .as_ref()
             .map(|_| with_explicit_triggers_flag(&enabled_tools)),
-        // Saving only turns an agent on, never off: re-saving the setup of a
-        // live agent from its chat must not pause it and stop its routines.
-        status: activate.then(|| "active".to_owned()),
+        status: status_after_setup(&status_before, activate).map(str::to_owned),
         ..UpdateAgent::default()
     };
     let Some(updated) = update_agent(&ctx.db, &ctx.agent_id, update).await? else {
         return Ok(json!({ "error": "Failed to save agent setup" }));
     };
     let status = updated["status"].as_str().unwrap_or("draft").to_owned();
+    let went_live = status == "active" && status_before != "active";
+    if went_live {
+        // Its cron routines count for the routine sweep only now.
+        crate::routines::reindex_workspace(ctx.master.as_ref(), &ctx.db, &ctx.workspace_id).await;
+    }
     let mut out = json!({
         "ok": true,
         "agentId": updated["id"],
@@ -291,7 +304,7 @@ async fn save_setup(ctx: &ToolContext, args: &Value) -> Result<Value, ToolError>
         "description": updated["description"],
         "eventSubscriptions": updated["eventSubscriptions"],
         "grantedPermissions": granted,
-        "hint": save_setup_hint(&status, activate),
+        "hint": save_setup_hint(&status, went_live),
     });
     if let (Some(explicit), Some(map)) = (&explicit, out.as_object_mut())
         && !explicit.invalid.is_empty()
@@ -538,9 +551,19 @@ mod tests {
     #[test]
     fn the_setup_hint_follows_the_status() {
         assert!(save_setup_hint("paused", false).contains("still paused"));
-        assert!(save_setup_hint("draft", true).contains("as draft"));
-        assert!(save_setup_hint("active", true).contains("activated"));
+        assert!(save_setup_hint("draft", false).contains("not active"));
+        assert!(save_setup_hint("active", true).contains("now active"));
         assert!(save_setup_hint("active", false).contains("still active"));
+    }
+
+    #[test]
+    fn saving_the_setup_puts_a_draft_to_work() {
+        assert_eq!(status_after_setup("draft", false), Some("active"));
+        assert_eq!(status_after_setup("draft", true), Some("active"));
+        // A paused agent comes back only when asked; an active one stays active.
+        assert_eq!(status_after_setup("paused", false), None);
+        assert_eq!(status_after_setup("paused", true), Some("active"));
+        assert_eq!(status_after_setup("active", false), None);
     }
 
     #[test]

@@ -26,13 +26,16 @@ use weldsuite_schema::tenant::weldagent_teach_sessions::{self as teach, Column a
 use weldsuite_schema::tenant::weldagent_templates::{self as templates, Column as Template};
 
 use crate::agent_routes::{Mode, agent_guard, cannot_grant, ungrantable};
-use crate::agents::{CreateAgent, UpdateAgent, create_agent, get_agent, js, now_tz, update_agent};
+use crate::agents::{
+    CreateAgent, UpdateAgent, create_agent, get_agent, goes_live_on_setup, js, now_tz, update_agent,
+};
 use crate::routines::{
     NewRoutine, create_routine, create_routine_run, delete_routine, find_connector_routines,
     get_routine, list_routine_runs, list_routines, mark_routine_scheduled, reindex_workspace,
     update_routine,
 };
 use crate::run::{RunParams, TriggerType, run_agent};
+use crate::subscriptions::live_subscriptions;
 use crate::{AgentState, Caller, failed, validate};
 
 const CONTEXT: &str = "weldagent/parity";
@@ -1080,8 +1083,9 @@ pub(crate) async fn templates_share(caller: Caller, Path(token): Path<String>) -
     }
 }
 
-/// `POST /templates/install`: a new draft agent with the template's skills,
-/// routines and memories.
+/// `POST /templates/install`: a new agent with the template's skills,
+/// routines and memories. One with instructions goes live straight away (its
+/// setup is done); one without runs its setup interview as a draft.
 #[allow(clippy::too_many_lines)] // the steps of one install, in TypeScript's order
 pub(crate) async fn templates_install(
     State(state): State<AgentState>,
@@ -1244,20 +1248,23 @@ pub(crate) async fn templates_install(
             )
             .await?;
         }
-        if payload["systemPrompt"]
-            .as_str()
-            .is_some_and(|p| !p.trim().is_empty())
-        {
+        let prompt = payload["systemPrompt"].as_str().unwrap_or_default();
+        let agent = if goes_live_on_setup("draft", "", prompt) {
+            let enabled_tools = strings("enabledTools").unwrap_or_default();
             update_agent(
                 &caller.db,
                 &agent_id,
                 UpdateAgent {
-                    status: Some("draft".to_owned()),
+                    status: Some("active".to_owned()),
+                    event_subscriptions: Some(live_subscriptions(&enabled_tools, &[], prompt)),
                     ..UpdateAgent::default()
                 },
             )
-            .await?;
-        }
+            .await?
+            .unwrap_or(agent)
+        } else {
+            agent
+        };
         Ok(Some(Ok(agent)))
     }
     .await;

@@ -34,6 +34,14 @@ pub const POLICY_DEFAULT_MODEL: &str = "default";
 /// approvals.
 pub const AUTO_REVIEW_FLAG: &str = "agent.auto_review";
 
+/// A draft goes live as soon as it is set up, the moment it gets its first
+/// lasting instructions: nobody has to press Activate before its routines and
+/// event triggers run. A paused agent stays paused (someone turned it off),
+/// and an active one stays active.
+pub fn goes_live_on_setup(status: &str, instructions_before: &str, instructions: &str) -> bool {
+    status == "draft" && instructions_before.trim().is_empty() && !instructions.trim().is_empty()
+}
+
 /// `new Date()` as Drizzle writes a `timestamp with time zone` column: UTC,
 /// to the millisecond (the instant [`crate::now`] prints).
 pub(crate) fn now_tz() -> OffsetDateTime {
@@ -167,10 +175,12 @@ pub struct CreateAgent {
     pub created_by: Option<String>,
     /// The model of an agent created without one (`DEFAULT_WORKSPACE_AGENT_MODEL`).
     pub default_model: String,
+    /// `draft` when not given: an agent still to be set up.
+    pub status: Option<String>,
 }
 
-/// `createAgent(db, input)`: a draft agent, owned by its creator and visible
-/// to the workspace.
+/// `createAgent(db, input)`: an agent (a draft unless a status is given),
+/// owned by its creator and visible to the workspace.
 ///
 /// # Errors
 ///
@@ -183,7 +193,7 @@ pub async fn create_agent(db: &PgPool, input: CreateAgent) -> Result<Value, DbEr
         name: Set(input.name),
         description: Set(input.description),
         icon: Set(input.icon),
-        status: Set("draft".to_owned()),
+        status: Set(input.status.unwrap_or_else(|| "draft".to_owned())),
         system_prompt: Set(input.system_prompt.unwrap_or_default()),
         model_id: Set(input.model_id.unwrap_or(input.default_model)),
         temperature: Set(input.temperature.unwrap_or_else(|| "0.70".to_owned())),
@@ -459,6 +469,23 @@ pub async fn list_agent_runs(db: &PgPool, agent_id: &str, limit: i64) -> Result<
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_draft_goes_live_when_it_gets_its_first_instructions() {
+        let job = "When a new ticket arrives, triage it.";
+        assert!(goes_live_on_setup("draft", "", job));
+        assert!(goes_live_on_setup("draft", "  ", job));
+        // Still no instructions: still being set up.
+        assert!(!goes_live_on_setup("draft", "", " "));
+        // Editing a set-up draft, or a paused or active agent, keeps its status.
+        assert!(!goes_live_on_setup(
+            "draft",
+            job,
+            "Something else, every day."
+        ));
+        assert!(!goes_live_on_setup("paused", "", job));
+        assert!(!goes_live_on_setup("active", "", job));
+    }
 
     #[test]
     fn serialize_reads_a_row_like_serialize_agent() {
