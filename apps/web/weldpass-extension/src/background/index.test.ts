@@ -363,17 +363,20 @@ describe('the chrome wiring', () => {
     ]);
   });
 
-  it('puts the content script into tabs that were open at install', async () => {
+  it('puts the content script and the page script into tabs that were open at install', async () => {
     listeners.installed!();
-    await vi.waitFor(() => expect(chromeStub.scripting.executeScript).toHaveBeenCalledTimes(2));
-    expect(chromeStub.scripting.executeScript).toHaveBeenCalledWith({
-      target: { tabId: 1, allFrames: true },
-      files: ['content.js'],
-    });
-    expect(chromeStub.scripting.executeScript).toHaveBeenCalledWith({
-      target: { tabId: 3, allFrames: true },
-      files: ['content.js'],
-    });
+    await vi.waitFor(() => expect(chromeStub.scripting.executeScript).toHaveBeenCalledTimes(4));
+    for (const tabId of [1, 3]) {
+      expect(chromeStub.scripting.executeScript).toHaveBeenCalledWith({
+        target: { tabId, allFrames: true },
+        files: ['content.js'],
+      });
+      expect(chromeStub.scripting.executeScript).toHaveBeenCalledWith({
+        target: { tabId, allFrames: true },
+        files: ['passkey-page.js'],
+        world: 'MAIN',
+      });
+    }
   });
 
   it('survives a failing tab query at install', async () => {

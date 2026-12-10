@@ -243,6 +243,12 @@
       "date": "Ημερομηνία"
     }
   },
+  "passkeys": {
+    "title": "Passkeys",
+    "created": "Δημιουργήθηκε {date}",
+    "revealHint": "This login has a passkey. Reveal the item to see it.",
+    "note": "Passkeys sign in through the WeldPass browser extension."
+  },
   "templates": {
     "startFrom": "Πρότυπο",
     "blank": "Χωρίς πρότυπο",

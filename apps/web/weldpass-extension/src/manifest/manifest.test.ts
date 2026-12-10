@@ -56,7 +56,8 @@ describe('buildManifest', () => {
     expect(manifest.background).toEqual({ service_worker: 'background.js', type: 'module' });
   });
 
-  it('runs one content script, on https pages and localhost, in every frame', () => {
+  // ADR PASS-013 adds the passkey page script, in the page's own world.
+  it('runs the content script and the passkey page script, on https pages and localhost, in every frame', () => {
     expect(manifest.content_scripts).toEqual([
       {
         matches: ['https://*/*', 'http://localhost/*'],
@@ -64,13 +65,20 @@ describe('buildManifest', () => {
         all_frames: true,
         run_at: 'document_idle',
       },
+      {
+        matches: ['https://*/*', 'http://localhost/*'],
+        js: ['passkey-page.js'],
+        all_frames: true,
+        run_at: 'document_start',
+        world: 'MAIN',
+      },
     ]);
   });
 
-  it('lets pages frame the inline menu and the save bar only, at a per-session URL', () => {
+  it('lets pages frame the inline menu, the save bar and the passkey dialog only, at a per-session URL', () => {
     expect(manifest.web_accessible_resources).toEqual([
       {
-        resources: ['menu.html', 'prompt.html'],
+        resources: ['menu.html', 'prompt.html', 'passkey.html'],
         matches: ['https://*/*', 'http://localhost/*'],
         use_dynamic_url: true,
       },
@@ -186,6 +194,6 @@ describe('locales', () => {
   it('is actually translated', () => {
     const same = Object.keys(en).filter((key) => locales.en[key].message === locales.nl[key].message);
     // Brand names and words Dutch shares with English.
-    expect(same.sort()).toEqual(['actionTitle', 'extName', 'fieldUrl', 'filterIs', 'tabLogins']);
+    expect(same.sort()).toEqual(['actionTitle', 'extName', 'fieldUrl', 'filterIs', 'settingsPasskeys', 'tabLogins']);
   });
 });

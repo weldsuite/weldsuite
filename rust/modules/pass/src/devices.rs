@@ -373,15 +373,24 @@ pub(crate) async fn sync_copy(
                 deleted: changes.deleted_ids.len(),
             });
         }
+        let item_ids: Vec<String> = changes
+            .items
+            .iter()
+            .map(|(item, _)| item.id.clone())
+            .collect();
+        let mut passkeys = crate::passkeys::for_items(db, &item_ids).await?;
         let items: Vec<Value> = changes
             .items
             .into_iter()
             .map(|(item, document)| {
+                let passkeys = passkeys.remove(&item.id).unwrap_or_default();
                 merge(
                     item.json,
                     json!({
                         "fields": synced_fields(&document, shared),
                         "customFields": document.custom_fields_json(),
+                        "hasPasskey": !passkeys.is_empty(),
+                        "passkeys": passkeys,
                     }),
                 )
             })

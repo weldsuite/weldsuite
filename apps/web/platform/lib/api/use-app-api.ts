@@ -82,6 +82,7 @@ import { createSearchApi } from '@weldsuite/app-api-client/domains/search';
 import { createAccessRequestsApi } from '@weldsuite/app-api-client/domains/access-requests';
 import { createPartnersApi } from '@weldsuite/app-api-client/domains/partners';
 import { createWeldPassApi } from '@weldsuite/app-api-client/domains/weldpass';
+import { createWeldPassPasskeysApi } from '@weldsuite/app-api-client/domains/weldpass-passkeys';
 import { createWeldPassPasswordsApi } from '@weldsuite/app-api-client/domains/weldpass-passwords';
 import { createWeldPassDevicesApi } from '@weldsuite/app-api-client/domains/weldpass-devices';
 import { createWeldHrApi } from '@weldsuite/app-api-client/domains/weldhr';
@@ -284,6 +285,7 @@ export function useAppApi() {
       partners: createPartnersApi(lazyClient),
       weldpass: createWeldPassApi(lazyClient),
       weldpassPasswords: createWeldPassPasswordsApi(lazyClient),
+      weldpassPasskeys: createWeldPassPasskeysApi(lazyClient),
       weldpassDevices: createWeldPassDevicesApi(lazyClient),
       // WeldReach (reach-api) and the on-request access flow (app-api).
       bound: createBoundApi(lazyClient),

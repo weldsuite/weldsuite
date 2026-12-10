@@ -72,10 +72,12 @@ describe('onStateChanged', () => {
 describe('frameParams', () => {
   it('reads the nonce and the keyboard flag from the hash', () => {
     location.hash = '#n=abc&k=1';
-    expect(frameParams()).toEqual({ nonce: 'abc', keyboard: true });
+    expect(frameParams()).toEqual({ nonce: 'abc', keyboard: true, mode: null });
     location.hash = '#n=abc&k=0';
-    expect(frameParams()).toEqual({ nonce: 'abc', keyboard: false });
+    expect(frameParams()).toEqual({ nonce: 'abc', keyboard: false, mode: null });
+    location.hash = '#n=abc&m=save';
+    expect(frameParams()).toEqual({ nonce: 'abc', keyboard: false, mode: 'save' });
     location.hash = '';
-    expect(frameParams()).toEqual({ nonce: '', keyboard: false });
+    expect(frameParams()).toEqual({ nonce: '', keyboard: false, mode: null });
   });
 });

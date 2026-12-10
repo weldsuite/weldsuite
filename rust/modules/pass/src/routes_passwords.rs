@@ -22,6 +22,7 @@ use crate::audit::{VaultEvent, list_vault_events, record_vault_event, require_va
 use crate::health::build_health_report;
 use crate::import::parse_import;
 use crate::js::clamped_limit;
+use crate::passkeys;
 use crate::password_items as items;
 use crate::password_vaults::{
     self as vaults, VaultAccess, assert_vault_admin, assert_vault_role, open_password_vault,
@@ -37,14 +38,14 @@ use crate::{
 type Params = Path<HashMap<String, String>>;
 
 /// A query parameter as `c.req.query(name)` reads it.
-fn query(raw: Option<&str>, name: &str) -> Option<String> {
+pub(crate) fn query(raw: Option<&str>, name: &str) -> Option<String> {
     url::form_urlencoded::parse(raw.unwrap_or_default().as_bytes())
         .find(|(key, _)| key == name)
         .map(|(_, value)| value.into_owned())
 }
 
 /// `vaultFor(c)`: the `:vaultId` resolved for this caller.
-async fn vault_for(
+pub(crate) async fn vault_for(
     caller: &Caller,
     params: &HashMap<String, String>,
 ) -> PassResult<(VaultAccess, bool)> {
@@ -61,7 +62,7 @@ async fn vault_for(
 }
 
 /// `readableVaultIds(c)`: membership only.
-async fn readable_vault_ids(caller: &Caller) -> PassResult<Vec<String>> {
+pub(crate) async fn readable_vault_ids(caller: &Caller) -> PassResult<Vec<String>> {
     let vaults = vaults::list_vaults(&caller.db, caller.org(), &caller.user_id, false).await?;
     Ok(vaults
         .iter()
@@ -656,12 +657,16 @@ pub(crate) async fn reveal_item(
                     .metadata(json!({ "client": client })),
             )
             .await?;
+            let passkeys = passkeys::reveal_extras(&caller.db, &item.id).await?;
             Ok(ok(merge(
-                item.json,
-                json!({
-                    "fields": document.fields_json(),
-                    "customFields": document.custom_fields_json(),
-                }),
+                merge(
+                    item.json,
+                    json!({
+                        "fields": document.fields_json(),
+                        "customFields": document.custom_fields_json(),
+                    }),
+                ),
+                passkeys,
             )))
         }
         .await,
@@ -737,7 +742,7 @@ pub(crate) async fn update_item(
                 )
                 .await;
             }
-            Ok(ok(result.item.json))
+            Ok(ok(passkeys::mark_one(&caller.db, result.item.json).await?))
         }
         .await,
     )
@@ -820,7 +825,7 @@ pub(crate) async fn restore_item(
                     .metadata(json!({ "restoredFrom": version, "changed": result.changed })),
             )
             .await;
-            Ok(ok(result.item.json))
+            Ok(ok(passkeys::mark_one(&caller.db, result.item.json).await?))
         }
         .await,
     )
@@ -889,7 +894,7 @@ pub(crate) async fn move_item(
                     .metadata(json!({ "fromVaultId": access.vault.id })),
             )
             .await;
-            Ok(ok(moved.json))
+            Ok(ok(passkeys::mark_one(&caller.db, moved.json).await?))
         }
         .await,
     )

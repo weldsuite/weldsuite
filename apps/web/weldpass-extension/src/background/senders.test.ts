@@ -20,7 +20,12 @@ describe('senderKind', () => {
       kind: 'prompt',
       tabId: 2,
     });
+    expect(senderKind({ id: ID, url: 'chrome-extension://0123-dynamic/passkey.html#n=x&m=pick', tab: { id: 4 } }, ID)).toEqual({
+      kind: 'passkey',
+      tabId: 4,
+    });
     expect(senderKind({ id: ID, url: `chrome-extension://${ID}/menu.html` }, ID)).toBeNull();
+    expect(senderKind({ id: ID, url: `chrome-extension://${ID}/passkey.html` }, ID)).toBeNull();
     expect(senderKind({ id: ID, url: `chrome-extension://${ID}/other.html`, tab: { id: 2 } }, ID)).toBeNull();
   });
 
@@ -54,6 +59,16 @@ describe('allowed', () => {
     expect(allowed({ kind: 'menu', tabId: 1 }, 'prompt:save')).toBe(false);
     expect(allowed({ kind: 'prompt', tabId: 1 }, 'prompt:save')).toBe(true);
     expect(allowed({ kind: 'prompt', tabId: 1 }, 'menu:fill')).toBe(false);
+  });
+
+  it('lets the passkey dialog send only its own messages, and a content script only ask', () => {
+    expect(allowed({ kind: 'passkey', tabId: 1 }, 'passkey:use')).toBe(true);
+    expect(allowed({ kind: 'passkey', tabId: 1 }, 'menu:passkey')).toBe(false);
+    expect(allowed({ kind: 'passkey', tabId: 1 }, 'item:reveal')).toBe(false);
+    expect(allowed({ kind: 'menu', tabId: 1 }, 'passkey:use')).toBe(false);
+    expect(allowed(content, 'content:passkey-request')).toBe(true);
+    expect(allowed(content, 'passkey:use')).toBe(false);
+    expect(allowed({ kind: 'page' }, 'passkey:save')).toBe(false);
   });
 
   it("keeps the popup out of the frames' messages", () => {

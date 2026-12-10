@@ -12,6 +12,9 @@
  * - content scripts: only `ContentRequest`. Nothing a content script can ask
  *   reveals a password; a password reaches a frame only after a click inside
  *   the extension's own menu frame.
+ * - the passkey dialog (`passkey.html`, framed into a web page): only its own
+ *   `PasskeyRequest`, for its own nonce. A passkey is used or saved only after
+ *   a click inside that frame or the inline menu (ADR PASS-013).
  */
 
 import type {
@@ -24,6 +27,7 @@ import type {
   WeldPassVault,
 } from '@weldsuite/app-api-client/domains/weldpass-passwords';
 import type { NotificationRow } from '@weldsuite/app-api-client/domains/notifications';
+import type { PasskeyErrorName, PasskeyResultJson } from './passkey-wire';
 import type { ServerProblem } from './server';
 import type { Settings } from './settings';
 
@@ -131,7 +135,26 @@ export type ContentRequest =
   | { type: 'content:capture'; username: string; password: string }
   /** Top frame, on load: is there a save or update to ask about? */
   | { type: 'content:prompt-check' }
-  | { type: 'content:prompt-closed'; nonce: string };
+  | { type: 'content:prompt-closed'; nonce: string }
+  /**
+   * The page asked for a passkey (`navigator.credentials.get` or `.create`),
+   * relayed from the page script. `request` is whatever the page sent: the
+   * worker reads it field by field and takes the origin from the sender.
+   */
+  | { type: 'content:passkey-request'; requestId: string; request: unknown }
+  /** The page aborted it, or a newer request replaced it. */
+  | { type: 'content:passkey-abort'; requestId: string };
+
+/** What the content script does with a passkey request. */
+export type PasskeyStart =
+  /** The browser's own flow: WeldPass has nothing to offer, or is off, or signed out. */
+  | { action: 'native' }
+  /** Open the passkey dialog (`passkey.html`): pick a passkey, or save a new one. */
+  | { action: 'frame'; nonce: string; mode: PasskeyMode }
+  /** A conditional request: offered in the inline menu, beside the browser's own. */
+  | { action: 'menu'; nonce: string };
+
+export type PasskeyMode = 'pick' | 'save';
 
 export interface ContentResponses {
   'content:hello': { inline: boolean };
@@ -140,6 +163,8 @@ export interface ContentResponses {
   'content:capture': null;
   'content:prompt-check': { nonce: string } | null;
   'content:prompt-closed': null;
+  'content:passkey-request': PasskeyStart;
+  'content:passkey-abort': null;
 }
 
 // ── the inline menu (menu.html, framed into the page) ───────────────────────
@@ -153,6 +178,13 @@ export interface MenuItem {
   hasTotp: boolean;
 }
 
+/** A passkey the inline menu offers for a conditional request (metadata only). */
+export interface MenuPasskey {
+  id: string;
+  title: string;
+  userName: string;
+}
+
 export interface MenuContext {
   kind: FieldKind;
   /** The frame the field is in: the only place a pick is filled. */
@@ -160,6 +192,8 @@ export interface MenuContext {
   /** Named in the menu when the field sits in a frame of another origin than the tab. */
   crossOrigin: boolean;
   items: MenuItem[];
+  /** The site asked for a passkey in its autofill flow: WeldPass's passkeys for it. */
+  passkeys?: MenuPasskey[];
   /** The fill policy refuses this frame altogether (plain http, an unsupported page). */
   blocked: boolean;
 }
@@ -169,18 +203,87 @@ export type MenuRequest =
   | { type: 'menu:fill'; nonce: string; itemId: string; vaultId: string }
   | { type: 'menu:totp'; nonce: string; itemId: string; vaultId: string }
   | { type: 'menu:generated'; nonce: string; password: string }
+  /** Sign in with a passkey, for the site's pending conditional request. */
+  | { type: 'menu:passkey'; nonce: string; passkeyId: string }
+  /** The site wants user verification: confirm at the sign-in server first. */
+  | { type: 'menu:reverify'; nonce: string }
   | { type: 'menu:close'; nonce: string };
 
 export type MenuOutcome =
   | { ok: true }
-  | { ok: false; reason: 'expired' | 'refused' | 'no-fields' | 'page-changed' | 'error'; message?: string };
+  | {
+      ok: false;
+      reason: 'expired' | 'refused' | 'no-fields' | 'page-changed' | 'reverify' | 'error';
+      message?: string;
+    };
 
 export interface MenuResponses {
   'menu:init': MenuContext | null;
   'menu:fill': MenuOutcome;
   'menu:totp': MenuOutcome;
   'menu:generated': MenuOutcome;
+  'menu:passkey': MenuOutcome;
+  'menu:reverify': ReverifyOutcome;
   'menu:close': null;
+}
+
+/** Whether the person confirmed at the sign-in server. */
+export type ReverifyOutcome = { ok: true } | { ok: false; reason: 'expired' | 'cancelled' };
+
+// ── the passkey dialog (passkey.html, framed into the page) ─────────────────
+
+/** A passkey the dialog offers (metadata only: the key never leaves the server). */
+export interface PasskeyChoice {
+  id: string;
+  itemTitle: string;
+  userName: string;
+  userDisplayName: string | null;
+}
+
+export type PasskeyContext =
+  | {
+      mode: 'pick';
+      rpId: string;
+      passkeys: PasskeyChoice[];
+    }
+  | {
+      mode: 'save';
+      rpId: string;
+      rpName: string | null;
+      userName: string;
+      userDisplayName: string | null;
+      /** The RP is WeldPass's own sign-in server: say what keeping its passkey here means. */
+      ownSignInServer: boolean;
+      /** The site's `excludeCredentials` names a passkey WeldPass already has. */
+      exists: boolean;
+      /** Vaults a new login can go into (editor or manager). */
+      vaults: Array<{ id: string; name: string; personal: boolean }>;
+      /** Saved logins for the site, in those vaults, the passkey can be added to. */
+      logins: Array<{ id: string; vaultId: string; title: string; username: string | null }>;
+    };
+
+export type PasskeyRequest =
+  | { type: 'passkey:init'; nonce: string }
+  | { type: 'passkey:use'; nonce: string; passkeyId: string }
+  /** `itemId` null: a new login in `vaultId`. */
+  | { type: 'passkey:save'; nonce: string; vaultId: string; itemId: string | null }
+  | { type: 'passkey:reverify'; nonce: string }
+  /** "Use another device or security key": the browser's own flow. */
+  | { type: 'passkey:native'; nonce: string }
+  /** Closed. `exists`: the person saw that WeldPass already has the passkey (the site learns so). */
+  | { type: 'passkey:cancel'; nonce: string; exists?: boolean };
+
+export type PasskeyOutcome =
+  | { ok: true }
+  | { ok: false; reason: 'expired' | 'refused' | 'page-changed' | 'reverify' | 'exists' | 'error' };
+
+export interface PasskeyResponses {
+  'passkey:init': PasskeyContext | null;
+  'passkey:use': PasskeyOutcome;
+  'passkey:save': PasskeyOutcome;
+  'passkey:reverify': ReverifyOutcome;
+  'passkey:native': PasskeyOutcome;
+  'passkey:cancel': PasskeyOutcome;
 }
 
 // ── the save bar (prompt.html, framed into the page) ────────────────────────
@@ -231,10 +334,13 @@ export type FrameCommand =
   | { type: 'menu:remove'; nonce: string }
   | { type: 'prompt:remove'; nonce: string }
   /** Top frame: a save is pending, look for it (a login that didn't navigate). */
-  | { type: 'prompt:poke' };
+  | { type: 'prompt:poke' }
+  /** The answer to the page's passkey request, for the page script to hand back. */
+  | { type: 'passkey:result'; requestId: string; result: PasskeyResultJson };
 
 export type FrameResult =
   | { status: 'filled'; fields: number }
+  | { status: 'delivered' }
   | { status: 'origin-mismatch' }
   | { status: 'refused' }
   | { status: 'no-fields' }
@@ -245,7 +351,9 @@ export interface StateChanged {
   type: 'state:changed';
 }
 
-export type AnyRequest = PageRequest | ContentRequest | MenuRequest | PromptRequest;
+export type AnyRequest = PageRequest | ContentRequest | MenuRequest | PromptRequest | PasskeyRequest;
+
+export type { PasskeyErrorName, PasskeyResultJson };
 
 /** Responses are wrapped so an error crosses the message channel as data. */
 export type Envelope<T> = { ok: true; value: T } | { ok: false; error: { code: string; status?: number } };

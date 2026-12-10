@@ -264,6 +264,10 @@
     <string name="weldpass_no_workspace_description">Tilisi ei kuulu mihinkään WeldSuite-työtilaan. Luo työtila verkossa tai pyydä kutsua ja tarkista sitten uudelleen.</string>
     <string name="weldpass_no_workspace_sign_out">Kirjaudu ulos</string>
     <string name="weldpass_no_workspace_title">Ei vielä työtilaa</string>
+    <string name="weldpass_passkeys_created">Luotu %1$s</string>
+    <string name="weldpass_passkeys_note">Passkeys sign in through the WeldPass browser extension.</string>
+    <string name="weldpass_passkeys_reveal_hint">This login has a passkey. Reveal the item to see it.</string>
+    <string name="weldpass_passkeys_title">Passkeys</string>
     <string name="weldpass_settings_account">Tili</string>
     <string name="weldpass_settings_appearance">Ulkoasu</string>
     <string name="weldpass_settings_autofill">Automaattinen täyttö</string>

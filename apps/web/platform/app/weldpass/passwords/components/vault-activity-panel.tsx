@@ -31,6 +31,9 @@ const KNOWN_ACTIONS = new Set([
   'item.moved_in',
   'item.moved_out',
   'items.imported',
+  'passkey.created',
+  'passkey.used',
+  'passkey.deleted',
 ]);
 
 /** Events whose target label is a user id rather than an item title. */

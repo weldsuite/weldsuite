@@ -53,6 +53,7 @@ import { useDateLocale } from '@/lib/i18n/date-locale';
 import { usePasswordsT } from '../lib/use-passwords-t';
 import { CopyButton } from './copy-button';
 import { ItemHistoryPanel } from './item-history-panel';
+import { PasskeysSection } from './passkeys-section';
 import { TotpCode } from './totp-code';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
 
@@ -512,6 +513,24 @@ export function ItemDetailDialog({
                       />
                     ))}
                   </section>
+                )}
+
+                {item.type === 'login' && revealed?.passkeys && (
+                  <PasskeysSection
+                    passkeys={revealed.passkeys}
+                    canEdit={canEdit}
+                    onError={setFailure}
+                    onDeleted={(passkeyId) =>
+                      setRevealed((current) =>
+                        current
+                          ? {
+                              ...current,
+                              passkeys: current.passkeys?.filter((p) => p.id !== passkeyId),
+                            }
+                          : current,
+                      )
+                    }
+                  />
                 )}
 
                 <div className="space-y-1 text-xs text-muted-foreground">

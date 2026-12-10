@@ -271,6 +271,7 @@ export const weldpass = {
       vault: 'Caja fuerte',
       updated: 'Actualizado',
       hasTotp: 'Tiene un código 2FA',
+      hasPasskey: 'Tiene una passkey',
       site: 'Sitio',
     },
     empty: {
@@ -355,6 +356,18 @@ export const weldpass = {
       saveFailed: 'No se pudo guardar este elemento.',
       saved: 'Elemento guardado',
     },
+    passkeys: {
+      title: 'Passkeys',
+      created: 'Creada',
+      lastUsed: 'Último uso',
+      neverUsed: 'Nunca usada',
+      delete: 'Eliminar',
+      deleteFor: 'Eliminar la passkey de {site} ({user})',
+      deleteTitle: '¿Eliminar la passkey de {site}?',
+      deleteDescription: '{site} dejará de aceptar esta passkey desde WeldPass. Es posible que aún puedas iniciar sesión de otra forma. Esta acción no se puede deshacer.',
+      deleteFailed: 'No se pudo eliminar la passkey.',
+    },
+
     customFields: {
       title: 'Campos personalizados',
       add: 'Añadir campo',
@@ -610,6 +623,11 @@ export const weldpass = {
           moved_out: 'movió un elemento fuera de esta caja fuerte',
           copied: 'copió un elemento',
           autofilled: 'autocompletó un elemento',
+        },
+        passkey: {
+          created: 'creó una passkey',
+          used: 'usó una passkey',
+          deleted: 'eliminó una passkey',
         },
         items: {
           imported: 'importó elementos',

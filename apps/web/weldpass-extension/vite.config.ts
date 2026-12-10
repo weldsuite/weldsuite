@@ -21,8 +21,9 @@ const alias = { '@': path.resolve(root, './src') };
 
 /**
  * Emits `manifest.json` and Chrome's `_locales/`, then builds the content
- * script. Content scripts can't be ES modules, so it is its own IIFE build
- * into the same `dist/` (`content.js`), after the pages and the worker.
+ * scripts. Content scripts can't be ES modules, so each is its own IIFE build
+ * into the same `dist/`, after the pages and the worker: `content.js`, and
+ * `passkey-page.js`, the page-world script (ADR PASS-013).
  */
 function extensionFiles(mode: string, env: Record<string, string>): Plugin {
   return {
@@ -55,29 +56,35 @@ function extensionFiles(mode: string, env: Record<string, string>): Plugin {
       }
     },
     async closeBundle() {
-      await build({
-        configFile: false,
-        root,
-        mode,
-        logLevel: 'warn',
-        envPrefix: 'VITE_',
-        resolve: { alias },
-        define: { 'process.env.NODE_ENV': JSON.stringify(mode === 'development' ? 'development' : 'production') },
-        build: {
-          outDir,
-          emptyOutDir: false,
-          target: 'chrome116',
-          minify: mode !== 'development',
-          sourcemap: false,
-          lib: {
-            entry: path.resolve(root, 'src/content/index.ts'),
-            formats: ['iife'],
-            name: 'weldpassContent',
-            fileName: () => 'content.js',
+      const scripts = [
+        { entry: 'src/content/index.ts', name: 'weldpassContent', file: 'content.js' },
+        { entry: 'src/page/passkey-entry.ts', name: 'weldpassPasskeys', file: 'passkey-page.js' },
+      ];
+      for (const script of scripts) {
+        await build({
+          configFile: false,
+          root,
+          mode,
+          logLevel: 'warn',
+          envPrefix: 'VITE_',
+          resolve: { alias },
+          define: { 'process.env.NODE_ENV': JSON.stringify(mode === 'development' ? 'development' : 'production') },
+          build: {
+            outDir,
+            emptyOutDir: false,
+            target: 'chrome116',
+            minify: mode !== 'development',
+            sourcemap: false,
+            lib: {
+              entry: path.resolve(root, script.entry),
+              formats: ['iife'],
+              name: script.name,
+              fileName: () => script.file,
+            },
+            rollupOptions: { output: { extend: true } },
           },
-          rollupOptions: { output: { extend: true } },
-        },
-      });
+        });
+      }
     },
   };
 }
@@ -103,6 +110,7 @@ export default defineConfig(({ mode }) => {
           settings: path.resolve(root, 'settings.html'),
           menu: path.resolve(root, 'menu.html'),
           prompt: path.resolve(root, 'prompt.html'),
+          passkey: path.resolve(root, 'passkey.html'),
           background: path.resolve(root, 'src/background/index.ts'),
         },
         output: {

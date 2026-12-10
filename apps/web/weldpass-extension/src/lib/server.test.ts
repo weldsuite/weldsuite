@@ -105,10 +105,19 @@ describe('hostPatternsFor', () => {
 
 describe('settings', () => {
   it('reads stored settings defensively', () => {
-    expect(readSettings(null)).toEqual({ inlineMenus: true, savePrompts: true, neverMenuHosts: [], neverSaveHosts: [] });
-    expect(readSettings({ inlineMenus: 'no', neverSaveHosts: ['https://www.Example.com/login', 'not a host', 42] })).toEqual({
+    expect(readSettings(null)).toEqual({
       inlineMenus: true,
       savePrompts: true,
+      passkeys: true,
+      neverMenuHosts: [],
+      neverSaveHosts: [],
+    });
+    expect(
+      readSettings({ inlineMenus: 'no', passkeys: false, neverSaveHosts: ['https://www.Example.com/login', 'not a host', 42] }),
+    ).toEqual({
+      inlineMenus: true,
+      savePrompts: true,
+      passkeys: false,
       neverMenuHosts: [],
       neverSaveHosts: ['example.com'],
     });

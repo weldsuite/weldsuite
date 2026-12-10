@@ -43,6 +43,7 @@
   "A meeting show needs meetingSessionId": "L’affichage d’une réunion nécessite meetingSessionId",
   "A merge tag in the message could not be filled in": "Une balise de fusion du message n'a pas pu être remplie",
   "A number is needed for this filter.": "Un nombre est nécessaire pour ce filtre.",
+  "A passkey for this account is already saved.": "Une passkey est déjà enregistrée pour ce compte.",
   "A password is needed": "Un mot de passe est nécessaire",
   "A paused campaign's subject and content can't be changed": "L'objet et le contenu d'une campagne en pause ne peuvent pas être modifiés",
   "A payment is outstanding. Pay it first, then change your plan.": "Un paiement est en attente. Réglez-le d’abord, puis changez d’offre.",

@@ -147,6 +147,25 @@ enum PassLogic {
         !revealed && item.templateId != nil
     }
 
+    /// Whether the item screen says "reveal to see its passkey": a login the
+    /// list says has one, not yet revealed. Passkeys only come with the
+    /// reveal (or the offline copy).
+    static func showsPasskeysHint(_ item: PassItem, revealed: Bool) -> Bool {
+        !revealed && item.kind == .login && item.hasPasskey
+    }
+
+    /// When a passkey was made, as the phone writes dates (medium style, in
+    /// `timeZone`); the text as it is when it doesn't parse.
+    static func formatPasskeyDate(_ iso: String, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
+        guard let date = parseDate(iso) else { return iso }
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        formatter.timeZone = timeZone
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+        return formatter.string(from: date)
+    }
+
     /// A custom field's value as the item screen shows it: a date as the
     /// phone writes dates (medium style), anything else as it is.
     static func customFieldText(_ field: PassCustomField, locale: Locale = .current) -> String {

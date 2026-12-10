@@ -9,15 +9,15 @@ import WeldPassAPI
 /// was synced for: a copy that names anything else is never read.
 ///
 /// The items are the server's `SyncedItem`s as they came, so their custom
-/// fields and `templateId` are kept with them.
+/// fields, `templateId` and passkeys are kept with them.
 struct OfflineCopy: Codable, Equatable {
-    /// 2: items carry their custom fields and template. A copy of another
-    /// version doesn't belong (`CopyRules.belongs`), so `OfflineStore.load`
-    /// deletes it and the next sync starts from an empty copy, with no
-    /// cursors: every vault comes in full. A v1 copy was written by a build
-    /// that dropped custom fields, and an incremental sync wouldn't send
-    /// unchanged items again.
-    static let currentVersion = 2
+    /// 3: items carry their passkeys (PASS-013); 2 added custom fields and
+    /// the template. A copy of another version doesn't belong
+    /// (`CopyRules.belongs`), so `OfflineStore.load` deletes it and the next
+    /// sync starts from an empty copy, with no cursors: every vault comes in
+    /// full. An older copy was written by a build that dropped what it
+    /// didn't know, and an incremental sync wouldn't send unchanged items again.
+    static let currentVersion = 3
 
     var version = OfflineCopy.currentVersion
     /// The server's origin (`https://app.weldsuite.eu`).
@@ -119,11 +119,21 @@ enum CopyRules {
     }
 
     /// Every item, as the item list shows them: the metadata, never the fields.
+    /// A synced item that doesn't say whether it has a passkey has one when
+    /// it came with any.
     static func items(_ copy: OfflineCopy) -> [PassItem] {
-        copy.vaults.values.flatMap { $0.items.values.map { PassStore.item($0.value1) } }
+        copy.vaults.values.flatMap { vault in
+            vault.items.values.map { synced in
+                var item = PassStore.item(synced.value1)
+                if synced.value1.hasPasskey == nil { item.hasPasskey = !(synced.value2.passkeys ?? []).isEmpty }
+                return item
+            }
+        }
     }
 
     static func fields(_ copy: OfflineCopy, vaultID: String, itemID: String) -> PassFields? {
-        copy.vaults[vaultID]?.items[itemID].map { PassStore.fields($0.value2.fields, customFields: $0.value2.customFields) }
+        copy.vaults[vaultID]?.items[itemID].map {
+            PassStore.fields($0.value2.fields, customFields: $0.value2.customFields, passkeys: $0.value2.passkeys)
+        }
     }
 }

@@ -270,6 +270,10 @@
     <string name="weldpass_no_workspace_description">Jūsų paskyra nėra jokioje WeldSuite darbo erdvėje. Sukurkite ją internete arba paprašykite kvietimo, tada patikrinkite dar kartą.</string>
     <string name="weldpass_no_workspace_sign_out">Atsijungti</string>
     <string name="weldpass_no_workspace_title">Darbo erdvės dar nėra</string>
+    <string name="weldpass_passkeys_created">Sukurta %1$s</string>
+    <string name="weldpass_passkeys_note">Passkeys sign in through the WeldPass browser extension.</string>
+    <string name="weldpass_passkeys_reveal_hint">This login has a passkey. Reveal the item to see it.</string>
+    <string name="weldpass_passkeys_title">Passkeys</string>
     <string name="weldpass_settings_account">Sąskaita</string>
     <string name="weldpass_settings_appearance">Išvaizda</string>
     <string name="weldpass_settings_autofill">Automatinis užpildymas</string>

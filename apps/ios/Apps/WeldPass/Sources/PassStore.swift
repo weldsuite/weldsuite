@@ -39,6 +39,22 @@ struct PassItem: Identifiable, Equatable {
     /// The template the item was made from: a built-in template's id
     /// (`server`) or a workspace template's (`wpl_…`). It may be gone.
     var templateId: String? = nil
+    /// The login has a passkey (PASS-013); which ones comes with the reveal.
+    var hasPasskey = false
+}
+
+/// A passkey saved on a login (PASS-013), as the reveal and the offline copy
+/// carry it: never its private key, which stays on the server and signs
+/// there. The phone only lists them.
+struct PassPasskey: Identifiable, Equatable {
+    let id: String
+    /// The site it signs in to (`example.com`).
+    let rpId: String
+    let userName: String
+    let userDisplayName: String?
+    /// ISO 8601.
+    let createdAt: String
+    let lastUsedAt: String?
 }
 
 /// How a custom field is shown and edited. A field keeps the kind the server
@@ -79,6 +95,9 @@ struct PassFields: Equatable {
     var cvc: String?
     /// The item's own fields, in order; empty when it has none.
     var customFields: [PassCustomField] = []
+    /// A login's passkeys, without their keys. They come with the reveal but
+    /// aren't secret, and a save never sends them back.
+    var passkeys: [PassPasskey] = []
 }
 
 /// A template the "Template" picker offers: a base type and the custom
@@ -215,7 +234,7 @@ final class PassStore {
             switch try await client().revealItem(path: .init(vaultId: vaultID, itemId: itemID)) {
             case let .ok(ok):
                 let revealed = try ok.body.json.data.value2
-                return Self.fields(revealed.fields, customFields: revealed.customFields)
+                return Self.fields(revealed.fields, customFields: revealed.customFields, passkeys: revealed.passkeys)
             case let .default(status, response):
                 throw APIError(status: status, code: try? response.body.json.error.code)
             }
@@ -389,7 +408,9 @@ final class PassStore {
             hasTotp: item.hasTotp,
             updatedAt: item.updatedAt,
             version: item.version,
-            templateId: item.templateId
+            templateId: item.templateId,
+            // A server older than passkeys leaves it out.
+            hasPasskey: item.hasPasskey ?? false
         )
     }
 
@@ -446,11 +467,13 @@ final class PassStore {
         )
     }
 
-    /// A revealed or copied item's fields. Custom fields missing from the
-    /// answer (an older server) are none; a kind this build doesn't know is kept.
+    /// A revealed or copied item's fields. Custom fields and passkeys missing
+    /// from the answer (an older server) are none; a kind this build doesn't
+    /// know is kept.
     nonisolated static func fields(
         _ fields: Components.Schemas.ItemFields,
-        customFields: [Components.Schemas.CustomField]? = nil
+        customFields: [Components.Schemas.CustomField]? = nil,
+        passkeys: [Components.Schemas.Passkey]? = nil
     ) -> PassFields {
         PassFields(
             username: fields.username,
@@ -465,7 +488,19 @@ final class PassStore {
             cvc: fields.cvc,
             customFields: (customFields ?? []).map { field in
                 PassCustomField(id: field.id, label: field.label, kind: field.kind, value: field.value)
-            }
+            },
+            passkeys: (passkeys ?? []).map(Self.passkey)
+        )
+    }
+
+    nonisolated static func passkey(_ passkey: Components.Schemas.Passkey) -> PassPasskey {
+        PassPasskey(
+            id: passkey.id,
+            rpId: passkey.rpId,
+            userName: passkey.userName,
+            userDisplayName: passkey.userDisplayName,
+            createdAt: passkey.createdAt,
+            lastUsedAt: passkey.lastUsedAt
         )
     }
 }

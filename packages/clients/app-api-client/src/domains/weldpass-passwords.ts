@@ -90,6 +90,22 @@ export interface WeldPassItem {
    * workspace template's id. Null when none; left out by an older server.
    */
   templateId?: string | null;
+  /** The login has a passkey (ADR PASS-013). Left out by a server older than passkeys. */
+  hasPasskey?: boolean;
+}
+
+/** A passkey saved on a login, without its key (ADR PASS-013). `credentialId` is base64url. */
+export interface WeldPassPasskey {
+  id: string;
+  vaultId: string;
+  itemId: string;
+  credentialId: string;
+  /** The site the passkey belongs to. */
+  rpId: string;
+  userName: string;
+  userDisplayName: string | null;
+  createdAt: string;
+  lastUsedAt: string | null;
 }
 
 /**
@@ -108,6 +124,8 @@ export interface WeldPassRevealedItem extends WeldPassItem {
   fields: WeldPassItemFields;
   /** In order. Left out by a server older than custom fields. */
   customFields?: WeldPassCustomField[];
+  /** A login's passkeys. Left out by a server older than passkeys. */
+  passkeys?: WeldPassPasskey[];
 }
 
 /** A field a template adds: no value. */

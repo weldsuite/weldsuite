@@ -517,6 +517,55 @@ pub fn open_item(
 }
 
 // ---------------------------------------------------------------------------
+// Passkeys (ADR PASS-013)
+// ---------------------------------------------------------------------------
+
+/// Where a passkey lives; bound into its sealed private key, so a row copied
+/// to another item or vault fails to open.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PasskeyLocation {
+    pub vault_id: String,
+    pub item_id: String,
+    pub passkey_id: String,
+}
+
+impl PasskeyLocation {
+    pub fn new(vault_id: &str, item_id: &str, passkey_id: &str) -> Self {
+        Self {
+            vault_id: vault_id.to_owned(),
+            item_id: item_id.to_owned(),
+            passkey_id: passkey_id.to_owned(),
+        }
+    }
+
+    fn aad(&self) -> String {
+        format!(
+            "weldpass:passkey:{}:{}:{}",
+            self.vault_id, self.item_id, self.passkey_id
+        )
+    }
+}
+
+/// A passkey's PKCS#8 private key sealed directly under the vault's KEK
+/// (one key, no DEK: the document is small and never leaves the server).
+pub fn seal_passkey_key(
+    kek: &Key,
+    location: &PasskeyLocation,
+    pkcs8: &[u8],
+) -> Result<String, EnvelopeError> {
+    seal(kek, pkcs8, &location.aad(), "v1", &mut OsEntropy)
+}
+
+/// The private key `seal_passkey_key` sealed.
+pub fn open_passkey_key(
+    kek: &Key,
+    location: &PasskeyLocation,
+    sealed: &str,
+) -> Result<Vec<u8>, EnvelopeError> {
+    open(kek, sealed, &location.aad())
+}
+
+// ---------------------------------------------------------------------------
 // Checksums and hints
 // ---------------------------------------------------------------------------
 

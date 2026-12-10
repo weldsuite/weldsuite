@@ -38,8 +38,12 @@ data class OfflineCopy(
     fun owner(): CopyOwner = CopyOwner(server, userId, workspaceId, deviceId)
 
     companion object {
-        /** 2: items carry their custom fields and template, which a format 1 copy lacks. */
-        const val COPY_VERSION = 2
+        /**
+         * 3: items carry their passkeys (PASS-013); 2 added custom fields and
+         * the template. An older copy was written by a build that dropped
+         * them, and an incremental sync wouldn't send unchanged items again.
+         */
+        const val COPY_VERSION = 3
 
         /** The format of a copy that doesn't say. */
         const val FIRST_VERSION = 1
@@ -123,6 +127,7 @@ object CopyRules {
 
     fun find(copy: OfflineCopy, vaultId: String, itemId: String): SyncedItem? = copy.vaults[vaultId]?.items?.get(itemId)
 
+    /** A synced item that doesn't say whether it has a passkey has one when it came with any. */
     private fun summary(item: SyncedItem): Item = Item(
         id = item.id,
         vaultId = item.vaultId,
@@ -139,5 +144,6 @@ object CopyRules {
         createdAt = item.createdAt,
         updatedAt = item.updatedAt,
         templateId = item.templateId,
+        hasPasskey = item.hasPasskey ?: !item.passkeys.isNullOrEmpty(),
     )
 }

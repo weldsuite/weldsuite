@@ -10,6 +10,7 @@ import org.weldsuite.api.weldpass.models.HealthEntry
 import org.weldsuite.api.weldpass.models.Item
 import org.weldsuite.api.weldpass.models.Vault
 import java.time.Instant
+import java.time.ZoneId
 import java.util.Locale
 
 class PassLogicTest {
@@ -163,6 +164,25 @@ class PassLogicTest {
         assertEquals("Dec 2, 2026", PassLogic.formatFieldDate("2026-12-02", Locale.US))
         assertEquals("next week", PassLogic.formatFieldDate("next week", Locale.US))
         assertEquals("2026-02-30", PassLogic.formatFieldDate("2026-02-30", Locale.US))
+    }
+
+    @Test
+    fun `a login the list says has a passkey says so until its passkeys are known`() {
+        val login = item("1", "Site").copy(hasPasskey = true)
+        assertTrue(PassLogic.showsPasskeysHint(login, known = false))
+        assertFalse(PassLogic.showsPasskeysHint(login, known = true))
+        assertFalse(PassLogic.showsPasskeysHint(item("2", "No passkey"), known = false))
+        // A server older than passkeys leaves the flag out.
+        assertFalse(PassLogic.showsPasskeysHint(item("3", "Older").copy(hasPasskey = null), known = false))
+        assertFalse(PassLogic.showsPasskeysHint(item("4", "Note", type = Item.Type.NOTE).copy(hasPasskey = true), known = false))
+    }
+
+    @Test
+    fun `a passkey's date shows as a medium date, or as sent when it isn't one`() {
+        val utc = ZoneId.of("UTC")
+        assertEquals("Dec 10, 2026", PassLogic.formatPasskeyDate("2026-12-10T09:30:00.000Z", Locale.US, utc))
+        assertEquals("Dec 10, 2026", PassLogic.formatPasskeyDate("2026-12-10T09:30:00Z", Locale.US, utc))
+        assertEquals("yesterday", PassLogic.formatPasskeyDate("yesterday", Locale.US, utc))
     }
 
     @Test

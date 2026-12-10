@@ -246,6 +246,12 @@
       "date": "Data"
     }
   },
+  "passkeys": {
+    "title": "Passkeys",
+    "created": "Creato il {date}",
+    "revealHint": "This login has a passkey. Reveal the item to see it.",
+    "note": "Passkeys sign in through the WeldPass browser extension."
+  },
   "templates": {
     "startFrom": "Modello",
     "blank": "Nessun modello",

@@ -226,6 +226,7 @@ tracing-subscriber = { version = "0.3.23", default-features = false }
 unicode-normalization = "0.1.26"
 url = "2.5.8"
 uuid = "1.29.0"
+webauthn-rs = "0.6.3"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

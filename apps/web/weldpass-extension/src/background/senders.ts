@@ -3,9 +3,9 @@
  * claims about itself:
  *
  * - `page`: the popup or the settings page. Everything is allowed.
- * - `menu` / `prompt`: the inline menu or the save bar, extension pages framed
- *   into a web page. Only their own requests, for a nonce registered to the
- *   same tab.
+ * - `menu` / `prompt` / `passkey`: the inline menu, the save bar or the
+ *   passkey dialog, extension pages framed into a web page. Only their own
+ *   requests, for a nonce registered to the same tab.
  * - `content`: a content script in a web page. Its frame's origin comes from
  *   the sender's URL, which the browser sets; a page can't forge it.
  *
@@ -17,6 +17,7 @@ export type SenderKind =
   | { kind: 'page' }
   | { kind: 'menu'; tabId: number }
   | { kind: 'prompt'; tabId: number }
+  | { kind: 'passkey'; tabId: number }
   | {
       kind: 'content';
       tabId: number;
@@ -55,6 +56,7 @@ export function senderKind(sender: SenderLike, extensionId: string): SenderKind 
     if (tabId === undefined || tabId < 0) return null;
     if (url.pathname === '/menu.html') return { kind: 'menu', tabId };
     if (url.pathname === '/prompt.html') return { kind: 'prompt', tabId };
+    if (url.pathname === '/passkey.html') return { kind: 'passkey', tabId };
     return null;
   }
 
@@ -67,13 +69,14 @@ export function senderKind(sender: SenderLike, extensionId: string): SenderKind 
 const PREFIX: Record<Exclude<SenderKind['kind'], 'page'>, string> = {
   menu: 'menu:',
   prompt: 'prompt:',
+  passkey: 'passkey:',
   content: 'content:',
 };
 
 /** Whether a sender of this kind may send a message of this type. */
 export function allowed(sender: SenderKind, type: string): boolean {
   if (sender.kind === 'page') {
-    return !type.startsWith('menu:') && !type.startsWith('prompt:') && !type.startsWith('content:');
+    return Object.values(PREFIX).every((prefix) => !type.startsWith(prefix));
   }
   return type.startsWith(PREFIX[sender.kind]);
 }

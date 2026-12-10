@@ -455,3 +455,79 @@ describe('an orphaned copy', () => {
     expect(commandListener).not.toBeNull();
   });
 });
+
+describe('passkey requests from the page (PASS-013)', () => {
+  const ID = '0b5f8a52-1e6c-4f3e-9d2a-6c1e0f6b7a10';
+  const request = { kind: 'get', mediation: 'optional', publicKey: { challenge: 'AAECAwQFBgcICQoLDA0ODxAREhM' } };
+  let posted: unknown[];
+
+  beforeEach(() => {
+    posted = [];
+    vi.spyOn(window, 'postMessage').mockImplementation(((message: unknown, targetOrigin: string) => {
+      expect(targetOrigin).toBe('/');
+      posted.push(message);
+    }) as typeof window.postMessage);
+  });
+
+  const fromPage = (data: Record<string, unknown>, source: unknown = window) =>
+    fire(window, 'message', { source, data: { source: 'weldpass-passkey-page', ...data } });
+  const results = () => posted.filter((message) => (message as { type?: string }).type === 'result');
+  const passkeyHost = () => document.querySelector('weldpass-passkey');
+
+  it('tells the page script it is there, also when asked', async () => {
+    await load();
+    expect(posted).toEqual([{ source: 'weldpass-passkey-content', type: 'ready' }]);
+    await fromPage({ type: 'hello' });
+    expect(posted).toHaveLength(2);
+  });
+
+  it('hands a request to the worker, and the browser takes it when the worker says so', async () => {
+    answers['content:passkey-request'] = { action: 'native' };
+    await load();
+    await fromPage({ type: 'request', id: ID, request });
+    expect(sent.find((message) => message.type === 'content:passkey-request')).toEqual({
+      type: 'content:passkey-request',
+      requestId: ID,
+      request,
+    });
+    expect(results()).toEqual([{ source: 'weldpass-passkey-content', type: 'result', id: ID, result: { kind: 'native' } }]);
+  });
+
+  it("opens the passkey dialog and hands the page the worker's answer", async () => {
+    answers['content:passkey-request'] = { action: 'frame', nonce: NONCE, mode: 'pick' };
+    await load();
+    await fromPage({ type: 'request', id: ID, request });
+    expect(passkeyHost()).not.toBeNull();
+    const result = { kind: 'error', name: 'NotAllowedError' };
+    expect(command({ type: 'passkey:result', requestId: ID, result } as FrameCommand)).toEqual({ status: 'delivered' });
+    expect(results()).toEqual([{ source: 'weldpass-passkey-content', type: 'result', id: ID, result }]);
+    expect(passkeyHost()).toBeNull();
+    // Answered once.
+    expect(command({ type: 'passkey:result', requestId: ID, result } as FrameCommand)).toEqual({ status: 'refused' });
+  });
+
+  it("lets the page race the browser's own autofill when WeldPass offers it in the menu", async () => {
+    answers['content:passkey-request'] = { action: 'menu', nonce: NONCE };
+    await load();
+    await fromPage({ type: 'request', id: ID, request });
+    expect(passkeyHost()).toBeNull();
+    expect(results()).toEqual([{ source: 'weldpass-passkey-content', type: 'result', id: ID, result: { kind: 'race' } }]);
+  });
+
+  it('closes the dialog and tells the worker when the page aborts', async () => {
+    answers['content:passkey-request'] = { action: 'frame', nonce: NONCE, mode: 'save' };
+    await load();
+    await fromPage({ type: 'request', id: ID, request });
+    await fromPage({ type: 'abort', id: ID });
+    expect(passkeyHost()).toBeNull();
+    expect(sent.at(-1)).toEqual({ type: 'content:passkey-abort', requestId: ID });
+  });
+
+  it('listens to its own window only, and to well-formed messages', async () => {
+    await load();
+    await fromPage({ type: 'request', id: ID, request }, {});
+    await fire(window, 'message', { source: window, data: { source: 'someone-else', type: 'request', id: ID } });
+    await fromPage({ type: 'request', id: 'x'.repeat(65), request });
+    expect(types()).not.toContain('content:passkey-request');
+  });
+});

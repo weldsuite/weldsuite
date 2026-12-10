@@ -16,6 +16,7 @@ use weldsuite_kit::generate_id;
 use weldsuite_schema::tenant::{weldpass_item_versions as versions, weldpass_items as items};
 
 use crate::envelope::{ItemLocation, Key, SealedItem, open_item, seal_item};
+use crate::passkeys;
 use crate::schemas::{ItemDocument, host_of, match_scope, parse_item};
 use crate::totp::{TotpCode, parse_totp, totp_code};
 use crate::{PassError, PassResult, int4, millis, now, row_json};
@@ -234,7 +235,9 @@ pub(crate) async fn list_items(
         .into_model::<ItemRow>()
         .all(&orm(db))
         .await?;
-    Ok(rows.iter().map(row_json).collect())
+    let mut json: Vec<Value> = rows.iter().map(row_json).collect();
+    passkeys::mark_has_passkey(db, &mut json).await?;
+    Ok(json)
 }
 
 /// `matchLogins`: the same host, a parent of it, or a subdomain of it, never
@@ -273,7 +276,9 @@ pub(crate) async fn match_logins(
         .into_model::<ItemRow>()
         .all(&orm(db))
         .await?;
-    Ok(rows.iter().map(row_json).collect())
+    let mut json: Vec<Value> = rows.iter().map(row_json).collect();
+    passkeys::mark_has_passkey(db, &mut json).await?;
+    Ok(json)
 }
 
 /// `requireItem`.
@@ -523,6 +528,7 @@ pub(crate) async fn delete_item(
 ) -> PassResult<Item> {
     let (item, ciphertext, dek_wrapped) = require_sealed_item(db, vault_id, item_id).await?;
     let now = now();
+    let db_pool = db;
     let db = orm(db);
     items::Entity::update_many()
         .col_expr(I::DeletedAt, Expr::value(now))
@@ -544,6 +550,8 @@ pub(crate) async fn delete_item(
     })
     .exec_without_returning(&db)
     .await?;
+    // A login's passkeys go with it (ADR PASS-013).
+    passkeys::delete_for_item(db_pool, item_id).await?;
     Ok(item)
 }
 
@@ -570,6 +578,22 @@ pub(crate) async fn move_item(
     .into_iter()
     .next()
     .ok_or_else(|| PassError::Internal("the moved item was not created".to_owned()))?;
+    // Its passkeys follow it, their keys sealed again for the new vault and
+    // item; if that fails the copy goes, and the original stays as it was.
+    if let Err(error) = passkeys::move_with_item(
+        db,
+        source_key,
+        target_key,
+        (source_vault, item_id),
+        (target_vault, &moved.id),
+    )
+    .await
+    {
+        if let Err(cleanup) = delete_item(db, target_vault, &moved.id, actor_id).await {
+            tracing::error!(item_id = %moved.id, error = ?cleanup, "[weldpass] a copy made for a move was left behind");
+        }
+        return Err(error);
+    }
     let source = delete_item(db, source_vault, item_id, actor_id).await?;
     Ok((source, moved))
 }

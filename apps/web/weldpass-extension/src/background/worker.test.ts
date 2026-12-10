@@ -47,6 +47,19 @@ const ITEMS = {
   },
 };
 
+const PASSKEY = {
+  id: 'wpk_1',
+  vaultId: 'vault-1',
+  itemId: 'item-good',
+  itemTitle: 'Example',
+  credentialId: 'Y3JlZA',
+  rpId: 'example.com',
+  userName: 'ada@example.com',
+  userDisplayName: null,
+  createdAt: '2026-12-01T00:00:00Z',
+  lastUsedAt: null,
+};
+
 interface Harness {
   worker: WeldPassWorker;
   calls: Array<{ method: string; path: string; body: unknown }>;
@@ -120,6 +133,12 @@ function harness(): Harness {
     }
     if (url.pathname === '/api/workspaces') return json({ data: [{ id: 'ws_1', name: 'Acme', slug: 'acme' }] });
     if (url.pathname === '/api/weldpass/items/match') return json({ data: [ITEMS.good, ITEMS.evil] });
+    if (url.pathname === '/api/weldpass/passkeys/match') return json({ data: [PASSKEY] });
+    if (/\/passkeys\/[^/]+\/assert$/.test(url.pathname)) {
+      return json({
+        data: { credentialId: PASSKEY.credentialId, authenticatorData: 'YXV0aA', signature: 'c2ln', userHandle: 'dXNlcg', userVerified: true },
+      });
+    }
     if (url.pathname === '/api/weldpass/vaults') {
       return json({ data: [{ id: 'vault-1', kind: 'personal', name: 'Personal', role: 'manager' }] });
     }
@@ -174,6 +193,7 @@ function harness(): Harness {
     removePermission: async () => undefined,
     sendToFrame: async (tabId, command, target) => {
       frames.push({ tabId, command, target });
+      if (command.type === 'passkey:result') return { status: 'delivered' };
       return command.type.startsWith('fill:') ? { status: 'filled', fields: 2 } : { status: 'ok' };
     },
     broadcast: () => undefined,
@@ -721,5 +741,62 @@ describe('save prompt edges', () => {
     const left = [...h.memory.keys()].filter((key) => /^weldpass:(menu|prompt|pending):/.test(key));
     expect(left).toHaveLength(1);
     expect(h.memory.get(left[0]!)).toMatchObject({ tabId: 8 });
+  });
+});
+
+describe('passkeys in the inline menu (PASS-013)', () => {
+  const REQUEST_ID = '0b5f8a52-1e6c-4f3e-9d2a-6c1e0f6b7a10';
+  // WeldPass answers passkey requests in top-level documents only.
+  const top = { ...frame, frameId: 0 };
+  const conditional = {
+    kind: 'get',
+    mediation: 'conditional',
+    publicKey: { challenge: 'AAECAwQFBgcICQoLDA0ODxAREhM', rpId: 'example.com' },
+  };
+
+  it("lists the site's passkeys for its autofill flow, and answers that document on a pick", async () => {
+    await expect(h.worker.passkeys.start(top, REQUEST_ID, conditional)).resolves.toMatchObject({ action: 'menu' });
+    const opened = await h.worker.menuOpen(top, LOGIN_FIELD, 'https://login.example.com');
+    const context = await h.worker.menuInit(top.tabId, opened!.nonce);
+    expect(context?.passkeys).toEqual([{ id: 'wpk_1', title: 'Example', userName: 'ada@example.com' }]);
+
+    await expect(h.worker.menuPasskey(top.tabId, opened!.nonce, 'wpk_1')).resolves.toEqual({ ok: true });
+    const assert = h.calls.find((call) => call.path.endsWith('/assert'));
+    expect(assert?.path).toBe('/api/weldpass/vaults/vault-1/items/item-good/passkeys/wpk_1/assert');
+    expect(h.frames.map((sent) => [sent.command.type, sent.target])).toEqual([
+      ['passkey:result', { frameId: 0, documentId: 'doc-1' }],
+      ['menu:remove', { frameId: 0, documentId: 'doc-1' }],
+    ]);
+    // The menu is closed and the request answered: nothing is left to pick.
+    await expect(h.worker.menuPasskey(top.tabId, opened!.nonce, 'wpk_1')).resolves.toEqual({ ok: false, reason: 'expired' });
+  });
+
+  it('offers no passkey in a menu without a pending request in that document', async () => {
+    await h.worker.passkeys.start({ ...top, documentId: 'doc-other' }, REQUEST_ID, conditional);
+    const opened = await h.worker.menuOpen(top, LOGIN_FIELD, null);
+    expect((await h.worker.menuInit(top.tabId, opened!.nonce))?.passkeys).toBeUndefined();
+    await expect(h.worker.menuPasskey(top.tabId, opened!.nonce, 'wpk_1')).resolves.toEqual({ ok: false, reason: 'expired' });
+    await expect(h.worker.menuReverify(top.tabId, opened!.nonce)).resolves.toEqual({ ok: false, reason: 'expired' });
+  });
+
+  it('confirms at the sign-in server with a fresh sign-in, not the remembered one', async () => {
+    const launch = vi.fn(async (_details: { url: string; interactive: boolean }) => undefined);
+    h.env.launchWebAuthFlow = launch;
+    await h.worker.passkeys.start(top, REQUEST_ID, conditional);
+    const opened = await h.worker.menuOpen(top, LOGIN_FIELD, null);
+    // The sheet was closed: not confirmed.
+    await expect(h.worker.menuReverify(top.tabId, opened!.nonce)).resolves.toEqual({ ok: false, reason: 'cancelled' });
+    const url = new URL(launch.mock.calls[0]![0].url);
+    expect(url.searchParams.get('prompt')).toBe('login');
+    expect(url.searchParams.get('max_age')).toBe('0');
+  });
+
+  it('drops passkey requests on sign-out and when the tab closes', async () => {
+    await h.worker.passkeys.start(top, REQUEST_ID, conditional);
+    await h.worker.tabClosed(top.tabId);
+    expect([...h.memory.keys()].filter((key) => key.startsWith('weldpass:passkey:'))).toEqual([]);
+    await h.worker.passkeys.start(top, REQUEST_ID, conditional);
+    await h.worker.signOut();
+    expect([...h.memory.keys()].filter((key) => key.startsWith('weldpass:passkey:'))).toEqual([]);
   });
 });

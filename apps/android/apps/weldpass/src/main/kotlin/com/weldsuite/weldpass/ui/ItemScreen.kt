@@ -3,6 +3,7 @@ package com.weldsuite.weldpass.ui
 import android.content.Intent
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +28,7 @@ import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -54,6 +56,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -76,6 +80,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.weldsuite.api.weldpass.models.Item
 import org.weldsuite.api.weldpass.models.ItemFields
+import org.weldsuite.api.weldpass.models.Passkey
 import org.weldsuite.api.weldpass.models.TotpCode
 import org.weldsuite.api.weldpass.models.Vault
 import org.weldsuite.core.AppEnvironment
@@ -219,6 +224,9 @@ private fun ItemDetail(
     // values: they stay on screen once the secrets are hidden again. The
     // list doesn't carry them, so they appear with the first reveal.
     var knownFields by remember { mutableStateOf<List<CustomFieldRow>?>(null) }
+    // The login's passkeys as the last reveal brought them: not secret, so
+    // they stay on screen once the secrets are hidden again.
+    var knownPasskeys by remember { mutableStateOf<List<Passkey>?>(null) }
     var revealing by remember { mutableStateOf(false) }
     val revealPrompt = stringResource(R.string.weldpass_lock_reveal_prompt)
     val copyPrompt = stringResource(R.string.weldpass_lock_copy_prompt)
@@ -230,15 +238,17 @@ private fun ItemDetail(
             if (event == Lifecycle.Event.ON_STOP) {
                 revealed = null
                 knownFields = null
+                knownPasskeys = null
             }
         }
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
 
-    /** Keep what a reveal showed of the custom fields, minus the hidden values. */
+    /** Keep what a reveal showed of the custom fields, minus the hidden values, and the passkeys. */
     fun learn(source: RevealedFields) {
         knownFields = PassLogic.customFieldRows(source.customFields, revealed = false)
+        knownPasskeys = source.passkeys
     }
 
     /** Reveal every field (after a confirmation), or hide them again and drop them. */
@@ -293,6 +303,7 @@ private fun ItemDetail(
     }
     val fields = revealed?.fields
     val customRows = revealed?.let { PassLogic.customFieldRows(it.customFields, revealed = true) } ?: knownFields
+    val passkeys = revealed?.passkeys ?: knownPasskeys
     val password = stringResource(R.string.weldpass_item_password)
     val number = stringResource(R.string.weldpass_item_number)
     val cvc = stringResource(R.string.weldpass_item_cvc)
@@ -437,6 +448,17 @@ private fun ItemDetail(
             )
         }
 
+        if (!passkeys.isNullOrEmpty()) {
+            PasskeysSection(passkeys)
+        } else if (PassLogic.showsPasskeysHint(item, known = passkeys != null)) {
+            Text(
+                stringResource(R.string.weldpass_passkeys_reveal_hint),
+                style = secondaryTextStyle(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.tagged("item-passkeys-hint"),
+            )
+        }
+
         // The platform's footer line: type, vault, when it changed and its version.
         Column(verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.xs)) {
             val meta = MaterialTheme.typography.bodySmall
@@ -538,6 +560,56 @@ private fun CustomFieldsSection(
                 },
             )
         }
+    }
+}
+
+/**
+ * A login's passkeys (PASS-013), read-only: the site, the account and when
+ * it was made. The phone never holds a passkey's key and can't use, add or
+ * delete one; the browser extension signs in with them.
+ */
+@Composable
+private fun PasskeysSection(passkeys: List<Passkey>) {
+    val locale = LocalConfiguration.current.locales[0]
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Column(verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.s), modifier = Modifier.tagged("item-passkeys")) {
+        Text(
+            stringResource(R.string.weldpass_passkeys_title),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.semantics { heading() },
+        )
+        passkeys.forEachIndexed { index, passkey ->
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.m),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.small)
+                    .padding(horizontal = Tokens.Spacing.m, vertical = 10.dp)
+                    .semantics(mergeDescendants = true) {}
+                    .tagged("item-passkey-$index"),
+            ) {
+                Icon(Icons.Outlined.Key, contentDescription = null, tint = muted, modifier = Modifier.padding(top = 2.dp).size(16.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        passkey.rpId,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (passkey.userName.isNotEmpty()) {
+                        Text(passkey.userName, style = secondaryTextStyle(), color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    Text(
+                        stringResource(R.string.weldpass_passkeys_created, PassLogic.formatPasskeyDate(passkey.createdAt, locale)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = muted,
+                    )
+                }
+            }
+        }
+        Text(stringResource(R.string.weldpass_passkeys_note), style = secondaryTextStyle(), color = muted)
     }
 }
 

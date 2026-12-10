@@ -9,17 +9,23 @@
  *   only, after checking the frame's origin and the fill policy itself;
  * - hands a submitted login to the worker for the save bar, and keeps
  *   nothing of it;
- * - shows the save bar (an extension page in an iframe) in the top frame.
+ * - shows the save bar (an extension page in an iframe) in the top frame;
+ * - relays the page's passkey requests (ADR PASS-013) between the page
+ *   script (`passkey-page.js`, in the page's own world) and the worker, and
+ *   shows the passkey dialog (an extension page in an iframe) when asked.
  *
  * What it can't do: ask for a password. No message it may send reveals one.
+ * Nor can it use or save a passkey: that takes a click in the extension's own
+ * dialog or menu.
  */
 
 import { evaluateFill, pageContext } from '../lib/fill-policy';
 import { t } from '../lib/i18n';
+import { CONTENT_SOURCE, PAGE_SOURCE, type ContentToPage, type PasskeyResultJson } from '../lib/passkey-wire';
 import type { ContentRequest, ContentResponses, Envelope, FrameCommand, FrameResult } from '../lib/protocol';
 import { loginFields, scopeOf, submittedLogin, type LoginFields, type Scope } from './detect';
 import { fillLogin, fillNewPasswords, fillOtp } from './fill';
-import { FieldIcon, MenuFrame, PromptFrame } from './overlay';
+import { FieldIcon, MenuFrame, PasskeyFrame, PromptFrame } from './overlay';
 
 declare global {
   // eslint-disable-next-line no-var
@@ -41,6 +47,8 @@ let menu: MenuFrame | null = null;
 /** A field the person clicked before it had focus: open its menu once the icon is there. */
 let clicked: HTMLInputElement | null = null;
 let prompt: PromptFrame | null = null;
+/** The page's open passkey request: one per document, a newer one replaces it. */
+let passkey: { requestId: string; frame: PasskeyFrame | null } | null = null;
 const lastCapture = new WeakMap<Scope, number>();
 
 const icon = new FieldIcon(t('inlineOpen'), (keyboard) => void openMenu(keyboard));
@@ -52,6 +60,8 @@ function teardown(): void {
   prompt?.remove();
   menu = null;
   prompt = null;
+  // An orphaned copy can't finish the page's request: the browser takes it.
+  if (passkey) settlePasskey(passkey.requestId, { kind: 'native' });
   chrome.runtime.onMessage.removeListener(onCommand);
 }
 globalThis.__weldpassTeardown = teardown;
@@ -84,7 +94,7 @@ function inputOf(event: Event): HTMLInputElement | null {
 
 function ours(event: Event): boolean {
   const path = event.composedPath();
-  return path.includes(icon.host) || (menu !== null && path.includes(menu.host)) || (prompt !== null && path.includes(prompt.host));
+  return [icon, menu, prompt, passkey?.frame].some((layer) => layer != null && path.includes(layer.host));
 }
 
 function topOrigin(): string | null {
@@ -175,6 +185,7 @@ function reposition(): void {
     icon.reposition();
     if (menu && !menu.reposition()) closeMenu();
     prompt?.reposition();
+    passkey?.frame?.reposition();
   });
 }
 
@@ -226,6 +237,64 @@ async function checkPrompt(): Promise<void> {
   const pending = await send({ type: 'content:prompt-check' });
   if (!pending || prompt) return;
   prompt = new PromptFrame(pending.nonce, t('promptTitle'));
+}
+
+// ── passkeys (PASS-013) ─────────────────────────────────────────────────────
+
+/** To the page script in this window only (`/`: this origin). */
+function toPage(message: ContentToPage): void {
+  window.postMessage(message, '/');
+}
+
+function settlePasskey(requestId: string, result: PasskeyResultJson): boolean {
+  if (passkey?.requestId !== requestId) return false;
+  passkey.frame?.remove();
+  passkey = null;
+  toPage({ source: CONTENT_SOURCE, type: 'result', id: requestId, result });
+  return true;
+}
+
+async function passkeyRequest(requestId: string, request: unknown): Promise<void> {
+  if (passkey) {
+    const old = passkey.requestId;
+    settlePasskey(old, { kind: 'error', name: 'AbortError' });
+    void send({ type: 'content:passkey-abort', requestId: old });
+  }
+  passkey = { requestId, frame: null };
+  const start = await send({ type: 'content:passkey-request', requestId, request });
+  // Aborted, or replaced, while the worker answered.
+  if (passkey?.requestId !== requestId) return;
+  if (!start || start.action === 'native') {
+    settlePasskey(requestId, { kind: 'native' });
+  } else if (start.action === 'frame') {
+    passkey.frame = new PasskeyFrame(start.nonce, start.mode, t('passkeyFrameTitle'));
+  } else {
+    // The site's autofill flow: WeldPass's passkeys show in the inline menu,
+    // the browser's own suggestions beside them; the page takes the first answer.
+    toPage({ source: CONTENT_SOURCE, type: 'result', id: requestId, result: { kind: 'race' } });
+  }
+}
+
+function passkeyAbort(requestId: string): void {
+  if (passkey?.requestId !== requestId) return;
+  passkey.frame?.remove();
+  passkey = null;
+  void send({ type: 'content:passkey-abort', requestId });
+}
+
+/** The page script, in this window's own world: only messages this window posted. */
+function onPageMessage(event: MessageEvent): void {
+  if (event.source !== window) return;
+  const data: unknown = event.data;
+  if (typeof data !== 'object' || data === null || (data as { source?: unknown }).source !== PAGE_SOURCE) return;
+  const message = data as { type?: unknown; id?: unknown; request?: unknown };
+  if (message.type === 'hello') {
+    toPage({ source: CONTENT_SOURCE, type: 'ready' });
+    return;
+  }
+  if (typeof message.id !== 'string' || message.id.length > 64) return;
+  if (message.type === 'request') void passkeyRequest(message.id, message.request);
+  else if (message.type === 'abort') passkeyAbort(message.id);
 }
 
 // ── commands from the worker ────────────────────────────────────────────────
@@ -292,6 +361,8 @@ function handle(command: FrameCommand): FrameResult {
     case 'prompt:poke':
       void checkPrompt();
       return { status: 'ok' };
+    case 'passkey:result':
+      return settlePasskey(command.requestId, command.result) ? { status: 'delivered' } : { status: 'refused' };
   }
 }
 
@@ -318,6 +389,9 @@ document.addEventListener('submit', onSubmit, listen);
 document.addEventListener('click', onClick, listen);
 window.addEventListener('scroll', reposition, { capture: true, passive: true, signal: controller.signal });
 window.addEventListener('resize', reposition, { passive: true, signal: controller.signal });
+window.addEventListener('message', onPageMessage, { signal: controller.signal });
+// The page script may have asked before this script arrived (`document_idle`).
+toPage({ source: CONTENT_SOURCE, type: 'ready' });
 
 if (isTop) void checkPrompt();
 // A field that already has focus when the script arrives (autofocus).

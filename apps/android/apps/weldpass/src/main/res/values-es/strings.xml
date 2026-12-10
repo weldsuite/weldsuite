@@ -267,6 +267,10 @@
     <string name="weldpass_no_workspace_description">Tu cuenta no pertenece a ningún espacio de trabajo de WeldSuite. Crea uno en la web o pide que te inviten y vuelve a comprobarlo.</string>
     <string name="weldpass_no_workspace_sign_out">Cerrar sesión</string>
     <string name="weldpass_no_workspace_title">Aún no hay ningún espacio de trabajo</string>
+    <string name="weldpass_passkeys_created">Created %1$s</string>
+    <string name="weldpass_passkeys_note">Passkeys sign in through the WeldPass browser extension.</string>
+    <string name="weldpass_passkeys_reveal_hint">This login has a passkey. Reveal the item to see it.</string>
+    <string name="weldpass_passkeys_title">Passkeys</string>
     <string name="weldpass_settings_account">Cuenta</string>
     <string name="weldpass_settings_appearance">Apariencia</string>
     <string name="weldpass_settings_autofill">Autocompletar</string>

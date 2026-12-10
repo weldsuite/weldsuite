@@ -264,6 +264,10 @@
     <string name="weldpass_no_workspace_description">Hesabınız bir WeldSuite çalışma alanında değil. Webde bir tane oluşturun veya davet isteyin, sonra tekrar kontrol edin.</string>
     <string name="weldpass_no_workspace_sign_out">Oturumu kapat</string>
     <string name="weldpass_no_workspace_title">Henüz çalışma alanı yok</string>
+    <string name="weldpass_passkeys_created">%1$s tarihinde oluşturuldu</string>
+    <string name="weldpass_passkeys_note">Passkeys sign in through the WeldPass browser extension.</string>
+    <string name="weldpass_passkeys_reveal_hint">This login has a passkey. Reveal the item to see it.</string>
+    <string name="weldpass_passkeys_title">Passkeys</string>
     <string name="weldpass_settings_account">Hesap</string>
     <string name="weldpass_settings_appearance">Görünüm</string>
     <string name="weldpass_settings_autofill">Otomatik doldurma</string>

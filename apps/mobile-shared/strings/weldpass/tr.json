@@ -243,6 +243,12 @@
       "date": "Tarih"
     }
   },
+  "passkeys": {
+    "title": "Passkeys",
+    "created": "{date} tarihinde oluşturuldu",
+    "revealHint": "This login has a passkey. Reveal the item to see it.",
+    "note": "Passkeys sign in through the WeldPass browser extension."
+  },
   "templates": {
     "startFrom": "Şablon",
     "blank": "Şablon yok",

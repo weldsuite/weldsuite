@@ -283,6 +283,7 @@ export const weldpass = {
       vault: 'Vault',
       updated: 'Updated',
       hasTotp: 'Has a 2FA code',
+      hasPasskey: 'Has a passkey',
       site: 'Site',
     },
 
@@ -375,6 +376,18 @@ export const weldpass = {
       totpHint: 'Paste the setup key (base32) or the otpauth:// link from the site.',
       saveFailed: 'Could not save this item.',
       saved: 'Item saved',
+    },
+
+    passkeys: {
+      title: 'Passkeys',
+      created: 'Created',
+      lastUsed: 'Last used',
+      neverUsed: 'Never used',
+      delete: 'Delete',
+      deleteFor: 'Delete the passkey for {site} ({user})',
+      deleteTitle: 'Delete the passkey for {site}?',
+      deleteDescription: '{site} will no longer accept this passkey from WeldPass. You may still be able to sign in another way. This can’t be undone.',
+      deleteFailed: 'Could not delete the passkey.',
     },
 
     customFields: {
@@ -645,6 +658,11 @@ export const weldpass = {
           moved_out: 'moved an item out',
           copied: 'copied an item',
           autofilled: 'autofilled an item',
+        },
+        passkey: {
+          created: 'created a passkey',
+          used: 'used a passkey',
+          deleted: 'deleted a passkey',
         },
         items: {
           imported: 'imported items',

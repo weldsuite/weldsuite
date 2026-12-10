@@ -267,6 +267,10 @@
     <string name="weldpass_no_workspace_description">Jūsu konts nav nevienā WeldSuite darbvietā. Izveidojiet to tīmeklī vai lūdziet uzaicinājumu, pēc tam pārbaudiet vēlreiz.</string>
     <string name="weldpass_no_workspace_sign_out">Izrakstīties</string>
     <string name="weldpass_no_workspace_title">Vēl nav darbvietas</string>
+    <string name="weldpass_passkeys_created">Izveidots %1$s</string>
+    <string name="weldpass_passkeys_note">Passkeys sign in through the WeldPass browser extension.</string>
+    <string name="weldpass_passkeys_reveal_hint">This login has a passkey. Reveal the item to see it.</string>
+    <string name="weldpass_passkeys_title">Passkeys</string>
     <string name="weldpass_settings_account">Konts</string>
     <string name="weldpass_settings_appearance">Izskats</string>
     <string name="weldpass_settings_autofill">Automātiskā aizpilde</string>

@@ -235,6 +235,22 @@ export function useDeleteWeldPassItem() {
 }
 
 /**
+ * Delete one passkey of a login (ADR PASS-013). The lists carry `hasPasskey`
+ * and the trail gets a row, so both refresh. A reveal is never cached; the
+ * caller drops the passkey from the revealed copy it holds.
+ */
+export function useDeleteWeldPassPasskey() {
+  const { weldpassPasskeys } = useAppApi();
+  const qc = useQueryClient();
+
+  return useMutation<void, Error, { vaultId: string; itemId: string; passkeyId: string }>({
+    mutationFn: (input) =>
+      weldpassPasskeys.deletePasskey(input.vaultId, input.itemId, input.passkeyId),
+    onSuccess: (_result, input) => invalidateAfterItemWrite(qc, [input.vaultId]),
+  });
+}
+
+/**
  * Decrypt one item. A mutation rather than a query so it is never cached or
  * replayed — each reveal is a recorded event and should happen exactly when
  * the user asks for it.

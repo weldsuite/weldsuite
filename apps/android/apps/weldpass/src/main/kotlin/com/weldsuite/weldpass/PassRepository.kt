@@ -15,6 +15,7 @@ import org.weldsuite.api.weldpass.models.HealthReport
 import org.weldsuite.api.weldpass.models.Item
 import org.weldsuite.api.weldpass.models.ItemFields
 import org.weldsuite.api.weldpass.models.ItemInput
+import org.weldsuite.api.weldpass.models.Passkey
 import org.weldsuite.api.weldpass.models.Template
 import org.weldsuite.api.weldpass.models.TotpCode
 import org.weldsuite.api.weldpass.models.Vault
@@ -30,13 +31,15 @@ data class Loadable<T>(
 )
 
 /**
- * What a reveal hands the screen that asked: the item's sealed fields and
- * its custom fields, in order (empty when it has none, or the server sent
- * none). Never kept outside that screen's state.
+ * What a reveal hands the screen that asked: the item's sealed fields, its
+ * custom fields, in order, and a login's passkeys without their keys (each
+ * empty when it has none, or the server sent none). Never kept outside that
+ * screen's state.
  */
 data class RevealedFields(
     val fields: ItemFields,
     val customFields: List<CustomField> = emptyList(),
+    val passkeys: List<Passkey> = emptyList(),
 )
 
 /**
@@ -90,17 +93,17 @@ class PassRepository(private val env: AppEnvironment, val offline: OfflineStore)
     }
 
     /**
-     * The item's secret fields and its custom fields: from the copy when it
-     * holds the item (the reveal is queued for the vault's trail), else from
+     * The item's secret fields, its custom fields and its passkeys: from the
+     * copy when it holds the item (the reveal is queued for the vault's trail), else from
      * the server, which audits it.
      */
     suspend fun reveal(vaultId: String, itemId: String): RevealedFields {
         offline.snapshot.value.readable?.let { CopyRules.find(it, vaultId, itemId) }?.let { item ->
             offline.recordEvent(vaultId, itemId, DeviceEvent.Action.REVEALED)
-            return RevealedFields(item.fields, item.customFields.orEmpty())
+            return RevealedFields(item.fields, item.customFields.orEmpty(), item.passkeys.orEmpty())
         }
         val item = apiCall { api.revealItem(vaultId, itemId) }.data
-        return RevealedFields(item.fields, item.customFields.orEmpty())
+        return RevealedFields(item.fields, item.customFields.orEmpty(), item.passkeys.orEmpty())
     }
 
     /** The workspace's own item templates. The built-in ones ship with the app (`PassTemplates`). */
