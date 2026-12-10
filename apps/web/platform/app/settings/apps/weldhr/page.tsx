@@ -9,7 +9,6 @@ import { DepartmentsTab } from '@/app/weldhr/settings/components/departments-tab
 import { LeaveTypesTab } from '@/app/weldhr/settings/components/leave-types-tab';
 import { SelfServiceTab } from '@/app/weldhr/settings/components/self-service-tab';
 import { WorkLocationsTab } from '@/app/weldhr/settings/components/work-locations-tab';
-import { useHrPayrollFlag } from '@/hooks/queries/use-weldhr-payroll-queries';
 import { PaySchedulesTab } from './pay-schedules-tab';
 
 const HR_TABS = ['departments', 'leave-types', 'work-locations', 'self-service'] as const;
@@ -23,13 +22,12 @@ function isSettingsTab(value: string | undefined): value is SettingsTab {
 export default function WeldHrSettingsPage() {
   const ts = getTranslations('settings');
   const hr = getTranslations('weldhr');
-  const { can } = usePermissions();
-  const payrollFlag = useHrPayrollFlag();
+  const { can, isLoading: permissionsLoading } = usePermissions();
   const search = useSearch({ from: '/settings/apps/weldhr' });
   const navigate = useNavigate();
   const canManage = can('employees:manage');
-  // Pay schedules need the weldhr-payroll flag as well as payroll:manage.
-  const canPayroll = payrollFlag.enabled && can('payroll:manage');
+  // Pay schedules need payroll:manage.
+  const canPayroll = can('payroll:manage');
 
   const allowed: SettingsTab[] = [...(canManage ? HR_TABS : []), ...(canPayroll ? (['pay-schedules'] as const) : [])];
   const requested = isSettingsTab(search.tab) ? search.tab : undefined;
@@ -55,8 +53,8 @@ export default function WeldHrSettingsPage() {
     ...(canPayroll ? [{ id: 'pay-schedules', label: hr.settings.tabs.paySchedules, icon: Banknote }] : []),
   ];
 
-  // A deep link to the pay schedules waits for the flag rather than falling back to another tab.
-  const waitingForPayroll = requested === 'pay-schedules' && payrollFlag.isLoading;
+  // A deep link to the pay schedules waits for the permissions rather than falling back to another tab.
+  const waitingForPayroll = requested === 'pay-schedules' && permissionsLoading;
 
   return (
     // `min-w-0`: never wider than the settings column, so the list's toolbar and row menus stay reachable.

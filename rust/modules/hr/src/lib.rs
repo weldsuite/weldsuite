@@ -3,8 +3,8 @@
 //! offboarding checklists, shifts, attendance, leave, open shifts and shift
 //! requests, work locations, expense declarations, sick reports,
 //! announcements, coaching, evaluations, KPIs and milestones, the My HR
-//! self-service routes (`/me`), and payroll (`/payroll`, behind the
-//! `weldhr-payroll` flag) with its engines in `weldsuite-payroll-domain`.
+//! self-service routes (`/me`), and payroll (`/payroll`) with its engines in
+//! `weldsuite-payroll-domain`.
 //!
 //! Paths, bodies, status codes, messages and entity events are the
 //! TypeScript worker's; its tests run against this crate in the `hr`
@@ -142,7 +142,7 @@ where
     Q: PermissionQueries + 'static,
 {
     // `meRoutes.use('*', requirePermission('employees:self'))`: ahead of
-    // every /me route's own middleware (the payroll flag).
+    // every /me route's own middleware.
     let me = me::routes(gate)
         .merge(payroll::me_routes(gate))
         .layer(gate.require([EMPLOYEES_SELF]));

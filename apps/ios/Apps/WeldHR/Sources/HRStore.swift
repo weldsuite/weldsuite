@@ -707,7 +707,8 @@ final class HRStore {
                 )
             })
         case let .default(status, response):
-            // 404 while the `weldhr-payroll` flag is off: the Pay screen says so instead of an error.
+            // 404 from a server that still has the `weldhr-payroll` flag (a self-hosted install on an
+            // older release) with it off: the Pay screen says so instead of an error.
             if status == 404 { return .off }
             throw Self.failure(status, try? response.body.json.error)
         }

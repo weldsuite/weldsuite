@@ -92,7 +92,6 @@ import {
   useHrEmployees,
   useUpdateHrEmployee,
 } from '@/hooks/queries/use-weldhr-queries';
-import { useHrPayrollFlag } from '@/hooks/queries/use-weldhr-payroll-queries';
 import { EmployeeAttendanceTab } from '@/app/weldhr/components/employee-tabs/attendance-tab';
 import { EmployeeLeaveTab } from '@/app/weldhr/components/employee-tabs/leave-tab';
 import { EmployeePayrollTab } from '@/app/weldhr/components/employee-tabs/payroll-tab';
@@ -763,9 +762,8 @@ export function HrEmployeePanel(props: Readonly<ObjectPanelComponentProps>) {
   const canReadAttendance = can('attendance:read');
   const canReadLeave = can('leave:read');
   const showWorkspaceAccount = canUpdate || can('team:create') || can('team:read');
-  // The Payroll tab needs the weldhr-payroll flag and payroll:read.
-  const payrollFlag = useHrPayrollFlag();
-  const canSeePayroll = payrollFlag.enabled && can('payroll:read');
+  // The Payroll tab needs payroll:read.
+  const canSeePayroll = can('payroll:read');
 
   // The tabs this member may open, in strip order.
   const tabConfigEntries = useMemo<TabConfigEntry[]>(() => {
@@ -808,7 +806,7 @@ export function HrEmployeePanel(props: Readonly<ObjectPanelComponentProps>) {
   );
   // A tab that is switched off, or not (yet) allowed, shows the first visible
   // one instead — without forgetting the choice, so a deep link to Payroll
-  // opens it once the payroll flag has loaded.
+  // opens it once the permissions have loaded.
   const shownTab: HrEmployeeTabId = visibleTabs.some((entry) => entry.id === activeTab)
     ? activeTab
     : (visibleTabs[0]?.id ?? 'overview');

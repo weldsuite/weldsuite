@@ -7,8 +7,8 @@ use axum::response::{IntoResponse, Response};
 use http::header::CACHE_CONTROL;
 use serde_json::json;
 use weldsuite_catalogs::flags::{
-    CHAT_VISUALS_GALLERY, UPGRADE_BUTTON, WELDFLOW_MOVE_TASK, WELDHR_PAYROLL,
-    WELDHR_PAYROLL_DIGIPOORT, WELDMERGE_SECURITY,
+    CHAT_VISUALS_GALLERY, UPGRADE_BUTTON, WELDFLOW_MOVE_TASK, WELDHR_PAYROLL_DIGIPOORT,
+    WELDMERGE_SECURITY,
 };
 use weldsuite_kit::Data;
 use weldsuite_pipeline::Flags;
@@ -17,7 +17,9 @@ pub(crate) async fn list(flags: Flags) -> Response {
     let body = json!({
         "upgrade-button": flags.is_on(UPGRADE_BUTTON).await,
         "weldflow-move-task": flags.is_on(WELDFLOW_MOVE_TASK).await,
-        "weldhr-payroll": flags.is_on(WELDHR_PAYROLL).await,
+        // Payroll has no flag any more; always true, for platform builds from
+        // before that which still read it to show the payroll pages.
+        "weldhr-payroll": true,
         "weldhr-payroll-digipoort": flags.is_on(WELDHR_PAYROLL_DIGIPOORT).await,
         "chat-visuals-gallery": flags.is_on(CHAT_VISUALS_GALLERY).await,
         "weldmerge-security": flags.is_on(WELDMERGE_SECURITY).await,

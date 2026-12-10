@@ -917,10 +917,6 @@ export const weldhr = {
     title: 'Nómina',
     employeeTab: 'Nómina',
     ready: 'Listo',
-    notEnabled: {
-      title: 'La nómina aún no está activada',
-      description: 'La nómina se está implantando por espacio de trabajo. Pide a WeldSuite que la active en el tuyo.',
-    },
     common: {
       employer: 'Empleador',
       employee: 'Empleado',

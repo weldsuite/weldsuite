@@ -88,7 +88,7 @@ scheduled jobs. It serves every module:
   on- and offboarding, shifts, attendance, leave, open shifts and shift
   requests, work locations, expense declarations, sick reports,
   announcements, coaching, evaluations, KPIs and milestones, My HR, and
-  payroll behind the `weldhr-payroll` flag: employers, schedules, employee
+  payroll: employers, schedules, employee
   pay, runs, payslip PDFs, SEPA and NACHA files, the loonaangifte, US forms,
   corrections, annual statements and the WeldBooks journal; the Dutch and US
   engines are `crates/payroll-domain`, checked against vectors the
