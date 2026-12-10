@@ -87,15 +87,17 @@ impl GrantSize {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct ShadowReport {
     size: GrantSize,
-    /// The tokens used since the wallet's last period began; `None` when
-    /// the wallet starts with this grant.
+    /// The tokens used since the last paid period began; `None` when this
+    /// grant starts the first paid period ([`LastPeriod::First`]).
     used: Option<i64>,
 }
 
 impl ShadowReport {
     /// The plan tokens the live rules would expire at this grant: the last
-    /// period's grant (taken as this one's) less what was used since, as
-    /// usage spends plan tokens first. Nothing when the wallet is new.
+    /// paid period's grant (taken as this one's) less what was used since,
+    /// as usage spends plan tokens first. Nothing at the first paid grant,
+    /// which has no paid tokens before it (Free's own tokens left, which the
+    /// live rules would expire too, aren't estimated).
     fn would_expire(self) -> i64 {
         self.used
             .map_or(0, |used| (self.size.live() - used.max(0)).max(0))
@@ -149,9 +151,35 @@ async fn used_since(
     Ok(-spent.flatten().unwrap_or(0))
 }
 
+/// What a wallet's period says at a grant at `anchor`, read before the
+/// wallet moves to the new period.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum LastPeriod {
+    /// The period already starts at `anchor`: this one was granted before.
+    Granted,
+    /// A paid period, from its start: a grant points the wallet's period
+    /// end at the next anchor, so it ends at `anchor`.
+    Paid(OffsetDateTime),
+    /// No paid period before this one: no wallet yet, the calendar month
+    /// of the wallet provisioning creates (Free's), or a period that ends
+    /// off this anchor.
+    First,
+}
+
+impl LastPeriod {
+    /// From the wallet's `(period_start, period_end)`.
+    fn of(period: Option<(OffsetDateTime, OffsetDateTime)>, anchor: OffsetDateTime) -> Self {
+        let anchor = instant(anchor);
+        match period {
+            Some((start, _)) if start >= anchor => Self::Granted,
+            Some((start, end)) if end == anchor => Self::Paid(start),
+            _ => Self::First,
+        }
+    }
+}
+
 /// The shadow report for a grant at `anchor`, read before the wallet moves
-/// to the new period: `None` when its period already starts there (this
-/// period was granted before).
+/// to the new period: `None` when this period was granted before.
 async fn shadow_report(
     tx: &impl ConnectionTrait,
     workspace_id: &str,
@@ -159,17 +187,17 @@ async fn shadow_report(
     anchor: OffsetDateTime,
 ) -> Result<Option<ShadowReport>, DbErr> {
     use workspace_credits::Column as W;
-    let period_start: Option<OffsetDateTime> = workspace_credits::Entity::find()
+    let period: Option<(OffsetDateTime, OffsetDateTime)> = workspace_credits::Entity::find()
         .select_only()
-        .column(W::PeriodStart)
+        .columns([W::PeriodStart, W::PeriodEnd])
         .filter(W::WorkspaceId.eq(workspace_id))
         .into_tuple()
         .one(tx)
         .await?;
-    let used = match period_start {
-        Some(since) if since >= instant(anchor) => return Ok(None),
-        Some(since) => Some(used_since(tx, workspace_id, since).await?),
-        None => None,
+    let used = match LastPeriod::of(period, anchor) {
+        LastPeriod::Granted => return Ok(None),
+        LastPeriod::Paid(since) => Some(used_since(tx, workspace_id, since).await?),
+        LastPeriod::First => None,
     };
     Ok(Some(ShadowReport { size, used }))
 }
@@ -458,6 +486,29 @@ mod tests {
         };
         assert_eq!(new_wallet.would_expire(), 0);
         assert_eq!(new_wallet.json()["usedLastPeriod"], Value::Null);
+    }
+
+    #[test]
+    fn only_a_paid_period_ending_at_the_anchor_has_tokens_to_expire() {
+        use time::macros::datetime;
+        let anchor = datetime!(2026-12-10 14:03:22 UTC);
+        // The wallet provisioning creates holds Free's calendar month: the
+        // first paid grant has no paid tokens before it.
+        let provisioned = (
+            datetime!(2026-12-01 00:00 UTC),
+            datetime!(2027-01-01 00:00 UTC),
+        );
+        assert_eq!(LastPeriod::of(Some(provisioned), anchor), LastPeriod::First);
+        assert_eq!(LastPeriod::of(None, anchor), LastPeriod::First);
+        // The last paid grant pointed the period's end at this anchor.
+        let paid = (datetime!(2026-11-10 14:03:22 UTC), anchor);
+        assert_eq!(
+            LastPeriod::of(Some(paid), anchor),
+            LastPeriod::Paid(datetime!(2026-11-10 14:03:22 UTC))
+        );
+        // This anchor was granted already.
+        let granted = (anchor, datetime!(2027-01-10 14:03:22 UTC));
+        assert_eq!(LastPeriod::of(Some(granted), anchor), LastPeriod::Granted);
     }
 
     #[test]
