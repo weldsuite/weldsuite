@@ -655,5 +655,71 @@
   },
   "hideField": {
     "message": "Slėpti $1"
+  },
+  "passkeyFrameTitle": {
+    "message": "WeldPass passkey"
+  },
+  "passkeyPickTitle": {
+    "message": "Sign in to $1 with a passkey"
+  },
+  "passkeyPickLabel": {
+    "message": "Passkeys for this site"
+  },
+  "passkeyNone": {
+    "message": "WeldPass has no passkey for this site any more."
+  },
+  "passkeyOtherDevice": {
+    "message": "Use another device or security key"
+  },
+  "passkeySaveTitle": {
+    "message": "Save a passkey for $1?"
+  },
+  "passkeySaveWhere": {
+    "message": "Save it to"
+  },
+  "passkeySaveAddTo": {
+    "message": "Add to $1"
+  },
+  "passkeySaveNewLogin": {
+    "message": "A new login"
+  },
+  "passkeySave": {
+    "message": "Save passkey"
+  },
+  "passkeyOwnServer": {
+    "message": "This passkey is for your WeldSuite sign-in. Keep another way to sign in too: WeldPass can only use it while you're signed in."
+  },
+  "passkeyExists": {
+    "message": "WeldPass already has a passkey for this account."
+  },
+  "passkeyExistsOk": {
+    "message": "Supratau"
+  },
+  "passkeyReverify": {
+    "message": "This site asks WeldPass to confirm it's you. Sign in to WeldSuite again to use the passkey."
+  },
+  "passkeyReverifyButton": {
+    "message": "Patvirtinkite, kad tai jūs"
+  },
+  "passkeyReverifyFailed": {
+    "message": "Not confirmed. Try again."
+  },
+  "passkeyExpired": {
+    "message": "This request has ended. Try again on the site."
+  },
+  "passkeyNotAllowed": {
+    "message": "You can't save to that vault any more."
+  },
+  "menuPasskeyFor": {
+    "message": "Passkey for $1"
+  },
+  "settingsPasskeys": {
+    "message": "Passkeys"
+  },
+  "settingsPasskeysOffer": {
+    "message": "Offer WeldPass for passkeys"
+  },
+  "settingsPasskeysHelp": {
+    "message": "When a site asks for a passkey, WeldPass offers to sign in with one from your vaults or to save a new one. Off: only the browser's own passkeys."
   }
 }

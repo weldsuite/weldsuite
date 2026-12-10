@@ -141,7 +141,7 @@
     "permissionBody": "Permiteți WeldChat să folosească microfonul (și camera pentru video) în Setări pentru a participa la apeluri.",
     "fullScreenTitle": "Ring when WeldChat is closed",
     "fullScreenBody": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.",
-    "fullScreenLater": "Not now"
+    "fullScreenLater": "Nu acum"
   },
   "channel": {
     "loadingTitle": "Se încarcă…",

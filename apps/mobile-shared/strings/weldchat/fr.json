@@ -141,7 +141,7 @@
     "permissionBody": "Autorisez WeldChat à utiliser le microphone (et la caméra pour la vidéo) dans les Paramètres pour participer aux appels.",
     "fullScreenTitle": "Ring when WeldChat is closed",
     "fullScreenBody": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.",
-    "fullScreenLater": "Not now"
+    "fullScreenLater": "Pas maintenant"
   },
   "channel": {
     "loadingTitle": "Chargement…",
