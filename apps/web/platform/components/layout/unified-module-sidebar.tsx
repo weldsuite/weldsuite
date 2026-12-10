@@ -184,8 +184,7 @@ export function UnifiedModuleSidebar({ user, currentWorkspace, workspaces = [], 
       menuItems = [{ group: '', items: [], customContent: <EntitySwitcher /> }, ...weldbooksItems.adjust(staticItems)];
       break;
     case 'weldhr':
-      // My HR on top for whoever has it, collapsible next to the team view;
-      // payroll items follow the weldhr-payroll flag.
+      // My HR on top for whoever has it, collapsible next to the team view.
       // The legal-entity switcher sits on top once the workspace has an entity WeldHR is enabled for.
       menuItems = hrEntity.hasEntities
         ? [{ group: '', items: [], customContent: <WeldhrEntitySwitcher />, sticky: true }, ...weldhrItems.adjust(staticItems)]

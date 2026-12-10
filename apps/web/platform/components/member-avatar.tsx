@@ -2,12 +2,12 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
 import { useMemberAvatar } from '@/hooks/use-member-avatar';
 
-/** First letters of the first two words: "Ada Lovelace" → "AL". */
-export function memberInitials(name: string | null | undefined): string {
+/** First letters of the first two words: "Ada Lovelace" → "AL"; with `max` 1, "A". */
+export function memberInitials(name: string | null | undefined, max: 1 | 2 = 2): string {
   const words = (name ?? '').trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return '?';
   return words
-    .slice(0, 2)
+    .slice(0, max)
     .map((word) => word.charAt(0).toUpperCase())
     .join('');
 }
@@ -32,6 +32,8 @@ export interface MemberAvatarProps {
   fallbackStyle?: CSSProperties;
   /** Replaces the initials, e.g. with an icon. */
   fallback?: ReactNode;
+  /** How many letters the initials have at most: 2 by default, 1 in WeldMail. */
+  maxInitials?: 1 | 2;
   /** Names the image for screen readers; it is decorative (empty alt) by default. */
   alt?: string;
   title?: string;
@@ -55,6 +57,7 @@ export function MemberAvatar({
   fallbackClassName,
   fallbackStyle,
   fallback,
+  maxInitials = 2,
   alt,
   title,
   'aria-hidden': ariaHidden,
@@ -64,7 +67,7 @@ export function MemberAvatar({
     <Avatar className={className} style={style} title={title} aria-hidden={ariaHidden}>
       {src && <AvatarImage src={src} alt={alt} />}
       <AvatarFallback className={fallbackClassName} style={fallbackStyle}>
-        {fallback ?? memberInitials(name || email)}
+        {fallback ?? memberInitials(name || email, maxInitials)}
       </AvatarFallback>
     </Avatar>
   );

@@ -15,11 +15,6 @@ export const weldhrPayroll = {
     employeeTab: 'Payroll',
     ready: 'Ready',
 
-    notEnabled: {
-      title: 'Payroll is not turned on yet',
-      description: 'Payroll is being rolled out per workspace. Ask WeldSuite to turn it on for yours.',
-    },
-
     common: {
       employer: 'Employer',
       employee: 'Employee',

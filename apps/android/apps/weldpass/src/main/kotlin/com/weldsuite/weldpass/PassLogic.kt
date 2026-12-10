@@ -8,6 +8,7 @@ import java.net.URI
 import java.text.Collator
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
@@ -179,6 +180,20 @@ object PassLogic {
             masked = masked,
         )
     }
+
+    /**
+     * Whether the item screen says "reveal to see its passkey": a login the
+     * list says has one, before its passkeys are known. They only come with
+     * the reveal (or the offline copy).
+     */
+    fun showsPasskeysHint(item: Item, known: Boolean): Boolean =
+        !known && item.type == Item.Type.LOGIN && item.hasPasskey == true
+
+    /** When a passkey was made, as a medium date in [locale] and [zone]; the text as it is when it doesn't parse. */
+    fun formatPasskeyDate(iso: String, locale: Locale = Locale.getDefault(), zone: ZoneId = ZoneId.systemDefault()): String =
+        runCatching {
+            DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale).withZone(zone).format(Instant.parse(iso))
+        }.getOrDefault(iso)
 
     private fun collator(locale: Locale): Collator = Collator.getInstance(locale).apply { strength = Collator.PRIMARY }
 }

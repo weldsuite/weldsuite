@@ -194,6 +194,25 @@ object CallRules {
     const val DEFAULT_RING_MS = 60_000L
 
     /**
+     * How long a ring has left: until its `expiresAt`, or [DEFAULT_RING_MS]
+     * when it names none; zero or less once it is over.
+     */
+    fun ringRemainingMs(expiresAt: Long?, now: Long): Long = (expiresAt ?: (now + DEFAULT_RING_MS)) - now
+
+    /** After "Not now", ask for full-screen notifications again this much later. */
+    const val FULL_SCREEN_ASK_AGAIN_MS = 7L * 24 * 60 * 60 * 1000
+
+    /**
+     * Whether to ask for full-screen notifications, without which a ring
+     * can't wake the phone or show over the lock screen (Android 14 grants
+     * them to an app from Google Play only when Play lists it as a calling
+     * app): when they're off while notifications are on, and the person
+     * didn't put it off in the last week.
+     */
+    fun shouldAskForFullScreen(canUseFullScreen: Boolean, notificationsOn: Boolean, putOffAt: Long?, now: Long): Boolean =
+        !canUseFullScreen && notificationsOn && (putOffAt == null || now - putOffAt >= FULL_SCREEN_ASK_AGAIN_MS)
+
+    /**
      * The ring to recover after the app was away: a DM call someone else
      * started that only they are in, still ringing or live (the backend's
      * rule for who gets rung).

@@ -112,6 +112,8 @@ class OfflineCopyTest {
         assertTrue(CopyRules.belongsTo(copy, owner))
         assertTrue(!CopyRules.belongsTo(copy, owner.copy(deviceId = "dev_2")))
         assertTrue(!CopyRules.belongsTo(copy.copy(version = 1), owner))
+        // Format 2 dropped passkeys: synced again in full too.
+        assertTrue(!CopyRules.belongsTo(copy.copy(version = 2), owner))
     }
 
     @Test
@@ -142,6 +144,37 @@ class OfflineCopyTest {
         assertTrue(CopyRules.belongsTo(read, owner))
         assertEquals("db.example.com", CopyRules.find(read, "v1", "a")!!.customFields!!.single().value)
         assertEquals("server", CopyRules.itemsOf(read).single().templateId)
+    }
+
+    @Test
+    fun `the copy keeps passkeys as they came, and items without them have none`() {
+        val passkey = """{"id":"wpk_1","vaultId":"v1","itemId":"a","credentialId":"q83vEjRWeJA","rpId":"example.com",""" +
+            """"userName":"me@example.com","userDisplayName":null,"createdAt":"2026-12-10T09:30:00.000Z","lastUsedAt":null}"""
+        fun itemJson(id: String, extra: String = "") =
+            """{"id":"$id","vaultId":"v1","type":"login","title":"$id","subtitle":"me","url":null,"host":null,"hasTotp":false,""" +
+                """"passwordChangedAt":null,"version":1,"createdBy":null,"updatedBy":null,"createdAt":"2026-01-01T00:00:00Z",""" +
+                """"updatedAt":"2026-01-01T00:00:00Z","fields":{"username":"me","password":"pw"}$extra}"""
+        val answer = """{"wipe":false,"reason":null,"syncedAt":"2026-12-10T10:00:00Z","vaults":[{"vault":""" +
+            WeldJson.encodeToString(Vault.serializer(), vault("v1")) +
+            ""","cursor":"c1","full":true,"items":[""" +
+            listOf(
+                itemJson("a", ""","hasPasskey":true,"passkeys":[$passkey]"""),
+                // A server older than passkeys: neither key.
+                itemJson("b"),
+                // Passkeys without the flag: the list still says it has one.
+                itemJson("c", ""","passkeys":[$passkey]"""),
+            ).joinToString(",") +
+            """],"deletedIds":[]}],"removedVaultIds":[]}"""
+        val synced = updated(CopyRules.apply(CopyRules.empty(owner), WeldJson.decodeFromString(SyncResult.serializer(), answer))).copy
+        val read = WeldJson.decodeFromString(OfflineCopy.serializer(), WeldJson.encodeToString(OfflineCopy.serializer(), synced))
+        assertEquals(synced, read)
+        val kept = CopyRules.find(read, "v1", "a")!!.passkeys!!.single()
+        assertEquals("example.com", kept.rpId)
+        assertEquals("me@example.com", kept.userName)
+        assertNull(kept.userDisplayName)
+        assertNull(kept.lastUsedAt)
+        assertNull(CopyRules.find(read, "v1", "b")!!.passkeys)
+        assertEquals(mapOf("a" to true, "b" to false, "c" to true), CopyRules.itemsOf(read).associate { it.id to it.hasPasskey })
     }
 
     @Test

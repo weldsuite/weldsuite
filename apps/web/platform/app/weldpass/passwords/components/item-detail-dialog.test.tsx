@@ -4,7 +4,7 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type {
   WeldPassItem,
@@ -14,6 +14,7 @@ import type {
 const revealItem = vi.fn();
 const deleteItem = vi.fn();
 const restoreItem = vi.fn();
+const deletePasskey = vi.fn();
 
 vi.mock('@weldsuite/i18n/client', () => ({
   // Keys echo back, with params appended so interpolation is visible.
@@ -22,6 +23,7 @@ vi.mock('@weldsuite/i18n/client', () => ({
 
 vi.mock('@/hooks/queries/use-weldpass-passwords-queries', () => ({
   useRevealWeldPassItem: () => ({ mutateAsync: revealItem, isPending: false }),
+  useDeleteWeldPassPasskey: () => ({ mutateAsync: deletePasskey, isPending: false }),
   useDeleteWeldPassItem: () => ({ mutateAsync: deleteItem, isPending: false }),
   useWeldPassTotp: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useRestoreWeldPassItem: () => ({ mutateAsync: restoreItem, isPending: false }),
@@ -260,6 +262,60 @@ describe('ItemDetailDialog', () => {
 
       await waitFor(() => expect(writeText).toHaveBeenCalledWith('correct horse'));
       expect(screen.queryByDisplayValue('correct horse')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('passkeys', () => {
+    const passkey = {
+      id: 'wpk_1',
+      vaultId: 'wpv_1',
+      itemId: 'wpi_1',
+      credentialId: 'abc',
+      rpId: 'github.com',
+      userName: 'dev@acme.com',
+      userDisplayName: 'Dev',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      lastUsedAt: null,
+    };
+
+    it('lists them after a reveal, and deletes one after confirming', async () => {
+      const user = userEvent.setup();
+      revealItem.mockResolvedValue({ ...revealed, hasPasskey: true, passkeys: [passkey] });
+      deletePasskey.mockResolvedValue(undefined);
+      renderDialog();
+
+      expect(screen.queryByText('github.com')).not.toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'weldpass.passwords.detail.reveal' }));
+      expect(await screen.findByText('github.com')).toBeInTheDocument();
+      expect(screen.getByText(/passkeys.neverUsed/)).toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: 'weldpass.passwords.passkeys.deleteFor' }));
+      expect(deletePasskey).not.toHaveBeenCalled();
+      const dialog = (await screen.findAllByRole('dialog')).at(-1) as HTMLElement;
+      await user.click(
+        within(dialog).getByRole('button', { name: 'weldpass.passwords.passkeys.delete' }),
+      );
+
+      await waitFor(() =>
+        expect(deletePasskey).toHaveBeenCalledWith({
+          vaultId: 'wpv_1',
+          itemId: 'wpi_1',
+          passkeyId: 'wpk_1',
+        }),
+      );
+      await waitFor(() => expect(screen.queryByText('github.com')).not.toBeInTheDocument());
+    });
+
+    it('shows no Delete to a viewer', async () => {
+      const user = userEvent.setup();
+      revealItem.mockResolvedValue({ ...revealed, passkeys: [passkey] });
+      renderDialog({ canEdit: false });
+
+      await user.click(screen.getByRole('button', { name: 'weldpass.passwords.detail.reveal' }));
+      expect(await screen.findByText('github.com')).toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: 'weldpass.passwords.passkeys.deleteFor' }),
+      ).not.toBeInTheDocument();
     });
   });
 });

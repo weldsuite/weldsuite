@@ -2,7 +2,7 @@
  * Settings → Apps → WeldHR → Pay schedules: the pay schedules of each
  * employer. The employers themselves (legal entity, tax numbers, salary
  * account, WeldBooks link) are managed on Settings → Entities. The page shows
- * this tab only with the weldhr-payroll flag and payroll:manage.
+ * this tab only with payroll:manage.
  */
 
 import { useState } from 'react';

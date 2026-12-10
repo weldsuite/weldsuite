@@ -271,6 +271,7 @@ export const weldpass = {
       vault: 'Coffre',
       updated: 'Mis à jour',
       hasTotp: 'A un code 2FA',
+      hasPasskey: 'A une passkey',
       site: 'Site',
     },
     empty: {
@@ -355,6 +356,18 @@ export const weldpass = {
       saveFailed: 'Impossible d’enregistrer cet élément.',
       saved: 'Élément enregistré',
     },
+    passkeys: {
+      title: 'Passkeys',
+      created: 'Créée',
+      lastUsed: 'Dernière utilisation',
+      neverUsed: 'Jamais utilisée',
+      delete: 'Supprimer',
+      deleteFor: 'Supprimer la passkey de {site} ({user})',
+      deleteTitle: 'Supprimer la passkey de {site} ?',
+      deleteDescription: '{site} n’acceptera plus cette passkey depuis WeldPass. Vous pourrez peut-être encore vous connecter autrement. Cette action est irréversible.',
+      deleteFailed: 'Impossible de supprimer la passkey.',
+    },
+
     customFields: {
       title: 'Champs personnalisés',
       add: 'Ajouter un champ',
@@ -610,6 +623,11 @@ export const weldpass = {
           moved_out: 'a déplacé un élément hors de ce coffre',
           copied: 'a copié un élément',
           autofilled: 'a rempli automatiquement avec un élément',
+        },
+        passkey: {
+          created: 'a créé une passkey',
+          used: 'a utilisé une passkey',
+          deleted: 'a supprimé une passkey',
         },
         items: {
           imported: 'a importé des éléments',

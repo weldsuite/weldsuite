@@ -13,8 +13,6 @@ export const featureFlagsResponseSchema = z.object({
   'upgrade-button': z.boolean(),
   /** WeldFlow "Move to project" action (task list row + detail panel). */
   'weldflow-move-task': z.boolean(),
-  /** WeldHR payroll screens (weldsuite-documentation/plans/weldhr-payroll.md). */
-  'weldhr-payroll': z.boolean(),
   /** Sending the Dutch loonaangifte over Digipoort. */
   'weldhr-payroll-digipoort': z.boolean(),
   /** WeldMerge security scanning (weldsuite-documentation/plans/weldmerge-security-scanning.md). */

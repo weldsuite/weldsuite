@@ -249,6 +249,26 @@ final class PassFormsTests: XCTestCase {
         XCTAssertEqual(values.customFields, fields.customFields)
     }
 
+    func testARevealReadsPasskeysAndAnOlderServerHasNone() throws {
+        let item = #""id":"i1","vaultId":"v1","type":"login","title":"Site","subtitle":"me","url":null,"host":"example.com","hasTotp":false,"passwordChangedAt":null,"version":1,"createdBy":null,"updatedBy":null,"createdAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-01T00:00:00Z","fields":{"username":"me","password":"pw"}"#
+        let passkey = #"{"id":"wpk_1","vaultId":"v1","itemId":"i1","credentialId":"q83vEjRWeJA","rpId":"example.com","userName":"me@example.com","userDisplayName":null,"createdAt":"2026-12-10T09:30:00.000Z","lastUsedAt":null}"#
+        let withPasskeys = try JSONDecoder().decode(
+            Components.Schemas.RevealedItem.self,
+            from: Data("{\(item),\"hasPasskey\":true,\"customFields\":[],\"passkeys\":[\(passkey)]}".utf8)
+        )
+        XCTAssertTrue(PassStore.item(withPasskeys.value1).hasPasskey)
+        let fields = PassStore.fields(withPasskeys.value2.fields, customFields: withPasskeys.value2.customFields, passkeys: withPasskeys.value2.passkeys)
+        XCTAssertEqual(fields.passkeys, [
+            PassPasskey(id: "wpk_1", rpId: "example.com", userName: "me@example.com", userDisplayName: nil, createdAt: "2026-12-10T09:30:00.000Z", lastUsedAt: nil),
+        ])
+        XCTAssertEqual(fields.password, "pw")
+
+        // A server older than passkeys sends neither key.
+        let older = try JSONDecoder().decode(Components.Schemas.RevealedItem.self, from: Data("{\(item)}".utf8))
+        XCTAssertFalse(PassStore.item(older.value1).hasPasskey)
+        XCTAssertEqual(PassStore.fields(older.value2.fields, customFields: older.value2.customFields, passkeys: older.value2.passkeys).passkeys, [])
+    }
+
     func testAnUnknownKindGoesBackUnchanged() throws {
         let received = try JSONDecoder().decode(
             Components.Schemas.CustomField.self,

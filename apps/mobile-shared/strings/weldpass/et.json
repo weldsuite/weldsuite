@@ -243,6 +243,12 @@
       "date": "Kuupäev"
     }
   },
+  "passkeys": {
+    "title": "Passkeys",
+    "created": "Loodud {date}",
+    "revealHint": "This login has a passkey. Reveal the item to see it.",
+    "note": "Passkeys sign in through the WeldPass browser extension."
+  },
   "templates": {
     "startFrom": "Mall",
     "blank": "Malli pole",

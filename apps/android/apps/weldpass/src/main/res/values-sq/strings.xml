@@ -264,6 +264,10 @@
     <string name="weldpass_no_workspace_description">Llogaria juaj nuk është në asnjë hapësirë pune WeldSuite. Krijoni një në web ose kërkoni të ftoheni, pastaj kontrolloni përsëri.</string>
     <string name="weldpass_no_workspace_sign_out">Dil</string>
     <string name="weldpass_no_workspace_title">Ende pa hapësirë pune</string>
+    <string name="weldpass_passkeys_created">Krijuar më %1$s</string>
+    <string name="weldpass_passkeys_note">Passkeys sign in through the WeldPass browser extension.</string>
+    <string name="weldpass_passkeys_reveal_hint">This login has a passkey. Reveal the item to see it.</string>
+    <string name="weldpass_passkeys_title">Passkeys</string>
     <string name="weldpass_settings_account">Llogaria</string>
     <string name="weldpass_settings_appearance">Pamja</string>
     <string name="weldpass_settings_autofill">Plotësim automatik</string>

@@ -134,7 +134,10 @@
     "ongoingNotification": "Κλήση σε εξέλιξη",
     "unjoinable": "Αυτός ο διακομιστής δεν διαθέτει υπηρεσία κλήσεων για συμμετοχή στην κλήση.",
     "permissionTitle": "Απαιτείται πρόσβαση στο μικρόφωνο",
-    "permissionBody": "Επιτρέψτε στο WeldChat να χρησιμοποιεί το μικρόφωνο (και την κάμερα για βίντεο) στις Ρυθμίσεις για να συμμετέχετε σε κλήσεις."
+    "permissionBody": "Επιτρέψτε στο WeldChat να χρησιμοποιεί το μικρόφωνο (και την κάμερα για βίντεο) στις Ρυθμίσεις για να συμμετέχετε σε κλήσεις.",
+    "fullScreenTitle": "Ring when WeldChat is closed",
+    "fullScreenBody": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.",
+    "fullScreenLater": "Not now"
   },
   "channel": {
     "loadingTitle": "Φόρτωση…",

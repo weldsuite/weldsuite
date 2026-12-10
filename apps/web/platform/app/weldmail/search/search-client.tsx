@@ -113,7 +113,7 @@ export function SearchClient() {
               <Card className="hover:bg-accent transition-colors">
                 <CardContent className="p-4">
                   <div className="flex items-start gap-3">
-                    <MemberAvatar name={email.from} email={email.from} className="h-8 w-8" />
+                    <MemberAvatar name={email.from} email={email.from} maxInitials={1} className="h-8 w-8" />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2 mb-1">
                         <div className="min-w-0">

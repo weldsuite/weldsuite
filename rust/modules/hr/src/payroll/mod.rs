@@ -1,5 +1,6 @@
-//! WeldHR payroll (`routes/weldhr/payroll`, `services/weldhr/payroll`), behind the
-//! `weldhr-payroll` flag, and the payroll routes of My HR (`payroll/self-service.ts`).
+//! WeldHR payroll (`routes/weldhr/payroll`, `services/weldhr/payroll`) and the
+//! payroll routes of My HR (`payroll/self-service.ts`). Every workspace with
+//! WeldHR has payroll; the permissions below decide who sees it.
 //!
 //! Permissions: `payroll:read` (overview, runs, payslips, filings, employee
 //! payroll data), `payroll:prepare` (employee setup; create, collect,
@@ -35,36 +36,18 @@ use std::sync::Arc;
 
 use axum::Router;
 use axum::body::Body;
-use axum::extract::Request;
-use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
-use weldsuite_catalogs::flags::WELDHR_PAYROLL;
 use weldsuite_kit::ApiError;
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 
 use crate::HrState;
-
-/// `requirePayrollFlag`: without `weldhr-payroll`, every payroll path is a
-/// 404, as if the endpoints did not exist.
-async fn require_payroll_flag(request: Request, next: Next) -> Response {
-    let on = match request.extensions().get::<weldsuite_pipeline::Flags>() {
-        Some(flags) => flags.is_on(WELDHR_PAYROLL).await,
-        None => false,
-    };
-    if !on {
-        return ApiError::not_found("Payroll", None).into_response();
-    }
-    next.run(request).await
-}
 
 /// `/api/weldhr/payroll`.
 pub(crate) fn routes<Q>(gate: &Arc<PermissionGate<Q>>) -> Router<HrState>
 where
     Q: PermissionQueries + 'static,
 {
-    setup::routes(gate)
-        .merge(routes::routes(gate))
-        .layer(axum::middleware::from_fn(require_payroll_flag))
+    setup::routes(gate).merge(routes::routes(gate))
 }
 
 /// The payroll routes of My HR, relative to `/api/weldhr/me`.
@@ -72,7 +55,7 @@ pub(crate) fn me_routes<Q>(_gate: &Arc<PermissionGate<Q>>) -> Router<HrState>
 where
     Q: PermissionQueries + 'static,
 {
-    self_service::routes().layer(axum::middleware::from_fn(require_payroll_flag))
+    self_service::routes()
 }
 
 const SECURITY_HEADERS: [(&str, &str); 2] = [

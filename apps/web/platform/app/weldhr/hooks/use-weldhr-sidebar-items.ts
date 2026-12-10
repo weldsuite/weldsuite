@@ -8,14 +8,11 @@ import { MY_HR_GROUP_KEY, MY_HR_PATHS } from '../access';
 import { useMyPayroll } from '../me/components/my-payroll';
 
 const COLLAPSED_STORAGE_KEY = 'weldhr:sidebar:my-hr-collapsed';
-const PAYROLL_PREFIX = '/weldhr/payroll';
 
 export interface WeldhrMenuState {
   /** Whether the member has an active employee record; undefined while that is still loading. */
   hasEmployee: boolean | undefined;
-  /** The weldhr-payroll flag; while it is off (or loading) the payroll team pages are hidden. */
-  payrollEnabled: boolean;
-  /** Whether My HR → Payroll applies to this member (flag on, and on payroll or has payslips). */
+  /** Whether My HR → Payroll applies to this member (on payroll, or has payslips). */
   myPayroll: boolean;
   collapsed: boolean;
   pathname: string;
@@ -52,11 +49,6 @@ function withCounts(items: MenuItemProps[], counts: WeldhrMenuState['counts']): 
   });
 }
 
-/** The HR team's payroll pages (`/weldhr/payroll` and below); My HR → Payroll is not one of them. */
-function isPayrollPage(href: string): boolean {
-  return href === PAYROLL_PREFIX || href.startsWith(PAYROLL_PREFIX + '/');
-}
-
 /**
  * Shapes the static WeldHR menu (MODULE_CONFIGS.weldhr) for the member:
  *
@@ -67,21 +59,13 @@ function isPayrollPage(href: string): boolean {
  *   it is known they have an employee record of their own. An owner or admin
  *   who isn't on the staff list never sees it.
  * - Collapsed, the group keeps showing the page you're on.
- * - Payroll follows the weldhr-payroll flag: the team's payroll pages are
- *   hidden while it is off, and My HR → Payroll also needs the member to be
- *   on payroll.
+ * - My HR → Payroll shows only once the member is on payroll.
  */
 export function adjustWeldhrMenu(groups: MenuGroupProps[], state: WeldhrMenuState): MenuGroupProps[] {
-  const menu = state.payrollEnabled
-    ? groups
-    : groups
-        .map((group) => ({ ...group, items: group.items.filter((item) => !isPayrollPage(item.href)) }))
-        .filter((group) => group.items.length > 0);
-
-  const myHrGroup = menu.find((group) => group.groupKey === MY_HR_GROUP_KEY);
-  if (!myHrGroup) return menu;
+  const myHrGroup = groups.find((group) => group.groupKey === MY_HR_GROUP_KEY);
+  if (!myHrGroup) return groups;
   const myHr = { ...myHrGroup, items: myHrGroup.items.filter((item) => item.href !== MY_HR_PATHS.payroll || state.myPayroll) };
-  const teamGroups = menu.filter((group) => group !== myHrGroup);
+  const teamGroups = groups.filter((group) => group !== myHrGroup);
 
   const allowed = (item: MenuItemProps) => menuPermissionAllows(item.permission, state.canSee);
   if (!myHr.items.some(allowed)) return teamGroups;
@@ -159,7 +143,6 @@ export function useWeldhrSidebarItems(enabled: boolean) {
       if (!enabled) return groups;
       return adjustWeldhrMenu(groups, {
         hasEmployee,
-        payrollEnabled: payroll.flagOn,
         myPayroll: payroll.show,
         collapsed,
         pathname,
@@ -168,7 +151,7 @@ export function useWeldhrSidebarItems(enabled: boolean) {
         onToggleCollapse,
       });
     },
-    [enabled, hasEmployee, payroll.flagOn, payroll.show, payroll.todo, collapsed, pathname, tasks, reviews, announcements, isOwner, can, onToggleCollapse],
+    [enabled, hasEmployee, payroll.show, payroll.todo, collapsed, pathname, tasks, reviews, announcements, isOwner, can, onToggleCollapse],
   );
 
   return { adjust };

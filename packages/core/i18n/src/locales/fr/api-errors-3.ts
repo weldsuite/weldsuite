@@ -489,7 +489,6 @@ export const apiErrors: Record<string, string> = {
   "Payment method": "Mode de paiement",
   "Payment not found": "Paiement introuvable",
   "Payments are not available on this server": "Les paiements ne sont pas disponibles sur ce serveur",
-  "Payroll": "Paie",
   "Pending member has no email address.": "Le membre en attente n'a pas d'adresse e-mail.",
   "People data cannot be shared publicly: remove person, URL and element-text breakdowns": "Les données de personnes ne peuvent pas être partagées publiquement : supprimez les ventilations par personne, URL et texte d'élément",
   "Person": "Personne",

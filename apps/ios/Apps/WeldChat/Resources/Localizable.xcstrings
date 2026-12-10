@@ -6126,6 +6126,741 @@
         }
       }
     },
+    "call.fullScreenBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "cnr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "la": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sta meldingen op volledig scherm toe voor WeldChat, zodat inkomende gesprekken ook verschijnen als de app dicht is of je telefoon vergrendeld is."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "rm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "se": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications."
+          }
+        }
+      }
+    },
+    "call.fullScreenLater": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "cnr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "la": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niet nu"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "rm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "se": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        }
+      }
+    },
+    "call.fullScreenTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "cnr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "la": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overgaan als WeldChat dicht is"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "rm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "se": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring when WeldChat is closed"
+          }
+        }
+      }
+    },
     "call.incomingVideo": {
       "extractionState": "manual",
       "localizations": {

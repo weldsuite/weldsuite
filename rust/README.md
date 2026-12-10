@@ -88,7 +88,7 @@ scheduled jobs. It serves every module:
   on- and offboarding, shifts, attendance, leave, open shifts and shift
   requests, work locations, expense declarations, sick reports,
   announcements, coaching, evaluations, KPIs and milestones, My HR, and
-  payroll behind the `weldhr-payroll` flag: employers, schedules, employee
+  payroll: employers, schedules, employee
   pay, runs, payslip PDFs, SEPA and NACHA files, the loonaangifte, US forms,
   corrections, annual statements and the WeldBooks journal; the Dutch and US
   engines are `crates/payroll-domain`, checked against vectors the
@@ -1829,8 +1829,11 @@ BILL-018 (`crates/core-domain/src/wallet.rs`). The wallet holds plan tokens
 the balance, which alone pay for purchases), and never goes below zero: usage
 that already happened takes what the wallet holds and writes the rest off
 (BILL-019). Under `shadow` a paid plan's grant stays its flat
-`monthly_credits` and nothing expires; each grant's metadata records what the
-live rules would have granted and expired. Under `live` a paid plan grants
+`monthly_credits` and nothing expires. What the live rules would have granted
+and expired is logged at each paid anchor ("billing: wallet rules shadow
+grant", and "… shadow change" for seats or a plan changed mid-period), and
+kept in the grant's ledger metadata when there is a grant; a plan whose
+`monthly_credits` is 0 writes no ledger row. Under `live` a paid plan grants
 `includedTokensPerSeat` × its seats on each anchor (prorated for seats added
 in a period), the plan tokens left expire first, and an unpaid plan gets its
 tokens per member on the wallet's first use in each calendar month, with no

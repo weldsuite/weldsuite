@@ -142,7 +142,10 @@
     "ongoingNotification": "Vyksta skambutis",
     "unjoinable": "Šis serveris neturi skambučių paslaugos, kad prisijungtumėte prie skambučio.",
     "permissionTitle": "Reikalinga prieiga prie mikrofono",
-    "permissionBody": "Leiskite WeldChat naudoti mikrofoną (o vaizdo skambučiams – ir kamerą) nustatymuose, kad galėtumėte dalyvauti skambučiuose."
+    "permissionBody": "Leiskite WeldChat naudoti mikrofoną (o vaizdo skambučiams – ir kamerą) nustatymuose, kad galėtumėte dalyvauti skambučiuose.",
+    "fullScreenTitle": "Ring when WeldChat is closed",
+    "fullScreenBody": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.",
+    "fullScreenLater": "Not now"
   },
   "channel": {
     "loadingTitle": "Įkeliama…",

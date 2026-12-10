@@ -517,6 +517,85 @@ pub fn open_item(
 }
 
 // ---------------------------------------------------------------------------
+// Passkeys (ADR PASS-013)
+// ---------------------------------------------------------------------------
+
+/// Where a passkey lives; bound into its sealed private key, so a row copied
+/// to another item or vault fails to open.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PasskeyLocation {
+    pub vault_id: String,
+    pub item_id: String,
+    pub passkey_id: String,
+}
+
+impl PasskeyLocation {
+    pub fn new(vault_id: &str, item_id: &str, passkey_id: &str) -> Self {
+        Self {
+            vault_id: vault_id.to_owned(),
+            item_id: item_id.to_owned(),
+            passkey_id: passkey_id.to_owned(),
+        }
+    }
+
+    fn key_aad(&self) -> String {
+        format!(
+            "weldpass:passkey:{}:{}:{}",
+            self.vault_id, self.item_id, self.passkey_id
+        )
+    }
+
+    fn dek_aad(&self) -> String {
+        format!(
+            "weldpass:passkey-dek:{}:{}:{}",
+            self.vault_id, self.item_id, self.passkey_id
+        )
+    }
+}
+
+/// Between the wrapped DEK and the sealed key in a passkey's one stored
+/// text. A packed value (`v1:<hex>:<hex>`) never holds it.
+const PASSKEY_SEPARATOR: char = ';';
+
+/// A passkey's PKCS#8 private key in PASS-001's three layers: sealed under a
+/// fresh DEK, the DEK wrapped under the vault's KEK. Both go in the row's one
+/// text column, `<wrapped DEK>;<sealed key>`.
+pub fn seal_passkey_key(
+    kek: &Key,
+    location: &PasskeyLocation,
+    pkcs8: &[u8],
+) -> Result<String, EnvelopeError> {
+    seal_passkey_key_with(kek, location, pkcs8, &mut OsEntropy)
+}
+
+pub(crate) fn seal_passkey_key_with(
+    kek: &Key,
+    location: &PasskeyLocation,
+    pkcs8: &[u8],
+    entropy: &mut dyn Entropy,
+) -> Result<String, EnvelopeError> {
+    let mut dek = vec![0_u8; 32];
+    entropy.fill(&mut dek);
+    let dek = Key(dek);
+    let sealed = seal(&dek, pkcs8, &location.key_aad(), "v1", entropy)?;
+    let wrapped = seal(kek, &dek.0, &location.dek_aad(), "v1", entropy)?;
+    Ok(format!("{wrapped}{PASSKEY_SEPARATOR}{sealed}"))
+}
+
+/// The private key `seal_passkey_key` sealed.
+pub fn open_passkey_key(
+    kek: &Key,
+    location: &PasskeyLocation,
+    stored: &str,
+) -> Result<Vec<u8>, EnvelopeError> {
+    let (wrapped, sealed) = stored
+        .split_once(PASSKEY_SEPARATOR)
+        .ok_or_else(|| EnvelopeError::new("Value is not in the expected envelope format"))?;
+    let dek = Key(open(kek, wrapped, &location.dek_aad())?);
+    open(&dek, sealed, &location.key_aad())
+}
+
+// ---------------------------------------------------------------------------
 // Checksums and hints
 // ---------------------------------------------------------------------------
 
@@ -928,5 +1007,35 @@ pub(crate) mod tests {
                 Ok(text(case, "plaintext"))
             );
         }
+    }
+
+    #[test]
+    fn a_passkey_key_is_sealed_in_three_layers_and_bound_to_its_place() {
+        let kek = Key(vec![5; 32]);
+        let here = PasskeyLocation::new("vault_1", "item_1", "wpk_1");
+        let pkcs8 = b"pkcs8 document".to_vec();
+        let stored =
+            seal_passkey_key_with(&kek, &here, &pkcs8, &mut CountingEntropy(1)).expect("sealed");
+        // The wrapped DEK, then the key sealed under that DEK.
+        let (wrapped, sealed) = stored.split_once(';').expect("two layers");
+        assert!(version_of(wrapped).is_ok() && version_of(sealed).is_ok());
+        assert_eq!(open_passkey_key(&kek, &here, &stored), Ok(pkcs8.clone()));
+
+        // A fresh DEK on every write.
+        let again = seal_passkey_key(&kek, &here, &pkcs8).expect("sealed");
+        assert_ne!(again.split_once(';').map(|(w, _)| w), Some(wrapped));
+        assert_eq!(open_passkey_key(&kek, &here, &again), Ok(pkcs8));
+
+        // Not under another vault's key, nor at another vault, item or passkey.
+        assert!(open_passkey_key(&Key(vec![6; 32]), &here, &stored).is_err());
+        for elsewhere in [
+            PasskeyLocation::new("vault_2", "item_1", "wpk_1"),
+            PasskeyLocation::new("vault_1", "item_2", "wpk_1"),
+            PasskeyLocation::new("vault_1", "item_1", "wpk_2"),
+        ] {
+            assert!(open_passkey_key(&kek, &elsewhere, &stored).is_err());
+        }
+        // A value without its wrapped DEK is refused.
+        assert!(open_passkey_key(&kek, &here, sealed).is_err());
     }
 }

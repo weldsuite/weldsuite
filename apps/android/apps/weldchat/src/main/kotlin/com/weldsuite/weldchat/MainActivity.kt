@@ -43,6 +43,17 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    // Where a ring shows: in the app while this screen is in front, else the system's ring.
+    override fun onStart() {
+        super.onStart()
+        (application as WeldChatApplication).calls.onScreenStarted()
+    }
+
+    override fun onStop() {
+        (application as WeldChatApplication).calls.onScreenStopped()
+        super.onStop()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)

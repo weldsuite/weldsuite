@@ -1,7 +1,7 @@
 /**
  * The person's extension settings, in `chrome.storage.local` (nothing secret):
  * whether inline menus and save prompts show, and the sites where each never
- * does. Sites are hosts only, never paths (ADR PASS-009); a listed host also
+ * does, and whether WeldPass answers sites' passkey requests. Sites are hosts only, never paths (ADR PASS-009); a listed host also
  * covers its subdomains.
  */
 
@@ -10,6 +10,8 @@ import { hostOf } from '@weldsuite/app-api-client/schemas/weldpass-passwords';
 export interface Settings {
   inlineMenus: boolean;
   savePrompts: boolean;
+  /** Offer WeldPass when a site asks for a passkey (ADR PASS-013). Off: always the browser's own. */
+  passkeys: boolean;
   /** Hosts where no inline icon or menu shows. */
   neverMenuHosts: string[];
   /** Hosts where the extension never offers to save or update a login. */
@@ -19,6 +21,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   inlineMenus: true,
   savePrompts: true,
+  passkeys: true,
   neverMenuHosts: [],
   neverSaveHosts: [],
 };
@@ -40,6 +43,7 @@ export function readSettings(value: unknown): Settings {
   return {
     inlineMenus: typeof record.inlineMenus === 'boolean' ? record.inlineMenus : DEFAULT_SETTINGS.inlineMenus,
     savePrompts: typeof record.savePrompts === 'boolean' ? record.savePrompts : DEFAULT_SETTINGS.savePrompts,
+    passkeys: typeof record.passkeys === 'boolean' ? record.passkeys : DEFAULT_SETTINGS.passkeys,
     neverMenuHosts: hostList(record.neverMenuHosts),
     neverSaveHosts: hostList(record.neverSaveHosts),
   };

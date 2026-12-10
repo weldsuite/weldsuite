@@ -9,8 +9,8 @@ import { MyPayrollTab } from '../components/payroll-tab';
 
 /**
  * My HR → Payroll: your payslips, annual statements, payment details and tax
- * forms. Only with the weldhr-payroll flag and once you are on payroll (or
- * have payslips); otherwise the link lands on the My HR overview.
+ * forms. Only once you are on payroll (or have payslips); otherwise the link
+ * lands on the My HR overview.
  */
 export default function MyPayrollPage() {
   const t = useTranslations();

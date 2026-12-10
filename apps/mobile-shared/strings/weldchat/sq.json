@@ -134,7 +134,10 @@
     "ongoingNotification": "Telefonatë në vazhdim",
     "unjoinable": "Ky server nuk ka shërbim telefonatash për t'u bashkuar me telefonatën.",
     "permissionTitle": "Nevojitet qasja në mikrofon",
-    "permissionBody": "Lejoni WeldChat të përdorë mikrofonin (dhe kamerën për video) te Cilësimet për të marrë pjesë në telefonata."
+    "permissionBody": "Lejoni WeldChat të përdorë mikrofonin (dhe kamerën për video) te Cilësimet për të marrë pjesë në telefonata.",
+    "fullScreenTitle": "Ring when WeldChat is closed",
+    "fullScreenBody": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.",
+    "fullScreenLater": "Not now"
   },
   "channel": {
     "loadingTitle": "Po ngarkohet…",

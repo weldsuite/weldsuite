@@ -73,30 +73,6 @@ function usePayrollMutation<TInput, TResult>(fn: (input: TInput) => Promise<TRes
 }
 
 // ---------------------------------------------------------------------------
-// Feature flag
-// ---------------------------------------------------------------------------
-
-/**
- * The `weldhr-payroll` flag, with its loading state (the payroll pages show a
- * loader rather than "not enabled" until the flags arrive). Same
- * `['feature-flags']` query and options as `useFeatureFlag`, so it is one
- * request and one cache entry. `enabled` is false while loading.
- */
-export function useHrPayrollFlag() {
-  const { featureFlags } = useAppApi();
-  const query = useQuery({
-    queryKey: ['feature-flags'],
-    queryFn: async () => (await featureFlags.get()).data,
-    staleTime: 0,
-    gcTime: 0,
-    refetchOnMount: 'always',
-    refetchOnWindowFocus: true,
-    refetchOnReconnect: true,
-  });
-  return { enabled: query.data?.['weldhr-payroll'] === true, isLoading: query.isLoading };
-}
-
-// ---------------------------------------------------------------------------
 // Overview, employers, schedules
 // ---------------------------------------------------------------------------
 

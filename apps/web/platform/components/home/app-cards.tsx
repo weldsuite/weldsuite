@@ -509,6 +509,7 @@ export function MailCard({
                 href={href}
                 isPinned={pinnedSet.has(item.id)}
                 compact
+                avatarInitials={1}
               />,
             );
           }

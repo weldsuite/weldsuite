@@ -273,6 +273,10 @@
     <string name="weldpass_no_workspace_description">Níl do chuntas i spás oibre WeldSuite. Cruthaigh ceann ar an ngréasán, nó iarr cuireadh, ansin seiceáil arís.</string>
     <string name="weldpass_no_workspace_sign_out">Sínigh amach</string>
     <string name="weldpass_no_workspace_title">Gan spás oibre fós</string>
+    <string name="weldpass_passkeys_created">Cruthaithe %1$s</string>
+    <string name="weldpass_passkeys_note">Passkeys sign in through the WeldPass browser extension.</string>
+    <string name="weldpass_passkeys_reveal_hint">This login has a passkey. Reveal the item to see it.</string>
+    <string name="weldpass_passkeys_title">Passkeys</string>
     <string name="weldpass_settings_account">Cuntas</string>
     <string name="weldpass_settings_appearance">Cuma</string>
     <string name="weldpass_settings_autofill">Uathlíonadh</string>

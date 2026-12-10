@@ -26,6 +26,9 @@
     <string name="weldchat_call_connecting">Coniungitur…</string>
     <string name="weldchat_call_decline">Recusare</string>
     <string name="weldchat_call_end_call">Vocationem finire</string>
+    <string name="weldchat_call_full_screen_body">To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.</string>
+    <string name="weldchat_call_full_screen_later">Not now</string>
+    <string name="weldchat_call_full_screen_title">Ring when WeldChat is closed</string>
     <string name="weldchat_call_incoming_video">Vocatio visualis adveniens</string>
     <string name="weldchat_call_incoming_voice">Vocatio vocalis adveniens</string>
     <string name="weldchat_call_mute">Silentium imponere</string>

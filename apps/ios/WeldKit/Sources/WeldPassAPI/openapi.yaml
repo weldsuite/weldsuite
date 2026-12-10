@@ -380,6 +380,11 @@ components:
             The template the item was made from: a built-in template's id
             (`server`) or a workspace template's (`wpl_…`). Null when none.
             The template may be gone; show the type's icon then.
+        hasPasskey:
+          type: boolean
+          description: |
+            Whether the login has a passkey (PASS-013). A server older than
+            passkeys leaves it out: read that as false.
     ItemList:
       type: object
       required: [data]
@@ -460,6 +465,35 @@ components:
         value:
           type: string
           maxLength: 10000
+    Passkey:
+      type: object
+      description: |
+        A passkey saved on a login (PASS-013), as every answer carries it:
+        never its private key, which stays on the server and signs there. A
+        phone only lists them. `rpId` is the site it signs in to;
+        `credentialId` is base64url.
+      required: [id, vaultId, itemId, credentialId, rpId, userName, userDisplayName, createdAt, lastUsedAt]
+      properties:
+        id:
+          type: string
+        vaultId:
+          type: string
+        itemId:
+          type: string
+        credentialId:
+          type: string
+        rpId:
+          type: string
+        userName:
+          type: string
+        userDisplayName:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        lastUsedAt:
+          type: string
+          nullable: true
     ItemResponse:
       type: object
       required: [data]
@@ -554,6 +588,13 @@ components:
               description: The item's own fields, in order; empty when it has none.
               items:
                 $ref: '#/components/schemas/CustomField'
+            passkeys:
+              type: array
+              description: |
+                The login's passkeys, without their keys; empty when it has
+                none. A server older than passkeys leaves it out.
+              items:
+                $ref: '#/components/schemas/Passkey'
     RevealedItemResponse:
       type: object
       required: [data]
@@ -656,7 +697,15 @@ components:
               description: The item's own fields, in order; empty when it has none.
               items:
                 $ref: '#/components/schemas/CustomField'
-      description: An item in the copy. A shared vault's login comes with `totp` emptied (PASS-007); `hasTotp` still says it has one. Custom fields come as they are.
+            passkeys:
+              type: array
+              description: |
+                The login's passkeys, without their keys; empty when it has
+                none. A server older than passkeys leaves it out. Saving or
+                deleting a passkey sends the item again.
+              items:
+                $ref: '#/components/schemas/Passkey'
+      description: An item in the copy. A shared vault's login comes with `totp` emptied (PASS-007); `hasTotp` still says it has one. Custom fields and passkeys come as they are.
     TemplateField:
       type: object
       required: [id, label, kind]

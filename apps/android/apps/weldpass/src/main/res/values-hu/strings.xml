@@ -264,6 +264,10 @@
     <string name="weldpass_no_workspace_description">A fiókja nem tartozik egyetlen WeldSuite-munkaterülethez sem. Hozzon létre egyet a weben, vagy kérjen meghívást, majd ellenőrizze újra.</string>
     <string name="weldpass_no_workspace_sign_out">Kijelentkezés</string>
     <string name="weldpass_no_workspace_title">Még nincs munkaterület</string>
+    <string name="weldpass_passkeys_created">Létrehozva: %1$s</string>
+    <string name="weldpass_passkeys_note">Passkeys sign in through the WeldPass browser extension.</string>
+    <string name="weldpass_passkeys_reveal_hint">This login has a passkey. Reveal the item to see it.</string>
+    <string name="weldpass_passkeys_title">Passkeys</string>
     <string name="weldpass_settings_account">Számla</string>
     <string name="weldpass_settings_appearance">Megjelenés</string>
     <string name="weldpass_settings_autofill">Automatikus kitöltés</string>

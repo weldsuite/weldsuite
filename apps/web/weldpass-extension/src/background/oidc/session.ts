@@ -132,6 +132,12 @@ export interface SignInOptions {
   orgId?: string;
   /** The app's language (`ui_locales`), for the provider's pages. */
   locale?: string;
+  /**
+   * Have the person sign in again even when the provider remembers them
+   * (`prompt=login`, `max_age=0`): a fresh `auth_time` for a server that asks
+   * for a recent confirmation.
+   */
+  reauthenticate?: boolean;
 }
 
 export interface OidcSnapshot {
@@ -367,6 +373,7 @@ export class OidcMobileSession {
       code_challenge: challenge,
       code_challenge_method: 'S256',
       prompt: promptFor(options),
+      max_age: options.reauthenticate ? '0' : undefined,
       ui_locales: options.locale || undefined,
     });
   }
@@ -839,12 +846,15 @@ export class OidcMobileSession {
 /**
  * `prompt` for an authorization request: `create` for sign-up (OIDC
  * "Initiating User Registration": WeldID, Zitadel and Keycloak open their
- * sign-up form), `login` for the first sign-in after a sign-out (the form,
- * not the provider's remembered session), else none.
+ * sign-up form), `login` for the first sign-in after a sign-out or a
+ * re-authentication (the form, not the provider's remembered session), else
+ * none.
  */
-function promptFor(options: Pick<SignInOptions, 'intent'> & { promptLogin: boolean }): string | undefined {
+function promptFor(
+  options: Pick<SignInOptions, 'intent' | 'reauthenticate'> & { promptLogin: boolean },
+): string | undefined {
   if (options.intent === 'sign-up') return 'create';
-  return options.promptLogin ? 'login' : undefined;
+  return options.promptLogin || options.reauthenticate ? 'login' : undefined;
 }
 
 /**

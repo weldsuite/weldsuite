@@ -917,10 +917,6 @@ export const weldhr = {
     title: 'Paie',
     employeeTab: 'Paie',
     ready: 'Prêt',
-    notEnabled: {
-      title: 'La paie n’est pas encore activée',
-      description: 'La paie est déployée espace de travail par espace de travail. Demandez à WeldSuite de l’activer pour le vôtre.',
-    },
     common: {
       employer: 'Employeur',
       employee: 'Employé',

@@ -136,6 +136,7 @@ beforeEach(() => {
   settings = {
     inlineMenus: true,
     savePrompts: true,
+    passkeys: true,
     neverMenuHosts: ['menu.example.com'],
     neverSaveHosts: ['save.example.com'],
   };

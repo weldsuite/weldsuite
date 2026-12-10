@@ -32,6 +32,7 @@ export function ConversationList({
   footer,
   onSearchChange,
   hideUnreadCount,
+  avatarInitials,
 }: Readonly<ConversationListProps>) {
   const t = useTranslations();
   const resolvedEmptyMessage = emptyMessage ?? t('sweep.shared.noConversationsFound');
@@ -121,6 +122,7 @@ export function ConversationList({
                 contextMenuContent={contextMenuItems?.(item)}
                 onLabelDrop={onLabelDrop ? (labelData) => onLabelDrop(item, labelData) : undefined}
                 hideUnreadCount={hideUnreadCount}
+                avatarInitials={avatarInitials}
               />
             ))}
           </div>

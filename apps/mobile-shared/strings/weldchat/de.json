@@ -134,7 +134,10 @@
     "ongoingNotification": "Anruf läuft",
     "unjoinable": "Dieser Server hat keinen Anrufdienst, um dem Anruf beizutreten.",
     "permissionTitle": "Mikrofonzugriff erforderlich",
-    "permissionBody": "Erlaube WeldChat in den Einstellungen, das Mikrofon (und für Video die Kamera) zu nutzen, um an Anrufen teilzunehmen."
+    "permissionBody": "Erlaube WeldChat in den Einstellungen, das Mikrofon (und für Video die Kamera) zu nutzen, um an Anrufen teilzunehmen.",
+    "fullScreenTitle": "Ring when WeldChat is closed",
+    "fullScreenBody": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.",
+    "fullScreenLater": "Not now"
   },
   "channel": {
     "loadingTitle": "Wird geladen…",

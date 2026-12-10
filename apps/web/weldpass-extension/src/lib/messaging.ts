@@ -10,6 +10,8 @@ import type {
   MenuResponses,
   PageRequest,
   PageResponses,
+  PasskeyRequest,
+  PasskeyResponses,
   PromptRequest,
   PromptResponses,
 } from './protocol';
@@ -54,6 +56,12 @@ export function promptRequest<K extends PromptRequest['type']>(
   return send<PromptResponses[K]>(message);
 }
 
+export function passkeyRequest<K extends PasskeyRequest['type']>(
+  message: Extract<PasskeyRequest, { type: K }>,
+): Promise<PasskeyResponses[K]> {
+  return send<PasskeyResponses[K]>(message);
+}
+
 /** Calls `listener` when the worker says the session, workspace or server changed. */
 export function onStateChanged(listener: () => void): () => void {
   const handler = (message: unknown, sender: chrome.runtime.MessageSender) => {
@@ -64,8 +72,8 @@ export function onStateChanged(listener: () => void): () => void {
   return () => chrome.runtime.onMessage.removeListener(handler);
 }
 
-/** The nonce and flags a framed page was opened with (`#n=…&k=1`). */
-export function frameParams(): { nonce: string; keyboard: boolean } {
+/** The nonce and flags a framed page was opened with (`#n=…&k=1`, the passkey dialog's `&m=save`). */
+export function frameParams(): { nonce: string; keyboard: boolean; mode: string | null } {
   const params = new URLSearchParams(location.hash.slice(1));
-  return { nonce: params.get('n') ?? '', keyboard: params.get('k') === '1' };
+  return { nonce: params.get('n') ?? '', keyboard: params.get('k') === '1', mode: params.get('m') };
 }

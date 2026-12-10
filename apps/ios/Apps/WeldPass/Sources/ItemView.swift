@@ -106,6 +106,7 @@ struct ItemView: View {
                 case .card: cardFields(item)
                 }
                 customFields(item)
+                passkeys(item)
                 meta(item, vault: vault)
                 if PassLogic.canEdit(vault) {
                     Button(role: .destructive) {
@@ -344,6 +345,66 @@ struct ItemView: View {
             guard revealed?.customFields.contains(where: { $0.id == field.id }) == true else { return }
             shownHidden.insert(field.id)
         }
+    }
+
+    // MARK: - Passkeys
+
+    /// A login's passkeys (PASS-013), read-only: the site, the account and
+    /// when it was made. They come with the reveal, so before it a login the
+    /// list says has one only says so. The phone never holds a passkey's key
+    /// and can't use, add or delete one; the browser extension signs in with them.
+    @ViewBuilder private func passkeys(_ item: PassItem) -> some View {
+        if PassLogic.showsPasskeysHint(item, revealed: revealed != nil) {
+            Text(PassStrings.passkeysRevealHint)
+                .font(.inter(.footnote))
+                .foregroundStyle(Tokens.Palette.mutedForeground)
+                .accessibilityIdentifier("item-passkeys-hint")
+        } else if let list = revealed?.passkeys, !list.isEmpty {
+            VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
+                Text(PassStrings.passkeysTitle)
+                    .font(.inter(.subheadline, weight: .semibold))
+                    .foregroundStyle(Tokens.Palette.foreground)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(Array(list.enumerated()), id: \.element.id) { index, passkey in
+                    passkeyRow(passkey)
+                        .accessibilityIdentifier("item-passkey-\(index)")
+                }
+                Text(PassStrings.passkeysNote)
+                    .font(.inter(.footnote))
+                    .foregroundStyle(Tokens.Palette.mutedForeground)
+            }
+            .accessibilityIdentifier("item-passkeys")
+        }
+    }
+
+    /// One passkey: its site over the account it signs in as, and when it was made.
+    private func passkeyRow(_ passkey: PassPasskey) -> some View {
+        HStack(alignment: .top, spacing: Tokens.Spacing.m) {
+            Image(systemName: "person.badge.key")
+                .font(.system(size: 15))
+                .foregroundStyle(Tokens.Palette.mutedForeground)
+                .padding(.top, 2)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(passkey.rpId)
+                    .font(.inter(.subheadline, weight: .medium))
+                    .foregroundStyle(Tokens.Palette.foreground)
+                    .lineLimit(1)
+                if !passkey.userName.isEmpty {
+                    Text(passkey.userName)
+                        .font(.inter(.footnote))
+                        .foregroundStyle(Tokens.Palette.mutedForeground)
+                        .lineLimit(1)
+                }
+                Text(PassStrings.passkeysCreated(date: PassLogic.formatPasskeyDate(passkey.createdAt)))
+                    .font(.inter(.caption))
+                    .foregroundStyle(Tokens.Palette.mutedForeground)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.vertical, 10)
+        .modifier(InputBox())
+        .accessibilityElement(children: .combine)
     }
 
     /// The platform's footer line: type, vault, when it changed and its version, and the audit note.

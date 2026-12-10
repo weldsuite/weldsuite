@@ -138,7 +138,10 @@
     "ongoingNotification": "Trucada en curs",
     "unjoinable": "Aquest servidor no té cap servei de trucades per unir-s'hi.",
     "permissionTitle": "Cal accés al micròfon",
-    "permissionBody": "Permet que WeldChat utilitzi el micròfon (i la càmera per al vídeo) a Configuració per participar en trucades."
+    "permissionBody": "Permet que WeldChat utilitzi el micròfon (i la càmera per al vídeo) a Configuració per participar en trucades.",
+    "fullScreenTitle": "Ring when WeldChat is closed",
+    "fullScreenBody": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.",
+    "fullScreenLater": "Not now"
   },
   "channel": {
     "loadingTitle": "S'està carregant…",

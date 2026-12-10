@@ -264,6 +264,10 @@
     <string name="weldpass_no_workspace_description">Je account zit nog niet in een WeldSuite-werkruimte. Maak er een aan op het web, of vraag om een uitnodiging, en kijk dan opnieuw.</string>
     <string name="weldpass_no_workspace_sign_out">Uitloggen</string>
     <string name="weldpass_no_workspace_title">Nog geen werkruimte</string>
+    <string name="weldpass_passkeys_created">Gemaakt op %1$s</string>
+    <string name="weldpass_passkeys_note">Met passkeys log je in via de browserextensie van WeldPass.</string>
+    <string name="weldpass_passkeys_reveal_hint">Deze login heeft een passkey. Toon het item om die te zien.</string>
+    <string name="weldpass_passkeys_title">Passkeys</string>
     <string name="weldpass_settings_account">Account</string>
     <string name="weldpass_settings_appearance">Weergave</string>
     <string name="weldpass_settings_autofill">Automatisch invullen</string>

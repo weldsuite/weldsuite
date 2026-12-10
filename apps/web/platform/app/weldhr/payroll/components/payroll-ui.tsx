@@ -1,7 +1,7 @@
 /** Small pieces shared across the payroll screens: the access gate, status badges, issue lists. */
 
 import type { ReactNode } from 'react';
-import { AlertCircle, AlertTriangle, Banknote, Check, Info } from 'lucide-react';
+import { AlertCircle, AlertTriangle, Check, Info } from 'lucide-react';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { usePermissions } from '@weldsuite/permissions/react';
@@ -12,9 +12,7 @@ import type {
   HrPayslipStatus,
 } from '@weldsuite/app-api-client/domains/weldhr-payroll';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
-import { useHrPayrollFlag } from '@/hooks/queries/use-weldhr-payroll-queries';
 import { cn } from '@/lib/utils';
-import { emptyIcon } from '../../components/page-kit';
 import { DetailPage } from '@weldsuite/ui/components/page-layout';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
 import { usePayrollLabels } from '../lib/use-payroll-labels';
@@ -24,28 +22,15 @@ import { usePayrollLabels } from '../lib/use-payroll-labels';
 // ---------------------------------------------------------------------------
 
 /**
- * Payroll screens need the `weldhr-payroll` flag and a permission. While the
- * flag or the permissions are still loading nothing is decided, so a loader is
- * shown instead of a flash of "not available".
+ * Payroll screens need a permission. While the permissions are still loading
+ * nothing is decided, so a loader is shown instead of a flash of "no
+ * permission".
  */
 export function PayrollGate({ permission = 'payroll:read', children }: Readonly<{ permission?: string; children: ReactNode }>) {
   const t = useTranslations();
   const { can, isLoading: permissionsLoading } = usePermissions();
-  const flag = useHrPayrollFlag();
 
-  if (permissionsLoading || flag.isLoading) return <PageLoader fullScreen={false} />;
-
-  if (!flag.enabled) {
-    return (
-      <DetailPage>
-        <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
-          {emptyIcon(Banknote)}
-          <h2 className="mb-1.5 text-[15px] font-semibold">{t('weldhr.payroll.notEnabled.title')}</h2>
-          <p className="max-w-md text-sm leading-relaxed text-muted-foreground">{t('weldhr.payroll.notEnabled.description')}</p>
-        </div>
-      </DetailPage>
-    );
-  }
+  if (permissionsLoading) return <PageLoader fullScreen={false} />;
 
   if (!can(permission)) {
     return (

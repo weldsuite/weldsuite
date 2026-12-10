@@ -668,6 +668,7 @@ function SenderAvatar({ email, avatarUrl, sender, fallbackClassName }: Readonly<
       email={email}
       name={extractName(sender)}
       picture={avatarUrl}
+      maxInitials={1}
       className="size-[28px] flex-shrink-0 rounded-[calc(32%+1px)]"
       fallbackClassName={fallbackClassName}
       fallbackStyle={{ backgroundColor: getAvatarColor(senderColorKey(sender)) }}

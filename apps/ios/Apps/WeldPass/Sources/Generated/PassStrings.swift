@@ -511,6 +511,14 @@ enum PassStrings {
     static var noWorkspaceSignOut: String { tr("noWorkspace.signOut") }
     /// No workspace yet
     static var noWorkspaceTitle: String { tr("noWorkspace.title") }
+    /// Created {date}
+    static func passkeysCreated(date: String) -> String { tr("passkeys.created", date) }
+    /// Passkeys sign in through the WeldPass browser extension.
+    static var passkeysNote: String { tr("passkeys.note") }
+    /// This login has a passkey. Reveal the item to see it.
+    static var passkeysRevealHint: String { tr("passkeys.revealHint") }
+    /// Passkeys
+    static var passkeysTitle: String { tr("passkeys.title") }
     /// Account
     static var settingsAccount: String { tr("settings.account") }
     /// Appearance

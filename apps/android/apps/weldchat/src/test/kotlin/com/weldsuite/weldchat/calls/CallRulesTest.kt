@@ -243,4 +243,24 @@ class CallRulesTest {
         assertEquals(CallType.VOICE, CallType.of(null))
         assertEquals(CallType.VOICE, CallType.of("screen"))
     }
+
+    @Test
+    fun aRingLastsUntilItsExpiryOrAMinute() {
+        val now = 1_767_261_600_000
+        assertEquals(45_000L, CallRules.ringRemainingMs(now + 45_000, now))
+        assertEquals(CallRules.DEFAULT_RING_MS, CallRules.ringRemainingMs(null, now))
+        assertTrue(CallRules.ringRemainingMs(now - 1, now) <= 0)
+    }
+
+    @Test
+    fun fullScreenIsAskedForWhenOffUnlessPutOffThisWeek() {
+        val now = 1_767_261_600_000
+        val week = CallRules.FULL_SCREEN_ASK_AGAIN_MS
+        assertTrue(CallRules.shouldAskForFullScreen(canUseFullScreen = false, notificationsOn = true, putOffAt = null, now = now))
+        assertFalse(CallRules.shouldAskForFullScreen(canUseFullScreen = true, notificationsOn = true, putOffAt = null, now = now))
+        // Notifications come first (their own request); a call can't ring without them.
+        assertFalse(CallRules.shouldAskForFullScreen(canUseFullScreen = false, notificationsOn = false, putOffAt = null, now = now))
+        assertFalse(CallRules.shouldAskForFullScreen(canUseFullScreen = false, notificationsOn = true, putOffAt = now - week + 1, now = now))
+        assertTrue(CallRules.shouldAskForFullScreen(canUseFullScreen = false, notificationsOn = true, putOffAt = now - week, now = now))
+    }
 }

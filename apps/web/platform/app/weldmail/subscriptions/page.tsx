@@ -120,6 +120,7 @@ function SenderCell({ sub, lastReceived }: Readonly<{ sub: MailSubscription; las
       <MemberAvatar
         name={sender}
         email={sub.senderEmail}
+        maxInitials={1}
         className="h-6 w-6 flex-shrink-0"
         fallbackClassName="bg-muted text-[10px] font-semibold uppercase text-muted-foreground"
       />
