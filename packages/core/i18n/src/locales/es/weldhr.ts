@@ -1156,11 +1156,13 @@ export const weldhr = {
       approveFailed: 'No se pudo aprobar la ejecución.',
       approveBlocked: {
         errors: 'Resuelve los {count} errores de esta ejecución antes de aprobarla.',
+        errorsOne: 'Resuelve el error de esta ejecución antes de aprobarla.',
         fourEyes: 'La aprobación de cuatro ojos está activada: la ejecución debe aprobarla alguien distinto de quien la calculó.',
       },
       approveConfirm: {
         title: '¿Aprobar esta ejecución de nómina?',
         description: 'Al aprobar, las nóminas de {count} empleados pasan a ser definitivas (neto {net}) y se preparan el archivo de pagos y las declaraciones. Esta acción no se puede deshacer.',
+        descriptionOne: 'Al aprobar, la nómina de 1 empleado pasa a ser definitiva (neto {net}) y se preparan el archivo de pagos y las declaraciones. Esta acción no se puede deshacer.',
       },
       downloadSepa: 'Descargar archivo SEPA',
       downloadNacha: 'Descargar archivo NACHA',
@@ -1380,6 +1382,8 @@ export const weldhr = {
       },
       generated: 'Declaración generada.',
       generateFailed: 'No se pudo generar la declaración.',
+      moreErrorsOne: 'Y 1 error más.',
+      moreErrors: 'Y {count} errores más.',
       downloadFailed: 'No se pudo descargar el archivo.',
       submitted: 'Declaración presentada.',
       submitFailed: 'No se pudo presentar la declaración.',

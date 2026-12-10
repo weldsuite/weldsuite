@@ -14,7 +14,9 @@
 //!   workspace's own database, answered as the route would (status and
 //!   JSON). The route publishes `payroll_import:created`; here the answer
 //!   carries the event and hr publishes it, with the route's `system`
-//!   source and user.
+//!   source and user. `POST /internal/payroll/filings/rounding` writes off
+//!   what a filed loonaangifte rounded away (`post_filing_rounding`); its
+//!   answer carries the entry's `journal_entry:created` event the same way.
 //! - in conformance builds, the test's own `BOOKS_INTERNAL` stub through the
 //!   harness's service-binding bridge (`bins/weldsuite/src/conformance_books.rs`),
 //!   and none when the test binds none (the journal is skipped with the
@@ -26,7 +28,8 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 use weldsuite_books_domain::payroll::{
-    WeldHrImport, WeldHrReply, WeldHrTotals, post_weldhr_import,
+    FilingRounding, FilingRoundingReply, WeldHrImport, WeldHrReply, WeldHrTotals,
+    post_filing_rounding, post_weldhr_import,
 };
 use weldsuite_db::PgPool;
 
@@ -50,8 +53,9 @@ pub struct BooksResponse {
     pub status: u16,
     /// The body as books-api sent it (JSON, normally).
     pub body: String,
-    /// The `payroll_import:created` event's data when the route would have
-    /// published one and the caller has to ([`InProcessBooks`]).
+    /// The data of the event the route would have published, for the caller
+    /// to publish ([`InProcessBooks`]): `payroll_import:created` for an
+    /// import, `journal_entry:created` for a filing's rounding.
     pub created_event: Option<Value>,
 }
 
@@ -89,6 +93,9 @@ impl BooksInternal for InProcessBooks {
         request: BooksRequest,
     ) -> Pin<Box<dyn Future<Output = Result<BooksResponse, String>> + Send + 'a>> {
         Box::pin(async move {
+            if request.method == "POST" && request.path == FILING_ROUNDING_PATH {
+                return Ok(filing_rounding(db, &request.body).await);
+            }
             if request.method != "POST" || request.path != "/internal/payroll/imports" {
                 return Ok(answer(404, &error("NOT_FOUND", "Not Found")));
             }
@@ -129,6 +136,83 @@ impl BooksInternal for InProcessBooks {
             }
         })
     }
+}
+
+/// Where a filed return's rounding difference is booked.
+pub(crate) const FILING_ROUNDING_PATH: &str = "/internal/payroll/filings/rounding";
+
+/// `POST /internal/payroll/filings/rounding`.
+async fn filing_rounding(db: &PgPool, body: &Value) -> BooksResponse {
+    let Some(input) = filing_rounding_of(body) else {
+        return answer(
+            400,
+            &error("BAD_REQUEST", "Invalid filing rounding payload"),
+        );
+    };
+    let entity_id = input.entity_id.clone();
+    match post_filing_rounding(db, input).await {
+        Ok(FilingRoundingReply::Posted { body, event }) => BooksResponse {
+            created_event: Some(event),
+            ..answer(201, &json!({ "data": body }))
+        },
+        Ok(FilingRoundingReply::Unchanged(body)) => answer(200, &json!({ "data": body })),
+        Ok(FilingRoundingReply::EntityNotFound) => answer(
+            404,
+            &error(
+                "NOT_FOUND",
+                &format!("Accounting entity with ID '{entity_id}' not found"),
+            ),
+        ),
+        Ok(FilingRoundingReply::BadRequest(message)) => {
+            answer(400, &error("BAD_REQUEST", &message))
+        }
+        Err(failure) => {
+            tracing::error!(error = %failure, "hr: booking the filing's rounding in WeldBooks failed");
+            answer(
+                500,
+                &error("INTERNAL_ERROR", "Failed to book the rounding difference"),
+            )
+        }
+    }
+}
+
+/// What hr sends for a filed return: `{ entityId, filingId, date,
+/// description, exactAmount, filedAmount, postedBy? }`.
+pub(crate) fn filing_rounding_of(body: &Value) -> Option<FilingRounding> {
+    let text = |key: &str, max: usize| -> Option<String> {
+        let value = body.get(key)?.as_str()?;
+        let len = value.encode_utf16().count();
+        (1..=max).contains(&len).then(|| value.to_owned())
+    };
+    let money = |key: &str| -> Option<f64> {
+        let n = body.get(key)?.as_f64()?;
+        (n.is_finite() && (-1_000_000_000.0..=1_000_000_000.0).contains(&n)).then_some(n)
+    };
+    let date = text("date", 10).filter(|d| {
+        let b = d.as_bytes();
+        b.len() == 10
+            && b.iter().enumerate().all(|(i, c)| {
+                if i == 4 || i == 7 {
+                    *c == b'-'
+                } else {
+                    c.is_ascii_digit()
+                }
+            })
+    })?;
+    let posted_by = match body.get("postedBy") {
+        None | Some(Value::Null) => None,
+        Some(Value::String(value)) if value.encode_utf16().count() <= 255 => Some(value.clone()),
+        Some(_) => return None,
+    };
+    Some(FilingRounding {
+        entity_id: text("entityId", 30)?,
+        filing_id: text("filingId", 30)?,
+        date,
+        description: text("description", 255)?,
+        exact_amount: money("exactAmount")?,
+        filed_amount: money("filedAmount")?,
+        posted_by,
+    })
 }
 
 fn answer(status: u16, body: &Value) -> BooksResponse {

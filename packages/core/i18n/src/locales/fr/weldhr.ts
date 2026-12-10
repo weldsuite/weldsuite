@@ -1156,11 +1156,13 @@ export const weldhr = {
       approveFailed: 'Impossible d’approuver la paie.',
       approveBlocked: {
         errors: 'Résolvez les {count} erreurs de cette paie avant de l’approuver.',
+        errorsOne: 'Résolvez l’erreur de cette paie avant de l’approuver.',
         fourEyes: 'L’approbation à quatre yeux est activée : quelqu’un d’autre que la personne qui a calculé cette paie doit l’approuver.',
       },
       approveConfirm: {
         title: 'Approuver cette paie ?',
         description: 'L’approbation rend définitifs les bulletins de paie de {count} employés (net {net}) et prépare le fichier de paiement et les déclarations. Cette action est irréversible.',
+        descriptionOne: 'L’approbation rend définitif le bulletin de paie de 1 employé (net {net}) et prépare le fichier de paiement et les déclarations. Cette action est irréversible.',
       },
       downloadSepa: 'Télécharger le fichier SEPA',
       downloadNacha: 'Télécharger le fichier NACHA',
@@ -1380,6 +1382,8 @@ export const weldhr = {
       },
       generated: 'Déclaration générée.',
       generateFailed: 'Impossible de générer la déclaration.',
+      moreErrorsOne: 'Et 1 autre erreur.',
+      moreErrors: 'Et {count} autres erreurs.',
       downloadFailed: 'Impossible de télécharger le fichier.',
       submitted: 'Déclaration soumise.',
       submitFailed: 'Impossible de soumettre la déclaration.',

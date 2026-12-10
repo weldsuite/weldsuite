@@ -25,7 +25,7 @@ use weldsuite_payroll_domain::money::from_cents;
 use weldsuite_payroll_domain::nl::loonaangifte::{
     LoonaangifteCorrection, LoonaangifteEmployer, LoonaangifteIkv, LoonaangifteInput, NlAddress,
     NlEmployeeIdentity, PeriodRange, Software, betalingskenmerk, build_loonaangifte,
-    loonaangifte_due_date, loonaangifte_summary_document, sum_nl_filing_data,
+    loonaangifte_due_date, loonaangifte_summary_document, payable_cents, sum_nl_filing_data,
 };
 use weldsuite_payroll_domain::nl::names::surname_without_prefix;
 use weldsuite_payroll_domain::payslip_pdf::render_document_pdf;
@@ -51,10 +51,11 @@ use super::employees::{
 };
 use super::employer_context::load_employer_for_payroll;
 use super::files::{param_text, structured_issues};
+use super::journal;
 use super::runs::{int_of, payslip_rows, s};
 use crate::employees::{display_name_of, pg_date};
 use crate::entity_scope::Scope;
-use crate::{HrError, add_days, locale_compare, now};
+use crate::{HrError, HrState, add_days, locale_compare, now};
 
 /// The filings `filings` matches, as the services read them: the entity's
 /// row, `amountDue` as its `numeric(14, 2)` text (what `amount_due::text`
@@ -1316,9 +1317,33 @@ pub(crate) async fn refresh_filing_status(db: &PgPool, id: &str) -> Result<Value
     Err(not_configured())
 }
 
-/// `markFilingFiled(db, id, input, ctx)`.
+/// What the payslips a loonaangifte reports put on the payroll liability,
+/// exact to the cent: every final payslip paid in its month, corrections of
+/// earlier months included (the return reports those as a saldo). A pay run
+/// approved after the return was generated reopens it, so a filed return was
+/// generated from these payslips.
+async fn filed_payable_cents(db: &PgPool, filing: &Value) -> Result<f64, HrError> {
+    let (start, end) = month_bounds(int_of(filing, "taxYear"), int_of(filing, "period"));
+    let slips = payslip_rows(
+        &orm(db),
+        paid_between(s(filing, "employerId"), &start, &end)?,
+    )
+    .await?;
+    let mut total = 0.0;
+    for slip in slips.iter().filter(|slip| filing_kind(slip) == "nl") {
+        let data =
+            nl_filing_of(slip).map_err(|e| HrError::internal(format!("filing data: {e}")))?;
+        total += payable_cents(&data);
+    }
+    Ok(total)
+}
+
+/// `markFilingFiled(db, id, input, ctx)`. A filed loonaangifte also books
+/// what it rounded away in WeldBooks ([`journal::book_filing_rounding`]).
 pub(crate) async fn mark_filing_filed(
+    state: &HrState,
     db: &PgPool,
+    deps: &Deps,
     id: &str,
     input: &Value,
     user_id: &str,
@@ -1386,6 +1411,22 @@ pub(crate) async fn mark_filing_filed(
         .filter(hr_payroll_filings::Column::Id.eq(id))
         .exec(&orm(db))
         .await?;
+    if filing["kind"] == "nl_loonaangifte" {
+        let day = input["filedOn"]
+            .as_str()
+            .filter(|v| !v.is_empty())
+            .unwrap_or_else(|| at.get(..10).unwrap_or_default());
+        match filed_payable_cents(db, &filing).await {
+            Ok(exact) => {
+                journal::book_filing_rounding(state, db, deps, &filing, exact, day, user_id).await;
+            }
+            Err(error) => tracing::warn!(
+                filing = id,
+                error = ?error,
+                "[payroll] the loonaangifte's rounding was not booked"
+            ),
+        }
+    }
     require_filing_row(db, id).await
 }
 

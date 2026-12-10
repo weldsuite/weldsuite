@@ -97,7 +97,8 @@ function RunDetail() {
   // Why the Approve button is off, if it is.
   let approveBlocked: string | null = null;
   if (run.status === 'calculated') {
-    if (run.errorCount > 0) approveBlocked = t('weldhr.payroll.run.approveBlocked.errors', { count: run.errorCount });
+    if (run.errorCount === 1) approveBlocked = t('weldhr.payroll.run.approveBlocked.errorsOne');
+    else if (run.errorCount > 0) approveBlocked = t('weldhr.payroll.run.approveBlocked.errors', { count: run.errorCount });
     else if (!run.canApprove) approveBlocked = t('weldhr.payroll.run.approveBlocked.fourEyes');
   }
 
@@ -268,7 +269,7 @@ function RunDetail() {
         open={dialog === 'approve'}
         onOpenChange={(open) => !open && setDialog(null)}
         title={t('weldhr.payroll.run.approveConfirm.title')}
-        description={t('weldhr.payroll.run.approveConfirm.description', {
+        description={t(run.employeeCount === 1 ? 'weldhr.payroll.run.approveConfirm.descriptionOne' : 'weldhr.payroll.run.approveConfirm.description', {
           count: run.employeeCount,
           net: formatCents(run.totals?.netCents, run.currency),
         })}

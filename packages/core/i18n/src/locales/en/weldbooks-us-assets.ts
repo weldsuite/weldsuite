@@ -553,7 +553,7 @@ const payroll = {
     net_pay: 'The bank or payroll clearing account the pay was paid from.',
   },
   sides: { debit: 'Debit', credit: 'Credit' },
-  sources: { csv: 'CSV file', gusto: 'Gusto' },
+  sources: { csv: 'CSV file', gusto: 'Gusto', weldhr: 'WeldHR' },
   statuses: { posted: 'Posted', reversed: 'Reversed' },
   defaultAccount: 'Default from the chart',
   chooseAccount: 'Choose an account',

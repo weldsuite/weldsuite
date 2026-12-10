@@ -7,7 +7,7 @@ use weldsuite_payroll_domain::money::{from_cents, to_cents};
 use weldsuite_payroll_domain::nl::annual_statement::{NlAnnualStatementInput, nl_annual_statement};
 use weldsuite_payroll_domain::nl::loonaangifte::{
     LoonaangifteInput, betalingskenmerk, build_loonaangifte, is_valid_bsn,
-    loonaangifte_summary_document, sum_nl_filing_data,
+    loonaangifte_summary_document, payable_cents, sum_nl_filing_data,
 };
 use weldsuite_payroll_domain::nl::rules::nl_rules_for_year;
 use weldsuite_payroll_domain::nl::wage_tax::{
@@ -274,4 +274,56 @@ fn nl_loonaangifte() {
             &to_value(&nl_annual_statement(&input)),
         );
     }
+}
+
+/// The cents a loonaangifte rounds away (what WeldBooks writes off when the
+/// return is filed): each payable total rounds down to whole euros, so the
+/// payslips' exact cents stay within a euro per total of `TotTeBet`.
+#[test]
+fn nl_loonaangifte_payable_cents() {
+    let f = fixture("nl-loonaangifte.json");
+    let mut checked = 0;
+    for (i, case) in f["cases"].as_array().into_iter().flatten().enumerate() {
+        let has_errors = case["result"]["issues"]
+            .as_array()
+            .is_some_and(|issues| issues.iter().any(|x| x["severity"] == "error"));
+        if has_errors {
+            continue;
+        }
+        let input: LoonaangifteInput = serde_json::from_value(case["input"].clone())
+            .unwrap_or_else(|e| panic!("case {i}: {e}"));
+        let exact: f64 = input
+            .ikvs
+            .iter()
+            .map(|ikv| payable_cents(&ikv.filing))
+            .sum();
+        let filed = case["result"]["summary"]["TotTeBet"]
+            .as_f64()
+            .unwrap_or_else(|| panic!("case {i}: no TotTeBet"));
+        assert!(
+            (exact - filed).abs() < 1300.0,
+            "case {i}: {exact} cents against {filed}"
+        );
+        checked += 1;
+    }
+    assert!(checked > 0, "no case without errors");
+
+    // December 2026 on the test install: wage tax 818.67 and employer
+    // premiums 685.20 are 1,503.87, the return asks 1,501.
+    let mut input: LoonaangifteInput =
+        serde_json::from_value(f["cases"][0]["input"].clone()).expect("case 0");
+    input.ikvs.truncate(1);
+    input.corrections.clear();
+    let amounts = &mut input.ikvs[0].filing.amounts;
+    amounts.wage_tax = 81_867.0;
+    amounts.aof_premium = 25_060.0;
+    amounts.wko_premium = 2_040.0;
+    amounts.whk_premium = 6_039.0;
+    amounts.awf_premium = 10_948.0;
+    amounts.zvw_employer_levy = 24_433.0;
+    amounts.zvw_withheld = 0.0;
+    amounts.transition_payment = None;
+    let result = build_loonaangifte(&input);
+    assert_eq!(result.summary.get("TotTeBet").copied(), Some(150_100.0));
+    assert_eq!(payable_cents(&input.ikvs[0].filing), 150_387.0);
 }

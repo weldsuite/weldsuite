@@ -280,11 +280,13 @@ export const weldhrPayroll = {
       approveFailed: 'Kon de run niet goedkeuren.',
       approveBlocked: {
         errors: 'Los de {count} fouten in deze run op voordat je goedkeurt.',
+        errorsOne: 'Los de fout in deze run op voordat je goedkeurt.',
         fourEyes: 'Vierogenprincipe staat aan: iemand anders dan degene die deze run heeft berekend moet hem goedkeuren.',
       },
       approveConfirm: {
         title: 'Deze loonrun goedkeuren?',
         description: 'Bij goedkeuring worden de loonstroken van {count} medewerkers definitief (netto {net}) en worden het betaalbestand en de aangiftes voorbereid. Dit kan niet ongedaan worden gemaakt.',
+        descriptionOne: 'Bij goedkeuring wordt de loonstrook van 1 medewerker definitief (netto {net}) en worden het betaalbestand en de aangiftes voorbereid. Dit kan niet ongedaan worden gemaakt.',
       },
       downloadSepa: 'SEPA-bestand downloaden',
       downloadNacha: 'NACHA-bestand downloaden',
@@ -515,6 +517,8 @@ export const weldhrPayroll = {
       },
       generated: 'Aangifte gegenereerd.',
       generateFailed: 'Kon de aangifte niet genereren.',
+      moreErrorsOne: 'En nog 1 fout.',
+      moreErrors: 'En nog {count} fouten.',
       downloadFailed: 'Kon het bestand niet downloaden.',
       submitted: 'Aangifte verzonden.',
       submitFailed: 'Kon de aangifte niet verzenden.',

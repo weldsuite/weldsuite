@@ -279,11 +279,13 @@ export const weldhrPayroll = {
       approveFailed: 'Could not approve the run.',
       approveBlocked: {
         errors: 'Resolve the {count} errors in this run before approving it.',
+        errorsOne: 'Resolve the error in this run before approving it.',
         fourEyes: 'Four-eyes approval is on: someone other than the person who calculated this run must approve it.',
       },
       approveConfirm: {
         title: 'Approve this pay run?',
         description: 'Approving makes the payslips of {count} employees final (net {net}) and prepares the payment file and the filings. This cannot be undone.',
+        descriptionOne: 'Approving makes the payslip of 1 employee final (net {net}) and prepares the payment file and the filings. This cannot be undone.',
       },
       downloadSepa: 'Download SEPA file',
       downloadNacha: 'Download NACHA file',
@@ -514,6 +516,8 @@ export const weldhrPayroll = {
       },
       generated: 'Filing generated.',
       generateFailed: 'Could not generate the filing.',
+      moreErrorsOne: 'And 1 more error.',
+      moreErrors: 'And {count} more errors.',
       downloadFailed: 'Could not download the file.',
       submitted: 'Filing submitted.',
       submitFailed: 'Could not submit the filing.',

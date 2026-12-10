@@ -17,7 +17,6 @@ import { PanelEntityList, type ColumnDef, type GroupConfig } from '@/components/
 import { isFeatureAvailable } from '@/lib/edition';
 import {
   useDownloadHrPayrollFilingFile,
-  useGenerateHrPayrollFiling,
   useHrPayrollEmployers,
   useHrPayrollFilings,
   useRefreshHrPayrollFilingStatus,
@@ -29,6 +28,7 @@ import { FilingSheet } from '../components/filing-sheet';
 import { MarkFiledDialog } from '../components/mark-filed-dialog';
 import { FilingStatusBadge, InfoLine, PayrollGate } from '../components/payroll-ui';
 import { countryCurrency, formatDecimal, periodRange, yearOptions } from '../lib/format';
+import { useGenerateFiling } from '../lib/use-generate-filing';
 
 const ALL = '__all';
 const KINDS = ['nl_loonaangifte', 'us_941', 'us_940', 'us_w2', 'us_state_withholding', 'us_state_unemployment'] as const;
@@ -63,7 +63,7 @@ function FilingsList() {
     status: status === ALL ? undefined : status,
   });
 
-  const generate = useGenerateHrPayrollFiling();
+  const generateFiling = useGenerateFiling();
   const submit = useSubmitHrPayrollFiling();
   const refresh = useRefreshHrPayrollFilingStatus();
   const downloadFile = useDownloadHrPayrollFilingFile();
@@ -154,9 +154,7 @@ function FilingsList() {
                   {t('weldhr.payroll.filings.actions.details')}
                 </DropdownMenuItem>
                 {canManage && !closed && (
-                  <DropdownMenuItem
-                    onSelect={() => void act(() => generate.mutateAsync(filing.id), t('weldhr.payroll.filings.generated'), t('weldhr.payroll.filings.generateFailed'))}
-                  >
+                  <DropdownMenuItem onSelect={() => void generateFiling(filing)}>
                     <RotateCw className="mr-2 h-4 w-4" />
                     {filing.generatedAt ? t('weldhr.payroll.filings.actions.regenerate') : t('weldhr.payroll.filings.actions.generate')}
                   </DropdownMenuItem>

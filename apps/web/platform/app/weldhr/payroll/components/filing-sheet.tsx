@@ -6,7 +6,7 @@ import type { HrPayrollFiling } from '@weldsuite/app-api-client/domains/weldhr-p
 import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import { formatDate, formatDateTime } from '../../components/shared';
 import { countryCurrency, formatCents, formatDecimal, humanizeKey, periodRange } from '../lib/format';
-import { FilingStatusBadge, InfoLine, ValueRow } from './payroll-ui';
+import { FilingStatusBadge, InfoLine, IssueList, ValueRow } from './payroll-ui';
 
 export function FilingSheet({ filing, onClose }: Readonly<{ filing: HrPayrollFiling; onClose: () => void }>) {
   const t = useTranslations();
@@ -43,6 +43,14 @@ export function FilingSheet({ filing, onClose }: Readonly<{ filing: HrPayrollFil
             {filing.externalReference && <ValueRow label={t('weldhr.payroll.filings.externalReference')}>{filing.externalReference}</ValueRow>}
             {filing.submittedAt && <ValueRow label={t('weldhr.payroll.filings.submittedAt')}><span className="tabular-nums">{formatDateTime(filing.submittedAt)}</span></ValueRow>}
           </div>
+
+          {/* What the last generation found: the errors that stopped it, or the warnings it stored with the file. */}
+          {filing.issues.length > 0 && (
+            <section className="space-y-1.5">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('weldhr.payroll.issuesPanel.title')}</h3>
+              <IssueList issues={filing.issues} currency={currency} />
+            </section>
+          )}
 
           <section className="space-y-1.5">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('weldhr.payroll.filings.figures')}</h3>
