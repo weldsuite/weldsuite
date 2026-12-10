@@ -47,7 +47,7 @@ paths:
           $ref: '#/components/responses/Error'
     post:
       operationId: createAgent
-      summary: A new agent, owned by the caller, as a draft.
+      summary: A new agent, owned by the caller; a draft that runs its setup, or active when made with instructions.
       requestBody:
         required: true
         content:
@@ -110,7 +110,7 @@ paths:
           $ref: '#/components/responses/Error'
     patch:
       operationId: updateAgent
-      summary: Change the agent (its owner only; 403 for anyone else).
+      summary: Change the agent (its owner only; 403 for anyone else). A draft given its first instructions goes live (active).
       requestBody:
         required: true
         content:

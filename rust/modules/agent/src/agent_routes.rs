@@ -22,11 +22,11 @@ use crate::access::{
 };
 use crate::agents::{
     CreateAgent, GLOBAL_MODELS, UpdateAgent, check_subagents, create_agent, delete_agent,
-    get_agent, get_subagents, list_agent_runs, list_agents, update_agent,
+    get_agent, get_subagents, goes_live_on_setup, list_agent_runs, list_agents, update_agent,
 };
 use crate::grants::{grantable_agent_permissions, granter_holds};
 use crate::run::{RunParams, TriggerType, run_agent};
-use crate::subscriptions::{extract_event_subscriptions, has_explicit_triggers};
+use crate::subscriptions::live_subscriptions;
 use crate::tools::{EventSink, list_tool_catalog, list_tool_permissions, resolve_agent_tools};
 use crate::{AgentState, Caller, failed, validate};
 
@@ -301,7 +301,8 @@ fn agent_input(
     })
 }
 
-/// `POST /agents`: create a draft agent, owned by the caller.
+/// `POST /agents`: create an agent, owned by the caller: a draft that runs its
+/// setup interview, or, made with its instructions, live straight away.
 pub(crate) async fn create(
     State(state): State<AgentState>,
     caller: Caller,
@@ -330,6 +331,16 @@ pub(crate) async fn create(
             Vec::new()
         }
     });
+    let prompt = data.system_prompt.as_deref().unwrap_or_default();
+    let goes_live = goes_live_on_setup("draft", "", prompt);
+    let event_subscriptions = match data.event_subscriptions {
+        None if goes_live => Some(live_subscriptions(
+            data.enabled_tools.as_deref().unwrap_or_default(),
+            &[],
+            prompt,
+        )),
+        given => given,
+    };
     let input = CreateAgent {
         name: data.name.unwrap_or_default(),
         description: data.description.into_option(),
@@ -340,14 +351,20 @@ pub(crate) async fn create(
         max_tokens: data.max_tokens,
         permissions,
         enabled_tools: data.enabled_tools,
-        event_subscriptions: data.event_subscriptions,
+        event_subscriptions,
         max_iterations: data.max_iterations,
         max_total_tokens: data.max_total_tokens,
         created_by: Some(caller.user_id.clone()),
         default_model: state.default_model.clone(),
+        status: goes_live.then(|| "active".to_owned()),
     };
     match create_agent(&caller.db, input).await {
-        Ok(agent) => Created(with_capabilities(&agent, &caller.viewer())).into_response(),
+        Ok(agent) => {
+            if goes_live {
+                reindex_routines(&state, &caller).await;
+            }
+            Created(with_capabilities(&agent, &caller.viewer())).into_response()
+        }
         Err(error) => failed(&error, CONTEXT, "Failed to create agent"),
     }
 }
@@ -407,7 +424,33 @@ pub(crate) async fn update(
     if !denied.is_empty() {
         return cannot_grant(&denied);
     }
-    let status_changed = data.status.is_some();
+    // A draft given its first instructions (the apps' setup) goes live with
+    // them, settling its event subscriptions as Activate does, unless the
+    // body sets a status or subscriptions of its own.
+    let goes_live = data.status.is_none()
+        && data.system_prompt.as_deref().is_some_and(|prompt| {
+            goes_live_on_setup(
+                existing["status"].as_str().unwrap_or_default(),
+                existing["systemPrompt"].as_str().unwrap_or_default(),
+                prompt,
+            )
+        });
+    let status = if goes_live {
+        Some("active".to_owned())
+    } else {
+        data.status
+    };
+    let event_subscriptions = match data.event_subscriptions {
+        None if goes_live => Some(live_subscriptions(
+            data.enabled_tools
+                .as_deref()
+                .unwrap_or(&strings(&existing, "enabledTools")),
+            &strings(&existing, "eventSubscriptions"),
+            data.system_prompt.as_deref().unwrap_or_default(),
+        )),
+        given => given,
+    };
+    let status_changed = status.is_some();
     let patch = UpdateAgent {
         name: data.name,
         description: data.description,
@@ -418,10 +461,10 @@ pub(crate) async fn update(
         max_tokens: data.max_tokens,
         permissions: data.permissions,
         enabled_tools: data.enabled_tools,
-        event_subscriptions: data.event_subscriptions,
+        event_subscriptions,
         max_iterations: data.max_iterations,
         max_total_tokens: data.max_total_tokens,
-        status: data.status,
+        status,
         ..UpdateAgent::default()
     };
     match update_agent(&caller.db, &id, patch).await {
@@ -665,11 +708,11 @@ pub(crate) async fn activate(
         Err(response) => return response,
     };
     let agent_id = agent["id"].as_str().unwrap_or_default();
-    let subscriptions = if has_explicit_triggers(&strings(&agent, "enabledTools")) {
-        strings(&agent, "eventSubscriptions")
-    } else {
-        extract_event_subscriptions(agent["systemPrompt"].as_str().unwrap_or_default())
-    };
+    let subscriptions = live_subscriptions(
+        &strings(&agent, "enabledTools"),
+        &strings(&agent, "eventSubscriptions"),
+        agent["systemPrompt"].as_str().unwrap_or_default(),
+    );
     let patch = UpdateAgent {
         status: Some("active".to_owned()),
         event_subscriptions: Some(subscriptions),
