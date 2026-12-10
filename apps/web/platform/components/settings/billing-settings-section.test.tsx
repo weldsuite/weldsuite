@@ -30,6 +30,7 @@ vi.mock('@/hooks/queries/use-billing-queries', () => ({
   usePlanLimits: () => ({ data: { data: { maxMembers: 5, currentUsage: { memberCount: 2 } } } }),
   useInvoices: () => ({ data: { data: [] } }),
   useSeatPrice: () => ({ data: undefined }),
+  useSubscription: () => ({ data: undefined }),
   useChangePlan: () => ({ mutateAsync: mocks.changePlan }),
   useUpdateSeats: () => ({ mutateAsync: mocks.updateSeats }),
   useBillingVat: () => mocks.vat(),

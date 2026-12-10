@@ -29,6 +29,11 @@ describe('hasRunningPlan', () => {
     expect(hasRunningPlan(starter({ provider: 'mollie', status: 'canceled' }))).toBe(false);
   });
 
+  it('is true on Mollie during the free trial of a plan, which sends no price yet', () => {
+    expect(hasRunningPlan(starter({ provider: 'mollie', status: 'trialing' }))).toBe(true);
+    expect(hasRunningPlan(starter({ provider: 'mollie', status: 'trialing', planId: null }))).toBe(false);
+  });
+
   it('falls back to an active or past-due plan on Global', () => {
     expect(hasRunningPlan(starter({}))).toBe(true);
     expect(hasRunningPlan(starter({ status: 'past_due' }))).toBe(true);

@@ -177,6 +177,7 @@ async fn workspace_row(master: &PgPool, ws: &str) -> Value {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+#[allow(clippy::too_many_lines)] // one identity provider: its organization ids restart at 1 per test
 async fn signup_creates_the_organization_the_workspace_and_starts_provisioning() {
     let Some((master, _, _)) = databases() else {
         eprintln!("WELDSUITE_TEST_MASTER_URL / _TENANT_URL not set; skipping");
@@ -274,6 +275,39 @@ async fn signup_creates_the_organization_the_workspace_and_starts_provisioning()
     // Invalid input answers like the RPC's schema check.
     let invalid = service.onboard(&json!({ "clerkUserId": user })).await;
     assert_eq!(invalid.error.as_deref(), Some("Validation failed"));
+
+    // Where plans are billed (ADR BILL-020) a new workspace starts on no
+    // plan, needs a paid one, and is deleted in 30 days unless a trial starts.
+    let trial_user = format!("user_onbtrial_{}", std::process::id());
+    let trial_service = WorkspaceService::new(
+        master.clone(),
+        Arc::clone(&identity) as Arc<dyn Identity>,
+        Arc::clone(&jobs) as Arc<dyn DynJobs>,
+        None,
+    )
+    .without_concurrency_pause()
+    .requiring_a_trial(true);
+    let trial = trial_service
+        .onboard(&json!({
+            "clerkUserId": trial_user,
+            "workspaceName": format!("Acme Trial {}", std::process::id()),
+            "initialMember": { "email": "bo@acme.test", "name": "Bo" },
+        }))
+        .await;
+    assert!(trial.success, "{trial:?}");
+    let trial_ws = trial.workspace_id.expect("workspace");
+    let row = workspace_row(&master, &trial_ws).await;
+    assert_eq!(row["plan_id"], Value::Null);
+    assert_eq!(row["paid_plan_required"], json!(true));
+    let days: i32 = sqlx::query_scalar(
+        "select extract(day from scheduled_deletion_at - (now() at time zone 'utc'))::int
+           from workspaces where id = $1",
+    )
+    .bind(&trial_ws)
+    .fetch_one(&master)
+    .await
+    .expect("deletion");
+    assert!((29..=30).contains(&days), "deleted in {days} days");
 }
 
 #[tokio::test(flavor = "multi_thread")]

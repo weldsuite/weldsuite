@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { Loader2, Minus, Plus } from 'lucide-react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { Button } from '@weldsuite/ui/components/button';
+import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { useI18n } from '@/lib/i18n/provider';
 import { useSeatPrice, useUpdateSeats } from '@/hooks/queries/use-billing-queries';
@@ -15,6 +16,8 @@ export interface SeatsSubscription {
   planName: string;
   purchasedSeats: number;
   cycle?: string;
+  /** While the free trial runs: when it ends. Seat changes apply at once and cost nothing until then. */
+  trialEndsAt?: string | null;
 }
 
 export function ManageSeatsDialog({
@@ -48,6 +51,7 @@ export function ManageSeatsDialog({
   onConfirm: () => void;
 }>) {
   const t = useTranslations();
+  const { t: i18n, format } = useI18n();
   // Shown per month; an annual price as its monthly equivalent, billed annually.
   const isAnnual = interval === 'year';
   const price = perSeatPrice ?? 0;
@@ -108,6 +112,12 @@ export function ManageSeatsDialog({
             </p>
           )}
         </div>
+
+        {subscription?.trialEndsAt && (
+          <InfoBanner variant="info">
+            {format(i18n.settings.billing.trialNoChargeChange, { date: formatDate(subscription.trialEndsAt) })}
+          </InfoBanner>
+        )}
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={processing}>

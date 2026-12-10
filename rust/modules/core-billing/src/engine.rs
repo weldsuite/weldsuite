@@ -258,7 +258,7 @@ pub(crate) fn plan_line(
 }
 
 /// Members plus open invitations: what seats may not drop below.
-async fn seats_in_use(
+pub(crate) async fn seats_in_use(
     state: &BillingState,
     master: &PgPool,
     workspace: &Workspace,
@@ -267,6 +267,56 @@ async fn seats_in_use(
     let pending =
         seats::pending_invitations(state.identity.as_ref(), workspace.organization()).await;
     Ok(members + pending)
+}
+
+/// The seat price `plan` is sold at on `cycle`, in cents, or why it can't
+/// be bought here: Free has no checkout, a plan without a price is sold on
+/// request, and a plan priced in another currency is refused.
+pub(crate) fn unit_for(plan: &Plan, cycle: Cycle) -> BillingResult<i64> {
+    if plan.is_free() {
+        return Err(ApiError::bad_request(
+            "The Free plan has no checkout. Cancel your subscription to return to Free.",
+        )
+        .into());
+    }
+    let Some(unit) = plan.unit_amount(cycle) else {
+        if plan.on_request() {
+            return Err(ApiError::bad_request(format!(
+                "The {} plan is available on request. Please contact sales.",
+                plan.name
+            ))
+            .into());
+        }
+        return Err(ApiError::bad_request(format!(
+            "The {} plan has no {CURRENCY} price for {} billing.",
+            plan.name,
+            cycle.as_str()
+        ))
+        .into());
+    };
+    Ok(unit)
+}
+
+/// Refuses `seats` on `plan` above the plan's cap or below the members and
+/// open invitations the workspace has.
+pub(crate) async fn refuse_too_few_seats(
+    state: &BillingState,
+    master: &PgPool,
+    workspace: &Workspace,
+    plan: &Plan,
+    seats: i64,
+) -> BillingResult<()> {
+    if let Some(refusal) = plan_cap_violation(plan, seats) {
+        return Err(refusal.into());
+    }
+    let in_use = seats_in_use(state, master, workspace).await?;
+    if seats < in_use {
+        return Err(ApiError::bad_request(format!(
+            "Cannot purchase {seats} seats — you have {in_use} active members. Remove members first."
+        ))
+        .into());
+    }
+    Ok(())
 }
 
 fn plan_cap_violation(plan: &Plan, seats: i64) -> Option<ApiError> {
@@ -298,38 +348,8 @@ pub async fn checkout(
     let Some(plan) = Plan::load(master, &input.plan_id).await? else {
         return Err(ApiError::not_found("Plan", None).into());
     };
-    if plan.is_free() {
-        return Err(ApiError::bad_request(
-            "The Free plan has no checkout. Cancel your subscription to return to Free.",
-        )
-        .into());
-    }
-    let Some(unit) = plan.unit_amount(input.cycle) else {
-        if plan.on_request() {
-            return Err(ApiError::bad_request(format!(
-                "The {} plan is available on request. Please contact sales.",
-                plan.name
-            ))
-            .into());
-        }
-        return Err(ApiError::bad_request(format!(
-            "The {} plan has no {CURRENCY} price for {} billing.",
-            plan.name,
-            input.cycle.as_str()
-        ))
-        .into());
-    };
-    if let Some(refusal) = plan_cap_violation(&plan, input.seats) {
-        return Err(refusal.into());
-    }
-    let in_use = seats_in_use(state, master, &workspace).await?;
-    if input.seats < in_use {
-        return Err(ApiError::bad_request(format!(
-            "Cannot purchase {} seats — you have {in_use} active members. Remove members first.",
-            input.seats
-        ))
-        .into());
-    }
+    let unit = unit_for(&plan, input.cycle)?;
+    refuse_too_few_seats(state, master, &workspace, &plan, input.seats).await?;
     let Some(tenant) = &actor.tenant else {
         return Err(BillingError::internal(
             "Failed to start checkout",
@@ -449,6 +469,13 @@ pub(crate) async fn change(
     now: OffsetDateTime,
 ) -> BillingResult<CheckoutAnswer> {
     refuse_past_due(account)?;
+    // Nothing is charged before a trial ends: any change applies at once.
+    if workspace.is_trialing() {
+        return crate::trial::change_during_trial(
+            state, master, workspace, account, plan, seats, cycle,
+        )
+        .await;
+    }
     let current_seats = i64::from(workspace.purchased_seats);
     let Some((start, end)) = workspace.period() else {
         return Err(BillingError::internal(
@@ -878,7 +905,10 @@ async fn set_cancel(db: &impl ConnectionTrait, workspace_id: &str, to: bool) -> 
     Ok(())
 }
 
-async fn clear_cancel(tx: &impl ConnectionTrait, workspace_id: &str) -> Result<(), DbErr> {
+pub(crate) async fn clear_cancel(
+    tx: &impl ConnectionTrait,
+    workspace_id: &str,
+) -> Result<(), DbErr> {
     set_cancel(tx, workspace_id, false).await
 }
 
@@ -932,7 +962,7 @@ pub async fn reactivate(
     Ok(())
 }
 
-fn empty_charge(country: &str) -> Charge {
+pub(crate) fn empty_charge(country: &str) -> Charge {
     Charge::new(
         CURRENCY,
         Vec::new(),

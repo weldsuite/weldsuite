@@ -2428,7 +2428,7 @@ export const sweep = {
       overviewDescription: 'Gestiona tu suscripción y tu uso',
       freeTrial: 'Prueba gratuita',
       activeBadge: 'Activo',
-      onFreeTrialNoEndDate: 'Estás en una prueba gratuita de 14 días. Añade un plan para mantener el acceso.',
+      onFreeTrialNoEndDate: 'Estás en una prueba gratuita. Se cobrará tu tarjeta cuando termine, salvo que canceles.',
       choosePlanToStart: 'Elige un plan para empezar',
       noActivePlan: 'Ningún plan activo',
       teamMembers: 'Miembros del equipo',
@@ -2440,7 +2440,7 @@ export const sweep = {
       viewAll: 'Ver todo',
       inclTax: '(impuestos incl.: {amount})',
       cancel: 'Cancelar',
-      trialEndsOn: 'Tu prueba gratuita de 14 días termina el {date}. Añade un plan para mantener el acceso.',
+      trialEndsOn: 'Tu prueba gratuita termina el {date}. Después se cobrará tu tarjeta, salvo que canceles.',
     },
     profile: {
       title: 'Perfil',

@@ -1,0 +1,114 @@
+/**
+ * Decision logic of the free-trial gate (`StartTrialGate`): which plans it
+ * offers, the defaults, what the first charge is and when, and which screen
+ * the gate shows. Pure, so it is tested without rendering.
+ */
+import { yearlyPriceOf } from '@/components/settings/plan-features';
+import type { BillingCheckoutStatusResponse, BillingSubscriptionResponse } from '@/lib/api/domains/billing';
+import type { Billing } from '@/lib/api/types/apps/billing.types';
+
+export type TrialCycle = 'monthly' | 'yearly';
+
+/** Plan preselected in the gate. */
+export const DEFAULT_TRIAL_PLAN_SLUG = 'business';
+
+/** The trial lasts this long when the server does not say. */
+export const DEFAULT_TRIAL_DAYS = 14;
+
+/** Seconds the "starting your trial" screen waits for the webhook before it offers a manual check. */
+export const TRIAL_START_WAIT_MS = 60_000;
+
+/**
+ * The plans a new workspace can start a trial of: paid plans with a price.
+ * Never Free, and never a plan on request or sold through sales (Enterprise).
+ */
+export function trialPlanOptions(plans: readonly Billing.BillingPlan[] | undefined): Billing.BillingPlan[] {
+  return (plans ?? [])
+    .filter(
+      (plan) =>
+        plan.isActive !== false &&
+        plan.slug !== 'free' &&
+        !plan.requiresContact &&
+        !plan.priceOnRequest &&
+        plan.name.toLowerCase() !== 'enterprise' &&
+        plan.monthlyPrice > 0,
+    )
+    .sort((a, b) => a.displayOrder - b.displayOrder);
+}
+
+/** Business when offered, else the first option. */
+export function defaultTrialPlan(options: readonly Billing.BillingPlan[]): Billing.BillingPlan | null {
+  return options.find((plan) => plan.slug === DEFAULT_TRIAL_PLAN_SLUG) ?? options[0] ?? null;
+}
+
+/** Seats the gate starts with: the members already in the workspace, at least 1, within the plan's maximum. */
+export function defaultTrialSeats(usedSeats: number | undefined, plan: Pick<Billing.BillingPlan, 'maxMembers'> | null): number {
+  const wanted = Math.max(usedSeats ?? 1, 1);
+  return plan?.maxMembers ? Math.min(wanted, plan.maxMembers) : wanted;
+}
+
+/** Price per seat per cycle, in cents. */
+export function trialSeatPrice(plan: Pick<Billing.BillingPlan, 'monthlyPrice' | 'yearlyPrice'>, cycle: TrialCycle): number {
+  return cycle === 'yearly' ? yearlyPriceOf(plan) : plan.monthlyPrice;
+}
+
+/** What the card is charged when the trial ends, in cents and before VAT. */
+export function trialFirstCharge(
+  plan: Pick<Billing.BillingPlan, 'monthlyPrice' | 'yearlyPrice'>,
+  seats: number,
+  cycle: TrialCycle,
+): number {
+  return trialSeatPrice(plan, cycle) * Math.max(seats, 0);
+}
+
+/** The day the trial ends and the card is charged. */
+export function trialChargeDate(from: Date, trialDays: number | undefined): Date {
+  const end = new Date(from.getTime());
+  end.setDate(end.getDate() + (trialDays && trialDays > 0 ? trialDays : DEFAULT_TRIAL_DAYS));
+  return end;
+}
+
+/** How the Mollie return (`?checkout=`) the person came back with ended, as far as known. */
+export type TrialReturn = { checkoutId: string } | null;
+
+export type TrialGateView =
+  /** No gate: the app renders. */
+  | 'none'
+  /** Pick a plan and add a card. */
+  | 'choose'
+  /** Back from Mollie: waiting for the webhook to start the trial. */
+  | 'starting'
+  /** Waiting longer than expected. */
+  | 'slow'
+  /** The card step failed, expired or was cancelled. */
+  | 'failed'
+  /** The person cannot manage billing. */
+  | 'ask-owner';
+
+const ENDED_WITHOUT_TRIAL = new Set<BillingCheckoutStatusResponse['status']>(['failed', 'canceled', 'expired']);
+
+/** Whether the checkout answered a card step that did not complete. */
+export function checkoutEndedWithoutTrial(status: BillingCheckoutStatusResponse['status'] | null | undefined): boolean {
+  return !!status && ENDED_WITHOUT_TRIAL.has(status);
+}
+
+/**
+ * The screen of the gate. The gate only exists while the workspace still has
+ * to start its trial (`trialAvailable`); a trial that started (status
+ * `trialing`) or a workspace on a plan renders the app.
+ */
+export function resolveTrialGateView(input: {
+  subscription: Pick<BillingSubscriptionResponse, 'trialAvailable'> | null | undefined;
+  canManageBilling: boolean;
+  trialReturn: TrialReturn;
+  checkoutStatus: BillingCheckoutStatusResponse['status'] | null | undefined;
+  /** The wait for the webhook ran out. */
+  waitedTooLong: boolean;
+}): TrialGateView {
+  if (input.subscription?.trialAvailable !== true) return 'none';
+  if (input.trialReturn) {
+    if (checkoutEndedWithoutTrial(input.checkoutStatus)) return 'failed';
+    return input.waitedTooLong ? 'slow' : 'starting';
+  }
+  return input.canManageBilling ? 'choose' : 'ask-owner';
+}

@@ -2259,6 +2259,7 @@
   "This webhook belongs to a workflow's webhook trigger. Remove the trigger in the workflow editor instead.": "Ce webhook appartient au déclencheur webhook d'un workflow. Supprimez plutôt le déclencheur dans l'éditeur de workflow.",
   "This workflow cannot be activated: it uses unsupported or incomplete triggers or actions": "Ce workflow ne peut pas être activé : il utilise des déclencheurs ou des actions non pris en charge ou incomplets",
   "This workflow is not active, so the run would not start. Activate it first.": "Ce workflow n'est pas actif, l'exécution ne démarrerait donc pas. Activez-le d'abord.",
+  "This workspace can't start a trial. Choose a plan to subscribe to instead.": "Cet espace de travail ne peut pas démarrer d'essai. Choisissez plutôt une offre à laquelle vous abonner.",
   "This workspace can't take deployments now": "Cet espace de travail ne peut pas recevoir de déploiements pour le moment",
   "This workspace has been suspended and is scheduled for deletion.": "Cet espace de travail a été suspendu et sa suppression est programmée.",
   "This workspace has no approved access to {0}.": "Cet espace de travail n'a pas d'accès approuvé à {0}.",

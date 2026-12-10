@@ -79,6 +79,18 @@ export interface BillingSubscriptionResponse extends BillingMollieFields {
   trialExpiredAt: string | null;
   scheduledDeletionAt: string | null;
   isLocked: boolean;
+  /**
+   * True while the workspace has no plan yet and has to start its free trial
+   * (a card through Mollie, `POST /billing/trial`). While true `isLocked` is
+   * false, `planId` is null (ignore `planName`/`planSlug`, they read "Free")
+   * and `scheduledDeletionAt` is when the workspace is deleted if no trial
+   * starts. Absent from an older server.
+   */
+  trialAvailable?: boolean;
+  /** Length of the trial in days (14). Absent from an older server. */
+  trialDays?: number;
+  /** When the trial ends and the first charge happens while `status === 'trialing'`, else null. */
+  trialEndsAt?: string | null;
 }
 
 /**
@@ -170,7 +182,7 @@ export interface BillingVatPreview {
 export interface BillingCheckoutStatusResponse {
   id: string;
   status: 'paid' | 'pending' | 'canceled' | 'expired' | 'failed' | 'unknown';
-  purpose: 'checkout' | 'change' | 'mandate' | 'pay_link';
+  purpose: 'checkout' | 'change' | 'mandate' | 'pay_link' | 'trial';
 }
 
 /** What `POST /billing/checkout` answers: a redirect, or a change made in place (Mollie). */
@@ -182,4 +194,20 @@ export interface BillingCheckoutResult {
   effectiveAt?: string;
   paymentRequired?: boolean;
   paymentUrl?: string | null;
+}
+
+/** Body of `POST /billing/trial` (needs `billing:manage`). */
+export interface BillingTrialRequest {
+  planId: string;
+  /** At least 1. */
+  seats: number;
+  cycle: 'monthly' | 'yearly';
+  /** Where Mollie returns to, with `?checkout=<id>`; the billing page when absent. */
+  successUrl?: string;
+  cancelUrl?: string;
+}
+
+/** What `POST /billing/trial` answers: Mollie's hosted card checkout to redirect the browser to. */
+export interface BillingTrialResult {
+  url: string;
 }

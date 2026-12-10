@@ -1898,6 +1898,7 @@
     "This webhook belongs to a workflow's webhook trigger. Remove the trigger in the workflow editor instead.",
     "This workflow cannot be activated: it uses unsupported or incomplete triggers or actions",
     "This workflow is not active, so the run would not start. Activate it first.",
+    "This workspace can't start a trial. Choose a plan to subscribe to instead.",
     "This workspace can't take deployments now",
     "This workspace has been suspended and is scheduled for deletion.",
     "This workspace has used this month's allowance of its plan and has no credits left to pay for more. Top up to continue.",

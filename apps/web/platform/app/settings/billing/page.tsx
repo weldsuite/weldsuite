@@ -380,7 +380,12 @@ function describePlanStatus(
   subscription: BillingSubscriptionResponse | null,
   renewalDate: string | null,
   ts: BillingStrings,
+  trialEndDate: string | null = null,
 ): string {
+  // The free trial: the card is charged when it ends (unless the plan is cancelled, which ends it instead).
+  if (subscription?.status === 'trialing' && trialEndDate && !subscription.cancelAtPeriodEnd) {
+    return ts.trialEndsCharge.replace('{date}', trialEndDate);
+  }
   if (subscription?.status === 'active' && !subscription?.cancelAtPeriodEnd) {
     if (renewalDate) return ts.renews.replace('{date}', renewalDate);
     return subscription.planSlug === 'free' ? ts.freePlanNoRenewal : '';
@@ -462,6 +467,7 @@ function DirectBillingSettings() {
       changePaid: mollieStrings.checkoutChangePaid,
       mandatePaid: mollieStrings.checkoutMandatePaid,
       payLinkPaid: mollieStrings.checkoutPayLinkPaid,
+      trialPaid: mollieStrings.checkoutTrialStarted,
       pending: mollieStrings.checkoutPending,
       cancelled: mollieStrings.checkoutCancelled,
       notCompleted: mollieStrings.checkoutNotCompleted,
@@ -546,6 +552,8 @@ function DirectBillingSettings() {
     ? formatLongDate(subscription.currentPeriodEnd, language)
     : null;
 
+  const trialEndDate = subscription?.trialEndsAt ? formatLongDate(subscription.trialEndsAt, language) : null;
+
   const { membersUsed, membersTotal, membersPercentage, creditsBalance } = computeBillingUsage(subscription, planLimits);
 
   return (
@@ -568,7 +576,7 @@ function DirectBillingSettings() {
       <div>
         <h2 className="text-base font-semibold mb-1">{ts.currentPlan}</h2>
         <p className="text-sm text-muted-foreground mb-4">
-          {describePlanStatus(subscription, renewalDate, ts)}
+          {describePlanStatus(subscription, renewalDate, ts, trialEndDate)}
         </p>
 
         <div className="border rounded-xl p-4 flex items-center justify-between">
