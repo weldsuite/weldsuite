@@ -45,6 +45,9 @@ pub enum Settled {
     PastDuePaid,
     /// A new payment method was saved.
     MandateSaved,
+    /// A new workspace's card was saved and its trial started
+    /// ([`crate::trial`]).
+    TrialStarted,
     /// A credit top-up was paid (its credits are the top-up's to grant).
     CreditsBought,
     /// An add-on added between anchors (a WeldReach inbox) was paid.
@@ -478,6 +481,7 @@ async fn paid(
             save_mandate(tx, workspace_id, payment).await?;
             Ok(Settled::MandateSaved)
         }
+        Purpose::Trial => crate::trial::start(state, tx, row, meta, payment, paid_at, now).await,
         // A one-off payment: no mandate, no plan, no past due to clear.
         Purpose::Credits => Ok(Settled::CreditsBought),
         // The inbox was granted when the charge was accepted.
@@ -492,7 +496,7 @@ async fn paid(
 }
 
 /// Stores the mandate a paid first payment left as the default.
-async fn save_mandate(
+pub(crate) async fn save_mandate(
     tx: &impl ConnectionTrait,
     workspace_id: &str,
     payment: &Payment,
@@ -515,7 +519,7 @@ async fn save_mandate(
     .await
 }
 
-fn tokio_spawn_cap(
+pub(crate) fn tokio_spawn_cap(
     identity: Option<std::sync::Arc<dyn weldsuite_ports::Identity>>,
     organization: String,
     cap: i64,
@@ -785,7 +789,7 @@ async fn try_issue_invoice(state: &BillingState, row: &ChargeRow) -> BillingResu
         Purpose::Renewal => "subscription_cycle",
         Purpose::Change | Purpose::Addon => "subscription_update",
         Purpose::PayLink | Purpose::Credits | Purpose::StorefrontFees => "manual",
-        Purpose::Mandate => "setup",
+        Purpose::Mandate | Purpose::Trial => "setup",
     };
     mirror_invoice(
         &state.master,

@@ -176,6 +176,22 @@ impl Workspace {
         self.billing_mode == "partner"
     }
 
+    /// A trial runs (ADR BILL-020): changes cost nothing until it ends.
+    pub(crate) fn is_trialing(&self) -> bool {
+        self.subscription_status.as_deref() == Some("trialing")
+    }
+
+    /// The workspace waits for its trial (ADR BILL-020): a paid plan is
+    /// required and it never had a plan or a subscription. A partner's
+    /// workspace is billed through the partner and never starts one.
+    pub(crate) fn trial_available(&self) -> bool {
+        self.paid_plan_required
+            && self.is_active
+            && self.plan_id.is_none()
+            && self.subscription_status.is_none()
+            && !self.is_partner()
+    }
+
     /// The organization the identity provider knows it by.
     pub(crate) fn organization(&self) -> &str {
         self.clerk_org_id.as_deref().unwrap_or(&self.id)
@@ -206,7 +222,11 @@ impl Workspace {
             "paidPlanRequired": self.paid_plan_required,
             "trialExpiredAt": self.trial_expired_at,
             "scheduledDeletionAt": self.scheduled_deletion_at,
-            "isLocked": self.scheduled_deletion_at.is_some(),
+            // Waiting for its trial, a workspace shows the trial screen, not
+            // the lock screen, though its deletion is scheduled already.
+            "isLocked": self.scheduled_deletion_at.is_some() && !self.trial_available(),
+            "trialAvailable": self.trial_available(),
+            "trialEndsAt": self.period_end.as_ref().filter(|_| self.is_trialing()),
         })
     }
 }

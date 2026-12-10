@@ -86,6 +86,8 @@ export interface BillingCheckoutReturnStrings {
   changePaid: string;
   mandatePaid: string;
   payLinkPaid: string;
+  /** A card added to start the free trial; falls back to `planPaid`. */
+  trialPaid?: string;
   pending: string;
   cancelled: string;
   notCompleted: string;
@@ -130,6 +132,7 @@ function showBilling(
       change: strings.changePaid,
       mandate: strings.mandatePaid,
       pay_link: strings.payLinkPaid,
+      trial: strings.trialPaid ?? strings.planPaid,
     };
     toast.success(paid[purpose ?? 'checkout']);
   } else if (kind === 'cancelled') toast.info(strings.cancelled);

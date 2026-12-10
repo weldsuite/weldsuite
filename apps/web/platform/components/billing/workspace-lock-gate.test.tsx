@@ -1,0 +1,129 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
+const mocks = vi.hoisted(() => ({
+  subscription: vi.fn(),
+  checkoutStatus: vi.fn(),
+  refetch: vi.fn(),
+  permissions: vi.fn(),
+}));
+
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), info: vi.fn(), error: vi.fn() } }));
+vi.mock('@/lib/auth', () => ({ useOrganization: () => ({ organization: { name: 'Acme' } }) }));
+vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => mocks.permissions() }));
+vi.mock('@/hooks/queries/use-billing-queries', () => ({
+  useSubscription: (options: unknown) => mocks.subscription(options),
+  useBillingCheckoutStatus: (id: string | null) => mocks.checkoutStatus(id),
+  useBillingPlans: () => ({ data: undefined, isLoading: false }),
+  useChangePlan: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}));
+vi.mock('./start-trial-gate', () => ({
+  StartTrialGate: ({ view, onTryAgain, onCheckAgain }: { view: string; onTryAgain: () => void; onCheckAgain: () => void }) => (
+    <div>
+      <p>trial gate: {view}</p>
+      <button type="button" onClick={onTryAgain}>
+        try again
+      </button>
+      <button type="button" onClick={onCheckAgain}>
+        check again
+      </button>
+    </div>
+  ),
+}));
+vi.mock('@/lib/i18n/provider', async () => {
+  const { en } = await import('@weldsuite/i18n/locales/en');
+  const { interpolate } = await import('@weldsuite/i18n/provider');
+  return { useI18n: () => ({ t: en, language: 'en', format: interpolate }) };
+});
+
+import { WorkspaceLockGate } from './workspace-lock-gate';
+
+const WAITING_FOR_TRIAL = { id: 'sub_1', planId: null, isLocked: false, trialAvailable: true, trialDays: 14 };
+const TRIALING = { id: 'sub_1', planId: 'plan_business', status: 'trialing', isLocked: false, trialAvailable: false };
+
+function answer(subscription: unknown) {
+  mocks.subscription.mockReturnValue({ data: subscription, isLoading: false, refetch: mocks.refetch });
+}
+
+function renderGate() {
+  return render(
+    <WorkspaceLockGate>
+      <p>the app</p>
+    </WorkspaceLockGate>,
+  );
+}
+
+/** The poll interval the gate asked for in its latest render. */
+function lastPoll(): unknown {
+  return (mocks.subscription.mock.lastCall?.[0] as { refetchInterval?: unknown } | undefined)?.refetchInterval;
+}
+
+describe('WorkspaceLockGate and the trial', () => {
+  beforeEach(() => {
+    for (const mock of Object.values(mocks)) mock.mockReset();
+    mocks.permissions.mockReturnValue({ isOwner: true, role: 'OWNER', can: () => true });
+    mocks.checkoutStatus.mockReturnValue({ data: undefined });
+    window.history.replaceState({}, '', '/weldcrm');
+  });
+
+  afterEach(() => {
+    window.history.replaceState({}, '', '/');
+  });
+
+  it('shows the trial screen instead of the app while no trial has started', () => {
+    answer(WAITING_FOR_TRIAL);
+    renderGate();
+
+    expect(screen.getByText('trial gate: choose')).toBeTruthy();
+    expect(screen.queryByText('the app')).toBeNull();
+    expect(lastPoll()).toBe(false);
+  });
+
+  it('asks a member who cannot manage billing to get an owner or admin', () => {
+    mocks.permissions.mockReturnValue({ isOwner: false, role: 'MEMBER', can: () => false });
+    answer(WAITING_FOR_TRIAL);
+    renderGate();
+
+    expect(screen.getByText('trial gate: ask-owner')).toBeTruthy();
+  });
+
+  it('waits for the trial after the card step and polls the subscription', async () => {
+    window.history.replaceState({}, '', '/settings/billing?checkout=bpy_1');
+    mocks.checkoutStatus.mockReturnValue({ data: { id: 'bpy_1', status: 'pending', purpose: 'trial' } });
+    answer(WAITING_FOR_TRIAL);
+    renderGate();
+
+    expect(screen.getByText('trial gate: starting')).toBeTruthy();
+    expect(mocks.checkoutStatus).toHaveBeenLastCalledWith('bpy_1');
+    expect(lastPoll()).toBe(2000);
+
+    await userEvent.click(screen.getByRole('button', { name: 'check again' }));
+    expect(mocks.refetch).toHaveBeenCalled();
+  });
+
+  it('offers the plan choice again when the card step failed', async () => {
+    window.history.replaceState({}, '', '/settings/billing?checkout=bpy_1');
+    mocks.checkoutStatus.mockReturnValue({ data: { id: 'bpy_1', status: 'failed', purpose: 'trial' } });
+    answer(WAITING_FOR_TRIAL);
+    renderGate();
+
+    expect(screen.getByText('trial gate: failed')).toBeTruthy();
+
+    await userEvent.click(screen.getByRole('button', { name: 'try again' }));
+
+    expect(screen.getByText('trial gate: choose')).toBeTruthy();
+    expect(window.location.search).toBe('');
+  });
+
+  it('opens the app once the trial runs, and leaves the checkout in the URL to the billing page', () => {
+    window.history.replaceState({}, '', '/settings/billing?checkout=bpy_1');
+    answer(TRIALING);
+    renderGate();
+
+    expect(screen.getByText('the app')).toBeTruthy();
+    expect(window.location.search).toBe('?checkout=bpy_1');
+    expect(mocks.checkoutStatus).toHaveBeenLastCalledWith(null);
+    expect(lastPoll()).toBe(false);
+  });
+});

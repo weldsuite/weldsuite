@@ -380,7 +380,12 @@ function describePlanStatus(
   subscription: BillingSubscriptionResponse | null,
   renewalDate: string | null,
   ts: BillingStrings,
+  language: string,
 ): string {
+  // The free trial: the card is charged when it ends (unless the plan is cancelled, which ends it instead).
+  if (subscription?.status === 'trialing' && subscription.trialEndsAt && !subscription.cancelAtPeriodEnd) {
+    return ts.trialEndsCharge.replace('{date}', formatLongDate(subscription.trialEndsAt, language));
+  }
   if (subscription?.status === 'active' && !subscription?.cancelAtPeriodEnd) {
     if (renewalDate) return ts.renews.replace('{date}', renewalDate);
     return subscription.planSlug === 'free' ? ts.freePlanNoRenewal : '';
@@ -462,6 +467,7 @@ function DirectBillingSettings() {
       changePaid: mollieStrings.checkoutChangePaid,
       mandatePaid: mollieStrings.checkoutMandatePaid,
       payLinkPaid: mollieStrings.checkoutPayLinkPaid,
+      trialPaid: mollieStrings.checkoutTrialStarted,
       pending: mollieStrings.checkoutPending,
       cancelled: mollieStrings.checkoutCancelled,
       notCompleted: mollieStrings.checkoutNotCompleted,
@@ -568,7 +574,7 @@ function DirectBillingSettings() {
       <div>
         <h2 className="text-base font-semibold mb-1">{ts.currentPlan}</h2>
         <p className="text-sm text-muted-foreground mb-4">
-          {describePlanStatus(subscription, renewalDate, ts)}
+          {describePlanStatus(subscription, renewalDate, ts, language)}
         </p>
 
         <div className="border rounded-xl p-4 flex items-center justify-between">

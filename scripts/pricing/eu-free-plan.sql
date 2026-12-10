@@ -5,6 +5,10 @@
 -- cluster `master`, namespace `postgres`). Wrapped in a transaction; review
 -- the verification output before it commits.
 --
+-- Don't run it again where plans are billed (`BILLING_PROVIDER=mollie`):
+-- since ADR BILL-020 a workspace with no plan there is a new one that has
+-- yet to start its card trial, and step 2 would put it on Free.
+--
 -- Why: onboarding (`rust/modules/core-onboarding/src/onboard.rs`) puts a new
 -- workspace on the live plan with slug `free`, or on no plan when there is
 -- none; on 2026-11-11 three of the four EU workspaces had no plan. A

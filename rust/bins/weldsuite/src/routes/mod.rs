@@ -2769,12 +2769,17 @@ fn onboarding(state: &AppState) -> Router<AppState> {
                 Arc::clone(&tenants),
                 Some(Arc::clone(identity)),
             ));
-        Some(Arc::new(weldsuite_core_onboarding::WorkspaceService::new(
-            state.workspaces.master().clone(),
-            Arc::clone(identity),
-            Arc::clone(&state.infra.jobs),
-            state.infra.cache.clone(),
-        )))
+        Some(Arc::new(
+            weldsuite_core_onboarding::WorkspaceService::new(
+                state.workspaces.master().clone(),
+                Arc::clone(identity),
+                Arc::clone(&state.infra.jobs),
+                state.infra.cache.clone(),
+            )
+            // Where plans are billed, a new workspace starts a card trial
+            // instead of starting on Free (ADR BILL-020).
+            .requiring_a_trial(crate::billing::billing_state(state).is_some()),
+        ))
     } else {
         if provisioner.is_some() {
             tracing::warn!(
