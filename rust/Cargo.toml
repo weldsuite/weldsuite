@@ -189,7 +189,7 @@ qrcodegen = "1.8.0"
 # DMARC aggregate reports (ADR MAIL-015, crates/mail-dmarc). Already in the
 # lockfile through other crates; no DTD, no external entities.
 quick-xml = { version = "0.42.0", default-features = false }
-lettre = { version = "0.11.24", default-features = false, features = ["builder", "hostname", "pool", "smtp-transport", "tokio1-rustls", "aws-lc-rs", "rustls-platform-verifier"] }
+lettre = { version = "0.11.26", default-features = false, features = ["builder", "hostname", "pool", "smtp-transport", "tokio1-rustls", "aws-lc-rs", "rustls-platform-verifier"] }
 jiff = { version = "0.2.38", default-features = false, features = ["std", "tzdb-bundle-always"] }
 jsonwebtoken = { version = "11.1.0", default-features = false, features = ["use_pem", "aws_lc_rs"] }
 redis = { version = "1.8.0", default-features = false }
@@ -205,8 +205,8 @@ rusty-s3 = { version = "0.11.0", default-features = false, features = ["aws-lc-r
 # rust-schema-orm-and-migrations in weldsuite-documentation). On the workspace sqlx.
 sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "sqlx-postgres", "runtime-tokio", "with-json", "with-time", "with-bigdecimal", "postgres-vector"] }
 sea-query-sqlx = { version = "0.9.1", default-features = false, features = ["sqlx-postgres", "with-json", "with-time", "with-bigdecimal", "postgres-vector"] }
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
 sha1 = "0.11.0"
 sha2 = "0.11.1"
 sqlx = { version = "0.9.0", default-features = false, features = ["runtime-tokio", "postgres", "tls-rustls-aws-lc-rs", "json", "derive"] }
