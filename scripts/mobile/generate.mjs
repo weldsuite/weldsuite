@@ -7,8 +7,9 @@
  *   the core strings have a file for; `pnpm i18n:translate mobile` writes them
  *   from the translation memories) → `Localizable.xcstrings` plus a typed Swift
  *   accessor per iOS bundle, `values/strings.xml` plus `values-<locale>/strings.xml`
- *   per Android module, each Android app's `locales_config.xml` and the
- *   `defaultKnownRegions` of `apps/ios/Project.swift`;
+ *   per Android module (without the languages Google Play refuses), each
+ *   Android app's `locales_config.xml` and the `defaultKnownRegions` of
+ *   `apps/ios/Project.swift`;
  * - tokens: `tokens.json` → `Tokens.swift` (WeldUI) and `Tokens.kt` (`:ui`);
  * - OpenAPI: `openapi/<module>.yaml` → a copy inside each Swift target that
  *   swift-openapi-generator builds from (Android's Gradle reads the originals);
@@ -45,6 +46,15 @@ const LOCALES = [
     .sort(),
 ];
 
+/**
+ * Languages Google Play doesn't know: it refuses a bundle with resources in
+ * one ("The bundle targets unrecognized languages"), so the Android apps
+ * leave them out and read English instead. iOS keeps them. Montenegrin
+ * (`cnr`).
+ */
+const ANDROID_SKIPPED = new Set(['cnr']);
+const ANDROID_LOCALES = LOCALES.filter((locale) => !ANDROID_SKIPPED.has(locale));
+
 /** Where the platforms name a language differently from our code (ISO 639-1; Norwegian is Bokmål, `nb`). */
 const PLATFORM_CODES = { no: 'nb' };
 
@@ -52,7 +62,7 @@ function platformCode(locale) {
   return PLATFORM_CODES[locale] ?? locale;
 }
 
-/** An Android resource folder: `values`, `values-pl`, `values-b+cnr` (a three-letter language needs the BCP 47 form). */
+/** An Android resource folder: `values`, `values-pl`, `values-b+fil` (a three-letter language needs the BCP 47 form). */
 function androidFolder(locale) {
   if (locale === SOURCE_LOCALE) return 'values';
   const code = platformCode(locale);
@@ -343,7 +353,7 @@ function localesConfig() {
     '<?xml version="1.0" encoding="utf-8"?>',
     `<!-- ${BANNER} The languages the strings come in (apps/mobile-shared/strings), for Android 13's per-app language. -->`,
     '<locale-config xmlns:android="http://schemas.android.com/apk/res/android">',
-    ...LOCALES.map((locale) => `    <locale android:name="${platformCode(locale)}" />`),
+    ...ANDROID_LOCALES.map((locale) => `    <locale android:name="${platformCode(locale)}" />`),
     '</locale-config>',
     '',
   ].join('\n');
@@ -587,7 +597,7 @@ function outputs(only) {
     const loaded = loadSource(entry.source);
     files.set(entry.ios.catalog, xcstrings(loaded));
     files.set(entry.ios.accessor, swiftAccessor(loaded, entry.ios));
-    for (const locale of LOCALES) {
+    for (const locale of ANDROID_LOCALES) {
       files.set(`${entry.android.res}/${androidFolder(locale)}/strings.xml`, stringsXml(loaded, locale, entry.android.prefix));
     }
     if (entry.source === 'weldpass') {
