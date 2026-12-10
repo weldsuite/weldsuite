@@ -469,8 +469,8 @@ describe('passkey requests from the page (PASS-013)', () => {
     }) as typeof window.postMessage);
   });
 
-  const fromPage = (data: Record<string, unknown>, source: unknown = window) =>
-    fire(window, 'message', { source, data: { source: 'weldpass-passkey-page', ...data } });
+  const fromPage = (data: Record<string, unknown>, source: unknown = window, origin = location.origin) =>
+    fire(window, 'message', { source, origin, data: { source: 'weldpass-passkey-page', ...data } });
   const results = () => posted.filter((message) => (message as { type?: string }).type === 'result');
   const passkeyHost = () => document.querySelector('weldpass-passkey');
 
@@ -482,6 +482,15 @@ describe('passkey requests from the page (PASS-013)', () => {
     expect(posted).toHaveLength(2);
     // Asked once per document.
     expect(types().filter((type) => type === 'content:hello')).toHaveLength(1);
+  });
+
+  it('ignores a message from another origin', async () => {
+    await load();
+    posted = [];
+    await fromPage({ type: 'hello' }, window, 'https://evil.example');
+    await fromPage({ type: 'request', id: ID, request }, window, 'https://evil.example');
+    expect(posted).toEqual([]);
+    expect(types()).not.toContain('passkey:get');
   });
 
   it('says WeldPass answers no passkeys when the worker says so, or does not answer', async () => {

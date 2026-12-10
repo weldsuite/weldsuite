@@ -5,7 +5,7 @@ import { installPasskeyProvider, readCreateOptions, readGetOptions } from './pas
 const CHALLENGE = new Uint8Array(32).fill(3);
 
 /** A page: the browser's own WebAuthn (spied), and the window the content script shares. */
-function page(options: { contentScript?: boolean; passkeys?: boolean } = {}) {
+function page(options: { contentScript?: boolean; passkeys?: boolean; readyOrigin?: string } = {}) {
   const nativeGet = vi.fn(async (_options?: CredentialRequestOptions): Promise<Credential | null> => null);
   const nativeCreate = vi.fn(async (_options?: CredentialCreationOptions): Promise<Credential | null> => null);
   class FakeCredentialsContainer {
@@ -39,7 +39,7 @@ function page(options: { contentScript?: boolean; passkeys?: boolean } = {}) {
       expect(targetOrigin).toBe('/');
       const data = message as Record<string, unknown>;
       if (data.source === PAGE_SOURCE) fromPage.push(data);
-      queueMicrotask(() => events.dispatchEvent(Object.assign(new Event('message'), { data, source: win })));
+      queueMicrotask(() => events.dispatchEvent(Object.assign(new Event('message'), { data, source: win, origin: win.location.origin })));
     },
     setTimeout: globalThis.setTimeout,
     clearTimeout: globalThis.clearTimeout,
@@ -47,7 +47,11 @@ function page(options: { contentScript?: boolean; passkeys?: boolean } = {}) {
   /** What the content script would post back. */
   const answer = (id: unknown, result: PasskeyResultJson) =>
     events.dispatchEvent(
-      Object.assign(new Event('message'), { data: { source: CONTENT_SOURCE, type: 'result', id, result }, source: win }),
+      Object.assign(new Event('message'), {
+        data: { source: CONTENT_SOURCE, type: 'result', id, result },
+        source: win,
+        origin: win.location.origin,
+      }),
     );
   installPasskeyProvider(win as unknown as Parameters<typeof installPasskeyProvider>[0]);
   if (options.contentScript !== false) {
@@ -55,6 +59,7 @@ function page(options: { contentScript?: boolean; passkeys?: boolean } = {}) {
       Object.assign(new Event('message'), {
         data: { source: CONTENT_SOURCE, type: 'ready', passkeys: options.passkeys ?? true },
         source: win,
+        origin: options.readyOrigin ?? win.location.origin,
       }),
     );
   }
@@ -284,6 +289,15 @@ describe('installPasskeyProvider', () => {
     await expect(statics.isUserVerifyingPlatformAuthenticatorAvailable!()).resolves.toBe(false);
     await expect(statics.isConditionalMediationAvailable!()).resolves.toBe(false);
     await expect(statics.getClientCapabilities!()).resolves.toEqual({ conditionalGet: false, hybridTransport: true });
+  });
+
+  it('ignores a ready from another origin', async () => {
+    vi.useFakeTimers();
+    const p = page({ readyOrigin: 'https://evil.example' });
+    const statics = p.win.PublicKeyCredential as unknown as Record<string, () => Promise<unknown>>;
+    const answer = statics.isUserVerifyingPlatformAuthenticatorAvailable!();
+    await vi.advanceTimersByTimeAsync(3000);
+    await expect(answer).resolves.toBe(false);
   });
 
   it("gives the browser's answers when the extension never says it is there", async () => {

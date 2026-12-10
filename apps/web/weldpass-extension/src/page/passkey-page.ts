@@ -277,7 +277,9 @@ export function installPasskeyProvider(win: ProviderWindow): void {
 
   win.addEventListener('message', (event: MessageEvent) => {
     const data: unknown = event.data;
-    if (event.source !== (win as unknown) || !isRecord(data) || data.source !== CONTENT_SOURCE) return;
+    // Only this document's content script, posting to this window.
+    if (event.source !== (win as unknown) || event.origin !== win.location.origin) return;
+    if (!isRecord(data) || data.source !== CONTENT_SOURCE) return;
     if (data.type === 'ready') {
       ready = true;
       offersPasskeys = data.passkeys === true;

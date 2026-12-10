@@ -8,7 +8,8 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useAppApi } from '@/lib/api/use-app-api';
+import { createWeldPassPasskeysApi } from '@weldsuite/app-api-client/domains/weldpass-passkeys';
+import { useAppApi, useAppApiClient } from '@/lib/api/use-app-api';
 import type {
   WeldPassImportFormat,
   WeldPassItemInput,
@@ -240,12 +241,12 @@ export function useDeleteWeldPassItem() {
  * caller drops the passkey from the revealed copy it holds.
  */
 export function useDeleteWeldPassPasskey() {
-  const { weldpassPasskeys } = useAppApi();
+  const { getClient } = useAppApiClient();
   const qc = useQueryClient();
 
   return useMutation<void, Error, { vaultId: string; itemId: string; passkeyId: string }>({
-    mutationFn: (input) =>
-      weldpassPasskeys.deletePasskey(input.vaultId, input.itemId, input.passkeyId),
+    mutationFn: async (input) =>
+      createWeldPassPasskeysApi(await getClient()).deletePasskey(input.vaultId, input.itemId, input.passkeyId),
     onSuccess: (_result, input) => invalidateAfterItemWrite(qc, [input.vaultId]),
   });
 }

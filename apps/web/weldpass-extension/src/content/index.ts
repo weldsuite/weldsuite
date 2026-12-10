@@ -295,7 +295,8 @@ function passkeyAbort(requestId: string): void {
 
 /** The page script, in this window's own world: only messages this window posted. */
 function onPageMessage(event: MessageEvent): void {
-  if (event.source !== window) return;
+  // Only this document's own page script, posting to itself.
+  if (event.source !== window || event.origin !== location.origin) return;
   const data: unknown = event.data;
   if (typeof data !== 'object' || data === null || (data as { source?: unknown }).source !== PAGE_SOURCE) return;
   const message = data as { type?: unknown; id?: unknown; request?: unknown };
