@@ -338,14 +338,18 @@ is stale. The catalogs only the backend reads (`api-modules.json`,
   `@weldsuite/i18n/locales`; `weldsuite_i18n::Locale` in Rust). A string with no
   entry reads in English until `pnpm i18n:translate` translates it (see the
   i18n README, "Translation memories"). The hand-kept requirement includes
-  system emails (`emails.ts`, written in English for the memory languages),
-  the server's strings (`server-*.ts`), the API's error
-  messages (`api-errors*.ts`; `pnpm rust:i18n` fails on a Rust message
-  without them) and the portals' and the helpdesk widget's own dictionaries.
-  The mobile apps' strings are `en` and `nl` by hand, the rest from the
-  memories (`pnpm i18n:translate mobile`). A wrong key path fails at
-  runtime, not at compile time (`t.common.actions.cancel`, not
-  `t.common.cancel`).
+  system emails (`emails.ts`), the server's strings (`server-*.ts`), the
+  API's error messages (`api-errors*.ts`; `pnpm rust:i18n` fails on a Rust
+  message without them), the portals' strings (`sign-portal.ts`,
+  `pay-portal.ts`, `forms-portal.ts`, `bound-portal.ts`,
+  `present-portal.ts`) and the helpdesk widget's
+  (`apps/web/helpdesk-widget/src/locales`). What does not load the catalogs
+  (the portals, the widget, the system emails, the mobile apps, whose
+  strings are `en` and `nl` by hand, and the WeldPass extension, `en` and
+  `nl` by hand) reads the other languages from files
+  `pnpm i18n:translate write` writes from the memories; Lint fails when they
+  are stale. A wrong key path fails at runtime, not at compile time
+  (`t.common.actions.cancel`, not `t.common.cancel`).
 - Zod 4 (`import { z } from 'zod'`), at 4.6.6 or later: older versions,
   Zod 3 included, can be made to run out of memory by an oversized array.
   Don't import `zod/v3`; it keeps that flaw. Tailwind v4. Server state in

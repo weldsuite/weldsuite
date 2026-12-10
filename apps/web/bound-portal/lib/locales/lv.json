@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "E-pasta preferences",
+    "unsubscribeTitle": "Atrakstīšanās · {workspace}",
+    "preferencesTitle": "E-pasta preferences · {workspace}",
+    "confirmTitle": "Apstipriniet savu abonementu"
+  },
+  "notFound": {
+    "title": "Lapa nav atrasta",
+    "body": "Šeit nekā nav. Atveriet saiti no saņemtā e-pasta."
+  },
+  "invalid": {
+    "title": "Šī saite vairs nedarbojas",
+    "body": "Atveriet saiti no jaunāka sūtītāja e-pasta."
+  },
+  "error": {
+    "title": "Kaut kas nogāja greizi",
+    "body": "Šo lapu neizdevās ielādēt. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
+    "retry": "Mēģināt vēlreiz"
+  },
+  "rateLimited": "Pārāk daudz mēģinājumu. Uzgaidiet minūti un mēģiniet vēlreiz.",
+  "unsubscribe": {
+    "title": "Atrakstīties",
+    "intro": "Jūs saņemat e-pastus no {workspace} uz adresi {email}.",
+    "topicIntro": "Šis e-pasts jums tika nosūtīts saistībā ar: {topic}.",
+    "topicButton": "Atrakstīties no: {topic}",
+    "allButton": "Atrakstīties no visa",
+    "reasonLegend": "Kāpēc atrakstāties? (neobligāti)",
+    "reasons": {
+      "tooMany": "Saņemu pārāk daudz e-pastu",
+      "notRelevant": "E-pasti man nav aktuāli",
+      "neverSignedUp": "Es nekad neesmu pierakstījies šiem e-pastiem",
+      "other": "Cits iemesls"
+    },
+    "detailsLabel": "Vai vēlaties kaut ko pievienot? (neobligāti)",
+    "working": "Notiek atrakstīšanās…",
+    "failed": "Mēs nevarējām jūs atrakstīt. Mēģiniet vēlreiz.",
+    "doneTopicTitle": "Jūs esat atrakstījies no: {topic}",
+    "doneTopicBody": "{workspace} vairs nesūtīs {topic} e-pastus uz adresi {email}. E-pasts, kas jau ir ceļā, joprojām var ierasties.",
+    "doneAllTitle": "Jūs esat atrakstījies",
+    "doneAllBody": "{workspace} vairs nesūtīs mārketinga e-pastus uz adresi {email}. E-pasts, kas jau ir ceļā, joprojām var ierasties.",
+    "preferencesLink": "Pārvaldīt e-pasta preferences"
+  },
+  "preferences": {
+    "title": "E-pasta preferences",
+    "intro": "Izvēlieties, kādus e-pastus {workspace} sūta uz adresi {email}.",
+    "legend": "Tēmas",
+    "empty": "Nav tēmu, no kurām izvēlēties.",
+    "save": "Saglabāt preferences",
+    "saving": "Notiek saglabāšana…",
+    "saved": "Jūsu preferences ir saglabātas.",
+    "failed": "Mēs nevarējām saglabāt jūsu preferences. Mēģiniet vēlreiz.",
+    "unsubscribeAll": "Atrakstīties no visa",
+    "unsubscribedAll": "Jūs esat atrakstījies no visa. Ieslēdziet tēmu atkal un saglabājiet, lai to saņemtu vēlreiz."
+  },
+  "confirm": {
+    "working": "Notiek jūsu abonementa apstiprināšana…",
+    "noScript": "Atlasiet pogu, lai apstiprinātu savu abonementu.",
+    "submit": "Apstiprināt manu abonementu",
+    "confirmedTitle": "Jūsu abonements ir apstiprināts",
+    "confirmedBody": "Paldies. Jūs saņemsiet e-pastus no {workspace} uz šo adresi.",
+    "confirmedGeneric": "Paldies. Jūs saņemsiet e-pastus, kuriem pierakstījāties.",
+    "topicsLabel": "Jūs esat pierakstījies uz:",
+    "expiredTitle": "Šīs saites derīgums ir beidzies",
+    "expiredBody": "Apstiprinājuma saites darbojas 7 dienas. Pierakstieties vēlreiz, lai saņemtu jaunu.",
+    "invalidTitle": "Šī saite nedarbojas",
+    "invalidBody": "Šī apstiprinājuma saite nav derīga. Pārliecinieties, ka atvērāt visu saiti no e-pasta.",
+    "failed": "Mēs nevarējām apstiprināt jūsu abonementu. Mēģiniet vēlreiz."
+  }
+}

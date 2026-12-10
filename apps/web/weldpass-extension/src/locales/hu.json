@@ -1,0 +1,716 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Töltse ki és mentse csapata WeldPass bejelentkezési adatait közvetlenül azokban a mezőkben, ahol szüksége van rájuk."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "hu-HU"
+  },
+  "loading": {
+    "message": "Betöltés…"
+  },
+  "retry": {
+    "message": "Újra"
+  },
+  "cancel": {
+    "message": "Mégse"
+  },
+  "openWebApp": {
+    "message": "WeldSuite megnyitása"
+  },
+  "signedOutTitle": {
+    "message": "Bejelentkezés a WeldPassba"
+  },
+  "signedOutBody": {
+    "message": "Jelentkezzen be a WeldSuite fiókjával itt: $1."
+  },
+  "noWorkspaceTitle": {
+    "message": "Még nincs munkaterület"
+  },
+  "noWorkspaceBody": {
+    "message": "A fiókjához még nem tartozik munkaterület ezen a kiszolgálón. Hozzon létre egyet, vagy csatlakozzon egyhez a WeldSuite rendszerben."
+  },
+  "authFailedTitle": {
+    "message": "Nem ellenőrizhető a bejelentkezése"
+  },
+  "tabLogins": {
+    "message": "Bejelentkezések"
+  },
+  "searchLabel": {
+    "message": "Bejelentkezési adatok keresése"
+  },
+  "forHost": {
+    "message": "Ehhez: $1"
+  },
+  "allLogins": {
+    "message": "Összes bejelentkezési adat"
+  },
+  "searchResults": {
+    "message": "Eredmények"
+  },
+  "noMatches": {
+    "message": "Ehhez a webhelyhez nincs mentett bejelentkezési adat."
+  },
+  "noResults": {
+    "message": "Nincs a keresésnek megfelelő bejelentkezési adat."
+  },
+  "noItems": {
+    "message": "Még nincs mentett bejelentkezési adat."
+  },
+  "saveForSite": {
+    "message": "Bejelentkezési adat mentése ehhez a webhelyhez"
+  },
+  "fill": {
+    "message": "Kitöltés"
+  },
+  "fillItem": {
+    "message": "Kitöltés: $1"
+  },
+  "copyUsername": {
+    "message": "Felhasználónév másolása"
+  },
+  "copyPassword": {
+    "message": "Jelszó másolása"
+  },
+  "copyTotp": {
+    "message": "2FA-kód másolása"
+  },
+  "openSite": {
+    "message": "Webhely megnyitása"
+  },
+  "usernameCopied": {
+    "message": "Felhasználónév másolva."
+  },
+  "passwordCopied": {
+    "message": "Jelszó másolva."
+  },
+  "totpCopied_one": {
+    "message": "2FA-kód másolva. Még $1 másodpercig érvényes."
+  },
+  "totpCopied_other": {
+    "message": "2FA-kód másolva. Még $1 másodpercig érvényes."
+  },
+  "noPassword": {
+    "message": "Ehhez a bejelentkezési adathoz nem tartozik jelszó."
+  },
+  "copyFailed": {
+    "message": "Nem sikerült a vágólapra másolni."
+  },
+  "filledBoth": {
+    "message": "A felhasználónév és a jelszó kitöltve."
+  },
+  "filledPassword": {
+    "message": "A jelszó kitöltve."
+  },
+  "filledUsername": {
+    "message": "A felhasználónév kitöltve. Lépjen tovább a jelszó lépésre, majd nyomja meg újra a Kitöltés gombot."
+  },
+  "fillNoFields": {
+    "message": "Ezen az oldalon nem található bejelentkezési űrlap."
+  },
+  "fillInsecure": {
+    "message": "Biztonsága érdekében a WeldPass csak https oldalakon tölt ki adatokat."
+  },
+  "fillUnsupported": {
+    "message": "A WeldPass ezen az oldalon nem tud kitölteni."
+  },
+  "fillNoPage": {
+    "message": "Nincs kitölthető oldal. Nyissa meg a webhelyet, és próbálja újra."
+  },
+  "fillHostMismatch": {
+    "message": "Ez a bejelentkezési adat egy másik webhelyhez tartozik."
+  },
+  "fillPageChanged": {
+    "message": "Az oldal a kitöltés közben megváltozott. Semmi sem lett kitöltve."
+  },
+  "fillFailed": {
+    "message": "Nem sikerült elérni az oldalt. Töltse be újra, és próbálja újra."
+  },
+  "fieldTitle": {
+    "message": "Cím"
+  },
+  "fieldUrl": {
+    "message": "Weboldal"
+  },
+  "fieldUsername": {
+    "message": "Felhasználónév"
+  },
+  "fieldPassword": {
+    "message": "Jelszó"
+  },
+  "fieldVault": {
+    "message": "Széf"
+  },
+  "personalVault": {
+    "message": "Személyes"
+  },
+  "showPassword": {
+    "message": "Jelszó megjelenítése"
+  },
+  "hidePassword": {
+    "message": "Jelszó elrejtése"
+  },
+  "save": {
+    "message": "Bejelentkezési adat mentése"
+  },
+  "saving": {
+    "message": "Mentés…"
+  },
+  "saved": {
+    "message": "Bejelentkezési adat mentve."
+  },
+  "noWritableVault": {
+    "message": "Nincs olyan széfje, amelyhez bejelentkezési adatokat adhatna."
+  },
+  "validationFailed": {
+    "message": "Ellenőrizze a mezőket, és próbálja újra."
+  },
+  "genPassword": {
+    "message": "Generált jelszó"
+  },
+  "genLength": {
+    "message": "Hosszúság"
+  },
+  "genUppercase": {
+    "message": "Nagybetűk"
+  },
+  "genDigits": {
+    "message": "Számjegyek"
+  },
+  "genSymbols": {
+    "message": "Szimbólumok"
+  },
+  "genRegenerate": {
+    "message": "Új jelszó"
+  },
+  "genCopy": {
+    "message": "Másolás"
+  },
+  "genFill": {
+    "message": "Kitöltés az oldalon"
+  },
+  "genFilled_one": {
+    "message": "$1 jelszómező kitöltve."
+  },
+  "genFilled_other": {
+    "message": "$1 jelszómező kitöltve."
+  },
+  "genNoFields": {
+    "message": "Ezen az oldalon nem található új jelszó megadására szolgáló mező."
+  },
+  "strengthLabel": {
+    "message": "Erősség"
+  },
+  "strengthWeak": {
+    "message": "Gyenge"
+  },
+  "strengthFair": {
+    "message": "Elfogadható"
+  },
+  "strengthStrong": {
+    "message": "Erős"
+  },
+  "errorSession": {
+    "message": "A munkamenet lejárt. Jelentkezzen be újra."
+  },
+  "errorForbidden": {
+    "message": "Ebben a munkaterületen nincs hozzáférése a jelszókezelőhöz."
+  },
+  "errorNotFound": {
+    "message": "Ez a bejelentkezési adat már nem létezik."
+  },
+  "errorNetwork": {
+    "message": "A WeldSuite nem érhető el. Ellenőrizze a kapcsolatot."
+  },
+  "errorGeneric": {
+    "message": "Hiba történt. Próbálja újra."
+  },
+  "close": {
+    "message": "Bezárás"
+  },
+  "moreTabs": {
+    "message": "További lapok"
+  },
+  "moreTabsCount": {
+    "message": "+{count} további"
+  },
+  "errorServer": {
+    "message": "A WeldPass nem éri el a háttérszolgáltatását. Zárja be ezt, és próbálja újra."
+  },
+  "inlineOpen": {
+    "message": "WeldPass megnyitása"
+  },
+  "inlineMenuTitle": {
+    "message": "WeldPass bejelentkezési adatok"
+  },
+  "loadingWorkspaces": {
+    "message": "A munkaterületei betöltése…"
+  },
+  "menuExpired": {
+    "message": "Ez a menü bezárult. Kattintson újra a mezőre."
+  },
+  "menuFrameOrigin": {
+    "message": "Kitöltés ide: $1, egy keret ezen az oldalon belül."
+  },
+  "menuListLabel": {
+    "message": "A webhely mentett bejelentkezési adatai"
+  },
+  "menuNoTotp": {
+    "message": "Ehhez a webhelyhez nincs mentett 2FA-kód."
+  },
+  "menuTotpFor": {
+    "message": "2FA-kód: $1"
+  },
+  "menuUnsupported": {
+    "message": "Ez a böngésző nem tudja megerősíteni, hogy a menü látható, ezért a WeldPass nem tölt ki belőle. Használja inkább az eszköztár gombját."
+  },
+  "menuUseGenerated": {
+    "message": "Jelszó használata"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Válasszon munkaterületet"
+  },
+  "promptExpired": {
+    "message": "Ez a bejelentkezési adat már nem vár mentésre."
+  },
+  "promptNever": {
+    "message": "Soha ennél a webhelynél"
+  },
+  "promptNoUsername": {
+    "message": "Nincs felhasználónév"
+  },
+  "promptNotNow": {
+    "message": "Most nem"
+  },
+  "promptSaveTitle": {
+    "message": "Menti a bejelentkezési adatot ehhez: $1?"
+  },
+  "promptTitle": {
+    "message": "Bejelentkezési adat mentése a WeldPass segítségével"
+  },
+  "promptUpdate": {
+    "message": "Frissítés"
+  },
+  "promptUpdateTitle": {
+    "message": "Frissíti a jelszót ehhez: $1?"
+  },
+  "serverAddressEmpty": {
+    "message": "Adja meg a kiszolgáló címét."
+  },
+  "serverAddressInsecure": {
+    "message": "Használjon https címet. Az egyszerű http csak localhost esetén működik."
+  },
+  "serverAddressInvalid": {
+    "message": "Ez nem kiszolgálócím."
+  },
+  "serverChange": {
+    "message": "Másik kiszolgáló használata"
+  },
+  "serverGrant": {
+    "message": "Hozzáférés engedélyezése"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Ez a kiszolgáló még nem támogatja a bejelentkezést a WeldPass bővítményből. Kérje meg a rendszergazdáját, hogy állítsa be az OIDC_EXTENSION_CLIENT_ID értékét."
+  },
+  "serverNoPermission": {
+    "message": "A WeldPass engedélyt kér a kiszolgáló és annak bejelentkezési oldalának eléréséhez."
+  },
+  "serverNoWeldPass": {
+    "message": "Ez a kiszolgáló nem kínálja a WeldPass szolgáltatást."
+  },
+  "serverNotWeldSuite": {
+    "message": "Ez a cím nem WeldSuite kiszolgáló, vagy olyan kiadást futtat, amelyet a WeldPass nem tud használni."
+  },
+  "serverUnreachable": {
+    "message": "A kiszolgáló nem érhető el. Ellenőrizze a kapcsolatot, és próbálja újra."
+  },
+  "settingsAccount": {
+    "message": "Az Ön fiókja"
+  },
+  "settingsAddSite": {
+    "message": "Webhely hozzáadása"
+  },
+  "settingsInline": {
+    "message": "Menük a bejelentkezési mezőkben"
+  },
+  "settingsInlineMenus": {
+    "message": "WeldPass megjelenítése a bejelentkezési mezőkben"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "A bejelentkezési, regisztrációs és 2FA-mezőkben megjelenő ikon megnyitja a webhelyhez mentett bejelentkezési adatokat. Az itt felsorolt webhelyeken soha."
+  },
+  "settingsManageAccount": {
+    "message": "Fiók kezelése"
+  },
+  "settingsNoSites": {
+    "message": "Nincs kizárt webhely."
+  },
+  "settingsRemoveSite": {
+    "message": "$1 eltávolítása"
+  },
+  "settingsSave": {
+    "message": "Mentés felajánlása"
+  },
+  "settingsSavePrompts": {
+    "message": "Bejelentkezési adatok mentésének és frissítésének felajánlása"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "Ha valahol bejelentkezik, a WeldPass megkérdezi, hogy mentse-e a bejelentkezési adatot. Azok a webhelyek, ahol a Soha lehetőséget választotta, itt vannak felsorolva."
+  },
+  "settingsServer": {
+    "message": "WeldSuite kiszolgáló"
+  },
+  "settingsServerBack": {
+    "message": "A WeldSuite EU ismételt használata"
+  },
+  "settingsServerConnect": {
+    "message": "Csatlakozás"
+  },
+  "settingsServerCurrent": {
+    "message": "A WeldPass ezt használja: $1."
+  },
+  "settingsServerDefault": {
+    "message": "(alapértelmezett)"
+  },
+  "settingsServerHelp": {
+    "message": "Saját üzemeltetésű WeldSuite esetén. A WeldPass engedélyt kér az eléréséhez, majd ott jelentkezhet be."
+  },
+  "settingsServerIssuer": {
+    "message": "Ez a kiszolgáló itt jelentkezteti be: $1. Engedélyezze a WeldPass számára ennek elérését is."
+  },
+  "settingsServerOwn": {
+    "message": "Saját kiszolgáló használata"
+  },
+  "settingsSignedInAs": {
+    "message": "Bejelentkezve mint $1, kiszolgáló: $2."
+  },
+  "settingsTitle": {
+    "message": "Beállítások"
+  },
+  "settingsWorkspace": {
+    "message": "Munkaterület: $1"
+  },
+  "signIn": {
+    "message": "Bejelentkezés"
+  },
+  "signInFailed": {
+    "message": "A bejelentkezés nem sikerült. Próbálja újra."
+  },
+  "signInUnreachable": {
+    "message": "A bejelentkezési oldalt nem sikerült megnyitni. Ellenőrizze a kapcsolatot, és próbálja újra."
+  },
+  "signOut": {
+    "message": "Kijelentkezés"
+  },
+  "signingIn": {
+    "message": "Bejelentkezés…"
+  },
+  "workspaceLabel": {
+    "message": "Munkaterület"
+  },
+  "sortButton": {
+    "message": "Rendezés"
+  },
+  "sortClear": {
+    "message": "Rendezés törlése"
+  },
+  "filterButton": {
+    "message": "Szűrés"
+  },
+  "filterVault": {
+    "message": "Széf"
+  },
+  "filterTotp": {
+    "message": "2FA-kód"
+  },
+  "noFilterMatches": {
+    "message": "Nincs a szűrőknek megfelelő bejelentkezési adat."
+  },
+  "sortFieldName": {
+    "message": "Név"
+  },
+  "sortFieldUpdated": {
+    "message": "Utoljára frissítve"
+  },
+  "sortAscending": {
+    "message": "Növekvő"
+  },
+  "sortDescending": {
+    "message": "Csökkenő"
+  },
+  "filterIs": {
+    "message": "egyenlő"
+  },
+  "filterIsNot": {
+    "message": "nem egyenlő"
+  },
+  "filterSelectCondition": {
+    "message": "Feltétel kiválasztása"
+  },
+  "filterYes": {
+    "message": "Igen"
+  },
+  "filterNo": {
+    "message": "Nem"
+  },
+  "filterRemove": {
+    "message": "Szűrő eltávolítása"
+  },
+  "filterContains": {
+    "message": "tartalmazza"
+  },
+  "filterNotContains": {
+    "message": "nem tartalmazza"
+  },
+  "filterEquals": {
+    "message": "egyenlő"
+  },
+  "filterGreaterThan": {
+    "message": "nagyobb, mint"
+  },
+  "filterLessThan": {
+    "message": "kisebb, mint"
+  },
+  "filterBefore": {
+    "message": "előtt"
+  },
+  "filterAfter": {
+    "message": "után"
+  },
+  "filterTypeField": {
+    "message": "Adja meg: {field}"
+  },
+  "filterSelectField": {
+    "message": "{field} kiválasztása"
+  },
+  "filterSelectValue": {
+    "message": "Érték kiválasztása"
+  },
+  "filterEnterValue": {
+    "message": "Adjon meg értéket"
+  },
+  "filterApply": {
+    "message": "Alkalmaz"
+  },
+  "filterNoOptions": {
+    "message": "Nincsenek elérhető lehetőségek"
+  },
+  "filterSearch": {
+    "message": "Keresés..."
+  },
+  "filterNoResults": {
+    "message": "Nincs találat"
+  },
+  "toolsTitle": {
+    "message": "Eszközök"
+  },
+  "toolsBack": {
+    "message": "Vissza az eszközökhöz"
+  },
+  "toolGenerator": {
+    "message": "Jelszógenerátor"
+  },
+  "toolGeneratorBody": {
+    "message": "Hozzon létre egy erős jelszót, és töltse ki vele a mezőt."
+  },
+  "toolHealth": {
+    "message": "Jelszóállapot"
+  },
+  "toolHealthBody": {
+    "message": "Gyenge, újrahasznált és régi jelszavak a széfjeiben."
+  },
+  "toolBreach": {
+    "message": "Adatszivárgás-ellenőrző"
+  },
+  "toolBreachBody": {
+    "message": "Nézze meg, hogy a bejelentkezési adatai szerepeltek-e adatszivárgásban."
+  },
+  "comingSoon": {
+    "message": "Hamarosan"
+  },
+  "healthChecked": {
+    "message": "Ellenőrizve"
+  },
+  "healthHealthy": {
+    "message": "Rendben"
+  },
+  "healthWeak": {
+    "message": "Gyenge"
+  },
+  "healthReused": {
+    "message": "Többször használt"
+  },
+  "healthOld": {
+    "message": "Régi"
+  },
+  "healthReusedOn_one": {
+    "message": "Újrahasználva $1 bejelentkezési adatnál"
+  },
+  "healthReusedOn_other": {
+    "message": "Újrahasználva $1 bejelentkezési adatnál"
+  },
+  "healthAttention": {
+    "message": "Figyelmet igényel"
+  },
+  "healthAllHealthy": {
+    "message": "Minden jelszó rendben van."
+  },
+  "healthEmpty": {
+    "message": "Adjon hozzá jelszóval rendelkező bejelentkezéseket, és itt ellenőrizzük őket."
+  },
+  "healthFixInWebApp": {
+    "message": "Javítás a WeldSuite rendszerben"
+  },
+  "notificationsTitle": {
+    "message": "Értesítések"
+  },
+  "notificationsUnread": {
+    "message": "Értesítések, $1 olvasatlan"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Összes megjelölése olvasottként"
+  },
+  "notificationsEmpty": {
+    "message": "Nincs új értesítés."
+  },
+  "notificationsNew": {
+    "message": "Új"
+  },
+  "justNow": {
+    "message": "Épp most"
+  },
+  "backToLogins": {
+    "message": "Vissza a bejelentkezési adatokhoz"
+  },
+  "detailsTab": {
+    "message": "Részletek"
+  },
+  "historyTab": {
+    "message": "Előzmények"
+  },
+  "openLogin": {
+    "message": "$1 megnyitása"
+  },
+  "detailsUpdated": {
+    "message": "Utoljára frissítve"
+  },
+  "detailsPasswordChanged": {
+    "message": "Jelszó módosítva"
+  },
+  "showCode": {
+    "message": "Kód megjelenítése"
+  },
+  "historyEmpty": {
+    "message": "Nincsenek korábbi verziók."
+  },
+  "historyCurrent": {
+    "message": "jelenlegi"
+  },
+  "historyCreated": {
+    "message": "Létrehozva"
+  },
+  "historyUpdated": {
+    "message": "Frissítve"
+  },
+  "historyRestored": {
+    "message": "Visszaállítva"
+  },
+  "historyDeleted": {
+    "message": "Törölve"
+  },
+  "historyVersion": {
+    "message": "$1. verzió"
+  },
+  "workspaceCurrent": {
+    "message": "Munkaterület: $1"
+  },
+  "searchClear": {
+    "message": "Keresés törlése"
+  },
+  "customFieldsHint": {
+    "message": "Jelenítse meg a jelszót a bejelentkezési adat egyéni mezőinek megtekintéséhez."
+  },
+  "copyField": {
+    "message": "$1 másolása"
+  },
+  "fieldCopied": {
+    "message": "$1 másolva."
+  },
+  "showField": {
+    "message": "$1 megjelenítése"
+  },
+  "hideField": {
+    "message": "$1 elrejtése"
+  },
+  "passkeyFrameTitle": {
+    "message": "WeldPass passkey"
+  },
+  "passkeyPickTitle": {
+    "message": "Sign in to $1 with a passkey"
+  },
+  "passkeyPickLabel": {
+    "message": "Passkeys for this site"
+  },
+  "passkeyNone": {
+    "message": "WeldPass has no passkey for this site any more."
+  },
+  "passkeyOtherDevice": {
+    "message": "Use another device or security key"
+  },
+  "passkeySaveTitle": {
+    "message": "Save a passkey for $1?"
+  },
+  "passkeySaveWhere": {
+    "message": "Save it to"
+  },
+  "passkeySaveAddTo": {
+    "message": "Add to $1"
+  },
+  "passkeySaveNewLogin": {
+    "message": "A new login"
+  },
+  "passkeySave": {
+    "message": "Save passkey"
+  },
+  "passkeyOwnServer": {
+    "message": "This passkey is for your WeldSuite sign-in. Keep another way to sign in too: WeldPass can only use it while you're signed in."
+  },
+  "passkeyExists": {
+    "message": "WeldPass already has a passkey for this account."
+  },
+  "passkeyExistsOk": {
+    "message": "Értem"
+  },
+  "passkeyReverify": {
+    "message": "This site asks WeldPass to confirm it's you. Sign in to WeldSuite again to use the passkey."
+  },
+  "passkeyReverifyButton": {
+    "message": "Erősítse meg, hogy Ön az"
+  },
+  "passkeyReverifyFailed": {
+    "message": "Not confirmed. Try again."
+  },
+  "passkeyExpired": {
+    "message": "This request has ended. Try again on the site."
+  },
+  "passkeyNotAllowed": {
+    "message": "You can't save to that vault any more."
+  },
+  "menuPasskeyFor": {
+    "message": "Passkey for $1"
+  },
+  "settingsPasskeys": {
+    "message": "Passkeys"
+  },
+  "settingsPasskeysOffer": {
+    "message": "Offer WeldPass for passkeys"
+  },
+  "settingsPasskeysHelp": {
+    "message": "When a site asks for a passkey, WeldPass offers to sign in with one from your vaults or to save a new one. Off: only the browser's own passkeys."
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Se, last ned og betal fakturaen din, eller godta tilbudet ditt.",
+  "home": {
+    "title": "Fakturaer og tilbud",
+    "body": "Åpne lenken i e-posten du mottok, for å se fakturaen eller tilbudet ditt, laste det ned og betale eller godta det på nett."
+  },
+  "invalid": {
+    "title": "Denne lenken er ikke lenger gyldig",
+    "body": "Denne lenken er ikke lenger gyldig. Be avsenderen om en ny."
+  },
+  "error": {
+    "title": "Noe gikk galt",
+    "body": "Vi kunne ikke laste denne siden. Kontroller tilkoblingen og prøv igjen.",
+    "retry": "Prøv igjen"
+  },
+  "kind": {
+    "invoice": "Faktura",
+    "quote": "Sitat"
+  },
+  "from": "Fra",
+  "billTo": "Fakturert til",
+  "quoteFor": "Utarbeidet for",
+  "issueDate": "Fakturadato",
+  "dueDate": "Forfallsdato",
+  "validUntil": "Gyldig til",
+  "lines": {
+    "caption": "Linjer",
+    "description": "Beskrivelse",
+    "quantity": "Ant.",
+    "unitPrice": "Enhetspris",
+    "vat": "MVA",
+    "total": "Totalt"
+  },
+  "totals": {
+    "subtotal": "Delsum",
+    "vatAt": "MVA {rate} %",
+    "total": "Totalt",
+    "paid": "Betalt",
+    "balanceDue": "Utestående beløp"
+  },
+  "notes": "Notater",
+  "paymentTerms": "Betalingsbetingelser",
+  "details": {
+    "title": "Betal med bankoverføring",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Referanse",
+    "vatNumber": "MVA-nummer",
+    "registrationNumber": "Foretaksregisteret",
+    "email": "E-post",
+    "phone": "Telefon"
+  },
+  "status": {
+    "paid": {
+      "title": "Betalt",
+      "body": "Denne fakturaen er betalt. Takk."
+    },
+    "partiallyPaid": {
+      "title": "Delvis betalt",
+      "body": "Et restbeløp på {balance} er fortsatt utestående."
+    },
+    "overdue": {
+      "title": "Forfalt",
+      "body": "Denne fakturaen forfalt den {date}. Betal den så snart du kan."
+    },
+    "cancelled": {
+      "title": "Kansellert",
+      "body": "Dette dokumentet er kansellert. Det er ingenting å betale."
+    },
+    "pending": {
+      "title": "Betaling venter",
+      "body": "Betalingen din behandles. Dette kan ta et øyeblikk."
+    },
+    "accepted": {
+      "title": "Godkjent",
+      "body": "Dette tilbudet er godtatt."
+    },
+    "declined": {
+      "title": "Avslått",
+      "body": "Dette tilbudet ble avslått."
+    },
+    "expired": {
+      "title": "Utløpt",
+      "body": "Dette tilbudet var gyldig til {date} og kan ikke lenger godtas.",
+      "bodyWithoutDate": "Dette tilbudet har utløpt og kan ikke lenger godtas."
+    }
+  },
+  "actions": {
+    "downloadPdf": "Last ned PDF",
+    "payNow": "Betal nå {amount}",
+    "paying": "Åpner betalingssiden",
+    "printPage": "Skriv ut"
+  },
+  "pay": {
+    "methods": "Betal på nett med iDEAL, Bancontact, kort eller en annen metode.",
+    "conflict": "Det er ingenting igjen å betale på dette dokumentet. Last inn siden på nytt for å se siste status.",
+    "unavailable": "Nettbetaling er ikke tilgjengelig akkurat nå. Du kan betale med bankoverføring med opplysningene nedenfor.",
+    "rateLimited": "For mange forsøk. Vent ett minutt og prøv igjen.",
+    "notFound": "Denne lenken er ikke lenger gyldig. Be avsenderen om en ny.",
+    "generic": "Vi kunne ikke starte betalingen. Prøv igjen."
+  },
+  "accept": {
+    "title": "Godta dette tilbudet",
+    "intro": "Skriv inn navnet og e-postadressen din for å godta dette tilbudet.",
+    "name": "Fullt navn",
+    "email": "E-postadresse",
+    "emailHint": "Format: you@example.com",
+    "agree": "Jeg godtar dette tilbudet og vilkårene",
+    "submit": "Godta tilbud",
+    "submitting": "Godtar",
+    "nameRequired": "Skriv inn fullt navn.",
+    "emailInvalid": "Skriv inn en e-postadresse i formatet you@example.com.",
+    "agreeRequired": "Kryss av i boksen for å godta tilbudet.",
+    "errorPrefix": "Feil",
+    "conflict": "Dette tilbudet kan ikke lenger godtas. Last inn siden på nytt for å se siste status.",
+    "rateLimited": "For mange forsøk. Vent ett minutt og prøv igjen.",
+    "notFound": "Denne lenken er ikke lenger gyldig. Be avsenderen om en ny.",
+    "generic": "Vi kunne ikke lagre svaret ditt. Prøv igjen.",
+    "doneTitle": "Tilbud godtatt",
+    "doneBody": "Godtatt av {name} den {when}.",
+    "thanks": "Takk. Avsenderen har fått beskjed."
+  },
+  "return": {
+    "title": "Utbetaling",
+    "received": {
+      "title": "Betaling mottatt",
+      "body": "Takk. Betalingen din er mottatt."
+    },
+    "pending": {
+      "title": "Betaling venter",
+      "body": "Betalingen din er ikke bekreftet ennå. Dette kan ta et øyeblikk: sjekk igjen om et minutt."
+    },
+    "notCompleted": {
+      "title": "Betalingen ble ikke fullført",
+      "body": "Betalingen ble ikke fullført, og ingenting ble belastet. Du kan prøve igjen."
+    },
+    "tryAgain": "Prøv igjen",
+    "refresh": "Kontroller på nytt",
+    "back": "Tilbake til dokumentet"
+  }
+}

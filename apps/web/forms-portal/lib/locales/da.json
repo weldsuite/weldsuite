@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "defaultTitle": "Formular",
+    "landingTitle": "WeldForms",
+    "landingDescription": "Formularer og spørgeskemaer lavet med WeldForms."
+  },
+  "landing": {
+    "title": "WeldForms",
+    "body": "Åbn linket til en formular for at besvare den."
+  },
+  "notFound": {
+    "title": "Formular ikke fundet",
+    "body": "Dette link fører ikke til en formular. Kontrollér adressen, eller spørg den person, der sendte den."
+  },
+  "states": {
+    "closed": {
+      "title": "Denne formular er lukket",
+      "body": "Den modtager ikke svar i øjeblikket."
+    },
+    "not_open_yet": {
+      "title": "Denne formular er endnu ikke åben",
+      "body": "Den begynder at modtage svar senere. Prøv igen da."
+    },
+    "past_close_date": {
+      "title": "Denne formular er lukket",
+      "body": "Slutdatoen er passeret, så den modtager ikke længere svar."
+    },
+    "limit_reached": {
+      "title": "Denne formular er fuld",
+      "body": "Den har nået det maksimale antal svar."
+    },
+    "over_quota": {
+      "title": "Denne formular kan ikke modtage svar lige nu",
+      "body": "Kontakt venligst den person, der sendte dig linket."
+    },
+    "suspended": {
+      "title": "Denne formular er ikke tilgængelig",
+      "body": "Den blev taget offline efter en anmeldelse."
+    },
+    "held": {
+      "title": "Denne formular er endnu ikke tilgængelig",
+      "body": "Den gennemgås og vender tilbage, hvis den godkendes."
+    },
+    "unpublished": {
+      "title": "Denne formular er ikke tilgængelig",
+      "body": "Den er endnu ikke publiceret."
+    }
+  },
+  "members": {
+    "title": "Kun medlemmer af arbejdsområdet kan svare",
+    "body": "Log ind i WeldSuite for at åbne denne formular.",
+    "button": "Åbn i WeldSuite"
+  },
+  "completed": {
+    "title": "Du har allerede svaret",
+    "body": "Denne formular tager ét svar pr. person. Tak for dit."
+  },
+  "invitation": {
+    "revokedTitle": "Denne invitation er ikke længere gyldig",
+    "revokedBody": "Personen, der sendte den, trak den tilbage. Bed dem om et nyt link.",
+    "invalidTitle": "Dette invitationslink virker ikke",
+    "invalidBody": "Kontrollér, at du kopierede hele linket, eller spørg den person, der sendte det."
+  },
+  "loading": "Åbner formularen",
+  "error": {
+    "title": "Noget gik galt",
+    "body": "Formularen kunne ikke åbnes. Kontrollér din forbindelse, og prøv igen.",
+    "retry": "Prøv igen"
+  },
+  "submit": {
+    "rejected": "Dine svar blev ikke accepteret. Vent et par sekunder, og send dem igen.",
+    "rateLimited": "Der sendes for mange svar lige nu. Vent et minut, og prøv igen.",
+    "alreadySubmitted": "Disse svar er allerede sendt.",
+    "failed": "Dine svar kunne ikke sendes. Prøv igen."
+  },
+  "verify": {
+    "emailTitle": "Bekræft din e-mailadresse",
+    "emailBody": "Denne formular kræver en bekræftet e-mailadresse. Vi sender dig en kode med 6 cifre.",
+    "emailLabel": "Vis e-mailadresse",
+    "emailPlaceholder": "name@example.com",
+    "sendCode": "Send kode",
+    "sending": "Sender",
+    "codeTitle": "Indtast din kode",
+    "codeBody": "Vi sendte en kode med 6 cifre til {email}. Den er gyldig i 10 minutter.",
+    "codeLabel": "Kode med 6 cifre",
+    "verify": "Fortsæt",
+    "verifying": "Driftskonto",
+    "wrongCode": "Koden er ikke korrekt. {attemptsLeft} forsøg tilbage.",
+    "locked": "For mange forkerte koder. Prøv igen om 15 minutter.",
+    "rateLimited": "For mange anmodninger. Vent et øjeblik, og prøv igen.",
+    "resend": "Send en ny kode",
+    "changeEmail": "Brug en anden adresse",
+    "sent": "En ny kode er på vej.",
+    "botFailed": "Kontrollen af, at du er et menneske, mislykkedes. Genindlæs siden, og prøv igen.",
+    "generic": "Det virkede ikke. Prøv igen."
+  },
+  "botCheck": {
+    "checking": "Kontrollerer at du er et menneske",
+    "unavailable": "Kontrollen af, at du er et menneske, kunne ikke indlæses. Deaktivér indholdsblokerere for denne side, og genindlæs."
+  },
+  "footer": {
+    "badge": "Lavet med WeldForms",
+    "passwords": "Indsend aldrig adgangskoder via WeldForms.",
+    "report": "Anmeld misbrug"
+  },
+  "report": {
+    "title": "Anmeld denne formular",
+    "body": "Fortæl os, hvad der er galt. Vores team gennemgår hver anmeldelse.",
+    "reasonLabel": "Hvad er galt?",
+    "reasons": {
+      "phishing": "Den beder om adgangskoder eller forsøger at stjæle oplysninger",
+      "spam": "Det er spam",
+      "illegal": "Det er ulovligt eller skadeligt",
+      "other": "Noget andet"
+    },
+    "detailsLabel": "Detaljer (valgfrit)",
+    "detailsPlaceholder": "Hvad så du?",
+    "emailLabel": "Din e-mail (valgfri)",
+    "emailPlaceholder": "Så vi kan følge op",
+    "cancel": "Annuller",
+    "submit": "Send anmeldelse",
+    "submitting": "Sender",
+    "thanksTitle": "Tak",
+    "thanksBody": "Vi har modtaget din anmeldelse.",
+    "failed": "Anmeldelsen kunne ikke sendes. Prøv igen.",
+    "close": "Luk"
+  },
+  "renderer": {
+    "next": "Næste",
+    "ok": "OK",
+    "submit": "Send",
+    "back": "Tilbage",
+    "start": "Start",
+    "shiftEnterHint": "Shift + Enter for at indsætte et linjeskift",
+    "typeAnswer": "Skriv dit svar her...",
+    "other": "Andet",
+    "otherPlaceholder": "Skriv dit svar",
+    "chooseUpTo": "Vælg op til {max}",
+    "chooseAtLeast": "Vælg mindst {min}",
+    "chooseBetween": "Vælg {min} til {max}",
+    "chooseAny": "Vælg så mange, du vil",
+    "yes": "Ja",
+    "no": "Nej",
+    "accept": "Jeg accepterer",
+    "decline": "Jeg accepterer ikke",
+    "select": "Vælg en mulighed",
+    "search": "Søg",
+    "noResults": "Ingen resultater",
+    "dropFiles": "Slip filer her",
+    "browse": "Vælg en fil",
+    "removeFile": "Fjern {name}",
+    "uploading": "Uploader",
+    "uploadFailed": "Upload mislykkedes. Prøv igen.",
+    "fileTooLarge": "Filen er større end {max} MB.",
+    "fileTypeNotAllowed": "Denne filtype er ikke tilladt.",
+    "signatureHint": "Underskriv i feltet",
+    "signatureClear": "Ryd",
+    "signatureSaving": "Gemmer din underskrift",
+    "signatureSaved": "Underskrift gemt",
+    "rankingHint": "Træk valgmulighederne, eller brug pilene, for at sætte dem i rækkefølge",
+    "rankingKeep": "Behold denne rækkefølge",
+    "moveUp": "Flyt {item} op",
+    "moveDown": "Flyt {item} ned",
+    "ratingOption": "{value} ud af {max}",
+    "progressLabel": "Fremdrift",
+    "progressPercent": "{percent} % gennemført",
+    "progressProportion": "{current} af {total}",
+    "pageOf": "Side {current} af {total}",
+    "day": "Dag",
+    "month": "Måned",
+    "year": "År",
+    "firstName": "Fornavn",
+    "lastName": "Efternavn",
+    "email": "E-mail",
+    "phone": "Telefon",
+    "company": "Virksomhed",
+    "line1": "Adresse",
+    "line2": "Adresselinje 2",
+    "city": "By",
+    "state": "Region eller provins",
+    "postalCode": "Postnummer",
+    "country": "Land",
+    "required": "påkrævet",
+    "optional": "valgfri",
+    "submitting": "Sender",
+    "submitFailed": "Dine svar kunne ikke sendes. Kontrollér din forbindelse, og prøv igen.",
+    "fixErrors": "Nogle svar kræver din opmærksomhed.",
+    "yourScore": "Din score: {score}",
+    "quizHeading": "Dine svar",
+    "quizCorrect": "Korrekt",
+    "quizIncorrect": "Forkert",
+    "yourAnswer": "Dit svar",
+    "correctAnswer": "Korrekt svar",
+    "noAnswer": "Intet svar",
+    "redirecting": "Sender dig videre...",
+    "previewRedirect": "Respondenter sendes til {url}",
+    "video": "Video",
+    "errors": {
+      "required": "Dette spørgsmål kræver et svar",
+      "invalid": "Dette svar er ikke gyldigt",
+      "invalid_email": "Angiv en gyldig e-mailadresse",
+      "invalid_url": "Angiv en gyldig webadresse",
+      "invalid_phone": "Angiv et gyldigt telefonnummer",
+      "invalid_date": "Angiv en gyldig dato",
+      "date_too_early": "Datoen kan ikke være før {min}",
+      "date_too_late": "Datoen kan ikke være efter {max}",
+      "too_long": "Brug højst {max} tegn",
+      "too_small": "Tallet skal være mindst {min}",
+      "too_large": "Tallet må højst være {max}",
+      "not_integer": "Brug et helt tal",
+      "too_many_decimals": "Brug højst {decimals} decimaler",
+      "invalid_choice": "Vælg en af valgmulighederne",
+      "too_few_choices": "Vælg mindst {min}",
+      "too_many_choices": "Vælg højst {max}",
+      "must_accept": "Du skal acceptere for at fortsætte",
+      "too_many_files": "Du kan tilføje højst {max} filer"
+    }
+  }
+}

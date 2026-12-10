@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "defaultTitle": "Skjema",
+    "landingTitle": "WeldForms",
+    "landingDescription": "Skjemaer og spørreundersøkelser laget med WeldForms."
+  },
+  "landing": {
+    "title": "WeldForms",
+    "body": "Åpne lenken til et skjema for å svare på det."
+  },
+  "notFound": {
+    "title": "Fant ikke skjemaet",
+    "body": "Denne lenken fører ikke til et skjema. Sjekk adressen, eller spør personen som sendte den."
+  },
+  "states": {
+    "closed": {
+      "title": "Dette skjemaet er stengt",
+      "body": "Det tar ikke imot svar for øyeblikket."
+    },
+    "not_open_yet": {
+      "title": "Dette skjemaet er ikke åpent ennå",
+      "body": "Det begynner å ta imot svar senere. Prøv igjen da."
+    },
+    "past_close_date": {
+      "title": "Dette skjemaet er stengt",
+      "body": "Sluttdatoen er passert, så det tar ikke lenger imot svar."
+    },
+    "limit_reached": {
+      "title": "Dette skjemaet er fullt",
+      "body": "Det har nådd maksimalt antall svar."
+    },
+    "over_quota": {
+      "title": "Dette skjemaet kan ikke ta imot svar akkurat nå",
+      "body": "Ta kontakt med personen som sendte deg lenken."
+    },
+    "suspended": {
+      "title": "Dette skjemaet er ikke tilgjengelig",
+      "body": "Det ble tatt offline etter en rapport."
+    },
+    "held": {
+      "title": "Dette skjemaet er ikke tilgjengelig ennå",
+      "body": "Det er til gjennomgang og kommer tilbake hvis det blir godkjent."
+    },
+    "unpublished": {
+      "title": "Dette skjemaet er ikke tilgjengelig",
+      "body": "Det er ikke publisert ennå."
+    }
+  },
+  "members": {
+    "title": "Bare medlemmer av arbeidsområdet kan svare",
+    "body": "Logg inn på WeldSuite for å åpne dette skjemaet.",
+    "button": "Åpne i WeldSuite"
+  },
+  "completed": {
+    "title": "Du har allerede svart",
+    "body": "Dette skjemaet tar imot ett svar per person. Takk for ditt."
+  },
+  "invitation": {
+    "revokedTitle": "Denne invitasjonen er ikke lenger gyldig",
+    "revokedBody": "Personen som sendte den, trakk den tilbake. Be om en ny lenke.",
+    "invalidTitle": "Denne invitasjonslenken fungerer ikke",
+    "invalidBody": "Sjekk at du kopierte hele lenken, eller spør personen som sendte den."
+  },
+  "loading": "Åpner skjemaet",
+  "error": {
+    "title": "Noe gikk galt",
+    "body": "Skjemaet kunne ikke åpnes. Sjekk tilkoblingen og prøv igjen.",
+    "retry": "Prøv igjen"
+  },
+  "submit": {
+    "rejected": "Svarene dine ble ikke godtatt. Vent noen sekunder og send dem på nytt.",
+    "rateLimited": "For mange svar sendes akkurat nå. Vent et minutt og prøv igjen.",
+    "alreadySubmitted": "Disse svarene er allerede sendt.",
+    "failed": "Svarene dine kunne ikke sendes. Prøv igjen."
+  },
+  "verify": {
+    "emailTitle": "Bekreft e-postadressen din",
+    "emailBody": "Dette skjemaet krever en bekreftet e-postadresse. Vi sender deg en kode på 6 sifre.",
+    "emailLabel": "E-postadresse",
+    "emailPlaceholder": "navn@eksempel.no",
+    "sendCode": "Send kode",
+    "sending": "Sender",
+    "codeTitle": "Skriv inn koden din",
+    "codeBody": "Vi sendte en kode på 6 sifre til {email}. Den er gyldig i 10 minutter.",
+    "codeLabel": "Kode på 6 sifre",
+    "verify": "Fortsett",
+    "verifying": "Brukskonto",
+    "wrongCode": "Den koden er feil. {attemptsLeft} forsøk igjen.",
+    "locked": "For mange feil koder. Prøv igjen om 15 minutter.",
+    "rateLimited": "For mange forespørsler. Vent litt og prøv igjen.",
+    "resend": "Send en ny kode",
+    "changeEmail": "Bruk en annen adresse",
+    "sent": "En ny kode er på vei.",
+    "botFailed": "Kontrollen av at du er et menneske mislyktes. Last siden på nytt og prøv igjen.",
+    "generic": "Det fungerte ikke. Prøv igjen."
+  },
+  "botCheck": {
+    "checking": "Kontrollerer at du er et menneske",
+    "unavailable": "Kontrollen av at du er et menneske kunne ikke lastes. Slå av innholdsblokkere for denne siden og last på nytt."
+  },
+  "footer": {
+    "badge": "Laget med WeldForms",
+    "passwords": "Send aldri passord via WeldForms.",
+    "report": "Rapporter misbruk"
+  },
+  "report": {
+    "title": "Rapporter dette skjemaet",
+    "body": "Fortell oss hva som er galt med det. Teamet vårt gjennomgår hver rapport.",
+    "reasonLabel": "Hva er galt?",
+    "reasons": {
+      "phishing": "Det ber om passord eller prøver å stjele informasjon",
+      "spam": "Det er spam",
+      "illegal": "Det er ulovlig eller skadelig",
+      "other": "Noe annet"
+    },
+    "detailsLabel": "Detaljer (valgfritt)",
+    "detailsPlaceholder": "Hva så du?",
+    "emailLabel": "E-postadressen din (valgfritt)",
+    "emailPlaceholder": "Slik at vi kan følge opp",
+    "cancel": "Avbryt",
+    "submit": "Send rapport",
+    "submitting": "Sender",
+    "thanksTitle": "Takk",
+    "thanksBody": "Vi har mottatt rapporten din.",
+    "failed": "Rapporten kunne ikke sendes. Prøv igjen.",
+    "close": "Lukk"
+  },
+  "renderer": {
+    "next": "Neste",
+    "ok": "OK",
+    "submit": "Send inn",
+    "back": "Tilbake",
+    "start": "Start",
+    "shiftEnterHint": "Shift + Enter for linjeskift",
+    "typeAnswer": "Skriv svaret ditt her ...",
+    "other": "Annet",
+    "otherPlaceholder": "Skriv inn svaret ditt",
+    "chooseUpTo": "Velg opptil {max}",
+    "chooseAtLeast": "Velg minst {min}",
+    "chooseBetween": "Velg {min} til {max}",
+    "chooseAny": "Velg så mange du vil",
+    "yes": "Ja",
+    "no": "Nei",
+    "accept": "Jeg godtar",
+    "decline": "Jeg godtar ikke",
+    "select": "Velg et alternativ",
+    "search": "Søk",
+    "noResults": "Ingen resultater",
+    "dropFiles": "Slipp filer her",
+    "browse": "Velg en fil",
+    "removeFile": "Fjern {name}",
+    "uploading": "Laster opp",
+    "uploadFailed": "Opplastingen mislyktes. Prøv igjen.",
+    "fileTooLarge": "Den filen er større enn {max} MB.",
+    "fileTypeNotAllowed": "Den filtypen er ikke tillatt.",
+    "signatureHint": "Signer i feltet",
+    "signatureClear": "Fjern",
+    "signatureSaving": "Lagrer signaturen din",
+    "signatureSaved": "Signatur lagret",
+    "rankingHint": "Dra alternativene, eller bruk pilene, for å sortere dem",
+    "rankingKeep": "Behold denne rekkefølgen",
+    "moveUp": "Flytt {item} opp",
+    "moveDown": "Flytt {item} ned",
+    "ratingOption": "{value} av {max}",
+    "progressLabel": "Fremdrift",
+    "progressPercent": "{percent} % fullført",
+    "progressProportion": "{current} av {total}",
+    "pageOf": "Side {current} av {total}",
+    "day": "Dag",
+    "month": "Måned",
+    "year": "År",
+    "firstName": "Fornavn",
+    "lastName": "Etternavn",
+    "email": "E-post",
+    "phone": "Telefon",
+    "company": "Selskap",
+    "line1": "Adresse",
+    "line2": "Adresselinje 2",
+    "city": "Sted",
+    "state": "Fylke",
+    "postalCode": "Postnummer",
+    "country": "Land",
+    "required": "påkrevd",
+    "optional": "valgfritt",
+    "submitting": "Sender",
+    "submitFailed": "Svarene dine kunne ikke sendes. Sjekk tilkoblingen og prøv igjen.",
+    "fixErrors": "Noen svar trenger oppmerksomhet.",
+    "yourScore": "Din poengsum: {score}",
+    "quizHeading": "Dine svar",
+    "quizCorrect": "Riktig",
+    "quizIncorrect": "Feil",
+    "yourAnswer": "Ditt svar",
+    "correctAnswer": "Riktig svar",
+    "noAnswer": "Ingen svar",
+    "redirecting": "Sender deg videre ...",
+    "previewRedirect": "Respondentene sendes til {url}",
+    "video": "Video",
+    "errors": {
+      "required": "Dette spørsmålet må besvares",
+      "invalid": "Det svaret er ikke gyldig",
+      "invalid_email": "Skriv inn en gyldig e-postadresse",
+      "invalid_url": "Angi en gyldig nettadresse",
+      "invalid_phone": "Angi et gyldig telefonnummer",
+      "invalid_date": "Angi en gyldig dato",
+      "date_too_early": "Datoen kan ikke være før {min}",
+      "date_too_late": "Datoen kan ikke være etter {max}",
+      "too_long": "Bruk høyst {max} tegn",
+      "too_small": "Tallet må være minst {min}",
+      "too_large": "Tallet kan være høyst {max}",
+      "not_integer": "Bruk et helt tall",
+      "too_many_decimals": "Bruk høyst {decimals} desimaler",
+      "invalid_choice": "Velg ett av alternativene",
+      "too_few_choices": "Velg minst {min}",
+      "too_many_choices": "Velg høyst {max}",
+      "must_accept": "Du må godta for å fortsette",
+      "too_many_files": "Du kan legge til høyst {max} filer"
+    }
+  }
+}

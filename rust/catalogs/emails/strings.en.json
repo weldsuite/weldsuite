@@ -359,7 +359,21 @@
     }
   },
   "dates": {
-    "allDay": "{date} (all day)"
+    "allDay": "{date} (all day)",
+    "months": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ]
   },
   "deletion": {
     "cancelled": {
@@ -685,6 +699,51 @@
       "subjectFull": "{workspace} has used its WeldPanel allowance for this month",
       "subjectNear": "{workspace} has used 80% of its WeldPanel allowance",
       "subjectReplayBlocked": "WeldPanel stopped recording sessions for {workspace}"
+    }
+  },
+  "partner": {
+    "dunning": {
+      "alreadyPaid": "If you have already paid, no action is needed: the status updates when the payment arrives.",
+      "amount": "Amount",
+      "dueDate": "Due date",
+      "finalWarning": {
+        "body": "Your WeldSuite statement for {period} ({amount}) is still unpaid. On {readOnlyDate} every workspace you manage becomes read-only: members can still sign in, view and export their data, but cannot change anything.",
+        "kicker": "Final warning",
+        "preview": "Pay the statement for {period} before {readOnlyDate}.",
+        "subject": "Final warning: your workspaces go read-only on {readOnlyDate}"
+      },
+      "openPortal": "Open partner portal",
+      "overdue": "Overdue",
+      "overdueDays": "{days} days",
+      "pastDue": {
+        "body": "Your WeldSuite statement for {period} ({amount}) was due on {dueDate}. If it stays unpaid, the workspaces you manage become read-only on {readOnlyDate}.",
+        "kicker": "Payment overdue",
+        "preview": "Your WeldSuite statement for {period} is overdue.",
+        "subject": "Payment overdue: WeldSuite statement for {period}"
+      },
+      "payInvoice": "Pay invoice",
+      "readOnlyDate": "Read-only from",
+      "statement": "Statement",
+      "suspended": {
+        "body": "Your WeldSuite statement for {period} ({amount}) is {days} days overdue, so every workspace you manage is now read-only. Members can still sign in, view and export their data. Nothing is deleted, and paying the statement lifts the restriction automatically.",
+        "kicker": "Workspaces read-only",
+        "preview": "The workspaces you manage are read-only until the statement is paid.",
+        "subject": "Your workspaces are read-only: WeldSuite statement for {period} unpaid"
+      }
+    },
+    "invitation": {
+      "body": "You have been added to {partner} in the WeldSuite partner portal as {role}. Sign in with this email address to manage workspaces, licences and statements.",
+      "footer": "This invitation was sent to {email}.",
+      "kicker": "Partner portal invitation",
+      "open": "Open partner portal",
+      "preview": "Manage {partner} workspaces and licences in WeldSuite.",
+      "roles": {
+        "admin": "Admin",
+        "billing": "Billing",
+        "owner": "Owner",
+        "viewer": "Viewer"
+      },
+      "subject": "You are invited to the {partner} partner portal"
     }
   },
   "portal": {

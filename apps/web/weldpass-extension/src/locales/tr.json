@@ -1,0 +1,716 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Ekibinizin WeldPass giriş bilgilerini tam ihtiyaç duyduğunuz alanlarda doldurun ve kaydedin."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "tr-TR"
+  },
+  "loading": {
+    "message": "Yükleniyor…"
+  },
+  "retry": {
+    "message": "Tekrar dene"
+  },
+  "cancel": {
+    "message": "İptal"
+  },
+  "openWebApp": {
+    "message": "WeldSuite uygulamasını aç"
+  },
+  "signedOutTitle": {
+    "message": "WeldPass'e giriş yapın"
+  },
+  "signedOutBody": {
+    "message": "$1 üzerinde WeldSuite hesabınızla oturum açın."
+  },
+  "noWorkspaceTitle": {
+    "message": "Henüz çalışma alanı yok"
+  },
+  "noWorkspaceBody": {
+    "message": "Hesabınızın bu sunucuda henüz bir çalışma alanı yok. WeldSuite üzerinde bir tane oluşturun veya birine katılın."
+  },
+  "authFailedTitle": {
+    "message": "Oturum açma durumunuz kontrol edilemiyor"
+  },
+  "tabLogins": {
+    "message": "Giriş bilgileri"
+  },
+  "searchLabel": {
+    "message": "Giriş bilgilerinde ara"
+  },
+  "forHost": {
+    "message": "$1 için"
+  },
+  "allLogins": {
+    "message": "Tüm giriş bilgileri"
+  },
+  "searchResults": {
+    "message": "Sonuçlar"
+  },
+  "noMatches": {
+    "message": "Bu site için kayıtlı giriş bilgisi yok."
+  },
+  "noResults": {
+    "message": "Aramanızla eşleşen giriş bilgisi yok."
+  },
+  "noItems": {
+    "message": "Henüz kayıtlı giriş bilgisi yok."
+  },
+  "saveForSite": {
+    "message": "Bu site için giriş bilgisini kaydet"
+  },
+  "fill": {
+    "message": "Dolgu"
+  },
+  "fillItem": {
+    "message": "$1 öğesini doldur"
+  },
+  "copyUsername": {
+    "message": "Kullanıcı adını kopyala"
+  },
+  "copyPassword": {
+    "message": "Şifreyi kopyala"
+  },
+  "copyTotp": {
+    "message": "2FA kodunu kopyala"
+  },
+  "openSite": {
+    "message": "Siteyi aç"
+  },
+  "usernameCopied": {
+    "message": "Kullanıcı adı kopyalandı."
+  },
+  "passwordCopied": {
+    "message": "Parola kopyalandı."
+  },
+  "totpCopied_one": {
+    "message": "2FA kodu kopyalandı. $1 saniye daha geçerli."
+  },
+  "totpCopied_other": {
+    "message": "2FA kodu kopyalandı. $1 saniye daha geçerli."
+  },
+  "noPassword": {
+    "message": "Bu giriş bilgisinin parolası yok."
+  },
+  "copyFailed": {
+    "message": "Panoya kopyalanamadı."
+  },
+  "filledBoth": {
+    "message": "Kullanıcı adı ve parola dolduruldu."
+  },
+  "filledPassword": {
+    "message": "Parola dolduruldu."
+  },
+  "filledUsername": {
+    "message": "Kullanıcı adı dolduruldu. Parola adımına geçin, ardından tekrar Doldur'a basın."
+  },
+  "fillNoFields": {
+    "message": "Bu sayfada giriş formu bulunamadı."
+  },
+  "fillInsecure": {
+    "message": "Güvenliğiniz için WeldPass yalnızca https sayfalarında doldurma yapar."
+  },
+  "fillUnsupported": {
+    "message": "WeldPass bu sayfada doldurma yapamıyor."
+  },
+  "fillNoPage": {
+    "message": "Doldurulacak sayfa yok. Siteyi açıp tekrar deneyin."
+  },
+  "fillHostMismatch": {
+    "message": "Bu giriş bilgisi farklı bir siteye ait."
+  },
+  "fillPageChanged": {
+    "message": "Doldurma sırasında sayfa değişti. Hiçbir şey doldurulmadı."
+  },
+  "fillFailed": {
+    "message": "Sayfaya ulaşılamadı. Sayfayı yeniden yükleyip tekrar deneyin."
+  },
+  "fieldTitle": {
+    "message": "Başlık"
+  },
+  "fieldUrl": {
+    "message": "Web sitesi"
+  },
+  "fieldUsername": {
+    "message": "Kullanıcı adı"
+  },
+  "fieldPassword": {
+    "message": "Parola"
+  },
+  "fieldVault": {
+    "message": "Kasa"
+  },
+  "personalVault": {
+    "message": "Kişisel"
+  },
+  "showPassword": {
+    "message": "Parolayı göster"
+  },
+  "hidePassword": {
+    "message": "Parolayı gizle"
+  },
+  "save": {
+    "message": "Giriş bilgisini kaydet"
+  },
+  "saving": {
+    "message": "Kaydediliyor…"
+  },
+  "saved": {
+    "message": "Giriş bilgisi kaydedildi."
+  },
+  "noWritableVault": {
+    "message": "Giriş bilgisi ekleyebileceğiniz bir kasanız yok."
+  },
+  "validationFailed": {
+    "message": "Alanları kontrol edip tekrar deneyin."
+  },
+  "genPassword": {
+    "message": "Oluşturulan parola"
+  },
+  "genLength": {
+    "message": "Uzunluk"
+  },
+  "genUppercase": {
+    "message": "Büyük harfler"
+  },
+  "genDigits": {
+    "message": "Basamak"
+  },
+  "genSymbols": {
+    "message": "Simgeler"
+  },
+  "genRegenerate": {
+    "message": "Yeni parola"
+  },
+  "genCopy": {
+    "message": "Kopyala"
+  },
+  "genFill": {
+    "message": "Sayfaya doldur"
+  },
+  "genFilled_one": {
+    "message": "$1 parola alanı dolduruldu."
+  },
+  "genFilled_other": {
+    "message": "$1 parola alanı dolduruldu."
+  },
+  "genNoFields": {
+    "message": "Bu sayfada yeni parola alanı bulunamadı."
+  },
+  "strengthLabel": {
+    "message": "Güç"
+  },
+  "strengthWeak": {
+    "message": "Zayıf"
+  },
+  "strengthFair": {
+    "message": "Orta"
+  },
+  "strengthStrong": {
+    "message": "Güçlü"
+  },
+  "errorSession": {
+    "message": "Oturumunuzun süresi doldu. Tekrar oturum açın."
+  },
+  "errorForbidden": {
+    "message": "Bu çalışma alanında parola yöneticisine erişiminiz yok."
+  },
+  "errorNotFound": {
+    "message": "Bu giriş bilgisi artık mevcut değil."
+  },
+  "errorNetwork": {
+    "message": "WeldSuite sunucusuna ulaşılamıyor. İnternet bağlantınızı kontrol edin."
+  },
+  "errorGeneric": {
+    "message": "Bir şeyler ters gitti. Tekrar deneyin."
+  },
+  "close": {
+    "message": "Kapat"
+  },
+  "moreTabs": {
+    "message": "Diğer sekmeler"
+  },
+  "moreTabsCount": {
+    "message": "+{count} daha"
+  },
+  "errorServer": {
+    "message": "WeldPass arka plan hizmetine ulaşamıyor. Bunu kapatıp tekrar deneyin."
+  },
+  "inlineOpen": {
+    "message": "WeldPass uygulamasını aç"
+  },
+  "inlineMenuTitle": {
+    "message": "WeldPass giriş bilgileri"
+  },
+  "loadingWorkspaces": {
+    "message": "Çalışma alanlarınız yükleniyor…"
+  },
+  "menuExpired": {
+    "message": "Bu menü kapandı. Alana tekrar tıklayın."
+  },
+  "menuFrameOrigin": {
+    "message": "Bu sayfadaki bir çerçeve olan $1 içine doldurur."
+  },
+  "menuListLabel": {
+    "message": "Bu site için kayıtlı giriş bilgileri"
+  },
+  "menuNoTotp": {
+    "message": "Bu site için kayıtlı 2FA kodu yok."
+  },
+  "menuTotpFor": {
+    "message": "$1 için 2FA kodu"
+  },
+  "menuUnsupported": {
+    "message": "Bu tarayıcı menünün görünür olduğunu doğrulayamıyor, bu nedenle WeldPass menüden doldurma yapmayacak. Bunun yerine araç çubuğu düğmesini kullanın."
+  },
+  "menuUseGenerated": {
+    "message": "Bu şifreyi kullan"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Bir çalışma alanı seçin"
+  },
+  "promptExpired": {
+    "message": "Bu giriş bilgisi artık kaydedilmeyi beklemiyor."
+  },
+  "promptNever": {
+    "message": "Bu site için asla"
+  },
+  "promptNoUsername": {
+    "message": "Kullanıcı adı yok"
+  },
+  "promptNotNow": {
+    "message": "Şimdi değil"
+  },
+  "promptSaveTitle": {
+    "message": "$1 için giriş bilgisi kaydedilsin mi?"
+  },
+  "promptTitle": {
+    "message": "Giriş bilgisini WeldPass ile kaydet"
+  },
+  "promptUpdate": {
+    "message": "Güncelle"
+  },
+  "promptUpdateTitle": {
+    "message": "$1 için parola güncellensin mi?"
+  },
+  "serverAddressEmpty": {
+    "message": "Sunucunuzun adresini girin."
+  },
+  "serverAddressInsecure": {
+    "message": "Bir https adresi kullanın. Düz http yalnızca localhost için çalışır."
+  },
+  "serverAddressInvalid": {
+    "message": "Bu bir sunucu adresi değil."
+  },
+  "serverChange": {
+    "message": "Başka bir sunucu kullan"
+  },
+  "serverGrant": {
+    "message": "Erişime izin ver"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Bu sunucu henüz WeldPass uzantısından oturum açmayı desteklemiyor. Yöneticisinden OIDC_EXTENSION_CLIENT_ID değerini ayarlamasını isteyin."
+  },
+  "serverNoPermission": {
+    "message": "WeldPass, bu sunucuya ve oturum açma sayfasına ulaşmak için izninizi istiyor."
+  },
+  "serverNoWeldPass": {
+    "message": "Bu sunucu WeldPass sunmuyor."
+  },
+  "serverNotWeldSuite": {
+    "message": "Bu adres bir WeldSuite sunucusu değil veya WeldPass tarafından kullanılamayan bir sürüm çalıştırıyor."
+  },
+  "serverUnreachable": {
+    "message": "Sunucuya ulaşılamıyor. İnternet bağlantınızı kontrol edip tekrar deneyin."
+  },
+  "settingsAccount": {
+    "message": "Hesabınız"
+  },
+  "settingsAddSite": {
+    "message": "Site ekle"
+  },
+  "settingsInline": {
+    "message": "Giriş alanlarındaki menüler"
+  },
+  "settingsInlineMenus": {
+    "message": "Giriş alanlarında WeldPass göster"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "Giriş, kayıt ve 2FA alanlarındaki bir simge, site için kayıtlı giriş bilgilerinizi açar. Burada listelenen sitelerde asla görünmez."
+  },
+  "settingsManageAccount": {
+    "message": "Hesabınızı yönetin"
+  },
+  "settingsNoSites": {
+    "message": "Hariç tutulan site yok."
+  },
+  "settingsRemoveSite": {
+    "message": "$1 sitesini kaldır"
+  },
+  "settingsSave": {
+    "message": "Kaydetme teklifleri"
+  },
+  "settingsSavePrompts": {
+    "message": "Giriş bilgilerini kaydetmeyi ve güncellemeyi öner"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "Bir yerde oturum açtıktan sonra WeldPass, giriş bilgisinin kaydedilip kaydedilmeyeceğini sorar. Asla seçeneğini belirlediğiniz siteler burada listelenir."
+  },
+  "settingsServer": {
+    "message": "WeldSuite sunucusu"
+  },
+  "settingsServerBack": {
+    "message": "Yeniden WeldSuite EU kullan"
+  },
+  "settingsServerConnect": {
+    "message": "Bağlan"
+  },
+  "settingsServerCurrent": {
+    "message": "WeldPass şunu kullanıyor: $1."
+  },
+  "settingsServerDefault": {
+    "message": "(varsayılan)"
+  },
+  "settingsServerHelp": {
+    "message": "Kendi barındırdığınız bir WeldSuite için. WeldPass ona ulaşmak için izin ister, ardından orada oturum açarsınız."
+  },
+  "settingsServerIssuer": {
+    "message": "Bu sunucu $1 üzerinde oturum açmanızı sağlar. WeldPass uzantısının oraya da ulaşmasına izin verin."
+  },
+  "settingsServerOwn": {
+    "message": "Kendi sunucunuzu kullanın"
+  },
+  "settingsSignedInAs": {
+    "message": "$2 üzerinde $1 olarak oturum açıldı."
+  },
+  "settingsTitle": {
+    "message": "Ayarlar"
+  },
+  "settingsWorkspace": {
+    "message": "Çalışma alanı: $1"
+  },
+  "signIn": {
+    "message": "Oturum aç"
+  },
+  "signInFailed": {
+    "message": "Oturum açılamadı. Tekrar deneyin."
+  },
+  "signInUnreachable": {
+    "message": "Oturum açma sayfası açılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin."
+  },
+  "signOut": {
+    "message": "Oturumu kapat"
+  },
+  "signingIn": {
+    "message": "Oturum açılıyor…"
+  },
+  "workspaceLabel": {
+    "message": "Çalışma alanı"
+  },
+  "sortButton": {
+    "message": "Sırala"
+  },
+  "sortClear": {
+    "message": "Sıralamayı temizle"
+  },
+  "filterButton": {
+    "message": "Filtrele"
+  },
+  "filterVault": {
+    "message": "Kasa"
+  },
+  "filterTotp": {
+    "message": "2FA kodu"
+  },
+  "noFilterMatches": {
+    "message": "Bu filtrelerle eşleşen giriş bilgisi yok."
+  },
+  "sortFieldName": {
+    "message": "Ad"
+  },
+  "sortFieldUpdated": {
+    "message": "Son güncelleme"
+  },
+  "sortAscending": {
+    "message": "Artan"
+  },
+  "sortDescending": {
+    "message": "Azalan"
+  },
+  "filterIs": {
+    "message": "şu"
+  },
+  "filterIsNot": {
+    "message": "şu değil"
+  },
+  "filterSelectCondition": {
+    "message": "Koşul seçin"
+  },
+  "filterYes": {
+    "message": "Evet"
+  },
+  "filterNo": {
+    "message": "Hayır"
+  },
+  "filterRemove": {
+    "message": "Filtreyi kaldır"
+  },
+  "filterContains": {
+    "message": "içerir"
+  },
+  "filterNotContains": {
+    "message": "içermez"
+  },
+  "filterEquals": {
+    "message": "eşittir"
+  },
+  "filterGreaterThan": {
+    "message": "büyüktür"
+  },
+  "filterLessThan": {
+    "message": "küçüktür"
+  },
+  "filterBefore": {
+    "message": "önce"
+  },
+  "filterAfter": {
+    "message": "sonra"
+  },
+  "filterTypeField": {
+    "message": "{field} yazın"
+  },
+  "filterSelectField": {
+    "message": "{field} seçin"
+  },
+  "filterSelectValue": {
+    "message": "Değer seçin"
+  },
+  "filterEnterValue": {
+    "message": "Değer girin"
+  },
+  "filterApply": {
+    "message": "Uygula"
+  },
+  "filterNoOptions": {
+    "message": "Kullanılabilir seçenek yok"
+  },
+  "filterSearch": {
+    "message": "Ara..."
+  },
+  "filterNoResults": {
+    "message": "Sonuç yok"
+  },
+  "toolsTitle": {
+    "message": "Araçlar"
+  },
+  "toolsBack": {
+    "message": "Araçlara dön"
+  },
+  "toolGenerator": {
+    "message": "Parola oluşturucu"
+  },
+  "toolGeneratorBody": {
+    "message": "Güçlü bir parola oluşturun ve doldurun."
+  },
+  "toolHealth": {
+    "message": "Parola sağlığı"
+  },
+  "toolHealthBody": {
+    "message": "Kasalarınızdaki zayıf, yeniden kullanılmış ve eski parolalar."
+  },
+  "toolBreach": {
+    "message": "Veri ihlali tarayıcısı"
+  },
+  "toolBreachBody": {
+    "message": "Giriş bilgilerinizin bir veri ihlalinde ortaya çıkıp çıkmadığını görün."
+  },
+  "comingSoon": {
+    "message": "Yakında"
+  },
+  "healthChecked": {
+    "message": "Kontrol edildi"
+  },
+  "healthHealthy": {
+    "message": "Sağlıklı"
+  },
+  "healthWeak": {
+    "message": "Zayıf"
+  },
+  "healthReused": {
+    "message": "Yeniden kullanılan"
+  },
+  "healthOld": {
+    "message": "Eski"
+  },
+  "healthReusedOn_one": {
+    "message": "$1 giriş bilgisinde yeniden kullanılmış"
+  },
+  "healthReusedOn_other": {
+    "message": "$1 giriş bilgisinde yeniden kullanılmış"
+  },
+  "healthAttention": {
+    "message": "Dikkat gerektiriyor"
+  },
+  "healthAllHealthy": {
+    "message": "Tüm şifreler sağlıklı görünüyor."
+  },
+  "healthEmpty": {
+    "message": "Şifreli girişler ekleyin, burada kontrol edilecekler."
+  },
+  "healthFixInWebApp": {
+    "message": "WeldSuite üzerinde düzelt"
+  },
+  "notificationsTitle": {
+    "message": "Bildirimler"
+  },
+  "notificationsUnread": {
+    "message": "Bildirimler, $1 okunmamış"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Tümünü okundu olarak işaretle"
+  },
+  "notificationsEmpty": {
+    "message": "Yeni bir şey yok."
+  },
+  "notificationsNew": {
+    "message": "Yeni"
+  },
+  "justNow": {
+    "message": "Az önce"
+  },
+  "backToLogins": {
+    "message": "Giriş bilgilerine dön"
+  },
+  "detailsTab": {
+    "message": "Ayrıntılar"
+  },
+  "historyTab": {
+    "message": "Geçmiş"
+  },
+  "openLogin": {
+    "message": "$1 öğesini aç"
+  },
+  "detailsUpdated": {
+    "message": "Son güncelleme"
+  },
+  "detailsPasswordChanged": {
+    "message": "Parola değiştirildi"
+  },
+  "showCode": {
+    "message": "Kodu göster"
+  },
+  "historyEmpty": {
+    "message": "Önceki sürüm yok."
+  },
+  "historyCurrent": {
+    "message": "güncel"
+  },
+  "historyCreated": {
+    "message": "Oluşturuldu"
+  },
+  "historyUpdated": {
+    "message": "Güncellendi"
+  },
+  "historyRestored": {
+    "message": "Geri yüklendi"
+  },
+  "historyDeleted": {
+    "message": "Silindi"
+  },
+  "historyVersion": {
+    "message": "Sürüm $1"
+  },
+  "workspaceCurrent": {
+    "message": "Çalışma alanı: $1"
+  },
+  "searchClear": {
+    "message": "Aramayı temizle"
+  },
+  "customFieldsHint": {
+    "message": "Bu giriş bilgisinin özel alanlarını görmek için parolayı gösterin."
+  },
+  "copyField": {
+    "message": "$1 alanını kopyala"
+  },
+  "fieldCopied": {
+    "message": "$1 kopyalandı."
+  },
+  "showField": {
+    "message": "$1 alanını göster"
+  },
+  "hideField": {
+    "message": "$1 alanını gizle"
+  },
+  "passkeyFrameTitle": {
+    "message": "WeldPass passkey"
+  },
+  "passkeyPickTitle": {
+    "message": "Sign in to $1 with a passkey"
+  },
+  "passkeyPickLabel": {
+    "message": "Passkeys for this site"
+  },
+  "passkeyNone": {
+    "message": "WeldPass has no passkey for this site any more."
+  },
+  "passkeyOtherDevice": {
+    "message": "Use another device or security key"
+  },
+  "passkeySaveTitle": {
+    "message": "Save a passkey for $1?"
+  },
+  "passkeySaveWhere": {
+    "message": "Save it to"
+  },
+  "passkeySaveAddTo": {
+    "message": "Add to $1"
+  },
+  "passkeySaveNewLogin": {
+    "message": "A new login"
+  },
+  "passkeySave": {
+    "message": "Save passkey"
+  },
+  "passkeyOwnServer": {
+    "message": "This passkey is for your WeldSuite sign-in. Keep another way to sign in too: WeldPass can only use it while you're signed in."
+  },
+  "passkeyExists": {
+    "message": "WeldPass already has a passkey for this account."
+  },
+  "passkeyExistsOk": {
+    "message": "Anladım"
+  },
+  "passkeyReverify": {
+    "message": "This site asks WeldPass to confirm it's you. Sign in to WeldSuite again to use the passkey."
+  },
+  "passkeyReverifyButton": {
+    "message": "Sizin olduğunuzu doğrulayın"
+  },
+  "passkeyReverifyFailed": {
+    "message": "Not confirmed. Try again."
+  },
+  "passkeyExpired": {
+    "message": "This request has ended. Try again on the site."
+  },
+  "passkeyNotAllowed": {
+    "message": "You can't save to that vault any more."
+  },
+  "menuPasskeyFor": {
+    "message": "Passkey for $1"
+  },
+  "settingsPasskeys": {
+    "message": "Passkeys"
+  },
+  "settingsPasskeysOffer": {
+    "message": "Offer WeldPass for passkeys"
+  },
+  "settingsPasskeysHelp": {
+    "message": "When a site asks for a passkey, WeldPass offers to sign in with one from your vaults or to save a new one. Off: only the browser's own passkeys."
+  }
+}

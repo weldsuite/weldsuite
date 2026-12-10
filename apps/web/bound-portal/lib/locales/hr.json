@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "Postavke e-pošte",
+    "unsubscribeTitle": "Odjava s pretplate · {workspace}",
+    "preferencesTitle": "Postavke e-pošte · {workspace}",
+    "confirmTitle": "Potvrdite svoju pretplatu"
+  },
+  "notFound": {
+    "title": "Stranica nije pronađena",
+    "body": "Ovdje nema ničega. Otvorite poveznicu iz e-poruke koju ste primili."
+  },
+  "invalid": {
+    "title": "Ova poveznica više ne radi",
+    "body": "Otvorite poveznicu iz novije e-poruke pošiljatelja."
+  },
+  "error": {
+    "title": "Nešto je pošlo po zlu",
+    "body": "Nismo mogli učitati ovu stranicu. Provjerite vezu i pokušajte ponovno.",
+    "retry": "Pokušaj ponovno"
+  },
+  "rateLimited": "Previše pokušaja. Pričekajte minutu i pokušajte ponovno.",
+  "unsubscribe": {
+    "title": "Odjava s pretplate",
+    "intro": "Primate e-poruke od {workspace} na adresu {email}.",
+    "topicIntro": "Ova je e-poruka poslana vama u sklopu teme: {topic}.",
+    "topicButton": "Odjavi se s teme: {topic}",
+    "allButton": "Odjavi se sa svega",
+    "reasonLegend": "Zašto se odjavljujete? (neobavezno)",
+    "reasons": {
+      "tooMany": "Primam previše e-poruka",
+      "notRelevant": "E-poruke nisu relevantne za mene",
+      "neverSignedUp": "Nikada se nisam prijavio/la za ove e-poruke",
+      "other": "Drugi razlog"
+    },
+    "detailsLabel": "Želite li još nešto dodati? (neobavezno)",
+    "working": "Odjavljivanje…",
+    "failed": "Nismo vas mogli odjaviti. Pokušajte ponovno.",
+    "doneTopicTitle": "Odjavljeni ste s teme: {topic}",
+    "doneTopicBody": "{workspace} više neće slati e-poruke o temi {topic} na adresu {email}. E-poruka koja je već na putu možda će ipak stići.",
+    "doneAllTitle": "Odjavljeni ste",
+    "doneAllBody": "{workspace} više neće slati marketinške e-poruke na adresu {email}. E-poruka koja je već na putu možda će ipak stići.",
+    "preferencesLink": "Upravljajte postavkama e-pošte"
+  },
+  "preferences": {
+    "title": "Postavke e-pošte",
+    "intro": "Odaberite koje e-poruke {workspace} šalje na adresu {email}.",
+    "legend": "Teme",
+    "empty": "Nema tema za odabir.",
+    "save": "Spremi postavke",
+    "saving": "Spremanje…",
+    "saved": "Vaše postavke su spremljene.",
+    "failed": "Nismo mogli spremiti vaše postavke. Pokušajte ponovno.",
+    "unsubscribeAll": "Odjavi se sa svega",
+    "unsubscribedAll": "Odjavljeni ste sa svega. Ponovno uključite temu i spremite za ponovno primanje."
+  },
+  "confirm": {
+    "working": "Potvrđivanje vaše pretplate…",
+    "noScript": "Odaberite gumb za potvrdu pretplate.",
+    "submit": "Potvrdi moju pretplatu",
+    "confirmedTitle": "Vaša pretplata je potvrđena",
+    "confirmedBody": "Hvala vam. Primat ćete e-poruke od {workspace} na ovu adresu.",
+    "confirmedGeneric": "Hvala vam. Primat ćete e-poruke za koje ste se prijavili.",
+    "topicsLabel": "Pretplaćeni ste na:",
+    "expiredTitle": "Ova poveznica je istekla",
+    "expiredBody": "Poveznice za potvrdu vrijede 7 dana. Prijavite se ponovno za novu poveznicu.",
+    "invalidTitle": "Ova poveznica ne radi",
+    "invalidBody": "Ova poveznica za potvrdu nije valjana. Provjerite jeste li otvorili cijelu poveznicu iz e-poruke.",
+    "failed": "Nismo mogli potvrditi vašu pretplatu. Pokušajte ponovno."
+  }
+}

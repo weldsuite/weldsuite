@@ -1,6 +1,5 @@
 import { createFileRoute, getRouteApi } from '@tanstack/react-router'
 import { MessageScreen } from '@/components/message-screen'
-import { dictionaries } from '@/lib/i18n'
 
 const root = getRouteApi('__root__')
 
@@ -10,6 +9,6 @@ export const Route = createFileRoute('/')({
 })
 
 function Home() {
-  const t = dictionaries[root.useLoaderData()]
+  const { t } = root.useLoaderData()
   return <MessageScreen title={t.home.title} body={t.home.body} />
 }

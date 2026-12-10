@@ -1,0 +1,180 @@
+{
+  "metaTitle": "Signera ett dokument",
+  "metaDescription": "Granska och signera dokumentet som har skickats till dig.",
+  "home": {
+    "title": "Signera ett dokument",
+    "body": "Öppna länken i e-postmeddelandet du fick för att granska och signera dokumentet."
+  },
+  "poweredBy": "Elektroniska underskrifter från WeldSign",
+  "language": "Språk",
+  "loading": "Läser in",
+  "opening": {
+    "title": "Öppnar ditt dokument"
+  },
+  "notFound": {
+    "title": "Den här länken fungerar inte",
+    "body": "Länken är inte giltig eller är inte längre aktiv. Be personen som skickade den till dig om en ny."
+  },
+  "error": {
+    "title": "Något gick fel",
+    "body": "Vi kunde inte läsa in ditt dokument. Kontrollera anslutningen och försök igen.",
+    "retry": "Försök igen",
+    "generic": "Något gick fel. Försök igen.",
+    "network": "Vi kunde inte nå servern. Kontrollera anslutningen och försök igen."
+  },
+  "code": {
+    "emailTitle": "Ange din kod",
+    "emailBody": "Vi har skickat en kod till {hint}. Ange den för att öppna dokumentet.",
+    "emailBodyNoHint": "Vi har skickat en kod till din e-postadress. Ange den för att öppna dokumentet.",
+    "accessTitle": "Ange åtkomstkoden",
+    "accessBody": "Avsändaren har delat en åtkomstkod med dig. Ange den för att öppna dokumentet.",
+    "label": "Kod",
+    "submit": "Fortsätt",
+    "verifying": "Transaktionskonto",
+    "resend": "Skicka en ny kod",
+    "resent": "Vi har skickat en ny kod till dig.",
+    "wrongCode": "Koden är inte korrekt.",
+    "wrongCodeAttemptsLeft": {
+      "one": "Koden är inte korrekt. Du har {count} försök kvar.",
+      "other": "Koden är inte korrekt. Du har {count} försök kvar."
+    },
+    "locked": "För många felaktiga försök. Be avsändaren att skicka en ny länk till dig.",
+    "tooManyResends": "Du begärde en kod för en stund sedan. Vänta en minut och försök igen."
+  },
+  "closed": {
+    "expired": {
+      "title": "Begäran har gått ut",
+      "body": "Tiden för att signera dokumentet har gått ut. Be avsändaren att skicka det igen."
+    },
+    "voided": {
+      "title": "Begäran har avbrutits",
+      "body": "Avsändaren har avbrutit begäran, så dokumentet kan inte längre signeras."
+    },
+    "declined": {
+      "title": "Begäran har avböjts",
+      "body": "En undertecknare avböjde att signera, så dokumentet kan inte längre signeras."
+    },
+    "youDeclined": {
+      "title": "Du avböjde att signera",
+      "body": "Vi har meddelat avsändaren. Du kan stänga den här sidan."
+    }
+  },
+  "consent": {
+    "title": "Innan du signerar",
+    "intro": "{sender} har bett dig att granska och signera ”{title}”.",
+    "introNoSender": "Du har ombetts att granska och signera ”{title}”.",
+    "disclosureTitle": "Elektroniska handlingar och underskrifter",
+    "disclosure": [
+      "Genom att välja ”Jag godkänner” samtycker du till att granska och signera dokumentet elektroniskt.",
+      "Din elektroniska underskrift är lika bindande som en handskriven underskrift.",
+      "Du kan ladda ned en kopia av det signerade dokumentet när alla har signerat.",
+      "Du kan när som helst be avsändaren om en papperskopia.",
+      "Du måste inte godkänna. Du kan i stället avböja att signera."
+    ],
+    "agree": "Jag godkänner",
+    "agreeing": "Sparar",
+    "decline": "Avböj att signera",
+    "review": "Granska dokumentet"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Avancerad elektronisk underskrift",
+      "qes": "Kvalificerad elektronisk underskrift"
+    },
+    "levelBody": {
+      "aes": "Det här dokumentet kräver en avancerad elektronisk underskrift. Den är knuten till dig ensam och visar om dokumentet ändras i efterhand.",
+      "qes": "Det här dokumentet kräver en kvalificerad elektronisk underskrift. Inom EU har den samma rättsverkan som en handskriven underskrift."
+    },
+    "confirmWith": "Du bekräftar din identitet hos {provider}. Ha ditt pass eller id-kort till hands: du kan behöva skanna det med telefonen.",
+    "confirmWithoutProvider": "Du bekräftar din identitet hos en leverantör av betrodda tjänster. Ha ditt pass eller id-kort till hands: du kan behöva skanna det med telefonen.",
+    "finish": "Fortsätt till {provider}",
+    "finishNoProvider": "Fortsätt till identitetskontroll",
+    "finishing": "Öppnar",
+    "unavailable": "Signering med certifikat är inte tillgänglig just nu. Försök igen senare eller kontakta avsändaren.",
+    "returnedFailed": "Signeringen med {provider} misslyckades. Du kan försöka igen eller avböja att signera.",
+    "returnedFailedNoProvider": "Signeringen misslyckades. Du kan försöka igen eller avböja att signera.",
+    "returnedCancelled": "Du avbröt innan du signerade. Du kan försöka igen eller avböja att signera.",
+    "signedWith": {
+      "aes": "Signerat med en avancerad elektronisk underskrift",
+      "qes": "Signerat med en kvalificerad elektronisk underskrift"
+    },
+    "evidence": "Ladda ned bevisrapport"
+  },
+  "sign": {
+    "from": "Från {sender}",
+    "page": "Sida {page} av {total}",
+    "pdfLoading": "Läser in dokument",
+    "pdfFailed": "Vi kunde inte visa dokumentet.",
+    "pdfRetry": "Försök igen",
+    "fieldsLeft": {
+      "one": "{count} obligatoriskt fält kvar",
+      "other": "{count} obligatoriska fält kvar"
+    },
+    "allDone": "Alla obligatoriska fält är ifyllda",
+    "next": "Nästa fält",
+    "start": "Starta",
+    "finish": "Klar",
+    "finishing": "Slutförs",
+    "menu": "Fler alternativ",
+    "decline": "Avböj att signera",
+    "finishFailed": "Vi kunde inte slutföra signeringen. Kontrollera fälten och försök igen.",
+    "finishPending": "Din underskrift är sparad, men vi kunde inte slutföra begäran än. Välj Slutför igen om en stund.",
+    "sessionExpired": "Din session har gått ut. Öppna länken igen om det fortsätter att hända.",
+    "signHere": "Signera här",
+    "initialHere": "Första",
+    "signatureField": "Underskriftsfält",
+    "initialsField": "Initialfält",
+    "changeSignature": "Ändra underskrift",
+    "changeInitials": "Ändra initialer",
+    "textField": "Textfält",
+    "checkboxField": "Kryssruta",
+    "autoField": "Fylls i automatiskt",
+    "required": "obligatoriskt"
+  },
+  "adopt": {
+    "signatureTitle": "Skapa din underskrift",
+    "initialsTitle": "Skapa dina initialer",
+    "description": "Den används för alla fält av den här typen i dokumentet.",
+    "tabDraw": "Rita",
+    "tabType": "Typ",
+    "tabUpload": "Ladda upp",
+    "drawLabel": "Rita här med fingret eller musen",
+    "drawArea": "Ritområde",
+    "clear": "Rensa",
+    "typeLabel": "Ditt namn",
+    "typeLabelInitials": "Dina initialer",
+    "typePreview": "Förhandsgranska",
+    "uploadChoose": "Välj en bild",
+    "uploadReplace": "Välj en annan bild",
+    "uploadHint": "Använd ett foto eller en skanning av din underskrift på vitt papper. PNG eller JPG.",
+    "uploadInvalid": "Filen är inte en bild som vi kan läsa.",
+    "uploadTooBig": "Bilden är för stor. Välj en som är mindre än 8 MB.",
+    "empty": "Lägg till din underskrift först.",
+    "emptyInitials": "Lägg till dina initialer först.",
+    "tooLarge": "Underskriften är för detaljerad. Rensa den och prova en enklare.",
+    "confirm": "Skapa och använd",
+    "cancel": "Avbryt",
+    "close": "Stäng"
+  },
+  "decline": {
+    "title": "Avböj att signera",
+    "body": "Avsändaren får veta att du har avböjt och varför. Det går inte att ångra.",
+    "reasonLabel": "Orsak",
+    "reasonPlaceholder": "Berätta för avsändaren varför du inte signerar",
+    "reasonRequired": "Ange en anledning.",
+    "submit": "Avböj",
+    "submitting": "Avböjer",
+    "cancel": "Gå tillbaka",
+    "failed": "Vi kunde inte skicka ditt svar. Försök igen."
+  },
+  "result": {
+    "signedTitle": "Du har signerat",
+    "signedBody": "Tack. Vi skickar det signerade dokumentet till dig via e-post när alla har signerat.",
+    "notYetTitle": "Det är inte din tur än",
+    "notYetBody": "Andra måste signera först. Vi skickar ett e-postmeddelande till dig när det är din tur.",
+    "completedTitle": "Alla har signerat",
+    "completedBody": "Dokumentet är klart. Ladda ned din signerade kopia nedan.",
+    "download": "Ladda ner signerad PDF",
+    "sentBy": "Skickat av {sender}"
+  }
+}

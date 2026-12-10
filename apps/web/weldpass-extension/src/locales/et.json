@@ -1,0 +1,716 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Täida ja salvesta oma meeskonna WeldPass sisselogimisandmed otse nendel väljadel, kus neid vajad."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "et-EE"
+  },
+  "loading": {
+    "message": "Laadimine…"
+  },
+  "retry": {
+    "message": "Proovi uuesti"
+  },
+  "cancel": {
+    "message": "Tühista"
+  },
+  "openWebApp": {
+    "message": "Ava WeldSuite"
+  },
+  "signedOutTitle": {
+    "message": "Logi sisse WeldPassi"
+  },
+  "signedOutBody": {
+    "message": "Logi sisse oma WeldSuite kontoga aadressil $1."
+  },
+  "noWorkspaceTitle": {
+    "message": "Tööruumi veel pole"
+  },
+  "noWorkspaceBody": {
+    "message": "Sinu kontol pole selles serveris veel tööruumi. Loo tööruum või liitu mõnega platvormil WeldSuite."
+  },
+  "authFailedTitle": {
+    "message": "Sisselogimist ei saa kontrollida"
+  },
+  "tabLogins": {
+    "message": "Sisselogimised"
+  },
+  "searchLabel": {
+    "message": "Otsi sisselogimisi"
+  },
+  "forHost": {
+    "message": "Saidile $1"
+  },
+  "allLogins": {
+    "message": "Kõik sisselogimised"
+  },
+  "searchResults": {
+    "message": "Tulemused"
+  },
+  "noMatches": {
+    "message": "Selle saidi jaoks pole salvestatud sisselogimisi."
+  },
+  "noResults": {
+    "message": "Otsingule ei vasta ükski sisselogimine."
+  },
+  "noItems": {
+    "message": "Sisselogimisi pole veel salvestatud."
+  },
+  "saveForSite": {
+    "message": "Salvesta sisselogimine selle saidi jaoks"
+  },
+  "fill": {
+    "message": "Täide"
+  },
+  "fillItem": {
+    "message": "Täida $1"
+  },
+  "copyUsername": {
+    "message": "Kopeeri kasutajanimi"
+  },
+  "copyPassword": {
+    "message": "Kopeeri parool"
+  },
+  "copyTotp": {
+    "message": "Kopeeri 2FA-kood"
+  },
+  "openSite": {
+    "message": "Ava sait"
+  },
+  "usernameCopied": {
+    "message": "Kasutajanimi kopeeritud."
+  },
+  "passwordCopied": {
+    "message": "Parool kopeeritud."
+  },
+  "totpCopied_one": {
+    "message": "2FA-kood kopeeritud. Kehtib veel $1 sekund."
+  },
+  "totpCopied_other": {
+    "message": "2FA-kood kopeeritud. Kehtib veel $1 sekundit."
+  },
+  "noPassword": {
+    "message": "Sellel sisselogimisel pole parooli."
+  },
+  "copyFailed": {
+    "message": "Lõikelauale kopeerimine ebaõnnestus."
+  },
+  "filledBoth": {
+    "message": "Kasutajanimi ja parool on täidetud."
+  },
+  "filledPassword": {
+    "message": "Parool on täidetud."
+  },
+  "filledUsername": {
+    "message": "Kasutajanimi on täidetud. Jätka parooli sammuga ja vajuta siis uuesti Täida."
+  },
+  "fillNoFields": {
+    "message": "Sellelt lehelt ei leitud sisselogimisvormi."
+  },
+  "fillInsecure": {
+    "message": "Sinu turvalisuse huvides täidab WeldPass välju ainult https-lehtedel."
+  },
+  "fillUnsupported": {
+    "message": "WeldPass ei saa sellel lehel välju täita."
+  },
+  "fillNoPage": {
+    "message": "Pole lehte, mida täita. Ava sait ja proovi uuesti."
+  },
+  "fillHostMismatch": {
+    "message": "See sisselogimine kuulub teisele saidile."
+  },
+  "fillPageChanged": {
+    "message": "Leht muutus täitmise ajal. Midagi ei täidetud."
+  },
+  "fillFailed": {
+    "message": "Lehega ei saanud ühendust. Laadi leht uuesti ja proovi siis uuesti."
+  },
+  "fieldTitle": {
+    "message": "Pealkiri"
+  },
+  "fieldUrl": {
+    "message": "Veebisait"
+  },
+  "fieldUsername": {
+    "message": "Kasutajanimi"
+  },
+  "fieldPassword": {
+    "message": "Parool"
+  },
+  "fieldVault": {
+    "message": "Hoidla"
+  },
+  "personalVault": {
+    "message": "Isiklik"
+  },
+  "showPassword": {
+    "message": "Näita parooli"
+  },
+  "hidePassword": {
+    "message": "Peida parool"
+  },
+  "save": {
+    "message": "Salvesta sisselogimine"
+  },
+  "saving": {
+    "message": "Salvestamine…"
+  },
+  "saved": {
+    "message": "Sisselogimine salvestatud."
+  },
+  "noWritableVault": {
+    "message": "Sul pole hoidlat, kuhu saaksid sisselogimisi lisada."
+  },
+  "validationFailed": {
+    "message": "Kontrolli välju ja proovi uuesti."
+  },
+  "genPassword": {
+    "message": "Loodud parool"
+  },
+  "genLength": {
+    "message": "Pikkus"
+  },
+  "genUppercase": {
+    "message": "Suurtähed"
+  },
+  "genDigits": {
+    "message": "Numbrikohti"
+  },
+  "genSymbols": {
+    "message": "Sümbolid"
+  },
+  "genRegenerate": {
+    "message": "Uus parool"
+  },
+  "genCopy": {
+    "message": "Kopeeri"
+  },
+  "genFill": {
+    "message": "Täida lehele"
+  },
+  "genFilled_one": {
+    "message": "Täideti $1 parooliväli."
+  },
+  "genFilled_other": {
+    "message": "Täideti $1 paroolivälja."
+  },
+  "genNoFields": {
+    "message": "Sellelt lehelt ei leitud uue parooli välja."
+  },
+  "strengthLabel": {
+    "message": "Tugevus"
+  },
+  "strengthWeak": {
+    "message": "Nõrk"
+  },
+  "strengthFair": {
+    "message": "Rahuldav"
+  },
+  "strengthStrong": {
+    "message": "Tugev"
+  },
+  "errorSession": {
+    "message": "Sinu seanss on aegunud. Logi uuesti sisse."
+  },
+  "errorForbidden": {
+    "message": "Sul pole selles tööruumis juurdepääsu paroolihaldurile."
+  },
+  "errorNotFound": {
+    "message": "Seda sisselogimist pole enam olemas."
+  },
+  "errorNetwork": {
+    "message": "Platvormiga WeldSuite ei saa ühendust. Kontrolli ühendust."
+  },
+  "errorGeneric": {
+    "message": "Midagi läks valesti. Proovi uuesti."
+  },
+  "close": {
+    "message": "Sulge"
+  },
+  "moreTabs": {
+    "message": "Veel vahekaarte"
+  },
+  "moreTabsCount": {
+    "message": "+{count} veel"
+  },
+  "errorServer": {
+    "message": "WeldPass ei saa ühendust oma taustateenusega. Sulge see ja proovi uuesti."
+  },
+  "inlineOpen": {
+    "message": "Ava WeldPass"
+  },
+  "inlineMenuTitle": {
+    "message": "WeldPass sisselogimised"
+  },
+  "loadingWorkspaces": {
+    "message": "Tööruumide laadimine…"
+  },
+  "menuExpired": {
+    "message": "See menüü on suletud. Klõpsa uuesti väljal."
+  },
+  "menuFrameOrigin": {
+    "message": "Täidab raami $1, mis asub sellel lehel."
+  },
+  "menuListLabel": {
+    "message": "Selle saidi salvestatud sisselogimised"
+  },
+  "menuNoTotp": {
+    "message": "Selle saidi jaoks pole salvestatud 2FA-koode."
+  },
+  "menuTotpFor": {
+    "message": "2FA-kood: $1"
+  },
+  "menuUnsupported": {
+    "message": "See brauser ei saa kinnitada, et menüü on nähtav, seega WeldPass sellest välju ei täida. Kasuta selle asemel tööriistariba nuppu."
+  },
+  "menuUseGenerated": {
+    "message": "Kasuta seda parooli"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Vali tööruum"
+  },
+  "promptExpired": {
+    "message": "See sisselogimine ei oota enam salvestamist."
+  },
+  "promptNever": {
+    "message": "Mitte kunagi selle saidi puhul"
+  },
+  "promptNoUsername": {
+    "message": "Kasutajanimi puudub"
+  },
+  "promptNotNow": {
+    "message": "Mitte praegu"
+  },
+  "promptSaveTitle": {
+    "message": "Kas salvestada sisselogimine saidile $1?"
+  },
+  "promptTitle": {
+    "message": "Salvesta sisselogimine (WeldPass)"
+  },
+  "promptUpdate": {
+    "message": "Uuenda"
+  },
+  "promptUpdateTitle": {
+    "message": "Kas uuendada kirje $1 parooli?"
+  },
+  "serverAddressEmpty": {
+    "message": "Sisesta oma serveri aadress."
+  },
+  "serverAddressInsecure": {
+    "message": "Kasuta https-aadressi. Lihtne http töötab ainult aadressil localhost."
+  },
+  "serverAddressInvalid": {
+    "message": "See pole serveri aadress."
+  },
+  "serverChange": {
+    "message": "Kasuta teist serverit"
+  },
+  "serverGrant": {
+    "message": "Luba juurdepääs"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "See server ei toeta veel WeldPass laienduse kaudu sisselogimist. Palu serveri administraatoril määrata OIDC_EXTENSION_CLIENT_ID."
+  },
+  "serverNoPermission": {
+    "message": "WeldPass vajab sinu luba, et pääseda ligi sellele serverile ja selle sisselogimislehele."
+  },
+  "serverNoWeldPass": {
+    "message": "See server ei paku WeldPass teenust."
+  },
+  "serverNotWeldSuite": {
+    "message": "See aadress pole WeldSuite server või kasutab see versiooni, mida WeldPass ei saa kasutada."
+  },
+  "serverUnreachable": {
+    "message": "Serveriga ei saa ühendust. Kontrolli ühendust ja proovi uuesti."
+  },
+  "settingsAccount": {
+    "message": "Sinu konto"
+  },
+  "settingsAddSite": {
+    "message": "Lisa sait"
+  },
+  "settingsInline": {
+    "message": "Menüüd sisselogimisväljadel"
+  },
+  "settingsInlineMenus": {
+    "message": "Näita WeldPass ikooni sisselogimisväljadel"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "Sisselogimis-, registreerimis- ja 2FA-väljade ikoon avab saidi salvestatud sisselogimised. Mitte kunagi siin loetletud saitidel."
+  },
+  "settingsManageAccount": {
+    "message": "Halda oma kontot"
+  },
+  "settingsNoSites": {
+    "message": "Välistatud saite pole."
+  },
+  "settingsRemoveSite": {
+    "message": "Eemalda $1"
+  },
+  "settingsSave": {
+    "message": "Salvestamise pakkumised"
+  },
+  "settingsSavePrompts": {
+    "message": "Paku sisselogimiste salvestamist ja uuendamist"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "Kui logid kuhugi sisse, küsib WeldPass, kas sisselogimine salvestada. Siin on loetletud saidid, mille puhul valisid Mitte kunagi."
+  },
+  "settingsServer": {
+    "message": "WeldSuite server"
+  },
+  "settingsServerBack": {
+    "message": "Kasuta uuesti WeldSuite EU serverit"
+  },
+  "settingsServerConnect": {
+    "message": "Ühenda"
+  },
+  "settingsServerCurrent": {
+    "message": "WeldPass kasutab serverit $1."
+  },
+  "settingsServerDefault": {
+    "message": "(vaikimisi)"
+  },
+  "settingsServerHelp": {
+    "message": "Isehostitud WeldSuite jaoks. WeldPass küsib luba sellega ühenduse loomiseks, seejärel logid sinna sisse."
+  },
+  "settingsServerIssuer": {
+    "message": "See server logib sind sisse aadressil $1. Luba WeldPass laiendusel ka sellega ühendust luua."
+  },
+  "settingsServerOwn": {
+    "message": "Kasuta oma serverit"
+  },
+  "settingsSignedInAs": {
+    "message": "Sisse logitud kasutajana $1 serveris $2."
+  },
+  "settingsTitle": {
+    "message": "Seaded"
+  },
+  "settingsWorkspace": {
+    "message": "Tööruum: $1"
+  },
+  "signIn": {
+    "message": "Logi sisse"
+  },
+  "signInFailed": {
+    "message": "Sisselogimine ebaõnnestus. Proovi uuesti."
+  },
+  "signInUnreachable": {
+    "message": "Sisselogimislehte ei õnnestunud avada. Kontrolli ühendust ja proovi uuesti."
+  },
+  "signOut": {
+    "message": "Logi välja"
+  },
+  "signingIn": {
+    "message": "Sisselogimine…"
+  },
+  "workspaceLabel": {
+    "message": "Tööruum"
+  },
+  "sortButton": {
+    "message": "Sorteeri"
+  },
+  "sortClear": {
+    "message": "Tühista sortimine"
+  },
+  "filterButton": {
+    "message": "Filtreeri"
+  },
+  "filterVault": {
+    "message": "Hoidla"
+  },
+  "filterTotp": {
+    "message": "2FA kood"
+  },
+  "noFilterMatches": {
+    "message": "Nendele filtritele ei vasta ükski sisselogimine."
+  },
+  "sortFieldName": {
+    "message": "Nimi"
+  },
+  "sortFieldUpdated": {
+    "message": "Viimati uuendatud"
+  },
+  "sortAscending": {
+    "message": "Kasvav"
+  },
+  "sortDescending": {
+    "message": "Kahanev"
+  },
+  "filterIs": {
+    "message": "on"
+  },
+  "filterIsNot": {
+    "message": "ei ole"
+  },
+  "filterSelectCondition": {
+    "message": "Vali tingimus"
+  },
+  "filterYes": {
+    "message": "Jah"
+  },
+  "filterNo": {
+    "message": "Ei"
+  },
+  "filterRemove": {
+    "message": "Eemalda filter"
+  },
+  "filterContains": {
+    "message": "sisaldab"
+  },
+  "filterNotContains": {
+    "message": "ei sisalda"
+  },
+  "filterEquals": {
+    "message": "on võrdne"
+  },
+  "filterGreaterThan": {
+    "message": "suurem kui"
+  },
+  "filterLessThan": {
+    "message": "väiksem kui"
+  },
+  "filterBefore": {
+    "message": "ees"
+  },
+  "filterAfter": {
+    "message": "pärast"
+  },
+  "filterTypeField": {
+    "message": "Sisesta {field}"
+  },
+  "filterSelectField": {
+    "message": "Vali {field}"
+  },
+  "filterSelectValue": {
+    "message": "Vali väärtus"
+  },
+  "filterEnterValue": {
+    "message": "Sisesta väärtus"
+  },
+  "filterApply": {
+    "message": "Rakenda"
+  },
+  "filterNoOptions": {
+    "message": "Valikuid pole saadaval"
+  },
+  "filterSearch": {
+    "message": "Otsi..."
+  },
+  "filterNoResults": {
+    "message": "Tulemusi pole"
+  },
+  "toolsTitle": {
+    "message": "Tööriistad"
+  },
+  "toolsBack": {
+    "message": "Tagasi tööriistade juurde"
+  },
+  "toolGenerator": {
+    "message": "Parooligeneraator"
+  },
+  "toolGeneratorBody": {
+    "message": "Loo tugev parool ja täida see."
+  },
+  "toolHealth": {
+    "message": "Paroolide seisukord"
+  },
+  "toolHealthBody": {
+    "message": "Nõrgad, korduvalt kasutatud ja vanad paroolid sinu hoidlates."
+  },
+  "toolBreach": {
+    "message": "Andmelekete skanner"
+  },
+  "toolBreachBody": {
+    "message": "Vaata, kas sinu sisselogimised on sattunud andmelekkesse."
+  },
+  "comingSoon": {
+    "message": "Tuleb peagi"
+  },
+  "healthChecked": {
+    "message": "Kontrollitud"
+  },
+  "healthHealthy": {
+    "message": "Terve"
+  },
+  "healthWeak": {
+    "message": "Nõrk"
+  },
+  "healthReused": {
+    "message": "Korduvkasutatud"
+  },
+  "healthOld": {
+    "message": "Vana"
+  },
+  "healthReusedOn_one": {
+    "message": "Kasutatud uuesti $1 sisselogimisel"
+  },
+  "healthReusedOn_other": {
+    "message": "Kasutatud uuesti $1 sisselogimisel"
+  },
+  "healthAttention": {
+    "message": "Vajab tähelepanu"
+  },
+  "healthAllHealthy": {
+    "message": "Kõik paroolid näevad terved välja."
+  },
+  "healthEmpty": {
+    "message": "Lisa sisselogimisi koos parooliga ja neid kontrollitakse siin."
+  },
+  "healthFixInWebApp": {
+    "message": "Paranda platvormil WeldSuite"
+  },
+  "notificationsTitle": {
+    "message": "Teavitused"
+  },
+  "notificationsUnread": {
+    "message": "Teavitused, $1 lugemata"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Märgi kõik loetuks"
+  },
+  "notificationsEmpty": {
+    "message": "Kõik on loetud."
+  },
+  "notificationsNew": {
+    "message": "Uus"
+  },
+  "justNow": {
+    "message": "Just nüüd"
+  },
+  "backToLogins": {
+    "message": "Tagasi sisselogimiste juurde"
+  },
+  "detailsTab": {
+    "message": "Üksikasjad"
+  },
+  "historyTab": {
+    "message": "Ajalugu"
+  },
+  "openLogin": {
+    "message": "Ava $1"
+  },
+  "detailsUpdated": {
+    "message": "Viimati uuendatud"
+  },
+  "detailsPasswordChanged": {
+    "message": "Parool muudetud"
+  },
+  "showCode": {
+    "message": "Näita koodi"
+  },
+  "historyEmpty": {
+    "message": "Varasemaid versioone pole."
+  },
+  "historyCurrent": {
+    "message": "praegune"
+  },
+  "historyCreated": {
+    "message": "Loodud"
+  },
+  "historyUpdated": {
+    "message": "Uuendatud"
+  },
+  "historyRestored": {
+    "message": "Taastatud"
+  },
+  "historyDeleted": {
+    "message": "Kustutatud"
+  },
+  "historyVersion": {
+    "message": "Versioon $1"
+  },
+  "workspaceCurrent": {
+    "message": "Tööruum: $1"
+  },
+  "searchClear": {
+    "message": "Tühjenda otsing"
+  },
+  "customFieldsHint": {
+    "message": "Selle sisselogimise kohandatud väljade nägemiseks näita parooli."
+  },
+  "copyField": {
+    "message": "Kopeeri $1"
+  },
+  "fieldCopied": {
+    "message": "$1 kopeeritud."
+  },
+  "showField": {
+    "message": "Näita $1"
+  },
+  "hideField": {
+    "message": "Peida $1"
+  },
+  "passkeyFrameTitle": {
+    "message": "WeldPass passkey"
+  },
+  "passkeyPickTitle": {
+    "message": "Sign in to $1 with a passkey"
+  },
+  "passkeyPickLabel": {
+    "message": "Passkeys for this site"
+  },
+  "passkeyNone": {
+    "message": "WeldPass has no passkey for this site any more."
+  },
+  "passkeyOtherDevice": {
+    "message": "Use another device or security key"
+  },
+  "passkeySaveTitle": {
+    "message": "Save a passkey for $1?"
+  },
+  "passkeySaveWhere": {
+    "message": "Save it to"
+  },
+  "passkeySaveAddTo": {
+    "message": "Add to $1"
+  },
+  "passkeySaveNewLogin": {
+    "message": "A new login"
+  },
+  "passkeySave": {
+    "message": "Save passkey"
+  },
+  "passkeyOwnServer": {
+    "message": "This passkey is for your WeldSuite sign-in. Keep another way to sign in too: WeldPass can only use it while you're signed in."
+  },
+  "passkeyExists": {
+    "message": "WeldPass already has a passkey for this account."
+  },
+  "passkeyExistsOk": {
+    "message": "Selge"
+  },
+  "passkeyReverify": {
+    "message": "This site asks WeldPass to confirm it's you. Sign in to WeldSuite again to use the passkey."
+  },
+  "passkeyReverifyButton": {
+    "message": "Kinnita, et see oled sina"
+  },
+  "passkeyReverifyFailed": {
+    "message": "Not confirmed. Try again."
+  },
+  "passkeyExpired": {
+    "message": "This request has ended. Try again on the site."
+  },
+  "passkeyNotAllowed": {
+    "message": "You can't save to that vault any more."
+  },
+  "menuPasskeyFor": {
+    "message": "Passkey for $1"
+  },
+  "settingsPasskeys": {
+    "message": "Passkeys"
+  },
+  "settingsPasskeysOffer": {
+    "message": "Offer WeldPass for passkeys"
+  },
+  "settingsPasskeysHelp": {
+    "message": "When a site asks for a passkey, WeldPass offers to sign in with one from your vaults or to save a new one. Off: only the browser's own passkeys."
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "defaultTitle": "Veidlapa",
+    "landingTitle": "WeldForms",
+    "landingDescription": "Veidlapas un aptaujas, kas izveidotas ar WeldForms."
+  },
+  "landing": {
+    "title": "WeldForms",
+    "body": "Atveriet veidlapas saiti, lai uz to atbildētu."
+  },
+  "notFound": {
+    "title": "Veidlapa nav atrasta",
+    "body": "Šī saite neved uz veidlapu. Pārbaudiet adresi vai pajautājiet personai, kas to nosūtīja."
+  },
+  "states": {
+    "closed": {
+      "title": "Šī veidlapa ir slēgta",
+      "body": "Tā pašlaik nepieņem atbildes."
+    },
+    "not_open_yet": {
+      "title": "Šī veidlapa vēl nav atvērta",
+      "body": "Tā sāks pieņemt atbildes vēlāk. Mēģiniet tad vēlreiz."
+    },
+    "past_close_date": {
+      "title": "Šī veidlapa ir slēgta",
+      "body": "Slēgšanas datums ir pagājis, tāpēc tā vairs nepieņem atbildes."
+    },
+    "limit_reached": {
+      "title": "Šī veidlapa ir pilna",
+      "body": "Tā ir sasniegusi maksimālo atbilžu skaitu."
+    },
+    "over_quota": {
+      "title": "Šī veidlapa pašlaik nevar pieņemt atbildes",
+      "body": "Lūdzu, sazinieties ar personu, kas jums nosūtīja saiti."
+    },
+    "suspended": {
+      "title": "Šī veidlapa nav pieejama",
+      "body": "Tā tika atslēgta pēc ziņojuma."
+    },
+    "held": {
+      "title": "Šī veidlapa vēl nav pieejama",
+      "body": "Tā tiek pārskatīta un atgriezīsies, ja pārbaudi izturēs."
+    },
+    "unpublished": {
+      "title": "Šī veidlapa nav pieejama",
+      "body": "Tā vēl nav publicēta."
+    }
+  },
+  "members": {
+    "title": "Atbildēt var tikai darbvietas dalībnieki",
+    "body": "Pierakstieties WeldSuite, lai atvērtu šo veidlapu.",
+    "button": "Atvērt WeldSuite"
+  },
+  "completed": {
+    "title": "Jūs jau esat atbildējis",
+    "body": "Šī veidlapa pieņem vienu atbildi no personas. Paldies par jūsējo."
+  },
+  "invitation": {
+    "revokedTitle": "Šis uzaicinājums vairs nav derīgs",
+    "revokedBody": "Persona, kas to nosūtīja, to atsauca. Palūdziet jaunu saiti.",
+    "invalidTitle": "Šī uzaicinājuma saite nedarbojas",
+    "invalidBody": "Pārbaudiet, vai nokopējāt visu saiti, vai pajautājiet personai, kas to nosūtīja."
+  },
+  "loading": "Veidlapa tiek atvērta",
+  "error": {
+    "title": "Kaut kas nogāja greizi",
+    "body": "Veidlapu nevarēja atvērt. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
+    "retry": "Mēģināt vēlreiz"
+  },
+  "submit": {
+    "rejected": "Jūsu atbildes netika pieņemtas. Uzgaidiet dažas sekundes un nosūtiet tās vēlreiz.",
+    "rateLimited": "Pašlaik tiek sūtīts pārāk daudz atbilžu. Uzgaidiet minūti un mēģiniet vēlreiz.",
+    "alreadySubmitted": "Šīs atbildes jau tika nosūtītas.",
+    "failed": "Jūsu atbildes nevarēja nosūtīt. Lūdzu, mēģiniet vēlreiz."
+  },
+  "verify": {
+    "emailTitle": "Apstipriniet savu e-pasta adresi",
+    "emailBody": "Šī veidlapa pieprasa apstiprinātu e-pasta adresi. Mēs nosūtīsim jums 6 ciparu kodu.",
+    "emailLabel": "E-pasta adrese",
+    "emailPlaceholder": "name@example.com",
+    "sendCode": "Nosūtīt kodu",
+    "sending": "Notiek sūtīšana",
+    "codeTitle": "Ievadiet savu kodu",
+    "codeBody": "Mēs nosūtījām 6 ciparu kodu uz {email}. Tas ir derīgs 10 minūtes.",
+    "codeLabel": "6 ciparu kods",
+    "verify": "Turpināt",
+    "verifying": "Norēķinu konts",
+    "wrongCode": "Šis kods nav pareizs. Atlikuši mēģinājumi: {attemptsLeft}.",
+    "locked": "Pārāk daudz nepareizu kodu. Mēģiniet vēlreiz pēc 15 minūtēm.",
+    "rateLimited": "Pārāk daudz pieprasījumu. Uzgaidiet brīdi un mēģiniet vēlreiz.",
+    "resend": "Nosūtīt jaunu kodu",
+    "changeEmail": "Izmantot citu adresi",
+    "sent": "Jauns kods ir ceļā.",
+    "botFailed": "Pārbaude, ka esat cilvēks, neizdevās. Pārlādējiet lapu un mēģiniet vēlreiz.",
+    "generic": "Tas neizdevās. Lūdzu, mēģiniet vēlreiz."
+  },
+  "botCheck": {
+    "checking": "Notiek pārbaude, vai esat cilvēks",
+    "unavailable": "Pārbaudi, ka esat cilvēks, nevarēja ielādēt. Izslēdziet satura bloķētājus šai lapai un pārlādējiet."
+  },
+  "footer": {
+    "badge": "Izveidots ar WeldForms",
+    "passwords": "Nekad neiesniedziet paroles, izmantojot WeldForms.",
+    "report": "Ziņot par ļaunprātīgu izmantošanu"
+  },
+  "report": {
+    "title": "Ziņot par šo veidlapu",
+    "body": "Pastāstiet, kas ar to nav kārtībā. Mūsu komanda izskata katru ziņojumu.",
+    "reasonLabel": "Kas nav kārtībā?",
+    "reasons": {
+      "phishing": "Tā pieprasa paroles vai mēģina nozagt informāciju",
+      "spam": "Tas ir surogātpasts",
+      "illegal": "Tas ir nelikumīgs vai kaitīgs",
+      "other": "Kaut kas cits"
+    },
+    "detailsLabel": "Detaļas (neobligāti)",
+    "detailsPlaceholder": "Ko jūs redzējāt?",
+    "emailLabel": "Jūsu e-pasts (neobligāti)",
+    "emailPlaceholder": "Lai varētu ar jums sazināties",
+    "cancel": "Atcelt",
+    "submit": "Sūtīt ziņojumu",
+    "submitting": "Notiek sūtīšana",
+    "thanksTitle": "Paldies",
+    "thanksBody": "Mēs saņēmām jūsu ziņojumu.",
+    "failed": "Ziņojumu nevarēja nosūtīt. Lūdzu, mēģiniet vēlreiz.",
+    "close": "Aizvērt"
+  },
+  "renderer": {
+    "next": "Tālāk",
+    "ok": "Labi",
+    "submit": "Iesniegt",
+    "back": "Atpakaļ",
+    "start": "Sākt",
+    "shiftEnterHint": "Shift + Enter, lai sāktu jaunu rindu",
+    "typeAnswer": "Rakstiet savu atbildi šeit...",
+    "other": "Cits",
+    "otherPlaceholder": "Ierakstiet savu atbildi",
+    "chooseUpTo": "Izvēlieties ne vairāk kā {max}",
+    "chooseAtLeast": "Izvēlieties vismaz {min}",
+    "chooseBetween": "Izvēlieties no {min} līdz {max}",
+    "chooseAny": "Izvēlieties, cik vēlaties",
+    "yes": "Jā",
+    "no": "Nē",
+    "accept": "Piekrītu",
+    "decline": "Nepiekrītu",
+    "select": "Atlasiet opciju",
+    "search": "Meklēt",
+    "noResults": "Nav rezultātu",
+    "dropFiles": "Nometiet failus šeit",
+    "browse": "Izvēlēties failu",
+    "removeFile": "Noņemt {name}",
+    "uploading": "Notiek augšupielāde",
+    "uploadFailed": "Augšupielāde neizdevās. Mēģiniet vēlreiz.",
+    "fileTooLarge": "Šis fails ir lielāks par {max} MB.",
+    "fileTypeNotAllowed": "Šāda veida fails nav atļauts.",
+    "signatureHint": "Parakstieties lodziņā",
+    "signatureClear": "Notīrīt",
+    "signatureSaving": "Notiek paraksta saglabāšana",
+    "signatureSaved": "Paraksts saglabāts",
+    "rankingHint": "Velciet opcijas vai izmantojiet bultiņas, lai tās sakārtotu",
+    "rankingKeep": "Saglabāt šo secību",
+    "moveUp": "Pārvietot {item} uz augšu",
+    "moveDown": "Pārvietot {item} uz leju",
+    "ratingOption": "{value} no {max}",
+    "progressLabel": "Progress",
+    "progressPercent": "Pabeigts {percent}%",
+    "progressProportion": "{current} no {total}",
+    "pageOf": "{current}. lapa no {total}",
+    "day": "Diena",
+    "month": "Mēnesis",
+    "year": "Gads",
+    "firstName": "Vārds",
+    "lastName": "Uzvārds",
+    "email": "E-pasts",
+    "phone": "Tālrunis",
+    "company": "Uzņēmums",
+    "line1": "Adrese",
+    "line2": "Adreses 2. rinda",
+    "city": "Pilsēta",
+    "state": "Štats vai province",
+    "postalCode": "Pasta indekss",
+    "country": "Valsts",
+    "required": "obligāts",
+    "optional": "neobligāts",
+    "submitting": "Notiek iesniegšana",
+    "submitFailed": "Jūsu atbildes nevarēja nosūtīt. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
+    "fixErrors": "Dažām atbildēm nepieciešama jūsu uzmanība.",
+    "yourScore": "Jūsu rezultāts: {score}",
+    "quizHeading": "Jūsu atbildes",
+    "quizCorrect": "Pareizi",
+    "quizIncorrect": "Nepareizi",
+    "yourAnswer": "Jūsu atbilde",
+    "correctAnswer": "Pareizā atbilde",
+    "noAnswer": "Nav atbildes",
+    "redirecting": "Notiek pārvirzīšana...",
+    "previewRedirect": "Respondenti tiek pārvirzīti uz {url}",
+    "video": "Video",
+    "errors": {
+      "required": "Šim jautājumam nepieciešama atbilde",
+      "invalid": "Šī atbilde nav derīga",
+      "invalid_email": "Ievadiet derīgu e-pasta adresi",
+      "invalid_url": "Ievadiet derīgu tīmekļa adresi",
+      "invalid_phone": "Ievadiet derīgu tālruņa numuru",
+      "invalid_date": "Ievadiet derīgu datumu",
+      "date_too_early": "Datums nedrīkst būt pirms {min}",
+      "date_too_late": "Datums nedrīkst būt pēc {max}",
+      "too_long": "Izmantojiet ne vairāk kā {max} rakstzīmes",
+      "too_small": "Skaitlim jābūt vismaz {min}",
+      "too_large": "Skaitlis nedrīkst pārsniegt {max}",
+      "not_integer": "Izmantojiet veselu skaitli",
+      "too_many_decimals": "Izmantojiet ne vairāk kā {decimals} zīmes aiz komata",
+      "invalid_choice": "Izvēlieties vienu no opcijām",
+      "too_few_choices": "Izvēlieties vismaz {min}",
+      "too_many_choices": "Izvēlieties ne vairāk kā {max}",
+      "must_accept": "Lai turpinātu, jums jāpiekrīt",
+      "too_many_files": "Varat pievienot ne vairāk kā {max} failus"
+    }
+  }
+}

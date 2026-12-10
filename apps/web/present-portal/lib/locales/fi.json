@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Esitys"
+  },
+  "join": {
+    "title": "Liity esitykseen",
+    "body": "Kirjoita koodi, jonka näet esittäjän näytöllä.",
+    "codeLabel": "Numero",
+    "submit": "Liity",
+    "submitting": "Liitytään…",
+    "invalidCode": "Koodi ei kelpaa. Tarkista koodi näytöltä.",
+    "notFound": "Tällä koodilla ei ole käynnissä esitystä. Tarkista koodi tai kysy esittäjältä.",
+    "failed": "Esitykseen liittyminen epäonnistui. Yritä uudelleen.",
+    "tooManyAttempts": "Liian monta yritystä. Odota hetki ja yritä uudelleen."
+  },
+  "notFound": {
+    "title": "Sivua ei löytynyt",
+    "body": "Tämä linkki ei johda esitykseen. Tarkista osoite tai kysy linkin lähettäneeltä."
+  },
+  "error": {
+    "title": "Jokin meni pieleen",
+    "body": "Sivua ei voitu ladata. Yritä hetken kuluttua uudelleen.",
+    "retry": "Yritä uudelleen"
+  },
+  "live": {
+    "loading": "Ladataan esitystä…",
+    "loadFailed": "Esitystä ei voitu ladata.",
+    "retry": "Yritä uudelleen",
+    "connecting": "Yhdistetään…",
+    "reconnecting": "Yhteys katkesi. Yritetään yhdistää uudelleen…",
+    "ended": {
+      "title": "Tämä esitys on päättynyt",
+      "body": "Kiitos katsomisesta.",
+      "joinAnother": "Liity toiseen esitykseen"
+    },
+    "waiting": "Odotetaan, että esittäjä aloittaa.",
+    "slideLabel": "Dia {number} / {total}",
+    "slideChanged": "Dia {number} / {total}: {title}",
+    "untitledSlide": "Nimetön dia",
+    "textHeading": "Tämän dian teksti",
+    "followingHint": "Seuraat esittäjää."
+  },
+  "poll": {
+    "heading": "Kysely",
+    "waiting": "Esittäjä ei ole vielä avannut tätä kyselyä.",
+    "closed": "Tämä kysely on suljettu.",
+    "opened": "Kysely on avoinna: {question}",
+    "closedAnnouncement": "Kysely on suljettu.",
+    "resultsAnnouncement": "Tulokset näytetään.",
+    "singleHint": "Valitse yksi vaihtoehto.",
+    "multipleHint": "Valitse enintään {max} vaihtoehtoa.",
+    "multipleHintAny": "Valitse yksi tai useampi vaihtoehto.",
+    "maxReached": "Voit valita enintään {max} vaihtoehtoa.",
+    "ratingHint": "Valitse pistemäärä.",
+    "ratingScale": "Pisteet {min}–{max}",
+    "rankingHint": "Laita vaihtoehdot järjestykseen, paras ensin. Vedä vaihtoehtoa, käytä sen painikkeita tai paina Alt-näppäintä ja nuolinäppäimiä.",
+    "nameLabel": "Nimesi (valinnainen)",
+    "nameHint": "Ilman nimeä vastauksesi on anonyymi.",
+    "submit": "Lähetä vastaus",
+    "update": "Muuta vastausta",
+    "sending": "Lähetetään…",
+    "sent": "Vastauksesi on lähetetty. Voit muuttaa sitä, kun kysely on avoinna.",
+    "updated": "Vastauksesi on muutettu.",
+    "chooseFirst": "Valitse ensin vastaus.",
+    "error": "Vastaustasi ei voitu lähettää. Yritä uudelleen.",
+    "notOpen": "Tämä kysely ei ole enää avoinna.",
+    "rateLimited": "Liian monta vastausta. Odota hetki ja yritä uudelleen.",
+    "moveUp": "Siirrä {option} ylöspäin",
+    "moveDown": "Siirrä {option} alaspäin",
+    "dragHandle": "Järjestä uudelleen vetämällä: {option}",
+    "moved": "{option} on nyt numero {position} / {total}",
+    "results": "Tulokset",
+    "responses": "{count} vastausta",
+    "oneResponse": "1 vastaus",
+    "average": "Keskimääräinen pistemäärä: {value}",
+    "points": "{count} pistettä",
+    "votes": "{count} ääntä",
+    "noResultsYet": "Ei vielä vastauksia."
+  },
+  "published": {
+    "passwordTitle": "Tämä esitys on suojattu",
+    "passwordBody": "Kirjoita saamasi salasana avataksesi esityksen {title}.",
+    "passwordLabel": "Salasana",
+    "unlock": "Avaa esitys",
+    "unlocking": "Avataan…",
+    "wrongPassword": "Salasana ei ole oikein.",
+    "unlockFailed": "Salasanaa ei voitu tarkistaa. Yritä uudelleen.",
+    "notFound": {
+      "title": "Esitystä ei löytynyt",
+      "body": "Tämä linkki ei enää johda esitykseen. Se on voinut vanhentua tai se on peruttu."
+    },
+    "loading": "Ladataan esitystä…",
+    "loadFailed": "Esitystä ei voitu ladata.",
+    "retry": "Yritä uudelleen",
+    "sessionExpired": "Salasanatarkistus on vanhentunut. Kirjoita salasana uudelleen.",
+    "controls": "Esityksen ohjaimet",
+    "previous": "Edellinen dia",
+    "next": "Seuraava dia",
+    "play": "Toista automaattisesti",
+    "pause": "Keskeytä",
+    "slideOf": "Dia {number} / {total}",
+    "slidePicker": "Siirry diaan",
+    "slideChanged": "Dia {number} / {total}: {title}",
+    "untitledSlide": "Nimetön dia",
+    "keyboardHint": "Siirry diojen välillä nuolinäppäimillä.",
+    "emptyDeck": "Tässä esityksessä ei ole diaa."
+  }
+}

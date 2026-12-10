@@ -6383,145 +6383,145 @@
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Не зараз"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Не сега"
           }
         },
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Ne sada"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Ara no"
           }
         },
         "cnr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Ne sada"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Teď ne"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Ikke nu"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Nicht jetzt"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Όχι τώρα"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Ahora no"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Mitte praegu"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Ei nyt"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Pas maintenant"
           }
         },
         "ga": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Ní anois"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Ne sada"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Most nem"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Ekki núna"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Non ora"
           }
         },
         "la": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Non nunc"
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Net elo"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Ne dabar"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Ne tagad"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Не сега"
           }
         },
         "mt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Mhux issa"
           }
         },
         "nl": {
@@ -6533,85 +6533,85 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Ikke nå"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Nie teraz"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Agora não"
           }
         },
         "rm": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Betg ussa"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Nu acum"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Не сейчас"
           }
         },
         "se": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Eai dál"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Teraz nie"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Ne zdaj"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Jo tani"
           }
         },
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Не сада"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Inte nu"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Şimdi değil"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not now"
+            "value": "Не зараз"
           }
         }
       }
@@ -81381,7 +81381,7 @@
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Helpdesk"
+            "value": "Υποστήριξη"
           }
         },
         "es": {

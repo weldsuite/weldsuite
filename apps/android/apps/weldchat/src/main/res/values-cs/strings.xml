@@ -27,7 +27,7 @@
     <string name="weldchat_call_decline">Zamítnout</string>
     <string name="weldchat_call_end_call">Ukončit hovor</string>
     <string name="weldchat_call_full_screen_body">To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.</string>
-    <string name="weldchat_call_full_screen_later">Not now</string>
+    <string name="weldchat_call_full_screen_later">Teď ne</string>
     <string name="weldchat_call_full_screen_title">Ring when WeldChat is closed</string>
     <string name="weldchat_call_incoming_video">Příchozí video hovor</string>
     <string name="weldchat_call_incoming_voice">Příchozí hlasový hovor</string>

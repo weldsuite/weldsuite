@@ -172,6 +172,7 @@
   "Board": "Πίνακας",
   "Booking": "Κράτηση",
   "Booleans can only be compared with eq or ne (property '{0}')": "Οι τιμές boolean μπορούν να συγκριθούν μόνο με eq ή ne (ιδιότητα '{0}')",
+  "Brand kit": "Κιτ επωνυμίας",
   "Built-in templates cannot be changed. Use the template to make your own copy.": "Τα ενσωματωμένα πρότυπα δεν μπορούν να αλλάξουν. Χρησιμοποιήστε το πρότυπο για να φτιάξετε δικό σας αντίγραφο.",
   "Bundle exceeds the 50MB size limit": "Το πακέτο υπερβαίνει το όριο μεγέθους των 50 MB",
   "Bundle exceeds the {0}-file limit": "Το πακέτο υπερβαίνει το όριο των {0} αρχείων",

@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "E-posta tercihleri",
+    "unsubscribeTitle": "Abonelikten çık · {workspace}",
+    "preferencesTitle": "E-posta tercihleri · {workspace}",
+    "confirmTitle": "Aboneliğinizi onaylayın"
+  },
+  "notFound": {
+    "title": "Sayfa bulunamadı",
+    "body": "Burada bir şey yok. Aldığınız e-postadaki bağlantıyı açın."
+  },
+  "invalid": {
+    "title": "Bu bağlantı artık çalışmıyor",
+    "body": "Göndericiden daha yeni bir e-postadaki bağlantıyı açın."
+  },
+  "error": {
+    "title": "Bir şeyler ters gitti",
+    "body": "Bu sayfa yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+    "retry": "Tekrar dene"
+  },
+  "rateLimited": "Çok fazla deneme yapıldı. Bir dakika bekleyip tekrar deneyin.",
+  "unsubscribe": {
+    "title": "Abonelikten çık",
+    "intro": "{workspace} size {email} adresinden e-posta gönderiyor.",
+    "topicIntro": "Bu e-posta, {topic} kapsamında size gönderildi.",
+    "topicButton": "{topic} aboneliğinden çık",
+    "allButton": "Her şeyden aboneliği iptal et",
+    "reasonLegend": "Neden aboneliğinizi iptal ediyorsunuz? (isteğe bağlı)",
+    "reasons": {
+      "tooMany": "Çok fazla e-posta alıyorum",
+      "notRelevant": "E-postalar benimle ilgili değil",
+      "neverSignedUp": "Bu e-postalara hiç kaydolmadım",
+      "other": "Başka bir neden"
+    },
+    "detailsLabel": "Eklemek istediğiniz bir şey var mı? (isteğe bağlı)",
+    "working": "Abonelik iptal ediliyor…",
+    "failed": "Aboneliğiniz iptal edilemedi. Tekrar deneyin.",
+    "doneTopicTitle": "{topic} aboneliğiniz iptal edildi",
+    "doneTopicBody": "{workspace}, {email} adresine artık {topic} e-postaları göndermeyecek. Zaten yolda olan bir e-posta yine de ulaşabilir.",
+    "doneAllTitle": "Aboneliğiniz iptal edildi",
+    "doneAllBody": "{workspace}, {email} adresine artık pazarlama e-postaları göndermeyecek. Zaten yolda olan bir e-posta yine de ulaşabilir.",
+    "preferencesLink": "E-posta tercihlerinizi yönetin"
+  },
+  "preferences": {
+    "title": "E-posta tercihleri",
+    "intro": "{workspace}, {email} adresine hangi e-postaları göndereceğini seçin.",
+    "legend": "Konular",
+    "empty": "Seçilecek konu yok.",
+    "save": "Tercihleri kaydet",
+    "saving": "Kaydediliyor…",
+    "saved": "Tercihleriniz kaydedildi.",
+    "failed": "Tercihleriniz kaydedilemedi. Tekrar deneyin.",
+    "unsubscribeAll": "Her şeyden aboneliği iptal et",
+    "unsubscribedAll": "Her şeyden aboneliğiniz iptal edildi. Bir konuyu yeniden açıp kaydederseniz o konunun e-postalarını tekrar alırsınız."
+  },
+  "confirm": {
+    "working": "Aboneliğiniz onaylanıyor…",
+    "noScript": "Aboneliğinizi onaylamak için düğmeyi seçin.",
+    "submit": "Aboneliğimi onayla",
+    "confirmedTitle": "Aboneliğiniz onaylandı",
+    "confirmedBody": "Teşekkür ederiz. {workspace} bu adrese e-posta göndermeye başlayacak.",
+    "confirmedGeneric": "Teşekkür ederiz. Kaydolduğunuz e-postaları alacaksınız.",
+    "topicsLabel": "Şu konulara abonesiniz:",
+    "expiredTitle": "Bu bağlantının süresi doldu",
+    "expiredBody": "Onay bağlantıları 7 gün geçerlidir. Yeni bir tane almak için tekrar kaydolun.",
+    "invalidTitle": "Bu bağlantı çalışmıyor",
+    "invalidBody": "Bu onay bağlantısı geçerli değil. E-postadaki bağlantının tamamını açtığınızdan emin olun.",
+    "failed": "Aboneliğiniz onaylanamadı. Tekrar deneyin."
+  }
+}

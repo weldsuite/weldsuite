@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Consulta, baixa i paga la teva factura, o accepta el teu pressupost.",
+  "home": {
+    "title": "Factures i pressupostos",
+    "body": "Obre l'enllaç del correu electrònic que has rebut per veure la factura o el pressupost, baixar-lo i pagar-lo o acceptar-lo en línia."
+  },
+  "invalid": {
+    "title": "Aquest enllaç ja no és vàlid",
+    "body": "Aquest enllaç ja no és vàlid. Demana'n un de nou al remitent."
+  },
+  "error": {
+    "title": "Alguna cosa ha anat malament",
+    "body": "No hem pogut carregar aquesta pàgina. Comprova la connexió i torna-ho a provar.",
+    "retry": "Torna-ho a provar"
+  },
+  "kind": {
+    "invoice": "Factura",
+    "quote": "Cita"
+  },
+  "from": "De",
+  "billTo": "Facturar a",
+  "quoteFor": "Preparat per a",
+  "issueDate": "Data d'emissió",
+  "dueDate": "Data de venciment",
+  "validUntil": "Vàlid fins al",
+  "lines": {
+    "caption": "Línies",
+    "description": "Descripció",
+    "quantity": "Qtat.",
+    "unitPrice": "Preu unitari",
+    "vat": "IVA",
+    "total": "Total"
+  },
+  "totals": {
+    "subtotal": "Subtotal",
+    "vatAt": "IVA {rate}%",
+    "total": "Total",
+    "paid": "Pagat",
+    "balanceDue": "Saldo pendent"
+  },
+  "notes": "Notes",
+  "paymentTerms": "Condicions de pagament",
+  "details": {
+    "title": "Paga per transferència bancària",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Referència",
+    "vatNumber": "Número d'IVA",
+    "registrationNumber": "Cambra de comerç",
+    "email": "Correu electrònic",
+    "phone": "Telèfon"
+  },
+  "status": {
+    "paid": {
+      "title": "Pagat",
+      "body": "Aquesta factura s'ha pagat. Gràcies."
+    },
+    "partiallyPaid": {
+      "title": "Pagada parcialment",
+      "body": "Encara queda pendent un saldo de {balance}."
+    },
+    "overdue": {
+      "title": "Vençut",
+      "body": "Aquesta factura vencia el {date}. Paga-la tan aviat com puguis."
+    },
+    "cancelled": {
+      "title": "Cancel·lada",
+      "body": "Aquest document s'ha cancel·lat. No hi ha res a pagar."
+    },
+    "pending": {
+      "title": "Pagament pendent",
+      "body": "S'està processant el pagament. Pot trigar una estona."
+    },
+    "accepted": {
+      "title": "Acceptada",
+      "body": "Aquest pressupost s'ha acceptat."
+    },
+    "declined": {
+      "title": "Rebutjat",
+      "body": "Aquest pressupost s'ha rebutjat."
+    },
+    "expired": {
+      "title": "Caducat",
+      "body": "Aquest pressupost era vàlid fins al {date} i ja no es pot acceptar.",
+      "bodyWithoutDate": "Aquest pressupost ha caducat i ja no es pot acceptar."
+    }
+  },
+  "actions": {
+    "downloadPdf": "Baixa el PDF",
+    "payNow": "Paga ara {amount}",
+    "paying": "S'està obrint la pàgina de pagament",
+    "printPage": "Imprimeix"
+  },
+  "pay": {
+    "methods": "Paga en línia amb iDEAL, Bancontact, targeta o un altre mètode.",
+    "conflict": "No queda res per pagar en aquest document. Torna a carregar la pàgina per veure'n l'estat més recent.",
+    "unavailable": "El pagament en línia no està disponible ara mateix. Pots pagar per transferència bancària amb les dades següents.",
+    "rateLimited": "Massa intents. Espera un minut i torna-ho a provar.",
+    "notFound": "Aquest enllaç ja no és vàlid. Demana'n un de nou al remitent.",
+    "generic": "No hem pogut iniciar el pagament. Torna-ho a provar."
+  },
+  "accept": {
+    "title": "Accepta aquest pressupost",
+    "intro": "Introdueix el teu nom i la teva adreça electrònica per acceptar aquest pressupost.",
+    "name": "Nom complet",
+    "email": "Adreça electrònica",
+    "emailHint": "Format: you@example.com",
+    "agree": "Accepto aquest pressupost i les seves condicions",
+    "submit": "Accepta el pressupost",
+    "submitting": "S'està acceptant",
+    "nameRequired": "Introdueix el teu nom complet.",
+    "emailInvalid": "Introdueix una adreça electrònica amb el format you@example.com.",
+    "agreeRequired": "Marca la casella per acceptar el pressupost.",
+    "errorPrefix": "Error",
+    "conflict": "Aquest pressupost ja no es pot acceptar. Torna a carregar la pàgina per veure'n l'estat més recent.",
+    "rateLimited": "Massa intents. Espera un minut i torna-ho a provar.",
+    "notFound": "Aquest enllaç ja no és vàlid. Demana'n un de nou al remitent.",
+    "generic": "No hem pogut desar la teva resposta. Torna-ho a provar.",
+    "doneTitle": "Pressupost acceptat",
+    "doneBody": "Acceptat per {name} el {when}.",
+    "thanks": "Gràcies. S'ha avisat el remitent."
+  },
+  "return": {
+    "title": "Pagament",
+    "received": {
+      "title": "Pagament rebut",
+      "body": "Gràcies. Hem rebut el teu pagament."
+    },
+    "pending": {
+      "title": "Pagament pendent",
+      "body": "El teu pagament encara no s'ha confirmat. Pot trigar una estona: torna-ho a comprovar d'aquí a un minut."
+    },
+    "notCompleted": {
+      "title": "Pagament no completat",
+      "body": "El pagament no s'ha completat i no s'ha cobrat res. Pots tornar-ho a provar."
+    },
+    "tryAgain": "Torna-ho a provar",
+    "refresh": "Torna a comprovar",
+    "back": "Torna al document"
+  }
+}

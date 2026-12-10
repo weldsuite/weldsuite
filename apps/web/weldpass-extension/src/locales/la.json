@@ -1,0 +1,716 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Ingressus WeldPass turmae tuae imple et serva, recta in campis ubi eis eges."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "it-IT"
+  },
+  "loading": {
+    "message": "Onerans…"
+  },
+  "retry": {
+    "message": "Iterum temptare"
+  },
+  "cancel": {
+    "message": "Abrogare"
+  },
+  "openWebApp": {
+    "message": "Aperire WeldSuite"
+  },
+  "signedOutTitle": {
+    "message": "Ingredere in WeldPass"
+  },
+  "signedOutBody": {
+    "message": "Ratione tua WeldSuite in $1 ingredere."
+  },
+  "noWorkspaceTitle": {
+    "message": "Nondum spatium operis"
+  },
+  "noWorkspaceBody": {
+    "message": "Ratio tua nullum adhuc spatium operis in hoc servitro habet. In WeldSuite unum crea aut uni te adiunge."
+  },
+  "authFailedTitle": {
+    "message": "Ingressum tuum probare non possumus"
+  },
+  "tabLogins": {
+    "message": "Ingressus"
+  },
+  "searchLabel": {
+    "message": "Ingressus quaerere"
+  },
+  "forHost": {
+    "message": "Pro $1"
+  },
+  "allLogins": {
+    "message": "Omnes ingressus"
+  },
+  "searchResults": {
+    "message": "Exitus"
+  },
+  "noMatches": {
+    "message": "Nulli ingressus servati pro hoc situ."
+  },
+  "noResults": {
+    "message": "Nulli ingressus quaestioni tuae respondent."
+  },
+  "noItems": {
+    "message": "Nulli ingressus adhuc servati."
+  },
+  "saveForSite": {
+    "message": "Servare ingressum pro hoc situ"
+  },
+  "fill": {
+    "message": "Impletio"
+  },
+  "fillItem": {
+    "message": "Implere $1"
+  },
+  "copyUsername": {
+    "message": "Nomen usoris exscribere"
+  },
+  "copyPassword": {
+    "message": "Tesseram exscribere"
+  },
+  "copyTotp": {
+    "message": "Exscribere codicem 2FA"
+  },
+  "openSite": {
+    "message": "Aperire situm"
+  },
+  "usernameCopied": {
+    "message": "Nomen usoris exscriptum."
+  },
+  "passwordCopied": {
+    "message": "Tessera exscripta."
+  },
+  "totpCopied_one": {
+    "message": "Codex 2FA exscriptus. Valet adhuc $1 secundam."
+  },
+  "totpCopied_other": {
+    "message": "Codex 2FA exscriptus. Valet adhuc $1 secundas."
+  },
+  "noPassword": {
+    "message": "Hic ingressus tesseram non habet."
+  },
+  "copyFailed": {
+    "message": "In tabulam exscriptionis exscribere non potuimus."
+  },
+  "filledBoth": {
+    "message": "Nomen usoris et tessera impleta sunt."
+  },
+  "filledPassword": {
+    "message": "Tessera impleta est."
+  },
+  "filledUsername": {
+    "message": "Nomen usoris impletum est. Ad gradum tesserae perge, deinde iterum Implere preme."
+  },
+  "fillNoFields": {
+    "message": "Nulla formula ingressus in hac pagina inventa est."
+  },
+  "fillInsecure": {
+    "message": "Pro tua securitate WeldPass tantum in paginis https implet."
+  },
+  "fillUnsupported": {
+    "message": "WeldPass in hac pagina implere non potest."
+  },
+  "fillNoPage": {
+    "message": "Nulla pagina implenda. Situm aperi et iterum conare."
+  },
+  "fillHostMismatch": {
+    "message": "Hic ingressus ad alium situm pertinet."
+  },
+  "fillPageChanged": {
+    "message": "Pagina dum impletur mutata est. Nihil impletum est."
+  },
+  "fillFailed": {
+    "message": "Paginam attingere non potuimus. Eam renova et iterum conare."
+  },
+  "fieldTitle": {
+    "message": "Titulus"
+  },
+  "fieldUrl": {
+    "message": "Situs interretialis"
+  },
+  "fieldUsername": {
+    "message": "Nomen utentis"
+  },
+  "fieldPassword": {
+    "message": "Tessera"
+  },
+  "fieldVault": {
+    "message": "Armarium"
+  },
+  "personalVault": {
+    "message": "Personalia"
+  },
+  "showPassword": {
+    "message": "Ostende tesseram"
+  },
+  "hidePassword": {
+    "message": "Cela tesseram"
+  },
+  "save": {
+    "message": "Servare ingressum"
+  },
+  "saving": {
+    "message": "Servatur…"
+  },
+  "saved": {
+    "message": "Ingressus servatus."
+  },
+  "noWritableVault": {
+    "message": "Nullum armarium habes cui ingressus addere possis."
+  },
+  "validationFailed": {
+    "message": "Campos inspice et iterum conare."
+  },
+  "genPassword": {
+    "message": "Tessera generata"
+  },
+  "genLength": {
+    "message": "Longitudo"
+  },
+  "genUppercase": {
+    "message": "Litterae maiusculae"
+  },
+  "genDigits": {
+    "message": "Cifrae"
+  },
+  "genSymbols": {
+    "message": "Symbola"
+  },
+  "genRegenerate": {
+    "message": "Nova tessera"
+  },
+  "genCopy": {
+    "message": "Copia"
+  },
+  "genFill": {
+    "message": "Implere in paginam"
+  },
+  "genFilled_one": {
+    "message": "$1 campus tesserae impletus."
+  },
+  "genFilled_other": {
+    "message": "$1 campi tesserae impleti."
+  },
+  "genNoFields": {
+    "message": "Nullus campus novae tesserae in hac pagina inventus est."
+  },
+  "strengthLabel": {
+    "message": "Firmitas"
+  },
+  "strengthWeak": {
+    "message": "Infirma"
+  },
+  "strengthFair": {
+    "message": "Mediocris"
+  },
+  "strengthStrong": {
+    "message": "Fortis"
+  },
+  "errorSession": {
+    "message": "Sessio tua exspiravit. Iterum ingredere."
+  },
+  "errorForbidden": {
+    "message": "Accessum ad administratorem tesserarum in hoc spatio operis non habes."
+  },
+  "errorNotFound": {
+    "message": "Ille ingressus iam non exstat."
+  },
+  "errorNetwork": {
+    "message": "WeldSuite attingere non possumus. Conexionem tuam inspice."
+  },
+  "errorGeneric": {
+    "message": "Aliquid erravit. Iterum conare."
+  },
+  "close": {
+    "message": "Claudere"
+  },
+  "moreTabs": {
+    "message": "Plures tabulae"
+  },
+  "moreTabsCount": {
+    "message": "+{count} plura"
+  },
+  "errorServer": {
+    "message": "WeldPass servitium suum in recessu attingere non potest. Hoc claude et iterum conare."
+  },
+  "inlineOpen": {
+    "message": "Aperire WeldPass"
+  },
+  "inlineMenuTitle": {
+    "message": "Ingressus WeldPass"
+  },
+  "loadingWorkspaces": {
+    "message": "Spatia operis tua onerantur…"
+  },
+  "menuExpired": {
+    "message": "Hoc menu clausum est. Iterum in campum preme."
+  },
+  "menuFrameOrigin": {
+    "message": "Implet in $1, compagem intra hanc paginam."
+  },
+  "menuListLabel": {
+    "message": "Ingressus servati pro hoc situ"
+  },
+  "menuNoTotp": {
+    "message": "Nulli codices 2FA pro hoc situ servati."
+  },
+  "menuTotpFor": {
+    "message": "Codex 2FA pro $1"
+  },
+  "menuUnsupported": {
+    "message": "Hoc navigatrum confirmare non potest menu visibile esse, itaque WeldPass ex eo non implebit. Pro eo bullam in vecte instrumentorum adhibe."
+  },
+  "menuUseGenerated": {
+    "message": "Hac tessera uti"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Elige spatium operis"
+  },
+  "promptExpired": {
+    "message": "Hic ingressus iam non exspectat ut servetur."
+  },
+  "promptNever": {
+    "message": "Numquam pro hoc situ"
+  },
+  "promptNoUsername": {
+    "message": "Nullum nomen usoris"
+  },
+  "promptNotNow": {
+    "message": "Non nunc"
+  },
+  "promptSaveTitle": {
+    "message": "Servare ingressum pro $1?"
+  },
+  "promptTitle": {
+    "message": "Servare ingressum cum WeldPass"
+  },
+  "promptUpdate": {
+    "message": "Renova"
+  },
+  "promptUpdateTitle": {
+    "message": "Tesseram $1 renovare?"
+  },
+  "serverAddressEmpty": {
+    "message": "Inscriptionem servitri tui insere."
+  },
+  "serverAddressInsecure": {
+    "message": "Inscriptionem https adhibe. Simplex http tantum pro localhost valet."
+  },
+  "serverAddressInvalid": {
+    "message": "Illa non est inscriptio servitri."
+  },
+  "serverChange": {
+    "message": "Alio servitro uti"
+  },
+  "serverGrant": {
+    "message": "Accessum permittere"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Hoc servitrum ingressum ex extensione WeldPass nondum sustinet. Roga administratorem eius ut OIDC_EXTENSION_CLIENT_ID constituat."
+  },
+  "serverNoPermission": {
+    "message": "WeldPass permissionem tuam requirit ut hoc servitrum eiusque paginam ingressus attingat."
+  },
+  "serverNoWeldPass": {
+    "message": "Hoc servitrum WeldPass non praebet."
+  },
+  "serverNotWeldSuite": {
+    "message": "Illa inscriptio non est servitrum WeldSuite, aut editionem agit qua WeldPass uti non potest."
+  },
+  "serverUnreachable": {
+    "message": "Servitrum attingere non possumus. Conexionem tuam inspice et iterum conare."
+  },
+  "settingsAccount": {
+    "message": "Ratio tua"
+  },
+  "settingsAddSite": {
+    "message": "Addere situm"
+  },
+  "settingsInline": {
+    "message": "Menu in campis ingressus"
+  },
+  "settingsInlineMenus": {
+    "message": "Ostendere WeldPass in campis ingressus"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "Icon in campis ingressus, inscriptionis et 2FA ingressus servatos pro situ aperit. Numquam in sitibus hic enumeratis."
+  },
+  "settingsManageAccount": {
+    "message": "Administrare rationem tuam"
+  },
+  "settingsNoSites": {
+    "message": "Nulli situs exclusi."
+  },
+  "settingsRemoveSite": {
+    "message": "Removere $1"
+  },
+  "settingsSave": {
+    "message": "Oblationes servandi"
+  },
+  "settingsSavePrompts": {
+    "message": "Offerre ut ingressus serventur et renoventur"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "Post ingressum alicubi factum, WeldPass rogat num ingressum servet. Situs ubi Numquam elegisti hic enumerantur."
+  },
+  "settingsServer": {
+    "message": "Servitrum WeldSuite"
+  },
+  "settingsServerBack": {
+    "message": "Iterum WeldSuite EU uti"
+  },
+  "settingsServerConnect": {
+    "message": "Coniungere"
+  },
+  "settingsServerCurrent": {
+    "message": "WeldPass $1 adhibet."
+  },
+  "settingsServerDefault": {
+    "message": "(praefinitum)"
+  },
+  "settingsServerHelp": {
+    "message": "Pro WeldSuite in tuo servitro hospitato. WeldPass permissionem petit ut id attingat, deinde ibi ingrederis."
+  },
+  "settingsServerIssuer": {
+    "message": "Hoc servitrum te in $1 ingredi facit. Permitte ut WeldPass illud quoque attingat."
+  },
+  "settingsServerOwn": {
+    "message": "Tuo servitro uti"
+  },
+  "settingsSignedInAs": {
+    "message": "Sessio activa ut $1 in $2."
+  },
+  "settingsTitle": {
+    "message": "Optiones"
+  },
+  "settingsWorkspace": {
+    "message": "Spatium operis: $1"
+  },
+  "signIn": {
+    "message": "Ingredere"
+  },
+  "signInFailed": {
+    "message": "Ingressus non successit. Iterum conare."
+  },
+  "signInUnreachable": {
+    "message": "Pagina ingressus aperiri non potuit. Conexionem tuam inspice et iterum conare."
+  },
+  "signOut": {
+    "message": "Egredere"
+  },
+  "signingIn": {
+    "message": "Ingressus fit…"
+  },
+  "workspaceLabel": {
+    "message": "Spatium operis"
+  },
+  "sortButton": {
+    "message": "Ordinare"
+  },
+  "sortClear": {
+    "message": "Ordinem purgare"
+  },
+  "filterButton": {
+    "message": "Filtra"
+  },
+  "filterVault": {
+    "message": "Armarium"
+  },
+  "filterTotp": {
+    "message": "Codex 2FA"
+  },
+  "noFilterMatches": {
+    "message": "Nulli ingressus his filtris respondent."
+  },
+  "sortFieldName": {
+    "message": "Nomen"
+  },
+  "sortFieldUpdated": {
+    "message": "Ultimo renovatum"
+  },
+  "sortAscending": {
+    "message": "Ascendens"
+  },
+  "sortDescending": {
+    "message": "Descendens"
+  },
+  "filterIs": {
+    "message": "est"
+  },
+  "filterIsNot": {
+    "message": "non est"
+  },
+  "filterSelectCondition": {
+    "message": "Condicionem eligere"
+  },
+  "filterYes": {
+    "message": "Ita"
+  },
+  "filterNo": {
+    "message": "Non"
+  },
+  "filterRemove": {
+    "message": "Filtrum removere"
+  },
+  "filterContains": {
+    "message": "continet"
+  },
+  "filterNotContains": {
+    "message": "non continet"
+  },
+  "filterEquals": {
+    "message": "aequatur"
+  },
+  "filterGreaterThan": {
+    "message": "maior quam"
+  },
+  "filterLessThan": {
+    "message": "minor quam"
+  },
+  "filterBefore": {
+    "message": "ante"
+  },
+  "filterAfter": {
+    "message": "post"
+  },
+  "filterTypeField": {
+    "message": "Scribe {field}"
+  },
+  "filterSelectField": {
+    "message": "{field} eligere"
+  },
+  "filterSelectValue": {
+    "message": "Elige valorem"
+  },
+  "filterEnterValue": {
+    "message": "Insere valorem"
+  },
+  "filterApply": {
+    "message": "Applicare"
+  },
+  "filterNoOptions": {
+    "message": "Nullae optiones praesto"
+  },
+  "filterSearch": {
+    "message": "Quaere…"
+  },
+  "filterNoResults": {
+    "message": "Nulli eventus"
+  },
+  "toolsTitle": {
+    "message": "Instrumenta"
+  },
+  "toolsBack": {
+    "message": "Retro ad instrumenta"
+  },
+  "toolGenerator": {
+    "message": "Generator tesserarum"
+  },
+  "toolGeneratorBody": {
+    "message": "Tesseram firmam crea et imple."
+  },
+  "toolHealth": {
+    "message": "Sanitas tesserarum"
+  },
+  "toolHealthBody": {
+    "message": "Tesserae infirmae, iteratae et veteres per armaria tua."
+  },
+  "toolBreach": {
+    "message": "Scrutator violationum datorum"
+  },
+  "toolBreachBody": {
+    "message": "Vide num ingressus tui in violatione datorum apparuerint."
+  },
+  "comingSoon": {
+    "message": "Mox aderit"
+  },
+  "healthChecked": {
+    "message": "Inspectum"
+  },
+  "healthHealthy": {
+    "message": "Sanae"
+  },
+  "healthWeak": {
+    "message": "Infirma"
+  },
+  "healthReused": {
+    "message": "Iteratae"
+  },
+  "healthOld": {
+    "message": "Veteres"
+  },
+  "healthReusedOn_one": {
+    "message": "Iterata in $1 ingressu"
+  },
+  "healthReusedOn_other": {
+    "message": "Iterata in $1 ingressibus"
+  },
+  "healthAttention": {
+    "message": "Attentionem requirit"
+  },
+  "healthAllHealthy": {
+    "message": "Omnes tesserae sanae videntur."
+  },
+  "healthEmpty": {
+    "message": "Adde ingressus cum tessera et hic inspicientur."
+  },
+  "healthFixInWebApp": {
+    "message": "Corrigere in WeldSuite"
+  },
+  "notificationsTitle": {
+    "message": "Notificationes"
+  },
+  "notificationsUnread": {
+    "message": "Notificationes, $1 non lectae"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Omnes ut lectas nota"
+  },
+  "notificationsEmpty": {
+    "message": "Omnia legisti."
+  },
+  "notificationsNew": {
+    "message": "Novum"
+  },
+  "justNow": {
+    "message": "Modo"
+  },
+  "backToLogins": {
+    "message": "Retro ad ingressus"
+  },
+  "detailsTab": {
+    "message": "Singula"
+  },
+  "historyTab": {
+    "message": "Historia"
+  },
+  "openLogin": {
+    "message": "Aperire $1"
+  },
+  "detailsUpdated": {
+    "message": "Ultimo renovatum"
+  },
+  "detailsPasswordChanged": {
+    "message": "Tessera mutata"
+  },
+  "showCode": {
+    "message": "Codicem ostendere"
+  },
+  "historyEmpty": {
+    "message": "Nullae versiones priores."
+  },
+  "historyCurrent": {
+    "message": "currens"
+  },
+  "historyCreated": {
+    "message": "Creatum"
+  },
+  "historyUpdated": {
+    "message": "Renovata"
+  },
+  "historyRestored": {
+    "message": "Restitutum"
+  },
+  "historyDeleted": {
+    "message": "Deletum"
+  },
+  "historyVersion": {
+    "message": "Versio $1"
+  },
+  "workspaceCurrent": {
+    "message": "Spatium operis: $1"
+  },
+  "searchClear": {
+    "message": "Purga quaestionem"
+  },
+  "customFieldsHint": {
+    "message": "Tesseram ostende ut campos proprios huius ingressus videas."
+  },
+  "copyField": {
+    "message": "Exscribere $1"
+  },
+  "fieldCopied": {
+    "message": "$1 exscriptum."
+  },
+  "showField": {
+    "message": "Ostendere $1"
+  },
+  "hideField": {
+    "message": "Celare $1"
+  },
+  "passkeyFrameTitle": {
+    "message": "WeldPass passkey"
+  },
+  "passkeyPickTitle": {
+    "message": "Sign in to $1 with a passkey"
+  },
+  "passkeyPickLabel": {
+    "message": "Passkeys for this site"
+  },
+  "passkeyNone": {
+    "message": "WeldPass has no passkey for this site any more."
+  },
+  "passkeyOtherDevice": {
+    "message": "Use another device or security key"
+  },
+  "passkeySaveTitle": {
+    "message": "Save a passkey for $1?"
+  },
+  "passkeySaveWhere": {
+    "message": "Save it to"
+  },
+  "passkeySaveAddTo": {
+    "message": "Add to $1"
+  },
+  "passkeySaveNewLogin": {
+    "message": "A new login"
+  },
+  "passkeySave": {
+    "message": "Save passkey"
+  },
+  "passkeyOwnServer": {
+    "message": "This passkey is for your WeldSuite sign-in. Keep another way to sign in too: WeldPass can only use it while you're signed in."
+  },
+  "passkeyExists": {
+    "message": "WeldPass already has a passkey for this account."
+  },
+  "passkeyExistsOk": {
+    "message": "Intellexi"
+  },
+  "passkeyReverify": {
+    "message": "This site asks WeldPass to confirm it's you. Sign in to WeldSuite again to use the passkey."
+  },
+  "passkeyReverifyButton": {
+    "message": "Confirma te esse"
+  },
+  "passkeyReverifyFailed": {
+    "message": "Not confirmed. Try again."
+  },
+  "passkeyExpired": {
+    "message": "This request has ended. Try again on the site."
+  },
+  "passkeyNotAllowed": {
+    "message": "You can't save to that vault any more."
+  },
+  "menuPasskeyFor": {
+    "message": "Passkey for $1"
+  },
+  "settingsPasskeys": {
+    "message": "Passkeys"
+  },
+  "settingsPasskeysOffer": {
+    "message": "Offer WeldPass for passkeys"
+  },
+  "settingsPasskeysHelp": {
+    "message": "When a site asks for a passkey, WeldPass offers to sign in with one from your vaults or to save a new one. Off: only the browser's own passkeys."
+  }
+}

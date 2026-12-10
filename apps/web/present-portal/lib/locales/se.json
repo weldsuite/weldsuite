@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Ovdanbuktin"
+  },
+  "join": {
+    "title": "Searvva presentašuvdnii",
+    "body": "Čále koda maid oainnát presentašuvdnadoalli ruođus.",
+    "codeLabel": "Koda",
+    "submit": "Searvva",
+    "submitting": "Searvvá…",
+    "invalidCode": "Dat ii leat doaibmi koda. Dárkkis koda ruođus.",
+    "notFound": "Ii oktage presentašuvdna doaibmá dáinna koda. Dárkkis koda dahje jearat presentašuvdnadoalli.",
+    "failed": "Presentašuvdnii searvan ii lihkostuvvan. Geahččal fas.",
+    "tooManyAttempts": "Menddo ollu geahččalusat. Vuordde hetkki ja geahččal fas."
+  },
+  "notFound": {
+    "title": "Siidu ii gávdnon",
+    "body": "Dát liŋka ii jođit presentašuvdnii. Dárkkis čujuhusa dahje jearat dan olbmos guhte sáddii dan."
+  },
+  "error": {
+    "title": "Juoga manai boastut",
+    "body": "Siidu ii sáhttán viežžojuvvot. Geahččal fas hetkki geažes.",
+    "retry": "Geahččal fas"
+  },
+  "live": {
+    "loading": "Viežžá presentašuvnna…",
+    "loadFailed": "Presentašuvdna ii sáhttán viežžojuvvot.",
+    "retry": "Geahččal fas",
+    "connecting": "Čatnamin…",
+    "reconnecting": "Oktavuohta masset. Geahččala fas čatnat…",
+    "ended": {
+      "title": "Dát presentašuvdna lea nohkan",
+      "body": "Giitu go geahčče.",
+      "joinAnother": "Searvva eará presentašuvdnii"
+    },
+    "waiting": "Vuordá ahte presentašuvdnadoalli álgá.",
+    "slideLabel": "Slide {number} {total}:s",
+    "slideChanged": "Slide {number} {total}:s: {title}",
+    "untitledSlide": "Namakeahtes slide",
+    "textHeading": "Dán slide teaksta",
+    "followingHint": "Don čuvvot presentašuvdnadoalli."
+  },
+  "poll": {
+    "heading": "Jienastus",
+    "waiting": "Presentašuvdnadoalli ii leat vel rahpan dán jienastusa.",
+    "closed": "Dát jienastus lea giddejuvvon.",
+    "opened": "Jienastus lea rabas: {question}",
+    "closedAnnouncement": "Jienastus lea giddejuvvon.",
+    "resultsAnnouncement": "Bohtosat čájehuvvojit.",
+    "singleHint": "Vállje ovtta válljejumi.",
+    "multipleHint": "Vállje eanemusat {max} válljejumi.",
+    "multipleHintAny": "Vállje ovtta dahje eanet válljejumi.",
+    "maxReached": "Don sáhtát válljet eanemusat {max} válljejumi.",
+    "ratingHint": "Vállje čuoggáid.",
+    "ratingScale": "Čuoggát {min} rájes {max} rádjái",
+    "rankingHint": "Bija válljejumit ortnegii, buoremus vuos. Seađa válljejumi, geavat bohtaliid dahje deaddil Alt ja njuolggoboahtaliid.",
+    "nameLabel": "Du namma (eaktodáhtolaš)",
+    "nameHint": "Nama haga du vástádus lea anonyma.",
+    "submit": "Sádde vástádusa",
+    "update": "Rievdat vástádusa",
+    "sending": "Sáddejuvvo…",
+    "sent": "Du vástádus lea sáddejuvvon. Don sáhtát rievdadit dan dassážii go jienastus lea rabas.",
+    "updated": "Du vástádus lea rievdaduvvon.",
+    "chooseFirst": "Vállje vuos vástádusa.",
+    "error": "Du vástádusa ii sáhttán sáddet. Geahččal fas.",
+    "notOpen": "Dát jienastus ii leat šat rabas.",
+    "rateLimited": "Menddo ollu vástádusat. Vuordde hetkki ja geahččal fas.",
+    "moveUp": "Sirdde {option} bajás",
+    "moveDown": "Sirdde {option} vuolás",
+    "dragHandle": "Seađa {option} nuppástuhttit ortnega",
+    "moved": "{option} lea dál nummir {position} {total}:s",
+    "results": "Bohtosat",
+    "responses": "{count} vástádusa",
+    "oneResponse": "1 vástádus",
+    "average": "Gaskamearálaš čuokkis: {value}",
+    "points": "{count} čuoggá",
+    "votes": "{count} jiena",
+    "noResultsYet": "Ii vel vástádusaid."
+  },
+  "published": {
+    "passwordTitle": "Dát presentašuvdna lea suodjaluvvon",
+    "passwordBody": "Čále beassansáni maid leat ožžon rahpat {title}.",
+    "passwordLabel": "Beassansátni",
+    "unlock": "Raba presentašuvnna",
+    "unlocking": "Rahpá…",
+    "wrongPassword": "Dat beassansátni ii leat riekta.",
+    "unlockFailed": "Beassansáni ii sáhttán dárkkistit. Geahččal fas.",
+    "notFound": {
+      "title": "Presentašuvdna ii gávdnan",
+      "body": "Dát liŋka ii šat jođit presentašuvdnii. Dat sáhttá leat nohkan dahje váldojuvvon eret."
+    },
+    "loading": "Viežžá presentašuvnna…",
+    "loadFailed": "Presentašuvdna ii sáhttán viežžojuvvot.",
+    "retry": "Geahččal fas",
+    "sessionExpired": "Beassansáni dárkkisteapmi lea nohkan. Čále beassansáni fas.",
+    "controls": "Presentašuvnna stivrenboallu",
+    "previous": "Ovddit slide",
+    "next": "Boahtte slide",
+    "play": "Čuojat automáhtalaččat",
+    "pause": "Bisán",
+    "slideOf": "Slide {number} {total}:s",
+    "slidePicker": "Mana slidii",
+    "slideChanged": "Slide {number} {total}:s: {title}",
+    "untitledSlide": "Namakeahtes slide",
+    "keyboardHint": "Geavat njuolggoboahtaliid sirdit slideid gaskka.",
+    "emptyDeck": "Dán presentašuvnnas eai leat slidet."
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "rating": {
+    "prompt": "Wéi zefridde waart Dir?",
+    "hint": "Bewäert dëst Gespréich",
+    "star": "{rating} vu 5",
+    "labels": [
+      "Ganz schlecht",
+      "Schlecht",
+      "OK",
+      "Gutt",
+      "Super"
+    ],
+    "commentPlaceholder": "Erzielt eis méi (optional)",
+    "submit": "Schécken",
+    "thanks": "Merci fir Äre Feedback!",
+    "failed": "Är Bewäertung konnt net geschéckt ginn. Probéiert et w.e.g. nach eng Kéier.",
+    "rated": "Dir hutt dëst Gespréich mat {rating}/5 bewäert"
+  },
+  "away": {
+    "title": "Mir sinn de Moment net do",
+    "message": "Loosst eis eng Noriicht, a mir mellen eis per E-Mail bei Iech.",
+    "backAt": "Zréck um {time}",
+    "backOn": "Zréck {day} um {time}",
+    "emailTitle": "Loosst Är E-Mail-Adress do, fir datt mir Iech äntwerte kënnen",
+    "emailHint": "Mir sinn de Moment net do, dofir äntwere mir per E-Mail."
+  },
+  "replyTime": {
+    "few_minutes": "Äntwert normalerweis bannent e puer Minutten",
+    "hour": "Äntwert normalerweis bannent enger Stonn",
+    "few_hours": "Äntwert normalerweis bannent e puer Stonnen",
+    "day": "Äntwert normalerweis bannent engem Dag"
+  },
+  "signIn": {
+    "title": "Loggt Iech an, fir mat eis ze chatten",
+    "message": "Loggt Iech op {site} an, fir mat eis ze chatten.",
+    "messageNoSite": "Loggt Iech op dëser Websäit an, fir mat eis ze chatten.",
+    "hint": "Soubal Dir ageloggt sidd, ginn Är Gespréicher hei ugewisen."
+  },
+  "selfService": {
+    "suggestionsTitle": "Dës Artikele kéinten hëllefen",
+    "openArticle": "Artikel opmaachen",
+    "showExcerpt": "Resumé weisen",
+    "hideExcerpt": "Resumé verstoppen",
+    "dismiss": "Verwerfen"
+  },
+  "thread": {
+    "you": "Dir",
+    "justNow": "Grad elo"
+  },
+  "common": {
+    "close": "Zoumaachen",
+    "back": "Zréck",
+    "support": "Support",
+    "conversation": "Gespréich"
+  },
+  "launcher": {
+    "open": "Hëllef-Widget opmaachen",
+    "close": "Hëllef-Widget zoumaachen",
+    "logoAlt": "Hëllef"
+  },
+  "nav": {
+    "home": "Startsäit",
+    "messages": "Messagen"
+  },
+  "home": {
+    "greeting": "Moien {name} 👋",
+    "greetingNoName": "Moien 👋",
+    "recentMessage": "Lescht Noriicht",
+    "sendMessage": "Schéckt eis eng Message"
+  },
+  "messages": {
+    "title": "Messagen",
+    "empty": "Keng Messagen",
+    "emptyHint": "Noriichte vum Team ginn hei ugewisen",
+    "closed": "Zou"
+  },
+  "conversation": {
+    "notSent": "Net geschéckt · Tippt, fir et nach eng Kéier ze probéieren",
+    "sending": "Gëtt geschéckt…",
+    "closedEvent": "Gespréich zougemaach",
+    "reopenedEvent": "Gespréich nei opgemaach",
+    "assignedEvent": "E Member vum Team ass an d'Gespréich komm",
+    "replySoon": "D'Team äntwert, sou séier et kann",
+    "typing": "{name} tippt…",
+    "typingLabel": "Schreift",
+    "closedNotice": "Dëst Gespréich gouf zougemaach. Schéckt eng Noriicht, fir et nees opzemaachen.",
+    "askPlaceholder": "Stellt eng Fro…",
+    "replyPlaceholder": "Äntwert schreiwen…",
+    "messageLabel": "Message",
+    "attach": "Fichier unhänken",
+    "send": "Schécken",
+    "removeFile": "{name} ewechhuelen"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "Dir kënnt bis zu {count} Fichier unhänken",
+      "other": "Dir kënnt bis zu {count} Fichieren unhänken"
+    },
+    "unsupportedType": "Dëse Fichierstyp gëtt net ënnerstëtzt",
+    "tooLarge": "De Fichier ass ze grouss (max. {size} MB)",
+    "uploadFailed": "Eroplueden huet net geklappt"
+  },
+  "email": {
+    "notifiedAt": "Dir gitt ënner {email} informéiert",
+    "title": "Per E-Mail informéiert ginn",
+    "hint": "Mir schécken Iech eng E-Mail, wa mir äntweren, falls Dir d'Säit verlooss hutt.",
+    "placeholder": "you@example.com",
+    "save": "Späicheren",
+    "invalid": "Gitt w.e.g. eng gülteg E-Mail-Adress an."
+  },
+  "time": {
+    "now": "elo",
+    "minutes": "{count} Min.",
+    "hours": "{count} St.",
+    "days": "{count} D."
+  },
+  "poweredBy": "Bereetgestallt vun",
+  "errors": {
+    "title": "Et ass eppes schifgaang",
+    "body": "Am Widget ass e Feeler opgetrueden.",
+    "retry": "Nach eng Kéier probéieren",
+    "loadFailed": "De Chat konnt net gelueden ginn. Probéiert et méi spéit nach eng Kéier."
+  }
+}

@@ -406,7 +406,7 @@
     <string name="weldbooks_expense_quick_transport">Μεταφορά</string>
     <string name="weldbooks_expense_quick_travel">Ταξίδια</string>
     <string name="weldbooks_expense_quick_utilities">Κοινωφελείς υπηρεσίες</string>
-    <string name="weldbooks_expense_quick_vendor_placeholder">e.g. Shell, Amazon</string>
+    <string name="weldbooks_expense_quick_vendor_placeholder">για παράδειγμα Shell, Amazon</string>
     <string name="weldbooks_expenses_add_expense">Προσθήκη δαπάνης</string>
     <string name="weldbooks_expenses_empty_description">Σαρώστε μια απόδειξη ή προσθέστε μια δαπάνη για να αρχίσετε την παρακολούθηση των εξόδων.</string>
     <string name="weldbooks_expenses_empty_title">Δεν υπάρχουν ακόμη δαπάνες</string>

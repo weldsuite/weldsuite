@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "defaultTitle": "Vorm",
+    "landingTitle": "WeldForms",
+    "landingDescription": "WeldFormsiga tehtud vormid ja küsitlused."
+  },
+  "landing": {
+    "title": "WeldForms",
+    "body": "Vormile vastamiseks ava selle link."
+  },
+  "notFound": {
+    "title": "Vormi ei leitud",
+    "body": "See link ei vii vormini. Kontrolli aadressi või küsi seda saatnud isikult."
+  },
+  "states": {
+    "closed": {
+      "title": "See vorm on suletud",
+      "body": "See ei võta praegu vastuseid vastu."
+    },
+    "not_open_yet": {
+      "title": "See vorm pole veel avatud",
+      "body": "See hakkab vastuseid vastu võtma hiljem. Proovi siis uuesti."
+    },
+    "past_close_date": {
+      "title": "See vorm on suletud",
+      "body": "Sulgemiskuupäev on möödas, seega see enam vastuseid ei võta."
+    },
+    "limit_reached": {
+      "title": "See vorm on täis",
+      "body": "See on jõudnud vastuste maksimaalse arvuni."
+    },
+    "over_quota": {
+      "title": "See vorm ei saa praegu vastuseid vastu võtta",
+      "body": "Võta ühendust isikuga, kes sulle lingi saatis."
+    },
+    "suspended": {
+      "title": "See vorm pole saadaval",
+      "body": "See võeti pärast teavitust võrgust maha."
+    },
+    "held": {
+      "title": "See vorm pole veel saadaval",
+      "body": "Seda vaadatakse üle ja see naaseb, kui läbib kontrolli."
+    },
+    "unpublished": {
+      "title": "See vorm pole saadaval",
+      "body": "Seda pole veel avaldatud."
+    }
+  },
+  "members": {
+    "title": "Vastata saavad ainult tööruumi liikmed",
+    "body": "Selle vormi avamiseks logi sisse WeldSuite’i.",
+    "button": "Ava WeldSuite'is"
+  },
+  "completed": {
+    "title": "Sa oled juba vastanud",
+    "body": "See vorm võtab vastu ühe vastuse inimese kohta. Täname sinu vastuse eest."
+  },
+  "invitation": {
+    "revokedTitle": "See kutse pole enam kehtiv",
+    "revokedBody": "Seda saatnud isik võttis selle tagasi. Küsi temalt uut linki.",
+    "invalidTitle": "See kutse link ei tööta",
+    "invalidBody": "Kontrolli, et kopeerisid kogu lingi, või küsi seda saatnud isikult."
+  },
+  "loading": "Vormi avamine",
+  "error": {
+    "title": "Midagi läks valesti",
+    "body": "Vormi ei saanud avada. Kontrolli ühendust ja proovi uuesti.",
+    "retry": "Proovi uuesti"
+  },
+  "submit": {
+    "rejected": "Sinu vastuseid ei võetud vastu. Oota mõni sekund ja saada need uuesti.",
+    "rateLimited": "Praegu saadetakse liiga palju vastuseid. Oota minut ja proovi uuesti.",
+    "alreadySubmitted": "Need vastused on juba saadetud.",
+    "failed": "Sinu vastuseid ei saanud saata. Proovi uuesti."
+  },
+  "verify": {
+    "emailTitle": "Kinnita oma e-posti aadress",
+    "emailBody": "See vorm küsib kinnitatud e-posti aadressi. Saadame sulle 6-kohalise koodi.",
+    "emailLabel": "E-posti aadress",
+    "emailPlaceholder": "name@example.com",
+    "sendCode": "Saada kood",
+    "sending": "Saatmine",
+    "codeTitle": "Sisesta oma kood",
+    "codeBody": "Saatsime 6-kohalise koodi aadressile {email}. See kehtib 10 minutit.",
+    "codeLabel": "6-kohaline kood",
+    "verify": "Jätka",
+    "verifying": "Arvelduskonto",
+    "wrongCode": "See kood pole õige. Katseid on jäänud {attemptsLeft}.",
+    "locked": "Liiga palju valesid koode. Proovi uuesti 15 minuti pärast.",
+    "rateLimited": "Liiga palju päringuid. Oota hetk ja proovi uuesti.",
+    "resend": "Saada uus kood",
+    "changeEmail": "Kasuta teist aadressi",
+    "sent": "Uus kood on teel.",
+    "botFailed": "Kontroll, et oled inimene, ebaõnnestus. Laadi leht uuesti ja proovi uuesti.",
+    "generic": "See ei õnnestunud. Proovi uuesti."
+  },
+  "botCheck": {
+    "checking": "Kontrollime, et oled inimene",
+    "unavailable": "Kontrolli, et oled inimene, ei saanud laadida. Keela sellel lehel sisu blokeerijad ja laadi uuesti."
+  },
+  "footer": {
+    "badge": "Tehtud WeldFormsiga",
+    "passwords": "Ära kunagi saada paroole WeldFormsi kaudu.",
+    "report": "Teata kuritarvitusest"
+  },
+  "report": {
+    "title": "Teata sellest vormist",
+    "body": "Ütle meile, mis sellel viga on. Meie meeskond vaatab iga teate üle.",
+    "reasonLabel": "Mis on viga?",
+    "reasons": {
+      "phishing": "See küsib paroole või üritab teavet varastada",
+      "spam": "See on rämpspost",
+      "illegal": "See on ebaseaduslik või kahjulik",
+      "other": "Midagi muud"
+    },
+    "detailsLabel": "Üksikasjad (valikuline)",
+    "detailsPlaceholder": "Mida sa nägid?",
+    "emailLabel": "Sinu e-post (valikuline)",
+    "emailPlaceholder": "Et saaksime ühendust võtta",
+    "cancel": "Tühista",
+    "submit": "Saada teade",
+    "submitting": "Saatmine",
+    "thanksTitle": "Aitäh",
+    "thanksBody": "Saime sinu teate kätte.",
+    "failed": "Teadet ei saanud saata. Proovi uuesti.",
+    "close": "Sulge"
+  },
+  "renderer": {
+    "next": "Edasi",
+    "ok": "OK",
+    "submit": "Esita",
+    "back": "Tagasi",
+    "start": "Alusta",
+    "shiftEnterHint": "Shift + Enter reavahetuseks",
+    "typeAnswer": "Kirjuta oma vastus siia...",
+    "other": "Muu",
+    "otherPlaceholder": "Kirjuta oma vastus",
+    "chooseUpTo": "Vali kuni {max}",
+    "chooseAtLeast": "Vali vähemalt {min}",
+    "chooseBetween": "Vali {min} kuni {max}",
+    "chooseAny": "Vali nii palju, kui soovid",
+    "yes": "Jah",
+    "no": "Ei",
+    "accept": "Nõustun",
+    "decline": "Ei nõustu",
+    "select": "Vali valik",
+    "search": "Otsi",
+    "noResults": "Tulemusi pole",
+    "dropFiles": "Lase failid siia",
+    "browse": "Vali fail",
+    "removeFile": "Eemalda {name}",
+    "uploading": "Üleslaadimine",
+    "uploadFailed": "Üleslaadimine ebaõnnestus. Proovi uuesti.",
+    "fileTooLarge": "See fail on suurem kui {max} MB.",
+    "fileTypeNotAllowed": "Seda tüüpi faili ei lubata.",
+    "signatureHint": "Allkirjasta kastis",
+    "signatureClear": "Tühjenda",
+    "signatureSaving": "Allkirja salvestamine",
+    "signatureSaved": "Allkiri salvestatud",
+    "rankingHint": "Lohista valikud või kasuta nooli, et need järjestada",
+    "rankingKeep": "Säilita see järjekord",
+    "moveUp": "Liiguta {item} üles",
+    "moveDown": "Liiguta {item} alla",
+    "ratingOption": "{value} / {max}",
+    "progressLabel": "Edenemine",
+    "progressPercent": "{percent}% täidetud",
+    "progressProportion": "{current} / {total}",
+    "pageOf": "Leht {current} / {total}",
+    "day": "Päev",
+    "month": "Kuu",
+    "year": "Aasta",
+    "firstName": "Eesnimi",
+    "lastName": "Perekonnanimi",
+    "email": "E-post",
+    "phone": "Telefon",
+    "company": "Ettevõte",
+    "line1": "Aadress",
+    "line2": "Aadressi 2. rida",
+    "city": "Linn",
+    "state": "Osariik või provints",
+    "postalCode": "Postiindeks",
+    "country": "Riik",
+    "required": "kohustuslik",
+    "optional": "valikuline",
+    "submitting": "Saatmine",
+    "submitFailed": "Sinu vastuseid ei saanud saata. Kontrolli ühendust ja proovi uuesti.",
+    "fixErrors": "Mõned vastused vajavad sinu tähelepanu.",
+    "yourScore": "Sinu tulemus: {score}",
+    "quizHeading": "Sinu vastused",
+    "quizCorrect": "Õige",
+    "quizIncorrect": "Vale",
+    "yourAnswer": "Sinu vastus",
+    "correctAnswer": "Õige vastus",
+    "noAnswer": "Vastust pole",
+    "redirecting": "Suuname sind edasi...",
+    "previewRedirect": "Vastajad suunatakse aadressile {url}",
+    "video": "Video",
+    "errors": {
+      "required": "Sellele küsimusele tuleb vastata",
+      "invalid": "See vastus pole kehtiv",
+      "invalid_email": "Sisesta kehtiv e-posti aadress",
+      "invalid_url": "Sisesta kehtiv veebiaadress",
+      "invalid_phone": "Sisesta kehtiv telefoninumber",
+      "invalid_date": "Sisesta kehtiv kuupäev",
+      "date_too_early": "Kuupäev ei tohi olla enne kuupäeva {min}",
+      "date_too_late": "Kuupäev ei tohi olla pärast kuupäeva {max}",
+      "too_long": "Kasuta kuni {max} märki",
+      "too_small": "Arv peab olema vähemalt {min}",
+      "too_large": "Arv tohib olla kõige rohkem {max}",
+      "not_integer": "Kasuta täisarvu",
+      "too_many_decimals": "Kasuta kuni {decimals} kümnendkohta",
+      "invalid_choice": "Vali üks valikutest",
+      "too_few_choices": "Vali vähemalt {min}",
+      "too_many_choices": "Vali kuni {max}",
+      "must_accept": "Jätkamiseks pead nõustuma",
+      "too_many_files": "Saad lisada kuni {max} faili"
+    }
+  }
+}

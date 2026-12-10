@@ -1,0 +1,124 @@
+{
+  "rating": {
+    "prompt": "Hvordan klarede vi os?",
+    "hint": "Bedøm denne samtale",
+    "star": "{rating} ud af 5",
+    "labels": [
+      "Forfærdelig",
+      "Dårlig",
+      "OK",
+      "God",
+      "Fantastisk"
+    ],
+    "commentPlaceholder": "Fortæl os mere (valgfrit)",
+    "submit": "Send",
+    "thanks": "Tak for din feedback!",
+    "failed": "Din bedømmelse kunne ikke sendes. Prøv igen.",
+    "rated": "Du gav denne samtale {rating}/5"
+  },
+  "away": {
+    "title": "Vi er ikke til stede lige nu",
+    "message": "Efterlad en besked, så vender vi tilbage til dig via e-mail.",
+    "backAt": "Tilbage kl. {time}",
+    "backOn": "Tilbage {day} kl. {time}",
+    "emailTitle": "Efterlad din e-mail, så vi kan svare",
+    "emailHint": "Vi er ikke til stede lige nu, så vi svarer via e-mail."
+  },
+  "replyTime": {
+    "few_minutes": "Svarer normalt inden for få minutter",
+    "hour": "Svarer normalt inden for en time",
+    "few_hours": "Svarer normalt inden for få timer",
+    "day": "Svarer normalt inden for en dag"
+  },
+  "signIn": {
+    "title": "Log ind for at chatte med os",
+    "message": "Log ind på {site} for at chatte med os.",
+    "messageNoSite": "Log ind på dette website for at chatte med os.",
+    "hint": "Når du er logget ind, vises dine samtaler her."
+  },
+  "selfService": {
+    "suggestionsTitle": "Disse artikler kan måske hjælpe",
+    "openArticle": "Åbn artikel",
+    "showExcerpt": "Vis resumé",
+    "hideExcerpt": "Skjul resumé",
+    "dismiss": "Afvis"
+  },
+  "thread": {
+    "you": "Du",
+    "justNow": "Lige nu"
+  },
+  "common": {
+    "close": "Luk",
+    "back": "Tilbage",
+    "support": "Support",
+    "conversation": "Samtale"
+  },
+  "launcher": {
+    "open": "Åbn hjælpewidget",
+    "close": "Luk hjælpewidget",
+    "logoAlt": "Hjælp"
+  },
+  "nav": {
+    "home": "Start",
+    "messages": "Beskeder"
+  },
+  "home": {
+    "greeting": "Hej {name} 👋",
+    "greetingNoName": "Hej med dig 👋",
+    "recentMessage": "Seneste besked",
+    "sendMessage": "Send os en besked"
+  },
+  "messages": {
+    "title": "Beskeder",
+    "empty": "Ingen beskeder",
+    "emptyHint": "Beskeder fra teamet vises her",
+    "closed": "Lukket"
+  },
+  "conversation": {
+    "notSent": "Ikke sendt · Tryk for at prøve igen",
+    "sending": "Sender…",
+    "closedEvent": "Samtale lukket",
+    "reopenedEvent": "Samtale genåbnet",
+    "assignedEvent": "En kollega har sluttet sig til samtalen",
+    "replySoon": "Teamet svarer, så snart de kan",
+    "typing": "{name} skriver…",
+    "typingLabel": "Skriver",
+    "closedNotice": "Denne samtale er lukket. Send en besked for at genåbne den.",
+    "askPlaceholder": "Stil et spørgsmål…",
+    "replyPlaceholder": "Skriv et svar…",
+    "messageLabel": "Besked",
+    "attach": "Vedhæft en fil",
+    "send": "Send",
+    "removeFile": "Fjern {name}"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "Du kan vedhæfte op til {count} fil",
+      "other": "Du kan vedhæfte op til {count} filer"
+    },
+    "unsupportedType": "Denne filtype understøttes ikke",
+    "tooLarge": "Filen er for stor (maks. {size} MB)",
+    "uploadFailed": "Upload mislykkedes"
+  },
+  "email": {
+    "notifiedAt": "Du får besked på {email}",
+    "title": "Få besked via e-mail",
+    "hint": "Vi sender dig en e-mail, når vi svarer, hvis du er gået.",
+    "placeholder": "du@example.com",
+    "save": "Gem",
+    "invalid": "Angiv en gyldig e-mailadresse."
+  },
+  "time": {
+    "now": "nu",
+    "minutes": "{count} min",
+    "hours": "{count} t",
+    "days": "{count} d."
+  },
+  "poweredBy": "Leveret af",
+  "errors": {
+    "title": "Noget gik galt",
+    "body": "Der opstod en fejl i widgetten.",
+    "retry": "Prøv igen",
+    "loadFailed": "Chatten kunne ikke indlæses. Prøv igen senere."
+  }
+}

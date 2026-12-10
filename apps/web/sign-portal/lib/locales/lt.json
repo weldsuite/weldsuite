@@ -1,0 +1,182 @@
+{
+  "metaTitle": "Pasirašyti dokumentą",
+  "metaDescription": "Peržiūrėkite ir pasirašykite jums atsiųstą dokumentą.",
+  "home": {
+    "title": "Pasirašyti dokumentą",
+    "body": "Atidarykite gautame el. laiške esančią nuorodą, kad peržiūrėtumėte ir pasirašytumėte dokumentą."
+  },
+  "poweredBy": "Elektroninius parašus teikia WeldSign",
+  "language": "Kalba",
+  "loading": "Įkeliama",
+  "opening": {
+    "title": "Atidaromas jūsų dokumentas"
+  },
+  "notFound": {
+    "title": "Ši nuoroda neveikia",
+    "body": "Nuoroda negalioja arba nebėra aktyvi. Paprašykite ją atsiuntusio asmens naujos."
+  },
+  "error": {
+    "title": "Kažkas nepavyko",
+    "body": "Nepavyko įkelti jūsų dokumento. Patikrinkite ryšį ir bandykite dar kartą.",
+    "retry": "Bandyti dar kartą",
+    "generic": "Kažkas nepavyko. Bandykite dar kartą.",
+    "network": "Nepavyko pasiekti serverio. Patikrinkite ryšį ir bandykite dar kartą."
+  },
+  "code": {
+    "emailTitle": "Įveskite kodą",
+    "emailBody": "Išsiuntėme kodą adresu {hint}. Įveskite jį, kad atidarytumėte dokumentą.",
+    "emailBodyNoHint": "Išsiuntėme kodą jūsų el. pašto adresu. Įveskite jį, kad atidarytumėte dokumentą.",
+    "accessTitle": "Įveskite prieigos kodą",
+    "accessBody": "Siuntėjas pateikė jums prieigos kodą. Įveskite jį, kad atidarytumėte dokumentą.",
+    "label": "Kodas",
+    "submit": "Tęsti",
+    "verifying": "Einamoji",
+    "resend": "Siųsti naują kodą",
+    "resent": "Išsiuntėme jums naują kodą.",
+    "wrongCode": "Šis kodas neteisingas.",
+    "wrongCodeAttemptsLeft": {
+      "one": "Kodas neteisingas. Liko {count} bandymas.",
+      "few": "Kodas neteisingas. Liko {count} bandymai.",
+      "other": "Kodas neteisingas. Liko {count} bandymų."
+    },
+    "locked": "Per daug neteisingų bandymų. Paprašykite siuntėjo atsiųsti jums naują nuorodą.",
+    "tooManyResends": "Kodo paprašėte ką tik. Palaukite minutę ir bandykite dar kartą."
+  },
+  "closed": {
+    "expired": {
+      "title": "Šio prašymo galiojimas baigėsi",
+      "body": "Šio dokumento pasirašymo laikas baigėsi. Paprašykite siuntėjo atsiųsti jį dar kartą."
+    },
+    "voided": {
+      "title": "Šis prašymas atšauktas",
+      "body": "Siuntėjas atšaukė šį prašymą, todėl dokumento nebegalima pasirašyti."
+    },
+    "declined": {
+      "title": "Šis prašymas atmestas",
+      "body": "Vienas iš pasirašančiųjų atsisakė pasirašyti, todėl dokumento nebegalima pasirašyti."
+    },
+    "youDeclined": {
+      "title": "Atsisakėte pasirašyti",
+      "body": "Informavome siuntėją. Galite uždaryti šį puslapį."
+    }
+  },
+  "consent": {
+    "title": "Prieš pasirašant",
+    "intro": "{sender} prašo jūsų peržiūrėti ir pasirašyti „{title}“.",
+    "introNoSender": "Jūsų paprašyta peržiūrėti ir pasirašyti „{title}“.",
+    "disclosureTitle": "Elektroniniai įrašai ir parašai",
+    "disclosure": [
+      "Pasirinkdami „Sutinku“ sutinkate peržiūrėti ir pasirašyti šį dokumentą elektroniniu būdu.",
+      "Jūsų elektroninis parašas yra toks pat įpareigojantis kaip ranka rašytas parašas.",
+      "Pasirašyto dokumento kopiją galėsite atsisiųsti, kai visi pasirašys.",
+      "Bet kada galite paprašyti siuntėjo popierinės kopijos.",
+      "Neprivalote sutikti. Vietoj to galite atsisakyti pasirašyti."
+    ],
+    "agree": "Sutinku",
+    "agreeing": "Saugoma",
+    "decline": "Atsisakyti pasirašyti",
+    "review": "Peržiūrėti dokumentą"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Išplėstinis elektroninis parašas",
+      "qes": "Kvalifikuotas elektroninis parašas"
+    },
+    "levelBody": {
+      "aes": "Šiam dokumentui reikia išplėstinio elektroninio parašo. Jis susietas tik su jumis ir parodo, jei dokumentas vėliau pakeičiamas.",
+      "qes": "Šiam dokumentui reikia kvalifikuoto elektroninio parašo. ES jis turi tokią pačią teisinę galią kaip ranka rašytas parašas."
+    },
+    "confirmWith": "Savo tapatybę patvirtinsite per {provider}. Turėkite po ranka pasą ar asmens tapatybės kortelę: gali tekti ją nuskenuoti telefonu.",
+    "confirmWithoutProvider": "Savo tapatybę patvirtinsite per patikimumo užtikrinimo paslaugų teikėją. Turėkite po ranka pasą ar asmens tapatybės kortelę: gali tekti ją nuskenuoti telefonu.",
+    "finish": "Pereiti į {provider}",
+    "finishNoProvider": "Pereiti prie tapatybės patikros",
+    "finishing": "Atidaroma",
+    "unavailable": "Pasirašymas sertifikatu šiuo metu negalimas. Bandykite vėliau arba kreipkitės į siuntėją.",
+    "returnedFailed": "Pasirašyti per {provider} nepavyko. Galite bandyti dar kartą arba atsisakyti pasirašyti.",
+    "returnedFailedNoProvider": "Pasirašyti nepavyko. Galite bandyti dar kartą arba atsisakyti pasirašyti.",
+    "returnedCancelled": "Sustojote prieš pasirašydami. Galite bandyti dar kartą arba atsisakyti pasirašyti.",
+    "signedWith": {
+      "aes": "Pasirašyta išplėstiniu elektroniniu parašu",
+      "qes": "Pasirašyta kvalifikuotu elektroniniu parašu"
+    },
+    "evidence": "Atsisiųsti įrodymų ataskaitą"
+  },
+  "sign": {
+    "from": "Siuntėjas: {sender}",
+    "page": "{page} puslapis iš {total}",
+    "pdfLoading": "Įkeliamas dokumentas",
+    "pdfFailed": "Nepavyko parodyti šio dokumento.",
+    "pdfRetry": "Bandyti dar kartą",
+    "fieldsLeft": {
+      "one": "Liko {count} privalomas laukas",
+      "few": "Liko {count} privalomi laukai",
+      "other": "Liko {count} privalomų laukų"
+    },
+    "allDone": "Visi privalomi laukai užpildyti",
+    "next": "Kitas laukas",
+    "start": "Pradėti",
+    "finish": "Baigti",
+    "finishing": "Užbaigiama",
+    "menu": "Daugiau parinkčių",
+    "decline": "Atsisakyti pasirašyti",
+    "finishFailed": "Nepavyko užbaigti pasirašymo. Patikrinkite laukus ir bandykite dar kartą.",
+    "finishPending": "Jūsų parašas išsaugotas, bet prašymo dar nepavyko užbaigti. Po akimirkos dar kartą pasirinkite „Užbaigti“.",
+    "sessionExpired": "Jūsų seansas baigėsi. Jei tai kartojasi, dar kartą atidarykite nuorodą.",
+    "signHere": "Pasirašykite čia",
+    "initialHere": "Pradinis",
+    "signatureField": "Parašo laukas",
+    "initialsField": "Inicialų laukas",
+    "changeSignature": "Keisti parašą",
+    "changeInitials": "Keisti inicialus",
+    "textField": "Teksto laukas",
+    "checkboxField": "Žymimasis langelis",
+    "autoField": "Užpildyta automatiškai",
+    "required": "privaloma"
+  },
+  "adopt": {
+    "signatureTitle": "Pasirinkite savo parašą",
+    "initialsTitle": "Pasirinkite savo inicialus",
+    "description": "Jis bus naudojamas visuose tokio tipo dokumento laukuose.",
+    "tabDraw": "Piešti",
+    "tabType": "Tipas",
+    "tabUpload": "Įkelti",
+    "drawLabel": "Pieškite čia pirštu arba pele",
+    "drawArea": "Piešimo sritis",
+    "clear": "Išvalyti",
+    "typeLabel": "Jūsų vardas",
+    "typeLabelInitials": "Jūsų inicialai",
+    "typePreview": "Peržiūra",
+    "uploadChoose": "Pasirinkite paveikslėlį",
+    "uploadReplace": "Pasirinkti kitą vaizdą",
+    "uploadHint": "Naudokite savo parašo ant balto popieriaus nuotrauką arba nuskaitytą vaizdą. PNG arba JPG.",
+    "uploadInvalid": "Šis failas nėra vaizdas, kurį galime nuskaityti.",
+    "uploadTooBig": "Vaizdas per didelis. Pasirinkite mažesnį nei 8 MB.",
+    "empty": "Pirmiausia pridėkite savo parašą.",
+    "emptyInitials": "Pirmiausia pridėkite savo inicialus.",
+    "tooLarge": "Parašas per daug detalus. Išvalykite jį ir pabandykite paprastesnį.",
+    "confirm": "Patvirtinti ir naudoti",
+    "cancel": "Atšaukti",
+    "close": "Uždaryti"
+  },
+  "decline": {
+    "title": "Atsisakyti pasirašyti",
+    "body": "Siuntėjas bus informuotas, kad atsisakėte, ir dėl kokios priežasties. To negalima anuliuoti.",
+    "reasonLabel": "Priežastis",
+    "reasonPlaceholder": "Paaiškinkite siuntėjui, kodėl nepasirašote",
+    "reasonRequired": "Įveskite priežastį.",
+    "submit": "Atmesti",
+    "submitting": "Atsisakoma",
+    "cancel": "Grįžti",
+    "failed": "Nepavyko išsiųsti jūsų atsakymo. Bandykite dar kartą."
+  },
+  "result": {
+    "signedTitle": "Pasirašėte",
+    "signedBody": "Ačiū. Kai visi pasirašys, el. paštu atsiųsime jums pasirašytą dokumentą.",
+    "notYetTitle": "Dar ne jūsų eilė",
+    "notYetBody": "Pirmiausia turi pasirašyti kiti asmenys. Kai ateis jūsų eilė, atsiųsime jums el. laišką.",
+    "completedTitle": "Visi pasirašė",
+    "completedBody": "Dokumentas užbaigtas. Atsisiųskite savo pasirašytą kopiją toliau.",
+    "download": "Atsisiųsti pasirašytą PDF",
+    "sentBy": "Atsiuntė {sender}"
+  }
+}

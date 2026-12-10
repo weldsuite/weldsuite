@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Presentasjon"
+  },
+  "join": {
+    "title": "Bli med i en presentasjon",
+    "body": "Skriv inn koden du ser på presentatørens skjerm.",
+    "codeLabel": "Kode",
+    "submit": "Bli med",
+    "submitting": "Blir med …",
+    "invalidCode": "Det er ikke en gyldig kode. Sjekk koden på skjermen.",
+    "notFound": "Ingen presentasjon pågår for denne koden. Sjekk koden, eller spør presentatøren.",
+    "failed": "Kunne ikke bli med i presentasjonen. Prøv igjen.",
+    "tooManyAttempts": "For mange forsøk. Vent litt og prøv igjen."
+  },
+  "notFound": {
+    "title": "Fant ikke siden",
+    "body": "Denne lenken fører ikke til en presentasjon. Sjekk adressen, eller spør personen som sendte den."
+  },
+  "error": {
+    "title": "Noe gikk galt",
+    "body": "Siden kunne ikke lastes inn. Prøv igjen om et øyeblikk.",
+    "retry": "Prøv igjen"
+  },
+  "live": {
+    "loading": "Laster inn presentasjonen …",
+    "loadFailed": "Presentasjonen kunne ikke lastes inn.",
+    "retry": "Prøv igjen",
+    "connecting": "Kobler til …",
+    "reconnecting": "Tilkoblingen ble brutt. Prøver å koble til igjen …",
+    "ended": {
+      "title": "Denne presentasjonen er avsluttet",
+      "body": "Takk for at du så på.",
+      "joinAnother": "Bli med i en annen presentasjon"
+    },
+    "waiting": "Venter på at presentatøren starter.",
+    "slideLabel": "Lysbilde {number} av {total}",
+    "slideChanged": "Lysbilde {number} av {total}: {title}",
+    "untitledSlide": "Lysbilde uten tittel",
+    "textHeading": "Tekst på dette lysbildet",
+    "followingHint": "Du følger presentatøren."
+  },
+  "poll": {
+    "heading": "Avstemning",
+    "waiting": "Presentatøren har ikke åpnet denne avstemningen ennå.",
+    "closed": "Denne avstemningen er stengt.",
+    "opened": "En avstemning er åpen: {question}",
+    "closedAnnouncement": "Avstemningen er stengt.",
+    "resultsAnnouncement": "Resultatene vises.",
+    "singleHint": "Velg ett alternativ.",
+    "multipleHint": "Velg opptil {max} alternativer.",
+    "multipleHintAny": "Velg ett eller flere alternativer.",
+    "maxReached": "Du kan velge maksimalt {max} alternativer.",
+    "ratingHint": "Velg en poengsum.",
+    "ratingScale": "Poengsum fra {min} til {max}",
+    "rankingHint": "Sorter alternativene i rekkefølge, best først. Dra et alternativ, bruk knappene, eller trykk Alt sammen med piltastene.",
+    "nameLabel": "Navnet ditt (valgfritt)",
+    "nameHint": "Uten navn er svaret ditt anonymt.",
+    "submit": "Send svar",
+    "update": "Endre svar",
+    "sending": "Sender …",
+    "sent": "Svaret ditt er sendt. Du kan endre det mens avstemningen er åpen.",
+    "updated": "Svaret ditt er endret.",
+    "chooseFirst": "Velg et svar først.",
+    "error": "Svaret ditt kunne ikke sendes. Prøv igjen.",
+    "notOpen": "Denne avstemningen er ikke lenger åpen.",
+    "rateLimited": "For mange svar. Vent litt og prøv igjen.",
+    "moveUp": "Flytt {option} opp",
+    "moveDown": "Flytt {option} ned",
+    "dragHandle": "Dra {option} for å endre rekkefølgen",
+    "moved": "{option} er nå nummer {position} av {total}",
+    "results": "Resultater",
+    "responses": "{count} svar",
+    "oneResponse": "1 svar",
+    "average": "Gjennomsnittlig poengsum: {value}",
+    "points": "{count} poeng",
+    "votes": "{count} stemmer",
+    "noResultsYet": "Ingen svar ennå."
+  },
+  "published": {
+    "passwordTitle": "Denne presentasjonen er beskyttet",
+    "passwordBody": "Skriv inn passordet du fikk for å åpne {title}.",
+    "passwordLabel": "Passord",
+    "unlock": "Åpne presentasjon",
+    "unlocking": "Åpner …",
+    "wrongPassword": "Passordet er feil.",
+    "unlockFailed": "Kunne ikke sjekke passordet. Prøv igjen.",
+    "notFound": {
+      "title": "Fant ikke presentasjonen",
+      "body": "Denne lenken fører ikke lenger til en presentasjon. Den kan ha utløpt eller blitt trukket tilbake."
+    },
+    "loading": "Laster inn presentasjonen …",
+    "loadFailed": "Presentasjonen kunne ikke lastes inn.",
+    "retry": "Prøv igjen",
+    "sessionExpired": "Passordkontrollen er utløpt. Skriv inn passordet på nytt.",
+    "controls": "Presentasjonskontroller",
+    "previous": "Forrige lysbilde",
+    "next": "Neste lysbilde",
+    "play": "Spill av automatisk",
+    "pause": "Sett på pause",
+    "slideOf": "Lysbilde {number} av {total}",
+    "slidePicker": "Gå til lysbilde",
+    "slideChanged": "Lysbilde {number} av {total}: {title}",
+    "untitledSlide": "Lysbilde uten tittel",
+    "keyboardHint": "Bruk piltastene for å bevege deg mellom lysbildene.",
+    "emptyDeck": "Denne presentasjonen har ingen lysbilder."
+  }
+}

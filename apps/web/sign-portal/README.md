@@ -24,6 +24,16 @@ Layout: pages and server routes in `src/routes/`, the signer UI in
 routes run the operations through `signer-portal.ts`, which uses the HTTP
 client in `portal-client.ts`.
 
+The portal speaks the 40 languages of `@weldsuite/i18n/locales/config`: the
+recipient's language (the sender picks it), else the browser's, else English,
+and the signer can switch. The English, Dutch, Spanish and French text is
+`signPortal` in `packages/core/i18n/src/locales/<locale>/sign-portal.ts`;
+change English there and add the same keys to the other three. The other
+languages are `lib/locales/<locale>.json`, written from their translation
+memories by `pnpm i18n:translate write` (never edit them by hand). The server
+loads only the language it renders, and the browser loads a language when the
+signer switches to it (`lib/i18n.ts`).
+
 `pnpm build` (the image runs `build:node`, the same) writes a Node server to
 `dist/` with every dependency bundled; `node node/server.mjs` serves it
 (`PORT`, `/healthz` for the probes). The image is the `sign-portal` target of

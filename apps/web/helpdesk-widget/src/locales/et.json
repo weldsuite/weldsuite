@@ -1,0 +1,124 @@
+{
+  "rating": {
+    "prompt": "Kuidas meil läks?",
+    "hint": "Hinda seda vestlust",
+    "star": "{rating} viiest",
+    "labels": [
+      "Kohutav",
+      "Halb",
+      "OK",
+      "Hea",
+      "Suurepärane"
+    ],
+    "commentPlaceholder": "Räägi lähemalt (valikuline)",
+    "submit": "Saada",
+    "thanks": "Aitäh tagasiside eest!",
+    "failed": "Hinnangut ei õnnestunud saata. Palun proovi uuesti.",
+    "rated": "Hindasid seda vestlust {rating}/5"
+  },
+  "away": {
+    "title": "Me pole praegu kohal",
+    "message": "Jäta sõnum ja me vastame sulle e-posti teel.",
+    "backAt": "Tagasi kell {time}",
+    "backOn": "Tagasi {day} kell {time}",
+    "emailTitle": "Jäta oma e-posti aadress, et saaksime vastata",
+    "emailHint": "Me pole praegu kohal, seega vastame e-posti teel."
+  },
+  "replyTime": {
+    "few_minutes": "Vastab tavaliselt mõne minutiga",
+    "hour": "Vastab tavaliselt tunni jooksul",
+    "few_hours": "Vastab tavaliselt mõne tunniga",
+    "day": "Vastab tavaliselt päeva jooksul"
+  },
+  "signIn": {
+    "title": "Logi sisse, et meiega vestelda",
+    "message": "Logi sisse saidil {site}, et meiega vestelda.",
+    "messageNoSite": "Logi sisse sellel veebisaidil, et meiega vestelda.",
+    "hint": "Kui oled sisse loginud, kuvatakse sinu vestlused siin."
+  },
+  "selfService": {
+    "suggestionsTitle": "Need artiklid võivad aidata",
+    "openArticle": "Ava artikkel",
+    "showExcerpt": "Näita kokkuvõtet",
+    "hideExcerpt": "Peida kokkuvõte",
+    "dismiss": "Loobu"
+  },
+  "thread": {
+    "you": "Sina",
+    "justNow": "Just nüüd"
+  },
+  "common": {
+    "close": "Sulge",
+    "back": "Tagasi",
+    "support": "Tugi",
+    "conversation": "Vestlus"
+  },
+  "launcher": {
+    "open": "Ava abividin",
+    "close": "Sulge abividin",
+    "logoAlt": "Abi"
+  },
+  "nav": {
+    "home": "Avaleht",
+    "messages": "Sõnumid"
+  },
+  "home": {
+    "greeting": "Tere, {name} 👋",
+    "greetingNoName": "Tere 👋",
+    "recentMessage": "Viimane sõnum",
+    "sendMessage": "Saada meile sõnum"
+  },
+  "messages": {
+    "title": "Sõnumid",
+    "empty": "Sõnumeid pole",
+    "emptyHint": "Meeskonna sõnumid kuvatakse siin",
+    "closed": "Suletud"
+  },
+  "conversation": {
+    "notSent": "Saatmata · Puuduta uuesti proovimiseks",
+    "sending": "Saatmine…",
+    "closedEvent": "Vestlus suletud",
+    "reopenedEvent": "Vestlus uuesti avatud",
+    "assignedEvent": "Meeskonnaliige liitus vestlusega",
+    "replySoon": "Meeskond vastab esimesel võimalusel",
+    "typing": "{name} kirjutab…",
+    "typingLabel": "Kirjutab",
+    "closedNotice": "See vestlus on suletud. Selle uuesti avamiseks saada sõnum.",
+    "askPlaceholder": "Esita küsimus…",
+    "replyPlaceholder": "Kirjuta vastus…",
+    "messageLabel": "Sõnum",
+    "attach": "Lisa fail",
+    "send": "Saada",
+    "removeFile": "Eemalda {name}"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "Saad lisada kuni {count} faili",
+      "other": "Saad lisada kuni {count} faili"
+    },
+    "unsupportedType": "Seda failitüüpi ei toetata",
+    "tooLarge": "Fail on liiga suur (kuni {size} MB)",
+    "uploadFailed": "Üleslaadimine ebaõnnestus"
+  },
+  "email": {
+    "notifiedAt": "Teavitus saadetakse aadressile {email}",
+    "title": "Saa teavitus e-postiga",
+    "hint": "Saadame sulle e-kirja, kui vastame, juhuks kui oled lahkunud.",
+    "placeholder": "sina@example.com",
+    "save": "Salvesta",
+    "invalid": "Palun sisesta kehtiv e-posti aadress."
+  },
+  "time": {
+    "now": "praegu",
+    "minutes": "{count} min",
+    "hours": "{count} h",
+    "days": "{count} p"
+  },
+  "poweredBy": "Teenust pakub",
+  "errors": {
+    "title": "Midagi läks valesti",
+    "body": "Vidinas tekkis viga.",
+    "retry": "Proovi uuesti",
+    "loadFailed": "Vestlust ei õnnestunud laadida. Proovi hiljem uuesti."
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Vizualizați, descărcați și plătiți factura sau acceptați oferta.",
+  "home": {
+    "title": "Facturi și oferte",
+    "body": "Deschideți linkul din e-mailul primit pentru a vizualiza factura sau oferta, a o descărca și a o plăti sau accepta online."
+  },
+  "invalid": {
+    "title": "Acest link nu mai este valabil",
+    "body": "Acest link nu mai este valabil. Cereți expeditorului unul nou."
+  },
+  "error": {
+    "title": "A apărut o eroare",
+    "body": "Nu am putut încărca această pagină. Verificați conexiunea și încercați din nou.",
+    "retry": "Încercați din nou"
+  },
+  "kind": {
+    "invoice": "Factură",
+    "quote": "Citat"
+  },
+  "from": "De la",
+  "billTo": "Facturare către",
+  "quoteFor": "Întocmită pentru",
+  "issueDate": "Data emiterii",
+  "dueDate": "Data scadenței",
+  "validUntil": "Valabil până la",
+  "lines": {
+    "caption": "Linii",
+    "description": "Descriere",
+    "quantity": "Cant.",
+    "unitPrice": "Preț unitar",
+    "vat": "TVA",
+    "total": "Total"
+  },
+  "totals": {
+    "subtotal": "Subtotal",
+    "vatAt": "TVA {rate}%",
+    "total": "Total",
+    "paid": "Plătit",
+    "balanceDue": "Sold de plată"
+  },
+  "notes": "Notițe",
+  "paymentTerms": "Termene de plată",
+  "details": {
+    "title": "Plată prin transfer bancar",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Referință",
+    "vatNumber": "Număr TVA",
+    "registrationNumber": "Camera de Comerț",
+    "email": "E-mail",
+    "phone": "Telefon"
+  },
+  "status": {
+    "paid": {
+      "title": "Plătit",
+      "body": "Această factură a fost plătită. Vă mulțumim."
+    },
+    "partiallyPaid": {
+      "title": "Plătită parțial",
+      "body": "Rămâne de plată un sold de {balance}."
+    },
+    "overdue": {
+      "title": "Restant",
+      "body": "Această factură era scadentă pe {date}. Vă rugăm să o plătiți cât mai curând posibil."
+    },
+    "cancelled": {
+      "title": "Anulat",
+      "body": "Acest document a fost anulat. Nu este nimic de plată."
+    },
+    "pending": {
+      "title": "Plată în așteptare",
+      "body": "Plata dumneavoastră este în curs de procesare. Poate dura câteva momente."
+    },
+    "accepted": {
+      "title": "Acceptat",
+      "body": "Această ofertă a fost acceptată."
+    },
+    "declined": {
+      "title": "Refuzat",
+      "body": "Această ofertă a fost refuzată."
+    },
+    "expired": {
+      "title": "Expirat",
+      "body": "Această ofertă a fost valabilă până la {date} și nu mai poate fi acceptată.",
+      "bodyWithoutDate": "Această ofertă a expirat și nu mai poate fi acceptată."
+    }
+  },
+  "actions": {
+    "downloadPdf": "Descărcați PDF",
+    "payNow": "Plătiți acum {amount}",
+    "paying": "Se deschide pagina de plată",
+    "printPage": "Imprimați"
+  },
+  "pay": {
+    "methods": "Plătiți online cu iDEAL, Bancontact, card sau altă metodă.",
+    "conflict": "Nu mai este nimic de plată pentru acest document. Reîncărcați pagina pentru a vedea starea actualizată.",
+    "unavailable": "Plata online nu este disponibilă momentan. Puteți plăti prin transfer bancar folosind datele de mai jos.",
+    "rateLimited": "Prea multe încercări. Așteptați un minut și încercați din nou.",
+    "notFound": "Acest link nu mai este valabil. Cereți expeditorului unul nou.",
+    "generic": "Nu am putut iniția plata. Vă rugăm să încercați din nou."
+  },
+  "accept": {
+    "title": "Acceptați această ofertă",
+    "intro": "Introduceți numele și adresa de e-mail pentru a accepta această ofertă.",
+    "name": "Nume complet",
+    "email": "Adresa de e-mail",
+    "emailHint": "Format: you@example.com",
+    "agree": "Accept această ofertă și condițiile ei",
+    "submit": "Acceptați oferta",
+    "submitting": "Se acceptă",
+    "nameRequired": "Introduceți numele complet.",
+    "emailInvalid": "Introduceți o adresă de e-mail în formatul you@example.com.",
+    "agreeRequired": "Bifați caseta pentru a accepta oferta.",
+    "errorPrefix": "Eroare",
+    "conflict": "Această ofertă nu mai poate fi acceptată. Reîncărcați pagina pentru a vedea starea actualizată.",
+    "rateLimited": "Prea multe încercări. Așteptați un minut și încercați din nou.",
+    "notFound": "Acest link nu mai este valabil. Cereți expeditorului unul nou.",
+    "generic": "Nu am putut salva răspunsul dumneavoastră. Vă rugăm să încercați din nou.",
+    "doneTitle": "Ofertă acceptată",
+    "doneBody": "Acceptată de {name} pe {when}.",
+    "thanks": "Vă mulțumim. Expeditorul a fost informat."
+  },
+  "return": {
+    "title": "Plată",
+    "received": {
+      "title": "Plată primită",
+      "body": "Vă mulțumim. Plata dumneavoastră a fost primită."
+    },
+    "pending": {
+      "title": "Plată în așteptare",
+      "body": "Plata dumneavoastră nu a fost încă confirmată. Poate dura câteva momente: verificați din nou peste un minut."
+    },
+    "notCompleted": {
+      "title": "Plată nefinalizată",
+      "body": "Plata nu a fost finalizată și nu s-a perceput nimic. Puteți încerca din nou."
+    },
+    "tryAgain": "Încercați din nou",
+    "refresh": "Verificați din nou",
+    "back": "Înapoi la document"
+  }
+}

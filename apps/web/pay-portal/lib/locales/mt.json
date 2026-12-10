@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Ara, niżżel u ħallas il-fattura tiegħek, jew aċċetta l-kwotazzjoni tiegħek.",
+  "home": {
+    "title": "Fatturi u kwotazzjonijiet",
+    "body": "Iftaħ il-link fl-email li rċevejt biex tara l-fattura jew il-kwotazzjoni tiegħek, tniżżilha u tħallasha jew taċċettaha online."
+  },
+  "invalid": {
+    "title": "Dan il-link m'għadux validu",
+    "body": "Dan il-link m'għadux validu. Itlob wieħed ġdid lill-mittent."
+  },
+  "error": {
+    "title": "Xi ħaġa marret ħażin",
+    "body": "Ma stajniex inraddu din il-paġna. Iċċekkja l-konnessjoni tiegħek u erġa' pprova.",
+    "retry": "Erġa' pprova"
+  },
+  "kind": {
+    "invoice": "Fattura",
+    "quote": "Kwotazzjoni"
+  },
+  "from": "Minn",
+  "billTo": "Fattura lil",
+  "quoteFor": "Imħejji għal",
+  "issueDate": "Data tal-ħruġ",
+  "dueDate": "Data tal-iskadenza",
+  "validUntil": "Validu sa",
+  "lines": {
+    "caption": "Linji",
+    "description": "Deskrizzjoni",
+    "quantity": "Kwant.",
+    "unitPrice": "Prezz tal-unità",
+    "vat": "VAT",
+    "total": "Total"
+  },
+  "totals": {
+    "subtotal": "Subtotal",
+    "vatAt": "VAT {rate}%",
+    "total": "Total",
+    "paid": "Imħallas",
+    "balanceDue": "Bilanċ dovut"
+  },
+  "notes": "Noti",
+  "paymentTerms": "Termini ta' ħlas",
+  "details": {
+    "title": "Ħallas permezz ta' trasferiment bankarju",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Referenza",
+    "vatNumber": "Numru tal-VAT",
+    "registrationNumber": "Kamra tal-Kummerċ",
+    "email": "Email",
+    "phone": "Telefon"
+  },
+  "status": {
+    "paid": {
+      "title": "Imħallas",
+      "body": "Din il-fattura tħallset. Grazzi."
+    },
+    "partiallyPaid": {
+      "title": "Imħallas parzjalment",
+      "body": "Għad baqa' bilanċ ta' {balance} x'jitħallas."
+    },
+    "overdue": {
+      "title": "Skadut",
+      "body": "Din il-fattura kellha titħallas sa {date}. Jekk jogħġbok ħallasha malajr kemm tista'."
+    },
+    "cancelled": {
+      "title": "Ikkanċellat",
+      "body": "Dan id-dokument ġie kkanċellat. M'hemm xejn x'tħallas."
+    },
+    "pending": {
+      "title": "Ħlas pendenti",
+      "body": "Il-ħlas tiegħek qed jiġi pproċessat. Dan jista' jieħu ftit ħin."
+    },
+    "accepted": {
+      "title": "Aċċettat",
+      "body": "Din il-kwotazzjoni ġiet aċċettata."
+    },
+    "declined": {
+      "title": "Miċħud",
+      "body": "Din il-kwotazzjoni ġiet miċħuda."
+    },
+    "expired": {
+      "title": "Skadut",
+      "body": "Din il-kwotazzjoni kienet valida sa {date} u m'għadhiex tista' tiġi aċċettata.",
+      "bodyWithoutDate": "Din il-kwotazzjoni skadiet u m'għadhiex tista' tiġi aċċettata."
+    }
+  },
+  "actions": {
+    "downloadPdf": "Niżżel il-PDF",
+    "payNow": "Ħallas issa {amount}",
+    "paying": "Qed tinfetaħ il-paġna tal-ħlas",
+    "printPage": "Ipprintja"
+  },
+  "pay": {
+    "methods": "Ħallas online b'iDEAL, Bancontact, karta jew metodu ieħor.",
+    "conflict": "M'hemm xejn aktar x'tħallas fuq dan id-dokument. Erġa' tella' l-paġna biex tara l-aħħar stat tagħha.",
+    "unavailable": "Il-ħlas online mhux disponibbli bħalissa. Tista' tħallas permezz ta' trasferiment bankarju bid-dettalji hawn taħt.",
+    "rateLimited": "Wisq tentattivi. Stenna minuta u erġa' pprova.",
+    "notFound": "Dan il-link m'għadux validu. Itlob wieħed ġdid lill-mittent.",
+    "generic": "Ma stajniex nibdew il-ħlas. Jekk jogħġbok erġa' pprova."
+  },
+  "accept": {
+    "title": "Aċċetta din il-kwotazzjoni",
+    "intro": "Daħħal ismek u l-indirizz tal-email tiegħek biex taċċetta din il-kwotazzjoni.",
+    "name": "Isem sħiħ",
+    "email": "Indirizz tal-email",
+    "emailHint": "Il-format: you@example.com",
+    "agree": "Naċċetta din il-kwotazzjoni u t-termini tagħha",
+    "submit": "Aċċetta l-kwotazzjoni",
+    "submitting": "Qed tiġi aċċettata",
+    "nameRequired": "Daħħal ismek sħiħ.",
+    "emailInvalid": "Daħħal indirizz tal-email fil-format you@example.com.",
+    "agreeRequired": "Immarka l-kaxxa biex taċċetta l-kwotazzjoni.",
+    "errorPrefix": "Żball",
+    "conflict": "Din il-kwotazzjoni m'għadhiex tista' tiġi aċċettata. Erġa' tella' l-paġna biex tara l-aħħar stat tagħha.",
+    "rateLimited": "Wisq tentattivi. Stenna minuta u erġa' pprova.",
+    "notFound": "Dan il-link m'għadux validu. Itlob wieħed ġdid lill-mittent.",
+    "generic": "Ma stajniex nissejvjaw it-tweġiba tiegħek. Jekk jogħġbok erġa' pprova.",
+    "doneTitle": "Kwotazzjoni aċċettata",
+    "doneBody": "Aċċettata minn {name} nhar {when}.",
+    "thanks": "Grazzi. Il-mittent ġie infurmat."
+  },
+  "return": {
+    "title": "Ħlas",
+    "received": {
+      "title": "Ħlas riċevut",
+      "body": "Grazzi. Irċevejna l-ħlas tiegħek."
+    },
+    "pending": {
+      "title": "Ħlas pendenti",
+      "body": "Il-ħlas tiegħek għadu ma ġiex ikkonfermat. Dan jista' jieħu ftit ħin: erġa' iċċekkja f'minuta."
+    },
+    "notCompleted": {
+      "title": "Il-ħlas ma tlestiex",
+      "body": "Il-ħlas ma tlestiex, u ma ġie ddebitat xejn. Tista' terġa' tipprova."
+    },
+    "tryAgain": "Erġa' pprova",
+    "refresh": "Iċċekkja mill-ġdid",
+    "back": "Lura għad-dokument"
+  }
+}

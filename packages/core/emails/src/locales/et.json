@@ -1,0 +1,895 @@
+{
+  "layout": {
+    "sentVia": "Saadetud toote {product} kaudu",
+    "linkFallback": "Või ava see link:"
+  },
+  "dates": {
+    "allDay": "{date} (terve päev)",
+    "months": [
+      "jaanuar",
+      "veebruar",
+      "märts",
+      "aprill",
+      "mai",
+      "juuni",
+      "juuli",
+      "august",
+      "september",
+      "oktoober",
+      "november",
+      "detsember"
+    ]
+  },
+  "calendar": {
+    "subject": {
+      "invite": "Kutse: {title}",
+      "update": "Uuendatud: {title}",
+      "reschedule": "Ümber ajastatud: {title}",
+      "cancel": "Tühistatud: {title}",
+      "removed": "Sind eemaldati: {title}",
+      "restored": "Taas toimub: {title}"
+    },
+    "preview": {
+      "invite": "{organizer} kutsus sind: {title}",
+      "update": "{organizer} uuendas: {title}",
+      "reschedule": "{organizer} tõstis sündmuse {title} uuele ajale",
+      "cancel": "{organizer} tühistas: {title}",
+      "removed": "{organizer} eemaldas sind sündmuselt {title}",
+      "restored": "{organizer} pani sündmuse {title} uuesti toimuma"
+    },
+    "intro": {
+      "invite": "{organizer} kutsus sind sündmusele.",
+      "update": "{organizer} uuendas sündmust.",
+      "reschedule": "{organizer} tõstis sündmuse uuele ajale.",
+      "cancel": "{organizer} tühistas sündmuse.",
+      "removed": "{organizer} eemaldas sind sündmuselt.",
+      "restored": "{organizer} pani tühistatud sündmuse uuesti toimuma."
+    },
+    "when": "Millal",
+    "where": "Kus",
+    "joinWeldMeet": "Liitu WeldMeet-kohtumisega",
+    "joinVideo": "Liitu videokohtumisega",
+    "viewInCalendar": "Vaata WeldCalendaris",
+    "footer": "Kui sa seda kutset ei oodanud, võid selle e-kirja eirata."
+  },
+  "meet": {
+    "subject": "{organizer} kutsus sind: {title}",
+    "intro": "{organizer} kutsus sind videokohtumisele.",
+    "when": "Millal",
+    "join": "Liitu kohtumisega",
+    "noAccount": "Kontot pole vaja. Link avab kohtumise sinu brauseris.",
+    "footer": "Kui sa seda kutset ei oodanud, võid selle e-kirja eirata."
+  },
+  "booking": {
+    "subject": {
+      "confirmed": "Broneering kinnitatud: {page} kuupäeval {date}",
+      "rescheduled": "Broneering ümber ajastatud: {page} kuupäeval {date}",
+      "cancelled": "Broneering tühistatud: {page} kuupäeval {date}",
+      "guest": "Kutse: {page} kuupäeval {date}"
+    },
+    "preview": {
+      "confirmed": "Sinu kohtumine {host} on kinnitatud: {date}.",
+      "rescheduled": "Sinu kohtumine {host} on tõstetud ajale {date}.",
+      "cancelled": "Sinu kohtumine {host} kuupäeval {date} on tühistatud.",
+      "guest": "{booker} lisas sind kohtumisele {host} kuupäeval {date}."
+    },
+    "kicker": {
+      "confirmed": "Broneering kinnitatud",
+      "rescheduled": "Broneering ümber ajastatud",
+      "cancelled": "Broneering tühistatud",
+      "guest": "Oled kutsutud"
+    },
+    "intro": {
+      "confirmed": "Tere, {name}, sinu kohtumine {host} on kinnitatud. Kutse on lisatud, nii saad selle oma kalendrisse lisada.",
+      "rescheduled": "Tere, {name}, sinu kohtumine {host} on tõstetud uuele ajale. Uuendatud kutse on lisatud.",
+      "cancelled": "Tere, {name}, sinu kohtumine {host} on tühistatud.",
+      "guest": "{booker} lisas sind külalisena kohtumisele {host}. Kutse on lisatud."
+    },
+    "host": "Korraldaja",
+    "date": "Kuupäev",
+    "time": "Aeg",
+    "location": "Asukoht",
+    "phone": "Telefon",
+    "videoCall": "Videokõne",
+    "joinVideoCall": "Liitu videokõnega",
+    "messageFrom": "Märkus korraldajalt {host}",
+    "manage": {
+      "withLinks": "Vaja muuta? Saad selle broneeringu {reschedule} või {cancel} või vastata sellele e-kirjale, et jõuda korraldajani {host}.",
+      "withoutLinks": "Vaja muuta? Vasta sellele e-kirjale, et jõuda korraldajani {host}.",
+      "cancelled": "Kas see oli eksitus või soovid uuesti broneerida? Vasta sellele e-kirjale, et jõuda korraldajani {host}.",
+      "guest": "Küsimusi? Vasta sellele e-kirjale, et jõuda korraldajani {host}.",
+      "reschedule": "ajastada ümber",
+      "cancel": "tühistada"
+    }
+  },
+  "workspaceInvite": {
+    "subject": "{inviter} kutsus sind WeldSuite'is tööruumi {workspace}",
+    "preview": "Liitu WeldSuite'is tööruumiga {workspace}.",
+    "intro": "{inviter} kutsus sind liituma",
+    "body": "Sind on kutsutud WeldSuite'is tööruumi {workspace} rolliga {role}. Alustamiseks võta kutse vastu.",
+    "accept": "Võta kutse vastu",
+    "footer": "See kutse saadeti aadressile {email}. Kui sa seda ei oodanud, võid selle e-kirja eirata."
+  },
+  "notifications": {
+    "open": "Ava WeldSuite'is",
+    "footer": "Saad selle, sest e-posti teavitused on sisse lülitatud.",
+    "manage": "Teavituste seaded"
+  },
+  "task": {
+    "subject": "{assigner} määras sulle: {title}",
+    "intro": "{assigner} määras sulle ülesande.",
+    "project": "Projekt",
+    "priority": "Prioriteet",
+    "due": "Tähtaeg",
+    "view": "Vaata ülesannet",
+    "priorities": {
+      "low": "Madal",
+      "medium": "Keskmine",
+      "high": "Kõrge",
+      "urgent": "Kiireloomuline"
+    }
+  },
+  "digest": {
+    "subject": {
+      "overdue": "Sinu ülesanded: {count} hilinenud",
+      "upcoming": "Sinu tänased ülesanded: {count}"
+    },
+    "preview": "{overdue} hilinenud, {today} tänase tähtajaga, {week} selle nädala tähtajaga.",
+    "kicker": "Päevane kokkuvõte · {date}",
+    "heading": "Sinu ülesanded",
+    "intro": "Tere, {name}, siin on see, mis sul pooleli on.",
+    "overdue": "Tähtaja ületanud",
+    "today": "Tähtaeg täna",
+    "week": "Tähtaeg sel nädalal",
+    "personal": "Isiklik",
+    "viewAll": "Vaata kõiki ülesandeid",
+    "footer": "Saad selle tööruumi {workspace} liikmena.",
+    "manage": "Kokkuvõtte seaded"
+  },
+  "deskReport": {
+    "subject": "WeldDeski aruanne: {report} ({period})",
+    "preview": "{report}, {period}.",
+    "kicker": "WeldDeski aruanne · {period}",
+    "overview": "Ülevaade",
+    "introOverview": "Kuidas meeskonnal sellel perioodil läks, võrreldes eelmise perioodiga.",
+    "introSaved": "Selle aruande viimased numbrid.",
+    "kpi": {
+      "created": "Uued piletid",
+      "resolved": "Lahendatud",
+      "firstResponseMedian": "Esimene vastus (mediaan)",
+      "resolutionMedian": "Lahendus (mediaan)",
+      "slaCompliance": "SLA täitmine",
+      "csat": "CSAT"
+    },
+    "periodRange": "{start} kuni {end}",
+    "noValue": "Andmed puuduvad",
+    "noChange": "muutus puudub",
+    "newValue": "uus",
+    "points": "punkti",
+    "units": {
+      "second": "s",
+      "minute": "min",
+      "hour": "h",
+      "day": "p"
+    },
+    "backlog": "Mahajäänud praegu",
+    "backlogOpen": "Ava",
+    "backlogUnassigned": "Määramata",
+    "backlogWaiting": "Ootab meeskonda",
+    "agents": "Parimad agendid",
+    "agentResolved": "{count} lahendatud",
+    "csatShort": "CSAT",
+    "noData": "{title}: andmed puuduvad.",
+    "open": "Ava aruanne",
+    "csvAttached": "Numbrid on lisatud CSV-failina.",
+    "footer": "{name} ajastas selle aruande („{schedule}”) WeldDeskis. Selle peatamiseks lülita ajakava välja jaotises Aruanded.",
+    "footerNoName": "See aruanne saadetakse WeldDeski ajakava „{schedule}” alusel. Selle peatamiseks lülita ajakava välja jaotises Aruanded."
+  },
+  "portal": {
+    "subject": {
+      "code": "Sinu {portal} sisselogimiskood: {code}",
+      "link": "Logi sisse: {portal}"
+    },
+    "preview": "Sinu sisselogimiskood on {code}.",
+    "kickerCode": "Sinu sisselogimiskood",
+    "kickerLink": "Logi sisse",
+    "useLink": "Või sisesta see kood:",
+    "useCode": "Sisselogimiseks sisesta see kood:",
+    "signIn": "Logi sisse",
+    "expiresCode": "Kood aegub {minutes} minuti pärast.",
+    "expiresLink": "Link ja kood aeguvad {minutes} minuti pärast.",
+    "footer": "Kui sa ei proovinud sisse logida, võid selle e-kirja eirata."
+  },
+  "auth": {
+    "verifyEmail": {
+      "subject": "Kinnita oma e-posti aadress WeldSuite'i jaoks",
+      "preview": "Sinu kinnituskood on {code}.",
+      "kicker": "Kinnita oma e-posti aadress",
+      "heading": "Tere tulemast WeldSuite'i",
+      "body": "Konto seadistamise lõpetamiseks kinnita see aadress.",
+      "confirm": "Kinnita e-posti aadress",
+      "useCode": "Või sisesta see kood sisselogimisekraanil:",
+      "expires": "Link ja kood aeguvad {minutes} minuti pärast.",
+      "footer": "Kui sa ei loonud WeldSuite'i kontot, võid selle e-kirja eirata."
+    },
+    "signInCode": {
+      "subject": "Sinu WeldSuite'i sisselogimiskood: {code}",
+      "preview": "Sinu sisselogimiskood on {code}.",
+      "kicker": "Sinu sisselogimiskood",
+      "heading": "Logi sisse WeldSuite'i",
+      "body": "Sisselogimise lõpetamiseks sisesta see kood:",
+      "expires": "Kood aegub {minutes} minuti pärast.",
+      "footer": "Kui sa ei proovinud sisse logida, võib keegi sinu parooli teada. Muuda see esimesel võimalusel."
+    },
+    "passwordReset": {
+      "subject": "Lähtesta oma WeldSuite'i parool",
+      "preview": "Vali aadressi {email} jaoks uus parool.",
+      "kicker": "Parooli lähtestamine",
+      "heading": "Vali uus parool",
+      "body": "Saime taotluse lähtestada aadressi {email} parool.",
+      "reset": "Lähtesta parool",
+      "useCode": "Või sisesta see kood lähtestamisekraanil:",
+      "expires": "Link ja kood aeguvad {minutes} minuti pärast.",
+      "footer": "Kui sa seda ei küsinud, võid selle e-kirja eirata. Sinu parool jääb samaks."
+    }
+  },
+  "statusReport": {
+    "subject": "Olekuaruanne: {project}, {period} ({status})",
+    "preview": "{project}: {status}. Olekuaruanne perioodi {period} kohta.",
+    "kicker": "Olekuaruanne · {period}",
+    "intro": "Tere, {name}, siin on viimane olekuaruanne.",
+    "introNoName": "Siin on viimane olekuaruanne.",
+    "statusLabel": "Üldine olek",
+    "status": {
+      "green": "Graafikus",
+      "amber": "Ohus",
+      "red": "Graafikust maas"
+    },
+    "publishedBy": "Avaldas {name}.",
+    "view": "Vaata kogu aruannet",
+    "footer": "Saad selle, sest jälgid projekti {project}."
+  },
+  "portalInvite": {
+    "subject": "Sind on kutsutud jälgima projekti {project}",
+    "preview": "{inviter} kutsus sind jälgima projekti {project}.",
+    "previewNoInviter": "Sind on kutsutud jälgima projekti {project}.",
+    "kicker": "{inviter} kutsus sind jälgima projekti",
+    "kickerNoInviter": "Sind on kutsutud jälgima projekti",
+    "greeting": "Tere, {name}!",
+    "greetingNoName": "Tere!",
+    "body": "Organisatsiooni {workspace} projektiportaalis saad jälgida selle projekti edenemist, lugeda olekuaruandeid ja kinnitada seda, mis vajab sinu otsust.",
+    "signIn": "Parooli pole vaja. Ava portaal ja sisesta see e-posti aadress: saadame sulle ühekordse sisselogimiskoodi.",
+    "open": "Ava projektiportaal",
+    "footer": "See kutse saadeti organisatsiooni {workspace} nimel. Kui sa seda ei oodanud, võid selle e-kirja eirata."
+  },
+  "hrPayslip": {
+    "subject": "Sinu palgaleht tööandjalt {employer} on valmis",
+    "preview": "Uus palgaleht tööandjalt {employer} on lugemiseks valmis.",
+    "kicker": "Palgaleht",
+    "heading": "Sinu palgaleht on valmis",
+    "greeting": "Tere, {name}!",
+    "greetingNoName": "Tere!",
+    "body": "Sinu palgaleht tööandjalt {employer} maksekuupäeva {date} kohta on valmis. Saad seda lugeda ja alla laadida jaotises Minu HR.",
+    "open": "Ava minu palgaleht",
+    "privacy": "Sinu privaatsuse huvides ei saadeta palgaandmeid kunagi e-postiga."
+  },
+  "hrBank": {
+    "subject": "Sinu palga pangaandmed muutusid",
+    "preview": "Konto, kuhu sinu palka makstakse, muutus.",
+    "kicker": "Palgaarvestus",
+    "heading": "Sinu pangaandmed muutusid",
+    "greeting": "Tere, {name}!",
+    "greetingNoName": "Tere!",
+    "byYou": "Sa muutsid pangaandmeid, kuhu {employer} sinu palka maksab, kuupäeval {when}.",
+    "byHr": "Personalitöötaja muutis pangaandmeid, kuhu {employer} sinu palka maksab, kuupäeval {when}.",
+    "notYou": "Kui sa seda ei oodanud, teata sellest kohe personaliosakonnale, enne järgmist palgaarvestust.",
+    "privacy": "Sinu privaatsuse huvides ei saadeta kontonumbrit kunagi e-postiga."
+  },
+  "billingDunning": {
+    "kicker": "Arveldus",
+    "workspace": "Tööruum",
+    "plan": "Pakett",
+    "amount": "Tasumisele kuuluv summa",
+    "endsOn": "Pakett lõpeb",
+    "renewsOn": "Uueneb",
+    "failed": {
+      "subject": "Makse ebaõnnestus: „{workspace}”",
+      "preview": "Maksa {amount} enne kuupäeva {date}, et säilitada pakett {plan}.",
+      "heading": "Sinu makse ei õnnestunud",
+      "body": "Me ei saanud tööruumi {workspace} paketi {plan} eest {amount} sisse nõuda. Sinu pakett töötab kuni kuupäevani {date}. Selle säilitamiseks maksa enne seda.",
+      "note": "Maksmine salvestab ka makseviisi järgmiste uuenduste jaoks. Saad selle e-kirja, sest haldad tööruumi arveldust.",
+      "button": "Maksa kohe"
+    },
+    "reminder": {
+      "subject": "Meeldetuletus: tööruumi „{workspace}” makse on avatud",
+      "preview": "Maksa {amount} enne kuupäeva {date}, et säilitada pakett {plan}.",
+      "heading": "Sinu makse on endiselt avatud",
+      "body": "Tööruumi {workspace} paketi {plan} eest on endiselt avatud {amount}. Kui seda ei tasuta kuupäevaks {date}, liigub tööruum tasuta paketti.",
+      "note": "Saad selle e-kirja, sest haldad tööruumi arveldust.",
+      "button": "Maksa kohe"
+    },
+    "ended": {
+      "subject": "„{workspace}” on nüüd tasuta paketis",
+      "preview": "Pakett {plan} lõppes, sest makse jäi avatuks.",
+      "heading": "Sinu pakett lõppes",
+      "body": "Tööruumi {workspace} paketi {plan} eest makse {amount} jäi avatuks, seetõttu liikus tööruum tasuta paketti. Sinu andmed säilivad. Vali pakett uuesti, et saada oma kohad ja funktsioonid tagasi.",
+      "note": "Saad selle e-kirja, sest haldad tööruumi arveldust.",
+      "button": "Vali pakett"
+    },
+    "upcoming": {
+      "subject": "Lisa makseviis tööruumile „{workspace}” enne kuupäeva {date}",
+      "preview": "Lisa makseviis enne kuupäeva {date}, et säilitada pakett {plan}.",
+      "heading": "Lisa makseviis enne kuupäeva {date}",
+      "body": "Tööruumi {workspace} pakett {plan} uueneb kuupäeval {date}, kuid arveldamiseks pole makseviisi salvestatud. Lisa makseviis enne kuupäeva {date}, et säilitada pakett {plan}.",
+      "note": "Kui uuenduse eest ei saa tasu võtta, töötab sinu pakett lühikese ajapikenduse jooksul edasi ja liigub seejärel tasuta paketti. Saad selle e-kirja, sest haldad tööruumi arveldust.",
+      "button": "Lisa makseviis"
+    },
+    "failedNoMethod": {
+      "subject": "Lisa makseviis tööruumile „{workspace}”",
+      "preview": "Lisa makseviis enne kuupäeva {date}, et säilitada pakett {plan}.",
+      "heading": "Sinu pakett vajab makseviisi",
+      "body": "Tööruumi {workspace} pakett {plan} uuenes, kuid summa {amount} arveldamiseks pole makseviisi salvestatud. Sinu pakett töötab kuni kuupäevani {date}. Selle säilitamiseks lisa enne seda makseviis.",
+      "note": "Avatud summa tasumine salvestab sinu makseviisi järgmiste uuenduste jaoks. Saad selle e-kirja, sest haldad tööruumi arveldust.",
+      "button": "Maksa ja lisa makseviis"
+    },
+    "reminderNoMethod": {
+      "subject": "Meeldetuletus: tööruum „{workspace}” vajab endiselt makseviisi",
+      "preview": "Lisa makseviis enne kuupäeva {date}, et säilitada pakett {plan}.",
+      "heading": "Sinu pakett vajab endiselt makseviisi",
+      "body": "Tööruumi {workspace} paketi {plan} eest on endiselt avatud {amount}, sest makseviisi pole salvestatud. Kui seda ei tasuta kuupäevaks {date}, liigub tööruum tasuta paketti.",
+      "note": "Avatud summa tasumine salvestab sinu makseviisi järgmiste uuenduste jaoks. Saad selle e-kirja, sest haldad tööruumi arveldust.",
+      "button": "Maksa ja lisa makseviis"
+    }
+  },
+  "billingWallet": {
+    "kicker": "Kreeditid",
+    "workspace": "Tööruum",
+    "renewsOn": "Paketi krediidid uuenevad",
+    "credits": "Kreeditid",
+    "numbersRenewOn": "Telefoninumbrid uuenevad",
+    "numbersCredits": "Vajalikud krediidid",
+    "empty": {
+      "subject": "Tööruumil „{workspace}” pole krediite järel",
+      "preview": "Krediite maksev kasutus peatub, kuni ostad juurde.",
+      "heading": "Krediite pole järel",
+      "body": "Tööruum {workspace} on kõik oma krediidid ära kasutanud. Tehisintellekt, kõned ja muu krediite maksev kasutus peatub, kuni ostad juurde.",
+      "note": "Automaatne täiendamine võib krediite sinu eest osta, kui saldo väheneb. Saad selle e-kirja, sest haldad tööruumi arveldust.",
+      "button": "Osta krediite"
+    },
+    "planUsed": {
+      "subject": "Tööruumi „{workspace}” paketi krediidid on otsas",
+      "preview": "Kasutus katab nüüd kuni kuupäevani {date} ostetud krediitidest.",
+      "heading": "Sinu paketi krediidid on otsas",
+      "body": "Tööruum {workspace} on selle perioodi kõik paketis sisalduvad krediidid ära kasutanud. Kuni nende uuenemiseni kuupäeval {date} võetakse kasutus sinu ostetud krediitidest.",
+      "note": "Kui ka ostetud krediidid otsa saavad, krediite maksev kasutus peatub. Saad selle e-kirja, sest haldad tööruumi arveldust.",
+      "button": "Vaata krediite"
+    },
+    "autoTopUpFailed": {
+      "subject": "Automaatne täiendamine ebaõnnestus: „{workspace}”",
+      "preview": "Automaatne täiendamine on välja lülitatud, kuni lülitad selle uuesti sisse.",
+      "heading": "Automaatne täiendamine ebaõnnestus",
+      "body": "Me ei saanud tööruumi {workspace} automaatse täiendamise {credits} krediiti selle makseviisilt maha võtta, seetõttu on automaatne täiendamine nüüd välja lülitatud.",
+      "note": "Kontrolli arvelduslehel makseviisi ja lülita automaatne täiendamine uuesti sisse. Saad selle e-kirja, sest haldad tööruumi arveldust.",
+      "button": "Ava arveldus"
+    },
+    "numbersRenewal": {
+      "subject": "Lisa krediite, et säilitada tööruumi „{workspace}” telefoninumbrid",
+      "preview": "Sinu telefoninumbrid uuenevad kuupäeval {date} ja vajavad {credits} krediiti.",
+      "heading": "Sinu telefoninumbrid vajavad uuendamiseks krediite",
+      "body": "Tööruumi {workspace} telefoninumbrid uuenevad kuupäeval {date} kokku {credits} krediidi eest ning sinu ostetud krediidid seda ei kata. Numbrit, mida ei saa uuendada, peatatakse: see ei võta ega tee kõnesid, kuni krediidid on olemas.",
+      "note": "Lisa krediite enne kuupäeva {date}, et sinu numbrid töötaksid edasi. Saad selle e-kirja, sest haldad tööruumi arveldust.",
+      "button": "Osta krediite"
+    }
+  },
+  "billingUsage": {
+    "kicker": "Kasutus",
+    "workspace": "Tööruum",
+    "used": "Kasutatud sel kuul",
+    "usedOf": "{used} / {allowance} {meter}",
+    "resetsOn": "Kvoot algab uuesti",
+    "note": "Saad selle e-kirja, sest haldad tööruumi arveldust.",
+    "button": "Vaata kasutust",
+    "meters": {
+      "emails": "e-kirja",
+      "campaign_emails": "kampaaniakirja",
+      "sign_requests": "allkirjataotlust",
+      "workflow_runs": "töövoo käivitust",
+      "form_responses": "vormi vastust"
+    },
+    "near": {
+      "subject": "Tööruum „{workspace}” on sel kuul kasutanud 80% oma kvoodist ({meter})",
+      "preview": "Sel kuul kasutatud {used} / {allowance} {meter}.",
+      "heading": "Kuukvoot on peaaegu täis",
+      "spends": "Tööruum {workspace} on sel kuul kasutanud {used} / {allowance} ({meter}), mis tema pakett sisaldab. Kvoodi ületamisel maksab edasine kasutus krediite, kuni kvoot algab uuesti kuupäeval {date}.",
+      "stops": "Tööruum {workspace} on sel kuul kasutanud {used} / {allowance} ({meter}), mis tema pakett sisaldab. Kui kvoot saab täis, see kasutus peatub, kuni kvoot algab uuesti kuupäeval {date}, välja arvatud juhul, kui uuendad paketti."
+    },
+    "full": {
+      "subject": "Tööruum „{workspace}” on sel kuul kasutanud kogu oma kvoodi ({meter})",
+      "preview": "Selle kuu kõik {allowance} ({meter}) on kasutatud.",
+      "heading": "Kuukvoot on kasutatud",
+      "spends": "Tööruum {workspace} on sel kuul kasutanud kõik {allowance} ({meter}), mis tema pakett sisaldab. Kuni kvoodi uuesti algamiseni kuupäeval {date} maksab edasine kasutus krediite ja see peatub, kui krediidid otsa saavad.",
+      "stops": "Tööruum {workspace} on sel kuul kasutanud kõik {allowance} ({meter}), mis tema pakett sisaldab, seetõttu see kasutus peatub, kuni kvoot algab uuesti kuupäeval {date}. Jätkamiseks enne seda uuenda paketti."
+    }
+  },
+  "billingInvoice": {
+    "subject": "Sinu WeldSuite'i arve {number} tööruumile „{workspace}”",
+    "preview": "Arve {number} on tasutud: {amount}",
+    "kicker": "Arveldus",
+    "heading": "Arve {number}",
+    "body": "Aitäh maksmast. Tööruumi {workspace} arve on valmis ja juba tasutud, seega pole enam midagi maksta.",
+    "workspace": "Tööruum",
+    "number": "Arve number",
+    "date": "Arve kuupäev",
+    "amount": "Kokku",
+    "amountInclVat": "Kokku koos käibemaksuga",
+    "vat": "Käibemaks",
+    "vatCharged": "{amount} ({rate}%)",
+    "vatReverse": "Pöördmaksustamine",
+    "vatOutside": "Puudub, väljaspool ELi",
+    "reverseNote": "Käibemaks on pöördmaksustatav: arvesta see oma käibedeklaratsioonis (ELi käibemaksudirektiivi artikkel 196).",
+    "note": "Ava või prindi arve jaotises Seaded › Arveldus › Ajalugu. Saad selle e-kirja, sest haldad tööruumi arveldust.",
+    "button": "Ava arveldus"
+  },
+  "aiProvider": {
+    "subject": "Tööruumis „{workspace}” lubati tehisintellekti jaoks {provider}",
+    "preview": "{provider} töötleb andmeid väljaspool ELi.",
+    "kicker": "Tehisintellekti seaded",
+    "heading": "{provider} lubati tehisintellekti jaoks",
+    "greeting": "Tere, {name}!",
+    "greetingNoName": "Tere!",
+    "body": "{who} lubas tööruumile {workspace} tehisintellekti pakkujaks {provider}. Selle kasutamiseks seadistatud funktsioonid saadavad oma sisu pakkujale {provider}, mis töötleb seda väljaspool ELi.",
+    "provider": "Pakkuja",
+    "region": "Piirkond",
+    "outsideEu": "Väljaspool ELi",
+    "keySource": "Tasutakse",
+    "keyWeldsuite": "WeldSuite'i kontolt, arvestatakse tehisintellekti krediitidena",
+    "keyOwn": "Tööruumi enda võti",
+    "enabledBy": "Lubas",
+    "note": "Saad selle e-kirja, sest oled tööruumi omanik. Saad pakkuja tehisintellekti seadetes uuesti välja lülitada.",
+    "open": "Ava tehisintellekti seaded"
+  },
+  "deletion": {
+    "scheduled": {
+      "subject": "Sinu WeldSuite'i tööruum „{workspace}” on kustutamiseks ajastatud",
+      "preview": "Tööruum {workspace} kustutatakse kuupäeval {date}.",
+      "kicker": "Tööruum peatatud",
+      "body": "Tööruum {workspace} on peatatud ja kustutatakse jäädavalt kuupäeval {date}. Peatamise ajal on juurdepääs keelatud.",
+      "contact": "Kui arvad, et see on viga, võta enne seda kuupäeva ühendust WeldSuite'i toega. Pärast seda eemaldatakse tööruum ja kõik selle andmed jäädavalt.",
+      "reason": "Põhjus"
+    },
+    "cancelled": {
+      "subject": "Sinu WeldSuite'i tööruum „{workspace}” on taas aktiivne",
+      "preview": "Tööruumi {workspace} kustutamine on tühistatud.",
+      "kicker": "Kustutamine tühistatud",
+      "body": "Tööruumi {workspace} ajastatud kustutamine on tühistatud. Tööruum on taas aktiivne."
+    }
+  },
+  "enterprise": {
+    "subject": "Ettevõtte päring: {company} ({size})",
+    "kicker": "Uus ettevõtte päring",
+    "replyHint": "Vasta sellele e-kirjale, et vastata otse kontaktile {contact}.",
+    "teamSize": "Meeskonna suurus",
+    "contact": "Kontakt",
+    "email": "E-post",
+    "useCase": "Kasutusjuhtum",
+    "source": "Allikas",
+    "workspace": "Tööruum",
+    "org": "Clerki organisatsioon",
+    "user": "Clerki kasutaja",
+    "plan": "Praegune pakett"
+  },
+  "appAccess": {
+    "subject": "Juurdepääsutaotlus: {app} tööruumile {workspace}",
+    "preview": "{company} taotles juurdepääsu rakendusele {app}.",
+    "kicker": "Uus juurdepääsutaotlus rakendusele {app}",
+    "workspace": "Tööruum",
+    "workspaceId": "Tööruumi ID",
+    "company": "Ettevõte",
+    "website": "Veebisait",
+    "contact": "Kontakt",
+    "email": "E-post",
+    "countries": "Riigid",
+    "consent": "Nõusolekureeglid",
+    "consentValue": "{countries}: eelnev nõusolek kehtib ka ärilistele aadressidele",
+    "volume": "Saatmisi päevas",
+    "listSource": "Loendi allikas",
+    "listSourceDetails": "Loendi üksikasjad",
+    "terms": "Tingimuste versioon",
+    "useCase": "Kasutusjuhtum",
+    "review": "Vaata taotlus üle",
+    "listSources": {
+      "own_customers": "Oma kliendid",
+      "own_research": "Oma uuring",
+      "bought_list": "Ostetud loend",
+      "other": "Muu"
+    }
+  },
+  "outboundAlert": {
+    "subject": "[{severity}] Väljuv post: {trigger} tööruumis {workspace}",
+    "preview": "{summary}",
+    "kicker": "Väljuva posti hoiatus",
+    "workspace": "Tööruum",
+    "workspaceId": "Tööruumi ID",
+    "trigger": "Käivitaja",
+    "severity": "Tõsidus",
+    "riskScore": "Riskihinne",
+    "state": "Saatmise olek",
+    "verdict": "AI otsus",
+    "templateSubject": "Malli teema",
+    "recipients": "Täna esmakordselt kontakteeritud adressaadid",
+    "sources": "Saadetud kaudu",
+    "domains": "Adressaatide domeenid",
+    "review": "Ava administraatorikonsoolis",
+    "triggers": {
+      "cold_outreach_template": "Külmkontakti mall",
+      "phishing": "Õngitsemine või pettus",
+      "bounce_rate": "Kõrge tagasipõrkemäär",
+      "complaints": "Spämmikaebused",
+      "risk_score": "Kõrge riskihinne",
+      "platform_budget": "Platvormi saatmiseelarve",
+      "staff_review": "Töötajate ülevaatus"
+    },
+    "severities": {
+      "info": "Info",
+      "warning": "Hoiatus",
+      "urgent": "Kiireloomuline"
+    }
+  },
+  "reachApproved": {
+    "subject": "WeldReach on tööruumile {workspace} valmis",
+    "preview": "Sinu juurdepääs WeldReachile kinnitati.",
+    "kicker": "Juurdepääs kinnitatud",
+    "heading": "WeldReach on valmis",
+    "greeting": "Tere, {name}!",
+    "greetingNoName": "Tere!",
+    "body": "Kinnitasime tööruumi {workspace} WeldReachi kasutajaks. Ava see, et lisada oma saatja andmed, postkastide makseviis ja esimene domeen.",
+    "limits": "Alustuseks saad ühendada kuni {domains} domeeni ja {mailboxes} postkasti ning saata kuni {sends} e-kirja päevas. Vajadusel küsi meilt rohkem.",
+    "open": "Ava WeldReach",
+    "terms": "Saatmisele kehtivad endiselt sinu aktsepteeritud tingimused: ainult äriaadressid, sinu isik ja loobumise võimalus igas e-kirjas ning loobumiste jäädav arvestamine. WeldSuite võib saatmise peatada, kui kaebusi või tagasipõrkeid on liiga palju."
+  },
+  "reachRejected": {
+    "subject": "Sinu WeldReachi juurdepääsutaotlus tööruumile {workspace}",
+    "preview": "Me ei saanud sinu WeldReachi juurdepääsutaotlust kinnitada.",
+    "kicker": "Juurdepääsutaotlus",
+    "heading": "Me ei saanud sinu taotlust kinnitada",
+    "greeting": "Tere, {name}!",
+    "greetingNoName": "Tere!",
+    "body": "Vaatasime läbi tööruumi {workspace} WeldReachi juurdepääsutaotluse ja ei saanud seda praegu kinnitada.",
+    "reason": "Põhjus",
+    "again": "Kui sinu olukord muutub, saad rakenduste poest uuesti juurdepääsu taotleda. Küsimuste korral võta ühendust WeldSuite'i toega.",
+    "open": "Ava rakenduste pood"
+  },
+  "sign": {
+    "request": {
+      "subject": "{sender} saatis sulle allkirjastamiseks dokumendi „{title}”",
+      "preview": "Vaata üle ja allkirjasta „{title}”.",
+      "kicker": "{sender} saatis sulle allkirjastamiseks dokumendi",
+      "messageFrom": "Sõnum saatjalt {sender}",
+      "button": "Vaata üle ja allkirjasta",
+      "expires": "Allkirjasta enne kuupäeva {date}. Pärast seda link enam ei tööta.",
+      "footer": "Selle e-kirja link on isiklik. Ära edasta seda: igaüks, kellel see on, saab dokumendi sinu nimel avada ja allkirjastada.",
+      "reminderSubject": "Meeldetuletus: {sender} ootab, et allkirjastaksid dokumendi „{title}”",
+      "reminderPreview": "Meeldetuletus dokumendi „{title}” ülevaatamiseks ja allkirjastamiseks.",
+      "reminderKicker": "Meeldetuletus: {sender} ootab sinu allkirja"
+    },
+    "code": {
+      "subject": "Sinu kood dokumendi „{title}” avamiseks: {code}",
+      "preview": "Sinu kood on {code}.",
+      "kicker": "Sinu kood dokumendi avamiseks",
+      "body": "Sisesta see kood allkirjastamislehel:",
+      "expires": "Kood aegub {minutes} minuti pärast.",
+      "footer": "Kui sa just allkirjastamislinki ei avanud, võid selle e-kirja eirata."
+    },
+    "completed": {
+      "subject": "„{title}” on allkirjastatud",
+      "preview": "Kõik on dokumendi „{title}” allkirjastanud.",
+      "kicker": "Kõik on allkirjastanud",
+      "attached": "Allkirjastatud dokument on lisatud koos lõpetamise sertifikaadiga, mis registreerib, kes ja millal allkirjastas.",
+      "download": "Laadi alla allkirjastatud dokument koos selle lõpetamise sertifikaadiga:",
+      "button": "Laadi alla allkirjastatud PDF",
+      "open": "Ava taotlus",
+      "signers": "Allkirjastajad",
+      "footer": "Hoia see e-kiri või PDF allkirjastatud dokumendi koopiana alles."
+    },
+    "declined": {
+      "subject": "{name} keeldus dokumendi „{title}” allkirjastamast",
+      "preview": "{name} keeldus allkirjastamast.",
+      "kicker": "{name} keeldus allkirjastamast",
+      "reason": "Tema põhjus",
+      "body": "Taotlus on suletud; keegi teine ei saa seda allkirjastada. Uue taotluse saad saata, kui asi on klaaritud.",
+      "open": "Ava taotlus"
+    },
+    "voided": {
+      "subject": "„{title}” tühistati",
+      "preview": "{sender} tühistas selle allkirjastamistaotluse.",
+      "kicker": "{sender} tühistas selle allkirjastamistaotluse",
+      "reason": "Tema põhjus",
+      "body": "Sul pole seda enam vaja allkirjastada ja allkirjastamislink on lakanud töötamast."
+    },
+    "expired": {
+      "subject": "„{title}” aegus enne, kui kõik allkirjastasid",
+      "preview": "Kõik ei allkirjastanud dokumenti „{title}” õigel ajal.",
+      "kicker": "Sinu allkirjastamistaotlus aegus",
+      "body": "Kõik ei allkirjastanud enne aegumiskuupäeva, seetõttu on taotlus suletud ja selle lingid on lakanud töötamast. Kui allkirju on veel vaja, saada uus taotlus.",
+      "unsigned": "Allkirjastamata",
+      "open": "Ava taotlus"
+    }
+  },
+  "forms": {
+    "code": {
+      "subject": "Sinu kood dokumendi „{title}” avamiseks: {code}",
+      "preview": "Sinu kood on {code}.",
+      "kicker": "Sinu kood vormi avamiseks",
+      "body": "Sisesta see kood vormis:",
+      "expires": "Kood aegub {minutes} minuti pärast.",
+      "footer": "Kui sa seda koodi ei küsinud, võid selle e-kirja eirata."
+    },
+    "invite": {
+      "subject": "{sender} kutsus sind täitma vormi „{title}”",
+      "preview": "{title}: sinu isiklik link on sees.",
+      "kicker": "{sender} kutsus sind vormi täitma",
+      "reminderSubject": "Meeldetuletus: „{title}”",
+      "reminderPreview": "Sa pole vormi „{title}” veel täitnud.",
+      "reminderKicker": "Meeldetuletus saatjalt {sender}: sa pole veel vastanud",
+      "messageFrom": "Sõnum saatjalt {sender}",
+      "button": "Ava vorm",
+      "closes": "Vorm sulgub kuupäeval {date}.",
+      "footer": "See link on isiklik. Palun ära seda edasta."
+    },
+    "receipt": {
+      "subject": "Sinu vastused vormile „{title}”",
+      "preview": "Koopia sellest, mida vormis „{title}” saatsid.",
+      "kicker": "Aitäh vastuse eest",
+      "body": "Siin on koopia sinu vastustest.",
+      "reference": "Vastus nr {number}",
+      "footer": "Saad selle koopia, sest kinnitasid vormis selle aadressi."
+    },
+    "response": {
+      "subject": "Uus vastus vormile „{title}”",
+      "preview": "Keegi vastas vormile „{title}”.",
+      "kicker": "Uus vastus",
+      "kickerFrom": "Uus vastus: {respondent}",
+      "linkOnly": "Sellel vormil on privaatsed väljad, seega vastuseid selles e-kirjas pole. Nende lugemiseks ava vastus.",
+      "button": "Ava vastus",
+      "footer": "Saad selle, sest jälgid seda vormi. Muuda seda vormi teavituste seadetes."
+    },
+    "digest": {
+      "subject": "{count} uut vastust vormile „{title}”",
+      "preview": "{count} uut vastust vormile „{title}” alates viimasest kokkuvõttest.",
+      "kicker": "Päevane kokkuvõte",
+      "intro": "Alates viimasest kokkuvõttest saabus {count} uut vastust.",
+      "latest": "Viimased vastused",
+      "anonymous": "Anonüümne",
+      "more": "Ja veel {count}.",
+      "button": "Vaata kõiki vastuseid",
+      "footer": "Saad selle päevase kokkuvõtte tööruumist {workspace}, sest jälgid seda vormi."
+    },
+    "quota": {
+      "subjectNear": "Tööruum {workspace} on kasutanud 80% oma kuu vormivastuste limiidist",
+      "subjectFull": "Tööruum {workspace} jõudis oma kuu vormivastuste limiidini",
+      "previewNear": "Sel kuul kasutatud {used} / {limit} vastust.",
+      "previewFull": "Selle kuu kõik {limit} vastust on kasutatud ({used}).",
+      "kicker": "WeldFormsi kasutus",
+      "headingNear": "Oled kasutanud {percent}% oma kuu vastustest",
+      "headingFull": "Oled kasutanud kõik oma kuu vastused",
+      "usage": "Sel kuul täidetud {used} / {limit} vastust.",
+      "bodyNear": "Vormid võtavad vastuseid vastu, kuni limiit on täis.",
+      "bodyFull": "Sinu vormid näitavad uutele külastajatele teadet „vastuseid praegu ei võeta vastu”. Vormi juba täitvad inimesed saavad selle siiski saata.",
+      "resets": "Lugemine algab uuesti kuupäeval {date}.",
+      "button": "Vaata pakette",
+      "footer": "Saad selle, sest oled tööruumi administraator."
+    }
+  },
+  "panel": {
+    "usage": {
+      "subjectNear": "Tööruum {workspace} on kasutanud 80% oma WeldPaneli kvoodist",
+      "subjectFull": "Tööruum {workspace} on kasutanud selle kuu WeldPaneli kvoodi",
+      "subjectReplayBlocked": "WeldPanel lõpetas tööruumi {workspace} seansside salvestamise",
+      "subjectEventsBlocked": "WeldPanel jätab tööruumi {workspace} sündmusi kõrvale",
+      "previewNear": "Sel kuul kasutatud {events} sündmust ja {recordings} salvestist.",
+      "previewFull": "Selle kuu kvoot on kasutatud: {events} sündmust ja {recordings} salvestist.",
+      "previewBlocked": "Sinu krediidikukkur ei kata rohkem WeldPaneli kasutust.",
+      "kicker": "WeldPaneli kasutus",
+      "headingNear": "Oled kasutanud 80% oma kuukvoodist",
+      "headingFull": "Oled kasutanud oma kuukvoodi",
+      "headingReplayBlocked": "Uute salvestiste tegemine on lõppenud",
+      "headingEventsBlocked": "Uusi sündmusi jäetakse kõrvale",
+      "bodyNear": "Kvooti ületav kasutus arvestatakse sinu krediidikukkurist plokkidena, seega jälgimine jätkub.",
+      "bodyFull": "Kvooti ületav kasutus arvestatakse nüüd sinu krediidikukkurist plokkidena, seega jälgimine jätkub.",
+      "bodyReplayBlocked": "Sinu krediidikukkur ei kata järgmist kasutusplokki, seega uusi salvestisi ei tehta. Sündmusi loetakse endiselt. Jätkamiseks täienda krediite või uuenda paketti.",
+      "bodyEventsBlocked": "Sinu krediidikukkur ei kata järgmist kasutusplokki ja sündmusi on kvoodist üle 10% rohkem, seega uusi sündmusi ja salvestisi jäetakse kõrvale kuni järgmise kuuni, täienduse või paketi uuendamiseni. Kõrvale jäetud sündmusi ei saa taastada.",
+      "events": "Sündmused",
+      "recordings": "Salvestised",
+      "amount": "{used} / {allowance}",
+      "resets": "Lugemine algab uuesti kuupäeval {date}.",
+      "button": "Vaata kasutust",
+      "footer": "Saad selle, sest oled tööruumi omanik."
+    },
+    "alert": {
+      "subjectFired": "Hoiatus: {alert}",
+      "subjectResolved": "Lahendatud: {alert}",
+      "subjectTest": "Test: {alert}",
+      "kicker": "WeldPaneli hoiatus · {project}",
+      "headingFired": "{alert} on käivitunud",
+      "headingResolved": "{alert} on taas normaalne",
+      "headingTest": "Testsõnum hoiatusele {alert}",
+      "bodyFired": "{metric} oli {value} perioodil {period}: {condition}.",
+      "bodyResolved": "{metric} oli {value} perioodil {period}, enam mitte {condition}.",
+      "bodyTest": "See on test. Kui hoiatus käivitub, saabub selle sõnum siia nagu see.",
+      "conditionAbove": "üle {value}",
+      "conditionBelow": "alla {value}",
+      "conditionIncrease": "vähemalt {percent}% rohkem kui eelmisel perioodil",
+      "conditionDecrease": "vähemalt {percent}% vähem kui eelmisel perioodil",
+      "conditionAny": "muutus vähemalt {percent}% võrreldes eelmise perioodiga",
+      "conditionAnomaly": "väljaspool oodatud vahemikku",
+      "sensitivity": {
+        "low": "madal tundlikkus",
+        "medium": "keskmine tundlikkus",
+        "high": "kõrge tundlikkus"
+      },
+      "intervals": {
+        "hourly": "Iga tund",
+        "daily": "Iga päev",
+        "weekly": "Iga nädal"
+      },
+      "metric": "Mõõdik",
+      "value": "Väärtus",
+      "limit": "Piir",
+      "period": "Periood",
+      "condition": "Tingimus",
+      "checked": "Kontrollitud",
+      "noData": "andmed puuduvad",
+      "weekOf": "nädal alates {date}",
+      "preview": "{metric}: {value}",
+      "button": "Ava hoiatus",
+      "footer": "Saad selle, sest oled selle WeldPaneli hoiatuse saaja."
+    },
+    "reportDigest": {
+      "subject": "{name}: {target}",
+      "kicker": "WeldPaneli ajastatud aruanne · {project}",
+      "introReport": "Selle aruande viimased numbrid.",
+      "introDashboard": "Selle töölaua viimased numbrid.",
+      "preview": "Viimased numbrid: {target}.",
+      "previous": "eelmine periood {value}",
+      "noChange": "muutus puudub",
+      "newValue": "uus",
+      "noData": "Sellel perioodil andmeid pole.",
+      "more": "Töölaual on veel {count} aruannet.",
+      "failed": "Seda aruannet ei saanud käivitada.",
+      "openToSee": "Selle nägemiseks ava aruanne WeldPanelis.",
+      "labels": {
+        "visitors": "Külastajad",
+        "visits": "Külastused",
+        "pageviews": "Lehevaatamised",
+        "bounceRate": "Põrkemäär",
+        "conversion": "Konversioon",
+        "retained": "Säilinud pärast ühte perioodi",
+        "cohortSize": "Inimesed esimesel perioodil",
+        "topPages": "Populaarseimad lehed",
+        "steps": "Sammud",
+        "breakdown": "Populaarseimad väärtused",
+        "periods": "Säilitamine perioodi järgi",
+        "period": "Periood {n}"
+      },
+      "button": "Ava WeldPanelis",
+      "footer": "Saad selle, sest oled ajastatud aruande {name} saaja."
+    },
+    "exportFailing": {
+      "subject": "WeldPaneli eksport {name} ebaõnnestub",
+      "kicker": "WeldPaneli eksport · {project}",
+      "heading": "Eksport {name} ebaõnnestub",
+      "body": "Viimased {count} katset kirjutada kausta {bucket} ebaõnnestusid. WeldPanel proovib edasi; midagi ei jäeta vahele, seega eksport jõuab järele, kui sihtkoht faile taas vastu võtab.",
+      "error": "Viimane viga",
+      "button": "Ava eksportimised",
+      "footer": "Saad selle, sest seadistasid selle ekspordi."
+    }
+  },
+  "commerce": {
+    "buyerInvitation": {
+      "subject": "{company} andis sulle juurdepääsu poes {shop} tellimiseks",
+      "preview": "{company} andis sulle juurdepääsu poes {shop} tellimiseks.",
+      "kicker": "{inviter} andis sulle juurdepääsu",
+      "kickerNoInviter": "Sulle anti juurdepääs",
+      "body": "{company} on andnud sulle juurdepääsu poes {shop} tellimiseks rollis: {role}.",
+      "roles": {
+        "buyer": "ostja",
+        "approver": "kinnitaja",
+        "admin": "administraator"
+      },
+      "signIn": "Logid sisse oma e-posti aadressiga. Saadame sulle iga kord koodi, seega parooli pole vaja.",
+      "open": "Ava pood",
+      "footer": "See sõnum saadeti poe {shop} nimel. Kui sa seda ei oodanud, võid selle e-kirja eirata."
+    },
+    "orderConfirmation": {
+      "subject": "Sinu tellimus {order} poes {shop}",
+      "preview": "Saime sinu tellimuse {order} kätte.",
+      "kicker": "Tellimuse kinnitus",
+      "heading": "Tellimus {order}",
+      "body": "Saime sinu tellimuse poes {shop} kätte. Siin on see, mida tellisid.",
+      "awaitingApproval": "See tellimus ootab sinu ettevõtte kolleegi kinnitust. Töötleme seda pärast kinnitamist.",
+      "onInvoice": "Saad selle tellimuse eest arve.",
+      "line": "{quantity} × {name}",
+      "amount": "{currency} {amount}",
+      "subtotal": "Vahesumma",
+      "shipping": "Tarne",
+      "tax": "Maks",
+      "total": "Kokku",
+      "view": "Vaata oma tellimust",
+      "footer": "See sõnum saadeti poe {shop} nimel."
+    },
+    "approvalRequested": {
+      "subject": "Tellimus {order} vajab sinu kinnitust",
+      "preview": "{requester} esitas tellimuse {order} summas {currency} {total}.",
+      "kicker": "Vajab kinnitust",
+      "heading": "Tellimus {order}",
+      "body": "{requester} esitas poes {shop} tellimuse {order} summas {currency} {total}. See vajab sinu kinnitust.",
+      "bodyCompany": "{requester} ettevõttest {company} esitas poes {shop} tellimuse {order} summas {currency} {total}. See vajab sinu kinnitust.",
+      "reasons": {
+        "buyer_limit": "Kogusumma ületab selle ostja tellimuse limiiti.",
+        "company_threshold": "Kogusumma ületab sinu ettevõtte kinnitamise piiri."
+      },
+      "open": "Vaata tellimus üle",
+      "footer": "Saad selle, sest saad poes {shop} tellimusi kinnitada."
+    },
+    "approvalDecided": {
+      "subjectApproved": "Tellimus {order} kinnitati",
+      "subjectRejected": "Tellimus {order} lükati tagasi",
+      "previewApproved": "Sinu tellimus {order} summas {currency} {total} kinnitati.",
+      "previewRejected": "Sinu tellimus {order} summas {currency} {total} lükati tagasi.",
+      "kickerApproved": "Tellimus kinnitati",
+      "kickerRejected": "Tellimus lükati tagasi",
+      "heading": "Tellimus {order}",
+      "bodyApproved": "Sinu tellimus {order} poes {shop} summas {currency} {total} kinnitati.",
+      "bodyRejected": "Sinu tellimus {order} poes {shop} summas {currency} {total} lükati tagasi. Seda ei töödelda.",
+      "decidedBy": "Otsustas {name}.",
+      "comment": "Kommentaar",
+      "pay": "Maksa kohe",
+      "footer": "See sõnum saadeti poe {shop} nimel."
+    }
+  },
+  "partner": {
+    "dunning": {
+      "pastDue": {
+        "subject": "Makse on hilinenud: WeldSuite koondarve perioodi {period} eest",
+        "preview": "Sinu WeldSuite koondarve perioodi {period} eest on tähtajaks tasumata.",
+        "kicker": "Makse on hilinenud",
+        "body": "Sinu WeldSuite koondarve perioodi {period} eest ({amount}) maksetähtaeg oli {dueDate}. Kui see jääb tasumata, muutuvad sinu hallatavad tööruumid {readOnlyDate} kirjutuskaitstuks."
+      },
+      "finalWarning": {
+        "subject": "Viimane hoiatus: sinu tööruumid muutuvad {readOnlyDate} kirjutuskaitstuks",
+        "preview": "Tasu perioodi {period} koondarve enne {readOnlyDate}.",
+        "kicker": "Viimane hoiatus",
+        "body": "Sinu WeldSuite koondarve perioodi {period} eest ({amount}) on endiselt tasumata. {readOnlyDate} muutuvad kõik sinu hallatavad tööruumid kirjutuskaitstuks: liikmed saavad endiselt sisse logida ning oma andmeid vaadata ja eksportida, kuid ei saa midagi muuta."
+      },
+      "suspended": {
+        "subject": "Sinu tööruumid on kirjutuskaitstud: WeldSuite koondarve perioodi {period} eest on tasumata",
+        "preview": "Sinu hallatavad tööruumid on kirjutuskaitstud, kuni koondarve on tasutud.",
+        "kicker": "Tööruumid on kirjutuskaitstud",
+        "body": "Sinu WeldSuite koondarve perioodi {period} eest ({amount}) on {days} päeva üle tähtaja, seega on kõik sinu hallatavad tööruumid nüüd kirjutuskaitstud. Liikmed saavad endiselt sisse logida ning oma andmeid vaadata ja eksportida. Midagi ei kustutata ja koondarve tasumine eemaldab piirangu automaatselt."
+      },
+      "statement": "Väljavõte",
+      "amount": "Summa",
+      "dueDate": "Maksetähtaeg",
+      "overdue": "Tähtaja ületanud",
+      "overdueDays": "{days} päeva",
+      "readOnlyDate": "Kirjutuskaitstud alates",
+      "payInvoice": "Maksa arve",
+      "openPortal": "Ava partneriportaal",
+      "alreadyPaid": "Kui oled juba maksnud, pole midagi vaja teha: olek uueneb, kui makse laekub."
+    },
+    "invitation": {
+      "subject": "Sind on kutsutud partneri {partner} partneriportaali",
+      "preview": "Halda partneri {partner} tööruume ja litsentse platvormil WeldSuite.",
+      "kicker": "Kutse partneriportaali",
+      "body": "Sind on lisatud WeldSuite partneriportaalis partneri {partner} juurde rollis {role}. Logi sisse selle e-posti aadressiga, et hallata tööruume, litsentse ja koondarveid.",
+      "open": "Ava partneriportaal",
+      "footer": "See kutse saadeti aadressile {email}.",
+      "roles": {
+        "owner": "Omanik",
+        "admin": "Admin",
+        "billing": "Arveldus",
+        "viewer": "Vaataja"
+      }
+    }
+  }
+}

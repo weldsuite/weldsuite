@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Kynning"
+  },
+  "join": {
+    "title": "Taka þátt í kynningu",
+    "body": "Sláðu inn kóðann sem þú sérð á skjá kynnisins.",
+    "codeLabel": "Kóði",
+    "submit": "Taka þátt",
+    "submitting": "Tek þátt…",
+    "invalidCode": "Þetta er ekki gildur kóði. Athugaðu kóðann á skjánum.",
+    "notFound": "Engin kynning er í gangi fyrir þennan kóða. Athugaðu kóðann eða spurðu kynninn.",
+    "failed": "Ekki tókst að taka þátt í kynningunni. Reyndu aftur.",
+    "tooManyAttempts": "Of margar tilraunir. Bíddu augnablik og reyndu aftur."
+  },
+  "notFound": {
+    "title": "Síða fannst ekki",
+    "body": "Þessi hlekkur vísar ekki á kynningu. Athugaðu slóðina eða spurðu þann sem sendi hana."
+  },
+  "error": {
+    "title": "Eitthvað fór úrskeiðis",
+    "body": "Ekki tókst að hlaða síðunni. Reyndu aftur eftir augnablik.",
+    "retry": "Reyna aftur"
+  },
+  "live": {
+    "loading": "Hleð kynningunni…",
+    "loadFailed": "Ekki tókst að hlaða kynningunni.",
+    "retry": "Reyna aftur",
+    "connecting": "Tengi…",
+    "reconnecting": "Tenging rofnaði. Reyni að tengjast aftur…",
+    "ended": {
+      "title": "Þessari kynningu er lokið",
+      "body": "Takk fyrir að fylgjast með.",
+      "joinAnother": "Taka þátt í annarri kynningu"
+    },
+    "waiting": "Bíð eftir að kynnirinn byrji.",
+    "slideLabel": "Skyggna {number} af {total}",
+    "slideChanged": "Skyggna {number} af {total}: {title}",
+    "untitledSlide": "Skyggna án titils",
+    "textHeading": "Texti þessarar skyggnu",
+    "followingHint": "Þú fylgist með kynninum."
+  },
+  "poll": {
+    "heading": "Könnun",
+    "waiting": "Kynnirinn hefur ekki opnað þessa könnun enn.",
+    "closed": "Þessari könnun er lokað.",
+    "opened": "Könnun er opin: {question}",
+    "closedAnnouncement": "Könnuninni er lokað.",
+    "resultsAnnouncement": "Niðurstöður eru sýndar.",
+    "singleHint": "Veldu einn valkost.",
+    "multipleHint": "Veldu allt að {max} valkosti.",
+    "multipleHintAny": "Veldu einn eða fleiri valkosti.",
+    "maxReached": "Þú getur valið í mesta lagi {max} valkosti.",
+    "ratingHint": "Veldu einkunn.",
+    "ratingScale": "Einkunn frá {min} til {max}",
+    "rankingHint": "Raðaðu valkostunum í röð, bestan fyrst. Dragðu valkost, notaðu hnappana hans eða ýttu á Alt með örvatökkunum.",
+    "nameLabel": "Nafnið þitt (valfrjálst)",
+    "nameHint": "Án nafns er svarið þitt nafnlaust.",
+    "submit": "Senda svar",
+    "update": "Breyta svari",
+    "sending": "Sendi…",
+    "sent": "Svarið þitt er sent. Þú getur breytt því á meðan könnunin er opin.",
+    "updated": "Svarinu þínu er breytt.",
+    "chooseFirst": "Veldu svar fyrst.",
+    "error": "Ekki tókst að senda svarið þitt. Reyndu aftur.",
+    "notOpen": "Þessi könnun er ekki lengur opin.",
+    "rateLimited": "Of mörg svör. Bíddu augnablik og reyndu aftur.",
+    "moveUp": "Færa {option} upp",
+    "moveDown": "Færa {option} niður",
+    "dragHandle": "Dragðu {option} til að endurraða",
+    "moved": "{option} er nú númer {position} af {total}",
+    "results": "Niðurstöður",
+    "responses": "{count} svör",
+    "oneResponse": "1 svar",
+    "average": "Meðaleinkunn: {value}",
+    "points": "{count} stig",
+    "votes": "{count} atkvæði",
+    "noResultsYet": "Engin svör enn."
+  },
+  "published": {
+    "passwordTitle": "Þessi kynning er varin",
+    "passwordBody": "Sláðu inn lykilorðið sem þú fékkst til að opna {title}.",
+    "passwordLabel": "Lykilorð",
+    "unlock": "Opna kynningu",
+    "unlocking": "Opna…",
+    "wrongPassword": "Þetta lykilorð er rangt.",
+    "unlockFailed": "Ekki tókst að athuga lykilorðið. Reyndu aftur.",
+    "notFound": {
+      "title": "Kynning fannst ekki",
+      "body": "Þessi hlekkur vísar ekki lengur á kynningu. Hann gæti hafa runnið út eða verið dreginn til baka."
+    },
+    "loading": "Hleð kynningunni…",
+    "loadFailed": "Ekki tókst að hlaða kynningunni.",
+    "retry": "Reyna aftur",
+    "sessionExpired": "Lykilorðsathugunin er útrunnin. Sláðu lykilorðið inn aftur.",
+    "controls": "Stjórntæki kynningar",
+    "previous": "Fyrri skyggna",
+    "next": "Næsta skyggna",
+    "play": "Spila sjálfkrafa",
+    "pause": "Setja í bið",
+    "slideOf": "Skyggna {number} af {total}",
+    "slidePicker": "Fara á skyggnu",
+    "slideChanged": "Skyggna {number} af {total}: {title}",
+    "untitledSlide": "Skyggna án titils",
+    "keyboardHint": "Notaðu örvatakkana til að fara á milli skyggna.",
+    "emptyDeck": "Þessi kynning hefur engar skyggnur."
+  }
+}

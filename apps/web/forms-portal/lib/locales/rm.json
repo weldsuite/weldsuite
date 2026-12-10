@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "defaultTitle": "Formular",
+    "landingTitle": "WeldForms",
+    "landingDescription": "Formulars ed enquestas fatgas cun WeldForms."
+  },
+  "landing": {
+    "title": "WeldForms",
+    "body": "Avrì la colliaziun d'in formular per respunder."
+  },
+  "notFound": {
+    "title": "Formular betg chattà",
+    "body": "Questa colliaziun na maina betg tar in formular. Controllai l'adressa u dumandai la persuna che l'ha trametta."
+  },
+  "states": {
+    "closed": {
+      "title": "Quest formular è serrà",
+      "body": "El na prenda actualmain naginas respostas."
+    },
+    "not_open_yet": {
+      "title": "Quest formular n'è anc betg avert",
+      "body": "El cumenza pli tard a prender respostas. Empruvai alura danovamain."
+    },
+    "past_close_date": {
+      "title": "Quest formular è serrà",
+      "body": "La data da serrada è passada, perquai na prenda el pli respostas."
+    },
+    "limit_reached": {
+      "title": "Quest formular è plain",
+      "body": "El ha cuntanschì il dumber maximal da respostas."
+    },
+    "over_quota": {
+      "title": "Quest formular na po actualmain betg prender respostas",
+      "body": "Contactai la persuna che Vus ha trametta la colliaziun."
+    },
+    "suspended": {
+      "title": "Quest formular n'è betg disponibel",
+      "body": "El è vegnì prus ord retg suenter ina annunzia."
+    },
+    "held": {
+      "title": "Quest formular n'è anc betg disponibel",
+      "body": "El vegn controllà e returna, sch'el passa il control."
+    },
+    "unpublished": {
+      "title": "Quest formular n'è betg disponibel",
+      "body": "El n'è anc betg vegnì publitgà."
+    }
+  },
+  "members": {
+    "title": "Be commembers dal spazi da lavur pon respunder",
+    "body": "S'annunziai tar WeldSuite per avrir quest formular.",
+    "button": "Avrir en WeldSuite"
+  },
+  "completed": {
+    "title": "Vus avais gia respundì",
+    "body": "Quest formular prenda ina resposta per persuna. Engraziel per la Vossa."
+  },
+  "invitation": {
+    "revokedTitle": "Questa invitaziun n'è betg pli valida",
+    "revokedBody": "La persuna che l'ha trametta l'ha retratga. Dumandai ella d'ina nova colliaziun.",
+    "invalidTitle": "Questa colliaziun d'invit na funcziunescha betg",
+    "invalidBody": "Controllai che Vus avais copià tut la colliaziun u dumandai la persuna che l'ha trametta."
+  },
+  "loading": "Avrir il formular",
+  "error": {
+    "title": "Insatge n'ha betg funcziunà",
+    "body": "Il formular n'ha betg pudì vegnir avert. Controllai Vossa colliaziun ed empruvai danovamain.",
+    "retry": "Empruvar danovamain"
+  },
+  "submit": {
+    "rejected": "Vossas respostas n'èn betg vegnidas acceptadas. Spetgai in mument e trametti ellas danovamain.",
+    "rateLimited": "Memia blers respostas vegnan trametsas actualmain. Spetgai in minuta ed empruvai danovamain.",
+    "alreadySubmitted": "Questas respostas èn gia vegnidas trametsas.",
+    "failed": "Vossas respostas n'han betg pudì vegnir trametsas. Empruvai danovamain."
+  },
+  "verify": {
+    "emailTitle": "Verifitgar Vossa adressa dad e-mail",
+    "emailBody": "Quest formular dumonda ina adressa dad e-mail verifitgada. Nus Vus trametain in code da 6 cifras.",
+    "emailLabel": "Adressa e-mail",
+    "emailPlaceholder": "name@example.com",
+    "sendCode": "Trametter il code",
+    "sending": "Trametter",
+    "codeTitle": "Endatai Voss code",
+    "codeBody": "Nus avain tramett in code da 6 cifras a {email}. El è valaivel durant 10 minutas.",
+    "codeLabel": "Code da 6 cifras",
+    "verify": "Cuntinuar",
+    "verifying": "Conto current",
+    "wrongCode": "Quest code n'è betg correct. Anc {attemptsLeft} empruvas.",
+    "locked": "Memia blers codes fauss. Empruvai danovamain en 15 minutas.",
+    "rateLimited": "Memia blers dumondas. Spetgai in mument ed empruvai danovamain.",
+    "resend": "Trametter in nov code",
+    "changeEmail": "Duvrar in'autra adressa",
+    "sent": "In nov code è sin via.",
+    "botFailed": "Il control che Vus essas ina persuna ha fatg fiasco. Chargiai danovamain la pagina ed empruvai danovamain.",
+    "generic": "Quai n'ha betg funcziunà. Empruvai danovamain."
+  },
+  "botCheck": {
+    "checking": "Controllar che Vus essas ina persuna",
+    "unavailable": "Il control che Vus essas ina persuna n'ha betg pudì vegnir chargià. Deactivai ils bloccaders da cuntegn per questa pagina e chargiai danovamain."
+  },
+  "footer": {
+    "badge": "Fatg cun WeldForms",
+    "passwords": "Na trametti mai pleds-clav tras WeldForms.",
+    "report": "Annunziar in abus"
+  },
+  "report": {
+    "title": "Annunziar quest formular",
+    "body": "Dai a savair tge ch'è fauss. Noss team controllescha mintga annunzia.",
+    "reasonLabel": "Tge è fauss?",
+    "reasons": {
+      "phishing": "El dumonda pleds-clav u emprova da rubar infurmaziuns",
+      "spam": "Quai è spam",
+      "illegal": "Quai è illegal u donnegiaivel",
+      "other": "Insatge auter"
+    },
+    "detailsLabel": "Detagls (opziunal)",
+    "detailsPlaceholder": "Tge avais Vus vis?",
+    "emailLabel": "Voss e-mail (opziunal)",
+    "emailPlaceholder": "Per che nus possian dumandar",
+    "cancel": "Interrumper",
+    "submit": "Trametter l'annunzia",
+    "submitting": "Trametter",
+    "thanksTitle": "Engraziel",
+    "thanksBody": "Nus avain retschavì Vossa annunzia.",
+    "failed": "L'annunzia n'ha betg pudì vegnir trametta. Empruvai danovamain.",
+    "close": "Serrar"
+  },
+  "renderer": {
+    "next": "Proxim",
+    "ok": "OK",
+    "submit": "Trametter",
+    "back": "Enavos",
+    "start": "Cumenzar",
+    "shiftEnterHint": "Shift + Enter per far ina lingia nova",
+    "typeAnswer": "Scrivai Vossa resposta qua...",
+    "other": "Auter",
+    "otherPlaceholder": "Scrivai Vossa respusta",
+    "chooseUpTo": "Tscherni maximalmain {max}",
+    "chooseAtLeast": "Tscherni almain {min}",
+    "chooseBetween": "Tscherni {min} fin {max}",
+    "chooseAny": "Tscherni uschè blers sco Vus vulais",
+    "yes": "Gea",
+    "no": "Na",
+    "accept": "Jau accept",
+    "decline": "Jau na accept betg",
+    "select": "Tscherni ina opziun",
+    "search": "Tschertgar",
+    "noResults": "Nagins resultats",
+    "dropFiles": "Bittai las datotecas qua",
+    "browse": "Tscherner in datoteca",
+    "removeFile": "Allontanar {name}",
+    "uploading": "Chargiar si",
+    "uploadFailed": "Il transferiment ha fatg fiasco. Empruvai danovamain.",
+    "fileTooLarge": "Quella datoteca è pli gronda che {max} MB.",
+    "fileTypeNotAllowed": "Quest tip da datoteca n'è betg lubì.",
+    "signatureHint": "Suttascriver en il champ",
+    "signatureClear": "Stizzar",
+    "signatureSaving": "Memorisar Vossa suttascripziun",
+    "signatureSaved": "Suttascripziun memorisada",
+    "rankingHint": "Tira las opziuns u duvrai las flaivlas per las metter en urden",
+    "rankingKeep": "Mantegnair quest urden",
+    "moveUp": "Spustar {item} si",
+    "moveDown": "Spustar {item} giu",
+    "ratingOption": "{value} da {max}",
+    "progressLabel": "Progress",
+    "progressPercent": "{percent}% terminà",
+    "progressProportion": "{current} da {total}",
+    "pageOf": "Pagina {current} da {total}",
+    "day": "Di",
+    "month": "Mais",
+    "year": "Onn",
+    "firstName": "Prenum",
+    "lastName": "Num da famiglia",
+    "email": "E-mail",
+    "phone": "Telefon",
+    "company": "Interpresa",
+    "line1": "Adressa",
+    "line2": "Adressa, lingia 2",
+    "city": "Citad",
+    "state": "Stadi u provinza",
+    "postalCode": "Numer postal",
+    "country": "Pajais",
+    "required": "obligatoric",
+    "optional": "opziunal",
+    "submitting": "Trametter",
+    "submitFailed": "Vossas respostas n'han betg pudì vegnir trametsas. Controllai Vossa colliaziun ed empruvai danovamain.",
+    "fixErrors": "Intginas respostas dovran Vossa attenziun.",
+    "yourScore": "Voss resultat: {score}",
+    "quizHeading": "Vossas respostas",
+    "quizCorrect": "Correct",
+    "quizIncorrect": "Nuncorrect",
+    "yourAnswer": "Vossa resposta",
+    "correctAnswer": "Resposta correcta",
+    "noAnswer": "Nagina resposta",
+    "redirecting": "Vus vegnis manads vinavant...",
+    "previewRedirect": "Ils respundents vegnan manads a {url}",
+    "video": "Video",
+    "errors": {
+      "required": "Questa dumonda dovra ina resposta",
+      "invalid": "Questa resposta n'è betg valida",
+      "invalid_email": "Endatai ina adressa e-mail valaivla",
+      "invalid_url": "Endatai ina adressa web valida",
+      "invalid_phone": "Endatai in numer da telefon valid",
+      "invalid_date": "Endatai ina data valida",
+      "date_too_early": "La data na po betg esser avant {min}",
+      "date_too_late": "La data na po betg esser suenter {max}",
+      "too_long": "Duvrar maximalmain {max} segns",
+      "too_small": "Il dumber sto esser almain {min}",
+      "too_large": "Il dumber sto esser maximalmain {max}",
+      "not_integer": "Duvrai in dumber intier",
+      "too_many_decimals": "Duvrai maximalmain {decimals} decimalas",
+      "invalid_choice": "Tscherni ina da las opziuns",
+      "too_few_choices": "Tscherni almain {min}",
+      "too_many_choices": "Tscherni maximalmain {max}",
+      "must_accept": "Vus stuais acceptar per cuntinuar",
+      "too_many_files": "Vus pudais agiuntar maximalmain {max} datotecas"
+    }
+  }
+}

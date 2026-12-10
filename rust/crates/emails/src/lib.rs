@@ -59,8 +59,6 @@ mod send;
 pub mod sign;
 mod when;
 pub mod workspace;
-#[rustfmt::skip]
-mod zone_names;
 
 pub use catalog::{EmailError, RenderedEmail, render};
 pub use data::strings;
@@ -241,14 +239,18 @@ mod tests {
         assert_eq!(EmailLocale::resolve([None, Some("xx")]), EmailLocale::EN);
     }
 
-    /// Polish has server strings but no email templates: mail goes to the next candidate's
-    /// language, else English.
+    /// Every language of the platform has email strings; a tag that is none of
+    /// them goes to the next candidate's language, else English.
     #[test]
-    fn a_language_without_email_strings_is_skipped() {
+    fn mail_is_written_in_every_language() {
+        assert_eq!(crate::data::locales().count(), 40);
         let nl = EmailLocale::from_tag("nl");
-        assert_eq!(EmailLocale::from_tag("pl-PL"), EmailLocale::EN);
-        assert_eq!(EmailLocale::resolve([Some("pl"), Some("nl")]), nl);
-        assert_eq!(EmailLocale::resolve([Some("pl")]), EmailLocale::EN);
+        let pl = EmailLocale::from_tag("pl-PL");
+        assert_eq!(pl.as_str(), "pl");
+        assert_eq!(EmailLocale::from_tag("nb-NO").as_str(), "no");
+        assert_eq!(EmailLocale::resolve([Some("pl"), Some("nl")]), pl);
+        assert_eq!(EmailLocale::resolve([Some("ja"), Some("nl")]), nl);
+        assert_eq!(EmailLocale::resolve([Some("ja")]), EmailLocale::EN);
     }
 
     #[test]

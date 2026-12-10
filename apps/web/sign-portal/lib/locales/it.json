@@ -1,0 +1,180 @@
+{
+  "metaTitle": "Firma un documento",
+  "metaDescription": "Esamina e firma il documento che ti è stato inviato.",
+  "home": {
+    "title": "Firma un documento",
+    "body": "Apri il link nell'email che hai ricevuto per esaminare e firmare il documento."
+  },
+  "poweredBy": "Firme elettroniche con WeldSign",
+  "language": "Lingua",
+  "loading": "Caricamento",
+  "opening": {
+    "title": "Apertura del documento"
+  },
+  "notFound": {
+    "title": "Questo link non funziona",
+    "body": "Il link non è valido o non è più attivo. Chiedine uno nuovo alla persona che te l'ha inviato."
+  },
+  "error": {
+    "title": "Si è verificato un errore",
+    "body": "Non è stato possibile caricare il documento. Controlla la connessione e riprova.",
+    "retry": "Riprova",
+    "generic": "Si è verificato un errore. Riprova.",
+    "network": "Non è stato possibile raggiungere il server. Controlla la connessione e riprova."
+  },
+  "code": {
+    "emailTitle": "Inserisci il tuo codice",
+    "emailBody": "Abbiamo inviato un codice a {hint}. Inseriscilo per aprire il documento.",
+    "emailBodyNoHint": "Abbiamo inviato un codice al tuo indirizzo email. Inseriscilo per aprire il documento.",
+    "accessTitle": "Inserisci il codice di accesso",
+    "accessBody": "Il mittente ha condiviso con te un codice di accesso. Inseriscilo per aprire il documento.",
+    "label": "Codice",
+    "submit": "Continua",
+    "verifying": "Conto corrente",
+    "resend": "Invia un nuovo codice",
+    "resent": "Ti abbiamo inviato un nuovo codice.",
+    "wrongCode": "Il codice non è corretto.",
+    "wrongCodeAttemptsLeft": {
+      "one": "Il codice non è corretto. Ti resta {count} tentativo.",
+      "other": "Il codice non è corretto. Ti restano {count} tentativi."
+    },
+    "locked": "Troppi tentativi errati. Chiedi al mittente di inviarti un nuovo link.",
+    "tooManyResends": "Hai richiesto un codice poco fa. Attendi un minuto e riprova."
+  },
+  "closed": {
+    "expired": {
+      "title": "Questa richiesta è scaduta",
+      "body": "Il tempo per firmare questo documento è scaduto. Chiedi al mittente di inviarlo di nuovo."
+    },
+    "voided": {
+      "title": "Questa richiesta è stata annullata",
+      "body": "Il mittente ha annullato questa richiesta, quindi il documento non può più essere firmato."
+    },
+    "declined": {
+      "title": "Questa richiesta è stata rifiutata",
+      "body": "Un firmatario ha rifiutato di firmare, quindi il documento non può più essere firmato."
+    },
+    "youDeclined": {
+      "title": "Hai rifiutato di firmare",
+      "body": "Abbiamo avvisato il mittente. Puoi chiudere questa pagina."
+    }
+  },
+  "consent": {
+    "title": "Prima di firmare",
+    "intro": "{sender} ti ha chiesto di esaminare e firmare “{title}”.",
+    "introNoSender": "Ti è stato chiesto di esaminare e firmare “{title}”.",
+    "disclosureTitle": "Documenti e firme elettroniche",
+    "disclosure": [
+      "Selezionando “Accetto” acconsenti a esaminare e firmare questo documento elettronicamente.",
+      "La tua firma elettronica è vincolante quanto una firma autografa.",
+      "Potrai scaricare una copia del documento firmato quando tutti avranno firmato.",
+      "Puoi chiedere in qualsiasi momento al mittente una copia cartacea.",
+      "Non è obbligatorio accettare. In alternativa, puoi rifiutare di firmare."
+    ],
+    "agree": "Accetto",
+    "agreeing": "Salvataggio",
+    "decline": "Rifiuta di firmare",
+    "review": "Esamina il documento"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Firma elettronica avanzata",
+      "qes": "Firma elettronica qualificata"
+    },
+    "levelBody": {
+      "aes": "Questo documento richiede una firma elettronica avanzata. È collegata unicamente a te e rivela se il documento viene modificato in seguito.",
+      "qes": "Questo documento richiede una firma elettronica qualificata. Nell'UE ha lo stesso valore legale di una firma autografa."
+    },
+    "confirmWith": "Confermerai la tua identità tramite {provider}. Tieni a portata di mano il passaporto o la carta d'identità: potresti doverli scansionare con il telefono.",
+    "confirmWithoutProvider": "Confermerai la tua identità tramite un prestatore di servizi fiduciari. Tieni a portata di mano il passaporto o la carta d'identità: potresti doverli scansionare con il telefono.",
+    "finish": "Continua su {provider}",
+    "finishNoProvider": "Continua con la verifica dell'identità",
+    "finishing": "Apertura in corso",
+    "unavailable": "La firma con certificato non è disponibile al momento. Riprova più tardi oppure rivolgiti al mittente.",
+    "returnedFailed": "La firma con {provider} non è riuscita. Puoi riprovare o rifiutare di firmare.",
+    "returnedFailedNoProvider": "La firma non è riuscita. Puoi riprovare o rifiutare di firmare.",
+    "returnedCancelled": "La procedura si è interrotta prima della firma. Puoi riprovare o rifiutare di firmare.",
+    "signedWith": {
+      "aes": "Firmato con firma elettronica avanzata",
+      "qes": "Firmato con firma elettronica qualificata"
+    },
+    "evidence": "Scarica il report delle evidenze"
+  },
+  "sign": {
+    "from": "Da {sender}",
+    "page": "Pagina {page} di {total}",
+    "pdfLoading": "Caricamento del documento",
+    "pdfFailed": "Non è stato possibile visualizzare questo documento.",
+    "pdfRetry": "Riprova",
+    "fieldsLeft": {
+      "one": "{count} campo obbligatorio rimanente",
+      "other": "{count} campi obbligatori rimanenti"
+    },
+    "allDone": "Tutti i campi obbligatori sono compilati",
+    "next": "Campo successivo",
+    "start": "Inizia",
+    "finish": "Fine",
+    "finishing": "Completamento in corso",
+    "menu": "Altre opzioni",
+    "decline": "Rifiuta di firmare",
+    "finishFailed": "Non è stato possibile completare la firma. Controlla i campi e riprova.",
+    "finishPending": "La tua firma è stata salvata, ma non è ancora stato possibile completare la richiesta. Seleziona di nuovo Termina tra qualche istante.",
+    "sessionExpired": "La sessione è scaduta. Se il problema persiste, apri di nuovo il link.",
+    "signHere": "Firma qui",
+    "initialHere": "Iniziale",
+    "signatureField": "Campo firma",
+    "initialsField": "Campo iniziali",
+    "changeSignature": "Cambia firma",
+    "changeInitials": "Cambia iniziali",
+    "textField": "Campo di testo",
+    "checkboxField": "Casella di controllo",
+    "autoField": "Compilato automaticamente",
+    "required": "obbligatorio"
+  },
+  "adopt": {
+    "signatureTitle": "Adotta la tua firma",
+    "initialsTitle": "Adotta le tue iniziali",
+    "description": "Viene usata per tutti i campi di questo tipo nel documento.",
+    "tabDraw": "Disegna",
+    "tabType": "Tipo",
+    "tabUpload": "Carica",
+    "drawLabel": "Disegna qui con il dito o il mouse",
+    "drawArea": "Area di disegno",
+    "clear": "Cancella",
+    "typeLabel": "Il tuo nome",
+    "typeLabelInitials": "Le tue iniziali",
+    "typePreview": "Anteprima",
+    "uploadChoose": "Scegli un'immagine",
+    "uploadReplace": "Scegli un'altra immagine",
+    "uploadHint": "Usa una foto o una scansione della tua firma su carta bianca. PNG o JPG.",
+    "uploadInvalid": "Questo file non è un'immagine che possiamo leggere.",
+    "uploadTooBig": "L'immagine è troppo grande. Scegline una inferiore a 8 MB.",
+    "empty": "Aggiungi prima la tua firma.",
+    "emptyInitials": "Aggiungi prima le tue iniziali.",
+    "tooLarge": "La firma è troppo dettagliata. Cancellala e prova con una più semplice.",
+    "confirm": "Adotta e usa",
+    "cancel": "Annulla",
+    "close": "Chiudi"
+  },
+  "decline": {
+    "title": "Rifiuta di firmare",
+    "body": "Il mittente verrà informato che hai rifiutato e del motivo. Questa operazione non può essere annullata.",
+    "reasonLabel": "Motivo",
+    "reasonPlaceholder": "Spiega al mittente perché non firmi",
+    "reasonRequired": "Inserisci un motivo.",
+    "submit": "Rifiuta",
+    "submitting": "Rifiuto in corso",
+    "cancel": "Torna indietro",
+    "failed": "Non è stato possibile inviare la tua risposta. Riprova."
+  },
+  "result": {
+    "signedTitle": "Hai firmato",
+    "signedBody": "Grazie. Ti invieremo il documento firmato via email quando tutti avranno firmato.",
+    "notYetTitle": "Non è ancora il tuo turno",
+    "notYetBody": "Prima devono firmare altre persone. Ti invieremo un'email quando sarà il tuo turno.",
+    "completedTitle": "Tutti hanno firmato",
+    "completedBody": "Il documento è completo. Scarica qui sotto la tua copia firmata.",
+    "download": "Scarica PDF firmato",
+    "sentBy": "Inviato da {sender}"
+  }
+}

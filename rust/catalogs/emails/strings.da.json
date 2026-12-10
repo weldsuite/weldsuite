@@ -1,0 +1,895 @@
+{
+  "aiProvider": {
+    "body": "{who} aktiverede {provider} som AI-udbyder for {workspace}. Funktioner, der er sat til at bruge den, sender deres indhold til {provider}, som behandler det uden for EU.",
+    "enabledBy": "Aktiveret af",
+    "greeting": "Hej {name},",
+    "greetingNoName": "Hej,",
+    "heading": "{provider} er aktiveret til AI",
+    "keyOwn": "Arbejdsområdets egen nøgle",
+    "keySource": "Betales med",
+    "keyWeldsuite": "WeldSuites konto, opkrævet som AI-kreditter",
+    "kicker": "AI-indstillinger",
+    "note": "Du modtager denne e-mail, fordi du ejer arbejdsområdet. Du kan slå udbyderen fra igen under AI-indstillinger.",
+    "open": "Åbn AI-indstillinger",
+    "outsideEu": "Uden for EU",
+    "preview": "{provider} behandler data uden for EU.",
+    "provider": "Udbyder",
+    "region": "Region",
+    "subject": "{provider} er aktiveret til AI i \"{workspace}\""
+  },
+  "appAccess": {
+    "company": "Virksomhed",
+    "consent": "Samtykkeregler",
+    "consentValue": "{countries}: tidligere samtykke gælder også for erhvervsadresser",
+    "contact": "Kontakt",
+    "countries": "Lande",
+    "email": "E-mail",
+    "kicker": "Ny adgangsanmodning for {app}",
+    "listSource": "Listekilde",
+    "listSourceDetails": "Listedetaljer",
+    "listSources": {
+      "bought_list": "Købt liste",
+      "other": "Andet",
+      "own_customers": "Egne kunder",
+      "own_research": "Egen research"
+    },
+    "preview": "{company} har anmodet om adgang til {app}.",
+    "review": "Gennemgå anmodning",
+    "subject": "Adgangsanmodning: {app} for {workspace}",
+    "terms": "Version af vilkår",
+    "useCase": "Anvendelsesformål",
+    "volume": "Afsendelser pr. dag",
+    "website": "Websted",
+    "workspace": "Arbejdsområde",
+    "workspaceId": "Arbejdsområde-id"
+  },
+  "auth": {
+    "passwordReset": {
+      "body": "Vi har modtaget en anmodning om at nulstille adgangskoden for {email}.",
+      "expires": "Linket og koden udløber om {minutes} minutter.",
+      "footer": "Hvis du ikke har bedt om dette, kan du ignorere denne e-mail. Din adgangskode forbliver den samme.",
+      "heading": "Vælg en ny adgangskode",
+      "kicker": "Nulstilling af adgangskode",
+      "preview": "Vælg en ny adgangskode til {email}.",
+      "reset": "Nulstil adgangskode",
+      "subject": "Nulstil din WeldSuite-adgangskode",
+      "useCode": "Eller indtast denne kode på nulstillingsskærmen:"
+    },
+    "signInCode": {
+      "body": "Indtast denne kode for at fuldføre login:",
+      "expires": "Koden udløber om {minutes} minutter.",
+      "footer": "Hvis du ikke har forsøgt at logge ind, kan nogen kende din adgangskode. Skift den, så snart du kan.",
+      "heading": "Log ind på WeldSuite",
+      "kicker": "Din login-kode",
+      "preview": "Din login-kode er {code}.",
+      "subject": "Din WeldSuite-login-kode: {code}"
+    },
+    "verifyEmail": {
+      "body": "Bekræft denne adresse for at fuldføre opsætningen af din konto.",
+      "confirm": "Bekræft e-mailadresse",
+      "expires": "Linket og koden udløber om {minutes} minutter.",
+      "footer": "Hvis du ikke har oprettet en WeldSuite-konto, kan du ignorere denne e-mail.",
+      "heading": "Velkommen til WeldSuite",
+      "kicker": "Bekræft din e-mailadresse",
+      "preview": "Din bekræftelseskode er {code}.",
+      "subject": "Bekræft din e-mailadresse til WeldSuite",
+      "useCode": "Eller indtast denne kode på login-skærmen:"
+    }
+  },
+  "billingDunning": {
+    "amount": "Beløb til betaling",
+    "ended": {
+      "body": "En betaling på {amount} for planen {plan} i {workspace} blev stående åben, så arbejdsområdet flyttedes til Gratis-planen. Dine data er bevaret. Vælg en plan igen for at få dine pladser og funktioner tilbage.",
+      "button": "Vælg en plan",
+      "heading": "Din plan er udløbet",
+      "note": "Du modtager denne e-mail, fordi du administrerer faktureringen for arbejdsområdet.",
+      "preview": "Planen {plan} sluttede, fordi en betaling blev stående åben.",
+      "subject": "\"{workspace}\" er nu på Gratis-planen"
+    },
+    "endsOn": "Planen udløber den",
+    "failed": {
+      "body": "Vi kunne ikke opkræve {amount} for planen {plan} i {workspace}. Din plan fungerer, indtil {date}. Betal inden da for at beholde den.",
+      "button": "Betal nu",
+      "heading": "Din betaling blev ikke gennemført",
+      "note": "Når du betaler, gemmes betalingsmetoden også til de næste fornyelser. Du modtager denne e-mail, fordi du administrerer faktureringen for arbejdsområdet.",
+      "preview": "Betal {amount} inden {date} for at beholde {plan}.",
+      "subject": "Betaling mislykkedes for \"{workspace}\""
+    },
+    "failedNoMethod": {
+      "body": "Planen {plan} i {workspace} er fornyet, men der er ingen betalingsmetode registreret, at opkræve {amount} på. Din plan fungerer, indtil {date}. Tilføj en betalingsmetode inden da for at beholde den.",
+      "button": "Betal og tilføj betalingsmetode",
+      "heading": "Din plan kræver en betalingsmetode",
+      "note": "Når du betaler det åbne beløb, gemmes din betalingsmetode til de næste fornyelser. Du modtager denne e-mail, fordi du administrerer faktureringen for arbejdsområdet.",
+      "preview": "Tilføj en betalingsmetode inden {date} for at beholde {plan}.",
+      "subject": "Tilføj en betalingsmetode til \"{workspace}\""
+    },
+    "kicker": "Fakturering",
+    "plan": "Plan",
+    "reminder": {
+      "body": "Planen {plan} i {workspace} har stadig {amount} åbent. Hvis det ikke er betalt inden {date}, flyttes arbejdsområdet til Gratis-planen.",
+      "button": "Betal nu",
+      "heading": "Din betaling står stadig åben",
+      "note": "Du modtager denne e-mail, fordi du administrerer faktureringen for arbejdsområdet.",
+      "preview": "Betal {amount} inden {date} for at beholde {plan}.",
+      "subject": "Påmindelse: en betaling står åben for \"{workspace}\""
+    },
+    "reminderNoMethod": {
+      "body": "Planen {plan} i {workspace} har stadig {amount} åbent, fordi der ikke er nogen betalingsmetode registreret. Hvis det ikke er betalt inden {date}, flyttes arbejdsområdet til Gratis-planen.",
+      "button": "Betal og tilføj betalingsmetode",
+      "heading": "Din plan mangler stadig en betalingsmetode",
+      "note": "Når du betaler det åbne beløb, gemmes din betalingsmetode til de næste fornyelser. Du modtager denne e-mail, fordi du administrerer faktureringen for arbejdsområdet.",
+      "preview": "Tilføj en betalingsmetode inden {date} for at beholde {plan}.",
+      "subject": "Påmindelse: \"{workspace}\" mangler stadig en betalingsmetode"
+    },
+    "renewsOn": "Fornyes den",
+    "upcoming": {
+      "body": "Planen {plan} i {workspace} fornyes den {date}, men der er ingen betalingsmetode registreret, at opkræve den på. Tilføj en betalingsmetode inden {date} for at beholde {plan}.",
+      "button": "Tilføj betalingsmetode",
+      "heading": "Tilføj en betalingsmetode inden {date}",
+      "note": "Hvis fornyelsen ikke kan opkræves, fungerer din plan i en kort karensperiode og flyttes derefter til Gratis-planen. Du modtager denne e-mail, fordi du administrerer faktureringen for arbejdsområdet.",
+      "preview": "Tilføj en betalingsmetode inden {date} for at beholde {plan}.",
+      "subject": "Tilføj en betalingsmetode til \"{workspace}\" inden {date}"
+    },
+    "workspace": "Arbejdsområde"
+  },
+  "billingInvoice": {
+    "amount": "I alt",
+    "amountInclVat": "I alt inkl. moms",
+    "body": "Tak for din betaling. Fakturaen for {workspace} er klar og allerede betalt, så der er intet at betale.",
+    "button": "Åbn fakturering",
+    "date": "Fakturadato",
+    "heading": "Faktura {number}",
+    "kicker": "Fakturering",
+    "note": "Åbn eller print fakturaen under Historik i Indstillinger › Fakturering. Du modtager denne e-mail, fordi du administrerer faktureringen for arbejdsområdet.",
+    "number": "Fakturanummer",
+    "preview": "Faktura {number} er betalt: {amount}",
+    "reverseNote": "Momsen er omvendt betalingspligt: du angiver den i din egen momsangivelse (artikel 196 i EU's momsdirektiv).",
+    "subject": "Din WeldSuite-faktura {number} for \"{workspace}\"",
+    "vat": "Moms",
+    "vatCharged": "{amount} ({rate}%)",
+    "vatOutside": "Ingen, uden for EU",
+    "vatReverse": "Omvendt betalingspligt",
+    "workspace": "Arbejdsområde"
+  },
+  "billingUsage": {
+    "button": "Se forbrug",
+    "full": {
+      "heading": "Den månedlige kvote er brugt op",
+      "preview": "Alle {allowance} {meter} for denne måned er brugt.",
+      "spends": "{workspace} har brugt alle {allowance} {meter}, planen inkluderer denne måned. Indtil kvoten starter forfra den {date}, koster yderligere forbrug kreditter, og det stopper, når kreditterne er brugt op.",
+      "stops": "{workspace} har brugt alle {allowance} {meter}, planen inkluderer denne måned, så dette forbrug stopper, indtil kvoten starter forfra den {date}. Opgradér planen for at fortsætte inden da.",
+      "subject": "\"{workspace}\" har brugt alle sine {meter} denne måned"
+    },
+    "kicker": "Forbrug",
+    "meters": {
+      "campaign_emails": "kampagne-e-mails",
+      "emails": "e-mails",
+      "form_responses": "formularsvar",
+      "sign_requests": "signaturanmodninger",
+      "workflow_runs": "workflow-kørsler"
+    },
+    "near": {
+      "heading": "Den månedlige kvote er næsten brugt op",
+      "preview": "{used} af {allowance} {meter} brugt denne måned.",
+      "spends": "{workspace} har brugt {used} af de {allowance} {meter}, planen inkluderer denne måned. Ud over kvoten koster yderligere forbrug kreditter, indtil den starter forfra den {date}.",
+      "stops": "{workspace} har brugt {used} af de {allowance} {meter}, planen inkluderer denne måned. Når kvoten er brugt op, stopper dette forbrug, indtil den starter forfra den {date}, medmindre du opgraderer planen.",
+      "subject": "\"{workspace}\" har brugt 80 % af sine {meter} denne måned"
+    },
+    "note": "Du modtager denne e-mail, fordi du administrerer faktureringen for arbejdsområdet.",
+    "resetsOn": "Kvoten starter forfra den",
+    "used": "Brugt denne måned",
+    "usedOf": "{used} af {allowance} {meter}",
+    "workspace": "Arbejdsområde"
+  },
+  "billingWallet": {
+    "autoTopUpFailed": {
+      "body": "Vi kunne ikke opkræve den automatiske påfyldning af {credits} kreditter for {workspace} på dens betalingsmetode, så automatisk påfyldning er nu slået fra.",
+      "button": "Åbn fakturering",
+      "heading": "Automatisk påfyldning mislykkedes",
+      "note": "Kontrollér betalingsmetoden på faktureringssiden, og slå derefter automatisk påfyldning til igen. Du modtager denne e-mail, fordi du administrerer faktureringen for arbejdsområdet.",
+      "preview": "Automatisk påfyldning er slået fra, indtil du slår den til igen.",
+      "subject": "Automatisk påfyldning mislykkedes for \"{workspace}\""
+    },
+    "credits": "Kredit",
+    "empty": {
+      "body": "{workspace} har brugt alle sine kreditter. AI, opkald og andet forbrug, der koster kreditter, stopper, indtil du køber flere.",
+      "button": "Køb kreditter",
+      "heading": "Ingen kreditter tilbage",
+      "note": "Automatisk påfyldning kan købe kreditter for dig, når saldoen bliver lav. Du modtager denne e-mail, fordi du administrerer faktureringen for arbejdsområdet.",
+      "preview": "Forbrug, der koster kreditter, stopper, indtil du køber flere.",
+      "subject": "\"{workspace}\" har ingen kreditter tilbage"
+    },
+    "kicker": "Kredit",
+    "numbersCredits": "Nødvendige kreditter",
+    "numbersRenewOn": "Telefonnumre fornyes den",
+    "numbersRenewal": {
+      "body": "Telefonnumrene i {workspace} fornyes den {date} for i alt {credits} kreditter, og de kreditter, du har købt, dækker det ikke. Et nummer, der ikke kan fornyes, sættes på pause: det tager og foretager ingen opkald, før kreditterne er der.",
+      "button": "Køb kreditter",
+      "heading": "Dine telefonnumre kræver kreditter for at blive fornyet",
+      "note": "Tilføj kreditter inden {date} for at holde dine numre i gang. Du modtager denne e-mail, fordi du administrerer faktureringen for arbejdsområdet.",
+      "preview": "Dine telefonnumre fornyes den {date} og kræver {credits} kreditter.",
+      "subject": "Tilføj kreditter for at beholde telefonnumrene for \"{workspace}\""
+    },
+    "planUsed": {
+      "body": "{workspace} har brugt alle de kreditter, planen inkluderer for denne periode. Indtil de fornyes den {date}, kommer forbruget fra de kreditter, du har købt.",
+      "button": "Se kreditter",
+      "heading": "Dine plankreditter er brugt op",
+      "note": "Når de købte kreditter også er brugt op, stopper forbrug, der koster kreditter. Du modtager denne e-mail, fordi du administrerer faktureringen for arbejdsområdet.",
+      "preview": "Forbruget kommer nu fra købte kreditter, indtil {date}.",
+      "subject": "Plankreditterne for \"{workspace}\" er brugt op"
+    },
+    "renewsOn": "Plankreditter fornyes den",
+    "workspace": "Arbejdsområde"
+  },
+  "booking": {
+    "date": "Dato",
+    "host": "Vært",
+    "intro": {
+      "cancelled": "Hej {name}, dit møde med {host} er aflyst.",
+      "confirmed": "Hej {name}, dit møde med {host} er bekræftet. Invitationen er vedhæftet, så du kan føje den til din kalender.",
+      "guest": "{booker} tilføjede dig som gæst til et møde med {host}. Invitationen er vedhæftet.",
+      "rescheduled": "Hej {name}, dit møde med {host} er flyttet til et nyt tidspunkt. Den opdaterede invitation er vedhæftet."
+    },
+    "joinVideoCall": "Deltag i videoopkald",
+    "kicker": {
+      "cancelled": "Booking aflyst",
+      "confirmed": "Booking bekræftet",
+      "guest": "Du er inviteret",
+      "rescheduled": "Booking flyttet"
+    },
+    "location": "Placering",
+    "manage": {
+      "cancel": "aflys",
+      "cancelled": "Var det en fejl, eller vil du gerne booke igen? Svar på denne e-mail for at nå {host}.",
+      "guest": "Spørgsmål? Svar på denne e-mail for at nå {host}.",
+      "reschedule": "flyt",
+      "withLinks": "Skal du ændre noget? Du kan {reschedule} eller {cancel} denne booking, eller svare på denne e-mail for at nå {host}.",
+      "withoutLinks": "Skal du ændre noget? Svar på denne e-mail for at nå {host}."
+    },
+    "messageFrom": "En note fra {host}",
+    "phone": "Telefon",
+    "preview": {
+      "cancelled": "Dit møde med {host} den {date} er aflyst.",
+      "confirmed": "Dit møde med {host} er bekræftet til {date}.",
+      "guest": "{booker} tilføjede dig til et møde med {host} den {date}.",
+      "rescheduled": "Dit møde med {host} er flyttet til {date}."
+    },
+    "subject": {
+      "cancelled": "Booking aflyst: {page} den {date}",
+      "confirmed": "Booking bekræftet: {page} den {date}",
+      "guest": "Invitation: {page} den {date}",
+      "rescheduled": "Booking flyttet: {page} den {date}"
+    },
+    "time": "Tid",
+    "videoCall": "Videoopkald"
+  },
+  "calendar": {
+    "footer": "Hvis du ikke forventede denne invitation, kan du ignorere denne e-mail.",
+    "intro": {
+      "cancel": "{organizer} aflyste en begivenhed.",
+      "invite": "{organizer} inviterede dig til en begivenhed.",
+      "removed": "{organizer} fjernede dig fra en begivenhed.",
+      "reschedule": "{organizer} flyttede en begivenhed til et nyt tidspunkt.",
+      "restored": "{organizer} genoptog en aflyst begivenhed.",
+      "update": "{organizer} opdaterede en begivenhed."
+    },
+    "joinVideo": "Deltag i videomøde",
+    "joinWeldMeet": "Deltag i WeldMeet-møde",
+    "preview": {
+      "cancel": "{organizer} aflyste {title}",
+      "invite": "{organizer} inviterede dig til {title}",
+      "removed": "{organizer} fjernede dig fra {title}",
+      "reschedule": "{organizer} flyttede {title} til et nyt tidspunkt",
+      "restored": "{organizer} genoptog {title}",
+      "update": "{organizer} opdaterede {title}"
+    },
+    "subject": {
+      "cancel": "Aflyst: {title}",
+      "invite": "Invitation: {title}",
+      "removed": "Du er fjernet fra: {title}",
+      "reschedule": "Flyttet: {title}",
+      "restored": "Genoptaget: {title}",
+      "update": "Opdateret: {title}"
+    },
+    "viewInCalendar": "Vis i WeldCalendar",
+    "when": "Hvornår",
+    "where": "Hvor"
+  },
+  "commerce": {
+    "approvalDecided": {
+      "bodyApproved": "Din ordre {order} hos {shop} for {currency} {total} er godkendt.",
+      "bodyRejected": "Din ordre {order} hos {shop} for {currency} {total} er afvist. Den bliver ikke behandlet.",
+      "comment": "Kommentar",
+      "decidedBy": "Afgjort af {name}.",
+      "footer": "Denne besked er sendt på vegne af {shop}.",
+      "heading": "Ordre {order}",
+      "kickerApproved": "Ordre godkendt",
+      "kickerRejected": "Ordre afvist",
+      "pay": "Betal nu",
+      "previewApproved": "Din ordre {order} for {currency} {total} er godkendt.",
+      "previewRejected": "Din ordre {order} for {currency} {total} er afvist.",
+      "subjectApproved": "Ordre {order} er godkendt",
+      "subjectRejected": "Ordre {order} er afvist"
+    },
+    "approvalRequested": {
+      "body": "{requester} afgav ordre {order} hos {shop} for {currency} {total}. Den kræver din godkendelse.",
+      "bodyCompany": "{requester} fra {company} afgav ordre {order} hos {shop} for {currency} {total}. Den kræver din godkendelse.",
+      "footer": "Du modtager denne e-mail, fordi du kan godkende ordrer hos {shop}.",
+      "heading": "Ordre {order}",
+      "kicker": "Godkendelse påkrævet",
+      "open": "Gennemgå ordren",
+      "preview": "{requester} afgav ordre {order} for {currency} {total}.",
+      "reasons": {
+        "buyer_limit": "Totalen er over denne indkøbers ordregrænse.",
+        "company_threshold": "Totalen er over din virksomheds godkendelsesgrænse."
+      },
+      "subject": "Ordre {order} kræver din godkendelse"
+    },
+    "buyerInvitation": {
+      "body": "{company} har givet dig adgang til at bestille for virksomheden hos {shop} som {role}.",
+      "footer": "Denne besked er sendt på vegne af {shop}. Hvis du ikke forventede den, kan du ignorere denne e-mail.",
+      "kicker": "{inviter} har givet dig adgang",
+      "kickerNoInviter": "Du har fået adgang",
+      "open": "Åbn butikken",
+      "preview": "{company} har givet dig adgang til at bestille hos {shop}.",
+      "roles": {
+        "admin": "en administrator",
+        "approver": "en godkender",
+        "buyer": "en indkøber"
+      },
+      "signIn": "Du logger ind med din e-mailadresse. Vi sender dig en kode hver gang, så du har ikke brug for en adgangskode.",
+      "subject": "{company} har givet dig adgang til at bestille hos {shop}"
+    },
+    "orderConfirmation": {
+      "amount": "{currency} {amount}",
+      "awaitingApproval": "Denne ordre venter på godkendelse fra en kollega i din virksomhed. Vi behandler den, når den er godkendt.",
+      "body": "Vi har modtaget din ordre hos {shop}. Her er det, du bestilte.",
+      "footer": "Denne besked er sendt på vegne af {shop}.",
+      "heading": "Ordre {order}",
+      "kicker": "Ordrebekræftelse",
+      "line": "{quantity} × {name}",
+      "onInvoice": "Du modtager en faktura for denne ordre.",
+      "preview": "Vi har modtaget din ordre {order}.",
+      "shipping": "Forsendelse",
+      "subject": "Din ordre {order} hos {shop}",
+      "subtotal": "Delsum",
+      "tax": "Moms",
+      "total": "I alt",
+      "view": "Se din ordre"
+    }
+  },
+  "dates": {
+    "allDay": "{date} (hele dagen)",
+    "months": [
+      "januar",
+      "februar",
+      "marts",
+      "april",
+      "maj",
+      "juni",
+      "juli",
+      "august",
+      "september",
+      "oktober",
+      "november",
+      "december"
+    ]
+  },
+  "deletion": {
+    "cancelled": {
+      "body": "Den planlagte sletning af {workspace} er annulleret. Arbejdsområdet er aktivt igen.",
+      "kicker": "Sletning annulleret",
+      "preview": "Sletningen af {workspace} er annulleret.",
+      "subject": "Dit WeldSuite-arbejdsområde \"{workspace}\" er aktivt igen"
+    },
+    "scheduled": {
+      "body": "{workspace} er suspenderet og slettes permanent den {date}. Adgang er deaktiveret, mens det er suspenderet.",
+      "contact": "Hvis du mener, det er en fejl, skal du kontakte WeldSuite-support inden den dato. Derefter fjernes arbejdsområdet og alle dets data permanent.",
+      "kicker": "Arbejdsområde suspenderet",
+      "preview": "{workspace} slettes den {date}.",
+      "reason": "Begrundelse",
+      "subject": "Dit WeldSuite-arbejdsområde \"{workspace}\" er planlagt til sletning"
+    }
+  },
+  "deskReport": {
+    "agentResolved": "{count} løst",
+    "agents": "Top-agenter",
+    "backlog": "Backlog nu",
+    "backlogOpen": "Åbn",
+    "backlogUnassigned": "Ikke tildelt",
+    "backlogWaiting": "Venter på teamet",
+    "csatShort": "CSAT",
+    "csvAttached": "Tallene er vedhæftet som en CSV-fil.",
+    "footer": "{name} planlagde denne rapport (\"{schedule}\") i WeldDesk. For at stoppe den skal du slå planen fra under Rapporter.",
+    "footerNoName": "Denne rapport sendes af planen \"{schedule}\" i WeldDesk. For at stoppe den skal du slå planen fra under Rapporter.",
+    "introOverview": "Sådan gik teamet i denne periode, sammenlignet med perioden før.",
+    "introSaved": "De seneste tal for denne rapport.",
+    "kicker": "WeldDesk-rapport · {period}",
+    "kpi": {
+      "created": "Nye tickets",
+      "csat": "CSAT",
+      "firstResponseMedian": "Første svar (median)",
+      "resolutionMedian": "Løsning (median)",
+      "resolved": "Løst",
+      "slaCompliance": "SLA-overholdelse"
+    },
+    "newValue": "ny",
+    "noChange": "ingen ændring",
+    "noData": "{title}: ingen data.",
+    "noValue": "Ingen data",
+    "open": "Åbn rapporten",
+    "overview": "Oversigt",
+    "periodRange": "{start} til {end}",
+    "points": "pkt.",
+    "preview": "{report}, {period}.",
+    "subject": "WeldDesk-rapport: {report} ({period})",
+    "units": {
+      "day": "d",
+      "hour": "t",
+      "minute": "min.",
+      "second": "s"
+    }
+  },
+  "digest": {
+    "footer": "Du modtager denne e-mail som medlem af {workspace}.",
+    "heading": "Dine opgaver",
+    "intro": "Hej {name}, her er det, der står på din liste.",
+    "kicker": "Daglig oversigt · {date}",
+    "manage": "Indstillinger for oversigt",
+    "overdue": "Forfalden",
+    "personal": "Personlig",
+    "preview": "{overdue} forfalden(e), {today} med frist i dag, {week} med frist denne uge.",
+    "subject": {
+      "overdue": "Dine opgaver: {count} forfalden(e)",
+      "upcoming": "Dine opgaver i dag: {count}"
+    },
+    "today": "Forfalder i dag",
+    "viewAll": "Vis alle opgaver",
+    "week": "Forfalder denne uge"
+  },
+  "enterprise": {
+    "contact": "Kontakt",
+    "email": "E-mail",
+    "kicker": "Ny enterprise-forespørgsel",
+    "org": "Clerk-organisation",
+    "plan": "Nuværende plan",
+    "replyHint": "Svar på denne e-mail for at svare {contact} direkte.",
+    "source": "Kilde",
+    "subject": "Enterprise-forespørgsel: {company} ({size})",
+    "teamSize": "Teamstørrelse",
+    "useCase": "Anvendelsesformål",
+    "user": "Clerk-bruger",
+    "workspace": "Arbejdsområde"
+  },
+  "forms": {
+    "code": {
+      "body": "Indtast denne kode på formularen:",
+      "expires": "Koden udløber om {minutes} minutter.",
+      "footer": "Hvis du ikke har bedt om denne kode, kan du ignorere denne e-mail.",
+      "kicker": "Din kode til at åbne formularen",
+      "preview": "Din kode er {code}.",
+      "subject": "Din kode til at åbne \"{title}\": {code}"
+    },
+    "digest": {
+      "anonymous": "Anonym",
+      "button": "Se alle svar",
+      "footer": "Du modtager denne daglige oversigt fra {workspace}, fordi du følger denne formular.",
+      "intro": "{count} nye svar er kommet ind siden den sidste daglige oversigt.",
+      "kicker": "Daglig oversigt",
+      "latest": "Seneste svar",
+      "more": "Og {count} mere.",
+      "preview": "{count} nye svar på \"{title}\" siden den sidste daglige oversigt.",
+      "subject": "{count} nye svar på \"{title}\""
+    },
+    "invite": {
+      "button": "Åbn formularen",
+      "closes": "Formularen lukker den {date}.",
+      "footer": "Dette link er personligt. Videresend det venligst ikke.",
+      "kicker": "{sender} inviterede dig til at udfylde en formular",
+      "messageFrom": "En besked fra {sender}",
+      "preview": "{title}: dit personlige link er indeholdt i e-mailen.",
+      "reminderKicker": "En påmindelse fra {sender}: du har endnu ikke svaret",
+      "reminderPreview": "Du har endnu ikke udfyldt \"{title}\".",
+      "reminderSubject": "Påmindelse: \"{title}\"",
+      "subject": "{sender} inviterede dig til at udfylde \"{title}\""
+    },
+    "quota": {
+      "bodyFull": "Dine formularer viser \"accepterer ikke svar lige nu\" for nye besøgende. Personer, der allerede udfylder en formular, kan stadig sende den.",
+      "bodyNear": "Formularer modtager svar, indtil grænsen er nået.",
+      "button": "Se planer",
+      "footer": "Du modtager denne e-mail, fordi du er administrator for arbejdsområdet.",
+      "headingFull": "Du har brugt alle dine månedlige svar",
+      "headingNear": "Du har brugt {percent} % af dine månedlige svar",
+      "kicker": "Forbrug af WeldForms",
+      "previewFull": "Alle {limit} svar for denne måned er brugt ({used}).",
+      "previewNear": "{used} af {limit} svar brugt denne måned.",
+      "resets": "Tælleren starter forfra den {date}.",
+      "subjectFull": "{workspace} har nået sin månedlige grænse for formularsvar",
+      "subjectNear": "{workspace} har brugt 80 % af sine månedlige formularsvar",
+      "usage": "{used} af {limit} gennemførte svar denne måned."
+    },
+    "receipt": {
+      "body": "Her er en kopi af dine svar.",
+      "footer": "Du modtager denne kopi, fordi du bekræftede denne adresse i formularen.",
+      "kicker": "Tak for dit svar",
+      "preview": "En kopi af det, du sendte i \"{title}\".",
+      "reference": "Svar #{number}",
+      "subject": "Dine svar på \"{title}\""
+    },
+    "response": {
+      "button": "Åbn svaret",
+      "footer": "Du modtager denne e-mail, fordi du følger denne formular. Ændr det i formularens notifikationsindstillinger.",
+      "kicker": "Nyt svar",
+      "kickerFrom": "Nyt svar fra {respondent}",
+      "linkOnly": "Denne formular har private felter, så svarene står ikke i denne e-mail. Åbn svaret for at læse dem.",
+      "preview": "Nogen har svaret på \"{title}\".",
+      "subject": "Nyt svar på \"{title}\""
+    }
+  },
+  "hrBank": {
+    "byHr": "De bankoplysninger, {employer} udbetaler din løn til, blev ændret af HR den {when}.",
+    "byYou": "Du ændrede de bankoplysninger, {employer} udbetaler din løn til, den {when}.",
+    "greeting": "Hej {name},",
+    "greetingNoName": "Hej,",
+    "heading": "Dine bankoplysninger er blevet ændret",
+    "kicker": "Lønninger",
+    "notYou": "Hvis du ikke forventede dette, skal du straks give HR besked, før næste lønkørsel.",
+    "preview": "Kontoen, din løn udbetales til, er blevet ændret.",
+    "privacy": "Af hensyn til dit privatliv sendes kontonummeret aldrig via e-mail.",
+    "subject": "Dine bankoplysninger til løn er ændret"
+  },
+  "hrPayslip": {
+    "body": "Din lønseddel fra {employer} for udbetalingen den {date} er klar. Du kan læse og downloade den i Min HR.",
+    "greeting": "Hej {name},",
+    "greetingNoName": "Hej,",
+    "heading": "Din lønseddel er klar",
+    "kicker": "Lønseddel",
+    "open": "Åbn min lønseddel",
+    "preview": "En ny lønseddel fra {employer} er klar til at blive læst.",
+    "privacy": "Af hensyn til dit privatliv sendes lønoplysninger aldrig via e-mail.",
+    "subject": "Din lønseddel fra {employer} er klar"
+  },
+  "layout": {
+    "linkFallback": "Eller åbn dette link:",
+    "sentVia": "Sendt via {product}"
+  },
+  "meet": {
+    "footer": "Hvis du ikke forventede denne invitation, kan du ignorere denne e-mail.",
+    "intro": "{organizer} inviterede dig til et videomøde.",
+    "join": "Deltag i mødet",
+    "noAccount": "Ingen konto nødvendig. Linket åbner mødet i din browser.",
+    "subject": "{organizer} inviterede dig til {title}",
+    "when": "Hvornår"
+  },
+  "notifications": {
+    "footer": "Du modtager denne e-mail, fordi e-mailnotifikationer er slået til.",
+    "manage": "Notifikationsindstillinger",
+    "open": "Åbn i WeldSuite"
+  },
+  "outboundAlert": {
+    "domains": "Modtagerdomæner",
+    "kicker": "Advarsel om udgående e-mail",
+    "preview": "{summary}",
+    "recipients": "Modtagere ved første kontakt i dag",
+    "review": "Åbn i administrationskonsollen",
+    "riskScore": "Risikoscore",
+    "severities": {
+      "info": "Info",
+      "urgent": "Hastende",
+      "warning": "Advarsel"
+    },
+    "severity": "Alvorlighed",
+    "sources": "Sendt via",
+    "state": "Afsendelsestilstand",
+    "subject": "[{severity}] Udgående e-mail: {trigger} i {workspace}",
+    "templateSubject": "Skabelonemne",
+    "trigger": "Udløser",
+    "triggers": {
+      "bounce_rate": "Høj andel af returnerede e-mails",
+      "cold_outreach_template": "Skabelon til kold kontakt",
+      "complaints": "Spamklager",
+      "phishing": "Phishing eller svindel",
+      "platform_budget": "Platformens afsendelsesbudget",
+      "risk_score": "Høj risikoscore",
+      "staff_review": "Gennemgang af medarbejder"
+    },
+    "verdict": "AI-vurdering",
+    "workspace": "Arbejdsområde",
+    "workspaceId": "Arbejdsområde-id"
+  },
+  "panel": {
+    "alert": {
+      "bodyFired": "{metric} var {value} i {period}: {condition}.",
+      "bodyResolved": "{metric} var {value} i {period}, ikke længere {condition}.",
+      "bodyTest": "Dette er en test. Når advarslen udløses, kommer dens besked her, ligesom denne.",
+      "button": "Åbn advarsel",
+      "checked": "Kontrolleret",
+      "condition": "Betingelse",
+      "conditionAbove": "over {value}",
+      "conditionAnomaly": "uden for det forventede område",
+      "conditionAny": "ændret {percent} % eller mere i forhold til den forrige periode",
+      "conditionBelow": "under {value}",
+      "conditionDecrease": "ned {percent} % eller mere i forhold til den forrige periode",
+      "conditionIncrease": "op {percent} % eller mere i forhold til den forrige periode",
+      "footer": "Du modtager denne e-mail, fordi du er modtager af denne WeldPanel-advarsel.",
+      "headingFired": "{alert} udløses",
+      "headingResolved": "{alert} er tilbage til normal",
+      "headingTest": "Testbesked for {alert}",
+      "intervals": {
+        "daily": "Hver dag",
+        "hourly": "Hver time",
+        "weekly": "Hver uge"
+      },
+      "kicker": "WeldPanel-advarsel · {project}",
+      "limit": "Grænse",
+      "metric": "Nøgletal",
+      "noData": "ingen data",
+      "period": "Periode",
+      "preview": "{metric}: {value}",
+      "sensitivity": {
+        "high": "høj følsomhed",
+        "low": "lav følsomhed",
+        "medium": "mellem følsomhed"
+      },
+      "subjectFired": "Advarsel: {alert}",
+      "subjectResolved": "Løst: {alert}",
+      "subjectTest": "Test: {alert}",
+      "value": "Værdi",
+      "weekOf": "uge fra {date}"
+    },
+    "exportFailing": {
+      "body": "De seneste {count} forsøg på at skrive til {bucket} mislykkedes. WeldPanel fortsætter med at forsøge; intet springes over, så eksporten indhenter det, når destinationen igen accepterer filer.",
+      "button": "Åbn eksporter",
+      "error": "Seneste fejl",
+      "footer": "Du modtager denne e-mail, fordi du har opsat denne eksport.",
+      "heading": "Eksporten {name} fejler",
+      "kicker": "WeldPanel-eksport · {project}",
+      "subject": "WeldPanel-eksporten {name} fejler"
+    },
+    "reportDigest": {
+      "button": "Åbn i WeldPanel",
+      "failed": "Denne rapport kunne ikke køres.",
+      "footer": "Du modtager denne e-mail, fordi du er modtager af den planlagte rapport {name}.",
+      "introDashboard": "De seneste tal fra dette dashboard.",
+      "introReport": "De seneste tal fra denne rapport.",
+      "kicker": "Planlagt WeldPanel-rapport · {project}",
+      "labels": {
+        "bounceRate": "Afvisningsprocent",
+        "breakdown": "Top-værdier",
+        "cohortSize": "Personer i første periode",
+        "conversion": "Konvertering",
+        "pageviews": "Sidevisninger",
+        "period": "Periode {n}",
+        "periods": "Fastholdelse pr. periode",
+        "retained": "Fastholdt efter én periode",
+        "steps": "Trin",
+        "topPages": "Top-sider",
+        "visitors": "Besøgende",
+        "visits": "Besøg"
+      },
+      "more": "{count} flere rapporter på dashboardet.",
+      "newValue": "ny",
+      "noChange": "ingen ændring",
+      "noData": "Ingen data i denne periode.",
+      "openToSee": "Åbn rapporten i WeldPanel for at se den.",
+      "preview": "De seneste tal fra {target}.",
+      "previous": "forrige periode {value}",
+      "subject": "{name}: {target}"
+    },
+    "usage": {
+      "amount": "{used} af {allowance}",
+      "bodyEventsBlocked": "Din kreditpung kan ikke dække den næste blok af forbrug, og hændelserne ligger mere end 10 % over kvoten, så nye hændelser og optagelser bortfaldes, indtil næste måned, en påfyldning eller en planopgradering. Bortfaldne hændelser kan ikke genskabes.",
+      "bodyFull": "Forbrug ud over kvoten opkræves nu fra din kreditpung i blokke, så sporingen fortsætter.",
+      "bodyNear": "Forbrug ud over kvoten opkræves fra din kreditpung i blokke, så sporingen fortsætter.",
+      "bodyReplayBlocked": "Din kreditpung kan ikke dække den næste blok af forbrug, så der optages ingen nye optagelser. Hændelser tælles stadig. Påfyld dine kreditter, eller opgradér din plan for at fortsætte.",
+      "button": "Se forbrug",
+      "events": "Hændelser",
+      "footer": "Du modtager denne e-mail, fordi du er ejer af arbejdsområdet.",
+      "headingEventsBlocked": "Nye hændelser bliver ikke registreret",
+      "headingFull": "Du har brugt din månedlige kvote",
+      "headingNear": "Du har brugt 80 % af din månedlige kvote",
+      "headingReplayBlocked": "Nye optagelser er stoppet",
+      "kicker": "Forbrug af WeldPanel",
+      "previewBlocked": "Din kreditpung kan ikke dække mere WeldPanel-forbrug.",
+      "previewFull": "Kvoten for denne måned er brugt: {events} hændelser og {recordings} optagelser.",
+      "previewNear": "{events} hændelser og {recordings} optagelser brugt denne måned.",
+      "recordings": "Optagelser",
+      "resets": "Tælleren starter forfra den {date}.",
+      "subjectEventsBlocked": "WeldPanel mister hændelser for {workspace}",
+      "subjectFull": "{workspace} har brugt sin WeldPanel-kvote for denne måned",
+      "subjectNear": "{workspace} har brugt 80 % af sin WeldPanel-kvote",
+      "subjectReplayBlocked": "WeldPanel er holdt op med at optage sessioner for {workspace}"
+    }
+  },
+  "partner": {
+    "dunning": {
+      "alreadyPaid": "Hvis du allerede har betalt, skal du ikke gøre noget: status opdateres, når betalingen modtages.",
+      "amount": "Beløb",
+      "dueDate": "Forfaldsdato",
+      "finalWarning": {
+        "body": "Din WeldSuite-opgørelse for {period} ({amount}) er stadig ubetalt. Den {readOnlyDate} bliver alle arbejdsområder, du administrerer, skrivebeskyttede: medlemmer kan stadig logge ind, se og eksportere deres data, men kan ikke ændre noget.",
+        "kicker": "Sidste advarsel",
+        "preview": "Betal opgørelsen for {period} inden {readOnlyDate}.",
+        "subject": "Sidste advarsel: dine arbejdsområder bliver skrivebeskyttede den {readOnlyDate}"
+      },
+      "openPortal": "Åbn partnerportalen",
+      "overdue": "Forfalden",
+      "overdueDays": "{days} dage",
+      "pastDue": {
+        "body": "Din WeldSuite-opgørelse for {period} ({amount}) forfaldt den {dueDate}. Hvis den forbliver ubetalt, bliver de arbejdsområder, du administrerer, skrivebeskyttede den {readOnlyDate}.",
+        "kicker": "Betaling forfalden",
+        "preview": "Din WeldSuite-opgørelse for {period} er forfalden.",
+        "subject": "Betaling forfalden: WeldSuite-opgørelse for {period}"
+      },
+      "payInvoice": "Betal faktura",
+      "readOnlyDate": "Skrivebeskyttet fra",
+      "statement": "Kontoudtog",
+      "suspended": {
+        "body": "Din WeldSuite-opgørelse for {period} ({amount}) er {days} dage forfalden, så alle arbejdsområder, du administrerer, er nu skrivebeskyttede. Medlemmer kan stadig logge ind, se og eksportere deres data. Intet bliver slettet, og når opgørelsen er betalt, ophæves begrænsningen automatisk.",
+        "kicker": "Arbejdsområder skrivebeskyttede",
+        "preview": "De arbejdsområder, du administrerer, er skrivebeskyttede, indtil opgørelsen er betalt.",
+        "subject": "Dine arbejdsområder er skrivebeskyttede: WeldSuite-opgørelse for {period} er ubetalt"
+      }
+    },
+    "invitation": {
+      "body": "Du er blevet tilføjet til {partner} i partnerportalen i WeldSuite som {role}. Log ind med denne e-mailadresse for at administrere arbejdsområder, licenser og opgørelser.",
+      "footer": "Denne invitation blev sendt til {email}.",
+      "kicker": "Invitation til partnerportalen",
+      "open": "Åbn partnerportalen",
+      "preview": "Administrer arbejdsområder og licenser for {partner} i WeldSuite.",
+      "roles": {
+        "admin": "Administrator",
+        "billing": "Fakturering",
+        "owner": "Ejer",
+        "viewer": "Læser"
+      },
+      "subject": "Du er inviteret til partnerportalen for {partner}"
+    }
+  },
+  "portal": {
+    "expiresCode": "Koden udløber om {minutes} minutter.",
+    "expiresLink": "Linket og koden udløber om {minutes} minutter.",
+    "footer": "Hvis du ikke har forsøgt at logge ind, kan du ignorere denne e-mail.",
+    "kickerCode": "Din login-kode",
+    "kickerLink": "Log ind",
+    "preview": "Din login-kode er {code}.",
+    "signIn": "Log ind",
+    "subject": {
+      "code": "Din {portal}-login-kode: {code}",
+      "link": "Log ind på {portal}"
+    },
+    "useCode": "Indtast denne kode for at logge ind:",
+    "useLink": "Eller indtast denne kode:"
+  },
+  "portalInvite": {
+    "body": "I projektportalen for {workspace} kan du følge dette projekts fremskridt, læse dets statusrapporter og godkende det, der kræver din afgørelse.",
+    "footer": "Denne invitation er sendt på vegne af {workspace}. Hvis du ikke forventede den, kan du ignorere denne e-mail.",
+    "greeting": "Hej {name},",
+    "greetingNoName": "Hej,",
+    "kicker": "{inviter} inviterede dig til at følge et projekt",
+    "kickerNoInviter": "Du er inviteret til at følge et projekt",
+    "open": "Åbn projektportalen",
+    "preview": "{inviter} inviterede dig til at følge {project}.",
+    "previewNoInviter": "Du er inviteret til at følge {project}.",
+    "signIn": "Du har ikke brug for en adgangskode. Åbn portalen, og indtast denne e-mailadresse: vi sender dig en engangskode til at logge ind.",
+    "subject": "Du er inviteret til at følge {project}"
+  },
+  "reachApproved": {
+    "body": "Vi har godkendt {workspace} til WeldReach. Åbn den for at tilføje dine afsenderoplysninger, en betalingsmetode til indbakker og dit første domæne.",
+    "greeting": "Hej {name},",
+    "greetingNoName": "Hej,",
+    "heading": "WeldReach er klar",
+    "kicker": "Adgang godkendt",
+    "limits": "Til at begynde med kan du forbinde op til {domains} domæner og {mailboxes} indbakker og sende op til {sends} e-mails pr. dag. Spørg os, hvis du har brug for mere.",
+    "open": "Åbn WeldReach",
+    "preview": "Din adgang til WeldReach er godkendt.",
+    "subject": "WeldReach er klar til {workspace}",
+    "terms": "Afsendelse er fortsat underlagt de vilkår, du har accepteret: kun erhvervsadresser, din identitet og en mulighed for afmelding i hver e-mail, og afmeldinger respekteres permanent. WeldSuite kan sætte afsendelse på pause, hvis klager eller returneringer bliver høje."
+  },
+  "reachRejected": {
+    "again": "Hvis din situation ændrer sig, kan du anmode om adgang igen fra app-butikken. Ved spørgsmål kan du kontakte WeldSuite-support.",
+    "body": "Vi har gennemgået WeldReach-adgangsanmodningen for {workspace} og kan ikke godkende den lige nu.",
+    "greeting": "Hej {name},",
+    "greetingNoName": "Hej,",
+    "heading": "Vi kunne ikke godkende din anmodning",
+    "kicker": "Adgangsanmodning",
+    "open": "Åbn app-butikken",
+    "preview": "Vi kunne ikke godkende din WeldReach-adgangsanmodning.",
+    "reason": "Begrundelse",
+    "subject": "Din WeldReach-adgangsanmodning for {workspace}"
+  },
+  "sign": {
+    "code": {
+      "body": "Indtast denne kode på underskriftssiden:",
+      "expires": "Koden udløber om {minutes} minutter.",
+      "footer": "Hvis du ikke har åbnet et underskriftslink lige nu, kan du ignorere denne e-mail.",
+      "kicker": "Din kode til at åbne dokumentet",
+      "preview": "Din kode er {code}.",
+      "subject": "Din kode til at åbne \"{title}\": {code}"
+    },
+    "completed": {
+      "attached": "Det underskrevne dokument er vedhæftet med et gennemførelsescertifikat, der registrerer, hvem der underskrev, og hvornår.",
+      "button": "Download underskrevet PDF",
+      "download": "Download det underskrevne dokument med dets gennemførelsescertifikat:",
+      "footer": "Gem denne e-mail eller PDF'en som din kopi af det underskrevne dokument.",
+      "kicker": "Alle har underskrevet",
+      "open": "Åbn anmodningen",
+      "preview": "Alle har underskrevet \"{title}\".",
+      "signers": "Underskrevet af",
+      "subject": "\"{title}\" er underskrevet"
+    },
+    "declined": {
+      "body": "Anmodningen er lukket; ingen andre kan underskrive den. Du kan sende en ny anmodning, når det er afklaret.",
+      "kicker": "{name} afslog at underskrive",
+      "open": "Åbn anmodningen",
+      "preview": "{name} afslog at underskrive.",
+      "reason": "Årsag",
+      "subject": "{name} afslog at underskrive \"{title}\""
+    },
+    "expired": {
+      "body": "Ikke alle nåede at underskrive inden udløbsdatoen, så anmodningen er lukket, og dens links er holdt op med at virke. Send en ny anmodning, hvis du stadig har brug for underskrifterne.",
+      "kicker": "Din underskriftsanmodning er udløbet",
+      "open": "Åbn anmodningen",
+      "preview": "Ikke alle nåede at underskrive \"{title}\" i tide.",
+      "subject": "\"{title}\" udløb, før alle havde underskrevet",
+      "unsigned": "Ikke underskrevet af"
+    },
+    "request": {
+      "button": "Gennemgå og underskriv",
+      "expires": "Underskriv inden {date}. Derefter holder linket op med at virke.",
+      "footer": "Linket i denne e-mail er personligt. Videresend det ikke: den, der har det, kan åbne og underskrive dokumentet som dig.",
+      "kicker": "{sender} har sendt dig et dokument til underskrift",
+      "messageFrom": "Besked fra {sender}",
+      "preview": "Gennemgå og underskriv \"{title}\".",
+      "reminderKicker": "Påmindelse: {sender} venter på din underskrift",
+      "reminderPreview": "En påmindelse om at gennemgå og underskrive \"{title}\".",
+      "reminderSubject": "Påmindelse: {sender} venter på, at du underskriver \"{title}\"",
+      "subject": "{sender} har sendt dig \"{title}\" til underskrift"
+    },
+    "voided": {
+      "body": "Du behøver ikke underskrive den længere, og underskriftslinket er holdt op med at virke.",
+      "kicker": "{sender} annullerede denne underskriftsanmodning",
+      "preview": "{sender} annullerede denne underskriftsanmodning.",
+      "reason": "Årsag",
+      "subject": "\"{title}\" blev annulleret"
+    }
+  },
+  "statusReport": {
+    "footer": "Du modtager denne e-mail, fordi du følger {project}.",
+    "intro": "Hej {name}, her er den seneste statusrapport.",
+    "introNoName": "Her er den seneste statusrapport.",
+    "kicker": "Statusrapport · {period}",
+    "preview": "{project}: {status}. Statusrapport for {period}.",
+    "publishedBy": "Udgivet af {name}.",
+    "status": {
+      "amber": "I fare",
+      "green": "På sporet",
+      "red": "Ude af sporet"
+    },
+    "statusLabel": "Samlet status",
+    "subject": "Statusrapport: {project}, {period} ({status})",
+    "view": "Se hele rapporten"
+  },
+  "task": {
+    "due": "Forfald",
+    "intro": "{assigner} tildelte dig en opgave.",
+    "priorities": {
+      "high": "Høj",
+      "low": "Lav",
+      "medium": "Mellem",
+      "urgent": "Hastende"
+    },
+    "priority": "Prioritet",
+    "project": "Projekt",
+    "subject": "{assigner} tildelte dig: {title}",
+    "view": "Vis opgave"
+  },
+  "workspaceInvite": {
+    "accept": "Accepter invitation",
+    "body": "Du er inviteret til {workspace} i WeldSuite som {role}. Accepter invitationen for at komme i gang.",
+    "footer": "Denne invitation er sendt til {email}. Hvis du ikke forventede den, kan du ignorere denne e-mail.",
+    "intro": "{inviter} inviterede dig til at deltage",
+    "preview": "Deltag i {workspace} på WeldSuite.",
+    "subject": "{inviter} inviterede dig til {workspace} i WeldSuite"
+  }
+}

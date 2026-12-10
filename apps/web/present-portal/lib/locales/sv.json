@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Presentation"
+  },
+  "join": {
+    "title": "Anslut till en presentation",
+    "body": "Skriv koden du ser på presentatörens skärm.",
+    "codeLabel": "Kod",
+    "submit": "Anslut",
+    "submitting": "Ansluter…",
+    "invalidCode": "Det är inte en giltig kod. Kontrollera koden på skärmen.",
+    "notFound": "Ingen presentation pågår för den här koden. Kontrollera koden eller fråga presentatören.",
+    "failed": "Det gick inte att ansluta till presentationen. Försök igen.",
+    "tooManyAttempts": "För många försök. Vänta en stund och försök igen."
+  },
+  "notFound": {
+    "title": "Sidan hittades inte",
+    "body": "Den här länken leder inte till en presentation. Kontrollera adressen eller fråga personen som skickade den."
+  },
+  "error": {
+    "title": "Något gick fel",
+    "body": "Sidan kunde inte läsas in. Försök igen om en stund.",
+    "retry": "Försök igen"
+  },
+  "live": {
+    "loading": "Läser in presentationen…",
+    "loadFailed": "Presentationen kunde inte läsas in.",
+    "retry": "Försök igen",
+    "connecting": "Ansluter…",
+    "reconnecting": "Anslutningen bröts. Försöker ansluta igen…",
+    "ended": {
+      "title": "Presentationen har avslutats",
+      "body": "Tack för att du tittade.",
+      "joinAnother": "Anslut till en annan presentation"
+    },
+    "waiting": "Väntar på att presentatören ska starta.",
+    "slideLabel": "Bild {number} av {total}",
+    "slideChanged": "Bild {number} av {total}: {title}",
+    "untitledSlide": "Namnlös bild",
+    "textHeading": "Text på den här bilden",
+    "followingHint": "Du följer presentatören."
+  },
+  "poll": {
+    "heading": "Omröstning",
+    "waiting": "Presentatören har inte öppnat den här omröstningen ännu.",
+    "closed": "Den här omröstningen är stängd.",
+    "opened": "En omröstning är öppen: {question}",
+    "closedAnnouncement": "Omröstningen är stängd.",
+    "resultsAnnouncement": "Resultaten visas.",
+    "singleHint": "Välj ett alternativ.",
+    "multipleHint": "Välj upp till {max} alternativ.",
+    "multipleHintAny": "Välj ett eller flera alternativ.",
+    "maxReached": "Du kan välja högst {max} alternativ.",
+    "ratingHint": "Välj ett betyg.",
+    "ratingScale": "Betyg från {min} till {max}",
+    "rankingHint": "Sätt alternativen i ordning, bäst först. Dra ett alternativ, använd dess knappar eller tryck på Alt med piltangenterna.",
+    "nameLabel": "Ditt namn (valfritt)",
+    "nameHint": "Utan namn är ditt svar anonymt.",
+    "submit": "Skicka svar",
+    "update": "Ändra svar",
+    "sending": "Skickar…",
+    "sent": "Ditt svar har skickats. Du kan ändra det medan omröstningen är öppen.",
+    "updated": "Ditt svar har ändrats.",
+    "chooseFirst": "Välj ett svar först.",
+    "error": "Ditt svar kunde inte skickas. Försök igen.",
+    "notOpen": "Den här omröstningen är inte längre öppen.",
+    "rateLimited": "För många svar. Vänta en stund och försök igen.",
+    "moveUp": "Flytta {option} uppåt",
+    "moveDown": "Flytta {option} nedåt",
+    "dragHandle": "Dra {option} för att ändra ordning",
+    "moved": "{option} är nu nummer {position} av {total}",
+    "results": "Resultat",
+    "responses": "{count} svar",
+    "oneResponse": "1 svar",
+    "average": "Genomsnittligt betyg: {value}",
+    "points": "{count} poäng",
+    "votes": "{count} röster",
+    "noResultsYet": "Inga svar ännu."
+  },
+  "published": {
+    "passwordTitle": "Den här presentationen är skyddad",
+    "passwordBody": "Skriv lösenordet du fick för att öppna {title}.",
+    "passwordLabel": "Lösenord",
+    "unlock": "Öppna presentation",
+    "unlocking": "Öppnar…",
+    "wrongPassword": "Lösenordet är fel.",
+    "unlockFailed": "Lösenordet kunde inte kontrolleras. Försök igen.",
+    "notFound": {
+      "title": "Presentationen hittades inte",
+      "body": "Den här länken leder inte längre till en presentation. Den kan ha gått ut eller dragits tillbaka."
+    },
+    "loading": "Läser in presentationen…",
+    "loadFailed": "Presentationen kunde inte läsas in.",
+    "retry": "Försök igen",
+    "sessionExpired": "Lösenordskontrollen har gått ut. Skriv lösenordet igen.",
+    "controls": "Presentationskontroller",
+    "previous": "Föregående bild",
+    "next": "Nästa bild",
+    "play": "Spela upp automatiskt",
+    "pause": "Pausa",
+    "slideOf": "Bild {number} av {total}",
+    "slidePicker": "Gå till bild",
+    "slideChanged": "Bild {number} av {total}: {title}",
+    "untitledSlide": "Namnlös bild",
+    "keyboardHint": "Använd piltangenterna för att flytta mellan bilderna.",
+    "emptyDeck": "Den här presentationen har inga bilder."
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Predstavitev"
+  },
+  "join": {
+    "title": "Pridruži se predstavitvi",
+    "body": "Vnesite kodo, ki jo vidite na zaslonu predstavljavca.",
+    "codeLabel": "Koda",
+    "submit": "Pridruži se",
+    "submitting": "Pridruževanje …",
+    "invalidCode": "Ta koda ni veljavna. Preverite kodo na zaslonu.",
+    "notFound": "Za to kodo ne teče nobena predstavitev. Preverite kodo ali vprašajte predstavljavca.",
+    "failed": "Predstavitvi se ni bilo mogoče pridružiti. Poskusite znova.",
+    "tooManyAttempts": "Preveč poskusov. Počakajte trenutek in poskusite znova."
+  },
+  "notFound": {
+    "title": "Stran ni najdena",
+    "body": "Ta povezava ne vodi do predstavitve. Preverite naslov ali vprašajte osebo, ki vam jo je poslala."
+  },
+  "error": {
+    "title": "Nekaj je šlo narobe",
+    "body": "Strani ni bilo mogoče naložiti. Poskusite znova čez trenutek.",
+    "retry": "Poskusi znova"
+  },
+  "live": {
+    "loading": "Nalaganje predstavitve …",
+    "loadFailed": "Predstavitve ni bilo mogoče naložiti.",
+    "retry": "Poskusi znova",
+    "connecting": "Povezovanje…",
+    "reconnecting": "Povezava prekinjena. Poskus ponovne vzpostavitve …",
+    "ended": {
+      "title": "Ta predstavitev se je končala",
+      "body": "Hvala za ogled.",
+      "joinAnother": "Pridruži se drugi predstavitvi"
+    },
+    "waiting": "Čakanje, da predstavljavec začne.",
+    "slideLabel": "Diapozitiv {number} od {total}",
+    "slideChanged": "Diapozitiv {number} od {total}: {title}",
+    "untitledSlide": "Diapozitiv brez naslova",
+    "textHeading": "Besedilo tega diapozitiva",
+    "followingHint": "Sledite predstavljavcu."
+  },
+  "poll": {
+    "heading": "Anketa",
+    "waiting": "Predstavljavec te ankete še ni odprl.",
+    "closed": "Ta anketa je zaprta.",
+    "opened": "Anketa je odprta: {question}",
+    "closedAnnouncement": "Anketa je zaprta.",
+    "resultsAnnouncement": "Rezultati so prikazani.",
+    "singleHint": "Izberite eno možnost.",
+    "multipleHint": "Izberite do {max} možnosti.",
+    "multipleHintAny": "Izberite eno ali več možnosti.",
+    "maxReached": "Izberete lahko največ {max} možnosti.",
+    "ratingHint": "Izberite oceno.",
+    "ratingScale": "Ocena od {min} do {max}",
+    "rankingHint": "Razporedite možnosti po vrstnem redu, najboljša prva. Povlecite možnost, uporabite njene gumbe ali pritisnite Alt s puščičnimi tipkami.",
+    "nameLabel": "Vaše ime (neobvezno)",
+    "nameHint": "Brez imena je vaš odgovor anonimen.",
+    "submit": "Pošlji odgovor",
+    "update": "Spremeni odgovor",
+    "sending": "Pošiljanje …",
+    "sent": "Vaš odgovor je poslan. Spremenite ga lahko, dokler je anketa odprta.",
+    "updated": "Vaš odgovor je spremenjen.",
+    "chooseFirst": "Najprej izberite odgovor.",
+    "error": "Vašega odgovora ni bilo mogoče poslati. Poskusite znova.",
+    "notOpen": "Ta anketa ni več odprta.",
+    "rateLimited": "Preveč odgovorov. Počakajte trenutek in poskusite znova.",
+    "moveUp": "Premakni {option} navzgor",
+    "moveDown": "Premakni {option} navzdol",
+    "dragHandle": "Povlecite {option} za preureditev",
+    "moved": "{option} je zdaj številka {position} od {total}",
+    "results": "Rezultati",
+    "responses": "{count} odgovorov",
+    "oneResponse": "1 odgovor",
+    "average": "Povprečna ocena: {value}",
+    "points": "{count} točk",
+    "votes": "{count} glasov",
+    "noResultsYet": "Odgovorov še ni."
+  },
+  "published": {
+    "passwordTitle": "Ta predstavitev je zaščitena",
+    "passwordBody": "Vnesite geslo, ki ste ga prejeli, da odprete {title}.",
+    "passwordLabel": "Geslo",
+    "unlock": "Odpri predstavitev",
+    "unlocking": "Odpiranje …",
+    "wrongPassword": "To geslo ni pravilno.",
+    "unlockFailed": "Gesla ni bilo mogoče preveriti. Poskusite znova.",
+    "notFound": {
+      "title": "Predstavitev ni najdena",
+      "body": "Ta povezava ne vodi več do predstavitve. Morda je potekla ali bila umaknjena."
+    },
+    "loading": "Nalaganje predstavitve …",
+    "loadFailed": "Predstavitve ni bilo mogoče naložiti.",
+    "retry": "Poskusi znova",
+    "sessionExpired": "Preverjanje gesla je poteklo. Znova vnesite geslo.",
+    "controls": "Kontrolniki predstavitve",
+    "previous": "Prejšnji diapozitiv",
+    "next": "Naslednji diapozitiv",
+    "play": "Samodejno predvajaj",
+    "pause": "Začasno ustavi",
+    "slideOf": "Diapozitiv {number} od {total}",
+    "slidePicker": "Pojdi na diapozitiv",
+    "slideChanged": "Diapozitiv {number} od {total}: {title}",
+    "untitledSlide": "Diapozitiv brez naslova",
+    "keyboardHint": "S puščičnimi tipkami se premikate med diapozitivi.",
+    "emptyDeck": "Ta predstavitev nima diapozitivov."
+  }
+}

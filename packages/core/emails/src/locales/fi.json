@@ -1,0 +1,895 @@
+{
+  "layout": {
+    "sentVia": "Lähettänyt {product}",
+    "linkFallback": "Tai avaa tämä linkki:"
+  },
+  "dates": {
+    "allDay": "{date} (koko päivä)",
+    "months": [
+      "tammikuu",
+      "helmikuu",
+      "maaliskuu",
+      "huhtikuu",
+      "toukokuu",
+      "kesäkuu",
+      "heinäkuu",
+      "elokuu",
+      "syyskuu",
+      "lokakuu",
+      "marraskuu",
+      "joulukuu"
+    ]
+  },
+  "calendar": {
+    "subject": {
+      "invite": "Kutsu: {title}",
+      "update": "Päivitetty: {title}",
+      "reschedule": "Aikataulu muutettu: {title}",
+      "cancel": "Peruttu: {title}",
+      "removed": "Sinut poistettiin tapahtumasta: {title}",
+      "restored": "Taas voimassa: {title}"
+    },
+    "preview": {
+      "invite": "{organizer} kutsui sinut tapahtumaan {title}",
+      "update": "{organizer} päivitti tapahtuman {title}",
+      "reschedule": "{organizer} siirsi tapahtuman {title} uudelle ajalle",
+      "cancel": "{organizer} perui tapahtuman {title}",
+      "removed": "{organizer} poisti sinut tapahtumasta {title}",
+      "restored": "{organizer} palautti tapahtuman {title} voimaan"
+    },
+    "intro": {
+      "invite": "{organizer} kutsui sinut tapahtumaan.",
+      "update": "{organizer} päivitti tapahtuman.",
+      "reschedule": "{organizer} siirsi tapahtuman uudelle ajalle.",
+      "cancel": "{organizer} perui tapahtuman.",
+      "removed": "{organizer} poisti sinut tapahtumasta.",
+      "restored": "{organizer} palautti perutun tapahtuman voimaan."
+    },
+    "when": "Milloin",
+    "where": "Missä",
+    "joinWeldMeet": "Liity WeldMeet-kokoukseen",
+    "joinVideo": "Liity videokokoukseen",
+    "viewInCalendar": "Näytä WeldCalendarissa",
+    "footer": "Jos et odottanut tätä kutsua, voit jättää tämän sähköpostin huomiotta."
+  },
+  "meet": {
+    "subject": "{organizer} kutsui sinut tapahtumaan {title}",
+    "intro": "{organizer} kutsui sinut videokokoukseen.",
+    "when": "Milloin",
+    "join": "Liity kokoukseen",
+    "noAccount": "Tiliä ei tarvita. Linkki avaa kokouksen selaimessasi.",
+    "footer": "Jos et odottanut tätä kutsua, voit jättää tämän sähköpostin huomiotta."
+  },
+  "booking": {
+    "subject": {
+      "confirmed": "Varaus vahvistettu: {page} {date}",
+      "rescheduled": "Varaus ajoitettu uudelleen: {page} {date}",
+      "cancelled": "Varaus peruttu: {page} {date}",
+      "guest": "Kutsu: {page} {date}"
+    },
+    "preview": {
+      "confirmed": "Kokouksesi isännän {host} kanssa on vahvistettu: {date}.",
+      "rescheduled": "Kokouksesi isännän {host} kanssa on siirretty ajalle {date}.",
+      "cancelled": "Kokouksesi isännän {host} kanssa {date} on peruttu.",
+      "guest": "{booker} lisäsi sinut kokoukseen isännän {host} kanssa {date}."
+    },
+    "kicker": {
+      "confirmed": "Varaus vahvistettu",
+      "rescheduled": "Varaus ajoitettu uudelleen",
+      "cancelled": "Varaus peruttu",
+      "guest": "Olet kutsuttu"
+    },
+    "intro": {
+      "confirmed": "Hei {name}, kokouksesi isännän {host} kanssa on vahvistettu. Kutsu on liitteenä, joten voit lisätä sen kalenteriisi.",
+      "rescheduled": "Hei {name}, kokouksesi isännän {host} kanssa on siirretty uudelle ajalle. Päivitetty kutsu on liitteenä.",
+      "cancelled": "Hei {name}, kokouksesi isännän {host} kanssa on peruttu.",
+      "guest": "{booker} lisäsi sinut vieraaksi kokoukseen isännän {host} kanssa. Kutsu on liitteenä."
+    },
+    "host": "Isäntä",
+    "date": "Päivämäärä",
+    "time": "Aika",
+    "location": "Sijainti",
+    "phone": "Puhelin",
+    "videoCall": "Videopuhelu",
+    "joinVideoCall": "Liity videopuheluun",
+    "messageFrom": "Viesti isännältä {host}",
+    "manage": {
+      "withLinks": "Tarvitseeko tehdä muutos? Voit {reschedule} tai {cancel} tämän varauksen tai vastata tähän sähköpostiin tavoittaaksesi isännän {host}.",
+      "withoutLinks": "Tarvitseeko tehdä muutos? Vastaa tähän sähköpostiin tavoittaaksesi isännän {host}.",
+      "cancelled": "Oliko tämä erehdys, vai haluatko varata uudelleen? Vastaa tähän sähköpostiin tavoittaaksesi isännän {host}.",
+      "guest": "Kysyttävää? Vastaa tähän sähköpostiin tavoittaaksesi isännän {host}.",
+      "reschedule": "ajoittaa sen uudelleen",
+      "cancel": "perua"
+    }
+  },
+  "workspaceInvite": {
+    "subject": "{inviter} kutsui sinut työtilaan {workspace} WeldSuitessa",
+    "preview": "Liity työtilaan {workspace} WeldSuitessa.",
+    "intro": "{inviter} kutsui sinut liittymään",
+    "body": "Sinut on kutsuttu työtilaan {workspace} WeldSuitessa roolilla {role}. Hyväksy kutsu päästäksesi alkuun.",
+    "accept": "Hyväksy kutsu",
+    "footer": "Tämä kutsu lähetettiin osoitteeseen {email}. Jos et odottanut sitä, voit jättää tämän sähköpostin huomiotta."
+  },
+  "notifications": {
+    "open": "Avaa WeldSuitessa",
+    "footer": "Saat tämän, koska sähköposti-ilmoitukset ovat käytössä.",
+    "manage": "Ilmoitusasetukset"
+  },
+  "task": {
+    "subject": "{assigner} määritti sinulle: {title}",
+    "intro": "{assigner} määritti sinulle tehtävän.",
+    "project": "Projekti",
+    "priority": "Prioriteetti",
+    "due": "Erääntyy",
+    "view": "Näytä tehtävä",
+    "priorities": {
+      "low": "Matala",
+      "medium": "Keskitaso",
+      "high": "Korkea",
+      "urgent": "Kiireellinen"
+    }
+  },
+  "digest": {
+    "subject": {
+      "overdue": "Tehtäväsi: {count} erääntynyttä",
+      "upcoming": "Tämänpäiväiset tehtäväsi: {count}"
+    },
+    "preview": "{overdue} erääntynyttä, {today} erääntyy tänään, {week} erääntyy tällä viikolla.",
+    "kicker": "Päivittäinen yhteenveto · {date}",
+    "heading": "Tehtäväsi",
+    "intro": "Hei {name}, tässä on tämänhetkinen työmääräsi.",
+    "overdue": "Erääntynyt",
+    "today": "Erääntyy tänään",
+    "week": "Erääntyy tällä viikolla",
+    "personal": "Henkilökohtaiset",
+    "viewAll": "Näytä kaikki tehtävät",
+    "footer": "Saat tämän työtilan {workspace} jäsenenä.",
+    "manage": "Yhteenvedon asetukset"
+  },
+  "deskReport": {
+    "subject": "WeldDesk-raportti: {report} ({period})",
+    "preview": "{report}, {period}.",
+    "kicker": "WeldDesk-raportti · {period}",
+    "overview": "Yleiskatsaus",
+    "introOverview": "Miten tiimillä meni tällä jaksolla edelliseen jaksoon verrattuna.",
+    "introSaved": "Tämän raportin uusimmat luvut.",
+    "kpi": {
+      "created": "Uudet tiketit",
+      "resolved": "Ratkaistu",
+      "firstResponseMedian": "Ensimmäinen vastaus (mediaani)",
+      "resolutionMedian": "Ratkaisu (mediaani)",
+      "slaCompliance": "SLA:n toteutuma",
+      "csat": "CSAT"
+    },
+    "periodRange": "{start} – {end}",
+    "noValue": "Ei tietoja",
+    "noChange": "ei muutosta",
+    "newValue": "uusi",
+    "points": "pist.",
+    "units": {
+      "second": "s",
+      "minute": "min",
+      "hour": "t",
+      "day": "pv"
+    },
+    "backlog": "Odottavat nyt",
+    "backlogOpen": "Avaa",
+    "backlogUnassigned": "Määrittämättä",
+    "backlogWaiting": "Odottaa tiimiä",
+    "agents": "Parhaat agentit",
+    "agentResolved": "{count} ratkaistu",
+    "csatShort": "CSAT",
+    "noData": "{title}: ei tietoja.",
+    "open": "Avaa raportti",
+    "csvAttached": "Luvut on liitetty CSV-tiedostona.",
+    "footer": "{name} ajasti tämän raportin (\"{schedule}\") WeldDeskissä. Lopeta se poistamalla ajastus käytöstä kohdassa Raportit.",
+    "footerNoName": "Tämä raportti lähetetään ajastuksella \"{schedule}\" WeldDeskissä. Lopeta se poistamalla ajastus käytöstä kohdassa Raportit."
+  },
+  "portal": {
+    "subject": {
+      "code": "{portal}-kirjautumiskoodisi: {code}",
+      "link": "Kirjaudu sisään: {portal}"
+    },
+    "preview": "Kirjautumiskoodisi on {code}.",
+    "kickerCode": "Kirjautumiskoodisi",
+    "kickerLink": "Kirjaudu sisään",
+    "useLink": "Tai anna tämä koodi:",
+    "useCode": "Kirjaudu sisään antamalla tämä koodi:",
+    "signIn": "Kirjaudu sisään",
+    "expiresCode": "Koodi vanhenee {minutes} minuutin kuluttua.",
+    "expiresLink": "Linkki ja koodi vanhenevat {minutes} minuutin kuluttua.",
+    "footer": "Jos et yrittänyt kirjautua sisään, voit jättää tämän sähköpostin huomiotta."
+  },
+  "auth": {
+    "verifyEmail": {
+      "subject": "Vahvista sähköpostiosoitteesi WeldSuitea varten",
+      "preview": "Vahvistuskoodisi on {code}.",
+      "kicker": "Vahvista sähköpostiosoitteesi",
+      "heading": "Tervetuloa WeldSuiteen",
+      "body": "Vahvista tämä osoite viimeistelläksesi tilisi määrityksen.",
+      "confirm": "Vahvista sähköpostiosoite",
+      "useCode": "Tai anna tämä koodi kirjautumisnäytössä:",
+      "expires": "Linkki ja koodi vanhenevat {minutes} minuutin kuluttua.",
+      "footer": "Jos et luonut WeldSuite-tiliä, voit jättää tämän sähköpostin huomiotta."
+    },
+    "signInCode": {
+      "subject": "WeldSuite-kirjautumiskoodisi: {code}",
+      "preview": "Kirjautumiskoodisi on {code}.",
+      "kicker": "Kirjautumiskoodisi",
+      "heading": "Kirjaudu sisään WeldSuiteen",
+      "body": "Viimeistele kirjautuminen antamalla tämä koodi:",
+      "expires": "Koodi vanhenee {minutes} minuutin kuluttua.",
+      "footer": "Jos et yrittänyt kirjautua sisään, joku saattaa tietää salasanasi. Vaihda se mahdollisimman pian."
+    },
+    "passwordReset": {
+      "subject": "Nollaa WeldSuite-salasanasi",
+      "preview": "Valitse uusi salasana osoitteelle {email}.",
+      "kicker": "Salasanan nollaus",
+      "heading": "Valitse uusi salasana",
+      "body": "Saimme pyynnön nollata osoitteen {email} salasana.",
+      "reset": "Nollaa salasana",
+      "useCode": "Tai anna tämä koodi nollausnäytössä:",
+      "expires": "Linkki ja koodi vanhenevat {minutes} minuutin kuluttua.",
+      "footer": "Jos et pyytänyt tätä, voit jättää tämän sähköpostin huomiotta. Salasanasi pysyy ennallaan."
+    }
+  },
+  "statusReport": {
+    "subject": "Tilanneraportti: {project}, {period} ({status})",
+    "preview": "{project}: {status}. Tilanneraportti jaksolta {period}.",
+    "kicker": "Tilanneraportti · {period}",
+    "intro": "Hei {name}, tässä on uusin tilanneraportti.",
+    "introNoName": "Tässä on uusin tilanneraportti.",
+    "statusLabel": "Kokonaistilanne",
+    "status": {
+      "green": "Aikataulussa",
+      "amber": "Riskissä",
+      "red": "Myöhässä"
+    },
+    "publishedBy": "Julkaissut {name}.",
+    "view": "Näytä koko raportti",
+    "footer": "Saat tämän, koska seuraat projektia {project}."
+  },
+  "portalInvite": {
+    "subject": "Sinut on kutsuttu seuraamaan projektia {project}",
+    "preview": "{inviter} kutsui sinut seuraamaan projektia {project}.",
+    "previewNoInviter": "Sinut on kutsuttu seuraamaan projektia {project}.",
+    "kicker": "{inviter} kutsui sinut seuraamaan projektia",
+    "kickerNoInviter": "Sinut on kutsuttu seuraamaan projektia",
+    "greeting": "Hei {name},",
+    "greetingNoName": "Hei,",
+    "body": "Työtilan {workspace} projektiportaalissa voit seurata tämän projektin edistymistä, lukea sen tilanneraportteja ja hyväksyä asiat, jotka vaativat päätöstäsi.",
+    "signIn": "Et tarvitse salasanaa. Avaa portaali ja anna tämä sähköpostiosoite: lähetämme sinulle kertakäyttöisen kirjautumiskoodin.",
+    "open": "Avaa projektiportaali",
+    "footer": "Tämä kutsu lähetettiin työtilan {workspace} puolesta. Jos et odottanut sitä, voit jättää tämän sähköpostin huomiotta."
+  },
+  "hrPayslip": {
+    "subject": "Palkkalaskelmasi työnantajalta {employer} on valmis",
+    "preview": "Uusi palkkalaskelma työnantajalta {employer} on valmis luettavaksi.",
+    "kicker": "Palkkalaskelma",
+    "heading": "Palkkalaskelmasi on valmis",
+    "greeting": "Hei {name},",
+    "greetingNoName": "Hei,",
+    "body": "Palkkalaskelmasi työnantajalta {employer} palkanmaksusta {date} on valmis. Voit lukea ja ladata sen Oma HR -sivulta.",
+    "open": "Avaa palkkalaskelmani",
+    "privacy": "Tietosuojasi vuoksi palkkatietoja ei koskaan lähetetä sähköpostitse."
+  },
+  "hrBank": {
+    "subject": "Palkanmaksun pankkitietosi muuttuivat",
+    "preview": "Tili, jolle palkkasi maksetaan, on muuttunut.",
+    "kicker": "Palkat",
+    "heading": "Pankkitietosi muuttuivat",
+    "greeting": "Hei {name},",
+    "greetingNoName": "Hei,",
+    "byYou": "Muutit pankkitilin, jolle {employer} maksaa palkkasi, {when}.",
+    "byHr": "HR muutti pankkitilin, jolle {employer} maksaa palkkasi, {when}.",
+    "notYou": "Jos et odottanut tätä, ilmoita siitä heti HR:lle ennen seuraavaa palkanmaksua.",
+    "privacy": "Tietosuojasi vuoksi tilinumeroa ei koskaan lähetetä sähköpostitse."
+  },
+  "billingDunning": {
+    "kicker": "Laskutus",
+    "workspace": "Työtila",
+    "plan": "Tilaus",
+    "amount": "Maksettava summa",
+    "endsOn": "Tilaus päättyy",
+    "renewsOn": "Uusiutuu",
+    "failed": {
+      "subject": "Maksu epäonnistui työtilalle \"{workspace}\"",
+      "preview": "Maksa {amount} ennen päivää {date} säilyttääksesi tilauksen {plan}.",
+      "heading": "Maksusi ei mennyt läpi",
+      "body": "Emme voineet periä summaa {amount} työtilan {workspace} tilaukselle {plan}. Tilauksesi toimii päivään {date} asti. Maksa sitä ennen säilyttääksesi sen.",
+      "note": "Maksaminen tallentaa myös maksutavan seuraavia uusiutumisia varten. Saat tämän sähköpostin, koska hallinnoit työtilan laskutusta.",
+      "button": "Maksa nyt"
+    },
+    "reminder": {
+      "subject": "Muistutus: työtilalla \"{workspace}\" on avoin maksu",
+      "preview": "Maksa {amount} ennen päivää {date} säilyttääksesi tilauksen {plan}.",
+      "heading": "Maksusi on yhä avoinna",
+      "body": "Työtilan {workspace} tilauksella {plan} on yhä avoinna {amount}. Jos sitä ei makseta päivään {date} mennessä, työtila siirtyy Ilmainen-tilaukseen.",
+      "note": "Saat tämän sähköpostin, koska hallinnoit työtilan laskutusta.",
+      "button": "Maksa nyt"
+    },
+    "ended": {
+      "subject": "Työtila \"{workspace}\" on nyt Ilmainen-tilauksessa",
+      "preview": "Tilaus {plan} päättyi, koska maksu jäi avoimeksi.",
+      "heading": "Tilauksesi päättyi",
+      "body": "Maksu {amount} työtilan {workspace} tilaukselle {plan} jäi avoimeksi, joten työtila siirtyi Ilmainen-tilaukseen. Tietosi säilyvät. Valitse tilaus uudelleen saadaksesi käyttäjäpaikat ja ominaisuudet takaisin.",
+      "note": "Saat tämän sähköpostin, koska hallinnoit työtilan laskutusta.",
+      "button": "Valitse tilaus"
+    },
+    "upcoming": {
+      "subject": "Lisää maksutapa työtilalle \"{workspace}\" ennen päivää {date}",
+      "preview": "Lisää maksutapa ennen päivää {date} säilyttääksesi tilauksen {plan}.",
+      "heading": "Lisää maksutapa ennen päivää {date}",
+      "body": "Työtilan {workspace} tilaus {plan} uusiutuu {date}, mutta tallennettua maksutapaa ei ole, jolle veloitus voitaisiin tehdä. Lisää maksutapa ennen päivää {date} säilyttääksesi tilauksen {plan}.",
+      "note": "Jos uusiutumista ei voida veloittaa, tilauksesi toimii lyhyen lisäajan ja siirtyy sitten Ilmainen-tilaukseen. Saat tämän sähköpostin, koska hallinnoit työtilan laskutusta.",
+      "button": "Lisää maksutapa"
+    },
+    "failedNoMethod": {
+      "subject": "Lisää maksutapa työtilalle \"{workspace}\"",
+      "preview": "Lisää maksutapa ennen päivää {date} säilyttääksesi tilauksen {plan}.",
+      "heading": "Tilauksesi tarvitsee maksutavan",
+      "body": "Työtilan {workspace} tilaus {plan} uusiutui, mutta tallennettua maksutapaa ei ole, jolle summa {amount} voitaisiin veloittaa. Tilauksesi toimii päivään {date} asti. Lisää maksutapa sitä ennen säilyttääksesi sen.",
+      "note": "Avoimen summan maksaminen tallentaa maksutapasi seuraavia uusiutumisia varten. Saat tämän sähköpostin, koska hallinnoit työtilan laskutusta.",
+      "button": "Maksa ja lisää maksutapa"
+    },
+    "reminderNoMethod": {
+      "subject": "Muistutus: työtila \"{workspace}\" tarvitsee yhä maksutavan",
+      "preview": "Lisää maksutapa ennen päivää {date} säilyttääksesi tilauksen {plan}.",
+      "heading": "Tilauksesi tarvitsee yhä maksutavan",
+      "body": "Työtilan {workspace} tilauksella {plan} on yhä avoinna {amount}, koska tallennettua maksutapaa ei ole. Jos sitä ei makseta päivään {date} mennessä, työtila siirtyy Ilmainen-tilaukseen.",
+      "note": "Avoimen summan maksaminen tallentaa maksutapasi seuraavia uusiutumisia varten. Saat tämän sähköpostin, koska hallinnoit työtilan laskutusta.",
+      "button": "Maksa ja lisää maksutapa"
+    }
+  },
+  "billingWallet": {
+    "kicker": "Kreditit",
+    "workspace": "Työtila",
+    "renewsOn": "Tilauksen krediitit uusiutuvat",
+    "credits": "Kreditit",
+    "numbersRenewOn": "Puhelinnumerot uusiutuvat",
+    "numbersCredits": "Tarvittavat krediitit",
+    "empty": {
+      "subject": "Työtilalla \"{workspace}\" ei ole krediittejä jäljellä",
+      "preview": "Krediittejä kuluttava käyttö pysähtyy, kunnes ostat lisää.",
+      "heading": "Ei krediittejä jäljellä",
+      "body": "Työtila {workspace} on käyttänyt kaikki krediittinsä. Tekoäly, puhelut ja muu krediittejä kuluttava käyttö pysähtyvät, kunnes ostat lisää.",
+      "note": "Automaattinen täyttö voi ostaa krediittejä puolestasi, kun saldo on pieni. Saat tämän sähköpostin, koska hallinnoit työtilan laskutusta.",
+      "button": "Osta krediittejä"
+    },
+    "planUsed": {
+      "subject": "Työtilan \"{workspace}\" tilauksen krediitit on käytetty",
+      "preview": "Käyttö kuluttaa nyt ostettuja krediittejä päivään {date} asti.",
+      "heading": "Tilauksesi krediitit on käytetty",
+      "body": "Työtila {workspace} on käyttänyt kaikki tilaukseensa sisältyvät krediitit tältä jaksolta. Kunnes ne uusiutuvat {date}, käyttö kuluttaa ostamiasi krediittejä.",
+      "note": "Kun ostetut krediitit loppuvat myös, krediittejä kuluttava käyttö pysähtyy. Saat tämän sähköpostin, koska hallinnoit työtilan laskutusta.",
+      "button": "Näytä krediitit"
+    },
+    "autoTopUpFailed": {
+      "subject": "Automaattinen täyttö epäonnistui työtilalle \"{workspace}\"",
+      "preview": "Automaattinen täyttö on pois päältä, kunnes otat sen uudelleen käyttöön.",
+      "heading": "Automaattinen täyttö epäonnistui",
+      "body": "Emme voineet veloittaa työtilan {workspace} automaattista {credits} krediitin täyttöä sen maksutavalta, joten automaattinen täyttö on nyt pois päältä.",
+      "note": "Tarkista maksutapa laskutussivulta ja ota sitten automaattinen täyttö uudelleen käyttöön. Saat tämän sähköpostin, koska hallinnoit työtilan laskutusta.",
+      "button": "Avaa laskutus"
+    },
+    "numbersRenewal": {
+      "subject": "Lisää krediittejä säilyttääksesi työtilan \"{workspace}\" puhelinnumerot",
+      "preview": "Puhelinnumerosi uusiutuvat {date} ja tarvitsevat {credits} krediittiä.",
+      "heading": "Puhelinnumerosi tarvitsevat krediittejä uusiutuakseen",
+      "body": "Työtilan {workspace} puhelinnumerot uusiutuvat {date} yhteensä {credits} krediitillä, eivätkä ostamasi krediitit riitä siihen. Numero, jota ei voida uusia, keskeytetään: se ei vastaanota eikä soita puheluita, kunnes krediittejä on riittävästi.",
+      "note": "Lisää krediittejä ennen päivää {date} pitääksesi numerosi toiminnassa. Saat tämän sähköpostin, koska hallinnoit työtilan laskutusta.",
+      "button": "Osta krediittejä"
+    }
+  },
+  "billingUsage": {
+    "kicker": "Käyttö",
+    "workspace": "Työtila",
+    "used": "Käytetty tässä kuussa",
+    "usedOf": "{used} / {allowance} {meter}",
+    "resetsOn": "Kiintiö alkaa uudelleen",
+    "note": "Saat tämän sähköpostin, koska hallinnoit työtilan laskutusta.",
+    "button": "Näytä käyttö",
+    "meters": {
+      "emails": "sähköpostia",
+      "campaign_emails": "kampanjasähköpostia",
+      "sign_requests": "allekirjoituspyyntöä",
+      "workflow_runs": "työnkulun ajoa",
+      "form_responses": "lomakevastausta"
+    },
+    "near": {
+      "subject": "Työtila \"{workspace}\" on käyttänyt 80 % kuukausikiintiöstään ({meter})",
+      "preview": "{used} / {allowance} {meter} käytetty tässä kuussa.",
+      "heading": "Kuukausikiintiö melkein käytetty",
+      "spends": "Työtila {workspace} on käyttänyt {used} / {allowance} {meter}, jotka sen tilaukseen sisältyvät tässä kuussa. Kiintiön ylittävä käyttö kuluttaa krediittejä, kunnes kiintiö alkaa uudelleen {date}.",
+      "stops": "Työtila {workspace} on käyttänyt {used} / {allowance} {meter}, jotka sen tilaukseen sisältyvät tässä kuussa. Kun kiintiö on käytetty, tämä käyttö pysähtyy, kunnes kiintiö alkaa uudelleen {date}, ellet päivitä tilausta."
+    },
+    "full": {
+      "subject": "Työtila \"{workspace}\" on käyttänyt kaiken kuukausikiintiönsä ({meter})",
+      "preview": "Kaikki tämän kuun {allowance} {meter} on käytetty.",
+      "heading": "Kuukausikiintiö käytetty",
+      "spends": "Työtila {workspace} on käyttänyt kaikki {allowance} {meter}, jotka sen tilaukseen sisältyvät tässä kuussa. Kunnes kiintiö alkaa uudelleen {date}, lisäkäyttö kuluttaa krediittejä ja pysähtyy, kun krediitit loppuvat.",
+      "stops": "Työtila {workspace} on käyttänyt kaikki {allowance} {meter}, jotka sen tilaukseen sisältyvät tässä kuussa, joten tämä käyttö pysähtyy, kunnes kiintiö alkaa uudelleen {date}. Päivitä tilaus jatkaaksesi sitä ennen."
+    }
+  },
+  "billingInvoice": {
+    "subject": "WeldSuite-laskusi {number} työtilalle \"{workspace}\"",
+    "preview": "Lasku {number} on maksettu: {amount}",
+    "kicker": "Laskutus",
+    "heading": "Lasku {number}",
+    "body": "Kiitos maksustasi. Työtilan {workspace} lasku on valmis ja jo maksettu, joten mitään ei ole enää maksettavana.",
+    "workspace": "Työtila",
+    "number": "Laskun numero",
+    "date": "Laskun päivämäärä",
+    "amount": "Yhteensä",
+    "amountInclVat": "Yhteensä sis. ALV",
+    "vat": "ALV",
+    "vatCharged": "{amount} ({rate}%)",
+    "vatReverse": "Käännetty verovelvollisuus",
+    "vatOutside": "Ei, EU:n ulkopuolella",
+    "reverseNote": "ALV on käännetyn verovelvollisuuden alainen: ilmoitat sen omassa ALV-ilmoituksessasi (EU:n ALV-direktiivin 196 artikla).",
+    "note": "Avaa tai tulosta lasku kohdasta Asetukset › Laskutus › Historia. Saat tämän sähköpostin, koska hallinnoit työtilan laskutusta.",
+    "button": "Avaa laskutus"
+  },
+  "aiProvider": {
+    "subject": "{provider} otettiin käyttöön tekoälylle työtilassa \"{workspace}\"",
+    "preview": "{provider} käsittelee tietoja EU:n ulkopuolella.",
+    "kicker": "Tekoälyasetukset",
+    "heading": "{provider} otettiin käyttöön tekoälylle",
+    "greeting": "Hei {name},",
+    "greetingNoName": "Hei,",
+    "body": "{who} otti palvelun {provider} käyttöön tekoälyn tarjoajana työtilalle {workspace}. Sitä käyttämään asetetut ominaisuudet lähettävät sisältönsä palveluun {provider}, joka käsittelee sitä EU:n ulkopuolella.",
+    "provider": "Tarjoaja",
+    "region": "Alue",
+    "outsideEu": "EU:n ulkopuolella",
+    "keySource": "Maksutapa",
+    "keyWeldsuite": "WeldSuiten tili, veloitetaan tekoälykrediitteinä",
+    "keyOwn": "Työtilan oma avain",
+    "enabledBy": "Käyttöön ottanut",
+    "note": "Saat tämän sähköpostin, koska omistat työtilan. Voit poistaa tarjoajan käytöstä uudelleen tekoälyasetuksissa.",
+    "open": "Avaa tekoälyasetukset"
+  },
+  "deletion": {
+    "scheduled": {
+      "subject": "WeldSuite-työtilasi \"{workspace}\" on ajastettu poistettavaksi",
+      "preview": "Työtila {workspace} poistetaan {date}.",
+      "kicker": "Työtila jäädytetty",
+      "body": "Työtila {workspace} on jäädytetty ja poistetaan pysyvästi {date}. Pääsy on estetty jäädytyksen ajan.",
+      "contact": "Jos uskot tämän olevan virhe, ota yhteyttä WeldSuiten tukeen ennen tuota päivää. Sen jälkeen työtila ja kaikki sen tiedot poistetaan lopullisesti.",
+      "reason": "Syy"
+    },
+    "cancelled": {
+      "subject": "WeldSuite-työtilasi \"{workspace}\" on taas aktiivinen",
+      "preview": "Työtilan {workspace} poisto on peruttu.",
+      "kicker": "Poisto peruttu",
+      "body": "Työtilan {workspace} ajastettu poisto on peruttu. Työtila on taas aktiivinen."
+    }
+  },
+  "enterprise": {
+    "subject": "Yritysasiakaskysely: {company} ({size})",
+    "kicker": "Uusi yritysasiakaskysely",
+    "replyHint": "Vastaa tähän sähköpostiin vastataksesi suoraan henkilölle {contact}.",
+    "teamSize": "Tiimin koko",
+    "contact": "Yhteyshenkilö",
+    "email": "Sähköposti",
+    "useCase": "Käyttötapaus",
+    "source": "Lähde",
+    "workspace": "Työtila",
+    "org": "Clerk-organisaatio",
+    "user": "Clerk-käyttäjä",
+    "plan": "Nykyinen tilaus"
+  },
+  "appAccess": {
+    "subject": "Käyttöpyyntö: {app} työtilalle {workspace}",
+    "preview": "{company} pyysi käyttöoikeutta sovellukseen {app}.",
+    "kicker": "Uusi käyttöpyyntö sovellukseen {app}",
+    "workspace": "Työtila",
+    "workspaceId": "Työtilan tunnus",
+    "company": "Yritys",
+    "website": "Verkkosivusto",
+    "contact": "Yhteyshenkilö",
+    "email": "Sähköposti",
+    "countries": "Maat",
+    "consent": "Suostumussäännöt",
+    "consentValue": "{countries}: ennakkosuostumus koskee myös yritysosoitteita",
+    "volume": "Lähetyksiä päivässä",
+    "listSource": "Luettelon lähde",
+    "listSourceDetails": "Luettelon tiedot",
+    "terms": "Ehtojen versio",
+    "useCase": "Käyttötapaus",
+    "review": "Tarkista pyyntö",
+    "listSources": {
+      "own_customers": "Omat asiakkaat",
+      "own_research": "Oma tutkimus",
+      "bought_list": "Ostettu luettelo",
+      "other": "Muu"
+    }
+  },
+  "outboundAlert": {
+    "subject": "[{severity}] Lähtevä posti: {trigger} työtilassa {workspace}",
+    "preview": "{summary}",
+    "kicker": "Lähtevän postin hälytys",
+    "workspace": "Työtila",
+    "workspaceId": "Työtilan tunnus",
+    "trigger": "Laukaisija",
+    "severity": "Vakavuus",
+    "riskScore": "Riskipisteet",
+    "state": "Lähetyksen tila",
+    "verdict": "Tekoälyn arvio",
+    "templateSubject": "Mallin aihe",
+    "recipients": "Ensikontaktin vastaanottajat tänään",
+    "sources": "Lähetetty kautta",
+    "domains": "Vastaanottajien verkkotunnukset",
+    "review": "Avaa ylläpitokonsolissa",
+    "triggers": {
+      "cold_outreach_template": "Kylmäpostituksen malli",
+      "phishing": "Tietojenkalastelu tai huijaus",
+      "bounce_rate": "Korkea palautusprosentti",
+      "complaints": "Roskapostivalitukset",
+      "risk_score": "Korkeat riskipisteet",
+      "platform_budget": "Alustan lähetysbudjetti",
+      "staff_review": "Henkilökunnan tarkistus"
+    },
+    "severities": {
+      "info": "Tiedoksi",
+      "warning": "Varoitus",
+      "urgent": "Kiireellinen"
+    }
+  },
+  "reachApproved": {
+    "subject": "WeldReach on valmis työtilalle {workspace}",
+    "preview": "Pääsysi WeldReachiin hyväksyttiin.",
+    "kicker": "Pääsy hyväksytty",
+    "heading": "WeldReach on valmis",
+    "greeting": "Hei {name},",
+    "greetingNoName": "Hei,",
+    "body": "Hyväksyimme työtilan {workspace} WeldReachin käyttäjäksi. Avaa se lisätäksesi lähettäjätietosi, postilaatikoiden maksutavan ja ensimmäisen verkkotunnuksesi.",
+    "limits": "Alussa voit yhdistää enintään {domains} verkkotunnusta ja {mailboxes} postilaatikkoa sekä lähettää enintään {sends} sähköpostia päivässä. Kysy meiltä, jos tarvitset enemmän.",
+    "open": "Avaa WeldReach",
+    "terms": "Lähetystä koskevat edelleen hyväksymäsi ehdot: vain yritysosoitteet, henkilöllisyytesi ja kieltäytymismahdollisuus jokaisessa sähköpostissa sekä kieltäytymisten pysyvä noudattaminen. WeldSuite voi keskeyttää lähetyksen, jos valituksia tai palautuksia on liikaa."
+  },
+  "reachRejected": {
+    "subject": "WeldReach-käyttöpyyntösi työtilalle {workspace}",
+    "preview": "Emme voineet hyväksyä WeldReach-käyttöpyyntöäsi.",
+    "kicker": "Käyttöpyyntö",
+    "heading": "Emme voineet hyväksyä pyyntöäsi",
+    "greeting": "Hei {name},",
+    "greetingNoName": "Hei,",
+    "body": "Tarkistimme työtilan {workspace} WeldReach-käyttöpyynnön emmekä voineet hyväksyä sitä tällä hetkellä.",
+    "reason": "Syy",
+    "again": "Jos tilanteesi muuttuu, voit pyytää käyttöoikeutta uudelleen sovelluskaupasta. Jos sinulla on kysyttävää, ota yhteyttä WeldSuiten tukeen.",
+    "open": "Avaa sovelluskauppa"
+  },
+  "sign": {
+    "request": {
+      "subject": "{sender} lähetti sinulle allekirjoitettavaksi asiakirjan \"{title}\"",
+      "preview": "Tarkista ja allekirjoita \"{title}\".",
+      "kicker": "{sender} lähetti sinulle allekirjoitettavan asiakirjan",
+      "messageFrom": "Viesti lähettäjältä {sender}",
+      "button": "Tarkista ja allekirjoita",
+      "expires": "Allekirjoita ennen päivää {date}. Sen jälkeen linkki lakkaa toimimasta.",
+      "footer": "Tämän sähköpostin linkki on henkilökohtainen. Älä välitä sitä eteenpäin: kuka tahansa, jolla se on, voi avata ja allekirjoittaa asiakirjan sinuna.",
+      "reminderSubject": "Muistutus: {sender} odottaa allekirjoitustasi asiakirjaan \"{title}\"",
+      "reminderPreview": "Muistutus tarkistaa ja allekirjoittaa \"{title}\".",
+      "reminderKicker": "Muistutus: {sender} odottaa allekirjoitustasi"
+    },
+    "code": {
+      "subject": "Koodisi asiakirjan \"{title}\" avaamiseen: {code}",
+      "preview": "Koodisi on {code}.",
+      "kicker": "Koodisi asiakirjan avaamiseen",
+      "body": "Anna tämä koodi allekirjoitussivulla:",
+      "expires": "Koodi vanhenee {minutes} minuutin kuluttua.",
+      "footer": "Jos et juuri avannut allekirjoituslinkkiä, voit jättää tämän sähköpostin huomiotta."
+    },
+    "completed": {
+      "subject": "\"{title}\" on allekirjoitettu",
+      "preview": "Kaikki ovat allekirjoittaneet asiakirjan \"{title}\".",
+      "kicker": "Kaikki ovat allekirjoittaneet",
+      "attached": "Allekirjoitettu asiakirja on liitteenä yhdessä valmistumistodistuksen kanssa, johon on kirjattu, kuka allekirjoitti ja milloin.",
+      "download": "Lataa allekirjoitettu asiakirja ja sen valmistumistodistus:",
+      "button": "Lataa allekirjoitettu PDF",
+      "open": "Avaa pyyntö",
+      "signers": "Allekirjoittajat",
+      "footer": "Säilytä tämä sähköposti tai PDF allekirjoitetun asiakirjan kopiona."
+    },
+    "declined": {
+      "subject": "{name} kieltäytyi allekirjoittamasta asiakirjaa \"{title}\"",
+      "preview": "{name} kieltäytyi allekirjoittamasta.",
+      "kicker": "{name} kieltäytyi allekirjoittamasta",
+      "reason": "Hänen syynsä",
+      "body": "Pyyntö on suljettu; kukaan muu ei voi allekirjoittaa sitä. Voit lähettää uuden pyynnön, kun asia on selvitetty.",
+      "open": "Avaa pyyntö"
+    },
+    "voided": {
+      "subject": "\"{title}\" peruttiin",
+      "preview": "{sender} perui tämän allekirjoituspyynnön.",
+      "kicker": "{sender} perui tämän allekirjoituspyynnön",
+      "reason": "Hänen syynsä",
+      "body": "Sinun ei enää tarvitse allekirjoittaa sitä, ja allekirjoituslinkki on lakannut toimimasta."
+    },
+    "expired": {
+      "subject": "\"{title}\" vanheni ennen kuin kaikki allekirjoittivat",
+      "preview": "Kaikki eivät allekirjoittaneet asiakirjaa \"{title}\" ajoissa.",
+      "kicker": "Allekirjoituspyyntösi vanheni",
+      "body": "Kaikki eivät allekirjoittaneet ennen määräpäivää, joten pyyntö on suljettu ja sen linkit ovat lakanneet toimimasta. Lähetä uusi pyyntö, jos tarvitset vielä allekirjoitukset.",
+      "unsigned": "Ei allekirjoittanut",
+      "open": "Avaa pyyntö"
+    }
+  },
+  "forms": {
+    "code": {
+      "subject": "Koodisi asiakirjan \"{title}\" avaamiseen: {code}",
+      "preview": "Koodisi on {code}.",
+      "kicker": "Koodisi lomakkeen avaamiseen",
+      "body": "Anna tämä koodi lomakkeella:",
+      "expires": "Koodi vanhenee {minutes} minuutin kuluttua.",
+      "footer": "Jos et pyytänyt tätä koodia, voit jättää tämän sähköpostin huomiotta."
+    },
+    "invite": {
+      "subject": "{sender} kutsui sinut täyttämään lomakkeen \"{title}\"",
+      "preview": "{title}: henkilökohtainen linkkisi on sisällä.",
+      "kicker": "{sender} kutsui sinut täyttämään lomakkeen",
+      "reminderSubject": "Muistutus: \"{title}\"",
+      "reminderPreview": "Et ole vielä täyttänyt lomaketta \"{title}\".",
+      "reminderKicker": "Muistutus lähettäjältä {sender}: et ole vielä vastannut",
+      "messageFrom": "Viesti lähettäjältä {sender}",
+      "button": "Avaa lomake",
+      "closes": "Lomake sulkeutuu {date}.",
+      "footer": "Tämä linkki on henkilökohtainen. Älä välitä sitä eteenpäin."
+    },
+    "receipt": {
+      "subject": "Vastauksesi lomakkeeseen \"{title}\"",
+      "preview": "Kopio lomakkeella \"{title}\" lähettämistäsi tiedoista.",
+      "kicker": "Kiitos vastauksestasi",
+      "body": "Tässä on kopio vastauksistasi.",
+      "reference": "Vastaus #{number}",
+      "footer": "Saat tämän kopion, koska vahvistit tämän osoitteen lomakkeella."
+    },
+    "response": {
+      "subject": "Uusi vastaus lomakkeeseen \"{title}\"",
+      "preview": "Joku vastasi lomakkeeseen \"{title}\".",
+      "kicker": "Uusi vastaus",
+      "kickerFrom": "Uusi vastaus: {respondent}",
+      "linkOnly": "Tällä lomakkeella on yksityisiä kenttiä, joten vastauksia ei ole tässä sähköpostissa. Avaa vastaus lukeaksesi ne.",
+      "button": "Avaa vastaus",
+      "footer": "Saat tämän, koska seuraat tätä lomaketta. Muuta tätä lomakkeen ilmoitusasetuksista."
+    },
+    "digest": {
+      "subject": "{count} uutta vastausta lomakkeeseen \"{title}\"",
+      "preview": "{count} uutta vastausta lomakkeeseen \"{title}\" edellisen yhteenvedon jälkeen.",
+      "kicker": "Päivittäinen yhteenveto",
+      "intro": "{count} uutta vastausta saapui edellisen yhteenvedon jälkeen.",
+      "latest": "Uusimmat vastaukset",
+      "anonymous": "Nimetön",
+      "more": "Ja {count} muuta.",
+      "button": "Näytä kaikki vastaukset",
+      "footer": "Saat tämän päivittäisen yhteenvedon työtilasta {workspace}, koska seuraat tätä lomaketta."
+    },
+    "quota": {
+      "subjectNear": "Työtila {workspace} on käyttänyt 80 % kuukausittaisista lomakevastauksistaan",
+      "subjectFull": "Työtila {workspace} on saavuttanut kuukausittaisen lomakevastausrajansa",
+      "previewNear": "{used} / {limit} vastausta käytetty tässä kuussa.",
+      "previewFull": "Kaikki tämän kuun {limit} vastausta on käytetty ({used}).",
+      "kicker": "WeldFormsin käyttö",
+      "headingNear": "Olet käyttänyt {percent} % kuukausittaisista vastauksistasi",
+      "headingFull": "Olet käyttänyt kaikki kuukausittaiset vastauksesi",
+      "usage": "{used} / {limit} valmista vastausta tässä kuussa.",
+      "bodyNear": "Lomakkeet ottavat vastauksia vastaan, kunnes raja täyttyy.",
+      "bodyFull": "Lomakkeesi näyttävät uusille kävijöille tekstin \"ei ota tällä hetkellä vastauksia vastaan\". Lomaketta jo täyttävät voivat yhä lähettää sen.",
+      "resets": "Laskenta alkaa uudelleen {date}.",
+      "button": "Näytä tilaukset",
+      "footer": "Saat tämän, koska olet työtilan ylläpitäjä."
+    }
+  },
+  "panel": {
+    "usage": {
+      "subjectNear": "Työtila {workspace} on käyttänyt 80 % WeldPanel-kiintiöstään",
+      "subjectFull": "Työtila {workspace} on käyttänyt tämän kuun WeldPanel-kiintiönsä",
+      "subjectReplayBlocked": "WeldPanel lopetti istuntojen tallennuksen työtilalle {workspace}",
+      "subjectEventsBlocked": "WeldPanel hylkää tapahtumia työtilalle {workspace}",
+      "previewNear": "{events} tapahtumaa ja {recordings} tallennetta käytetty tässä kuussa.",
+      "previewFull": "Tämän kuun kiintiö on käytetty: {events} tapahtumaa ja {recordings} tallennetta.",
+      "previewBlocked": "Krediittisaldosi ei riitä enempään WeldPanel-käyttöön.",
+      "kicker": "WeldPanelin käyttö",
+      "headingNear": "Olet käyttänyt 80 % kuukausikiintiöstäsi",
+      "headingFull": "Olet käyttänyt kuukausikiintiösi",
+      "headingReplayBlocked": "Uudet tallenteet ovat pysähtyneet",
+      "headingEventsBlocked": "Uusia tapahtumia hylätään",
+      "bodyNear": "Kiintiön ylittävä käyttö veloitetaan krediittisaldostasi erissä, joten seuranta jatkuu.",
+      "bodyFull": "Kiintiön ylittävä käyttö veloitetaan nyt krediittisaldostasi erissä, joten seuranta jatkuu.",
+      "bodyReplayBlocked": "Krediittisaldosi ei riitä seuraavaan käyttöerään, joten uusia tallenteita ei tehdä. Tapahtumat lasketaan yhä. Lisää krediittejä tai päivitä tilauksesi jatkaaksesi.",
+      "bodyEventsBlocked": "Krediittisaldosi ei riitä seuraavaan käyttöerään ja tapahtumat ylittävät kiintiön yli 10 %:lla, joten uudet tapahtumat ja tallenteet hylätään seuraavaan kuukauteen, täydennykseen tai tilauksen päivitykseen asti. Hylättyjä tapahtumia ei voi palauttaa.",
+      "events": "Tapahtumat",
+      "recordings": "Tallenteet",
+      "amount": "{used} / {allowance}",
+      "resets": "Laskenta alkaa uudelleen {date}.",
+      "button": "Näytä käyttö",
+      "footer": "Saat tämän, koska olet työtilan omistaja."
+    },
+    "alert": {
+      "subjectFired": "Hälytys: {alert}",
+      "subjectResolved": "Ratkaistu: {alert}",
+      "subjectTest": "Testi: {alert}",
+      "kicker": "WeldPanel-hälytys · {project}",
+      "headingFired": "{alert} on lauennut",
+      "headingResolved": "{alert} on taas normaali",
+      "headingTest": "Testiviesti hälytykselle {alert}",
+      "bodyFired": "{metric} oli {value} jaksolla {period}: {condition}.",
+      "bodyResolved": "{metric} oli {value} jaksolla {period}, ei enää {condition}.",
+      "bodyTest": "Tämä on testi. Kun hälytys laukeaa, sen viesti saapuu tänne tämän kaltaisena.",
+      "conditionAbove": "yli {value}",
+      "conditionBelow": "alle {value}",
+      "conditionIncrease": "nousi {percent} % tai enemmän edelliseen jaksoon verrattuna",
+      "conditionDecrease": "laski {percent} % tai enemmän edelliseen jaksoon verrattuna",
+      "conditionAny": "muuttui {percent} % tai enemmän edelliseen jaksoon verrattuna",
+      "conditionAnomaly": "odotetun vaihteluvälin ulkopuolella",
+      "sensitivity": {
+        "low": "matala herkkyys",
+        "medium": "keskitason herkkyys",
+        "high": "korkea herkkyys"
+      },
+      "intervals": {
+        "hourly": "Joka tunti",
+        "daily": "Päivittäin",
+        "weekly": "Viikoittain"
+      },
+      "metric": "Mittari",
+      "value": "Arvo",
+      "limit": "Raja",
+      "period": "Jakso",
+      "condition": "Ehto",
+      "checked": "Tarkistettu",
+      "noData": "ei tietoja",
+      "weekOf": "viikko {date}",
+      "preview": "{metric}: {value}",
+      "button": "Avaa hälytys",
+      "footer": "Saat tämän, koska olet tämän WeldPanel-hälytyksen vastaanottaja."
+    },
+    "reportDigest": {
+      "subject": "{name}: {target}",
+      "kicker": "WeldPanelin ajastettu raportti · {project}",
+      "introReport": "Tämän raportin uusimmat luvut.",
+      "introDashboard": "Tämän kojelaudan uusimmat luvut.",
+      "preview": "Uusimmat luvut: {target}.",
+      "previous": "edellinen jakso {value}",
+      "noChange": "ei muutosta",
+      "newValue": "uusi",
+      "noData": "Ei tietoja tältä jaksolta.",
+      "more": "{count} muuta raporttia kojelaudalla.",
+      "failed": "Tätä raporttia ei voitu ajaa.",
+      "openToSee": "Avaa raportti WeldPanelissa nähdäksesi sen.",
+      "labels": {
+        "visitors": "Kävijät",
+        "visits": "Käynnit",
+        "pageviews": "Sivunäytöt",
+        "bounceRate": "Poistumisprosentti",
+        "conversion": "Konversio",
+        "retained": "Säilyneet yhden jakson jälkeen",
+        "cohortSize": "Henkilöt ensimmäisellä jaksolla",
+        "topPages": "Suosituimmat sivut",
+        "steps": "Vaiheet",
+        "breakdown": "Suosituimmat arvot",
+        "periods": "Säilyvyys jaksoittain",
+        "period": "Jakso {n}"
+      },
+      "button": "Avaa WeldPanelissa",
+      "footer": "Saat tämän, koska olet ajastetun raportin {name} vastaanottaja."
+    },
+    "exportFailing": {
+      "subject": "WeldPanel-vienti {name} epäonnistuu",
+      "kicker": "WeldPanel-vienti · {project}",
+      "heading": "Vienti {name} epäonnistuu",
+      "body": "Viimeiset {count} yritystä kirjoittaa kohteeseen {bucket} epäonnistuivat. WeldPanel yrittää edelleen; mitään ei ohiteta, joten vienti ottaa takamatkan kiinni, kun kohde hyväksyy taas tiedostoja.",
+      "error": "Viimeisin virhe",
+      "button": "Avaa viennit",
+      "footer": "Saat tämän, koska määritit tämän viennin."
+    }
+  },
+  "commerce": {
+    "buyerInvitation": {
+      "subject": "{company} antoi sinulle oikeuden tilata kohteessa {shop}",
+      "preview": "{company} antoi sinulle oikeuden tilata kohteessa {shop}.",
+      "kicker": "{inviter} antoi sinulle käyttöoikeuden",
+      "kickerNoInviter": "Sait käyttöoikeuden",
+      "body": "{company} on antanut sinulle oikeuden tilata sen puolesta kohteessa {shop} roolilla {role}.",
+      "roles": {
+        "buyer": "ostaja",
+        "approver": "hyväksyjä",
+        "admin": "ylläpitäjä"
+      },
+      "signIn": "Kirjaudut sisään sähköpostiosoitteellasi. Lähetämme sinulle koodin joka kerta, joten et tarvitse salasanaa.",
+      "open": "Avaa kauppa",
+      "footer": "Tämä viesti lähetettiin kaupan {shop} puolesta. Jos et odottanut sitä, voit jättää tämän sähköpostin huomiotta."
+    },
+    "orderConfirmation": {
+      "subject": "Tilauksesi {order} kaupassa {shop}",
+      "preview": "Saimme tilauksesi {order}.",
+      "kicker": "Tilausvahvistus",
+      "heading": "Tilaus {order}",
+      "body": "Saimme tilauksesi kaupassa {shop}. Tämän tilasit.",
+      "awaitingApproval": "Tämä tilaus odottaa yrityksesi kollegan hyväksyntää. Käsittelemme sen, kun se on hyväksytty.",
+      "onInvoice": "Saat tästä tilauksesta laskun.",
+      "line": "{quantity} × {name}",
+      "amount": "{currency} {amount}",
+      "subtotal": "Välisumma",
+      "shipping": "Toimitus",
+      "tax": "Vero",
+      "total": "Yhteensä",
+      "view": "Näytä tilauksesi",
+      "footer": "Tämä viesti lähetettiin kaupan {shop} puolesta."
+    },
+    "approvalRequested": {
+      "subject": "Tilaus {order} tarvitsee hyväksyntäsi",
+      "preview": "{requester} teki tilauksen {order}, summa {currency} {total}.",
+      "kicker": "Hyväksyntä tarvitaan",
+      "heading": "Tilaus {order}",
+      "body": "{requester} teki tilauksen {order} kaupassa {shop}, summa {currency} {total}. Se tarvitsee hyväksyntäsi.",
+      "bodyCompany": "{requester} yrityksestä {company} teki tilauksen {order} kaupassa {shop}, summa {currency} {total}. Se tarvitsee hyväksyntäsi.",
+      "reasons": {
+        "buyer_limit": "Loppusumma ylittää tämän ostajan tilausrajan.",
+        "company_threshold": "Loppusumma ylittää yrityksesi hyväksyntärajan."
+      },
+      "open": "Tarkista tilaus",
+      "footer": "Saat tämän, koska voit hyväksyä tilauksia kaupassa {shop}."
+    },
+    "approvalDecided": {
+      "subjectApproved": "Tilaus {order} hyväksyttiin",
+      "subjectRejected": "Tilaus {order} hylättiin",
+      "previewApproved": "Tilauksesi {order}, summa {currency} {total}, hyväksyttiin.",
+      "previewRejected": "Tilauksesi {order}, summa {currency} {total}, hylättiin.",
+      "kickerApproved": "Tilaus hyväksytty",
+      "kickerRejected": "Tilaus hylätty",
+      "heading": "Tilaus {order}",
+      "bodyApproved": "Tilauksesi {order} kaupassa {shop}, summa {currency} {total}, hyväksyttiin.",
+      "bodyRejected": "Tilauksesi {order} kaupassa {shop}, summa {currency} {total}, hylättiin. Sitä ei käsitellä.",
+      "decidedBy": "Päättänyt {name}.",
+      "comment": "Kommentti",
+      "pay": "Maksa nyt",
+      "footer": "Tämä viesti lähetettiin kaupan {shop} puolesta."
+    }
+  },
+  "partner": {
+    "dunning": {
+      "pastDue": {
+        "subject": "Maksu myöhässä: WeldSuite-koontilasku kaudelta {period}",
+        "preview": "WeldSuite-koontilaskusi kaudelta {period} on erääntynyt.",
+        "kicker": "Maksu myöhässä",
+        "body": "WeldSuite-koontilaskusi kaudelta {period} ({amount}) erääntyi {dueDate}. Jos sitä ei makseta, hallinnoimasi työtilat muuttuvat vain luku -tilaan {readOnlyDate}."
+      },
+      "finalWarning": {
+        "subject": "Viimeinen varoitus: työtilasi muuttuvat vain luku -tilaan {readOnlyDate}",
+        "preview": "Maksa kauden {period} koontilasku ennen {readOnlyDate}.",
+        "kicker": "Viimeinen varoitus",
+        "body": "WeldSuite-koontilaskusi kaudelta {period} ({amount}) on yhä maksamatta. {readOnlyDate} alkaen kaikki hallinnoimasi työtilat ovat vain luku -tilassa: jäsenet voivat edelleen kirjautua sisään sekä tarkastella ja viedä tietojaan, mutta eivät voi muuttaa mitään."
+      },
+      "suspended": {
+        "subject": "Työtilasi ovat vain luku -tilassa: WeldSuite-koontilasku kaudelta {period} on maksamatta",
+        "preview": "Hallinnoimasi työtilat ovat vain luku -tilassa, kunnes koontilasku on maksettu.",
+        "kicker": "Työtilat vain luku -tilassa",
+        "body": "WeldSuite-koontilaskusi kaudelta {period} ({amount}) on {days} päivää myöhässä, joten kaikki hallinnoimasi työtilat ovat nyt vain luku -tilassa. Jäsenet voivat edelleen kirjautua sisään sekä tarkastella ja viedä tietojaan. Mitään ei poisteta, ja koontilaskun maksaminen poistaa rajoituksen automaattisesti."
+      },
+      "statement": "Tiliote",
+      "amount": "Summa",
+      "dueDate": "Eräpäivä",
+      "overdue": "Erääntynyt",
+      "overdueDays": "{days} päivää",
+      "readOnlyDate": "Vain luku -tila alkaen",
+      "payInvoice": "Maksa lasku",
+      "openPortal": "Avaa kumppaniportaali",
+      "alreadyPaid": "Jos olet jo maksanut, toimenpiteitä ei tarvita: tila päivittyy, kun maksu saapuu."
+    },
+    "invitation": {
+      "subject": "Sinut on kutsuttu kumppanin {partner} kumppaniportaaliin",
+      "preview": "Hallinnoi kumppanin {partner} työtiloja ja lisenssejä WeldSuite-palvelussa.",
+      "kicker": "Kutsu kumppaniportaaliin",
+      "body": "Sinut on lisätty WeldSuite-kumppaniportaalissa kumppanin {partner} käyttäjäksi roolilla {role}. Kirjaudu sisään tällä sähköpostiosoitteella hallinnoidaksesi työtiloja, lisenssejä ja koontilaskuja.",
+      "open": "Avaa kumppaniportaali",
+      "footer": "Tämä kutsu lähetettiin osoitteeseen {email}.",
+      "roles": {
+        "owner": "Omistaja",
+        "admin": "Ylläpitäjä",
+        "billing": "Laskutus",
+        "viewer": "Katselija"
+      }
+    }
+  }
+}

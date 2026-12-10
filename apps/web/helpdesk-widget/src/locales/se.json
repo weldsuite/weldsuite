@@ -1,0 +1,125 @@
+{
+  "rating": {
+    "prompt": "Mo mii lihkostuvaimet?",
+    "hint": "Árvvoštala dán ságastallama",
+    "star": "{rating}/5",
+    "labels": [
+      "Hui heittot",
+      "Heittot",
+      "OK",
+      "Buorre",
+      "Hui buorre"
+    ],
+    "commentPlaceholder": "Muital eambbo (eaktodáhtolaš)",
+    "submit": "Sádde",
+    "thanks": "Giitu máhcahusas!",
+    "failed": "Eat sáhttán sáddet du árvvoštallama. Geahččal fas.",
+    "rated": "Don árvvoštallet dán ságastallama {rating}/5"
+  },
+  "away": {
+    "title": "Mii eat leat dál olámuttus",
+    "message": "Guođe dieđu, de mii vástidit dutnje e-poasttain.",
+    "backAt": "Fas olámuttus dii. {time}",
+    "backOn": "Fas olámuttus {day} dii. {time}",
+    "emailTitle": "Guođe e-poastačujuhusa vai mii sáhttit vástidit",
+    "emailHint": "Mii eat leat dál olámuttus, danin vástidit e-poasttain."
+  },
+  "replyTime": {
+    "few_minutes": "Vástida dábálaččat moatti minuhtas",
+    "hour": "Vástida dábálaččat diimmu siste",
+    "few_hours": "Vástida dábálaččat moatti diimmus",
+    "day": "Vástida dábálaččat beaivvi siste"
+  },
+  "signIn": {
+    "title": "Čále sisa ságastallan dihtii minguin",
+    "message": "Čále sisa neahttabáikái {site} ságastallan dihtii minguin.",
+    "messageNoSite": "Čále sisa dán neahttabáikái ságastallan dihtii minguin.",
+    "hint": "Go leat čállán sisa, de du ságastallamat čájehuvvojit dáppe."
+  },
+  "selfService": {
+    "suggestionsTitle": "Dát artihkkalat sáhttet veahkehit",
+    "openArticle": "Raba artihkkala",
+    "showExcerpt": "Čájet čoahkkáigeasu",
+    "hideExcerpt": "Čiega čoahkkáigeasu",
+    "dismiss": "Guođe"
+  },
+  "thread": {
+    "you": "Don",
+    "justNow": "Dál dalán"
+  },
+  "common": {
+    "close": "Gidde",
+    "back": "Ruovttoluotta",
+    "support": "Doarjja",
+    "conversation": "Ságastallan"
+  },
+  "launcher": {
+    "open": "Raba veahkkeláse",
+    "close": "Gidde veahkkeláse",
+    "logoAlt": "Veahkki"
+  },
+  "nav": {
+    "home": "Ruoktu",
+    "messages": "Reivvežat"
+  },
+  "home": {
+    "greeting": "Bures {name} 👋",
+    "greetingNoName": "Bures 👋",
+    "recentMessage": "Ođđaseamos dieđáhus",
+    "sendMessage": "Sádde midjiide reivve"
+  },
+  "messages": {
+    "title": "Reivvežat",
+    "empty": "Ii dieđáhusaid",
+    "emptyHint": "Joavkku dieđut čájehuvvojit dáppe",
+    "closed": "Giddejuvvon"
+  },
+  "conversation": {
+    "notSent": "Ii sáddejuvvon · Deaddil geahččalit fas",
+    "sending": "Sáddejuvvo…",
+    "closedEvent": "Sártnu lea giddejuvvon",
+    "reopenedEvent": "Sártnu lea rahpasan ođđasit",
+    "assignedEvent": "Joavkolahttu searvvai ságastallamii",
+    "replySoon": "Joavku vástida nu jođánit go sáhttá",
+    "typing": "{name} čálla…",
+    "typingLabel": "Čállimin",
+    "closedNotice": "Dát ságastallan lea giddejuvvon. Sádde dieđu rahpan dihtii dan ođđasit.",
+    "askPlaceholder": "Jeara juoidá…",
+    "replyPlaceholder": "Čále vástádusa…",
+    "messageLabel": "Dieđáhus",
+    "attach": "Lákte fiilla",
+    "send": "Sádde",
+    "removeFile": "Váldde eret {name}"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "Sáhtát laktit eanemusat {count} fiilla",
+      "two": "Sáhtát laktit eanemusat {count} fiilla",
+      "other": "Sáhtát laktit eanemusat {count} fiilla"
+    },
+    "unsupportedType": "Dát fiilašládja ii dorjojuvvo",
+    "tooLarge": "Fiila lea menddo stuoris (eanemusat {size} MB)",
+    "uploadFailed": "Sádden ii lihkostuvvan"
+  },
+  "email": {
+    "notifiedAt": "Oaččut dieđáhusa čujuhussii {email}",
+    "title": "Oačču dieđáhusa e-poasttain",
+    "hint": "Mii sáddet dutnje e-poasta go vástidit, jus leat vuolgán.",
+    "placeholder": "don@example.com",
+    "save": "Vurke",
+    "invalid": "Čále gustovaš e-poastačujuhusa."
+  },
+  "time": {
+    "now": "dál",
+    "minutes": "{count} min",
+    "hours": "{count} t",
+    "days": "{count} b"
+  },
+  "poweredBy": "Bálvalusa fállá",
+  "errors": {
+    "title": "Juoga manai boastut",
+    "body": "Widgetis dáhpáhuvai meattáhus.",
+    "retry": "Geahččal fas",
+    "loadFailed": "Ságastallama ii sáhttán viežžat. Geahččal fas maŋŋelis."
+  }
+}

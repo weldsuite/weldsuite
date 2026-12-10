@@ -80781,7 +80781,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "C corporation"
+            "value": "C-корпорација"
           }
         },
         "mt": {
@@ -82496,7 +82496,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "S corporation"
+            "value": "S-корпорација"
           }
         },
         "mt": {
@@ -86171,7 +86171,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "C corporation"
+            "value": "C-корпорација"
           }
         },
         "mt": {
@@ -87886,7 +87886,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "S corporation"
+            "value": "S-корпорација"
           }
         },
         "mt": {
@@ -98827,7 +98827,7 @@
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "e.g. Shell, Amazon"
+            "value": "για παράδειγμα Shell, Amazon"
           }
         },
         "es": {

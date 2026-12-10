@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "defaultTitle": "Form",
+    "landingTitle": "WeldForms",
+    "landingDescription": "WeldForms ile hazırlanmış formlar ve anketler."
+  },
+  "landing": {
+    "title": "WeldForms",
+    "body": "Bir forma yanıt vermek için formun bağlantısını açın."
+  },
+  "notFound": {
+    "title": "Form bulunamadı",
+    "body": "Bu bağlantı bir forma yönlendirmiyor. Adresi kontrol edin veya bağlantıyı gönderen kişiye sorun."
+  },
+  "states": {
+    "closed": {
+      "title": "Bu form kapalı",
+      "body": "Şu anda yanıt kabul etmiyor."
+    },
+    "not_open_yet": {
+      "title": "Bu form henüz açılmadı",
+      "body": "Daha sonra yanıt kabul etmeye başlayacak. O zaman tekrar deneyin."
+    },
+    "past_close_date": {
+      "title": "Bu formun süresi doldu",
+      "body": "Kapanış tarihi geçti, bu yüzden artık yanıt kabul etmiyor."
+    },
+    "limit_reached": {
+      "title": "Bu form dolu",
+      "body": "Maksimum yanıt sayısına ulaştı."
+    },
+    "over_quota": {
+      "title": "Bu form şu anda yanıt kabul edemiyor",
+      "body": "Lütfen size bağlantıyı gönderen kişiyle iletişime geçin."
+    },
+    "suspended": {
+      "title": "Bu form kullanılamıyor",
+      "body": "Bir bildirimin ardından çevrimdışı alındı."
+    },
+    "held": {
+      "title": "Bu form henüz kullanılamıyor",
+      "body": "İnceleniyor; geçerse yeniden yayında olacak."
+    },
+    "unpublished": {
+      "title": "Bu form kullanılamıyor",
+      "body": "Henüz yayımlanmadı."
+    }
+  },
+  "members": {
+    "title": "Yalnızca çalışma alanı üyeleri yanıt verebilir",
+    "body": "Bu formu açmak için WeldSuite'e giriş yapın.",
+    "button": "WeldSuite'te aç"
+  },
+  "completed": {
+    "title": "Zaten yanıt verdiniz",
+    "body": "Bu form kişi başına bir yanıt kabul eder. Yanıtınız için teşekkürler."
+  },
+  "invitation": {
+    "revokedTitle": "Bu davet artık geçerli değil",
+    "revokedBody": "Daveti gönderen kişi geri çekti. Ondan yeni bir bağlantı isteyin.",
+    "invalidTitle": "Bu davet bağlantısı çalışmıyor",
+    "invalidBody": "Bağlantının tamamını kopyaladığınızdan emin olun veya daveti gönderen kişiye sorun."
+  },
+  "loading": "Form açılıyor",
+  "error": {
+    "title": "Bir şeyler ters gitti",
+    "body": "Form açılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+    "retry": "Tekrar dene"
+  },
+  "submit": {
+    "rejected": "Yanıtlarınız kabul edilmedi. Birkaç saniye bekleyip tekrar gönderin.",
+    "rateLimited": "Şu anda çok fazla yanıt gönderiliyor. Bir dakika bekleyip tekrar deneyin.",
+    "alreadySubmitted": "Bu yanıtlar zaten gönderildi.",
+    "failed": "Yanıtlarınız gönderilemedi. Lütfen tekrar deneyin."
+  },
+  "verify": {
+    "emailTitle": "E-posta adresinizi doğrulayın",
+    "emailBody": "Bu form doğrulanmış bir e-posta adresi istiyor. Size 6 haneli bir kod göndereceğiz.",
+    "emailLabel": "E-posta adresi",
+    "emailPlaceholder": "name@example.com",
+    "sendCode": "Kod gönder",
+    "sending": "Gönderiliyor",
+    "codeTitle": "Kodunuzu girin",
+    "codeBody": "{email} adresine 6 haneli bir kod gönderdik. 10 dakika geçerlidir.",
+    "codeLabel": "6 haneli kod",
+    "verify": "Devam et",
+    "verifying": "Çek hesabı",
+    "wrongCode": "Kod doğru değil. {attemptsLeft} deneme hakkınız kaldı.",
+    "locked": "Çok fazla yanlış kod girildi. 15 dakika sonra tekrar deneyin.",
+    "rateLimited": "Çok fazla istek. Bir süre bekleyip tekrar deneyin.",
+    "resend": "Yeni kod gönder",
+    "changeEmail": "Başka bir adres kullan",
+    "sent": "Yeni kodunuz yolda.",
+    "botFailed": "İnsan olduğunuzu doğrulama kontrolü başarısız oldu. Sayfayı yenileyip tekrar deneyin.",
+    "generic": "İşe yaramadı. Lütfen tekrar deneyin."
+  },
+  "botCheck": {
+    "checking": "İnsan olduğunuz doğrulanıyor",
+    "unavailable": "İnsan olduğunuzu doğrulama kontrolü yüklenemedi. Bu sayfa için içerik engelleyicilerini kapatıp sayfayı yenileyin."
+  },
+  "footer": {
+    "badge": "WeldForms ile hazırlandı",
+    "passwords": "WeldForms üzerinden hiçbir zaman şifre göndermeyin.",
+    "report": "Kötüye kullanımı bildir"
+  },
+  "report": {
+    "title": "Bu formu bildir",
+    "body": "Neyin yanlış olduğunu bize bildirin. Ekibimiz her bildirimi inceler.",
+    "reasonLabel": "Sorun nedir?",
+    "reasons": {
+      "phishing": "Şifre istiyor veya bilgileri çalmaya çalışıyor",
+      "spam": "Spam",
+      "illegal": "Yasa dışı veya zararlı",
+      "other": "Başka bir şey"
+    },
+    "detailsLabel": "Ayrıntılar (isteğe bağlı)",
+    "detailsPlaceholder": "Ne gördünüz?",
+    "emailLabel": "E-posta adresiniz (isteğe bağlı)",
+    "emailPlaceholder": "Takip edebilmemiz için",
+    "cancel": "İptal",
+    "submit": "Bildirimi gönder",
+    "submitting": "Gönderiliyor",
+    "thanksTitle": "Teşekkür ederiz",
+    "thanksBody": "Bildiriminizi aldık.",
+    "failed": "Bildirim gönderilemedi. Lütfen tekrar deneyin.",
+    "close": "Kapat"
+  },
+  "renderer": {
+    "next": "İleri",
+    "ok": "Tamam",
+    "submit": "Gönder",
+    "back": "Geri",
+    "start": "Başla",
+    "shiftEnterHint": "Satır sonu için Shift + Enter",
+    "typeAnswer": "Yanıtınızı buraya yazın...",
+    "other": "Diğer",
+    "otherPlaceholder": "Yanıtınızı yazın",
+    "chooseUpTo": "En fazla {max} seçin",
+    "chooseAtLeast": "En az {min} seçin",
+    "chooseBetween": "{min} ile {max} arasında seçin",
+    "chooseAny": "İstediğiniz kadar seçin",
+    "yes": "Evet",
+    "no": "Hayır",
+    "accept": "Kabul ediyorum",
+    "decline": "Kabul etmiyorum",
+    "select": "Bir seçenek seçin",
+    "search": "Ara",
+    "noResults": "Sonuç yok",
+    "dropFiles": "Dosyaları buraya bırakın",
+    "browse": "Dosya seç",
+    "removeFile": "{name} grafiğini kaldır",
+    "uploading": "Yükleniyor",
+    "uploadFailed": "Yükleme başarısız. Tekrar deneyin.",
+    "fileTooLarge": "Bu dosya {max} MB'tan büyük.",
+    "fileTypeNotAllowed": "Bu dosya türüne izin verilmiyor.",
+    "signatureHint": "Kutuya imzanızı atın",
+    "signatureClear": "Temizle",
+    "signatureSaving": "İmzanız kaydediliyor",
+    "signatureSaved": "İmza kaydedildi",
+    "rankingHint": "Seçenekleri sürükleyin veya oklarla sıralayın",
+    "rankingKeep": "Bu sıralamayı koru",
+    "moveUp": "{item} öğesini yukarı taşı",
+    "moveDown": "{item} öğesini aşağı taşı",
+    "ratingOption": "{max} üzerinden {value}",
+    "progressLabel": "İlerleme",
+    "progressPercent": "%{percent} tamamlandı",
+    "progressProportion": "{total} içinden {current}",
+    "pageOf": "Sayfa {current} / {total}",
+    "day": "Gün",
+    "month": "Ay",
+    "year": "Yıl",
+    "firstName": "Ad",
+    "lastName": "Soyad",
+    "email": "E-posta",
+    "phone": "Telefon",
+    "company": "Şirket",
+    "line1": "Adres",
+    "line2": "Adres satırı 2",
+    "city": "Şehir",
+    "state": "Eyalet veya il",
+    "postalCode": "Posta kodu",
+    "country": "Ülke",
+    "required": "zorunlu",
+    "optional": "isteğe bağlı",
+    "submitting": "Gönderiliyor",
+    "submitFailed": "Yanıtlarınız gönderilemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+    "fixErrors": "Bazı yanıtlar dikkatinizi gerektiriyor.",
+    "yourScore": "Puanınız: {score}",
+    "quizHeading": "Yanıtlarınız",
+    "quizCorrect": "Doğru",
+    "quizIncorrect": "Yanlış",
+    "yourAnswer": "Yanıtınız",
+    "correctAnswer": "Doğru yanıt",
+    "noAnswer": "Yanıt yok",
+    "redirecting": "Yönlendiriliyorsunuz...",
+    "previewRedirect": "Yanıt verenler {url} adresine yönlendirilir",
+    "video": "Video",
+    "errors": {
+      "required": "Bu soruyu yanıtlamanız gerekiyor",
+      "invalid": "Bu yanıt geçerli değil",
+      "invalid_email": "Geçerli bir e-posta adresi girin",
+      "invalid_url": "Geçerli bir web adresi girin",
+      "invalid_phone": "Geçerli bir telefon numarası girin",
+      "invalid_date": "Geçerli bir tarih girin",
+      "date_too_early": "Tarih {min} tarihinden önce olamaz",
+      "date_too_late": "Tarih {max} tarihinden sonra olamaz",
+      "too_long": "En fazla {max} karakter kullanın",
+      "too_small": "Sayı en az {min} olmalıdır",
+      "too_large": "Sayı en fazla {max} olmalıdır",
+      "not_integer": "Tam sayı kullanın",
+      "too_many_decimals": "En fazla {decimals} ondalık basamak kullanın",
+      "invalid_choice": "Seçeneklerden birini seçin",
+      "too_few_choices": "En az {min} seçin",
+      "too_many_choices": "En fazla {max} seçin",
+      "must_accept": "Devam etmek için kabul etmeniz gerekir",
+      "too_many_files": "En fazla {max} dosya ekleyebilirsiniz"
+    }
+  }
+}

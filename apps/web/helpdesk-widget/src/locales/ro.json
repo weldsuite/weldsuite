@@ -1,0 +1,125 @@
+{
+  "rating": {
+    "prompt": "Cum ne-am descurcat?",
+    "hint": "Evaluați această conversație",
+    "star": "{rating} din 5",
+    "labels": [
+      "Groaznic",
+      "Slab",
+      "OK",
+      "Bună",
+      "Extraordinar"
+    ],
+    "commentPlaceholder": "Spuneți-ne mai multe (opțional)",
+    "submit": "Trimiteți",
+    "thanks": "Vă mulțumim pentru feedback!",
+    "failed": "Nu am putut trimite evaluarea. Vă rugăm să încercați din nou.",
+    "rated": "Ați evaluat această conversație cu {rating}/5"
+  },
+  "away": {
+    "title": "Momentan nu suntem disponibili",
+    "message": "Lăsați un mesaj și vă vom răspunde prin e-mail.",
+    "backAt": "Revenim la {time}",
+    "backOn": "Revenim {day} la {time}",
+    "emailTitle": "Lăsați adresa de e-mail ca să vă putem răspunde",
+    "emailHint": "Momentan nu suntem disponibili, așa că vă vom răspunde prin e-mail."
+  },
+  "replyTime": {
+    "few_minutes": "De obicei răspunde în câteva minute",
+    "hour": "De obicei răspunde în decurs de o oră",
+    "few_hours": "De obicei răspunde în câteva ore",
+    "day": "De obicei răspunde în decurs de o zi"
+  },
+  "signIn": {
+    "title": "Conectați-vă pentru a discuta cu noi",
+    "message": "Conectați-vă pe {site} pentru a discuta cu noi.",
+    "messageNoSite": "Conectați-vă pe acest site pentru a discuta cu noi.",
+    "hint": "După ce vă conectați, conversațiile dumneavoastră vor apărea aici."
+  },
+  "selfService": {
+    "suggestionsTitle": "Aceste articole vă pot ajuta",
+    "openArticle": "Deschideți articolul",
+    "showExcerpt": "Afișați rezumatul",
+    "hideExcerpt": "Ascundeți rezumatul",
+    "dismiss": "Închideți"
+  },
+  "thread": {
+    "you": "Dumneavoastră",
+    "justNow": "Chiar acum"
+  },
+  "common": {
+    "close": "Închideți",
+    "back": "Înapoi",
+    "support": "Asistență",
+    "conversation": "Conversație"
+  },
+  "launcher": {
+    "open": "Deschideți widgetul de asistență",
+    "close": "Închideți widgetul de asistență",
+    "logoAlt": "Ajutor"
+  },
+  "nav": {
+    "home": "Acasă",
+    "messages": "Mesaje"
+  },
+  "home": {
+    "greeting": "Bună, {name} 👋",
+    "greetingNoName": "Bună ziua 👋",
+    "recentMessage": "Mesaj recent",
+    "sendMessage": "Trimiteți-ne un mesaj"
+  },
+  "messages": {
+    "title": "Mesaje",
+    "empty": "Niciun mesaj",
+    "emptyHint": "Mesajele de la echipă vor fi afișate aici",
+    "closed": "Închise"
+  },
+  "conversation": {
+    "notSent": "Netrimis · Atingeți pentru a reîncerca",
+    "sending": "Se trimite…",
+    "closedEvent": "Conversație închisă",
+    "reopenedEvent": "Conversație redeschisă",
+    "assignedEvent": "Un membru al echipei s-a alăturat conversației",
+    "replySoon": "Echipa va răspunde cât mai curând posibil",
+    "typing": "{name} scrie…",
+    "typingLabel": "Scrie",
+    "closedNotice": "Această conversație a fost închisă. Trimiteți un mesaj pentru a o redeschide.",
+    "askPlaceholder": "Puneți o întrebare…",
+    "replyPlaceholder": "Scrieți un răspuns…",
+    "messageLabel": "Mesaj",
+    "attach": "Atașați un fișier",
+    "send": "Trimiteți",
+    "removeFile": "Eliminați {name}"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "Puteți atașa cel mult {count} fișier",
+      "few": "Puteți atașa cel mult {count} fișiere",
+      "other": "Puteți atașa cel mult {count} de fișiere"
+    },
+    "unsupportedType": "Acest tip de fișier nu este acceptat",
+    "tooLarge": "Fișierul este prea mare (max. {size} MB)",
+    "uploadFailed": "Încărcarea a eșuat"
+  },
+  "email": {
+    "notifiedAt": "Veți primi o notificare la {email}",
+    "title": "Primiți notificări prin e-mail",
+    "hint": "Vă vom trimite un e-mail când răspundem, în cazul în care ați plecat.",
+    "placeholder": "dumneavoastra@exemplu.com",
+    "save": "Salvați",
+    "invalid": "Vă rugăm să introduceți o adresă de e-mail validă."
+  },
+  "time": {
+    "now": "acum",
+    "minutes": "{count} min",
+    "hours": "{count} h",
+    "days": "{count} z."
+  },
+  "poweredBy": "Oferit de",
+  "errors": {
+    "title": "A apărut o eroare",
+    "body": "Widgetul a întâmpinat o eroare.",
+    "retry": "Încercați din nou",
+    "loadFailed": "Chatul nu a putut fi încărcat. Încercați din nou mai târziu."
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "defaultTitle": "Formular",
+    "landingTitle": "WeldForms",
+    "landingDescription": "Formularë dhe anketa të krijuara me WeldForms."
+  },
+  "landing": {
+    "title": "WeldForms",
+    "body": "Hapni lidhjen e një formulari për t’iu përgjigjur."
+  },
+  "notFound": {
+    "title": "Formulari nuk u gjet",
+    "body": "Kjo lidhje nuk çon te një formular. Kontrolloni adresën ose pyesni personin që e dërgoi."
+  },
+  "states": {
+    "closed": {
+      "title": "Ky formular është i mbyllur",
+      "body": "Për momentin nuk pranon përgjigje."
+    },
+    "not_open_yet": {
+      "title": "Ky formular nuk është hapur ende",
+      "body": "Do të fillojë të pranojë përgjigje më vonë. Provoni përsëri atëherë."
+    },
+    "past_close_date": {
+      "title": "Ky formular është mbyllur",
+      "body": "Data e mbylljes ka kaluar, prandaj nuk pranon më përgjigje."
+    },
+    "limit_reached": {
+      "title": "Ky formular është plot",
+      "body": "Ka arritur numrin maksimal të përgjigjeve."
+    },
+    "over_quota": {
+      "title": "Ky formular nuk mund të pranojë përgjigje tani",
+      "body": "Ju lutemi kontaktoni personin që ju dërgoi lidhjen."
+    },
+    "suspended": {
+      "title": "Ky formular nuk është i disponueshëm",
+      "body": "U hoq nga linja pas një raportimi."
+    },
+    "held": {
+      "title": "Ky formular nuk është ende i disponueshëm",
+      "body": "Po rishikohet dhe do të kthehet nëse kalon."
+    },
+    "unpublished": {
+      "title": "Ky formular nuk është i disponueshëm",
+      "body": "Nuk është publikuar ende."
+    }
+  },
+  "members": {
+    "title": "Vetëm anëtarët e hapësirës së punës mund të përgjigjen",
+    "body": "Hyni në WeldSuite për ta hapur këtë formular.",
+    "button": "Hap në WeldSuite"
+  },
+  "completed": {
+    "title": "Keni përgjigjur tashmë",
+    "body": "Ky formular pranon një përgjigje për person. Faleminderit për tuajën."
+  },
+  "invitation": {
+    "revokedTitle": "Kjo ftesë nuk është më e vlefshme",
+    "revokedBody": "Personi që e dërgoi e tërhoqi. Kërkojini një lidhje të re.",
+    "invalidTitle": "Kjo lidhje ftese nuk funksionon",
+    "invalidBody": "Kontrolloni që e keni kopjuar të gjithë lidhjen, ose pyesni personin që e dërgoi."
+  },
+  "loading": "Po hapet formulari",
+  "error": {
+    "title": "Diçka shkoi keq",
+    "body": "Formulari nuk mund të hapej. Kontrolloni lidhjen tuaj dhe provoni përsëri.",
+    "retry": "Provo përsëri"
+  },
+  "submit": {
+    "rejected": "Përgjigjet tuaja nuk u pranuan. Prisni disa sekonda dhe dërgojini përsëri.",
+    "rateLimited": "Po dërgohen shumë përgjigje tani. Prisni një minutë dhe provoni përsëri.",
+    "alreadySubmitted": "Këto përgjigje u dërguan tashmë.",
+    "failed": "Përgjigjet tuaja nuk mund të dërgoheshin. Ju lutemi provoni përsëri."
+  },
+  "verify": {
+    "emailTitle": "Verifikoni adresën tuaj të email-it",
+    "emailBody": "Ky formular kërkon një adresë email të verifikuar. Do t’ju dërgojmë një kod me 6 shifra.",
+    "emailLabel": "Adresa e emailit",
+    "emailPlaceholder": "name@example.com",
+    "sendCode": "Dërgo kodin",
+    "sending": "Po dërgohet",
+    "codeTitle": "Jepni kodin tuaj",
+    "codeBody": "Ju dërguam një kod me 6 shifra te {email}. Vlen për 10 minuta.",
+    "codeLabel": "Kodi me 6 shifra",
+    "verify": "Vazhdo",
+    "verifying": "Rrjedhëse",
+    "wrongCode": "Ky kod nuk është i saktë. Edhe {attemptsLeft} përpjekje.",
+    "locked": "Shumë kode të gabuara. Provoni përsëri pas 15 minutash.",
+    "rateLimited": "Shumë kërkesa. Prisni një çast dhe provoni përsëri.",
+    "resend": "Dërgo një kod të ri",
+    "changeEmail": "Përdor një adresë tjetër",
+    "sent": "Një kod i ri është rrugës.",
+    "botFailed": "Kontrolli që jeni njeri dështoi. Ringarkoni faqen dhe provoni përsëri.",
+    "generic": "Nuk funksionoi. Ju lutemi provoni përsëri."
+  },
+  "botCheck": {
+    "checking": "Po kontrollohet që jeni njeri",
+    "unavailable": "Kontrolli që jeni njeri nuk mund të ngarkohej. Çaktivizoni bllokuesit e përmbajtjes për këtë faqe dhe ringarkojeni."
+  },
+  "footer": {
+    "badge": "Krijuar me WeldForms",
+    "passwords": "Mos dërgoni kurrë fjalëkalime përmes WeldForms.",
+    "report": "Raporto abuzim"
+  },
+  "report": {
+    "title": "Raporto këtë formular",
+    "body": "Na tregoni çfarë nuk shkon. Ekipi ynë shqyrton çdo raport.",
+    "reasonLabel": "Çfarë nuk shkon?",
+    "reasons": {
+      "phishing": "Kërkon fjalëkalime ose përpiqet të vjedhë informacion",
+      "spam": "Është spam",
+      "illegal": "Është e paligjshme ose e dëmshme",
+      "other": "Diçka tjetër"
+    },
+    "detailsLabel": "Detaje (opsionale)",
+    "detailsPlaceholder": "Çfarë pamë?",
+    "emailLabel": "Email-i juaj (opsional)",
+    "emailPlaceholder": "Që të mund t’ju kontaktojmë",
+    "cancel": "Anulo",
+    "submit": "Dërgo raportin",
+    "submitting": "Po dërgohet",
+    "thanksTitle": "Faleminderit",
+    "thanksBody": "E morëm raportin tuaj.",
+    "failed": "Raporti nuk mund të dërgohej. Ju lutemi provoni përsëri.",
+    "close": "Mbyll"
+  },
+  "renderer": {
+    "next": "Para",
+    "ok": "OK",
+    "submit": "Dërgo",
+    "back": "Prapa",
+    "start": "Fillo",
+    "shiftEnterHint": "Shift + Enter për një rresht të ri",
+    "typeAnswer": "Shkruani përgjigjen tuaj këtu...",
+    "other": "Tjetër",
+    "otherPlaceholder": "Shkruani përgjigjen tuaj",
+    "chooseUpTo": "Zgjidhni deri në {max}",
+    "chooseAtLeast": "Zgjidhni të paktën {min}",
+    "chooseBetween": "Zgjidhni {min} deri {max}",
+    "chooseAny": "Zgjidhni sa të doni",
+    "yes": "Po",
+    "no": "Jo",
+    "accept": "Pranoj",
+    "decline": "Nuk pranoj",
+    "select": "Zgjidhni një opsion",
+    "search": "Kërko",
+    "noResults": "Pa rezultate",
+    "dropFiles": "Lëshoni skedarët këtu",
+    "browse": "Zgjidhni një skedar",
+    "removeFile": "Hiq {name}",
+    "uploading": "Po ngarkohet",
+    "uploadFailed": "Ngarkimi dështoi. Provoni përsëri.",
+    "fileTooLarge": "Ai skedar është më i madh se {max} MB.",
+    "fileTypeNotAllowed": "Ai lloj skedari nuk lejohet.",
+    "signatureHint": "Nënshkruani në kuti",
+    "signatureClear": "Pastro",
+    "signatureSaving": "Po ruhet nënshkrimi juaj",
+    "signatureSaved": "Nënshkrimi u ruajt",
+    "rankingHint": "Zvarritni opsionet, ose përdorni shigjetat, për t’i renditur",
+    "rankingKeep": "Mbaje këtë renditje",
+    "moveUp": "Lëviz {item} lart",
+    "moveDown": "Lëviz {item} poshtë",
+    "ratingOption": "{value} nga {max}",
+    "progressLabel": "Përparimi",
+    "progressPercent": "{percent}% të plotësuara",
+    "progressProportion": "{current} nga {total}",
+    "pageOf": "Faqja {current} nga {total}",
+    "day": "Dita",
+    "month": "Muaji",
+    "year": "Viti",
+    "firstName": "Emri",
+    "lastName": "Mbiemri",
+    "email": "Email",
+    "phone": "Telefoni",
+    "company": "Kompania",
+    "line1": "Adresa",
+    "line2": "Rreshti 2 i adresës",
+    "city": "Qyteti",
+    "state": "Shteti ose krahina",
+    "postalCode": "Kodi postar",
+    "country": "Shteti",
+    "required": "e detyrueshme",
+    "optional": "opsionale",
+    "submitting": "Po dërgohet",
+    "submitFailed": "Përgjigjet tuaja nuk mund të dërgoheshin. Kontrolloni lidhjen tuaj dhe provoni përsëri.",
+    "fixErrors": "Disa përgjigje kërkojnë vëmendjen tuaj.",
+    "yourScore": "Rezultati juaj: {score}",
+    "quizHeading": "Përgjigjet tuaja",
+    "quizCorrect": "E saktë",
+    "quizIncorrect": "E pasaktë",
+    "yourAnswer": "Përgjigjja juaj",
+    "correctAnswer": "Përgjigjja e saktë",
+    "noAnswer": "Pa përgjigje",
+    "redirecting": "Po ju çojmë më tej...",
+    "previewRedirect": "Përgjigjësit dërgohen te {url}",
+    "video": "Video",
+    "errors": {
+      "required": "Kjo pyetje kërkon një përgjigje",
+      "invalid": "Ajo përgjigje nuk është e vlefshme",
+      "invalid_email": "Shkruani një adresë emaili të vlefshme",
+      "invalid_url": "Jepni një adresë uebi të vlefshme",
+      "invalid_phone": "Jepni një numër telefoni të vlefshëm",
+      "invalid_date": "Jepni një datë të vlefshme",
+      "date_too_early": "Data nuk mund të jetë para {min}",
+      "date_too_late": "Data nuk mund të jetë pas {max}",
+      "too_long": "Përdorni më së shumti {max} karaktere",
+      "too_small": "Numri duhet të jetë të paktën {min}",
+      "too_large": "Numri duhet të jetë më së shumti {max}",
+      "not_integer": "Përdorni një numër të plotë",
+      "too_many_decimals": "Përdorni më së shumti {decimals} shifra dhjetore",
+      "invalid_choice": "Zgjidhni një nga opsionet",
+      "too_few_choices": "Zgjidhni të paktën {min}",
+      "too_many_choices": "Zgjidhni më së shumti {max}",
+      "must_accept": "Duhet të pranoni për të vazhduar",
+      "too_many_files": "Mund të shtoni më së shumti {max} skedarë"
+    }
+  }
+}

@@ -27,7 +27,7 @@
     <string name="weldchat_call_decline">Απόρριψη</string>
     <string name="weldchat_call_end_call">Τερματισμός κλήσης</string>
     <string name="weldchat_call_full_screen_body">To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.</string>
-    <string name="weldchat_call_full_screen_later">Not now</string>
+    <string name="weldchat_call_full_screen_later">Όχι τώρα</string>
     <string name="weldchat_call_full_screen_title">Ring when WeldChat is closed</string>
     <string name="weldchat_call_incoming_video">Εισερχόμενη βιντεοκλήση</string>
     <string name="weldchat_call_incoming_voice">Εισερχόμενη φωνητική κλήση</string>
@@ -335,7 +335,7 @@
     <string name="weldchat_member_common_delegated">%1$s · με εκχώρηση</string>
     <string name="weldchat_member_common_empty_description">Δεν υπάρχουν κοινά κανάλια, έργα, εργασίες, εγγραφές CRM ή αιτήματα μεταξύ σας.</string>
     <string name="weldchat_member_common_empty_title">Δεν υπάρχει ακόμη κάτι κοινό</string>
-    <string name="weldchat_member_common_helpdesk">Helpdesk</string>
+    <string name="weldchat_member_common_helpdesk">Υποστήριξη</string>
     <string name="weldchat_member_common_load_failed_description">Κάτι πήγε στραβά κατά τη φόρτωση όσων έχετε κοινά.</string>
     <string name="weldchat_member_common_load_failed_title">Δεν ήταν δυνατή η φόρτωση των κοινών στοιχείων</string>
     <plurals name="weldchat_member_common_member_count">

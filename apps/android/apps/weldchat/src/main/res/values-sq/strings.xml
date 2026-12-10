@@ -27,7 +27,7 @@
     <string name="weldchat_call_decline">Refuzo</string>
     <string name="weldchat_call_end_call">Mbyll thirrjen</string>
     <string name="weldchat_call_full_screen_body">To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.</string>
-    <string name="weldchat_call_full_screen_later">Not now</string>
+    <string name="weldchat_call_full_screen_later">Jo tani</string>
     <string name="weldchat_call_full_screen_title">Ring when WeldChat is closed</string>
     <string name="weldchat_call_incoming_video">Telefonatë video hyrëse</string>
     <string name="weldchat_call_incoming_voice">Telefonatë zanore hyrëse</string>

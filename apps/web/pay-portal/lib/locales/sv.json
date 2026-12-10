@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Visa, ladda ned och betala din faktura eller acceptera din offert.",
+  "home": {
+    "title": "Fakturor och offerter",
+    "body": "Öppna länken i e-postmeddelandet du fick för att visa din faktura eller offert, ladda ned den och betala eller acceptera den online."
+  },
+  "invalid": {
+    "title": "Länken är inte längre giltig",
+    "body": "Länken är inte längre giltig. Be avsändaren om en ny."
+  },
+  "error": {
+    "title": "Något gick fel",
+    "body": "Sidan kunde inte läsas in. Kontrollera din anslutning och försök igen.",
+    "retry": "Försök igen"
+  },
+  "kind": {
+    "invoice": "Faktura",
+    "quote": "Citat"
+  },
+  "from": "Från",
+  "billTo": "Fakturamottagare",
+  "quoteFor": "Upprättad för",
+  "issueDate": "Fakturadatum",
+  "dueDate": "Förfallodatum",
+  "validUntil": "Giltig till",
+  "lines": {
+    "caption": "Rader",
+    "description": "Beskrivning",
+    "quantity": "Ant.",
+    "unitPrice": "Styckpris",
+    "vat": "Moms",
+    "total": "Totalt"
+  },
+  "totals": {
+    "subtotal": "Delsumma",
+    "vatAt": "Moms {rate} %",
+    "total": "Totalt",
+    "paid": "Utbetalt",
+    "balanceDue": "Återstående belopp"
+  },
+  "notes": "Anteckningar",
+  "paymentTerms": "Betalningsvillkor",
+  "details": {
+    "title": "Betala via banköverföring",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Referens",
+    "vatNumber": "Momsnummer",
+    "registrationNumber": "Handelskammare",
+    "email": "E-post",
+    "phone": "Telefon"
+  },
+  "status": {
+    "paid": {
+      "title": "Utbetalt",
+      "body": "Fakturan är betald. Tack."
+    },
+    "partiallyPaid": {
+      "title": "Delvis betald",
+      "body": "Ett återstående belopp på {balance} är fortfarande obetalt."
+    },
+    "overdue": {
+      "title": "Förfallen",
+      "body": "Fakturan förföll den {date}. Betala den så snart som möjligt."
+    },
+    "cancelled": {
+      "title": "Avbruten",
+      "body": "Dokumentet har annullerats. Det finns inget att betala."
+    },
+    "pending": {
+      "title": "Betalning väntar",
+      "body": "Din betalning behandlas. Det kan ta en stund."
+    },
+    "accepted": {
+      "title": "Godkänd",
+      "body": "Offerten har accepterats."
+    },
+    "declined": {
+      "title": "Avböjd",
+      "body": "Offerten avböjdes."
+    },
+    "expired": {
+      "title": "Utgången",
+      "body": "Offerten var giltig till och med {date} och kan inte längre accepteras.",
+      "bodyWithoutDate": "Offerten har gått ut och kan inte längre accepteras."
+    }
+  },
+  "actions": {
+    "downloadPdf": "Ladda ned PDF",
+    "payNow": "Betala nu {amount}",
+    "paying": "Öppnar betalningssidan",
+    "printPage": "Skriv ut"
+  },
+  "pay": {
+    "methods": "Betala online med iDEAL, Bancontact, kort eller en annan metod.",
+    "conflict": "Det finns inget kvar att betala för det här dokumentet. Läs in sidan igen för att se den senaste statusen.",
+    "unavailable": "Onlinebetalning är inte tillgänglig just nu. Du kan betala via banköverföring med uppgifterna nedan.",
+    "rateLimited": "För många försök. Vänta en minut och försök igen.",
+    "notFound": "Länken är inte längre giltig. Be avsändaren om en ny.",
+    "generic": "Vi kunde inte starta betalningen. Försök igen."
+  },
+  "accept": {
+    "title": "Acceptera offerten",
+    "intro": "Ange ditt namn och din e-postadress för att acceptera offerten.",
+    "name": "Fullständigt namn",
+    "email": "E-postadress",
+    "emailHint": "Format: you@example.com",
+    "agree": "Jag accepterar offerten och dess villkor",
+    "submit": "Acceptera offert",
+    "submitting": "Accepterar",
+    "nameRequired": "Ange ditt fullständiga namn.",
+    "emailInvalid": "Ange en e-postadress i formatet you@example.com.",
+    "agreeRequired": "Markera rutan för att acceptera offerten.",
+    "errorPrefix": "Fel",
+    "conflict": "Offerten kan inte längre accepteras. Läs in sidan igen för att se den senaste statusen.",
+    "rateLimited": "För många försök. Vänta en minut och försök igen.",
+    "notFound": "Länken är inte längre giltig. Be avsändaren om en ny.",
+    "generic": "Vi kunde inte spara ditt svar. Försök igen.",
+    "doneTitle": "Offert accepterad",
+    "doneBody": "Accepterad av {name} den {when}.",
+    "thanks": "Tack. Avsändaren har informerats."
+  },
+  "return": {
+    "title": "Utbetalning",
+    "received": {
+      "title": "Betalning mottagen",
+      "body": "Tack. Din betalning har tagits emot."
+    },
+    "pending": {
+      "title": "Betalning väntar",
+      "body": "Din betalning har inte bekräftats än. Det kan ta en stund: kontrollera igen om en minut."
+    },
+    "notCompleted": {
+      "title": "Betalningen slutfördes inte",
+      "body": "Betalningen slutfördes inte och inget debiterades. Du kan försöka igen."
+    },
+    "tryAgain": "Försök igen",
+    "refresh": "Kontrollera igen",
+    "back": "Tillbaka till dokumentet"
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "rating": {
+    "prompt": "Com ho hem fet?",
+    "hint": "Valora aquesta conversa",
+    "star": "{rating} de 5",
+    "labels": [
+      "Terrible",
+      "Dolent",
+      "D'acord",
+      "Bona",
+      "Increïble"
+    ],
+    "commentPlaceholder": "Explica'ns-en més (opcional)",
+    "submit": "Envia",
+    "thanks": "Gràcies pels teus comentaris!",
+    "failed": "No s'ha pogut enviar la valoració. Torna-ho a provar.",
+    "rated": "Has valorat aquesta conversa amb un {rating}/5"
+  },
+  "away": {
+    "title": "Ara mateix no hi som",
+    "message": "Deixa'ns un missatge i et respondrem per correu electrònic.",
+    "backAt": "Tornem a les {time}",
+    "backOn": "Tornem {day} a les {time}",
+    "emailTitle": "Deixa'ns el teu correu electrònic perquè et puguem respondre",
+    "emailHint": "Ara mateix no hi som, així que et respondrem per correu electrònic."
+  },
+  "replyTime": {
+    "few_minutes": "Sol respondre en pocs minuts",
+    "hour": "Sol respondre en menys d'una hora",
+    "few_hours": "Sol respondre en poques hores",
+    "day": "Sol respondre en menys d'un dia"
+  },
+  "signIn": {
+    "title": "Inicia la sessió per xatejar amb nosaltres",
+    "message": "Inicia la sessió a {site} per xatejar amb nosaltres.",
+    "messageNoSite": "Inicia la sessió en aquest lloc web per xatejar amb nosaltres.",
+    "hint": "Quan hagis iniciat la sessió, les teves converses apareixeran aquí."
+  },
+  "selfService": {
+    "suggestionsTitle": "Aquests articles et poden ajudar",
+    "openArticle": "Obre l'article",
+    "showExcerpt": "Mostra el resum",
+    "hideExcerpt": "Amaga el resum",
+    "dismiss": "Descarta"
+  },
+  "thread": {
+    "you": "Tu",
+    "justNow": "Ara mateix"
+  },
+  "common": {
+    "close": "Tanca",
+    "back": "Enrere",
+    "support": "Assistència",
+    "conversation": "Conversa"
+  },
+  "launcher": {
+    "open": "Obre el giny d'ajuda",
+    "close": "Tanca el giny d'ajuda",
+    "logoAlt": "Ajuda"
+  },
+  "nav": {
+    "home": "Inici",
+    "messages": "Missatges"
+  },
+  "home": {
+    "greeting": "Hola, {name} 👋",
+    "greetingNoName": "Hola! 👋",
+    "recentMessage": "Missatge recent",
+    "sendMessage": "Envia'ns un missatge"
+  },
+  "messages": {
+    "title": "Missatges",
+    "empty": "Cap missatge",
+    "emptyHint": "Els missatges de l'equip es mostraran aquí",
+    "closed": "Tancades"
+  },
+  "conversation": {
+    "notSent": "No enviat · Toca per tornar-ho a provar",
+    "sending": "Enviant…",
+    "closedEvent": "Conversa tancada",
+    "reopenedEvent": "Conversa reoberta",
+    "assignedEvent": "Un membre de l'equip s'ha unit a la conversa",
+    "replySoon": "L'equip respondrà tan aviat com pugui",
+    "typing": "{name} està escrivint…",
+    "typingLabel": "Escrivint",
+    "closedNotice": "Aquesta conversa s'ha tancat. Envia un missatge per tornar-la a obrir.",
+    "askPlaceholder": "Fes una pregunta…",
+    "replyPlaceholder": "Escriu una resposta…",
+    "messageLabel": "Missatge",
+    "attach": "Adjunta un fitxer",
+    "send": "Envia",
+    "removeFile": "Elimina {name}"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "Pots adjuntar fins a {count} fitxer",
+      "other": "Pots adjuntar fins a {count} fitxers"
+    },
+    "unsupportedType": "Aquest tipus de fitxer no és compatible",
+    "tooLarge": "El fitxer és massa gran (màx. {size} MB)",
+    "uploadFailed": "La pujada ha fallat"
+  },
+  "email": {
+    "notifiedAt": "Rebràs avisos a {email}",
+    "title": "Rep avisos per correu electrònic",
+    "hint": "T'enviarem un correu electrònic quan responguem, per si ja no hi ets.",
+    "placeholder": "tu@exemple.com",
+    "save": "Desa",
+    "invalid": "Introdueix una adreça electrònica vàlida."
+  },
+  "time": {
+    "now": "ara",
+    "minutes": "{count} min",
+    "hours": "{count} h",
+    "days": "{count} d"
+  },
+  "poweredBy": "Amb la tecnologia de",
+  "errors": {
+    "title": "Alguna cosa ha anat malament",
+    "body": "El giny ha trobat un error.",
+    "retry": "Torna-ho a provar",
+    "loadFailed": "No s'ha pogut carregar el xat. Torna-ho a provar més tard."
+  }
+}

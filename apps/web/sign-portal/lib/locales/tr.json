@@ -1,0 +1,180 @@
+{
+  "metaTitle": "Belge imzala",
+  "metaDescription": "Size gönderilen belgeyi inceleyin ve imzalayın.",
+  "home": {
+    "title": "Belge imzala",
+    "body": "Belgeyi incelemek ve imzalamak için aldığınız e-postadaki bağlantıyı açın."
+  },
+  "poweredBy": "WeldSign ile elektronik imzalar",
+  "language": "Dil",
+  "loading": "Yükleniyor",
+  "opening": {
+    "title": "Belgeniz açılıyor"
+  },
+  "notFound": {
+    "title": "Bu bağlantı çalışmıyor",
+    "body": "Bağlantı geçersiz veya artık etkin değil. Size gönderen kişiden yeni bir bağlantı isteyin."
+  },
+  "error": {
+    "title": "Bir şeyler ters gitti",
+    "body": "Belgeniz yüklenemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+    "retry": "Tekrar dene",
+    "generic": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
+    "network": "Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin."
+  },
+  "code": {
+    "emailTitle": "Kodunuzu girin",
+    "emailBody": "{hint} adresine bir kod gönderdik. Belgeyi açmak için kodu girin.",
+    "emailBodyNoHint": "E-posta adresinize bir kod gönderdik. Belgeyi açmak için kodu girin.",
+    "accessTitle": "Erişim kodunu girin",
+    "accessBody": "Gönderen sizinle bir erişim kodu paylaştı. Belgeyi açmak için kodu girin.",
+    "label": "Kod",
+    "submit": "Devam et",
+    "verifying": "Çek hesabı",
+    "resend": "Yeni kod gönder",
+    "resent": "Size yeni bir kod gönderdik.",
+    "wrongCode": "Bu kod doğru değil.",
+    "wrongCodeAttemptsLeft": {
+      "one": "Bu kod doğru değil. {count} deneme hakkınız kaldı.",
+      "other": "Bu kod doğru değil. {count} deneme hakkınız kaldı."
+    },
+    "locked": "Çok fazla hatalı deneme. Gönderenden size yeni bir bağlantı göndermesini isteyin.",
+    "tooManyResends": "Az önce bir kod istediniz. Bir dakika bekleyip tekrar deneyin."
+  },
+  "closed": {
+    "expired": {
+      "title": "Bu talebin süresi doldu",
+      "body": "Bu belgeyi imzalama süresi geçti. Gönderenden belgeyi yeniden göndermesini isteyin."
+    },
+    "voided": {
+      "title": "Bu talep iptal edildi",
+      "body": "Gönderen bu talebi iptal etti, bu nedenle belge artık imzalanamaz."
+    },
+    "declined": {
+      "title": "Bu talep reddedildi",
+      "body": "İmzalayanlardan biri imzalamayı reddetti, bu nedenle belge artık imzalanamaz."
+    },
+    "youDeclined": {
+      "title": "İmzalamayı reddettiniz",
+      "body": "Gönderene bilgi verdik. Bu sayfayı kapatabilirsiniz."
+    }
+  },
+  "consent": {
+    "title": "İmzalamadan önce",
+    "intro": "{sender}, \"{title}\" belgesini incelemenizi ve imzalamanızı istedi.",
+    "introNoSender": "\"{title}\" belgesini incelemeniz ve imzalamanız istendi.",
+    "disclosureTitle": "Elektronik kayıtlar ve imzalar",
+    "disclosure": [
+      "\"Kabul ediyorum\" seçeneğini belirleyerek bu belgeyi elektronik olarak incelemeyi ve imzalamayı kabul etmiş olursunuz.",
+      "Elektronik imzanız, ıslak imza kadar bağlayıcıdır.",
+      "Herkes imzaladıktan sonra imzalı belgenin bir kopyasını indirebilirsiniz.",
+      "Gönderenden istediğiniz zaman basılı bir kopya isteyebilirsiniz.",
+      "Kabul etmek zorunda değilsiniz. Bunun yerine imzalamayı reddedebilirsiniz."
+    ],
+    "agree": "Kabul ediyorum",
+    "agreeing": "Kaydediliyor",
+    "decline": "İmzalamayı reddet",
+    "review": "Belgeyi incele"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Gelişmiş elektronik imza",
+      "qes": "Nitelikli elektronik imza"
+    },
+    "levelBody": {
+      "aes": "Bu belge gelişmiş elektronik imza gerektiriyor. İmza yalnızca size bağlıdır ve belge sonradan değiştirilirse bunu gösterir.",
+      "qes": "Bu belge nitelikli elektronik imza gerektiriyor. AB'de ıslak imzayla aynı hukuki geçerliliğe sahiptir."
+    },
+    "confirmWith": "Kimliğinizi {provider} ile doğrulayacaksınız. Pasaportunuzu veya kimlik kartınızı hazır bulundurun: telefonunuzla taramanız gerekebilir.",
+    "confirmWithoutProvider": "Kimliğinizi bir güven hizmeti sağlayıcısıyla doğrulayacaksınız. Pasaportunuzu veya kimlik kartınızı hazır bulundurun: telefonunuzla taramanız gerekebilir.",
+    "finish": "{provider} ile devam et",
+    "finishNoProvider": "Kimlik doğrulamaya devam et",
+    "finishing": "Açılıyor",
+    "unavailable": "Sertifikayla imzalama şu anda kullanılamıyor. Daha sonra tekrar deneyin veya gönderene sorun.",
+    "returnedFailed": "{provider} ile imzalama başarısız oldu. Tekrar deneyebilir veya imzalamayı reddedebilirsiniz.",
+    "returnedFailedNoProvider": "İmzalama başarısız oldu. Tekrar deneyebilir veya imzalamayı reddedebilirsiniz.",
+    "returnedCancelled": "İmzalamadan önce durdunuz. Tekrar deneyebilir veya imzalamayı reddedebilirsiniz.",
+    "signedWith": {
+      "aes": "Gelişmiş elektronik imzayla imzalandı",
+      "qes": "Nitelikli elektronik imzayla imzalandı"
+    },
+    "evidence": "Kanıt raporunu indir"
+  },
+  "sign": {
+    "from": "Gönderen: {sender}",
+    "page": "Sayfa {page} / {total}",
+    "pdfLoading": "Belge yükleniyor",
+    "pdfFailed": "Bu belge gösterilemedi.",
+    "pdfRetry": "Tekrar dene",
+    "fieldsLeft": {
+      "one": "{count} zorunlu alan kaldı",
+      "other": "{count} zorunlu alan kaldı"
+    },
+    "allDone": "Tüm zorunlu alanlar dolduruldu",
+    "next": "Sonraki alan",
+    "start": "Başla",
+    "finish": "Bitir",
+    "finishing": "Tamamlanıyor",
+    "menu": "Diğer seçenekler",
+    "decline": "İmzalamayı reddet",
+    "finishFailed": "İmzalama tamamlanamadı. Alanlarınızı kontrol edip tekrar deneyin.",
+    "finishPending": "İmzanız kaydedildi ancak talebi henüz tamamlayamadık. Birazdan Bitir'i yeniden seçin.",
+    "sessionExpired": "Oturumunuzun süresi doldu. Bu durum tekrarlanırsa bağlantıyı yeniden açın.",
+    "signHere": "Burayı imzalayın",
+    "initialHere": "İlk",
+    "signatureField": "İmza alanı",
+    "initialsField": "Paraf alanı",
+    "changeSignature": "İmzayı değiştir",
+    "changeInitials": "Parafı değiştir",
+    "textField": "Metin alanı",
+    "checkboxField": "Onay kutusu",
+    "autoField": "Otomatik dolduruldu",
+    "required": "zorunlu"
+  },
+  "adopt": {
+    "signatureTitle": "İmzanızı belirleyin",
+    "initialsTitle": "Parafınızı belirleyin",
+    "description": "Bu, belgedeki bu türden tüm alanlar için kullanılır.",
+    "tabDraw": "Çiz",
+    "tabType": "Tür",
+    "tabUpload": "Yükle",
+    "drawLabel": "Parmağınızla veya farenizle buraya çizin",
+    "drawArea": "Çizim alanı",
+    "clear": "Temizle",
+    "typeLabel": "Adınız",
+    "typeLabelInitials": "Parafınız",
+    "typePreview": "Önizleme",
+    "uploadChoose": "Bir resim seçin",
+    "uploadReplace": "Başka bir görsel seçin",
+    "uploadHint": "İmzanızın beyaz kâğıt üzerindeki fotoğrafını veya taramasını kullanın. PNG veya JPG.",
+    "uploadInvalid": "Bu dosya okuyabildiğimiz bir görsel değil.",
+    "uploadTooBig": "Bu görsel çok büyük. 8 MB'tan küçük bir görsel seçin.",
+    "empty": "Önce imzanızı ekleyin.",
+    "emptyInitials": "Önce parafınızı ekleyin.",
+    "tooLarge": "Bu imza çok ayrıntılı. Temizleyip daha basit bir imza deneyin.",
+    "confirm": "Belirle ve kullan",
+    "cancel": "İptal",
+    "close": "Kapat"
+  },
+  "decline": {
+    "title": "İmzalamayı reddet",
+    "body": "Gönderene reddettiğiniz ve nedeni bildirilecek. Bu işlem geri alınamaz.",
+    "reasonLabel": "Neden",
+    "reasonPlaceholder": "Gönderene neden imzalamadığınızı bildirin",
+    "reasonRequired": "Bir neden girin.",
+    "submit": "Reddet",
+    "submitting": "Reddediliyor",
+    "cancel": "Geri dön",
+    "failed": "Yanıtınız gönderilemedi. Lütfen tekrar deneyin."
+  },
+  "result": {
+    "signedTitle": "İmzaladınız",
+    "signedBody": "Teşekkür ederiz. Herkes imzaladığında imzalı belgeyi size e-postayla göndereceğiz.",
+    "notYetTitle": "Henüz sıra sizde değil",
+    "notYetBody": "Önce başka kişilerin imzalaması gerekiyor. Sıra size geldiğinde size e-posta göndereceğiz.",
+    "completedTitle": "Herkes imzaladı",
+    "completedBody": "Belge tamamlandı. İmzalı kopyanızı aşağıdan indirin.",
+    "download": "İmzalı PDF'yi indir",
+    "sentBy": "{sender} tarafından gönderildi"
+  }
+}

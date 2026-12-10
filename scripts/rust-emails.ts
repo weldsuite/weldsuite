@@ -18,6 +18,11 @@
  * - Dates go through `formatDate`, which a sentinel cannot: a fixed sample
  *   date is rendered and its formatted text becomes the placeholder; Rust
  *   formats the real date the same way (`weldsuite-emails`).
+ * - English, Dutch, Spanish and French (the hand-kept languages) are
+ *   `layouts.json` and `templates/<id>.json`, compiled when the server
+ *   starts. Each other language (the English through the translation memory)
+ *   is one file, `locales/<code>.json`, with its layouts and every template's
+ *   variants: the server compiles it the first time it writes in it.
  * - The layout (`EmailLayout`: logo, inbox preview, footer) is exported once
  *   per locale and brand, and each variant only its content, so a variant is
  *   not stored three times. The plain text is stored per brand.
@@ -35,7 +40,12 @@
  *
  * Templates are listed in SPECS; one not listed has no Rust version yet.
  */
+// First: React's production build (see the module).
+import './react-production';
+
+import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createElement } from 'react';
@@ -44,7 +54,7 @@ import type { EmailBrand } from '../packages/core/emails/src/brand';
 import { EmailLayout } from '../packages/core/emails/src/components/layout';
 import type { EmailTemplate } from '../packages/core/emails/src/define';
 import { formatDate, formatTime, formatWhen } from '../packages/core/emails/src/format';
-import { EMAIL_LOCALES, emailStrings, type EmailLocale } from '../packages/core/emails/src/i18n';
+import { EMAIL_LOCALES, HAND_KEPT_EMAIL_LOCALES, emailStrings, type EmailLocale } from '../packages/core/emails/src/i18n';
 import { renderEmail, renderHtml, renderTemplate } from '../packages/core/emails/src/render';
 import { formatReportNumber } from '../packages/core/emails/src/templates/desk/report';
 import { alertConditionText, formatAlertPeriod, formatPanelValue } from '../packages/core/emails/src/templates/panel/monitor-text';
@@ -56,6 +66,15 @@ const outDir = path.join(repo, 'rust', 'catalogs', 'emails');
 
 /** The registered languages (`EMAIL_REGISTRY`): a language is added there, nowhere in this script. */
 const LOCALES: readonly EmailLocale[] = EMAIL_LOCALES;
+/**
+ * The hand-kept languages live in `layouts.json` and `templates/<id>.json`, which Rust compiles at start.
+ * Every other language (the English through the translation memory) is one file, `locales/<code>.json`
+ * (its layouts and every template's variants), which Rust compiles the first time it writes in it.
+ */
+const HAND_KEPT: readonly EmailLocale[] = HAND_KEPT_EMAIL_LOCALES;
+const MEMORY: readonly EmailLocale[] = LOCALES.filter((locale) => !HAND_KEPT.includes(locale));
+/** The languages whose render cases Rust's tests check: the hand-kept ones and two from the memory. */
+const CASE_LOCALES: readonly EmailLocale[] = [...HAND_KEPT, 'de', 'pl'];
 const BRANDS = ['weldsuite', 'workspace', 'workspace_logo'] as const;
 type BrandKey = (typeof BRANDS)[number];
 
@@ -1606,31 +1625,48 @@ async function exportVariant(spec: Spec, locale: EmailLocale, flags: Set<string>
 
 // ── main ────────────────────────────────────────────────────────────────────
 
-/** One layout per locale and brand, with and without a footer. */
-async function exportLayouts(): Promise<string> {
-  const layouts: Record<string, Record<string, { plain: string; footer: string }>> = {};
-  for (const locale of LOCALES) {
-    layouts[locale] = {};
-    for (const brand of BRANDS) {
-      layouts[locale][brand] = {
-        plain: await layoutTemplate(locale, brand, false),
-        footer: await layoutTemplate(locale, brand, true),
-      };
-    }
+type LayoutPair = { plain: string; footer: string };
+
+/** A locale's layout per brand, with and without a footer. */
+async function localeLayouts(locale: EmailLocale): Promise<Record<string, LayoutPair>> {
+  const layouts: Record<string, LayoutPair> = {};
+  for (const brand of BRANDS) {
+    layouts[brand] = {
+      plain: await layoutTemplate(locale, brand, false),
+      footer: await layoutTemplate(locale, brand, true),
+    };
   }
+  return layouts;
+}
+
+/** One layout per hand-kept locale and brand, with and without a footer. */
+async function exportLayouts(): Promise<string> {
+  const layouts: Record<string, Record<string, LayoutPair>> = {};
+  for (const locale of HAND_KEPT) layouts[locale] = await localeLayouts(locale);
   return stableJson({ theme: { accent: theme.color.accent }, layouts });
 }
 
-/** Every variant of a template, per locale. */
+/** Every variant of a template in one locale, by variant key. */
+async function templateVariants(spec: Spec, locale: EmailLocale): Promise<Record<string, Variant>> {
+  const variants: Record<string, Variant> = {};
+  for (const flags of combinations(spec.flags)) {
+    if (spec.exclude?.(flags)) continue;
+    variants[variantKey(spec, flags)] = await exportVariant(spec, locale, flags);
+  }
+  return variants;
+}
+
+/** A memory language's file: its layouts and every template's variants. */
+async function exportMemoryLocale(locale: EmailLocale): Promise<string> {
+  const templates: Record<string, Record<string, Variant>> = {};
+  for (const spec of SPECS) templates[spec.name ?? spec.id] = await templateVariants(spec, locale);
+  return stableJson({ locale, layouts: await localeLayouts(locale), templates });
+}
+
+/** A template: what Rust needs to know of it, and its variants in the hand-kept locales. */
 async function exportTemplate(spec: Spec): Promise<string> {
   const variants: Record<string, Record<string, Variant>> = {};
-  for (const locale of LOCALES) {
-    variants[locale] = {};
-    for (const flags of combinations(spec.flags)) {
-      if (spec.exclude?.(flags)) continue;
-      variants[locale][variantKey(spec, flags)] = await exportVariant(spec, locale, flags);
-    }
-  }
+  for (const locale of HAND_KEPT) variants[locale] = await templateVariants(spec, locale);
   if (spec.list && spec.lists) throw new Error(`${spec.name ?? spec.id}: a template has "list" or "lists", not both`);
   const list = spec.list ? { flag: spec.list.flag, flags: spec.list.flags, fields: spec.list.fields } : undefined;
   // A template with several lists: the lists and their rows' shapes (documentation for the Rust side, like `fields`).
@@ -1659,7 +1695,7 @@ async function renderCases(): Promise<string> {
     done.add(spec.id);
     const template = templates[spec.id] as unknown as EmailTemplate<Record<string, unknown>>;
     for (const [name, preview] of Object.entries(template.previews)) {
-      for (const locale of LOCALES) {
+      for (const locale of CASE_LOCALES) {
         const brand = preview.brand ?? template.defaultBrand;
         // A brand without the "Sent via WeldSuite" line has no exported layout
         // (weldsuite-emails' "Not supported yet"): no case for it.
@@ -1685,14 +1721,54 @@ function sync(files: Map<string, string>, check: boolean): string[] {
       writeFileSync(file, content);
     }
   }
-  // A template exported before and dropped from SPECS since.
-  const templateDir = path.join(outDir, 'templates');
-  if (existsSync(templateDir)) {
-    for (const name of readdirSync(templateDir)) {
-      if (!files.has(`templates/${name}`)) stale.push(`templates/${name} (no longer exported; delete it)`);
+  return stale;
+}
+
+/** A template exported before and dropped from SPECS since, or a language no longer registered. */
+function orphans(exported: Set<string>): string[] {
+  const stale: string[] = [];
+  for (const folder of ['templates', 'locales']) {
+    const dir = path.join(outDir, folder);
+    if (!existsSync(dir)) continue;
+    for (const name of readdirSync(dir)) {
+      if (!exported.has(`${folder}/${name}`)) stale.push(`${folder}/${name} (no longer exported; delete it)`);
     }
   }
   return stale;
+}
+
+/** How a worker reports its stale files: the last line of its output. */
+const STALE_LINE = 'rust-emails stale: ';
+
+/**
+ * The memory languages' files, written (or checked) by worker processes: each
+ * language takes as long to render as a hand-kept one, so one process would
+ * take ten minutes for all of them.
+ */
+async function syncMemoryInWorkers(check: boolean): Promise<string[]> {
+  const count = Math.max(1, Math.min(8, MEMORY.length, availableParallelism() - 1));
+  const shares = Array.from({ length: count }, (_, i) => MEMORY.filter((_, j) => j % count === i));
+  const run = (share: readonly EmailLocale[]) =>
+    new Promise<string[]>((resolve, reject) => {
+      const args = [...process.execArgv, process.argv[1]!, '--memory-locales', share.join(','), ...(check ? ['--check'] : [])];
+      const child = spawn(process.execPath, args, { stdio: ['ignore', 'pipe', 'inherit'] });
+      let output = '';
+      child.stdout.setEncoding('utf8').on('data', (chunk: string) => (output += chunk));
+      child.on('error', reject);
+      child.on('close', (code) => {
+        const line = output.split('\n').find((l) => l.startsWith(STALE_LINE));
+        if (code !== 0 || !line) reject(new Error(`the worker for ${share.join(', ')} failed (exit ${code})`));
+        else resolve(JSON.parse(line.slice(STALE_LINE.length)) as string[]);
+      });
+    });
+  return (await Promise.all(shares.map(run))).flat();
+}
+
+/** A worker's share of the memory languages (`--memory-locales de,pl`). */
+async function memoryWorker(locales: readonly EmailLocale[], check: boolean): Promise<void> {
+  const files = new Map<string, string>();
+  for (const locale of locales) files.set(`locales/${locale}.json`, await exportMemoryLocale(locale));
+  console.log(`${STALE_LINE}${JSON.stringify(sync(files, check))}`);
 }
 
 /** An `emails.ts` in a locale folder that `EMAIL_REGISTRY` does not list would never be sent. */
@@ -1713,7 +1789,18 @@ function assertRegistered(): void {
 
 async function main() {
   const check = process.argv.includes('--check');
+  const worker = process.argv.indexOf('--memory-locales');
+  if (worker !== -1) {
+    const asked = (process.argv[worker + 1] ?? '').split(',');
+    const unknown = asked.filter((locale) => !(MEMORY as readonly string[]).includes(locale));
+    if (unknown.length) throw new Error(`not a memory language: ${unknown.join(', ')}`);
+    await memoryWorker(asked as EmailLocale[], check);
+    return;
+  }
   assertRegistered();
+  const memory = syncMemoryInWorkers(check);
+  // Without a handler, a worker failing before this process awaits it would end the run unexplained.
+  memory.catch(() => undefined);
   const files = new Map<string, string>();
   files.set('layouts.json', await exportLayouts());
   for (const spec of SPECS) files.set(`templates/${spec.name ?? spec.id}.json`, await exportTemplate(spec));
@@ -1721,9 +1808,10 @@ async function main() {
   const caseFile = path.join(repo, 'rust', 'crates', 'emails', 'tests', 'fixtures', 'render-cases.json');
   files.set(path.relative(outDir, caseFile).split(path.sep).join('/'), await renderCases());
 
-  const stale = sync(files, check);
+  const exported = new Set([...files.keys(), ...MEMORY.map((locale) => `locales/${locale}.json`)]);
+  const stale = [...sync(files, check), ...(await memory), ...orphans(exported)];
   if (!check) {
-    console.log(`Wrote ${stale.length} changed file(s) of ${files.size} under rust/catalogs/emails.`);
+    console.log(`Wrote ${stale.length} changed file(s) of ${exported.size} under rust/catalogs/emails.`);
     return;
   }
   if (stale.length) {

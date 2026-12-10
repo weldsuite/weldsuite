@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Presentació"
+  },
+  "join": {
+    "title": "Uneix-te a una presentació",
+    "body": "Escriu el codi que veus a la pantalla del presentador.",
+    "codeLabel": "Codi",
+    "submit": "Uneix-te",
+    "submitting": "S'està accedint…",
+    "invalidCode": "Aquest codi no és vàlid. Comprova el codi de la pantalla.",
+    "notFound": "No hi ha cap presentació en curs per a aquest codi. Comprova el codi o pregunta al presentador.",
+    "failed": "No t'has pogut unir a la presentació. Torna-ho a provar.",
+    "tooManyAttempts": "Massa intents. Espera un moment i torna-ho a provar."
+  },
+  "notFound": {
+    "title": "No s'ha trobat la pàgina",
+    "body": "Aquest enllaç no porta a cap presentació. Comprova l'adreça o pregunta a qui te l'ha enviat."
+  },
+  "error": {
+    "title": "Alguna cosa ha anat malament",
+    "body": "No s'ha pogut carregar la pàgina. Torna-ho a provar d'aquí a un moment.",
+    "retry": "Torna-ho a provar"
+  },
+  "live": {
+    "loading": "S'està carregant la presentació…",
+    "loadFailed": "No s'ha pogut carregar la presentació.",
+    "retry": "Torna-ho a provar",
+    "connecting": "Connectant…",
+    "reconnecting": "S'ha perdut la connexió. S'està intentant tornar a connectar…",
+    "ended": {
+      "title": "Aquesta presentació ha acabat",
+      "body": "Gràcies per mirar-la.",
+      "joinAnother": "Uneix-te a una altra presentació"
+    },
+    "waiting": "S'està esperant que el presentador comenci.",
+    "slideLabel": "Diapositiva {number} de {total}",
+    "slideChanged": "Diapositiva {number} de {total}: {title}",
+    "untitledSlide": "Diapositiva sense títol",
+    "textHeading": "Text d'aquesta diapositiva",
+    "followingHint": "Estàs seguint el presentador."
+  },
+  "poll": {
+    "heading": "Enquesta",
+    "waiting": "El presentador encara no ha obert aquesta enquesta.",
+    "closed": "Aquesta enquesta està tancada.",
+    "opened": "S'ha obert una enquesta: {question}",
+    "closedAnnouncement": "L'enquesta està tancada.",
+    "resultsAnnouncement": "Es mostren els resultats.",
+    "singleHint": "Tria una opció.",
+    "multipleHint": "Tria fins a {max} opcions.",
+    "multipleHintAny": "Tria una o més opcions.",
+    "maxReached": "Pots triar {max} opcions com a màxim.",
+    "ratingHint": "Tria una puntuació.",
+    "ratingScale": "Puntuació de {min} a {max}",
+    "rankingHint": "Ordena les opcions, de millor a pitjor. Arrossega una opció, fes servir els seus botons o prem Alt amb les tecles de fletxa.",
+    "nameLabel": "El teu nom (opcional)",
+    "nameHint": "Sense nom, la teva resposta és anònima.",
+    "submit": "Envia la resposta",
+    "update": "Canvia la resposta",
+    "sending": "Enviant…",
+    "sent": "S'ha enviat la teva resposta. La pots canviar mentre l'enquesta estigui oberta.",
+    "updated": "S'ha canviat la teva resposta.",
+    "chooseFirst": "Tria primer una resposta.",
+    "error": "No s'ha pogut enviar la teva resposta. Torna-ho a provar.",
+    "notOpen": "Aquesta enquesta ja no està oberta.",
+    "rateLimited": "Massa respostes. Espera un moment i torna-ho a provar.",
+    "moveUp": "Mou {option} amunt",
+    "moveDown": "Mou {option} avall",
+    "dragHandle": "Arrossega {option} per reordenar",
+    "moved": "{option} ara és el número {position} de {total}",
+    "results": "Resultats",
+    "responses": "{count} respostes",
+    "oneResponse": "1 resposta",
+    "average": "Puntuació mitjana: {value}",
+    "points": "{count} punts",
+    "votes": "{count} vots",
+    "noResultsYet": "Encara no hi ha respostes."
+  },
+  "published": {
+    "passwordTitle": "Aquesta presentació està protegida",
+    "passwordBody": "Escriu la contrasenya que t'han donat per obrir {title}.",
+    "passwordLabel": "Contrasenya",
+    "unlock": "Obre la presentació",
+    "unlocking": "S'està obrint…",
+    "wrongPassword": "Aquesta contrasenya no és correcta.",
+    "unlockFailed": "No s'ha pogut comprovar la contrasenya. Torna-ho a provar.",
+    "notFound": {
+      "title": "No s'ha trobat la presentació",
+      "body": "Aquest enllaç ja no porta a cap presentació. Pot haver caducat o s'ha retirat."
+    },
+    "loading": "S'està carregant la presentació…",
+    "loadFailed": "No s'ha pogut carregar la presentació.",
+    "retry": "Torna-ho a provar",
+    "sessionExpired": "La comprovació de la contrasenya ha caducat. Torna a escriure la contrasenya.",
+    "controls": "Controls de la presentació",
+    "previous": "Diapositiva anterior",
+    "next": "Diapositiva següent",
+    "play": "Reprodueix automàticament",
+    "pause": "Pausa",
+    "slideOf": "Diapositiva {number} de {total}",
+    "slidePicker": "Ves a la diapositiva",
+    "slideChanged": "Diapositiva {number} de {total}: {title}",
+    "untitledSlide": "Diapositiva sense títol",
+    "keyboardHint": "Fes servir les tecles de fletxa per moure't entre diapositives.",
+    "emptyDeck": "Aquesta presentació no té diapositives."
+  }
+}

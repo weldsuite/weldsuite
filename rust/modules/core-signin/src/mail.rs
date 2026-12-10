@@ -191,11 +191,17 @@ mod tests {
         );
         assert_eq!(
             locale(&with_language("de-DE,nl;q=0.8")),
+            EmailLocale::from_tag("de")
+        );
+        // A language WeldSuite does not speak is skipped for the next one.
+        assert_eq!(
+            locale(&with_language("ja-JP,nl;q=0.8")),
             EmailLocale::from_tag("nl")
         );
         assert_eq!(locale(&with_language("en-GB,nl;q=0.5")), EmailLocale::EN);
         assert_eq!(locale(&with_language("fr-FR")), EmailLocale::from_tag("fr"));
-        assert_eq!(locale(&with_language("it-IT")), EmailLocale::EN);
+        assert_eq!(locale(&with_language("it-IT")), EmailLocale::from_tag("it"));
+        assert_eq!(locale(&with_language("ja-JP")), EmailLocale::EN);
         assert_eq!(locale(&HeaderMap::new()), EmailLocale::EN);
     }
 }

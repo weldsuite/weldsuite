@@ -9,7 +9,7 @@
     <string name="weldpass_autofill_fill_with">Συμπλήρωση με το WeldPass</string>
     <string name="weldpass_autofill_no_copy">Ανοίξτε το WeldPass και ξεκλειδώστε το μία φορά, και μετά μπορεί να συμπληρώνει εδώ.</string>
     <string name="weldpass_autofill_unlock_reason">Ξεκλειδώστε το WeldPass για συμπλήρωση</string>
-    <string name="weldpass_built_in_templates_api_key_fields_endpoint">Endpoint</string>
+    <string name="weldpass_built_in_templates_api_key_fields_endpoint">Τελικό σημείο</string>
     <string name="weldpass_built_in_templates_api_key_fields_expires">Λήγει</string>
     <string name="weldpass_built_in_templates_api_key_fields_key_id">Αναγνωριστικό κλειδιού</string>
     <string name="weldpass_built_in_templates_api_key_fields_secret">Μυστικό</string>

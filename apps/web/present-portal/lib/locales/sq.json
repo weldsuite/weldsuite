@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Prezantim"
+  },
+  "join": {
+    "title": "Bashkohu në një prezantim",
+    "body": "Shkruani kodin që shihni në ekranin e prezantuesit.",
+    "codeLabel": "Kodi",
+    "submit": "Bashkohu",
+    "submitting": "Po bashkoheni…",
+    "invalidCode": "Ky kod nuk është i vlefshëm. Kontrolloni kodin në ekran.",
+    "notFound": "Asnjë prezantim nuk po zhvillohet për këtë kod. Kontrolloni kodin, ose pyesni prezantuesin.",
+    "failed": "Nuk u bashkuat me prezantimin. Provoni përsëri.",
+    "tooManyAttempts": "Shumë tentativa. Prisni pak dhe provoni përsëri."
+  },
+  "notFound": {
+    "title": "Faqja nuk u gjet",
+    "body": "Kjo lidhje nuk të çon te një prezantim. Kontrolloni adresën, ose pyesni personin që e dërgoi."
+  },
+  "error": {
+    "title": "Diçka shkoi keq",
+    "body": "Faqja nuk u ngarkua. Provoni përsëri pas pak.",
+    "retry": "Provo përsëri"
+  },
+  "live": {
+    "loading": "Po ngarkohet prezantimi…",
+    "loadFailed": "Prezantimi nuk u ngarkua.",
+    "retry": "Provo përsëri",
+    "connecting": "Po lidhet…",
+    "reconnecting": "Lidhja u ndërpre. Po provohet rilidhja…",
+    "ended": {
+      "title": "Ky prezantim ka përfunduar",
+      "body": "Faleminderit që e ndoqët.",
+      "joinAnother": "Bashkohu në një prezantim tjetër"
+    },
+    "waiting": "Po pritet që prezantuesi të nisë.",
+    "slideLabel": "Sllajdi {number} nga {total}",
+    "slideChanged": "Sllajdi {number} nga {total}: {title}",
+    "untitledSlide": "Sllajd pa titull",
+    "textHeading": "Teksti i këtij sllajdi",
+    "followingHint": "Po ndiqni prezantuesin."
+  },
+  "poll": {
+    "heading": "Sondazh",
+    "waiting": "Prezantuesi nuk e ka hapur ende këtë sondazh.",
+    "closed": "Ky sondazh është i mbyllur.",
+    "opened": "Një sondazh është i hapur: {question}",
+    "closedAnnouncement": "Sondazhi është i mbyllur.",
+    "resultsAnnouncement": "Rezultatet po shfaqen.",
+    "singleHint": "Zgjidhni një opsion.",
+    "multipleHint": "Zgjidhni deri në {max} opsione.",
+    "multipleHintAny": "Zgjidhni një ose më shumë opsione.",
+    "maxReached": "Mund të zgjidhni më së shumti {max} opsione.",
+    "ratingHint": "Zgjidhni një notë.",
+    "ratingScale": "Nota nga {min} deri në {max}",
+    "rankingHint": "Renditini opsionet, më i miri i pari. Tërhiqni një opsion, përdorni butonat e tij, ose shtypni Alt me shigjetat.",
+    "nameLabel": "Emri juaj (opsional)",
+    "nameHint": "Pa emër përgjigjja juaj është anonime.",
+    "submit": "Dërgo përgjigjen",
+    "update": "Ndrysho përgjigjen",
+    "sending": "Po dërgohet…",
+    "sent": "Përgjigjja juaj u dërgua. Mund ta ndryshoni sa kohë sondazhi është i hapur.",
+    "updated": "Përgjigjja juaj u ndryshua.",
+    "chooseFirst": "Zgjidhni fillimisht një përgjigje.",
+    "error": "Përgjigjja juaj nuk u dërgua. Provoni përsëri.",
+    "notOpen": "Ky sondazh nuk është më i hapur.",
+    "rateLimited": "Shumë përgjigje. Prisni pak dhe provoni përsëri.",
+    "moveUp": "Lëvize {option} lart",
+    "moveDown": "Lëvize {option} poshtë",
+    "dragHandle": "Tërhiqe {option} për ta renditur",
+    "moved": "{option} tani është numri {position} nga {total}",
+    "results": "Rezultatet",
+    "responses": "{count} përgjigje",
+    "oneResponse": "1 përgjigje",
+    "average": "Nota mesatare: {value}",
+    "points": "{count} pikë",
+    "votes": "{count} vota",
+    "noResultsYet": "Ende nuk ka përgjigje."
+  },
+  "published": {
+    "passwordTitle": "Ky prezantim është i mbrojtur",
+    "passwordBody": "Shkruani fjalëkalimin që ju është dhënë për të hapur {title}.",
+    "passwordLabel": "Fjalëkalimi",
+    "unlock": "Hap prezantimin",
+    "unlocking": "Po hapet…",
+    "wrongPassword": "Ky fjalëkalim nuk është i saktë.",
+    "unlockFailed": "Fjalëkalimi nuk u kontrollua. Provoni përsëri.",
+    "notFound": {
+      "title": "Prezantimi nuk u gjet",
+      "body": "Kjo lidhje nuk të çon më te një prezantim. Mund të ketë skaduar ose të jetë tërhequr."
+    },
+    "loading": "Po ngarkohet prezantimi…",
+    "loadFailed": "Prezantimi nuk u ngarkua.",
+    "retry": "Provo përsëri",
+    "sessionExpired": "Kontrolli i fjalëkalimit ka skaduar. Shkruani përsëri fjalëkalimin.",
+    "controls": "Kontrollet e prezantimit",
+    "previous": "Sllajdi i mëparshëm",
+    "next": "Sllajdi tjetër",
+    "play": "Luaj automatikisht",
+    "pause": "Pauzo",
+    "slideOf": "Sllajdi {number} nga {total}",
+    "slidePicker": "Shko te sllajdi",
+    "slideChanged": "Sllajdi {number} nga {total}: {title}",
+    "untitledSlide": "Sllajd pa titull",
+    "keyboardHint": "Përdorni shigjetat për t'u lëvizur mes sllajdeve.",
+    "emptyDeck": "Ky prezantim nuk ka sllajde."
+  }
+}

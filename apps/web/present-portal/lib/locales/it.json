@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Presentazione"
+  },
+  "join": {
+    "title": "Partecipa a una presentazione",
+    "body": "Inserisci il codice che vedi sullo schermo del relatore.",
+    "codeLabel": "Codice",
+    "submit": "Partecipa",
+    "submitting": "Accesso in corso…",
+    "invalidCode": "Codice non valido. Controlla il codice sullo schermo.",
+    "notFound": "Nessuna presentazione è in corso per questo codice. Controlla il codice o chiedi al relatore.",
+    "failed": "Impossibile partecipare alla presentazione. Riprova.",
+    "tooManyAttempts": "Troppi tentativi. Attendi un momento e riprova."
+  },
+  "notFound": {
+    "title": "Pagina non trovata",
+    "body": "Questo link non porta a una presentazione. Controlla l'indirizzo o chiedi alla persona che te l'ha inviato."
+  },
+  "error": {
+    "title": "Si è verificato un errore",
+    "body": "Impossibile caricare la pagina. Riprova tra un momento.",
+    "retry": "Riprova"
+  },
+  "live": {
+    "loading": "Caricamento della presentazione…",
+    "loadFailed": "Impossibile caricare la presentazione.",
+    "retry": "Riprova",
+    "connecting": "Collegamento…",
+    "reconnecting": "Connessione persa. Tentativo di riconnessione…",
+    "ended": {
+      "title": "Questa presentazione è terminata",
+      "body": "Grazie per la visione.",
+      "joinAnother": "Partecipa a un'altra presentazione"
+    },
+    "waiting": "In attesa che il relatore inizi.",
+    "slideLabel": "Diapositiva {number} di {total}",
+    "slideChanged": "Diapositiva {number} di {total}: {title}",
+    "untitledSlide": "Diapositiva senza titolo",
+    "textHeading": "Testo di questa diapositiva",
+    "followingHint": "Stai seguendo il relatore."
+  },
+  "poll": {
+    "heading": "Sondaggio",
+    "waiting": "Il relatore non ha ancora aperto questo sondaggio.",
+    "closed": "Questo sondaggio è chiuso.",
+    "opened": "È aperto un sondaggio: {question}",
+    "closedAnnouncement": "Il sondaggio è chiuso.",
+    "resultsAnnouncement": "Sono mostrati i risultati.",
+    "singleHint": "Scegli un'opzione.",
+    "multipleHint": "Scegli fino a {max} opzioni.",
+    "multipleHintAny": "Scegli una o più opzioni.",
+    "maxReached": "Puoi scegliere al massimo {max} opzioni.",
+    "ratingHint": "Scegli un punteggio.",
+    "ratingScale": "Punteggio da {min} a {max}",
+    "rankingHint": "Metti le opzioni in ordine, dalla migliore. Trascina un'opzione, usa i suoi pulsanti oppure premi Alt con i tasti freccia.",
+    "nameLabel": "Il tuo nome (facoltativo)",
+    "nameHint": "Senza nome la tua risposta è anonima.",
+    "submit": "Invia risposta",
+    "update": "Modifica risposta",
+    "sending": "Invio in corso…",
+    "sent": "La tua risposta è stata inviata. Puoi modificarla finché il sondaggio è aperto.",
+    "updated": "La tua risposta è stata modificata.",
+    "chooseFirst": "Scegli prima una risposta.",
+    "error": "Impossibile inviare la tua risposta. Riprova.",
+    "notOpen": "Questo sondaggio non è più aperto.",
+    "rateLimited": "Troppe risposte. Attendi un momento e riprova.",
+    "moveUp": "Sposta {option} in su",
+    "moveDown": "Sposta {option} in giù",
+    "dragHandle": "Trascina {option} per riordinare",
+    "moved": "{option} è ora in posizione {position} di {total}",
+    "results": "Risultati",
+    "responses": "{count} risposte",
+    "oneResponse": "1 risposta",
+    "average": "Punteggio medio: {value}",
+    "points": "{count} punti",
+    "votes": "{count} voti",
+    "noResultsYet": "Nessuna risposta ancora."
+  },
+  "published": {
+    "passwordTitle": "Questa presentazione è protetta",
+    "passwordBody": "Digita la password che ti è stata fornita per aprire {title}.",
+    "passwordLabel": "Password",
+    "unlock": "Apri presentazione",
+    "unlocking": "Apertura…",
+    "wrongPassword": "La password non è corretta.",
+    "unlockFailed": "Impossibile verificare la password. Riprova.",
+    "notFound": {
+      "title": "Presentazione non trovata",
+      "body": "Questo link non porta più a una presentazione. Potrebbe essere scaduto o ritirato."
+    },
+    "loading": "Caricamento della presentazione…",
+    "loadFailed": "Impossibile caricare la presentazione.",
+    "retry": "Riprova",
+    "sessionExpired": "La verifica della password è scaduta. Digita di nuovo la password.",
+    "controls": "Controlli della presentazione",
+    "previous": "Diapositiva precedente",
+    "next": "Diapositiva successiva",
+    "play": "Riproduci automaticamente",
+    "pause": "Metti in pausa",
+    "slideOf": "Diapositiva {number} di {total}",
+    "slidePicker": "Vai alla diapositiva",
+    "slideChanged": "Diapositiva {number} di {total}: {title}",
+    "untitledSlide": "Diapositiva senza titolo",
+    "keyboardHint": "Usa i tasti freccia per spostarti tra le diapositive.",
+    "emptyDeck": "Questa presentazione non ha diapositive."
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "Preferências de e-mail",
+    "unsubscribeTitle": "Cancelar assinatura · {workspace}",
+    "preferencesTitle": "Preferências de e-mail · {workspace}",
+    "confirmTitle": "Confirme sua inscrição"
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "body": "Não há nada aqui. Abra o link do e-mail que você recebeu."
+  },
+  "invalid": {
+    "title": "Este link não funciona mais",
+    "body": "Abra o link em um e-mail mais recente do remetente."
+  },
+  "error": {
+    "title": "Algo deu errado",
+    "body": "Não foi possível carregar esta página. Verifique sua conexão e tente novamente.",
+    "retry": "Tentar novamente"
+  },
+  "rateLimited": "Muitas tentativas. Aguarde um minuto e tente novamente.",
+  "unsubscribe": {
+    "title": "Cancelar inscrição",
+    "intro": "Você recebe e-mails de {workspace} em {email}.",
+    "topicIntro": "Este e-mail foi enviado a você como parte de {topic}.",
+    "topicButton": "Cancelar inscrição em {topic}",
+    "allButton": "Cancelar inscrição em tudo",
+    "reasonLegend": "Por que você está cancelando a inscrição? (opcional)",
+    "reasons": {
+      "tooMany": "Recebo e-mails demais",
+      "notRelevant": "Os e-mails não são relevantes para mim",
+      "neverSignedUp": "Nunca me inscrevi para receber estes e-mails",
+      "other": "Outro motivo"
+    },
+    "detailsLabel": "Quer acrescentar algo? (opcional)",
+    "working": "Cancelando inscrição…",
+    "failed": "Não foi possível cancelar sua inscrição. Tente novamente.",
+    "doneTopicTitle": "Sua inscrição em {topic} foi cancelada",
+    "doneTopicBody": "{workspace} não enviará mais e-mails de {topic} para {email}. Um e-mail que já estava a caminho ainda pode chegar.",
+    "doneAllTitle": "Sua inscrição foi cancelada",
+    "doneAllBody": "{workspace} não enviará mais e-mails de marketing para {email}. Um e-mail que já estava a caminho ainda pode chegar.",
+    "preferencesLink": "Gerenciar suas preferências de e-mail"
+  },
+  "preferences": {
+    "title": "Preferências de e-mail",
+    "intro": "Escolha quais e-mails {workspace} envia para {email}.",
+    "legend": "Tópicos",
+    "empty": "Não há tópicos para escolher.",
+    "save": "Salvar preferências",
+    "saving": "Salvando…",
+    "saved": "Suas preferências foram salvas.",
+    "failed": "Não foi possível salvar suas preferências. Tente novamente.",
+    "unsubscribeAll": "Cancelar inscrição em tudo",
+    "unsubscribedAll": "Você cancelou a inscrição em tudo. Reative um tópico e salve para voltar a recebê-lo."
+  },
+  "confirm": {
+    "working": "Confirmando sua inscrição…",
+    "noScript": "Selecione o botão para confirmar sua inscrição.",
+    "submit": "Confirmar minha inscrição",
+    "confirmedTitle": "Sua inscrição está confirmada",
+    "confirmedBody": "Obrigado. Você receberá e-mails de {workspace} neste endereço.",
+    "confirmedGeneric": "Obrigado. Você receberá os e-mails para os quais se inscreveu.",
+    "topicsLabel": "Você está inscrito em:",
+    "expiredTitle": "Este link expirou",
+    "expiredBody": "Os links de confirmação funcionam por 7 dias. Inscreva-se novamente para receber um novo.",
+    "invalidTitle": "Este link não funciona",
+    "invalidBody": "Este link de confirmação não é válido. Verifique se você abriu o link completo do e-mail.",
+    "failed": "Não foi possível confirmar sua inscrição. Tente novamente."
+  }
+}

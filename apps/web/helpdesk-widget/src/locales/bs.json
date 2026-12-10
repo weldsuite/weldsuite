@@ -1,0 +1,125 @@
+{
+  "rating": {
+    "prompt": "Jeste li zadovoljni našom uslugom?",
+    "hint": "Ocijenite ovaj razgovor",
+    "star": "{rating} od 5",
+    "labels": [
+      "Užasno",
+      "Loše",
+      "U redu",
+      "Dobra",
+      "Odlično"
+    ],
+    "commentPlaceholder": "Recite nam više (neobavezno)",
+    "submit": "Pošalji",
+    "thanks": "Hvala na povratnim informacijama!",
+    "failed": "Slanje ocjene nije uspjelo. Pokušajte ponovo.",
+    "rated": "Ovaj razgovor ste ocijenili s {rating}/5"
+  },
+  "away": {
+    "title": "Trenutno nismo dostupni",
+    "message": "Ostavite poruku i javit ćemo vam se e-poštom.",
+    "backAt": "Vraćamo se u {time}",
+    "backOn": "Vraćamo se {day} u {time}",
+    "emailTitle": "Ostavite svoju adresu e-pošte da bismo vam mogli odgovoriti",
+    "emailHint": "Trenutno nismo dostupni, pa ćemo vam odgovoriti e-poštom."
+  },
+  "replyTime": {
+    "few_minutes": "Obično odgovara za nekoliko minuta",
+    "hour": "Obično odgovara u roku od sat vremena",
+    "few_hours": "Obično odgovara za nekoliko sati",
+    "day": "Obično odgovara u roku od jednog dana"
+  },
+  "signIn": {
+    "title": "Prijavite se da biste razgovarali s nama",
+    "message": "Prijavite se na {site} da biste razgovarali s nama.",
+    "messageNoSite": "Prijavite se na ovoj web stranici da biste razgovarali s nama.",
+    "hint": "Kada se prijavite, vaši razgovori će se prikazivati ovdje."
+  },
+  "selfService": {
+    "suggestionsTitle": "Ovi članci bi mogli pomoći",
+    "openArticle": "Otvori članak",
+    "showExcerpt": "Prikaži sažetak",
+    "hideExcerpt": "Sakrij sažetak",
+    "dismiss": "Odbaci"
+  },
+  "thread": {
+    "you": "Vi",
+    "justNow": "Upravo sada"
+  },
+  "common": {
+    "close": "Zatvori",
+    "back": "Nazad",
+    "support": "Podrška",
+    "conversation": "Razgovor"
+  },
+  "launcher": {
+    "open": "Otvori widget za pomoć",
+    "close": "Zatvori widget za pomoć",
+    "logoAlt": "Pomoć"
+  },
+  "nav": {
+    "home": "Početna",
+    "messages": "Poruke"
+  },
+  "home": {
+    "greeting": "Zdravo, {name} 👋",
+    "greetingNoName": "Zdravo 👋",
+    "recentMessage": "Nedavna poruka",
+    "sendMessage": "Pošaljite nam poruku"
+  },
+  "messages": {
+    "title": "Poruke",
+    "empty": "Nema poruka",
+    "emptyHint": "Ovdje će se prikazivati poruke tima",
+    "closed": "Zatvoreno"
+  },
+  "conversation": {
+    "notSent": "Nije poslano · Dodirnite za ponovni pokušaj",
+    "sending": "Slanje…",
+    "closedEvent": "Razgovor je zatvoren",
+    "reopenedEvent": "Razgovor je ponovo otvoren",
+    "assignedEvent": "Član tima se pridružio razgovoru",
+    "replySoon": "Tim će odgovoriti čim bude mogao",
+    "typing": "{name} kuca…",
+    "typingLabel": "Piše",
+    "closedNotice": "Ovaj razgovor je zatvoren. Pošaljite poruku da biste ga ponovo otvorili.",
+    "askPlaceholder": "Postavite pitanje…",
+    "replyPlaceholder": "Napišite odgovor…",
+    "messageLabel": "Poruka",
+    "attach": "Priloži datoteku",
+    "send": "Pošalji",
+    "removeFile": "Ukloni {name}"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "Možete priložiti najviše {count} datoteku",
+      "few": "Možete priložiti najviše {count} datoteke",
+      "other": "Možete priložiti najviše {count} datoteka"
+    },
+    "unsupportedType": "Ova vrsta datoteke nije podržana",
+    "tooLarge": "Datoteka je prevelika (najviše {size} MB)",
+    "uploadFailed": "Otpremanje nije uspjelo"
+  },
+  "email": {
+    "notifiedAt": "Obavještenje ćete primiti na {email}",
+    "title": "Primajte obavještenja e-poštom",
+    "hint": "Poslat ćemo vam e-mail kada odgovorimo, u slučaju da ste otišli.",
+    "placeholder": "vi@example.com",
+    "save": "Sačuvaj",
+    "invalid": "Unesite važeću adresu e-pošte."
+  },
+  "time": {
+    "now": "sada",
+    "minutes": "{count} min",
+    "hours": "{count} h",
+    "days": "{count} d."
+  },
+  "poweredBy": "Pokreće",
+  "errors": {
+    "title": "Nešto je pošlo po zlu",
+    "body": "U widgetu je došlo do greške.",
+    "retry": "Pokušaj ponovo",
+    "loadFailed": "Čet se nije mogao učitati. Pokušajte ponovo kasnije."
+  }
+}

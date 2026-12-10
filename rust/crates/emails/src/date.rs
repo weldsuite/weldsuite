@@ -1,5 +1,6 @@
 //! `formatDate` (`packages/core/emails/src/format.ts`): the long date
-//! `Intl.DateTimeFormat` writes for `en-US` and `nl-NL`, in the recipient's
+//! `Intl.DateTimeFormat` writes in the recipient's language
+//! (`email-format.date.*`, checked against `Intl` by `pnpm rust:i18n`) and
 //! time zone.
 
 use jiff::Timestamp;
@@ -8,12 +9,13 @@ use jiff::tz::TimeZone;
 
 use crate::{EmailError, EmailLocale};
 
-/// A weekday's long name, from the language's `format.weekday.long` names.
-fn weekday(day: Weekday, locale: EmailLocale) -> String {
-    weldsuite_i18n::format::weekday_name(
-        locale.locale(),
-        u8::try_from(day.to_monday_zero_offset()).unwrap_or(0),
-        true,
+/// A weekday's long name as the long date writes it
+/// (`email-format.date.weekday.<n>`, Monday `0`): Finnish writes
+/// "torstaina" there, not "torstai".
+fn weekday(day: Weekday, locale: EmailLocale) -> &'static str {
+    crate::data::format_text(
+        locale,
+        &format!("date.weekday.{}", day.to_monday_zero_offset()),
     )
 }
 
@@ -31,12 +33,13 @@ pub fn format_date(iso: &str, locale: EmailLocale, time_zone: &str) -> Result<St
     Ok(weldsuite_i18n::fill(
         crate::data::format_text(locale, "date.long"),
         &[
-            ("weekday", &weekday),
+            ("weekday", weekday),
             (
                 "month",
                 &crate::data::month_long(locale, u8::try_from(date.month()).unwrap_or(1)),
             ),
             ("d", &date.day().to_string()),
+            ("dd", &format!("{:02}", date.day())),
             ("y", &date.year().to_string()),
         ],
     ))

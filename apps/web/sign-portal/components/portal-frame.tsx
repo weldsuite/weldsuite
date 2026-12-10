@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react';
-import { Signature } from 'lucide-react';
+import { useId, type ReactNode } from 'react';
+import { Languages, Signature } from 'lucide-react';
 import { cn } from '@weldsuite/ui/lib/utils';
 import { safeLogoUrl } from '@/lib/brand';
-import { dictionaries, LOCALES, type Locale } from '@/lib/i18n';
+import { isLocale, languageName, LOCALES, type Locale } from '@/lib/i18n';
 import { usePortal } from './portal-context';
 
 interface PortalFrameProps {
@@ -17,8 +17,11 @@ interface PortalFrameProps {
 
 /** Page chrome: workspace branding, language switch, a footer line. */
 export function PortalFrame({ brand, onLocaleChange, actions, hasBottomBar, children }: Readonly<PortalFrameProps>) {
-  const { t, locale } = usePortal();
+  const { t, locale, pendingLocale } = usePortal();
   const logo = safeLogoUrl(brand?.logoUrl);
+  const languageId = useId();
+  // The switch shows a chosen language at once; the text follows when it has loaded.
+  const selected = pendingLocale ?? locale;
   return (
     <div className="flex min-h-dvh flex-col bg-muted/30">
       <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
@@ -31,23 +34,27 @@ export function PortalFrame({ brand, onLocaleChange, actions, hasBottomBar, chil
             )}
             {brand ? <span className="truncate text-sm font-semibold">{brand.name}</span> : null}
           </div>
-          <div role="group" aria-label={t.language} className="flex shrink-0 overflow-hidden rounded-md border text-xs font-medium">
-            {LOCALES.map((code) => (
-              <button
-                key={code}
-                type="button"
-                lang={code}
-                aria-pressed={locale === code}
-                aria-label={dictionaries[code].languageName}
-                onClick={() => onLocaleChange(code)}
-                className={cn(
-                  'px-2.5 py-1.5 uppercase focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-                  locale === code ? 'bg-foreground text-background' : 'bg-background text-muted-foreground hover:bg-muted',
-                )}
-              >
-                {code}
-              </button>
-            ))}
+          <div className="flex shrink-0 items-center gap-1.5">
+            <label htmlFor={languageId} className="flex size-6 items-center justify-center text-muted-foreground">
+              <Languages className="size-4" aria-hidden="true" />
+              <span className="sr-only">{t.language}</span>
+            </label>
+            {/* Forty languages: a native select, so phones show their own picker. Each name is in its own language. */}
+            <select
+              id={languageId}
+              value={selected}
+              lang={selected}
+              onChange={(e) => {
+                if (isLocale(e.target.value)) onLocaleChange(e.target.value);
+              }}
+              className="h-8 max-w-36 rounded-md border bg-background px-2 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+            >
+              {LOCALES.map((code) => (
+                <option key={code} value={code} lang={code}>
+                  {languageName(code)}
+                </option>
+              ))}
+            </select>
           </div>
           {actions}
         </div>

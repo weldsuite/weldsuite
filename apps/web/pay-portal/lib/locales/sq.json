@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Shikoni, shkarkoni dhe paguani faturën tuaj ose pranoni ofertën tuaj.",
+  "home": {
+    "title": "Fatura dhe oferta",
+    "body": "Hapni lidhjen në email-in që morët për të parë faturën ose ofertën tuaj, për ta shkarkuar dhe për ta paguar ose pranuar online."
+  },
+  "invalid": {
+    "title": "Kjo lidhje nuk është më e vlefshme",
+    "body": "Kjo lidhje nuk është më e vlefshme. Kërkojini dërguesit një të re."
+  },
+  "error": {
+    "title": "Diçka shkoi keq",
+    "body": "Kjo faqe nuk mund të ngarkohej. Kontrolloni lidhjen tuaj dhe provoni përsëri.",
+    "retry": "Provo përsëri"
+  },
+  "kind": {
+    "invoice": "Faturë",
+    "quote": "Citim"
+  },
+  "from": "Nga",
+  "billTo": "Faturohet te",
+  "quoteFor": "Përgatitur për",
+  "issueDate": "Data e lëshimit",
+  "dueDate": "Afati i pagesës",
+  "validUntil": "E vlefshme deri më",
+  "lines": {
+    "caption": "Rreshtat",
+    "description": "Përshkrimi",
+    "quantity": "Sasia",
+    "unitPrice": "Çmimi për njësi",
+    "vat": "TVSH",
+    "total": "Totali"
+  },
+  "totals": {
+    "subtotal": "Nëntotali",
+    "vatAt": "TVSH {rate}%",
+    "total": "Totali",
+    "paid": "Paguar",
+    "balanceDue": "Bilanci i mbetur"
+  },
+  "notes": "Shënime",
+  "paymentTerms": "Kushtet e pagesës",
+  "details": {
+    "title": "Paguaj me transfertë bankare",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Referenca",
+    "vatNumber": "Numri i TVSH-së",
+    "registrationNumber": "Dhoma e Tregtisë",
+    "email": "Email",
+    "phone": "Telefoni"
+  },
+  "status": {
+    "paid": {
+      "title": "Paguar",
+      "body": "Kjo faturë është paguar. Faleminderit."
+    },
+    "partiallyPaid": {
+      "title": "Paguar pjesërisht",
+      "body": "Mbetet ende e hapur një shumë prej {balance}."
+    },
+    "overdue": {
+      "title": "Me vonesë",
+      "body": "Afati i kësaj fature ishte më {date}. Ju lutemi paguajeni sa më shpejt të jetë e mundur."
+    },
+    "cancelled": {
+      "title": "Anuluar",
+      "body": "Ky dokument u anulua. Nuk ka asgjë për të paguar."
+    },
+    "pending": {
+      "title": "Pagesë në pritje",
+      "body": "Pagesa juaj po përpunohet. Kjo mund të zgjasë pak."
+    },
+    "accepted": {
+      "title": "Pranuar",
+      "body": "Kjo ofertë është pranuar."
+    },
+    "declined": {
+      "title": "Refuzuar",
+      "body": "Kjo ofertë u refuzua."
+    },
+    "expired": {
+      "title": "Skaduar",
+      "body": "Kjo ofertë ishte e vlefshme deri më {date} dhe nuk mund të pranohet më.",
+      "bodyWithoutDate": "Kjo ofertë ka skaduar dhe nuk mund të pranohet më."
+    }
+  },
+  "actions": {
+    "downloadPdf": "Shkarko PDF",
+    "payNow": "Paguaj tani {amount}",
+    "paying": "Po hapet faqja e pagesës",
+    "printPage": "Printo"
+  },
+  "pay": {
+    "methods": "Paguani online me iDEAL, Bancontact, kartë ose një metodë tjetër.",
+    "conflict": "Nuk ka mbetur asgjë për t'u paguar për këtë dokument. Ringarkoni faqen për të parë gjendjen e tij më të fundit.",
+    "unavailable": "Pagesa online nuk është e disponueshme për momentin. Mund të paguani me transfertë bankare me të dhënat më poshtë.",
+    "rateLimited": "Shumë përpjekje. Prisni një minutë dhe provoni përsëri.",
+    "notFound": "Kjo lidhje nuk është më e vlefshme. Kërkojini dërguesit një të re.",
+    "generic": "Nuk mundëm ta nisnim pagesën. Ju lutemi provoni përsëri."
+  },
+  "accept": {
+    "title": "Prano këtë ofertë",
+    "intro": "Shkruani emrin dhe adresën tuaj të email-it për të pranuar këtë ofertë.",
+    "name": "Emri i plotë",
+    "email": "Adresa e emailit",
+    "emailHint": "Formati: you@example.com",
+    "agree": "E pranoj këtë ofertë dhe kushtet e saj",
+    "submit": "Prano ofertën",
+    "submitting": "Po pranohet",
+    "nameRequired": "Shkruani emrin tuaj të plotë.",
+    "emailInvalid": "Shkruani një adresë email-i në formatin you@example.com.",
+    "agreeRequired": "Shënoni kutinë për të pranuar ofertën.",
+    "errorPrefix": "Gabim",
+    "conflict": "Kjo ofertë nuk mund të pranohet më. Ringarkoni faqen për të parë gjendjen e saj më të fundit.",
+    "rateLimited": "Shumë përpjekje. Prisni një minutë dhe provoni përsëri.",
+    "notFound": "Kjo lidhje nuk është më e vlefshme. Kërkojini dërguesit një të re.",
+    "generic": "Nuk mundëm ta ruanim përgjigjen tuaj. Ju lutemi provoni përsëri.",
+    "doneTitle": "Oferta u pranua",
+    "doneBody": "Pranuar nga {name} më {when}.",
+    "thanks": "Faleminderit. Dërguesi është njoftuar."
+  },
+  "return": {
+    "title": "Pagesë",
+    "received": {
+      "title": "Pagesa u mor",
+      "body": "Faleminderit. Pagesa juaj u mor."
+    },
+    "pending": {
+      "title": "Pagesë në pritje",
+      "body": "Pagesa juaj nuk është konfirmuar ende. Kjo mund të zgjasë pak: kontrolloni përsëri pas një minute."
+    },
+    "notCompleted": {
+      "title": "Pagesa nuk u krye",
+      "body": "Pagesa nuk u krye dhe nuk u tarifua asgjë. Mund të provoni përsëri."
+    },
+    "tryAgain": "Provo përsëri",
+    "refresh": "Kontrollo sërish",
+    "back": "Kthehu te dokumenti"
+  }
+}

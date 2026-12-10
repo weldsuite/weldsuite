@@ -34,7 +34,8 @@ A language whose translation memory is not complete (a new one, say) is marked
 `experimental: true`: it still loads, but it is left out of the pickers, of browser and
 header language detection, and of the server and native exports, so nobody lands in a
 half-English UI. Set it to `false` when `pnpm i18n:translate status` shows the language
-complete, then run `pnpm rust:i18n`, `pnpm i18n:translate mobile` and `pnpm mobile:generate`.
+complete, then run `pnpm rust:i18n`, `pnpm i18n:translate write`, `pnpm rust:emails` and
+`pnpm mobile:generate`.
 "Complete" leaves room for a few dozen texts that are names, codes or lists of values
 (`Google Drive`, `todo, in_progress, done`): they read the same in English, so a memory
 does not need them.
@@ -62,7 +63,7 @@ translated again, never as a stale or shifted translation. `translation-memory.t
 one module the runtime and the tooling share.
 
 You do not add keys for these languages. New or changed English strings are translated in
-batches with `pnpm i18n:translate` (`status`, `prepare`, `check`, `ingest`, `mobile`; the
+batches with `pnpm i18n:translate` (`status`, `prepare`, `check`, `ingest`, `write`; the
 header of `scripts/i18n-translate.mts` explains each step): `prepare` writes chunk files of
 what a language lacks, with the translator brief (`scripts/translate-brief.md`) and the
 language's glossary (`glossaries/<locale>.tsv`, the product terms in the words the memory
@@ -70,14 +71,21 @@ already uses). Whoever translates (an LLM agent, a vendor, a person) answers the
 runs `check` on each answer file, which applies `ingest`'s rules so mistakes are fixed
 first; `ingest` keeps what passes the checks (placeholders, brand names, markdown, script,
 length) and lists the rest. The same memories feed the server (`pnpm rust:i18n`: the
-`server-*.ts` text and the API error messages) and the native apps
-(`pnpm i18n:translate mobile`, then `pnpm mobile:generate`). Number, date, month and
-weekday data of these languages is not translated: `pnpm rust:i18n` writes it from `Intl`.
+`server-*.ts` text and the API error messages) and, through `pnpm i18n:translate write`,
+everything that does not load these catalogs: the portals (`<app>/lib/locales/<locale>.json`,
+read with `portalDictionaries` and `requestLocale` of `@weldsuite/i18n/portal`),
+the helpdesk widget, the WeldPass extension (Chrome's `_locales` format), the system emails
+(`packages/core/emails/src/locales`, then `pnpm rust:emails`) and the native apps (then
+`pnpm mobile:generate`). `write --check` fails when one of those files is stale (CI, Lint).
+Number, date, month and weekday data of these languages is not translated: `pnpm rust:i18n`
+writes it from `Intl`, the system emails' date, time and zone formats included
+(`scripts/email-intl-format.ts`, which checks what the Rust emails write against `Intl`).
+The emails' month names come from `Intl` too, in the form a month takes before a year
+(`write`): the memory keys a text by its English, and "May" is both a full and a short month.
 
-The translations are machine translations that no native speaker has reviewed yet. System
-emails (`emails.ts`) are not exported for these languages, so mail to them is written in
-English, as are the legally authored texts (eIDAS signing, form and shop templates) and the
-portals, which keep their own four-language dictionaries.
+The translations are machine translations that no native speaker has reviewed yet. The
+legally authored texts (eIDAS signing, form and shop templates) stay in the four hand-kept
+languages.
 
 ---
 

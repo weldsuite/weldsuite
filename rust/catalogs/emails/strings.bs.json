@@ -1,0 +1,895 @@
+{
+  "aiProvider": {
+    "body": "{who} je omogućio {provider} kao AI provajdera za {workspace}. Funkcije postavljene da ga koriste šalju svoj sadržaj provajderu {provider}, koji ga obrađuje izvan EU.",
+    "enabledBy": "Omogućio",
+    "greeting": "Zdravo {name},",
+    "greetingNoName": "Zdravo,",
+    "heading": "{provider} je omogućen za AI",
+    "keyOwn": "Vlastiti ključ radnog prostora",
+    "keySource": "Plaćeno putem",
+    "keyWeldsuite": "Račun WeldSuite, naplaćeno kao AI krediti",
+    "kicker": "AI postavke",
+    "note": "Ovu e-poštu primate jer ste vlasnik radnog prostora. Provajdera možete ponovo isključiti u AI postavkama.",
+    "open": "Otvori AI postavke",
+    "outsideEu": "Izvan EU",
+    "preview": "{provider} obrađuje podatke izvan EU.",
+    "provider": "Provajder",
+    "region": "Regija",
+    "subject": "{provider} je omogućen za AI u \"{workspace}\""
+  },
+  "appAccess": {
+    "company": "Kompanija",
+    "consent": "Pravila saglasnosti",
+    "consentValue": "{countries}: prethodna saglasnost vrijedi i za poslovne adrese",
+    "contact": "Kontakt",
+    "countries": "Zemlje",
+    "email": "E-pošta",
+    "kicker": "Novi zahtjev za pristup aplikaciji {app}",
+    "listSource": "Izvor liste",
+    "listSourceDetails": "Detalji liste",
+    "listSources": {
+      "bought_list": "Kupljena lista",
+      "other": "Ostalo",
+      "own_customers": "Vlastiti kupci",
+      "own_research": "Vlastito istraživanje"
+    },
+    "preview": "{company} je zatražio pristup aplikaciji {app}.",
+    "review": "Pregledaj zahtjev",
+    "subject": "Zahtjev za pristup: {app} za {workspace}",
+    "terms": "Verzija uslova",
+    "useCase": "Slučaj upotrebe",
+    "volume": "Slanja dnevno",
+    "website": "Web stranica",
+    "workspace": "Radni prostor",
+    "workspaceId": "ID radnog prostora"
+  },
+  "auth": {
+    "passwordReset": {
+      "body": "Primili smo zahtjev za poništavanje lozinke za {email}.",
+      "expires": "Veza i kod ističu za {minutes} minuta.",
+      "footer": "Ako niste tražili ovo, možete zanemariti ovu e-poštu. Vaša lozinka ostaje ista.",
+      "heading": "Odaberite novu lozinku",
+      "kicker": "Poništavanje lozinke",
+      "preview": "Odaberite novu lozinku za {email}.",
+      "reset": "Poništi lozinku",
+      "subject": "Poništite svoju WeldSuite lozinku",
+      "useCode": "Ili unesite ovaj kod na ekranu za poništavanje:"
+    },
+    "signInCode": {
+      "body": "Unesite ovaj kod da završite prijavu:",
+      "expires": "Kod ističe za {minutes} minuta.",
+      "footer": "Ako se niste pokušali prijaviti, neko možda zna vašu lozinku. Promijenite je što prije.",
+      "heading": "Prijavite se na WeldSuite",
+      "kicker": "Vaš kod za prijavu",
+      "preview": "Vaš kod za prijavu je {code}.",
+      "subject": "Vaš WeldSuite kod za prijavu: {code}"
+    },
+    "verifyEmail": {
+      "body": "Potvrdite ovu adresu da završite postavljanje svog računa.",
+      "confirm": "Potvrdi adresu e-pošte",
+      "expires": "Veza i kod ističu za {minutes} minuta.",
+      "footer": "Ako niste kreirali WeldSuite račun, možete zanemariti ovu e-poštu.",
+      "heading": "Dobro došli u WeldSuite",
+      "kicker": "Potvrdite svoju adresu e-pošte",
+      "preview": "Vaš kod za potvrdu je {code}.",
+      "subject": "Potvrdite svoju adresu e-pošte za WeldSuite",
+      "useCode": "Ili unesite ovaj kod na ekranu za prijavu:"
+    }
+  },
+  "billingDunning": {
+    "amount": "Iznos za plaćanje",
+    "ended": {
+      "body": "Plaćanje od {amount} za paket {plan} radnog prostora {workspace} ostalo je otvoreno, pa je radni prostor prešao na paket Free. Vaši podaci su sačuvani. Ponovo odaberite paket da vratite svoja mjesta i funkcije.",
+      "button": "Odaberite paket",
+      "heading": "Vaš paket je završio",
+      "note": "Ovu e-poštu primate jer upravljate naplatom radnog prostora.",
+      "preview": "Paket {plan} je završio jer je jedno plaćanje ostalo otvoreno.",
+      "subject": "\"{workspace}\" je sada na paketu Free"
+    },
+    "endsOn": "Paket završava",
+    "failed": {
+      "body": "Nismo mogli naplatiti {amount} za paket {plan} radnog prostora {workspace}. Vaš paket radi do {date}. Platite prije toga da ga zadržite.",
+      "button": "Plati sada",
+      "heading": "Vaše plaćanje nije prošlo",
+      "note": "Plaćanjem se također sprema način plaćanja za sljedeća obnavljanja. Ovu e-poštu primate jer upravljate naplatom radnog prostora.",
+      "preview": "Platite {amount} prije {date} da zadržite paket {plan}.",
+      "subject": "Plaćanje nije uspjelo za \"{workspace}\""
+    },
+    "failedNoMethod": {
+      "body": "Paket {plan} radnog prostora {workspace} je obnovljen, ali nema sačuvanog načina plaćanja za naplatu iznosa {amount}. Vaš paket radi do {date}. Dodajte način plaćanja prije toga da ga zadržite.",
+      "button": "Plati i dodaj način plaćanja",
+      "heading": "Vašem paketu je potreban način plaćanja",
+      "note": "Plaćanjem otvorenog iznosa sprema se vaš način plaćanja za sljedeća obnavljanja. Ovu e-poštu primate jer upravljate naplatom radnog prostora.",
+      "preview": "Dodajte način plaćanja prije {date} da zadržite paket {plan}.",
+      "subject": "Dodajte način plaćanja za \"{workspace}\""
+    },
+    "kicker": "Naplata",
+    "plan": "Paket",
+    "reminder": {
+      "body": "Za paket {plan} radnog prostora {workspace} još je otvoreno {amount}. Ako ne bude plaćeno do {date}, radni prostor prelazi na paket Free.",
+      "button": "Plati sada",
+      "heading": "Vaše plaćanje je još otvoreno",
+      "note": "Ovu e-poštu primate jer upravljate naplatom radnog prostora.",
+      "preview": "Platite {amount} prije {date} da zadržite paket {plan}.",
+      "subject": "Podsjetnik: plaćanje je otvoreno za \"{workspace}\""
+    },
+    "reminderNoMethod": {
+      "body": "Za paket {plan} radnog prostora {workspace} još je otvoreno {amount} jer nema sačuvanog načina plaćanja. Ako ne bude plaćeno do {date}, radni prostor prelazi na paket Free.",
+      "button": "Plati i dodaj način plaćanja",
+      "heading": "Vašem paketu je još potreban način plaćanja",
+      "note": "Plaćanjem otvorenog iznosa sprema se vaš način plaćanja za sljedeća obnavljanja. Ovu e-poštu primate jer upravljate naplatom radnog prostora.",
+      "preview": "Dodajte način plaćanja prije {date} da zadržite paket {plan}.",
+      "subject": "Podsjetnik: \"{workspace}\" još treba način plaćanja"
+    },
+    "renewsOn": "Obnavlja se",
+    "upcoming": {
+      "body": "Paket {plan} radnog prostora {workspace} obnavlja se {date}, ali nema sačuvanog načina plaćanja za naplatu. Dodajte način plaćanja prije {date} da zadržite paket {plan}.",
+      "button": "Dodaj način plaćanja",
+      "heading": "Dodajte način plaćanja prije {date}",
+      "note": "Ako se obnavljanje ne može naplatiti, vaš paket radi još kratko odgodno razdoblje, a zatim prelazi na paket Free. Ovu e-poštu primate jer upravljate naplatom radnog prostora.",
+      "preview": "Dodajte način plaćanja prije {date} da zadržite paket {plan}.",
+      "subject": "Dodajte način plaćanja za \"{workspace}\" prije {date}"
+    },
+    "workspace": "Radni prostor"
+  },
+  "billingInvoice": {
+    "amount": "Ukupno",
+    "amountInclVat": "Ukupno s PDV-om",
+    "body": "Hvala na plaćanju. Faktura za {workspace} je spremna i već plaćena, pa nema ništa više za platiti.",
+    "button": "Otvori naplatu",
+    "date": "Datum fakture",
+    "heading": "Faktura {number}",
+    "kicker": "Naplata",
+    "note": "Otvorite ili odštampajte fakturu u Historiji u Postavke › Naplata. Ovu e-poštu primate jer upravljate naplatom radnog prostora.",
+    "number": "Broj fakture",
+    "preview": "Faktura {number} je plaćena: {amount}",
+    "reverseNote": "PDV se obračunava obrnutim terećenjem: vi ga iskazujete u vlastitoj PDV prijavi (član 196 Direktive EU o PDV-u).",
+    "subject": "Vaša WeldSuite faktura {number} za \"{workspace}\"",
+    "vat": "PDV",
+    "vatCharged": "{amount} ({rate}%)",
+    "vatOutside": "Nema, izvan EU",
+    "vatReverse": "Prenos poreske obaveze",
+    "workspace": "Radni prostor"
+  },
+  "billingUsage": {
+    "button": "Prikaži korištenje",
+    "full": {
+      "heading": "Mjesečna kvota iskorištena",
+      "preview": "Iskorišteno je svih {allowance} ({meter}) ovog mjeseca.",
+      "spends": "{workspace} je iskoristio svih {allowance} ({meter}) koliko njegov paket uključuje ovaj mjesec. Do ponovnog početka kvote {date}, daljnje korištenje košta kredite, a staje kada krediti ponestanu.",
+      "stops": "{workspace} je iskoristio svih {allowance} ({meter}) koliko njegov paket uključuje ovaj mjesec, pa ovo korištenje staje do ponovnog početka kvote {date}. Nadogradite paket da nastavite prije toga.",
+      "subject": "\"{workspace}\" je iskoristio svu svoju kvotu ({meter}) ovaj mjesec"
+    },
+    "kicker": "Korištenje",
+    "meters": {
+      "campaign_emails": "kampanjskih e-poruka",
+      "emails": "e-pošte",
+      "form_responses": "odgovora na obrasce",
+      "sign_requests": "zahtjeva za potpis",
+      "workflow_runs": "pokretanja tokova rada"
+    },
+    "near": {
+      "heading": "Mjesečna kvota skoro iskorištena",
+      "preview": "Ovaj mjesec iskorišteno {used} od {allowance} ({meter}).",
+      "spends": "{workspace} je iskoristio {used} od {allowance} ({meter}) koliko njegov paket uključuje ovaj mjesec. Iznad kvote, daljnje korištenje košta kredite dok ne počne ponovo {date}.",
+      "stops": "{workspace} je iskoristio {used} od {allowance} ({meter}) koliko njegov paket uključuje ovaj mjesec. Kada se kvota iskoristi, ovo korištenje staje dok ne počne ponovo {date}, osim ako ne nadogradite paket.",
+      "subject": "\"{workspace}\" je iskoristio 80% svoje kvote ({meter}) ovaj mjesec"
+    },
+    "note": "Ovu e-poštu primate jer upravljate naplatom radnog prostora.",
+    "resetsOn": "Kvota počinje ponovo",
+    "used": "Iskorišteno ovaj mjesec",
+    "usedOf": "{used} od {allowance} ({meter})",
+    "workspace": "Radni prostor"
+  },
+  "billingWallet": {
+    "autoTopUpFailed": {
+      "body": "Nismo mogli naplatiti automatsko dopunjavanje od {credits} kredita za {workspace} s njegovog načina plaćanja, pa je automatsko dopunjavanje sada isključeno.",
+      "button": "Otvori naplatu",
+      "heading": "Automatsko dopunjavanje nije uspjelo",
+      "note": "Provjerite način plaćanja na stranici naplate, zatim ponovo uključite automatsko dopunjavanje. Ovu e-poštu primate jer upravljate naplatom radnog prostora.",
+      "preview": "Automatsko dopunjavanje je isključeno dok ga ponovo ne uključite.",
+      "subject": "Automatsko dopunjavanje nije uspjelo za \"{workspace}\""
+    },
+    "credits": "Potražuje",
+    "empty": {
+      "body": "{workspace} je potrošio sve svoje kredite. AI, pozivi i druga korištenja koja koštaju kredite staju dok ne kupite još.",
+      "button": "Kupi kredite",
+      "heading": "Nema više kredita",
+      "note": "Automatsko dopunjavanje može kupiti kredite umjesto vas kada stanje padne. Ovu e-poštu primate jer upravljate naplatom radnog prostora.",
+      "preview": "Korištenje koje košta kredite staje dok ne kupite još.",
+      "subject": "\"{workspace}\" nema više kredita"
+    },
+    "kicker": "Potražuje",
+    "numbersCredits": "Potrebni krediti",
+    "numbersRenewOn": "Telefonski brojevi se obnavljaju",
+    "numbersRenewal": {
+      "body": "Telefonski brojevi radnog prostora {workspace} obnavljaju se {date} za ukupno {credits} kredita, a kupljeni krediti to neće pokriti. Broj koji se ne može obnoviti se pauzira: ne prima i ne upućuje pozive dok se krediti ne dodaju.",
+      "button": "Kupi kredite",
+      "heading": "Vašim telefonskim brojevima trebaju krediti za obnavljanje",
+      "note": "Dodajte kredite prije {date} da vaši brojevi nastave raditi. Ovu e-poštu primate jer upravljate naplatom radnog prostora.",
+      "preview": "Vaši telefonski brojevi se obnavljaju {date} i trebaju {credits} kredita.",
+      "subject": "Dodajte kredite da zadržite telefonske brojeve za \"{workspace}\""
+    },
+    "planUsed": {
+      "body": "{workspace} je potrošio sve kredite uključene u paket za ovaj period. Do obnavljanja {date} korištenje se pokriva iz kupljenih kredita.",
+      "button": "Prikaži kredite",
+      "heading": "Vaši krediti paketa su potrošeni",
+      "note": "Kada i kupljeni krediti budu potrošeni, korištenje koje košta kredite staje. Ovu e-poštu primate jer upravljate naplatom radnog prostora.",
+      "preview": "Korištenje se sada pokriva iz kupljenih kredita do {date}.",
+      "subject": "Krediti paketa za \"{workspace}\" su potrošeni"
+    },
+    "renewsOn": "Krediti paketa se obnavljaju",
+    "workspace": "Radni prostor"
+  },
+  "booking": {
+    "date": "Datum",
+    "host": "Domaćin",
+    "intro": {
+      "cancelled": "Zdravo {name}, vaš sastanak s osobom {host} je otkazan.",
+      "confirmed": "Zdravo {name}, vaš sastanak s osobom {host} je potvrđen. Pozivnica je u prilogu, pa je možete dodati u svoj kalendar.",
+      "guest": "{booker} vas je dodao kao gosta na sastanak s osobom {host}. Pozivnica je u prilogu.",
+      "rescheduled": "Zdravo {name}, vaš sastanak s osobom {host} premješten je na novo vrijeme. Ažurirana pozivnica je u prilogu."
+    },
+    "joinVideoCall": "Pridruži se video pozivu",
+    "kicker": {
+      "cancelled": "Rezervacija otkazana",
+      "confirmed": "Rezervacija potvrđena",
+      "guest": "Pozvani ste",
+      "rescheduled": "Termin rezervacije promijenjen"
+    },
+    "location": "Lokacija",
+    "manage": {
+      "cancel": "otkazati",
+      "cancelled": "Je li ovo bila greška ili želite ponovo rezervisati? Odgovorite na ovu e-poštu da biste kontaktirali osobu {host}.",
+      "guest": "Pitanja? Odgovorite na ovu e-poštu da biste kontaktirali osobu {host}.",
+      "reschedule": "promijeniti termin",
+      "withLinks": "Trebate napraviti promjenu? Ovu rezervaciju možete {reschedule} ili {cancel}, ili odgovorite na ovu e-poštu da biste kontaktirali osobu {host}.",
+      "withoutLinks": "Trebate napraviti promjenu? Odgovorite na ovu e-poštu da biste kontaktirali osobu {host}."
+    },
+    "messageFrom": "Poruka od osobe {host}",
+    "phone": "Telefon",
+    "preview": {
+      "cancelled": "Vaš sastanak s osobom {host} dana {date} je otkazan.",
+      "confirmed": "Vaš sastanak s osobom {host} potvrđen je za {date}.",
+      "guest": "{booker} vas je dodao na sastanak s osobom {host} dana {date}.",
+      "rescheduled": "Vaš sastanak s osobom {host} premješten je na {date}."
+    },
+    "subject": {
+      "cancelled": "Rezervacija otkazana: {page} dana {date}",
+      "confirmed": "Rezervacija potvrđena: {page} dana {date}",
+      "guest": "Pozivnica: {page} dana {date}",
+      "rescheduled": "Termin rezervacije promijenjen: {page} dana {date}"
+    },
+    "time": "Vrijeme",
+    "videoCall": "Video poziv"
+  },
+  "calendar": {
+    "footer": "Ako niste očekivali ovu pozivnicu, možete zanemariti ovu e-poštu.",
+    "intro": {
+      "cancel": "{organizer} je otkazao događaj.",
+      "invite": "{organizer} vas je pozvao na događaj.",
+      "removed": "{organizer} vas je uklonio iz događaja.",
+      "reschedule": "{organizer} je premjestio događaj na novo vrijeme.",
+      "restored": "{organizer} je ponovo aktivirao otkazani događaj.",
+      "update": "{organizer} je ažurirao događaj."
+    },
+    "joinVideo": "Pridruži se video sastanku",
+    "joinWeldMeet": "Pridruži se WeldMeet sastanku",
+    "preview": {
+      "cancel": "{organizer} je otkazao: {title}",
+      "invite": "{organizer} vas je pozvao na: {title}",
+      "removed": "{organizer} vas je uklonio iz: {title}",
+      "reschedule": "{organizer} je premjestio {title} na novo vrijeme",
+      "restored": "{organizer} je ponovo aktivirao: {title}",
+      "update": "{organizer} je ažurirao: {title}"
+    },
+    "subject": {
+      "cancel": "Otkazano: {title}",
+      "invite": "Pozivnica: {title}",
+      "removed": "Uklonjeni ste iz: {title}",
+      "reschedule": "Termin promijenjen: {title}",
+      "restored": "Ponovo aktivno: {title}",
+      "update": "Ažurirano: {title}"
+    },
+    "viewInCalendar": "Prikaži u WeldCalendar",
+    "when": "Kada",
+    "where": "Gdje"
+  },
+  "commerce": {
+    "approvalDecided": {
+      "bodyApproved": "Vaša narudžba {order} u: {shop} u iznosu od {currency} {total} je odobrena.",
+      "bodyRejected": "Vaša narudžba {order} u: {shop} u iznosu od {currency} {total} je odbijena. Neće biti obrađena.",
+      "comment": "Komentar",
+      "decidedBy": "Odlučio: {name}.",
+      "footer": "Ova poruka je poslana u ime: {shop}.",
+      "heading": "Narudžba {order}",
+      "kickerApproved": "Narudžba je odobrena",
+      "kickerRejected": "Narudžba je odbijena",
+      "pay": "Plati sada",
+      "previewApproved": "Vaša narudžba {order} u iznosu od {currency} {total} je odobrena.",
+      "previewRejected": "Vaša narudžba {order} u iznosu od {currency} {total} je odbijena.",
+      "subjectApproved": "Narudžba {order} je odobrena",
+      "subjectRejected": "Narudžba {order} je odbijena"
+    },
+    "approvalRequested": {
+      "body": "{requester} je naručio narudžbu {order} u: {shop} u iznosu od {currency} {total}. Potrebno je vaše odobrenje.",
+      "bodyCompany": "{requester} iz kompanije {company} naručio je narudžbu {order} u: {shop} u iznosu od {currency} {total}. Potrebno je vaše odobrenje.",
+      "footer": "Ovo primate jer možete odobravati narudžbe u: {shop}.",
+      "heading": "Narudžba {order}",
+      "kicker": "Potrebno odobrenje",
+      "open": "Pregledaj narudžbu",
+      "preview": "{requester} je naručio narudžbu {order} u iznosu od {currency} {total}.",
+      "reasons": {
+        "buyer_limit": "Ukupan iznos premašuje ograničenje narudžbe ovog kupca.",
+        "company_threshold": "Ukupan iznos premašuje prag odobravanja vaše kompanije."
+      },
+      "subject": "Narudžba {order} treba vaše odobrenje"
+    },
+    "buyerInvitation": {
+      "body": "{company} vam je dao pristup da naručujete za njega u: {shop}, kao {role}.",
+      "footer": "Ova poruka je poslana u ime: {shop}. Ako je niste očekivali, možete zanemariti ovu e-poštu.",
+      "kicker": "{inviter} vam je dao pristup",
+      "kickerNoInviter": "Dat vam je pristup",
+      "open": "Otvori trgovinu",
+      "preview": "{company} vam je dao pristup za naručivanje u: {shop}.",
+      "roles": {
+        "admin": "administrator",
+        "approver": "odobravatelj",
+        "buyer": "kupac"
+      },
+      "signIn": "Prijavljujete se svojom adresom e-pošte. Svaki put vam šaljemo kod, pa vam lozinka nije potrebna.",
+      "subject": "{company} vam je dao pristup za naručivanje u: {shop}"
+    },
+    "orderConfirmation": {
+      "amount": "{currency} {amount}",
+      "awaitingApproval": "Ova narudžba čeka odobrenje kolege iz vaše kompanije. Obrađujemo je kada bude odobrena.",
+      "body": "Primili smo vašu narudžbu u: {shop}. Ovo ste naručili.",
+      "footer": "Ova poruka je poslana u ime: {shop}.",
+      "heading": "Narudžba {order}",
+      "kicker": "Potvrda narudžbe",
+      "line": "{quantity} × {name}",
+      "onInvoice": "Za ovu narudžbu dobit ćete fakturu.",
+      "preview": "Primili smo vašu narudžbu {order}.",
+      "shipping": "Dostava",
+      "subject": "Vaša narudžba {order} u: {shop}",
+      "subtotal": "Međuzbir",
+      "tax": "Porez",
+      "total": "Ukupno",
+      "view": "Prikaži svoju narudžbu"
+    }
+  },
+  "dates": {
+    "allDay": "{date} (cijeli dan)",
+    "months": [
+      "januar",
+      "februar",
+      "mart",
+      "april",
+      "maj",
+      "juni",
+      "juli",
+      "august",
+      "septembar",
+      "oktobar",
+      "novembar",
+      "decembar"
+    ]
+  },
+  "deletion": {
+    "cancelled": {
+      "body": "Zakazano brisanje radnog prostora {workspace} je otkazano. Radni prostor je ponovo aktivan.",
+      "kicker": "Brisanje otkazano",
+      "preview": "Brisanje radnog prostora {workspace} je otkazano.",
+      "subject": "Vaš WeldSuite radni prostor \"{workspace}\" je ponovo aktivan"
+    },
+    "scheduled": {
+      "body": "{workspace} je suspendovan i bit će trajno izbrisan {date}. Pristup je onemogućen dok je suspendovan.",
+      "contact": "Ako smatrate da je ovo greška, kontaktirajte WeldSuite podršku prije tog datuma. Nakon njega radni prostor i svi njegovi podaci se trajno uklanjaju.",
+      "kicker": "Radni prostor suspendovan",
+      "preview": "{workspace} će biti izbrisan {date}.",
+      "reason": "Razlog",
+      "subject": "Vaš WeldSuite radni prostor \"{workspace}\" zakazan je za brisanje"
+    }
+  },
+  "deskReport": {
+    "agentResolved": "Riješeno: {count}",
+    "agents": "Najbolji agenti",
+    "backlog": "Zaostatak sada",
+    "backlogOpen": "Otvori",
+    "backlogUnassigned": "Nedodijeljeno",
+    "backlogWaiting": "Čeka tim",
+    "csatShort": "CSAT",
+    "csvAttached": "Brojevi su priloženi kao CSV datoteka.",
+    "footer": "{name} je zakazao ovaj izvještaj (\"{schedule}\") u WeldDesk. Da biste ga zaustavili, isključite raspored u Izvještajima.",
+    "footerNoName": "Ovaj izvještaj se šalje prema rasporedu \"{schedule}\" u WeldDesk. Da biste ga zaustavili, isključite raspored u Izvještajima.",
+    "introOverview": "Kako je tim prošao u ovom periodu, u odnosu na prethodni period.",
+    "introSaved": "Najnoviji brojevi ovog izvještaja.",
+    "kicker": "WeldDesk izvještaj · {period}",
+    "kpi": {
+      "created": "Novi tiketi",
+      "csat": "CSAT",
+      "firstResponseMedian": "Prvi odgovor (medijan)",
+      "resolutionMedian": "Rješenje (medijan)",
+      "resolved": "Riješeno",
+      "slaCompliance": "Ispunjenje SLA"
+    },
+    "newValue": "novo",
+    "noChange": "bez promjene",
+    "noData": "{title}: nema podataka.",
+    "noValue": "Nema podataka",
+    "open": "Otvori izvještaj",
+    "overview": "Pregled",
+    "periodRange": "{start} do {end}",
+    "points": "bod.",
+    "preview": "{report}, {period}.",
+    "subject": "WeldDesk izvještaj: {report} ({period})",
+    "units": {
+      "day": "d",
+      "hour": "h",
+      "minute": "min",
+      "second": "s"
+    }
+  },
+  "digest": {
+    "footer": "Ovo primate kao član radnog prostora {workspace}.",
+    "heading": "Vaši zadaci",
+    "intro": "Zdravo {name}, evo šta vas čeka.",
+    "kicker": "Dnevni sažetak · {date}",
+    "manage": "Postavke sažetka",
+    "overdue": "Kasni",
+    "personal": "Lično",
+    "preview": "Kasni: {overdue}, dospijeva danas: {today}, dospijeva ove sedmice: {week}.",
+    "subject": {
+      "overdue": "Vaši zadaci: {count} kasni",
+      "upcoming": "Vaši zadaci za danas: {count}"
+    },
+    "today": "Dospijeva danas",
+    "viewAll": "Prikaži sve zadatke",
+    "week": "Dospijeva ove sedmice"
+  },
+  "enterprise": {
+    "contact": "Kontakt",
+    "email": "E-pošta",
+    "kicker": "Novi enterprise upit",
+    "org": "Clerk org",
+    "plan": "Trenutni paket",
+    "replyHint": "Odgovorite na ovu e-poštu da biste direktno odgovorili osobi {contact}.",
+    "source": "Izvor",
+    "subject": "Enterprise upit: {company} ({size})",
+    "teamSize": "Veličina tima",
+    "useCase": "Slučaj upotrebe",
+    "user": "Clerk user",
+    "workspace": "Radni prostor"
+  },
+  "forms": {
+    "code": {
+      "body": "Unesite ovaj kod u obrazac:",
+      "expires": "Kod ističe za {minutes} minuta.",
+      "footer": "Ako niste tražili ovaj kod, možete zanemariti ovu e-poštu.",
+      "kicker": "Vaš kod za otvaranje obrasca",
+      "preview": "Vaš kod je {code}.",
+      "subject": "Vaš kod za otvaranje \"{title}\": {code}"
+    },
+    "digest": {
+      "anonymous": "Anonimno",
+      "button": "Prikaži sve odgovore",
+      "footer": "Ovaj dnevni sažetak primate od radnog prostora {workspace} jer pratite ovaj obrazac.",
+      "intro": "Od posljednjeg sažetka stiglo je novih odgovora: {count}.",
+      "kicker": "Dnevni sažetak",
+      "latest": "Najnoviji odgovori",
+      "more": "I još: {count}.",
+      "preview": "Novih odgovora na \"{title}\" od posljednjeg sažetka: {count}.",
+      "subject": "Novih odgovora na \"{title}\": {count}"
+    },
+    "invite": {
+      "button": "Otvori obrazac",
+      "closes": "Obrazac se zatvara {date}.",
+      "footer": "Ova veza je lična. Molimo ne prosljeđujte je.",
+      "kicker": "{sender} vas je pozvao da popunite obrazac",
+      "messageFrom": "Poruka od: {sender}",
+      "preview": "{title}: vaša lična veza je unutra.",
+      "reminderKicker": "Podsjetnik od osobe {sender}: još niste odgovorili",
+      "reminderPreview": "Još niste popunili \"{title}\".",
+      "reminderSubject": "Podsjetnik: \"{title}\"",
+      "subject": "{sender} vas je pozvao da popunite \"{title}\""
+    },
+    "quota": {
+      "bodyFull": "Vaši obrasci novim posjetiocima prikazuju \"trenutno ne prima odgovore\". Osobe koje već popunjavaju obrazac mogu ga i dalje poslati.",
+      "bodyNear": "Obrasci nastavljaju primati odgovore dok se ograničenje ne dostigne.",
+      "button": "Prikaži pakete",
+      "footer": "Ovo primate jer ste administrator radnog prostora.",
+      "headingFull": "Iskoristili ste sve svoje mjesečne odgovore",
+      "headingNear": "Iskoristili ste {percent}% svojih mjesečnih odgovora",
+      "kicker": "WeldForms korištenje",
+      "previewFull": "Svih {limit} odgovora za ovaj mjesec je iskorišteno ({used}).",
+      "previewNear": "Ovaj mjesec iskorišteno {used} od {limit} odgovora.",
+      "resets": "Brojanje počinje ponovo {date}.",
+      "subjectFull": "{workspace} je dostigao mjesečno ograničenje odgovora na obrasce",
+      "subjectNear": "{workspace} je iskoristio 80% svojih mjesečnih odgovora na obrasce",
+      "usage": "{used} od {limit} završenih odgovora ovaj mjesec."
+    },
+    "receipt": {
+      "body": "Evo kopije vaših odgovora.",
+      "footer": "Ovu kopiju primate jer ste verifikovali ovu adresu u obrascu.",
+      "kicker": "Hvala na odgovoru",
+      "preview": "Kopija onoga što ste poslali u \"{title}\".",
+      "reference": "Odgovor #{number}",
+      "subject": "Vaši odgovori na \"{title}\""
+    },
+    "response": {
+      "button": "Otvori odgovor",
+      "footer": "Ovo primate jer pratite ovaj obrazac. Promijenite to u postavkama obavještenja obrasca.",
+      "kicker": "Novi odgovor",
+      "kickerFrom": "Novi odgovor od: {respondent}",
+      "linkOnly": "Ovaj obrazac ima privatna polja, pa odgovori nisu u ovoj e-poruci. Otvorite odgovor da ih pročitate.",
+      "preview": "Neko je odgovorio na \"{title}\".",
+      "subject": "Novi odgovor na \"{title}\""
+    }
+  },
+  "hrBank": {
+    "byHr": "Bankovne podatke na koje vam poslodavac {employer} isplaćuje platu promijenio je HR, dana {when}.",
+    "byYou": "Promijenili ste bankovne podatke na koje vam poslodavac {employer} isplaćuje platu, dana {when}.",
+    "greeting": "Zdravo {name},",
+    "greetingNoName": "Zdravo,",
+    "heading": "Vaši bankovni podaci su promijenjeni",
+    "kicker": "Obračun plata",
+    "notYou": "Ako ovo niste očekivali, odmah obavijestite HR, prije sljedećeg obračuna plata.",
+    "preview": "Račun na koji vam se isplaćuje plata je promijenjen.",
+    "privacy": "Radi vaše privatnosti, broj računa se nikada ne šalje e-poštom.",
+    "subject": "Vaši bankovni podaci za platni spisak su promijenjeni"
+  },
+  "hrPayslip": {
+    "body": "Vaša platna lista od poslodavca {employer} za isplatu dana {date} je spremna. Možete je pročitati i preuzeti u My HR.",
+    "greeting": "Zdravo {name},",
+    "greetingNoName": "Zdravo,",
+    "heading": "Vaša platna lista je spremna",
+    "kicker": "Platna lista",
+    "open": "Otvori moju platnu listu",
+    "preview": "Nova platna lista od poslodavca {employer} je spremna za čitanje.",
+    "privacy": "Radi vaše privatnosti, podaci o plati se nikada ne šalju e-poštom.",
+    "subject": "Vaša platna lista od poslodavca {employer} je spremna"
+  },
+  "layout": {
+    "linkFallback": "Ili otvorite ovu vezu:",
+    "sentVia": "Poslano putem: {product}"
+  },
+  "meet": {
+    "footer": "Ako niste očekivali ovu pozivnicu, možete zanemariti ovu e-poštu.",
+    "intro": "{organizer} vas je pozvao na video sastanak.",
+    "join": "Pridruži se sastanku",
+    "noAccount": "Nije potreban račun. Veza otvara sastanak u vašem pregledniku.",
+    "subject": "{organizer} vas je pozvao na: {title}",
+    "when": "Kada"
+  },
+  "notifications": {
+    "footer": "Ovo primate jer su obavještenja e-poštom uključena.",
+    "manage": "Postavke obavještenja",
+    "open": "Otvori u WeldSuite"
+  },
+  "outboundAlert": {
+    "domains": "Domene primalaca",
+    "kicker": "Upozorenje o odlaznoj pošti",
+    "preview": "{summary}",
+    "recipients": "Primaoci prvog kontakta danas",
+    "review": "Otvori u administratorskoj konzoli",
+    "riskScore": "Rezultat rizika",
+    "severities": {
+      "info": "Info",
+      "urgent": "Hitno",
+      "warning": "Upozorenje"
+    },
+    "severity": "Ozbiljnost",
+    "sources": "Poslano putem",
+    "state": "Stanje slanja",
+    "subject": "[{severity}] Odlazna pošta: {trigger} u {workspace}",
+    "templateSubject": "Predmet predloška",
+    "trigger": "Okidač",
+    "triggers": {
+      "bounce_rate": "Visoka stopa odbijanja",
+      "cold_outreach_template": "Predložak hladne akvizicije",
+      "complaints": "Pritužbe na spam",
+      "phishing": "Phishing ili prevara",
+      "platform_budget": "Budžet slanja platforme",
+      "risk_score": "Visok rezultat rizika",
+      "staff_review": "Pregled osoblja"
+    },
+    "verdict": "AI presuda",
+    "workspace": "Radni prostor",
+    "workspaceId": "ID radnog prostora"
+  },
+  "panel": {
+    "alert": {
+      "bodyFired": "{metric} je iznosio {value} za {period}: {condition}.",
+      "bodyResolved": "{metric} je iznosio {value} za {period}, više nije {condition}.",
+      "bodyTest": "Ovo je test. Kada se upozorenje aktivira, njegova poruka stiže ovamo kao ova.",
+      "button": "Otvori upozorenje",
+      "checked": "Provjereno",
+      "condition": "Uslov",
+      "conditionAbove": "iznad {value}",
+      "conditionAnomaly": "izvan očekivanog raspona",
+      "conditionAny": "promijenjeno za {percent}% ili više u odnosu na prethodni period",
+      "conditionBelow": "ispod {value}",
+      "conditionDecrease": "manje za {percent}% ili više u odnosu na prethodni period",
+      "conditionIncrease": "više za {percent}% ili više u odnosu na prethodni period",
+      "footer": "Ovo primate jer ste primalac ovog WeldPanel upozorenja.",
+      "headingFired": "{alert} se aktivira",
+      "headingResolved": "{alert} se vratilo u normalu",
+      "headingTest": "Testna poruka za {alert}",
+      "intervals": {
+        "daily": "Svaki dan",
+        "hourly": "Svaki sat",
+        "weekly": "Svake sedmice"
+      },
+      "kicker": "WeldPanel upozorenje · {project}",
+      "limit": "Ograničenje",
+      "metric": "Metrika",
+      "noData": "nema podataka",
+      "period": "Period",
+      "preview": "{metric}: {value}",
+      "sensitivity": {
+        "high": "visoka osjetljivost",
+        "low": "niska osjetljivost",
+        "medium": "srednja osjetljivost"
+      },
+      "subjectFired": "Upozorenje: {alert}",
+      "subjectResolved": "Riješeno: {alert}",
+      "subjectTest": "Test: {alert}",
+      "value": "Vrijednost",
+      "weekOf": "sedmica od {date}"
+    },
+    "exportFailing": {
+      "body": "Posljednjih {count} pokušaja pisanja u {bucket} nije uspjelo. WeldPanel nastavlja pokušavati; ništa se ne preskače, pa izvoz sustiže kada odredište ponovo prihvati datoteke.",
+      "button": "Otvori izvoze",
+      "error": "Posljednja greška",
+      "footer": "Ovo primate jer ste postavili ovaj izvoz.",
+      "heading": "Izvoz {name} ne uspijeva",
+      "kicker": "WeldPanel izvoz · {project}",
+      "subject": "WeldPanel izvoz {name} ne uspijeva"
+    },
+    "reportDigest": {
+      "button": "Otvori u WeldPanel",
+      "failed": "Ovaj izvještaj nije mogao biti pokrenut.",
+      "footer": "Ovo primate jer ste primalac zakazanog izvještaja {name}.",
+      "introDashboard": "Najnoviji brojevi s ove kontrolne table.",
+      "introReport": "Najnoviji brojevi iz ovog izvještaja.",
+      "kicker": "WeldPanel zakazani izvještaj · {project}",
+      "labels": {
+        "bounceRate": "Stopa napuštanja",
+        "breakdown": "Najčešće vrijednosti",
+        "cohortSize": "Osobe u prvom periodu",
+        "conversion": "Konverzija",
+        "pageviews": "Pregledi stranica",
+        "period": "Period {n}",
+        "periods": "Zadržavanje po periodima",
+        "retained": "Zadržano nakon jednog perioda",
+        "steps": "Koraci",
+        "topPages": "Najpopularnije stranice",
+        "visitors": "Posjetioci",
+        "visits": "Posjete"
+      },
+      "more": "Još izvještaja na kontrolnoj tabli: {count}.",
+      "newValue": "novo",
+      "noChange": "bez promjene",
+      "noData": "Nema podataka u ovom periodu.",
+      "openToSee": "Otvorite izvještaj u WeldPanel da ga vidite.",
+      "preview": "Najnoviji brojevi iz: {target}.",
+      "previous": "prethodni period {value}",
+      "subject": "{name}: {target}"
+    },
+    "usage": {
+      "amount": "{used} od {allowance}",
+      "bodyEventsBlocked": "Vaš novčanik s kreditima ne može pokriti sljedeći blok korištenja, a događaji su više od 10% iznad kvote, pa se novi događaji i snimci odbacuju do sljedećeg mjeseca, dopune ili nadogradnje paketa. Odbačeni događaji se ne mogu povratiti.",
+      "bodyFull": "Korištenje iznad kvote sada se naplaćuje iz vašeg novčanika s kreditima u blokovima, pa praćenje nastavlja raditi.",
+      "bodyNear": "Korištenje iznad kvote naplaćuje se iz vašeg novčanika s kreditima u blokovima, pa praćenje nastavlja raditi.",
+      "bodyReplayBlocked": "Vaš novčanik s kreditima ne može pokriti sljedeći blok korištenja, pa se ne prave novi snimci. Događaji se i dalje broje. Dopunite kredite ili nadogradite paket da nastavite.",
+      "button": "Prikaži korištenje",
+      "events": "Događaji",
+      "footer": "Ovo primate jer ste vlasnik radnog prostora.",
+      "headingEventsBlocked": "Novi događaji se odbacuju",
+      "headingFull": "Iskoristili ste svoju mjesečnu kvotu",
+      "headingNear": "Iskoristili ste 80% svoje mjesečne kvote",
+      "headingReplayBlocked": "Novi snimci su zaustavljeni",
+      "kicker": "WeldPanel korištenje",
+      "previewBlocked": "Vaš novčanik s kreditima ne može pokriti više WeldPanel korištenja.",
+      "previewFull": "Kvota za ovaj mjesec je iskorištena: događaja {events} i snimaka {recordings}.",
+      "previewNear": "Ovaj mjesec iskorišteno događaja: {events} i snimaka: {recordings}.",
+      "recordings": "Snimci",
+      "resets": "Brojanje počinje ponovo {date}.",
+      "subjectEventsBlocked": "WeldPanel odbacuje događaje za {workspace}",
+      "subjectFull": "{workspace} je iskoristio svoju WeldPanel kvotu za ovaj mjesec",
+      "subjectNear": "{workspace} je iskoristio 80% svoje WeldPanel kvote",
+      "subjectReplayBlocked": "WeldPanel je prestao snimati sesije za {workspace}"
+    }
+  },
+  "partner": {
+    "dunning": {
+      "alreadyPaid": "Ako ste već platili, ne morate ništa poduzimati: status će se ažurirati kada uplata stigne.",
+      "amount": "Iznos",
+      "dueDate": "Rok plaćanja",
+      "finalWarning": {
+        "body": "Vaš obračun WeldSuite za {period} ({amount}) još uvijek nije plaćen. Dana {readOnlyDate} svaki radni prostor kojim upravljate postat će dostupan samo za čitanje: članovi se i dalje mogu prijaviti te pregledati i izvesti svoje podatke, ali ne mogu ništa mijenjati.",
+        "kicker": "Posljednje upozorenje",
+        "preview": "Platite obračun za {period} prije {readOnlyDate}.",
+        "subject": "Posljednje upozorenje: vaši radni prostori od {readOnlyDate} bit će samo za čitanje"
+      },
+      "openPortal": "Otvori partnerski portal",
+      "overdue": "Kasni",
+      "overdueDays": "{days} dana",
+      "pastDue": {
+        "body": "Vaš obračun WeldSuite za {period} ({amount}) dospio je {dueDate}. Ako ostane neplaćen, radni prostori kojima upravljate od {readOnlyDate} bit će dostupni samo za čitanje.",
+        "kicker": "Plaćanje kasni",
+        "preview": "Plaćanje vašeg obračuna WeldSuite za {period} kasni.",
+        "subject": "Plaćanje kasni: obračun WeldSuite za {period}"
+      },
+      "payInvoice": "Plati fakturu",
+      "readOnlyDate": "Samo za čitanje od",
+      "statement": "Izvod",
+      "suspended": {
+        "body": "Vaš obračun WeldSuite za {period} ({amount}) kasni {days} dana, pa je svaki radni prostor kojim upravljate sada dostupan samo za čitanje. Članovi se i dalje mogu prijaviti te pregledati i izvesti svoje podatke. Ništa se ne briše, a plaćanjem obračuna ograničenje se automatski uklanja.",
+        "kicker": "Radni prostori samo za čitanje",
+        "preview": "Radni prostori kojima upravljate dostupni su samo za čitanje dok se obračun ne plati.",
+        "subject": "Vaši radni prostori su samo za čitanje: obračun WeldSuite za {period} nije plaćen"
+      }
+    },
+    "invitation": {
+      "body": "Na partnerskom portalu WeldSuite dodani ste partneru {partner} s ulogom {role}. Prijavite se ovom adresom e-pošte da biste upravljali radnim prostorima, licencama i obračunima.",
+      "footer": "Ova pozivnica je poslana na {email}.",
+      "kicker": "Pozivnica za partnerski portal",
+      "open": "Otvori partnerski portal",
+      "preview": "Upravljajte radnim prostorima i licencama partnera {partner} u sistemu WeldSuite.",
+      "roles": {
+        "admin": "Administrator",
+        "billing": "Naplata",
+        "owner": "Vlasnik",
+        "viewer": "Gledalac"
+      },
+      "subject": "Pozvani ste na partnerski portal {partner}"
+    }
+  },
+  "portal": {
+    "expiresCode": "Kod ističe za {minutes} minuta.",
+    "expiresLink": "Veza i kod ističu za {minutes} minuta.",
+    "footer": "Ako se niste pokušali prijaviti, možete zanemariti ovu e-poštu.",
+    "kickerCode": "Vaš kod za prijavu",
+    "kickerLink": "Prijava",
+    "preview": "Vaš kod za prijavu je {code}.",
+    "signIn": "Prijava",
+    "subject": {
+      "code": "Vaš kod za prijavu u {portal}: {code}",
+      "link": "Prijava u {portal}"
+    },
+    "useCode": "Unesite ovaj kod da se prijavite:",
+    "useLink": "Ili unesite ovaj kod:"
+  },
+  "portalInvite": {
+    "body": "U projektnom portalu radnog prostora {workspace} možete pratiti napredak ovog projekta, čitati njegove izvještaje o statusu i odobravati ono o čemu je potrebna vaša odluka.",
+    "footer": "Ova pozivnica je poslana u ime radnog prostora {workspace}. Ako je niste očekivali, možete zanemariti ovu e-poštu.",
+    "greeting": "Zdravo {name},",
+    "greetingNoName": "Zdravo,",
+    "kicker": "{inviter} vas je pozvao da pratite projekat",
+    "kickerNoInviter": "Pozvani ste da pratite projekat",
+    "open": "Otvori projektni portal",
+    "preview": "{inviter} vas je pozvao da pratite {project}.",
+    "previewNoInviter": "Pozvani ste da pratite {project}.",
+    "signIn": "Lozinka vam nije potrebna. Otvorite portal i unesite ovu adresu e-pošte: poslat ćemo vam jednokratni kod za prijavu.",
+    "subject": "Pozvani ste da pratite {project}"
+  },
+  "reachApproved": {
+    "body": "Odobrili smo {workspace} za WeldReach. Otvorite ga da dodate podatke o pošiljaocu, način plaćanja za sandučad i svoju prvu domenu.",
+    "greeting": "Zdravo {name},",
+    "greetingNoName": "Zdravo,",
+    "heading": "WeldReach je spreman",
+    "kicker": "Pristup odobren",
+    "limits": "Za početak možete povezati do {domains} domena i {mailboxes} sandučadi te slati do {sends} e-poruka dnevno. Javite nam ako trebate više.",
+    "open": "Otvori WeldReach",
+    "preview": "Vaš pristup WeldReach je odobren.",
+    "subject": "WeldReach je spreman za {workspace}",
+    "terms": "Slanje i dalje podliježe uslovima koje ste prihvatili: samo poslovne adrese, vaš identitet i odjava u svakoj e-poruci, te trajno poštovanje odjava. WeldSuite može pauzirati slanje ako pritužbe ili odbijanja postanu visoki."
+  },
+  "reachRejected": {
+    "again": "Ako se vaša situacija promijeni, pristup možete ponovo zatražiti iz trgovine aplikacija. Za pitanja kontaktirajte WeldSuite podršku.",
+    "body": "Pregledali smo zahtjev za pristup WeldReach za {workspace} i trenutno ga nismo mogli odobriti.",
+    "greeting": "Zdravo {name},",
+    "greetingNoName": "Zdravo,",
+    "heading": "Nismo mogli odobriti vaš zahtjev",
+    "kicker": "Zahtjev za pristup",
+    "open": "Otvori trgovinu aplikacija",
+    "preview": "Nismo mogli odobriti vaš zahtjev za pristup WeldReach.",
+    "reason": "Razlog",
+    "subject": "Vaš zahtjev za pristup WeldReach za {workspace}"
+  },
+  "sign": {
+    "code": {
+      "body": "Unesite ovaj kod na stranici za potpisivanje:",
+      "expires": "Kod ističe za {minutes} minuta.",
+      "footer": "Ako niste upravo otvorili vezu za potpisivanje, možete zanemariti ovu e-poštu.",
+      "kicker": "Vaš kod za otvaranje dokumenta",
+      "preview": "Vaš kod je {code}.",
+      "subject": "Vaš kod za otvaranje \"{title}\": {code}"
+    },
+    "completed": {
+      "attached": "Potpisani dokument je u prilogu, uz potvrdu o završetku koja bilježi ko je potpisao i kada.",
+      "button": "Preuzmi potpisani PDF",
+      "download": "Preuzmite potpisani dokument s njegovom potvrdom o završetku:",
+      "footer": "Sačuvajte ovu e-poštu ili PDF kao svoju kopiju potpisanog dokumenta.",
+      "kicker": "Svi su potpisali",
+      "open": "Otvori zahtjev",
+      "preview": "Svi su potpisali \"{title}\".",
+      "signers": "Potpisali",
+      "subject": "\"{title}\" je potpisan"
+    },
+    "declined": {
+      "body": "Zahtjev je zatvoren; niko drugi ga ne može potpisati. Novi zahtjev možete poslati kada to riješite.",
+      "kicker": "{name} je odbio potpisati",
+      "open": "Otvori zahtjev",
+      "preview": "{name} je odbio potpisati.",
+      "reason": "Njihov razlog",
+      "subject": "{name} je odbio potpisati \"{title}\""
+    },
+    "expired": {
+      "body": "Nisu svi potpisali prije datuma isteka, pa je zahtjev zatvoren, a njegove veze su prestale raditi. Pošaljite novi zahtjev ako vam još trebaju potpisi.",
+      "kicker": "Vaš zahtjev za potpis je istekao",
+      "open": "Otvori zahtjev",
+      "preview": "Nisu svi na vrijeme potpisali \"{title}\".",
+      "subject": "\"{title}\" je istekao prije nego što su svi potpisali",
+      "unsigned": "Nisu potpisali"
+    },
+    "request": {
+      "button": "Pregledaj i potpiši",
+      "expires": "Potpišite prije {date}. Nakon toga veza prestaje raditi.",
+      "footer": "Veza u ovoj e-poruci je lična. Nemojte je prosljeđivati: svako ko je ima može otvoriti i potpisati dokument u vaše ime.",
+      "kicker": "{sender} vam je poslao dokument na potpis",
+      "messageFrom": "Poruka od: {sender}",
+      "preview": "Pregledajte i potpišite \"{title}\".",
+      "reminderKicker": "Podsjetnik: {sender} čeka vaš potpis",
+      "reminderPreview": "Podsjetnik da pregledate i potpišete \"{title}\".",
+      "reminderSubject": "Podsjetnik: {sender} čeka da potpišete \"{title}\"",
+      "subject": "{sender} vam je poslao \"{title}\" na potpis"
+    },
+    "voided": {
+      "body": "Više ga ne trebate potpisati, a veza za potpisivanje je prestala raditi.",
+      "kicker": "{sender} je otkazao ovaj zahtjev za potpis",
+      "preview": "{sender} je otkazao ovaj zahtjev za potpis.",
+      "reason": "Njihov razlog",
+      "subject": "\"{title}\" je otkazan"
+    }
+  },
+  "statusReport": {
+    "footer": "Ovo primate jer pratite {project}.",
+    "intro": "Zdravo {name}, evo najnovijeg izvještaja o statusu.",
+    "introNoName": "Evo najnovijeg izvještaja o statusu.",
+    "kicker": "Izvještaj o statusu · {period}",
+    "preview": "{project}: {status}. Izvještaj o statusu za {period}.",
+    "publishedBy": "Objavio: {name}.",
+    "status": {
+      "amber": "U riziku",
+      "green": "Prema planu",
+      "red": "Van plana"
+    },
+    "statusLabel": "Ukupni status",
+    "subject": "Izvještaj o statusu: {project}, {period} ({status})",
+    "view": "Prikaži cijeli izvještaj"
+  },
+  "task": {
+    "due": "Dospijeće",
+    "intro": "{assigner} vam je dodijelio zadatak.",
+    "priorities": {
+      "high": "Visok",
+      "low": "Nizak",
+      "medium": "Srednji",
+      "urgent": "Hitno"
+    },
+    "priority": "Prioritet",
+    "project": "Projektni",
+    "subject": "{assigner} vam je dodijelio: {title}",
+    "view": "Prikaži zadatak"
+  },
+  "workspaceInvite": {
+    "accept": "Prihvati pozivnicu",
+    "body": "Pozvani ste u {workspace} na WeldSuite kao {role}. Prihvatite pozivnicu da počnete.",
+    "footer": "Ova pozivnica je poslana na {email}. Ako je niste očekivali, možete zanemariti ovu e-poštu.",
+    "intro": "{inviter} vas je pozvao/la da se pridružite",
+    "preview": "Pridružite se: {workspace} na WeldSuite.",
+    "subject": "{inviter} vas je pozvao u {workspace} na WeldSuite"
+  }
+}

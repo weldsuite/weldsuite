@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Presentatioun"
+  },
+  "join": {
+    "title": "Un enger Présentatioun deelhuelen",
+    "body": "Gitt de Code an, deen Dir um Bildschierm vum Presentateur gesitt.",
+    "codeLabel": "Code",
+    "submit": "Deelhuelen",
+    "submitting": "Bäitrëtt…",
+    "invalidCode": "Dat ass kee gültege Code. Préift de Code um Bildschierm.",
+    "notFound": "Fir dëse Code leeft keng Présentatioun. Préift de Code, oder freet de Presentateur.",
+    "failed": "Dir konnt net un der Présentatioun deelhuelen. Probéiert et nach eng Kéier.",
+    "tooManyAttempts": "Ze vill Versich. Waart e Moment a probéiert et nach eng Kéier."
+  },
+  "notFound": {
+    "title": "Säit net fonnt",
+    "body": "Dëse Link féiert net zu enger Présentatioun. Préift d'Adress, oder freet déi Persoun, déi se geschéckt huet."
+  },
+  "error": {
+    "title": "Et ass eppes schifgaang",
+    "body": "D'Säit konnt net gelueden ginn. Probéiert et an engem Moment nach eng Kéier.",
+    "retry": "Nach eng Kéier probéieren"
+  },
+  "live": {
+    "loading": "D'Présentatioun gëtt gelueden…",
+    "loadFailed": "D'Présentatioun konnt net gelueden ginn.",
+    "retry": "Nach eng Kéier probéieren",
+    "connecting": "Gëtt verbonnen…",
+    "reconnecting": "Verbindung ofgebrach. Et gëtt probéiert, se erëmhierzestellen…",
+    "ended": {
+      "title": "Dës Présentatioun ass eriwwer",
+      "body": "Merci fir d'Kucken.",
+      "joinAnother": "Un enger anerer Présentatioun deelhuelen"
+    },
+    "waiting": "Et gëtt gewaart, bis de Presentateur ufänkt.",
+    "slideLabel": "Folie {number} vun {total}",
+    "slideChanged": "Folie {number} vun {total}: {title}",
+    "untitledSlide": "Folie ouni Titel",
+    "textHeading": "Text vun dëser Folie",
+    "followingHint": "Dir verfollegt de Presentateur."
+  },
+  "poll": {
+    "heading": "Ëmfro",
+    "waiting": "De Presentateur huet dës Ëmfro nach net opgemaach.",
+    "closed": "Dës Ëmfro ass zou.",
+    "opened": "Eng Ëmfro ass op: {question}",
+    "closedAnnouncement": "D'Ëmfro ass zou.",
+    "resultsAnnouncement": "D'Resultater ginn ugewisen.",
+    "singleHint": "Wielt eng Optioun.",
+    "multipleHint": "Wielt bis zu {max} Optiounen.",
+    "multipleHintAny": "Wielt eng oder méi Optiounen.",
+    "maxReached": "Dir kënnt héchstens {max} Optioune wielen.",
+    "ratingHint": "Wielt e Score.",
+    "ratingScale": "Score vun {min} bis {max}",
+    "rankingHint": "Setzt d'Optiounen an eng Rangfolge, déi beschte fir d'éischt. Zitt eng Optioun, benotzt hir Knäppchen oder dréckt Alt mat den Pfeiltasten.",
+    "nameLabel": "Ären Numm (optional)",
+    "nameHint": "Ouni Numm ass Är Äntwert anonym.",
+    "submit": "Äntwert schécken",
+    "update": "Äntwert änneren",
+    "sending": "Gëtt geschéckt…",
+    "sent": "Är Äntwert ass geschéckt. Dir kënnt se änneren, soulaang d'Ëmfro op ass.",
+    "updated": "Är Äntwert ass geännert.",
+    "chooseFirst": "Wielt als éischt eng Äntwert.",
+    "error": "Är Äntwert konnt net geschéckt ginn. Probéiert et nach eng Kéier.",
+    "notOpen": "Dës Ëmfro ass net méi op.",
+    "rateLimited": "Ze vill Äntwerten. Waart e Moment a probéiert et nach eng Kéier.",
+    "moveUp": "{option} no uewen réckelen",
+    "moveDown": "{option} no ënnen réckelen",
+    "dragHandle": "{option} zéien, fir ëmzeuerdnen",
+    "moved": "{option} ass elo Nummer {position} vun {total}",
+    "results": "Resultater",
+    "responses": "{count} Äntwerten",
+    "oneResponse": "1 Äntwert",
+    "average": "Duerchschnëttleche Score: {value}",
+    "points": "{count} Punkten",
+    "votes": "{count} Stëmmen",
+    "noResultsYet": "Nach keng Äntwerten."
+  },
+  "published": {
+    "passwordTitle": "Dës Présentatioun ass geschützt",
+    "passwordBody": "Gitt d'Passwuert an, dat Dir kritt hutt, fir {title} opzemaachen.",
+    "passwordLabel": "Passwuert",
+    "unlock": "Présentatioun opmaachen",
+    "unlocking": "Gëtt opgemaach…",
+    "wrongPassword": "Dat Passwuert ass net richteg.",
+    "unlockFailed": "D'Passwuert konnt net iwwerpréift ginn. Probéiert et nach eng Kéier.",
+    "notFound": {
+      "title": "Présentatioun net fonnt",
+      "body": "Dëse Link féiert net méi zu enger Présentatioun. Hien ass vläicht ofgelaf oder zréckgezunn ginn."
+    },
+    "loading": "D'Présentatioun gëtt gelueden…",
+    "loadFailed": "D'Présentatioun konnt net gelueden ginn.",
+    "retry": "Nach eng Kéier probéieren",
+    "sessionExpired": "D'Passwuertiwwerpréiwung ass ofgelaf. Gitt d'Passwuert nach eng Kéier an.",
+    "controls": "Présentatiounssteierung",
+    "previous": "Viregt Folie",
+    "next": "Nächst Folie",
+    "play": "Automatesch ofspillen",
+    "pause": "Ënnerbriechen",
+    "slideOf": "Folie {number} vun {total}",
+    "slidePicker": "Op Folie goen",
+    "slideChanged": "Folie {number} vun {total}: {title}",
+    "untitledSlide": "Folie ouni Titel",
+    "keyboardHint": "Benotzt d'Pfeiltaste, fir tëscht de Folien ze wiesselen.",
+    "emptyDeck": "Dës Présentatioun huet keng Folien."
+  }
+}

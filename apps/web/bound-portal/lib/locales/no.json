@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "E-postinnstillinger",
+    "unsubscribeTitle": "Avmelding · {workspace}",
+    "preferencesTitle": "E-postinnstillinger · {workspace}",
+    "confirmTitle": "Bekreft abonnementet ditt"
+  },
+  "notFound": {
+    "title": "Fant ikke siden",
+    "body": "Det er ingenting her. Åpne lenken i e-posten du mottok."
+  },
+  "invalid": {
+    "title": "Denne lenken virker ikke lenger",
+    "body": "Åpne lenken i en nyere e-post fra avsenderen."
+  },
+  "error": {
+    "title": "Noe gikk galt",
+    "body": "Vi kunne ikke laste denne siden. Kontroller tilkoblingen og prøv igjen.",
+    "retry": "Prøv igjen"
+  },
+  "rateLimited": "For mange forsøk. Vent ett minutt og prøv igjen.",
+  "unsubscribe": {
+    "title": "Meld deg av",
+    "intro": "Du mottar e-post fra {workspace} på {email}.",
+    "topicIntro": "Denne e-posten ble sendt til deg som en del av {topic}.",
+    "topicButton": "Meld deg av {topic}",
+    "allButton": "Meld deg av alt",
+    "reasonLegend": "Hvorfor melder du deg av? (valgfritt)",
+    "reasons": {
+      "tooMany": "Jeg får for mange e-poster",
+      "notRelevant": "E-postene er ikke relevante for meg",
+      "neverSignedUp": "Jeg har aldri meldt meg på disse e-postene",
+      "other": "En annen grunn"
+    },
+    "detailsLabel": "Er det noe du vil legge til? (valgfritt)",
+    "working": "Melder deg av …",
+    "failed": "Vi kunne ikke melde deg av. Prøv igjen.",
+    "doneTopicTitle": "Du er meldt av {topic}",
+    "doneTopicBody": "{workspace} sender ikke lenger e-post om {topic} til {email}. En e-post som allerede var på vei, kan likevel komme frem.",
+    "doneAllTitle": "Du er meldt av",
+    "doneAllBody": "{workspace} sender ikke lenger markedsføringse-post til {email}. En e-post som allerede var på vei, kan likevel komme frem.",
+    "preferencesLink": "Administrer e-postinnstillingene dine"
+  },
+  "preferences": {
+    "title": "E-postinnstillinger",
+    "intro": "Velg hvilke e-poster {workspace} sender til {email}.",
+    "legend": "Emner",
+    "empty": "Det finnes ingen emner å velge mellom.",
+    "save": "Lagre innstillinger",
+    "saving": "Lagrer …",
+    "saved": "Innstillingene dine er lagret.",
+    "failed": "Vi kunne ikke lagre innstillingene dine. Prøv igjen.",
+    "unsubscribeAll": "Meld deg av alt",
+    "unsubscribedAll": "Du er meldt av alt. Slå på et emne igjen og lagre for å motta det på nytt."
+  },
+  "confirm": {
+    "working": "Bekrefter abonnementet ditt …",
+    "noScript": "Velg knappen for å bekrefte abonnementet ditt.",
+    "submit": "Bekreft abonnementet mitt",
+    "confirmedTitle": "Abonnementet ditt er bekreftet",
+    "confirmedBody": "Takk. Du vil motta e-post fra {workspace} på denne adressen.",
+    "confirmedGeneric": "Takk. Du vil motta e-postene du har meldt deg på.",
+    "topicsLabel": "Du abonnerer på:",
+    "expiredTitle": "Denne lenken er utløpt",
+    "expiredBody": "Bekreftelseslenker virker i 7 dager. Meld deg på igjen for å få en ny.",
+    "invalidTitle": "Denne lenken virker ikke",
+    "invalidBody": "Denne bekreftelseslenken er ikke gyldig. Sørg for at du åpnet hele lenken fra e-posten.",
+    "failed": "Vi kunne ikke bekrefte abonnementet ditt. Prøv igjen."
+  }
+}

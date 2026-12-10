@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "Nastavení e-mailů",
+    "unsubscribeTitle": "Odhlásit odběr · {workspace}",
+    "preferencesTitle": "Nastavení e-mailů · {workspace}",
+    "confirmTitle": "Potvrďte své přihlášení k odběru"
+  },
+  "notFound": {
+    "title": "Stránka nebyla nalezena",
+    "body": "Tady nic není. Otevřete odkaz v e-mailu, který jste dostali."
+  },
+  "invalid": {
+    "title": "Tento odkaz již nefunguje",
+    "body": "Otevřete odkaz v novějším e-mailu od odesílatele."
+  },
+  "error": {
+    "title": "Něco se pokazilo",
+    "body": "Tuto stránku se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.",
+    "retry": "Zkusit znovu"
+  },
+  "rateLimited": "Příliš mnoho pokusů. Počkejte minutu a zkuste to znovu.",
+  "unsubscribe": {
+    "title": "Odhlásit odběr",
+    "intro": "Dostáváte e-maily od {workspace} na adresu {email}.",
+    "topicIntro": "Tento e-mail vám byl odeslán v rámci: {topic}.",
+    "topicButton": "Odhlásit odběr: {topic}",
+    "allButton": "Odhlásit odběr všeho",
+    "reasonLegend": "Proč se odhlašujete? (volitelné)",
+    "reasons": {
+      "tooMany": "Dostávám příliš mnoho e-mailů",
+      "notRelevant": "E-maily pro mě nejsou relevantní",
+      "neverSignedUp": "Nikdy jsem se k těmto e-mailům nepřihlásil",
+      "other": "Jiný důvod"
+    },
+    "detailsLabel": "Chcete něco přidat? (volitelné)",
+    "working": "Odhlašování…",
+    "failed": "Odhlásit vás nelze. Zkuste to znovu.",
+    "doneTopicTitle": "Byl jste odhlášen z: {topic}",
+    "doneTopicBody": "{workspace} již na adresu {email} neposílá e-maily: {topic}. E-mail, který už byl odeslán, může ještě dorazit.",
+    "doneAllTitle": "Byl jste odhlášen",
+    "doneAllBody": "{workspace} již na adresu {email} neposílá marketingové e-maily. E-mail, který už byl odeslán, může ještě dorazit.",
+    "preferencesLink": "Spravovat nastavení e-mailů"
+  },
+  "preferences": {
+    "title": "Nastavení e-mailů",
+    "intro": "Vyberte, které e-maily od {workspace} budou posílány na adresu {email}.",
+    "legend": "Témata",
+    "empty": "Nejsou k dispozici žádná témata.",
+    "save": "Uložit nastavení",
+    "saving": "Ukládání…",
+    "saved": "Vaše nastavení jsou uložena.",
+    "failed": "Vaše nastavení nelze uložit. Zkuste to znovu.",
+    "unsubscribeAll": "Odhlásit odběr všeho",
+    "unsubscribedAll": "Jste odhlášen ze všeho. Zapněte téma a uložte, abyste jej znovu dostávali."
+  },
+  "confirm": {
+    "working": "Potvrzování přihlášení k odběru…",
+    "noScript": "Pro potvrzení přihlášení k odběru klikněte na tlačítko.",
+    "submit": "Potvrdit přihlášení k odběru",
+    "confirmedTitle": "Vaše přihlášení k odběru je potvrzeno",
+    "confirmedBody": "Děkujeme. Na tuto adresu budete dostávat e-maily od {workspace}.",
+    "confirmedGeneric": "Děkujeme. Budete dostávat e-maily, na které jste se přihlásil.",
+    "topicsLabel": "Jste přihlášen k odběru:",
+    "expiredTitle": "Platnost tohoto odkazu vypršela",
+    "expiredBody": "Potvrzovací odkazy platí 7 dní. Přihlaste se znovu, abyste dostali nový.",
+    "invalidTitle": "Tento odkaz nefunguje",
+    "invalidBody": "Tento potvrzovací odkaz není platný. Ujistěte se, že jste otevřeli celý odkaz z e-mailu.",
+    "failed": "Vaše přihlášení k odběru nelze potvrdit. Zkuste to znovu."
+  }
+}

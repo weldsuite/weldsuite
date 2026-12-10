@@ -1,0 +1,716 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Täytä ja tallenna tiimisi WeldPass-kirjautumistiedot suoraan niihin kenttiin, joissa tarvitset niitä."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "fi-FI"
+  },
+  "loading": {
+    "message": "Ladataan…"
+  },
+  "retry": {
+    "message": "Yritä uudelleen"
+  },
+  "cancel": {
+    "message": "Peruuta"
+  },
+  "openWebApp": {
+    "message": "Avaa WeldSuite"
+  },
+  "signedOutTitle": {
+    "message": "Kirjaudu WeldPassiin"
+  },
+  "signedOutBody": {
+    "message": "Kirjaudu sisään WeldSuite-tililläsi osoitteessa $1."
+  },
+  "noWorkspaceTitle": {
+    "message": "Ei vielä työtilaa"
+  },
+  "noWorkspaceBody": {
+    "message": "Tililläsi ei ole vielä työtilaa tällä palvelimella. Luo työtila tai liity sellaiseen WeldSuite-palvelussa."
+  },
+  "authFailedTitle": {
+    "message": "Kirjautumista ei voi tarkistaa"
+  },
+  "tabLogins": {
+    "message": "Kirjautumistiedot"
+  },
+  "searchLabel": {
+    "message": "Hae kirjautumistietoja"
+  },
+  "forHost": {
+    "message": "Sivustolle $1"
+  },
+  "allLogins": {
+    "message": "Kaikki kirjautumistiedot"
+  },
+  "searchResults": {
+    "message": "Tulokset"
+  },
+  "noMatches": {
+    "message": "Tälle sivustolle ei ole tallennettu kirjautumistietoja."
+  },
+  "noResults": {
+    "message": "Haullasi ei löytynyt kirjautumistietoja."
+  },
+  "noItems": {
+    "message": "Kirjautumistietoja ei ole vielä tallennettu."
+  },
+  "saveForSite": {
+    "message": "Tallenna kirjautumistieto tälle sivustolle"
+  },
+  "fill": {
+    "message": "Täyttö"
+  },
+  "fillItem": {
+    "message": "Täytä $1"
+  },
+  "copyUsername": {
+    "message": "Kopioi käyttäjätunnus"
+  },
+  "copyPassword": {
+    "message": "Kopioi salasana"
+  },
+  "copyTotp": {
+    "message": "Kopioi 2FA-koodi"
+  },
+  "openSite": {
+    "message": "Avaa sivusto"
+  },
+  "usernameCopied": {
+    "message": "Käyttäjänimi kopioitu."
+  },
+  "passwordCopied": {
+    "message": "Salasana kopioitu."
+  },
+  "totpCopied_one": {
+    "message": "2FA-koodi kopioitu. Voimassa vielä $1 sekunnin."
+  },
+  "totpCopied_other": {
+    "message": "2FA-koodi kopioitu. Voimassa vielä $1 sekuntia."
+  },
+  "noPassword": {
+    "message": "Tällä kirjautumistiedolla ei ole salasanaa."
+  },
+  "copyFailed": {
+    "message": "Kopiointi leikepöydälle ei onnistunut."
+  },
+  "filledBoth": {
+    "message": "Käyttäjänimi ja salasana täytetty."
+  },
+  "filledPassword": {
+    "message": "Salasana täytetty."
+  },
+  "filledUsername": {
+    "message": "Käyttäjänimi täytetty. Siirry salasanavaiheeseen ja paina sitten Täytä uudelleen."
+  },
+  "fillNoFields": {
+    "message": "Tältä sivulta ei löytynyt kirjautumislomaketta."
+  },
+  "fillInsecure": {
+    "message": "Turvallisuutesi vuoksi WeldPass täyttää tietoja vain https-sivuilla."
+  },
+  "fillUnsupported": {
+    "message": "WeldPass ei voi täyttää tietoja tällä sivulla."
+  },
+  "fillNoPage": {
+    "message": "Ei täytettävää sivua. Avaa sivusto ja yritä uudelleen."
+  },
+  "fillHostMismatch": {
+    "message": "Tämä kirjautumistieto kuuluu toiselle sivustolle."
+  },
+  "fillPageChanged": {
+    "message": "Sivu muuttui täytön aikana. Mitään ei täytetty."
+  },
+  "fillFailed": {
+    "message": "Sivuun ei saatu yhteyttä. Lataa sivu uudelleen ja yritä sitten uudelleen."
+  },
+  "fieldTitle": {
+    "message": "Otsikko"
+  },
+  "fieldUrl": {
+    "message": "Verkkosivusto"
+  },
+  "fieldUsername": {
+    "message": "Käyttäjätunnus"
+  },
+  "fieldPassword": {
+    "message": "Salasana"
+  },
+  "fieldVault": {
+    "message": "Holvi"
+  },
+  "personalVault": {
+    "message": "Henkilökohtaiset"
+  },
+  "showPassword": {
+    "message": "Näytä salasana"
+  },
+  "hidePassword": {
+    "message": "Piilota salasana"
+  },
+  "save": {
+    "message": "Tallenna kirjautumistieto"
+  },
+  "saving": {
+    "message": "Tallennetaan…"
+  },
+  "saved": {
+    "message": "Kirjautumistieto tallennettu."
+  },
+  "noWritableVault": {
+    "message": "Sinulla ei ole holvia, johon voisit lisätä kirjautumistietoja."
+  },
+  "validationFailed": {
+    "message": "Tarkista kentät ja yritä uudelleen."
+  },
+  "genPassword": {
+    "message": "Luotu salasana"
+  },
+  "genLength": {
+    "message": "Pituus"
+  },
+  "genUppercase": {
+    "message": "Isot kirjaimet"
+  },
+  "genDigits": {
+    "message": "Numeroita"
+  },
+  "genSymbols": {
+    "message": "Symbolit"
+  },
+  "genRegenerate": {
+    "message": "Uusi salasana"
+  },
+  "genCopy": {
+    "message": "Kopioi"
+  },
+  "genFill": {
+    "message": "Täytä sivulle"
+  },
+  "genFilled_one": {
+    "message": "Täytettiin $1 salasanakenttä."
+  },
+  "genFilled_other": {
+    "message": "Täytettiin $1 salasanakenttää."
+  },
+  "genNoFields": {
+    "message": "Tältä sivulta ei löytynyt uuden salasanan kenttää."
+  },
+  "strengthLabel": {
+    "message": "Vahvuus"
+  },
+  "strengthWeak": {
+    "message": "Heikko"
+  },
+  "strengthFair": {
+    "message": "Kohtalainen"
+  },
+  "strengthStrong": {
+    "message": "Vahva"
+  },
+  "errorSession": {
+    "message": "Istuntosi on vanhentunut. Kirjaudu sisään uudelleen."
+  },
+  "errorForbidden": {
+    "message": "Sinulla ei ole pääsyä salasanojen hallintaan tässä työtilassa."
+  },
+  "errorNotFound": {
+    "message": "Kirjautumistietoa ei ole enää olemassa."
+  },
+  "errorNetwork": {
+    "message": "Yhteyttä WeldSuite-palveluun ei saada. Tarkista yhteytesi."
+  },
+  "errorGeneric": {
+    "message": "Jokin meni vikaan. Yritä uudelleen."
+  },
+  "close": {
+    "message": "Sulje"
+  },
+  "moreTabs": {
+    "message": "Lisää välilehtiä"
+  },
+  "moreTabsCount": {
+    "message": "+{count} lisää"
+  },
+  "errorServer": {
+    "message": "WeldPass ei saa yhteyttä taustapalveluunsa. Sulje tämä ja yritä uudelleen."
+  },
+  "inlineOpen": {
+    "message": "Avaa WeldPass"
+  },
+  "inlineMenuTitle": {
+    "message": "WeldPass-kirjautumistiedot"
+  },
+  "loadingWorkspaces": {
+    "message": "Ladataan työtilojasi…"
+  },
+  "menuExpired": {
+    "message": "Tämä valikko on suljettu. Napsauta kenttää uudelleen."
+  },
+  "menuFrameOrigin": {
+    "message": "Täyttää kehykseen $1, joka on tämän sivun sisällä."
+  },
+  "menuListLabel": {
+    "message": "Tämän sivuston tallennetut kirjautumistiedot"
+  },
+  "menuNoTotp": {
+    "message": "Tälle sivustolle ei ole tallennettu 2FA-koodeja."
+  },
+  "menuTotpFor": {
+    "message": "2FA-koodi: $1"
+  },
+  "menuUnsupported": {
+    "message": "Tämä selain ei voi vahvistaa, että valikko on näkyvissä, joten WeldPass ei täytä tietoja siitä. Käytä sen sijaan työkalurivin painiketta."
+  },
+  "menuUseGenerated": {
+    "message": "Käytä tätä salasanaa"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Valitse työtila"
+  },
+  "promptExpired": {
+    "message": "Tämä kirjautumistieto ei enää odota tallennusta."
+  },
+  "promptNever": {
+    "message": "Ei koskaan tälle sivustolle"
+  },
+  "promptNoUsername": {
+    "message": "Ei käyttäjänimeä"
+  },
+  "promptNotNow": {
+    "message": "Ei nyt"
+  },
+  "promptSaveTitle": {
+    "message": "Tallennetaanko kirjautumistieto sivustolle $1?"
+  },
+  "promptTitle": {
+    "message": "Tallenna kirjautumistieto WeldPass-sovellukseen"
+  },
+  "promptUpdate": {
+    "message": "Päivitä"
+  },
+  "promptUpdateTitle": {
+    "message": "Päivitetäänkö kohteen $1 salasana?"
+  },
+  "serverAddressEmpty": {
+    "message": "Anna palvelimesi osoite."
+  },
+  "serverAddressInsecure": {
+    "message": "Käytä https-osoitetta. Pelkkä http toimii vain osoitteessa localhost."
+  },
+  "serverAddressInvalid": {
+    "message": "Tämä ei ole palvelimen osoite."
+  },
+  "serverChange": {
+    "message": "Käytä toista palvelinta"
+  },
+  "serverGrant": {
+    "message": "Salli pääsy"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Tämä palvelin ei vielä tue kirjautumista WeldPass-laajennuksesta. Pyydä palvelimen ylläpitäjää asettamaan OIDC_EXTENSION_CLIENT_ID."
+  },
+  "serverNoPermission": {
+    "message": "WeldPass tarvitsee luvan muodostaa yhteys tähän palvelimeen ja sen kirjautumissivuun."
+  },
+  "serverNoWeldPass": {
+    "message": "Tämä palvelin ei tarjoa WeldPass-palvelua."
+  },
+  "serverNotWeldSuite": {
+    "message": "Osoite ei ole WeldSuite-palvelin, tai siinä on versio, jota WeldPass ei voi käyttää."
+  },
+  "serverUnreachable": {
+    "message": "Palvelimeen ei saada yhteyttä. Tarkista yhteys ja yritä uudelleen."
+  },
+  "settingsAccount": {
+    "message": "Tilisi"
+  },
+  "settingsAddSite": {
+    "message": "Lisää sivusto"
+  },
+  "settingsInline": {
+    "message": "Valikot kirjautumiskentissä"
+  },
+  "settingsInlineMenus": {
+    "message": "Näytä WeldPass kirjautumiskentissä"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "Kirjautumis-, rekisteröitymis- ja 2FA-kenttien kuvake avaa sivuston tallennetut kirjautumistiedot. Ei koskaan tässä luetelluilla sivustoilla."
+  },
+  "settingsManageAccount": {
+    "message": "Hallinnoi tiliäsi"
+  },
+  "settingsNoSites": {
+    "message": "Ei pois suljettuja sivustoja."
+  },
+  "settingsRemoveSite": {
+    "message": "Poista $1"
+  },
+  "settingsSave": {
+    "message": "Tallennusehdotukset"
+  },
+  "settingsSavePrompts": {
+    "message": "Ehdota kirjautumistietojen tallentamista ja päivittämistä"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "Kun kirjaudut jonnekin, WeldPass kysyy, tallennetaanko kirjautumistieto. Sivustot, joille valitsit Ei koskaan, näkyvät tässä."
+  },
+  "settingsServer": {
+    "message": "WeldSuite-palvelin"
+  },
+  "settingsServerBack": {
+    "message": "Käytä taas WeldSuite EU -palvelua"
+  },
+  "settingsServerConnect": {
+    "message": "Yhdistä"
+  },
+  "settingsServerCurrent": {
+    "message": "WeldPass käyttää palvelinta $1."
+  },
+  "settingsServerDefault": {
+    "message": "(oletus)"
+  },
+  "settingsServerHelp": {
+    "message": "Itse ylläpidettyä WeldSuite-asennusta varten. WeldPass pyytää luvan muodostaa siihen yhteyden, minkä jälkeen kirjaudut sisään siellä."
+  },
+  "settingsServerIssuer": {
+    "message": "Tämä palvelin kirjaa sinut sisään osoitteessa $1. Anna WeldPass-laajennukselle lupa muodostaa yhteys myös sinne."
+  },
+  "settingsServerOwn": {
+    "message": "Käytä omaa palvelinta"
+  },
+  "settingsSignedInAs": {
+    "message": "Kirjautunut käyttäjänä $1 palvelimella $2."
+  },
+  "settingsTitle": {
+    "message": "Asetukset"
+  },
+  "settingsWorkspace": {
+    "message": "Työtila: $1"
+  },
+  "signIn": {
+    "message": "Kirjaudu sisään"
+  },
+  "signInFailed": {
+    "message": "Kirjautuminen ei onnistunut. Yritä uudelleen."
+  },
+  "signInUnreachable": {
+    "message": "Kirjautumissivua ei voitu avata. Tarkista yhteys ja yritä uudelleen."
+  },
+  "signOut": {
+    "message": "Kirjaudu ulos"
+  },
+  "signingIn": {
+    "message": "Kirjaudutaan sisään…"
+  },
+  "workspaceLabel": {
+    "message": "Työtila"
+  },
+  "sortButton": {
+    "message": "Lajittele"
+  },
+  "sortClear": {
+    "message": "Tyhjennä lajittelu"
+  },
+  "filterButton": {
+    "message": "Suodata"
+  },
+  "filterVault": {
+    "message": "Holvi"
+  },
+  "filterTotp": {
+    "message": "2FA-koodi"
+  },
+  "noFilterMatches": {
+    "message": "Mikään kirjautumistieto ei vastaa näitä suodattimia."
+  },
+  "sortFieldName": {
+    "message": "Nimi"
+  },
+  "sortFieldUpdated": {
+    "message": "Päivitetty viimeksi"
+  },
+  "sortAscending": {
+    "message": "Nouseva"
+  },
+  "sortDescending": {
+    "message": "Laskeva"
+  },
+  "filterIs": {
+    "message": "on"
+  },
+  "filterIsNot": {
+    "message": "ei ole"
+  },
+  "filterSelectCondition": {
+    "message": "Valitse ehto"
+  },
+  "filterYes": {
+    "message": "Kyllä"
+  },
+  "filterNo": {
+    "message": "Ei"
+  },
+  "filterRemove": {
+    "message": "Poista suodatin"
+  },
+  "filterContains": {
+    "message": "sisältää"
+  },
+  "filterNotContains": {
+    "message": "ei sisällä"
+  },
+  "filterEquals": {
+    "message": "on yhtä suuri kuin"
+  },
+  "filterGreaterThan": {
+    "message": "suurempi kuin"
+  },
+  "filterLessThan": {
+    "message": "pienempi kuin"
+  },
+  "filterBefore": {
+    "message": "ennen"
+  },
+  "filterAfter": {
+    "message": "jälkeen"
+  },
+  "filterTypeField": {
+    "message": "Kirjoita {field}"
+  },
+  "filterSelectField": {
+    "message": "Valitse {field}"
+  },
+  "filterSelectValue": {
+    "message": "Valitse arvo"
+  },
+  "filterEnterValue": {
+    "message": "Anna arvo"
+  },
+  "filterApply": {
+    "message": "Käytä"
+  },
+  "filterNoOptions": {
+    "message": "Ei vaihtoehtoja saatavilla"
+  },
+  "filterSearch": {
+    "message": "Hae..."
+  },
+  "filterNoResults": {
+    "message": "Ei tuloksia"
+  },
+  "toolsTitle": {
+    "message": "Työkalut"
+  },
+  "toolsBack": {
+    "message": "Takaisin työkaluihin"
+  },
+  "toolGenerator": {
+    "message": "Salasanageneraattori"
+  },
+  "toolGeneratorBody": {
+    "message": "Luo vahva salasana ja täytä se."
+  },
+  "toolHealth": {
+    "message": "Salasanojen kunto"
+  },
+  "toolHealthBody": {
+    "message": "Heikot, toistuvasti käytetyt ja vanhat salasanat holveissasi."
+  },
+  "toolBreach": {
+    "message": "Tietomurtoskanneri"
+  },
+  "toolBreachBody": {
+    "message": "Tarkista, ovatko kirjautumistietosi päätyneet tietomurtoon."
+  },
+  "comingSoon": {
+    "message": "Tulossa pian"
+  },
+  "healthChecked": {
+    "message": "Tarkistettu"
+  },
+  "healthHealthy": {
+    "message": "Kunnossa"
+  },
+  "healthWeak": {
+    "message": "Heikko"
+  },
+  "healthReused": {
+    "message": "Uudelleenkäytetty"
+  },
+  "healthOld": {
+    "message": "Vanha"
+  },
+  "healthReusedOn_one": {
+    "message": "Käytetty uudelleen $1 kirjautumistiedossa"
+  },
+  "healthReusedOn_other": {
+    "message": "Käytetty uudelleen $1 kirjautumistiedossa"
+  },
+  "healthAttention": {
+    "message": "Vaatii huomiota"
+  },
+  "healthAllHealthy": {
+    "message": "Kaikki salasanat näyttävät kunnossa olevilta."
+  },
+  "healthEmpty": {
+    "message": "Lisää kirjautumistietoja salasanoineen, niin ne tarkistetaan täällä."
+  },
+  "healthFixInWebApp": {
+    "message": "Korjaa WeldSuite-palvelussa"
+  },
+  "notificationsTitle": {
+    "message": "Ilmoitukset"
+  },
+  "notificationsUnread": {
+    "message": "Ilmoitukset, $1 lukematonta"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Merkitse kaikki luetuiksi"
+  },
+  "notificationsEmpty": {
+    "message": "Olet ajan tasalla."
+  },
+  "notificationsNew": {
+    "message": "Uusi"
+  },
+  "justNow": {
+    "message": "Juuri nyt"
+  },
+  "backToLogins": {
+    "message": "Takaisin kirjautumistietoihin"
+  },
+  "detailsTab": {
+    "message": "Tiedot"
+  },
+  "historyTab": {
+    "message": "Historia"
+  },
+  "openLogin": {
+    "message": "Avaa $1"
+  },
+  "detailsUpdated": {
+    "message": "Päivitetty viimeksi"
+  },
+  "detailsPasswordChanged": {
+    "message": "Salasana vaihdettu"
+  },
+  "showCode": {
+    "message": "Näytä koodi"
+  },
+  "historyEmpty": {
+    "message": "Ei aiempia versioita."
+  },
+  "historyCurrent": {
+    "message": "nykyinen"
+  },
+  "historyCreated": {
+    "message": "Luotu"
+  },
+  "historyUpdated": {
+    "message": "Päivitetty"
+  },
+  "historyRestored": {
+    "message": "Palautettu"
+  },
+  "historyDeleted": {
+    "message": "Poistettu"
+  },
+  "historyVersion": {
+    "message": "Versio $1"
+  },
+  "workspaceCurrent": {
+    "message": "Työtila: $1"
+  },
+  "searchClear": {
+    "message": "Tyhjennä haku"
+  },
+  "customFieldsHint": {
+    "message": "Näytä salasana nähdäksesi tämän kirjautumistiedon mukautetut kentät."
+  },
+  "copyField": {
+    "message": "Kopioi $1"
+  },
+  "fieldCopied": {
+    "message": "$1 kopioitu."
+  },
+  "showField": {
+    "message": "Näytä $1"
+  },
+  "hideField": {
+    "message": "Piilota $1"
+  },
+  "passkeyFrameTitle": {
+    "message": "WeldPass passkey"
+  },
+  "passkeyPickTitle": {
+    "message": "Sign in to $1 with a passkey"
+  },
+  "passkeyPickLabel": {
+    "message": "Passkeys for this site"
+  },
+  "passkeyNone": {
+    "message": "WeldPass has no passkey for this site any more."
+  },
+  "passkeyOtherDevice": {
+    "message": "Use another device or security key"
+  },
+  "passkeySaveTitle": {
+    "message": "Save a passkey for $1?"
+  },
+  "passkeySaveWhere": {
+    "message": "Save it to"
+  },
+  "passkeySaveAddTo": {
+    "message": "Add to $1"
+  },
+  "passkeySaveNewLogin": {
+    "message": "A new login"
+  },
+  "passkeySave": {
+    "message": "Save passkey"
+  },
+  "passkeyOwnServer": {
+    "message": "This passkey is for your WeldSuite sign-in. Keep another way to sign in too: WeldPass can only use it while you're signed in."
+  },
+  "passkeyExists": {
+    "message": "WeldPass already has a passkey for this account."
+  },
+  "passkeyExistsOk": {
+    "message": "Selvä"
+  },
+  "passkeyReverify": {
+    "message": "This site asks WeldPass to confirm it's you. Sign in to WeldSuite again to use the passkey."
+  },
+  "passkeyReverifyButton": {
+    "message": "Vahvista, että se olet sinä"
+  },
+  "passkeyReverifyFailed": {
+    "message": "Not confirmed. Try again."
+  },
+  "passkeyExpired": {
+    "message": "This request has ended. Try again on the site."
+  },
+  "passkeyNotAllowed": {
+    "message": "You can't save to that vault any more."
+  },
+  "menuPasskeyFor": {
+    "message": "Passkey for $1"
+  },
+  "settingsPasskeys": {
+    "message": "Passkeys"
+  },
+  "settingsPasskeysOffer": {
+    "message": "Offer WeldPass for passkeys"
+  },
+  "settingsPasskeysHelp": {
+    "message": "When a site asks for a passkey, WeldPass offers to sign in with one from your vaults or to save a new one. Off: only the browser's own passkeys."
+  }
+}

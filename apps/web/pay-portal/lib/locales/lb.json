@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Är Rechnung ukucken, eroflueden a bezuelen oder Är Offer akzeptéieren.",
+  "home": {
+    "title": "Rechnungen an Offeren",
+    "body": "Maacht de Link an der E-Mail op, déi Dir kritt hutt, fir Är Rechnung oder Offer unzekucken, erofzelueden an online ze bezuelen oder z'akzeptéieren."
+  },
+  "invalid": {
+    "title": "Dëse Link ass net méi gülteg",
+    "body": "Dëse Link ass net méi gülteg. Frot den Ofsender no engem neien."
+  },
+  "error": {
+    "title": "Et ass eppes schifgaang",
+    "body": "Mir konnten dës Säit net lueden. Kontrolléiert Är Verbindung a probéiert et nach eng Kéier.",
+    "retry": "Nach eng Kéier probéieren"
+  },
+  "kind": {
+    "invoice": "Rechnung",
+    "quote": "Zitat"
+  },
+  "from": "Vun",
+  "billTo": "Rechnung un",
+  "quoteFor": "Erstallt fir",
+  "issueDate": "Ausstellungsdatum",
+  "dueDate": "Fälligkeetsdatum",
+  "validUntil": "Gülteg bis",
+  "lines": {
+    "caption": "Zeilen",
+    "description": "Beschreiwung",
+    "quantity": "Zuel",
+    "unitPrice": "Eenzelpräis",
+    "vat": "TVA",
+    "total": "Total"
+  },
+  "totals": {
+    "subtotal": "Zwëschesumm",
+    "vatAt": "TVA {rate}%",
+    "total": "Total",
+    "paid": "Bezuelt",
+    "balanceDue": "Fälleche Saldo"
+  },
+  "notes": "Notizen",
+  "paymentTerms": "Bezuelungsbedingungen",
+  "details": {
+    "title": "Per Iwwerweisung bezuelen",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Referenz",
+    "vatNumber": "TVA-Nummer",
+    "registrationNumber": "Handelskummer",
+    "email": "E-Mail",
+    "phone": "Telefon"
+  },
+  "status": {
+    "paid": {
+      "title": "Bezuelt",
+      "body": "Dës Rechnung gouf bezuelt. Merci."
+    },
+    "partiallyPaid": {
+      "title": "Deelweis bezuelt",
+      "body": "Et ass nach e Saldo vun {balance} op."
+    },
+    "overdue": {
+      "title": "Iwwerfälleg",
+      "body": "Dës Rechnung war den {date} fälleg. Bezuelt se w.e.g. sou séier wéi méiglech."
+    },
+    "cancelled": {
+      "title": "Annuléiert",
+      "body": "Dëst Dokument gouf annuléiert. Et ass näischt ze bezuelen."
+    },
+    "pending": {
+      "title": "Bezuelung aussteesend",
+      "body": "Är Bezuelung gëtt veraarbecht. Dat ka e Moment daueren."
+    },
+    "accepted": {
+      "title": "Akzeptéiert",
+      "body": "Dës Offer gouf akzeptéiert."
+    },
+    "declined": {
+      "title": "Ofgelehnt",
+      "body": "Dës Offer gouf ofgeleent."
+    },
+    "expired": {
+      "title": "Ofgelaf",
+      "body": "Dës Offer war gülteg bis den {date} a ka net méi akzeptéiert ginn.",
+      "bodyWithoutDate": "Dës Offer ass ofgelaf a ka net méi akzeptéiert ginn."
+    }
+  },
+  "actions": {
+    "downloadPdf": "PDF eroflueden",
+    "payNow": "Elo {amount} bezuelen",
+    "paying": "Bezuelsäit gëtt opgemaach",
+    "printPage": "Drécken"
+  },
+  "pay": {
+    "methods": "Online bezuele mat iDEAL, Bancontact, Kaart oder enger anerer Method.",
+    "conflict": "Op dësem Dokument ass näischt méi ze bezuelen. Luet d'Säit nei, fir de leschte Stand ze gesinn.",
+    "unavailable": "Online-Bezuelung ass de Moment net disponibel. Dir kënnt mat de Bankdetailer hei ënnendrënner per Iwwerweisung bezuelen.",
+    "rateLimited": "Ze vill Versich. Waart eng Minutt a probéiert et nach eng Kéier.",
+    "notFound": "Dëse Link ass net méi gülteg. Frot den Ofsender no engem neien.",
+    "generic": "Mir konnten d'Bezuelung net starten. Probéiert et w.e.g. nach eng Kéier."
+  },
+  "accept": {
+    "title": "Dës Offer akzeptéieren",
+    "intro": "Gitt Ären Numm an Är E-Mail-Adress an, fir dës Offer z'akzeptéieren.",
+    "name": "Vollen Numm",
+    "email": "E-Mail-Adress",
+    "emailHint": "Format: you@example.com",
+    "agree": "Ech akzeptéieren dës Offer an hir Konditiounen",
+    "submit": "Offer akzeptéieren",
+    "submitting": "Gëtt akzeptéiert",
+    "nameRequired": "Gitt Äre vollstännegen Numm an.",
+    "emailInvalid": "Gitt eng E-Mail-Adress am Format you@example.com an.",
+    "agreeRequired": "Kräizt d'Këscht un, fir d'Offer z'akzeptéieren.",
+    "errorPrefix": "Feeler",
+    "conflict": "Dës Offer ka net méi akzeptéiert ginn. Luet d'Säit nei, fir de leschte Stand ze gesinn.",
+    "rateLimited": "Ze vill Versich. Waart eng Minutt a probéiert et nach eng Kéier.",
+    "notFound": "Dëse Link ass net méi gülteg. Frot den Ofsender no engem neien.",
+    "generic": "Mir konnten Är Äntwert net späicheren. Probéiert et w.e.g. nach eng Kéier.",
+    "doneTitle": "Offer akzeptéiert",
+    "doneBody": "Akzeptéiert vun {name} den {when}.",
+    "thanks": "Merci. Den Ofsender gouf informéiert."
+  },
+  "return": {
+    "title": "Bezuelung",
+    "received": {
+      "title": "Bezuelung kritt",
+      "body": "Merci. Är Bezuelung ass bei eis ukomm."
+    },
+    "pending": {
+      "title": "Bezuelung aussteesend",
+      "body": "Är Bezuelung ass nach net bestätegt. Dat ka e Moment daueren: kuckt an enger Minutt nach eng Kéier."
+    },
+    "notCompleted": {
+      "title": "Bezuelung net ofgeschloss",
+      "body": "D'Bezuelung gouf net ofgeschloss, an et gouf näischt ofgebucht. Dir kënnt et nach eng Kéier probéieren."
+    },
+    "tryAgain": "Nach eng Kéier probéieren",
+    "refresh": "Nach eng Kéier kontrolléieren",
+    "back": "Zréck op d'Dokument"
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Pristatymas"
+  },
+  "join": {
+    "title": "Prisijungti prie pristatymo",
+    "body": "Įveskite kodą, kurį matote pranešėjo ekrane.",
+    "codeLabel": "Kodas",
+    "submit": "Prisijungti",
+    "submitting": "Jungiamasi…",
+    "invalidCode": "Tai nėra galiojantis kodas. Patikrinkite kodą ekrane.",
+    "notFound": "Šiam kodui jokio pristatymo nevyksta. Patikrinkite kodą arba paklauskite pranešėjo.",
+    "failed": "Nepavyko prisijungti prie pristatymo. Bandykite dar kartą.",
+    "tooManyAttempts": "Per daug bandymų. Šiek tiek palaukite ir bandykite dar kartą."
+  },
+  "notFound": {
+    "title": "Puslapis nerastas",
+    "body": "Ši nuoroda nevaldo į pristatymą. Patikrinkite adresą arba paklauskite asmens, kuris ją atsiuntė."
+  },
+  "error": {
+    "title": "Kažkas nepavyko",
+    "body": "Nepavyko įkelti puslapio. Bandykite dar kartą po akimirkos.",
+    "retry": "Bandyti dar kartą"
+  },
+  "live": {
+    "loading": "Įkeliamas pristatymas…",
+    "loadFailed": "Nepavyko įkelti pristatymo.",
+    "retry": "Bandyti dar kartą",
+    "connecting": "Jungiamasi…",
+    "reconnecting": "Ryšys prarastas. Bandoma prisijungti iš naujo…",
+    "ended": {
+      "title": "Šis pristatymas baigėsi",
+      "body": "Ačiū, kad žiūrėjote.",
+      "joinAnother": "Prisijungti prie kito pristatymo"
+    },
+    "waiting": "Laukiama, kol pranešėjas pradės.",
+    "slideLabel": "{number} skaidrė iš {total}",
+    "slideChanged": "{number} skaidrė iš {total}: {title}",
+    "untitledSlide": "Skaidrė be pavadinimo",
+    "textHeading": "Šios skaidrės tekstas",
+    "followingHint": "Sekate pranešėją."
+  },
+  "poll": {
+    "heading": "Apklausa",
+    "waiting": "Pranešėjas dar neatidarė šios apklausos.",
+    "closed": "Ši apklausa uždaryta.",
+    "opened": "Atidaryta apklausa: {question}",
+    "closedAnnouncement": "Apklausa uždaryta.",
+    "resultsAnnouncement": "Rodomi rezultatai.",
+    "singleHint": "Pasirinkite vieną parinktį.",
+    "multipleHint": "Pasirinkite iki {max} parinkčių.",
+    "multipleHintAny": "Pasirinkite vieną ar daugiau parinkčių.",
+    "maxReached": "Galite pasirinkti daugiausia {max} parinkčių.",
+    "ratingHint": "Pasirinkite įvertinimą.",
+    "ratingScale": "Įvertinimas nuo {min} iki {max}",
+    "rankingHint": "Sudėliokite parinktis eilės tvarka, geriausią pirmą. Vilkite parinktį, naudokite jos mygtukus arba spauskite Alt su rodyklių klavišais.",
+    "nameLabel": "Jūsų vardas (neprivaloma)",
+    "nameHint": "Be vardo jūsų atsakymas yra anoniminis.",
+    "submit": "Siųsti atsakymą",
+    "update": "Keisti atsakymą",
+    "sending": "Siunčiama…",
+    "sent": "Jūsų atsakymas išsiųstas. Galite jį keisti, kol apklausa atidaryta.",
+    "updated": "Jūsų atsakymas pakeistas.",
+    "chooseFirst": "Pirmiausia pasirinkite atsakymą.",
+    "error": "Nepavyko išsiųsti jūsų atsakymo. Bandykite dar kartą.",
+    "notOpen": "Ši apklausa nebeatidaryta.",
+    "rateLimited": "Per daug atsakymų. Šiek tiek palaukite ir bandykite dar kartą.",
+    "moveUp": "Perkelti {option} aukštyn",
+    "moveDown": "Perkelti {option} žemyn",
+    "dragHandle": "Vilkite {option}, kad pakeistumėte tvarką",
+    "moved": "{option} dabar yra {position} iš {total}",
+    "results": "Rezultatai",
+    "responses": "{count} atsakymų",
+    "oneResponse": "1 atsakymas",
+    "average": "Vidutinis įvertinimas: {value}",
+    "points": "{count} taškų",
+    "votes": "{count} balsų",
+    "noResultsYet": "Atsakymų dar nėra."
+  },
+  "published": {
+    "passwordTitle": "Šis pristatymas apsaugotas",
+    "passwordBody": "Įveskite jums suteiktą slaptažodį, kad atidarytumėte {title}.",
+    "passwordLabel": "Slaptažodis",
+    "unlock": "Atidaryti pristatymą",
+    "unlocking": "Atidaroma…",
+    "wrongPassword": "Slaptažodis neteisingas.",
+    "unlockFailed": "Nepavyko patikrinti slaptažodžio. Bandykite dar kartą.",
+    "notFound": {
+      "title": "Pristatymas nerastas",
+      "body": "Ši nuoroda nebevaldo į pristatymą. Ji galėjo nustoti galioti arba būti atšaukta."
+    },
+    "loading": "Įkeliamas pristatymas…",
+    "loadFailed": "Nepavyko įkelti pristatymo.",
+    "retry": "Bandyti dar kartą",
+    "sessionExpired": "Slaptažodžio patikra nebegalioja. Įveskite slaptažodį dar kartą.",
+    "controls": "Pristatymo valdikliai",
+    "previous": "Ankstesnė skaidrė",
+    "next": "Kita skaidrė",
+    "play": "Atkurti automatiškai",
+    "pause": "Pristabdyti",
+    "slideOf": "{number} skaidrė iš {total}",
+    "slidePicker": "Eiti į skaidrę",
+    "slideChanged": "{number} skaidrė iš {total}: {title}",
+    "untitledSlide": "Skaidrė be pavadinimo",
+    "keyboardHint": "Skaidrėms perjungti naudokite rodyklių klavišus.",
+    "emptyDeck": "Šiame pristatyme nėra skaidrių."
+  }
+}

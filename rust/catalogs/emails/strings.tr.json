@@ -1,0 +1,895 @@
+{
+  "aiProvider": {
+    "body": "{who}, {workspace} çalışma alanı için {provider} sağlayıcısını yapay zekâ sağlayıcısı olarak etkinleştirdi. Bunu kullanmak için ayarlanmış özellikler içeriklerini {provider} sağlayıcısına gönderir; bu sağlayıcı verileri AB dışında işler.",
+    "enabledBy": "Etkinleştiren",
+    "greeting": "Merhaba {name},",
+    "greetingNoName": "Merhaba,",
+    "heading": "{provider} yapay zekâ için etkinleştirildi",
+    "keyOwn": "Çalışma alanının kendi anahtarı",
+    "keySource": "Ödeme kaynağı",
+    "keyWeldsuite": "WeldSuite hesabı, AI kredisiyle ücretlendirilir",
+    "kicker": "AI ayarları",
+    "note": "Bu e-postayı çalışma alanının sahibi olduğunuz için alıyorsunuz. Sağlayıcıyı AI ayarlarında yeniden kapatabilirsiniz.",
+    "open": "AI ayarlarını aç",
+    "outsideEu": "AB dışında",
+    "preview": "{provider} verilerini AB dışında işler.",
+    "provider": "Sağlayıcı",
+    "region": "Bölge",
+    "subject": "\"{workspace}\" çalışma alanında {provider} yapay zekâ için etkinleştirildi"
+  },
+  "appAccess": {
+    "company": "Şirket",
+    "consent": "İzin kuralları",
+    "consentValue": "{countries}: önceden verilen izin iş adreslerinde de geçerlidir",
+    "contact": "Kişi",
+    "countries": "Ülkeler",
+    "email": "E-posta",
+    "kicker": "{app} için yeni erişim talebi",
+    "listSource": "Liste kaynağı",
+    "listSourceDetails": "Liste ayrıntıları",
+    "listSources": {
+      "bought_list": "Satın alınan liste",
+      "other": "Diğer",
+      "own_customers": "Kendi müşterileri",
+      "own_research": "Kendi araştırması"
+    },
+    "preview": "{company}, {app} uygulamasına erişim istedi.",
+    "review": "Talebi incele",
+    "subject": "Erişim talebi: {workspace} için {app}",
+    "terms": "Koşullar sürümü",
+    "useCase": "Kullanım senaryosu",
+    "volume": "Günlük gönderim",
+    "website": "Web sitesi",
+    "workspace": "Çalışma alanı",
+    "workspaceId": "Çalışma alanı kimliği"
+  },
+  "auth": {
+    "passwordReset": {
+      "body": "{email} için parola sıfırlama isteği aldık.",
+      "expires": "Bağlantının ve kodun süresi {minutes} dakika içinde dolar.",
+      "footer": "Bunu istemediyseniz bu e-postayı yok sayabilirsiniz. Parolanız değişmez.",
+      "heading": "Yeni bir parola seçin",
+      "kicker": "Parola sıfırlama",
+      "preview": "{email} için yeni bir parola seçin.",
+      "reset": "Parolayı sıfırla",
+      "subject": "WeldSuite parolanızı sıfırlayın",
+      "useCode": "Ya da sıfırlama ekranına bu kodu girin:"
+    },
+    "signInCode": {
+      "body": "Oturum açmayı tamamlamak için bu kodu girin:",
+      "expires": "Kodun süresi {minutes} dakika içinde dolar.",
+      "footer": "Oturum açmayı denemediyseniz birisi parolanızı biliyor olabilir. Mümkün olan en kısa sürede değiştirin.",
+      "heading": "WeldSuite'e oturum açın",
+      "kicker": "Oturum açma kodunuz",
+      "preview": "Oturum açma kodunuz {code}.",
+      "subject": "WeldSuite oturum açma kodunuz: {code}"
+    },
+    "verifyEmail": {
+      "body": "Hesabınızın kurulumunu tamamlamak için bu adresi onaylayın.",
+      "confirm": "E-posta adresini onayla",
+      "expires": "Bağlantının ve kodun süresi {minutes} dakika içinde dolar.",
+      "footer": "WeldSuite hesabı oluşturmadıysanız bu e-postayı yok sayabilirsiniz.",
+      "heading": "WeldSuite'e hoş geldiniz",
+      "kicker": "E-posta adresinizi onaylayın",
+      "preview": "Onay kodunuz {code}.",
+      "subject": "WeldSuite için e-posta adresinizi onaylayın",
+      "useCode": "Ya da oturum açma ekranına bu kodu girin:"
+    }
+  },
+  "billingDunning": {
+    "amount": "Ödenecek tutar",
+    "ended": {
+      "body": "{workspace} çalışma alanının {plan} planına ait {amount} tutarındaki ödeme açık kaldığı için çalışma alanı Ücretsiz plana geçti. Verileriniz korunur. Koltuklarınızı ve özelliklerinizi geri almak için yeniden bir plan seçin.",
+      "button": "Bir plan seçin",
+      "heading": "Planınız sona erdi",
+      "note": "Bu e-postayı çalışma alanının faturalandırmasını yönettiğiniz için alıyorsunuz.",
+      "preview": "Açık kalan bir ödeme nedeniyle {plan} planı sona erdi.",
+      "subject": "\"{workspace}\" artık Ücretsiz planda"
+    },
+    "endsOn": "Plan şu tarihte biter",
+    "failed": {
+      "body": "{workspace} çalışma alanının {plan} planı için {amount} tahsil edemedik. Planınız {date} tarihine kadar çalışmaya devam eder. Planı sürdürmek için bu tarihten önce ödeyin.",
+      "button": "Şimdi öde",
+      "heading": "Ödemeniz geçmedi",
+      "note": "Ödeme yapmak, ödeme yönteminizi sonraki yenilemeler için de kaydeder. Bu e-postayı çalışma alanının faturalandırmasını yönettiğiniz için alıyorsunuz.",
+      "preview": "{plan} planınızı sürdürmek için {amount} tutarını {date} tarihinden önce ödeyin.",
+      "subject": "\"{workspace}\" için ödeme başarısız oldu"
+    },
+    "failedNoMethod": {
+      "body": "{workspace} çalışma alanının {plan} planı yenilendi, ancak {amount} tutarını tahsil edecek kayıtlı bir ödeme yöntemi yok. Planınız {date} tarihine kadar çalışmaya devam eder. Planı sürdürmek için bu tarihten önce bir ödeme yöntemi ekleyin.",
+      "button": "Öde ve ödeme yöntemi ekle",
+      "heading": "Planınız bir ödeme yöntemine ihtiyaç duyuyor",
+      "note": "Açık tutarı ödemek, ödeme yönteminizi sonraki yenilemeler için kaydeder. Bu e-postayı çalışma alanının faturalandırmasını yönettiğiniz için alıyorsunuz.",
+      "preview": "{plan} planını sürdürmek için {date} tarihinden önce bir ödeme yöntemi ekleyin.",
+      "subject": "\"{workspace}\" için bir ödeme yöntemi ekleyin"
+    },
+    "kicker": "Faturalandırma",
+    "plan": "Plan",
+    "reminder": {
+      "body": "{workspace} çalışma alanının {plan} planında hâlâ {amount} açık tutar var. {date} tarihine kadar ödenmezse çalışma alanı Ücretsiz plana geçer.",
+      "button": "Şimdi öde",
+      "heading": "Ödemeniz hâlâ açık",
+      "note": "Bu e-postayı çalışma alanının faturalandırmasını yönettiğiniz için alıyorsunuz.",
+      "preview": "{plan} planınızı sürdürmek için {amount} tutarını {date} tarihinden önce ödeyin.",
+      "subject": "Hatırlatma: \"{workspace}\" için açık bir ödeme var"
+    },
+    "reminderNoMethod": {
+      "body": "{workspace} çalışma alanının {plan} planında kayıtlı bir ödeme yöntemi olmadığı için hâlâ {amount} açık tutar var. {date} tarihine kadar ödenmezse çalışma alanı Ücretsiz plana geçer.",
+      "button": "Öde ve ödeme yöntemi ekle",
+      "heading": "Planınız hâlâ bir ödeme yöntemine ihtiyaç duyuyor",
+      "note": "Açık tutarı ödemek, ödeme yönteminizi sonraki yenilemeler için kaydeder. Bu e-postayı çalışma alanının faturalandırmasını yönettiğiniz için alıyorsunuz.",
+      "preview": "{plan} planını sürdürmek için {date} tarihinden önce bir ödeme yöntemi ekleyin.",
+      "subject": "Hatırlatma: \"{workspace}\" hâlâ bir ödeme yöntemine ihtiyaç duyuyor"
+    },
+    "renewsOn": "Yenileme tarihi",
+    "upcoming": {
+      "body": "{workspace} çalışma alanının {plan} planı {date} tarihinde yenilenecek, ancak tahsil edilecek kayıtlı bir ödeme yöntemi yok. {plan} planını sürdürmek için {date} tarihinden önce bir ödeme yöntemi ekleyin.",
+      "button": "Ödeme yöntemi ekle",
+      "heading": "{date} tarihinden önce bir ödeme yöntemi ekleyin",
+      "note": "Yenileme tahsil edilemezse planınız kısa bir ek süre çalışmaya devam eder, ardından Ücretsiz plana geçer. Bu e-postayı çalışma alanının faturalandırmasını yönettiğiniz için alıyorsunuz.",
+      "preview": "{plan} planını sürdürmek için {date} tarihinden önce bir ödeme yöntemi ekleyin.",
+      "subject": "\"{workspace}\" için {date} tarihine kadar bir ödeme yöntemi ekleyin"
+    },
+    "workspace": "Çalışma alanı"
+  },
+  "billingInvoice": {
+    "amount": "Toplam",
+    "amountInclVat": "KDV dahil toplam",
+    "body": "Ödemeniz için teşekkürler. {workspace} için fatura hazır ve zaten ödendi, ödenecek bir şey kalmadı.",
+    "button": "Faturalandırmayı aç",
+    "date": "Fatura tarihi",
+    "heading": "Fatura {number}",
+    "kicker": "Faturalandırma",
+    "note": "Faturayı Ayarlar › Faturalandırma altındaki Geçmiş bölümünden açın veya yazdırın. Bu e-postayı çalışma alanının faturalandırmasını yönettiğiniz için alıyorsunuz.",
+    "number": "Fatura numarası",
+    "preview": "{number} numaralı fatura ödendi: {amount}",
+    "reverseNote": "KDV ters ödeme yöntemiyle uygulanır: bunu kendi KDV beyannamenizde muhasebeleştirirsiniz (AB KDV Direktifi'nin 196. maddesi).",
+    "subject": "\"{workspace}\" için WeldSuite faturanız {number}",
+    "vat": "KDV",
+    "vatCharged": "{amount} ({rate}%)",
+    "vatOutside": "Yok, AB dışında",
+    "vatReverse": "Ters ödeme (Reverse charge)",
+    "workspace": "Çalışma alanı"
+  },
+  "billingUsage": {
+    "button": "Kullanımı görüntüle",
+    "full": {
+      "heading": "Aylık kullanım hakkı kullanıldı",
+      "preview": "Bu ayın {allowance} {meter} hakkının tamamı kullanıldı.",
+      "spends": "{workspace} bu ay planına dahil olan {allowance} {meter} hakkının tamamını kullandı. Kullanım hakkı {date} tarihinde yeniden başlayana kadar ek kullanım kredi harcar ve krediler bittiğinde durur.",
+      "stops": "{workspace} bu ay planına dahil olan {allowance} {meter} hakkının tamamını kullandı; bu nedenle kullanım hakkı {date} tarihinde yeniden başlayana kadar bu kullanım durur. Bundan önce devam etmek için planı yükseltin.",
+      "subject": "\"{workspace}\" bu ay tüm {meter} kullanım hakkını kullandı"
+    },
+    "kicker": "Kullanım",
+    "meters": {
+      "campaign_emails": "kampanya e-postası",
+      "emails": "e-posta",
+      "form_responses": "form yanıtları",
+      "sign_requests": "imza istekleri",
+      "workflow_runs": "iş akışı çalıştırmaları"
+    },
+    "near": {
+      "heading": "Aylık kullanım hakkı neredeyse bitti",
+      "preview": "Bu ay {allowance} {meter} içinden {used} kullanıldı.",
+      "spends": "{workspace} bu ay planına dahil olan {allowance} {meter} hakkından {used} kadarını kullandı. Kullanım hakkı aşılırsa, {date} tarihinde yeniden başlayana kadar ek kullanım kredi harcar.",
+      "stops": "{workspace} bu ay planına dahil olan {allowance} {meter} hakkından {used} kadarını kullandı. Kullanım hakkı tükendiğinde, planı yükseltmediğiniz sürece bu kullanım {date} tarihinde yeniden başlayana kadar durur.",
+      "subject": "\"{workspace}\" bu ay {meter} kullanım hakkının %80'ini kullandı"
+    },
+    "note": "Bu e-postayı çalışma alanının faturalandırmasını yönettiğiniz için alıyorsunuz.",
+    "resetsOn": "Kullanım hakkı şu tarihte yeniden başlar",
+    "used": "Bu ay kullanılan",
+    "usedOf": "{allowance} {meter} içinden {used}",
+    "workspace": "Çalışma alanı"
+  },
+  "billingWallet": {
+    "autoTopUpFailed": {
+      "body": "{workspace} çalışma alanı için {credits} kredilik otomatik yüklemeyi ödeme yöntemine tahsil edemedik, bu nedenle otomatik yükleme şimdi kapalı.",
+      "button": "Faturalandırmayı aç",
+      "heading": "Otomatik yükleme başarısız oldu",
+      "note": "Faturalandırma sayfasında ödeme yöntemini kontrol edin, ardından otomatik yüklemeyi yeniden açın. Bu e-postayı çalışma alanının faturalandırmasını yönettiğiniz için alıyorsunuz.",
+      "preview": "Yeniden açana kadar otomatik yükleme kapalı kalır.",
+      "subject": "\"{workspace}\" için otomatik yükleme başarısız oldu"
+    },
+    "credits": "Alacaklar",
+    "empty": {
+      "body": "{workspace} tüm kredilerini kullandı. Daha fazla satın alana kadar AI, çağrılar ve kredi harcayan diğer kullanımlar durur.",
+      "button": "Kredi satın al",
+      "heading": "Kredi kalmadı",
+      "note": "Otomatik yükleme, bakiye azaldığında sizin için kredi satın alabilir. Bu e-postayı çalışma alanının faturalandırmasını yönettiğiniz için alıyorsunuz.",
+      "preview": "Daha fazla satın alana kadar kredi harcayan kullanım durur.",
+      "subject": "\"{workspace}\" için kredi kalmadı"
+    },
+    "kicker": "Alacaklar",
+    "numbersCredits": "Gereken kredi",
+    "numbersRenewOn": "Telefon numaraları şu tarihte yenilenir",
+    "numbersRenewal": {
+      "body": "{workspace} çalışma alanının telefon numaraları {date} tarihinde toplam {credits} kredi karşılığında yenilenecek ve satın aldığınız krediler bunu karşılamayacak. Yenilenemeyen bir numara duraklatılır: krediler gelene kadar arama yapamaz ve arama alamaz.",
+      "button": "Kredi satın al",
+      "heading": "Telefon numaralarının yenilenmesi için kredi gerekiyor",
+      "note": "Numaralarınızın çalışmaya devam etmesi için {date} tarihinden önce kredi ekleyin. Bu e-postayı çalışma alanının faturalandırmasını yönettiğiniz için alıyorsunuz.",
+      "preview": "Telefon numaralarınız {date} tarihinde yenilenecek ve {credits} kredi gerektirecek.",
+      "subject": "\"{workspace}\" çalışma alanının telefon numaralarını korumak için kredi ekleyin"
+    },
+    "planUsed": {
+      "body": "{workspace} bu dönem için planına dahil olan tüm kredileri kullandı. Kredileri {date} tarihinde yenileninceye kadar kullanım, satın aldığınız kredilerden yapılır.",
+      "button": "Kredileri görüntüle",
+      "heading": "Plan kredileriniz tükendi",
+      "note": "Satın alınan krediler de bittiğinde kredi harcayan kullanım durur. Bu e-postayı çalışma alanının faturalandırmasını yönettiğiniz için alıyorsunuz.",
+      "preview": "{date} tarihine kadar kullanım şimdi satın alınan kredilerden yapılır.",
+      "subject": "\"{workspace}\" çalışma alanının plan kredileri tükendi"
+    },
+    "renewsOn": "Plan kredileri şu tarihte yenilenir",
+    "workspace": "Çalışma alanı"
+  },
+  "booking": {
+    "date": "Tarih",
+    "host": "Ev sahibi",
+    "intro": {
+      "cancelled": "Merhaba {name}, {host} ile toplantınız iptal edildi.",
+      "confirmed": "Merhaba {name}, {host} ile toplantınız onaylandı. Davet ekte; takviminize ekleyebilirsiniz.",
+      "guest": "{booker}, sizi {host} ile bir toplantıya konuk olarak ekledi. Davet ekte.",
+      "rescheduled": "Merhaba {name}, {host} ile toplantınız yeni bir saate taşındı. Güncellenmiş davet ekte."
+    },
+    "joinVideoCall": "Görüntülü görüşmeye katıl",
+    "kicker": {
+      "cancelled": "Randevu iptal edildi",
+      "confirmed": "Randevu onaylandı",
+      "guest": "Davetlisiniz",
+      "rescheduled": "Randevu yeniden planlandı"
+    },
+    "location": "Konum",
+    "manage": {
+      "cancel": "iptal et",
+      "cancelled": "Bir hata mı oldu, yoksa yeniden randevu almak ister misiniz? {host} ile iletişime geçmek için bu e-postayı yanıtlayın.",
+      "guest": "Sorularınız mı var? {host} ile iletişime geçmek için bu e-postayı yanıtlayın.",
+      "reschedule": "yeniden planla",
+      "withLinks": "Değişiklik mi gerekiyor? Bu randevuyu {reschedule} veya {cancel} yapabilir ya da {host} ile iletişime geçmek için bu e-postayı yanıtlayabilirsiniz.",
+      "withoutLinks": "Değişiklik mi gerekiyor? {host} ile iletişime geçmek için bu e-postayı yanıtlayın."
+    },
+    "messageFrom": "{host} kişisinden bir not",
+    "phone": "Telefon",
+    "preview": {
+      "cancelled": "{date} tarihindeki {host} ile toplantınız iptal edildi.",
+      "confirmed": "{host} ile toplantınız {date} için onaylandı.",
+      "guest": "{booker}, sizi {date} tarihinde {host} ile bir toplantıya ekledi.",
+      "rescheduled": "{host} ile toplantınız {date} tarihine taşındı."
+    },
+    "subject": {
+      "cancelled": "Randevu iptal edildi: {page}, {date}",
+      "confirmed": "Randevu onaylandı: {page}, {date}",
+      "guest": "Davet: {page}, {date}",
+      "rescheduled": "Randevu yeniden planlandı: {page}, {date}"
+    },
+    "time": "Saat",
+    "videoCall": "Görüntülü görüşme"
+  },
+  "calendar": {
+    "footer": "Bu daveti beklemiyorsanız bu e-postayı yok sayabilirsiniz.",
+    "intro": {
+      "cancel": "{organizer} bir etkinliği iptal etti.",
+      "invite": "{organizer} sizi bir etkinliğe davet etti.",
+      "removed": "{organizer} sizi bir etkinlikten çıkardı.",
+      "reschedule": "{organizer} bir etkinliği yeni bir saate taşıdı.",
+      "restored": "{organizer} iptal edilen bir etkinliği yeniden açtı.",
+      "update": "{organizer} bir etkinliği güncelledi."
+    },
+    "joinVideo": "Video toplantısına katıl",
+    "joinWeldMeet": "WeldMeet toplantısına katıl",
+    "preview": {
+      "cancel": "{organizer} {title} etkinliğini iptal etti",
+      "invite": "{organizer} sizi {title} etkinliğine davet etti",
+      "removed": "{organizer} sizi {title} etkinliğinden çıkardı",
+      "reschedule": "{organizer} {title} etkinliğini yeni bir saate taşıdı",
+      "restored": "{organizer} {title} etkinliğini yeniden açtı",
+      "update": "{organizer} {title} etkinliğini güncelledi"
+    },
+    "subject": {
+      "cancel": "İptal edildi: {title}",
+      "invite": "Davet: {title}",
+      "removed": "{title} etkinliğinden çıkarıldınız",
+      "reschedule": "Yeniden planlandı: {title}",
+      "restored": "Yeniden açıldı: {title}",
+      "update": "Güncellendi: {title}"
+    },
+    "viewInCalendar": "WeldCalendar'da görüntüle",
+    "when": "Ne zaman",
+    "where": "Nerede"
+  },
+  "commerce": {
+    "approvalDecided": {
+      "bodyApproved": "{shop} mağazasında {currency} {total} tutarındaki {order} siparişiniz onaylandı.",
+      "bodyRejected": "{shop} mağazasında {currency} {total} tutarındaki {order} siparişiniz reddedildi. İşleme alınmayacak.",
+      "comment": "Yorum",
+      "decidedBy": "Karar veren: {name}.",
+      "footer": "Bu mesaj {shop} adına gönderildi.",
+      "heading": "Sipariş {order}",
+      "kickerApproved": "Sipariş onaylandı",
+      "kickerRejected": "Sipariş reddedildi",
+      "pay": "Şimdi öde",
+      "previewApproved": "{currency} {total} tutarındaki {order} siparişiniz onaylandı.",
+      "previewRejected": "{currency} {total} tutarındaki {order} siparişiniz reddedildi.",
+      "subjectApproved": "{order} siparişi onaylandı",
+      "subjectRejected": "{order} siparişi reddedildi"
+    },
+    "approvalRequested": {
+      "body": "{requester}, {shop} mağazasında {currency} {total} tutarında {order} numaralı siparişi verdi. Onayınızı bekliyor.",
+      "bodyCompany": "{company} şirketinden {requester}, {shop} mağazasında {currency} {total} tutarında {order} numaralı siparişi verdi. Onayınızı bekliyor.",
+      "footer": "{shop} mağazasında siparişleri onaylayabildiğiniz için bunu alıyorsunuz.",
+      "heading": "Sipariş {order}",
+      "kicker": "Onay gerekli",
+      "open": "Siparişi incele",
+      "preview": "{requester}, {currency} {total} tutarında {order} numaralı siparişi verdi.",
+      "reasons": {
+        "buyer_limit": "Toplam tutar, bu alıcının sipariş limitinin üzerinde.",
+        "company_threshold": "Toplam tutar, şirketinizin onay eşiğinin üzerinde."
+      },
+      "subject": "{order} numaralı siparişin onayınızı bekliyor"
+    },
+    "buyerInvitation": {
+      "body": "{company}, sizi {shop} mağazasında onun adına sipariş vermek üzere {role} olarak yetkilendirdi.",
+      "footer": "Bu mesaj {shop} adına gönderildi. Beklemiyorsanız bu e-postayı yok sayabilirsiniz.",
+      "kicker": "{inviter} size erişim verdi",
+      "kickerNoInviter": "Size erişim verildi",
+      "open": "Mağazayı aç",
+      "preview": "{company}, {shop} mağazasında sipariş için size erişim verdi.",
+      "roles": {
+        "admin": "bir yönetici",
+        "approver": "bir onaylayıcı",
+        "buyer": "bir alıcı"
+      },
+      "signIn": "E-posta adresinizle oturum açarsınız. Her seferinde size bir kod göndeririz, bu nedenle parola gerekmez.",
+      "subject": "{company}, {shop} mağazasında sipariş için size erişim verdi"
+    },
+    "orderConfirmation": {
+      "amount": "{currency} {amount}",
+      "awaitingApproval": "Bu sipariş, şirketinizdeki bir meslektaşın onayını bekliyor. Onaylandıktan sonra işleme alınır.",
+      "body": "{shop} mağazasındaki siparişinizi aldık. Sipariş ettiğiniz ürünler şunlar.",
+      "footer": "Bu mesaj {shop} adına gönderildi.",
+      "heading": "Sipariş {order}",
+      "kicker": "Sipariş onayı",
+      "line": "{quantity} × {name}",
+      "onInvoice": "Bu sipariş için bir fatura alacaksınız.",
+      "preview": "{order} numaralı siparişinizi aldık.",
+      "shipping": "Kargo",
+      "subject": "{shop} mağazasındaki {order} siparişiniz",
+      "subtotal": "Ara toplam",
+      "tax": "Vergi",
+      "total": "Toplam",
+      "view": "Siparişinizi görüntüleyin"
+    }
+  },
+  "dates": {
+    "allDay": "{date} (tüm gün)",
+    "months": [
+      "Ocak",
+      "Şubat",
+      "Mart",
+      "Nisan",
+      "Mayıs",
+      "Haziran",
+      "Temmuz",
+      "Ağustos",
+      "Eylül",
+      "Ekim",
+      "Kasım",
+      "Aralık"
+    ]
+  },
+  "deletion": {
+    "cancelled": {
+      "body": "{workspace} çalışma alanının planlanmış silinmesi iptal edildi. Çalışma alanı yeniden etkin.",
+      "kicker": "Silme iptal edildi",
+      "preview": "{workspace} çalışma alanının silinmesi iptal edildi.",
+      "subject": "WeldSuite çalışma alanınız \"{workspace}\" yeniden etkin"
+    },
+    "scheduled": {
+      "body": "{workspace} askıya alındı ve {date} tarihinde kalıcı olarak silinecek. Askıdayken erişim devre dışıdır.",
+      "contact": "Bir hata olduğunu düşünüyorsanız bu tarihten önce WeldSuite destek ekibiyle iletişime geçin. Bu tarihten sonra çalışma alanı ve tüm verileri kalıcı olarak kaldırılır.",
+      "kicker": "Çalışma alanı askıya alındı",
+      "preview": "{workspace} {date} tarihinde silinecek.",
+      "reason": "Neden",
+      "subject": "WeldSuite çalışma alanınız \"{workspace}\" silinmek üzere planlandı"
+    }
+  },
+  "deskReport": {
+    "agentResolved": "{count} çözüldü",
+    "agents": "En iyi temsilciler",
+    "backlog": "Şu anki birikim",
+    "backlogOpen": "Aç",
+    "backlogUnassigned": "Atanmamış",
+    "backlogWaiting": "Ekipte bekleyen",
+    "csatShort": "CSAT",
+    "csvAttached": "Sayılar CSV dosyası olarak ekte.",
+    "footer": "{name}, bu raporu WeldDesk'te planladı (\"{schedule}\"). Durdurmak için Raporlar altında planı kapatın.",
+    "footerNoName": "Bu rapor WeldDesk'teki \"{schedule}\" planıyla gönderilir. Durdurmak için Raporlar altında planı kapatın.",
+    "introOverview": "Ekip bu dönemde bir önceki döneme göre nasıl performans gösterdi.",
+    "introSaved": "Bu raporun en son sayıları.",
+    "kicker": "WeldDesk raporu · {period}",
+    "kpi": {
+      "created": "Yeni talepler",
+      "csat": "CSAT",
+      "firstResponseMedian": "İlk yanıt (medyan)",
+      "resolutionMedian": "Çözüm (medyan)",
+      "resolved": "Çözüldü",
+      "slaCompliance": "SLA başarısı"
+    },
+    "newValue": "yeni",
+    "noChange": "değişiklik yok",
+    "noData": "{title}: veri yok.",
+    "noValue": "Veri yok",
+    "open": "Raporu aç",
+    "overview": "Genel bakış",
+    "periodRange": "{start} – {end}",
+    "points": "puan",
+    "preview": "{report}, {period}.",
+    "subject": "WeldDesk raporu: {report} ({period})",
+    "units": {
+      "day": "g",
+      "hour": "sa",
+      "minute": "dk",
+      "second": "sn"
+    }
+  },
+  "digest": {
+    "footer": "Bunu {workspace} çalışma alanının üyesi olarak alıyorsunuz.",
+    "heading": "Görevleriniz",
+    "intro": "Merhaba {name}, üzerinizdeki işler şunlar.",
+    "kicker": "Günlük özet · {date}",
+    "manage": "Özet ayarları",
+    "overdue": "Gecikmiş",
+    "personal": "Kişisel",
+    "preview": "{overdue} gecikmiş, {today} bugün teslim, {week} bu hafta teslim.",
+    "subject": {
+      "overdue": "Görevleriniz: {count} gecikmiş",
+      "upcoming": "Bugünkü görevleriniz: {count}"
+    },
+    "today": "Bugün teslim",
+    "viewAll": "Tüm görevleri görüntüle",
+    "week": "Bu hafta vadesi gelenler"
+  },
+  "enterprise": {
+    "contact": "Kişi",
+    "email": "E-posta",
+    "kicker": "Yeni kurumsal talep",
+    "org": "Clerk kuruluşu",
+    "plan": "Mevcut plan",
+    "replyHint": "{contact} kişisine doğrudan yanıt vermek için bu e-postayı yanıtlayın.",
+    "source": "Kaynak",
+    "subject": "Kurumsal talep: {company} ({size})",
+    "teamSize": "Ekip büyüklüğü",
+    "useCase": "Kullanım senaryosu",
+    "user": "Clerk kullanıcısı",
+    "workspace": "Çalışma alanı"
+  },
+  "forms": {
+    "code": {
+      "body": "Bu kodu forma girin:",
+      "expires": "Kodun süresi {minutes} dakika içinde dolar.",
+      "footer": "Bu kodu istemediyseniz bu e-postayı yok sayabilirsiniz.",
+      "kicker": "Formu açmak için kodunuz",
+      "preview": "Kodunuz {code}.",
+      "subject": "\"{title}\" belgesini açmak için kodunuz: {code}"
+    },
+    "digest": {
+      "anonymous": "Anonim",
+      "button": "Tüm yanıtları gör",
+      "footer": "Bu formu takip ettiğiniz için bu günlük özeti {workspace} çalışma alanından alıyorsunuz.",
+      "intro": "Son özetten bu yana {count} yeni yanıt geldi.",
+      "kicker": "Günlük özet",
+      "latest": "Son yanıtlar",
+      "more": "Ve {count} tane daha.",
+      "preview": "Son özetten bu yana \"{title}\" için {count} yeni yanıt geldi.",
+      "subject": "\"{title}\" için {count} yeni yanıt"
+    },
+    "invite": {
+      "button": "Formu aç",
+      "closes": "Form {date} tarihinde kapanır.",
+      "footer": "Bu bağlantı kişiseldir. Lütfen iletmeyin.",
+      "kicker": "{sender} sizi bir formu doldurmaya davet etti",
+      "messageFrom": "{sender} kişisinden mesaj",
+      "preview": "{title}: kişisel bağlantınız içinde.",
+      "reminderKicker": "{sender} kişisinden hatırlatma: henüz yanıtlamadınız",
+      "reminderPreview": "\"{title}\" formunu henüz doldurmadınız.",
+      "reminderSubject": "Hatırlatma: \"{title}\"",
+      "subject": "{sender} sizi \"{title}\" formunu doldurmaya davet etti"
+    },
+    "quota": {
+      "bodyFull": "Formlarınız yeni ziyaretçilere \"şu anda yanıt kabul edilmiyor\" gösterir. Formu zaten dolduran kişiler yine de gönderebilir.",
+      "bodyNear": "Sınıra ulaşılana kadar formlar yanıt kabul etmeye devam eder.",
+      "button": "Planları görüntüle",
+      "footer": "Çalışma alanının yöneticisi olduğunuz için bunu alıyorsunuz.",
+      "headingFull": "Aylık yanıtlarınızın tamamını kullandınız",
+      "headingNear": "Aylık yanıtların %{percent}'ini kullandınız",
+      "kicker": "WeldForms kullanımı",
+      "previewFull": "Bu ayın {limit} yanıtının tamamı kullanıldı ({used}).",
+      "previewNear": "Bu ay {limit} yanıttan {used} tanesi kullanıldı.",
+      "resets": "Sayım {date} tarihinde yeniden başlar.",
+      "subjectFull": "{workspace} aylık form yanıt sınırına ulaştı",
+      "subjectNear": "{workspace} aylık form yanıtlarının %80'ini kullandı",
+      "usage": "Bu ay {limit} tamamlanmış yanıttan {used} tanesi."
+    },
+    "receipt": {
+      "body": "Yanıtlarınızın bir kopyası aşağıda.",
+      "footer": "Bu kopyayı, formda bu adresi doğruladığınız için alıyorsunuz.",
+      "kicker": "Yanıtınız için teşekkürler",
+      "preview": "\"{title}\" formunda gönderdiklerinizin bir kopyası.",
+      "reference": "Yanıt #{number}",
+      "subject": "\"{title}\" formuna verdiğiniz yanıtlar"
+    },
+    "response": {
+      "button": "Yanıtı aç",
+      "footer": "Bu formu takip ettiğiniz için bunu alıyorsunuz. Bildirim ayarlarından değiştirebilirsiniz.",
+      "kicker": "Yeni yanıt",
+      "kickerFrom": "{respondent} kişisinden yeni yanıt",
+      "linkOnly": "Bu formda gizli alanlar olduğu için yanıtlar bu e-postada yok. Okumak için yanıtı açın.",
+      "preview": "\"{title}\" formunu biri yanıtladı.",
+      "subject": "\"{title}\" için yeni yanıt"
+    }
+  },
+  "hrBank": {
+    "byHr": "{employer} kurumunun maaşınızı ödediği banka bilgileri, {when} tarihinde İK tarafından değiştirildi.",
+    "byYou": "{when} tarihinde, {employer} kurumunun maaşınızı ödediği banka bilgilerini değiştirdiniz.",
+    "greeting": "Merhaba {name},",
+    "greetingNoName": "Merhaba,",
+    "heading": "Banka bilgileriniz değiştirildi",
+    "kicker": "Bordro",
+    "notYou": "Bunu beklemiyorsanız bir sonraki bordro çalıştırmasından önce hemen İK'ya bildirin.",
+    "preview": "Maaşınızın ödendiği hesap değiştirildi.",
+    "privacy": "Gizliliğiniz için hesap numarası asla e-posta ile gönderilmez.",
+    "subject": "Bordro için banka bilgileriniz değiştirildi"
+  },
+  "hrPayslip": {
+    "body": "{date} tarihli ödemeye ait {employer} bordronuz hazır. Bordronuzu Benim İK bölümünde okuyabilir ve indirebilirsiniz.",
+    "greeting": "Merhaba {name},",
+    "greetingNoName": "Merhaba,",
+    "heading": "Bordronuz hazır",
+    "kicker": "Bordro",
+    "open": "Bordromu aç",
+    "preview": "{employer} tarafından yeni bir bordro hazır, okumanız için.",
+    "privacy": "Gizliliğiniz için ödeme bilgileri asla e-posta ile gönderilmez.",
+    "subject": "{employer} tarafından hazırlanan bordronuz hazır"
+  },
+  "layout": {
+    "linkFallback": "Ya da bu bağlantıyı açın:",
+    "sentVia": "{product} aracılığıyla gönderildi"
+  },
+  "meet": {
+    "footer": "Bu daveti beklemiyorsanız bu e-postayı yok sayabilirsiniz.",
+    "intro": "{organizer} sizi bir video toplantısına davet etti.",
+    "join": "Toplantıya katıl",
+    "noAccount": "Hesap gerekmez. Bağlantı toplantıyı tarayıcınızda açar.",
+    "subject": "{organizer} sizi {title} etkinliğine davet etti",
+    "when": "Ne zaman"
+  },
+  "notifications": {
+    "footer": "E-posta bildirimleri açık olduğu için bu e-postayı alıyorsunuz.",
+    "manage": "Bildirim ayarları",
+    "open": "WeldSuite'te aç"
+  },
+  "outboundAlert": {
+    "domains": "Alıcı alan adları",
+    "kicker": "Giden posta uyarısı",
+    "preview": "{summary}",
+    "recipients": "Bugün ilk kez iletişime geçilen alıcılar",
+    "review": "Yönetici konsolunda aç",
+    "riskScore": "Risk puanı",
+    "severities": {
+      "info": "Bilgi",
+      "urgent": "Acil",
+      "warning": "Uyarı"
+    },
+    "severity": "Önem derecesi",
+    "sources": "Gönderildiği yol",
+    "state": "Gönderim durumu",
+    "subject": "[{severity}] Giden posta: {workspace} içinde {trigger}",
+    "templateSubject": "Şablon konusu",
+    "trigger": "Tetikleyici",
+    "triggers": {
+      "bounce_rate": "Yüksek geri dönüş oranı",
+      "cold_outreach_template": "Soğuk iletişim şablonu",
+      "complaints": "Spam şikâyetleri",
+      "phishing": "Oltalama veya dolandırıcılık",
+      "platform_budget": "Platform gönderim bütçesi",
+      "risk_score": "Yüksek risk puanı",
+      "staff_review": "Personel incelemesi"
+    },
+    "verdict": "Yapay zekâ kararı",
+    "workspace": "Çalışma alanı",
+    "workspaceId": "Çalışma alanı kimliği"
+  },
+  "panel": {
+    "alert": {
+      "bodyFired": "{metric} için {period} döneminde değer {value}: {condition}.",
+      "bodyResolved": "{metric} için {period} döneminde değer {value}, artık {condition} değil.",
+      "bodyTest": "Bu bir testtir. Uyarı tetiklendiğinde mesajı bu mesajla aynı şekilde buraya gelir.",
+      "button": "Uyarıyı aç",
+      "checked": "Kontrol edildi",
+      "condition": "Koşul",
+      "conditionAbove": "{value} değerinin üzerinde",
+      "conditionAnomaly": "beklenen aralığın dışında",
+      "conditionAny": "önceki döneme göre %{percent} veya daha fazla değişiklik",
+      "conditionBelow": "{value} değerinin altında",
+      "conditionDecrease": "önceki döneme göre %{percent} veya daha fazla düşüş",
+      "conditionIncrease": "önceki döneme göre %{percent} veya daha fazla artış",
+      "footer": "Bu WeldPanel uyarısının alıcısı olduğunuz için bunu alıyorsunuz.",
+      "headingFired": "{alert} tetiklendi",
+      "headingResolved": "{alert} normale döndü",
+      "headingTest": "{alert} için test mesajı",
+      "intervals": {
+        "daily": "Her gün",
+        "hourly": "Her saat",
+        "weekly": "Her hafta"
+      },
+      "kicker": "WeldPanel uyarısı · {project}",
+      "limit": "Sınır",
+      "metric": "Metrik",
+      "noData": "veri yok",
+      "period": "Dönem",
+      "preview": "{metric}: {value}",
+      "sensitivity": {
+        "high": "yüksek hassasiyet",
+        "low": "düşük hassasiyet",
+        "medium": "orta hassasiyet"
+      },
+      "subjectFired": "Uyarı: {alert}",
+      "subjectResolved": "Çözüldü: {alert}",
+      "subjectTest": "Test: {alert}",
+      "value": "Değer",
+      "weekOf": "{date} haftası"
+    },
+    "exportFailing": {
+      "body": "{bucket} alanına yazma için son {count} deneme başarısız oldu. WeldPanel denemeye devam ediyor; hiçbir şey atlanmaz, bu nedenle hedef yeniden dosya kabul ettiğinde dışa aktarım yetişir.",
+      "button": "Dışa aktarımları aç",
+      "error": "Son hata",
+      "footer": "Bu dışa aktarımı siz ayarladığınız için bunu alıyorsunuz.",
+      "heading": "{name} dışa aktarımı başarısız oluyor",
+      "kicker": "WeldPanel dışa aktarımı · {project}",
+      "subject": "WeldPanel dışa aktarımı {name} başarısız oluyor"
+    },
+    "reportDigest": {
+      "button": "WeldPanel'de aç",
+      "failed": "Bu rapor çalıştırılamadı.",
+      "footer": "Zamanlanmış {name} raporunun alıcısı olduğunuz için bunu alıyorsunuz.",
+      "introDashboard": "Bu panodaki en son sayılar.",
+      "introReport": "Bu rapordaki en son sayılar.",
+      "kicker": "WeldPanel zamanlanmış raporu · {project}",
+      "labels": {
+        "bounceRate": "Hemen çıkma oranı",
+        "breakdown": "En yüksek değerler",
+        "cohortSize": "İlk dönemdeki kişiler",
+        "conversion": "Dönüşüm",
+        "pageviews": "Sayfa görüntülemeleri",
+        "period": "Dönem {n}",
+        "periods": "Döneme göre tutma",
+        "retained": "Bir dönem sonra tutulan",
+        "steps": "Adımlar",
+        "topPages": "En çok ziyaret edilen sayfalar",
+        "visitors": "Ziyaretçiler",
+        "visits": "Ziyaretler"
+      },
+      "more": "Panoda {count} rapor daha var.",
+      "newValue": "yeni",
+      "noChange": "değişiklik yok",
+      "noData": "Bu dönemde veri yok.",
+      "openToSee": "Görmek için raporu WeldPanel'de açın.",
+      "preview": "{target} kaynağındaki en son sayılar.",
+      "previous": "önceki dönem {value}",
+      "subject": "{name}: {target}"
+    },
+    "usage": {
+      "amount": "{allowance} içinden {used}",
+      "bodyEventsBlocked": "Kredi cüzdanınız bir sonraki kullanım bloğunu karşılayamıyor ve olaylar kullanım hakkının %10'undan fazla aştığı için yeni olaylar ve kayıtlar bir sonraki ay, bir kredi yüklemesi veya plan yükseltmesine kadar düşürülüyor. Düşürülen olaylar geri getirilemez.",
+      "bodyFull": "Kullanım hakkının üzerindeki kullanım artık kredi cüzdanınızdan bloklar halinde düşülüyor; böylece takip çalışmaya devam ediyor.",
+      "bodyNear": "Kullanım hakkının üzerindeki kullanım, takibin çalışmaya devam etmesi için kredi cüzdanınızdan bloklar halinde düşülür.",
+      "bodyReplayBlocked": "Kredi cüzdanınız bir sonraki kullanım bloğunu karşılayamıyor, bu nedenle yeni kayıt yapılmıyor. Olaylar yine sayılır. Devam etmek için kredilerinizi yükleyin veya planınızı yükseltin.",
+      "button": "Kullanımı görüntüle",
+      "events": "Olaylar",
+      "footer": "Çalışma alanının sahibi olduğunuz için bunu alıyorsunuz.",
+      "headingEventsBlocked": "Yeni olaylar düşürülüyor",
+      "headingFull": "Aylık kullanım hakkınızı tamamen kullandınız",
+      "headingNear": "Aylık kullanım hakkınızın %80'ini kullandınız",
+      "headingReplayBlocked": "Yeni kayıtlar durduruldu",
+      "kicker": "WeldPanel kullanımı",
+      "previewBlocked": "Kredi cüzdanınız daha fazla WeldPanel kullanımını karşılayamıyor.",
+      "previewFull": "Bu ay için kullanım hakkı tükendi: {events} olay ve {recordings} kayıt.",
+      "previewNear": "Bu ay {events} olay ve {recordings} kayıt kullanıldı.",
+      "recordings": "Kayıtlar",
+      "resets": "Sayım {date} tarihinde yeniden başlar.",
+      "subjectEventsBlocked": "WeldPanel, {workspace} için olayları düşürüyor",
+      "subjectFull": "{workspace} bu ay için WeldPanel kullanım hakkını kullandı",
+      "subjectNear": "{workspace} WeldPanel kullanım hakkının %80'ini kullandı",
+      "subjectReplayBlocked": "WeldPanel, {workspace} için oturum kaydını durdurdu"
+    }
+  },
+  "partner": {
+    "dunning": {
+      "alreadyPaid": "Ödemeyi zaten yaptıysanız herhangi bir işlem yapmanıza gerek yoktur: ödeme ulaştığında durum güncellenir.",
+      "amount": "Tutar",
+      "dueDate": "Vade tarihi",
+      "finalWarning": {
+        "body": "{period} dönemine ait WeldSuite hesap özetiniz ({amount}) hâlâ ödenmedi. {readOnlyDate} tarihinde yönettiğiniz tüm çalışma alanları salt okunur hale gelecek: üyeler yine oturum açabilir, verilerini görüntüleyebilir ve dışa aktarabilir, ancak hiçbir şeyi değiştiremez.",
+        "kicker": "Son uyarı",
+        "preview": "{period} dönemine ait hesap özetini {readOnlyDate} tarihinden önce ödeyin.",
+        "subject": "Son uyarı: çalışma alanlarınız {readOnlyDate} tarihinde salt okunur hale geliyor"
+      },
+      "openPortal": "İş ortağı portalını aç",
+      "overdue": "Gecikmiş",
+      "overdueDays": "{days} gün",
+      "pastDue": {
+        "body": "{period} dönemine ait WeldSuite hesap özetinizin ({amount}) son ödeme tarihi {dueDate} idi. Ödenmezse, yönettiğiniz çalışma alanları {readOnlyDate} tarihinde salt okunur hale gelecek.",
+        "kicker": "Ödeme gecikti",
+        "preview": "{period} dönemine ait WeldSuite hesap özetinizin ödemesi gecikti.",
+        "subject": "Ödeme gecikti: {period} dönemine ait WeldSuite hesap özeti"
+      },
+      "payInvoice": "Faturayı öde",
+      "readOnlyDate": "Salt okunur başlangıcı",
+      "statement": "Ekstre",
+      "suspended": {
+        "body": "{period} dönemine ait WeldSuite hesap özetinizin ({amount}) ödemesi {days} gün gecikti, bu nedenle yönettiğiniz tüm çalışma alanları artık salt okunur. Üyeler yine oturum açabilir, verilerini görüntüleyebilir ve dışa aktarabilir. Hiçbir şey silinmez ve hesap özeti ödendiğinde kısıtlama otomatik olarak kaldırılır.",
+        "kicker": "Çalışma alanları salt okunur",
+        "preview": "Yönettiğiniz çalışma alanları, hesap özeti ödenene kadar salt okunurdur.",
+        "subject": "Çalışma alanlarınız salt okunur: {period} dönemine ait WeldSuite hesap özeti ödenmedi"
+      }
+    },
+    "invitation": {
+      "body": "WeldSuite iş ortağı portalında {partner} bünyesine {role} olarak eklendiniz. Çalışma alanlarını, lisansları ve hesap özetlerini yönetmek için bu e-posta adresiyle oturum açın.",
+      "footer": "Bu davet {email} adresine gönderildi.",
+      "kicker": "İş ortağı portalı daveti",
+      "open": "İş ortağı portalını aç",
+      "preview": "{partner} çalışma alanlarını ve lisanslarını WeldSuite üzerinden yönetin.",
+      "roles": {
+        "admin": "Yönetici",
+        "billing": "Faturalandırma",
+        "owner": "Sahip",
+        "viewer": "Görüntüleyici"
+      },
+      "subject": "{partner} iş ortağı portalına davet edildiniz"
+    }
+  },
+  "portal": {
+    "expiresCode": "Kodun süresi {minutes} dakika içinde dolar.",
+    "expiresLink": "Bağlantının ve kodun süresi {minutes} dakika içinde dolar.",
+    "footer": "Oturum açmayı denemediyseniz bu e-postayı yok sayabilirsiniz.",
+    "kickerCode": "Oturum açma kodunuz",
+    "kickerLink": "Oturum aç",
+    "preview": "Oturum açma kodunuz {code}.",
+    "signIn": "Oturum aç",
+    "subject": {
+      "code": "{portal} oturum açma kodunuz: {code}",
+      "link": "{portal} oturumunu aç"
+    },
+    "useCode": "Oturum açmak için bu kodu girin:",
+    "useLink": "Ya da bu kodu girin:"
+  },
+  "portalInvite": {
+    "body": "{workspace} proje portalında bu projenin ilerlemesini takip edebilir, durum raporlarını okuyabilir ve karar gerektiren işleri onaylayabilirsiniz.",
+    "footer": "Bu davet {workspace} adına gönderildi. Beklemiyorsanız bu e-postayı yok sayabilirsiniz.",
+    "greeting": "Merhaba {name},",
+    "greetingNoName": "Merhaba,",
+    "kicker": "{inviter}, sizi bir projeyi takip etmeye davet etti",
+    "kickerNoInviter": "Bir projeyi takip etmeye davet edildiniz",
+    "open": "Proje portalını aç",
+    "preview": "{inviter}, sizi {project} projesini takip etmeye davet etti.",
+    "previewNoInviter": "{project} projesini takip etmeye davet edildiniz.",
+    "signIn": "Parolaya ihtiyacınız yok. Portalı açın ve bu e-posta adresini girin: oturum açmak için size tek kullanımlık bir kod göndereceğiz.",
+    "subject": "{project} projesini takip etmeye davet edildiniz"
+  },
+  "reachApproved": {
+    "body": "{workspace} çalışma alanını WeldReach için onayladık. Gönderen bilgilerinizi, gelen kutuları için bir ödeme yöntemini ve ilk alan adınızı eklemek için açın.",
+    "greeting": "Merhaba {name},",
+    "greetingNoName": "Merhaba,",
+    "heading": "WeldReach hazır",
+    "kicker": "Erişim onaylandı",
+    "limits": "Başlamak için en fazla {domains} alan adı ve {mailboxes} gelen kutusu bağlayabilir, günde en fazla {sends} e-posta gönderebilirsiniz. Daha fazlasına ihtiyacınız olursa bize sorun.",
+    "open": "WeldReach'i aç",
+    "preview": "WeldReach erişiminiz onaylandı.",
+    "subject": "WeldReach, {workspace} için hazır",
+    "terms": "Gönderim, kabul ettiğiniz koşullara tabi olmaya devam eder: yalnızca iş adresleri, kimliğiniz ve her e-postada bir abonelikten çıkma bağlantısı, abonelikten çıkmalar kalıcı olarak uygulanır. Şikâyet veya geri dönüşler yükselirse WeldSuite gönderimi durdurabilir."
+  },
+  "reachRejected": {
+    "again": "Durumunuz değişirse uygulama mağazasından yeniden erişim isteyebilirsiniz. Sorularınız için WeldSuite destek ekibiyle iletişime geçin.",
+    "body": "{workspace} için WeldReach erişim talebini inceledik ve şu anda onaylayamadık.",
+    "greeting": "Merhaba {name},",
+    "greetingNoName": "Merhaba,",
+    "heading": "Talebinizi onaylayamadık",
+    "kicker": "Erişim talebi",
+    "open": "Uygulama mağazasını aç",
+    "preview": "WeldReach erişim talebinizi onaylayamadık.",
+    "reason": "Neden",
+    "subject": "{workspace} için WeldReach erişim talebiniz"
+  },
+  "sign": {
+    "code": {
+      "body": "Bu kodu imza sayfasına girin:",
+      "expires": "Kodun süresi {minutes} dakika içinde dolar.",
+      "footer": "Az önce bir imza bağlantısını açmadıysanız bu e-postayı yok sayabilirsiniz.",
+      "kicker": "Belgeyi açmak için kodunuz",
+      "preview": "Kodunuz {code}.",
+      "subject": "\"{title}\" belgesini açmak için kodunuz: {code}"
+    },
+    "completed": {
+      "attached": "İmzalanmış belge, kimin ve ne zaman imzaladığını kaydeden tamamlama sertifikasıyla birlikte ekte.",
+      "button": "İmzalı PDF'yi indir",
+      "download": "İmzalanmış belgeyi tamamlama sertifikasıyla birlikte indirin:",
+      "footer": "Bu e-postayı veya PDF'yi imzalanmış belgenizin kopyası olarak saklayın.",
+      "kicker": "Herkes imzaladı",
+      "open": "Talebi aç",
+      "preview": "\"{title}\" belgesini herkes imzaladı.",
+      "signers": "İmzalayanlar",
+      "subject": "\"{title}\" imzalandı"
+    },
+    "declined": {
+      "body": "Talep kapandı; başka kimse imzalayamaz. Sorunu çözdükten sonra yeni bir talep gönderebilirsiniz.",
+      "kicker": "{name} imzalamayı reddetti",
+      "open": "Talebi aç",
+      "preview": "{name} imzalamayı reddetti.",
+      "reason": "Nedeni",
+      "subject": "{name} \"{title}\" belgesini imzalamayı reddetti"
+    },
+    "expired": {
+      "body": "Son tarihe kadar herkes imzalamadığı için talep kapandı ve bağlantıları çalışmaz. İmzalara hâlâ ihtiyacınız varsa yeni bir talep gönderin.",
+      "kicker": "İmza talebinizin süresi doldu",
+      "open": "Talebi aç",
+      "preview": "\"{title}\" belgesini herkes zamanında imzalamadı.",
+      "subject": "\"{title}\" herkes imzalamadan süresi doldu",
+      "unsigned": "İmzalamayanlar"
+    },
+    "request": {
+      "button": "İnceleyin ve imzalayın",
+      "expires": "{date} tarihinden önce imzalayın. Bu tarihten sonra bağlantı çalışmaz.",
+      "footer": "Bu e-postadaki bağlantı kişiseldir. Lütfen iletmeyin: bağlantıya sahip herkes belgeyi sizin adınıza açıp imzalayabilir.",
+      "kicker": "{sender} imzalamanız için size bir belge gönderdi",
+      "messageFrom": "{sender} kişisinden mesaj",
+      "preview": "\"{title}\" belgesini inceleyin ve imzalayın.",
+      "reminderKicker": "Hatırlatma: {sender} imzanızı bekliyor",
+      "reminderPreview": "\"{title}\" belgesini incelemeniz ve imzalamanız için bir hatırlatma.",
+      "reminderSubject": "Hatırlatma: {sender} \"{title}\" belgesini imzalamanızı bekliyor",
+      "subject": "{sender} sizi imzalamanız için \"{title}\" belgesini gönderdi"
+    },
+    "voided": {
+      "body": "Artık imzalamanız gerekmiyor ve imza bağlantısı çalışmaz.",
+      "kicker": "{sender} bu imza talebini iptal etti",
+      "preview": "{sender} bu imza talebini iptal etti.",
+      "reason": "Nedeni",
+      "subject": "\"{title}\" iptal edildi"
+    }
+  },
+  "statusReport": {
+    "footer": "{project} projesini takip ettiğiniz için bunu alıyorsunuz.",
+    "intro": "Merhaba {name}, işte en son durum raporu.",
+    "introNoName": "İşte en son durum raporu.",
+    "kicker": "Durum raporu · {period}",
+    "preview": "{project}: {status}. {period} için durum raporu.",
+    "publishedBy": "{name} tarafından yayımlandı.",
+    "status": {
+      "amber": "Risk altında",
+      "green": "Yolunda",
+      "red": "Yolundan çıktı"
+    },
+    "statusLabel": "Genel durum",
+    "subject": "Durum raporu: {project}, {period} ({status})",
+    "view": "Tam raporu görüntüle"
+  },
+  "task": {
+    "due": "Vade",
+    "intro": "{assigner} size bir görev atadı.",
+    "priorities": {
+      "high": "Yüksek",
+      "low": "Düşük",
+      "medium": "Orta",
+      "urgent": "Acil"
+    },
+    "priority": "Öncelik",
+    "project": "Proje",
+    "subject": "{assigner} size atadı: {title}",
+    "view": "Görevi görüntüle"
+  },
+  "workspaceInvite": {
+    "accept": "Daveti kabul et",
+    "body": "WeldSuite üzerindeki {workspace} çalışma alanına {role} olarak davet edildiniz. Başlamak için daveti kabul edin.",
+    "footer": "Bu davet {email} adresine gönderildi. Beklemiyorsanız bu e-postayı yok sayabilirsiniz.",
+    "intro": "{inviter} sizi katılmaya davet etti",
+    "preview": "WeldSuite üzerinde {workspace} çalışma alanına katılın.",
+    "subject": "{inviter}, sizi WeldSuite üzerindeki {workspace} çalışma alanına davet etti"
+  }
+}

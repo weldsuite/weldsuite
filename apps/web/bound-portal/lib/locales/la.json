@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "Optiones epistularum electronicarum",
+    "unsubscribeTitle": "Cancellare subscriptionem · {workspace}",
+    "preferencesTitle": "Optiones epistularum electronicarum · {workspace}",
+    "confirmTitle": "Confirma subscriptionem tuam"
+  },
+  "notFound": {
+    "title": "Pagina non inventa",
+    "body": "Hic nihil est. Aperi nexum in epistula electronica quam accepisti."
+  },
+  "invalid": {
+    "title": "Hic nexus iam non operatur",
+    "body": "Aperi nexum in epistula electronica recentiore a transmissore."
+  },
+  "error": {
+    "title": "Aliquid erravit",
+    "body": "Haec pagina onerari non potuit. Verifica nexum tuum et tenta iterum.",
+    "retry": "Iterum temptare"
+  },
+  "rateLimited": "Nimis multi conatus. Exspecta minutum et tenta iterum.",
+  "unsubscribe": {
+    "title": "Cancellare subscriptionem",
+    "intro": "Epistulas electronicas a {workspace} ad {email} accipis.",
+    "topicIntro": "Haec epistula electronica tibi missa est ut pars {topic}.",
+    "topicButton": "Cancellare subscriptionem {topic}",
+    "allButton": "Cancellare subscriptionem omnium",
+    "reasonLegend": "Cur subscriptionem cancellas? (optionale)",
+    "reasons": {
+      "tooMany": "Nimis multas epistulas electronicas accipio",
+      "notRelevant": "Epistulae electronicae ad me non pertinent",
+      "neverSignedUp": "Numquam his epistulis electronicis me subscripsi",
+      "other": "Alia causa"
+    },
+    "detailsLabel": "Quid addere vis? (optionale)",
+    "working": "Cancellatur…",
+    "failed": "Subscriptionem tuam cancellare non potuimus. Tenta iterum.",
+    "doneTopicTitle": "Subscriptionem {topic} cancellasti",
+    "doneTopicBody": "{workspace} epistulas electronicas {topic} ad {email} iam non mittet. Epistula electronica quae iam in itinere erat adhuc advenire potest.",
+    "doneAllTitle": "Subscriptionem cancellasti",
+    "doneAllBody": "{workspace} epistulas electronicas mercaturae ad {email} iam non mittet. Epistula electronica quae iam in itinere erat adhuc advenire potest.",
+    "preferencesLink": "Administra optiones epistularum electronicarum tuarum"
+  },
+  "preferences": {
+    "title": "Optiones epistularum electronicarum",
+    "intro": "Elige quas epistulas electronicas {workspace} ad {email} mittat.",
+    "legend": "Themata",
+    "empty": "Nulla themata ad eligendum sunt.",
+    "save": "Servare optiones",
+    "saving": "Servatur…",
+    "saved": "Optiones tuae servatae sunt.",
+    "failed": "Optiones tuae servari non potuerunt. Tenta iterum.",
+    "unsubscribeAll": "Cancellare subscriptionem omnium",
+    "unsubscribedAll": "Omnium subscriptionem cancellasti. Activa thema iterum et serva ut id iterum accipias."
+  },
+  "confirm": {
+    "working": "Subscriptio tua confirmatur…",
+    "noScript": "Preme tastam ad subscriptionem tuam confirmandam.",
+    "submit": "Confirmare subscriptionem meam",
+    "confirmedTitle": "Subscriptio tua confirmata est",
+    "confirmedBody": "Gratias. Epistulas electronicas a {workspace} ad hanc inscriptionem accipies.",
+    "confirmedGeneric": "Gratias. Epistulas electronicas quibus te subscripsisti accipies.",
+    "topicsLabel": "Subscriptus es ad:",
+    "expiredTitle": "Hic nexus exspiravit",
+    "expiredBody": "Nexus confirmationis 7 dies valent. Iterum te subscribe ut novum accipias.",
+    "invalidTitle": "Hic nexus non operatur",
+    "invalidBody": "Hic nexus confirmationis validus non est. Cura ut totum nexum ex epistula electronica aperuisti.",
+    "failed": "Subscriptionem tuam confirmare non potuimus. Tenta iterum."
+  }
+}

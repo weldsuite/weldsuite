@@ -2,3 +2,15 @@
 # (`pnpm rust:i18n`): generated, collapsed in pull request diffs.
 packages/core/i18n/src/catalogs/*.ts linguist-generated=true
 rust/catalogs/i18n/*.json linguist-generated=true
+
+# Written from the translation memories by `pnpm i18n:translate write` for
+# what does not load the catalogs (the hand-kept languages stay reviewable).
+apps/web/*-portal/lib/locales/*.json linguist-generated=true
+apps/web/helpdesk-widget/src/locales/*.json linguist-generated=true
+apps/web/weldpass-extension/src/locales/*.json linguist-generated=true
+apps/web/weldpass-extension/src/locales/en.json -linguist-generated
+apps/web/weldpass-extension/src/locales/nl.json -linguist-generated
+packages/core/emails/src/locales/*.json linguist-generated=true
+
+# The system emails rendered for the Rust server (`pnpm rust:emails`).
+rust/catalogs/emails/** linguist-generated=true

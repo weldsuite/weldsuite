@@ -1,0 +1,126 @@
+{
+  "rating": {
+    "prompt": "Jak nam poszło?",
+    "hint": "Oceń tę rozmowę",
+    "star": "{rating} na 5",
+    "labels": [
+      "Okropnie",
+      "Słabo",
+      "OK",
+      "Dobre",
+      "Wspaniale"
+    ],
+    "commentPlaceholder": "Napisz więcej (opcjonalnie)",
+    "submit": "Wyślij",
+    "thanks": "Dziękujemy za opinię!",
+    "failed": "Nie udało się wysłać oceny. Spróbuj ponownie.",
+    "rated": "Twoja ocena tej rozmowy: {rating}/5"
+  },
+  "away": {
+    "title": "Jesteśmy teraz niedostępni",
+    "message": "Zostaw wiadomość, a odpowiemy ci e-mailem.",
+    "backAt": "Wracamy o {time}",
+    "backOn": "Wracamy {day} o {time}",
+    "emailTitle": "Zostaw adres e-mail, abyśmy mogli odpowiedzieć",
+    "emailHint": "Jesteśmy teraz niedostępni, więc odpowiemy e-mailem."
+  },
+  "replyTime": {
+    "few_minutes": "Zwykle odpowiadamy w ciągu kilku minut",
+    "hour": "Zwykle odpowiadamy w ciągu godziny",
+    "few_hours": "Zwykle odpowiadamy w ciągu kilku godzin",
+    "day": "Zwykle odpowiadamy w ciągu dnia"
+  },
+  "signIn": {
+    "title": "Zaloguj się, aby z nami porozmawiać",
+    "message": "Zaloguj się na stronie {site}, aby z nami porozmawiać.",
+    "messageNoSite": "Zaloguj się na tej stronie, aby z nami porozmawiać.",
+    "hint": "Po zalogowaniu twoje rozmowy pojawią się tutaj."
+  },
+  "selfService": {
+    "suggestionsTitle": "Te artykuły mogą pomóc",
+    "openArticle": "Otwórz artykuł",
+    "showExcerpt": "Pokaż podsumowanie",
+    "hideExcerpt": "Ukryj podsumowanie",
+    "dismiss": "Odrzuć"
+  },
+  "thread": {
+    "you": "Ty",
+    "justNow": "Przed chwilą"
+  },
+  "common": {
+    "close": "Zamknij",
+    "back": "Wstecz",
+    "support": "Wsparcie",
+    "conversation": "Rozmowa"
+  },
+  "launcher": {
+    "open": "Otwórz widżet pomocy",
+    "close": "Zamknij widżet pomocy",
+    "logoAlt": "Pomoc"
+  },
+  "nav": {
+    "home": "Start",
+    "messages": "Wiadomości"
+  },
+  "home": {
+    "greeting": "Cześć, {name} 👋",
+    "greetingNoName": "Cześć 👋",
+    "recentMessage": "Ostatnia wiadomość",
+    "sendMessage": "Wyślij nam wiadomość"
+  },
+  "messages": {
+    "title": "Wiadomości",
+    "empty": "Brak wiadomości",
+    "emptyHint": "Tutaj pojawią się wiadomości od zespołu",
+    "closed": "Zamknięte"
+  },
+  "conversation": {
+    "notSent": "Nie wysłano · Dotknij, aby ponowić",
+    "sending": "Wysyłanie…",
+    "closedEvent": "Rozmowa zamknięta",
+    "reopenedEvent": "Rozmowa ponownie otwarta",
+    "assignedEvent": "Do rozmowy dołączył członek zespołu",
+    "replySoon": "Zespół odpowie najszybciej, jak to możliwe",
+    "typing": "{name} pisze…",
+    "typingLabel": "Pisze",
+    "closedNotice": "Ta rozmowa została zamknięta. Wyślij wiadomość, aby ją wznowić.",
+    "askPlaceholder": "Zadaj pytanie…",
+    "replyPlaceholder": "Napisz odpowiedź…",
+    "messageLabel": "Wiadomość",
+    "attach": "Załącz plik",
+    "send": "Wyślij",
+    "removeFile": "Usuń {name}"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "Możesz załączyć maksymalnie {count} plik",
+      "few": "Możesz załączyć maksymalnie {count} pliki",
+      "many": "Możesz załączyć maksymalnie {count} plików",
+      "other": "Możesz załączyć maksymalnie {count} pliku"
+    },
+    "unsupportedType": "Ten typ pliku nie jest obsługiwany",
+    "tooLarge": "Plik jest za duży (maks. {size} MB)",
+    "uploadFailed": "Przesyłanie nie powiodło się"
+  },
+  "email": {
+    "notifiedAt": "Powiadomienia otrzymasz na adres {email}",
+    "title": "Otrzymuj powiadomienia e-mailem",
+    "hint": "Wyślemy ci e-mail, gdy odpowiemy, na wypadek gdyby cię już tu nie było.",
+    "placeholder": "you@example.com",
+    "save": "Zapisz",
+    "invalid": "Wpisz prawidłowy adres e-mail."
+  },
+  "time": {
+    "now": "teraz",
+    "minutes": "{count} min",
+    "hours": "{count} godz.",
+    "days": "{count} dni"
+  },
+  "poweredBy": "Obsługiwane przez",
+  "errors": {
+    "title": "Coś poszło nie tak",
+    "body": "W widżecie wystąpił błąd.",
+    "retry": "Spróbuj ponownie",
+    "loadFailed": "Nie udało się wczytać czatu. Spróbuj ponownie później."
+  }
+}

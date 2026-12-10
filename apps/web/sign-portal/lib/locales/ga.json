@@ -1,0 +1,186 @@
+{
+  "metaTitle": "Sínigh doiciméad",
+  "metaDescription": "Athbhreithnigh agus sínigh an doiciméad a seoladh chugat.",
+  "home": {
+    "title": "Sínigh doiciméad",
+    "body": "Oscail an nasc sa ríomhphost a fuair tú chun an doiciméad a athbhreithniú agus a shíniú."
+  },
+  "poweredBy": "Sínithe leictreonacha ó WeldSign",
+  "language": "Teanga",
+  "loading": "Ag luchtú",
+  "opening": {
+    "title": "Do dhoiciméad á oscailt"
+  },
+  "notFound": {
+    "title": "Ní oibríonn an nasc seo",
+    "body": "Níl an nasc bailí nó níl sé gníomhach a thuilleadh. Iarr ceann nua ar an duine a sheol chugat é."
+  },
+  "error": {
+    "title": "Chuaigh rud éigin ar strae",
+    "body": "Níorbh fhéidir linn do dhoiciméad a lódáil. Seiceáil do cheangal agus bain triail eile as.",
+    "retry": "Bain triail eile as",
+    "generic": "Chuaigh rud éigin ar strae. Bain triail eile as le do thoil.",
+    "network": "Níorbh fhéidir linn teagmháil a dhéanamh leis an bhfreastalaí. Seiceáil do cheangal agus bain triail eile as."
+  },
+  "code": {
+    "emailTitle": "Cuir isteach do chód",
+    "emailBody": "Sheolamar cód chuig {hint}. Cuir isteach é chun an doiciméad a oscailt.",
+    "emailBodyNoHint": "Sheolamar cód chuig do sheoladh ríomhphoist. Cuir isteach é chun an doiciméad a oscailt.",
+    "accessTitle": "Cuir isteach an cód rochtana",
+    "accessBody": "Roinn an seoltóir cód rochtana leat. Cuir isteach é chun an doiciméad a oscailt.",
+    "label": "Cód",
+    "submit": "Lean ar aghaidh",
+    "verifying": "Seiceála",
+    "resend": "Seol cód nua",
+    "resent": "Sheolamar cód nua chugat.",
+    "wrongCode": "Níl an cód sin ceart.",
+    "wrongCodeAttemptsLeft": {
+      "one": "Níl an cód sin ceart. Tá {count} iarracht fágtha agat.",
+      "two": "Níl an cód sin ceart. Tá {count} iarracht fágtha agat.",
+      "few": "Níl an cód sin ceart. Tá {count} iarracht fágtha agat.",
+      "many": "Níl an cód sin ceart. Tá {count} n-iarracht fágtha agat.",
+      "other": "Níl an cód sin ceart. Tá {count} iarracht fágtha agat."
+    },
+    "locked": "An iomarca iarrachtaí míchearta. Iarr ar an seoltóir nasc nua a sheoladh chugat.",
+    "tooManyResends": "D'iarr tú cód nóiméad ó shin. Fan nóiméad agus bain triail eile as."
+  },
+  "closed": {
+    "expired": {
+      "title": "Tá an t-iarratas seo imithe in éag",
+      "body": "Tá an t-am chun an doiciméad seo a shíniú caite. Iarr ar an seoltóir é a sheoladh arís."
+    },
+    "voided": {
+      "title": "Cuireadh an t-iarratas seo ar ceal",
+      "body": "Chuir an seoltóir an t-iarratas seo ar ceal, mar sin ní féidir an doiciméad a shíniú a thuilleadh."
+    },
+    "declined": {
+      "title": "Diúltaíodh don iarratas seo",
+      "body": "Dhiúltaigh sínitheoir síniú, mar sin ní féidir an doiciméad a shíniú a thuilleadh."
+    },
+    "youDeclined": {
+      "title": "Dhiúltaigh tú síniú",
+      "body": "Chuireamar an seoltóir ar an eolas. Is féidir leat an leathanach seo a dhúnadh."
+    }
+  },
+  "consent": {
+    "title": "Sula síneoidh tú",
+    "intro": "D'iarr {sender} ort \"{title}\" a athbhreithniú agus a shíniú.",
+    "introNoSender": "Iarradh ort \"{title}\" a athbhreithniú agus a shíniú.",
+    "disclosureTitle": "Taifid agus sínithe leictreonacha",
+    "disclosure": [
+      "Trí \"Aontaím\" a roghnú, aontaíonn tú an doiciméad seo a athbhreithniú agus a shíniú go leictreonach.",
+      "Tá do shíniú leictreonach chomh ceangailteach le síniú lámhscríofa.",
+      "Is féidir leat cóip den doiciméad sínithe a íoslódáil nuair a bheidh síniú déanta ag gach duine.",
+      "Is féidir leat cóip pháipéir a iarraidh ar an seoltóir am ar bith.",
+      "Ní gá duit aontú. Is féidir leat diúltú síniú ina ionad sin."
+    ],
+    "agree": "Aontaím",
+    "agreeing": "Ag sábháil",
+    "decline": "Diúltaigh síniú",
+    "review": "Athbhreithnigh an doiciméad"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Ardsíniú leictreonach",
+      "qes": "Síniú leictreonach cáilithe"
+    },
+    "levelBody": {
+      "aes": "Teastaíonn ardsíniú leictreonach ón doiciméad seo. Tá sé nasctha leatsa amháin agus léiríonn sé má athraítear an doiciméad ina dhiaidh sin.",
+      "qes": "Teastaíonn síniú leictreonach cáilithe ón doiciméad seo. San AE tá an fheidhm dhlíthiúil chéanna aige agus atá ag síniú lámhscríofa."
+    },
+    "confirmWith": "Deimhneoidh tú d'aitheantas le {provider}. Bíodh do phas nó do chárta aitheantais réidh agat: b'fhéidir go mbeidh ort é a scanadh le do ghuthán.",
+    "confirmWithoutProvider": "Deimhneoidh tú d'aitheantas le soláthraí seirbhíse iontaobhais. Bíodh do phas nó do chárta aitheantais réidh agat: b'fhéidir go mbeidh ort é a scanadh le do ghuthán.",
+    "finish": "Lean ar aghaidh chuig {provider}",
+    "finishNoProvider": "Lean ar aghaidh chuig an tseiceáil aitheantais",
+    "finishing": "Á oscailt",
+    "unavailable": "Níl síniú le teastas ar fáil faoi láthair. Bain triail eile as ar ball, nó cuir ceist ar an seoltóir.",
+    "returnedFailed": "Níor éirigh leis an síniú le {provider}. Is féidir leat triail eile a bhaint as nó diúltú síniú.",
+    "returnedFailedNoProvider": "Níor éirigh leis an síniú. Is féidir leat triail eile a bhaint as nó diúltú síniú.",
+    "returnedCancelled": "Stop tú sular shínigh tú. Is féidir leat triail eile a bhaint as nó diúltú síniú.",
+    "signedWith": {
+      "aes": "Sínithe le hardsíniú leictreonach",
+      "qes": "Sínithe le síniú leictreonach cáilithe"
+    },
+    "evidence": "Íoslódáil an tuarascáil fianaise"
+  },
+  "sign": {
+    "from": "Ó {sender}",
+    "page": "Leathanach {page} as {total}",
+    "pdfLoading": "Doiciméad á lódáil",
+    "pdfFailed": "Níorbh fhéidir linn an doiciméad seo a thaispeáint.",
+    "pdfRetry": "Bain triail eile as",
+    "fieldsLeft": {
+      "one": "{count} réimse riachtanach fágtha",
+      "two": "{count} réimse riachtanach fágtha",
+      "few": "{count} réimse riachtanach fágtha",
+      "many": "{count} réimse riachtanach fágtha",
+      "other": "{count} réimse riachtanach fágtha"
+    },
+    "allDone": "Tá gach réimse riachtanach líonta",
+    "next": "An chéad réimse eile",
+    "start": "Tosaigh",
+    "finish": "Críochnaigh",
+    "finishing": "Á chríochnú",
+    "menu": "Tuilleadh roghanna",
+    "decline": "Diúltaigh síniú",
+    "finishFailed": "Níorbh fhéidir linn an síniú a chríochnú. Seiceáil do réimsí agus bain triail eile as.",
+    "finishPending": "Tá do shíniú sábháilte, ach níorbh fhéidir linn an t-iarratas a chur i gcrích fós. Roghnaigh Críochnaigh arís i gceann nóiméid.",
+    "sessionExpired": "Chuaigh do sheisiún in éag. Oscail an nasc arís má leanann sé seo ag tarlú.",
+    "signHere": "Sínigh anseo",
+    "initialHere": "Tosaigheach",
+    "signatureField": "Réimse sínithe",
+    "initialsField": "Réimse túslitreacha",
+    "changeSignature": "Athraigh an síniú",
+    "changeInitials": "Athraigh na túslitreacha",
+    "textField": "Réimse téacs",
+    "checkboxField": "Ticbhosca",
+    "autoField": "Líonta go huathoibríoch",
+    "required": "riachtanach"
+  },
+  "adopt": {
+    "signatureTitle": "Glac le do shíniú",
+    "initialsTitle": "Glac le do thúslitreacha",
+    "description": "Úsáidfear é seo do gach réimse den chineál seo sa doiciméad.",
+    "tabDraw": "Tarraing",
+    "tabType": "Cineál",
+    "tabUpload": "Uaslódáil",
+    "drawLabel": "Tarraing anseo le do mhéar nó le do luch",
+    "drawArea": "Limistéar líníochta",
+    "clear": "Glan",
+    "typeLabel": "D'ainm",
+    "typeLabelInitials": "Do thúslitreacha",
+    "typePreview": "Réamhamharc",
+    "uploadChoose": "Roghnaigh íomhá",
+    "uploadReplace": "Roghnaigh íomhá eile",
+    "uploadHint": "Úsáid grianghraf nó scanadh de do shíniú ar pháipéar bán. PNG nó JPG.",
+    "uploadInvalid": "Ní íomhá é an comhad sin ar féidir linn a léamh.",
+    "uploadTooBig": "Tá an íomhá sin rómhór. Roghnaigh ceann faoi 8 MB.",
+    "empty": "Cuir do shíniú leis ar dtús.",
+    "emptyInitials": "Cuir do thúslitreacha leis ar dtús.",
+    "tooLarge": "Tá an síniú sin ró-mhionsonraithe. Glan é agus bain triail as ceann níos simplí.",
+    "confirm": "Glac leis agus úsáid",
+    "cancel": "Cealaigh",
+    "close": "Dún"
+  },
+  "decline": {
+    "title": "Diúltaigh síniú",
+    "body": "Cuirfear in iúl don seoltóir gur dhiúltaigh tú agus cén fáth. Ní féidir é seo a chealú.",
+    "reasonLabel": "Cúis",
+    "reasonPlaceholder": "Inis don seoltóir cén fáth nach bhfuil tú ag síniú",
+    "reasonRequired": "Cuir isteach cúis.",
+    "submit": "Diúltaigh",
+    "submitting": "Ag diúltú",
+    "cancel": "Téigh ar ais",
+    "failed": "Níorbh fhéidir linn d'fhreagra a sheoladh. Bain triail eile as."
+  },
+  "result": {
+    "signedTitle": "Shínigh tú",
+    "signedBody": "Go raibh maith agat. Seolfaimid an doiciméad sínithe chugat i ríomhphost nuair a bheidh síniú déanta ag gach duine.",
+    "notYetTitle": "Ní hé do sheal fós é",
+    "notYetBody": "Caithfidh daoine eile síniú ar dtús. Seolfaimid ríomhphost chugat nuair a bheidh sé do sheal.",
+    "completedTitle": "Shínigh gach duine",
+    "completedBody": "Tá an doiciméad críochnaithe. Íoslódáil do chóip shínithe thíos.",
+    "download": "Íoslódáil an PDF sínithe",
+    "sentBy": "Seolta ag {sender}"
+  }
+}

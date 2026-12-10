@@ -1,0 +1,124 @@
+{
+  "rating": {
+    "prompt": "Quomodo rem gessimus?",
+    "hint": "Hoc colloquium aestima",
+    "star": "{rating} ex 5",
+    "labels": [
+      "Pessimum",
+      "Malum",
+      "OK",
+      "Bona",
+      "Mirabile"
+    ],
+    "commentPlaceholder": "Plura nobis narra (ad libitum)",
+    "submit": "Mitte",
+    "thanks": "Gratias pro sententia tua!",
+    "failed": "Aestimationem tuam mittere non potuimus. Quaesumus, iterum conare.",
+    "rated": "Hoc colloquium {rating}/5 aestimavisti"
+  },
+  "away": {
+    "title": "Nunc absumus",
+    "message": "Nuntium relinque et per epistulam electronicam tibi respondebimus.",
+    "backAt": "Redibimus hora {time}",
+    "backOn": "Redibimus {day} hora {time}",
+    "emailTitle": "Inscriptionem electronicam relinque ut tibi respondere possimus",
+    "emailHint": "Nunc absumus, itaque per epistulam electronicam respondebimus."
+  },
+  "replyTime": {
+    "few_minutes": "Plerumque intra paucas minutas respondet",
+    "hour": "Plerumque intra horam respondet",
+    "few_hours": "Plerumque intra paucas horas respondet",
+    "day": "Plerumque intra diem respondet"
+  },
+  "signIn": {
+    "title": "Ingredere ut nobiscum colloquaris",
+    "message": "In {site} ingredere ut nobiscum colloquaris.",
+    "messageNoSite": "In hoc situ interretiali ingredere ut nobiscum colloquaris.",
+    "hint": "Post ingressum colloquia tua hic apparebunt."
+  },
+  "selfService": {
+    "suggestionsTitle": "Hi articuli adiuvare possunt",
+    "openArticle": "Aperire articulum",
+    "showExcerpt": "Summarium ostendere",
+    "hideExcerpt": "Summarium celare",
+    "dismiss": "Dimittere"
+  },
+  "thread": {
+    "you": "Tu",
+    "justNow": "Modo"
+  },
+  "common": {
+    "close": "Claudere",
+    "back": "Retro",
+    "support": "Auxilium",
+    "conversation": "Colloquium"
+  },
+  "launcher": {
+    "open": "Aperire instrumentum auxilii",
+    "close": "Claudere instrumentum auxilii",
+    "logoAlt": "Auxilium"
+  },
+  "nav": {
+    "home": "Domus",
+    "messages": "Nuntii"
+  },
+  "home": {
+    "greeting": "Salve, {name} 👋",
+    "greetingNoName": "Salve 👋",
+    "recentMessage": "Nuntius recens",
+    "sendMessage": "Mitte nobis nuntium"
+  },
+  "messages": {
+    "title": "Nuntii",
+    "empty": "Nulli nuntii",
+    "emptyHint": "Nuntii a turma hic ostendentur",
+    "closed": "Clausum"
+  },
+  "conversation": {
+    "notSent": "Non missum · Tange ut iterum coneris",
+    "sending": "Mittitur…",
+    "closedEvent": "Colloquium clausum est",
+    "reopenedEvent": "Colloquium iterum apertum est",
+    "assignedEvent": "Sodalis turmae colloquio se adiunxit",
+    "replySoon": "Turma quam primum respondebit",
+    "typing": "{name} scribit…",
+    "typingLabel": "Scribit",
+    "closedNotice": "Hoc colloquium clausum est. Nuntium mitte ut id iterum aperias.",
+    "askPlaceholder": "Interroga aliquid…",
+    "replyPlaceholder": "Responsum scribe…",
+    "messageLabel": "Nuntius",
+    "attach": "Fasciculum adiungere",
+    "send": "Mitte",
+    "removeFile": "Removere {name}"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "Usque ad {count} fasciculum adiungere potes",
+      "other": "Usque ad {count} fasciculos adiungere potes"
+    },
+    "unsupportedType": "Hoc genus fasciculi non sustinetur",
+    "tooLarge": "Fasciculus nimis magnus est (max. {size} MB)",
+    "uploadFailed": "Oneratio defecit"
+  },
+  "email": {
+    "notifiedAt": "Certior fies ad {email}",
+    "title": "Per epistulam electronicam certior fieri",
+    "hint": "Cum responderimus, tibi epistulam electronicam mittemus, si forte abieris.",
+    "placeholder": "you@example.com",
+    "save": "Servare",
+    "invalid": "Quaesumus, inscriptionem electronicam validam insere."
+  },
+  "time": {
+    "now": "nunc",
+    "minutes": "{count} min",
+    "hours": "{count} h",
+    "days": "{count}d"
+  },
+  "poweredBy": "Suppeditatum a",
+  "errors": {
+    "title": "Aliquid erravit",
+    "body": "Instrumentum errorem passum est.",
+    "retry": "Iterum temptare",
+    "loadFailed": "Colloquium onerari non potuit. Postea iterum conare."
+  }
+}

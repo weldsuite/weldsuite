@@ -137,7 +137,7 @@
     "permissionBody": "Επιτρέψτε στο WeldChat να χρησιμοποιεί το μικρόφωνο (και την κάμερα για βίντεο) στις Ρυθμίσεις για να συμμετέχετε σε κλήσεις.",
     "fullScreenTitle": "Ring when WeldChat is closed",
     "fullScreenBody": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.",
-    "fullScreenLater": "Not now"
+    "fullScreenLater": "Όχι τώρα"
   },
   "channel": {
     "loadingTitle": "Φόρτωση…",
@@ -316,7 +316,7 @@
       "projects": "Έργα",
       "tasks": "Εργασίες",
       "crm": "CRM",
-      "helpdesk": "Helpdesk",
+      "helpdesk": "Υποστήριξη",
       "memberCount": {
         "one": "{count} μέλος",
         "other": "{count} μέλη"

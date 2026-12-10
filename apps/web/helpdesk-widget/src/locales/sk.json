@@ -1,0 +1,125 @@
+{
+  "rating": {
+    "prompt": "Ako sme si viedli?",
+    "hint": "Ohodnoťte túto konverzáciu",
+    "star": "{rating} z 5",
+    "labels": [
+      "Hrozné",
+      "Zlé",
+      "OK",
+      "Dobré",
+      "Úžasné"
+    ],
+    "commentPlaceholder": "Povedzte nám viac (voliteľné)",
+    "submit": "Odoslať",
+    "thanks": "Ďakujeme za spätnú väzbu!",
+    "failed": "Hodnotenie sa nepodarilo odoslať. Skúste to, prosím, znova.",
+    "rated": "Túto konverzáciu ste ohodnotili {rating}/5"
+  },
+  "away": {
+    "title": "Momentálne nie sme k dispozícii",
+    "message": "Zanechajte správu a odpovieme vám e-mailom.",
+    "backAt": "Späť o {time}",
+    "backOn": "Späť {day} o {time}",
+    "emailTitle": "Zanechajte svoj e-mail, aby sme vám mohli odpovedať",
+    "emailHint": "Momentálne nie sme k dispozícii, preto odpovieme e-mailom."
+  },
+  "replyTime": {
+    "few_minutes": "Zvyčajne odpovedáme v priebehu niekoľkých minút",
+    "hour": "Zvyčajne odpovedáme do hodiny",
+    "few_hours": "Zvyčajne odpovedáme v priebehu niekoľkých hodín",
+    "day": "Zvyčajne odpovedáme do jedného dňa"
+  },
+  "signIn": {
+    "title": "Prihláste sa a chatujte s nami",
+    "message": "Prihláste sa na {site} a chatujte s nami.",
+    "messageNoSite": "Prihláste sa na tejto webovej stránke a chatujte s nami.",
+    "hint": "Po prihlásení sa tu zobrazia vaše konverzácie."
+  },
+  "selfService": {
+    "suggestionsTitle": "Tieto články by vám mohli pomôcť",
+    "openArticle": "Otvoriť článok",
+    "showExcerpt": "Zobraziť súhrn",
+    "hideExcerpt": "Skryť súhrn",
+    "dismiss": "Odmietnuť"
+  },
+  "thread": {
+    "you": "Vy",
+    "justNow": "Práve teraz"
+  },
+  "common": {
+    "close": "Zavrieť",
+    "back": "Späť",
+    "support": "Podpora",
+    "conversation": "Konverzácia"
+  },
+  "launcher": {
+    "open": "Otvoriť widget pomocníka",
+    "close": "Zavrieť widget pomocníka",
+    "logoAlt": "Pomoc"
+  },
+  "nav": {
+    "home": "Domov",
+    "messages": "Správy"
+  },
+  "home": {
+    "greeting": "Dobrý deň, {name} 👋",
+    "greetingNoName": "Dobrý deň 👋",
+    "recentMessage": "Posledná správa",
+    "sendMessage": "Pošlite nám správu"
+  },
+  "messages": {
+    "title": "Správy",
+    "empty": "Žiadne správy",
+    "emptyHint": "Tu sa zobrazia správy od tímu",
+    "closed": "Uzavreté"
+  },
+  "conversation": {
+    "notSent": "Neodoslané · Ťuknutím to skúsite znova",
+    "sending": "Odosiela sa…",
+    "closedEvent": "Konverzácia bola zatvorená",
+    "reopenedEvent": "Konverzácia bola znovu otvorená",
+    "assignedEvent": "Ku konverzácii sa pripojil člen tímu",
+    "replySoon": "Tím odpovie hneď, ako to bude možné",
+    "typing": "{name} píše…",
+    "typingLabel": "Píše",
+    "closedNotice": "Táto konverzácia bola uzavretá. Odoslaním správy ju znova otvoríte.",
+    "askPlaceholder": "Položte otázku…",
+    "replyPlaceholder": "Napíšte odpoveď…",
+    "messageLabel": "Správa",
+    "attach": "Priložiť súbor",
+    "send": "Odoslať",
+    "removeFile": "Odstrániť {name}"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "Môžete priložiť najviac {count} súbor",
+      "few": "Môžete priložiť najviac {count} súbory",
+      "other": "Môžete priložiť najviac {count} súborov"
+    },
+    "unsupportedType": "Tento typ súboru nie je podporovaný",
+    "tooLarge": "Súbor je príliš veľký (max. {size} MB)",
+    "uploadFailed": "Nahrávanie zlyhalo"
+  },
+  "email": {
+    "notifiedAt": "Upozornenia dostanete na {email}",
+    "title": "Dostávať upozornenia e-mailom",
+    "hint": "Keď odpovieme, pošleme vám e-mail pre prípad, že ste už odišli.",
+    "placeholder": "vy@example.com",
+    "save": "Uložiť",
+    "invalid": "Zadajte, prosím, platnú e-mailovú adresu."
+  },
+  "time": {
+    "now": "teraz",
+    "minutes": "{count} min",
+    "hours": "{count} h",
+    "days": "{count} d"
+  },
+  "poweredBy": "Používa technológiu",
+  "errors": {
+    "title": "Niečo sa pokazilo",
+    "body": "Vo widgete sa vyskytla chyba.",
+    "retry": "Skúsiť znova",
+    "loadFailed": "Chat sa nepodarilo načítať. Skúste to neskôr."
+  }
+}

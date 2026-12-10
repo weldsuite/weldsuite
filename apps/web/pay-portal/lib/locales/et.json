@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Vaata, laadi alla ja tasu oma arve või võta vastu oma pakkumine.",
+  "home": {
+    "title": "Arved ja pakkumised",
+    "body": "Ava saadud e-kirjas olev link, et vaadata oma arvet või pakkumist, see alla laadida ning veebis tasuda või vastu võtta."
+  },
+  "invalid": {
+    "title": "See link ei kehti enam",
+    "body": "See link ei kehti enam. Küsi saatjalt uut."
+  },
+  "error": {
+    "title": "Midagi läks valesti",
+    "body": "Seda lehte ei õnnestunud laadida. Kontrolli ühendust ja proovi uuesti.",
+    "retry": "Proovi uuesti"
+  },
+  "kind": {
+    "invoice": "Arve",
+    "quote": "Tsitaat"
+  },
+  "from": "Alates",
+  "billTo": "Arve saaja",
+  "quoteFor": "Koostatud kliendile",
+  "issueDate": "Väljastamise kuupäev",
+  "dueDate": "Maksetähtaeg",
+  "validUntil": "Kehtib kuni",
+  "lines": {
+    "caption": "Read",
+    "description": "Kirjeldus",
+    "quantity": "Kog.",
+    "unitPrice": "Ühikuhind",
+    "vat": "Käibemaks",
+    "total": "Kokku"
+  },
+  "totals": {
+    "subtotal": "Vahesumma",
+    "vatAt": "Käibemaks {rate}%",
+    "total": "Kokku",
+    "paid": "Makstud",
+    "balanceDue": "Tasumisele kuuluv summa"
+  },
+  "notes": "Märkused",
+  "paymentTerms": "Maksetingimused",
+  "details": {
+    "title": "Tasu pangaülekandega",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Viide",
+    "vatNumber": "Käibemaksukohustuslase number",
+    "registrationNumber": "Kaubandus-tööstuskoda",
+    "email": "E-post",
+    "phone": "Telefon"
+  },
+  "status": {
+    "paid": {
+      "title": "Makstud",
+      "body": "See arve on tasutud. Aitäh!"
+    },
+    "partiallyPaid": {
+      "title": "Osaliselt tasutud",
+      "body": "Tasumata on veel {balance}."
+    },
+    "overdue": {
+      "title": "Tähtaja ületanud",
+      "body": "Selle arve maksetähtaeg oli {date}. Palun tasu see esimesel võimalusel."
+    },
+    "cancelled": {
+      "title": "Tühistatud",
+      "body": "See dokument on tühistatud. Midagi pole vaja tasuda."
+    },
+    "pending": {
+      "title": "Makse ootel",
+      "body": "Sinu makset töödeldakse. See võib veidi aega võtta."
+    },
+    "accepted": {
+      "title": "Aktsepteeritud",
+      "body": "See pakkumine on vastu võetud."
+    },
+    "declined": {
+      "title": "Tagasi lükatud",
+      "body": "See pakkumine lükati tagasi."
+    },
+    "expired": {
+      "title": "Aegunud",
+      "body": "See pakkumine kehtis kuni {date} ja seda ei saa enam vastu võtta.",
+      "bodyWithoutDate": "Selle pakkumise kehtivus on lõppenud ja seda ei saa enam vastu võtta."
+    }
+  },
+  "actions": {
+    "downloadPdf": "Laadi alla PDF",
+    "payNow": "Maksa kohe {amount}",
+    "paying": "Makselehe avamine",
+    "printPage": "Prindi"
+  },
+  "pay": {
+    "methods": "Maksa veebis: iDEAL, Bancontact, kaart või muu makseviis.",
+    "conflict": "Selle dokumendi eest pole enam midagi tasuda. Laadi leht uuesti, et näha selle viimast olekut.",
+    "unavailable": "Veebimakse pole praegu saadaval. Saad tasuda pangaülekandega allolevate andmete alusel.",
+    "rateLimited": "Liiga palju katseid. Oota minut ja proovi uuesti.",
+    "notFound": "See link ei kehti enam. Küsi saatjalt uut.",
+    "generic": "Makse alustamine ebaõnnestus. Palun proovi uuesti."
+  },
+  "accept": {
+    "title": "Võta see pakkumine vastu",
+    "intro": "Pakkumise vastuvõtmiseks sisesta oma nimi ja e-posti aadress.",
+    "name": "Täisnimi",
+    "email": "E-posti aadress",
+    "emailHint": "Vorming: you@example.com",
+    "agree": "Nõustun selle pakkumise ja selle tingimustega",
+    "submit": "Võta pakkumine vastu",
+    "submitting": "Vastuvõtmine",
+    "nameRequired": "Sisesta oma täisnimi.",
+    "emailInvalid": "Sisesta e-posti aadress kujul you@example.com.",
+    "agreeRequired": "Pakkumise vastuvõtmiseks märgi ruut.",
+    "errorPrefix": "Viga",
+    "conflict": "Seda pakkumist ei saa enam vastu võtta. Laadi leht uuesti, et näha selle viimast olekut.",
+    "rateLimited": "Liiga palju katseid. Oota minut ja proovi uuesti.",
+    "notFound": "See link ei kehti enam. Küsi saatjalt uut.",
+    "generic": "Sinu vastust ei õnnestunud salvestada. Palun proovi uuesti.",
+    "doneTitle": "Pakkumine vastu võetud",
+    "doneBody": "Vastu võtnud {name}, {when}.",
+    "thanks": "Aitäh! Saatjat on teavitatud."
+  },
+  "return": {
+    "title": "Makse",
+    "received": {
+      "title": "Makse laekunud",
+      "body": "Aitäh! Sinu makse on laekunud."
+    },
+    "pending": {
+      "title": "Makse ootel",
+      "body": "Sinu makset pole veel kinnitatud. See võib veidi aega võtta: kontrolli uuesti minuti pärast."
+    },
+    "notCompleted": {
+      "title": "Makse jäi lõpetamata",
+      "body": "Makse jäi lõpetamata ja sinult ei võetud raha. Võid uuesti proovida."
+    },
+    "tryAgain": "Proovi uuesti",
+    "refresh": "Kontrolli uuesti",
+    "back": "Tagasi dokumendi juurde"
+  }
+}

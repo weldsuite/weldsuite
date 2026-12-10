@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Visualize, baixe e pague sua fatura ou aceite seu orçamento.",
+  "home": {
+    "title": "Faturas e orçamentos",
+    "body": "Abra o link no e-mail que você recebeu para visualizar sua fatura ou orçamento, baixá-lo e pagá-lo ou aceitá-lo on-line."
+  },
+  "invalid": {
+    "title": "Este link não é mais válido",
+    "body": "Este link não é mais válido. Peça um novo ao remetente."
+  },
+  "error": {
+    "title": "Algo deu errado",
+    "body": "Não foi possível carregar esta página. Verifique sua conexão e tente novamente.",
+    "retry": "Tentar novamente"
+  },
+  "kind": {
+    "invoice": "Fatura",
+    "quote": "Citação"
+  },
+  "from": "De",
+  "billTo": "Cobrar de",
+  "quoteFor": "Preparado para",
+  "issueDate": "Data de emissão",
+  "dueDate": "Data de vencimento",
+  "validUntil": "Válido até",
+  "lines": {
+    "caption": "Linhas",
+    "description": "Descrição",
+    "quantity": "Qtd.",
+    "unitPrice": "Preço unitário",
+    "vat": "IVA",
+    "total": "Total"
+  },
+  "totals": {
+    "subtotal": "Subtotal",
+    "vatAt": "IVA {rate}%",
+    "total": "Total",
+    "paid": "Pago",
+    "balanceDue": "Saldo devedor"
+  },
+  "notes": "Notas",
+  "paymentTerms": "Condições de pagamento",
+  "details": {
+    "title": "Pagar por transferência bancária",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Referência",
+    "vatNumber": "Número de IVA",
+    "registrationNumber": "Junta Comercial",
+    "email": "E-mail",
+    "phone": "Telefone"
+  },
+  "status": {
+    "paid": {
+      "title": "Pago",
+      "body": "Esta fatura foi paga. Obrigado."
+    },
+    "partiallyPaid": {
+      "title": "Parcialmente paga",
+      "body": "Ainda há um saldo em aberto de {balance}."
+    },
+    "overdue": {
+      "title": "Em atraso",
+      "body": "Esta fatura venceu em {date}. Pague-a assim que possível."
+    },
+    "cancelled": {
+      "title": "Cancelado",
+      "body": "Este documento foi cancelado. Não há nada a pagar."
+    },
+    "pending": {
+      "title": "Pagamento pendente",
+      "body": "Seu pagamento está sendo processado. Isso pode levar um momento."
+    },
+    "accepted": {
+      "title": "Aceita",
+      "body": "Este orçamento foi aceito."
+    },
+    "declined": {
+      "title": "Recusado",
+      "body": "Este orçamento foi recusado."
+    },
+    "expired": {
+      "title": "Expirado",
+      "body": "Este orçamento era válido até {date} e não pode mais ser aceito.",
+      "bodyWithoutDate": "Este orçamento expirou e não pode mais ser aceito."
+    }
+  },
+  "actions": {
+    "downloadPdf": "Baixar PDF",
+    "payNow": "Pagar agora {amount}",
+    "paying": "Abrindo a página de pagamento",
+    "printPage": "Imprimir"
+  },
+  "pay": {
+    "methods": "Pague on-line com iDEAL, Bancontact, cartão ou outro método.",
+    "conflict": "Não há mais nada a pagar neste documento. Recarregue a página para ver o status mais recente.",
+    "unavailable": "O pagamento on-line não está disponível no momento. Você pode pagar por transferência bancária com os dados abaixo.",
+    "rateLimited": "Muitas tentativas. Aguarde um minuto e tente novamente.",
+    "notFound": "Este link não é mais válido. Peça um novo ao remetente.",
+    "generic": "Não foi possível iniciar o pagamento. Tente novamente."
+  },
+  "accept": {
+    "title": "Aceitar este orçamento",
+    "intro": "Informe seu nome e endereço de e-mail para aceitar este orçamento.",
+    "name": "Nome completo",
+    "email": "Endereço de e-mail",
+    "emailHint": "Formato: you@example.com",
+    "agree": "Aceito este orçamento e seus termos",
+    "submit": "Aceitar orçamento",
+    "submitting": "Aceitando",
+    "nameRequired": "Informe seu nome completo.",
+    "emailInvalid": "Informe um endereço de e-mail no formato you@example.com.",
+    "agreeRequired": "Marque a caixa para aceitar o orçamento.",
+    "errorPrefix": "Erro",
+    "conflict": "Este orçamento não pode mais ser aceito. Recarregue a página para ver o status mais recente.",
+    "rateLimited": "Muitas tentativas. Aguarde um minuto e tente novamente.",
+    "notFound": "Este link não é mais válido. Peça um novo ao remetente.",
+    "generic": "Não foi possível salvar sua resposta. Tente novamente.",
+    "doneTitle": "Orçamento aceito",
+    "doneBody": "Aceito por {name} em {when}.",
+    "thanks": "Obrigado. O remetente foi avisado."
+  },
+  "return": {
+    "title": "Pagamento",
+    "received": {
+      "title": "Pagamento recebido",
+      "body": "Obrigado. Seu pagamento foi recebido."
+    },
+    "pending": {
+      "title": "Pagamento pendente",
+      "body": "Seu pagamento ainda não foi confirmado. Isso pode levar um momento: verifique novamente em um minuto."
+    },
+    "notCompleted": {
+      "title": "Pagamento não concluído",
+      "body": "O pagamento não foi concluído e nada foi cobrado. Você pode tentar novamente."
+    },
+    "tryAgain": "Tentar novamente",
+    "refresh": "Verificar novamente",
+    "back": "Voltar ao documento"
+  }
+}

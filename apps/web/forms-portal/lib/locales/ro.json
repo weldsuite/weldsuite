@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "defaultTitle": "Formular",
+    "landingTitle": "WeldForms",
+    "landingDescription": "Formulare și sondaje create cu WeldForms."
+  },
+  "landing": {
+    "title": "WeldForms",
+    "body": "Deschideți linkul unui formular pentru a răspunde."
+  },
+  "notFound": {
+    "title": "Formularul nu a fost găsit",
+    "body": "Acest link nu duce la un formular. Verificați adresa sau cereți persoanei care v-a trimis-o."
+  },
+  "states": {
+    "closed": {
+      "title": "Acest formular este închis",
+      "body": "Nu acceptă răspunsuri în acest moment."
+    },
+    "not_open_yet": {
+      "title": "Acest formular nu este încă deschis",
+      "body": "Va începe să accepte răspunsuri mai târziu. Încercați atunci."
+    },
+    "past_close_date": {
+      "title": "Acest formular s-a închis",
+      "body": "Data de închidere a trecut, deci nu mai primește răspunsuri."
+    },
+    "limit_reached": {
+      "title": "Acest formular este plin",
+      "body": "A atins numărul maxim de răspunsuri."
+    },
+    "over_quota": {
+      "title": "Acest formular nu poate primi răspunsuri acum",
+      "body": "Vă rugăm contactați persoana care v-a trimis linkul."
+    },
+    "suspended": {
+      "title": "Acest formular nu este disponibil",
+      "body": "A fost scos din uz după un raport."
+    },
+    "held": {
+      "title": "Acest formular nu este încă disponibil",
+      "body": "Este în curs de verificare și va reveni dacă trece."
+    },
+    "unpublished": {
+      "title": "Acest formular nu este disponibil",
+      "body": "Nu a fost publicat încă."
+    }
+  },
+  "members": {
+    "title": "Doar membrii spațiului de lucru pot răspunde",
+    "body": "Conectați-vă la WeldSuite pentru a deschide acest formular.",
+    "button": "Deschideți în WeldSuite"
+  },
+  "completed": {
+    "title": "Ați răspuns deja",
+    "body": "Acest formular acceptă un singur răspuns per persoană. Vă mulțumim pentru al dvs."
+  },
+  "invitation": {
+    "revokedTitle": "Această invitație nu mai este valabilă",
+    "revokedBody": "Persoana care a trimis-o a retras-o. Cereți-le un link nou.",
+    "invalidTitle": "Acest link de invitație nu funcționează",
+    "invalidBody": "Verificați că ați copiat tot linkul sau cereți persoanei care l-a trimis."
+  },
+  "loading": "Se deschide formularul",
+  "error": {
+    "title": "A apărut o eroare",
+    "body": "Formularul nu a putut fi deschis. Verificați conexiunea și încercați din nou.",
+    "retry": "Încercați din nou"
+  },
+  "submit": {
+    "rejected": "Răspunsurile dvs. nu au fost acceptate. Așteptați câteva secunde și trimiteți-le din nou.",
+    "rateLimited": "Sunt trimise prea multe răspunsuri în acest moment. Așteptați un minut și încercați din nou.",
+    "alreadySubmitted": "Aceste răspunsuri au fost deja trimise.",
+    "failed": "Răspunsurile dvs. nu au putut fi trimise. Încercați din nou."
+  },
+  "verify": {
+    "emailTitle": "Verificați adresa de e-mail",
+    "emailBody": "Acest formular cere o adresă de e-mail verificată. Vă vom trimite un cod de 6 cifre.",
+    "emailLabel": "Adresa de e-mail",
+    "emailPlaceholder": "nume@exemplu.com",
+    "sendCode": "Trimiteți codul",
+    "sending": "Se trimite",
+    "codeTitle": "Introduceți codul",
+    "codeBody": "Am trimis un cod de 6 cifre la {email}. Este valabil 10 minute.",
+    "codeLabel": "Cod de 6 cifre",
+    "verify": "Continuați",
+    "verifying": "Cont curent",
+    "wrongCode": "Codul nu este corect. Mai aveți {attemptsLeft} încercări.",
+    "locked": "Prea multe coduri greșite. Încercați din nou peste 15 minute.",
+    "rateLimited": "Prea multe cereri. Așteptați puțin și încercați din nou.",
+    "resend": "Trimiteți un cod nou",
+    "changeEmail": "Folosiți altă adresă",
+    "sent": "Un cod nou este pe drum.",
+    "botFailed": "Verificarea că sunteți om a eșuat. Reîncărcați pagina și încercați din nou.",
+    "generic": "Nu a funcționat. Încercați din nou."
+  },
+  "botCheck": {
+    "checking": "Se verifică dacă sunteți om",
+    "unavailable": "Verificarea că sunteți om nu s-a putut încărca. Dezactivați blocantele de conținut pentru această pagină și reîncărcați."
+  },
+  "footer": {
+    "badge": "Realizat cu WeldForms",
+    "passwords": "Nu trimiteți niciodată parole prin WeldForms.",
+    "report": "Raportați abuzul"
+  },
+  "report": {
+    "title": "Raportați acest formular",
+    "body": "Spuneți-ne ce nu este în regulă. Echipa noastră verifică fiecare raport.",
+    "reasonLabel": "Ce nu este în regulă?",
+    "reasons": {
+      "phishing": "Cere parole sau încearcă să fure informații",
+      "spam": "Este spam",
+      "illegal": "Este ilegal sau dăunător",
+      "other": "Altceva"
+    },
+    "detailsLabel": "Detalii (opțional)",
+    "detailsPlaceholder": "Ce ați văzut?",
+    "emailLabel": "E-mailul dvs. (opțional)",
+    "emailPlaceholder": "Ca să putem reveni",
+    "cancel": "Anulați",
+    "submit": "Trimiteți raportul",
+    "submitting": "Se trimite",
+    "thanksTitle": "Vă mulțumim",
+    "thanksBody": "Am primit raportul dvs.",
+    "failed": "Raportul nu a putut fi trimis. Încercați din nou.",
+    "close": "Închideți"
+  },
+  "renderer": {
+    "next": "Următorul",
+    "ok": "OK",
+    "submit": "Trimiteți",
+    "back": "Înapoi",
+    "start": "Începeți",
+    "shiftEnterHint": "Shift + Enter pentru un rând nou",
+    "typeAnswer": "Scrieți răspunsul aici...",
+    "other": "Altele",
+    "otherPlaceholder": "Tastați răspunsul",
+    "chooseUpTo": "Alegeți până la {max}",
+    "chooseAtLeast": "Alegeți cel puțin {min}",
+    "chooseBetween": "Alegeți între {min} și {max}",
+    "chooseAny": "Alegeți câte doriți",
+    "yes": "Da",
+    "no": "Nu",
+    "accept": "Accept",
+    "decline": "Nu accept",
+    "select": "Selectați o opțiune",
+    "search": "Căutare",
+    "noResults": "Niciun rezultat",
+    "dropFiles": "Trageți fișierele aici",
+    "browse": "Alegeți un fișier",
+    "removeFile": "Eliminați {name}",
+    "uploading": "Se încarcă",
+    "uploadFailed": "Încărcarea a eșuat. Încercați din nou.",
+    "fileTooLarge": "Fișierul depășește {max} MB.",
+    "fileTypeNotAllowed": "Acest tip de fișier nu este permis.",
+    "signatureHint": "Semnați în casetă",
+    "signatureClear": "Goliți",
+    "signatureSaving": "Se salvează semnătura",
+    "signatureSaved": "Semnătură salvată",
+    "rankingHint": "Trageți opțiunile sau folosiți săgețile pentru a le pune în ordine",
+    "rankingKeep": "Păstrați această ordine",
+    "moveUp": "Mutați {item} în sus",
+    "moveDown": "Mutați {item} în jos",
+    "ratingOption": "{value} din {max}",
+    "progressLabel": "Progres",
+    "progressPercent": "{percent}% finalizat",
+    "progressProportion": "{current} din {total}",
+    "pageOf": "Pagina {current} din {total}",
+    "day": "Zi",
+    "month": "Lună",
+    "year": "An",
+    "firstName": "Prenume",
+    "lastName": "Nume de familie",
+    "email": "E-mail",
+    "phone": "Telefon",
+    "company": "Companie",
+    "line1": "Adresă",
+    "line2": "Adresa, linia 2",
+    "city": "Oraș",
+    "state": "Județ sau regiune",
+    "postalCode": "Cod poștal",
+    "country": "Țară",
+    "required": "obligatoriu",
+    "optional": "opțional",
+    "submitting": "Se trimite",
+    "submitFailed": "Răspunsurile dvs. nu au putut fi trimise. Verificați conexiunea și încercați din nou.",
+    "fixErrors": "Unele răspunsuri necesită atenția dvs.",
+    "yourScore": "Scorul dvs.: {score}",
+    "quizHeading": "Răspunsurile dvs.",
+    "quizCorrect": "Corect",
+    "quizIncorrect": "Greșit",
+    "yourAnswer": "Răspunsul dvs.",
+    "correctAnswer": "Răspuns corect",
+    "noAnswer": "Fără răspuns",
+    "redirecting": "Vă redirecționăm...",
+    "previewRedirect": "Respondenții sunt trimiși la {url}",
+    "video": "Video",
+    "errors": {
+      "required": "Această întrebare necesită un răspuns",
+      "invalid": "Acest răspuns nu este valid",
+      "invalid_email": "Introduceți o adresă de e-mail validă",
+      "invalid_url": "Introduceți o adresă web validă",
+      "invalid_phone": "Introduceți un număr de telefon valid",
+      "invalid_date": "Introduceți o dată validă",
+      "date_too_early": "Data nu poate fi înaintea lui {min}",
+      "date_too_late": "Data nu poate fi după {max}",
+      "too_long": "Folosiți cel mult {max} caractere",
+      "too_small": "Numărul trebuie să fie cel puțin {min}",
+      "too_large": "Numărul trebuie să fie cel mult {max}",
+      "not_integer": "Folosiți un număr întreg",
+      "too_many_decimals": "Folosiți cel mult {decimals} zecimale",
+      "invalid_choice": "Alegeți una dintre opțiuni",
+      "too_few_choices": "Alegeți cel puțin {min}",
+      "too_many_choices": "Alegeți cel mult {max}",
+      "must_accept": "Trebuie să acceptați pentru a continua",
+      "too_many_files": "Puteți adăuga cel mult {max} fișiere"
+    }
+  }
+}

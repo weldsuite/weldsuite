@@ -141,7 +141,7 @@
     "permissionBody": "Iestatījumos atļaujiet WeldChat izmantot mikrofonu (un kameru video), lai piedalītos zvanos.",
     "fullScreenTitle": "Ring when WeldChat is closed",
     "fullScreenBody": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.",
-    "fullScreenLater": "Not now"
+    "fullScreenLater": "Ne tagad"
   },
   "channel": {
     "loadingTitle": "Notiek ielāde…",

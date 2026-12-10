@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Esitlus"
+  },
+  "join": {
+    "title": "Liitu esitlusega",
+    "body": "Sisesta kood, mida näed esitleja ekraanil.",
+    "codeLabel": "Kood",
+    "submit": "Liitu",
+    "submitting": "Liitumine…",
+    "invalidCode": "See ei ole kehtiv kood. Kontrolli ekraanil olevat koodi.",
+    "notFound": "Selle koodiga ei käi ühtegi esitlust. Kontrolli koodi või küsi esitlejalt.",
+    "failed": "Esitlusega liitumine ebaõnnestus. Proovi uuesti.",
+    "tooManyAttempts": "Liiga palju katseid. Oota hetk ja proovi uuesti."
+  },
+  "notFound": {
+    "title": "Lehte ei leitud",
+    "body": "See link ei vii esitlusele. Kontrolli aadressi või küsi seda, kes selle saatis."
+  },
+  "error": {
+    "title": "Midagi läks valesti",
+    "body": "Lehte ei õnnestunud laadida. Proovi hetke pärast uuesti.",
+    "retry": "Proovi uuesti"
+  },
+  "live": {
+    "loading": "Esitluse laadimine…",
+    "loadFailed": "Esitlust ei õnnestunud laadida.",
+    "retry": "Proovi uuesti",
+    "connecting": "Ühendamine…",
+    "reconnecting": "Ühendus katkes. Proovin uuesti ühenduda…",
+    "ended": {
+      "title": "See esitlus on lõppenud",
+      "body": "Aitäh vaatamast.",
+      "joinAnother": "Liitu teise esitlusega"
+    },
+    "waiting": "Ootan, et esitleja alustaks.",
+    "slideLabel": "Slaid {number} / {total}",
+    "slideChanged": "Slaid {number} / {total}: {title}",
+    "untitledSlide": "Nimetu slaid",
+    "textHeading": "Selle slaidi tekst",
+    "followingHint": "Sa jälgid esitlejat."
+  },
+  "poll": {
+    "heading": "Küsitlus",
+    "waiting": "Esitleja pole seda küsitlust veel avanud.",
+    "closed": "See küsitlus on suletud.",
+    "opened": "Küsitlus on avatud: {question}",
+    "closedAnnouncement": "Küsitlus on suletud.",
+    "resultsAnnouncement": "Tulemused on nähtaval.",
+    "singleHint": "Vali üks variant.",
+    "multipleHint": "Vali kuni {max} varianti.",
+    "multipleHintAny": "Vali üks või mitu varianti.",
+    "maxReached": "Võid valida kõige rohkem {max} varianti.",
+    "ratingHint": "Vali hinne.",
+    "ratingScale": "Hinne {min} kuni {max}",
+    "rankingHint": "Pane variandid järjekorda, parim ees. Lohista variant, kasuta selle nuppe või vajuta Alt koos nooleklahvidega.",
+    "nameLabel": "Sinu nimi (valikuline)",
+    "nameHint": "Ilma nimeta on sinu vastus anonüümne.",
+    "submit": "Saada vastus",
+    "update": "Muuda vastust",
+    "sending": "Saatmine…",
+    "sent": "Sinu vastus on saadetud. Saad seda muuta, kuni küsitlus on avatud.",
+    "updated": "Sinu vastust on muudetud.",
+    "chooseFirst": "Vali esmalt vastus.",
+    "error": "Sinu vastust ei õnnestunud saata. Proovi uuesti.",
+    "notOpen": "See küsitlus pole enam avatud.",
+    "rateLimited": "Liiga palju vastuseid. Oota hetk ja proovi uuesti.",
+    "moveUp": "Liiguta {option} üles",
+    "moveDown": "Liiguta {option} alla",
+    "dragHandle": "Lohista {option} ümberjärjestamiseks",
+    "moved": "{option} on nüüd number {position} / {total}",
+    "results": "Tulemused",
+    "responses": "{count} vastust",
+    "oneResponse": "1 vastus",
+    "average": "Keskmine hinne: {value}",
+    "points": "{count} punkti",
+    "votes": "{count} häält",
+    "noResultsYet": "Vastuseid veel pole."
+  },
+  "published": {
+    "passwordTitle": "See esitlus on kaitstud",
+    "passwordBody": "Sisesta sulle antud parool, et avada {title}.",
+    "passwordLabel": "Parool",
+    "unlock": "Ava esitlus",
+    "unlocking": "Avamine…",
+    "wrongPassword": "See parool ei ole õige.",
+    "unlockFailed": "Parooli ei õnnestunud kontrollida. Proovi uuesti.",
+    "notFound": {
+      "title": "Esitlust ei leitud",
+      "body": "See link ei vii enam esitlusele. See võib olla aegunud või tagasi võetud."
+    },
+    "loading": "Esitluse laadimine…",
+    "loadFailed": "Esitlust ei õnnestunud laadida.",
+    "retry": "Proovi uuesti",
+    "sessionExpired": "Parooli kontroll on aegunud. Sisesta parool uuesti.",
+    "controls": "Esitluse juhtnupud",
+    "previous": "Eelmine slaid",
+    "next": "Järgmine slaid",
+    "play": "Esita automaatselt",
+    "pause": "Peata",
+    "slideOf": "Slaid {number} / {total}",
+    "slidePicker": "Mine slaidile",
+    "slideChanged": "Slaid {number} / {total}: {title}",
+    "untitledSlide": "Nimetu slaid",
+    "keyboardHint": "Slaidide vahel liikumiseks kasuta nooleklahve.",
+    "emptyDeck": "Sellel esitlusel pole slaide."
+  }
+}

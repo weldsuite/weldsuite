@@ -1,0 +1,895 @@
+{
+  "layout": {
+    "sentVia": "Odoslané cez {product}",
+    "linkFallback": "Alebo otvorte tento odkaz:"
+  },
+  "dates": {
+    "allDay": "{date} (celý deň)",
+    "months": [
+      "január",
+      "február",
+      "marec",
+      "apríl",
+      "máj",
+      "jún",
+      "júl",
+      "august",
+      "september",
+      "október",
+      "november",
+      "december"
+    ]
+  },
+  "calendar": {
+    "subject": {
+      "invite": "Pozvánka: {title}",
+      "update": "Aktualizované: {title}",
+      "reschedule": "Presunuté: {title}",
+      "cancel": "Zrušené: {title}",
+      "removed": "Boli ste odstránený(á) z: {title}",
+      "restored": "Opäť platí: {title}"
+    },
+    "preview": {
+      "invite": "{organizer} vás pozval(a) na {title}",
+      "update": "{organizer} aktualizoval(a) {title}",
+      "reschedule": "{organizer} presunul(a) {title} na nový čas",
+      "cancel": "{organizer} zrušil(a) {title}",
+      "removed": "{organizer} vás odstránil(a) z {title}",
+      "restored": "{organizer} opäť zaradil(a) {title}"
+    },
+    "intro": {
+      "invite": "{organizer} vás pozval(a) na udalosť.",
+      "update": "{organizer} aktualizoval(a) udalosť.",
+      "reschedule": "{organizer} presunul(a) udalosť na nový čas.",
+      "cancel": "{organizer} zrušil(a) udalosť.",
+      "removed": "{organizer} vás odstránil(a) z udalosti.",
+      "restored": "{organizer} opäť zaradil(a) zrušenú udalosť."
+    },
+    "when": "Kedy",
+    "where": "Kde",
+    "joinWeldMeet": "Pripojiť sa na stretnutie WeldMeet",
+    "joinVideo": "Pripojiť sa na videostretnutie",
+    "viewInCalendar": "Zobraziť vo WeldCalendar",
+    "footer": "Ak ste túto pozvánku nečakali, môžete tento e-mail ignorovať."
+  },
+  "meet": {
+    "subject": "{organizer} vás pozval(a) na {title}",
+    "intro": "{organizer} vás pozval(a) na videostretnutie.",
+    "when": "Kedy",
+    "join": "Pripojiť sa na stretnutie",
+    "noAccount": "Nie je potrebný účet. Odkaz otvorí stretnutie vo vašom prehliadači.",
+    "footer": "Ak ste túto pozvánku nečakali, môžete tento e-mail ignorovať."
+  },
+  "booking": {
+    "subject": {
+      "confirmed": "Rezervácia potvrdená: {page} dňa {date}",
+      "rescheduled": "Rezervácia presunutá: {page} dňa {date}",
+      "cancelled": "Rezervácia zrušená: {page} dňa {date}",
+      "guest": "Pozvánka: {page} dňa {date}"
+    },
+    "preview": {
+      "confirmed": "Vaše stretnutie s hostiteľom {host} je potvrdené na {date}.",
+      "rescheduled": "Vaše stretnutie s hostiteľom {host} bolo presunuté na {date}.",
+      "cancelled": "Vaše stretnutie s hostiteľom {host} dňa {date} bolo zrušené.",
+      "guest": "{booker} vás pridal(a) na stretnutie s hostiteľom {host} dňa {date}."
+    },
+    "kicker": {
+      "confirmed": "Rezervácia potvrdená",
+      "rescheduled": "Rezervácia presunutá",
+      "cancelled": "Rezervácia zrušená",
+      "guest": "Ste pozvaný(á)"
+    },
+    "intro": {
+      "confirmed": "Dobrý deň, {name}, vaše stretnutie s hostiteľom {host} je potvrdené. Pozvánka je priložená, takže si ju môžete pridať do kalendára.",
+      "rescheduled": "Dobrý deň, {name}, vaše stretnutie s hostiteľom {host} bolo presunuté na nový čas. Aktualizovaná pozvánka je priložená.",
+      "cancelled": "Dobrý deň, {name}, vaše stretnutie s hostiteľom {host} bolo zrušené.",
+      "guest": "{booker} vás pridal(a) ako hosťa na stretnutie s hostiteľom {host}. Pozvánka je priložená."
+    },
+    "host": "Hostiteľ",
+    "date": "Dátum",
+    "time": "Čas",
+    "location": "Miesto",
+    "phone": "Telefón",
+    "videoCall": "Videohovor",
+    "joinVideoCall": "Pripojiť sa na videohovor",
+    "messageFrom": "Správa od hostiteľa {host}",
+    "manage": {
+      "withLinks": "Potrebujete niečo zmeniť? Túto rezerváciu môžete {reschedule} alebo {cancel}, prípadne odpovedzte na tento e-mail a oslovte hostiteľa {host}.",
+      "withoutLinks": "Potrebujete niečo zmeniť? Odpovedzte na tento e-mail a oslovte hostiteľa {host}.",
+      "cancelled": "Bola to chyba, alebo si chcete rezervovať znova? Odpovedzte na tento e-mail a oslovte hostiteľa {host}.",
+      "guest": "Otázky? Odpovedzte na tento e-mail a oslovte hostiteľa {host}.",
+      "reschedule": "presunúť",
+      "cancel": "zrušiť"
+    }
+  },
+  "workspaceInvite": {
+    "subject": "{inviter} vás pozval(a) do {workspace} vo WeldSuite",
+    "preview": "Pripojte sa k {workspace} vo WeldSuite.",
+    "intro": "Používateľ {inviter} vás pozval, aby ste sa pripojili k",
+    "body": "Boli ste pozvaný(á) do {workspace} vo WeldSuite ako {role}. Prijmite pozvánku a môžete začať.",
+    "accept": "Prijať pozvánku",
+    "footer": "Táto pozvánka bola odoslaná na adresu {email}. Ak ste ju nečakali, môžete tento e-mail ignorovať."
+  },
+  "notifications": {
+    "open": "Otvoriť vo WeldSuite",
+    "footer": "Dostávate to, pretože sú zapnuté e-mailové upozornenia.",
+    "manage": "Nastavenia upozornení"
+  },
+  "task": {
+    "subject": "{assigner} vám priradil(a): {title}",
+    "intro": "{assigner} vám priradil(a) úlohu.",
+    "project": "Projektový",
+    "priority": "Priorita",
+    "due": "Termín",
+    "view": "Zobraziť úlohu",
+    "priorities": {
+      "low": "Nízka",
+      "medium": "Stredná",
+      "high": "Vysoká",
+      "urgent": "Naliehavé"
+    }
+  },
+  "digest": {
+    "subject": {
+      "overdue": "Vaše úlohy: po termíne {count}",
+      "upcoming": "Vaše úlohy na dnes: {count}"
+    },
+    "preview": "Po termíne: {overdue}, termín dnes: {today}, termín tento týždeň: {week}.",
+    "kicker": "Denný prehľad · {date}",
+    "heading": "Vaše úlohy",
+    "intro": "Dobrý deň, {name}, toto vás dnes čaká.",
+    "overdue": "Po splatnosti",
+    "today": "Termín dnes",
+    "week": "Splatné tento týždeň",
+    "personal": "Osobné",
+    "viewAll": "Zobraziť všetky úlohy",
+    "footer": "Dostávate to ako člen pracovného priestoru {workspace}.",
+    "manage": "Nastavenia prehľadu"
+  },
+  "deskReport": {
+    "subject": "Report WeldDesk: {report} ({period})",
+    "preview": "{report}, {period}.",
+    "kicker": "Report WeldDesk · {period}",
+    "overview": "Prehľad",
+    "introOverview": "Ako sa tímu darilo v tomto období v porovnaní s predchádzajúcim.",
+    "introSaved": "Najnovšie čísla tohto reportu.",
+    "kpi": {
+      "created": "Nové tikety",
+      "resolved": "Vyriešené",
+      "firstResponseMedian": "Prvá odpoveď (medián)",
+      "resolutionMedian": "Vyriešenie (medián)",
+      "slaCompliance": "Plnenie SLA",
+      "csat": "CSAT"
+    },
+    "periodRange": "{start} až {end}",
+    "noValue": "Žiadne údaje",
+    "noChange": "bez zmeny",
+    "newValue": "nové",
+    "points": "b.",
+    "units": {
+      "second": "s",
+      "minute": "m",
+      "hour": "h",
+      "day": "d"
+    },
+    "backlog": "Backlog teraz",
+    "backlogOpen": "Otvoriť",
+    "backlogUnassigned": "Nepriradené",
+    "backlogWaiting": "Čaká na tím",
+    "agents": "Najlepší agenti",
+    "agentResolved": "Vyriešené: {count}",
+    "csatShort": "CSAT",
+    "noData": "{title}: žiadne údaje.",
+    "open": "Otvoriť report",
+    "csvAttached": "Čísla sú priložené ako súbor CSV.",
+    "footer": "{name} naplánoval(a) tento report („{schedule}“) vo WeldDesk. Ak ho chcete zastaviť, vypnite plán v časti Reporty.",
+    "footerNoName": "Tento report sa odosiela podľa plánu „{schedule}“ vo WeldDesk. Ak ho chcete zastaviť, vypnite plán v časti Reporty."
+  },
+  "portal": {
+    "subject": {
+      "code": "Váš prihlasovací kód do {portal}: {code}",
+      "link": "Prihlásiť sa do {portal}"
+    },
+    "preview": "Váš prihlasovací kód je {code}.",
+    "kickerCode": "Váš prihlasovací kód",
+    "kickerLink": "Prihlásiť sa",
+    "useLink": "Alebo zadajte tento kód:",
+    "useCode": "Zadajte tento kód a prihláste sa:",
+    "signIn": "Prihlásiť sa",
+    "expiresCode": "Platnosť kódu vyprší o {minutes} minút.",
+    "expiresLink": "Platnosť odkazu a kódu vyprší o {minutes} minút.",
+    "footer": "Ak ste sa nepokúšali prihlásiť, môžete tento e-mail ignorovať."
+  },
+  "auth": {
+    "verifyEmail": {
+      "subject": "Potvrďte svoju e-mailovú adresu pre WeldSuite",
+      "preview": "Váš potvrdzovací kód je {code}.",
+      "kicker": "Potvrďte svoju e-mailovú adresu",
+      "heading": "Vitajte vo WeldSuite",
+      "body": "Potvrďte túto adresu a dokončite nastavenie svojho účtu.",
+      "confirm": "Potvrdiť e-mailovú adresu",
+      "useCode": "Alebo zadajte tento kód na prihlasovacej obrazovke:",
+      "expires": "Platnosť odkazu a kódu vyprší o {minutes} minút.",
+      "footer": "Ak ste si nevytvorili účet WeldSuite, môžete tento e-mail ignorovať."
+    },
+    "signInCode": {
+      "subject": "Váš prihlasovací kód do WeldSuite: {code}",
+      "preview": "Váš prihlasovací kód je {code}.",
+      "kicker": "Váš prihlasovací kód",
+      "heading": "Prihlásiť sa do WeldSuite",
+      "body": "Zadajte tento kód a dokončite prihlásenie:",
+      "expires": "Platnosť kódu vyprší o {minutes} minút.",
+      "footer": "Ak ste sa nepokúšali prihlásiť, niekto môže poznať vaše heslo. Zmeňte si ho čo najskôr."
+    },
+    "passwordReset": {
+      "subject": "Obnovte si heslo do WeldSuite",
+      "preview": "Zvoľte nové heslo pre {email}.",
+      "kicker": "Obnovenie hesla",
+      "heading": "Zvoľte nové heslo",
+      "body": "Dostali sme žiadosť o obnovenie hesla pre {email}.",
+      "reset": "Obnoviť heslo",
+      "useCode": "Alebo zadajte tento kód na obrazovke obnovenia:",
+      "expires": "Platnosť odkazu a kódu vyprší o {minutes} minút.",
+      "footer": "Ak ste o to nežiadali, môžete tento e-mail ignorovať. Vaše heslo zostane nezmenené."
+    }
+  },
+  "statusReport": {
+    "subject": "Stavový report: {project}, {period} ({status})",
+    "preview": "{project}: {status}. Stavový report za {period}.",
+    "kicker": "Stavový report · {period}",
+    "intro": "Dobrý deň, {name}, tu je najnovší stavový report.",
+    "introNoName": "Tu je najnovší stavový report.",
+    "statusLabel": "Celkový stav",
+    "status": {
+      "green": "Podľa plánu",
+      "amber": "V ohrození",
+      "red": "Mimo plánu"
+    },
+    "publishedBy": "Publikoval(a) {name}.",
+    "view": "Zobraziť celý report",
+    "footer": "Dostávate to, pretože sledujete projekt {project}."
+  },
+  "portalInvite": {
+    "subject": "Boli ste pozvaný(á) sledovať projekt {project}",
+    "preview": "{inviter} vás pozval(a) sledovať projekt {project}.",
+    "previewNoInviter": "Boli ste pozvaný(á) sledovať projekt {project}.",
+    "kicker": "{inviter} vás pozval(a) sledovať projekt",
+    "kickerNoInviter": "Boli ste pozvaný(á) sledovať projekt",
+    "greeting": "Dobrý deň, {name},",
+    "greetingNoName": "Dobrý deň,",
+    "body": "V projektovom portáli {workspace} môžete sledovať postup tohto projektu, čítať jeho stavové reporty a schvaľovať, čo vyžaduje vaše rozhodnutie.",
+    "signIn": "Heslo nepotrebujete. Otvorte portál a zadajte túto e-mailovú adresu: pošleme vám jednorazový kód na prihlásenie.",
+    "open": "Otvoriť projektový portál",
+    "footer": "Táto pozvánka bola odoslaná v mene {workspace}. Ak ste ju nečakali, môžete tento e-mail ignorovať."
+  },
+  "hrPayslip": {
+    "subject": "Váš výplatný lístok od {employer} je pripravený",
+    "preview": "Nový výplatný lístok od {employer} je pripravený na prečítanie.",
+    "kicker": "Výplatný lístok",
+    "heading": "Váš výplatný lístok je pripravený",
+    "greeting": "Dobrý deň, {name},",
+    "greetingNoName": "Dobrý deň,",
+    "body": "Váš výplatný lístok od {employer} za platbu dňa {date} je pripravený. Môžete si ho prečítať a stiahnuť v Moje HR.",
+    "open": "Otvoriť môj výplatný lístok",
+    "privacy": "Z dôvodu ochrany súkromia sa údaje o mzde nikdy neposielajú e-mailom."
+  },
+  "hrBank": {
+    "subject": "Vaše bankové údaje pre mzdy boli zmenené",
+    "preview": "Účet, na ktorý sa vám vypláca mzda, bol zmenený.",
+    "kicker": "Mzdy",
+    "heading": "Vaše bankové údaje boli zmenené",
+    "greeting": "Dobrý deň, {name},",
+    "greetingNoName": "Dobrý deň,",
+    "byYou": "Dňa {when} ste zmenili bankové údaje, na ktoré vám {employer} vypláca mzdu.",
+    "byHr": "Bankové údaje, na ktoré vám {employer} vypláca mzdu, zmenilo dňa {when} oddelenie ľudských zdrojov.",
+    "notYou": "Ak ste to nečakali, ihneď to oznámte oddeleniu ľudských zdrojov, ešte pred ďalším výplatným termínom.",
+    "privacy": "Z dôvodu ochrany súkromia sa číslo účtu nikdy neposiela e-mailom."
+  },
+  "billingDunning": {
+    "kicker": "Fakturácia",
+    "workspace": "Pracovný priestor",
+    "plan": "Plán",
+    "amount": "Suma na úhradu",
+    "endsOn": "Plán končí dňa",
+    "renewsOn": "Obnovuje sa dňa",
+    "failed": {
+      "subject": "Platba pre „{workspace}“ zlyhala",
+      "preview": "Zaplaťte {amount} do {date}, aby ste si ponechali plán {plan}.",
+      "heading": "Vaša platba neprešla",
+      "body": "Nepodarilo sa nám vybrať {amount} za plán {plan} pracovného priestoru {workspace}. Váš plán funguje do {date}. Zaplaťte do tohto dátumu, aby ste si ho ponechali.",
+      "note": "Platbou sa uloží aj spôsob platby pre ďalšie obnovenia. Tento e-mail dostávate, pretože spravujete fakturáciu pracovného priestoru.",
+      "button": "Zaplatiť teraz"
+    },
+    "reminder": {
+      "subject": "Pripomienka: platba pre „{workspace}“ je stále otvorená",
+      "preview": "Zaplaťte {amount} do {date}, aby ste si ponechali plán {plan}.",
+      "heading": "Vaša platba je stále otvorená",
+      "body": "Pri pláne {plan} pracovného priestoru {workspace} je stále otvorených {amount}. Ak nebude zaplatené do {date}, pracovný priestor prejde na plán Free.",
+      "note": "Tento e-mail dostávate, pretože spravujete fakturáciu pracovného priestoru.",
+      "button": "Zaplatiť teraz"
+    },
+    "ended": {
+      "subject": "„{workspace}“ je teraz na pláne Free",
+      "preview": "Plán {plan} skončil, pretože platba zostala otvorená.",
+      "heading": "Váš plán skončil",
+      "body": "Platba {amount} za plán {plan} pracovného priestoru {workspace} zostala otvorená, preto pracovný priestor prešiel na plán Free. Vaše údaje zostávajú zachované. Zvoľte plán znova, aby ste získali späť svoje miesta a funkcie.",
+      "note": "Tento e-mail dostávate, pretože spravujete fakturáciu pracovného priestoru.",
+      "button": "Vyberte plán"
+    },
+    "upcoming": {
+      "subject": "Pridajte spôsob platby pre „{workspace}“ do {date}",
+      "preview": "Pridajte spôsob platby do {date}, aby ste si ponechali plán {plan}.",
+      "heading": "Pridajte spôsob platby do {date}",
+      "body": "Plán {plan} pracovného priestoru {workspace} sa obnovuje dňa {date}, ale nie je uložený žiadny spôsob platby, z ktorého by sa dal účtovať. Pridajte spôsob platby do {date}, aby ste si ponechali plán {plan}.",
+      "note": "Ak sa obnovenie nepodarí zaúčtovať, váš plán bude krátko fungovať v odkladnej lehote a potom prejde na plán Free. Tento e-mail dostávate, pretože spravujete fakturáciu pracovného priestoru.",
+      "button": "Pridať spôsob platby"
+    },
+    "failedNoMethod": {
+      "subject": "Pridajte spôsob platby pre „{workspace}“",
+      "preview": "Pridajte spôsob platby do {date}, aby ste si ponechali plán {plan}.",
+      "heading": "Váš plán potrebuje spôsob platby",
+      "body": "Plán {plan} pracovného priestoru {workspace} sa obnovil, ale nie je uložený žiadny spôsob platby, z ktorého by sa dalo zaúčtovať {amount}. Váš plán funguje do {date}. Pridajte spôsob platby do tohto dátumu, aby ste si ho ponechali.",
+      "note": "Zaplatením otvorenej sumy sa uloží váš spôsob platby pre ďalšie obnovenia. Tento e-mail dostávate, pretože spravujete fakturáciu pracovného priestoru.",
+      "button": "Zaplatiť a pridať spôsob platby"
+    },
+    "reminderNoMethod": {
+      "subject": "Pripomienka: „{workspace}“ stále potrebuje spôsob platby",
+      "preview": "Pridajte spôsob platby do {date}, aby ste si ponechali plán {plan}.",
+      "heading": "Váš plán stále potrebuje spôsob platby",
+      "body": "Pri pláne {plan} pracovného priestoru {workspace} je stále otvorených {amount}, pretože nie je uložený žiadny spôsob platby. Ak nebude zaplatené do {date}, pracovný priestor prejde na plán Free.",
+      "note": "Zaplatením otvorenej sumy sa uloží váš spôsob platby pre ďalšie obnovenia. Tento e-mail dostávate, pretože spravujete fakturáciu pracovného priestoru.",
+      "button": "Zaplatiť a pridať spôsob platby"
+    }
+  },
+  "billingWallet": {
+    "kicker": "Dal",
+    "workspace": "Pracovný priestor",
+    "renewsOn": "Kredity plánu sa obnovujú dňa",
+    "credits": "Dal",
+    "numbersRenewOn": "Telefónne čísla sa obnovujú dňa",
+    "numbersCredits": "Potrebné kredity",
+    "empty": {
+      "subject": "„{workspace}“ nemá žiadne kredity",
+      "preview": "Využitie, ktoré stojí kredity, sa zastaví, kým nekúpite ďalšie.",
+      "heading": "Žiadne kredity",
+      "body": "{workspace} využil(a) všetky svoje kredity. AI, hovory a ďalšie využitie, ktoré stojí kredity, sa zastaví, kým nekúpite ďalšie.",
+      "note": "Automatické dobitie môže kúpiť kredity za vás, keď zostatok klesne. Tento e-mail dostávate, pretože spravujete fakturáciu pracovného priestoru.",
+      "button": "Kúpiť kredity"
+    },
+    "planUsed": {
+      "subject": "Kredity plánu pre „{workspace}“ sú vyčerpané",
+      "preview": "Využitie sa teraz hradí z kúpených kreditov do {date}.",
+      "heading": "Kredity vášho plánu sú vyčerpané",
+      "body": "{workspace} využil(a) všetky kredity, ktoré jeho plán obsahuje na toto obdobie. Do ich obnovenia dňa {date} sa využitie hradí z kúpených kreditov.",
+      "note": "Keď sa minú aj kúpené kredity, využitie, ktoré stojí kredity, sa zastaví. Tento e-mail dostávate, pretože spravujete fakturáciu pracovného priestoru.",
+      "button": "Zobraziť kredity"
+    },
+    "autoTopUpFailed": {
+      "subject": "Automatické dobitie pre „{workspace}“ zlyhalo",
+      "preview": "Automatické dobitie je vypnuté, kým ho znova nezapnete.",
+      "heading": "Automatické dobitie zlyhalo",
+      "body": "Nepodarilo sa nám zaúčtovať automatické dobitie {credits} kreditov pre {workspace} na jeho spôsob platby, preto je automatické dobitie teraz vypnuté.",
+      "note": "Skontrolujte spôsob platby na stránke fakturácie a potom automatické dobitie znova zapnite. Tento e-mail dostávate, pretože spravujete fakturáciu pracovného priestoru.",
+      "button": "Otvoriť fakturáciu"
+    },
+    "numbersRenewal": {
+      "subject": "Pridajte kredity, aby ste si ponechali telefónne čísla pre „{workspace}“",
+      "preview": "Vaše telefónne čísla sa obnovujú dňa {date} a potrebujú {credits} kreditov.",
+      "heading": "Vaše telefónne čísla potrebujú kredity na obnovenie",
+      "body": "Telefónne čísla pracovného priestoru {workspace} sa obnovujú dňa {date} spolu za {credits} kreditov a kúpené kredity to nepokryjú. Číslo, ktoré sa nedá obnoviť, sa pozastaví: neprijíma ani neuskutočňuje hovory, kým nebudú kredity k dispozícii.",
+      "note": "Pridajte kredity do {date}, aby vaše čísla fungovali ďalej. Tento e-mail dostávate, pretože spravujete fakturáciu pracovného priestoru.",
+      "button": "Kúpiť kredity"
+    }
+  },
+  "billingUsage": {
+    "kicker": "Využitie",
+    "workspace": "Pracovný priestor",
+    "used": "Využité tento mesiac",
+    "usedOf": "{used} z {allowance} {meter}",
+    "resetsOn": "Limit sa obnoví dňa",
+    "note": "Tento e-mail dostávate, pretože spravujete fakturáciu pracovného priestoru.",
+    "button": "Zobraziť využitie",
+    "meters": {
+      "emails": "e-mailov",
+      "campaign_emails": "e-mailov kampaní",
+      "sign_requests": "žiadostí o podpis",
+      "workflow_runs": "spustení pracovných postupov",
+      "form_responses": "odpovedí vo formulároch"
+    },
+    "near": {
+      "subject": "„{workspace}“ využil(a) tento mesiac 80 % svojich {meter}",
+      "preview": "Tento mesiac využité {used} z {allowance} {meter}.",
+      "heading": "Mesačný limit je takmer vyčerpaný",
+      "spends": "{workspace} využil(a) tento mesiac {used} z {allowance} {meter}, ktoré jeho plán obsahuje. Po prekročení limitu ďalšie využitie stojí kredity, kým sa limit neobnoví dňa {date}.",
+      "stops": "{workspace} využil(a) tento mesiac {used} z {allowance} {meter}, ktoré jeho plán obsahuje. Keď sa limit vyčerpá, toto využitie sa zastaví do obnovenia dňa {date}, pokiaľ plán nepovýšite."
+    },
+    "full": {
+      "subject": "„{workspace}“ využil(a) tento mesiac všetky svoje {meter}",
+      "preview": "Všetkých {allowance} {meter} tohto mesiaca je využitých.",
+      "heading": "Mesačný limit je vyčerpaný",
+      "spends": "{workspace} využil(a) tento mesiac všetkých {allowance} {meter}, ktoré jeho plán obsahuje. Kým sa limit neobnoví dňa {date}, ďalšie využitie stojí kredity a zastaví sa, keď kredity dôjdu.",
+      "stops": "{workspace} využil(a) tento mesiac všetkých {allowance} {meter}, ktoré jeho plán obsahuje, preto sa toto využitie zastaví do obnovenia limitu dňa {date}. Ak chcete pokračovať skôr, povýšte plán."
+    }
+  },
+  "billingInvoice": {
+    "subject": "Vaša faktúra WeldSuite {number} pre „{workspace}“",
+    "preview": "Faktúra {number} je zaplatená: {amount}",
+    "kicker": "Fakturácia",
+    "heading": "Faktúra {number}",
+    "body": "Ďakujeme za platbu. Faktúra pre {workspace} je pripravená a už zaplatená, takže nie je čo platiť.",
+    "workspace": "Pracovný priestor",
+    "number": "Číslo faktúry",
+    "date": "Dátum faktúry",
+    "amount": "Spolu",
+    "amountInclVat": "Spolu s DPH",
+    "vat": "DPH",
+    "vatCharged": "{amount} ({rate}%)",
+    "vatReverse": "Prenesenie daňovej povinnosti",
+    "vatOutside": "Žiadna, mimo EÚ",
+    "reverseNote": "DPH sa uplatňuje prenesením daňovej povinnosti: priznáte ju vo vlastnom daňovom priznaní k DPH (článok 196 smernice EÚ o DPH).",
+    "note": "Faktúru otvoríte alebo vytlačíte v časti História v Nastavenia › Fakturácia. Tento e-mail dostávate, pretože spravujete fakturáciu pracovného priestoru.",
+    "button": "Otvoriť fakturáciu"
+  },
+  "aiProvider": {
+    "subject": "Poskytovateľ {provider} bol povolený pre AI v „{workspace}“",
+    "preview": "Poskytovateľ {provider} spracúva údaje mimo EÚ.",
+    "kicker": "Nastavenia AI",
+    "heading": "Poskytovateľ {provider} bol povolený pre AI",
+    "greeting": "Dobrý deň, {name},",
+    "greetingNoName": "Dobrý deň,",
+    "body": "{who} povolil(a) poskytovateľa {provider} ako poskytovateľa AI pre {workspace}. Funkcie nastavené na jeho používanie posielajú svoj obsah poskytovateľovi {provider}, ktorý ho spracúva mimo EÚ.",
+    "provider": "Poskytovateľ",
+    "region": "Región",
+    "outsideEu": "Mimo EÚ",
+    "keySource": "Platené cez",
+    "keyWeldsuite": "Účet WeldSuite, účtované ako kredity AI",
+    "keyOwn": "Vlastný kľúč pracovného priestoru",
+    "enabledBy": "Povolil(a)",
+    "note": "Tento e-mail dostávate, pretože ste vlastníkom pracovného priestoru. Poskytovateľa môžete znova vypnúť v nastaveniach AI.",
+    "open": "Otvoriť nastavenia AI"
+  },
+  "deletion": {
+    "scheduled": {
+      "subject": "Váš pracovný priestor WeldSuite „{workspace}“ je naplánovaný na odstránenie",
+      "preview": "{workspace} bude odstránený dňa {date}.",
+      "kicker": "Pracovný priestor pozastavený",
+      "body": "{workspace} bol pozastavený a bude natrvalo odstránený dňa {date}. Počas pozastavenia je prístup zakázaný.",
+      "contact": "Ak sa domnievate, že ide o chybu, kontaktujte podporu WeldSuite pred týmto dátumom. Potom sa pracovný priestor a všetky jeho údaje natrvalo odstránia.",
+      "reason": "Dôvod"
+    },
+    "cancelled": {
+      "subject": "Váš pracovný priestor WeldSuite „{workspace}“ je opäť aktívny",
+      "preview": "Odstránenie pracovného priestoru {workspace} bolo zrušené.",
+      "kicker": "Odstránenie zrušené",
+      "body": "Naplánované odstránenie pracovného priestoru {workspace} bolo zrušené. Pracovný priestor je opäť aktívny."
+    }
+  },
+  "enterprise": {
+    "subject": "Dopyt pre Enterprise: {company} ({size})",
+    "kicker": "Nový dopyt pre Enterprise",
+    "replyHint": "Odpoveďou na tento e-mail odpoviete priamo osobe {contact}.",
+    "teamSize": "Veľkosť tímu",
+    "contact": "Kontakt",
+    "email": "E-mail",
+    "useCase": "Prípad použitia",
+    "source": "Zdroj",
+    "workspace": "Pracovný priestor",
+    "org": "Organizácia Clerk",
+    "user": "Používateľ Clerk",
+    "plan": "Aktuálny plán"
+  },
+  "appAccess": {
+    "subject": "Žiadosť o prístup: {app} pre {workspace}",
+    "preview": "{company} požiadala o prístup k {app}.",
+    "kicker": "Nová žiadosť o prístup k {app}",
+    "workspace": "Pracovný priestor",
+    "workspaceId": "ID pracovného priestoru",
+    "company": "Spoločnosť",
+    "website": "Webová stránka",
+    "contact": "Kontakt",
+    "email": "E-mail",
+    "countries": "Krajiny",
+    "consent": "Pravidlá súhlasu",
+    "consentValue": "{countries}: predchádzajúci súhlas platí aj pre firemné adresy",
+    "volume": "Odoslania za deň",
+    "listSource": "Zdroj zoznamu",
+    "listSourceDetails": "Podrobnosti zoznamu",
+    "terms": "Verzia podmienok",
+    "useCase": "Prípad použitia",
+    "review": "Skontrolovať žiadosť",
+    "listSources": {
+      "own_customers": "Vlastní zákazníci",
+      "own_research": "Vlastný prieskum",
+      "bought_list": "Kúpený zoznam",
+      "other": "Iné"
+    }
+  },
+  "outboundAlert": {
+    "subject": "[{severity}] Odchádzajúca pošta: {trigger} v {workspace}",
+    "preview": "{summary}",
+    "kicker": "Upozornenie na odchádzajúcu poštu",
+    "workspace": "Pracovný priestor",
+    "workspaceId": "ID pracovného priestoru",
+    "trigger": "Spúšťač",
+    "severity": "Závažnosť",
+    "riskScore": "Skóre rizika",
+    "state": "Stav odosielania",
+    "verdict": "Verdikt AI",
+    "templateSubject": "Predmet šablóny",
+    "recipients": "Príjemcovia prvého kontaktu dnes",
+    "sources": "Odoslané cez",
+    "domains": "Domény príjemcov",
+    "review": "Otvoriť v administrátorskej konzole",
+    "triggers": {
+      "cold_outreach_template": "Šablóna studeného oslovovania",
+      "phishing": "Phishing alebo podvod",
+      "bounce_rate": "Vysoká miera nedoručených správ",
+      "complaints": "Sťažnosti na spam",
+      "risk_score": "Vysoké skóre rizika",
+      "platform_budget": "Rozpočet odosielania platformy",
+      "staff_review": "Kontrola personálom"
+    },
+    "severities": {
+      "info": "Info",
+      "warning": "Varovanie",
+      "urgent": "Naliehavé"
+    }
+  },
+  "reachApproved": {
+    "subject": "WeldReach je pripravený pre {workspace}",
+    "preview": "Váš prístup k WeldReach bol schválený.",
+    "kicker": "Prístup schválený",
+    "heading": "WeldReach je pripravený",
+    "greeting": "Dobrý deň, {name},",
+    "greetingNoName": "Dobrý deň,",
+    "body": "Schválili sme {workspace} pre WeldReach. Otvorte ho a pridajte údaje odosielateľa, spôsob platby za schránky a svoju prvú doménu.",
+    "limits": "Na začiatok môžete pripojiť najviac {domains} domén a {mailboxes} schránok a odosielať až {sends} e-mailov denne. Ak potrebujete viac, požiadajte nás.",
+    "open": "Otvoriť WeldReach",
+    "terms": "Odosielanie naďalej podlieha podmienkam, ktoré ste prijali: iba firemné adresy, vaša identita a odhlásenie v každom e-maile a odhlásenia sa dodržiavajú natrvalo. WeldSuite môže odosielanie pozastaviť, ak sa zvýšia sťažnosti alebo nedoručené správy."
+  },
+  "reachRejected": {
+    "subject": "Vaša žiadosť o prístup k WeldReach pre {workspace}",
+    "preview": "Vašu žiadosť o prístup k WeldReach sme nemohli schváliť.",
+    "kicker": "Žiadosť o prístup",
+    "heading": "Vašu žiadosť sme nemohli schváliť",
+    "greeting": "Dobrý deň, {name},",
+    "greetingNoName": "Dobrý deň,",
+    "body": "Skontrolovali sme žiadosť o prístup k WeldReach pre {workspace} a momentálne ju nemôžeme schváliť.",
+    "reason": "Dôvod",
+    "again": "Ak sa vaša situácia zmení, môžete o prístup požiadať znova v obchode s aplikáciami. S otázkami sa obráťte na podporu WeldSuite.",
+    "open": "Otvoriť obchod s aplikáciami"
+  },
+  "sign": {
+    "request": {
+      "subject": "{sender} vám poslal(a) na podpis „{title}“",
+      "preview": "Skontrolujte a podpíšte „{title}“.",
+      "kicker": "{sender} vám poslal(a) dokument na podpis",
+      "messageFrom": "Správa od {sender}",
+      "button": "Skontrolovať a podpísať",
+      "expires": "Podpíšte do {date}. Potom odkaz prestane fungovať.",
+      "footer": "Odkaz v tomto e-maile je osobný. Nepreposielajte ho: ktokoľvek, kto ho má, môže dokument otvoriť a podpísať ako vy.",
+      "reminderSubject": "Pripomienka: {sender} čaká na váš podpis dokumentu „{title}“",
+      "reminderPreview": "Pripomienka na kontrolu a podpis dokumentu „{title}“.",
+      "reminderKicker": "Pripomienka: {sender} čaká na váš podpis"
+    },
+    "code": {
+      "subject": "Váš kód na otvorenie „{title}“: {code}",
+      "preview": "Váš kód je {code}.",
+      "kicker": "Váš kód na otvorenie dokumentu",
+      "body": "Zadajte tento kód na stránke podpisovania:",
+      "expires": "Platnosť kódu vyprší o {minutes} minút.",
+      "footer": "Ak ste práve neotvárali odkaz na podpis, môžete tento e-mail ignorovať."
+    },
+    "completed": {
+      "subject": "„{title}“ je podpísaný",
+      "preview": "Všetci podpísali „{title}“.",
+      "kicker": "Všetci podpísali",
+      "attached": "Podpísaný dokument je priložený spolu s certifikátom o dokončení, ktorý zaznamenáva, kto podpísal a kedy.",
+      "download": "Stiahnite si podpísaný dokument s certifikátom o dokončení:",
+      "button": "Stiahnuť podpísané PDF",
+      "open": "Otvoriť žiadosť",
+      "signers": "Podpísal(a)",
+      "footer": "Uschovajte si tento e-mail alebo PDF ako svoju kópiu podpísaného dokumentu."
+    },
+    "declined": {
+      "subject": "{name} odmietol(a) podpísať „{title}“",
+      "preview": "{name} odmietol(a) podpísať.",
+      "kicker": "{name} odmietol(a) podpísať",
+      "reason": "Ich dôvod",
+      "body": "Žiadosť je uzavretá; nikto ďalší ju nemôže podpísať. Po vyriešení situácie môžete poslať novú žiadosť.",
+      "open": "Otvoriť žiadosť"
+    },
+    "voided": {
+      "subject": "„{title}“ bol zrušený",
+      "preview": "{sender} zrušil(a) túto žiadosť o podpis.",
+      "kicker": "{sender} zrušil(a) túto žiadosť o podpis",
+      "reason": "Ich dôvod",
+      "body": "Už ho nemusíte podpisovať a odkaz na podpis prestal fungovať."
+    },
+    "expired": {
+      "subject": "„{title}“ vypršal skôr, než ho všetci podpísali",
+      "preview": "Nie všetci podpísali „{title}“ včas.",
+      "kicker": "Vaša žiadosť o podpis vypršala",
+      "body": "Nie všetci podpísali pred dátumom vypršania, preto je žiadosť uzavretá a jej odkazy prestali fungovať. Ak stále potrebujete podpisy, pošlite novú žiadosť.",
+      "unsigned": "Nepodpísal(a)",
+      "open": "Otvoriť žiadosť"
+    }
+  },
+  "forms": {
+    "code": {
+      "subject": "Váš kód na otvorenie „{title}“: {code}",
+      "preview": "Váš kód je {code}.",
+      "kicker": "Váš kód na otvorenie formulára",
+      "body": "Zadajte tento kód vo formulári:",
+      "expires": "Platnosť kódu vyprší o {minutes} minút.",
+      "footer": "Ak ste si tento kód nevyžiadali, môžete tento e-mail ignorovať."
+    },
+    "invite": {
+      "subject": "{sender} vás pozval(a) vyplniť „{title}“",
+      "preview": "{title}: váš osobný odkaz je vo vnútri.",
+      "kicker": "{sender} vás pozval(a) vyplniť formulár",
+      "reminderSubject": "Pripomienka: „{title}“",
+      "reminderPreview": "Formulár „{title}“ ste ešte nevyplnili.",
+      "reminderKicker": "Pripomienka od {sender}: ešte ste neodpovedali",
+      "messageFrom": "Správa od {sender}",
+      "button": "Otvoriť formulár",
+      "closes": "Formulár sa uzatvára dňa {date}.",
+      "footer": "Tento odkaz je osobný. Nepreposielajte ho."
+    },
+    "receipt": {
+      "subject": "Vaše odpovede na „{title}“",
+      "preview": "Kópia toho, čo ste odoslali vo formulári „{title}“.",
+      "kicker": "Ďakujeme za vašu odpoveď",
+      "body": "Tu je kópia vašich odpovedí.",
+      "reference": "Odpoveď #{number}",
+      "footer": "Túto kópiu dostávate, pretože ste vo formulári overili túto adresu."
+    },
+    "response": {
+      "subject": "Nová odpoveď na „{title}“",
+      "preview": "Niekto odpovedal na „{title}“.",
+      "kicker": "Nová odpoveď",
+      "kickerFrom": "Nová odpoveď od {respondent}",
+      "linkOnly": "Tento formulár má súkromné polia, preto odpovede nie sú v tomto e-maile. Otvorte odpoveď a prečítajte si ich.",
+      "button": "Otvoriť odpoveď",
+      "footer": "Dostávate to, pretože tento formulár sledujete. Zmeniť to môžete v nastaveniach upozornení formulára."
+    },
+    "digest": {
+      "subject": "Nové odpovede na „{title}“: {count}",
+      "preview": "Nové odpovede na „{title}“ od posledného prehľadu: {count}.",
+      "kicker": "Denný prehľad",
+      "intro": "Od posledného prehľadu prišlo nových odpovedí: {count}.",
+      "latest": "Najnovšie odpovede",
+      "anonymous": "Anonymný",
+      "more": "A ďalších: {count}.",
+      "button": "Zobraziť všetky odpovede",
+      "footer": "Tento denný prehľad z {workspace} dostávate, pretože tento formulár sledujete."
+    },
+    "quota": {
+      "subjectNear": "{workspace} využil(a) 80 % mesačných odpovedí vo formulároch",
+      "subjectFull": "{workspace} dosiahol(-la) mesačný limit odpovedí vo formulároch",
+      "previewNear": "Tento mesiac využité odpovede: {used} z {limit}.",
+      "previewFull": "Všetkých {limit} odpovedí tohto mesiaca je využitých ({used}).",
+      "kicker": "Využitie WeldForms",
+      "headingNear": "Využili ste {percent} % svojich mesačných odpovedí",
+      "headingFull": "Využili ste všetky svoje mesačné odpovede",
+      "usage": "Tento mesiac dokončené odpovede: {used} z {limit}.",
+      "bodyNear": "Formuláre prijímajú odpovede, kým sa nedosiahne limit.",
+      "bodyFull": "Vaše formuláre zobrazujú novým návštevníkom hlásenie „momentálne neprijíma odpovede“. Ľudia, ktorí formulár už vypĺňajú, ho môžu stále odoslať.",
+      "resets": "Počítanie sa začne znova dňa {date}.",
+      "button": "Zobraziť plány",
+      "footer": "Dostávate to, pretože ste správcom pracovného priestoru."
+    }
+  },
+  "panel": {
+    "usage": {
+      "subjectNear": "{workspace} využil(a) 80 % limitu WeldPanel",
+      "subjectFull": "{workspace} využil(a) limit WeldPanel na tento mesiac",
+      "subjectReplayBlocked": "WeldPanel prestal nahrávať relácie pre {workspace}",
+      "subjectEventsBlocked": "WeldPanel zahadzuje udalosti pre {workspace}",
+      "previewNear": "Tento mesiac využité udalosti: {events} a nahrávky: {recordings}.",
+      "previewFull": "Limit na tento mesiac je využitý: udalosti: {events} a nahrávky: {recordings}.",
+      "previewBlocked": "Vaša peňaženka s kreditmi nemôže pokryť ďalšie využitie WeldPanel.",
+      "kicker": "Využitie WeldPanel",
+      "headingNear": "Využili ste 80 % svojho mesačného limitu",
+      "headingFull": "Využili ste svoj mesačný limit",
+      "headingReplayBlocked": "Nové nahrávky sa zastavili",
+      "headingEventsBlocked": "Nové udalosti sa zahadzujú",
+      "bodyNear": "Využitie nad limit sa účtuje z vašej peňaženky s kreditmi po blokoch, takže sledovanie pokračuje.",
+      "bodyFull": "Využitie nad limit sa teraz účtuje z vašej peňaženky s kreditmi po blokoch, takže sledovanie pokračuje.",
+      "bodyReplayBlocked": "Vaša peňaženka s kreditmi nemôže pokryť ďalší blok využitia, preto sa nevytvárajú nové nahrávky. Udalosti sa stále počítajú. Dobite kredity alebo povýšte plán, aby ste mohli pokračovať.",
+      "bodyEventsBlocked": "Vaša peňaženka s kreditmi nemôže pokryť ďalší blok využitia a udalosti prekračujú limit o viac ako 10 %, preto sa nové udalosti a nahrávky zahadzujú do ďalšieho mesiaca, dobitia alebo povýšenia plánu. Zahodené udalosti sa nedajú obnoviť.",
+      "events": "Udalosti",
+      "recordings": "Nahrávky",
+      "amount": "{used} z {allowance}",
+      "resets": "Počítanie sa začne znova dňa {date}.",
+      "button": "Zobraziť využitie",
+      "footer": "Dostávate to, pretože ste vlastníkom pracovného priestoru."
+    },
+    "alert": {
+      "subjectFired": "Upozornenie: {alert}",
+      "subjectResolved": "Vyriešené: {alert}",
+      "subjectTest": "Test: {alert}",
+      "kicker": "Upozornenie WeldPanel · {project}",
+      "headingFired": "{alert} sa spustilo",
+      "headingResolved": "{alert} sa vrátilo do normálu",
+      "headingTest": "Testovacia správa pre {alert}",
+      "bodyFired": "{metric} bolo {value} za {period}: {condition}.",
+      "bodyResolved": "{metric} bolo {value} za {period}, už nie {condition}.",
+      "bodyTest": "Toto je test. Keď sa upozornenie spustí, jeho správa dorazí sem tak ako táto.",
+      "conditionAbove": "nad {value}",
+      "conditionBelow": "pod {value}",
+      "conditionIncrease": "nárast o {percent} % alebo viac oproti predchádzajúcemu obdobiu",
+      "conditionDecrease": "pokles o {percent} % alebo viac oproti predchádzajúcemu obdobiu",
+      "conditionAny": "zmena o {percent} % alebo viac oproti predchádzajúcemu obdobiu",
+      "conditionAnomaly": "mimo očakávaného rozsahu",
+      "sensitivity": {
+        "low": "nízka citlivosť",
+        "medium": "stredná citlivosť",
+        "high": "vysoká citlivosť"
+      },
+      "intervals": {
+        "hourly": "Každú hodinu",
+        "daily": "Každý deň",
+        "weekly": "Každý týždeň"
+      },
+      "metric": "Metrika",
+      "value": "Hodnota",
+      "limit": "Limit",
+      "period": "Obdobie",
+      "condition": "Podmienka",
+      "checked": "Skontrolované",
+      "noData": "žiadne údaje",
+      "weekOf": "týždeň od {date}",
+      "preview": "{metric}: {value}",
+      "button": "Otvoriť upozornenie",
+      "footer": "Dostávate to, pretože ste príjemcom tohto upozornenia WeldPanel."
+    },
+    "reportDigest": {
+      "subject": "{name}: {target}",
+      "kicker": "Plánovaný report WeldPanel · {project}",
+      "introReport": "Najnovšie čísla z tohto reportu.",
+      "introDashboard": "Najnovšie čísla z tohto prehľadu.",
+      "preview": "Najnovšie čísla z {target}.",
+      "previous": "predchádzajúce obdobie {value}",
+      "noChange": "bez zmeny",
+      "newValue": "nové",
+      "noData": "V tomto období nie sú žiadne údaje.",
+      "more": "Ďalšie reporty v prehľade: {count}.",
+      "failed": "Tento report sa nepodarilo spustiť.",
+      "openToSee": "Otvorte report vo WeldPanel a zobrazte ho.",
+      "labels": {
+        "visitors": "Návštevníci",
+        "visits": "Návštevy",
+        "pageviews": "Zobrazenia stránok",
+        "bounceRate": "Miera okamžitého opustenia",
+        "conversion": "Konverzia",
+        "retained": "Zachovaní po jednom období",
+        "cohortSize": "Ľudia v prvom období",
+        "topPages": "Najčastejšie stránky",
+        "steps": "Kroky",
+        "breakdown": "Najčastejšie hodnoty",
+        "periods": "Retencia podľa obdobia",
+        "period": "Obdobie {n}"
+      },
+      "button": "Otvoriť vo WeldPanel",
+      "footer": "Dostávate to, pretože ste príjemcom plánovaného reportu {name}."
+    },
+    "exportFailing": {
+      "subject": "Export WeldPanel {name} zlyháva",
+      "kicker": "Export WeldPanel · {project}",
+      "heading": "Export {name} zlyháva",
+      "body": "Posledných {count} pokusov o zápis do {bucket} zlyhalo. WeldPanel to skúša ďalej; nič sa nevynecháva, takže export dobehne, keď cieľ opäť prijme súbory.",
+      "error": "Posledná chyba",
+      "button": "Otvoriť exporty",
+      "footer": "Dostávate to, pretože ste tento export nastavili vy."
+    }
+  },
+  "commerce": {
+    "buyerInvitation": {
+      "subject": "{company} vám udelila prístup na objednávanie v {shop}",
+      "preview": "{company} vám udelila prístup na objednávanie v {shop}.",
+      "kicker": "{inviter} vám udelil(a) prístup",
+      "kickerNoInviter": "Bol vám udelený prístup",
+      "body": "{company} vám udelila prístup na objednávanie v {shop} ako {role}.",
+      "roles": {
+        "buyer": "nákupca",
+        "approver": "schvaľovateľ",
+        "admin": "správca"
+      },
+      "signIn": "Prihlasujete sa svojou e-mailovou adresou. Pri každom prihlásení vám pošleme kód, takže heslo nepotrebujete.",
+      "open": "Otvoriť obchod",
+      "footer": "Táto správa bola odoslaná v mene {shop}. Ak ste ju nečakali, môžete tento e-mail ignorovať."
+    },
+    "orderConfirmation": {
+      "subject": "Vaša objednávka {order} v {shop}",
+      "preview": "Prijali sme vašu objednávku {order}.",
+      "kicker": "Potvrdenie objednávky",
+      "heading": "Objednávka {order}",
+      "body": "Prijali sme vašu objednávku v {shop}. Toto ste si objednali.",
+      "awaitingApproval": "Táto objednávka čaká na schválenie kolegom z vašej spoločnosti. Spracujeme ju po schválení.",
+      "onInvoice": "Za túto objednávku dostanete faktúru.",
+      "line": "{quantity} × {name}",
+      "amount": "{currency} {amount}",
+      "subtotal": "Medzisúčet",
+      "shipping": "Doprava",
+      "tax": "Daň",
+      "total": "Spolu",
+      "view": "Zobraziť objednávku",
+      "footer": "Táto správa bola odoslaná v mene {shop}."
+    },
+    "approvalRequested": {
+      "subject": "Objednávka {order} potrebuje vaše schválenie",
+      "preview": "{requester} zadal(a) objednávku {order} na {currency} {total}.",
+      "kicker": "Potrebné schválenie",
+      "heading": "Objednávka {order}",
+      "body": "{requester} zadal(a) v {shop} objednávku {order} na {currency} {total}. Potrebuje vaše schválenie.",
+      "bodyCompany": "{requester} zo spoločnosti {company} zadal(a) v {shop} objednávku {order} na {currency} {total}. Potrebuje vaše schválenie.",
+      "reasons": {
+        "buyer_limit": "Celková suma presahuje limit objednávok tohto nákupcu.",
+        "company_threshold": "Celková suma presahuje schvaľovací prah vašej spoločnosti."
+      },
+      "open": "Skontrolovať objednávku",
+      "footer": "Dostávate to, pretože môžete schvaľovať objednávky v {shop}."
+    },
+    "approvalDecided": {
+      "subjectApproved": "Objednávka {order} bola schválená",
+      "subjectRejected": "Objednávka {order} bola zamietnutá",
+      "previewApproved": "Vaša objednávka {order} na {currency} {total} bola schválená.",
+      "previewRejected": "Vaša objednávka {order} na {currency} {total} bola zamietnutá.",
+      "kickerApproved": "Objednávka bola schválená",
+      "kickerRejected": "Objednávka bola zamietnutá",
+      "heading": "Objednávka {order}",
+      "bodyApproved": "Vaša objednávka {order} v {shop} na {currency} {total} bola schválená.",
+      "bodyRejected": "Vaša objednávka {order} v {shop} na {currency} {total} bola zamietnutá. Nebude sa spracúvať.",
+      "decidedBy": "Rozhodol(a): {name}.",
+      "comment": "Komentár",
+      "pay": "Zaplatiť teraz",
+      "footer": "Táto správa bola odoslaná v mene {shop}."
+    }
+  },
+  "partner": {
+    "dunning": {
+      "pastDue": {
+        "subject": "Platba po splatnosti: vyúčtovanie WeldSuite za {period}",
+        "preview": "Vaše vyúčtovanie WeldSuite za {period} je po splatnosti.",
+        "kicker": "Platba po splatnosti",
+        "body": "Vyúčtovanie WeldSuite za {period} ({amount}) bolo splatné {dueDate}. Ak zostane nezaplatené, pracovné priestory, ktoré spravujete, sa dňa {readOnlyDate} prepnú do režimu iba na čítanie."
+      },
+      "finalWarning": {
+        "subject": "Posledné upozornenie: vaše pracovné priestory sa dňa {readOnlyDate} prepnú do režimu iba na čítanie",
+        "preview": "Zaplaťte vyúčtovanie za {period} pred dátumom {readOnlyDate}.",
+        "kicker": "Posledné upozornenie",
+        "body": "Vyúčtovanie WeldSuite za {period} ({amount}) stále nie je zaplatené. Dňa {readOnlyDate} sa každý pracovný priestor, ktorý spravujete, prepne do režimu iba na čítanie: členovia sa budú môcť naďalej prihlásiť, zobraziť a exportovať svoje údaje, ale nebudú môcť nič meniť."
+      },
+      "suspended": {
+        "subject": "Vaše pracovné priestory sú iba na čítanie: nezaplatené vyúčtovanie WeldSuite za {period}",
+        "preview": "Pracovné priestory, ktoré spravujete, zostanú iba na čítanie, kým nebude vyúčtovanie zaplatené.",
+        "kicker": "Pracovné priestory iba na čítanie",
+        "body": "Vyúčtovanie WeldSuite za {period} ({amount}) je {days} dní po splatnosti, preto je každý pracovný priestor, ktorý spravujete, teraz iba na čítanie. Členovia sa môžu naďalej prihlásiť, zobraziť a exportovať svoje údaje. Nič sa neodstráni a po zaplatení vyúčtovania sa obmedzenie automaticky zruší."
+      },
+      "statement": "Výpis",
+      "amount": "Suma",
+      "dueDate": "Dátum splatnosti",
+      "overdue": "Po splatnosti",
+      "overdueDays": "{days} dní",
+      "readOnlyDate": "Iba na čítanie od",
+      "payInvoice": "Zaplatiť faktúru",
+      "openPortal": "Otvoriť partnerský portál",
+      "alreadyPaid": "Ak ste už zaplatili, nemusíte nič robiť: stav sa aktualizuje, keď platba dorazí."
+    },
+    "invitation": {
+      "subject": "Ste pozvaní do partnerského portálu {partner}",
+      "preview": "Spravujte pracovné priestory a licencie partnera {partner} vo WeldSuite.",
+      "kicker": "Pozvánka do partnerského portálu",
+      "body": "Boli ste pridaní k partnerovi {partner} v partnerskom portáli WeldSuite s rolou {role}. Prihláste sa pomocou tejto e-mailovej adresy a spravujte pracovné priestory, licencie a vyúčtovania.",
+      "open": "Otvoriť partnerský portál",
+      "footer": "Táto pozvánka bola odoslaná na adresu {email}.",
+      "roles": {
+        "owner": "Vlastník",
+        "admin": "Správca",
+        "billing": "Fakturácia",
+        "viewer": "Pozorovateľ"
+      }
+    }
+  }
+}

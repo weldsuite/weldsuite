@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Preschentaziun"
+  },
+  "join": {
+    "title": "Sa participar ad ina preschentaziun",
+    "body": "Endatai il code che Vus vesais sin la visur dal preschentader.",
+    "codeLabel": "Code",
+    "submit": "Participar",
+    "submitting": "Participar…",
+    "invalidCode": "Quai n'è betg in code valid. Controllai il code sin la visur.",
+    "notFound": "Nagina preschentaziun n'è en cuors per quest code. Controllai il code u dumandai il preschentader.",
+    "failed": "Impussibel da sa participar a la preschentaziun. Empruvai danovamain.",
+    "tooManyAttempts": "Memia blers emprovs. Spetgai in mument ed empruvai danovamain."
+  },
+  "notFound": {
+    "title": "Pagina betg chattada",
+    "body": "Questa colliaziun na maina betg ad ina preschentaziun. Controllai l'adressa u dumandai la persuna che ha trames ella."
+  },
+  "error": {
+    "title": "Insatge n'ha betg funcziunà",
+    "body": "La pagina n'ha betg pudì vegnir chargiada. Empruvai danovamain en in mument.",
+    "retry": "Empruvar danovamain"
+  },
+  "live": {
+    "loading": "Chargiar la preschentaziun…",
+    "loadFailed": "La preschentaziun n'ha betg pudì vegnir chargiada.",
+    "retry": "Empruvar danovamain",
+    "connecting": "Colliar…",
+    "reconnecting": "Connexiun perdida. Empruvar da sa reconnecter…",
+    "ended": {
+      "title": "Questa preschentaziun è terminada",
+      "body": "Grazia per l'attenziun.",
+      "joinAnother": "Sa participar ad ina autra preschentaziun"
+    },
+    "waiting": "Spetgar che il preschentader cumenza.",
+    "slideLabel": "Slide {number} da {total}",
+    "slideChanged": "Slide {number} da {total}: {title}",
+    "untitledSlide": "Slide senza titel",
+    "textHeading": "Text da questa slide",
+    "followingHint": "Vus suandais il preschentader."
+  },
+  "poll": {
+    "heading": "Sondagi",
+    "waiting": "Il preschentader n'ha anc betg avert quest sondagi.",
+    "closed": "Quest sondagi è serrà.",
+    "opened": "In sondagi è avert: {question}",
+    "closedAnnouncement": "Il sondagi è serrà.",
+    "resultsAnnouncement": "Ils resultats vegnan mussads.",
+    "singleHint": "Tscherni ina opziun.",
+    "multipleHint": "Tscherni fin a {max} opziuns.",
+    "multipleHintAny": "Tscherni ina u plirs opziuns.",
+    "maxReached": "Vus pudais tscherner maximalmain {max} opziuns.",
+    "ratingHint": "Tscherni in score.",
+    "ratingScale": "Score da {min} fin {max}",
+    "rankingHint": "Metter las opziuns en ordinaziun, la meglra l'emprim. Tirai ina opziun, duvrai ses buttuns u smatgai Alt cun las tastas da fletscha.",
+    "nameLabel": "Voss num (opziunal)",
+    "nameHint": "Senza num è Vossa resposta anonima.",
+    "submit": "Trametter la respusta",
+    "update": "Midar la resposta",
+    "sending": "Trametter…",
+    "sent": "Vossa resposta è trames. Vus pudais la midar, uschè lunsch che il sondagi è avert.",
+    "updated": "Vossa resposta è midada.",
+    "chooseFirst": "Tscherni l'emprim ina resposta.",
+    "error": "Vossa resposta n'ha betg pudì vegnir trames. Empruvai danovamain.",
+    "notOpen": "Quest sondagi n'è betg pli avert.",
+    "rateLimited": "Memia blera respostas. Spetgai in mument ed empruvai danovamain.",
+    "moveUp": "Spustar {option} si",
+    "moveDown": "Spustar {option} engiu",
+    "dragHandle": "Trair {option} per reorganisar",
+    "moved": "{option} è uss il numer {position} da {total}",
+    "results": "Resultats",
+    "responses": "{count} respostas",
+    "oneResponse": "1 resposta",
+    "average": "Score medi: {value}",
+    "points": "{count} puncts",
+    "votes": "{count} vuschs",
+    "noResultsYet": "Anc naginas respostas."
+  },
+  "published": {
+    "passwordTitle": "Questa preschentaziun è protegida",
+    "passwordBody": "Endatai il pled-clav che Vus avais survegnì per avrir {title}.",
+    "passwordLabel": "Pled-clav",
+    "unlock": "Avrir la preschentaziun",
+    "unlocking": "Avrir…",
+    "wrongPassword": "Quest pled-clav n'è betg endretg.",
+    "unlockFailed": "Impussibel da controllar il pled-clav. Empruvai danovamain.",
+    "notFound": {
+      "title": "Preschentaziun betg chattada",
+      "body": "Questa colliaziun na maina betg pli ad ina preschentaziun. Ella è forsa scadida u retratta."
+    },
+    "loading": "Chargiar la preschentaziun…",
+    "loadFailed": "La preschentaziun n'ha betg pudì vegnir chargiada.",
+    "retry": "Empruvar danovamain",
+    "sessionExpired": "Il controll dal pled-clav è scadì. Endatai danovamain il pled-clav.",
+    "controls": "Cumandas da la preschentaziun",
+    "previous": "Slide precedenta",
+    "next": "Proxima slide",
+    "play": "Reproducir automaticamain",
+    "pause": "Pausar",
+    "slideOf": "Slide {number} da {total}",
+    "slidePicker": "Ir tar la slide",
+    "slideChanged": "Slide {number} da {total}: {title}",
+    "untitledSlide": "Slide senza titel",
+    "keyboardHint": "Duvrai las tastas da fletscha per navigar tranter las slides.",
+    "emptyDeck": "Questa preschentaziun n'ha naginas slides."
+  }
+}

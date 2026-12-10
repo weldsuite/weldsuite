@@ -1,0 +1,182 @@
+{
+  "metaTitle": "Potpišite dokument",
+  "metaDescription": "Pregledajte i potpišite dokument koji vam je poslan.",
+  "home": {
+    "title": "Potpišite dokument",
+    "body": "Otvorite poveznicu iz primljene e-poruke kako biste pregledali i potpisali dokument."
+  },
+  "poweredBy": "Elektroničke potpise omogućuje WeldSign",
+  "language": "Jezik",
+  "loading": "Učitavanje",
+  "opening": {
+    "title": "Otvaranje dokumenta"
+  },
+  "notFound": {
+    "title": "Ova poveznica ne radi",
+    "body": "Poveznica nije valjana ili više nije aktivna. Zatražite novu od osobe koja vam ju je poslala."
+  },
+  "error": {
+    "title": "Nešto je pošlo po zlu",
+    "body": "Nismo mogli učitati vaš dokument. Provjerite vezu i pokušajte ponovno.",
+    "retry": "Pokušaj ponovno",
+    "generic": "Nešto je pošlo po zlu. Pokušajte ponovno.",
+    "network": "Poslužitelj nije dostupan. Provjerite vezu i pokušajte ponovno."
+  },
+  "code": {
+    "emailTitle": "Unesite svoj kôd",
+    "emailBody": "Poslali smo kod na {hint}. Unesite ga kako biste otvorili dokument.",
+    "emailBodyNoHint": "Poslali smo kod na vašu adresu e-pošte. Unesite ga kako biste otvorili dokument.",
+    "accessTitle": "Unesite pristupni kod",
+    "accessBody": "Pošiljatelj je s vama podijelio pristupni kod. Unesite ga kako biste otvorili dokument.",
+    "label": "Šifra",
+    "submit": "Nastavi",
+    "verifying": "Tekući",
+    "resend": "Pošalji novi kod",
+    "resent": "Poslali smo vam novi kod.",
+    "wrongCode": "Taj kod nije točan.",
+    "wrongCodeAttemptsLeft": {
+      "one": "Taj kod nije točan. Preostao vam je još {count} pokušaj.",
+      "few": "Taj kod nije točan. Preostala su vam još {count} pokušaja.",
+      "other": "Taj kod nije točan. Preostalo vam je još {count} pokušaja."
+    },
+    "locked": "Previše pogrešnih pokušaja. Zamolite pošiljatelja da vam pošalje novu poveznicu.",
+    "tooManyResends": "Kod ste zatražili maloprije. Pričekajte minutu i pokušajte ponovno."
+  },
+  "closed": {
+    "expired": {
+      "title": "Ovaj je zahtjev istekao",
+      "body": "Rok za potpisivanje ovog dokumenta je prošao. Zamolite pošiljatelja da ga ponovno pošalje."
+    },
+    "voided": {
+      "title": "Ovaj je zahtjev otkazan",
+      "body": "Pošiljatelj je otkazao ovaj zahtjev pa se dokument više ne može potpisati."
+    },
+    "declined": {
+      "title": "Ovaj je zahtjev odbijen",
+      "body": "Jedan je potpisnik odbio potpisati pa se dokument više ne može potpisati."
+    },
+    "youDeclined": {
+      "title": "Odbili ste potpisati",
+      "body": "Obavijestili smo pošiljatelja. Možete zatvoriti ovu stranicu."
+    }
+  },
+  "consent": {
+    "title": "Prije potpisivanja",
+    "intro": "{sender} traži da pregledate i potpišete „{title}”.",
+    "introNoSender": "Zamoljeni ste da pregledate i potpišete „{title}”.",
+    "disclosureTitle": "Elektronički zapisi i potpisi",
+    "disclosure": [
+      "Odabirom opcije „Slažem se” pristajete na to da ovaj dokument pregledate i potpišete elektronički.",
+      "Vaš je elektronički potpis jednako obvezujući kao vlastoručni potpis.",
+      "Kopiju potpisanog dokumenta možete preuzeti kad ga svi potpišu.",
+      "Od pošiljatelja u bilo kojem trenutku možete zatražiti papirnatu kopiju.",
+      "Ne morate se složiti. Umjesto toga možete odbiti potpisivanje."
+    ],
+    "agree": "Slažem se",
+    "agreeing": "Spremanje",
+    "decline": "Odbij potpisivanje",
+    "review": "Pregledaj dokument"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Napredni elektronički potpis",
+      "qes": "Kvalificirani elektronički potpis"
+    },
+    "levelBody": {
+      "aes": "Za ovaj je dokument potreban napredni elektronički potpis. Povezan je isključivo s vama i pokazuje ako se dokument naknadno promijeni.",
+      "qes": "Za ovaj je dokument potreban kvalificirani elektronički potpis. U EU-u ima isti pravni učinak kao vlastoručni potpis."
+    },
+    "confirmWith": "Svoj ćete identitet potvrditi putem pružatelja {provider}. Pripremite putovnicu ili osobnu iskaznicu: možda ćete je morati skenirati telefonom.",
+    "confirmWithoutProvider": "Svoj ćete identitet potvrditi putem pružatelja usluga povjerenja. Pripremite putovnicu ili osobnu iskaznicu: možda ćete je morati skenirati telefonom.",
+    "finish": "Nastavi na {provider}",
+    "finishNoProvider": "Nastavi na provjeru identiteta",
+    "finishing": "Otvaranje",
+    "unavailable": "Potpisivanje certifikatom trenutačno nije dostupno. Pokušajte ponovno kasnije ili se obratite pošiljatelju.",
+    "returnedFailed": "Potpisivanje putem pružatelja {provider} nije uspjelo. Možete pokušati ponovno ili odbiti potpisivanje.",
+    "returnedFailedNoProvider": "Potpisivanje nije uspjelo. Možete pokušati ponovno ili odbiti potpisivanje.",
+    "returnedCancelled": "Prekinuli ste prije potpisivanja. Možete pokušati ponovno ili odbiti potpisivanje.",
+    "signedWith": {
+      "aes": "Potpisano naprednim elektroničkim potpisom",
+      "qes": "Potpisano kvalificiranim elektroničkim potpisom"
+    },
+    "evidence": "Preuzmi izvješće o dokazima"
+  },
+  "sign": {
+    "from": "Od {sender}",
+    "page": "Stranica {page} od {total}",
+    "pdfLoading": "Učitavanje dokumenta",
+    "pdfFailed": "Nismo mogli prikazati ovaj dokument.",
+    "pdfRetry": "Pokušaj ponovno",
+    "fieldsLeft": {
+      "one": "Još {count} obavezno polje",
+      "few": "Još {count} obavezna polja",
+      "other": "Još {count} obaveznih polja"
+    },
+    "allDone": "Sva su obavezna polja ispunjena",
+    "next": "Sljedeće polje",
+    "start": "Započni",
+    "finish": "Završi",
+    "finishing": "Dovršavanje",
+    "menu": "Više opcija",
+    "decline": "Odbij potpisivanje",
+    "finishFailed": "Nismo mogli dovršiti potpisivanje. Provjerite polja i pokušajte ponovno.",
+    "finishPending": "Vaš je potpis spremljen, ali zahtjev još nismo mogli dovršiti. Za trenutak ponovno odaberite Završi.",
+    "sessionExpired": "Vaša je sesija istekla. Ako se to nastavi događati, ponovno otvorite poveznicu.",
+    "signHere": "Potpišite ovdje",
+    "initialHere": "Početno",
+    "signatureField": "Polje za potpis",
+    "initialsField": "Polje za inicijale",
+    "changeSignature": "Promijeni potpis",
+    "changeInitials": "Promijeni inicijale",
+    "textField": "Tekstno polje",
+    "checkboxField": "Potvrdni okvir",
+    "autoField": "Automatski ispunjeno",
+    "required": "obavezno"
+  },
+  "adopt": {
+    "signatureTitle": "Postavite svoj potpis",
+    "initialsTitle": "Postavite svoje inicijale",
+    "description": "To se koristi za svako polje ove vrste u dokumentu.",
+    "tabDraw": "Nacrtaj",
+    "tabType": "Vrsta",
+    "tabUpload": "Učitaj",
+    "drawLabel": "Crtajte ovdje prstom ili mišem",
+    "drawArea": "Područje za crtanje",
+    "clear": "Očisti",
+    "typeLabel": "Vaše ime",
+    "typeLabelInitials": "Vaši inicijali",
+    "typePreview": "Pregled",
+    "uploadChoose": "Odaberite sliku",
+    "uploadReplace": "Odaberi drugu sliku",
+    "uploadHint": "Upotrijebite fotografiju ili sken svojeg potpisa na bijelom papiru. PNG ili JPG.",
+    "uploadInvalid": "Ta datoteka nije slika koju možemo pročitati.",
+    "uploadTooBig": "Ta je slika prevelika. Odaberite sliku manju od 8 MB.",
+    "empty": "Najprije dodajte svoj potpis.",
+    "emptyInitials": "Najprije dodajte svoje inicijale.",
+    "tooLarge": "Taj je potpis previše detaljan. Očistite ga i pokušajte s jednostavnijim.",
+    "confirm": "Postavi i upotrijebi",
+    "cancel": "Odustani",
+    "close": "Zatvori"
+  },
+  "decline": {
+    "title": "Odbij potpisivanje",
+    "body": "Pošiljatelj će biti obaviješten da ste odbili potpisati i zašto. Ovo se ne može poništiti.",
+    "reasonLabel": "Razlog",
+    "reasonPlaceholder": "Recite pošiljatelju zašto ne potpisujete",
+    "reasonRequired": "Unesite razlog.",
+    "submit": "Odbij",
+    "submitting": "Odbijanje",
+    "cancel": "Natrag",
+    "failed": "Nismo mogli poslati vaš odgovor. Pokušajte ponovno."
+  },
+  "result": {
+    "signedTitle": "Potpisali ste",
+    "signedBody": "Hvala vam. Potpisani dokument poslat ćemo vam e-poštom kad ga svi potpišu.",
+    "notYetTitle": "Još niste na redu",
+    "notYetBody": "Drugi moraju potpisati prije vas. Poslat ćemo vam e-poruku kad dođete na red.",
+    "completedTitle": "Svi su potpisali",
+    "completedBody": "Dokument je dovršen. Preuzmite svoju potpisanu kopiju u nastavku.",
+    "download": "Preuzmi potpisani PDF",
+    "sentBy": "Pošiljatelj: {sender}"
+  }
+}

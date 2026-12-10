@@ -41,6 +41,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { applyCatalog, hashText, parseCatalog, pluralCategoriesFor } from '../packages/core/i18n/src/translation-memory';
 import { localeConfig } from '../packages/core/i18n/src/locales/index';
+import { checkEmailFormat, emailFormatData, zoneTable, type ZoneTable } from './email-intl-format';
 import { byCodeUnit, extractMessages } from './rust-i18n-extract';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -371,6 +372,7 @@ async function exportMemory(
   locale: string,
   msgids: string[],
   files: Map<string, string>,
+  zones: ZoneTable,
 ): Promise<{ strings: number; errors: number }> {
   const memory = await readMemory(locale);
   const intl = await intlTagOf(locale);
@@ -392,7 +394,7 @@ async function exportMemory(
     }
   }
   const names = NAMES_FROM_MEMORY.has(locale) ? (text: string) => memory.get(hashText(text)) : undefined;
-  Object.assign(strings, formatData(intl, names));
+  Object.assign(strings, formatData(intl, names), emailFormatData(intl, zones));
   const sortedStrings = sortedEntries(strings);
   files.set(`strings.${locale}.json`, json(sortedStrings));
 
@@ -403,6 +405,22 @@ async function exportMemory(
   }
   files.set(`errors.${locale}.json`, json(sortedEntries(errors)));
   return { strings: Object.keys(sortedStrings).length, errors: Object.keys(errors).length };
+}
+
+/**
+ * Each language's `email-format.*` against `Intl`, which the TypeScript emails
+ * use: what Rust writes from the exported strings (English under each language)
+ * must be what `Intl` writes. Latin has no `Intl` data to compare with.
+ */
+function checkEmailFormats(locales: readonly string[], files: Map<string, string>, zones: ZoneTable): string[] {
+  const read = (locale: string): Strings => JSON.parse(files.get(`strings.${locale}.json`) ?? '{}') as Strings;
+  const english = read(DEFAULT);
+  return locales
+    .filter((locale) => !NAMES_FROM_MEMORY.has(locale))
+    .flatMap((locale) => {
+      const intl = (localeConfig as Record<string, { intlLocale: string }>)[locale]!.intlLocale;
+      return checkEmailFormat(locale, intl, { ...english, ...read(locale) }, zones);
+    });
 }
 
 /** Writes the files, or with `check` reports each one that differs; either way reports a file nothing exports any more. */
@@ -448,7 +466,11 @@ async function main(): Promise<void> {
   }
 
   const errors = await exportErrors(locales, files, problems, process.argv.includes('--list-dynamic'));
-  for (const locale of memories) await exportMemory(locale, errors.msgids, files);
+  // The short zone names system emails write (`timeZoneName: 'short'`), per language: `rust/crates/emails`.
+  const zones = zoneTable(all.map((locale) => (localeConfig as Record<string, { intlLocale: string }>)[locale]!.intlLocale));
+  files.set('zone-names.json', json(zones));
+  for (const locale of memories) await exportMemory(locale, errors.msgids, files, zones);
+  problems.push(...checkEmailFormats(all, files, zones));
   // Every email locale module must be in the email registry: `pnpm rust:emails`
   // checks that, as it owns the registry.
   problems.push(...syncFiles(files, check));

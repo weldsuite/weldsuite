@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Prezentare"
+  },
+  "join": {
+    "title": "Alăturați-vă unei prezentări",
+    "body": "Introduceți codul pe care îl vedeți pe ecranul prezentatorului.",
+    "codeLabel": "Cod",
+    "submit": "Alăturați-vă",
+    "submitting": "Se alătură…",
+    "invalidCode": "Codul nu este valid. Verificați codul de pe ecran.",
+    "notFound": "Nicio prezentare nu rulează pentru acest cod. Verificați codul sau întrebați prezentatorul.",
+    "failed": "Nu v-ați putut alătura prezentării. Încercați din nou.",
+    "tooManyAttempts": "Prea multe încercări. Așteptați puțin și încercați din nou."
+  },
+  "notFound": {
+    "title": "Pagina nu a fost găsită",
+    "body": "Acest link nu duce la o prezentare. Verificați adresa sau întrebați persoana care vi l-a trimis."
+  },
+  "error": {
+    "title": "A apărut o eroare",
+    "body": "Pagina nu a putut fi încărcată. Încercați din nou peste puțin timp.",
+    "retry": "Încercați din nou"
+  },
+  "live": {
+    "loading": "Se încarcă prezentarea…",
+    "loadFailed": "Prezentarea nu a putut fi încărcată.",
+    "retry": "Încercați din nou",
+    "connecting": "Se conectează…",
+    "reconnecting": "Conexiune pierdută. Se încearcă reconectarea…",
+    "ended": {
+      "title": "Această prezentare s-a încheiat",
+      "body": "Vă mulțumim că ați urmărit.",
+      "joinAnother": "Alăturați-vă altei prezentări"
+    },
+    "waiting": "Se așteaptă ca prezentatorul să înceapă.",
+    "slideLabel": "Diapozitivul {number} din {total}",
+    "slideChanged": "Diapozitivul {number} din {total}: {title}",
+    "untitledSlide": "Diapozitiv fără titlu",
+    "textHeading": "Textul acestui diapozitiv",
+    "followingHint": "Îl urmăriți pe prezentator."
+  },
+  "poll": {
+    "heading": "Sondaj",
+    "waiting": "Prezentatorul nu a deschis încă acest sondaj.",
+    "closed": "Acest sondaj este închis.",
+    "opened": "Un sondaj este deschis: {question}",
+    "closedAnnouncement": "Sondajul este închis.",
+    "resultsAnnouncement": "Rezultatele sunt afișate.",
+    "singleHint": "Alegeți o singură opțiune.",
+    "multipleHint": "Alegeți cel mult {max} opțiuni.",
+    "multipleHintAny": "Alegeți una sau mai multe opțiuni.",
+    "maxReached": "Puteți alege cel mult {max} opțiuni.",
+    "ratingHint": "Alegeți un scor.",
+    "ratingScale": "Scor de la {min} la {max}",
+    "rankingHint": "Ordonați opțiunile, cea mai bună prima. Trageți o opțiune, folosiți butoanele ei sau apăsați Alt cu tastele săgeată.",
+    "nameLabel": "Numele dumneavoastră (opțional)",
+    "nameHint": "Fără nume, răspunsul dumneavoastră este anonim.",
+    "submit": "Trimiteți răspunsul",
+    "update": "Schimbați răspunsul",
+    "sending": "Se trimite…",
+    "sent": "Răspunsul dumneavoastră a fost trimis. Îl puteți schimba cât timp sondajul este deschis.",
+    "updated": "Răspunsul dumneavoastră a fost schimbat.",
+    "chooseFirst": "Alegeți mai întâi un răspuns.",
+    "error": "Răspunsul dumneavoastră nu a putut fi trimis. Încercați din nou.",
+    "notOpen": "Acest sondaj nu mai este deschis.",
+    "rateLimited": "Prea multe răspunsuri. Așteptați puțin și încercați din nou.",
+    "moveUp": "Mutați {option} în sus",
+    "moveDown": "Mutați {option} în jos",
+    "dragHandle": "Trageți {option} pentru a reordona",
+    "moved": "{option} este acum numărul {position} din {total}",
+    "results": "Rezultate",
+    "responses": "{count} răspunsuri",
+    "oneResponse": "1 răspuns",
+    "average": "Scor mediu: {value}",
+    "points": "{count} puncte",
+    "votes": "{count} voturi",
+    "noResultsYet": "Niciun răspuns încă."
+  },
+  "published": {
+    "passwordTitle": "Această prezentare este protejată",
+    "passwordBody": "Introduceți parola primită pentru a deschide {title}.",
+    "passwordLabel": "Parolă",
+    "unlock": "Deschideți prezentarea",
+    "unlocking": "Se deschide…",
+    "wrongPassword": "Parola nu este corectă.",
+    "unlockFailed": "Parola nu a putut fi verificată. Încercați din nou.",
+    "notFound": {
+      "title": "Prezentarea nu a fost găsită",
+      "body": "Acest link nu mai duce la o prezentare. Este posibil să fi expirat sau să fi fost retras."
+    },
+    "loading": "Se încarcă prezentarea…",
+    "loadFailed": "Prezentarea nu a putut fi încărcată.",
+    "retry": "Încercați din nou",
+    "sessionExpired": "Verificarea parolei a expirat. Introduceți din nou parola.",
+    "controls": "Comenzi prezentare",
+    "previous": "Diapozitivul anterior",
+    "next": "Diapozitivul următor",
+    "play": "Redare automată",
+    "pause": "Pauză",
+    "slideOf": "Diapozitivul {number} din {total}",
+    "slidePicker": "Mergeți la diapozitiv",
+    "slideChanged": "Diapozitivul {number} din {total}: {title}",
+    "untitledSlide": "Diapozitiv fără titlu",
+    "keyboardHint": "Folosiți tastele săgeată pentru a naviga între diapozitive.",
+    "emptyDeck": "Această prezentare nu are diapozitive."
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Féach ar do shonrasc, íoslódáil agus íoc é, nó glac le do luachan.",
+  "home": {
+    "title": "Sonraisc agus luachana",
+    "body": "Oscail an nasc sa ríomhphost a fuair tú chun féachaint ar do shonrasc nó do luachan, é a íoslódáil agus é a íoc nó glacadh leis ar líne."
+  },
+  "invalid": {
+    "title": "Níl an nasc seo bailí a thuilleadh",
+    "body": "Níl an nasc seo bailí a thuilleadh. Iarr ceann nua ar an seoltóir."
+  },
+  "error": {
+    "title": "Chuaigh rud éigin ar strae",
+    "body": "Níorbh fhéidir an leathanach seo a lódáil. Seiceáil do cheangal agus bain triail eile as.",
+    "retry": "Bain triail eile as"
+  },
+  "kind": {
+    "invoice": "Sonrasc",
+    "quote": "Luachan"
+  },
+  "from": "Ó",
+  "billTo": "Billeáil chuig",
+  "quoteFor": "Ullmhaithe do",
+  "issueDate": "Dáta eisiúna",
+  "dueDate": "Dáta dlite",
+  "validUntil": "Bailí go dtí",
+  "lines": {
+    "caption": "Línte",
+    "description": "Cur síos",
+    "quantity": "Cain.",
+    "unitPrice": "Praghas an aonaid",
+    "vat": "CBL",
+    "total": "Iomlán"
+  },
+  "totals": {
+    "subtotal": "Fo-iomlán",
+    "vatAt": "CBL {rate}%",
+    "total": "Iomlán",
+    "paid": "Íoctha",
+    "balanceDue": "Iarmhéid dlite"
+  },
+  "notes": "Nótaí",
+  "paymentTerms": "Téarmaí íocaíochta",
+  "details": {
+    "title": "Íoc trí aistriú bainc",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Tagairt",
+    "vatNumber": "Uimhir CBL",
+    "registrationNumber": "Seomra Tráchtála",
+    "email": "Ríomhphost",
+    "phone": "Guthán"
+  },
+  "status": {
+    "paid": {
+      "title": "Íoctha",
+      "body": "Tá an sonrasc seo íoctha. Go raibh maith agat."
+    },
+    "partiallyPaid": {
+      "title": "Íoctha go páirteach",
+      "body": "Tá iarmhéid {balance} fós le híoc."
+    },
+    "overdue": {
+      "title": "Thar téarma",
+      "body": "Bhí an sonrasc seo dlite ar {date}. Íoc é chomh luath agus is féidir leat, le do thoil."
+    },
+    "cancelled": {
+      "title": "Curtha ar ceal",
+      "body": "Cuireadh an doiciméad seo ar ceal. Níl aon rud le híoc."
+    },
+    "pending": {
+      "title": "Íocaíocht ar feitheamh",
+      "body": "Tá d'íocaíocht á próiseáil. D'fhéadfadh sé seo nóiméad a thógáil."
+    },
+    "accepted": {
+      "title": "Glactha",
+      "body": "Glacadh leis an luachan seo."
+    },
+    "declined": {
+      "title": "Diúltaithe",
+      "body": "Diúltaíodh don luachan seo."
+    },
+    "expired": {
+      "title": "Imithe in éag",
+      "body": "Bhí an luachan seo bailí go dtí {date} agus ní féidir glacadh leis a thuilleadh.",
+      "bodyWithoutDate": "Tá an luachan seo imithe in éag agus ní féidir glacadh leis a thuilleadh."
+    }
+  },
+  "actions": {
+    "downloadPdf": "Íoslódáil PDF",
+    "payNow": "Íoc anois {amount}",
+    "paying": "Leathanach na híocaíochta á oscailt",
+    "printPage": "Priontáil"
+  },
+  "pay": {
+    "methods": "Íoc ar líne le iDEAL, Bancontact, cárta nó modh eile.",
+    "conflict": "Níl aon rud fágtha le híoc ar an doiciméad seo. Athlódáil an leathanach chun an staid is déanaí a fheiceáil.",
+    "unavailable": "Níl íocaíocht ar líne ar fáil faoi láthair. Is féidir leat íoc trí aistriú bainc leis na sonraí thíos.",
+    "rateLimited": "An iomarca iarrachtaí. Fan nóiméad agus bain triail eile as.",
+    "notFound": "Níl an nasc seo bailí a thuilleadh. Iarr ceann nua ar an seoltóir.",
+    "generic": "Níorbh fhéidir linn an íocaíocht a thosú. Bain triail eile as."
+  },
+  "accept": {
+    "title": "Glac leis an luachan seo",
+    "intro": "Cuir isteach d'ainm agus do sheoladh ríomhphoist chun glacadh leis an luachan seo.",
+    "name": "Ainm iomlán",
+    "email": "Seoladh ríomhphoist",
+    "emailHint": "Formáid: you@example.com",
+    "agree": "Glacaim leis an luachan seo agus lena théarmaí",
+    "submit": "Glac leis an luachan",
+    "submitting": "Ag glacadh leis",
+    "nameRequired": "Cuir isteach d'ainm iomlán.",
+    "emailInvalid": "Cuir isteach seoladh ríomhphoist san fhormáid you@example.com.",
+    "agreeRequired": "Cuir tic sa bhosca chun glacadh leis an luachan.",
+    "errorPrefix": "Earráid",
+    "conflict": "Ní féidir glacadh leis an luachan seo a thuilleadh. Athlódáil an leathanach chun an staid is déanaí a fheiceáil.",
+    "rateLimited": "An iomarca iarrachtaí. Fan nóiméad agus bain triail eile as.",
+    "notFound": "Níl an nasc seo bailí a thuilleadh. Iarr ceann nua ar an seoltóir.",
+    "generic": "Níorbh fhéidir linn d'fhreagra a shábháil. Bain triail eile as.",
+    "doneTitle": "Glacadh leis an luachan",
+    "doneBody": "Ghlac {name} leis ar {when}.",
+    "thanks": "Go raibh maith agat. Cuireadh an seoltóir ar an eolas."
+  },
+  "return": {
+    "title": "Íocaíocht",
+    "received": {
+      "title": "Íocaíocht faighte",
+      "body": "Go raibh maith agat. Fuarthas d'íocaíocht."
+    },
+    "pending": {
+      "title": "Íocaíocht ar feitheamh",
+      "body": "Níor deimhníodh d'íocaíocht fós. D'fhéadfadh sé seo nóiméad a thógáil: seiceáil arís i gceann nóiméid."
+    },
+    "notCompleted": {
+      "title": "Níor críochnaíodh an íocaíocht",
+      "body": "Níor críochnaíodh an íocaíocht, agus níor gearradh aon rud. Is féidir leat triail eile a bhaint as."
+    },
+    "tryAgain": "Bain triail eile as",
+    "refresh": "Seiceáil arís",
+    "back": "Ar ais chuig an doiciméad"
+  }
+}

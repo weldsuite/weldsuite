@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "defaultTitle": "Formulaire",
+    "landingTitle": "WeldForms",
+    "landingDescription": "Formulairen an Ëmfroe mat WeldForms."
+  },
+  "landing": {
+    "title": "WeldForms",
+    "body": "Maacht de Link vun engem Formulaire op, fir ze äntwerten."
+  },
+  "notFound": {
+    "title": "Formulaire net fonnt",
+    "body": "Dëse Link féiert net zu engem Formulaire. Kontrolléiert d’Adress, oder frot d’Persoun, déi en Iech geschéckt huet."
+  },
+  "states": {
+    "closed": {
+      "title": "Dëse Formulaire ass zou",
+      "body": "Hie hëlt de Moment keng Äntwerten un."
+    },
+    "not_open_yet": {
+      "title": "Dëse Formulaire ass nach net op",
+      "body": "Hie fänkt méi spéit un, Äntwerten unzehuelen. Probéiert et dann nach eng Kéier."
+    },
+    "past_close_date": {
+      "title": "Dëse Formulaire ass zougaangen",
+      "body": "D’Zouedatum ass eriwwer, dofir hëlt hie keng Äntwerten méi un."
+    },
+    "limit_reached": {
+      "title": "Dëse Formulaire ass voll",
+      "body": "Hien huet déi maximal Unzuel un Äntwerte erreecht."
+    },
+    "over_quota": {
+      "title": "Dëse Formulaire kann de Moment keng Äntwerte kréien",
+      "body": "Kontaktéiert w.e.g. d’Persoun, déi Iech de Link geschéckt huet."
+    },
+    "suspended": {
+      "title": "Dëse Formulaire ass net verfügbar",
+      "body": "Hie gouf no engem Bericht offline geholl."
+    },
+    "held": {
+      "title": "Dëse Formulaire ass nach net verfügbar",
+      "body": "Hie gëtt iwwerpréift a kënnt zréck, wann hie bestanen huet."
+    },
+    "unpublished": {
+      "title": "Dëse Formulaire ass net verfügbar",
+      "body": "Hie gouf nach net publizéiert."
+    }
+  },
+  "members": {
+    "title": "Nëmme Memberen vum Aarbechtsraum kënnen äntwerten",
+    "body": "Loggt Iech bei WeldSuite an, fir dëse Formulaire opzemaachen.",
+    "button": "An WeldSuite opmaachen"
+  },
+  "completed": {
+    "title": "Dir hutt schonn geäntwert",
+    "body": "Dëse Formulaire hëlt eng Äntwert pro Persoun un. Merci fir Är."
+  },
+  "invitation": {
+    "revokedTitle": "Dës Aluedung ass net méi gülteg",
+    "revokedBody": "D’Persoun, déi se geschéckt huet, huet se zréckgezunn. Frot se no engem neie Link.",
+    "invalidTitle": "Dëse Link vun der Aluedung funktionéiert net",
+    "invalidBody": "Kontrolléiert, ob Dir de ganze Link kopéiert hutt, oder frot d’Persoun, déi en Iech geschéckt huet."
+  },
+  "loading": "De Formulaire gëtt opgemaach",
+  "error": {
+    "title": "Et ass eppes schifgaang",
+    "body": "De Formulaire konnt net opgemaach ginn. Kontrolléiert Är Verbindung a probéiert et nach eng Kéier.",
+    "retry": "Nach eng Kéier probéieren"
+  },
+  "submit": {
+    "rejected": "Är Äntwerte goufen net ugeholl. Waart e puer Sekonnen a schéckt se nach eng Kéier.",
+    "rateLimited": "Et ginn de Moment ze vill Äntwerte geschéckt. Waart eng Minutt a probéiert et nach eng Kéier.",
+    "alreadySubmitted": "Dës Äntwerte goufen scho geschéckt.",
+    "failed": "Är Äntwerte konnten net geschéckt ginn. Probéiert et w.e.g. nach eng Kéier."
+  },
+  "verify": {
+    "emailTitle": "Är E-Mail-Adress verifizéieren",
+    "emailBody": "Dëse Formulaire freet no enger verifizéierter E-Mail-Adress. Mir schécken Iech e 6-stellege Code.",
+    "emailLabel": "E-Mail-Adress",
+    "emailPlaceholder": "name@example.com",
+    "sendCode": "Code schécken",
+    "sending": "Gëtt geschéckt",
+    "codeTitle": "Gitt Äre Code an",
+    "codeBody": "Mir hunn e 6-stellege Code un {email} geschéckt. Hie gëllt 10 Minutten.",
+    "codeLabel": "6-stellege Code",
+    "verify": "Weider",
+    "verifying": "Girokonto",
+    "wrongCode": "Dee Code ass net richteg. Nach {attemptsLeft} Versich.",
+    "locked": "Ze vill falsch Coden. Probéiert et an 15 Minutten nach eng Kéier.",
+    "rateLimited": "Ze vill Ufroen. Waart e Moment a probéiert et nach eng Kéier.",
+    "resend": "Nei Code schécken",
+    "changeEmail": "Eng aner Adress notzen",
+    "sent": "En neie Code ass ennerwee.",
+    "botFailed": "D’Kontroll, ob Dir e Mënsch sidd, ass feelgeschloen. Luet d’Säit nei a probéiert et nach eng Kéier.",
+    "generic": "Dat huet net geklappt. Probéiert et w.e.g. nach eng Kéier."
+  },
+  "botCheck": {
+    "checking": "Et gëtt kontrolléiert, ob Dir e Mënsch sidd",
+    "unavailable": "D’Kontroll, ob Dir e Mënsch sidd, konnt net gelueden ginn. Deaktivéiert Inhaltsblockeren fir dës Säit a luet nei."
+  },
+  "footer": {
+    "badge": "Gemaach mat WeldForms",
+    "passwords": "Schéckt ni Passwierder iwwer WeldForms.",
+    "report": "Mëssbrauch mellen"
+  },
+  "report": {
+    "title": "Dëse Formulaire mellen",
+    "body": "Sot eis, wat domat net stëmmt. Eis Equipe iwwerpréift all Meldung.",
+    "reasonLabel": "Wat stëmmt net?",
+    "reasons": {
+      "phishing": "Hie freet no Passwierder oder probéiert, Informatiounen ze klauen",
+      "spam": "Et ass Spam",
+      "illegal": "Et ass illegal oder schiedlech",
+      "other": "Eppes anescht"
+    },
+    "detailsLabel": "Detailer (optional)",
+    "detailsPlaceholder": "Wat hutt Dir gesinn?",
+    "emailLabel": "Är E-Mail (optional)",
+    "emailPlaceholder": "Fir Iech nozefroen",
+    "cancel": "Ofbriechen",
+    "submit": "Meldung schécken",
+    "submitting": "Gëtt geschéckt",
+    "thanksTitle": "Merci",
+    "thanksBody": "Mir hunn Är Meldung kritt.",
+    "failed": "D’Meldung konnt net geschéckt ginn. Probéiert et w.e.g. nach eng Kéier.",
+    "close": "Zoumaachen"
+  },
+  "renderer": {
+    "next": "Weider",
+    "ok": "OK",
+    "submit": "Ofschécken",
+    "back": "Zréck",
+    "start": "Start",
+    "shiftEnterHint": "Shift + Enter fir en Zeilenëmbroch",
+    "typeAnswer": "Schreift Är Äntwert hei...",
+    "other": "Aner",
+    "otherPlaceholder": "Tippt Är Äntwert",
+    "chooseUpTo": "Wielt bis zu {max}",
+    "chooseAtLeast": "Wielt mindestens {min}",
+    "chooseBetween": "Wielt {min} bis {max}",
+    "chooseAny": "Wielt, souvill Dir wëllt",
+    "yes": "Jo",
+    "no": "Nee",
+    "accept": "Ech akzeptéieren",
+    "decline": "Ech akzeptéieren net",
+    "select": "Eng Optioun auswielen",
+    "search": "Sichen",
+    "noResults": "Keng Resultater",
+    "dropFiles": "Dateien heihi zéien",
+    "browse": "Eng Datei wielen",
+    "removeFile": "{name} ewechhuelen",
+    "uploading": "Gëtt eropgelueden",
+    "uploadFailed": "Upload feelgeschloen. Probéiert et nach eng Kéier.",
+    "fileTooLarge": "Dës Datei ass méi grouss wéi {max} MB.",
+    "fileTypeNotAllowed": "Dës Zort Datei ass net erlaabt.",
+    "signatureHint": "Ennerschreift am Feld",
+    "signatureClear": "Zrécksetzen",
+    "signatureSaving": "Är Ennerschrëft gëtt gespäichert",
+    "signatureSaved": "Ennerschrëft gespäichert",
+    "rankingHint": "Zitt d’Optiounen, oder benotzt d’Pfeiler, fir se an eng Reiefolleg ze bréngen",
+    "rankingKeep": "Dës Reiefolleg behalen",
+    "moveUp": "{item} no uewen réckelen",
+    "moveDown": "{item} no ënnen réckelen",
+    "ratingOption": "{value} vu(n) {max}",
+    "progressLabel": "Fortschrëtt",
+    "progressPercent": "{percent}% ofgeschloss",
+    "progressProportion": "{current} vun {total}",
+    "pageOf": "Säit {current} vun {total}",
+    "day": "Dag",
+    "month": "Mount",
+    "year": "Joer",
+    "firstName": "Virnumm",
+    "lastName": "Familljennumm",
+    "email": "E-Mail",
+    "phone": "Telefon",
+    "company": "Firma",
+    "line1": "Adress",
+    "line2": "Adresszeil 2",
+    "city": "Stad",
+    "state": "Staat oder Provënz",
+    "postalCode": "Postleitzuel",
+    "country": "Land",
+    "required": "erfuerderlech",
+    "optional": "optional",
+    "submitting": "Gëtt geschéckt",
+    "submitFailed": "Är Äntwerte konnten net geschéckt ginn. Kontrolléiert Är Verbindung a probéiert et nach eng Kéier.",
+    "fixErrors": "E puer Äntwerte brauchen Är Opmierksamkeet.",
+    "yourScore": "Äre Score: {score}",
+    "quizHeading": "Är Äntwerten",
+    "quizCorrect": "Richteg",
+    "quizIncorrect": "Falsch",
+    "yourAnswer": "Är Äntwert",
+    "correctAnswer": "Richteg Äntwert",
+    "noAnswer": "Keng Äntwert",
+    "redirecting": "Dir gitt weidergeleet...",
+    "previewRedirect": "D’Participante ginn op {url} geschéckt",
+    "video": "Video",
+    "errors": {
+      "required": "Dës Fro brauch eng Äntwert",
+      "invalid": "Dës Äntwert ass net gülteg",
+      "invalid_email": "Gitt eng gülteg E-Mail-Adress an",
+      "invalid_url": "Gitt eng gülteg Webadress an",
+      "invalid_phone": "Gitt eng gülteg Telefonsnummer an",
+      "invalid_date": "Gitt e gültegt Datum an",
+      "date_too_early": "D’Datum däerf net virum {min} sinn",
+      "date_too_late": "D’Datum däerf net nom {max} sinn",
+      "too_long": "Héchstens {max} Zeechen notzen",
+      "too_small": "D’Zuel muss mindestens {min} sinn",
+      "too_large": "D’Zuel däerf héchstens {max} sinn",
+      "not_integer": "Benotzt eng ganz Zuel",
+      "too_many_decimals": "Benotzt héchstens {decimals} Dezimalstellen",
+      "invalid_choice": "Wielt eng vun den Optiounen",
+      "too_few_choices": "Wielt mindestens {min}",
+      "too_many_choices": "Wielt héchstens {max}",
+      "must_accept": "Dir musst akzeptéieren, fir weiderzemaachen",
+      "too_many_files": "Dir kënnt héchstens {max} Dateie derbäisetzen"
+    }
+  }
+}
