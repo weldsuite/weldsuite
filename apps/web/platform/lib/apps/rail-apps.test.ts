@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { InstalledApp } from '@/lib/api/apps';
-import { WELDAGENT_RAIL_CODE, railAppHref, withAgentRailApp } from './rail-apps';
+import { WELDAGENT_RAIL_CODE, orderRailApps, railAppHref, rememberRailAppCodes, withAgentRailApp } from './rail-apps';
 
 function installed(appCode: string, displayOrder: number): InstalledApp {
   return {
@@ -49,5 +49,63 @@ describe('withAgentRailApp', () => {
   it('never adds WeldAgent twice', () => {
     const withAgent = [...apps, installed(WELDAGENT_RAIL_CODE, 2)];
     expect(withAgentRailApp(withAgent, { offered: true, name: 'AI Agents' })).toBe(withAgent);
+  });
+});
+
+describe('rememberRailAppCodes', () => {
+  const crm = installed('weldcrm', 0);
+  const mail = installed('weldmail', 1);
+  const chat = installed('weldchat', 2);
+
+  it('puts a new WeldAgent after the installed apps', () => {
+    expect(rememberRailAppCodes([], [crm, mail], true)).toEqual(['weldcrm', 'weldmail', WELDAGENT_RAIL_CODE]);
+    // A saved order from before WeldAgent was in the rail.
+    expect(rememberRailAppCodes(['weldmail', 'weldcrm'], [crm, mail], true)).toEqual([
+      'weldmail',
+      'weldcrm',
+      WELDAGENT_RAIL_CODE,
+    ]);
+  });
+
+  it('keeps WeldAgent above apps installed after it', () => {
+    const known = rememberRailAppCodes([], [crm, mail], true);
+    expect(rememberRailAppCodes(known, [crm, mail, chat], true)).toEqual([
+      'weldcrm',
+      'weldmail',
+      WELDAGENT_RAIL_CODE,
+      'weldchat',
+    ]);
+  });
+
+  it('keeps WeldAgent where the user dragged it', () => {
+    expect(rememberRailAppCodes([WELDAGENT_RAIL_CODE, 'weldcrm', 'weldmail'], [crm, mail, chat], true)).toEqual([
+      WELDAGENT_RAIL_CODE,
+      'weldcrm',
+      'weldmail',
+      'weldchat',
+    ]);
+  });
+
+  it('leaves WeldAgent out when the edition has no agent module', () => {
+    expect(rememberRailAppCodes([], [crm, mail], false)).toEqual(['weldcrm', 'weldmail']);
+  });
+});
+
+describe('orderRailApps', () => {
+  const agent = { offered: true, name: 'AI Agents' };
+  const rail = [installed('weldcrm', 0), installed('weldmail', 1), installed('weldchat', 2)];
+  const order = (saved: string[] | null) => orderRailApps(rail, saved, agent).map((a) => a.appCode);
+
+  it('shows the saved order, WeldAgent included, with apps installed since below it', () => {
+    expect(order(['weldcrm', WELDAGENT_RAIL_CODE, 'weldmail'])).toEqual([
+      'weldcrm',
+      WELDAGENT_RAIL_CODE,
+      'weldmail',
+      'weldchat',
+    ]);
+  });
+
+  it('shows the server order and then WeldAgent when the user never reordered', () => {
+    expect(order(null)).toEqual(['weldcrm', 'weldmail', 'weldchat', WELDAGENT_RAIL_CODE]);
   });
 });

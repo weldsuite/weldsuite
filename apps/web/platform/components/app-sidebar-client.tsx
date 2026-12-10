@@ -30,13 +30,14 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { getAppLogo, getAppLucideIcon, getAppSidebarIconClass } from '@/lib/apps/app-registry';
-import { applyVisibleOrder, rememberAppCodes, sortByAppOrder } from '@/lib/apps/app-rail-order';
+import { applyVisibleOrder, sortByAppOrder } from '@/lib/apps/app-rail-order';
 import { CalendarLogoIcon } from '@/components/calendar-logo-icon';
 import { useWorkspaceHref } from '@/lib/workspace-url-rewrite';
 import { LucideDynamicIcon } from '@weldsuite/ui/components/lucide-dynamic-icon';
 import { isModuleOffered } from '@/lib/edition';
-import { railAppHref, withAgentRailApp } from '@/lib/apps/rail-apps';
+import { WELDAGENT_RAIL_CODE, railAppHref, rememberRailAppCodes, withAgentRailApp } from '@/lib/apps/rail-apps';
 import { useScrollEdgeFade } from '@/hooks/use-scroll-edge-fade';
+import { usePreviewInstalledAppsOverride } from '@/contexts/preview-installed-apps-context';
 
 // Stable `app-nav-<appCode>` testid for each app's rail icon, keyed by the
 // real branded app code (e.g. welddesk, weldcrm) — NOT legacy aliases. The
@@ -161,9 +162,11 @@ function SortableAppItem({ app, href, icon, isActive, onClick, onHover, onHoverE
 
 interface AppSidebarClientProps {
   installedApps: InstalledApp[];
+  /** The installed apps have loaded (not the empty list shown while they load). */
+  appsLoaded?: boolean;
 }
 
-export function AppSidebarClient({ installedApps }: Readonly<AppSidebarClientProps>) {
+export function AppSidebarClient({ installedApps, appsLoaded = false }: Readonly<AppSidebarClientProps>) {
   const pathname = usePathname();
   const router = useRouter();
   // Plain <a> tags (dnd-kit needs the node) are outside the router's rewrite.
@@ -171,8 +174,10 @@ export function AppSidebarClient({ installedApps }: Readonly<AppSidebarClientPro
   const { t } = useI18n();
   // The user's saved rail order (per workspace). Usually cached already; when
   // it arrives after the first render, the effect below applies it once.
-  const { order: savedAppOrder, setOrder: saveAppOrder } = useSidebarAppOrder();
+  const { order: savedAppOrder, setOrder: saveAppOrder, isFromServer: savedOrderFromServer } = useSidebarAppOrder();
   const savedOrderAppliedRef = useRef(savedAppOrder !== null);
+  // The help-docs preview shells show made-up apps: never save their order.
+  const isPreview = usePreviewInstalledAppsOverride() !== null;
   const { prefetch: prefetchApp, cancel: cancelPrefetch } = useAppPrefetch();
   // App Store is an install/uninstall surface — only owners/admins can manage
   // apps, so hide the rail button entirely for everyone else.
@@ -184,17 +189,18 @@ export function AppSidebarClient({ installedApps }: Readonly<AppSidebarClientPro
   const [mounted, setMounted] = useState(false);
 
   // The installed apps plus WeldAgent (edition flag: needs the agent module),
-  // which goes last until the user drags it elsewhere.
+  // which starts after the installed apps and then keeps its slot like one.
   const agentLabel = t.navigation.aiAgents;
+  const agentOffered = isModuleOffered('agent');
   const railApps = useMemo(
-    () => withAgentRailApp(installedApps, { offered: isModuleOffered('agent'), name: agentLabel }),
-    [installedApps, agentLabel],
+    () => withAgentRailApp(installedApps, { offered: agentOffered, name: agentLabel }),
+    [installedApps, agentOffered, agentLabel],
   );
 
   // Every app code the user has had in the rail, uninstalled ones included, so
   // a reinstalled app returns to its old slot rather than the bottom.
   const [initialKnownOrder] = useState(() =>
-    rememberAppCodes(savedAppOrder ?? [], railApps.map((a) => a.appCode))
+    rememberRailAppCodes(savedAppOrder ?? [], installedApps, agentOffered)
   );
   const knownOrderRef = useRef<string[]>(initialKnownOrder);
 
@@ -219,10 +225,26 @@ export function AppSidebarClient({ installedApps }: Readonly<AppSidebarClientPro
       savedOrderAppliedRef.current = true;
       base = savedAppOrder;
     }
-    const known = rememberAppCodes(base, railApps.map((a) => a.appCode));
+    const known = rememberRailAppCodes(base, installedApps, agentOffered);
     knownOrderRef.current = known;
     setOrderedApps(sortByAppOrder(railApps, known));
-  }, [railApps, savedAppOrder]);
+  }, [railApps, installedApps, agentOffered, savedAppOrder]);
+
+  // WeldAgent isn't installed, so the server keeps no slot for it: save the
+  // order the first time the rail shows it, or every app installed later
+  // would push it back to the bottom. Built from the server's copy of the
+  // order (the cached one may predate a drag on another device), once the
+  // installed apps have loaded.
+  const agentSlotSavedRef = useRef(false);
+  useEffect(() => {
+    if (agentSlotSavedRef.current || isPreview || !agentOffered || !appsLoaded || !savedOrderFromServer) return;
+    if (savedAppOrder?.includes(WELDAGENT_RAIL_CODE)) return;
+    agentSlotSavedRef.current = true;
+    const known = rememberRailAppCodes(savedAppOrder ?? [], installedApps, agentOffered);
+    knownOrderRef.current = known;
+    setOrderedApps(sortByAppOrder(railApps, known));
+    saveAppOrder(known);
+  }, [isPreview, agentOffered, appsLoaded, savedOrderFromServer, savedAppOrder, installedApps, railApps, saveAppOrder]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {

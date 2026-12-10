@@ -32,6 +32,22 @@ describe('app rail order', () => {
     expect(next).toEqual(['weldchat', 'weldcall', 'weldcrm', 'weldmail']);
   });
 
+  it('puts an app installed after the others at the bottom', () => {
+    // Below WeldAgent, which the rail placed after WeldMail.
+    expect(rememberAppCodes(['weldcrm', 'weldmail', 'weldagent'], ['weldcrm', 'weldmail', 'weldchat'])).toEqual([
+      'weldcrm',
+      'weldmail',
+      'weldagent',
+      'weldchat',
+    ]);
+    // Not next to its predecessor in the server order when the user dragged that one up.
+    expect(rememberAppCodes(['weldmail', 'weldcrm'], ['weldcrm', 'weldmail', 'weldchat'])).toEqual([
+      'weldmail',
+      'weldcrm',
+      'weldchat',
+    ]);
+  });
+
   it('leaves apps without a known position at the end in their own order', () => {
     expect(codes(sortByAppOrder(apps('b', 'x', 'a', 'y'), ['a', 'b']))).toEqual(['a', 'b', 'x', 'y']);
   });

@@ -9,14 +9,21 @@
 
 /**
  * Add codes from `visible` (in the server's order) that `known` hasn't seen
- * yet. A new code goes right after the nearest code before it in `visible`
- * that `known` already has, or first when there is none.
+ * yet. A new code that comes after every code `known` has in `visible` goes
+ * last: an app installed after the others lands at the bottom of the rail,
+ * below the ones the user dragged and below WeldAgent. Any other new code goes
+ * right after the nearest code before it in `visible` that `known` already
+ * has, or first when there is none.
  */
 export function rememberAppCodes(known: readonly string[], visible: readonly string[]): string[] {
   const out = [...known];
   for (let i = 0; i < visible.length; i++) {
     const code = visible[i];
     if (out.includes(code)) continue;
+    if (!visible.slice(i + 1).some((later) => out.includes(later))) {
+      out.push(code);
+      continue;
+    }
     let insertAt = 0;
     for (let j = i - 1; j >= 0; j--) {
       const idx = out.indexOf(visible[j]);

@@ -41,7 +41,8 @@ interface PlatformShellProps {
 }
 
 export function PlatformShell({ children, embedded }: Readonly<PlatformShellProps>) {
-  const { data: installedApps = [] } = useInstalledApps();
+  const { data: installedAppsData, isLoading: installedAppsLoading } = useInstalledApps();
+  const installedApps = React.useMemo(() => installedAppsData ?? [], [installedAppsData]);
   const { user } = useUser();
   // Your profile picture (settings), not the sign-in provider's.
   const avatar = useCurrentUserAvatar();
@@ -99,7 +100,10 @@ export function PlatformShell({ children, embedded }: Readonly<PlatformShellProp
               : 'hidden md:block fixed left-0 top-0 h-screen z-50'
           }
         >
-          <AppSidebarClient installedApps={installedApps} />
+          <AppSidebarClient
+            installedApps={installedApps}
+            appsLoaded={installedAppsData !== undefined && !installedAppsLoading}
+          />
         </div>
 
         <MainContentArea embedded={embedded}>

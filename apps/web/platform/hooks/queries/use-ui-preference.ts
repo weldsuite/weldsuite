@@ -44,13 +44,21 @@ export function useUiPreferenceMutation<K extends keyof UiPreferences>(key: K) {
  * The user's order of the apps in the far-left rail (app codes, uninstalled
  * ones included so a reinstalled app returns to its slot). `order` is `null`
  * until the preferences have loaded or when the user never reordered.
+ * `isFromServer` says `order` is the server's copy, read since this component
+ * mounted: before that it may be the copy cached in this browser, older than a
+ * drag on another device.
  */
 export function useSidebarAppOrder() {
-  const { data } = useUserPreferences();
+  const { data, isFetchedAfterMount, isFetching, isError } = useUserPreferences();
   const { mutate } = useUiPreferenceMutation('sidebarAppOrder');
   const setOrder = useCallback((codes: string[]) => mutate(codes), [mutate]);
   const saved = data?.uiPreferences?.sidebarAppOrder;
-  return { order: Array.isArray(saved) ? saved : null, setOrder, isLoaded: data !== undefined };
+  return {
+    order: Array.isArray(saved) ? saved : null,
+    setOrder,
+    isLoaded: data !== undefined,
+    isFromServer: data !== undefined && isFetchedAfterMount && !isFetching && !isError,
+  };
 }
 
 /** WeldChat sidebar: the user's drag-and-drop order per group (group key → channel ids). */
