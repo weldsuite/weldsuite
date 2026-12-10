@@ -146,7 +146,10 @@
     "ongoingNotification": "Sejħa għaddejja",
     "unjoinable": "Dan is-server m'għandu l-ebda servizz tas-sejħiet biex tingħaqad mas-sejħa.",
     "permissionTitle": "Meħtieġ aċċess għall-mikrofonu",
-    "permissionBody": "Ħalli lil WeldChat juża l-mikrofonu (u l-kamera għall-vidjo) fis-Settings biex tieħu sehem fis-sejħiet."
+    "permissionBody": "Ħalli lil WeldChat juża l-mikrofonu (u l-kamera għall-vidjo) fis-Settings biex tieħu sehem fis-sejħiet.",
+    "fullScreenTitle": "Ring when WeldChat is closed",
+    "fullScreenBody": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.",
+    "fullScreenLater": "Not now"
   },
   "channel": {
     "loadingTitle": "Qed jitgħabba…",

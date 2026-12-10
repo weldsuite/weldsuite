@@ -142,7 +142,10 @@
     "ongoingNotification": "Ідзе выклік",
     "unjoinable": "На гэтым серверы няма сэрвісу выклікаў, каб далучыцца да выкліку.",
     "permissionTitle": "Патрэбны доступ да мікрафона",
-    "permissionBody": "Дазвольце WeldChat выкарыстоўваць мікрафон (і камеру для відэа) у Наладах, каб удзельнічаць у выкліках."
+    "permissionBody": "Дазвольце WeldChat выкарыстоўваць мікрафон (і камеру для відэа) у Наладах, каб удзельнічаць у выкліках.",
+    "fullScreenTitle": "Ring when WeldChat is closed",
+    "fullScreenBody": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.",
+    "fullScreenLater": "Not now"
   },
   "channel": {
     "loadingTitle": "Загрузка…",

@@ -142,7 +142,10 @@
     "ongoingNotification": "Hovor probíhá",
     "unjoinable": "Tento server nemá službu hovorů, přes kterou by bylo možné se připojit.",
     "permissionTitle": "Je potřeba přístup k mikrofonu",
-    "permissionBody": "Pro účast na hovorech povolte v Nastavení přístup WeldChat k mikrofonu (a k fotoaparátu pro video)."
+    "permissionBody": "Pro účast na hovorech povolte v Nastavení přístup WeldChat k mikrofonu (a k fotoaparátu pro video).",
+    "fullScreenTitle": "Ring when WeldChat is closed",
+    "fullScreenBody": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.",
+    "fullScreenLater": "Not now"
   },
   "channel": {
     "loadingTitle": "Načítání…",

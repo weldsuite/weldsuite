@@ -142,7 +142,10 @@
     "ongoingNotification": "Звонок продолжается",
     "unjoinable": "На этом сервере нет службы звонков, к которой можно подключиться.",
     "permissionTitle": "Нужен доступ к микрофону",
-    "permissionBody": "Разрешите WeldChat использовать микрофон (и камеру для видео) в настройках, чтобы участвовать в звонках."
+    "permissionBody": "Разрешите WeldChat использовать микрофон (и камеру для видео) в настройках, чтобы участвовать в звонках.",
+    "fullScreenTitle": "Ring when WeldChat is closed",
+    "fullScreenBody": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.",
+    "fullScreenLater": "Not now"
   },
   "channel": {
     "loadingTitle": "Загрузка…",

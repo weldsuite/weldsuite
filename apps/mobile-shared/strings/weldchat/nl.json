@@ -134,7 +134,10 @@
     "ongoingNotification": "Gesprek bezig",
     "unjoinable": "Deze server heeft geen gespreksdienst om aan het gesprek deel te nemen.",
     "permissionTitle": "Toegang tot microfoon nodig",
-    "permissionBody": "Geef WeldChat in Instellingen toegang tot de microfoon (en de camera voor video) om aan gesprekken deel te nemen."
+    "permissionBody": "Geef WeldChat in Instellingen toegang tot de microfoon (en de camera voor video) om aan gesprekken deel te nemen.",
+    "fullScreenTitle": "Overgaan als WeldChat dicht is",
+    "fullScreenBody": "Sta meldingen op volledig scherm toe voor WeldChat, zodat inkomende gesprekken ook verschijnen als de app dicht is of je telefoon vergrendeld is.",
+    "fullScreenLater": "Niet nu"
   },
   "channel": {
     "loadingTitle": "Laden…",

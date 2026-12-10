@@ -134,7 +134,10 @@
     "ongoingNotification": "Uruff am Gaang",
     "unjoinable": "Dësen Server huet keen Uruffservice, fir bei den Uruff matzemaachen.",
     "permissionTitle": "Mikrofonzougang néideg",
-    "permissionBody": "Erlaabt WeldChat an den Astellungen, d'Mikrofon (a fir Video d'Kamera) ze benotzen, fir bei Uriff matzemaachen."
+    "permissionBody": "Erlaabt WeldChat an den Astellungen, d'Mikrofon (a fir Video d'Kamera) ze benotzen, fir bei Uriff matzemaachen.",
+    "fullScreenTitle": "Ring when WeldChat is closed",
+    "fullScreenBody": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.",
+    "fullScreenLater": "Not now"
   },
   "channel": {
     "loadingTitle": "Lueden…",

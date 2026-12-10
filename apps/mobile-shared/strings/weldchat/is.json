@@ -134,7 +134,10 @@
     "ongoingNotification": "Símtal í gangi",
     "unjoinable": "Þessi netþjónn hefur enga símtalaþjónustu til að taka þátt í símtalinu.",
     "permissionTitle": "Aðgangur að hljóðnema nauðsynlegur",
-    "permissionBody": "Leyfðu WeldChat að nota hljóðnemann (og myndavélina fyrir myndsímtöl) í stillingum til að taka þátt í símtölum."
+    "permissionBody": "Leyfðu WeldChat að nota hljóðnemann (og myndavélina fyrir myndsímtöl) í stillingum til að taka þátt í símtölum.",
+    "fullScreenTitle": "Ring when WeldChat is closed",
+    "fullScreenBody": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.",
+    "fullScreenLater": "Not now"
   },
   "channel": {
     "loadingTitle": "Hleð…",

@@ -134,7 +134,10 @@
     "ongoingNotification": "Opkald i gang",
     "unjoinable": "Denne server har ingen opkaldstjeneste at deltage i opkaldet med.",
     "permissionTitle": "Mikrofonadgang er nødvendig",
-    "permissionBody": "Tillad WeldChat at bruge mikrofonen (og kameraet til video) under Indstillinger for at deltage i opkald."
+    "permissionBody": "Tillad WeldChat at bruge mikrofonen (og kameraet til video) under Indstillinger for at deltage i opkald.",
+    "fullScreenTitle": "Ring when WeldChat is closed",
+    "fullScreenBody": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.",
+    "fullScreenLater": "Not now"
   },
   "channel": {
     "loadingTitle": "Indlæser…",

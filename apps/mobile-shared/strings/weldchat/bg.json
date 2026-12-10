@@ -134,7 +134,10 @@
     "ongoingNotification": "Обаждане в процес",
     "unjoinable": "Този сървър няма услуга за обаждания, с която да се включите в обаждането.",
     "permissionTitle": "Нужен е достъп до микрофона",
-    "permissionBody": "Разрешете на WeldChat да използва микрофона (и камерата за видео) в Настройки, за да участвате в обаждания."
+    "permissionBody": "Разрешете на WeldChat да използва микрофона (и камерата за видео) в Настройки, за да участвате в обаждания.",
+    "fullScreenTitle": "Ring when WeldChat is closed",
+    "fullScreenBody": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.",
+    "fullScreenLater": "Not now"
   },
   "channel": {
     "loadingTitle": "Зареждане…",

@@ -134,7 +134,10 @@
     "ongoingNotification": "Call in progress",
     "unjoinable": "This server has no call service to join the call with.",
     "permissionTitle": "Microphone access needed",
-    "permissionBody": "Allow WeldChat to use the microphone (and the camera for video) in Settings to take part in calls."
+    "permissionBody": "Allow WeldChat to use the microphone (and the camera for video) in Settings to take part in calls.",
+    "fullScreenTitle": "Ring when WeldChat is closed",
+    "fullScreenBody": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.",
+    "fullScreenLater": "Not now"
   },
   "channel": {
     "loadingTitle": "Loading…",
