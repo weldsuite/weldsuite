@@ -12,7 +12,10 @@ export const emails = {
   },
   dates: {
     allDay: '{date} (all day)',
-    /** Month names of a report period ("November 2026"), the same as the server's `format.month.long`. */
+    /**
+     * Month names of a report period, as they stand before a year ("November 2026"). The memory languages
+     * get theirs from `Intl` (`pnpm i18n:translate write`), not from translation.
+     */
     months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
   },
   calendar: {

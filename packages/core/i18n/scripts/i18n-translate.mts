@@ -759,8 +759,41 @@ function withManyForms(tree: unknown, locale: string): unknown {
  * languages from (`<dir>/<locale>.json`, the namespace with the catalog applied). English, Dutch, Spanish and
  * French stay the hand-kept modules, so a portal imports those and loads the rest.
  */
-const NAMESPACE_FILES: ReadonlyArray<{ file: string; name: string; dir: string }> = [
-  { file: 'emails.ts', name: 'emails', dir: 'packages/core/emails/src/locales' },
+interface NamespaceFile {
+  file: string;
+  name: string;
+  dir: string;
+  /** Replaces what is not translation but data, after the memory is applied. */
+  adjust?: (tree: unknown, locale: string, intl: string) => unknown;
+}
+
+/** Latin month names as they stand before a year ("Maius 2026"): `Intl` has no Latin. */
+const LATIN_MONTHS = [
+  'Ianuarius', 'Februarius', 'Martius', 'Aprilis', 'Maius', 'Iunius',
+  'Iulius', 'Augustus', 'September', 'October', 'November', 'December',
+];
+
+/**
+ * A language's month names as they stand before a year ("listopad 2026", not the "listopadu" of a date), from
+ * `Intl`. Not from the memory: it keys a text by its English, and the full month "May" is also the short one.
+ */
+function monthsBeforeYear(locale: string, intl: string): string[] {
+  if (locale === 'la') return [...LATIN_MONTHS];
+  const format = new Intl.DateTimeFormat(intl, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return Array.from(
+    { length: 12 },
+    (_, month) => format.formatToParts(new Date(Date.UTC(2026, month, 15))).find((part) => part.type === 'month')?.value ?? '',
+  );
+}
+
+/** The system emails with `dates.months` from `monthsBeforeYear`. */
+function withIntlMonths(tree: unknown, locale: string, intl: string): unknown {
+  const emails = tree as { dates: Record<string, unknown> };
+  return { ...emails, dates: { ...emails.dates, months: monthsBeforeYear(locale, intl) } };
+}
+
+const NAMESPACE_FILES: readonly NamespaceFile[] = [
+  { file: 'emails.ts', name: 'emails', dir: 'packages/core/emails/src/locales', adjust: withIntlMonths },
   { file: 'forms-portal.ts', name: 'formsPortal', dir: 'apps/web/forms-portal/lib/locales' },
   { file: 'bound-portal.ts', name: 'boundPortal', dir: 'apps/web/bound-portal/lib/locales' },
   { file: 'present-portal.ts', name: 'presentPortal', dir: 'apps/web/present-portal/lib/locales' },
@@ -778,9 +811,9 @@ const EXTENSION_FILE_NAMES: Partial<Record<string, readonly string[]>> = { pt: [
 const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`;
 
 /** The English tree of each of the `NAMESPACE_FILES`, with the folder its languages are written to. */
-async function readNamespaceFiles(): Promise<Array<{ tree: unknown; dir: string }>> {
-  const namespaces: Array<{ tree: unknown; dir: string }> = [];
-  for (const { file, name, dir } of NAMESPACE_FILES) {
+async function readNamespaceFiles(): Promise<Array<Required<Pick<NamespaceFile, 'dir' | 'adjust'>> & { tree: unknown }>> {
+  const namespaces: Array<Required<Pick<NamespaceFile, 'dir' | 'adjust'>> & { tree: unknown }> = [];
+  for (const { file, name, dir, adjust = (tree: unknown) => tree } of NAMESPACE_FILES) {
     const source = path.join(enDir, file);
     if (!existsSync(source)) {
       if (flag('check')) throw new Error(`${file} is listed in NAMESPACE_FILES but does not exist`);
@@ -789,7 +822,7 @@ async function readNamespaceFiles(): Promise<Array<{ tree: unknown; dir: string 
     }
     const mod = (await import(pathToFileURL(source).href)) as Record<string, unknown>;
     if (mod[name] === undefined) throw new Error(`${file} exports no ${name}`);
-    namespaces.push({ tree: mod[name], dir: path.join(repo, dir) });
+    namespaces.push({ tree: mod[name], dir: path.join(repo, dir), adjust });
   }
   return namespaces;
 }
@@ -832,7 +865,10 @@ async function derivedFiles(): Promise<Array<[string, string]>> {
     for (const name of EXTENSION_FILE_NAMES[locale] ?? [locale]) files.push([path.join(extensionDir, `${name}.json`), chrome]);
     // Spanish and French have hand-kept portal, email and widget modules.
     if (locale === 'es' || locale === 'fr') continue;
-    for (const { tree, dir } of namespaces) files.push([path.join(dir, `${locale}.json`), json(translate(tree))]);
+    const intl = config[locale]!.intlLocale;
+    for (const { tree, dir, adjust } of namespaces) {
+      files.push([path.join(dir, `${locale}.json`), json(adjust(translate(tree), locale, intl))]);
+    }
     files.push([path.join(widgetDir, `${locale}.json`), json(translate(widget))]);
   }
   return files;

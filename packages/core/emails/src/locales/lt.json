@@ -6,18 +6,18 @@
   "dates": {
     "allDay": "{date} (visą dieną)",
     "months": [
-      "Sausis",
-      "Vasaris",
-      "Kovas",
-      "Balandis",
-      "Geg",
-      "Birželis",
-      "Liepa",
-      "Rugpjūtis",
-      "Rugsėjis",
-      "Spalis",
-      "Lapkritis",
-      "Gruodis"
+      "sausis",
+      "vasaris",
+      "kovas",
+      "balandis",
+      "gegužė",
+      "birželis",
+      "liepa",
+      "rugpjūtis",
+      "rugsėjis",
+      "spalis",
+      "lapkritis",
+      "gruodis"
     ]
   },
   "calendar": {

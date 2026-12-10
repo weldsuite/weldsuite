@@ -6,18 +6,18 @@
   "dates": {
     "allDay": "{date} (gjithë ditën)",
     "months": [
-      "Janar",
-      "Shkurt",
-      "Mars",
-      "Prill",
-      "Maj",
-      "Qershor",
-      "Korrik",
-      "Gusht",
-      "Shtator",
-      "Tetor",
-      "Nëntor",
-      "Dhjetor"
+      "janar",
+      "shkurt",
+      "mars",
+      "prill",
+      "maj",
+      "qershor",
+      "korrik",
+      "gusht",
+      "shtator",
+      "tetor",
+      "nëntor",
+      "dhjetor"
     ]
   },
   "calendar": {

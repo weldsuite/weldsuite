@@ -6,18 +6,18 @@
   "dates": {
     "allDay": "{date} (cały dzień)",
     "months": [
-      "stycznia",
-      "lutego",
-      "marca",
-      "kwietnia",
+      "styczeń",
+      "luty",
+      "marzec",
+      "kwiecień",
       "maj",
-      "czerwca",
-      "lipca",
-      "sierpnia",
-      "września",
-      "października",
-      "listopada",
-      "grudnia"
+      "czerwiec",
+      "lipiec",
+      "sierpień",
+      "wrzesień",
+      "październik",
+      "listopad",
+      "grudzień"
     ]
   },
   "calendar": {

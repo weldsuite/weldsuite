@@ -361,18 +361,18 @@
   "dates": {
     "allDay": "{date} (miehtá beaivvi)",
     "months": [
-      "Ođđajagimánnu",
-      "Guovvamánnu",
-      "Njukčamánnu",
-      "Cuoŋománnu",
-      "Mies",
-      "Geassemánnu",
-      "Suoidnemánnu",
-      "Borgemánnu",
-      "Čakčamánnu",
-      "Golggotmánnu",
-      "Skábmamánnu",
-      "Juovlamánnu"
+      "ođđajagemánnu",
+      "guovvamánnu",
+      "njukčamánnu",
+      "cuoŋománnu",
+      "miessemánnu",
+      "geassemánnu",
+      "suoidnemánnu",
+      "borgemánnu",
+      "čakčamánnu",
+      "golggotmánnu",
+      "skábmamánnu",
+      "juovlamánnu"
     ]
   },
   "deletion": {
