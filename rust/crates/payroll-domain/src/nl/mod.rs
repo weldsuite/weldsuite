@@ -3,6 +3,7 @@
 pub mod annual_statement;
 pub mod calculate;
 pub mod loonaangifte;
+pub mod names;
 pub mod rules;
 pub mod wage_tax;
 pub mod xml;

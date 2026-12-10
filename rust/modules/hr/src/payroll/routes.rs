@@ -479,7 +479,9 @@ async fn mark_filed(
     body: Bytes,
 ) -> HrResult {
     let input = json_body(&headers, &body, &schemas::mark_filed())?;
-    let row = filings::mark_filing_filed(&caller.db, &id, &input, &caller.user_id).await?;
+    let deps = Deps::of(&state, &caller);
+    let row =
+        filings::mark_filing_filed(&state, &caller.db, &deps, &id, &input, &caller.user_id).await?;
     caller
         .audit(
             "payroll.filing_filed",

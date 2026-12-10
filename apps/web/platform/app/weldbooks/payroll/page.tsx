@@ -24,9 +24,9 @@ import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { ReversePayrollDialog } from './components/reverse-dialog';
 
 const PAGE_SIZE = 25;
-const SOURCES = ['csv', 'gusto'] as const;
-/** Gusto is a US payroll provider: other entities only import CSV files. */
-const NON_US_SOURCES = ['csv'] as const;
+const SOURCES = ['csv', 'gusto', 'weldhr'] as const;
+/** Gusto is a US payroll provider: other entities import CSV files and WeldHR's pay runs. */
+const NON_US_SOURCES = ['csv', 'weldhr'] as const;
 const STATUSES = ['posted', 'reversed'] as const;
 
 /** The two amounts a payroll is known by: gross wages and net pay (a ledger export has neither, so they are left out). */
@@ -34,7 +34,7 @@ function headline(summary: PayrollImport['summary']): { gross: number | null; ne
   return { gross: summary?.gross_wages ?? null, net: summary?.net_pay ?? null };
 }
 
-/** Payrolls imported into the ledger, from a CSV file or from Gusto. */
+/** Payrolls imported into the ledger, from a CSV file, from Gusto or from WeldHR's approved pay runs. */
 export default function PayrollImportsPage() {
   const { t } = useI18n();
   const tp = t.weldbooksUs.assets.payroll;
@@ -106,7 +106,8 @@ export default function PayrollImportsPage() {
       id: 'file',
       header: tl.columns.source,
       width: 'w-[180px]',
-      render: (row) => <RowText>{row.sourceFileName}</RowText>,
+      // The file it came from; a payroll without one (Gusto, WeldHR) names its source.
+      render: (row) => <RowText>{row.sourceFileName ?? tp.sources[row.source]}</RowText>,
     },
     {
       id: 'grossWages',

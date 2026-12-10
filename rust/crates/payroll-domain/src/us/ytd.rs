@@ -65,3 +65,94 @@ pub const US_YTD_KEYS: [&str; 28] = [
 
 /// `US_OT_CARRY_PREFIX`: a workweek that straddles two pay periods.
 pub const US_OT_CARRY_PREFIX: &str = "us.ot_carry.";
+
+/// The federal year-to-date totals a payslip shows people: wages and taxes
+/// as the W-2 reports them, the benefit deductions and net pay. The rest is
+/// the engine's own bookkeeping (the regular part of the federal income tax,
+/// supplemental wages towards the $1 million rate, wages above the
+/// Additional Medicare threshold, Form 940's gross and exempt wages, the
+/// overtime carried into the next period) and stays out of the payslip view.
+pub const SHOWN_YTD_KEYS: [&str; 23] = [
+    keys::GROSS,
+    keys::FIT_WAGES,
+    keys::FIT,
+    keys::SS_WAGES,
+    keys::SS_TIPS,
+    keys::SS_EMPLOYEE,
+    keys::MEDICARE_WAGES,
+    keys::MEDICARE_EMPLOYEE,
+    keys::ADDITIONAL_MEDICARE,
+    keys::K401,
+    keys::ROTH401K,
+    keys::SECTION125,
+    keys::HSA,
+    keys::DEPENDENT_CARE,
+    keys::TIPS,
+    keys::QUALIFIED_OVERTIME,
+    keys::NET,
+    keys::SS_EMPLOYER,
+    keys::MEDICARE_EMPLOYER,
+    keys::FUTA_WAGES,
+    keys::FUTA,
+    keys::EMPLOYER401K,
+    keys::EMPLOYER_HEALTH,
+];
+
+/// The state year-to-date totals a payslip shows: `us.state.<ST>.wages` and
+/// `us.state.<ST>.tax`. The state modules' unemployment, disability and
+/// leave wage counters are cap bookkeeping.
+const SHOWN_STATE_YTD_NAMES: [&str; 2] = ["wages", "tax"];
+
+/// Whether a payslip shows this US year-to-date key.
+pub fn is_shown_ytd_key(key: &str) -> bool {
+    if SHOWN_YTD_KEYS.contains(&key) {
+        return true;
+    }
+    key.strip_prefix("us.state.")
+        .and_then(|rest| rest.split_once('.'))
+        .is_some_and(|(state, name)| {
+            state.len() == 2
+                && state.bytes().all(|b| b.is_ascii_uppercase())
+                && SHOWN_STATE_YTD_NAMES.contains(&name)
+        })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{US_OT_CARRY_PREFIX, is_shown_ytd_key, keys};
+
+    #[test]
+    fn the_payslip_shows_w2_wages_and_taxes() {
+        for key in [
+            keys::GROSS,
+            keys::FIT_WAGES,
+            keys::FIT,
+            keys::SS_WAGES,
+            keys::NET,
+        ] {
+            assert!(is_shown_ytd_key(key), "{key} is shown");
+        }
+        assert!(is_shown_ytd_key("us.state.CA.wages"));
+        assert!(is_shown_ytd_key("us.state.NY.tax"));
+    }
+
+    #[test]
+    fn the_payslip_leaves_out_the_bookkeeping() {
+        for key in [
+            keys::FIT_REGULAR,
+            keys::SUPPLEMENTAL_WAGES,
+            keys::ADDITIONAL_MEDICARE_WAGES,
+            keys::FUTA_GROSS_WAGES,
+            keys::FUTA_EXEMPT_WAGES,
+        ] {
+            assert!(!is_shown_ytd_key(key), "{key} is bookkeeping");
+        }
+        assert!(!is_shown_ytd_key(&format!(
+            "{US_OT_CARRY_PREFIX}2026-12-28"
+        )));
+        assert!(!is_shown_ytd_key("us.state.CA.sui_wages"));
+        assert!(!is_shown_ytd_key("us.state.CA.ca_sdi_wages"));
+        assert!(!is_shown_ytd_key("us.state.NY.ny_pfl_employee"));
+        assert!(!is_shown_ytd_key("us.state.CA.withholding_allowance"));
+    }
+}

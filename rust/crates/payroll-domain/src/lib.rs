@@ -67,6 +67,14 @@ impl fmt::Display for PayrollError {
 
 impl std::error::Error for PayrollError {}
 
+/// Whether a payslip shows this year-to-date key to people. The engines
+/// also keep counters for their own bookkeeping in the year to date (how
+/// much wage already counted towards a premium's cap, hours ×100, …), which
+/// mean nothing on a payslip.
+pub fn is_shown_ytd_key(key: &str) -> bool {
+    nl::ytd::SHOWN_YTD_KEYS.contains(&key) || us::ytd::is_shown_ytd_key(key)
+}
+
 /// `calculatePayslip(input)`.
 pub fn calculate_payslip(input: &PayslipInput) -> Result<PayslipResult, PayrollError> {
     match input {

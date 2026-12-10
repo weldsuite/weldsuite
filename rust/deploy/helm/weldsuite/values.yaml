@@ -586,6 +586,12 @@ config:
   # Extra plain environment variables. Traces go to an OpenTelemetry
   # Collector when OTEL_EXPORTER_OTLP_ENDPOINT is set here, e.g.
   #   - { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-collector:4318" }
+  # WeldHR's Dutch payroll needs the software relation number the
+  # Belastingdienst gave WeldSuite (SWO and five digits): every loonaangifte
+  # carries it, and without it none is generated.
+  #   - { name: NL_SOFTWARE_RELATION_NUMBER, value: "SWO12345" }
+  # Helm replaces a list instead of merging it: a values file that sets
+  # extraEnv repeats every entry it needs, the ones it inherits included.
   extraEnv: []
 
 # The secrets the server needs. Point existingSecret at a Secret you manage

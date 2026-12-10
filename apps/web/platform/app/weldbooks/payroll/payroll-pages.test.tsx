@@ -155,6 +155,14 @@ describe('Payroll imports page', () => {
     expect(reversed).toHaveTextContent('—');
   });
 
+  it('names WeldHR as the source of an approved pay run', () => {
+    imports = [payroll('pri_3', { source: 'weldhr', payDate: '2026-12-24', sourceFileName: null, externalId: 'hrpr_1' })];
+    renderWithProviders(<PayrollImportsPage />);
+    const row = rowWith('2026-12-24');
+    // The chip beside the date and the Source column.
+    expect(within(row).getAllByText('WeldHR')).toHaveLength(2);
+  });
+
   it('offers to reverse only a posted payroll, and reverses it on the chosen date', async () => {
     const user = userEvent.setup();
     renderWithProviders(<PayrollImportsPage />);

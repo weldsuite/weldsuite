@@ -564,7 +564,7 @@ export interface PayrollCategory {
   required: boolean;
 }
 
-export type PayrollSource = 'csv' | 'gusto';
+export type PayrollSource = 'csv' | 'gusto' | 'weldhr';
 export type PayrollImportStatus = 'posted' | 'reversed';
 
 export interface PayrollImport {

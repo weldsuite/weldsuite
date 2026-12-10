@@ -1136,6 +1136,11 @@ pub struct EntityAccounts {
 }
 
 impl EntityAccounts {
+    /// A chart from account rows as [`load_entity_accounts`] reads them.
+    pub fn from_rows(rows: Vec<Value>) -> Self {
+        Self { rows }
+    }
+
     pub fn rows(&self) -> &[Value] {
         &self.rows
     }

@@ -5182,6 +5182,7 @@ export const weldbooksUs = {
       sources: {
         csv: 'Archivo CSV',
         gusto: 'Gusto',
+        weldhr: 'WeldHR',
       },
       statuses: {
         posted: 'Contabilizado',

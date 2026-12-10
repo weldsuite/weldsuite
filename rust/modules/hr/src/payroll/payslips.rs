@@ -12,6 +12,7 @@ use serde_json::{Value, json};
 use time::{Date, PrimitiveDateTime};
 use weldsuite_db::{Keyring, PgPool, orm, utc_now};
 use weldsuite_payroll_domain::documents::Lang;
+use weldsuite_payroll_domain::is_shown_ytd_key;
 use weldsuite_payroll_domain::ordered::OrderedMap;
 use weldsuite_payroll_domain::payslip_pdf::{
     PayslipView, PayslipYtdView, payslip_line_key, render_payslip_pdf,
@@ -24,7 +25,7 @@ use weldsuite_schema::tenant::{
 };
 
 use super::Deps;
-use super::common::{address_lines, mask_iban, mask_national_id, sort_issues, truthy_str};
+use super::common::{address_lines, mask_iban, mask_national_id, stored_issues, truthy_str};
 use super::corrections::{Totals, row_totals};
 use super::employees::decrypt_sensitive;
 use super::employer_context::find_employer_for_payroll;
@@ -72,8 +73,23 @@ pub(crate) async fn employee_by_id(db: &PgPool, id: &str) -> Result<Option<Value
     Ok(row.map(row_json).transpose()?)
 }
 
+/// The year-to-date totals of a stored payslip that people read: without
+/// the engines' bookkeeping counters (`is_shown_ytd_key`). The stored year
+/// to date keeps them; the next payslip continues from it.
+fn shown_ytd(ytd: &Value) -> Value {
+    let Some(map) = ytd.as_object() else {
+        return json!({});
+    };
+    Value::Object(
+        map.iter()
+            .filter(|(key, _)| is_shown_ytd_key(key))
+            .map(|(key, value)| (key.clone(), value.clone()))
+            .collect(),
+    )
+}
+
 fn issues_of(row: &Value) -> Vec<Value> {
-    sort_issues(row["issues"].as_array().cloned().unwrap_or_default())
+    stored_issues(&row["issues"])
 }
 
 /// `getPayslip(db, id)`.
@@ -92,7 +108,7 @@ pub(crate) async fn get_payslip(db: &PgPool, id: &str) -> Result<Value, HrError>
         "taxableWage": row["taxableWage"], "employeeTaxes": row["employeeTaxes"],
         "employeeDeductions": row["employeeDeductions"], "reimbursements": row["reimbursements"],
         "netPay": row["netPay"], "employerTaxes": row["employerTaxes"], "employerCost": row["employerCost"],
-        "lines": row["lines"], "ytd": row["ytd"], "issues": issues_of(&row),
+        "lines": row["lines"], "ytd": shown_ytd(&row["ytd"]), "issues": issues_of(&row),
         "correctsPayslipId": row["correctsPayslipId"], "createdAt": row["createdAt"],
     }))
 }
@@ -479,4 +495,38 @@ pub(crate) async fn employees_to_notify(
             (id, email, name)
         })
         .collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::shown_ytd;
+
+    #[test]
+    fn the_payslip_shows_the_totals_without_the_cap_counters() {
+        let stored = json!({
+            "nl.gross": 400_000,
+            "nl.wage_tax": 81_867,
+            "nl.net": 318_133,
+            "nl.aof_premium": 30_000,
+            "nl.aof_cum_base": 400_000,
+            "nl.aof_cum_max": 7_918_300,
+            "nl.aof_cum_wage": 400_000,
+            "nl.awf_cum_base": 400_000,
+            "nl.whk_cum_wage": 400_000,
+            "nl.hours_paid_x100": 17_333,
+            "nl.months_employed_x10000": 10_000,
+        });
+        assert_eq!(
+            shown_ytd(&stored),
+            json!({
+                "nl.gross": 400_000,
+                "nl.wage_tax": 81_867,
+                "nl.net": 318_133,
+                "nl.aof_premium": 30_000,
+            })
+        );
+        assert_eq!(shown_ytd(&json!(null)), json!({}));
+    }
 }

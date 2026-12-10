@@ -591,6 +591,34 @@ fn n(v: f64) -> Value {
     crate::js::number_value(v)
 }
 
+/// What one payslip's filing data adds to the payable totals of a
+/// loonaangifte (the totals `TotTeBet` adds up: wage tax, the Zvw
+/// contributions and the employee insurance premiums), in cents, before the
+/// return rounds each total down to whole euros. A pay run books these cents
+/// on the payroll liability, so the difference with the return's total is
+/// what rounding leaves there. Rust only: the TypeScript engine has no twin.
+pub fn payable_cents(filing: &NlFilingData) -> f64 {
+    let regular = regular_amounts(filing);
+    let transition = (filing.amounts.transition_payment.unwrap_or(0.0) != 0.0)
+        .then(|| transition_amounts(filing));
+    PAYABLE
+        .iter()
+        .filter_map(|total| {
+            COLLECTIVE_SOURCES
+                .iter()
+                .find(|(t, _)| t == total)
+                .map(|(_, field)| *field)
+        })
+        .map(|field| {
+            regular.get(field).copied().unwrap_or(0.0)
+                + transition
+                    .as_ref()
+                    .and_then(|t| t.get(field).copied())
+                    .unwrap_or(0.0)
+        })
+        .sum()
+}
+
 /// `buildLoonaangifte(input)`.
 #[allow(clippy::too_many_lines)]
 pub fn build_loonaangifte(input: &LoonaangifteInput) -> LoonaangifteResult {

@@ -52,6 +52,42 @@ pub mod keys {
     pub const EMPLOYER_COST: &str = "nl.employer_cost";
 }
 
+/// The year-to-date totals a payslip shows people: money they can read off
+/// a payslip or a jaaropgaaf. The rest is the engine's own bookkeeping (the
+/// `*_cum_*` cap counters, hours ×100, SV days, months ×10 000, the cash
+/// part of the wage) and stays out of the payslip view.
+pub const SHOWN_YTD_KEYS: [&str; 29] = [
+    keys::GROSS,
+    keys::LOON_LB_PH,
+    keys::LOON_BB,
+    keys::LOON_SV,
+    keys::LOON_ZVW,
+    keys::IN_KIND_WAGE,
+    keys::OVERTIME_WAGE,
+    keys::SPECIAL_REWARDS,
+    keys::WAGE_TAX,
+    keys::LABOUR_CREDIT,
+    keys::ZVW_WITHHELD,
+    keys::PENSION_EMPLOYEE,
+    keys::COMPANY_CAR_VALUE,
+    keys::COMPANY_CAR_CONTRIBUTION,
+    keys::TAX_FREE_ALLOWANCES,
+    keys::EXPAT_ALLOWANCE,
+    keys::TRAVEL_ALLOWANCE_TAX_FREE,
+    keys::TRANSITION_PAYMENT,
+    keys::HOLIDAY_ALLOWANCE_OPENING,
+    keys::HOLIDAY_ALLOWANCE_ACCRUED,
+    keys::HOLIDAY_ALLOWANCE_PAID,
+    keys::NET,
+    keys::ZVW_EMPLOYER_LEVY,
+    keys::AWF_PREMIUM,
+    keys::AOF_PREMIUM,
+    keys::WKO_PREMIUM,
+    keys::WHK_PREMIUM,
+    keys::PENSION_EMPLOYER,
+    keys::EMPLOYER_COST,
+];
+
 /// `ytdValue(ytd, key)`: 0 unless a finite number.
 pub fn ytd_value(ytd: &Ytd, key: &str) -> f64 {
     ytd.get(key)
@@ -78,4 +114,48 @@ pub fn nl_annual_wage_for_special_rewards(previous_year_ytd: &Ytd) -> Option<Cen
         return Some(wage);
     }
     Some(math_round((wage / months) * 12.0))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{SHOWN_YTD_KEYS, keys};
+
+    #[test]
+    fn the_payslip_leaves_out_the_cap_counters() {
+        for key in [
+            keys::AWF_CUM_WAGE,
+            keys::AWF_CUM_MAX,
+            keys::AWF_CUM_BASE,
+            keys::AOF_CUM_WAGE,
+            keys::AOF_CUM_MAX,
+            keys::AOF_CUM_BASE,
+            keys::WHK_CUM_WAGE,
+            keys::WHK_CUM_MAX,
+            keys::WHK_CUM_BASE,
+            keys::ZVW_CUM_WAGE,
+            keys::ZVW_CUM_MAX,
+            keys::ZVW_CUM_BASE,
+            keys::HOURS_PAID_X100,
+            keys::SV_DAYS,
+            keys::MONTHS_EMPLOYED_X10000,
+        ] {
+            assert!(!SHOWN_YTD_KEYS.contains(&key), "{key} is bookkeeping");
+        }
+    }
+
+    #[test]
+    fn the_payslip_shows_the_wage_tax_and_premiums() {
+        for key in [
+            keys::GROSS,
+            keys::LOON_LB_PH,
+            keys::WAGE_TAX,
+            keys::LABOUR_CREDIT,
+            keys::NET,
+            keys::AOF_PREMIUM,
+            keys::AWF_PREMIUM,
+            keys::WHK_PREMIUM,
+        ] {
+            assert!(SHOWN_YTD_KEYS.contains(&key), "{key} is shown");
+        }
+    }
 }

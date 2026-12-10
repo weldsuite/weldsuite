@@ -15,6 +15,7 @@ use serde_json::{Map, Value, json};
 use weldsuite_db::{Keyring, OrmConn, PgPool, atomically_with, decrypt_field, orm, utc_now};
 use weldsuite_kit::generate_id;
 use weldsuite_payroll_domain::components::{ComponentEntry, ParamType, component_def};
+use weldsuite_payroll_domain::nl::names::leading_surname_prefix;
 use weldsuite_payroll_domain::us::states::state_module;
 use weldsuite_schema::tenant::{
     hr_compensations, hr_employees, hr_pay_components, hr_pay_schedules, hr_payroll_employers,
@@ -361,6 +362,15 @@ pub(crate) fn state_certificate_required(state: Option<&str>) -> bool {
     state_module(state).is_some_and(|m| m.certificate.is_some())
 }
 
+/// Why the Dutch engine applies the anonymous rate when the BSN is on file:
+/// the ID check isn't recorded (`id_not_verified`). `None` when the BSN is
+/// missing (that is `missing_tax_id`) or the ID was checked.
+pub(crate) fn anonymous_rate_reason(sensitive: &Value) -> Option<&'static str> {
+    (truthy_str(sensitive, "nationalId").is_some()
+        && truthy_str(sensitive, "idVerifiedAt").is_none())
+    .then_some("id_not_verified")
+}
+
 /// `readinessIssues(data, opts)`.
 pub(crate) fn readiness_issues(
     data: &EmployeePayrollData,
@@ -393,14 +403,20 @@ pub(crate) fn readiness_issues(
         if truthy_str(sensitive, "bankIban").is_none() {
             add("error", "missing_bank_account", None);
         }
-        if list
-            && truthy_str(sensitive, "nationalId").is_some()
-            && truthy_str(sensitive, "idVerifiedAt").is_none()
-        {
+        if list && let Some(reason) = anonymous_rate_reason(sensitive) {
             add(
                 "warning",
                 "anonymous_rate",
-                Some(json!({ "reason": "id_not_verified" })),
+                Some(json!({ "reason": reason })),
+            );
+        }
+        if truthy_str(&profile["nl"], "surnamePrefix").is_none()
+            && let Some(prefix) = leading_surname_prefix(s(&data.employee, "lastName"))
+        {
+            add(
+                "warning",
+                "surname_prefix_in_last_name",
+                Some(json!({ "prefix": prefix })),
             );
         }
         if election_of(&data.elections, on_date, "nl_loonheffingskorting", None).is_none() {
@@ -1777,4 +1793,84 @@ pub(crate) async fn my_payroll_details(
         "requiredElections": required,
         "missing": missing,
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::{Value, json};
+
+    use super::{EmployeePayrollData, anonymous_rate_reason, readiness_issues};
+
+    fn dutch_employee(last_name: &str, nl: Value, sensitive: Value) -> EmployeePayrollData {
+        EmployeePayrollData {
+            employee: json!({ "id": "emp_1", "firstName": "Anna", "lastName": last_name }),
+            profile: Some(json!({ "status": "active", "nl": nl })),
+            employer: Some(json!({ "country": "NL" })),
+            sensitive,
+            compensations: vec![json!({ "effectiveFrom": "2026-01-01", "effectiveTo": null })],
+            components: vec![],
+            elections: vec![],
+        }
+    }
+
+    fn on_file() -> Value {
+        json!({
+            "nationalId": "111222333",
+            "dateOfBirth": "1990-05-01",
+            "bankIban": "NL91ABNA0417164300",
+            "idVerifiedAt": "2026-01-02",
+        })
+    }
+
+    fn issue<'a>(issues: &'a [Value], code: &str) -> Option<&'a Value> {
+        issues.iter().find(|i| i["code"] == code)
+    }
+
+    #[test]
+    fn warns_about_a_prefix_in_the_last_name_without_a_surname_prefix() {
+        let data = dutch_employee("van den Berg", json!({}), on_file());
+        let issues = readiness_issues(&data, "2026-12-31", true, &[]);
+        let warning = issue(&issues, "surname_prefix_in_last_name").expect("a warning");
+        assert_eq!(warning["severity"], "warning");
+        assert_eq!(warning["params"]["prefix"], "van den");
+    }
+
+    #[test]
+    fn no_prefix_warning_once_the_prefix_is_set_or_absent() {
+        let set = dutch_employee(
+            "van den Berg",
+            json!({ "surnamePrefix": "van den" }),
+            on_file(),
+        );
+        assert!(
+            issue(
+                &readiness_issues(&set, "2026-12-31", true, &[]),
+                "surname_prefix_in_last_name"
+            )
+            .is_none()
+        );
+        let plain = dutch_employee("Jansen", json!({}), on_file());
+        assert!(
+            issue(
+                &readiness_issues(&plain, "2026-12-31", true, &[]),
+                "surname_prefix_in_last_name"
+            )
+            .is_none()
+        );
+    }
+
+    #[test]
+    fn the_anonymous_rate_says_the_id_check_is_missing() {
+        let mut sensitive = on_file();
+        sensitive["idVerifiedAt"] = Value::Null;
+        assert_eq!(anonymous_rate_reason(&sensitive), Some("id_not_verified"));
+        let data = dutch_employee("Jansen", json!({}), sensitive);
+        let issues = readiness_issues(&data, "2026-12-31", true, &[]);
+        assert_eq!(
+            issue(&issues, "anonymous_rate").map(|i| &i["params"]["reason"]),
+            Some(&json!("id_not_verified"))
+        );
+        assert_eq!(anonymous_rate_reason(&on_file()), None);
+        assert_eq!(anonymous_rate_reason(&json!({})), None);
+    }
 }

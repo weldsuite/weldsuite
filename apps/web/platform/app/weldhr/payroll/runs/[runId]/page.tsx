@@ -51,6 +51,21 @@ export default function WeldHrPayrollRunPage() {
 }
 
 type DialogKind = 'edit' | 'approve' | 'paid' | 'cancel' | 'correction' | null;
+type Translate = ReturnType<typeof useTranslations>;
+
+/** Why the Approve button is off, if it is. */
+function approveBlockedReason(run: HrPayRunDetail, t: Translate): string | null {
+  if (run.status !== 'calculated') return null;
+  if (run.errorCount === 1) return t('weldhr.payroll.run.approveBlocked.errorsOne');
+  if (run.errorCount > 0) return t('weldhr.payroll.run.approveBlocked.errors', { count: run.errorCount });
+  return run.canApprove ? null : t('weldhr.payroll.run.approveBlocked.fourEyes');
+}
+
+/** What approving makes final; one employee gets the singular. */
+function approveDescription(run: HrPayRunDetail, t: Translate): string {
+  const key = run.employeeCount === 1 ? 'weldhr.payroll.run.approveConfirm.descriptionOne' : 'weldhr.payroll.run.approveConfirm.description';
+  return t(key, { count: run.employeeCount, net: formatCents(run.totals?.netCents, run.currency) });
+}
 
 function RunDetail() {
   const t = useTranslations();
@@ -94,12 +109,7 @@ function RunDetail() {
   const hasTotals = run.totals !== null;
   const nameOf = (employeeId: string) => run.employees.find((employee) => employee.employeeId === employeeId)?.displayName;
 
-  // Why the Approve button is off, if it is.
-  let approveBlocked: string | null = null;
-  if (run.status === 'calculated') {
-    if (run.errorCount > 0) approveBlocked = t('weldhr.payroll.run.approveBlocked.errors', { count: run.errorCount });
-    else if (!run.canApprove) approveBlocked = t('weldhr.payroll.run.approveBlocked.fourEyes');
-  }
+  const approveBlocked = approveBlockedReason(run, t);
 
   async function perform<T>(action: () => Promise<T>, success: string | null, failure: string) {
     try {
@@ -205,7 +215,7 @@ function RunDetail() {
 
       <RunStepper status={run.status} />
 
-      {run.status === 'calculated' && approveBlocked && <InfoLine>{approveBlocked}</InfoLine>}
+      {approveBlocked && <InfoLine>{approveBlocked}</InfoLine>}
       {run.status === 'draft' && <InfoLine>{t('weldhr.payroll.run.draftHint')}</InfoLine>}
       {run.status === 'approved' && <InfoLine>{t('weldhr.payroll.run.approvedHint')}</InfoLine>}
 
@@ -268,10 +278,7 @@ function RunDetail() {
         open={dialog === 'approve'}
         onOpenChange={(open) => !open && setDialog(null)}
         title={t('weldhr.payroll.run.approveConfirm.title')}
-        description={t('weldhr.payroll.run.approveConfirm.description', {
-          count: run.employeeCount,
-          net: formatCents(run.totals?.netCents, run.currency),
-        })}
+        description={approveDescription(run, t)}
         confirmLabel={t('weldhr.payroll.run.approve')}
         cancelLabel={t('weldhr.common.cancel')}
         onConfirm={async () => {

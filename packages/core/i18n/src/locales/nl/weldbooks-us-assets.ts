@@ -553,7 +553,7 @@ const payroll = {
     net_pay: 'De bank- of loonverrekeningsrekening waarvan het loon is betaald.',
   },
   sides: { debit: 'Debet', credit: 'Credit' },
-  sources: { csv: 'CSV-bestand', gusto: 'Gusto' },
+  sources: { csv: 'CSV-bestand', gusto: 'Gusto', weldhr: 'WeldHR' },
   statuses: { posted: 'Geboekt', reversed: 'Teruggeboekt' },
   defaultAccount: 'Standaard uit het rekeningschema',
   chooseAccount: 'Kies een rekening',

@@ -31,8 +31,8 @@ use super::corrections::{
     CorrectionBase, Recalculated, Totals, correction_from, result_totals, snapshot_ytd,
 };
 use super::employees::{
-    EmployeePayrollData, compensation_on, components_overlapping, election_of, elections_in_force,
-    load_employee_payroll_data, pg_numeric, readiness_issues,
+    EmployeePayrollData, anonymous_rate_reason, compensation_on, components_overlapping,
+    election_of, elections_in_force, load_employee_payroll_data, pg_numeric, readiness_issues,
 };
 use super::employer_context::load_employer_for_payroll;
 use super::employers::{employer_issues, read_employer_bank, work_states_of};
@@ -424,19 +424,62 @@ pub(crate) fn safe_calculate(input: &BuiltInput, ytd: &Ytd) -> Outcome {
     }
 }
 
-/// `asIssues(employeeId, issues)`.
-fn as_issues(employee_id: &str, issues: &[Value]) -> Vec<Value> {
+/// `asIssues(employeeId, issues)`: the engine's issues on the employee.
+///
+/// Leaves out the engine's `first_payslip`: the Dutch engine raises it when
+/// the year to date is empty, which is every January too. Whether this is
+/// the employee's first payslip is for the employer's payslip history to say
+/// (`regular_payslip_issues`). An `anonymous_rate` gets the reason when the
+/// BSN is on file but the ID check isn't recorded, so the message can name
+/// the fix.
+fn as_issues(employee_id: &str, issues: &[Value], sensitive: &Value) -> Vec<Value> {
     issues
         .iter()
+        .filter(|i| i["code"] != "first_payslip")
         .map(|i| {
+            let code = i["code"].as_str().unwrap_or("");
+            let params = i.get("params").filter(|p| !p.is_null()).cloned();
+            let params = match anonymous_rate_reason(sensitive) {
+                Some(reason) if code == "anonymous_rate" => {
+                    let mut params = params
+                        .and_then(|p| p.as_object().cloned())
+                        .unwrap_or_default();
+                    params.insert("reason".into(), json!(reason));
+                    Some(Value::Object(params))
+                }
+                _ => params,
+            };
             employee_issue(
                 i["severity"].as_str().unwrap_or(""),
-                i["code"].as_str().unwrap_or(""),
+                code,
                 employee_id,
-                i.get("params").filter(|p| !p.is_null()).cloned(),
+                params,
             )
         })
         .collect()
+}
+
+/// The issues of an employee's payslip in a regular or off-cycle run: the
+/// engine's, the readiness checks the engine doesn't raise itself, and
+/// `first_payslip` once when this employer never paid the employee before.
+fn regular_payslip_issues(
+    employee_id: &str,
+    engine_issues: &[Value],
+    readiness: &[Value],
+    sensitive: &Value,
+    first_payslip: bool,
+) -> Vec<Value> {
+    let mut issues = as_issues(employee_id, engine_issues, sensitive);
+    merge_readiness(&mut issues, readiness);
+    if first_payslip {
+        issues.push(employee_issue(
+            "warning",
+            "first_payslip",
+            employee_id,
+            None,
+        ));
+    }
+    issues
 }
 
 /// One draft payslip to store.
@@ -915,16 +958,13 @@ pub(crate) async fn calculate_run(
                 headcount: included.len() as f64,
             });
             let result = safe_calculate(&built, &ytd);
-            let mut employee_issues = as_issues(employee_id, &result.issues);
-            merge_readiness(&mut employee_issues, &readiness);
-            if !ever_paid.contains(employee_id) {
-                employee_issues.push(employee_issue(
-                    "warning",
-                    "first_payslip",
-                    employee_id,
-                    None,
-                ));
-            }
+            let mut employee_issues = regular_payslip_issues(
+                employee_id,
+                &result.issues,
+                &readiness,
+                &d.sensitive,
+                !ever_paid.contains(employee_id),
+            );
             if run["kind"] == "regular"
                 && let Some(previous) = previous_nets.get(employee_id).copied().filter(|p| *p > 0.0)
             {
@@ -1184,7 +1224,7 @@ async fn calculate_corrections(
             let current = ytd.get(key).copied().unwrap_or(0.0);
             ytd.insert(key.clone(), current + value);
         }
-        let mut employee_issues = as_issues(employee_id, &result.issues);
+        let mut employee_issues = as_issues(employee_id, &result.issues, &d.sensitive);
         merge_readiness(&mut employee_issues, &readiness);
         for issue in &employee_issues {
             push_issue(issues, issue.clone());
@@ -1215,4 +1255,61 @@ async fn calculate_corrections(
         });
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::{Value, json};
+
+    use super::{as_issues, regular_payslip_issues};
+
+    fn codes(issues: &[Value], code: &str) -> usize {
+        issues.iter().filter(|i| i["code"] == code).count()
+    }
+
+    fn verified() -> Value {
+        json!({ "nationalId": "111222333", "idVerifiedAt": "2026-01-02" })
+    }
+
+    /// The Dutch engine on an empty year to date.
+    fn engine_first_of_year() -> Vec<Value> {
+        vec![json!({ "severity": "warning", "code": "first_payslip" })]
+    }
+
+    #[test]
+    fn a_first_payslip_says_so_once() {
+        let issues =
+            regular_payslip_issues("emp_1", &engine_first_of_year(), &[], &verified(), true);
+        assert_eq!(codes(&issues, "first_payslip"), 1);
+        assert_eq!(issues[0]["employeeId"], "emp_1");
+    }
+
+    #[test]
+    fn january_is_no_first_payslip_for_someone_paid_before() {
+        let issues =
+            regular_payslip_issues("emp_1", &engine_first_of_year(), &[], &verified(), false);
+        assert_eq!(codes(&issues, "first_payslip"), 0);
+    }
+
+    #[test]
+    fn a_correction_is_never_a_first_payslip() {
+        assert_eq!(
+            codes(
+                &as_issues("emp_1", &engine_first_of_year(), &verified()),
+                "first_payslip"
+            ),
+            0
+        );
+    }
+
+    #[test]
+    fn the_anonymous_rate_names_the_missing_id_check() {
+        let engine = vec![json!({ "severity": "warning", "code": "anonymous_rate" })];
+        let unverified = json!({ "nationalId": "111222333" });
+        let issues = regular_payslip_issues("emp_1", &engine, &[], &unverified, false);
+        assert_eq!(issues[0]["params"], json!({ "reason": "id_not_verified" }));
+
+        let without_bsn = regular_payslip_issues("emp_1", &engine, &[], &json!({}), false);
+        assert!(without_bsn[0].get("params").is_none());
+    }
 }

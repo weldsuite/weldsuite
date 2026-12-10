@@ -14,7 +14,7 @@ use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
 use weldsuite_db::{OrmConn, PgPool, orm, utc_now};
 use weldsuite_kit::generate_id;
-use weldsuite_schema::tenant::{entities, payroll_imports};
+use weldsuite_schema::tenant::{entities, journal_entries, journal_lines, payroll_imports};
 
 use crate::db_values::to_json;
 use crate::guards::{AuditInput, PostingLockKind, write_audit};
@@ -790,6 +790,230 @@ fn failure_reply(error: PostError) -> Result<WeldHrReply, DbErr> {
     }
 }
 
+/// The source type of the entries that write off what a payroll tax return
+/// rounds away; the filing (`hr_payroll_filings.id`) is their source id.
+pub const FILING_ROUNDING_SOURCE: &str = "payroll_filing";
+
+/// What hr sends when a payroll tax return that rounds is filed
+/// (`POST /internal/payroll/filings/rounding`). The Dutch loonaangifte
+/// rounds each total down to whole euros while the pay runs booked the
+/// exact cents on the payroll liability; writing the difference off leaves
+/// the liability at what the return asks.
+#[derive(Debug, Clone, Default)]
+pub struct FilingRounding {
+    pub entity_id: String,
+    /// The filing: the entries' source, so a later version of the return
+    /// books only what changed since.
+    pub filing_id: String,
+    /// `YYYY-MM-DD`: the day it was filed.
+    pub date: String,
+    pub description: String,
+    /// What the payslips the return reports put on the liability.
+    pub exact_amount: f64,
+    /// What the return asks to pay.
+    pub filed_amount: f64,
+    /// The member who marked it filed.
+    pub posted_by: Option<String>,
+}
+
+/// The internal route's answer to [`post_filing_rounding`].
+#[derive(Debug, Clone, PartialEq)]
+pub enum FilingRoundingReply {
+    /// 201 `{ journalEntryId, entryNumber, amount }`. `event` is the
+    /// `journal_entry:created` event's data, for the caller to publish.
+    Posted { body: Value, event: Value },
+    /// 200 `{ journalEntryId: null, entryNumber: null, amount: 0 }`: the
+    /// return asks what was booked, or the difference is booked already.
+    Unchanged(Value),
+    /// 404: no live accounting entity `entity_id`.
+    EntityNotFound,
+    /// 400: no payroll liability or rounding account, a closed period.
+    BadRequest(String),
+}
+
+/// The lines that take `difference` cents (what the liability holds above
+/// what the return asks; negative when it holds less) off the payroll
+/// liability onto the rounding account.
+pub fn filing_rounding_lines(
+    liability: &str,
+    rounding: &str,
+    difference: i64,
+    label: &str,
+) -> Vec<PostingLine> {
+    let mut book = SignedBook::default();
+    book.add(
+        true,
+        liability.to_owned(),
+        difference,
+        category_label("payroll_liabilities"),
+    );
+    book.add(
+        false,
+        rounding.to_owned(),
+        difference,
+        "Rounding difference",
+    );
+    book.lines(label)
+}
+
+/// Where the rounding goes: the entity's rounding account (the one set in
+/// its differences settings, else the chart's), else payroll tax expense.
+pub fn filing_rounding_account(
+    accounts: &EntityAccounts,
+    differences: &crate::differences::Differences,
+    mapping: &AccountMapping,
+) -> Result<String, PostError> {
+    if let Some(id) = differences.rounding_account(accounts) {
+        return Ok(id);
+    }
+    if let Some(id) =
+        account_for_role(accounts, "rounding", &["4660", "7110"]).and_then(|a| a["id"].as_str())
+    {
+        return Ok(id.to_owned());
+    }
+    Resolver::new(accounts, mapping).expense("employer_taxes")
+}
+
+/// What earlier rounding entries of this filing put on the liability, in
+/// cents (a reversal keeps its entry's source, so it nets out), and how many
+/// entries there are.
+async fn booked_filing_rounding(
+    db: &PgPool,
+    input: &FilingRounding,
+    liability: &str,
+) -> Result<(i64, usize), DbErr> {
+    let entries: Vec<String> = journal_entries::Entity::find()
+        .select_only()
+        .column(journal_entries::Column::Id)
+        .filter(journal_entries::Column::EntityId.eq(&input.entity_id))
+        .filter(journal_entries::Column::SourceType.eq(FILING_ROUNDING_SOURCE))
+        .filter(journal_entries::Column::SourceId.eq(&input.filing_id))
+        .filter(journal_entries::Column::DeletedAt.is_null())
+        .filter(journal_entries::Column::Status.ne("draft"))
+        .into_tuple()
+        .all(&orm(db))
+        .await?;
+    if entries.is_empty() {
+        return Ok((0, 0));
+    }
+    let lines = journal_lines::Entity::find()
+        .filter(journal_lines::Column::JournalEntryId.is_in(entries.iter().cloned()))
+        .filter(journal_lines::Column::AccountId.eq(liability))
+        .filter(journal_lines::Column::DeletedAt.is_null())
+        .all(&orm(db))
+        .await?;
+    let mut booked = 0;
+    for line in crate::db_values::to_json_rows(lines)? {
+        let value = |key: &str| {
+            line[key]
+                .as_f64()
+                .or_else(|| line[key].as_str().map(crate::js::parse_float))
+                .unwrap_or(0.0)
+        };
+        booked += cents(value("debit")) - cents(value("credit"));
+    }
+    Ok((booked, entries.len()))
+}
+
+/// `POST /internal/payroll/filings/rounding`: write off what a filed payroll
+/// tax return rounded away, from the payroll liability to the rounding
+/// account. Booked per filing: a later version of the return books what
+/// changed, a repeat books nothing. A database failure is the route's 500.
+pub async fn post_filing_rounding(
+    db: &PgPool,
+    input: FilingRounding,
+) -> Result<FilingRoundingReply, DbErr> {
+    let entity: Option<String> = entities::Entity::find()
+        .select_only()
+        .column(entities::Column::Id)
+        .filter(entities::Column::Id.eq(&input.entity_id))
+        .filter(entities::Column::DeletedAt.is_null())
+        .into_tuple()
+        .one(&orm(db))
+        .await?;
+    if entity.is_none() {
+        return Ok(FilingRoundingReply::EntityNotFound);
+    }
+    let accounts = load_entity_accounts(db, &input.entity_id).await?;
+    let mapping = resolve_weldhr_mapping(&accounts, false, &AccountMapping::default());
+    let differences = crate::differences::load(db, &input.entity_id).await?;
+    let accounts_for = || -> Result<(String, String), PostError> {
+        let liability = Resolver::new(&accounts, &mapping).liability("payroll_liabilities")?;
+        let rounding = filing_rounding_account(&accounts, &differences, &mapping)?;
+        Ok((liability, rounding))
+    };
+    let (liability, rounding) = match accounts_for() {
+        Ok(found) => found,
+        Err(error) => return filing_rounding_failure(error),
+    };
+    let target = cents(input.exact_amount) - cents(input.filed_amount);
+    let (booked, entries) = booked_filing_rounding(db, &input, &liability).await?;
+    let difference = target - booked;
+    if difference == 0 {
+        return Ok(FilingRoundingReply::Unchanged(json!({
+            "journalEntryId": null,
+            "entryNumber": null,
+            "amount": 0,
+        })));
+    }
+    let posted = post_journal_entry(
+        db,
+        PostJournalEntryInput {
+            entity_id: input.entity_id.clone(),
+            date: format!("{}T00:00:00.000Z", input.date),
+            description: input.description.clone(),
+            reference: None,
+            source_type: FILING_ROUNDING_SOURCE.to_owned(),
+            source_id: Some(input.filing_id.clone()),
+            // One key per entry of the filing: a racing repeat finds this one.
+            posting_key: Some(format!(
+                "{FILING_ROUNDING_SOURCE}:{}:{entries}",
+                input.filing_id
+            )),
+            lock_kind: Some(PostingLockKind::General),
+            created_by: input.posted_by.clone(),
+            is_automatic: Some(true),
+            lines: filing_rounding_lines(&liability, &rounding, difference, &input.description),
+            ..PostJournalEntryInput::default()
+        },
+    )
+    .await;
+    match posted {
+        Ok(posted) => {
+            let Some(id) = posted.journal_entry_id else {
+                return Ok(FilingRoundingReply::Unchanged(json!({
+                    "journalEntryId": null,
+                    "entryNumber": null,
+                    "amount": 0,
+                })));
+            };
+            Ok(FilingRoundingReply::Posted {
+                body: json!({
+                    "journalEntryId": id,
+                    "entryNumber": posted.entry_number,
+                    "amount": crate::js::number_value(amount(difference)),
+                }),
+                event: json!({
+                    "id": id,
+                    "entityId": input.entity_id,
+                    "sourceType": FILING_ROUNDING_SOURCE,
+                    "sourceId": input.filing_id,
+                }),
+            })
+        }
+        Err(error) => filing_rounding_failure(error),
+    }
+}
+
+fn filing_rounding_failure(error: PostError) -> Result<FilingRoundingReply, DbErr> {
+    match error {
+        PostError::Database(error) => Err(error),
+        other => Ok(FilingRoundingReply::BadRequest(
+            other.user_message().unwrap_or_default(),
+        )),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -831,5 +1055,81 @@ mod tests {
         assert_eq!(lines[0].account_id, "acc_bank");
         assert!((lines[1].credit - 5.0).abs() < 1e-9);
         assert_eq!(lines[1].description.as_deref(), Some("Run 1: Gross wages"));
+    }
+
+    fn account(id: &str, code: &str, role: Option<&str>) -> Value {
+        json!({ "id": id, "code": code, "isActive": true, "metadata": { "systemRole": role } })
+    }
+
+    /// The Dutch chart's payroll accounts, with or without 4660 Afrondingsverschillen.
+    fn nl_chart(with_rounding: bool) -> EntityAccounts {
+        let mut rows = vec![
+            account("acc_4110", "4110", Some("payroll_wages_expense")),
+            account("acc_4120", "4120", Some("payroll_tax_expense")),
+            account("acc_1800", "1800", Some("payroll_liabilities")),
+        ];
+        if with_rounding {
+            rows.push(account("acc_4660", "4660", Some("rounding")));
+        }
+        EntityAccounts::from_rows(rows)
+    }
+
+    #[test]
+    fn a_rounded_return_moves_the_difference_off_the_liability() {
+        // December 2026: the payslips booked 1,503.87 on 1800, the return asks 1,501.
+        let lines = filing_rounding_lines("acc_1800", "acc_4660", 287, "Loonaangifte 2026-12");
+        assert_eq!(lines.len(), 2);
+        assert_eq!(lines[0].account_id, "acc_1800");
+        assert!((lines[0].debit - 2.87).abs() < 1e-9);
+        assert_eq!(lines[1].account_id, "acc_4660");
+        assert!((lines[1].credit - 2.87).abs() < 1e-9);
+        assert_eq!(
+            lines[1].description.as_deref(),
+            Some("Loonaangifte 2026-12: Rounding difference")
+        );
+        // A return that asks more than was booked (a negative total rounds up).
+        let more = filing_rounding_lines("acc_1800", "acc_4660", -40, "Loonaangifte");
+        assert_eq!(more[0].account_id, "acc_4660");
+        assert!((more[0].debit - 0.4).abs() < 1e-9);
+        assert_eq!(more[1].account_id, "acc_1800");
+        assert!((more[1].credit - 0.4).abs() < 1e-9);
+    }
+
+    #[test]
+    fn the_rounding_goes_to_the_rounding_account_else_payroll_tax_expense() {
+        let none = crate::differences::Differences::default();
+        let chart = nl_chart(true);
+        let mapping = resolve_weldhr_mapping(&chart, false, &AccountMapping::default());
+        assert_eq!(
+            filing_rounding_account(&chart, &none, &mapping)
+                .ok()
+                .as_deref(),
+            Some("acc_4660")
+        );
+        let chosen = crate::differences::Differences {
+            rounding_account_id: Some("acc_4120".to_owned()),
+            ..crate::differences::Differences::default()
+        };
+        assert_eq!(
+            filing_rounding_account(&chart, &chosen, &mapping)
+                .ok()
+                .as_deref(),
+            Some("acc_4120")
+        );
+        let bare = nl_chart(false);
+        let mapping = resolve_weldhr_mapping(&bare, false, &AccountMapping::default());
+        assert_eq!(
+            filing_rounding_account(&bare, &none, &mapping)
+                .ok()
+                .as_deref(),
+            Some("acc_4120")
+        );
+        assert_eq!(
+            Resolver::new(&bare, &mapping)
+                .liability("payroll_liabilities")
+                .ok()
+                .as_deref(),
+            Some("acc_1800")
+        );
     }
 }

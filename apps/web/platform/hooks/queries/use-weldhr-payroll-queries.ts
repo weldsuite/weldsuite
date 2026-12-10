@@ -58,12 +58,17 @@ export const payrollKeys = {
   me: (part: string) => [...payrollKeys.all, 'me', part] as const,
 };
 
-/** Mutation hook that invalidates the whole payroll cache on success. */
-function usePayrollMutation<TInput, TResult>(fn: (input: TInput) => Promise<TResult>) {
+/**
+ * Mutation hook that invalidates the whole payroll cache on success, and on
+ * failure too with `refreshOnError` (for calls whose refusal is stored).
+ */
+function usePayrollMutation<TInput, TResult>(fn: (input: TInput) => Promise<TResult>, { refreshOnError = false } = {}) {
   const qc = useQueryClient();
+  const refresh = () => qc.invalidateQueries({ queryKey: payrollKeys.all });
   return useMutation<TResult, Error, TInput>({
     mutationFn: fn,
-    onSuccess: () => qc.invalidateQueries({ queryKey: payrollKeys.all }),
+    onSuccess: refresh,
+    onError: refreshOnError ? refresh : undefined,
   });
 }
 
@@ -392,7 +397,8 @@ export function useHrPayrollFilings(
 
 export function useGenerateHrPayrollFiling() {
   const { weldhrPayroll } = useAppApi();
-  return usePayrollMutation((id: string) => weldhrPayroll.generateFiling(id));
+  // A filing that cannot be generated keeps the errors that stopped it, for its details sheet.
+  return usePayrollMutation((id: string) => weldhrPayroll.generateFiling(id), { refreshOnError: true });
 }
 
 export function useSubmitHrPayrollFiling() {
