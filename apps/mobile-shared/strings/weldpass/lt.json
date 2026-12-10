@@ -1,0 +1,434 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "Anglų",
+    "nl": "Nederlands",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Français",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Español",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Įkeliama…",
+    "tryAgain": "Bandyti dar kartą",
+    "cancel": "Atšaukti",
+    "save": "Išsaugoti",
+    "saving": "Saugoma…",
+    "delete": "Ištrinti",
+    "edit": "Redaguoti",
+    "close": "Uždaryti",
+    "copy": "Kopijuoti",
+    "done": "Atlikta",
+    "add": "Pridėti",
+    "back": "Atgal",
+    "on": "Įjungta",
+    "off": "Išjungta",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Slaptažodžiai",
+    "vaults": "Saugyklos",
+    "generator": "Generatorius",
+    "settings": "Nustatymai"
+  },
+  "auth": {
+    "subtitle": "Jūsų komandos slaptažodžiai jūsų telefone",
+    "signInTitle": "Prisijungti prie WeldPass"
+  },
+  "noWorkspace": {
+    "title": "Darbo erdvės dar nėra",
+    "description": "Jūsų paskyra nėra jokioje WeldSuite darbo erdvėje. Sukurkite ją internete arba paprašykite kvietimo, tada patikrinkite dar kartą.",
+    "create": "Sukurti darbo erdvę",
+    "check": "Patikrinti dar kartą",
+    "signOut": "Atsijungti"
+  },
+  "lock": {
+    "title": "WeldPass užrakinta",
+    "description": "Atrakinkite, kad pamatytumėte savo saugyklas.",
+    "unlock": "Atrakinti",
+    "prompt": "Atrakinti WeldPass",
+    "revealPrompt": "Rodyti šį elementą",
+    "copyPrompt": "Kopijuoti iš WeldPass",
+    "editPrompt": "Redaguoti šį elementą",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "piršto atspaudas",
+    "biometrics": "biometrija",
+    "noScreenLockTitle": "Nustatykite ekrano užraktą",
+    "noScreenLockDescription": "WeldPass saugo jūsų slaptažodžius už telefono ekrano užrakto. Nustatymuose nustatykite slaptą kodą, PIN arba piešinį, tada grįžkite.",
+    "openSettings": "Atidaryti nustatymus"
+  },
+  "types": {
+    "login": "Prisijungimas",
+    "note": "Saugus užrašas",
+    "card": "Kortelė",
+    "loginPlural": "Prisijungimai",
+    "notePlural": "Pastabos",
+    "cardPlural": "Kortelės"
+  },
+  "items": {
+    "title": "Slaptažodžiai",
+    "search": "Ieškoti slaptažodžių",
+    "all": "Visos",
+    "empty": "Slaptažodžių dar nėra",
+    "emptyDescription": "Pridėkite prisijungimą, saugų užrašą arba kortelę. Ji išsaugoma jūsų asmeninėje saugykloje, nebent pasirinksite bendrą.",
+    "noMatches": "Nieko neatitinka",
+    "noMatchesDescription": "Pabandykite kitą paiešką ar filtrą.",
+    "offlineBanner": "Neprisijungta · rodoma kopija nuo {time}",
+    "add": "Pridėti prekę",
+    "count": {
+      "one": "{count} elementas",
+      "few": "{count} elementai",
+      "other": "{count} elementų",
+      "many": "{count} elementų"
+    },
+    "hasTotp": "Turi 2FA kodą"
+  },
+  "vaults": {
+    "title": "Saugyklos",
+    "personal": "Asmeninės",
+    "personalDescription": "Šią saugyklą matote tik jūs.",
+    "shared": "Bendrinama",
+    "empty": "Saugyklų dar nėra",
+    "emptyDescription": "Jūsų asmeninė saugykla atsiras čia, kai WeldPass ją nustatys.",
+    "roles": {
+      "viewer": "Žiūrovas",
+      "editor": "Redaktorius",
+      "manager": "Vadovas",
+      "none": "Ne narė"
+    },
+    "members": {
+      "one": "{count} narys",
+      "few": "{count} nariai",
+      "other": "{count} narių",
+      "many": "{count} narių"
+    },
+    "noItems": "Ši saugykla tuščia",
+    "noItemsDescription": "Čia pridėti elementai bendrinami su visais saugyklos nariais.",
+    "noItemsPersonalDescription": "Čia pridėtus elementus matote tik jūs.",
+    "readOnly": "Šią saugyklą galite peržiūrėti, bet ne keisti.",
+    "notMember": "Kaip darbo erdvės administratorius galite valdyti, kas turi prieigą prie šios saugyklos, bet negalite matyti joje esančių slaptažodžių. Pridėkite save kaip narį, kad juos atidarytumėte.",
+    "notMemberTitle": "Nesate šios saugyklos narys"
+  },
+  "item": {
+    "username": "Naudotojo vardas",
+    "password": "Slaptažodis",
+    "website": "Svetainė",
+    "openWebsite": "Atidaryti svetainę",
+    "totp": "2FA kodas",
+    "totpExpires": {
+      "one": "Liko {count} s",
+      "few": "Liko {count} s",
+      "other": "Liko {count} s",
+      "many": "Liko {count} s"
+    },
+    "totpOffline": "Reikia ryšio",
+    "notes": "Pastabos",
+    "content": "Pastaba",
+    "cardholder": "Kortelės savininkas",
+    "number": "Kortelės numeris",
+    "expiry": "Galiojimo pabaiga",
+    "cvc": "Saugos kodas",
+    "apps": "„Android“ programėlės",
+    "vault": "Saugykla",
+    "show": "Rodyti",
+    "hide": "Slėpti",
+    "hidden": "Paslėpta",
+    "copied": "Nukopijuota: {field}",
+    "copiedSecret": "Nukopijuota: {field}. Iš iškarpinės bus išvalyta po 30 sekundžių.",
+    "deleteTitle": "Ištrinti „{title}“?",
+    "deleteMessage": "Elementas bus pašalintas visiems, kurie jį mato šioje saugykloje. Šio veiksmo atšaukti negalima.",
+    "deletePersonalMessage": "Elementas bus pašalintas iš jūsų asmeninės saugyklos. Šio veiksmo atšaukti negalima.",
+    "deleted": "Elementas ištrintas",
+    "notFound": "Šio elemento nebėra",
+    "totpExpired": "Kodo galiojimas pasibaigė.",
+    "totpFailed": "Nepavyko sugeneruoti kodo.",
+    "showCode": "Rodyti kodą",
+    "copyCode": "Kopijuoti kodą",
+    "copyUsername": "Kopijuoti naudotojo vardą",
+    "copyPassword": "Kopijuoti slaptažodį",
+    "copyNumber": "Kopijuoti kortelės numerį",
+    "copyCvc": "Kopijuoti saugos kodą",
+    "updatedMeta": "Atnaujinta {time} · v{version}",
+    "auditNote": "Paslapties parodymas ar kopijavimas įrašomas saugyklos veikloje."
+  },
+  "form": {
+    "editTitle": "Redaguoti „{title}“",
+    "type": "Tipas",
+    "vault": "Saugykla",
+    "title": "Pavadinimas",
+    "titleRequired": "Įveskite pavadinimą.",
+    "url": "Svetainė",
+    "urlPlaceholder": "https://example.com",
+    "username": "Naudotojo vardas",
+    "password": "Slaptažodis",
+    "generate": "Sugeneruoti",
+    "totp": "2FA kodas",
+    "totpHelp": "Įklijuokite sąrankos raktą (base32) arba otpauth:// nuorodą iš svetainės.",
+    "notes": "Pastabos",
+    "content": "Pastaba",
+    "cardholder": "Kortelės savininkas",
+    "number": "Kortelės numeris",
+    "expiry": "Galiojimo pabaiga",
+    "cvc": "Saugos kodas",
+    "apps": "„Android“ programėlės",
+    "appsHelp": "Paketų pavadinimai, po vieną eilutėje (pvz., com.example.app). Jūsų „Android“ telefonas siūlo šį prisijungimą tose programėlėse.",
+    "appsInvalid": "Tai nėra „Android“ paketo pavadinimas: {apps}",
+    "noWritableVault": "Negalite pridėti elementų į jokią saugyklą.",
+    "saved": "Elementas išsaugotas",
+    "created": "Elementas pridėtas",
+    "fromAutofill": "Išsaugoti ką tik naudotą prisijungimą",
+    "addTitle": "Pridėti prekę",
+    "addDescription": "Pasirinkite, ką saugoti ir kur tai laikyti.",
+    "editDescription": "Išsaugojus elementas pakeičiamas, o ankstesnė versija lieka jo istorijoje.",
+    "typeLocked": "Elemento tipo sukūrus pakeisti negalima.",
+    "sharedVaultHint": "Visi šios saugyklos nariai galės matyti šį elementą.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "MM/YY"
+  },
+  "customFields": {
+    "title": "Pasirinktiniai laukai",
+    "add": "Pridėti lauką",
+    "label": "Etiketė",
+    "labelPlaceholder": "Lauko pavadinimas",
+    "labelRequired": "Įveskite etiketę.",
+    "value": "Reikšmė",
+    "kind": "Rūšis",
+    "remove": "Pašalinti lauką",
+    "moveUp": "Perkelti aukštyn",
+    "moveDown": "Perkelti žemyn",
+    "dateInvalid": "Naudokite YYYY-MM-DD.",
+    "datePlaceholder": "MMMM-MM-DD",
+    "limit": "Elementą gali sudaryti iki 50 pasirinktinių laukų.",
+    "copy": "Kopijuoti: {field}",
+    "openLink": "Atidaryti nuorodą",
+    "sendEmail": "Siųsti el. laišką",
+    "call": "Skambinti",
+    "revealHint": "Atskleiskite elementą, kad pamatytumėte jo pasirinktinius laukus.",
+    "kinds": {
+      "text": "Tekstas",
+      "multiline": "Daugiaeilutis tekstas",
+      "hidden": "Paslėpta",
+      "url": "Saitas",
+      "email": "El. paštas",
+      "phone": "Telefonas",
+      "date": "Data"
+    }
+  },
+  "templates": {
+    "startFrom": "Šablonas",
+    "blank": "Be šablono",
+    "builtIn": "Integruoti",
+    "workspace": "Jūsų darbo erdvė",
+    "switchHint": "Perjungus užpildyti laukai išsaugomi."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Serveris",
+      "fields": {
+        "hostname": "Pagrindinio kompiuterio pavadinimas",
+        "port": "Prievadas",
+        "admin_url": "Administravimo URL"
+      }
+    },
+    "database": {
+      "name": "Duomenų bazė",
+      "fields": {
+        "host": "Šeimininkas",
+        "port": "Prievadas",
+        "database": "Duomenų bazė",
+        "connection_string": "Ryšio eilutė"
+      }
+    },
+    "api_key": {
+      "name": "API raktas",
+      "fields": {
+        "key_id": "Rakto ID",
+        "secret": "Paslaptis",
+        "endpoint": "Galinis taškas",
+        "expires": "Baigiasi"
+      }
+    },
+    "ssh_key": {
+      "name": "SSH raktas",
+      "fields": {
+        "public_key": "Viešasis raktas",
+        "private_key": "Privatusis raktas",
+        "passphrase": "Slaptafrazė",
+        "fingerprint": "Pirštų atspaudas"
+      }
+    },
+    "wifi": {
+      "name": "Wi-Fi tinklas",
+      "fields": {
+        "network_name": "Tinklo pavadinimas",
+        "password": "Slaptažodis",
+        "security": "Sauga"
+      }
+    },
+    "software_licence": {
+      "name": "Programinės įrangos licencija",
+      "fields": {
+        "licence_key": "Licencijos raktas",
+        "licensed_to": "Licencijos turėtojas",
+        "email": "El. paštas",
+        "purchased": "Įsigyta",
+        "expires": "Baigiasi"
+      }
+    },
+    "bank_account": {
+      "name": "Banko sąskaita",
+      "fields": {
+        "account_holder": "Sąskaitos savininkas",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Bankas"
+      }
+    },
+    "identity_document": {
+      "name": "Asmens dokumentas",
+      "fields": {
+        "document_number": "Dokumento numeris",
+        "full_name": "Pilnas vardas",
+        "date_of_birth": "Gimimo data",
+        "issued": "Išrašyta",
+        "expires": "Baigiasi",
+        "country": "Šalis"
+      }
+    },
+    "card_pin": {
+      "name": "Kortelė su PIN",
+      "fields": {
+        "pin": "PIN",
+        "billing_address": "Sąskaitų faktūrų adresas"
+      }
+    }
+  },
+  "generator": {
+    "title": "Generatorius",
+    "length": "Ilgis: {count}",
+    "uppercase": "Didžiosios raidės",
+    "digits": "Skaitmenys",
+    "symbols": "Simboliai",
+    "regenerate": "Generuoti kitą",
+    "copy": "Kopijuoti slaptažodį",
+    "use": "Naudoti šį slaptažodį",
+    "hint": "Panašiai atrodantys simboliai (l, 1, I, O, 0) praleidžiami, kad slaptažodį būtų galima perskaityti garsiai arba nusirašyti iš ekrano."
+  },
+  "strength": {
+    "weak": "Silpnas",
+    "fair": "Vidutinis",
+    "strong": "Stiprus"
+  },
+  "health": {
+    "title": "Slaptažodžių būklė",
+    "weak": "Silpnas",
+    "reused": "Pakartotiniai",
+    "old": "Seni",
+    "fixHint": "Pirmiausia silpniausi. Atidarykite prisijungimą, kad pakeistumėte jo slaptažodį.",
+    "reusedOn": {
+      "one": "Pakartotinai naudojama {count} prisijungime",
+      "few": "Pakartotinai naudojama {count} prisijungimuose",
+      "other": "Pakartotinai naudojama {count} prisijungimų",
+      "many": "Pakartotinai naudojama {count} prisijungimų"
+    },
+    "attentionTitle": "Reikia dėmesio",
+    "allHealthy": "Visi slaptažodžiai atrodo saugūs.",
+    "emptyDescription": "Pridėkite prisijungimus su slaptažodžiu ir jie bus patikrinti čia."
+  },
+  "settings": {
+    "title": "Nustatymai",
+    "offline": "Atsarginė kopija neprisijungus",
+    "offlineFooter": "Užšifruota jūsų atidaromų saugyklų kopija, kad „WeldPass“ veiktų be ryšio. Pakeitimams reikia ryšio.",
+    "offlineReady": "Šiame telefone · sinchronizuota {time}",
+    "offlineSyncing": "Šiame telefone · sinchronizuojama…",
+    "offlineLocked": "Atsidaro atrakinus „WeldPass“",
+    "offlineUnavailable": "Šiame telefone turi būti nustatytas „Face ID“, „Touch ID“ arba piršto atspaudas.",
+    "offlineDisabled": "Jūsų darbo sritis išjungė kopijas neprisijungus.",
+    "offlineRevoked": "Šio telefono kopija pašalinta. Įjunkite ją iš naujo, kad čia būtų saugoma kopija.",
+    "offlineOff": "Šis serveris nesaugo kopijų neprisijungus.",
+    "offlineNoConnection": "Esate neprisijungę · kopija iš {time}",
+    "syncNow": "Sinchronizuoti dabar",
+    "turnOnAgain": "Įjungti iš naujo",
+    "devices": "Telefonai su kopija",
+    "thisPhone": "Šis telefonas",
+    "removeDevice": "Pašalinti",
+    "removeDeviceTitle": "Pašalinti „{name}“?",
+    "removeDeviceMessage": "Jo kopija neprisijungus bus ištrinta kitą kartą prisijungus.",
+    "removed": "Pašalinta",
+    "lastSync": "Sinchronizuota {time}",
+    "neverSynced": "Niekada nesinchronizuota",
+    "autofill": "Automatinis užpildymas",
+    "autofillOn": "„WeldPass“ įrašo slaptažodžius programėlėse ir svetainėse.",
+    "autofillOff": "Įjunkite „WeldPass“ telefono automatinio užpildymo nustatymuose, kad slaptažodžiai būtų įrašomi programėlėse ir svetainėse.",
+    "autofillNeedsCopy": "Automatinis užpildymas naudoja kopiją neprisijungus, todėl ji turi būti šiame telefone.",
+    "autofillTurnOn": "Įjungti",
+    "security": "Sauga",
+    "lock": "Užrakinti naudojant: {method}",
+    "lockAlwaysOn": "Visada įjungta. „WeldPass“ vėl paprašo slaptažodžio po minutės fone ir prieš rodydamas ar kopijuodamas slaptažodį.",
+    "health": "Slaptažodžių būklė",
+    "workspace": "Darbo erdvė",
+    "switchWorkspace": "Keisti darbo erdvę",
+    "server": "Serveris",
+    "appearance": "Išvaizda",
+    "system": "Sisteminė",
+    "light": "Šviesi",
+    "dark": "Tamsi",
+    "language": "Kalba",
+    "account": "Sąskaita",
+    "signOut": "Atsijungti",
+    "signOutTitle": "Atsijungti nuo „WeldPass“?",
+    "signOutMessage": "Norėdami matyti savo saugyklas šiame telefone, turite prisijungti iš naujo.",
+    "version": "Versija {version}"
+  },
+  "errors": {
+    "generic": "Kažkas nepavyko. Bandykite dar kartą.",
+    "offline": "Esate neprisijungę. Prisijunkite prie interneto ir bandykite dar kartą.",
+    "forbidden": "Neturite teisės to daryti. Kreipkitės į saugyklos valdytoją.",
+    "viewerOnly": "Šią saugyklą galite peržiūrėti, bet ne keisti.",
+    "notFound": "Šio elemento ar saugyklos nebėra.",
+    "crypto": "„WeldPass“ šiuo metu negali atidaryti šio serverio saugyklų. Paprašykite administratoriaus patikrinti „WeldPass“ raktą.",
+    "loadFailed": "Nepavyko įkelti jūsų saugyklų."
+  },
+  "autofill": {
+    "fillWith": "Užpildyti naudojant „WeldPass“",
+    "unlockReason": "Norėdami užpildyti, atrakinkite „WeldPass“",
+    "choose": "Pasirinkite prisijungimą",
+    "empty": "„WeldPass“ nėra prisijungimų.",
+    "noCopy": "Atidarykite „WeldPass“ ir vieną kartą jį atrakinkite, tada jis galės užpildyti čia."
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "Avbryt",
+    "tryAgain": "Prøv igjen",
+    "continue": "Fortsett",
+    "signOut": "Logg ut",
+    "loading": "Laster …",
+    "save": "Lagre",
+    "delete": "Slett",
+    "edit": "Rediger",
+    "done": "Ferdig",
+    "close": "Lukk",
+    "add": "Legg til",
+    "search": "Søk",
+    "today": "I dag",
+    "yesterday": "I går",
+    "tomorrow": "I morgen",
+    "none": "Ingen"
+  },
+  "signIn": {
+    "button": "Logg inn",
+    "createAccount": "Opprett en konto",
+    "server": "Server: {server}",
+    "failed": "Påloggingen fungerte ikke. Prøv igjen.",
+    "unreachable": "Påloggingsserveren kan ikke nås. Kontroller tilkoblingen og prøv igjen."
+  },
+  "server": {
+    "unreachable": "{server} kan ikke nås. Kontroller tilkoblingen og prøv igjen.",
+    "notWeldsuite": "{server} er ikke en WeldSuite-server.",
+    "noMobileSignIn": "{server} tillater ikke mobilappene ennå. Spør administratoren.",
+    "appUnavailable": "{app} er ikke tilgjengelig på {server}."
+  },
+  "workspace": {
+    "choose": "Velg et arbeidsområde",
+    "loading": "Laster arbeidsområdene dine …",
+    "noneTitle": "Ingen arbeidsområde ennå",
+    "noneDescription": "Kontoen din er ikke med i noe WeldSuite-arbeidsområde. Opprett ett på nettet, eller be om å bli invitert, og sjekk deretter igjen.",
+    "checkAgain": "Kontroller på nytt"
+  },
+  "lock": {
+    "title": "{app} er låst",
+    "unlock": "Lås opp",
+    "noScreenLockTitle": "Sett opp skjermlås",
+    "noScreenLockDescription": "{app} holder dataene dine bak skjermlåsen på telefonen. Angi en tilgangskode, PIN-kode eller mønster i Innstillinger, og kom deretter tilbake.",
+    "openSettings": "Åpne Innstillinger"
+  },
+  "update": {
+    "title": "Oppdater {app}",
+    "description": "Denne versjonen av {app} fungerer ikke lenger med serveren din. Oppdater den for å fortsette.",
+    "button": "Åpne appbutikken"
+  },
+  "errors": {
+    "generic": "Noe gikk galt. Prøv igjen.",
+    "offline": "Du er frakoblet. Koble til internett og prøv igjen.",
+    "forbidden": "Du har ikke tilgang til dette. Spør en administrator for arbeidsområdet.",
+    "notFound": "Dette finnes ikke lenger.",
+    "loadFailed": "Dette kunne ikke lastes."
+  },
+  "settings": {
+    "title": "Innstillinger",
+    "account": "Konto",
+    "workspace": "Arbeidsområde",
+    "switchWorkspace": "Bytt arbeidsområde",
+    "server": "Server",
+    "security": "Sikkerhet",
+    "lock": "Lås med {method}",
+    "lockDescription": "{app} ber om {method} når du åpner den, og igjen etter ett minutt i bakgrunnen.",
+    "passcode": "Tilgangskode",
+    "appearance": "Utseende",
+    "system": "System",
+    "light": "Lys",
+    "dark": "Mørk",
+    "language": "Språk",
+    "notifications": "Varsler",
+    "notificationsOn": "På",
+    "notificationsOff": "Varsler er slått av for {app}. Slå dem på i telefoninnstillingene.",
+    "openSettings": "Åpne innstillinger",
+    "signOut": "Logg ut",
+    "signOutTitle": "Logge ut av {app}?",
+    "signOutMessage": "Du må logge inn på nytt for å bruke {app} på denne telefonen.",
+    "version": "Versjon {version}",
+    "deleteAccount": "Slett konto",
+    "deleteAccountTitle": "Slette kontoen din?",
+    "deleteAccountMessage": "Kontoen, profilen og tilgangen din til alle arbeidsområder fjernes for godt. Du fullfører dette på kontosiden din.",
+    "deleteAccountContinue": "Gå til kontoen min",
+    "deleteAccountUnavailable": "Serveren din tilbyr ikke dette i appen. Be administratoren om å slette kontoen din."
+  }
+}

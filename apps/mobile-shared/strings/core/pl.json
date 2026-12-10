@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "Anuluj",
+    "tryAgain": "Spróbuj ponownie",
+    "continue": "Kontynuuj",
+    "signOut": "Wyloguj się",
+    "loading": "Ładowanie…",
+    "save": "Zapisz",
+    "delete": "Usuń",
+    "edit": "Edytuj",
+    "done": "Gotowe",
+    "close": "Zamknij",
+    "add": "Dodaj",
+    "search": "Szukaj",
+    "today": "Dzisiaj",
+    "yesterday": "Wczoraj",
+    "tomorrow": "Jutro",
+    "none": "Brak"
+  },
+  "signIn": {
+    "button": "Zaloguj się",
+    "createAccount": "Utwórz konto",
+    "server": "Serwer: {server}",
+    "failed": "Logowanie nie powiodło się. Spróbuj ponownie.",
+    "unreachable": "Nie można połączyć się z serwerem logowania. Sprawdź połączenie i spróbuj ponownie."
+  },
+  "server": {
+    "unreachable": "Nie można połączyć się z {server}. Sprawdź połączenie i spróbuj ponownie.",
+    "notWeldsuite": "{server} nie jest serwerem WeldSuite.",
+    "noMobileSignIn": "{server} nie zezwala jeszcze na aplikacje mobilne. Zapytaj jego administratora.",
+    "appUnavailable": "{app} nie jest dostępna na {server}."
+  },
+  "workspace": {
+    "choose": "Wybierz przestrzeń roboczą",
+    "loading": "Wczytywanie Twoich przestrzeni roboczych…",
+    "noneTitle": "Brak przestrzeni roboczej",
+    "noneDescription": "Twoje konto nie należy do żadnej przestrzeni roboczej WeldSuite. Utwórz ją w przeglądarce lub poproś o zaproszenie, a potem sprawdź ponownie.",
+    "checkAgain": "Sprawdź ponownie"
+  },
+  "lock": {
+    "title": "{app} jest zablokowana",
+    "unlock": "Odblokuj",
+    "noScreenLockTitle": "Skonfiguruj blokadę ekranu",
+    "noScreenLockDescription": "{app} chroni Twoje dane blokadą ekranu telefonu. Ustaw kod, PIN lub wzór w Ustawieniach, a następnie wróć.",
+    "openSettings": "Otwórz Ustawienia"
+  },
+  "update": {
+    "title": "Zaktualizuj {app}",
+    "description": "Ta wersja aplikacji {app} nie działa już z Twoim serwerem. Zaktualizuj ją, aby kontynuować.",
+    "button": "Otwórz sklep"
+  },
+  "errors": {
+    "generic": "Coś poszło nie tak. Spróbuj ponownie.",
+    "offline": "Jesteś offline. Połącz się z internetem i spróbuj ponownie.",
+    "forbidden": "Nie masz do tego dostępu. Zapytaj administratora przestrzeni roboczej.",
+    "notFound": "To już nie istnieje.",
+    "loadFailed": "Nie udało się tego wczytać."
+  },
+  "settings": {
+    "title": "Ustawienia",
+    "account": "Konto",
+    "workspace": "Przestrzeń robocza",
+    "switchWorkspace": "Przełącz przestrzeń roboczą",
+    "server": "Serwer",
+    "security": "Bezpieczeństwo",
+    "lock": "Blokada: {method}",
+    "lockDescription": "{app} wymaga: {method} po otwarciu oraz ponownie po minucie w tle.",
+    "passcode": "Kod dostępu",
+    "appearance": "Wygląd",
+    "system": "Systemowe",
+    "light": "Jasny",
+    "dark": "Ciemny",
+    "language": "Język",
+    "notifications": "Powiadomienia",
+    "notificationsOn": "Włączone",
+    "notificationsOff": "Powiadomienia są wyłączone dla {app}. Włącz je w ustawieniach telefonu.",
+    "openSettings": "Otwórz ustawienia",
+    "signOut": "Wyloguj się",
+    "signOutTitle": "Wylogować się z {app}?",
+    "signOutMessage": "Aby korzystać z {app} na tym telefonie, trzeba będzie zalogować się ponownie.",
+    "version": "Wersja {version}",
+    "deleteAccount": "Usuń konto",
+    "deleteAccountTitle": "Usunąć swoje konto?",
+    "deleteAccountMessage": "Twoje konto, profil i dostęp do wszystkich przestrzeni roboczych zostaną trwale usunięte. Dokończysz to na stronie swojego konta.",
+    "deleteAccountContinue": "Przejdź do mojego konta",
+    "deleteAccountUnavailable": "Twój serwer nie oferuje tego w aplikacji. Poproś jego administratora o usunięcie Twojego konta."
+  }
+}

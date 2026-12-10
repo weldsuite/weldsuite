@@ -1,0 +1,218 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Cruinnithe físe ar an gcoigríoch"
+  },
+  "tabs": {
+    "upcoming": "Le teacht",
+    "history": "Stair",
+    "people": "Daoine",
+    "settings": "Socruithe"
+  },
+  "upcoming": {
+    "title": "Le teacht",
+    "liveNow": "Beo anois",
+    "today": "Inniu",
+    "tomorrow": "Amárach",
+    "later": "Níos déanaí",
+    "noDate": "Gan sceidealú",
+    "empty": "Gan aon chruinnithe atá le teacht",
+    "emptyDescription": "Tosaigh cruinniú anois nó sceidealaigh ceann le haghaidh níos déanaí.",
+    "newMeeting": "Cruinniú nua",
+    "joinWithCode": "Gabh isteach le cód"
+  },
+  "history": {
+    "title": "Stair",
+    "searchPlaceholder": "Cuardaigh cruinnithe",
+    "searchClear": "Glan an cuardach",
+    "empty": "Gan aon chruinnithe roimhe seo",
+    "emptyDescription": "Taispeántar anseo cruinnithe atá thart.",
+    "noResults": "Níl aon chruinniú a mheaitseálann do chuardach",
+    "participants": {
+      "one": "{count} duine",
+      "two": "{count} dhuine",
+      "few": "{count} dhuine",
+      "many": "{count} nduine",
+      "other": "{count} duine"
+    }
+  },
+  "people": {
+    "title": "Daoine",
+    "searchPlaceholder": "Cuardaigh daoine",
+    "empty": "Gan teagmhálaithe go fóill",
+    "emptyDescription": "Taispeántar anseo teagmhálaithe do spáis oibre.",
+    "noResults": "Níl aon duine a mheaitseálann do chuardach",
+    "meetings": "Cruinnithe",
+    "noMeetings": "Gan cruinnithe leis an duine seo fós",
+    "email": "Ríomhphost",
+    "phone": "Guthán",
+    "meetNow": "Cruinnigh anois",
+    "meetNowHint": "Tosaíonn cruinniú agus seolann an nasc chucu i ríomhphost.",
+    "meetingWith": "Cruinniú le {name}"
+  },
+  "list": {
+    "loadMoreError": "Níorbh fhéidir tuilleadh a lódáil.",
+    "untitled": "Cruinniú gan teideal"
+  },
+  "status": {
+    "scheduled": "Sceidealaithe",
+    "inProgress": "Beo",
+    "completed": "Críochnaithe",
+    "cancelled": "Curtha ar ceal",
+    "failed": "Theip air"
+  },
+  "meeting": {
+    "title": "Cruinniú",
+    "join": "Glac páirt sa chruinniú",
+    "start": "Tosaigh an cruinniú",
+    "notScheduled": "Gan sceidealú",
+    "organizer": "Eagraí",
+    "you": "Tú",
+    "joinCode": "Cód páirtíochta",
+    "copyCode": "Cóipeáil an cód",
+    "codeCopied": "Cóipeáilte an cód",
+    "copyLink": "Cóipeáil an nasc",
+    "linkCopied": "Cóipeáladh an nasc",
+    "share": "Roinn cuireadh",
+    "shareText": "Gabh isteach i mo chruinniú WeldMeet \"{title}\": {link}",
+    "attendees": "Daoine",
+    "noAttendees": "Tusa amháin go dtí seo",
+    "invite": "Tabhair cuireadh do dhaoine",
+    "inviteHint": "Faigheann siad ríomhphost leis an nasc.",
+    "inviteEmail": "Seoladh ríomhphoist",
+    "inviteSend": "Seol cuireadh",
+    "invited": "Seoladh cuireadh",
+    "invalidEmail": "Cuir isteach seoladh ríomhphoist bailí",
+    "rename": "Athainmnigh",
+    "renameTitle": "Athainmnigh an cruinniú",
+    "renamed": "Athainmníodh an cruinniú",
+    "nameLabel": "Ainm",
+    "waitingRoom": "Seomra feithimh",
+    "waitingRoomHint": "Fanann aoi ón nasc go ligfidh tú isteach iad.",
+    "cancel": "Cealaigh an cruinniú",
+    "cancelTitle": "An gcealófar an cruinniú seo?",
+    "cancelMessage": "Feiceann gach duine a fuair cuireadh é mar chruinniú curtha ar ceal. Ní féidir é seo a chealú.",
+    "cancelKeep": "Coinnigh é",
+    "cancelled": "Cuireadh an cruinniú ar ceal",
+    "chatHistory": "Comhrá",
+    "noChat": "Níor scríobh aon duine sa chomhrá.",
+    "loadError": "Níorbh fhéidir an cruinniú seo a lódáil",
+    "actionFailed": "Níor oibrigh sé sin. Bain triail eile as.",
+    "durationMinutes": "{minutes} nóim",
+    "durationHours": "{hours} u {minutes} nóim"
+  },
+  "recording": {
+    "title": "Taifeadadh",
+    "recording": "Ag taifeadadh anois",
+    "processing": "Taifeadadh á phróiseáil…",
+    "failed": "Theip ar an taifeadadh",
+    "play": "Féach ar an taifeadadh",
+    "listen": "Éist"
+  },
+  "transcript": {
+    "title": "Tras-scríbhinn",
+    "summary": "Achoimre",
+    "processing": "Tá an tras-scríbhinn á déanamh…",
+    "failed": "Níorbh fhéidir an tras-scríbhinn a dhéanamh",
+    "empty": "Ní dúradh aon rud.",
+    "show": "Taispeáin an tras-scríbhinn",
+    "speaker": "Cainteoir"
+  },
+  "newMeeting": {
+    "title": "Cruinniú nua",
+    "startNow": "Tosaigh cruinniú anois",
+    "startNowHint": "Faigh cód le roinnt agus téigh isteach go díreach.",
+    "schedule": "Sceidealaigh le haghaidh níos déanaí",
+    "nameLabel": "Ainm",
+    "description": "Cur síos",
+    "date": "Dáta",
+    "start": "Tosaíonn",
+    "duration": "Fad",
+    "minutes": "{minutes} nóiméad",
+    "audioOnly": "Fuaim amháin",
+    "waitingRoom": "Seomra feithimh",
+    "create": "Sceideal",
+    "nameRequired": "Tabhair ainm don chruinniú",
+    "created": "Sceidealaíodh an cruinniú",
+    "failed": "Níorbh fhéidir an cruinniú a chruthú",
+    "joinTitle": "Gabh isteach i gcruinniú",
+    "joinHint": "Cuir isteach cód mar wm-abc-def-ghi, nó greamaigh nasc cruinnithe.",
+    "joinPlaceholder": "Cód nó nasc",
+    "join": "Glac páirt"
+  },
+  "join": {
+    "title": "Gabh isteach i gcruinniú",
+    "looking": "An cruinniú á aimsiú…",
+    "invalid": "Ní cód ná nasc cruinnithe é sin",
+    "notFound": "Níl cruinniú ar bith leis an gcód sin",
+    "otherWorkspace": "Is do spás oibre eile an nasc seo. Aistrigh chuige sna Socruithe ar dtús."
+  },
+  "room": {
+    "connecting": "Ag dul isteach…",
+    "reconnecting": "Ag athcheangal…",
+    "waitingForHost": "Ag fanacht leis an óstach",
+    "waitingForHostHint": "Tosaíonn an cruinniú nuair a théann an t-eagraí isteach.",
+    "locked": "Tá an cruinniú seo faoi ghlas",
+    "unjoinable": "Ní féidir cruinnithe an fhreastalaí seo a ghabháil isteach ón aip.",
+    "failed": "Níorbh fhéidir dul isteach sa chruinniú",
+    "ended": "Tá an cruinniú thart",
+    "leave": "Imigh",
+    "leaveMeeting": "Fág an cruinniú",
+    "backToMeeting": "Ar ais go dtí an cruinniú",
+    "minimize": "Ar ais go dtí an aip (leanann an cruinniú ar aghaidh)",
+    "endForAll": "Cuir deireadh leis an gcruinniú do chách",
+    "endTitle": "An bhfágfaidh tú an cruinniú?",
+    "endMessage": "Fág ar siúl é do na daoine eile, nó cuir deireadh leis do chách.",
+    "mute": "Balbhaigh",
+    "unmute": "Díbhalbhaigh",
+    "cameraOff": "Múch an ceamara",
+    "cameraOn": "Cas air an ceamara",
+    "flipCamera": "Athraigh ceamara",
+    "audioRoute": "Aschur fuaime",
+    "speaker": "Cainteoir",
+    "earpiece": "Guthán",
+    "headset": "Cluasáin",
+    "bluetooth": "Bluetooth",
+    "people": "Daoine",
+    "chat": "Comhrá",
+    "you": "Tú",
+    "host": "Óstach",
+    "muted": "Ciúnaithe",
+    "sharing": "Tá {name} ag roinnt a scáileáin",
+    "alone": "Is tusa an t-aon duine anseo",
+    "aloneHint": "Roinn an cód {code} chun daoine eile a mhealladh isteach.",
+    "micDenied": "Ní féidir le WeldMeet an micreafón a úsáid. Cas air sna Socruithe le go gcloisfear thú.",
+    "cameraDenied": "Ní féidir le WeldMeet an ceamara a úsáid. Cas air sna Socruithe.",
+    "waiting": {
+      "one": "{count} ag fanacht le dul isteach",
+      "two": "{count} ag fanacht le dul isteach",
+      "few": "{count} ag fanacht le dul isteach",
+      "many": "{count} ag fanacht le dul isteach",
+      "other": "{count} ag fanacht le dul isteach"
+    }
+  },
+  "chat": {
+    "title": "Comhrá",
+    "empty": "Níl aon teachtaireacht ann fós",
+    "placeholder": "Cuir teachtaireacht chuig gach duine",
+    "send": "Seol",
+    "failed": "Níorbh fhéidir an teachtaireacht a sheoladh"
+  },
+  "waitlist": {
+    "title": "Seomra feithimh",
+    "admit": "Admhaigh",
+    "deny": "Diúltaigh",
+    "empty": "Níl aon duine ag fanacht"
+  },
+  "settings": {
+    "title": "Socruithe"
+  },
+  "notifications": {
+    "channel": "Cruinnithe"
+  },
+  "service": {
+    "channel": "Cruinniú ar siúl",
+    "title": "I gcruinniú",
+    "text": "Tapáil chun filleadh ar {title}"
+  }
+}

@@ -574,7 +574,7 @@
     "accrueUseTaxHint": "Поставщик не выставил налог с продаж по этой покупке. Налог на использование начисляется для вашего штата.",
     "category": "Категория",
     "details": "Подробности",
-    "vendorPlaceholder": "e.g. Shell, Amazon",
+    "vendorPlaceholder": "Например, название поставщика: Shell, Amazon",
     "date": "Дата",
     "datePlaceholder": "ГГГГ-ММ-ДД",
     "dateError": "Введите корректную дату, например {example}",

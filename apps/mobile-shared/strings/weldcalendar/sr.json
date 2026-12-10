@@ -1,0 +1,211 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "Ваш календар, где год да сте"
+  },
+  "common": {
+    "create": "Креирај",
+    "notSet": "Није постављено",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Састанак",
+    "call": "Позови",
+    "appointment": "Термин",
+    "event": "Догађај",
+    "reminder": "Задатак",
+    "other": "Остало"
+  },
+  "status": {
+    "confirmed": "Потврђено",
+    "tentative": "Прелиминарно",
+    "cancelled": "Отказано"
+  },
+  "priority": {
+    "low": "Низак",
+    "normal": "Нормалан",
+    "high": "Висок",
+    "urgent": "Хитно"
+  },
+  "response": {
+    "accepted": "Долазим",
+    "declined": "Не долазим",
+    "tentative": "Можда",
+    "pending": "Без одговора"
+  },
+  "tabs": {
+    "agenda": "Распоред",
+    "month": "Месец",
+    "calendars": "Календари",
+    "more": "Више"
+  },
+  "agenda": {
+    "title": "Распоред",
+    "newEvent": "Нови догађај",
+    "emptyTitle": "Нема предстојећих догађаја",
+    "emptyDescription": "Нема заказаних догађаја у овом периоду.",
+    "allDay": "Цео дан",
+    "eventCount": {
+      "one": "{count} догађај",
+      "few": "{count} догађаја",
+      "other": "{count} догађаја"
+    }
+  },
+  "schedule": {
+    "earlier": "Раније",
+    "yesterday": "Јуче",
+    "today": "Данас",
+    "tomorrow": "Сутра",
+    "thisWeek": "Ове недеље",
+    "nextWeek": "Следеће недеље",
+    "later": "Касније"
+  },
+  "month": {
+    "previousMonth": "Претходни месец",
+    "nextMonth": "Следећи месец",
+    "noEventsTitle": "Нема ничега тог дана",
+    "noEventsDescription": "Додирните плус да бисте додали догађај."
+  },
+  "calendars": {
+    "title": "Календари",
+    "mine": "Моји календари",
+    "shared": "Подељено са мном",
+    "newCalendar": "Направи календар",
+    "nameLabel": "Назив",
+    "namePlaceholder": "нпр. Посао, Лично",
+    "colorLabel": "Боја",
+    "colorNames": {
+      "blue": "Плава",
+      "red": "Црвена",
+      "green": "Зелена",
+      "amber": "Ћилибарска",
+      "violet": "Љубичаста",
+      "pink": "Розе",
+      "cyan": "Цијан",
+      "orange": "Наранџаста",
+      "teal": "Тиркизна",
+      "indigo": "Индиго"
+    },
+    "createFailed": "Календар није могао да се направи",
+    "emptyTitle": "Још нема календара",
+    "emptyDescription": "Направите један да бисте почели са заказивањем.",
+    "ensureFailed": "Подразумевани календар није могао да се подеси"
+  },
+  "event": {
+    "detailTitle": "Догађај",
+    "notFound": "Тај догађај више не постоји.",
+    "edit": "Измени догађај",
+    "delete": "Обриши догађај",
+    "deleteFailed": "Догађај није могао да се обрише",
+    "deleteTitle": "Обрисати догађај?",
+    "deleteMessage": "„{title}“ ће бити обрисан. Ово се не може опозвати.",
+    "deleteAttendeesMessage": "Да ли сте сигурни да желите да обришете овај догађај? Ова радња се не може опозвати.",
+    "deleteAndNotify": "Обриши и обавести",
+    "deleteQuietly": "Обриши без обавештавања",
+    "addDescription": "Додај опис...",
+    "details": "Детаљи",
+    "type": "Тип",
+    "calendar": "Календар",
+    "when": "Када",
+    "repeats": "Понављање",
+    "priority": "Приоритет",
+    "status": "Статус",
+    "location": "Локација",
+    "meeting": "Састанак",
+    "attendees": "Учесници",
+    "created": "Креирано",
+    "setPriority": "Постави приоритет",
+    "setLocation": "Постави локацију",
+    "addAttendees": "Додај учеснике",
+    "task": "Задатак",
+    "autoScheduled": "Аутоматски заказано",
+    "autoScheduledHint": "Поставио WeldSuite из повезаног задатка или активности.",
+    "readOnly": "Само преглед",
+    "readOnlyHint": "Овај календар је подељен са вама само за преглед."
+  },
+  "eventForm": {
+    "newTitle": "Нови догађај",
+    "editTitle": "Уреди догађај",
+    "titleLabel": "Наслов",
+    "titlePlaceholder": "Наслов догађаја",
+    "titleRequired": "Наслов је обавезан",
+    "descriptionLabel": "Опис",
+    "descriptionPlaceholder": "Додај опис",
+    "calendarLabel": "Календар",
+    "typeLabel": "Тип",
+    "allDayLabel": "Целодневни догађај",
+    "startsLabel": "Почни",
+    "endsLabel": "Крај",
+    "locationLabel": "Локација",
+    "locationPlaceholder": "Додај локацију",
+    "virtualLabel": "Виртуелни састанак",
+    "meetingUrlLabel": "URL састанка",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Унесите важећи URL који почиње са http:// или https://",
+    "statusLabel": "Статус",
+    "priorityLabel": "Приоритет",
+    "repeatLabel": "Понављање",
+    "attendeesLabel": "Гости",
+    "addGuests": "Додај госте",
+    "attendeeEmailPlaceholder": "Адреса е-поште",
+    "addAttendee": "Додај госта",
+    "removeAttendee": "Уклони {name}",
+    "attendeeInvalid": "Унесите исправну адресу е-поште",
+    "attendeeDuplicate": "Тај гост је већ на листи",
+    "attendeeLimit": "Догађај може да има највише 100 гостију",
+    "notifyLabel": "Пошаљи е-поруку о ажурирању свим учесницима",
+    "submitCreate": "Креирај",
+    "submitSave": "Ажурирај",
+    "noWritableCalendar": "Потребан вам је календар који можете да уређујете пре додавања догађаја.",
+    "endBeforeStart": "Крај мора бити после почетка",
+    "pickDate": "Изаберите датум",
+    "pickTime": "Изаберите време",
+    "createFailed": "Догађај није могао да се направи",
+    "updateFailed": "Догађај није могао да се сачува"
+  },
+  "repeat": {
+    "none": "Не понавља се",
+    "daily": "Сваког дана",
+    "weekdays": "Сваког радног дана",
+    "weekly": "Сваке недеље",
+    "monthly": "Сваког месеца",
+    "yearly": "Сваке године",
+    "everyDays": {
+      "one": "Сваких {count} дан",
+      "few": "Свака {count} дана",
+      "other": "Сваких {count} дана"
+    },
+    "everyWeeks": {
+      "one": "Сваких {count} недељу",
+      "few": "Сваке {count} недеље",
+      "other": "Сваких {count} недеља"
+    },
+    "everyMonths": {
+      "one": "Сваких {count} месец",
+      "few": "Свака {count} месеца",
+      "other": "Сваких {count} месеци"
+    },
+    "everyYears": {
+      "one": "Сваких {count} годину",
+      "few": "Сваке {count} године",
+      "other": "Сваких {count} година"
+    },
+    "onDays": "{rule} у: {days}",
+    "until": "{rule}, до {date}",
+    "times": {
+      "one": "{count} пут",
+      "few": "{count} пута",
+      "other": "{count} пута"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Понавља се по прилагођеном распореду",
+    "keepCustom": "Задржи тренутни распоред"
+  },
+  "settings": {
+    "title": "Више",
+    "privacy": "Приватност",
+    "privacyPolicy": "Политика приватности",
+    "terms": "Услови коришћења",
+    "contactSupport": "Контактирајте подршку"
+  }
+}

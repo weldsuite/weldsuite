@@ -97,7 +97,7 @@
     "loadError": "No se ha podido cargar esta reunión",
     "actionFailed": "No ha funcionado. Inténtalo de nuevo.",
     "durationMinutes": "{minutes} min",
-    "durationHours": "{hours} h {minutes} min"
+    "durationHours": "{hours} h {minutes} min"
   },
   "recording": {
     "title": "Grabación",

@@ -1,0 +1,264 @@
+Invoice	Račun
+Bill	Prejeti račun
+Customer	Stranka
+Supplier	Dobavitelj
+Contact	Stik
+Company	Podjetje
+Lead	Potencialna stranka
+Opportunity	Priložnost
+Deal	Posel
+Pipeline	Prodajni lijak
+Quote	Ponudba
+Ticket	Zahtevek
+Workspace	Delovni prostor
+Member	Član
+Role	Vloga
+Permission	Dovoljenje
+Project	Projekt
+Task	Naloga
+Sprint	Sprint
+Board	Tabla
+Document	Dokument
+Spreadsheet	Preglednica
+Form	Obrazec
+Campaign	Kampanja
+Subscription	Naročnina
+Plan	Paket
+Credits	Krediti
+Warehouse	Skladišče
+Inventory	Zaloga
+Order	Naročilo
+Product	Izdelek
+Payment	Plačilo
+Journal entry	Knjižba
+Ledger	Glavna knjiga
+Tax	Davek
+VAT	DDV
+Payroll	Obračun plač
+Employee	Zaposleni
+Leave	Odsotnost
+Timesheet	Evidenca delovnega časa
+Meeting	Sestanek
+Calendar	Koledar
+Event	Dogodek
+Mailbox	Poštni predal
+Inbox	Prejeto
+Draft	Osnutek
+Template	Predloga
+Signature	Podpis
+Integration	Integracija
+Webhook	Webhook
+API key	Ključ API
+Automation	Avtomatizacija
+Workflow	Potek dela
+Agent	Agent
+Domain	Domena
+DNS record	Zapis DNS
+Dashboard	Nadzorna plošča
+Report	Poročilo
+Analytics	Analitika
+Settings	Nastavitve
+Notification	Obvestilo
+Attachment	Priloga
+Comment	Komentar
+Assignee	Dodeljeni
+Due date	Rok
+Priority	Prioriteta
+Archive	Arhiviraj
+Export	Izvozi
+Import	Uvozi
+Sign in	Prijava
+Sign out	Odjava
+Password	Geslo
+Vault	Trezor
+Secret	Skrivnost
+Balance	Stanje
+Budget	Proračun
+Expense	Odhodek
+Revenue	Prihodek
+Reconciliation	Usklajevanje
+Fiscal year	Poslovno leto
+Credit note	Dobropis
+Purchase order	Naročilnica
+Stock	Zaloga
+Shipment	Pošiljka
+Refund	Povračilo
+Discount	Popust
+Knowledge base	Baza znanja
+Article	Članek
+Conversation	Pogovor
+Channel	Kanal
+Call	Klic
+Voicemail	Glasovna pošta
+Status	Stanje
+Cancel	Prekliči
+Name	Ime
+Delete	Izbriši
+Description	Opis
+Email	E-pošta
+Type	Vrsta
+Active	Aktivno
+Date	Datum
+Notes	Opombe
+Save	Shrani
+Edit	Uredi
+Try again	Poskusi znova
+Phone	Telefon
+Close	Zapri
+Completed	Dokončano
+Open	Odpri
+Total	Skupaj
+Amount	Znesek
+None	Brez
+Remove	Odstrani
+Title	Naslov
+Details	Podrobnosti
+Other	Drugo
+Saving…	Shranjevanje …
+Cancelled	Preklicano
+Actions	Dejanja
+Pending	V teku
+Done	Končano
+All	Vse
+State	Stanje
+Created	Ustvarjeno
+Failed	Neuspešno
+Value	Vrednost
+Saving...	Shranjevanje ...
+Reason	Razlog
+Paid	Plačano
+Unknown	Neznano
+Category	Kategorija
+Source	Vir
+Currency	Valuta
+Today	Danes
+Country	Država
+High	Visoka
+Overview	Pregled
+Approved	Odobreno
+From	Od
+Updated	Posodobljeno
+Low	Nizka
+Overdue	Zapadlo
+Inactive	Neaktivno
+City	Mesto
+Documents	Dokumenti
+Team	Ekipa
+Medium	Srednja
+People	Osebe
+Address	Naslov
+Location	Lokacija
+Activity	Dejavnost
+To	Za
+Duplicate	Podvoji
+Back	Nazaj
+Create	Ustvari
+Owner	Lastnik
+Note	Opomba
+Reference	Sklic
+Website	Spletna stran
+Closed	Zaprto
+Error	Napaka
+Code	Koda
+Department	Oddelek
+Loading…	Nalaganje …
+Add	Dodaj
+Tags	Oznake
+Sent	Poslano
+Period	Obdobje
+Archived	Arhivirano
+Rename	Preimenuj
+Yes	Da
+No	Ne
+Schedule	Načrtuj
+Creating...	Ustvarjanje ...
+Paused	Začasno ustavljeno
+Account	Račun
+Bank account	Bančni račun
+Next	Naprej
+Number	Številka
+Clear	Počisti
+Tasks	Naloge
+First name	Ime
+Last name	Priimek
+Delete {name}?	Izbrišem {name}?
+Subject	Zadeva
+Preview	Predogled
+Save changes	Shrani spremembe
+All statuses	Vsa stanja
+Loading...	Nalaganje ...
+Month	Mesec
+Rejected	Zavrnjeno
+Text	Besedilo
+Urgent	Nujno
+Unassigned	Nedodeljeno
+number	številka
+Projects	Projekti
+Actions for {name}	Dejanja za {name}
+Time	Čas
+Customers	Stranke
+Due	Zapade
+Mobile	Mobilni telefon
+Approve	Odobri
+Download	Prenesi
+Load more	Naloži več
+Disconnect	Prekini povezavo
+You	Vi
+Not set	Ni nastavljeno
+Contacts	Stiki
+In progress	V teku
+Link	Povezava
+History	Zgodovina
+Undo	Razveljavi
+Duration	Trajanje
+Person	Oseba
+Manual	Ročno
+Size	Velikost
+Events	Dogodki
+Sales	Prodaja
+Default	Privzeto
+Filed	Oddano
+View	Ogled
+Copied	Kopirano
+Reply	Odgovori
+Vendor	Dobavitelj
+Scheduled	Načrtovano
+Change	Spremeni
+Chat	Klepet
+Share	Deli
+Companies	Podjetja
+Save Changes	Shrani spremembe
+Labels	Oznake
+Bills	Prejeti računi
+Expired	Poteklo
+Never	Nikoli
+Search	Iskanje
+General	Splošno
+Review	Pregled
+New	Novo
+Day	Dan
+Yesterday	Včeraj
+Resolved	Rešeno
+Critical	Kritično
+Off	Izklopljeno
+Subtotal	Vmesna vsota
+More actions	Več dejanj
+File	Datoteka
+Creating…	Ustvarjanje …
+Pause	Začasno ustavi
+Copy	Kopiraj
+Label	Oznaka
+Members	Člani
+Message	Sporočilo
+number1, [number2], …	številka1, [številka2], …
+Monthly	Mesečno
+Previous	Nazaj
+Reject	Zavrni
+Send	Pošlji
+Conversations	Pogovori
+Method	Način
+Open menu	Odpri meni
+Summary	Povzetek
+Retry	Poskusi znova
+Untitled	Brez naslova
+Templates	Predloge

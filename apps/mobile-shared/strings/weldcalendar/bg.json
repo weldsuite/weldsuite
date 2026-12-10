@@ -1,0 +1,205 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "Вашият календар, където и да сте"
+  },
+  "common": {
+    "create": "Създаване",
+    "notSet": "Не е зададено",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Среща",
+    "call": "Обаждане",
+    "appointment": "Среща по уговорка",
+    "event": "Събитие",
+    "reminder": "Задача",
+    "other": "Други"
+  },
+  "status": {
+    "confirmed": "Потвърдена",
+    "tentative": "Предварително",
+    "cancelled": "Отказана"
+  },
+  "priority": {
+    "low": "Нисък",
+    "normal": "Нормален",
+    "high": "Висок",
+    "urgent": "Спешно"
+  },
+  "response": {
+    "accepted": "Ще присъствам",
+    "declined": "Няма да присъствам",
+    "tentative": "Може би",
+    "pending": "Без отговор"
+  },
+  "tabs": {
+    "agenda": "График",
+    "month": "Месец",
+    "calendars": "Календари",
+    "more": "Още"
+  },
+  "agenda": {
+    "title": "График",
+    "newEvent": "Ново събитие",
+    "emptyTitle": "Няма предстоящи събития",
+    "emptyDescription": "Няма насрочени събития за този период.",
+    "allDay": "Целодневно",
+    "eventCount": {
+      "one": "{count} събитие",
+      "other": "{count} събития"
+    }
+  },
+  "schedule": {
+    "earlier": "По-рано",
+    "yesterday": "Вчера",
+    "today": "Днес",
+    "tomorrow": "Утре",
+    "thisWeek": "Тази седмица",
+    "nextWeek": "Следващата седмица",
+    "later": "По-късно"
+  },
+  "month": {
+    "previousMonth": "Предишен месец",
+    "nextMonth": "Следващия месец",
+    "noEventsTitle": "Нищо през този ден",
+    "noEventsDescription": "Докоснете плюса, за да добавите събитие."
+  },
+  "calendars": {
+    "title": "Календари",
+    "mine": "Моите календари",
+    "shared": "Споделени с мен",
+    "newCalendar": "Създаване на календар",
+    "nameLabel": "Име",
+    "namePlaceholder": "напр. Работа, Лични",
+    "colorLabel": "Цвят",
+    "colorNames": {
+      "blue": "Син",
+      "red": "Червен",
+      "green": "Зелен",
+      "amber": "Кехлибарен",
+      "violet": "Виолетов",
+      "pink": "Розов",
+      "cyan": "Циан",
+      "orange": "Оранжев",
+      "teal": "Тюркоазен",
+      "indigo": "Индиго"
+    },
+    "createFailed": "Календарът не можа да бъде създаден",
+    "emptyTitle": "Още няма календари",
+    "emptyDescription": "Създайте един, за да започнете да планирате.",
+    "ensureFailed": "Календарът ви по подразбиране не можа да бъде настроен"
+  },
+  "event": {
+    "detailTitle": "Събитие",
+    "notFound": "Това събитие вече не съществува.",
+    "edit": "Редактиране на събитие",
+    "delete": "Изтриване на събитие",
+    "deleteFailed": "Събитието не можа да бъде изтрито",
+    "deleteTitle": "Да се изтрие ли събитието?",
+    "deleteMessage": "„{title}“ ще бъде изтрито. Това не може да бъде отменено.",
+    "deleteAttendeesMessage": "Сигурни ли сте, че искате да изтриете това събитие? Това действие не може да бъде отменено.",
+    "deleteAndNotify": "Изтриване и уведомяване",
+    "deleteQuietly": "Изтриване без уведомяване",
+    "addDescription": "Добавете описание...",
+    "details": "Подробности",
+    "type": "Вид",
+    "calendar": "Календар",
+    "when": "Кога",
+    "repeats": "Повторение",
+    "priority": "Приоритет",
+    "status": "Състояние",
+    "location": "Местоположение",
+    "meeting": "Среща",
+    "attendees": "Участници",
+    "created": "Създадена",
+    "setPriority": "Задаване на приоритет",
+    "setLocation": "Задаване на местоположение",
+    "addAttendees": "Добавяне на участници",
+    "task": "Задача",
+    "autoScheduled": "Автоматично насрочено",
+    "autoScheduledHint": "Поставено от WeldSuite от свързана задача или активност.",
+    "readOnly": "Само за преглед",
+    "readOnlyHint": "Този календар е споделен с вас само за преглед."
+  },
+  "eventForm": {
+    "newTitle": "Ново събитие",
+    "editTitle": "Редактиране на събитие",
+    "titleLabel": "Заглавие",
+    "titlePlaceholder": "Заглавие на събитието",
+    "titleRequired": "Заглавието е задължително",
+    "descriptionLabel": "Описание",
+    "descriptionPlaceholder": "Добавяне на описание",
+    "calendarLabel": "Календар",
+    "typeLabel": "Вид",
+    "allDayLabel": "Целодневно събитие",
+    "startsLabel": "Начало",
+    "endsLabel": "Край",
+    "locationLabel": "Местоположение",
+    "locationPlaceholder": "Добавяне на местоположение",
+    "virtualLabel": "Виртуална среща",
+    "meetingUrlLabel": "URL адрес на срещата",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Въведете валиден URL адрес, започващ с http:// или https://",
+    "statusLabel": "Състояние",
+    "priorityLabel": "Приоритет",
+    "repeatLabel": "Повторение",
+    "attendeesLabel": "Гости",
+    "addGuests": "Добавяне на гости",
+    "attendeeEmailPlaceholder": "Имейл адрес",
+    "addAttendee": "Добавяне на гост",
+    "removeAttendee": "Премахване на {name}",
+    "attendeeInvalid": "Въведете валиден имейл адрес",
+    "attendeeDuplicate": "Този гост вече е в списъка",
+    "attendeeLimit": "Едно събитие може да има най-много 100 гости",
+    "notifyLabel": "Изпращане на имейл с обновление до всички участници",
+    "submitCreate": "Създаване",
+    "submitSave": "Обновяване",
+    "noWritableCalendar": "Нужен ви е календар, който можете да редактирате, преди да добавяте събития.",
+    "endBeforeStart": "Краят трябва да е след началото",
+    "pickDate": "Изберете дата",
+    "pickTime": "Изберете час",
+    "createFailed": "Събитието не можа да бъде създадено",
+    "updateFailed": "Събитието не можа да бъде запазено"
+  },
+  "repeat": {
+    "none": "Не се повтаря",
+    "daily": "Всеки ден",
+    "weekdays": "Всеки работен ден",
+    "weekly": "Всяка седмица",
+    "monthly": "Всеки месец",
+    "yearly": "Всяка година",
+    "everyDays": {
+      "one": "Всеки {count} ден",
+      "other": "На всеки {count} дни"
+    },
+    "everyWeeks": {
+      "one": "Всяка {count} седмица",
+      "other": "На всеки {count} седмици"
+    },
+    "everyMonths": {
+      "one": "Всеки {count} месец",
+      "other": "На всеки {count} месеца"
+    },
+    "everyYears": {
+      "one": "Всяка {count} година",
+      "other": "На всеки {count} години"
+    },
+    "onDays": "{rule} в {days}",
+    "until": "{rule}, до {date}",
+    "times": {
+      "one": "{count} път",
+      "other": "{count} пъти"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Повтаря се по персонализиран график",
+    "keepCustom": "Запазване на текущия график"
+  },
+  "settings": {
+    "title": "Още",
+    "privacy": "Поверителност",
+    "privacyPolicy": "Политика за поверителност",
+    "terms": "Общи условия",
+    "contactSupport": "Свържете се с поддръжката"
+  }
+}

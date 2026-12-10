@@ -1,0 +1,205 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "Kalenterisi, missä ikinä oletkin"
+  },
+  "common": {
+    "create": "Luo",
+    "notSet": "Ei asetettu",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Kokous",
+    "call": "Soita",
+    "appointment": "Tapaaminen",
+    "event": "Tapahtuma",
+    "reminder": "Tehtävä",
+    "other": "Muu"
+  },
+  "status": {
+    "confirmed": "Vahvistettu",
+    "tentative": "Alustava",
+    "cancelled": "Peruutettu"
+  },
+  "priority": {
+    "low": "Matala",
+    "normal": "Normaali",
+    "high": "Korkea",
+    "urgent": "Kiireellinen"
+  },
+  "response": {
+    "accepted": "Osallistun",
+    "declined": "En osallistu",
+    "tentative": "Ehkä",
+    "pending": "Ei vastattu"
+  },
+  "tabs": {
+    "agenda": "Aikataulu",
+    "month": "Kuukausi",
+    "calendars": "Kalenterit",
+    "more": "Lisää"
+  },
+  "agenda": {
+    "title": "Aikataulu",
+    "newEvent": "Uusi tapahtuma",
+    "emptyTitle": "Ei tulevia tapahtumia",
+    "emptyDescription": "Tälle ajanjaksolle ei ole ajoitettu tapahtumia.",
+    "allDay": "Koko päivä",
+    "eventCount": {
+      "one": "{count} tapahtuma",
+      "other": "{count} tapahtumaa"
+    }
+  },
+  "schedule": {
+    "earlier": "Aiemmat",
+    "yesterday": "Eilen",
+    "today": "Tänään",
+    "tomorrow": "Huomenna",
+    "thisWeek": "Tällä viikolla",
+    "nextWeek": "Ensi viikko",
+    "later": "Myöhemmin"
+  },
+  "month": {
+    "previousMonth": "Edellinen kuukausi",
+    "nextMonth": "Ensi kuussa",
+    "noEventsTitle": "Ei mitään tänä päivänä",
+    "noEventsDescription": "Lisää tapahtuma napauttamalla plussaa."
+  },
+  "calendars": {
+    "title": "Kalenterit",
+    "mine": "Omat kalenterit",
+    "shared": "Minulle jaetut",
+    "newCalendar": "Luo kalenteri",
+    "nameLabel": "Nimi",
+    "namePlaceholder": "esim. Työ, Henkilökohtainen",
+    "colorLabel": "Väri",
+    "colorNames": {
+      "blue": "Sininen",
+      "red": "Punainen",
+      "green": "Vihreä",
+      "amber": "Meripihka",
+      "violet": "Violetti",
+      "pink": "Pinkki",
+      "cyan": "Syaani",
+      "orange": "Oranssi",
+      "teal": "Sinivihreä",
+      "indigo": "Indigo"
+    },
+    "createFailed": "Kalenteria ei voitu luoda",
+    "emptyTitle": "Ei vielä kalentereita",
+    "emptyDescription": "Luo kalenteri aloittaaksesi aikatauluttamisen.",
+    "ensureFailed": "Oletuskalenteriasi ei voitu määrittää"
+  },
+  "event": {
+    "detailTitle": "Tapahtuma",
+    "notFound": "Tätä tapahtumaa ei ole enää olemassa.",
+    "edit": "Muokkaa tapahtumaa",
+    "delete": "Poista tapahtuma",
+    "deleteFailed": "Tapahtumaa ei voitu poistaa",
+    "deleteTitle": "Poistetaanko tapahtuma?",
+    "deleteMessage": "\"{title}\" poistetaan. Tätä ei voi perua.",
+    "deleteAttendeesMessage": "Haluatko varmasti poistaa tämän tapahtuman? Tätä toimintoa ei voi perua.",
+    "deleteAndNotify": "Poista ja ilmoita",
+    "deleteQuietly": "Poista ilmoittamatta",
+    "addDescription": "Lisää kuvaus...",
+    "details": "Tiedot",
+    "type": "Tyyppi",
+    "calendar": "Kalenteri",
+    "when": "Milloin",
+    "repeats": "Toista",
+    "priority": "Prioriteetti",
+    "status": "Tila",
+    "location": "Sijainti",
+    "meeting": "Kokous",
+    "attendees": "Osallistujat",
+    "created": "Luotu",
+    "setPriority": "Aseta prioriteetti",
+    "setLocation": "Aseta sijainti",
+    "addAttendees": "Lisää osallistujia",
+    "task": "Tehtävä",
+    "autoScheduled": "Ajoitettu automaattisesti",
+    "autoScheduledHint": "WeldSuite sijoitti tämän linkitetystä tehtävästä tai toiminnosta.",
+    "readOnly": "Vain katselu",
+    "readOnlyHint": "Tämä kalenteri on jaettu kanssasi katselua varten."
+  },
+  "eventForm": {
+    "newTitle": "Uusi tapahtuma",
+    "editTitle": "Muokkaa tapahtumaa",
+    "titleLabel": "Otsikko",
+    "titlePlaceholder": "Tapahtuman otsikko",
+    "titleRequired": "Otsikko vaaditaan",
+    "descriptionLabel": "Kuvaus",
+    "descriptionPlaceholder": "Lisää kuvaus",
+    "calendarLabel": "Kalenteri",
+    "typeLabel": "Tyyppi",
+    "allDayLabel": "Koko päivän tapahtuma",
+    "startsLabel": "Aloita",
+    "endsLabel": "Loppu",
+    "locationLabel": "Sijainti",
+    "locationPlaceholder": "Lisää sijainti",
+    "virtualLabel": "Virtuaalikokous",
+    "meetingUrlLabel": "Kokouksen URL",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Anna kelvollinen URL, joka alkaa http:// tai https://",
+    "statusLabel": "Tila",
+    "priorityLabel": "Prioriteetti",
+    "repeatLabel": "Toista",
+    "attendeesLabel": "Vieraat",
+    "addGuests": "Lisää vieraita",
+    "attendeeEmailPlaceholder": "Sähköpostiosoite",
+    "addAttendee": "Lisää vieras",
+    "removeAttendee": "Poista {name}",
+    "attendeeInvalid": "Anna kelvollinen sähköpostiosoite",
+    "attendeeDuplicate": "Tämä vieras on jo listalla",
+    "attendeeLimit": "Tapahtumalla voi olla enintään 100 vierasta",
+    "notifyLabel": "Lähetä päivityssähköposti kaikille osallistujille",
+    "submitCreate": "Luo",
+    "submitSave": "Päivitä",
+    "noWritableCalendar": "Tarvitset muokattavan kalenterin ennen tapahtumien lisäämistä.",
+    "endBeforeStart": "Lopun on oltava alun jälkeen",
+    "pickDate": "Valitse päivämäärä",
+    "pickTime": "Valitse aika",
+    "createFailed": "Tapahtumaa ei voitu luoda",
+    "updateFailed": "Tapahtumaa ei voitu tallentaa"
+  },
+  "repeat": {
+    "none": "Ei toistu",
+    "daily": "Päivittäin",
+    "weekdays": "Joka arkipäivä",
+    "weekly": "Viikoittain",
+    "monthly": "Joka kuukausi",
+    "yearly": "Joka vuosi",
+    "everyDays": {
+      "one": "{count} päivän välein",
+      "other": "{count} päivän välein"
+    },
+    "everyWeeks": {
+      "one": "{count} viikon välein",
+      "other": "{count} viikon välein"
+    },
+    "everyMonths": {
+      "one": "{count} kuukauden välein",
+      "other": "{count} kuukauden välein"
+    },
+    "everyYears": {
+      "one": "{count} vuoden välein",
+      "other": "{count} vuoden välein"
+    },
+    "onDays": "{rule}, päivät: {days}",
+    "until": "{rule}, {date} asti",
+    "times": {
+      "one": "{count} kerta",
+      "other": "{count} kertaa"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Toistuu mukautetun aikataulun mukaan",
+    "keepCustom": "Säilytä nykyinen aikataulu"
+  },
+  "settings": {
+    "title": "Lisää",
+    "privacy": "Tietosuoja",
+    "privacyPolicy": "Tietosuojakäytäntö",
+    "terms": "Käyttöehdot",
+    "contactSupport": "Ota yhteyttä tukeen"
+  }
+}

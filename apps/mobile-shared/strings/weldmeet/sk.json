@@ -1,0 +1,216 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Videostretnutia na cestách"
+  },
+  "tabs": {
+    "upcoming": "Nadchádzajúce",
+    "history": "História",
+    "people": "Ľudia",
+    "settings": "Nastavenia"
+  },
+  "upcoming": {
+    "title": "Nadchádzajúce",
+    "liveNow": "Naživo",
+    "today": "Dnes",
+    "tomorrow": "Zajtra",
+    "later": "Neskôr",
+    "noDate": "Nenaplánované",
+    "empty": "Žiadne nadchádzajúce stretnutia",
+    "emptyDescription": "Začnite stretnutie hneď alebo si ho naplánujte na neskôr.",
+    "newMeeting": "Nové stretnutie",
+    "joinWithCode": "Pripojiť sa pomocou kódu"
+  },
+  "history": {
+    "title": "História",
+    "searchPlaceholder": "Hľadať stretnutia",
+    "searchClear": "Vymazať hľadanie",
+    "empty": "Žiadne minulé stretnutia",
+    "emptyDescription": "Skončené stretnutia sa zobrazia tu.",
+    "noResults": "Vášmu hľadaniu nezodpovedajú žiadne stretnutia",
+    "participants": {
+      "one": "{count} osoba",
+      "few": "{count} osoby",
+      "other": "{count} osôb",
+      "many": "{count} osôb"
+    }
+  },
+  "people": {
+    "title": "Ľudia",
+    "searchPlaceholder": "Hľadať osoby",
+    "empty": "Zatiaľ žiadne kontakty",
+    "emptyDescription": "Tu sa zobrazia kontakty vášho pracovného priestoru.",
+    "noResults": "Vášmu hľadaniu nikto nezodpovedá",
+    "meetings": "Stretnutia",
+    "noMeetings": "So touto osobou zatiaľ nie sú žiadne stretnutia",
+    "email": "E-mail",
+    "phone": "Telefón",
+    "meetNow": "Stretnúť sa teraz",
+    "meetNowHint": "Začne stretnutie a pošle jej e-mailom odkaz.",
+    "meetingWith": "Stretnutie s: {name}"
+  },
+  "list": {
+    "loadMoreError": "Ďalšie sa nepodarilo načítať.",
+    "untitled": "Stretnutie bez názvu"
+  },
+  "status": {
+    "scheduled": "Naplánované",
+    "inProgress": "Ostrý",
+    "completed": "Dokončené",
+    "cancelled": "Zrušené",
+    "failed": "Zlyhalo"
+  },
+  "meeting": {
+    "title": "Stretnutie",
+    "join": "Pripojiť sa na stretnutie",
+    "start": "Začať stretnutie",
+    "notScheduled": "Nenaplánované",
+    "organizer": "Organizátor",
+    "you": "Vy",
+    "joinCode": "Kód na pripojenie",
+    "copyCode": "Kopírovať kód",
+    "codeCopied": "Kód bol skopírovaný",
+    "copyLink": "Kopírovať odkaz",
+    "linkCopied": "Odkaz bol skopírovaný",
+    "share": "Zdieľať pozvánku",
+    "shareText": "Pripojte sa k môjmu stretnutiu WeldMeet „{title}“: {link}",
+    "attendees": "Ľudia",
+    "noAttendees": "Zatiaľ iba vy",
+    "invite": "Pozvať ľudí",
+    "inviteHint": "Dostanú e-mail s odkazom.",
+    "inviteEmail": "E-mailová adresa",
+    "inviteSend": "Odoslať pozvánku",
+    "invited": "Pozvánka odoslaná",
+    "invalidEmail": "Zadajte platnú e-mailovú adresu",
+    "rename": "Premenovať",
+    "renameTitle": "Premenovať stretnutie",
+    "renamed": "Stretnutie bolo premenované",
+    "nameLabel": "Názov",
+    "waitingRoom": "Čakáreň",
+    "waitingRoomHint": "Hostia z odkazu čakajú, kým ich nepustíte dnu.",
+    "cancel": "Zrušiť stretnutie",
+    "cancelTitle": "Zrušiť toto stretnutie?",
+    "cancelMessage": "Všetci pozvaní ho uvidia ako zrušené. Túto akciu nemožno vrátiť späť.",
+    "cancelKeep": "Ponechať",
+    "cancelled": "Stretnutie bolo zrušené",
+    "chatHistory": "Chat",
+    "noChat": "Nikto nenapísal do chatu.",
+    "loadError": "Toto stretnutie sa nepodarilo načítať",
+    "actionFailed": "Nepodarilo sa. Skúste to znova.",
+    "durationMinutes": "{minutes} min",
+    "durationHours": "{hours} h {minutes} min"
+  },
+  "recording": {
+    "title": "Nahrávka",
+    "recording": "Prebieha nahrávanie",
+    "processing": "Spracúva sa nahrávka…",
+    "failed": "Nahrávanie zlyhalo",
+    "play": "Pozrieť nahrávku",
+    "listen": "Počúvať"
+  },
+  "transcript": {
+    "title": "Prepis",
+    "summary": "Súhrn",
+    "processing": "Prepis sa vytvára…",
+    "failed": "Prepis sa nepodarilo vytvoriť",
+    "empty": "Nič sa nepovedalo.",
+    "show": "Zobraziť prepis",
+    "speaker": "Rečník"
+  },
+  "newMeeting": {
+    "title": "Nové stretnutie",
+    "startNow": "Začať stretnutie hneď",
+    "startNowHint": "Získajte kód na zdieľanie a pripojte sa hneď.",
+    "schedule": "Naplánovať na neskôr",
+    "nameLabel": "Názov",
+    "description": "Popis",
+    "date": "Dátum",
+    "start": "Začiatok",
+    "duration": "Trvanie",
+    "minutes": "{minutes} minút",
+    "audioOnly": "Iba zvuk",
+    "waitingRoom": "Čakáreň",
+    "create": "Plán",
+    "nameRequired": "Dajte stretnutiu názov",
+    "created": "Stretnutie bolo naplánované",
+    "failed": "Stretnutie sa nepodarilo vytvoriť",
+    "joinTitle": "Pripojiť sa k stretnutiu",
+    "joinHint": "Zadajte kód ako wm-abc-def-ghi alebo vložte odkaz na stretnutie.",
+    "joinPlaceholder": "Kód alebo odkaz",
+    "join": "Pripojiť sa"
+  },
+  "join": {
+    "title": "Pripojiť sa k stretnutiu",
+    "looking": "Hľadá sa stretnutie…",
+    "invalid": "Nejde o kód ani odkaz na stretnutie",
+    "notFound": "Žiadne stretnutie nemá tento kód",
+    "otherWorkspace": "Tento odkaz je pre iný pracovný priestor. Najprv doň prepnite v Nastaveniach."
+  },
+  "room": {
+    "connecting": "Pripája sa…",
+    "reconnecting": "Opätovné pripájanie…",
+    "waitingForHost": "Čaká sa na hostiteľa",
+    "waitingForHostHint": "Stretnutie sa začne, keď sa pripojí organizátor.",
+    "locked": "Toto stretnutie je uzamknuté",
+    "unjoinable": "K stretnutiam na tomto serveri sa nedá pripojiť z aplikácie.",
+    "failed": "K stretnutiu sa nepodarilo pripojiť",
+    "ended": "Stretnutie sa skončilo",
+    "leave": "Odísť",
+    "leaveMeeting": "Opustiť stretnutie",
+    "backToMeeting": "Späť do stretnutia",
+    "minimize": "Späť do aplikácie (stretnutie pokračuje)",
+    "endForAll": "Ukončiť stretnutie pre všetkých",
+    "endTitle": "Opustiť stretnutie?",
+    "endMessage": "Nechajte ho bežať pre ostatných alebo ho ukončite pre všetkých.",
+    "mute": "Stlmiť",
+    "unmute": "Zrušiť stlmenie",
+    "cameraOff": "Vypnúť kameru",
+    "cameraOn": "Zapnúť kameru",
+    "flipCamera": "Prepnúť kameru",
+    "audioRoute": "Zvukový výstup",
+    "speaker": "Rečník",
+    "earpiece": "Telefón",
+    "headset": "Slúchadlá",
+    "bluetooth": "Bluetooth",
+    "people": "Ľudia",
+    "chat": "Chat",
+    "you": "Vy",
+    "host": "Hostiteľ",
+    "muted": "Tlmená",
+    "sharing": "{name} zdieľa svoju obrazovku",
+    "alone": "Ste tu sám(a)",
+    "aloneHint": "Zdieľajte kód {code} a pozvite ostatných.",
+    "micDenied": "WeldMeet nemôže používať mikrofón. Zapnite ho v Nastaveniach, aby vás bolo počuť.",
+    "cameraDenied": "WeldMeet nemôže používať kameru. Zapnite ju v Nastaveniach.",
+    "waiting": {
+      "one": "{count} čaká na pripojenie",
+      "few": "{count} čakajú na pripojenie",
+      "other": "{count} čaká na pripojenie",
+      "many": "{count} čaká na pripojenie"
+    }
+  },
+  "chat": {
+    "title": "Chat",
+    "empty": "Zatiaľ žiadne správy",
+    "placeholder": "Správa pre všetkých",
+    "send": "Odoslať",
+    "failed": "Správu sa nepodarilo odoslať"
+  },
+  "waitlist": {
+    "title": "Čakáreň",
+    "admit": "Vpustiť",
+    "deny": "Zamietnuť",
+    "empty": "Nikto nečaká"
+  },
+  "settings": {
+    "title": "Nastavenia"
+  },
+  "notifications": {
+    "channel": "Stretnutia"
+  },
+  "service": {
+    "channel": "Prebieha stretnutie",
+    "title": "V stretnutí",
+    "text": "Klepnutím sa vrátite k: {title}"
+  }
+}

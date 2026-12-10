@@ -1,0 +1,264 @@
+Invoice	Arve
+Bill	Ostuarve
+Customer	Klient
+Supplier	Tarnija
+Contact	Kontakt
+Company	Ettevõte
+Lead	Müügivihje
+Opportunity	Müügivõimalus
+Deal	Tehing
+Pipeline	Müügitorustik
+Quote	Pakkumine
+Ticket	Pilet
+Workspace	Tööruum
+Member	Liige
+Role	Roll
+Permission	Õigus
+Project	Projekt
+Task	Ülesanne
+Sprint	Sprint
+Board	Tahvel
+Document	Dokument
+Spreadsheet	Arvutustabel
+Form	Vorm
+Campaign	Kampaania
+Subscription	Tellimus
+Plan	Pakett
+Credits	Krediidid
+Warehouse	Ladu
+Inventory	Inventar
+Order	Tellimus
+Product	Toode
+Payment	Makse
+Journal entry	Journaalikanne
+Ledger	Pearaamat
+Tax	Maks
+VAT	Käibemaks
+Payroll	Palgaarvestus
+Employee	Töötaja
+Leave	Puhkus
+Timesheet	Tööajaleht
+Meeting	Kohtumine
+Calendar	Kalender
+Event	Sündmus
+Mailbox	Postkast
+Inbox	Sisendkaust
+Draft	Mustand
+Template	Mall
+Signature	Allkiri
+Integration	Integratsioon
+Webhook	Webhook
+API key	API võti
+Automation	Automatiseerimine
+Workflow	Töövoog
+Agent	Agent
+Domain	Domeen
+DNS record	DNS-kirje
+Dashboard	Töölaud
+Report	Aruanne
+Analytics	Analüütika
+Settings	Seaded
+Notification	Teavitus
+Attachment	Manus
+Comment	Kommentaar
+Assignee	Vastutaja
+Due date	Tähtaeg
+Priority	Prioriteet
+Archive	Arhiveeri
+Export	Ekspordi
+Import	Impordi
+Sign in	Logi sisse
+Sign out	Logi välja
+Password	Parool
+Vault	Hoidla
+Secret	Saladus
+Balance	Saldo
+Budget	Eelarve
+Expense	Kulu
+Revenue	Tulu
+Reconciliation	Kooskõlastamine
+Fiscal year	Majandusaasta
+Credit note	Kreeditarve
+Purchase order	Ostutellimus
+Stock	Laoseis
+Shipment	Saadetis
+Refund	Tagasimakse
+Discount	Allahindlus
+Knowledge base	Teabebaas
+Article	Artikkel
+Conversation	Vestlus
+Channel	Kanal
+Call	Kõne
+Voicemail	Kõnepost
+Status	Olek
+Cancel	Tühista
+Name	Nimi
+Delete	Kustuta
+Description	Kirjeldus
+Email	E-post
+Type	Tüüp
+Active	Aktiivne
+Date	Kuupäev
+Notes	Märkmed
+Save	Salvesta
+Edit	Muuda
+Try again	Proovi uuesti
+Phone	Telefon
+Close	Sulge
+Completed	Lõpetatud
+Open	Ava
+Total	Kokku
+Amount	Summa
+None	Puudub
+Remove	Eemalda
+Title	Pealkiri
+Details	Üksikasjad
+Other	Muu
+Saving…	Salvestamine…
+Cancelled	Tühistatud
+Actions	Toimingud
+Pending	Ootel
+Done	Valmis
+All	Kõik
+State	Olek
+Created	Loodud
+Failed	Ebaõnnestus
+Value	Väärtus
+Saving...	Salvestamine...
+Reason	Põhjus
+Paid	Makstud
+Unknown	Tundmatu
+Category	Kategooria
+Source	Allikas
+Currency	Valuuta
+Today	Täna
+Country	Riik
+High	Kõrge
+Overview	Ülevaade
+Approved	Kinnitatud
+From	Alates
+Updated	Uuendatud
+Low	Madal
+Overdue	Tähtaja ületanud
+Inactive	Mitteaktiivne
+City	Linn
+Documents	Dokumendid
+Team	Meeskond
+Medium	Keskmine
+People	Inimesed
+Address	Aadress
+Location	Asukoht
+Activity	Tegevus
+To	Kuni
+Duplicate	Duplitseeri
+Back	Tagasi
+Create	Loo
+Owner	Omanik
+Note	Märkus
+Reference	Viide
+Website	Veebisait
+Closed	Suletud
+Error	Viga
+Code	Kood
+Department	Osakond
+Loading…	Laadimine…
+Add	Lisa
+Tags	Märksõnad
+Sent	Saadetud
+Period	Periood
+Archived	Arhiveeritud
+Rename	Nimeta ümber
+Yes	Jah
+No	Ei
+Schedule	Ajasta
+Creating...	Loomine...
+Paused	Peatatud
+Account	Konto
+Bank account	Pangakonto
+Next	Edasi
+Number	Number
+Clear	Tühjenda
+Tasks	Ülesanded
+First name	Eesnimi
+Last name	Perekonnanimi
+Delete {name}?	Kustutada {name}?
+Subject	Teema
+Preview	Eelvaade
+Save changes	Salvesta muudatused
+All statuses	Kõik olekud
+Loading...	Laadimine...
+Month	Kuu
+Rejected	Tagasi lükatud
+Text	Tekst
+Urgent	Kiireloomuline
+Unassigned	Määramata
+number	number
+Projects	Projektid
+Actions for {name}	Toimingud: {name}
+Time	Aeg
+Customers	Kliendid
+Due	Tähtaeg
+Mobile	Mobiil
+Approve	Kinnita
+Download	Laadi alla
+Load more	Laadi rohkem
+Disconnect	Katkesta ühendus
+You	Sina
+Not set	Määramata
+Contacts	Kontaktid
+In progress	Töös
+Link	Link
+History	Ajalugu
+Undo	Võta tagasi
+Duration	Kestus
+Person	Isik
+Manual	Käsitsi
+Size	Suurus
+Events	Sündmused
+Sales	Müük
+Default	Vaikimisi
+Filed	Esitatud
+View	Vaata
+Copied	Kopeeritud
+Reply	Vasta
+Vendor	Tarnija
+Scheduled	Ajastatud
+Change	Muuda
+Chat	Vestlus
+Share	Jaga
+Companies	Ettevõtted
+Save Changes	Salvesta muudatused
+Labels	Sildid
+Bills	Ostuarved
+Expired	Aegunud
+Never	Mitte kunagi
+Search	Otsi
+General	Üldine
+Review	Vaata üle
+New	Uus
+Day	Päev
+Yesterday	Eile
+Resolved	Lahendatud
+Critical	Kriitiline
+Off	Väljas
+Subtotal	Vahesumma
+More actions	Rohkem toiminguid
+File	Fail
+Creating…	Loomine…
+Pause	Peata
+Copy	Kopeeri
+Label	Silt
+Members	Liikmed
+Message	Sõnum
+number1, [number2], …	number1, [number2], …
+Monthly	Igakuine
+Previous	Eelmine
+Reject	Lükka tagasi
+Send	Saada
+Conversations	Vestlused
+Method	Meetod
+Open menu	Ava menüü
+Summary	Kokkuvõte
+Retry	Proovi uuesti
+Untitled	Nimetu
+Templates	Mallid

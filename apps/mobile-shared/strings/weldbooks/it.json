@@ -553,7 +553,7 @@
     "title": "Spesa rapida",
     "amount": "Importo pagato",
     "amountError": "Inserisci un importo maggiore di zero",
-    "amountHint": "incl. {amount} {tax} ({rate}%)",
+    "amountHint": "comprese {amount} {tax} ({rate}%)",
     "mixedRates": "La ricevuta ha più di un'aliquota {tax} ({rates}); ogni riga è registrata alla propria aliquota.",
     "paidWith": "Pagato con",
     "account": "Registrata il",

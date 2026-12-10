@@ -1,0 +1,193 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "Agents d'IA per al teu espai de treball"
+  },
+  "tabs": {
+    "home": "Inici",
+    "agents": "Agents",
+    "newChat": "Xat nou",
+    "activity": "Activitat",
+    "more": "Més"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "S'està pensant…",
+    "send": "Envia",
+    "pause": "Pausa",
+    "activate": "Activa",
+    "runNow": "Executa ara",
+    "running": "S'està executant…",
+    "back": "Enrere"
+  },
+  "status": {
+    "draft": "Esborrany",
+    "setup": "S'està configurant…",
+    "active": "Actiu",
+    "paused": "En pausa",
+    "queued": "A la cua",
+    "running": "En execució",
+    "completed": "Completat",
+    "failed": "Fallit",
+    "cancelled": "Cancel·lada",
+    "deferred": "Ajornada",
+    "success": "Correcte"
+  },
+  "relativeTime": {
+    "never": "Mai",
+    "justNow": "Ara mateix",
+    "minutesAgo": "fa {count} min",
+    "hoursAgo": "fa {count} h",
+    "daysAgo": "fa {count} d"
+  },
+  "home": {
+    "title": "Inici",
+    "credits": "Crèdits",
+    "creditsSub": {
+      "one": "{count} restant",
+      "other": "{count} restants",
+      "many": "{count} restants"
+    },
+    "creditsLow": "Es van acabant",
+    "creditsEmpty": "Buit",
+    "newChat": "Xat nou",
+    "newChatSub": "Xateja amb un dels agents del teu espai de treball",
+    "newAgent": "Agent nou",
+    "recentChats": "Xats recents",
+    "recentRuns": "Execucions recents",
+    "emptyChats": "Encara no hi ha converses",
+    "emptyChatsSub": "Inicia un xat amb un dels agents del teu espai de treball.",
+    "emptyRuns": "Encara no hi ha execucions d'agents",
+    "emptyRunsSub": "Activa un agent i executa'l, o espera que un esdeveniment l'activi."
+  },
+  "agents": {
+    "title": "Agents",
+    "searchPlaceholder": "Cerca agents",
+    "createButton": "Agent nou",
+    "emptyTitle": "Encara no hi ha agents",
+    "emptySub": "Crea un agent de l'espai de treball amb instruccions i permisos.",
+    "noResultsTitle": "Cap agent coincident",
+    "untitled": "Agent sense nom",
+    "readyPreview": "A punt per xatejar",
+    "lastRun": "Última execució {time}",
+    "runs": {
+      "one": "{count} execució",
+      "other": "{count} execucions",
+      "many": "{count} execucions"
+    }
+  },
+  "agentDetail": {
+    "title": "Agent",
+    "name": "Nom",
+    "namePlaceholder": "Ajudant de clients potencials",
+    "description": "Descripció",
+    "descriptionPlaceholder": "Què fa aquest agent",
+    "instructions": "Instruccions",
+    "instructionsPlaceholder": "Quan es creï un contacte nou, llista les persones recents…",
+    "permissions": "Permisos",
+    "permissionsHint": "Les eines es desbloquegen quan es concedeix el permís corresponent.",
+    "tools": "Eines desbloquejades",
+    "noTools": "Encara no hi ha eines desbloquejades. Concedeix permisos a dalt.",
+    "runs": "Execucions recents",
+    "noRuns": "Encara no hi ha execucions",
+    "save": "Desa",
+    "saved": "Desat",
+    "readOnly": "Només el propietari de l'agent o un administrador de l'espai de treball el pot canviar.",
+    "delete": "Suprimeix l'agent",
+    "deleteConfirm": "Vols suprimir aquest agent? L'historial d'execucions es conserva.",
+    "runNow": "Executa ara",
+    "runPromptPlaceholder": "Missatge opcional per a aquesta execució",
+    "runFailed": "L'execució ha fallat",
+    "runSucceeded": "L'execució ha acabat",
+    "eventSubscriptions": "Subscripcions a esdeveniments",
+    "chat": "Xateja amb aquest agent"
+  },
+  "agentNew": {
+    "title": "Agent nou",
+    "create": "Crea"
+  },
+  "chat": {
+    "title": "Xat",
+    "newTitle": "Xat nou",
+    "pickAgent": "Qui ha de respondre?",
+    "yourAgents": "Els teus agents",
+    "needsCredits": "Els xats necessiten crèdits i el teu espai de treball no en té. Recarrega per iniciar un xat.",
+    "composerNoCredits": "Sense crèdits",
+    "composerPlaceholder": "Pregunta el que vulguis…",
+    "empty": "Envia un missatge per començar",
+    "creditsEmpty": "El teu espai de treball s'ha quedat sense crèdits d'IA. Recarrega al web per seguir xatejant.",
+    "aiUnavailable": "La IA no està disponible en aquest servidor ara mateix.",
+    "topUp": "Mostra els crèdits"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Gràfic",
+      "stats": "Xifres",
+      "table": "Taula",
+      "records": "Registres"
+    },
+    "expand": "Amplia",
+    "share": "Comparteix les dades",
+    "other": "Altres",
+    "showAllRows": {
+      "one": "Mostra {count} fila",
+      "other": "Mostra les {count} files",
+      "many": "Mostra les {count} files"
+    },
+    "askPrompt": "Explica'm més sobre «{label}» a «{title}».",
+    "askPromptValue": "Explica'm més sobre «{label}» ({value}) a «{title}».",
+    "csv": {
+      "label": "Etiqueta",
+      "value": "Valor",
+      "change": "Canvi (%)",
+      "type": "Tipus",
+      "status": "Estat",
+      "details": "Detalls",
+      "id": "Id"
+    }
+  },
+  "activity": {
+    "title": "Activitat",
+    "emptyTitle": "Encara res",
+    "emptySub": "Les execucions i respostes dels agents apareixeran aquí.",
+    "triggerManual": "Manual",
+    "triggerEvent": "Esdeveniment",
+    "triggerChat": "Xat",
+    "triggerRoutine": "Rutina"
+  },
+  "more": {
+    "title": "Més",
+    "workspace": "Espai de treball",
+    "credits": "Crèdits",
+    "creditsSub": "Saldo i ús",
+    "settings": "Configuració",
+    "settingsSub": "Aspecte, notificacions, tancament de sessió"
+  },
+  "credits": {
+    "title": "Crèdits",
+    "balance": "Saldo",
+    "remaining": {
+      "one": "{count} restant",
+      "other": "{count} restants",
+      "many": "{count} restants"
+    },
+    "allocation": "Assignació mensual",
+    "used": "{percent}% utilitzat en aquest període",
+    "exhausted": "Aquest espai de treball s'ha quedat sense crèdits d'IA.",
+    "low": "Els crèdits s'estan acabant.",
+    "topUpWeb": "Recarrega al web",
+    "topUpHint": "Compra crèdits al web: la compra dins de l'aplicació encara no està disponible.",
+    "resets": "Es restableix d'aquí a",
+    "daysRemaining": {
+      "one": "{count} dia",
+      "other": "{count} dies",
+      "many": "{count} dies"
+    }
+  },
+  "settings": {
+    "title": "Configuració"
+  },
+  "notifications": {
+    "channel": "Execucions i respostes dels agents"
+  }
+}

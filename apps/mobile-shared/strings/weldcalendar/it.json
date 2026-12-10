@@ -171,31 +171,31 @@
     "monthly": "Ogni mese",
     "yearly": "Ogni anno",
     "everyDays": {
-      "one": "Every day",
-      "other": "Every {count} days",
-      "many": "Every {count} days"
+      "one": "Ogni giorno ({count})",
+      "other": "Ogni {count} giorni",
+      "many": "Ogni {count} giorni"
     },
     "everyWeeks": {
-      "one": "Every week",
-      "other": "Every {count} weeks",
-      "many": "Every {count} weeks"
+      "one": "Ogni settimana ({count})",
+      "other": "Ogni {count} settimane",
+      "many": "Ogni {count} settimane"
     },
     "everyMonths": {
-      "one": "Every month",
-      "other": "Every {count} months",
-      "many": "Every {count} months"
+      "one": "Ogni mese ({count})",
+      "other": "Ogni {count} mesi",
+      "many": "Ogni {count} mesi"
     },
     "everyYears": {
-      "one": "Every year",
-      "other": "Every {count} years",
-      "many": "Every {count} years"
+      "one": "Ogni anno ({count})",
+      "other": "Ogni {count} anni",
+      "many": "Ogni {count} anni"
     },
     "onDays": "{rule} il {days}",
     "until": "{rule}, fino al {date}",
     "times": {
-      "one": "once",
-      "other": "{count} times",
-      "many": "{count} times"
+      "one": "{count} volta",
+      "other": "{count} volte",
+      "many": "{count} volte"
     },
     "withLimit": "{rule}, {limit}",
     "custom": "Si ripete con una pianificazione personalizzata",

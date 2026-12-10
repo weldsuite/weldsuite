@@ -1,0 +1,264 @@
+Invoice	Faturë
+Bill	Faturë furnitori
+Customer	Klient
+Supplier	Furnitor
+Contact	Kontakt
+Company	Kompani
+Lead	Klient i mundshëm
+Opportunity	Mundësi shitjeje
+Deal	Marrëveshje
+Pipeline	Tubacion shitjesh
+Quote	Ofertë
+Ticket	Tiketë
+Workspace	Hapësirë pune
+Member	Anëtar
+Role	Rol
+Permission	Leje
+Project	Projekt
+Task	Detyrë
+Sprint	Sprint
+Board	Tabelë
+Document	Dokument
+Spreadsheet	Fletë llogaritjeje
+Form	Formular
+Campaign	Fushatë
+Subscription	Abonim
+Plan	Plan
+Credits	Kredite
+Warehouse	Depo
+Inventory	Inventar
+Order	Porosi
+Product	Produkt
+Payment	Pagesë
+Journal entry	Regjistrim kontabël
+Ledger	Libër kryesor
+Tax	Tatim
+VAT	TVSH
+Payroll	Listëpagesa
+Employee	Punonjës
+Leave	Leje
+Timesheet	Fletë orësh
+Meeting	Takim
+Calendar	Kalendar
+Event	Ngjarje
+Mailbox	Kuti postare
+Inbox	Kutia hyrëse
+Draft	Skicë
+Template	Shabllon
+Signature	Nënshkrim
+Integration	Integrim
+Webhook	Webhook
+API key	Çelës API
+Automation	Automatizim
+Workflow	Rrjedhë pune
+Agent	Agjent
+Domain	Domen
+DNS record	Regjistrim DNS
+Dashboard	Paneli kryesor
+Report	Raport
+Analytics	Analitika
+Settings	Cilësimet
+Notification	Njoftim
+Attachment	Bashkëngjitje
+Comment	Koment
+Assignee	I ngarkuari
+Due date	Afati
+Priority	Prioriteti
+Archive	Arkivo
+Export	Eksporto
+Import	Importo
+Sign in	Hyr
+Sign out	Dil
+Password	Fjalëkalim
+Vault	Kasafortë
+Secret	Sekret
+Balance	Bilanc
+Budget	Buxhet
+Expense	Shpenzim
+Revenue	Të ardhura
+Reconciliation	Rakordim
+Fiscal year	Viti fiskal
+Credit note	Notë krediti
+Purchase order	Porosi blerjeje
+Stock	Stok
+Shipment	Dërgesë
+Refund	Rimbursim
+Discount	Zbritje
+Knowledge base	Bazë njohurish
+Article	Artikull
+Conversation	Bisedë
+Channel	Kanal
+Call	Thirrje
+Voicemail	Posta zanore
+Status	Statusi
+Cancel	Anulo
+Name	Emri
+Delete	Fshi
+Description	Përshkrimi
+Email	Email
+Type	Lloji
+Active	Aktiv
+Date	Data
+Notes	Shënime
+Save	Ruaj
+Edit	Ndrysho
+Try again	Provo përsëri
+Phone	Telefon
+Close	Mbyll
+Completed	Përfunduar
+Open	Hap
+Total	Totali
+Amount	Shuma
+None	Asnjë
+Remove	Hiq
+Title	Titulli
+Details	Detajet
+Other	Tjetër
+Saving…	Po ruhet…
+Cancelled	Anuluar
+Actions	Veprime
+Pending	Në pritje
+Done	Kryer
+All	Të gjitha
+State	Gjendja
+Created	Krijuar
+Failed	Dështoi
+Value	Vlera
+Saving...	Po ruhet...
+Reason	Arsyeja
+Paid	Paguar
+Unknown	E panjohur
+Category	Kategoria
+Source	Burimi
+Currency	Monedha
+Today	Sot
+Country	Shteti
+High	E lartë
+Overview	Përmbledhje
+Approved	Miratuar
+From	Nga
+Updated	Përditësuar
+Low	E ulët
+Overdue	Me vonesë
+Inactive	Joaktiv
+City	Qyteti
+Documents	Dokumente
+Team	Ekipi
+Medium	Mesatare
+People	Persona
+Address	Adresa
+Location	Vendndodhja
+Activity	Aktiviteti
+To	Për
+Duplicate	Dyfisho
+Back	Mbrapa
+Create	Krijo
+Owner	Pronari
+Note	Shënim
+Reference	Referenca
+Website	Faqja e internetit
+Closed	Mbyllur
+Error	Gabim
+Code	Kodi
+Department	Departamenti
+Loading…	Po ngarkohet…
+Add	Shto
+Tags	Etiketa
+Sent	Dërguar
+Period	Periudha
+Archived	Arkivuar
+Rename	Riemërto
+Yes	Po
+No	Jo
+Schedule	Planifiko
+Creating...	Po krijohet...
+Paused	Në pauzë
+Account	Llogaria
+Bank account	Llogari bankare
+Next	Tjetra
+Number	Numri
+Clear	Pastro
+Tasks	Detyra
+First name	Emri
+Last name	Mbiemri
+Delete {name}?	Të fshihet {name}?
+Subject	Subjekti
+Preview	Parapamje
+Save changes	Ruaj ndryshimet
+All statuses	Të gjitha statuset
+Loading...	Po ngarkohet...
+Month	Muaji
+Rejected	Refuzuar
+Text	Teksti
+Urgent	Urgjente
+Unassigned	E pacaktuar
+number	numri
+Projects	Projekte
+Actions for {name}	Veprime për {name}
+Time	Ora
+Customers	Klientë
+Due	Afati
+Mobile	Celular
+Approve	Mirato
+Download	Shkarko
+Load more	Ngarko më shumë
+Disconnect	Shkëput
+You	Ju
+Not set	Nuk është caktuar
+Contacts	Kontakte
+In progress	Në vazhdim
+Link	Lidhje
+History	Historiku
+Undo	Zhbëj
+Duration	Kohëzgjatja
+Person	Person
+Manual	Manual
+Size	Madhësia
+Events	Ngjarje
+Sales	Shitje
+Default	Parazgjedhja
+Filed	Dorëzuar
+View	Shiko
+Copied	U kopjua
+Reply	Përgjigju
+Vendor	Furnitor
+Scheduled	Planifikuar
+Change	Ndrysho
+Chat	Bisedë
+Share	Ndaj
+Companies	Kompani
+Save Changes	Ruaj ndryshimet
+Labels	Etiketa
+Bills	Fatura furnitorësh
+Expired	Skaduar
+Never	Asnjëherë
+Search	Kërko
+General	Të përgjithshme
+Review	Rishiko
+New	E re
+Day	Dita
+Yesterday	Dje
+Resolved	Zgjidhur
+Critical	Kritike
+Off	Joaktiv
+Subtotal	Nëntotali
+More actions	Më shumë veprime
+File	Skedar
+Creating…	Po krijohet…
+Pause	Pezullo
+Copy	Kopjo
+Label	Etiketa
+Members	Anëtarë
+Message	Mesazh
+number1, [number2], …	numri1, [numri2], …
+Monthly	Mujor
+Previous	Mbrapa
+Reject	Refuzo
+Send	Dërgo
+Conversations	Biseda
+Method	Metoda
+Open menu	Hap menynë
+Summary	Përmbledhje
+Retry	Provo përsëri
+Untitled	Pa titull
+Templates	Shabllone

@@ -1,0 +1,211 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "Jūsu kalendārs, lai kur jūs atrastos"
+  },
+  "common": {
+    "create": "Izveidot",
+    "notSet": "Nav iestatīts",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Sapulce",
+    "call": "Zvanīt",
+    "appointment": "Tikšanās",
+    "event": "Notikums",
+    "reminder": "Uzdevums",
+    "other": "Cits"
+  },
+  "status": {
+    "confirmed": "Apstiprināts",
+    "tentative": "Provizorisks",
+    "cancelled": "Atcelts"
+  },
+  "priority": {
+    "low": "Zema",
+    "normal": "Parasta",
+    "high": "Augsta",
+    "urgent": "Steidzams"
+  },
+  "response": {
+    "accepted": "Piedalīšos",
+    "declined": "Nepiedalīšos",
+    "tentative": "Varbūt",
+    "pending": "Nav atbildēts"
+  },
+  "tabs": {
+    "agenda": "Grafiks",
+    "month": "Mēnesis",
+    "calendars": "Kalendāri",
+    "more": "Vairāk"
+  },
+  "agenda": {
+    "title": "Grafiks",
+    "newEvent": "Jauns pasākums",
+    "emptyTitle": "Nav gaidāmu pasākumu",
+    "emptyDescription": "Šajā periodā nav ieplānotu pasākumu.",
+    "allDay": "Visu dienu",
+    "eventCount": {
+      "zero": "{count} pasākumu",
+      "one": "{count} pasākums",
+      "other": "{count} pasākumi"
+    }
+  },
+  "schedule": {
+    "earlier": "Agrāk",
+    "yesterday": "Vakar",
+    "today": "Šodien",
+    "tomorrow": "Rīt",
+    "thisWeek": "Šonedēļ",
+    "nextWeek": "Nākamā nedēļa",
+    "later": "Vēlāk"
+  },
+  "month": {
+    "previousMonth": "Iepriekšējais mēnesis",
+    "nextMonth": "Nākamajā mēnesī",
+    "noEventsTitle": "Šajā dienā nekā nav",
+    "noEventsDescription": "Pieskarieties plusam, lai pievienotu pasākumu."
+  },
+  "calendars": {
+    "title": "Kalendāri",
+    "mine": "Mani kalendāri",
+    "shared": "Man kopīgotie",
+    "newCalendar": "Izveidot kalendāru",
+    "nameLabel": "Nosaukums",
+    "namePlaceholder": "piem., Darbs, Personīgais",
+    "colorLabel": "Krāsa",
+    "colorNames": {
+      "blue": "Zila",
+      "red": "Sarkana",
+      "green": "Zaļa",
+      "amber": "Dzintara",
+      "violet": "Violeta",
+      "pink": "Rozā",
+      "cyan": "Ciāna",
+      "orange": "Oranža",
+      "teal": "Zilganzaļa",
+      "indigo": "Indigo"
+    },
+    "createFailed": "Kalendāru nevarēja izveidot",
+    "emptyTitle": "Kalendāru vēl nav",
+    "emptyDescription": "Izveidojiet kalendāru, lai sāktu plānošanu.",
+    "ensureFailed": "Noklusējuma kalendāru nevarēja iestatīt"
+  },
+  "event": {
+    "detailTitle": "Notikums",
+    "notFound": "Šis pasākums vairs neeksistē.",
+    "edit": "Rediģēt pasākumu",
+    "delete": "Dzēst pasākumu",
+    "deleteFailed": "Pasākumu nevarēja dzēst",
+    "deleteTitle": "Dzēst pasākumu?",
+    "deleteMessage": "\"{title}\" tiks dzēsts. To nevar atsaukt.",
+    "deleteAttendeesMessage": "Vai tiešām vēlaties dzēst šo pasākumu? Šo darbību nevar atsaukt.",
+    "deleteAndNotify": "Dzēst un paziņot",
+    "deleteQuietly": "Dzēst bez paziņošanas",
+    "addDescription": "Pievienot aprakstu...",
+    "details": "Informācija",
+    "type": "Veids",
+    "calendar": "Kalendārs",
+    "when": "Kad",
+    "repeats": "Atkārtot",
+    "priority": "Prioritāte",
+    "status": "Statuss",
+    "location": "Atrašanās vieta",
+    "meeting": "Sapulce",
+    "attendees": "Dalībnieki",
+    "created": "Izveidots",
+    "setPriority": "Iestatīt prioritāti",
+    "setLocation": "Iestatīt vietu",
+    "addAttendees": "Pievienot dalībniekus",
+    "task": "Uzdevums",
+    "autoScheduled": "Automātiski ieplānots",
+    "autoScheduledHint": "Ievietojis WeldSuite no saistīta uzdevuma vai aktivitātes.",
+    "readOnly": "Tikai skatīšana",
+    "readOnlyHint": "Šis kalendārs ir kopīgots ar jums skatīšanai."
+  },
+  "eventForm": {
+    "newTitle": "Jauns pasākums",
+    "editTitle": "Rediģēt pasākumu",
+    "titleLabel": "Nosaukums",
+    "titlePlaceholder": "Pasākuma nosaukums",
+    "titleRequired": "Nosaukums ir obligāts",
+    "descriptionLabel": "Apraksts",
+    "descriptionPlaceholder": "Pievienot aprakstu",
+    "calendarLabel": "Kalendārs",
+    "typeLabel": "Veids",
+    "allDayLabel": "Visas dienas pasākums",
+    "startsLabel": "Sākt",
+    "endsLabel": "Beigas",
+    "locationLabel": "Atrašanās vieta",
+    "locationPlaceholder": "Pievienot atrašanās vietu",
+    "virtualLabel": "Virtuāla sapulce",
+    "meetingUrlLabel": "Sapulces URL",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Ievadiet derīgu URL, kas sākas ar http:// vai https://",
+    "statusLabel": "Statuss",
+    "priorityLabel": "Prioritāte",
+    "repeatLabel": "Atkārtot",
+    "attendeesLabel": "Viesi",
+    "addGuests": "Pievienot viesus",
+    "attendeeEmailPlaceholder": "E-pasta adrese",
+    "addAttendee": "Pievienot viesi",
+    "removeAttendee": "Noņemt {name}",
+    "attendeeInvalid": "Ievadiet derīgu e-pasta adresi",
+    "attendeeDuplicate": "Šis viesis jau ir sarakstā",
+    "attendeeLimit": "Pasākumā var būt ne vairāk kā 100 viesu",
+    "notifyLabel": "Nosūtīt atjauninājuma e-pastu visiem dalībniekiem",
+    "submitCreate": "Izveidot",
+    "submitSave": "Atjaunināt",
+    "noWritableCalendar": "Pirms pasākumu pievienošanas nepieciešams kalendārs, ko varat rediģēt.",
+    "endBeforeStart": "Beigām jābūt pēc sākuma",
+    "pickDate": "Izvēlieties datumu",
+    "pickTime": "Izvēlieties laiku",
+    "createFailed": "Pasākumu nevarēja izveidot",
+    "updateFailed": "Pasākumu nevarēja saglabāt"
+  },
+  "repeat": {
+    "none": "Neatkārtojas",
+    "daily": "Katru dienu",
+    "weekdays": "Katru darbadienu",
+    "weekly": "Katru nedēļu",
+    "monthly": "Katru mēnesi",
+    "yearly": "Katru gadu",
+    "everyDays": {
+      "zero": "Katru {count}. dienu",
+      "one": "Katru {count}. dienu",
+      "other": "Katru {count}. dienu"
+    },
+    "everyWeeks": {
+      "zero": "Katru {count}. nedēļu",
+      "one": "Katru {count}. nedēļu",
+      "other": "Katru {count}. nedēļu"
+    },
+    "everyMonths": {
+      "zero": "Katru {count}. mēnesi",
+      "one": "Katru {count}. mēnesi",
+      "other": "Katru {count}. mēnesi"
+    },
+    "everyYears": {
+      "zero": "Katru {count}. gadu",
+      "one": "Katru {count}. gadu",
+      "other": "Katru {count}. gadu"
+    },
+    "onDays": "{rule}: {days}",
+    "until": "{rule}, līdz {date}",
+    "times": {
+      "zero": "{count} reižu",
+      "one": "{count} reizi",
+      "other": "{count} reizes"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Atkārtojas pēc pielāgota grafika",
+    "keepCustom": "Paturēt pašreizējo grafiku"
+  },
+  "settings": {
+    "title": "Vairāk",
+    "privacy": "Privātums",
+    "privacyPolicy": "Privātuma politika",
+    "terms": "Pakalpojuma noteikumi",
+    "contactSupport": "Sazināties ar atbalstu"
+  }
+}

@@ -1,0 +1,264 @@
+Invoice	Fattura
+Bill	Fattura tal-fornitur
+Customer	Klijent
+Supplier	Fornitur
+Contact	Kuntatt
+Company	Kumpanija
+Lead	Prospett
+Opportunity	Opportunità
+Deal	Ftehim
+Pipeline	Pipeline tal-bejgħ
+Quote	Kwotazzjoni
+Ticket	Biljett
+Workspace	Spazju tax-xogħol
+Member	Membru
+Role	Rwol
+Permission	Permess
+Project	Proġett
+Task	Kompitu
+Sprint	Sprint
+Board	Bord
+Document	Dokument
+Spreadsheet	Spreadsheet
+Form	Formola
+Campaign	Kampanja
+Subscription	Abbonament
+Plan	Pjan
+Credits	Krediti
+Warehouse	Maħżen
+Inventory	Inventarju
+Order	Ordni
+Product	Prodott
+Payment	Ħlas
+Journal entry	Dħul fil-ġurnal
+Ledger	Ktieb maġġur
+Tax	Taxxa
+VAT	VAT
+Payroll	Pagi
+Employee	Impjegat
+Leave	Liv
+Timesheet	Skeda tal-ħin
+Meeting	Laqgħa
+Calendar	Kalendarju
+Event	Avveniment
+Mailbox	Kaxxa postali
+Inbox	Inbox
+Draft	Abbozz
+Template	Mudell
+Signature	Firma
+Integration	Integrazzjoni
+Webhook	Webhook
+API key	Ċavetta API
+Automation	Awtomazzjoni
+Workflow	Fluss tax-xogħol
+Agent	Aġent
+Domain	Dominju
+DNS record	Rekord DNS
+Dashboard	Dashboard
+Report	Rapport
+Analytics	Analitika
+Settings	Settings
+Notification	Notifika
+Attachment	Anness
+Comment	Kumment
+Assignee	Assenjat
+Due date	Data tal-iskadenza
+Priority	Prijorità
+Archive	Arkivja
+Export	Esporta
+Import	Importa
+Sign in	Idħol
+Sign out	Oħroġ
+Password	Password
+Vault	Kaxxaforti
+Secret	Sigriet
+Balance	Bilanċ
+Budget	Baġit
+Expense	Spiża
+Revenue	Dħul
+Reconciliation	Rikonċiljazzjoni
+Fiscal year	Sena fiskali
+Credit note	Nota ta' kreditu
+Purchase order	Ordni tax-xiri
+Stock	Stokk
+Shipment	Konsenja
+Refund	Rifużjoni
+Discount	Skont
+Knowledge base	Bażi tal-għarfien
+Article	Artikolu
+Conversation	Konversazzjoni
+Channel	Kanal
+Call	Sejħa
+Voicemail	Posta tal-vuċi
+Status	Status
+Cancel	Ikkanċella
+Name	Isem
+Delete	Ħassar
+Description	Deskrizzjoni
+Email	Email
+Type	Tip
+Active	Attiv
+Date	Data
+Notes	Noti
+Save	Issejvja
+Edit	Editja
+Try again	Erġa' pprova
+Phone	Telefon
+Close	Għalaq
+Completed	Mitmum
+Open	Miftuħ
+Total	Total
+Amount	Ammont
+None	Xejn
+Remove	Neħħi
+Title	Titlu
+Details	Dettalji
+Other	Oħrajn
+Saving…	Qed jiġi ssejvjat…
+Cancelled	Ikkanċellat
+Actions	Azzjonijiet
+Pending	Pendenti
+Done	Magħmul
+All	Kollha
+State	Stat
+Created	Maħluq
+Failed	Falla
+Value	Valur
+Saving...	Qed jiġi ssejvjat...
+Reason	Raġuni
+Paid	Imħallas
+Unknown	Mhux magħruf
+Category	Kategorija
+Source	Sors
+Currency	Munita
+Today	Illum
+Country	Pajjiż
+High	Għolja
+Overview	Ħarsa ġenerali
+Approved	Approvat
+From	Minn
+Updated	Aġġornat
+Low	Baxxa
+Overdue	Skadut
+Inactive	Inattiv
+City	Belt
+Documents	Dokumenti
+Team	Tim
+Medium	Medja
+People	Nies
+Address	Indirizz
+Location	Lokazzjoni
+Activity	Attività
+To	Lil
+Duplicate	Duplika
+Back	Lura
+Create	Oħloq
+Owner	Sid
+Note	Nota
+Reference	Referenza
+Website	Websajt
+Closed	Magħluq
+Error	Żball
+Code	Kodiċi
+Department	Dipartiment
+Loading…	Qed jitgħabba…
+Add	Żid
+Tags	Tags
+Sent	Mibgħut
+Period	Perjodu
+Archived	Arkivjat
+Rename	Semmi mill-ġdid
+Yes	Iva
+No	Le
+Schedule	Ippjana
+Creating...	Qed jinħoloq...
+Paused	Sospiż
+Account	Kont
+Bank account	Kont bankarju
+Next	Li jmiss
+Number	Numru
+Clear	Neħħi
+Tasks	Kompiti
+First name	Isem
+Last name	Kunjom
+Delete {name}?	Ħassar {name}?
+Subject	Suġġett
+Preview	Dehra minn qabel
+Save changes	Issejvja t-tibdiliet
+All statuses	L-istatus kollha
+Loading...	Qed jitgħabba...
+Month	Xahar
+Rejected	Miċħud
+Text	Test
+Urgent	Urġenti
+Unassigned	Mhux assenjat
+number	numru
+Projects	Proġetti
+Actions for {name}	Azzjonijiet għal {name}
+Time	Ħin
+Customers	Klijenti
+Due	Dovut
+Mobile	Mowbajl
+Approve	Approva
+Download	Niżżel
+Load more	Tella' aktar
+Disconnect	Skonnettja
+You	Int
+Not set	Mhux issettjat
+Contacts	Kuntatti
+In progress	Għaddej
+Link	Link
+History	Storja
+Undo	Irrevoka
+Duration	Tul ta' żmien
+Person	Persuna
+Manual	Manwali
+Size	Daqs
+Events	Avvenimenti
+Sales	Bejgħ
+Default	Default
+Filed	Ippreżentat
+View	Ara
+Copied	Ikkupjat
+Reply	Wieġeb
+Vendor	Fornitur
+Scheduled	Ippjanat
+Change	Biddel
+Chat	Chat
+Share	Qasam
+Companies	Kumpaniji
+Save Changes	Issejvja t-tibdiliet
+Labels	Tikketti
+Bills	Fatturi tal-fornituri
+Expired	Skada
+Never	Qatt
+Search	Fittex
+General	Ġenerali
+Review	Irrevedi
+New	Ġdid
+Day	Jum
+Yesterday	Ilbieraħ
+Resolved	Solvut
+Critical	Kritiku
+Off	Mitfi
+Subtotal	Subtotal
+More actions	Aktar azzjonijiet
+File	Fajl
+Creating…	Qed jinħoloq…
+Pause	Waqqaf
+Copy	Ikkopja
+Label	Tikketta
+Members	Membri
+Message	Messaġġ
+number1, [number2], …	numru1, [numru2], …
+Monthly	Xahri
+Previous	Preċedenti
+Reject	Irrifjuta
+Send	Ibgħat
+Conversations	Konversazzjonijiet
+Method	Metodu
+Open menu	Iftaħ il-menu
+Summary	Sommarju
+Retry	Erġa' pprova
+Untitled	Mingħajr titlu
+Templates	Mudelli

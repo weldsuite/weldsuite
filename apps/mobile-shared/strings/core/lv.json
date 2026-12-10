@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "Atcelt",
+    "tryAgain": "Mēģināt vēlreiz",
+    "continue": "Turpināt",
+    "signOut": "Izrakstīties",
+    "loading": "Notiek ielāde…",
+    "save": "Saglabāt",
+    "delete": "Dzēst",
+    "edit": "Rediģēt",
+    "done": "Gatavs",
+    "close": "Aizvērt",
+    "add": "Pievienot",
+    "search": "Meklēt",
+    "today": "Šodien",
+    "yesterday": "Vakar",
+    "tomorrow": "Rīt",
+    "none": "Nav"
+  },
+  "signIn": {
+    "button": "Pieteikties",
+    "createAccount": "Izveidot kontu",
+    "server": "Serveris: {server}",
+    "failed": "Pieteikšanās neizdevās. Mēģiniet vēlreiz.",
+    "unreachable": "Pieteikšanās serverim nevar piekļūt. Pārbaudiet savienojumu un mēģiniet vēlreiz."
+  },
+  "server": {
+    "unreachable": "Serverim {server} nevar piekļūt. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
+    "notWeldsuite": "{server} nav WeldSuite serveris.",
+    "noMobileSignIn": "{server} vēl neļauj izmantot mobilās lietotnes. Jautājiet tā administratoram.",
+    "appUnavailable": "{app} nav pieejama serverī {server}."
+  },
+  "workspace": {
+    "choose": "Izvēlieties darbvietu",
+    "loading": "Notiek jūsu darbvietu ielāde…",
+    "noneTitle": "Vēl nav darbvietas",
+    "noneDescription": "Jūsu konts nav nevienā WeldSuite darbvietā. Izveidojiet to tīmeklī vai lūdziet uzaicinājumu, pēc tam pārbaudiet vēlreiz.",
+    "checkAgain": "Pārbaudīt vēlreiz"
+  },
+  "lock": {
+    "title": "{app} ir bloķēta",
+    "unlock": "Atbloķēt",
+    "noScreenLockTitle": "Iestatiet ekrāna bloķēšanu",
+    "noScreenLockDescription": "{app} glabā jūsu datus aiz tālruņa ekrāna bloķēšanas. Iestatījumos iestatiet piekļuves kodu, PIN vai kustību, pēc tam atgriezieties.",
+    "openSettings": "Atvērt iestatījumus"
+  },
+  "update": {
+    "title": "Atjaunināt {app}",
+    "description": "Šī {app} versija vairs nedarbojas ar jūsu serveri. Atjauniniet to, lai turpinātu.",
+    "button": "Atvērt veikalu"
+  },
+  "errors": {
+    "generic": "Kaut kas nogāja greizi. Mēģiniet vēlreiz.",
+    "offline": "Jūs esat bezsaistē. Izveidojiet savienojumu ar internetu un mēģiniet vēlreiz.",
+    "forbidden": "Jums nav piekļuves tam. Jautājiet darbvietas administratoram.",
+    "notFound": "Tā vairs neeksistē.",
+    "loadFailed": "To nevarēja ielādēt."
+  },
+  "settings": {
+    "title": "Iestatījumi",
+    "account": "Konts",
+    "workspace": "Darbvieta",
+    "switchWorkspace": "Pārslēgt darbvietu",
+    "server": "Serveris",
+    "security": "Drošība",
+    "lock": "Bloķēt ar {method}",
+    "lockDescription": "{app} pieprasa {method}, kad to atverat, un vēlreiz pēc minūtes fonā.",
+    "passcode": "Piekļuves kods",
+    "appearance": "Izskats",
+    "system": "Sistēma",
+    "light": "Gaišs",
+    "dark": "Tumšs",
+    "language": "Valoda",
+    "notifications": "Paziņojumi",
+    "notificationsOn": "Ieslēgts",
+    "notificationsOff": "Paziņojumi lietotnei {app} ir izslēgti. Ieslēdziet tos tālruņa iestatījumos.",
+    "openSettings": "Atvērt iestatījumus",
+    "signOut": "Izrakstīties",
+    "signOutTitle": "Vai izrakstīties no {app}?",
+    "signOutMessage": "Lai izmantotu {app} šajā tālrunī, būs jāpiesakās vēlreiz.",
+    "version": "Versija {version}",
+    "deleteAccount": "Dzēst kontu",
+    "deleteAccountTitle": "Vai dzēst savu kontu?",
+    "deleteAccountMessage": "Jūsu konts, profils un piekļuve visām darbvietām tiek neatgriezeniski noņemta. To pabeidzat sava konta lapā.",
+    "deleteAccountContinue": "Doties uz manu kontu",
+    "deleteAccountUnavailable": "Jūsu serveris to lietotnē nepiedāvā. Lūdziet tā administratoram dzēst jūsu kontu."
+  }
+}

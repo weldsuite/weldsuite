@@ -1,0 +1,426 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "Anglice",
+    "nl": "Nederlands",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Français",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Español",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Onerans…",
+    "tryAgain": "Iterum temptare",
+    "cancel": "Abrogare",
+    "save": "Servare",
+    "saving": "Servatur…",
+    "delete": "Delere",
+    "edit": "Recensere",
+    "close": "Claudere",
+    "copy": "Copia",
+    "done": "Factum",
+    "add": "Addere",
+    "back": "Retro",
+    "on": "Activum",
+    "off": "Non",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Tesserae",
+    "vaults": "Armaria",
+    "generator": "Generator",
+    "settings": "Optiones"
+  },
+  "auth": {
+    "subtitle": "Tesserae turmae tuae, in telephono tuo",
+    "signInTitle": "Ingredere in WeldPass"
+  },
+  "noWorkspace": {
+    "title": "Nondum spatium operis",
+    "description": "Ratio tua in nullo spatio operis WeldSuite est. Unum in interrete crea, vel invitationem pete, deinde iterum proba.",
+    "create": "Crea spatium operis",
+    "check": "Examina iterum",
+    "signOut": "Egredere"
+  },
+  "lock": {
+    "title": "WeldPass clausum est",
+    "description": "Aperi ut armaria tua videas.",
+    "unlock": "Resolvere",
+    "prompt": "Aperire WeldPass",
+    "revealPrompt": "Monstra hanc rem",
+    "copyPrompt": "Exscribere ex WeldPass",
+    "editPrompt": "Recensere hanc rem",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "vestigium digiti",
+    "biometrics": "biometria",
+    "noScreenLockTitle": "Clausuram scaenae institue",
+    "noScreenLockDescription": "WeldPass tesseras tuas post clausuram scaenae telephoni tui servat. Pone tesseram numericam, PIN vel schema in Optionibus, deinde redi.",
+    "openSettings": "Aperi Optiones"
+  },
+  "types": {
+    "login": "Ingressus",
+    "note": "Nota secreta",
+    "card": "Tessera",
+    "loginPlural": "Ingressus",
+    "notePlural": "Notae",
+    "cardPlural": "Chartae"
+  },
+  "items": {
+    "title": "Tesserae",
+    "search": "Tesseras quaerere",
+    "all": "Omnes",
+    "empty": "Nondum tesserae",
+    "emptyDescription": "Adde ingressum, notam securam vel chartam. In armario personali tuo servatur nisi communem eligis.",
+    "noMatches": "Nihil congruit",
+    "noMatchesDescription": "Aliam quaestionem vel filtrum tempta.",
+    "offlineBanner": "Offline · exemplar ex {time} monstratur",
+    "add": "Addere rem",
+    "count": {
+      "one": "{count} res",
+      "other": "{count} res"
+    },
+    "hasTotp": "Codicem 2FA habet"
+  },
+  "vaults": {
+    "title": "Armaria",
+    "personal": "Personalia",
+    "personalDescription": "Solus tu hoc armarium vides.",
+    "shared": "Communicatum",
+    "empty": "Nondum armaria",
+    "emptyDescription": "Armarium personale tuum hic apparet cum WeldPass id instituit.",
+    "roles": {
+      "viewer": "Spectator",
+      "editor": "Editor",
+      "manager": "Procurator",
+      "none": "Non socius"
+    },
+    "members": {
+      "one": "{count} socius",
+      "other": "{count} socii"
+    },
+    "noItems": "Hoc armarium vacuum est",
+    "noItemsDescription": "Res hic additae cum omnibus in armario communicantur.",
+    "noItemsPersonalDescription": "Res hic additae solum tibi visibiles sunt.",
+    "readOnly": "Hoc armarium videre potes, non mutare.",
+    "notMember": "Ut administrator spatii operis administrare potes quis aditum ad hoc armarium habeat, sed tesseras in eo videre non potes. Adde te ut socium ut eas aperias.",
+    "notMemberTitle": "Socius huius armarii non es"
+  },
+  "item": {
+    "username": "Nomen utentis",
+    "password": "Tessera",
+    "website": "Situs interretialis",
+    "openWebsite": "Situm aperire",
+    "totp": "Codex 2FA",
+    "totpExpires": {
+      "one": "{count}s relicta",
+      "other": "{count}s relicta"
+    },
+    "totpOffline": "Nexum requirit",
+    "notes": "Notae",
+    "content": "Nota",
+    "cardholder": "Possessor cartae",
+    "number": "Numerus chartae",
+    "expiry": "Exspiratio",
+    "cvc": "Codex securitatis",
+    "apps": "Apps Android",
+    "vault": "Armarium",
+    "show": "Ostendere",
+    "hide": "Celare",
+    "hidden": "Celatum",
+    "copied": "{field} exscriptum",
+    "copiedSecret": "{field} exscriptum. Intra 30 secundas e tabula transcriptoria delebitur.",
+    "deleteTitle": "Delere “{title}”?",
+    "deleteMessage": "Haec rem pro omnibus qui eam in hoc armario vident removet. Hoc infectum fieri non potest.",
+    "deletePersonalMessage": "Hoc elementum ex armario tuo personali removet. Hoc infectum fieri non potest.",
+    "deleted": "Res deleta est",
+    "notFound": "Hoc elementum iam non exstat",
+    "totpExpired": "Codex exspiravit.",
+    "totpFailed": "Codex generari non potuit.",
+    "showCode": "Codicem ostendere",
+    "copyCode": "Exscribere codicem",
+    "copyUsername": "Nomen usoris exscribere",
+    "copyPassword": "Tesseram exscribere",
+    "copyNumber": "Numerum cartae exscribere",
+    "copyCvc": "Codicem securitatis exscribere",
+    "updatedMeta": "Renovatum {time} · v{version}",
+    "auditNote": "Secretum revelare vel exscribere in actione armarii notatur."
+  },
+  "form": {
+    "editTitle": "Recensere “{title}”",
+    "type": "Genus",
+    "vault": "Armarium",
+    "title": "Titulus",
+    "titleRequired": "Insere titulum.",
+    "url": "Situs interretialis",
+    "urlPlaceholder": "https://example.com",
+    "username": "Nomen utentis",
+    "password": "Tessera",
+    "generate": "Generare",
+    "totp": "Codex 2FA",
+    "totpHelp": "Insere clavem institutionis (base32) vel nexum otpauth:// ex situ.",
+    "notes": "Notae",
+    "content": "Nota",
+    "cardholder": "Possessor cartae",
+    "number": "Numerus chartae",
+    "expiry": "Exspiratio",
+    "cvc": "Codex securitatis",
+    "apps": "Apps Android",
+    "appsHelp": "Nomina fasciculorum, singula in singulis lineis (e.g. com.example.app). Telephonum tuum Android hanc ingressionem in illis appis offert.",
+    "appsInvalid": "Hoc nomen fasciculi Android non est: {apps}",
+    "noWritableVault": "Elementa nulli armario addere non potes.",
+    "saved": "Res servata est",
+    "created": "Res addita",
+    "fromAutofill": "Servare ingressionem modo usitatam",
+    "addTitle": "Addere rem",
+    "addDescription": "Elige quid servandum sit et ubi.",
+    "editDescription": "Servatio rem substituit et versionem priorem in historia retinet.",
+    "typeLocked": "Genus elementi post creationem mutari non potest.",
+    "sharedVaultHint": "Omnes in hoc armario hanc rem videre poterunt.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "MM/YY"
+  },
+  "customFields": {
+    "title": "Campi proprii",
+    "add": "Addere campum",
+    "label": "Titulus",
+    "labelPlaceholder": "Nomen campi",
+    "labelRequired": "Insere titulum.",
+    "value": "Valor",
+    "kind": "Genus",
+    "remove": "Campum removere",
+    "moveUp": "Sursum movere",
+    "moveDown": "Deorsum movere",
+    "dateInvalid": "Utere forma YYYY-MM-DD.",
+    "datePlaceholder": "AAAA-MM-DD",
+    "limit": "Elementum usque ad 50 agros proprios continet.",
+    "copy": "{field} exemplare",
+    "openLink": "Aperire nexum",
+    "sendEmail": "Mittere epistulam electronicam",
+    "call": "Voca",
+    "revealHint": "Revela rem ut campos proprios videas.",
+    "kinds": {
+      "text": "Textus",
+      "multiline": "Textus multilinearis",
+      "hidden": "Celatum",
+      "url": "Nexus",
+      "email": "Epistula electronica",
+      "phone": "Telephonum",
+      "date": "Dies"
+    }
+  },
+  "templates": {
+    "startFrom": "Exemplar",
+    "blank": "Sine exemplari",
+    "builtIn": "Inaedificata",
+    "workspace": "Spatium operis tuum",
+    "switchHint": "Mutatio campos impletos retinet."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Servus",
+      "fields": {
+        "hostname": "Nomen hospitis",
+        "port": "Portus",
+        "admin_url": "URL administrationis"
+      }
+    },
+    "database": {
+      "name": "Basis datorum",
+      "fields": {
+        "host": "Hospes",
+        "port": "Portus",
+        "database": "Basis datorum",
+        "connection_string": "Series coniunctionis"
+      }
+    },
+    "api_key": {
+      "name": "Clavis API",
+      "fields": {
+        "key_id": "ID clavis",
+        "secret": "Secretum",
+        "endpoint": "Terminus",
+        "expires": "Exspirat"
+      }
+    },
+    "ssh_key": {
+      "name": "Clavis SSH",
+      "fields": {
+        "public_key": "Clavis publica",
+        "private_key": "Clavis privata",
+        "passphrase": "Phrasis tesserae",
+        "fingerprint": "Digitus impressus"
+      }
+    },
+    "wifi": {
+      "name": "Rete Wi-Fi",
+      "fields": {
+        "network_name": "Nomen retis",
+        "password": "Tessera",
+        "security": "Securitas"
+      }
+    },
+    "software_licence": {
+      "name": "Licentia programmatis",
+      "fields": {
+        "licence_key": "Clavis licentiae",
+        "licensed_to": "Licentiatus",
+        "email": "Epistula electronica",
+        "purchased": "Emptum",
+        "expires": "Exspirat"
+      }
+    },
+    "bank_account": {
+      "name": "Ratio argentaria",
+      "fields": {
+        "account_holder": "Dominus rationis",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Argentaria"
+      }
+    },
+    "identity_document": {
+      "name": "Documentum identitatis",
+      "fields": {
+        "document_number": "Numerus documenti",
+        "full_name": "Nomen plenum",
+        "date_of_birth": "Dies natalis",
+        "issued": "Emissum",
+        "expires": "Exspirat",
+        "country": "Terra"
+      }
+    },
+    "card_pin": {
+      "name": "Charta cum PIN",
+      "fields": {
+        "pin": "PIN",
+        "billing_address": "Locus rationum"
+      }
+    }
+  },
+  "generator": {
+    "title": "Generator",
+    "length": "Longitudo: {count}",
+    "uppercase": "Maiusculae",
+    "digits": "Cifrae",
+    "symbols": "Symbola",
+    "regenerate": "Aliam generare",
+    "copy": "Tesseram exscribere",
+    "use": "Hac tessera uti",
+    "hint": "Litterae similes (l, 1, I, O, 0) omittuntur, ut e scaena legi vel scribi possit."
+  },
+  "strength": {
+    "weak": "Infirma",
+    "fair": "Mediocris",
+    "strong": "Fortis"
+  },
+  "health": {
+    "title": "Sanitas tesserarum",
+    "weak": "Infirma",
+    "reused": "Iteratae",
+    "old": "Veteres",
+    "fixHint": "Infirmissimae primae. Aperi ingressum ut tesseram eius mutes.",
+    "reusedOn": {
+      "one": "Iteratum in {count} ingressionibus",
+      "other": "Iteratum in {count} ingressionibus"
+    },
+    "attentionTitle": "Attentionem requirit",
+    "allHealthy": "Omnes tesserae sanae videntur.",
+    "emptyDescription": "Adde ingressus cum tessera et hic inspicientur."
+  },
+  "settings": {
+    "title": "Optiones",
+    "offline": "Exemplar sine nexu",
+    "offlineFooter": "Exemplar cryptatum armariorum quae aperire potes, ut WeldPass sine nexu operetur. Mutationes nexum requirunt.",
+    "offlineReady": "In hoc telephono · synchronizatum {time}",
+    "offlineSyncing": "In hoc telephono · synchronizatur…",
+    "offlineLocked": "Aperitur cum WeldPass resolvis",
+    "offlineUnavailable": "Face ID, Touch ID vel impressionem digiti in hoc telephono institutam requirit.",
+    "offlineDisabled": "Spatium operis tui exemplaria sine nexu exstinxit.",
+    "offlineRevoked": "Exemplar huius telephoni remotum est. Iterum accende ut hic exemplar serves.",
+    "offlineOff": "Hic servitor exemplaria sine nexu non servat.",
+    "offlineNoConnection": "Sine nexu es · exemplar ex {time}",
+    "syncNow": "Synchronizare nunc",
+    "turnOnAgain": "Iterum accendere",
+    "devices": "Telephona cum exemplari",
+    "thisPhone": "Hoc telephonum",
+    "removeDevice": "Removere",
+    "removeDeviceTitle": "Removere “{name}”?",
+    "removeDeviceMessage": "Exemplar eius offline delebitur, proxima vice cum coniungitur.",
+    "removed": "Remota",
+    "lastSync": "Synchronizatum {time}",
+    "neverSynced": "Numquam synchronizatum",
+    "autofill": "Complementum automaticum",
+    "autofillOn": "WeldPass tesseras in appis et paginis interretialibus complet.",
+    "autofillOff": "WeldPass in optionibus complementi automatici telephoni accende, ut tesseras in appis et paginis interretialibus compleat.",
+    "autofillNeedsCopy": "Complementum automaticum exemplar sine nexu legit, itaque unum in hoc telephono requirit.",
+    "autofillTurnOn": "Activare",
+    "security": "Securitas",
+    "lock": "Claude per {method}",
+    "lockAlwaysOn": "Semper accensum. WeldPass post minutam in tergo iterum rogat, et antequam tesseram ostendit vel exscribit.",
+    "health": "Sanitas tesserarum",
+    "workspace": "Spatium operis",
+    "switchWorkspace": "Muta spatium operis",
+    "server": "Servus",
+    "appearance": "Species",
+    "system": "Systema",
+    "light": "Lucidum",
+    "dark": "Obscurum",
+    "language": "Lingua",
+    "account": "Ratio",
+    "signOut": "Egredere",
+    "signOutTitle": "Egredi ex WeldPass?",
+    "signOutMessage": "Iterum ingredi debes ut armaria tua in hoc telephono videas.",
+    "version": "Versio {version}"
+  },
+  "errors": {
+    "generic": "Aliquid erravit. Iterum conare.",
+    "offline": "Offline es. Coniunge ad interrete et iterum conare.",
+    "forbidden": "Facultatem hoc faciendi non habes. Roga curatorem armarii.",
+    "viewerOnly": "Hoc armarium videre potes, non mutare.",
+    "notFound": "Hoc elementum vel armarium iam non exstat.",
+    "crypto": "WeldPass armaria in hoc servitore nunc aperire non potest. Administratorem roga ut clavem WeldPass inspiciat.",
+    "loadFailed": "Armaria tua onerari non potuerunt."
+  },
+  "autofill": {
+    "fillWith": "Complere per WeldPass",
+    "unlockReason": "WeldPass resolve ut compleatur",
+    "choose": "Ingressionem elige",
+    "empty": "Nullae ingressiones in WeldPass.",
+    "noCopy": "WeldPass aperi et semel resolve, deinde hic complere potest."
+  }
+}

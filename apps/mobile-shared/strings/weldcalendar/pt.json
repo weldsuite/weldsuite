@@ -1,0 +1,211 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "Seu calendário, onde você estiver"
+  },
+  "common": {
+    "create": "Criar",
+    "notSet": "Não definido",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Reunião",
+    "call": "Ligar",
+    "appointment": "Compromisso",
+    "event": "Evento",
+    "reminder": "Tarefa",
+    "other": "Outros"
+  },
+  "status": {
+    "confirmed": "Confirmado",
+    "tentative": "Provisório",
+    "cancelled": "Cancelado"
+  },
+  "priority": {
+    "low": "Baixa",
+    "normal": "Normal",
+    "high": "Alta",
+    "urgent": "Urgente"
+  },
+  "response": {
+    "accepted": "Vou",
+    "declined": "Não vou",
+    "tentative": "Talvez",
+    "pending": "Não respondida"
+  },
+  "tabs": {
+    "agenda": "Agendamento",
+    "month": "Mês",
+    "calendars": "Calendários",
+    "more": "Mais"
+  },
+  "agenda": {
+    "title": "Agendamento",
+    "newEvent": "Novo evento",
+    "emptyTitle": "Nenhum evento futuro",
+    "emptyDescription": "Nenhum evento agendado neste período.",
+    "allDay": "O dia todo",
+    "eventCount": {
+      "one": "{count} evento",
+      "other": "{count} eventos",
+      "many": "{count} eventos"
+    }
+  },
+  "schedule": {
+    "earlier": "Anteriores",
+    "yesterday": "Ontem",
+    "today": "Hoje",
+    "tomorrow": "Amanhã",
+    "thisWeek": "Esta semana",
+    "nextWeek": "Próxima semana",
+    "later": "Mais tarde"
+  },
+  "month": {
+    "previousMonth": "Mês anterior",
+    "nextMonth": "Próximo mês",
+    "noEventsTitle": "Nada neste dia",
+    "noEventsDescription": "Toque no sinal de mais para adicionar um evento."
+  },
+  "calendars": {
+    "title": "Calendários",
+    "mine": "Meus calendários",
+    "shared": "Compartilhados comigo",
+    "newCalendar": "Criar calendário",
+    "nameLabel": "Nome",
+    "namePlaceholder": "p. ex.: Trabalho, Pessoal",
+    "colorLabel": "Cor",
+    "colorNames": {
+      "blue": "Azul",
+      "red": "Vermelho",
+      "green": "Verde",
+      "amber": "Âmbar",
+      "violet": "Violeta",
+      "pink": "Rosa",
+      "cyan": "Ciano",
+      "orange": "Laranja",
+      "teal": "Verde-azulado",
+      "indigo": "Índigo"
+    },
+    "createFailed": "Não foi possível criar o calendário",
+    "emptyTitle": "Nenhum calendário ainda",
+    "emptyDescription": "Crie um para começar a agendar.",
+    "ensureFailed": "Não foi possível configurar seu calendário padrão"
+  },
+  "event": {
+    "detailTitle": "Evento",
+    "notFound": "Este evento não existe mais.",
+    "edit": "Editar evento",
+    "delete": "Excluir evento",
+    "deleteFailed": "Não foi possível excluir o evento",
+    "deleteTitle": "Excluir evento?",
+    "deleteMessage": "\"{title}\" será excluído. Isso não pode ser desfeito.",
+    "deleteAttendeesMessage": "Tem certeza de que deseja excluir este evento? Esta ação não pode ser desfeita.",
+    "deleteAndNotify": "Excluir e notificar",
+    "deleteQuietly": "Excluir sem notificar",
+    "addDescription": "Adicionar descrição...",
+    "details": "Detalhes",
+    "type": "Tipo",
+    "calendar": "Calendário",
+    "when": "Quando",
+    "repeats": "Repetir",
+    "priority": "Prioridade",
+    "status": "Status",
+    "location": "Local",
+    "meeting": "Reunião",
+    "attendees": "Participantes",
+    "created": "Criado",
+    "setPriority": "Definir prioridade",
+    "setLocation": "Definir local",
+    "addAttendees": "Adicionar participantes",
+    "task": "Tarefa",
+    "autoScheduled": "Agendado automaticamente",
+    "autoScheduledHint": "Colocado pelo WeldSuite a partir de uma tarefa ou atividade vinculada.",
+    "readOnly": "Somente visualização",
+    "readOnlyHint": "Este calendário é compartilhado com você somente para visualização."
+  },
+  "eventForm": {
+    "newTitle": "Novo evento",
+    "editTitle": "Editar evento",
+    "titleLabel": "Título",
+    "titlePlaceholder": "Título do evento",
+    "titleRequired": "O título é obrigatório",
+    "descriptionLabel": "Descrição",
+    "descriptionPlaceholder": "Adicionar descrição",
+    "calendarLabel": "Calendário",
+    "typeLabel": "Tipo",
+    "allDayLabel": "Evento de dia inteiro",
+    "startsLabel": "Iniciar",
+    "endsLabel": "Fim",
+    "locationLabel": "Local",
+    "locationPlaceholder": "Adicionar local",
+    "virtualLabel": "Reunião virtual",
+    "meetingUrlLabel": "URL da reunião",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Informe uma URL válida, começando com http:// ou https://",
+    "statusLabel": "Status",
+    "priorityLabel": "Prioridade",
+    "repeatLabel": "Repetir",
+    "attendeesLabel": "Convidados",
+    "addGuests": "Adicionar convidados",
+    "attendeeEmailPlaceholder": "Endereço de e-mail",
+    "addAttendee": "Adicionar convidado",
+    "removeAttendee": "Remover {name}",
+    "attendeeInvalid": "Insira um endereço de e-mail válido",
+    "attendeeDuplicate": "Este convidado já está na lista",
+    "attendeeLimit": "Um evento pode ter no máximo 100 convidados",
+    "notifyLabel": "Enviar e-mail de atualização a todos os participantes",
+    "submitCreate": "Criar",
+    "submitSave": "Atualizar",
+    "noWritableCalendar": "Você precisa de um calendário que possa editar antes de adicionar eventos.",
+    "endBeforeStart": "O fim deve ser posterior ao início",
+    "pickDate": "Escolha uma data",
+    "pickTime": "Escolha um horário",
+    "createFailed": "Não foi possível criar o evento",
+    "updateFailed": "Não foi possível salvar o evento"
+  },
+  "repeat": {
+    "none": "Não se repete",
+    "daily": "Todos os dias",
+    "weekdays": "Todos os dias úteis",
+    "weekly": "Toda semana",
+    "monthly": "Todo mês",
+    "yearly": "Todo ano",
+    "everyDays": {
+      "one": "A cada {count} dia",
+      "other": "A cada {count} dias",
+      "many": "A cada {count} dias"
+    },
+    "everyWeeks": {
+      "one": "A cada {count} semana",
+      "other": "A cada {count} semanas",
+      "many": "A cada {count} semanas"
+    },
+    "everyMonths": {
+      "one": "A cada {count} mês",
+      "other": "A cada {count} meses",
+      "many": "A cada {count} meses"
+    },
+    "everyYears": {
+      "one": "A cada {count} ano",
+      "other": "A cada {count} anos",
+      "many": "A cada {count} anos"
+    },
+    "onDays": "{rule} em {days}",
+    "until": "{rule}, até {date}",
+    "times": {
+      "one": "{count} vez",
+      "other": "{count} vezes",
+      "many": "{count} vezes"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Repete em uma programação personalizada",
+    "keepCustom": "Manter a programação atual"
+  },
+  "settings": {
+    "title": "Mais",
+    "privacy": "Privacidade",
+    "privacyPolicy": "Política de privacidade",
+    "terms": "Termos de serviço",
+    "contactSupport": "Falar com o suporte"
+  }
+}

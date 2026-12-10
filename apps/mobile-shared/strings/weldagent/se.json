@@ -1,0 +1,193 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "AI-ageanttat du bargosaddjái"
+  },
+  "tabs": {
+    "home": "Ruoktu",
+    "agents": "Ageanttat",
+    "newChat": "Ođđa chat",
+    "activity": "Doaibma",
+    "more": "Eambbo"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Jurddaša…",
+    "send": "Sádde",
+    "pause": "Bisán",
+    "activate": "Aktiverere",
+    "runNow": "Jođit dál",
+    "running": "Jođiha…",
+    "back": "Ruovttoluotta"
+  },
+  "status": {
+    "draft": "Konsepta",
+    "setup": "Ásat…",
+    "active": "Aktiivalaš",
+    "paused": "Bisánan",
+    "queued": "Ráiddus",
+    "running": "Jođus",
+    "completed": "Gárvvis",
+    "failed": "Ii lihkostuvvan",
+    "cancelled": "Gaskkalduvvon",
+    "deferred": "Maŋiduvvon",
+    "success": "Lihkostuvvan"
+  },
+  "relativeTime": {
+    "never": "Goassige",
+    "justNow": "Dál dalán",
+    "minutesAgo": "{count} min dassái",
+    "hoursAgo": "{count} t dassái",
+    "daysAgo": "{count} b dassái"
+  },
+  "home": {
+    "title": "Ruoktu",
+    "credits": "Gredihtat",
+    "creditsSub": {
+      "one": "{count} báhtara",
+      "two": "{count} báhtara",
+      "other": "{count} báhtara"
+    },
+    "creditsLow": "Unni báhtaruvvomin",
+    "creditsEmpty": "Guorus",
+    "newChat": "Ođđa chat",
+    "newChatSub": "Ságasta ovtain bargosaji ageanttain",
+    "newAgent": "Ođđa ageanta",
+    "recentChats": "Maŋimus chatat",
+    "recentRuns": "Maŋemus jođihemit",
+    "emptyChats": "Ii vel ságastallamiid",
+    "emptyChatsSub": "Álggat chata ovtain du bargosaji ageanttain.",
+    "emptyRuns": "Ii vel ageantačađaheamit",
+    "emptyRunsSub": "Aktivere ageanta ja čađat dan, dahje vuordde dáhpáhusa mii áššáskuššá dan."
+  },
+  "agents": {
+    "title": "Ageanttat",
+    "searchPlaceholder": "Ohcat ageanttaid",
+    "createButton": "Ođđa ageanta",
+    "emptyTitle": "Ii vel ageanttat",
+    "emptySub": "Ráhkat bargosaji ageanta main leat rávvagat ja lobit.",
+    "noResultsTitle": "Eai heivvolaš ageanttat",
+    "untitled": "Namakeahtes ageanta",
+    "readyPreview": "Gárvvis ságastallat",
+    "lastRun": "Maŋimus čađaheapmi {time}",
+    "runs": {
+      "one": "{count} čađaheapmi",
+      "two": "{count} čađaheami",
+      "other": "{count} čađaheami"
+    }
+  },
+  "agentDetail": {
+    "title": "Ageanta",
+    "name": "Namma",
+    "namePlaceholder": "Vuovdinveahkki",
+    "description": "Čilgehus",
+    "descriptionPlaceholder": "Maid dát ageanta dahká",
+    "instructions": "Ohcalusat",
+    "instructionsPlaceholder": "Go ođđa oktavuohta ráhkaduvvo, listte maŋimus olbmuid…",
+    "permissions": "Lobit",
+    "permissionsHint": "Reaiddut rahpasit go sohpi lohpi addojuvvo.",
+    "tools": "Rahpasan reaiddut",
+    "noTools": "Ii vel rahpasan reaiddut. Addte lobiid bajábealde.",
+    "runs": "Maŋemus jođihemit",
+    "noRuns": "Ii vel čađaheamit",
+    "save": "Vurke",
+    "saved": "Vurkejuvvon",
+    "readOnly": "Dušše ageantta eaiggát dahje bargosaji hálddašeaddji sáhttá rievdadit dan.",
+    "delete": "Sihko ageantta",
+    "deleteConfirm": "Sihko dán ageantta? Dálá čađaheamihistorjá vurkejuvvo.",
+    "runNow": "Jođit dál",
+    "runPromptPlaceholder": "Dán čađaheapmái válljejuvvon dieđu",
+    "runFailed": "Čađaheapmi ii lihkostuvvan",
+    "runSucceeded": "Čađaheapmi gárvvistuvvui",
+    "eventSubscriptions": "Dáhpáhusdiŋgumat",
+    "chat": "Ságasta dán ageanttain"
+  },
+  "agentNew": {
+    "title": "Ođđa ageanta",
+    "create": "Ráhkat"
+  },
+  "chat": {
+    "title": "Chat",
+    "newTitle": "Ođđa chat",
+    "pickAgent": "Gii galgá vástit?",
+    "yourAgents": "Du ageanttat",
+    "needsCredits": "Chatat dárbbašit gredihtaid, ja du bargosadjis eai báhtarán. Deavdde gredihtaid vai sáhtát álggahit chata.",
+    "composerNoCredits": "Gredihtat nogaiga",
+    "composerPlaceholder": "Jeara maidege…",
+    "empty": "Sádde dieđu álggaheapmái",
+    "creditsEmpty": "Du bargosajis eai báhtarán AI-gredihtat. Deavdde neahtas vai sáhtát joatkit ságastallat.",
+    "aiUnavailable": "AI ii leat olámuttos dán bálvalusas dál.",
+    "topUp": "Geahča gredihtaid"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Diagrámma",
+      "stats": "Lohkut",
+      "table": "Dábela",
+      "records": "Dieđut"
+    },
+    "expand": "Viiddit",
+    "share": "Juhke dieđuid",
+    "other": "Eará",
+    "showAllRows": {
+      "one": "Čájet {count} ráiddu",
+      "two": "Čájet buot {count} ráidku",
+      "other": "Čájet buot {count} ráidku"
+    },
+    "askPrompt": "Muital eanet “{label}” birra “{title}”:s.",
+    "askPromptValue": "Muital eanet “{label}” ({value}) birra “{title}”:s.",
+    "csv": {
+      "label": "Merkem",
+      "value": "Árvu",
+      "change": "Rievdadus (%)",
+      "type": "Šládja",
+      "status": "Dilli",
+      "details": "Dieđut",
+      "id": "ID"
+    }
+  },
+  "activity": {
+    "title": "Doaibma",
+    "emptyTitle": "Ii maidige ain",
+    "emptySub": "Ageantačađaheamit ja vástádusat čájehuvvojit dáppe.",
+    "triggerManual": "Mánuála",
+    "triggerEvent": "Dáhpáhus",
+    "triggerChat": "Chat",
+    "triggerRoutine": "Rutiidna"
+  },
+  "more": {
+    "title": "Eambbo",
+    "workspace": "Bargosadji",
+    "credits": "Gredihtat",
+    "creditsSub": "Saldo ja geavaheapmi",
+    "settings": "Heivehusat",
+    "settingsSub": "Hápmi, dieđáhusat, čálit olggos"
+  },
+  "credits": {
+    "title": "Gredihtat",
+    "balance": "Saldo",
+    "remaining": {
+      "one": "{count} báhtara",
+      "two": "{count} báhtara",
+      "other": "{count} báhtara"
+    },
+    "allocation": "Mánnomearri",
+    "used": "{percent}% geavahuvvon dán áigodagas",
+    "exhausted": "Dán bargosajis eai báhtarán AI-gredihtat.",
+    "low": "Gredihtat leat unnomin.",
+    "topUpWeb": "Deavdde neahtas",
+    "topUpHint": "Oastte gredihtaid neahtas – app-siskkáldas oastin ii leat vel olámuttos.",
+    "resets": "Ođasmuvvá",
+    "daysRemaining": {
+      "one": "{count} beaivi",
+      "two": "{count} beaivvi",
+      "other": "{count} beaivvi"
+    }
+  },
+  "settings": {
+    "title": "Heivehusat"
+  },
+  "notifications": {
+    "channel": "Ageantačađaheamit ja vástádusat"
+  }
+}

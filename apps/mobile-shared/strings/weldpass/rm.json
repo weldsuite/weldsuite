@@ -1,0 +1,426 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "Englais",
+    "nl": "Nederlands",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Français",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Español",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Chargiar…",
+    "tryAgain": "Empruvar danovamain",
+    "cancel": "Interrumper",
+    "save": "Memorisar",
+    "saving": "Memorisar…",
+    "delete": "Stizzar",
+    "edit": "Modifitgar",
+    "close": "Serrar",
+    "copy": "Copiar",
+    "done": "Fatg",
+    "add": "Agiuntar",
+    "back": "Enavos",
+    "on": "Activà",
+    "off": "Dad ora",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Pleds-clav",
+    "vaults": "Safes",
+    "generator": "Generatur",
+    "settings": "Parameters"
+  },
+  "auth": {
+    "subtitle": "Ils pleds-clav da Vossa team, sin Voss telefonin",
+    "signInTitle": "S'annunziar tar WeldPass"
+  },
+  "noWorkspace": {
+    "title": "Anc nagin spazi da lavur",
+    "description": "Voss conto n'è en nagin spazi da lavur WeldSuite. Creai in sin il web u dumandai in invit e controllai silsuenter danovamain.",
+    "create": "Crear in spazi da lavur",
+    "check": "Controllar danovamain",
+    "signOut": "S'deconnectar"
+  },
+  "lock": {
+    "title": "WeldPass è bloccà",
+    "description": "Debloccai per vesair Vos safes.",
+    "unlock": "Debloccar",
+    "prompt": "Debloccar WeldPass",
+    "revealPrompt": "Mussar quest element",
+    "copyPrompt": "Copiar or da WeldPass",
+    "editPrompt": "Modifitgar quest element",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "scrutinar da pas-dits",
+    "biometrics": "biometria",
+    "noScreenLockTitle": "Configurar in bloccaziun da visur",
+    "noScreenLockDescription": "WeldPass tegna Voss pleds-clav davos la bloccaziun da visur da Voss telefonin. Definì in code, PIN u model en ils parameters e turnai silsuenter.",
+    "openSettings": "Avrir ils parameters"
+  },
+  "types": {
+    "login": "Login",
+    "note": "Notizia segira",
+    "card": "Carta",
+    "loginPlural": "Logins",
+    "notePlural": "Notizias",
+    "cardPlural": "Cartas"
+  },
+  "items": {
+    "title": "Pleds-clav",
+    "search": "Tschertgar pleds-clav",
+    "all": "Tut",
+    "empty": "Anc nagins pleds-clav",
+    "emptyDescription": "Agiuntai in login, ina notizia segira u ina carta. Quai vegn memorisà en Voss safe persunal, nun che Vus tschernis in cundividì.",
+    "noMatches": "Nagut correspunda",
+    "noMatchesDescription": "Empruvai ina autra tscherca u in auter filter.",
+    "offlineBanner": "Offline · mussa la copia da {time}",
+    "add": "Agiuntar ina posiziun",
+    "count": {
+      "one": "{count} element",
+      "other": "{count} elements"
+    },
+    "hasTotp": "Ha in code 2FA"
+  },
+  "vaults": {
+    "title": "Safes",
+    "personal": "Persunal",
+    "personalDescription": "Mo Vus pudais vesair quest safe.",
+    "shared": "Cundividì",
+    "empty": "Anc nagins safes",
+    "emptyDescription": "Voss safe persunal cumpara qua cura che WeldPass l'ha configurà.",
+    "roles": {
+      "viewer": "Lectur",
+      "editor": "Editur",
+      "manager": "Manader",
+      "none": "Betg commember"
+    },
+    "members": {
+      "one": "{count} commember",
+      "other": "{count} commembers"
+    },
+    "noItems": "Quest safe è vid",
+    "noItemsDescription": "Elements agiuntads qua vegnan cundividids cun tuts en il safe.",
+    "noItemsPersonalDescription": "Elements agiuntads qua èn visibels mo per Vus.",
+    "readOnly": "Vus pudais vesair quest safe, ma betg al modifitgar.",
+    "notMember": "Sco administratur dal spazi da lavur pudais Vus gestiunar tgi che ha access a quest safe, ma betg vesair ils pleds-clav ch'èn endadens. Agiuntai Vus sez sco commember per als avrir.",
+    "notMemberTitle": "Vus n'essas betg commember da quest safe"
+  },
+  "item": {
+    "username": "Num d'utilisader",
+    "password": "Pled-clav",
+    "website": "Website",
+    "openWebsite": "Avrir la website",
+    "totp": "Code 2FA",
+    "totpExpires": {
+      "one": "{count}s restants",
+      "other": "{count}s restants"
+    },
+    "totpOffline": "Dovra ina colliaziun",
+    "notes": "Notizias",
+    "content": "Remartga",
+    "cardholder": "Titular da la carta",
+    "number": "Numer da la carta",
+    "expiry": "Scadenza",
+    "cvc": "Code da segirezza",
+    "apps": "Apps Android",
+    "vault": "Safe",
+    "show": "Mussar",
+    "hide": "Zuppar",
+    "hidden": "Zuppà",
+    "copied": "{field} copià",
+    "copiedSecret": "{field} copià. Ei vegn stizzà da la tavla da stgalim en 30 secundas.",
+    "deleteTitle": "Stizzar «{title}»?",
+    "deleteMessage": "Quai allontanescha l'element per tut quels che al pon vesair en quest safe. Quai na po betg vegnir revocà.",
+    "deletePersonalMessage": "Quai allontanescha l'element da Vossa safe persunala. Quai na po betg vegnir revocà.",
+    "deleted": "Element stizzà",
+    "notFound": "Quest element n'exista betg pli",
+    "totpExpired": "Code scadì.",
+    "totpFailed": "Impussibel da generar in code.",
+    "showCode": "Mussar il code",
+    "copyCode": "Copiar il code",
+    "copyUsername": "Copiar il num d'utilisader",
+    "copyPassword": "Copiar il pled-clav",
+    "copyNumber": "Copiar il dumber da la carta",
+    "copyCvc": "Copiar il code da segirezza",
+    "updatedMeta": "Actualisà {time} · v{version}",
+    "auditNote": "Mussar u copiar in secret vegn registrà en l'activitad dal safe."
+  },
+  "form": {
+    "editTitle": "Modifitgar «{title}»",
+    "type": "Tip",
+    "vault": "Safe",
+    "title": "Titel",
+    "titleRequired": "Endatai in titel.",
+    "url": "Website",
+    "urlPlaceholder": "https://example.com",
+    "username": "Num d'utilisader",
+    "password": "Pled-clav",
+    "generate": "Generar",
+    "totp": "Code 2FA",
+    "totpHelp": "Encollai la clav da configuraziun (base32) u la colliaziun otpauth:// dal site.",
+    "notes": "Notizias",
+    "content": "Remartga",
+    "cardholder": "Titular da la carta",
+    "number": "Numer da la carta",
+    "expiry": "Scadenza",
+    "cvc": "Code da segirezza",
+    "apps": "Apps Android",
+    "appsHelp": "Nums da pachets, in per lingia (p. ex. com.example.app). Voss telefonin Android porscha quest annunzia en quellas apps.",
+    "appsInvalid": "Nagin num da pachet Android: {apps}",
+    "noWritableVault": "Vus na pudais agiuntar nagins elements ad ina safe.",
+    "saved": "Element memorisà",
+    "created": "Element agiuntà",
+    "fromAutofill": "Memorisar l'annunzia utilisada ussa",
+    "addTitle": "Agiuntar ina posiziun",
+    "addDescription": "Tscherni tge che Vus vulais memorisar e nua.",
+    "editDescription": "Memorisar remplazzescha l'element e tegna la versiun precedenta en la cronologia.",
+    "typeLocked": "Il tip na po betg vegnir midà suenter la creaziun da l'element.",
+    "sharedVaultHint": "Mintga persuna en quest safe vegn a pudair vesair quest element.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "MM/AA"
+  },
+  "customFields": {
+    "title": "Champs persunalisads",
+    "add": "Agiuntar in champ",
+    "label": "Etichetta",
+    "labelPlaceholder": "Num dal champ",
+    "labelRequired": "Endatai ina etichetta.",
+    "value": "Valur",
+    "kind": "Gener",
+    "remove": "Allontanar il champ",
+    "moveUp": "Spustar si",
+    "moveDown": "Spustar giu",
+    "dateInvalid": "Duvrai AAAA-MM-DD.",
+    "datePlaceholder": "AAAA-MM-DD",
+    "limit": "In element cuntegna maximalmain 50 champs persunalisads.",
+    "copy": "Copiar {field}",
+    "openLink": "Avrir la colliaziun",
+    "sendEmail": "Trametter in e-mail",
+    "call": "Telefonar",
+    "revealHint": "Mussai l'element per vesair ses champs persunalisads.",
+    "kinds": {
+      "text": "Text",
+      "multiline": "Text da plirs lingias",
+      "hidden": "Zuppà",
+      "url": "Colliaziun",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "date": "Data"
+    }
+  },
+  "templates": {
+    "startFrom": "Model",
+    "blank": "Nagin model",
+    "builtIn": "Integrads",
+    "workspace": "Voss spazi da lavur",
+    "switchHint": "Midar tegna ils champs ch'Vus avais emplenì."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Server",
+      "fields": {
+        "hostname": "Num da host",
+        "port": "Port",
+        "admin_url": "URL d'administraziun"
+      }
+    },
+    "database": {
+      "name": "Banca da datas",
+      "fields": {
+        "host": "Host",
+        "port": "Port",
+        "database": "Banca da datas",
+        "connection_string": "Chadaina da colliaziun"
+      }
+    },
+    "api_key": {
+      "name": "Clav API",
+      "fields": {
+        "key_id": "ID da la clav",
+        "secret": "Secret",
+        "endpoint": "Endpoint",
+        "expires": "Scada"
+      }
+    },
+    "ssh_key": {
+      "name": "Clav SSH",
+      "fields": {
+        "public_key": "Clav publica",
+        "private_key": "Clav privata",
+        "passphrase": "Passphrase",
+        "fingerprint": "Fingerprint"
+      }
+    },
+    "wifi": {
+      "name": "Rait Wi-Fi",
+      "fields": {
+        "network_name": "Num da la rait",
+        "password": "Pled-clav",
+        "security": "Segirezza"
+      }
+    },
+    "software_licence": {
+      "name": "Licenza da software",
+      "fields": {
+        "licence_key": "Clav da licenza",
+        "licensed_to": "Licenzià a",
+        "email": "E-mail",
+        "purchased": "Cumprà",
+        "expires": "Scada"
+      }
+    },
+    "bank_account": {
+      "name": "Conto bancar",
+      "fields": {
+        "account_holder": "Titular dal conto",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Banca"
+      }
+    },
+    "identity_document": {
+      "name": "Document d'identitad",
+      "fields": {
+        "document_number": "Numer dal document",
+        "full_name": "Num cumplet",
+        "date_of_birth": "Data da naschientscha",
+        "issued": "Emess",
+        "expires": "Scada",
+        "country": "Pajais"
+      }
+    },
+    "card_pin": {
+      "name": "Carta cun PIN",
+      "fields": {
+        "pin": "PIN",
+        "billing_address": "Adressa da facturaziun"
+      }
+    }
+  },
+  "generator": {
+    "title": "Generatur",
+    "length": "Lunghezza: {count}",
+    "uppercase": "Maiuscul",
+    "digits": "Cifras",
+    "symbols": "Segns",
+    "regenerate": "Generar in auter",
+    "copy": "Copiar il pled-clav",
+    "use": "Utilisar quest pled-clav",
+    "hint": "Segns che sumeglian in l'auter (l, 1, I, O, 0) vegnan laschads davent, uschè ch'ins po leger u scriver il pled-clav da l'ecran."
+  },
+  "strength": {
+    "weak": "Flaivel",
+    "fair": "Mesaun",
+    "strong": "Ferm"
+  },
+  "health": {
+    "title": "Sanadad dals pleds-clav",
+    "weak": "Flaivel",
+    "reused": "Reutilisads",
+    "old": "Vegls",
+    "fixHint": "Ils pli flaivs l'emprim. Avrai in login per midar ses pled-clav.",
+    "reusedOn": {
+      "one": "Reutilisà tar {count} annunzias",
+      "other": "Reutilisà tar {count} annunzias"
+    },
+    "attentionTitle": "Dovra attenziun",
+    "allHealthy": "Tut ils pleds-clav paran sauns.",
+    "emptyDescription": "Agiuntai logins cun in pled-clav ed els vegnan controllads qua."
+  },
+  "settings": {
+    "title": "Parameters",
+    "offline": "Copia offline",
+    "offlineFooter": "Ina copia criptada da las safes che Vus pudais avrir, uschè che WeldPass funcziunescha senza connexiun. Midadas dovran ina connexiun.",
+    "offlineReady": "Sin quest telefonin · sincronisà {time}",
+    "offlineSyncing": "Sin quest telefonin · sincronisaziun…",
+    "offlineLocked": "S'avra cura che Vus debloccais WeldPass",
+    "offlineUnavailable": "Pretenda Face ID, Touch ID u ina impronta digitala configurada sin quest telefonin.",
+    "offlineDisabled": "Voss spazi da lavur ha deactivà las copias offline.",
+    "offlineRevoked": "La copia da quest telefonin è vegnida allontanada. Activai ella danovamain per tegnair ina copia qua.",
+    "offlineOff": "Quest server na memorisescha naginas copias offline.",
+    "offlineNoConnection": "Vus essas offline · la copia da {time}",
+    "syncNow": "Sincronisar uss",
+    "turnOnAgain": "Activar danovamain",
+    "devices": "Telefonins cun copia",
+    "thisPhone": "Quest telefonin",
+    "removeDevice": "Allontanar",
+    "removeDeviceTitle": "Allontanar «{name}»?",
+    "removeDeviceMessage": "Sia copia offline vegn stizzada la proxima giada ch'el sa collia.",
+    "removed": "Allontanà",
+    "lastSync": "Sincronisà {time}",
+    "neverSynced": "Mai sincronisà",
+    "autofill": "Emplenida automatica",
+    "autofillOn": "WeldPass emplenescha pleds-clav en apps e sin websites.",
+    "autofillOff": "Activai WeldPass en las parameters d'emplenida automatica dal telefonin per emplenir pleds-clav en apps e sin websites.",
+    "autofillNeedsCopy": "L'emplenida automatica legia la copia offline, perquai dovra ella ina sin quest telefonin.",
+    "autofillTurnOn": "Activar",
+    "security": "Segirezza",
+    "lock": "Bloccar cun {method}",
+    "lockAlwaysOn": "Adina activ. WeldPass dumonda danovamain suenter ina minuta en il fund e avant ch'el mussa u copieschia in pled-clav.",
+    "health": "Sanadad dals pleds-clav",
+    "workspace": "Spazi da lavur",
+    "switchWorkspace": "Midar il spazi da lavur",
+    "server": "Server",
+    "appearance": "Preschentaziun",
+    "system": "Sistem",
+    "light": "Cler",
+    "dark": "Stgir",
+    "language": "Lingua",
+    "account": "Conto",
+    "signOut": "S'deconnectar",
+    "signOutTitle": "Sa deconnectar da WeldPass?",
+    "signOutMessage": "Vus stuais Vus annunziar danovamain per vesair Vossas safes sin quest telefonin.",
+    "version": "Versiun {version}"
+  },
+  "errors": {
+    "generic": "Insatge n'è betg ì bain. Empruvai danovamain.",
+    "offline": "Vus essas offline. Colliai-vus cun l'internet ed empruvai danovamain.",
+    "forbidden": "Vus n'avais betg la permissiun da far quai. Dumandai il manager da la safe.",
+    "viewerOnly": "Vus pudais vesair quest safe, ma betg al modifitgar.",
+    "notFound": "Quest element u questa safe n'exista betg pli.",
+    "crypto": "WeldPass na po ussa betg avrir safes sin quest server. Dumandai Voss administratur da controllar la clav da WeldPass.",
+    "loadFailed": "Impussibel da chargiar Vossas safes."
+  },
+  "autofill": {
+    "fillWith": "Emplenir cun WeldPass",
+    "unlockReason": "Debloccai WeldPass per emplenir",
+    "choose": "Tscherner in'annunzia",
+    "empty": "Naginas annunzias en WeldPass.",
+    "noCopy": "Avri WeldPass e debloccai-l ina giada, lura po el emplenir qua."
+  }
+}

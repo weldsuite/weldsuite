@@ -98,7 +98,7 @@
     "loadError": "Tuto schůzku nelze načíst",
     "actionFailed": "To nefungovalo. Zkuste to znovu.",
     "durationMinutes": "{minutes} min",
-    "durationHours": "{hours} h {minutes} min"
+    "durationHours": "{hours} hod {minutes} min"
   },
   "recording": {
     "title": "Nahrávka",

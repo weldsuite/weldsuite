@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "Abrogare",
+    "tryAgain": "Iterum temptare",
+    "continue": "Perge",
+    "signOut": "Egredere",
+    "loading": "Onerans…",
+    "save": "Servare",
+    "delete": "Delere",
+    "edit": "Recensere",
+    "done": "Factum",
+    "close": "Claudere",
+    "add": "Addere",
+    "search": "Quaerere",
+    "today": "Hodie",
+    "yesterday": "Heri",
+    "tomorrow": "Cras",
+    "none": "Nihil"
+  },
+  "signIn": {
+    "button": "Ingredere",
+    "createAccount": "Crea rationem",
+    "server": "Servitor: {server}",
+    "failed": "Ingressus non successit. Iterum conare.",
+    "unreachable": "Servitor ingressus adiri non potest. Coniunctionem tuam proba et iterum conare."
+  },
+  "server": {
+    "unreachable": "{server} adiri non potest. Coniunctionem tuam proba et iterum conare.",
+    "notWeldsuite": "{server} non est servitor WeldSuite.",
+    "noMobileSignIn": "{server} applicationes mobiles nondum permittit. Administratorem eius roga.",
+    "appUnavailable": "{app} in {server} praesto non est."
+  },
+  "workspace": {
+    "choose": "Elige spatium operis",
+    "loading": "Spatia operis tua onerantur…",
+    "noneTitle": "Nondum spatium operis",
+    "noneDescription": "Ratio tua in nullo spatio operis WeldSuite est. Unum in interrete crea, vel invitationem pete, deinde iterum proba.",
+    "checkAgain": "Examina iterum"
+  },
+  "lock": {
+    "title": "{app} clausa est",
+    "unlock": "Resolvere",
+    "noScreenLockTitle": "Clausuram scaenae institue",
+    "noScreenLockDescription": "{app} data tua post clausuram scaenae telephoni tui servat. Pone tesseram numericam, PIN vel schema in Optionibus, deinde redi.",
+    "openSettings": "Aperi Optiones"
+  },
+  "update": {
+    "title": "Renova {app}",
+    "description": "Haec versio {app} cum servitore tuo iam non operatur. Renova eam ut pergas.",
+    "button": "Aperi tabernam"
+  },
+  "errors": {
+    "generic": "Aliquid erravit. Iterum conare.",
+    "offline": "Offline es. Coniunge ad interrete et iterum conare.",
+    "forbidden": "Aditum ad hoc non habes. Administratorem spatii operis roga.",
+    "notFound": "Hoc iam non exstat.",
+    "loadFailed": "Hoc onerari non potuit."
+  },
+  "settings": {
+    "title": "Optiones",
+    "account": "Ratio",
+    "workspace": "Spatium operis",
+    "switchWorkspace": "Muta spatium operis",
+    "server": "Servus",
+    "security": "Securitas",
+    "lock": "Claude per {method}",
+    "lockDescription": "{app} {method} petit cum eam aperis, et iterum post minutam in tergo.",
+    "passcode": "Tessera numerica",
+    "appearance": "Species",
+    "system": "Systema",
+    "light": "Lucidum",
+    "dark": "Obscurum",
+    "language": "Lingua",
+    "notifications": "Notificationes",
+    "notificationsOn": "Activum",
+    "notificationsOff": "Notificationes pro {app} exstinctae sunt. Eas in optionibus telephoni tui activa.",
+    "openSettings": "Optiones aperire",
+    "signOut": "Egredere",
+    "signOutTitle": "Egredi ex {app}?",
+    "signOutMessage": "Iterum ingredi debebis ut {app} in hoc telephono uses.",
+    "version": "Versio {version}",
+    "deleteAccount": "Delere rationem",
+    "deleteAccountTitle": "Rationem tuam delere?",
+    "deleteAccountMessage": "Ratio tua, profilum et aditus ad omnia spatia operis in perpetuum removentur. Hoc in pagina rationis tuae perficis.",
+    "deleteAccountContinue": "Ad rationem meam ire",
+    "deleteAccountUnavailable": "Servitor tuus hoc in applicatione non offert. Administratorem eius roga ut rationem tuam deleat."
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Conventus visuales in itinere"
+  },
+  "tabs": {
+    "upcoming": "Futurum",
+    "history": "Historia",
+    "people": "Personae",
+    "settings": "Optiones"
+  },
+  "upcoming": {
+    "title": "Futurum",
+    "liveNow": "Nunc vivum",
+    "today": "Hodie",
+    "tomorrow": "Cras",
+    "later": "Postea",
+    "noDate": "Non programmatum",
+    "empty": "Nulli conventus futuri",
+    "emptyDescription": "Incipe conventum nunc vel programma unum in posterum.",
+    "newMeeting": "Novus conventus",
+    "joinWithCode": "Iungere cum codice"
+  },
+  "history": {
+    "title": "Historia",
+    "searchPlaceholder": "Quaerere conventus",
+    "searchClear": "Purga quaestionem",
+    "empty": "Nulli conventus praeteriti",
+    "emptyDescription": "Conventus finiti hic apparent.",
+    "noResults": "Nulli conventus cum quaestione tua congruunt",
+    "participants": {
+      "one": "{count} persona",
+      "other": "{count} personae"
+    }
+  },
+  "people": {
+    "title": "Personae",
+    "searchPlaceholder": "Personas quaerere",
+    "empty": "Nondum contactus",
+    "emptyDescription": "Contactus spatii operis tui hic apparent.",
+    "noResults": "Nemo cum quaestione tua congruit",
+    "meetings": "Conventus",
+    "noMeetings": "Nondum conventus cum hac persona",
+    "email": "Epistula electronica",
+    "phone": "Telephonum",
+    "meetNow": "Convenire nunc",
+    "meetNowHint": "Incipit conventum et nexum ei per epistulam mittit.",
+    "meetingWith": "Conventus cum {name}"
+  },
+  "list": {
+    "loadMoreError": "Plura onerari non potuerunt.",
+    "untitled": "Conventus sine titulo"
+  },
+  "status": {
+    "scheduled": "Constitutum",
+    "inProgress": "Vivum",
+    "completed": "Completum",
+    "cancelled": "Abrogatum",
+    "failed": "Defecit"
+  },
+  "meeting": {
+    "title": "Conventus",
+    "join": "Conventui adesse",
+    "start": "Incipere conventum",
+    "notScheduled": "Non programmatum",
+    "organizer": "Organizator",
+    "you": "Tu",
+    "joinCode": "Codex coniunctionis",
+    "copyCode": "Exscribere codicem",
+    "codeCopied": "Codex exemplatus",
+    "copyLink": "Nexum exscribere",
+    "linkCopied": "Nexus exscriptus est",
+    "share": "Communicare invitationem",
+    "shareText": "Iunge conventum meum WeldMeet \"{title}\": {link}",
+    "attendees": "Personae",
+    "noAttendees": "Adhuc solus tu",
+    "invite": "Homines invitare",
+    "inviteHint": "Epistulam cum nexu accipiunt.",
+    "inviteEmail": "Inscriptio epistulae electronicae",
+    "inviteSend": "Mittere invitationem",
+    "invited": "Invitatio missa",
+    "invalidEmail": "Insere inscriptionem epistulae electronicae validam",
+    "rename": "Renomina",
+    "renameTitle": "Conventum renominare",
+    "renamed": "Conventus renominatus",
+    "nameLabel": "Nomen",
+    "waitingRoom": "Cella exspectationis",
+    "waitingRoomHint": "Hospites ex nexu exspectant donec eos admittis.",
+    "cancel": "Conventum cancellare",
+    "cancelTitle": "Hunc conventum cancellare?",
+    "cancelMessage": "Omnes invitati eum ut cancellatum vident. Hoc infectum fieri non potest.",
+    "cancelKeep": "Servare",
+    "cancelled": "Conventus cancellatus",
+    "chatHistory": "Colloquium",
+    "noChat": "Nemo in colloquio scripsit.",
+    "loadError": "Hic conventus onerari non potuit",
+    "actionFailed": "Id non successit. Iterum conare.",
+    "durationMinutes": "{minutes} min",
+    "durationHours": "{hours} h {minutes} min"
+  },
+  "recording": {
+    "title": "Registratio",
+    "recording": "Nunc registratur",
+    "processing": "Registratio tractatur…",
+    "failed": "Recordatio defecit",
+    "play": "Spectare registrationem",
+    "listen": "Audire"
+  },
+  "transcript": {
+    "title": "Transcriptum",
+    "summary": "Summarium",
+    "processing": "Transcriptio fit…",
+    "failed": "Transcriptio fieri non potuit",
+    "empty": "Nihil dictum est.",
+    "show": "Monstrare transcriptionem",
+    "speaker": "Loquens"
+  },
+  "newMeeting": {
+    "title": "Novus conventus",
+    "startNow": "Incipe conventum nunc",
+    "startNowHint": "Accipe codicem ad communicandum et statim ingredere.",
+    "schedule": "Programmare in posterum",
+    "nameLabel": "Nomen",
+    "description": "Descriptio",
+    "date": "Dies",
+    "start": "Incipit",
+    "duration": "Duratio",
+    "minutes": "{minutes} minutae",
+    "audioOnly": "Solum audio",
+    "waitingRoom": "Cella exspectationis",
+    "create": "Tabula",
+    "nameRequired": "Da conventui nomen",
+    "created": "Conventus programmatus",
+    "failed": "Conventus creari non potuit",
+    "joinTitle": "Iungere conventum",
+    "joinHint": "Insere codicem ut wm-abc-def-ghi, vel nexum conventus insere.",
+    "joinPlaceholder": "Codex vel nexus",
+    "join": "Adiungere"
+  },
+  "join": {
+    "title": "Iungere conventum",
+    "looking": "Conventus quaeritur…",
+    "invalid": "Hoc non est codex vel nexus conventus",
+    "notFound": "Nullus conventus hunc codicem habet",
+    "otherWorkspace": "Hic nexus ad aliud spatium operis pertinet. Prius in Optionibus ad id muta."
+  },
+  "room": {
+    "connecting": "Coniungeris…",
+    "reconnecting": "Iterum coniungitur…",
+    "waitingForHost": "Hospitem exspectans",
+    "waitingForHostHint": "Conventus incipit cum organizator se iungit.",
+    "locked": "Hic conventus clausus est",
+    "unjoinable": "Conventus huius servitoris ex applicatione iungi non possunt.",
+    "failed": "Conventui iungi non potuit",
+    "ended": "Conventus finitus est",
+    "leave": "Discedere",
+    "leaveMeeting": "Conventum relinquere",
+    "backToMeeting": "Redire ad conventum",
+    "minimize": "Redire ad applicationem (conventus pergit)",
+    "endForAll": "Conventum pro omnibus finire",
+    "endTitle": "Relinquere conventum?",
+    "endMessage": "Relinque eum aliis currentem, vel fini eum pro omnibus.",
+    "mute": "Silentium imponere",
+    "unmute": "Silentium removere",
+    "cameraOff": "Exstinguere cameram",
+    "cameraOn": "Accendere cameram",
+    "flipCamera": "Mutare cameram",
+    "audioRoute": "Exitus soni",
+    "speaker": "Loquens",
+    "earpiece": "Telephonum",
+    "headset": "Auriculae",
+    "bluetooth": "Bluetooth",
+    "people": "Personae",
+    "chat": "Colloquium",
+    "you": "Tu",
+    "host": "Hospes",
+    "muted": "Mitis",
+    "sharing": "{name} scaenam suam communicat",
+    "alone": "Solus hic es",
+    "aloneHint": "Communica codicem {code} ut alios invites.",
+    "micDenied": "WeldMeet microphono uti non potest. Id in Optionibus accende ut audiaris.",
+    "cameraDenied": "WeldMeet camera uti non potest. Eam in Optionibus accende.",
+    "waiting": {
+      "one": "{count} exspectat ut iungatur",
+      "other": "{count} exspectant ut iungantur"
+    }
+  },
+  "chat": {
+    "title": "Colloquium",
+    "empty": "Nondum sunt nuntii",
+    "placeholder": "Nuntium omnibus mitte",
+    "send": "Mitte",
+    "failed": "Nuntius mitti non potuit"
+  },
+  "waitlist": {
+    "title": "Cella exspectationis",
+    "admit": "Admittere",
+    "deny": "Nega",
+    "empty": "Nemo exspectat"
+  },
+  "settings": {
+    "title": "Optiones"
+  },
+  "notifications": {
+    "channel": "Conventus"
+  },
+  "service": {
+    "channel": "Conventus in progressu",
+    "title": "In conventu",
+    "text": "Tange ut ad {title} redeas"
+  }
+}

@@ -122,33 +122,33 @@
     <string name="weldcalendar_repeat_custom">Si ripete con una pianificazione personalizzata</string>
     <string name="weldcalendar_repeat_daily">Ogni giorno</string>
     <plurals name="weldcalendar_repeat_every_days">
-        <item quantity="one">Every day</item>
-        <item quantity="other">Every %1$d days</item>
-        <item quantity="many">Every %1$d days</item>
+        <item quantity="one">Ogni giorno (%1$d)</item>
+        <item quantity="other">Ogni %1$d giorni</item>
+        <item quantity="many">Ogni %1$d giorni</item>
     </plurals>
     <plurals name="weldcalendar_repeat_every_months">
-        <item quantity="one">Every month</item>
-        <item quantity="other">Every %1$d months</item>
-        <item quantity="many">Every %1$d months</item>
+        <item quantity="one">Ogni mese (%1$d)</item>
+        <item quantity="other">Ogni %1$d mesi</item>
+        <item quantity="many">Ogni %1$d mesi</item>
     </plurals>
     <plurals name="weldcalendar_repeat_every_weeks">
-        <item quantity="one">Every week</item>
-        <item quantity="other">Every %1$d weeks</item>
-        <item quantity="many">Every %1$d weeks</item>
+        <item quantity="one">Ogni settimana (%1$d)</item>
+        <item quantity="other">Ogni %1$d settimane</item>
+        <item quantity="many">Ogni %1$d settimane</item>
     </plurals>
     <plurals name="weldcalendar_repeat_every_years">
-        <item quantity="one">Every year</item>
-        <item quantity="other">Every %1$d years</item>
-        <item quantity="many">Every %1$d years</item>
+        <item quantity="one">Ogni anno (%1$d)</item>
+        <item quantity="other">Ogni %1$d anni</item>
+        <item quantity="many">Ogni %1$d anni</item>
     </plurals>
     <string name="weldcalendar_repeat_keep_custom">Mantieni la pianificazione attuale</string>
     <string name="weldcalendar_repeat_monthly">Ogni mese</string>
     <string name="weldcalendar_repeat_none">Non si ripete</string>
     <string name="weldcalendar_repeat_on_days">%1$s il %2$s</string>
     <plurals name="weldcalendar_repeat_times">
-        <item quantity="one">once</item>
-        <item quantity="other">%1$d times</item>
-        <item quantity="many">%1$d times</item>
+        <item quantity="one">%1$d volta</item>
+        <item quantity="other">%1$d volte</item>
+        <item quantity="many">%1$d volte</item>
     </plurals>
     <string name="weldcalendar_repeat_until">%1$s, fino al %2$s</string>
     <string name="weldcalendar_repeat_weekdays">Ogni giorno feriale</string>

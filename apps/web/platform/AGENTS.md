@@ -133,7 +133,7 @@ OAuth redirect URIs are registered on `/social/accounts`).
 pnpm --filter platform lint
 pnpm --filter platform test            # Vitest + jsdom
 NODE_OPTIONS=--max-old-space-size=12288 pnpm --filter platform type-check
-pnpm --filter platform build           # Vite build + dist integrity check
+NODE_OPTIONS=--max-old-space-size=8192 pnpm --filter platform build    # Vite build + dist integrity check; ~5.5 GB of heap
 ```
 
 ## E2E (Playwright)

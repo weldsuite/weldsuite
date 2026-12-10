@@ -1,0 +1,212 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Videoreuniounen ënnerwee"
+  },
+  "tabs": {
+    "upcoming": "Kommend",
+    "history": "Verlaf",
+    "people": "Leit",
+    "settings": "Astellungen"
+  },
+  "upcoming": {
+    "title": "Kommend",
+    "liveNow": "Elo live",
+    "today": "Haut",
+    "tomorrow": "Muer",
+    "later": "Méi spéit",
+    "noDate": "Net geplangt",
+    "empty": "Keng kommend Reunioune",
+    "emptyDescription": "Fänkt elo eng Reunioun un oder plangt eng fir méi spéit.",
+    "newMeeting": "Nei Reunioun",
+    "joinWithCode": "Mat engem Code bäitrieden"
+  },
+  "history": {
+    "title": "Verlaf",
+    "searchPlaceholder": "Reuniounen sichen",
+    "searchClear": "Sich läschen",
+    "empty": "Keng vergaange Reunioun",
+    "emptyDescription": "Reuniounen, déi eriwwer sinn, erschéngen hei.",
+    "noResults": "Keng Reuniounen passen zu Ärer Sich",
+    "participants": {
+      "one": "{count} Persoun",
+      "other": "{count} Persounen"
+    }
+  },
+  "people": {
+    "title": "Leit",
+    "searchPlaceholder": "Leit sichen",
+    "empty": "Nach keng Kontakter",
+    "emptyDescription": "D'Kontakter vun Ärem Aarbechtsraum erschéngen hei.",
+    "noResults": "Keen passt zu Ärer Sich",
+    "meetings": "Reunioune",
+    "noMeetings": "Nach keng Reuniounen mat dëser Persoun",
+    "email": "E-Mail",
+    "phone": "Telefon",
+    "meetNow": "Elo treffen",
+    "meetNowHint": "Fänkt eng Reunioun un a schéckt hinnen de Link per E-Mail.",
+    "meetingWith": "Reunioun mat {name}"
+  },
+  "list": {
+    "loadMoreError": "Méi konnt net gelueden ginn.",
+    "untitled": "Reunioun ouni Titel"
+  },
+  "status": {
+    "scheduled": "Geplangt",
+    "inProgress": "Live",
+    "completed": "Ofgeschloss",
+    "cancelled": "Annuléiert",
+    "failed": "Feelgeschloen"
+  },
+  "meeting": {
+    "title": "Reunioun",
+    "join": "Reunioun bäitrieden",
+    "start": "Reunioun starten",
+    "notScheduled": "Net geplangt",
+    "organizer": "Organisateur",
+    "you": "Dir",
+    "joinCode": "Code zum Matmaachen",
+    "copyCode": "Code kopéieren",
+    "codeCopied": "Code kopéiert",
+    "copyLink": "Link kopéieren",
+    "linkCopied": "Link kopéiert",
+    "share": "Aladung deelen",
+    "shareText": "Kommt bei meng WeldMeet-Reunioun „{title}“: {link}",
+    "attendees": "Leit",
+    "noAttendees": "Bis elo nëmmen Dir",
+    "invite": "Leit invitéieren",
+    "inviteHint": "Si kréien eng E-Mail mam Link.",
+    "inviteEmail": "E-Mail-Adress",
+    "inviteSend": "Aladung schécken",
+    "invited": "Invitatioun geschéckt",
+    "invalidEmail": "Gitt eng gëlteg E-Mail-Adress an",
+    "rename": "Ëmbenennen",
+    "renameTitle": "Reunioun ëmbenennen",
+    "renamed": "Reunioun ëmbenannt",
+    "nameLabel": "Numm",
+    "waitingRoom": "Waardesall",
+    "waitingRoomHint": "Gäscht iwwer de Link waarden, bis Dir se eraloost.",
+    "cancel": "Reunioun annuléieren",
+    "cancelTitle": "Dës Reunioun annuléieren?",
+    "cancelMessage": "Jiddereen, deen invitéiert ass, gesäit se als annuléiert. Dat kann net réckgängeg gemaach ginn.",
+    "cancelKeep": "Behalen",
+    "cancelled": "Reunioun annuléiert",
+    "chatHistory": "Chat",
+    "noChat": "Keen huet am Chat geschriwwen.",
+    "loadError": "Dës Reunioun konnt net gelueden ginn",
+    "actionFailed": "Dat huet net geklappt. Probéiert et nach eng Kéier.",
+    "durationMinutes": "{minutes} min",
+    "durationHours": "{hours} Std. {minutes} Min."
+  },
+  "recording": {
+    "title": "Opnam",
+    "recording": "Opnam leeft",
+    "processing": "Opnam gëtt verschafft…",
+    "failed": "D'Opnam ass feelgeschloen",
+    "play": "Opnam kucken",
+    "listen": "Lauschteren"
+  },
+  "transcript": {
+    "title": "Transkriptioun",
+    "summary": "Resumé",
+    "processing": "D'Transkriptioun gëtt erstallt…",
+    "failed": "D'Transkriptioun konnt net erstallt ginn",
+    "empty": "Et gouf näischt gesot.",
+    "show": "Transkriptioun weisen",
+    "speaker": "Lautsprecher"
+  },
+  "newMeeting": {
+    "title": "Nei Reunioun",
+    "startNow": "Elo eng Reunioun starten",
+    "startNowHint": "Kritt e Code zum Deelen a gitt direkt eran.",
+    "schedule": "Fir méi spéit plangen",
+    "nameLabel": "Numm",
+    "description": "Beschreiwung",
+    "date": "Datum",
+    "start": "Fänkt un",
+    "duration": "Dauer",
+    "minutes": "{minutes} Minutten",
+    "audioOnly": "Nëmmen Audio",
+    "waitingRoom": "Waardesall",
+    "create": "Plang",
+    "nameRequired": "Gitt der Reunioun en Numm",
+    "created": "Reunioun geplangt",
+    "failed": "D'Reunioun konnt net erstallt ginn",
+    "joinTitle": "Bei eng Reunioun bäitrieden",
+    "joinHint": "Gitt e Code wéi wm-abc-def-ghi an, oder fügt e Reuniounslink an.",
+    "joinPlaceholder": "Code oder Link",
+    "join": "Deelhuelen"
+  },
+  "join": {
+    "title": "Bei eng Reunioun bäitrieden",
+    "looking": "D'Reunioun gëtt gesicht…",
+    "invalid": "Dat ass kee Reuniounscode a kee Reuniounslink",
+    "notFound": "Keng Reunioun huet dee Code",
+    "otherWorkspace": "Dëse Link ass fir en anere Aarbechtsraum. Wiesselt fir d'éischt an den Astellungen dohinner."
+  },
+  "room": {
+    "connecting": "Bäitrëtt…",
+    "reconnecting": "Gëtt nei verbonnen…",
+    "waitingForHost": "Waart op de Gaaschtgeber",
+    "waitingForHostHint": "D'Reunioun fänkt un, wann den Organisateur bäitrëtt.",
+    "locked": "Dës Reunioun ass gespaart",
+    "unjoinable": "Bei de Reunioune vun dësem Server kann een aus der App net bäitrieden.",
+    "failed": "Der Reunioun konnt net bäigetrueden ginn",
+    "ended": "D'Reunioun ass eriwwer",
+    "leave": "Verloossen",
+    "leaveMeeting": "Reunioun verloossen",
+    "backToMeeting": "Zréck an d'Reunioun",
+    "minimize": "Zréck an d'App (d'Reunioun geet weider)",
+    "endForAll": "Reunioun fir jiddereen ophalen",
+    "endTitle": "D'Reunioun verloossen?",
+    "endMessage": "Looss se fir déi aner weiderlafen, oder beend se fir jiddereen.",
+    "mute": "Stumm schalten",
+    "unmute": "Stumm schalten ophiewen",
+    "cameraOff": "Kamera ausschalten",
+    "cameraOn": "Kamera uschalten",
+    "flipCamera": "Kamera wiesselen",
+    "audioRoute": "Audioausgang",
+    "speaker": "Lautsprecher",
+    "earpiece": "Telefon",
+    "headset": "Kopfhörer",
+    "bluetooth": "Bluetooth",
+    "people": "Leit",
+    "chat": "Chat",
+    "you": "Dir",
+    "host": "Gaascht",
+    "muted": "Gedämpft",
+    "sharing": "{name} deelt säi Bildschierm",
+    "alone": "Dir sidd deen eenzegen hei",
+    "aloneHint": "Deelt de Code {code}, fir anerer anzelueden.",
+    "micDenied": "WeldMeet kann d'Mikrofon net benotzen. Schalt et an den Astellungen un, fir héieren ze ginn.",
+    "cameraDenied": "WeldMeet kann d'Kamera net benotzen. Schalt se an den Astellungen un.",
+    "waiting": {
+      "one": "{count} waart drop, bäizetrieden",
+      "other": "{count} waarden drop, bäizetrieden"
+    }
+  },
+  "chat": {
+    "title": "Chat",
+    "empty": "Nach keng Messagen",
+    "placeholder": "Jiddereen eng Noriicht schécken",
+    "send": "Schécken",
+    "failed": "D'Noriicht konnt net geschéckt ginn"
+  },
+  "waitlist": {
+    "title": "Waardesall",
+    "admit": "Zouloossen",
+    "deny": "Refuséieren",
+    "empty": "Keen waart"
+  },
+  "settings": {
+    "title": "Astellungen"
+  },
+  "notifications": {
+    "channel": "Reunioune"
+  },
+  "service": {
+    "channel": "Reunioun am Gaang",
+    "title": "An enger Reunioun",
+    "text": "Tippt, fir zréck bei {title} ze goen"
+  }
+}

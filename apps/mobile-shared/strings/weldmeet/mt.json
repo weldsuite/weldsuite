@@ -1,0 +1,218 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Laqgħat bil-vidjo minn kullimkien"
+  },
+  "tabs": {
+    "upcoming": "Li ġejjin",
+    "history": "Storja",
+    "people": "Nies",
+    "settings": "Settings"
+  },
+  "upcoming": {
+    "title": "Li ġejjin",
+    "liveNow": "Dirett issa",
+    "today": "Illum",
+    "tomorrow": "Għada",
+    "later": "Iktar tard",
+    "noDate": "Mhux ippjanat",
+    "empty": "L-ebda laqgħa li ġejja",
+    "emptyDescription": "Ibda laqgħa issa jew ippjana waħda għal aktar tard.",
+    "newMeeting": "Laqgħa ġdida",
+    "joinWithCode": "Ingħaqad b'kodiċi"
+  },
+  "history": {
+    "title": "Storja",
+    "searchPlaceholder": "Fittex laqgħat",
+    "searchClear": "Neħħi t-tfittxija",
+    "empty": "L-ebda laqgħa preċedenti",
+    "emptyDescription": "Il-laqgħat li ntemmu jidhru hawnhekk.",
+    "noResults": "Ebda laqgħa ma taqbel mat-tfittxija tiegħek",
+    "participants": {
+      "one": "{count} persuna",
+      "two": "{count} persuni",
+      "few": "{count} persuni",
+      "many": "{count} persuna",
+      "other": "{count} persuna"
+    }
+  },
+  "people": {
+    "title": "Nies",
+    "searchPlaceholder": "Fittex nies",
+    "empty": "Għad m'hemm l-ebda kuntatti",
+    "emptyDescription": "Il-kuntatti tal-ispazju tax-xogħol tiegħek jidhru hawnhekk.",
+    "noResults": "Ħadd ma jaqbel mat-tfittxija tiegħek",
+    "meetings": "Laqgħat",
+    "noMeetings": "Għad m'hemm l-ebda laqgħa ma' din il-persuna",
+    "email": "Email",
+    "phone": "Telefon",
+    "meetNow": "Iltaqa' issa",
+    "meetNowHint": "Jibda laqgħa u jibgħatilhom il-link bl-email.",
+    "meetingWith": "Laqgħa ma' {name}"
+  },
+  "list": {
+    "loadMoreError": "Ma setax jitgħabba aktar.",
+    "untitled": "Laqgħa mingħajr titlu"
+  },
+  "status": {
+    "scheduled": "Ippjanat",
+    "inProgress": "Live",
+    "completed": "Mitmum",
+    "cancelled": "Ikkanċellat",
+    "failed": "Falla"
+  },
+  "meeting": {
+    "title": "Laqgħa",
+    "join": "Ingħaqad mal-laqgħa",
+    "start": "Ibda l-laqgħa",
+    "notScheduled": "Mhux ippjanat",
+    "organizer": "Organizzatur",
+    "you": "Int",
+    "joinCode": "Kodiċi biex tingħaqad",
+    "copyCode": "Ikkopja l-kodiċi",
+    "codeCopied": "Kodiċi kopjat",
+    "copyLink": "Ikkopja l-link",
+    "linkCopied": "Il-link ġie kkupjat",
+    "share": "Aqsam l-istedina",
+    "shareText": "Ingħaqad mal-laqgħa WeldMeet tiegħi \"{title}\": {link}",
+    "attendees": "Nies",
+    "noAttendees": "Biss int s'issa",
+    "invite": "Stieden nies",
+    "inviteHint": "Jirċievu email bil-link.",
+    "inviteEmail": "Indirizz e-mail",
+    "inviteSend": "Ibgħat l-istedina",
+    "invited": "Stedina mibgħuta",
+    "invalidEmail": "Daħħal indirizz tal-email validu",
+    "rename": "Semmi mill-ġdid",
+    "renameTitle": "Semmi l-laqgħa mill-ġdid",
+    "renamed": "Il-laqgħa ngħatat isem ġdid",
+    "nameLabel": "Isem",
+    "waitingRoom": "Kamra tal-attesa",
+    "waitingRoomHint": "L-ospiti mill-link jistennew sakemm tħallihom jidħlu.",
+    "cancel": "Ikkanċella l-laqgħa",
+    "cancelTitle": "Tikkanċella din il-laqgħa?",
+    "cancelMessage": "Kull min huwa mistieden jarah ikkanċellat. Dan ma jistax jiġi rrevokat.",
+    "cancelKeep": "Żommu",
+    "cancelled": "Il-laqgħa ġiet ikkanċellata",
+    "chatHistory": "Chat",
+    "noChat": "Ħadd ma kiteb fiċ-chat.",
+    "loadError": "Din il-laqgħa ma setgħetx titgħabba",
+    "actionFailed": "Dan ma ħadimx. Erġa' pprova.",
+    "durationMinutes": "{minutes} min",
+    "durationHours": "{hours} sig {minutes} min"
+  },
+  "recording": {
+    "title": "Reġistrazzjoni",
+    "recording": "Qed jirreġistra issa",
+    "processing": "Qed tiġi pproċessata r-reġistrazzjoni…",
+    "failed": "Ir-reġistrazzjoni falliet",
+    "play": "Ara r-reġistrazzjoni",
+    "listen": "Isma'"
+  },
+  "transcript": {
+    "title": "Traskrizzjoni",
+    "summary": "Sommarju",
+    "processing": "It-traskrizzjoni qed issir…",
+    "failed": "It-traskrizzjoni ma setgħetx issir",
+    "empty": "Ma tkellem ħadd.",
+    "show": "Uri t-traskrizzjoni",
+    "speaker": "Kelliem"
+  },
+  "newMeeting": {
+    "title": "Laqgħa ġdida",
+    "startNow": "Ibda laqgħa issa",
+    "startNowHint": "Ħu kodiċi biex taqsam u idħol direttament.",
+    "schedule": "Ippjana għal aktar tard",
+    "nameLabel": "Isem",
+    "description": "Deskrizzjoni",
+    "date": "Data",
+    "start": "Jibda",
+    "duration": "Tul ta' żmien",
+    "minutes": "{minutes} minuti",
+    "audioOnly": "Awdjo biss",
+    "waitingRoom": "Kamra tal-attesa",
+    "create": "Skeda",
+    "nameRequired": "Agħti isem lil-laqgħa",
+    "created": "Il-laqgħa ġiet ippjanata",
+    "failed": "Il-laqgħa ma setgħetx tinħoloq",
+    "joinTitle": "Ingħaqad ma' laqgħa",
+    "joinHint": "Daħħal kodiċi bħal wm-abc-def-ghi, jew waħħal link ta' laqgħa.",
+    "joinPlaceholder": "Kodiċi jew link",
+    "join": "Ingħaqad"
+  },
+  "join": {
+    "title": "Ingħaqad ma' laqgħa",
+    "looking": "Qed tinstab il-laqgħa…",
+    "invalid": "Dan mhuwiex kodiċi jew link ta' laqgħa",
+    "notFound": "Ebda laqgħa m'għandha dak il-kodiċi",
+    "otherWorkspace": "Dan il-link huwa għal spazju tax-xogħol ieħor. Biddlu fis-Settings l-ewwel."
+  },
+  "room": {
+    "connecting": "Qed tingħaqad…",
+    "reconnecting": "Qed jerġa' jqabbad…",
+    "waitingForHost": "Qed tistenna lill-host",
+    "waitingForHostHint": "Il-laqgħa tibda meta jingħaqad l-organizzatur.",
+    "locked": "Din il-laqgħa hija msakkra",
+    "unjoinable": "Il-laqgħat ta' dan is-server ma jistgħux jiġu mdaħħla mill-app.",
+    "failed": "Ma setgħetx tingħaqad mal-laqgħa",
+    "ended": "Il-laqgħa intemmet",
+    "leave": "Itlaq",
+    "leaveMeeting": "Ħalli l-laqgħa",
+    "backToMeeting": "Lura għal-laqgħa",
+    "minimize": "Lura għall-app (il-laqgħa tibqa' għaddejja)",
+    "endForAll": "Agħlaq il-laqgħa għal kulħadd",
+    "endTitle": "Tħalli l-laqgħa?",
+    "endMessage": "Ħallieha għaddejja għall-oħrajn, jew ittemmha għal kulħadd.",
+    "mute": "Ikkimda",
+    "unmute": "Neħħi l-kimda",
+    "cameraOff": "Itfi l-kamera",
+    "cameraOn": "Ixgħel il-kamera",
+    "flipCamera": "Biddel il-kamera",
+    "audioRoute": "Ħruġ tal-awdjo",
+    "speaker": "Kelliem",
+    "earpiece": "Telefon",
+    "headset": "Headphones",
+    "bluetooth": "Bluetooth",
+    "people": "Nies",
+    "chat": "Chat",
+    "you": "Int",
+    "host": "Ospitant",
+    "muted": "Imnaqqas",
+    "sharing": "{name} qed jaqsam l-iskrin tiegħu",
+    "alone": "Int l-uniku wieħed hawn",
+    "aloneHint": "Aqsam il-kodiċi {code} biex tistieden lil oħrajn.",
+    "micDenied": "WeldMeet ma jistax juża l-mikrofonu. Ixgħelu fis-Settings biex tinstema'.",
+    "cameraDenied": "WeldMeet ma jistax juża l-kamera. Ixgħelha fis-Settings.",
+    "waiting": {
+      "one": "{count} qed jistenna biex jingħaqad",
+      "two": "{count} qed jistennew biex jingħaqdu",
+      "few": "{count} qed jistennew biex jingħaqdu",
+      "many": "{count} qed jistenna biex jingħaqad",
+      "other": "{count} qed jistenna biex jingħaqad"
+    }
+  },
+  "chat": {
+    "title": "Chat",
+    "empty": "Għad m'hemm l-ebda messaġġ",
+    "placeholder": "Ibgħat messaġġ lil kulħadd",
+    "send": "Ibgħat",
+    "failed": "Il-messaġġ ma setax jintbagħat"
+  },
+  "waitlist": {
+    "title": "Kamra tal-attesa",
+    "admit": "Ammetti",
+    "deny": "Ċaħħad",
+    "empty": "Ħadd mhu qed jistenna"
+  },
+  "settings": {
+    "title": "Settings"
+  },
+  "notifications": {
+    "channel": "Laqgħat"
+  },
+  "service": {
+    "channel": "Laqgħa għaddejja",
+    "title": "F'laqgħa",
+    "text": "Mess biex terġa' lura għal {title}"
+  }
+}

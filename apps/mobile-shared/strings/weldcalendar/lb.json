@@ -1,0 +1,205 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "Ären Kalenner, wou och ëmmer Dir sidd"
+  },
+  "common": {
+    "create": "Erstellen",
+    "notSet": "Net festgeluecht",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Reunioun",
+    "call": "Uruff",
+    "appointment": "Rendez-vous",
+    "event": "Evenement",
+    "reminder": "Aufgab",
+    "other": "Aner"
+  },
+  "status": {
+    "confirmed": "Confirméiert",
+    "tentative": "Provisoresch",
+    "cancelled": "Annuléiert"
+  },
+  "priority": {
+    "low": "Niddereg",
+    "normal": "Normal",
+    "high": "Héich",
+    "urgent": "Dringend"
+  },
+  "response": {
+    "accepted": "Kommen",
+    "declined": "Kommen net",
+    "tentative": "Vläicht",
+    "pending": "Net beäntwert"
+  },
+  "tabs": {
+    "agenda": "Plang",
+    "month": "Mount",
+    "calendars": "Kalenneren",
+    "more": "Méi"
+  },
+  "agenda": {
+    "title": "Plang",
+    "newEvent": "Neit Evenement",
+    "emptyTitle": "Keng kommend Evenementer",
+    "emptyDescription": "Keng Evenementer an dëser Period geplangt.",
+    "allDay": "Ganzen Dag",
+    "eventCount": {
+      "one": "{count} Evenement",
+      "other": "{count} Evenementer"
+    }
+  },
+  "schedule": {
+    "earlier": "Fréier",
+    "yesterday": "Gëschter",
+    "today": "Haut",
+    "tomorrow": "Muer",
+    "thisWeek": "Dës Woch",
+    "nextWeek": "Nächst Woch",
+    "later": "Méi spéit"
+  },
+  "month": {
+    "previousMonth": "Virege Mount",
+    "nextMonth": "Nächste Mount",
+    "noEventsTitle": "Näischt un dësem Dag",
+    "noEventsDescription": "Tippt op de Plus, fir en Evenement derbäizesetzen."
+  },
+  "calendars": {
+    "title": "Kalenneren",
+    "mine": "Meng Kalenner",
+    "shared": "Mat mir gedeelt",
+    "newCalendar": "Kalenner erstellen",
+    "nameLabel": "Numm",
+    "namePlaceholder": "z. B. Aarbecht, Privat",
+    "colorLabel": "Faarf",
+    "colorNames": {
+      "blue": "Blo",
+      "red": "Rout",
+      "green": "Gréng",
+      "amber": "Bernstee",
+      "violet": "Violett",
+      "pink": "Pink",
+      "cyan": "Cyan",
+      "orange": "Orange",
+      "teal": "Petrol",
+      "indigo": "Indigo"
+    },
+    "createFailed": "De Kalenner konnt net erstallt ginn",
+    "emptyTitle": "Nach keng Kalenneren",
+    "emptyDescription": "Erstellt ee fir unzefänken, Terminer ze plangen.",
+    "ensureFailed": "Äre Standardkalenner konnt net ageriicht ginn"
+  },
+  "event": {
+    "detailTitle": "Evenement",
+    "notFound": "Dat Evenement gëtt et net méi.",
+    "edit": "Evenement änneren",
+    "delete": "Evenement läschen",
+    "deleteFailed": "D'Evenement konnt net geläscht ginn",
+    "deleteTitle": "Evenement läschen?",
+    "deleteMessage": "„{title}“ gëtt geläscht. Dat kann net réckgängeg gemaach ginn.",
+    "deleteAttendeesMessage": "Wëllt Dir dëst Evenement wierklech läschen? Dës Aktioun kann net réckgängeg gemaach ginn.",
+    "deleteAndNotify": "Läschen a benoriichtegen",
+    "deleteQuietly": "Läschen ouni ze benoriichtegen",
+    "addDescription": "Beschreiwung derbäisetzen...",
+    "details": "Detailer",
+    "type": "Typ",
+    "calendar": "Kalenner",
+    "when": "Wéini",
+    "repeats": "Widderhuelen",
+    "priority": "Prioritéit",
+    "status": "Status",
+    "location": "Standuert",
+    "meeting": "Reunioun",
+    "attendees": "Participanten",
+    "created": "Erstallt",
+    "setPriority": "Prioritéit festleeën",
+    "setLocation": "Standuert festleeën",
+    "addAttendees": "Participante derbäisetzen",
+    "task": "Aufgab",
+    "autoScheduled": "Automatesch geplangt",
+    "autoScheduledHint": "Vun WeldSuite aus enger verlinkter Aufgab oder Aktivitéit gesat.",
+    "readOnly": "Nëmme liesen",
+    "readOnlyHint": "Dëse Kalenner ass mat Iech zum Kucken gedeelt."
+  },
+  "eventForm": {
+    "newTitle": "Neit Evenement",
+    "editTitle": "Evenement änneren",
+    "titleLabel": "Titel",
+    "titlePlaceholder": "Titel vum Evenement",
+    "titleRequired": "Den Titel ass erfuerderlech",
+    "descriptionLabel": "Beschreiwung",
+    "descriptionPlaceholder": "Beschreiwung derbäisetzen",
+    "calendarLabel": "Kalenner",
+    "typeLabel": "Typ",
+    "allDayLabel": "Evenement fir de ganzen Dag",
+    "startsLabel": "Start",
+    "endsLabel": "Enn",
+    "locationLabel": "Standuert",
+    "locationPlaceholder": "Standuert derbäisetzen",
+    "virtualLabel": "Virtuell Reunioun",
+    "meetingUrlLabel": "Reunioun-URL",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Gitt eng gülteg URL an, déi mat http:// oder https:// ufänkt",
+    "statusLabel": "Status",
+    "priorityLabel": "Prioritéit",
+    "repeatLabel": "Widderhuelen",
+    "attendeesLabel": "Gäscht",
+    "addGuests": "Gäscht derbäisetzen",
+    "attendeeEmailPlaceholder": "E-Mail-Adress",
+    "addAttendee": "Gaascht derbäisetzen",
+    "removeAttendee": "{name} ewechhuelen",
+    "attendeeInvalid": "Gitt eng gülteg E-Mail-Adress an",
+    "attendeeDuplicate": "Dee Gaascht ass schonn op der Lëscht",
+    "attendeeLimit": "En Evenement kann héchstens 100 Gäscht hunn",
+    "notifyLabel": "Update-E-Mail un all Participanten schécken",
+    "submitCreate": "Erstellen",
+    "submitSave": "Aktualiséieren",
+    "noWritableCalendar": "Dir braucht e Kalenner, deen Dir kënnt änneren, ier Dir Evenementer derbäisetzt.",
+    "endBeforeStart": "D’Enn muss no dem Ufank sinn",
+    "pickDate": "E Datum auswielen",
+    "pickTime": "Eng Zäit wielen",
+    "createFailed": "D'Evenement konnt net erstallt ginn",
+    "updateFailed": "D'Evenement konnt net gespäichert ginn"
+  },
+  "repeat": {
+    "none": "Widderhëlt sech net",
+    "daily": "All Dag",
+    "weekdays": "All Wochendag",
+    "weekly": "All Woch",
+    "monthly": "All Mount",
+    "yearly": "All Joer",
+    "everyDays": {
+      "one": "All {count} Dag",
+      "other": "All {count} Deeg"
+    },
+    "everyWeeks": {
+      "one": "All {count} Woch",
+      "other": "All {count} Wochen"
+    },
+    "everyMonths": {
+      "one": "All {count} Mount",
+      "other": "All {count} Méint"
+    },
+    "everyYears": {
+      "one": "All {count} Joer",
+      "other": "All {count} Joer"
+    },
+    "onDays": "{rule} um {days}",
+    "until": "{rule}, bis {date}",
+    "times": {
+      "one": "{count} Mol",
+      "other": "{count} Mol"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Widderhëlt sech no engem eegenen Zäitplang",
+    "keepCustom": "Den aktuellen Zäitplang behalen"
+  },
+  "settings": {
+    "title": "Méi",
+    "privacy": "Dateschutz",
+    "privacyPolicy": "Dateschutzrichtlinn",
+    "terms": "Notzungsbedéngungen",
+    "contactSupport": "Support kontaktéieren"
+  }
+}

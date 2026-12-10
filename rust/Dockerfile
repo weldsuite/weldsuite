@@ -57,12 +57,14 @@ COPY packages packages
 # The app reads /config.json before it starts and calls the API on its own
 # origin (apps/web/platform/lib/runtime-config.ts). Nothing else is baked in:
 # one image serves every cluster. Then a .br and a .gz of every text file.
+# The build peaks at about 5.5 GB of heap with the 36 translation memories
+# (packages/core/i18n/src/catalogs); 8 GB leaves the GC room.
 FROM web-deps AS spa
 COPY apps/web/platform apps/web/platform
 COPY rust/docker/precompress.mjs /usr/local/lib/precompress.mjs
 RUN set -eux; \
     cd apps/web/platform; \
-    NODE_OPTIONS=--max-old-space-size=6144 pnpm build; \
+    NODE_OPTIONS=--max-old-space-size=8192 pnpm build; \
     rm -f dist/stats.html; \
     UV_THREADPOOL_SIZE=16 node /usr/local/lib/precompress.mjs dist; \
     mv dist /spa

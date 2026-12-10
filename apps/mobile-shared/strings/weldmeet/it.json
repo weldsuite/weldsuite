@@ -97,7 +97,7 @@
     "loadError": "Impossibile caricare questa riunione",
     "actionFailed": "Non ha funzionato. Riprova.",
     "durationMinutes": "{minutes} min",
-    "durationHours": "{hours} h {minutes} min"
+    "durationHours": "{hours} h {minutes} min."
   },
   "recording": {
     "title": "Registrazione",

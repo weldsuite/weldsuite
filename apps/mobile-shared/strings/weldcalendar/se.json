@@ -1,0 +1,211 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "Du kaleandar, gos ihkku leat"
+  },
+  "common": {
+    "create": "Ráhkat",
+    "notSet": "Ii mearriduvvon",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Čoahkkin",
+    "call": "Čuojat",
+    "appointment": "Áigemearri",
+    "event": "Dáhpáhus",
+    "reminder": "Bargu",
+    "other": "Eará"
+  },
+  "status": {
+    "confirmed": "Nannejuvvon",
+    "tentative": "Eahpesihkar",
+    "cancelled": "Gaskkalduvvon"
+  },
+  "priority": {
+    "low": "Vuolit",
+    "normal": "Dábálaš",
+    "high": "Alla",
+    "urgent": "Hoahpus"
+  },
+  "response": {
+    "accepted": "Boahtá",
+    "declined": "Ii boađe",
+    "tentative": "Soaitá",
+    "pending": "Ii vástiduvvon"
+  },
+  "tabs": {
+    "agenda": "Plánet",
+    "month": "Mánnu",
+    "calendars": "Kaleandarat",
+    "more": "Eambbo"
+  },
+  "agenda": {
+    "title": "Plánet",
+    "newEvent": "Odđa dáhpáhus",
+    "emptyTitle": "Eai boahttevaš dáhpáhusat",
+    "emptyDescription": "Eai leat plánejuvvon dáhpáhusat dán áigodagas.",
+    "allDay": "Olles beaivvi",
+    "eventCount": {
+      "one": "{count} dáhpáhus",
+      "two": "{count} dáhpáhusa",
+      "other": "{count} dáhpáhusa"
+    }
+  },
+  "schedule": {
+    "earlier": "Ovddit",
+    "yesterday": "Ikte",
+    "today": "Odne",
+    "tomorrow": "Ihttin",
+    "thisWeek": "Dán vahkus",
+    "nextWeek": "Boahtte vahkku",
+    "later": "Maŋŋel"
+  },
+  "month": {
+    "previousMonth": "Ovddit mánnu",
+    "nextMonth": "Boahtte mánnu",
+    "noEventsTitle": "Ii maidege dán beaivvi",
+    "noEventsDescription": "Coahkkal plusa vai lasihat dáhpáhusa."
+  },
+  "calendars": {
+    "title": "Kaleandarat",
+    "mine": "Mu kaleandarat",
+    "shared": "Munnje juogaduvvon",
+    "newCalendar": "Ráhkat kaleandara",
+    "nameLabel": "Namma",
+    "namePlaceholder": "ovdamearkka dihte: Bargu, Priváhta",
+    "colorLabel": "Bivnnuha",
+    "colorNames": {
+      "blue": "Alit",
+      "red": "Ruoksat",
+      "green": "Ruoná",
+      "amber": "Ambra",
+      "violet": "Violetta",
+      "pink": "Bleahka",
+      "cyan": "Cyan",
+      "orange": "Oránša",
+      "teal": "Turkis",
+      "indigo": "Indigo"
+    },
+    "createFailed": "Kaleandara ii sáhttán ráhkaduvvot",
+    "emptyTitle": "Ii vel kaleandarat",
+    "emptyDescription": "Ráhkat okta vai álggat plánet.",
+    "ensureFailed": "Du standárdakaleandara ii sáhttán ceggejuvvot"
+  },
+  "event": {
+    "detailTitle": "Dáhpáhus",
+    "notFound": "Dát dáhpáhus ii gávdno šat.",
+    "edit": "Rievdat dáhpáhusa",
+    "delete": "Sihko dáhpáhusa",
+    "deleteFailed": "Dáhpáhusa ii sáhttán sihkkot",
+    "deleteTitle": "Sihkkut dáhpáhusa?",
+    "deleteMessage": "\"{title}\" sihkkojuvvo. Dán ii sáhte máhcahit.",
+    "deleteAttendeesMessage": "Leat go sihkkar ahte háliidat sihkkut dán dáhpáhusa? Dán doaimma ii sáhte máhcahit.",
+    "deleteAndNotify": "Sihko ja dieđit",
+    "deleteQuietly": "Sihko dieđuheamit",
+    "addDescription": "Lasit čilgehusa...",
+    "details": "Dieđut",
+    "type": "Šládja",
+    "calendar": "Kaleandar",
+    "when": "Goas",
+    "repeats": "Geardduhit",
+    "priority": "Vuoruheapmi",
+    "status": "Dilli",
+    "location": "Sadji",
+    "meeting": "Čoahkkin",
+    "attendees": "Searvit",
+    "created": "Ráhkaduvvon",
+    "setPriority": "Mearrit vuoruheami",
+    "setLocation": "Mearrit sadji",
+    "addAttendees": "Lasit oassálastiid",
+    "task": "Bargu",
+    "autoScheduled": "Automáhtalaččat plánejuvvon",
+    "autoScheduledHint": "WeldSuite biddjon čadnojuvvon barggu dahje doaimma vuođul.",
+    "readOnly": "Dušše geahčadit",
+    "readOnlyHint": "Dát kaleandar lea juogaduvvon dutnje dušše geahččamii."
+  },
+  "eventForm": {
+    "newTitle": "Odđa dáhpáhus",
+    "editTitle": "Rievdat dáhpáhusa",
+    "titleLabel": "Namahus",
+    "titlePlaceholder": "Dáhpáhusa namma",
+    "titleRequired": "Namma lea geatnegahtton",
+    "descriptionLabel": "Čilgehus",
+    "descriptionPlaceholder": "Lasit čilgehusa",
+    "calendarLabel": "Kaleandar",
+    "typeLabel": "Šládja",
+    "allDayLabel": "Miel beaivvi dáhpáhus",
+    "startsLabel": "Álggat",
+    "endsLabel": "Loahppa",
+    "locationLabel": "Sadji",
+    "locationPlaceholder": "Lasit sajádaga",
+    "virtualLabel": "Virtuála čoahkkin",
+    "meetingUrlLabel": "Čoahkkima URL",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Čále gustovaš URL, mii álgá http:// dahje https://",
+    "statusLabel": "Dilli",
+    "priorityLabel": "Vuoruheapmi",
+    "repeatLabel": "Geardduhit",
+    "attendeesLabel": "Ruovttut",
+    "addGuests": "Lasit vieččaid",
+    "attendeeEmailPlaceholder": "E-poastačujuhus",
+    "addAttendee": "Lasit gásta",
+    "removeAttendee": "Váldde eret {name}",
+    "attendeeInvalid": "Čále gustovaš e-poastačujuhusa",
+    "attendeeDuplicate": "Dat gásta lea juo listtus",
+    "attendeeLimit": "Dáhpáhusas sáhttet leat eanemusat 100 gásta",
+    "notifyLabel": "Sádde ođastuse-poastta buohkaide",
+    "submitCreate": "Ráhkat",
+    "submitSave": "Ođasmahte",
+    "noWritableCalendar": "Dárbbat kaleandara maid sáhtát rievdadit ovdal go lasihat dáhpáhusaid.",
+    "endBeforeStart": "Loahppa ferte leat maŋŋil álggu",
+    "pickDate": "Válljes dáhta",
+    "pickTime": "Vállje áigi",
+    "createFailed": "Dáhpáhusa ii sáhttán ráhkaduvvot",
+    "updateFailed": "Dáhpáhusa ii sáhttán vurkot"
+  },
+  "repeat": {
+    "none": "Ii geardduhuvvo",
+    "daily": "Juohke beaivvi",
+    "weekdays": "Juohke bargobeaivvi",
+    "weekly": "Juohke vahku",
+    "monthly": "Juohke mánu",
+    "yearly": "Juohke jagi",
+    "everyDays": {
+      "one": "Juohke {count} beaivvi",
+      "two": "Juohke {count} beaivvi",
+      "other": "Juohke {count} beaivvi"
+    },
+    "everyWeeks": {
+      "one": "Juohke {count} vahku",
+      "two": "Juohke {count} vahku",
+      "other": "Juohke {count} vahku"
+    },
+    "everyMonths": {
+      "one": "Juohke {count} mánu",
+      "two": "Juohke {count} mánu",
+      "other": "Juohke {count} mánu"
+    },
+    "everyYears": {
+      "one": "Juohke {count} jagi",
+      "two": "Juohke {count} jagi",
+      "other": "Juohke {count} jagi"
+    },
+    "onDays": "{rule} {days}",
+    "until": "{rule}, {date} rádjai",
+    "times": {
+      "one": "{count} geardde",
+      "two": "{count} geardde",
+      "other": "{count} geardde"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Geardduhuvvo iešheivehuvvon plána mielde",
+    "keepCustom": "Doala dálá plána"
+  },
+  "settings": {
+    "title": "Eambbo",
+    "privacy": "Čiehkádusvuohta",
+    "privacyPolicy": "Čiehkádusláhkapolitihkka",
+    "terms": "Bálvalusehtot",
+    "contactSupport": "Váldde oktavuođa doarjagiin"
+  }
+}

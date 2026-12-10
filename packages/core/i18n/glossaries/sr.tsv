@@ -1,0 +1,264 @@
+Invoice	Фактура
+Bill	Улазна фактура
+Customer	Купац
+Supplier	Добављач
+Contact	Контакт
+Company	Компанија
+Lead	Потенцијални клијент
+Opportunity	Продајна прилика
+Deal	Посао
+Pipeline	Продајни левак
+Quote	Понуда
+Ticket	Тикет
+Workspace	Радни простор
+Member	Члан
+Role	Улога
+Permission	Дозвола
+Project	Пројекат
+Task	Задатак
+Sprint	Спринт
+Board	Табла
+Document	Документ
+Spreadsheet	Табела
+Form	Образац
+Campaign	Кампања
+Subscription	Претплата
+Plan	План
+Credits	Кредити
+Warehouse	Магацин
+Inventory	Залихе
+Order	Наруџбина
+Product	Производ
+Payment	Плаћање
+Journal entry	Налог за књижење
+Ledger	Главна књига
+Tax	Порез
+VAT	ПДВ
+Payroll	Обрачун зарада
+Employee	Запослени
+Leave	Одсуство
+Timesheet	Евиденција рада
+Meeting	Састанак
+Calendar	Календар
+Event	Догађај
+Mailbox	Сандуче
+Inbox	Пристигла пошта
+Draft	Нацрт
+Template	Шаблон
+Signature	Потпис
+Integration	Интеграција
+Webhook	Webhook
+API key	API кључ
+Automation	Аутоматизација
+Workflow	Радни ток
+Agent	Агент
+Domain	Домен
+DNS record	DNS запис
+Dashboard	Контролна табла
+Report	Извештај
+Analytics	Аналитика
+Settings	Подешавања
+Notification	Обавештење
+Attachment	Прилог
+Comment	Коментар
+Assignee	Задужени
+Due date	Рок
+Priority	Приоритет
+Archive	Архивирај
+Export	Извези
+Import	Увези
+Sign in	Пријави се
+Sign out	Одјави се
+Password	Лозинка
+Vault	Сеф
+Secret	Тајна
+Balance	Стање
+Budget	Буџет
+Expense	Трошак
+Revenue	Приход
+Reconciliation	Усклађивање
+Fiscal year	Пословна година
+Credit note	Књижно одобрење
+Purchase order	Налог за набавку
+Stock	Залиха
+Shipment	Пошиљка
+Refund	Повраћај новца
+Discount	Попуст
+Knowledge base	База знања
+Article	Чланак
+Conversation	Преписка
+Channel	Канал
+Call	Позив
+Voicemail	Говорна пошта
+Status	Статус
+Cancel	Откажи
+Name	Назив
+Delete	Обриши
+Description	Опис
+Email	Е-пошта
+Type	Тип
+Active	Активно
+Date	Датум
+Notes	Белешке
+Save	Сачувај
+Edit	Измени
+Try again	Покушај поново
+Phone	Телефон
+Close	Затвори
+Completed	Завршено
+Open	Отвори
+Total	Укупно
+Amount	Износ
+None	Нема
+Remove	Уклони
+Title	Наслов
+Details	Детаљи
+Other	Остало
+Saving…	Чување…
+Cancelled	Отказано
+Actions	Радње
+Pending	На чекању
+Done	Готово
+All	Све
+State	Стање
+Created	Креирано
+Failed	Неуспешно
+Value	Вредност
+Saving...	Чување...
+Reason	Разлог
+Paid	Плаћено
+Unknown	Непознато
+Category	Категорија
+Source	Извор
+Currency	Валута
+Today	Данас
+Country	Земља
+High	Висок
+Overview	Преглед
+Approved	Одобрено
+From	Од
+Updated	Ажурирано
+Low	Низак
+Overdue	Касни
+Inactive	Неактивно
+City	Град
+Documents	Документи
+Team	Тим
+Medium	Средњи
+People	Особе
+Address	Адреса
+Location	Локација
+Activity	Активност
+To	За
+Duplicate	Дуплирај
+Back	Назад
+Create	Креирај
+Owner	Власник
+Note	Белешка
+Reference	Референца
+Website	Веб-сајт
+Closed	Затворено
+Error	Грешка
+Code	Шифра
+Department	Одељење
+Loading…	Учитавање…
+Add	Додај
+Tags	Ознаке
+Sent	Послато
+Period	Период
+Archived	Архивирано
+Rename	Преименуј
+Yes	Да
+No	Не
+Schedule	Закажи
+Creating...	Креирање...
+Paused	Паузирано
+Account	Налог
+Bank account	Банковни рачун
+Next	Следеће
+Number	Број
+Clear	Обриши
+Tasks	Задаци
+First name	Име
+Last name	Презиме
+Delete {name}?	Обрисати {name}?
+Subject	Предмет
+Preview	Преглед
+Save changes	Сачувај измене
+All statuses	Сви статуси
+Loading...	Учитавање...
+Month	Месец
+Rejected	Одбијено
+Text	Текст
+Urgent	Хитно
+Unassigned	Недодељено
+number	број
+Projects	Пројекти
+Actions for {name}	Радње за {name}
+Time	Време
+Customers	Купци
+Due	Рок
+Mobile	Мобилни
+Approve	Одобри
+Download	Преузми
+Load more	Учитај још
+Disconnect	Прекини везу
+You	Ви
+Not set	Није постављено
+Contacts	Контакти
+In progress	У току
+Link	Веза
+History	Историја
+Undo	Опозови
+Duration	Трајање
+Person	Особа
+Manual	Ручно
+Size	Величина
+Events	Догађаји
+Sales	Продаја
+Default	Подразумевано
+Filed	Поднето
+View	Прикажи
+Copied	Копирано
+Reply	Одговори
+Vendor	Добављач
+Scheduled	Заказано
+Change	Промени
+Chat	Ћаскање
+Share	Подели
+Companies	Компаније
+Save Changes	Сачувај измене
+Labels	Налепнице
+Bills	Улазне фактуре
+Expired	Истекло
+Never	Никада
+Search	Претражи
+General	Опште
+Review	Преглед
+New	Ново
+Day	Дан
+Yesterday	Јуче
+Resolved	Решено
+Critical	Критично
+Off	Искључено
+Subtotal	Међузбир
+More actions	Више радњи
+File	Датотека
+Creating…	Креирање…
+Pause	Паузирај
+Copy	Копирај
+Label	Ознака
+Members	Чланови
+Message	Порука
+Monthly	Месечно
+number1, [number2], …	број1, [број2], …
+Previous	Претходно
+Reject	Одбиј
+Send	Пошаљи
+Conversations	Преписке
+Method	Метода
+Open menu	Отвори мени
+Summary	Резиме
+Retry	Покушај поново
+Untitled	Без наслова
+Templates	Шаблони

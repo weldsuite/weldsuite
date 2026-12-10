@@ -1,0 +1,205 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "Sinu kalender kõikjal"
+  },
+  "common": {
+    "create": "Loo",
+    "notSet": "Määramata",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Kohtumine",
+    "call": "Helista",
+    "appointment": "Kohtumine",
+    "event": "Sündmus",
+    "reminder": "Ülesanne",
+    "other": "Muu"
+  },
+  "status": {
+    "confirmed": "Kinnitatud",
+    "tentative": "Esialgne",
+    "cancelled": "Tühistatud"
+  },
+  "priority": {
+    "low": "Madal",
+    "normal": "Tavaline",
+    "high": "Kõrge",
+    "urgent": "Kiireloomuline"
+  },
+  "response": {
+    "accepted": "Tulen",
+    "declined": "Ei tule",
+    "tentative": "Võib-olla",
+    "pending": "Vastamata"
+  },
+  "tabs": {
+    "agenda": "Ajakava",
+    "month": "Kuu",
+    "calendars": "Kalendrid",
+    "more": "Rohkem"
+  },
+  "agenda": {
+    "title": "Ajakava",
+    "newEvent": "Uus sündmus",
+    "emptyTitle": "Eelseisvaid sündmusi pole",
+    "emptyDescription": "Sellel perioodil pole sündmusi ajastatud.",
+    "allDay": "Terve päev",
+    "eventCount": {
+      "one": "{count} sündmus",
+      "other": "{count} sündmust"
+    }
+  },
+  "schedule": {
+    "earlier": "Varasemad",
+    "yesterday": "Eile",
+    "today": "Täna",
+    "tomorrow": "Homme",
+    "thisWeek": "See nädal",
+    "nextWeek": "Järgmine nädal",
+    "later": "Hiljem"
+  },
+  "month": {
+    "previousMonth": "Eelmine kuu",
+    "nextMonth": "Järgmine kuu",
+    "noEventsTitle": "Sellel päeval pole midagi",
+    "noEventsDescription": "Sündmuse lisamiseks puuduta plussi."
+  },
+  "calendars": {
+    "title": "Kalendrid",
+    "mine": "Minu kalendrid",
+    "shared": "Minuga jagatud",
+    "newCalendar": "Loo kalender",
+    "nameLabel": "Nimi",
+    "namePlaceholder": "nt Töö, Isiklik",
+    "colorLabel": "Värv",
+    "colorNames": {
+      "blue": "Sinine",
+      "red": "Punane",
+      "green": "Roheline",
+      "amber": "Merevaigukollane",
+      "violet": "Violetne",
+      "pink": "Roosa",
+      "cyan": "Tsüaan",
+      "orange": "Oranž",
+      "teal": "Sinakasroheline",
+      "indigo": "Indigo"
+    },
+    "createFailed": "Kalendrit ei saanud luua",
+    "emptyTitle": "Kalendreid veel pole",
+    "emptyDescription": "Ajastamise alustamiseks loo üks.",
+    "ensureFailed": "Vaikekalendrit ei saanud seadistada"
+  },
+  "event": {
+    "detailTitle": "Sündmus",
+    "notFound": "Seda sündmust pole enam olemas.",
+    "edit": "Muuda sündmust",
+    "delete": "Kustuta sündmus",
+    "deleteFailed": "Sündmust ei saanud kustutada",
+    "deleteTitle": "Kas kustutada sündmus?",
+    "deleteMessage": "„{title}“ kustutatakse. Seda ei saa tagasi võtta.",
+    "deleteAttendeesMessage": "Kas oled kindel, et soovid selle sündmuse kustutada? Seda toimingut ei saa tagasi võtta.",
+    "deleteAndNotify": "Kustuta ja teavita",
+    "deleteQuietly": "Kustuta teavitamata",
+    "addDescription": "Lisa kirjeldus...",
+    "details": "Üksikasjad",
+    "type": "Tüüp",
+    "calendar": "Kalender",
+    "when": "Millal",
+    "repeats": "Kordus",
+    "priority": "Prioriteet",
+    "status": "Olek",
+    "location": "Asukoht",
+    "meeting": "Kohtumine",
+    "attendees": "Osalejad",
+    "created": "Loodud",
+    "setPriority": "Määra prioriteet",
+    "setLocation": "Määra asukoht",
+    "addAttendees": "Lisa osalejaid",
+    "task": "Ülesanne",
+    "autoScheduled": "Automaatselt ajastatud",
+    "autoScheduledHint": "WeldSuite'i poolt seotud ülesandest või tegevusest paigutatud.",
+    "readOnly": "Ainult vaatamine",
+    "readOnlyHint": "See kalender on sinuga jagatud vaatamiseks."
+  },
+  "eventForm": {
+    "newTitle": "Uus sündmus",
+    "editTitle": "Muuda sündmust",
+    "titleLabel": "Pealkiri",
+    "titlePlaceholder": "Sündmuse pealkiri",
+    "titleRequired": "Pealkiri on kohustuslik",
+    "descriptionLabel": "Kirjeldus",
+    "descriptionPlaceholder": "Lisa kirjeldus",
+    "calendarLabel": "Kalender",
+    "typeLabel": "Tüüp",
+    "allDayLabel": "Terve päeva sündmus",
+    "startsLabel": "Alusta",
+    "endsLabel": "Lõpp",
+    "locationLabel": "Asukoht",
+    "locationPlaceholder": "Lisa asukoht",
+    "virtualLabel": "Virtuaalne kohtumine",
+    "meetingUrlLabel": "Kohtumise URL",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Sisesta kehtiv URL, mis algab http:// või https://",
+    "statusLabel": "Olek",
+    "priorityLabel": "Prioriteet",
+    "repeatLabel": "Kordus",
+    "attendeesLabel": "Külalised",
+    "addGuests": "Lisa külalisi",
+    "attendeeEmailPlaceholder": "E-posti aadress",
+    "addAttendee": "Lisa külaline",
+    "removeAttendee": "Eemalda {name}",
+    "attendeeInvalid": "Sisesta kehtiv e-posti aadress",
+    "attendeeDuplicate": "See külaline on loendis juba olemas",
+    "attendeeLimit": "Sündmusel võib olla kuni 100 külalist",
+    "notifyLabel": "Saada uuenduskiri kõigile osalejatele",
+    "submitCreate": "Loo",
+    "submitSave": "Uuenda",
+    "noWritableCalendar": "Enne sündmuste lisamist on vaja kalendrit, mida saad muuta.",
+    "endBeforeStart": "Lõpp peab olema pärast algust",
+    "pickDate": "Vali kuupäev",
+    "pickTime": "Vali kellaaeg",
+    "createFailed": "Sündmust ei saanud luua",
+    "updateFailed": "Sündmust ei saanud salvestada"
+  },
+  "repeat": {
+    "none": "Ei kordu",
+    "daily": "Iga päev",
+    "weekdays": "Igal tööpäeval",
+    "weekly": "Iga nädal",
+    "monthly": "Iga kuu",
+    "yearly": "Igal aastal",
+    "everyDays": {
+      "one": "Iga {count} päeva",
+      "other": "Iga {count} päeva"
+    },
+    "everyWeeks": {
+      "one": "Iga {count} nädala",
+      "other": "Iga {count} nädala"
+    },
+    "everyMonths": {
+      "one": "Iga {count} kuu",
+      "other": "Iga {count} kuu"
+    },
+    "everyYears": {
+      "one": "Iga {count} aasta",
+      "other": "Iga {count} aasta"
+    },
+    "onDays": "{rule}, päevadel {days}",
+    "until": "{rule}, kuni {date}",
+    "times": {
+      "one": "{count} kord",
+      "other": "{count} korda"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Kordub kohandatud ajakava alusel",
+    "keepCustom": "Säilita praegune ajakava"
+  },
+  "settings": {
+    "title": "Rohkem",
+    "privacy": "Privaatsus",
+    "privacyPolicy": "Privaatsuspoliitika",
+    "terms": "Kasutustingimused",
+    "contactSupport": "Võta ühendust toega"
+  }
+}

@@ -1,0 +1,264 @@
+Invoice	Sąskaita faktūra
+Bill	Tiekėjo sąskaita
+Customer	Klientas
+Supplier	Tiekėjas
+Contact	Kontaktas
+Company	Įmonė
+Lead	Potencialus klientas
+Opportunity	Pardavimo galimybė
+Deal	Sandoris
+Pipeline	Pardavimų procesas
+Quote	Komercinis pasiūlymas
+Ticket	Užklausa
+Workspace	Darbo erdvė
+Member	Narys
+Role	Vaidmuo
+Permission	Leidimas
+Project	Projektas
+Task	Užduotis
+Sprint	Sprintas
+Board	Lenta
+Document	Dokumentas
+Spreadsheet	Skaičiuoklė
+Form	Forma
+Campaign	Kampanija
+Subscription	Prenumerata
+Plan	Planas
+Credits	Kreditai
+Warehouse	Sandėlis
+Inventory	Atsargos
+Order	Užsakymas
+Product	Produktas
+Payment	Mokėjimas
+Journal entry	Žurnalo įrašas
+Ledger	Didžioji knyga
+Tax	Mokestis
+VAT	PVM
+Payroll	Darbo užmokestis
+Employee	Darbuotojas
+Leave	Atostogos
+Timesheet	Darbo laiko apskaita
+Meeting	Susitikimas
+Calendar	Kalendorius
+Event	Įvykis
+Mailbox	Pašto dėžutė
+Inbox	Gautieji
+Draft	Juodraštis
+Template	Šablonas
+Signature	Parašas
+Integration	Integracija
+Webhook	Webhook
+API key	API raktas
+Automation	Automatizavimas
+Workflow	Darbo eiga
+Agent	Agentas
+Domain	Domenas
+DNS record	DNS įrašas
+Dashboard	Informacijos skydelis
+Report	Ataskaita
+Analytics	Analitika
+Settings	Nustatymai
+Notification	Pranešimas
+Attachment	Priedas
+Comment	Komentaras
+Assignee	Vykdytojas
+Due date	Terminas
+Priority	Prioritetas
+Archive	Archyvuoti
+Export	Eksportuoti
+Import	Importuoti
+Sign in	Prisijungti
+Sign out	Atsijungti
+Password	Slaptažodis
+Vault	Saugykla
+Secret	Paslaptis
+Balance	Likutis
+Budget	Biudžetas
+Expense	Išlaidos
+Revenue	Pajamos
+Reconciliation	Suderinimas
+Fiscal year	Finansiniai metai
+Credit note	Kreditinė sąskaita
+Purchase order	Pirkimo užsakymas
+Stock	Atsargos
+Shipment	Siunta
+Refund	Grąžinimas
+Discount	Nuolaida
+Knowledge base	Žinių bazė
+Article	Straipsnis
+Conversation	Pokalbis
+Channel	Kanalas
+Call	Skambutis
+Voicemail	Balso paštas
+Status	Būsena
+Cancel	Atšaukti
+Name	Pavadinimas
+Delete	Ištrinti
+Description	Aprašymas
+Email	El. paštas
+Type	Tipas
+Active	Aktyvus
+Date	Data
+Notes	Pastabos
+Save	Išsaugoti
+Edit	Redaguoti
+Try again	Bandyti dar kartą
+Phone	Telefonas
+Close	Uždaryti
+Completed	Užbaigta
+Open	Atidaryti
+Total	Iš viso
+Amount	Suma
+None	Nėra
+Remove	Pašalinti
+Title	Pavadinimas
+Details	Išsami informacija
+Other	Kita
+Saving…	Išsaugoma…
+Cancelled	Atšaukta
+Actions	Veiksmai
+Pending	Laukiama
+Done	Atlikta
+All	Visi
+State	Būsena
+Created	Sukurta
+Failed	Nepavyko
+Value	Reikšmė
+Saving...	Išsaugoma...
+Reason	Priežastis
+Paid	Apmokėta
+Unknown	Nežinoma
+Category	Kategorija
+Source	Šaltinis
+Currency	Valiuta
+Today	Šiandien
+Country	Šalis
+High	Aukštas
+Overview	Apžvalga
+Approved	Patvirtinta
+From	Nuo
+Updated	Atnaujinta
+Low	Žemas
+Overdue	Pradelsta
+Inactive	Neaktyvus
+City	Miestas
+Documents	Dokumentai
+Team	Komanda
+Medium	Vidutinis
+People	Asmenys
+Address	Adresas
+Location	Vieta
+Activity	Veikla
+To	Iki
+Duplicate	Dubliuoti
+Back	Atgal
+Create	Sukurti
+Owner	Savininkas
+Note	Pastaba
+Reference	Nuoroda
+Website	Svetainė
+Closed	Uždaryta
+Error	Klaida
+Code	Kodas
+Department	Skyrius
+Loading…	Įkeliama…
+Add	Pridėti
+Tags	Žymos
+Sent	Išsiųsta
+Period	Laikotarpis
+Archived	Suarchyvuota
+Rename	Pervadinti
+Yes	Taip
+No	Ne
+Schedule	Suplanuoti
+Creating...	Kuriama...
+Paused	Pristabdyta
+Account	Paskyra
+Bank account	Banko sąskaita
+Next	Kitas
+Number	Numeris
+Clear	Išvalyti
+Tasks	Užduotys
+First name	Vardas
+Last name	Pavardė
+Delete {name}?	Ištrinti {name}?
+Subject	Tema
+Preview	Peržiūra
+Save changes	Išsaugoti pakeitimus
+All statuses	Visos būsenos
+Loading...	Įkeliama...
+Month	Mėnuo
+Rejected	Atmesta
+Text	Tekstas
+Urgent	Skubus
+Unassigned	Nepriskirta
+number	numeris
+Projects	Projektai
+Actions for {name}	Veiksmai: {name}
+Time	Laikas
+Customers	Klientai
+Due	Terminas
+Mobile	Mobilusis
+Approve	Patvirtinti
+Download	Atsisiųsti
+Load more	Įkelti daugiau
+Disconnect	Atjungti
+You	Jūs
+Not set	Nenustatyta
+Contacts	Kontaktai
+In progress	Vykdoma
+Link	Nuoroda
+History	Istorija
+Undo	Anuliuoti
+Duration	Trukmė
+Person	Asmuo
+Manual	Rankinis
+Size	Dydis
+Events	Įvykiai
+Sales	Pardavimai
+Default	Numatytasis
+Filed	Pateikta
+View	Peržiūrėti
+Copied	Nukopijuota
+Reply	Atsakyti
+Vendor	Tiekėjas
+Scheduled	Suplanuota
+Change	Keisti
+Chat	Pokalbiai
+Share	Bendrinti
+Companies	Įmonės
+Save Changes	Išsaugoti pakeitimus
+Labels	Etiketės
+Bills	Tiekėjų sąskaitos
+Expired	Nebegalioja
+Never	Niekada
+Search	Ieškoti
+General	Bendra
+Review	Peržiūrėti
+New	Naujas
+Day	Diena
+Yesterday	Vakar
+Resolved	Išspręsta
+Critical	Kritinis
+Off	Išjungta
+Subtotal	Tarpinė suma
+More actions	Daugiau veiksmų
+File	Failas
+Creating…	Kuriama…
+Pause	Pristabdyti
+Copy	Kopijuoti
+Label	Etiketė
+Members	Nariai
+Message	Žinutė
+number1, [number2], …	numeris1, [numeris2], …
+Monthly	Kas mėnesį
+Previous	Ankstesnis
+Reject	Atmesti
+Send	Siųsti
+Conversations	Pokalbiai
+Method	Būdas
+Open menu	Atidaryti meniu
+Summary	Santrauka
+Retry	Bandyti dar kartą
+Untitled	Be pavadinimo
+Templates	Šablonai

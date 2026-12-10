@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "Cealaigh",
+    "tryAgain": "Bain triail eile as",
+    "continue": "Lean ar aghaidh",
+    "signOut": "Sínigh amach",
+    "loading": "Ag lódáil…",
+    "save": "Sábháil",
+    "delete": "Scrios",
+    "edit": "Cuir in eagar",
+    "done": "Déanta",
+    "close": "Dún",
+    "add": "Cuir leis",
+    "search": "Cuardaigh",
+    "today": "Inniu",
+    "yesterday": "Inné",
+    "tomorrow": "Amárach",
+    "none": "Dada"
+  },
+  "signIn": {
+    "button": "Sínigh isteach",
+    "createAccount": "Cruthaigh cuntas",
+    "server": "Freastalaí: {server}",
+    "failed": "Níor oibrigh an síniú isteach. Bain triail eile as.",
+    "unreachable": "Ní féidir teacht ar fhreastalaí an tsínithe isteach. Seiceáil do cheangal agus bain triail eile as."
+  },
+  "server": {
+    "unreachable": "Ní féidir teacht ar {server}. Seiceáil do cheangal agus bain triail eile as.",
+    "notWeldsuite": "Ní freastalaí WeldSuite é {server}.",
+    "noMobileSignIn": "Ní cheadaíonn {server} na haipeanna móibíleacha go fóill. Fiafraigh dá riarthóir.",
+    "appUnavailable": "Níl {app} ar fáil ar {server}."
+  },
+  "workspace": {
+    "choose": "Roghnaigh spás oibre",
+    "loading": "Do spásanna oibre á lódáil…",
+    "noneTitle": "Gan spás oibre fós",
+    "noneDescription": "Níl do chuntas i spás oibre WeldSuite. Cruthaigh ceann ar an ngréasán, nó iarr cuireadh, ansin seiceáil arís.",
+    "checkAgain": "Seiceáil arís"
+  },
+  "lock": {
+    "title": "Tá {app} faoi ghlas",
+    "unlock": "Díghlasáil",
+    "noScreenLockTitle": "Socraigh glas scáileáin",
+    "noScreenLockDescription": "Coinníonn {app} do shonraí taobh thiar de ghlas scáileáin do ghutháin. Socraigh paschód, PIN nó patrún sna Socruithe, ansin fill ar ais.",
+    "openSettings": "Oscail na Socruithe"
+  },
+  "update": {
+    "title": "Nuashonraigh {app}",
+    "description": "Ní oibríonn an leagan seo de {app} le do fhreastalaí a thuilleadh. Nuashonraigh é chun leanúint ar aghaidh.",
+    "button": "Oscail an siopa"
+  },
+  "errors": {
+    "generic": "Chuaigh rud éigin cearr. Bain triail eile as.",
+    "offline": "Níl tú ar líne. Ceangail leis an idirlíon agus bain triail eile as.",
+    "forbidden": "Níl rochtain agat air seo. Fiafraigh de riarthóir spáis oibre.",
+    "notFound": "Níl sé seo ann a thuilleadh.",
+    "loadFailed": "Níorbh fhéidir é seo a luchtú."
+  },
+  "settings": {
+    "title": "Socruithe",
+    "account": "Cuntas",
+    "workspace": "Spás oibre",
+    "switchWorkspace": "Athraigh spás oibre",
+    "server": "Freastalaí",
+    "security": "Slándáil",
+    "lock": "Cuir faoi ghlas le {method}",
+    "lockDescription": "Iarrann {app} {method} nuair a osclaíonn tú é, agus arís tar éis nóiméid sa chúlra.",
+    "passcode": "Paschód",
+    "appearance": "Cuma",
+    "system": "Córas",
+    "light": "Geal",
+    "dark": "Dorcha",
+    "language": "Teanga",
+    "notifications": "Fógraí",
+    "notificationsOn": "Ar siúl",
+    "notificationsOff": "Tá fógraí múchta do {app}. Cas orthu ar shocruithe do ghutháin.",
+    "openSettings": "Oscail na socruithe",
+    "signOut": "Sínigh amach",
+    "signOutTitle": "Sínigh amach as {app}?",
+    "signOutMessage": "Beidh ort síniú isteach arís chun {app} a úsáid ar an nguthán seo.",
+    "version": "Leagan {version}",
+    "deleteAccount": "Scrios an cuntas",
+    "deleteAccountTitle": "Scrios do chuntas?",
+    "deleteAccountMessage": "Bainfear do chuntas, do phróifíl agus do rochtain ar gach spás oibre go buan. Críochnaíonn tú é seo ar leathanach do chuntais.",
+    "deleteAccountContinue": "Téigh go dtí mo chuntas",
+    "deleteAccountUnavailable": "Ní thairgeann do fhreastalaí é seo san aip. Iarr ar a riarthóir do chuntas a scriosadh."
+  }
+}

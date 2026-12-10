@@ -1,0 +1,426 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "Engelsk",
+    "nl": "Nederlands",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Français",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Español",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Laster …",
+    "tryAgain": "Prøv igjen",
+    "cancel": "Avbryt",
+    "save": "Lagre",
+    "saving": "Lagrer …",
+    "delete": "Slett",
+    "edit": "Rediger",
+    "close": "Lukk",
+    "copy": "Kopier",
+    "done": "Ferdig",
+    "add": "Legg til",
+    "back": "Tilbake",
+    "on": "På",
+    "off": "Av",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Passord",
+    "vaults": "Hvelv",
+    "generator": "Generator",
+    "settings": "Innstillinger"
+  },
+  "auth": {
+    "subtitle": "Teamets passord, på telefonen din",
+    "signInTitle": "Logg inn på WeldPass"
+  },
+  "noWorkspace": {
+    "title": "Ingen arbeidsområde ennå",
+    "description": "Kontoen din er ikke med i noe WeldSuite-arbeidsområde. Opprett ett på nettet, eller be om å bli invitert, og sjekk deretter igjen.",
+    "create": "Opprett et arbeidsområde",
+    "check": "Kontroller på nytt",
+    "signOut": "Logg ut"
+  },
+  "lock": {
+    "title": "WeldPass er låst",
+    "description": "Lås opp for å se hvelvene dine.",
+    "unlock": "Lås opp",
+    "prompt": "Lås opp WeldPass",
+    "revealPrompt": "Vis dette elementet",
+    "copyPrompt": "Kopier fra WeldPass",
+    "editPrompt": "Rediger dette elementet",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "fingeravtrykk",
+    "biometrics": "biometri",
+    "noScreenLockTitle": "Sett opp skjermlås",
+    "noScreenLockDescription": "WeldPass holder passordene dine bak skjermlåsen på telefonen. Angi en tilgangskode, PIN-kode eller mønster i Innstillinger, og kom deretter tilbake.",
+    "openSettings": "Åpne Innstillinger"
+  },
+  "types": {
+    "login": "Pålogging",
+    "note": "Sikkert notat",
+    "card": "Kort",
+    "loginPlural": "Pålogginger",
+    "notePlural": "Notater",
+    "cardPlural": "Kort"
+  },
+  "items": {
+    "title": "Passord",
+    "search": "Søk i passord",
+    "all": "Alle",
+    "empty": "Ingen passord ennå",
+    "emptyDescription": "Legg til en pålogging, et sikkert notat eller et kort. Det lagres i ditt personlige hvelv med mindre du velger et delt.",
+    "noMatches": "Ingenting samsvarer",
+    "noMatchesDescription": "Prøv et annet søk eller filter.",
+    "offlineBanner": "Frakoblet · viser kopien fra {time}",
+    "add": "Legg til vare",
+    "count": {
+      "one": "{count} element",
+      "other": "{count} elementer"
+    },
+    "hasTotp": "Har en 2FA-kode"
+  },
+  "vaults": {
+    "title": "Hvelv",
+    "personal": "Personlig",
+    "personalDescription": "Bare du kan se dette hvelvet.",
+    "shared": "Delt",
+    "empty": "Ingen hvelv ennå",
+    "emptyDescription": "Ditt personlige hvelv vises her når WeldPass har satt det opp.",
+    "roles": {
+      "viewer": "Leser",
+      "editor": "Redigering",
+      "manager": "Leder",
+      "none": "Ikke medlem"
+    },
+    "members": {
+      "one": "{count} medlem",
+      "other": "{count} medlemmer"
+    },
+    "noItems": "Dette hvelvet er tomt",
+    "noItemsDescription": "Elementer som legges til her deles med alle i hvelvet.",
+    "noItemsPersonalDescription": "Elementer som legges til her er bare synlige for deg.",
+    "readOnly": "Du kan se dette hvelvet, men ikke endre det.",
+    "notMember": "Som administrator for arbeidsområdet kan du administrere hvem som har tilgang til dette hvelvet, men du kan ikke se passordene i det. Legg deg selv til som medlem for å åpne dem.",
+    "notMemberTitle": "Du er ikke medlem av dette hvelvet"
+  },
+  "item": {
+    "username": "Brukernavn",
+    "password": "Passord",
+    "website": "Nettsted",
+    "openWebsite": "Åpne nettsted",
+    "totp": "2FA-kode",
+    "totpExpires": {
+      "one": "{count} s igjen",
+      "other": "{count} s igjen"
+    },
+    "totpOffline": "Trenger en tilkobling",
+    "notes": "Notater",
+    "content": "Notat",
+    "cardholder": "Kortholder",
+    "number": "Kortnummer",
+    "expiry": "Utløper",
+    "cvc": "Sikkerhetskode",
+    "apps": "Android-apper",
+    "vault": "Hvelv",
+    "show": "Vis",
+    "hide": "Skjul",
+    "hidden": "Skjult",
+    "copied": "{field} kopiert",
+    "copiedSecret": "{field} kopiert. Den fjernes fra utklippstavlen om 30 sekunder.",
+    "deleteTitle": "Slette «{title}»?",
+    "deleteMessage": "Dette fjerner elementet for alle som kan se det i dette hvelvet. Dette kan ikke angres.",
+    "deletePersonalMessage": "Dette fjerner elementet fra ditt personlige hvelv. Det kan ikke angres.",
+    "deleted": "Elementet ble slettet",
+    "notFound": "Dette elementet finnes ikke lenger",
+    "totpExpired": "Koden er utløpt.",
+    "totpFailed": "Kunne ikke generere en kode.",
+    "showCode": "Vis kode",
+    "copyCode": "Kopier kode",
+    "copyUsername": "Kopier brukernavn",
+    "copyPassword": "Kopier passord",
+    "copyNumber": "Kopier kortnummer",
+    "copyCvc": "Kopier sikkerhetskode",
+    "updatedMeta": "Oppdatert {time} · v{version}",
+    "auditNote": "Å vise eller kopiere en hemmelighet registreres i hvelvets aktivitet."
+  },
+  "form": {
+    "editTitle": "Rediger «{title}»",
+    "type": "Type",
+    "vault": "Hvelv",
+    "title": "Tittel",
+    "titleRequired": "Skriv inn en tittel.",
+    "url": "Nettsted",
+    "urlPlaceholder": "https://example.com",
+    "username": "Brukernavn",
+    "password": "Passord",
+    "generate": "Generer",
+    "totp": "2FA-kode",
+    "totpHelp": "Lim inn oppsettsnøkkelen (base32) eller otpauth://-lenken fra nettstedet.",
+    "notes": "Notater",
+    "content": "Notat",
+    "cardholder": "Kortholder",
+    "number": "Kortnummer",
+    "expiry": "Utløper",
+    "cvc": "Sikkerhetskode",
+    "apps": "Android-apper",
+    "appsHelp": "Pakkenavn, ett per linje (f.eks. com.example.app). Android-telefonen din tilbyr denne påloggingen i disse appene.",
+    "appsInvalid": "Ikke et gyldig Android-pakkenavn: {apps}",
+    "noWritableVault": "Du kan ikke legge til elementer i noe hvelv.",
+    "saved": "Elementet ble lagret",
+    "created": "Element lagt til",
+    "fromAutofill": "Lagre påloggingen du nettopp brukte",
+    "addTitle": "Legg til vare",
+    "addDescription": "Velg hva som skal lagres og hvor det skal oppbevares.",
+    "editDescription": "Lagring erstatter elementet og beholder den forrige versjonen i historikken.",
+    "typeLocked": "Typen kan ikke endres etter at elementet er opprettet.",
+    "sharedVaultHint": "Alle i dette hvelvet vil kunne se dette elementet.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "MM/ÅÅ"
+  },
+  "customFields": {
+    "title": "Egendefinerte felt",
+    "add": "Legg til felt",
+    "label": "Etikett",
+    "labelPlaceholder": "Feltnavn",
+    "labelRequired": "Skriv inn en etikett.",
+    "value": "Verdi",
+    "kind": "Type",
+    "remove": "Fjern felt",
+    "moveUp": "Flytt opp",
+    "moveDown": "Flytt ned",
+    "dateInvalid": "Bruk ÅÅÅÅ-MM-DD.",
+    "datePlaceholder": "ÅÅÅÅ-MM-DD",
+    "limit": "Et element kan ha opptil 50 egendefinerte felt.",
+    "copy": "Kopier {field}",
+    "openLink": "Åpne lenke",
+    "sendEmail": "Send e-post",
+    "call": "Ring",
+    "revealHint": "Vis elementet for å se de egendefinerte feltene.",
+    "kinds": {
+      "text": "Tekst",
+      "multiline": "Tekst med flere linjer",
+      "hidden": "Skjult",
+      "url": "Lenke",
+      "email": "E-post",
+      "phone": "Telefon",
+      "date": "Dato"
+    }
+  },
+  "templates": {
+    "startFrom": "Mal",
+    "blank": "Ingen mal",
+    "builtIn": "Innebygd",
+    "workspace": "Arbeidsområdet ditt",
+    "switchHint": "Bytte beholder feltene du har fylt ut."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Server",
+      "fields": {
+        "hostname": "Vertsnavn",
+        "port": "Port",
+        "admin_url": "Admin-URL"
+      }
+    },
+    "database": {
+      "name": "Database",
+      "fields": {
+        "host": "Vert",
+        "port": "Port",
+        "database": "Database",
+        "connection_string": "Tilkoblingsstreng"
+      }
+    },
+    "api_key": {
+      "name": "API-nøkkel",
+      "fields": {
+        "key_id": "Nøkkel-ID",
+        "secret": "Hemmelighet",
+        "endpoint": "Endepunkt",
+        "expires": "Utløper"
+      }
+    },
+    "ssh_key": {
+      "name": "SSH-nøkkel",
+      "fields": {
+        "public_key": "Offentlig nøkkel",
+        "private_key": "Privat nøkkel",
+        "passphrase": "Passfrase",
+        "fingerprint": "Fingeravtrykk"
+      }
+    },
+    "wifi": {
+      "name": "Wi-Fi-nettverk",
+      "fields": {
+        "network_name": "Nettverksnavn",
+        "password": "Passord",
+        "security": "Sikkerhet"
+      }
+    },
+    "software_licence": {
+      "name": "Programvarelisens",
+      "fields": {
+        "licence_key": "Lisensnøkkel",
+        "licensed_to": "Lisensiert til",
+        "email": "E-post",
+        "purchased": "Kjøpt",
+        "expires": "Utløper"
+      }
+    },
+    "bank_account": {
+      "name": "Bankkonto",
+      "fields": {
+        "account_holder": "Kontoinnehaver",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Bank"
+      }
+    },
+    "identity_document": {
+      "name": "Legitimasjon",
+      "fields": {
+        "document_number": "Dokumentnummer",
+        "full_name": "Fullt navn",
+        "date_of_birth": "Fødselsdato",
+        "issued": "Utstedt",
+        "expires": "Utløper",
+        "country": "Land"
+      }
+    },
+    "card_pin": {
+      "name": "Kort med PIN",
+      "fields": {
+        "pin": "PIN",
+        "billing_address": "Fakturaadresse"
+      }
+    }
+  },
+  "generator": {
+    "title": "Generator",
+    "length": "Lengde: {count}",
+    "uppercase": "Store bokstaver",
+    "digits": "Siffer",
+    "symbols": "Symboler",
+    "regenerate": "Generer et nytt",
+    "copy": "Kopier passord",
+    "use": "Bruk dette passordet",
+    "hint": "Tegn som ligner hverandre (l, 1, I, O, 0) er utelatt, slik at det kan leses opp eller skrives inn fra en skjerm."
+  },
+  "strength": {
+    "weak": "Svak",
+    "fair": "Middels",
+    "strong": "Sterk"
+  },
+  "health": {
+    "title": "Passordhelse",
+    "weak": "Svak",
+    "reused": "Gjenbrukt",
+    "old": "Gamle",
+    "fixHint": "Svakeste først. Åpne en pålogging for å endre passordet.",
+    "reusedOn": {
+      "one": "Gjenbrukt på {count} pålogginger",
+      "other": "Gjenbrukt på {count} pålogginger"
+    },
+    "attentionTitle": "Trenger oppmerksomhet",
+    "allHealthy": "Alle passord ser sunne ut.",
+    "emptyDescription": "Legg til pålogginger med passord, så sjekkes de her."
+  },
+  "settings": {
+    "title": "Innstillinger",
+    "offline": "Frakoblet kopi",
+    "offlineFooter": "En kryptert kopi av hvelvene du kan åpne, slik at WeldPass fungerer uten tilkobling. Endringer krever tilkobling.",
+    "offlineReady": "På denne telefonen · synkronisert {time}",
+    "offlineSyncing": "På denne telefonen · synkroniserer …",
+    "offlineLocked": "Åpnes når du låser opp WeldPass",
+    "offlineUnavailable": "Krever Face ID, Touch ID eller fingeravtrykk satt opp på denne telefonen.",
+    "offlineDisabled": "Arbeidsområdet ditt har slått av frakoblede kopier.",
+    "offlineRevoked": "Kopien på denne telefonen ble fjernet. Slå den på igjen for å beholde en kopi her.",
+    "offlineOff": "Denne serveren lagrer ikke frakoblede kopier.",
+    "offlineNoConnection": "Du er frakoblet · kopien fra {time}",
+    "syncNow": "Synkroniser nå",
+    "turnOnAgain": "Slå på igjen",
+    "devices": "Telefoner med kopi",
+    "thisPhone": "Denne telefonen",
+    "removeDevice": "Fjern",
+    "removeDeviceTitle": "Fjerne «{name}»?",
+    "removeDeviceMessage": "Den frakoblede kopien slettes neste gang enheten kobler til.",
+    "removed": "Fjernet",
+    "lastSync": "Synkronisert {time}",
+    "neverSynced": "Aldri synkronisert",
+    "autofill": "Autofyll",
+    "autofillOn": "WeldPass fyller ut passord i apper og på nettsteder.",
+    "autofillOff": "Slå på WeldPass i telefonens innstillinger for autofyll for å fylle ut passord i apper og på nettsteder.",
+    "autofillNeedsCopy": "Autofyll bruker den frakoblede kopien, så den må finnes på denne telefonen.",
+    "autofillTurnOn": "Slå på",
+    "security": "Sikkerhet",
+    "lock": "Lås med {method}",
+    "lockAlwaysOn": "Alltid på. WeldPass spør igjen etter ett minutt i bakgrunnen, og før den viser eller kopierer et passord.",
+    "health": "Passordhelse",
+    "workspace": "Arbeidsområde",
+    "switchWorkspace": "Bytt arbeidsområde",
+    "server": "Server",
+    "appearance": "Utseende",
+    "system": "System",
+    "light": "Lys",
+    "dark": "Mørk",
+    "language": "Språk",
+    "account": "Konto",
+    "signOut": "Logg ut",
+    "signOutTitle": "Logge ut av WeldPass?",
+    "signOutMessage": "Du må logge inn igjen for å se hvelvene dine på denne telefonen.",
+    "version": "Versjon {version}"
+  },
+  "errors": {
+    "generic": "Noe gikk galt. Prøv igjen.",
+    "offline": "Du er frakoblet. Koble til internett og prøv igjen.",
+    "forbidden": "Du har ikke tilgang til å gjøre dette. Spør hvelvets administrator.",
+    "viewerOnly": "Du kan se dette hvelvet, men ikke endre det.",
+    "notFound": "Dette elementet eller hvelvet finnes ikke lenger.",
+    "crypto": "WeldPass kan ikke åpne hvelv på denne serveren akkurat nå. Be administratoren din om å sjekke WeldPass-nøkkelen.",
+    "loadFailed": "Kunne ikke laste hvelvene dine."
+  },
+  "autofill": {
+    "fillWith": "Fyll ut med WeldPass",
+    "unlockReason": "Lås opp WeldPass for å fylle ut",
+    "choose": "Velg en pålogging",
+    "empty": "Ingen pålogginger i WeldPass.",
+    "noCopy": "Åpne WeldPass og lås den opp én gang, så kan den fylle ut her."
+  }
+}

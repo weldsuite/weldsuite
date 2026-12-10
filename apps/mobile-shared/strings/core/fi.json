@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "Peruuta",
+    "tryAgain": "Yritä uudelleen",
+    "continue": "Jatka",
+    "signOut": "Kirjaudu ulos",
+    "loading": "Ladataan…",
+    "save": "Tallenna",
+    "delete": "Poista",
+    "edit": "Muokkaa",
+    "done": "Valmis",
+    "close": "Sulje",
+    "add": "Lisää",
+    "search": "Haku",
+    "today": "Tänään",
+    "yesterday": "Eilen",
+    "tomorrow": "Huomenna",
+    "none": "Ei mitään"
+  },
+  "signIn": {
+    "button": "Kirjaudu sisään",
+    "createAccount": "Luo tili",
+    "server": "Palvelin: {server}",
+    "failed": "Kirjautuminen ei onnistunut. Yritä uudelleen.",
+    "unreachable": "Kirjautumispalvelimeen ei saada yhteyttä. Tarkista yhteytesi ja yritä uudelleen."
+  },
+  "server": {
+    "unreachable": "Palvelimeen {server} ei saada yhteyttä. Tarkista yhteytesi ja yritä uudelleen.",
+    "notWeldsuite": "{server} ei ole WeldSuite-palvelin.",
+    "noMobileSignIn": "{server} ei vielä salli mobiilisovelluksia. Kysy asiaa sen ylläpitäjältä.",
+    "appUnavailable": "{app} ei ole käytettävissä palvelimella {server}."
+  },
+  "workspace": {
+    "choose": "Valitse työtila",
+    "loading": "Ladataan työtilojasi…",
+    "noneTitle": "Ei vielä työtilaa",
+    "noneDescription": "Tilisi ei kuulu mihinkään WeldSuite-työtilaan. Luo työtila verkossa tai pyydä kutsua ja tarkista sitten uudelleen.",
+    "checkAgain": "Tarkista uudelleen"
+  },
+  "lock": {
+    "title": "{app} on lukittu",
+    "unlock": "Poista lukitus",
+    "noScreenLockTitle": "Ota näytön lukitus käyttöön",
+    "noScreenLockDescription": "{app} pitää tietosi puhelimen näytön lukituksen takana. Aseta pääsykoodi, PIN-koodi tai kuvio Asetuksissa ja palaa sitten takaisin.",
+    "openSettings": "Avaa Asetukset"
+  },
+  "update": {
+    "title": "Päivitä {app}",
+    "description": "Tämä {app}-versio ei enää toimi palvelimesi kanssa. Päivitä se jatkaaksesi.",
+    "button": "Avaa kauppa"
+  },
+  "errors": {
+    "generic": "Jokin meni vikaan. Yritä uudelleen.",
+    "offline": "Olet offline-tilassa. Yhdistä internetiin ja yritä uudelleen.",
+    "forbidden": "Sinulla ei ole pääsyä tähän. Kysy työtilan ylläpitäjältä.",
+    "notFound": "Tätä ei ole enää olemassa.",
+    "loadFailed": "Tämän lataaminen ei onnistunut."
+  },
+  "settings": {
+    "title": "Asetukset",
+    "account": "Tili",
+    "workspace": "Työtila",
+    "switchWorkspace": "Vaihda työtilaa",
+    "server": "Palvelin",
+    "security": "Tietoturva",
+    "lock": "Lukitse: {method}",
+    "lockDescription": "{app} kysyy tunnistautumista ({method}), kun avaat sen, ja uudelleen minuutin taustalla olon jälkeen.",
+    "passcode": "Pääsykoodi",
+    "appearance": "Ulkoasu",
+    "system": "Järjestelmä",
+    "light": "Vaalea",
+    "dark": "Tumma",
+    "language": "Kieli",
+    "notifications": "Ilmoitukset",
+    "notificationsOn": "Käytössä",
+    "notificationsOff": "Ilmoitukset on poistettu käytöstä sovellukselta {app}. Ota ne käyttöön puhelimen asetuksista.",
+    "openSettings": "Avaa asetukset",
+    "signOut": "Kirjaudu ulos",
+    "signOutTitle": "Kirjaudutaanko ulos sovelluksesta {app}?",
+    "signOutMessage": "Sinun on kirjauduttava uudelleen sisään käyttääksesi sovellusta {app} tällä puhelimella.",
+    "version": "Versio {version}",
+    "deleteAccount": "Poista tili",
+    "deleteAccountTitle": "Poistetaanko tilisi?",
+    "deleteAccountMessage": "Tilisi, profiilisi ja pääsysi kaikkiin työtiloihin poistetaan pysyvästi. Viimeistelet tämän tilisivullasi.",
+    "deleteAccountContinue": "Siirry tililleni",
+    "deleteAccountUnavailable": "Palvelimesi ei tarjoa tätä sovelluksessa. Pyydä ylläpitäjää poistamaan tilisi."
+  }
+}

@@ -1,0 +1,264 @@
+Invoice	Fatura
+Bill	Fatura da furnitur
+Customer	Client
+Supplier	Furnitur
+Contact	Contact
+Company	Interpresa
+Lead	Lead
+Opportunity	Schanza da vendita
+Deal	Fatschenta
+Pipeline	Pipeline da vendita
+Quote	Offerta
+Ticket	Ticket
+Workspace	Spazi da lavur
+Member	Commember
+Role	Rolla
+Permission	Permissiun
+Project	Project
+Task	Incumbensa
+Sprint	Sprint
+Board	Tavla
+Document	Document
+Spreadsheet	Tabella da calculaziun
+Form	Formular
+Campaign	Campagna
+Subscription	Abunament
+Plan	Plan
+Credits	Credits
+Warehouse	Magazin
+Inventory	Inventari
+Order	Ordinaziun
+Product	Product
+Payment	Pajament
+Journal entry	Registraziun dal diari
+Ledger	Cudesch grond
+Tax	Taxa
+VAT	TVA
+Payroll	Contabilitad da salaris
+Employee	Collavuratur
+Leave	Absenza
+Timesheet	Rapport d'uras
+Meeting	Sesida
+Calendar	Chalender
+Event	Eveniment
+Mailbox	Chaschetta postala
+Inbox	Chaschetta d'entrada
+Draft	Concept
+Template	Model
+Signature	Suttascripziun
+Integration	Integraziun
+Webhook	Webhook
+API key	Clav API
+Automation	Automatisaziun
+Workflow	Workflow
+Agent	Agent
+Domain	Domena
+DNS record	Endataziun DNS
+Dashboard	Dashboard
+Report	Rapport
+Analytics	Analisas
+Settings	Parameters
+Notification	Notificaziun
+Attachment	Agiunta
+Comment	Commentari
+Assignee	Incumbensà
+Due date	Termin
+Priority	Prioritad
+Archive	Archivar
+Export	Exportar
+Import	Importar
+Sign in	S'annunziar
+Sign out	Sa deconnectar
+Password	Pled-clav
+Vault	Safe
+Secret	Secret
+Balance	Saldo
+Budget	Budget
+Expense	Expensa
+Revenue	Retgav
+Reconciliation	Cumpensaziun
+Fiscal year	Onn da gestiun
+Credit note	Nota da credit
+Purchase order	Ordinaziun d'acquist
+Stock	Stock
+Shipment	Trametta
+Refund	Return
+Discount	Rabat
+Knowledge base	Banca da savida
+Article	Artitgel
+Conversation	Conversaziun
+Channel	Chanal
+Call	Clamada
+Voicemail	Respunder automatic
+Status	Status
+Cancel	Interrumper
+Name	Num
+Delete	Stizzar
+Description	Descripziun
+Email	E-mail
+Type	Tip
+Active	Activ
+Date	Data
+Notes	Notizias
+Save	Memorisar
+Edit	Modifitgar
+Try again	Empruvar danovamain
+Phone	Telefon
+Close	Serrar
+Completed	Terminà
+Open	Avrir
+Total	Total
+Amount	Import
+None	Nagin
+Remove	Allontanar
+Title	Titel
+Details	Detagls
+Other	Auter
+Saving…	Memorisar…
+Cancelled	Interrut
+Actions	Acziuns
+Pending	Pendent
+Done	Fatg
+All	Tut
+State	Status
+Created	Creà
+Failed	Betg reussì
+Value	Valur
+Saving...	Memorisar...
+Reason	Motiv
+Paid	Pajà
+Unknown	Nunenconuschent
+Category	Categoria
+Source	Funtauna
+Currency	Munaida
+Today	Oz
+Country	Pajais
+High	Aut
+Overview	Survista
+Approved	Approvà
+From	Da
+Updated	Actualisà
+Low	Bass
+Overdue	Scadì
+Inactive	Inactiv
+City	Citad
+Documents	Documents
+Team	Team
+Medium	Mesaun
+People	Persunas
+Address	Adressa
+Location	Lieu
+Activity	Activitad
+To	Fin
+Duplicate	Duplitgar
+Back	Enavos
+Create	Crear
+Owner	Proprietari
+Note	Notizia
+Reference	Referenza
+Website	Website
+Closed	Serrà
+Error	Errur
+Code	Code
+Department	Departament
+Loading…	Chargiar…
+Add	Agiuntar
+Tags	Tags
+Sent	Trametti
+Period	Perioda
+Archived	Archivà
+Rename	Renominar
+Yes	Gea
+No	Na
+Schedule	Planisar
+Creating...	Crear...
+Paused	En pausa
+Account	Conto
+Bank account	Conto bancar
+Next	Proxim
+Number	Dumber
+Clear	Stizzar
+Tasks	Incumbensas
+First name	Prenum
+Last name	Num da famiglia
+Delete {name}?	Stizzar {name}?
+Subject	Object
+Preview	Prevista
+Save changes	Memorisar las midadas
+All statuses	Tut ils status
+Loading...	Chargiar...
+Month	Mais
+Rejected	Refusà
+Text	Text
+Urgent	Urgent
+Unassigned	Betg attribuì
+number	dumber
+Projects	Projects
+Actions for {name}	Acziuns per {name}
+Time	Temp
+Customers	Clients
+Due	Scadent
+Mobile	Mobil
+Approve	Approvar
+Download	Telechargiar
+Load more	Chargiar dapli
+Disconnect	Deconnectar
+You	Vus
+Not set	Betg definì
+Contacts	Contacts
+In progress	En lavur
+Link	Link
+History	Cronologia
+Undo	Revocar
+Duration	Dura
+Person	Persuna
+Manual	Manual
+Size	Grondezza
+Events	Eveniments
+Sales	Vendita
+Default	Standard
+Filed	Inoltrà
+View	Mussar
+Copied	Copià
+Reply	Respunder
+Vendor	Furnitur
+Scheduled	Planisà
+Change	Modifitgar
+Chat	Chat
+Share	Cundivider
+Companies	Interpresas
+Save Changes	Memorisar las midadas
+Labels	Etichettas
+Bills	Faturas da furnitur
+Expired	Scadì
+Never	Mai
+Search	Tschertgar
+General	General
+Review	Controllar
+New	Nov
+Day	Di
+Yesterday	Ier
+Resolved	Schlià
+Critical	Critic
+Off	Deactivà
+Subtotal	Subtotal
+More actions	Dapli acziuns
+File	Datoteca
+Creating…	Crear…
+Pause	Pausa
+Copy	Copiar
+Label	Etichetta
+Members	Commembers
+Message	Missiva
+number1, [number2], …	dumber1, [dumber2], …
+Monthly	Mensil
+Previous	Precedent
+Reject	Refusar
+Send	Trametter
+Conversations	Conversaziuns
+Method	Metoda
+Open menu	Avrir il menu
+Summary	Resumaziun
+Retry	Empruvar danovamain
+Untitled	Senza titel
+Templates	Models

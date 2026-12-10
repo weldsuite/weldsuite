@@ -121,28 +121,28 @@
     <string name="weldcalendar_repeat_custom">Gentages efter en tilpasset plan</string>
     <string name="weldcalendar_repeat_daily">Hver dag</string>
     <plurals name="weldcalendar_repeat_every_days">
-        <item quantity="one">Every day</item>
-        <item quantity="other">Every %1$d days</item>
+        <item quantity="one">Hver %1$d. dag</item>
+        <item quantity="other">Hver %1$d. dag</item>
     </plurals>
     <plurals name="weldcalendar_repeat_every_months">
-        <item quantity="one">Every month</item>
-        <item quantity="other">Every %1$d months</item>
+        <item quantity="one">Hver %1$d. måned</item>
+        <item quantity="other">Hver %1$d. måned</item>
     </plurals>
     <plurals name="weldcalendar_repeat_every_weeks">
-        <item quantity="one">Every week</item>
-        <item quantity="other">Every %1$d weeks</item>
+        <item quantity="one">Hver %1$d. uge</item>
+        <item quantity="other">Hver %1$d. uge</item>
     </plurals>
     <plurals name="weldcalendar_repeat_every_years">
-        <item quantity="one">Every year</item>
-        <item quantity="other">Every %1$d years</item>
+        <item quantity="one">Hvert %1$d. år</item>
+        <item quantity="other">Hvert %1$d. år</item>
     </plurals>
     <string name="weldcalendar_repeat_keep_custom">Behold den nuværende plan</string>
     <string name="weldcalendar_repeat_monthly">Hver måned</string>
     <string name="weldcalendar_repeat_none">Gentages ikke</string>
     <string name="weldcalendar_repeat_on_days">%1$s på %2$s</string>
     <plurals name="weldcalendar_repeat_times">
-        <item quantity="one">once</item>
-        <item quantity="other">%1$d times</item>
+        <item quantity="one">%1$d gang</item>
+        <item quantity="other">%1$d gange</item>
     </plurals>
     <string name="weldcalendar_repeat_until">%1$s, indtil %2$s</string>
     <string name="weldcalendar_repeat_weekdays">Alle hverdage</string>

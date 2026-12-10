@@ -1,0 +1,264 @@
+Invoice	Lasku
+Bill	Ostolasku
+Customer	Asiakas
+Supplier	Toimittaja
+Contact	Yhteyshenkilö
+Company	Yritys
+Lead	Liidi
+Opportunity	Myyntimahdollisuus
+Deal	Kauppa
+Pipeline	Myyntiputki
+Quote	Tarjous
+Ticket	Tiketti
+Workspace	Työtila
+Member	Jäsen
+Role	Rooli
+Permission	Oikeus
+Project	Projekti
+Task	Tehtävä
+Sprint	Sprintti
+Board	Taulu
+Document	Asiakirja
+Spreadsheet	Taulukko
+Form	Lomake
+Campaign	Kampanja
+Subscription	Tilaus
+Plan	Tilaus
+Credits	Krediitit
+Warehouse	Varasto
+Inventory	Varasto
+Order	Tilaus
+Product	Tuote
+Payment	Maksu
+Journal entry	Kirjaus
+Ledger	Pääkirja
+Tax	Vero
+VAT	ALV
+Payroll	Palkanlaskenta
+Employee	Työntekijä
+Leave	Poissaolo
+Timesheet	Työaikakirjaus
+Meeting	Kokous
+Calendar	Kalenteri
+Event	Tapahtuma
+Mailbox	Postilaatikko
+Inbox	Saapuneet
+Draft	Luonnos
+Template	Malli
+Signature	Allekirjoitus
+Integration	Integraatio
+Webhook	Webhook
+API key	API-avain
+Automation	Automaatio
+Workflow	Työnkulku
+Agent	Agentti
+Domain	Verkkotunnus
+DNS record	DNS-tietue
+Dashboard	Kojelauta
+Report	Raportti
+Analytics	Analytiikka
+Settings	Asetukset
+Notification	Ilmoitus
+Attachment	Liite
+Comment	Kommentti
+Assignee	Vastuuhenkilö
+Due date	Eräpäivä
+Priority	Prioriteetti
+Archive	Arkistoi
+Export	Vie
+Import	Tuo
+Sign in	Kirjaudu sisään
+Sign out	Kirjaudu ulos
+Password	Salasana
+Vault	Holvi
+Secret	Salaisuus
+Balance	Saldo
+Budget	Budjetti
+Expense	Kulu
+Revenue	Tuotot
+Reconciliation	Täsmäytys
+Fiscal year	Tilikausi
+Credit note	Hyvityslasku
+Purchase order	Ostotilaus
+Stock	Varasto
+Shipment	Lähetys
+Refund	Hyvitys
+Discount	Alennus
+Knowledge base	Tietopankki
+Article	Artikkeli
+Conversation	Keskustelu
+Channel	Kanava
+Call	Puhelu
+Voicemail	Vastaaja
+Status	Tila
+Cancel	Peruuta
+Name	Nimi
+Delete	Poista
+Description	Kuvaus
+Email	Sähköposti
+Type	Tyyppi
+Active	Aktiivinen
+Date	Päivämäärä
+Notes	Muistiinpanot
+Save	Tallenna
+Edit	Muokkaa
+Try again	Yritä uudelleen
+Phone	Puhelin
+Close	Sulje
+Completed	Valmis
+Open	Avaa
+Total	Yhteensä
+Amount	Summa
+None	Ei mitään
+Remove	Poista
+Title	Otsikko
+Details	Tiedot
+Other	Muu
+Saving…	Tallennetaan…
+Cancelled	Peruttu
+Actions	Toiminnot
+Pending	Odottaa
+Done	Valmis
+All	Kaikki
+State	Tila
+Created	Luotu
+Failed	Epäonnistui
+Value	Arvo
+Saving...	Tallennetaan...
+Reason	Syy
+Paid	Maksettu
+Unknown	Tuntematon
+Category	Luokka
+Source	Lähde
+Currency	Valuutta
+Today	Tänään
+Country	Maa
+High	Korkea
+Overview	Yleiskatsaus
+Approved	Hyväksytty
+From	Lähettäjä
+Updated	Päivitetty
+Low	Matala
+Overdue	Erääntynyt
+Inactive	Ei aktiivinen
+City	Kaupunki
+Documents	Asiakirjat
+Team	Tiimi
+Medium	Keskitaso
+People	Henkilöt
+Address	Osoite
+Location	Sijainti
+Activity	Toiminta
+To	Vastaanottaja
+Duplicate	Kopioi
+Back	Takaisin
+Create	Luo
+Owner	Omistaja
+Note	Muistiinpano
+Reference	Viite
+Website	Verkkosivusto
+Closed	Suljettu
+Error	Virhe
+Code	Koodi
+Department	Osasto
+Loading…	Ladataan…
+Add	Lisää
+Tags	Tunnisteet
+Sent	Lähetetty
+Period	Jakso
+Archived	Arkistoitu
+Rename	Nimeä uudelleen
+Yes	Kyllä
+No	Ei
+Schedule	Ajasta
+Creating...	Luodaan...
+Paused	Keskeytetty
+Account	Tili
+Bank account	Pankkitili
+Next	Seuraava
+Number	Numero
+Clear	Tyhjennä
+Tasks	Tehtävät
+First name	Etunimi
+Last name	Sukunimi
+Delete {name}?	Poistetaanko {name}?
+Subject	Aihe
+Preview	Esikatselu
+Save changes	Tallenna muutokset
+All statuses	Kaikki tilat
+Loading...	Ladataan...
+Month	Kuukausi
+Rejected	Hylätty
+Text	Teksti
+Urgent	Kiireellinen
+Unassigned	Määrittämättä
+number	numero
+Projects	Projektit
+Actions for {name}	Toiminnot kohteelle {name}
+Time	Aika
+Customers	Asiakkaat
+Due	Erääntyy
+Mobile	Matkapuhelin
+Approve	Hyväksy
+Download	Lataa
+Load more	Näytä lisää
+Disconnect	Katkaise yhteys
+You	Sinä
+Not set	Ei asetettu
+Contacts	Yhteyshenkilöt
+In progress	Käynnissä
+Link	Linkki
+History	Historia
+Undo	Kumoa
+Duration	Kesto
+Person	Henkilö
+Manual	Manuaalinen
+Size	Koko
+Events	Tapahtumat
+Sales	Myynti
+Default	Oletus
+Filed	Jätetty
+View	Näytä
+Copied	Kopioitu
+Reply	Vastaa
+Vendor	Toimittaja
+Scheduled	Ajastettu
+Change	Muuta
+Chat	Chat
+Share	Jaa
+Companies	Yritykset
+Save Changes	Tallenna muutokset
+Labels	Nimikkeet
+Bills	Ostolaskut
+Expired	Vanhentunut
+Never	Ei koskaan
+Search	Haku
+General	Yleiset
+Review	Tarkista
+New	Uusi
+Day	Päivä
+Yesterday	Eilen
+Resolved	Ratkaistu
+Critical	Kriittinen
+Off	Pois päältä
+Subtotal	Välisumma
+More actions	Lisää toimintoja
+File	Tiedosto
+Creating…	Luodaan…
+Pause	Keskeytä
+Copy	Kopioi
+Label	Nimike
+Members	Jäsenet
+Message	Viesti
+Monthly	Kuukausittain
+number1, [number2], …	number1, [number2], …
+Previous	Edellinen
+Reject	Hylkää
+Send	Lähetä
+Conversations	Keskustelut
+Method	Tapa
+Open menu	Avaa valikko
+Summary	Yhteenveto
+Retry	Yritä uudelleen
+Untitled	Nimetön
+Templates	Mallit

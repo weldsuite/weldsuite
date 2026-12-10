@@ -1,0 +1,434 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "Angleščina",
+    "nl": "Nederlands",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Français",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Español",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Nalaganje …",
+    "tryAgain": "Poskusi znova",
+    "cancel": "Prekliči",
+    "save": "Shrani",
+    "saving": "Shranjevanje…",
+    "delete": "Izbriši",
+    "edit": "Uredi",
+    "close": "Zapri",
+    "copy": "Kopiraj",
+    "done": "Končano",
+    "add": "Dodaj",
+    "back": "Nazaj",
+    "on": "Vklopljeno",
+    "off": "Izklopljeno",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Gesla",
+    "vaults": "Trezorji",
+    "generator": "Generator",
+    "settings": "Nastavitve"
+  },
+  "auth": {
+    "subtitle": "Gesla vaše ekipe, na vašem telefonu",
+    "signInTitle": "Prijava v WeldPass"
+  },
+  "noWorkspace": {
+    "title": "Še ni delovnega prostora",
+    "description": "Vaš račun ni v nobenem delovnem prostoru WeldSuite. Ustvarite ga v spletu ali prosite za vabilo in nato znova preverite.",
+    "create": "Ustvari delovni prostor",
+    "check": "Preveri znova",
+    "signOut": "Odjava"
+  },
+  "lock": {
+    "title": "WeldPass je zaklenjen",
+    "description": "Odklenite, da vidite svoje trezorje.",
+    "unlock": "Odkleni",
+    "prompt": "Odkleni WeldPass",
+    "revealPrompt": "Pokaži to postavko",
+    "copyPrompt": "Kopiraj iz WeldPass",
+    "editPrompt": "Uredi to postavko",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "prstni odtis",
+    "biometrics": "biometrija",
+    "noScreenLockTitle": "Nastavite zaklepanje zaslona",
+    "noScreenLockDescription": "WeldPass hrani vaša gesla za zaklepanjem zaslona telefona. V nastavitvah nastavite kodo, PIN ali vzorec in se vrnite.",
+    "openSettings": "Odpri nastavitve"
+  },
+  "types": {
+    "login": "Prijava",
+    "note": "Varna opomba",
+    "card": "Kartica",
+    "loginPlural": "Prijave",
+    "notePlural": "Opombe",
+    "cardPlural": "Kartice"
+  },
+  "items": {
+    "title": "Gesla",
+    "search": "Iskanje gesel",
+    "all": "Vse",
+    "empty": "Še ni gesel",
+    "emptyDescription": "Dodajte prijavo, varno opombo ali kartico. Shranjena je v vašem osebnem trezorju, razen če izberete skupnega.",
+    "noMatches": "Nič ne ustreza",
+    "noMatchesDescription": "Poskusite z drugim iskanjem ali filtrom.",
+    "offlineBanner": "Brez povezave · prikazana je kopija iz {time}",
+    "add": "Dodaj postavko",
+    "count": {
+      "one": "{count} element",
+      "two": "{count} elementa",
+      "few": "{count} elementi",
+      "other": "{count} elementov"
+    },
+    "hasTotp": "Ima kodo 2FA"
+  },
+  "vaults": {
+    "title": "Trezorji",
+    "personal": "Osebno",
+    "personalDescription": "Ta trezor vidite samo vi.",
+    "shared": "Deljeno",
+    "empty": "Še ni trezorjev",
+    "emptyDescription": "Vaš osebni trezor se prikaže tukaj, ko ga WeldPass nastavi.",
+    "roles": {
+      "viewer": "Bralec",
+      "editor": "Urejevalnik",
+      "manager": "Vodja",
+      "none": "Ni članica"
+    },
+    "members": {
+      "one": "{count} član",
+      "two": "{count} člana",
+      "few": "{count} člani",
+      "other": "{count} članov"
+    },
+    "noItems": "Ta trezor je prazen",
+    "noItemsDescription": "Postavke, dodane sem, so deljene z vsemi v trezorju.",
+    "noItemsPersonalDescription": "Postavke, dodane sem, vidite samo vi.",
+    "readOnly": "Ta trezor lahko ogledujete, ne pa spreminjati.",
+    "notMember": "Kot skrbnik delovnega prostora lahko upravljate, kdo ima dostop do tega trezorja, vendar gesel v njem ne vidite. Dodajte se kot člana, da jih odprete.",
+    "notMemberTitle": "Niste član tega trezorja"
+  },
+  "item": {
+    "username": "Uporabniško ime",
+    "password": "Geslo",
+    "website": "Spletna stran",
+    "openWebsite": "Odpri spletno mesto",
+    "totp": "Koda 2FA",
+    "totpExpires": {
+      "one": "Še {count} s",
+      "two": "Še {count} s",
+      "few": "Še {count} s",
+      "other": "Še {count} s"
+    },
+    "totpOffline": "Potrebna povezava",
+    "notes": "Opombe",
+    "content": "Opomba",
+    "cardholder": "Imetnik kartice",
+    "number": "Številka kartice",
+    "expiry": "Poteče",
+    "cvc": "Varnostna koda",
+    "apps": "Aplikacije za Android",
+    "vault": "Trezor",
+    "show": "Razkrij",
+    "hide": "Skrij",
+    "hidden": "Skrito",
+    "copied": "Polje {field} kopirano",
+    "copiedSecret": "Polje {field} kopirano. Iz odložišča bo izbrisano čez 30 sekund.",
+    "deleteTitle": "Želite izbrisati »{title}«?",
+    "deleteMessage": "S tem se element odstrani za vse, ki ga vidijo v tem trezorju. Tega ni mogoče razveljaviti.",
+    "deletePersonalMessage": "Element bo odstranjen iz vašega osebnega trezorja. Tega ni mogoče razveljaviti.",
+    "deleted": "Element je izbrisan",
+    "notFound": "Ta element ne obstaja več",
+    "totpExpired": "Koda je potekla.",
+    "totpFailed": "Kode ni bilo mogoče ustvariti.",
+    "showCode": "Pokaži kodo",
+    "copyCode": "Kopiraj kodo",
+    "copyUsername": "Kopiraj uporabniško ime",
+    "copyPassword": "Kopiraj geslo",
+    "copyNumber": "Kopiraj številko kartice",
+    "copyCvc": "Kopiraj varnostno kodo",
+    "updatedMeta": "Posodobljeno {time} · v{version}",
+    "auditNote": "Razkritje ali kopiranje skrivnosti se zabeleži v dejavnosti trezorja."
+  },
+  "form": {
+    "editTitle": "Uredi »{title}«",
+    "type": "Vrsta",
+    "vault": "Trezor",
+    "title": "Naslov",
+    "titleRequired": "Vnesite naslov.",
+    "url": "Spletna stran",
+    "urlPlaceholder": "https://example.com",
+    "username": "Uporabniško ime",
+    "password": "Geslo",
+    "generate": "Ustvari",
+    "totp": "Koda 2FA",
+    "totpHelp": "Prilepite ključ za nastavitev (base32) ali povezavo otpauth:// z mesta.",
+    "notes": "Opombe",
+    "content": "Opomba",
+    "cardholder": "Imetnik kartice",
+    "number": "Številka kartice",
+    "expiry": "Poteče",
+    "cvc": "Varnostna koda",
+    "apps": "Aplikacije za Android",
+    "appsHelp": "Imena paketov, po eno v vrstici (npr. com.example.app). Vaš telefon Android bo ponudil to prijavo v teh aplikacijah.",
+    "appsInvalid": "To ni ime paketa Android: {apps}",
+    "noWritableVault": "V noben trezor ne morete dodajati elementov.",
+    "saved": "Element je shranjen",
+    "created": "Element je dodan",
+    "fromAutofill": "Shrani pravkar uporabljeno prijavo",
+    "addTitle": "Dodaj postavko",
+    "addDescription": "Izberite, kaj želite shraniti in kje.",
+    "editDescription": "Shranjevanje zamenja element in ohrani prejšnjo različico v zgodovini.",
+    "typeLocked": "Vrste elementa po ustvarjanju ni mogoče spremeniti.",
+    "sharedVaultHint": "Vsi v tem trezorju bodo videli ta element.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "MM/LL"
+  },
+  "customFields": {
+    "title": "Polja po meri",
+    "add": "Dodaj polje",
+    "label": "Oznaka",
+    "labelPlaceholder": "Ime polja",
+    "labelRequired": "Vnesite oznako.",
+    "value": "Vrednost",
+    "kind": "Vrsta",
+    "remove": "Odstrani polje",
+    "moveUp": "Premakni gor",
+    "moveDown": "Premakni dol",
+    "dateInvalid": "Uporabite LLLL-MM-DD.",
+    "datePlaceholder": "LLLL-MM-DD",
+    "limit": "Element lahko vsebuje do 50 polj po meri.",
+    "copy": "Kopiraj {field}",
+    "openLink": "Odpri povezavo",
+    "sendEmail": "Pošlji e-pošto",
+    "call": "Pokliči",
+    "revealHint": "Razkrijte element, da vidite njegova polja po meri.",
+    "kinds": {
+      "text": "Besedilo",
+      "multiline": "Večvrstično besedilo",
+      "hidden": "Skrito",
+      "url": "Povezava",
+      "email": "E-pošta",
+      "phone": "Telefon",
+      "date": "Datum"
+    }
+  },
+  "templates": {
+    "startFrom": "Predloga",
+    "blank": "Brez predloge",
+    "builtIn": "Vgrajeno",
+    "workspace": "Vaš delovni prostor",
+    "switchHint": "Pri preklopu se izpolnjena polja ohranijo."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Strežnik",
+      "fields": {
+        "hostname": "Ime gostitelja",
+        "port": "Vrata",
+        "admin_url": "URL skrbnika"
+      }
+    },
+    "database": {
+      "name": "Zbirka podatkov",
+      "fields": {
+        "host": "Gostitelj",
+        "port": "Vrata",
+        "database": "Zbirka podatkov",
+        "connection_string": "Povezovalni niz"
+      }
+    },
+    "api_key": {
+      "name": "Ključ API",
+      "fields": {
+        "key_id": "ID ključa",
+        "secret": "Skrivnost",
+        "endpoint": "Končna točka",
+        "expires": "Poteče"
+      }
+    },
+    "ssh_key": {
+      "name": "Ključ SSH",
+      "fields": {
+        "public_key": "Javni ključ",
+        "private_key": "Zasebni ključ",
+        "passphrase": "Geslo ključa",
+        "fingerprint": "Prstni odtis"
+      }
+    },
+    "wifi": {
+      "name": "Omrežje Wi-Fi",
+      "fields": {
+        "network_name": "Ime omrežja",
+        "password": "Geslo",
+        "security": "Varnost"
+      }
+    },
+    "software_licence": {
+      "name": "Programska licenca",
+      "fields": {
+        "licence_key": "Licenčni ključ",
+        "licensed_to": "Licencirano za",
+        "email": "E-pošta",
+        "purchased": "Kupljeno",
+        "expires": "Poteče"
+      }
+    },
+    "bank_account": {
+      "name": "Bančni račun",
+      "fields": {
+        "account_holder": "Imetnik računa",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Banka"
+      }
+    },
+    "identity_document": {
+      "name": "Osebni dokument",
+      "fields": {
+        "document_number": "Številka dokumenta",
+        "full_name": "Polno ime",
+        "date_of_birth": "Datum rojstva",
+        "issued": "Izdano",
+        "expires": "Poteče",
+        "country": "Država"
+      }
+    },
+    "card_pin": {
+      "name": "Kartica s kodo PIN",
+      "fields": {
+        "pin": "PIN",
+        "billing_address": "Naslov za račun"
+      }
+    }
+  },
+  "generator": {
+    "title": "Generator",
+    "length": "Dolžina: {count}",
+    "uppercase": "Velike črke",
+    "digits": "Števke",
+    "symbols": "Simboli",
+    "regenerate": "Ustvari še eno",
+    "copy": "Kopiraj geslo",
+    "use": "Uporabi to geslo",
+    "hint": "Znaki, ki si so podobni (l, 1, I, O, 0), so izpuščeni, tako da je geslo mogoče prebrati na glas ali prepisati z zaslona."
+  },
+  "strength": {
+    "weak": "Šibka",
+    "fair": "Zadovoljivo",
+    "strong": "Močna"
+  },
+  "health": {
+    "title": "Zdravje gesel",
+    "weak": "Šibka",
+    "reused": "Ponovno uporabljena",
+    "old": "Stara",
+    "fixHint": "Najprej najšibkejša. Odprite prijavo, da spremenite njeno geslo.",
+    "reusedOn": {
+      "one": "Ponovno uporabljeno pri {count} prijavi",
+      "two": "Ponovno uporabljeno pri {count} prijavah",
+      "few": "Ponovno uporabljeno pri {count} prijavah",
+      "other": "Ponovno uporabljeno pri {count} prijavah"
+    },
+    "attentionTitle": "Potrebuje pozornost",
+    "allHealthy": "Vsa gesla so videti zdrava.",
+    "emptyDescription": "Dodajte prijave z geslom in tu bodo preverjene."
+  },
+  "settings": {
+    "title": "Nastavitve",
+    "offline": "Kopija brez povezave",
+    "offlineFooter": "Šifrirana kopija trezorjev, ki jih lahko odprete, da WeldPass deluje brez povezave. Za spremembe je potrebna povezava.",
+    "offlineReady": "V tem telefonu · sinhronizirano {time}",
+    "offlineSyncing": "V tem telefonu · sinhroniziranje …",
+    "offlineLocked": "Odpre se, ko odklenete WeldPass",
+    "offlineUnavailable": "Potrebna je nastavljena prepoznava obraza Face ID, prstnega odtisa Touch ID ali prstnega odtisa v tem telefonu.",
+    "offlineDisabled": "Vaš delovni prostor je izklopil kopije brez povezave.",
+    "offlineRevoked": "Kopija v tem telefonu je bila odstranjena. Ponovno jo vklopite, če želite imeti kopijo tukaj.",
+    "offlineOff": "Ta strežnik ne hrani kopij brez povezave.",
+    "offlineNoConnection": "Niste povezani · kopija iz {time}",
+    "syncNow": "Sinhroniziraj zdaj",
+    "turnOnAgain": "Ponovno vklopi",
+    "devices": "Telefoni s kopijo",
+    "thisPhone": "Ta telefon",
+    "removeDevice": "Odstrani",
+    "removeDeviceTitle": "Želite odstraniti »{name}«?",
+    "removeDeviceMessage": "Njegova brezpovezavna kopija se izbriše ob naslednji povezavi.",
+    "removed": "Odstranjeno",
+    "lastSync": "Sinhronizirano {time}",
+    "neverSynced": "Nikoli sinhronizirano",
+    "autofill": "Samodejno izpolnjevanje",
+    "autofillOn": "WeldPass izpolnjuje gesla v aplikacijah in na spletnih straneh.",
+    "autofillOff": "V nastavitvah samodejnega izpolnjevanja v telefonu vklopite WeldPass, da bo izpolnjeval gesla v aplikacijah in na spletnih straneh.",
+    "autofillNeedsCopy": "Samodejno izpolnjevanje bere kopijo brez povezave, zato jo potrebuje v tem telefonu.",
+    "autofillTurnOn": "Vklopi",
+    "security": "Varnost",
+    "lock": "Zakleni z {method}",
+    "lockAlwaysOn": "Vedno vklopljeno. WeldPass vpraša znova po minuti v ozadju in preden prikaže ali kopira geslo.",
+    "health": "Zdravje gesel",
+    "workspace": "Delovni prostor",
+    "switchWorkspace": "Zamenjaj delovni prostor",
+    "server": "Strežnik",
+    "appearance": "Videz",
+    "system": "Sistem",
+    "light": "Svetla",
+    "dark": "Temna",
+    "language": "Jezik",
+    "account": "Konto",
+    "signOut": "Odjava",
+    "signOutTitle": "Se želite odjaviti iz WeldPass?",
+    "signOutMessage": "Za ogled trezorjev v tem telefonu se morate znova prijaviti.",
+    "version": "Različica {version}"
+  },
+  "errors": {
+    "generic": "Nekaj je šlo narobe. Poskusite znova.",
+    "offline": "Niste povezani. Povežite se z internetom in poskusite znova.",
+    "forbidden": "Za to nimate dostopa. Vprašajte upravitelja trezorja.",
+    "viewerOnly": "Ta trezor lahko ogledujete, ne pa spreminjati.",
+    "notFound": "Ta element ali trezor ne obstaja več.",
+    "crypto": "WeldPass trenutno ne more odpreti trezorjev na tem strežniku. Prosite skrbnika, naj preveri ključ WeldPass.",
+    "loadFailed": "Trezorjev ni bilo mogoče naložiti."
+  },
+  "autofill": {
+    "fillWith": "Izpolni z WeldPass",
+    "unlockReason": "Odklenite WeldPass za izpolnjevanje",
+    "choose": "Izberite prijavo",
+    "empty": "V WeldPass ni prijav.",
+    "noCopy": "Odprite WeldPass in ga enkrat odklenite, nato lahko tukaj izpolnjuje."
+  }
+}

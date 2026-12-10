@@ -1,0 +1,214 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Video sapulces ceļā"
+  },
+  "tabs": {
+    "upcoming": "Gaidāmie",
+    "history": "Vēsture",
+    "people": "Cilvēki",
+    "settings": "Iestatījumi"
+  },
+  "upcoming": {
+    "title": "Gaidāmie",
+    "liveNow": "Tiešraidē",
+    "today": "Šodien",
+    "tomorrow": "Rīt",
+    "later": "Vēlāk",
+    "noDate": "Nav ieplānots",
+    "empty": "Nav gaidāmo sapulču",
+    "emptyDescription": "Sāciet sapulci tagad vai ieplānojiet to vēlākam laikam.",
+    "newMeeting": "Jauna sapulce",
+    "joinWithCode": "Pievienoties ar kodu"
+  },
+  "history": {
+    "title": "Vēsture",
+    "searchPlaceholder": "Meklēt sapulces",
+    "searchClear": "Notīrīt meklēšanu",
+    "empty": "Nav iepriekšējo sapulču",
+    "emptyDescription": "Šeit parādās beigušās sapulces.",
+    "noResults": "Neviena sapulce neatbilst jūsu meklēšanai",
+    "participants": {
+      "zero": "{count} personu",
+      "one": "{count} persona",
+      "other": "{count} personas"
+    }
+  },
+  "people": {
+    "title": "Cilvēki",
+    "searchPlaceholder": "Meklēt cilvēkus",
+    "empty": "Kontaktpersonu vēl nav",
+    "emptyDescription": "Šeit parādās jūsu darbvietas kontaktpersonas.",
+    "noResults": "Neviens neatbilst jūsu meklēšanai",
+    "meetings": "Sapulces",
+    "noMeetings": "Ar šo personu vēl nav sapulču",
+    "email": "E-pasts",
+    "phone": "Tālrunis",
+    "meetNow": "Tikties tagad",
+    "meetNowHint": "Sāk sapulci un nosūta viņiem saiti pa e-pastu.",
+    "meetingWith": "Sapulce ar: {name}"
+  },
+  "list": {
+    "loadMoreError": "Nevarēja ielādēt vairāk.",
+    "untitled": "Sapulce bez nosaukuma"
+  },
+  "status": {
+    "scheduled": "Ieplānots",
+    "inProgress": "Darbojas",
+    "completed": "Pabeigts",
+    "cancelled": "Atcelts",
+    "failed": "Neizdevās"
+  },
+  "meeting": {
+    "title": "Sapulce",
+    "join": "Pievienoties sapulcei",
+    "start": "Sākt sapulci",
+    "notScheduled": "Nav ieplānots",
+    "organizer": "Organizators",
+    "you": "Jūs",
+    "joinCode": "Pievienošanās kods",
+    "copyCode": "Kopēt kodu",
+    "codeCopied": "Kods nokopēts",
+    "copyLink": "Kopēt saiti",
+    "linkCopied": "Saite nokopēta",
+    "share": "Kopīgot uzaicinājumu",
+    "shareText": "Pievienojieties manai WeldMeet sapulcei “{title}”: {link}",
+    "attendees": "Cilvēki",
+    "noAttendees": "Pagaidām tikai jūs",
+    "invite": "Uzaicināt cilvēkus",
+    "inviteHint": "Viņi saņem e-pastu ar saiti.",
+    "inviteEmail": "E-pasta adrese",
+    "inviteSend": "Sūtīt uzaicinājumu",
+    "invited": "Uzaicinājums nosūtīts",
+    "invalidEmail": "Ievadiet derīgu e-pasta adresi",
+    "rename": "Pārdēvēt",
+    "renameTitle": "Pārdēvēt sapulci",
+    "renamed": "Sapulce pārdēvēta",
+    "nameLabel": "Nosaukums",
+    "waitingRoom": "Uzgaidāmā telpa",
+    "waitingRoomHint": "Viesi no saites gaida, līdz jūs viņus ielaižat.",
+    "cancel": "Atcelt sapulci",
+    "cancelTitle": "Vai atcelt šo sapulci?",
+    "cancelMessage": "Visi uzaicinātie redz to kā atceltu. To nevar atsaukt.",
+    "cancelKeep": "Paturēt",
+    "cancelled": "Sapulce atcelta",
+    "chatHistory": "Tērzēšana",
+    "noChat": "Neviens nerakstīja tērzēšanā.",
+    "loadError": "Šo sapulci nevarēja ielādēt",
+    "actionFailed": "Neizdevās. Mēģiniet vēlreiz.",
+    "durationMinutes": "{minutes} min",
+    "durationHours": "{hours} st. {minutes} min"
+  },
+  "recording": {
+    "title": "Ieraksts",
+    "recording": "Notiek ierakstīšana",
+    "processing": "Apstrādā ierakstu…",
+    "failed": "Ieraksts neizdevās",
+    "play": "Skatīties ierakstu",
+    "listen": "Klausīties"
+  },
+  "transcript": {
+    "title": "Transkripts",
+    "summary": "Kopsavilkums",
+    "processing": "Transkripcija tiek veidota…",
+    "failed": "Transkripciju nevarēja izveidot",
+    "empty": "Nekas netika teikts.",
+    "show": "Rādīt transkripciju",
+    "speaker": "Runātājs"
+  },
+  "newMeeting": {
+    "title": "Jauna sapulce",
+    "startNow": "Sākt sapulci tagad",
+    "startNowHint": "Saņemiet kodu, ko kopīgot, un pievienojieties uzreiz.",
+    "schedule": "Ieplānot vēlākam laikam",
+    "nameLabel": "Nosaukums",
+    "description": "Apraksts",
+    "date": "Datums",
+    "start": "Sākas",
+    "duration": "Ilgums",
+    "minutes": "{minutes} minūtes",
+    "audioOnly": "Tikai audio",
+    "waitingRoom": "Uzgaidāmā telpa",
+    "create": "Grafiks",
+    "nameRequired": "Nosauciet sapulci",
+    "created": "Sapulce ieplānota",
+    "failed": "Sapulci nevarēja izveidot",
+    "joinTitle": "Pievienoties sapulcei",
+    "joinHint": "Ievadiet kodu, piemēram, wm-abc-def-ghi, vai ielīmējiet sapulces saiti.",
+    "joinPlaceholder": "Kods vai saite",
+    "join": "Pievienoties"
+  },
+  "join": {
+    "title": "Pievienoties sapulcei",
+    "looking": "Meklē sapulci…",
+    "invalid": "Tas nav sapulces kods vai saite",
+    "notFound": "Nevienai sapulcei nav šāda koda",
+    "otherWorkspace": "Šī saite ir paredzēta citai darbvietai. Vispirms pārslēdzieties uz to iestatījumos."
+  },
+  "room": {
+    "connecting": "Notiek pievienošanās…",
+    "reconnecting": "Atkārtoti savieno…",
+    "waitingForHost": "Gaida vadītāju",
+    "waitingForHostHint": "Sapulce sākas, kad pievienojas organizators.",
+    "locked": "Šī sapulce ir bloķēta",
+    "unjoinable": "Šī servera sapulcēm no lietotnes pievienoties nevar.",
+    "failed": "Sapulcei nevarēja pievienoties",
+    "ended": "Sapulce ir beigusies",
+    "leave": "Pamest",
+    "leaveMeeting": "Pamest sapulci",
+    "backToMeeting": "Atpakaļ uz sapulci",
+    "minimize": "Atpakaļ uz lietotni (sapulce turpinās)",
+    "endForAll": "Beigt sapulci visiem",
+    "endTitle": "Vai pamest sapulci?",
+    "endMessage": "Atstājiet to darbojamies pārējiem vai beidziet visiem.",
+    "mute": "Izslēgt skaņu",
+    "unmute": "Ieslēgt skaņu",
+    "cameraOff": "Izslēgt kameru",
+    "cameraOn": "Ieslēgt kameru",
+    "flipCamera": "Pārslēgt kameru",
+    "audioRoute": "Audio izvade",
+    "speaker": "Runātājs",
+    "earpiece": "Tālrunis",
+    "headset": "Austiņas",
+    "bluetooth": "Bluetooth",
+    "people": "Cilvēki",
+    "chat": "Tērzēšana",
+    "you": "Jūs",
+    "host": "Rīkotājs",
+    "muted": "Pelēkota",
+    "sharing": "{name} kopīgo savu ekrānu",
+    "alone": "Jūs šeit esat vienīgais",
+    "aloneHint": "Kopīgojiet kodu {code}, lai uzaicinātu citus.",
+    "micDenied": "WeldMeet nevar izmantot mikrofonu. Ieslēdziet to iestatījumos, lai jūs dzirdētu.",
+    "cameraDenied": "WeldMeet nevar izmantot kameru. Ieslēdziet to iestatījumos.",
+    "waiting": {
+      "zero": "{count} gaida pievienošanos",
+      "one": "{count} gaida pievienošanos",
+      "other": "{count} gaida pievienošanos"
+    }
+  },
+  "chat": {
+    "title": "Tērzēšana",
+    "empty": "Vēl nav ziņojumu",
+    "placeholder": "Rakstīt visiem",
+    "send": "Sūtīt",
+    "failed": "Ziņojumu nevarēja nosūtīt"
+  },
+  "waitlist": {
+    "title": "Uzgaidāmā telpa",
+    "admit": "Ielaist",
+    "deny": "Noraidīt",
+    "empty": "Neviens negaida"
+  },
+  "settings": {
+    "title": "Iestatījumi"
+  },
+  "notifications": {
+    "channel": "Sapulces"
+  },
+  "service": {
+    "channel": "Sapulce notiek",
+    "title": "Sapulcē",
+    "text": "Pieskarieties, lai atgrieztos pie: {title}"
+  }
+}

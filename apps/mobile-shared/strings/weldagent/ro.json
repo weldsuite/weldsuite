@@ -1,0 +1,193 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "Agenți AI pentru spațiul dumneavoastră de lucru"
+  },
+  "tabs": {
+    "home": "Acasă",
+    "agents": "Agenți",
+    "newChat": "Chat nou",
+    "activity": "Activitate",
+    "more": "Mai multe"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Se gândește…",
+    "send": "Trimiteți",
+    "pause": "Pauză",
+    "activate": "Activați",
+    "runNow": "Rulați acum",
+    "running": "Se rulează…",
+    "back": "Înapoi"
+  },
+  "status": {
+    "draft": "Ciornă",
+    "setup": "Se configurează…",
+    "active": "Activ",
+    "paused": "În pauză",
+    "queued": "În coadă",
+    "running": "În curs de rulare",
+    "completed": "Finalizat",
+    "failed": "Eșuat",
+    "cancelled": "Anulat",
+    "deferred": "Amânat",
+    "success": "Succes"
+  },
+  "relativeTime": {
+    "never": "Niciodată",
+    "justNow": "Chiar acum",
+    "minutesAgo": "acum {count} min",
+    "hoursAgo": "acum {count} h",
+    "daysAgo": "acum {count} z"
+  },
+  "home": {
+    "title": "Acasă",
+    "credits": "Credite",
+    "creditsSub": {
+      "one": "{count} rămas",
+      "few": "{count} rămase",
+      "other": "{count} de rămase"
+    },
+    "creditsLow": "Aproape epuizat",
+    "creditsEmpty": "Gol",
+    "newChat": "Chat nou",
+    "newChatSub": "Discutați cu unul dintre agenții spațiului dumneavoastră de lucru",
+    "newAgent": "Agent nou",
+    "recentChats": "Chaturi recente",
+    "recentRuns": "Rulări recente",
+    "emptyChats": "Încă nu există conversații",
+    "emptyChatsSub": "Începeți un chat cu unul dintre agenții spațiului dumneavoastră de lucru.",
+    "emptyRuns": "Nicio rulare de agent încă",
+    "emptyRunsSub": "Activați un agent și rulați-l sau așteptați ca un eveniment să îl declanșeze."
+  },
+  "agents": {
+    "title": "Agenți",
+    "searchPlaceholder": "Căutați agenți",
+    "createButton": "Agent nou",
+    "emptyTitle": "Niciun agent încă",
+    "emptySub": "Creați un agent al spațiului de lucru cu instrucțiuni și permisiuni.",
+    "noResultsTitle": "Niciun agent corespunzător",
+    "untitled": "Agent fără titlu",
+    "readyPreview": "Gata de chat",
+    "lastRun": "Ultima rulare {time}",
+    "runs": {
+      "one": "{count} rulare",
+      "few": "{count} rulări",
+      "other": "{count} de rulări"
+    }
+  },
+  "agentDetail": {
+    "title": "Agent",
+    "name": "Nume",
+    "namePlaceholder": "Asistent pentru lead-uri",
+    "description": "Descriere",
+    "descriptionPlaceholder": "Ce face acest agent",
+    "instructions": "Instrucțiuni",
+    "instructionsPlaceholder": "Când este creat un contact nou, listați persoanele recente…",
+    "permissions": "Permisiuni",
+    "permissionsHint": "Instrumentele se deblochează când este acordată permisiunea corespunzătoare.",
+    "tools": "Instrumente deblocate",
+    "noTools": "Niciun instrument deblocat încă. Acordați permisiuni mai sus.",
+    "runs": "Rulări recente",
+    "noRuns": "Nicio rulare încă",
+    "save": "Salvați",
+    "saved": "Salvat",
+    "readOnly": "Doar proprietarul agentului sau un administrator al spațiului de lucru îl poate modifica.",
+    "delete": "Ștergeți agentul",
+    "deleteConfirm": "Ștergeți acest agent? Istoricul rulărilor existente este păstrat.",
+    "runNow": "Rulați acum",
+    "runPromptPlaceholder": "Mesaj opțional pentru această rulare",
+    "runFailed": "Rularea a eșuat",
+    "runSucceeded": "Rularea s-a încheiat",
+    "eventSubscriptions": "Abonamente la evenimente",
+    "chat": "Discutați cu acest agent"
+  },
+  "agentNew": {
+    "title": "Agent nou",
+    "create": "Creați"
+  },
+  "chat": {
+    "title": "Chat",
+    "newTitle": "Chat nou",
+    "pickAgent": "Cine ar trebui să răspundă?",
+    "yourAgents": "Agenții dumneavoastră",
+    "needsCredits": "Chaturile necesită credite, iar spațiul dumneavoastră de lucru nu mai are. Reîncărcați pentru a începe un chat.",
+    "composerNoCredits": "Credite epuizate",
+    "composerPlaceholder": "Întrebați orice…",
+    "empty": "Trimiteți un mesaj pentru a începe",
+    "creditsEmpty": "Spațiul dumneavoastră de lucru nu mai are credite AI. Reîncărcați pe web pentru a continua să discutați.",
+    "aiUnavailable": "AI nu este disponibil pe acest server momentan.",
+    "topUp": "Vizualizați creditele"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Grafic",
+      "stats": "Cifre",
+      "table": "Tabel",
+      "records": "Înregistrări"
+    },
+    "expand": "Extindeți",
+    "share": "Distribuiți datele",
+    "other": "Altele",
+    "showAllRows": {
+      "one": "Afișați {count} rând",
+      "few": "Afișați toate cele {count} rânduri",
+      "other": "Afișați toate cele {count} de rânduri"
+    },
+    "askPrompt": "Spune-mi mai multe despre „{label}” din „{title}”.",
+    "askPromptValue": "Spune-mi mai multe despre „{label}” ({value}) din „{title}”.",
+    "csv": {
+      "label": "Etichetă",
+      "value": "Valoare",
+      "change": "Modificare (%)",
+      "type": "Tip",
+      "status": "Stare",
+      "details": "Detalii",
+      "id": "ID"
+    }
+  },
+  "activity": {
+    "title": "Activitate",
+    "emptyTitle": "Nimic încă",
+    "emptySub": "Rulările și răspunsurile agentului vor apărea aici.",
+    "triggerManual": "Manuală",
+    "triggerEvent": "Eveniment",
+    "triggerChat": "Chat",
+    "triggerRoutine": "Rutină"
+  },
+  "more": {
+    "title": "Mai multe",
+    "workspace": "Spațiu de lucru",
+    "credits": "Credite",
+    "creditsSub": "Sold și utilizare",
+    "settings": "Setări",
+    "settingsSub": "Aspect, notificări, deconectare"
+  },
+  "credits": {
+    "title": "Credite",
+    "balance": "Sold",
+    "remaining": {
+      "one": "{count} rămas",
+      "few": "{count} rămase",
+      "other": "{count} de rămase"
+    },
+    "allocation": "Alocare lunară",
+    "used": "{percent}% utilizat în această perioadă",
+    "exhausted": "Acest spațiu de lucru nu mai are credite AI.",
+    "low": "Creditele se epuizează.",
+    "topUpWeb": "Reîncărcați pe web",
+    "topUpHint": "Cumpărați credite pe web: achiziția din aplicație nu este încă disponibilă.",
+    "resets": "Se resetează în",
+    "daysRemaining": {
+      "one": "{count} zi",
+      "few": "{count} zile",
+      "other": "{count} de zile"
+    }
+  },
+  "settings": {
+    "title": "Setări"
+  },
+  "notifications": {
+    "channel": "Rulările și răspunsurile agentului"
+  }
+}

@@ -1,0 +1,426 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "inglise",
+    "nl": "Nederlands",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Français",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Español",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Laadimine…",
+    "tryAgain": "Proovi uuesti",
+    "cancel": "Tühista",
+    "save": "Salvesta",
+    "saving": "Salvestamine…",
+    "delete": "Kustuta",
+    "edit": "Muuda",
+    "close": "Sulge",
+    "copy": "Kopeeri",
+    "done": "Valmis",
+    "add": "Lisa",
+    "back": "Tagasi",
+    "on": "Sees",
+    "off": "Väljas",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Paroolid",
+    "vaults": "Hoidlad",
+    "generator": "Generaator",
+    "settings": "Seaded"
+  },
+  "auth": {
+    "subtitle": "Sinu meeskonna paroolid sinu telefonis",
+    "signInTitle": "Logi sisse WeldPassi"
+  },
+  "noWorkspace": {
+    "title": "Tööruumi veel pole",
+    "description": "Sinu konto ei kuulu ühtegi WeldSuite'i tööruumi. Loo see veebis või palu kutset ning kontrolli seejärel uuesti.",
+    "create": "Loo tööruum",
+    "check": "Kontrolli uuesti",
+    "signOut": "Logi välja"
+  },
+  "lock": {
+    "title": "WeldPass on lukustatud",
+    "description": "Hoidlate nägemiseks ava lukk.",
+    "unlock": "Eemalda lukk",
+    "prompt": "Ava WeldPassi lukk",
+    "revealPrompt": "Näita seda üksust",
+    "copyPrompt": "Kopeeri WeldPassist",
+    "editPrompt": "Muuda seda üksust",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "sõrmejälg",
+    "biometrics": "biomeetria",
+    "noScreenLockTitle": "Seadista ekraanilukk",
+    "noScreenLockDescription": "WeldPass hoiab sinu paroole telefoni ekraaniluku taga. Määra seadetes pääsukood, PIN või muster ja tule siis tagasi.",
+    "openSettings": "Ava seaded"
+  },
+  "types": {
+    "login": "Sisselogimine",
+    "note": "Turvaline märge",
+    "card": "Kaart",
+    "loginPlural": "Sisselogimised",
+    "notePlural": "Märkused",
+    "cardPlural": "Kaardid"
+  },
+  "items": {
+    "title": "Paroolid",
+    "search": "Otsi paroole",
+    "all": "Kõik",
+    "empty": "Paroole veel pole",
+    "emptyDescription": "Lisa sisselogimine, turvaline märge või kaart. See salvestatakse sinu isiklikku hoidlasse, kui ei vali jagatud hoidlat.",
+    "noMatches": "Midagi ei leitud",
+    "noMatchesDescription": "Proovi teistsugust otsingut või filtrit.",
+    "offlineBanner": "Võrguühenduseta · kuvatakse koopia ajast {time}",
+    "add": "Lisa kirje",
+    "count": {
+      "one": "{count} kirje",
+      "other": "{count} kirjet"
+    },
+    "hasTotp": "Sisaldab 2FA koodi"
+  },
+  "vaults": {
+    "title": "Hoidlad",
+    "personal": "Isiklik",
+    "personalDescription": "Seda hoidlat näed ainult sina.",
+    "shared": "Jagatud",
+    "empty": "Hoidlaid veel pole",
+    "emptyDescription": "Sinu isiklik hoidla ilmub siia, kui WeldPass on selle seadistanud.",
+    "roles": {
+      "viewer": "Vaataja",
+      "editor": "Redaktor",
+      "manager": "Juht",
+      "none": "Pole liige"
+    },
+    "members": {
+      "one": "{count} liige",
+      "other": "{count} liiget"
+    },
+    "noItems": "See hoidla on tühi",
+    "noItemsDescription": "Siia lisatud üksused jagatakse kõigiga hoidlas.",
+    "noItemsPersonalDescription": "Siia lisatud üksused on nähtavad ainult sulle.",
+    "readOnly": "Saad seda hoidlat vaadata, kuid mitte muuta.",
+    "notMember": "Tööruumi administraatorina saad hallata, kellel on sellele hoidlale juurdepääs, kuid ei näe selles olevaid paroole. Nende avamiseks lisa end liikmeks.",
+    "notMemberTitle": "Sa ei ole selle hoidla liige"
+  },
+  "item": {
+    "username": "Kasutajanimi",
+    "password": "Parool",
+    "website": "Veebisait",
+    "openWebsite": "Ava veebisait",
+    "totp": "2FA kood",
+    "totpExpires": {
+      "one": "{count} s jäänud",
+      "other": "{count} s jäänud"
+    },
+    "totpOffline": "Vajab ühendust",
+    "notes": "Märkused",
+    "content": "Märge",
+    "cardholder": "Kaardiomanik",
+    "number": "Kaardi number",
+    "expiry": "Aegub",
+    "cvc": "Turvakood",
+    "apps": "Androidi rakendused",
+    "vault": "Hoidla",
+    "show": "Näita",
+    "hide": "Peida",
+    "hidden": "Peidetud",
+    "copied": "{field} kopeeritud",
+    "copiedSecret": "{field} kopeeritud. See kustutatakse lõikelaualt 30 sekundi pärast.",
+    "deleteTitle": "Kas kustutada „{title}“?",
+    "deleteMessage": "See eemaldab kirje kõigilt, kes seda selles hoidlas näevad. Seda ei saa tagasi võtta.",
+    "deletePersonalMessage": "See eemaldab kirje sinu isiklikust hoidlast. Seda ei saa tagasi võtta.",
+    "deleted": "Kirje kustutatud",
+    "notFound": "Seda kirjet enam ei ole",
+    "totpExpired": "Kood on aegunud.",
+    "totpFailed": "Koodi ei õnnestunud luua.",
+    "showCode": "Näita koodi",
+    "copyCode": "Kopeeri kood",
+    "copyUsername": "Kopeeri kasutajanimi",
+    "copyPassword": "Kopeeri parool",
+    "copyNumber": "Kopeeri kaardinumber",
+    "copyCvc": "Kopeeri turvakood",
+    "updatedMeta": "Uuendatud {time} · v{version}",
+    "auditNote": "Saladuse avaldamine või kopeerimine salvestatakse hoidla tegevuslogisse."
+  },
+  "form": {
+    "editTitle": "Muuda: „{title}“",
+    "type": "Tüüp",
+    "vault": "Hoidla",
+    "title": "Pealkiri",
+    "titleRequired": "Sisesta pealkiri.",
+    "url": "Veebisait",
+    "urlPlaceholder": "https://example.com",
+    "username": "Kasutajanimi",
+    "password": "Parool",
+    "generate": "Koosta",
+    "totp": "2FA kood",
+    "totpHelp": "Kleebi seadistusvõti (base32) või saidilt saadud otpauth://-link.",
+    "notes": "Märkused",
+    "content": "Märge",
+    "cardholder": "Kaardiomanik",
+    "number": "Kaardi number",
+    "expiry": "Aegub",
+    "cvc": "Turvakood",
+    "apps": "Androidi rakendused",
+    "appsHelp": "Paketinimed, üks rea kohta (nt com.example.app). Sinu Androidi telefon pakub neis rakendustes seda sisselogimist.",
+    "appsInvalid": "See ei ole Androidi paketinimi: {apps}",
+    "noWritableVault": "Sa ei saa ühtegi hoidlasse kirjeid lisada.",
+    "saved": "Kirje salvestatud",
+    "created": "Kirje lisatud",
+    "fromAutofill": "Salvesta äsja kasutatud sisselogimine",
+    "addTitle": "Lisa kirje",
+    "addDescription": "Vali, mida salvestada ja kuhu see panna.",
+    "editDescription": "Salvestamine asendab kirje ja jätab eelmise versiooni selle ajalukku.",
+    "typeLocked": "Tüüpi ei saa pärast kirje loomist muuta.",
+    "sharedVaultHint": "Kõik selle hoidla liikmed näevad seda kirjet.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "KK/AA"
+  },
+  "customFields": {
+    "title": "Kohandatud väljad",
+    "add": "Lisa väli",
+    "label": "Silt",
+    "labelPlaceholder": "Välja nimi",
+    "labelRequired": "Sisesta silt.",
+    "value": "Väärtus",
+    "kind": "Liik",
+    "remove": "Eemalda väli",
+    "moveUp": "Liiguta üles",
+    "moveDown": "Liiguta alla",
+    "dateInvalid": "Kasuta kujul AAAA-KK-PP.",
+    "datePlaceholder": "AAAA-KK-PP",
+    "limit": "Kirjel võib olla kuni 50 kohandatud välja.",
+    "copy": "Kopeeri {field}",
+    "openLink": "Ava link",
+    "sendEmail": "Saada e-kiri",
+    "call": "Helista",
+    "revealHint": "Kohandatud väljade nägemiseks ava kirje.",
+    "kinds": {
+      "text": "Tekst",
+      "multiline": "Mitmerealine tekst",
+      "hidden": "Peidetud",
+      "url": "Link",
+      "email": "E-post",
+      "phone": "Telefon",
+      "date": "Kuupäev"
+    }
+  },
+  "templates": {
+    "startFrom": "Mall",
+    "blank": "Malli pole",
+    "builtIn": "Sisseehitatud",
+    "workspace": "Sinu tööruum",
+    "switchHint": "Vahetamisel jäävad täidetud väljad alles."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Server",
+      "fields": {
+        "hostname": "Hostinimi",
+        "port": "Port",
+        "admin_url": "Administraatori URL"
+      }
+    },
+    "database": {
+      "name": "Andmebaas",
+      "fields": {
+        "host": "Korraldaja",
+        "port": "Port",
+        "database": "Andmebaas",
+        "connection_string": "Ühendusstring"
+      }
+    },
+    "api_key": {
+      "name": "API võti",
+      "fields": {
+        "key_id": "Võtme ID",
+        "secret": "Saladus",
+        "endpoint": "Lõpp-punkt",
+        "expires": "Aegub"
+      }
+    },
+    "ssh_key": {
+      "name": "SSH-võti",
+      "fields": {
+        "public_key": "Avalik võti",
+        "private_key": "Privaatvõti",
+        "passphrase": "Paroolifraas",
+        "fingerprint": "Sõrmejälg"
+      }
+    },
+    "wifi": {
+      "name": "Wi-Fi-võrk",
+      "fields": {
+        "network_name": "Võrgu nimi",
+        "password": "Parool",
+        "security": "Turvalisus"
+      }
+    },
+    "software_licence": {
+      "name": "Tarkvaralitsents",
+      "fields": {
+        "licence_key": "Litsentsivõti",
+        "licensed_to": "Litsentsi omanik",
+        "email": "E-post",
+        "purchased": "Ostetud",
+        "expires": "Aegub"
+      }
+    },
+    "bank_account": {
+      "name": "Pangakonto",
+      "fields": {
+        "account_holder": "Konto omanik",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Pank"
+      }
+    },
+    "identity_document": {
+      "name": "Isikut tõendav dokument",
+      "fields": {
+        "document_number": "Dokumendi number",
+        "full_name": "Täisnimi",
+        "date_of_birth": "Sünnikuupäev",
+        "issued": "Väljastatud",
+        "expires": "Aegub",
+        "country": "Riik"
+      }
+    },
+    "card_pin": {
+      "name": "Kaart PIN-koodiga",
+      "fields": {
+        "pin": "PIN",
+        "billing_address": "Arveaadress"
+      }
+    }
+  },
+  "generator": {
+    "title": "Generaator",
+    "length": "Pikkus: {count}",
+    "uppercase": "Suurtähed",
+    "digits": "Numbrikohti",
+    "symbols": "Sümbolid",
+    "regenerate": "Loo uus",
+    "copy": "Kopeeri parool",
+    "use": "Kasuta seda parooli",
+    "hint": "Sarnase välimusega märgid (l, 1, I, O, 0) on välja jäetud, et seda saaks ekraanilt ette lugeda või sisse tippida."
+  },
+  "strength": {
+    "weak": "Nõrk",
+    "fair": "Rahuldav",
+    "strong": "Tugev"
+  },
+  "health": {
+    "title": "Paroolide seisukord",
+    "weak": "Nõrk",
+    "reused": "Korduvkasutatud",
+    "old": "Vana",
+    "fixHint": "Nõrgimad eespool. Parooli muutmiseks ava sisselogimine.",
+    "reusedOn": {
+      "one": "Taaskasutatud {count} sisselogimisel",
+      "other": "Taaskasutatud {count} sisselogimisel"
+    },
+    "attentionTitle": "Vajab tähelepanu",
+    "allHealthy": "Kõik paroolid näevad terved välja.",
+    "emptyDescription": "Lisa sisselogimisi koos parooliga ja neid kontrollitakse siin."
+  },
+  "settings": {
+    "title": "Seaded",
+    "offline": "Võrguväline koopia",
+    "offlineFooter": "Krüpteeritud koopia hoidlatest, mida saad avada, et WeldPass töötaks ilma ühenduseta. Muudatused vajavad ühendust.",
+    "offlineReady": "Selles telefonis · sünkroonitud {time}",
+    "offlineSyncing": "Selles telefonis · sünkroonimine…",
+    "offlineLocked": "Avaneb, kui avad WeldPassi lukustuse",
+    "offlineUnavailable": "Nõuab selles telefonis seadistatud Face ID-d, Touch ID-d või sõrmejälge.",
+    "offlineDisabled": "Sinu tööruum on võrguvälised koopiad välja lülitanud.",
+    "offlineRevoked": "Selle telefoni koopia eemaldati. Lülita see uuesti sisse, et siin koopiat hoida.",
+    "offlineOff": "See server ei hoia võrguvälist koopiat.",
+    "offlineNoConnection": "Oled võrguühenduseta · koopia ajast {time}",
+    "syncNow": "Sünkrooni kohe",
+    "turnOnAgain": "Lülita uuesti sisse",
+    "devices": "Koopiaga telefonid",
+    "thisPhone": "See telefon",
+    "removeDevice": "Eemalda",
+    "removeDeviceTitle": "Kas eemaldada „{name}“?",
+    "removeDeviceMessage": "Selle offline-koopia kustutatakse järgmisel ühendumisel.",
+    "removed": "Eemaldatud",
+    "lastSync": "Sünkroonitud {time}",
+    "neverSynced": "Pole kunagi sünkroonitud",
+    "autofill": "Automaattäitmine",
+    "autofillOn": "WeldPass täidab paroolid rakendustes ja veebisaitidel.",
+    "autofillOff": "Lülita WeldPass telefoni automaattäitmise seadetes sisse, et paroole rakendustes ja veebisaitidel täita.",
+    "autofillNeedsCopy": "Automaattäitmine loeb võrguvälist koopiat, seega on see telefonis vajalik.",
+    "autofillTurnOn": "Lülita sisse",
+    "security": "Turvalisus",
+    "lock": "Lukusta: {method}",
+    "lockAlwaysOn": "Alati sees. WeldPass küsib uuesti pärast minutit taustal ning enne parooli kuvamist või kopeerimist.",
+    "health": "Paroolide seisukord",
+    "workspace": "Tööruum",
+    "switchWorkspace": "Vaheta tööruumi",
+    "server": "Server",
+    "appearance": "Välimus",
+    "system": "Süsteem",
+    "light": "Hele",
+    "dark": "Tume",
+    "language": "Keel",
+    "account": "Konto",
+    "signOut": "Logi välja",
+    "signOutTitle": "Kas logida WeldPassist välja?",
+    "signOutMessage": "Hoidlate nägemiseks selles telefonis pead uuesti sisse logima.",
+    "version": "Versioon {version}"
+  },
+  "errors": {
+    "generic": "Midagi läks valesti. Proovi uuesti.",
+    "offline": "Oled võrguühenduseta. Ühendu internetti ja proovi uuesti.",
+    "forbidden": "Sul pole selleks õigust. Küsi hoidla haldurilt.",
+    "viewerOnly": "Saad seda hoidlat vaadata, kuid mitte muuta.",
+    "notFound": "Seda kirjet või hoidlat enam ei ole.",
+    "crypto": "WeldPass ei saa praegu selle serveri hoidlaid avada. Palu administraatoril WeldPassi võtit kontrollida.",
+    "loadFailed": "Hoidlaid ei õnnestunud laadida."
+  },
+  "autofill": {
+    "fillWith": "Täida WeldPassiga",
+    "unlockReason": "Täitmiseks ava WeldPassi lukustus",
+    "choose": "Vali sisselogimine",
+    "empty": "WeldPassis pole sisselogimisi.",
+    "noCopy": "Ava WeldPass ja ava selle lukustus üks kord, siis saab see siin täita."
+  }
+}

@@ -1,0 +1,264 @@
+Invoice	Libellus rationum
+Bill	Libellus creditoris
+Customer	Cliens
+Supplier	Praebitor
+Contact	Contactus
+Company	Societas
+Lead	Praeventus
+Opportunity	Occasio venditionis
+Deal	Pactio
+Pipeline	Canalis venditionum
+Quote	Pretium propositum
+Ticket	Tessera auxilii
+Workspace	Spatium operis
+Member	Socius
+Role	Munus
+Permission	Permissio
+Project	Propositum
+Task	Munus
+Sprint	Cursus
+Board	Tabula
+Document	Documentum
+Spreadsheet	Tabula computatralis
+Form	Formula
+Campaign	Expeditio
+Subscription	Subscriptio
+Plan	Consilium pretii
+Credits	Crediti
+Warehouse	Horreum
+Inventory	Inventarium
+Order	Mandatum emptionis
+Product	Productum
+Payment	Solutio
+Journal entry	Inscriptio diurna
+Ledger	Liber maior
+Tax	Tributum
+VAT	IVA
+Payroll	Mercedes
+Employee	Operarius
+Leave	Absentia
+Timesheet	Tabula horarum
+Meeting	Conventus
+Calendar	Calendarium
+Event	Eventus
+Mailbox	Capsa epistularum
+Inbox	Arca ingressa
+Draft	Exemplar
+Template	Exemplar formae
+Signature	Subscriptio
+Integration	Integratio
+Webhook	Webhook
+API key	Clavis API
+Automation	Automatio
+Workflow	Fluxus operis
+Agent	Agens
+Domain	Dominium
+DNS record	Tabula DNS
+Dashboard	Tabula instrumentorum
+Report	Relatio
+Analytics	Analytica
+Settings	Optiones
+Notification	Notificatio
+Attachment	Adnexum
+Comment	Commentarium
+Assignee	Cessionarius
+Due date	Dies debitus
+Priority	Prioritas
+Archive	Archivare
+Export	Exportare
+Import	Importare
+Sign in	Ingredere
+Sign out	Egredere
+Password	Tessera
+Vault	Armarium
+Secret	Secretum
+Balance	Bilanx
+Budget	Praesumptio
+Expense	Impensa
+Revenue	Reditus
+Reconciliation	Conciliatio
+Fiscal year	Annus fiscalis
+Credit note	Nota crediti
+Purchase order	Mandatum emptionis
+Stock	Copia
+Shipment	Missio
+Refund	Refusio
+Discount	Deductio
+Knowledge base	Basis scientiae
+Article	Articulus
+Conversation	Colloquium
+Channel	Canalis
+Call	Vocatio
+Voicemail	Nuntius vocalis
+Status	Status
+Cancel	Cancellare
+Name	Nomen
+Delete	Delere
+Description	Descriptio
+Email	Epistula electronica
+Type	Genus
+Active	Activum
+Date	Dies
+Notes	Notae
+Save	Servare
+Edit	Recensere
+Try again	Iterum conare
+Phone	Telephonum
+Close	Claudere
+Completed	Completum
+Open	Aperire
+Total	Summa
+Amount	Quantitas
+None	Nullum
+Remove	Removere
+Title	Titulus
+Details	Singula
+Other	Alia
+Saving…	Servatur…
+Cancelled	Cancellatum
+Actions	Actiones
+Pending	Pendens
+Done	Factum
+All	Omnia
+State	Status
+Created	Creatum
+Failed	Defecit
+Value	Valor
+Saving...	Servatur...
+Reason	Causa
+Paid	Solutum
+Unknown	Ignotum
+Category	Categoria
+Source	Fons
+Currency	Moneta
+Today	Hodie
+Country	Terra
+High	Altum
+Overview	Conspectus
+Approved	Approbatum
+From	A
+Updated	Renovatum
+Low	Humile
+Overdue	Praeteritum
+Inactive	Inactivum
+City	Urbs
+Documents	Documenta
+Team	Turma
+Medium	Medium
+People	Personae
+Address	Inscriptio
+Location	Locus
+Activity	Actio
+To	Ad
+Duplicate	Duplicare
+Back	Retro
+Create	Creare
+Owner	Dominus
+Note	Nota
+Reference	Referentia
+Website	Situs interretialis
+Closed	Clausum
+Error	Error
+Code	Codex
+Department	Departimentum
+Loading…	Oneratur…
+Add	Addere
+Tags	Etiquettae
+Sent	Missum
+Period	Periodus
+Archived	Archivatum
+Rename	Renominare
+Yes	Ita
+No	Minime
+Schedule	Programmare
+Creating...	Creatur...
+Paused	Intermissum
+Account	Ratio
+Bank account	Ratio argentaria
+Next	Proximum
+Number	Numerus
+Clear	Purgare
+Tasks	Munera
+First name	Praenomen
+Last name	Cognomen
+Delete {name}?	Delere {name}?
+Subject	Argumentum
+Preview	Praevisio
+Save changes	Servare mutationes
+All statuses	Omnes status
+Loading...	Oneratur...
+Month	Mensis
+Rejected	Reiectum
+Text	Textus
+Urgent	Urgens
+Unassigned	Non assignatum
+number	numerus
+Projects	Proposita
+Actions for {name}	Actiones pro {name}
+Time	Tempus
+Customers	Clientes
+Due	Debitum
+Mobile	Mobile
+Approve	Approbare
+Download	Deponere
+Load more	Plura onerare
+Disconnect	Disiungere
+You	Tu
+Not set	Non positum
+Contacts	Contactus
+In progress	In progressu
+Link	Nexus
+History	Historia
+Undo	Infectum facere
+Duration	Duratio
+Person	Persona
+Manual	Manuale
+Size	Magnitudo
+Events	Eventus
+Sales	Venditiones
+Default	Praefinitum
+Filed	Repositum
+View	Spectare
+Copied	Exscriptum
+Reply	Respondere
+Vendor	Venditor
+Scheduled	Programmatum
+Change	Mutare
+Chat	Colloquium
+Share	Communicare
+Companies	Societates
+Save Changes	Servare mutationes
+Labels	Etiquettae
+Bills	Libelli creditorum
+Expired	Exspiratum
+Never	Numquam
+Search	Quaerere
+General	Generale
+Review	Recensio
+New	Novum
+Day	Dies
+Yesterday	Heri
+Resolved	Solutum
+Critical	Criticum
+Off	Inactum
+Subtotal	Subsumma
+More actions	Plures actiones
+File	Fasciculus
+Creating…	Creatur…
+Pause	Intermittere
+Copy	Exscribere
+Label	Etiquetta
+Members	Socii
+Message	Nuntius
+number1, [number2], …	numerus1, [numerus2], …
+Monthly	Menstruum
+Previous	Prius
+Reject	Reicere
+Send	Mittere
+Conversations	Colloquia
+Method	Modus
+Open menu	Aperire menu
+Summary	Summarium
+Retry	Iterum conari
+Untitled	Sine titulo
+Templates	Exemplaria formae

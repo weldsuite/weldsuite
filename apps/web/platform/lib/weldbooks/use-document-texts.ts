@@ -5,13 +5,14 @@ import { useI18n } from '@/lib/i18n/provider';
 export type DocumentTexts = ReturnType<typeof getLoadedTranslations>['weldbooksUs']['salesTax']['documents'];
 
 /**
- * The sales tax on documents texts in the user's language. Spanish and French
- * have no US bookkeeping texts yet, and the invoice, bill and journal screens
- * they already use must not fail on that: those fall back to English.
+ * The sales tax on documents texts in the user's language. Every language has
+ * them today (the hand-kept ones by hand, the others from their translation
+ * memory), but the invoice, bill and journal screens must not fail on a bundle
+ * that lacks them: that falls back to English.
  */
 export function useDocumentTexts(): DocumentTexts {
   const { t } = useI18n();
-  // `weldbooksUs` is missing from the partial locales although the type says it is there.
+  // A partial bundle may lack `weldbooksUs` although the type says it is there.
   const own = (t as { weldbooksUs?: { salesTax?: { documents?: DocumentTexts } } }).weldbooksUs?.salesTax?.documents;
   return own ?? getLoadedTranslations('en').weldbooksUs.salesTax.documents;
 }

@@ -1,0 +1,264 @@
+Invoice	Sonraisc
+Bill	Bille
+Customer	Custaiméir
+Supplier	Soláthraí
+Contact	Teagmhálaí
+Company	Cuideachta
+Lead	Treoir
+Opportunity	Deis
+Deal	Margadh
+Pipeline	Píblíne
+Quote	Luachan
+Ticket	Ticéad
+Workspace	Spás oibre
+Member	Ball
+Role	Ról
+Permission	Cead
+Project	Tionscadal
+Task	Tasc
+Sprint	Sprint
+Board	Bord
+Document	Doiciméad
+Spreadsheet	Scarbhileog
+Form	Foirm
+Campaign	Feachtas
+Subscription	Síntiús
+Plan	Plean
+Credits	Creidmheasanna
+Warehouse	Stóras
+Inventory	Fardal
+Order	Ordú
+Product	Táirge
+Payment	Íocaíocht
+Journal entry	Iontráil iris
+Ledger	Mórleabhar
+Tax	Cáin
+VAT	CBL
+Payroll	Párolla
+Employee	Fostaí
+Leave	Saoire
+Timesheet	Clár ama
+Meeting	Cruinniú
+Calendar	Féilire
+Event	Imeacht
+Mailbox	Bosca poist
+Inbox	Bosca isteach
+Draft	Dréacht
+Template	Teimpléad
+Signature	Síniú
+Integration	Comhtháthú
+Webhook	Webhook
+API key	Eochair API
+Automation	Uathoibriú
+Workflow	Sreabhadh oibre
+Agent	Gníomhaire
+Domain	Fearann
+DNS record	Taifead DNS
+Dashboard	Painéal
+Report	Tuarascáil
+Analytics	Anailísíocht
+Settings	Socruithe
+Notification	Fógra
+Attachment	Ceangaltán
+Comment	Trácht
+Assignee	Sannaí
+Due date	Dáta dlite
+Priority	Tosaíocht
+Archive	Cartlannaigh
+Export	Easpórtáil
+Import	Iompórtáil
+Sign in	Sínigh isteach
+Sign out	Sínigh amach
+Password	Pasfhocal
+Vault	Taisceadán
+Secret	Rún
+Balance	Iarmhéid
+Budget	Buiséad
+Expense	Costas
+Revenue	Ioncam
+Reconciliation	Réiteach
+Fiscal year	Bliain airgeadais
+Credit note	Nóta creidmheasa
+Purchase order	Ordú ceannaigh
+Stock	Stoc
+Shipment	Lastas
+Refund	Aischur
+Discount	Lascaine
+Knowledge base	Bonn eolais
+Article	Alt
+Conversation	Comhrá
+Channel	Cainéal
+Call	Glao
+Voicemail	Glórphost
+Status	Stádas
+Cancel	Cealaigh
+Name	Ainm
+Delete	Scrios
+Description	Cur síos
+Email	Ríomhphost
+Type	Cineál
+Active	Gníomhach
+Date	Dáta
+Notes	Nótaí
+Save	Sábháil
+Edit	Cuir in eagar
+Try again	Bain triail eile as
+Phone	Guthán
+Close	Dún
+Completed	Críochnaithe
+Open	Oscail
+Total	Iomlán
+Amount	Méid
+None	Dada
+Remove	Bain
+Title	Teideal
+Details	Sonraí
+Other	Eile
+Saving…	Ag sábháil…
+Cancelled	Curtha ar ceal
+Actions	Gníomhartha
+Pending	Ar feitheamh
+Done	Déanta
+All	Gach
+State	Staid
+Created	Cruthaithe
+Failed	Theip air
+Value	Luach
+Saving...	Ag sábháil...
+Reason	Cúis
+Paid	Íoctha
+Unknown	Anaithnid
+Category	Catagóir
+Source	Foinse
+Currency	Airgeadra
+Today	Inniu
+Country	Tír
+High	Ard
+Overview	Forbhreathnú
+Approved	Formheasta
+From	Ó
+Updated	Nuashonraithe
+Low	Íseal
+Overdue	Thar téarma
+Inactive	Neamhghníomhach
+City	Cathair
+Documents	Doiciméid
+Team	Foireann
+Medium	Meánach
+People	Daoine
+Address	Seoladh
+Location	Suíomh
+Activity	Gníomhaíocht
+To	Chuig
+Duplicate	Dúbailt
+Back	Ar ais
+Create	Cruthaigh
+Owner	Úinéir
+Note	Nóta
+Reference	Tagairt
+Website	Suíomh gréasáin
+Closed	Dúnta
+Error	Earráid
+Code	Cód
+Department	Roinn
+Loading…	Ag lódáil…
+Add	Cuir leis
+Tags	Clibeanna
+Sent	Seolta
+Period	Tréimhse
+Archived	Cartlannaithe
+Rename	Athainmnigh
+Yes	Tá
+No	Níl
+Schedule	Sceidealaigh
+Creating...	Ag cruthú...
+Paused	Curtha ar sos
+Account	Cuntas
+Bank account	Cuntas bainc
+Next	Ar aghaidh
+Number	Uimhir
+Clear	Glan
+Tasks	Tascanna
+First name	Céadainm
+Last name	Sloinne
+Delete {name}?	Scrios {name}?
+Subject	Ábhar
+Preview	Réamhamharc
+Save changes	Sábháil na hathruithe
+All statuses	Gach stádas
+Loading...	Ag lódáil...
+Month	Mí
+Rejected	Diúltaithe
+Text	Téacs
+Urgent	Práinneach
+Unassigned	Gan sannadh
+number	uimhir
+Projects	Tionscadail
+Actions for {name}	Gníomhartha do {name}
+Time	Am
+Customers	Custaiméirí
+Due	Dlite
+Mobile	Soghluaiste
+Approve	Formheas
+Download	Íoslódáil
+Load more	Lódáil tuilleadh
+Disconnect	Dícheangail
+You	Tú
+Not set	Gan socrú
+Contacts	Teagmhálaithe
+In progress	Ar siúl
+Link	Nasc
+History	Stair
+Undo	Cealaigh
+Duration	Fad
+Person	Duine
+Manual	Lámhach
+Size	Méid
+Events	Imeachtaí
+Sales	Díolacháin
+Default	Réamhshocrú
+Filed	Comhdaithe
+View	Féach
+Copied	Cóipeáilte
+Reply	Freagair
+Vendor	Díoltóir
+Scheduled	Sceidealaithe
+Change	Athraigh
+Chat	Comhrá
+Share	Comhroinn
+Companies	Cuideachtaí
+Save Changes	Sábháil na hAthruithe
+Labels	Lipéid
+Bills	Billí
+Expired	Imithe in éag
+Never	Choíche
+Search	Cuardaigh
+General	Ginearálta
+Review	Athbhreithnigh
+New	Nua
+Day	Lá
+Yesterday	Inné
+Resolved	Réitithe
+Critical	Criticiúil
+Off	As
+Subtotal	Fo-iomlán
+More actions	Tuilleadh gníomhartha
+File	Comhad
+Creating…	Ag cruthú…
+Pause	Cuir ar sos
+Copy	Cóipeáil
+Label	Lipéad
+Members	Baill
+Message	Teachtaireacht
+number1, [number2], …	uimhir1, [uimhir2], …
+Monthly	Míosúil
+Previous	Roimhe seo
+Reject	Diúltaigh
+Send	Seol
+Conversations	Comhráite
+Method	Modh
+Open menu	Oscail an roghchlár
+Summary	Achoimre
+Retry	Bain triail eile as
+Untitled	Gan teideal
+Templates	Teimpléid

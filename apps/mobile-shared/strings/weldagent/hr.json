@@ -1,0 +1,193 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "AI agenti za vaš radni prostor"
+  },
+  "tabs": {
+    "home": "Početna",
+    "agents": "Agenti",
+    "newChat": "Novi chat",
+    "activity": "Aktivnost",
+    "more": "Više"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Razmišljam…",
+    "send": "Pošalji",
+    "pause": "Pauziraj",
+    "activate": "Aktiviraj",
+    "runNow": "Pokreni sada",
+    "running": "Izvodi se…",
+    "back": "Natrag"
+  },
+  "status": {
+    "draft": "Skica",
+    "setup": "Postavljanje…",
+    "active": "Aktivno",
+    "paused": "Pauzirano",
+    "queued": "U redu čekanja",
+    "running": "Izvodi se",
+    "completed": "Dovršeno",
+    "failed": "Neuspjelo",
+    "cancelled": "Otkazano",
+    "deferred": "Odgođeno",
+    "success": "Uspjeh"
+  },
+  "relativeTime": {
+    "never": "Nikada",
+    "justNow": "Upravo sada",
+    "minutesAgo": "prije {count} min",
+    "hoursAgo": "prije {count} h",
+    "daysAgo": "prije {count} d"
+  },
+  "home": {
+    "title": "Početna",
+    "credits": "Potraživanja",
+    "creditsSub": {
+      "one": "{count} preostalo",
+      "few": "{count} preostala",
+      "other": "{count} preostalo"
+    },
+    "creditsLow": "Pri kraju",
+    "creditsEmpty": "Prazno",
+    "newChat": "Novi chat",
+    "newChatSub": "Razgovarajte s jednim od agenata svog radnog prostora",
+    "newAgent": "Novi agent",
+    "recentChats": "Nedavni razgovori",
+    "recentRuns": "Nedavna izvođenja",
+    "emptyChats": "Još nema razgovora",
+    "emptyChatsSub": "Započnite razgovor s jednim od agenata svog radnog prostora.",
+    "emptyRuns": "Još nema pokretanja agenata",
+    "emptyRunsSub": "Aktivirajte agenta i pokrenite ga ili pričekajte događaj koji će ga pokrenuti."
+  },
+  "agents": {
+    "title": "Agenti",
+    "searchPlaceholder": "Pretraži agente",
+    "createButton": "Novi agent",
+    "emptyTitle": "Još nema agenata",
+    "emptySub": "Izradite agenta radnog prostora s uputama i dopuštenjima.",
+    "noResultsTitle": "Nema odgovarajućih agenata",
+    "untitled": "Agent bez naziva",
+    "readyPreview": "Spreman za razgovor",
+    "lastRun": "Zadnje pokretanje {time}",
+    "runs": {
+      "one": "{count} pokretanje",
+      "few": "{count} pokretanja",
+      "other": "{count} pokretanja"
+    }
+  },
+  "agentDetail": {
+    "title": "Agent",
+    "name": "Naziv",
+    "namePlaceholder": "Pomoćnik za potencijalne kupce",
+    "description": "Opis",
+    "descriptionPlaceholder": "Što ovaj agent radi",
+    "instructions": "Upute",
+    "instructionsPlaceholder": "Kad se izradi novi kontakt, navedi nedavne osobe…",
+    "permissions": "Dopuštenja",
+    "permissionsHint": "Alati se otključavaju kad se dodijeli odgovarajuće dopuštenje.",
+    "tools": "Otključani alati",
+    "noTools": "Još nema otključanih alata. Dodijelite dopuštenja iznad.",
+    "runs": "Nedavna izvođenja",
+    "noRuns": "Još nema pokretanja",
+    "save": "Spremi",
+    "saved": "Spremljeno",
+    "readOnly": "Samo vlasnik agenta ili administrator radnog prostora može ga mijenjati.",
+    "delete": "Izbriši agenta",
+    "deleteConfirm": "Izbrisati ovog agenta? Postojeća povijest pokretanja se zadržava.",
+    "runNow": "Pokreni sada",
+    "runPromptPlaceholder": "Neobavezna poruka za ovo pokretanje",
+    "runFailed": "Pokretanje nije uspjelo",
+    "runSucceeded": "Pokretanje je završeno",
+    "eventSubscriptions": "Pretplate na događaje",
+    "chat": "Razgovaraj s ovim agentom"
+  },
+  "agentNew": {
+    "title": "Novi agent",
+    "create": "Izradi"
+  },
+  "chat": {
+    "title": "Chat",
+    "newTitle": "Novi chat",
+    "pickAgent": "Tko bi trebao odgovoriti?",
+    "yourAgents": "Vaši agenti",
+    "needsCredits": "Razgovori zahtijevaju kredite, a vaš radni prostor ih više nema. Dopunite kredite za početak razgovora.",
+    "composerNoCredits": "Nema kredita",
+    "composerPlaceholder": "Pitajte bilo što…",
+    "empty": "Pošaljite poruku za početak",
+    "creditsEmpty": "Vašem radnom prostoru ponestalo je AI kredita. Dopunite ih na webu za nastavak razgovora.",
+    "aiUnavailable": "AI trenutačno nije dostupan na ovom poslužitelju.",
+    "topUp": "Prikaži kredite"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Grafikon",
+      "stats": "Brojke",
+      "table": "Tablica",
+      "records": "Zapisi"
+    },
+    "expand": "Proširi",
+    "share": "Podijeli podatke",
+    "other": "Ostalo",
+    "showAllRows": {
+      "one": "Prikaži {count} redak",
+      "few": "Prikaži sva {count} retka",
+      "other": "Prikaži svih {count} redaka"
+    },
+    "askPrompt": "Reci mi više o „{label}” u „{title}”.",
+    "askPromptValue": "Reci mi više o „{label}” ({value}) u „{title}”.",
+    "csv": {
+      "label": "Natpis",
+      "value": "Vrijednost",
+      "change": "Promjena (%)",
+      "type": "Vrsta",
+      "status": "Status",
+      "details": "Pojedinosti",
+      "id": "ID"
+    }
+  },
+  "activity": {
+    "title": "Aktivnost",
+    "emptyTitle": "Još ništa",
+    "emptySub": "Pokretanja i odgovori agenata prikazat će se ovdje.",
+    "triggerManual": "Ručno",
+    "triggerEvent": "Događaj",
+    "triggerChat": "Chat",
+    "triggerRoutine": "Rutina"
+  },
+  "more": {
+    "title": "Više",
+    "workspace": "Radni prostor",
+    "credits": "Potraživanja",
+    "creditsSub": "Saldo i potrošnja",
+    "settings": "Postavke",
+    "settingsSub": "Izgled, obavijesti, odjava"
+  },
+  "credits": {
+    "title": "Potraživanja",
+    "balance": "Saldo",
+    "remaining": {
+      "one": "{count} preostalo",
+      "few": "{count} preostala",
+      "other": "{count} preostalo"
+    },
+    "allocation": "Mjesečna dodjela",
+    "used": "Iskorišteno {percent}% u ovom razdoblju",
+    "exhausted": "Ovom radnom prostoru ponestalo je AI kredita.",
+    "low": "Krediti pri kraju.",
+    "topUpWeb": "Dopuni na webu",
+    "topUpHint": "Kupite kredite na webu — kupnja u aplikaciji još nije dostupna.",
+    "resets": "Poništava se za",
+    "daysRemaining": {
+      "one": "{count} dan",
+      "few": "{count} dana",
+      "other": "{count} dana"
+    }
+  },
+  "settings": {
+    "title": "Postavke"
+  },
+  "notifications": {
+    "channel": "Pokretanja i odgovori agenata"
+  }
+}

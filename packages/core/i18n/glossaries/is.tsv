@@ -1,0 +1,264 @@
+Invoice	Reikningur
+Bill	Innkaupareikningur
+Customer	Viðskiptavinur
+Supplier	Birgir
+Contact	Tengiliður
+Company	Fyrirtæki
+Lead	Sölutækifæri
+Opportunity	Sölutækifæri
+Deal	Samningur
+Pipeline	Söluferli
+Quote	Tilboð
+Ticket	Beiðni
+Workspace	Vinnusvæði
+Member	Meðlimur
+Role	Hlutverk
+Permission	Heimild
+Project	Verkefni
+Task	Verk
+Sprint	Sprett
+Board	Taflan
+Document	Skjal
+Spreadsheet	Töflureiknir
+Form	Eyðublað
+Campaign	Herferð
+Subscription	Áskrift
+Plan	Áskriftarleið
+Credits	Inneign
+Warehouse	Vöruhús
+Inventory	Birgðir
+Order	Pöntun
+Product	Vara
+Payment	Greiðsla
+Journal entry	Dagbókarfærsla
+Ledger	Höfuðbók
+Tax	Skattur
+VAT	VSK
+Payroll	Launavinnsla
+Employee	Starfsmaður
+Leave	Leyfi
+Timesheet	Tímaskýrsla
+Meeting	Fundur
+Calendar	Dagatal
+Event	Viðburður
+Mailbox	Pósthólf
+Inbox	Innhólf
+Draft	Drög
+Template	Sniðmát
+Signature	Undirskrift
+Integration	Samþætting
+Webhook	Vefkrókur
+API key	API-lykill
+Automation	Sjálfvirkni
+Workflow	Verkflæði
+Agent	Gervigreindarfulltrúi
+Domain	Lén
+DNS record	DNS-færsla
+Dashboard	Mælaborð
+Report	Skýrsla
+Analytics	Greining
+Settings	Stillingar
+Notification	Tilkynning
+Attachment	Viðhengi
+Comment	Athugasemd
+Assignee	Umsjónarmaður
+Due date	Skiladagur
+Priority	Forgangur
+Archive	Safna
+Export	Flytja út
+Import	Flytja inn
+Sign in	Skrá inn
+Sign out	Skrá út
+Password	Lykilorð
+Vault	Hvelfing
+Secret	Leyndarmál
+Balance	Staða
+Budget	Fjárhagsáætlun
+Expense	Kostnaður
+Revenue	Tekjur
+Reconciliation	Afstemming
+Fiscal year	Reikningsár
+Credit note	Kreditreikningur
+Purchase order	Innkaupapöntun
+Stock	Lager
+Shipment	Sending
+Refund	Endurgreiðsla
+Discount	Afsláttur
+Knowledge base	Þekkingargrunnur
+Article	Grein
+Conversation	Samtal
+Channel	Rás
+Call	Símtal
+Voicemail	Talhólf
+Status	Staða
+Cancel	Hætta við
+Name	Nafn
+Delete	Eyða
+Description	Lýsing
+Email	Netfang
+Type	Tegund
+Active	Virkt
+Date	Dagsetning
+Notes	Athugasemdir
+Save	Vista
+Edit	Breyta
+Try again	Reyna aftur
+Phone	Sími
+Close	Loka
+Completed	Lokið
+Open	Opna
+Total	Samtals
+Amount	Upphæð
+None	Ekkert
+Remove	Fjarlægja
+Title	Titill
+Details	Nánar
+Other	Annað
+Saving…	Vista…
+Cancelled	Hætt við
+Actions	Aðgerðir
+Pending	Í bið
+Done	Lokið
+All	Allt
+State	Ástand
+Created	Búið til
+Failed	Mistókst
+Value	Gildi
+Saving...	Vista...
+Reason	Ástæða
+Paid	Greitt
+Unknown	Óþekkt
+Category	Flokkur
+Source	Uppruni
+Currency	Gjaldmiðill
+Today	Í dag
+Country	Land
+High	Hátt
+Overview	Yfirlit
+Approved	Samþykkt
+From	Frá
+Updated	Uppfært
+Low	Lágt
+Overdue	Á gjalddaga liðinn
+Inactive	Óvirkt
+City	Borg
+Documents	Skjöl
+Team	Teymi
+Medium	Miðlungs
+People	Fólk
+Address	Heimilisfang
+Location	Staðsetning
+Activity	Virkni
+To	Til
+Duplicate	Afrita
+Back	Til baka
+Create	Búa til
+Owner	Eigandi
+Note	Athugasemd
+Reference	Tilvísun
+Website	Vefsvæði
+Closed	Lokað
+Error	Villa
+Code	Kóði
+Department	Deild
+Loading…	Hleð…
+Add	Bæta við
+Tags	Merki
+Sent	Sent
+Period	Tímabil
+Archived	Safnað
+Rename	Endurnefna
+Yes	Já
+No	Nei
+Schedule	Tímasetja
+Creating...	Bý til...
+Paused	Í bið
+Account	Reikningur
+Bank account	Bankareikningur
+Next	Næsta
+Number	Númer
+Clear	Hreinsa
+Tasks	Verk
+First name	Fornafn
+Last name	Eftirnafn
+Delete {name}?	Eyða {name}?
+Subject	Efni
+Preview	Forskoðun
+Save changes	Vista breytingar
+All statuses	Allar stöður
+Loading...	Hleð...
+Month	Mánuður
+Rejected	Hafnað
+Text	Texti
+Urgent	Áríðandi
+Unassigned	Ótilgreint
+number	númer
+Projects	Verkefni
+Actions for {name}	Aðgerðir fyrir {name}
+Time	Tími
+Customers	Viðskiptavinir
+Due	Á gjalddaga
+Mobile	Farsími
+Approve	Samþykkja
+Download	Sækja
+Load more	Hlaða meira
+Disconnect	Aftengja
+You	Þú
+Not set	Ekki stillt
+Contacts	Tengiliðir
+In progress	Í vinnslu
+Link	Tengill
+History	Saga
+Undo	Afturkalla
+Duration	Tímalengd
+Person	Einstaklingur
+Manual	Handvirkt
+Size	Stærð
+Events	Viðburðir
+Sales	Sala
+Default	Sjálfgefið
+Filed	Skilað
+View	Skoða
+Copied	Afritað
+Reply	Svara
+Vendor	Seljandi
+Scheduled	Tímasett
+Change	Breyta
+Chat	Spjall
+Share	Deila
+Companies	Fyrirtæki
+Save Changes	Vista breytingar
+Labels	Merkimiðar
+Bills	Innkaupareikningar
+Expired	Runnið út
+Never	Aldrei
+Search	Leita
+General	Almennt
+Review	Yfirfara
+New	Nýtt
+Day	Dagur
+Yesterday	Í gær
+Resolved	Leyst
+Critical	Alvarlegt
+Off	Slökkt
+Subtotal	Millisumma
+More actions	Fleiri aðgerðir
+File	Skrá
+Creating…	Bý til…
+Pause	Setja í bið
+Copy	Afrita
+Label	Merkimiði
+Members	Meðlimir
+Message	Skilaboð
+Monthly	Mánaðarlega
+Previous	Fyrri
+Reject	Hafna
+Send	Senda
+Conversations	Samtöl
+Method	Aðferð
+Open menu	Opna valmynd
+Summary	Samantekt
+Retry	Reyna aftur
+Untitled	Án titils
+Templates	Sniðmát
+number1, [number2], …	númer1, [númer2], …

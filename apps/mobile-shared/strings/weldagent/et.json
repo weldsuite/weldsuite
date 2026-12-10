@@ -1,0 +1,188 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "Tehisintellekti agendid sinu tööruumi jaoks"
+  },
+  "tabs": {
+    "home": "Avaleht",
+    "agents": "Agendid",
+    "newChat": "Uus vestlus",
+    "activity": "Tegevus",
+    "more": "Rohkem"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Mõtlen…",
+    "send": "Saada",
+    "pause": "Peata",
+    "activate": "Aktiveeri",
+    "runNow": "Käivita kohe",
+    "running": "Töötab…",
+    "back": "Tagasi"
+  },
+  "status": {
+    "draft": "Mustand",
+    "setup": "Seadistamine…",
+    "active": "Aktiivne",
+    "paused": "Peatatud",
+    "queued": "Järjekorras",
+    "running": "Töötab",
+    "completed": "Lõpetatud",
+    "failed": "Ebaõnnestunud",
+    "cancelled": "Tühistatud",
+    "deferred": "Edasi lükatud",
+    "success": "Õnnestus"
+  },
+  "relativeTime": {
+    "never": "Mitte kunagi",
+    "justNow": "Just nüüd",
+    "minutesAgo": "{count} min tagasi",
+    "hoursAgo": "{count} h tagasi",
+    "daysAgo": "{count} p tagasi"
+  },
+  "home": {
+    "title": "Avaleht",
+    "credits": "Kreeditid",
+    "creditsSub": {
+      "one": "{count} järel",
+      "other": "{count} järel"
+    },
+    "creditsLow": "Hakkab otsa saama",
+    "creditsEmpty": "Tühi",
+    "newChat": "Uus vestlus",
+    "newChatSub": "Vestle ühe oma tööruumi agendiga",
+    "newAgent": "Uus agent",
+    "recentChats": "Hiljutised vestlused",
+    "recentRuns": "Hiljutised käivitused",
+    "emptyChats": "Vestlusi pole veel",
+    "emptyChatsSub": "Alusta vestlust ühe oma tööruumi agendiga.",
+    "emptyRuns": "Agentide käivitusi veel pole",
+    "emptyRunsSub": "Aktiveeri agent ja käivita see või oota, kuni sündmus selle käivitab."
+  },
+  "agents": {
+    "title": "Agendid",
+    "searchPlaceholder": "Otsi agente",
+    "createButton": "Uus agent",
+    "emptyTitle": "Agente veel pole",
+    "emptySub": "Loo tööruumi agent juhiste ja õigustega.",
+    "noResultsTitle": "Sobivaid agente pole",
+    "untitled": "Nimetu agent",
+    "readyPreview": "Valmis vestlema",
+    "lastRun": "Viimane käivitus {time}",
+    "runs": {
+      "one": "{count} käivitus",
+      "other": "{count} käivitust"
+    }
+  },
+  "agentDetail": {
+    "title": "Agent",
+    "name": "Nimi",
+    "namePlaceholder": "Müügivihje abiline",
+    "description": "Kirjeldus",
+    "descriptionPlaceholder": "Mida see agent teeb",
+    "instructions": "Juhised",
+    "instructionsPlaceholder": "Kui luuakse uus kontakt, loetle hiljutised inimesed…",
+    "permissions": "Õigused",
+    "permissionsHint": "Tööriistad avanevad, kui vastav õigus on antud.",
+    "tools": "Avatud tööriistad",
+    "noTools": "Tööriistu pole veel avatud. Anna ülal õigused.",
+    "runs": "Hiljutised käivitused",
+    "noRuns": "Käivitusi veel pole",
+    "save": "Salvesta",
+    "saved": "Salvestatud",
+    "readOnly": "Agenti saab muuta ainult selle omanik või tööruumi administraator.",
+    "delete": "Kustuta agent",
+    "deleteConfirm": "Kustutada see agent? Olemasolev käivituste ajalugu säilitatakse.",
+    "runNow": "Käivita kohe",
+    "runPromptPlaceholder": "Valikuline sõnum selle käivituse jaoks",
+    "runFailed": "Käivitus ebaõnnestus",
+    "runSucceeded": "Käivitus lõppes",
+    "eventSubscriptions": "Sündmuste tellimused",
+    "chat": "Vestle selle agendiga"
+  },
+  "agentNew": {
+    "title": "Uus agent",
+    "create": "Loo"
+  },
+  "chat": {
+    "title": "Vestlus",
+    "newTitle": "Uus vestlus",
+    "pickAgent": "Kes peaks vastama?",
+    "yourAgents": "Sinu agendid",
+    "needsCredits": "Vestlused vajavad krediite ja sinu tööruumis neid enam pole. Vestluse alustamiseks täienda.",
+    "composerNoCredits": "Krediidid otsas",
+    "composerPlaceholder": "Küsi mida iganes…",
+    "empty": "Alustamiseks saada sõnum",
+    "creditsEmpty": "Sinu tööruumis on tehisintellekti krediidid otsas. Vestluse jätkamiseks täienda veebis.",
+    "aiUnavailable": "Tehisintellekt pole sellel serveril praegu saadaval.",
+    "topUp": "Vaata krediite"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Diagramm",
+      "stats": "Arvud",
+      "table": "Tabel",
+      "records": "Kirjed"
+    },
+    "expand": "Laienda",
+    "share": "Jaga andmeid",
+    "other": "Muu",
+    "showAllRows": {
+      "one": "Näita {count} rida",
+      "other": "Näita kõiki {count} rida"
+    },
+    "askPrompt": "Räägi mulle lähemalt „{label}“ kohta pealkirjas „{title}“.",
+    "askPromptValue": "Räägi mulle lähemalt „{label}“ ({value}) kohta pealkirjas „{title}“.",
+    "csv": {
+      "label": "Silt",
+      "value": "Väärtus",
+      "change": "Muutus (%)",
+      "type": "Tüüp",
+      "status": "Olek",
+      "details": "Üksikasjad",
+      "id": "Id"
+    }
+  },
+  "activity": {
+    "title": "Tegevus",
+    "emptyTitle": "Veel mitte midagi",
+    "emptySub": "Agentide käivitused ja vastused ilmuvad siia.",
+    "triggerManual": "Käsitsi",
+    "triggerEvent": "Sündmus",
+    "triggerChat": "Vestlus",
+    "triggerRoutine": "Rutiin"
+  },
+  "more": {
+    "title": "Rohkem",
+    "workspace": "Tööruum",
+    "credits": "Kreeditid",
+    "creditsSub": "Saldo ja kasutus",
+    "settings": "Seaded",
+    "settingsSub": "Välimus, teavitused, väljalogimine"
+  },
+  "credits": {
+    "title": "Kreeditid",
+    "balance": "Saldo",
+    "remaining": {
+      "one": "{count} järel",
+      "other": "{count} järel"
+    },
+    "allocation": "Kuine eraldis",
+    "used": "{percent}% kasutatud sel perioodil",
+    "exhausted": "Sellel tööruumil on tehisintellekti krediidid otsas.",
+    "low": "Krediidid hakkavad otsa saama.",
+    "topUpWeb": "Täienda veebis",
+    "topUpHint": "Osta krediite veebis – rakendusesisene ost pole veel saadaval.",
+    "resets": "Lähtestub",
+    "daysRemaining": {
+      "one": "{count} päev",
+      "other": "{count} päeva"
+    }
+  },
+  "settings": {
+    "title": "Seaded"
+  },
+  "notifications": {
+    "channel": "Agentide käivitused ja vastused"
+  }
+}

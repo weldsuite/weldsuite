@@ -424,7 +424,7 @@
     <string name="weldbooks_expense_quick_transport">Транспорт</string>
     <string name="weldbooks_expense_quick_travel">Відрядження</string>
     <string name="weldbooks_expense_quick_utilities">Комунальні послуги</string>
-    <string name="weldbooks_expense_quick_vendor_placeholder">e.g. Shell, Amazon</string>
+    <string name="weldbooks_expense_quick_vendor_placeholder">Наприклад, постачальник: Shell, Amazon</string>
     <string name="weldbooks_expenses_add_expense">Додати витрату</string>
     <string name="weldbooks_expenses_empty_description">Відскануйте чек або додайте витрату, щоб почати відстежувати витрати.</string>
     <string name="weldbooks_expenses_empty_title">Витрат ще немає</string>

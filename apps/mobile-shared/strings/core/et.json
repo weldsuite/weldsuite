@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "Tühista",
+    "tryAgain": "Proovi uuesti",
+    "continue": "Jätka",
+    "signOut": "Logi välja",
+    "loading": "Laadimine…",
+    "save": "Salvesta",
+    "delete": "Kustuta",
+    "edit": "Muuda",
+    "done": "Valmis",
+    "close": "Sulge",
+    "add": "Lisa",
+    "search": "Otsi",
+    "today": "Täna",
+    "yesterday": "Eile",
+    "tomorrow": "Homme",
+    "none": "Puudub"
+  },
+  "signIn": {
+    "button": "Logi sisse",
+    "createAccount": "Loo konto",
+    "server": "Server: {server}",
+    "failed": "Sisselogimine ei õnnestunud. Proovi uuesti.",
+    "unreachable": "Sisselogimisserveriga ei saa ühendust. Kontrolli ühendust ja proovi uuesti."
+  },
+  "server": {
+    "unreachable": "Serveriga {server} ei saa ühendust. Kontrolli ühendust ja proovi uuesti.",
+    "notWeldsuite": "{server} ei ole WeldSuite'i server.",
+    "noMobileSignIn": "{server} ei luba veel mobiilirakendusi. Küsi administraatorilt.",
+    "appUnavailable": "{app} pole serveris {server} saadaval."
+  },
+  "workspace": {
+    "choose": "Vali tööruum",
+    "loading": "Tööruumide laadimine…",
+    "noneTitle": "Tööruumi veel pole",
+    "noneDescription": "Sinu konto ei kuulu ühtegi WeldSuite'i tööruumi. Loo see veebis või palu kutset ning kontrolli seejärel uuesti.",
+    "checkAgain": "Kontrolli uuesti"
+  },
+  "lock": {
+    "title": "{app} on lukustatud",
+    "unlock": "Eemalda lukk",
+    "noScreenLockTitle": "Seadista ekraanilukk",
+    "noScreenLockDescription": "{app} hoiab sinu andmeid telefoni ekraaniluku taga. Määra seadetes pääsukood, PIN või muster ja tule siis tagasi.",
+    "openSettings": "Ava seaded"
+  },
+  "update": {
+    "title": "Uuenda rakendust {app}",
+    "description": "See {app} versioon ei tööta enam sinu serveriga. Jätkamiseks uuenda seda.",
+    "button": "Ava pood"
+  },
+  "errors": {
+    "generic": "Midagi läks valesti. Proovi uuesti.",
+    "offline": "Oled võrguühenduseta. Ühendu internetti ja proovi uuesti.",
+    "forbidden": "Sul pole selleks juurdepääsu. Küsi tööruumi administraatorilt.",
+    "notFound": "Seda pole enam olemas.",
+    "loadFailed": "Seda ei saanud laadida."
+  },
+  "settings": {
+    "title": "Seaded",
+    "account": "Konto",
+    "workspace": "Tööruum",
+    "switchWorkspace": "Vaheta tööruumi",
+    "server": "Server",
+    "security": "Turvalisus",
+    "lock": "Lukusta: {method}",
+    "lockDescription": "{app} küsib avamisel meetodit {method} ja uuesti pärast minutit taustal.",
+    "passcode": "Pääsukood",
+    "appearance": "Välimus",
+    "system": "Süsteem",
+    "light": "Hele",
+    "dark": "Tume",
+    "language": "Keel",
+    "notifications": "Teavitused",
+    "notificationsOn": "Sees",
+    "notificationsOff": "Teavitused on rakenduse {app} jaoks välja lülitatud. Lülita need sisse telefoni seadetes.",
+    "openSettings": "Ava seaded",
+    "signOut": "Logi välja",
+    "signOutTitle": "Logi rakendusest {app} välja?",
+    "signOutMessage": "Selle telefoni rakenduse {app} kasutamiseks pead uuesti sisse logima.",
+    "version": "Versioon {version}",
+    "deleteAccount": "Kustuta konto",
+    "deleteAccountTitle": "Kas kustutada sinu konto?",
+    "deleteAccountMessage": "Sinu konto, profiil ja juurdepääs kõigile tööruumidele eemaldatakse jäädavalt. Selle lõpetad oma konto lehel.",
+    "deleteAccountContinue": "Mine minu kontole",
+    "deleteAccountUnavailable": "Sinu server ei paku seda rakenduses. Palu oma konto kustutamiseks administraatorit."
+  }
+}

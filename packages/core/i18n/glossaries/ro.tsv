@@ -1,0 +1,264 @@
+Invoice	Factură
+Bill	Factură furnizor
+Customer	Client
+Supplier	Furnizor
+Contact	Contact
+Company	Companie
+Lead	Lead
+Opportunity	Oportunitate
+Deal	Tranzacție
+Pipeline	Pipeline de vânzări
+Quote	Ofertă
+Ticket	Tichet
+Workspace	Spațiu de lucru
+Member	Membru
+Role	Rol
+Permission	Permisiune
+Project	Proiect
+Task	Sarcină
+Sprint	Sprint
+Board	Tablă Kanban
+Document	Document
+Spreadsheet	Foaie de calcul
+Form	Formular
+Campaign	Campanie
+Subscription	Abonament
+Plan	Plan
+Credits	Credite
+Warehouse	Depozit
+Inventory	Stocuri
+Order	Comandă
+Product	Produs
+Payment	Plată
+Journal entry	Notă contabilă
+Ledger	Registru
+Tax	Taxă
+VAT	TVA
+Payroll	Salarizare
+Employee	Angajat
+Leave	Concediu
+Timesheet	Pontaj
+Meeting	Ședință
+Calendar	Calendar
+Event	Eveniment
+Mailbox	Căsuță poștală
+Inbox	Mesaje primite
+Draft	Ciornă
+Template	Șablon
+Signature	Semnătură
+Integration	Integrare
+Webhook	Webhook
+API key	Cheie API
+Automation	Automatizare
+Workflow	Flux de lucru
+Agent	Agent
+Domain	Domeniu
+DNS record	Înregistrare DNS
+Dashboard	Tablou de bord
+Report	Raport
+Analytics	Analiză
+Settings	Setări
+Notification	Notificare
+Attachment	Atașament
+Comment	Comentariu
+Assignee	Responsabil
+Due date	Data scadenței
+Priority	Prioritate
+Archive	Arhivați
+Export	Exportați
+Import	Importați
+Sign in	Conectați-vă
+Sign out	Deconectați-vă
+Password	Parolă
+Vault	Seif
+Secret	Secret
+Balance	Sold
+Budget	Buget
+Expense	Cheltuială
+Revenue	Venituri
+Reconciliation	Reconciliere
+Fiscal year	Exercițiu financiar
+Credit note	Notă de credit
+Purchase order	Comandă de achiziție
+Stock	Stoc
+Shipment	Expediere
+Refund	Rambursare
+Discount	Reducere
+Knowledge base	Bază de cunoștințe
+Article	Articol
+Conversation	Conversație
+Channel	Canal
+Call	Apel
+Voicemail	Mesagerie vocală
+Status	Stare
+Cancel	Anulați
+Name	Nume
+Delete	Ștergeți
+Description	Descriere
+Email	E-mail
+Type	Tip
+Active	Activ
+Date	Dată
+Notes	Notițe
+Save	Salvați
+Edit	Editați
+Try again	Încercați din nou
+Phone	Telefon
+Close	Închideți
+Completed	Finalizat
+Open	Deschideți
+Total	Total
+Amount	Sumă
+None	Fără
+Remove	Eliminați
+Title	Titlu
+Details	Detalii
+Other	Altele
+Saving…	Se salvează…
+Cancelled	Anulat
+Actions	Acțiuni
+Pending	În așteptare
+Done	Terminat
+All	Toate
+State	Stat
+Created	Creat
+Failed	Eșuat
+Value	Valoare
+Saving...	Se salvează...
+Reason	Motiv
+Paid	Plătit
+Unknown	Necunoscut
+Category	Categorie
+Source	Sursă
+Currency	Monedă
+Today	Astăzi
+Country	Țară
+High	Ridicată
+Overview	Prezentare generală
+Approved	Aprobat
+From	De la
+Updated	Actualizat
+Low	Scăzută
+Overdue	Restant
+Inactive	Inactiv
+City	Oraș
+Documents	Documente
+Team	Echipă
+Medium	Medie
+People	Persoane
+Address	Adresă
+Location	Locație
+Activity	Activitate
+To	Până la
+Duplicate	Duplicați
+Back	Înapoi
+Create	Creați
+Owner	Proprietar
+Note	Notă
+Reference	Referință
+Website	Site web
+Closed	Închis
+Error	Eroare
+Code	Cod
+Department	Departament
+Loading…	Se încarcă…
+Add	Adăugați
+Tags	Etichete
+Sent	Trimis
+Period	Perioadă
+Archived	Arhivat
+Rename	Redenumiți
+Yes	Da
+No	Nu
+Schedule	Programare
+Creating...	Se creează...
+Paused	În pauză
+Account	Cont
+Bank account	Cont bancar
+Next	Următorul
+Number	Număr
+Clear	Goliți
+Tasks	Sarcini
+First name	Prenume
+Last name	Nume de familie
+Delete {name}?	Ștergeți {name}?
+Subject	Subiect
+Preview	Previzualizare
+Save changes	Salvați modificările
+All statuses	Toate stările
+Loading...	Se încarcă...
+Month	Lună
+Rejected	Respins
+Text	Text
+Urgent	Urgent
+Unassigned	Neatribuit
+number	număr
+Projects	Proiecte
+Actions for {name}	Acțiuni pentru {name}
+Time	Timp
+Customers	Clienți
+Due	Scadent
+Mobile	Mobil
+Approve	Aprobați
+Download	Descărcați
+Load more	Încărcați mai multe
+Disconnect	Deconectați
+You	Dumneavoastră
+Not set	Nedefinit
+Contacts	Contacte
+In progress	În curs
+Link	Link
+History	Istoric
+Undo	Anulați acțiunea
+Duration	Durată
+Person	Persoană
+Manual	Manuală
+Size	Dimensiune
+Events	Evenimente
+Sales	Vânzări
+Default	Implicit
+Filed	Depus
+View	Vizualizați
+Copied	Copiat
+Reply	Răspundeți
+Vendor	Furnizor
+Scheduled	Programat
+Change	Schimbați
+Chat	Chat
+Share	Distribuiți
+Companies	Companii
+Save Changes	Salvați modificările
+Labels	Etichete
+Bills	Facturi furnizor
+Expired	Expirat
+Never	Niciodată
+Search	Căutare
+General	General
+Review	Revizuire
+New	Nou
+Day	Zi
+Yesterday	Ieri
+Resolved	Rezolvat
+Critical	Critic
+Off	Dezactivat
+Subtotal	Subtotal
+More actions	Mai multe acțiuni
+File	Fișier
+Creating…	Se creează…
+Pause	Pauză
+Copy	Copiați
+Label	Etichetă
+Members	Membri
+Message	Mesaj
+number1, [number2], …	număr1, [număr2], …
+Monthly	Lunar
+Previous	Anteriorul
+Reject	Respingeți
+Send	Trimiteți
+Conversations	Conversații
+Method	Metodă
+Open menu	Deschideți meniul
+Summary	Rezumat
+Retry	Reîncercați
+Untitled	Fără titlu
+Templates	Șabloane

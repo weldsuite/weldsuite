@@ -1,0 +1,203 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "Gníomhairí AI do do spás oibre"
+  },
+  "tabs": {
+    "home": "Baile",
+    "agents": "Gníomhairí",
+    "newChat": "Comhrá nua",
+    "activity": "Gníomhaíocht",
+    "more": "Tuilleadh"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Ag smaoineamh…",
+    "send": "Seol",
+    "pause": "Cuir ar sos",
+    "activate": "Gníomhachtaigh",
+    "runNow": "Rith anois",
+    "running": "Ag rith…",
+    "back": "Ar ais"
+  },
+  "status": {
+    "draft": "Dréacht",
+    "setup": "Á shocrú…",
+    "active": "Gníomhach",
+    "paused": "Curtha ar sos",
+    "queued": "I scuaine",
+    "running": "Ag rith",
+    "completed": "Críochnaithe",
+    "failed": "Theip air",
+    "cancelled": "Curtha ar ceal",
+    "deferred": "Curtha siar",
+    "success": "Rath"
+  },
+  "relativeTime": {
+    "never": "Choíche",
+    "justNow": "Díreach anois",
+    "minutesAgo": "{count}n ó shin",
+    "hoursAgo": "{count}u ó shin",
+    "daysAgo": "{count}l ó shin"
+  },
+  "home": {
+    "title": "Baile",
+    "credits": "Creidmheasanna",
+    "creditsSub": {
+      "one": "{count} fágtha",
+      "two": "{count} fágtha",
+      "few": "{count} fágtha",
+      "many": "{count} fágtha",
+      "other": "{count} fágtha"
+    },
+    "creditsLow": "Ag éirí íseal",
+    "creditsEmpty": "Folamh",
+    "newChat": "Comhrá nua",
+    "newChatSub": "Comhrá le ceann de ghníomhairí do spáis oibre",
+    "newAgent": "Gníomhaire nua",
+    "recentChats": "Comhráite le déanaí",
+    "recentRuns": "Rith le déanaí",
+    "emptyChats": "Gan comhráite go fóill",
+    "emptyChatsSub": "Tosaigh comhrá le ceann de ghníomhairí do spáis oibre.",
+    "emptyRuns": "Níl aon rith gníomhaire ann fós",
+    "emptyRunsSub": "Gníomhachtaigh gníomhaire agus rith é, nó fan go dtruicfidh imeacht é."
+  },
+  "agents": {
+    "title": "Gníomhairí",
+    "searchPlaceholder": "Cuardaigh gníomhairí",
+    "createButton": "Gníomhaire nua",
+    "emptyTitle": "Níl aon ghníomhaire ann fós",
+    "emptySub": "Cruthaigh gníomhaire spáis oibre le treoracha agus ceadanna.",
+    "noResultsTitle": "Gan gníomhairí comhoiriúnacha",
+    "untitled": "Gníomhaire gan teideal",
+    "readyPreview": "Réidh le comhrá",
+    "lastRun": "An rith deireanach {time}",
+    "runs": {
+      "one": "{count} rith",
+      "two": "{count} rith",
+      "few": "{count} rith",
+      "many": "{count} rith",
+      "other": "{count} rith"
+    }
+  },
+  "agentDetail": {
+    "title": "Gníomhaire",
+    "name": "Ainm",
+    "namePlaceholder": "Cúntóir treoracha",
+    "description": "Cur síos",
+    "descriptionPlaceholder": "Cad a dhéanann an gníomhaire seo",
+    "instructions": "Treoracha",
+    "instructionsPlaceholder": "Nuair a chruthaítear teagmhálaí nua, liostaigh daoine le déanaí…",
+    "permissions": "Ceadanna",
+    "permissionsHint": "Díghlasáiltear uirlisí nuair a dheonaítear an cead comhfhreagrach.",
+    "tools": "Uirlisí díghlasáilte",
+    "noTools": "Níl aon uirlis dhíghlasáilte fós. Deonaigh ceadanna thuas.",
+    "runs": "Rith le déanaí",
+    "noRuns": "Níl aon rith ann fós",
+    "save": "Sábháil",
+    "saved": "Sábháilte",
+    "readOnly": "Ní féidir ach le húinéir an ghníomhaire nó le riarthóir spáis oibre é a athrú.",
+    "delete": "Scrios an gníomhaire",
+    "deleteConfirm": "An scriosfar an gníomhaire seo? Coinnítear stair na rith atá ann.",
+    "runNow": "Rith anois",
+    "runPromptPlaceholder": "Teachtaireacht roghnach don rith seo",
+    "runFailed": "Theip ar an rith",
+    "runSucceeded": "Chríochnaigh an rith",
+    "eventSubscriptions": "Síntiúis imeachtaí",
+    "chat": "Comhrá leis an ngníomhaire seo"
+  },
+  "agentNew": {
+    "title": "Gníomhaire nua",
+    "create": "Cruthaigh"
+  },
+  "chat": {
+    "title": "Comhrá",
+    "newTitle": "Comhrá nua",
+    "pickAgent": "Cé ba chóir a fhreagairt?",
+    "yourAgents": "Do ghníomhairí",
+    "needsCredits": "Teastaíonn creidmheasanna le haghaidh comhráite, agus níl aon cheann fágtha ag do spás oibre. Cuir creidmheasanna leis chun comhrá a thosú.",
+    "composerNoCredits": "As creidmheasanna",
+    "composerPlaceholder": "Fiafraigh de rud ar bith…",
+    "empty": "Seol teachtaireacht chun tosú",
+    "creditsEmpty": "Tá do spás oibre as creidmheasanna AI. Cuir creidmheasanna leis ar an ngréasán chun leanúint den chomhrá.",
+    "aiUnavailable": "Níl AI ar fáil ar an bhfreastalaí seo faoi láthair.",
+    "topUp": "Féach ar chreidmheasanna"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Cairt",
+      "stats": "Figiúirí",
+      "table": "Tábla",
+      "records": "Taifid"
+    },
+    "expand": "Leathnaigh",
+    "share": "Roinn sonraí",
+    "other": "Eile",
+    "showAllRows": {
+      "one": "Taispeáin {count} sraith",
+      "two": "Taispeáin gach ceann de na {count} sraith",
+      "few": "Taispeáin gach ceann de na {count} sraith",
+      "many": "Taispeáin gach ceann de na {count} sraith",
+      "other": "Taispeáin gach ceann de na {count} sraith"
+    },
+    "askPrompt": "Inis dom níos mó faoi “{label}” i “{title}”.",
+    "askPromptValue": "Inis dom níos mó faoi “{label}” ({value}) i “{title}”.",
+    "csv": {
+      "label": "Lipéad",
+      "value": "Luach",
+      "change": "Athrú (%)",
+      "type": "Cineál",
+      "status": "Stádas",
+      "details": "Sonraí",
+      "id": "Id"
+    }
+  },
+  "activity": {
+    "title": "Gníomhaíocht",
+    "emptyTitle": "Faic go fóill",
+    "emptySub": "Taispeánfar rith agus freagraí gníomhairí anseo.",
+    "triggerManual": "Lámhach",
+    "triggerEvent": "Imeacht",
+    "triggerChat": "Comhrá",
+    "triggerRoutine": "Gnáthamh"
+  },
+  "more": {
+    "title": "Tuilleadh",
+    "workspace": "Spás oibre",
+    "credits": "Creidmheasanna",
+    "creditsSub": "Iarmhéid agus úsáid",
+    "settings": "Socruithe",
+    "settingsSub": "Cuma, fógraí, sínigh amach"
+  },
+  "credits": {
+    "title": "Creidmheasanna",
+    "balance": "Iarmhéid",
+    "remaining": {
+      "one": "{count} fágtha",
+      "two": "{count} fágtha",
+      "few": "{count} fágtha",
+      "many": "{count} fágtha",
+      "other": "{count} fágtha"
+    },
+    "allocation": "Dáileadh míosúil",
+    "used": "{percent}% úsáidte sa tréimhse seo",
+    "exhausted": "Tá an spás oibre seo as creidmheasanna AI.",
+    "low": "Tá creidmheasanna ag éirí íseal.",
+    "topUpWeb": "Cuir creidmheasanna leis ar an ngréasán",
+    "topUpHint": "Ceannaigh creidmheasanna ar an ngréasán — níl ceannach san aip ar fáil go fóill.",
+    "resets": "Athshocraítear i gceann",
+    "daysRemaining": {
+      "one": "{count} lá",
+      "two": "{count} lá",
+      "few": "{count} lá",
+      "many": "{count} lá",
+      "other": "{count} lá"
+    }
+  },
+  "settings": {
+    "title": "Socruithe"
+  },
+  "notifications": {
+    "channel": "Rith agus freagraí gníomhairí"
+  }
+}

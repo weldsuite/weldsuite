@@ -1,9 +1,16 @@
 import type { ReactNode } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { I18nProvider } from '@weldsuite/i18n/provider';
-import { isLocaleLoaded } from '@weldsuite/i18n/locales';
+import { getLoadedTranslations, isLocaleLoaded } from '@weldsuite/i18n/locales';
+import { useI18n } from '@/lib/i18n/provider';
 import { useDocumentTexts } from './use-document-texts';
+
+// The real hook, except where a test hands it a bundle of its own.
+vi.mock('@/lib/i18n/provider', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/i18n/provider')>();
+  return { ...actual, useI18n: vi.fn(actual.useI18n) };
+});
 
 // Loading a locale bundle is a dynamic import; give it room when the suite runs in parallel.
 const LOAD = { timeout: 10_000 };
@@ -32,10 +39,19 @@ describe('useDocumentTexts', () => {
     await waitFor(() => expect(result.current.taxCodes.saas).toBe('Software como servicio'), LOAD);
   });
 
-  // Portuguese is partial and has no US bookkeeping texts.
-  it('falls back to English for a language without US bookkeeping texts instead of failing', { timeout: 30_000 }, async () => {
+  // Portuguese's own modules have no US bookkeeping texts: its translation memory fills them.
+  it('gives the Portuguese texts from its translation memory', { timeout: 30_000 }, async () => {
     const { result } = renderHook(() => useDocumentTexts(), { wrapper: wrapperFor('pt') });
     await waitFor(() => expect(isLocaleLoaded('pt')).toBe(true), LOAD);
+    await waitFor(() => expect(result.current.taxCodes.saas).toBe('Software como serviço'), LOAD);
+    expect(result.current.errors.addressRequired).not.toBe(
+      getLoadedTranslations('en').weldbooksUs.salesTax.documents.errors.addressRequired
+    );
+  });
+
+  it('falls back to English for a bundle without US bookkeeping texts instead of failing', () => {
+    vi.mocked(useI18n).mockReturnValueOnce({ t: {} } as unknown as ReturnType<typeof useI18n>);
+    const { result } = renderHook(() => useDocumentTexts());
     expect(result.current.taxCodes.saas).toBe('Software as a service');
     expect(result.current.errors.addressRequired).toMatch(/ship-to/);
   });

@@ -1,0 +1,205 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "Calendarium tuum, ubicumque es"
+  },
+  "common": {
+    "create": "Crea",
+    "notSet": "Non constitutum",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Conventus",
+    "call": "Voca",
+    "appointment": "Appointamentum",
+    "event": "Eventus",
+    "reminder": "Munus",
+    "other": "Aliud"
+  },
+  "status": {
+    "confirmed": "Confirmatum",
+    "tentative": "Provisorium",
+    "cancelled": "Abrogatum"
+  },
+  "priority": {
+    "low": "Humilis",
+    "normal": "Normalis",
+    "high": "Alta",
+    "urgent": "Urgens"
+  },
+  "response": {
+    "accepted": "Ibo",
+    "declined": "Non ibo",
+    "tentative": "Fortasse",
+    "pending": "Non responsum"
+  },
+  "tabs": {
+    "agenda": "Tabula",
+    "month": "Mensis",
+    "calendars": "Calendaria",
+    "more": "Plura"
+  },
+  "agenda": {
+    "title": "Tabula",
+    "newEvent": "Novus eventus",
+    "emptyTitle": "Nulli eventus venturi",
+    "emptyDescription": "Nulli eventus hoc tempore constituti.",
+    "allDay": "Totus dies",
+    "eventCount": {
+      "one": "{count} eventus",
+      "other": "{count} eventus"
+    }
+  },
+  "schedule": {
+    "earlier": "Prius",
+    "yesterday": "Heri",
+    "today": "Hodie",
+    "tomorrow": "Cras",
+    "thisWeek": "Hac hebdomade",
+    "nextWeek": "Hebdomada proxima",
+    "later": "Postea"
+  },
+  "month": {
+    "previousMonth": "Mensis prior",
+    "nextMonth": "Proximo mense",
+    "noEventsTitle": "Hoc die nihil",
+    "noEventsDescription": "Tange signum plus ut eventum addas."
+  },
+  "calendars": {
+    "title": "Calendaria",
+    "mine": "Calendaria mea",
+    "shared": "Mecum communicata",
+    "newCalendar": "Creare calendarium",
+    "nameLabel": "Nomen",
+    "namePlaceholder": "exempli gratia Opus, Personale",
+    "colorLabel": "Color",
+    "colorNames": {
+      "blue": "Caeruleus",
+      "red": "Ruber",
+      "green": "Viridis",
+      "amber": "Succineus",
+      "violet": "Violaceus",
+      "pink": "Rosaceus",
+      "cyan": "Cyaneus",
+      "orange": "Aurantius",
+      "teal": "Viridi-caeruleus",
+      "indigo": "Indicus"
+    },
+    "createFailed": "Calendarium creari non potuit",
+    "emptyTitle": "Nondum calendaria",
+    "emptyDescription": "Crea unum ut programmare incipias.",
+    "ensureFailed": "Calendarium praefinitum tuum institui non potuit"
+  },
+  "event": {
+    "detailTitle": "Eventus",
+    "notFound": "Ille eventus iam non exstat.",
+    "edit": "Recensere eventum",
+    "delete": "Delere eventum",
+    "deleteFailed": "Eventus deleri non potuit",
+    "deleteTitle": "Delere eventum?",
+    "deleteMessage": "\"{title}\" delebitur. Hoc infectum fieri non potest.",
+    "deleteAttendeesMessage": "Certusne es te hunc eventum delere velle? Haec actio infecta fieri non potest.",
+    "deleteAndNotify": "Delere et notificare",
+    "deleteQuietly": "Delere sine notificatione",
+    "addDescription": "Adde descriptionem...",
+    "details": "Singula",
+    "type": "Genus",
+    "calendar": "Calendarium",
+    "when": "Quando",
+    "repeats": "Repetere",
+    "priority": "Prioritas",
+    "status": "Status",
+    "location": "Locus",
+    "meeting": "Conventus",
+    "attendees": "Participes",
+    "created": "Creatum",
+    "setPriority": "Prioritatem ponere",
+    "setLocation": "Ponere locum",
+    "addAttendees": "Addere participes",
+    "task": "Munus",
+    "autoScheduled": "Sponte constitutum",
+    "autoScheduledHint": "A WeldSuite ex munere vel actione nexa positum.",
+    "readOnly": "Spectare tantum",
+    "readOnlyHint": "Hoc calendarium tibi ad spectandum communicatur."
+  },
+  "eventForm": {
+    "newTitle": "Novus eventus",
+    "editTitle": "Eventum recensere",
+    "titleLabel": "Titulus",
+    "titlePlaceholder": "Titulus eventus",
+    "titleRequired": "Titulus requiritur",
+    "descriptionLabel": "Descriptio",
+    "descriptionPlaceholder": "Addere descriptionem",
+    "calendarLabel": "Calendarium",
+    "typeLabel": "Genus",
+    "allDayLabel": "Eventus totius diei",
+    "startsLabel": "Incipere",
+    "endsLabel": "Finis",
+    "locationLabel": "Locus",
+    "locationPlaceholder": "Locum addere",
+    "virtualLabel": "Conventus virtualis",
+    "meetingUrlLabel": "URL conventus",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Inscribe URL validum, ab http:// vel https:// incipiens",
+    "statusLabel": "Status",
+    "priorityLabel": "Prioritas",
+    "repeatLabel": "Repetere",
+    "attendeesLabel": "Hospites",
+    "addGuests": "Addere hospites",
+    "attendeeEmailPlaceholder": "Inscriptio epistulae electronicae",
+    "addAttendee": "Addere hospitem",
+    "removeAttendee": "Removere {name}",
+    "attendeeInvalid": "Inscribe inscriptionem epistulae electronicae validam",
+    "attendeeDuplicate": "Ille hospes iam in indice est",
+    "attendeeLimit": "Eventus non plus quam 100 hospites habere potest",
+    "notifyLabel": "Mittere epistulam renovationis omnibus participibus",
+    "submitCreate": "Crea",
+    "submitSave": "Renova",
+    "noWritableCalendar": "Calendario quod recensere potes opus est antequam eventus addis.",
+    "endBeforeStart": "Finis post initium esse debet",
+    "pickDate": "Elige diem",
+    "pickTime": "Tempus elige",
+    "createFailed": "Eventus creari non potuit",
+    "updateFailed": "Eventus servari non potuit"
+  },
+  "repeat": {
+    "none": "Non repetitur",
+    "daily": "Cotidie",
+    "weekdays": "Omnibus diebus laboris",
+    "weekly": "Singulis hebdomadibus",
+    "monthly": "Omni mense",
+    "yearly": "Quotannis",
+    "everyDays": {
+      "one": "Omnibus {count} diebus",
+      "other": "Omnibus {count} diebus"
+    },
+    "everyWeeks": {
+      "one": "Omnibus {count} hebdomadibus",
+      "other": "Omnibus {count} hebdomadibus"
+    },
+    "everyMonths": {
+      "one": "Omnibus {count} mensibus",
+      "other": "Omnibus {count} mensibus"
+    },
+    "everyYears": {
+      "one": "Omnibus {count} annis",
+      "other": "Omnibus {count} annis"
+    },
+    "onDays": "{rule} diebus {days}",
+    "until": "{rule}, usque ad {date}",
+    "times": {
+      "one": "{count} vice",
+      "other": "{count} vicibus"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Repetitur secundum programma proprium",
+    "keepCustom": "Servare programma currens"
+  },
+  "settings": {
+    "title": "Plura",
+    "privacy": "Secretum",
+    "privacyPolicy": "Norma privatitatis",
+    "terms": "Condiciones servitii",
+    "contactSupport": "Contacta auxilium"
+  }
+}

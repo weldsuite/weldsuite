@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "Anulați",
+    "tryAgain": "Încercați din nou",
+    "continue": "Continuați",
+    "signOut": "Deconectați-vă",
+    "loading": "Se încarcă…",
+    "save": "Salvați",
+    "delete": "Ștergeți",
+    "edit": "Editați",
+    "done": "Terminat",
+    "close": "Închideți",
+    "add": "Adăugați",
+    "search": "Căutare",
+    "today": "Astăzi",
+    "yesterday": "Ieri",
+    "tomorrow": "Mâine",
+    "none": "Fără"
+  },
+  "signIn": {
+    "button": "Conectați-vă",
+    "createAccount": "Creați un cont",
+    "server": "Server: {server}",
+    "failed": "Conectarea nu a funcționat. Încercați din nou.",
+    "unreachable": "Serverul de conectare nu poate fi contactat. Verificați conexiunea și încercați din nou."
+  },
+  "server": {
+    "unreachable": "{server} nu poate fi contactat. Verificați conexiunea și încercați din nou.",
+    "notWeldsuite": "{server} nu este un server WeldSuite.",
+    "noMobileSignIn": "{server} nu permite încă aplicațiile mobile. Contactați administratorul acestuia.",
+    "appUnavailable": "{app} nu este disponibilă pe {server}."
+  },
+  "workspace": {
+    "choose": "Alegeți un spațiu de lucru",
+    "loading": "Se încarcă spațiile dumneavoastră de lucru…",
+    "noneTitle": "Niciun spațiu de lucru încă",
+    "noneDescription": "Contul dumneavoastră nu face parte dintr-un spațiu de lucru WeldSuite. Creați unul pe web sau solicitați o invitație, apoi verificați din nou.",
+    "checkAgain": "Verificați din nou"
+  },
+  "lock": {
+    "title": "{app} este blocată",
+    "unlock": "Deblocați",
+    "noScreenLockTitle": "Configurați blocarea ecranului",
+    "noScreenLockDescription": "{app} vă păstrează datele în spatele blocării ecranului telefonului. Setați un cod, un PIN sau un model în Setări, apoi reveniți.",
+    "openSettings": "Deschideți Setările"
+  },
+  "update": {
+    "title": "Actualizați {app}",
+    "description": "Această versiune a {app} nu mai funcționează cu serverul dumneavoastră. Actualizați-o pentru a continua.",
+    "button": "Deschideți magazinul"
+  },
+  "errors": {
+    "generic": "Ceva nu a funcționat. Încercați din nou.",
+    "offline": "Sunteți offline. Conectați-vă la internet și încercați din nou.",
+    "forbidden": "Nu aveți acces la aceasta. Contactați un administrator al spațiului de lucru.",
+    "notFound": "Aceasta nu mai există.",
+    "loadFailed": "Nu s-a putut încărca."
+  },
+  "settings": {
+    "title": "Setări",
+    "account": "Cont",
+    "workspace": "Spațiu de lucru",
+    "switchWorkspace": "Schimbați spațiul de lucru",
+    "server": "Server",
+    "security": "Securitate",
+    "lock": "Blocați cu {method}",
+    "lockDescription": "{app} solicită {method} la deschidere și din nou după un minut în fundal.",
+    "passcode": "Cod de acces",
+    "appearance": "Aspect",
+    "system": "Sistem",
+    "light": "Luminos",
+    "dark": "Întunecat",
+    "language": "Limbă",
+    "notifications": "Notificări",
+    "notificationsOn": "Activat",
+    "notificationsOff": "Notificările sunt dezactivate pentru {app}. Activați-le în setările telefonului.",
+    "openSettings": "Deschideți setările",
+    "signOut": "Deconectați-vă",
+    "signOutTitle": "Vă deconectați din {app}?",
+    "signOutMessage": "Va trebui să vă conectați din nou pentru a folosi {app} pe acest telefon.",
+    "version": "Versiunea {version}",
+    "deleteAccount": "Ștergeți contul",
+    "deleteAccountTitle": "Ștergeți contul dvs.?",
+    "deleteAccountMessage": "Contul, profilul și accesul dumneavoastră la toate spațiile de lucru sunt eliminate definitiv. Finalizați pe pagina contului dumneavoastră.",
+    "deleteAccountContinue": "Mergeți la contul meu",
+    "deleteAccountUnavailable": "Serverul dumneavoastră nu oferă aceasta în aplicație. Solicitați administratorului să vă șteargă contul."
+  }
+}

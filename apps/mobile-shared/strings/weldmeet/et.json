@@ -1,0 +1,212 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Videokohtumised liikvel olles"
+  },
+  "tabs": {
+    "upcoming": "Eesseisvad",
+    "history": "Ajalugu",
+    "people": "Inimesed",
+    "settings": "Seaded"
+  },
+  "upcoming": {
+    "title": "Eesseisvad",
+    "liveNow": "Otse nüüd",
+    "today": "Täna",
+    "tomorrow": "Homme",
+    "later": "Hiljem",
+    "noDate": "Ajastamata",
+    "empty": "Eelseisvaid kohtumisi pole",
+    "emptyDescription": "Alusta kohtumist kohe või ajasta see hilisemaks.",
+    "newMeeting": "Uus kohtumine",
+    "joinWithCode": "Liitu koodiga"
+  },
+  "history": {
+    "title": "Ajalugu",
+    "searchPlaceholder": "Otsi kohtumisi",
+    "searchClear": "Tühjenda otsing",
+    "empty": "Varasemaid kohtumisi pole",
+    "emptyDescription": "Lõppenud kohtumised ilmuvad siia.",
+    "noResults": "Sinu otsingule ei vasta ükski kohtumine",
+    "participants": {
+      "one": "{count} inimene",
+      "other": "{count} inimest"
+    }
+  },
+  "people": {
+    "title": "Inimesed",
+    "searchPlaceholder": "Otsi inimesi",
+    "empty": "Kontakte veel pole",
+    "emptyDescription": "Siia ilmuvad sinu tööruumi kontaktid.",
+    "noResults": "Sinu otsingule ei vasta keegi",
+    "meetings": "Kohtumised",
+    "noMeetings": "Selle isikuga kohtumisi veel pole",
+    "email": "E-post",
+    "phone": "Telefon",
+    "meetNow": "Kohtu kohe",
+    "meetNowHint": "Alustab kohtumise ja saadab neile lingi e-postiga.",
+    "meetingWith": "Kohtumine: {name}"
+  },
+  "list": {
+    "loadMoreError": "Rohkem ei saanud laadida.",
+    "untitled": "Nimetu kohtumine"
+  },
+  "status": {
+    "scheduled": "Ajastatud",
+    "inProgress": "Live",
+    "completed": "Lõpetatud",
+    "cancelled": "Tühistatud",
+    "failed": "Ebaõnnestunud"
+  },
+  "meeting": {
+    "title": "Kohtumine",
+    "join": "Liitu kohtumisega",
+    "start": "Alusta kohtumist",
+    "notScheduled": "Ajastamata",
+    "organizer": "Korraldaja",
+    "you": "Sina",
+    "joinCode": "Liitumiskood",
+    "copyCode": "Kopeeri kood",
+    "codeCopied": "Kood kopeeritud",
+    "copyLink": "Kopeeri link",
+    "linkCopied": "Link kopeeritud",
+    "share": "Jaga kutset",
+    "shareText": "Liitu minu WeldMeeti kohtumisega „{title}\": {link}",
+    "attendees": "Inimesed",
+    "noAttendees": "Siiani ainult sina",
+    "invite": "Kutsu inimesi",
+    "inviteHint": "Nad saavad lingiga e-kirja.",
+    "inviteEmail": "E-posti aadress",
+    "inviteSend": "Saada kutse",
+    "invited": "Kutse saadetud",
+    "invalidEmail": "Sisesta kehtiv e-posti aadress",
+    "rename": "Nimeta ümber",
+    "renameTitle": "Nimeta kohtumine ümber",
+    "renamed": "Kohtumine ümber nimetatud",
+    "nameLabel": "Nimi",
+    "waitingRoom": "Ootesaal",
+    "waitingRoomHint": "Lingi kaudu tulnud külalised ootavad, kuni sa nad sisse lased.",
+    "cancel": "Tühista kohtumine",
+    "cancelTitle": "Tühistada see kohtumine?",
+    "cancelMessage": "Kõik kutsutud näevad seda tühistatuna. Seda ei saa tagasi võtta.",
+    "cancelKeep": "Säilita",
+    "cancelled": "Kohtumine tühistatud",
+    "chatHistory": "Vestlus",
+    "noChat": "Keegi ei kirjutanud vestlusesse.",
+    "loadError": "Seda kohtumist ei saanud laadida",
+    "actionFailed": "See ei õnnestunud. Proovi uuesti.",
+    "durationMinutes": "{minutes} min",
+    "durationHours": "{hours} h {minutes} min"
+  },
+  "recording": {
+    "title": "Salvestis",
+    "recording": "Salvestab praegu",
+    "processing": "Salvestist töödeldakse…",
+    "failed": "Salvestamine ebaõnnestus",
+    "play": "Vaata salvestist",
+    "listen": "Kuula"
+  },
+  "transcript": {
+    "title": "Transkriptsioon",
+    "summary": "Kokkuvõte",
+    "processing": "Transkriptsiooni koostatakse…",
+    "failed": "Transkriptsiooni ei saanud koostada",
+    "empty": "Midagi ei räägitud.",
+    "show": "Näita transkriptsiooni",
+    "speaker": "Kõneleja"
+  },
+  "newMeeting": {
+    "title": "Uus kohtumine",
+    "startNow": "Alusta kohtumist kohe",
+    "startNowHint": "Saa jagamiseks kood ja mine otse sisse.",
+    "schedule": "Ajasta hilisemaks",
+    "nameLabel": "Nimi",
+    "description": "Kirjeldus",
+    "date": "Kuupäev",
+    "start": "Algab",
+    "duration": "Kestus",
+    "minutes": "{minutes} minutit",
+    "audioOnly": "Ainult heli",
+    "waitingRoom": "Ootesaal",
+    "create": "Ajakava",
+    "nameRequired": "Anna kohtumisele nimi",
+    "created": "Kohtumine planeeritud",
+    "failed": "Kohtumist ei saanud luua",
+    "joinTitle": "Liitu kohtumisega",
+    "joinHint": "Sisesta kood, nt wm-abc-def-ghi, või kleebi kohtumise link.",
+    "joinPlaceholder": "Kood või link",
+    "join": "Liitu"
+  },
+  "join": {
+    "title": "Liitu kohtumisega",
+    "looking": "Otsin kohtumist…",
+    "invalid": "See pole kohtumise kood ega link",
+    "notFound": "Sellise koodiga kohtumist pole",
+    "otherWorkspace": "See link on teise tööruumi jaoks. Lülitu sellele esmalt seadetes."
+  },
+  "room": {
+    "connecting": "Liitumine…",
+    "reconnecting": "Uuesti ühendamine…",
+    "waitingForHost": "Ootan korraldajat",
+    "waitingForHostHint": "Kohtumine algab, kui korraldaja liitub.",
+    "locked": "See kohtumine on lukustatud",
+    "unjoinable": "Selle serveri kohtumistega ei saa rakendusest liituda.",
+    "failed": "Kohtumisega ei saanud liituda",
+    "ended": "Kohtumine on lõppenud",
+    "leave": "Lahku",
+    "leaveMeeting": "Lahku kohtumiselt",
+    "backToMeeting": "Tagasi kohtumisele",
+    "minimize": "Tagasi rakendusse (kohtumine jätkub)",
+    "endForAll": "Lõpeta kohtumine kõigi jaoks",
+    "endTitle": "Lahkuda kohtumisest?",
+    "endMessage": "Jäta see teistele käima või lõpeta see kõigile.",
+    "mute": "Vaigista",
+    "unmute": "Lõpeta vaigistus",
+    "cameraOff": "Lülita kaamera välja",
+    "cameraOn": "Lülita kaamera sisse",
+    "flipCamera": "Vaheta kaamerat",
+    "audioRoute": "Heli väljund",
+    "speaker": "Kõneleja",
+    "earpiece": "Telefon",
+    "headset": "Kõrvaklapid",
+    "bluetooth": "Bluetooth",
+    "people": "Inimesed",
+    "chat": "Vestlus",
+    "you": "Sina",
+    "host": "Korraldaja",
+    "muted": "Hajutatud",
+    "sharing": "{name} jagab oma ekraani",
+    "alone": "Oled siin ainus",
+    "aloneHint": "Teiste kutsumiseks jaga koodi {code}.",
+    "micDenied": "WeldMeet ei saa mikrofoni kasutada. Lülita see seadetes sisse, et sind kuuldaks.",
+    "cameraDenied": "WeldMeet ei saa kaamerat kasutada. Lülita see seadetes sisse.",
+    "waiting": {
+      "one": "{count} ootab liitumist",
+      "other": "{count} ootab liitumist"
+    }
+  },
+  "chat": {
+    "title": "Vestlus",
+    "empty": "Sõnumeid pole veel",
+    "placeholder": "Saada sõnum kõigile",
+    "send": "Saada",
+    "failed": "Sõnumit ei saanud saata"
+  },
+  "waitlist": {
+    "title": "Ootesaal",
+    "admit": "Luba sisse",
+    "deny": "Keeldu",
+    "empty": "Keegi ei oota"
+  },
+  "settings": {
+    "title": "Seaded"
+  },
+  "notifications": {
+    "channel": "Kohtumised"
+  },
+  "service": {
+    "channel": "Kohtumine käib",
+    "title": "Kohtumisel",
+    "text": "Puuduta, et naasta: {title}"
+  }
+}

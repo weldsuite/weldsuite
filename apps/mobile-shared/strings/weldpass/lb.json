@@ -1,0 +1,426 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "Englesch",
+    "nl": "Nederlands",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Français",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Español",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Lueden…",
+    "tryAgain": "Nach eng Kéier probéieren",
+    "cancel": "Ofbriechen",
+    "save": "Späicheren",
+    "saving": "Gëtt gespäichert…",
+    "delete": "Läschen",
+    "edit": "Änneren",
+    "close": "Zoumaachen",
+    "copy": "Kopéieren",
+    "done": "Fäerdeg",
+    "add": "Derbäisetzen",
+    "back": "Zréck",
+    "on": "Un",
+    "off": "Aus",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Passwierder",
+    "vaults": "Tresoren",
+    "generator": "Generator",
+    "settings": "Astellungen"
+  },
+  "auth": {
+    "subtitle": "D'Passwierder vun Ärem Team, op Ärem Telefon",
+    "signInTitle": "Bei WeldPass aloggen"
+  },
+  "noWorkspace": {
+    "title": "Nach keen Aarbechtsraum",
+    "description": "Äre Konto ass an engem keen WeldSuite-Aarbechtsraum. Erstellt een um Web, oder freet no enger Aladung, a kontrolléiert dann nach eng Kéier.",
+    "create": "Een Aarbechtsraum erstellen",
+    "check": "Nach eng Kéier kontrolléieren",
+    "signOut": "Ofloggen"
+  },
+  "lock": {
+    "title": "WeldPass ass gespaart",
+    "description": "Entspaart, fir Är Tresoren ze gesinn.",
+    "unlock": "Entspären",
+    "prompt": "WeldPass entspären",
+    "revealPrompt": "Dëst Element weisen",
+    "copyPrompt": "Vun WeldPass kopéieren",
+    "editPrompt": "Dëst Element änneren",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "Fangerofdrock",
+    "biometrics": "Biometrie",
+    "noScreenLockTitle": "Eng Bildschirmspär ariichten",
+    "noScreenLockDescription": "WeldPass hält Är Passwierder hannert der Bildschirmspär vun Ärem Telefon. Setzt an den Astellungen e Passcode, e PIN oder e Muster a kommt dann zréck.",
+    "openSettings": "Astellungen opmaachen"
+  },
+  "types": {
+    "login": "Login",
+    "note": "Sécher Notiz",
+    "card": "Kaart",
+    "loginPlural": "Logins",
+    "notePlural": "Notizen",
+    "cardPlural": "Kaarten"
+  },
+  "items": {
+    "title": "Passwierder",
+    "search": "Passwierder sichen",
+    "all": "All",
+    "empty": "Nach keng Passwierder",
+    "emptyDescription": "Setzt e Login, eng sécher Notiz oder eng Kaart derbäi. Et gëtt an Ärem perséinlechen Tresor gespäichert, ausser Dir wielt en gedeelten.",
+    "noMatches": "Näischt passt",
+    "noMatchesDescription": "Probéiert eng aner Sich oder en anere Filter.",
+    "offlineBanner": "Offline · d'Kopie vun {time} gëtt ugewisen",
+    "add": "Artikel derbäisetzen",
+    "count": {
+      "one": "{count} Element",
+      "other": "{count} Elementer"
+    },
+    "hasTotp": "Huet en 2FA-Code"
+  },
+  "vaults": {
+    "title": "Tresoren",
+    "personal": "Perséinlech",
+    "personalDescription": "Nëmmen Dir kënnt dësen Tresor gesinn.",
+    "shared": "Gedeelt",
+    "empty": "Nach keng Tresore",
+    "emptyDescription": "Äre perséinlechen Tresor erschéngt hei, soubal WeldPass en ageriicht huet.",
+    "roles": {
+      "viewer": "Betrachter",
+      "editor": "Editeur",
+      "manager": "Manager",
+      "none": "Kee Member"
+    },
+    "members": {
+      "one": "{count} Member",
+      "other": "{count} Memberen"
+    },
+    "noItems": "Dësen Tresor ass eidel",
+    "noItemsDescription": "Elementer, déi hei derbäigesat ginn, ginn mat jidderengem am Tresor gedeelt.",
+    "noItemsPersonalDescription": "Elementer, déi hei derbäigesat ginn, sinn nëmme fir Iech sichtbar.",
+    "readOnly": "Dir kënnt dësen Tresor kucken, awer net änneren.",
+    "notMember": "Als Admin vum Aarbechtsraum kënnt Dir verwalten, wien Zougang zu dësem Tresor huet, awer Dir kënnt d'Passwierder dran net gesinn. Setzt Iech selwer als Member derbäi, fir se opzemaachen.",
+    "notMemberTitle": "Dir sidd kee Member vun dësem Tresor"
+  },
+  "item": {
+    "username": "Benotzernumm",
+    "password": "Passwuert",
+    "website": "Websäit",
+    "openWebsite": "Websäit opmaachen",
+    "totp": "2FA-Code",
+    "totpExpires": {
+      "one": "{count}s iwwreg",
+      "other": "{count}s iwwreg"
+    },
+    "totpOffline": "Brauch eng Verbindung",
+    "notes": "Notizen",
+    "content": "Notiz",
+    "cardholder": "Kaartebesëtzer",
+    "number": "Kaartenummer",
+    "expiry": "Oflaf",
+    "cvc": "Sécherheetscode",
+    "apps": "Android-Apps",
+    "vault": "Tresor",
+    "show": "Weisen",
+    "hide": "Verstoppen",
+    "hidden": "Verstoppt",
+    "copied": "{field} kopéiert",
+    "copiedSecret": "{field} kopéiert. Et gëtt no 30 Sekonne aus der Zwëschenoflag geläscht.",
+    "deleteTitle": "“{title}” läschen?",
+    "deleteMessage": "Dëst läscht d'Element fir jiddereen, deen et an dësem Tresor gesäit. Dëst kann net réckgängeg gemaach ginn.",
+    "deletePersonalMessage": "Dëst entfernt d’Element aus Ärem perséinlechen Tresor. Dat kann net réckgängeg gemaach ginn.",
+    "deleted": "Element geläscht",
+    "notFound": "Dëst Element gëtt et net méi",
+    "totpExpired": "Code ofgelaf.",
+    "totpFailed": "Et konnt kee Code generéiert ginn.",
+    "showCode": "Code weisen",
+    "copyCode": "Code kopéieren",
+    "copyUsername": "Benotzernumm kopéieren",
+    "copyPassword": "Passwuert kopéieren",
+    "copyNumber": "Kaartennummer kopéieren",
+    "copyCvc": "Sécherheetscode kopéieren",
+    "updatedMeta": "Aktualiséiert {time} · v{version}",
+    "auditNote": "D'Opdecken oder Kopéiere vun engem Geheimnis gëtt an der Aktivitéit vum Tresor opgeholl."
+  },
+  "form": {
+    "editTitle": "“{title}” änneren",
+    "type": "Typ",
+    "vault": "Tresor",
+    "title": "Titel",
+    "titleRequired": "Gitt en Titel an.",
+    "url": "Websäit",
+    "urlPlaceholder": "https://example.com",
+    "username": "Benotzernumm",
+    "password": "Passwuert",
+    "generate": "Generéieren",
+    "totp": "2FA-Code",
+    "totpHelp": "Pecht de Setup-Schlëssel (base32) oder den otpauth://-Link vun der Websäit an.",
+    "notes": "Notizen",
+    "content": "Notiz",
+    "cardholder": "Kaartebesëtzer",
+    "number": "Kaartenummer",
+    "expiry": "Oflaf",
+    "cvc": "Sécherheetscode",
+    "apps": "Android-Apps",
+    "appsHelp": "Package-Nimm, ee pro Zeil (z. B. com.example.app). Är Android-Telefon proposéiert dëse Login an dësen Apps.",
+    "appsInvalid": "Kee gülteege Android-Package-Numm: {apps}",
+    "noWritableVault": "Dir kënnt keng Elementer an en Tresor derbäisetzen.",
+    "saved": "Element gespäichert",
+    "created": "Element derbäigesat",
+    "fromAutofill": "De Login späicheren, deen Dir elo benotzt hutt",
+    "addTitle": "Artikel derbäisetzen",
+    "addDescription": "Wielt, wat Dir späichere wëllt a wou.",
+    "editDescription": "Beim Späichere gëtt d'Element ersat an déi fréier Versioun bleift am Verlaf.",
+    "typeLocked": "Den Typ kann net geännert ginn, nodeems d’Element erstallt gouf.",
+    "sharedVaultHint": "Jiddereen an dësem Tresor kann dëst Element gesinn.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "MM/YY"
+  },
+  "customFields": {
+    "title": "Eegefelder",
+    "add": "Feld derbäisetzen",
+    "label": "Beschreiftung",
+    "labelPlaceholder": "Feldnumm",
+    "labelRequired": "Gitt eng Beschreiftung an.",
+    "value": "Wäert",
+    "kind": "Zort",
+    "remove": "Feld ewechhuelen",
+    "moveUp": "No uewen réckelen",
+    "moveDown": "No ënnen réckelen",
+    "dateInvalid": "YYYY-MM-DD benotzen.",
+    "datePlaceholder": "JJJJ-MM-DD",
+    "limit": "Ee Element kann bis zu 50 individuell Felder enthalen.",
+    "copy": "{field} kopéieren",
+    "openLink": "Link opmaachen",
+    "sendEmail": "E-Mail schécken",
+    "call": "Uruff",
+    "revealHint": "Deckt d'Element op, fir seng eegen Felder ze gesinn.",
+    "kinds": {
+      "text": "Text",
+      "multiline": "Text mat méi Zeilen",
+      "hidden": "Verstoppt",
+      "url": "Link",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "date": "Datum"
+    }
+  },
+  "templates": {
+    "startFrom": "Virlag",
+    "blank": "Kee Virlag",
+    "builtIn": "Agebaut",
+    "workspace": "Ären Aarbechtsraum",
+    "switchHint": "Beim Wiesselen bleiwen déi Felder, déi Dir ausgefëllt hutt."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Server",
+      "fields": {
+        "hostname": "Hostnumm",
+        "port": "Port",
+        "admin_url": "Admin-URL"
+      }
+    },
+    "database": {
+      "name": "Datebank",
+      "fields": {
+        "host": "Gaascht",
+        "port": "Port",
+        "database": "Datebank",
+        "connection_string": "Verbindungsstring"
+      }
+    },
+    "api_key": {
+      "name": "API-Schlëssel",
+      "fields": {
+        "key_id": "Schlëssel-ID",
+        "secret": "Geheimnis",
+        "endpoint": "Endpunkt",
+        "expires": "Leeft of"
+      }
+    },
+    "ssh_key": {
+      "name": "SSH-Schlëssel",
+      "fields": {
+        "public_key": "Ëffentleche Schlëssel",
+        "private_key": "Private Schlëssel",
+        "passphrase": "Passphrase",
+        "fingerprint": "Fingerprint"
+      }
+    },
+    "wifi": {
+      "name": "WLAN-Netz",
+      "fields": {
+        "network_name": "Numm vum Netz",
+        "password": "Passwuert",
+        "security": "Sécherheet"
+      }
+    },
+    "software_licence": {
+      "name": "Softwarelizenz",
+      "fields": {
+        "licence_key": "Lizenzschlëssel",
+        "licensed_to": "Lizenséiert fir",
+        "email": "E-Mail",
+        "purchased": "Kaaft",
+        "expires": "Leeft of"
+      }
+    },
+    "bank_account": {
+      "name": "Bankkonto",
+      "fields": {
+        "account_holder": "Kontoinhaber",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Bank"
+      }
+    },
+    "identity_document": {
+      "name": "Ausweisdokument",
+      "fields": {
+        "document_number": "Dokumentnummer",
+        "full_name": "Vollen Numm",
+        "date_of_birth": "Gebuertsdatum",
+        "issued": "Ausgestallt",
+        "expires": "Leeft of",
+        "country": "Land"
+      }
+    },
+    "card_pin": {
+      "name": "Kaart mat PIN",
+      "fields": {
+        "pin": "PIN",
+        "billing_address": "Rechnungsadress"
+      }
+    }
+  },
+  "generator": {
+    "title": "Generator",
+    "length": "Längt: {count}",
+    "uppercase": "Grouss Buschtawen",
+    "digits": "Zifferen",
+    "symbols": "Symboler",
+    "regenerate": "Nach een generéieren",
+    "copy": "Passwuert kopéieren",
+    "use": "Dëst Passwuert benotzen",
+    "hint": "Zeechen, déi sech ähnlech gesinn (l, 1, I, O, 0), ginn ewechgelooss, sou dass et virgelies oder vum Écran ofgetippt ka ginn."
+  },
+  "strength": {
+    "weak": "Schwaach",
+    "fair": "Mëttelméisseg",
+    "strong": "Staark"
+  },
+  "health": {
+    "title": "Passwuertgesondheet",
+    "weak": "Schwaach",
+    "reused": "Widderbenotzt",
+    "old": "Al",
+    "fixHint": "Déi schwaachst als éischt. Maacht e Login op, fir säi Passwuert z'änneren.",
+    "reusedOn": {
+      "one": "{count} Mol bei Logins widderbenotzt",
+      "other": "{count} Mol bei Logins widderbenotzt"
+    },
+    "attentionTitle": "Brauch Opmierksamkeet",
+    "allHealthy": "All Passwierder gesinn gesond aus.",
+    "emptyDescription": "Setzt Logins mat engem Passwuert derbäi, a si ginn hei kontrolléiert."
+  },
+  "settings": {
+    "title": "Astellungen",
+    "offline": "Offline-Kopie",
+    "offlineFooter": "Eng verschlësselt Kopie vun den Tresoren, déi Dir opmaache kënnt, sou dass WeldPass ouni Verbindung funktionéiert. Ännerunge brauchen eng Verbindung.",
+    "offlineReady": "Op dësem Telefon · synchroniséiert {time}",
+    "offlineSyncing": "Op dësem Telefon · synchroniséiert…",
+    "offlineLocked": "Gëtt opgemaach, wann Dir WeldPass entspaart",
+    "offlineUnavailable": "Brauch Face ID, Touch ID oder e Fangerofdrock, deen op dësem Telefon ageriicht ass.",
+    "offlineDisabled": "Är Aarbechtsraum huet d’Offline-Kopië ausgeschalt.",
+    "offlineRevoked": "D’Kopie vun dësem Telefon gouf ewechgeholl. Schalt se nei un, fir hei eng Kopie ze behalen.",
+    "offlineOff": "Dëse Server hält keng Offline-Kopië.",
+    "offlineNoConnection": "Dir sidd offline · d’Kopie vun {time}",
+    "syncNow": "Elo synchroniséieren",
+    "turnOnAgain": "Nei uschalten",
+    "devices": "Telefonen mat enger Kopie",
+    "thisPhone": "Dësen Telefon",
+    "removeDevice": "Ewechhuelen",
+    "removeDeviceTitle": "“{name}” ewechhuelen?",
+    "removeDeviceMessage": "Seng Offline-Kopie gëtt geläscht, wann et sech d'nächst Kéier verbënnt.",
+    "removed": "Ewechgeholl",
+    "lastSync": "Synchroniséiert {time}",
+    "neverSynced": "Nach ni synchroniséiert",
+    "autofill": "Automatescht Ausfëllen",
+    "autofillOn": "WeldPass fëllt Passwierder an Apps a Websäite aus.",
+    "autofillOff": "Schalt WeldPass an den Astellunge fir automatescht Ausfëllen um Telefon un, fir Passwierder an Apps a Websäite auszefëllen.",
+    "autofillNeedsCopy": "Automatescht Ausfëllen liest d’Offline-Kopie, dofir brauch et eng op dësem Telefon.",
+    "autofillTurnOn": "Uschalten",
+    "security": "Sécherheet",
+    "lock": "Mat {method} spären",
+    "lockAlwaysOn": "Ëmmer un. WeldPass freet no enger Minutt am Hannergrond nach eng Kéier, an éier et e Passwuert weist oder kopéiert.",
+    "health": "Passwuertgesondheet",
+    "workspace": "Aarbechtsraum",
+    "switchWorkspace": "Aarbechtsraum wiesselen",
+    "server": "Server",
+    "appearance": "Ausgesinn",
+    "system": "System",
+    "light": "Hell",
+    "dark": "Donkel",
+    "language": "Sprooch",
+    "account": "Konto",
+    "signOut": "Ofloggen",
+    "signOutTitle": "Vun WeldPass ofloggen?",
+    "signOutMessage": "Dir musst Iech nei aloggen, fir Är Tresoren op dësem Telefon ze gesinn.",
+    "version": "Versioun {version}"
+  },
+  "errors": {
+    "generic": "Et ass eppes schifgaangen. Probéiert et nach eng Kéier.",
+    "offline": "Dir sidd offline. Verbënnt Iech mam Internet a probéiert et nach eng Kéier.",
+    "forbidden": "Dir hutt net d’Recht, dëst ze maachen. Frot de Manager vum Tresor.",
+    "viewerOnly": "Dir kënnt dësen Tresor kucken, awer net änneren.",
+    "notFound": "Dëst Element oder dësen Tresor gëtt et net méi.",
+    "crypto": "WeldPass ka momentan keng Tresoren op dësem Server opmaachen. Frot Ären Administrateur, de WeldPass-Schlëssel ze kontrolléieren.",
+    "loadFailed": "Är Tresoren konnten net geluede ginn."
+  },
+  "autofill": {
+    "fillWith": "Mat WeldPass ausfëllen",
+    "unlockReason": "WeldPass entspären, fir auszefëllen",
+    "choose": "Een Login wielen",
+    "empty": "Keng Logins a WeldPass.",
+    "noCopy": "Maacht WeldPass op an entspaart et eemol, dann kann et hei ausfëllen."
+  }
+}

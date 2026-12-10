@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "Otkaži",
+    "tryAgain": "Pokušaj ponovo",
+    "continue": "Nastavi",
+    "signOut": "Odjava",
+    "loading": "Učitavanje…",
+    "save": "Sačuvaj",
+    "delete": "Izbriši",
+    "edit": "Uredi",
+    "done": "Gotovo",
+    "close": "Zatvori",
+    "add": "Dodaj",
+    "search": "Pretraga",
+    "today": "Danas",
+    "yesterday": "Jučer",
+    "tomorrow": "Sutra",
+    "none": "Nema"
+  },
+  "signIn": {
+    "button": "Prijava",
+    "createAccount": "Kreiraj nalog",
+    "server": "Server: {server}",
+    "failed": "Prijava nije uspjela. Pokušajte ponovo.",
+    "unreachable": "Server za prijavu nije dostupan. Provjerite vezu i pokušajte ponovo."
+  },
+  "server": {
+    "unreachable": "{server} nije dostupan. Provjerite vezu i pokušajte ponovo.",
+    "notWeldsuite": "{server} nije WeldSuite server.",
+    "noMobileSignIn": "{server} još ne dozvoljava mobilne aplikacije. Pitajte njegovog administratora.",
+    "appUnavailable": "{app} nije dostupna na serveru {server}."
+  },
+  "workspace": {
+    "choose": "Odaberite radni prostor",
+    "loading": "Učitavanje vaših radnih prostora…",
+    "noneTitle": "Još nema radnog prostora",
+    "noneDescription": "Vaš račun nije u WeldSuite radnom prostoru. Kreirajte ga na webu ili zatražite pozivnicu, pa ponovo provjerite.",
+    "checkAgain": "Provjeri ponovo"
+  },
+  "lock": {
+    "title": "{app} je zaključana",
+    "unlock": "Otključaj",
+    "noScreenLockTitle": "Postavite zaključavanje ekrana",
+    "noScreenLockDescription": "{app} čuva vaše podatke iza zaključavanja ekrana telefona. Postavite šifru, PIN ili uzorak u Postavkama, pa se vratite.",
+    "openSettings": "Otvori postavke"
+  },
+  "update": {
+    "title": "Ažurirajte {app}",
+    "description": "Ova verzija aplikacije {app} više ne radi s vašim serverom. Ažurirajte je da nastavite.",
+    "button": "Otvori prodavnicu"
+  },
+  "errors": {
+    "generic": "Nešto je pošlo po zlu. Pokušajte ponovo.",
+    "offline": "Niste na mreži. Povežite se na internet i pokušajte ponovo.",
+    "forbidden": "Nemate pristup ovome. Pitajte administratora radnog prostora.",
+    "notFound": "Ovo više ne postoji.",
+    "loadFailed": "Ovo nije bilo moguće učitati."
+  },
+  "settings": {
+    "title": "Postavke",
+    "account": "Račun",
+    "workspace": "Radni prostor",
+    "switchWorkspace": "Promijeni radni prostor",
+    "server": "Server",
+    "security": "Sigurnost",
+    "lock": "Zaključaj pomoću: {method}",
+    "lockDescription": "{app} traži {method} pri otvaranju i ponovo nakon minute u pozadini.",
+    "passcode": "Šifra",
+    "appearance": "Izgled",
+    "system": "Sistemski",
+    "light": "Svijetla",
+    "dark": "Tamna",
+    "language": "Jezik",
+    "notifications": "Obavještenja",
+    "notificationsOn": "Uključeno",
+    "notificationsOff": "Obavještenja su isključena za {app}. Uključite ih u postavkama telefona.",
+    "openSettings": "Otvori postavke",
+    "signOut": "Odjava",
+    "signOutTitle": "Odjaviti se iz aplikacije {app}?",
+    "signOutMessage": "Morat ćete se ponovo prijaviti da biste koristili {app} na ovom telefonu.",
+    "version": "Verzija {version}",
+    "deleteAccount": "Izbriši račun",
+    "deleteAccountTitle": "Izbrisati vaš račun?",
+    "deleteAccountMessage": "Vaš račun, profil i pristup svakom radnom prostoru trajno se uklanjaju. Ovo završavate na stranici svog računa.",
+    "deleteAccountContinue": "Idi na moj račun",
+    "deleteAccountUnavailable": "Vaš server ovo ne nudi u aplikaciji. Zamolite njegovog administratora da izbriše vaš račun."
+  }
+}

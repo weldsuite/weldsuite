@@ -1,0 +1,217 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "Váš kalendár, kdekoľvek ste"
+  },
+  "common": {
+    "create": "Vytvoriť",
+    "notSet": "Nenastavené",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Stretnutie",
+    "call": "Zavolať",
+    "appointment": "Stretnutie s klientom",
+    "event": "Udalosť",
+    "reminder": "Úloha",
+    "other": "Iné"
+  },
+  "status": {
+    "confirmed": "Potvrdené",
+    "tentative": "Predbežné",
+    "cancelled": "Zrušené"
+  },
+  "priority": {
+    "low": "Nízka",
+    "normal": "Normálna",
+    "high": "Vysoká",
+    "urgent": "Naliehavé"
+  },
+  "response": {
+    "accepted": "Idem",
+    "declined": "Neidem",
+    "tentative": "Možno",
+    "pending": "Nezodpovedané"
+  },
+  "tabs": {
+    "agenda": "Plán",
+    "month": "Mesiac",
+    "calendars": "Kalendáre",
+    "more": "Viac"
+  },
+  "agenda": {
+    "title": "Plán",
+    "newEvent": "Nová udalosť",
+    "emptyTitle": "Žiadne nadchádzajúce udalosti",
+    "emptyDescription": "V tomto období nie sú naplánované žiadne udalosti.",
+    "allDay": "Celý deň",
+    "eventCount": {
+      "one": "{count} udalosť",
+      "few": "{count} udalosti",
+      "other": "{count} udalostí",
+      "many": "{count} udalostí"
+    }
+  },
+  "schedule": {
+    "earlier": "Staršie",
+    "yesterday": "Včera",
+    "today": "Dnes",
+    "tomorrow": "Zajtra",
+    "thisWeek": "Tento týždeň",
+    "nextWeek": "Budúci týždeň",
+    "later": "Neskôr"
+  },
+  "month": {
+    "previousMonth": "Predchádzajúci mesiac",
+    "nextMonth": "Budúci mesiac",
+    "noEventsTitle": "V tento deň nič nie je",
+    "noEventsDescription": "Klepnutím na plus pridáte udalosť."
+  },
+  "calendars": {
+    "title": "Kalendáre",
+    "mine": "Moje kalendáre",
+    "shared": "Zdieľané so mnou",
+    "newCalendar": "Vytvoriť kalendár",
+    "nameLabel": "Názov",
+    "namePlaceholder": "napr. Práca, Osobné",
+    "colorLabel": "Farba",
+    "colorNames": {
+      "blue": "Modrá",
+      "red": "Červená",
+      "green": "Zelená",
+      "amber": "Jantárová",
+      "violet": "Fialová",
+      "pink": "Ružová",
+      "cyan": "Azúrová",
+      "orange": "Oranžová",
+      "teal": "Modrozelená",
+      "indigo": "Indigová"
+    },
+    "createFailed": "Kalendár sa nepodarilo vytvoriť",
+    "emptyTitle": "Zatiaľ žiadne kalendáre",
+    "emptyDescription": "Vytvorte si jeden a začnite plánovať.",
+    "ensureFailed": "Predvolený kalendár sa nepodarilo nastaviť"
+  },
+  "event": {
+    "detailTitle": "Udalosť",
+    "notFound": "Táto udalosť už neexistuje.",
+    "edit": "Upraviť udalosť",
+    "delete": "Odstrániť udalosť",
+    "deleteFailed": "Udalosť sa nepodarilo odstrániť",
+    "deleteTitle": "Odstrániť udalosť?",
+    "deleteMessage": "Udalosť „{title}“ bude odstránená. Túto akciu nemožno vrátiť späť.",
+    "deleteAttendeesMessage": "Naozaj chcete túto udalosť odstrániť? Túto akciu nemožno vrátiť späť.",
+    "deleteAndNotify": "Odstrániť a upozorniť",
+    "deleteQuietly": "Odstrániť bez upozornenia",
+    "addDescription": "Pridať popis...",
+    "details": "Podrobnosti",
+    "type": "Typ",
+    "calendar": "Kalendár",
+    "when": "Kedy",
+    "repeats": "Opakovať",
+    "priority": "Priorita",
+    "status": "Stav",
+    "location": "Miesto",
+    "meeting": "Stretnutie",
+    "attendees": "Účastníci",
+    "created": "Vytvorené",
+    "setPriority": "Nastaviť prioritu",
+    "setLocation": "Nastaviť miesto",
+    "addAttendees": "Pridať účastníkov",
+    "task": "Úloha",
+    "autoScheduled": "Automaticky naplánované",
+    "autoScheduledHint": "Umiestnené službou WeldSuite zo súvisiacej úlohy alebo aktivity.",
+    "readOnly": "Iba na zobrazenie",
+    "readOnlyHint": "Tento kalendár s vami je zdieľaný na zobrazenie."
+  },
+  "eventForm": {
+    "newTitle": "Nová udalosť",
+    "editTitle": "Upraviť udalosť",
+    "titleLabel": "Názov",
+    "titlePlaceholder": "Názov udalosti",
+    "titleRequired": "Názov je povinný",
+    "descriptionLabel": "Popis",
+    "descriptionPlaceholder": "Pridať popis",
+    "calendarLabel": "Kalendár",
+    "typeLabel": "Typ",
+    "allDayLabel": "Celodenná udalosť",
+    "startsLabel": "Začať",
+    "endsLabel": "Koniec",
+    "locationLabel": "Miesto",
+    "locationPlaceholder": "Pridať miesto",
+    "virtualLabel": "Virtuálne stretnutie",
+    "meetingUrlLabel": "URL stretnutia",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Zadajte platnú URL začínajúcu http:// alebo https://",
+    "statusLabel": "Stav",
+    "priorityLabel": "Priorita",
+    "repeatLabel": "Opakovať",
+    "attendeesLabel": "Hostia",
+    "addGuests": "Pridať hostí",
+    "attendeeEmailPlaceholder": "E-mailová adresa",
+    "addAttendee": "Pridať hosťa",
+    "removeAttendee": "Odstrániť {name}",
+    "attendeeInvalid": "Zadajte platnú e-mailovú adresu",
+    "attendeeDuplicate": "Tento hosť je už v zozname",
+    "attendeeLimit": "Udalosť môže mať najviac 100 hostí",
+    "notifyLabel": "Poslať e-mail o aktualizácii všetkým účastníkom",
+    "submitCreate": "Vytvoriť",
+    "submitSave": "Aktualizovať",
+    "noWritableCalendar": "Pred pridávaním udalostí potrebujete kalendár, ktorý môžete upravovať.",
+    "endBeforeStart": "Koniec musí byť po začiatku",
+    "pickDate": "Vyberte dátum",
+    "pickTime": "Vyberte čas",
+    "createFailed": "Udalosť sa nepodarilo vytvoriť",
+    "updateFailed": "Udalosť sa nepodarilo uložiť"
+  },
+  "repeat": {
+    "none": "Neopakuje sa",
+    "daily": "Každý deň",
+    "weekdays": "Každý pracovný deň",
+    "weekly": "Každý týždeň",
+    "monthly": "Každý mesiac",
+    "yearly": "Každý rok",
+    "everyDays": {
+      "one": "Každý {count} deň",
+      "few": "Každé {count} dni",
+      "other": "Každých {count} dní",
+      "many": "Každých {count} dní"
+    },
+    "everyWeeks": {
+      "one": "Každý {count} týždeň",
+      "few": "Každé {count} týždne",
+      "other": "Každých {count} týždňov",
+      "many": "Každých {count} týždňov"
+    },
+    "everyMonths": {
+      "one": "Každý {count} mesiac",
+      "few": "Každé {count} mesiace",
+      "other": "Každých {count} mesiacov",
+      "many": "Každých {count} mesiacov"
+    },
+    "everyYears": {
+      "one": "Každý {count} rok",
+      "few": "Každé {count} roky",
+      "other": "Každých {count} rokov",
+      "many": "Každých {count} rokov"
+    },
+    "onDays": "{rule} v dňoch: {days}",
+    "until": "{rule}, do {date}",
+    "times": {
+      "one": "{count} raz",
+      "few": "{count} razy",
+      "other": "{count} ráz",
+      "many": "{count} ráz"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Opakuje sa podľa vlastného plánu",
+    "keepCustom": "Ponechať aktuálny plán"
+  },
+  "settings": {
+    "title": "Viac",
+    "privacy": "Súkromie",
+    "privacyPolicy": "Zásady ochrany osobných údajov",
+    "terms": "Podmienky služby",
+    "contactSupport": "Kontaktovať podporu"
+  }
+}

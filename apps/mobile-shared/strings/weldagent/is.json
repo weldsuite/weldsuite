@@ -1,0 +1,188 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "Gervigreindarfulltrúar fyrir vinnusvæðið þitt"
+  },
+  "tabs": {
+    "home": "Heim",
+    "agents": "Gervigreindarfulltrúar",
+    "newChat": "Nýtt spjall",
+    "activity": "Virkni",
+    "more": "Meira"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Hugsa…",
+    "send": "Senda",
+    "pause": "Setja í bið",
+    "activate": "Virkja",
+    "runNow": "Keyra núna",
+    "running": "Keyri…",
+    "back": "Til baka"
+  },
+  "status": {
+    "draft": "Drög",
+    "setup": "Set upp…",
+    "active": "Virkt",
+    "paused": "Í bið",
+    "queued": "Í biðröð",
+    "running": "Í keyrslu",
+    "completed": "Lokið",
+    "failed": "Mistókst",
+    "cancelled": "Hætt við",
+    "deferred": "Frestað",
+    "success": "Tókst"
+  },
+  "relativeTime": {
+    "never": "Aldrei",
+    "justNow": "Rétt í þessu",
+    "minutesAgo": "Fyrir {count} mín.",
+    "hoursAgo": "Fyrir {count} klst.",
+    "daysAgo": "Fyrir {count} d."
+  },
+  "home": {
+    "title": "Heim",
+    "credits": "Kredit",
+    "creditsSub": {
+      "one": "{count} eftir",
+      "other": "{count} eftir"
+    },
+    "creditsLow": "Að klárast",
+    "creditsEmpty": "Tómt",
+    "newChat": "Nýtt spjall",
+    "newChatSub": "Spjallaðu við einn af fulltrúum vinnusvæðisins",
+    "newAgent": "Nýr fulltrúi",
+    "recentChats": "Nýleg spjöll",
+    "recentRuns": "Nýlegar keyrslur",
+    "emptyChats": "Engin samtöl enn",
+    "emptyChatsSub": "Byrjaðu spjall við einn af fulltrúum vinnusvæðisins.",
+    "emptyRuns": "Engar keyrslur fulltrúa enn",
+    "emptyRunsSub": "Virkjaðu fulltrúa og keyrðu hann, eða bíddu eftir að atburður ræsi hann."
+  },
+  "agents": {
+    "title": "Gervigreindarfulltrúar",
+    "searchPlaceholder": "Leita að fulltrúum",
+    "createButton": "Nýr fulltrúi",
+    "emptyTitle": "Engir fulltrúar enn",
+    "emptySub": "Búðu til fulltrúa vinnusvæðis með leiðbeiningum og heimildum.",
+    "noResultsTitle": "Engir samsvarandi fulltrúar",
+    "untitled": "Fulltrúi án heitis",
+    "readyPreview": "Tilbúinn að spjalla",
+    "lastRun": "Síðasta keyrsla {time}",
+    "runs": {
+      "one": "{count} keyrsla",
+      "other": "{count} keyrslur"
+    }
+  },
+  "agentDetail": {
+    "title": "Gervigreindarfulltrúi",
+    "name": "Nafn",
+    "namePlaceholder": "Söluaðstoð",
+    "description": "Lýsing",
+    "descriptionPlaceholder": "Hvað þessi fulltrúi gerir",
+    "instructions": "Leiðbeiningar",
+    "instructionsPlaceholder": "Þegar nýr tengiliður er búinn til, birtu nýlegt fólk…",
+    "permissions": "Heimildir",
+    "permissionsHint": "Verkfæri opnast þegar samsvarandi heimild er veitt.",
+    "tools": "Opin verkfæri",
+    "noTools": "Engin verkfæri opin enn. Veittu heimildir hér að ofan.",
+    "runs": "Nýlegar keyrslur",
+    "noRuns": "Engar keyrslur enn",
+    "save": "Vista",
+    "saved": "Vistað",
+    "readOnly": "Aðeins eigandi fulltrúans eða stjórnandi vinnusvæðis getur breytt honum.",
+    "delete": "Eyða fulltrúa",
+    "deleteConfirm": "Eyða þessum fulltrúa? Fyrri keyrsluferill er varðveittur.",
+    "runNow": "Keyra núna",
+    "runPromptPlaceholder": "Valfrjáls skilaboð fyrir þessa keyrslu",
+    "runFailed": "Keyrsla mistókst",
+    "runSucceeded": "Keyrslu lokið",
+    "eventSubscriptions": "Áskriftir að atburðum",
+    "chat": "Spjalla við þennan fulltrúa"
+  },
+  "agentNew": {
+    "title": "Nýr fulltrúi",
+    "create": "Búa til"
+  },
+  "chat": {
+    "title": "Spjall",
+    "newTitle": "Nýtt spjall",
+    "pickAgent": "Hver á að svara?",
+    "yourAgents": "Fulltrúarnir þínir",
+    "needsCredits": "Spjall krefst inneignar og vinnusvæðið þitt á enga eftir. Fylltu á til að hefja spjall.",
+    "composerNoCredits": "Inneign á þrotum",
+    "composerPlaceholder": "Spurðu um hvað sem er…",
+    "empty": "Sendu skilaboð til að byrja",
+    "creditsEmpty": "Vinnusvæðið þitt á enga gervigreindarinneign eftir. Fylltu á á vefnum til að halda spjallinu áfram.",
+    "aiUnavailable": "Gervigreind er ekki í boði á þessum netþjóni núna.",
+    "topUp": "Skoða inneign"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Graf",
+      "stats": "Tölur",
+      "table": "Tafla",
+      "records": "Færslur"
+    },
+    "expand": "Stækka",
+    "share": "Deila gögnum",
+    "other": "Annað",
+    "showAllRows": {
+      "one": "Sýna {count} línu",
+      "other": "Sýna allar {count} línur"
+    },
+    "askPrompt": "Segðu mér meira um „{label}“ í „{title}“.",
+    "askPromptValue": "Segðu mér meira um „{label}“ ({value}) í „{title}“.",
+    "csv": {
+      "label": "Merking",
+      "value": "Gildi",
+      "change": "Breyting (%)",
+      "type": "Tegund",
+      "status": "Staða",
+      "details": "Nánar",
+      "id": "Auðkenni"
+    }
+  },
+  "activity": {
+    "title": "Virkni",
+    "emptyTitle": "Ekkert enn",
+    "emptySub": "Keyrslur og svör fulltrúa birtast hér.",
+    "triggerManual": "Handvirkt",
+    "triggerEvent": "Atburður",
+    "triggerChat": "Spjall",
+    "triggerRoutine": "Venja"
+  },
+  "more": {
+    "title": "Meira",
+    "workspace": "Vinnusvæði",
+    "credits": "Kredit",
+    "creditsSub": "Staða og notkun",
+    "settings": "Stillingar",
+    "settingsSub": "Útlit, tilkynningar, útskráning"
+  },
+  "credits": {
+    "title": "Kredit",
+    "balance": "Staða",
+    "remaining": {
+      "one": "{count} eftir",
+      "other": "{count} eftir"
+    },
+    "allocation": "Mánaðarlegur kvóti",
+    "used": "{percent}% notað á þessu tímabili",
+    "exhausted": "Þetta vinnusvæði á enga gervigreindarinneign eftir.",
+    "low": "Inneignin er að klárast.",
+    "topUpWeb": "Fylla á í vefnum",
+    "topUpHint": "Keyptu inneign á vefnum – kaup í forritinu eru ekki í boði enn.",
+    "resets": "Endurstillist eftir",
+    "daysRemaining": {
+      "one": "{count} dagur",
+      "other": "{count} dagar"
+    }
+  },
+  "settings": {
+    "title": "Stillingar"
+  },
+  "notifications": {
+    "channel": "Keyrslur og svör fulltrúa"
+  }
+}

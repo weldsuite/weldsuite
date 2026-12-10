@@ -1,0 +1,211 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "Calendarul dumneavoastră, oriunde v-ați afla"
+  },
+  "common": {
+    "create": "Creați",
+    "notSet": "Nedefinit",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Ședință",
+    "call": "Apelați",
+    "appointment": "Programare",
+    "event": "Eveniment",
+    "reminder": "Sarcină",
+    "other": "Altele"
+  },
+  "status": {
+    "confirmed": "Confirmată",
+    "tentative": "Provizoriu",
+    "cancelled": "Anulat"
+  },
+  "priority": {
+    "low": "Scăzută",
+    "normal": "Normală",
+    "high": "Ridicată",
+    "urgent": "Urgent"
+  },
+  "response": {
+    "accepted": "Particip",
+    "declined": "Nu particip",
+    "tentative": "Poate",
+    "pending": "Fără răspuns"
+  },
+  "tabs": {
+    "agenda": "Programare",
+    "month": "Lună",
+    "calendars": "Calendare",
+    "more": "Mai multe"
+  },
+  "agenda": {
+    "title": "Programare",
+    "newEvent": "Eveniment nou",
+    "emptyTitle": "Niciun eveniment viitor",
+    "emptyDescription": "Niciun eveniment programat în această perioadă.",
+    "allDay": "Toată ziua",
+    "eventCount": {
+      "one": "{count} eveniment",
+      "few": "{count} evenimente",
+      "other": "{count} de evenimente"
+    }
+  },
+  "schedule": {
+    "earlier": "Mai devreme",
+    "yesterday": "Ieri",
+    "today": "Astăzi",
+    "tomorrow": "Mâine",
+    "thisWeek": "Săptămâna aceasta",
+    "nextWeek": "Săptămâna viitoare",
+    "later": "Mai târziu"
+  },
+  "month": {
+    "previousMonth": "Luna anterioară",
+    "nextMonth": "Luna viitoare",
+    "noEventsTitle": "Nimic în această zi",
+    "noEventsDescription": "Atingeți plusul pentru a adăuga un eveniment."
+  },
+  "calendars": {
+    "title": "Calendare",
+    "mine": "Calendarele mele",
+    "shared": "Distribuite cu mine",
+    "newCalendar": "Creați calendar",
+    "nameLabel": "Nume",
+    "namePlaceholder": "de ex., Serviciu, Personal",
+    "colorLabel": "Culoare",
+    "colorNames": {
+      "blue": "Albastru",
+      "red": "Roșu",
+      "green": "Verde",
+      "amber": "Chihlimbar",
+      "violet": "Violet",
+      "pink": "Roz",
+      "cyan": "Cyan",
+      "orange": "Portocaliu",
+      "teal": "Turcoaz",
+      "indigo": "Indigo"
+    },
+    "createFailed": "Calendarul nu a putut fi creat",
+    "emptyTitle": "Niciun calendar încă",
+    "emptyDescription": "Creați unul pentru a începe programarea.",
+    "ensureFailed": "Calendarul implicit nu a putut fi configurat"
+  },
+  "event": {
+    "detailTitle": "Eveniment",
+    "notFound": "Acest eveniment nu mai există.",
+    "edit": "Editați evenimentul",
+    "delete": "Ștergeți evenimentul",
+    "deleteFailed": "Evenimentul nu a putut fi șters",
+    "deleteTitle": "Ștergeți evenimentul?",
+    "deleteMessage": "„{title}” va fi șters. Acțiunea nu poate fi anulată.",
+    "deleteAttendeesMessage": "Sigur doriți să ștergeți acest eveniment? Această acțiune nu poate fi anulată.",
+    "deleteAndNotify": "Ștergeți și notificați",
+    "deleteQuietly": "Ștergeți fără notificare",
+    "addDescription": "Adăugați o descriere...",
+    "details": "Detalii",
+    "type": "Tip",
+    "calendar": "Calendar",
+    "when": "Când",
+    "repeats": "Repetare",
+    "priority": "Prioritate",
+    "status": "Stare",
+    "location": "Locație",
+    "meeting": "Ședință",
+    "attendees": "Participanți",
+    "created": "Creat",
+    "setPriority": "Setați prioritatea",
+    "setLocation": "Setați locația",
+    "addAttendees": "Adăugați participanți",
+    "task": "Sarcină",
+    "autoScheduled": "Programat automat",
+    "autoScheduledHint": "Plasat de WeldSuite dintr-o sarcină sau activitate asociată.",
+    "readOnly": "Doar vizualizare",
+    "readOnlyHint": "Acest calendar este distribuit cu dumneavoastră pentru vizualizare."
+  },
+  "eventForm": {
+    "newTitle": "Eveniment nou",
+    "editTitle": "Editați evenimentul",
+    "titleLabel": "Titlu",
+    "titlePlaceholder": "Titlul evenimentului",
+    "titleRequired": "Titlul este obligatoriu",
+    "descriptionLabel": "Descriere",
+    "descriptionPlaceholder": "Adăugați o descriere",
+    "calendarLabel": "Calendar",
+    "typeLabel": "Tip",
+    "allDayLabel": "Eveniment pe toată ziua",
+    "startsLabel": "Începeți",
+    "endsLabel": "Sfârșit",
+    "locationLabel": "Locație",
+    "locationPlaceholder": "Adăugați locația",
+    "virtualLabel": "Ședință virtuală",
+    "meetingUrlLabel": "URL-ul ședinței",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Introduceți un URL valid, care începe cu http:// sau https://",
+    "statusLabel": "Stare",
+    "priorityLabel": "Prioritate",
+    "repeatLabel": "Repetare",
+    "attendeesLabel": "Invitați",
+    "addGuests": "Adăugați invitați",
+    "attendeeEmailPlaceholder": "Adresa de e-mail",
+    "addAttendee": "Adăugați un invitat",
+    "removeAttendee": "Eliminați {name}",
+    "attendeeInvalid": "Introduceți o adresă de e-mail validă",
+    "attendeeDuplicate": "Acest invitat este deja în listă",
+    "attendeeLimit": "Un eveniment poate avea cel mult 100 de invitați",
+    "notifyLabel": "Trimiteți un e-mail de actualizare tuturor participanților",
+    "submitCreate": "Creați",
+    "submitSave": "Actualizați",
+    "noWritableCalendar": "Aveți nevoie de un calendar pe care îl puteți edita înainte de a adăuga evenimente.",
+    "endBeforeStart": "Sfârșitul trebuie să fie după început",
+    "pickDate": "Alegeți o dată",
+    "pickTime": "Alegeți o oră",
+    "createFailed": "Evenimentul nu a putut fi creat",
+    "updateFailed": "Evenimentul nu a putut fi salvat"
+  },
+  "repeat": {
+    "none": "Nu se repetă",
+    "daily": "În fiecare zi",
+    "weekdays": "În fiecare zi lucrătoare",
+    "weekly": "În fiecare săptămână",
+    "monthly": "În fiecare lună",
+    "yearly": "În fiecare an",
+    "everyDays": {
+      "one": "La fiecare {count} zi",
+      "few": "La fiecare {count} zile",
+      "other": "La fiecare {count} de zile"
+    },
+    "everyWeeks": {
+      "one": "La fiecare {count} săptămână",
+      "few": "La fiecare {count} săptămâni",
+      "other": "La fiecare {count} de săptămâni"
+    },
+    "everyMonths": {
+      "one": "La fiecare {count} lună",
+      "few": "La fiecare {count} luni",
+      "other": "La fiecare {count} de luni"
+    },
+    "everyYears": {
+      "one": "La fiecare {count} an",
+      "few": "La fiecare {count} ani",
+      "other": "La fiecare {count} de ani"
+    },
+    "onDays": "{rule}, în {days}",
+    "until": "{rule}, până la {date}",
+    "times": {
+      "one": "de {count} ori",
+      "few": "de {count} ori",
+      "other": "de {count} de ori"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Se repetă după un program personalizat",
+    "keepCustom": "Păstrați programul curent"
+  },
+  "settings": {
+    "title": "Mai multe",
+    "privacy": "Confidențialitate",
+    "privacyPolicy": "Politica de confidențialitate",
+    "terms": "Termeni și condiții",
+    "contactSupport": "Contactați asistența"
+  }
+}

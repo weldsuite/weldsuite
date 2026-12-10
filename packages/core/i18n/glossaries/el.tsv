@@ -1,0 +1,264 @@
+Invoice	Τιμολόγιο
+Bill	Τιμολόγιο προμηθευτή
+Customer	Πελάτης
+Supplier	Προμηθευτής
+Contact	Επαφή
+Company	Εταιρεία
+Lead	Υποψήφιος πελάτης
+Opportunity	Ευκαιρία
+Deal	Συμφωνία
+Pipeline	Διαδικασία πωλήσεων
+Quote	Προσφορά
+Ticket	Αίτημα
+Workspace	Χώρος εργασίας
+Member	Μέλος
+Role	Ρόλος
+Permission	Άδεια
+Project	Έργο
+Task	Εργασία
+Sprint	Sprint
+Board	Πίνακας
+Document	Έγγραφο
+Spreadsheet	Υπολογιστικό φύλλο
+Form	Φόρμα
+Campaign	Καμπάνια
+Subscription	Συνδρομή
+Plan	Πακέτο
+Credits	Πιστώσεις
+Warehouse	Αποθήκη
+Inventory	Απόθεμα
+Order	Παραγγελία
+Product	Προϊόν
+Payment	Πληρωμή
+Journal entry	Λογιστικό άρθρο
+Ledger	Καθολικό
+Tax	Φόρος
+VAT	ΦΠΑ
+Payroll	Μισθοδοσία
+Employee	Εργαζόμενος
+Leave	Άδεια απουσίας
+Timesheet	Φύλλο χρόνου
+Meeting	Συνάντηση
+Calendar	Ημερολόγιο
+Event	Συμβάν
+Mailbox	Γραμματοκιβώτιο
+Inbox	Εισερχόμενα
+Draft	Πρόχειρο
+Template	Πρότυπο
+Signature	Υπογραφή
+Integration	Ενσωμάτωση
+Webhook	Webhook
+API key	Κλειδί API
+Automation	Αυτοματισμός
+Workflow	Ροή εργασίας
+Agent	Πράκτορας
+Domain	Domain
+DNS record	Εγγραφή DNS
+Dashboard	Πίνακας ελέγχου
+Report	Αναφορά
+Analytics	Αναλυτικά στοιχεία
+Settings	Ρυθμίσεις
+Notification	Ειδοποίηση
+Attachment	Συνημμένο
+Comment	Σχόλιο
+Assignee	Υπεύθυνος
+Due date	Ημερομηνία λήξης
+Priority	Προτεραιότητα
+Archive	Αρχειοθέτηση
+Export	Εξαγωγή
+Import	Εισαγωγή
+Sign in	Σύνδεση
+Sign out	Αποσύνδεση
+Password	Κωδικός πρόσβασης
+Vault	Θησαυροφυλάκιο
+Secret	Μυστικό
+Balance	Υπόλοιπο
+Budget	Προϋπολογισμός
+Expense	Δαπάνη
+Revenue	Έσοδα
+Reconciliation	Συμφωνία
+Fiscal year	Οικονομικό έτος
+Credit note	Πιστωτικό τιμολόγιο
+Purchase order	Εντολή αγοράς
+Stock	Απόθεμα
+Shipment	Αποστολή
+Refund	Επιστροφή χρημάτων
+Discount	Έκπτωση
+Knowledge base	Βάση γνώσεων
+Article	Άρθρο
+Conversation	Συνομιλία
+Channel	Κανάλι
+Call	Κλήση
+Voicemail	Τηλεφωνητής
+Status	Κατάσταση
+Cancel	Ακύρωση
+Name	Όνομα
+Delete	Διαγραφή
+Description	Περιγραφή
+Email	Email
+Type	Τύπος
+Active	Ενεργό
+Date	Ημερομηνία
+Notes	Σημειώσεις
+Save	Αποθήκευση
+Edit	Επεξεργασία
+Try again	Δοκιμάστε ξανά
+Phone	Τηλέφωνο
+Close	Κλείσιμο
+Completed	Ολοκληρώθηκε
+Open	Άνοιγμα
+Total	Σύνολο
+Amount	Ποσό
+None	Κανένα
+Remove	Αφαίρεση
+Title	Τίτλος
+Details	Λεπτομέρειες
+Other	Άλλο
+Saving…	Αποθήκευση…
+Cancelled	Ακυρώθηκε
+Actions	Ενέργειες
+Pending	Σε εκκρεμότητα
+Done	Ολοκληρώθηκε
+All	Όλα
+State	Κατάσταση
+Created	Δημιουργήθηκε
+Failed	Απέτυχε
+Value	Τιμή
+Saving...	Αποθήκευση...
+Reason	Αιτία
+Paid	Πληρωμένο
+Unknown	Άγνωστο
+Category	Κατηγορία
+Source	Πηγή
+Currency	Νόμισμα
+Today	Σήμερα
+Country	Χώρα
+High	Υψηλή
+Overview	Επισκόπηση
+Approved	Εγκρίθηκε
+From	Από
+Updated	Ενημερώθηκε
+Low	Χαμηλή
+Overdue	Εκπρόθεσμο
+Inactive	Ανενεργό
+City	Πόλη
+Documents	Έγγραφα
+Team	Ομάδα
+Medium	Μεσαία
+People	Άτομα
+Address	Διεύθυνση
+Location	Τοποθεσία
+Activity	Δραστηριότητα
+To	Προς
+Duplicate	Αντιγραφή
+Back	Πίσω
+Create	Δημιουργία
+Owner	Ιδιοκτήτης
+Note	Σημείωση
+Reference	Αναφορά
+Website	Ιστότοπος
+Closed	Κλειστό
+Error	Σφάλμα
+Code	Κωδικός
+Department	Τμήμα
+Loading…	Φόρτωση…
+Add	Προσθήκη
+Tags	Ετικέτες
+Sent	Απεστάλη
+Period	Περίοδος
+Archived	Αρχειοθετημένο
+Rename	Μετονομασία
+Yes	Ναι
+No	Όχι
+Schedule	Προγραμματισμός
+Creating...	Δημιουργία...
+Paused	Σε παύση
+Account	Λογαριασμός
+Bank account	Τραπεζικός λογαριασμός
+Next	Επόμενο
+Number	Αριθμός
+Clear	Εκκαθάριση
+Tasks	Εργασίες
+First name	Όνομα
+Last name	Επώνυμο
+Delete {name}?	Διαγραφή του {name};
+Subject	Θέμα
+Preview	Προεπισκόπηση
+Save changes	Αποθήκευση αλλαγών
+All statuses	Όλες οι καταστάσεις
+Loading...	Φόρτωση...
+Month	Μήνας
+Rejected	Απορρίφθηκε
+Text	Κείμενο
+Urgent	Επείγον
+Unassigned	Μη ανατεθειμένο
+number	αριθμός
+Projects	Έργα
+Actions for {name}	Ενέργειες για το {name}
+Time	Ώρα
+Customers	Πελάτες
+Due	Προθεσμία
+Mobile	Κινητό
+Approve	Έγκριση
+Download	Λήψη
+Load more	Φόρτωση περισσότερων
+Disconnect	Αποσύνδεση
+You	Εσείς
+Not set	Δεν έχει οριστεί
+Contacts	Επαφές
+In progress	Σε εξέλιξη
+Link	Σύνδεσμος
+History	Ιστορικό
+Undo	Αναίρεση
+Duration	Διάρκεια
+Person	Άτομο
+Manual	Μη αυτόματο
+Size	Μέγεθος
+Events	Συμβάντα
+Sales	Πωλήσεις
+Default	Προεπιλογή
+Filed	Υποβλήθηκε
+View	Προβολή
+Copied	Αντιγράφηκε
+Reply	Απάντηση
+Vendor	Προμηθευτής
+Scheduled	Προγραμματισμένο
+Change	Αλλαγή
+Chat	Συνομιλία
+Share	Κοινοποίηση
+Companies	Εταιρείες
+Save Changes	Αποθήκευση αλλαγών
+Labels	Ετικέτες
+Bills	Τιμολόγια προμηθευτών
+Expired	Έληξε
+Never	Ποτέ
+Search	Αναζήτηση
+General	Γενικά
+Review	Έλεγχος
+New	Νέο
+Day	Ημέρα
+Yesterday	Χθες
+Resolved	Επιλύθηκε
+Critical	Κρίσιμο
+Off	Ανενεργό
+Subtotal	Υποσύνολο
+More actions	Περισσότερες ενέργειες
+File	Αρχείο
+Creating…	Δημιουργία…
+Pause	Παύση
+Copy	Αντιγραφή
+Label	Ετικέτα
+Members	Μέλη
+Message	Μήνυμα
+number1, [number2], …	αριθμός1, [αριθμός2], …
+Monthly	Μηνιαία
+Previous	Προηγούμενο
+Reject	Απόρριψη
+Send	Αποστολή
+Conversations	Συνομιλίες
+Method	Μέθοδος
+Open menu	Άνοιγμα μενού
+Summary	Σύνοψη
+Retry	Επανάληψη
+Untitled	Χωρίς τίτλο
+Templates	Πρότυπα

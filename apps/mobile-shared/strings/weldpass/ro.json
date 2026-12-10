@@ -1,0 +1,430 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "Engleză",
+    "nl": "Nederlands",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Français",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Español",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Se încarcă…",
+    "tryAgain": "Încercați din nou",
+    "cancel": "Anulați",
+    "save": "Salvați",
+    "saving": "Se salvează…",
+    "delete": "Ștergeți",
+    "edit": "Editați",
+    "close": "Închideți",
+    "copy": "Copiați",
+    "done": "Terminat",
+    "add": "Adăugați",
+    "back": "Înapoi",
+    "on": "Activat",
+    "off": "Dezactivat",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Parole",
+    "vaults": "Seifuri",
+    "generator": "Generator",
+    "settings": "Setări"
+  },
+  "auth": {
+    "subtitle": "Parolele echipei dumneavoastră, pe telefon",
+    "signInTitle": "Conectați-vă la WeldPass"
+  },
+  "noWorkspace": {
+    "title": "Niciun spațiu de lucru încă",
+    "description": "Contul dumneavoastră nu face parte dintr-un spațiu de lucru WeldSuite. Creați unul pe web sau solicitați o invitație, apoi verificați din nou.",
+    "create": "Creați un spațiu de lucru",
+    "check": "Verificați din nou",
+    "signOut": "Deconectați-vă"
+  },
+  "lock": {
+    "title": "WeldPass este blocat",
+    "description": "Deblocați pentru a vedea seifurile.",
+    "unlock": "Deblocați",
+    "prompt": "Deblocați WeldPass",
+    "revealPrompt": "Afișați acest element",
+    "copyPrompt": "Copiați din WeldPass",
+    "editPrompt": "Editați acest element",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "amprentă",
+    "biometrics": "biometrie",
+    "noScreenLockTitle": "Configurați blocarea ecranului",
+    "noScreenLockDescription": "WeldPass vă păstrează parolele în spatele blocării ecranului telefonului. Setați un cod de acces, un PIN sau un model în Setări, apoi reveniți.",
+    "openSettings": "Deschideți Setările"
+  },
+  "types": {
+    "login": "Autentificare",
+    "note": "Notă securizată",
+    "card": "Card",
+    "loginPlural": "Autentificări",
+    "notePlural": "Notițe",
+    "cardPlural": "Carduri"
+  },
+  "items": {
+    "title": "Parole",
+    "search": "Căutați parole",
+    "all": "Toate",
+    "empty": "Încă nicio parolă",
+    "emptyDescription": "Adăugați o autentificare, o notă securizată sau un card. Se salvează în seiful personal, cu excepția cazului în care alegeți unul partajat.",
+    "noMatches": "Nimic nu corespunde",
+    "noMatchesDescription": "Încercați o altă căutare sau un alt filtru.",
+    "offlineBanner": "Offline · se afișează copia din {time}",
+    "add": "Adăugați articol",
+    "count": {
+      "one": "{count} element",
+      "few": "{count} elemente",
+      "other": "{count} de elemente"
+    },
+    "hasTotp": "Are cod 2FA"
+  },
+  "vaults": {
+    "title": "Seifuri",
+    "personal": "Personale",
+    "personalDescription": "Doar dumneavoastră puteți vedea acest seif.",
+    "shared": "Partajat",
+    "empty": "Încă niciun seif",
+    "emptyDescription": "Seiful personal apare aici după ce WeldPass îl configurează.",
+    "roles": {
+      "viewer": "Vizualizator",
+      "editor": "Editor",
+      "manager": "Manager",
+      "none": "Nu este membru"
+    },
+    "members": {
+      "one": "{count} membru",
+      "few": "{count} membri",
+      "other": "{count} de membri"
+    },
+    "noItems": "Acest seif este gol",
+    "noItemsDescription": "Elementele adăugate aici sunt partajate cu toți membrii seifului.",
+    "noItemsPersonalDescription": "Elementele adăugate aici sunt vizibile doar pentru dumneavoastră.",
+    "readOnly": "Puteți vizualiza acest seif, dar nu îl puteți modifica.",
+    "notMember": "Ca administrator al spațiului de lucru puteți gestiona cine are acces la acest seif, dar nu puteți vedea parolele din el. Adăugați-vă ca membru pentru a le deschide.",
+    "notMemberTitle": "Nu sunteți membru al acestui seif"
+  },
+  "item": {
+    "username": "Nume de utilizator",
+    "password": "Parolă",
+    "website": "Site web",
+    "openWebsite": "Deschideți site-ul web",
+    "totp": "Cod 2FA",
+    "totpExpires": {
+      "one": "{count} s rămasă",
+      "few": "{count} s rămase",
+      "other": "{count} s rămase"
+    },
+    "totpOffline": "Necesită o conexiune",
+    "notes": "Notițe",
+    "content": "Notiță",
+    "cardholder": "Titularul cardului",
+    "number": "Numărul cardului",
+    "expiry": "Expirare",
+    "cvc": "Cod de securitate",
+    "apps": "Aplicații Android",
+    "vault": "Seif",
+    "show": "Afișați",
+    "hide": "Ascundeți",
+    "hidden": "Ascuns",
+    "copied": "{field} copiat",
+    "copiedSecret": "{field} copiat. Este șters din clipboard în 30 de secunde.",
+    "deleteTitle": "Ștergeți „{title}”?",
+    "deleteMessage": "Aceasta elimină elementul pentru toți cei care îl pot vedea în acest seif. Această acțiune nu poate fi anulată.",
+    "deletePersonalMessage": "Elementul este eliminat din seiful personal. Acțiunea nu poate fi anulată.",
+    "deleted": "Elementul a fost șters",
+    "notFound": "Acest element nu mai există",
+    "totpExpired": "Codul a expirat.",
+    "totpFailed": "Nu s-a putut genera un cod.",
+    "showCode": "Afișați codul",
+    "copyCode": "Copiați codul",
+    "copyUsername": "Copiați numele de utilizator",
+    "copyPassword": "Copiați parola",
+    "copyNumber": "Copiați numărul cardului",
+    "copyCvc": "Copiați codul de securitate",
+    "updatedMeta": "Actualizat {time} · v{version}",
+    "auditNote": "Dezvăluirea sau copierea unui secret este înregistrată în activitatea seifului."
+  },
+  "form": {
+    "editTitle": "Editați „{title}”",
+    "type": "Tip",
+    "vault": "Seif",
+    "title": "Titlu",
+    "titleRequired": "Introduceți un titlu.",
+    "url": "Site web",
+    "urlPlaceholder": "https://example.com",
+    "username": "Nume de utilizator",
+    "password": "Parolă",
+    "generate": "Generați",
+    "totp": "Cod 2FA",
+    "totpHelp": "Lipiți cheia de configurare (base32) sau linkul otpauth:// de pe site.",
+    "notes": "Notițe",
+    "content": "Notiță",
+    "cardholder": "Titularul cardului",
+    "number": "Numărul cardului",
+    "expiry": "Expirare",
+    "cvc": "Cod de securitate",
+    "apps": "Aplicații Android",
+    "appsHelp": "Numele pachetelor, câte unul pe linie (ex. com.example.app). Telefonul Android oferă această autentificare în acele aplicații.",
+    "appsInvalid": "Nu este un nume de pachet Android: {apps}",
+    "noWritableVault": "Nu puteți adăuga elemente în niciun seif.",
+    "saved": "Elementul a fost salvat",
+    "created": "Element adăugat",
+    "fromAutofill": "Salvați autentificarea folosită adineauri",
+    "addTitle": "Adăugați articol",
+    "addDescription": "Alegeți ce să stocați și unde să păstrați.",
+    "editDescription": "Salvarea înlocuiește elementul și păstrează versiunea anterioară în istoricul său.",
+    "typeLocked": "Tipul nu poate fi schimbat după crearea elementului.",
+    "sharedVaultHint": "Toți cei din acest seif vor putea vedea acest element.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "LL/AA"
+  },
+  "customFields": {
+    "title": "Câmpuri personalizate",
+    "add": "Adăugați câmp",
+    "label": "Etichetă",
+    "labelPlaceholder": "Nume câmp",
+    "labelRequired": "Introduceți o etichetă.",
+    "value": "Valoare",
+    "kind": "Tip",
+    "remove": "Eliminați câmpul",
+    "moveUp": "Mutați în sus",
+    "moveDown": "Mutați în jos",
+    "dateInvalid": "Folosiți AAAA-LL-ZZ.",
+    "datePlaceholder": "AAAA-LL-ZZ",
+    "limit": "Un element poate conține până la 50 de câmpuri personalizate.",
+    "copy": "Copiați {field}",
+    "openLink": "Deschideți linkul",
+    "sendEmail": "Trimiteți e-mail",
+    "call": "Apelați",
+    "revealHint": "Dezvăluiți elementul pentru a vedea câmpurile sale personalizate.",
+    "kinds": {
+      "text": "Text",
+      "multiline": "Text pe mai multe linii",
+      "hidden": "Ascuns",
+      "url": "Link",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "date": "Dată"
+    }
+  },
+  "templates": {
+    "startFrom": "Șablon",
+    "blank": "Fără șablon",
+    "builtIn": "Integrate",
+    "workspace": "Spațiul dumneavoastră de lucru",
+    "switchHint": "Schimbarea păstrează câmpurile pe care le-ați completat."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Server",
+      "fields": {
+        "hostname": "Nume de gazdă",
+        "port": "Port",
+        "admin_url": "URL de administrare"
+      }
+    },
+    "database": {
+      "name": "Bază de date",
+      "fields": {
+        "host": "Gazdă",
+        "port": "Port",
+        "database": "Bază de date",
+        "connection_string": "Șir de conexiune"
+      }
+    },
+    "api_key": {
+      "name": "Cheie API",
+      "fields": {
+        "key_id": "ID cheie",
+        "secret": "Secret",
+        "endpoint": "Endpoint",
+        "expires": "Expiră"
+      }
+    },
+    "ssh_key": {
+      "name": "Cheie SSH",
+      "fields": {
+        "public_key": "Cheie publică",
+        "private_key": "Cheie privată",
+        "passphrase": "Frază de acces",
+        "fingerprint": "Amprentă"
+      }
+    },
+    "wifi": {
+      "name": "Rețea Wi-Fi",
+      "fields": {
+        "network_name": "Numele rețelei",
+        "password": "Parolă",
+        "security": "Securitate"
+      }
+    },
+    "software_licence": {
+      "name": "Licență software",
+      "fields": {
+        "licence_key": "Cheie de licență",
+        "licensed_to": "Licențiat către",
+        "email": "E-mail",
+        "purchased": "Achiziționat",
+        "expires": "Expiră"
+      }
+    },
+    "bank_account": {
+      "name": "Cont bancar",
+      "fields": {
+        "account_holder": "Titularul contului",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Bancă"
+      }
+    },
+    "identity_document": {
+      "name": "Document de identitate",
+      "fields": {
+        "document_number": "Numărul documentului",
+        "full_name": "Nume complet",
+        "date_of_birth": "Data nașterii",
+        "issued": "Emisă",
+        "expires": "Expiră",
+        "country": "Țară"
+      }
+    },
+    "card_pin": {
+      "name": "Card cu PIN",
+      "fields": {
+        "pin": "PIN",
+        "billing_address": "Adresa de facturare"
+      }
+    }
+  },
+  "generator": {
+    "title": "Generator",
+    "length": "Lungime: {count}",
+    "uppercase": "Majuscule",
+    "digits": "Cifre",
+    "symbols": "Simboluri",
+    "regenerate": "Generați alta",
+    "copy": "Copiați parola",
+    "use": "Folosiți această parolă",
+    "hint": "Caracterele asemănătoare (l, 1, I, O, 0) sunt omise, pentru a putea fi citite cu voce tare sau scrise de pe ecran."
+  },
+  "strength": {
+    "weak": "Slabă",
+    "fair": "Acceptabilă",
+    "strong": "Puternică"
+  },
+  "health": {
+    "title": "Starea parolelor",
+    "weak": "Slabă",
+    "reused": "Reutilizate",
+    "old": "Vechi",
+    "fixHint": "Cele mai slabe primele. Deschideți o autentificare pentru a-i schimba parola.",
+    "reusedOn": {
+      "one": "Reutilizată la {count} autentificare",
+      "few": "Reutilizată la {count} autentificări",
+      "other": "Reutilizată la {count} de autentificări"
+    },
+    "attentionTitle": "Necesită atenție",
+    "allHealthy": "Toate parolele arată sănătos.",
+    "emptyDescription": "Adăugați autentificări cu parolă și vor fi verificate aici."
+  },
+  "settings": {
+    "title": "Setări",
+    "offline": "Copie offline",
+    "offlineFooter": "O copie criptată a seifurilor pe care le puteți deschide, astfel încât WeldPass funcționează fără conexiune. Modificările necesită conexiune.",
+    "offlineReady": "Pe acest telefon · sincronizat {time}",
+    "offlineSyncing": "Pe acest telefon · se sincronizează…",
+    "offlineLocked": "Se deschide când deblocați WeldPass",
+    "offlineUnavailable": "Necesită Face ID, Touch ID sau o amprentă configurată pe acest telefon.",
+    "offlineDisabled": "Spațiul dumneavoastră de lucru a dezactivat copiile offline.",
+    "offlineRevoked": "Copia acestui telefon a fost eliminată. Activați-o din nou pentru a păstra o copie aici.",
+    "offlineOff": "Acest server nu păstrează copii offline.",
+    "offlineNoConnection": "Sunteți offline · copia din {time}",
+    "syncNow": "Sincronizați acum",
+    "turnOnAgain": "Activați din nou",
+    "devices": "Telefoane cu o copie",
+    "thisPhone": "Acest telefon",
+    "removeDevice": "Eliminați",
+    "removeDeviceTitle": "Eliminați „{name}”?",
+    "removeDeviceMessage": "Copia sa offline este ștearsă la următoarea conectare.",
+    "removed": "Eliminat",
+    "lastSync": "Sincronizat {time}",
+    "neverSynced": "Niciodată sincronizat",
+    "autofill": "Completare automată",
+    "autofillOn": "WeldPass completează parolele în aplicații și pe site-uri web.",
+    "autofillOff": "Activați WeldPass în setările de completare automată ale telefonului pentru a completa parolele în aplicații și pe site-uri web.",
+    "autofillNeedsCopy": "Completarea automată citește copia offline, deci are nevoie de una pe acest telefon.",
+    "autofillTurnOn": "Activați",
+    "security": "Securitate",
+    "lock": "Blocați cu {method}",
+    "lockAlwaysOn": "Mereu activ. WeldPass cere din nou deblocarea după un minut în fundal și înainte de a afișa sau copia o parolă.",
+    "health": "Starea parolelor",
+    "workspace": "Spațiu de lucru",
+    "switchWorkspace": "Schimbați spațiul de lucru",
+    "server": "Server",
+    "appearance": "Aspect",
+    "system": "Sistem",
+    "light": "Luminos",
+    "dark": "Întunecat",
+    "language": "Limbă",
+    "account": "Cont",
+    "signOut": "Deconectați-vă",
+    "signOutTitle": "Vă deconectați de la WeldPass?",
+    "signOutMessage": "Trebuie să vă conectați din nou pentru a vedea seifurile pe acest telefon.",
+    "version": "Versiunea {version}"
+  },
+  "errors": {
+    "generic": "Ceva nu a funcționat. Încercați din nou.",
+    "offline": "Sunteți offline. Conectați-vă la internet și încercați din nou.",
+    "forbidden": "Nu aveți acces pentru a face acest lucru. Întrebați administratorul seifului.",
+    "viewerOnly": "Puteți vizualiza acest seif, dar nu îl puteți modifica.",
+    "notFound": "Acest element sau seif nu mai există.",
+    "crypto": "WeldPass nu poate deschide acum seifurile de pe acest server. Cereți administratorului să verifice cheia WeldPass.",
+    "loadFailed": "Seifurile dumneavoastră nu au putut fi încărcate."
+  },
+  "autofill": {
+    "fillWith": "Completați cu WeldPass",
+    "unlockReason": "Deblocați WeldPass pentru a completa",
+    "choose": "Alegeți o autentificare",
+    "empty": "Nicio autentificare în WeldPass.",
+    "noCopy": "Deschideți WeldPass și deblocați-l o dată, apoi poate completa aici."
+  }
+}

@@ -1,0 +1,434 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "Angličtina",
+    "nl": "Nederlands",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Français",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Español",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Načítava sa…",
+    "tryAgain": "Skúsiť znova",
+    "cancel": "Zrušiť",
+    "save": "Uložiť",
+    "saving": "Ukladá sa…",
+    "delete": "Odstrániť",
+    "edit": "Upraviť",
+    "close": "Zavrieť",
+    "copy": "Kopírovať",
+    "done": "Hotovo",
+    "add": "Pridať",
+    "back": "Späť",
+    "on": "Zapnuté",
+    "off": "Vypnuté",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Heslá",
+    "vaults": "Trezory",
+    "generator": "Generátor",
+    "settings": "Nastavenia"
+  },
+  "auth": {
+    "subtitle": "Heslá vášho tímu vo vašom telefóne",
+    "signInTitle": "Prihlásiť sa do WeldPass"
+  },
+  "noWorkspace": {
+    "title": "Zatiaľ žiadny pracovný priestor",
+    "description": "Váš účet nie je v žiadnom pracovnom priestore WeldSuite. Vytvorte si ho na webe alebo požiadajte o pozvánku a potom to skontrolujte znova.",
+    "create": "Vytvoriť pracovný priestor",
+    "check": "Skontrolovať znova",
+    "signOut": "Odhlásiť sa"
+  },
+  "lock": {
+    "title": "WeldPass je uzamknutý",
+    "description": "Odomknite, aby ste videli svoje trezory.",
+    "unlock": "Odomknúť",
+    "prompt": "Odomknúť WeldPass",
+    "revealPrompt": "Zobraziť túto položku",
+    "copyPrompt": "Kopírovať z WeldPass",
+    "editPrompt": "Upraviť túto položku",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "odtlačok prsta",
+    "biometrics": "biometria",
+    "noScreenLockTitle": "Nastaviť zámok obrazovky",
+    "noScreenLockDescription": "WeldPass chráni vaše heslá zámkom obrazovky telefónu. V Nastaveniach nastavte prístupový kód, PIN alebo vzor a vráťte sa späť.",
+    "openSettings": "Otvoriť Nastavenia"
+  },
+  "types": {
+    "login": "Prihlasovacie údaje",
+    "note": "Zabezpečená poznámka",
+    "card": "Karta",
+    "loginPlural": "Prihlasovacie údaje",
+    "notePlural": "Poznámky",
+    "cardPlural": "Karty"
+  },
+  "items": {
+    "title": "Heslá",
+    "search": "Hľadať hesla",
+    "all": "Všetky",
+    "empty": "Zatiaľ žiadne heslá",
+    "emptyDescription": "Pridajte prihlasovacie údaje, zabezpečenú poznámku alebo kartu. Uloží sa do vášho osobného trezoru, ak nevyberiete zdieľaný.",
+    "noMatches": "Nič nezodpovedá",
+    "noMatchesDescription": "Skúste iné hľadanie alebo filter.",
+    "offlineBanner": "Offline · zobrazuje sa kópia z {time}",
+    "add": "Pridať položku",
+    "count": {
+      "one": "{count} položka",
+      "few": "{count} položky",
+      "other": "{count} položiek",
+      "many": "{count} položiek"
+    },
+    "hasTotp": "Má kód 2FA"
+  },
+  "vaults": {
+    "title": "Trezory",
+    "personal": "Osobné",
+    "personalDescription": "Tento trezor vidíte iba vy.",
+    "shared": "Zdieľané",
+    "empty": "Zatiaľ žiadne trezory",
+    "emptyDescription": "Váš osobný trezor sa zobrazí tu, keď ho WeldPass nastaví.",
+    "roles": {
+      "viewer": "Pozorovateľ",
+      "editor": "Editor",
+      "manager": "Manažér",
+      "none": "Nie je členom"
+    },
+    "members": {
+      "one": "{count} člen",
+      "few": "{count} členovia",
+      "other": "{count} členov",
+      "many": "{count} členov"
+    },
+    "noItems": "Tento trezor je prázdny",
+    "noItemsDescription": "Položky pridané sem sa zdieľajú so všetkými v trezore.",
+    "noItemsPersonalDescription": "Položky pridané sem vidíte iba vy.",
+    "readOnly": "Tento trezor môžete zobraziť, ale nie zmeniť.",
+    "notMember": "Ako správca pracovného priestoru môžete spravovať, kto má prístup k tomuto trezoru, ale nevidíte v ňom heslá. Pridajte sa ako člen, aby ste ich mohli otvoriť.",
+    "notMemberTitle": "Nie ste členom tohto trezoru"
+  },
+  "item": {
+    "username": "Používateľské meno",
+    "password": "Heslo",
+    "website": "Webová stránka",
+    "openWebsite": "Otvoriť web",
+    "totp": "Kód 2FA",
+    "totpExpires": {
+      "one": "Zostáva {count} s",
+      "few": "Zostávajú {count} s",
+      "other": "Zostáva {count} s",
+      "many": "Zostáva {count} s"
+    },
+    "totpOffline": "Vyžaduje pripojenie",
+    "notes": "Poznámky",
+    "content": "Poznámka",
+    "cardholder": "Držiteľ karty",
+    "number": "Číslo karty",
+    "expiry": "Platnosť do",
+    "cvc": "Bezpečnostný kód",
+    "apps": "Aplikácie pre Android",
+    "vault": "Trezor",
+    "show": "Zobraziť",
+    "hide": "Skryť",
+    "hidden": "Skryté",
+    "copied": "Pole {field} bolo skopírované",
+    "copiedSecret": "Pole {field} bolo skopírované. Zo schránky sa vymaže o 30 sekúnd.",
+    "deleteTitle": "Odstrániť „{title}“?",
+    "deleteMessage": "Tým sa položka odstráni pre každého, kto ju v tomto trezore vidí. Túto akciu nie je možné vrátiť späť.",
+    "deletePersonalMessage": "Položka sa odstráni z vášho osobného trezora. Túto akciu nie je možné vrátiť späť.",
+    "deleted": "Položka bola odstránená",
+    "notFound": "Táto položka už neexistuje",
+    "totpExpired": "Platnosť kódu vypršala.",
+    "totpFailed": "Kód sa nepodarilo vygenerovať.",
+    "showCode": "Zobraziť kód",
+    "copyCode": "Kopírovať kód",
+    "copyUsername": "Kopírovať používateľské meno",
+    "copyPassword": "Kopírovať heslo",
+    "copyNumber": "Kopírovať číslo karty",
+    "copyCvc": "Kopírovať bezpečnostný kód",
+    "updatedMeta": "Aktualizované {time} · v{version}",
+    "auditNote": "Zobrazenie alebo kopírovanie tajomstva sa zaznamenáva v aktivite trezora."
+  },
+  "form": {
+    "editTitle": "Upraviť „{title}“",
+    "type": "Typ",
+    "vault": "Trezor",
+    "title": "Názov",
+    "titleRequired": "Zadajte názov.",
+    "url": "Webová stránka",
+    "urlPlaceholder": "https://example.com",
+    "username": "Používateľské meno",
+    "password": "Heslo",
+    "generate": "Generovať",
+    "totp": "Kód 2FA",
+    "totpHelp": "Vložte inštalačný kľúč (base32) alebo odkaz otpauth:// z webu.",
+    "notes": "Poznámky",
+    "content": "Poznámka",
+    "cardholder": "Držiteľ karty",
+    "number": "Číslo karty",
+    "expiry": "Platnosť do",
+    "cvc": "Bezpečnostný kód",
+    "apps": "Aplikácie pre Android",
+    "appsHelp": "Názvy balíkov, jeden na riadok (napr. com.example.app). Váš telefón so systémom Android ponúka toto prihlásenie v týchto aplikáciách.",
+    "appsInvalid": "Nie je názov balíka Androidu: {apps}",
+    "noWritableVault": "Do žiadneho trezora nemôžete pridávať položky.",
+    "saved": "Položka bola uložená",
+    "created": "Položka bola pridaná",
+    "fromAutofill": "Uložiť práve použité prihlásenie",
+    "addTitle": "Pridať položku",
+    "addDescription": "Vyberte, čo uložiť a kde to uchovávať.",
+    "editDescription": "Uložením sa položka nahradí a predchádzajúca verzia sa ponechá v jej histórii.",
+    "typeLocked": "Typ nie je možné po vytvorení položky zmeniť.",
+    "sharedVaultHint": "Túto položku uvidí každý v tomto trezore.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "MM/RR"
+  },
+  "customFields": {
+    "title": "Vlastné polia",
+    "add": "Pridať pole",
+    "label": "Štítok",
+    "labelPlaceholder": "Názov poľa",
+    "labelRequired": "Zadajte štítok.",
+    "value": "Hodnota",
+    "kind": "Druh",
+    "remove": "Odstrániť pole",
+    "moveUp": "Posunúť nahor",
+    "moveDown": "Posunúť nadol",
+    "dateInvalid": "Použite formát RRRR-MM-DD.",
+    "datePlaceholder": "RRRR-MM-DD",
+    "limit": "Položka môže obsahovať až 50 vlastných polí.",
+    "copy": "Kopírovať {field}",
+    "openLink": "Otvoriť odkaz",
+    "sendEmail": "Odoslať e-mail",
+    "call": "Zavolať",
+    "revealHint": "Ak chcete vidieť vlastné polia, zobrazte položku.",
+    "kinds": {
+      "text": "Text",
+      "multiline": "Viacriadkový text",
+      "hidden": "Skryté",
+      "url": "Odkaz",
+      "email": "E-mail",
+      "phone": "Telefón",
+      "date": "Dátum"
+    }
+  },
+  "templates": {
+    "startFrom": "Šablóna",
+    "blank": "Bez šablóny",
+    "builtIn": "Vstavané",
+    "workspace": "Váš pracovný priestor",
+    "switchHint": "Prepnutím sa vyplnené polia zachovajú."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Server",
+      "fields": {
+        "hostname": "Názov hostiteľa",
+        "port": "Port",
+        "admin_url": "URL správcu"
+      }
+    },
+    "database": {
+      "name": "Databáza",
+      "fields": {
+        "host": "Hostiteľ",
+        "port": "Port",
+        "database": "Databáza",
+        "connection_string": "Reťazec pripojenia"
+      }
+    },
+    "api_key": {
+      "name": "Kľúč API",
+      "fields": {
+        "key_id": "ID kľúča",
+        "secret": "Tajomstvo",
+        "endpoint": "Endpoint",
+        "expires": "Platnosť do"
+      }
+    },
+    "ssh_key": {
+      "name": "Kľúč SSH",
+      "fields": {
+        "public_key": "Verejný kľúč",
+        "private_key": "Súkromný kľúč",
+        "passphrase": "Prístupová fráza",
+        "fingerprint": "Odtlačok"
+      }
+    },
+    "wifi": {
+      "name": "Sieť Wi-Fi",
+      "fields": {
+        "network_name": "Názov siete",
+        "password": "Heslo",
+        "security": "Bezpečnosť"
+      }
+    },
+    "software_licence": {
+      "name": "Softvérová licencia",
+      "fields": {
+        "licence_key": "Licenčný kľúč",
+        "licensed_to": "Licencované pre",
+        "email": "E-mail",
+        "purchased": "Zakúpené",
+        "expires": "Platnosť do"
+      }
+    },
+    "bank_account": {
+      "name": "Bankový účet",
+      "fields": {
+        "account_holder": "Majiteľ účtu",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Banka"
+      }
+    },
+    "identity_document": {
+      "name": "Doklad totožnosti",
+      "fields": {
+        "document_number": "Číslo dokladu",
+        "full_name": "Celé meno",
+        "date_of_birth": "Dátum narodenia",
+        "issued": "Vystavené",
+        "expires": "Platnosť do",
+        "country": "Krajina"
+      }
+    },
+    "card_pin": {
+      "name": "Karta s PIN",
+      "fields": {
+        "pin": "PIN",
+        "billing_address": "Fakturačná adresa"
+      }
+    }
+  },
+  "generator": {
+    "title": "Generátor",
+    "length": "Dĺžka: {count}",
+    "uppercase": "Veľké písmená",
+    "digits": "Počet číslic",
+    "symbols": "Symboly",
+    "regenerate": "Vygenerovať iné",
+    "copy": "Kopírovať heslo",
+    "use": "Použiť toto heslo",
+    "hint": "Podobne vyzerajúce znaky (l, 1, I, O, 0) sú vynechané, aby sa dalo heslo prečítať nahlas alebo prepísať z obrazovky."
+  },
+  "strength": {
+    "weak": "Slabé",
+    "fair": "Priemerné",
+    "strong": "Silné"
+  },
+  "health": {
+    "title": "Stav hesiel",
+    "weak": "Slabé",
+    "reused": "Opakovane použité",
+    "old": "Staré",
+    "fixHint": "Najslabšie najprv. Otvorte prihlasovacie údaje a zmeňte heslo.",
+    "reusedOn": {
+      "one": "Opakované použitie pri {count} prihlásení",
+      "few": "Opakované použitie pri {count} prihláseniach",
+      "other": "Opakované použitie pri {count} prihláseniach",
+      "many": "Opakované použitie pri {count} prihláseniach"
+    },
+    "attentionTitle": "Vyžaduje pozornosť",
+    "allHealthy": "Všetky heslá vyzerajú v poriadku.",
+    "emptyDescription": "Pridajte prihlasovacie údaje s heslom a skontrolujú sa tu."
+  },
+  "settings": {
+    "title": "Nastavenia",
+    "offline": "Offline kópia",
+    "offlineFooter": "Šifrovaná kópia trezorov, ktoré môžete otvoriť, aby WeldPass fungoval aj bez pripojenia. Zmeny vyžadujú pripojenie.",
+    "offlineReady": "V tomto telefóne · synchronizované {time}",
+    "offlineSyncing": "V tomto telefóne · synchronizuje sa…",
+    "offlineLocked": "Otvorí sa po odomknutí WeldPass",
+    "offlineUnavailable": "Vyžaduje nastavené Face ID, Touch ID alebo odtlačok prsta v tomto telefóne.",
+    "offlineDisabled": "Váš pracovný priestor vypol offline kópie.",
+    "offlineRevoked": "Kópia v tomto telefóne bola odstránená. Zapnite ju znova, ak tu chcete mať kópiu.",
+    "offlineOff": "Tento server neuchováva offline kópie.",
+    "offlineNoConnection": "Ste offline · kópia z {time}",
+    "syncNow": "Synchronizovať teraz",
+    "turnOnAgain": "Zapnúť znova",
+    "devices": "Telefóny s kópiou",
+    "thisPhone": "Tento telefón",
+    "removeDevice": "Odstrániť",
+    "removeDeviceTitle": "Odstrániť „{name}“?",
+    "removeDeviceMessage": "Jeho offline kópia sa vymaže pri ďalšom pripojení.",
+    "removed": "Odstránené",
+    "lastSync": "Synchronizované {time}",
+    "neverSynced": "Nikdy nesynchronizované",
+    "autofill": "Automatické dopĺňanie",
+    "autofillOn": "WeldPass dopĺňa heslá v aplikáciách a na webových stránkach.",
+    "autofillOff": "Ak chcete dopĺňať heslá v aplikáciách a na webových stránkach, zapnite WeldPass v nastaveniach automatického dopĺňania telefónu.",
+    "autofillNeedsCopy": "Automatické dopĺňanie číta offline kópiu, preto ju potrebuje mať v tomto telefóne.",
+    "autofillTurnOn": "Zapnúť",
+    "security": "Bezpečnosť",
+    "lock": "Zamknúť pomocou: {method}",
+    "lockAlwaysOn": "Vždy zapnuté. WeldPass sa pýta znova po minúte na pozadí a pred zobrazením alebo skopírovaním hesla.",
+    "health": "Stav hesiel",
+    "workspace": "Pracovný priestor",
+    "switchWorkspace": "Prepnúť pracovný priestor",
+    "server": "Server",
+    "appearance": "Vzhľad",
+    "system": "Systémový",
+    "light": "Svetlá",
+    "dark": "Tmavá",
+    "language": "Jazyk",
+    "account": "Účet",
+    "signOut": "Odhlásiť sa",
+    "signOutTitle": "Odhlásiť sa z WeldPass?",
+    "signOutMessage": "Ak chcete v tomto telefóne vidieť svoje trezory, musíte sa znova prihlásiť.",
+    "version": "Verzia {version}"
+  },
+  "errors": {
+    "generic": "Niečo sa pokazilo. Skúste to znova.",
+    "offline": "Ste offline. Pripojte sa k internetu a skúste to znova.",
+    "forbidden": "Na túto akciu nemáte oprávnenie. Obráťte sa na správcu trezora.",
+    "viewerOnly": "Tento trezor môžete zobraziť, ale nie zmeniť.",
+    "notFound": "Táto položka alebo trezor už neexistuje.",
+    "crypto": "WeldPass momentálne nemôže otvárať trezory na tomto serveri. Požiadajte administrátora, aby skontroloval kľúč WeldPass.",
+    "loadFailed": "Trezory sa nepodarilo načítať."
+  },
+  "autofill": {
+    "fillWith": "Vyplniť cez WeldPass",
+    "unlockReason": "Odomknite WeldPass na vyplnenie",
+    "choose": "Vyberte prihlásenie",
+    "empty": "V aplikácii WeldPass nie sú žiadne prihlásenia.",
+    "noCopy": "Otvorte WeldPass a raz ho odomknite, potom bude môcť dopĺňať aj tu."
+  }
+}

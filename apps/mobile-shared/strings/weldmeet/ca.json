@@ -1,0 +1,214 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Videoreunions a la butxaca"
+  },
+  "tabs": {
+    "upcoming": "Properament",
+    "history": "Historial",
+    "people": "Persones",
+    "settings": "Configuració"
+  },
+  "upcoming": {
+    "title": "Properament",
+    "liveNow": "En directe ara",
+    "today": "Avui",
+    "tomorrow": "Demà",
+    "later": "Més tard",
+    "noDate": "Sense planificar",
+    "empty": "Cap reunió propera",
+    "emptyDescription": "Inicia una reunió ara o programa'n una per a més tard.",
+    "newMeeting": "Reunió nova",
+    "joinWithCode": "Uneix-t'hi amb un codi"
+  },
+  "history": {
+    "title": "Historial",
+    "searchPlaceholder": "Cerca reunions",
+    "searchClear": "Esborra la cerca",
+    "empty": "Cap reunió anterior",
+    "emptyDescription": "Les reunions que s'han acabat apareixen aquí.",
+    "noResults": "Cap reunió coincideix amb la cerca",
+    "participants": {
+      "one": "{count} persona",
+      "other": "{count} persones",
+      "many": "{count} persones"
+    }
+  },
+  "people": {
+    "title": "Persones",
+    "searchPlaceholder": "Cerca persones",
+    "empty": "Encara no hi ha contactes",
+    "emptyDescription": "Els contactes del teu espai de treball apareixen aquí.",
+    "noResults": "Ningú coincideix amb la cerca",
+    "meetings": "Reunions",
+    "noMeetings": "Encara no hi ha cap reunió amb aquesta persona",
+    "email": "Correu electrònic",
+    "phone": "Telèfon",
+    "meetNow": "Reunió ara",
+    "meetNowHint": "Inicia una reunió i li envia l'enllaç per correu electrònic.",
+    "meetingWith": "Reunió amb {name}"
+  },
+  "list": {
+    "loadMoreError": "No s'ha pogut carregar-ne més.",
+    "untitled": "Reunió sense títol"
+  },
+  "status": {
+    "scheduled": "Programat",
+    "inProgress": "En directe",
+    "completed": "Completat",
+    "cancelled": "Cancel·lada",
+    "failed": "Fallit"
+  },
+  "meeting": {
+    "title": "Reunió",
+    "join": "Uneix-te a la reunió",
+    "start": "Inicia la reunió",
+    "notScheduled": "Sense planificar",
+    "organizer": "Organitzador",
+    "you": "Tu",
+    "joinCode": "Codi per unir-s'hi",
+    "copyCode": "Copia el codi",
+    "codeCopied": "Codi copiat",
+    "copyLink": "Copia l'enllaç",
+    "linkCopied": "Enllaç copiat",
+    "share": "Comparteix la invitació",
+    "shareText": "Uneix-te a la meva reunió de WeldMeet «{title}»: {link}",
+    "attendees": "Persones",
+    "noAttendees": "De moment, només tu",
+    "invite": "Convida persones",
+    "inviteHint": "Reben un correu electrònic amb l'enllaç.",
+    "inviteEmail": "Adreça de correu electrònic",
+    "inviteSend": "Envia la invitació",
+    "invited": "Invitació enviada",
+    "invalidEmail": "Introdueix una adreça electrònica vàlida",
+    "rename": "Canvia el nom",
+    "renameTitle": "Reanomena la reunió",
+    "renamed": "Reunió reanomenada",
+    "nameLabel": "Nom",
+    "waitingRoom": "Sala d'espera",
+    "waitingRoomHint": "Els convidats que arribin per l'enllaç esperen fins que els deixis entrar.",
+    "cancel": "Cancel·la la reunió",
+    "cancelTitle": "Vols cancel·lar aquesta reunió?",
+    "cancelMessage": "Tots els convidats la veuran com a cancel·lada. Aquesta acció no es pot desfer.",
+    "cancelKeep": "Conserva'l",
+    "cancelled": "Reunió cancel·lada",
+    "chatHistory": "Xat",
+    "noChat": "Ningú ha escrit al xat.",
+    "loadError": "No s'ha pogut carregar aquesta reunió",
+    "actionFailed": "No ha funcionat. Torna-ho a provar.",
+    "durationMinutes": "{minutes} min",
+    "durationHours": "{hours} h {minutes} min"
+  },
+  "recording": {
+    "title": "Enregistrament",
+    "recording": "Gravant ara",
+    "processing": "S'està processant la gravació…",
+    "failed": "L'enregistrament ha fallat",
+    "play": "Mira la gravació",
+    "listen": "Escolta"
+  },
+  "transcript": {
+    "title": "Transcripció",
+    "summary": "Resum",
+    "processing": "S'està generant la transcripció…",
+    "failed": "No s'ha pogut generar la transcripció",
+    "empty": "No s'ha dit res.",
+    "show": "Mostra la transcripció",
+    "speaker": "Altaveu"
+  },
+  "newMeeting": {
+    "title": "Reunió nova",
+    "startNow": "Inicia una reunió ara",
+    "startNowHint": "Obtén un codi per compartir i entra directament.",
+    "schedule": "Programa per més tard",
+    "nameLabel": "Nom",
+    "description": "Descripció",
+    "date": "Data",
+    "start": "Comença",
+    "duration": "Durada",
+    "minutes": "{minutes} minuts",
+    "audioOnly": "Només àudio",
+    "waitingRoom": "Sala d'espera",
+    "create": "Calendari",
+    "nameRequired": "Posa un nom a la reunió",
+    "created": "Reunió programada",
+    "failed": "No s'ha pogut crear la reunió",
+    "joinTitle": "Uneix-te a una reunió",
+    "joinHint": "Introdueix un codi com wm-abc-def-ghi o enganxa un enllaç de reunió.",
+    "joinPlaceholder": "Codi o enllaç",
+    "join": "Uneix-te"
+  },
+  "join": {
+    "title": "Uneix-te a una reunió",
+    "looking": "S'està cercant la reunió…",
+    "invalid": "Això no és un codi ni un enllaç de reunió",
+    "notFound": "Cap reunió té aquest codi",
+    "otherWorkspace": "Aquest enllaç és d'un altre espai de treball. Canvia-hi primer a Configuració."
+  },
+  "room": {
+    "connecting": "S'està accedint…",
+    "reconnecting": "Reconnectant…",
+    "waitingForHost": "Esperant l'amfitrió",
+    "waitingForHostHint": "La reunió comença quan s'hi uneixi l'organitzador.",
+    "locked": "Aquesta reunió està bloquejada",
+    "unjoinable": "Les reunions d'aquest servidor no es poden unir des de l'aplicació.",
+    "failed": "No s'ha pogut unir a la reunió",
+    "ended": "La reunió ha acabat",
+    "leave": "Surt",
+    "leaveMeeting": "Surt de la reunió",
+    "backToMeeting": "Torna a la reunió",
+    "minimize": "Torna a l'aplicació (la reunió continua)",
+    "endForAll": "Finalitza la reunió per a tothom",
+    "endTitle": "Vols sortir de la reunió?",
+    "endMessage": "Deixa-la en marxa per als altres o acaba-la per a tothom.",
+    "mute": "Silencia",
+    "unmute": "Deixa de silenciar",
+    "cameraOff": "Desactiva la càmera",
+    "cameraOn": "Activa la càmera",
+    "flipCamera": "Canvia de càmera",
+    "audioRoute": "Sortida d'àudio",
+    "speaker": "Altaveu",
+    "earpiece": "Telèfon",
+    "headset": "Auriculars",
+    "bluetooth": "Bluetooth",
+    "people": "Persones",
+    "chat": "Xat",
+    "you": "Tu",
+    "host": "Amfitrió",
+    "muted": "Atenuat",
+    "sharing": "{name} està compartint la pantalla",
+    "alone": "Ets l'única persona aquí",
+    "aloneHint": "Comparteix el codi {code} per convidar-hi altres persones.",
+    "micDenied": "WeldMeet no pot utilitzar el micròfon. Activa'l a Configuració perquè et sentin.",
+    "cameraDenied": "WeldMeet no pot utilitzar la càmera. Activa-la a Configuració.",
+    "waiting": {
+      "one": "{count} esperant per entrar",
+      "other": "{count} esperant per entrar",
+      "many": "{count} esperant per entrar"
+    }
+  },
+  "chat": {
+    "title": "Xat",
+    "empty": "Encara no hi ha missatges",
+    "placeholder": "Escriu a tothom",
+    "send": "Envia",
+    "failed": "No s'ha pogut enviar el missatge"
+  },
+  "waitlist": {
+    "title": "Sala d'espera",
+    "admit": "Admet",
+    "deny": "Denega",
+    "empty": "No hi ha ningú esperant"
+  },
+  "settings": {
+    "title": "Configuració"
+  },
+  "notifications": {
+    "channel": "Reunions"
+  },
+  "service": {
+    "channel": "Reunió en curs",
+    "title": "En una reunió",
+    "text": "Toca per tornar a {title}"
+  }
+}

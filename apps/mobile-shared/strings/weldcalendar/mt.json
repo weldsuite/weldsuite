@@ -1,0 +1,223 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "Il-kalendarju tiegħek, kullimkien li tkun"
+  },
+  "common": {
+    "create": "Oħloq",
+    "notSet": "Mhux issettjat",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Laqgħa",
+    "call": "Sejħa",
+    "appointment": "Appuntament",
+    "event": "Avveniment",
+    "reminder": "Kompitu",
+    "other": "Oħrajn"
+  },
+  "status": {
+    "confirmed": "Ikkonfermata",
+    "tentative": "Proviżorju",
+    "cancelled": "Ikkanċellat"
+  },
+  "priority": {
+    "low": "Baxxa",
+    "normal": "Normali",
+    "high": "Għolja",
+    "urgent": "Urġenti"
+  },
+  "response": {
+    "accepted": "Sejjer",
+    "declined": "Mhux sejjer",
+    "tentative": "Forsi",
+    "pending": "Mhux imwieġeb"
+  },
+  "tabs": {
+    "agenda": "Skeda",
+    "month": "Xahar",
+    "calendars": "Kalendarji",
+    "more": "Aktar"
+  },
+  "agenda": {
+    "title": "Skeda",
+    "newEvent": "Avveniment ġdid",
+    "emptyTitle": "Ebda avveniment li ġej",
+    "emptyDescription": "Ebda avveniment skedat f'dan il-perjodu.",
+    "allDay": "Il-jum kollu",
+    "eventCount": {
+      "one": "{count} avveniment",
+      "two": "{count} avvenimenti",
+      "few": "{count} avvenimenti",
+      "many": "{count} avveniment",
+      "other": "{count} avveniment"
+    }
+  },
+  "schedule": {
+    "earlier": "Aktar kmieni",
+    "yesterday": "Ilbieraħ",
+    "today": "Illum",
+    "tomorrow": "Għada",
+    "thisWeek": "Din il-ġimgħa",
+    "nextWeek": "Il-ġimgħa d-dieħla",
+    "later": "Iktar tard"
+  },
+  "month": {
+    "previousMonth": "Ix-xahar preċedenti",
+    "nextMonth": "Ix-xahar id-dieħel",
+    "noEventsTitle": "Xejn f'dan il-jum",
+    "noEventsDescription": "Mess il-plus biex iżżid avveniment."
+  },
+  "calendars": {
+    "title": "Kalendarji",
+    "mine": "Il-kalendarji tiegħi",
+    "shared": "Maqsuma miegħi",
+    "newCalendar": "Oħloq kalendarju",
+    "nameLabel": "Isem",
+    "namePlaceholder": "pereżempju, Xogħol, Personali",
+    "colorLabel": "Kulur",
+    "colorNames": {
+      "blue": "Blu",
+      "red": "Aħmar",
+      "green": "Aħdar",
+      "amber": "Amber",
+      "violet": "Violet",
+      "pink": "Roża",
+      "cyan": "Ċjan",
+      "orange": "Oranġjo",
+      "teal": "Teal",
+      "indigo": "Indigo"
+    },
+    "createFailed": "Il-kalendarju ma setax jinħoloq",
+    "emptyTitle": "Għad m'hemm l-ebda kalendarju",
+    "emptyDescription": "Oħloq wieħed biex tibda tippjana.",
+    "ensureFailed": "Il-kalendarju default tiegħek ma setax jiġi mwaqqaf"
+  },
+  "event": {
+    "detailTitle": "Avveniment",
+    "notFound": "Dak l-avveniment m'għadux jeżisti.",
+    "edit": "Editja l-avveniment",
+    "delete": "Ħassar l-avveniment",
+    "deleteFailed": "L-avveniment ma setax jitħassar",
+    "deleteTitle": "Tħassar l-avveniment?",
+    "deleteMessage": "\"{title}\" se jitħassar. Dan ma jistax jiġi rrevokat.",
+    "deleteAttendeesMessage": "Żgur li trid tħassar dan l-avveniment? Din l-azzjoni ma tistax tiġi rrevokata.",
+    "deleteAndNotify": "Ħassar u avża",
+    "deleteQuietly": "Ħassar mingħajr ma tavża",
+    "addDescription": "Żid deskrizzjoni...",
+    "details": "Dettalji",
+    "type": "Tip",
+    "calendar": "Kalendarju",
+    "when": "Meta",
+    "repeats": "Irrepeti",
+    "priority": "Prijorità",
+    "status": "Status",
+    "location": "Lokazzjoni",
+    "meeting": "Laqgħa",
+    "attendees": "Parteċipanti",
+    "created": "Maħluq",
+    "setPriority": "Issettja l-prijorità",
+    "setLocation": "Issettja l-lokazzjoni",
+    "addAttendees": "Żid parteċipanti",
+    "task": "Kompitu",
+    "autoScheduled": "Skedat awtomatikament",
+    "autoScheduledHint": "Imqiegħed minn WeldSuite minn kompitu jew attività mgħaqqda.",
+    "readOnly": "Għall-qari biss",
+    "readOnlyHint": "Dan il-kalendarju huwa maqsum miegħek għall-ħarsa biss."
+  },
+  "eventForm": {
+    "newTitle": "Avveniment ġdid",
+    "editTitle": "Editja l-avveniment",
+    "titleLabel": "Titlu",
+    "titlePlaceholder": "Titlu tal-avveniment",
+    "titleRequired": "It-titlu huwa obbligatorju",
+    "descriptionLabel": "Deskrizzjoni",
+    "descriptionPlaceholder": "Żid deskrizzjoni",
+    "calendarLabel": "Kalendarju",
+    "typeLabel": "Tip",
+    "allDayLabel": "Avveniment tal-jum kollu",
+    "startsLabel": "Ibda",
+    "endsLabel": "Tmiem",
+    "locationLabel": "Lokazzjoni",
+    "locationPlaceholder": "Żid lokazzjoni",
+    "virtualLabel": "Laqgħa virtwali",
+    "meetingUrlLabel": "URL tal-laqgħa",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Daħħal URL validu, li jibda b'http:// jew https://",
+    "statusLabel": "Status",
+    "priorityLabel": "Prijorità",
+    "repeatLabel": "Irrepeti",
+    "attendeesLabel": "Mistednin",
+    "addGuests": "Żid mistednin",
+    "attendeeEmailPlaceholder": "Indirizz tal-email",
+    "addAttendee": "Żid mistieden",
+    "removeAttendee": "Neħħi {name}",
+    "attendeeInvalid": "Daħħal indirizz tal-email validu",
+    "attendeeDuplicate": "Dak il-mistieden diġà jinsab fuq il-lista",
+    "attendeeLimit": "Avveniment jista' jkollu 100 mistieden l-aktar",
+    "notifyLabel": "Ibgħat email ta' aġġornament lill-parteċipanti kollha",
+    "submitCreate": "Oħloq",
+    "submitSave": "Aġġorna",
+    "noWritableCalendar": "Għandek bżonn kalendarju li tista' teditja qabel ma żżid avvenimenti.",
+    "endBeforeStart": "It-tmiem irid ikun wara l-bidu",
+    "pickDate": "Agħżel data",
+    "pickTime": "Agħżel ħin",
+    "createFailed": "L-avveniment ma setax jinħoloq",
+    "updateFailed": "L-avveniment ma setax jiġi ssejvjat"
+  },
+  "repeat": {
+    "none": "Ma jirrepetix",
+    "daily": "Kuljum",
+    "weekdays": "Kull jum tal-ġimgħa",
+    "weekly": "Kull ġimgħa",
+    "monthly": "Kull xahar",
+    "yearly": "Kull sena",
+    "everyDays": {
+      "one": "Kuljum ({count})",
+      "two": "Kull {count} jumejn",
+      "few": "Kull {count} ijiem",
+      "many": "Kull {count} jum",
+      "other": "Kull {count} jum"
+    },
+    "everyWeeks": {
+      "one": "Kull ġimgħa ({count})",
+      "two": "Kull {count} ġimagħtejn",
+      "few": "Kull {count} ġimgħat",
+      "many": "Kull {count} ġimgħa",
+      "other": "Kull {count} ġimgħa"
+    },
+    "everyMonths": {
+      "one": "Kull xahar ({count})",
+      "two": "Kull {count} xahrejn",
+      "few": "Kull {count} xhur",
+      "many": "Kull {count} xahar",
+      "other": "Kull {count} xahar"
+    },
+    "everyYears": {
+      "one": "Kull sena ({count})",
+      "two": "Kull {count} sentejn",
+      "few": "Kull {count} snin",
+      "many": "Kull {count} sena",
+      "other": "Kull {count} sena"
+    },
+    "onDays": "{rule} f'{days}",
+    "until": "{rule}, sa {date}",
+    "times": {
+      "one": "{count} darba",
+      "two": "{count} darbtejn",
+      "few": "{count} darbiet",
+      "many": "{count} darba",
+      "other": "{count} darba"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Jirrepeti fuq skeda personalizzata",
+    "keepCustom": "Żomm l-iskeda attwali"
+  },
+  "settings": {
+    "title": "Aktar",
+    "privacy": "Privatezza",
+    "privacyPolicy": "Politika tal-privatezza",
+    "terms": "Termini tas-servizz",
+    "contactSupport": "Ikkuntattja l-appoġġ"
+  }
+}

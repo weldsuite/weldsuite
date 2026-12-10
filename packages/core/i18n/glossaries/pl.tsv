@@ -1,0 +1,264 @@
+Invoice	Faktura
+Bill	Faktura zakupowa
+Customer	Klient
+Supplier	Dostawca
+Contact	Kontakt
+Company	Firma
+Lead	Lead
+Opportunity	Szansa sprzedaży
+Deal	Transakcja
+Pipeline	Lejek sprzedaży
+Quote	Oferta
+Ticket	Zgłoszenie
+Workspace	Przestrzeń robocza
+Member	Członek
+Role	Rola
+Permission	Uprawnienie
+Project	Projekt
+Task	Zadanie
+Sprint	Sprint
+Board	Tablica
+Document	Dokument
+Spreadsheet	Arkusz kalkulacyjny
+Form	Formularz
+Campaign	Kampania
+Subscription	Subskrypcja
+Plan	Plan
+Credits	Kredyty
+Warehouse	Magazyn
+Inventory	Zapasy
+Order	Zamówienie
+Product	Produkt
+Payment	Płatność
+Journal entry	Zapis księgowy
+Ledger	Księga główna
+Tax	Podatek
+VAT	VAT
+Payroll	Wynagrodzenia
+Employee	Pracownik
+Leave	Urlop
+Timesheet	Karta czasu pracy
+Meeting	Spotkanie
+Calendar	Kalendarz
+Event	Zdarzenie
+Mailbox	Skrzynka pocztowa
+Inbox	Odebrane
+Draft	Wersja robocza
+Template	Szablon
+Signature	Podpis
+Integration	Integracja
+Webhook	Webhook
+API key	Klucz API
+Automation	Automatyzacja
+Workflow	Przepływ pracy
+Agent	Agent
+Domain	Domena
+DNS record	Rekord DNS
+Dashboard	Pulpit
+Report	Raport
+Analytics	Analityka
+Settings	Ustawienia
+Notification	Powiadomienie
+Attachment	Załącznik
+Comment	Komentarz
+Assignee	Osoba przypisana
+Due date	Termin
+Priority	Priorytet
+Archive	Archiwizuj
+Export	Eksportuj
+Import	Importuj
+Sign in	Zaloguj się
+Sign out	Wyloguj się
+Password	Hasło
+Vault	Sejf
+Secret	Sekret
+Balance	Saldo
+Budget	Budżet
+Expense	Koszt
+Revenue	Przychody
+Reconciliation	Uzgadnianie
+Fiscal year	Rok obrotowy
+Credit note	Nota kredytowa
+Purchase order	Zamówienie zakupu
+Stock	Stan magazynowy
+Shipment	Przesyłka
+Refund	Zwrot
+Discount	Rabat
+Knowledge base	Baza wiedzy
+Article	Artykuł
+Conversation	Rozmowa
+Channel	Kanał
+Call	Połączenie
+Voicemail	Poczta głosowa
+Status	Status
+Cancel	Anuluj
+Name	Nazwa
+Delete	Usuń
+Description	Opis
+Email	E-mail
+Type	Typ
+Active	Aktywne
+Date	Data
+Notes	Notatki
+Save	Zapisz
+Edit	Edytuj
+Try again	Spróbuj ponownie
+Phone	Telefon
+Close	Zamknij
+Completed	Zakończona
+Open	Otwórz
+Total	Razem
+Amount	Kwota
+None	Brak
+Remove	Usuń
+Title	Tytuł
+Details	Szczegóły
+Other	Inne
+Saving…	Zapisywanie…
+Cancelled	Anulowana
+Actions	Działania
+Pending	Oczekujące
+Done	Gotowe
+All	Wszystkie
+State	Stan
+Created	Utworzono
+Failed	Nie powiodło się
+Value	Wartość
+Saving...	Zapisywanie...
+Reason	Powód
+Paid	Zapłacone
+Unknown	Nieznane
+Category	Kategoria
+Source	Źródło
+Currency	Waluta
+Today	Dzisiaj
+Country	Kraj
+High	Wysoki
+Overview	Przegląd
+Approved	Zatwierdzona
+From	Od
+Updated	Zaktualizowane
+Low	Niski
+Overdue	Przeterminowane
+Inactive	Nieaktywne
+City	Miasto
+Documents	Dokumenty
+Team	Zespół
+Medium	Średni
+People	Osoby
+Address	Adres
+Location	Lokalizacja
+Activity	Aktywność
+To	Do
+Duplicate	Duplikuj
+Back	Wstecz
+Create	Utwórz
+Owner	Właściciel
+Note	Notatka
+Reference	Numer referencyjny
+Website	Strona internetowa
+Closed	Zamknięte
+Error	Błąd
+Code	Kod
+Department	Dział
+Loading…	Ładowanie…
+Add	Dodaj
+Tags	Tagi
+Sent	Wysłane
+Period	Okres
+Archived	Zarchiwizowane
+Rename	Zmień nazwę
+Yes	Tak
+No	Nie
+Schedule	Harmonogram
+Creating...	Tworzenie...
+Paused	Wstrzymane
+Account	Konto
+Bank account	Konto bankowe
+Next	Dalej
+Number	Numer
+Clear	Wyczyść
+Tasks	Zadania
+First name	Imię
+Last name	Nazwisko
+Delete {name}?	Usunąć {name}?
+Subject	Temat
+Preview	Podgląd
+Save changes	Zapisz zmiany
+All statuses	Wszystkie statusy
+Loading...	Wczytywanie...
+Month	Miesiąc
+Rejected	Odrzucone
+Text	Tekst
+Urgent	Pilne
+Unassigned	Nieprzypisane
+number	liczba
+Projects	Projekty
+Actions for {name}	Działania dla {name}
+Time	Czas
+Customers	Klienci
+Due	Termin
+Mobile	Telefon komórkowy
+Approve	Zatwierdź
+Download	Pobierz
+Load more	Wczytaj więcej
+Disconnect	Rozłącz
+You	Ty
+Not set	Nie ustawiono
+Contacts	Kontakty
+In progress	W toku
+Link	Link
+History	Historia
+Undo	Cofnij
+Duration	Czas trwania
+Person	Osoba
+Manual	Ręczny
+Size	Rozmiar
+Events	Zdarzenia
+Sales	Sprzedaż
+Default	Domyślne
+Filed	Złożona
+View	Zobacz
+Copied	Skopiowano
+Reply	Odpowiedz
+Vendor	Dostawca
+Scheduled	Zaplanowana
+Change	Zmień
+Chat	Czat
+Share	Udostępnij
+Companies	Firmy
+Save Changes	Zapisz zmiany
+Labels	Etykiety
+Bills	Faktury zakupowe
+Expired	Wygasły
+Never	Nigdy
+Search	Szukaj
+General	Ogólne
+Review	Do sprawdzenia
+New	Nowy
+Day	Dzień
+Yesterday	Wczoraj
+Resolved	Rozwiązane
+Critical	Krytyczny
+Off	Wyłączone
+Subtotal	Suma częściowa
+More actions	Więcej działań
+File	Złóż
+Creating…	Tworzenie…
+Pause	Wstrzymaj
+Copy	Kopiuj
+Label	Etykieta
+Members	Członkowie
+Message	Wiadomość
+number1, [number2], …	liczba1, [liczba2], …
+Monthly	Miesięcznie
+Previous	Poprzednia
+Reject	Odrzuć
+Send	Wyślij
+Conversations	Rozmowy
+Method	Metoda
+Open menu	Otwórz menu
+Summary	Podsumowanie
+Retry	Ponów
+Untitled	Bez tytułu
+Templates	Szablony

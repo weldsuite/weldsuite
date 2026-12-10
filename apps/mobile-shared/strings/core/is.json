@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "Hætta við",
+    "tryAgain": "Reyna aftur",
+    "continue": "Halda áfram",
+    "signOut": "Skrá út",
+    "loading": "Hleð…",
+    "save": "Vista",
+    "delete": "Eyða",
+    "edit": "Breyta",
+    "done": "Lokið",
+    "close": "Loka",
+    "add": "Bæta við",
+    "search": "Leita",
+    "today": "Í dag",
+    "yesterday": "Í gær",
+    "tomorrow": "Á morgun",
+    "none": "Ekkert"
+  },
+  "signIn": {
+    "button": "Skrá inn",
+    "createAccount": "Búa til reikning",
+    "server": "Netþjónn: {server}",
+    "failed": "Innskráning tókst ekki. Reyndu aftur.",
+    "unreachable": "Ekki næst í innskráningarþjóninn. Athugaðu tenginguna og reyndu aftur."
+  },
+  "server": {
+    "unreachable": "Ekki næst í {server}. Athugaðu tenginguna og reyndu aftur.",
+    "notWeldsuite": "{server} er ekki WeldSuite-netþjónn.",
+    "noMobileSignIn": "{server} leyfir ekki farsímaforritin enn. Spurðu stjórnanda hans.",
+    "appUnavailable": "{app} er ekki í boði á {server}."
+  },
+  "workspace": {
+    "choose": "Veldu vinnusvæði",
+    "loading": "Hleð vinnusvæðum þínum…",
+    "noneTitle": "Ekkert vinnusvæði enn",
+    "noneDescription": "Reikningurinn þinn er ekki á neinu WeldSuite-vinnusvæði. Stofnaðu vinnusvæði á vefnum eða biddu um boð og athugaðu svo aftur.",
+    "checkAgain": "Athuga aftur"
+  },
+  "lock": {
+    "title": "{app} er læst",
+    "unlock": "Opna",
+    "noScreenLockTitle": "Settu upp skjálás",
+    "noScreenLockDescription": "{app} geymir gögnin þín á bak við skjálás símans. Stilltu aðgangskóða, PIN-númer eða mynstur í stillingum og komdu svo aftur.",
+    "openSettings": "Opna stillingar"
+  },
+  "update": {
+    "title": "Uppfæra {app}",
+    "description": "Þessi útgáfa af {app} virkar ekki lengur með netþjóninum þínum. Uppfærðu hana til að halda áfram.",
+    "button": "Opna appaverslunina"
+  },
+  "errors": {
+    "generic": "Eitthvað fór úrskeiðis. Reyndu aftur.",
+    "offline": "Þú ert án nettengingar. Tengdu þig við internetið og reyndu aftur.",
+    "forbidden": "Þú hefur ekki aðgang að þessu. Spurðu stjórnanda vinnusvæðis.",
+    "notFound": "Þetta er ekki lengur til.",
+    "loadFailed": "Ekki tókst að hlaða þessu."
+  },
+  "settings": {
+    "title": "Stillingar",
+    "account": "Reikningur",
+    "workspace": "Vinnusvæði",
+    "switchWorkspace": "Skipta um vinnusvæði",
+    "server": "Þjónn",
+    "security": "Öryggi",
+    "lock": "Læsa með {method}",
+    "lockDescription": "{app} biður um {method} þegar þú opnar það og aftur eftir eina mínútu í bakgrunni.",
+    "passcode": "Aðgangskóði",
+    "appearance": "Útlit",
+    "system": "Kerfi",
+    "light": "Ljóst",
+    "dark": "Dökkt",
+    "language": "Tungumál",
+    "notifications": "Tilkynningar",
+    "notificationsOn": "Kveikt",
+    "notificationsOff": "Slökkt er á tilkynningum fyrir {app}. Kveiktu á þeim í stillingum símans.",
+    "openSettings": "Opna stillingar",
+    "signOut": "Skrá út",
+    "signOutTitle": "Skrá út úr {app}?",
+    "signOutMessage": "Þú þarft að skrá þig inn aftur til að nota {app} í þessum síma.",
+    "version": "Útgáfa {version}",
+    "deleteAccount": "Eyða reikningi",
+    "deleteAccountTitle": "Eyða reikningnum þínum?",
+    "deleteAccountMessage": "Reikningnum þínum, prófílnum og aðgangi að öllum vinnusvæðum er eytt fyrir fullt og allt. Þú lýkur þessu á reikningssíðunni þinni.",
+    "deleteAccountContinue": "Fara á reikninginn minn",
+    "deleteAccountUnavailable": "Netþjónninn þinn býður ekki upp á þetta í forritinu. Biddu stjórnanda hans um að eyða reikningnum þínum."
+  }
+}

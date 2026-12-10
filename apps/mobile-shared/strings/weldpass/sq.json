@@ -1,0 +1,426 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "Anglisht",
+    "nl": "Nederlands",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Français",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Español",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Po ngarkohet…",
+    "tryAgain": "Provo përsëri",
+    "cancel": "Anulo",
+    "save": "Ruaj",
+    "saving": "Po ruhet…",
+    "delete": "Fshi",
+    "edit": "Ndrysho",
+    "close": "Mbyll",
+    "copy": "Kopjo",
+    "done": "Përfundoi",
+    "add": "Shto",
+    "back": "Prapa",
+    "on": "Aktiv",
+    "off": "Çaktivizuar",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Fjalëkalimet",
+    "vaults": "Kasafortat",
+    "generator": "Gjeneratori",
+    "settings": "Cilësimet"
+  },
+  "auth": {
+    "subtitle": "Fjalëkalimet e ekipit tuaj, në telefonin tuaj",
+    "signInTitle": "Hyni në WeldPass"
+  },
+  "noWorkspace": {
+    "title": "Ende pa hapësirë pune",
+    "description": "Llogaria juaj nuk është në asnjë hapësirë pune WeldSuite. Krijoni një në web ose kërkoni të ftoheni, pastaj kontrolloni përsëri.",
+    "create": "Krijo një hapësirë pune",
+    "check": "Kontrollo sërish",
+    "signOut": "Dil"
+  },
+  "lock": {
+    "title": "WeldPass është i kyçur",
+    "description": "Zhbllokoni për të parë kasafortat tuaja.",
+    "unlock": "Zhkyç",
+    "prompt": "Zhblloko WeldPass",
+    "revealPrompt": "Shfaq këtë artikull",
+    "copyPrompt": "Kopjo nga WeldPass",
+    "editPrompt": "Redakto këtë artikull",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "gjurma e gishtit",
+    "biometrics": "biometria",
+    "noScreenLockTitle": "Konfiguroni një kyçje ekrani",
+    "noScreenLockDescription": "WeldPass i mban fjalëkalimet tuaja pas kyçjes së ekranit të telefonit. Vendosni një kod, PIN ose motiv te Cilësimet, pastaj kthehuni.",
+    "openSettings": "Hap Cilësimet"
+  },
+  "types": {
+    "login": "Hyrje",
+    "note": "Shënim i sigurt",
+    "card": "Kartë",
+    "loginPlural": "Hyrje",
+    "notePlural": "Shënime",
+    "cardPlural": "Karta"
+  },
+  "items": {
+    "title": "Fjalëkalimet",
+    "search": "Kërko fjalëkalime",
+    "all": "Të gjitha",
+    "empty": "Ende pa fjalëkalime",
+    "emptyDescription": "Shtoni një hyrje, një shënim të sigurt ose një kartë. Ruhet në kasafortën tuaj personale, përveç nëse zgjidhni një të përbashkët.",
+    "noMatches": "Asgjë nuk përputhet",
+    "noMatchesDescription": "Provoni një kërkim ose filtër tjetër.",
+    "offlineBanner": "Jashtë linje · po shfaqet kopja nga {time}",
+    "add": "Shto artikull",
+    "count": {
+      "one": "{count} artikull",
+      "other": "{count} artikuj"
+    },
+    "hasTotp": "Ka kod 2FA"
+  },
+  "vaults": {
+    "title": "Kasafortat",
+    "personal": "Personale",
+    "personalDescription": "Vetëm ju mund ta shihni këtë kasafortë.",
+    "shared": "Ndarë",
+    "empty": "Ende pa kasaforta",
+    "emptyDescription": "Kasaforta juaj personale shfaqet këtu sapo WeldPass ta ketë konfiguruar.",
+    "roles": {
+      "viewer": "Shikues",
+      "editor": "Redaktori",
+      "manager": "Menaxheri",
+      "none": "Jo anëtar"
+    },
+    "members": {
+      "one": "{count} anëtar",
+      "other": "{count} anëtarë"
+    },
+    "noItems": "Kjo kasafortë është bosh",
+    "noItemsDescription": "Artikujt e shtuar këtu ndahen me të gjithë në kasafortë.",
+    "noItemsPersonalDescription": "Artikujt e shtuar këtu janë të dukshëm vetëm për ju.",
+    "readOnly": "Mund ta shikoni këtë kasafortë, por jo ta ndryshoni.",
+    "notMember": "Si administrator i hapësirës së punës mund të menaxhoni kush ka qasje në këtë kasafortë, por nuk mund të shihni fjalëkalimet në të. Shtoni veten si anëtar për t'i hapur.",
+    "notMemberTitle": "Nuk jeni anëtar i kësaj kasaforte"
+  },
+  "item": {
+    "username": "Emri i përdoruesit",
+    "password": "Fjalëkalimi",
+    "website": "Faqja e internetit",
+    "openWebsite": "Hap faqen e internetit",
+    "totp": "Kodi 2FA",
+    "totpExpires": {
+      "one": "{count}s të mbetura",
+      "other": "{count}s të mbetura"
+    },
+    "totpOffline": "Kërkon një lidhje",
+    "notes": "Shënime",
+    "content": "Shënim",
+    "cardholder": "Mbajtësi i kartës",
+    "number": "Numri i kartës",
+    "expiry": "Skadimi",
+    "cvc": "Kodi i sigurisë",
+    "apps": "Aplikacione Android",
+    "vault": "Kasafortë",
+    "show": "Shfaq",
+    "hide": "Fshih",
+    "hidden": "E fshehur",
+    "copied": "{field} u kopjua",
+    "copiedSecret": "{field} u kopjua. Do të pastrohet nga kujtesa e fragmenteve pas 30 sekondash.",
+    "deleteTitle": "Të fshihet “{title}”?",
+    "deleteMessage": "Kjo e heq artikullin për të gjithë ata që e shohin në këtë kasafortë. Ky veprim nuk mund të zhbëhet.",
+    "deletePersonalMessage": "Kjo e heq artikullin nga kasaforta juaj personale. Ky veprim nuk mund të zhbëhet.",
+    "deleted": "Artikulli u fshi",
+    "notFound": "Ky artikull nuk ekziston më",
+    "totpExpired": "Kodi ka skaduar.",
+    "totpFailed": "Kodi nuk u gjenerua.",
+    "showCode": "Shfaq kodin",
+    "copyCode": "Kopjo kodin",
+    "copyUsername": "Kopjo emrin e përdoruesit",
+    "copyPassword": "Kopjo fjalëkalimin",
+    "copyNumber": "Kopjo numrin e kartës",
+    "copyCvc": "Kopjo kodin e sigurisë",
+    "updatedMeta": "Përditësuar {time} · v{version}",
+    "auditNote": "Shfaqja ose kopjimi i një sekreti regjistrohet në aktivitetin e kasafortës."
+  },
+  "form": {
+    "editTitle": "Ndrysho “{title}”",
+    "type": "Lloji",
+    "vault": "Kasafortë",
+    "title": "Titulli",
+    "titleRequired": "Shkruani një titull.",
+    "url": "Faqja e internetit",
+    "urlPlaceholder": "https://example.com",
+    "username": "Emri i përdoruesit",
+    "password": "Fjalëkalimi",
+    "generate": "Gjenero",
+    "totp": "Kodi 2FA",
+    "totpHelp": "Ngjitni çelësin e konfigurimit (base32) ose lidhjen otpauth:// nga faqja.",
+    "notes": "Shënime",
+    "content": "Shënim",
+    "cardholder": "Mbajtësi i kartës",
+    "number": "Numri i kartës",
+    "expiry": "Skadimi",
+    "cvc": "Kodi i sigurisë",
+    "apps": "Aplikacione Android",
+    "appsHelp": "Emrat e paketave, një për rresht (p.sh. com.example.app). Telefoni juaj Android e ofron këtë hyrje në ato aplikacione.",
+    "appsInvalid": "Nuk është emër pakete Android: {apps}",
+    "noWritableVault": "Nuk mund të shtoni artikuj në asnjë kasafortë.",
+    "saved": "Artikulli u ruajt",
+    "created": "Elementi u shtua",
+    "fromAutofill": "Ruani hyrjen që sapo përdorët",
+    "addTitle": "Shto artikull",
+    "addDescription": "Zgjidhni çfarë të ruani dhe ku ta mbani.",
+    "editDescription": "Ruajtja zëvendëson artikullin dhe e mban versionin e mëparshëm në historikun e tij.",
+    "typeLocked": "Lloji nuk mund të ndryshohet pas krijimit të artikullit.",
+    "sharedVaultHint": "Të gjithë në këtë kasafortë do ta shohin këtë artikull.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "MM/VV"
+  },
+  "customFields": {
+    "title": "Fusha të personalizuara",
+    "add": "Shto fushë",
+    "label": "Etiketa",
+    "labelPlaceholder": "Emri i fushës",
+    "labelRequired": "Shkruani një etiketë.",
+    "value": "Vlera",
+    "kind": "Lloji",
+    "remove": "Hiq fushën",
+    "moveUp": "Lëviz lart",
+    "moveDown": "Lëviz poshtë",
+    "dateInvalid": "Përdorni VVVV-MM-DD.",
+    "datePlaceholder": "YYYY-MM-DD",
+    "limit": "Një artikull mund të ketë deri në 50 fusha të personalizuara.",
+    "copy": "Kopjo {field}",
+    "openLink": "Hap lidhjen",
+    "sendEmail": "Dërgo email",
+    "call": "Thirr",
+    "revealHint": "Shfaqeni artikullin për të parë fushat e tij të personalizuara.",
+    "kinds": {
+      "text": "Tekst",
+      "multiline": "Tekst me shumë rreshta",
+      "hidden": "E fshehur",
+      "url": "Lidhje",
+      "email": "Email",
+      "phone": "Telefoni",
+      "date": "Data"
+    }
+  },
+  "templates": {
+    "startFrom": "Shablloni",
+    "blank": "Pa shabllon",
+    "builtIn": "E integruar",
+    "workspace": "Hapësira juaj e punës",
+    "switchHint": "Ndërrimi i mban fushat që keni plotësuar."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Serveri",
+      "fields": {
+        "hostname": "Emri i hostit",
+        "port": "Porta",
+        "admin_url": "URL-ja e administrimit"
+      }
+    },
+    "database": {
+      "name": "Bazë të dhënash",
+      "fields": {
+        "host": "Organizatori",
+        "port": "Porta",
+        "database": "Bazë të dhënash",
+        "connection_string": "Vargu i lidhjes"
+      }
+    },
+    "api_key": {
+      "name": "Çelës API",
+      "fields": {
+        "key_id": "ID e çelësit",
+        "secret": "Sekret",
+        "endpoint": "Endpoint",
+        "expires": "Skadon"
+      }
+    },
+    "ssh_key": {
+      "name": "Çelës SSH",
+      "fields": {
+        "public_key": "Çelës publik",
+        "private_key": "Çelës privat",
+        "passphrase": "Frazëkalimi",
+        "fingerprint": "Shenja e gishtit"
+      }
+    },
+    "wifi": {
+      "name": "Rrjet Wi-Fi",
+      "fields": {
+        "network_name": "Emri i rrjetit",
+        "password": "Fjalëkalimi",
+        "security": "Siguria"
+      }
+    },
+    "software_licence": {
+      "name": "Licencë softueri",
+      "fields": {
+        "licence_key": "Çelësi i licencës",
+        "licensed_to": "Licencuar për",
+        "email": "Email",
+        "purchased": "Blerë",
+        "expires": "Skadon"
+      }
+    },
+    "bank_account": {
+      "name": "Llogaria bankare",
+      "fields": {
+        "account_holder": "Mbajtësi i llogarisë",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Banka"
+      }
+    },
+    "identity_document": {
+      "name": "Dokumenti i identitetit",
+      "fields": {
+        "document_number": "Numri i dokumentit",
+        "full_name": "Emri i plotë",
+        "date_of_birth": "Data e lindjes",
+        "issued": "Lëshuar",
+        "expires": "Skadon",
+        "country": "Shteti"
+      }
+    },
+    "card_pin": {
+      "name": "Kartë me PIN",
+      "fields": {
+        "pin": "PIN",
+        "billing_address": "Adresa e faturimit"
+      }
+    }
+  },
+  "generator": {
+    "title": "Gjeneratori",
+    "length": "Gjatësia: {count}",
+    "uppercase": "Shkronja të mëdha",
+    "digits": "Shifrat",
+    "symbols": "Simbole",
+    "regenerate": "Gjenero një tjetër",
+    "copy": "Kopjo fjalëkalimin",
+    "use": "Përdor këtë fjalëkalim",
+    "hint": "Shkronjat e ngjashme (l, 1, I, O, 0) janë lënë jashtë, që të lexohet ose të shtypet nga ekrani."
+  },
+  "strength": {
+    "weak": "E dobët",
+    "fair": "E mirë",
+    "strong": "E fortë"
+  },
+  "health": {
+    "title": "Shëndeti i fjalëkalimeve",
+    "weak": "E dobët",
+    "reused": "Të ripërdorura",
+    "old": "Të vjetra",
+    "fixHint": "Më të dobëtit së pari. Hapni një hyrje për të ndryshuar fjalëkalimin e saj.",
+    "reusedOn": {
+      "one": "Ripërdorur në {count} hyrje",
+      "other": "Ripërdorur në {count} hyrje"
+    },
+    "attentionTitle": "Kërkon vëmendje",
+    "allHealthy": "Të gjithë fjalëkalimet duken të shëndetshëm.",
+    "emptyDescription": "Shtoni hyrje me fjalëkalim dhe ato do të kontrollohen këtu."
+  },
+  "settings": {
+    "title": "Cilësimet",
+    "offline": "Kopje offline",
+    "offlineFooter": "Një kopje e enkriptuar e kasafortave që mund të hapni, që WeldPass të funksionojë pa lidhje. Ndryshimet kërkojnë lidhje.",
+    "offlineReady": "Në këtë telefon · sinkronizuar {time}",
+    "offlineSyncing": "Në këtë telefon · po sinkronizohet…",
+    "offlineLocked": "Hapet kur zhbllokoni WeldPass",
+    "offlineUnavailable": "Kërkon Face ID, Touch ID ose një gjurmë gishti të konfiguruar në këtë telefon.",
+    "offlineDisabled": "Hapësira juaj e punës i ka çaktivizuar kopjet offline.",
+    "offlineRevoked": "Kopja e këtij telefoni u hoq. Aktivizojeni përsëri për të mbajtur një kopje këtu.",
+    "offlineOff": "Ky server nuk mban kopje offline.",
+    "offlineNoConnection": "Jeni offline · kopja nga {time}",
+    "syncNow": "Sinkronizo tani",
+    "turnOnAgain": "Aktivizo përsëri",
+    "devices": "Telefonat me kopje",
+    "thisPhone": "Ky telefon",
+    "removeDevice": "Hiq",
+    "removeDeviceTitle": "Të hiqet “{name}”?",
+    "removeDeviceMessage": "Kopja e saj offline fshihet herën tjetër që lidhet.",
+    "removed": "Të hequra",
+    "lastSync": "Sinkronizuar {time}",
+    "neverSynced": "Asnjëherë i sinkronizuar",
+    "autofill": "Plotësim automatik",
+    "autofillOn": "WeldPass plotëson fjalëkalimet në aplikacione dhe faqe interneti.",
+    "autofillOff": "Aktivizoni WeldPass te cilësimet e plotësimit automatik të telefonit për të plotësuar fjalëkalimet në aplikacione dhe faqe interneti.",
+    "autofillNeedsCopy": "Plotësimi automatik lexon kopjen offline, ndaj ka nevojë për një të tillë në këtë telefon.",
+    "autofillTurnOn": "Aktivizo",
+    "security": "Siguria",
+    "lock": "Kyçe me {method}",
+    "lockAlwaysOn": "Gjithmonë aktiv. WeldPass kërkon përsëri pas një minute në sfond, dhe para se të shfaqë ose kopjojë një fjalëkalim.",
+    "health": "Shëndeti i fjalëkalimeve",
+    "workspace": "Hapësira e punës",
+    "switchWorkspace": "Ndërro hapësirën e punës",
+    "server": "Serveri",
+    "appearance": "Pamja",
+    "system": "Sistemi",
+    "light": "E çelët",
+    "dark": "E errët",
+    "language": "Gjuha",
+    "account": "Llogaria",
+    "signOut": "Dil",
+    "signOutTitle": "Të dilni nga WeldPass?",
+    "signOutMessage": "Duhet të hyni përsëri për të parë kasaforta tuaja në këtë telefon.",
+    "version": "Versioni {version}"
+  },
+  "errors": {
+    "generic": "Diçka shkoi keq. Provoni përsëri.",
+    "offline": "Jeni jashtë linje. Lidhuni me internetin dhe provoni përsëri.",
+    "forbidden": "Nuk keni akses për ta bërë këtë. Pyesni administratorin e kasafortës.",
+    "viewerOnly": "Mund ta shikoni këtë kasafortë, por jo ta ndryshoni.",
+    "notFound": "Ky artikull ose kasafortë nuk ekziston më.",
+    "crypto": "WeldPass nuk mund t’i hapë kasafortat në këtë server tani. Kërkojini administratorit tuaj të kontrollojë çelësin e WeldPass.",
+    "loadFailed": "Kasafortat tuaja nuk mund të ngarkoheshin."
+  },
+  "autofill": {
+    "fillWith": "Plotëso me WeldPass",
+    "unlockReason": "Zhbllokoni WeldPass për të plotësuar",
+    "choose": "Zgjidhni një hyrje",
+    "empty": "Nuk ka hyrje në WeldPass.",
+    "noCopy": "Hapni WeldPass dhe zhbllokojeni një herë, pastaj mund të plotësojë këtu."
+  }
+}

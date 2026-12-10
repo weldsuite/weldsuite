@@ -1,0 +1,205 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "Το ημερολόγιό σας, όπου κι αν βρίσκεστε"
+  },
+  "common": {
+    "create": "Δημιουργία",
+    "notSet": "Δεν έχει οριστεί",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Συνάντηση",
+    "call": "Κλήση",
+    "appointment": "Ραντεβού",
+    "event": "Συμβάν",
+    "reminder": "Εργασία",
+    "other": "Άλλο"
+  },
+  "status": {
+    "confirmed": "Επιβεβαιωμένη",
+    "tentative": "Προσωρινό",
+    "cancelled": "Ακυρώθηκε"
+  },
+  "priority": {
+    "low": "Χαμηλή",
+    "normal": "Κανονική",
+    "high": "Υψηλή",
+    "urgent": "Επείγον"
+  },
+  "response": {
+    "accepted": "Θα πάω",
+    "declined": "Δεν θα πάω",
+    "tentative": "Ίσως",
+    "pending": "Δεν απαντήθηκε"
+  },
+  "tabs": {
+    "agenda": "Προγραμματισμός",
+    "month": "Μήνας",
+    "calendars": "Ημερολόγια",
+    "more": "Περισσότερα"
+  },
+  "agenda": {
+    "title": "Προγραμματισμός",
+    "newEvent": "Νέο συμβάν",
+    "emptyTitle": "Δεν υπάρχουν προσεχή συμβάντα",
+    "emptyDescription": "Δεν υπάρχουν προγραμματισμένα συμβάντα σε αυτή την περίοδο.",
+    "allDay": "Όλη την ημέρα",
+    "eventCount": {
+      "one": "{count} συμβάν",
+      "other": "{count} συμβάντα"
+    }
+  },
+  "schedule": {
+    "earlier": "Παλαιότερα",
+    "yesterday": "Χθες",
+    "today": "Σήμερα",
+    "tomorrow": "Αύριο",
+    "thisWeek": "Αυτή την εβδομάδα",
+    "nextWeek": "Επόμενη εβδομάδα",
+    "later": "Αργότερα"
+  },
+  "month": {
+    "previousMonth": "Προηγούμενος μήνας",
+    "nextMonth": "Τον επόμενο μήνα",
+    "noEventsTitle": "Τίποτα αυτή την ημέρα",
+    "noEventsDescription": "Πατήστε το συν για να προσθέσετε ένα συμβάν."
+  },
+  "calendars": {
+    "title": "Ημερολόγια",
+    "mine": "Τα ημερολόγιά μου",
+    "shared": "Κοινοποιημένα σε μένα",
+    "newCalendar": "Δημιουργία ημερολογίου",
+    "nameLabel": "Όνομα",
+    "namePlaceholder": "π.χ. Εργασία, Προσωπικό",
+    "colorLabel": "Χρώμα",
+    "colorNames": {
+      "blue": "Μπλε",
+      "red": "Κόκκινο",
+      "green": "Πράσινο",
+      "amber": "Κεχριμπαρί",
+      "violet": "Βιολετί",
+      "pink": "Ροζ",
+      "cyan": "Κυανό",
+      "orange": "Πορτοκαλί",
+      "teal": "Πετρόλ",
+      "indigo": "Ινδικό"
+    },
+    "createFailed": "Το ημερολόγιο δεν μπόρεσε να δημιουργηθεί",
+    "emptyTitle": "Δεν υπάρχουν ακόμη ημερολόγια",
+    "emptyDescription": "Δημιουργήστε ένα για να αρχίσετε τον προγραμματισμό.",
+    "ensureFailed": "Το προεπιλεγμένο ημερολόγιό σας δεν μπόρεσε να ρυθμιστεί"
+  },
+  "event": {
+    "detailTitle": "Συμβάν",
+    "notFound": "Αυτό το συμβάν δεν υπάρχει πια.",
+    "edit": "Επεξεργασία συμβάντος",
+    "delete": "Διαγραφή συμβάντος",
+    "deleteFailed": "Το συμβάν δεν μπόρεσε να διαγραφεί",
+    "deleteTitle": "Διαγραφή συμβάντος;",
+    "deleteMessage": "Το «{title}» θα διαγραφεί. Αυτό δεν μπορεί να αναιρεθεί.",
+    "deleteAttendeesMessage": "Είστε βέβαιοι ότι θέλετε να διαγράψετε αυτό το συμβάν; Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.",
+    "deleteAndNotify": "Διαγραφή και ειδοποίηση",
+    "deleteQuietly": "Διαγραφή χωρίς ειδοποίηση",
+    "addDescription": "Προσθήκη περιγραφής...",
+    "details": "Λεπτομέρειες",
+    "type": "Τύπος",
+    "calendar": "Ημερολόγιο",
+    "when": "Πότε",
+    "repeats": "Επανάληψη",
+    "priority": "Προτεραιότητα",
+    "status": "Κατάσταση",
+    "location": "Τοποθεσία",
+    "meeting": "Συνάντηση",
+    "attendees": "Συμμετέχοντες",
+    "created": "Δημιουργήθηκε",
+    "setPriority": "Ορισμός προτεραιότητας",
+    "setLocation": "Ορισμός τοποθεσίας",
+    "addAttendees": "Προσθήκη συμμετεχόντων",
+    "task": "Εργασία",
+    "autoScheduled": "Αυτόματος προγραμματισμός",
+    "autoScheduledHint": "Τοποθετήθηκε από το WeldSuite από συνδεδεμένη εργασία ή δραστηριότητα.",
+    "readOnly": "Μόνο προβολή",
+    "readOnlyHint": "Αυτό το ημερολόγιο έχει κοινοποιηθεί σε εσάς μόνο για προβολή."
+  },
+  "eventForm": {
+    "newTitle": "Νέο συμβάν",
+    "editTitle": "Επεξεργασία συμβάντος",
+    "titleLabel": "Τίτλος",
+    "titlePlaceholder": "Τίτλος συμβάντος",
+    "titleRequired": "Ο τίτλος είναι υποχρεωτικός",
+    "descriptionLabel": "Περιγραφή",
+    "descriptionPlaceholder": "Προσθήκη περιγραφής",
+    "calendarLabel": "Ημερολόγιο",
+    "typeLabel": "Τύπος",
+    "allDayLabel": "Συμβάν ολοήμερο",
+    "startsLabel": "Έναρξη",
+    "endsLabel": "Λήξη",
+    "locationLabel": "Τοποθεσία",
+    "locationPlaceholder": "Προσθήκη τοποθεσίας",
+    "virtualLabel": "Εικονική συνάντηση",
+    "meetingUrlLabel": "URL συνάντησης",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Εισαγάγετε έγκυρο URL, που να ξεκινά με http:// ή https://",
+    "statusLabel": "Κατάσταση",
+    "priorityLabel": "Προτεραιότητα",
+    "repeatLabel": "Επανάληψη",
+    "attendeesLabel": "Καλεσμένοι",
+    "addGuests": "Προσθήκη καλεσμένων",
+    "attendeeEmailPlaceholder": "Διεύθυνση email",
+    "addAttendee": "Προσθήκη καλεσμένου",
+    "removeAttendee": "Αφαίρεση του {name}",
+    "attendeeInvalid": "Εισαγάγετε μια έγκυρη διεύθυνση email",
+    "attendeeDuplicate": "Αυτός ο καλεσμένος βρίσκεται ήδη στη λίστα",
+    "attendeeLimit": "Ένα συμβάν μπορεί να έχει το πολύ 100 καλεσμένους",
+    "notifyLabel": "Αποστολή email ενημέρωσης σε όλους τους συμμετέχοντες",
+    "submitCreate": "Δημιουργία",
+    "submitSave": "Ενημέρωση",
+    "noWritableCalendar": "Χρειάζεστε ημερολόγιο που μπορείτε να επεξεργαστείτε πριν προσθέσετε συμβάντα.",
+    "endBeforeStart": "Η λήξη πρέπει να είναι μετά την έναρξη",
+    "pickDate": "Επιλέξτε ημερομηνία",
+    "pickTime": "Επιλέξτε ώρα",
+    "createFailed": "Το συμβάν δεν μπόρεσε να δημιουργηθεί",
+    "updateFailed": "Το συμβάν δεν μπόρεσε να αποθηκευτεί"
+  },
+  "repeat": {
+    "none": "Δεν επαναλαμβάνεται",
+    "daily": "Κάθε ημέρα",
+    "weekdays": "Κάθε εργάσιμη ημέρα",
+    "weekly": "Κάθε εβδομάδα",
+    "monthly": "Κάθε μήνα",
+    "yearly": "Κάθε έτος",
+    "everyDays": {
+      "one": "Κάθε {count} ημέρα",
+      "other": "Κάθε {count} ημέρες"
+    },
+    "everyWeeks": {
+      "one": "Κάθε {count} εβδομάδα",
+      "other": "Κάθε {count} εβδομάδες"
+    },
+    "everyMonths": {
+      "one": "Κάθε {count} μήνα",
+      "other": "Κάθε {count} μήνες"
+    },
+    "everyYears": {
+      "one": "Κάθε {count} έτος",
+      "other": "Κάθε {count} έτη"
+    },
+    "onDays": "{rule} τις εξής ημέρες: {days}",
+    "until": "{rule}, έως {date}",
+    "times": {
+      "one": "{count} φορά",
+      "other": "{count} φορές"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Επαναλαμβάνεται με προσαρμοσμένο πρόγραμμα",
+    "keepCustom": "Διατήρηση του τρέχοντος προγράμματος"
+  },
+  "settings": {
+    "title": "Περισσότερα",
+    "privacy": "Απόρρητο",
+    "privacyPolicy": "Πολιτική απορρήτου",
+    "terms": "Όροι χρήσης",
+    "contactSupport": "Επικοινωνία με την υποστήριξη"
+  }
+}

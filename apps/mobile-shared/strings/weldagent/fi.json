@@ -1,0 +1,188 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "Tekoälyagentit työtilallesi"
+  },
+  "tabs": {
+    "home": "Etusivu",
+    "agents": "Agentit",
+    "newChat": "Uusi keskustelu",
+    "activity": "Toiminta",
+    "more": "Lisää"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Mietitään…",
+    "send": "Lähetä",
+    "pause": "Keskeytä",
+    "activate": "Aktivoi",
+    "runNow": "Suorita nyt",
+    "running": "Suoritetaan…",
+    "back": "Takaisin"
+  },
+  "status": {
+    "draft": "Luonnos",
+    "setup": "Määritetään…",
+    "active": "Aktiivinen",
+    "paused": "Keskeytetty",
+    "queued": "Jonossa",
+    "running": "Käynnissä",
+    "completed": "Valmis",
+    "failed": "Epäonnistui",
+    "cancelled": "Peruutettu",
+    "deferred": "Lykätty",
+    "success": "Onnistui"
+  },
+  "relativeTime": {
+    "never": "Ei koskaan",
+    "justNow": "Juuri nyt",
+    "minutesAgo": "{count} min sitten",
+    "hoursAgo": "{count} t sitten",
+    "daysAgo": "{count} pv sitten"
+  },
+  "home": {
+    "title": "Etusivu",
+    "credits": "Kreditit",
+    "creditsSub": {
+      "one": "{count} jäljellä",
+      "other": "{count} jäljellä"
+    },
+    "creditsLow": "Vähissä",
+    "creditsEmpty": "Tyhjä",
+    "newChat": "Uusi keskustelu",
+    "newChatSub": "Keskustele jonkin työtilasi agentin kanssa",
+    "newAgent": "Uusi agentti",
+    "recentChats": "Viimeisimmät keskustelut",
+    "recentRuns": "Viimeisimmät ajot",
+    "emptyChats": "Ei vielä keskusteluja",
+    "emptyChatsSub": "Aloita keskustelu jonkin työtilasi agentin kanssa.",
+    "emptyRuns": "Ei vielä agenttiajoja",
+    "emptyRunsSub": "Aktivoi agentti ja suorita se tai odota, että jokin tapahtuma käynnistää sen."
+  },
+  "agents": {
+    "title": "Agentit",
+    "searchPlaceholder": "Hae agentteja",
+    "createButton": "Uusi agentti",
+    "emptyTitle": "Ei vielä agentteja",
+    "emptySub": "Luo työtilan agentti ohjeineen ja oikeuksineen.",
+    "noResultsTitle": "Ei vastaavia agentteja",
+    "untitled": "Nimetön agentti",
+    "readyPreview": "Valmis keskusteluun",
+    "lastRun": "Viimeisin ajo {time}",
+    "runs": {
+      "one": "{count} ajo",
+      "other": "{count} ajoa"
+    }
+  },
+  "agentDetail": {
+    "title": "Agentti",
+    "name": "Nimi",
+    "namePlaceholder": "Liidiavustaja",
+    "description": "Kuvaus",
+    "descriptionPlaceholder": "Mitä tämä agentti tekee",
+    "instructions": "Ohjeet",
+    "instructionsPlaceholder": "Kun uusi yhteyshenkilö luodaan, listaa viimeisimmät henkilöt…",
+    "permissions": "Oikeudet",
+    "permissionsHint": "Työkalut avautuvat, kun vastaava oikeus myönnetään.",
+    "tools": "Avautuneet työkalut",
+    "noTools": "Ei vielä avattuja työkaluja. Myönnä oikeuksia yllä.",
+    "runs": "Viimeisimmät ajot",
+    "noRuns": "Ei vielä ajoja",
+    "save": "Tallenna",
+    "saved": "Tallennettu",
+    "readOnly": "Vain agentin omistaja tai työtilan ylläpitäjä voi muokata sitä.",
+    "delete": "Poista agentti",
+    "deleteConfirm": "Poistetaanko tämä agentti? Aiempi ajohistoria säilyy.",
+    "runNow": "Suorita nyt",
+    "runPromptPlaceholder": "Valinnainen viesti tälle ajolle",
+    "runFailed": "Ajo epäonnistui",
+    "runSucceeded": "Ajo valmistui",
+    "eventSubscriptions": "Tapahtumatilaukset",
+    "chat": "Keskustele tämän agentin kanssa"
+  },
+  "agentNew": {
+    "title": "Uusi agentti",
+    "create": "Luo"
+  },
+  "chat": {
+    "title": "Chat",
+    "newTitle": "Uusi keskustelu",
+    "pickAgent": "Kenen pitäisi vastata?",
+    "yourAgents": "Agenttisi",
+    "needsCredits": "Keskustelut vaativat krediittejä, eikä työtilassasi ole niitä jäljellä. Lisää krediittejä aloittaaksesi keskustelun.",
+    "composerNoCredits": "Krediitit loppu",
+    "composerPlaceholder": "Kysy mitä tahansa…",
+    "empty": "Aloita lähettämällä viesti",
+    "creditsEmpty": "Työtilasi tekoälykrediitit ovat loppu. Lisää krediittejä verkossa jatkaaksesi keskustelua.",
+    "aiUnavailable": "Tekoäly ei ole juuri nyt käytettävissä tällä palvelimella.",
+    "topUp": "Näytä krediitit"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Kaavio",
+      "stats": "Luvut",
+      "table": "Taulukko",
+      "records": "Tietueet"
+    },
+    "expand": "Laajenna",
+    "share": "Jaa tiedot",
+    "other": "Muu",
+    "showAllRows": {
+      "one": "Näytä {count} rivi",
+      "other": "Näytä kaikki {count} riviä"
+    },
+    "askPrompt": "Kerro lisää kohteesta “{label}” kohdassa “{title}”.",
+    "askPromptValue": "Kerro lisää kohteesta “{label}” ({value}) kohdassa “{title}”.",
+    "csv": {
+      "label": "Nimike",
+      "value": "Arvo",
+      "change": "Muutos (%)",
+      "type": "Tyyppi",
+      "status": "Tila",
+      "details": "Tiedot",
+      "id": "Tunnus"
+    }
+  },
+  "activity": {
+    "title": "Toiminta",
+    "emptyTitle": "Ei vielä mitään",
+    "emptySub": "Agenttiajot ja vastaukset näkyvät tässä.",
+    "triggerManual": "Manuaalinen",
+    "triggerEvent": "Tapahtuma",
+    "triggerChat": "Chat",
+    "triggerRoutine": "Rutiini"
+  },
+  "more": {
+    "title": "Lisää",
+    "workspace": "Työtila",
+    "credits": "Kreditit",
+    "creditsSub": "Saldo ja käyttö",
+    "settings": "Asetukset",
+    "settingsSub": "Ulkoasu, ilmoitukset, uloskirjautuminen"
+  },
+  "credits": {
+    "title": "Kreditit",
+    "balance": "Saldo",
+    "remaining": {
+      "one": "{count} jäljellä",
+      "other": "{count} jäljellä"
+    },
+    "allocation": "Kuukausikiintiö",
+    "used": "{percent} % käytetty tällä jaksolla",
+    "exhausted": "Tämän työtilan tekoälykrediitit ovat loppu.",
+    "low": "Krediitit ovat vähissä.",
+    "topUpWeb": "Lisää krediittejä verkossa",
+    "topUpHint": "Osta krediittejä verkossa – sovelluksensisäinen osto ei ole vielä käytettävissä.",
+    "resets": "Nollautuu",
+    "daysRemaining": {
+      "one": "{count} päivä",
+      "other": "{count} päivää"
+    }
+  },
+  "settings": {
+    "title": "Asetukset"
+  },
+  "notifications": {
+    "channel": "Agenttiajot ja vastaukset"
+  }
+}

@@ -170,26 +170,26 @@
     "monthly": "Jeden Monat",
     "yearly": "Jedes Jahr",
     "everyDays": {
-      "one": "Every day",
-      "other": "Every {count} days"
+      "one": "Jeden {count}. Tag",
+      "other": "Alle {count} Tage"
     },
     "everyWeeks": {
-      "one": "Every week",
-      "other": "Every {count} weeks"
+      "one": "Jede {count}. Woche",
+      "other": "Alle {count} Wochen"
     },
     "everyMonths": {
-      "one": "Every month",
-      "other": "Every {count} months"
+      "one": "Jeden {count}. Monat",
+      "other": "Alle {count} Monate"
     },
     "everyYears": {
-      "one": "Every year",
-      "other": "Every {count} years"
+      "one": "Jedes {count}. Jahr",
+      "other": "Alle {count} Jahre"
     },
     "onDays": "{rule} am {days}",
     "until": "{rule}, bis {date}",
     "times": {
-      "one": "once",
-      "other": "{count} times"
+      "one": "{count}-mal",
+      "other": "{count}-mal"
     },
     "withLimit": "{rule}, {limit}",
     "custom": "Wiederholt sich nach eigenem Zeitplan",

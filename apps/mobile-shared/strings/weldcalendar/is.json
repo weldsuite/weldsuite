@@ -1,0 +1,205 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "Dagatalið þitt, hvar sem þú ert"
+  },
+  "common": {
+    "create": "Búa til",
+    "notSet": "Ekki stillt",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Fundur",
+    "call": "Hringja",
+    "appointment": "Stefnumót",
+    "event": "Atburður",
+    "reminder": "Verk",
+    "other": "Annað"
+  },
+  "status": {
+    "confirmed": "Staðfest",
+    "tentative": "Til bráðabirgða",
+    "cancelled": "Hætt við"
+  },
+  "priority": {
+    "low": "Lágt",
+    "normal": "Venjulegt",
+    "high": "Hátt",
+    "urgent": "Brýnt"
+  },
+  "response": {
+    "accepted": "Mæti",
+    "declined": "Mæti ekki",
+    "tentative": "Kannski",
+    "pending": "Ósvarað"
+  },
+  "tabs": {
+    "agenda": "Áætlun",
+    "month": "Mánuður",
+    "calendars": "Dagatöl",
+    "more": "Meira"
+  },
+  "agenda": {
+    "title": "Áætlun",
+    "newEvent": "Nýr viðburður",
+    "emptyTitle": "Engir væntanlegir viðburðir",
+    "emptyDescription": "Engir viðburðir á dagskrá á þessu tímabili.",
+    "allDay": "Allan daginn",
+    "eventCount": {
+      "one": "{count} viðburður",
+      "other": "{count} viðburðir"
+    }
+  },
+  "schedule": {
+    "earlier": "Fyrr",
+    "yesterday": "Í gær",
+    "today": "Í dag",
+    "tomorrow": "Á morgun",
+    "thisWeek": "Þessi vika",
+    "nextWeek": "Næsta vika",
+    "later": "Síðar"
+  },
+  "month": {
+    "previousMonth": "Fyrri mánuður",
+    "nextMonth": "Næsti mánuður",
+    "noEventsTitle": "Ekkert á þessum degi",
+    "noEventsDescription": "Ýttu á plúsinn til að bæta við viðburði."
+  },
+  "calendars": {
+    "title": "Dagatöl",
+    "mine": "Dagatölin mín",
+    "shared": "Deilt með mér",
+    "newCalendar": "Búa til dagatal",
+    "nameLabel": "Nafn",
+    "namePlaceholder": "t.d. Vinna, Einkalíf",
+    "colorLabel": "Litur",
+    "colorNames": {
+      "blue": "Blár",
+      "red": "Rauður",
+      "green": "Grænn",
+      "amber": "Raf",
+      "violet": "Fjólulitur",
+      "pink": "Bleikur",
+      "cyan": "Blágrænn",
+      "orange": "Appelsínugulur",
+      "teal": "Grænblár",
+      "indigo": "Indígó"
+    },
+    "createFailed": "Ekki tókst að búa til dagatalið",
+    "emptyTitle": "Engin dagatöl enn",
+    "emptyDescription": "Búðu til eitt til að byrja að skipuleggja.",
+    "ensureFailed": "Ekki tókst að setja upp sjálfgefna dagatalið þitt"
+  },
+  "event": {
+    "detailTitle": "Atburður",
+    "notFound": "Þessi viðburður er ekki lengur til.",
+    "edit": "Breyta viðburði",
+    "delete": "Eyða viðburði",
+    "deleteFailed": "Ekki tókst að eyða viðburðinum",
+    "deleteTitle": "Eyða viðburði?",
+    "deleteMessage": "„{title}“ verður eytt. Ekki er hægt að afturkalla þetta.",
+    "deleteAttendeesMessage": "Ertu viss um að þú viljir eyða þessum viðburði? Ekki er hægt að afturkalla þessa aðgerð.",
+    "deleteAndNotify": "Eyða og tilkynna",
+    "deleteQuietly": "Eyða án tilkynningar",
+    "addDescription": "Bæta við lýsingu...",
+    "details": "Nánar",
+    "type": "Tegund",
+    "calendar": "Dagatal",
+    "when": "Hvenær",
+    "repeats": "Endurtaka",
+    "priority": "Forgangur",
+    "status": "Staða",
+    "location": "Staðsetning",
+    "meeting": "Fundur",
+    "attendees": "Þátttakendur",
+    "created": "Búið til",
+    "setPriority": "Stilla forgang",
+    "setLocation": "Velja staðsetningu",
+    "addAttendees": "Bæta við þátttakendum",
+    "task": "Verk",
+    "autoScheduled": "Sjálfvirkt tímasett",
+    "autoScheduledHint": "Sett af WeldSuite út frá tengdu verki eða aðgerð.",
+    "readOnly": "Aðeins skoða",
+    "readOnlyHint": "Þessu dagatali er deilt með þér til skoðunar."
+  },
+  "eventForm": {
+    "newTitle": "Nýr viðburður",
+    "editTitle": "Breyta viðburði",
+    "titleLabel": "Titill",
+    "titlePlaceholder": "Heiti viðburðar",
+    "titleRequired": "Titill er áskilinn",
+    "descriptionLabel": "Lýsing",
+    "descriptionPlaceholder": "Bæta við lýsingu",
+    "calendarLabel": "Dagatal",
+    "typeLabel": "Tegund",
+    "allDayLabel": "Viðburður allan daginn",
+    "startsLabel": "Byrja",
+    "endsLabel": "Lok",
+    "locationLabel": "Staðsetning",
+    "locationPlaceholder": "Bæta við staðsetningu",
+    "virtualLabel": "Sýndarfundur",
+    "meetingUrlLabel": "Vefslóð fundar",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Sláðu inn gilda vefslóð sem byrjar á http:// eða https://",
+    "statusLabel": "Staða",
+    "priorityLabel": "Forgangur",
+    "repeatLabel": "Endurtaka",
+    "attendeesLabel": "Gestir",
+    "addGuests": "Bæta við gestum",
+    "attendeeEmailPlaceholder": "Netfang",
+    "addAttendee": "Bæta við gesti",
+    "removeAttendee": "Fjarlægja {name}",
+    "attendeeInvalid": "Sláðu inn gilt netfang",
+    "attendeeDuplicate": "Þessi gestur er þegar á listanum",
+    "attendeeLimit": "Viðburður getur haft í mesta lagi 100 gesti",
+    "notifyLabel": "Senda uppfærslupóst til allra þátttakenda",
+    "submitCreate": "Búa til",
+    "submitSave": "Uppfæra",
+    "noWritableCalendar": "Þú þarft dagatal sem þú getur breytt áður en þú bætir við viðburðum.",
+    "endBeforeStart": "Lok verða að vera á eftir upphafi",
+    "pickDate": "Veldu dagsetningu",
+    "pickTime": "Veldu tíma",
+    "createFailed": "Ekki tókst að búa til viðburðinn",
+    "updateFailed": "Ekki tókst að vista viðburðinn"
+  },
+  "repeat": {
+    "none": "Endurtekst ekki",
+    "daily": "Á hverjum degi",
+    "weekdays": "Alla virka daga",
+    "weekly": "Í hverri viku",
+    "monthly": "Mánaðarlega",
+    "yearly": "Á hverju ári",
+    "everyDays": {
+      "one": "Á {count} dags fresti",
+      "other": "Á {count} daga fresti"
+    },
+    "everyWeeks": {
+      "one": "Á {count} viku fresti",
+      "other": "Á {count} vikna fresti"
+    },
+    "everyMonths": {
+      "one": "Á {count} mánaðar fresti",
+      "other": "Á {count} mánaða fresti"
+    },
+    "everyYears": {
+      "one": "Á {count} árs fresti",
+      "other": "Á {count} ára fresti"
+    },
+    "onDays": "{rule} á {days}",
+    "until": "{rule}, til {date}",
+    "times": {
+      "one": "{count} sinni",
+      "other": "{count} sinnum"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Endurtekst eftir sérsniðinni áætlun",
+    "keepCustom": "Halda núverandi áætlun"
+  },
+  "settings": {
+    "title": "Meira",
+    "privacy": "Persónuvernd",
+    "privacyPolicy": "Persónuverndarstefna",
+    "terms": "Þjónustuskilmálar",
+    "contactSupport": "Hafa samband við þjónustuver"
+  }
+}

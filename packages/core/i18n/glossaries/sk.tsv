@@ -1,0 +1,264 @@
+Invoice	Faktúra
+Bill	Faktúra dodávateľa
+Customer	Zákazník
+Supplier	Dodávateľ
+Contact	Kontakt
+Company	Spoločnosť
+Lead	Potenciálny zákazník
+Opportunity	Obchodná príležitosť
+Deal	Obchod
+Pipeline	Obchodný proces
+Quote	Cenová ponuka
+Ticket	Tiket
+Workspace	Pracovný priestor
+Member	Člen
+Role	Rola
+Permission	Oprávnenie
+Project	Projekt
+Task	Úloha
+Sprint	Šprint
+Board	Tabuľa
+Document	Dokument
+Spreadsheet	Tabuľka
+Form	Formulár
+Campaign	Kampaň
+Subscription	Predplatné
+Plan	Plán
+Credits	Kredity
+Warehouse	Sklad
+Inventory	Inventár
+Order	Objednávka
+Product	Produkt
+Payment	Platba
+Journal entry	Účtovný zápis
+Ledger	Hlavná kniha
+Tax	Daň
+VAT	DPH
+Payroll	Mzdy
+Employee	Zamestnanec
+Leave	Dovolenka
+Timesheet	Dochádzka
+Meeting	Stretnutie
+Calendar	Kalendár
+Event	Udalosť
+Mailbox	Schránka
+Inbox	Doručená pošta
+Draft	Koncept
+Template	Šablóna
+Signature	Podpis
+Integration	Integrácia
+Webhook	Webhook
+API key	Kľúč API
+Automation	Automatizácia
+Workflow	Pracovný postup
+Agent	Agent
+Domain	Doména
+DNS record	Záznam DNS
+Dashboard	Prehľad
+Report	Report
+Analytics	Analytika
+Settings	Nastavenia
+Notification	Upozornenie
+Attachment	Príloha
+Comment	Komentár
+Assignee	Riešiteľ
+Due date	Termín splnenia
+Priority	Priorita
+Archive	Archivovať
+Export	Exportovať
+Import	Importovať
+Sign in	Prihlásiť sa
+Sign out	Odhlásiť sa
+Password	Heslo
+Vault	Trezor
+Secret	Tajomstvo
+Balance	Zostatok
+Budget	Rozpočet
+Expense	Výdavok
+Revenue	Výnosy
+Reconciliation	Zosúladenie
+Fiscal year	Fiškálny rok
+Credit note	Dobropis
+Purchase order	Nákupná objednávka
+Stock	Zásoby
+Shipment	Zásielka
+Refund	Vrátenie platby
+Discount	Zľava
+Knowledge base	Znalostná báza
+Article	Článok
+Conversation	Konverzácia
+Channel	Kanál
+Call	Hovor
+Voicemail	Hlasová schránka
+Status	Stav
+Cancel	Zrušiť
+Name	Názov
+Delete	Odstrániť
+Description	Popis
+Email	E-mail
+Type	Typ
+Active	Aktívny
+Date	Dátum
+Notes	Poznámky
+Save	Uložiť
+Edit	Upraviť
+Try again	Skúsiť znova
+Phone	Telefón
+Close	Zavrieť
+Completed	Dokončené
+Open	Otvoriť
+Total	Spolu
+Amount	Suma
+None	Žiadne
+Remove	Odstrániť
+Title	Názov
+Details	Podrobnosti
+Other	Iné
+Saving…	Ukladá sa…
+Cancelled	Zrušené
+Actions	Akcie
+Pending	Čaká sa
+Done	Hotovo
+All	Všetky
+State	Stav
+Created	Vytvorené
+Failed	Zlyhalo
+Value	Hodnota
+Saving...	Ukladá sa...
+Reason	Dôvod
+Paid	Zaplatené
+Unknown	Neznáme
+Category	Kategória
+Source	Zdroj
+Currency	Mena
+Today	Dnes
+Country	Krajina
+High	Vysoká
+Overview	Prehľad
+Approved	Schválené
+From	Od
+Updated	Aktualizované
+Low	Nízka
+Overdue	Po termíne
+Inactive	Neaktívny
+City	Mesto
+Documents	Dokumenty
+Team	Tím
+Medium	Stredná
+People	Ľudia
+Address	Adresa
+Location	Miesto
+Activity	Aktivita
+To	Do
+Duplicate	Duplikovať
+Back	Späť
+Create	Vytvoriť
+Owner	Vlastník
+Note	Poznámka
+Reference	Referencia
+Website	Webová stránka
+Closed	Uzavreté
+Error	Chyba
+Code	Kód
+Department	Oddelenie
+Loading…	Načítava sa…
+Add	Pridať
+Tags	Štítky
+Sent	Odoslané
+Period	Obdobie
+Archived	Archivované
+Rename	Premenovať
+Yes	Áno
+No	Nie
+Schedule	Naplánovať
+Creating...	Vytvára sa...
+Paused	Pozastavené
+Account	Účet
+Bank account	Bankový účet
+Next	Ďalej
+Number	Číslo
+Clear	Vymazať
+Tasks	Úlohy
+First name	Meno
+Last name	Priezvisko
+Delete {name}?	Odstrániť {name}?
+Subject	Predmet
+Preview	Náhľad
+Save changes	Uložiť zmeny
+All statuses	Všetky stavy
+Loading...	Načítava sa...
+Month	Mesiac
+Rejected	Zamietnuté
+Text	Text
+Urgent	Naliehavé
+Unassigned	Nepriradené
+number	číslo
+Projects	Projekty
+Actions for {name}	Akcie pre {name}
+Time	Čas
+Customers	Zákazníci
+Due	Termín
+Mobile	Mobil
+Approve	Schváliť
+Download	Stiahnuť
+Load more	Načítať viac
+Disconnect	Odpojiť
+You	Vy
+Not set	Nenastavené
+Contacts	Kontakty
+In progress	Prebieha
+Link	Odkaz
+History	História
+Undo	Späť
+Duration	Trvanie
+Person	Osoba
+Manual	Manuálne
+Size	Veľkosť
+Events	Udalosti
+Sales	Predaj
+Default	Predvolené
+Filed	Podané
+View	Zobraziť
+Copied	Skopírované
+Reply	Odpovedať
+Vendor	Dodávateľ
+Scheduled	Naplánované
+Change	Zmeniť
+Chat	Chat
+Share	Zdieľať
+Companies	Spoločnosti
+Save Changes	Uložiť zmeny
+Labels	Štítky
+Bills	Faktúry dodávateľov
+Expired	Platnosť vypršala
+Never	Nikdy
+Search	Hľadať
+General	Všeobecné
+Review	Skontrolovať
+New	Nový
+Day	Deň
+Yesterday	Včera
+Resolved	Vyriešené
+Critical	Kritická
+Off	Vypnuté
+Subtotal	Medzisúčet
+More actions	Ďalšie akcie
+File	Súbor
+Creating…	Vytvára sa…
+Pause	Pozastaviť
+Copy	Kopírovať
+Label	Štítok
+Members	Členovia
+Message	Správa
+number1, [number2], …	číslo1, [číslo2], …
+Monthly	Mesačne
+Previous	Predchádzajúce
+Reject	Zamietnuť
+Send	Odoslať
+Conversations	Konverzácie
+Method	Spôsob
+Open menu	Otvoriť ponuku
+Summary	Súhrn
+Retry	Skúsiť znova
+Untitled	Bez názvu
+Templates	Šablóny

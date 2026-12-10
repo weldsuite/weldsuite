@@ -1,0 +1,430 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "Енглески",
+    "nl": "Холандски",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Француски",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Шпански",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Учитавање…",
+    "tryAgain": "Покушај поново",
+    "cancel": "Откажи",
+    "save": "Сачувај",
+    "saving": "Чување…",
+    "delete": "Обриши",
+    "edit": "Уреди",
+    "close": "Затвори",
+    "copy": "Копирај",
+    "done": "Готово",
+    "add": "Додај",
+    "back": "Назад",
+    "on": "Укључено",
+    "off": "Искључено",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Лозинке",
+    "vaults": "Сефови",
+    "generator": "Генератор",
+    "settings": "Подешавања"
+  },
+  "auth": {
+    "subtitle": "Лозинке вашег тима, на вашем телефону",
+    "signInTitle": "Пријавите се у WeldPass"
+  },
+  "noWorkspace": {
+    "title": "Још нема радног простора",
+    "description": "Ваш налог није у WeldSuite радном простору. Направите га на вебу или затражите позивницу, па поново проверите.",
+    "create": "Направи радни простор",
+    "check": "Провери поново",
+    "signOut": "Одјави се"
+  },
+  "lock": {
+    "title": "WeldPass је закључан",
+    "description": "Откључајте да бисте видели своје сефове.",
+    "unlock": "Откључај",
+    "prompt": "Откључај WeldPass",
+    "revealPrompt": "Прикажи ову ставку",
+    "copyPrompt": "Копирај из WeldPass-а",
+    "editPrompt": "Измени ову ставку",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "отисак прста",
+    "biometrics": "биометрија",
+    "noScreenLockTitle": "Подесите закључавање екрана",
+    "noScreenLockDescription": "WeldPass чува ваше лозинке иза закључавања екрана вашег телефона. Подесите шифру, PIN или шаблон у подешавањима, па се вратите.",
+    "openSettings": "Отвори подешавања"
+  },
+  "types": {
+    "login": "Пријава",
+    "note": "Безбедносна белешка",
+    "card": "Картица",
+    "loginPlural": "Пријаве",
+    "notePlural": "Напомене",
+    "cardPlural": "Картице"
+  },
+  "items": {
+    "title": "Лозинке",
+    "search": "Претражи лозинке",
+    "all": "Све",
+    "empty": "Још нема лозинки",
+    "emptyDescription": "Додајте пријаву, безбедну белешку или картицу. Чува се у вашем личном сефу осим ако изаберете заједнички.",
+    "noMatches": "Ништа не одговара",
+    "noMatchesDescription": "Покушајте другу претрагу или филтер.",
+    "offlineBanner": "Офлајн · приказује се копија из {time}",
+    "add": "Додај ставку",
+    "count": {
+      "one": "{count} ставка",
+      "few": "{count} ставке",
+      "other": "{count} ставки"
+    },
+    "hasTotp": "Има 2FA код"
+  },
+  "vaults": {
+    "title": "Сефови",
+    "personal": "Лично",
+    "personalDescription": "Само ви можете да видите овај сеф.",
+    "shared": "Подељено",
+    "empty": "Још нема сефова",
+    "emptyDescription": "Ваш лични сеф појављује се овде када га WeldPass подеси.",
+    "roles": {
+      "viewer": "Гледалац",
+      "editor": "Уређивач",
+      "manager": "Менаџер",
+      "none": "Није члан"
+    },
+    "members": {
+      "one": "{count} члан",
+      "few": "{count} члана",
+      "other": "{count} чланова"
+    },
+    "noItems": "Овај сеф је празан",
+    "noItemsDescription": "Ставке додате овде деле се са свима у сефу.",
+    "noItemsPersonalDescription": "Ставке додате овде видите само ви.",
+    "readOnly": "Можете да прегледате овај сеф, али не и да га мењате.",
+    "notMember": "Као администратор радног простора можете да управљате ко има приступ овом сефу, али не можете да видите лозинке у њему. Додајте себе као члана да бисте их отворили.",
+    "notMemberTitle": "Нисте члан овог сефа"
+  },
+  "item": {
+    "username": "Корисничко име",
+    "password": "Лозинка",
+    "website": "Веб-сајт",
+    "openWebsite": "Отвори веб-сајт",
+    "totp": "2FA код",
+    "totpExpires": {
+      "one": "Преостало: {count}с",
+      "few": "Преостало: {count}с",
+      "other": "Преостало: {count}с"
+    },
+    "totpOffline": "Потребна је веза",
+    "notes": "Напомене",
+    "content": "Белешка",
+    "cardholder": "Власник картице",
+    "number": "Број картице",
+    "expiry": "Истек",
+    "cvc": "Сигурносни код",
+    "apps": "Android апликације",
+    "vault": "Сеф",
+    "show": "Прикажи",
+    "hide": "Сакриј",
+    "hidden": "Сакривено",
+    "copied": "{field} је копирано",
+    "copiedSecret": "{field} је копирано. Биће уклоњено из привремене меморије за 30 секунди.",
+    "deleteTitle": "Избрисати „{title}“?",
+    "deleteMessage": "Ово уклања ставку за све који је виде у овом сефу. Ово се не може опозвати.",
+    "deletePersonalMessage": "Ово уклања ставку из вашег личног сефа. Ова радња се не може опозвати.",
+    "deleted": "Ставка је обрисана",
+    "notFound": "Ова ставка више не постоји",
+    "totpExpired": "Код је истекао.",
+    "totpFailed": "Код није могао да се генерише.",
+    "showCode": "Прикажи код",
+    "copyCode": "Копирај код",
+    "copyUsername": "Копирај корисничко име",
+    "copyPassword": "Копирај лозинку",
+    "copyNumber": "Копирај број картице",
+    "copyCvc": "Копирај сигурносни код",
+    "updatedMeta": "Ажурирано {time} · в{version}",
+    "auditNote": "Приказивање или копирање тајне бележи се у активности сефа."
+  },
+  "form": {
+    "editTitle": "Измени „{title}“",
+    "type": "Тип",
+    "vault": "Сеф",
+    "title": "Наслов",
+    "titleRequired": "Унесите наслов.",
+    "url": "Веб-сајт",
+    "urlPlaceholder": "https://example.com",
+    "username": "Корисничко име",
+    "password": "Лозинка",
+    "generate": "Генериши",
+    "totp": "2FA код",
+    "totpHelp": "Налепите кључ за подешавање (base32) или otpauth:// везу са сајта.",
+    "notes": "Напомене",
+    "content": "Белешка",
+    "cardholder": "Власник картице",
+    "number": "Број картице",
+    "expiry": "Истек",
+    "cvc": "Сигурносни код",
+    "apps": "Android апликације",
+    "appsHelp": "Називи пакета, по један у реду (нпр. com.example.app). Ваш Android телефон нуди ову пријаву у тим апликацијама.",
+    "appsInvalid": "Није назив Android пакета: {apps}",
+    "noWritableVault": "Не можете додавати ставке ни у један сеф.",
+    "saved": "Ставка је сачувана",
+    "created": "Ставка је додата",
+    "fromAutofill": "Сачувај пријаву коју сте управо користили",
+    "addTitle": "Додај ставку",
+    "addDescription": "Изаберите шта да чувате и где.",
+    "editDescription": "Чување замењује ставку и задржава ранију верзију у њеној историји.",
+    "typeLocked": "Тип се не може променити након креирања ставке.",
+    "sharedVaultHint": "Сви у овом сефу моћи ће да виде ову ставку.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "MM/YY"
+  },
+  "customFields": {
+    "title": "Прилагођена поља",
+    "add": "Додај поље",
+    "label": "Ознака",
+    "labelPlaceholder": "Назив поља",
+    "labelRequired": "Унесите ознаку.",
+    "value": "Вредност",
+    "kind": "Врста",
+    "remove": "Уклони поље",
+    "moveUp": "Помери горе",
+    "moveDown": "Помери доле",
+    "dateInvalid": "Користите YYYY-MM-DD.",
+    "datePlaceholder": "ГГГГ-ММ-ДД",
+    "limit": "Ставка може имати до 50 прилагођених поља.",
+    "copy": "Копирај: {field}",
+    "openLink": "Отвори везу",
+    "sendEmail": "Пошаљи е-пошту",
+    "call": "Позови",
+    "revealHint": "Прикажите ставку да бисте видели њена прилагођена поља.",
+    "kinds": {
+      "text": "Текст",
+      "multiline": "Текст у више редова",
+      "hidden": "Сакривено",
+      "url": "Веза",
+      "email": "Е-пошта",
+      "phone": "Телефон",
+      "date": "Датум"
+    }
+  },
+  "templates": {
+    "startFrom": "Шаблон",
+    "blank": "Без шаблона",
+    "builtIn": "Уграђено",
+    "workspace": "Ваш радни простор",
+    "switchHint": "Пребацивање задржава поља која сте попунили."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Сервер",
+      "fields": {
+        "hostname": "Назив хоста",
+        "port": "Порт",
+        "admin_url": "URL администрације"
+      }
+    },
+    "database": {
+      "name": "База података",
+      "fields": {
+        "host": "Домаћин",
+        "port": "Порт",
+        "database": "База података",
+        "connection_string": "Низ за повезивање"
+      }
+    },
+    "api_key": {
+      "name": "API кључ",
+      "fields": {
+        "key_id": "ИД кључа",
+        "secret": "Тајна",
+        "endpoint": "Крајња тачка",
+        "expires": "Истиче"
+      }
+    },
+    "ssh_key": {
+      "name": "SSH кључ",
+      "fields": {
+        "public_key": "Јавни кључ",
+        "private_key": "Приватни кључ",
+        "passphrase": "Приступна фраза",
+        "fingerprint": "Отисак"
+      }
+    },
+    "wifi": {
+      "name": "Wi-Fi мрежа",
+      "fields": {
+        "network_name": "Назив мреже",
+        "password": "Лозинка",
+        "security": "Безбедност"
+      }
+    },
+    "software_licence": {
+      "name": "Софтверска лиценца",
+      "fields": {
+        "licence_key": "Лиценцни кључ",
+        "licensed_to": "Лиценциран за",
+        "email": "Е-пошта",
+        "purchased": "Купљено",
+        "expires": "Истиче"
+      }
+    },
+    "bank_account": {
+      "name": "Банковни рачун",
+      "fields": {
+        "account_holder": "Власник рачуна",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Банка"
+      }
+    },
+    "identity_document": {
+      "name": "Лични документ",
+      "fields": {
+        "document_number": "Број документа",
+        "full_name": "Пуно име",
+        "date_of_birth": "Датум рођења",
+        "issued": "Издато",
+        "expires": "Истиче",
+        "country": "Земља"
+      }
+    },
+    "card_pin": {
+      "name": "Картица са PIN-ом",
+      "fields": {
+        "pin": "PIN",
+        "billing_address": "Адреса за фактурисање"
+      }
+    }
+  },
+  "generator": {
+    "title": "Генератор",
+    "length": "Дужина: {count}",
+    "uppercase": "Велика слова",
+    "digits": "Цифре",
+    "symbols": "Симболи",
+    "regenerate": "Генериши другу",
+    "copy": "Копирај лозинку",
+    "use": "Користи ову лозинку",
+    "hint": "Знакови који се лако мешају (l, 1, I, O, 0) су изостављени, па се може прочитати наглас или преписати са екрана."
+  },
+  "strength": {
+    "weak": "Слаба",
+    "fair": "Прихватљиво",
+    "strong": "Јака"
+  },
+  "health": {
+    "title": "Здравље лозинки",
+    "weak": "Слаба",
+    "reused": "Поново коришћене",
+    "old": "Старе",
+    "fixHint": "Прво најслабије. Отворите пријаву да промените њену лозинку.",
+    "reusedOn": {
+      "one": "Поново коришћено у {count} пријава",
+      "few": "Поново коришћено у {count} пријаве",
+      "other": "Поново коришћено у {count} пријава"
+    },
+    "attentionTitle": "Потребна пажња",
+    "allHealthy": "Све лозинке изгледају исправно.",
+    "emptyDescription": "Додајте пријаве са лозинком и оне ће се овде проверавати."
+  },
+  "settings": {
+    "title": "Подешавања",
+    "offline": "Офлајн копија",
+    "offlineFooter": "Шифрована копија сефова које можете отворити, па WeldPass ради без везе. За измене је потребна веза.",
+    "offlineReady": "На овом телефону · синхронизовано {time}",
+    "offlineSyncing": "На овом телефону · синхронизација…",
+    "offlineLocked": "Отвара се када откључате WeldPass",
+    "offlineUnavailable": "Потребан је Face ID, Touch ID или отисак прста подешен на овом телефону.",
+    "offlineDisabled": "Ваш радни простор је искључио офлајн копије.",
+    "offlineRevoked": "Копија на овом телефону је уклоњена. Укључите је поново да бисте задржали копију овде.",
+    "offlineOff": "Овај сервер не чува офлајн копије.",
+    "offlineNoConnection": "Офлајн сте · копија из {time}",
+    "syncNow": "Синхронизуј сада",
+    "turnOnAgain": "Укључи поново",
+    "devices": "Телефони са копијом",
+    "thisPhone": "Овај телефон",
+    "removeDevice": "Уклони",
+    "removeDeviceTitle": "Уклонити „{name}“?",
+    "removeDeviceMessage": "Његова офлајн копија се брише при следећем повезивању.",
+    "removed": "Уклоњено",
+    "lastSync": "Синхронизовано {time}",
+    "neverSynced": "Никада синхронизовано",
+    "autofill": "Аутоматско попуњавање",
+    "autofillOn": "WeldPass попуњава лозинке у апликацијама и на веб-сајтовима.",
+    "autofillOff": "Укључите WeldPass у подешавањима аутоматског попуњавања на телефону да бисте попуњавали лозинке у апликацијама и на веб-сајтовима.",
+    "autofillNeedsCopy": "Аутоматско попуњавање чита офлајн копију, па је потребна на овом телефону.",
+    "autofillTurnOn": "Укључи",
+    "security": "Безбедност",
+    "lock": "Закључај помоћу: {method}",
+    "lockAlwaysOn": "Увек укључено. WeldPass тражи потврду поново након једног минута у позадини и пре него што прикаже или копира лозинку.",
+    "health": "Здравље лозинки",
+    "workspace": "Радни простор",
+    "switchWorkspace": "Промени радни простор",
+    "server": "Сервер",
+    "appearance": "Изглед",
+    "system": "Системски",
+    "light": "Светла",
+    "dark": "Тамна",
+    "language": "Језик",
+    "account": "Рачун",
+    "signOut": "Одјави се",
+    "signOutTitle": "Одјавити се из WeldPass?",
+    "signOutMessage": "Морате се поново пријавити да бисте видели своје сефове на овом телефону.",
+    "version": "Верзија {version}"
+  },
+  "errors": {
+    "generic": "Нешто је пошло по злу. Покушајте поново.",
+    "offline": "Офлајн сте. Повежите се на интернет и покушајте поново.",
+    "forbidden": "Немате приступ за ову радњу. Обратите се управнику сефа.",
+    "viewerOnly": "Можете да прегледате овај сеф, али не и да га мењате.",
+    "notFound": "Ова ставка или сеф више не постоји.",
+    "crypto": "WeldPass тренутно не може да отвори сефове на овом серверу. Затражите од администратора да провери WeldPass кључ.",
+    "loadFailed": "Учитавање ваших сефова није успело."
+  },
+  "autofill": {
+    "fillWith": "Попуни помоћу WeldPass",
+    "unlockReason": "Откључајте WeldPass за попуњавање",
+    "choose": "Изаберите пријаву",
+    "empty": "Нема пријава у WeldPass.",
+    "noCopy": "Отворите WeldPass и једном га откључајте, па ће моћи да попуњава овде."
+  }
+}

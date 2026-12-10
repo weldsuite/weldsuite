@@ -1,0 +1,264 @@
+Invoice	Фактура
+Bill	Фактура от доставчик
+Customer	Клиент
+Supplier	Доставчик
+Contact	Контакт
+Company	Фирма
+Lead	Потенциален клиент
+Opportunity	Възможност
+Deal	Сделка
+Pipeline	Фуния на продажбите
+Quote	Оферта
+Ticket	Заявка
+Workspace	Работно пространство
+Member	Член
+Role	Роля
+Permission	Разрешение
+Project	Проект
+Task	Задача
+Sprint	Спринт
+Board	Табло
+Document	Документ
+Spreadsheet	Електронна таблица
+Form	Формуляр
+Campaign	Кампания
+Subscription	Абонамент
+Plan	План
+Credits	Кредити
+Warehouse	Склад
+Inventory	Инвентар
+Order	Поръчка
+Product	Продукт
+Payment	Плащане
+Journal entry	Счетоводна статия
+Ledger	Главна книга
+Tax	Данък
+VAT	ДДС
+Payroll	Заплати
+Employee	Служител
+Leave	Отпуск
+Timesheet	Отчет на работното време
+Meeting	Среща
+Calendar	Календар
+Event	Събитие
+Mailbox	Пощенска кутия
+Inbox	Входящи
+Draft	Чернова
+Template	Шаблон
+Signature	Подпис
+Integration	Интеграция
+Webhook	Уебкука
+API key	API ключ
+Automation	Автоматизация
+Workflow	Работен процес
+Agent	Агент
+Domain	Домейн
+DNS record	DNS запис
+Dashboard	Табло
+Report	Отчет
+Analytics	Анализи
+Settings	Настройки
+Notification	Известие
+Attachment	Прикачен файл
+Comment	Коментар
+Assignee	Изпълнител
+Due date	Краен срок
+Priority	Приоритет
+Archive	Архивиране
+Export	Експортиране
+Import	Импортиране
+Sign in	Вход
+Sign out	Изход
+Password	Парола
+Vault	Трезор
+Secret	Тайна
+Balance	Салдо
+Budget	Бюджет
+Expense	Разход
+Revenue	Приход
+Reconciliation	Съгласуване
+Fiscal year	Финансова година
+Credit note	Кредитно известие
+Purchase order	Поръчка за покупка
+Stock	Наличност
+Shipment	Пратка
+Refund	Възстановяване
+Discount	Отстъпка
+Knowledge base	База знания
+Article	Статия
+Conversation	Разговор
+Channel	Канал
+Call	Обаждане
+Voicemail	Гласова поща
+Status	Статус
+Cancel	Отказ
+Name	Име
+Delete	Изтриване
+Description	Описание
+Email	Имейл
+Type	Тип
+Active	Активен
+Date	Дата
+Notes	Бележки
+Save	Запази
+Edit	Редактиране
+Try again	Опитайте отново
+Phone	Телефон
+Close	Затваряне
+Completed	Завършено
+Open	Отвори
+Total	Общо
+Amount	Сума
+None	Няма
+Remove	Премахване
+Title	Заглавие
+Details	Подробности
+Other	Друго
+Saving…	Запазване…
+Cancelled	Отказано
+Actions	Действия
+Pending	Изчакващ
+Done	Готово
+All	Всички
+State	Състояние
+Created	Създаден
+Failed	Неуспешно
+Value	Стойност
+Saving...	Запазване...
+Reason	Причина
+Paid	Платено
+Unknown	Неизвестно
+Category	Категория
+Source	Източник
+Currency	Валута
+Today	Днес
+Country	Държава
+High	Висок
+Overview	Общ преглед
+Approved	Одобрено
+From	От
+Updated	Обновен
+Low	Нисък
+Overdue	Просрочено
+Inactive	Неактивен
+City	Град
+Documents	Документи
+Team	Екип
+Medium	Среден
+People	Хора
+Address	Адрес
+Location	Местоположение
+Activity	Активност
+To	До
+Duplicate	Дублиране
+Back	Назад
+Create	Създаване
+Owner	Собственик
+Note	Бележка
+Reference	Референция
+Website	Уебсайт
+Closed	Затворен
+Error	Грешка
+Code	Код
+Department	Отдел
+Loading…	Зареждане…
+Add	Добавяне
+Tags	Тагове
+Sent	Изпратено
+Period	Период
+Archived	Архивиран
+Rename	Преименуване
+Yes	Да
+No	Не
+Schedule	Насрочване
+Creating...	Създаване...
+Paused	Паузиран
+Account	Акаунт
+Bank account	Банкова сметка
+Next	Напред
+Number	Номер
+Clear	Изчистване
+Tasks	Задачи
+First name	Собствено име
+Last name	Фамилно име
+Delete {name}?	Да се изтрие ли {name}?
+Subject	Тема
+Preview	Преглед
+Save changes	Запазване на промените
+All statuses	Всички статуси
+Loading...	Зареждане...
+Month	Месец
+Rejected	Отхвърлено
+Text	Текст
+Urgent	Спешен
+Unassigned	Неназначен
+number	номер
+Projects	Проекти
+Actions for {name}	Действия за {name}
+Time	Час
+Customers	Клиенти
+Due	Срок
+Mobile	Мобилен
+Approve	Одобряване
+Download	Изтегляне
+Load more	Зареди още
+Disconnect	Прекъсване на връзката
+You	Вие
+Not set	Не е зададено
+Contacts	Контакти
+In progress	В процес
+Link	Връзка
+History	История
+Undo	Отмяна
+Duration	Продължителност
+Person	Човек
+Manual	Ръчно
+Size	Размер
+Events	Събития
+Sales	Продажби
+Default	По подразбиране
+Filed	Подадено
+View	Преглед
+Copied	Копирано
+Reply	Отговор
+Vendor	Доставчик
+Scheduled	Насрочено
+Change	Промяна
+Chat	Чат
+Share	Споделяне
+Companies	Фирми
+Save Changes	Запазване на промените
+Labels	Етикети
+Bills	Фактури от доставчици
+Expired	Изтекъл
+Never	Никога
+Search	Търсене
+General	Общи
+Review	Преглед
+New	Нов
+Day	Ден
+Yesterday	Вчера
+Resolved	Решен
+Critical	Критичен
+Off	Изкл.
+Subtotal	Междинна сума
+More actions	Още действия
+File	Файл
+Creating…	Създаване…
+Pause	Пауза
+Copy	Копиране
+Label	Етикет
+Members	Членове
+Message	Съобщение
+number1, [number2], …	номер1, [номер2], …
+Monthly	Месечно
+Previous	Назад
+Reject	Отхвърляне
+Send	Изпращане
+Conversations	Разговори
+Method	Метод
+Open menu	Отваряне на менюто
+Summary	Обобщение
+Retry	Повторен опит
+Untitled	Без заглавие
+Templates	Шаблони

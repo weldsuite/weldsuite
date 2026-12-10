@@ -1,0 +1,264 @@
+Invoice	Rēķins
+Bill	Piegādātāja rēķins
+Customer	Klients
+Supplier	Piegādātājs
+Contact	Kontaktpersona
+Company	Uzņēmums
+Lead	Potenciālais klients
+Opportunity	Pārdošanas iespēja
+Deal	Darījums
+Pipeline	Pārdošanas piltuve
+Quote	Piedāvājums
+Ticket	Pieteikums
+Workspace	Darbvieta
+Member	Dalībnieks
+Role	Loma
+Permission	Atļauja
+Project	Projekts
+Task	Uzdevums
+Sprint	Sprints
+Board	Dēlis
+Document	Dokuments
+Spreadsheet	Izklājlapa
+Form	Veidlapa
+Campaign	Kampaņa
+Subscription	Abonements
+Plan	Plāns
+Credits	Kredīti
+Warehouse	Noliktava
+Inventory	Krājumi
+Order	Pasūtījums
+Product	Produkts
+Payment	Maksājums
+Journal entry	Žurnāla ieraksts
+Ledger	Virsgrāmata
+Tax	Nodoklis
+VAT	PVN
+Payroll	Algu aprēķins
+Employee	Darbinieks
+Leave	Atvaļinājums
+Timesheet	Darba laika uzskaite
+Meeting	Sapulce
+Calendar	Kalendārs
+Event	Pasākums
+Mailbox	Pastkaste
+Inbox	Iesūtne
+Draft	Melnraksts
+Template	Veidne
+Signature	Paraksts
+Integration	Integrācija
+Webhook	Webhook
+API key	API atslēga
+Automation	Automatizācija
+Workflow	Darbplūsma
+Agent	Aģents
+Domain	Domēns
+DNS record	DNS ieraksts
+Dashboard	Informācijas panelis
+Report	Atskaite
+Analytics	Analītika
+Settings	Iestatījumi
+Notification	Paziņojums
+Attachment	Pielikums
+Comment	Komentārs
+Assignee	Atbildīgais
+Due date	Termiņš
+Priority	Prioritāte
+Archive	Arhivēt
+Export	Eksportēt
+Import	Importēt
+Sign in	Pieteikties
+Sign out	Izrakstīties
+Password	Parole
+Vault	Glabātuve
+Secret	Noslēpums
+Balance	Atlikums
+Budget	Budžets
+Expense	Izdevumi
+Revenue	Ieņēmumi
+Reconciliation	Saskaņošana
+Fiscal year	Finanšu gads
+Credit note	Kredītrēķins
+Purchase order	Pirkuma pasūtījums
+Stock	Krājumi
+Shipment	Sūtījums
+Refund	Atmaksa
+Discount	Atlaide
+Knowledge base	Zināšanu bāze
+Article	Raksts
+Conversation	Saruna
+Channel	Kanāls
+Call	Zvans
+Voicemail	Balss pasts
+Status	Statuss
+Cancel	Atcelt
+Name	Nosaukums
+Delete	Dzēst
+Description	Apraksts
+Email	E-pasts
+Type	Veids
+Active	Aktīvs
+Date	Datums
+Notes	Piezīmes
+Save	Saglabāt
+Edit	Rediģēt
+Try again	Mēģināt vēlreiz
+Phone	Tālrunis
+Close	Aizvērt
+Completed	Pabeigts
+Open	Atvērt
+Total	Kopā
+Amount	Summa
+None	Nav
+Remove	Noņemt
+Title	Nosaukums
+Details	Informācija
+Other	Cits
+Saving…	Notiek saglabāšana…
+Cancelled	Atcelts
+Actions	Darbības
+Pending	Gaida
+Done	Gatavs
+All	Visi
+State	Stāvoklis
+Created	Izveidots
+Failed	Neizdevās
+Value	Vērtība
+Saving...	Notiek saglabāšana...
+Reason	Iemesls
+Paid	Apmaksāts
+Unknown	Nezināms
+Category	Kategorija
+Source	Avots
+Currency	Valūta
+Today	Šodien
+Country	Valsts
+High	Augsta
+Overview	Pārskats
+Approved	Apstiprināts
+From	No
+Updated	Atjaunināts
+Low	Zema
+Overdue	Nokavēts
+Inactive	Neaktīvs
+City	Pilsēta
+Documents	Dokumenti
+Team	Komanda
+Medium	Vidēja
+People	Cilvēki
+Address	Adrese
+Location	Atrašanās vieta
+Activity	Aktivitāte
+To	Kam
+Duplicate	Dublēt
+Back	Atpakaļ
+Create	Izveidot
+Owner	Īpašnieks
+Note	Piezīme
+Reference	Atsauce
+Website	Tīmekļa vietne
+Closed	Slēgts
+Error	Kļūda
+Code	Kods
+Department	Nodaļa
+Loading…	Notiek ielāde…
+Add	Pievienot
+Tags	Birkas
+Sent	Nosūtīts
+Period	Periods
+Archived	Arhivēts
+Rename	Pārdēvēt
+Yes	Jā
+No	Nē
+Schedule	Ieplānot
+Creating...	Notiek izveide...
+Paused	Apturēts
+Account	Konts
+Bank account	Bankas konts
+Next	Tālāk
+Number	Numurs
+Clear	Notīrīt
+Tasks	Uzdevumi
+First name	Vārds
+Last name	Uzvārds
+Delete {name}?	Vai dzēst {name}?
+Subject	Tēma
+Preview	Priekšskatījums
+Save changes	Saglabāt izmaiņas
+All statuses	Visi statusi
+Loading...	Notiek ielāde...
+Month	Mēnesis
+Rejected	Noraidīts
+Text	Teksts
+Urgent	Steidzams
+Unassigned	Nav piešķirts
+number	numurs
+Projects	Projekti
+Actions for {name}	Darbības: {name}
+Time	Laiks
+Customers	Klienti
+Due	Termiņš
+Mobile	Mobilais tālrunis
+Approve	Apstiprināt
+Download	Lejupielādēt
+Load more	Ielādēt vairāk
+Disconnect	Atvienot
+You	Jūs
+Not set	Nav iestatīts
+Contacts	Kontaktpersonas
+In progress	Procesā
+Link	Saite
+History	Vēsture
+Undo	Atsaukt
+Duration	Ilgums
+Person	Persona
+Manual	Manuāli
+Size	Izmērs
+Events	Pasākumi
+Sales	Pārdošana
+Default	Noklusējums
+Filed	Iesniegts
+View	Skatīt
+Copied	Nokopēts
+Reply	Atbildēt
+Vendor	Piegādātājs
+Scheduled	Ieplānots
+Change	Mainīt
+Chat	Tērzētava
+Share	Kopīgot
+Companies	Uzņēmumi
+Save Changes	Saglabāt izmaiņas
+Labels	Etiķetes
+Bills	Piegādātāju rēķini
+Expired	Beidzies derīguma termiņš
+Never	Nekad
+Search	Meklēt
+General	Vispārīgi
+Review	Pārskatīt
+New	Jauns
+Day	Diena
+Yesterday	Vakar
+Resolved	Atrisināts
+Critical	Kritisks
+Off	Izslēgts
+Subtotal	Starpsumma
+More actions	Papildu darbības
+File	Fails
+Creating…	Notiek izveide…
+Pause	Apturēt
+Copy	Kopēt
+Label	Etiķete
+Members	Dalībnieki
+Message	Ziņojums
+number1, [number2], …	numurs1, [numurs2], …
+Monthly	Ik mēnesi
+Previous	Iepriekšējais
+Reject	Noraidīt
+Send	Sūtīt
+Conversations	Sarunas
+Method	Metode
+Open menu	Atvērt izvēlni
+Summary	Kopsavilkums
+Retry	Mēģināt vēlreiz
+Untitled	Bez nosaukuma
+Templates	Veidnes

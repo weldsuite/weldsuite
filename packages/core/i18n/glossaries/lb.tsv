@@ -1,0 +1,264 @@
+Invoice	Rechnung
+Bill	Lieferantenrechnung
+Customer	Client
+Supplier	Fournisseur
+Contact	Kontakt
+Company	Firma
+Lead	Lead
+Opportunity	Verkafschance
+Deal	Deal
+Pipeline	Pipeline
+Quote	Offer
+Ticket	Ticket
+Workspace	Aarbechtsraum
+Member	Member
+Role	Roll
+Permission	Autorisatioun
+Project	Projet
+Task	Aufgab
+Sprint	Sprint
+Board	Board
+Document	Dokument
+Spreadsheet	Tabell
+Form	Formulaire
+Campaign	Kampagne
+Subscription	Abonnement
+Plan	Offer-Plang
+Credits	Credits
+Warehouse	Lager
+Inventory	Inventaire
+Order	Bestellung
+Product	Produkt
+Payment	Bezuelung
+Journal entry	Buchung
+Ledger	Hauptbuch
+Tax	Steier
+VAT	TVA
+Payroll	Loun
+Employee	Employé
+Leave	Congé
+Timesheet	Zäitblat
+Meeting	Reunioun
+Calendar	Kalenner
+Event	Evenement
+Mailbox	Mailbox
+Inbox	Posteingang
+Draft	Entworf
+Template	Virlag
+Signature	Ennerschrëft
+Integration	Integratioun
+Webhook	Webhook
+API key	API-Schlëssel
+Automation	Automatisatioun
+Workflow	Workflow
+Agent	Agent
+Domain	Domain
+DNS record	DNS-Aschreiwung
+Dashboard	Dashboard
+Report	Rapport
+Analytics	Analysen
+Settings	Astellungen
+Notification	Notifikatioun
+Attachment	Unhang
+Comment	Kommentar
+Assignee	Zoustänneg Persoun
+Due date	Fälligkeetsdatum
+Priority	Prioritéit
+Archive	Archivéieren
+Export	Exportéieren
+Import	Importéieren
+Sign in	Aloggen
+Sign out	Ofloggen
+Password	Passwuert
+Vault	Tresor
+Secret	Geheimnis
+Balance	Saldo
+Budget	Budget
+Expense	Ausgab
+Revenue	Ëmsaz
+Reconciliation	Ofstëmmung
+Fiscal year	Geschäftsjoer
+Credit note	Gutschrëft
+Purchase order	Akafsbestellung
+Stock	Lagerbestand
+Shipment	Versand
+Refund	Réckerstattung
+Discount	Rabatt
+Knowledge base	Wëssensbasis
+Article	Artikel
+Conversation	Gespréich
+Channel	Kanal
+Call	Uruff
+Voicemail	Voicemail
+Status	Status
+Cancel	Ofbriechen
+Name	Numm
+Delete	Läschen
+Description	Beschreiwung
+Email	E-Mail
+Type	Typ
+Active	Aktiv
+Date	Datum
+Notes	Notizen
+Save	Späicheren
+Edit	Änneren
+Try again	Nach eng Kéier probéieren
+Phone	Telefon
+Close	Zoumaachen
+Completed	Ofgeschloss
+Open	Op
+Total	Total
+Amount	Betrag
+None	Keng
+Remove	Ewechhuelen
+Title	Titel
+Details	Detailer
+Other	Aner
+Saving…	Späicheren…
+Cancelled	Annuléiert
+Actions	Aktiounen
+Pending	Aussteesend
+Done	Fäerdeg
+All	All
+State	Zoustand
+Created	Erstallt
+Failed	Feelgeschloen
+Value	Wäert
+Saving...	Späicheren...
+Reason	Grond
+Paid	Bezuelt
+Unknown	Onbekannt
+Category	Kategorie
+Source	Quell
+Currency	Währung
+Today	Haut
+Country	Land
+High	Héich
+Overview	Iwwersiicht
+Approved	Genehmegt
+From	Vun
+Updated	Aktualiséiert
+Low	Niddereg
+Overdue	Iwwerfälleg
+Inactive	Inaktiv
+City	Stad
+Documents	Dokumenter
+Team	Team
+Medium	Mëttel
+People	Leit
+Address	Adress
+Location	Standuert
+Activity	Aktivitéit
+To	Un
+Duplicate	Duplizéieren
+Back	Zréck
+Create	Erstellen
+Owner	Besëtzer
+Note	Notiz
+Reference	Referenz
+Website	Websäit
+Closed	Zou
+Error	Feeler
+Code	Code
+Department	Departement
+Loading…	Lueden…
+Add	Derbäisetzen
+Tags	Tags
+Sent	Geschéckt
+Period	Period
+Archived	Archivéiert
+Rename	Ëmbenennen
+Yes	Jo
+No	Nee
+Schedule	Plangen
+Creating...	Erstellen...
+Paused	Ënnerbrach
+Account	Konto
+Bank account	Bankkonto
+Next	Weider
+Number	Nummer
+Clear	Zrécksetzen
+Tasks	Aufgaben
+First name	Virnumm
+Last name	Familljennumm
+Delete {name}?	{name} läschen?
+Subject	Betreff
+Preview	Virschau
+Save changes	Ännerungen späicheren
+All statuses	All Statussen
+Loading...	Lueden...
+Month	Mount
+Rejected	Ofgeleent
+Text	Text
+Urgent	Dringend
+Unassigned	Net zougewisen
+number	Nummer
+Projects	Projeten
+Actions for {name}	Aktioune fir {name}
+Time	Zäit
+Customers	Clienten
+Due	Fälleg
+Mobile	Handy
+Approve	Genehmegen
+Download	Eroflueden
+Load more	Méi lueden
+Disconnect	Trennen
+You	Dir
+Not set	Net festgeluecht
+Contacts	Kontakter
+In progress	Amgaang
+Link	Link
+History	Verlaf
+Undo	Réckgängeg maachen
+Duration	Dauer
+Person	Persoun
+Manual	Manuell
+Size	Gréisst
+Events	Evenementer
+Sales	Verkaf
+Default	Standard
+Filed	Agereecht
+View	Weisen
+Copied	Kopéiert
+Reply	Äntwerten
+Vendor	Fournisseur
+Scheduled	Geplangt
+Change	Änneren
+Chat	Chat
+Share	Deelen
+Companies	Firmen
+Save Changes	Ännerungen späicheren
+Labels	Etiketten
+Bills	Lieferantenrechnungen
+Expired	Ofgelaf
+Never	Ni
+Search	Sichen
+General	Allgemeng
+Review	Iwwerpréiwen
+New	Nei
+Day	Dag
+Yesterday	Gëschter
+Resolved	Geléist
+Critical	Kritesch
+Off	Aus
+Subtotal	Zwëschesumm
+More actions	Méi Aktiounen
+File	Fichier
+Creating…	Erstellen…
+Pause	Ënnerbriechen
+Copy	Kopéieren
+Label	Etikett
+Members	Memberen
+Message	Noriicht
+number1, [number2], …	number1, [number2], …
+Monthly	Monatlech
+Previous	Virdrun
+Reject	Ofleenen
+Send	Schécken
+Conversations	Gespréicher
+Method	Method
+Open menu	Menü opmaachen
+Summary	Resumé
+Retry	Nach eng Kéier
+Untitled	Ouni Titel
+Templates	Virlagen

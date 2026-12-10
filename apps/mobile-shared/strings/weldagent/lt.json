@@ -1,0 +1,198 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "DI agentai jūsų darbo erdvei"
+  },
+  "tabs": {
+    "home": "Pradžia",
+    "agents": "Agentai",
+    "newChat": "Naujas pokalbis",
+    "activity": "Veikla",
+    "more": "Daugiau"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Mąstoma…",
+    "send": "Siųsti",
+    "pause": "Pristabdyti",
+    "activate": "Aktyvuoti",
+    "runNow": "Paleisti dabar",
+    "running": "Vykdoma…",
+    "back": "Atgal"
+  },
+  "status": {
+    "draft": "Juodraštis",
+    "setup": "Nustatoma…",
+    "active": "Aktyvi",
+    "paused": "Pristabdyta",
+    "queued": "Eilėje",
+    "running": "Vykdoma",
+    "completed": "Įvykdyta",
+    "failed": "Nepavyko",
+    "cancelled": "Atšaukta",
+    "deferred": "Atidėta",
+    "success": "Pavyko"
+  },
+  "relativeTime": {
+    "never": "Niekada",
+    "justNow": "Ką tik",
+    "minutesAgo": "Prieš {count} min.",
+    "hoursAgo": "Prieš {count} val.",
+    "daysAgo": "Prieš {count} d."
+  },
+  "home": {
+    "title": "Pradžia",
+    "credits": "Kreditas",
+    "creditsSub": {
+      "one": "Liko: {count}",
+      "few": "Liko: {count}",
+      "other": "Liko: {count}",
+      "many": "Liko: {count}"
+    },
+    "creditsLow": "Baigiasi",
+    "creditsEmpty": "Tuščia",
+    "newChat": "Naujas pokalbis",
+    "newChatSub": "Kalbėkitės su vienu iš savo darbo erdvės agentų",
+    "newAgent": "Naujas agentas",
+    "recentChats": "Naujausi pokalbiai",
+    "recentRuns": "Naujausi paleidimai",
+    "emptyChats": "Pokalbių dar nėra",
+    "emptyChatsSub": "Pradėkite pokalbį su vienu iš savo darbo erdvės agentų.",
+    "emptyRuns": "Agentų vykdymų dar nėra",
+    "emptyRunsSub": "Aktyvuokite agentą ir paleiskite jį arba palaukite, kol jį paleis įvykis."
+  },
+  "agents": {
+    "title": "Agentai",
+    "searchPlaceholder": "Ieškoti agentų",
+    "createButton": "Naujas agentas",
+    "emptyTitle": "Agentų dar nėra",
+    "emptySub": "Sukurkite darbo erdvės agentą su instrukcijomis ir leidimais.",
+    "noResultsTitle": "Atitinkančių agentų nėra",
+    "untitled": "Agentas be pavadinimo",
+    "readyPreview": "Paruoštas pokalbiui",
+    "lastRun": "Paskutinis vykdymas: {time}",
+    "runs": {
+      "one": "{count} vykdymas",
+      "few": "{count} vykdymai",
+      "other": "{count} vykdymų",
+      "many": "{count} vykdymų"
+    }
+  },
+  "agentDetail": {
+    "title": "Agentas",
+    "name": "Pavadinimas",
+    "namePlaceholder": "Potencialių klientų padėjėjas",
+    "description": "Aprašas",
+    "descriptionPlaceholder": "Ką veikia šis agentas",
+    "instructions": "Instrukcijos",
+    "instructionsPlaceholder": "Kai sukuriamas naujas kontaktas, išvardyti naujausius asmenis…",
+    "permissions": "Leidimai",
+    "permissionsHint": "Įrankiai atrakinami suteikus atitinkamą leidimą.",
+    "tools": "Atrakinti įrankiai",
+    "noTools": "Įrankių dar neatrakinta. Aukščiau suteikite leidimus.",
+    "runs": "Naujausi paleidimai",
+    "noRuns": "Vykdymų dar nėra",
+    "save": "Išsaugoti",
+    "saved": "Išsaugota",
+    "readOnly": "Tik agento savininkas arba darbo erdvės administratorius gali jį keisti.",
+    "delete": "Ištrinti agentą",
+    "deleteConfirm": "Ištrinti šį agentą? Esama vykdymų istorija išliks.",
+    "runNow": "Paleisti dabar",
+    "runPromptPlaceholder": "Neprivaloma žinutė šiam vykdymui",
+    "runFailed": "Vykdymas nepavyko",
+    "runSucceeded": "Vykdymas baigtas",
+    "eventSubscriptions": "Įvykių prenumeratos",
+    "chat": "Kalbėtis su šiuo agentu"
+  },
+  "agentNew": {
+    "title": "Naujas agentas",
+    "create": "Sukurti"
+  },
+  "chat": {
+    "title": "Pokalbis",
+    "newTitle": "Naujas pokalbis",
+    "pickAgent": "Kas turėtų atsakyti?",
+    "yourAgents": "Jūsų agentai",
+    "needsCredits": "Pokalbiams reikia kreditų, o jūsų darbo erdvėje jų nebeliko. Papildykite kreditus, kad pradėtumėte pokalbį.",
+    "composerNoCredits": "Kreditų nebeliko",
+    "composerPlaceholder": "Klauskite bet ko…",
+    "empty": "Išsiųskite žinutę, kad pradėtumėte",
+    "creditsEmpty": "Jūsų darbo erdvėje baigėsi DI kreditai. Papildykite juos internete, kad galėtumėte kalbėtis toliau.",
+    "aiUnavailable": "DI šiame serveryje šiuo metu nepasiekiamas.",
+    "topUp": "Peržiūrėti kreditus"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Diagrama",
+      "stats": "Skaičiai",
+      "table": "Lentelė",
+      "records": "Įrašai"
+    },
+    "expand": "Išplėsti",
+    "share": "Bendrinti duomenis",
+    "other": "Kita",
+    "showAllRows": {
+      "one": "Rodyti {count} eilutę",
+      "few": "Rodyti visas {count} eilutes",
+      "other": "Rodyti visas {count} eilučių",
+      "many": "Rodyti visas {count} eilučių"
+    },
+    "askPrompt": "Papasakok daugiau apie „{label}“ iš „{title}“.",
+    "askPromptValue": "Papasakok daugiau apie „{label}“ ({value}) iš „{title}“.",
+    "csv": {
+      "label": "Etiketė",
+      "value": "Reikšmė",
+      "change": "Pokytis (%)",
+      "type": "Tipas",
+      "status": "Būsena",
+      "details": "Išsami informacija",
+      "id": "ID"
+    }
+  },
+  "activity": {
+    "title": "Veikla",
+    "emptyTitle": "Kol kas nieko",
+    "emptySub": "Agentų vykdymai ir atsakymai bus rodomi čia.",
+    "triggerManual": "Rankinis",
+    "triggerEvent": "Įvykis",
+    "triggerChat": "Pokalbis",
+    "triggerRoutine": "Rutina"
+  },
+  "more": {
+    "title": "Daugiau",
+    "workspace": "Darbo erdvė",
+    "credits": "Kreditas",
+    "creditsSub": "Likutis ir naudojimas",
+    "settings": "Nustatymai",
+    "settingsSub": "Išvaizda, pranešimai, atsijungimas"
+  },
+  "credits": {
+    "title": "Kreditas",
+    "balance": "Likutis",
+    "remaining": {
+      "one": "Liko: {count}",
+      "few": "Liko: {count}",
+      "other": "Liko: {count}",
+      "many": "Liko: {count}"
+    },
+    "allocation": "Mėnesio limitas",
+    "used": "Šį laikotarpį panaudota {percent}%",
+    "exhausted": "Šioje darbo erdvėje baigėsi DI kreditai.",
+    "low": "Kreditai baigiasi.",
+    "topUpWeb": "Papildyti internete",
+    "topUpHint": "Pirkite kreditų internete – pirkimas programoje kol kas nepasiekiamas.",
+    "resets": "Atsinaujins po",
+    "daysRemaining": {
+      "one": "{count} diena",
+      "few": "{count} dienos",
+      "other": "{count} dienų",
+      "many": "{count} dienų"
+    }
+  },
+  "settings": {
+    "title": "Nustatymai"
+  },
+  "notifications": {
+    "channel": "Agentų vykdymai ir atsakymai"
+  }
+}

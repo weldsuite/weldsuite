@@ -86,16 +86,23 @@ function isTranslationNode(value: unknown): value is TranslationNode {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-async function loadLocaleConfig(localesDir: string): Promise<Record<string, LocaleConfigEntry>> {
+interface LocaleRegistry {
+  localeConfig: Record<string, LocaleConfigEntry>;
+  /** Languages a translation memory fills; partial modules are expected there. */
+  memoryLanguages: string[];
+}
+
+async function loadLocaleConfig(localesDir: string): Promise<LocaleRegistry> {
   const configPath = path.join(localesDir, 'index.ts');
-  if (!fs.existsSync(configPath)) return {};
+  if (!fs.existsSync(configPath)) return { localeConfig: {}, memoryLanguages: [] };
   try {
     const mod = (await import(pathToFileURL(configPath).href)) as {
       localeConfig?: Record<string, LocaleConfigEntry>;
+      memoryLanguages?: string[];
     };
-    return mod.localeConfig ?? {};
+    return { localeConfig: mod.localeConfig ?? {}, memoryLanguages: mod.memoryLanguages ?? [] };
   } catch {
-    return {};
+    return { localeConfig: {}, memoryLanguages: [] };
   }
 }
 
@@ -414,21 +421,29 @@ function parseCliOptions(args: string[]): CliOptions {
   };
 }
 
-// In --stable-only mode, skip locales flagged experimental in localeConfig.
-// We always include the source locale and ones not listed in the config.
+// In --stable-only mode, skip locales flagged experimental in localeConfig, and
+// locales a translation memory fills (`memoryLanguages`, e.g. pt): their
+// modules hold only part of the text on purpose and the memory fills the rest,
+// so key parity doesn't apply (`lib/i18n/locale-shape.test.ts` still checks
+// their shape). We always include the source locale and ones not listed in the config.
 function selectLocaleCodes(
   allCodes: string[],
   source: string,
   stableOnly: boolean,
-  localeConfig: Record<string, LocaleConfigEntry>
+  { localeConfig, memoryLanguages }: LocaleRegistry
 ): string[] {
   if (!stableOnly) return allCodes;
-  const codes = allCodes.filter(c => c === source || !localeConfig[c]?.experimental);
-  if (codes.length < allCodes.length) {
-    const skipped = allCodes.filter(c => !codes.includes(c));
-    console.log(`ℹ️  --stable-only: skipping experimental ${skipped.join(', ')}\n`);
+  const experimental = allCodes.filter(c => c !== source && localeConfig[c]?.experimental);
+  const memory = allCodes.filter(
+    c => c !== source && !experimental.includes(c) && memoryLanguages.includes(c)
+  );
+  if (experimental.length > 0) {
+    console.log(`ℹ️  --stable-only: skipping experimental ${experimental.join(', ')}\n`);
   }
-  return codes;
+  if (memory.length > 0) {
+    console.log(`ℹ️  --stable-only: skipping ${memory.join(', ')}, filled by a translation memory\n`);
+  }
+  return allCodes.filter(c => !experimental.includes(c) && !memory.includes(c));
 }
 
 function buildReport(
@@ -534,8 +549,8 @@ async function main() {
     if (!allCodes.includes(source)) {
       throw new Error(`Source locale "${source}" not found under ${localesDir}`);
     }
-    const localeConfig = await loadLocaleConfig(localesDir);
-    const codes = selectLocaleCodes(allCodes, source, stableOnly, localeConfig);
+    const registry = await loadLocaleConfig(localesDir);
+    const codes = selectLocaleCodes(allCodes, source, stableOnly, registry);
 
     const locales = await loadLocales(localesDir, codes);
     const targets = codes.filter(c => c !== source);

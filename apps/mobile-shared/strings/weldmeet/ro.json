@@ -1,0 +1,214 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Videoconferințe oriunde v-ați afla"
+  },
+  "tabs": {
+    "upcoming": "Următoare",
+    "history": "Istoric",
+    "people": "Persoane",
+    "settings": "Setări"
+  },
+  "upcoming": {
+    "title": "Următoare",
+    "liveNow": "Live acum",
+    "today": "Astăzi",
+    "tomorrow": "Mâine",
+    "later": "Mai târziu",
+    "noDate": "Neprogramată",
+    "empty": "Nicio ședință viitoare",
+    "emptyDescription": "Porniți o ședință acum sau programați una pentru mai târziu.",
+    "newMeeting": "Ședință nouă",
+    "joinWithCode": "Alăturați-vă cu un cod"
+  },
+  "history": {
+    "title": "Istoric",
+    "searchPlaceholder": "Căutați ședințe",
+    "searchClear": "Ștergeți căutarea",
+    "empty": "Nicio ședință anterioară",
+    "emptyDescription": "Ședințele încheiate apar aici.",
+    "noResults": "Nicio ședință nu corespunde căutării",
+    "participants": {
+      "one": "{count} persoană",
+      "few": "{count} persoane",
+      "other": "{count} de persoane"
+    }
+  },
+  "people": {
+    "title": "Persoane",
+    "searchPlaceholder": "Căutați persoane",
+    "empty": "Niciun contact încă",
+    "emptyDescription": "Contactele spațiului dumneavoastră de lucru apar aici.",
+    "noResults": "Nimeni nu corespunde căutării",
+    "meetings": "Ședințe",
+    "noMeetings": "Încă nicio ședință cu această persoană",
+    "email": "E-mail",
+    "phone": "Telefon",
+    "meetNow": "Ședință acum",
+    "meetNowHint": "Pornește o ședință și le trimite linkul prin e-mail.",
+    "meetingWith": "Ședință cu {name}"
+  },
+  "list": {
+    "loadMoreError": "Nu s-au putut încărca mai multe.",
+    "untitled": "Ședință fără titlu"
+  },
+  "status": {
+    "scheduled": "Programat",
+    "inProgress": "Live",
+    "completed": "Finalizat",
+    "cancelled": "Anulat",
+    "failed": "Eșuat"
+  },
+  "meeting": {
+    "title": "Ședință",
+    "join": "Intrați în ședință",
+    "start": "Porniți ședința",
+    "notScheduled": "Neprogramată",
+    "organizer": "Organizator",
+    "you": "Dumneavoastră",
+    "joinCode": "Cod de participare",
+    "copyCode": "Copiați codul",
+    "codeCopied": "Cod copiat",
+    "copyLink": "Copiați linkul",
+    "linkCopied": "Link copiat",
+    "share": "Distribuiți invitația",
+    "shareText": "Alăturați-vă ședinței mele WeldMeet „{title}”: {link}",
+    "attendees": "Persoane",
+    "noAttendees": "Deocamdată doar dumneavoastră",
+    "invite": "Invitați persoane",
+    "inviteHint": "Primesc un e-mail cu linkul.",
+    "inviteEmail": "Adresă de e-mail",
+    "inviteSend": "Trimiteți invitația",
+    "invited": "Invitație trimisă",
+    "invalidEmail": "Introduceți o adresă de e-mail validă",
+    "rename": "Redenumiți",
+    "renameTitle": "Redenumiți ședința",
+    "renamed": "Ședința a fost redenumită",
+    "nameLabel": "Nume",
+    "waitingRoom": "Sală de așteptare",
+    "waitingRoomHint": "Invitații de la link așteaptă până când îi admiteți.",
+    "cancel": "Anulați întâlnirea",
+    "cancelTitle": "Anulați această ședință?",
+    "cancelMessage": "Toți cei invitați o văd ca anulată. Acțiunea nu poate fi anulată.",
+    "cancelKeep": "Păstrați-l",
+    "cancelled": "Ședința a fost anulată",
+    "chatHistory": "Chat",
+    "noChat": "Nimeni nu a scris în chat.",
+    "loadError": "Această ședință nu a putut fi încărcată",
+    "actionFailed": "Nu a funcționat. Încercați din nou.",
+    "durationMinutes": "{minutes} min",
+    "durationHours": "{hours} ore {minutes} min"
+  },
+  "recording": {
+    "title": "Înregistrare",
+    "recording": "Se înregistrează acum",
+    "processing": "Se procesează înregistrarea…",
+    "failed": "Înregistrarea a eșuat",
+    "play": "Vizionați înregistrarea",
+    "listen": "Ascultați"
+  },
+  "transcript": {
+    "title": "Transcriere",
+    "summary": "Rezumat",
+    "processing": "Transcrierea este în curs de realizare…",
+    "failed": "Transcrierea nu a putut fi realizată",
+    "empty": "Nu s-a spus nimic.",
+    "show": "Afișați transcrierea",
+    "speaker": "Difuzor"
+  },
+  "newMeeting": {
+    "title": "Ședință nouă",
+    "startNow": "Porniți o ședință acum",
+    "startNowHint": "Obțineți un cod de distribuit și intrați direct.",
+    "schedule": "Programați pentru mai târziu",
+    "nameLabel": "Nume",
+    "description": "Descriere",
+    "date": "Dată",
+    "start": "Începe la",
+    "duration": "Durată",
+    "minutes": "{minutes} minute",
+    "audioOnly": "Doar audio",
+    "waitingRoom": "Sală de așteptare",
+    "create": "Programare",
+    "nameRequired": "Dați un nume ședinței",
+    "created": "Ședința a fost programată",
+    "failed": "Ședința nu a putut fi creată",
+    "joinTitle": "Alăturați-vă unei ședințe",
+    "joinHint": "Introduceți un cod precum wm-abc-def-ghi sau lipiți un link de ședință.",
+    "joinPlaceholder": "Cod sau link",
+    "join": "Alăturați-vă"
+  },
+  "join": {
+    "title": "Alăturați-vă unei ședințe",
+    "looking": "Se caută ședința…",
+    "invalid": "Acesta nu este un cod sau link de ședință",
+    "notFound": "Nicio ședință nu are acest cod",
+    "otherWorkspace": "Acest link este pentru alt spațiu de lucru. Comutați mai întâi la acesta în Setări."
+  },
+  "room": {
+    "connecting": "Se alătură…",
+    "reconnecting": "Se reconectează…",
+    "waitingForHost": "Se așteaptă gazda",
+    "waitingForHostHint": "Ședința începe când organizatorul se alătură.",
+    "locked": "Această ședință este blocată",
+    "unjoinable": "La ședințele acestui server nu se poate participa din aplicație.",
+    "failed": "Nu v-ați putut alătura ședinței",
+    "ended": "Ședința s-a încheiat",
+    "leave": "Ieșiți",
+    "leaveMeeting": "Părăsiți întâlnirea",
+    "backToMeeting": "Înapoi la ședință",
+    "minimize": "Înapoi la aplicație (ședința continuă)",
+    "endForAll": "Încheiați întâlnirea pentru toți",
+    "endTitle": "Părăsiți ședința?",
+    "endMessage": "Lăsați-o să ruleze pentru ceilalți sau încheiați-o pentru toți.",
+    "mute": "Dezactivați notificările",
+    "unmute": "Reactivați notificările",
+    "cameraOff": "Dezactivați camera",
+    "cameraOn": "Activați camera",
+    "flipCamera": "Comutați camera",
+    "audioRoute": "Ieșire audio",
+    "speaker": "Difuzor",
+    "earpiece": "Telefon",
+    "headset": "Căști",
+    "bluetooth": "Bluetooth",
+    "people": "Persoane",
+    "chat": "Chat",
+    "you": "Dumneavoastră",
+    "host": "Gazdă",
+    "muted": "Atenuat",
+    "sharing": "{name} își partajează ecranul",
+    "alone": "Sunteți singurul aici",
+    "aloneHint": "Distribuiți codul {code} pentru a-i invita pe alții.",
+    "micDenied": "WeldMeet nu poate folosi microfonul. Activați-l în Setări pentru a fi auzit.",
+    "cameraDenied": "WeldMeet nu poate folosi camera. Activați-o în Setări.",
+    "waiting": {
+      "one": "{count} persoană așteaptă să se alăture",
+      "few": "{count} persoane așteaptă să se alăture",
+      "other": "{count} de persoane așteaptă să se alăture"
+    }
+  },
+  "chat": {
+    "title": "Chat",
+    "empty": "Încă niciun mesaj",
+    "placeholder": "Scrieți tuturor",
+    "send": "Trimiteți",
+    "failed": "Mesajul nu a putut fi trimis"
+  },
+  "waitlist": {
+    "title": "Sală de așteptare",
+    "admit": "Admiteți",
+    "deny": "Refuzați",
+    "empty": "Nimeni nu așteaptă"
+  },
+  "settings": {
+    "title": "Setări"
+  },
+  "notifications": {
+    "channel": "Ședințe"
+  },
+  "service": {
+    "channel": "Ședință în desfășurare",
+    "title": "Într-o ședință",
+    "text": "Atingeți pentru a reveni la {title}"
+  }
+}

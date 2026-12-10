@@ -1,0 +1,188 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "Agentes AI pro spatio operis tuo"
+  },
+  "tabs": {
+    "home": "Domus",
+    "agents": "Agentes",
+    "newChat": "Novum colloquium",
+    "activity": "Actio",
+    "more": "Plura"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Cogitatur…",
+    "send": "Mitte",
+    "pause": "Intermittere",
+    "activate": "Activa",
+    "runNow": "Curre nunc",
+    "running": "Currit…",
+    "back": "Retro"
+  },
+  "status": {
+    "draft": "Exemplar",
+    "setup": "Constituitur…",
+    "active": "Activa",
+    "paused": "Intermissum",
+    "queued": "In ordine",
+    "running": "Currit",
+    "completed": "Completum",
+    "failed": "Defecit",
+    "cancelled": "Abrogatum",
+    "deferred": "Dilatum",
+    "success": "Successus"
+  },
+  "relativeTime": {
+    "never": "Numquam",
+    "justNow": "Modo",
+    "minutesAgo": "ante {count}m",
+    "hoursAgo": "ante {count}h",
+    "daysAgo": "ante {count}d"
+  },
+  "home": {
+    "title": "Domus",
+    "credits": "Credita",
+    "creditsSub": {
+      "one": "{count} relictum",
+      "other": "{count} relicta"
+    },
+    "creditsLow": "Paene exhaustum",
+    "creditsEmpty": "Vacuum",
+    "newChat": "Novum colloquium",
+    "newChatSub": "Colloquere cum uno ex agentibus spatii operis tui",
+    "newAgent": "Novus agens",
+    "recentChats": "Colloquia recentia",
+    "recentRuns": "Cursus recentes",
+    "emptyChats": "Nondum colloquia",
+    "emptyChatsSub": "Incipe colloquium cum uno ex agentibus spatii operis tui.",
+    "emptyRuns": "Nondum cursus agentium",
+    "emptyRunsSub": "Activa agentem et curre eum, vel exspecta eventum qui eum excitet."
+  },
+  "agents": {
+    "title": "Agentes",
+    "searchPlaceholder": "Quaerere agentes",
+    "createButton": "Novus agens",
+    "emptyTitle": "Nondum agentes",
+    "emptySub": "Crea agentem spatii operis cum instructionibus et permissionibus.",
+    "noResultsTitle": "Nulli agentes congruentes",
+    "untitled": "Agens sine titulo",
+    "readyPreview": "Paratus ad colloquium",
+    "lastRun": "Ultimus cursus {time}",
+    "runs": {
+      "one": "{count} cursus",
+      "other": "{count} cursus"
+    }
+  },
+  "agentDetail": {
+    "title": "Agens",
+    "name": "Nomen",
+    "namePlaceholder": "Adiutor praeventuum",
+    "description": "Descriptio",
+    "descriptionPlaceholder": "Quid hic agens faciat",
+    "instructions": "Instructiones",
+    "instructionsPlaceholder": "Cum novus contactus creatur, enumera personas recentes…",
+    "permissions": "Permissiones",
+    "permissionsHint": "Instrumenta aperiuntur cum permissio congruens conceditur.",
+    "tools": "Instrumenta aperta",
+    "noTools": "Nulla instrumenta adhuc aperta. Permissiones supra concede.",
+    "runs": "Cursus recentes",
+    "noRuns": "Nondum cursus",
+    "save": "Servare",
+    "saved": "Servatum",
+    "readOnly": "Solus dominus agentis vel administrator spatii operis eum mutare potest.",
+    "delete": "Dele agentem",
+    "deleteConfirm": "Hunc agentem delere? Historia cursuum exstantium servatur.",
+    "runNow": "Curre nunc",
+    "runPromptPlaceholder": "Nuntius optionalis pro hoc cursu",
+    "runFailed": "Cursus defecit",
+    "runSucceeded": "Cursus finitus est",
+    "eventSubscriptions": "Subscriptiones eventuum",
+    "chat": "Colloquere cum hoc agente"
+  },
+  "agentNew": {
+    "title": "Novus agens",
+    "create": "Crea"
+  },
+  "chat": {
+    "title": "Colloquium",
+    "newTitle": "Novum colloquium",
+    "pickAgent": "Quis respondeat?",
+    "yourAgents": "Agentes tui",
+    "needsCredits": "Colloquia crediti requirunt, et spatium operis tuum nullos relictos habet. Crediti adde ut colloquium incipias.",
+    "composerNoCredits": "Crediti exhausti",
+    "composerPlaceholder": "Roga quidvis…",
+    "empty": "Mitte nuntium ut incipias",
+    "creditsEmpty": "Spatium operis tuum credita AI exhausit. In interrete adde ut colloquium pergas.",
+    "aiUnavailable": "AI in hoc servitore nunc praesto non est.",
+    "topUp": "Spectare creditos"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Diagramma",
+      "stats": "Numeri",
+      "table": "Tabula",
+      "records": "Tabulae"
+    },
+    "expand": "Expande",
+    "share": "Communicare data",
+    "other": "Aliud",
+    "showAllRows": {
+      "one": "Monstra {count} lineam",
+      "other": "Monstra omnes {count} lineas"
+    },
+    "askPrompt": "Dic mihi plura de “{label}” in “{title}”.",
+    "askPromptValue": "Dic mihi plura de “{label}” ({value}) in “{title}”.",
+    "csv": {
+      "label": "Titulus",
+      "value": "Valor",
+      "change": "Mutatio (%)",
+      "type": "Genus",
+      "status": "Status",
+      "details": "Singula",
+      "id": "Id"
+    }
+  },
+  "activity": {
+    "title": "Actio",
+    "emptyTitle": "Nondum quidquam",
+    "emptySub": "Cursus et responsa agentium hic apparebunt.",
+    "triggerManual": "Manuale",
+    "triggerEvent": "Eventus",
+    "triggerChat": "Colloquium",
+    "triggerRoutine": "Rutina"
+  },
+  "more": {
+    "title": "Plura",
+    "workspace": "Spatium operis",
+    "credits": "Credita",
+    "creditsSub": "Bilanx et usus",
+    "settings": "Optiones",
+    "settingsSub": "Species, notificationes, egressus"
+  },
+  "credits": {
+    "title": "Credita",
+    "balance": "Residuum",
+    "remaining": {
+      "one": "{count} relictum",
+      "other": "{count} relicta"
+    },
+    "allocation": "Allocatio menstrua",
+    "used": "{percent}% hoc tempore adhibita",
+    "exhausted": "Hoc spatium operis credita AI exhausit.",
+    "low": "Crediti paene exhausti sunt.",
+    "topUpWeb": "Adde in interrete",
+    "topUpHint": "Eme crediti in interrete — emptio in applicatione nondum praesto est.",
+    "resets": "Renovatur post",
+    "daysRemaining": {
+      "one": "{count} dies",
+      "other": "{count} dies"
+    }
+  },
+  "settings": {
+    "title": "Optiones"
+  },
+  "notifications": {
+    "channel": "Cursus et responsa agentium"
+  }
+}

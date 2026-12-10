@@ -1,0 +1,198 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "Agenti umetne inteligence za vaš delovni prostor"
+  },
+  "tabs": {
+    "home": "Domov",
+    "agents": "Agenti",
+    "newChat": "Nov klepet",
+    "activity": "Dejavnost",
+    "more": "Več"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Razmišljam …",
+    "send": "Pošlji",
+    "pause": "Začasno ustavi",
+    "activate": "Aktiviraj",
+    "runNow": "Zaženi zdaj",
+    "running": "Izvaja se …",
+    "back": "Nazaj"
+  },
+  "status": {
+    "draft": "Osnutek",
+    "setup": "Nastavljanje …",
+    "active": "Aktivno",
+    "paused": "Začasno ustavljeno",
+    "queued": "V čakalni vrsti",
+    "running": "Izvaja se",
+    "completed": "Dokončano",
+    "failed": "Neuspešno",
+    "cancelled": "Preklicano",
+    "deferred": "Odloženo",
+    "success": "Uspeh"
+  },
+  "relativeTime": {
+    "never": "Nikoli",
+    "justNow": "Pravkar",
+    "minutesAgo": "Pred {count} min.",
+    "hoursAgo": "pred {count} h",
+    "daysAgo": "pred {count} d"
+  },
+  "home": {
+    "title": "Domov",
+    "credits": "Krediti",
+    "creditsSub": {
+      "one": "Preostane {count}",
+      "two": "Preostaneta {count}",
+      "few": "Preostanejo {count}",
+      "other": "Preostane {count}"
+    },
+    "creditsLow": "Zmanjkuje",
+    "creditsEmpty": "Prazno",
+    "newChat": "Nov klepet",
+    "newChatSub": "Klepetajte z enim od agentov delovnega prostora",
+    "newAgent": "Nov agent",
+    "recentChats": "Nedavni klepeti",
+    "recentRuns": "Nedavni zagoni",
+    "emptyChats": "Pogovorov še ni",
+    "emptyChatsSub": "Začnite klepet z enim od agentov delovnega prostora.",
+    "emptyRuns": "Še ni zagonov agentov",
+    "emptyRunsSub": "Aktivirajte agenta in ga zaženite ali počakajte, da ga sproži dogodek."
+  },
+  "agents": {
+    "title": "Agenti",
+    "searchPlaceholder": "Išči agente",
+    "createButton": "Nov agent",
+    "emptyTitle": "Še ni agentov",
+    "emptySub": "Ustvarite agenta delovnega prostora z navodili in dovoljenji.",
+    "noResultsTitle": "Ni ujemajočih se agentov",
+    "untitled": "Agent brez naslova",
+    "readyPreview": "Pripravljen za klepet",
+    "lastRun": "Zadnji zagon: {time}",
+    "runs": {
+      "one": "{count} zagon",
+      "two": "{count} zagona",
+      "few": "{count} zagoni",
+      "other": "{count} zagonov"
+    }
+  },
+  "agentDetail": {
+    "title": "Agent",
+    "name": "Ime",
+    "namePlaceholder": "Pomočnik za potencialne stranke",
+    "description": "Opis",
+    "descriptionPlaceholder": "Kaj počne ta agent",
+    "instructions": "Navodila",
+    "instructionsPlaceholder": "Ko je ustvarjen nov stik, naštej nedavne osebe …",
+    "permissions": "Dovoljenja",
+    "permissionsHint": "Orodja se odklenejo, ko je odobreno ustrezno dovoljenje.",
+    "tools": "Odklenjena orodja",
+    "noTools": "Še ni odklenjenih orodij. Podelite dovoljenja zgoraj.",
+    "runs": "Nedavni zagoni",
+    "noRuns": "Še ni zagonov",
+    "save": "Shrani",
+    "saved": "Shranjeno",
+    "readOnly": "Agenta lahko spreminja samo njegov lastnik ali skrbnik delovnega prostora.",
+    "delete": "Izbriši agenta",
+    "deleteConfirm": "Želite izbrisati tega agenta? Zgodovina zagonov se ohrani.",
+    "runNow": "Zaženi zdaj",
+    "runPromptPlaceholder": "Neobvezno sporočilo za ta zagon",
+    "runFailed": "Zagon ni uspel",
+    "runSucceeded": "Zagon je končan",
+    "eventSubscriptions": "Naročnine na dogodke",
+    "chat": "Klepet s tem agentom"
+  },
+  "agentNew": {
+    "title": "Nov agent",
+    "create": "Ustvari"
+  },
+  "chat": {
+    "title": "Klepet",
+    "newTitle": "Nov klepet",
+    "pickAgent": "Kdo naj odgovori?",
+    "yourAgents": "Vaši agenti",
+    "needsCredits": "Klepeti potrebujejo kredite, vaš delovni prostor pa jih nima več. Dopolnite kredite, da začnete klepet.",
+    "composerNoCredits": "Ni več kreditov",
+    "composerPlaceholder": "Vprašajte karkoli …",
+    "empty": "Pošljite sporočilo, da začnete",
+    "creditsEmpty": "Vašemu delovnemu prostoru so zmanjkali krediti za umetno inteligenco. Dopolnite jih v spletu, da lahko nadaljujete klepet.",
+    "aiUnavailable": "Umetna inteligenca na tem strežniku trenutno ni na voljo.",
+    "topUp": "Ogled kreditov"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Grafikon",
+      "stats": "Številke",
+      "table": "Tabela",
+      "records": "Zapisi"
+    },
+    "expand": "Razširi",
+    "share": "Deli podatke",
+    "other": "Drugo",
+    "showAllRows": {
+      "one": "Pokaži {count} vrstico",
+      "two": "Pokaži vsi {count} vrstici",
+      "few": "Pokaži vse {count} vrstice",
+      "other": "Pokaži vseh {count} vrstic"
+    },
+    "askPrompt": "Povej mi več o „{label}“ v „{title}“.",
+    "askPromptValue": "Povej mi več o „{label}“ ({value}) v „{title}“.",
+    "csv": {
+      "label": "Oznaka",
+      "value": "Vrednost",
+      "change": "Sprememba (%)",
+      "type": "Vrsta",
+      "status": "Stanje",
+      "details": "Podrobnosti",
+      "id": "ID"
+    }
+  },
+  "activity": {
+    "title": "Dejavnost",
+    "emptyTitle": "Še nič",
+    "emptySub": "Zagoni in odgovori agentov se bodo prikazali tukaj.",
+    "triggerManual": "Ročno",
+    "triggerEvent": "Dogodek",
+    "triggerChat": "Klepet",
+    "triggerRoutine": "Rutina"
+  },
+  "more": {
+    "title": "Več",
+    "workspace": "Delovni prostor",
+    "credits": "Krediti",
+    "creditsSub": "Stanje in poraba",
+    "settings": "Nastavitve",
+    "settingsSub": "Videz, obvestila, odjava"
+  },
+  "credits": {
+    "title": "Krediti",
+    "balance": "Stanje",
+    "remaining": {
+      "one": "Preostane {count}",
+      "two": "Preostaneta {count}",
+      "few": "Preostanejo {count}",
+      "other": "Preostane {count}"
+    },
+    "allocation": "Mesečna dodelitev",
+    "used": "{percent} % porabljeno v tem obdobju",
+    "exhausted": "Temu delovnemu prostoru so zmanjkali krediti za umetno inteligenco.",
+    "low": "Kreditov je vse manj.",
+    "topUpWeb": "Dopolni v spletu",
+    "topUpHint": "Kupite kredite v spletu – nakup v aplikaciji še ni na voljo.",
+    "resets": "Ponastavitev čez",
+    "daysRemaining": {
+      "one": "{count} dan",
+      "two": "{count} dneva",
+      "few": "{count} dnevi",
+      "other": "{count} dni"
+    }
+  },
+  "settings": {
+    "title": "Nastavitve"
+  },
+  "notifications": {
+    "channel": "Zagoni in odgovori agentov"
+  }
+}

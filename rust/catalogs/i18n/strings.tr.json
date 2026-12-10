@@ -165,6 +165,8 @@
   "bound.checks.mergeFilterArgs": "{tag} içinde desteklenmeyen filtre argümanı: yalnızca metin, sayılar ve doğru/yanlış değerlerine izin verilir",
   "bound.checks.mergeInvalidTag": "Geçersiz birleştirme etiketi {tag}: {kind}",
   "bound.checks.mergeNoContent": "Kontrol edilecek içerik yok",
+  "bound.checks.mergeNotClosed": "Bir birleştirme etiketi kapatılmamış: her '{{' needs a matching '}}' kuralı geçerli",
+  "bound.checks.mergeOnlyTags": "Yalnızca {{ merge tags }} desteklenir; metindeki '{%' veya '{#' ifadesini kaldırın",
   "bound.checks.mergePreheader": "Ön başlık: {problem}",
   "bound.checks.mergeRender": "Mesaj kişiselleştirilemedi: {detail}",
   "bound.checks.mergeSubject": "Konu: {problem}",
