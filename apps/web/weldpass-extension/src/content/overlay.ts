@@ -2,8 +2,8 @@
  * What the content script draws on a page (ADR PASS-009):
  *
  * - the icon in a login field: a button, no data;
- * - the inline menu and the save bar: extension pages in iframes, so the page
- *   can't read the list of logins or the bar's text.
+ * - the inline menu, the save bar and the passkey dialog: extension pages in
+ *   iframes, so the page can't read the list of logins or the bar's text.
  *
  * Each sits in a closed shadow root on an element of its own, shown as a
  * popover: the top layer, above the page's own stacking contexts. Inline
@@ -13,7 +13,7 @@
  */
 
 import { logoSvg } from '../lib/logo';
-import type { FieldKind } from '../lib/protocol';
+import type { FieldKind, PasskeyMode } from '../lib/protocol';
 
 const HOST_STYLE = [
   'all: initial',
@@ -222,5 +222,35 @@ export class PromptFrame extends Layer {
   reposition(): void {
     const width = Math.min(380, window.innerWidth - 24);
     this.place(window.innerWidth - width - 12, 12, width, 196);
+  }
+}
+
+/** One size for both modes: the frame never says how many passkeys it lists. */
+const PASSKEY_SIZE = { width: 380, height: 340 };
+
+/**
+ * The passkey dialog (ADR PASS-013): `passkey.html` framed in the top right
+ * corner of the frame that asked, to pick a passkey or save a new one. It
+ * takes focus: the site's call came from the person's own click.
+ */
+export class PasskeyFrame extends Layer {
+  constructor(
+    readonly nonce: string,
+    mode: PasskeyMode,
+    title: string,
+  ) {
+    super('passkey');
+    const params = new URLSearchParams({ n: nonce, m: mode });
+    const iframe = frame(`${chrome.runtime.getURL('passkey.html')}#${params}`, title);
+    this.root.append(iframe);
+    this.attach();
+    this.reposition();
+    iframe.focus();
+  }
+
+  reposition(): void {
+    const width = Math.min(PASSKEY_SIZE.width, window.innerWidth - 24);
+    const height = Math.min(PASSKEY_SIZE.height, window.innerHeight - 24);
+    this.place(window.innerWidth - width - 12, 12, width, height);
   }
 }

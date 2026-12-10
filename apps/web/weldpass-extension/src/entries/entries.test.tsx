@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../index.css', () => ({}));
 vi.mock('../frames/Menu', () => ({ Menu: () => <p>menu page</p> }));
 vi.mock('../frames/Prompt', () => ({ Prompt: () => <p>prompt page</p> }));
+vi.mock('../frames/Passkey', () => ({ Passkey: () => <p>passkey page</p> }));
 vi.mock('../popup/App', () => ({ App: () => <p>popup page</p> }));
 vi.mock('../settings/SettingsPage', () => ({ SettingsPage: () => <p>settings page</p> }));
 
@@ -34,6 +35,7 @@ describe('the page entries', () => {
   it.each([
     ['menu', () => import('./menu'), 'menu page'],
     ['prompt', () => import('./prompt'), 'prompt page'],
+    ['passkey', () => import('./passkey'), 'passkey page'],
     ['popup', () => import('./popup'), 'popup page'],
     ['settings', () => import('./settings'), 'settings page'],
   ])('%s mounts its page', async (_name, load, text) => {

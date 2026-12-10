@@ -432,6 +432,8 @@ pub(crate) async fn update_vault(
 /// `deleteVault`: soft, with its items; the members stay for a restore.
 pub(crate) async fn delete_vault(db: &PgPool, vault_id: &str) -> PassResult<()> {
     let now = now();
+    // Its logins' passkeys go with it (ADR PASS-013).
+    crate::passkeys::delete_for_vault(db, vault_id).await?;
     let db = orm(db);
     weldpass_items::Entity::update_many()
         .col_expr(weldpass_items::Column::DeletedAt, Expr::value(now))

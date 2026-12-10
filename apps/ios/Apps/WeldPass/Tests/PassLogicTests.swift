@@ -115,6 +115,26 @@ final class PassLogicTests: XCTestCase {
         XCTAssertFalse(PassLogic.showsCustomFieldsHint(item("2", "Plain"), revealed: false))
     }
 
+    func testPasskeyHintOnlyForLoginsWithOneBeforeTheReveal() {
+        var login = item("1", "Site")
+        login.hasPasskey = true
+        XCTAssertTrue(PassLogic.showsPasskeysHint(login, revealed: false))
+        XCTAssertFalse(PassLogic.showsPasskeysHint(login, revealed: true))
+        XCTAssertFalse(PassLogic.showsPasskeysHint(item("2", "No passkey"), revealed: false))
+        var note = item("3", "Note", kind: .note)
+        note.hasPasskey = true
+        XCTAssertFalse(PassLogic.showsPasskeysHint(note, revealed: false))
+    }
+
+    func testPasskeyDatesShowAsDates() throws {
+        let us = Locale(identifier: "en_US")
+        let utc = try XCTUnwrap(TimeZone(identifier: "UTC"))
+        XCTAssertEqual(PassLogic.formatPasskeyDate("2026-12-10T09:30:00.000Z", locale: us, timeZone: utc), "Dec 10, 2026")
+        XCTAssertEqual(PassLogic.formatPasskeyDate("2026-12-10T09:30:00Z", locale: us, timeZone: utc), "Dec 10, 2026")
+        // Not a timestamp: shown as it is.
+        XCTAssertEqual(PassLogic.formatPasskeyDate("yesterday", locale: us, timeZone: utc), "yesterday")
+    }
+
     func testCustomDatesShowAsDates() {
         let us = Locale(identifier: "en_US")
         XCTAssertEqual(PassLogic.formatCustomDate("2026-05-01", locale: us), "May 1, 2026")

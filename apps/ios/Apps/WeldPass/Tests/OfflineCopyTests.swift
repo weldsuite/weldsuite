@@ -130,18 +130,45 @@ final class OfflineCopyTests: XCTestCase {
         XCTAssertNil(CopyRules.items(copy).first { $0.id == "b" }?.templateId)
     }
 
-    func testACopyFromBeforeCustomFieldsIsSyncedAgainInFull() throws {
-        var old = updated(CopyRules.apply(try result([("v1", true, [itemJSON("a", "v1")], [])]), to: CopyRules.empty(owner)))
-        old.version = 1
-        let stored = try JSONDecoder().decode(OfflineCopy.self, from: JSONEncoder().encode(old))
-        // Not read: `OfflineStore.load` deletes it and starts from an empty
-        // copy, whose sync sends no cursors, so every vault comes in full.
-        XCTAssertFalse(CopyRules.belongs(stored, to: owner))
-        XCTAssertEqual(CopyRules.cursors(stored), ["v1": "c-v1-1"])
+    func testACopyFromBeforeCustomFieldsOrPasskeysIsSyncedAgainInFull() throws {
+        // 1: before custom fields; 2: before passkeys.
+        for version in [1, 2] {
+            var old = updated(CopyRules.apply(try result([("v1", true, [itemJSON("a", "v1")], [])]), to: CopyRules.empty(owner)))
+            old.version = version
+            let stored = try JSONDecoder().decode(OfflineCopy.self, from: JSONEncoder().encode(old))
+            // Not read: `OfflineStore.load` deletes it and starts from an empty
+            // copy, whose sync sends no cursors, so every vault comes in full.
+            XCTAssertFalse(CopyRules.belongs(stored, to: owner), "\(version)")
+            XCTAssertEqual(CopyRules.cursors(stored), ["v1": "c-v1-1"])
+        }
         let fresh = CopyRules.empty(owner)
-        XCTAssertEqual(fresh.version, 2)
+        XCTAssertEqual(fresh.version, 3)
         XCTAssertTrue(CopyRules.belongs(fresh, to: owner))
         XCTAssertEqual(CopyRules.cursors(fresh), [:])
+    }
+
+    func testCopyKeepsPasskeys() throws {
+        let passkey = #"{"id":"wpk_1","vaultId":"v1","itemId":"a","credentialId":"q83vEjRWeJA","rpId":"example.com","userName":"me@example.com","userDisplayName":"Me","createdAt":"2026-12-10T09:30:00.000Z","lastUsedAt":null}"#
+        let synced = updated(CopyRules.apply(
+            try result([("v1", true, [
+                itemJSON("a", "v1", extra: #","hasPasskey":true,"passkeys":[\#(passkey)]"#),
+                // A server older than passkeys: neither key.
+                itemJSON("b", "v1"),
+                // Passkeys without the flag: the list still says it has one.
+                itemJSON("c", "v1", extra: #","passkeys":[\#(passkey)]"#),
+            ], [])]),
+            to: CopyRules.empty(owner)
+        ))
+        let copy = try JSONDecoder().decode(OfflineCopy.self, from: JSONEncoder().encode(synced))
+        XCTAssertEqual(copy, synced)
+        let passkeys = CopyRules.fields(copy, vaultID: "v1", itemID: "a")?.passkeys
+        XCTAssertEqual(passkeys?.map(\.rpId), ["example.com"])
+        XCTAssertEqual(passkeys?.first?.userName, "me@example.com")
+        XCTAssertEqual(passkeys?.first?.userDisplayName, "Me")
+        XCTAssertNil(passkeys?.first?.lastUsedAt)
+        XCTAssertEqual(CopyRules.fields(copy, vaultID: "v1", itemID: "b")?.passkeys, [])
+        let items = Dictionary(uniqueKeysWithValues: CopyRules.items(copy).map { ($0.id, $0.hasPasskey) })
+        XCTAssertEqual(items, ["a": true, "b": false, "c": true])
     }
 
     func testEventsUploadInBatchesAndKeepWhatFailed() async throws {

@@ -8,7 +8,8 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useAppApi } from '@/lib/api/use-app-api';
+import { createWeldPassPasskeysApi } from '@weldsuite/app-api-client/domains/weldpass-passkeys';
+import { useAppApi, useAppApiClient } from '@/lib/api/use-app-api';
 import type {
   WeldPassImportFormat,
   WeldPassItemInput,
@@ -230,6 +231,22 @@ export function useDeleteWeldPassItem() {
 
   return useMutation<void, Error, { vaultId: string; itemId: string }>({
     mutationFn: (input) => weldpassPasswords.deleteItem(input.vaultId, input.itemId),
+    onSuccess: (_result, input) => invalidateAfterItemWrite(qc, [input.vaultId]),
+  });
+}
+
+/**
+ * Delete one passkey of a login (ADR PASS-013). The lists carry `hasPasskey`
+ * and the trail gets a row, so both refresh. A reveal is never cached; the
+ * caller drops the passkey from the revealed copy it holds.
+ */
+export function useDeleteWeldPassPasskey() {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+
+  return useMutation<void, Error, { vaultId: string; itemId: string; passkeyId: string }>({
+    mutationFn: async (input) =>
+      createWeldPassPasskeysApi(await getClient()).deletePasskey(input.vaultId, input.itemId, input.passkeyId),
     onSuccess: (_result, input) => invalidateAfterItemWrite(qc, [input.vaultId]),
   });
 }

@@ -43,6 +43,7 @@
   "A meeting show needs meetingSessionId": "Een show in een vergadering heeft meetingSessionId nodig",
   "A merge tag in the message could not be filled in": "Een samenvoegveld in het bericht kon niet worden ingevuld",
   "A number is needed for this filter.": "Voor dit filter is een getal nodig.",
+  "A passkey for this account is already saved.": "Er is al een passkey voor dit account opgeslagen.",
   "A password is needed": "Er is een wachtwoord nodig",
   "A paused campaign's subject and content can't be changed": "De onderwerpregel en inhoud van een gepauzeerde campagne kunnen niet worden gewijzigd",
   "A payment is outstanding. Pay it first, then change your plan.": "Er staat een betaling open. Betaal die eerst en wijzig daarna je abonnement.",

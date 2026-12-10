@@ -243,6 +243,12 @@
       "date": "Dato"
     }
   },
+  "passkeys": {
+    "title": "Passkeys",
+    "created": "Opprettet {date}",
+    "revealHint": "This login has a passkey. Reveal the item to see it.",
+    "note": "Passkeys sign in through the WeldPass browser extension."
+  },
   "templates": {
     "startFrom": "Mal",
     "blank": "Ingen mal",

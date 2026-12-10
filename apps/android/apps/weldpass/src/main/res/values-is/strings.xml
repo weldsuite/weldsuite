@@ -264,6 +264,10 @@
     <string name="weldpass_no_workspace_description">Reikningurinn þinn er ekki á neinu WeldSuite-vinnusvæði. Stofnaðu vinnusvæði á vefnum eða biddu um boð og athugaðu svo aftur.</string>
     <string name="weldpass_no_workspace_sign_out">Skrá út</string>
     <string name="weldpass_no_workspace_title">Ekkert vinnusvæði enn</string>
+    <string name="weldpass_passkeys_created">Búið til %1$s</string>
+    <string name="weldpass_passkeys_note">Passkeys sign in through the WeldPass browser extension.</string>
+    <string name="weldpass_passkeys_reveal_hint">This login has a passkey. Reveal the item to see it.</string>
+    <string name="weldpass_passkeys_title">Passkeys</string>
     <string name="weldpass_settings_account">Reikningur</string>
     <string name="weldpass_settings_appearance">Útlit</string>
     <string name="weldpass_settings_autofill">Sjálfvirk útfylling</string>

@@ -243,6 +243,12 @@
       "date": "Dies"
     }
   },
+  "passkeys": {
+    "title": "Passkeys",
+    "created": "Creatum {date}",
+    "revealHint": "This login has a passkey. Reveal the item to see it.",
+    "note": "Passkeys sign in through the WeldPass browser extension."
+  },
   "templates": {
     "startFrom": "Exemplar",
     "blank": "Sine exemplari",

@@ -471,6 +471,25 @@ export const weldpassItemSchema = z.object({
   updatedAt: z.string(),
   /** The template the item was made from. A server older than templates leaves it out. */
   templateId: z.string().nullable().optional(),
+  /** Whether the login has a passkey (ADR PASS-013). A server older than passkeys leaves it out. */
+  hasPasskey: z.boolean().optional(),
+});
+
+/**
+ * A passkey saved on a login (ADR PASS-013), as every answer carries it: never
+ * its private key, which the server keeps and signs with. `credentialId` is
+ * base64url.
+ */
+export const weldpassPasskeySchema = z.object({
+  id: z.string(),
+  vaultId: z.string(),
+  itemId: z.string(),
+  credentialId: z.string(),
+  rpId: z.string(),
+  userName: z.string(),
+  userDisplayName: z.string().nullable(),
+  createdAt: z.string(),
+  lastUsedAt: z.string().nullable(),
 });
 
 /** A custom field as an answer carries it: `kind` is any string (see `customFieldKindOf`). */
@@ -485,6 +504,8 @@ export const weldpassRevealedItemSchema = weldpassItemSchema.extend({
   fields: z.union([loginFieldsSchema.strict(), noteFieldsSchema.strict(), cardFieldsSchema.strict()]),
   /** A server older than custom fields leaves it out. */
   customFields: z.array(weldpassCustomFieldSchema).optional(),
+  /** A login's passkeys, without keys. A server older than passkeys leaves it out. */
+  passkeys: z.array(weldpassPasskeySchema).optional(),
 });
 
 export const weldpassTemplateSchema = z.object({

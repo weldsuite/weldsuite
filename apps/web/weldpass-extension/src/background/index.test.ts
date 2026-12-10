@@ -30,7 +30,14 @@ const fake = vi.hoisted(() => {
       markAllRead: answer('notifications.markAllRead'),
     },
   };
+  const passkeys = Object.fromEntries(
+    ['start', 'abort', 'context', 'use', 'save', 'reverify', 'native', 'cancel'].map((name) => [
+      name,
+      answer(`passkeys.${name}`),
+    ]),
+  );
   class FakeWorker {
+    passkeys = passkeys;
     constructor(env: unknown) {
       state.env = env;
     }
@@ -59,6 +66,8 @@ const fake = vi.hoisted(() => {
     'menuFill',
     'menuTotp',
     'menuGenerated',
+    'menuPasskey',
+    'menuReverify',
     'menuClose',
     'promptInit',
     'promptSave',
@@ -143,6 +152,7 @@ function makeChrome() {
 const page = { id: EXT, url: `chrome-extension://${EXT}/popup.html` };
 const menu = { id: EXT, url: `chrome-extension://dynamic/menu.html#n=x`, tab: { id: 7 } };
 const prompt = { id: EXT, url: `chrome-extension://dynamic/prompt.html#n=x`, tab: { id: 7 } };
+const passkey = { id: EXT, url: `chrome-extension://dynamic/passkey.html#n=x`, tab: { id: 7 } };
 const content = { id: EXT, url: 'https://example.com/login', tab: { id: 7 }, frameId: 2, documentId: 'doc-1' };
 
 /** Sends `message` from `sender` and resolves with what the router answered, or `'unanswered'`. */
@@ -237,6 +247,12 @@ describe('routing', () => {
       [{ type: 'content:capture', username: 'u', password: 'p' }, 'capture', [sender, 'u', 'p']],
       [{ type: 'content:prompt-check' }, 'promptCheck', [sender]],
       [{ type: 'content:prompt-closed', nonce: 'n' }, 'promptClosed', [sender, 'n']],
+      [
+        { type: 'content:passkey-request', requestId: 'r', request: { kind: 'get' } },
+        'passkeys.start',
+        [sender, 'r', { kind: 'get' }],
+      ],
+      [{ type: 'content:passkey-abort', requestId: 'r' }, 'passkeys.abort', [sender, 'r']],
     ];
     for (const [message, method, args] of cases) {
       expect(await send(message, content)).toEqual({ ok: true, value: 'ok' });
@@ -250,6 +266,8 @@ describe('routing', () => {
       [{ type: 'menu:fill', nonce: 'n', itemId: 'i', vaultId: 'v' }, 'menuFill', [7, 'n', 'i', 'v']],
       [{ type: 'menu:totp', nonce: 'n', itemId: 'i', vaultId: 'v' }, 'menuTotp', [7, 'n', 'i', 'v']],
       [{ type: 'menu:generated', nonce: 'n', password: 'pw' }, 'menuGenerated', [7, 'n', 'pw']],
+      [{ type: 'menu:passkey', nonce: 'n', passkeyId: 'wpk' }, 'menuPasskey', [7, 'n', 'wpk']],
+      [{ type: 'menu:reverify', nonce: 'n' }, 'menuReverify', [7, 'n']],
       [{ type: 'menu:close', nonce: 'n' }, 'menuClose', [7, 'n']],
     ];
     for (const [message, method, args] of menuCases) {
@@ -269,6 +287,25 @@ describe('routing', () => {
     }
   });
 
+  it('answers the passkey dialog for its own tab (PASS-013)', async () => {
+    const cases: Array<[object, string, unknown[]]> = [
+      [{ type: 'passkey:init', nonce: 'n' }, 'passkeys.context', [7, 'n']],
+      [{ type: 'passkey:use', nonce: 'n', passkeyId: 'wpk' }, 'passkeys.use', [7, 'n', 'wpk']],
+      [{ type: 'passkey:save', nonce: 'n', vaultId: 'v', itemId: 'i' }, 'passkeys.save', [7, 'n', 'v', 'i']],
+      [{ type: 'passkey:save', nonce: 'n', vaultId: 'v' }, 'passkeys.save', [7, 'n', 'v', null]],
+      [{ type: 'passkey:reverify', nonce: 'n' }, 'passkeys.reverify', [7, 'n']],
+      [{ type: 'passkey:native', nonce: 'n' }, 'passkeys.native', [7, 'n']],
+      [{ type: 'passkey:cancel', nonce: 'n', exists: true }, 'passkeys.cancel', [7, 'n', true]],
+      [{ type: 'passkey:cancel', nonce: 'n' }, 'passkeys.cancel', [7, 'n', false]],
+    ];
+    for (const [message, method, args] of cases) {
+      expect(await send(message, passkey)).toEqual({ ok: true, value: 'ok' });
+      expect(lastCall()).toEqual([method, args]);
+    }
+    // The dialog speaks only for itself.
+    expect(await send({ type: 'menu:fill', nonce: 'n', itemId: 'i', vaultId: 'v' }, passkey)).toBe('unanswered');
+  });
+
   it('answers an undefined result as null', async () => {
     fake.state.result = undefined;
     expect(await send({ type: 'content:capture', username: 'u', password: 'p' }, content)).toEqual({
@@ -283,6 +320,7 @@ describe('routing', () => {
     expect(await send({ type: 'content:unknown' }, content)).toEqual(invalid);
     expect(await send({ type: 'menu:unknown', nonce: 'n' }, menu)).toEqual(invalid);
     expect(await send({ type: 'prompt:unknown', nonce: 'n' }, prompt)).toEqual(invalid);
+    expect(await send({ type: 'passkey:unknown', nonce: 'n' }, passkey)).toEqual(invalid);
   });
 
   it('ignores other senders, malformed messages and messages of another kind', async () => {
@@ -363,17 +401,20 @@ describe('the chrome wiring', () => {
     ]);
   });
 
-  it('puts the content script into tabs that were open at install', async () => {
+  it('puts the content script and the page script into tabs that were open at install', async () => {
     listeners.installed!();
-    await vi.waitFor(() => expect(chromeStub.scripting.executeScript).toHaveBeenCalledTimes(2));
-    expect(chromeStub.scripting.executeScript).toHaveBeenCalledWith({
-      target: { tabId: 1, allFrames: true },
-      files: ['content.js'],
-    });
-    expect(chromeStub.scripting.executeScript).toHaveBeenCalledWith({
-      target: { tabId: 3, allFrames: true },
-      files: ['content.js'],
-    });
+    await vi.waitFor(() => expect(chromeStub.scripting.executeScript).toHaveBeenCalledTimes(4));
+    for (const tabId of [1, 3]) {
+      expect(chromeStub.scripting.executeScript).toHaveBeenCalledWith({
+        target: { tabId, allFrames: true },
+        files: ['content.js'],
+      });
+      expect(chromeStub.scripting.executeScript).toHaveBeenCalledWith({
+        target: { tabId, allFrames: true },
+        files: ['passkey-page.js'],
+        world: 'MAIN',
+      });
+    }
   });
 
   it('survives a failing tab query at install', async () => {

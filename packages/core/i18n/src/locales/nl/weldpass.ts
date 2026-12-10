@@ -285,6 +285,7 @@ export const weldpass = {
       vault: 'Kluis',
       updated: 'Bijgewerkt',
       hasTotp: 'Heeft een 2FA-code',
+      hasPasskey: 'Heeft een passkey',
       site: 'Site',
     },
 
@@ -378,6 +379,18 @@ export const weldpass = {
       totpHint: 'Plak de installatiesleutel (base32) of de otpauth://-link van de site.',
       saveFailed: 'Dit item kon niet worden opgeslagen.',
       saved: 'Item opgeslagen',
+    },
+
+    passkeys: {
+      title: 'Passkeys',
+      created: 'Gemaakt',
+      lastUsed: 'Laatst gebruikt',
+      neverUsed: 'Nooit gebruikt',
+      delete: 'Verwijderen',
+      deleteFor: 'Verwijder de passkey voor {site} ({user})',
+      deleteTitle: 'De passkey voor {site} verwijderen?',
+      deleteDescription: '{site} accepteert deze passkey niet meer vanuit WeldPass. Mogelijk kun je nog op een andere manier inloggen. Dit kan niet ongedaan worden gemaakt.',
+      deleteFailed: 'De passkey kon niet worden verwijderd.',
     },
 
     customFields: {
@@ -651,6 +664,11 @@ export const weldpass = {
           moved_out: 'verplaatste een item hiervandaan',
           copied: 'kopieerde een item',
           autofilled: 'vulde een item automatisch in',
+        },
+        passkey: {
+          created: 'maakte een passkey',
+          used: 'gebruikte een passkey',
+          deleted: 'verwijderde een passkey',
         },
         items: {
           imported: 'importeerde items',

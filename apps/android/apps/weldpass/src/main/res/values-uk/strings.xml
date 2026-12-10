@@ -270,6 +270,10 @@
     <string name="weldpass_no_workspace_description">Ваш обліковий запис не входить до робочого простору WeldSuite. Створіть його у веб-версії або попросіть запросити вас, а потім перевірте знову.</string>
     <string name="weldpass_no_workspace_sign_out">Вийти</string>
     <string name="weldpass_no_workspace_title">Робочого простору ще немає</string>
+    <string name="weldpass_passkeys_created">Створено %1$s</string>
+    <string name="weldpass_passkeys_note">Passkeys sign in through the WeldPass browser extension.</string>
+    <string name="weldpass_passkeys_reveal_hint">This login has a passkey. Reveal the item to see it.</string>
+    <string name="weldpass_passkeys_title">Passkeys</string>
     <string name="weldpass_settings_account">Рахунок</string>
     <string name="weldpass_settings_appearance">Вигляд</string>
     <string name="weldpass_settings_autofill">Автозаповнення</string>

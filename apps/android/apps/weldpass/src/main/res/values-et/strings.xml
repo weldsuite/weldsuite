@@ -264,6 +264,10 @@
     <string name="weldpass_no_workspace_description">Sinu konto ei kuulu ühtegi WeldSuite\'i tööruumi. Loo see veebis või palu kutset ning kontrolli seejärel uuesti.</string>
     <string name="weldpass_no_workspace_sign_out">Logi välja</string>
     <string name="weldpass_no_workspace_title">Tööruumi veel pole</string>
+    <string name="weldpass_passkeys_created">Loodud %1$s</string>
+    <string name="weldpass_passkeys_note">Passkeys sign in through the WeldPass browser extension.</string>
+    <string name="weldpass_passkeys_reveal_hint">This login has a passkey. Reveal the item to see it.</string>
+    <string name="weldpass_passkeys_title">Passkeys</string>
     <string name="weldpass_settings_account">Konto</string>
     <string name="weldpass_settings_appearance">Välimus</string>
     <string name="weldpass_settings_autofill">Automaattäitmine</string>

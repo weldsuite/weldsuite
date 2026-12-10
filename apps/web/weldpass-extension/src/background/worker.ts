@@ -27,6 +27,7 @@ import type {
   MenuOutcome,
   PromptContext,
   PromptOutcome,
+  ReverifyOutcome,
   SignInResult,
 } from '../lib/protocol';
 import {
@@ -41,6 +42,7 @@ import {
 import { isListed, mergeSettings, readSettings, SETTINGS_KEY, withHost, type Settings } from '../lib/settings';
 import { pageUrlForSaving } from '../lib/urls';
 import { AuthFlowError, createSession, type AuthPlatform } from './auth';
+import { PasskeyBroker } from './passkeys';
 import { decideCapture, SaveQueue, type ItemRef, type MemoryStore } from './save-queue';
 import type { SenderKind } from './senders';
 
@@ -114,6 +116,8 @@ type Content = Extract<SenderKind, { kind: 'content' }>;
 
 export class WeldPassWorker {
   readonly queue: SaveQueue;
+  /** Passkeys (ADR PASS-013): which requests WeldPass answers, and the answers. */
+  readonly passkeys: PasskeyBroker;
   private readonly now: () => number;
   private initialised: Promise<void> | null = null;
   private stored: StoredServer | null = null;
@@ -128,6 +132,18 @@ export class WeldPassWorker {
   constructor(private readonly env: WorkerEnv) {
     this.now = env.now ?? Date.now;
     this.queue = new SaveQueue(env.memory, this.now);
+    this.passkeys = new PasskeyBroker({
+      memory: env.memory,
+      memoryKeys: env.memoryKeys,
+      sendToFrame: env.sendToFrame,
+      randomId: env.randomId,
+      now: this.now,
+      api: () => this.passwords(),
+      ready: () => this.ready(),
+      settings: () => this.settings(),
+      issuer: () => this.stored?.profile?.issuer ?? null,
+      reverify: () => this.reverify(),
+    });
   }
 
   // ── server and session ──────────────────────────────────────────────────
@@ -262,6 +278,29 @@ export class WeldPassWorker {
     }
   }
 
+  /**
+   * Have the person confirm at the sign-in server (`prompt=login`, a fresh
+   * sign-in), for a passkey whose site asks for user verification
+   * (ADR PASS-013). The same workspace stays active. True when they did.
+   */
+  async reverify(): Promise<boolean> {
+    await this.init();
+    const session = this.session;
+    const profile = this.stored?.profile;
+    if (!session || !profile || this.problem) return false;
+    const active = session.getSnapshot().activeOrgId;
+    try {
+      const result = await session.signIn({
+        locale: uiLanguage(),
+        reauthenticate: true,
+        ...(profile.workspaceSource === 'claim' && active ? { orgId: active } : {}),
+      });
+      return result === 'signed-in';
+    } catch {
+      return false;
+    }
+  }
+
   /** Sign out, revoke the refresh token, and drop every open menu, bar and pending login. */
   async signOut(): Promise<ExtensionState> {
     await this.init();
@@ -363,13 +402,20 @@ export class WeldPassWorker {
 
   // ── inline menus (2B) ───────────────────────────────────────────────────
 
-  /** Whether a content script should show inline icons in its frame. */
-  async hello(sender: Content): Promise<{ inline: boolean }> {
+  /**
+   * Whether a content script shows inline icons in its frame, and whether
+   * WeldPass answers passkey requests there: on, signed in, and the top frame,
+   * the only one the passkey broker answers.
+   */
+  async hello(sender: Content): Promise<{ inline: boolean; passkeys: boolean }> {
     const page = pageContext(sender.url);
-    if (!page.ok) return { inline: false };
+    if (!page.ok) return { inline: false, passkeys: false };
     const settings = await this.settings();
-    if (!settings.inlineMenus || isListed(page.host, settings.neverMenuHosts)) return { inline: false };
-    return { inline: await this.ready() };
+    const inline = settings.inlineMenus && !isListed(page.host, settings.neverMenuHosts);
+    const passkeys = settings.passkeys && sender.frameId === 0;
+    if (!inline && !passkeys) return { inline: false, passkeys: false };
+    const ready = await this.ready();
+    return { inline: inline && ready, passkeys: passkeys && ready };
   }
 
   async menuOpen(sender: Content, field: FieldContext, topOrigin: string | null): Promise<{ nonce: string } | null> {
@@ -419,7 +465,34 @@ export class WeldPassWorker {
 
     let items = await this.fillable(api, registration);
     if (registration.field.kind === 'one-time-code') items = items.filter((item) => item.hasTotp);
-    return { ...base, blocked: false, items: items.map(menuItem) };
+    const pending = registration.field.kind === 'login' ? await this.passkeys.pendingFor(registration) : null;
+    const passkeys = pending ? await this.passkeys.menuPasskeys(pending[1]) : [];
+    return { ...base, blocked: false, items: items.map(menuItem), ...(passkeys.length > 0 ? { passkeys } : {}) };
+  }
+
+  /**
+   * A passkey picked in the inline menu, for the site's pending conditional
+   * request in the same document. The server signs; the answer goes to the
+   * page through that frame's content script.
+   */
+  async menuPasskey(tabId: number, nonce: string, passkeyId: string): Promise<MenuOutcome> {
+    const registration = await this.menu(tabId, nonce);
+    if (!registration) return { ok: false, reason: 'expired' };
+    const pending = await this.passkeys.pendingFor(registration);
+    if (!pending) return { ok: false, reason: 'expired' };
+    const outcome = await this.passkeys.use(tabId, pending[0], String(passkeyId));
+    if (outcome.ok) {
+      await this.menuClose(tabId, nonce);
+      return outcome;
+    }
+    return { ok: false, reason: outcome.reason === 'exists' ? 'error' : outcome.reason };
+  }
+
+  /** The menu's "Confirm it's you", for a passkey whose site asks for user verification. */
+  async menuReverify(tabId: number, nonce: string): Promise<ReverifyOutcome> {
+    const registration = await this.menu(tabId, nonce);
+    if (!registration || !(await this.passkeys.pendingFor(registration))) return { ok: false, reason: 'expired' };
+    return (await this.reverify()) ? { ok: true } : { ok: false, reason: 'cancelled' };
   }
 
   /**
@@ -757,6 +830,7 @@ export class WeldPassWorker {
 
   async tabClosed(tabId: number): Promise<void> {
     await this.queue.clearTab(tabId);
+    await this.passkeys.clearTab(tabId);
     for (const key of await this.env.memoryKeys()) {
       if (!key.startsWith('weldpass:menu:') && !key.startsWith('weldpass:prompt:')) continue;
       const registration = await this.env.memory.get<{ tabId?: number }>(key);
@@ -764,8 +838,9 @@ export class WeldPassWorker {
     }
   }
 
-  /** Signing out or switching server: no menu, bar or pending login survives. */
+  /** Signing out or switching server: no menu, bar, passkey request or pending login survives. */
   private async closeEverything(): Promise<void> {
+    await this.passkeys.clearAll();
     for (const key of await this.env.memoryKeys()) {
       if (key.startsWith('weldpass:menu:') || key.startsWith('weldpass:prompt:')) await this.env.memory.remove(key);
       if (/^weldpass:(pending|filled|username):/.test(key)) await this.env.memory.remove(key);

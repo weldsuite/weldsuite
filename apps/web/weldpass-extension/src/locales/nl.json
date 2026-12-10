@@ -662,5 +662,75 @@
   "hideField": {
     "message": "$1 verbergen",
     "description": "$1 is the name of a custom field."
+  },
+  "passkeyFrameTitle": {
+    "message": "WeldPass-passkey"
+  },
+  "passkeyPickTitle": {
+    "message": "Inloggen bij $1 met een passkey",
+    "description": "$1 is the site (a host name)."
+  },
+  "passkeyPickLabel": {
+    "message": "Passkeys voor deze site"
+  },
+  "passkeyNone": {
+    "message": "WeldPass heeft geen passkey meer voor deze site."
+  },
+  "passkeyOtherDevice": {
+    "message": "Ander apparaat of beveiligingssleutel gebruiken"
+  },
+  "passkeySaveTitle": {
+    "message": "Passkey voor $1 opslaan?",
+    "description": "$1 is the site (a host name)."
+  },
+  "passkeySaveWhere": {
+    "message": "Opslaan in"
+  },
+  "passkeySaveAddTo": {
+    "message": "Toevoegen aan $1",
+    "description": "$1 is the title of a saved login."
+  },
+  "passkeySaveNewLogin": {
+    "message": "Een nieuwe login"
+  },
+  "passkeySave": {
+    "message": "Passkey opslaan"
+  },
+  "passkeyOwnServer": {
+    "message": "Deze passkey is voor je WeldSuite-aanmelding. Houd ook een andere manier om in te loggen: WeldPass kan hem alleen gebruiken als je bent aangemeld."
+  },
+  "passkeyExists": {
+    "message": "WeldPass heeft al een passkey voor dit account."
+  },
+  "passkeyExistsOk": {
+    "message": "Begrepen"
+  },
+  "passkeyReverify": {
+    "message": "Deze site vraagt WeldPass te bevestigen dat jij het bent. Meld je opnieuw aan bij WeldSuite om de passkey te gebruiken."
+  },
+  "passkeyReverifyButton": {
+    "message": "Bevestig dat jij het bent"
+  },
+  "passkeyReverifyFailed": {
+    "message": "Niet bevestigd. Probeer het opnieuw."
+  },
+  "passkeyExpired": {
+    "message": "Dit verzoek is verlopen. Probeer het opnieuw op de site."
+  },
+  "passkeyNotAllowed": {
+    "message": "Je kunt niet meer opslaan in die kluis."
+  },
+  "menuPasskeyFor": {
+    "message": "Passkey voor $1",
+    "description": "$1 is the account name on the site."
+  },
+  "settingsPasskeys": {
+    "message": "Passkeys"
+  },
+  "settingsPasskeysOffer": {
+    "message": "WeldPass aanbieden voor passkeys"
+  },
+  "settingsPasskeysHelp": {
+    "message": "Als een site om een passkey vraagt, biedt WeldPass aan in te loggen met een passkey uit je kluizen of een nieuwe op te slaan. Uit: alleen de eigen passkeys van de browser."
   }
 }

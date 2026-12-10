@@ -270,6 +270,10 @@
     <string name="weldpass_no_workspace_description">Vaš račun ni v nobenem delovnem prostoru WeldSuite. Ustvarite ga v spletu ali prosite za vabilo in nato znova preverite.</string>
     <string name="weldpass_no_workspace_sign_out">Odjava</string>
     <string name="weldpass_no_workspace_title">Še ni delovnega prostora</string>
+    <string name="weldpass_passkeys_created">Ustvarjeno %1$s</string>
+    <string name="weldpass_passkeys_note">Passkeys sign in through the WeldPass browser extension.</string>
+    <string name="weldpass_passkeys_reveal_hint">This login has a passkey. Reveal the item to see it.</string>
+    <string name="weldpass_passkeys_title">Passkeys</string>
     <string name="weldpass_settings_account">Konto</string>
     <string name="weldpass_settings_appearance">Videz</string>
     <string name="weldpass_settings_autofill">Samodejno izpolnjevanje</string>

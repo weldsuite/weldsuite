@@ -371,6 +371,15 @@ export function SettingsPage() {
             />
           </Section>
 
+          <Section title={t('settingsPasskeys')}>
+            <Switch
+              label={t('settingsPasskeysOffer')}
+              description={t('settingsPasskeysHelp')}
+              checked={settings.passkeys}
+              onChange={(passkeys) => void update({ passkeys })}
+            />
+          </Section>
+
           <ServerSection state={state} onState={setState} />
         </>
       )}

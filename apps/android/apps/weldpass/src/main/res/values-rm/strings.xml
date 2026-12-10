@@ -264,6 +264,10 @@
     <string name="weldpass_no_workspace_description">Voss conto n\'è en nagin spazi da lavur WeldSuite. Creai in sin il web u dumandai in invit e controllai silsuenter danovamain.</string>
     <string name="weldpass_no_workspace_sign_out">S\'deconnectar</string>
     <string name="weldpass_no_workspace_title">Anc nagin spazi da lavur</string>
+    <string name="weldpass_passkeys_created">Creà ils %1$s</string>
+    <string name="weldpass_passkeys_note">Passkeys sign in through the WeldPass browser extension.</string>
+    <string name="weldpass_passkeys_reveal_hint">This login has a passkey. Reveal the item to see it.</string>
+    <string name="weldpass_passkeys_title">Passkeys</string>
     <string name="weldpass_settings_account">Conto</string>
     <string name="weldpass_settings_appearance">Preschentaziun</string>
     <string name="weldpass_settings_autofill">Emplenida automatica</string>

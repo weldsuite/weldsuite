@@ -1,6 +1,10 @@
 import { createClientApi } from '@weldsuite/api-client';
 import { createNotificationsApi } from '@weldsuite/app-api-client/domains/notifications';
 import {
+  createWeldPassPasskeysApi,
+  type WeldPassPasskeysApi,
+} from '@weldsuite/app-api-client/domains/weldpass-passkeys';
+import {
   createWeldPassPasswordsApi,
   type WeldPassPasswordsApi,
 } from '@weldsuite/app-api-client/domains/weldpass-passwords';
@@ -18,10 +22,11 @@ export const WORKSPACE_HEADER = 'X-Weld-Workspace';
 export type NotificationsApi = ReturnType<typeof createNotificationsApi>;
 
 /**
- * What the worker calls: the passwords API, and the person's notifications
- * (the popup's bell) on the same connection, token and workspace.
+ * What the worker calls: the passwords and passkeys APIs, and the person's
+ * notifications (the popup's bell), on the same connection, token and
+ * workspace.
  */
-export type ExtensionApi = WeldPassPasswordsApi & { notifications: NotificationsApi };
+export type ExtensionApi = WeldPassPasswordsApi & WeldPassPasskeysApi & { notifications: NotificationsApi };
 
 /** The API as the service worker calls it. Only the worker holds a token. */
 export function createPasswordsApi(options: {
@@ -39,5 +44,7 @@ export function createPasswordsApi(options: {
       return workspaceId ? { ...CLIENT_HEADERS, [WORKSPACE_HEADER]: workspaceId } : { ...CLIENT_HEADERS };
     },
   });
-  return Object.assign(createWeldPassPasswordsApi(client), { notifications: createNotificationsApi(client) });
+  return Object.assign(createWeldPassPasswordsApi(client), createWeldPassPasskeysApi(client), {
+    notifications: createNotificationsApi(client),
+  });
 }

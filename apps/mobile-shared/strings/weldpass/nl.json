@@ -243,6 +243,12 @@
       "date": "Datum"
     }
   },
+  "passkeys": {
+    "title": "Passkeys",
+    "created": "Gemaakt op {date}",
+    "revealHint": "Deze login heeft een passkey. Toon het item om die te zien.",
+    "note": "Met passkeys log je in via de browserextensie van WeldPass."
+  },
   "templates": {
     "startFrom": "Sjabloon",
     "blank": "Geen sjabloon",

@@ -16,6 +16,7 @@ import type {
   Envelope,
   MenuRequest,
   PageRequest,
+  PasskeyRequest,
   PromptRequest,
   StateChanged,
 } from '../lib/protocol';
@@ -134,6 +135,10 @@ function handleContent(sender: Extract<SenderKind, { kind: 'content' }>, message
       return worker.promptCheck(sender);
     case 'content:prompt-closed':
       return worker.promptClosed(sender, String(message.nonce));
+    case 'content:passkey-request':
+      return worker.passkeys.start(sender, message.requestId, message.request);
+    case 'content:passkey-abort':
+      return worker.passkeys.abort(sender, message.requestId);
     default:
       return Promise.reject(new WorkerError('invalid'));
   }
@@ -150,6 +155,10 @@ function handleMenu(tabId: number, message: MenuRequest): Promise<unknown> {
       return worker.menuTotp(tabId, nonce, String(message.itemId), String(message.vaultId));
     case 'menu:generated':
       return worker.menuGenerated(tabId, nonce, message.password);
+    case 'menu:passkey':
+      return worker.menuPasskey(tabId, nonce, String(message.passkeyId));
+    case 'menu:reverify':
+      return worker.menuReverify(tabId, nonce);
     case 'menu:close':
       return worker.menuClose(tabId, nonce);
     default:
@@ -175,6 +184,32 @@ function handlePrompt(tabId: number, message: PromptRequest): Promise<unknown> {
   }
 }
 
+function handlePasskey(tabId: number, message: PasskeyRequest): Promise<unknown> {
+  const nonce = String(message.nonce);
+  const passkeys = worker.passkeys;
+  switch (message.type) {
+    case 'passkey:init':
+      return passkeys.context(tabId, nonce);
+    case 'passkey:use':
+      return passkeys.use(tabId, nonce, String(message.passkeyId));
+    case 'passkey:save':
+      return passkeys.save(
+        tabId,
+        nonce,
+        String(message.vaultId),
+        typeof message.itemId === 'string' ? message.itemId : null,
+      );
+    case 'passkey:reverify':
+      return passkeys.reverify(tabId, nonce);
+    case 'passkey:native':
+      return passkeys.native(tabId, nonce);
+    case 'passkey:cancel':
+      return passkeys.cancel(tabId, nonce, message.exists === true);
+    default:
+      return Promise.reject(new WorkerError('invalid'));
+  }
+}
+
 function route(sender: SenderKind, message: AnyRequest): Promise<unknown> {
   switch (sender.kind) {
     case 'page':
@@ -185,6 +220,8 @@ function route(sender: SenderKind, message: AnyRequest): Promise<unknown> {
       return handleMenu(sender.tabId, message as MenuRequest);
     case 'prompt':
       return handlePrompt(sender.tabId, message as PromptRequest);
+    case 'passkey':
+      return handlePasskey(sender.tabId, message as PasskeyRequest);
   }
 }
 
@@ -209,14 +246,17 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 });
 
 chrome.runtime.onInstalled.addListener(() => {
-  // Content scripts reach tabs opened after install; the open ones get it now.
+  // Content scripts reach tabs opened after install; the open ones get them
+  // now. The page script marks itself, so a tab that has it keeps one copy.
   void (async () => {
     const tabs = await chrome.tabs.query({}).catch(() => []);
     for (const tab of tabs) {
       if (tab.id === undefined || tab.discarded) continue;
+      const target = { tabId: tab.id, allFrames: true };
       chrome.scripting
-        .executeScript({ target: { tabId: tab.id, allFrames: true }, files: ['content.js'] })
+        .executeScript({ target, files: ['passkey-page.js'], world: 'MAIN' })
         .catch(() => undefined);
+      chrome.scripting.executeScript({ target, files: ['content.js'] }).catch(() => undefined);
     }
   })();
 });

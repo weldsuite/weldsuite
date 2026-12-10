@@ -16,7 +16,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearch } from '@tanstack/react-router';
 import { toast } from 'sonner';
-import { ChevronLeft, LockKeyhole, Lock, SearchX, ShieldCheck } from 'lucide-react';
+import { ChevronLeft, KeyRound, LockKeyhole, Lock, SearchX, ShieldCheck } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useTranslations } from '@weldsuite/i18n/client';
@@ -312,6 +312,13 @@ export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: s
             className="text-muted-foreground"
           />
           <span className="truncate font-medium">{item.title}</span>
+          {item.hasPasskey && (
+            <KeyRound
+              role="img"
+              className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+              aria-label={tp('table.hasPasskey')}
+            />
+          )}
           {item.hasTotp && (
             <ShieldCheck
               className="h-3.5 w-3.5 shrink-0 text-muted-foreground"

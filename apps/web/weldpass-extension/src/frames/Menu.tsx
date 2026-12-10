@@ -6,10 +6,15 @@
  * codes on a one-time-code field, or a generated password on a sign-up or
  * change-password field. A pick goes to the worker, which reveals the login
  * and sends it to that frame alone; this page never sees a saved password.
+ *
+ * When the site runs its passkey autofill flow (a conditional
+ * `navigator.credentials.get`), WeldPass's passkeys for it come first
+ * (ADR PASS-013): a pick has the server sign, and the answer goes to the
+ * page; this page never sees a key or a signature.
  */
 
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { KeyRound, RefreshCw, ShieldCheck, X } from 'lucide-react';
+import { Fingerprint, KeyRound, RefreshCw, ShieldCheck, X } from 'lucide-react';
 import {
   generatePassword,
   passwordStrength,
@@ -17,7 +22,7 @@ import {
 } from '@weldsuite/app-api-client/schemas/weldpass-passwords';
 import { t, type MessageKey } from '../lib/i18n';
 import { frameParams, menuRequest } from '../lib/messaging';
-import type { MenuContext, MenuItem, MenuOutcome } from '../lib/protocol';
+import type { MenuContext, MenuItem, MenuOutcome, MenuPasskey } from '../lib/protocol';
 import { serverLabel } from '../lib/server';
 import { Brand, IconButton, cx } from '../popup/ui';
 import { moveFocus, supportsTrackVisibility, useClickGuard } from './guard';
@@ -29,6 +34,7 @@ const OUTCOME: Record<Exclude<MenuOutcome, { ok: true }>['reason'], MessageKey> 
   refused: 'fillHostMismatch',
   'no-fields': 'fillNoFields',
   'page-changed': 'fillPageChanged',
+  reverify: 'passkeyReverify',
   error: 'errorGeneric',
 };
 
@@ -38,14 +44,17 @@ const STRENGTH: Record<PasswordStrength, MessageKey> = {
   weak: 'strengthWeak',
 };
 
-type Act = (event: { isTrusted: boolean }, run: () => Promise<MenuOutcome>) => Promise<void>;
+type Run = () => Promise<MenuOutcome>;
+type Act = (event: { isTrusted: boolean }, run: Run) => Promise<void>;
 
 export function Menu() {
   const [context, setContext] = useState<MenuContext | null | undefined>(undefined);
   const [error, setError] = useState<MessageKey | null>(null);
   const [busy, setBusy] = useState(false);
+  /** A passkey sign-in the server holds until the person confirms at the sign-in server. */
+  const [pending, setPending] = useState<{ run: Run } | null>(null);
   const root = useRef<HTMLDivElement>(null);
-  const list = useRef<HTMLUListElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const { armed, accept } = useClickGuard(root);
 
   useEffect(() => {
@@ -78,12 +87,34 @@ export function Menu() {
     try {
       const outcome = await run();
       // Success: the worker closes the menu.
-      if (!outcome.ok) setError(OUTCOME[outcome.reason]);
+      if (outcome.ok) return;
+      if (outcome.reason === 'reverify') setPending({ run });
+      setError(OUTCOME[outcome.reason]);
     } catch {
       setError('errorGeneric');
     } finally {
       setBusy(false);
     }
+  };
+
+  const confirm = async (event: { isTrusted: boolean }) => {
+    if (busy || !pending || !accept(event)) return;
+    setBusy(true);
+    setError(null);
+    let confirmed = false;
+    try {
+      const result = await menuRequest({ type: 'menu:reverify', nonce });
+      confirmed = result.ok;
+      if (!result.ok) setError(result.reason === 'expired' ? 'passkeyExpired' : 'passkeyReverifyFailed');
+    } catch {
+      setError('errorGeneric');
+    } finally {
+      setBusy(false);
+    }
+    if (!confirmed) return;
+    const { run } = pending;
+    setPending(null);
+    await act(event, run);
   };
 
   return (
@@ -102,6 +133,21 @@ export function Menu() {
       )}
 
       <main className="min-h-0 flex-1 overflow-y-auto p-1.5">
+        {pending && (
+          <div className="mb-1.5 flex flex-col gap-1.5 rounded-md border border-warning/40 bg-warning/10 p-2 text-xs">
+            <span>{t('passkeyReverify')}</span>
+            <button
+              type="button"
+              aria-disabled={!armed || busy || undefined}
+              className="self-end rounded-md bg-primary px-2.5 py-1 font-medium text-primary-foreground hover:opacity-90"
+              onClick={(event) => {
+                if (armed && !busy) void confirm(event);
+              }}
+            >
+              {t('passkeyReverifyButton')}
+            </button>
+          </div>
+        )}
         <MenuBody context={context} list={list} disabled={!armed || busy} act={act} />
       </main>
 
@@ -123,7 +169,7 @@ function MenuBody({
   act,
 }: Readonly<{
   context: MenuContext | null | undefined;
-  list: RefObject<HTMLUListElement | null>;
+  list: RefObject<HTMLDivElement | null>;
   disabled: boolean;
   act: Act;
 }>) {
@@ -142,9 +188,42 @@ function MenuBody({
     );
   }
   const totp = context.kind === 'one-time-code';
-  if (context.items.length === 0) return <Note>{totp ? t('menuNoTotp') : t('noMatches')}</Note>;
+  const passkeys = context.passkeys ?? [];
+  if (context.items.length === 0 && passkeys.length === 0) {
+    return <Note>{totp ? t('menuNoTotp') : t('noMatches')}</Note>;
+  }
   return (
-    <ul ref={list} className="flex flex-col gap-0.5" aria-label={t('menuListLabel')}>
+    <div ref={list} className="flex flex-col gap-1">
+      {passkeys.length > 0 && (
+        <ul className="flex flex-col gap-0.5" aria-label={t('passkeyPickLabel')}>
+          {passkeys.map((passkey) => (
+            <li key={passkey.id}>
+              <PasskeyItem
+                passkey={passkey}
+                disabled={disabled}
+                onPick={(event) =>
+                  act(event, () => menuRequest({ type: 'menu:passkey', nonce, passkeyId: passkey.id }))
+                }
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+      {context.items.length > 0 && (
+        <LoginList context={context} totp={totp} disabled={disabled} act={act} />
+      )}
+    </div>
+  );
+}
+
+function LoginList({
+  context,
+  totp,
+  disabled,
+  act,
+}: Readonly<{ context: MenuContext; totp: boolean; disabled: boolean; act: Act }>) {
+  return (
+    <ul className="flex flex-col gap-0.5" aria-label={t('menuListLabel')}>
       {context.items.map((item) => (
         <li key={item.id}>
           <ItemButton
@@ -165,6 +244,36 @@ function MenuBody({
         </li>
       ))}
     </ul>
+  );
+}
+
+function PasskeyItem({
+  passkey,
+  disabled,
+  onPick,
+}: Readonly<{ passkey: MenuPasskey; disabled: boolean; onPick: (event: { isTrusted: boolean }) => void }>) {
+  return (
+    <button
+      type="button"
+      data-item=""
+      aria-disabled={disabled || undefined}
+      onClick={(event) => {
+        if (!disabled) onPick(event);
+      }}
+      className={cx(
+        'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left',
+        'hover:bg-muted focus-visible:bg-muted',
+        disabled && 'cursor-default opacity-60',
+      )}
+    >
+      <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-brand-tint text-foreground">
+        <Fingerprint className="size-3.5" aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-medium">{passkey.title}</span>
+        <span className="block truncate text-xs text-muted-foreground">{t('menuPasskeyFor', passkey.userName)}</span>
+      </span>
+    </button>
   );
 }
 

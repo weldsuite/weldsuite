@@ -35,12 +35,14 @@ mod health;
 mod import;
 mod js;
 mod jsjson;
+mod passkeys;
 mod password_items;
 mod password_vaults;
 mod projects;
 mod providers;
 pub mod rotation;
 mod routes_devices;
+mod routes_passkeys;
 mod routes_passwords;
 mod routes_projects;
 mod routes_templates;
@@ -49,6 +51,7 @@ mod secrets;
 mod sync;
 pub mod totp;
 mod transport;
+mod webauthn;
 
 use std::sync::Arc;
 
@@ -61,7 +64,7 @@ use http::request::Parts;
 use http::{HeaderMap, StatusCode};
 use serde_json::{Map, Value};
 use time::OffsetDateTime;
-use weldsuite_auth::AuthContext;
+use weldsuite_auth::{AuthContext, StepUpEnabled};
 use weldsuite_catalogs::permission_keys::{
     PASSWORDS_CREATE, PASSWORDS_MANAGE, PASSWORDS_USE, SECRETS_CREATE, SECRETS_DELETE,
     SECRETS_MANAGE, SECRETS_READ, SECRETS_REVEAL, SECRETS_SYNC, SECRETS_UPDATE,
@@ -148,6 +151,7 @@ where
     Q: PermissionQueries + 'static,
 {
     use routes_devices as rd;
+    use routes_passkeys as pk;
     use routes_passwords as pw;
     use routes_projects as rp;
     use routes_templates as rt;
@@ -330,12 +334,20 @@ where
             get(pw::match_items).route_layer(need(&[PASSWORDS_USE])),
         )
         .route(
+            "/passkeys/match",
+            get(pk::match_passkeys).route_layer(need(&[PASSWORDS_USE])),
+        )
+        .route(
             "/password-health",
             get(pw::password_health).route_layer(need(&[PASSWORDS_USE])),
         )
         .route(
             const_format(VAULT, "/items"),
             post(pw::create_item).route_layer(need(&[PASSWORDS_USE])),
+        )
+        .route(
+            const_format(VAULT, "/passkeys"),
+            post(pk::save_passkey).route_layer(need(&[PASSWORDS_USE])),
         )
         .route(
             const_format(VAULT, "/items/import"),
@@ -354,6 +366,14 @@ where
             put(pw::update_item)
                 .delete(pw::delete_item)
                 .route_layer(need(&[PASSWORDS_USE])),
+        )
+        .route(
+            const_format(ITEM, "/passkeys/{passkeyId}/assert"),
+            post(pk::assert_passkey).route_layer(need(&[PASSWORDS_USE])),
+        )
+        .route(
+            const_format(ITEM, "/passkeys/{passkeyId}"),
+            delete(pk::delete_passkey).route_layer(need(&[PASSWORDS_USE])),
         )
         .route(
             const_format(ITEM, "/versions"),
@@ -432,6 +452,11 @@ pub(crate) struct Caller {
     pub(crate) audit: audit::AuditContext,
     /// `X-WeldPass-Client`, recorded on an item reveal.
     pub(crate) client: Option<String>,
+    /// Minutes since the first and the second factor were verified in this
+    /// session (`auth_time`, `amr`), for a passkey's user verification.
+    pub(crate) factor_verification_age: Option<[f64; 2]>,
+    /// Whether this install reads them (WeldID): see [`StepUpEnabled`].
+    pub(crate) step_up_enabled: bool,
     env: Option<RequestEnv>,
     http: Option<PassHttp>,
     /// The master database (account pictures), when the request has one.
@@ -494,6 +519,8 @@ impl FromRequestParts<PassState> for Caller {
                     .get("x-weldpass-client")
                     .and_then(|value| value.to_str().ok())
                     .map(str::to_owned),
+                factor_verification_age: auth.factor_verification_age,
+                step_up_enabled: parts.extensions.get::<StepUpEnabled>().is_some(),
                 env: parts.extensions.get::<RequestEnv>().cloned(),
                 http: parts.extensions.get::<PassHttp>().cloned(),
                 master: parts

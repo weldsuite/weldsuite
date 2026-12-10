@@ -521,6 +521,7 @@ pub mod weldpass_environments;
 pub mod weldpass_item_templates;
 pub mod weldpass_item_versions;
 pub mod weldpass_items;
+pub mod weldpass_passkeys;
 pub mod weldpass_projects;
 pub mod weldpass_provider_credentials;
 pub mod weldpass_secret_versions;
@@ -1145,6 +1146,7 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<weldpass_item_templates::Entity>(&weldpass_item_templates::DDL),
         crate::snapshot::table::<weldpass_item_versions::Entity>(&weldpass_item_versions::DDL),
         crate::snapshot::table::<weldpass_items::Entity>(&weldpass_items::DDL),
+        crate::snapshot::table::<weldpass_passkeys::Entity>(&weldpass_passkeys::DDL),
         crate::snapshot::table::<weldpass_projects::Entity>(&weldpass_projects::DDL),
         crate::snapshot::table::<weldpass_provider_credentials::Entity>(
             &weldpass_provider_credentials::DDL,
@@ -1995,6 +1997,7 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
             json(Box::pin(weldpass_item_versions::Entity::find().all(db)).await?)
         }
         "weldpass_items" => json(Box::pin(weldpass_items::Entity::find().all(db)).await?),
+        "weldpass_passkeys" => json(Box::pin(weldpass_passkeys::Entity::find().all(db)).await?),
         "weldpass_projects" => json(Box::pin(weldpass_projects::Entity::find().all(db)).await?),
         "weldpass_provider_credentials" => {
             json(Box::pin(weldpass_provider_credentials::Entity::find().all(db)).await?)

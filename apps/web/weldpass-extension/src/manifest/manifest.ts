@@ -18,6 +18,12 @@
  *   self-hosted server is granted at run time (`optional_host_permissions`).
  * - the content script on every `https://` page and `http://localhost`, in
  *   every frame: inline menus and save prompts.
+ * - the passkey page script (ADR PASS-013) on the same pages and frames, in
+ *   the page's own world (`world: MAIN`) at `document_start`, before the
+ *   page's scripts: the only way to answer `navigator.credentials`, since
+ *   Chromium has no passkey-provider API for extensions. It holds nothing
+ *   and can reach nothing of the extension's; it talks to the content script
+ *   over `window.postMessage`.
  *
  * Never `tabs`, `cookies`, `<all_urls>`, `webRequest` or remote code.
  */
@@ -58,7 +64,8 @@ export interface ExtensionManifest {
     matches: string[];
     js: string[];
     all_frames: boolean;
-    run_at: 'document_idle';
+    run_at: 'document_idle' | 'document_start';
+    world?: 'MAIN';
   }>;
   web_accessible_resources: Array<{ resources: string[]; matches: string[]; use_dynamic_url: boolean }>;
   options_ui: { page: string; open_in_tab: boolean };
@@ -79,8 +86,8 @@ export const PAGE_MATCHES = ['https://*/*', 'http://localhost/*'] as const;
 /** What "use your own server" may ask for: an https server (or a local one), never plain http elsewhere. */
 export const OPTIONAL_HOST_PERMISSIONS = ['https://*/*', 'http://localhost/*'] as const;
 
-/** Extension pages a web page may frame: the inline menu and the save bar, nothing else. */
-export const FRAMED_PAGES = ['menu.html', 'prompt.html'] as const;
+/** Extension pages a web page may frame: the inline menu, the save bar and the passkey dialog, nothing else. */
+export const FRAMED_PAGES = ['menu.html', 'prompt.html', 'passkey.html'] as const;
 
 export function buildManifest(options: ManifestOptions): ExtensionManifest {
   const icons = options.hasIcons
@@ -111,6 +118,13 @@ export function buildManifest(options: ManifestOptions): ExtensionManifest {
         js: ['content.js'],
         all_frames: true,
         run_at: 'document_idle',
+      },
+      {
+        matches: [...PAGE_MATCHES],
+        js: ['passkey-page.js'],
+        all_frames: true,
+        run_at: 'document_start',
+        world: 'MAIN',
       },
     ],
     web_accessible_resources: [
