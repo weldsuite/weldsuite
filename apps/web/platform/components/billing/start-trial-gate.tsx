@@ -74,9 +74,8 @@ export function StartTrialGate({ view, subscription, onTryAgain, onCheckAgain }:
   }, [view]);
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
+    // The gate replaces the whole shell, so this is the page, not a dialog over it.
+    <main
       aria-labelledby="start-trial-heading"
       className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-background p-4 sm:items-center"
     >
@@ -101,9 +100,9 @@ export function StartTrialGate({ view, subscription, onTryAgain, onCheckAgain }:
             </>
           )}
           {view === 'starting' && (
-            <div role="status" className="flex flex-col items-center gap-3 py-4">
+            <div className="flex flex-col items-center gap-3 py-4">
               <PageLoader fullScreen={false} />
-              <p className="text-center text-sm text-muted-foreground">{ts.startingDescription}</p>
+              <output className="block text-center text-sm text-muted-foreground">{ts.startingDescription}</output>
             </div>
           )}
           {view === 'slow' && (
@@ -124,7 +123,7 @@ export function StartTrialGate({ view, subscription, onTryAgain, onCheckAgain }:
           )}
         </CardContent>
       </Card>
-    </div>
+    </main>
   );
 }
 

@@ -63,7 +63,7 @@ export function trialFirstCharge(
 
 /** The day the trial ends and the card is charged. */
 export function trialChargeDate(from: Date, trialDays: number | undefined): Date {
-  const end = new Date(from.getTime());
+  const end = new Date(from);
   end.setDate(end.getDate() + (trialDays && trialDays > 0 ? trialDays : DEFAULT_TRIAL_DAYS));
   return end;
 }
