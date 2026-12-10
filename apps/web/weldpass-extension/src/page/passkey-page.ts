@@ -267,6 +267,8 @@ export function installPasskeyProvider(win: ProviderWindow): void {
   const originalGet = proto.get;
   const originalCreate = proto.create;
   let ready = false;
+  /** What the content script said: WeldPass answers passkey requests here. */
+  let offersPasskeys = false;
   const waiters = new Set<() => void>();
   const pending = new Map<string, (result: PasskeyResultJson) => void>();
 
@@ -278,6 +280,7 @@ export function installPasskeyProvider(win: ProviderWindow): void {
     if (event.source !== (win as unknown) || !isRecord(data) || data.source !== CONTENT_SOURCE) return;
     if (data.type === 'ready') {
       ready = true;
+      offersPasskeys = data.passkeys === true;
       for (const wake of waiters) wake();
       waiters.clear();
     } else if (data.type === 'result' && typeof data.id === 'string' && isRecord(data.result)) {
@@ -394,28 +397,32 @@ export function installPasskeyProvider(win: ProviderWindow): void {
   Object.defineProperty(proto, 'get', { value: get, configurable: true, writable: true });
   Object.defineProperty(proto, 'create', { value: create, configurable: true, writable: true });
 
-  // WeldPass is a platform authenticator that can verify the person (through
-  // WeldID), so sites that check first offer passkeys and the autofill flow
-  // even where the browser alone has neither. Conditional create stays the
-  // browser's answer (see above).
+  // Where WeldPass answers passkeys (on, signed in, the top frame), it is a
+  // platform authenticator that can verify the person (through WeldID), so
+  // sites that check first offer passkeys and the autofill flow even where the
+  // browser alone has neither. Elsewhere the browser's own answers stand.
+  // Conditional create stays the browser's answer (see above).
   const statics = win.PublicKeyCredential as unknown as Record<string, unknown>;
-  for (const name of ['isUserVerifyingPlatformAuthenticatorAvailable', 'isConditionalMediationAvailable']) {
-    Object.defineProperty(statics, name, { value: () => Promise.resolve(true), configurable: true, writable: true });
-  }
-  const capabilities = statics.getClientCapabilities;
-  if (typeof capabilities === 'function') {
-    const original = capabilities as () => Promise<Record<string, boolean>>;
-    Object.defineProperty(statics, 'getClientCapabilities', {
-      value: async () => ({
-        ...(await original.call(win.PublicKeyCredential)),
-        conditionalGet: true,
-        passkeyPlatformAuthenticator: true,
-        userVerifyingPlatformAuthenticator: true,
-      }),
+  const offered = async () => (await whenReady(READY_TIMEOUT_MS)) && offersPasskeys;
+  /** A static that answers `claim` where WeldPass offers passkeys, and as the browser does elsewhere. */
+  const wrapStatic = (name: string, claim: (own: () => Promise<unknown>) => Promise<unknown>) => {
+    const original: unknown = statics[name];
+    if (typeof original !== 'function') return;
+    const own = () => Promise.resolve(original.call(win.PublicKeyCredential) as unknown);
+    Object.defineProperty(statics, name, {
+      value: async () => ((await offered()) ? claim(own) : own()),
       configurable: true,
       writable: true,
     });
-  }
+  };
+  wrapStatic('isUserVerifyingPlatformAuthenticatorAvailable', async () => true);
+  wrapStatic('isConditionalMediationAvailable', async () => true);
+  wrapStatic('getClientCapabilities', async (own) => ({
+    ...((await own()) as Record<string, boolean>),
+    conditionalGet: true,
+    passkeyPlatformAuthenticator: true,
+    userVerifyingPlatformAuthenticator: true,
+  }));
 
   // The content script may already be there (an update injecting into open tabs).
   post({ source: PAGE_SOURCE, type: 'hello' });

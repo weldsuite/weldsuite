@@ -157,7 +157,8 @@ export type PasskeyStart =
 export type PasskeyMode = 'pick' | 'save';
 
 export interface ContentResponses {
-  'content:hello': { inline: boolean };
+  /** `passkeys`: WeldPass answers passkey requests in this frame (PASS-013). */
+  'content:hello': { inline: boolean; passkeys: boolean };
   'content:menu-open': { nonce: string } | null;
   'content:menu-closed': null;
   'content:capture': null;

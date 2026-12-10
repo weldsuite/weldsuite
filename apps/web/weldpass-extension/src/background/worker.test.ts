@@ -303,10 +303,10 @@ describe('inline menus', () => {
   });
 
   it('shows no menu on plain http, or on a site the person excluded', async () => {
-    await expect(h.worker.hello({ ...frame, url: 'http://login.example.com/' })).resolves.toEqual({ inline: false });
-    await expect(h.worker.hello({ ...frame, url: 'http://localhost:3000/' })).resolves.toEqual({ inline: true });
+    await expect(h.worker.hello({ ...frame, url: 'http://login.example.com/' })).resolves.toMatchObject({ inline: false });
+    await expect(h.worker.hello({ ...frame, url: 'http://localhost:3000/' })).resolves.toMatchObject({ inline: true });
     await h.worker.setSettings({ neverMenuHosts: ['example.com'] });
-    await expect(h.worker.hello(frame)).resolves.toEqual({ inline: false });
+    await expect(h.worker.hello(frame)).resolves.toMatchObject({ inline: false });
     await expect(h.worker.menuOpen(frame, LOGIN_FIELD, null)).resolves.toBeNull();
   });
 });
@@ -425,7 +425,8 @@ describe('the server', () => {
     h.env.fetchImpl = reject as unknown as typeof fetch;
     await expect(h.worker.state()).resolves.toMatchObject({ server: { problem: 'unreachable' } });
     await expect(h.worker.passwords()).rejects.toMatchObject({ code: 'no-server' });
-    await expect(h.worker.hello(frame)).resolves.toEqual({ inline: false });
+    await expect(h.worker.hello(frame)).resolves.toEqual({ inline: false, passkeys: false });
+    await expect(h.worker.hello({ ...frame, frameId: 0 })).resolves.toEqual({ inline: false, passkeys: false });
     await expect(h.worker.signIn()).resolves.toEqual({ ok: false, reason: 'server' });
   });
 
@@ -789,6 +790,17 @@ describe('passkeys in the inline menu (PASS-013)', () => {
     const url = new URL(launch.mock.calls[0]![0].url);
     expect(url.searchParams.get('prompt')).toBe('login');
     expect(url.searchParams.get('max_age')).toBe('0');
+  });
+
+  it('tells the top frame whether WeldPass answers passkeys there', async () => {
+    await expect(h.worker.hello(top)).resolves.toEqual({ inline: true, passkeys: true });
+    // Frames are the browser's: the broker answers top frames only.
+    await expect(h.worker.hello(frame)).resolves.toEqual({ inline: true, passkeys: false });
+    // Inline menus off for the site: passkeys still answer from the dialog.
+    await h.worker.setSettings({ neverMenuHosts: ['example.com'] });
+    await expect(h.worker.hello(top)).resolves.toEqual({ inline: false, passkeys: true });
+    await h.worker.setSettings({ passkeys: false });
+    await expect(h.worker.hello(top)).resolves.toEqual({ inline: false, passkeys: false });
   });
 
   it('drops passkey requests on sign-out and when the tab closes', async () => {

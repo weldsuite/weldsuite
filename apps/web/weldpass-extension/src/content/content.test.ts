@@ -474,11 +474,25 @@ describe('passkey requests from the page (PASS-013)', () => {
   const results = () => posted.filter((message) => (message as { type?: string }).type === 'result');
   const passkeyHost = () => document.querySelector('weldpass-passkey');
 
-  it('tells the page script it is there, also when asked', async () => {
+  it('tells the page script it is there, and whether WeldPass answers passkeys, also when asked', async () => {
+    answers['content:hello'] = { inline: true, passkeys: true };
     await load();
-    expect(posted).toEqual([{ source: 'weldpass-passkey-content', type: 'ready' }]);
+    expect(posted).toEqual([{ source: 'weldpass-passkey-content', type: 'ready', passkeys: true }]);
     await fromPage({ type: 'hello' });
     expect(posted).toHaveLength(2);
+    // Asked once per document.
+    expect(types().filter((type) => type === 'content:hello')).toHaveLength(1);
+  });
+
+  it('says WeldPass answers no passkeys when the worker says so, or does not answer', async () => {
+    answers['content:hello'] = { inline: true, passkeys: false };
+    await load();
+    expect(posted).toEqual([{ source: 'weldpass-passkey-content', type: 'ready', passkeys: false }]);
+    globalThis.__weldpassTeardown?.();
+    posted = [];
+    delete answers['content:hello'];
+    await load();
+    expect(posted).toEqual([{ source: 'weldpass-passkey-content', type: 'ready', passkeys: false }]);
   });
 
   it('hands a request to the worker, and the browser takes it when the worker says so', async () => {

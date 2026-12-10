@@ -5,7 +5,7 @@ import { installPasskeyProvider, readCreateOptions, readGetOptions } from './pas
 const CHALLENGE = new Uint8Array(32).fill(3);
 
 /** A page: the browser's own WebAuthn (spied), and the window the content script shares. */
-function page(options: { contentScript?: boolean } = {}) {
+function page(options: { contentScript?: boolean; passkeys?: boolean } = {}) {
   const nativeGet = vi.fn(async (_options?: CredentialRequestOptions): Promise<Credential | null> => null);
   const nativeCreate = vi.fn(async (_options?: CredentialCreationOptions): Promise<Credential | null> => null);
   class FakeCredentialsContainer {
@@ -18,6 +18,7 @@ function page(options: { contentScript?: boolean } = {}) {
   }
   class FakePublicKeyCredential {
     static isUserVerifyingPlatformAuthenticatorAvailable = async () => false;
+    static isConditionalMediationAvailable = async () => false;
     static getClientCapabilities = async () => ({ conditionalGet: false, hybridTransport: true });
   }
   class FakeAssertionResponse {}
@@ -50,7 +51,12 @@ function page(options: { contentScript?: boolean } = {}) {
     );
   installPasskeyProvider(win as unknown as Parameters<typeof installPasskeyProvider>[0]);
   if (options.contentScript !== false) {
-    events.dispatchEvent(Object.assign(new Event('message'), { data: { source: CONTENT_SOURCE, type: 'ready' }, source: win }));
+    events.dispatchEvent(
+      Object.assign(new Event('message'), {
+        data: { source: CONTENT_SOURCE, type: 'ready', passkeys: options.passkeys ?? true },
+        source: win,
+      }),
+    );
   }
   const credentials = win.navigator.credentials as unknown as CredentialsContainer;
   const requests = () => fromPage.filter((message) => message.type === 'request');
@@ -270,6 +276,23 @@ describe('installPasskeyProvider', () => {
       passkeyPlatformAuthenticator: true,
       userVerifyingPlatformAuthenticator: true,
     });
+  });
+
+  it("leaves the browser's answers where WeldPass answers no passkeys", async () => {
+    const p = page({ passkeys: false });
+    const statics = p.win.PublicKeyCredential as unknown as Record<string, () => Promise<unknown>>;
+    await expect(statics.isUserVerifyingPlatformAuthenticatorAvailable!()).resolves.toBe(false);
+    await expect(statics.isConditionalMediationAvailable!()).resolves.toBe(false);
+    await expect(statics.getClientCapabilities!()).resolves.toEqual({ conditionalGet: false, hybridTransport: true });
+  });
+
+  it("gives the browser's answers when the extension never says it is there", async () => {
+    vi.useFakeTimers();
+    const p = page({ contentScript: false });
+    const statics = p.win.PublicKeyCredential as unknown as Record<string, () => Promise<unknown>>;
+    const answer = statics.isUserVerifyingPlatformAuthenticatorAvailable!();
+    await vi.advanceTimersByTimeAsync(3000);
+    await expect(answer).resolves.toBe(false);
   });
 
   it('wraps once, even when injected again', async () => {

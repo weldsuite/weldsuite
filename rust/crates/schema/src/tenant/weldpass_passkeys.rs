@@ -50,8 +50,10 @@ pub struct Model {
     /// COSE algorithm: -7 (ES256).
     #[serde(rename = "algorithm")]
     pub algorithm: i32,
-    /// The PKCS#8 private key sealed under the vault key, AAD
-    /// `weldpass:passkey:<vault>:<item>:<id>`, as `<version>:<iv-hex>:<ciphertext-hex>`.
+    /// The PKCS#8 private key in PASS-001's three layers, as
+    /// `<wrapped DEK>;<sealed key>`: the key sealed under a fresh DEK (AAD
+    /// `weldpass:passkey:<vault>:<item>:<id>`), the DEK under the vault key
+    /// (AAD `weldpass:passkey-dek:…`), each `<version>:<iv-hex>:<ciphertext-hex>`.
     #[sea_orm(column_type = "Text")]
     #[serde(skip)]
     pub private_key: String,

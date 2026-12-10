@@ -402,13 +402,20 @@ export class WeldPassWorker {
 
   // ── inline menus (2B) ───────────────────────────────────────────────────
 
-  /** Whether a content script should show inline icons in its frame. */
-  async hello(sender: Content): Promise<{ inline: boolean }> {
+  /**
+   * Whether a content script shows inline icons in its frame, and whether
+   * WeldPass answers passkey requests there: on, signed in, and the top frame,
+   * the only one the passkey broker answers.
+   */
+  async hello(sender: Content): Promise<{ inline: boolean; passkeys: boolean }> {
     const page = pageContext(sender.url);
-    if (!page.ok) return { inline: false };
+    if (!page.ok) return { inline: false, passkeys: false };
     const settings = await this.settings();
-    if (!settings.inlineMenus || isListed(page.host, settings.neverMenuHosts)) return { inline: false };
-    return { inline: await this.ready() };
+    const inline = settings.inlineMenus && !isListed(page.host, settings.neverMenuHosts);
+    const passkeys = settings.passkeys && sender.frameId === 0;
+    if (!inline && !passkeys) return { inline: false, passkeys: false };
+    const ready = await this.ready();
+    return { inline: inline && ready, passkeys: passkeys && ready };
   }
 
   async menuOpen(sender: Content, field: FieldContext, topOrigin: string | null): Promise<{ nonce: string } | null> {

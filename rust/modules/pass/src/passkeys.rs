@@ -233,7 +233,7 @@ pub(crate) struct NewPasskey<'a> {
     pub(crate) user_name: &'a str,
     pub(crate) user_display_name: Option<&'a str>,
     pub(crate) algorithm: i32,
-    /// Sealed under the vault's key ([`seal_passkey_key`]).
+    /// Sealed in three layers under the vault's key ([`seal_passkey_key`]).
     pub(crate) private_key: &'a str,
     pub(crate) created_by: &'a str,
 }

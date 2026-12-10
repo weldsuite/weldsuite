@@ -83,7 +83,8 @@ export type PageToContent =
   | { source: typeof PAGE_SOURCE; type: 'abort'; id: string };
 
 export type ContentToPage =
-  | { source: typeof CONTENT_SOURCE; type: 'ready' }
+  /** The content script is there; `passkeys`: WeldPass answers passkey requests in this document. */
+  | { source: typeof CONTENT_SOURCE; type: 'ready'; passkeys: boolean }
   | { source: typeof CONTENT_SOURCE; type: 'result'; id: string; result: PasskeyResultJson };
 
 /** Credential extensions WeldPass can't answer: a request asking for one goes to the browser. */

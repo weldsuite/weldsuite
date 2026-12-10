@@ -242,6 +242,17 @@ async function checkPrompt(): Promise<void> {
 // ── passkeys (PASS-013) ─────────────────────────────────────────────────────
 
 /** To the page script in this window only (`/`: this origin). */
+/** Whether WeldPass answers passkeys in this document, asked once: frames never, as the worker answers top frames only. */
+let passkeysOffered: Promise<boolean> | null = null;
+
+/** Tells the page script this script is there, and whether WeldPass answers passkeys here. */
+async function sayReady(): Promise<void> {
+  passkeysOffered ??= isTop
+    ? send({ type: 'content:hello' }).then((answer) => answer?.passkeys ?? false)
+    : Promise.resolve(false);
+  toPage({ source: CONTENT_SOURCE, type: 'ready', passkeys: await passkeysOffered });
+}
+
 function toPage(message: ContentToPage): void {
   window.postMessage(message, '/');
 }
@@ -289,7 +300,7 @@ function onPageMessage(event: MessageEvent): void {
   if (typeof data !== 'object' || data === null || (data as { source?: unknown }).source !== PAGE_SOURCE) return;
   const message = data as { type?: unknown; id?: unknown; request?: unknown };
   if (message.type === 'hello') {
-    toPage({ source: CONTENT_SOURCE, type: 'ready' });
+    void sayReady();
     return;
   }
   if (typeof message.id !== 'string' || message.id.length > 64) return;
@@ -391,7 +402,7 @@ window.addEventListener('scroll', reposition, { capture: true, passive: true, si
 window.addEventListener('resize', reposition, { passive: true, signal: controller.signal });
 window.addEventListener('message', onPageMessage, { signal: controller.signal });
 // The page script may have asked before this script arrived (`document_idle`).
-toPage({ source: CONTENT_SOURCE, type: 'ready' });
+void sayReady();
 
 if (isTop) void checkPrompt();
 // A field that already has focus when the script arrives (autofocus).
