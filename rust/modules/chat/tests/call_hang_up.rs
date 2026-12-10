@@ -1,12 +1,13 @@
-//! `POST /api/chat-calls/:id/leave` on 1:1 calls, as the server mounts it,
-//! against the real tenant schema (`WELDSUITE_TEST_TENANT_URL`, built by
-//! `scripts/rust-test-db.ts`; the test returns early without it): a hang-up
-//! that names its connection ends an answered DM call for both, once even
-//! when both people hang up at the same moment; the leave of a connection
-//! the user's own later join replaced changes nothing; group calls carry on,
-//! and so does a DM call left without naming a connection. Calls run on a
-//! video provider that has nobody connected. Ids are fresh, so runs share
-//! the database.
+//! `POST /api/chat-calls/:id/leave` and `/decline` on 1:1 calls, as the
+//! server mounts them, against the real tenant schema
+//! (`WELDSUITE_TEST_TENANT_URL`, built by `scripts/rust-test-db.ts`; the test
+//! returns early without it): a hang-up that names its connection ends an
+//! answered DM call for both, once even when both people hang up at the same
+//! moment; a declined ring ends the call without a missed-call notification
+//! for the person who declined it; the leave of a connection the user's own
+//! later join replaced changes nothing; group calls carry on, and so does a
+//! DM call left without naming a connection. Calls run on a video provider
+//! that has nobody connected. Ids are fresh, so runs share the database.
 
 #![allow(
     clippy::disallowed_methods,
@@ -184,9 +185,19 @@ fn app(db: &PgPool, user: &str) -> Router {
 /// `POST /api/chat-calls/:id/leave` with `body` (none: no body at all, as
 /// the native apps send it).
 async fn leave(app: &Router, call: &str, body: Option<&Value>) {
+    post(app, call, "leave", body).await;
+}
+
+/// `POST /api/chat-calls/:id/decline`, as the native apps send it.
+async fn decline(app: &Router, call: &str) {
+    post(app, call, "decline", None).await;
+}
+
+/// `POST /api/chat-calls/:id/<action>`, which must answer 200.
+async fn post(app: &Router, call: &str, action: &str, body: Option<&Value>) {
     let mut request = Request::builder()
         .method("POST")
-        .uri(format!("/api/chat-calls/{call}/leave"));
+        .uri(format!("/api/chat-calls/{call}/{action}"));
     let body = match body {
         Some(body) => {
             request = request.header(header::CONTENT_TYPE, "application/json");
@@ -214,6 +225,7 @@ const BOB: &str = "u_hang_up_bob";
 
 /// Everything this test writes.
 const CLEANUP: &str = "
+    delete from notifications where user_id in ('u_hang_up_ann', 'u_hang_up_bob');
     delete from chat_calls where channel_id in (select id from chat_channels where name = 'hang_up_test');
     delete from chat_messages where channel_id in (select id from chat_channels where name = 'hang_up_test');
     delete from chat_channel_members where channel_id in (select id from chat_channels where name = 'hang_up_test');
@@ -257,8 +269,9 @@ fn entry(user: &str, session: &str) -> Value {
     })
 }
 
-/// An active call Ann started and Bob answered, with these entries.
-async fn answered_call(db: &PgPool, channel: &str, participants: Value) -> String {
+/// An active call Ann started, with these entries: with Bob's he answered
+/// it, without it it is still ringing for him.
+async fn active_call(db: &PgPool, channel: &str, participants: Value) -> String {
     let id = generate_id("call");
     sqlx::query(
         "insert into chat_calls (id, channel_id, call_type, status, cf_app_id, initiator_id, \
@@ -313,9 +326,22 @@ async fn ended_notices(db: &PgPool, channel: &str) -> i64 {
     .unwrap()
 }
 
+/// The missed-call notifications `user` got for `call`.
+async fn missed_call_notifications(db: &PgPool, user: &str, call: &str) -> i64 {
+    sqlx::query_scalar(
+        "select count(*) from notifications where user_id = $1 \
+         and notification_type = 'chat_missed_call' and entity_id = $2",
+    )
+    .bind(user)
+    .bind(call)
+    .fetch_one(db)
+    .await
+    .unwrap()
+}
+
 /// One test, so its cleanup never runs in the middle of another's scenario.
 #[tokio::test]
-async fn a_hang_up_ends_a_dm_call_for_both_and_nothing_else_does() {
+async fn a_hang_up_or_decline_ends_a_dm_call_for_both_and_nothing_else_does() {
     let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
         eprintln!("WELDSUITE_TEST_TENANT_URL is not set; skipping");
         return;
@@ -323,8 +349,22 @@ async fn a_hang_up_ends_a_dm_call_for_both_and_nothing_else_does() {
     let db = master_pool(&url, 4).unwrap();
     sqlx::raw_sql(CLEANUP).execute(&db).await.unwrap();
     hang_ups_end_dm_calls(&db).await;
+    a_decline_is_not_a_missed_call(&db).await;
     other_leaves_keep_the_call_going(&db).await;
     sqlx::raw_sql(CLEANUP).execute(&db).await.unwrap();
+}
+
+async fn a_decline_is_not_a_missed_call(db: &PgPool) {
+    let db = db.clone();
+    let bob = app(&db, BOB);
+
+    // Bob declines Ann's call while it rings: it ends as declined, and Bob,
+    // who turned it down, isn't told he missed it.
+    let dm = channel(&db, "dm").await;
+    let call = active_call(&db, &dm, json!([entry(ANN, "sess_ann")])).await;
+    decline(&bob, &call).await;
+    assert_eq!(status(&db, &call).await, "declined");
+    assert_eq!(missed_call_notifications(&db, BOB, &call).await, 0);
 }
 
 async fn hang_ups_end_dm_calls(db: &PgPool) {
@@ -333,7 +373,7 @@ async fn hang_ups_end_dm_calls(db: &PgPool) {
 
     // Ann hangs up: the call is over for Bob too, with one notice.
     let dm = channel(&db, "dm").await;
-    let call = answered_call(
+    let call = active_call(
         &db,
         &dm,
         json!([entry(ANN, "sess_ann"), entry(BOB, "sess_bob")]),
@@ -348,7 +388,7 @@ async fn hang_ups_end_dm_calls(db: &PgPool) {
 
     // Both hang up at the same moment: still ended once.
     let dm = channel(&db, "dm").await;
-    let call = answered_call(
+    let call = active_call(
         &db,
         &dm,
         json!([entry(ANN, "sess_ann"), entry(BOB, "sess_bob")]),
@@ -374,7 +414,7 @@ async fn other_leaves_keep_the_call_going(db: &PgPool) {
     let dm = channel(&db, "dm").await;
     let mut on_phone = entry(ANN, "sess_ann_phone");
     on_phone["replacedSessionIds"] = json!(["sess_ann_laptop"]);
-    let call = answered_call(&db, &dm, json!([on_phone, entry(BOB, "sess_bob")])).await;
+    let call = active_call(&db, &dm, json!([on_phone, entry(BOB, "sess_bob")])).await;
     leave(
         &ann,
         &call,
@@ -387,7 +427,7 @@ async fn other_leaves_keep_the_call_going(db: &PgPool) {
     // An older app's leave names no connection: Ann is out, Bob's app hangs
     // up by itself.
     let dm = channel(&db, "dm").await;
-    let call = answered_call(
+    let call = active_call(
         &db,
         &dm,
         json!([entry(ANN, "sess_ann"), entry(BOB, "sess_bob")]),
@@ -399,7 +439,7 @@ async fn other_leaves_keep_the_call_going(db: &PgPool) {
 
     // A group call carries on with whoever is left.
     let group = channel(&db, "group").await;
-    let call = answered_call(
+    let call = active_call(
         &db,
         &group,
         json!([entry(ANN, "sess_ann"), entry(BOB, "sess_bob")]),
