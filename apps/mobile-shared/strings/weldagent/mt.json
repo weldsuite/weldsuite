@@ -1,0 +1,203 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "Aġenti AI għall-ispazju tax-xogħol tiegħek"
+  },
+  "tabs": {
+    "home": "Dar",
+    "agents": "Aġenti",
+    "newChat": "Chat ġdida",
+    "activity": "Attività",
+    "more": "Aktar"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Qed taħseb…",
+    "send": "Ibgħat",
+    "pause": "Waqqaf",
+    "activate": "Attiva",
+    "runNow": "Mexxi issa",
+    "running": "Qed jaħdem…",
+    "back": "Lura"
+  },
+  "status": {
+    "draft": "Abbozz",
+    "setup": "Qed jiġi mwaqqaf…",
+    "active": "Attiv",
+    "paused": "Sospiż",
+    "queued": "Fil-kju",
+    "running": "Qed jaħdem",
+    "completed": "Mitmum",
+    "failed": "Falla",
+    "cancelled": "Ikkanċellat",
+    "deferred": "Differit",
+    "success": "Suċċess"
+  },
+  "relativeTime": {
+    "never": "Qatt",
+    "justNow": "Għadu kif",
+    "minutesAgo": "{count}m ilu",
+    "hoursAgo": "{count}h ilu",
+    "daysAgo": "{count}j ilu"
+  },
+  "home": {
+    "title": "Dar",
+    "credits": "Kreditu",
+    "creditsSub": {
+      "one": "baqa' {count}",
+      "two": "baqgħu {count}",
+      "few": "baqgħu {count}",
+      "many": "baqgħu {count}",
+      "other": "baqgħu {count}"
+    },
+    "creditsLow": "Qed jiskarsa",
+    "creditsEmpty": "Vojt",
+    "newChat": "Chat ġdida",
+    "newChatSub": "Ikkonversa ma' wieħed mill-aġenti tal-ispazju tax-xogħol tiegħek",
+    "newAgent": "Aġent ġdid",
+    "recentChats": "Chats riċenti",
+    "recentRuns": "Runs reċenti",
+    "emptyChats": "Għad m'hemm l-ebda konversazzjoni",
+    "emptyChatsSub": "Ibda chat ma' wieħed mill-aġenti tal-ispazju tax-xogħol tiegħek.",
+    "emptyRuns": "Għad m'hemm l-ebda tħaddim ta' aġenti",
+    "emptyRunsSub": "Attiva aġent u mexxih, jew stenna li avveniment jibdih."
+  },
+  "agents": {
+    "title": "Aġenti",
+    "searchPlaceholder": "Fittex aġenti",
+    "createButton": "Aġent ġdid",
+    "emptyTitle": "Għad m'hemm l-ebda aġenti",
+    "emptySub": "Oħloq aġent tal-ispazju tax-xogħol b'istruzzjonijiet u permessi.",
+    "noResultsTitle": "Ebda aġent li jaqbel",
+    "untitled": "Aġent mingħajr titlu",
+    "readyPreview": "Lest għaċ-chat",
+    "lastRun": "L-aħħar tħaddim {time}",
+    "runs": {
+      "one": "{count} tħaddim",
+      "two": "{count} tħaddim",
+      "few": "{count} tħaddim",
+      "many": "{count} tħaddim",
+      "other": "{count} tħaddim"
+    }
+  },
+  "agentDetail": {
+    "title": "Aġent",
+    "name": "Isem",
+    "namePlaceholder": "Għajnuna għall-prospetti",
+    "description": "Deskrizzjoni",
+    "descriptionPlaceholder": "X'jagħmel dan l-aġent",
+    "instructions": "Struzzjonijiet",
+    "instructionsPlaceholder": "Meta jinħoloq kuntatt ġdid, elenka n-nies riċenti…",
+    "permissions": "Permessi",
+    "permissionsHint": "L-għodda jinfetħu meta jingħata l-permess korrispondenti.",
+    "tools": "Għodda mixgħula",
+    "noTools": "Għad m'hemm l-ebda għodda mixgħula. Agħti l-permessi hawn fuq.",
+    "runs": "Runs reċenti",
+    "noRuns": "Għad m'hemm l-ebda tħaddim",
+    "save": "Issejvja",
+    "saved": "Issejvjat",
+    "readOnly": "Is-sid tal-aġent jew amministratur tal-ispazju tax-xogħol biss jista' jbiddlu.",
+    "delete": "Ħassar l-aġent",
+    "deleteConfirm": "Tħassar dan l-aġent? L-istorja tat-tħaddim eżistenti tinżamm.",
+    "runNow": "Mexxi issa",
+    "runPromptPlaceholder": "Messaġġ fakultattiv għal dan it-tħaddim",
+    "runFailed": "It-tħaddim falla",
+    "runSucceeded": "It-tħaddim spiċċa",
+    "eventSubscriptions": "Abbonamenti għall-avvenimenti",
+    "chat": "Ikkonversa ma' dan l-aġent"
+  },
+  "agentNew": {
+    "title": "Aġent ġdid",
+    "create": "Oħloq"
+  },
+  "chat": {
+    "title": "Chat",
+    "newTitle": "Chat ġdida",
+    "pickAgent": "Min għandu jwieġeb?",
+    "yourAgents": "L-aġenti tiegħek",
+    "needsCredits": "Iċ-chats jeħtieġu krediti, u l-ispazju tax-xogħol tiegħek m'għandu aktar. Żid krediti biex tibda chat.",
+    "composerNoCredits": "Il-krediti spiċċaw",
+    "composerPlaceholder": "Staqsi xi ħaġa…",
+    "empty": "Ibgħat messaġġ biex tibda",
+    "creditsEmpty": "L-ispazju tax-xogħol tiegħek spiċċawlu l-krediti tal-AI. Żid krediti fuq il-web biex tkompli tikkonversa.",
+    "aiUnavailable": "L-AI mhijiex disponibbli fuq dan is-server bħalissa.",
+    "topUp": "Ara l-krediti"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Grafika",
+      "stats": "Figuri",
+      "table": "Tabella",
+      "records": "Rekords"
+    },
+    "expand": "Espandi",
+    "share": "Aqsam id-dejta",
+    "other": "Oħrajn",
+    "showAllRows": {
+      "one": "Uri r-ringiela {count}",
+      "two": "Uri ż-{count} ringieli kollha",
+      "few": "Uri r-{count} ringieli kollha",
+      "many": "Uri r-{count} ringiela kollha",
+      "other": "Uri r-{count} ringiela kollha"
+    },
+    "askPrompt": "Għidli aktar dwar “{label}” f'“{title}”.",
+    "askPromptValue": "Għidli aktar dwar “{label}” ({value}) f'“{title}”.",
+    "csv": {
+      "label": "Tikketta",
+      "value": "Valur",
+      "change": "Bidla (%)",
+      "type": "Tip",
+      "status": "Status",
+      "details": "Dettalji",
+      "id": "Id"
+    }
+  },
+  "activity": {
+    "title": "Attività",
+    "emptyTitle": "Għadu xejn",
+    "emptySub": "It-tħaddim u t-tweġibiet tal-aġenti jidhru hawnhekk.",
+    "triggerManual": "Manwali",
+    "triggerEvent": "Avveniment",
+    "triggerChat": "Chat",
+    "triggerRoutine": "Rutina"
+  },
+  "more": {
+    "title": "Aktar",
+    "workspace": "Spazju tax-xogħol",
+    "credits": "Kreditu",
+    "creditsSub": "Bilanċ u użu",
+    "settings": "Settings",
+    "settingsSub": "Dehra, notifiki, oħroġ"
+  },
+  "credits": {
+    "title": "Kreditu",
+    "balance": "Bilanċ",
+    "remaining": {
+      "one": "baqa' {count}",
+      "two": "baqgħu {count}",
+      "few": "baqgħu {count}",
+      "many": "baqgħu {count}",
+      "other": "baqgħu {count}"
+    },
+    "allocation": "Allokazzjoni xahrija",
+    "used": "{percent}% użat f'dan il-perjodu",
+    "exhausted": "L-ispazju tax-xogħol spiċċawlu l-krediti tal-AI.",
+    "low": "Il-krediti qed jiskarsaw.",
+    "topUpWeb": "Żid krediti fuq il-web",
+    "topUpHint": "Ixtri krediti fuq il-web — ix-xiri fl-app għadu mhux disponibbli.",
+    "resets": "Jerġa' jibda fi",
+    "daysRemaining": {
+      "one": "{count} jum",
+      "two": "{count} jumejn",
+      "few": "{count} ijiem",
+      "many": "{count} jum",
+      "other": "{count} jum"
+    }
+  },
+  "settings": {
+    "title": "Settings"
+  },
+  "notifications": {
+    "channel": "It-tħaddim u t-tweġibiet tal-aġenti"
+  }
+}

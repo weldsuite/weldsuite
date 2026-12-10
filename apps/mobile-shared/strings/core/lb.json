@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "Ofbriechen",
+    "tryAgain": "Nach eng Kéier probéieren",
+    "continue": "Weider",
+    "signOut": "Ofloggen",
+    "loading": "Lueden…",
+    "save": "Späicheren",
+    "delete": "Läschen",
+    "edit": "Änneren",
+    "done": "Fäerdeg",
+    "close": "Zoumaachen",
+    "add": "Derbäisetzen",
+    "search": "Sichen",
+    "today": "Haut",
+    "yesterday": "Gëschter",
+    "tomorrow": "Muer",
+    "none": "Keng"
+  },
+  "signIn": {
+    "button": "Aloggen",
+    "createAccount": "E Konto erstellen",
+    "server": "Server: {server}",
+    "failed": "D'Umeldung huet net funktionéiert. Probéiert et nach eng Kéier.",
+    "unreachable": "De Umeldungsserver ass net erreechbar. Kontrolléiert Är Verbindung a probéiert et nach eng Kéier."
+  },
+  "server": {
+    "unreachable": "{server} ass net erreechbar. Kontrolléiert Är Verbindung a probéiert et nach eng Kéier.",
+    "notWeldsuite": "{server} ass kee WeldSuite-Server.",
+    "noMobileSignIn": "{server} erlaabt déi mobil Apps nach net. Freet säin Administrateur.",
+    "appUnavailable": "{app} ass op {server} net verfügbar."
+  },
+  "workspace": {
+    "choose": "E Aarbechtsraum wielen",
+    "loading": "Är Aarbechtsraim ginn gelueden…",
+    "noneTitle": "Nach keen Aarbechtsraum",
+    "noneDescription": "Äre Konto ass an engem keen WeldSuite-Aarbechtsraum. Erstellt een um Web, oder freet no enger Aladung, a kontrolléiert dann nach eng Kéier.",
+    "checkAgain": "Nach eng Kéier kontrolléieren"
+  },
+  "lock": {
+    "title": "{app} ass gespaart",
+    "unlock": "Entspären",
+    "noScreenLockTitle": "Eng Bildschirmspär ariichten",
+    "noScreenLockDescription": "{app} hält Är Date hannert der Bildschirmspär vun Ärem Telefon. Setzt an den Astellungen e Passcode, e PIN oder e Muster a kommt dann zréck.",
+    "openSettings": "Astellungen opmaachen"
+  },
+  "update": {
+    "title": "{app} aktualiséieren",
+    "description": "Dës Versioun vun {app} funktionéiert net méi mat Ärem Server. Aktualiséiert se, fir weiderzemaachen.",
+    "button": "Store opmaachen"
+  },
+  "errors": {
+    "generic": "Et ass eppes schifgaangen. Probéiert et nach eng Kéier.",
+    "offline": "Dir sidd offline. Verbënnt Iech mam Internet a probéiert et nach eng Kéier.",
+    "forbidden": "Dir hutt keen Zougang dozou. Freet en Admin vum Aarbechtsraum.",
+    "notFound": "Dat gëtt et net méi.",
+    "loadFailed": "Dat konnt net gelueden ginn."
+  },
+  "settings": {
+    "title": "Astellungen",
+    "account": "Konto",
+    "workspace": "Aarbechtsraum",
+    "switchWorkspace": "Aarbechtsraum wiesselen",
+    "server": "Server",
+    "security": "Sécherheet",
+    "lock": "Mat {method} spären",
+    "lockDescription": "{app} freet no {method}, wann Dir se opmaacht, an nach eng Kéier no enger Minutt am Hannergrond.",
+    "passcode": "Passcode",
+    "appearance": "Ausgesinn",
+    "system": "System",
+    "light": "Hell",
+    "dark": "Donkel",
+    "language": "Sprooch",
+    "notifications": "Notifikatiounen",
+    "notificationsOn": "Un",
+    "notificationsOff": "D'Notifikatioune si fir {app} aus. Schalt se an den Astellunge vun Ärem Telefon un.",
+    "openSettings": "Astellunge opmaachen",
+    "signOut": "Ofloggen",
+    "signOutTitle": "Vun {app} ofloggen?",
+    "signOutMessage": "Dir musst Iech nei aloggen, fir {app} op dësem Telefon ze benotzen.",
+    "version": "Versioun {version}",
+    "deleteAccount": "Kont läschen",
+    "deleteAccountTitle": "Äre Kont läschen?",
+    "deleteAccountMessage": "Äre Konto, Äre Profil an Äre Zougang zu all Aarbechtsraum ginn definitiv geläscht. Dir schléisst dat op Ärer Kontosäit of.",
+    "deleteAccountContinue": "Zu mengem Konto",
+    "deleteAccountUnavailable": "Äre Server bitt dat an der App net un. Freet säin Administrateur, Äre Konto ze läschen."
+  }
+}

@@ -1,0 +1,205 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "Kalendari juaj, kudo që jeni"
+  },
+  "common": {
+    "create": "Krijo",
+    "notSet": "Nuk është caktuar",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Takim",
+    "call": "Thirr",
+    "appointment": "Takim",
+    "event": "Ngjarje",
+    "reminder": "Detyra",
+    "other": "Tjetër"
+  },
+  "status": {
+    "confirmed": "Konfirmuar",
+    "tentative": "I përkohshëm",
+    "cancelled": "Anuluar"
+  },
+  "priority": {
+    "low": "E ulët",
+    "normal": "Normal",
+    "high": "E lartë",
+    "urgent": "Urgjent"
+  },
+  "response": {
+    "accepted": "Po vij",
+    "declined": "Nuk po vij",
+    "tentative": "Ndoshta",
+    "pending": "Pa përgjigje"
+  },
+  "tabs": {
+    "agenda": "Orari",
+    "month": "Muaji",
+    "calendars": "Kalendarë",
+    "more": "Më shumë"
+  },
+  "agenda": {
+    "title": "Orari",
+    "newEvent": "Ngjarje e re",
+    "emptyTitle": "Nuk ka ngjarje të ardhshme",
+    "emptyDescription": "Nuk ka ngjarje të planifikuara në këtë periudhë.",
+    "allDay": "Gjithë ditën",
+    "eventCount": {
+      "one": "{count} ngjarje",
+      "other": "{count} ngjarje"
+    }
+  },
+  "schedule": {
+    "earlier": "Më herët",
+    "yesterday": "Dje",
+    "today": "Sot",
+    "tomorrow": "Nesër",
+    "thisWeek": "Këtë javë",
+    "nextWeek": "Javën tjetër",
+    "later": "Më vonë"
+  },
+  "month": {
+    "previousMonth": "Muaji i mëparshëm",
+    "nextMonth": "Muajin tjetër",
+    "noEventsTitle": "Asgjë në këtë ditë",
+    "noEventsDescription": "Prekni plusin për të shtuar një ngjarje."
+  },
+  "calendars": {
+    "title": "Kalendarë",
+    "mine": "Kalendarët e mi",
+    "shared": "Ndarë me mua",
+    "newCalendar": "Krijo kalendar",
+    "nameLabel": "Emri",
+    "namePlaceholder": "p.sh., Pune, Personale",
+    "colorLabel": "Ngjyra",
+    "colorNames": {
+      "blue": "Blu",
+      "red": "E kuqe",
+      "green": "E gjelbër",
+      "amber": "Qelibar",
+      "violet": "Vjollcë e çelët",
+      "pink": "Rozë",
+      "cyan": "Cian",
+      "orange": "Portokalli",
+      "teal": "Blu-gjelbër",
+      "indigo": "Indigo"
+    },
+    "createFailed": "Kalendari nuk mund të krijohej",
+    "emptyTitle": "Ende pa kalendarë",
+    "emptyDescription": "Krijoni një për të filluar planifikimin.",
+    "ensureFailed": "Kalendari juaj parazgjedhës nuk mund të konfigurohej"
+  },
+  "event": {
+    "detailTitle": "Ngjarje",
+    "notFound": "Kjo ngjarje nuk ekziston më.",
+    "edit": "Ndrysho ngjarjen",
+    "delete": "Fshi ngjarjen",
+    "deleteFailed": "Ngjarja nuk mund të fshihej",
+    "deleteTitle": "Të fshihet ngjarja?",
+    "deleteMessage": "\"{title}\" do të fshihet. Kjo nuk mund të zhbëhet.",
+    "deleteAttendeesMessage": "Jeni i sigurt që dëshironi ta fshini këtë ngjarje? Ky veprim nuk mund të zhbëhet.",
+    "deleteAndNotify": "Fshij dhe njofto",
+    "deleteQuietly": "Fshij pa njoftuar",
+    "addDescription": "Shto përshkrim...",
+    "details": "Detajet",
+    "type": "Lloji",
+    "calendar": "Kalendar",
+    "when": "Kur",
+    "repeats": "Përsërit",
+    "priority": "Prioriteti",
+    "status": "Statusi",
+    "location": "Vendndodhja",
+    "meeting": "Takim",
+    "attendees": "Pjesëmarrësit",
+    "created": "Krijuar",
+    "setPriority": "Cakto prioritetin",
+    "setLocation": "Cakto vendndodhjen",
+    "addAttendees": "Shto pjesëmarrës",
+    "task": "Detyra",
+    "autoScheduled": "Planifikuar automatikisht",
+    "autoScheduledHint": "Vendosur nga WeldSuite nga një detyrë ose aktivitet i lidhur.",
+    "readOnly": "Vetëm shikim",
+    "readOnlyHint": "Ky kalendar është ndarë me ju për shikim."
+  },
+  "eventForm": {
+    "newTitle": "Ngjarje e re",
+    "editTitle": "Ndrysho ngjarjen",
+    "titleLabel": "Titulli",
+    "titlePlaceholder": "Titulli i ngjarjes",
+    "titleRequired": "Titulli është i detyrueshëm",
+    "descriptionLabel": "Përshkrimi",
+    "descriptionPlaceholder": "Shto përshkrim",
+    "calendarLabel": "Kalendar",
+    "typeLabel": "Lloji",
+    "allDayLabel": "Ngjarje për gjithë ditën",
+    "startsLabel": "Fillo",
+    "endsLabel": "Mbarimi",
+    "locationLabel": "Vendndodhja",
+    "locationPlaceholder": "Shto vendndodhje",
+    "virtualLabel": "Takim virtual",
+    "meetingUrlLabel": "URL e takimit",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Futni një URL të vlefshme që fillon me http:// ose https://",
+    "statusLabel": "Statusi",
+    "priorityLabel": "Prioriteti",
+    "repeatLabel": "Përsërit",
+    "attendeesLabel": "Të ftuar",
+    "addGuests": "Shto të ftuar",
+    "attendeeEmailPlaceholder": "Adresa e emailit",
+    "addAttendee": "Shto mysafir",
+    "removeAttendee": "Hiq {name}",
+    "attendeeInvalid": "Shkruani një adresë emaili të vlefshme",
+    "attendeeDuplicate": "Ai mysafir është tashmë në listë",
+    "attendeeLimit": "Një ngjarje mund të ketë më së shumti 100 mysafirë",
+    "notifyLabel": "Dërgo email përditësimi te të gjithë pjesëmarrësit",
+    "submitCreate": "Krijo",
+    "submitSave": "Përditëso",
+    "noWritableCalendar": "Ju nevojitet një kalendar që mund ta redaktoni përpara se të shtoni ngjarje.",
+    "endBeforeStart": "Fundi duhet të jetë pas fillimit",
+    "pickDate": "Zgjidhni një datë",
+    "pickTime": "Zgjidhni një orë",
+    "createFailed": "Ngjarja nuk mund të krijohej",
+    "updateFailed": "Ngjarja nuk mund të ruhej"
+  },
+  "repeat": {
+    "none": "Nuk përsëritet",
+    "daily": "Çdo ditë",
+    "weekdays": "Çdo ditë pune",
+    "weekly": "Çdo javë",
+    "monthly": "Çdo muaj",
+    "yearly": "Çdo vit",
+    "everyDays": {
+      "one": "Çdo {count} ditë",
+      "other": "Çdo {count} ditë"
+    },
+    "everyWeeks": {
+      "one": "Çdo {count} javë",
+      "other": "Çdo {count} javë"
+    },
+    "everyMonths": {
+      "one": "Çdo {count} muaj",
+      "other": "Çdo {count} muaj"
+    },
+    "everyYears": {
+      "one": "Çdo {count} vit",
+      "other": "Çdo {count} vjet"
+    },
+    "onDays": "{rule} të {days}",
+    "until": "{rule}, deri më {date}",
+    "times": {
+      "one": "{count} herë",
+      "other": "{count} herë"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Përsëritet sipas një orari të personalizuar",
+    "keepCustom": "Mbaj orarin aktual"
+  },
+  "settings": {
+    "title": "Më shumë",
+    "privacy": "Privatësia",
+    "privacyPolicy": "Politika e privatësisë",
+    "terms": "Kushtet e shërbimit",
+    "contactSupport": "Kontakto mbështetjen"
+  }
+}

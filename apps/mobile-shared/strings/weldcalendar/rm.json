@@ -1,0 +1,205 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "Voss chalender, nua che Vus essas"
+  },
+  "common": {
+    "create": "Crear",
+    "notSet": "Betg definì",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Sesida",
+    "call": "Telefonar",
+    "appointment": "Termin",
+    "event": "Eveniment",
+    "reminder": "Incumbensa",
+    "other": "Auter"
+  },
+  "status": {
+    "confirmed": "Confermà",
+    "tentative": "Tentativ",
+    "cancelled": "Interrut"
+  },
+  "priority": {
+    "low": "Bass",
+    "normal": "Normal",
+    "high": "Aut",
+    "urgent": "Urgent"
+  },
+  "response": {
+    "accepted": "Vegn",
+    "declined": "Na vegn betg",
+    "tentative": "Forsa",
+    "pending": "Betg respundì"
+  },
+  "tabs": {
+    "agenda": "Plan",
+    "month": "Mais",
+    "calendars": "Chalenders",
+    "more": "Dapli"
+  },
+  "agenda": {
+    "title": "Plan",
+    "newEvent": "Nov eveniment",
+    "emptyTitle": "Nagins eveniments proxims",
+    "emptyDescription": "Nagins eveniments planisads en questa perioda.",
+    "allDay": "Tut il di",
+    "eventCount": {
+      "one": "{count} eveniment",
+      "other": "{count} eveniments"
+    }
+  },
+  "schedule": {
+    "earlier": "Pli baud",
+    "yesterday": "Ier",
+    "today": "Oz",
+    "tomorrow": "Damaun",
+    "thisWeek": "Questa emna",
+    "nextWeek": "Proxima emna",
+    "later": "Pli tard"
+  },
+  "month": {
+    "previousMonth": "Mais precedent",
+    "nextMonth": "Proxim mais",
+    "noEventsTitle": "Nagut en quest di",
+    "noEventsDescription": "Tutgai il plus per agiuntar in eveniment."
+  },
+  "calendars": {
+    "title": "Chalenders",
+    "mine": "Mes chalenders",
+    "shared": "Cundividì cun mai",
+    "newCalendar": "Crear in chalender",
+    "nameLabel": "Num",
+    "namePlaceholder": "p.ex. lavur, privat",
+    "colorLabel": "Colur",
+    "colorNames": {
+      "blue": "Blau",
+      "red": "Cotschen",
+      "green": "Verd",
+      "amber": "Ambra",
+      "violet": "Violet cler",
+      "pink": "Rosa",
+      "cyan": "Cian",
+      "orange": "Oransch",
+      "teal": "Turquaisa",
+      "indigo": "Indigo"
+    },
+    "createFailed": "Il chalender n'ha betg pudì vegnir creà",
+    "emptyTitle": "Anc nagins chalenders",
+    "emptyDescription": "Creai in per cumenzar a planisar.",
+    "ensureFailed": "Voss chalender standard n'ha betg pudì vegnir configurà"
+  },
+  "event": {
+    "detailTitle": "Eveniment",
+    "notFound": "Quest eveniment n'exista betg pli.",
+    "edit": "Modifitgar l'eveniment",
+    "delete": "Stizzar l'eveniment",
+    "deleteFailed": "L'eveniment n'ha betg pudì vegnir stizzà",
+    "deleteTitle": "Stizzar l'eveniment?",
+    "deleteMessage": "«{title}» vegn stizzà. Quai na po betg vegnir revocà.",
+    "deleteAttendeesMessage": "Essas Vus segir che Vus vulais stizzar quest eveniment? Questa acziun na po betg vegnir revocada.",
+    "deleteAndNotify": "Stizzar ed infurmar",
+    "deleteQuietly": "Stizzar senza infurmar",
+    "addDescription": "Agiuntar ina descripziun...",
+    "details": "Detagls",
+    "type": "Tip",
+    "calendar": "Chalender",
+    "when": "Cura",
+    "repeats": "Repeter",
+    "priority": "Prioritad",
+    "status": "Status",
+    "location": "Lieu",
+    "meeting": "Sesida",
+    "attendees": "Partizipants",
+    "created": "Creà",
+    "setPriority": "Definir la prioritad",
+    "setLocation": "Fixar il lieu",
+    "addAttendees": "Agiuntar participants",
+    "task": "Incumbensa",
+    "autoScheduled": "Planisà automaticamain",
+    "autoScheduledHint": "Plazzà da WeldSuite or d'ina incumbensa u activitad collià.",
+    "readOnly": "Be visualisar",
+    "readOnlyHint": "Quest chalender è cundividì cun Vus per leger."
+  },
+  "eventForm": {
+    "newTitle": "Nov eveniment",
+    "editTitle": "Modifitgar l'eveniment",
+    "titleLabel": "Titel",
+    "titlePlaceholder": "Titel da l'eveniment",
+    "titleRequired": "Il titel è obligatoric",
+    "descriptionLabel": "Descripziun",
+    "descriptionPlaceholder": "Agiuntar ina descripziun",
+    "calendarLabel": "Chalender",
+    "typeLabel": "Tip",
+    "allDayLabel": "Eveniment da tut il di",
+    "startsLabel": "Cumenzar",
+    "endsLabel": "Fin",
+    "locationLabel": "Lieu",
+    "locationPlaceholder": "Agiuntar in lieu",
+    "virtualLabel": "Sesida virtuala",
+    "meetingUrlLabel": "URL da la sesida",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Endatai in URL valaivel, cun entschatta http:// u https://",
+    "statusLabel": "Status",
+    "priorityLabel": "Prioritad",
+    "repeatLabel": "Repeter",
+    "attendeesLabel": "Hosps",
+    "addGuests": "Agiuntar giasts",
+    "attendeeEmailPlaceholder": "Adressa e-mail",
+    "addAttendee": "Agiuntar in invità",
+    "removeAttendee": "Allontanar {name}",
+    "attendeeInvalid": "Endatai ina adressa e-mail valaivla",
+    "attendeeDuplicate": "Quest invità è gia sin la glista",
+    "attendeeLimit": "In eveniment po avair maximalmain 100 invitads",
+    "notifyLabel": "Trametter l'e-mail d'actualisaziun a tut ils participants",
+    "submitCreate": "Crear",
+    "submitSave": "Actualisar",
+    "noWritableCalendar": "Vus avais basegn d'in chalender che Vus pudais modifitgar avant che agiuntar eveniments.",
+    "endBeforeStart": "La fin sto esser suenter l'entschatta",
+    "pickDate": "Tscherner ina data",
+    "pickTime": "Tscherner ina ura",
+    "createFailed": "L'eveniment n'ha betg pudì vegnir creà",
+    "updateFailed": "L'eveniment n'ha betg pudì vegnir memorisà"
+  },
+  "repeat": {
+    "none": "Na sa repeta betg",
+    "daily": "Mintga di",
+    "weekdays": "Mintga di da lavur",
+    "weekly": "Mintga emna",
+    "monthly": "Mintga mais",
+    "yearly": "Mintga onn",
+    "everyDays": {
+      "one": "Mintga {count} di",
+      "other": "Mintga {count} dis"
+    },
+    "everyWeeks": {
+      "one": "Mintga {count} emna",
+      "other": "Mintga {count} emnas"
+    },
+    "everyMonths": {
+      "one": "Mintga {count} mais",
+      "other": "Mintga {count} mais"
+    },
+    "everyYears": {
+      "one": "Mintga {count} onn",
+      "other": "Mintga {count} onns"
+    },
+    "onDays": "{rule} ils {days}",
+    "until": "{rule}, fin ils {date}",
+    "times": {
+      "one": "{count} giada",
+      "other": "{count} giadas"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Sa repeta tenor in plan persunalisà",
+    "keepCustom": "Mantegnair il plan actual"
+  },
+  "settings": {
+    "title": "Dapli",
+    "privacy": "Protecziun da datas",
+    "privacyPolicy": "Decleraziun da protecziun da datas",
+    "terms": "Cundiziuns d'utilisaziun",
+    "contactSupport": "Contactar il support"
+  }
+}

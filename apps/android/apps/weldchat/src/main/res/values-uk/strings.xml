@@ -434,7 +434,7 @@
     <string name="weldchat_new_channel_create_with_count">Створити (%1$d)</string>
     <string name="weldchat_new_channel_name_hint">Канали — місце для обговорень певної теми. Дайте назву, яку легко знайти й зрозуміти.</string>
     <string name="weldchat_new_channel_name_label">Назва</string>
-    <string name="weldchat_new_channel_name_placeholder">e.g. plan-budget</string>
+    <string name="weldchat_new_channel_name_placeholder">Наприклад, назва каналу: plan-budget</string>
     <string name="weldchat_new_channel_name_taken">Канали — це місце розмов навколо теми. Використовуйте назву, яку легко знайти і зрозуміти.</string>
     <string name="weldchat_new_channel_next">Далі</string>
     <string name="weldchat_new_channel_no_category">Немає</string>

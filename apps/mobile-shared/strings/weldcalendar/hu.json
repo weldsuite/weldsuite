@@ -1,0 +1,205 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "A naptára, bárhol is van"
+  },
+  "common": {
+    "create": "Létrehozás",
+    "notSet": "Nincs megadva",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Megbeszélés",
+    "call": "Hívás",
+    "appointment": "Időpont",
+    "event": "Esemény",
+    "reminder": "Feladat",
+    "other": "Egyéb"
+  },
+  "status": {
+    "confirmed": "Megerősítve",
+    "tentative": "Előzetes",
+    "cancelled": "Törölve"
+  },
+  "priority": {
+    "low": "Alacsony",
+    "normal": "Normál",
+    "high": "Magas",
+    "urgent": "Sürgős"
+  },
+  "response": {
+    "accepted": "Részt vesz",
+    "declined": "Nem vesz részt",
+    "tentative": "Talán",
+    "pending": "Nincs megválaszolva"
+  },
+  "tabs": {
+    "agenda": "Ütemezés",
+    "month": "Hónap",
+    "calendars": "Naptárak",
+    "more": "Továbbiak"
+  },
+  "agenda": {
+    "title": "Ütemezés",
+    "newEvent": "Új esemény",
+    "emptyTitle": "Nincsenek közelgő események",
+    "emptyDescription": "Ebben az időszakban nincs ütemezett esemény.",
+    "allDay": "Egész nap",
+    "eventCount": {
+      "one": "{count} esemény",
+      "other": "{count} esemény"
+    }
+  },
+  "schedule": {
+    "earlier": "Korábbi",
+    "yesterday": "Tegnap",
+    "today": "Ma",
+    "tomorrow": "Holnap",
+    "thisWeek": "Ezen a héten",
+    "nextWeek": "Jövő hét",
+    "later": "Később"
+  },
+  "month": {
+    "previousMonth": "Előző hónap",
+    "nextMonth": "Következő hónap",
+    "noEventsTitle": "Ezen a napon nincs semmi",
+    "noEventsDescription": "Koppintson a plusz jelre egy esemény hozzáadásához."
+  },
+  "calendars": {
+    "title": "Naptárak",
+    "mine": "Saját naptáraim",
+    "shared": "Velem megosztottak",
+    "newCalendar": "Naptár létrehozása",
+    "nameLabel": "Név",
+    "namePlaceholder": "pl. Munka, Személyes",
+    "colorLabel": "Szín",
+    "colorNames": {
+      "blue": "Kék",
+      "red": "Piros",
+      "green": "Zöld",
+      "amber": "Borostyán",
+      "violet": "Ibolya",
+      "pink": "Rózsaszín",
+      "cyan": "Ciánkék",
+      "orange": "Narancs",
+      "teal": "Pávakék",
+      "indigo": "Indigó"
+    },
+    "createFailed": "A naptárt nem sikerült létrehozni",
+    "emptyTitle": "Még nincsenek naptárak",
+    "emptyDescription": "Hozzon létre egyet az ütemezés megkezdéséhez.",
+    "ensureFailed": "Az alapértelmezett naptárt nem sikerült beállítani"
+  },
+  "event": {
+    "detailTitle": "Esemény",
+    "notFound": "Ez az esemény már nem létezik.",
+    "edit": "Esemény szerkesztése",
+    "delete": "Esemény törlése",
+    "deleteFailed": "Az eseményt nem sikerült törölni",
+    "deleteTitle": "Törli az eseményt?",
+    "deleteMessage": "A(z) „{title}” törlődik. Ez nem vonható vissza.",
+    "deleteAttendeesMessage": "Biztosan törli ezt az eseményt? Ez a művelet nem vonható vissza.",
+    "deleteAndNotify": "Törlés és értesítés",
+    "deleteQuietly": "Törlés értesítés nélkül",
+    "addDescription": "Leírás hozzáadása...",
+    "details": "Részletek",
+    "type": "Típus",
+    "calendar": "Naptár",
+    "when": "Mikor",
+    "repeats": "Ismétlés",
+    "priority": "Prioritás",
+    "status": "Állapot",
+    "location": "Helyszín",
+    "meeting": "Megbeszélés",
+    "attendees": "Résztvevők",
+    "created": "Létrehozva",
+    "setPriority": "Prioritás beállítása",
+    "setLocation": "Helyszín megadása",
+    "addAttendees": "Résztvevők hozzáadása",
+    "task": "Feladat",
+    "autoScheduled": "Automatikusan ütemezett",
+    "autoScheduledHint": "A WeldSuite helyezte ide egy kapcsolt feladatból vagy tevékenységből.",
+    "readOnly": "Csak megtekintés",
+    "readOnlyHint": "Ez a naptár megtekintésre meg van osztva Önnel."
+  },
+  "eventForm": {
+    "newTitle": "Új esemény",
+    "editTitle": "Esemény szerkesztése",
+    "titleLabel": "Cím",
+    "titlePlaceholder": "Esemény címe",
+    "titleRequired": "A cím megadása kötelező",
+    "descriptionLabel": "Leírás",
+    "descriptionPlaceholder": "Leírás hozzáadása",
+    "calendarLabel": "Naptár",
+    "typeLabel": "Típus",
+    "allDayLabel": "Egésznapos esemény",
+    "startsLabel": "Indítás",
+    "endsLabel": "Befejezés",
+    "locationLabel": "Helyszín",
+    "locationPlaceholder": "Helyszín hozzáadása",
+    "virtualLabel": "Virtuális megbeszélés",
+    "meetingUrlLabel": "Megbeszélés URL-je",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Adjon meg érvényes URL-t, amely http:// vagy https:// előtaggal kezdődik",
+    "statusLabel": "Állapot",
+    "priorityLabel": "Prioritás",
+    "repeatLabel": "Ismétlés",
+    "attendeesLabel": "Vendégek",
+    "addGuests": "Vendégek hozzáadása",
+    "attendeeEmailPlaceholder": "E-mail-cím",
+    "addAttendee": "Vendég hozzáadása",
+    "removeAttendee": "{name} eltávolítása",
+    "attendeeInvalid": "Adjon meg érvényes e-mail-címet",
+    "attendeeDuplicate": "Ez a vendég már szerepel a listán",
+    "attendeeLimit": "Egy eseménynek legfeljebb 100 vendége lehet",
+    "notifyLabel": "Frissítési e-mail küldése minden résztvevőnek",
+    "submitCreate": "Létrehozás",
+    "submitSave": "Frissítés",
+    "noWritableCalendar": "Esemény hozzáadása előtt szükség van egy szerkeszthető naptárra.",
+    "endBeforeStart": "A befejezésnek a kezdés után kell lennie",
+    "pickDate": "Válasszon dátumot",
+    "pickTime": "Válasszon időpontot",
+    "createFailed": "Az eseményt nem sikerült létrehozni",
+    "updateFailed": "Az eseményt nem sikerült menteni"
+  },
+  "repeat": {
+    "none": "Nem ismétlődik",
+    "daily": "Minden nap",
+    "weekdays": "Minden munkanapon",
+    "weekly": "Minden héten",
+    "monthly": "Minden hónapban",
+    "yearly": "Minden évben",
+    "everyDays": {
+      "one": "{count} naponta",
+      "other": "{count} naponta"
+    },
+    "everyWeeks": {
+      "one": "{count} hetente",
+      "other": "{count} hetente"
+    },
+    "everyMonths": {
+      "one": "{count} havonta",
+      "other": "{count} havonta"
+    },
+    "everyYears": {
+      "one": "{count} évente",
+      "other": "{count} évente"
+    },
+    "onDays": "{rule}, napok: {days}",
+    "until": "{rule}, eddig: {date}",
+    "times": {
+      "one": "{count} alkalommal",
+      "other": "{count} alkalommal"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Egyéni ütemezés szerint ismétlődik",
+    "keepCustom": "A jelenlegi ütemezés megtartása"
+  },
+  "settings": {
+    "title": "Továbbiak",
+    "privacy": "Adatvédelem",
+    "privacyPolicy": "Adatvédelmi irányelvek",
+    "terms": "Szolgáltatási feltételek",
+    "contactSupport": "Kapcsolatfelvétel az ügyfélszolgálattal"
+  }
+}

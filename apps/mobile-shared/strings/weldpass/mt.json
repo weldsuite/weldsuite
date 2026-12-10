@@ -1,0 +1,438 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "Ingliż",
+    "nl": "Nederlands",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Français",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Español",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Qed jitgħabba…",
+    "tryAgain": "Erġa' pprova",
+    "cancel": "Ikkanċella",
+    "save": "Issejvja",
+    "saving": "Qed jiġi ssejvjat…",
+    "delete": "Ħassar",
+    "edit": "Editja",
+    "close": "Għalaq",
+    "copy": "Ikkopja",
+    "done": "Magħmul",
+    "add": "Żid",
+    "back": "Lura",
+    "on": "Mixgħul",
+    "off": "Mitfi",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Passwords",
+    "vaults": "Kaxxaforti",
+    "generator": "Ġeneratur",
+    "settings": "Settings"
+  },
+  "auth": {
+    "subtitle": "Il-passwords tat-tim tiegħek, fuq it-telefon tiegħek",
+    "signInTitle": "Idħol f'WeldPass"
+  },
+  "noWorkspace": {
+    "title": "Għad m'hemm l-ebda spazju tax-xogħol",
+    "description": "Il-kont tiegħek mhuwiex fi spazju tax-xogħol ta' WeldSuite. Oħloq wieħed fuq il-web, jew itlob stedina, imbagħad iċċekkja mill-ġdid.",
+    "create": "Oħloq spazju tax-xogħol",
+    "check": "Iċċekkja mill-ġdid",
+    "signOut": "Oħroġ"
+  },
+  "lock": {
+    "title": "WeldPass huwa msakkar",
+    "description": "Iftaħ biex tara l-kaxxaforti tiegħek.",
+    "unlock": "Neħħi s-sakra",
+    "prompt": "Iftaħ WeldPass",
+    "revealPrompt": "Uri dan l-element",
+    "copyPrompt": "Ikkopja minn WeldPass",
+    "editPrompt": "Editja dan l-element",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "marki tas-swaba'",
+    "biometrics": "bijometrija",
+    "noScreenLockTitle": "Issettja s-sekkir tal-iskrin",
+    "noScreenLockDescription": "WeldPass iżomm il-passwords tiegħek wara s-sekkir tal-iskrin tat-telefon tiegħek. Issettja passcode, PIN jew mudell fis-Settings, imbagħad erġa' lura.",
+    "openSettings": "Iftaħ is-Settings"
+  },
+  "types": {
+    "login": "Login",
+    "note": "Nota sigura",
+    "card": "Karta",
+    "loginPlural": "Logins",
+    "notePlural": "Noti",
+    "cardPlural": "Karti"
+  },
+  "items": {
+    "title": "Passwords",
+    "search": "Fittex passwords",
+    "all": "Kollha",
+    "empty": "Għad m'hemm l-ebda password",
+    "emptyDescription": "Żid login, nota sigura jew karta. Tiġi ssejvjata fil-kaxxaforti personali tiegħek sakemm ma tagħżilx waħda maqsuma.",
+    "noMatches": "Xejn ma jaqbel",
+    "noMatchesDescription": "Ipprova tfittxija jew filtru differenti.",
+    "offlineBanner": "Offline · qed tintwera l-kopja minn {time}",
+    "add": "Żid oġġett",
+    "count": {
+      "one": "{count} oġġett",
+      "two": "{count} oġġetti",
+      "few": "{count} oġġetti",
+      "many": "{count} oġġett",
+      "other": "{count} oġġett"
+    },
+    "hasTotp": "Għandu kodiċi 2FA"
+  },
+  "vaults": {
+    "title": "Kaxxaforti",
+    "personal": "Personali",
+    "personalDescription": "Int biss tista' tara din il-kaxxaforti.",
+    "shared": "Maqsum",
+    "empty": "Għad m'hemm l-ebda vault",
+    "emptyDescription": "Il-kaxxaforti personali tiegħek tidher hawnhekk ladarba WeldPass iwaqqafha.",
+    "roles": {
+      "viewer": "Osservatur",
+      "editor": "Editur",
+      "manager": "Maniġer",
+      "none": "Mhux membru"
+    },
+    "members": {
+      "one": "{count} membru",
+      "two": "{count} membri",
+      "few": "{count} membri",
+      "many": "{count} membru",
+      "other": "{count} membru"
+    },
+    "noItems": "Dan il-vault huwa vojt",
+    "noItemsDescription": "L-elementi miżjuda hawnhekk huma maqsuma ma' kulħadd fil-kaxxaforti.",
+    "noItemsPersonalDescription": "L-elementi miżjuda hawnhekk huma viżibbli għalik biss.",
+    "readOnly": "Tista' tara din il-kaxxaforti, mhux tibdilha.",
+    "notMember": "Bħala amministratur tal-ispazju tax-xogħol tista' timmaniġġja min għandu aċċess għal din il-kaxxaforti, iżda ma tistax tara l-passwords fiha. Żid lilek innifsek bħala membru biex tiftaħhom.",
+    "notMemberTitle": "Int mhuwiex membru ta' din il-kaxxaforti"
+  },
+  "item": {
+    "username": "Isem tal-utent",
+    "password": "Password",
+    "website": "Websajt",
+    "openWebsite": "Iftaħ is-sit",
+    "totp": "Kodiċi 2FA",
+    "totpExpires": {
+      "one": "baqgħu {count}s",
+      "two": "baqgħu {count}s",
+      "few": "baqgħu {count}s",
+      "many": "baqgħu {count}s",
+      "other": "baqgħu {count}s"
+    },
+    "totpOffline": "Jeħtieġ konnessjoni",
+    "notes": "Noti",
+    "content": "Nota",
+    "cardholder": "Sid il-kard",
+    "number": "Numru tal-karta",
+    "expiry": "Skadenza",
+    "cvc": "Kodiċi tas-sigurtà",
+    "apps": "Apps tal-Android",
+    "vault": "Vault",
+    "show": "Wri",
+    "hide": "Aħbi",
+    "hidden": "Moħbi",
+    "copied": "{field} ikkupjat",
+    "copiedSecret": "{field} ikkupjat. Jitneħħa mill-clipboard f’30 sekonda.",
+    "deleteTitle": "Ħassar “{title}”?",
+    "deleteMessage": "Dan ineħħi l-oġġett għal kull min jista' jarah f'dan il-vault. Dan ma jistax jitreġġa' lura.",
+    "deletePersonalMessage": "Dan jneħħi l-oġġett mill-kaxxaforti personali tiegħek. Dan ma jistax jitreġġa’ lura.",
+    "deleted": "L-oġġett ġie mħassar",
+    "notFound": "Dan l-oġġett m’għadux jeżisti",
+    "totpExpired": "Il-kodiċi skada.",
+    "totpFailed": "Ma setax jiġi ġġenerat kodiċi.",
+    "showCode": "Uri l-kodiċi",
+    "copyCode": "Ikkopja l-kodiċi",
+    "copyUsername": "Ikkopja l-isem tal-utent",
+    "copyPassword": "Ikkopja l-password",
+    "copyNumber": "Ikkopja n-numru tal-kard",
+    "copyCvc": "Ikkopja l-kodiċi tas-sigurtà",
+    "updatedMeta": "Aġġornat {time} · v{version}",
+    "auditNote": "Il-wiri jew il-kopja ta' sigriet jiġu rreġistrati fl-attività tal-vault."
+  },
+  "form": {
+    "editTitle": "Editja “{title}”",
+    "type": "Tip",
+    "vault": "Vault",
+    "title": "Titlu",
+    "titleRequired": "Daħħal titlu.",
+    "url": "Websajt",
+    "urlPlaceholder": "https://example.com",
+    "username": "Isem tal-utent",
+    "password": "Password",
+    "generate": "Iġġenera",
+    "totp": "Kodiċi 2FA",
+    "totpHelp": "Pejstja l-muftieħ tas-setup (base32) jew il-link otpauth:// mis-sit.",
+    "notes": "Noti",
+    "content": "Nota",
+    "cardholder": "Sid il-kard",
+    "number": "Numru tal-karta",
+    "expiry": "Skadenza",
+    "cvc": "Kodiċi tas-sigurtà",
+    "apps": "Apps tal-Android",
+    "appsHelp": "Ismijiet tal-pakkett, wieħed f’kull linja (eż. com.example.app). It-telefon Android tiegħek joffri dan il-login f’dawk l-apps.",
+    "appsInvalid": "Mhuwiex isem ta’ pakkett tal-Android: {apps}",
+    "noWritableVault": "Ma tistax iżżid oġġetti f’ebda kaxxaforti.",
+    "saved": "L-oġġett ġie ssejvjat",
+    "created": "Element miżjud",
+    "fromAutofill": "Issejvja l-login li għadek kif użajt",
+    "addTitle": "Żid oġġett",
+    "addDescription": "Agħżel x'tixtieq taħżen u fejn iżżommu.",
+    "editDescription": "Is-sejvjar jissostitwixxi l-oġġett u jżomm il-verżjoni ta' qabel fl-istorja tiegħu.",
+    "typeLocked": "It-tip ma jistax jinbidel wara li jinħoloq l-oġġett.",
+    "sharedVaultHint": "Kull min ikun f'dan il-vault ikun jista' jara dan l-oġġett.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "XX/SS"
+  },
+  "customFields": {
+    "title": "Oqsma personalizzati",
+    "add": "Żid qasam",
+    "label": "Tikketta",
+    "labelPlaceholder": "Isem il-qasam",
+    "labelRequired": "Daħħal tikketta.",
+    "value": "Valur",
+    "kind": "Tip",
+    "remove": "Neħħi l-qasam",
+    "moveUp": "Mexxi 'l fuq",
+    "moveDown": "Mexxi 'l isfel",
+    "dateInvalid": "Uża YYYY-MM-DD.",
+    "datePlaceholder": "YYYY-MM-DD",
+    "limit": "Oġġett jista’ jkollu sa 50 qasam personalizzat.",
+    "copy": "Ikkopja {field}",
+    "openLink": "Iftaħ ir-rabta",
+    "sendEmail": "Ibgħat email",
+    "call": "Sejħa",
+    "revealHint": "Uri l-oġġett biex tara l-għelieqi personalizzati tiegħu.",
+    "kinds": {
+      "text": "Test",
+      "multiline": "Test b'diversi linji",
+      "hidden": "Moħbi",
+      "url": "Link",
+      "email": "Email",
+      "phone": "Telefon",
+      "date": "Data"
+    }
+  },
+  "templates": {
+    "startFrom": "Mudell",
+    "blank": "L-ebda mudell",
+    "builtIn": "Integrat",
+    "workspace": "L-ispazju tax-xogħol tiegħek",
+    "switchHint": "It-tibdil iżomm l-għelieqi li imlejt."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Server",
+      "fields": {
+        "hostname": "Hostname",
+        "port": "Port",
+        "admin_url": "URL tal-amministratur"
+      }
+    },
+    "database": {
+      "name": "Database",
+      "fields": {
+        "host": "Ospitant",
+        "port": "Port",
+        "database": "Database",
+        "connection_string": "Stringa tal-konnessjoni"
+      }
+    },
+    "api_key": {
+      "name": "Ċavetta API",
+      "fields": {
+        "key_id": "ID tal-muftieħ",
+        "secret": "Sigriet",
+        "endpoint": "Endpoint",
+        "expires": "Tiskadi"
+      }
+    },
+    "ssh_key": {
+      "name": "Muftieħ SSH",
+      "fields": {
+        "public_key": "Muftieħ pubbliku",
+        "private_key": "Muftieħ privat",
+        "passphrase": "Passphrase",
+        "fingerprint": "Fingerprint"
+      }
+    },
+    "wifi": {
+      "name": "Network Wi-Fi",
+      "fields": {
+        "network_name": "Isem tan-network",
+        "password": "Password",
+        "security": "Sigurtà"
+      }
+    },
+    "software_licence": {
+      "name": "Liċenzja tas-software",
+      "fields": {
+        "licence_key": "Muftieħ tal-liċenzja",
+        "licensed_to": "Liċenzjat lil",
+        "email": "Email",
+        "purchased": "Mixtri",
+        "expires": "Tiskadi"
+      }
+    },
+    "bank_account": {
+      "name": "Kont bankarju",
+      "fields": {
+        "account_holder": "Detentur tal-kont",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Bank"
+      }
+    },
+    "identity_document": {
+      "name": "Dokument tal-identità",
+      "fields": {
+        "document_number": "Numru tad-dokument",
+        "full_name": "Isem sħiħ",
+        "date_of_birth": "Data tat-twelid",
+        "issued": "Maħruġa",
+        "expires": "Tiskadi",
+        "country": "Pajjiż"
+      }
+    },
+    "card_pin": {
+      "name": "Kard bil-PIN",
+      "fields": {
+        "pin": "PIN",
+        "billing_address": "Indirizz tal-fatturazzjoni"
+      }
+    }
+  },
+  "generator": {
+    "title": "Ġeneratur",
+    "length": "Tul: {count}",
+    "uppercase": "Ittri kbar",
+    "digits": "Ċifri",
+    "symbols": "Simboli",
+    "regenerate": "Iġġenera ieħor",
+    "copy": "Ikkopja l-password",
+    "use": "Uża din il-password",
+    "hint": "Karattri li jixbhu lil xulxin (l, 1, I, O, 0) jitħallew barra, biex jinqara jew jinkiteb minn skrin."
+  },
+  "strength": {
+    "weak": "Dgħajjef",
+    "fair": "Aċċettabbli",
+    "strong": "Qawwi"
+  },
+  "health": {
+    "title": "Saħħa tal-passwords",
+    "weak": "Dgħajjef",
+    "reused": "Użat mill-ġdid",
+    "old": "Qadim",
+    "fixHint": "L-aktar dgħajfa l-ewwel. Iftaħ login biex tbiddel il-password tiegħu.",
+    "reusedOn": {
+      "one": "Użat mill-ġdid f’{count} login",
+      "two": "Użat mill-ġdid f’{count} logins",
+      "few": "Użat mill-ġdid f’{count} logins",
+      "many": "Użat mill-ġdid f’{count} login",
+      "other": "Użat mill-ġdid f’{count} login"
+    },
+    "attentionTitle": "Jeħtieġ attenzjoni",
+    "allHealthy": "Il-passwords kollha jidhru f'saħħithom.",
+    "emptyDescription": "Żid logins b'password u jiġu ċċekkjati hawn."
+  },
+  "settings": {
+    "title": "Settings",
+    "offline": "Kopja offline",
+    "offlineFooter": "Kopja kriptata tal-kaxxaforti li tista’ tiftaħ, biex WeldPass jaħdem mingħajr konnessjoni. It-tibdiliet jeħtieġu konnessjoni.",
+    "offlineReady": "Fuq dan it-telefon · sinkronizzat {time}",
+    "offlineSyncing": "Fuq dan it-telefon · qed jissinkronizza…",
+    "offlineLocked": "Tinfetaħ meta tiftaħ WeldPass",
+    "offlineUnavailable": "Teħtieġ Face ID, Touch ID jew marka tas-swaba’ ssettjati fuq dan it-telefon.",
+    "offlineDisabled": "L-ispazju tax-xogħol tiegħek għalaq il-kopji offline.",
+    "offlineRevoked": "Il-kopja ta’ dan it-telefon tneħħiet. Ixgħelha mill-ġdid biex iżżomm kopja hawn.",
+    "offlineOff": "Dan is-server ma jżommx kopji offline.",
+    "offlineNoConnection": "Int offline · il-kopja minn {time}",
+    "syncNow": "Sinkronizza issa",
+    "turnOnAgain": "Ixgħel mill-ġdid",
+    "devices": "Telefons b’kopja",
+    "thisPhone": "Dan it-telefon",
+    "removeDevice": "Neħħi",
+    "removeDeviceTitle": "Neħħi “{name}”?",
+    "removeDeviceMessage": "Il-kopja offline tiegħu titneħħa fil-konnessjoni li jmiss.",
+    "removed": "Imneħħi",
+    "lastSync": "Sinkronizzat {time}",
+    "neverSynced": "Qatt ma ssinkronizza",
+    "autofill": "Awtomili",
+    "autofillOn": "WeldPass jimla l-passwords fl-apps u fil-websajts.",
+    "autofillOff": "Ixgħel WeldPass fis-settings tal-awtomili tat-telefon biex timla l-passwords fl-apps u fil-websajts.",
+    "autofillNeedsCopy": "L-awtomili jaqra l-kopja offline, għalhekk teħtieġ waħda fuq dan it-telefon.",
+    "autofillTurnOn": "Ixgħel",
+    "security": "Sigurtà",
+    "lock": "Sakkar b'{method}",
+    "lockAlwaysOn": "Dejjem mixgħul. WeldPass jistaqsi mill-ġdid wara minuta fl-isfond, u qabel ma juri jew jikkopja password.",
+    "health": "Saħħa tal-passwords",
+    "workspace": "Spazju tax-xogħol",
+    "switchWorkspace": "Biddel l-ispazju tax-xogħol",
+    "server": "Server",
+    "appearance": "Dehra",
+    "system": "Sistema",
+    "light": "Ċar",
+    "dark": "Skur",
+    "language": "Lingwa",
+    "account": "Kont",
+    "signOut": "Oħroġ",
+    "signOutTitle": "Oħroġ minn WeldPass?",
+    "signOutMessage": "Trid tidħol mill-ġdid biex tara l-kaxxaforti tiegħek fuq dan it-telefon.",
+    "version": "Verżjoni {version}"
+  },
+  "errors": {
+    "generic": "Xi ħaġa marret ħażin. Erġa' pprova.",
+    "offline": "Int offline. Qabbad mal-internet u erġa' pprova.",
+    "forbidden": "M’għandekx aċċess biex tagħmel dan. Staqsi lill-maniġer tal-kaxxaforti.",
+    "viewerOnly": "Tista' tara din il-kaxxaforti, mhux tibdilha.",
+    "notFound": "Dan l-oġġett jew din il-kaxxaforti m’għadhomx jeżistu.",
+    "crypto": "WeldPass ma jistax jiftaħ kaxxaforti fuq dan is-server bħalissa. Staqsi lill-amministratur tiegħek biex jiċċekkja ċ-ċavetta ta’ WeldPass.",
+    "loadFailed": "Ma stajniex inloadjaw il-kaxxaforti tiegħek."
+  },
+  "autofill": {
+    "fillWith": "Imla b’WeldPass",
+    "unlockReason": "Iftaħ WeldPass biex timla",
+    "choose": "Agħżel login",
+    "empty": "L-ebda login f’WeldPass.",
+    "noCopy": "Iftaħ WeldPass u żblokkjah darba, imbagħad ikun jista’ jimla hawn."
+  }
+}

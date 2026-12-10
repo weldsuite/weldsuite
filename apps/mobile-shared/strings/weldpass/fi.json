@@ -1,0 +1,426 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "englanti",
+    "nl": "Nederlands",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Français",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Español",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Ladataan…",
+    "tryAgain": "Yritä uudelleen",
+    "cancel": "Peruuta",
+    "save": "Tallenna",
+    "saving": "Tallennetaan…",
+    "delete": "Poista",
+    "edit": "Muokkaa",
+    "close": "Sulje",
+    "copy": "Kopioi",
+    "done": "Valmis",
+    "add": "Lisää",
+    "back": "Takaisin",
+    "on": "Käytössä",
+    "off": "Pois",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Salasanat",
+    "vaults": "Holvit",
+    "generator": "Generaattori",
+    "settings": "Asetukset"
+  },
+  "auth": {
+    "subtitle": "Tiimisi salasanat puhelimessasi",
+    "signInTitle": "Kirjaudu WeldPassiin"
+  },
+  "noWorkspace": {
+    "title": "Ei vielä työtilaa",
+    "description": "Tilisi ei kuulu mihinkään WeldSuite-työtilaan. Luo työtila verkossa tai pyydä kutsua ja tarkista sitten uudelleen.",
+    "create": "Luo työtila",
+    "check": "Tarkista uudelleen",
+    "signOut": "Kirjaudu ulos"
+  },
+  "lock": {
+    "title": "WeldPass on lukittu",
+    "description": "Avaa lukitus nähdäksesi holvisi.",
+    "unlock": "Poista lukitus",
+    "prompt": "Avaa WeldPassin lukitus",
+    "revealPrompt": "Näytä tämä kohde",
+    "copyPrompt": "Kopioi WeldPassista",
+    "editPrompt": "Muokkaa tätä kohdetta",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "sormenjälki",
+    "biometrics": "biometriset tiedot",
+    "noScreenLockTitle": "Ota näytön lukitus käyttöön",
+    "noScreenLockDescription": "WeldPass pitää salasanasi puhelimen näytön lukituksen takana. Aseta pääsykoodi, PIN-koodi tai kuvio Asetuksissa ja palaa sitten takaisin.",
+    "openSettings": "Avaa Asetukset"
+  },
+  "types": {
+    "login": "Kirjautumistiedot",
+    "note": "Suojattu muistiinpano",
+    "card": "Kortti",
+    "loginPlural": "Kirjautumistiedot",
+    "notePlural": "Muistiinpanot",
+    "cardPlural": "Kortit"
+  },
+  "items": {
+    "title": "Salasanat",
+    "search": "Hae salasanoja",
+    "all": "Kaikki",
+    "empty": "Ei vielä salasanoja",
+    "emptyDescription": "Lisää kirjautumistiedot, suojattu muistiinpano tai kortti. Se tallennetaan henkilökohtaiseen holviisi, ellet valitse jaettua.",
+    "noMatches": "Mikään ei täsmää",
+    "noMatchesDescription": "Kokeile eri hakua tai suodatinta.",
+    "offlineBanner": "Offline-tilassa · näytetään kopio ajalta {time}",
+    "add": "Lisää rivi",
+    "count": {
+      "one": "{count} kohde",
+      "other": "{count} kohdetta"
+    },
+    "hasTotp": "Sisältää 2FA-koodin"
+  },
+  "vaults": {
+    "title": "Holvit",
+    "personal": "Henkilökohtaiset",
+    "personalDescription": "Vain sinä näet tämän holvin.",
+    "shared": "Jaettu",
+    "empty": "Ei vielä holveja",
+    "emptyDescription": "Henkilökohtainen holvisi näkyy tässä, kun WeldPass on määrittänyt sen.",
+    "roles": {
+      "viewer": "Katselija",
+      "editor": "Muokkain",
+      "manager": "Esihenkilö",
+      "none": "Ei jäsen"
+    },
+    "members": {
+      "one": "{count} jäsen",
+      "other": "{count} jäsentä"
+    },
+    "noItems": "Tämä holvi on tyhjä",
+    "noItemsDescription": "Tänne lisätyt kohteet jaetaan kaikille holvin jäsenille.",
+    "noItemsPersonalDescription": "Tänne lisätyt kohteet näkyvät vain sinulle.",
+    "readOnly": "Voit katsoa tätä holvia mutta et muuttaa sitä.",
+    "notMember": "Työtilan ylläpitäjänä voit hallita, kenellä on pääsy tähän holviin, mutta et näe sen salasanoja. Lisää itsesi jäseneksi avataksesi ne.",
+    "notMemberTitle": "Et ole tämän holvin jäsen"
+  },
+  "item": {
+    "username": "Käyttäjätunnus",
+    "password": "Salasana",
+    "website": "Verkkosivusto",
+    "openWebsite": "Avaa verkkosivusto",
+    "totp": "2FA-koodi",
+    "totpExpires": {
+      "one": "{count} s jäljellä",
+      "other": "{count} s jäljellä"
+    },
+    "totpOffline": "Vaatii yhteyden",
+    "notes": "Muistiinpanot",
+    "content": "Muistiinpano",
+    "cardholder": "Kortinhaltija",
+    "number": "Kortin numero",
+    "expiry": "Päättyy",
+    "cvc": "Turvakoodi",
+    "apps": "Android-sovellukset",
+    "vault": "Holvi",
+    "show": "Näytä",
+    "hide": "Piilota",
+    "hidden": "Piilotettu",
+    "copied": "{field} kopioitu",
+    "copiedSecret": "{field} kopioitu. Se tyhjennetään leikepöydältä 30 sekunnin kuluttua.",
+    "deleteTitle": "Poistetaanko ”{title}”?",
+    "deleteMessage": "Tämä poistaa kohteen kaikilta, jotka näkevät sen tässä holvissa. Tätä ei voi perua.",
+    "deletePersonalMessage": "Tämä poistaa kohteen henkilökohtaisesta holvistasi. Toimintoa ei voi kumota.",
+    "deleted": "Kohde poistettu",
+    "notFound": "Tätä kohdetta ei ole enää olemassa",
+    "totpExpired": "Koodi on vanhentunut.",
+    "totpFailed": "Koodia ei voitu luoda.",
+    "showCode": "Näytä koodi",
+    "copyCode": "Kopioi koodi",
+    "copyUsername": "Kopioi käyttäjätunnus",
+    "copyPassword": "Kopioi salasana",
+    "copyNumber": "Kopioi kortin numero",
+    "copyCvc": "Kopioi turvakoodi",
+    "updatedMeta": "Päivitetty {time} · v{version}",
+    "auditNote": "Salaisuuden paljastaminen tai kopioiminen kirjataan holvin toimintaan."
+  },
+  "form": {
+    "editTitle": "Muokkaa kohdetta ”{title}”",
+    "type": "Tyyppi",
+    "vault": "Holvi",
+    "title": "Otsikko",
+    "titleRequired": "Anna otsikko.",
+    "url": "Verkkosivusto",
+    "urlPlaceholder": "https://example.com",
+    "username": "Käyttäjätunnus",
+    "password": "Salasana",
+    "generate": "Luo",
+    "totp": "2FA-koodi",
+    "totpHelp": "Liitä asetusavain (base32) tai sivustolta saatu otpauth://-linkki.",
+    "notes": "Muistiinpanot",
+    "content": "Muistiinpano",
+    "cardholder": "Kortinhaltija",
+    "number": "Kortin numero",
+    "expiry": "Päättyy",
+    "cvc": "Turvakoodi",
+    "apps": "Android-sovellukset",
+    "appsHelp": "Pakettinimet, yksi per rivi (esim. com.example.app). Android-puhelimesi tarjoaa tätä kirjautumista näissä sovelluksissa.",
+    "appsInvalid": "Ei ole Android-paketin nimi: {apps}",
+    "noWritableVault": "Et voi lisätä kohteita mihinkään holviin.",
+    "saved": "Kohde tallennettu",
+    "created": "Kohde lisätty",
+    "fromAutofill": "Tallenna juuri käyttämäsi kirjautumistiedot",
+    "addTitle": "Lisää rivi",
+    "addDescription": "Valitse, mitä tallennetaan ja missä se säilytetään.",
+    "editDescription": "Tallennus korvaa kohteen ja säilyttää aiemman version historiassa.",
+    "typeLocked": "Tyyppiä ei voi muuttaa kohteen luomisen jälkeen.",
+    "sharedVaultHint": "Kaikki tämän holvin jäsenet näkevät tämän kohteen.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "MM/YY"
+  },
+  "customFields": {
+    "title": "Mukautetut kentät",
+    "add": "Lisää kenttä",
+    "label": "Nimike",
+    "labelPlaceholder": "Kentän nimi",
+    "labelRequired": "Anna nimike.",
+    "value": "Arvo",
+    "kind": "Laji",
+    "remove": "Poista kenttä",
+    "moveUp": "Siirrä ylös",
+    "moveDown": "Siirrä alas",
+    "dateInvalid": "Käytä muotoa YYYY-MM-DD.",
+    "datePlaceholder": "VVVV-KK-PP",
+    "limit": "Kohteessa voi olla enintään 50 mukautettua kenttää.",
+    "copy": "Kopioi {field}",
+    "openLink": "Avaa linkki",
+    "sendEmail": "Lähetä sähköposti",
+    "call": "Soita",
+    "revealHint": "Paljasta kohde nähdäksesi sen mukautetut kentät.",
+    "kinds": {
+      "text": "Teksti",
+      "multiline": "Monirivinen teksti",
+      "hidden": "Piilotettu",
+      "url": "Linkki",
+      "email": "Sähköposti",
+      "phone": "Puhelin",
+      "date": "Päivämäärä"
+    }
+  },
+  "templates": {
+    "startFrom": "Malli",
+    "blank": "Ei mallia",
+    "builtIn": "Sisäänrakennetut",
+    "workspace": "Työtilasi",
+    "switchHint": "Vaihtaminen säilyttää täyttämäsi kentät."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Palvelin",
+      "fields": {
+        "hostname": "Isäntänimi",
+        "port": "Portti",
+        "admin_url": "Ylläpidon URL"
+      }
+    },
+    "database": {
+      "name": "Tietokanta",
+      "fields": {
+        "host": "Isäntä",
+        "port": "Portti",
+        "database": "Tietokanta",
+        "connection_string": "Yhteysmerkkijono"
+      }
+    },
+    "api_key": {
+      "name": "API-avain",
+      "fields": {
+        "key_id": "Avaintunnus",
+        "secret": "Salaisuus",
+        "endpoint": "Päätepiste",
+        "expires": "Päättyy"
+      }
+    },
+    "ssh_key": {
+      "name": "SSH-avain",
+      "fields": {
+        "public_key": "Julkinen avain",
+        "private_key": "Yksityinen avain",
+        "passphrase": "Salalause",
+        "fingerprint": "Sormenjälki"
+      }
+    },
+    "wifi": {
+      "name": "Wi-Fi-verkko",
+      "fields": {
+        "network_name": "Verkon nimi",
+        "password": "Salasana",
+        "security": "Tietoturva"
+      }
+    },
+    "software_licence": {
+      "name": "Ohjelmistolisenssi",
+      "fields": {
+        "licence_key": "Lisenssiavain",
+        "licensed_to": "Lisenssin haltija",
+        "email": "Sähköposti",
+        "purchased": "Ostettu",
+        "expires": "Päättyy"
+      }
+    },
+    "bank_account": {
+      "name": "Pankkitili",
+      "fields": {
+        "account_holder": "Tilinhaltija",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Pankki"
+      }
+    },
+    "identity_document": {
+      "name": "Henkilöllisyysasiakirja",
+      "fields": {
+        "document_number": "Asiakirjan numero",
+        "full_name": "Koko nimi",
+        "date_of_birth": "Syntymäaika",
+        "issued": "Annettu",
+        "expires": "Päättyy",
+        "country": "Maa"
+      }
+    },
+    "card_pin": {
+      "name": "Kortti ja PIN-koodi",
+      "fields": {
+        "pin": "PIN-koodi",
+        "billing_address": "Laskutusosoite"
+      }
+    }
+  },
+  "generator": {
+    "title": "Generaattori",
+    "length": "Pituus: {count}",
+    "uppercase": "Isot kirjaimet",
+    "digits": "Numeroita",
+    "symbols": "Symbolit",
+    "regenerate": "Luo uusi",
+    "copy": "Kopioi salasana",
+    "use": "Käytä tätä salasanaa",
+    "hint": "Samannäköiset merkit (l, 1, I, O, 0) jätetään pois, jotta salasanan voi lukea ääneen tai kirjoittaa näytöltä."
+  },
+  "strength": {
+    "weak": "Heikko",
+    "fair": "Kohtalainen",
+    "strong": "Vahva"
+  },
+  "health": {
+    "title": "Salasanojen kunto",
+    "weak": "Heikko",
+    "reused": "Uudelleenkäytetty",
+    "old": "Vanha",
+    "fixHint": "Heikoin ensin. Avaa kirjautuminen vaihtaaksesi sen salasanan.",
+    "reusedOn": {
+      "one": "Käytössä uudelleen {count} kirjautumisessa",
+      "other": "Käytössä uudelleen {count} kirjautumisessa"
+    },
+    "attentionTitle": "Vaatii huomiota",
+    "allHealthy": "Kaikki salasanat näyttävät kunnossa olevilta.",
+    "emptyDescription": "Lisää kirjautumistietoja salasanoineen, niin ne tarkistetaan täällä."
+  },
+  "settings": {
+    "title": "Asetukset",
+    "offline": "Offline-kopio",
+    "offlineFooter": "Salattu kopio avattavissa olevista holveista, jotta WeldPass toimii ilman yhteyttä. Muutokset vaativat yhteyden.",
+    "offlineReady": "Tässä puhelimessa · synkronoitu {time}",
+    "offlineSyncing": "Tässä puhelimessa · synkronoidaan…",
+    "offlineLocked": "Avautuu, kun avaat WeldPassin lukituksen",
+    "offlineUnavailable": "Edellyttää, että tähän puhelimeen on määritetty Face ID, Touch ID tai sormenjälki.",
+    "offlineDisabled": "Työtilasi on poistanut offline-kopiot käytöstä.",
+    "offlineRevoked": "Tämän puhelimen kopio poistettiin. Ota se uudelleen käyttöön, jos haluat säilyttää kopion täällä.",
+    "offlineOff": "Tämä palvelin ei säilytä offline-kopioita.",
+    "offlineNoConnection": "Olet offline-tilassa · kopio ajalta {time}",
+    "syncNow": "Synkronoi nyt",
+    "turnOnAgain": "Ota uudelleen käyttöön",
+    "devices": "Puhelimet, joissa on kopio",
+    "thisPhone": "Tämä puhelin",
+    "removeDevice": "Poista",
+    "removeDeviceTitle": "Poistetaanko ”{name}”?",
+    "removeDeviceMessage": "Sen offline-kopio tyhjennetään seuraavalla yhteydenotolla.",
+    "removed": "Poistettu",
+    "lastSync": "Synkronoitu {time}",
+    "neverSynced": "Ei koskaan synkronoitu",
+    "autofill": "Automaattinen täyttö",
+    "autofillOn": "WeldPass täyttää salasanat sovelluksissa ja verkkosivustoilla.",
+    "autofillOff": "Ota WeldPass käyttöön puhelimen automaattisen täytön asetuksissa, niin salasanat täytetään sovelluksissa ja verkkosivustoilla.",
+    "autofillNeedsCopy": "Automaattinen täyttö lukee offline-kopiota, joten sellainen tarvitaan tähän puhelimeen.",
+    "autofillTurnOn": "Ota käyttöön",
+    "security": "Tietoturva",
+    "lock": "Lukitse: {method}",
+    "lockAlwaysOn": "Aina käytössä. WeldPass kysyy uudelleen minuutin taustalla olon jälkeen sekä ennen salasanan näyttämistä tai kopioimista.",
+    "health": "Salasanojen kunto",
+    "workspace": "Työtila",
+    "switchWorkspace": "Vaihda työtilaa",
+    "server": "Palvelin",
+    "appearance": "Ulkoasu",
+    "system": "Järjestelmä",
+    "light": "Vaalea",
+    "dark": "Tumma",
+    "language": "Kieli",
+    "account": "Tili",
+    "signOut": "Kirjaudu ulos",
+    "signOutTitle": "Kirjaudutaanko ulos WeldPassista?",
+    "signOutMessage": "Sinun on kirjauduttava uudelleen sisään, jotta näet holvisi tässä puhelimessa.",
+    "version": "Versio {version}"
+  },
+  "errors": {
+    "generic": "Jokin meni vikaan. Yritä uudelleen.",
+    "offline": "Olet offline-tilassa. Yhdistä internetiin ja yritä uudelleen.",
+    "forbidden": "Sinulla ei ole oikeutta tähän. Kysy holvin hallinnoijalta.",
+    "viewerOnly": "Voit katsoa tätä holvia mutta et muuttaa sitä.",
+    "notFound": "Tätä kohdetta tai holvia ei ole enää olemassa.",
+    "crypto": "WeldPass ei voi avata tämän palvelimen holveja juuri nyt. Pyydä ylläpitäjää tarkistamaan WeldPass-avain.",
+    "loadFailed": "Holvien lataaminen epäonnistui."
+  },
+  "autofill": {
+    "fillWith": "Täytä WeldPassilla",
+    "unlockReason": "Avaa WeldPassin lukitus täyttääksesi",
+    "choose": "Valitse kirjautumistiedot",
+    "empty": "WeldPassissa ei ole kirjautumistietoja.",
+    "noCopy": "Avaa WeldPass ja avaa sen lukitus kerran, niin se voi täyttää tiedot tähän."
+  }
+}

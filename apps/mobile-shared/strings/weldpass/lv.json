@@ -1,0 +1,430 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "Angļu",
+    "nl": "Nederlands",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Français",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Español",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Notiek ielāde…",
+    "tryAgain": "Mēģināt vēlreiz",
+    "cancel": "Atcelt",
+    "save": "Saglabāt",
+    "saving": "Notiek saglabāšana…",
+    "delete": "Dzēst",
+    "edit": "Rediģēt",
+    "close": "Aizvērt",
+    "copy": "Kopēt",
+    "done": "Gatavs",
+    "add": "Pievienot",
+    "back": "Atpakaļ",
+    "on": "Ieslēgts",
+    "off": "Izslēgts",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Paroles",
+    "vaults": "Glabātuves",
+    "generator": "Ģenerators",
+    "settings": "Iestatījumi"
+  },
+  "auth": {
+    "subtitle": "Jūsu komandas paroles jūsu tālrunī",
+    "signInTitle": "Pieteikties WeldPass"
+  },
+  "noWorkspace": {
+    "title": "Vēl nav darbvietas",
+    "description": "Jūsu konts nav nevienā WeldSuite darbvietā. Izveidojiet to tīmeklī vai lūdziet uzaicinājumu, pēc tam pārbaudiet vēlreiz.",
+    "create": "Izveidot darbvietu",
+    "check": "Pārbaudīt vēlreiz",
+    "signOut": "Izrakstīties"
+  },
+  "lock": {
+    "title": "WeldPass ir bloķēts",
+    "description": "Atbloķējiet, lai redzētu savas glabātuves.",
+    "unlock": "Atbloķēt",
+    "prompt": "Atbloķēt WeldPass",
+    "revealPrompt": "Parādīt šo vienumu",
+    "copyPrompt": "Kopēt no WeldPass",
+    "editPrompt": "Rediģēt šo vienumu",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "pirksta nospiedums",
+    "biometrics": "biometrija",
+    "noScreenLockTitle": "Iestatiet ekrāna bloķēšanu",
+    "noScreenLockDescription": "WeldPass glabā jūsu paroles aiz tālruņa ekrāna bloķēšanas. Iestatījumos iestatiet piekļuves kodu, PIN vai kustību, pēc tam atgriezieties.",
+    "openSettings": "Atvērt iestatījumus"
+  },
+  "types": {
+    "login": "Pieteikšanās dati",
+    "note": "Drošā piezīme",
+    "card": "Karte",
+    "loginPlural": "Pieteikšanās dati",
+    "notePlural": "Piezīmes",
+    "cardPlural": "Kartes"
+  },
+  "items": {
+    "title": "Paroles",
+    "search": "Meklēt paroles",
+    "all": "Visi",
+    "empty": "Vēl nav paroļu",
+    "emptyDescription": "Pievienojiet pieteikšanās datus, drošu piezīmi vai karti. Tas tiek saglabāts jūsu personīgajā glabātuvē, ja neizvēlaties koplietotu.",
+    "noMatches": "Nekas neatbilst",
+    "noMatchesDescription": "Izmēģiniet citu meklēšanu vai filtru.",
+    "offlineBanner": "Bezsaistē · rāda kopiju no {time}",
+    "add": "Pievienot pozīciju",
+    "count": {
+      "zero": "{count} vienumu",
+      "one": "{count} vienums",
+      "other": "{count} vienumi"
+    },
+    "hasTotp": "Ir 2FA kods"
+  },
+  "vaults": {
+    "title": "Glabātuves",
+    "personal": "Personīgie",
+    "personalDescription": "Šo glabātuvi redzat tikai jūs.",
+    "shared": "Kopīgots",
+    "empty": "Vēl nav glabātuvju",
+    "emptyDescription": "Jūsu personīgā glabātuve parādīsies šeit, kad WeldPass to būs iestatījis.",
+    "roles": {
+      "viewer": "Skatītājs",
+      "editor": "Redaktors",
+      "manager": "Vadītājs",
+      "none": "Nav dalībnieks"
+    },
+    "members": {
+      "zero": "{count} dalībnieku",
+      "one": "{count} dalībnieks",
+      "other": "{count} dalībnieki"
+    },
+    "noItems": "Šī glabātuve ir tukša",
+    "noItemsDescription": "Šeit pievienotie vienumi tiek kopīgoti ar visiem glabātuves dalībniekiem.",
+    "noItemsPersonalDescription": "Šeit pievienotie vienumi ir redzami tikai jums.",
+    "readOnly": "Šo glabātuvi varat skatīt, bet ne mainīt.",
+    "notMember": "Kā darbvietas administrators varat pārvaldīt, kam ir piekļuve šai glabātuvei, taču tajā esošās paroles nevarat redzēt. Pievienojiet sevi kā dalībnieku, lai tās atvērtu.",
+    "notMemberTitle": "Jūs neesat šīs glabātuves dalībnieks"
+  },
+  "item": {
+    "username": "Lietotājvārds",
+    "password": "Parole",
+    "website": "Tīmekļa vietne",
+    "openWebsite": "Atvērt vietni",
+    "totp": "2FA kods",
+    "totpExpires": {
+      "zero": "Atlicis {count} s",
+      "one": "Atlicis {count} s",
+      "other": "Atlicis {count} s"
+    },
+    "totpOffline": "Nepieciešams savienojums",
+    "notes": "Piezīmes",
+    "content": "Piezīme",
+    "cardholder": "Kartes turētājs",
+    "number": "Kartes numurs",
+    "expiry": "Derīgs līdz",
+    "cvc": "Drošības kods",
+    "apps": "Android lietotnes",
+    "vault": "Glabātuve",
+    "show": "Parādīt",
+    "hide": "Paslēpt",
+    "hidden": "Paslēpts",
+    "copied": "{field} nokopēts",
+    "copiedSecret": "{field} nokopēts. Tas tiks notīrīts no starpliktuves pēc 30 sekundēm.",
+    "deleteTitle": "Vai dzēst „{title}”?",
+    "deleteMessage": "Tas noņem vienumu visiem, kas to redz šajā glabātuvē. Šo darbību nevar atsaukt.",
+    "deletePersonalMessage": "Šis ieraksts tiks noņemts no jūsu personiskās glabātuves. Šo darbību nevar atsaukt.",
+    "deleted": "Vienums izdzēsts",
+    "notFound": "Šis ieraksts vairs nepastāv",
+    "totpExpired": "Kods ir beidzies.",
+    "totpFailed": "Neizdevās ģenerēt kodu.",
+    "showCode": "Rādīt kodu",
+    "copyCode": "Kopēt kodu",
+    "copyUsername": "Kopēt lietotājvārdu",
+    "copyPassword": "Kopēt paroli",
+    "copyNumber": "Kopēt kartes numuru",
+    "copyCvc": "Kopēt drošības kodu",
+    "updatedMeta": "Atjaunināts {time} · v{version}",
+    "auditNote": "Noslēpuma atklāšana vai kopēšana tiek ierakstīta glabātuves aktivitātē."
+  },
+  "form": {
+    "editTitle": "Rediģēt „{title}”",
+    "type": "Veids",
+    "vault": "Glabātuve",
+    "title": "Nosaukums",
+    "titleRequired": "Ievadiet nosaukumu.",
+    "url": "Tīmekļa vietne",
+    "urlPlaceholder": "https://example.com",
+    "username": "Lietotājvārds",
+    "password": "Parole",
+    "generate": "Ģenerēt",
+    "totp": "2FA kods",
+    "totpHelp": "Ielīmējiet iestatīšanas atslēgu (base32) vai otpauth:// saiti no vietnes.",
+    "notes": "Piezīmes",
+    "content": "Piezīme",
+    "cardholder": "Kartes turētājs",
+    "number": "Kartes numurs",
+    "expiry": "Derīgs līdz",
+    "cvc": "Drošības kods",
+    "apps": "Android lietotnes",
+    "appsHelp": "Pakotņu nosaukumi, viens katrā rindā (piem., com.example.app). Jūsu Android tālrunis piedāvā šo pieteikšanos minētajās lietotnēs.",
+    "appsInvalid": "Nav derīgs Android pakotnes nosaukums: {apps}",
+    "noWritableVault": "Jūs nevarat pievienot ierakstus nevienai glabātuvei.",
+    "saved": "Vienums saglabāts",
+    "created": "Vienums pievienots",
+    "fromAutofill": "Saglabāt tikko izmantoto pieteikšanos",
+    "addTitle": "Pievienot pozīciju",
+    "addDescription": "Izvēlieties, ko glabāt un kur.",
+    "editDescription": "Saglabājot vienums tiek aizstāts, bet iepriekšējā versija paliek vēsturē.",
+    "typeLocked": "Veidu nevar mainīt pēc ieraksta izveides.",
+    "sharedVaultHint": "Visi šīs glabātuves dalībnieki varēs redzēt šo vienumu.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "MM/YY"
+  },
+  "customFields": {
+    "title": "Pielāgotie lauki",
+    "add": "Pievienot lauku",
+    "label": "Etiķete",
+    "labelPlaceholder": "Lauka nosaukums",
+    "labelRequired": "Ievadiet etiķeti.",
+    "value": "Vērtība",
+    "kind": "Veids",
+    "remove": "Noņemt lauku",
+    "moveUp": "Pārvietot uz augšu",
+    "moveDown": "Pārvietot uz leju",
+    "dateInvalid": "Izmantojiet YYYY-MM-DD.",
+    "datePlaceholder": "YYYY-MM-DD",
+    "limit": "Ierakstā var būt līdz 50 pielāgotu lauku.",
+    "copy": "Kopēt {field}",
+    "openLink": "Atvērt saiti",
+    "sendEmail": "Sūtīt e-pastu",
+    "call": "Zvanīt",
+    "revealHint": "Atklājiet vienumu, lai redzētu tā pielāgotos laukus.",
+    "kinds": {
+      "text": "Teksts",
+      "multiline": "Daudzrindu teksts",
+      "hidden": "Paslēpts",
+      "url": "Saite",
+      "email": "E-pasts",
+      "phone": "Tālrunis",
+      "date": "Datums"
+    }
+  },
+  "templates": {
+    "startFrom": "Veidne",
+    "blank": "Bez veidnes",
+    "builtIn": "Iebūvētas",
+    "workspace": "Jūsu darbvieta",
+    "switchHint": "Pārslēdzot jūsu aizpildītie lauki tiek saglabāti."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Serveris",
+      "fields": {
+        "hostname": "Resursdatora nosaukums",
+        "port": "Ports",
+        "admin_url": "Administrēšanas URL"
+      }
+    },
+    "database": {
+      "name": "Datubāze",
+      "fields": {
+        "host": "Rīkotājs",
+        "port": "Ports",
+        "database": "Datubāze",
+        "connection_string": "Savienojuma virkne"
+      }
+    },
+    "api_key": {
+      "name": "API atslēga",
+      "fields": {
+        "key_id": "Atslēgas ID",
+        "secret": "Noslēpums",
+        "endpoint": "Galapunkts",
+        "expires": "Beidzas"
+      }
+    },
+    "ssh_key": {
+      "name": "SSH atslēga",
+      "fields": {
+        "public_key": "Publiskā atslēga",
+        "private_key": "Privātā atslēga",
+        "passphrase": "Piekļuves frāze",
+        "fingerprint": "Pirkstu nospiedums"
+      }
+    },
+    "wifi": {
+      "name": "Wi-Fi tīkls",
+      "fields": {
+        "network_name": "Tīkla nosaukums",
+        "password": "Parole",
+        "security": "Drošība"
+      }
+    },
+    "software_licence": {
+      "name": "Programmatūras licence",
+      "fields": {
+        "licence_key": "Licences atslēga",
+        "licensed_to": "Licencēts",
+        "email": "E-pasts",
+        "purchased": "Iegādāts",
+        "expires": "Beidzas"
+      }
+    },
+    "bank_account": {
+      "name": "Bankas konts",
+      "fields": {
+        "account_holder": "Konta īpašnieks",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Banka"
+      }
+    },
+    "identity_document": {
+      "name": "Identitātes dokuments",
+      "fields": {
+        "document_number": "Dokumenta numurs",
+        "full_name": "Pilnais vārds",
+        "date_of_birth": "Dzimšanas datums",
+        "issued": "Izsniegts",
+        "expires": "Beidzas",
+        "country": "Valsts"
+      }
+    },
+    "card_pin": {
+      "name": "Karte ar PIN",
+      "fields": {
+        "pin": "PIN",
+        "billing_address": "Norēķinu adrese"
+      }
+    }
+  },
+  "generator": {
+    "title": "Ģenerators",
+    "length": "Garums: {count}",
+    "uppercase": "Lielie burti",
+    "digits": "Cipari",
+    "symbols": "Simboli",
+    "regenerate": "Ģenerēt citu",
+    "copy": "Kopēt paroli",
+    "use": "Izmantot šo paroli",
+    "hint": "Līdzīgi izskatīgas rakstzīmes (l, 1, I, O, 0) ir izlaistas, lai to varētu nolasīt skaļi vai pārrakstīt no ekrāna."
+  },
+  "strength": {
+    "weak": "Vāja",
+    "fair": "Vidēja",
+    "strong": "Stipra"
+  },
+  "health": {
+    "title": "Paroļu stāvoklis",
+    "weak": "Vāja",
+    "reused": "Atkārtoti izmantotas",
+    "old": "Vecas",
+    "fixHint": "Vispirms vājākās. Atveriet pieteikšanās datus, lai nomainītu paroli.",
+    "reusedOn": {
+      "zero": "Atkārtoti izmantots {count} pieteikšanās reizēs",
+      "one": "Atkārtoti izmantots {count} pieteikšanās reizē",
+      "other": "Atkārtoti izmantots {count} pieteikšanās reizēs"
+    },
+    "attentionTitle": "Nepieciešama uzmanība",
+    "allHealthy": "Visas paroles šķiet drošas.",
+    "emptyDescription": "Pievienojiet pieteikšanās datus ar paroli, un tie tiks pārbaudīti šeit."
+  },
+  "settings": {
+    "title": "Iestatījumi",
+    "offline": "Bezsaistes kopija",
+    "offlineFooter": "Šifrēta to glabātuvju kopija, kuras varat atvērt, lai WeldPass darbotos bez savienojuma. Izmaiņām nepieciešams savienojums.",
+    "offlineReady": "Šajā tālrunī · sinhronizēts {time}",
+    "offlineSyncing": "Šajā tālrunī · notiek sinhronizēšana…",
+    "offlineLocked": "Atvērsies, kad atbloķēsiet WeldPass",
+    "offlineUnavailable": "Nepieciešams, lai šajā tālrunī būtu iestatīts Face ID, Touch ID vai pirksta nospiedums.",
+    "offlineDisabled": "Jūsu darbvieta ir izslēgusi bezsaistes kopijas.",
+    "offlineRevoked": "Šī tālruņa kopija tika noņemta. Ieslēdziet to vēlreiz, lai šeit saglabātu kopiju.",
+    "offlineOff": "Šis serveris neglabā bezsaistes kopijas.",
+    "offlineNoConnection": "Jūs esat bezsaistē · kopija no {time}",
+    "syncNow": "Sinhronizēt tagad",
+    "turnOnAgain": "Ieslēgt vēlreiz",
+    "devices": "Tālruņi ar kopiju",
+    "thisPhone": "Šis tālrunis",
+    "removeDevice": "Noņemt",
+    "removeDeviceTitle": "Vai noņemt „{name}”?",
+    "removeDeviceMessage": "Tās bezsaistes kopija tiek dzēsta nākamajā savienojuma reizē.",
+    "removed": "Noņemts",
+    "lastSync": "Sinhronizēts {time}",
+    "neverSynced": "Nekad nav sinhronizēts",
+    "autofill": "Automātiskā aizpilde",
+    "autofillOn": "WeldPass aizpilda paroles lietotnēs un tīmekļa vietnēs.",
+    "autofillOff": "Ieslēdziet WeldPass tālruņa automātiskās aizpildes iestatījumos, lai aizpildītu paroles lietotnēs un tīmekļa vietnēs.",
+    "autofillNeedsCopy": "Automātiskā aizpilde izmanto bezsaistes kopiju, tāpēc tā ir nepieciešama šajā tālrunī.",
+    "autofillTurnOn": "Ieslēgt",
+    "security": "Drošība",
+    "lock": "Bloķēt ar {method}",
+    "lockAlwaysOn": "Vienmēr ieslēgts. WeldPass vaicā vēlreiz pēc vienas minūtes fonā un pirms paroles parādīšanas vai kopēšanas.",
+    "health": "Paroļu stāvoklis",
+    "workspace": "Darbvieta",
+    "switchWorkspace": "Pārslēgt darbvietu",
+    "server": "Serveris",
+    "appearance": "Izskats",
+    "system": "Sistēma",
+    "light": "Gaišs",
+    "dark": "Tumšs",
+    "language": "Valoda",
+    "account": "Konts",
+    "signOut": "Izrakstīties",
+    "signOutTitle": "Vai izrakstīties no WeldPass?",
+    "signOutMessage": "Lai šajā tālrunī redzētu savas glabātuves, jums jāpiesakās vēlreiz.",
+    "version": "Versija {version}"
+  },
+  "errors": {
+    "generic": "Kaut kas nogāja greizi. Mēģiniet vēlreiz.",
+    "offline": "Jūs esat bezsaistē. Izveidojiet savienojumu ar internetu un mēģiniet vēlreiz.",
+    "forbidden": "Jums nav tiesību to darīt. Jautājiet glabātuves pārvaldniekam.",
+    "viewerOnly": "Šo glabātuvi varat skatīt, bet ne mainīt.",
+    "notFound": "Šis ieraksts vai glabātuve vairs nepastāv.",
+    "crypto": "WeldPass pašlaik nevar atvērt glabātuves šajā serverī. Lūdziet administratoram pārbaudīt WeldPass atslēgu.",
+    "loadFailed": "Neizdevās ielādēt jūsu glabātuves."
+  },
+  "autofill": {
+    "fillWith": "Aizpildīt ar WeldPass",
+    "unlockReason": "Atbloķējiet WeldPass, lai aizpildītu",
+    "choose": "Izvēlieties pieteikšanos",
+    "empty": "WeldPass nav pieteikšanos.",
+    "noCopy": "Atveriet WeldPass un vienreiz to atbloķējiet, tad tas varēs aizpildīt šeit."
+  }
+}

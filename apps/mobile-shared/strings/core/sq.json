@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "Anulo",
+    "tryAgain": "Provo përsëri",
+    "continue": "Vazhdo",
+    "signOut": "Dil",
+    "loading": "Po ngarkohet…",
+    "save": "Ruaj",
+    "delete": "Fshi",
+    "edit": "Ndrysho",
+    "done": "Përfundoi",
+    "close": "Mbyll",
+    "add": "Shto",
+    "search": "Kërko",
+    "today": "Sot",
+    "yesterday": "Dje",
+    "tomorrow": "Nesër",
+    "none": "Asnjë"
+  },
+  "signIn": {
+    "button": "Hyr",
+    "createAccount": "Krijo një llogari",
+    "server": "Serveri: {server}",
+    "failed": "Hyrja nuk funksionoi. Provoni përsëri.",
+    "unreachable": "Serveri i hyrjes nuk mund të arrihet. Kontrolloni lidhjen dhe provoni përsëri."
+  },
+  "server": {
+    "unreachable": "{server} nuk mund të arrihet. Kontrolloni lidhjen dhe provoni përsëri.",
+    "notWeldsuite": "{server} nuk është server WeldSuite.",
+    "noMobileSignIn": "{server} nuk i lejon ende aplikacionet mobile. Pyetni administratorin e tij.",
+    "appUnavailable": "{app} nuk është i disponueshëm në {server}."
+  },
+  "workspace": {
+    "choose": "Zgjidhni një hapësirë pune",
+    "loading": "Po ngarkohen hapësirat tuaja të punës…",
+    "noneTitle": "Ende pa hapësirë pune",
+    "noneDescription": "Llogaria juaj nuk është në asnjë hapësirë pune WeldSuite. Krijoni një në web ose kërkoni të ftoheni, pastaj kontrolloni përsëri.",
+    "checkAgain": "Kontrollo sërish"
+  },
+  "lock": {
+    "title": "{app} është i kyçur",
+    "unlock": "Zhkyç",
+    "noScreenLockTitle": "Konfiguroni një kyçje ekrani",
+    "noScreenLockDescription": "{app} i mban të dhënat tuaja pas kyçjes së ekranit të telefonit. Vendosni një kod, PIN ose motiv te Cilësimet, pastaj kthehuni.",
+    "openSettings": "Hap Cilësimet"
+  },
+  "update": {
+    "title": "Përditëso {app}",
+    "description": "Ky version i {app} nuk funksionon më me serverin tuaj. Përditësojeni për të vazhduar.",
+    "button": "Hap dyqanin"
+  },
+  "errors": {
+    "generic": "Diçka shkoi keq. Provoni përsëri.",
+    "offline": "Jeni jashtë linje. Lidhuni me internetin dhe provoni përsëri.",
+    "forbidden": "Nuk keni qasje në këtë. Pyetni një administrator të hapësirës së punës.",
+    "notFound": "Kjo nuk ekziston më.",
+    "loadFailed": "Kjo nuk mund të ngarkohej."
+  },
+  "settings": {
+    "title": "Cilësimet",
+    "account": "Llogaria",
+    "workspace": "Hapësira e punës",
+    "switchWorkspace": "Ndërro hapësirën e punës",
+    "server": "Serveri",
+    "security": "Siguria",
+    "lock": "Kyçe me {method}",
+    "lockDescription": "{app} kërkon {method} kur e hapni dhe përsëri pas një minute në sfond.",
+    "passcode": "Kodi i kyçjes",
+    "appearance": "Pamja",
+    "system": "Sistemi",
+    "light": "E çelët",
+    "dark": "E errët",
+    "language": "Gjuha",
+    "notifications": "Njoftimet",
+    "notificationsOn": "Aktiv",
+    "notificationsOff": "Njoftimet janë të fikura për {app}. Aktivizojini te cilësimet e telefonit.",
+    "openSettings": "Hap cilësimet",
+    "signOut": "Dil",
+    "signOutTitle": "Të dilni nga {app}?",
+    "signOutMessage": "Do t'ju duhet të hyni përsëri për të përdorur {app} në këtë telefon.",
+    "version": "Versioni {version}",
+    "deleteAccount": "Fshi llogarinë",
+    "deleteAccountTitle": "Të fshihet llogaria juaj?",
+    "deleteAccountMessage": "Llogaria, profili dhe qasja juaj në çdo hapësirë pune hiqen përgjithmonë. Këtë e përfundoni në faqen e llogarisë suaj.",
+    "deleteAccountContinue": "Shko te llogaria ime",
+    "deleteAccountUnavailable": "Serveri juaj nuk e ofron këtë në aplikacion. Kërkojini administratorit të tij ta fshijë llogarinë tuaj."
+  }
+}

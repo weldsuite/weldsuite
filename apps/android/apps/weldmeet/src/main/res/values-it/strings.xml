@@ -37,7 +37,7 @@
     <string name="weldmeet_meeting_code_copied">Codice copiato</string>
     <string name="weldmeet_meeting_copy_code">Copia codice</string>
     <string name="weldmeet_meeting_copy_link">Copia link</string>
-    <string name="weldmeet_meeting_duration_hours">%1$s h %2$s min</string>
+    <string name="weldmeet_meeting_duration_hours">%1$s h %2$s min.</string>
     <string name="weldmeet_meeting_duration_minutes">%1$s min</string>
     <string name="weldmeet_meeting_invalid_email">Inserisci un indirizzo email valido</string>
     <string name="weldmeet_meeting_invite">Invita persone</string>

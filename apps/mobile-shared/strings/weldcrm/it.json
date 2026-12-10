@@ -371,14 +371,14 @@
     "kindCompany": "Aziende",
     "kindPerson": "Persone",
     "memberCountCompany": {
-      "one": "1 company",
-      "other": "{count} companies",
-      "many": "{count} companies"
+      "one": "{count} azienda",
+      "other": "{count} aziende",
+      "many": "{count} aziende"
     },
     "memberCountPerson": {
-      "one": "1 person",
-      "other": "{count} people",
-      "many": "{count} people"
+      "one": "{count} persona",
+      "other": "{count} persone",
+      "many": "{count} persone"
     },
     "add": "Nuova lista",
     "createTitle": "Nuova lista",
@@ -431,14 +431,14 @@
       "archived": "Archiviato"
     },
     "stepCount": {
-      "one": "1 step",
-      "other": "{count} steps",
-      "many": "{count} steps"
+      "one": "{count} passaggio",
+      "other": "{count} passaggi",
+      "many": "{count} passaggi"
     },
     "enrolledCount": {
-      "one": "1 person enrolled",
-      "other": "{count} people enrolled",
-      "many": "{count} people enrolled"
+      "one": "{count} persona iscritta",
+      "other": "{count} persone iscritte",
+      "many": "{count} persone iscritte"
     },
     "lastRun": "Ultima esecuzione {date}",
     "neverRun": "Non ancora inviato",
@@ -618,9 +618,9 @@
     "outbound": "In uscita",
     "noMeetings": "Ancora nessuna riunione",
     "attendees": {
-      "one": "1 attendee",
-      "other": "{count} attendees",
-      "many": "{count} attendees"
+      "one": "{count} partecipante",
+      "other": "{count} partecipanti",
+      "many": "{count} partecipanti"
     },
     "meetingStatus": {
       "scheduled": "Pianificata",

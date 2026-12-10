@@ -1,0 +1,198 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "Agenti AI pre váš pracovný priestor"
+  },
+  "tabs": {
+    "home": "Domov",
+    "agents": "Agenti",
+    "newChat": "Nový chat",
+    "activity": "Aktivita",
+    "more": "Viac"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Premýšľa sa…",
+    "send": "Odoslať",
+    "pause": "Pozastaviť",
+    "activate": "Aktivovať",
+    "runNow": "Spustiť teraz",
+    "running": "Spúšťa sa…",
+    "back": "Späť"
+  },
+  "status": {
+    "draft": "Koncept",
+    "setup": "Nastavuje sa…",
+    "active": "Aktívny",
+    "paused": "Pozastavené",
+    "queued": "Vo fronte",
+    "running": "Beží",
+    "completed": "Dokončené",
+    "failed": "Zlyhalo",
+    "cancelled": "Zrušené",
+    "deferred": "Odložené",
+    "success": "Úspech"
+  },
+  "relativeTime": {
+    "never": "Nikdy",
+    "justNow": "Práve teraz",
+    "minutesAgo": "pred {count} min",
+    "hoursAgo": "pred {count} hod.",
+    "daysAgo": "pred {count} d"
+  },
+  "home": {
+    "title": "Domov",
+    "credits": "Dal",
+    "creditsSub": {
+      "one": "Zostáva {count}",
+      "few": "Zostávajú {count}",
+      "other": "Zostáva {count}",
+      "many": "Zostáva {count}"
+    },
+    "creditsLow": "Dochádzajú",
+    "creditsEmpty": "Prázdne",
+    "newChat": "Nový chat",
+    "newChatSub": "Konverzujte s jedným zo svojich agentov pracovného priestoru",
+    "newAgent": "Nový agent",
+    "recentChats": "Nedávne konverzácie",
+    "recentRuns": "Nedávne spustenia",
+    "emptyChats": "Zatiaľ žiadne konverzácie",
+    "emptyChatsSub": "Začnite konverzáciu s jedným zo svojich agentov pracovného priestoru.",
+    "emptyRuns": "Zatiaľ žiadne behy agentov",
+    "emptyRunsSub": "Aktivujte agenta a spustite ho alebo počkajte, kým ho spustí udalosť."
+  },
+  "agents": {
+    "title": "Agenti",
+    "searchPlaceholder": "Hľadať agentov",
+    "createButton": "Nový agent",
+    "emptyTitle": "Zatiaľ žiadni agenti",
+    "emptySub": "Vytvorte agenta pracovného priestoru s pokynmi a oprávneniami.",
+    "noResultsTitle": "Žiadni zodpovedajúci agenti",
+    "untitled": "Agent bez názvu",
+    "readyPreview": "Pripravený na chat",
+    "lastRun": "Posledný beh {time}",
+    "runs": {
+      "one": "{count} beh",
+      "few": "{count} behy",
+      "other": "{count} behov",
+      "many": "{count} behov"
+    }
+  },
+  "agentDetail": {
+    "title": "Agent",
+    "name": "Názov",
+    "namePlaceholder": "Pomocník pre potenciálnych zákazníkov",
+    "description": "Popis",
+    "descriptionPlaceholder": "Čo tento agent robí",
+    "instructions": "Pokyny",
+    "instructionsPlaceholder": "Keď sa vytvorí nový kontakt, vypíš nedávne osoby…",
+    "permissions": "Oprávnenia",
+    "permissionsHint": "Nástroje sa odomknú po udelení zodpovedajúceho oprávnenia.",
+    "tools": "Odomknuté nástroje",
+    "noTools": "Zatiaľ nie sú odomknuté žiadne nástroje. Udeľte oprávnenia vyššie.",
+    "runs": "Nedávne spustenia",
+    "noRuns": "Zatiaľ žiadne behy",
+    "save": "Uložiť",
+    "saved": "Uložené",
+    "readOnly": "Agenta môže zmeniť iba jeho vlastník alebo správca pracovného priestoru.",
+    "delete": "Odstrániť agenta",
+    "deleteConfirm": "Odstrániť tohto agenta? História behov sa zachová.",
+    "runNow": "Spustiť teraz",
+    "runPromptPlaceholder": "Voliteľná správa pre tento beh",
+    "runFailed": "Beh zlyhal",
+    "runSucceeded": "Beh sa dokončil",
+    "eventSubscriptions": "Odbery udalostí",
+    "chat": "Konverzovať s týmto agentom"
+  },
+  "agentNew": {
+    "title": "Nový agent",
+    "create": "Vytvoriť"
+  },
+  "chat": {
+    "title": "Chat",
+    "newTitle": "Nový chat",
+    "pickAgent": "Kto má odpovedať?",
+    "yourAgents": "Vaši agenti",
+    "needsCredits": "Konverzácie vyžadujú kredity a váš pracovný priestor ich už nemá. Dobite kredity a začnite konverzáciu.",
+    "composerNoCredits": "Došli kredity",
+    "composerPlaceholder": "Opýtajte sa na čokoľvek…",
+    "empty": "Začnite odoslaním správy",
+    "creditsEmpty": "Vášmu pracovnému priestoru došli kredity AI. Dobite ich na webe a pokračujte v konverzácii.",
+    "aiUnavailable": "AI momentálne nie je na tomto serveri dostupná.",
+    "topUp": "Zobraziť kredity"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Graf",
+      "stats": "Čísla",
+      "table": "Tabuľka",
+      "records": "Záznamy"
+    },
+    "expand": "Rozbaliť",
+    "share": "Zdieľať údaje",
+    "other": "Iné",
+    "showAllRows": {
+      "one": "Zobraziť {count} riadok",
+      "few": "Zobraziť všetky {count} riadky",
+      "other": "Zobraziť všetkých {count} riadkov",
+      "many": "Zobraziť všetkých {count} riadkov"
+    },
+    "askPrompt": "Povedz mi viac o „{label}“ v „{title}“.",
+    "askPromptValue": "Povedz mi viac o „{label}“ ({value}) v „{title}“.",
+    "csv": {
+      "label": "Štítok",
+      "value": "Hodnota",
+      "change": "Zmena (%)",
+      "type": "Typ",
+      "status": "Stav",
+      "details": "Podrobnosti",
+      "id": "ID"
+    }
+  },
+  "activity": {
+    "title": "Aktivita",
+    "emptyTitle": "Zatiaľ nič",
+    "emptySub": "Tu sa zobrazia behy a odpovede agentov.",
+    "triggerManual": "Manuálne",
+    "triggerEvent": "Udalosť",
+    "triggerChat": "Chat",
+    "triggerRoutine": "Rutina"
+  },
+  "more": {
+    "title": "Viac",
+    "workspace": "Pracovný priestor",
+    "credits": "Dal",
+    "creditsSub": "Zostatok a využitie",
+    "settings": "Nastavenia",
+    "settingsSub": "Vzhľad, upozornenia, odhlásenie"
+  },
+  "credits": {
+    "title": "Dal",
+    "balance": "Zostatok",
+    "remaining": {
+      "one": "Zostáva {count}",
+      "few": "Zostávajú {count}",
+      "other": "Zostáva {count}",
+      "many": "Zostáva {count}"
+    },
+    "allocation": "Mesačný limit",
+    "used": "Využité {percent} % v tomto období",
+    "exhausted": "Tomuto pracovnému priestoru došli kredity AI.",
+    "low": "Kredity dochádzajú.",
+    "topUpWeb": "Dobiť na webe",
+    "topUpHint": "Kredity kúpite na webe – nákup v aplikácii zatiaľ nie je dostupný.",
+    "resets": "Obnoví sa o",
+    "daysRemaining": {
+      "one": "{count} deň",
+      "few": "{count} dni",
+      "other": "{count} dní",
+      "many": "{count} dní"
+    }
+  },
+  "settings": {
+    "title": "Nastavenia"
+  },
+  "notifications": {
+    "channel": "Behy a odpovede agentov"
+  }
+}

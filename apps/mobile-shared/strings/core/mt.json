@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "Ikkanċella",
+    "tryAgain": "Erġa' pprova",
+    "continue": "Kompli",
+    "signOut": "Oħroġ",
+    "loading": "Qed jitgħabba…",
+    "save": "Issejvja",
+    "delete": "Ħassar",
+    "edit": "Editja",
+    "done": "Magħmul",
+    "close": "Għalaq",
+    "add": "Żid",
+    "search": "Fittex",
+    "today": "Illum",
+    "yesterday": "Ilbieraħ",
+    "tomorrow": "Għada",
+    "none": "Xejn"
+  },
+  "signIn": {
+    "button": "Idħol",
+    "createAccount": "Oħloq kont",
+    "server": "Server: {server}",
+    "failed": "Id-dħul ma ħadimx. Erġa' pprova.",
+    "unreachable": "Is-server tad-dħul ma jistax jintlaħaq. Iċċekkja l-konnessjoni tiegħek u erġa' pprova."
+  },
+  "server": {
+    "unreachable": "{server} ma jistax jintlaħaq. Iċċekkja l-konnessjoni tiegħek u erġa' pprova.",
+    "notWeldsuite": "{server} mhuwiex server WeldSuite.",
+    "noMobileSignIn": "{server} għadu ma jippermettix l-apps tal-mowbajl. Staqsi lill-amministratur tiegħu.",
+    "appUnavailable": "{app} mhuwiex disponibbli fuq {server}."
+  },
+  "workspace": {
+    "choose": "Agħżel spazju tax-xogħol",
+    "loading": "Qed jitgħabbew l-ispazji tax-xogħol tiegħek…",
+    "noneTitle": "Għad m'hemm l-ebda spazju tax-xogħol",
+    "noneDescription": "Il-kont tiegħek mhuwiex fi spazju tax-xogħol ta' WeldSuite. Oħloq wieħed fuq il-web, jew itlob stedina, imbagħad iċċekkja mill-ġdid.",
+    "checkAgain": "Iċċekkja mill-ġdid"
+  },
+  "lock": {
+    "title": "{app} huwa msakkar",
+    "unlock": "Neħħi s-sakra",
+    "noScreenLockTitle": "Issettja s-sekkir tal-iskrin",
+    "noScreenLockDescription": "{app} iżomm id-dejta tiegħek wara s-sekkir tal-iskrin tat-telefon tiegħek. Issettja passcode, PIN jew mudell fis-Settings, imbagħad erġa' lura.",
+    "openSettings": "Iftaħ is-Settings"
+  },
+  "update": {
+    "title": "Aġġorna {app}",
+    "description": "Din il-verżjoni ta' {app} m'għadhiex taħdem mas-server tiegħek. Aġġornaha biex tkompli.",
+    "button": "Iftaħ l-istore"
+  },
+  "errors": {
+    "generic": "Xi ħaġa marret ħażin. Erġa' pprova.",
+    "offline": "Int offline. Qabbad mal-internet u erġa' pprova.",
+    "forbidden": "M'għandekx aċċess għal dan. Staqsi lil amministratur tal-ispazju tax-xogħol.",
+    "notFound": "Dan m'għadux jeżisti.",
+    "loadFailed": "Dan ma setax jitgħabba."
+  },
+  "settings": {
+    "title": "Settings",
+    "account": "Kont",
+    "workspace": "Spazju tax-xogħol",
+    "switchWorkspace": "Biddel l-ispazju tax-xogħol",
+    "server": "Server",
+    "security": "Sigurtà",
+    "lock": "Sakkar b'{method}",
+    "lockDescription": "{app} jitlob {method} meta tiftaħha, u mill-ġdid wara minuta fl-isfond.",
+    "passcode": "Passcode",
+    "appearance": "Dehra",
+    "system": "Sistema",
+    "light": "Ċar",
+    "dark": "Skur",
+    "language": "Lingwa",
+    "notifications": "Notifiki",
+    "notificationsOn": "Mixgħul",
+    "notificationsOff": "In-notifiki huma mitfija għal {app}. Ixgħelhom fis-settings tat-telefon tiegħek.",
+    "openSettings": "Iftaħ is-settings",
+    "signOut": "Oħroġ",
+    "signOutTitle": "Toħroġ minn {app}?",
+    "signOutMessage": "Ikollok tidħol mill-ġdid biex tuża {app} fuq dan it-telefon.",
+    "version": "Verżjoni {version}",
+    "deleteAccount": "Ħassar il-kont",
+    "deleteAccountTitle": "Tħassar il-kont tiegħek?",
+    "deleteAccountMessage": "Il-kont, il-profil u l-aċċess tiegħek għall-ispazji tax-xogħol kollha jitneħħew għal dejjem. Tlesti dan fuq il-paġna tal-kont tiegħek.",
+    "deleteAccountContinue": "Mur fil-kont tiegħi",
+    "deleteAccountUnavailable": "Is-server tiegħek ma joffrix dan fl-app. Staqsi lill-amministratur tiegħu biex iħassar il-kont tiegħek."
+  }
+}

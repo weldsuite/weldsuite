@@ -29,13 +29,15 @@ WeldSuite uses an **auto-inferred translation system** that provides:
 ### Supported Languages
 
 Forty languages, in two tiers (`localeConfig` in `locales/index.ts` lists them all;
-the pickers show English first, then the rest by English name). All forty are registered
-and load, but a language whose translation memory is not complete is `experimental: true`:
-it is left out of the pickers, of browser and header language detection, and of the server
-and native exports, so nobody lands in a half-English UI. Set it to `false` when
-`pnpm i18n:translate status` shows the language complete, then run `pnpm rust:i18n`,
-`pnpm i18n:translate mobile` and `pnpm mobile:generate`. Offered today: `en`, `nl`, `es`,
-`fr` and the memories `cs`, `da`, `de`, `it`, `ru`, `sv`, `tr`, `uk`.
+the pickers show English first, then the rest by English name). All forty are offered.
+A language whose translation memory is not complete (a new one, say) is marked
+`experimental: true`: it still loads, but it is left out of the pickers, of browser and
+header language detection, and of the server and native exports, so nobody lands in a
+half-English UI. Set it to `false` when `pnpm i18n:translate status` shows the language
+complete, then run `pnpm rust:i18n`, `pnpm i18n:translate mobile` and `pnpm mobile:generate`.
+"Complete" leaves room for a few dozen texts that are names, codes or lists of values
+(`Google Drive`, `todo, in_progress, done`): they read the same in English, so a memory
+does not need them.
 
 - **Hand-kept modules**: `en` (reference), `nl`, `es` and `fr`, one TypeScript module
   per namespace in `locales/<locale>/`. Every new string needs all four. That includes
@@ -60,10 +62,13 @@ translated again, never as a stale or shifted translation. `translation-memory.t
 one module the runtime and the tooling share.
 
 You do not add keys for these languages. New or changed English strings are translated in
-batches with `pnpm i18n:translate` (`status`, `prepare`, `ingest`, `mobile`; the header of
-`scripts/i18n-translate.mts` explains each step): `prepare` writes chunk files of what a
-language lacks, whoever translates (an LLM agent, a vendor, a person) answers them, and
-`ingest` keeps what passes the checks (placeholders, brand names, markdown, script,
+batches with `pnpm i18n:translate` (`status`, `prepare`, `check`, `ingest`, `mobile`; the
+header of `scripts/i18n-translate.mts` explains each step): `prepare` writes chunk files of
+what a language lacks, with the translator brief (`scripts/translate-brief.md`) and the
+language's glossary (`glossaries/<locale>.tsv`, the product terms in the words the memory
+already uses). Whoever translates (an LLM agent, a vendor, a person) answers the chunks and
+runs `check` on each answer file, which applies `ingest`'s rules so mistakes are fixed
+first; `ingest` keeps what passes the checks (placeholders, brand names, markdown, script,
 length) and lists the rest. The same memories feed the server (`pnpm rust:i18n`: the
 `server-*.ts` text and the API error messages) and the native apps
 (`pnpm i18n:translate mobile`, then `pnpm mobile:generate`). Number, date, month and

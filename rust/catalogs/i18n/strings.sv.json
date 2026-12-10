@@ -166,6 +166,7 @@
   "bound.checks.mergeFilterArgs": "Filterargument som inte stöds i {tag}: endast text, tal och true/false är tillåtna",
   "bound.checks.mergeInvalidTag": "Ogiltig sammanslagningstagg {tag}: {kind}",
   "bound.checks.mergeNoContent": "Det finns inget innehåll att kontrollera",
+  "bound.checks.mergeNotClosed": "En flätkod är inte stängd: varje '{{' needs a matching '}}'",
   "bound.checks.mergeOnlyTags": "Endast {{ merge tags }} stöds; ta bort '{%' eller '{#' i texten",
   "bound.checks.mergePreheader": "Förhandstext: {problem}",
   "bound.checks.mergeRender": "Meddelandet kunde inte personanpassas: {detail}",

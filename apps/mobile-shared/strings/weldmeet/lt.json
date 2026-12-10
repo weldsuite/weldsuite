@@ -1,0 +1,216 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Vaizdo susitikimai bet kur"
+  },
+  "tabs": {
+    "upcoming": "Artėjančios",
+    "history": "Istorija",
+    "people": "Asmenys",
+    "settings": "Nustatymai"
+  },
+  "upcoming": {
+    "title": "Artėjančios",
+    "liveNow": "Tiesiogiai dabar",
+    "today": "Šiandien",
+    "tomorrow": "Rytoj",
+    "later": "Vėliau",
+    "noDate": "Neįtraukta į tvarkaraštį",
+    "empty": "Nėra būsimų susitikimų",
+    "emptyDescription": "Pradėkite susitikimą dabar arba suplanuokite vėlesniam laikui.",
+    "newMeeting": "Naujas susitikimas",
+    "joinWithCode": "Prisijungti su kodu"
+  },
+  "history": {
+    "title": "Istorija",
+    "searchPlaceholder": "Ieškoti susitikimų",
+    "searchClear": "Išvalyti paiešką",
+    "empty": "Nėra praėjusių susitikimų",
+    "emptyDescription": "Čia rodomi pasibaigę susitikimai.",
+    "noResults": "Nėra paiešką atitinkančių susitikimų",
+    "participants": {
+      "one": "{count} asmuo",
+      "few": "{count} asmenys",
+      "other": "{count} asmenų",
+      "many": "{count} asmenų"
+    }
+  },
+  "people": {
+    "title": "Asmenys",
+    "searchPlaceholder": "Ieškoti asmenų",
+    "empty": "Kontaktų dar nėra",
+    "emptyDescription": "Čia rodomi jūsų darbo erdvės kontaktai.",
+    "noResults": "Nėra paiešką atitinkančių žmonių",
+    "meetings": "Susitikimai",
+    "noMeetings": "Su šiuo asmeniu susitikimų dar nebuvo",
+    "email": "El. paštas",
+    "phone": "Telefonas",
+    "meetNow": "Susitikti dabar",
+    "meetNowHint": "Pradeda susitikimą ir el. paštu išsiunčia jiems saitą.",
+    "meetingWith": "Susitikimas su {name}"
+  },
+  "list": {
+    "loadMoreError": "Nepavyko įkelti daugiau.",
+    "untitled": "Susitikimas be pavadinimo"
+  },
+  "status": {
+    "scheduled": "Suplanuota",
+    "inProgress": "Veikia",
+    "completed": "Įvykdyta",
+    "cancelled": "Atšaukta",
+    "failed": "Nepavyko"
+  },
+  "meeting": {
+    "title": "Susitikimas",
+    "join": "Prisijungti prie susitikimo",
+    "start": "Pradėti susitikimą",
+    "notScheduled": "Neįtraukta į tvarkaraštį",
+    "organizer": "Organizatorius",
+    "you": "Jūs",
+    "joinCode": "Prisijungimo kodas",
+    "copyCode": "Kopijuoti kodą",
+    "codeCopied": "Kodas nukopijuotas",
+    "copyLink": "Kopijuoti nuorodą",
+    "linkCopied": "Nuoroda nukopijuota",
+    "share": "Bendrinti kvietimą",
+    "shareText": "Prisijunkite prie mano WeldMeet susitikimo „{title}“: {link}",
+    "attendees": "Asmenys",
+    "noAttendees": "Kol kas tik jūs",
+    "invite": "Pakviesti žmones",
+    "inviteHint": "Jie gauna el. laišką su saitu.",
+    "inviteEmail": "El. pašto adresas",
+    "inviteSend": "Siųsti kvietimą",
+    "invited": "Kvietimas išsiųstas",
+    "invalidEmail": "Įveskite galiojantį el. pašto adresą",
+    "rename": "Pervadinti",
+    "renameTitle": "Pervadinti susitikimą",
+    "renamed": "Susitikimas pervadintas",
+    "nameLabel": "Pavadinimas",
+    "waitingRoom": "Laukiamasis",
+    "waitingRoomHint": "Svečiai, prisijungę per saitą, laukia, kol juos įleisite.",
+    "cancel": "Atšaukti susitikimą",
+    "cancelTitle": "Atšaukti šį susitikimą?",
+    "cancelMessage": "Visi pakviestieji mato jį kaip atšauktą. To atšaukti negalima.",
+    "cancelKeep": "Palikti",
+    "cancelled": "Susitikimas atšauktas",
+    "chatHistory": "Pokalbis",
+    "noChat": "Pokalbyje niekas nerašė.",
+    "loadError": "Nepavyko įkelti šio susitikimo",
+    "actionFailed": "Nepavyko. Bandykite dar kartą.",
+    "durationMinutes": "{minutes} min.",
+    "durationHours": "{hours} val. {minutes} min."
+  },
+  "recording": {
+    "title": "Įrašas",
+    "recording": "Įrašoma",
+    "processing": "Apdorojamas įrašas…",
+    "failed": "Įrašas nepavyko",
+    "play": "Žiūrėti įrašą",
+    "listen": "Klausytis"
+  },
+  "transcript": {
+    "title": "Transkripcija",
+    "summary": "Santrauka",
+    "processing": "Transkripcija kuriama…",
+    "failed": "Transkripcijos nepavyko sukurti",
+    "empty": "Nieko nebuvo pasakyta.",
+    "show": "Rodyti transkripciją",
+    "speaker": "Kalbėtojas"
+  },
+  "newMeeting": {
+    "title": "Naujas susitikimas",
+    "startNow": "Pradėti susitikimą dabar",
+    "startNowHint": "Gaukite kodą, kuriuo galite dalytis, ir iškart prisijunkite.",
+    "schedule": "Suplanuoti vėlesniam laikui",
+    "nameLabel": "Pavadinimas",
+    "description": "Aprašas",
+    "date": "Data",
+    "start": "Prasideda",
+    "duration": "Trukmė",
+    "minutes": "{minutes} min.",
+    "audioOnly": "Tik garsas",
+    "waitingRoom": "Laukiamasis",
+    "create": "Grafikas",
+    "nameRequired": "Pavadinkite susitikimą",
+    "created": "Susitikimas suplanuotas",
+    "failed": "Nepavyko sukurti susitikimo",
+    "joinTitle": "Prisijungti prie susitikimo",
+    "joinHint": "Įveskite kodą, pvz., wm-abc-def-ghi, arba įklijuokite susitikimo saitą.",
+    "joinPlaceholder": "Kodas arba saitas",
+    "join": "Prisijungti"
+  },
+  "join": {
+    "title": "Prisijungti prie susitikimo",
+    "looking": "Ieškoma susitikimo…",
+    "invalid": "Tai nėra susitikimo kodas ar saitas",
+    "notFound": "Susitikimo tokiu kodu nėra",
+    "otherWorkspace": "Šis saitas skirtas kitai darbo erdvei. Pirmiausia perjunkite į ją nustatymuose."
+  },
+  "room": {
+    "connecting": "Jungiamasi…",
+    "reconnecting": "Jungiamasi iš naujo…",
+    "waitingForHost": "Laukiama šeimininko",
+    "waitingForHostHint": "Susitikimas prasideda, kai prisijungia organizatorius.",
+    "locked": "Šis susitikimas užrakintas",
+    "unjoinable": "Prie šio serverio susitikimų iš programos prisijungti negalima.",
+    "failed": "Nepavyko prisijungti prie susitikimo",
+    "ended": "Susitikimas baigėsi",
+    "leave": "Išeiti",
+    "leaveMeeting": "Išeiti iš susitikimo",
+    "backToMeeting": "Grįžti į susitikimą",
+    "minimize": "Grįžti į programą (susitikimas tęsiasi)",
+    "endForAll": "Baigti susitikimą visiems",
+    "endTitle": "Išeiti iš susitikimo?",
+    "endMessage": "Palikite jį veikti kitiems arba užbaikite visiems.",
+    "mute": "Nutildyti",
+    "unmute": "Įjungti garsą",
+    "cameraOff": "Išjungti kamerą",
+    "cameraOn": "Įjungti kamerą",
+    "flipCamera": "Perjungti kamerą",
+    "audioRoute": "Garso išvestis",
+    "speaker": "Kalbėtojas",
+    "earpiece": "Telefonas",
+    "headset": "Ausinės",
+    "bluetooth": "Bluetooth",
+    "people": "Asmenys",
+    "chat": "Pokalbis",
+    "you": "Jūs",
+    "host": "Šeimininkas",
+    "muted": "Pritemdyta",
+    "sharing": "{name} bendrina savo ekraną",
+    "alone": "Esate vienintelis čia",
+    "aloneHint": "Pasidalykite kodu {code}, kad pakviestumėte kitus.",
+    "micDenied": "WeldMeet negali naudoti mikrofono. Įjunkite jį nustatymuose, kad jus girdėtų.",
+    "cameraDenied": "WeldMeet negali naudoti kameros. Įjunkite ją nustatymuose.",
+    "waiting": {
+      "one": "Laukiančių prisijungimo: {count}",
+      "few": "Laukiančių prisijungimo: {count}",
+      "other": "Laukiančių prisijungimo: {count}",
+      "many": "Laukiančių prisijungimo: {count}"
+    }
+  },
+  "chat": {
+    "title": "Pokalbis",
+    "empty": "Žinučių dar nėra",
+    "placeholder": "Rašyti visiems",
+    "send": "Siųsti",
+    "failed": "Nepavyko išsiųsti žinutės"
+  },
+  "waitlist": {
+    "title": "Laukiamasis",
+    "admit": "Įleisti",
+    "deny": "Atmesti",
+    "empty": "Niekas nelaukia"
+  },
+  "settings": {
+    "title": "Nustatymai"
+  },
+  "notifications": {
+    "channel": "Susitikimai"
+  },
+  "service": {
+    "channel": "Vyksta susitikimas",
+    "title": "Susitikime",
+    "text": "Palieskite, kad grįžtumėte į: {title}"
+  }
+}

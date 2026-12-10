@@ -1,0 +1,193 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "AI aģenti jūsu darbvietai"
+  },
+  "tabs": {
+    "home": "Sākums",
+    "agents": "Aģenti",
+    "newChat": "Jauna tērzēšana",
+    "activity": "Aktivitāte",
+    "more": "Vairāk"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Domāju…",
+    "send": "Sūtīt",
+    "pause": "Pauzēt",
+    "activate": "Aktivizēt",
+    "runNow": "Palaist tagad",
+    "running": "Darbojas…",
+    "back": "Atpakaļ"
+  },
+  "status": {
+    "draft": "Melnraksts",
+    "setup": "Notiek iestatīšana…",
+    "active": "Aktīvs",
+    "paused": "Apturēts",
+    "queued": "Rindā",
+    "running": "Darbojas",
+    "completed": "Pabeigts",
+    "failed": "Neizdevās",
+    "cancelled": "Atcelts",
+    "deferred": "Atlikts",
+    "success": "Izdevās"
+  },
+  "relativeTime": {
+    "never": "Nekad",
+    "justNow": "Tikko",
+    "minutesAgo": "Pirms {count} min",
+    "hoursAgo": "Pirms {count} h",
+    "daysAgo": "Pirms {count} d"
+  },
+  "home": {
+    "title": "Sākums",
+    "credits": "Kredīti",
+    "creditsSub": {
+      "zero": "{count} atlicis",
+      "one": "{count} atlicis",
+      "other": "{count} atlikuši"
+    },
+    "creditsLow": "Atlicis maz",
+    "creditsEmpty": "Tukšs",
+    "newChat": "Jauna tērzēšana",
+    "newChatSub": "Tērzējiet ar kādu no savas darbvietas aģentiem",
+    "newAgent": "Jauns aģents",
+    "recentChats": "Nesenās tērzēšanas",
+    "recentRuns": "Nesenās izpildes",
+    "emptyChats": "Sarunu vēl nav",
+    "emptyChatsSub": "Sāciet tērzēšanu ar kādu no savas darbvietas aģentiem.",
+    "emptyRuns": "Aģentu izpilžu vēl nav",
+    "emptyRunsSub": "Aktivizējiet aģentu un palaidiet to vai gaidiet notikumu, kas to iedarbinās."
+  },
+  "agents": {
+    "title": "Aģenti",
+    "searchPlaceholder": "Meklēt aģentus",
+    "createButton": "Jauns aģents",
+    "emptyTitle": "Aģentu vēl nav",
+    "emptySub": "Izveidojiet darbvietas aģentu ar norādījumiem un atļaujām.",
+    "noResultsTitle": "Nav atbilstošu aģentu",
+    "untitled": "Aģents bez nosaukuma",
+    "readyPreview": "Gatavs tērzēšanai",
+    "lastRun": "Pēdējā izpilde: {time}",
+    "runs": {
+      "zero": "{count} izpilžu",
+      "one": "{count} izpilde",
+      "other": "{count} izpildes"
+    }
+  },
+  "agentDetail": {
+    "title": "Aģents",
+    "name": "Nosaukums",
+    "namePlaceholder": "Potenciālo klientu palīgs",
+    "description": "Apraksts",
+    "descriptionPlaceholder": "Ko šis aģents dara",
+    "instructions": "Instrukcijas",
+    "instructionsPlaceholder": "Kad tiek izveidota jauna kontaktpersona, uzskaitīt nesenās personas…",
+    "permissions": "Atļaujas",
+    "permissionsHint": "Rīki tiek atbloķēti, kad ir piešķirta atbilstošā atļauja.",
+    "tools": "Atbloķētie rīki",
+    "noTools": "Vēl nav atbloķētu rīku. Piešķiriet atļaujas augstāk.",
+    "runs": "Nesenās izpildes",
+    "noRuns": "Izpilžu vēl nav",
+    "save": "Saglabāt",
+    "saved": "Saglabāts",
+    "readOnly": "Mainīt to var tikai aģenta īpašnieks vai darbvietas administrators.",
+    "delete": "Dzēst aģentu",
+    "deleteConfirm": "Vai dzēst šo aģentu? Esošā izpilžu vēsture tiek saglabāta.",
+    "runNow": "Palaist tagad",
+    "runPromptPlaceholder": "Neobligāts ziņojums šai izpildei",
+    "runFailed": "Izpilde neizdevās",
+    "runSucceeded": "Izpilde pabeigta",
+    "eventSubscriptions": "Notikumu abonementi",
+    "chat": "Tērzēt ar šo aģentu"
+  },
+  "agentNew": {
+    "title": "Jauns aģents",
+    "create": "Izveidot"
+  },
+  "chat": {
+    "title": "Tērzēšana",
+    "newTitle": "Jauna tērzēšana",
+    "pickAgent": "Kam jāatbild?",
+    "yourAgents": "Jūsu aģenti",
+    "needsCredits": "Tērzēšanai nepieciešami kredīti, un jūsu darbvietai to vairs nav. Papildiniet kredītus, lai sāktu tērzēšanu.",
+    "composerNoCredits": "Kredītu nav",
+    "composerPlaceholder": "Jautājiet jebko…",
+    "empty": "Nosūtiet ziņojumu, lai sāktu",
+    "creditsEmpty": "Jūsu darbvietai ir beigušies AI kredīti. Papildiniet tos tīmeklī, lai turpinātu tērzēt.",
+    "aiUnavailable": "AI šajā serverī šobrīd nav pieejams.",
+    "topUp": "Skatīt kredītus"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Diagramma",
+      "stats": "Rādītāji",
+      "table": "Tabula",
+      "records": "Ieraksti"
+    },
+    "expand": "Izvērst",
+    "share": "Kopīgot datus",
+    "other": "Cits",
+    "showAllRows": {
+      "zero": "Rādīt visas {count} rindas",
+      "one": "Rādīt {count} rindu",
+      "other": "Rādīt visas {count} rindas"
+    },
+    "askPrompt": "Pastāsti vairāk par „{label}” sadaļā „{title}”.",
+    "askPromptValue": "Pastāsti vairāk par „{label}” ({value}) sadaļā „{title}”.",
+    "csv": {
+      "label": "Etiķete",
+      "value": "Vērtība",
+      "change": "Izmaiņas (%)",
+      "type": "Veids",
+      "status": "Statuss",
+      "details": "Informācija",
+      "id": "Id"
+    }
+  },
+  "activity": {
+    "title": "Aktivitāte",
+    "emptyTitle": "Pagaidām nekā",
+    "emptySub": "Šeit tiks rādītas aģentu izpildes un atbildes.",
+    "triggerManual": "Manuāls",
+    "triggerEvent": "Notikums",
+    "triggerChat": "Tērzēšana",
+    "triggerRoutine": "Rutīna"
+  },
+  "more": {
+    "title": "Vairāk",
+    "workspace": "Darbvieta",
+    "credits": "Kredīti",
+    "creditsSub": "Atlikums un izmantošana",
+    "settings": "Iestatījumi",
+    "settingsSub": "Izskats, paziņojumi, izrakstīšanās"
+  },
+  "credits": {
+    "title": "Kredīti",
+    "balance": "Atlikums",
+    "remaining": {
+      "zero": "{count} atlicis",
+      "one": "{count} atlicis",
+      "other": "{count} atlikuši"
+    },
+    "allocation": "Mēneša piešķīrums",
+    "used": "Šajā periodā izmantoti {percent}%",
+    "exhausted": "Šai darbvietai ir beigušies AI kredīti.",
+    "low": "Kredītu atlicis maz.",
+    "topUpWeb": "Papildināt tīmeklī",
+    "topUpHint": "Pērciet kredītus tīmeklī — pirkums lietotnē vēl nav pieejams.",
+    "resets": "Atjaunosies pēc",
+    "daysRemaining": {
+      "zero": "{count} dienas",
+      "one": "{count} diena",
+      "other": "{count} dienas"
+    }
+  },
+  "settings": {
+    "title": "Iestatījumi"
+  },
+  "notifications": {
+    "channel": "Aģentu izpildes un atbildes"
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Myndfundir á ferðinni"
+  },
+  "tabs": {
+    "upcoming": "Væntanlegt",
+    "history": "Saga",
+    "people": "Fólk",
+    "settings": "Stillingar"
+  },
+  "upcoming": {
+    "title": "Væntanlegt",
+    "liveNow": "Í beinni núna",
+    "today": "Í dag",
+    "tomorrow": "Á morgun",
+    "later": "Síðar",
+    "noDate": "Ekki tímasett",
+    "empty": "Engir væntanlegir fundir",
+    "emptyDescription": "Hefðu fund núna eða tímasettu einn til síðari tíma.",
+    "newMeeting": "Nýr fundur",
+    "joinWithCode": "Taka þátt með kóða"
+  },
+  "history": {
+    "title": "Saga",
+    "searchPlaceholder": "Leita að fundum",
+    "searchClear": "Hreinsa leit",
+    "empty": "Engir fyrri fundir",
+    "emptyDescription": "Fundir sem er lokið birtast hér.",
+    "noResults": "Engir fundir samsvara leitinni þinni",
+    "participants": {
+      "one": "{count} manneskja",
+      "other": "{count} manns"
+    }
+  },
+  "people": {
+    "title": "Fólk",
+    "searchPlaceholder": "Leita að fólki",
+    "empty": "Engir tengiliðir enn",
+    "emptyDescription": "Tengiliðir vinnusvæðisins þíns birtast hér.",
+    "noResults": "Enginn samsvarar leitinni þinni",
+    "meetings": "Fundir",
+    "noMeetings": "Engir fundir með þessum einstaklingi enn",
+    "email": "Netfang",
+    "phone": "Sími",
+    "meetNow": "Hittast núna",
+    "meetNowHint": "Hefur fund og sendir viðkomandi tengilinn í tölvupósti.",
+    "meetingWith": "Fundur með {name}"
+  },
+  "list": {
+    "loadMoreError": "Ekki tókst að hlaða meira.",
+    "untitled": "Ónefndur fundur"
+  },
+  "status": {
+    "scheduled": "Tímasett",
+    "inProgress": "Í notkun",
+    "completed": "Lokið",
+    "cancelled": "Hætt við",
+    "failed": "Mistókst"
+  },
+  "meeting": {
+    "title": "Fundur",
+    "join": "Taka þátt í fundi",
+    "start": "Hefja fund",
+    "notScheduled": "Ekki tímasett",
+    "organizer": "Skipuleggjandi",
+    "you": "Þú",
+    "joinCode": "Þátttökukóði",
+    "copyCode": "Afrita kóða",
+    "codeCopied": "Kóði afritaður",
+    "copyLink": "Afrita hlekk",
+    "linkCopied": "Tengill afritaður",
+    "share": "Deila boði",
+    "shareText": "Taktu þátt í WeldMeet-fundinum mínum „{title}“: {link}",
+    "attendees": "Fólk",
+    "noAttendees": "Aðeins þú enn sem komið er",
+    "invite": "Bjóða fólki",
+    "inviteHint": "Þeir fá tölvupóst með tenglinum.",
+    "inviteEmail": "Netfang",
+    "inviteSend": "Senda boð",
+    "invited": "Boð sent",
+    "invalidEmail": "Sláðu inn gilt netfang",
+    "rename": "Endurnefna",
+    "renameTitle": "Endurnefna fund",
+    "renamed": "Fundi endurnefnt",
+    "nameLabel": "Nafn",
+    "waitingRoom": "Biðstofa",
+    "waitingRoomHint": "Gestir af tenglinum bíða þar til þú hleypir þeim inn.",
+    "cancel": "Hætta við fund",
+    "cancelTitle": "Hætta við þennan fund?",
+    "cancelMessage": "Allir sem boðið var sjá hann sem aflýstan. Ekki er hægt að afturkalla þetta.",
+    "cancelKeep": "Halda því",
+    "cancelled": "Fundi aflýst",
+    "chatHistory": "Spjall",
+    "noChat": "Enginn skrifaði í spjallið.",
+    "loadError": "Ekki tókst að hlaða þessum fundi",
+    "actionFailed": "Þetta virkaði ekki. Reyndu aftur.",
+    "durationMinutes": "{minutes} mín.",
+    "durationHours": "{hours} klst. {minutes} mín."
+  },
+  "recording": {
+    "title": "Upptaka",
+    "recording": "Upptaka í gangi",
+    "processing": "Vinn úr upptökunni…",
+    "failed": "Upptakan mistókst",
+    "play": "Horfa á upptöku",
+    "listen": "Hlusta"
+  },
+  "transcript": {
+    "title": "Afrit",
+    "summary": "Samantekt",
+    "processing": "Verið er að útbúa umritunina…",
+    "failed": "Ekki tókst að útbúa umritunina",
+    "empty": "Ekkert var sagt.",
+    "show": "Sýna umritun",
+    "speaker": "Hátalari"
+  },
+  "newMeeting": {
+    "title": "Nýr fundur",
+    "startNow": "Hefja fund núna",
+    "startNowHint": "Fáðu kóða til að deila og farðu beint inn.",
+    "schedule": "Tímasetja síðar",
+    "nameLabel": "Nafn",
+    "description": "Lýsing",
+    "date": "Dagsetning",
+    "start": "Hefst",
+    "duration": "Tímalengd",
+    "minutes": "{minutes} mínútur",
+    "audioOnly": "Aðeins hljóð",
+    "waitingRoom": "Biðstofa",
+    "create": "Áætlun",
+    "nameRequired": "Gefðu fundinum nafn",
+    "created": "Fundur áætlaður",
+    "failed": "Ekki tókst að búa til fundinn",
+    "joinTitle": "Taka þátt í fundi",
+    "joinHint": "Sláðu inn kóða eins og wm-abc-def-ghi eða límdu inn fundartengil.",
+    "joinPlaceholder": "Kóði eða tengill",
+    "join": "Taka þátt"
+  },
+  "join": {
+    "title": "Taka þátt í fundi",
+    "looking": "Leita að fundinum…",
+    "invalid": "Þetta er ekki fundarkóði eða tengill",
+    "notFound": "Enginn fundur hefur þennan kóða",
+    "otherWorkspace": "Þessi tengill er fyrir annað vinnusvæði. Skiptu fyrst yfir á það í stillingum."
+  },
+  "room": {
+    "connecting": "Tek þátt…",
+    "reconnecting": "Tengist aftur…",
+    "waitingForHost": "Bíð eftir stjórnanda fundarins",
+    "waitingForHostHint": "Fundurinn hefst þegar skipuleggjandinn tengist.",
+    "locked": "Þessum fundi er læst",
+    "unjoinable": "Ekki er hægt að taka þátt í fundum þessa netþjóns úr forritinu.",
+    "failed": "Ekki tókst að taka þátt í fundinum",
+    "ended": "Fundinum er lokið",
+    "leave": "Fara",
+    "leaveMeeting": "Yfirgefa fund",
+    "backToMeeting": "Aftur á fundinn",
+    "minimize": "Aftur í forritið (fundurinn heldur áfram)",
+    "endForAll": "Ljúka fundi fyrir alla",
+    "endTitle": "Yfirgefa fundinn?",
+    "endMessage": "Láttu hann halda áfram fyrir hina eða ljúktu honum fyrir alla.",
+    "mute": "Þagga",
+    "unmute": "Afþagga",
+    "cameraOff": "Slökkva á myndavél",
+    "cameraOn": "Kveikja á myndavél",
+    "flipCamera": "Skipta um myndavél",
+    "audioRoute": "Hljóðúttak",
+    "speaker": "Hátalari",
+    "earpiece": "Sími",
+    "headset": "Heyrnartól",
+    "bluetooth": "Bluetooth",
+    "people": "Fólk",
+    "chat": "Spjall",
+    "you": "Þú",
+    "host": "Gestgjafi",
+    "muted": "Dempað",
+    "sharing": "{name} er að deila skjá sínum",
+    "alone": "Þú ert sú/sá eina/eini hér",
+    "aloneHint": "Deildu kóðanum {code} til að bjóða öðrum.",
+    "micDenied": "WeldMeet getur ekki notað hljóðnemann. Kveiktu á honum í stillingum til að heyrast.",
+    "cameraDenied": "WeldMeet getur ekki notað myndavélina. Kveiktu á henni í stillingum.",
+    "waiting": {
+      "one": "{count} bíður eftir að taka þátt",
+      "other": "{count} bíða eftir að taka þátt"
+    }
+  },
+  "chat": {
+    "title": "Spjall",
+    "empty": "Engin skilaboð ennþá",
+    "placeholder": "Skilaboð til allra",
+    "send": "Senda",
+    "failed": "Ekki tókst að senda skilaboðin"
+  },
+  "waitlist": {
+    "title": "Biðstofa",
+    "admit": "Hleypa inn",
+    "deny": "Hafna",
+    "empty": "Enginn bíður"
+  },
+  "settings": {
+    "title": "Stillingar"
+  },
+  "notifications": {
+    "channel": "Fundir"
+  },
+  "service": {
+    "channel": "Fundur í gangi",
+    "title": "Á fundi",
+    "text": "Ýttu til að fara aftur í {title}"
+  }
+}

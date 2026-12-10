@@ -1,0 +1,430 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "Eaŋgalsgiella",
+    "nl": "Nederlands",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Français",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Español",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Viežžamin…",
+    "tryAgain": "Geahččal fas",
+    "cancel": "Gaskkalduhte",
+    "save": "Vurke",
+    "saving": "Vurkemin…",
+    "delete": "Sihko",
+    "edit": "Rievdat",
+    "close": "Gidde",
+    "copy": "Kopiere",
+    "done": "Gárvvis",
+    "add": "Lasit",
+    "back": "Ruovttoluotta",
+    "on": "Alde",
+    "off": "Eret",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Beassansánit",
+    "vaults": "Čiehkavuorkát",
+    "generator": "Generáhtor",
+    "settings": "Heivehusat"
+  },
+  "auth": {
+    "subtitle": "Du joavkku beassansánit du telefovnnas",
+    "signInTitle": "Čálit sisa WeldPass:ii"
+  },
+  "noWorkspace": {
+    "title": "Ii vel bargosadji",
+    "description": "Du konto ii leat WeldSuite-bargosajis. Ráhkat okta neahtas, dahje bivdde bovdehusa, ja dárkkis fas.",
+    "create": "Ráhkat bargosaji",
+    "check": "Dárkkis fas",
+    "signOut": "Čálit olggos"
+  },
+  "lock": {
+    "title": "WeldPass lea lohkkaduvvon",
+    "description": "Rabat lohkkaduhttima vai oainnát du čiehkavuorkkáid.",
+    "unlock": "Rabat",
+    "prompt": "Rabat WeldPass",
+    "revealPrompt": "Čájet dán ášši",
+    "copyPrompt": "Kopieara WeldPass:as",
+    "editPrompt": "Rievdat dán ášši",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "Čeabetmearka",
+    "biometrics": "biometriija",
+    "noScreenLockTitle": "Ceggte ruovttu lohkkaduhttima",
+    "noScreenLockDescription": "WeldPass doallá du beassansániid du telefovnna lohkkaduhttima duohken. Ásat beassansáni, PIN:a dahje málle Heivehusain ja boađe ruovttoluotta.",
+    "openSettings": "Raba heivehusaid"
+  },
+  "types": {
+    "login": "Sisačálihuvvan",
+    "note": "Čihkkojuvvon cealkagat",
+    "card": "Koarta",
+    "loginPlural": "Sisačálihusat",
+    "notePlural": "Mearkkašumit",
+    "cardPlural": "Gárttat"
+  },
+  "items": {
+    "title": "Beassansánit",
+    "search": "Ohcal beassansániid",
+    "all": "Buot",
+    "empty": "Ii vel beassansániid",
+    "emptyDescription": "Lasit sisačálihusa, sihkkaris mearkkašumi dahje gártta. Dat vurkejuvvo du priváhta čiehkavuorkkái jos it vállje juogaduvvon.",
+    "noMatches": "Ii maidege heive",
+    "noMatchesDescription": "Geahččal eará ohcama dahje sillju.",
+    "offlineBanner": "Offline · čájeha kopiija {time}:s",
+    "add": "Lasit linnjá",
+    "count": {
+      "one": "{count} ášši",
+      "two": "{count} ášši",
+      "other": "{count} ášši"
+    },
+    "hasTotp": "Lea 2FA-koda"
+  },
+  "vaults": {
+    "title": "Čiehkavuorkát",
+    "personal": "Persovnnalaš",
+    "personalDescription": "Dušše don oainnát dán čiehkavuorkká.",
+    "shared": "Juogaduvvon",
+    "empty": "Ii vel čiehkavuorkkáid",
+    "emptyDescription": "Du priváhta čiehkavuorká čájehuvvo dás go WeldPass lea ceggen dan.",
+    "roles": {
+      "viewer": "Geahčči",
+      "editor": "Doaimmaheaddji",
+      "manager": "Jodiheaddji",
+      "none": "Ii lahttu"
+    },
+    "members": {
+      "one": "{count} lahttu",
+      "two": "{count} lahtu",
+      "other": "{count} lahtu"
+    },
+    "noItems": "Dát čiehkavuorká lea guorus",
+    "noItemsDescription": "Ášit mat lasihuvvojit dás juogaduvvojit buohkaide čiehkavuorkkás.",
+    "noItemsPersonalDescription": "Ášit mat lasihuvvojit dás oidnojit dušše dutnje.",
+    "readOnly": "Sáhtát oaidnit dán čiehkavuorkká, muhto it rievdadit dan.",
+    "notMember": "Bargosaji hálddašeaddjin sáhtát hálddašit geat beassat dán čiehkavuorkkái, muhto it oainne beassansániid das. Lasit ieš lahttun vai sáhtát rahpat daid.",
+    "notMemberTitle": "Don it leat dán čiehkavuorkká lahttu"
+  },
+  "item": {
+    "username": "Geavaheaddjinamma",
+    "password": "Beassansátni",
+    "website": "Neahttabáiki",
+    "openWebsite": "Raven neahttasiidu",
+    "totp": "2FA-koda",
+    "totpExpires": {
+      "one": "{count} s báhcá",
+      "two": "{count} s báhcá",
+      "other": "{count} s báhcá"
+    },
+    "totpOffline": "Dárbbaša oktavuođa",
+    "notes": "Mearkkašumit",
+    "content": "Mearkkašupmi",
+    "cardholder": "Kortta eaiggát",
+    "number": "Koarttanummir",
+    "expiry": "Nohkan",
+    "cvc": "Sihkarvuođakoda",
+    "apps": "Android-áppat",
+    "vault": "Čiehkavuorká",
+    "show": "Čájet",
+    "hide": "Čiega",
+    "hidden": "Čiehkaduvvon",
+    "copied": "{field} kopiejuvvon",
+    "copiedSecret": "{field} kopiejuvvon. Dat sihkkojuvvo čuoggádusas 30 sekundda geažes.",
+    "deleteTitle": "Sihko “{title}”?",
+    "deleteMessage": "Dát sihkko ášši juohkehačča ovddas gii oaidná dan dán čiehkavuorkkás. Dán ii sáhte gaskkalduhttit.",
+    "deletePersonalMessage": "Dát váldá ášši eret du priváhta čiehkavuorkkás. Dán ii sáhte máhcahit.",
+    "deleted": "Ášši lea sihkkojuvvon",
+    "notFound": "Dát ášši ii gávdno šat",
+    "totpExpired": "Koda lea dađistaga nogaduvvon.",
+    "totpFailed": "Ii sáhttán ráhkadit koda.",
+    "showCode": "Čájet koda",
+    "copyCode": "Kopieara koda",
+    "copyUsername": "Kopieara geavaheaddjinama",
+    "copyPassword": "Kopieara beassansáni",
+    "copyNumber": "Kopieara korttanummira",
+    "copyCvc": "Kopieara sihkarvuođakoda",
+    "updatedMeta": "Ođasmahtton {time} · v{version}",
+    "auditNote": "Čiehkádusa čájeheapmi dahje kopieren čállojuvvo čiehkavuorkká doaimmaide."
+  },
+  "form": {
+    "editTitle": "Rievdat “{title}”",
+    "type": "Šládja",
+    "vault": "Čiehkavuorká",
+    "title": "Namahus",
+    "titleRequired": "Čále namahusa.",
+    "url": "Neahttabáiki",
+    "urlPlaceholder": "https://example.com",
+    "username": "Geavaheaddjinamma",
+    "password": "Beassansátni",
+    "generate": "Ráhkat",
+    "totp": "2FA-koda",
+    "totpHelp": "Bija ásahančoavddá (base32) dahje otpauth://-liŋka siiddus.",
+    "notes": "Mearkkašumit",
+    "content": "Mearkkašupmi",
+    "cardholder": "Kortta eaiggát",
+    "number": "Koarttanummir",
+    "expiry": "Nohkan",
+    "cvc": "Sihkarvuođakoda",
+    "apps": "Android-áppat",
+    "appsHelp": "Páhkkanamat, okta linnjás (omd. com.example.app). Du Android-telefovdna fállá dán sisačállima dain áppain.",
+    "appsInvalid": "Ii leat Android-páhkkanamma: {apps}",
+    "noWritableVault": "Don it sáhte lasihit áššiid ii makkárge čiehkavuorkái.",
+    "saved": "Ášši lea vurkejuvvon",
+    "created": "Ášši lasihuvvon",
+    "fromAutofill": "Vurke sisačállima maid dál geavahit",
+    "addTitle": "Lasit linnjá",
+    "addDescription": "Vállje maid vurket ja gosa.",
+    "editDescription": "Vurkema buhtte ášši ja doallá ovddit veršuvnna historjjás.",
+    "typeLocked": "Šládja ii sáhte rievdaduvvot maŋŋil go ášši lea ráhkaduvvon.",
+    "sharedVaultHint": "Juohkehaš dán čiehkavuorkkás sáhttá oaidnit dán ášši.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "MM/YY"
+  },
+  "customFields": {
+    "title": "Iežat kieldat",
+    "add": "Lasit gielddá",
+    "label": "Merkem",
+    "labelPlaceholder": "Gieldda namma",
+    "labelRequired": "Čále merkema.",
+    "value": "Árvu",
+    "kind": "Šládja",
+    "remove": "Eret gieddi",
+    "moveUp": "Sirdde bajás",
+    "moveDown": "Sirdde vuollásii",
+    "dateInvalid": "Geavat YYYY-MM-DD.",
+    "datePlaceholder": "JJJJ-MM-DD",
+    "limit": "Ášši sáhttá sisttisdoallat gitta 50 iežasdefinerejuvvon suorggi.",
+    "copy": "Kopieara {field}",
+    "openLink": "Raba liŋka",
+    "sendEmail": "Sádde e-poastta",
+    "call": "Čuojat",
+    "revealHint": "Čájet ášši oaidnit iežas gieddáid.",
+    "kinds": {
+      "text": "Teaksta",
+      "multiline": "Máŋgga linnjá teaksta",
+      "hidden": "Čiehkaduvvon",
+      "url": "Liŋkka",
+      "email": "E-poasta",
+      "phone": "Telefovdna",
+      "date": "Dáhta"
+    }
+  },
+  "templates": {
+    "startFrom": "Málle",
+    "blank": "Ii málle",
+    "builtIn": "Sisaneaddji",
+    "workspace": "Du bargosadji",
+    "switchHint": "Molsun doallá gieddáid maid leat deavdán."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Bálvalus",
+      "fields": {
+        "hostname": "Hosta",
+        "port": "Port",
+        "admin_url": "Hálddašeaddji-URL"
+      }
+    },
+    "database": {
+      "name": "Dáhtabása",
+      "fields": {
+        "host": "Hoastta",
+        "port": "Port",
+        "database": "Dáhtabása",
+        "connection_string": "Oktavuođastring"
+      }
+    },
+    "api_key": {
+      "name": "API-čoavdda",
+      "fields": {
+        "key_id": "Čoavddá-ID",
+        "secret": "Čiehkádus",
+        "endpoint": "Ulbmil",
+        "expires": "Nohkan"
+      }
+    },
+    "ssh_key": {
+      "name": "SSH-čoavdda",
+      "fields": {
+        "public_key": "Almmolaš čoavdda",
+        "private_key": "Priváhta čoavdda",
+        "passphrase": "Beassansátnebeaivi",
+        "fingerprint": "Čeabetmearka"
+      }
+    },
+    "wifi": {
+      "name": "Wi-Fi-fierbmi",
+      "fields": {
+        "network_name": "Fierpmi namma",
+        "password": "Beassansátni",
+        "security": "Sihkkarvuohta"
+      }
+    },
+    "software_licence": {
+      "name": "Prográmmalisensa",
+      "fields": {
+        "licence_key": "Lisensačoavdda",
+        "licensed_to": "Lisensa lea",
+        "email": "E-poasta",
+        "purchased": "Oastton",
+        "expires": "Nohkan"
+      }
+    },
+    "bank_account": {
+      "name": "Báŋkokonto",
+      "fields": {
+        "account_holder": "Konto eaiggát",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Báŋku"
+      }
+    },
+    "identity_document": {
+      "name": "Dovddaldatdokumeanta",
+      "fields": {
+        "document_number": "Dokumeantta nummir",
+        "full_name": "Dievaslaš namma",
+        "date_of_birth": "Riegádanbeaivi",
+        "issued": "Addojuvvon",
+        "expires": "Nohkan",
+        "country": "Riika"
+      }
+    },
+    "card_pin": {
+      "name": "Kortta PIN:in",
+      "fields": {
+        "pin": "PIN",
+        "billing_address": "Fakturačujuhus"
+      }
+    }
+  },
+  "generator": {
+    "title": "Generáhtor",
+    "length": "Guhkkodat: {count}",
+    "uppercase": "Stuorra bustávat",
+    "digits": "Lohkut",
+    "symbols": "Symbolat",
+    "regenerate": "Ráhkat eará",
+    "copy": "Kopieara beassansáni",
+    "use": "Geavat dán beassansáni",
+    "hint": "Seammalágan merkkat (l, 1, I, O, 0) leat guđđojuvvon eret, nu ahte dan sáhttá lohkat čielgasit dahje čállit skearru mielde."
+  },
+  "strength": {
+    "weak": "Hearki",
+    "fair": "Gaskalaš",
+    "strong": "Nanus"
+  },
+  "health": {
+    "title": "Beassansániid dilli",
+    "weak": "Hearki",
+    "reused": "Geardduhuvvon",
+    "old": "Boares",
+    "fixHint": "Čábbámusat vuos. Raven sisačálihusa rievdadit su beassansáni.",
+    "reusedOn": {
+      "one": "Geavahuvvon fas {count} sisačállimis",
+      "two": "Geavahuvvon fas {count} sisačállimis",
+      "other": "Geavahuvvon fas {count} sisačállimis"
+    },
+    "attentionTitle": "Dárbbaša fuolahusa",
+    "allHealthy": "Buot beassansánit orrot dearvvašin.",
+    "emptyDescription": "Lasit sisačálihusaid beassansániin ja daid dárkkistuvvo dás."
+  },
+  "settings": {
+    "title": "Heivehusat",
+    "offline": "Offline-kopiija",
+    "offlineFooter": "Čiehkalmahtton kopiija čiehkavuorkáin maid don sáhtát rahpat, nu ahte WeldPass doaibmá ovttastusa haga. Rievdadusat dárbbašit ovttastusa.",
+    "offlineReady": "Dán telefovnnas · sihkkarastojuvvon {time}",
+    "offlineSyncing": "Dán telefovnnas · sihkkarastá…",
+    "offlineLocked": "Rahpasa go rahpat WeldPass",
+    "offlineUnavailable": "Dárbbaša Face ID, Touch ID dahje čuodjemerken mii lea ásahuvvon dán telefovdnii.",
+    "offlineDisabled": "Du bargosadji lea gesson offline-kopiijaid eret.",
+    "offlineRevoked": "Dán telefovnna kopiija lea váldojuvvon eret. Cuvke fas jus áiggut doallat kopiija dás.",
+    "offlineOff": "Dát bálvalus ii doalat offline-kopiijaid.",
+    "offlineNoConnection": "Don it leat online · kopiija {time}",
+    "syncNow": "Synkroniser dál",
+    "turnOnAgain": "Cuvke fas",
+    "devices": "Telefovnnat main lea kopiija",
+    "thisPhone": "Dát telefovdna",
+    "removeDevice": "Eret váldit",
+    "removeDeviceTitle": "Váldde eret “{name}”?",
+    "removeDeviceMessage": "Su offline-kopiija sihkkojuvvo boahtte háve go dat čatnasa.",
+    "removed": "Váldojuvvon eret",
+    "lastSync": "Sihkkarastojuvvon {time}",
+    "neverSynced": "Ii goassige sihkkarastojuvvon",
+    "autofill": "Iehčanasdeavdin",
+    "autofillOn": "WeldPass deavdá beassansániid áppain ja neahttabáikkiin.",
+    "autofillOff": "Cuvke WeldPass telefovnna iehčanasdeavdinheivehusain vai beassansánit deavdojuvvojit áppain ja neahttabáikkiin.",
+    "autofillNeedsCopy": "Iehčanasdeavdin lohká offline-kopiija, nu ahte dárbbaša dan dán telefovnnas.",
+    "autofillTurnOn": "Čuvge",
+    "security": "Sihkkarvuohta",
+    "lock": "Lohkkaduhte {method}:in",
+    "lockAlwaysOn": "Álo čuvgen. WeldPass jearrá fas minuhta maŋŋil duogážis, ja ovdal go čájeha dahje kopiere beassansáni.",
+    "health": "Beassansániid dilli",
+    "workspace": "Bargosadji",
+    "switchWorkspace": "Molsso bargosaji",
+    "server": "Bálvalus",
+    "appearance": "Hámit",
+    "system": "Vuogádat",
+    "light": "Čuovgga",
+    "dark": "Sevnnjes",
+    "language": "Giella",
+    "account": "Konto",
+    "signOut": "Čálit olggos",
+    "signOutTitle": "Čálit olggos WeldPass-áppas?",
+    "signOutMessage": "Dárbbat čálihit sisa fas vai oainnát du čiehkavuorkáid dán telefovnnas.",
+    "version": "Veršuvdna {version}"
+  },
+  "errors": {
+    "generic": "Juoga mannjánii. Geahččal ođđasit.",
+    "offline": "Don leat offline. Čatnas interneahttii ja geahččal fas.",
+    "forbidden": "Dus ii leat lohpi dahkat dán. Jeara čiehkavuorkká hálddašeaddjis.",
+    "viewerOnly": "Sáhtát oaidnit dán čiehkavuorkká, muhto it rievdadit dan.",
+    "notFound": "Dát ášši dahje čiehkavuorká ii gávdno šat.",
+    "crypto": "WeldPass ii sáhte dál rahpat čiehkavuorkáid dán bálvalusas. Bivdde hálddašeaddji dárkkistit WeldPass-čoavdda.",
+    "loadFailed": "Ii lihkostuvvan viežžat du čiehkavuorkáid."
+  },
+  "autofill": {
+    "fillWith": "Deavdde WeldPass geavahettiin",
+    "unlockReason": "Rahpa WeldPass vai sáhttá deavdit",
+    "choose": "Vállje sisačállima",
+    "empty": "WeldPass-áppas ii leat sisačállimat.",
+    "noCopy": "Rahpa WeldPass ja rahpa dan ovtta háve, de sáhttá deavdit dás."
+  }
+}

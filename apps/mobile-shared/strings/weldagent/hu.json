@@ -1,0 +1,188 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "MI-ügynökök a munkaterületéhez"
+  },
+  "tabs": {
+    "home": "Kezdőlap",
+    "agents": "Ügynökök",
+    "newChat": "Új csevegés",
+    "activity": "Tevékenység",
+    "more": "Továbbiak"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Gondolkodás…",
+    "send": "Küldés",
+    "pause": "Szüneteltetés",
+    "activate": "Aktiválás",
+    "runNow": "Futtatás most",
+    "running": "Futtatás…",
+    "back": "Vissza"
+  },
+  "status": {
+    "draft": "Piszkozat",
+    "setup": "Beállítás…",
+    "active": "Aktív",
+    "paused": "Szüneteltetve",
+    "queued": "Sorban áll",
+    "running": "Fut",
+    "completed": "Befejezve",
+    "failed": "Sikertelen",
+    "cancelled": "Törölve",
+    "deferred": "Elhalasztva",
+    "success": "Sikeres"
+  },
+  "relativeTime": {
+    "never": "Soha",
+    "justNow": "Épp most",
+    "minutesAgo": "{count} perce",
+    "hoursAgo": "{count} órája",
+    "daysAgo": "{count} napja"
+  },
+  "home": {
+    "title": "Kezdőlap",
+    "credits": "Követel oldal",
+    "creditsSub": {
+      "one": "{count} maradt",
+      "other": "{count} maradt"
+    },
+    "creditsLow": "Fogyóban",
+    "creditsEmpty": "Üres",
+    "newChat": "Új csevegés",
+    "newChatSub": "Csevegjen a munkaterület egyik ügynökével",
+    "newAgent": "Új ügynök",
+    "recentChats": "Legutóbbi csevegések",
+    "recentRuns": "Legutóbbi futtatások",
+    "emptyChats": "Még nincsenek beszélgetések",
+    "emptyChatsSub": "Indítson csevegést a munkaterület egyik ügynökével.",
+    "emptyRuns": "Még nincs ügynökfuttatás",
+    "emptyRunsSub": "Aktiváljon egy ügynököt, és futtassa, vagy várjon egy eseményre, amely elindítja."
+  },
+  "agents": {
+    "title": "Ügynökök",
+    "searchPlaceholder": "Ügynökök keresése",
+    "createButton": "Új ügynök",
+    "emptyTitle": "Még nincsenek ügynökök",
+    "emptySub": "Hozzon létre egy munkaterületi ügynököt utasításokkal és jogosultságokkal.",
+    "noResultsTitle": "Nincs egyező ügynök",
+    "untitled": "Cím nélküli ügynök",
+    "readyPreview": "Csevegésre kész",
+    "lastRun": "Utolsó futtatás: {time}",
+    "runs": {
+      "one": "{count} futtatás",
+      "other": "{count} futtatás"
+    }
+  },
+  "agentDetail": {
+    "title": "Ügynök",
+    "name": "Név",
+    "namePlaceholder": "Érdeklődő-segéd",
+    "description": "Leírás",
+    "descriptionPlaceholder": "Mit csinál ez az ügynök",
+    "instructions": "Utasítások",
+    "instructionsPlaceholder": "Új kapcsolat létrehozásakor listázza a legutóbbi személyeket…",
+    "permissions": "Jogosultságok",
+    "permissionsHint": "Az eszközök a megfelelő jogosultság megadásakor oldódnak fel.",
+    "tools": "Feloldott eszközök",
+    "noTools": "Még nincs feloldott eszköz. Adjon meg jogosultságokat fent.",
+    "runs": "Legutóbbi futtatások",
+    "noRuns": "Még nincsenek futtatások",
+    "save": "Mentés",
+    "saved": "Mentve",
+    "readOnly": "Csak az ügynök tulajdonosa vagy egy munkaterület-adminisztrátor módosíthatja.",
+    "delete": "Ügynök törlése",
+    "deleteConfirm": "Törli ezt az ügynököt? A meglévő futtatási előzmények megmaradnak.",
+    "runNow": "Futtatás most",
+    "runPromptPlaceholder": "Választható üzenet ehhez a futtatáshoz",
+    "runFailed": "A futtatás sikertelen volt",
+    "runSucceeded": "A futtatás befejeződött",
+    "eventSubscriptions": "Eseményfeliratkozások",
+    "chat": "Csevegés ezzel az ügynökkel"
+  },
+  "agentNew": {
+    "title": "Új ügynök",
+    "create": "Létrehozás"
+  },
+  "chat": {
+    "title": "Csevegés",
+    "newTitle": "Új csevegés",
+    "pickAgent": "Kinek válaszoljon?",
+    "yourAgents": "Az Ön ügynökei",
+    "needsCredits": "A csevegéshez kreditek kellenek, a munkaterületén pedig elfogytak. Töltsön fel kreditet a csevegés indításához.",
+    "composerNoCredits": "Elfogytak a kreditek",
+    "composerPlaceholder": "Kérdezzen bármit…",
+    "empty": "Küldjön üzenetet a kezdéshez",
+    "creditsEmpty": "A munkaterületén elfogytak az MI-kreditek. A csevegés folytatásához töltsön fel kreditet a weben.",
+    "aiUnavailable": "Az MI jelenleg nem érhető el ezen a kiszolgálón.",
+    "topUp": "Kreditek megtekintése"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Diagram",
+      "stats": "Számadatok",
+      "table": "Táblázat",
+      "records": "Rekordok"
+    },
+    "expand": "Kibontás",
+    "share": "Adatok megosztása",
+    "other": "Egyéb",
+    "showAllRows": {
+      "one": "{count} sor megjelenítése",
+      "other": "Mind a(z) {count} sor megjelenítése"
+    },
+    "askPrompt": "Mondjon többet erről: „{label}” ebben: „{title}”.",
+    "askPromptValue": "Mondjon többet erről: „{label}” ({value}) ebben: „{title}”.",
+    "csv": {
+      "label": "Felirat",
+      "value": "Érték",
+      "change": "Változás (%)",
+      "type": "Típus",
+      "status": "Állapot",
+      "details": "Részletek",
+      "id": "Azonosító"
+    }
+  },
+  "activity": {
+    "title": "Tevékenység",
+    "emptyTitle": "Még semmi",
+    "emptySub": "Az ügynökfuttatások és válaszok itt jelennek meg.",
+    "triggerManual": "Kézi",
+    "triggerEvent": "Esemény",
+    "triggerChat": "Csevegés",
+    "triggerRoutine": "Rutin"
+  },
+  "more": {
+    "title": "Továbbiak",
+    "workspace": "Munkaterület",
+    "credits": "Követel oldal",
+    "creditsSub": "Egyenleg és használat",
+    "settings": "Beállítások",
+    "settingsSub": "Megjelenés, értesítések, kijelentkezés"
+  },
+  "credits": {
+    "title": "Követel oldal",
+    "balance": "Egyenleg",
+    "remaining": {
+      "one": "{count} maradt",
+      "other": "{count} maradt"
+    },
+    "allocation": "Havi keret",
+    "used": "{percent}% felhasználva ebben az időszakban",
+    "exhausted": "Ennek a munkaterületnek elfogytak az MI-kreditjei.",
+    "low": "A kreditek fogynak.",
+    "topUpWeb": "Feltöltés a weben",
+    "topUpHint": "Vásároljon krediteket a weben – az alkalmazáson belüli vásárlás még nem érhető el.",
+    "resets": "Visszaáll:",
+    "daysRemaining": {
+      "one": "{count} nap",
+      "other": "{count} nap"
+    }
+  },
+  "settings": {
+    "title": "Beállítások"
+  },
+  "notifications": {
+    "channel": "Ügynökfuttatások és válaszok"
+  }
+}

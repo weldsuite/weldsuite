@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "Cancelar",
+    "tryAgain": "Tentar novamente",
+    "continue": "Continuar",
+    "signOut": "Sair",
+    "loading": "Carregando…",
+    "save": "Salvar",
+    "delete": "Excluir",
+    "edit": "Editar",
+    "done": "Feito",
+    "close": "Fechar",
+    "add": "Adicionar",
+    "search": "Pesquisar",
+    "today": "Hoje",
+    "yesterday": "Ontem",
+    "tomorrow": "Amanhã",
+    "none": "Nenhum"
+  },
+  "signIn": {
+    "button": "Entrar",
+    "createAccount": "Criar uma conta",
+    "server": "Servidor: {server}",
+    "failed": "Não foi possível entrar. Tente novamente.",
+    "unreachable": "Não foi possível acessar o servidor de login. Verifique sua conexão e tente novamente."
+  },
+  "server": {
+    "unreachable": "Não foi possível acessar {server}. Verifique sua conexão e tente novamente.",
+    "notWeldsuite": "{server} não é um servidor WeldSuite.",
+    "noMobileSignIn": "{server} ainda não permite os apps para celular. Fale com o administrador.",
+    "appUnavailable": "{app} não está disponível em {server}."
+  },
+  "workspace": {
+    "choose": "Escolha um espaço de trabalho",
+    "loading": "Carregando seus espaços de trabalho…",
+    "noneTitle": "Nenhum espaço de trabalho ainda",
+    "noneDescription": "Sua conta não está em nenhum espaço de trabalho WeldSuite. Crie um na web ou peça um convite e depois verifique de novo.",
+    "checkAgain": "Verificar novamente"
+  },
+  "lock": {
+    "title": "{app} está bloqueado",
+    "unlock": "Desbloquear",
+    "noScreenLockTitle": "Configure um bloqueio de tela",
+    "noScreenLockDescription": "O {app} mantém seus dados protegidos pelo bloqueio de tela do celular. Defina uma senha, PIN ou padrão em Configurações e depois volte.",
+    "openSettings": "Abrir Configurações"
+  },
+  "update": {
+    "title": "Atualizar {app}",
+    "description": "Esta versão do {app} não funciona mais com o seu servidor. Atualize para continuar.",
+    "button": "Abrir a loja"
+  },
+  "errors": {
+    "generic": "Algo deu errado. Tente novamente.",
+    "offline": "Você está offline. Conecte-se à internet e tente novamente.",
+    "forbidden": "Você não tem acesso a isto. Fale com um administrador do espaço de trabalho.",
+    "notFound": "Isto não existe mais.",
+    "loadFailed": "Não foi possível carregar isto."
+  },
+  "settings": {
+    "title": "Configurações",
+    "account": "Conta",
+    "workspace": "Espaço de trabalho",
+    "switchWorkspace": "Trocar de espaço de trabalho",
+    "server": "Servidor",
+    "security": "Segurança",
+    "lock": "Bloquear com {method}",
+    "lockDescription": "O {app} pede {method} ao ser aberto e de novo após um minuto em segundo plano.",
+    "passcode": "Senha de bloqueio",
+    "appearance": "Aparência",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Escuro",
+    "language": "Idioma",
+    "notifications": "Notificações",
+    "notificationsOn": "Ativado",
+    "notificationsOff": "As notificações estão desativadas para o {app}. Ative-as nas configurações do celular.",
+    "openSettings": "Abrir configurações",
+    "signOut": "Sair",
+    "signOutTitle": "Sair do {app}?",
+    "signOutMessage": "Você precisará entrar novamente para usar o {app} neste celular.",
+    "version": "Versão {version}",
+    "deleteAccount": "Excluir conta",
+    "deleteAccountTitle": "Excluir sua conta?",
+    "deleteAccountMessage": "Sua conta, seu perfil e o acesso a todos os espaços de trabalho são removidos definitivamente. Você conclui isso na página da sua conta.",
+    "deleteAccountContinue": "Ir para minha conta",
+    "deleteAccountUnavailable": "Seu servidor não oferece isso no app. Peça ao administrador para excluir sua conta."
+  }
+}

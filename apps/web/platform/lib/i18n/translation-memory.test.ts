@@ -130,10 +130,10 @@ describe('the language registry', () => {
   it('registers the 40 languages and offers the finished ones, English first, in the pickers', () => {
     expect(languages).toHaveLength(40);
     expect(pickerLanguages[0]).toBe('en');
-    expect(pickerLanguages).toEqual(expect.arrayContaining(['nl', 'es', 'fr', 'de', 'it', 'cs', 'da', 'ru', 'sv', 'tr', 'uk']));
-    // The rest are registered but experimental: out of the pickers until their memory is complete.
-    expect(pickerLanguages).not.toContain('pl');
-    expect(pickerLanguages.every((language) => !localeConfig[language].experimental)).toBe(true);
+    expect(pickerLanguages).toEqual(expect.arrayContaining(['nl', 'es', 'fr', 'de', 'it', 'pl', 'pt', 'el', 'fi', 'sr', 'la']));
+    // A language whose memory is not complete is experimental: registered, but out of the pickers.
+    expect(pickerLanguages.filter((language) => localeConfig[language].experimental)).toEqual([]);
+    expect(pickerLanguages).toHaveLength(languages.filter((language) => !localeConfig[language].experimental).length);
   });
 
   it('gives each language an Intl tag the runtime can format with', () => {
@@ -151,8 +151,8 @@ describe('the language registry', () => {
     expect(resolveLanguage('cnr-ME')).toBe('cnr');
     expect(resolveLanguage('sv-FI')).toBe('sv');
     expect(resolveLanguage('zh-CN')).toBeUndefined();
-    // Automatic detection skips a language that is still experimental.
-    expect(resolveLanguage('pl-PL', { stableOnly: true })).toBeUndefined();
+    // Automatic detection finds every offered language (`stableOnly` skips the experimental ones).
+    expect(resolveLanguage('pl-PL', { stableOnly: true })).toBe('pl');
     expect(resolveLanguage('de-AT', { stableOnly: true })).toBe('de');
     expect(resolveLanguage('')).toBeUndefined();
     expect(resolveLanguage(undefined)).toBeUndefined();

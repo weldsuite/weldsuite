@@ -1,0 +1,264 @@
+Invoice	Fatura
+Bill	Conta a pagar
+Customer	Cliente
+Supplier	Fornecedor
+Contact	Contato
+Company	Empresa
+Lead	Lead
+Opportunity	Oportunidade
+Deal	Negócio
+Pipeline	Funil de vendas
+Quote	Orçamento
+Ticket	Ticket
+Workspace	Espaço de trabalho
+Member	Membro
+Role	Função
+Permission	Permissão
+Project	Projeto
+Task	Tarefa
+Sprint	Sprint
+Board	Quadro
+Document	Documento
+Spreadsheet	Planilha
+Form	Formulário
+Campaign	Campanha
+Subscription	Assinatura
+Plan	Plano
+Credits	Créditos
+Warehouse	Armazém
+Inventory	Estoque
+Order	Pedido
+Product	Produto
+Payment	Pagamento
+Journal entry	Lançamento contábil
+Ledger	Livro razão
+Tax	Imposto
+VAT	IVA
+Payroll	Folha de pagamento
+Employee	Funcionário
+Leave	Afastamento
+Timesheet	Folha de ponto
+Meeting	Reunião
+Calendar	Calendário
+Event	Evento
+Mailbox	Caixa de correio
+Inbox	Caixa de entrada
+Draft	Rascunho
+Template	Modelo
+Signature	Assinatura
+Integration	Integração
+Webhook	Webhook
+API key	Chave de API
+Automation	Automação
+Workflow	Fluxo de trabalho
+Agent	Agente
+Domain	Domínio
+DNS record	Registro DNS
+Dashboard	Painel
+Report	Relatório
+Analytics	Análises
+Settings	Configurações
+Notification	Notificação
+Attachment	Anexo
+Comment	Comentário
+Assignee	Responsável
+Due date	Data de vencimento
+Priority	Prioridade
+Archive	Arquivar
+Export	Exportar
+Import	Importar
+Sign in	Entrar
+Sign out	Sair
+Password	Senha
+Vault	Cofre
+Secret	Segredo
+Balance	Saldo
+Budget	Orçamento
+Expense	Despesa
+Revenue	Receita
+Reconciliation	Conciliação
+Fiscal year	Ano fiscal
+Credit note	Nota de crédito
+Purchase order	Pedido de compra
+Stock	Estoque
+Shipment	Remessa
+Refund	Reembolso
+Discount	Desconto
+Knowledge base	Base de conhecimento
+Article	Artigo
+Conversation	Conversa
+Channel	Canal
+Call	Chamada
+Voicemail	Correio de voz
+Status	Status
+Cancel	Cancelar
+Name	Nome
+Delete	Excluir
+Description	Descrição
+Email	E-mail
+Type	Tipo
+Active	Ativo
+Date	Data
+Notes	Notas
+Save	Salvar
+Edit	Editar
+Try again	Tentar novamente
+Phone	Telefone
+Close	Fechar
+Completed	Concluído
+Open	Abrir
+Total	Total
+Amount	Valor
+None	Nenhum
+Remove	Remover
+Title	Título
+Details	Detalhes
+Other	Outros
+Saving…	Salvando…
+Cancelled	Cancelado
+Actions	Ações
+Pending	Pendente
+Done	Feito
+All	Todos
+State	Estado
+Created	Criado
+Failed	Falhou
+Value	Valor
+Saving...	Salvando...
+Reason	Motivo
+Paid	Pago
+Unknown	Desconhecido
+Category	Categoria
+Source	Origem
+Currency	Moeda
+Today	Hoje
+Country	País
+High	Alta
+Overview	Visão geral
+Approved	Aprovado
+From	De
+Updated	Atualizado
+Low	Baixa
+Overdue	Em atraso
+Inactive	Inativo
+City	Cidade
+Documents	Documentos
+Team	Equipe
+Medium	Média
+People	Pessoas
+Address	Endereço
+Location	Local
+Activity	Atividade
+To	Para
+Duplicate	Duplicar
+Back	Voltar
+Create	Criar
+Owner	Proprietário
+Note	Nota
+Reference	Referência
+Website	Site
+Closed	Fechado
+Error	Erro
+Code	Código
+Department	Departamento
+Loading…	Carregando…
+Add	Adicionar
+Tags	Tags
+Sent	Enviado
+Period	Período
+Archived	Arquivado
+Rename	Renomear
+Yes	Sim
+No	Não
+Schedule	Agendar
+Creating...	Criando...
+Paused	Pausado
+Account	Conta
+Bank account	Conta bancária
+Next	Próximo
+Number	Número
+Clear	Limpar
+Tasks	Tarefas
+First name	Nome
+Last name	Sobrenome
+Delete {name}?	Excluir {name}?
+Subject	Assunto
+Preview	Pré-visualização
+Save changes	Salvar alterações
+All statuses	Todos os status
+Loading...	Carregando...
+Month	Mês
+Rejected	Rejeitado
+Text	Texto
+Urgent	Urgente
+Unassigned	Não atribuído
+number	número
+Projects	Projetos
+Actions for {name}	Ações para {name}
+Time	Hora
+Customers	Clientes
+Due	Vencimento
+Mobile	Celular
+Approve	Aprovar
+Download	Baixar
+Load more	Carregar mais
+Disconnect	Desconectar
+You	Você
+Not set	Não definido
+Contacts	Contatos
+In progress	Em andamento
+Link	Link
+History	Histórico
+Undo	Desfazer
+Duration	Duração
+Person	Pessoa
+Manual	Manual
+Size	Tamanho
+Events	Eventos
+Sales	Vendas
+Default	Padrão
+Filed	Arquivado
+View	Ver
+Copied	Copiado
+Reply	Responder
+Vendor	Fornecedor
+Scheduled	Agendado
+Change	Alterar
+Chat	Chat
+Share	Compartilhar
+Companies	Empresas
+Save Changes	Salvar alterações
+Labels	Etiquetas
+Bills	Contas a pagar
+Expired	Expirado
+Never	Nunca
+Search	Pesquisar
+General	Geral
+Review	Revisar
+New	Novo
+Day	Dia
+Yesterday	Ontem
+Resolved	Resolvido
+Critical	Crítico
+Off	Desligado
+Subtotal	Subtotal
+More actions	Mais ações
+File	Arquivo
+Creating…	Criando…
+Pause	Pausar
+Copy	Copiar
+Label	Etiqueta
+Members	Membros
+Message	Mensagem
+number1, [number2], …	número1, [número2], …
+Monthly	Mensal
+Previous	Anterior
+Reject	Rejeitar
+Send	Enviar
+Conversations	Conversas
+Method	Método
+Open menu	Abrir menu
+Summary	Resumo
+Retry	Tentar novamente
+Untitled	Sem título
+Templates	Modelos

@@ -5,6 +5,7 @@ import {
   languages,
   localeConfig,
   loadLocale,
+  memoryLanguages,
   pickerLanguages,
   resolveLanguage,
   stableLanguages,
@@ -45,9 +46,24 @@ describe('resolveLanguage', () => {
     expect(resolveLanguage(null)).toBeUndefined();
   });
 
+  it('lists the languages a translation memory fills, the hand-kept ones only where partial', () => {
+    expect(memoryLanguages).toHaveLength(36);
+    expect(memoryLanguages).toEqual(expect.arrayContaining(['de', 'pl', 'pt', 'sr', 'se']));
+    // pt has modules for WeldBooks Brasil and its memory fills the rest; nl, es and fr are complete by hand.
+    for (const handKept of ['en', 'nl', 'es', 'fr']) expect(memoryLanguages).not.toContain(handKept);
+  });
+
   it('skips an experimental language when asked for the offered ones only', () => {
-    expect(resolveLanguage('pl-PL')).toBe('pl');
-    expect(resolveLanguage('pl-PL', { stableOnly: true })).toBeUndefined();
+    // Every language is offered now: mark Polish experimental for the length of this test.
+    const polish = localeConfig.pl as { experimental: boolean };
+    polish.experimental = true;
+    try {
+      expect(resolveLanguage('pl-PL')).toBe('pl');
+      expect(resolveLanguage('pl-PL', { stableOnly: true })).toBeUndefined();
+    } finally {
+      polish.experimental = false;
+    }
+    expect(resolveLanguage('pl-PL', { stableOnly: true })).toBe('pl');
     expect(resolveLanguage('de-AT', { stableOnly: true })).toBe('de');
   });
 });
@@ -58,8 +74,16 @@ describe('the header adapter', () => {
   it('reads the cookie first, then the first Accept-Language tag the app offers', () => {
     expect(read({ cookie: 'a=1; locale=fr', acceptLanguage: 'de' })).toBe('fr');
     expect(read({ cookie: 'locale=xx', acceptLanguage: 'it;q=0.9' })).toBe('it');
-    expect(read({ acceptLanguage: 'zh-CN, pl;q=0.9, sv-SE;q=0.8' })).toBe('sv');
+    expect(read({ acceptLanguage: 'zh-CN, pl;q=0.9, sv-SE;q=0.8' })).toBe('pl');
     expect(read({ acceptLanguage: 'zh-CN' })).toBeUndefined();
+    // A language that is still experimental is passed over for the next one.
+    const polish = localeConfig.pl as { experimental: boolean };
+    polish.experimental = true;
+    try {
+      expect(read({ acceptLanguage: 'zh-CN, pl;q=0.9, sv-SE;q=0.8' })).toBe('sv');
+    } finally {
+      polish.experimental = false;
+    }
     expect(read({})).toBeUndefined();
     expect(() => createHeaderAdapter({}).write('de')).not.toThrow();
   });

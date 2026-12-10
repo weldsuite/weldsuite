@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "Gaskkalduhte",
+    "tryAgain": "Geahččal fas",
+    "continue": "Joatkke",
+    "signOut": "Čálit olggos",
+    "loading": "Viežžamin…",
+    "save": "Vurke",
+    "delete": "Sihko",
+    "edit": "Rievdat",
+    "done": "Gárvvis",
+    "close": "Gidde",
+    "add": "Lasit",
+    "search": "Ohcat",
+    "today": "Odne",
+    "yesterday": "Ikte",
+    "tomorrow": "Ihttin",
+    "none": "Ii makkárge"
+  },
+  "signIn": {
+    "button": "Čálit sisa",
+    "createAccount": "Ráhkat konto",
+    "server": "Bálvalus: {server}",
+    "failed": "Sisačálihus ii lihkostuvvan. Geahččal fas.",
+    "unreachable": "Sisačálihusbálvalussii ii olahuvvo. Dárkkis oktavuođa ja geahččal fas."
+  },
+  "server": {
+    "unreachable": "{server}:ii ii olahuvvo. Dárkkis oktavuođa ja geahččal fas.",
+    "notWeldsuite": "{server} ii leat WeldSuite-bálvalus.",
+    "noMobileSignIn": "{server} ii vel lobit mobiilaappaid. Jeara su hálddašeaddjis.",
+    "appUnavailable": "{app} ii leat olámuttos {server}:s."
+  },
+  "workspace": {
+    "choose": "Vállje bargosaji",
+    "loading": "Du bargosajit viežžojuvvojit…",
+    "noneTitle": "Ii vel bargosadji",
+    "noneDescription": "Du konto ii leat WeldSuite-bargosajis. Ráhkat okta neahtas, dahje bivdde bovdehusa, ja dárkkis fas.",
+    "checkAgain": "Dárkkis fas"
+  },
+  "lock": {
+    "title": "{app} lea lohkkaduvvon",
+    "unlock": "Rabat",
+    "noScreenLockTitle": "Ceggte ruovttu lohkkaduhttima",
+    "noScreenLockDescription": "{app} doallá du dieđuid du telefovnna lohkkaduhttima duohken. Ásat beassansáni, PIN:a dahje málle Heivehusain ja boađe ruovttoluotta.",
+    "openSettings": "Raba heivehusaid"
+  },
+  "update": {
+    "title": "Ođasmahte {app}",
+    "description": "Dát {app}-veršuvdna ii šat doaimma du bálvalusain. Ođasmahte dan joatkkáhan.",
+    "button": "Raba vuovdemis"
+  },
+  "errors": {
+    "generic": "Juoga mannjánii. Geahččal ođđasit.",
+    "offline": "Don leat offline. Čatnas interneahttii ja geahččal fas.",
+    "forbidden": "Don it beasa dása. Jeara bargosaji hálddašeaddjis.",
+    "notFound": "Dát ii gávdno šat.",
+    "loadFailed": "Dát ii sáhttán viežžojuvvot."
+  },
+  "settings": {
+    "title": "Heivehusat",
+    "account": "Konto",
+    "workspace": "Bargosadji",
+    "switchWorkspace": "Molsso bargosaji",
+    "server": "Bálvalus",
+    "security": "Sihkkarvuohta",
+    "lock": "Lohkkaduhte {method}:in",
+    "lockDescription": "{app} jearrá {method} go rabat dan, ja fas minuhta maŋŋel duogážis.",
+    "passcode": "Beassansátni",
+    "appearance": "Hámit",
+    "system": "Vuogádat",
+    "light": "Čuovgga",
+    "dark": "Sevnnjes",
+    "language": "Giella",
+    "notifications": "Dieđáhusat",
+    "notificationsOn": "Alde",
+    "notificationsOff": "Dieđáhusat leat eret {app}:s. Čuvge daid du telefovnna heivehusain.",
+    "openSettings": "Raba heivehusaid",
+    "signOut": "Čálit olggos",
+    "signOutTitle": "Čálit olggos {app}:s?",
+    "signOutMessage": "Dárbbahat čálihit sisa fas vai sáhtát geavahit {app}:a dán telefovnnas.",
+    "version": "Veršuvdna {version}",
+    "deleteAccount": "Sihko konto",
+    "deleteAccountTitle": "Sihko du konto?",
+    "deleteAccountMessage": "Du konto, profiila ja beassan juohke bargosadjái sihkkojuvvojit agálaččat. Don loahpaheaddjit dán iežat konttosiiddus.",
+    "deleteAccountContinue": "Mana mu konttu lusa",
+    "deleteAccountUnavailable": "Du bálvalus ii fálle dán appas. Bivdde su hálddašeaddji sihkkut du konto."
+  }
+}

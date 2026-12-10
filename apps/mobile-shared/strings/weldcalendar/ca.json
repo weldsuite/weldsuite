@@ -1,0 +1,211 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "El teu calendari, estiguis on estiguis"
+  },
+  "common": {
+    "create": "Crea",
+    "notSet": "No definit",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Reunió",
+    "call": "Truca",
+    "appointment": "Cita",
+    "event": "Esdeveniment",
+    "reminder": "Tasca",
+    "other": "Altres"
+  },
+  "status": {
+    "confirmed": "Confirmada",
+    "tentative": "Provisional",
+    "cancelled": "Cancel·lada"
+  },
+  "priority": {
+    "low": "Baixa",
+    "normal": "Normal",
+    "high": "Alta",
+    "urgent": "Urgent"
+  },
+  "response": {
+    "accepted": "Hi aniré",
+    "declined": "No hi aniré",
+    "tentative": "Potser",
+    "pending": "Sense resposta"
+  },
+  "tabs": {
+    "agenda": "Calendari",
+    "month": "Mes",
+    "calendars": "Calendaris",
+    "more": "Més"
+  },
+  "agenda": {
+    "title": "Calendari",
+    "newEvent": "Esdeveniment nou",
+    "emptyTitle": "No hi ha esdeveniments propers",
+    "emptyDescription": "No hi ha esdeveniments programats en aquest període.",
+    "allDay": "Tot el dia",
+    "eventCount": {
+      "one": "{count} esdeveniment",
+      "other": "{count} esdeveniments",
+      "many": "{count} esdeveniments"
+    }
+  },
+  "schedule": {
+    "earlier": "Anteriors",
+    "yesterday": "Ahir",
+    "today": "Avui",
+    "tomorrow": "Demà",
+    "thisWeek": "Aquesta setmana",
+    "nextWeek": "Setmana vinent",
+    "later": "Més tard"
+  },
+  "month": {
+    "previousMonth": "Mes anterior",
+    "nextMonth": "El mes que ve",
+    "noEventsTitle": "Res aquest dia",
+    "noEventsDescription": "Toca el signe més per afegir un esdeveniment."
+  },
+  "calendars": {
+    "title": "Calendaris",
+    "mine": "Els meus calendaris",
+    "shared": "Compartits amb mi",
+    "newCalendar": "Crea un calendari",
+    "nameLabel": "Nom",
+    "namePlaceholder": "p. ex., Feina, Personal",
+    "colorLabel": "Color",
+    "colorNames": {
+      "blue": "Blau",
+      "red": "Vermell",
+      "green": "Verd",
+      "amber": "Ambre",
+      "violet": "Violat",
+      "pink": "Rosa",
+      "cyan": "Cian",
+      "orange": "Taronja",
+      "teal": "Verd blavós",
+      "indigo": "Índigo"
+    },
+    "createFailed": "No s'ha pogut crear el calendari",
+    "emptyTitle": "Encara no hi ha calendaris",
+    "emptyDescription": "Crea'n un per començar a programar.",
+    "ensureFailed": "No s'ha pogut configurar el calendari per defecte"
+  },
+  "event": {
+    "detailTitle": "Esdeveniment",
+    "notFound": "Aquest esdeveniment ja no existeix.",
+    "edit": "Edita l'esdeveniment",
+    "delete": "Suprimeix l'esdeveniment",
+    "deleteFailed": "No s'ha pogut suprimir l'esdeveniment",
+    "deleteTitle": "Suprimir l'esdeveniment?",
+    "deleteMessage": "«{title}» se suprimirà. No es pot desfer.",
+    "deleteAttendeesMessage": "Segur que vols suprimir aquest esdeveniment? Aquesta acció no es pot desfer.",
+    "deleteAndNotify": "Suprimeix i notifica",
+    "deleteQuietly": "Suprimeix sense notificar",
+    "addDescription": "Afegeix una descripció...",
+    "details": "Detalls",
+    "type": "Tipus",
+    "calendar": "Calendari",
+    "when": "Quan",
+    "repeats": "Repeteix",
+    "priority": "Prioritat",
+    "status": "Estat",
+    "location": "Ubicació",
+    "meeting": "Reunió",
+    "attendees": "Assistents",
+    "created": "Creat",
+    "setPriority": "Defineix la prioritat",
+    "setLocation": "Defineix la ubicació",
+    "addAttendees": "Afegeix assistents",
+    "task": "Tasca",
+    "autoScheduled": "Programat automàticament",
+    "autoScheduledHint": "Col·locat per WeldSuite a partir d'una tasca o activitat enllaçada.",
+    "readOnly": "Només visualització",
+    "readOnlyHint": "Aquest calendari es comparteix amb tu en mode de lectura."
+  },
+  "eventForm": {
+    "newTitle": "Esdeveniment nou",
+    "editTitle": "Edita l'esdeveniment",
+    "titleLabel": "Títol",
+    "titlePlaceholder": "Títol de l'esdeveniment",
+    "titleRequired": "El títol és obligatori",
+    "descriptionLabel": "Descripció",
+    "descriptionPlaceholder": "Afegeix una descripció",
+    "calendarLabel": "Calendari",
+    "typeLabel": "Tipus",
+    "allDayLabel": "Esdeveniment de dia sencer",
+    "startsLabel": "Comença",
+    "endsLabel": "Fi",
+    "locationLabel": "Ubicació",
+    "locationPlaceholder": "Afegeix la ubicació",
+    "virtualLabel": "Reunió virtual",
+    "meetingUrlLabel": "URL de la reunió",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Introdueix una URL vàlida, que comenci per http:// o https://",
+    "statusLabel": "Estat",
+    "priorityLabel": "Prioritat",
+    "repeatLabel": "Repeteix",
+    "attendeesLabel": "Convidats",
+    "addGuests": "Afegeix convidats",
+    "attendeeEmailPlaceholder": "Adreça electrònica",
+    "addAttendee": "Afegeix un convidat",
+    "removeAttendee": "Elimina {name}",
+    "attendeeInvalid": "Introdueix una adreça de correu electrònic vàlida",
+    "attendeeDuplicate": "Aquest convidat ja és a la llista",
+    "attendeeLimit": "Un esdeveniment pot tenir com a màxim 100 convidats",
+    "notifyLabel": "Envia un correu d'actualització a tots els participants",
+    "submitCreate": "Crea",
+    "submitSave": "Actualitza",
+    "noWritableCalendar": "Necessites un calendari que puguis editar abans d'afegir esdeveniments.",
+    "endBeforeStart": "La finalització ha de ser posterior a l'inici",
+    "pickDate": "Tria una data",
+    "pickTime": "Tria una hora",
+    "createFailed": "No s'ha pogut crear l'esdeveniment",
+    "updateFailed": "No s'ha pogut desar l'esdeveniment"
+  },
+  "repeat": {
+    "none": "No es repeteix",
+    "daily": "Cada dia",
+    "weekdays": "Cada dia laborable",
+    "weekly": "Cada setmana",
+    "monthly": "Cada mes",
+    "yearly": "Cada any",
+    "everyDays": {
+      "one": "Cada {count} dia",
+      "other": "Cada {count} dies",
+      "many": "Cada {count} dies"
+    },
+    "everyWeeks": {
+      "one": "Cada {count} setmana",
+      "other": "Cada {count} setmanes",
+      "many": "Cada {count} setmanes"
+    },
+    "everyMonths": {
+      "one": "Cada {count} mes",
+      "other": "Cada {count} mesos",
+      "many": "Cada {count} mesos"
+    },
+    "everyYears": {
+      "one": "Cada {count} any",
+      "other": "Cada {count} anys",
+      "many": "Cada {count} anys"
+    },
+    "onDays": "{rule} els {days}",
+    "until": "{rule}, fins al {date}",
+    "times": {
+      "one": "{count} vegada",
+      "other": "{count} vegades",
+      "many": "{count} vegades"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Es repeteix amb una programació personalitzada",
+    "keepCustom": "Conserva la programació actual"
+  },
+  "settings": {
+    "title": "Més",
+    "privacy": "Privacitat",
+    "privacyPolicy": "Política de privadesa",
+    "terms": "Condicions del servei",
+    "contactSupport": "Contacta amb el suport"
+  }
+}

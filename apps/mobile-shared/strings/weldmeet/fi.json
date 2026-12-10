@@ -1,0 +1,212 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Videokokoukset liikkeellä"
+  },
+  "tabs": {
+    "upcoming": "Tulevat",
+    "history": "Historia",
+    "people": "Henkilöt",
+    "settings": "Asetukset"
+  },
+  "upcoming": {
+    "title": "Tulevat",
+    "liveNow": "Suorana nyt",
+    "today": "Tänään",
+    "tomorrow": "Huomenna",
+    "later": "Myöhemmin",
+    "noDate": "Ei ajoitettu",
+    "empty": "Ei tulevia kokouksia",
+    "emptyDescription": "Aloita kokous nyt tai ajasta se myöhemmäksi.",
+    "newMeeting": "Uusi kokous",
+    "joinWithCode": "Liity koodilla"
+  },
+  "history": {
+    "title": "Historia",
+    "searchPlaceholder": "Hae kokouksia",
+    "searchClear": "Tyhjennä haku",
+    "empty": "Ei menneitä kokouksia",
+    "emptyDescription": "Päättyneet kokoukset näkyvät täällä.",
+    "noResults": "Hakua vastaavia kokouksia ei löytynyt",
+    "participants": {
+      "one": "{count} henkilö",
+      "other": "{count} henkilöä"
+    }
+  },
+  "people": {
+    "title": "Henkilöt",
+    "searchPlaceholder": "Hae henkilöitä",
+    "empty": "Ei vielä yhteyshenkilöitä",
+    "emptyDescription": "Työtilasi yhteyshenkilöt näkyvät täällä.",
+    "noResults": "Hakua vastaavia henkilöitä ei löytynyt",
+    "meetings": "Kokoukset",
+    "noMeetings": "Ei vielä kokouksia tämän henkilön kanssa",
+    "email": "Sähköposti",
+    "phone": "Puhelin",
+    "meetNow": "Tapaa nyt",
+    "meetNowHint": "Aloittaa kokouksen ja lähettää linkin heille sähköpostilla.",
+    "meetingWith": "Kokous: {name}"
+  },
+  "list": {
+    "loadMoreError": "Lisää ei voitu ladata.",
+    "untitled": "Nimetön kokous"
+  },
+  "status": {
+    "scheduled": "Ajastettu",
+    "inProgress": "Tuotanto",
+    "completed": "Valmis",
+    "cancelled": "Peruutettu",
+    "failed": "Epäonnistui"
+  },
+  "meeting": {
+    "title": "Kokous",
+    "join": "Liity kokoukseen",
+    "start": "Aloita kokous",
+    "notScheduled": "Ei ajoitettu",
+    "organizer": "Järjestäjä",
+    "you": "Sinä",
+    "joinCode": "Liittymiskoodi",
+    "copyCode": "Kopioi koodi",
+    "codeCopied": "Koodi kopioitu",
+    "copyLink": "Kopioi linkki",
+    "linkCopied": "Linkki kopioitu",
+    "share": "Jaa kutsu",
+    "shareText": "Liity WeldMeet-kokoukseeni \"{title}\": {link}",
+    "attendees": "Henkilöt",
+    "noAttendees": "Toistaiseksi vain sinä",
+    "invite": "Kutsu ihmisiä",
+    "inviteHint": "He saavat sähköpostin, jossa on linkki.",
+    "inviteEmail": "Sähköpostiosoite",
+    "inviteSend": "Lähetä kutsu",
+    "invited": "Kutsu lähetetty",
+    "invalidEmail": "Anna kelvollinen sähköpostiosoite",
+    "rename": "Nimeä uudelleen",
+    "renameTitle": "Nimeä kokous uudelleen",
+    "renamed": "Kokous nimetty uudelleen",
+    "nameLabel": "Nimi",
+    "waitingRoom": "Odotushuone",
+    "waitingRoomHint": "Linkistä tulevat vieraat odottavat, kunnes päästät heidät sisään.",
+    "cancel": "Peruuta kokous",
+    "cancelTitle": "Perutaanko tämä kokous?",
+    "cancelMessage": "Kaikki kutsutut näkevät sen peruttuna. Tätä ei voi peruuttaa.",
+    "cancelKeep": "Säilytä",
+    "cancelled": "Kokous peruttu",
+    "chatHistory": "Chat",
+    "noChat": "Kukaan ei kirjoittanut keskusteluun.",
+    "loadError": "Tätä kokousta ei voitu ladata",
+    "actionFailed": "Se ei onnistunut. Yritä uudelleen.",
+    "durationMinutes": "{minutes} min",
+    "durationHours": "{hours} h {minutes} min"
+  },
+  "recording": {
+    "title": "Tallenne",
+    "recording": "Tallennetaan nyt",
+    "processing": "Käsitellään tallennetta…",
+    "failed": "Tallennus epäonnistui",
+    "play": "Katso tallenne",
+    "listen": "Kuuntele"
+  },
+  "transcript": {
+    "title": "Litterointi",
+    "summary": "Yhteenveto",
+    "processing": "Litteroitua tekstiä luodaan…",
+    "failed": "Litteroitua tekstiä ei voitu luoda",
+    "empty": "Mitään ei sanottu.",
+    "show": "Näytä litteroitu teksti",
+    "speaker": "Puhuja"
+  },
+  "newMeeting": {
+    "title": "Uusi kokous",
+    "startNow": "Aloita kokous nyt",
+    "startNowHint": "Hanki jaettava koodi ja siirry suoraan sisään.",
+    "schedule": "Ajasta myöhemmäksi",
+    "nameLabel": "Nimi",
+    "description": "Kuvaus",
+    "date": "Päivämäärä",
+    "start": "Alkaa",
+    "duration": "Kesto",
+    "minutes": "{minutes} minuuttia",
+    "audioOnly": "Vain ääni",
+    "waitingRoom": "Odotushuone",
+    "create": "Aikataulu",
+    "nameRequired": "Anna kokoukselle nimi",
+    "created": "Kokous ajoitettu",
+    "failed": "Kokousta ei voitu luoda",
+    "joinTitle": "Liity kokoukseen",
+    "joinHint": "Anna koodi, kuten wm-abc-def-ghi, tai liitä kokouslinkki.",
+    "joinPlaceholder": "Koodi tai linkki",
+    "join": "Liity"
+  },
+  "join": {
+    "title": "Liity kokoukseen",
+    "looking": "Etsitään kokousta…",
+    "invalid": "Tämä ei ole kokouskoodi tai -linkki",
+    "notFound": "Millään kokouksella ei ole tätä koodia",
+    "otherWorkspace": "Tämä linkki on tarkoitettu toiselle työtilalle. Vaihda siihen ensin Asetuksissa."
+  },
+  "room": {
+    "connecting": "Liitytään…",
+    "reconnecting": "Yhdistetään uudelleen…",
+    "waitingForHost": "Odotetaan isäntää",
+    "waitingForHostHint": "Kokous alkaa, kun järjestäjä liittyy.",
+    "locked": "Tämä kokous on lukittu",
+    "unjoinable": "Tämän palvelimen kokouksiin ei voi liittyä sovelluksesta.",
+    "failed": "Kokoukseen liittyminen epäonnistui",
+    "ended": "Kokous on päättynyt",
+    "leave": "Poistu",
+    "leaveMeeting": "Poistu kokouksesta",
+    "backToMeeting": "Takaisin kokoukseen",
+    "minimize": "Takaisin sovellukseen (kokous jatkuu)",
+    "endForAll": "Päätä kokous kaikille",
+    "endTitle": "Poistutaanko kokouksesta?",
+    "endMessage": "Jätä se käyntiin muille tai päätä se kaikilta.",
+    "mute": "Mykistä",
+    "unmute": "Poista mykistys",
+    "cameraOff": "Sammuta kamera",
+    "cameraOn": "Käynnistä kamera",
+    "flipCamera": "Vaihda kameraa",
+    "audioRoute": "Äänen ulostulo",
+    "speaker": "Puhuja",
+    "earpiece": "Puhelin",
+    "headset": "Kuulokkeet",
+    "bluetooth": "Bluetooth",
+    "people": "Henkilöt",
+    "chat": "Chat",
+    "you": "Sinä",
+    "host": "Isäntä",
+    "muted": "Himmeä",
+    "sharing": "{name} jakaa näyttöään",
+    "alone": "Olet täällä ainoa",
+    "aloneHint": "Jaa koodi {code} kutsuaksesi muita.",
+    "micDenied": "WeldMeet ei voi käyttää mikrofonia. Ota se käyttöön Asetuksissa, jotta sinut kuullaan.",
+    "cameraDenied": "WeldMeet ei voi käyttää kameraa. Ota se käyttöön Asetuksissa.",
+    "waiting": {
+      "one": "{count} odottaa liittymistä",
+      "other": "{count} odottaa liittymistä"
+    }
+  },
+  "chat": {
+    "title": "Chat",
+    "empty": "Ei vielä viestejä",
+    "placeholder": "Viesti kaikille",
+    "send": "Lähetä",
+    "failed": "Viestiä ei voitu lähettää"
+  },
+  "waitlist": {
+    "title": "Odotushuone",
+    "admit": "Päästä sisään",
+    "deny": "Hylkää",
+    "empty": "Kukaan ei odota"
+  },
+  "settings": {
+    "title": "Asetukset"
+  },
+  "notifications": {
+    "channel": "Kokoukset"
+  },
+  "service": {
+    "channel": "Kokous käynnissä",
+    "title": "Kokouksessa",
+    "text": "Palaa kokoukseen {title} napauttamalla"
+  }
+}

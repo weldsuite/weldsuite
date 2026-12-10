@@ -1,0 +1,216 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Spotkania wideo w podróży"
+  },
+  "tabs": {
+    "upcoming": "Nadchodzące",
+    "history": "Historia",
+    "people": "Osoby",
+    "settings": "Ustawienia"
+  },
+  "upcoming": {
+    "title": "Nadchodzące",
+    "liveNow": "Na żywo",
+    "today": "Dzisiaj",
+    "tomorrow": "Jutro",
+    "later": "Później",
+    "noDate": "Niezaplanowane",
+    "empty": "Brak nadchodzących spotkań",
+    "emptyDescription": "Rozpocznij spotkanie teraz lub zaplanuj je na później.",
+    "newMeeting": "Nowe spotkanie",
+    "joinWithCode": "Dołącz za pomocą kodu"
+  },
+  "history": {
+    "title": "Historia",
+    "searchPlaceholder": "Szukaj spotkań",
+    "searchClear": "Wyczyść wyszukiwanie",
+    "empty": "Brak minionych spotkań",
+    "emptyDescription": "Zakończone spotkania pojawią się tutaj.",
+    "noResults": "Żadne spotkanie nie pasuje do wyszukiwania",
+    "participants": {
+      "one": "{count} osoba",
+      "few": "{count} osoby",
+      "many": "{count} osób",
+      "other": "{count} osoby"
+    }
+  },
+  "people": {
+    "title": "Osoby",
+    "searchPlaceholder": "Szukaj osób",
+    "empty": "Brak kontaktów",
+    "emptyDescription": "Kontakty Twojej przestrzeni roboczej pojawią się tutaj.",
+    "noResults": "Nikt nie pasuje do wyszukiwania",
+    "meetings": "Spotkania",
+    "noMeetings": "Brak spotkań z tą osobą",
+    "email": "E-mail",
+    "phone": "Telefon",
+    "meetNow": "Spotkaj się teraz",
+    "meetNowHint": "Rozpoczyna spotkanie i wysyła im link e-mailem.",
+    "meetingWith": "Spotkanie z: {name}"
+  },
+  "list": {
+    "loadMoreError": "Nie udało się wczytać więcej.",
+    "untitled": "Spotkanie bez tytułu"
+  },
+  "status": {
+    "scheduled": "Zaplanowana",
+    "inProgress": "Na żywo",
+    "completed": "Zakończona",
+    "cancelled": "Anulowana",
+    "failed": "Nie powiodło się"
+  },
+  "meeting": {
+    "title": "Spotkanie",
+    "join": "Dołącz do spotkania",
+    "start": "Rozpocznij spotkanie",
+    "notScheduled": "Niezaplanowane",
+    "organizer": "Organizator",
+    "you": "Ty",
+    "joinCode": "Kod dołączenia",
+    "copyCode": "Kopiuj kod",
+    "codeCopied": "Skopiowano kod",
+    "copyLink": "Kopiuj link",
+    "linkCopied": "Link skopiowany",
+    "share": "Udostępnij zaproszenie",
+    "shareText": "Dołącz do mojego spotkania WeldMeet „{title}”: {link}",
+    "attendees": "Osoby",
+    "noAttendees": "Na razie tylko Ty",
+    "invite": "Zaproś osoby",
+    "inviteHint": "Dostaną e-mail z linkiem.",
+    "inviteEmail": "Adres e-mail",
+    "inviteSend": "Wyślij zaproszenie",
+    "invited": "Zaproszenie wysłane",
+    "invalidEmail": "Wpisz prawidłowy adres e-mail",
+    "rename": "Zmień nazwę",
+    "renameTitle": "Zmień nazwę spotkania",
+    "renamed": "Zmieniono nazwę spotkania",
+    "nameLabel": "Nazwa",
+    "waitingRoom": "Poczekalnia",
+    "waitingRoomHint": "Goście z linku czekają, aż ich wpuścisz.",
+    "cancel": "Anuluj spotkanie",
+    "cancelTitle": "Anulować to spotkanie?",
+    "cancelMessage": "Wszyscy zaproszeni zobaczą je jako anulowane. Tej operacji nie można cofnąć.",
+    "cancelKeep": "Zachowaj go",
+    "cancelled": "Anulowano spotkanie",
+    "chatHistory": "Czat",
+    "noChat": "Nikt nic nie napisał na czacie.",
+    "loadError": "Nie udało się wczytać tego spotkania",
+    "actionFailed": "Coś poszło nie tak. Spróbuj ponownie.",
+    "durationMinutes": "{minutes} min",
+    "durationHours": "{hours} godz. {minutes} min"
+  },
+  "recording": {
+    "title": "Nagranie",
+    "recording": "Trwa nagrywanie",
+    "processing": "Przetwarzanie nagrania…",
+    "failed": "Nagranie nie powiodło się",
+    "play": "Obejrzyj nagranie",
+    "listen": "Odsłuchaj"
+  },
+  "transcript": {
+    "title": "Transkrypcja",
+    "summary": "Podsumowanie",
+    "processing": "Trwa tworzenie transkrypcji…",
+    "failed": "Nie udało się utworzyć transkrypcji",
+    "empty": "Nic nie powiedziano.",
+    "show": "Pokaż transkrypcję",
+    "speaker": "Mówca"
+  },
+  "newMeeting": {
+    "title": "Nowe spotkanie",
+    "startNow": "Rozpocznij spotkanie teraz",
+    "startNowHint": "Uzyskaj kod do udostępnienia i wejdź od razu.",
+    "schedule": "Zaplanuj na później",
+    "nameLabel": "Nazwa",
+    "description": "Opis",
+    "date": "Data",
+    "start": "Początek",
+    "duration": "Czas trwania",
+    "minutes": "{minutes} min",
+    "audioOnly": "Tylko dźwięk",
+    "waitingRoom": "Poczekalnia",
+    "create": "Harmonogram",
+    "nameRequired": "Nadaj spotkaniu nazwę",
+    "created": "Zaplanowano spotkanie",
+    "failed": "Nie udało się utworzyć spotkania",
+    "joinTitle": "Dołącz do spotkania",
+    "joinHint": "Wpisz kod w rodzaju wm-abc-def-ghi lub wklej link do spotkania.",
+    "joinPlaceholder": "Kod lub link",
+    "join": "Dołącz"
+  },
+  "join": {
+    "title": "Dołącz do spotkania",
+    "looking": "Wyszukiwanie spotkania…",
+    "invalid": "To nie jest kod ani link do spotkania",
+    "notFound": "Żadne spotkanie nie ma takiego kodu",
+    "otherWorkspace": "Ten link dotyczy innej przestrzeni roboczej. Najpierw przełącz się na nią w Ustawieniach."
+  },
+  "room": {
+    "connecting": "Dołączanie…",
+    "reconnecting": "Ponowne łączenie…",
+    "waitingForHost": "Oczekiwanie na gospodarza",
+    "waitingForHostHint": "Spotkanie rozpocznie się, gdy dołączy organizator.",
+    "locked": "To spotkanie jest zablokowane",
+    "unjoinable": "Do spotkań na tym serwerze nie można dołączyć z aplikacji.",
+    "failed": "Nie udało się dołączyć do spotkania",
+    "ended": "Spotkanie się zakończyło",
+    "leave": "Wyjdź",
+    "leaveMeeting": "Opuść spotkanie",
+    "backToMeeting": "Wróć do spotkania",
+    "minimize": "Wróć do aplikacji (spotkanie trwa dalej)",
+    "endForAll": "Zakończ spotkanie dla wszystkich",
+    "endTitle": "Opuścić spotkanie?",
+    "endMessage": "Pozostaw je włączone dla pozostałych lub zakończ dla wszystkich.",
+    "mute": "Wycisz",
+    "unmute": "Wyłącz wyciszenie",
+    "cameraOff": "Wyłącz kamerę",
+    "cameraOn": "Włącz kamerę",
+    "flipCamera": "Przełącz kamerę",
+    "audioRoute": "Wyjście audio",
+    "speaker": "Mówca",
+    "earpiece": "Telefon",
+    "headset": "Słuchawki",
+    "bluetooth": "Bluetooth",
+    "people": "Osoby",
+    "chat": "Czat",
+    "you": "Ty",
+    "host": "Gospodarz",
+    "muted": "Wyciszony",
+    "sharing": "{name} udostępnia swój ekran",
+    "alone": "Jesteś tu sam",
+    "aloneHint": "Udostępnij kod {code}, aby zaprosić innych.",
+    "micDenied": "WeldMeet nie może używać mikrofonu. Włącz go w Ustawieniach, aby być słyszanym.",
+    "cameraDenied": "WeldMeet nie może używać kamery. Włącz ją w Ustawieniach.",
+    "waiting": {
+      "one": "{count} osoba czeka na dołączenie",
+      "few": "{count} osoby czekają na dołączenie",
+      "many": "{count} osób czeka na dołączenie",
+      "other": "{count} osoby czekają na dołączenie"
+    }
+  },
+  "chat": {
+    "title": "Czat",
+    "empty": "Brak wiadomości",
+    "placeholder": "Napisz do wszystkich",
+    "send": "Wyślij",
+    "failed": "Nie udało się wysłać wiadomości"
+  },
+  "waitlist": {
+    "title": "Poczekalnia",
+    "admit": "Wpuść",
+    "deny": "Odmów",
+    "empty": "Nikt nie czeka"
+  },
+  "settings": {
+    "title": "Ustawienia"
+  },
+  "notifications": {
+    "channel": "Spotkania"
+  },
+  "service": {
+    "channel": "Spotkanie w toku",
+    "title": "Na spotkaniu",
+    "text": "Dotknij, aby wrócić do: {title}"
+  }
+}

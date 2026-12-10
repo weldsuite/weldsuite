@@ -1,0 +1,217 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "Jūsų kalendorius, kad ir kur būtumėte"
+  },
+  "common": {
+    "create": "Sukurti",
+    "notSet": "Nenustatyta",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Susitikimas",
+    "call": "Skambinti",
+    "appointment": "Susitikimas",
+    "event": "Įvykis",
+    "reminder": "Užduotis",
+    "other": "Kita"
+  },
+  "status": {
+    "confirmed": "Patvirtintas",
+    "tentative": "Preliminarus",
+    "cancelled": "Atšaukta"
+  },
+  "priority": {
+    "low": "Žemas",
+    "normal": "Įprastas",
+    "high": "Aukštas",
+    "urgent": "Skubus"
+  },
+  "response": {
+    "accepted": "Dalyvausiu",
+    "declined": "Nedalyvausiu",
+    "tentative": "Galbūt",
+    "pending": "Neatsakyta"
+  },
+  "tabs": {
+    "agenda": "Grafikas",
+    "month": "Mėnuo",
+    "calendars": "Kalendoriai",
+    "more": "Daugiau"
+  },
+  "agenda": {
+    "title": "Grafikas",
+    "newEvent": "Naujas įvykis",
+    "emptyTitle": "Būsimų įvykių nėra",
+    "emptyDescription": "Šiuo laikotarpiu įvykių nesuplanuota.",
+    "allDay": "Visą dieną",
+    "eventCount": {
+      "one": "{count} įvykis",
+      "few": "{count} įvykiai",
+      "other": "{count} įvykių",
+      "many": "{count} įvykių"
+    }
+  },
+  "schedule": {
+    "earlier": "Anksčiau",
+    "yesterday": "Vakar",
+    "today": "Šiandien",
+    "tomorrow": "Rytoj",
+    "thisWeek": "Šią savaitę",
+    "nextWeek": "Kitą savaitę",
+    "later": "Vėliau"
+  },
+  "month": {
+    "previousMonth": "Ankstesnis mėnuo",
+    "nextMonth": "Kitą mėnesį",
+    "noEventsTitle": "Šią dieną nieko nėra",
+    "noEventsDescription": "Palieskite pliusą, kad pridėtumėte įvykį."
+  },
+  "calendars": {
+    "title": "Kalendoriai",
+    "mine": "Mano kalendoriai",
+    "shared": "Su manimi bendrinami",
+    "newCalendar": "Sukurti kalendorių",
+    "nameLabel": "Pavadinimas",
+    "namePlaceholder": "pvz., Darbas, Asmeninis",
+    "colorLabel": "Spalva",
+    "colorNames": {
+      "blue": "Mėlyna",
+      "red": "Raudona",
+      "green": "Žalia",
+      "amber": "Gintaro",
+      "violet": "Violetinė",
+      "pink": "Rožinė",
+      "cyan": "Žydra",
+      "orange": "Oranžinė",
+      "teal": "Žalsvai mėlyna",
+      "indigo": "Indigo"
+    },
+    "createFailed": "Nepavyko sukurti kalendoriaus",
+    "emptyTitle": "Kalendorių dar nėra",
+    "emptyDescription": "Sukurkite vieną, kad pradėtumėte planuoti.",
+    "ensureFailed": "Nepavyko nustatyti jūsų numatytojo kalendoriaus"
+  },
+  "event": {
+    "detailTitle": "Įvykis",
+    "notFound": "Šio įvykio nebėra.",
+    "edit": "Redaguoti įvykį",
+    "delete": "Ištrinti įvykį",
+    "deleteFailed": "Nepavyko ištrinti įvykio",
+    "deleteTitle": "Ištrinti įvykį?",
+    "deleteMessage": "„{title}“ bus ištrintas. Šio veiksmo atšaukti negalima.",
+    "deleteAttendeesMessage": "Ar tikrai norite ištrinti šį įvykį? Šio veiksmo atšaukti negalima.",
+    "deleteAndNotify": "Ištrinti ir pranešti",
+    "deleteQuietly": "Ištrinti nepranešant",
+    "addDescription": "Pridėti aprašymą...",
+    "details": "Išsami informacija",
+    "type": "Tipas",
+    "calendar": "Kalendorius",
+    "when": "Kada",
+    "repeats": "Kartoti",
+    "priority": "Prioritetas",
+    "status": "Būsena",
+    "location": "Vieta",
+    "meeting": "Susitikimas",
+    "attendees": "Dalyviai",
+    "created": "Sukurta",
+    "setPriority": "Nustatyti prioritetą",
+    "setLocation": "Nustatyti vietą",
+    "addAttendees": "Pridėti dalyvių",
+    "task": "Užduotis",
+    "autoScheduled": "Suplanuota automatiškai",
+    "autoScheduledHint": "Įvykį įdėjo WeldSuite iš susietos užduoties ar veiklos.",
+    "readOnly": "Tik peržiūra",
+    "readOnlyHint": "Šis kalendorius bendrinamas su jumis peržiūrai."
+  },
+  "eventForm": {
+    "newTitle": "Naujas įvykis",
+    "editTitle": "Redaguoti įvykį",
+    "titleLabel": "Pavadinimas",
+    "titlePlaceholder": "Įvykio pavadinimas",
+    "titleRequired": "Pavadinimas privalomas",
+    "descriptionLabel": "Aprašas",
+    "descriptionPlaceholder": "Pridėti aprašą",
+    "calendarLabel": "Kalendorius",
+    "typeLabel": "Tipas",
+    "allDayLabel": "Visos dienos įvykis",
+    "startsLabel": "Pradėti",
+    "endsLabel": "Pabaiga",
+    "locationLabel": "Vieta",
+    "locationPlaceholder": "Pridėti vietą",
+    "virtualLabel": "Virtualus susitikimas",
+    "meetingUrlLabel": "Susitikimo URL",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Įveskite tinkamą URL, prasidedantį http:// arba https://",
+    "statusLabel": "Būsena",
+    "priorityLabel": "Prioritetas",
+    "repeatLabel": "Kartoti",
+    "attendeesLabel": "Svečiai",
+    "addGuests": "Pridėti svečių",
+    "attendeeEmailPlaceholder": "El. pašto adresas",
+    "addAttendee": "Pridėti svečią",
+    "removeAttendee": "Pašalinti {name}",
+    "attendeeInvalid": "Įveskite tinkamą el. pašto adresą",
+    "attendeeDuplicate": "Šis svečias jau yra sąraše",
+    "attendeeLimit": "Įvykis gali turėti daugiausia 100 svečių",
+    "notifyLabel": "Išsiųsti naujinimo laišką visiems dalyviams",
+    "submitCreate": "Sukurti",
+    "submitSave": "Atnaujinti",
+    "noWritableCalendar": "Prieš pridėdami įvykių, jums reikia kalendoriaus, kurį galite redaguoti.",
+    "endBeforeStart": "Pabaiga turi būti po pradžios",
+    "pickDate": "Pasirinkite datą",
+    "pickTime": "Pasirinkite laiką",
+    "createFailed": "Nepavyko sukurti įvykio",
+    "updateFailed": "Nepavyko išsaugoti įvykio"
+  },
+  "repeat": {
+    "none": "Nesikartoja",
+    "daily": "Kasdien",
+    "weekdays": "Kiekvieną darbo dieną",
+    "weekly": "Kas savaitę",
+    "monthly": "Kas mėnesį",
+    "yearly": "Kasmet",
+    "everyDays": {
+      "one": "Kas {count} d.",
+      "few": "Kas {count} d.",
+      "other": "Kas {count} d.",
+      "many": "Kas {count} d."
+    },
+    "everyWeeks": {
+      "one": "Kas {count} sav.",
+      "few": "Kas {count} sav.",
+      "other": "Kas {count} sav.",
+      "many": "Kas {count} sav."
+    },
+    "everyMonths": {
+      "one": "Kas {count} mėn.",
+      "few": "Kas {count} mėn.",
+      "other": "Kas {count} mėn.",
+      "many": "Kas {count} mėn."
+    },
+    "everyYears": {
+      "one": "Kas {count} m.",
+      "few": "Kas {count} m.",
+      "other": "Kas {count} m.",
+      "many": "Kas {count} m."
+    },
+    "onDays": "{rule}, dienomis: {days}",
+    "until": "{rule}, iki {date}",
+    "times": {
+      "one": "{count} k.",
+      "few": "{count} k.",
+      "other": "{count} k.",
+      "many": "{count} k."
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Kartojasi pagal pasirinktinį tvarkaraštį",
+    "keepCustom": "Palikti dabartinį tvarkaraštį"
+  },
+  "settings": {
+    "title": "Daugiau",
+    "privacy": "Privatumas",
+    "privacyPolicy": "Privatumo politika",
+    "terms": "Paslaugų teikimo sąlygos",
+    "contactSupport": "Susisiekti su palaikymo komanda"
+  }
+}

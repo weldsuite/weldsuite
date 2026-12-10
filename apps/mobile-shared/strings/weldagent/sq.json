@@ -1,0 +1,188 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "Agjentë AI për hapësirën tuaj të punës"
+  },
+  "tabs": {
+    "home": "Kreu",
+    "agents": "Agjentët",
+    "newChat": "Bisedë e re",
+    "activity": "Veprimtaria",
+    "more": "Më shumë"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Po mendoj…",
+    "send": "Dërgo",
+    "pause": "Pauzo",
+    "activate": "Aktivizo",
+    "runNow": "Ekzekuto tani",
+    "running": "Po ekzekutohet…",
+    "back": "Prapa"
+  },
+  "status": {
+    "draft": "Skicë",
+    "setup": "Po konfigurohet…",
+    "active": "Aktive",
+    "paused": "Në pauzë",
+    "queued": "Në radhë",
+    "running": "Në ekzekutim",
+    "completed": "Përfunduar",
+    "failed": "I dështuar",
+    "cancelled": "Anuluar",
+    "deferred": "Shtyrë",
+    "success": "Sukses"
+  },
+  "relativeTime": {
+    "never": "Kurrë",
+    "justNow": "Pak më parë",
+    "minutesAgo": "{count}m më parë",
+    "hoursAgo": "{count} orë më parë",
+    "daysAgo": "{count} ditë më parë"
+  },
+  "home": {
+    "title": "Kreu",
+    "credits": "Kreditë",
+    "creditsSub": {
+      "one": "{count} të mbetura",
+      "other": "{count} të mbetura"
+    },
+    "creditsLow": "Po mbaron",
+    "creditsEmpty": "Bosh",
+    "newChat": "Bisedë e re",
+    "newChatSub": "Bisedoni me një nga agjentët e hapësirës suaj të punës",
+    "newAgent": "Agjent i ri",
+    "recentChats": "Bisedat e fundit",
+    "recentRuns": "Ekzekutimet e fundit",
+    "emptyChats": "Ende pa biseda",
+    "emptyChatsSub": "Filloni një bisedë me një nga agjentët e hapësirës suaj të punës.",
+    "emptyRuns": "Ende pa ekzekutime agjentësh",
+    "emptyRunsSub": "Aktivizoni një agjent dhe ekzekutojeni, ose prisni që një ngjarje ta nxisë."
+  },
+  "agents": {
+    "title": "Agjentët",
+    "searchPlaceholder": "Kërko agjentë",
+    "createButton": "Agjent i ri",
+    "emptyTitle": "Ende pa agjentë",
+    "emptySub": "Krijoni një agjent të hapësirës së punës me udhëzime dhe leje.",
+    "noResultsTitle": "Asnjë agjent nuk përputhet",
+    "untitled": "Agjent pa titull",
+    "readyPreview": "Gati për bisedë",
+    "lastRun": "Ekzekutimi i fundit {time}",
+    "runs": {
+      "one": "{count} ekzekutim",
+      "other": "{count} ekzekutime"
+    }
+  },
+  "agentDetail": {
+    "title": "Agjenti",
+    "name": "Emri",
+    "namePlaceholder": "Ndihmës klientësh të mundshëm",
+    "description": "Përshkrimi",
+    "descriptionPlaceholder": "Çfarë bën ky agjent",
+    "instructions": "Udhëzimet",
+    "instructionsPlaceholder": "Kur krijohet një kontakt i ri, listo personat e fundit…",
+    "permissions": "Lejet",
+    "permissionsHint": "Mjetet zhbllokohen kur jepet leja përkatëse.",
+    "tools": "Mjete të zhbllokuara",
+    "noTools": "Ende pa mjete të zhbllokuara. Jepni leje më sipër.",
+    "runs": "Ekzekutimet e fundit",
+    "noRuns": "Ende pa ekzekutime",
+    "save": "Ruaj",
+    "saved": "U ruajt",
+    "readOnly": "Vetëm pronari i agjentit ose një administrator i hapësirës së punës mund ta ndryshojë.",
+    "delete": "Fshi agjentin",
+    "deleteConfirm": "Ta fshini këtë agjent? Historiku i ekzekutimeve ruhet.",
+    "runNow": "Ekzekuto tani",
+    "runPromptPlaceholder": "Mesazh opsional për këtë ekzekutim",
+    "runFailed": "Ekzekutimi dështoi",
+    "runSucceeded": "Ekzekutimi përfundoi",
+    "eventSubscriptions": "Abonimet te ngjarjet",
+    "chat": "Bisedo me këtë agjent"
+  },
+  "agentNew": {
+    "title": "Agjent i ri",
+    "create": "Krijo"
+  },
+  "chat": {
+    "title": "Bisedë",
+    "newTitle": "Bisedë e re",
+    "pickAgent": "Kush duhet të përgjigjet?",
+    "yourAgents": "Agjentët tuaj",
+    "needsCredits": "Bisedat kërkojnë kredite, dhe hapësira juaj e punës nuk ka më. Rimbushni për të nisur një bisedë.",
+    "composerNoCredits": "Pa kredite",
+    "composerPlaceholder": "Pyesni çfarëdo…",
+    "empty": "Dërgoni një mesazh për të filluar",
+    "creditsEmpty": "Hapësira juaj e punës ka mbaruar kreditet AI. Rimbushni në web për të vazhduar bisedën.",
+    "aiUnavailable": "AI nuk është i disponueshëm në këtë server tani.",
+    "topUp": "Shiko kreditet"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Grafik",
+      "stats": "Shifra",
+      "table": "Tabelë",
+      "records": "Regjistrime"
+    },
+    "expand": "Zgjero",
+    "share": "Ndaj të dhënat",
+    "other": "Tjetër",
+    "showAllRows": {
+      "one": "Shfaq {count} rresht",
+      "other": "Shfaq të gjithë {count} rreshtat"
+    },
+    "askPrompt": "Më trego më shumë për “{label}” te “{title}”.",
+    "askPromptValue": "Më trego më shumë për “{label}” ({value}) te “{title}”.",
+    "csv": {
+      "label": "Etiketa",
+      "value": "Vlera",
+      "change": "Ndryshimi (%)",
+      "type": "Lloji",
+      "status": "Statusi",
+      "details": "Detajet",
+      "id": "Id"
+    }
+  },
+  "activity": {
+    "title": "Veprimtaria",
+    "emptyTitle": "Ende asgjë",
+    "emptySub": "Ekzekutimet dhe përgjigjet e agjentëve do të shfaqen këtu.",
+    "triggerManual": "Manual",
+    "triggerEvent": "Ngjarje",
+    "triggerChat": "Bisedë",
+    "triggerRoutine": "Rutinë"
+  },
+  "more": {
+    "title": "Më shumë",
+    "workspace": "Hapësira e punës",
+    "credits": "Kreditë",
+    "creditsSub": "Bilanci dhe përdorimi",
+    "settings": "Cilësimet",
+    "settingsSub": "Pamja, njoftimet, dalja"
+  },
+  "credits": {
+    "title": "Kreditë",
+    "balance": "Gjendja",
+    "remaining": {
+      "one": "{count} të mbetura",
+      "other": "{count} të mbetura"
+    },
+    "allocation": "Alokimi mujor",
+    "used": "{percent}% e përdorur këtë periudhë",
+    "exhausted": "Kjo hapësirë pune ka mbaruar kreditet AI.",
+    "low": "Kreditet po mbarojnë.",
+    "topUpWeb": "Rimbush në web",
+    "topUpHint": "Bleni kredite në web: blerja brenda aplikacionit nuk është ende e disponueshme.",
+    "resets": "Rivendoset pas",
+    "daysRemaining": {
+      "one": "{count} ditë",
+      "other": "{count} ditë"
+    }
+  },
+  "settings": {
+    "title": "Cilësimet"
+  },
+  "notifications": {
+    "channel": "Ekzekutimet dhe përgjigjet e agjentëve"
+  }
+}

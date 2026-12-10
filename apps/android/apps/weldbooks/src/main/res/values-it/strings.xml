@@ -382,7 +382,7 @@
     <string name="weldbooks_expense_quick_accrue_use_tax_hint">Il fornitore non ha addebitato imposta sulle vendite su questo acquisto. L\'imposta d\'uso è maturata per il tuo stato.</string>
     <string name="weldbooks_expense_quick_amount">Importo pagato</string>
     <string name="weldbooks_expense_quick_amount_error">Inserisci un importo maggiore di zero</string>
-    <string name="weldbooks_expense_quick_amount_hint">incl. %1$s %2$s (%3$s%%)</string>
+    <string name="weldbooks_expense_quick_amount_hint">comprese %1$s %2$s (%3$s%%)</string>
     <string name="weldbooks_expense_quick_amount_hint_us">Quanto hai pagato, inclusa l\'eventuale imposta sulle vendite. L\'imposta pagata fa parte del costo.</string>
     <string name="weldbooks_expense_quick_category">Categoria</string>
     <string name="weldbooks_expense_quick_date">Data</string>

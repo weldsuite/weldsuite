@@ -1,0 +1,212 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Takime video kudo që jeni"
+  },
+  "tabs": {
+    "upcoming": "Së shpejti",
+    "history": "Historiku",
+    "people": "Persona",
+    "settings": "Cilësimet"
+  },
+  "upcoming": {
+    "title": "Së shpejti",
+    "liveNow": "Drejtpërdrejt tani",
+    "today": "Sot",
+    "tomorrow": "Nesër",
+    "later": "Më vonë",
+    "noDate": "Pa planifikuar",
+    "empty": "Asnjë takim i ardhshëm",
+    "emptyDescription": "Nisni një takim tani ose planifikoni një për më vonë.",
+    "newMeeting": "Takim i ri",
+    "joinWithCode": "Bashkohu me kod"
+  },
+  "history": {
+    "title": "Historiku",
+    "searchPlaceholder": "Kërko takime",
+    "searchClear": "Pastro kërkimin",
+    "empty": "Asnjë takim i kaluar",
+    "emptyDescription": "Takimet që kanë mbaruar shfaqen këtu.",
+    "noResults": "Asnjë takim nuk përputhet me kërkimin tuaj",
+    "participants": {
+      "one": "{count} person",
+      "other": "{count} persona"
+    }
+  },
+  "people": {
+    "title": "Persona",
+    "searchPlaceholder": "Kërko persona",
+    "empty": "Ende pa kontakte",
+    "emptyDescription": "Kontaktet e hapësirës suaj të punës shfaqen këtu.",
+    "noResults": "Askush nuk përputhet me kërkimin tuaj",
+    "meetings": "Takimet",
+    "noMeetings": "Ende pa takime me këtë person",
+    "email": "Email",
+    "phone": "Telefoni",
+    "meetNow": "Takohu tani",
+    "meetNowHint": "Fillon një takim dhe u dërgon lidhjen me e-mail.",
+    "meetingWith": "Takim me {name}"
+  },
+  "list": {
+    "loadMoreError": "Nuk u ngarkuan më shumë.",
+    "untitled": "Takim pa titull"
+  },
+  "status": {
+    "scheduled": "Planifikuar",
+    "inProgress": "Live",
+    "completed": "Përfunduar",
+    "cancelled": "Anuluar",
+    "failed": "I dështuar"
+  },
+  "meeting": {
+    "title": "Takim",
+    "join": "Bashkohu në takim",
+    "start": "Fillo takimin",
+    "notScheduled": "Pa planifikuar",
+    "organizer": "Organizuesi",
+    "you": "Ju",
+    "joinCode": "Kodi i bashkimit",
+    "copyCode": "Kopjo kodin",
+    "codeCopied": "Kodi u kopjua",
+    "copyLink": "Kopjo lidhjen",
+    "linkCopied": "Lidhja u kopjua",
+    "share": "Ndaj ftesën",
+    "shareText": "Bashkohuni në takimin tim WeldMeet \"{title}\": {link}",
+    "attendees": "Persona",
+    "noAttendees": "Deri tani vetëm ju",
+    "invite": "Fto persona",
+    "inviteHint": "Ata marrin një e-mail me lidhjen.",
+    "inviteEmail": "Adresa e email-it",
+    "inviteSend": "Dërgo ftesën",
+    "invited": "Ftesa u dërgua",
+    "invalidEmail": "Futni një adresë emaili të vlefshme",
+    "rename": "Riemërto",
+    "renameTitle": "Riemërto takimin",
+    "renamed": "Takimi u riemërua",
+    "nameLabel": "Emri",
+    "waitingRoom": "Dhoma e pritjes",
+    "waitingRoomHint": "Mysafirët nga lidhja presin derisa t'i lini të hyjnë.",
+    "cancel": "Anulo takimin",
+    "cancelTitle": "Ta anuloni këtë takim?",
+    "cancelMessage": "Të gjithë të ftuarit e shohin si të anuluar. Kjo nuk mund të zhbëhet.",
+    "cancelKeep": "Mbaje",
+    "cancelled": "Takimi u anulua",
+    "chatHistory": "Bisedë",
+    "noChat": "Askush nuk shkroi në bisedë.",
+    "loadError": "Ky takim nuk mund të ngarkohej",
+    "actionFailed": "Nuk funksionoi. Provoni përsëri.",
+    "durationMinutes": "{minutes} min",
+    "durationHours": "{hours} orë {minutes} min"
+  },
+  "recording": {
+    "title": "Incizim",
+    "recording": "Po incizohet",
+    "processing": "Po përpunohet incizimi…",
+    "failed": "Regjistrimi dështoi",
+    "play": "Shiko incizimin",
+    "listen": "Dëgjo"
+  },
+  "transcript": {
+    "title": "Transkripti",
+    "summary": "Përmbledhje",
+    "processing": "Transkriptimi po përgatitet…",
+    "failed": "Transkriptimi nuk mund të bëhej",
+    "empty": "Nuk u tha asgjë.",
+    "show": "Shfaq transkriptimin",
+    "speaker": "Folësi"
+  },
+  "newMeeting": {
+    "title": "Takim i ri",
+    "startNow": "Nis një takim tani",
+    "startNowHint": "Merrni një kod për ta ndarë dhe hyni drejtpërdrejt.",
+    "schedule": "Planifiko për më vonë",
+    "nameLabel": "Emri",
+    "description": "Përshkrimi",
+    "date": "Data",
+    "start": "Fillon",
+    "duration": "Kohëzgjatja",
+    "minutes": "{minutes} minuta",
+    "audioOnly": "Vetëm audio",
+    "waitingRoom": "Dhoma e pritjes",
+    "create": "Orari",
+    "nameRequired": "Jepini takimit një emër",
+    "created": "Takimi u planifikua",
+    "failed": "Takimi nuk mund të krijohej",
+    "joinTitle": "Bashkohu me një takim",
+    "joinHint": "Shkruani një kod si wm-abc-def-ghi ose ngjitni një lidhje takimi.",
+    "joinPlaceholder": "Kodi ose lidhja",
+    "join": "Bashkohu"
+  },
+  "join": {
+    "title": "Bashkohu me një takim",
+    "looking": "Po kërkohet takimi…",
+    "invalid": "Ky nuk është kod ose lidhje takimi",
+    "notFound": "Asnjë takim nuk ka atë kod",
+    "otherWorkspace": "Kjo lidhje është për një hapësirë tjetër pune. Ndërroni fillimisht te Cilësimet."
+  },
+  "room": {
+    "connecting": "Po bashkoheni…",
+    "reconnecting": "Po rilidhet…",
+    "waitingForHost": "Po pritet nikoqiri",
+    "waitingForHostHint": "Takimi fillon kur organizuesi bashkohet.",
+    "locked": "Ky takim është i kyçur",
+    "unjoinable": "Takimet e këtij serveri nuk mund të bashkohen nga aplikacioni.",
+    "failed": "Nuk u bashkua dot me takimin",
+    "ended": "Takimi ka përfunduar",
+    "leave": "Largohu",
+    "leaveMeeting": "Largohu nga takimi",
+    "backToMeeting": "Kthehu te takimi",
+    "minimize": "Kthehu te aplikacioni (takimi vazhdon)",
+    "endForAll": "Mbyll takimin për të gjithë",
+    "endTitle": "Të largoheni nga takimi?",
+    "endMessage": "Lëreni të vazhdojë për të tjerët ose përfundojeni për të gjithë.",
+    "mute": "Hesht",
+    "unmute": "Çhesht",
+    "cameraOff": "Fik kamerën",
+    "cameraOn": "Ndiz kamerën",
+    "flipCamera": "Ndërro kamerën",
+    "audioRoute": "Dalja e audios",
+    "speaker": "Folësi",
+    "earpiece": "Telefoni",
+    "headset": "Kufje",
+    "bluetooth": "Bluetooth",
+    "people": "Persona",
+    "chat": "Bisedë",
+    "you": "Ju",
+    "host": "Organizatori",
+    "muted": "E zbehtë",
+    "sharing": "{name} po ndan ekranin e vet",
+    "alone": "Jeni i vetmi këtu",
+    "aloneHint": "Ndani kodin {code} për të ftuar të tjerët.",
+    "micDenied": "WeldMeet nuk mund të përdorë mikrofonin. Ndizeni te Cilësimet për t'u dëgjuar.",
+    "cameraDenied": "WeldMeet nuk mund të përdorë kamerën. Ndizeni te Cilësimet.",
+    "waiting": {
+      "one": "{count} në pritje për t'u bashkuar",
+      "other": "{count} në pritje për t'u bashkuar"
+    }
+  },
+  "chat": {
+    "title": "Bisedë",
+    "empty": "Ende nuk ka mesazhe",
+    "placeholder": "Mesazh për të gjithë",
+    "send": "Dërgo",
+    "failed": "Mesazhi nuk mund të dërgohej"
+  },
+  "waitlist": {
+    "title": "Dhoma e pritjes",
+    "admit": "Pranoje",
+    "deny": "Refuzo",
+    "empty": "Askush nuk është në pritje"
+  },
+  "settings": {
+    "title": "Cilësimet"
+  },
+  "notifications": {
+    "channel": "Takimet"
+  },
+  "service": {
+    "channel": "Takim në vazhdim",
+    "title": "Në një takim",
+    "text": "Prekni për t'u kthyer te {title}"
+  }
+}

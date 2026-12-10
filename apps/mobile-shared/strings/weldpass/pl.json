@@ -1,0 +1,434 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "Angielski",
+    "nl": "Nederlands",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Français",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Español",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Ładowanie…",
+    "tryAgain": "Spróbuj ponownie",
+    "cancel": "Anuluj",
+    "save": "Zapisz",
+    "saving": "Zapisywanie…",
+    "delete": "Usuń",
+    "edit": "Edytuj",
+    "close": "Zamknij",
+    "copy": "Kopiuj",
+    "done": "Gotowe",
+    "add": "Dodaj",
+    "back": "Wstecz",
+    "on": "Włączone",
+    "off": "Wyłączone",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Hasła",
+    "vaults": "Sejfy",
+    "generator": "Generator",
+    "settings": "Ustawienia"
+  },
+  "auth": {
+    "subtitle": "Hasła Twojego zespołu na Twoim telefonie",
+    "signInTitle": "Zaloguj się do WeldPass"
+  },
+  "noWorkspace": {
+    "title": "Brak przestrzeni roboczej",
+    "description": "Twoje konto nie należy do żadnej przestrzeni roboczej WeldSuite. Utwórz ją w przeglądarce lub poproś o zaproszenie, a potem sprawdź ponownie.",
+    "create": "Utwórz przestrzeń roboczą",
+    "check": "Sprawdź ponownie",
+    "signOut": "Wyloguj się"
+  },
+  "lock": {
+    "title": "WeldPass jest zablokowany",
+    "description": "Odblokuj, aby zobaczyć swoje sejfy.",
+    "unlock": "Odblokuj",
+    "prompt": "Odblokuj WeldPass",
+    "revealPrompt": "Pokaż ten element",
+    "copyPrompt": "Kopiuj z WeldPass",
+    "editPrompt": "Edytuj ten element",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "odcisk palca",
+    "biometrics": "biometria",
+    "noScreenLockTitle": "Skonfiguruj blokadę ekranu",
+    "noScreenLockDescription": "WeldPass chroni Twoje hasła blokadą ekranu telefonu. Ustaw kod, PIN lub wzór w Ustawieniach, a potem wróć.",
+    "openSettings": "Otwórz Ustawienia"
+  },
+  "types": {
+    "login": "Logowanie",
+    "note": "Bezpieczna notatka",
+    "card": "Karta",
+    "loginPlural": "Loginy",
+    "notePlural": "Notatki",
+    "cardPlural": "Karty"
+  },
+  "items": {
+    "title": "Hasła",
+    "search": "Szukaj haseł",
+    "all": "Wszystkie",
+    "empty": "Brak haseł",
+    "emptyDescription": "Dodaj login, bezpieczną notatkę lub kartę. Zostanie zapisany w Twoim sejfie osobistym, chyba że wybierzesz sejf współdzielony.",
+    "noMatches": "Nic nie pasuje",
+    "noMatchesDescription": "Spróbuj innego wyszukiwania lub filtra.",
+    "offlineBanner": "Offline · wyświetlana kopia z {time}",
+    "add": "Dodaj pozycję",
+    "count": {
+      "one": "{count} element",
+      "few": "{count} elementy",
+      "many": "{count} elementów",
+      "other": "{count} elementu"
+    },
+    "hasTotp": "Ma kod 2FA"
+  },
+  "vaults": {
+    "title": "Sejfy",
+    "personal": "Osobiste",
+    "personalDescription": "Tylko Ty widzisz ten sejf.",
+    "shared": "Udostępnione",
+    "empty": "Brak sejfów",
+    "emptyDescription": "Twój sejf osobisty pojawi się tutaj, gdy WeldPass go skonfiguruje.",
+    "roles": {
+      "viewer": "Przeglądający",
+      "editor": "Edytor",
+      "manager": "Kierownik",
+      "none": "Nie jest członkiem"
+    },
+    "members": {
+      "one": "{count} członek",
+      "few": "{count} członkowie",
+      "many": "{count} członków",
+      "other": "{count} członka"
+    },
+    "noItems": "Ten sejf jest pusty",
+    "noItemsDescription": "Elementy dodane tutaj są udostępniane wszystkim w sejfie.",
+    "noItemsPersonalDescription": "Elementy dodane tutaj widzisz tylko Ty.",
+    "readOnly": "Możesz przeglądać ten sejf, ale nie możesz go zmieniać.",
+    "notMember": "Jako administrator przestrzeni roboczej możesz zarządzać dostępem do tego sejfu, ale nie widzisz zapisanych w nim haseł. Dodaj siebie jako członka, aby je otworzyć.",
+    "notMemberTitle": "Nie jesteś członkiem tego sejfu"
+  },
+  "item": {
+    "username": "Nazwa użytkownika",
+    "password": "Hasło",
+    "website": "Strona internetowa",
+    "openWebsite": "Otwórz stronę",
+    "totp": "Kod 2FA",
+    "totpExpires": {
+      "one": "Zostało {count} s",
+      "few": "Zostało {count} s",
+      "many": "Zostało {count} s",
+      "other": "Zostało {count} s"
+    },
+    "totpOffline": "Wymaga połączenia",
+    "notes": "Notatki",
+    "content": "Notatka",
+    "cardholder": "Posiadacz karty",
+    "number": "Numer karty",
+    "expiry": "Ważność",
+    "cvc": "Kod bezpieczeństwa",
+    "apps": "Aplikacje na Androida",
+    "vault": "Sejf",
+    "show": "Pokaż",
+    "hide": "Ukryj",
+    "hidden": "Ukryty",
+    "copied": "Skopiowano: {field}",
+    "copiedSecret": "Skopiowano: {field}. Zostanie usunięte ze schowka po 30 sekundach.",
+    "deleteTitle": "Usunąć „{title}”?",
+    "deleteMessage": "Element zostanie usunięty dla wszystkich, którzy widzą go w tym sejfie. Tej operacji nie można cofnąć.",
+    "deletePersonalMessage": "Element zostanie usunięty z Twojego sejfu osobistego. Tej operacji nie można cofnąć.",
+    "deleted": "Usunięto pozycję",
+    "notFound": "Ten element już nie istnieje",
+    "totpExpired": "Kod wygasł.",
+    "totpFailed": "Nie udało się wygenerować kodu.",
+    "showCode": "Pokaż kod",
+    "copyCode": "Kopiuj kod",
+    "copyUsername": "Kopiuj nazwę użytkownika",
+    "copyPassword": "Kopiuj hasło",
+    "copyNumber": "Kopiuj numer karty",
+    "copyCvc": "Kopiuj kod bezpieczeństwa",
+    "updatedMeta": "Zaktualizowano {time} · v{version}",
+    "auditNote": "Odsłonięcie lub skopiowanie sekretu jest zapisywane w aktywności sejfu."
+  },
+  "form": {
+    "editTitle": "Edytuj „{title}”",
+    "type": "Typ",
+    "vault": "Sejf",
+    "title": "Tytuł",
+    "titleRequired": "Wpisz tytuł.",
+    "url": "Strona internetowa",
+    "urlPlaceholder": "https://example.com",
+    "username": "Nazwa użytkownika",
+    "password": "Hasło",
+    "generate": "Generuj",
+    "totp": "Kod 2FA",
+    "totpHelp": "Wklej klucz konfiguracyjny (base32) lub link otpauth:// z witryny.",
+    "notes": "Notatki",
+    "content": "Notatka",
+    "cardholder": "Posiadacz karty",
+    "number": "Numer karty",
+    "expiry": "Ważność",
+    "cvc": "Kod bezpieczeństwa",
+    "apps": "Aplikacje na Androida",
+    "appsHelp": "Nazwy pakietów, po jednej w wierszu (np. com.example.app). Twój telefon z Androidem zaproponuje ten login w tych aplikacjach.",
+    "appsInvalid": "To nie jest nazwa pakietu Androida: {apps}",
+    "noWritableVault": "Nie możesz dodawać elementów do żadnego sejfu.",
+    "saved": "Zapisano pozycję",
+    "created": "Dodano element",
+    "fromAutofill": "Zapisz właśnie użyty login",
+    "addTitle": "Dodaj pozycję",
+    "addDescription": "Wybierz, co zapisać i gdzie to przechowywać.",
+    "editDescription": "Zapisanie zastąpi element, a poprzednia wersja zostanie zachowana w historii.",
+    "typeLocked": "Typu nie można zmienić po utworzeniu elementu.",
+    "sharedVaultHint": "Wszyscy w tym sejfie będą widzieć ten element.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "MM/RR"
+  },
+  "customFields": {
+    "title": "Pola niestandardowe",
+    "add": "Dodaj pole",
+    "label": "Etykieta",
+    "labelPlaceholder": "Nazwa pola",
+    "labelRequired": "Wpisz etykietę.",
+    "value": "Wartość",
+    "kind": "Rodzaj",
+    "remove": "Usuń pole",
+    "moveUp": "Przenieś w górę",
+    "moveDown": "Przenieś w dół",
+    "dateInvalid": "Użyj formatu RRRR-MM-DD.",
+    "datePlaceholder": "RRRR-MM-DD",
+    "limit": "Element może zawierać do 50 pól niestandardowych.",
+    "copy": "Kopiuj: {field}",
+    "openLink": "Otwórz link",
+    "sendEmail": "Wyślij e-mail",
+    "call": "Połączenie",
+    "revealHint": "Odsłoń element, aby zobaczyć jego pola niestandardowe.",
+    "kinds": {
+      "text": "Tekst",
+      "multiline": "Tekst wielowierszowy",
+      "hidden": "Ukryty",
+      "url": "Link",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "date": "Data"
+    }
+  },
+  "templates": {
+    "startFrom": "Szablon",
+    "blank": "Bez szablonu",
+    "builtIn": "Wbudowane",
+    "workspace": "Twoja przestrzeń robocza",
+    "switchHint": "Przełączenie zachowa wypełnione pola."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Serwer",
+      "fields": {
+        "hostname": "Nazwa hosta",
+        "port": "Port",
+        "admin_url": "Adres URL panelu administracyjnego"
+      }
+    },
+    "database": {
+      "name": "Baza danych",
+      "fields": {
+        "host": "Gospodarz",
+        "port": "Port",
+        "database": "Baza danych",
+        "connection_string": "Ciąg połączenia"
+      }
+    },
+    "api_key": {
+      "name": "Klucz API",
+      "fields": {
+        "key_id": "Identyfikator klucza",
+        "secret": "Sekret",
+        "endpoint": "Punkt końcowy",
+        "expires": "Wygasa"
+      }
+    },
+    "ssh_key": {
+      "name": "Klucz SSH",
+      "fields": {
+        "public_key": "Klucz publiczny",
+        "private_key": "Klucz prywatny",
+        "passphrase": "Hasło frazowe",
+        "fingerprint": "Odcisk palca"
+      }
+    },
+    "wifi": {
+      "name": "Sieć Wi-Fi",
+      "fields": {
+        "network_name": "Nazwa sieci",
+        "password": "Hasło",
+        "security": "Bezpieczeństwo"
+      }
+    },
+    "software_licence": {
+      "name": "Licencja oprogramowania",
+      "fields": {
+        "licence_key": "Klucz licencyjny",
+        "licensed_to": "Licencja dla",
+        "email": "E-mail",
+        "purchased": "Data zakupu",
+        "expires": "Wygasa"
+      }
+    },
+    "bank_account": {
+      "name": "Konto bankowe",
+      "fields": {
+        "account_holder": "Właściciel konta",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Bank"
+      }
+    },
+    "identity_document": {
+      "name": "Dokument tożsamości",
+      "fields": {
+        "document_number": "Numer dokumentu",
+        "full_name": "Imię i nazwisko",
+        "date_of_birth": "Data urodzenia",
+        "issued": "Wystawiono",
+        "expires": "Wygasa",
+        "country": "Kraj"
+      }
+    },
+    "card_pin": {
+      "name": "Karta z PIN-em",
+      "fields": {
+        "pin": "PIN",
+        "billing_address": "Adres do faktury"
+      }
+    }
+  },
+  "generator": {
+    "title": "Generator",
+    "length": "Długość: {count}",
+    "uppercase": "Wielkie litery",
+    "digits": "Liczba cyfr",
+    "symbols": "Symbole",
+    "regenerate": "Wygeneruj kolejne",
+    "copy": "Kopiuj hasło",
+    "use": "Użyj tego hasła",
+    "hint": "Znaki łudząco podobne (l, 1, I, O, 0) są pomijane, aby hasło dało się przeczytać na głos lub przepisać z ekranu."
+  },
+  "strength": {
+    "weak": "Słabe",
+    "fair": "Średnie",
+    "strong": "Silne"
+  },
+  "health": {
+    "title": "Stan haseł",
+    "weak": "Słabe",
+    "reused": "Powtórzone",
+    "old": "Stare",
+    "fixHint": "Najsłabsze najpierw. Otwórz logowanie, aby zmienić hasło.",
+    "reusedOn": {
+      "one": "Użyte ponownie w {count} loginie",
+      "few": "Użyte ponownie w {count} loginach",
+      "many": "Użyte ponownie w {count} loginach",
+      "other": "Użyte ponownie w {count} loginach"
+    },
+    "attentionTitle": "Wymaga uwagi",
+    "allHealthy": "Wszystkie hasła wyglądają dobrze.",
+    "emptyDescription": "Dodaj logowania z hasłem, a zostaną tutaj sprawdzone."
+  },
+  "settings": {
+    "title": "Ustawienia",
+    "offline": "Kopia offline",
+    "offlineFooter": "Zaszyfrowana kopia sejfów, które możesz otworzyć, dzięki której WeldPass działa bez połączenia. Zmiany wymagają połączenia.",
+    "offlineReady": "Na tym telefonie · zsynchronizowano {time}",
+    "offlineSyncing": "Na tym telefonie · synchronizowanie…",
+    "offlineLocked": "Otworzy się po odblokowaniu WeldPass",
+    "offlineUnavailable": "Wymaga skonfigurowania Face ID, Touch ID lub odcisku palca na tym telefonie.",
+    "offlineDisabled": "Twoja przestrzeń robocza wyłączyła kopie offline.",
+    "offlineRevoked": "Kopia na tym telefonie została usunięta. Włącz ją ponownie, aby zachować tu kopię.",
+    "offlineOff": "Ten serwer nie przechowuje kopii offline.",
+    "offlineNoConnection": "Jesteś offline · kopia z {time}",
+    "syncNow": "Synchronizuj teraz",
+    "turnOnAgain": "Włącz ponownie",
+    "devices": "Telefony z kopią",
+    "thisPhone": "Ten telefon",
+    "removeDevice": "Usuń",
+    "removeDeviceTitle": "Usunąć „{name}”?",
+    "removeDeviceMessage": "Jego kopia offline zostanie usunięta przy następnym połączeniu.",
+    "removed": "Usunięto",
+    "lastSync": "Zsynchronizowano {time}",
+    "neverSynced": "Nigdy nie synchronizowano",
+    "autofill": "Autouzupełnianie",
+    "autofillOn": "WeldPass uzupełnia hasła w aplikacjach i na stronach internetowych.",
+    "autofillOff": "Włącz WeldPass w ustawieniach autouzupełniania telefonu, aby uzupełniać hasła w aplikacjach i na stronach internetowych.",
+    "autofillNeedsCopy": "Autouzupełnianie korzysta z kopii offline, więc musi ona znajdować się na tym telefonie.",
+    "autofillTurnOn": "Włącz",
+    "security": "Bezpieczeństwo",
+    "lock": "Blokada: {method}",
+    "lockAlwaysOn": "Zawsze włączone. WeldPass pyta ponownie po minucie w tle oraz przed wyświetleniem lub skopiowaniem hasła.",
+    "health": "Stan haseł",
+    "workspace": "Przestrzeń robocza",
+    "switchWorkspace": "Przełącz przestrzeń roboczą",
+    "server": "Serwer",
+    "appearance": "Wygląd",
+    "system": "Systemowe",
+    "light": "Jasny",
+    "dark": "Ciemny",
+    "language": "Język",
+    "account": "Konto",
+    "signOut": "Wyloguj się",
+    "signOutTitle": "Wylogować się z WeldPass?",
+    "signOutMessage": "Musisz zalogować się ponownie, aby zobaczyć swoje sejfy na tym telefonie.",
+    "version": "Wersja {version}"
+  },
+  "errors": {
+    "generic": "Coś poszło nie tak. Spróbuj ponownie.",
+    "offline": "Jesteś offline. Połącz się z internetem i spróbuj ponownie.",
+    "forbidden": "Nie masz uprawnień do tej czynności. Zapytaj zarządcę sejfu.",
+    "viewerOnly": "Możesz przeglądać ten sejf, ale nie możesz go zmieniać.",
+    "notFound": "Ten element lub sejf już nie istnieje.",
+    "crypto": "WeldPass nie może teraz otwierać sejfów na tym serwerze. Poproś administratora o sprawdzenie klucza WeldPass.",
+    "loadFailed": "Nie udało się wczytać sejfów."
+  },
+  "autofill": {
+    "fillWith": "Uzupełnij za pomocą WeldPass",
+    "unlockReason": "Odblokuj WeldPass, aby uzupełnić",
+    "choose": "Wybierz login",
+    "empty": "Brak loginów w WeldPass.",
+    "noCopy": "Otwórz WeldPass i raz go odblokuj, a wtedy będzie mógł uzupełniać tutaj."
+  }
+}

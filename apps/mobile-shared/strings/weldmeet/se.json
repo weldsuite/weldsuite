@@ -1,0 +1,214 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Videočoahkkimat mátkkis"
+  },
+  "tabs": {
+    "upcoming": "Boahtteáiggi",
+    "history": "Historjá",
+    "people": "Olbmot",
+    "settings": "Heivehusat"
+  },
+  "upcoming": {
+    "title": "Boahtteáiggi",
+    "liveNow": "Dál eallimis",
+    "today": "Odne",
+    "tomorrow": "Ihttin",
+    "later": "Maŋŋel",
+    "noDate": "Ii plánejuvvon",
+    "empty": "Eai leat boahtteáiggi čoahkkimat",
+    "emptyDescription": "Álggat čoahkkima dál dahje plána okta maŋŋelii.",
+    "newMeeting": "Odđa čoahkkin",
+    "joinWithCode": "Searvva koda bokte"
+  },
+  "history": {
+    "title": "Historjá",
+    "searchPlaceholder": "Ohcat čoahkkimiid",
+    "searchClear": "Čorge ohcama",
+    "empty": "Eai leat ovddit čoahkkimat",
+    "emptyDescription": "Čoahkkimat mat leat nogaduvvon čájehuvvojit dás.",
+    "noResults": "Eai čoahkkimat heivva du ohcamii",
+    "participants": {
+      "one": "{count} olmmoš",
+      "two": "{count} olbmo",
+      "other": "{count} olbmo"
+    }
+  },
+  "people": {
+    "title": "Olbmot",
+    "searchPlaceholder": "Ohcca olbmuin",
+    "empty": "Ii oktavuođat vel",
+    "emptyDescription": "Du bargosaji oktavuođat čájehuvvojit dás.",
+    "noResults": "Ii oktage heivvii du ohcamii",
+    "meetings": "Čoahkkimat",
+    "noMeetings": "Ii vel čoahkkimat dáinna olbmuin",
+    "email": "E-poasta",
+    "phone": "Telefovdna",
+    "meetNow": "Čoahkkimit dál",
+    "meetNowHint": "Álggaha čoahkkima ja sádde sidjiide liŋkka e-poastta bokte.",
+    "meetingWith": "Čoahkkin {name}:in"
+  },
+  "list": {
+    "loadMoreError": "Eanet ii viežžan.",
+    "untitled": "Namakeahtes čoahkkin"
+  },
+  "status": {
+    "scheduled": "Plánejuvvon",
+    "inProgress": "Jođus",
+    "completed": "Gárvvis",
+    "cancelled": "Gaskkalduvvon",
+    "failed": "Ii lihkostuvvan"
+  },
+  "meeting": {
+    "title": "Čoahkkin",
+    "join": "Searvva čoahkkimii",
+    "start": "Álggat čoahkkima",
+    "notScheduled": "Ii plánejuvvon",
+    "organizer": "Organiseaddji",
+    "you": "Don",
+    "joinCode": "Searvankoda",
+    "copyCode": "Kopieara koda",
+    "codeCopied": "Koda kopiijejuvvon",
+    "copyLink": "Kopieara liŋka",
+    "linkCopied": "Liŋka kopiejuvvon",
+    "share": "Juogat bovdehusa",
+    "shareText": "Searvva mu WeldMeet-čoahkkimii \"{title}\": {link}",
+    "attendees": "Olbmot",
+    "noAttendees": "Dušše don dassážii",
+    "invite": "Bovde olbmuid",
+    "inviteHint": "Sii ožžot e-poastta liŋkkain.",
+    "inviteEmail": "E-poastačujuhus",
+    "inviteSend": "Sádde bovdehusa",
+    "invited": "Bovdehus sáddejuvvon",
+    "invalidEmail": "Čále gustovaš e-poastačujuhusa",
+    "rename": "Rievdat nama",
+    "renameTitle": "Rievdat čoahkkima nama",
+    "renamed": "Čoahkkima namma rievdaduvvon",
+    "nameLabel": "Namma",
+    "waitingRoom": "Vuordinlatnja",
+    "waitingRoomHint": "Gáhttát liŋkka bokte vuordet dassážii go don luoitát sisa.",
+    "cancel": "Gaskkalduhte čoahkkima",
+    "cancelTitle": "Gaskkalduhttit dán čoahkkima?",
+    "cancelMessage": "Buohkat geat bovdejuvvojedje oidnet dan gaskkalduhttojuvvon. Dán ii sáhte máhcahit.",
+    "cancelKeep": "Doala dan",
+    "cancelled": "Čoahkkin gaskkalduvvon",
+    "chatHistory": "Chat",
+    "noChat": "Ii oktage čálii chatas.",
+    "loadError": "Dán čoahkkima ii viežžan",
+    "actionFailed": "Dat ii lihkostuvvan. Geahččal ođđasit.",
+    "durationMinutes": "{minutes} min",
+    "durationHours": "{hours} d {minutes} min"
+  },
+  "recording": {
+    "title": "Doallan",
+    "recording": "Daguha dál",
+    "processing": "Daguhus gieđahallojuvvo…",
+    "failed": "Báddejupmi ii lihkostuvvan",
+    "play": "Geahča daguhusa",
+    "listen": "Guldal"
+  },
+  "transcript": {
+    "title": "Teaksta",
+    "summary": "Čoahkkáigeassu",
+    "processing": "Jorgalus ráhkaduvvo…",
+    "failed": "Jorgalusa ii sáhttán ráhkadit",
+    "empty": "Ii maidege máhcahuvvon.",
+    "show": "Čájet jorgalusa",
+    "speaker": "Hupmi"
+  },
+  "newMeeting": {
+    "title": "Odđa čoahkkin",
+    "startNow": "Álggat čoahkkima dál",
+    "startNowHint": "Oačču koda maid juogat ja mana njuolgga sisa.",
+    "schedule": "Plána maŋŋil",
+    "nameLabel": "Namma",
+    "description": "Čilgehus",
+    "date": "Dáhta",
+    "start": "Álgá",
+    "duration": "Guhkkodat",
+    "minutes": "{minutes} minuhta",
+    "audioOnly": "Dušše jietna",
+    "waitingRoom": "Vuordinlatnja",
+    "create": "Plánet",
+    "nameRequired": "Addte čoahkkimii namma",
+    "created": "Čoahkkin plánejuvvon",
+    "failed": "Čoahkkima ii sáhttán ráhkaduvvot",
+    "joinTitle": "Searvva čoahkkimii",
+    "joinHint": "Čále koda, omd. wm-abc-def-ghi, dahje liimme čoahkkenliŋka.",
+    "joinPlaceholder": "Koda dahje liŋka",
+    "join": "Searvva"
+  },
+  "join": {
+    "title": "Searvva čoahkkimii",
+    "looking": "Čoahkkin gávdnojuvvo…",
+    "invalid": "Dat ii leat čoahkkenkoda dahje -liŋka",
+    "notFound": "Ii oktage čoahkkin dainna koddain",
+    "otherWorkspace": "Dát liŋka lea eará bargosaji várás. Molsso dasa vuos Heivehusain."
+  },
+  "room": {
+    "connecting": "Searvvá…",
+    "reconnecting": "Čatnasa ođđasit…",
+    "waitingForHost": "Vuordá hosttas",
+    "waitingForHostHint": "Čoahkkin álgá go ordnejeaddji searvá.",
+    "locked": "Dát čoahkkin lea lohkkaduvvon",
+    "unjoinable": "Dán bálvalusa čoahkkimiidda ii sáhte searvat appas.",
+    "failed": "Čoahkkimii ii sáhttán searvat",
+    "ended": "Čoahkkin lea nogaduvvon",
+    "leave": "Guođe",
+    "leaveMeeting": "Guođe čoahkkima",
+    "backToMeeting": "Ruovttoluotta čoahkkimii",
+    "minimize": "Ruovttoluotta appii (čoahkkin joatká)",
+    "endForAll": "Gidde čoahkkima buohkaid várás",
+    "endTitle": "Guođđit čoahkkima?",
+    "endMessage": "Guođe dan joddut earáide, dahje loahpat dan buohkaide.",
+    "mute": "Jaskat",
+    "unmute": "Jienat fas",
+    "cameraOff": "Čuvge kameara eret",
+    "cameraOn": "Čuvge kameara",
+    "flipCamera": "Molsso kameara",
+    "audioRoute": "Jienaávnnas",
+    "speaker": "Hupmi",
+    "earpiece": "Telefovdna",
+    "headset": "Beallenguldalagat",
+    "bluetooth": "Bluetooth",
+    "people": "Olbmot",
+    "chat": "Chat",
+    "you": "Don",
+    "host": "Hoastta",
+    "muted": "Hilbes",
+    "sharing": "{name} juohká iežas čájáhusa",
+    "alone": "Don leat áidna dás",
+    "aloneHint": "Juhke koda {code} bovdet earáid.",
+    "micDenied": "WeldMeet ii sáhte geavahit mikrofovnna. Čuvge dan Heivehusain vai gullojat.",
+    "cameraDenied": "WeldMeet ii sáhte geavahit kameara. Čuvge dan Heivehusain.",
+    "waiting": {
+      "one": "{count} vuordá searvat",
+      "two": "{count} vuordet searvat",
+      "other": "{count} vuordet searvat"
+    }
+  },
+  "chat": {
+    "title": "Chat",
+    "empty": "Ii leat vel reivviid",
+    "placeholder": "Dieđut buohkaide",
+    "send": "Sádde",
+    "failed": "Dieđu ii sáhttán sáddet"
+  },
+  "waitlist": {
+    "title": "Vuordinlatnja",
+    "admit": "Beaitte sisa",
+    "deny": "Hilgo",
+    "empty": "Ii oktage vuordde"
+  },
+  "settings": {
+    "title": "Heivehusat"
+  },
+  "notifications": {
+    "channel": "Čoahkkimat"
+  },
+  "service": {
+    "channel": "Čoahkkin jođus",
+    "title": "Čoahkkimis",
+    "text": "Coahkkal máhccat {title}:ii"
+  }
+}

@@ -168,6 +168,7 @@
   "bound.checks.mergeFilterArgs": "Неподдерживаемый аргумент фильтра в {tag}: разрешены только текст, числа и true/false",
   "bound.checks.mergeInvalidTag": "Некорректный тег подстановки {tag}: {kind}",
   "bound.checks.mergeNoContent": "Нет содержимого для проверки",
+  "bound.checks.mergeNotClosed": "Тег слияния не закрыт: у каждой '{{' needs a matching '}}' должна быть пара",
   "bound.checks.mergeOnlyTags": "Поддерживаются только {{ merge tags }}; удалите '{%' или '{#' из текста",
   "bound.checks.mergePreheader": "Прехедер: {problem}",
   "bound.checks.mergeRender": "Не удалось персонализировать письмо: {detail}",

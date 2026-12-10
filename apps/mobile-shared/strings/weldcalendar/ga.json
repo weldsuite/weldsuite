@@ -1,0 +1,223 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "D'fhéilire, cibé áit a bhfuil tú"
+  },
+  "common": {
+    "create": "Cruthaigh",
+    "notSet": "Gan socrú",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Cruinniú",
+    "call": "Glaoigh",
+    "appointment": "Coinne",
+    "event": "Imeacht",
+    "reminder": "Tasc",
+    "other": "Eile"
+  },
+  "status": {
+    "confirmed": "Deimhnithe",
+    "tentative": "Sealadach",
+    "cancelled": "Curtha ar ceal"
+  },
+  "priority": {
+    "low": "Íseal",
+    "normal": "Gnáth",
+    "high": "Ard",
+    "urgent": "Práinneach"
+  },
+  "response": {
+    "accepted": "Ag dul",
+    "declined": "Ní ag dul",
+    "tentative": "B'fhéidir",
+    "pending": "Gan freagra"
+  },
+  "tabs": {
+    "agenda": "Sceideal",
+    "month": "Mí",
+    "calendars": "Féilirí",
+    "more": "Tuilleadh"
+  },
+  "agenda": {
+    "title": "Sceideal",
+    "newEvent": "Imeacht nua",
+    "emptyTitle": "Gan imeachtaí le teacht",
+    "emptyDescription": "Níl aon imeacht sceidealaithe sa tréimhse seo.",
+    "allDay": "An lá ar fad",
+    "eventCount": {
+      "one": "{count} imeacht",
+      "two": "{count} imeacht",
+      "few": "{count} imeacht",
+      "many": "{count} n-imeacht",
+      "other": "{count} imeacht"
+    }
+  },
+  "schedule": {
+    "earlier": "Níos luaithe",
+    "yesterday": "Inné",
+    "today": "Inniu",
+    "tomorrow": "Amárach",
+    "thisWeek": "An tseachtain seo",
+    "nextWeek": "An tseachtain seo chugainn",
+    "later": "Níos déanaí"
+  },
+  "month": {
+    "previousMonth": "An mhí roimhe seo",
+    "nextMonth": "An mhí seo chugainn",
+    "noEventsTitle": "Níl aon rud ar an lá seo",
+    "noEventsDescription": "Tapáil an comhartha móide chun imeacht a chur leis."
+  },
+  "calendars": {
+    "title": "Féilirí",
+    "mine": "Mo fhéilirí",
+    "shared": "Comhroinnte liom",
+    "newCalendar": "Cruthaigh féilire",
+    "nameLabel": "Ainm",
+    "namePlaceholder": "m.sh. Obair, Pearsanta",
+    "colorLabel": "Dath",
+    "colorNames": {
+      "blue": "Gorm",
+      "red": "Dearg",
+      "green": "Glas",
+      "amber": "Ómra",
+      "violet": "Sailéad",
+      "pink": "Bándearg",
+      "cyan": "Mugha",
+      "orange": "Oráiste",
+      "teal": "Tiál",
+      "indigo": "Indigo"
+    },
+    "createFailed": "Níorbh fhéidir an féilire a chruthú",
+    "emptyTitle": "Gan féilirí fós",
+    "emptyDescription": "Cruthaigh ceann chun tosú ag sceidealú.",
+    "ensureFailed": "Níorbh fhéidir do phríomhfhéilire a shocrú"
+  },
+  "event": {
+    "detailTitle": "Imeacht",
+    "notFound": "Níl an t-imeacht sin ann a thuilleadh.",
+    "edit": "Cuir an t-imeacht in eagar",
+    "delete": "Scrios an t-imeacht",
+    "deleteFailed": "Níorbh fhéidir an t-imeacht a scriosadh",
+    "deleteTitle": "An scriosfar an t-imeacht?",
+    "deleteMessage": "Scriosfar \"{title}\". Ní féidir é seo a chealú.",
+    "deleteAttendeesMessage": "An bhfuil tú cinnte gur mian leat an t-imeacht seo a scriosadh? Ní féidir an gníomh seo a chealú.",
+    "deleteAndNotify": "Scrios agus cuir in iúl",
+    "deleteQuietly": "Scrios gan cur in iúl",
+    "addDescription": "Cuir cur síos leis...",
+    "details": "Sonraí",
+    "type": "Cineál",
+    "calendar": "Féilire",
+    "when": "Cathain",
+    "repeats": "Athdhéan",
+    "priority": "Tosaíocht",
+    "status": "Stádas",
+    "location": "Suíomh",
+    "meeting": "Cruinniú",
+    "attendees": "Rannpháirtithe",
+    "created": "Cruthaithe",
+    "setPriority": "Socraigh tosaíocht",
+    "setLocation": "Socraigh an suíomh",
+    "addAttendees": "Cuir rannpháirtithe leis",
+    "task": "Tasc",
+    "autoScheduled": "Sceidealaithe go huathoibríoch",
+    "autoScheduledHint": "Curtha ag WeldSuite ó thasc nó gníomhaíocht nasctha.",
+    "readOnly": "Léamh amháin",
+    "readOnlyHint": "Tá an féilire seo roinnte leat le féachaint air."
+  },
+  "eventForm": {
+    "newTitle": "Imeacht nua",
+    "editTitle": "Cuir imeacht in eagar",
+    "titleLabel": "Teideal",
+    "titlePlaceholder": "Teideal an imeachta",
+    "titleRequired": "Tá teideal riachtanach",
+    "descriptionLabel": "Cur síos",
+    "descriptionPlaceholder": "Cuir cur síos leis",
+    "calendarLabel": "Féilire",
+    "typeLabel": "Cineál",
+    "allDayLabel": "Imeacht lae iomláin",
+    "startsLabel": "Tosaigh",
+    "endsLabel": "Deireadh",
+    "locationLabel": "Suíomh",
+    "locationPlaceholder": "Cuir suíomh leis",
+    "virtualLabel": "Cruinniú fíorúil",
+    "meetingUrlLabel": "URL an chruinnithe",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Cuir isteach URL bailí, ag tosú le http:// nó https://",
+    "statusLabel": "Stádas",
+    "priorityLabel": "Tosaíocht",
+    "repeatLabel": "Athdhéan",
+    "attendeesLabel": "Aíonna",
+    "addGuests": "Cuir aíonna leis",
+    "attendeeEmailPlaceholder": "Seoladh ríomhphoist",
+    "addAttendee": "Cuir aoi leis",
+    "removeAttendee": "Bain {name}",
+    "attendeeInvalid": "Cuir isteach seoladh ríomhphoist bailí",
+    "attendeeDuplicate": "Tá an t-aoi sin ar an liosta cheana",
+    "attendeeLimit": "Ní féidir níos mó ná 100 aoi a bheith ag imeacht",
+    "notifyLabel": "Seol ríomhphost nuashonraithe chuig gach rannpháirtí",
+    "submitCreate": "Cruthaigh",
+    "submitSave": "Nuashonraigh",
+    "noWritableCalendar": "Teastaíonn féilire is féidir leat a chur in eagar sula gcuireann tú imeachtaí leis.",
+    "endBeforeStart": "Caithfidh an deireadh a bheith tar éis an tosaigh",
+    "pickDate": "Roghnaigh dáta",
+    "pickTime": "Roghnaigh am",
+    "createFailed": "Níorbh fhéidir an t-imeacht a chruthú",
+    "updateFailed": "Níorbh fhéidir an t-imeacht a shábháil"
+  },
+  "repeat": {
+    "none": "Ní athdhéantar",
+    "daily": "Gach lá",
+    "weekdays": "Gach lá seachtaine",
+    "weekly": "Gach seachtain",
+    "monthly": "Gach mí",
+    "yearly": "Gach bliain",
+    "everyDays": {
+      "one": "Gach {count} lá",
+      "two": "Gach {count} lá",
+      "few": "Gach {count} lá",
+      "many": "Gach {count} lá",
+      "other": "Gach {count} lá"
+    },
+    "everyWeeks": {
+      "one": "Gach {count} seachtain",
+      "two": "Gach {count} seachtain",
+      "few": "Gach {count} seachtain",
+      "many": "Gach {count} seachtain",
+      "other": "Gach {count} seachtain"
+    },
+    "everyMonths": {
+      "one": "Gach {count} mhí",
+      "two": "Gach {count} mhí",
+      "few": "Gach {count} mhí",
+      "many": "Gach {count} mí",
+      "other": "Gach {count} mí"
+    },
+    "everyYears": {
+      "one": "Gach {count} bhliain",
+      "two": "Gach {count} bhliain",
+      "few": "Gach {count} bliana",
+      "many": "Gach {count} mbliana",
+      "other": "Gach {count} bliain"
+    },
+    "onDays": "{rule} ar {days}",
+    "until": "{rule}, go dtí {date}",
+    "times": {
+      "one": "{count} uair",
+      "two": "{count} uair",
+      "few": "{count} huaire",
+      "many": "{count} n-uaire",
+      "other": "{count} uair"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Athdhéantar ar sceideal saincheaptha",
+    "keepCustom": "Coinnigh an sceideal reatha"
+  },
+  "settings": {
+    "title": "Tuilleadh",
+    "privacy": "Príobháideachas",
+    "privacyPolicy": "Beartas príobháideachta",
+    "terms": "Téarmaí seirbhíse",
+    "contactSupport": "Déan teagmháil leis an tacaíocht"
+  }
+}

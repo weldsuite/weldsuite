@@ -1,0 +1,264 @@
+Invoice	Рахунак-фактура
+Bill	Рахунак пастаўшчыка
+Customer	Кліент
+Supplier	Пастаўшчык
+Contact	Кантакт
+Company	Кампанія
+Lead	Лід
+Opportunity	Магчымасць продажу
+Deal	Здзелка
+Pipeline	Воранка продажаў
+Quote	Камерцыйная прапанова
+Ticket	Зварот
+Workspace	Працоўная прастора
+Member	Удзельнік
+Role	Роля
+Permission	Дазвол
+Project	Праект
+Task	Задача
+Sprint	Спрынт
+Board	Дошка
+Document	Дакумент
+Spreadsheet	Электронная табліца
+Form	Форма
+Campaign	Кампанія
+Subscription	Падпіска
+Plan	Тарыфны план
+Credits	Крэдыты
+Warehouse	Склад
+Inventory	Інвентарызацыя
+Order	Заказ
+Product	Прадукт
+Payment	Плацёж
+Journal entry	Журнальны запіс
+Ledger	Галоўная кніга
+Tax	Падатак
+VAT	ПДВ
+Payroll	Разлік заработнай платы
+Employee	Работнік
+Leave	Адпачынак
+Timesheet	Табель уліку часу
+Meeting	Сустрэча
+Calendar	Каляндар
+Event	Падзея
+Mailbox	Паштовая скрынка
+Inbox	Уваходныя
+Draft	Чарнавік
+Template	Шаблон
+Signature	Подпіс
+Integration	Інтэграцыя
+Webhook	Вэбхук
+API key	Ключ API
+Automation	Аўтаматызацыя
+Workflow	Працоўны працэс
+Agent	Агент
+Domain	Дамен
+DNS record	DNS-запіс
+Dashboard	Панэль кіравання
+Report	Справаздача
+Analytics	Аналітыка
+Settings	Налады
+Notification	Апавяшчэнне
+Attachment	Далучэнне
+Comment	Каментарый
+Assignee	Выканаўца
+Due date	Тэрмін выканання
+Priority	Прыярытэт
+Archive	Архіваваць
+Export	Экспарт
+Import	Імпарт
+Sign in	Увайсці
+Sign out	Выйсці
+Password	Пароль
+Vault	Сховішча
+Secret	Сакрэт
+Balance	Баланс
+Budget	Бюджэт
+Expense	Расход
+Revenue	Даход
+Reconciliation	Звярка
+Fiscal year	Фінансавы год
+Credit note	Крэдыт-нота
+Purchase order	Заказ на закупку
+Stock	Запасы
+Shipment	Адпраўка
+Refund	Вяртанне сродкаў
+Discount	Зніжка
+Knowledge base	База ведаў
+Article	Артыкул
+Conversation	Размова
+Channel	Канал
+Call	Выклік
+Voicemail	Галасавая пошта
+Status	Статус
+Cancel	Скасаваць
+Name	Назва
+Delete	Выдаліць
+Description	Апісанне
+Email	Электронная пошта
+Type	Тып
+Active	Актыўны
+Date	Дата
+Notes	Нататкі
+Save	Захаваць
+Edit	Рэдагаваць
+Try again	Паспрабаваць зноў
+Phone	Тэлефон
+Close	Закрыць
+Completed	Завершана
+Open	Адкрыць
+Total	Усяго
+Amount	Сума
+None	Няма
+Remove	Прыбраць
+Title	Загаловак
+Details	Падрабязнасці
+Other	Іншае
+Saving…	Захаванне…
+Cancelled	Скасавана
+Actions	Дзеянні
+Pending	У чаканні
+Done	Гатова
+All	Усе
+State	Стан
+Created	Створана
+Failed	Збой
+Value	Значэнне
+Saving...	Захаванне...
+Reason	Прычына
+Paid	Аплачана
+Unknown	Невядома
+Category	Катэгорыя
+Source	Крыніца
+Currency	Валюта
+Today	Сёння
+Country	Краіна
+High	Высокі
+Overview	Агляд
+Approved	Зацверджана
+From	Ад
+Updated	Абноўлена
+Low	Нізкі
+Overdue	Пратэрмінавана
+Inactive	Неактыўны
+City	Горад
+Documents	Дакументы
+Team	Каманда
+Medium	Сярэдні
+People	Людзі
+Address	Адрас
+Location	Месцазнаходжанне
+Activity	Актыўнасць
+To	Каму
+Duplicate	Дубліраваць
+Back	Назад
+Create	Стварыць
+Owner	Уладальнік
+Note	Нататка
+Reference	Спасылка
+Website	Вэбсайт
+Closed	Закрыта
+Error	Памылка
+Code	Код
+Department	Аддзел
+Loading…	Загрузка…
+Add	Дадаць
+Tags	Тэгі
+Sent	Адпраўлена
+Period	Перыяд
+Archived	Архіўна
+Rename	Перайменаваць
+Yes	Так
+No	Не
+Schedule	Запланаваць
+Creating...	Стварэнне...
+Paused	Прыпынена
+Account	Рахунак
+Bank account	Банкаўскі рахунак
+Next	Далей
+Number	Нумар
+Clear	Ачысціць
+Tasks	Задачы
+First name	Імя
+Last name	Прозвішча
+Delete {name}?	Выдаліць {name}?
+Subject	Тэма
+Preview	Папярэдні прагляд
+Save changes	Захаваць змены
+All statuses	Усе статусы
+Loading...	Загрузка...
+Month	Месяц
+Rejected	Адхілена
+Text	Тэкст
+Urgent	Тэрмінова
+Unassigned	Не прызначана
+number	нумар
+Projects	Праекты
+Actions for {name}	Дзеянні для {name}
+Time	Час
+Customers	Кліенты
+Due	Тэрмін
+Mobile	Мабільны
+Approve	Зацвердзіць
+Download	Спампаваць
+Load more	Загрузіць яшчэ
+Disconnect	Адключыць
+You	Вы
+Not set	Не зададзена
+Contacts	Кантакты
+In progress	У працы
+Link	Спасылка
+History	Гісторыя
+Undo	Адмяніць
+Duration	Працягласць
+Person	Асоба
+Manual	Уручную
+Size	Памер
+Events	Падзеі
+Sales	Продажы
+Default	Прадвызначана
+Filed	Пададзена
+View	Прагледзець
+Copied	Скапіявана
+Reply	Адказаць
+Vendor	Пастаўшчык
+Scheduled	Запланавана
+Change	Змяніць
+Chat	Чат
+Share	Падзяліцца
+Companies	Кампаніі
+Save Changes	Захаваць змены
+Labels	Меткі
+Bills	Рахункі пастаўшчыкоў
+Expired	Скончыўся тэрмін
+Never	Ніколі
+Search	Пошук
+General	Агульнае
+Review	Праверыць
+New	Новы
+Day	Дзень
+Yesterday	Учора
+Resolved	Вырашана
+Critical	Крытычны
+Off	Выкл.
+Subtotal	Прамежкавы вынік
+More actions	Іншыя дзеянні
+File	Файл
+Creating…	Стварэнне…
+Pause	Прыпыніць
+Copy	Капіяваць
+Label	Метка
+Members	Удзельнікі
+Message	Паведамленне
+number1, [number2], …	нумар1, [нумар2], …
+Monthly	Штомесячна
+Previous	Папярэдні
+Reject	Адхіліць
+Send	Адправіць
+Conversations	Размовы
+Method	Метад
+Open menu	Адкрыць меню
+Summary	Рэзюмэ
+Retry	Паўтарыць
+Untitled	Без назвы
+Templates	Шаблоны

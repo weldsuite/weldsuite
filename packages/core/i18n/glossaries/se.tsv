@@ -1,0 +1,264 @@
+Invoice	Fakturá
+Bill	Oastinfakturá
+Customer	Kunda
+Supplier	Fidnejeaddji
+Contact	Oktavuohta
+Company	Fitnodat
+Lead	Vuovdinoktavuohta
+Opportunity	Vuovdinvejolašvuohta
+Deal	Šiehtadus
+Pipeline	Vuovdinlinnjá
+Quote	Fálaldat
+Ticket	Doarjjaášši
+Workspace	Bargosadji
+Member	Lahttu
+Role	Rolla
+Permission	Lohpi
+Project	Prošeakta
+Task	Bargu
+Sprint	Sprinta
+Board	Távvál
+Document	Dokumeanta
+Spreadsheet	Rehketdábela
+Form	Skovvi
+Campaign	Kampánnja
+Subscription	Diŋgun
+Plan	Plána
+Credits	Gredihtat
+Warehouse	Gávpevuorká
+Inventory	Inventáhtta
+Order	Diŋgon
+Product	Buktaga
+Payment	Máksin
+Journal entry	Girjemearka
+Ledger	Váldogirji
+Tax	Vearru
+VAT	Moms
+Payroll	Bálkárehkenastin
+Employee	Bargi
+Leave	Luopmu
+Timesheet	Diibmolistu
+Meeting	Čoahkkin
+Calendar	Kaleandar
+Event	Dáhpáhus
+Mailbox	Poastaboksa
+Inbox	Boahtinboksa
+Draft	Konsepta
+Template	Málle
+Signature	Vuolláičála
+Integration	Integrašuvdna
+Webhook	Webhook
+API key	API-čoavdda
+Automation	Automatiseren
+Workflow	Bargoproseassa
+Agent	Ageanta
+Domain	Domeana
+DNS record	DNS-merken
+Dashboard	Gieđahallanbeavdi
+Report	Raporta
+Analytics	Analytihkka
+Settings	Heivehusat
+Notification	Dieđáhus
+Attachment	Mielddus
+Comment	Kommentára
+Assignee	Ovddasvástideaddji
+Due date	Áigemearri
+Priority	Vuoruheapmi
+Archive	Arkiveara
+Export	Eksportere
+Import	Importere
+Sign in	Čálit sisa
+Sign out	Čálit olggos
+Password	Beassansátni
+Vault	Čiehkavuorká
+Secret	Čiehkádus
+Balance	Saldo
+Budget	Bušeahtta
+Expense	Goallu
+Revenue	Dienas
+Reconciliation	Dárkkisteapmi
+Fiscal year	Rehketjahki
+Credit note	Gredihtafakturá
+Purchase order	Oastindiŋgon
+Stock	Várri
+Shipment	Sáddejupmi
+Refund	Ruovttoluotta máksin
+Discount	Ráhppa
+Knowledge base	Máhttovuođđu
+Article	Artihkal
+Conversation	Ságastallan
+Channel	Kanála
+Call	Čuojahus
+Voicemail	Jienapoasta
+Status	Dilli
+Cancel	Gaskkalduhte
+Name	Namma
+Delete	Sihko
+Description	Čilgehus
+Email	E-poasta
+Type	Šládja
+Active	Aktiivalaš
+Date	Dáhta
+Notes	Mearkkašumit
+Save	Vurke
+Edit	Rievdat
+Try again	Geahččal fas
+Phone	Telefovdna
+Close	Gidde
+Completed	Gárvvis
+Open	Raba
+Total	Oktiibuot
+Amount	Mearri
+None	Ii makkárge
+Remove	Eret váldit
+Title	Namahus
+Details	Dieđut
+Other	Eará
+Saving…	Vurkemin…
+Cancelled	Gaskkalduvvon
+Actions	Doaimmat
+Pending	Vuordimis
+Done	Dahkkon
+All	Buot
+State	Dilálašvuohta
+Created	Ráhkaduvvon
+Failed	Ii lihkostuvvan
+Value	Árvu
+Saving...	Vurkemin...
+Reason	Sivva
+Paid	Máksojuvvon
+Unknown	Dovdameahttun
+Category	Kategoriija
+Source	Gáldu
+Currency	Valuhtta
+Today	Odne
+Country	Riika
+High	Alla
+Overview	Oppalašgeahčastat
+Approved	Dohkkehuvvon
+From	Gos
+Updated	Ođasmahtton
+Low	Vuolit
+Overdue	Maŋiduvvon
+Inactive	Ii-aktiivalaš
+City	Gávpot
+Documents	Dokumeanttat
+Team	Joavku
+Medium	Gaskkalas
+People	Olbmot
+Address	Čujuhus
+Location	Sadji
+Activity	Doaibma
+To	Gosa
+Duplicate	Dubleara
+Back	Ruovttoluotta
+Create	Ráhkat
+Owner	Eaiggát
+Note	Mearkkašupmi
+Reference	Referánsa
+Website	Neahttabáiki
+Closed	Giddejuvvon
+Error	Meattáhus
+Code	Koda
+Department	Ossodat
+Loading…	Viežžamin…
+Add	Lasit
+Tags	Mearkkat
+Sent	Sáddejuvvon
+Period	Áigodat
+Archived	Arkiverejuvvon
+Rename	Rievdat nama
+Yes	Juo
+No	Ii
+Schedule	Plánet
+Creating...	Ráhkadeamen...
+Paused	Bisánan
+Account	Konto
+Bank account	Báŋkokonto
+Next	Boahtte
+Number	Nummir
+Clear	Čorge
+Tasks	Barggut
+First name	Ovdanamma
+Last name	Sohkanamma
+Delete {name}?	Sihko {name}?
+Subject	Fáddá
+Preview	Ovdalgeahčču
+Save changes	Vurke rievdadusaid
+All statuses	Buot dillit
+Loading...	Viežžamin...
+Month	Mánnu
+Rejected	Hilgojuvvon
+Text	Teaksta
+Urgent	Hoahpus
+Unassigned	Mearkkahuvvomeahttun
+number	nummir
+Projects	Prošeavttat
+Actions for {name}	{name} doaimmat
+Time	Áigi
+Customers	Kundat
+Due	Áigemearri
+Mobile	Mobiila
+Approve	Dohkket
+Download	Viežžat
+Load more	Viežža eambbo
+Disconnect	Cuvke
+You	Don
+Not set	Ii mearriduvvon
+Contacts	Oktavuođat
+In progress	Barggus
+Link	Liŋka
+History	Historjá
+Undo	Máhcat
+Duration	Guhkkodat
+Person	Olmmoš
+Manual	Mánuála
+Size	Sturrodat
+Events	Dáhpáhusat
+Sales	Vuovdin
+Default	Standárda
+Filed	Fiilejuvvon
+View	Čájet
+Copied	Kopiejuvvon
+Reply	Vástit
+Vendor	Fidnejeaddji
+Scheduled	Plánejuvvon
+Change	Rievdat
+Chat	Chat
+Share	Juogit
+Companies	Fitnodagat
+Save Changes	Vurke rievdadusaid
+Labels	Merkemat
+Bills	Oastinfakturát
+Expired	Boarrásmuvvan
+Never	Goassige
+Search	Ohcat
+General	Oppalaš
+Review	Dárkkistit
+New	Ođđa
+Day	Beaivi
+Yesterday	Ikte
+Resolved	Čoavdon
+Critical	Kritihkalaš
+Off	Eret
+Subtotal	Oasseoktiibuot
+More actions	Eanet doaimmat
+File	Fiila
+Creating…	Ráhkadeamen…
+Pause	Bisán
+Copy	Kopiere
+Label	Merkem
+Members	Lahtut
+Message	Dieđu
+number1, [number2], …	nummir1, [nummir2], …
+Monthly	Mánnolaš
+Previous	Ovddit
+Reject	Hilggo
+Send	Sádde
+Conversations	Ságastallamat
+Method	Vuohki
+Open menu	Raba menu
+Summary	Čoahkkáigeassu
+Retry	Geahččal fas
+Untitled	Namakeahtes
+Templates	Málit

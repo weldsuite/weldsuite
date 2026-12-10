@@ -1,0 +1,426 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "Enska",
+    "nl": "Nederlands",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Français",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Español",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Hleð…",
+    "tryAgain": "Reyna aftur",
+    "cancel": "Hætta við",
+    "save": "Vista",
+    "saving": "Vista…",
+    "delete": "Eyða",
+    "edit": "Breyta",
+    "close": "Loka",
+    "copy": "Afrita",
+    "done": "Lokið",
+    "add": "Bæta við",
+    "back": "Til baka",
+    "on": "Kveikt",
+    "off": "Slökkt",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Lykilorð",
+    "vaults": "Hvelfingar",
+    "generator": "Rafall",
+    "settings": "Stillingar"
+  },
+  "auth": {
+    "subtitle": "Lykilorð teymisins þíns, í símanum þínum",
+    "signInTitle": "Skrá inn í WeldPass"
+  },
+  "noWorkspace": {
+    "title": "Ekkert vinnusvæði enn",
+    "description": "Reikningurinn þinn er ekki á neinu WeldSuite-vinnusvæði. Stofnaðu vinnusvæði á vefnum eða biddu um boð og athugaðu svo aftur.",
+    "create": "Búa til vinnusvæði",
+    "check": "Athuga aftur",
+    "signOut": "Skrá út"
+  },
+  "lock": {
+    "title": "WeldPass er læst",
+    "description": "Opnaðu til að sjá hvelfingarnar þínar.",
+    "unlock": "Opna",
+    "prompt": "Opna WeldPass",
+    "revealPrompt": "Sýna þetta atriði",
+    "copyPrompt": "Afrita úr WeldPass",
+    "editPrompt": "Breyta þessu atriði",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "fingrafar",
+    "biometrics": "lífkenni",
+    "noScreenLockTitle": "Settu upp skjálás",
+    "noScreenLockDescription": "WeldPass geymir lykilorðin þín á bak við skjálás símans. Stilltu aðgangskóða, PIN-númer eða mynstur í stillingum og komdu svo aftur.",
+    "openSettings": "Opna stillingar"
+  },
+  "types": {
+    "login": "Innskráning",
+    "note": "Öruggt minnisblað",
+    "card": "Kort",
+    "loginPlural": "Innskráningar",
+    "notePlural": "Athugasemdir",
+    "cardPlural": "Kort"
+  },
+  "items": {
+    "title": "Lykilorð",
+    "search": "Leita að lykilorðum",
+    "all": "Allt",
+    "empty": "Engin lykilorð enn",
+    "emptyDescription": "Bættu við innskráningu, öruggu minnisblaði eða korti. Það vistast í persónulegu hvelfingunni þinni nema þú veljir sameiginlega.",
+    "noMatches": "Ekkert passar",
+    "noMatchesDescription": "Prófaðu aðra leit eða síu.",
+    "offlineBanner": "Án nettengingar · sýni afrit frá {time}",
+    "add": "Bæta við lið",
+    "count": {
+      "one": "{count} atriði",
+      "other": "{count} atriði"
+    },
+    "hasTotp": "Er með 2FA-kóða"
+  },
+  "vaults": {
+    "title": "Hvelfingar",
+    "personal": "Persónulegt",
+    "personalDescription": "Aðeins þú getur séð þessa hvelfingu.",
+    "shared": "Deilt",
+    "empty": "Engar hvelfingar enn",
+    "emptyDescription": "Persónulega hvelfingin þín birtist hér þegar WeldPass hefur sett hana upp.",
+    "roles": {
+      "viewer": "Áhorfandi",
+      "editor": "Ritill",
+      "manager": "Stjórnandi",
+      "none": "Ekki aðili"
+    },
+    "members": {
+      "one": "{count} meðlimur",
+      "other": "{count} meðlimir"
+    },
+    "noItems": "Þessi hvelfing er tóm",
+    "noItemsDescription": "Atriðum sem bætt er við hér er deilt með öllum í hvelfingunni.",
+    "noItemsPersonalDescription": "Atriði sem bætt er við hér eru aðeins sýnileg þér.",
+    "readOnly": "Þú getur skoðað þessa hvelfingu en ekki breytt henni.",
+    "notMember": "Sem stjórnandi vinnusvæðis geturðu stjórnað hverjir hafa aðgang að þessari hvelfingu, en þú getur ekki séð lykilorðin í henni. Bættu þér við sem meðlimi til að opna þau.",
+    "notMemberTitle": "Þú ert ekki meðlimur þessarar hvelfingar"
+  },
+  "item": {
+    "username": "Notandanafn",
+    "password": "Lykilorð",
+    "website": "Vefsvæði",
+    "openWebsite": "Opna vefsvæði",
+    "totp": "2FA-kóði",
+    "totpExpires": {
+      "one": "{count}s eftir",
+      "other": "{count}s eftir"
+    },
+    "totpOffline": "Þarfnast tengingar",
+    "notes": "Athugasemdir",
+    "content": "Athugasemd",
+    "cardholder": "Korthafi",
+    "number": "Kortanúmer",
+    "expiry": "Rennur út",
+    "cvc": "Öryggiskóði",
+    "apps": "Android-forrit",
+    "vault": "Hvelfing",
+    "show": "Sýna",
+    "hide": "Fela",
+    "hidden": "Falið",
+    "copied": "{field} afritað",
+    "copiedSecret": "{field} afritað. Það er hreinsað af klippiborðinu eftir 30 sekúndur.",
+    "deleteTitle": "Eyða „{title}“?",
+    "deleteMessage": "Þetta fjarlægir atriðið fyrir alla sem sjá það í þessari hvelfingu. Ekki er hægt að afturkalla þetta.",
+    "deletePersonalMessage": "Þetta fjarlægir færsluna úr persónulegu hvelfingunni þinni. Ekki er hægt að afturkalla þetta.",
+    "deleted": "Atriði eytt",
+    "notFound": "Þessi færsla er ekki lengur til",
+    "totpExpired": "Kóði útrunninn.",
+    "totpFailed": "Ekki tókst að búa til kóða.",
+    "showCode": "Sýna kóða",
+    "copyCode": "Afrita kóða",
+    "copyUsername": "Afrita notandanafn",
+    "copyPassword": "Afrita lykilorð",
+    "copyNumber": "Afrita kortanúmer",
+    "copyCvc": "Afrita öryggiskóða",
+    "updatedMeta": "Uppfært {time} · v{version}",
+    "auditNote": "Þegar leyndarmál er birt eða afritað er það skráð í virkni hvelfingarinnar."
+  },
+  "form": {
+    "editTitle": "Breyta „{title}“",
+    "type": "Tegund",
+    "vault": "Hvelfing",
+    "title": "Titill",
+    "titleRequired": "Sláðu inn titil.",
+    "url": "Vefsvæði",
+    "urlPlaceholder": "https://example.com",
+    "username": "Notandanafn",
+    "password": "Lykilorð",
+    "generate": "Útbúa",
+    "totp": "2FA-kóði",
+    "totpHelp": "Límdu inn uppsetningarlykilinn (base32) eða otpauth://-tengilinn frá vefsvæðinu.",
+    "notes": "Athugasemdir",
+    "content": "Athugasemd",
+    "cardholder": "Korthafi",
+    "number": "Kortanúmer",
+    "expiry": "Rennur út",
+    "cvc": "Öryggiskóði",
+    "apps": "Android-forrit",
+    "appsHelp": "Pakkanöfn, eitt í hverri línu (t.d. com.example.app). Android-síminn þinn býður þessa innskráningu í þeim forritum.",
+    "appsInvalid": "Ekki gilt Android-pakkanafn: {apps}",
+    "noWritableVault": "Þú getur ekki bætt færslum í neina hvelfingu.",
+    "saved": "Atriði vistað",
+    "created": "Atriði bætt við",
+    "fromAutofill": "Vista innskráninguna sem þú varst að nota",
+    "addTitle": "Bæta við lið",
+    "addDescription": "Veldu hvað á að geyma og hvar.",
+    "editDescription": "Vistun kemur í stað atriðisins og heldur fyrri útgáfu í sögu þess.",
+    "typeLocked": "Ekki er hægt að breyta tegundinni eftir að færslan er búin til.",
+    "sharedVaultHint": "Allir í þessari hvelfingu munu geta séð þetta atriði.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "MM/ÁÁ"
+  },
+  "customFields": {
+    "title": "Sérsniðnir reitir",
+    "add": "Bæta við reit",
+    "label": "Merking",
+    "labelPlaceholder": "Heiti reits",
+    "labelRequired": "Sláðu inn merkingu.",
+    "value": "Gildi",
+    "kind": "Tegund",
+    "remove": "Fjarlægja reit",
+    "moveUp": "Færa upp",
+    "moveDown": "Færa niður",
+    "dateInvalid": "Notaðu ÁÁÁÁ-MM-DD.",
+    "datePlaceholder": "ÁÁÁÁ-MM-DD",
+    "limit": "Færsla getur geymt allt að 50 sérsniðna reiti.",
+    "copy": "Afrita {field}",
+    "openLink": "Opna tengil",
+    "sendEmail": "Senda tölvupóst",
+    "call": "Hringja",
+    "revealHint": "Birtu atriðið til að sjá sérsniðnu reitina þess.",
+    "kinds": {
+      "text": "Texti",
+      "multiline": "Margra lína texti",
+      "hidden": "Falið",
+      "url": "Tengill",
+      "email": "Netfang",
+      "phone": "Sími",
+      "date": "Dagsetning"
+    }
+  },
+  "templates": {
+    "startFrom": "Sniðmát",
+    "blank": "Ekkert sniðmát",
+    "builtIn": "Innbyggt",
+    "workspace": "Vinnusvæðið þitt",
+    "switchHint": "Skipti halda reitunum sem þú fylltir út."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Þjónn",
+      "fields": {
+        "hostname": "Hýsilheiti",
+        "port": "Gátt",
+        "admin_url": "Stjórnunarslóð"
+      }
+    },
+    "database": {
+      "name": "Gagnagrunnur",
+      "fields": {
+        "host": "Gestgjafi",
+        "port": "Gátt",
+        "database": "Gagnagrunnur",
+        "connection_string": "Tengistrengur"
+      }
+    },
+    "api_key": {
+      "name": "API-lykill",
+      "fields": {
+        "key_id": "Lykilauðkenni",
+        "secret": "Leyndarmál",
+        "endpoint": "Endapunktur",
+        "expires": "Rennur út"
+      }
+    },
+    "ssh_key": {
+      "name": "SSH-lykill",
+      "fields": {
+        "public_key": "Opinber lykill",
+        "private_key": "Einkalykill",
+        "passphrase": "Lykilsetning",
+        "fingerprint": "Fingrafar"
+      }
+    },
+    "wifi": {
+      "name": "Wi-Fi net",
+      "fields": {
+        "network_name": "Heiti nets",
+        "password": "Lykilorð",
+        "security": "Öryggi"
+      }
+    },
+    "software_licence": {
+      "name": "Hugbúnaðarleyfi",
+      "fields": {
+        "licence_key": "Leyfislykill",
+        "licensed_to": "Leyfi veitt",
+        "email": "Netfang",
+        "purchased": "Keypt",
+        "expires": "Rennur út"
+      }
+    },
+    "bank_account": {
+      "name": "Bankareikningur",
+      "fields": {
+        "account_holder": "Reikningshafi",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Banki"
+      }
+    },
+    "identity_document": {
+      "name": "Skilríki",
+      "fields": {
+        "document_number": "Númer skjals",
+        "full_name": "Fullt nafn",
+        "date_of_birth": "Fæðingardagur",
+        "issued": "Gefið út",
+        "expires": "Rennur út",
+        "country": "Land"
+      }
+    },
+    "card_pin": {
+      "name": "Kort með PIN",
+      "fields": {
+        "pin": "PIN",
+        "billing_address": "Reikningsfang"
+      }
+    }
+  },
+  "generator": {
+    "title": "Rafall",
+    "length": "Lengd: {count}",
+    "uppercase": "Hástafir",
+    "digits": "Tölustafir",
+    "symbols": "Tákn",
+    "regenerate": "Búa til annað",
+    "copy": "Afrita lykilorð",
+    "use": "Nota þetta lykilorð",
+    "hint": "Stafir sem líkjast hver öðrum (l, 1, I, O, 0) eru útilokaðir svo hægt sé að lesa lykilorðið upp eða slá það inn af skjá."
+  },
+  "strength": {
+    "weak": "Veik",
+    "fair": "Sæmilegt",
+    "strong": "Sterk"
+  },
+  "health": {
+    "title": "Heilsa lykilorða",
+    "weak": "Veik",
+    "reused": "Endurnotað",
+    "old": "Gamalt",
+    "fixHint": "Veikust fyrst. Opnaðu innskráningu til að breyta lykilorðinu hennar.",
+    "reusedOn": {
+      "one": "Endurnotað á {count} innskráningum",
+      "other": "Endurnotað á {count} innskráningum"
+    },
+    "attentionTitle": "Þarfnast athygli",
+    "allHealthy": "Öll lykilorð líta vel út.",
+    "emptyDescription": "Bættu við innskráningum með lykilorði og þær verða athugaðar hér."
+  },
+  "settings": {
+    "title": "Stillingar",
+    "offline": "Ótengt afrit",
+    "offlineFooter": "Dulkóðað afrit af hvelfingunum sem þú getur opnað svo WeldPass virki án nettengingar. Breytingar krefjast nettengingar.",
+    "offlineReady": "Á þessum síma · samstillt {time}",
+    "offlineSyncing": "Á þessum síma · samstilli…",
+    "offlineLocked": "Opnast þegar þú aflæsir WeldPass",
+    "offlineUnavailable": "Krefst þess að Face ID, Touch ID eða fingrafar sé sett upp á þessum síma.",
+    "offlineDisabled": "Vinnusvæðið þitt hefur slökkt á ótengdum afritum.",
+    "offlineRevoked": "Afrit þessa síma var fjarlægt. Kveiktu aftur til að geyma afrit hér.",
+    "offlineOff": "Þessi þjónn geymir ekki ótengd afrit.",
+    "offlineNoConnection": "Þú ert án nettengingar · afritið frá {time}",
+    "syncNow": "Samstilla núna",
+    "turnOnAgain": "Kveikja aftur",
+    "devices": "Símar með afrit",
+    "thisPhone": "Þessi sími",
+    "removeDevice": "Fjarlægja",
+    "removeDeviceTitle": "Fjarlægja „{name}“?",
+    "removeDeviceMessage": "Ónettengt afrit þess er þurrkað út næst þegar það tengist.",
+    "removed": "Fjarlægt",
+    "lastSync": "Samstillt {time}",
+    "neverSynced": "Aldrei samstillt",
+    "autofill": "Sjálfvirk útfylling",
+    "autofillOn": "WeldPass fyllir út lykilorð í forritum og á vefsvæðum.",
+    "autofillOff": "Kveiktu á WeldPass í stillingum sjálfvirkrar útfyllingar símans til að fylla út lykilorð í forritum og á vefsvæðum.",
+    "autofillNeedsCopy": "Sjálfvirk útfylling les ótengda afritið og þarfnast því afrits á þessum síma.",
+    "autofillTurnOn": "Kveikja á",
+    "security": "Öryggi",
+    "lock": "Læsa með {method}",
+    "lockAlwaysOn": "Alltaf kveikt. WeldPass spyr aftur eftir mínútu í bakgrunni og áður en lykilorð er sýnt eða afritað.",
+    "health": "Heilsa lykilorða",
+    "workspace": "Vinnusvæði",
+    "switchWorkspace": "Skipta um vinnusvæði",
+    "server": "Þjónn",
+    "appearance": "Útlit",
+    "system": "Kerfi",
+    "light": "Ljóst",
+    "dark": "Dökkt",
+    "language": "Tungumál",
+    "account": "Reikningur",
+    "signOut": "Skrá út",
+    "signOutTitle": "Skrá út úr WeldPass?",
+    "signOutMessage": "Þú þarft að skrá þig inn aftur til að sjá hvelfingarnar þínar á þessum síma.",
+    "version": "Útgáfa {version}"
+  },
+  "errors": {
+    "generic": "Eitthvað fór úrskeiðis. Reyndu aftur.",
+    "offline": "Þú ert án nettengingar. Tengdu þig við internetið og reyndu aftur.",
+    "forbidden": "Þú hefur ekki heimild til að gera þetta. Spurðu umsjónarmann hvelfingarinnar.",
+    "viewerOnly": "Þú getur skoðað þessa hvelfingu en ekki breytt henni.",
+    "notFound": "Þessi færsla eða hvelfing er ekki lengur til.",
+    "crypto": "WeldPass getur ekki opnað hvelfingar á þessum þjóni núna. Biddu kerfisstjórann þinn að athuga WeldPass-lykilinn.",
+    "loadFailed": "Ekki tókst að hlaða hvelfingunum þínum."
+  },
+  "autofill": {
+    "fillWith": "Fylla út með WeldPass",
+    "unlockReason": "Aflæstu WeldPass til að fylla út",
+    "choose": "Veldu innskráningu",
+    "empty": "Engar innskráningar í WeldPass.",
+    "noCopy": "Opnaðu WeldPass og aflæstu því einu sinni, þá getur það fyllt út hér."
+  }
+}

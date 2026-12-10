@@ -1,0 +1,264 @@
+Invoice	Factura
+Bill	Factura de proveïdor
+Customer	Client
+Supplier	Proveïdor
+Contact	Contacte
+Company	Empresa
+Lead	Client potencial
+Opportunity	Oportunitat
+Deal	Acord
+Pipeline	Embut de vendes
+Quote	Pressupost
+Ticket	Tiquet
+Workspace	Espai de treball
+Member	Membre
+Role	Rol
+Permission	Permís
+Project	Projecte
+Task	Tasca
+Sprint	Sprint
+Board	Tauler
+Document	Document
+Spreadsheet	Full de càlcul
+Form	Formulari
+Campaign	Campanya
+Subscription	Subscripció
+Plan	Pla
+Credits	Crèdits
+Warehouse	Magatzem
+Inventory	Inventari
+Order	Comanda
+Product	Producte
+Payment	Pagament
+Journal entry	Assentament comptable
+Ledger	Llibre major
+Tax	Impostos
+VAT	IVA
+Payroll	Nòmines
+Employee	Empleat
+Leave	Permís laboral
+Timesheet	Full d'hores
+Meeting	Reunió
+Calendar	Calendari
+Event	Esdeveniment
+Mailbox	Bústia
+Inbox	Safata d'entrada
+Draft	Esborrany
+Template	Plantilla
+Signature	Signatura
+Integration	Integració
+Webhook	Webhook
+API key	Clau d'API
+Automation	Automatització
+Workflow	Flux de treball
+Agent	Agent
+Domain	Domini
+DNS record	Registre DNS
+Dashboard	Tauler de control
+Report	Informe
+Analytics	Analítica
+Settings	Configuració
+Notification	Notificació
+Attachment	Fitxer adjunt
+Comment	Comentari
+Assignee	Assignat
+Due date	Data de venciment
+Priority	Prioritat
+Archive	Arxiva
+Export	Exporta
+Import	Importa
+Sign in	Inicia la sessió
+Sign out	Tanca la sessió
+Password	Contrasenya
+Vault	Caixa forta
+Secret	Secret
+Balance	Saldo
+Budget	Pressupost
+Expense	Despesa
+Revenue	Ingressos
+Reconciliation	Conciliació
+Fiscal year	Exercici fiscal
+Credit note	Nota d'abonament
+Purchase order	Comanda de compra
+Stock	Estoc
+Shipment	Enviament
+Refund	Reemborsament
+Discount	Descompte
+Knowledge base	Base de coneixement
+Article	Article
+Conversation	Conversa
+Channel	Canal
+Call	Trucada
+Voicemail	Bústia de veu
+Status	Estat
+Cancel	Cancel·la
+Name	Nom
+Delete	Suprimeix
+Description	Descripció
+Email	Correu electrònic
+Type	Tipus
+Active	Actiu
+Date	Data
+Notes	Notes
+Save	Desa
+Edit	Edita
+Try again	Torna-ho a provar
+Phone	Telèfon
+Close	Tanca
+Completed	Completat
+Open	Obert
+Total	Total
+Amount	Import
+None	Cap
+Remove	Elimina
+Title	Títol
+Details	Detalls
+Other	Altres
+Saving…	S'està desant…
+Cancelled	Cancel·lat
+Actions	Accions
+Pending	Pendent
+Done	Fet
+All	Tot
+State	Estat
+Created	Creat
+Failed	Ha fallat
+Value	Valor
+Saving...	S'està desant...
+Reason	Motiu
+Paid	Pagat
+Unknown	Desconegut
+Category	Categoria
+Source	Origen
+Currency	Moneda
+Today	Avui
+Country	País
+High	Alta
+Overview	Resum
+Approved	Aprovat
+From	De
+Updated	Actualitzat
+Low	Baixa
+Overdue	Endarrerit
+Inactive	Inactiu
+City	Ciutat
+Documents	Documents
+Team	Equip
+Medium	Mitjana
+People	Persones
+Address	Adreça
+Location	Ubicació
+Activity	Activitat
+To	A
+Duplicate	Duplica
+Back	Enrere
+Create	Crea
+Owner	Propietari
+Note	Nota
+Reference	Referència
+Website	Lloc web
+Closed	Tancat
+Error	Error
+Code	Codi
+Department	Departament
+Loading…	S'està carregant…
+Add	Afegeix
+Tags	Etiquetes
+Sent	Enviat
+Period	Període
+Archived	Arxivat
+Rename	Canvia el nom
+Yes	Sí
+No	No
+Schedule	Programa
+Creating...	S'està creant...
+Paused	En pausa
+Account	Compte
+Bank account	Compte bancari
+Next	Següent
+Number	Número
+Clear	Esborra
+Tasks	Tasques
+First name	Nom
+Last name	Cognoms
+Delete {name}?	Vols suprimir {name}?
+Subject	Assumpte
+Preview	Previsualització
+Save changes	Desa els canvis
+All statuses	Tots els estats
+Loading...	S'està carregant...
+Month	Mes
+Rejected	Rebutjat
+Text	Text
+Urgent	Urgent
+Unassigned	Sense assignar
+number	número
+Projects	Projectes
+Actions for {name}	Accions per a {name}
+Time	Hora
+Customers	Clients
+Due	Venciment
+Mobile	Mòbil
+Approve	Aprova
+Download	Baixa
+Load more	Carrega'n més
+Disconnect	Desconnecta
+You	Tu
+Not set	Sense definir
+Contacts	Contactes
+In progress	En curs
+Link	Enllaç
+History	Historial
+Undo	Desfés
+Duration	Durada
+Person	Persona
+Manual	Manual
+Size	Mida
+Events	Esdeveniments
+Sales	Vendes
+Default	Per defecte
+Filed	Presentat
+View	Mostra
+Copied	Copiat
+Reply	Respon
+Vendor	Proveïdor
+Scheduled	Programat
+Change	Canvia
+Chat	Xat
+Share	Comparteix
+Companies	Empreses
+Save Changes	Desa els canvis
+Labels	Etiquetes
+Bills	Factures de proveïdor
+Expired	Caducat
+Never	Mai
+Search	Cerca
+General	General
+Review	Revisa
+New	Nou
+Day	Dia
+Yesterday	Ahir
+Resolved	Resolt
+Critical	Crític
+Off	Desactivat
+Subtotal	Subtotal
+More actions	Més accions
+File	Fitxer
+Creating…	S'està creant…
+Pause	Posa en pausa
+Copy	Copia
+Label	Etiqueta
+Members	Membres
+Message	Missatge
+number1, [number2], …	número1, [número2], …
+Monthly	Mensual
+Previous	Anterior
+Reject	Rebutja
+Send	Envia
+Conversations	Converses
+Method	Mètode
+Open menu	Obre el menú
+Summary	Resum
+Retry	Torna-ho a provar
+Untitled	Sense títol
+Templates	Plantilles

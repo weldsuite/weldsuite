@@ -1,0 +1,188 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "KI-Agente fir Ären Aarbechtsraum"
+  },
+  "tabs": {
+    "home": "Startsäit",
+    "agents": "Agenten",
+    "newChat": "Neie Chat",
+    "activity": "Aktivitéit",
+    "more": "Méi"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Denkt no…",
+    "send": "Schécken",
+    "pause": "Ënnerbriechen",
+    "activate": "Aktivéieren",
+    "runNow": "Elo ausféieren",
+    "running": "Leeft…",
+    "back": "Zréck"
+  },
+  "status": {
+    "draft": "Entworf",
+    "setup": "Gëtt agericht…",
+    "active": "Aktiv",
+    "paused": "Ënnerbrach",
+    "queued": "An der Waardeschlaang",
+    "running": "Leeft",
+    "completed": "Ofgeschloss",
+    "failed": "Feelgeschloen",
+    "cancelled": "Annuléiert",
+    "deferred": "Verréckelt",
+    "success": "Erfolleg"
+  },
+  "relativeTime": {
+    "never": "Ni",
+    "justNow": "Grad elo",
+    "minutesAgo": "virun {count} Min.",
+    "hoursAgo": "virun {count} Std.",
+    "daysAgo": "virun {count} D."
+  },
+  "home": {
+    "title": "Startsäit",
+    "credits": "Krediter",
+    "creditsSub": {
+      "one": "{count} iwwreg",
+      "other": "{count} iwwreg"
+    },
+    "creditsLow": "Gëtt knapp",
+    "creditsEmpty": "Eidel",
+    "newChat": "Neie Chat",
+    "newChatSub": "Chattet mat engem vun den Agente vun Ärem Aarbechtsraum",
+    "newAgent": "Neien Agent",
+    "recentChats": "Rezent Chatten",
+    "recentRuns": "Rezent Läf",
+    "emptyChats": "Nach keng Gespréicher",
+    "emptyChatsSub": "Fänkt e Chat mat engem vun den Agente vun Ärem Aarbechtsraum un.",
+    "emptyRuns": "Nach keng Agent-Lafen",
+    "emptyRunsSub": "Aktivéiert en Agent a léisst en lafen, oder waart op en Evenement, dat en ausléist."
+  },
+  "agents": {
+    "title": "Agenten",
+    "searchPlaceholder": "Agente sichen",
+    "createButton": "Neien Agent",
+    "emptyTitle": "Nach keng Agenten",
+    "emptySub": "Erstellt e Agent fir Ären Aarbechtsraum mat Instruktiounen an Autorisatiounen.",
+    "noResultsTitle": "Keng passend Agenten",
+    "untitled": "Agent ouni Titel",
+    "readyPreview": "Prett zum Chatten",
+    "lastRun": "Leschte Lafen {time}",
+    "runs": {
+      "one": "{count} Lafen",
+      "other": "{count} Lafen"
+    }
+  },
+  "agentDetail": {
+    "title": "Agent",
+    "name": "Numm",
+    "namePlaceholder": "Lead-Helfer",
+    "description": "Beschreiwung",
+    "descriptionPlaceholder": "Wat dësen Agent mécht",
+    "instructions": "Instruktiounen",
+    "instructionsPlaceholder": "Wann e neie Kontakt erstallt gëtt, lëscht rezent Leit op…",
+    "permissions": "Autorisatiounen",
+    "permissionsHint": "Tools ginn fräigeschalt, wann déi passend Autorisatioun ginn ass.",
+    "tools": "Fräigeschalt Tools",
+    "noTools": "Nach keng Tools fräigeschalt. Gitt uewen Autorisatioune.",
+    "runs": "Rezent Läf",
+    "noRuns": "Nach keng Lafen",
+    "save": "Späicheren",
+    "saved": "Gespäichert",
+    "readOnly": "Nëmmen de Besëtzer vum Agent oder en Admin vum Aarbechtsraum kann en änneren.",
+    "delete": "Agent läschen",
+    "deleteConfirm": "Dësen Agent läschen? De Verlaf vun de Lafen bleift erhalen.",
+    "runNow": "Elo ausféieren",
+    "runPromptPlaceholder": "Optional Noriicht fir dëse Lafen",
+    "runFailed": "Lafen feelgeschloen",
+    "runSucceeded": "Lafen ofgeschloss",
+    "eventSubscriptions": "Evenement-Abonnementer",
+    "chat": "Mat dësem Agent chatten"
+  },
+  "agentNew": {
+    "title": "Neien Agent",
+    "create": "Erstellen"
+  },
+  "chat": {
+    "title": "Chat",
+    "newTitle": "Neie Chat",
+    "pickAgent": "Wien soll äntwerten?",
+    "yourAgents": "Är Agenten",
+    "needsCredits": "Chatte brauche Credits, an Äre Aarbechtsraum huet keng méi. Luet Credits op, fir e Chat unzefänken.",
+    "composerNoCredits": "Keng Credits méi",
+    "composerPlaceholder": "Frot alles…",
+    "empty": "Schéckt eng Noriicht, fir unzefänken",
+    "creditsEmpty": "Äre Aarbechtsraum huet keng KI-Credits méi. Luet um Web op, fir weiderzechatten.",
+    "aiUnavailable": "KI ass op dësem Server de Moment net verfügbar.",
+    "topUp": "Credits kucken"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Diagramm",
+      "stats": "Zuelen",
+      "table": "Tabell",
+      "records": "Rekorder"
+    },
+    "expand": "Opklappen",
+    "share": "Date deelen",
+    "other": "Aner",
+    "showAllRows": {
+      "one": "{count} Zeil weisen",
+      "other": "All {count} Zeilen weisen"
+    },
+    "askPrompt": "Sot mer méi iwwer „{label}“ an „{title}“.",
+    "askPromptValue": "Sot mer méi iwwer „{label}“ ({value}) an „{title}“.",
+    "csv": {
+      "label": "Beschreiftung",
+      "value": "Wäert",
+      "change": "Ännerung (%)",
+      "type": "Typ",
+      "status": "Status",
+      "details": "Detailer",
+      "id": "Id"
+    }
+  },
+  "activity": {
+    "title": "Aktivitéit",
+    "emptyTitle": "Nach näischt",
+    "emptySub": "Agent-Lafen an Äntwerte erschéngen hei.",
+    "triggerManual": "Manuell",
+    "triggerEvent": "Evenement",
+    "triggerChat": "Chat",
+    "triggerRoutine": "Routine"
+  },
+  "more": {
+    "title": "Méi",
+    "workspace": "Aarbechtsraum",
+    "credits": "Krediter",
+    "creditsSub": "Saldo a Notzung",
+    "settings": "Astellungen",
+    "settingsSub": "Ausgesinn, Notifikatiounen, Ofloggen"
+  },
+  "credits": {
+    "title": "Krediter",
+    "balance": "Saldo",
+    "remaining": {
+      "one": "{count} iwwreg",
+      "other": "{count} iwwreg"
+    },
+    "allocation": "Monatlech Zouweisung",
+    "used": "{percent}% an dëser Period benotzt",
+    "exhausted": "Dësen Aarbechtsraum huet keng KI-Credits méi.",
+    "low": "D'Credits ginn knapp.",
+    "topUpWeb": "Um Web oplueden",
+    "topUpHint": "Kaaft Credits um Web – Kaf an der App ass nach net verfügbar.",
+    "resets": "Setzt zréck an",
+    "daysRemaining": {
+      "one": "{count} Dag",
+      "other": "{count} Deeg"
+    }
+  },
+  "settings": {
+    "title": "Astellungen"
+  },
+  "notifications": {
+    "channel": "Agent-Lafen an Äntwerten"
+  }
+}

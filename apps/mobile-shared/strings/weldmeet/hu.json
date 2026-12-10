@@ -1,0 +1,212 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Videómegbeszélések útközben"
+  },
+  "tabs": {
+    "upcoming": "Közelgő",
+    "history": "Előzmények",
+    "people": "Személyek",
+    "settings": "Beállítások"
+  },
+  "upcoming": {
+    "title": "Közelgő",
+    "liveNow": "Most élő",
+    "today": "Ma",
+    "tomorrow": "Holnap",
+    "later": "Később",
+    "noDate": "Nincs ütemezve",
+    "empty": "Nincsenek közelgő megbeszélések",
+    "emptyDescription": "Indítson megbeszélést most, vagy ütemezzen egyet későbbre.",
+    "newMeeting": "Új megbeszélés",
+    "joinWithCode": "Csatlakozás kóddal"
+  },
+  "history": {
+    "title": "Előzmények",
+    "searchPlaceholder": "Megbeszélések keresése",
+    "searchClear": "Keresés törlése",
+    "empty": "Nincsenek korábbi megbeszélések",
+    "emptyDescription": "A véget ért megbeszélések itt jelennek meg.",
+    "noResults": "Egyetlen megbeszélés sem felel meg a keresésnek",
+    "participants": {
+      "one": "{count} fő",
+      "other": "{count} fő"
+    }
+  },
+  "people": {
+    "title": "Személyek",
+    "searchPlaceholder": "Személyek keresése",
+    "empty": "Még nincsenek kapcsolatok",
+    "emptyDescription": "A munkaterület kapcsolatai itt jelennek meg.",
+    "noResults": "Senki sem felel meg a keresésnek",
+    "meetings": "Megbeszélések",
+    "noMeetings": "Ezzel a személlyel még nem volt megbeszélés",
+    "email": "E-mail",
+    "phone": "Telefon",
+    "meetNow": "Megbeszélés most",
+    "meetNowHint": "Elindít egy megbeszélést, és e-mailben elküldi neki a hivatkozást.",
+    "meetingWith": "Megbeszélés vele: {name}"
+  },
+  "list": {
+    "loadMoreError": "Nem sikerült többet betölteni.",
+    "untitled": "Névtelen megbeszélés"
+  },
+  "status": {
+    "scheduled": "Ütemezve",
+    "inProgress": "Éles",
+    "completed": "Befejezve",
+    "cancelled": "Törölve",
+    "failed": "Sikertelen"
+  },
+  "meeting": {
+    "title": "Megbeszélés",
+    "join": "Csatlakozás a megbeszéléshez",
+    "start": "Megbeszélés indítása",
+    "notScheduled": "Nincs ütemezve",
+    "organizer": "Szervező",
+    "you": "Ön",
+    "joinCode": "Csatlakozási kód",
+    "copyCode": "Kód másolása",
+    "codeCopied": "Kód másolva",
+    "copyLink": "Hivatkozás másolása",
+    "linkCopied": "Hivatkozás másolva",
+    "share": "Meghívó megosztása",
+    "shareText": "Csatlakozzon a(z) „{title}” WeldMeet-megbeszélésemhez: {link}",
+    "attendees": "Személyek",
+    "noAttendees": "Egyelőre csak Ön",
+    "invite": "Személyek meghívása",
+    "inviteHint": "E-mailben megkapják a hivatkozást.",
+    "inviteEmail": "E-mail-cím",
+    "inviteSend": "Meghívó küldése",
+    "invited": "Meghívó elküldve",
+    "invalidEmail": "Adjon meg érvényes e-mail-címet",
+    "rename": "Átnevezés",
+    "renameTitle": "Megbeszélés átnevezése",
+    "renamed": "Megbeszélés átnevezve",
+    "nameLabel": "Név",
+    "waitingRoom": "Váróterem",
+    "waitingRoomHint": "A hivatkozással érkező vendégek addig várakoznak, amíg be nem engedi őket.",
+    "cancel": "Megbeszélés lemondása",
+    "cancelTitle": "Lemondja ezt a megbeszélést?",
+    "cancelMessage": "Minden meghívott lemondottként látja. Ez nem vonható vissza.",
+    "cancelKeep": "Megtartás",
+    "cancelled": "Megbeszélés lemondva",
+    "chatHistory": "Csevegés",
+    "noChat": "Senki sem írt a csevegésben.",
+    "loadError": "Ezt a megbeszélést nem sikerült betölteni",
+    "actionFailed": "Ez nem sikerült. Próbálja újra.",
+    "durationMinutes": "{minutes} perc",
+    "durationHours": "{hours} ó {minutes} p"
+  },
+  "recording": {
+    "title": "Felvétel",
+    "recording": "Felvétel folyamatban",
+    "processing": "A felvétel feldolgozása…",
+    "failed": "A felvétel sikertelen",
+    "play": "Felvétel megtekintése",
+    "listen": "Meghallgatás"
+  },
+  "transcript": {
+    "title": "Átirat",
+    "summary": "Összesítés",
+    "processing": "Az átirat készül…",
+    "failed": "Az átiratot nem sikerült elkészíteni",
+    "empty": "Semmi sem hangzott el.",
+    "show": "Átirat megjelenítése",
+    "speaker": "Hangszóró"
+  },
+  "newMeeting": {
+    "title": "Új megbeszélés",
+    "startNow": "Megbeszélés indítása most",
+    "startNowHint": "Kapjon megosztható kódot, és lépjen be azonnal.",
+    "schedule": "Ütemezés későbbre",
+    "nameLabel": "Név",
+    "description": "Leírás",
+    "date": "Dátum",
+    "start": "Kezdete",
+    "duration": "Időtartam",
+    "minutes": "{minutes} perc",
+    "audioOnly": "Csak hang",
+    "waitingRoom": "Váróterem",
+    "create": "Ütemezés",
+    "nameRequired": "Adjon nevet a megbeszélésnek",
+    "created": "Megbeszélés ütemezve",
+    "failed": "A megbeszélést nem sikerült létrehozni",
+    "joinTitle": "Csatlakozás megbeszéléshez",
+    "joinHint": "Adjon meg egy kódot, például wm-abc-def-ghi, vagy illesszen be egy megbeszélési hivatkozást.",
+    "joinPlaceholder": "Kód vagy hivatkozás",
+    "join": "Csatlakozás"
+  },
+  "join": {
+    "title": "Csatlakozás megbeszéléshez",
+    "looking": "A megbeszélés keresése…",
+    "invalid": "Ez nem megbeszélési kód vagy hivatkozás",
+    "notFound": "Nincs megbeszélés ezzel a kóddal",
+    "otherWorkspace": "Ez a hivatkozás egy másik munkaterülethez tartozik. Előbb váltson át rá a Beállításokban."
+  },
+  "room": {
+    "connecting": "Csatlakozás…",
+    "reconnecting": "Újracsatlakozás…",
+    "waitingForHost": "Várakozás a házigazdára",
+    "waitingForHostHint": "A megbeszélés akkor indul, amikor a szervező csatlakozik.",
+    "locked": "Ez a megbeszélés zárolva van",
+    "unjoinable": "Ennek a kiszolgálónak a megbeszéléseihez az alkalmazásból nem lehet csatlakozni.",
+    "failed": "Nem sikerült csatlakozni a megbeszéléshez",
+    "ended": "A megbeszélés véget ért",
+    "leave": "Kilépés",
+    "leaveMeeting": "Kilépés a megbeszélésből",
+    "backToMeeting": "Vissza a megbeszéléshez",
+    "minimize": "Vissza az alkalmazáshoz (a megbeszélés folytatódik)",
+    "endForAll": "Megbeszélés befejezése mindenkinek",
+    "endTitle": "Kilép a megbeszélésből?",
+    "endMessage": "Hagyja futni a többiek számára, vagy fejezze be mindenkinek.",
+    "mute": "Némítás",
+    "unmute": "Némítás feloldása",
+    "cameraOff": "Kamera kikapcsolása",
+    "cameraOn": "Kamera bekapcsolása",
+    "flipCamera": "Kamera váltása",
+    "audioRoute": "Hangkimenet",
+    "speaker": "Hangszóró",
+    "earpiece": "Telefon",
+    "headset": "Fejhallgató",
+    "bluetooth": "Bluetooth",
+    "people": "Személyek",
+    "chat": "Csevegés",
+    "you": "Ön",
+    "host": "Házigazda",
+    "muted": "Halvány",
+    "sharing": "{name} megosztja a képernyőjét",
+    "alone": "Csak Ön van itt",
+    "aloneHint": "Osszák meg a(z) {code} kódot mások meghívásához.",
+    "micDenied": "A WeldMeet nem használhatja a mikrofont. Kapcsolja be a Beállításokban, hogy hallhassák.",
+    "cameraDenied": "A WeldMeet nem használhatja a kamerát. Kapcsolja be a Beállításokban.",
+    "waiting": {
+      "one": "{count} várakozik a csatlakozásra",
+      "other": "{count} várakozik a csatlakozásra"
+    }
+  },
+  "chat": {
+    "title": "Csevegés",
+    "empty": "Még nincsenek üzenetek",
+    "placeholder": "Üzenet mindenkinek",
+    "send": "Küldés",
+    "failed": "Az üzenetet nem sikerült elküldeni"
+  },
+  "waitlist": {
+    "title": "Váróterem",
+    "admit": "Beengedés",
+    "deny": "Elutasítás",
+    "empty": "Senki sem várakozik"
+  },
+  "settings": {
+    "title": "Beállítások"
+  },
+  "notifications": {
+    "channel": "Megbeszélések"
+  },
+  "service": {
+    "channel": "Megbeszélés folyamatban",
+    "title": "Megbeszélésen",
+    "text": "Koppintson a visszatéréshez: {title}"
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Video sastanci u pokretu"
+  },
+  "tabs": {
+    "upcoming": "Predstojeće",
+    "history": "Istorija",
+    "people": "Osobe",
+    "settings": "Podešavanja"
+  },
+  "upcoming": {
+    "title": "Predstojeće",
+    "liveNow": "Uživo",
+    "today": "Danas",
+    "tomorrow": "Sjutra",
+    "later": "Kasnije",
+    "noDate": "Nije raspoređeno",
+    "empty": "Nema predstojećih sastanaka",
+    "emptyDescription": "Započnite sastanak odmah ili zakažite jedan za kasnije.",
+    "newMeeting": "Novi sastanak",
+    "joinWithCode": "Pridruži se kôdom"
+  },
+  "history": {
+    "title": "Istorija",
+    "searchPlaceholder": "Pretraži sastanke",
+    "searchClear": "Obriši pretragu",
+    "empty": "Nema prošlih sastanaka",
+    "emptyDescription": "Sastanci koji su završeni pojavljuju se ovdje.",
+    "noResults": "Nijedan sastanak ne odgovara vašoj pretrazi",
+    "participants": {
+      "one": "{count} osoba",
+      "few": "{count} osobe",
+      "other": "{count} osoba"
+    }
+  },
+  "people": {
+    "title": "Osobe",
+    "searchPlaceholder": "Pretraži osobe",
+    "empty": "Još nema kontakata",
+    "emptyDescription": "Kontakti vašeg radnog prostora pojavljuju se ovdje.",
+    "noResults": "Niko ne odgovara vašoj pretrazi",
+    "meetings": "Sastanci",
+    "noMeetings": "Još nema sastanaka sa ovom osobom",
+    "email": "E-pošta",
+    "phone": "Telefon",
+    "meetNow": "Sastanite se odmah",
+    "meetNowHint": "Počinje sastanak i šalje im vezu e-poštom.",
+    "meetingWith": "Sastanak sa: {name}"
+  },
+  "list": {
+    "loadMoreError": "Nije moguće učitati više.",
+    "untitled": "Sastanak bez naslova"
+  },
+  "status": {
+    "scheduled": "Zakazano",
+    "inProgress": "Uživo",
+    "completed": "Završeno",
+    "cancelled": "Otkazano",
+    "failed": "Neuspjelo"
+  },
+  "meeting": {
+    "title": "Sastanak",
+    "join": "Pridruži se sastanku",
+    "start": "Započni sastanak",
+    "notScheduled": "Nije raspoređeno",
+    "organizer": "Organizator",
+    "you": "Vi",
+    "joinCode": "Kod za pridruživanje",
+    "copyCode": "Kopiraj kôd",
+    "codeCopied": "Kod je kopiran",
+    "copyLink": "Kopiraj vezu",
+    "linkCopied": "Veza je kopirana",
+    "share": "Podijeli pozivnicu",
+    "shareText": "Pridružite se mom WeldMeet sastanku „{title}”: {link}",
+    "attendees": "Osobe",
+    "noAttendees": "Zasad samo vi",
+    "invite": "Pozovi ljude",
+    "inviteHint": "Dobijaju e-poštu sa vezom.",
+    "inviteEmail": "Adresa e-pošte",
+    "inviteSend": "Pošalji pozivnicu",
+    "invited": "Pozivnica je poslata",
+    "invalidEmail": "Unesite ispravnu adresu e-pošte",
+    "rename": "Preimenuj",
+    "renameTitle": "Preimenuj sastanak",
+    "renamed": "Sastanak je preimenovan",
+    "nameLabel": "Naziv",
+    "waitingRoom": "Čekaonica",
+    "waitingRoomHint": "Gosti sa veze čekaju dok ih ne pustite unutra.",
+    "cancel": "Otkaži sastanak",
+    "cancelTitle": "Otkazati ovaj sastanak?",
+    "cancelMessage": "Svi pozvani vide ga kao otkazan. Ovo se ne može poništiti.",
+    "cancelKeep": "Zadrži ga",
+    "cancelled": "Sastanak je otkazan",
+    "chatHistory": "Razgovor",
+    "noChat": "Niko nije pisao u četu.",
+    "loadError": "Ovaj sastanak nije mogao biti učitan",
+    "actionFailed": "To nije uspjelo. Pokušajte ponovo.",
+    "durationMinutes": "{minutes} min",
+    "durationHours": "{hours} h {minutes} min"
+  },
+  "recording": {
+    "title": "Snimak",
+    "recording": "Snimanje u toku",
+    "processing": "Obrada snimka…",
+    "failed": "Snimanje nije uspjelo",
+    "play": "Pogledaj snimak",
+    "listen": "Slušaj"
+  },
+  "transcript": {
+    "title": "Transkript",
+    "summary": "Sažetak",
+    "processing": "Transkript se izrađuje…",
+    "failed": "Transkript nije mogao biti izrađen",
+    "empty": "Ništa nije rečeno.",
+    "show": "Prikaži transkript",
+    "speaker": "Zvučnik"
+  },
+  "newMeeting": {
+    "title": "Novi sastanak",
+    "startNow": "Započni sastanak odmah",
+    "startNowHint": "Dobijte kôd za dijeljenje i uđite odmah.",
+    "schedule": "Zakaži za kasnije",
+    "nameLabel": "Naziv",
+    "description": "Opis",
+    "date": "Datum",
+    "start": "Počinje",
+    "duration": "Trajanje",
+    "minutes": "{minutes} minuta",
+    "audioOnly": "Samo zvuk",
+    "waitingRoom": "Čekaonica",
+    "create": "Raspored",
+    "nameRequired": "Dajte sastanku naziv",
+    "created": "Sastanak je zakazan",
+    "failed": "Sastanak nije mogao biti kreiran",
+    "joinTitle": "Pridruži se sastanku",
+    "joinHint": "Unesite kôd poput wm-abc-def-ghi ili zalijepite vezu sastanka.",
+    "joinPlaceholder": "Kôd ili veza",
+    "join": "Pridruži se"
+  },
+  "join": {
+    "title": "Pridruži se sastanku",
+    "looking": "Traženje sastanka…",
+    "invalid": "To nije kôd ni veza sastanka",
+    "notFound": "Nijedan sastanak nema taj kôd",
+    "otherWorkspace": "Ova veza je za drugi radni prostor. Prvo se prebacite na njega u Podešavanjima."
+  },
+  "room": {
+    "connecting": "Pridruživanje…",
+    "reconnecting": "Ponovno povezivanje…",
+    "waitingForHost": "Čeka se domaćin",
+    "waitingForHostHint": "Sastanak počinje kada se organizator pridruži.",
+    "locked": "Ovaj sastanak je zaključan",
+    "unjoinable": "Sastancima ovog servera ne može se pristupiti iz aplikacije.",
+    "failed": "Pridruživanje sastanku nije uspjelo",
+    "ended": "Sastanak je završen",
+    "leave": "Napusti",
+    "leaveMeeting": "Napusti sastanak",
+    "backToMeeting": "Nazad na sastanak",
+    "minimize": "Nazad u aplikaciju (sastanak se nastavlja)",
+    "endForAll": "Završi sastanak za sve",
+    "endTitle": "Napustiti sastanak?",
+    "endMessage": "Ostavite ga da traje za ostale ili ga završite za sve.",
+    "mute": "Utišaj",
+    "unmute": "Poništi utišavanje",
+    "cameraOff": "Isključi kameru",
+    "cameraOn": "Uključi kameru",
+    "flipCamera": "Promijeni kameru",
+    "audioRoute": "Izlaz zvuka",
+    "speaker": "Zvučnik",
+    "earpiece": "Telefon",
+    "headset": "Slušalice",
+    "bluetooth": "Bluetooth",
+    "people": "Osobe",
+    "chat": "Razgovor",
+    "you": "Vi",
+    "host": "Domaćin",
+    "muted": "Prigušena",
+    "sharing": "{name} dijeli svoj ekran",
+    "alone": "Vi ste jedini ovdje",
+    "aloneHint": "Podijelite kôd {code} da pozovete druge.",
+    "micDenied": "WeldMeet ne može koristiti mikrofon. Uključite ga u Podešavanjima da biste bili čuveni.",
+    "cameraDenied": "WeldMeet ne može koristiti kameru. Uključite je u Podešavanjima.",
+    "waiting": {
+      "one": "{count} čeka da se pridruži",
+      "few": "{count} čekaju da se pridruže",
+      "other": "{count} čeka da se pridruži"
+    }
+  },
+  "chat": {
+    "title": "Razgovor",
+    "empty": "Još nema poruka",
+    "placeholder": "Poruka svima",
+    "send": "Pošalji",
+    "failed": "Poruka nije mogla biti poslata"
+  },
+  "waitlist": {
+    "title": "Čekaonica",
+    "admit": "Pusti unutra",
+    "deny": "Odbij",
+    "empty": "Niko ne čeka"
+  },
+  "settings": {
+    "title": "Podešavanja"
+  },
+  "notifications": {
+    "channel": "Sastanci"
+  },
+  "service": {
+    "channel": "Sastanak u toku",
+    "title": "Na sastanku",
+    "text": "Dodirnite da se vratite na: {title}"
+  }
+}

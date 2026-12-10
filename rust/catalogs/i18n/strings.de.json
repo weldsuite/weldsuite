@@ -164,6 +164,8 @@
   "bound.checks.mergeFilterArgs": "Nicht unterstütztes Filterargument in {tag}: Nur Text, Zahlen und true/false sind erlaubt",
   "bound.checks.mergeInvalidTag": "Ungültiger Merge-Tag {tag}: {kind}",
   "bound.checks.mergeNoContent": "Es gibt keinen Inhalt zu prüfen",
+  "bound.checks.mergeNotClosed": "Ein Merge-Tag ist nicht geschlossen: Jedes '{{' needs a matching '}}'",
+  "bound.checks.mergeOnlyTags": "Es werden nur {{ merge tags }} unterstützt; entfernen Sie '{%' oder '{#' im Text",
   "bound.checks.mergePreheader": "Vorschautext: {problem}",
   "bound.checks.mergeRender": "Die Nachricht konnte nicht personalisiert werden: {detail}",
   "bound.checks.mergeSubject": "Betreff: {problem}",

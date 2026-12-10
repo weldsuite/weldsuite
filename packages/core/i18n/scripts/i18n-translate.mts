@@ -10,7 +10,11 @@
  *   pnpm i18n:translate status
  *       what each language has translated, of how many strings
  *   pnpm i18n:translate prepare --locale de --work <dir> [--sources web,api,mobile] [--chunk-chars 24000]
- *       writes <dir>/todo/de/NNN.tsv (+ NNN.json) for every string `de` lacks
+ *       writes <dir>/todo/de/NNN.tsv (+ NNN.json) for every string `de` lacks, the translator's brief
+ *       (<dir>/brief.md, from translate-brief.md) and the language's glossary (<dir>/glossary/de.tsv,
+ *       from ../glossaries/), so the chunks of one language use the same words
+ *   pnpm i18n:translate check --locale de --work <dir> --chunk 007
+ *       checks one answer file (<dir>/out/de/007.tsv) the way ingest will: `OK` or one line per problem
  *   pnpm i18n:translate ingest --locale de --work <dir> [--accept-identical]
  *       reads <dir>/out/de/NNN.tsv, keeps what passes the checks, merges it
  *       into src/catalogs/de.ts and lists what was rejected and why
@@ -30,7 +34,7 @@
  * error messages (`rust/catalogs/i18n/error-msgids.json`) and the mobile
  * strings (`apps/mobile-shared/strings/<app>/en.json`).
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -52,6 +56,8 @@ const repo = path.resolve(pkg, '../../..');
 const enDir = path.join(pkg, 'src', 'locales', 'en');
 const catalogDir = path.join(pkg, 'src', 'catalogs');
 const mobileDir = path.join(repo, 'apps', 'mobile-shared', 'strings');
+/** The product terms of each language (`English` TAB translation), kept so a later batch uses the same words. */
+const glossaryDir = path.join(pkg, 'glossaries');
 const msgidsFile = path.join(repo, 'rust', 'catalogs', 'i18n', 'error-msgids.json');
 
 /** Namespaces nobody but WeldSuite staff reads: not translated. */
@@ -289,6 +295,12 @@ async function prepare(): Promise<void> {
   const dir = path.join(work, 'todo', locale);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
+  copyFileSync(path.join(here, 'translate-brief.md'), path.join(work, 'brief.md'));
+  const glossary = path.join(glossaryDir, `${locale}.tsv`);
+  if (existsSync(glossary)) {
+    mkdirSync(path.join(work, 'glossary'), { recursive: true });
+    copyFileSync(glossary, path.join(work, 'glossary', `${locale}.tsv`));
+  }
 
   let chunk = 0;
   let lines: string[] = [];
@@ -529,6 +541,52 @@ async function ingest(): Promise<void> {
   console.log(`${locale}: accepted ${state.accepted}; rejected ${rejected}${detail}; chunk files without an answer: ${missingFiles}`);
 }
 
+/**
+ * Why one answer would be turned down by `ingest`, or `null`. A text kept as the English is flagged softly:
+ * for a name, a code or a list of values (`Google Drive`, `todo, in_progress`) that is right, and `ingest`
+ * leaves it out so the English shows, which reads the same.
+ */
+function answerProblem(source: string, answer: string | undefined, locale: string, forPlural: boolean): string | null {
+  if (answer === undefined) return 'missing';
+  const reason = problemWith(source, answer, locale, false, forPlural);
+  if (answer === source && (reason === 'script' || reason === 'identical')) {
+    return `${reason}: the English as it is (fine for a name, a code or a list of values)`;
+  }
+  return reason;
+}
+
+/** `check`: one answer file against its chunk, for the translator to fix before `ingest`. */
+async function check(): Promise<void> {
+  const locale = arg('locale');
+  if (!locale) throw new Error('--locale is required');
+  const work = needWork();
+  const chunk = (arg('chunk') ?? '').replace(/\.tsv$/, '').padStart(3, '0');
+  if (!/^\d+$/.test(chunk)) throw new Error('--chunk <NNN> is required');
+  const answerFile = path.join(work, 'out', locale, `${chunk}.tsv`);
+  if (!existsSync(answerFile)) throw new Error(`${answerFile} does not exist`);
+  const manifest = JSON.parse(readFileSync(path.join(work, 'todo', locale, `${chunk}.json`), 'utf8')) as ChunkManifest;
+  const source = readAnswers(path.join(work, 'todo', locale, `${chunk}.tsv`));
+  const answers = readAnswers(answerFile);
+
+  const problems: string[] = [];
+  for (const [n, , kind] of manifest.units) {
+    if (kind === 'string') {
+      const english = source.get(String(n)) ?? '';
+      const reason = answerProblem(english, answers.get(String(n)), locale, false);
+      if (reason) problems.push(`${n}\t${reason}\t${escapeField(english)}`);
+      continue;
+    }
+    const english = source.get(`${n}.other`) ?? '';
+    for (const category of manifest.categories) {
+      const answer = answers.get(`${n}.${category}`);
+      const reason = answer === undefined ? `missing ${category}` : answerProblem(english, answer, locale, true);
+      if (reason) problems.push(`${n}.${category}\t${reason}\t${escapeField(english)}`);
+    }
+  }
+  console.log(problems.length > 0 ? problems.join('\n') : 'OK');
+  if (problems.length > 0) process.exitCode = 1;
+}
+
 // ─────────────────────────────────────────────────────────────────────────
 // status, glossary-terms, mobile
 // ─────────────────────────────────────────────────────────────────────────
@@ -614,7 +672,7 @@ async function mobile(): Promise<void> {
   console.log(`wrote ${written} mobile string files`);
 }
 
-const commands: Record<string, () => Promise<void>> = { status, prepare, ingest, 'glossary-terms': glossaryTerms, mobile };
+const commands: Record<string, () => Promise<void>> = { status, prepare, check, ingest, 'glossary-terms': glossaryTerms, mobile };
 const command = process.argv[2] ?? '';
 const run = commands[command];
 if (!run) {

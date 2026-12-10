@@ -1,0 +1,264 @@
+Invoice	Faktura
+Bill	Leverandørfaktura
+Customer	Kunde
+Supplier	Leverandør
+Contact	Kontakt
+Company	Selskap
+Lead	Lead
+Opportunity	Salgsmulighet
+Deal	Avtale
+Pipeline	Salgspipeline
+Quote	Tilbud
+Ticket	Sak
+Workspace	Arbeidsområde
+Member	Medlem
+Role	Rolle
+Permission	Tilgang
+Project	Prosjekt
+Task	Oppgave
+Sprint	Sprint
+Board	Tavle
+Document	Dokument
+Spreadsheet	Regneark
+Form	Skjema
+Campaign	Kampanje
+Subscription	Abonnement
+Plan	Abonnementsplan
+Credits	Kreditter
+Warehouse	Lager
+Inventory	Lagerbeholdning
+Order	Ordre
+Product	Produkt
+Payment	Betaling
+Journal entry	Bilag
+Ledger	Hovedbok
+Tax	Skatt
+VAT	MVA
+Payroll	Lønn
+Employee	Ansatt
+Leave	Permisjon
+Timesheet	Timeliste
+Meeting	Møte
+Calendar	Kalender
+Event	Hendelse
+Mailbox	Postboks
+Inbox	Innboks
+Draft	Utkast
+Template	Mal
+Signature	Signatur
+Integration	Integrasjon
+Webhook	Webhook
+API key	API-nøkkel
+Automation	Automatisering
+Workflow	Arbeidsflyt
+Agent	Agent
+Domain	Domene
+DNS record	DNS-post
+Dashboard	Dashbord
+Report	Rapport
+Analytics	Analyse
+Settings	Innstillinger
+Notification	Varsel
+Attachment	Vedlegg
+Comment	Kommentar
+Assignee	Ansvarlig
+Due date	Frist
+Priority	Prioritet
+Archive	Arkiver
+Export	Eksporter
+Import	Importer
+Sign in	Logg inn
+Sign out	Logg ut
+Password	Passord
+Vault	Hvelv
+Secret	Hemmelighet
+Balance	Saldo
+Budget	Budsjett
+Expense	Utgift
+Revenue	Inntekt
+Reconciliation	Avstemming
+Fiscal year	Regnskapsår
+Credit note	Kreditnota
+Purchase order	Innkjøpsordre
+Stock	Beholdning
+Shipment	Forsendelse
+Refund	Refusjon
+Discount	Rabatt
+Knowledge base	Kunnskapsbase
+Article	Artikkel
+Conversation	Samtale
+Channel	Kanal
+Call	Samtale
+Voicemail	Talepost
+Status	Status
+Cancel	Avbryt
+Name	Navn
+Delete	Slett
+Description	Beskrivelse
+Email	E-post
+Type	Type
+Active	Aktiv
+Date	Dato
+Notes	Notater
+Save	Lagre
+Edit	Rediger
+Try again	Prøv igjen
+Phone	Telefon
+Close	Lukk
+Completed	Fullført
+Open	Åpne
+Total	Totalt
+Amount	Beløp
+None	Ingen
+Remove	Fjern
+Title	Tittel
+Details	Detaljer
+Other	Annet
+Saving…	Lagrer …
+Cancelled	Avbrutt
+Actions	Handlinger
+Pending	Venter
+Done	Ferdig
+All	Alle
+State	Tilstand
+Created	Opprettet
+Failed	Mislyktes
+Value	Verdi
+Saving...	Lagrer ...
+Reason	Årsak
+Paid	Betalt
+Unknown	Ukjent
+Category	Kategori
+Source	Kilde
+Currency	Valuta
+Today	I dag
+Country	Land
+High	Høy
+Overview	Oversikt
+Approved	Godkjent
+From	Fra
+Updated	Oppdatert
+Low	Lav
+Overdue	Forfalt
+Inactive	Inaktiv
+City	By
+Documents	Dokumenter
+Team	Team
+Medium	Middels
+People	Personer
+Address	Adresse
+Location	Sted
+Activity	Aktivitet
+To	Til
+Duplicate	Dupliser
+Back	Tilbake
+Create	Opprett
+Owner	Eier
+Note	Notat
+Reference	Referanse
+Website	Nettsted
+Closed	Lukket
+Error	Feil
+Code	Kode
+Department	Avdeling
+Loading…	Laster …
+Add	Legg til
+Tags	Etiketter
+Sent	Sendt
+Period	Periode
+Archived	Arkivert
+Rename	Gi nytt navn
+Yes	Ja
+No	Nei
+Schedule	Planlegg
+Creating...	Oppretter ...
+Paused	Satt på pause
+Account	Konto
+Bank account	Bankkonto
+Next	Neste
+Number	Nummer
+Clear	Tøm
+Tasks	Oppgaver
+First name	Fornavn
+Last name	Etternavn
+Delete {name}?	Slette {name}?
+Subject	Emne
+Preview	Forhåndsvisning
+Save changes	Lagre endringer
+All statuses	Alle statuser
+Loading...	Laster ...
+Month	Måned
+Rejected	Avvist
+Text	Tekst
+Urgent	Haster
+Unassigned	Ikke tildelt
+number	tall
+Projects	Prosjekter
+Actions for {name}	Handlinger for {name}
+Time	Tid
+Customers	Kunder
+Due	Forfaller
+Mobile	Mobil
+Approve	Godkjenn
+Download	Last ned
+Load more	Last inn mer
+Disconnect	Koble fra
+You	Du
+Not set	Ikke angitt
+Contacts	Kontakter
+In progress	Pågår
+Link	Lenke
+History	Historikk
+Undo	Angre
+Duration	Varighet
+Person	Person
+Manual	Manuell
+Size	Størrelse
+Events	Hendelser
+Sales	Salg
+Default	Standard
+Filed	Innlevert
+View	Vis
+Copied	Kopiert
+Reply	Svar
+Vendor	Leverandør
+Scheduled	Planlagt
+Change	Endre
+Chat	Chat
+Share	Del
+Companies	Selskaper
+Save Changes	Lagre endringer
+Labels	Etiketter
+Bills	Leverandørfakturaer
+Expired	Utløpt
+Never	Aldri
+Search	Søk
+General	Generelt
+Review	Gjennomgå
+New	Ny
+Day	Dag
+Yesterday	I går
+Resolved	Løst
+Critical	Kritisk
+Off	Av
+Subtotal	Delsum
+More actions	Flere handlinger
+File	Fil
+Creating…	Oppretter …
+Pause	Sett på pause
+Copy	Kopier
+Label	Etikett
+Members	Medlemmer
+Message	Melding
+number1, [number2], …	tall1, [tall2], …
+Monthly	Månedlig
+Previous	Forrige
+Reject	Avvis
+Send	Send
+Conversations	Samtaler
+Method	Metode
+Open menu	Åpne meny
+Summary	Sammendrag
+Retry	Prøv på nytt
+Untitled	Uten tittel
+Templates	Maler

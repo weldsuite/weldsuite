@@ -1,0 +1,188 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "Agents AI per Voss spazi da lavur"
+  },
+  "tabs": {
+    "home": "Entschatta",
+    "agents": "Agents",
+    "newChat": "Nov chat",
+    "activity": "Activitad",
+    "more": "Dapli"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Pensar…",
+    "send": "Trametter",
+    "pause": "Pausar",
+    "activate": "Activar",
+    "runNow": "Exequir ussa",
+    "running": "Exequir…",
+    "back": "Enavos"
+  },
+  "status": {
+    "draft": "Concept",
+    "setup": "Installar…",
+    "active": "Activ",
+    "paused": "En pausa",
+    "queued": "En la lista d'spetga",
+    "running": "En execuziun",
+    "completed": "Terminà",
+    "failed": "Betg reussì",
+    "cancelled": "Interrut",
+    "deferred": "Sposta",
+    "success": "Success"
+  },
+  "relativeTime": {
+    "never": "Mai",
+    "justNow": "Ussa",
+    "minutesAgo": "avant {count}m",
+    "hoursAgo": "avant {count}h",
+    "daysAgo": "avant {count}d"
+  },
+  "home": {
+    "title": "Entschatta",
+    "credits": "Credits",
+    "creditsSub": {
+      "one": "{count} restant",
+      "other": "{count} restants"
+    },
+    "creditsLow": "Mancan bainbaud",
+    "creditsEmpty": "Vid",
+    "newChat": "Nov chat",
+    "newChatSub": "Chattai cun in da Voss agents dal spazi da lavur",
+    "newAgent": "Nov agent",
+    "recentChats": "Chats ultims",
+    "recentRuns": "Ultimas execuziuns",
+    "emptyChats": "Anc naginas conversaziuns",
+    "emptyChatsSub": "Cumenzai in chat cun in da Voss agents dal spazi da lavur.",
+    "emptyRuns": "Anc naginas passadas d'agents",
+    "emptyRunsSub": "Activai in agent e laschai-l currer, u spetgai che in eveniment al trigger."
+  },
+  "agents": {
+    "title": "Agents",
+    "searchPlaceholder": "Tschertgar agents",
+    "createButton": "Nov agent",
+    "emptyTitle": "Anc nagins agents",
+    "emptySub": "Creai in agent dal spazi da lavur cun instrucziuns e permissiuns.",
+    "noResultsTitle": "Nagins agents correspundents",
+    "untitled": "Agent senza titel",
+    "readyPreview": "Pront per chattar",
+    "lastRun": "Ultima passada {time}",
+    "runs": {
+      "one": "{count} passada",
+      "other": "{count} passadas"
+    }
+  },
+  "agentDetail": {
+    "title": "Agent",
+    "name": "Num",
+    "namePlaceholder": "Agid da lead",
+    "description": "Descripziun",
+    "descriptionPlaceholder": "Tge che quest agent fa",
+    "instructions": "Instrucziuns",
+    "instructionsPlaceholder": "Cura che in nov contact vegn creà, glistar las persunas dal temp pli recent…",
+    "permissions": "Permissiuns",
+    "permissionsHint": "Ils utensils vegnan debloccads cura che la permissiun correspundenta vegn dada.",
+    "tools": "Utensils debloccads",
+    "noTools": "Anc nagins utensils debloccads. Dai permissiuns survart.",
+    "runs": "Ultimas execuziuns",
+    "noRuns": "Anc naginas passadas",
+    "save": "Memorisar",
+    "saved": "Memorisà",
+    "readOnly": "Mo il proprietari da l'agent u in administratur dal spazi da lavur po al modifitgar.",
+    "delete": "Stizzar l'agent",
+    "deleteConfirm": "Stizzar quest agent? La cronologia da passadas existenta vegn mantegnida.",
+    "runNow": "Exequir ussa",
+    "runPromptPlaceholder": "Missiva opziunala per questa passada",
+    "runFailed": "La passada n'è betg reussida",
+    "runSucceeded": "La passada è terminada",
+    "eventSubscriptions": "Abunaments d'eveniments",
+    "chat": "Chattar cun quest agent"
+  },
+  "agentNew": {
+    "title": "Nov agent",
+    "create": "Crear"
+  },
+  "chat": {
+    "title": "Chat",
+    "newTitle": "Nov chat",
+    "pickAgent": "Tgi duai respunder?",
+    "yourAgents": "Voss agents",
+    "needsCredits": "Ils chats dumondan credits, e Voss spazi da lavur n'ha nagins pli. Chargiai credits per cumenzar in chat.",
+    "composerNoCredits": "Naginas credits pli",
+    "composerPlaceholder": "Dumandai tge che Vus vulais…",
+    "empty": "Trametter ina missiva per cumenzar",
+    "creditsEmpty": "Voss spazi da lavur n'ha nagins credits AI pli. Chargiai sin il web per cuntinuar a chattar.",
+    "aiUnavailable": "L'AI n'è ussa betg disponibla sin quest server.",
+    "topUp": "Mussar ils credits"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Diagram",
+      "stats": "Cifras",
+      "table": "Tabella",
+      "records": "Registraziuns"
+    },
+    "expand": "Engrondir",
+    "share": "Cundivider datas",
+    "other": "Auter",
+    "showAllRows": {
+      "one": "Mussar {count} lingia",
+      "other": "Mussar tut las {count} lingias"
+    },
+    "askPrompt": "Raquintai-mi dapli davart «{label}» en «{title}».",
+    "askPromptValue": "Raquintai-mi dapli davart «{label}» ({value}) en «{title}».",
+    "csv": {
+      "label": "Etichetta",
+      "value": "Valur",
+      "change": "Midada (%)",
+      "type": "Tip",
+      "status": "Status",
+      "details": "Detagls",
+      "id": "ID"
+    }
+  },
+  "activity": {
+    "title": "Activitad",
+    "emptyTitle": "Anc nagut",
+    "emptySub": "Passadas e respostas d'agents cumparan qua.",
+    "triggerManual": "Manuala",
+    "triggerEvent": "Eveniment",
+    "triggerChat": "Chat",
+    "triggerRoutine": "Routine"
+  },
+  "more": {
+    "title": "Dapli",
+    "workspace": "Spazi da lavur",
+    "credits": "Credits",
+    "creditsSub": "Saldo ed utilisaziun",
+    "settings": "Parameters",
+    "settingsSub": "Aspect, notificaziuns, sa deconnectar"
+  },
+  "credits": {
+    "title": "Credits",
+    "balance": "Saldo",
+    "remaining": {
+      "one": "{count} restant",
+      "other": "{count} restants"
+    },
+    "allocation": "Allocaziun mensila",
+    "used": "{percent}% duvrads en questa perioda",
+    "exhausted": "Quest spazi da lavur n'ha nagins credits AI pli.",
+    "low": "Ils credits van a la fin.",
+    "topUpWeb": "Chargiar sin il web",
+    "topUpHint": "Cumprai credits sin il web – cumpra en l'app n'è anc betg pussaivla.",
+    "resets": "Reinizialisaziun en",
+    "daysRemaining": {
+      "one": "{count} di",
+      "other": "{count} dis"
+    }
+  },
+  "settings": {
+    "title": "Parameters"
+  },
+  "notifications": {
+    "channel": "Passadas e respostas d'agents"
+  }
+}

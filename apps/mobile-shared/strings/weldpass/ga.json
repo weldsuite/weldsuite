@@ -1,0 +1,438 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "Béarla",
+    "nl": "Nederlands",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Français",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Español",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Ag lódáil…",
+    "tryAgain": "Bain triail eile as",
+    "cancel": "Cealaigh",
+    "save": "Sábháil",
+    "saving": "Ag sábháil…",
+    "delete": "Scrios",
+    "edit": "Cuir in eagar",
+    "close": "Dún",
+    "copy": "Cóipeáil",
+    "done": "Déanta",
+    "add": "Cuir leis",
+    "back": "Ar ais",
+    "on": "Ar siúl",
+    "off": "As",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Pasfhocail",
+    "vaults": "Taisceadáin",
+    "generator": "Gineadóir",
+    "settings": "Socruithe"
+  },
+  "auth": {
+    "subtitle": "Pasfhocail d'fhoirne, ar do ghuthán",
+    "signInTitle": "Sínigh isteach i WeldPass"
+  },
+  "noWorkspace": {
+    "title": "Gan spás oibre fós",
+    "description": "Níl do chuntas i spás oibre WeldSuite. Cruthaigh ceann ar an ngréasán, nó iarr cuireadh, ansin seiceáil arís.",
+    "create": "Cruthaigh spás oibre",
+    "check": "Seiceáil arís",
+    "signOut": "Sínigh amach"
+  },
+  "lock": {
+    "title": "Tá WeldPass faoi ghlas",
+    "description": "Díghlasáil chun do thaisceadáin a fheiceáil.",
+    "unlock": "Díghlasáil",
+    "prompt": "Díghlasáil WeldPass",
+    "revealPrompt": "Taispeáin an mhír seo",
+    "copyPrompt": "Cóipeáil ó WeldPass",
+    "editPrompt": "Cuir an mhír seo in eagar",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "méarlorg",
+    "biometrics": "bithmhéadracht",
+    "noScreenLockTitle": "Socraigh glas scáileáin",
+    "noScreenLockDescription": "Coinníonn WeldPass do phasfhocail taobh thiar de ghlas scáileáin do ghutháin. Socraigh paschód, PIN nó patrún sna Socruithe, ansin fill ar ais.",
+    "openSettings": "Oscail na Socruithe"
+  },
+  "types": {
+    "login": "Logáil isteach",
+    "note": "Nóta slán",
+    "card": "Cárta",
+    "loginPlural": "Logálacha isteach",
+    "notePlural": "Nótaí",
+    "cardPlural": "Cártaí"
+  },
+  "items": {
+    "title": "Pasfhocail",
+    "search": "Cuardaigh pasfhocail",
+    "all": "Gach",
+    "empty": "Gan pasfhocail go fóill",
+    "emptyDescription": "Cuir logáil isteach, nóta slán nó cárta leis. Sábháiltear é i do thaisceadán pearsanta mura roghnaíonn tú ceann roinnte.",
+    "noMatches": "Ní fhreagraíonn aon rud",
+    "noMatchesDescription": "Bain triail as cuardach nó scagaire eile.",
+    "offlineBanner": "As líne · cóip ó {time} á taispeáint",
+    "add": "Cuir mír leis",
+    "count": {
+      "one": "{count} mhír",
+      "two": "{count} mhír",
+      "few": "{count} mhír",
+      "many": "{count} mír",
+      "other": "{count} mír"
+    },
+    "hasTotp": "Tá cód 2FA aige"
+  },
+  "vaults": {
+    "title": "Taisceadáin",
+    "personal": "Pearsanta",
+    "personalDescription": "Ní fheiceann ach tú an taisceadán seo.",
+    "shared": "Roinnte",
+    "empty": "Gan taisceáin go fóill",
+    "emptyDescription": "Taispeántar do thaisceadán pearsanta anseo nuair a bheidh sé socraithe ag WeldPass.",
+    "roles": {
+      "viewer": "Breathnóir",
+      "editor": "Eagarthóir",
+      "manager": "Bainisteoir",
+      "none": "Ní ball é"
+    },
+    "members": {
+      "one": "{count} bhall",
+      "two": "{count} bhall",
+      "few": "{count} ball",
+      "many": "{count} mball",
+      "other": "{count} ball"
+    },
+    "noItems": "Tá an taisceadán seo folamh",
+    "noItemsDescription": "Roinntear míreanna a chuirtear anseo le gach duine sa taisceadán.",
+    "noItemsPersonalDescription": "Ní fheiceann ach tú míreanna a chuirtear anseo.",
+    "readOnly": "Is féidir leat an taisceadán seo a fheiceáil, ní féidir leat é a athrú.",
+    "notMember": "Mar riarthóir spáis oibre is féidir leat bainistiú a dhéanamh ar cé a bhfuil rochtain aige ar an taisceadán seo, ach ní féidir leat na pasfhocail ann a fheiceáil. Cuir tú féin leis mar bhall chun iad a oscailt.",
+    "notMemberTitle": "Ní ball den taisceadán seo thú"
+  },
+  "item": {
+    "username": "Ainm úsáideora",
+    "password": "Pasfhocal",
+    "website": "Suíomh gréasáin",
+    "openWebsite": "Oscail an suíomh gréasáin",
+    "totp": "Cód 2FA",
+    "totpExpires": {
+      "one": "{count}s fágtha",
+      "two": "{count}s fágtha",
+      "few": "{count}s fágtha",
+      "many": "{count}s fágtha",
+      "other": "{count}s fágtha"
+    },
+    "totpOffline": "Teastaíonn nasc",
+    "notes": "Nótaí",
+    "content": "Nóta",
+    "cardholder": "Sealbhóir cárta",
+    "number": "Uimhir chárta",
+    "expiry": "Éag",
+    "cvc": "Cód slándála",
+    "apps": "Aipeanna Android",
+    "vault": "Taisceadán",
+    "show": "Nocht",
+    "hide": "Folaigh",
+    "hidden": "Folaithe",
+    "copied": "{field} cóipeáilte",
+    "copiedSecret": "{field} cóipeáilte. Glantar den ghearrthaisce é i gceann 30 soicind.",
+    "deleteTitle": "Scrios “{title}”?",
+    "deleteMessage": "Baineann sé seo an mhír do gach duine a fheiceann sa taisceadán seo í. Ní féidir é seo a chealú.",
+    "deletePersonalMessage": "Baineann sé seo an mhír de do thaisceadán pearsanta. Ní féidir é seo a chealú.",
+    "deleted": "Scriosadh an mhír",
+    "notFound": "Níl an mhír seo ann a thuilleadh",
+    "totpExpired": "Tá an cód imithe in éag.",
+    "totpFailed": "Níorbh fhéidir cód a ghiniúint.",
+    "showCode": "Taispeáin an cód",
+    "copyCode": "Cóipeáil an cód",
+    "copyUsername": "Cóipeáil an t-ainm úsáideora",
+    "copyPassword": "Cóipeáil an pasfhocal",
+    "copyNumber": "Cóipeáil uimhir an chárta",
+    "copyCvc": "Cóipeáil an cód slándála",
+    "updatedMeta": "Nuashonraithe {time} · v{version}",
+    "auditNote": "Taifeadtar nochtadh nó cóipeáil rúin i ngníomhaíocht an taisceáin."
+  },
+  "form": {
+    "editTitle": "Cuir “{title}” in eagar",
+    "type": "Cineál",
+    "vault": "Taisceadán",
+    "title": "Teideal",
+    "titleRequired": "Cuir teideal isteach.",
+    "url": "Suíomh gréasáin",
+    "urlPlaceholder": "https://example.com",
+    "username": "Ainm úsáideora",
+    "password": "Pasfhocal",
+    "generate": "Gin",
+    "totp": "Cód 2FA",
+    "totpHelp": "Greamaigh an eochair socraithe (base32) nó an nasc otpauth:// ón suíomh.",
+    "notes": "Nótaí",
+    "content": "Nóta",
+    "cardholder": "Sealbhóir cárta",
+    "number": "Uimhir chárta",
+    "expiry": "Éag",
+    "cvc": "Cód slándála",
+    "apps": "Aipeanna Android",
+    "appsHelp": "Ainmneacha pacáiste, ceann amháin ar gach líne (m.sh. com.example.app). Tairgeann do ghuthán Android an logáil isteach seo sna haipeanna sin.",
+    "appsInvalid": "Ní hainm pacáiste Android é: {apps}",
+    "noWritableVault": "Ní féidir leat míreanna a chur le taisceadán ar bith.",
+    "saved": "Sábháladh an mhír",
+    "created": "Cuireadh an mhír leis",
+    "fromAutofill": "Sábháil an logáil isteach a d’úsáid tú díreach anois",
+    "addTitle": "Cuir mír leis",
+    "addDescription": "Roghnaigh cad atá le stóráil agus cá mbeidh sé.",
+    "editDescription": "Cuireann sábháil an mhír in ionad na seanmhíre agus coinníonn sí an leagan níos luaithe ina stair.",
+    "typeLocked": "Ní féidir an cineál a athrú tar éis an mhír a chruthú.",
+    "sharedVaultHint": "Beidh gach duine sa taisceadán seo in ann an mhír seo a fheiceáil.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "MM/BB"
+  },
+  "customFields": {
+    "title": "Réimsí saincheaptha",
+    "add": "Cuir réimse leis",
+    "label": "Lipéad",
+    "labelPlaceholder": "Ainm réimse",
+    "labelRequired": "Cuir lipéad isteach.",
+    "value": "Luach",
+    "kind": "Cineál",
+    "remove": "Bain an réimse",
+    "moveUp": "Bog suas",
+    "moveDown": "Bog síos",
+    "dateInvalid": "Úsáid BBBB-MM-LL.",
+    "datePlaceholder": "BBBB-MM-LL",
+    "limit": "Is féidir suas le 50 réimse saincheaptha a bheith i mír.",
+    "copy": "Cóipeáil {field}",
+    "openLink": "Oscail an nasc",
+    "sendEmail": "Seol ríomhphost",
+    "call": "Glaoigh",
+    "revealHint": "Nocht an mhír chun a réimsí saincheaptha a fheiceáil.",
+    "kinds": {
+      "text": "Téacs",
+      "multiline": "Téacs ilmhíre",
+      "hidden": "Folaithe",
+      "url": "Nasc",
+      "email": "Ríomhphost",
+      "phone": "Guthán",
+      "date": "Dáta"
+    }
+  },
+  "templates": {
+    "startFrom": "Teimpléad",
+    "blank": "Gan teimpléad",
+    "builtIn": "Ionsuite",
+    "workspace": "Do spás oibre",
+    "switchHint": "Coinníonn athrú na réimsí a líon tú isteach."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Freastalaí",
+      "fields": {
+        "hostname": "Óstainm",
+        "port": "Port",
+        "admin_url": "URL riaracháin"
+      }
+    },
+    "database": {
+      "name": "Bunachar sonraí",
+      "fields": {
+        "host": "Óstach",
+        "port": "Port",
+        "database": "Bunachar sonraí",
+        "connection_string": "Sreang nasctha"
+      }
+    },
+    "api_key": {
+      "name": "Eochair API",
+      "fields": {
+        "key_id": "ID eochrach",
+        "secret": "Rún",
+        "endpoint": "Críochphointe",
+        "expires": "Éagann"
+      }
+    },
+    "ssh_key": {
+      "name": "Eochair SSH",
+      "fields": {
+        "public_key": "Eochair phoiblí",
+        "private_key": "Eochair phríobháideach",
+        "passphrase": "Frása pasfhocail",
+        "fingerprint": "Méarlorg"
+      }
+    },
+    "wifi": {
+      "name": "Líonra Wi-Fi",
+      "fields": {
+        "network_name": "Ainm an líonra",
+        "password": "Pasfhocal",
+        "security": "Slándáil"
+      }
+    },
+    "software_licence": {
+      "name": "Ceadúnas bogearraí",
+      "fields": {
+        "licence_key": "Eochair cheadúnais",
+        "licensed_to": "Ceadúnaithe do",
+        "email": "Ríomhphost",
+        "purchased": "Ceannaithe",
+        "expires": "Éagann"
+      }
+    },
+    "bank_account": {
+      "name": "Cuntas bainc",
+      "fields": {
+        "account_holder": "Sealbhóir cuntais",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Banc"
+      }
+    },
+    "identity_document": {
+      "name": "Doiciméad céannachta",
+      "fields": {
+        "document_number": "Uimhir an doiciméid",
+        "full_name": "Ainm iomlán",
+        "date_of_birth": "Dáta breithe",
+        "issued": "Eisithe",
+        "expires": "Éagann",
+        "country": "Tír"
+      }
+    },
+    "card_pin": {
+      "name": "Cárta le PIN",
+      "fields": {
+        "pin": "PIN",
+        "billing_address": "Seoladh billeála"
+      }
+    }
+  },
+  "generator": {
+    "title": "Gineadóir",
+    "length": "Fad: {count}",
+    "uppercase": "Cás uachtair",
+    "digits": "Digití",
+    "symbols": "Siombailí",
+    "regenerate": "Gin ceann eile",
+    "copy": "Cóipeáil an pasfhocal",
+    "use": "Úsáid an pasfhocal seo",
+    "hint": "fágtar carachtair atá cosúil lena chéile (l, 1, I, O, 0) ar lár, ionas gur féidir é a léamh amach nó a chlóscríobh ó scáileán."
+  },
+  "strength": {
+    "weak": "Lag",
+    "fair": "Cothrom",
+    "strong": "Láidir"
+  },
+  "health": {
+    "title": "Sláinte pasfhocal",
+    "weak": "Lag",
+    "reused": "Athúsáidte",
+    "old": "Sean",
+    "fixHint": "An ceann is laige ar dtús. Oscail logáil isteach chun a pasfhocal a athrú.",
+    "reusedOn": {
+      "one": "Athúsáidte ar {count} logáil isteach",
+      "two": "Athúsáidte ar {count} logáil isteach",
+      "few": "Athúsáidte ar {count} logáil isteach",
+      "many": "Athúsáidte ar {count} logáil isteach",
+      "other": "Athúsáidte ar {count} logáil isteach"
+    },
+    "attentionTitle": "Tá aird ag teastáil",
+    "allHealthy": "Is cosúil go bhfuil gach pasfhocal sláintiúil.",
+    "emptyDescription": "Cuir logálacha isteach le pasfhocal agus seiceálfar anseo iad."
+  },
+  "settings": {
+    "title": "Socruithe",
+    "offline": "Cóip as líne",
+    "offlineFooter": "Cóip chriptithe de na taisceadáin is féidir leat a oscailt, ionas n-oibríonn WeldPass gan nasc. Teastaíonn nasc le haghaidh athruithe.",
+    "offlineReady": "Ar an nguthán seo · sioncronaithe {time}",
+    "offlineSyncing": "Ar an nguthán seo · ag sioncronú…",
+    "offlineLocked": "Osclaítear nuair a dhíghlasálann tú WeldPass",
+    "offlineUnavailable": "Teastaíonn Face ID, Touch ID nó méarlorg socraithe ar an nguthán seo.",
+    "offlineDisabled": "Tá cóipeanna as líne múchta ag do spás oibre.",
+    "offlineRevoked": "Baineadh cóip an ghutháin seo. Cuir air arís í chun cóip a choinneáil anseo.",
+    "offlineOff": "Ní choinníonn an freastalaí seo cóipeanna as líne.",
+    "offlineNoConnection": "Tá tú as líne · an chóip ó {time}",
+    "syncNow": "Sioncrónaigh anois",
+    "turnOnAgain": "Cuir air arís",
+    "devices": "Guthán a bhfuil cóip acu",
+    "thisPhone": "An guthán seo",
+    "removeDevice": "Bain",
+    "removeDeviceTitle": "Bain “{name}”?",
+    "removeDeviceMessage": "Glantar a chóip as líne an chéad uair eile a cheanglaíonn sé.",
+    "removed": "Bainte",
+    "lastSync": "Sioncronaithe {time}",
+    "neverSynced": "Gan sioncrónú riamh",
+    "autofill": "Uathlíonadh",
+    "autofillOn": "Líonann WeldPass pasfhocail isteach in aipeanna agus ar shuíomhanna gréasáin.",
+    "autofillOff": "Cuir WeldPass air i socruithe uathlíonta an ghutháin chun pasfhocail a líonadh isteach in aipeanna agus ar shuíomhanna gréasáin.",
+    "autofillNeedsCopy": "Léann an t-uathlíonadh an chóip as líne, mar sin teastaíonn ceann ar an nguthán seo.",
+    "autofillTurnOn": "Cuir air",
+    "security": "Slándáil",
+    "lock": "Cuir faoi ghlas le {method}",
+    "lockAlwaysOn": "Air i gcónaí. Iarrann WeldPass arís tar éis nóiméid sa chúlra, agus sula dtaispeánann sé pasfhocal nó sula gcóipeálann sé é.",
+    "health": "Sláinte pasfhocal",
+    "workspace": "Spás oibre",
+    "switchWorkspace": "Athraigh spás oibre",
+    "server": "Freastalaí",
+    "appearance": "Cuma",
+    "system": "Córas",
+    "light": "Geal",
+    "dark": "Dorcha",
+    "language": "Teanga",
+    "account": "Cuntas",
+    "signOut": "Sínigh amach",
+    "signOutTitle": "Sínigh amach as WeldPass?",
+    "signOutMessage": "Caithfidh tú síniú isteach arís chun do thaisceadáin a fheiceáil ar an nguthán seo.",
+    "version": "Leagan {version}"
+  },
+  "errors": {
+    "generic": "Chuaigh rud éigin cearr. Bain triail eile as.",
+    "offline": "Níl tú ar líne. Ceangail leis an idirlíon agus bain triail eile as.",
+    "forbidden": "Níl cead agat é seo a dhéanamh. Fiafraigh de bhainisteoir an taisceadáin.",
+    "viewerOnly": "Is féidir leat an taisceadán seo a fheiceáil, ní féidir leat é a athrú.",
+    "notFound": "Níl an mhír nó an taisceadán seo ann a thuilleadh.",
+    "crypto": "Ní féidir le WeldPass taisceadáin a oscailt ar an bhfreastalaí seo faoi láthair. Iarr ar do riarthóir eochair WeldPass a sheiceáil.",
+    "loadFailed": "Níorbh fhéidir do thaisceadáin a lódáil."
+  },
+  "autofill": {
+    "fillWith": "Líon le WeldPass",
+    "unlockReason": "Díghlasáil WeldPass chun a líonadh isteach",
+    "choose": "Roghnaigh logáil isteach",
+    "empty": "Níl aon logáil isteach i WeldPass.",
+    "noCopy": "Oscail WeldPass agus díghlasáil é uair amháin, ansin is féidir leis líonadh isteach anseo."
+  }
+}

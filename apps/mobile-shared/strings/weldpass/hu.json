@@ -1,0 +1,426 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "Angol",
+    "nl": "Nederlands",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Français",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Español",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "Betöltés…",
+    "tryAgain": "Újra",
+    "cancel": "Mégse",
+    "save": "Mentés",
+    "saving": "Mentés…",
+    "delete": "Törlés",
+    "edit": "Szerkesztés",
+    "close": "Bezárás",
+    "copy": "Másolás",
+    "done": "Kész",
+    "add": "Hozzáadás",
+    "back": "Vissza",
+    "on": "Be",
+    "off": "Ki",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Jelszavak",
+    "vaults": "Széfek",
+    "generator": "Generátor",
+    "settings": "Beállítások"
+  },
+  "auth": {
+    "subtitle": "A csapata jelszavai a telefonján",
+    "signInTitle": "Bejelentkezés a WeldPassba"
+  },
+  "noWorkspace": {
+    "title": "Még nincs munkaterület",
+    "description": "A fiókja nem tartozik egyetlen WeldSuite-munkaterülethez sem. Hozzon létre egyet a weben, vagy kérjen meghívást, majd ellenőrizze újra.",
+    "create": "Munkaterület létrehozása",
+    "check": "Újraellenőrzés",
+    "signOut": "Kijelentkezés"
+  },
+  "lock": {
+    "title": "A WeldPass zárolva van",
+    "description": "Oldja fel a széfjei megtekintéséhez.",
+    "unlock": "Feloldás",
+    "prompt": "WeldPass feloldása",
+    "revealPrompt": "Tétel megjelenítése",
+    "copyPrompt": "Másolás a WeldPassból",
+    "editPrompt": "Tétel szerkesztése",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "ujjlenyomat",
+    "biometrics": "biometrikus azonosítás",
+    "noScreenLockTitle": "Képernyőzár beállítása",
+    "noScreenLockDescription": "A WeldPass a telefon képernyőzárja mögött tartja a jelszavait. Állítson be jelkódot, PIN-kódot vagy mintát a Beállításokban, majd térjen vissza.",
+    "openSettings": "Beállítások megnyitása"
+  },
+  "types": {
+    "login": "Bejelentkezés",
+    "note": "Biztonságos jegyzet",
+    "card": "Kártya",
+    "loginPlural": "Bejelentkezések",
+    "notePlural": "Megjegyzések",
+    "cardPlural": "Kártyák"
+  },
+  "items": {
+    "title": "Jelszavak",
+    "search": "Jelszavak keresése",
+    "all": "Összes",
+    "empty": "Még nincsenek jelszavak",
+    "emptyDescription": "Adjon hozzá bejelentkezést, biztonságos jegyzetet vagy kártyát. A személyes széfében mentődik, hacsak nem választ megosztottat.",
+    "noMatches": "Nincs találat",
+    "noMatchesDescription": "Próbálkozzon más kereséssel vagy szűrővel.",
+    "offlineBanner": "Offline · a(z) {time} időpontú másolat látható",
+    "add": "Tétel hozzáadása",
+    "count": {
+      "one": "{count} elem",
+      "other": "{count} elem"
+    },
+    "hasTotp": "Van 2FA-kódja"
+  },
+  "vaults": {
+    "title": "Széfek",
+    "personal": "Személyes",
+    "personalDescription": "Ezt a széfet csak Ön látja.",
+    "shared": "Megosztva",
+    "empty": "Még nincsenek széfek",
+    "emptyDescription": "A személyes széfje itt jelenik meg, amint a WeldPass beállította.",
+    "roles": {
+      "viewer": "Megtekintő",
+      "editor": "Szerkesztő",
+      "manager": "Vezető",
+      "none": "Nem tag"
+    },
+    "members": {
+      "one": "{count} tag",
+      "other": "{count} tag"
+    },
+    "noItems": "Ez a széf üres",
+    "noItemsDescription": "Az ide hozzáadott tételeket a széf minden tagjával megosztjuk.",
+    "noItemsPersonalDescription": "Az ide hozzáadott tételeket csak Ön látja.",
+    "readOnly": "Ezt a széfet megtekintheti, de nem módosíthatja.",
+    "notMember": "Munkaterület-adminisztrátorként kezelheti, kinek van hozzáférése ehhez a széfhez, de a benne lévő jelszavakat nem láthatja. Adja hozzá magát tagként a megnyitásukhoz.",
+    "notMemberTitle": "Nem tagja ennek a széfnek"
+  },
+  "item": {
+    "username": "Felhasználónév",
+    "password": "Jelszó",
+    "website": "Weboldal",
+    "openWebsite": "Webhely megnyitása",
+    "totp": "2FA-kód",
+    "totpExpires": {
+      "one": "{count} mp van hátra",
+      "other": "{count} mp van hátra"
+    },
+    "totpOffline": "Kapcsolatot igényel",
+    "notes": "Megjegyzések",
+    "content": "Jegyzet",
+    "cardholder": "Kártyatulajdonos",
+    "number": "Kártyaszám",
+    "expiry": "Lejárat",
+    "cvc": "Biztonsági kód",
+    "apps": "Android-alkalmazások",
+    "vault": "Széf",
+    "show": "Megjelenítés",
+    "hide": "Elrejtés",
+    "hidden": "Rejtett",
+    "copied": "{field} másolva",
+    "copiedSecret": "{field} másolva. 30 másodperc múlva törlődik a vágólapról.",
+    "deleteTitle": "Törli a(z) „{title}” elemet?",
+    "deleteMessage": "Ezzel mindenki számára eltávolítja az elemet, aki látja ebben a széfben. Ez nem vonható vissza.",
+    "deletePersonalMessage": "Ezzel eltávolítja az elemet a személyes széfjéből. Ez a művelet nem vonható vissza.",
+    "deleted": "Elem törölve",
+    "notFound": "Ez az elem már nem létezik",
+    "totpExpired": "A kód lejárt.",
+    "totpFailed": "Nem sikerült kódot generálni.",
+    "showCode": "Kód megjelenítése",
+    "copyCode": "Kód másolása",
+    "copyUsername": "Felhasználónév másolása",
+    "copyPassword": "Jelszó másolása",
+    "copyNumber": "Kártyaszám másolása",
+    "copyCvc": "Biztonsági kód másolása",
+    "updatedMeta": "Frissítve: {time} · v{version}",
+    "auditNote": "Egy titok felfedése vagy másolása rögzítésre kerül a széf tevékenységei között."
+  },
+  "form": {
+    "editTitle": "„{title}” szerkesztése",
+    "type": "Típus",
+    "vault": "Széf",
+    "title": "Cím",
+    "titleRequired": "Adjon meg egy címet.",
+    "url": "Weboldal",
+    "urlPlaceholder": "https://example.com",
+    "username": "Felhasználónév",
+    "password": "Jelszó",
+    "generate": "Létrehozás",
+    "totp": "2FA-kód",
+    "totpHelp": "Illessze be a beállítási kulcsot (base32) vagy az otpauth:// hivatkozást az oldalról.",
+    "notes": "Megjegyzések",
+    "content": "Jegyzet",
+    "cardholder": "Kártyatulajdonos",
+    "number": "Kártyaszám",
+    "expiry": "Lejárat",
+    "cvc": "Biztonsági kód",
+    "apps": "Android-alkalmazások",
+    "appsHelp": "Csomagnevek soronként egy (pl. com.example.app). Android-telefonja ezekben az alkalmazásokban kínálja fel ezt a bejelentkezést.",
+    "appsInvalid": "Nem Android-csomagnév: {apps}",
+    "noWritableVault": "Egyetlen széfhez sem adhat hozzá elemeket.",
+    "saved": "Elem mentve",
+    "created": "Elem hozzáadva",
+    "fromAutofill": "Az imént használt bejelentkezés mentése",
+    "addTitle": "Tétel hozzáadása",
+    "addDescription": "Válassza ki, mit tárol, és hol.",
+    "editDescription": "A mentés lecseréli az elemet, a korábbi verziót pedig megtartja az előzményekben.",
+    "typeLocked": "A típus az elem létrehozása után nem módosítható.",
+    "sharedVaultHint": "A széf minden tagja láthatja ezt az elemet.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "HH/ÉÉ"
+  },
+  "customFields": {
+    "title": "Egyéni mezők",
+    "add": "Mező hozzáadása",
+    "label": "Felirat",
+    "labelPlaceholder": "Mező neve",
+    "labelRequired": "Adjon meg egy feliratot.",
+    "value": "Érték",
+    "kind": "Fajta",
+    "remove": "Mező eltávolítása",
+    "moveUp": "Feljebb",
+    "moveDown": "Lejjebb",
+    "dateInvalid": "Használja az ÉÉÉÉ-HH-NN formátumot.",
+    "datePlaceholder": "ÉÉÉÉ-HH-NN",
+    "limit": "Egy elem legfeljebb 50 egyéni mezőt tartalmazhat.",
+    "copy": "{field} másolása",
+    "openLink": "Hivatkozás megnyitása",
+    "sendEmail": "E-mail küldése",
+    "call": "Hívás",
+    "revealHint": "Az egyéni mezők megtekintéséhez fedje fel az elemet.",
+    "kinds": {
+      "text": "Szöveg",
+      "multiline": "Többsoros szöveg",
+      "hidden": "Rejtett",
+      "url": "Hivatkozás",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "date": "Dátum"
+    }
+  },
+  "templates": {
+    "startFrom": "Sablon",
+    "blank": "Nincs sablon",
+    "builtIn": "Beépített",
+    "workspace": "Az Ön munkaterülete",
+    "switchHint": "Váltáskor a kitöltött mezők megmaradnak."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Kiszolgáló",
+      "fields": {
+        "hostname": "Hosztnév",
+        "port": "Port",
+        "admin_url": "Admin URL"
+      }
+    },
+    "database": {
+      "name": "Adatbázis",
+      "fields": {
+        "host": "Házigazda",
+        "port": "Port",
+        "database": "Adatbázis",
+        "connection_string": "Kapcsolati karakterlánc"
+      }
+    },
+    "api_key": {
+      "name": "API-kulcs",
+      "fields": {
+        "key_id": "Kulcsazonosító",
+        "secret": "Titok",
+        "endpoint": "Végpont",
+        "expires": "Lejár"
+      }
+    },
+    "ssh_key": {
+      "name": "SSH-kulcs",
+      "fields": {
+        "public_key": "Nyilvános kulcs",
+        "private_key": "Privát kulcs",
+        "passphrase": "Jelszó-kifejezés",
+        "fingerprint": "Ujjlenyomat"
+      }
+    },
+    "wifi": {
+      "name": "Wi-Fi hálózat",
+      "fields": {
+        "network_name": "Hálózat neve",
+        "password": "Jelszó",
+        "security": "Biztonság"
+      }
+    },
+    "software_licence": {
+      "name": "Szoftverlicenc",
+      "fields": {
+        "licence_key": "Licenckulcs",
+        "licensed_to": "Licenctulajdonos",
+        "email": "E-mail",
+        "purchased": "Vásárolva",
+        "expires": "Lejár"
+      }
+    },
+    "bank_account": {
+      "name": "Bankszámla",
+      "fields": {
+        "account_holder": "Számlatulajdonos",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Bank"
+      }
+    },
+    "identity_document": {
+      "name": "Személyazonosító okmány",
+      "fields": {
+        "document_number": "Okmány száma",
+        "full_name": "Teljes név",
+        "date_of_birth": "Születési dátum",
+        "issued": "Kiállítva",
+        "expires": "Lejár",
+        "country": "Ország"
+      }
+    },
+    "card_pin": {
+      "name": "Kártya PIN-kóddal",
+      "fields": {
+        "pin": "PIN-kód",
+        "billing_address": "Számlázási cím"
+      }
+    }
+  },
+  "generator": {
+    "title": "Generátor",
+    "length": "Hossz: {count}",
+    "uppercase": "Nagybetűs",
+    "digits": "Számjegyek",
+    "symbols": "Szimbólumok",
+    "regenerate": "Új generálása",
+    "copy": "Jelszó másolása",
+    "use": "Jelszó használata",
+    "hint": "A hasonló karaktereket (l, 1, I, O, 0) kihagyjuk, így felolvasható vagy képernyőről begépelhető."
+  },
+  "strength": {
+    "weak": "Gyenge",
+    "fair": "Elfogadható",
+    "strong": "Erős"
+  },
+  "health": {
+    "title": "Jelszóállapot",
+    "weak": "Gyenge",
+    "reused": "Többször használt",
+    "old": "Régi",
+    "fixHint": "Először a leggyengébbek. Nyissa meg a bejelentkezést a jelszó módosításához.",
+    "reusedOn": {
+      "one": "Újrahasznosítva {count} bejelentkezésnél",
+      "other": "Újrahasznosítva {count} bejelentkezésnél"
+    },
+    "attentionTitle": "Figyelmet igényel",
+    "allHealthy": "Minden jelszó rendben van.",
+    "emptyDescription": "Adjon hozzá jelszóval rendelkező bejelentkezéseket, és itt ellenőrizzük őket."
+  },
+  "settings": {
+    "title": "Beállítások",
+    "offline": "Offline másolat",
+    "offlineFooter": "A megnyitható széfek titkosított másolata, hogy a WeldPass kapcsolat nélkül is működjön. A módosításokhoz kapcsolat szükséges.",
+    "offlineReady": "Ezen a telefonon · szinkronizálva: {time}",
+    "offlineSyncing": "Ezen a telefonon · szinkronizálás…",
+    "offlineLocked": "A WeldPass feloldásakor nyílik meg",
+    "offlineUnavailable": "Face ID, Touch ID vagy ujjlenyomat beállítása szükséges ezen a telefonon.",
+    "offlineDisabled": "A munkaterület kikapcsolta az offline másolatokat.",
+    "offlineRevoked": "A telefon másolata el lett távolítva. Kapcsolja be újra, hogy itt legyen másolat.",
+    "offlineOff": "Ez a szerver nem tárol offline másolatokat.",
+    "offlineNoConnection": "Offline van · a másolat ideje: {time}",
+    "syncNow": "Szinkronizálás most",
+    "turnOnAgain": "Bekapcsolás újra",
+    "devices": "Másolattal rendelkező telefonok",
+    "thisPhone": "Ez a telefon",
+    "removeDevice": "Eltávolítás",
+    "removeDeviceTitle": "Eltávolítja a(z) „{name}” eszközt?",
+    "removeDeviceMessage": "Az offline másolata a következő csatlakozáskor törlődik.",
+    "removed": "Eltávolítva",
+    "lastSync": "Szinkronizálva: {time}",
+    "neverSynced": "Még nem volt szinkronizálva",
+    "autofill": "Automatikus kitöltés",
+    "autofillOn": "A WeldPass kitölti a jelszavakat alkalmazásokban és weboldalakon.",
+    "autofillOff": "A jelszavak alkalmazásokban és weboldalakon való kitöltéséhez kapcsolja be a WeldPasst a telefon automatikus kitöltési beállításaiban.",
+    "autofillNeedsCopy": "Az automatikus kitöltés az offline másolatot olvassa, ezért ilyen másolatnak kell lennie ezen a telefonon.",
+    "autofillTurnOn": "Bekapcsolás",
+    "security": "Biztonság",
+    "lock": "Zárolás: {method}",
+    "lockAlwaysOn": "Mindig bekapcsolva. A WeldPass egy perc háttérben töltött idő után, valamint jelszó megjelenítése vagy másolása előtt újra rákérdez.",
+    "health": "Jelszóállapot",
+    "workspace": "Munkaterület",
+    "switchWorkspace": "Munkaterület váltása",
+    "server": "Kiszolgáló",
+    "appearance": "Megjelenés",
+    "system": "Rendszer",
+    "light": "Világos",
+    "dark": "Sötét",
+    "language": "Nyelv",
+    "account": "Számla",
+    "signOut": "Kijelentkezés",
+    "signOutTitle": "Kijelentkezik a WeldPassból?",
+    "signOutMessage": "A széfek ezen a telefonon való megtekintéséhez újra be kell jelentkeznie.",
+    "version": "{version}. verzió"
+  },
+  "errors": {
+    "generic": "Hiba történt. Próbálja újra.",
+    "offline": "Nincs kapcsolat. Csatlakozzon az internethez, és próbálja újra.",
+    "forbidden": "Nincs jogosultsága a művelethez. Forduljon a széf kezelőjéhez.",
+    "viewerOnly": "Ezt a széfet megtekintheti, de nem módosíthatja.",
+    "notFound": "Ez az elem vagy széf már nem létezik.",
+    "crypto": "A WeldPass jelenleg nem tudja megnyitni a széfeket ezen a szerveren. Kérje meg a rendszergazdát, hogy ellenőrizze a WeldPass-kulcsot.",
+    "loadFailed": "Nem sikerült betölteni a széfeket."
+  },
+  "autofill": {
+    "fillWith": "Kitöltés WeldPassszal",
+    "unlockReason": "Oldja fel a WeldPasst a kitöltéshez",
+    "choose": "Válasszon bejelentkezést",
+    "empty": "Nincs bejelentkezés a WeldPassban.",
+    "noCopy": "Nyissa meg a WeldPasst, és oldja fel egyszer, utána itt is ki tudja tölteni."
+  }
+}

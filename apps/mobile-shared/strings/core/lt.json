@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "Atšaukti",
+    "tryAgain": "Bandyti dar kartą",
+    "continue": "Tęsti",
+    "signOut": "Atsijungti",
+    "loading": "Įkeliama…",
+    "save": "Išsaugoti",
+    "delete": "Ištrinti",
+    "edit": "Redaguoti",
+    "done": "Atlikta",
+    "close": "Uždaryti",
+    "add": "Pridėti",
+    "search": "Ieškoti",
+    "today": "Šiandien",
+    "yesterday": "Vakar",
+    "tomorrow": "Rytoj",
+    "none": "Nėra"
+  },
+  "signIn": {
+    "button": "Prisijungti",
+    "createAccount": "Sukurti paskyrą",
+    "server": "Serveris: {server}",
+    "failed": "Prisijungti nepavyko. Bandykite dar kartą.",
+    "unreachable": "Su prisijungimo serveriu susisiekti nepavyksta. Patikrinkite ryšį ir bandykite dar kartą."
+  },
+  "server": {
+    "unreachable": "Su {server} susisiekti nepavyksta. Patikrinkite ryšį ir bandykite dar kartą.",
+    "notWeldsuite": "{server} nėra WeldSuite serveris.",
+    "noMobileSignIn": "{server} dar neleidžia mobiliųjų programų. Paklauskite jo administratoriaus.",
+    "appUnavailable": "{app} nepasiekiama serveryje {server}."
+  },
+  "workspace": {
+    "choose": "Pasirinkite darbo erdvę",
+    "loading": "Įkeliamos jūsų darbo erdvės…",
+    "noneTitle": "Darbo erdvės dar nėra",
+    "noneDescription": "Jūsų paskyra nėra jokioje WeldSuite darbo erdvėje. Sukurkite ją internete arba paprašykite kvietimo, tada patikrinkite dar kartą.",
+    "checkAgain": "Patikrinti dar kartą"
+  },
+  "lock": {
+    "title": "{app} užrakinta",
+    "unlock": "Atrakinti",
+    "noScreenLockTitle": "Nustatykite ekrano užraktą",
+    "noScreenLockDescription": "{app} saugo jūsų duomenis už telefono ekrano užrakto. Nustatymuose nustatykite slaptą kodą, PIN arba piešinį, tada grįžkite.",
+    "openSettings": "Atidaryti nustatymus"
+  },
+  "update": {
+    "title": "Atnaujinti: {app}",
+    "description": "Ši {app} versija nebeveikia su jūsų serveriu. Atnaujinkite ją, kad galėtumėte tęsti.",
+    "button": "Atidaryti parduotuvę"
+  },
+  "errors": {
+    "generic": "Kažkas nepavyko. Bandykite dar kartą.",
+    "offline": "Esate neprisijungę. Prisijunkite prie interneto ir bandykite dar kartą.",
+    "forbidden": "Neturite prieigos. Paklauskite darbo erdvės administratoriaus.",
+    "notFound": "Šito nebėra.",
+    "loadFailed": "Šio nepavyko įkelti."
+  },
+  "settings": {
+    "title": "Nustatymai",
+    "account": "Sąskaita",
+    "workspace": "Darbo erdvė",
+    "switchWorkspace": "Keisti darbo erdvę",
+    "server": "Serveris",
+    "security": "Sauga",
+    "lock": "Užrakinti naudojant: {method}",
+    "lockDescription": "{app} prašo naudoti {method} ją atidarant ir dar kartą po minutės fone.",
+    "passcode": "Slaptas kodas",
+    "appearance": "Išvaizda",
+    "system": "Sisteminė",
+    "light": "Šviesi",
+    "dark": "Tamsi",
+    "language": "Kalba",
+    "notifications": "Pranešimai",
+    "notificationsOn": "Įjungta",
+    "notificationsOff": "{app} pranešimai išjungti. Įjunkite juos telefono nustatymuose.",
+    "openSettings": "Atidaryti nustatymus",
+    "signOut": "Atsijungti",
+    "signOutTitle": "Atsijungti nuo {app}?",
+    "signOutMessage": "Norėdami naudoti {app} šiame telefone, turėsite prisijungti iš naujo.",
+    "version": "Versija {version}",
+    "deleteAccount": "Ištrinti paskyrą",
+    "deleteAccountTitle": "Ištrinti paskyrą?",
+    "deleteAccountMessage": "Jūsų paskyra, profilis ir prieiga prie visų darbo erdvių bus pašalinti visam laikui. Tai užbaigsite savo paskyros puslapyje.",
+    "deleteAccountContinue": "Eiti į mano paskyrą",
+    "deleteAccountUnavailable": "Jūsų serveris šios parinkties programoje nesiūlo. Paprašykite jo administratoriaus ištrinti jūsų paskyrą."
+  }
+}

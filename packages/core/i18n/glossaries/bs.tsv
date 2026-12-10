@@ -1,0 +1,264 @@
+Invoice	Faktura
+Bill	Ulazna faktura
+Customer	Kupac
+Supplier	Dobavljač
+Contact	Kontakt
+Company	Kompanija
+Lead	Potencijalni klijent
+Opportunity	Prilika
+Deal	Posao
+Pipeline	Prodajni lijevak
+Quote	Ponuda
+Ticket	Tiket
+Workspace	Radni prostor
+Member	Član
+Role	Uloga
+Permission	Dozvola
+Project	Projekt
+Task	Zadatak
+Sprint	Sprint
+Board	Ploča
+Document	Dokument
+Spreadsheet	Tabela
+Form	Obrazac
+Campaign	Kampanja
+Subscription	Pretplata
+Plan	Paket
+Credits	Krediti
+Warehouse	Skladište
+Inventory	Zalihe
+Order	Narudžba
+Product	Proizvod
+Payment	Plaćanje
+Journal entry	Knjiženje
+Ledger	Glavna knjiga
+Tax	Porez
+VAT	PDV
+Payroll	Obračun plata
+Employee	Zaposlenik
+Leave	Odsustvo
+Timesheet	Evidencija radnog vremena
+Meeting	Sastanak
+Calendar	Kalendar
+Event	Događaj
+Mailbox	Poštanski sandučić
+Inbox	Prijemno sanduče
+Draft	Nacrt
+Template	Predložak
+Signature	Potpis
+Integration	Integracija
+Webhook	Webhook
+API key	API ključ
+Automation	Automatizacija
+Workflow	Tok rada
+Agent	Agent
+Domain	Domena
+DNS record	DNS zapis
+Dashboard	Kontrolna tabla
+Report	Izvještaj
+Analytics	Analitika
+Settings	Postavke
+Notification	Obavještenje
+Attachment	Prilog
+Comment	Komentar
+Assignee	Izvršilac
+Due date	Rok
+Priority	Prioritet
+Archive	Arhiviraj
+Export	Izvezi
+Import	Uvezi
+Sign in	Prijava
+Sign out	Odjava
+Password	Lozinka
+Vault	Trezor
+Secret	Tajna
+Balance	Saldo
+Budget	Budžet
+Expense	Rashod
+Revenue	Prihod
+Reconciliation	Usklađivanje
+Fiscal year	Fiskalna godina
+Credit note	Knjižno odobrenje
+Purchase order	Narudžbenica
+Stock	Zaliha
+Shipment	Pošiljka
+Refund	Povrat novca
+Discount	Popust
+Knowledge base	Baza znanja
+Article	Članak
+Conversation	Razgovor
+Channel	Kanal
+Call	Poziv
+Voicemail	Govorna pošta
+Status	Status
+Cancel	Otkaži
+Name	Naziv
+Delete	Izbriši
+Description	Opis
+Email	E-pošta
+Type	Vrsta
+Active	Aktivno
+Date	Datum
+Notes	Bilješke
+Save	Sačuvaj
+Edit	Uredi
+Try again	Pokušaj ponovo
+Phone	Telefon
+Close	Zatvori
+Completed	Završeno
+Open	Otvori
+Total	Ukupno
+Amount	Iznos
+None	Nema
+Remove	Ukloni
+Title	Naslov
+Details	Detalji
+Other	Ostalo
+Saving…	Spremanje…
+Cancelled	Otkazano
+Actions	Radnje
+Pending	Na čekanju
+Done	Gotovo
+All	Sve
+State	Stanje
+Created	Kreirano
+Failed	Neuspjelo
+Value	Vrijednost
+Saving...	Spremanje...
+Reason	Razlog
+Paid	Plaćeno
+Unknown	Nepoznato
+Category	Kategorija
+Source	Izvor
+Currency	Valuta
+Today	Danas
+Country	Država
+High	Visok
+Overview	Pregled
+Approved	Odobreno
+From	Od
+Updated	Ažurirano
+Low	Nizak
+Overdue	Kasni
+Inactive	Neaktivno
+City	Grad
+Documents	Dokumenti
+Team	Tim
+Medium	Srednji
+People	Osobe
+Address	Adresa
+Location	Lokacija
+Activity	Aktivnost
+To	Do
+Duplicate	Dupliciraj
+Back	Nazad
+Create	Kreiraj
+Owner	Vlasnik
+Note	Bilješka
+Reference	Referenca
+Website	Web stranica
+Closed	Zatvoreno
+Error	Greška
+Code	Kod
+Department	Odjel
+Loading…	Učitavanje…
+Add	Dodaj
+Tags	Oznake
+Sent	Poslano
+Period	Period
+Archived	Arhivirano
+Rename	Preimenuj
+Yes	Da
+No	Ne
+Schedule	Zakaži
+Creating...	Kreiranje...
+Paused	Pauzirano
+Account	Račun
+Bank account	Bankovni račun
+Next	Dalje
+Number	Broj
+Clear	Očisti
+Tasks	Zadaci
+First name	Ime
+Last name	Prezime
+Delete {name}?	Izbrisati {name}?
+Subject	Predmet
+Preview	Pregled
+Save changes	Sačuvaj promjene
+All statuses	Svi statusi
+Loading...	Učitavanje...
+Month	Mjesec
+Rejected	Odbijeno
+Text	Tekst
+Urgent	Hitno
+Unassigned	Nedodijeljeno
+number	broj
+Projects	Projekti
+Actions for {name}	Radnje za {name}
+Time	Vrijeme
+Customers	Kupci
+Due	Dospijeva
+Mobile	Mobilni
+Approve	Odobri
+Download	Preuzmi
+Load more	Učitaj još
+Disconnect	Prekini vezu
+You	Vi
+Not set	Nije postavljeno
+Contacts	Kontakti
+In progress	U toku
+Link	Veza
+History	Historija
+Undo	Poništi
+Duration	Trajanje
+Person	Osoba
+Manual	Ručno
+Size	Veličina
+Events	Događaji
+Sales	Prodaja
+Default	Zadano
+Filed	Podneseno
+View	Prikaži
+Copied	Kopirano
+Reply	Odgovori
+Vendor	Dobavljač
+Scheduled	Zakazano
+Change	Promijeni
+Chat	Čet
+Share	Podijeli
+Companies	Kompanije
+Save Changes	Sačuvaj promjene
+Labels	Oznake
+Bills	Ulazne fakture
+Expired	Isteklo
+Never	Nikad
+Search	Traži
+General	Općenito
+Review	Pregledaj
+New	Novo
+Day	Dan
+Yesterday	Jučer
+Resolved	Riješeno
+Critical	Kritično
+Off	Isključeno
+Subtotal	Međuzbir
+More actions	Više radnji
+File	Datoteka
+Creating…	Kreiranje…
+Pause	Pauziraj
+Copy	Kopiraj
+Label	Oznaka
+Members	Članovi
+Message	Poruka
+number1, [number2], …	broj1, [broj2], …
+Monthly	Mjesečno
+Previous	Prethodno
+Reject	Odbij
+Send	Pošalji
+Conversations	Razgovori
+Method	Metoda
+Open menu	Otvori meni
+Summary	Sažetak
+Retry	Pokušaj ponovo
+Untitled	Bez naslova
+Templates	Predlošci

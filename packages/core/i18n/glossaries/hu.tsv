@@ -1,0 +1,264 @@
+Invoice	Számla
+Bill	Beszállítói számla
+Customer	Ügyfél
+Supplier	Beszállító
+Contact	Kapcsolat
+Company	Cég
+Lead	Érdeklődő
+Opportunity	Értékesítési lehetőség
+Deal	Üzlet
+Pipeline	Értékesítési csatorna
+Quote	Árajánlat
+Ticket	Jegy
+Workspace	Munkaterület
+Member	Tag
+Role	Szerepkör
+Permission	Jogosultság
+Project	Projekt
+Task	Feladat
+Sprint	Sprint
+Board	Tábla
+Document	Dokumentum
+Spreadsheet	Táblázat
+Form	Űrlap
+Campaign	Kampány
+Subscription	Előfizetés
+Plan	Csomag
+Credits	Kreditek
+Warehouse	Raktár
+Inventory	Készlet
+Order	Rendelés
+Product	Termék
+Payment	Fizetés
+Journal entry	Naplóbejegyzés
+Ledger	Főkönyv
+Tax	Adó
+VAT	ÁFA
+Payroll	Bérszámfejtés
+Employee	Munkavállaló
+Leave	Szabadság
+Timesheet	Jelenléti ív
+Meeting	Megbeszélés
+Calendar	Naptár
+Event	Esemény
+Mailbox	Postafiók
+Inbox	Beérkezett üzenetek
+Draft	Piszkozat
+Template	Sablon
+Signature	Aláírás
+Integration	Integráció
+Webhook	Webhook
+API key	API-kulcs
+Automation	Automatizálás
+Workflow	Munkafolyamat
+Agent	Ügynök
+Domain	Domain
+DNS record	DNS-rekord
+Dashboard	Irányítópult
+Report	Jelentés
+Analytics	Elemzések
+Settings	Beállítások
+Notification	Értesítés
+Attachment	Melléklet
+Comment	Megjegyzés
+Assignee	Felelős
+Due date	Határidő
+Priority	Prioritás
+Archive	Archiválás
+Export	Exportálás
+Import	Importálás
+Sign in	Bejelentkezés
+Sign out	Kijelentkezés
+Password	Jelszó
+Vault	Széf
+Secret	Titok
+Balance	Egyenleg
+Budget	Költségvetés
+Expense	Költség
+Revenue	Bevétel
+Reconciliation	Egyeztetés
+Fiscal year	Pénzügyi év
+Credit note	Jóváíró számla
+Purchase order	Beszerzési megrendelés
+Stock	Raktárkészlet
+Shipment	Szállítmány
+Refund	Visszatérítés
+Discount	Kedvezmény
+Knowledge base	Tudásbázis
+Article	Cikk
+Conversation	Beszélgetés
+Channel	Csatorna
+Call	Hívás
+Voicemail	Hangposta
+Status	Állapot
+Cancel	Mégse
+Name	Név
+Delete	Törlés
+Description	Leírás
+Email	E-mail
+Type	Típus
+Active	Aktív
+Date	Dátum
+Notes	Jegyzetek
+Save	Mentés
+Edit	Szerkesztés
+Try again	Újrapróbálás
+Phone	Telefon
+Close	Bezárás
+Completed	Befejezett
+Open	Nyitott
+Total	Összesen
+Amount	Összeg
+None	Nincs
+Remove	Eltávolítás
+Title	Cím
+Details	Részletek
+Other	Egyéb
+Saving…	Mentés…
+Cancelled	Törölve
+Actions	Műveletek
+Pending	Függőben
+Done	Kész
+All	Összes
+State	Állapot
+Created	Létrehozva
+Failed	Sikertelen
+Value	Érték
+Saving...	Mentés...
+Reason	Indok
+Paid	Fizetve
+Unknown	Ismeretlen
+Category	Kategória
+Source	Forrás
+Currency	Pénznem
+Today	Ma
+Country	Ország
+High	Magas
+Overview	Áttekintés
+Approved	Jóváhagyva
+From	Feladó
+Updated	Frissítve
+Low	Alacsony
+Overdue	Lejárt
+Inactive	Inaktív
+City	Város
+Documents	Dokumentumok
+Team	Csapat
+Medium	Közepes
+People	Személyek
+Address	Cím
+Location	Helyszín
+Activity	Tevékenység
+To	Címzett
+Duplicate	Duplikálás
+Back	Vissza
+Create	Létrehozás
+Owner	Tulajdonos
+Note	Jegyzet
+Reference	Hivatkozási szám
+Website	Weboldal
+Closed	Lezárt
+Error	Hiba
+Code	Kód
+Department	Részleg
+Loading…	Betöltés…
+Add	Hozzáadás
+Tags	Címkék
+Sent	Elküldve
+Period	Időszak
+Archived	Archivált
+Rename	Átnevezés
+Yes	Igen
+No	Nem
+Schedule	Ütemezés
+Creating...	Létrehozás...
+Paused	Szüneteltetve
+Account	Fiók
+Bank account	Bankszámla
+Next	Tovább
+Number	Szám
+Clear	Törlés
+Tasks	Feladatok
+First name	Keresztnév
+Last name	Vezetéknév
+Delete {name}?	{name} törlése?
+Subject	Tárgy
+Preview	Előnézet
+Save changes	Módosítások mentése
+All statuses	Minden állapot
+Loading...	Betöltés...
+Month	Hónap
+Rejected	Elutasítva
+Text	Szöveg
+Urgent	Sürgős
+Unassigned	Nincs hozzárendelve
+number	szám
+Projects	Projektek
+Actions for {name}	Műveletek: {name}
+Time	Idő
+Customers	Ügyfelek
+Due	Esedékes
+Mobile	Mobil
+Approve	Jóváhagyás
+Download	Letöltés
+Load more	Továbbiak betöltése
+Disconnect	Leválasztás
+You	Ön
+Not set	Nincs megadva
+Contacts	Kapcsolatok
+In progress	Folyamatban
+Link	Hivatkozás
+History	Előzmények
+Undo	Visszavonás
+Duration	Időtartam
+Person	Személy
+Manual	Kézi
+Size	Méret
+Events	Események
+Sales	Értékesítés
+Default	Alapértelmezett
+Filed	Benyújtva
+View	Megtekintés
+Copied	Másolva
+Reply	Válasz
+Vendor	Beszállító
+Scheduled	Ütemezett
+Change	Módosítás
+Chat	Csevegés
+Share	Megosztás
+Companies	Cégek
+Save Changes	Módosítások mentése
+Labels	Címkék
+Bills	Beszállítói számlák
+Expired	Lejárt
+Never	Soha
+Search	Keresés
+General	Általános
+Review	Ellenőrzés
+New	Új
+Day	Nap
+Yesterday	Tegnap
+Resolved	Megoldva
+Critical	Kritikus
+Off	Ki
+Subtotal	Részösszeg
+More actions	További műveletek
+File	Fájl
+Creating…	Létrehozás…
+Pause	Szüneteltetés
+Copy	Másolás
+Label	Címke
+Members	Tagok
+Message	Üzenet
+number1, [number2], …	szám1, [szám2], …
+Monthly	Havi
+Previous	Előző
+Reject	Elutasítás
+Send	Küldés
+Conversations	Beszélgetések
+Method	Mód
+Open menu	Menü megnyitása
+Summary	Összefoglaló
+Retry	Újra
+Untitled	Névtelen
+Templates	Sablonok

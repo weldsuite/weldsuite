@@ -1,0 +1,217 @@
+{
+  "appName": "WeldCalendar",
+  "auth": {
+    "subtitle": "Ваш каляндар, дзе б вы ні былі"
+  },
+  "common": {
+    "create": "Стварыць",
+    "notSet": "Не зададзена",
+    "dash": "—"
+  },
+  "eventType": {
+    "meeting": "Сустрэча",
+    "call": "Выклік",
+    "appointment": "Сустрэча па запісу",
+    "event": "Падзея",
+    "reminder": "Задача",
+    "other": "Іншае"
+  },
+  "status": {
+    "confirmed": "Пацверджаны",
+    "tentative": "Папярэдне",
+    "cancelled": "Скасаваны"
+  },
+  "priority": {
+    "low": "Нізкі",
+    "normal": "Звычайны",
+    "high": "Высокі",
+    "urgent": "Тэрмінова"
+  },
+  "response": {
+    "accepted": "Іду",
+    "declined": "Не іду",
+    "tentative": "Магчыма",
+    "pending": "Без адказу"
+  },
+  "tabs": {
+    "agenda": "Расклад",
+    "month": "Месяц",
+    "calendars": "Календары",
+    "more": "Яшчэ"
+  },
+  "agenda": {
+    "title": "Расклад",
+    "newEvent": "Новая падзея",
+    "emptyTitle": "Няма будучых падзей",
+    "emptyDescription": "У гэтым перыядзе няма запланаваных падзей.",
+    "allDay": "Увесь дзень",
+    "eventCount": {
+      "one": "{count} падзея",
+      "few": "{count} падзеі",
+      "many": "{count} падзей",
+      "other": "{count} падзеі"
+    }
+  },
+  "schedule": {
+    "earlier": "Раней",
+    "yesterday": "Учора",
+    "today": "Сёння",
+    "tomorrow": "Заўтра",
+    "thisWeek": "На гэтым тыдні",
+    "nextWeek": "Наступны тыдзень",
+    "later": "Пазней"
+  },
+  "month": {
+    "previousMonth": "Папярэдні месяц",
+    "nextMonth": "У наступным месяцы",
+    "noEventsTitle": "У гэты дзень нічога няма",
+    "noEventsDescription": "Націсніце плюс, каб дадаць падзею."
+  },
+  "calendars": {
+    "title": "Календары",
+    "mine": "Мае календары",
+    "shared": "Абагульнена са мной",
+    "newCalendar": "Стварыць каляндар",
+    "nameLabel": "Назва",
+    "namePlaceholder": "напрыклад, Праца, Асабістае",
+    "colorLabel": "Колер",
+    "colorNames": {
+      "blue": "Сіні",
+      "red": "Чырвоны",
+      "green": "Зялёны",
+      "amber": "Бурштынавы",
+      "violet": "Фіялетавы",
+      "pink": "Ружовы",
+      "cyan": "Блакітны",
+      "orange": "Аранжавы",
+      "teal": "Бірузовы",
+      "indigo": "Індыга"
+    },
+    "createFailed": "Не ўдалося стварыць каляндар",
+    "emptyTitle": "Календароў пакуль няма",
+    "emptyDescription": "Стварыце каляндар, каб пачаць планаванне.",
+    "ensureFailed": "Не ўдалося наладзіць ваш прадвызначаны каляндар"
+  },
+  "event": {
+    "detailTitle": "Падзея",
+    "notFound": "Гэтай падзеі больш не існуе.",
+    "edit": "Рэдагаваць падзею",
+    "delete": "Выдаліць падзею",
+    "deleteFailed": "Не ўдалося выдаліць падзею",
+    "deleteTitle": "Выдаліць падзею?",
+    "deleteMessage": "«{title}» будзе выдалена. Гэта нельга адрабіць.",
+    "deleteAttendeesMessage": "Вы ўпэўнены, што хочаце выдаліць гэту падзею? Гэта дзеянне нельга адрабіць.",
+    "deleteAndNotify": "Выдаліць і апавясціць",
+    "deleteQuietly": "Выдаліць без апавяшчэння",
+    "addDescription": "Дадайце апісанне...",
+    "details": "Дэталі",
+    "type": "Тып",
+    "calendar": "Каляндар",
+    "when": "Калі",
+    "repeats": "Паўтарэнне",
+    "priority": "Прыярытэт",
+    "status": "Статус",
+    "location": "Месцазнаходжанне",
+    "meeting": "Сустрэча",
+    "attendees": "Удзельнікі",
+    "created": "Створана",
+    "setPriority": "Задаць прыярытэт",
+    "setLocation": "Задаць месца",
+    "addAttendees": "Дадаць удзельнікаў",
+    "task": "Задача",
+    "autoScheduled": "Запланавана аўтаматычна",
+    "autoScheduledHint": "Размешчана WeldSuite са звязанай задачы або актыўнасці.",
+    "readOnly": "Толькі прагляд",
+    "readOnlyHint": "Гэты каляндар абагулены з вамі для прагляду."
+  },
+  "eventForm": {
+    "newTitle": "Новая падзея",
+    "editTitle": "Змяніць падзею",
+    "titleLabel": "Загаловак",
+    "titlePlaceholder": "Назва падзеі",
+    "titleRequired": "Загаловак абавязковы",
+    "descriptionLabel": "Апісанне",
+    "descriptionPlaceholder": "Дадаць апісанне",
+    "calendarLabel": "Каляндар",
+    "typeLabel": "Тып",
+    "allDayLabel": "Падзея на ўвесь дзень",
+    "startsLabel": "Пачаць",
+    "endsLabel": "Канец",
+    "locationLabel": "Месцазнаходжанне",
+    "locationPlaceholder": "Дадаць месцазнаходжанне",
+    "virtualLabel": "Віртуальная сустрэча",
+    "meetingUrlLabel": "URL сустрэчы",
+    "meetingUrlPlaceholder": "https://example.com/meeting",
+    "meetingUrlInvalid": "Увядзіце сапраўдны URL, які пачынаецца з http:// або https://",
+    "statusLabel": "Статус",
+    "priorityLabel": "Прыярытэт",
+    "repeatLabel": "Паўтарэнне",
+    "attendeesLabel": "Госці",
+    "addGuests": "Дадаць гасцей",
+    "attendeeEmailPlaceholder": "Адрас электроннай пошты",
+    "addAttendee": "Дадаць госця",
+    "removeAttendee": "Выдаліць {name}",
+    "attendeeInvalid": "Увядзіце сапраўдны адрас электроннай пошты",
+    "attendeeDuplicate": "Гэты госць ужо ў спісе",
+    "attendeeLimit": "У падзеі можа быць не больш за 100 гасцей",
+    "notifyLabel": "Адправіць ліст з абнаўленнем усім удзельнікам",
+    "submitCreate": "Стварыць",
+    "submitSave": "Абнавіць",
+    "noWritableCalendar": "Каб дадаваць падзеі, патрэбны каляндар, які вы можаце рэдагаваць.",
+    "endBeforeStart": "Заканчэнне павінна быць пасля пачатку",
+    "pickDate": "Выберыце дату",
+    "pickTime": "Выберыце час",
+    "createFailed": "Не ўдалося стварыць падзею",
+    "updateFailed": "Не ўдалося захаваць падзею"
+  },
+  "repeat": {
+    "none": "Не паўтараецца",
+    "daily": "Кожны дзень",
+    "weekdays": "Кожны працоўны дзень",
+    "weekly": "Кожны тыдзень",
+    "monthly": "Кожны месяц",
+    "yearly": "Кожны год",
+    "everyDays": {
+      "one": "Кожныя {count} дзень",
+      "few": "Кожныя {count} дні",
+      "many": "Кожныя {count} дзён",
+      "other": "Кожныя {count} дня"
+    },
+    "everyWeeks": {
+      "one": "Кожны {count} тыдзень",
+      "few": "Кожныя {count} тыдні",
+      "many": "Кожныя {count} тыдняў",
+      "other": "Кожныя {count} тыдня"
+    },
+    "everyMonths": {
+      "one": "Кожны {count} месяц",
+      "few": "Кожныя {count} месяцы",
+      "many": "Кожныя {count} месяцаў",
+      "other": "Кожныя {count} месяца"
+    },
+    "everyYears": {
+      "one": "Кожны {count} год",
+      "few": "Кожныя {count} гады",
+      "many": "Кожныя {count} гадоў",
+      "other": "Кожныя {count} года"
+    },
+    "onDays": "{rule}: {days}",
+    "until": "{rule}, да {date}",
+    "times": {
+      "one": "{count} раз",
+      "few": "{count} разы",
+      "many": "{count} разоў",
+      "other": "{count} раза"
+    },
+    "withLimit": "{rule}, {limit}",
+    "custom": "Паўтараецца па ўласным раскладзе",
+    "keepCustom": "Захаваць бягучы расклад"
+  },
+  "settings": {
+    "title": "Яшчэ",
+    "privacy": "Прыватнасць",
+    "privacyPolicy": "Палітыка прыватнасці",
+    "terms": "Умовы выкарыстання",
+    "contactSupport": "Звязацца з падтрымкай"
+  }
+}

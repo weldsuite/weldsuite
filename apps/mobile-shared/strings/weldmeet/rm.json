@@ -1,0 +1,212 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Sesidas video en viadi"
+  },
+  "tabs": {
+    "upcoming": "Proxim",
+    "history": "Cronologia",
+    "people": "Persunas",
+    "settings": "Parameters"
+  },
+  "upcoming": {
+    "title": "Proxim",
+    "liveNow": "Ussa en direct",
+    "today": "Oz",
+    "tomorrow": "Damaun",
+    "later": "Pli tard",
+    "noDate": "Betg planisà",
+    "empty": "Naginas sesidas proximas",
+    "emptyDescription": "Cumenzai ussa ina sesida u planisai ina per pli tard.",
+    "newMeeting": "Nova sesida",
+    "joinWithCode": "Sa participar cun in code"
+  },
+  "history": {
+    "title": "Cronologia",
+    "searchPlaceholder": "Tschertgar sesidas",
+    "searchClear": "Stizzar la tschertga",
+    "empty": "Naginas sesidas passadas",
+    "emptyDescription": "Sesidas terminadas cumparan qua.",
+    "noResults": "Naginas sesidas correspundentas a Vossa tschertga",
+    "participants": {
+      "one": "{count} persuna",
+      "other": "{count} persunas"
+    }
+  },
+  "people": {
+    "title": "Persunas",
+    "searchPlaceholder": "Tschertgar persunas",
+    "empty": "Anc nagins contacts",
+    "emptyDescription": "Ils contacts da Voss spazi da lavur cumparan qua.",
+    "noResults": "Nagin correspunda a Vossa tschertga",
+    "meetings": "Sesidas",
+    "noMeetings": "Anc naginas sesidas cun questa persuna",
+    "email": "E-mail",
+    "phone": "Telefon",
+    "meetNow": "Sesida ussa",
+    "meetNowHint": "Cumenza ina sesida e trametta il link per e-mail.",
+    "meetingWith": "Sesida cun {name}"
+  },
+  "list": {
+    "loadMoreError": "Dapli n'ha betg pudì vegnir chargià.",
+    "untitled": "Sesida senza titel"
+  },
+  "status": {
+    "scheduled": "Planisà",
+    "inProgress": "Live",
+    "completed": "Terminà",
+    "cancelled": "Interrut",
+    "failed": "Betg reussì"
+  },
+  "meeting": {
+    "title": "Sesida",
+    "join": "Participar a la sesida",
+    "start": "Cumenzar la sesida",
+    "notScheduled": "Betg planisà",
+    "organizer": "Organisatur",
+    "you": "Vus",
+    "joinCode": "Code per s'unir",
+    "copyCode": "Copiar il code",
+    "codeCopied": "Code copià",
+    "copyLink": "Copiar la colliaziun",
+    "linkCopied": "Link copià",
+    "share": "Cundivider l'invit",
+    "shareText": "Participai a mia sesida WeldMeet \"{title}\": {link}",
+    "attendees": "Persunas",
+    "noAttendees": "Fin ussa mo Vus",
+    "invite": "Envidar persunas",
+    "inviteHint": "Els retschaivan in e-mail cun il link.",
+    "inviteEmail": "Adressa d'e-mail",
+    "inviteSend": "Trametter l'invit",
+    "invited": "Invit trames",
+    "invalidEmail": "Endatai in'adressa d'e-mail valida",
+    "rename": "Renominar",
+    "renameTitle": "Renominar la sesida",
+    "renamed": "Sesida renominada",
+    "nameLabel": "Num",
+    "waitingRoom": "Sala d'spetga",
+    "waitingRoomHint": "Ils hosps dal link spetgan fin che Vus als laschais entrar.",
+    "cancel": "Annullar la sesida",
+    "cancelTitle": "Annullar questa sesida?",
+    "cancelMessage": "Mintgin envidà vesa ella sco annullada. Quai na po betg vegnir revocà.",
+    "cancelKeep": "Tegnair",
+    "cancelled": "Sesida annullada",
+    "chatHistory": "Chat",
+    "noChat": "Nagin n'ha scrit en il chat.",
+    "loadError": "Questa sesida n'ha betg pudì vegnir chargiada",
+    "actionFailed": "Quai n'ha betg funcziunà. Empruvai danovamain.",
+    "durationMinutes": "{minutes} min",
+    "durationHours": "{hours} u {minutes} min"
+  },
+  "recording": {
+    "title": "Registraziun",
+    "recording": "Registrar ussa",
+    "processing": "Elavurar la registraziun…",
+    "failed": "La registraziun n'è betg reussida",
+    "play": "Guardar la registraziun",
+    "listen": "Dudir"
+  },
+  "transcript": {
+    "title": "Transcript",
+    "summary": "Resumaziun",
+    "processing": "La transcripziun vegn fatga…",
+    "failed": "La transcripziun n'ha betg pudì vegnir fatga",
+    "empty": "Nagut n'è vegnì dit.",
+    "show": "Mussar la transcripziun",
+    "speaker": "Pledader"
+  },
+  "newMeeting": {
+    "title": "Nova sesida",
+    "startNow": "Cumenzar ussa ina sesida",
+    "startNowHint": "Survegnì in code per cundivider ed entrar directamain.",
+    "schedule": "Planisar per pli tard",
+    "nameLabel": "Num",
+    "description": "Descripziun",
+    "date": "Data",
+    "start": "Cumenza",
+    "duration": "Durada",
+    "minutes": "{minutes} minutas",
+    "audioOnly": "Mo audio",
+    "waitingRoom": "Sala d'spetga",
+    "create": "Plan",
+    "nameRequired": "Dai in num a la sesida",
+    "created": "Sesida planisada",
+    "failed": "La sesida n'ha betg pudì vegnir creada",
+    "joinTitle": "Sa participar ad ina sesida",
+    "joinHint": "Endatai in code sco wm-abc-def-ghi, u encollai in link da sesida.",
+    "joinPlaceholder": "Code u link",
+    "join": "Participar"
+  },
+  "join": {
+    "title": "Sa participar ad ina sesida",
+    "looking": "Tschertgar la sesida…",
+    "invalid": "Quai n'è nagin code u link da sesida",
+    "notFound": "Nagina sesida ha quest code",
+    "otherWorkspace": "Quest link è per in auter spazi da lavur. Midai l'emprim en ils parameters."
+  },
+  "room": {
+    "connecting": "Participar…",
+    "reconnecting": "Reconnectar…",
+    "waitingForHost": "Spetgar il host",
+    "waitingForHostHint": "La sesida cumenza cura che l'organisatur sa participescha.",
+    "locked": "Questa sesida è bloccada",
+    "unjoinable": "Las sesidas da quest server na pon betg vegnir participadas or da l'app.",
+    "failed": "La participaziun n'è betg reussida",
+    "ended": "La sesida è finida",
+    "leave": "Bandunar",
+    "leaveMeeting": "Bandunar la sesida",
+    "backToMeeting": "Enavos a la sesida",
+    "minimize": "Enavos a l'app (la sesida cuntinuescha)",
+    "endForAll": "Terminar la sesida per tuts",
+    "endTitle": "Bandunar la sesida?",
+    "endMessage": "Laschar ella currer per ils auters, u la finir per tuts.",
+    "mute": "Fastizar",
+    "unmute": "Deactivar il fastizar",
+    "cameraOff": "Deactivar la camera",
+    "cameraOn": "Activar la camera",
+    "flipCamera": "Midar la camera",
+    "audioRoute": "Output audio",
+    "speaker": "Pledader",
+    "earpiece": "Telefon",
+    "headset": "Chaschas",
+    "bluetooth": "Bluetooth",
+    "people": "Persunas",
+    "chat": "Chat",
+    "you": "Vus",
+    "host": "Host",
+    "muted": "Smerdà",
+    "sharing": "{name} cundivida ses visur",
+    "alone": "Vus essas il suletta persuna qua",
+    "aloneHint": "Cundividai il code {code} per envidar auters.",
+    "micDenied": "WeldMeet na po betg duvrar il microfon. Activai-l en ils parameters per vegnir dudì.",
+    "cameraDenied": "WeldMeet na po betg duvrar la camera. Activai-la en ils parameters.",
+    "waiting": {
+      "one": "{count} spetga d'entrar",
+      "other": "{count} spetgan d'entrar"
+    }
+  },
+  "chat": {
+    "title": "Chat",
+    "empty": "Anc naginas missivas",
+    "placeholder": "Scriver a tuts",
+    "send": "Trametter",
+    "failed": "La missiva n'ha betg pudì vegnir trametta"
+  },
+  "waitlist": {
+    "title": "Sala d'spetga",
+    "admit": "Admetter",
+    "deny": "Refusar",
+    "empty": "Nagin n'è en spetga"
+  },
+  "settings": {
+    "title": "Parameters"
+  },
+  "notifications": {
+    "channel": "Sesidas"
+  },
+  "service": {
+    "channel": "Sesida en cuors",
+    "title": "En ina sesida",
+    "text": "Tutgai per turnar a {title}"
+  }
+}

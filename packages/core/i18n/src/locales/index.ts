@@ -79,41 +79,41 @@ const catalogLoaders = {
  */
 export const localeConfig = {
   en: { name: 'English', englishName: 'English', intlLocale: 'en-US', experimental: false },
-  sq: { name: 'Shqip', englishName: 'Albanian', intlLocale: 'sq-AL', experimental: true },
-  be: { name: 'Беларуская', englishName: 'Belarusian', intlLocale: 'be-BY', experimental: true },
-  bs: { name: 'Bosanski', englishName: 'Bosnian', intlLocale: 'bs-BA', experimental: true },
-  bg: { name: 'Български', englishName: 'Bulgarian', intlLocale: 'bg-BG', experimental: true },
-  ca: { name: 'Català', englishName: 'Catalan', intlLocale: 'ca-ES', experimental: true },
-  hr: { name: 'Hrvatski', englishName: 'Croatian', intlLocale: 'hr-HR', experimental: true },
+  sq: { name: 'Shqip', englishName: 'Albanian', intlLocale: 'sq-AL', experimental: false },
+  be: { name: 'Беларуская', englishName: 'Belarusian', intlLocale: 'be-BY', experimental: false },
+  bs: { name: 'Bosanski', englishName: 'Bosnian', intlLocale: 'bs-BA', experimental: false },
+  bg: { name: 'Български', englishName: 'Bulgarian', intlLocale: 'bg-BG', experimental: false },
+  ca: { name: 'Català', englishName: 'Catalan', intlLocale: 'ca-ES', experimental: false },
+  hr: { name: 'Hrvatski', englishName: 'Croatian', intlLocale: 'hr-HR', experimental: false },
   cs: { name: 'Čeština', englishName: 'Czech', intlLocale: 'cs-CZ', experimental: false },
   da: { name: 'Dansk', englishName: 'Danish', intlLocale: 'da-DK', experimental: false },
   nl: { name: 'Nederlands', englishName: 'Dutch', intlLocale: 'nl-NL', experimental: false },
-  et: { name: 'Eesti', englishName: 'Estonian', intlLocale: 'et-EE', experimental: true },
-  fi: { name: 'Suomi', englishName: 'Finnish', intlLocale: 'fi-FI', experimental: true },
+  et: { name: 'Eesti', englishName: 'Estonian', intlLocale: 'et-EE', experimental: false },
+  fi: { name: 'Suomi', englishName: 'Finnish', intlLocale: 'fi-FI', experimental: false },
   fr: { name: 'Français', englishName: 'French', intlLocale: 'fr-FR', experimental: false },
   de: { name: 'Deutsch', englishName: 'German', intlLocale: 'de-DE', experimental: false },
-  el: { name: 'Ελληνικά', englishName: 'Greek', intlLocale: 'el-GR', experimental: true },
-  hu: { name: 'Magyar', englishName: 'Hungarian', intlLocale: 'hu-HU', experimental: true },
-  is: { name: 'Íslenska', englishName: 'Icelandic', intlLocale: 'is-IS', experimental: true },
-  ga: { name: 'Gaeilge', englishName: 'Irish', intlLocale: 'ga-IE', experimental: true },
+  el: { name: 'Ελληνικά', englishName: 'Greek', intlLocale: 'el-GR', experimental: false },
+  hu: { name: 'Magyar', englishName: 'Hungarian', intlLocale: 'hu-HU', experimental: false },
+  is: { name: 'Íslenska', englishName: 'Icelandic', intlLocale: 'is-IS', experimental: false },
+  ga: { name: 'Gaeilge', englishName: 'Irish', intlLocale: 'ga-IE', experimental: false },
   it: { name: 'Italiano', englishName: 'Italian', intlLocale: 'it-IT', experimental: false },
-  la: { name: 'Latina', englishName: 'Latin', intlLocale: 'it-IT', experimental: true },
-  lv: { name: 'Latviešu', englishName: 'Latvian', intlLocale: 'lv-LV', experimental: true },
-  lt: { name: 'Lietuvių', englishName: 'Lithuanian', intlLocale: 'lt-LT', experimental: true },
-  lb: { name: 'Lëtzebuergesch', englishName: 'Luxembourgish', intlLocale: 'lb-LU', experimental: true },
-  mk: { name: 'Македонски', englishName: 'Macedonian', intlLocale: 'mk-MK', experimental: true },
-  mt: { name: 'Malti', englishName: 'Maltese', intlLocale: 'mt-MT', experimental: true },
-  cnr: { name: 'Crnogorski', englishName: 'Montenegrin', intlLocale: 'cnr-ME', experimental: true },
-  no: { name: 'Norsk', englishName: 'Norwegian', intlLocale: 'nb-NO', experimental: true },
-  pl: { name: 'Polski', englishName: 'Polish', intlLocale: 'pl-PL', experimental: true },
-  pt: { name: 'Português (Brasil)', englishName: 'Portuguese', intlLocale: 'pt-BR', experimental: true },
-  ro: { name: 'Română', englishName: 'Romanian', intlLocale: 'ro-RO', experimental: true },
-  rm: { name: 'Rumantsch', englishName: 'Romansh', intlLocale: 'rm-CH', experimental: true },
+  la: { name: 'Latina', englishName: 'Latin', intlLocale: 'it-IT', experimental: false },
+  lv: { name: 'Latviešu', englishName: 'Latvian', intlLocale: 'lv-LV', experimental: false },
+  lt: { name: 'Lietuvių', englishName: 'Lithuanian', intlLocale: 'lt-LT', experimental: false },
+  lb: { name: 'Lëtzebuergesch', englishName: 'Luxembourgish', intlLocale: 'lb-LU', experimental: false },
+  mk: { name: 'Македонски', englishName: 'Macedonian', intlLocale: 'mk-MK', experimental: false },
+  mt: { name: 'Malti', englishName: 'Maltese', intlLocale: 'mt-MT', experimental: false },
+  cnr: { name: 'Crnogorski', englishName: 'Montenegrin', intlLocale: 'cnr-ME', experimental: false },
+  no: { name: 'Norsk', englishName: 'Norwegian', intlLocale: 'nb-NO', experimental: false },
+  pl: { name: 'Polski', englishName: 'Polish', intlLocale: 'pl-PL', experimental: false },
+  pt: { name: 'Português (Brasil)', englishName: 'Portuguese', intlLocale: 'pt-BR', experimental: false },
+  ro: { name: 'Română', englishName: 'Romanian', intlLocale: 'ro-RO', experimental: false },
+  rm: { name: 'Rumantsch', englishName: 'Romansh', intlLocale: 'rm-CH', experimental: false },
   ru: { name: 'Русский', englishName: 'Russian', intlLocale: 'ru-RU', experimental: false },
-  se: { name: 'Davvisámegiella', englishName: 'Sámi', intlLocale: 'se-NO', experimental: true },
-  sr: { name: 'Српски', englishName: 'Serbian', intlLocale: 'sr-Cyrl-RS', experimental: true },
-  sk: { name: 'Slovenčina', englishName: 'Slovak', intlLocale: 'sk-SK', experimental: true },
-  sl: { name: 'Slovenščina', englishName: 'Slovene', intlLocale: 'sl-SI', experimental: true },
+  se: { name: 'Davvisámegiella', englishName: 'Sámi', intlLocale: 'se-NO', experimental: false },
+  sr: { name: 'Српски', englishName: 'Serbian', intlLocale: 'sr-Cyrl-RS', experimental: false },
+  sk: { name: 'Slovenčina', englishName: 'Slovak', intlLocale: 'sk-SK', experimental: false },
+  sl: { name: 'Slovenščina', englishName: 'Slovene', intlLocale: 'sl-SI', experimental: false },
   es: { name: 'Español', englishName: 'Spanish', intlLocale: 'es-ES', experimental: false },
   sv: { name: 'Svenska', englishName: 'Swedish', intlLocale: 'sv-SE', experimental: false },
   tr: { name: 'Türkçe', englishName: 'Turkish', intlLocale: 'tr-TR', experimental: false },
@@ -130,6 +130,14 @@ export type Translations = typeof en;
 
 export const defaultLanguage: Language = 'en';
 export const languages = Object.keys(localeConfig) as Language[];
+
+/**
+ * The languages a translation memory fills (`catalogLoaders`). One with
+ * modules too (pt) keeps only part of its text there on purpose, so key
+ * parity with English applies only to the languages not listed here.
+ */
+export const memoryLanguages = Object.keys(catalogLoaders) as Language[];
+
 export const languageNames = Object.fromEntries(
   Object.entries(localeConfig).map(([k, v]) => [k, v.name])
 ) as Record<Language, string>;

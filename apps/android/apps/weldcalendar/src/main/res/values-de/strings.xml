@@ -121,28 +121,28 @@
     <string name="weldcalendar_repeat_custom">Wiederholt sich nach eigenem Zeitplan</string>
     <string name="weldcalendar_repeat_daily">Jeden Tag</string>
     <plurals name="weldcalendar_repeat_every_days">
-        <item quantity="one">Every day</item>
-        <item quantity="other">Every %1$d days</item>
+        <item quantity="one">Jeden %1$d. Tag</item>
+        <item quantity="other">Alle %1$d Tage</item>
     </plurals>
     <plurals name="weldcalendar_repeat_every_months">
-        <item quantity="one">Every month</item>
-        <item quantity="other">Every %1$d months</item>
+        <item quantity="one">Jeden %1$d. Monat</item>
+        <item quantity="other">Alle %1$d Monate</item>
     </plurals>
     <plurals name="weldcalendar_repeat_every_weeks">
-        <item quantity="one">Every week</item>
-        <item quantity="other">Every %1$d weeks</item>
+        <item quantity="one">Jede %1$d. Woche</item>
+        <item quantity="other">Alle %1$d Wochen</item>
     </plurals>
     <plurals name="weldcalendar_repeat_every_years">
-        <item quantity="one">Every year</item>
-        <item quantity="other">Every %1$d years</item>
+        <item quantity="one">Jedes %1$d. Jahr</item>
+        <item quantity="other">Alle %1$d Jahre</item>
     </plurals>
     <string name="weldcalendar_repeat_keep_custom">Aktuellen Zeitplan beibehalten</string>
     <string name="weldcalendar_repeat_monthly">Jeden Monat</string>
     <string name="weldcalendar_repeat_none">Keine Wiederholung</string>
     <string name="weldcalendar_repeat_on_days">%1$s am %2$s</string>
     <plurals name="weldcalendar_repeat_times">
-        <item quantity="one">once</item>
-        <item quantity="other">%1$d times</item>
+        <item quantity="one">%1$d-mal</item>
+        <item quantity="other">%1$d-mal</item>
     </plurals>
     <string name="weldcalendar_repeat_until">%1$s, bis %2$s</string>
     <string name="weldcalendar_repeat_weekdays">Jeden Wochentag</string>

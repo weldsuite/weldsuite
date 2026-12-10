@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "Cancel·la",
+    "tryAgain": "Torna-ho a provar",
+    "continue": "Continua",
+    "signOut": "Tanca la sessió",
+    "loading": "S'està carregant…",
+    "save": "Desa",
+    "delete": "Suprimeix",
+    "edit": "Edita",
+    "done": "Fet",
+    "close": "Tanca",
+    "add": "Afegeix",
+    "search": "Cerca",
+    "today": "Avui",
+    "yesterday": "Ahir",
+    "tomorrow": "Demà",
+    "none": "Cap"
+  },
+  "signIn": {
+    "button": "Inicia la sessió",
+    "createAccount": "Crea un compte",
+    "server": "Servidor: {server}",
+    "failed": "No s'ha pogut iniciar la sessió. Torna-ho a provar.",
+    "unreachable": "No es pot contactar amb el servidor d'inici de sessió. Comprova la connexió i torna-ho a provar."
+  },
+  "server": {
+    "unreachable": "No es pot contactar amb {server}. Comprova la connexió i torna-ho a provar.",
+    "notWeldsuite": "{server} no és un servidor de WeldSuite.",
+    "noMobileSignIn": "{server} encara no admet les aplicacions mòbils. Demana-ho al seu administrador.",
+    "appUnavailable": "{app} no està disponible a {server}."
+  },
+  "workspace": {
+    "choose": "Tria un espai de treball",
+    "loading": "S'estan carregant els teus espais de treball…",
+    "noneTitle": "Encara no tens cap espai de treball",
+    "noneDescription": "El teu compte no és en cap espai de treball de WeldSuite. Crea'n un al web o demana que et convidin i torna a comprovar-ho.",
+    "checkAgain": "Torna a comprovar"
+  },
+  "lock": {
+    "title": "{app} està bloquejada",
+    "unlock": "Desbloqueja",
+    "noScreenLockTitle": "Configura un bloqueig de pantalla",
+    "noScreenLockDescription": "{app} protegeix les teves dades amb el bloqueig de pantalla del telèfon. Defineix un codi, un PIN o un patró a Configuració i torna.",
+    "openSettings": "Obre la configuració"
+  },
+  "update": {
+    "title": "Actualitza {app}",
+    "description": "Aquesta versió de {app} ja no funciona amb el teu servidor. Actualitza-la per continuar.",
+    "button": "Obre la botiga"
+  },
+  "errors": {
+    "generic": "Alguna cosa ha fallat. Torna-ho a provar.",
+    "offline": "Sense connexió. Connecta't a internet i torna-ho a provar.",
+    "forbidden": "No tens accés a això. Demana-ho a un administrador de l'espai de treball.",
+    "notFound": "Això ja no existeix.",
+    "loadFailed": "No s'ha pogut carregar."
+  },
+  "settings": {
+    "title": "Configuració",
+    "account": "Compte",
+    "workspace": "Espai de treball",
+    "switchWorkspace": "Canvia d'espai de treball",
+    "server": "Servidor",
+    "security": "Seguretat",
+    "lock": "Bloqueja amb {method}",
+    "lockDescription": "{app} et demana {method} en obrir-la i de nou després d'un minut en segon pla.",
+    "passcode": "Codi d'accés",
+    "appearance": "Aparença",
+    "system": "Sistema",
+    "light": "Clar",
+    "dark": "Fosc",
+    "language": "Idioma",
+    "notifications": "Notificacions",
+    "notificationsOn": "Activat",
+    "notificationsOff": "Les notificacions estan desactivades per a {app}. Activa-les a la configuració del telèfon.",
+    "openSettings": "Obre la configuració",
+    "signOut": "Tanca la sessió",
+    "signOutTitle": "Vols tancar la sessió de {app}?",
+    "signOutMessage": "Hauràs de tornar a iniciar la sessió per fer servir {app} en aquest telèfon.",
+    "version": "Versió {version}",
+    "deleteAccount": "Suprimeix el compte",
+    "deleteAccountTitle": "Vols suprimir el teu compte?",
+    "deleteAccountMessage": "El teu compte, el perfil i l'accés a tots els espais de treball s'eliminen definitivament. Ho acabes a la pàgina del teu compte.",
+    "deleteAccountContinue": "Ves al meu compte",
+    "deleteAccountUnavailable": "El teu servidor no ofereix això a l'aplicació. Demana al seu administrador que suprimeixi el teu compte."
+  }
+}

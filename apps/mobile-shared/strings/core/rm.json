@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "Interrumper",
+    "tryAgain": "Empruvar danovamain",
+    "continue": "Cuntinuar",
+    "signOut": "S'deconnectar",
+    "loading": "Chargiar…",
+    "save": "Memorisar",
+    "delete": "Stizzar",
+    "edit": "Modifitgar",
+    "done": "Fatg",
+    "close": "Serrar",
+    "add": "Agiuntar",
+    "search": "Tschertgar",
+    "today": "Oz",
+    "yesterday": "Ier",
+    "tomorrow": "Damaun",
+    "none": "Nagin"
+  },
+  "signIn": {
+    "button": "S'annunziar",
+    "createAccount": "Crear in conto",
+    "server": "Server: {server}",
+    "failed": "L'annunzia n'è betg reussida. Empruvai danovamain.",
+    "unreachable": "Il server d'annunzia n'è betg accessibel. Controllai vossa colliaziun ed empruvai danovamain."
+  },
+  "server": {
+    "unreachable": "{server} n'è betg accessibel. Controllai vossa colliaziun ed empruvai danovamain.",
+    "notWeldsuite": "{server} n'è nagin server WeldSuite.",
+    "noMobileSignIn": "{server} na permetta anc betg las apps mobilas. Dumandai ses administratur.",
+    "appUnavailable": "{app} n'è betg disponibel sin {server}."
+  },
+  "workspace": {
+    "choose": "Tscherner in spazi da lavur",
+    "loading": "Chargiar Voss spazis da lavur…",
+    "noneTitle": "Anc nagin spazi da lavur",
+    "noneDescription": "Voss conto n'è en nagin spazi da lavur WeldSuite. Creai in sin il web u dumandai in invit e controllai silsuenter danovamain.",
+    "checkAgain": "Controllar danovamain"
+  },
+  "lock": {
+    "title": "{app} è bloccà",
+    "unlock": "Debloccar",
+    "noScreenLockTitle": "Configurar in bloccaziun da visur",
+    "noScreenLockDescription": "{app} tegna Voss datas davos la bloccaziun da visur da Voss telefonin. Definì in code, PIN u model en ils parameters e turnai silsuenter.",
+    "openSettings": "Avrir ils parameters"
+  },
+  "update": {
+    "title": "Actualisar {app}",
+    "description": "Questa versiun da {app} na funcziuna betg pli cun Voss server. Actualisai-la per cuntinuar.",
+    "button": "Avrir il store"
+  },
+  "errors": {
+    "generic": "Insatge n'è betg ì bain. Empruvai danovamain.",
+    "offline": "Vus essas offline. Colliai-vus cun l'internet ed empruvai danovamain.",
+    "forbidden": "Vus n'avais nagin access a quai. Dumandai in administratur dal spazi da lavur.",
+    "notFound": "Quai n'exista betg pli.",
+    "loadFailed": "Quai n'ha betg pudì vegnir chargià."
+  },
+  "settings": {
+    "title": "Parameters",
+    "account": "Conto",
+    "workspace": "Spazi da lavur",
+    "switchWorkspace": "Midar il spazi da lavur",
+    "server": "Server",
+    "security": "Segirezza",
+    "lock": "Bloccar cun {method}",
+    "lockDescription": "{app} dumonda {method} cura che Vus l'avris, ed ina segunda giada suenter ina minuta en il fund.",
+    "passcode": "Code",
+    "appearance": "Preschentaziun",
+    "system": "Sistem",
+    "light": "Cler",
+    "dark": "Stgir",
+    "language": "Lingua",
+    "notifications": "Notificaziuns",
+    "notificationsOn": "Activà",
+    "notificationsOff": "Las notificaziuns èn deactivadas per {app}. Activai-las en ils parameters da Voss telefonin.",
+    "openSettings": "Avrir ils parameters",
+    "signOut": "S'deconnectar",
+    "signOutTitle": "Sa deconnectar da {app}?",
+    "signOutMessage": "Vus stuais s'annunziar danovamain per duvrar {app} sin quest telefonin.",
+    "version": "Versiun {version}",
+    "deleteAccount": "Stizzar il conto",
+    "deleteAccountTitle": "Stizzar Voss conto?",
+    "deleteAccountMessage": "Voss conto, profil ed access a mintga spazi da lavur vegnan allontanads definitivamain. Vus terminais quai sin la pagina da Voss conto.",
+    "deleteAccountContinue": "Ir a mes conto",
+    "deleteAccountUnavailable": "Voss server n'offrescha betg quai en l'app. Dumandai ses administratur da stizzar Voss conto."
+  }
+}

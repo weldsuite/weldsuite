@@ -1,0 +1,430 @@
+{
+  "appName": "WeldPass",
+  "languageNames": {
+    "en": "Anglès",
+    "nl": "Nederlands",
+    "sq": "Shqip",
+    "be": "Беларуская",
+    "bs": "Bosanski",
+    "bg": "Български",
+    "ca": "Català",
+    "hr": "Hrvatski",
+    "cs": "Čeština",
+    "da": "Dansk",
+    "et": "Eesti",
+    "fi": "Suomi",
+    "fr": "Français",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "hu": "Magyar",
+    "is": "Íslenska",
+    "ga": "Gaeilge",
+    "it": "Italiano",
+    "la": "Latina",
+    "lv": "Latviešu",
+    "lt": "Lietuvių",
+    "lb": "Lëtzebuergesch",
+    "mk": "Македонски",
+    "mt": "Malti",
+    "cnr": "Crnogorski",
+    "no": "Norsk",
+    "pl": "Polski",
+    "pt": "Português (Brasil)",
+    "ro": "Română",
+    "rm": "Rumantsch",
+    "ru": "Русский",
+    "se": "Davvisámegiella",
+    "sr": "Српски",
+    "sk": "Slovenčina",
+    "sl": "Slovenščina",
+    "es": "Español",
+    "sv": "Svenska",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "common": {
+    "loading": "S'està carregant…",
+    "tryAgain": "Torna-ho a provar",
+    "cancel": "Cancel·la",
+    "save": "Desa",
+    "saving": "Desant…",
+    "delete": "Suprimeix",
+    "edit": "Edita",
+    "close": "Tanca",
+    "copy": "Copia",
+    "done": "Fet",
+    "add": "Afegeix",
+    "back": "Enrere",
+    "on": "Activat",
+    "off": "Desactivat",
+    "dash": "—"
+  },
+  "tabs": {
+    "items": "Contrasenyes",
+    "vaults": "Caixes fortes",
+    "generator": "Generador",
+    "settings": "Configuració"
+  },
+  "auth": {
+    "subtitle": "Les contrasenyes del teu equip, al telèfon",
+    "signInTitle": "Inicia la sessió a WeldPass"
+  },
+  "noWorkspace": {
+    "title": "Encara no tens cap espai de treball",
+    "description": "El teu compte no és en cap espai de treball de WeldSuite. Crea'n un al web o demana que et convidin i torna a comprovar-ho.",
+    "create": "Crea un espai de treball",
+    "check": "Torna a comprovar",
+    "signOut": "Tanca la sessió"
+  },
+  "lock": {
+    "title": "WeldPass està bloquejat",
+    "description": "Desbloqueja per veure les teves caixes fortes.",
+    "unlock": "Desbloqueja",
+    "prompt": "Desbloqueja WeldPass",
+    "revealPrompt": "Mostra aquest element",
+    "copyPrompt": "Copia des de WeldPass",
+    "editPrompt": "Edita aquest element",
+    "faceId": "Face ID",
+    "touchId": "Touch ID",
+    "fingerprint": "empremta digital",
+    "biometrics": "biometria",
+    "noScreenLockTitle": "Configura un bloqueig de pantalla",
+    "noScreenLockDescription": "WeldPass protegeix les teves contrasenyes amb el bloqueig de pantalla del telèfon. Defineix un codi, un PIN o un patró a Configuració i torna.",
+    "openSettings": "Obre la configuració"
+  },
+  "types": {
+    "login": "Inici de sessió",
+    "note": "Nota segura",
+    "card": "Targeta",
+    "loginPlural": "Inicis de sessió",
+    "notePlural": "Notes",
+    "cardPlural": "Targetes"
+  },
+  "items": {
+    "title": "Contrasenyes",
+    "search": "Cerca contrasenyes",
+    "all": "Totes",
+    "empty": "Encara no hi ha contrasenyes",
+    "emptyDescription": "Afegeix un inici de sessió, una nota segura o una targeta. Es desa a la teva caixa forta personal, tret que en triïs una de compartida.",
+    "noMatches": "Res no coincideix",
+    "noMatchesDescription": "Prova una altra cerca o filtre.",
+    "offlineBanner": "Sense connexió · es mostra la còpia de les {time}",
+    "add": "Afegeix un element",
+    "count": {
+      "one": "{count} element",
+      "other": "{count} elements",
+      "many": "{count} elements"
+    },
+    "hasTotp": "Té un codi 2FA"
+  },
+  "vaults": {
+    "title": "Caixes fortes",
+    "personal": "Personal",
+    "personalDescription": "Només tu pots veure aquesta caixa forta.",
+    "shared": "Compartit",
+    "empty": "Encara no hi ha caixes fortes",
+    "emptyDescription": "La teva caixa forta personal apareixerà aquí quan WeldPass l'hagi configurada.",
+    "roles": {
+      "viewer": "Visualitzador",
+      "editor": "Editor",
+      "manager": "Responsable",
+      "none": "No és membre"
+    },
+    "members": {
+      "one": "{count} membre",
+      "other": "{count} membres",
+      "many": "{count} membres"
+    },
+    "noItems": "Aquesta caixa forta és buida",
+    "noItemsDescription": "Els elements afegits aquí es comparteixen amb tothom a la caixa forta.",
+    "noItemsPersonalDescription": "Els elements afegits aquí només els pots veure tu.",
+    "readOnly": "Pots veure aquesta caixa forta, però no modificar-la.",
+    "notMember": "Com a administrador de l'espai de treball pots gestionar qui té accés a aquesta caixa forta, però no pots veure'n les contrasenyes. Afegeix-te com a membre per obrir-les.",
+    "notMemberTitle": "No ets membre d'aquesta caixa forta"
+  },
+  "item": {
+    "username": "Nom d'usuari",
+    "password": "Contrasenya",
+    "website": "Lloc web",
+    "openWebsite": "Obre el lloc web",
+    "totp": "Codi 2FA",
+    "totpExpires": {
+      "one": "Queden {count} s",
+      "other": "Queden {count} s",
+      "many": "Queden {count} s"
+    },
+    "totpOffline": "Cal una connexió",
+    "notes": "Notes",
+    "content": "Nota",
+    "cardholder": "Titular",
+    "number": "Número de targeta",
+    "expiry": "Venciment",
+    "cvc": "Codi de seguretat",
+    "apps": "Aplicacions d'Android",
+    "vault": "Caixa forta",
+    "show": "Mostra",
+    "hide": "Amaga",
+    "hidden": "Amagat",
+    "copied": "{field} copiat",
+    "copiedSecret": "{field} copiat. S'esborra del porta-retalls al cap de 30 segons.",
+    "deleteTitle": "Vols suprimir «{title}»?",
+    "deleteMessage": "Això elimina l'element per a tothom qui el pot veure en aquesta caixa forta. Aquesta acció no es pot desfer.",
+    "deletePersonalMessage": "Això elimina l'element de la teva caixa forta personal. Aquesta acció no es pot desfer.",
+    "deleted": "Element suprimit",
+    "notFound": "Aquest element ja no existeix",
+    "totpExpired": "El codi ha caducat.",
+    "totpFailed": "No s'ha pogut generar un codi.",
+    "showCode": "Mostra el codi",
+    "copyCode": "Copia el codi",
+    "copyUsername": "Copia el nom d'usuari",
+    "copyPassword": "Copia la contrasenya",
+    "copyNumber": "Copia el número de targeta",
+    "copyCvc": "Copia el codi de seguretat",
+    "updatedMeta": "Actualitzat {time} · v{version}",
+    "auditNote": "Mostrar o copiar un secret queda registrat a l'activitat de la caixa forta."
+  },
+  "form": {
+    "editTitle": "Edita «{title}»",
+    "type": "Tipus",
+    "vault": "Caixa forta",
+    "title": "Títol",
+    "titleRequired": "Introdueix un títol.",
+    "url": "Lloc web",
+    "urlPlaceholder": "https://example.com",
+    "username": "Nom d'usuari",
+    "password": "Contrasenya",
+    "generate": "Genera",
+    "totp": "Codi 2FA",
+    "totpHelp": "Enganxa la clau de configuració (base32) o l'enllaç otpauth:// del lloc.",
+    "notes": "Notes",
+    "content": "Nota",
+    "cardholder": "Titular",
+    "number": "Número de targeta",
+    "expiry": "Venciment",
+    "cvc": "Codi de seguretat",
+    "apps": "Aplicacions d'Android",
+    "appsHelp": "Noms de paquet, un per línia (p. ex. com.example.app). El teu telèfon Android ofereix aquest inici de sessió en aquestes aplicacions.",
+    "appsInvalid": "No és un nom de paquet d'Android: {apps}",
+    "noWritableVault": "No pots afegir elements a cap caixa forta.",
+    "saved": "Element desat",
+    "created": "Element afegit",
+    "fromAutofill": "Desa l'inici de sessió que acabes de fer servir",
+    "addTitle": "Afegeix un element",
+    "addDescription": "Tria què vols desar i on.",
+    "editDescription": "En desar, es substitueix l'element i la versió anterior es conserva a l'historial.",
+    "typeLocked": "El tipus no es pot canviar un cop creat l'element.",
+    "sharedVaultHint": "Tothom a aquesta caixa forta podrà veure aquest element.",
+    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
+    "expiryPlaceholder": "MM/AA"
+  },
+  "customFields": {
+    "title": "Camps personalitzats",
+    "add": "Afegeix un camp",
+    "label": "Etiqueta",
+    "labelPlaceholder": "Nom del camp",
+    "labelRequired": "Introdueix una etiqueta.",
+    "value": "Valor",
+    "kind": "Tipus",
+    "remove": "Elimina el camp",
+    "moveUp": "Mou amunt",
+    "moveDown": "Mou avall",
+    "dateInvalid": "Fes servir YYYY-MM-DD.",
+    "datePlaceholder": "YYYY-MM-DD",
+    "limit": "Un element pot tenir fins a 50 camps personalitzats.",
+    "copy": "Copia {field}",
+    "openLink": "Obre l'enllaç",
+    "sendEmail": "Envia un correu",
+    "call": "Truca",
+    "revealHint": "Mostra l'element per veure'n els camps personalitzats.",
+    "kinds": {
+      "text": "Text",
+      "multiline": "Text de diverses línies",
+      "hidden": "Amagat",
+      "url": "Enllaç",
+      "email": "Correu electrònic",
+      "phone": "Telèfon",
+      "date": "Data"
+    }
+  },
+  "templates": {
+    "startFrom": "Plantilla",
+    "blank": "Sense plantilla",
+    "builtIn": "Integrades",
+    "workspace": "El teu espai de treball",
+    "switchHint": "Canviar conserva els camps que has omplert."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Servidor",
+      "fields": {
+        "hostname": "Nom d'amfitrió",
+        "port": "Port",
+        "admin_url": "URL d'administració"
+      }
+    },
+    "database": {
+      "name": "Base de dades",
+      "fields": {
+        "host": "Amfitrió",
+        "port": "Port",
+        "database": "Base de dades",
+        "connection_string": "Cadena de connexió"
+      }
+    },
+    "api_key": {
+      "name": "Clau d'API",
+      "fields": {
+        "key_id": "ID de la clau",
+        "secret": "Secret",
+        "endpoint": "Punt final",
+        "expires": "Caduca"
+      }
+    },
+    "ssh_key": {
+      "name": "Clau SSH",
+      "fields": {
+        "public_key": "Clau pública",
+        "private_key": "Clau privada",
+        "passphrase": "Frase de pas",
+        "fingerprint": "Empremta digital"
+      }
+    },
+    "wifi": {
+      "name": "Xarxa Wi-Fi",
+      "fields": {
+        "network_name": "Nom de la xarxa",
+        "password": "Contrasenya",
+        "security": "Seguretat"
+      }
+    },
+    "software_licence": {
+      "name": "Llicència de programari",
+      "fields": {
+        "licence_key": "Clau de llicència",
+        "licensed_to": "Llicenciat a",
+        "email": "Correu electrònic",
+        "purchased": "Comprat",
+        "expires": "Caduca"
+      }
+    },
+    "bank_account": {
+      "name": "Compte bancari",
+      "fields": {
+        "account_holder": "Titular del compte",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Banc"
+      }
+    },
+    "identity_document": {
+      "name": "Document d'identitat",
+      "fields": {
+        "document_number": "Número de document",
+        "full_name": "Nom complet",
+        "date_of_birth": "Data de naixement",
+        "issued": "Emesa",
+        "expires": "Caduca",
+        "country": "País"
+      }
+    },
+    "card_pin": {
+      "name": "Targeta amb PIN",
+      "fields": {
+        "pin": "PIN",
+        "billing_address": "Adreça de facturació"
+      }
+    }
+  },
+  "generator": {
+    "title": "Generador",
+    "length": "Longitud: {count}",
+    "uppercase": "Majúscules",
+    "digits": "Dígits",
+    "symbols": "Símbols",
+    "regenerate": "Genera'n una altra",
+    "copy": "Copia la contrasenya",
+    "use": "Usa aquesta contrasenya",
+    "hint": "Els caràcters que es poden confondre (l, 1, I, O, 0) s'exclouen, perquè es pugui llegir en veu alta o teclejar des d'una pantalla."
+  },
+  "strength": {
+    "weak": "Feble",
+    "fair": "Acceptable",
+    "strong": "Forta"
+  },
+  "health": {
+    "title": "Salut de les contrasenyes",
+    "weak": "Feble",
+    "reused": "Reutilitzada",
+    "old": "Antiga",
+    "fixHint": "Les més febles primer. Obre un inici de sessió per canviar-ne la contrasenya.",
+    "reusedOn": {
+      "one": "Reutilitzada en {count} inici de sessió",
+      "other": "Reutilitzada en {count} inicis de sessió",
+      "many": "Reutilitzada en {count} inicis de sessió"
+    },
+    "attentionTitle": "Requereix atenció",
+    "allHealthy": "Totes les contrasenyes semblen saludables.",
+    "emptyDescription": "Afegeix inicis de sessió amb una contrasenya i es comprovaran aquí."
+  },
+  "settings": {
+    "title": "Configuració",
+    "offline": "Còpia sense connexió",
+    "offlineFooter": "Una còpia xifrada de les caixes fortes que pots obrir, perquè WeldPass funcioni sense connexió. Els canvis necessiten connexió.",
+    "offlineReady": "En aquest telèfon · sincronitzat {time}",
+    "offlineSyncing": "En aquest telèfon · s'està sincronitzant…",
+    "offlineLocked": "S'obre quan desbloquejes WeldPass",
+    "offlineUnavailable": "Cal tenir configurat Face ID, Touch ID o una empremta digital en aquest telèfon.",
+    "offlineDisabled": "El teu espai de treball ha desactivat les còpies sense connexió.",
+    "offlineRevoked": "S'ha eliminat la còpia d'aquest telèfon. Torna-la a activar per conservar-hi una còpia.",
+    "offlineOff": "Aquest servidor no conserva còpies sense connexió.",
+    "offlineNoConnection": "No tens connexió · la còpia de les {time}",
+    "syncNow": "Sincronitza ara",
+    "turnOnAgain": "Torna a activar",
+    "devices": "Telèfons amb còpia",
+    "thisPhone": "Aquest telèfon",
+    "removeDevice": "Elimina",
+    "removeDeviceTitle": "Vols eliminar «{name}»?",
+    "removeDeviceMessage": "La seva còpia sense connexió s'esborrarà la propera vegada que es connecti.",
+    "removed": "Eliminat",
+    "lastSync": "Sincronitzat {time}",
+    "neverSynced": "Mai sincronitzat",
+    "autofill": "Emplenament automàtic",
+    "autofillOn": "WeldPass emplena contrasenyes en aplicacions i llocs web.",
+    "autofillOff": "Activa WeldPass a la configuració d'emplenament automàtic del telèfon per emplenar contrasenyes en aplicacions i llocs web.",
+    "autofillNeedsCopy": "L'emplenament automàtic llegeix la còpia sense connexió, així que en cal una en aquest telèfon.",
+    "autofillTurnOn": "Activa",
+    "security": "Seguretat",
+    "lock": "Bloqueja amb {method}",
+    "lockAlwaysOn": "Sempre activat. WeldPass torna a demanar el desbloqueig després d'un minut en segon pla, i abans de mostrar o copiar una contrasenya.",
+    "health": "Salut de les contrasenyes",
+    "workspace": "Espai de treball",
+    "switchWorkspace": "Canvia d'espai de treball",
+    "server": "Servidor",
+    "appearance": "Aparença",
+    "system": "Sistema",
+    "light": "Clar",
+    "dark": "Fosc",
+    "language": "Idioma",
+    "account": "Compte",
+    "signOut": "Tanca la sessió",
+    "signOutTitle": "Vols tancar la sessió de WeldPass?",
+    "signOutMessage": "Hauràs de tornar a iniciar la sessió per veure les teves caixes fortes en aquest telèfon.",
+    "version": "Versió {version}"
+  },
+  "errors": {
+    "generic": "Alguna cosa ha fallat. Torna-ho a provar.",
+    "offline": "Sense connexió. Connecta't a internet i torna-ho a provar.",
+    "forbidden": "No tens permís per fer-ho. Demana-ho al gestor de la caixa forta.",
+    "viewerOnly": "Pots veure aquesta caixa forta, però no modificar-la.",
+    "notFound": "Aquest element o caixa forta ja no existeix.",
+    "crypto": "WeldPass no pot obrir caixes fortes en aquest servidor ara mateix. Demana a l'administrador que comprovi la clau de WeldPass.",
+    "loadFailed": "No s'han pogut carregar les teves caixes fortes."
+  },
+  "autofill": {
+    "fillWith": "Emplena amb WeldPass",
+    "unlockReason": "Desbloqueja WeldPass per emplenar",
+    "choose": "Tria un inici de sessió",
+    "empty": "Cap inici de sessió a WeldPass.",
+    "noCopy": "Obre WeldPass i desbloqueja'l una vegada; després podrà emplenar aquí."
+  }
+}

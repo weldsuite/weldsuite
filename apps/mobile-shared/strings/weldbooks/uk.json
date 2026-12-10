@@ -574,7 +574,7 @@
     "accrueUseTaxHint": "Продавець не стягнув податок з продажу за цю покупку. Податок на використання нараховано для вашого штату.",
     "category": "Категорія",
     "details": "Деталі",
-    "vendorPlaceholder": "e.g. Shell, Amazon",
+    "vendorPlaceholder": "Наприклад, постачальник: Shell, Amazon",
     "date": "Дата",
     "datePlaceholder": "РРРР-ММ-ДД",
     "dateError": "Введіть коректну дату, наприклад {example}",

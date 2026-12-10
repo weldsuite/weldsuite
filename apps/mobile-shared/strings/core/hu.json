@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "Mégse",
+    "tryAgain": "Újra",
+    "continue": "Tovább",
+    "signOut": "Kijelentkezés",
+    "loading": "Betöltés…",
+    "save": "Mentés",
+    "delete": "Törlés",
+    "edit": "Szerkesztés",
+    "done": "Kész",
+    "close": "Bezárás",
+    "add": "Hozzáadás",
+    "search": "Keresés",
+    "today": "Ma",
+    "yesterday": "Tegnap",
+    "tomorrow": "Holnap",
+    "none": "Nincs"
+  },
+  "signIn": {
+    "button": "Bejelentkezés",
+    "createAccount": "Fiók létrehozása",
+    "server": "Kiszolgáló: {server}",
+    "failed": "A bejelentkezés nem sikerült. Próbálja újra.",
+    "unreachable": "A bejelentkezési kiszolgáló nem érhető el. Ellenőrizze a kapcsolatot, és próbálja újra."
+  },
+  "server": {
+    "unreachable": "A(z) {server} nem érhető el. Ellenőrizze a kapcsolatot, és próbálja újra.",
+    "notWeldsuite": "A(z) {server} nem WeldSuite-kiszolgáló.",
+    "noMobileSignIn": "A(z) {server} még nem engedélyezi a mobilalkalmazásokat. Kérdezze meg az adminisztrátorát.",
+    "appUnavailable": "A(z) {app} nem érhető el ezen: {server}."
+  },
+  "workspace": {
+    "choose": "Válasszon munkaterületet",
+    "loading": "A munkaterületei betöltése…",
+    "noneTitle": "Még nincs munkaterület",
+    "noneDescription": "A fiókja nem tartozik egyetlen WeldSuite-munkaterülethez sem. Hozzon létre egyet a weben, vagy kérjen meghívást, majd ellenőrizze újra.",
+    "checkAgain": "Újraellenőrzés"
+  },
+  "lock": {
+    "title": "A(z) {app} zárolva van",
+    "unlock": "Feloldás",
+    "noScreenLockTitle": "Képernyőzár beállítása",
+    "noScreenLockDescription": "A(z) {app} a telefon képernyőzárja mögött tartja az adatait. Állítson be jelkódot, PIN-kódot vagy mintát a Beállításokban, majd térjen vissza.",
+    "openSettings": "Beállítások megnyitása"
+  },
+  "update": {
+    "title": "{app} frissítése",
+    "description": "A(z) {app} ezen verziója már nem működik a kiszolgálójával. A folytatáshoz frissítse.",
+    "button": "Áruház megnyitása"
+  },
+  "errors": {
+    "generic": "Hiba történt. Próbálja újra.",
+    "offline": "Nincs kapcsolat. Csatlakozzon az internethez, és próbálja újra.",
+    "forbidden": "Ehhez nincs hozzáférése. Kérdezze meg a munkaterület adminisztrátorát.",
+    "notFound": "Ez már nem létezik.",
+    "loadFailed": "Ezt nem sikerült betölteni."
+  },
+  "settings": {
+    "title": "Beállítások",
+    "account": "Számla",
+    "workspace": "Munkaterület",
+    "switchWorkspace": "Munkaterület váltása",
+    "server": "Kiszolgáló",
+    "security": "Biztonság",
+    "lock": "Zárolás: {method}",
+    "lockDescription": "A(z) {app} megnyitáskor, illetve egy percnyi háttérben töltött idő után ismét kéri a következőt: {method}.",
+    "passcode": "Jelkód",
+    "appearance": "Megjelenés",
+    "system": "Rendszer",
+    "light": "Világos",
+    "dark": "Sötét",
+    "language": "Nyelv",
+    "notifications": "Értesítések",
+    "notificationsOn": "Be",
+    "notificationsOff": "Az értesítések ki vannak kapcsolva ehhez: {app}. Kapcsolja be őket a telefon beállításaiban.",
+    "openSettings": "Beállítások megnyitása",
+    "signOut": "Kijelentkezés",
+    "signOutTitle": "Kijelentkezik a(z) {app} alkalmazásból?",
+    "signOutMessage": "A(z) {app} ezen a telefonon való használatához újra be kell jelentkeznie.",
+    "version": "{version}. verzió",
+    "deleteAccount": "Fiók törlése",
+    "deleteAccountTitle": "Törli a fiókját?",
+    "deleteAccountMessage": "A fiókja, a profilja és az összes munkaterülethez való hozzáférése véglegesen törlődik. Ezt a fiókoldalon fejezheti be.",
+    "deleteAccountContinue": "Ugrás a fiókomhoz",
+    "deleteAccountUnavailable": "A kiszolgáló ezt nem kínálja az alkalmazásban. Kérje meg az adminisztrátorát, hogy törölje a fiókját."
+  }
+}

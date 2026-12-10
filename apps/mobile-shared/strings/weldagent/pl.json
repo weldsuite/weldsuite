@@ -1,0 +1,198 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "Agenci AI dla Twojej przestrzeni roboczej"
+  },
+  "tabs": {
+    "home": "Start",
+    "agents": "Agenci",
+    "newChat": "Nowy czat",
+    "activity": "Aktywność",
+    "more": "Więcej"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Myślę…",
+    "send": "Wyślij",
+    "pause": "Wstrzymaj",
+    "activate": "Aktywuj",
+    "runNow": "Uruchom teraz",
+    "running": "Uruchamianie…",
+    "back": "Wstecz"
+  },
+  "status": {
+    "draft": "Szkic",
+    "setup": "Konfigurowanie…",
+    "active": "Aktywne",
+    "paused": "Wstrzymany",
+    "queued": "W kolejce",
+    "running": "Działa",
+    "completed": "Zakończona",
+    "failed": "Nie powiodło się",
+    "cancelled": "Anulowana",
+    "deferred": "Odroczone",
+    "success": "Sukces"
+  },
+  "relativeTime": {
+    "never": "Nigdy",
+    "justNow": "Przed chwilą",
+    "minutesAgo": "{count} min temu",
+    "hoursAgo": "{count} godz. temu",
+    "daysAgo": "{count} dni temu"
+  },
+  "home": {
+    "title": "Start",
+    "credits": "Ma",
+    "creditsSub": {
+      "one": "Pozostało: {count}",
+      "few": "Pozostało: {count}",
+      "many": "Pozostało: {count}",
+      "other": "Pozostało: {count}"
+    },
+    "creditsLow": "Kończy się",
+    "creditsEmpty": "Puste",
+    "newChat": "Nowy czat",
+    "newChatSub": "Porozmawiaj z jednym z agentów swojej przestrzeni roboczej",
+    "newAgent": "Nowy agent",
+    "recentChats": "Ostatnie czaty",
+    "recentRuns": "Ostatnie uruchomienia",
+    "emptyChats": "Brak rozmów",
+    "emptyChatsSub": "Rozpocznij czat z jednym z agentów swojej przestrzeni roboczej.",
+    "emptyRuns": "Brak uruchomień agentów",
+    "emptyRunsSub": "Aktywuj agenta i uruchom go albo poczekaj na zdarzenie, które go wyzwoli."
+  },
+  "agents": {
+    "title": "Agenci",
+    "searchPlaceholder": "Szukaj agentów",
+    "createButton": "Nowy agent",
+    "emptyTitle": "Brak agentów",
+    "emptySub": "Utwórz agenta przestrzeni roboczej z instrukcjami i uprawnieniami.",
+    "noResultsTitle": "Brak pasujących agentów",
+    "untitled": "Agent bez nazwy",
+    "readyPreview": "Gotowy do rozmowy",
+    "lastRun": "Ostatnie uruchomienie: {time}",
+    "runs": {
+      "one": "{count} uruchomienie",
+      "few": "{count} uruchomienia",
+      "many": "{count} uruchomień",
+      "other": "{count} uruchomienia"
+    }
+  },
+  "agentDetail": {
+    "title": "Agent",
+    "name": "Nazwa",
+    "namePlaceholder": "Pomocnik leadów",
+    "description": "Opis",
+    "descriptionPlaceholder": "Co robi ten agent",
+    "instructions": "Instrukcje",
+    "instructionsPlaceholder": "Gdy zostanie utworzony nowy kontakt, wyświetl ostatnie osoby…",
+    "permissions": "Uprawnienia",
+    "permissionsHint": "Narzędzia odblokowują się po przyznaniu odpowiedniego uprawnienia.",
+    "tools": "Odblokowane narzędzia",
+    "noTools": "Brak odblokowanych narzędzi. Przyznaj uprawnienia powyżej.",
+    "runs": "Ostatnie uruchomienia",
+    "noRuns": "Brak uruchomień",
+    "save": "Zapisz",
+    "saved": "Zapisano",
+    "readOnly": "Tylko właściciel agenta lub administrator przestrzeni roboczej może go zmienić.",
+    "delete": "Usuń agenta",
+    "deleteConfirm": "Usunąć tego agenta? Dotychczasowa historia uruchomień zostanie zachowana.",
+    "runNow": "Uruchom teraz",
+    "runPromptPlaceholder": "Opcjonalna wiadomość dla tego uruchomienia",
+    "runFailed": "Uruchomienie nie powiodło się",
+    "runSucceeded": "Uruchomienie zakończone",
+    "eventSubscriptions": "Subskrypcje zdarzeń",
+    "chat": "Porozmawiaj z tym agentem"
+  },
+  "agentNew": {
+    "title": "Nowy agent",
+    "create": "Utwórz"
+  },
+  "chat": {
+    "title": "Czat",
+    "newTitle": "Nowy czat",
+    "pickAgent": "Kto ma odpowiedzieć?",
+    "yourAgents": "Twoi agenci",
+    "needsCredits": "Czaty wymagają kredytów, a Twojej przestrzeni roboczej ich zabrakło. Doładuj, aby rozpocząć czat.",
+    "composerNoCredits": "Brak kredytów",
+    "composerPlaceholder": "Zapytaj o cokolwiek…",
+    "empty": "Wyślij wiadomość, aby zacząć",
+    "creditsEmpty": "W Twojej przestrzeni roboczej skończyły się kredyty AI. Doładuj w przeglądarce, aby dalej czatować.",
+    "aiUnavailable": "AI jest teraz niedostępne na tym serwerze.",
+    "topUp": "Zobacz kredyty"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Wykres",
+      "stats": "Wartości",
+      "table": "Tabela",
+      "records": "Rekordy"
+    },
+    "expand": "Rozwiń",
+    "share": "Udostępnij dane",
+    "other": "Inne",
+    "showAllRows": {
+      "one": "Pokaż {count} wiersz",
+      "few": "Pokaż wszystkie {count} wiersze",
+      "many": "Pokaż wszystkie {count} wierszy",
+      "other": "Pokaż wszystkie {count} wiersza"
+    },
+    "askPrompt": "Opowiedz mi więcej o „{label}” w „{title}”.",
+    "askPromptValue": "Opowiedz mi więcej o „{label}” ({value}) w „{title}”.",
+    "csv": {
+      "label": "Etykieta",
+      "value": "Wartość",
+      "change": "Zmiana (%)",
+      "type": "Typ",
+      "status": "Status",
+      "details": "Szczegóły",
+      "id": "Id"
+    }
+  },
+  "activity": {
+    "title": "Aktywność",
+    "emptyTitle": "Jeszcze nic",
+    "emptySub": "Uruchomienia i odpowiedzi agentów pojawią się tutaj.",
+    "triggerManual": "Ręczny",
+    "triggerEvent": "Zdarzenie",
+    "triggerChat": "Czat",
+    "triggerRoutine": "Rutyna"
+  },
+  "more": {
+    "title": "Więcej",
+    "workspace": "Przestrzeń robocza",
+    "credits": "Ma",
+    "creditsSub": "Saldo i wykorzystanie",
+    "settings": "Ustawienia",
+    "settingsSub": "Wygląd, powiadomienia, wylogowanie"
+  },
+  "credits": {
+    "title": "Ma",
+    "balance": "Saldo",
+    "remaining": {
+      "one": "Pozostało: {count}",
+      "few": "Pozostało: {count}",
+      "many": "Pozostało: {count}",
+      "other": "Pozostało: {count}"
+    },
+    "allocation": "Miesięczny przydział",
+    "used": "Wykorzystano {percent}% w tym okresie",
+    "exhausted": "W tej przestrzeni roboczej skończyły się kredyty AI.",
+    "low": "Kredyty się kończą.",
+    "topUpWeb": "Doładuj w przeglądarce",
+    "topUpHint": "Kup kredyty w przeglądarce — zakup w aplikacji nie jest jeszcze dostępny.",
+    "resets": "Zerowanie za",
+    "daysRemaining": {
+      "one": "{count} dzień",
+      "few": "{count} dni",
+      "many": "{count} dni",
+      "other": "{count} dnia"
+    }
+  },
+  "settings": {
+    "title": "Ustawienia"
+  },
+  "notifications": {
+    "channel": "Uruchomienia i odpowiedzi agentów"
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "Zrušiť",
+    "tryAgain": "Skúsiť znova",
+    "continue": "Pokračovať",
+    "signOut": "Odhlásiť sa",
+    "loading": "Načítava sa…",
+    "save": "Uložiť",
+    "delete": "Odstrániť",
+    "edit": "Upraviť",
+    "done": "Hotovo",
+    "close": "Zavrieť",
+    "add": "Pridať",
+    "search": "Hľadať",
+    "today": "Dnes",
+    "yesterday": "Včera",
+    "tomorrow": "Zajtra",
+    "none": "Žiadna"
+  },
+  "signIn": {
+    "button": "Prihlásiť sa",
+    "createAccount": "Vytvoriť účet",
+    "server": "Server: {server}",
+    "failed": "Prihlásenie sa nepodarilo. Skúste to znova.",
+    "unreachable": "Prihlasovací server nie je dostupný. Skontrolujte pripojenie a skúste to znova."
+  },
+  "server": {
+    "unreachable": "Server {server} nie je dostupný. Skontrolujte pripojenie a skúste to znova.",
+    "notWeldsuite": "Server {server} nie je server WeldSuite.",
+    "noMobileSignIn": "Server {server} zatiaľ nepovoľuje mobilné aplikácie. Obráťte sa na jeho správcu.",
+    "appUnavailable": "Aplikácia {app} nie je na serveri {server} dostupná."
+  },
+  "workspace": {
+    "choose": "Vyberte pracovný priestor",
+    "loading": "Načítavajú sa vaše pracovné priestory…",
+    "noneTitle": "Zatiaľ žiadny pracovný priestor",
+    "noneDescription": "Váš účet nie je v žiadnom pracovnom priestore WeldSuite. Vytvorte si ho na webe alebo požiadajte o pozvánku a potom to skontrolujte znova.",
+    "checkAgain": "Skontrolovať znova"
+  },
+  "lock": {
+    "title": "Aplikácia {app} je uzamknutá",
+    "unlock": "Odomknúť",
+    "noScreenLockTitle": "Nastaviť zámok obrazovky",
+    "noScreenLockDescription": "Aplikácia {app} chráni vaše údaje zámkom obrazovky telefónu. V Nastaveniach nastavte prístupový kód, PIN alebo vzor a vráťte sa späť.",
+    "openSettings": "Otvoriť Nastavenia"
+  },
+  "update": {
+    "title": "Aktualizovať {app}",
+    "description": "Táto verzia aplikácie {app} už nefunguje s vaším serverom. Aktualizujte ju, aby ste mohli pokračovať.",
+    "button": "Otvoriť obchod"
+  },
+  "errors": {
+    "generic": "Niečo sa pokazilo. Skúste to znova.",
+    "offline": "Ste offline. Pripojte sa k internetu a skúste to znova.",
+    "forbidden": "K tomuto nemáte prístup. Obráťte sa na správcu pracovného priestoru.",
+    "notFound": "Toto už neexistuje.",
+    "loadFailed": "Toto sa nepodarilo načítať."
+  },
+  "settings": {
+    "title": "Nastavenia",
+    "account": "Účet",
+    "workspace": "Pracovný priestor",
+    "switchWorkspace": "Prepnúť pracovný priestor",
+    "server": "Server",
+    "security": "Bezpečnosť",
+    "lock": "Zamknúť pomocou: {method}",
+    "lockDescription": "Aplikácia {app} pri otvorení vyžaduje {method} a znova po minúte na pozadí.",
+    "passcode": "Prístupový kód",
+    "appearance": "Vzhľad",
+    "system": "Systémový",
+    "light": "Svetlá",
+    "dark": "Tmavá",
+    "language": "Jazyk",
+    "notifications": "Upozornenia",
+    "notificationsOn": "Zapnuté",
+    "notificationsOff": "Upozornenia sú pre aplikáciu {app} vypnuté. Zapnite ich v nastaveniach telefónu.",
+    "openSettings": "Otvoriť nastavenia",
+    "signOut": "Odhlásiť sa",
+    "signOutTitle": "Odhlásiť sa z aplikácie {app}?",
+    "signOutMessage": "Ak chcete používať aplikáciu {app} na tomto telefóne, budete sa musieť znova prihlásiť.",
+    "version": "Verzia {version}",
+    "deleteAccount": "Odstrániť účet",
+    "deleteAccountTitle": "Odstrániť váš účet?",
+    "deleteAccountMessage": "Váš účet, profil a prístup do každého pracovného priestoru sa natrvalo odstránia. Dokončíte to na stránke svojho účtu.",
+    "deleteAccountContinue": "Prejsť na môj účet",
+    "deleteAccountUnavailable": "Váš server to v aplikácii neponúka. Požiadajte jeho správcu o odstránenie vášho účtu."
+  }
+}

@@ -170,26 +170,26 @@
     "monthly": "Hver måned",
     "yearly": "Hvert år",
     "everyDays": {
-      "one": "Every day",
-      "other": "Every {count} days"
+      "one": "Hver {count}. dag",
+      "other": "Hver {count}. dag"
     },
     "everyWeeks": {
-      "one": "Every week",
-      "other": "Every {count} weeks"
+      "one": "Hver {count}. uge",
+      "other": "Hver {count}. uge"
     },
     "everyMonths": {
-      "one": "Every month",
-      "other": "Every {count} months"
+      "one": "Hver {count}. måned",
+      "other": "Hver {count}. måned"
     },
     "everyYears": {
-      "one": "Every year",
-      "other": "Every {count} years"
+      "one": "Hvert {count}. år",
+      "other": "Hvert {count}. år"
     },
     "onDays": "{rule} på {days}",
     "until": "{rule}, indtil {date}",
     "times": {
-      "one": "once",
-      "other": "{count} times"
+      "one": "{count} gang",
+      "other": "{count} gange"
     },
     "withLimit": "{rule}, {limit}",
     "custom": "Gentages efter en tilpasset plan",
