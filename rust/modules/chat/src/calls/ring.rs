@@ -31,7 +31,7 @@ use weldsuite_ports::{
     BoxFuture, DynCache, DynJobs, DynRealtimePublisher, Job, JobContext, JobError, JobRequest,
     StepRetry, step,
 };
-use weldsuite_schema::tenant::{chat_calls, chat_channel_members as members, workspace_members};
+use weldsuite_schema::tenant::{chat_calls, chat_channel_members as members};
 
 use crate::groups::channels::timestamp_of;
 use crate::pins::TenantDatabases;
@@ -388,35 +388,8 @@ pub(crate) async fn decline_ringing_call(
     )
     .await;
 
-    if decliner_id != initiator_id {
-        let name: Result<Option<Option<String>>, DbErr> = workspace_members::Entity::find()
-            .select_only()
-            .column(workspace_members::Column::Name)
-            .filter(workspace_members::Column::UserId.eq(initiator_id))
-            .into_tuple()
-            .one(&orm(db))
-            .await;
-        match name {
-            Ok(name) => {
-                let caller_name = name.flatten().unwrap_or_else(|| initiator_name.to_owned());
-                let params = notify::missed_call(
-                    org_id,
-                    decliner_id,
-                    initiator_id,
-                    &caller_name,
-                    channel_id,
-                    call_id,
-                    call_type,
-                );
-                if let Err(error) = create_and_deliver(db, &ports.notifier, &params).await {
-                    tracing::error!(%error, "[Chat:Calls] Missed-call notification failed");
-                }
-            }
-            Err(error) => {
-                tracing::error!(%error, "[Chat:Calls] Missed-call notification failed");
-            }
-        }
-    }
+    // No missed-call notification: the decliner turned the call down
+    // themselves, and the caller saw it end.
     Ok(true)
 }
 
