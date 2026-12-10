@@ -228,6 +228,7 @@ export const ISSUE_CODES = [
   'net_pay_zero',
   // hr-api, payment files
   'bank_changed_after_approval',
+  'surname_prefix_in_last_name',
   // Dutch engine
   'awf_revision_required',
   'dga_usual_salary',

@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { en } from '@weldsuite/i18n/locales/en';
 import { nl } from '@weldsuite/i18n/locales/nl';
 import { ISSUE_CODES, PAY_COMPONENTS } from '@weldsuite/payroll-domain/components';
+import { NL_YTD_KEYS, US_YTD_KEYS } from './ytd';
 
 function leaves(value: unknown, prefix = ''): Map<string, string> {
   const out = new Map<string, string>();
@@ -84,5 +85,14 @@ describe('weldhr.payroll dictionaries', () => {
       'invalid_postal_code',
     ];
     expect(codes.filter((code) => !english.has(`issues.${code}`))).toEqual([]);
+  });
+
+  it('names the fix when the anonymous rate applies because the ID check is missing', () => {
+    expect(english.get('issues.anonymous_rate_id_not_verified')).toContain('Payment details');
+  });
+
+  it('labels every year-to-date total the payslip shows', () => {
+    const keys = [...NL_YTD_KEYS, ...US_YTD_KEYS, 'us.state.wages', 'us.state.tax'];
+    expect(keys.filter((key) => !english.has(`payslip.ytdLabels.${key}`))).toEqual([]);
   });
 });

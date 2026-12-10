@@ -59,6 +59,17 @@ pub(crate) fn push_issue(issues: &mut Vec<Value>, issue: Value) {
     }
 }
 
+/// Stored issues (a payslip's, a run's) to show: each once, errors first.
+/// Payslips calculated before the module stopped repeating the engine's
+/// `first_payslip` hold it twice.
+pub(crate) fn stored_issues(value: &Value) -> Vec<Value> {
+    let mut issues = vec![];
+    for issue in value.as_array().into_iter().flatten() {
+        push_issue(&mut issues, issue.clone());
+    }
+    sort_issues(issues)
+}
+
 /// An issue with optional params, as the services build them.
 pub(crate) fn issue(severity: &str, code: &str, params: Option<Value>) -> Value {
     let mut out = Map::new();
@@ -675,4 +686,23 @@ pub(crate) fn string_array(value: &Value) -> Vec<String> {
                 .collect()
         })
         .unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::stored_issues;
+
+    #[test]
+    fn shows_a_stored_issue_once() {
+        let first =
+            json!({ "severity": "warning", "code": "first_payslip", "employeeId": "emp_1" });
+        let error = json!({ "severity": "error", "code": "missing_tax_id", "employeeId": "emp_1" });
+        assert_eq!(
+            stored_issues(&json!([first, error, first])),
+            vec![error.clone(), first.clone()]
+        );
+        assert_eq!(stored_issues(&json!(null)), Vec::<serde_json::Value>::new());
+    }
 }

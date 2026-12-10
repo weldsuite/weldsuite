@@ -31,7 +31,7 @@ use weldsuite_schema::tenant::{
 };
 
 use super::common::{
-    BOOKS_NOT_ENABLED, decimal2, decimal4, is_iso_date, num, ranges_overlap, sort_issues,
+    BOOKS_NOT_ENABLED, decimal2, decimal4, is_iso_date, num, ranges_overlap, stored_issues,
 };
 use super::employees::{EmployeePayrollData, compensation_on, load_employee_payroll_data};
 use super::employer_context::load_employer_for_payroll;
@@ -399,7 +399,7 @@ pub(crate) async fn to_run_dtos(db: &PgPool, rows: &[Value]) -> Result<Vec<Value
                 "status": row["status"],
                 "employeeCount": row["employeeCount"],
                 "totals": row["totals"],
-                "issues": sort_issues(issues_of(&row["issues"])),
+                "issues": stored_issues(&row["issues"]),
                 "errorCount": errors,
                 "warningCount": warnings,
                 "notes": row["notes"],
@@ -516,7 +516,7 @@ pub(crate) async fn payslip_summaries(
                     "employeeTaxes": row["employeeTaxes"],
                     "netPay": row["netPay"],
                     "employerCost": row["employerCost"],
-                    "issues": sort_issues(issues_of(&row["issues"])),
+                    "issues": stored_issues(&row["issues"]),
                     "previousNetPay": previous.get(s(row, "employeeId")),
                     "runId": row["runId"],
                     "periodStart": row["periodStart"],

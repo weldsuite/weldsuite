@@ -27,6 +27,7 @@ use weldsuite_payroll_domain::nl::loonaangifte::{
     NlEmployeeIdentity, PeriodRange, Software, betalingskenmerk, build_loonaangifte,
     loonaangifte_due_date, loonaangifte_summary_document, sum_nl_filing_data,
 };
+use weldsuite_payroll_domain::nl::names::surname_without_prefix;
 use weldsuite_payroll_domain::payslip_pdf::render_document_pdf;
 use weldsuite_payroll_domain::types::NlFilingData;
 use weldsuite_payroll_domain::us::forms::{
@@ -540,6 +541,14 @@ fn opt(value: &Value) -> Option<String> {
     value.as_str().map(str::to_owned)
 }
 
+/// The loonaangifte's `SignNm` of an employee: the last name, without the
+/// surname prefix (`nl.surnamePrefix`, filed apart as `Voorv`) when the last
+/// name starts with it, so "van den Berg" with prefix "van den" is filed as
+/// "van den" + "Berg" and not "van den" + "van den Berg".
+fn filed_surname(person: &Value, nl: &Value) -> String {
+    surname_without_prefix(s(person, "lastName"), nl["surnamePrefix"].as_str()).to_owned()
+}
+
 fn ensure_id(list: &mut Vec<String>, id: &str) {
     if !list.iter().any(|x| x == id) {
         list.push(id.to_owned());
@@ -750,7 +759,7 @@ async fn build_nl(
                             .map_or_else(|| initials_of(s(person, "firstName")), str::to_owned),
                     ),
                     surname_prefix: opt(&nl["surnamePrefix"]),
-                    surname: s(person, "lastName").to_owned(),
+                    surname: filed_surname(person, nl),
                     date_of_birth: opt(&sens["dateOfBirth"]),
                     nationality: opt(&nl["nationality"]),
                     gender: nl["gender"].as_i64(),
@@ -1378,4 +1387,32 @@ pub(crate) async fn mark_filing_filed(
         .exec(&orm(db))
         .await?;
     require_filing_row(db, id).await
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::filed_surname;
+
+    #[test]
+    fn files_the_surname_without_the_prefix_it_repeats() {
+        let person = json!({ "lastName": "van den Berg" });
+        assert_eq!(
+            filed_surname(&person, &json!({ "surnamePrefix": "van den" })),
+            "Berg"
+        );
+    }
+
+    #[test]
+    fn files_the_last_name_as_it_is_without_a_repeated_prefix() {
+        let person = json!({ "lastName": "Berg" });
+        assert_eq!(
+            filed_surname(&person, &json!({ "surnamePrefix": "van den" })),
+            "Berg"
+        );
+        let whole = json!({ "lastName": "van den Berg" });
+        assert_eq!(filed_surname(&whole, &json!({})), "van den Berg");
+        assert_eq!(filed_surname(&whole, &json!(null)), "van den Berg");
+    }
 }

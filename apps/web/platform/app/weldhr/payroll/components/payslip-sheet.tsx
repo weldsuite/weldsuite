@@ -6,11 +6,11 @@ import { Button } from '@weldsuite/ui/components/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@weldsuite/ui/components/sheet';
 import { useTranslations } from '@weldsuite/i18n/client';
 import type { HrPayslip, HrPayslipLine } from '@weldsuite/app-api-client/domains/weldhr-payroll';
-import { PAYSLIP_LABELS } from '@weldsuite/payroll-domain/labels';
 import { useDownloadHrPayslipPdf, useHrPayslip } from '@/hooks/queries/use-weldhr-payroll-queries';
 import { errorMessage, formatDate } from '../../components/shared';
-import { formatCents, formatDecimal, formatQuantity, humanizeKey, periodRange } from '../lib/format';
+import { formatCents, formatDecimal, formatQuantity, periodRange } from '../lib/format';
 import { usePayrollLabels } from '../lib/use-payroll-labels';
+import { payslipYtdRows } from '../lib/ytd';
 import { IssueList, PayslipStatusBadge } from './payroll-ui';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
 
@@ -57,7 +57,7 @@ function PayslipBody({ payslip }: Readonly<{ payslip: HrPayslip }>) {
   const grouped = SECTION_ORDER.map((section) => ({ section, lines: payslip.lines.filter((line) => line.section === section) })).filter(
     (group) => group.lines.length > 0,
   );
-  const ytdEntries = Object.entries(payslip.ytd).filter(([, cents]) => cents !== 0);
+  const ytdRows = payslipYtdRows(payslip.ytd);
 
   return (
     <>
@@ -123,12 +123,12 @@ function PayslipBody({ payslip }: Readonly<{ payslip: HrPayslip }>) {
         </dl>
       </section>
 
-      {ytdEntries.length > 0 && (
+      {ytdRows.length > 0 && (
         <details className="rounded-md border">
           <summary className="cursor-pointer px-3 py-2 text-sm font-medium">{t('weldhr.payroll.payslip.ytd')}</summary>
           <dl className="space-y-1.5 border-t p-3 text-sm">
-            {ytdEntries.map(([key, cents]) => (
-              <TotalRow key={key} label={PAYSLIP_LABELS[key]?.[labels.lang] ?? humanizeKey(key)} value={formatCents(cents, currency)} />
+            {ytdRows.map((row) => (
+              <TotalRow key={row.key} label={labels.ytd(row)} value={formatCents(row.cents, currency)} />
             ))}
           </dl>
         </details>
