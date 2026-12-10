@@ -193,6 +193,18 @@ export interface BoardRender {
 export const BOARD_AI_ACTIONS = ['mindmap', 'diagram', 'stickies', 'cluster', 'summarize', 'ideas'] as const;
 export type BoardAiAction = (typeof BOARD_AI_ACTIONS)[number];
 
+/**
+ * The languages the AI writes in: WeldSuite's forty (`languages` in
+ * `@weldsuite/i18n/locales`, which a platform test keeps this equal to; the
+ * server takes those it has catalogs for, `weldsuite_i18n::Locale::all`).
+ */
+export const BOARD_AI_LOCALES = [
+  'en', 'sq', 'be', 'bs', 'bg', 'ca', 'hr', 'cs', 'da', 'nl', 'et', 'fi', 'fr', 'de',
+  'el', 'hu', 'is', 'ga', 'it', 'la', 'lv', 'lt', 'lb', 'mk', 'mt', 'cnr', 'no', 'pl',
+  'pt', 'ro', 'rm', 'ru', 'se', 'sr', 'sk', 'sl', 'es', 'sv', 'tr', 'uk',
+] as const;
+export type BoardAiLocale = (typeof BOARD_AI_LOCALES)[number];
+
 /** `POST /api/boards/:id/ai`. Generated content is applied as ops through the room, so everyone sees it arrive. */
 export const boardAiSchema = z.object({
   action: z.enum(BOARD_AI_ACTIONS),
@@ -202,7 +214,8 @@ export const boardAiSchema = z.object({
   elementIds: z.array(z.string().min(1).max(64)).max(500).optional(),
   /** Where new content goes, board units. */
   at: z.object({ x: z.number().finite(), y: z.number().finite() }).optional(),
-  locale: z.enum(['en', 'nl', 'es', 'fr']).optional(),
+  /** The language to write in, the person's UI language (default English). */
+  locale: z.enum(BOARD_AI_LOCALES).optional(),
 });
 export type BoardAiInput = z.infer<typeof boardAiSchema>;
 

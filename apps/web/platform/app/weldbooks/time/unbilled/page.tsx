@@ -82,14 +82,16 @@ function UnbilledHeader({ copy, projectId, customerId }: Readonly<{ copy: Unbill
 }
 
 export default function UnbilledTimePage() {
-  const { t, language } = useI18n();
+  const { t } = useI18n();
   const copy = t.weldbooksContactPage.unbilled;
   const { can } = usePermissions();
   const { customerId, projectId } = routeApi.useSearch();
   const { open: openPanel } = useObjectPanel();
   // The new draft opens as a panel over this page, deep-linked with `?stack=`.
   useObjectPanelUrlSync('/weldbooks/time/unbilled');
-  const { formatDate } = useWeldbooksFormat();
+  const { formatDate, entity } = useWeldbooksFormat();
+  // The server writes the lines in the entity's language, not the reader's.
+  const entityLocale = entity?.locale;
 
   // Reading it takes invoices and time, and making an invoice of it takes both too: without them nothing is asked.
   const allowed = can('invoices:create') && can('time:read');
@@ -113,8 +115,8 @@ export default function UnbilledTimePage() {
   const entries = useMemo(() => (selected ? entriesOf(selected) : []), [selected]);
   const chosen = useMemo(() => entries.filter((entry) => !unchecked.has(entry.id)), [entries, unchecked]);
   const lines = useMemo(
-    () => groupTimeLines(chosen, grouping, lineLocale(language)),
-    [chosen, grouping, language],
+    () => groupTimeLines(chosen, grouping, lineLocale(entityLocale)),
+    [chosen, grouping, entityLocale],
   );
   const totals = useMemo(() => previewTotals(lines), [lines]);
 

@@ -22,7 +22,7 @@ import {
   type Op,
   type SpecMindNode,
 } from '@weldsuite/board-engine';
-import type { BoardAiInput } from '@weldsuite/app-api-client/schemas/boards';
+import type { BoardAiInput, BoardAiLocale } from '@weldsuite/app-api-client/schemas/boards';
 
 export class BoardAiError extends Error {
   constructor(
@@ -54,7 +54,53 @@ export interface BoardAiAsk {
   user: string;
 }
 
-const LANGUAGE: Record<string, string> = { en: 'English', nl: 'Dutch', es: 'Spanish', fr: 'French' };
+/**
+ * The language each locale writes in, named for the model with the variant
+ * WeldSuite uses (`localeConfig` in `@weldsuite/i18n`): Brazilian Portuguese,
+ * Bokmål, Cyrillic Serbian, Northern Sámi, Rumantsch Grischun.
+ */
+const LANGUAGE: Record<BoardAiLocale, string> = {
+  en: 'English',
+  sq: 'Albanian',
+  be: 'Belarusian',
+  bs: 'Bosnian (Latin script)',
+  bg: 'Bulgarian',
+  ca: 'Catalan',
+  hr: 'Croatian',
+  cs: 'Czech',
+  da: 'Danish',
+  nl: 'Dutch',
+  et: 'Estonian',
+  fi: 'Finnish',
+  fr: 'French',
+  de: 'German',
+  el: 'Greek',
+  hu: 'Hungarian',
+  is: 'Icelandic',
+  ga: 'Irish',
+  it: 'Italian',
+  la: 'Latin',
+  lv: 'Latvian',
+  lt: 'Lithuanian',
+  lb: 'Luxembourgish',
+  mk: 'Macedonian',
+  mt: 'Maltese',
+  cnr: 'Montenegrin (Latin script)',
+  no: 'Norwegian Bokmål',
+  pl: 'Polish',
+  pt: 'Brazilian Portuguese',
+  ro: 'Romanian',
+  rm: 'Romansh (Rumantsch Grischun)',
+  ru: 'Russian',
+  se: 'Northern Sámi',
+  sr: 'Serbian (Cyrillic script)',
+  sk: 'Slovak',
+  sl: 'Slovene',
+  es: 'Spanish',
+  sv: 'Swedish',
+  tr: 'Turkish',
+  uk: 'Ukrainian',
+};
 
 /** Most characters of board text one call sends. */
 const MAX_CONTEXT = 60_000;
@@ -225,7 +271,7 @@ function picked(board: Board, ids: readonly string[] | undefined, types: Readonl
 const NOTE_TYPES = new Set(['sticky', 'shape', 'text', 'card']);
 
 function language(input: BoardAiInput): string {
-  const name = LANGUAGE[input.locale ?? 'en'] ?? 'English';
+  const name = LANGUAGE[input.locale ?? 'en'];
   return `Write every text in ${name}, whatever language the board or the request is in, unless the request asks for another language.`;
 }
 
