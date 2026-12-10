@@ -7,8 +7,12 @@
 //! 3. Otherwise create the organization with a slug of the workspace's name
 //!    (a slug refusal is retried with a random suffix, then without one);
 //!    the identity provider makes the caller its first admin.
-//! 4. The workspace row on the Free plan (or the existing one), the plan's
-//!    seat cap on the organization, and, unlike Global, the caller's
+//! 4. The workspace row (or the existing one): where plans are billed, with
+//!    no plan, a paid plan required and its deletion scheduled
+//!    [`UNSTARTED_TRIAL_DAYS`] days out, until a billing manager starts a
+//!    trial (ADR BILL-020, `weldsuite_core_billing::trial`); elsewhere on
+//!    the Free plan, with the plan's seat cap on the organization. And,
+//!    unlike Global, the caller's
 //!    `users` and `user_workspaces` rows inline: Clerk's webhooks write them
 //!    there, the identity sync here, a minute later, so the first request
 //!    after signup would otherwise find no membership.
@@ -39,8 +43,13 @@ use crate::slug::{
     pick_new_org_slug, resolve_unique_slug, slugify_workspace_name, with_random_suffix,
 };
 
-/// The plan every new workspace starts on (`DEFAULT_PLAN_SLUG`).
+/// The plan a new workspace starts on where plans aren't billed
+/// (`DEFAULT_PLAN_SLUG`).
 pub(crate) const DEFAULT_PLAN_SLUG: &str = "free";
+
+/// How long a new workspace that has to start a trial waits for one before
+/// it is deleted (ADR BILL-020), as a trial that ends unpaid does.
+pub(crate) const UNSTARTED_TRIAL_DAYS: i64 = 30;
 
 const ORG_FAILED: &str = "Failed to create organization. Please try again or contact support.";
 const SOMETHING_WRONG: &str =
@@ -195,6 +204,9 @@ pub struct WorkspaceService {
     /// How long a concurrent onboarding is given to register its
     /// organization (1.5 s, as the workers wait).
     concurrency_pause: Duration,
+    /// Plans are billed here (`BILLING_PROVIDER=mollie`): a new workspace
+    /// starts without a plan and has to start a trial (ADR BILL-020).
+    trial_required: bool,
 }
 
 impl std::fmt::Debug for WorkspaceService {
@@ -228,7 +240,16 @@ impl WorkspaceService {
             jobs,
             cache,
             concurrency_pause: Duration::from_millis(1500),
+            trial_required: false,
         }
+    }
+
+    /// Where plans are billed: new workspaces start without a plan and have
+    /// to start a trial of a paid one, instead of starting on Free.
+    #[must_use]
+    pub fn requiring_a_trial(mut self, required: bool) -> Self {
+        self.trial_required = required;
+        self
     }
 
     /// No pause before the dedupe (tests).
@@ -409,8 +430,11 @@ impl WorkspaceService {
         })
     }
 
-    /// `createWorkspaceRow`: on the Free plan, with the plan's seat cap
-    /// synced to the organization (in the background, failures logged).
+    /// `createWorkspaceRow`. Where plans are billed: no plan, a paid plan
+    /// required, and deleted in [`UNSTARTED_TRIAL_DAYS`] days unless a trial
+    /// starts (starting one clears it). Elsewhere: on the Free plan, with the
+    /// plan's seat cap synced to the organization (in the background,
+    /// failures logged).
     async fn create_workspace_row(
         &self,
         data: &OnboardInput,
@@ -418,14 +442,21 @@ impl WorkspaceService {
         org_slug: &str,
     ) -> Result<String, Failure> {
         let master = orm(&self.master);
-        let plan: Option<(String, Option<i32>)> = plans::Entity::find()
-            .select_only()
-            .columns([plans::Column::Id, plans::Column::MaxUsers])
-            .filter(plans::Column::Slug.eq(DEFAULT_PLAN_SLUG))
-            .filter(plans::Column::DeletedAt.is_null())
-            .into_tuple()
-            .one(&master)
-            .await?;
+        let plan: Option<(String, Option<i32>)> = if self.trial_required {
+            None
+        } else {
+            plans::Entity::find()
+                .select_only()
+                .columns([plans::Column::Id, plans::Column::MaxUsers])
+                .filter(plans::Column::Slug.eq(DEFAULT_PLAN_SLUG))
+                .filter(plans::Column::DeletedAt.is_null())
+                .into_tuple()
+                .one(&master)
+                .await?
+        };
+        let deletion = self
+            .trial_required
+            .then(|| utc_now() + time::Duration::days(UNSTARTED_TRIAL_DAYS));
         let workspace_id = weldsuite_kit::generate_id("ws");
         let base = if org_slug.is_empty() {
             slugify_workspace_name(&data.workspace_name)
@@ -440,12 +471,18 @@ impl WorkspaceService {
             slug: Set(slug),
             plan_id: Set(plan.as_ref().map(|(id, _)| id.clone())),
             is_active: Set(true),
-            paid_plan_required: Set(false),
+            paid_plan_required: Set(self.trial_required),
+            scheduled_deletion_at: Set(deletion),
             ..Default::default()
         })
         .exec_without_returning(&master)
         .await?;
-        tracing::info!(workspace_id, org, "onboard: created the workspace");
+        tracing::info!(
+            workspace_id,
+            org,
+            trial_required = self.trial_required,
+            "onboard: created the workspace"
+        );
         if let Some(max) = plan.and_then(|(_, max)| max).filter(|max| *max > 0) {
             let identity = Arc::clone(&self.identity);
             let org = org.to_owned();

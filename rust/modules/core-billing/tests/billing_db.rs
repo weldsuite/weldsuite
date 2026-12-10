@@ -9,7 +9,9 @@
 //! nobody took retried by the renewal job). And a workspace that moved from
 //! Global without a payment method: warned once before its renewal, asked
 //! for one when the renewal is refused, and paying through the pay link.
-//! And the monthly invoice of the storefront fees Mollie collected.
+//! And the monthly invoice of the storefront fees Mollie collected. And a
+//! new workspace's card trial (ADR BILL-020): started by a card, changed for
+//! free, charged when it ends, and ended without Free to fall back to.
 
 #![allow(
     clippy::disallowed_methods,
@@ -28,6 +30,7 @@ use weldsuite_core_billing::engine::{self, Actor, CheckoutAnswer, CheckoutInput}
 use weldsuite_core_billing::moved::open_account;
 use weldsuite_core_billing::period::Cycle;
 use weldsuite_core_billing::renewals::run_renewals;
+use weldsuite_core_billing::trial;
 use weldsuite_core_billing::{
     AddonSource, BillingError, BillingMail, BillingMailKind, BillingMailer, BillingSettings,
     BillingState, InboxCharge, InvoiceIssuer, InvoiceMail, IssueRequest, IssuedInvoice, Language,
@@ -1459,6 +1462,170 @@ async fn storefront_fees_are_invoiced_once_a_month() {
     assert_eq!(fee_row(&master, "cpf_billingdb1").await.1, 1210);
     assert!(fee_row(&master, "cpf_billingdb4").await.0.is_some());
     assert!(fee_row(&master, "cpf_billingdb5").await.0.is_some());
+
+    reset(&master, &tenant).await;
+}
+
+/// The `deleted on` of the test's workspace, as text.
+async fn scheduled_deletion(master: &PgPool) -> Option<String> {
+    sqlx::query_scalar(
+        "select to_char(scheduled_deletion_at, 'YYYY-MM-DD\"T\"HH24:MI:SS') from workspaces where id = $1",
+    )
+    .bind(WS)
+    .fetch_one(master)
+    .await
+    .expect("workspace")
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[allow(clippy::too_many_lines)] // one trial, card to deletion
+async fn a_new_workspace_trial_from_card_to_first_charge() {
+    let Some((master, tenant)) = databases().await else {
+        eprintln!("skipped: WELDSUITE_TEST_MASTER_URL / WELDSUITE_TEST_TENANT_URL unset");
+        return;
+    };
+    let _serial = serial().await;
+    reset(&master, &tenant).await;
+    seed_plans(&master).await;
+    seed_details(&tenant).await;
+    // As onboarding makes it where plans are billed (ADR BILL-020): no plan,
+    // a paid one required, deleted in 30 days unless a trial starts.
+    exec(
+        &master,
+        "insert into workspaces (id, clerk_org_id, name, slug, plan_id, is_active, paid_plan_required,
+             scheduled_deletion_at)
+         values ($1, $2, 'Billing DB', 'billing-db-test', null, true, true, '2027-01-09 09:00:00')",
+        &[WS, ORG],
+    )
+    .await;
+    let mollie = Arc::new(FakeMollie::default());
+    *mollie.recurring_status.lock().expect("lock") = "paid".to_owned();
+    let issuer = Arc::new(CountingIssuer::default());
+    let inboxes = Arc::new(FakeInboxes::default());
+    let mailer = Arc::new(RecordingMailer::default());
+    let state = state(&master, &tenant, &mollie, &issuer, &inboxes, &mailer);
+    let actor = Actor {
+        workspace_id: WS.to_owned(),
+        user_id: Some("user_billingdb".to_owned()),
+        tenant: Some(tenant.clone()),
+    };
+    let input = |seats: i64| CheckoutInput {
+        plan_id: PLAN.to_owned(),
+        seats,
+        cycle: Cycle::Monthly,
+        success_url: None,
+        cancel_url: None,
+    };
+
+    // 1. The trial checkout: a card payment of nothing that saves a mandate.
+    let url = trial::checkout(&state, &master, None, &actor, &input(2))
+        .await
+        .expect("trial checkout");
+    assert!(
+        url.starts_with("https://www.mollie.test/checkout/"),
+        "{url}"
+    );
+    let first = mollie.last_created();
+    assert_eq!(first["sequenceType"], "first");
+    assert_eq!(first["amount"]["value"], "0.00");
+    assert_eq!(first["method"], json!(["creditcard"]));
+    assert!(
+        workspace(&master).await["status"].is_null(),
+        "not before the card"
+    );
+
+    // 2. The card is confirmed: two seats of Business, trialing for 14 days,
+    // the first charge at its end, the plan's credits, no invoice.
+    let t0 = datetime!(2026-12-10 09:00:00 UTC);
+    assert_eq!(
+        pay(&state, &mollie, "tr_billingdb1", t0).await,
+        Settled::TrialStarted
+    );
+    assert!(matches!(
+        pay(&state, &mollie, "tr_billingdb1", t0).await,
+        Settled::Recorded(_)
+    ));
+    let ws = workspace(&master).await;
+    assert_eq!(ws["plan"], PLAN);
+    assert_eq!(ws["seats"], 2);
+    assert_eq!(ws["status"], "trialing");
+    assert_eq!(ws["start"], "2026-12-10T09:00:00");
+    assert_eq!(ws["end"], "2026-12-24T09:00:00");
+    assert_eq!(
+        scheduled_deletion(&master).await,
+        None,
+        "starting cleared it"
+    );
+    let acc = account(&master).await;
+    assert_eq!(acc["mandate_id"], "mdt_billingdb1");
+    assert_eq!(acc["unit_amount"], 2500);
+    assert_eq!(acc["anchor_day"], 24);
+    let balance: i32 =
+        sqlx::query_scalar("select current_balance from workspace_credits where workspace_id = $1")
+            .bind(WS)
+            .fetch_one(&master)
+            .await
+            .expect("credits");
+    assert_eq!(balance, 100, "the plan's credits for the trial");
+    assert!(issuer.issued.lock().expect("lock").is_empty());
+
+    // 3. One trial per workspace.
+    assert!(matches!(
+        trial::checkout(&state, &master, None, &actor, &input(2)).await,
+        Err(BillingError::Api(_))
+    ));
+
+    // 4. A seat more during the trial: at once, and nothing is charged.
+    let sent = mollie.created.lock().expect("lock").len();
+    let t1 = datetime!(2026-12-15 12:00:00 UTC);
+    let answer = engine::set_seats(&state, &master, None, &actor, 3, t1)
+        .await
+        .expect("seats");
+    assert_eq!(
+        answer,
+        CheckoutAnswer::Changed {
+            scheduled: false,
+            effective_at: None,
+            purchased_seats: 3
+        }
+    );
+    assert_eq!(mollie.created.lock().expect("lock").len(), sent);
+    assert_eq!(workspace(&master).await["seats"], 3);
+
+    // 5. The trial ends: the first charge, for what the trial has by then.
+    let t2 = datetime!(2026-12-24 09:30:00 UTC);
+    let report = run_renewals(&state, t2).await;
+    assert_eq!(report.charged, 1, "{report:?}");
+    let charge = mollie.last_created();
+    assert_eq!(charge["sequenceType"], "recurring");
+    assert_eq!(charge["amount"]["value"], "90.75", "3 × €25 + 21%");
+    let ws = workspace(&master).await;
+    assert_eq!(ws["status"], "active");
+    assert_eq!(ws["end"], "2027-01-24T09:00:00");
+    assert_eq!(issuer.issued.lock().expect("lock").len(), 1);
+
+    // 6. The next charge fails and stays open past the grace period: no Free
+    // to fall back to, so the plan ends with 30 days before deletion, and
+    // nobody is told the workspace is on Free.
+    *mollie.recurring_status.lock().expect("lock") = "failed".to_owned();
+    let t3 = datetime!(2027-01-24 09:30:00 UTC);
+    assert_eq!(run_renewals(&state, t3).await.past_due, 1);
+    let t4 = datetime!(2027-02-08 10:00:00 UTC);
+    let report = run_renewals(&state, t4).await;
+    assert_eq!(report.ended, 1, "{report:?}");
+    let ws = workspace(&master).await;
+    assert_eq!(ws["status"], "canceled");
+    assert_eq!(ws["plan"], PLAN, "not Free");
+    assert_eq!(
+        scheduled_deletion(&master).await.as_deref(),
+        Some("2027-03-10T10:00:00")
+    );
+    assert!(
+        mails_for(&mailer, WS)
+            .iter()
+            .all(|mail| mail.kind != BillingMailKind::PlanEnded),
+        "no \"now on Free\" email"
+    );
 
     reset(&master, &tenant).await;
 }

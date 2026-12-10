@@ -25,7 +25,12 @@
 //!   with a link to the billing page where it opens.
 //! - **Past due:** a charge that fails sets `past_due`, emails the billing
 //!   owners a pay link ([`paylink`]) and keeps the plan working for the grace
-//!   period (`BILLING_GRACE_DAYS`, 14), after which it ends on Free.
+//!   period (`BILLING_GRACE_DAYS`, 14), after which it ends on Free, or,
+//!   where a paid plan is required, gets 30 days before deletion.
+//! - **New workspaces start with a trial, not on Free** ([`trial`], ADR
+//!   BILL-020): a card is saved by a zero-amount payment, the chosen paid
+//!   plan runs as `trialing` for 14 days, and the renewal job makes the first
+//!   charge when it ends.
 //! - **No payment method yet** (`payment_method`): a paid plan without a
 //!   mandate (every workspace that moved from Global) is warned before its
 //!   renewal (`BILLING_RENEWAL_NOTICE_DAYS`, 14): one email to the billing
@@ -62,6 +67,7 @@ pub mod settle;
 mod store;
 mod storefront_fees;
 pub mod top_up;
+pub mod trial;
 mod usage;
 pub mod vat;
 mod wallet;

@@ -5,6 +5,9 @@ import { isFeatureAvailable } from '@/lib/edition';
 import { useWorkspaceUrl } from '@/hooks/use-workspace-url';
 import type {
   BillingCheckoutResult,
+  BillingCheckoutStatusResponse,
+  BillingTrialRequest,
+  BillingTrialResult,
   BillingPaymentMethodResponse,
   BillingSubscriptionResponse,
   BillingVatPreview,
@@ -60,10 +63,11 @@ function buildQueryString(params: Record<string, unknown>): string {
 // Billing Queries
 // =============================================================================
 
-export function useSubscription() {
+export function useSubscription(options?: { refetchInterval?: number | false }) {
   const { getClient } = useAppApiClient();
   return useQuery({
     queryKey: billingKeys.subscription(),
+    refetchInterval: options?.refetchInterval,
     // Edition flags (4.F3): no Stripe billing, so no subscription (and no
     // post-trial lock, which reads this on every page).
     enabled: isFeatureAvailable('billing'),
@@ -246,6 +250,43 @@ export function useChangePlan() {
     },
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: billingKeys.all });
+    },
+  });
+}
+
+/**
+ * Starts the free trial (`POST /billing/trial`, owners and admins): answers
+ * Mollie's hosted card checkout, which the caller redirects the browser to.
+ * 400 `BILLING_DETAILS_REQUIRED` (see `useBillingDetailsGate`) and 409
+ * `TRIAL_UNAVAILABLE` arrive as errors.
+ */
+export function useStartTrial() {
+  const { getClient } = useAppApiClient();
+  return useMutation({
+    mutationFn: async (body: BillingTrialRequest) => {
+      const client = await getClient();
+      const res = await client.post<{ data: BillingTrialResult }>('/billing/trial', body);
+      return res.data;
+    },
+  });
+}
+
+/** How the Mollie checkout a person returned to (`?checkout=<id>`) ended; polls while it is open. */
+export function useBillingCheckoutStatus(checkoutId: string | null) {
+  const { getClient } = useAppApiClient();
+  return useQuery({
+    queryKey: [...billingKeys.all, 'checkout', checkoutId] as const,
+    enabled: checkoutId !== null,
+    queryFn: async () => {
+      const client = await getClient();
+      const res = await client.get<{ data?: BillingCheckoutStatusResponse }>(
+        `/billing/checkout/${encodeURIComponent(checkoutId ?? '')}`,
+      );
+      return res.data ?? null;
+    },
+    refetchInterval: (query) => {
+      const status = query.state.data?.status;
+      return status === 'paid' || status === 'failed' || status === 'canceled' || status === 'expired' ? false : 2000;
     },
   });
 }

@@ -2259,6 +2259,7 @@
   "This webhook belongs to a workflow's webhook trigger. Remove the trigger in the workflow editor instead.": "Este webhook pertenece al disparador de webhook de un flujo de trabajo. Quita el disparador en el editor de flujos de trabajo.",
   "This workflow cannot be activated: it uses unsupported or incomplete triggers or actions": "Este flujo de trabajo no se puede activar: usa disparadores o acciones no admitidos o incompletos",
   "This workflow is not active, so the run would not start. Activate it first.": "Este flujo de trabajo no está activo, por lo que la ejecución no se iniciaría. Actívalo primero.",
+  "This workspace can't start a trial. Choose a plan to subscribe to instead.": "Este espacio de trabajo no puede iniciar una prueba. Elige un plan al que suscribirte.",
   "This workspace can't take deployments now": "Este espacio de trabajo no puede recibir despliegues ahora",
   "This workspace has been suspended and is scheduled for deletion.": "Este espacio de trabajo se ha suspendido y está programado para su eliminación.",
   "This workspace has no approved access to {0}.": "Este espacio de trabajo no tiene acceso aprobado a {0}.",

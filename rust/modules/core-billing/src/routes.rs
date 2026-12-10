@@ -13,8 +13,11 @@
 //! - `GET /subscription` adds `pricePerCycle` (cents, before VAT) and
 //!   `currency` while a paid period runs, and `paymentMethodRequired`
 //!   (`{ dueAt, pastDue }`) while a paid plan without a payment method
-//!   renews within `BILLING_RENEWAL_NOTICE_DAYS` or runs on its grace period.
-//! - New: `GET /checkout/:id` (how a checkout ended), `POST
+//!   renews within `BILLING_RENEWAL_NOTICE_DAYS` or runs on its grace period;
+//!   and the trial (ADR BILL-020): `trialAvailable` while a new workspace
+//!   waits for its trial, `trialDays`, and `trialEndsAt` while one runs.
+//! - New: `POST /trial` (`{ url }`, the card checkout that starts a new
+//!   workspace's trial), `GET /checkout/:id` (how a checkout ended), `POST
 //!   /outstanding/checkout` (pay a past-due charge), `GET
 //!   /invoices/:id/document` (the printable WeldBooks invoice), `GET /vat`
 //!   (the VAT number and the VAT the next checkout charges), and the pay
@@ -90,6 +93,7 @@ where
         .route("/payment-methods", get(payment_methods).route_layer(read()))
         .route("/validate-downgrade", post(validate_downgrade))
         .route("/checkout", post(checkout).route_layer(manage()))
+        .route("/trial", post(trial).route_layer(manage()))
         .route("/checkout/{id}", get(checkout_status).route_layer(read()))
         .route("/seats", post(update_seats).route_layer(manage()))
         .route("/cancel", post(cancel).route_layer(manage()))
@@ -163,6 +167,7 @@ async fn subscription_value(state: &BillingState, caller: &Caller) -> BillingRes
     let used = workspace::active_members(&master, &workspace.id).await?;
     let mut body = workspace.subscription_json(plan.as_ref(), used);
     body["provider"] = json!("mollie");
+    body["trialDays"] = json!(crate::trial::TRIAL_DAYS);
     body["scheduledChange"] = Value::Null;
     body["outstanding"] = Value::Null;
     body["paymentMethodRequired"] = Value::Null;
@@ -855,6 +860,61 @@ fn checkout_body(answer: CheckoutAnswer) -> Value {
     }
 }
 
+/// The body of `POST /checkout` and `POST /trial`: a plan, seats and cycle,
+/// and where Mollie returns to (only the platform's own URLs).
+fn checkout_input(
+    state: &BillingState,
+    headers: &HeaderMap,
+    body: &Bytes,
+) -> BillingResult<CheckoutInput> {
+    let input = validate(headers, body, |issues, body| {
+        let plan_id = issues.text(body, "planId", Presence::Required, Some(1), None);
+        let seats = issues.integer(body, "seats", Presence::Required, Some(1));
+        let cycle = issues.choice(body, "cycle", Presence::Required, &["monthly", "yearly"]);
+        let success_url = issues.text(body, "successUrl", Presence::Optional, None, None);
+        let cancel_url = issues.text(body, "cancelUrl", Presence::Optional, None, None);
+        Some(CheckoutInput {
+            plan_id: plan_id.into_option()?,
+            seats: seats.into_option()?,
+            cycle: Cycle::parse(&cycle.into_option()?)?,
+            success_url: success_url.into_option(),
+            cancel_url: cancel_url.into_option(),
+        })
+    })?;
+    let Some(mut input) = input else {
+        return Err(ApiError::bad_request("Invalid checkout").into());
+    };
+    input.success_url = own_url(state, input.success_url.take());
+    input.cancel_url = own_url(state, input.cancel_url.take());
+    Ok(input)
+}
+
+/// `POST /trial` (ADR BILL-020): `{ url }`, the card checkout that starts
+/// the new workspace's trial; 409 `TRIAL_UNAVAILABLE` once it had one.
+async fn trial(
+    State(state): State<BillingState>,
+    caller: Caller,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    answer(
+        async {
+            let input = checkout_input(&state, &headers, &body)?;
+            let master = caller.master(&state);
+            let url = crate::trial::checkout(
+                &state,
+                &master,
+                caller.http(&state),
+                &actor(&caller),
+                &input,
+            )
+            .await?;
+            Ok(data(json!({ "url": url })))
+        }
+        .await,
+    )
+}
+
 async fn checkout(
     State(state): State<BillingState>,
     caller: Caller,
@@ -863,26 +923,7 @@ async fn checkout(
 ) -> Response {
     answer(
         async {
-            let input = validate(&headers, &body, |issues, body| {
-                let plan_id = issues.text(body, "planId", Presence::Required, Some(1), None);
-                let seats = issues.integer(body, "seats", Presence::Required, Some(1));
-                let cycle =
-                    issues.choice(body, "cycle", Presence::Required, &["monthly", "yearly"]);
-                let success_url = issues.text(body, "successUrl", Presence::Optional, None, None);
-                let cancel_url = issues.text(body, "cancelUrl", Presence::Optional, None, None);
-                Some(CheckoutInput {
-                    plan_id: plan_id.into_option()?,
-                    seats: seats.into_option()?,
-                    cycle: Cycle::parse(&cycle.into_option()?)?,
-                    success_url: success_url.into_option(),
-                    cancel_url: cancel_url.into_option(),
-                })
-            })?;
-            let Some(mut input) = input else {
-                return Err(ApiError::bad_request("Invalid checkout").into());
-            };
-            input.success_url = own_url(&state, input.success_url.take());
-            input.cancel_url = own_url(&state, input.cancel_url.take());
+            let input = checkout_input(&state, &headers, &body)?;
             let master = caller.master(&state);
             let result = engine::checkout(
                 &state,
