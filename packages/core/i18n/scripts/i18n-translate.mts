@@ -555,8 +555,32 @@ function answerProblem(source: string, answer: string | undefined, locale: strin
   return reason;
 }
 
+/** One chunk as `check` reads it: the English (`todo/`) and the translator's answers (`out/`). */
+interface CheckedChunk {
+  locale: string;
+  manifest: ChunkManifest;
+  source: Map<string, string>;
+  answers: Map<string, string>;
+}
+
+/** The problems of one numbered unit of a chunk, as `id<TAB>reason<TAB>English` lines. */
+function unitProblems(chunk: CheckedChunk, n: number, kind: 'string' | 'plural'): string[] {
+  const { locale, manifest, source, answers } = chunk;
+  if (kind === 'string') {
+    const english = source.get(String(n)) ?? '';
+    const reason = answerProblem(english, answers.get(String(n)), locale, false);
+    return reason ? [`${n}\t${reason}\t${escapeField(english)}`] : [];
+  }
+  const english = source.get(`${n}.other`) ?? '';
+  return manifest.categories.flatMap((category) => {
+    const answer = answers.get(`${n}.${category}`);
+    const reason = answer === undefined ? `missing ${category}` : answerProblem(english, answer, locale, true);
+    return reason ? [`${n}.${category}\t${reason}\t${escapeField(english)}`] : [];
+  });
+}
+
 /** `check`: one answer file against its chunk, for the translator to fix before `ingest`. */
-async function check(): Promise<void> {
+function check(): void {
   const locale = arg('locale');
   if (!locale) throw new Error('--locale is required');
   const work = needWork();
@@ -564,25 +588,13 @@ async function check(): Promise<void> {
   if (!/^\d+$/.test(chunk)) throw new Error('--chunk <NNN> is required');
   const answerFile = path.join(work, 'out', locale, `${chunk}.tsv`);
   if (!existsSync(answerFile)) throw new Error(`${answerFile} does not exist`);
-  const manifest = JSON.parse(readFileSync(path.join(work, 'todo', locale, `${chunk}.json`), 'utf8')) as ChunkManifest;
-  const source = readAnswers(path.join(work, 'todo', locale, `${chunk}.tsv`));
-  const answers = readAnswers(answerFile);
-
-  const problems: string[] = [];
-  for (const [n, , kind] of manifest.units) {
-    if (kind === 'string') {
-      const english = source.get(String(n)) ?? '';
-      const reason = answerProblem(english, answers.get(String(n)), locale, false);
-      if (reason) problems.push(`${n}\t${reason}\t${escapeField(english)}`);
-      continue;
-    }
-    const english = source.get(`${n}.other`) ?? '';
-    for (const category of manifest.categories) {
-      const answer = answers.get(`${n}.${category}`);
-      const reason = answer === undefined ? `missing ${category}` : answerProblem(english, answer, locale, true);
-      if (reason) problems.push(`${n}.${category}\t${reason}\t${escapeField(english)}`);
-    }
-  }
+  const checked: CheckedChunk = {
+    locale,
+    manifest: JSON.parse(readFileSync(path.join(work, 'todo', locale, `${chunk}.json`), 'utf8')) as ChunkManifest,
+    source: readAnswers(path.join(work, 'todo', locale, `${chunk}.tsv`)),
+    answers: readAnswers(answerFile),
+  };
+  const problems = checked.manifest.units.flatMap(([n, , kind]) => unitProblems(checked, n, kind));
   console.log(problems.length > 0 ? problems.join('\n') : 'OK');
   if (problems.length > 0) process.exitCode = 1;
 }
@@ -672,7 +684,7 @@ async function mobile(): Promise<void> {
   console.log(`wrote ${written} mobile string files`);
 }
 
-const commands: Record<string, () => Promise<void>> = { status, prepare, check, ingest, 'glossary-terms': glossaryTerms, mobile };
+const commands: Record<string, () => Promise<void> | void> = { status, prepare, check, ingest, 'glossary-terms': glossaryTerms, mobile };
 const command = process.argv[2] ?? '';
 const run = commands[command];
 if (!run) {
