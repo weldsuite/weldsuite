@@ -165,6 +165,10 @@ pub const TABLES: &[Table] = &[
     moves("digest_schedules", WORKSPACE),
     stays("domain_pricing", PRICE_LIST),
     stays(
+        "drive_link_registry",
+        "WeldDrive's public links came after Global: it has none",
+    ),
+    stays(
         "enterprise_inquiries",
         "WeldSuite's own sales inquiries, not a workspace's",
     ),

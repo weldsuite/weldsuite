@@ -259,6 +259,8 @@
   "voip_porting_order",
   "file",
   "folder",
+  "file_link",
+  "drive_settings",
   "doc",
   "doc_version",
   "welddata_list",

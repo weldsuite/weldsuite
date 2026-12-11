@@ -8,7 +8,7 @@
  * credential.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useParams, useSearch } from '@tanstack/react-router';
 import { ExternalLink, Link2Off } from 'lucide-react';
 import { PanelPublicShareError } from '@weldsuite/app-api-client/domains/weldpanel-collab';
@@ -28,26 +28,7 @@ import { ReportResultBody } from '@/app/weldpanel/components/report-view';
 import { ROW_UNIT_PX, normalizeLayout, orderItems } from '@/app/weldpanel/lib/dashboard-layout';
 import { formatDate } from '@/app/weldpanel/lib/format';
 import { isFramed } from './framing';
-
-/** Keeps the page out of search indexes and keeps the token out of Referer headers. */
-function useQuietPage(title: string) {
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = title;
-    const robots = document.createElement('meta');
-    robots.name = 'robots';
-    robots.content = 'noindex, nofollow';
-    const referrer = document.createElement('meta');
-    referrer.name = 'referrer';
-    referrer.content = 'no-referrer';
-    document.head.append(robots, referrer);
-    return () => {
-      document.title = previousTitle;
-      robots.remove();
-      referrer.remove();
-    };
-  }, [title]);
-}
+import { useQuietPage } from '../use-quiet-page';
 
 /** A report spec as the result views read it. Public specs lack the project and filter values; the views only read the shape. */
 function viewSpec(report: PanelPublicReport): PanelQuerySpec {

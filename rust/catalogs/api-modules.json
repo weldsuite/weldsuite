@@ -57,6 +57,7 @@
       "/api/workspace-api-keys",
       "/api/workspace-settings",
       "/api/workspaces",
+      "/public/drive",
       "/public/invitations",
       "/public/partner-territories",
       "/public/user-apps"

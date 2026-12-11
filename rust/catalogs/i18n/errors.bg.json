@@ -2200,6 +2200,7 @@
   "This invitation link is no longer valid.": "Тази връзка за покана вече не е валидна.",
   "This item is already closed": "Този елемент вече е затворен",
   "This key is revoked": "Този ключ е отменен",
+  "This link has expired": "Тази връзка е изтекла",
   "This meeting has ended. Use \"transcribe afterwards\" on the recording instead.": "Тази среща е приключила. Вместо това използвайте „транскрибиране впоследствие“ върху записа.",
   "This meeting is locked. New participants are not allowed.": "Тази среща е заключена. Нови участници не се допускат.",
   "This metric tree is no longer valid; open it and save it again": "Това дърво на метриките вече не е валидно; отворете го и го запазете отново",

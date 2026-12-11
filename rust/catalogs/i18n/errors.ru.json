@@ -2200,6 +2200,7 @@
   "This invitation link is no longer valid.": "Эта ссылка-приглашение больше недействительна.",
   "This item is already closed": "Этот элемент уже закрыт",
   "This key is revoked": "Этот ключ отозван",
+  "This link has expired": "Срок действия ссылки истёк",
   "This meeting has ended. Use \"transcribe afterwards\" on the recording instead.": "Встреча завершилась. Вместо этого используйте «расшифровать потом» для записи.",
   "This meeting is locked. New participants are not allowed.": "Встреча заблокирована. Новые участники не допускаются.",
   "This metric tree is no longer valid; open it and save it again": "Это дерево метрик больше недействительно; откройте его и сохраните заново",

@@ -18,12 +18,16 @@
 //!   the private-object read (some of it before authentication:
 //!   [`storage_public_router`]) and the move of old private files out of the
 //!   public bucket;
+//! - public file links (`/api/files/:id/public-link`, `/api/drive/settings`,
+//!   and the visitors' [`public_links_router`] at `/public/drive`): a file
+//!   anyone can open without signing in, behind an optional password;
 //! - the 30-day purge of trashed files, a job ([`TrashPurgeJob`]) that
 //!   `DELETE /api/files/:id` starts with a delay.
 
 mod drive;
 mod files;
 mod folders;
+mod links;
 mod names;
 mod search;
 mod search_scope;
@@ -31,6 +35,7 @@ mod storage;
 mod trash_purge;
 mod understanding;
 
+pub use links::{LinkWorkspace, LinkWorkspaces, PublicLinksState, public_links_router};
 pub use storage::{StorageState, storage_public_router, storage_router};
 pub use trash_purge::{
     TRASH_PURGE_JOB, TRASH_RETENTION, TenantDatabases, TrashPurge, TrashPurgeJob,
@@ -53,7 +58,7 @@ use weldsuite_auth::AuthContext;
 use weldsuite_catalogs::entity_events::EventName;
 use weldsuite_catalogs::permission_keys::{
     FILES_CREATE, FILES_DELETE, FILES_READ, FILES_UPDATE, FOLDERS_CREATE, FOLDERS_DELETE,
-    FOLDERS_READ, FOLDERS_UPDATE,
+    FOLDERS_READ, FOLDERS_UPDATE, SETTINGS_MANAGE,
 };
 use weldsuite_core_domain::drive_access::{DriveAccessIndex, DriveCaller, load_drive_access};
 use weldsuite_db::{PgPool, Tenant};
@@ -142,6 +147,18 @@ where
             "/{id}/shares/{user_id}",
             delete(files::unshare).route_layer(need(FILES_READ)),
         )
+        .route(
+            "/{id}/public-link",
+            get(links::get_link).route_layer(need(FILES_UPDATE)),
+        )
+        .route(
+            "/{id}/public-link",
+            put(links::put_link).route_layer(need(FILES_UPDATE)),
+        )
+        .route(
+            "/{id}/public-link",
+            delete(links::delete_link).route_layer(need(FILES_UPDATE)),
+        )
         .with_state(state)
 }
 
@@ -197,6 +214,14 @@ where
         .route("/all", get(drive::all).route_layer(need(FILES_READ)))
         .route("/stats", get(drive::stats).route_layer(need(FILES_READ)))
         .route("/shared", get(drive::shared).route_layer(need(FILES_READ)))
+        .route(
+            "/settings",
+            get(links::settings).route_layer(need(FILES_READ)),
+        )
+        .route(
+            "/settings",
+            put(links::update_settings).route_layer(need(SETTINGS_MANAGE)),
+        )
         .route("/trash", get(drive::trash).route_layer(need(FILES_READ)))
         .route(
             "/trash/restore/file/{id}",
@@ -275,6 +300,11 @@ impl Caller {
     /// `getMasterDb(c.env)`: the request's (conformance), then the app's.
     pub(crate) fn master(&self, state: &CoreFilesState) -> Option<PgPool> {
         self.master.clone().or_else(|| state.master.clone())
+    }
+
+    /// `STORAGE_SIGNING_KEY`: what a public link's token is signed with.
+    pub(crate) fn link_key(&self, state: &CoreFilesState) -> Option<String> {
+        self.storage.signing_key(state)
     }
 
     /// `c.env.WORKSPACE_CACHE`.

@@ -61,7 +61,7 @@ pub(crate) struct OpenedFile {
 /// editor. 404 when it is missing or hidden, 403 when only viewable
 /// (`openFile`). A record file is hidden unless the caller may see its
 /// record (ADR EVT-021).
-async fn open_file(caller: &Caller, id: &str, edit: bool) -> Result<OpenedFile, Fail> {
+pub(crate) async fn open_file(caller: &Caller, id: &str, edit: bool) -> Result<OpenedFile, Fail> {
     let Some(row) = files_db::live_file(&caller.db, id).await? else {
         return Err(not_found("File", id));
     };

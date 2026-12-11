@@ -54,6 +54,7 @@ import {
   personLabel,
 } from './drive-access-list';
 import { driveItemLink, isDriveUpload } from './drive-utils';
+import { PublicLinkSection } from './public-link-section';
 
 /** What the Share dialog is open for. */
 export type DriveShareTarget =
@@ -331,13 +332,17 @@ function SharingBody({ item, sharing, onLeft, fromModule }: Readonly<{
         {!canManage && <p className="mt-1.5 text-xs text-muted-foreground">{t.welddrive.share.viewOnlyNote}</p>}
         <p className="mt-1.5 text-xs text-muted-foreground">{fromModule ? t.welddrive.share.moduleAdminNote : t.welddrive.share.adminNote}</p>
       </div>
+
+      {/* Outside the workspace: one file, for whoever may change it. */}
+      {canManage && item.kind === 'file' && <PublicLinkSection fileId={item.id} />}
     </div>
   );
 }
 
 /**
  * Share a Drive file or folder: add teammates as viewers or editors, change
- * or remove them, set general access, copy the in-app link. A folder's
+ * or remove them, set general access, copy the in-app link, and give a file
+ * a public link that opens without signing in. A folder's
  * sharing reaches everything in it. Rules: `@weldsuite/core-domain/drive-access`.
  */
 export function ShareDialog({ target, onOpenChange }: Readonly<ShareDialogProps>) {

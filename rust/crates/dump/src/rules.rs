@@ -141,6 +141,7 @@ pub(crate) const MASTER: &[MasterTable] = &[
     skip("database_pool", INSTALL),
     rows("digest_schedules", Workspace),
     skip("domain_pricing", PRICES),
+    rows("drive_link_registry", Workspace),
     skip("enterprise_inquiries", "WeldSuite's own sales inquiries"),
     rows("feature_flag_overrides", Workspace),
     skip("feature_requests", "WeldSuite's own feedback board"),

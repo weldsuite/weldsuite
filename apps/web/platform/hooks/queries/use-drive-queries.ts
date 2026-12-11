@@ -1,5 +1,8 @@
+import { useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAppApi } from '@/lib/api/use-app-api';
+import { getAppApiUrl } from '@/lib/api/public-env';
+import { createDrivePublicLinkApi } from '@weldsuite/core-api-client/domains/drive-public-links';
 import type {
   UnifiedFile,
   DriveFolder,
@@ -17,6 +20,14 @@ import type {
   DriveShareRole,
   SharedWithMe,
 } from '@weldsuite/core-api-client/schemas/drive-shares';
+import type {
+  DrivePublicLink,
+  DrivePublicLinkAccess,
+  DrivePublicLinkState,
+  DriveSettings,
+  SaveDrivePublicLinkInput,
+  UpdateDriveSettingsInput,
+} from '@weldsuite/core-api-client/schemas/drive-links';
 
 // ── Query Key Factories ─────────────────────────────────────────────────
 
@@ -30,6 +41,8 @@ const driveKeys = {
   trash: () => [...driveKeys.all, 'trash'] as const,
   shared: () => [...driveKeys.all, 'shared'] as const,
   sharing: (item: DriveItemRef) => [...driveKeys.all, 'sharing', item.kind, item.id] as const,
+  publicLink: (fileId: string) => [...driveKeys.all, 'public-link', fileId] as const,
+  settings: () => [...driveKeys.all, 'settings'] as const,
 };
 
 /** A Drive file or folder, for the sharing hooks. */
@@ -314,6 +327,96 @@ export function useSetDriveGeneralAccess() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: driveKeys.all });
     },
+  });
+}
+
+// ── Public links ───────────────────────────────────────────────────────
+
+/** A file's public link and whether it can have one. Owners and editors only: `enabled` false for anyone else. */
+export function useDrivePublicLink(fileId: string | null, enabled = true) {
+  const { files } = useAppApi();
+  return useQuery({
+    queryKey: driveKeys.publicLink(fileId ?? ''),
+    queryFn: async (): Promise<DrivePublicLinkState> => (await files.publicLink(fileId!)).data,
+    enabled: enabled && !!fileId,
+    retry: false,
+  });
+}
+
+/** Create a file's public link, or change its password, expiry or download switch. */
+export function useSaveDrivePublicLink() {
+  const queryClient = useQueryClient();
+  const { files } = useAppApi();
+  return useMutation({
+    mutationFn: async ({ fileId, input }: { fileId: string; input: SaveDrivePublicLinkInput }): Promise<DrivePublicLink> =>
+      (await files.savePublicLink(fileId, input)).data,
+    onSuccess: (link, { fileId }) => {
+      queryClient.setQueryData<DrivePublicLinkState>(driveKeys.publicLink(fileId), (state) =>
+        state ? { ...state, link } : state,
+      );
+    },
+  });
+}
+
+/** Turn a file's public link off. */
+export function useDeleteDrivePublicLink() {
+  const queryClient = useQueryClient();
+  const { files } = useAppApi();
+  return useMutation({
+    mutationFn: (fileId: string) => files.deletePublicLink(fileId),
+    onSuccess: (_, fileId) => {
+      queryClient.setQueryData<DrivePublicLinkState>(driveKeys.publicLink(fileId), (state) =>
+        state ? { ...state, link: null } : state,
+      );
+    },
+  });
+}
+
+/** Settings → Apps → WeldDrive. */
+export function useDriveSettings() {
+  const { drive } = useAppApi();
+  return useQuery({
+    queryKey: driveKeys.settings(),
+    queryFn: async (): Promise<DriveSettings> => (await drive.settings()).data,
+  });
+}
+
+/** Turning public links off deletes every link, so every file's link state is read again. */
+export function useUpdateDriveSettings() {
+  const queryClient = useQueryClient();
+  const { drive } = useAppApi();
+  return useMutation({
+    mutationFn: async (input: UpdateDriveSettingsInput): Promise<DriveSettings> => (await drive.updateSettings(input)).data,
+    onSuccess: (settings) => {
+      queryClient.setQueryData(driveKeys.settings(), settings);
+      void queryClient.invalidateQueries({ queryKey: [...driveKeys.all, 'public-link'] });
+    },
+  });
+}
+
+/** The client of the page a public link opens: no session, no cookies. */
+export function useDrivePublicLinkApi() {
+  return useMemo(() => createDrivePublicLinkApi({ baseUrl: getAppApiUrl() }), []);
+}
+
+/** What a public link opens; `access` once the password was given. Not retried: a 404 or 410 is final. */
+export function useDrivePublicLinkView(token: string, access: string | null) {
+  const api = useDrivePublicLinkApi();
+  return useQuery({
+    queryKey: [...driveKeys.all, 'public-view', token, access] as const,
+    queryFn: () => api.get(token, access),
+    enabled: token !== '',
+    retry: false,
+    refetchOnWindowFocus: false,
+    meta: { persist: false },
+  });
+}
+
+/** Trade a public link's password for an access token. */
+export function useUnlockDrivePublicLink(token: string) {
+  const api = useDrivePublicLinkApi();
+  return useMutation({
+    mutationFn: (password: string): Promise<DrivePublicLinkAccess> => api.unlock(token, password),
   });
 }
 

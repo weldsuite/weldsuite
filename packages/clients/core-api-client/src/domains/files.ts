@@ -13,6 +13,7 @@ import type {
   FilesListResponse,
 } from '../schemas/files';
 import type { DriveItemSharing, ShareDriveItemInput } from '../schemas/drive-shares';
+import type { DrivePublicLink, DrivePublicLinkState, SaveDrivePublicLinkInput } from '../schemas/drive-links';
 
 export function createFilesApi(api: ClientApi) {
   return {
@@ -55,6 +56,18 @@ export function createFilesApi(api: ClientApi) {
     /** Stop sharing the file with a teammate (or, for yourself, leave it). */
     unshare(id: string, userId: string): Promise<DataResponse<DriveItemSharing | null>> {
       return api.delete<DataResponse<DriveItemSharing | null>>(`/files/${id}/shares/${encodeURIComponent(userId)}`);
+    },
+    /** The file's public link (or null), and whether the workspace allows one. Owners and editors only. */
+    publicLink(id: string): Promise<DataResponse<DrivePublicLinkState>> {
+      return api.get<DataResponse<DrivePublicLinkState>>(`/files/${id}/public-link`);
+    },
+    /** Create the file's public link, or change its password, expiry or download switch. */
+    savePublicLink(id: string, input: SaveDrivePublicLinkInput): Promise<DataResponse<DrivePublicLink>> {
+      return api.put<DataResponse<DrivePublicLink>>(`/files/${id}/public-link`, input);
+    },
+    /** Turn the file's public link off: it stops working at once. */
+    deletePublicLink(id: string): Promise<void> {
+      return api.delete<void>(`/files/${id}/public-link`);
     },
   };
 }
