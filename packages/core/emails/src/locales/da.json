@@ -339,6 +339,46 @@
       "body": "Planen {plan} i {workspace} har stadig {amount} åbent, fordi der ikke er nogen betalingsmetode registreret. Hvis det ikke er betalt inden {date}, flyttes arbejdsområdet til Gratis-planen.",
       "note": "Når du betaler det åbne beløb, gemmes din betalingsmetode til de næste fornyelser. Du modtager denne e-mail, fordi du administrerer faktureringen for arbejdsområdet.",
       "button": "Betal og tilføj betalingsmetode"
+    },
+    "paidPlanRequired": {
+      "reminderBody": "The {plan} plan of {workspace} still has {amount} open. If it isn’t paid by {date}, the plan ends and the workspace is locked. It is deleted 30 days later, with everything in it, unless you choose a plan.",
+      "reminderNoMethodBody": "The {plan} plan of {workspace} still has {amount} open because there is no payment method on file. If it isn’t paid by {date}, the plan ends and the workspace is locked. It is deleted 30 days later, with everything in it, unless you choose a plan.",
+      "upcomingNote": "If the renewal can’t be charged, your plan keeps working for a short grace period. Then the workspace is locked, and deleted 30 days later unless you choose a plan. You get this email because you manage billing for the workspace."
+    }
+  },
+  "billingTrial": {
+    "kicker": "Fakturering",
+    "workspace": "Arbejdsområde",
+    "plan": "Plan",
+    "seats": "Pladser",
+    "cycle": "Billing cycle",
+    "monthly": "Månedligt",
+    "yearly": "Årligt",
+    "amount": "Amount incl. VAT",
+    "chargedOn": "Charged on",
+    "ending": {
+      "subject": "Your trial for \"{workspace}\" ends on {date}",
+      "preview": "We charge {amount} to your card on {date}.",
+      "heading": "Your trial ends on {date}",
+      "body": "The {plan} trial of {workspace} ends on {date}. We then charge {amount} to the card you added, and the plan carries on.",
+      "note": "To change the plan, the seats or the billing cycle, or to cancel, go to Settings › Billing before {date}. If you cancel, nothing is charged. You get this email because you manage billing for the workspace.",
+      "button": "Manage billing"
+    },
+    "deletion": {
+      "subject": "\"{workspace}\" will be deleted on {date}",
+      "preview": "Choose a plan before {date} to keep the workspace.",
+      "heading": "{workspace} will be deleted on {date}",
+      "body": "The {plan} plan of {workspace} has ended. A workspace needs a paid plan, so it will be deleted on {date}, with everything in it, unless you choose a plan before then.",
+      "note": "Until you choose a plan, the workspace is locked. You get this email because you manage billing for the workspace.",
+      "button": "Vælg en plan"
+    },
+    "deletionTrial": {
+      "subject": "\"{workspace}\" will be deleted on {date}",
+      "preview": "Choose a plan before {date} to keep the workspace.",
+      "heading": "{workspace} will be deleted on {date}",
+      "body": "The {plan} trial of {workspace} has ended without a paid plan. A workspace needs one, so it will be deleted on {date}, with everything in it, unless you choose a plan before then.",
+      "note": "Until you choose a plan, the workspace is locked. You get this email because you manage billing for the workspace.",
+      "button": "Vælg en plan"
     }
   },
   "billingWallet": {

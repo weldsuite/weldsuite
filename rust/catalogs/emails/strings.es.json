@@ -104,6 +104,11 @@
       "subject": "Añade un método de pago para \"{workspace}\""
     },
     "kicker": "Facturación",
+    "paidPlanRequired": {
+      "reminderBody": "El plan {plan} de {workspace} tiene aún {amount} pendientes. Si no se paga antes del {date}, el plan terminará y el espacio de trabajo quedará bloqueado. Se eliminará 30 días después, con todo su contenido, a menos que elijas un plan.",
+      "reminderNoMethodBody": "El plan {plan} de {workspace} tiene aún {amount} pendientes porque no hay ningún método de pago registrado. Si no se paga antes del {date}, el plan terminará y el espacio de trabajo quedará bloqueado. Se eliminará 30 días después, con todo su contenido, a menos que elijas un plan.",
+      "upcomingNote": "Si no se puede cobrar la renovación, tu plan seguirá funcionando durante un breve período de gracia. Después, el espacio de trabajo quedará bloqueado y se eliminará 30 días más tarde, a menos que elijas un plan. Recibes este correo porque gestionas la facturación del espacio de trabajo."
+    },
     "plan": "Plan",
     "reminder": {
       "body": "El plan {plan} de {workspace} tiene aún {amount} pendientes. Si no se paga antes del {date}, el espacio de trabajo pasará al plan Gratuito.",
@@ -150,6 +155,41 @@
     "vatOutside": "Ninguno, fuera de la UE",
     "vatReverse": "Inversión del sujeto pasivo",
     "workspace": "Espacio de trabajo"
+  },
+  "billingTrial": {
+    "amount": "Importe con IVA",
+    "chargedOn": "Se cobra el",
+    "cycle": "Ciclo de facturación",
+    "deletion": {
+      "body": "El plan {plan} de {workspace} ha terminado. Un espacio de trabajo necesita un plan de pago, así que se eliminará el {date}, con todo su contenido, a menos que elijas un plan antes de esa fecha.",
+      "button": "Elegir un plan",
+      "heading": "{workspace} se eliminará el {date}",
+      "note": "Hasta que elijas un plan, el espacio de trabajo está bloqueado. Recibes este correo porque gestionas la facturación del espacio de trabajo.",
+      "preview": "Elige un plan antes del {date} para conservar el espacio de trabajo.",
+      "subject": "\"{workspace}\" se eliminará el {date}"
+    },
+    "deletionTrial": {
+      "body": "La prueba del plan {plan} de {workspace} ha terminado sin un plan de pago. Un espacio de trabajo lo necesita, así que se eliminará el {date}, con todo su contenido, a menos que elijas un plan antes de esa fecha.",
+      "button": "Elegir un plan",
+      "heading": "{workspace} se eliminará el {date}",
+      "note": "Hasta que elijas un plan, el espacio de trabajo está bloqueado. Recibes este correo porque gestionas la facturación del espacio de trabajo.",
+      "preview": "Elige un plan antes del {date} para conservar el espacio de trabajo.",
+      "subject": "\"{workspace}\" se eliminará el {date}"
+    },
+    "ending": {
+      "body": "La prueba del plan {plan} de {workspace} termina el {date}. Ese día cobraremos {amount} en la tarjeta que añadiste y el plan continuará.",
+      "button": "Gestionar facturación",
+      "heading": "Tu prueba termina el {date}",
+      "note": "Para cambiar el plan, los puestos o el ciclo de facturación, o para cancelar, ve a Ajustes › Facturación antes del {date}. Si cancelas, no se cobra nada. Recibes este correo porque gestionas la facturación del espacio de trabajo.",
+      "preview": "El {date} cobraremos {amount} en tu tarjeta.",
+      "subject": "Tu prueba de \"{workspace}\" termina el {date}"
+    },
+    "kicker": "Facturación",
+    "monthly": "Mensual",
+    "plan": "Plan",
+    "seats": "Puestos",
+    "workspace": "Espacio de trabajo",
+    "yearly": "Anual"
   },
   "billingUsage": {
     "button": "Ver el uso",

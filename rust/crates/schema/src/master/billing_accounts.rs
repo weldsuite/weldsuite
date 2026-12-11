@@ -60,8 +60,9 @@ pub struct Model {
     pub past_due_payment_id: Option<String>,
     /// While past due: when the billing owners were reminded halfway through
     /// the grace period. Before that: the renewal (period end) they were
-    /// warned about for want of a payment method, one email per renewal
-    /// (`weldsuite-core-billing`); going past due clears it.
+    /// told about, warned for want of a payment method or, for a trial with
+    /// a card, reminded that it will be charged; one email per renewal
+    /// (`weldsuite-core-billing`). Going past due clears it.
     #[serde(rename = "dunningRemindedAt", with = "crate::js::timestamp::option")]
     pub dunning_reminded_at: Option<TimeDateTime>,
     #[serde(rename = "createdAt", with = "crate::js::timestamp")]

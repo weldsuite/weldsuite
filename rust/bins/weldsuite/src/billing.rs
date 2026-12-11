@@ -23,13 +23,14 @@ use time::OffsetDateTime;
 use weldsuite_core_billing::{
     AddonSource, BillingError, BillingMail, BillingMailKind, BillingMailer, BillingSettings,
     BillingState, InvoiceIssuer, InvoiceMail, IssueRequest, IssuedInvoice, Language, Line,
-    LineKind, TopUpRequest, Treatment, UsageMail, WEBHOOK_PATH, WalletMail, WalletMailKind,
+    LineKind, TopUpRequest, Treatment, TrialMail, TrialMailKind, UsageMail, WEBHOOK_PATH,
+    WalletMail, WalletMailKind,
 };
 use weldsuite_core_platform::{TopUpBilling, TopUpPrice, TopUpQuote};
 use weldsuite_db::{Keyring, OrmConn, PgPool, Workspaces, orm, orm_error};
 use weldsuite_emails::billing::{
-    Dunning, DunningKind, Invoice, InvoiceVat, Usage, Wallet, WalletKind, dunning, invoice, usage,
-    usage_meter_name, wallet,
+    Dunning, DunningKind, Invoice, InvoiceVat, Trial, TrialKind, Usage, Wallet, WalletKind,
+    dunning, invoice, trial, usage, usage_meter_name, wallet,
 };
 use weldsuite_emails::{EmailBrand, EmailLocale, RenderedEmail, SystemEmail, send_system_email};
 use weldsuite_kit::{ApiError, generate_id};
@@ -447,6 +448,7 @@ impl BillingMailer for SystemMailer {
                     .clone()
                     .unwrap_or_else(|| message.billing_url.clone()),
                 no_method: message.no_method,
+                paid_plan_required: message.paid_plan_required,
             };
             let brand = EmailBrand::weldsuite("WeldSuite");
             let rendered = dunning(locale, &brand, &props).map_err(|error| error.to_string())?;
@@ -505,6 +507,10 @@ impl BillingMailer for SystemMailer {
 
     fn send_usage<'a>(&'a self, message: &'a UsageMail) -> BoxFuture<'a, Result<(), String>> {
         Box::pin(self.send_usage_mail(message))
+    }
+
+    fn send_trial<'a>(&'a self, message: &'a TrialMail) -> BoxFuture<'a, Result<(), String>> {
+        Box::pin(self.send_trial_mail(message))
     }
 }
 
@@ -567,6 +573,43 @@ impl SystemMailer {
                     workspace = %message.workspace_id,
                     kind = message.kind(),
                     "billing: usage email refused for some billing owners"
+                );
+            }
+            Ok(())
+        } else {
+            Err(failures.join("; "))
+        }
+    }
+
+    /// A trial's reminder before its first charge, or the notice that a
+    /// workspace without a paid plan will be deleted (ADR BILL-020): sent
+    /// when one billing owner took it.
+    async fn send_trial_mail(&self, message: &TrialMail) -> Result<(), String> {
+        let props = Trial {
+            kind: match message.kind {
+                TrialMailKind::Ending => TrialKind::Ending,
+                TrialMailKind::Deletion => TrialKind::Deletion,
+            },
+            workspace_name: message.workspace_name.clone(),
+            plan_name: message.plan_name.clone(),
+            seats: message.seats.clone().unwrap_or_default(),
+            yearly: message.yearly,
+            amount: message.amount.clone().unwrap_or_default(),
+            date: message.date.clone(),
+            url: message.billing_url.clone(),
+            trial: message.trial,
+        };
+        let brand = EmailBrand::weldsuite("WeldSuite");
+        let rendered = trial(email_locale(message.language), &brand, &props)
+            .map_err(|error| error.to_string())?;
+        let failures = self.each(&message.recipients, &rendered, &brand).await;
+        if failures.len() < message.recipients.len() {
+            if !failures.is_empty() {
+                tracing::warn!(
+                    failures = failures.join("; "),
+                    workspace = %message.workspace_id,
+                    kind = message.kind.as_str(),
+                    "billing: trial email refused for some billing owners"
                 );
             }
             Ok(())

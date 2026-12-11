@@ -13,6 +13,12 @@
  * want of one, `noMethod` makes `failed` and `reminder` ask for a payment
  * method instead of saying a payment was refused.
  *
+ * Where a paid plan is required (a workspace that started with a card trial,
+ * ADR BILL-020), the plan doesn't end on Free: the workspace is locked and
+ * deleted 30 days later (`engine::end_subscription`). `paidPlanRequired`
+ * says so in `reminder` and `upcoming`; `ended` isn't sent to it (it gets
+ * `billing.trial`'s deletion notice instead).
+ *
  * Global's plan emails come from Stripe, so no worker sends this one.
  */
 
@@ -38,14 +44,40 @@ export interface BillingDunningEmailProps {
   url: string;
   /** No payment method on file: `failed` and `reminder` ask for one. */
   noMethod?: boolean;
+  /**
+   * A paid plan is required (ADR BILL-020): `reminder` and `upcoming` say
+   * the workspace is locked and deleted when the plan ends, not moved to Free.
+   */
+  paidPlanRequired?: boolean;
 }
 
-/** The copy of one email: `noMethod` changes only a failed charge and its reminder. */
-function copyOf(locale: EmailLocale, props: Pick<BillingDunningEmailProps, 'kind' | 'noMethod'>) {
-  const t = emailStrings(locale).billingDunning;
+type DunningStrings = ReturnType<typeof emailStrings>['billingDunning'];
+
+/** The copy before `paidPlanRequired`: `noMethod` changes only a failed charge and its reminder. */
+function baseCopyOf(t: DunningStrings, props: Pick<BillingDunningEmailProps, 'kind' | 'noMethod'>) {
   if (props.noMethod && props.kind === 'failed') return t.failedNoMethod;
   if (props.noMethod && props.kind === 'reminder') return t.reminderNoMethod;
   return t[props.kind];
+}
+
+/**
+ * The copy of one email: `noMethod` changes only a failed charge and its
+ * reminder, `paidPlanRequired` only the reminder's body and the note before
+ * a renewal.
+ */
+function copyOf(
+  locale: EmailLocale,
+  props: Pick<BillingDunningEmailProps, 'kind' | 'noMethod' | 'paidPlanRequired'>,
+) {
+  const t = emailStrings(locale).billingDunning;
+  const copy = baseCopyOf(t, props);
+  if (!props.paidPlanRequired) return copy;
+  const required = t.paidPlanRequired;
+  if (props.kind === 'reminder') {
+    return { ...copy, body: props.noMethod ? required.reminderNoMethodBody : required.reminderBody };
+  }
+  if (props.kind === 'upcoming') return { ...copy, note: required.upcomingNote };
+  return copy;
 }
 
 export default defineTemplate<BillingDunningEmailProps>({
@@ -158,6 +190,41 @@ export default defineTemplate<BillingDunningEmailProps>({
         endsOn: '28 december 2026',
         url: 'https://app.weldsuite.eu/public/billing/pay/token',
         noMethod: true,
+      },
+    },
+    reminderPaidPlanRequired: {
+      props: {
+        kind: 'reminder',
+        workspaceName: 'Acme Studio',
+        planName: 'Business',
+        amount: '€ 90,75',
+        endsOn: '7 januari 2027',
+        url: 'https://app.weldsuite.eu/public/billing/pay/token',
+        paidPlanRequired: true,
+      },
+    },
+    reminderNoMethodPaidPlanRequired: {
+      props: {
+        kind: 'reminder',
+        workspaceName: 'Acme Studio',
+        planName: 'Business',
+        amount: '€ 90,75',
+        endsOn: '7 januari 2027',
+        url: 'https://app.weldsuite.eu/public/billing/pay/token',
+        noMethod: true,
+        paidPlanRequired: true,
+      },
+    },
+    upcomingPaidPlanRequired: {
+      props: {
+        kind: 'upcoming',
+        workspaceName: 'Acme Studio',
+        planName: 'Business',
+        amount: '',
+        endsOn: '24 januari 2027',
+        url: 'https://app.weldsuite.eu/settings/billing',
+        noMethod: true,
+        paidPlanRequired: true,
       },
     },
   },

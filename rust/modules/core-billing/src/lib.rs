@@ -30,7 +30,9 @@
 //! - **New workspaces start with a trial, not on Free** ([`trial`], ADR
 //!   BILL-020): a card is saved by a zero-amount payment, the chosen paid
 //!   plan runs as `trialing` for 14 days, and the renewal job makes the first
-//!   charge when it ends.
+//!   charge when it ends. Seven days before, the billing owners are told
+//!   what the card will be charged; a plan that ends where a paid plan is
+//!   required tells them the date the workspace will be deleted.
 //! - **No payment method yet** (`payment_method`): a paid plan without a
 //!   mandate (every workspace that moved from Global) is warned before its
 //!   renewal (`BILLING_RENEWAL_NOTICE_DAYS`, 14): one email to the billing
@@ -88,7 +90,8 @@ pub use buyer::BillingDetails;
 pub use lines::{Charge, Line, LineKind};
 pub use moved::MovedAccount;
 pub use notify::{
-    BillingMail, BillingMailKind, BillingMailer, InvoiceMail, UsageMail, WalletMail, WalletMailKind,
+    BillingMail, BillingMailKind, BillingMailer, InvoiceMail, TrialMail, TrialMailKind, UsageMail,
+    WalletMail, WalletMailKind,
 };
 pub use settings::{BillingSettings, WEBHOOK_PATH};
 pub use settle::{Settled, settle_payment};

@@ -104,6 +104,11 @@
       "subject": "\"{workspace}\" için bir ödeme yöntemi ekleyin"
     },
     "kicker": "Faturalandırma",
+    "paidPlanRequired": {
+      "reminderBody": "The {plan} plan of {workspace} still has {amount} open. If it isn’t paid by {date}, the plan ends and the workspace is locked. It is deleted 30 days later, with everything in it, unless you choose a plan.",
+      "reminderNoMethodBody": "The {plan} plan of {workspace} still has {amount} open because there is no payment method on file. If it isn’t paid by {date}, the plan ends and the workspace is locked. It is deleted 30 days later, with everything in it, unless you choose a plan.",
+      "upcomingNote": "If the renewal can’t be charged, your plan keeps working for a short grace period. Then the workspace is locked, and deleted 30 days later unless you choose a plan. You get this email because you manage billing for the workspace."
+    },
     "plan": "Plan",
     "reminder": {
       "body": "{workspace} çalışma alanının {plan} planında hâlâ {amount} açık tutar var. {date} tarihine kadar ödenmezse çalışma alanı Ücretsiz plana geçer.",
@@ -150,6 +155,41 @@
     "vatOutside": "Yok, AB dışında",
     "vatReverse": "Ters ödeme (Reverse charge)",
     "workspace": "Çalışma alanı"
+  },
+  "billingTrial": {
+    "amount": "Amount incl. VAT",
+    "chargedOn": "Charged on",
+    "cycle": "Billing cycle",
+    "deletion": {
+      "body": "The {plan} plan of {workspace} has ended. A workspace needs a paid plan, so it will be deleted on {date}, with everything in it, unless you choose a plan before then.",
+      "button": "Bir plan seçin",
+      "heading": "{workspace} will be deleted on {date}",
+      "note": "Until you choose a plan, the workspace is locked. You get this email because you manage billing for the workspace.",
+      "preview": "Choose a plan before {date} to keep the workspace.",
+      "subject": "\"{workspace}\" will be deleted on {date}"
+    },
+    "deletionTrial": {
+      "body": "The {plan} trial of {workspace} has ended without a paid plan. A workspace needs one, so it will be deleted on {date}, with everything in it, unless you choose a plan before then.",
+      "button": "Bir plan seçin",
+      "heading": "{workspace} will be deleted on {date}",
+      "note": "Until you choose a plan, the workspace is locked. You get this email because you manage billing for the workspace.",
+      "preview": "Choose a plan before {date} to keep the workspace.",
+      "subject": "\"{workspace}\" will be deleted on {date}"
+    },
+    "ending": {
+      "body": "The {plan} trial of {workspace} ends on {date}. We then charge {amount} to the card you added, and the plan carries on.",
+      "button": "Manage billing",
+      "heading": "Your trial ends on {date}",
+      "note": "To change the plan, the seats or the billing cycle, or to cancel, go to Settings › Billing before {date}. If you cancel, nothing is charged. You get this email because you manage billing for the workspace.",
+      "preview": "We charge {amount} to your card on {date}.",
+      "subject": "Your trial for \"{workspace}\" ends on {date}"
+    },
+    "kicker": "Faturalandırma",
+    "monthly": "Aylık",
+    "plan": "Plan",
+    "seats": "Koltuklar",
+    "workspace": "Çalışma alanı",
+    "yearly": "Yıllık"
   },
   "billingUsage": {
     "button": "Kullanımı görüntüle",

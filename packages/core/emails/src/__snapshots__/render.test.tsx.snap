@@ -1088,6 +1088,214 @@ Of open deze link: https://app.weldsuite.eu/public/billing/pay/token
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'billing.dunning' / 'reminderNoMethodPaidPlanRequired' / 'en' > matches the text snapshot 1`] = `
+"Reminder: "Acme Studio" still needs a payment method
+
+Billing
+
+Your plan still needs a payment method
+
+The Business plan of Acme Studio still has € 90,75 open because there is no payment method on file. If it isn’t paid by 7 januari 2027, the plan ends and the workspace is locked. It is deleted 30 days later, with everything in it, unless you choose a plan.
+
+Workspace: Acme Studio
+
+Plan: Business
+
+Amount due: € 90,75
+
+Plan ends on: 7 januari 2027
+
+Paying the open amount saves your payment method for the next renewals. You get this email because you manage billing for the workspace.
+
+Pay and add payment method https://app.weldsuite.eu/public/billing/pay/token
+
+Or open this link: https://app.weldsuite.eu/public/billing/pay/token
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.dunning' / 'reminderNoMethodPaidPlanRequired' / 'es' > matches the text snapshot 1`] = `
+"Recordatorio: "Acme Studio" sigue necesitando un método de pago
+
+Facturación
+
+Tu plan sigue necesitando un método de pago
+
+El plan Business de Acme Studio tiene aún € 90,75 pendientes porque no hay ningún método de pago registrado. Si no se paga antes del 7 januari 2027, el plan terminará y el espacio de trabajo quedará bloqueado. Se eliminará 30 días después, con todo su contenido, a menos que elijas un plan.
+
+Espacio de trabajo: Acme Studio
+
+Plan: Business
+
+Importe pendiente: € 90,75
+
+El plan termina el: 7 januari 2027
+
+Al pagar el importe pendiente, se guarda tu método de pago para las próximas renovaciones. Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Pagar y añadir método de pago https://app.weldsuite.eu/public/billing/pay/token
+
+O abre este enlace: https://app.weldsuite.eu/public/billing/pay/token
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.dunning' / 'reminderNoMethodPaidPlanRequired' / 'fr' > matches the text snapshot 1`] = `
+"Rappel : "Acme Studio" a toujours besoin d'un mode de paiement
+
+Facturation
+
+Votre offre a toujours besoin d'un mode de paiement
+
+L'offre Business de Acme Studio a encore € 90,75 en attente car aucun mode de paiement n'est enregistré. Si ce montant n'est pas réglé d'ici le 7 januari 2027, l'offre prend fin et l'espace de travail est verrouillé. Il sera supprimé 30 jours plus tard, avec tout son contenu, sauf si vous choisissez une offre.
+
+Espace de travail: Acme Studio
+
+Offre: Business
+
+Montant dû: € 90,75
+
+L'offre se termine le: 7 januari 2027
+
+En réglant le montant en attente, vous enregistrez votre mode de paiement pour les prochains renouvellements. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Payer et ajouter un mode de paiement https://app.weldsuite.eu/public/billing/pay/token
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/public/billing/pay/token
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.dunning' / 'reminderNoMethodPaidPlanRequired' / 'nl' > matches the text snapshot 1`] = `
+"Herinnering: "Acme Studio" heeft nog een betaalmethode nodig
+
+Facturatie
+
+Je abonnement heeft nog een betaalmethode nodig
+
+Voor het Business-abonnement van Acme Studio staat nog € 90,75 open, omdat er geen betaalmethode is. Is dat op 7 januari 2027 niet betaald, dan stopt het abonnement en gaat de werkruimte op slot. 30 dagen later wordt hij verwijderd, met alles erin, tenzij je een abonnement kiest.
+
+Werkruimte: Acme Studio
+
+Abonnement: Business
+
+Openstaand bedrag: € 90,75
+
+Abonnement stopt op: 7 januari 2027
+
+Met de betaling van het openstaande bedrag sla je ook de betaalmethode op voor de volgende verlengingen. Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.
+
+Betalen en betaalmethode toevoegen https://app.weldsuite.eu/public/billing/pay/token
+
+Of open deze link: https://app.weldsuite.eu/public/billing/pay/token
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.dunning' / 'reminderPaidPlanRequired' / 'en' > matches the text snapshot 1`] = `
+"Reminder: a payment is open for "Acme Studio"
+
+Billing
+
+Your payment is still open
+
+The Business plan of Acme Studio still has € 90,75 open. If it isn’t paid by 7 januari 2027, the plan ends and the workspace is locked. It is deleted 30 days later, with everything in it, unless you choose a plan.
+
+Workspace: Acme Studio
+
+Plan: Business
+
+Amount due: € 90,75
+
+Plan ends on: 7 januari 2027
+
+You get this email because you manage billing for the workspace.
+
+Pay now https://app.weldsuite.eu/public/billing/pay/token
+
+Or open this link: https://app.weldsuite.eu/public/billing/pay/token
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.dunning' / 'reminderPaidPlanRequired' / 'es' > matches the text snapshot 1`] = `
+"Recordatorio: hay un pago pendiente de "Acme Studio"
+
+Facturación
+
+Tu pago sigue pendiente
+
+El plan Business de Acme Studio tiene aún € 90,75 pendientes. Si no se paga antes del 7 januari 2027, el plan terminará y el espacio de trabajo quedará bloqueado. Se eliminará 30 días después, con todo su contenido, a menos que elijas un plan.
+
+Espacio de trabajo: Acme Studio
+
+Plan: Business
+
+Importe pendiente: € 90,75
+
+El plan termina el: 7 januari 2027
+
+Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Pagar ahora https://app.weldsuite.eu/public/billing/pay/token
+
+O abre este enlace: https://app.weldsuite.eu/public/billing/pay/token
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.dunning' / 'reminderPaidPlanRequired' / 'fr' > matches the text snapshot 1`] = `
+"Rappel : un paiement est en attente pour "Acme Studio"
+
+Facturation
+
+Votre paiement est toujours en attente
+
+L'offre Business de Acme Studio a encore € 90,75 en attente. Si ce montant n'est pas réglé d'ici le 7 januari 2027, l'offre prend fin et l'espace de travail est verrouillé. Il sera supprimé 30 jours plus tard, avec tout son contenu, sauf si vous choisissez une offre.
+
+Espace de travail: Acme Studio
+
+Offre: Business
+
+Montant dû: € 90,75
+
+L'offre se termine le: 7 januari 2027
+
+Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Payer maintenant https://app.weldsuite.eu/public/billing/pay/token
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/public/billing/pay/token
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.dunning' / 'reminderPaidPlanRequired' / 'nl' > matches the text snapshot 1`] = `
+"Herinnering: er staat een betaling open voor "Acme Studio"
+
+Facturatie
+
+Je betaling staat nog open
+
+Voor het Business-abonnement van Acme Studio staat nog € 90,75 open. Is dat op 7 januari 2027 niet betaald, dan stopt het abonnement en gaat de werkruimte op slot. 30 dagen later wordt hij verwijderd, met alles erin, tenzij je een abonnement kiest.
+
+Werkruimte: Acme Studio
+
+Abonnement: Business
+
+Openstaand bedrag: € 90,75
+
+Abonnement stopt op: 7 januari 2027
+
+Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.
+
+Nu betalen https://app.weldsuite.eu/public/billing/pay/token
+
+Of open deze link: https://app.weldsuite.eu/public/billing/pay/token
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'billing.dunning' / 'upcoming' / 'en' > matches the text snapshot 1`] = `
 "Add a payment method for "Acme Studio" before 14 december 2026
 
@@ -1176,6 +1384,102 @@ Abonnement: Business
 Wordt verlengd op: 14 december 2026
 
 Lukt de betaling van de verlenging niet, dan blijft je abonnement nog even werken en gaat de werkruimte daarna over op het gratis abonnement. Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.
+
+Betaalmethode toevoegen https://app.weldsuite.eu/settings/billing
+
+Of open deze link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.dunning' / 'upcomingPaidPlanRequired' / 'en' > matches the text snapshot 1`] = `
+"Add a payment method for "Acme Studio" before 24 januari 2027
+
+Billing
+
+Add a payment method before 24 januari 2027
+
+The Business plan of Acme Studio renews on 24 januari 2027, but there is no payment method on file to charge it to. Add a payment method before 24 januari 2027 to keep Business.
+
+Workspace: Acme Studio
+
+Plan: Business
+
+Renews on: 24 januari 2027
+
+If the renewal can’t be charged, your plan keeps working for a short grace period. Then the workspace is locked, and deleted 30 days later unless you choose a plan. You get this email because you manage billing for the workspace.
+
+Add payment method https://app.weldsuite.eu/settings/billing
+
+Or open this link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.dunning' / 'upcomingPaidPlanRequired' / 'es' > matches the text snapshot 1`] = `
+"Añade un método de pago para "Acme Studio" antes del 24 januari 2027
+
+Facturación
+
+Añade un método de pago antes del 24 januari 2027
+
+El plan Business de Acme Studio se renueva el 24 januari 2027, pero no hay ningún método de pago registrado para cobrarlo. Añade un método de pago antes del 24 januari 2027 para mantener Business.
+
+Espacio de trabajo: Acme Studio
+
+Plan: Business
+
+Se renueva el: 24 januari 2027
+
+Si no se puede cobrar la renovación, tu plan seguirá funcionando durante un breve período de gracia. Después, el espacio de trabajo quedará bloqueado y se eliminará 30 días más tarde, a menos que elijas un plan. Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Añadir método de pago https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.dunning' / 'upcomingPaidPlanRequired' / 'fr' > matches the text snapshot 1`] = `
+"Ajoutez un mode de paiement pour "Acme Studio" avant le 24 januari 2027
+
+Facturation
+
+Ajoutez un mode de paiement avant le 24 januari 2027
+
+L'offre Business de Acme Studio sera renouvelée le 24 januari 2027, mais aucun mode de paiement n'est enregistré pour la régler. Ajoutez un mode de paiement avant le 24 januari 2027 pour conserver Business.
+
+Espace de travail: Acme Studio
+
+Offre: Business
+
+Renouvellement le: 24 januari 2027
+
+Si le renouvellement ne peut pas être prélevé, votre offre reste active pendant un court délai de grâce. L'espace de travail est ensuite verrouillé, puis supprimé 30 jours plus tard, sauf si vous choisissez une offre. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Ajouter un mode de paiement https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.dunning' / 'upcomingPaidPlanRequired' / 'nl' > matches the text snapshot 1`] = `
+"Voeg vóór 24 januari 2027 een betaalmethode toe voor "Acme Studio"
+
+Facturatie
+
+Voeg vóór 24 januari 2027 een betaalmethode toe
+
+Het Business-abonnement van Acme Studio wordt op 24 januari 2027 verlengd, maar er is nog geen betaalmethode om de verlenging mee te betalen. Voeg vóór 24 januari 2027 een betaalmethode toe om Business te houden.
+
+Werkruimte: Acme Studio
+
+Abonnement: Business
+
+Wordt verlengd op: 24 januari 2027
+
+Lukt de betaling van de verlenging niet, dan blijft je abonnement nog even werken. Daarna gaat de werkruimte op slot en wordt hij 30 dagen later verwijderd, tenzij je een abonnement kiest. Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.
 
 Betaalmethode toevoegen https://app.weldsuite.eu/settings/billing
 
@@ -1522,6 +1826,390 @@ De btw is verlegd: je geeft hem zelf aan in je btw-aangifte (artikel 196 van de 
 Open of print de factuur onder Geschiedenis in Instellingen › Facturering. Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.
 
 Open facturering https://app.weldsuite.eu/settings/billing
+
+Of open deze link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.trial' / 'deletion' / 'en' > matches the text snapshot 1`] = `
+""Acme Studio" will be deleted on 23 januari 2027
+
+Billing
+
+Acme Studio will be deleted on 23 januari 2027
+
+The Business plan of Acme Studio has ended. A workspace needs a paid plan, so it will be deleted on 23 januari 2027, with everything in it, unless you choose a plan before then.
+
+Until you choose a plan, the workspace is locked. You get this email because you manage billing for the workspace.
+
+Choose a plan https://app.weldsuite.eu/settings/billing
+
+Or open this link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.trial' / 'deletion' / 'es' > matches the text snapshot 1`] = `
+""Acme Studio" se eliminará el 23 januari 2027
+
+Facturación
+
+Acme Studio se eliminará el 23 januari 2027
+
+El plan Business de Acme Studio ha terminado. Un espacio de trabajo necesita un plan de pago, así que se eliminará el 23 januari 2027, con todo su contenido, a menos que elijas un plan antes de esa fecha.
+
+Hasta que elijas un plan, el espacio de trabajo está bloqueado. Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Elegir un plan https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.trial' / 'deletion' / 'fr' > matches the text snapshot 1`] = `
+""Acme Studio" sera supprimé le 23 januari 2027
+
+Facturation
+
+Acme Studio sera supprimé le 23 januari 2027
+
+L'offre Business de Acme Studio a pris fin. Un espace de travail a besoin d'une offre payante : il sera donc supprimé le 23 januari 2027, avec tout son contenu, sauf si vous choisissez une offre d'ici là.
+
+Tant que vous n'avez pas choisi d'offre, l'espace de travail est verrouillé. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Choisir une offre https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.trial' / 'deletion' / 'nl' > matches the text snapshot 1`] = `
+""Acme Studio" wordt op 23 januari 2027 verwijderd
+
+Facturatie
+
+Acme Studio wordt op 23 januari 2027 verwijderd
+
+Het Business-abonnement van Acme Studio is gestopt. Een werkruimte heeft een betaald abonnement nodig, dus op 23 januari 2027 wordt hij verwijderd, met alles erin, tenzij je voor die datum een abonnement kiest.
+
+Tot je een abonnement kiest, is de werkruimte op slot. Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.
+
+Kies een abonnement https://app.weldsuite.eu/settings/billing
+
+Of open deze link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.trial' / 'deletionTrial' / 'en' > matches the text snapshot 1`] = `
+""Acme Studio" will be deleted on 23 januari 2027
+
+Billing
+
+Acme Studio will be deleted on 23 januari 2027
+
+The Business trial of Acme Studio has ended without a paid plan. A workspace needs one, so it will be deleted on 23 januari 2027, with everything in it, unless you choose a plan before then.
+
+Until you choose a plan, the workspace is locked. You get this email because you manage billing for the workspace.
+
+Choose a plan https://app.weldsuite.eu/settings/billing
+
+Or open this link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.trial' / 'deletionTrial' / 'es' > matches the text snapshot 1`] = `
+""Acme Studio" se eliminará el 23 januari 2027
+
+Facturación
+
+Acme Studio se eliminará el 23 januari 2027
+
+La prueba del plan Business de Acme Studio ha terminado sin un plan de pago. Un espacio de trabajo lo necesita, así que se eliminará el 23 januari 2027, con todo su contenido, a menos que elijas un plan antes de esa fecha.
+
+Hasta que elijas un plan, el espacio de trabajo está bloqueado. Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Elegir un plan https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.trial' / 'deletionTrial' / 'fr' > matches the text snapshot 1`] = `
+""Acme Studio" sera supprimé le 23 januari 2027
+
+Facturation
+
+Acme Studio sera supprimé le 23 januari 2027
+
+L'essai de l'offre Business pour Acme Studio a pris fin sans offre payante. Un espace de travail en a besoin : il sera donc supprimé le 23 januari 2027, avec tout son contenu, sauf si vous choisissez une offre d'ici là.
+
+Tant que vous n'avez pas choisi d'offre, l'espace de travail est verrouillé. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Choisir une offre https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.trial' / 'deletionTrial' / 'nl' > matches the text snapshot 1`] = `
+""Acme Studio" wordt op 23 januari 2027 verwijderd
+
+Facturatie
+
+Acme Studio wordt op 23 januari 2027 verwijderd
+
+De proefperiode van Business voor Acme Studio is afgelopen zonder betaald abonnement. Een werkruimte heeft er een nodig, dus op 23 januari 2027 wordt hij verwijderd, met alles erin, tenzij je voor die datum een abonnement kiest.
+
+Tot je een abonnement kiest, is de werkruimte op slot. Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.
+
+Kies een abonnement https://app.weldsuite.eu/settings/billing
+
+Of open deze link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.trial' / 'ending' / 'en' > matches the text snapshot 1`] = `
+"Your trial for "Acme Studio" ends on 24 december 2026
+
+Billing
+
+Your trial ends on 24 december 2026
+
+The Business trial of Acme Studio ends on 24 december 2026. We then charge € 90,75 to the card you added, and the plan carries on.
+
+Workspace: Acme Studio
+
+Plan: Business
+
+Seats: 3
+
+Billing cycle: Monthly
+
+Amount incl. VAT: € 90,75
+
+Charged on: 24 december 2026
+
+To change the plan, the seats or the billing cycle, or to cancel, go to Settings › Billing before 24 december 2026. If you cancel, nothing is charged. You get this email because you manage billing for the workspace.
+
+Manage billing https://app.weldsuite.eu/settings/billing
+
+Or open this link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.trial' / 'ending' / 'es' > matches the text snapshot 1`] = `
+"Tu prueba de "Acme Studio" termina el 24 december 2026
+
+Facturación
+
+Tu prueba termina el 24 december 2026
+
+La prueba del plan Business de Acme Studio termina el 24 december 2026. Ese día cobraremos € 90,75 en la tarjeta que añadiste y el plan continuará.
+
+Espacio de trabajo: Acme Studio
+
+Plan: Business
+
+Puestos: 3
+
+Ciclo de facturación: Mensual
+
+Importe con IVA: € 90,75
+
+Se cobra el: 24 december 2026
+
+Para cambiar el plan, los puestos o el ciclo de facturación, o para cancelar, ve a Ajustes › Facturación antes del 24 december 2026. Si cancelas, no se cobra nada. Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Gestionar facturación https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.trial' / 'ending' / 'fr' > matches the text snapshot 1`] = `
+"Votre essai pour "Acme Studio" se termine le 24 december 2026
+
+Facturation
+
+Votre essai se termine le 24 december 2026
+
+L'essai de l'offre Business pour Acme Studio se termine le 24 december 2026. Nous prélèverons alors € 90,75 sur la carte que vous avez ajoutée, et l'offre continue.
+
+Espace de travail: Acme Studio
+
+Offre: Business
+
+Sièges: 3
+
+Cycle de facturation: Mensuel
+
+Montant TTC: € 90,75
+
+Prélevé le: 24 december 2026
+
+Pour changer d'offre, de nombre de sièges ou de cycle de facturation, ou pour résilier, rendez-vous dans Paramètres › Facturation avant le 24 december 2026. Si vous résiliez, rien n'est prélevé. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Gérer la facturation https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.trial' / 'ending' / 'nl' > matches the text snapshot 1`] = `
+"Je proefperiode voor "Acme Studio" eindigt op 24 december 2026
+
+Facturatie
+
+Je proefperiode eindigt op 24 december 2026
+
+De proefperiode van Business voor Acme Studio eindigt op 24 december 2026. Dan schrijven we € 90,75 af van de kaart die je hebt toegevoegd, en loopt het abonnement door.
+
+Werkruimte: Acme Studio
+
+Abonnement: Business
+
+Plaatsen: 3
+
+Factureringsperiode: Maandelijks
+
+Bedrag incl. btw: € 90,75
+
+Afgeschreven op: 24 december 2026
+
+Wil je het abonnement, het aantal plaatsen of de factureringsperiode wijzigen, of opzeggen? Doe dat vóór 24 december 2026 in Instellingen › Facturatie. Zeg je op, dan wordt er niets afgeschreven. Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.
+
+Facturatie beheren https://app.weldsuite.eu/settings/billing
+
+Of open deze link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.trial' / 'endingYearly' / 'en' > matches the text snapshot 1`] = `
+"Your trial for "Acme Studio" ends on 24 december 2026
+
+Billing
+
+Your trial ends on 24 december 2026
+
+The Starter trial of Acme Studio ends on 24 december 2026. We then charge € 907,50 to the card you added, and the plan carries on.
+
+Workspace: Acme Studio
+
+Plan: Starter
+
+Seats: 5
+
+Billing cycle: Yearly
+
+Amount incl. VAT: € 907,50
+
+Charged on: 24 december 2026
+
+To change the plan, the seats or the billing cycle, or to cancel, go to Settings › Billing before 24 december 2026. If you cancel, nothing is charged. You get this email because you manage billing for the workspace.
+
+Manage billing https://app.weldsuite.eu/settings/billing
+
+Or open this link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.trial' / 'endingYearly' / 'es' > matches the text snapshot 1`] = `
+"Tu prueba de "Acme Studio" termina el 24 december 2026
+
+Facturación
+
+Tu prueba termina el 24 december 2026
+
+La prueba del plan Starter de Acme Studio termina el 24 december 2026. Ese día cobraremos € 907,50 en la tarjeta que añadiste y el plan continuará.
+
+Espacio de trabajo: Acme Studio
+
+Plan: Starter
+
+Puestos: 5
+
+Ciclo de facturación: Anual
+
+Importe con IVA: € 907,50
+
+Se cobra el: 24 december 2026
+
+Para cambiar el plan, los puestos o el ciclo de facturación, o para cancelar, ve a Ajustes › Facturación antes del 24 december 2026. Si cancelas, no se cobra nada. Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Gestionar facturación https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.trial' / 'endingYearly' / 'fr' > matches the text snapshot 1`] = `
+"Votre essai pour "Acme Studio" se termine le 24 december 2026
+
+Facturation
+
+Votre essai se termine le 24 december 2026
+
+L'essai de l'offre Starter pour Acme Studio se termine le 24 december 2026. Nous prélèverons alors € 907,50 sur la carte que vous avez ajoutée, et l'offre continue.
+
+Espace de travail: Acme Studio
+
+Offre: Starter
+
+Sièges: 5
+
+Cycle de facturation: Annuel
+
+Montant TTC: € 907,50
+
+Prélevé le: 24 december 2026
+
+Pour changer d'offre, de nombre de sièges ou de cycle de facturation, ou pour résilier, rendez-vous dans Paramètres › Facturation avant le 24 december 2026. Si vous résiliez, rien n'est prélevé. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Gérer la facturation https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.trial' / 'endingYearly' / 'nl' > matches the text snapshot 1`] = `
+"Je proefperiode voor "Acme Studio" eindigt op 24 december 2026
+
+Facturatie
+
+Je proefperiode eindigt op 24 december 2026
+
+De proefperiode van Starter voor Acme Studio eindigt op 24 december 2026. Dan schrijven we € 907,50 af van de kaart die je hebt toegevoegd, en loopt het abonnement door.
+
+Werkruimte: Acme Studio
+
+Abonnement: Starter
+
+Plaatsen: 5
+
+Factureringsperiode: Jaarlijks
+
+Bedrag incl. btw: € 907,50
+
+Afgeschreven op: 24 december 2026
+
+Wil je het abonnement, het aantal plaatsen of de factureringsperiode wijzigen, of opzeggen? Doe dat vóór 24 december 2026 in Instellingen › Facturatie. Zeg je op, dan wordt er niets afgeschreven. Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.
+
+Facturatie beheren https://app.weldsuite.eu/settings/billing
 
 Of open deze link: https://app.weldsuite.eu/settings/billing
 

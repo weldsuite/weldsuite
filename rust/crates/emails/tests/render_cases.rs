@@ -382,6 +382,25 @@ fn render(case: &Case) -> RenderedEmail {
                 ends_on: s(p, "endsOn"),
                 url: s(p, "url"),
                 no_method: p["noMethod"].as_bool() == Some(true),
+                paid_plan_required: p["paidPlanRequired"].as_bool() == Some(true),
+            },
+        ),
+        "billing.trial" => billing::trial(
+            locale,
+            &brand,
+            &billing::Trial {
+                kind: match p["kind"].as_str() {
+                    Some("deletion") => billing::TrialKind::Deletion,
+                    _ => billing::TrialKind::Ending,
+                },
+                workspace_name: s(p, "workspaceName"),
+                plan_name: s(p, "planName"),
+                seats: s(p, "seats"),
+                yearly: p["yearly"].as_bool() == Some(true),
+                amount: s(p, "amount"),
+                date: s(p, "date"),
+                url: s(p, "url"),
+                trial: p["trial"].as_bool() == Some(true),
             },
         ),
         "billing.wallet" => billing::wallet(

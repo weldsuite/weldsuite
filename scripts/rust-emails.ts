@@ -494,12 +494,14 @@ const SPECS: Spec[] = [
   // method; `nomethod`: a failed charge or its reminder for want of one.
   {
     id: 'billing.dunning',
-    flags: ['reminder', 'ended', 'upcoming', 'nomethod'],
+    flags: ['reminder', 'ended', 'upcoming', 'nomethod', 'paidplan'],
     fields: ['workspace_name', 'plan_name', 'amount', 'ends_on', 'url'],
-    // One kind at a time; `nomethod` only words `failed` and `reminder`.
+    // One kind at a time; `nomethod` only words `failed` and `reminder`,
+    // `paidplan` (ADR BILL-020) only `reminder` and `upcoming`.
     exclude: (f) =>
       ['reminder', 'ended', 'upcoming'].filter((k) => f.has(k)).length > 1 ||
-      (f.has('nomethod') && (f.has('ended') || f.has('upcoming'))),
+      (f.has('nomethod') && (f.has('ended') || f.has('upcoming'))) ||
+      (f.has('paidplan') && !f.has('reminder') && !f.has('upcoming')),
     props: (f) => ({
       kind: dunningKind(f),
       workspaceName: S('workspace_name'),
@@ -508,6 +510,7 @@ const SPECS: Spec[] = [
       endsOn: S('ends_on'),
       url: S('url'),
       noMethod: f.has('nomethod'),
+      paidPlanRequired: f.has('paidplan'),
     }),
   },
   // The credit wallet (ADR BILL-018): no flag, the wallet is empty;
@@ -569,6 +572,28 @@ const SPECS: Spec[] = [
       vatAmount: S('vat_amount'),
       vatRate: S('vat_rate'),
       url: S('url'),
+    }),
+  },
+  // A new workspace's card trial (ADR BILL-020). No flag: the trial ends in
+  // seven days and the card is charged then (`yearly` for a yearly cycle);
+  // `deletion`: the plan ended and the workspace is deleted unless a plan is
+  // chosen (`trial` when it ended during its trial).
+  {
+    id: 'billing.trial',
+    flags: ['yearly', 'deletion', 'trial'],
+    fields: ['workspace_name', 'plan_name', 'seats', 'amount', 'date', 'url'],
+    // `yearly` only words the reminder, `trial` only the deletion notice.
+    exclude: (f) => (f.has('deletion') && f.has('yearly')) || (!f.has('deletion') && f.has('trial')),
+    props: (f) => ({
+      kind: f.has('deletion') ? 'deletion' : 'ending',
+      workspaceName: S('workspace_name'),
+      planName: S('plan_name'),
+      seats: S('seats'),
+      yearly: f.has('yearly'),
+      amount: S('amount'),
+      date: S('date'),
+      url: S('url'),
+      trial: f.has('trial'),
     }),
   },
   // WeldFlow's published status report: the overall colour is two flags (none:

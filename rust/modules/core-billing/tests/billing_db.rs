@@ -11,7 +11,10 @@
 //! for one when the renewal is refused, and paying through the pay link.
 //! And the monthly invoice of the storefront fees Mollie collected. And a
 //! new workspace's card trial (ADR BILL-020): started by a card, changed for
-//! free, charged when it ends, and ended without Free to fall back to.
+//! free, its billing owners reminded once seven days before its end, charged
+//! when it ends, and ended without Free to fall back to, with an email that
+//! says when the workspace will be deleted; a cancelled trial gets no
+//! reminder, and that email when it ends.
 
 #![allow(
     clippy::disallowed_methods,
@@ -34,8 +37,9 @@ use weldsuite_core_billing::trial;
 use weldsuite_core_billing::{
     AddonSource, BillingError, BillingMail, BillingMailKind, BillingMailer, BillingSettings,
     BillingState, InboxCharge, InvoiceIssuer, InvoiceMail, IssueRequest, IssuedInvoice, Language,
-    Line, LineKind, MovedAccount, Settled, TopUpRequest, Treatment, UsageMail, WalletMail,
-    WalletMailKind, charge_inbox_added, inbox_line, quote_top_up, settle_payment,
+    Line, LineKind, MovedAccount, Settled, TopUpRequest, Treatment, TrialMail, TrialMailKind,
+    UsageMail, WalletMail, WalletMailKind, charge_inbox_added, inbox_line, quote_top_up,
+    settle_payment,
 };
 use weldsuite_ports::{
     BoxFuture, DynOutboundHttp, HttpRequest, HttpResponse, OutboundHttp, PortError,
@@ -230,6 +234,7 @@ struct RecordingMailer {
     invoices: Mutex<Vec<InvoiceMail>>,
     wallet: Mutex<Vec<WalletMail>>,
     usage: Mutex<Vec<UsageMail>>,
+    trial: Mutex<Vec<TrialMail>>,
     refuse: AtomicBool,
 }
 
@@ -267,6 +272,11 @@ impl BillingMailer for RecordingMailer {
 
     fn send_usage<'a>(&'a self, mail: &'a UsageMail) -> BoxFuture<'a, Result<(), String>> {
         self.usage.lock().expect("lock").push(mail.clone());
+        Box::pin(std::future::ready(Ok(())))
+    }
+
+    fn send_trial<'a>(&'a self, mail: &'a TrialMail) -> BoxFuture<'a, Result<(), String>> {
+        self.trial.lock().expect("lock").push(mail.clone());
         Box::pin(std::future::ready(Ok(())))
     }
 }
@@ -965,6 +975,10 @@ async fn a_workspace_moved_from_global_adds_a_payment_method() {
     assert_eq!(mails.len(), 3);
     assert_eq!(mails[2].kind, BillingMailKind::PaymentReminder);
     assert!(mails[2].no_method);
+    assert!(
+        mails.iter().all(|mail| !mail.paid_plan_required),
+        "this one falls back to Free, and its emails say so"
+    );
 
     // 5. The pay link works without a Mollie customer: one is made, and
     // paying saves the payment method and clears the open charge.
@@ -1466,6 +1480,18 @@ async fn storefront_fees_are_invoiced_once_a_month() {
     reset(&master, &tenant).await;
 }
 
+/// The trial emails sent about the test's workspace, in order.
+fn trial_mails(mailer: &RecordingMailer) -> Vec<TrialMail> {
+    mailer
+        .trial
+        .lock()
+        .expect("lock")
+        .iter()
+        .filter(|mail| mail.workspace_id == WS)
+        .cloned()
+        .collect()
+}
+
 /// The `deleted on` of the test's workspace, as text.
 async fn scheduled_deletion(master: &PgPool) -> Option<String> {
     sqlx::query_scalar(
@@ -1592,7 +1618,34 @@ async fn a_new_workspace_trial_from_card_to_first_charge() {
     assert_eq!(mollie.created.lock().expect("lock").len(), sent);
     assert_eq!(workspace(&master).await["seats"], 3);
 
-    // 5. The trial ends: the first charge, for what the trial has by then.
+    // 5. Seven days before the trial ends, its billing owners are told what
+    // the card will be charged and when, once: the plan, seats and cycle
+    // it has, VAT included, in the billing details' language (Dutch).
+    let report = run_renewals(&state, datetime!(2026-12-17 08:30:00 UTC)).await;
+    assert_eq!(report.trial_reminders, 0, "not yet: {report:?}");
+    let report = run_renewals(&state, datetime!(2026-12-17 09:30:00 UTC)).await;
+    assert_eq!(report.trial_reminders, 1, "{report:?}");
+    assert_eq!(report.charged, 0, "{report:?}");
+    let reminders = trial_mails(&mailer);
+    assert_eq!(reminders.len(), 1, "{reminders:?}");
+    let reminder = &reminders[0];
+    assert_eq!(reminder.kind, TrialMailKind::Ending);
+    assert_eq!(reminder.plan_name, "Business");
+    assert_eq!(reminder.seats.as_deref(), Some("3"));
+    assert!(!reminder.yearly);
+    assert_eq!(reminder.amount.as_deref(), Some("€ 90,75"), "3 × €25 + 21%");
+    assert_eq!(reminder.date, "24 december 2026");
+    assert_eq!(reminder.recipients, ["billing@billingdb.test"]);
+    assert_eq!(
+        reminder.billing_url, state.settings.return_url,
+        "Settings › Billing"
+    );
+    let report = run_renewals(&state, datetime!(2026-12-18 09:30:00 UTC)).await;
+    assert_eq!(report.trial_reminders, 0, "once per trial: {report:?}");
+    assert_eq!(trial_mails(&mailer).len(), 1);
+    assert_eq!(mollie.created.lock().expect("lock").len(), sent);
+
+    // 6. The trial ends: the first charge, for what the trial has by then.
     let t2 = datetime!(2026-12-24 09:30:00 UTC);
     let report = run_renewals(&state, t2).await;
     assert_eq!(report.charged, 1, "{report:?}");
@@ -1604,12 +1657,30 @@ async fn a_new_workspace_trial_from_card_to_first_charge() {
     assert_eq!(ws["end"], "2027-01-24T09:00:00");
     assert_eq!(issuer.issued.lock().expect("lock").len(), 1);
 
-    // 6. The next charge fails and stays open past the grace period: no Free
+    // 7. The next charge fails and stays open past the grace period: no Free
     // to fall back to, so the plan ends with 30 days before deletion, and
-    // nobody is told the workspace is on Free.
+    // the billing owners are told that date, not that it is on Free. The
+    // failure email and the reminder halfway say so too (`paid_plan_required`
+    // words them for the pay-or-delete window instead of Free).
     *mollie.recurring_status.lock().expect("lock") = "failed".to_owned();
     let t3 = datetime!(2027-01-24 09:30:00 UTC);
     assert_eq!(run_renewals(&state, t3).await.past_due, 1);
+    let report = run_renewals(&state, datetime!(2027-01-31 10:00:00 UTC)).await;
+    assert_eq!(report.reminded, 1, "{report:?}");
+    let dunning = mails_for(&mailer, WS);
+    let kinds: Vec<_> = dunning.iter().map(|mail| mail.kind).collect();
+    assert_eq!(
+        kinds,
+        [
+            BillingMailKind::PaymentFailed,
+            BillingMailKind::PaymentReminder
+        ]
+    );
+    assert!(
+        dunning.iter().all(|mail| mail.paid_plan_required),
+        "{dunning:?}"
+    );
+    assert_eq!(dunning[1].ends_on.as_deref(), Some("7 februari 2027"));
     let t4 = datetime!(2027-02-08 10:00:00 UTC);
     let report = run_renewals(&state, t4).await;
     assert_eq!(report.ended, 1, "{report:?}");
@@ -1626,6 +1697,98 @@ async fn a_new_workspace_trial_from_card_to_first_charge() {
             .all(|mail| mail.kind != BillingMailKind::PlanEnded),
         "no \"now on Free\" email"
     );
+    let mails = trial_mails(&mailer);
+    assert_eq!(mails.len(), 2, "{mails:?}");
+    let notice = &mails[1];
+    assert_eq!(notice.kind, TrialMailKind::Deletion);
+    assert_eq!(notice.date, "10 maart 2027");
+    assert_eq!(notice.plan_name, "Business");
+    assert!(!notice.trial, "it ended as a paid plan");
+    assert_eq!(notice.recipients, ["billing@billingdb.test"]);
+
+    reset(&master, &tenant).await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_cancelled_trial_ends_with_a_deletion_notice() {
+    let Some((master, tenant)) = databases().await else {
+        eprintln!("skipped: WELDSUITE_TEST_MASTER_URL / WELDSUITE_TEST_TENANT_URL unset");
+        return;
+    };
+    let _serial = serial().await;
+    reset(&master, &tenant).await;
+    seed_plans(&master).await;
+    seed_details(&tenant).await;
+    exec(
+        &master,
+        "insert into workspaces (id, clerk_org_id, name, slug, plan_id, is_active, paid_plan_required,
+             scheduled_deletion_at)
+         values ($1, $2, 'Billing DB', 'billing-db-test', null, true, true, '2027-01-09 09:00:00')",
+        &[WS, ORG],
+    )
+    .await;
+    let mollie = Arc::new(FakeMollie::default());
+    *mollie.recurring_status.lock().expect("lock") = "paid".to_owned();
+    let issuer = Arc::new(CountingIssuer::default());
+    let inboxes = Arc::new(FakeInboxes::default());
+    let mailer = Arc::new(RecordingMailer::default());
+    let state = state(&master, &tenant, &mollie, &issuer, &inboxes, &mailer);
+    let actor = Actor {
+        workspace_id: WS.to_owned(),
+        user_id: Some("user_billingdb".to_owned()),
+        tenant: Some(tenant.clone()),
+    };
+    let input = CheckoutInput {
+        plan_id: PLAN.to_owned(),
+        seats: 2,
+        cycle: Cycle::Monthly,
+        success_url: None,
+        cancel_url: None,
+    };
+    trial::checkout(&state, &master, None, &actor, &input)
+        .await
+        .expect("trial checkout");
+    let t0 = datetime!(2026-12-10 09:00:00 UTC);
+    assert_eq!(
+        pay(&state, &mollie, "tr_billingdb1", t0).await,
+        Settled::TrialStarted
+    );
+    let sent = mollie.created.lock().expect("lock").len();
+
+    // 1. Cancelled during the trial: it ends with the trial, so there is no
+    // reminder of a charge that won't come.
+    engine::cancel(&master, WS, datetime!(2026-12-12 10:00:00 UTC))
+        .await
+        .expect("cancel");
+    let report = run_renewals(&state, datetime!(2026-12-17 09:30:00 UTC)).await;
+    assert_eq!(report.trial_reminders, 0, "{report:?}");
+    assert!(trial_mails(&mailer).is_empty());
+
+    // 2. The trial ends: nothing is charged, the plan ends with 30 days
+    // before deletion, and the billing owners are told the date.
+    let report = run_renewals(&state, datetime!(2026-12-24 09:30:00 UTC)).await;
+    assert_eq!(report.ended, 1, "{report:?}");
+    assert_eq!(report.charged, 0, "{report:?}");
+    assert_eq!(mollie.created.lock().expect("lock").len(), sent);
+    assert_eq!(workspace(&master).await["status"], "canceled");
+    assert_eq!(
+        scheduled_deletion(&master).await.as_deref(),
+        Some("2027-01-23T09:30:00")
+    );
+    let mails = trial_mails(&mailer);
+    assert_eq!(mails.len(), 1, "{mails:?}");
+    let notice = &mails[0];
+    assert_eq!(notice.kind, TrialMailKind::Deletion);
+    assert!(notice.trial, "it ended during its trial");
+    assert_eq!(notice.plan_name, "Business");
+    assert_eq!(notice.date, "23 januari 2027");
+    assert_eq!(notice.recipients, ["billing@billingdb.test"]);
+    assert!(mails_for(&mailer, WS).is_empty(), "no dunning email");
+
+    // 3. Once: the plan has ended, so later runs send nothing more.
+    let report = run_renewals(&state, datetime!(2026-12-25 09:30:00 UTC)).await;
+    assert_eq!(report.ended, 0, "{report:?}");
+    assert_eq!(trial_mails(&mailer).len(), 1);
 
     reset(&master, &tenant).await;
 }
