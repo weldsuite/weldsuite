@@ -1159,6 +1159,11 @@ pub(crate) async fn purge_file(
                 return Err(not_found("File", &id));
             };
             revoke_presentation_links(&caller, &state, &presentations).await;
+            crate::links::forget_purged_links(
+                caller.master(&state).as_ref(),
+                std::slice::from_ref(&id),
+            )
+            .await;
             let mut keys: Vec<String> = files_db::storage_key(&row)
                 .map(str::to_owned)
                 .into_iter()
@@ -1236,6 +1241,7 @@ pub(crate) async fn purge_folder(
             let presentations = files_db::presentation_ids(&caller.db, &ids).await?;
             folders_db::purge_folder(&caller.db, &tree_ids).await?;
             revoke_presentation_links(&caller, &state, &presentations).await;
+            crate::links::forget_purged_links(caller.master(&state).as_ref(), &ids).await;
             caller.publish(
                 &state,
                 FOLDER_PURGED,
@@ -1295,6 +1301,20 @@ pub(crate) async fn empty_trash(State(state): State<CoreFilesState>, caller: Cal
                 folders_db::list_purged_presentation_ids(db, &file_ids, &folder_ids).await?;
             folders_db::purge_trashed(db, &file_ids, &folder_ids).await?;
             revoke_presentation_links(&caller, &state, &presentations).await;
+            // The files of purged folders go too.
+            let purged_files: Vec<String> = file_ids
+                .iter()
+                .cloned()
+                .chain(
+                    in_folders
+                        .iter()
+                        .filter(|f| {
+                            text(f, "folderId").is_some_and(|id| folder_ids.iter().any(|f| f == id))
+                        })
+                        .filter_map(|f| text(f, "id").map(str::to_owned)),
+                )
+                .collect();
+            crate::links::forget_purged_links(caller.master(&state).as_ref(), &purged_files).await;
             ok(json!({ "emptied": true }))
         }
         .await,

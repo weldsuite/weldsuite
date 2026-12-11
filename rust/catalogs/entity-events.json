@@ -430,6 +430,9 @@
     "approved",
     "rejected"
   ],
+  "drive_settings": [
+    "updated"
+  ],
   "email": [
     "created",
     "updated",
@@ -476,6 +479,11 @@
     "purged",
     "shared",
     "unshared"
+  ],
+  "file_link": [
+    "created",
+    "updated",
+    "deleted"
   ],
   "fiscal_document": [
     "created",

@@ -124,6 +124,7 @@ pub mod document_versions;
 pub mod documents;
 pub mod domain_transfers;
 pub mod domains;
+pub mod drive_links;
 pub mod drive_shares;
 pub mod email_forwards;
 pub mod email_templates;
@@ -693,6 +694,7 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<documents::Entity>(&documents::DDL),
         crate::snapshot::table::<domain_transfers::Entity>(&domain_transfers::DDL),
         crate::snapshot::table::<domains::Entity>(&domains::DDL),
+        crate::snapshot::table::<drive_links::Entity>(&drive_links::DDL),
         crate::snapshot::table::<drive_shares::Entity>(&drive_shares::DDL),
         crate::snapshot::table::<email_forwards::Entity>(&email_forwards::DDL),
         crate::snapshot::table::<email_templates::Entity>(&email_templates::DDL),
@@ -1386,6 +1388,7 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
         "documents" => json(Box::pin(documents::Entity::find().all(db)).await?),
         "domain_transfers" => json(Box::pin(domain_transfers::Entity::find().all(db)).await?),
         "domains" => json(Box::pin(domains::Entity::find().all(db)).await?),
+        "drive_links" => json(Box::pin(drive_links::Entity::find().all(db)).await?),
         "drive_shares" => json(Box::pin(drive_shares::Entity::find().all(db)).await?),
         "email_forwards" => json(Box::pin(email_forwards::Entity::find().all(db)).await?),
         "email_templates" => json(Box::pin(email_templates::Entity::find().all(db)).await?),

@@ -117,6 +117,8 @@
     "./domains/storage": "./src/domains/storage.ts",
     "./schemas/drive": "./src/schemas/drive.ts",
     "./schemas/drive-shares": "./src/schemas/drive-shares.ts",
+    "./schemas/drive-links": "./src/schemas/drive-links.ts",
+    "./domains/drive-public-links": "./src/domains/drive-public-links.ts",
     "./domains/drive": "./src/domains/drive.ts",
     "./schemas/time-entries": "./src/schemas/time-entries.ts",
     "./schemas/task-tags": "./src/schemas/task-tags.ts",

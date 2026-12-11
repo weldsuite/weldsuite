@@ -153,6 +153,8 @@ impl TrashPurgeJob {
         {
             tracing::warn!(%error, "trash purge: revoking presentation links failed");
         }
+        crate::links::forget_purged_links(self.master.as_ref(), std::slice::from_ref(&job.file_id))
+            .await;
         tracing::info!(file_id = job.file_id, "trash purge: file deleted for good");
         Ok(true)
     }

@@ -146,6 +146,7 @@ import { Route as PreviewWeldhostIndexRouteImport } from './routes/preview/weldh
 import { Route as PreviewWeldmailAccountIdRouteRouteImport } from './routes/preview/weldmail/$accountId/route'
 import { Route as PreviewWeldsheetsIndexRouteImport } from './routes/preview/weldsheets/index'
 import { Route as PreviewWeldslidesIndexRouteImport } from './routes/preview/weldslides/index'
+import { Route as SDriveTokenRouteImport } from './routes/s/drive/$token'
 import { Route as SPanelTokenRouteImport } from './routes/s/panel/$token'
 import { Route as SettingsActivityIndexRouteImport } from './routes/settings/activity/index'
 import { Route as SettingsAdvancedIndexRouteImport } from './routes/settings/advanced/index'
@@ -158,6 +159,7 @@ import { Route as SettingsAppsWeldcalendarRouteImport } from './routes/settings/
 import { Route as SettingsAppsWeldcommerceRouteImport } from './routes/settings/apps/weldcommerce'
 import { Route as SettingsAppsWeldcrmRouteImport } from './routes/settings/apps/weldcrm'
 import { Route as SettingsAppsWelddeskRouteRouteImport } from './routes/settings/apps/welddesk/route'
+import { Route as SettingsAppsWelddriveRouteImport } from './routes/settings/apps/welddrive'
 import { Route as SettingsAppsWeldflowRouteImport } from './routes/settings/apps/weldflow'
 import { Route as SettingsAppsWeldformsRouteImport } from './routes/settings/apps/weldforms'
 import { Route as SettingsAppsWeldhrRouteImport } from './routes/settings/apps/weldhr'
@@ -1386,6 +1388,11 @@ const PreviewWeldslidesIndexRoute = PreviewWeldslidesIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PreviewWeldslidesRouteRoute,
 } as any)
+const SDriveTokenRoute = SDriveTokenRouteImport.update({
+  id: '/s/drive/$token',
+  path: '/s/drive/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SPanelTokenRoute = SPanelTokenRouteImport.update({
   id: '/s/panel/$token',
   path: '/s/panel/$token',
@@ -1449,6 +1456,11 @@ const SettingsAppsWelddeskRouteRoute =
     path: '/apps/welddesk',
     getParentRoute: () => SettingsRouteRoute,
   } as any)
+const SettingsAppsWelddriveRoute = SettingsAppsWelddriveRouteImport.update({
+  id: '/apps/welddrive',
+  path: '/apps/welddrive',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
 const SettingsAppsWeldflowRoute = SettingsAppsWeldflowRouteImport.update({
   id: '/apps/weldflow',
   path: '/apps/weldflow',
@@ -4591,12 +4603,14 @@ export interface FileRoutesByFullPath {
   '/auth/login/$': typeof AuthLoginSplatRoute
   '/auth/register/$': typeof AuthRegisterSplatRoute
   '/objects/$slug/$recordId': typeof ObjectsSlugRecordIdRoute
+  '/s/drive/$token': typeof SDriveTokenRoute
   '/s/panel/$token': typeof SPanelTokenRoute
   '/settings/apps/social': typeof SettingsAppsSocialRoute
   '/settings/apps/weldbound': typeof SettingsAppsWeldboundRoute
   '/settings/apps/weldcalendar': typeof SettingsAppsWeldcalendarRoute
   '/settings/apps/weldcommerce': typeof SettingsAppsWeldcommerceRoute
   '/settings/apps/weldcrm': typeof SettingsAppsWeldcrmRoute
+  '/settings/apps/welddrive': typeof SettingsAppsWelddriveRoute
   '/settings/apps/weldflow': typeof SettingsAppsWeldflowRoute
   '/settings/apps/weldforms': typeof SettingsAppsWeldformsRoute
   '/settings/apps/weldhr': typeof SettingsAppsWeldhrRoute
@@ -5223,12 +5237,14 @@ export interface FileRoutesByTo {
   '/auth/login/$': typeof AuthLoginSplatRoute
   '/auth/register/$': typeof AuthRegisterSplatRoute
   '/objects/$slug/$recordId': typeof ObjectsSlugRecordIdRoute
+  '/s/drive/$token': typeof SDriveTokenRoute
   '/s/panel/$token': typeof SPanelTokenRoute
   '/settings/apps/social': typeof SettingsAppsSocialRoute
   '/settings/apps/weldbound': typeof SettingsAppsWeldboundRoute
   '/settings/apps/weldcalendar': typeof SettingsAppsWeldcalendarRoute
   '/settings/apps/weldcommerce': typeof SettingsAppsWeldcommerceRoute
   '/settings/apps/weldcrm': typeof SettingsAppsWeldcrmRoute
+  '/settings/apps/welddrive': typeof SettingsAppsWelddriveRoute
   '/settings/apps/weldflow': typeof SettingsAppsWeldflowRoute
   '/settings/apps/weldforms': typeof SettingsAppsWeldformsRoute
   '/settings/apps/weldhr': typeof SettingsAppsWeldhrRoute
@@ -5904,12 +5920,14 @@ export interface FileRoutesById {
   '/auth/login/$': typeof AuthLoginSplatRoute
   '/auth/register/$': typeof AuthRegisterSplatRoute
   '/objects/$slug/$recordId': typeof ObjectsSlugRecordIdRoute
+  '/s/drive/$token': typeof SDriveTokenRoute
   '/s/panel/$token': typeof SPanelTokenRoute
   '/settings/apps/social': typeof SettingsAppsSocialRoute
   '/settings/apps/weldbound': typeof SettingsAppsWeldboundRoute
   '/settings/apps/weldcalendar': typeof SettingsAppsWeldcalendarRoute
   '/settings/apps/weldcommerce': typeof SettingsAppsWeldcommerceRoute
   '/settings/apps/weldcrm': typeof SettingsAppsWeldcrmRoute
+  '/settings/apps/welddrive': typeof SettingsAppsWelddriveRoute
   '/settings/apps/weldflow': typeof SettingsAppsWeldflowRoute
   '/settings/apps/weldforms': typeof SettingsAppsWeldformsRoute
   '/settings/apps/weldhr': typeof SettingsAppsWeldhrRoute
@@ -6594,12 +6612,14 @@ export interface FileRouteTypes {
     | '/auth/login/$'
     | '/auth/register/$'
     | '/objects/$slug/$recordId'
+    | '/s/drive/$token'
     | '/s/panel/$token'
     | '/settings/apps/social'
     | '/settings/apps/weldbound'
     | '/settings/apps/weldcalendar'
     | '/settings/apps/weldcommerce'
     | '/settings/apps/weldcrm'
+    | '/settings/apps/welddrive'
     | '/settings/apps/weldflow'
     | '/settings/apps/weldforms'
     | '/settings/apps/weldhr'
@@ -7226,12 +7246,14 @@ export interface FileRouteTypes {
     | '/auth/login/$'
     | '/auth/register/$'
     | '/objects/$slug/$recordId'
+    | '/s/drive/$token'
     | '/s/panel/$token'
     | '/settings/apps/social'
     | '/settings/apps/weldbound'
     | '/settings/apps/weldcalendar'
     | '/settings/apps/weldcommerce'
     | '/settings/apps/weldcrm'
+    | '/settings/apps/welddrive'
     | '/settings/apps/weldflow'
     | '/settings/apps/weldforms'
     | '/settings/apps/weldhr'
@@ -7906,12 +7928,14 @@ export interface FileRouteTypes {
     | '/auth/login/$'
     | '/auth/register/$'
     | '/objects/$slug/$recordId'
+    | '/s/drive/$token'
     | '/s/panel/$token'
     | '/settings/apps/social'
     | '/settings/apps/weldbound'
     | '/settings/apps/weldcalendar'
     | '/settings/apps/weldcommerce'
     | '/settings/apps/weldcrm'
+    | '/settings/apps/welddrive'
     | '/settings/apps/weldflow'
     | '/settings/apps/weldforms'
     | '/settings/apps/weldhr'
@@ -8539,6 +8563,7 @@ export interface RootRouteChildren {
   WelcomeIndexRoute: typeof WelcomeIndexRoute
   WeldsocialIndexRoute: typeof WeldsocialIndexRoute
   ObjectsSlugRecordIdRoute: typeof ObjectsSlugRecordIdRoute
+  SDriveTokenRoute: typeof SDriveTokenRoute
   SPanelTokenRoute: typeof SPanelTokenRoute
   WeldconnectConnectorsCallbackRoute: typeof WeldconnectConnectorsCallbackRoute
   WeldconnectIntegrationsCallbackRoute: typeof WeldconnectIntegrationsCallbackRoute
@@ -9510,6 +9535,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PreviewWeldslidesIndexRouteImport
       parentRoute: typeof PreviewWeldslidesRouteRoute
     }
+    '/s/drive/$token': {
+      id: '/s/drive/$token'
+      path: '/s/drive/$token'
+      fullPath: '/s/drive/$token'
+      preLoaderRoute: typeof SDriveTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/s/panel/$token': {
       id: '/s/panel/$token'
       path: '/s/panel/$token'
@@ -9592,6 +9624,13 @@ declare module '@tanstack/react-router' {
       path: '/apps/welddesk'
       fullPath: '/settings/apps/welddesk'
       preLoaderRoute: typeof SettingsAppsWelddeskRouteRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
+    '/settings/apps/welddrive': {
+      id: '/settings/apps/welddrive'
+      path: '/apps/welddrive'
+      fullPath: '/settings/apps/welddrive'
+      preLoaderRoute: typeof SettingsAppsWelddriveRouteImport
       parentRoute: typeof SettingsRouteRoute
     }
     '/settings/apps/weldflow': {
@@ -13475,6 +13514,7 @@ interface SettingsRouteRouteChildren {
   SettingsAppsWeldcalendarRoute: typeof SettingsAppsWeldcalendarRoute
   SettingsAppsWeldcommerceRoute: typeof SettingsAppsWeldcommerceRoute
   SettingsAppsWeldcrmRoute: typeof SettingsAppsWeldcrmRoute
+  SettingsAppsWelddriveRoute: typeof SettingsAppsWelddriveRoute
   SettingsAppsWeldflowRoute: typeof SettingsAppsWeldflowRoute
   SettingsAppsWeldformsRoute: typeof SettingsAppsWeldformsRoute
   SettingsAppsWeldhrRoute: typeof SettingsAppsWeldhrRoute
@@ -13554,6 +13594,7 @@ const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
   SettingsAppsWeldcalendarRoute: SettingsAppsWeldcalendarRoute,
   SettingsAppsWeldcommerceRoute: SettingsAppsWeldcommerceRoute,
   SettingsAppsWeldcrmRoute: SettingsAppsWeldcrmRoute,
+  SettingsAppsWelddriveRoute: SettingsAppsWelddriveRoute,
   SettingsAppsWeldflowRoute: SettingsAppsWeldflowRoute,
   SettingsAppsWeldformsRoute: SettingsAppsWeldformsRoute,
   SettingsAppsWeldhrRoute: SettingsAppsWeldhrRoute,
@@ -15545,6 +15586,7 @@ const rootRouteChildren: RootRouteChildren = {
   WelcomeIndexRoute: WelcomeIndexRoute,
   WeldsocialIndexRoute: WeldsocialIndexRoute,
   ObjectsSlugRecordIdRoute: ObjectsSlugRecordIdRoute,
+  SDriveTokenRoute: SDriveTokenRoute,
   SPanelTokenRoute: SPanelTokenRoute,
   WeldconnectConnectorsCallbackRoute: WeldconnectConnectorsCallbackRoute,
   WeldconnectIntegrationsCallbackRoute: WeldconnectIntegrationsCallbackRoute,

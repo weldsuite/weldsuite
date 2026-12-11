@@ -11,6 +11,7 @@ import type {
   DriveTrash,
 } from '../schemas/drive';
 import type { SharedWithMe } from '../schemas/drive-shares';
+import type { DriveSettings, UpdateDriveSettingsInput } from '../schemas/drive-links';
 
 export function createDriveApi(api: ClientApi) {
   return {
@@ -42,6 +43,14 @@ export function createDriveApi(api: ClientApi) {
     /** Files and folders teammates shared with the caller (Shared with me). */
     shared(): Promise<DataResponse<SharedWithMe>> {
       return api.get<DataResponse<SharedWithMe>>('/drive/shared');
+    },
+    /** Settings → Apps → WeldDrive: whether files may get public links. */
+    settings(): Promise<DataResponse<DriveSettings>> {
+      return api.get<DataResponse<DriveSettings>>('/drive/settings');
+    },
+    /** Turning public links off deletes every link in the workspace. */
+    updateSettings(input: UpdateDriveSettingsInput): Promise<DataResponse<DriveSettings>> {
+      return api.put<DataResponse<DriveSettings>>('/drive/settings', input);
     },
   };
 }

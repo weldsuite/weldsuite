@@ -177,7 +177,7 @@ impl Overrides {
     }
 
     /// `c.env.STORAGE_SIGNING_KEY`, when set.
-    fn signing_key(&self, state: &CoreFilesState) -> Option<String> {
+    pub(crate) fn signing_key(&self, state: &CoreFilesState) -> Option<String> {
         self.env("STORAGE_SIGNING_KEY")
             .map(str::to_owned)
             .or_else(|| state.storage.signing_key.as_deref().map(str::to_owned))

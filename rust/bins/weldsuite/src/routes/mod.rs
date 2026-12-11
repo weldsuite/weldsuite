@@ -2269,6 +2269,11 @@ fn public_core(state: &AppState) -> Router<AppState> {
                 "/public/invitations",
                 weldsuite_core_team::invitations_public(core_team_state(state)),
             )
+            // WeldDrive's public file links: the token is the credential.
+            .nest(
+                "/public/drive",
+                weldsuite_core_files::public_links_router(drive_links_state(state)),
+            )
             .merge(sign_in_public(state))
             .merge(mollie_public(state))
     } else {
@@ -2324,6 +2329,35 @@ fn core_files_state(state: &AppState) -> weldsuite_core_files::CoreFilesState {
         // the master database's wallet.
         ai: state.ai.clone(),
         master: Some(state.workspaces.master().clone()),
+    }
+}
+
+/// WeldDrive's public file links (`/public/drive`): the files state, the
+/// workspaces a link opens by `workspaces.id`, and where the visitor's
+/// address is for the rate limits.
+fn drive_links_state(state: &AppState) -> weldsuite_core_files::PublicLinksState {
+    let workspaces = Arc::clone(&state.workspaces);
+    let open: weldsuite_core_files::LinkWorkspaces = Arc::new(move |id: String| {
+        let workspaces = Arc::clone(&workspaces);
+        Box::pin(async move {
+            match workspaces.tenant(&id).await {
+                Ok(tenant) => Ok(Some(weldsuite_core_files::LinkWorkspace {
+                    db: tenant.db,
+                    clerk_org_id: tenant.clerk_org_id,
+                    suspended: tenant.suspended,
+                })),
+                Err(
+                    weldsuite_db::WorkspaceError::NotFound
+                    | weldsuite_db::WorkspaceError::NoDatabase,
+                ) => Ok(None),
+                Err(error) => Err(error.to_string()),
+            }
+        })
+    });
+    weldsuite_core_files::PublicLinksState {
+        files: core_files_state(state),
+        workspaces: open,
+        trusted_proxies: state.trusted_proxies,
     }
 }
 
