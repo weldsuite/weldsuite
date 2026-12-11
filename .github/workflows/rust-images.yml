@@ -613,9 +613,9 @@ jobs:
 
   # Per image: an SPDX SBOM of each platform's image (syft: the Debian
   # packages, the npm packages, and the crates cargo-auditable records, none
-  # yet), attached to that image as a signed cosign attestation; and GitHub's
-  # build provenance for the index, in GitHub's attestation store and the
-  # registry.
+  # yet; packages, not their files), attached to that image as a signed cosign
+  # attestation; and GitHub's build provenance for the index, in GitHub's
+  # attestation store and the registry.
   attest:
     name: Rust · attest (${{ matrix.image }})
     needs: [publish]
@@ -661,6 +661,14 @@ jobs:
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - uses: anchore/sbom-action/download-syft@v0
       - name: SBOMs
+        env:
+          # Packages only, no list of the files each one owns. cosign uploads
+          # the whole attestation to Rekor, and with the files the sandbox
+          # image's (Chromium, Python, X11) never got through: the public log
+          # answered 502 on every build while the smaller images' went in.
+          # The packages are what scanners read. The log line below shows
+          # each SBOM's size.
+          SYFT_FILE_METADATA_SELECTION: none
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/sbom"
@@ -669,12 +677,14 @@ jobs:
             digest="$(cat "$file")"
             sbom="$RUNNER_TEMP/sbom/$IMAGE-linux-$arch.spdx.json"
             syft scan "registry:$REGISTRY/$IMAGE@$digest" --source-name "$REGISTRY/$IMAGE" -o "spdx-json=$sbom"
+            about="$(jq '.packages | length' "$sbom") packages, $(( $(stat -c %s "$sbom") / 1024 )) KiB"
+            echo "linux/$arch SBOM: $about"
             for attempt in 1 2 3; do
               cosign attest --yes --type spdxjson --predicate "$sbom" "$REGISTRY/$IMAGE@$digest" && break
               [ "$attempt" = 3 ] && exit 1
               sleep $((attempt * 10))
             done
-            echo "- \`$REGISTRY/$IMAGE@$digest\` (linux/$arch): SBOM attested, $(jq '.packages | length' "$sbom") packages" >> "$GITHUB_STEP_SUMMARY"
+            echo "- \`$REGISTRY/$IMAGE@$digest\` (linux/$arch): SBOM attested, $about" >> "$GITHUB_STEP_SUMMARY"
           done
       - name: The index
         id: index

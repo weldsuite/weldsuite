@@ -1487,7 +1487,8 @@ gh attestation verify oci://ghcr.io/weldsuite/weldsuite:1.4.0 --repo weldsuite/w
 ```
 
 Each platform's image has an SPDX SBOM from syft as a signed attestation
-(a release also attaches them all, `weldsuite-<version>-sbom.tar.gz`):
+(a release also attaches them all, `weldsuite-<version>-sbom.tar.gz`). It
+lists the image's packages, not the files each package owns:
 
 ```bash
 digest="$(docker buildx imagetools inspect ghcr.io/weldsuite/weldsuite:1.4.0 --raw \
