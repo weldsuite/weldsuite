@@ -42,6 +42,10 @@ const TEMPLATE_FILES: &[(&str, &str)] = &[
         include_str!("../../../catalogs/emails/templates/billing.invoice.json"),
     ),
     (
+        "billing.trial",
+        include_str!("../../../catalogs/emails/templates/billing.trial.json"),
+    ),
+    (
         "billing.usage",
         include_str!("../../../catalogs/emails/templates/billing.usage.json"),
     ),
