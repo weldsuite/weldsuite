@@ -65,6 +65,7 @@ use weldsuite_core_domain::files as files_db;
 use weldsuite_db::{PgPool, orm};
 use weldsuite_events::iso_timestamp;
 use weldsuite_kit::client_ip::forwarded_client_ip;
+use weldsuite_kit::validation::json_body;
 use weldsuite_kit::{ApiError, Data, NoContent, generate_id};
 use weldsuite_ports::{BoxFuture, ByteRange, DynCache, FileStores, PortError, RangedObject};
 use weldsuite_schema::master::drive_link_registry as registry;
@@ -169,11 +170,12 @@ pub(crate) async fn settings(caller: Caller) -> Response {
 pub(crate) async fn update_settings(
     State(state): State<CoreFilesState>,
     caller: Caller,
+    headers: HeaderMap,
     body: Bytes,
 ) -> Response {
     answer(
         async {
-            let patch = object_body(&body)?;
+            let patch = object_body(&headers, &body)?;
             let mut settings = load_settings(&caller.db).await?;
             let was_allowed = settings.allow_public_links;
             if let Some(value) = patch.get("allowPublicLinks") {
@@ -526,11 +528,19 @@ struct LinkInput {
     allow_download: Option<bool>,
 }
 
-fn object_body(body: &[u8]) -> Result<Map<String, Value>, Fail> {
-    match serde_json::from_slice::<Value>(body) {
+/// The body's fields, read as every route reads JSON ([`json_body`]: a body
+/// that isn't JSON is an empty object, so it changes nothing).
+fn object_body(headers: &HeaderMap, body: &[u8]) -> Result<Map<String, Value>, Fail> {
+    match json_body(content_type(headers), body) {
         Ok(Value::Object(fields)) => Ok(fields),
         _ => Err(ApiError::bad_request("Send a JSON object").into()),
     }
+}
+
+fn content_type(headers: &HeaderMap) -> Option<&str> {
+    headers
+        .get(CONTENT_TYPE)
+        .and_then(|value| value.to_str().ok())
 }
 
 fn read_input(fields: &Map<String, Value>, now: OffsetDateTime) -> Result<LinkInput, Fail> {
@@ -585,6 +595,7 @@ pub(crate) async fn put_link(
     State(state): State<CoreFilesState>,
     caller: Caller,
     Path(id): Path<String>,
+    headers: HeaderMap,
     body: Bytes,
 ) -> Response {
     answer(
@@ -608,7 +619,7 @@ pub(crate) async fn put_link(
                 return Err(ApiError::unavailable(NOT_CONFIGURED).into());
             };
             let now = OffsetDateTime::now_utc();
-            let input = read_input(&object_body(&body)?, now)?;
+            let input = read_input(&object_body(&headers, &body)?, now)?;
             let password_hash = match input.password.clone() {
                 Some(Some(password)) => Some(Some(hash_password_off_thread(password).await?)),
                 Some(None) => Some(None),
@@ -1060,9 +1071,9 @@ async fn unlock(
             "This link has no password",
         );
     };
-    let password = serde_json::from_slice::<Value>(&body)
+    let password = object_body(&headers, &body)
         .ok()
-        .and_then(|body| body["password"].as_str().map(str::to_owned))
+        .and_then(|fields| fields.get("password")?.as_str().map(str::to_owned))
         .filter(|password| password.chars().count() <= MAX_PASSWORD)
         .unwrap_or_default();
     if !check_password_off_thread(stored.clone(), password).await {
@@ -1284,18 +1295,24 @@ mod tests {
 
     #[test]
     fn passwords_hash_and_check() {
-        let stored = hash_password("correct horse");
+        // A password made here, not written in the code.
+        let password = generate_id("pw");
+        let stored = hash_password(&password);
         assert!(stored.starts_with("pbkdf2-sha256$600000$"));
-        assert!(check_password(&stored, "correct horse"));
-        assert!(!check_password(&stored, "correct hors"));
-        assert!(!check_password(&stored, ""));
+        assert!(check_password(&stored, &password));
+        assert!(!check_password(&stored, &password[..password.len() - 1]));
+        assert!(!check_password(&stored, &password[..0]));
         // A fresh salt each time.
-        assert_ne!(stored, hash_password("correct horse"));
+        assert_ne!(stored, hash_password(&password));
         // Not ours, or tampered with: never a match, never a panic.
-        assert!(!check_password("", "x"));
-        assert!(!check_password("pbkdf2-sha256$0$AA$AA", "x"));
-        assert!(!check_password("pbkdf2-sha256$99999999999$AA$AA", "x"));
-        assert!(!check_password(&format!("{stored}$extra"), "correct horse"));
+        for broken in [
+            String::new(),
+            "pbkdf2-sha256$0$AA$AA".to_owned(),
+            "pbkdf2-sha256$99999999999$AA$AA".to_owned(),
+            format!("{stored}$extra"),
+        ] {
+            assert!(!check_password(&broken, &password), "{broken}");
+        }
     }
 
     #[test]
