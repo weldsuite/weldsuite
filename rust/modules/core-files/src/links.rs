@@ -1295,8 +1295,10 @@ mod tests {
 
     #[test]
     fn passwords_hash_and_check() {
-        // A password made here, not written in the code.
-        let password = generate_id("pw");
+        // A random password, as the salt is made: none written in the code.
+        let mut random = [0u8; 18];
+        getrandom::fill(&mut random).expect("the operating system has a random source");
+        let password = URL_SAFE_NO_PAD.encode(random);
         let stored = hash_password(&password);
         assert!(stored.starts_with("pbkdf2-sha256$600000$"));
         assert!(check_password(&stored, &password));
