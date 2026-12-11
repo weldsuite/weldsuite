@@ -11,6 +11,7 @@ import billingDunning from './billing/dunning';
 import billingUsage from './billing/usage';
 import billingWallet from './billing/wallet';
 import billingInvoice from './billing/invoice';
+import billingTrial from './billing/trial';
 import authPasswordReset from './auth/password-reset';
 import authSignInCode from './auth/sign-in-code';
 import authVerifyEmail from './auth/verify-email';
@@ -105,6 +106,7 @@ export const templates = {
   'billing.wallet': billingWallet,
   'billing.usage': billingUsage,
   'billing.invoice': billingInvoice,
+  'billing.trial': billingTrial,
 };
 
 export type TemplateId = keyof typeof templates;
@@ -116,6 +118,7 @@ export type TemplateProps<Id extends TemplateId> =
 export type { WorkspaceDeletionEmailProps } from './admin/workspace-deletion';
 export type { AiProviderEnabledEmailProps } from './ai/provider-enabled';
 export type { BillingDunningEmailProps, BillingDunningKind } from './billing/dunning';
+export type { BillingTrialEmailProps, BillingTrialKind } from './billing/trial';
 export type { BillingUsageEmailProps } from './billing/usage';
 export type { BillingWalletEmailProps, BillingWalletKind } from './billing/wallet';
 export type { BillingInvoiceEmailProps, BillingInvoiceVat } from './billing/invoice';

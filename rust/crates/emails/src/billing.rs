@@ -2,7 +2,9 @@
 //! ADR BILL-014): a failed charge, the reminder halfway through the grace
 //! period, the plan ending on Free and the notice before the renewal of a
 //! plan without a payment method ([`dunning`]), the invoice of a
-//! paid charge ([`invoice`]), and the credit wallet's alerts and failed
+//! paid charge ([`invoice`]), the card trial's reminder before its first
+//! charge and the notice that a workspace without a paid plan will be
+//! deleted (ADR BILL-020, [`trial`]), and the credit wallet's alerts and failed
 //! auto top-ups (ADR BILL-018, [`wallet`]), and the usage meters' 80% and 100%
 //! warnings (ADR BILL-017, [`usage`]). Each function takes the template's props, picks
 //! the variant its React component would render and fills it in.
@@ -45,6 +47,10 @@ pub struct Dunning {
     /// one instead of saying a payment was refused. Ignored for the other
     /// kinds.
     pub no_method: bool,
+    /// A paid plan is required (ADR BILL-020): the reminder and the notice
+    /// before a renewal say the workspace is locked and deleted when the
+    /// plan ends, not moved to Free. Ignored for the other kinds.
+    pub paid_plan_required: bool,
 }
 
 /// Renders `billing.dunning`.
@@ -57,14 +63,19 @@ pub fn dunning(
     brand: &EmailBrand,
     props: &Dunning,
 ) -> Result<RenderedEmail, EmailError> {
-    let flags: &[&str] = match (props.kind, props.no_method) {
-        (DunningKind::Failed, false) => &[],
-        (DunningKind::Failed, true) => &["nomethod"],
-        (DunningKind::Reminder, false) => &["reminder"],
-        (DunningKind::Reminder, true) => &["reminder", "nomethod"],
-        (DunningKind::Ended, _) => &["ended"],
-        (DunningKind::Upcoming, _) => &["upcoming"],
+    let mut flags: Vec<&str> = match (props.kind, props.no_method) {
+        (DunningKind::Failed, false) => vec![],
+        (DunningKind::Failed, true) => vec!["nomethod"],
+        (DunningKind::Reminder, false) => vec!["reminder"],
+        (DunningKind::Reminder, true) => vec!["reminder", "nomethod"],
+        (DunningKind::Ended, _) => vec!["ended"],
+        (DunningKind::Upcoming, _) => vec!["upcoming"],
     };
+    if props.paid_plan_required
+        && matches!(props.kind, DunningKind::Reminder | DunningKind::Upcoming)
+    {
+        flags.push("paidplan");
+    }
     let mut values = BTreeMap::new();
     for (key, value) in [
         ("workspace_name", props.workspace_name.as_str()),
@@ -75,7 +86,69 @@ pub fn dunning(
     ] {
         values.insert(key.to_owned(), Value::from(value));
     }
-    render("billing.dunning", locale, brand, flags, values)
+    render("billing.dunning", locale, brand, &flags, values)
+}
+
+/// `BillingTrialKind`: a new workspace's card trial (ADR BILL-020).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum TrialKind {
+    /// The trial ends on `date` and the card is charged `amount` then.
+    #[default]
+    Ending,
+    /// The plan ended and a paid plan is required: the workspace is deleted
+    /// on `date` unless a plan is chosen.
+    Deletion,
+}
+
+/// `BillingTrialEmailProps`. Sent to the workspace's billing owners.
+#[derive(Debug, Clone, Default)]
+pub struct Trial {
+    pub kind: TrialKind,
+    pub workspace_name: String,
+    pub plan_name: String,
+    /// [`TrialKind::Ending`]: the seats the first charge bills, formatted.
+    pub seats: String,
+    /// [`TrialKind::Ending`]: billed yearly, else monthly.
+    pub yearly: bool,
+    /// [`TrialKind::Ending`]: the first charge, VAT included, formatted.
+    pub amount: String,
+    /// When the card is charged ([`TrialKind::Ending`]) or the workspace is
+    /// deleted ([`TrialKind::Deletion`]), formatted.
+    pub date: String,
+    /// Settings › Billing.
+    pub url: String,
+    /// [`TrialKind::Deletion`]: the plan ended during its trial.
+    pub trial: bool,
+}
+
+/// Renders `billing.trial`.
+///
+/// # Errors
+///
+/// [`EmailError`] when the exported template cannot be rendered.
+pub fn trial(
+    locale: EmailLocale,
+    brand: &EmailBrand,
+    props: &Trial,
+) -> Result<RenderedEmail, EmailError> {
+    let flags: &[&str] = match (props.kind, props.yearly, props.trial) {
+        (TrialKind::Ending, false, _) => &[],
+        (TrialKind::Ending, true, _) => &["yearly"],
+        (TrialKind::Deletion, _, false) => &["deletion"],
+        (TrialKind::Deletion, _, true) => &["deletion", "trial"],
+    };
+    let mut values = BTreeMap::new();
+    for (key, value) in [
+        ("workspace_name", props.workspace_name.as_str()),
+        ("plan_name", props.plan_name.as_str()),
+        ("seats", props.seats.as_str()),
+        ("amount", props.amount.as_str()),
+        ("date", props.date.as_str()),
+        ("url", props.url.as_str()),
+    ] {
+        values.insert(key.to_owned(), Value::from(value));
+    }
+    render("billing.trial", locale, brand, flags, values)
 }
 
 /// `BillingWalletKind`.
@@ -269,6 +342,7 @@ mod tests {
             ends_on: "28 november 2026".to_owned(),
             url: "https://app.weldsuite.eu/public/billing/pay/t".to_owned(),
             no_method: false,
+            paid_plan_required: false,
         }
     }
 
@@ -388,6 +462,58 @@ mod tests {
                 .expect("renders")
                 .subject
         );
+    }
+
+    #[test]
+    fn where_a_paid_plan_is_required_nothing_promises_free() {
+        let brand = EmailBrand::weldsuite("WeldSuite");
+        let required = |kind, no_method| Dunning {
+            no_method,
+            paid_plan_required: true,
+            ..props(kind)
+        };
+        for (kind, no_method) in [
+            (DunningKind::Reminder, false),
+            (DunningKind::Reminder, true),
+            (DunningKind::Upcoming, false),
+        ] {
+            for locale in ["en", "nl", "es", "fr"] {
+                let email = dunning(
+                    EmailLocale::from_tag(locale),
+                    &brand,
+                    &required(kind, no_method),
+                )
+                .expect("renders");
+                assert!(email.text.contains("30"), "{locale}: {}", email.text);
+                for free in ["Free plan", "gratis abonnement", "Gratuit"] {
+                    assert!(!email.text.contains(free), "{locale}: {}", email.text);
+                }
+            }
+        }
+        let reminder = dunning(
+            EmailLocale::EN,
+            &brand,
+            &required(DunningKind::Reminder, false),
+        )
+        .expect("renders");
+        assert!(
+            reminder
+                .text
+                .contains("the plan ends and the workspace is locked"),
+            "{}",
+            reminder.text
+        );
+        // Only the reminder and the notice before a renewal change.
+        for kind in [DunningKind::Failed, DunningKind::Ended] {
+            assert_eq!(
+                dunning(EmailLocale::EN, &brand, &required(kind, false))
+                    .expect("renders")
+                    .text,
+                dunning(EmailLocale::EN, &brand, &props(kind))
+                    .expect("renders")
+                    .text
+            );
+        }
     }
 
     #[test]

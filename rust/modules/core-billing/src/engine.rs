@@ -1165,9 +1165,52 @@ pub enum Ended {
 /// Days a `paid_plan_required` workspace has to pay before it is deleted.
 const DELETION_GRACE_DAYS: i64 = 30;
 
+/// A `paid_plan_required` workspace's plan ended: `canceled`, and deleted
+/// [`DELETION_GRACE_DAYS`] after its trial expired (now, unless it had
+/// expired before), or on the deletion date it already had. The date.
+async fn start_deletion_window(
+    tx: &impl ConnectionTrait,
+    workspace: &Workspace,
+    now: OffsetDateTime,
+) -> Result<OffsetDateTime, DbErr> {
+    let trial_expired = workspace
+        .trial_expired_at
+        .as_deref()
+        .and_then(crate::period::parse_iso)
+        .unwrap_or(now);
+    let deletion = workspace
+        .scheduled_deletion_at
+        .as_deref()
+        .and_then(crate::period::parse_iso)
+        .unwrap_or(trial_expired + time::Duration::days(DELETION_GRACE_DAYS));
+    workspaces::Entity::update_many()
+        .col_expr(
+            workspaces::Column::SubscriptionStatus,
+            Expr::value("canceled"),
+        )
+        .col_expr(
+            workspaces::Column::SubscriptionCancelAtPeriodEnd,
+            Expr::value(false),
+        )
+        .col_expr(
+            workspaces::Column::TrialExpiredAt,
+            Expr::value(utc_timestamp(trial_expired)),
+        )
+        .col_expr(
+            workspaces::Column::ScheduledDeletionAt,
+            Expr::value(utc_timestamp(deletion)),
+        )
+        .col_expr(workspaces::Column::UpdatedAt, Expr::current_timestamp())
+        .filter(workspaces::Column::Id.eq(&workspace.id))
+        .exec(tx)
+        .await?;
+    Ok(deletion)
+}
+
 /// The subscription ended (cancelled at the period end, or past due beyond
 /// the grace period): Global's `applySubscriptionEnded`. A
-/// `paid_plan_required` workspace gets the 30-day window before deletion;
+/// `paid_plan_required` workspace gets the 30-day window before deletion,
+/// and its billing owners an email with the date (`trial::mail_deletion`);
 /// any other goes to Free, its seats to 0 and its cap to Free's.
 pub async fn end_subscription(
     state: &BillingState,
@@ -1190,38 +1233,9 @@ pub async fn end_subscription(
             tx.commit().await?;
             return Ok(Ended::SkippedInactive);
         }
-        let trial_expired = workspace
-            .trial_expired_at
-            .as_deref()
-            .and_then(crate::period::parse_iso)
-            .unwrap_or(now);
-        let deletion = workspace
-            .scheduled_deletion_at
-            .as_deref()
-            .and_then(crate::period::parse_iso)
-            .unwrap_or(trial_expired + time::Duration::days(DELETION_GRACE_DAYS));
-        workspaces::Entity::update_many()
-            .col_expr(
-                workspaces::Column::SubscriptionStatus,
-                Expr::value("canceled"),
-            )
-            .col_expr(
-                workspaces::Column::SubscriptionCancelAtPeriodEnd,
-                Expr::value(false),
-            )
-            .col_expr(
-                workspaces::Column::TrialExpiredAt,
-                Expr::value(utc_timestamp(trial_expired)),
-            )
-            .col_expr(
-                workspaces::Column::ScheduledDeletionAt,
-                Expr::value(utc_timestamp(deletion)),
-            )
-            .col_expr(workspaces::Column::UpdatedAt, Expr::current_timestamp())
-            .filter(workspaces::Column::Id.eq(workspace_id))
-            .exec(&OrmConn::new(&mut tx))
-            .await?;
+        let deletion = start_deletion_window(&OrmConn::new(&mut tx), &workspace, now).await?;
         tx.commit().await?;
+        crate::trial::mail_deletion(state, &workspace, deletion, workspace.is_trialing()).await;
         return Ok(Ended::GracePeriod);
     }
     let free = Plan::free(master).await?;

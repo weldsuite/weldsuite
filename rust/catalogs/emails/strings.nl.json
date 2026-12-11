@@ -104,6 +104,11 @@
       "subject": "Voeg een betaalmethode toe voor \"{workspace}\""
     },
     "kicker": "Facturatie",
+    "paidPlanRequired": {
+      "reminderBody": "Voor het {plan}-abonnement van {workspace} staat nog {amount} open. Is dat op {date} niet betaald, dan stopt het abonnement en gaat de werkruimte op slot. 30 dagen later wordt hij verwijderd, met alles erin, tenzij je een abonnement kiest.",
+      "reminderNoMethodBody": "Voor het {plan}-abonnement van {workspace} staat nog {amount} open, omdat er geen betaalmethode is. Is dat op {date} niet betaald, dan stopt het abonnement en gaat de werkruimte op slot. 30 dagen later wordt hij verwijderd, met alles erin, tenzij je een abonnement kiest.",
+      "upcomingNote": "Lukt de betaling van de verlenging niet, dan blijft je abonnement nog even werken. Daarna gaat de werkruimte op slot en wordt hij 30 dagen later verwijderd, tenzij je een abonnement kiest. Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert."
+    },
     "plan": "Abonnement",
     "reminder": {
       "body": "Voor het {plan}-abonnement van {workspace} staat nog {amount} open. Is dat op {date} niet betaald, dan gaat de werkruimte over op het gratis abonnement.",
@@ -150,6 +155,41 @@
     "vatOutside": "Geen, buiten de EU",
     "vatReverse": "Verlegd",
     "workspace": "Werkruimte"
+  },
+  "billingTrial": {
+    "amount": "Bedrag incl. btw",
+    "chargedOn": "Afgeschreven op",
+    "cycle": "Factureringsperiode",
+    "deletion": {
+      "body": "Het {plan}-abonnement van {workspace} is gestopt. Een werkruimte heeft een betaald abonnement nodig, dus op {date} wordt hij verwijderd, met alles erin, tenzij je voor die datum een abonnement kiest.",
+      "button": "Kies een abonnement",
+      "heading": "{workspace} wordt op {date} verwijderd",
+      "note": "Tot je een abonnement kiest, is de werkruimte op slot. Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.",
+      "preview": "Kies vóór {date} een abonnement om de werkruimte te houden.",
+      "subject": "\"{workspace}\" wordt op {date} verwijderd"
+    },
+    "deletionTrial": {
+      "body": "De proefperiode van {plan} voor {workspace} is afgelopen zonder betaald abonnement. Een werkruimte heeft er een nodig, dus op {date} wordt hij verwijderd, met alles erin, tenzij je voor die datum een abonnement kiest.",
+      "button": "Kies een abonnement",
+      "heading": "{workspace} wordt op {date} verwijderd",
+      "note": "Tot je een abonnement kiest, is de werkruimte op slot. Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.",
+      "preview": "Kies vóór {date} een abonnement om de werkruimte te houden.",
+      "subject": "\"{workspace}\" wordt op {date} verwijderd"
+    },
+    "ending": {
+      "body": "De proefperiode van {plan} voor {workspace} eindigt op {date}. Dan schrijven we {amount} af van de kaart die je hebt toegevoegd, en loopt het abonnement door.",
+      "button": "Facturatie beheren",
+      "heading": "Je proefperiode eindigt op {date}",
+      "note": "Wil je het abonnement, het aantal plaatsen of de factureringsperiode wijzigen, of opzeggen? Doe dat vóór {date} in Instellingen › Facturatie. Zeg je op, dan wordt er niets afgeschreven. Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.",
+      "preview": "Op {date} schrijven we {amount} af van je kaart.",
+      "subject": "Je proefperiode voor \"{workspace}\" eindigt op {date}"
+    },
+    "kicker": "Facturatie",
+    "monthly": "Maandelijks",
+    "plan": "Abonnement",
+    "seats": "Plaatsen",
+    "workspace": "Werkruimte",
+    "yearly": "Jaarlijks"
   },
   "billingUsage": {
     "button": "Gebruik bekijken",

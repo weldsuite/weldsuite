@@ -3,9 +3,11 @@
 //!
 //! 1. ends comps whose `comp_ends_at` passed (BILL-011) and plans past due
 //!    beyond the grace period (Free, and an email);
-//! 2. reminds billing owners halfway through the grace period, and warns
+//! 2. reminds billing owners halfway through the grace period, warns
 //!    those of a paid plan without a payment method that it renews within
-//!    `BILLING_RENEWAL_NOTICE_DAYS` (once per renewal; `crate::payment_method`);
+//!    `BILLING_RENEWAL_NOTICE_DAYS` (once per renewal; `crate::payment_method`),
+//!    and tells those of a trial ending within `trial::REMINDER_DAYS` what
+//!    the card will be charged then (once per trial; ADR BILL-020);
 //! 3. charges every account whose anchor (`next_charge_at`) has come: the
 //!    plan when its period ends (after the change scheduled for then, or the
 //!    end of a cancelled plan), the monthly add-ons always, and grants the
@@ -48,12 +50,12 @@ use crate::settle::{self, go_past_due};
 use crate::store::{ChargeMeta, ChargeRow, Purpose, status_of};
 use crate::workspace::Workspace;
 use crate::{
-    BillingError, BillingResult, BillingState, Language, credits, seats, storefront_fees, usage,
-    wallet,
+    BillingError, BillingResult, BillingState, Language, credits, seats, storefront_fees, trial,
+    usage, wallet,
 };
 
 /// At most this many anchors per run; the rest wait for the next hour.
-const BATCH: usize = 200;
+pub(crate) const BATCH: usize = 200;
 
 /// What a run did.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -65,6 +67,9 @@ pub struct RenewalReport {
     pub reminded: usize,
     /// Billing owners warned that their plan renews without a payment method.
     pub method_notices: usize,
+    /// Billing owners told that their trial ends and the card is charged
+    /// (ADR BILL-020).
+    pub trial_reminders: usize,
     pub comps_ended: usize,
     pub invoices_issued: usize,
     pub invoices_mailed: usize,
@@ -89,6 +94,7 @@ impl RenewalReport {
             "pastDue": self.past_due,
             "reminded": self.reminded,
             "methodNotices": self.method_notices,
+            "trialReminders": self.trial_reminders,
             "compsEnded": self.comps_ended,
             "invoicesIssued": self.invoices_issued,
             "invoicesMailed": self.invoices_mailed,
@@ -118,6 +124,10 @@ pub async fn run_renewals(state: &BillingState, now: OffsetDateTime) -> RenewalR
             ?error,
             "billing-renewals: plans without a payment method not warned"
         );
+        report.failed += 1;
+    }
+    if let Err(error) = trial::remind_ending(state, now, &mut report).await {
+        tracing::error!(?error, "billing-renewals: ending trials not reminded");
         report.failed += 1;
     }
     if let Err(error) = resend_unsent(state, now, &mut report).await {
@@ -308,8 +318,8 @@ async fn sweep_past_due(
         let ended = engine::end_subscription(state, &state.master, &workspace_id, now).await?;
         report.ended += 1;
         // The email says the workspace is on Free now: not so where a paid
-        // plan is required (a trial's workspace, ADR BILL-020), which the
-        // platform's lock screen asks to pay before its deletion instead.
+        // plan is required (a trial's workspace, ADR BILL-020), whose
+        // billing owners `end_subscription` told the deletion date instead.
         if ended == engine::Ended::DowngradedToFree
             && let Some(open) = open
         {
@@ -390,7 +400,7 @@ async fn warn_without_payment_method(
         if needed.past_due {
             continue;
         }
-        if !claim_method_notice(master, &workspace_id, now, window_end).await? {
+        if !claim_renewal_notice(master, &workspace_id, now, window_end, without_method()).await? {
             continue;
         }
         let details = details_for(state, &workspace).await?;
@@ -415,6 +425,7 @@ async fn warn_without_payment_method(
             ends_on: Some(notify::date_text(needed.due_at, language)),
             billing_url: state.settings.return_url.clone(),
             no_method: true,
+            paid_plan_required: workspace.paid_plan_required,
         };
         notify::send(state.mailer.as_ref(), &message).await;
         report.method_notices += 1;
@@ -426,7 +437,7 @@ async fn warn_without_payment_method(
 /// `a.dunning_reminded_at is distinct from w.subscription_current_period_end`
 /// (the period end is never null inside the window): a renewal no warning
 /// was sent for yet. `a` is `billing_accounts`, `w` is `workspaces`.
-fn unwarned_renewal(now: OffsetDateTime, window_end: OffsetDateTime) -> Condition {
+pub(crate) fn unwarned_renewal(now: OffsetDateTime, window_end: OffsetDateTime) -> Condition {
     let period_end = || {
         Expr::col((
             workspaces::Entity,
@@ -460,6 +471,26 @@ fn without_method() -> Condition {
         .add(billing_accounts::Column::MandateId.is_null())
 }
 
+/// A payment method to charge: `a.customer_id is not null and a.mandate_id
+/// is not null` (`Account::can_charge`).
+pub(crate) fn with_method() -> Condition {
+    Condition::all()
+        .add(billing_accounts::Column::CustomerId.is_not_null())
+        .add(billing_accounts::Column::MandateId.is_not_null())
+}
+
+/// `w.comp_granted_at is not null and (w.comp_ends_at is null or
+/// w.comp_ends_at > now)`: a comp in force pays the plan (`w` is
+/// `workspaces`).
+pub(crate) fn comp_in_force(now: OffsetDateTime) -> Condition {
+    use workspaces::Column as W;
+    Condition::all().add(W::CompGrantedAt.is_not_null()).add(
+        Condition::any()
+            .add(W::CompEndsAt.is_null())
+            .add(W::CompEndsAt.gt(utc_timestamp(now))),
+    )
+}
+
 /// The accounts of paid plans renewing by `window_end` without a payment
 /// method and not warned yet, the soonest renewal first: `select
 /// a.workspace_id from billing_accounts a join workspaces w on w.id =
@@ -482,13 +513,6 @@ async fn renewing_without_method(
         ))
         .and_where(plans::Column::Slug.ne("free"))
         .to_owned();
-    // `not (w.comp_granted_at is not null and (w.comp_ends_at is null or
-    // w.comp_ends_at > now))`: no comp in force.
-    let comped = Condition::all().add(W::CompGrantedAt.is_not_null()).add(
-        Condition::any()
-            .add(W::CompEndsAt.is_null())
-            .add(W::CompEndsAt.gt(utc_timestamp(now))),
-    );
     billing_accounts::Entity::find()
         .select_only()
         .column(billing_accounts::Column::WorkspaceId)
@@ -508,7 +532,7 @@ async fn renewing_without_method(
                 .add(W::SubscriptionCancelAtPeriodEnd.eq(false))
                 .add(W::SubscriptionStatus.is_in(["active", "trialing", "past_due"]))
                 .add(W::BillingMode.ne("partner"))
-                .add(comped.not())
+                .add(comp_in_force(now).not())
                 .add(Expr::exists(paid_plan)),
         )
         .order_by_asc(W::SubscriptionCurrentPeriodEnd)
@@ -518,17 +542,21 @@ async fn renewing_without_method(
         .await
 }
 
-/// Claims the warning for the account's coming renewal in one statement,
+/// Claims the notice for the account's coming renewal in one statement,
 /// so overlapping runs send it once: `update billing_accounts a set
 /// dunning_reminded_at = w.subscription_current_period_end, updated_at =
 /// now() from workspaces w where a.workspace_id = $1 and w.id =
 /// a.workspace_id and …`, the workspace read through subqueries (its `id`
-/// is its key). Whether this run claimed it.
-async fn claim_method_notice(
+/// is its key). `method` says which notice: [`without_method`] the warning
+/// that there is nothing to charge, [`with_method`] a trial's reminder that
+/// the card will be charged (`trial::remind_ending`). One renewal gets one
+/// of them. Whether this run claimed it.
+pub(crate) async fn claim_renewal_notice(
     master: &PgPool,
     workspace_id: &str,
     now: OffsetDateTime,
     window_end: OffsetDateTime,
+    method: Condition,
 ) -> Result<bool, DbErr> {
     let own_workspace = || {
         sea_orm::ExprTrait::equals(
@@ -569,7 +597,7 @@ async fn claim_method_notice(
             Condition::all()
                 .add(billing_accounts::Column::WorkspaceId.eq(workspace_id))
                 .add(billing_accounts::Column::PastDueSince.is_null())
-                .add(without_method())
+                .add(method)
                 .add(Expr::exists(renewal_due)),
         )
         .exec(&orm(master))

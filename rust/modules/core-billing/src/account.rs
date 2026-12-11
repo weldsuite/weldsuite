@@ -272,10 +272,12 @@ pub(crate) async fn set_next_charge(
 /// Past due on `payment_row_id` since `since` (kept when already past due).
 ///
 /// `dunning_reminded_at` holds, before an account is past due, the renewal
-/// its billing owners were warned about for want of a payment method (one
-/// email per renewal, `renewals::warn_without_payment_method`); while past
-/// due, when they were reminded halfway through the grace period. Going past
-/// due clears the first, so the reminder still goes out.
+/// its billing owners were told about: warned for want of a payment method
+/// (`renewals::warn_without_payment_method`), or, for a trial with a card,
+/// reminded that the card will be charged (`trial::remind_ending`); one
+/// email per renewal. While past due, it holds when they were reminded
+/// halfway through the grace period. Going past due clears the first, so
+/// the reminder still goes out.
 pub(crate) async fn set_past_due(
     tx: &impl ConnectionTrait,
     workspace_id: &str,

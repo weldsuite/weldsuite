@@ -104,6 +104,11 @@
       "subject": "Ajoutez un mode de paiement pour \"{workspace}\""
     },
     "kicker": "Facturation",
+    "paidPlanRequired": {
+      "reminderBody": "L'offre {plan} de {workspace} a encore {amount} en attente. Si ce montant n'est pas réglé d'ici le {date}, l'offre prend fin et l'espace de travail est verrouillé. Il sera supprimé 30 jours plus tard, avec tout son contenu, sauf si vous choisissez une offre.",
+      "reminderNoMethodBody": "L'offre {plan} de {workspace} a encore {amount} en attente car aucun mode de paiement n'est enregistré. Si ce montant n'est pas réglé d'ici le {date}, l'offre prend fin et l'espace de travail est verrouillé. Il sera supprimé 30 jours plus tard, avec tout son contenu, sauf si vous choisissez une offre.",
+      "upcomingNote": "Si le renouvellement ne peut pas être prélevé, votre offre reste active pendant un court délai de grâce. L'espace de travail est ensuite verrouillé, puis supprimé 30 jours plus tard, sauf si vous choisissez une offre. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail."
+    },
     "plan": "Offre",
     "reminder": {
       "body": "L'offre {plan} de {workspace} a encore {amount} en attente. Si ce montant n'est pas réglé d'ici le {date}, l'espace de travail passe à l'offre Gratuite.",
@@ -150,6 +155,41 @@
     "vatOutside": "Aucune, hors UE",
     "vatReverse": "Autoliquidation",
     "workspace": "Espace de travail"
+  },
+  "billingTrial": {
+    "amount": "Montant TTC",
+    "chargedOn": "Prélevé le",
+    "cycle": "Cycle de facturation",
+    "deletion": {
+      "body": "L'offre {plan} de {workspace} a pris fin. Un espace de travail a besoin d'une offre payante : il sera donc supprimé le {date}, avec tout son contenu, sauf si vous choisissez une offre d'ici là.",
+      "button": "Choisir une offre",
+      "heading": "{workspace} sera supprimé le {date}",
+      "note": "Tant que vous n'avez pas choisi d'offre, l'espace de travail est verrouillé. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.",
+      "preview": "Choisissez une offre avant le {date} pour conserver l'espace de travail.",
+      "subject": "\"{workspace}\" sera supprimé le {date}"
+    },
+    "deletionTrial": {
+      "body": "L'essai de l'offre {plan} pour {workspace} a pris fin sans offre payante. Un espace de travail en a besoin : il sera donc supprimé le {date}, avec tout son contenu, sauf si vous choisissez une offre d'ici là.",
+      "button": "Choisir une offre",
+      "heading": "{workspace} sera supprimé le {date}",
+      "note": "Tant que vous n'avez pas choisi d'offre, l'espace de travail est verrouillé. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.",
+      "preview": "Choisissez une offre avant le {date} pour conserver l'espace de travail.",
+      "subject": "\"{workspace}\" sera supprimé le {date}"
+    },
+    "ending": {
+      "body": "L'essai de l'offre {plan} pour {workspace} se termine le {date}. Nous prélèverons alors {amount} sur la carte que vous avez ajoutée, et l'offre continue.",
+      "button": "Gérer la facturation",
+      "heading": "Votre essai se termine le {date}",
+      "note": "Pour changer d'offre, de nombre de sièges ou de cycle de facturation, ou pour résilier, rendez-vous dans Paramètres › Facturation avant le {date}. Si vous résiliez, rien n'est prélevé. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.",
+      "preview": "Nous prélèverons {amount} sur votre carte le {date}.",
+      "subject": "Votre essai pour \"{workspace}\" se termine le {date}"
+    },
+    "kicker": "Facturation",
+    "monthly": "Mensuel",
+    "plan": "Offre",
+    "seats": "Sièges",
+    "workspace": "Espace de travail",
+    "yearly": "Annuel"
   },
   "billingUsage": {
     "button": "Voir l'utilisation",

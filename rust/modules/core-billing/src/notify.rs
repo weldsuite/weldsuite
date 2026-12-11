@@ -1,8 +1,10 @@
 //! The billing owners' emails (ADR BILL-014): dunning (a charge failed, with
 //! a pay link; a reminder halfway through the grace period; the plan ended),
 //! the notice before the renewal of a plan without a payment method, the
-//! invoice of every paid charge (decision 5), and the credit wallet's alerts
-//! and failed auto top-ups (ADR BILL-018, `crate::wallet`), and the usage
+//! invoice of every paid charge (decision 5), the card trial's reminder
+//! before its first charge and the notice that a workspace without a paid
+//! plan will be deleted (ADR BILL-020, `crate::trial`), and the credit
+//! wallet's alerts and failed auto top-ups (ADR BILL-018, `crate::wallet`), and the usage
 //! meters' 80% and 100% warnings (ADR BILL-017, `crate::usage`). The binary sends them
 //! as system mail through the EU MTA (`BillingMailer`); without a mailer a
 //! dunning email is logged and skipped, and an invoice email waits for one.
@@ -66,6 +68,10 @@ pub struct BillingMail {
     /// one (paying the open amount saves it) instead of saying a payment was
     /// refused.
     pub no_method: bool,
+    /// A paid plan is required (ADR BILL-020): the reminder and the notice
+    /// before a renewal say the workspace is locked and deleted when the
+    /// plan ends (`engine::end_subscription`), not moved to Free.
+    pub paid_plan_required: bool,
 }
 
 /// The invoice of a paid charge, to the billing owners: sent once per
@@ -88,6 +94,53 @@ pub struct InvoiceMail {
     /// Its rate without the sign, formatted (`21`, `25,5`).
     pub rate: String,
     /// The billing page, where the invoice opens.
+    pub billing_url: String,
+}
+
+/// Which trial email (ADR BILL-020).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TrialMailKind {
+    /// The trial ends in `crate::trial::REMINDER_DAYS` days, and the card
+    /// is charged then.
+    Ending,
+    /// The plan ended and a paid plan is required: the workspace is deleted
+    /// on `date` unless someone chooses a plan.
+    Deletion,
+}
+
+impl TrialMailKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Ending => "billing.trial.ending",
+            Self::Deletion => "billing.trial.deletion",
+        }
+    }
+}
+
+/// A trial email to the billing owners.
+#[derive(Debug, Clone)]
+pub struct TrialMail {
+    pub kind: TrialMailKind,
+    pub workspace_id: String,
+    pub workspace_name: String,
+    pub recipients: Vec<String>,
+    pub language: Language,
+    pub plan_name: String,
+    /// [`TrialMailKind::Ending`]: the seats the first charge bills,
+    /// formatted (`3`).
+    pub seats: Option<String>,
+    /// [`TrialMailKind::Ending`]: billed yearly; otherwise monthly.
+    pub yearly: bool,
+    /// [`TrialMailKind::Ending`]: the first charge, VAT included, formatted
+    /// (`€ 90,75`).
+    pub amount: Option<String>,
+    /// [`TrialMailKind::Ending`]: when the trial ends and the card is
+    /// charged; [`TrialMailKind::Deletion`]: when the workspace is deleted.
+    /// Formatted (`24 december 2026`).
+    pub date: String,
+    /// [`TrialMailKind::Deletion`]: the plan ended during its trial.
+    pub trial: bool,
+    /// The billing page.
     pub billing_url: String,
 }
 
@@ -185,6 +238,10 @@ pub trait BillingMailer: Send + Sync {
     /// Sends a usage meter's warning to each recipient. `Err` only when none
     /// of them took it.
     fn send_usage<'a>(&'a self, mail: &'a UsageMail) -> BoxFuture<'a, Result<(), String>>;
+
+    /// Sends a trial email to each recipient. `Err` only when none of them
+    /// took it.
+    fn send_trial<'a>(&'a self, mail: &'a TrialMail) -> BoxFuture<'a, Result<(), String>>;
 }
 
 /// The billing owners' addresses.
@@ -317,6 +374,29 @@ pub(crate) async fn send_usage(
         Ok(()) => true,
         Err(error) => {
             tracing::error!(%error, workspace = %mail.workspace_id, kind = mail.kind(), "billing: email not sent");
+            false
+        }
+    }
+}
+
+/// Sends a trial email when a mailer is configured: `true` when someone
+/// took it; a failure is logged.
+pub(crate) async fn send_trial(
+    mailer: Option<&std::sync::Arc<dyn BillingMailer>>,
+    mail: &TrialMail,
+) -> bool {
+    if mail.recipients.is_empty() {
+        tracing::warn!(workspace = %mail.workspace_id, kind = mail.kind.as_str(), "billing: no billing owner to email");
+        return false;
+    }
+    let Some(mailer) = mailer else {
+        tracing::warn!(workspace = %mail.workspace_id, kind = mail.kind.as_str(), "billing: no mailer, email skipped");
+        return false;
+    };
+    match mailer.send_trial(mail).await {
+        Ok(()) => true,
+        Err(error) => {
+            tracing::error!(%error, workspace = %mail.workspace_id, kind = mail.kind.as_str(), "billing: email not sent");
             false
         }
     }
