@@ -51,6 +51,15 @@ export interface BillingDunningEmailProps {
   paidPlanRequired?: boolean;
 }
 
+type DunningStrings = ReturnType<typeof emailStrings>['billingDunning'];
+
+/** The copy before `paidPlanRequired`: `noMethod` changes only a failed charge and its reminder. */
+function baseCopyOf(t: DunningStrings, props: Pick<BillingDunningEmailProps, 'kind' | 'noMethod'>) {
+  if (props.noMethod && props.kind === 'failed') return t.failedNoMethod;
+  if (props.noMethod && props.kind === 'reminder') return t.reminderNoMethod;
+  return t[props.kind];
+}
+
 /**
  * The copy of one email: `noMethod` changes only a failed charge and its
  * reminder, `paidPlanRequired` only the reminder's body and the note before
@@ -61,12 +70,7 @@ function copyOf(
   props: Pick<BillingDunningEmailProps, 'kind' | 'noMethod' | 'paidPlanRequired'>,
 ) {
   const t = emailStrings(locale).billingDunning;
-  const copy =
-    props.noMethod && props.kind === 'failed'
-      ? t.failedNoMethod
-      : props.noMethod && props.kind === 'reminder'
-        ? t.reminderNoMethod
-        : t[props.kind];
+  const copy = baseCopyOf(t, props);
   if (!props.paidPlanRequired) return copy;
   const required = t.paidPlanRequired;
   if (props.kind === 'reminder') {
