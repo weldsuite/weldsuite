@@ -618,6 +618,10 @@ export const platformSyncMap: EntitySyncMap = {
   // =========================================================================
   file: inv(['drive']),
   folder: inv(['drive']),
+  // A file's public link made, changed or turned off: the Share dialog's link section.
+  file_link: inv(['drive', 'public-link']),
+  // Settings → Apps → WeldDrive; turning public links off ends every link.
+  drive_settings: inv(['drive', 'settings'], ['drive', 'public-link']),
   // Documents (`docs` table). Create also publishes `file`. The old editor
   // (useHtmlDoc) is local; an open WeldDocs document is live over its own room
   // socket, so this only refreshes the lists.
