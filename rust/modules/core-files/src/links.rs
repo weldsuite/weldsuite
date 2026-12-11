@@ -48,7 +48,8 @@ use axum::routing::{get, post};
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use http::header::{
-    AUTHORIZATION, CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_LENGTH, CONTENT_TYPE,
+    ACCEPT_RANGES, AUTHORIZATION, CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_LENGTH,
+    CONTENT_RANGE, CONTENT_TYPE, RANGE,
 };
 use http::{HeaderMap, HeaderValue, StatusCode};
 use sea_orm::sea_query::{Expr, OnConflict};
@@ -65,7 +66,7 @@ use weldsuite_db::{PgPool, orm};
 use weldsuite_events::iso_timestamp;
 use weldsuite_kit::client_ip::forwarded_client_ip;
 use weldsuite_kit::{ApiError, Data, NoContent, generate_id};
-use weldsuite_ports::{BoxFuture, DynCache};
+use weldsuite_ports::{BoxFuture, ByteRange, DynCache, FileStores, PortError, RangedObject};
 use weldsuite_schema::master::drive_link_registry as registry;
 use weldsuite_schema::tenant::{drive_links as links, system_settings};
 
@@ -1098,9 +1099,54 @@ fn previewable(content_type: &str) -> bool {
             .any(|family| base.starts_with(family))
 }
 
+/// The file's bytes, or the part a `Range` header asks for (a video or audio
+/// player seeks with those, and Safari plays nothing without them), from the
+/// private store first, then the public one, as
+/// [`weldsuite_ports::get_stored`]. A range the object can't satisfy is
+/// served whole.
+async fn read_stored(
+    stores: &FileStores,
+    key: &str,
+    range: Option<ByteRange>,
+) -> Result<Option<RangedObject>, PortError> {
+    let public = stores.public.as_deref();
+    let Some(range) = range else {
+        let object = weldsuite_ports::get_stored(&*stores.private, public, key).await?;
+        return Ok(object.map(|object| RangedObject {
+            info: object.info,
+            bytes: object.bytes,
+            range: None,
+        }));
+    };
+    if let Some(object) = stores.private.get_range_boxed(key, range).await? {
+        return Ok(Some(object));
+    }
+    match public {
+        Some(public) => public.get_range_boxed(key, range).await,
+        None => Ok(None),
+    }
+}
+
+/// The status and `Content-Range` for what [`read_stored`] served: `206` for
+/// a part, `200` for the whole object.
+fn served_status(object: &RangedObject) -> (StatusCode, Option<String>) {
+    match object.range {
+        Some((offset, served)) if served > 0 => (
+            StatusCode::PARTIAL_CONTENT,
+            Some(format!(
+                "bytes {offset}-{}/{}",
+                offset + served - 1,
+                object.info.size
+            )),
+        ),
+        _ => (StatusCode::OK, None),
+    }
+}
+
 /// `GET /links/:token/content`: inline for a preview, `?download=1` as an
 /// attachment. A link that allows no downloads serves neither the
-/// attachment nor a type the page cannot show.
+/// attachment nor a type the page cannot show. Answers a `Range` header with
+/// `206` and only that part.
 async fn content(
     State(state): State<PublicLinksState>,
     headers: HeaderMap,
@@ -1132,12 +1178,15 @@ async fn content(
     let (Some(stores), Some(key)) = (state.files.files.as_ref(), opened.key()) else {
         return gone();
     };
-    let object =
-        match weldsuite_ports::get_stored(&*stores.private, stores.public.as_deref(), key).await {
-            Ok(Some(object)) => object,
-            Ok(None) => return gone(),
-            Err(error) => return internal(&error, "reading a file's content failed"),
-        };
+    let range = headers
+        .get(RANGE)
+        .and_then(|value| value.to_str().ok())
+        .and_then(ByteRange::parse);
+    let object = match read_stored(stores, key, range).await {
+        Ok(Some(object)) => object,
+        Ok(None) => return gone(),
+        Err(error) => return internal(&error, "reading a file's content failed"),
+    };
     let file = &opened.file;
     let declared = file["mimeType"]
         .as_str()
@@ -1157,14 +1206,20 @@ async fn content(
             "Downloads are turned off for this link",
         );
     }
-    if download {
+    // A download counts once, at its first byte, not for every part.
+    if download && object.range.is_none_or(|(offset, _)| offset == 0) {
         opened.count(&state, &headers, true).await;
     }
+    let (status, content_range) = served_status(&object);
     let size = object.bytes.len();
-    let mut response = (StatusCode::OK, object.bytes).into_response();
+    let mut response = (status, object.bytes).into_response();
     let response_headers = response.headers_mut();
     response_headers.insert(CONTENT_TYPE, header(&content_type));
     response_headers.insert(CONTENT_LENGTH, HeaderValue::from(size));
+    response_headers.insert(ACCEPT_RANGES, HeaderValue::from_static("bytes"));
+    if let Some(content_range) = content_range {
+        response_headers.insert(CONTENT_RANGE, header(&content_range));
+    }
     response_headers.insert(
         http::header::X_CONTENT_TYPE_OPTIONS,
         HeaderValue::from_static("nosniff"),
@@ -1350,5 +1405,58 @@ mod tests {
         let off: DriveSettings =
             serde_json::from_value(json!({ "allowPublicLinks": false })).expect("settings");
         assert!(!off.allow_public_links);
+    }
+
+    #[tokio::test]
+    async fn content_serves_the_part_a_player_asks_for() {
+        use weldsuite_ports::{FileStore, MemoryFileStore, PutOptions};
+        let key = "workspaces/ws_1/clip.mp4";
+        // In the public store only, as files from before the private bucket.
+        let public = MemoryFileStore::default();
+        public
+            .put(key, b"0123456789".to_vec(), &PutOptions::default())
+            .await
+            .expect("put");
+        let stores = FileStores {
+            private: Arc::new(MemoryFileStore::default()),
+            public: Some(Arc::new(public)),
+        };
+        let read =
+            |range: Option<&str>| read_stored(&stores, key, range.and_then(ByteRange::parse));
+
+        let whole = read(None).await.expect("read").expect("stored");
+        assert_eq!(whole.bytes, b"0123456789");
+        assert_eq!(served_status(&whole), (StatusCode::OK, None));
+
+        let part = read(Some("bytes=2-5"))
+            .await
+            .expect("read")
+            .expect("stored");
+        assert_eq!(part.bytes, b"2345");
+        assert_eq!(
+            served_status(&part),
+            (StatusCode::PARTIAL_CONTENT, Some("bytes 2-5/10".to_owned()))
+        );
+
+        let tail = read(Some("bytes=-3")).await.expect("read").expect("stored");
+        assert_eq!(tail.bytes, b"789");
+        assert_eq!(served_status(&tail).1.as_deref(), Some("bytes 7-9/10"));
+
+        // A range past the end is served whole.
+        let beyond = read(Some("bytes=20-"))
+            .await
+            .expect("read")
+            .expect("stored");
+        assert_eq!(beyond.bytes.len(), 10);
+        assert_eq!(served_status(&beyond).0, StatusCode::OK);
+
+        let missing = read_stored(
+            &stores,
+            "workspaces/ws_1/none.mp4",
+            ByteRange::parse("bytes=0-1"),
+        )
+        .await
+        .expect("read");
+        assert!(missing.is_none());
     }
 }

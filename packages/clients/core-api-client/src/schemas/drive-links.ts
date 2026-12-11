@@ -17,7 +17,7 @@ export const DRIVE_LINK_PASSWORD_MAX = 128;
  */
 export const saveDrivePublicLinkSchema = z.object({
   password: z.string().min(DRIVE_LINK_PASSWORD_MIN).max(DRIVE_LINK_PASSWORD_MAX).nullable().optional(),
-  expiresAt: z.string().datetime({ offset: true }).nullable().optional(),
+  expiresAt: z.iso.datetime({ offset: true }).nullable().optional(),
   allowDownload: z.boolean().optional(),
 });
 export type SaveDrivePublicLinkInput = z.infer<typeof saveDrivePublicLinkSchema>;

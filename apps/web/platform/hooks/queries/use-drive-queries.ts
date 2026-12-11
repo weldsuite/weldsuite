@@ -389,7 +389,7 @@ export function useUpdateDriveSettings() {
     mutationFn: async (input: UpdateDriveSettingsInput): Promise<DriveSettings> => (await drive.updateSettings(input)).data,
     onSuccess: (settings) => {
       queryClient.setQueryData(driveKeys.settings(), settings);
-      queryClient.invalidateQueries({ queryKey: [...driveKeys.all, 'public-link'] });
+      void queryClient.invalidateQueries({ queryKey: [...driveKeys.all, 'public-link'] });
     },
   });
 }

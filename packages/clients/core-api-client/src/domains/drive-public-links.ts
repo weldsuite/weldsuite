@@ -49,8 +49,15 @@ function withAccess(url: string, access: string | null | undefined, extra?: Reco
   return query ? `${url}?${query}` : url;
 }
 
+/** `url` without trailing slashes (a loop: a `/\/+$/` regex backtracks on long input). */
+function withoutTrailingSlashes(url: string): string {
+  let end = url.length;
+  while (end > 0 && url[end - 1] === '/') end -= 1;
+  return url.slice(0, end);
+}
+
 export function createDrivePublicLinkApi(options: DrivePublicLinkOptions) {
-  const base = options.baseUrl.replace(/\/+$/, '');
+  const base = withoutTrailingSlashes(options.baseUrl);
   const doFetch = options.fetch ?? ((input: RequestInfo | URL, init?: RequestInit) => fetch(input, init));
   const linkUrl = (token: string) => `${base}/public/drive/links/${encodeURIComponent(token)}`;
 

@@ -276,19 +276,16 @@ export function PublicLinkSection({ fileId }: Readonly<{ fileId: string }>) {
   const link = state.link;
   const unavailable = !state.allowed || !state.configured;
 
-  const toggle = (on: boolean) => {
-    if (on) {
-      save.mutate(
-        { fileId, input: {} },
-        { onSuccess: () => toast.success(tl.created), onError: () => toast.error(tl.failed) },
-      );
-    } else {
-      remove.mutate(fileId, {
-        onSuccess: () => toast.success(tl.removed),
-        onError: () => toast.error(tl.failed),
-      });
-    }
-  };
+  const turnOn = () =>
+    save.mutate(
+      { fileId, input: {} },
+      { onSuccess: () => toast.success(tl.created), onError: () => toast.error(tl.failed) },
+    );
+  const turnOff = () =>
+    remove.mutate(fileId, {
+      onSuccess: () => toast.success(tl.removed),
+      onError: () => toast.error(tl.failed),
+    });
 
   return (
     <div className="space-y-3 border-t border-border/60 pt-5">
@@ -304,7 +301,7 @@ export function PublicLinkSection({ fileId }: Readonly<{ fileId: string }>) {
           checked={!!link}
           // A link that exists can always be turned off.
           disabled={busy || (!link && unavailable)}
-          onCheckedChange={toggle}
+          onCheckedChange={(on) => (on ? turnOn() : turnOff())}
         />
       </div>
       {!state.allowed && <p className="text-xs text-muted-foreground">{tl.notAllowed}</p>}
