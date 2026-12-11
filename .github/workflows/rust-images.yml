@@ -668,7 +668,14 @@ jobs:
           # answered 502 on every build while the smaller images' went in.
           # The packages are what scanners read. The log line below shows
           # each SBOM's size.
+          #
+          # Both settings are needed: the first stops syft cataloguing file
+          # metadata and digests, but the SPDX writer still lists every file
+          # a package-to-file ownership relationship names, with a zero
+          # checksum. With only the first, the sandbox's SBOM was 28 MB (729
+          # packages) and still got a 502, and a 12-package image's 765 KiB.
           SYFT_FILE_METADATA_SELECTION: none
+          SYFT_RELATIONSHIPS_PACKAGE_FILE_OWNERSHIP: 'false'
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/sbom"
