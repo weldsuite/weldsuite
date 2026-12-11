@@ -34,17 +34,21 @@ spec:
   strategy:
     type: RollingUpdate
     rollingUpdate:
-      # A new pod loads the signatures (a minute or more) before the old
-      # one goes; consume keeps files pending meanwhile anyway.
-      maxUnavailable: 0
-      maxSurge: 1
+      # The old pod goes before the new one starts, so a restart never
+      # needs room for two (its memory request, 1.5 GiB by default: a small
+      # cluster may have no node with that free next to the running pod),
+      # and a signatures claim that is ReadWriteOnce is free for the new pod. clamd is away while the new
+      # one loads the signatures (a minute or more): consume keeps files
+      # pending meanwhile and the mail-attachment-scan cron retries them.
+      maxUnavailable: 1
+      maxSurge: 0
   selector:
     matchLabels:
       {{- include "weldsuite.clamav.selectorLabels" $ | nindent 6 }}
   template:
     metadata:
       labels:
-        {{- include "weldsuite.clamav.labels" $ | nindent 8 }}
+        {{- include "weldsuite.clamav.podLabels" $ | nindent 8 }}
     spec:
       {{- with $.Values.imagePullSecrets }}
       imagePullSecrets:
