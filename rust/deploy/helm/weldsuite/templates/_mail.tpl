@@ -34,9 +34,16 @@ app.kubernetes.io/component: clamav
 
 {{- define "weldsuite.clamav.labels" -}}
 helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" }}
+{{ include "weldsuite.clamav.podLabels" . }}
+app.kubernetes.io/managed-by: {{ .Release.Service }}
+{{- end }}
+
+{{/* The pod template's labels: none that changes with the chart's version
+(helm.sh/chart), so a new build of the chart doesn't restart clamd, whose
+image is pinned. It restarts when its image or settings change. */}}
+{{- define "weldsuite.clamav.podLabels" -}}
 {{ include "weldsuite.clamav.selectorLabels" . }}
 app.kubernetes.io/version: {{ .Values.mailInbound.clamav.image.tag | quote }}
-app.kubernetes.io/managed-by: {{ .Release.Service }}
 app.kubernetes.io/part-of: weldsuite
 {{- end }}
 
