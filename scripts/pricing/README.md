@@ -5,7 +5,16 @@ Scripts that move the platform's `plans` catalog in step with the marketing site
 
 The EU edition has its own master database: `eu-free-plan.sql` sets Free to
 2 members there (adding the row if it is missing) and moves the workspaces
-made without a plan onto it. How to run it is in the file's header.
+made without a plan onto it. How to run it is in the file's header. Don't run
+it again: where plans are billed (`BILLING_PROVIDER=mollie`), a workspace with
+no plan is now a new one that has yet to start its trial (ADR BILL-020), and
+the script would put it on Free.
+
+New workspaces on the hosted install no longer get Free. They start with a
+14-day trial of Starter or Business, and a card is required to start it
+(`rust/modules/core-billing/src/trial.rs`). Workspaces already on Free keep
+it. Self-hosted installs without plan billing still put new workspaces on
+Free.
 
 ## Run order — usage meters (2026-12, EU)
 
@@ -54,15 +63,16 @@ Business and Scale tiers as Starter and Business, Business and Enterprise
 
 | Slug         | Per-seat / mo | Seats        | Notes                                |
 | ------------ | ------------- | ------------ | ------------------------------------ |
-| `free`       | $0            | exactly 1    | open to new signups, the default plan |
+| `free`       | $0            | exactly 1    | the default plan where plans aren't billed |
 | `business`   | $49           | 1–10         | above 10 seats, move to Scale        |
 | `scale`      | $69           | 11+, unlimited | most popular                       |
 | `enterprise` | custom        | custom       | book-a-demo                          |
 
-**There is no free trial.** Free is how people try WeldSuite, so new signups are
-no longer subject to the "add payment or the workspace is deleted in 30 days"
-policy. See `2026-09-free-plan.sql` for the migration and the Clerk
-reconciliation it cannot do in SQL.
+This rollout made Free the way to try WeldSuite, with no trial. Since ADR
+BILL-020 that holds only where plans aren't billed; on the hosted install a
+new workspace starts with a card-required trial (see the top of this file).
+See `2026-09-free-plan.sql` for the migration and the Clerk reconciliation it
+cannot do in SQL.
 
 > `free.max_users = 1` is load-bearing. `calculateEffectiveSeatLimit()` treats a
 > plan with no hard cap and no per-user price as **unlimited**, so a Free row
@@ -145,17 +155,11 @@ the parts that live outside the repo: the database, Stripe, and deploys.
   applying, run `pnpm --filter @weldsuite/db db:generate:master` once and confirm
   it produces **no** destructive enum diff before committing any generated file.
 
-- **Card-required trial (NOT done in code), new signups ONLY.** The finalized
-  model requires a card at trial start **for brand-new signups only**; existing
-  and grandfathered accounts must never be forced to add a card. Today the trial
-  is created **cardless** in a non-interactive provisioning workflow
-  (`apps/workers/workspace-worker/src/services/provisioning.ts` → `setupWorkspaceBilling`,
-  called from the `provision-workspace` Workflow), so it cannot collect a card
-  there. Enforcing card-required for new signups needs an onboarding flow change,   start the new workspace's trial via a Stripe **Checkout session** (subscription
-  mode, `subscription_data[trial_period_days]=14`, card collected) during
-  onboarding instead of auto-creating the cardless trial. Existing accounts
-  changing plans keep the current in-app flow untouched. See the `TODO(pricing)`
-  in `provisioning.ts`.
+- **Card-required trial, new signups only.** Done in the Rust backend (ADR
+  BILL-020): a new workspace on the hosted install starts its 14-day trial by
+  adding a card (a EUR 0 Mollie payment that saves a mandate), and the renewal
+  job charges it when the trial ends. Existing workspaces are never asked for
+  a card.
 
 - **Currency.** `plans.currency` defaults to `EUR`, but the billing UI formats in
   `USD` and marketing shows `$`. Confirm the intended currency and set it

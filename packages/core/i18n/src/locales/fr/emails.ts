@@ -11,6 +11,7 @@ export const emails: Strings<typeof en> = {
   },
   dates: {
     allDay: '{date} (toute la journée)',
+    months: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
   },
   calendar: {
     subject: {
@@ -837,6 +838,52 @@ export const emails: Strings<typeof en> = {
       comment: 'Commentaire',
       pay: 'Payer maintenant',
       footer: 'Ce message a été envoyé de la part de {shop}.',
+    },
+  },
+  /** The partner (reseller) emails: dunning and invitations. */
+  partner: {
+    dunning: {
+      pastDue: {
+        subject: 'Paiement en retard : relevé WeldSuite de {period}',
+        preview: 'Votre relevé WeldSuite de {period} est en retard de paiement.',
+        kicker: 'Paiement en retard',
+        body: 'Votre relevé WeldSuite de {period} ({amount}) était à régler le {dueDate}. S’il reste impayé, les espaces de travail que vous gérez passeront en lecture seule le {readOnlyDate}.',
+      },
+      finalWarning: {
+        subject: 'Dernier avertissement : vos espaces de travail passent en lecture seule le {readOnlyDate}',
+        preview: 'Réglez le relevé de {period} avant le {readOnlyDate}.',
+        kicker: 'Dernier avertissement',
+        body: 'Votre relevé WeldSuite de {period} ({amount}) est toujours impayé. Le {readOnlyDate}, tous les espaces de travail que vous gérez passeront en lecture seule : les membres pourront toujours se connecter, consulter et exporter leurs données, mais ne pourront plus rien modifier.',
+      },
+      suspended: {
+        subject: 'Vos espaces de travail sont en lecture seule : relevé WeldSuite de {period} impayé',
+        preview: 'Les espaces de travail que vous gérez sont en lecture seule jusqu’au paiement du relevé.',
+        kicker: 'Espaces de travail en lecture seule',
+        body: 'Votre relevé WeldSuite de {period} ({amount}) est en retard de {days} jours, tous les espaces de travail que vous gérez sont donc désormais en lecture seule. Les membres peuvent toujours se connecter, consulter et exporter leurs données. Rien n’est supprimé, et le paiement du relevé lève automatiquement la restriction.',
+      },
+      statement: 'Relevé',
+      amount: 'Montant',
+      dueDate: 'Date d’échéance',
+      overdue: 'En retard',
+      overdueDays: '{days} jours',
+      readOnlyDate: 'Lecture seule à partir du',
+      payInvoice: 'Payer la facture',
+      openPortal: 'Ouvrir le portail partenaire',
+      alreadyPaid: 'Si vous avez déjà payé, aucune action n’est nécessaire : le statut sera mis à jour à la réception du paiement.',
+    },
+    invitation: {
+      subject: 'Vous êtes invité(e) sur le portail partenaire {partner}',
+      preview: 'Gérez les espaces de travail et les licences de {partner} dans WeldSuite.',
+      kicker: 'Invitation au portail partenaire',
+      body: 'Vous avez été ajouté(e) à {partner} sur le portail partenaire WeldSuite en tant que {role}. Connectez-vous avec cette adresse e-mail pour gérer les espaces de travail, les licences et les relevés.',
+      open: 'Ouvrir le portail partenaire',
+      footer: 'Cette invitation a été envoyée à {email}.',
+      roles: {
+        owner: 'Propriétaire',
+        admin: 'Administrateur',
+        billing: 'Facturation',
+        viewer: 'Lecteur',
+      },
     },
   },
 };

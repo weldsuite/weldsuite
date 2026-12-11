@@ -41,9 +41,14 @@ There is no secret.
 
 ## Language and brand
 
-The strings are `boundPortal` in `@weldsuite/i18n` (`en`, `nl`, `es`, `fr`).
-The server picks one (the workspace's `locale`, else `Accept-Language`, else
-English) and sends only that dictionary with the page. The workspace's colour
+The portal speaks all 40 WeldSuite languages. English, Dutch, Spanish and
+French are `boundPortal` in `@weldsuite/i18n`, kept by hand. The other
+languages are `lib/locales/<locale>.json`, the English text with the
+translation memory applied, written by `pnpm i18n:translate write` (never edit
+them by hand); the server reads one the first time a reader asks for it. The
+server picks the language (the workspace's `locale`, else `Accept-Language`,
+else English; `de-AT` is German, `nb-NO` Norwegian) and sends only that
+dictionary with the page. The workspace's colour
 is checked as a hex colour and set as the page's primary colour in a `<style>`
 carrying the response's CSP nonce; its logo loads only over https or from this
 origin.

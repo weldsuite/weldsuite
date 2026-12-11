@@ -1784,6 +1784,7 @@
   "Publishable keys are not available on this server": "Јавните клучеви не се достапни на овој сервер",
   "Publishing by email needs permission to send mail": "Објавувањето по е-пошта бара дозвола за испраќање пошта",
   "Publishing to WeldKnow needs permission to create pages": "Објавувањето во WeldKnow бара дозвола за создавање страници",
+  "Pull request": "Барање за спојување",
   "Pull request link": "Врска до барање за спојување",
   "Pushing secrets to Cloudflare and Vercel is not available on this server.": "Префрлањето тајни во Cloudflare и Vercel не е достапно на овој сервер.",
   "Question": "Прашање",

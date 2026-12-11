@@ -1,0 +1,126 @@
+{
+  "rating": {
+    "prompt": "Kako smo se odrezali?",
+    "hint": "Ocenite ta pogovor",
+    "star": "{rating} od 5",
+    "labels": [
+      "Grozno",
+      "Slabo",
+      "V redu",
+      "Dobra",
+      "Odlično"
+    ],
+    "commentPlaceholder": "Povejte nam več (neobvezno)",
+    "submit": "Pošlji",
+    "thanks": "Hvala za vaše povratne informacije!",
+    "failed": "Vaše ocene ni bilo mogoče poslati. Poskusite znova.",
+    "rated": "Ta pogovor ste ocenili z {rating}/5"
+  },
+  "away": {
+    "title": "Trenutno nismo na voljo",
+    "message": "Pustite sporočilo in odgovorili vam bomo po e-pošti.",
+    "backAt": "Nazaj ob {time}",
+    "backOn": "Nazaj {day} ob {time}",
+    "emailTitle": "Pustite svoj e-poštni naslov, da vam lahko odgovorimo",
+    "emailHint": "Trenutno nismo na voljo, zato vam bomo odgovorili po e-pošti."
+  },
+  "replyTime": {
+    "few_minutes": "Običajno odgovori v nekaj minutah",
+    "hour": "Običajno odgovori v eni uri",
+    "few_hours": "Običajno odgovori v nekaj urah",
+    "day": "Običajno odgovori v enem dnevu"
+  },
+  "signIn": {
+    "title": "Prijavite se za klepet z nami",
+    "message": "Prijavite se na {site} za klepet z nami.",
+    "messageNoSite": "Prijavite se na tem spletnem mestu za klepet z nami.",
+    "hint": "Ko se prijavite, bodo vaši pogovori prikazani tukaj."
+  },
+  "selfService": {
+    "suggestionsTitle": "Ti članki bi vam lahko pomagali",
+    "openArticle": "Odpri članek",
+    "showExcerpt": "Pokaži povzetek",
+    "hideExcerpt": "Skrij povzetek",
+    "dismiss": "Opusti"
+  },
+  "thread": {
+    "you": "Vi",
+    "justNow": "Pravkar"
+  },
+  "common": {
+    "close": "Zapri",
+    "back": "Nazaj",
+    "support": "Podpora",
+    "conversation": "Pogovor"
+  },
+  "launcher": {
+    "open": "Odpri pripomoček za pomoč",
+    "close": "Zapri pripomoček za pomoč",
+    "logoAlt": "Pomoč"
+  },
+  "nav": {
+    "home": "Domov",
+    "messages": "Sporočila"
+  },
+  "home": {
+    "greeting": "Pozdravljeni, {name} 👋",
+    "greetingNoName": "Pozdravljeni 👋",
+    "recentMessage": "Nedavno sporočilo",
+    "sendMessage": "Pošljite nam sporočilo"
+  },
+  "messages": {
+    "title": "Sporočila",
+    "empty": "Ni sporočil",
+    "emptyHint": "Tukaj bodo prikazana sporočila ekipe",
+    "closed": "Zaprto"
+  },
+  "conversation": {
+    "notSent": "Ni poslano · Tapnite za ponovni poskus",
+    "sending": "Pošiljanje …",
+    "closedEvent": "Pogovor je zaprt",
+    "reopenedEvent": "Pogovor je ponovno odprt",
+    "assignedEvent": "Član ekipe se je pridružil pogovoru",
+    "replySoon": "Ekipa bo odgovorila takoj, ko bo mogoče",
+    "typing": "{name} tipka …",
+    "typingLabel": "Piše",
+    "closedNotice": "Ta pogovor je bil zaprt. Pošljite sporočilo, da ga znova odprete.",
+    "askPlaceholder": "Postavite vprašanje …",
+    "replyPlaceholder": "Napišite odgovor …",
+    "messageLabel": "Sporočilo",
+    "attach": "Priloži datoteko",
+    "send": "Pošlji",
+    "removeFile": "Odstrani {name}"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "Priložite lahko največ {count} datoteko",
+      "two": "Priložite lahko največ {count} datoteki",
+      "few": "Priložite lahko največ {count} datoteke",
+      "other": "Priložite lahko največ {count} datotek"
+    },
+    "unsupportedType": "Ta vrsta datoteke ni podprta",
+    "tooLarge": "Datoteka je prevelika (največ {size} MB)",
+    "uploadFailed": "Nalaganje ni uspelo"
+  },
+  "email": {
+    "notifiedAt": "Obvestilo boste prejeli na {email}",
+    "title": "Prejemajte obvestila po e-pošti",
+    "hint": "Ko odgovorimo, vam bomo pisali po e-pošti, če boste že odšli.",
+    "placeholder": "you@example.com",
+    "save": "Shrani",
+    "invalid": "Vnesite veljaven e-poštni naslov."
+  },
+  "time": {
+    "now": "zdaj",
+    "minutes": "{count} min",
+    "hours": "{count} h",
+    "days": "{count} d"
+  },
+  "poweredBy": "Omogoča",
+  "errors": {
+    "title": "Nekaj je šlo narobe",
+    "body": "V pripomočku je prišlo do napake.",
+    "retry": "Poskusi znova",
+    "loadFailed": "Klepeta ni bilo mogoče naložiti. Poskusite znova pozneje."
+  }
+}

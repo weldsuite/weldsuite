@@ -1,0 +1,125 @@
+{
+  "rating": {
+    "prompt": "Jak jsme si vedli?",
+    "hint": "Ohodnoťte tuto konverzaci",
+    "star": "{rating} z 5",
+    "labels": [
+      "Hrozné",
+      "Špatné",
+      "OK",
+      "Dobrý",
+      "Skvělé"
+    ],
+    "commentPlaceholder": "Řekněte nám více (volitelné)",
+    "submit": "Odeslat",
+    "thanks": "Děkujeme za zpětnou vazbu!",
+    "failed": "Hodnocení se nepodařilo odeslat. Zkuste to prosím znovu.",
+    "rated": "Tuto konverzaci jste ohodnotili {rating}/5"
+  },
+  "away": {
+    "title": "Momentálně nejsme k dispozici",
+    "message": "Zanechte zprávu a odpovíme vám e-mailem.",
+    "backAt": "Zpět v {time}",
+    "backOn": "Zpět {day} v {time}",
+    "emailTitle": "Zanechte svůj e-mail, abychom vám mohli odpovědět",
+    "emailHint": "Momentálně nejsme k dispozici, proto odpovíme e-mailem."
+  },
+  "replyTime": {
+    "few_minutes": "Obvykle odpovídáme během několika minut",
+    "hour": "Obvykle odpovídáme do hodiny",
+    "few_hours": "Obvykle odpovídáme během několika hodin",
+    "day": "Obvykle odpovídáme do jednoho dne"
+  },
+  "signIn": {
+    "title": "Přihlaste se a chatujte s námi",
+    "message": "Přihlaste se na {site} a chatujte s námi.",
+    "messageNoSite": "Přihlaste se na tomto webu a chatujte s námi.",
+    "hint": "Po přihlášení se zde zobrazí vaše konverzace."
+  },
+  "selfService": {
+    "suggestionsTitle": "Tyto články by mohly pomoci",
+    "openArticle": "Otevřít článek",
+    "showExcerpt": "Zobrazit souhrn",
+    "hideExcerpt": "Skrýt souhrn",
+    "dismiss": "Odmítnout"
+  },
+  "thread": {
+    "you": "Vy",
+    "justNow": "Právě teď"
+  },
+  "common": {
+    "close": "Zavřít",
+    "back": "Zpět",
+    "support": "Podpora",
+    "conversation": "Konverzace"
+  },
+  "launcher": {
+    "open": "Otevřít widget nápovědy",
+    "close": "Zavřít widget nápovědy",
+    "logoAlt": "Nápověda"
+  },
+  "nav": {
+    "home": "Domů",
+    "messages": "Zprávy"
+  },
+  "home": {
+    "greeting": "Dobrý den, {name} 👋",
+    "greetingNoName": "Dobrý den 👋",
+    "recentMessage": "Poslední zpráva",
+    "sendMessage": "Pošlete nám zprávu"
+  },
+  "messages": {
+    "title": "Zprávy",
+    "empty": "Žádné zprávy",
+    "emptyHint": "Zde se zobrazí zprávy od týmu",
+    "closed": "Uzavřeno"
+  },
+  "conversation": {
+    "notSent": "Neodesláno · Klepnutím to zkusíte znovu",
+    "sending": "Odesílání…",
+    "closedEvent": "Konverzace uzavřena",
+    "reopenedEvent": "Konverzace znovu otevřena",
+    "assignedEvent": "Ke konverzaci se připojil člen týmu",
+    "replySoon": "Tým odpoví, jakmile to bude možné",
+    "typing": "{name} píše…",
+    "typingLabel": "Píše",
+    "closedNotice": "Tato konverzace byla uzavřena. Odesláním zprávy ji znovu otevřete.",
+    "askPlaceholder": "Položte otázku…",
+    "replyPlaceholder": "Napište odpověď…",
+    "messageLabel": "Zpráva",
+    "attach": "Připojit soubor",
+    "send": "Odeslat",
+    "removeFile": "Odebrat {name}"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "Můžete připojit nejvýše {count} soubor",
+      "few": "Můžete připojit nejvýše {count} soubory",
+      "other": "Můžete připojit nejvýše {count} souborů"
+    },
+    "unsupportedType": "Tento typ souboru není podporován",
+    "tooLarge": "Soubor je příliš velký (max. {size} MB)",
+    "uploadFailed": "Nahrávání selhalo"
+  },
+  "email": {
+    "notifiedAt": "Oznámení obdržíte na {email}",
+    "title": "Dostávat oznámení e-mailem",
+    "hint": "Až odpovíme, pošleme vám e-mail, kdybyste už odešli.",
+    "placeholder": "vy@example.com",
+    "save": "Uložit",
+    "invalid": "Zadejte prosím platnou e-mailovou adresu."
+  },
+  "time": {
+    "now": "nyní",
+    "minutes": "{count} min",
+    "hours": "{count} h",
+    "days": "{count} d"
+  },
+  "poweredBy": "Běží na",
+  "errors": {
+    "title": "Něco se pokazilo",
+    "body": "Ve widgetu došlo k chybě.",
+    "retry": "Zkusit znovu",
+    "loadFailed": "Chat se nepodařilo načíst. Zkuste to později."
+  }
+}

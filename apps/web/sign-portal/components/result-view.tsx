@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Ban, CheckCircle2, Clock, Download, FileCheck2, FileX, Hourglass, Loader2, ShieldCheck } from 'lucide-react';
 import type { SignPortalClosedReason, SignPortalEnvelope } from '@weldsuite/app-api-client/schemas/weldsign';
 import { hasEvidenceReport, pdfFileName } from '@/lib/eidas';
+import { fill } from '@/lib/i18n';
 import { PortalNetworkError, portalBytes } from '@/lib/portal-client';
 import { Button } from '@weldsuite/ui/components/button';
 import { BrandButton } from './brand-button';
@@ -99,7 +100,7 @@ function Summary({ envelope }: Readonly<{ envelope: SignPortalEnvelope }>) {
   return (
     <div className="rounded-md bg-muted/60 p-3 text-left text-sm">
       <p className="font-medium">{envelope.title}</p>
-      {envelope.senderName ? <p className="text-xs text-muted-foreground">{t.result.sentBy(envelope.senderName)}</p> : null}
+      {envelope.senderName ? <p className="text-xs text-muted-foreground">{fill(t.result.sentBy, { sender: envelope.senderName })}</p> : null}
       {envelope.signatureLevel && envelope.recipient.status === 'signed' ? (
         <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
           <ShieldCheck className="size-3.5 shrink-0" aria-hidden="true" />

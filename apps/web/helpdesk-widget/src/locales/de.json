@@ -1,0 +1,124 @@
+{
+  "rating": {
+    "prompt": "Wie zufrieden waren Sie?",
+    "hint": "Bewerten Sie diese Unterhaltung",
+    "star": "{rating} von 5",
+    "labels": [
+      "Sehr schlecht",
+      "Schlecht",
+      "OK",
+      "Gut",
+      "Hervorragend"
+    ],
+    "commentPlaceholder": "Erzählen Sie uns mehr (optional)",
+    "submit": "Senden",
+    "thanks": "Danke für Ihr Feedback!",
+    "failed": "Ihre Bewertung konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
+    "rated": "Sie haben diese Unterhaltung mit {rating}/5 bewertet"
+  },
+  "away": {
+    "title": "Wir sind gerade nicht erreichbar",
+    "message": "Hinterlassen Sie eine Nachricht, und wir melden uns per E-Mail bei Ihnen.",
+    "backAt": "Zurück um {time}",
+    "backOn": "Zurück {day} um {time}",
+    "emailTitle": "Hinterlassen Sie Ihre E-Mail-Adresse, damit wir antworten können",
+    "emailHint": "Wir sind gerade nicht erreichbar und antworten Ihnen daher per E-Mail."
+  },
+  "replyTime": {
+    "few_minutes": "Antwortet in der Regel innerhalb weniger Minuten",
+    "hour": "Antwortet in der Regel innerhalb einer Stunde",
+    "few_hours": "Antwortet in der Regel innerhalb weniger Stunden",
+    "day": "Antwortet in der Regel innerhalb eines Tages"
+  },
+  "signIn": {
+    "title": "Melden Sie sich an, um mit uns zu chatten",
+    "message": "Melden Sie sich auf {site} an, um mit uns zu chatten.",
+    "messageNoSite": "Melden Sie sich auf dieser Website an, um mit uns zu chatten.",
+    "hint": "Sobald Sie angemeldet sind, werden Ihre Unterhaltungen hier angezeigt."
+  },
+  "selfService": {
+    "suggestionsTitle": "Diese Artikel könnten helfen",
+    "openArticle": "Artikel öffnen",
+    "showExcerpt": "Zusammenfassung anzeigen",
+    "hideExcerpt": "Zusammenfassung ausblenden",
+    "dismiss": "Verwerfen"
+  },
+  "thread": {
+    "you": "Sie",
+    "justNow": "Gerade eben"
+  },
+  "common": {
+    "close": "Schließen",
+    "back": "Zurück",
+    "support": "Support",
+    "conversation": "Unterhaltung"
+  },
+  "launcher": {
+    "open": "Hilfe-Widget öffnen",
+    "close": "Hilfe-Widget schließen",
+    "logoAlt": "Hilfe"
+  },
+  "nav": {
+    "home": "Start",
+    "messages": "Nachrichten"
+  },
+  "home": {
+    "greeting": "Hallo {name} 👋",
+    "greetingNoName": "Hallo 👋",
+    "recentMessage": "Letzte Nachricht",
+    "sendMessage": "Schreiben Sie uns"
+  },
+  "messages": {
+    "title": "Nachrichten",
+    "empty": "Keine Nachrichten",
+    "emptyHint": "Nachrichten des Teams werden hier angezeigt",
+    "closed": "Geschlossen"
+  },
+  "conversation": {
+    "notSent": "Nicht gesendet · Zum Wiederholen tippen",
+    "sending": "Wird gesendet…",
+    "closedEvent": "Unterhaltung geschlossen",
+    "reopenedEvent": "Unterhaltung wieder geöffnet",
+    "assignedEvent": "Ein Teammitglied ist der Unterhaltung beigetreten",
+    "replySoon": "Das Team antwortet so schnell wie möglich",
+    "typing": "{name} schreibt…",
+    "typingLabel": "Schreibt",
+    "closedNotice": "Diese Unterhaltung wurde geschlossen. Senden Sie eine Nachricht, um sie wieder zu öffnen.",
+    "askPlaceholder": "Stellen Sie eine Frage…",
+    "replyPlaceholder": "Antwort schreiben…",
+    "messageLabel": "Nachricht",
+    "attach": "Datei anhängen",
+    "send": "Senden",
+    "removeFile": "{name} entfernen"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "Sie können bis zu {count} Datei anhängen",
+      "other": "Sie können bis zu {count} Dateien anhängen"
+    },
+    "unsupportedType": "Dieser Dateityp wird nicht unterstützt",
+    "tooLarge": "Die Datei ist zu groß (max. {size} MB)",
+    "uploadFailed": "Hochladen fehlgeschlagen"
+  },
+  "email": {
+    "notifiedAt": "Sie werden unter {email} benachrichtigt",
+    "title": "Per E-Mail benachrichtigen lassen",
+    "hint": "Wir senden Ihnen eine E-Mail, wenn wir antworten, falls Sie die Seite verlassen haben.",
+    "placeholder": "you@example.com",
+    "save": "Speichern",
+    "invalid": "Bitte geben Sie eine gültige E-Mail-Adresse ein."
+  },
+  "time": {
+    "now": "jetzt",
+    "minutes": "{count} Min.",
+    "hours": "{count} Std.",
+    "days": "{count} T."
+  },
+  "poweredBy": "Bereitgestellt von",
+  "errors": {
+    "title": "Etwas ist schiefgelaufen",
+    "body": "Im Widget ist ein Fehler aufgetreten.",
+    "retry": "Erneut versuchen",
+    "loadFailed": "Der Chat konnte nicht geladen werden. Versuchen Sie es später erneut."
+  }
+}

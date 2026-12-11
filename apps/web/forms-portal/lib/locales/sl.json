@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "defaultTitle": "Obrazec",
+    "landingTitle": "WeldForms",
+    "landingDescription": "Obrazci in ankete, izdelani z WeldForms."
+  },
+  "landing": {
+    "title": "WeldForms",
+    "body": "Odprite povezavo obrazca, da nanj odgovorite."
+  },
+  "notFound": {
+    "title": "Obrazec ni najden",
+    "body": "Ta povezava ne vodi do obrazca. Preverite naslov ali vprašajte osebo, ki vam jo je poslala."
+  },
+  "states": {
+    "closed": {
+      "title": "Ta obrazec je zaprt",
+      "body": "Trenutno ne sprejema odgovorov."
+    },
+    "not_open_yet": {
+      "title": "Ta obrazec še ni odprt",
+      "body": "Odgovore bo začel sprejemati pozneje. Poskusite takrat."
+    },
+    "past_close_date": {
+      "title": "Ta obrazec je zaprt",
+      "body": "Datum zaprtja je minil, zato ne sprejema več odgovorov."
+    },
+    "limit_reached": {
+      "title": "Ta obrazec je poln",
+      "body": "Dosegel je največje število odgovorov."
+    },
+    "over_quota": {
+      "title": "Ta obrazec trenutno ne more sprejemati odgovorov",
+      "body": "Obrnite se na osebo, ki vam je poslala povezavo."
+    },
+    "suspended": {
+      "title": "Ta obrazec ni na voljo",
+      "body": "Po prijavi je bil umaknjen s spleta."
+    },
+    "held": {
+      "title": "Ta obrazec še ni na voljo",
+      "body": "Pregleduje se in bo spet na voljo, če ga bo prestal."
+    },
+    "unpublished": {
+      "title": "Ta obrazec ni na voljo",
+      "body": "Še ni objavljen."
+    }
+  },
+  "members": {
+    "title": "Odgovarjajo lahko le člani delovnega prostora",
+    "body": "Prijavite se v WeldSuite, da odprete ta obrazec.",
+    "button": "Odpri v WeldSuite"
+  },
+  "completed": {
+    "title": "Že ste odgovorili",
+    "body": "Ta obrazec sprejme en odgovor na osebo. Hvala za vašega."
+  },
+  "invitation": {
+    "revokedTitle": "To vabilo ni več veljavno",
+    "revokedBody": "Oseba, ki ga je poslala, ga je umaknila. Prosite jo za novo povezavo.",
+    "invalidTitle": "Ta povezava vabila ne deluje",
+    "invalidBody": "Preverite, ali ste kopirali celotno povezavo, ali vprašajte osebo, ki vam jo je poslala."
+  },
+  "loading": "Odpiranje obrazca",
+  "error": {
+    "title": "Nekaj je šlo narobe",
+    "body": "Obrazca ni bilo mogoče odpreti. Preverite povezavo in poskusite znova.",
+    "retry": "Poskusi znova"
+  },
+  "submit": {
+    "rejected": "Vaši odgovori niso bili sprejeti. Počakajte nekaj sekund in jih pošljite znova.",
+    "rateLimited": "Trenutno se pošilja preveč odgovorov. Počakajte minuto in poskusite znova.",
+    "alreadySubmitted": "Ti odgovori so že poslani.",
+    "failed": "Vaših odgovorov ni bilo mogoče poslati. Poskusite znova."
+  },
+  "verify": {
+    "emailTitle": "Potrdite svoj e-poštni naslov",
+    "emailBody": "Ta obrazec zahteva potrjen e-poštni naslov. Poslali vam bomo 6-mestno kodo.",
+    "emailLabel": "E-poštni naslov",
+    "emailPlaceholder": "name@example.com",
+    "sendCode": "Pošlji kodo",
+    "sending": "Pošiljanje",
+    "codeTitle": "Vnesite kodo",
+    "codeBody": "Poslali smo 6-mestno kodo na {email}. Velja 10 minut.",
+    "codeLabel": "6-mestna koda",
+    "verify": "Nadaljuj",
+    "verifying": "Tekoči račun",
+    "wrongCode": "Ta koda ni pravilna. Preostalo poskusov: {attemptsLeft}.",
+    "locked": "Preveč napačnih kod. Poskusite znova čez 15 minut.",
+    "rateLimited": "Preveč zahtev. Počakajte trenutek in poskusite znova.",
+    "resend": "Pošlji novo kodo",
+    "changeEmail": "Uporabi drug naslov",
+    "sent": "Nova koda je na poti.",
+    "botFailed": "Preverjanje, da ste človek, ni uspelo. Znova naložite stran in poskusite znova.",
+    "generic": "To ni uspelo. Poskusite znova."
+  },
+  "botCheck": {
+    "checking": "Preverjanje, da ste človek",
+    "unavailable": "Preverjanja, da ste človek, ni bilo mogoče naložiti. Izklopite blokatorje vsebine za to stran in jo znova naložite."
+  },
+  "footer": {
+    "badge": "Izdelano z WeldForms",
+    "passwords": "Gesel nikoli ne pošiljajte prek WeldForms.",
+    "report": "Prijavi zlorabo"
+  },
+  "report": {
+    "title": "Prijavi ta obrazec",
+    "body": "Povejte nam, kaj je narobe. Naša ekipa pregleda vsako prijavo.",
+    "reasonLabel": "Kaj je narobe?",
+    "reasons": {
+      "phishing": "Zahteva gesla ali poskuša ukrasti podatke",
+      "spam": "Je neželena vsebina",
+      "illegal": "Je nezakonit ali škodljiv",
+      "other": "Nekaj drugega"
+    },
+    "detailsLabel": "Podrobnosti (neobvezno)",
+    "detailsPlaceholder": "Kaj ste videli?",
+    "emailLabel": "Vaš e-poštni naslov (neobvezno)",
+    "emailPlaceholder": "Da vas lahko kontaktiramo",
+    "cancel": "Prekliči",
+    "submit": "Pošlji prijavo",
+    "submitting": "Pošiljanje",
+    "thanksTitle": "Hvala",
+    "thanksBody": "Prejeli smo vašo prijavo.",
+    "failed": "Prijave ni bilo mogoče poslati. Poskusite znova.",
+    "close": "Zapri"
+  },
+  "renderer": {
+    "next": "Naprej",
+    "ok": "V redu",
+    "submit": "Pošlji",
+    "back": "Nazaj",
+    "start": "Začni",
+    "shiftEnterHint": "Shift + Enter za prelom vrstice",
+    "typeAnswer": "Tukaj vnesite svoj odgovor ...",
+    "other": "Drugo",
+    "otherPlaceholder": "Vnesite svoj odgovor",
+    "chooseUpTo": "Izberite do {max}",
+    "chooseAtLeast": "Izberite vsaj {min}",
+    "chooseBetween": "Izberite od {min} do {max}",
+    "chooseAny": "Izberite, kolikor želite",
+    "yes": "Da",
+    "no": "Ne",
+    "accept": "Sprejemam",
+    "decline": "Ne sprejemam",
+    "select": "Izberite možnost",
+    "search": "Iskanje",
+    "noResults": "Ni rezultatov",
+    "dropFiles": "Spustite datoteke sem",
+    "browse": "Izberite datoteko",
+    "removeFile": "Odstrani {name}",
+    "uploading": "Nalaganje",
+    "uploadFailed": "Nalaganje ni uspelo. Poskusite znova.",
+    "fileTooLarge": "Ta datoteka je večja od {max} MB.",
+    "fileTypeNotAllowed": "Ta vrsta datoteke ni dovoljena.",
+    "signatureHint": "Podpišite v polje",
+    "signatureClear": "Počisti",
+    "signatureSaving": "Shranjevanje vašega podpisa",
+    "signatureSaved": "Podpis je shranjen",
+    "rankingHint": "Povlecite možnosti ali uporabite puščice, da jih razvrstite",
+    "rankingKeep": "Ohrani ta vrstni red",
+    "moveUp": "Premakni {item} gor",
+    "moveDown": "Premakni {item} dol",
+    "ratingOption": "{value} od {max}",
+    "progressLabel": "Napredek",
+    "progressPercent": "{percent} % izpolnjeno",
+    "progressProportion": "{current} od {total}",
+    "pageOf": "Stran {current} od {total}",
+    "day": "Dan",
+    "month": "Mesec",
+    "year": "Leto",
+    "firstName": "Ime",
+    "lastName": "Priimek",
+    "email": "E-pošta",
+    "phone": "Telefon",
+    "company": "Podjetje",
+    "line1": "Naslov",
+    "line2": "Naslov, 2. vrstica",
+    "city": "Mesto",
+    "state": "Zvezna država ali pokrajina",
+    "postalCode": "Poštna številka",
+    "country": "Država",
+    "required": "obvezno",
+    "optional": "neobvezno",
+    "submitting": "Pošiljanje",
+    "submitFailed": "Vaših odgovorov ni bilo mogoče poslati. Preverite povezavo in poskusite znova.",
+    "fixErrors": "Nekateri odgovori potrebujejo vašo pozornost.",
+    "yourScore": "Vaš rezultat: {score}",
+    "quizHeading": "Vaši odgovori",
+    "quizCorrect": "Pravilno",
+    "quizIncorrect": "Napačno",
+    "yourAnswer": "Vaš odgovor",
+    "correctAnswer": "Pravilen odgovor",
+    "noAnswer": "Brez odgovora",
+    "redirecting": "Preusmerjanje ...",
+    "previewRedirect": "Anketiranci bodo preusmerjeni na {url}",
+    "video": "Video",
+    "errors": {
+      "required": "To vprašanje zahteva odgovor",
+      "invalid": "Ta odgovor ni veljaven",
+      "invalid_email": "Vnesite veljaven e-poštni naslov",
+      "invalid_url": "Vnesite veljaven spletni naslov",
+      "invalid_phone": "Vnesite veljavno telefonsko številko",
+      "invalid_date": "Vnesite veljaven datum",
+      "date_too_early": "Datum ne sme biti pred {min}",
+      "date_too_late": "Datum ne sme biti po {max}",
+      "too_long": "Uporabite največ {max} znakov",
+      "too_small": "Število mora biti vsaj {min}",
+      "too_large": "Število mora biti največ {max}",
+      "not_integer": "Uporabite celo število",
+      "too_many_decimals": "Uporabite največ {decimals} decimalk",
+      "invalid_choice": "Izberite eno od možnosti",
+      "too_few_choices": "Izberite vsaj {min}",
+      "too_many_choices": "Izberite največ {max}",
+      "must_accept": "Za nadaljevanje morate sprejeti",
+      "too_many_files": "Dodate lahko največ {max} datotek"
+    }
+  }
+}

@@ -1,0 +1,895 @@
+{
+  "aiProvider": {
+    "body": "{who} iespējoja {provider} kā AI pakalpojumu sniedzēju darbvietai {workspace}. Funkcijas, kas iestatītas to izmantot, sūta savu saturu uz {provider}, kas to apstrādā ārpus ES.",
+    "enabledBy": "Iespējoja",
+    "greeting": "Sveiki, {name}!",
+    "greetingNoName": "Sveiki!",
+    "heading": "{provider} tika iespējots AI",
+    "keyOwn": "Darbvietas pašas atslēga",
+    "keySource": "Apmaksāts ar",
+    "keyWeldsuite": "WeldSuite konts, iekasēts kā AI kredīti",
+    "kicker": "AI iestatījumi",
+    "note": "Jūs saņemat šo e-pastu, jo esat darbvietas īpašnieks. Pakalpojumu sniedzēju varat izslēgt AI iestatījumos.",
+    "open": "Atvērt AI iestatījumus",
+    "outsideEu": "Ārpus ES",
+    "preview": "{provider} apstrādā datus ārpus ES.",
+    "provider": "Pakalpojumu sniedzējs",
+    "region": "Reģions",
+    "subject": "{provider} tika iespējots AI darbvietā \"{workspace}\""
+  },
+  "appAccess": {
+    "company": "Uzņēmums",
+    "consent": "Piekrišanas noteikumi",
+    "consentValue": "{countries}: iepriekšēja piekrišana attiecas arī uz uzņēmumu adresēm",
+    "contact": "Kontaktpersona",
+    "countries": "Valstis",
+    "email": "E-pasts",
+    "kicker": "Jauns piekļuves pieprasījums lietotnei {app}",
+    "listSource": "Saraksta avots",
+    "listSourceDetails": "Saraksta informācija",
+    "listSources": {
+      "bought_list": "Nopirkts saraksts",
+      "other": "Cits",
+      "own_customers": "Pašu klienti",
+      "own_research": "Pašu pētījums"
+    },
+    "preview": "{company} pieprasīja piekļuvi lietotnei {app}.",
+    "review": "Pārskatīt pieprasījumu",
+    "subject": "Piekļuves pieprasījums: {app} darbvietai {workspace}",
+    "terms": "Noteikumu versija",
+    "useCase": "Izmantošanas gadījums",
+    "volume": "Nosūtījumi dienā",
+    "website": "Tīmekļa vietne",
+    "workspace": "Darbvieta",
+    "workspaceId": "Darbvietas ID"
+  },
+  "auth": {
+    "passwordReset": {
+      "body": "Mēs saņēmām pieprasījumu atiestatīt paroli adresei {email}.",
+      "expires": "Saitei un kodam beigsies derīgums pēc {minutes} minūtēm.",
+      "footer": "Ja to nepieprasījāt, varat ignorēt šo e-pastu. Jūsu parole nemainās.",
+      "heading": "Izvēlieties jaunu paroli",
+      "kicker": "Paroles atiestatīšana",
+      "preview": "Izvēlieties jaunu paroli adresei {email}.",
+      "reset": "Atiestatīt paroli",
+      "subject": "Atiestatiet savu WeldSuite paroli",
+      "useCode": "Vai ievadiet šo kodu atiestatīšanas ekrānā:"
+    },
+    "signInCode": {
+      "body": "Ievadiet šo kodu, lai pabeigtu pieteikšanos:",
+      "expires": "Kodam beigsies derīgums pēc {minutes} minūtēm.",
+      "footer": "Ja nemēģinājāt pieteikties, iespējams, kāds zina jūsu paroli. Nomainiet to, cik drīz vien iespējams.",
+      "heading": "Pieteikties WeldSuite",
+      "kicker": "Jūsu pieteikšanās kods",
+      "preview": "Jūsu pieteikšanās kods ir {code}.",
+      "subject": "Jūsu WeldSuite pieteikšanās kods: {code}"
+    },
+    "verifyEmail": {
+      "body": "Apstipriniet šo adresi, lai pabeigtu konta iestatīšanu.",
+      "confirm": "Apstiprināt e-pasta adresi",
+      "expires": "Saitei un kodam beigsies derīgums pēc {minutes} minūtēm.",
+      "footer": "Ja neizveidojāt WeldSuite kontu, varat ignorēt šo e-pastu.",
+      "heading": "Laipni lūdzam WeldSuite",
+      "kicker": "Apstipriniet savu e-pasta adresi",
+      "preview": "Jūsu apstiprināšanas kods ir {code}.",
+      "subject": "Apstipriniet savu e-pasta adresi pakalpojumam WeldSuite",
+      "useCode": "Vai ievadiet šo kodu pieteikšanās ekrānā:"
+    }
+  },
+  "billingDunning": {
+    "amount": "Maksājamā summa",
+    "ended": {
+      "body": "Maksājums {amount} par darbvietas {workspace} plānu {plan} palika neapmaksāts, tāpēc darbvieta pārgāja uz bezmaksas plānu. Jūsu dati tiek saglabāti. Izvēlieties plānu vēlreiz, lai atgūtu vietas un funkcijas.",
+      "button": "Izvēlieties plānu",
+      "heading": "Jūsu plāns beidzās",
+      "note": "Jūs saņemat šo e-pastu, jo pārvaldāt darbvietas norēķinus.",
+      "preview": "Plāns {plan} beidzās, jo maksājums palika neapmaksāts.",
+      "subject": "Darbvieta \"{workspace}\" tagad ir bezmaksas plānā"
+    },
+    "endsOn": "Plāns beidzas",
+    "failed": {
+      "body": "Mēs nevarējām iekasēt {amount} par darbvietas {workspace} plānu {plan}. Jūsu plāns darbosies līdz {date}. Samaksājiet līdz tam, lai to saglabātu.",
+      "button": "Maksāt tagad",
+      "heading": "Jūsu maksājums netika izpildīts",
+      "note": "Maksājot, tiek saglabāts arī maksāšanas līdzeklis nākamajām atjaunošanām. Jūs saņemat šo e-pastu, jo pārvaldāt darbvietas norēķinus.",
+      "preview": "Samaksājiet {amount} līdz {date}, lai saglabātu plānu {plan}.",
+      "subject": "Maksājums neizdevās darbvietai \"{workspace}\""
+    },
+    "failedNoMethod": {
+      "body": "Darbvietas {workspace} plāns {plan} tika atjaunots, bet nav saglabāta maksāšanas līdzekļa, no kura iekasēt {amount}. Jūsu plāns darbosies līdz {date}. Pievienojiet maksāšanas līdzekli līdz tam, lai to saglabātu.",
+      "button": "Samaksāt un pievienot maksāšanas līdzekli",
+      "heading": "Jūsu plānam nepieciešams maksāšanas līdzeklis",
+      "note": "Samaksājot neapmaksāto summu, jūsu maksāšanas līdzeklis tiek saglabāts nākamajām atjaunošanām. Jūs saņemat šo e-pastu, jo pārvaldāt darbvietas norēķinus.",
+      "preview": "Pievienojiet maksāšanas līdzekli līdz {date}, lai saglabātu plānu {plan}.",
+      "subject": "Pievienojiet maksāšanas līdzekli darbvietai \"{workspace}\""
+    },
+    "kicker": "Norēķini",
+    "plan": "Plāns",
+    "reminder": {
+      "body": "Darbvietas {workspace} plānam {plan} joprojām ir neapmaksāti {amount}. Ja tas netiks apmaksāts līdz {date}, darbvieta pāries uz bezmaksas plānu.",
+      "button": "Maksāt tagad",
+      "heading": "Jūsu maksājums joprojām ir neapmaksāts",
+      "note": "Jūs saņemat šo e-pastu, jo pārvaldāt darbvietas norēķinus.",
+      "preview": "Samaksājiet {amount} līdz {date}, lai saglabātu plānu {plan}.",
+      "subject": "Atgādinājums: darbvietai \"{workspace}\" ir neapmaksāts rēķins"
+    },
+    "reminderNoMethod": {
+      "body": "Darbvietas {workspace} plānam {plan} joprojām ir neapmaksāti {amount}, jo nav saglabāta maksāšanas līdzekļa. Ja tas netiks apmaksāts līdz {date}, darbvieta pāries uz bezmaksas plānu.",
+      "button": "Samaksāt un pievienot maksāšanas līdzekli",
+      "heading": "Jūsu plānam joprojām nepieciešams maksāšanas līdzeklis",
+      "note": "Samaksājot neapmaksāto summu, jūsu maksāšanas līdzeklis tiek saglabāts nākamajām atjaunošanām. Jūs saņemat šo e-pastu, jo pārvaldāt darbvietas norēķinus.",
+      "preview": "Pievienojiet maksāšanas līdzekli līdz {date}, lai saglabātu plānu {plan}.",
+      "subject": "Atgādinājums: darbvietai \"{workspace}\" joprojām nepieciešams maksāšanas līdzeklis"
+    },
+    "renewsOn": "Atjaunojas",
+    "upcoming": {
+      "body": "Darbvietas {workspace} plāns {plan} atjaunojas {date}, bet nav saglabāta maksāšanas līdzekļa, no kura iekasēt maksu. Pievienojiet maksāšanas līdzekli līdz {date}, lai saglabātu plānu {plan}.",
+      "button": "Pievienot maksāšanas līdzekli",
+      "heading": "Pievienojiet maksāšanas līdzekli līdz {date}",
+      "note": "Ja atjaunošanas maksu nevar iekasēt, jūsu plāns īsu pagarinājuma laiku turpina darboties, pēc tam pāriet uz bezmaksas plānu. Jūs saņemat šo e-pastu, jo pārvaldāt darbvietas norēķinus.",
+      "preview": "Pievienojiet maksāšanas līdzekli līdz {date}, lai saglabātu plānu {plan}.",
+      "subject": "Pievienojiet maksāšanas līdzekli darbvietai \"{workspace}\" līdz {date}"
+    },
+    "workspace": "Darbvieta"
+  },
+  "billingInvoice": {
+    "amount": "Kopā",
+    "amountInclVat": "Kopā ar PVN",
+    "body": "Paldies par maksājumu. Darbvietas {workspace} rēķins ir gatavs un jau apmaksāts, tāpēc nekas vairs nav jāmaksā.",
+    "button": "Atvērt norēķinus",
+    "date": "Rēķina datums",
+    "heading": "Rēķins {number}",
+    "kicker": "Norēķini",
+    "note": "Atveriet vai izdrukājiet rēķinu sadaļā Vēsture, Iestatījumi › Norēķini. Jūs saņemat šo e-pastu, jo pārvaldāt darbvietas norēķinus.",
+    "number": "Rēķina numurs",
+    "preview": "Rēķins {number} ir apmaksāts: {amount}",
+    "reverseNote": "PVN tiek maksāts apgrieztā kārtībā: jūs to uzrādāt savā PVN deklarācijā (ES PVN direktīvas 196. pants).",
+    "subject": "Jūsu WeldSuite rēķins {number} darbvietai \"{workspace}\"",
+    "vat": "PVN",
+    "vatCharged": "{amount} ({rate}%)",
+    "vatOutside": "Nav, ārpus ES",
+    "vatReverse": "Apgrieztā nodokļa maksāšana",
+    "workspace": "Darbvieta"
+  },
+  "billingUsage": {
+    "button": "Skatīt izmantošanu",
+    "full": {
+      "heading": "Mēneša limits izmantots",
+      "preview": "Šī mēneša limits ir pilnībā izmantots: {allowance} ({meter}).",
+      "spends": "Darbvieta {workspace} ir izmantojusi visus {allowance} ({meter}), ko šomēnes ietver tās plāns. Līdz limita atjaunošanai {date} turpmākā izmantošana maksā kredītus, un tā tiek apturēta, kad kredīti beidzas.",
+      "stops": "Darbvieta {workspace} ir izmantojusi visus {allowance} ({meter}), ko šomēnes ietver tās plāns, tāpēc šī izmantošana tiek apturēta līdz limita atjaunošanai {date}. Paaugstiniet plānu, lai turpinātu pirms tam.",
+      "subject": "Darbvieta \"{workspace}\" šomēnes ir izmantojusi visus savus resursus ({meter})"
+    },
+    "kicker": "Izmantošana",
+    "meters": {
+      "campaign_emails": "kampaņu e-pasti",
+      "emails": "e-pasti",
+      "form_responses": "veidlapu atbildes",
+      "sign_requests": "parakstīšanas pieprasījumi",
+      "workflow_runs": "darbplūsmu izpildes"
+    },
+    "near": {
+      "heading": "Mēneša limits gandrīz izmantots",
+      "preview": "Šomēnes izmantots {used} no {allowance} ({meter}).",
+      "spends": "Darbvieta {workspace} šomēnes ir izmantojusi {used} no {allowance} ({meter}), ko ietver tās plāns. Pēc limita pārsniegšanas turpmākā izmantošana maksā kredītus līdz tā atjaunošanai {date}.",
+      "stops": "Darbvieta {workspace} šomēnes ir izmantojusi {used} no {allowance} ({meter}), ko ietver tās plāns. Kad limits būs izmantots, šī izmantošana tiks apturēta līdz tā atjaunošanai {date}, ja vien nepaaugstināsiet plānu.",
+      "subject": "Darbvieta \"{workspace}\" šomēnes ir izmantojusi 80% no saviem resursiem ({meter})"
+    },
+    "note": "Jūs saņemat šo e-pastu, jo pārvaldāt darbvietas norēķinus.",
+    "resetsOn": "Limits sākas no jauna",
+    "used": "Izmantots šomēnes",
+    "usedOf": "{used} no {allowance} {meter}",
+    "workspace": "Darbvieta"
+  },
+  "billingWallet": {
+    "autoTopUpFailed": {
+      "body": "Mēs nevarējām no maksāšanas līdzekļa iekasēt darbvietas {workspace} automātisko papildinājumu {credits} kredītu apmērā, tāpēc automātiskā papildināšana tagad ir izslēgta.",
+      "button": "Atvērt norēķinus",
+      "heading": "Automātiskā papildināšana neizdevās",
+      "note": "Pārbaudiet maksāšanas līdzekli norēķinu lapā, pēc tam atkal ieslēdziet automātisko papildināšanu. Jūs saņemat šo e-pastu, jo pārvaldāt darbvietas norēķinus.",
+      "preview": "Automātiskā papildināšana ir izslēgta, līdz to ieslēgsiet atkal.",
+      "subject": "Automātiskā papildināšana neizdevās darbvietai \"{workspace}\""
+    },
+    "credits": "Kredīti",
+    "empty": {
+      "body": "Darbvieta {workspace} ir iztērējusi visus kredītus. AI, zvani un cita izmantošana, kas maksā kredītus, tiek apturēta, līdz iegādāsieties vairāk.",
+      "button": "Pirkt kredītus",
+      "heading": "Kredīti beigušies",
+      "note": "Automātiskā papildināšana var nopirkt kredītus jūsu vietā, kad atlikums ir zems. Jūs saņemat šo e-pastu, jo pārvaldāt darbvietas norēķinus.",
+      "preview": "Izmantošana, kas maksā kredītus, tiek apturēta, līdz iegādāsieties vairāk.",
+      "subject": "Darbvietai \"{workspace}\" ir beigušies kredīti"
+    },
+    "kicker": "Kredīti",
+    "numbersCredits": "Nepieciešamie kredīti",
+    "numbersRenewOn": "Tālruņa numuri atjaunojas",
+    "numbersRenewal": {
+      "body": "Darbvietas {workspace} tālruņa numuri atjaunojas {date} par kopumā {credits} kredītiem, un jūsu nopirktie kredīti to nesegs. Numurs, ko nevar atjaunot, tiek apturēts: tas nepieņem un neveic zvanus, līdz kredīti ir pieejami.",
+      "button": "Pirkt kredītus",
+      "heading": "Jūsu tālruņa numuriem nepieciešami kredīti atjaunošanai",
+      "note": "Pievienojiet kredītus līdz {date}, lai numuri turpinātu darboties. Jūs saņemat šo e-pastu, jo pārvaldāt darbvietas norēķinus.",
+      "preview": "Jūsu tālruņa numuri atjaunojas {date}, un tiem nepieciešami {credits} kredīti.",
+      "subject": "Pievienojiet kredītus, lai saglabātu darbvietas \"{workspace}\" tālruņa numurus"
+    },
+    "planUsed": {
+      "body": "Darbvieta {workspace} ir izlietojusi visus kredītus, ko plāns ietver šim periodam. Līdz to atjaunošanai {date} izmantošana tiek segta no jūsu nopirktajiem kredītiem.",
+      "button": "Skatīt kredītus",
+      "heading": "Jūsu plāna kredīti ir izlietoti",
+      "note": "Kad beigsies arī nopirktie kredīti, izmantošana, kas maksā kredītus, tiks apturēta. Jūs saņemat šo e-pastu, jo pārvaldāt darbvietas norēķinus.",
+      "preview": "Līdz {date} izmantošana tiek segta no nopirktajiem kredītiem.",
+      "subject": "Darbvietas \"{workspace}\" plāna kredīti ir izlietoti"
+    },
+    "renewsOn": "Plāna kredīti atjaunojas",
+    "workspace": "Darbvieta"
+  },
+  "booking": {
+    "date": "Datums",
+    "host": "Rīkotājs",
+    "intro": {
+      "cancelled": "Sveiki, {name}! Jūsu sapulce ar {host} ir atcelta.",
+      "confirmed": "Sveiki, {name}! Jūsu sapulce ar {host} ir apstiprināta. Ielūgums ir pievienots, lai varētu to pievienot savam kalendāram.",
+      "guest": "{booker} jūs pievienoja kā viesi sapulcei ar {host}. Ielūgums ir pievienots.",
+      "rescheduled": "Sveiki, {name}! Jūsu sapulce ar {host} ir pārcelta uz citu laiku. Atjauninātais ielūgums ir pievienots."
+    },
+    "joinVideoCall": "Pievienoties video zvanam",
+    "kicker": {
+      "cancelled": "Rezervācija atcelta",
+      "confirmed": "Rezervācija apstiprināta",
+      "guest": "Jūs esat uzaicināts",
+      "rescheduled": "Rezervācija pārplānota"
+    },
+    "location": "Atrašanās vieta",
+    "manage": {
+      "cancel": "atcelt",
+      "cancelled": "Vai tā bija kļūda, vai vēlaties rezervēt vēlreiz? Atbildiet uz šo e-pastu, lai sazinātos ar {host}.",
+      "guest": "Jautājumi? Atbildiet uz šo e-pastu, lai sazinātos ar {host}.",
+      "reschedule": "pārplānot",
+      "withLinks": "Vēlaties kaut ko mainīt? Varat {reschedule} vai {cancel} šo rezervāciju vai atbildēt uz šo e-pastu, lai sazinātos ar {host}.",
+      "withoutLinks": "Vēlaties kaut ko mainīt? Atbildiet uz šo e-pastu, lai sazinātos ar {host}."
+    },
+    "messageFrom": "Ziņa no {host}",
+    "phone": "Tālrunis",
+    "preview": {
+      "cancelled": "Jūsu sapulce ar {host} {date} ir atcelta.",
+      "confirmed": "Jūsu sapulce ar {host} ir apstiprināta: {date}.",
+      "guest": "{booker} jūs pievienoja sapulcei ar {host} {date}.",
+      "rescheduled": "Jūsu sapulce ar {host} ir pārcelta uz {date}."
+    },
+    "subject": {
+      "cancelled": "Rezervācija atcelta: {page}, {date}",
+      "confirmed": "Rezervācija apstiprināta: {page}, {date}",
+      "guest": "Ielūgums: {page}, {date}",
+      "rescheduled": "Rezervācija pārplānota: {page}, {date}"
+    },
+    "time": "Laiks",
+    "videoCall": "Video zvans"
+  },
+  "calendar": {
+    "footer": "Ja negaidījāt šo ielūgumu, varat ignorēt šo e-pastu.",
+    "intro": {
+      "cancel": "{organizer} atcēla pasākumu.",
+      "invite": "{organizer} jūs uzaicināja uz pasākumu.",
+      "removed": "{organizer} jūs noņēma no pasākuma.",
+      "reschedule": "{organizer} pārcēla pasākumu uz citu laiku.",
+      "restored": "{organizer} atjaunoja atcelto pasākumu.",
+      "update": "{organizer} atjaunināja pasākumu."
+    },
+    "joinVideo": "Pievienoties video sapulcei",
+    "joinWeldMeet": "Pievienoties WeldMeet sapulcei",
+    "preview": {
+      "cancel": "{organizer} atcēla: {title}",
+      "invite": "{organizer} jūs uzaicināja uz: {title}",
+      "removed": "{organizer} jūs noņēma no: {title}",
+      "reschedule": "{organizer} pārcēla {title} uz citu laiku",
+      "restored": "{organizer} atjaunoja: {title}",
+      "update": "{organizer} atjaunināja: {title}"
+    },
+    "subject": {
+      "cancel": "Atcelts: {title}",
+      "invite": "Ielūgums: {title}",
+      "removed": "Jūs noņēma no: {title}",
+      "reschedule": "Pārplānots: {title}",
+      "restored": "Atkal notiks: {title}",
+      "update": "Atjaunināts: {title}"
+    },
+    "viewInCalendar": "Skatīt WeldCalendar",
+    "when": "Kad",
+    "where": "Kur"
+  },
+  "commerce": {
+    "approvalDecided": {
+      "bodyApproved": "Jūsu pasūtījums {order} veikalā {shop} par {currency} {total} tika apstiprināts.",
+      "bodyRejected": "Jūsu pasūtījums {order} veikalā {shop} par {currency} {total} tika noraidīts. Tas netiks apstrādāts.",
+      "comment": "Komentārs",
+      "decidedBy": "Lēmumu pieņēma {name}.",
+      "footer": "Šis ziņojums tika nosūtīts {shop} vārdā.",
+      "heading": "Pasūtījums {order}",
+      "kickerApproved": "Pasūtījums apstiprināts",
+      "kickerRejected": "Pasūtījums noraidīts",
+      "pay": "Maksāt tagad",
+      "previewApproved": "Jūsu pasūtījums {order} par {currency} {total} tika apstiprināts.",
+      "previewRejected": "Jūsu pasūtījums {order} par {currency} {total} tika noraidīts.",
+      "subjectApproved": "Pasūtījums {order} tika apstiprināts",
+      "subjectRejected": "Pasūtījums {order} tika noraidīts"
+    },
+    "approvalRequested": {
+      "body": "{requester} veikalā {shop} veica pasūtījumu {order} par {currency} {total}. Tam nepieciešams jūsu apstiprinājums.",
+      "bodyCompany": "{requester} no {company} veikalā {shop} veica pasūtījumu {order} par {currency} {total}. Tam nepieciešams jūsu apstiprinājums.",
+      "footer": "Jūs to saņemat, jo varat apstiprināt pasūtījumus veikalā {shop}.",
+      "heading": "Pasūtījums {order}",
+      "kicker": "Nepieciešams apstiprinājums",
+      "open": "Pārskatīt pasūtījumu",
+      "preview": "{requester} veica pasūtījumu {order} par {currency} {total}.",
+      "reasons": {
+        "buyer_limit": "Kopsumma pārsniedz šī pircēja pasūtījuma limitu.",
+        "company_threshold": "Kopsumma pārsniedz jūsu uzņēmuma apstiprināšanas slieksni."
+      },
+      "subject": "Pasūtījumam {order} nepieciešams jūsu apstiprinājums"
+    },
+    "buyerInvitation": {
+      "body": "{company} jums piešķīra piekļuvi pasūtīšanai tās vārdā veikalā {shop} ar lomu: {role}.",
+      "footer": "Šis ziņojums tika nosūtīts {shop} vārdā. Ja negaidījāt to, varat ignorēt šo e-pastu.",
+      "kicker": "{inviter} jums piešķīra piekļuvi",
+      "kickerNoInviter": "Jums piešķīra piekļuvi",
+      "open": "Atvērt veikalu",
+      "preview": "{company} jums piešķīra piekļuvi pasūtīšanai veikalā {shop}.",
+      "roles": {
+        "admin": "administrators",
+        "approver": "apstiprinātājs",
+        "buyer": "pircējs"
+      },
+      "signIn": "Jūs piesakāties ar savu e-pasta adresi. Mēs katru reizi nosūtām jums kodu, tāpēc parole nav nepieciešama.",
+      "subject": "{company} jums piešķīra piekļuvi pasūtīšanai veikalā {shop}"
+    },
+    "orderConfirmation": {
+      "amount": "{currency} {amount}",
+      "awaitingApproval": "Šis pasūtījums gaida jūsu uzņēmuma kolēģa apstiprinājumu. Mēs to apstrādāsim, kad tas būs apstiprināts.",
+      "body": "Mēs saņēmām jūsu pasūtījumu veikalā {shop}. Lūk, ko jūs pasūtījāt.",
+      "footer": "Šis ziņojums tika nosūtīts {shop} vārdā.",
+      "heading": "Pasūtījums {order}",
+      "kicker": "Pasūtījuma apstiprinājums",
+      "line": "{quantity} × {name}",
+      "onInvoice": "Jūs saņemsiet rēķinu par šo pasūtījumu.",
+      "preview": "Mēs saņēmām jūsu pasūtījumu {order}.",
+      "shipping": "Piegāde",
+      "subject": "Jūsu pasūtījums {order} veikalā {shop}",
+      "subtotal": "Starpsumma",
+      "tax": "Nodoklis",
+      "total": "Kopā",
+      "view": "Skatīt savu pasūtījumu"
+    }
+  },
+  "dates": {
+    "allDay": "{date} (visu dienu)",
+    "months": [
+      "janvāris",
+      "februāris",
+      "marts",
+      "aprīlis",
+      "maijs",
+      "jūnijs",
+      "jūlijs",
+      "augusts",
+      "septembris",
+      "oktobris",
+      "novembris",
+      "decembris"
+    ]
+  },
+  "deletion": {
+    "cancelled": {
+      "body": "Darbvietas {workspace} ieplānotā dzēšana ir atcelta. Darbvieta atkal ir aktīva.",
+      "kicker": "Dzēšana atcelta",
+      "preview": "Darbvietas {workspace} dzēšana ir atcelta.",
+      "subject": "Jūsu WeldSuite darbvieta \"{workspace}\" atkal ir aktīva"
+    },
+    "scheduled": {
+      "body": "Darbvieta {workspace} ir apturēta un tiks neatgriezeniski izdzēsta {date}. Kamēr tā ir apturēta, piekļuve ir atspējota.",
+      "contact": "Ja uzskatāt, ka tā ir kļūda, sazinieties ar WeldSuite atbalstu pirms šī datuma. Pēc tā darbvieta un visi tās dati tiek dzēsti uz visiem laikiem.",
+      "kicker": "Darbvieta apturēta",
+      "preview": "Darbvieta {workspace} tiks izdzēsta {date}.",
+      "reason": "Iemesls",
+      "subject": "Jūsu WeldSuite darbvieta \"{workspace}\" ir ieplānota dzēšanai"
+    }
+  },
+  "deskReport": {
+    "agentResolved": "Atrisināti: {count}",
+    "agents": "Labākie aģenti",
+    "backlog": "Uzkrājums tagad",
+    "backlogOpen": "Atvērt",
+    "backlogUnassigned": "Nepiešķirts",
+    "backlogWaiting": "Gaida komandu",
+    "csatShort": "CSAT",
+    "csvAttached": "Skaitļi ir pievienoti kā CSV fails.",
+    "footer": "{name} ieplānoja šo atskaiti (\"{schedule}\") WeldDesk. Lai to apturētu, izslēdziet grafiku sadaļā Atskaites.",
+    "footerNoName": "Šo atskaiti sūta pēc grafika \"{schedule}\" WeldDesk. Lai to apturētu, izslēdziet grafiku sadaļā Atskaites.",
+    "introOverview": "Kā komandai veicās šajā periodā, salīdzinājumā ar iepriekšējo periodu.",
+    "introSaved": "Šīs atskaites jaunākie skaitļi.",
+    "kicker": "WeldDesk atskaite · {period}",
+    "kpi": {
+      "created": "Jauni pieteikumi",
+      "csat": "CSAT",
+      "firstResponseMedian": "Pirmā atbilde (mediāna)",
+      "resolutionMedian": "Risinājums (mediāna)",
+      "resolved": "Atrisināts",
+      "slaCompliance": "SLA izpilde"
+    },
+    "newValue": "jauns",
+    "noChange": "bez izmaiņām",
+    "noData": "{title}: nav datu.",
+    "noValue": "Nav datu",
+    "open": "Atvērt atskaiti",
+    "overview": "Pārskats",
+    "periodRange": "{start} – {end}",
+    "points": "p. p.",
+    "preview": "{report}, {period}.",
+    "subject": "WeldDesk atskaite: {report} ({period})",
+    "units": {
+      "day": "d",
+      "hour": "h",
+      "minute": "min",
+      "second": "s"
+    }
+  },
+  "digest": {
+    "footer": "Jūs to saņemat kā {workspace} dalībnieks.",
+    "heading": "Jūsu uzdevumi",
+    "intro": "Sveiki, {name}! Lūk, kas jums jādara.",
+    "kicker": "Dienas apkopojums · {date}",
+    "manage": "Apkopojuma iestatījumi",
+    "overdue": "Kavēts",
+    "personal": "Personīgie",
+    "preview": "Nokavēti: {overdue}, šodien jāpabeidz: {today}, šonedēļ jāpabeidz: {week}.",
+    "subject": {
+      "overdue": "Jūsu uzdevumi: nokavēti {count}",
+      "upcoming": "Jūsu uzdevumi šodien: {count}"
+    },
+    "today": "Termiņš šodien",
+    "viewAll": "Skatīt visus uzdevumus",
+    "week": "Termiņš šonedēļ"
+  },
+  "enterprise": {
+    "contact": "Kontaktpersona",
+    "email": "E-pasts",
+    "kicker": "Jauns Enterprise pieprasījums",
+    "org": "Clerk org",
+    "plan": "Pašreizējais plāns",
+    "replyHint": "Atbildiet uz šo e-pastu, lai atbildētu tieši {contact}.",
+    "source": "Avots",
+    "subject": "Enterprise pieprasījums: {company} ({size})",
+    "teamSize": "Komandas lielums",
+    "useCase": "Izmantošanas gadījums",
+    "user": "Clerk user",
+    "workspace": "Darbvieta"
+  },
+  "forms": {
+    "code": {
+      "body": "Ievadiet šo kodu veidlapā:",
+      "expires": "Kodam beigsies derīgums pēc {minutes} minūtēm.",
+      "footer": "Ja nepieprasījāt šo kodu, varat ignorēt šo e-pastu.",
+      "kicker": "Jūsu kods veidlapas atvēršanai",
+      "preview": "Jūsu kods ir {code}.",
+      "subject": "Jūsu kods dokumenta \"{title}\" atvēršanai: {code}"
+    },
+    "digest": {
+      "anonymous": "Anonīms",
+      "button": "Skatīt visas atbildes",
+      "footer": "Jūs saņemat šo dienas apkopojumu no {workspace}, jo sekojat šai veidlapai.",
+      "intro": "Kopš pēdējā apkopojuma saņemtas jaunas atbildes: {count}.",
+      "kicker": "Dienas apkopojums",
+      "latest": "Jaunākās atbildes",
+      "more": "Un vēl {count}.",
+      "preview": "Jaunas atbildes uz \"{title}\" kopš pēdējā apkopojuma: {count}.",
+      "subject": "Jaunas atbildes uz \"{title}\": {count}"
+    },
+    "invite": {
+      "button": "Atvērt veidlapu",
+      "closes": "Veidlapa tiek slēgta {date}.",
+      "footer": "Šī saite ir personiska. Lūdzu, nepārsūtiet to.",
+      "kicker": "{sender} uzaicināja jūs aizpildīt veidlapu",
+      "messageFrom": "Ziņa no {sender}",
+      "preview": "{title}: jūsu personiskā saite ir iekšā.",
+      "reminderKicker": "Atgādinājums no {sender}: jūs vēl neesat atbildējis",
+      "reminderPreview": "Jūs vēl neesat aizpildījis \"{title}\".",
+      "reminderSubject": "Atgādinājums: \"{title}\"",
+      "subject": "{sender} uzaicināja jūs aizpildīt \"{title}\""
+    },
+    "quota": {
+      "bodyFull": "Jūsu veidlapas jaunajiem apmeklētājiem rāda \"pašlaik atbildes netiek pieņemtas\". Cilvēki, kas veidlapu jau aizpilda, joprojām var to nosūtīt.",
+      "bodyNear": "Veidlapas turpina pieņemt atbildes, līdz tiek sasniegts limits.",
+      "button": "Skatīt plānus",
+      "footer": "Jūs to saņemat, jo esat darbvietas administrators.",
+      "headingFull": "Jūs esat izmantojis visas savas mēneša atbildes",
+      "headingNear": "Jūs esat izmantojis {percent}% no savām mēneša atbildēm",
+      "kicker": "WeldForms izmantošana",
+      "previewFull": "Visas šī mēneša {limit} atbildes ir izmantotas ({used}).",
+      "previewNear": "Šomēnes izmantotas {used} no {limit} atbildēm.",
+      "resets": "Skaitīšana sākas no jauna {date}.",
+      "subjectFull": "Darbvieta {workspace} sasniedza mēneša veidlapu atbilžu limitu",
+      "subjectNear": "Darbvieta {workspace} ir izmantojusi 80% no savām mēneša veidlapu atbildēm",
+      "usage": "Šomēnes pabeigtas {used} no {limit} atbildēm."
+    },
+    "receipt": {
+      "body": "Šeit ir jūsu atbilžu kopija.",
+      "footer": "Jūs saņemat šo kopiju, jo apstiprinājāt šo adresi veidlapā.",
+      "kicker": "Paldies par atbildi",
+      "preview": "Jūsu nosūtītā kopija veidlapā \"{title}\".",
+      "reference": "Atbilde #{number}",
+      "subject": "Jūsu atbildes uz \"{title}\""
+    },
+    "response": {
+      "button": "Atvērt atbildi",
+      "footer": "Jūs to saņemat, jo sekojat šai veidlapai. Mainiet to veidlapas paziņojumu iestatījumos.",
+      "kicker": "Jauna atbilde",
+      "kickerFrom": "Jauna atbilde no {respondent}",
+      "linkOnly": "Šajā veidlapā ir privāti lauki, tāpēc atbildes nav šajā e-pastā. Atveriet atbildi, lai tās izlasītu.",
+      "preview": "Kāds atbildēja uz \"{title}\".",
+      "subject": "Jauna atbilde uz \"{title}\""
+    }
+  },
+  "hrBank": {
+    "byHr": "Personāla daļa {when} nomainīja bankas rekvizītus, uz kuriem {employer} izmaksā jūsu algu.",
+    "byYou": "Jūs {when} nomainījāt bankas rekvizītus, uz kuriem {employer} izmaksā jūsu algu.",
+    "greeting": "Sveiki, {name}!",
+    "greetingNoName": "Sveiki!",
+    "heading": "Jūsu bankas rekvizīti ir mainīti",
+    "kicker": "Algu aprēķins",
+    "notYou": "Ja negaidījāt šo izmaiņu, nekavējoties informējiet personāla daļu, pirms nākamās algu izmaksas.",
+    "preview": "Konts, uz kuru tiek izmaksāta jūsu alga, ir mainīts.",
+    "privacy": "Jūsu privātuma labad konta numurs nekad netiek sūtīts pa e-pastu.",
+    "subject": "Jūsu bankas rekvizīti algas izmaksai ir mainīti"
+  },
+  "hrPayslip": {
+    "body": "Jūsu algas lapiņa no {employer} par izmaksu {date} ir gatava. To varat izlasīt un lejupielādēt sadaļā My HR.",
+    "greeting": "Sveiki, {name}!",
+    "greetingNoName": "Sveiki!",
+    "heading": "Jūsu algas lapiņa ir gatava",
+    "kicker": "Algas lapiņa",
+    "open": "Atvērt manu algas lapiņu",
+    "preview": "Jauna algas lapiņa no {employer} ir gatava lasīšanai.",
+    "privacy": "Jūsu privātuma labad informācija par algu nekad netiek sūtīta pa e-pastu.",
+    "subject": "Jūsu algas lapiņa no {employer} ir gatava"
+  },
+  "layout": {
+    "linkFallback": "Vai atveriet šo saiti:",
+    "sentVia": "Nosūtīts, izmantojot {product}"
+  },
+  "meet": {
+    "footer": "Ja negaidījāt šo ielūgumu, varat ignorēt šo e-pastu.",
+    "intro": "{organizer} jūs uzaicināja uz video sapulci.",
+    "join": "Pievienoties sapulcei",
+    "noAccount": "Konts nav nepieciešams. Saite atver sapulci jūsu pārlūkā.",
+    "subject": "{organizer} jūs uzaicināja uz: {title}",
+    "when": "Kad"
+  },
+  "notifications": {
+    "footer": "Jūs to saņemat, jo e-pasta paziņojumi ir ieslēgti.",
+    "manage": "Paziņojumu iestatījumi",
+    "open": "Atvērt WeldSuite"
+  },
+  "outboundAlert": {
+    "domains": "Adresātu domēni",
+    "kicker": "Izejošā pasta brīdinājums",
+    "preview": "{summary}",
+    "recipients": "Šodienas pirmās saziņas adresāti",
+    "review": "Atvērt administratora konsolē",
+    "riskScore": "Riska vērtējums",
+    "severities": {
+      "info": "Informācija",
+      "urgent": "Steidzams",
+      "warning": "Brīdinājums"
+    },
+    "severity": "Nopietnība",
+    "sources": "Nosūtīts, izmantojot",
+    "state": "Sūtīšanas stāvoklis",
+    "subject": "[{severity}] Izejošais pasts: {trigger} darbvietā {workspace}",
+    "templateSubject": "Veidnes temats",
+    "trigger": "Izraisītājs",
+    "triggers": {
+      "bounce_rate": "Augsts atgriezto ziņu īpatsvars",
+      "cold_outreach_template": "Aukstās ieinteresēšanas veidne",
+      "complaints": "Surogātpasta sūdzības",
+      "phishing": "Pikšķerēšana vai krāpšana",
+      "platform_budget": "Platformas sūtīšanas budžets",
+      "risk_score": "Augsts riska vērtējums",
+      "staff_review": "Personāla pārskatīšana"
+    },
+    "verdict": "AI atzinums",
+    "workspace": "Darbvieta",
+    "workspaceId": "Darbvietas ID"
+  },
+  "panel": {
+    "alert": {
+      "bodyFired": "{metric} bija {value} periodā {period}: {condition}.",
+      "bodyResolved": "{metric} bija {value} periodā {period}, vairs nav: {condition}.",
+      "bodyTest": "Šis ir tests. Kad brīdinājums aktivizēsies, tā ziņojums nonāks šeit tāpat kā šis.",
+      "button": "Atvērt brīdinājumu",
+      "checked": "Pārbaudīts",
+      "condition": "Nosacījums",
+      "conditionAbove": "virs {value}",
+      "conditionAnomaly": "ārpus paredzamā diapazona",
+      "conditionAny": "izmaiņas par {percent}% vai vairāk salīdzinājumā ar iepriekšējo periodu",
+      "conditionBelow": "zem {value}",
+      "conditionDecrease": "kritums par {percent}% vai vairāk salīdzinājumā ar iepriekšējo periodu",
+      "conditionIncrease": "pieaugums par {percent}% vai vairāk salīdzinājumā ar iepriekšējo periodu",
+      "footer": "Jūs to saņemat, jo esat šī WeldPanel brīdinājuma saņēmējs.",
+      "headingFired": "{alert} ir aktivizēts",
+      "headingResolved": "{alert} ir atgriezies normā",
+      "headingTest": "Testa ziņojums brīdinājumam {alert}",
+      "intervals": {
+        "daily": "Katru dienu",
+        "hourly": "Katru stundu",
+        "weekly": "Katru nedēļu"
+      },
+      "kicker": "WeldPanel brīdinājums · {project}",
+      "limit": "Limits",
+      "metric": "Rādītājs",
+      "noData": "nav datu",
+      "period": "Periods",
+      "preview": "{metric}: {value}",
+      "sensitivity": {
+        "high": "augsta jutība",
+        "low": "zema jutība",
+        "medium": "vidēja jutība"
+      },
+      "subjectFired": "Brīdinājums: {alert}",
+      "subjectResolved": "Atrisināts: {alert}",
+      "subjectTest": "Tests: {alert}",
+      "value": "Vērtība",
+      "weekOf": "nedēļa, kas sākas {date}"
+    },
+    "exportFailing": {
+      "body": "Pēdējie {count} mēģinājumi rakstīt uz {bucket} neizdevās. WeldPanel turpina mēģināt; nekas netiek izlaists, tāpēc eksports panāks atpalikumu, tiklīdz galamērķis atkal pieņems failus.",
+      "button": "Atvērt eksportus",
+      "error": "Pēdējā kļūda",
+      "footer": "Jūs to saņemat, jo iestatījāt šo eksportu.",
+      "heading": "Eksports {name} neizdodas",
+      "kicker": "WeldPanel eksports · {project}",
+      "subject": "WeldPanel eksports {name} neizdodas"
+    },
+    "reportDigest": {
+      "button": "Atvērt WeldPanel",
+      "failed": "Šo atskaiti nevarēja palaist.",
+      "footer": "Jūs to saņemat, jo esat ieplānotās atskaites {name} saņēmējs.",
+      "introDashboard": "Jaunākie skaitļi no šī informācijas paneļa.",
+      "introReport": "Jaunākie skaitļi no šīs atskaites.",
+      "kicker": "WeldPanel ieplānotā atskaite · {project}",
+      "labels": {
+        "bounceRate": "Atgriešanās rādītājs",
+        "breakdown": "Populārākās vērtības",
+        "cohortSize": "Cilvēki pirmajā periodā",
+        "conversion": "Konversija",
+        "pageviews": "Lapu skatījumi",
+        "period": "{n}. periods",
+        "periods": "Saglabāšanās pa periodiem",
+        "retained": "Saglabājušies pēc viena perioda",
+        "steps": "Soļi",
+        "topPages": "Populārākās lapas",
+        "visitors": "Apmeklētāji",
+        "visits": "Apmeklējumi"
+      },
+      "more": "Vēl {count} atskaites informācijas panelī.",
+      "newValue": "jauns",
+      "noChange": "bez izmaiņām",
+      "noData": "Šajā periodā nav datu.",
+      "openToSee": "Atveriet atskaiti WeldPanel, lai to skatītu.",
+      "preview": "Jaunākie skaitļi no: {target}.",
+      "previous": "iepriekšējais periods {value}",
+      "subject": "{name}: {target}"
+    },
+    "usage": {
+      "amount": "{used} no {allowance}",
+      "bodyEventsBlocked": "Jūsu kredītu maciņš nevar segt nākamo izmantošanas bloku, un notikumu ir vairāk nekā par 10% virs limita, tāpēc jauni notikumi un ieraksti tiek atmesti līdz nākamajam mēnesim, papildinājumam vai plāna paaugstināšanai. Atmestos notikumus nevar atgūt.",
+      "bodyFull": "Izmantošana virs limita tagad tiek iekasēta no jūsu kredītu maciņa blokos, tāpēc izsekošana turpina darboties.",
+      "bodyNear": "Izmantošana virs limita tiek iekasēta no jūsu kredītu maciņa blokos, tāpēc izsekošana turpina darboties.",
+      "bodyReplayBlocked": "Jūsu kredītu maciņš nevar segt nākamo izmantošanas bloku, tāpēc jauni ieraksti netiek veidoti. Notikumi joprojām tiek skaitīti. Papildiniet kredītus vai paaugstiniet plānu, lai turpinātu.",
+      "button": "Skatīt izmantošanu",
+      "events": "Notikumi",
+      "footer": "Jūs to saņemat, jo esat darbvietas īpašnieks.",
+      "headingEventsBlocked": "Jauni notikumi tiek atmesti",
+      "headingFull": "Jūs esat izmantojis savu mēneša limitu",
+      "headingNear": "Jūs esat izmantojis 80% no sava mēneša limita",
+      "headingReplayBlocked": "Jauni ieraksti ir apturēti",
+      "kicker": "WeldPanel izmantošana",
+      "previewBlocked": "Jūsu kredītu maciņš nevar segt tālāku WeldPanel izmantošanu.",
+      "previewFull": "Šī mēneša limits ir izmantots: {events} notikumi un {recordings} ieraksti.",
+      "previewNear": "Šomēnes izmantoti {events} notikumi un {recordings} ieraksti.",
+      "recordings": "Ieraksti",
+      "resets": "Skaitīšana sākas no jauna {date}.",
+      "subjectEventsBlocked": "WeldPanel atmet notikumus darbvietai {workspace}",
+      "subjectFull": "Darbvieta {workspace} ir izmantojusi savu WeldPanel limitu šim mēnesim",
+      "subjectNear": "Darbvieta {workspace} ir izmantojusi 80% no sava WeldPanel limita",
+      "subjectReplayBlocked": "WeldPanel pārtrauca ierakstīt sesijas darbvietai {workspace}"
+    }
+  },
+  "partner": {
+    "dunning": {
+      "alreadyPaid": "Ja maksājums jau ir veikts, nekas nav jādara: statuss tiks atjaunināts, kad maksājums būs saņemts.",
+      "amount": "Summa",
+      "dueDate": "Apmaksas termiņš",
+      "finalWarning": {
+        "body": "Jūsu WeldSuite izraksts par {period} ({amount}) joprojām nav apmaksāts. {readOnlyDate} visas jūsu pārvaldītās darbvietas kļūs tikai lasāmas: dalībnieki joprojām varēs pieteikties, skatīt un eksportēt savus datus, bet neko nevarēs mainīt.",
+        "kicker": "Pēdējais brīdinājums",
+        "preview": "Apmaksājiet izrakstu par {period} pirms {readOnlyDate}.",
+        "subject": "Pēdējais brīdinājums: jūsu darbvietas {readOnlyDate} kļūs tikai lasāmas"
+      },
+      "openPortal": "Atvērt partneru portālu",
+      "overdue": "Kavēts",
+      "overdueDays": "{days} dienas",
+      "pastDue": {
+        "body": "Jūsu WeldSuite izraksta par {period} ({amount}) apmaksas termiņš bija {dueDate}. Ja tas netiks apmaksāts, jūsu pārvaldītās darbvietas {readOnlyDate} kļūs tikai lasāmas.",
+        "kicker": "Maksājums nokavēts",
+        "preview": "Jūsu WeldSuite izraksta par {period} apmaksa ir nokavēta.",
+        "subject": "Maksājums nokavēts: WeldSuite izraksts par {period}"
+      },
+      "payInvoice": "Apmaksāt rēķinu",
+      "readOnlyDate": "Tikai lasāms no",
+      "statement": "Izraksts",
+      "suspended": {
+        "body": "Jūsu WeldSuite izraksta par {period} ({amount}) apmaksa kavējas {days} dienas, tāpēc visas jūsu pārvaldītās darbvietas tagad ir tikai lasāmas. Dalībnieki joprojām var pieteikties, skatīt un eksportēt savus datus. Nekas netiek dzēsts, un pēc izraksta apmaksas ierobežojums tiek automātiski atcelts.",
+        "kicker": "Darbvietas tikai lasāmas",
+        "preview": "Jūsu pārvaldītās darbvietas ir tikai lasāmas, līdz izraksts tiks apmaksāts.",
+        "subject": "Jūsu darbvietas ir tikai lasāmas: WeldSuite izraksts par {period} nav apmaksāts"
+      }
+    },
+    "invitation": {
+      "body": "Jūsu konts ir pievienots partnerim {partner} WeldSuite partneru portālā ar lomu {role}. Piesakieties ar šo e-pasta adresi, lai pārvaldītu darbvietas, licences un izrakstus.",
+      "footer": "Šis uzaicinājums tika nosūtīts uz {email}.",
+      "kicker": "Uzaicinājums uz partneru portālu",
+      "open": "Atvērt partneru portālu",
+      "preview": "Pārvaldiet {partner} darbvietas un licences platformā WeldSuite.",
+      "roles": {
+        "admin": "Administrators",
+        "billing": "Norēķini",
+        "owner": "Īpašnieks",
+        "viewer": "Skatītājs"
+      },
+      "subject": "Uzaicinājums uz {partner} partneru portālu"
+    }
+  },
+  "portal": {
+    "expiresCode": "Kodam beigsies derīgums pēc {minutes} minūtēm.",
+    "expiresLink": "Saitei un kodam beigsies derīgums pēc {minutes} minūtēm.",
+    "footer": "Ja nemēģinājāt pieteikties, varat ignorēt šo e-pastu.",
+    "kickerCode": "Jūsu pieteikšanās kods",
+    "kickerLink": "Pieteikties",
+    "preview": "Jūsu pieteikšanās kods ir {code}.",
+    "signIn": "Pieteikties",
+    "subject": {
+      "code": "Jūsu {portal} pieteikšanās kods: {code}",
+      "link": "Pieteikties: {portal}"
+    },
+    "useCode": "Ievadiet šo kodu, lai pieteiktos:",
+    "useLink": "Vai ievadiet šo kodu:"
+  },
+  "portalInvite": {
+    "body": "{workspace} projektu portālā varat sekot šī projekta progresam, lasīt tā statusa atskaites un apstiprināt to, par ko jāizlemj jums.",
+    "footer": "Šis ielūgums tika nosūtīts {workspace} vārdā. Ja negaidījāt to, varat ignorēt šo e-pastu.",
+    "greeting": "Sveiki, {name}!",
+    "greetingNoName": "Sveiki!",
+    "kicker": "{inviter} jūs uzaicināja sekot projektam",
+    "kickerNoInviter": "Jūs esat uzaicināts sekot projektam",
+    "open": "Atvērt projektu portālu",
+    "preview": "{inviter} jūs uzaicināja sekot projektam {project}.",
+    "previewNoInviter": "Jūs esat uzaicināts sekot projektam {project}.",
+    "signIn": "Parole nav nepieciešama. Atveriet portālu un ievadiet šo e-pasta adresi: mēs nosūtīsim vienreizēju kodu pieteikšanai.",
+    "subject": "Jūs esat uzaicināts sekot projektam {project}"
+  },
+  "reachApproved": {
+    "body": "Mēs apstiprinājām darbvietu {workspace} WeldReach lietošanai. Atveriet to, lai pievienotu sūtītāja datus, maksāšanas līdzekli iesūtnēm un savu pirmo domēnu.",
+    "greeting": "Sveiki, {name}!",
+    "greetingNoName": "Sveiki!",
+    "heading": "WeldReach ir gatavs",
+    "kicker": "Piekļuve apstiprināta",
+    "limits": "Sākumā varat pieslēgt līdz {domains} domēniem un {mailboxes} iesūtnēm un sūtīt līdz {sends} e-pastiem dienā. Pajautājiet mums, ja nepieciešams vairāk.",
+    "open": "Atvērt WeldReach",
+    "preview": "Jūsu piekļuve WeldReach tika apstiprināta.",
+    "subject": "WeldReach ir gatavs darbvietai {workspace}",
+    "terms": "Sūtīšanai joprojām ir spēkā noteikumi, kurus pieņēmāt: tikai uzņēmumu adreses, jūsu identitāte un atteikšanās iespēja katrā e-pastā, un atteikšanās tiek ievērotas pastāvīgi. WeldSuite var apturēt sūtīšanu, ja sūdzību vai atgriezto ziņu ir daudz."
+  },
+  "reachRejected": {
+    "again": "Ja jūsu situācija mainās, varat pieprasīt piekļuvi vēlreiz lietotņu veikalā. Jautājumu gadījumā sazinieties ar WeldSuite atbalstu.",
+    "body": "Mēs izskatījām WeldReach piekļuves pieprasījumu darbvietai {workspace} un šobrīd nevarējām to apstiprināt.",
+    "greeting": "Sveiki, {name}!",
+    "greetingNoName": "Sveiki!",
+    "heading": "Mēs nevarējām apstiprināt jūsu pieprasījumu",
+    "kicker": "Piekļuves pieprasījums",
+    "open": "Atvērt lietotņu veikalu",
+    "preview": "Mēs nevarējām apstiprināt jūsu WeldReach piekļuves pieprasījumu.",
+    "reason": "Iemesls",
+    "subject": "Jūsu WeldReach piekļuves pieprasījums darbvietai {workspace}"
+  },
+  "sign": {
+    "code": {
+      "body": "Ievadiet šo kodu parakstīšanas lapā:",
+      "expires": "Kodam beigsies derīgums pēc {minutes} minūtēm.",
+      "footer": "Ja tikko neatvērāt parakstīšanas saiti, varat ignorēt šo e-pastu.",
+      "kicker": "Jūsu kods dokumenta atvēršanai",
+      "preview": "Jūsu kods ir {code}.",
+      "subject": "Jūsu kods dokumenta \"{title}\" atvēršanai: {code}"
+    },
+    "completed": {
+      "attached": "Parakstītais dokuments ir pievienots kopā ar pabeigšanas sertifikātu, kurā ierakstīts, kas un kad parakstīja.",
+      "button": "Lejupielādēt parakstīto PDF",
+      "download": "Lejupielādējiet parakstīto dokumentu kopā ar pabeigšanas sertifikātu:",
+      "footer": "Saglabājiet šo e-pastu vai PDF kā savu parakstītā dokumenta kopiju.",
+      "kicker": "Visi ir parakstījuši",
+      "open": "Atvērt pieprasījumu",
+      "preview": "Visi ir parakstījuši \"{title}\".",
+      "signers": "Parakstīja",
+      "subject": "\"{title}\" ir parakstīts"
+    },
+    "declined": {
+      "body": "Pieprasījums ir slēgts; neviens cits to nevar parakstīt. Kad būsiet to sakārtojis, varat nosūtīt jaunu pieprasījumu.",
+      "kicker": "{name} atteicās parakstīt",
+      "open": "Atvērt pieprasījumu",
+      "preview": "{name} atteicās parakstīt.",
+      "reason": "Viņu iemesls",
+      "subject": "{name} atteicās parakstīt \"{title}\""
+    },
+    "expired": {
+      "body": "Ne visi parakstīja pirms derīguma termiņa beigām, tāpēc pieprasījums ir slēgts un tā saites ir pārstājušas darboties. Nosūtiet jaunu pieprasījumu, ja paraksti joprojām ir nepieciešami.",
+      "kicker": "Jūsu parakstīšanas pieprasījumam beidzies derīguma termiņš",
+      "open": "Atvērt pieprasījumu",
+      "preview": "Ne visi laikus parakstīja \"{title}\".",
+      "subject": "\"{title}\" beidzās, pirms visi to parakstīja",
+      "unsigned": "Nav parakstījuši"
+    },
+    "request": {
+      "button": "Pārskatīt un parakstīt",
+      "expires": "Parakstiet līdz {date}. Pēc tam saite pārstās darboties.",
+      "footer": "Šajā e-pastā esošā saite ir personiska. Nepārsūtiet to: ikviens, kam tā ir, var atvērt un parakstīt dokumentu jūsu vārdā.",
+      "kicker": "{sender} nosūtīja jums dokumentu parakstīšanai",
+      "messageFrom": "Ziņa no {sender}",
+      "preview": "Pārskatiet un parakstiet \"{title}\".",
+      "reminderKicker": "Atgādinājums: {sender} gaida jūsu parakstu",
+      "reminderPreview": "Atgādinājums pārskatīt un parakstīt \"{title}\".",
+      "reminderSubject": "Atgādinājums: {sender} gaida jūsu parakstu uz \"{title}\"",
+      "subject": "{sender} nosūtīja jums parakstīšanai: \"{title}\""
+    },
+    "voided": {
+      "body": "Jums tas vairs nav jāparaksta, un parakstīšanas saite ir pārstājusi darboties.",
+      "kicker": "{sender} atcēla šo parakstīšanas pieprasījumu",
+      "preview": "{sender} atcēla šo parakstīšanas pieprasījumu.",
+      "reason": "Viņu iemesls",
+      "subject": "\"{title}\" tika atcelts"
+    }
+  },
+  "statusReport": {
+    "footer": "Jūs to saņemat, jo sekojat projektam {project}.",
+    "intro": "Sveiki, {name}! Lūk, jaunākā statusa atskaite.",
+    "introNoName": "Lūk, jaunākā statusa atskaite.",
+    "kicker": "Statusa atskaite · {period}",
+    "preview": "{project}: {status}. Statusa atskaite par periodu {period}.",
+    "publishedBy": "Publicēja {name}.",
+    "status": {
+      "amber": "Riskā",
+      "green": "Pēc plāna",
+      "red": "Ārpus plāna"
+    },
+    "statusLabel": "Kopējais statuss",
+    "subject": "Statusa atskaite: {project}, {period} ({status})",
+    "view": "Skatīt pilnu atskaiti"
+  },
+  "task": {
+    "due": "Termiņš",
+    "intro": "{assigner} jums piešķīra uzdevumu.",
+    "priorities": {
+      "high": "Augsta",
+      "low": "Zema",
+      "medium": "Vidēja",
+      "urgent": "Steidzams"
+    },
+    "priority": "Prioritāte",
+    "project": "Projekts",
+    "subject": "{assigner} jums piešķīra: {title}",
+    "view": "Skatīt uzdevumu"
+  },
+  "workspaceInvite": {
+    "accept": "Pieņemt ielūgumu",
+    "body": "Jūs esat uzaicināts uz {workspace} pakalpojumā WeldSuite ar lomu {role}. Pieņemiet ielūgumu, lai sāktu.",
+    "footer": "Šis ielūgums tika nosūtīts uz {email}. Ja negaidījāt to, varat ignorēt šo e-pastu.",
+    "intro": "{inviter} uzaicināja jūs pievienoties",
+    "preview": "Pievienojieties {workspace} pakalpojumā WeldSuite.",
+    "subject": "{inviter} jūs uzaicināja uz {workspace} pakalpojumā WeldSuite"
+  }
+}

@@ -4,7 +4,7 @@ import { emails as en } from '@weldsuite/i18n/locales/en/emails';
 import { emails as nl } from '@weldsuite/i18n/locales/nl/emails';
 import { accentOf } from './brand';
 import type { EmailTemplate } from './define';
-import { EMAIL_LOCALES, fill, resolveEmailLocale } from './i18n';
+import { EMAIL_LOCALES, HAND_KEPT_EMAIL_LOCALES, fill, resolveEmailLocale } from './i18n';
 import { renderEmail, renderHtml, renderTemplate } from './render';
 import { templates } from './templates';
 import { theme } from './theme';
@@ -33,7 +33,8 @@ describe.each(cases)('$id / $name / $locale', ({ template, preview, locale }) =>
     expect(out.text.length).toBeGreaterThan(20);
   });
 
-  it('matches the text snapshot', async () => {
+  // The hand-kept languages are snapshotted; the others are the English through the translation memory.
+  it.runIf(HAND_KEPT_EMAIL_LOCALES.includes(locale))('matches the text snapshot', async () => {
     const out = await renderTemplate(template, preview.props, { locale, brand: preview.brand });
     expect(`${out.subject}\n\n${out.text}`).toMatchSnapshot();
   });
@@ -105,11 +106,18 @@ describe('accentOf', () => {
 describe('resolveEmailLocale', () => {
   it('takes the first supported language', () => {
     expect(resolveEmailLocale('nl-NL', 'en')).toBe('nl');
-    expect(resolveEmailLocale('it', 'nl')).toBe('nl');
+    expect(resolveEmailLocale('ja', 'nl')).toBe('nl');
     expect(resolveEmailLocale('fr-BE', 'nl')).toBe('fr');
     expect(resolveEmailLocale('es-MX')).toBe('es');
     expect(resolveEmailLocale(null, undefined)).toBe('en');
-    expect(resolveEmailLocale('de')).toBe('en');
+    expect(resolveEmailLocale('zh-CN')).toBe('en');
+  });
+
+  it('writes in any of the forty languages', () => {
+    expect(EMAIL_LOCALES).toHaveLength(40);
+    expect(resolveEmailLocale('de-AT', 'nl')).toBe('de');
+    expect(resolveEmailLocale('nb-NO')).toBe('no');
+    expect(resolveEmailLocale('pt-BR')).toBe('pt');
   });
 });
 

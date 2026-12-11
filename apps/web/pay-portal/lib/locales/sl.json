@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Oglejte si, prenesite in plačajte račun ali sprejmite ponudbo.",
+  "home": {
+    "title": "Računi in ponudbe",
+    "body": "Odprite povezavo v prejetem e-poštnem sporočilu, da si ogledate račun ali ponudbo, prenesete dokument ter ga na spletu plačate ali sprejmete."
+  },
+  "invalid": {
+    "title": "Ta povezava ni več veljavna",
+    "body": "Ta povezava ni več veljavna. Pošiljatelja prosite za novo."
+  },
+  "error": {
+    "title": "Nekaj je šlo narobe",
+    "body": "Te strani ni bilo mogoče naložiti. Preverite povezavo in poskusite znova.",
+    "retry": "Poskusi znova"
+  },
+  "kind": {
+    "invoice": "Račun",
+    "quote": "Citat"
+  },
+  "from": "Od",
+  "billTo": "Plačnik",
+  "quoteFor": "Pripravljeno za",
+  "issueDate": "Datum izdaje",
+  "dueDate": "Rok plačila",
+  "validUntil": "Velja do",
+  "lines": {
+    "caption": "Postavke",
+    "description": "Opis",
+    "quantity": "Kol.",
+    "unitPrice": "Cena na enoto",
+    "vat": "DDV",
+    "total": "Skupaj"
+  },
+  "totals": {
+    "subtotal": "Vmesna vsota",
+    "vatAt": "DDV {rate} %",
+    "total": "Skupaj",
+    "paid": "Plačano",
+    "balanceDue": "Dolgovani znesek"
+  },
+  "notes": "Opombe",
+  "paymentTerms": "Plačilni pogoji",
+  "details": {
+    "title": "Plačilo z bančnim nakazilom",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Sklic",
+    "vatNumber": "Identifikacijska številka za DDV",
+    "registrationNumber": "Gospodarska zbornica",
+    "email": "E-pošta",
+    "phone": "Telefon"
+  },
+  "status": {
+    "paid": {
+      "title": "Plačano",
+      "body": "Ta račun je plačan. Hvala."
+    },
+    "partiallyPaid": {
+      "title": "Delno plačano",
+      "body": "Še vedno je odprt znesek {balance}."
+    },
+    "overdue": {
+      "title": "Zapadlo",
+      "body": "Ta račun je zapadel v plačilo {date}. Prosimo, plačajte ga čim prej."
+    },
+    "cancelled": {
+      "title": "Preklicano",
+      "body": "Ta dokument je bil preklican. Ničesar ni treba plačati."
+    },
+    "pending": {
+      "title": "Plačilo je v teku",
+      "body": "Vaše plačilo je v obdelavi. To lahko traja nekaj trenutkov."
+    },
+    "accepted": {
+      "title": "Sprejeto",
+      "body": "Ta ponudba je bila sprejeta."
+    },
+    "declined": {
+      "title": "Zavrnjeno",
+      "body": "Ta ponudba je bila zavrnjena."
+    },
+    "expired": {
+      "title": "Poteklo",
+      "body": "Ta ponudba je veljala do {date} in je ni več mogoče sprejeti.",
+      "bodyWithoutDate": "Ta ponudba je potekla in je ni več mogoče sprejeti."
+    }
+  },
+  "actions": {
+    "downloadPdf": "Prenesi PDF",
+    "payNow": "Plačaj zdaj {amount}",
+    "paying": "Odpiranje strani za plačilo",
+    "printPage": "Natisni"
+  },
+  "pay": {
+    "methods": "Plačajte na spletu z iDEAL, Bancontact, kartico ali drugim načinom plačila.",
+    "conflict": "Za ta dokument ni več ničesar za plačilo. Znova naložite stran, da vidite njegovo najnovejše stanje.",
+    "unavailable": "Spletno plačilo trenutno ni na voljo. Plačate lahko z bančnim nakazilom s spodnjimi podatki.",
+    "rateLimited": "Preveč poskusov. Počakajte minuto in poskusite znova.",
+    "notFound": "Ta povezava ni več veljavna. Pošiljatelja prosite za novo.",
+    "generic": "Plačila ni bilo mogoče začeti. Poskusite znova."
+  },
+  "accept": {
+    "title": "Sprejmite to ponudbo",
+    "intro": "Vnesite svoje ime in e-poštni naslov, da sprejmete to ponudbo.",
+    "name": "Polno ime",
+    "email": "E-poštni naslov",
+    "emailHint": "Oblika: you@example.com",
+    "agree": "Sprejemam to ponudbo in njene pogoje",
+    "submit": "Sprejmi ponudbo",
+    "submitting": "Sprejemanje",
+    "nameRequired": "Vnesite svoje polno ime.",
+    "emailInvalid": "Vnesite e-poštni naslov v obliki you@example.com.",
+    "agreeRequired": "Označite polje, da sprejmete ponudbo.",
+    "errorPrefix": "Napaka",
+    "conflict": "Te ponudbe ni več mogoče sprejeti. Znova naložite stran, da vidite njeno najnovejše stanje.",
+    "rateLimited": "Preveč poskusov. Počakajte minuto in poskusite znova.",
+    "notFound": "Ta povezava ni več veljavna. Pošiljatelja prosite za novo.",
+    "generic": "Vašega odgovora ni bilo mogoče shraniti. Poskusite znova.",
+    "doneTitle": "Ponudba sprejeta",
+    "doneBody": "Ponudbo je sprejela oseba {name} dne {when}.",
+    "thanks": "Hvala. Pošiljatelj je bil obveščen."
+  },
+  "return": {
+    "title": "Plačilo",
+    "received": {
+      "title": "Plačilo prejeto",
+      "body": "Hvala. Vaše plačilo smo prejeli."
+    },
+    "pending": {
+      "title": "Plačilo je v teku",
+      "body": "Vaše plačilo še ni potrjeno. To lahko traja nekaj trenutkov: preverite znova čez minuto."
+    },
+    "notCompleted": {
+      "title": "Plačilo ni dokončano",
+      "body": "Plačilo ni bilo dokončano in ničesar vam nismo zaračunali. Lahko poskusite znova."
+    },
+    "tryAgain": "Poskusi znova",
+    "refresh": "Preveri znova",
+    "back": "Nazaj na dokument"
+  }
+}

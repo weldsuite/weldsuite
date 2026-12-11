@@ -556,7 +556,7 @@
     "accrueUseTaxHint": "Ο προμηθευτής δεν χρέωσε φόρο πωλήσεων σε αυτή την αγορά. Ο φόρος χρήσης δεσμεύεται για την πολιτεία σας.",
     "category": "Κατηγορία",
     "details": "Λεπτομέρειες",
-    "vendorPlaceholder": "e.g. Shell, Amazon",
+    "vendorPlaceholder": "για παράδειγμα Shell, Amazon",
     "date": "Ημερομηνία",
     "datePlaceholder": "ΕΕΕΕ-ΜΜ-ΗΗ",
     "dateError": "Εισαγάγετε έγκυρη ημερομηνία, όπως {example}",

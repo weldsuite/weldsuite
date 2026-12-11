@@ -1,0 +1,725 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Vyplňujte a ukládejte přihlašovací údaje svého týmu z WeldPass přímo v polích, kde je potřebujete."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "cs-CZ"
+  },
+  "loading": {
+    "message": "Načítání…"
+  },
+  "retry": {
+    "message": "Zkusit znovu"
+  },
+  "cancel": {
+    "message": "Zrušit"
+  },
+  "openWebApp": {
+    "message": "Otevřít WeldSuite"
+  },
+  "signedOutTitle": {
+    "message": "Přihlásit se do WeldPass"
+  },
+  "signedOutBody": {
+    "message": "Přihlaste se na $1 pomocí účtu WeldSuite."
+  },
+  "noWorkspaceTitle": {
+    "message": "Zatím žádný pracovní prostor"
+  },
+  "noWorkspaceBody": {
+    "message": "Váš účet zatím na tomto serveru nemá žádný pracovní prostor. Vytvořte si ho nebo se k některému připojte ve WeldSuite."
+  },
+  "authFailedTitle": {
+    "message": "Přihlášení nelze ověřit"
+  },
+  "tabLogins": {
+    "message": "Přihlášení"
+  },
+  "searchLabel": {
+    "message": "Hledat přihlašovací údaje"
+  },
+  "forHost": {
+    "message": "Pro $1"
+  },
+  "allLogins": {
+    "message": "Všechny přihlašovací údaje"
+  },
+  "searchResults": {
+    "message": "Výsledky"
+  },
+  "noMatches": {
+    "message": "Pro tento web nejsou uloženy žádné přihlašovací údaje."
+  },
+  "noResults": {
+    "message": "Hledání neodpovídají žádné přihlašovací údaje."
+  },
+  "noItems": {
+    "message": "Zatím nejsou uloženy žádné přihlašovací údaje."
+  },
+  "saveForSite": {
+    "message": "Uložit přihlašovací údaje pro tento web"
+  },
+  "fill": {
+    "message": "Výplň"
+  },
+  "fillItem": {
+    "message": "Vyplnit $1"
+  },
+  "copyUsername": {
+    "message": "Kopírovat uživatelské jméno"
+  },
+  "copyPassword": {
+    "message": "Kopírovat heslo"
+  },
+  "copyTotp": {
+    "message": "Kopírovat kód 2FA"
+  },
+  "openSite": {
+    "message": "Otevřít web"
+  },
+  "usernameCopied": {
+    "message": "Uživatelské jméno zkopírováno."
+  },
+  "passwordCopied": {
+    "message": "Heslo zkopírováno."
+  },
+  "totpCopied_one": {
+    "message": "Kód 2FA zkopírován. Platí ještě $1 sekundu."
+  },
+  "totpCopied_few": {
+    "message": "Kód 2FA zkopírován. Platí ještě $1 sekundy."
+  },
+  "totpCopied_other": {
+    "message": "Kód 2FA zkopírován. Platí ještě $1 sekund."
+  },
+  "noPassword": {
+    "message": "Tyto přihlašovací údaje nemají heslo."
+  },
+  "copyFailed": {
+    "message": "Do schránky se nepodařilo zkopírovat."
+  },
+  "filledBoth": {
+    "message": "Uživatelské jméno a heslo byly vyplněny."
+  },
+  "filledPassword": {
+    "message": "Heslo bylo vyplněno."
+  },
+  "filledUsername": {
+    "message": "Uživatelské jméno bylo vyplněno. Pokračujte ke kroku s heslem a poté znovu stiskněte Vyplnit."
+  },
+  "fillNoFields": {
+    "message": "Na této stránce nebyl nalezen přihlašovací formulář."
+  },
+  "fillInsecure": {
+    "message": "Kvůli vaší bezpečnosti WeldPass vyplňuje pouze stránky https."
+  },
+  "fillUnsupported": {
+    "message": "WeldPass na této stránce nemůže vyplňovat."
+  },
+  "fillNoPage": {
+    "message": "Není co vyplnit. Otevřete web a zkuste to znovu."
+  },
+  "fillHostMismatch": {
+    "message": "Tyto přihlašovací údaje patří k jinému webu."
+  },
+  "fillPageChanged": {
+    "message": "Stránka se během vyplňování změnila. Nic nebylo vyplněno."
+  },
+  "fillFailed": {
+    "message": "Ke stránce se nepodařilo připojit. Načtěte ji znovu a zkuste to znovu."
+  },
+  "fieldTitle": {
+    "message": "Název"
+  },
+  "fieldUrl": {
+    "message": "Web"
+  },
+  "fieldUsername": {
+    "message": "Uživatelské jméno"
+  },
+  "fieldPassword": {
+    "message": "Heslo"
+  },
+  "fieldVault": {
+    "message": "Trezor"
+  },
+  "personalVault": {
+    "message": "Osobní"
+  },
+  "showPassword": {
+    "message": "Zobrazit heslo"
+  },
+  "hidePassword": {
+    "message": "Skrýt heslo"
+  },
+  "save": {
+    "message": "Uložit přihlašovací údaje"
+  },
+  "saving": {
+    "message": "Ukládání…"
+  },
+  "saved": {
+    "message": "Přihlašovací údaje uloženy."
+  },
+  "noWritableVault": {
+    "message": "Nemáte trezor, do kterého můžete přidávat přihlašovací údaje."
+  },
+  "validationFailed": {
+    "message": "Zkontrolujte pole a zkuste to znovu."
+  },
+  "genPassword": {
+    "message": "Vygenerované heslo"
+  },
+  "genLength": {
+    "message": "Délka"
+  },
+  "genUppercase": {
+    "message": "Velká písmena"
+  },
+  "genDigits": {
+    "message": "Počet číslic"
+  },
+  "genSymbols": {
+    "message": "Symboly"
+  },
+  "genRegenerate": {
+    "message": "Nové heslo"
+  },
+  "genCopy": {
+    "message": "Kopírovat"
+  },
+  "genFill": {
+    "message": "Vyplnit na stránce"
+  },
+  "genFilled_one": {
+    "message": "Vyplněno $1 pole pro heslo."
+  },
+  "genFilled_few": {
+    "message": "Vyplněna $1 pole pro heslo."
+  },
+  "genFilled_other": {
+    "message": "Vyplněno $1 polí pro heslo."
+  },
+  "genNoFields": {
+    "message": "Na této stránce nebylo nalezeno pole pro nové heslo."
+  },
+  "strengthLabel": {
+    "message": "Síla"
+  },
+  "strengthWeak": {
+    "message": "Slabý"
+  },
+  "strengthFair": {
+    "message": "Střední"
+  },
+  "strengthStrong": {
+    "message": "Silný"
+  },
+  "errorSession": {
+    "message": "Vaše relace vypršela. Přihlaste se znovu."
+  },
+  "errorForbidden": {
+    "message": "Ke správci hesel v tomto pracovním prostoru nemáte přístup."
+  },
+  "errorNotFound": {
+    "message": "Tyto přihlašovací údaje již neexistují."
+  },
+  "errorNetwork": {
+    "message": "Nelze se spojit s WeldSuite. Zkontrolujte připojení."
+  },
+  "errorGeneric": {
+    "message": "Něco se pokazilo. Zkuste to znovu."
+  },
+  "close": {
+    "message": "Zavřít"
+  },
+  "moreTabs": {
+    "message": "Další záložky"
+  },
+  "moreTabsCount": {
+    "message": "+{count} dalších"
+  },
+  "errorServer": {
+    "message": "WeldPass se nemůže spojit se svou službou na pozadí. Zavřete toto okno a zkuste to znovu."
+  },
+  "inlineOpen": {
+    "message": "Otevřít WeldPass"
+  },
+  "inlineMenuTitle": {
+    "message": "Přihlašovací údaje WeldPass"
+  },
+  "loadingWorkspaces": {
+    "message": "Načítání vašich pracovních prostorů…"
+  },
+  "menuExpired": {
+    "message": "Tato nabídka se zavřela. Klikněte znovu do pole."
+  },
+  "menuFrameOrigin": {
+    "message": "Vyplní do $1, rámce na této stránce."
+  },
+  "menuListLabel": {
+    "message": "Uložené přihlašovací údaje pro tento web"
+  },
+  "menuNoTotp": {
+    "message": "Pro tento web nejsou uloženy žádné kódy 2FA."
+  },
+  "menuTotpFor": {
+    "message": "Kód 2FA pro $1"
+  },
+  "menuUnsupported": {
+    "message": "Tento prohlížeč nedokáže potvrdit, že je nabídka viditelná, proto z ní WeldPass nebude vyplňovat. Použijte místo toho tlačítko na panelu nástrojů."
+  },
+  "menuUseGenerated": {
+    "message": "Použít toto heslo"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Vyberte pracovní prostor"
+  },
+  "promptExpired": {
+    "message": "Tyto přihlašovací údaje již nečekají na uložení."
+  },
+  "promptNever": {
+    "message": "Pro tento web nikdy"
+  },
+  "promptNoUsername": {
+    "message": "Bez uživatelského jména"
+  },
+  "promptNotNow": {
+    "message": "Teď ne"
+  },
+  "promptSaveTitle": {
+    "message": "Uložit přihlašovací údaje pro $1?"
+  },
+  "promptTitle": {
+    "message": "Uložit přihlašovací údaje do WeldPass"
+  },
+  "promptUpdate": {
+    "message": "Aktualizovat"
+  },
+  "promptUpdateTitle": {
+    "message": "Aktualizovat heslo pro $1?"
+  },
+  "serverAddressEmpty": {
+    "message": "Zadejte adresu serveru."
+  },
+  "serverAddressInsecure": {
+    "message": "Použijte adresu https. Prosté http funguje pouze pro localhost."
+  },
+  "serverAddressInvalid": {
+    "message": "To není adresa serveru."
+  },
+  "serverChange": {
+    "message": "Použít jiný server"
+  },
+  "serverGrant": {
+    "message": "Povolit přístup"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Tento server zatím nepodporuje přihlášení z rozšíření WeldPass. Požádejte jeho správce, aby nastavil OIDC_EXTENSION_CLIENT_ID."
+  },
+  "serverNoPermission": {
+    "message": "WeldPass potřebuje vaše oprávnění k přístupu na tento server a jeho přihlašovací stránku."
+  },
+  "serverNoWeldPass": {
+    "message": "Tento server nenabízí WeldPass."
+  },
+  "serverNotWeldSuite": {
+    "message": "Tato adresa není server WeldSuite, nebo na ní běží edice, kterou WeldPass nemůže používat."
+  },
+  "serverUnreachable": {
+    "message": "Nelze se spojit se serverem. Zkontrolujte připojení a zkuste to znovu."
+  },
+  "settingsAccount": {
+    "message": "Váš účet"
+  },
+  "settingsAddSite": {
+    "message": "Přidat web"
+  },
+  "settingsInline": {
+    "message": "Nabídky v přihlašovacích polích"
+  },
+  "settingsInlineMenus": {
+    "message": "Zobrazovat WeldPass v přihlašovacích polích"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "Ikona v polích pro přihlášení, registraci a 2FA otevře uložené přihlašovací údaje pro daný web. Nikdy na webech uvedených zde."
+  },
+  "settingsManageAccount": {
+    "message": "Spravovat účet"
+  },
+  "settingsNoSites": {
+    "message": "Žádné vyloučené weby."
+  },
+  "settingsRemoveSite": {
+    "message": "Odebrat $1"
+  },
+  "settingsSave": {
+    "message": "Nabídky uložení"
+  },
+  "settingsSavePrompts": {
+    "message": "Nabízet uložení a aktualizaci přihlašovacích údajů"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "Když se někde přihlásíte, WeldPass se zeptá, zda přihlašovací údaje uložit. Weby, u kterých jste zvolili Nikdy, jsou uvedeny zde."
+  },
+  "settingsServer": {
+    "message": "Server WeldSuite"
+  },
+  "settingsServerBack": {
+    "message": "Znovu používat WeldSuite EU"
+  },
+  "settingsServerConnect": {
+    "message": "Připojit"
+  },
+  "settingsServerCurrent": {
+    "message": "WeldPass používá $1."
+  },
+  "settingsServerDefault": {
+    "message": "(výchozí)"
+  },
+  "settingsServerHelp": {
+    "message": "Pro WeldSuite na vlastním serveru. WeldPass požádá o oprávnění k přístupu na něj a poté se tam přihlásíte."
+  },
+  "settingsServerIssuer": {
+    "message": "Tento server vás přihlašuje na $1. Povolte WeldPass přístup i tam."
+  },
+  "settingsServerOwn": {
+    "message": "Použít vlastní server"
+  },
+  "settingsSignedInAs": {
+    "message": "Přihlášeno jako $1 na $2."
+  },
+  "settingsTitle": {
+    "message": "Nastavení"
+  },
+  "settingsWorkspace": {
+    "message": "Pracovní prostor: $1"
+  },
+  "signIn": {
+    "message": "Přihlásit se"
+  },
+  "signInFailed": {
+    "message": "Přihlášení se nezdařilo. Zkuste to znovu."
+  },
+  "signInUnreachable": {
+    "message": "Přihlašovací stránku se nepodařilo otevřít. Zkontrolujte připojení a zkuste to znovu."
+  },
+  "signOut": {
+    "message": "Odhlásit se"
+  },
+  "signingIn": {
+    "message": "Přihlašování…"
+  },
+  "workspaceLabel": {
+    "message": "Pracovní prostor"
+  },
+  "sortButton": {
+    "message": "Řazení"
+  },
+  "sortClear": {
+    "message": "Zrušit řazení"
+  },
+  "filterButton": {
+    "message": "Filtrovat"
+  },
+  "filterVault": {
+    "message": "Trezor"
+  },
+  "filterTotp": {
+    "message": "Kód 2FA"
+  },
+  "noFilterMatches": {
+    "message": "Těmto filtrům neodpovídají žádné přihlašovací údaje."
+  },
+  "sortFieldName": {
+    "message": "Název"
+  },
+  "sortFieldUpdated": {
+    "message": "Naposledy aktualizováno"
+  },
+  "sortAscending": {
+    "message": "Vzestupně"
+  },
+  "sortDescending": {
+    "message": "Sestupně"
+  },
+  "filterIs": {
+    "message": "je"
+  },
+  "filterIsNot": {
+    "message": "není"
+  },
+  "filterSelectCondition": {
+    "message": "Vyberte podmínku"
+  },
+  "filterYes": {
+    "message": "Ano"
+  },
+  "filterNo": {
+    "message": "Ne"
+  },
+  "filterRemove": {
+    "message": "Odebrat filtr"
+  },
+  "filterContains": {
+    "message": "obsahuje"
+  },
+  "filterNotContains": {
+    "message": "neobsahuje"
+  },
+  "filterEquals": {
+    "message": "rovná se"
+  },
+  "filterGreaterThan": {
+    "message": "větší než"
+  },
+  "filterLessThan": {
+    "message": "menší než"
+  },
+  "filterBefore": {
+    "message": "před"
+  },
+  "filterAfter": {
+    "message": "po"
+  },
+  "filterTypeField": {
+    "message": "Zadejte {field}"
+  },
+  "filterSelectField": {
+    "message": "Vyberte {field}"
+  },
+  "filterSelectValue": {
+    "message": "Vyberte hodnotu"
+  },
+  "filterEnterValue": {
+    "message": "Zadejte hodnotu"
+  },
+  "filterApply": {
+    "message": "Použít"
+  },
+  "filterNoOptions": {
+    "message": "Nejsou k dispozici žádné možnosti"
+  },
+  "filterSearch": {
+    "message": "Hledat..."
+  },
+  "filterNoResults": {
+    "message": "Žádné výsledky"
+  },
+  "toolsTitle": {
+    "message": "Nástroje"
+  },
+  "toolsBack": {
+    "message": "Zpět na nástroje"
+  },
+  "toolGenerator": {
+    "message": "Generátor hesel"
+  },
+  "toolGeneratorBody": {
+    "message": "Vytvořte silné heslo a vyplňte ho."
+  },
+  "toolHealth": {
+    "message": "Stav hesel"
+  },
+  "toolHealthBody": {
+    "message": "Slabá, opakovaně použitá a stará hesla ve všech vašich trezorech."
+  },
+  "toolBreach": {
+    "message": "Kontrola úniků dat"
+  },
+  "toolBreachBody": {
+    "message": "Zjistěte, zda se vaše přihlašovací údaje objevily v úniku dat."
+  },
+  "comingSoon": {
+    "message": "Již brzy"
+  },
+  "healthChecked": {
+    "message": "Kontrolováno"
+  },
+  "healthHealthy": {
+    "message": "V pořádku"
+  },
+  "healthWeak": {
+    "message": "Slabý"
+  },
+  "healthReused": {
+    "message": "Opakovaně použito"
+  },
+  "healthOld": {
+    "message": "Staré"
+  },
+  "healthReusedOn_one": {
+    "message": "Opakovaně použito u $1 záznamu"
+  },
+  "healthReusedOn_few": {
+    "message": "Opakovaně použito u $1 záznamů"
+  },
+  "healthReusedOn_other": {
+    "message": "Opakovaně použito u $1 záznamů"
+  },
+  "healthAttention": {
+    "message": "Vyžaduje pozornost"
+  },
+  "healthAllHealthy": {
+    "message": "Všechna hesla vypadají v pořádku."
+  },
+  "healthEmpty": {
+    "message": "Přidejte přihlášení s heslem a zde se zkontrolují."
+  },
+  "healthFixInWebApp": {
+    "message": "Opravit ve WeldSuite"
+  },
+  "notificationsTitle": {
+    "message": "Oznámení"
+  },
+  "notificationsUnread": {
+    "message": "Oznámení, nepřečtená: $1"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Označit vše jako přečtené"
+  },
+  "notificationsEmpty": {
+    "message": "Vše máte přečtené."
+  },
+  "notificationsNew": {
+    "message": "Nový"
+  },
+  "justNow": {
+    "message": "Právě teď"
+  },
+  "backToLogins": {
+    "message": "Zpět na přihlašovací údaje"
+  },
+  "detailsTab": {
+    "message": "Podrobnosti"
+  },
+  "historyTab": {
+    "message": "Historie"
+  },
+  "openLogin": {
+    "message": "Otevřít $1"
+  },
+  "detailsUpdated": {
+    "message": "Naposledy aktualizováno"
+  },
+  "detailsPasswordChanged": {
+    "message": "Heslo změněno"
+  },
+  "showCode": {
+    "message": "Zobrazit kód"
+  },
+  "historyEmpty": {
+    "message": "Žádné starší verze."
+  },
+  "historyCurrent": {
+    "message": "aktuální"
+  },
+  "historyCreated": {
+    "message": "Vytvořeno"
+  },
+  "historyUpdated": {
+    "message": "Aktualizováno"
+  },
+  "historyRestored": {
+    "message": "Obnoveno"
+  },
+  "historyDeleted": {
+    "message": "Smazáno"
+  },
+  "historyVersion": {
+    "message": "Verze $1"
+  },
+  "workspaceCurrent": {
+    "message": "Pracovní prostor: $1"
+  },
+  "searchClear": {
+    "message": "Vymazat hledání"
+  },
+  "customFieldsHint": {
+    "message": "Zobrazte heslo, abyste viděli vlastní pole těchto přihlašovacích údajů."
+  },
+  "copyField": {
+    "message": "Kopírovat $1"
+  },
+  "fieldCopied": {
+    "message": "$1 zkopírováno."
+  },
+  "showField": {
+    "message": "Zobrazit $1"
+  },
+  "hideField": {
+    "message": "Skrýt $1"
+  },
+  "passkeyFrameTitle": {
+    "message": "WeldPass passkey"
+  },
+  "passkeyPickTitle": {
+    "message": "Sign in to $1 with a passkey"
+  },
+  "passkeyPickLabel": {
+    "message": "Passkeys for this site"
+  },
+  "passkeyNone": {
+    "message": "WeldPass has no passkey for this site any more."
+  },
+  "passkeyOtherDevice": {
+    "message": "Use another device or security key"
+  },
+  "passkeySaveTitle": {
+    "message": "Save a passkey for $1?"
+  },
+  "passkeySaveWhere": {
+    "message": "Save it to"
+  },
+  "passkeySaveAddTo": {
+    "message": "Add to $1"
+  },
+  "passkeySaveNewLogin": {
+    "message": "A new login"
+  },
+  "passkeySave": {
+    "message": "Save passkey"
+  },
+  "passkeyOwnServer": {
+    "message": "This passkey is for your WeldSuite sign-in. Keep another way to sign in too: WeldPass can only use it while you're signed in."
+  },
+  "passkeyExists": {
+    "message": "WeldPass already has a passkey for this account."
+  },
+  "passkeyExistsOk": {
+    "message": "Rozumím"
+  },
+  "passkeyReverify": {
+    "message": "This site asks WeldPass to confirm it's you. Sign in to WeldSuite again to use the passkey."
+  },
+  "passkeyReverifyButton": {
+    "message": "Potvrďte, že jste to vy"
+  },
+  "passkeyReverifyFailed": {
+    "message": "Not confirmed. Try again."
+  },
+  "passkeyExpired": {
+    "message": "This request has ended. Try again on the site."
+  },
+  "passkeyNotAllowed": {
+    "message": "You can't save to that vault any more."
+  },
+  "menuPasskeyFor": {
+    "message": "Passkey for $1"
+  },
+  "settingsPasskeys": {
+    "message": "Passkeys"
+  },
+  "settingsPasskeysOffer": {
+    "message": "Offer WeldPass for passkeys"
+  },
+  "settingsPasskeysHelp": {
+    "message": "When a site asks for a passkey, WeldPass offers to sign in with one from your vaults or to save a new one. Off: only the browser's own passkeys."
+  }
+}

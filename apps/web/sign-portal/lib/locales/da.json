@@ -1,0 +1,180 @@
+{
+  "metaTitle": "Underskriv et dokument",
+  "metaDescription": "Gennemse og underskriv det dokument, der er sendt til dig.",
+  "home": {
+    "title": "Underskriv et dokument",
+    "body": "Åbn linket i den e-mail, du har modtaget, for at gennemse og underskrive dokumentet."
+  },
+  "poweredBy": "Elektroniske signaturer fra WeldSign",
+  "language": "Sprog",
+  "loading": "Indlæser",
+  "opening": {
+    "title": "Åbner dit dokument"
+  },
+  "notFound": {
+    "title": "Dette link virker ikke",
+    "body": "Linket er ikke gyldigt eller er ikke længere aktivt. Bed den person, der sendte det til dig, om et nyt."
+  },
+  "error": {
+    "title": "Noget gik galt",
+    "body": "Vi kunne ikke indlæse dit dokument. Tjek din forbindelse, og prøv igen.",
+    "retry": "Prøv igen",
+    "generic": "Noget gik galt. Prøv igen.",
+    "network": "Vi kunne ikke få forbindelse til serveren. Tjek din forbindelse, og prøv igen."
+  },
+  "code": {
+    "emailTitle": "Indtast din kode",
+    "emailBody": "Vi har sendt en kode til {hint}. Indtast den for at åbne dokumentet.",
+    "emailBodyNoHint": "Vi har sendt en kode til din e-mailadresse. Indtast den for at åbne dokumentet.",
+    "accessTitle": "Indtast adgangskoden",
+    "accessBody": "Afsenderen har delt en adgangskode med dig. Indtast den for at åbne dokumentet.",
+    "label": "Kode",
+    "submit": "Fortsæt",
+    "verifying": "Driftskonto",
+    "resend": "Send en ny kode",
+    "resent": "Vi har sendt dig en ny kode.",
+    "wrongCode": "Koden er ikke korrekt.",
+    "wrongCodeAttemptsLeft": {
+      "one": "Koden er ikke korrekt. Du har {count} forsøg tilbage.",
+      "other": "Koden er ikke korrekt. Du har {count} forsøg tilbage."
+    },
+    "locked": "For mange forkerte forsøg. Bed afsenderen om at sende dig et nyt link.",
+    "tooManyResends": "Du bad om en kode for et øjeblik siden. Vent et minut, og prøv igen."
+  },
+  "closed": {
+    "expired": {
+      "title": "Denne anmodning er udløbet",
+      "body": "Fristen for at underskrive dette dokument er overskredet. Bed afsenderen om at sende det igen."
+    },
+    "voided": {
+      "title": "Denne anmodning blev annulleret",
+      "body": "Afsenderen har annulleret denne anmodning, så dokumentet kan ikke længere underskrives."
+    },
+    "declined": {
+      "title": "Denne anmodning blev afvist",
+      "body": "En underskriver afviste at underskrive, så dokumentet kan ikke længere underskrives."
+    },
+    "youDeclined": {
+      "title": "Du afviste at underskrive",
+      "body": "Vi har givet afsenderen besked. Du kan lukke denne side."
+    }
+  },
+  "consent": {
+    "title": "Før du underskriver",
+    "intro": "{sender} har bedt dig om at gennemse og underskrive »{title}«.",
+    "introNoSender": "Du er blevet bedt om at gennemse og underskrive »{title}«.",
+    "disclosureTitle": "Elektroniske dokumenter og signaturer",
+    "disclosure": [
+      "Når du vælger »Jeg accepterer«, indvilliger du i at gennemse og underskrive dette dokument elektronisk.",
+      "Din elektroniske signatur er lige så bindende som en håndskrevet underskrift.",
+      "Du kan downloade en kopi af det underskrevne dokument, når alle har underskrevet.",
+      "Du kan til enhver tid bede afsenderen om en papirkopi.",
+      "Du behøver ikke at acceptere. Du kan i stedet afvise at underskrive."
+    ],
+    "agree": "Jeg accepterer",
+    "agreeing": "Gemmer",
+    "decline": "Afvis at underskrive",
+    "review": "Gennemse dokumentet"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Avanceret elektronisk signatur",
+      "qes": "Kvalificeret elektronisk signatur"
+    },
+    "levelBody": {
+      "aes": "Dette dokument kræver en avanceret elektronisk signatur. Den er knyttet entydigt til dig og viser, hvis dokumentet ændres bagefter.",
+      "qes": "Dette dokument kræver en kvalificeret elektronisk signatur. I EU har den samme retsvirkning som en håndskrevet underskrift."
+    },
+    "confirmWith": "Du skal bekræfte din identitet hos {provider}. Hav dit pas eller ID-kort klar: du skal muligvis scanne det med din telefon.",
+    "confirmWithoutProvider": "Du skal bekræfte din identitet hos en tillidstjenesteudbyder. Hav dit pas eller ID-kort klar: du skal muligvis scanne det med din telefon.",
+    "finish": "Fortsæt til {provider}",
+    "finishNoProvider": "Fortsæt til identitetskontrol",
+    "finishing": "Åbner",
+    "unavailable": "Signering med certifikat er ikke tilgængelig lige nu. Prøv igen senere, eller kontakt afsenderen.",
+    "returnedFailed": "Signering med {provider} mislykkedes. Du kan prøve igen eller afvise at underskrive.",
+    "returnedFailedNoProvider": "Signeringen mislykkedes. Du kan prøve igen eller afvise at underskrive.",
+    "returnedCancelled": "Du stoppede, før du underskrev. Du kan prøve igen eller afvise at underskrive.",
+    "signedWith": {
+      "aes": "Underskrevet med en avanceret elektronisk signatur",
+      "qes": "Underskrevet med en kvalificeret elektronisk signatur"
+    },
+    "evidence": "Download bevisrapport"
+  },
+  "sign": {
+    "from": "Fra {sender}",
+    "page": "Side {page} af {total}",
+    "pdfLoading": "Indlæser dokument",
+    "pdfFailed": "Vi kunne ikke vise dette dokument.",
+    "pdfRetry": "Prøv igen",
+    "fieldsLeft": {
+      "one": "{count} obligatorisk felt tilbage",
+      "other": "{count} obligatoriske felter tilbage"
+    },
+    "allDone": "Alle obligatoriske felter er udfyldt",
+    "next": "Næste felt",
+    "start": "Start",
+    "finish": "Afslut",
+    "finishing": "Afslutter",
+    "menu": "Flere valgmuligheder",
+    "decline": "Afvis at underskrive",
+    "finishFailed": "Vi kunne ikke afslutte underskrivningen. Tjek dine felter, og prøv igen.",
+    "finishPending": "Din signatur er gemt, men vi kunne ikke fuldføre anmodningen endnu. Vælg Afslut igen om et øjeblik.",
+    "sessionExpired": "Din session er udløbet. Åbn linket igen, hvis det bliver ved med at ske.",
+    "signHere": "Underskriv her",
+    "initialHere": "Første",
+    "signatureField": "Signaturfelt",
+    "initialsField": "Initialfelt",
+    "changeSignature": "Skift signatur",
+    "changeInitials": "Skift initialer",
+    "textField": "Tekstfelt",
+    "checkboxField": "Afkrydsningsfelt",
+    "autoField": "Udfyldes automatisk",
+    "required": "påkrævet"
+  },
+  "adopt": {
+    "signatureTitle": "Opret din signatur",
+    "initialsTitle": "Opret dine initialer",
+    "description": "Den bruges til alle felter af denne type i dokumentet.",
+    "tabDraw": "Tegn",
+    "tabType": "Type",
+    "tabUpload": "Upload",
+    "drawLabel": "Tegn her med fingeren eller musen",
+    "drawArea": "Tegneområde",
+    "clear": "Ryd",
+    "typeLabel": "Dit navn",
+    "typeLabelInitials": "Dine initialer",
+    "typePreview": "Forhåndsvisning",
+    "uploadChoose": "Vælg et billede",
+    "uploadReplace": "Vælg et andet billede",
+    "uploadHint": "Brug et foto eller en scanning af din underskrift på hvidt papir. PNG eller JPG.",
+    "uploadInvalid": "Filen er ikke et billede, vi kan læse.",
+    "uploadTooBig": "Billedet er for stort. Vælg et under 8 MB.",
+    "empty": "Tilføj din signatur først.",
+    "emptyInitials": "Tilføj dine initialer først.",
+    "tooLarge": "Signaturen er for detaljeret. Ryd den, og prøv en enklere.",
+    "confirm": "Opret og brug",
+    "cancel": "Annuller",
+    "close": "Luk"
+  },
+  "decline": {
+    "title": "Afvis at underskrive",
+    "body": "Afsenderen får besked om, at du har afvist, og hvorfor. Dette kan ikke fortrydes.",
+    "reasonLabel": "Begrundelse",
+    "reasonPlaceholder": "Fortæl afsenderen, hvorfor du ikke underskriver",
+    "reasonRequired": "Angiv en årsag.",
+    "submit": "Afvis",
+    "submitting": "Afviser",
+    "cancel": "Gå tilbage",
+    "failed": "Vi kunne ikke sende dit svar. Prøv igen."
+  },
+  "result": {
+    "signedTitle": "Du har underskrevet",
+    "signedBody": "Tak. Vi sender dig det underskrevne dokument via e-mail, når alle har underskrevet.",
+    "notYetTitle": "Det er ikke din tur endnu",
+    "notYetBody": "Andre skal underskrive først. Vi sender dig en e-mail, når det er din tur.",
+    "completedTitle": "Alle har underskrevet",
+    "completedBody": "Dokumentet er færdigt. Download din underskrevne kopi nedenfor.",
+    "download": "Download underskrevet PDF",
+    "sentBy": "Sendt af {sender}"
+  }
+}

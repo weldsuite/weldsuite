@@ -1,0 +1,124 @@
+{
+  "rating": {
+    "prompt": "Miten onnistuimme?",
+    "hint": "Arvioi tämä keskustelu",
+    "star": "{rating} viidestä",
+    "labels": [
+      "Todella huono",
+      "Huono",
+      "OK",
+      "Hyvä",
+      "Loistava"
+    ],
+    "commentPlaceholder": "Kerro lisää (valinnainen)",
+    "submit": "Lähetä",
+    "thanks": "Kiitos palautteestasi!",
+    "failed": "Arviota ei voitu lähettää. Yritä uudelleen.",
+    "rated": "Arvioit tämän keskustelun {rating}/5"
+  },
+  "away": {
+    "title": "Emme ole juuri nyt paikalla",
+    "message": "Jätä viesti, niin vastaamme sinulle sähköpostitse.",
+    "backAt": "Takaisin klo {time}",
+    "backOn": "Takaisin {day} klo {time}",
+    "emailTitle": "Jätä sähköpostiosoitteesi, jotta voimme vastata",
+    "emailHint": "Emme ole juuri nyt paikalla, joten vastaamme sähköpostitse."
+  },
+  "replyTime": {
+    "few_minutes": "Vastaa yleensä muutamassa minuutissa",
+    "hour": "Vastaa yleensä tunnin sisällä",
+    "few_hours": "Vastaa yleensä muutamassa tunnissa",
+    "day": "Vastaa yleensä vuorokauden sisällä"
+  },
+  "signIn": {
+    "title": "Kirjaudu sisään keskustellaksesi kanssamme",
+    "message": "Kirjaudu sisään sivustolla {site} keskustellaksesi kanssamme.",
+    "messageNoSite": "Kirjaudu sisään tällä sivustolla keskustellaksesi kanssamme.",
+    "hint": "Kun olet kirjautunut sisään, keskustelusi näkyvät täällä."
+  },
+  "selfService": {
+    "suggestionsTitle": "Nämä artikkelit voivat auttaa",
+    "openArticle": "Avaa artikkeli",
+    "showExcerpt": "Näytä yhteenveto",
+    "hideExcerpt": "Piilota yhteenveto",
+    "dismiss": "Hylkää"
+  },
+  "thread": {
+    "you": "Sinä",
+    "justNow": "Juuri nyt"
+  },
+  "common": {
+    "close": "Sulje",
+    "back": "Takaisin",
+    "support": "Tuki",
+    "conversation": "Keskustelu"
+  },
+  "launcher": {
+    "open": "Avaa ohjeikkuna",
+    "close": "Sulje ohjeikkuna",
+    "logoAlt": "Ohje"
+  },
+  "nav": {
+    "home": "Etusivu",
+    "messages": "Viestit"
+  },
+  "home": {
+    "greeting": "Hei {name} 👋",
+    "greetingNoName": "Hei 👋",
+    "recentMessage": "Viimeisin viesti",
+    "sendMessage": "Lähetä meille viesti"
+  },
+  "messages": {
+    "title": "Viestit",
+    "empty": "Ei viestejä",
+    "emptyHint": "Tiimin viestit näkyvät täällä",
+    "closed": "Suljetut"
+  },
+  "conversation": {
+    "notSent": "Ei lähetetty · Yritä uudelleen napauttamalla",
+    "sending": "Lähetetään…",
+    "closedEvent": "Keskustelu suljettu",
+    "reopenedEvent": "Keskustelu avattu uudelleen",
+    "assignedEvent": "Tiimin jäsen liittyi keskusteluun",
+    "replySoon": "Tiimi vastaa niin pian kuin mahdollista",
+    "typing": "{name} kirjoittaa…",
+    "typingLabel": "Kirjoittaa",
+    "closedNotice": "Tämä keskustelu on suljettu. Avaa se uudelleen lähettämällä viesti.",
+    "askPlaceholder": "Kysy kysymys…",
+    "replyPlaceholder": "Kirjoita vastaus…",
+    "messageLabel": "Viesti",
+    "attach": "Liitä tiedosto",
+    "send": "Lähetä",
+    "removeFile": "Poista {name}"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "Voit liittää enintään {count} tiedoston",
+      "other": "Voit liittää enintään {count} tiedostoa"
+    },
+    "unsupportedType": "Tätä tiedostotyyppiä ei tueta",
+    "tooLarge": "Tiedosto on liian suuri (enintään {size} Mt)",
+    "uploadFailed": "Lataus epäonnistui"
+  },
+  "email": {
+    "notifiedAt": "Saat ilmoituksen osoitteeseen {email}",
+    "title": "Saa ilmoitus sähköpostitse",
+    "hint": "Lähetämme sinulle sähköpostia, kun vastaamme, siltä varalta että olet jo poistunut.",
+    "placeholder": "sinä@example.com",
+    "save": "Tallenna",
+    "invalid": "Anna kelvollinen sähköpostiosoite."
+  },
+  "time": {
+    "now": "nyt",
+    "minutes": "{count} min",
+    "hours": "{count} t",
+    "days": "{count} pv"
+  },
+  "poweredBy": "Palvelun tarjoaa",
+  "errors": {
+    "title": "Jokin meni pieleen",
+    "body": "Widgetissä tapahtui virhe.",
+    "retry": "Yritä uudelleen",
+    "loadFailed": "Chattia ei voitu ladata. Yritä myöhemmin uudelleen."
+  }
+}

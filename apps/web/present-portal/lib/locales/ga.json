@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Cur i láthair"
+  },
+  "join": {
+    "title": "Glac páirt i gcur i láthair",
+    "body": "Clóscríobh an cód a fheiceann tú ar scáileán an chur i láthair.",
+    "codeLabel": "Cód",
+    "submit": "Glac páirt",
+    "submitting": "Ag dul isteach…",
+    "invalidCode": "Ní cód bailí é sin. Seiceáil an cód ar an scáileán.",
+    "notFound": "Níl aon chur i láthair ar siúl don chód seo. Seiceáil an cód, nó fiafraigh den chur i láthair.",
+    "failed": "Níorbh fhéidir páirt a ghlacadh sa chur i láthair. Bain triail eile as.",
+    "tooManyAttempts": "An iomarca iarrachtaí. Fan nóiméad agus bain triail eile as."
+  },
+  "notFound": {
+    "title": "Níor aimsíodh an leathanach",
+    "body": "Ní théann an nasc seo chuig cur i láthair. Seiceáil an seoladh, nó fiafraigh den duine a sheol é."
+  },
+  "error": {
+    "title": "Chuaigh rud éigin ar strae",
+    "body": "Níorbh fhéidir an leathanach a luchtú. Bain triail eile as i gceann nóiméid.",
+    "retry": "Bain triail eile as"
+  },
+  "live": {
+    "loading": "An cur i láthair á luchtú…",
+    "loadFailed": "Níorbh fhéidir an cur i láthair a luchtú.",
+    "retry": "Bain triail eile as",
+    "connecting": "Ag ceangal…",
+    "reconnecting": "Cailleadh an nasc. Ag iarraidh athcheangal…",
+    "ended": {
+      "title": "Tá an cur i láthair seo thart",
+      "body": "Go raibh maith agat as féachaint.",
+      "joinAnother": "Glac páirt i gcur i láthair eile"
+    },
+    "waiting": "Ag fanacht leis an láithreoir tosú.",
+    "slideLabel": "Sleamhnán {number} de {total}",
+    "slideChanged": "Sleamhnán {number} de {total}: {title}",
+    "untitledSlide": "Sleamhnán gan teideal",
+    "textHeading": "Téacs an tsleamhnáin seo",
+    "followingHint": "Tá tú ag leanúint an láithreora."
+  },
+  "poll": {
+    "heading": "Pobal",
+    "waiting": "Níor oscail an láithreoir an pobal seo go fóill.",
+    "closed": "Tá an pobal seo dúnta.",
+    "opened": "Tá pobal oscailte: {question}",
+    "closedAnnouncement": "Tá an pobal dúnta.",
+    "resultsAnnouncement": "Taispeántar na torthaí.",
+    "singleHint": "Roghnaigh rogha amháin.",
+    "multipleHint": "Roghnaigh suas le {max} rogha.",
+    "multipleHintAny": "Roghnaigh rogha amháin nó níos mó.",
+    "maxReached": "Is féidir leat {max} rogha a roghnú ar a mhéad.",
+    "ratingHint": "Roghnaigh scór.",
+    "ratingScale": "Scór ó {min} go {max}",
+    "rankingHint": "Cuir na roghanna in ord, an ceann is fearr ar dtús. Tarraing rogha, úsáid a cnaipí, nó brúigh Alt leis na heochracha saighde.",
+    "nameLabel": "D'ainm (roghnach)",
+    "nameHint": "Gan ainm tá do fhreagra gan ainm.",
+    "submit": "Seol an freagra",
+    "update": "Athraigh an freagra",
+    "sending": "Ag seoladh…",
+    "sent": "Seoladh do fhreagra. Is féidir leat é a athrú cé go bhfuil an pobal oscailte.",
+    "updated": "Athraíodh do fhreagra.",
+    "chooseFirst": "Roghnaigh freagra ar dtús.",
+    "error": "Níorbh fhéidir do fhreagra a sheoladh. Bain triail eile as.",
+    "notOpen": "Níl an pobal seo oscailte a thuilleadh.",
+    "rateLimited": "An iomarca freagraí. Fan nóiméad agus bain triail eile as.",
+    "moveUp": "Bog {option} suas",
+    "moveDown": "Bog {option} síos",
+    "dragHandle": "Tarraing {option} chun athordú",
+    "moved": "Is é {option} uimhir {position} de {total} anois",
+    "results": "Torthaí",
+    "responses": "{count} freagra",
+    "oneResponse": "1 fhreagra",
+    "average": "Meánscór: {value}",
+    "points": "{count} pointe",
+    "votes": "{count} vóta",
+    "noResultsYet": "Gan freagraí go fóill."
+  },
+  "published": {
+    "passwordTitle": "Tá an cur i láthair seo cosanta",
+    "passwordBody": "Clóscríobh an pasfhocal a tugadh duit chun {title} a oscailt.",
+    "passwordLabel": "Pasfhocal",
+    "unlock": "Oscail an cur i láthair",
+    "unlocking": "Ag oscailt…",
+    "wrongPassword": "Níl an pasfhocal sin ceart.",
+    "unlockFailed": "Níorbh fhéidir an pasfhocal a sheiceáil. Bain triail eile as.",
+    "notFound": {
+      "title": "Níor aimsíodh an cur i láthair",
+      "body": "Ní théann an nasc seo chuig cur i láthair a thuilleadh. B'fhéidir go bhfuil sé imithe in éag nó tarraingthe siar."
+    },
+    "loading": "An cur i láthair á luchtú…",
+    "loadFailed": "Níorbh fhéidir an cur i láthair a luchtú.",
+    "retry": "Bain triail eile as",
+    "sessionExpired": "Tá an seiceáil pasfhocail imithe in éag. Clóscríobh an pasfhocal arís.",
+    "controls": "Rialuithe cur i láthair",
+    "previous": "An sleamhnán roimhe seo",
+    "next": "An chéad sleamhnán eile",
+    "play": "Seinn go huathoibríoch",
+    "pause": "Cuir ar sos",
+    "slideOf": "Sleamhnán {number} de {total}",
+    "slidePicker": "Téigh go dtí sleamhnán",
+    "slideChanged": "Sleamhnán {number} de {total}: {title}",
+    "untitledSlide": "Sleamhnán gan teideal",
+    "keyboardHint": "Úsáid na heochracha saighde chun bogadh idir sleamhnáin.",
+    "emptyDeck": "Níl aon sleamhnán sa chur i láthair seo."
+  }
+}

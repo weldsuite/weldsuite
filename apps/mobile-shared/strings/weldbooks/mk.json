@@ -276,8 +276,8 @@
       "single_member_llc": "LLC со еден член",
       "multi_member_llc": "LLC со два или повеќе члена",
       "partnership": "Ортачко друштво",
-      "s_corp": "S corporation",
-      "c_corp": "C corporation",
+      "s_corp": "S-корпорација",
+      "c_corp": "C-корпорација",
       "nonprofit": "Непрофитна организација"
     },
     "taxClassification": "Даночна класификација",
@@ -289,8 +289,8 @@
       "sole_proprietor": "Самостоен вршител на дејност",
       "disregarded": "Занемарен субјект",
       "partnership": "Ортачко друштво",
-      "s_corp": "S corporation",
-      "c_corp": "C corporation",
+      "s_corp": "S-корпорација",
+      "c_corp": "C-корпорација",
       "exempt": "Организација ослободена од данок"
     },
     "classificationOption": "{label} ({form})",

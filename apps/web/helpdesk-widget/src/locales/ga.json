@@ -1,0 +1,127 @@
+{
+  "rating": {
+    "prompt": "Conas a d'éirigh linn?",
+    "hint": "Rátáil an comhrá seo",
+    "star": "{rating} as 5",
+    "labels": [
+      "Uafásach",
+      "Go dona",
+      "OK",
+      "Maith",
+      "Iontach"
+    ],
+    "commentPlaceholder": "Inis tuilleadh dúinn (roghnach)",
+    "submit": "Seol",
+    "thanks": "Go raibh maith agat as d'aiseolas!",
+    "failed": "Níorbh fhéidir do rátáil a sheoladh. Bain triail eile as.",
+    "rated": "Thug tú {rating}/5 don chomhrá seo"
+  },
+  "away": {
+    "title": "Nílimid ar fáil faoi láthair",
+    "message": "Fág teachtaireacht agus cuirfimid freagra chugat trí ríomhphost.",
+    "backAt": "Ar ais ag {time}",
+    "backOn": "Ar ais {day} ag {time}",
+    "emailTitle": "Fág do sheoladh ríomhphoist ionas gur féidir linn freagra a thabhairt",
+    "emailHint": "Nílimid ar fáil faoi láthair, mar sin freagróimid trí ríomhphost."
+  },
+  "replyTime": {
+    "few_minutes": "Freagraíonn de ghnáth i gceann cúpla nóiméad",
+    "hour": "Freagraíonn de ghnáth laistigh d'uair an chloig",
+    "few_hours": "Freagraíonn de ghnáth i gceann cúpla uair an chloig",
+    "day": "Freagraíonn de ghnáth laistigh de lá"
+  },
+  "signIn": {
+    "title": "Sínigh isteach chun comhrá a dhéanamh linn",
+    "message": "Sínigh isteach ar {site} chun comhrá a dhéanamh linn.",
+    "messageNoSite": "Sínigh isteach ar an suíomh gréasáin seo chun comhrá a dhéanamh linn.",
+    "hint": "Nuair a bheidh tú sínithe isteach, taispeánfar do chomhráite anseo."
+  },
+  "selfService": {
+    "suggestionsTitle": "B'fhéidir go gcabhródh na hailt seo leat",
+    "openArticle": "Oscail an t-alt",
+    "showExcerpt": "Taispeáin an achoimre",
+    "hideExcerpt": "Folaigh an achoimre",
+    "dismiss": "Ruaig"
+  },
+  "thread": {
+    "you": "Tú",
+    "justNow": "Díreach anois"
+  },
+  "common": {
+    "close": "Dún",
+    "back": "Ar ais",
+    "support": "Tacaíocht",
+    "conversation": "Comhrá"
+  },
+  "launcher": {
+    "open": "Oscail an ghiuirléid chabhrach",
+    "close": "Dún an ghiuirléid chabhrach",
+    "logoAlt": "Cabhair"
+  },
+  "nav": {
+    "home": "Baile",
+    "messages": "Teachtaireachtaí"
+  },
+  "home": {
+    "greeting": "Dia duit, {name} 👋",
+    "greetingNoName": "Dia duit 👋",
+    "recentMessage": "Teachtaireacht le déanaí",
+    "sendMessage": "Seol teachtaireacht chugainn"
+  },
+  "messages": {
+    "title": "Teachtaireachtaí",
+    "empty": "Gan teachtaireachtaí",
+    "emptyHint": "Taispeánfar teachtaireachtaí ón bhfoireann anseo",
+    "closed": "Dúnta"
+  },
+  "conversation": {
+    "notSent": "Níor seoladh · Tapáil chun triail eile a bhaint as",
+    "sending": "Ag seoladh…",
+    "closedEvent": "Dúnadh an comhrá",
+    "reopenedEvent": "Athosclaíodh an comhrá",
+    "assignedEvent": "Tháinig comhghleacaí isteach sa chomhrá",
+    "replySoon": "Freagróidh an fhoireann chomh luath agus is féidir leo",
+    "typing": "Tá {name} ag clóscríobh…",
+    "typingLabel": "Ag clóscríobh",
+    "closedNotice": "Dúnadh an comhrá seo. Seol teachtaireacht chun é a athoscailt.",
+    "askPlaceholder": "Cuir ceist…",
+    "replyPlaceholder": "Scríobh freagra…",
+    "messageLabel": "Teachtaireacht",
+    "attach": "Ceangail comhad",
+    "send": "Seol",
+    "removeFile": "Bain {name}"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "Is féidir leat suas le {count} comhad a cheangal",
+      "two": "Is féidir leat suas le {count} chomhad a cheangal",
+      "few": "Is féidir leat suas le {count} chomhad a cheangal",
+      "many": "Is féidir leat suas le {count} gcomhad a cheangal",
+      "other": "Is féidir leat suas le {count} comhad a cheangal"
+    },
+    "unsupportedType": "Ní thacaítear leis an gcineál comhaid seo",
+    "tooLarge": "Tá an comhad rómhór ({size} MB ar a mhéad)",
+    "uploadFailed": "Theip ar an uaslódáil"
+  },
+  "email": {
+    "notifiedAt": "Cuirfear in iúl duit ag {email}",
+    "title": "Faigh fógraí trí ríomhphost",
+    "hint": "Seolfaimid ríomhphost chugat nuair a fhreagróimid, ar eagla go mbeidh tú imithe.",
+    "placeholder": "you@example.com",
+    "save": "Sábháil",
+    "invalid": "Cuir isteach seoladh ríomhphoist bailí."
+  },
+  "time": {
+    "now": "anois",
+    "minutes": "{count}n",
+    "hours": "{count}u",
+    "days": "{count}l"
+  },
+  "poweredBy": "Faoi chumhacht",
+  "errors": {
+    "title": "Chuaigh rud éigin ar strae",
+    "body": "Tharla earráid sa ghiuirléid.",
+    "retry": "Bain triail eile as",
+    "loadFailed": "Níorbh fhéidir an comhrá a lódáil. Bain triail eile as ar ball."
+  }
+}

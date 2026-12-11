@@ -1,0 +1,895 @@
+{
+  "aiProvider": {
+    "body": "{who} a activat {provider} ca furnizor AI pentru {workspace}. Funcțiile setate să îl folosească trimit conținutul lor către {provider}, care îl procesează în afara UE.",
+    "enabledBy": "Activat de",
+    "greeting": "Bună ziua, {name},",
+    "greetingNoName": "Bună ziua,",
+    "heading": "{provider} a fost activat pentru AI",
+    "keyOwn": "Cheia proprie a spațiului de lucru",
+    "keySource": "Plătit cu",
+    "keyWeldsuite": "Contul WeldSuite, taxat ca credite AI",
+    "kicker": "Setări AI",
+    "note": "Primiți acest e-mail deoarece sunteți proprietarul spațiului de lucru. Puteți dezactiva din nou furnizorul în setările AI.",
+    "open": "Deschideți setările AI",
+    "outsideEu": "În afara UE",
+    "preview": "{provider} procesează date în afara UE.",
+    "provider": "Furnizor",
+    "region": "Regiune",
+    "subject": "{provider} a fost activat pentru AI în „{workspace}”"
+  },
+  "appAccess": {
+    "company": "Companie",
+    "consent": "Reguli de consimțământ",
+    "consentValue": "{countries}: consimțământul prealabil se aplică și adreselor de afaceri",
+    "contact": "Contact",
+    "countries": "Țări",
+    "email": "E-mail",
+    "kicker": "Solicitare nouă de acces pentru {app}",
+    "listSource": "Sursa listei",
+    "listSourceDetails": "Detalii despre listă",
+    "listSources": {
+      "bought_list": "Listă cumpărată",
+      "other": "Altele",
+      "own_customers": "Proprii clienți",
+      "own_research": "Cercetare proprie"
+    },
+    "preview": "{company} a solicitat acces la {app}.",
+    "review": "Analizați solicitarea",
+    "subject": "Solicitare de acces: {app} pentru {workspace}",
+    "terms": "Versiunea termenilor",
+    "useCase": "Caz de utilizare",
+    "volume": "Trimiteri pe zi",
+    "website": "Site web",
+    "workspace": "Spațiu de lucru",
+    "workspaceId": "ID spațiu de lucru"
+  },
+  "auth": {
+    "passwordReset": {
+      "body": "Am primit o solicitare de resetare a parolei pentru {email}.",
+      "expires": "Linkul și codul expiră în {minutes} minute.",
+      "footer": "Dacă nu ați solicitat aceasta, puteți ignora acest e-mail. Parola dumneavoastră rămâne neschimbată.",
+      "heading": "Alegeți o parolă nouă",
+      "kicker": "Resetarea parolei",
+      "preview": "Alegeți o parolă nouă pentru {email}.",
+      "reset": "Resetați parola",
+      "subject": "Resetați parola WeldSuite",
+      "useCode": "Sau introduceți acest cod în ecranul de resetare:"
+    },
+    "signInCode": {
+      "body": "Introduceți acest cod pentru a finaliza conectarea:",
+      "expires": "Codul expiră în {minutes} minute.",
+      "footer": "Dacă nu ați încercat să vă conectați, este posibil ca cineva să vă cunoască parola. Schimbați-o cât mai curând.",
+      "heading": "Conectați-vă la WeldSuite",
+      "kicker": "Codul dumneavoastră de conectare",
+      "preview": "Codul dumneavoastră de conectare este {code}.",
+      "subject": "Codul dumneavoastră de conectare WeldSuite: {code}"
+    },
+    "verifyEmail": {
+      "body": "Confirmați această adresă pentru a finaliza configurarea contului.",
+      "confirm": "Confirmați adresa de e-mail",
+      "expires": "Linkul și codul expiră în {minutes} minute.",
+      "footer": "Dacă nu ați creat un cont WeldSuite, puteți ignora acest e-mail.",
+      "heading": "Bun venit la WeldSuite",
+      "kicker": "Confirmați adresa de e-mail",
+      "preview": "Codul dumneavoastră de confirmare este {code}.",
+      "subject": "Confirmați adresa de e-mail pentru WeldSuite",
+      "useCode": "Sau introduceți acest cod în ecranul de conectare:"
+    }
+  },
+  "billingDunning": {
+    "amount": "Sumă datorată",
+    "ended": {
+      "body": "O plată de {amount} pentru planul {plan} al {workspace} a rămas neachitată, așa că spațiul de lucru a trecut la planul Free. Datele dumneavoastră sunt păstrate. Alegeți din nou un plan pentru a recupera locurile și funcțiile.",
+      "button": "Alegeți un plan",
+      "heading": "Planul dumneavoastră s-a încheiat",
+      "note": "Primiți acest e-mail deoarece gestionați facturarea pentru spațiul de lucru.",
+      "preview": "Planul {plan} s-a încheiat deoarece o plată a rămas neachitată.",
+      "subject": "„{workspace}” este acum pe planul Free"
+    },
+    "endsOn": "Planul se încheie pe",
+    "failed": {
+      "body": "Nu am putut încasa {amount} pentru planul {plan} al {workspace}. Planul dumneavoastră funcționează în continuare până la {date}. Plătiți înainte de această dată pentru a-l păstra.",
+      "button": "Plătiți acum",
+      "heading": "Plata dumneavoastră nu a trecut",
+      "note": "Plata salvează și metoda de plată pentru următoarele reînnoiri. Primiți acest e-mail deoarece gestionați facturarea pentru spațiul de lucru.",
+      "preview": "Plătiți {amount} înainte de {date} pentru a păstra {plan}.",
+      "subject": "Plata a eșuat pentru „{workspace}”"
+    },
+    "failedNoMethod": {
+      "body": "Planul {plan} al {workspace} a fost reînnoit, dar nu există nicio metodă de plată salvată de la care să fie încasați {amount}. Planul dumneavoastră funcționează în continuare până la {date}. Adăugați o metodă de plată înainte de această dată pentru a-l păstra.",
+      "button": "Plătiți și adăugați metoda de plată",
+      "heading": "Planul dumneavoastră necesită o metodă de plată",
+      "note": "Plata sumei datorate salvează metoda de plată pentru următoarele reînnoiri. Primiți acest e-mail deoarece gestionați facturarea pentru spațiul de lucru.",
+      "preview": "Adăugați o metodă de plată înainte de {date} pentru a păstra {plan}.",
+      "subject": "Adăugați o metodă de plată pentru „{workspace}”"
+    },
+    "kicker": "Facturare",
+    "plan": "Plan",
+    "reminder": {
+      "body": "Planul {plan} al {workspace} are încă {amount} de plătit. Dacă nu este plătit până la {date}, spațiul de lucru trece la planul Free.",
+      "button": "Plătiți acum",
+      "heading": "Plata dumneavoastră este încă în așteptare",
+      "note": "Primiți acest e-mail deoarece gestionați facturarea pentru spațiul de lucru.",
+      "preview": "Plătiți {amount} înainte de {date} pentru a păstra {plan}.",
+      "subject": "Reamintire: o plată este în așteptare pentru „{workspace}”"
+    },
+    "reminderNoMethod": {
+      "body": "Planul {plan} al {workspace} are încă {amount} de plătit deoarece nu există nicio metodă de plată salvată. Dacă nu este plătit până la {date}, spațiul de lucru trece la planul Free.",
+      "button": "Plătiți și adăugați metoda de plată",
+      "heading": "Planul dumneavoastră are încă nevoie de o metodă de plată",
+      "note": "Plata sumei datorate salvează metoda de plată pentru următoarele reînnoiri. Primiți acest e-mail deoarece gestionați facturarea pentru spațiul de lucru.",
+      "preview": "Adăugați o metodă de plată înainte de {date} pentru a păstra {plan}.",
+      "subject": "Reamintire: „{workspace}” are încă nevoie de o metodă de plată"
+    },
+    "renewsOn": "Se reînnoiește pe",
+    "upcoming": {
+      "body": "Planul {plan} al {workspace} se reînnoiește pe {date}, dar nu există nicio metodă de plată salvată de la care să fie încasat. Adăugați o metodă de plată înainte de {date} pentru a păstra {plan}.",
+      "button": "Adăugați o metodă de plată",
+      "heading": "Adăugați o metodă de plată înainte de {date}",
+      "note": "Dacă reînnoirea nu poate fi încasată, planul dumneavoastră funcționează o scurtă perioadă de grație, apoi trece la planul Free. Primiți acest e-mail deoarece gestionați facturarea pentru spațiul de lucru.",
+      "preview": "Adăugați o metodă de plată înainte de {date} pentru a păstra {plan}.",
+      "subject": "Adăugați o metodă de plată pentru „{workspace}” înainte de {date}"
+    },
+    "workspace": "Spațiu de lucru"
+  },
+  "billingInvoice": {
+    "amount": "Total",
+    "amountInclVat": "Total cu TVA",
+    "body": "Vă mulțumim pentru plată. Factura pentru {workspace} este gata și deja plătită, deci nu mai aveți nimic de plătit.",
+    "button": "Deschideți facturarea",
+    "date": "Data facturii",
+    "heading": "Factura {number}",
+    "kicker": "Facturare",
+    "note": "Deschideți sau imprimați factura la Istoric în Setări › Facturare. Primiți acest e-mail deoarece gestionați facturarea pentru spațiul de lucru.",
+    "number": "Numărul facturii",
+    "preview": "Factura {number} este plătită: {amount}",
+    "reverseNote": "TVA se aplică prin taxare inversă: îl declarați în propria decontul de TVA (articolul 196 din Directiva UE privind TVA).",
+    "subject": "Factura dumneavoastră WeldSuite {number} pentru „{workspace}”",
+    "vat": "TVA",
+    "vatCharged": "{amount} ({rate}%)",
+    "vatOutside": "Niciuna, în afara UE",
+    "vatReverse": "Taxare inversă",
+    "workspace": "Spațiu de lucru"
+  },
+  "billingUsage": {
+    "button": "Vizualizați utilizarea",
+    "full": {
+      "heading": "Limita lunară a fost epuizată",
+      "preview": "Toate cele {allowance} {meter} din această lună au fost utilizate.",
+      "spends": "{workspace} a utilizat toate cele {allowance} {meter} incluse în plan luna aceasta. Până la resetarea limitei pe {date}, utilizarea suplimentară consumă credite și se oprește când creditele se epuizează.",
+      "stops": "{workspace} a utilizat toate cele {allowance} {meter} incluse în plan luna aceasta, așa că această utilizare se oprește până la resetarea limitei pe {date}. Faceți upgrade la plan pentru a continua înainte de această dată.",
+      "subject": "„{workspace}” a consumat toate {meter} luna aceasta"
+    },
+    "kicker": "Utilizare",
+    "meters": {
+      "campaign_emails": "e-mailuri de campanie",
+      "emails": "e-mailuri",
+      "form_responses": "răspunsuri la formulare",
+      "sign_requests": "solicitări de semnătură",
+      "workflow_runs": "rulări de fluxuri de lucru"
+    },
+    "near": {
+      "heading": "Limita lunară este aproape epuizată",
+      "preview": "{used} din {allowance} {meter} utilizate luna aceasta.",
+      "spends": "{workspace} a utilizat {used} din cele {allowance} {meter} incluse în plan luna aceasta. După depășirea limitei, utilizarea suplimentară consumă credite până la resetarea pe {date}.",
+      "stops": "{workspace} a utilizat {used} din cele {allowance} {meter} incluse în plan luna aceasta. După epuizarea limitei, această utilizare se oprește până la resetarea pe {date}, dacă nu faceți upgrade la plan.",
+      "subject": "„{workspace}” a consumat 80% din {meter} luna aceasta"
+    },
+    "note": "Primiți acest e-mail deoarece gestionați facturarea pentru spațiul de lucru.",
+    "resetsOn": "Limita se resetează pe",
+    "used": "Utilizat luna aceasta",
+    "usedOf": "{used} din {allowance} {meter}",
+    "workspace": "Spațiu de lucru"
+  },
+  "billingWallet": {
+    "autoTopUpFailed": {
+      "body": "Nu am putut încasa reîncărcarea automată de {credits} credite pentru {workspace} din metoda de plată, așa că reîncărcarea automată este acum dezactivată.",
+      "button": "Deschideți facturarea",
+      "heading": "Reîncărcarea automată a eșuat",
+      "note": "Verificați metoda de plată în pagina de facturare, apoi reactivați reîncărcarea automată. Primiți acest e-mail deoarece gestionați facturarea pentru spațiul de lucru.",
+      "preview": "Reîncărcarea automată este dezactivată până când o reactivați.",
+      "subject": "Reîncărcarea automată a eșuat pentru „{workspace}”"
+    },
+    "credits": "Credite",
+    "empty": {
+      "body": "{workspace} a consumat toate creditele. AI, apelurile și alte utilizări care consumă credite se opresc până când cumpărați mai multe.",
+      "button": "Cumpărați credite",
+      "heading": "Nu mai aveți credite",
+      "note": "Reîncărcarea automată poate cumpăra credite pentru dumneavoastră când soldul scade. Primiți acest e-mail deoarece gestionați facturarea pentru spațiul de lucru.",
+      "preview": "Utilizarea care consumă credite se oprește până când cumpărați mai multe.",
+      "subject": "„{workspace}” nu mai are credite"
+    },
+    "kicker": "Credite",
+    "numbersCredits": "Credite necesare",
+    "numbersRenewOn": "Numerele de telefon se reînnoiesc pe",
+    "numbersRenewal": {
+      "body": "Numerele de telefon ale {workspace} se reînnoiesc pe {date} pentru un total de {credits} credite, iar creditele cumpărate nu vor acoperi suma. Un număr care nu poate fi reînnoit este pus în pauză: nu primește și nu efectuează apeluri până când există credite.",
+      "button": "Cumpărați credite",
+      "heading": "Numerele dumneavoastră de telefon au nevoie de credite pentru reînnoire",
+      "note": "Adăugați credite înainte de {date} pentru ca numerele dumneavoastră să rămână active. Primiți acest e-mail deoarece gestionați facturarea pentru spațiul de lucru.",
+      "preview": "Numerele dumneavoastră de telefon se reînnoiesc pe {date} și necesită {credits} credite.",
+      "subject": "Adăugați credite pentru a păstra numerele de telefon ale „{workspace}”"
+    },
+    "planUsed": {
+      "body": "{workspace} a consumat toate creditele incluse în plan pentru această perioadă. Până la reînnoirea lor pe {date}, utilizarea provine din creditele cumpărate.",
+      "button": "Vizualizați creditele",
+      "heading": "Creditele planului au fost epuizate",
+      "note": "Când se epuizează și creditele cumpărate, utilizarea care consumă credite se oprește. Primiți acest e-mail deoarece gestionați facturarea pentru spațiul de lucru.",
+      "preview": "Utilizarea provine acum din creditele cumpărate până la {date}.",
+      "subject": "Creditele planului „{workspace}” au fost epuizate"
+    },
+    "renewsOn": "Creditele planului se reînnoiesc pe",
+    "workspace": "Spațiu de lucru"
+  },
+  "booking": {
+    "date": "Dată",
+    "host": "Gazdă",
+    "intro": {
+      "cancelled": "Bună ziua, {name}, ședința dumneavoastră cu {host} a fost anulată.",
+      "confirmed": "Bună ziua, {name}, ședința dumneavoastră cu {host} este confirmată. Invitația este atașată, astfel încât să o puteți adăuga în calendar.",
+      "guest": "{booker} v-a adăugat ca invitat la o ședință cu {host}. Invitația este atașată.",
+      "rescheduled": "Bună ziua, {name}, ședința dumneavoastră cu {host} a fost mutată la altă oră. Invitația actualizată este atașată."
+    },
+    "joinVideoCall": "Intrați în apelul video",
+    "kicker": {
+      "cancelled": "Rezervare anulată",
+      "confirmed": "Rezervare confirmată",
+      "guest": "Sunteți invitat",
+      "rescheduled": "Rezervare reprogramată"
+    },
+    "location": "Locație",
+    "manage": {
+      "cancel": "anulați",
+      "cancelled": "A fost o greșeală sau doriți să rezervați din nou? Răspundeți la acest e-mail pentru a-l contacta pe {host}.",
+      "guest": "Întrebări? Răspundeți la acest e-mail pentru a-l contacta pe {host}.",
+      "reschedule": "reprogramați",
+      "withLinks": "Doriți să faceți o modificare? Puteți {reschedule} sau {cancel} această rezervare ori puteți răspunde la acest e-mail pentru a-l contacta pe {host}.",
+      "withoutLinks": "Doriți să faceți o modificare? Răspundeți la acest e-mail pentru a-l contacta pe {host}."
+    },
+    "messageFrom": "O notă de la {host}",
+    "phone": "Telefon",
+    "preview": {
+      "cancelled": "Ședința dumneavoastră cu {host} din {date} a fost anulată.",
+      "confirmed": "Ședința dumneavoastră cu {host} este confirmată pentru {date}.",
+      "guest": "{booker} v-a adăugat la o ședință cu {host} pe {date}.",
+      "rescheduled": "Ședința dumneavoastră cu {host} a fost mutată la {date}."
+    },
+    "subject": {
+      "cancelled": "Rezervare anulată: {page} pe {date}",
+      "confirmed": "Rezervare confirmată: {page} pe {date}",
+      "guest": "Invitație: {page} pe {date}",
+      "rescheduled": "Rezervare reprogramată: {page} pe {date}"
+    },
+    "time": "Timp",
+    "videoCall": "Apel video"
+  },
+  "calendar": {
+    "footer": "Dacă nu așteptați această invitație, puteți ignora acest e-mail.",
+    "intro": {
+      "cancel": "{organizer} a anulat un eveniment.",
+      "invite": "{organizer} v-a invitat la un eveniment.",
+      "removed": "{organizer} v-a eliminat dintr-un eveniment.",
+      "reschedule": "{organizer} a mutat un eveniment la altă oră.",
+      "restored": "{organizer} a reprogramat un eveniment anulat.",
+      "update": "{organizer} a actualizat un eveniment."
+    },
+    "joinVideo": "Intrați în ședința video",
+    "joinWeldMeet": "Intrați în ședința WeldMeet",
+    "preview": {
+      "cancel": "{organizer} a anulat {title}",
+      "invite": "{organizer} v-a invitat la {title}",
+      "removed": "{organizer} v-a eliminat din {title}",
+      "reschedule": "{organizer} a mutat {title} la altă oră",
+      "restored": "{organizer} a reprogramat {title}",
+      "update": "{organizer} a actualizat {title}"
+    },
+    "subject": {
+      "cancel": "Anulat: {title}",
+      "invite": "Invitație: {title}",
+      "removed": "Ați fost eliminat din: {title}",
+      "reschedule": "Reprogramat: {title}",
+      "restored": "Revenit: {title}",
+      "update": "Actualizat: {title}"
+    },
+    "viewInCalendar": "Vizualizați în WeldCalendar",
+    "when": "Când",
+    "where": "Unde"
+  },
+  "commerce": {
+    "approvalDecided": {
+      "bodyApproved": "Comanda dumneavoastră {order} la {shop} în valoare de {currency} {total} a fost aprobată.",
+      "bodyRejected": "Comanda dumneavoastră {order} la {shop} în valoare de {currency} {total} a fost respinsă. Nu va fi procesată.",
+      "comment": "Comentariu",
+      "decidedBy": "Decis de {name}.",
+      "footer": "Acest mesaj a fost trimis în numele {shop}.",
+      "heading": "Comanda {order}",
+      "kickerApproved": "Comanda a fost aprobată",
+      "kickerRejected": "Comanda a fost respinsă",
+      "pay": "Plătiți acum",
+      "previewApproved": "Comanda dumneavoastră {order} în valoare de {currency} {total} a fost aprobată.",
+      "previewRejected": "Comanda dumneavoastră {order} în valoare de {currency} {total} a fost respinsă.",
+      "subjectApproved": "Comanda {order} a fost aprobată",
+      "subjectRejected": "Comanda {order} a fost respinsă"
+    },
+    "approvalRequested": {
+      "body": "{requester} a plasat comanda {order} la {shop} în valoare de {currency} {total}. Aceasta necesită aprobarea dumneavoastră.",
+      "bodyCompany": "{requester} de la {company} a plasat comanda {order} la {shop} în valoare de {currency} {total}. Aceasta necesită aprobarea dumneavoastră.",
+      "footer": "Primiți acest mesaj deoarece puteți aproba comenzi la {shop}.",
+      "heading": "Comanda {order}",
+      "kicker": "Aprobare necesară",
+      "open": "Verificați comanda",
+      "preview": "{requester} a plasat comanda {order} în valoare de {currency} {total}.",
+      "reasons": {
+        "buyer_limit": "Totalul depășește limita de comandă a acestui cumpărător.",
+        "company_threshold": "Totalul depășește pragul de aprobare al companiei dumneavoastră."
+      },
+      "subject": "Comanda {order} necesită aprobarea dumneavoastră"
+    },
+    "buyerInvitation": {
+      "body": "{company} v-a acordat acces să comandați pentru ea la {shop} ca {role}.",
+      "footer": "Acest mesaj a fost trimis în numele {shop}. Dacă nu îl așteptați, puteți ignora acest e-mail.",
+      "kicker": "{inviter} v-a acordat acces",
+      "kickerNoInviter": "V-a fost acordat acces",
+      "open": "Deschideți magazinul",
+      "preview": "{company} v-a acordat acces să comandați la {shop}.",
+      "roles": {
+        "admin": "administrator",
+        "approver": "aprobator",
+        "buyer": "cumpărător"
+      },
+      "signIn": "Vă conectați cu adresa de e-mail. Vă trimitem un cod de fiecare dată, deci nu aveți nevoie de parolă.",
+      "subject": "{company} v-a acordat acces să comandați la {shop}"
+    },
+    "orderConfirmation": {
+      "amount": "{currency} {amount}",
+      "awaitingApproval": "Această comandă așteaptă aprobarea unui coleg din compania dumneavoastră. O procesăm după aprobare.",
+      "body": "Am primit comanda dumneavoastră la {shop}. Iată ce ați comandat.",
+      "footer": "Acest mesaj a fost trimis în numele {shop}.",
+      "heading": "Comanda {order}",
+      "kicker": "Confirmarea comenzii",
+      "line": "{quantity} × {name}",
+      "onInvoice": "Veți primi o factură pentru această comandă.",
+      "preview": "Am primit comanda dumneavoastră {order}.",
+      "shipping": "Livrare",
+      "subject": "Comanda dumneavoastră {order} la {shop}",
+      "subtotal": "Subtotal",
+      "tax": "TVA",
+      "total": "Total",
+      "view": "Vizualizați comanda"
+    }
+  },
+  "dates": {
+    "allDay": "{date} (toată ziua)",
+    "months": [
+      "ianuarie",
+      "februarie",
+      "martie",
+      "aprilie",
+      "mai",
+      "iunie",
+      "iulie",
+      "august",
+      "septembrie",
+      "octombrie",
+      "noiembrie",
+      "decembrie"
+    ]
+  },
+  "deletion": {
+    "cancelled": {
+      "body": "Ștergerea programată a {workspace} a fost anulată. Spațiul de lucru este din nou activ.",
+      "kicker": "Ștergere anulată",
+      "preview": "Ștergerea {workspace} a fost anulată.",
+      "subject": "Spațiul dumneavoastră de lucru WeldSuite „{workspace}” este din nou activ"
+    },
+    "scheduled": {
+      "body": "{workspace} a fost suspendat și va fi șters definitiv pe {date}. Accesul este dezactivat cât timp este suspendat.",
+      "contact": "Dacă credeți că este o greșeală, contactați asistența WeldSuite înainte de această dată. După aceasta, spațiul de lucru și toate datele sale sunt eliminate definitiv.",
+      "kicker": "Spațiu de lucru suspendat",
+      "preview": "{workspace} va fi șters pe {date}.",
+      "reason": "Motiv",
+      "subject": "Spațiul dumneavoastră de lucru WeldSuite „{workspace}” este programat pentru ștergere"
+    }
+  },
+  "deskReport": {
+    "agentResolved": "{count} rezolvate",
+    "agents": "Cei mai buni agenți",
+    "backlog": "Restanțe acum",
+    "backlogOpen": "Deschideți",
+    "backlogUnassigned": "Neatribuit",
+    "backlogWaiting": "În așteptarea echipei",
+    "csatShort": "CSAT",
+    "csvAttached": "Cifrele sunt atașate ca fișier CSV.",
+    "footer": "{name} a programat acest raport („{schedule}”) în WeldDesk. Pentru a-l opri, dezactivați programarea la Rapoarte.",
+    "footerNoName": "Acest raport este trimis conform programării „{schedule}” din WeldDesk. Pentru a-l opri, dezactivați programarea la Rapoarte.",
+    "introOverview": "Cum s-a descurcat echipa în această perioadă, față de perioada anterioară.",
+    "introSaved": "Cele mai recente cifre ale acestui raport.",
+    "kicker": "Raport WeldDesk · {period}",
+    "kpi": {
+      "created": "Tichete noi",
+      "csat": "CSAT",
+      "firstResponseMedian": "Primul răspuns (mediană)",
+      "resolutionMedian": "Rezolvare (mediană)",
+      "resolved": "Rezolvat",
+      "slaCompliance": "Realizare SLA"
+    },
+    "newValue": "nou",
+    "noChange": "nicio schimbare",
+    "noData": "{title}: fără date.",
+    "noValue": "Fără date",
+    "open": "Deschideți raportul",
+    "overview": "Prezentare generală",
+    "periodRange": "{start} – {end}",
+    "points": "pct.",
+    "preview": "{report}, {period}.",
+    "subject": "Raport WeldDesk: {report} ({period})",
+    "units": {
+      "day": "z",
+      "hour": "h",
+      "minute": "min",
+      "second": "s"
+    }
+  },
+  "digest": {
+    "footer": "Primiți acest mesaj ca membru al {workspace}.",
+    "heading": "Sarcinile dumneavoastră",
+    "intro": "Bună ziua, {name}, iată ce aveți de făcut.",
+    "kicker": "Rezumat zilnic · {date}",
+    "manage": "Setări rezumat",
+    "overdue": "Restant",
+    "personal": "Personale",
+    "preview": "{overdue} restante, {today} scadente astăzi, {week} scadente săptămâna aceasta.",
+    "subject": {
+      "overdue": "Sarcinile dumneavoastră: {count} restante",
+      "upcoming": "Sarcinile dumneavoastră pentru astăzi: {count}"
+    },
+    "today": "Scadente astăzi",
+    "viewAll": "Vizualizați toate sarcinile",
+    "week": "Scadente în această săptămână"
+  },
+  "enterprise": {
+    "contact": "Contact",
+    "email": "E-mail",
+    "kicker": "Solicitare Enterprise nouă",
+    "org": "Organizație Clerk",
+    "plan": "Plan curent",
+    "replyHint": "Răspundeți la acest e-mail pentru a-i răspunde direct lui {contact}.",
+    "source": "Sursă",
+    "subject": "Solicitare Enterprise: {company} ({size})",
+    "teamSize": "Dimensiunea echipei",
+    "useCase": "Caz de utilizare",
+    "user": "Utilizator Clerk",
+    "workspace": "Spațiu de lucru"
+  },
+  "forms": {
+    "code": {
+      "body": "Introduceți acest cod în formular:",
+      "expires": "Codul expiră în {minutes} minute.",
+      "footer": "Dacă nu ați solicitat acest cod, puteți ignora acest e-mail.",
+      "kicker": "Codul dumneavoastră pentru a deschide formularul",
+      "preview": "Codul dumneavoastră este {code}.",
+      "subject": "Codul dumneavoastră pentru a deschide „{title}”: {code}"
+    },
+    "digest": {
+      "anonymous": "Anonim",
+      "button": "Vedeți toate răspunsurile",
+      "footer": "Primiți acest rezumat zilnic de la {workspace} deoarece urmăriți acest formular.",
+      "intro": "{count} răspunsuri noi au sosit de la ultimul rezumat.",
+      "kicker": "Rezumat zilnic",
+      "latest": "Cele mai recente răspunsuri",
+      "more": "Și încă {count}.",
+      "preview": "{count} răspunsuri noi la „{title}” de la ultimul rezumat.",
+      "subject": "{count} răspunsuri noi la „{title}”"
+    },
+    "invite": {
+      "button": "Deschideți formularul",
+      "closes": "Formularul se închide pe {date}.",
+      "footer": "Acest link este personal. Vă rugăm să nu îl redirecționați.",
+      "kicker": "{sender} v-a invitat să completați un formular",
+      "messageFrom": "Un mesaj de la {sender}",
+      "preview": "{title}: linkul dumneavoastră personal este înăuntru.",
+      "reminderKicker": "O reamintire de la {sender}: nu ați răspuns încă",
+      "reminderPreview": "Nu ați completat încă „{title}”.",
+      "reminderSubject": "Reamintire: „{title}”",
+      "subject": "{sender} v-a invitat să completați „{title}”"
+    },
+    "quota": {
+      "bodyFull": "Formularele dumneavoastră afișează „nu se acceptă răspunsuri în prezent” vizitatorilor noi. Persoanele care completează deja un formular îl mai pot trimite.",
+      "bodyNear": "Formularele continuă să accepte răspunsuri până la atingerea limitei.",
+      "button": "Vizualizați planurile",
+      "footer": "Primiți acest mesaj deoarece sunteți administrator al spațiului de lucru.",
+      "headingFull": "Ați utilizat toate răspunsurile lunare",
+      "headingNear": "Ați utilizat {percent}% din răspunsurile lunare",
+      "kicker": "Utilizare WeldForms",
+      "previewFull": "Toate cele {limit} răspunsuri din această lună au fost utilizate ({used}).",
+      "previewNear": "{used} din {limit} răspunsuri utilizate luna aceasta.",
+      "resets": "Numărătoarea reîncepe pe {date}.",
+      "subjectFull": "{workspace} a atins limita lunară de răspunsuri la formulare",
+      "subjectNear": "{workspace} a utilizat 80% din răspunsurile lunare la formulare",
+      "usage": "{used} din {limit} răspunsuri finalizate luna aceasta."
+    },
+    "receipt": {
+      "body": "Iată o copie a răspunsurilor dumneavoastră.",
+      "footer": "Primiți această copie deoarece ați verificat această adresă în formular.",
+      "kicker": "Vă mulțumim pentru răspuns",
+      "preview": "O copie a ceea ce ați trimis în „{title}”.",
+      "reference": "Răspuns #{number}",
+      "subject": "Răspunsurile dumneavoastră la „{title}”"
+    },
+    "response": {
+      "button": "Deschideți răspunsul",
+      "footer": "Primiți acest mesaj deoarece urmăriți acest formular. Modificați în setările de notificare ale formularului.",
+      "kicker": "Răspuns nou",
+      "kickerFrom": "Răspuns nou de la {respondent}",
+      "linkOnly": "Acest formular are câmpuri private, așa că răspunsurile nu sunt în acest e-mail. Deschideți răspunsul pentru a le citi.",
+      "preview": "Cineva a răspuns la „{title}”.",
+      "subject": "Răspuns nou la „{title}”"
+    }
+  },
+  "hrBank": {
+    "byHr": "Datele bancare în care {employer} vă plătește salariul au fost modificate de departamentul de resurse umane, pe {when}.",
+    "byYou": "Ați modificat datele bancare în care {employer} vă plătește salariul, pe {when}.",
+    "greeting": "Bună ziua, {name},",
+    "greetingNoName": "Bună ziua,",
+    "heading": "Datele dumneavoastră bancare au fost modificate",
+    "kicker": "Salarizare",
+    "notYou": "Dacă nu vă așteptați la aceasta, informați imediat departamentul de resurse umane, înainte de următoarea rulare a salarizării.",
+    "preview": "Contul în care vi se plătește salariul a fost modificat.",
+    "privacy": "Pentru confidențialitatea dumneavoastră, numărul contului nu este trimis niciodată prin e-mail.",
+    "subject": "Datele bancare pentru salarizare au fost modificate"
+  },
+  "hrPayslip": {
+    "body": "Fluturașul dumneavoastră de salariu de la {employer} pentru plata din {date} este gata. Îl puteți citi și descărca în My HR.",
+    "greeting": "Bună ziua, {name},",
+    "greetingNoName": "Bună ziua,",
+    "heading": "Fluturașul dumneavoastră de salariu este gata",
+    "kicker": "Fluturaș de salariu",
+    "open": "Deschideți fluturașul de salariu",
+    "preview": "Un nou fluturaș de salariu de la {employer} este gata de citit.",
+    "privacy": "Pentru confidențialitatea dumneavoastră, detaliile salariale nu sunt trimise niciodată prin e-mail.",
+    "subject": "Fluturașul dumneavoastră de salariu de la {employer} este gata"
+  },
+  "layout": {
+    "linkFallback": "Sau deschideți acest link:",
+    "sentVia": "Trimis prin {product}"
+  },
+  "meet": {
+    "footer": "Dacă nu așteptați această invitație, puteți ignora acest e-mail.",
+    "intro": "{organizer} v-a invitat la o ședință video.",
+    "join": "Intrați în ședință",
+    "noAccount": "Nu este nevoie de cont. Linkul deschide ședința în browser.",
+    "subject": "{organizer} v-a invitat la {title}",
+    "when": "Când"
+  },
+  "notifications": {
+    "footer": "Primiți acest mesaj deoarece notificările prin e-mail sunt activate.",
+    "manage": "Setări de notificare",
+    "open": "Deschideți în WeldSuite"
+  },
+  "outboundAlert": {
+    "domains": "Domeniile destinatarilor",
+    "kicker": "Alertă privind e-mailurile trimise",
+    "preview": "{summary}",
+    "recipients": "Destinatari la prim contact astăzi",
+    "review": "Deschideți în consola de administrare",
+    "riskScore": "Scor de risc",
+    "severities": {
+      "info": "Informare",
+      "urgent": "Urgent",
+      "warning": "Avertisment"
+    },
+    "severity": "Severitate",
+    "sources": "Trimis prin",
+    "state": "Starea trimiterii",
+    "subject": "[{severity}] E-mail trimis: {trigger} în {workspace}",
+    "templateSubject": "Subiectul șablonului",
+    "trigger": "Declanșator",
+    "triggers": {
+      "bounce_rate": "Rată mare de respingere",
+      "cold_outreach_template": "Șablon de abordare directă",
+      "complaints": "Reclamații de spam",
+      "phishing": "Phishing sau fraudă",
+      "platform_budget": "Buget de trimitere al platformei",
+      "risk_score": "Scor de risc ridicat",
+      "staff_review": "Analiză de către personal"
+    },
+    "verdict": "Verdictul AI",
+    "workspace": "Spațiu de lucru",
+    "workspaceId": "ID spațiu de lucru"
+  },
+  "panel": {
+    "alert": {
+      "bodyFired": "{metric} a fost {value} pentru {period}: {condition}.",
+      "bodyResolved": "{metric} a fost {value} pentru {period}, nu mai este {condition}.",
+      "bodyTest": "Acesta este un test. Când alerta se declanșează, mesajul ei sosește aici ca acesta.",
+      "button": "Deschideți alerta",
+      "checked": "Verificat",
+      "condition": "Condiție",
+      "conditionAbove": "peste {value}",
+      "conditionAnomaly": "în afara intervalului așteptat",
+      "conditionAny": "modificat cu {percent}% sau mai mult față de perioada anterioară",
+      "conditionBelow": "sub {value}",
+      "conditionDecrease": "în scădere cu {percent}% sau mai mult față de perioada anterioară",
+      "conditionIncrease": "în creștere cu {percent}% sau mai mult față de perioada anterioară",
+      "footer": "Primiți acest mesaj deoarece sunteți destinatarul acestei alerte WeldPanel.",
+      "headingFired": "{alert} s-a declanșat",
+      "headingResolved": "{alert} a revenit la normal",
+      "headingTest": "Mesaj de test pentru {alert}",
+      "intervals": {
+        "daily": "În fiecare zi",
+        "hourly": "La fiecare oră",
+        "weekly": "În fiecare săptămână"
+      },
+      "kicker": "Alertă WeldPanel · {project}",
+      "limit": "Limită",
+      "metric": "Indicator",
+      "noData": "fără date",
+      "period": "Perioadă",
+      "preview": "{metric}: {value}",
+      "sensitivity": {
+        "high": "sensibilitate ridicată",
+        "low": "sensibilitate scăzută",
+        "medium": "sensibilitate medie"
+      },
+      "subjectFired": "Alertă: {alert}",
+      "subjectResolved": "Rezolvată: {alert}",
+      "subjectTest": "Test: {alert}",
+      "value": "Valoare",
+      "weekOf": "săptămâna din {date}"
+    },
+    "exportFailing": {
+      "body": "Ultimele {count} încercări de scriere în {bucket} au eșuat. WeldPanel continuă să încerce; nimic nu este omis, așa că exportul se actualizează de îndată ce destinația acceptă din nou fișiere.",
+      "button": "Deschideți exporturile",
+      "error": "Ultima eroare",
+      "footer": "Primiți acest mesaj deoarece ați configurat acest export.",
+      "heading": "Exportul {name} eșuează",
+      "kicker": "Export WeldPanel · {project}",
+      "subject": "Exportul WeldPanel {name} eșuează"
+    },
+    "reportDigest": {
+      "button": "Deschideți în WeldPanel",
+      "failed": "Acest raport nu a putut fi rulat.",
+      "footer": "Primiți acest mesaj deoarece sunteți destinatarul raportului programat {name}.",
+      "introDashboard": "Cele mai recente cifre din acest tablou de bord.",
+      "introReport": "Cele mai recente cifre din acest raport.",
+      "kicker": "Raport programat WeldPanel · {project}",
+      "labels": {
+        "bounceRate": "Rata de respingere",
+        "breakdown": "Cele mai frecvente valori",
+        "cohortSize": "Persoane în prima perioadă",
+        "conversion": "Conversie",
+        "pageviews": "Afișări de pagină",
+        "period": "Perioada {n}",
+        "periods": "Retenție pe perioade",
+        "retained": "Reținuți după o perioadă",
+        "steps": "Pași",
+        "topPages": "Cele mai vizitate pagini",
+        "visitors": "Vizitatori",
+        "visits": "Vizite"
+      },
+      "more": "Încă {count} rapoarte în tabloul de bord.",
+      "newValue": "nou",
+      "noChange": "nicio schimbare",
+      "noData": "Fără date în această perioadă.",
+      "openToSee": "Deschideți raportul în WeldPanel pentru a-l vedea.",
+      "preview": "Cele mai recente cifre din {target}.",
+      "previous": "perioada anterioară {value}",
+      "subject": "{name}: {target}"
+    },
+    "usage": {
+      "amount": "{used} din {allowance}",
+      "bodyEventsBlocked": "Portofelul dumneavoastră de credite nu poate acoperi următorul bloc de utilizare, iar evenimentele depășesc limita cu mai mult de 10%, așa că evenimentele și înregistrările noi sunt ignorate până luna viitoare, o reîncărcare sau un upgrade de plan. Evenimentele ignorate nu pot fi recuperate.",
+      "bodyFull": "Utilizarea peste limită este acum taxată din portofelul dumneavoastră de credite în blocuri, astfel încât urmărirea continuă.",
+      "bodyNear": "Utilizarea peste limită este taxată din portofelul dumneavoastră de credite în blocuri, astfel încât urmărirea continuă.",
+      "bodyReplayBlocked": "Portofelul dumneavoastră de credite nu poate acoperi următorul bloc de utilizare, așa că nu se mai fac înregistrări noi. Evenimentele sunt în continuare numărate. Reîncărcați creditele sau faceți upgrade la plan pentru a continua.",
+      "button": "Vizualizați utilizarea",
+      "events": "Evenimente",
+      "footer": "Primiți acest mesaj deoarece sunteți proprietarul spațiului de lucru.",
+      "headingEventsBlocked": "Evenimentele noi sunt ignorate",
+      "headingFull": "Ați utilizat limita lunară",
+      "headingNear": "Ați utilizat 80% din limita lunară",
+      "headingReplayBlocked": "Înregistrările noi s-au oprit",
+      "kicker": "Utilizare WeldPanel",
+      "previewBlocked": "Portofelul dumneavoastră de credite nu mai poate acoperi utilizarea WeldPanel.",
+      "previewFull": "Limita pentru această lună a fost utilizată: {events} evenimente și {recordings} înregistrări.",
+      "previewNear": "{events} evenimente și {recordings} înregistrări utilizate luna aceasta.",
+      "recordings": "Înregistrări",
+      "resets": "Numărătoarea reîncepe pe {date}.",
+      "subjectEventsBlocked": "WeldPanel ignoră evenimente pentru {workspace}",
+      "subjectFull": "{workspace} a utilizat limita WeldPanel pentru această lună",
+      "subjectNear": "{workspace} a utilizat 80% din limita WeldPanel",
+      "subjectReplayBlocked": "WeldPanel a oprit înregistrarea sesiunilor pentru {workspace}"
+    }
+  },
+  "partner": {
+    "dunning": {
+      "alreadyPaid": "Dacă ați plătit deja, nu trebuie să faceți nimic: starea se actualizează când sosește plata.",
+      "amount": "Sumă",
+      "dueDate": "Data scadenței",
+      "finalWarning": {
+        "body": "Extrasul de cont WeldSuite pentru {period} ({amount}) este încă neplătit. Pe {readOnlyDate}, fiecare spațiu de lucru pe care îl gestionați devine doar în citire: membrii se pot conecta în continuare și își pot vizualiza și exporta datele, dar nu pot modifica nimic.",
+        "kicker": "Ultim avertisment",
+        "preview": "Plătiți extrasul de cont pentru {period} înainte de {readOnlyDate}.",
+        "subject": "Ultim avertisment: spațiile dumneavoastră de lucru devin doar în citire pe {readOnlyDate}"
+      },
+      "openPortal": "Deschideți portalul partenerilor",
+      "overdue": "Restant",
+      "overdueDays": "{days} zile",
+      "pastDue": {
+        "body": "Extrasul de cont WeldSuite pentru {period} ({amount}) era scadent pe {dueDate}. Dacă rămâne neplătit, spațiile de lucru pe care le gestionați vor deveni doar în citire pe {readOnlyDate}.",
+        "kicker": "Plată restantă",
+        "preview": "Extrasul de cont WeldSuite pentru {period} este restant.",
+        "subject": "Plată restantă: extrasul de cont WeldSuite pentru {period}"
+      },
+      "payInvoice": "Plătiți factura",
+      "readOnlyDate": "Doar în citire de la",
+      "statement": "Extras",
+      "suspended": {
+        "body": "Extrasul de cont WeldSuite pentru {period} ({amount}) este restant de {days} zile, așa că fiecare spațiu de lucru pe care îl gestionați este acum doar în citire. Membrii se pot conecta în continuare și își pot vizualiza și exporta datele. Nu se șterge nimic, iar plata extrasului de cont ridică automat restricția.",
+        "kicker": "Spații de lucru doar în citire",
+        "preview": "Spațiile de lucru pe care le gestionați rămân doar în citire până la plata extrasului de cont.",
+        "subject": "Spațiile dumneavoastră de lucru sunt doar în citire: extrasul de cont WeldSuite pentru {period} este neplătit"
+      }
+    },
+    "invitation": {
+      "body": "Contul dumneavoastră a fost adăugat la {partner} în portalul partenerilor WeldSuite, cu rolul {role}. Conectați-vă cu această adresă de e-mail pentru a gestiona spații de lucru, licențe și extrase de cont.",
+      "footer": "Această invitație a fost trimisă la {email}.",
+      "kicker": "Invitație în portalul partenerilor",
+      "open": "Deschideți portalul partenerilor",
+      "preview": "Gestionați în WeldSuite spațiile de lucru și licențele pentru {partner}.",
+      "roles": {
+        "admin": "Administrator",
+        "billing": "Facturare",
+        "owner": "Proprietar",
+        "viewer": "Vizualizator"
+      },
+      "subject": "Ați primit o invitație în portalul partenerilor {partner}"
+    }
+  },
+  "portal": {
+    "expiresCode": "Codul expiră în {minutes} minute.",
+    "expiresLink": "Linkul și codul expiră în {minutes} minute.",
+    "footer": "Dacă nu ați încercat să vă conectați, puteți ignora acest e-mail.",
+    "kickerCode": "Codul dumneavoastră de conectare",
+    "kickerLink": "Conectați-vă",
+    "preview": "Codul dumneavoastră de conectare este {code}.",
+    "signIn": "Conectați-vă",
+    "subject": {
+      "code": "Codul dumneavoastră de conectare la {portal}: {code}",
+      "link": "Conectați-vă la {portal}"
+    },
+    "useCode": "Introduceți acest cod pentru a vă conecta:",
+    "useLink": "Sau introduceți acest cod:"
+  },
+  "portalInvite": {
+    "body": "În portalul de proiect al {workspace} puteți urmări progresul acestui proiect, citi rapoartele sale de stare și aproba ceea ce necesită decizia dumneavoastră.",
+    "footer": "Această invitație a fost trimisă în numele {workspace}. Dacă nu o așteptați, puteți ignora acest e-mail.",
+    "greeting": "Bună ziua, {name},",
+    "greetingNoName": "Bună ziua,",
+    "kicker": "{inviter} v-a invitat să urmăriți un proiect",
+    "kickerNoInviter": "Ați fost invitat să urmăriți un proiect",
+    "open": "Deschideți portalul de proiect",
+    "preview": "{inviter} v-a invitat să urmăriți {project}.",
+    "previewNoInviter": "Ați fost invitat să urmăriți {project}.",
+    "signIn": "Nu aveți nevoie de parolă. Deschideți portalul și introduceți această adresă de e-mail: vă trimitem un cod unic pentru conectare.",
+    "subject": "Ați fost invitat să urmăriți {project}"
+  },
+  "reachApproved": {
+    "body": "Am aprobat {workspace} pentru WeldReach. Deschideți-l pentru a adăuga datele expeditorului, o metodă de plată pentru căsuțe și primul domeniu.",
+    "greeting": "Bună ziua, {name},",
+    "greetingNoName": "Bună ziua,",
+    "heading": "WeldReach este pregătit",
+    "kicker": "Acces aprobat",
+    "limits": "Pentru început, puteți conecta până la {domains} domenii și {mailboxes} căsuțe și puteți trimite până la {sends} e-mailuri pe zi. Cereți-ne dacă aveți nevoie de mai multe.",
+    "open": "Deschideți WeldReach",
+    "preview": "Accesul dumneavoastră la WeldReach a fost aprobat.",
+    "subject": "WeldReach este pregătit pentru {workspace}",
+    "terms": "Trimiterea rămâne supusă termenilor acceptați: doar adrese de afaceri, identitatea dumneavoastră și o opțiune de dezabonare în fiecare e-mail, iar dezabonările sunt respectate definitiv. WeldSuite poate opri trimiterea dacă reclamațiile sau respingerile cresc."
+  },
+  "reachRejected": {
+    "again": "Dacă situația dumneavoastră se schimbă, puteți solicita din nou accesul din magazinul de aplicații. Pentru întrebări, contactați asistența WeldSuite.",
+    "body": "Am analizat solicitarea de acces la WeldReach pentru {workspace} și nu am putut-o aproba în acest moment.",
+    "greeting": "Bună ziua, {name},",
+    "greetingNoName": "Bună ziua,",
+    "heading": "Nu am putut aproba solicitarea dumneavoastră",
+    "kicker": "Solicitare de acces",
+    "open": "Deschideți magazinul de aplicații",
+    "preview": "Nu am putut aproba solicitarea dumneavoastră de acces la WeldReach.",
+    "reason": "Motiv",
+    "subject": "Solicitarea dumneavoastră de acces la WeldReach pentru {workspace}"
+  },
+  "sign": {
+    "code": {
+      "body": "Introduceți acest cod pe pagina de semnare:",
+      "expires": "Codul expiră în {minutes} minute.",
+      "footer": "Dacă nu ați deschis adineauri un link de semnare, puteți ignora acest e-mail.",
+      "kicker": "Codul dumneavoastră pentru a deschide documentul",
+      "preview": "Codul dumneavoastră este {code}.",
+      "subject": "Codul dumneavoastră pentru a deschide „{title}”: {code}"
+    },
+    "completed": {
+      "attached": "Documentul semnat este atașat, împreună cu un certificat de finalizare care înregistrează cine a semnat și când.",
+      "button": "Descărcați PDF-ul semnat",
+      "download": "Descărcați documentul semnat împreună cu certificatul de finalizare:",
+      "footer": "Păstrați acest e-mail sau PDF-ul drept copie a documentului semnat.",
+      "kicker": "Toți au semnat",
+      "open": "Deschideți solicitarea",
+      "preview": "Toți au semnat „{title}”.",
+      "signers": "Semnat de",
+      "subject": "„{title}” este semnat"
+    },
+    "declined": {
+      "body": "Solicitarea este închisă; nimeni altcineva nu o mai poate semna. Puteți trimite o nouă solicitare după ce rezolvați situația.",
+      "kicker": "{name} a refuzat să semneze",
+      "open": "Deschideți solicitarea",
+      "preview": "{name} a refuzat să semneze.",
+      "reason": "Motivul său",
+      "subject": "{name} a refuzat să semneze „{title}”"
+    },
+    "expired": {
+      "body": "Nu toți au semnat înainte de data expirării, așa că solicitarea este închisă, iar linkurile sale nu mai funcționează. Trimiteți o nouă solicitare dacă încă aveți nevoie de semnături.",
+      "kicker": "Solicitarea dumneavoastră de semnare a expirat",
+      "open": "Deschideți solicitarea",
+      "preview": "Nu toți au semnat „{title}” la timp.",
+      "subject": "„{title}” a expirat înainte ca toți să semneze",
+      "unsigned": "Nesemnat de"
+    },
+    "request": {
+      "button": "Verificați și semnați",
+      "expires": "Semnați înainte de {date}. După aceea, linkul nu mai funcționează.",
+      "footer": "Linkul din acest e-mail este personal. Nu îl redirecționați: oricine îl are poate deschide și semna documentul în numele dumneavoastră.",
+      "kicker": "{sender} v-a trimis un document spre semnare",
+      "messageFrom": "Mesaj de la {sender}",
+      "preview": "Verificați și semnați „{title}”.",
+      "reminderKicker": "Reamintire: {sender} așteaptă semnătura dumneavoastră",
+      "reminderPreview": "O reamintire pentru a verifica și semna „{title}”.",
+      "reminderSubject": "Reamintire: {sender} așteaptă să semnați „{title}”",
+      "subject": "{sender} v-a trimis „{title}” spre semnare"
+    },
+    "voided": {
+      "body": "Nu mai trebuie să o semnați, iar linkul de semnare a încetat să funcționeze.",
+      "kicker": "{sender} a anulat această solicitare de semnare",
+      "preview": "{sender} a anulat această solicitare de semnare.",
+      "reason": "Motivul său",
+      "subject": "„{title}” a fost anulat"
+    }
+  },
+  "statusReport": {
+    "footer": "Primiți acest mesaj deoarece urmăriți {project}.",
+    "intro": "Bună ziua, {name}, iată cel mai recent raport de stare.",
+    "introNoName": "Iată cel mai recent raport de stare.",
+    "kicker": "Raport de stare · {period}",
+    "preview": "{project}: {status}. Raport de stare pentru {period}.",
+    "publishedBy": "Publicat de {name}.",
+    "status": {
+      "amber": "Cu risc",
+      "green": "La zi",
+      "red": "În întârziere"
+    },
+    "statusLabel": "Stare generală",
+    "subject": "Raport de stare: {project}, {period} ({status})",
+    "view": "Vizualizați raportul complet"
+  },
+  "task": {
+    "due": "Scadent",
+    "intro": "{assigner} v-a atribuit o sarcină.",
+    "priorities": {
+      "high": "Ridicată",
+      "low": "Scăzută",
+      "medium": "Medie",
+      "urgent": "Urgent"
+    },
+    "priority": "Prioritate",
+    "project": "Proiect",
+    "subject": "{assigner} v-a atribuit: {title}",
+    "view": "Vizualizați sarcina"
+  },
+  "workspaceInvite": {
+    "accept": "Acceptați invitația",
+    "body": "Ați fost invitat în {workspace} pe WeldSuite ca {role}. Acceptați invitația pentru a începe.",
+    "footer": "Această invitație a fost trimisă la {email}. Dacă nu o așteptați, puteți ignora acest e-mail.",
+    "intro": "{inviter} v-a invitat să vă alăturați",
+    "preview": "Alăturați-vă spațiului {workspace} pe WeldSuite.",
+    "subject": "{inviter} v-a invitat în {workspace} pe WeldSuite"
+  }
+}

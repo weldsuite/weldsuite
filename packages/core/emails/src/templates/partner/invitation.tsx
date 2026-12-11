@@ -18,11 +18,11 @@ export default defineTemplate<PartnerInvitationEmailProps>({
   defaultBrand: { kind: 'weldsuite' },
 
   subject: (props, { locale }) =>
-    fill(partnerStrings[locale].invitation.subject, { partner: props.partnerName }),
+    fill(partnerStrings(locale).invitation.subject, { partner: props.partnerName }),
 
   Component: (props) => {
     const { locale, brand } = props;
-    const t = partnerStrings[locale].invitation;
+    const t = partnerStrings(locale).invitation;
     return (
       <EmailLayout
         brand={brand}

@@ -2271,6 +2271,7 @@
   "This webhook belongs to a workflow's webhook trigger. Remove the trigger in the workflow editor instead.": "Deze webhook hoort bij de webhooktrigger van een workflow. Verwijder in plaats daarvan de trigger in de workflow-editor.",
   "This workflow cannot be activated: it uses unsupported or incomplete triggers or actions": "Deze workflow kan niet worden geactiveerd: hij gebruikt niet-ondersteunde of onvolledige triggers of acties",
   "This workflow is not active, so the run would not start. Activate it first.": "Deze workflow is niet actief, dus de uitvoering zou niet starten. Activeer hem eerst.",
+  "This workspace can't start a trial. Choose a plan to subscribe to instead.": "Deze werkruimte kan geen proefperiode starten. Kies in plaats daarvan een abonnement.",
   "This workspace can't take deployments now": "Deze werkruimte kan nu geen deployments accepteren",
   "This workspace has been suspended and is scheduled for deletion.": "Deze werkruimte is opgeschort en staat gepland voor verwijdering.",
   "This workspace has no approved access to {0}.": "Deze werkruimte heeft geen goedgekeurde toegang tot {0}.",

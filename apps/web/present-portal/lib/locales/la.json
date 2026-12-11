@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Praesentatio"
+  },
+  "join": {
+    "title": "Praesentationi se adiungere",
+    "body": "Scribe codicem quem in scaena praesentatoris vides.",
+    "codeLabel": "Codex",
+    "submit": "Adiungere",
+    "submitting": "Coniungeris…",
+    "invalidCode": "Hic codex validus non est. Inspice codicem in scaena.",
+    "notFound": "Nulla praesentatio pro hoc codice currit. Inspice codicem, vel roga praesentatorem.",
+    "failed": "Praesentationi se adiungere non potuisti. Iterum conare.",
+    "tooManyAttempts": "Nimis multi conatus. Exspecta paulisper et iterum conare."
+  },
+  "notFound": {
+    "title": "Pagina non inventa",
+    "body": "Hic nexus ad praesentationem non ducit. Inspice inscriptionem, vel roga eum qui eum misit."
+  },
+  "error": {
+    "title": "Aliquid erravit",
+    "body": "Pagina onerari non potuit. Iterum conare post paulum.",
+    "retry": "Iterum temptare"
+  },
+  "live": {
+    "loading": "Praesentatio oneratur…",
+    "loadFailed": "Praesentatio onerari non potuit.",
+    "retry": "Iterum temptare",
+    "connecting": "Coniungitur…",
+    "reconnecting": "Nexus amissus. Iterum coniungere conamur…",
+    "ended": {
+      "title": "Haec praesentatio finita est",
+      "body": "Gratias quod spectasti.",
+      "joinAnother": "Aliam praesentationem se adiungere"
+    },
+    "waiting": "Exspectatur ut praesentator incipiat.",
+    "slideLabel": "Tabula {number} ex {total}",
+    "slideChanged": "Tabula {number} ex {total}: {title}",
+    "untitledSlide": "Tabula sine titulo",
+    "textHeading": "Textus huius tabulae",
+    "followingHint": "Praesentatorem sequeris."
+  },
+  "poll": {
+    "heading": "Suffragium",
+    "waiting": "Praesentator hoc suffragium nondum aperuit.",
+    "closed": "Hoc suffragium clausum est.",
+    "opened": "Suffragium apertum est: {question}",
+    "closedAnnouncement": "Suffragium clausum est.",
+    "resultsAnnouncement": "Exitus ostenduntur.",
+    "singleHint": "Selige unam optionem.",
+    "multipleHint": "Selige usque ad {max} optiones.",
+    "multipleHintAny": "Selige unam vel plures optiones.",
+    "maxReached": "Maximum {max} optiones seligere potes.",
+    "ratingHint": "Selige aestimationem.",
+    "ratingScale": "Aestimatio a {min} ad {max}",
+    "rankingHint": "Pone optiones in ordine, optima prima. Trahe optionem, utere buttonibus eius, vel preme Alt cum sagittis.",
+    "nameLabel": "Nomen tuum (optionale)",
+    "nameHint": "Sine nomine responsum tuum anonymum est.",
+    "submit": "Mitte responsum",
+    "update": "Responsum mutare",
+    "sending": "Mittitur…",
+    "sent": "Responsum tuum missum est. Mutare potes dum suffragium apertum est.",
+    "updated": "Responsum tuum mutatum est.",
+    "chooseFirst": "Selige primum responsum.",
+    "error": "Responsum tuum mitti non potuit. Iterum conare.",
+    "notOpen": "Hoc suffragium non amplius apertum est.",
+    "rateLimited": "Nimis multa responsa. Exspecta paulisper et iterum conare.",
+    "moveUp": "{option} sursum movere",
+    "moveDown": "{option} deorsum movere",
+    "dragHandle": "Trahe {option} ad ordinem mutandum",
+    "moved": "{option} nunc est numerus {position} ex {total}",
+    "results": "Exitus",
+    "responses": "{count} responsa",
+    "oneResponse": "1 responsum",
+    "average": "Aestimatio media: {value}",
+    "points": "{count} puncta",
+    "votes": "{count} suffragia",
+    "noResultsYet": "Nulla responsa adhuc."
+  },
+  "published": {
+    "passwordTitle": "Haec praesentatio protecta est",
+    "passwordBody": "Scribe tesseram tibi datam ut {title} aperias.",
+    "passwordLabel": "Tessera",
+    "unlock": "Praesentationem aperire",
+    "unlocking": "Aperitur…",
+    "wrongPassword": "Illa tessera recta non est.",
+    "unlockFailed": "Tessera inspici non potuit. Iterum conare.",
+    "notFound": {
+      "title": "Praesentatio non inventa",
+      "body": "Hic nexus non amplius ad praesentationem ducit. Fortasse exspiravit vel revocatus est."
+    },
+    "loading": "Praesentatio oneratur…",
+    "loadFailed": "Praesentatio onerari non potuit.",
+    "retry": "Iterum temptare",
+    "sessionExpired": "Inspectio tesserae exspiravit. Scribe tesseram iterum.",
+    "controls": "Moderamina praesentationis",
+    "previous": "Tabula prior",
+    "next": "Tabula proxima",
+    "play": "Automatice ludere",
+    "pause": "Intermittere",
+    "slideOf": "Tabula {number} ex {total}",
+    "slidePicker": "Ad tabulam ire",
+    "slideChanged": "Tabula {number} ex {total}: {title}",
+    "untitledSlide": "Tabula sine titulo",
+    "keyboardHint": "Utere sagittis ut inter tabulas moveas.",
+    "emptyDeck": "Haec praesentatio nullas tabulas habet."
+  }
+}

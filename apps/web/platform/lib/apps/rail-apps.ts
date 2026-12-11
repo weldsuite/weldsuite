@@ -1,4 +1,5 @@
 import type { InstalledApp } from '@/lib/api/apps';
+import { rememberAppCodes, sortByAppOrder } from './app-rail-order';
 
 /**
  * WeldAgent isn't an installed app (every workspace has it when the edition
@@ -20,8 +21,8 @@ export function railAppHref(appCode: string, appType?: 'system' | 'user' | 'obje
 }
 
 /**
- * The installed apps plus WeldAgent when the edition offers it. WeldAgent goes
- * last until the user drags it elsewhere; the saved rail order does the rest.
+ * The installed apps plus WeldAgent when the edition offers it. Where each one
+ * sits is up to the rail's order (`rememberRailAppCodes`).
  */
 export function withAgentRailApp(
   installedApps: InstalledApp[],
@@ -43,4 +44,37 @@ export function withAgentRailApp(
       appType: 'system',
     },
   ];
+}
+
+/**
+ * The rail's known order (see `app-rail-order.ts`) with the apps it shows now.
+ * Installed apps the order doesn't have yet are placed by `rememberAppCodes`
+ * from the server's order, and WeldAgent, when the edition offers it and the
+ * order lacks it, goes after them. Once the order holds WeldAgent it keeps its
+ * slot like an installed app: apps installed later go below it.
+ */
+export function rememberRailAppCodes(
+  known: readonly string[],
+  installedApps: readonly InstalledApp[],
+  agentOffered: boolean,
+): string[] {
+  const out = rememberAppCodes(known, installedApps.map((a) => a.appCode));
+  if (agentOffered && !out.includes(WELDAGENT_RAIL_CODE)) out.push(WELDAGENT_RAIL_CODE);
+  return out;
+}
+
+/**
+ * The rail's apps, WeldAgent included, in the user's saved order (`null` when
+ * they never dragged): what the desktop rail shows, for rails that only
+ * display it.
+ */
+export function orderRailApps(
+  installedApps: InstalledApp[],
+  savedOrder: readonly string[] | null,
+  agent: { offered: boolean; name: string },
+): InstalledApp[] {
+  return sortByAppOrder(
+    withAgentRailApp(installedApps, agent),
+    rememberRailAppCodes(savedOrder ?? [], installedApps, agent.offered),
+  );
 }

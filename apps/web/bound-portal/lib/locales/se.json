@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "E-poastaheivehusat",
+    "unsubscribeTitle": "Čuvke eret · {workspace}",
+    "preferencesTitle": "E-poastaheivehusat · {workspace}",
+    "confirmTitle": "Dohkket du diŋgun"
+  },
+  "notFound": {
+    "title": "Siidu ii gávdnon",
+    "body": "Dás ii leat maidege. Raba liŋka e-poastas maid oaččuide."
+  },
+  "invalid": {
+    "title": "Dát liŋka ii šat doaimma",
+    "body": "Raba liŋka ođđasat e-poastas sáddejeaddjis."
+  },
+  "error": {
+    "title": "Juoga manai boastut",
+    "body": "Mii eat sáhttán viežžat dán siiddu. Dárkkis oktavuođa ja geahččal fas.",
+    "retry": "Geahččal fas"
+  },
+  "rateLimited": "Menddo ollu geahččalusat. Vuordde minuhta ja geahččal fas.",
+  "unsubscribe": {
+    "title": "Čuvke eret",
+    "intro": "Don oaččut e-poastaid {workspace}:s čujuhussii {email}.",
+    "topicIntro": "Dát e-poasta sáddejuvvui dutnje oassin {topic}:s.",
+    "topicButton": "Čuvke eret {topic}:s",
+    "allButton": "Čuvke eret buohkain",
+    "reasonLegend": "Manin čuvket eret? (eaktodáhtolaš)",
+    "reasons": {
+      "tooMany": "Oažžun menddo ollu e-poastaid",
+      "notRelevant": "E-poasttat eai leat relevánta munnje",
+      "neverSignedUp": "Mun in goassige čálihan dáidda e-poastaide",
+      "other": "Eará sivva"
+    },
+    "detailsLabel": "Leago maidege maid háliidat lasihit? (eaktodáhtolaš)",
+    "working": "Čuvkemin eret…",
+    "failed": "Mii eat sáhttán čuvket du eret. Geahččal fas.",
+    "doneTopicTitle": "Don leat čuvkejuvvon eret {topic}:s",
+    "doneTopicBody": "{workspace} ii šat sádde {topic}-e-poastaid čujuhussii {email}. E-poasta mii juo lei mannamin sáhttá vel boahtit.",
+    "doneAllTitle": "Don leat čuvkejuvvon eret",
+    "doneAllBody": "{workspace} ii šat sádde márkanbuvttadanvuohkiid e-poastaid čujuhussii {email}. E-poasta mii juo lei mannamin sáhttá vel boahtit.",
+    "preferencesLink": "Hálddaš du e-poastaheivehusaid"
+  },
+  "preferences": {
+    "title": "E-poastaheivehusat",
+    "intro": "Válljes makkár e-poastaid {workspace} sádde čujuhussii {email}.",
+    "legend": "Fáttát",
+    "empty": "Ii leat fáttáid maid válljet.",
+    "save": "Vurke heivehusaid",
+    "saving": "Vurkemin…",
+    "saved": "Du heivehusat leat vurkejuvvon.",
+    "failed": "Mii eat sáhttán vurket du heivehusaid. Geahččal fas.",
+    "unsubscribeAll": "Čuvke eret buohkain",
+    "unsubscribedAll": "Don leat čuvkejuvvon eret buohkain. Rahpa fáddá fas ja vurke vai oaččut dan fas."
+  },
+  "confirm": {
+    "working": "Dohkkeheamen du diŋgun…",
+    "noScript": "Válljes boallu vai dohkkehat du diŋgun.",
+    "submit": "Dohkket mu diŋgun",
+    "confirmedTitle": "Du diŋgun lea dohkkehuvvon",
+    "confirmedBody": "Giitu. Don oaččut e-poastaid {workspace}:s dán čujuhussii.",
+    "confirmedGeneric": "Giitu. Don oaččut e-poastaid maid čálihit.",
+    "topicsLabel": "Don leat diŋgon:",
+    "expiredTitle": "Dát liŋka lea nohkan",
+    "expiredBody": "Dohkkehanliŋkkat doibmet 7 beaivvi. Čálit fas vai oaččut ođđa.",
+    "invalidTitle": "Dát liŋka ii doaimma",
+    "invalidBody": "Dát dohkkehanliŋka ii leat gustovaš. Dárkkis ahte rahpet olles liŋka e-poastas.",
+    "failed": "Mii eat sáhttán dohkket du diŋgumiid. Geahččal fas."
+  }
+}

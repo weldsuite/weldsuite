@@ -65,6 +65,23 @@ describe('ManageSeatsAction', () => {
     expect(mocks.toastSuccess).not.toHaveBeenCalled();
   });
 
+  it('says nothing is charged until the free trial ends, and that seats change at once', async () => {
+    mocks.updateSeats.mockResolvedValue({ success: true, purchasedSeats: 3, scheduled: false });
+    const user = userEvent.setup();
+    render(<ManageSeatsAction subscription={{ ...SUBSCRIPTION, trialEndsAt: '2026-12-24T12:00:00.000Z' }} planLimits={LIMITS} />);
+    await user.click(screen.getByRole('button', { name: 'sweep.settings.billing.manageSeatsButton' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/No charge until your free trial ends/)).toBeInTheDocument();
+  });
+
+  it('shows no trial note outside the trial', async () => {
+    const user = userEvent.setup();
+    render(<ManageSeatsAction subscription={SUBSCRIPTION} planLimits={LIMITS} />);
+    await user.click(screen.getByRole('button', { name: 'sweep.settings.billing.manageSeatsButton' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).queryByText(/No charge until your free trial ends/)).not.toBeInTheDocument();
+  });
+
   it('shows why a seat change was refused', async () => {
     mocks.updateSeats.mockRejectedValue(new Error('No active subscription'));
     await addOneSeat();

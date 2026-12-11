@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "Preferenzas dad e-mail",
+    "unsubscribeTitle": "Terminar l'abunament · {workspace}",
+    "preferencesTitle": "Preferenzas dad e-mail · {workspace}",
+    "confirmTitle": "Confermar Voss abunament"
+  },
+  "notFound": {
+    "title": "Pagina betg chattada",
+    "body": "Qua n'è nagut. Avrai la colliaziun en l'e-mail che Vus avais retschavì."
+  },
+  "invalid": {
+    "title": "Questa colliaziun na funcziuna betg pli",
+    "body": "Avrai la colliaziun en in e-mail pli recent dal trametter."
+  },
+  "error": {
+    "title": "Insatge n'ha betg funcziunà",
+    "body": "Questa pagina n'ha betg pudì vegnir chargiada. Controllai Vossa colliaziun e empruvai danovamain.",
+    "retry": "Empruvar danovamain"
+  },
+  "rateLimited": "Memia blers empruvs. Spetgai ina minuta ed empruvai danovamain.",
+  "unsubscribe": {
+    "title": "Terminar l'abunament",
+    "intro": "Vus retschaveis e-mails da {workspace} a {email}.",
+    "topicIntro": "Quest e-mail è vegnì trametti a Vus sco part da {topic}.",
+    "topicButton": "Terminar l'abunament da {topic}",
+    "allButton": "Terminar tut ils abunaments",
+    "reasonLegend": "Pertge terminais Vus l'abunament? (opziunal)",
+    "reasons": {
+      "tooMany": "Jau retschaiv memia blers e-mails",
+      "notRelevant": "Ils e-mails n'èn betg relevants per mai",
+      "neverSignedUp": "Jau n'hai mai s'annunzià per questas e-mails",
+      "other": "Auter motiv"
+    },
+    "detailsLabel": "Avais Vus insatge per agiuntar? (opziunal)",
+    "working": "Terminar l'abunament…",
+    "failed": "Nus n'avain betg pudì terminar Voss abunament. Empruvai danovamain.",
+    "doneTopicTitle": "Vus avais terminà l'abunament da {topic}",
+    "doneTopicBody": "{workspace} na trametta pli e-mails {topic} a {email}. In e-mail ch'era gia sin viadi po anc arrivar.",
+    "doneAllTitle": "Vus avais terminà l'abunament",
+    "doneAllBody": "{workspace} na trametta pli e-mails da marketing a {email}. In e-mail ch'era gia sin viadi po anc arrivar.",
+    "preferencesLink": "Administrar Vossas preferenzas dad e-mail"
+  },
+  "preferences": {
+    "title": "Preferenzas dad e-mail",
+    "intro": "Tscherni, tge e-mails che {workspace} trametta a {email}.",
+    "legend": "Temas",
+    "empty": "Nagins temas da tscherner.",
+    "save": "Memorisar las preferenzas",
+    "saving": "Memorisar…",
+    "saved": "Vossas preferenzas èn memorisadas.",
+    "failed": "Nus n'avain betg pudì memorisar Vossas preferenzas. Empruvai danovamain.",
+    "unsubscribeAll": "Terminar tut ils abunaments",
+    "unsubscribedAll": "Vus avais terminà tut ils abunaments. Activai puspè in tema e memorisai per al retschaiver danovamain."
+  },
+  "confirm": {
+    "working": "Confermar Voss abunament…",
+    "noScript": "Tscherni il buttun per confermar Voss abunament.",
+    "submit": "Confermar mi'abunament",
+    "confirmedTitle": "Voss abunament è confermà",
+    "confirmedBody": "Engraziel. Vus retschaveis e-mails da {workspace} a questa adressa.",
+    "confirmedGeneric": "Engraziel. Vus retschaveis ils e-mails per ils quals Vus vais s'annunzià.",
+    "topicsLabel": "Vus essas abunà a:",
+    "expiredTitle": "Questa colliaziun è scadida",
+    "expiredBody": "Colliaziuns da confermaziun funcziunan durant 7 dis. Annunziai Vus danovamain per retschaiver ina nova.",
+    "invalidTitle": "Questa colliaziun na funcziuna betg",
+    "invalidBody": "Questa colliaziun da confermaziun n'è betg valaivla. Controllai che Vus avais avert l'entira colliaziun da l'e-mail.",
+    "failed": "Nus n'avain betg pudì confermar Voss abunament. Empruvai danovamain."
+  }
+}

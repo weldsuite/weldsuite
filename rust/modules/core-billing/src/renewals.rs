@@ -305,9 +305,14 @@ async fn sweep_past_due(
         .all(&orm(&state.master))
         .await?;
     for (workspace_id, open) in expired {
-        engine::end_subscription(state, &state.master, &workspace_id, now).await?;
+        let ended = engine::end_subscription(state, &state.master, &workspace_id, now).await?;
         report.ended += 1;
-        if let Some(open) = open {
+        // The email says the workspace is on Free now: not so where a paid
+        // plan is required (a trial's workspace, ADR BILL-020), which the
+        // platform's lock screen asks to pay before its deletion instead.
+        if ended == engine::Ended::DowngradedToFree
+            && let Some(open) = open
+        {
             let _ =
                 settle::mail(state, &workspace_id, &open, BillingMailKind::PlanEnded, now).await;
         }

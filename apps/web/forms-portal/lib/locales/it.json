@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "defaultTitle": "Modulo",
+    "landingTitle": "WeldForms",
+    "landingDescription": "Moduli e sondaggi creati con WeldForms."
+  },
+  "landing": {
+    "title": "WeldForms",
+    "body": "Apri il link di un modulo per rispondere."
+  },
+  "notFound": {
+    "title": "Modulo non trovato",
+    "body": "Questo link non porta a un modulo. Controlla l’indirizzo o chiedi alla persona che te l’ha inviato."
+  },
+  "states": {
+    "closed": {
+      "title": "Questo modulo è chiuso",
+      "body": "Al momento non accetta risposte."
+    },
+    "not_open_yet": {
+      "title": "Questo modulo non è ancora aperto",
+      "body": "Inizierà ad accettare risposte più tardi. Riprova allora."
+    },
+    "past_close_date": {
+      "title": "Questo modulo è chiuso",
+      "body": "La data di chiusura è passata, quindi non accetta più risposte."
+    },
+    "limit_reached": {
+      "title": "Questo modulo è completo",
+      "body": "Ha raggiunto il numero massimo di risposte."
+    },
+    "over_quota": {
+      "title": "Questo modulo non può accettare risposte al momento",
+      "body": "Contatta la persona che ti ha inviato il link."
+    },
+    "suspended": {
+      "title": "Questo modulo non è disponibile",
+      "body": "È stato rimosso dalla pubblicazione dopo una segnalazione."
+    },
+    "held": {
+      "title": "Questo modulo non è ancora disponibile",
+      "body": "È in revisione e tornerà disponibile se la supera."
+    },
+    "unpublished": {
+      "title": "Questo modulo non è disponibile",
+      "body": "Non è ancora stato pubblicato."
+    }
+  },
+  "members": {
+    "title": "Possono rispondere solo i membri dello spazio di lavoro",
+    "body": "Accedi a WeldSuite per aprire questo modulo.",
+    "button": "Apri in WeldSuite"
+  },
+  "completed": {
+    "title": "Hai già risposto",
+    "body": "Questo modulo accetta una risposta per persona. Grazie per la tua."
+  },
+  "invitation": {
+    "revokedTitle": "Questo invito non è più valido",
+    "revokedBody": "La persona che l’ha inviato lo ha ritirato. Chiedile un nuovo link.",
+    "invalidTitle": "Questo link di invito non funziona",
+    "invalidBody": "Controlla di aver copiato l’intero link, o chiedi alla persona che l’ha inviato."
+  },
+  "loading": "Apertura del modulo",
+  "error": {
+    "title": "Si è verificato un errore",
+    "body": "Impossibile aprire il modulo. Controlla la connessione e riprova.",
+    "retry": "Riprova"
+  },
+  "submit": {
+    "rejected": "Le tue risposte non sono state accettate. Attendi qualche secondo e inviale di nuovo.",
+    "rateLimited": "Al momento si stanno inviando troppe risposte. Attendi un minuto e riprova.",
+    "alreadySubmitted": "Queste risposte sono già state inviate.",
+    "failed": "Impossibile inviare le tue risposte. Riprova."
+  },
+  "verify": {
+    "emailTitle": "Verifica il tuo indirizzo e-mail",
+    "emailBody": "Questo modulo richiede un indirizzo e-mail verificato. Ti invieremo un codice di 6 cifre.",
+    "emailLabel": "Indirizzo email",
+    "emailPlaceholder": "nome@esempio.com",
+    "sendCode": "Invia codice",
+    "sending": "Invio in corso",
+    "codeTitle": "Inserisci il tuo codice",
+    "codeBody": "Abbiamo inviato un codice di 6 cifre a {email}. È valido per 10 minuti.",
+    "codeLabel": "Codice di 6 cifre",
+    "verify": "Continua",
+    "verifying": "Conto corrente",
+    "wrongCode": "Il codice non è corretto. Restano {attemptsLeft} tentativi.",
+    "locked": "Troppi codici errati. Riprova tra 15 minuti.",
+    "rateLimited": "Troppe richieste. Attendi un momento e riprova.",
+    "resend": "Invia un nuovo codice",
+    "changeEmail": "Usa un altro indirizzo",
+    "sent": "Un nuovo codice è in arrivo.",
+    "botFailed": "Il controllo che tu sia una persona non è riuscito. Ricarica la pagina e riprova.",
+    "generic": "Non ha funzionato. Riprova."
+  },
+  "botCheck": {
+    "checking": "Verifica che tu sia una persona in corso",
+    "unavailable": "Impossibile caricare il controllo che tu sia una persona. Disattiva i blocchi dei contenuti per questa pagina e ricarica."
+  },
+  "footer": {
+    "badge": "Realizzato con WeldForms",
+    "passwords": "Non inviare mai password tramite WeldForms.",
+    "report": "Segnala abuso"
+  },
+  "report": {
+    "title": "Segnala questo modulo",
+    "body": "Dicci cosa non va. Il nostro team esamina ogni segnalazione.",
+    "reasonLabel": "Qual è il problema?",
+    "reasons": {
+      "phishing": "Chiede password o tenta di rubare informazioni",
+      "spam": "È spam",
+      "illegal": "È illegale o dannoso",
+      "other": "Altro"
+    },
+    "detailsLabel": "Dettagli (facoltativi)",
+    "detailsPlaceholder": "Cosa hai visto?",
+    "emailLabel": "La tua e-mail (facoltativa)",
+    "emailPlaceholder": "Per poterti ricontattare",
+    "cancel": "Annulla",
+    "submit": "Invia segnalazione",
+    "submitting": "Invio in corso",
+    "thanksTitle": "Grazie",
+    "thanksBody": "Abbiamo ricevuto la tua segnalazione.",
+    "failed": "Impossibile inviare la segnalazione. Riprova.",
+    "close": "Chiudi"
+  },
+  "renderer": {
+    "next": "Avanti",
+    "ok": "OK",
+    "submit": "Invia",
+    "back": "Indietro",
+    "start": "Inizia",
+    "shiftEnterHint": "Maiusc + Invio per andare a capo",
+    "typeAnswer": "Scrivi qui la tua risposta...",
+    "other": "Altro",
+    "otherPlaceholder": "Scrivi la tua risposta",
+    "chooseUpTo": "Scegli fino a {max}",
+    "chooseAtLeast": "Scegli almeno {min}",
+    "chooseBetween": "Scegli da {min} a {max}",
+    "chooseAny": "Scegli quante ne vuoi",
+    "yes": "Sì",
+    "no": "No",
+    "accept": "Accetto",
+    "decline": "Non accetto",
+    "select": "Seleziona un’opzione",
+    "search": "Cerca",
+    "noResults": "Nessun risultato",
+    "dropFiles": "Trascina qui i file",
+    "browse": "Scegli un file",
+    "removeFile": "Rimuovi {name}",
+    "uploading": "Caricamento in corso",
+    "uploadFailed": "Caricamento non riuscito. Riprova.",
+    "fileTooLarge": "Questo file supera {max} MB.",
+    "fileTypeNotAllowed": "Questo tipo di file non è consentito.",
+    "signatureHint": "Firma nel riquadro",
+    "signatureClear": "Cancella",
+    "signatureSaving": "Salvataggio della firma",
+    "signatureSaved": "Firma salvata",
+    "rankingHint": "Trascina le opzioni, o usa le frecce, per metterle in ordine",
+    "rankingKeep": "Mantieni questo ordine",
+    "moveUp": "Sposta {item} su",
+    "moveDown": "Sposta {item} giù",
+    "ratingOption": "{value} su {max}",
+    "progressLabel": "Avanzamento",
+    "progressPercent": "{percent}% completato",
+    "progressProportion": "{current} di {total}",
+    "pageOf": "Pagina {current} di {total}",
+    "day": "Giorno",
+    "month": "Mese",
+    "year": "Anno",
+    "firstName": "Nome",
+    "lastName": "Cognome",
+    "email": "Email",
+    "phone": "Telefono",
+    "company": "Azienda",
+    "line1": "Indirizzo",
+    "line2": "Indirizzo, riga 2",
+    "city": "Città",
+    "state": "Stato o provincia",
+    "postalCode": "CAP",
+    "country": "Paese",
+    "required": "obbligatorio",
+    "optional": "facoltativo",
+    "submitting": "Invio in corso",
+    "submitFailed": "Impossibile inviare le tue risposte. Controlla la connessione e riprova.",
+    "fixErrors": "Alcune risposte richiedono la tua attenzione.",
+    "yourScore": "Il tuo punteggio: {score}",
+    "quizHeading": "Le tue risposte",
+    "quizCorrect": "Corretta",
+    "quizIncorrect": "Errata",
+    "yourAnswer": "La tua risposta",
+    "correctAnswer": "Risposta corretta",
+    "noAnswer": "Nessuna risposta",
+    "redirecting": "Ti stiamo reindirizzando...",
+    "previewRedirect": "I rispondenti vengono inviati a {url}",
+    "video": "Video",
+    "errors": {
+      "required": "Questa domanda richiede una risposta",
+      "invalid": "Questa risposta non è valida",
+      "invalid_email": "Inserisci un indirizzo email valido",
+      "invalid_url": "Inserisci un indirizzo web valido",
+      "invalid_phone": "Inserisci un numero di telefono valido",
+      "invalid_date": "Inserisci una data valida",
+      "date_too_early": "La data non può essere precedente al {min}",
+      "date_too_late": "La data non può essere successiva al {max}",
+      "too_long": "Usa al massimo {max} caratteri",
+      "too_small": "Il numero deve essere almeno {min}",
+      "too_large": "Il numero deve essere al massimo {max}",
+      "not_integer": "Usa un numero intero",
+      "too_many_decimals": "Usa al massimo {decimals} decimali",
+      "invalid_choice": "Scegli una delle opzioni",
+      "too_few_choices": "Scegli almeno {min}",
+      "too_many_choices": "Scegli al massimo {max}",
+      "must_accept": "Devi accettare per continuare",
+      "too_many_files": "Puoi aggiungere al massimo {max} file"
+    }
+  }
+}

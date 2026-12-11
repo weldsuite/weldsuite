@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "E-posti eelistused",
+    "unsubscribeTitle": "Tellimuse tühistamine · {workspace}",
+    "preferencesTitle": "E-posti eelistused · {workspace}",
+    "confirmTitle": "Kinnita oma tellimus"
+  },
+  "notFound": {
+    "title": "Lehte ei leitud",
+    "body": "Siin pole midagi. Ava link saadud e-kirjas."
+  },
+  "invalid": {
+    "title": "See link enam ei tööta",
+    "body": "Ava link saatja uuemas e-kirjas."
+  },
+  "error": {
+    "title": "Midagi läks valesti",
+    "body": "Seda lehte ei õnnestunud laadida. Kontrolli ühendust ja proovi uuesti.",
+    "retry": "Proovi uuesti"
+  },
+  "rateLimited": "Liiga palju katseid. Oota minut ja proovi uuesti.",
+  "unsubscribe": {
+    "title": "Loobu tellimusest",
+    "intro": "Saad tööruumilt {workspace} e-kirju aadressil {email}.",
+    "topicIntro": "See e-kiri saadeti sulle teema {topic} raames.",
+    "topicButton": "Loobu teemast {topic}",
+    "allButton": "Loobu kõigest",
+    "reasonLegend": "Miks tellimusest loobud? (valikuline)",
+    "reasons": {
+      "tooMany": "Saan liiga palju e-kirju",
+      "notRelevant": "E-kirjad ei ole minu jaoks asjakohased",
+      "neverSignedUp": "Ma pole neile e-kirjadele kunagi registreerunud",
+      "other": "Muu põhjus"
+    },
+    "detailsLabel": "Kas soovid midagi lisada? (valikuline)",
+    "working": "Tellimusest loobumine…",
+    "failed": "Tellimusest loobumine ebaõnnestus. Proovi uuesti.",
+    "doneTopicTitle": "Oled teemast {topic} loobunud",
+    "doneTopicBody": "{workspace} ei saada enam aadressile {email} teemaga {topic} seotud e-kirju. Juba teel olnud e-kiri võib siiski kohale jõuda.",
+    "doneAllTitle": "Oled tellimusest loobunud",
+    "doneAllBody": "{workspace} ei saada enam aadressile {email} turundusmeile. Juba teel olnud e-kiri võib siiski kohale jõuda.",
+    "preferencesLink": "Halda oma e-posti eelistusi"
+  },
+  "preferences": {
+    "title": "E-posti eelistused",
+    "intro": "Vali, milliseid e-kirju {workspace} aadressile {email} saadab.",
+    "legend": "Teemad",
+    "empty": "Valida pole ühtegi teemat.",
+    "save": "Salvesta eelistused",
+    "saving": "Salvestamine…",
+    "saved": "Sinu eelistused on salvestatud.",
+    "failed": "Eelistusi ei õnnestunud salvestada. Proovi uuesti.",
+    "unsubscribeAll": "Loobu kõigest",
+    "unsubscribedAll": "Oled kõigest loobunud. Teema uuesti saamiseks lülita see tagasi sisse ja salvesta."
+  },
+  "confirm": {
+    "working": "Tellimuse kinnitamine…",
+    "noScript": "Tellimuse kinnitamiseks vali nupp.",
+    "submit": "Kinnita minu tellimus",
+    "confirmedTitle": "Sinu tellimus on kinnitatud",
+    "confirmedBody": "Täname. Saad tööruumilt {workspace} e-kirju sellele aadressile.",
+    "confirmedGeneric": "Täname. Saad e-kirju, mille tellisid.",
+    "topicsLabel": "Oled tellinud:",
+    "expiredTitle": "See link on aegunud",
+    "expiredBody": "Kinnituslingid kehtivad 7 päeva. Uue saamiseks registreeru uuesti.",
+    "invalidTitle": "See link ei tööta",
+    "invalidBody": "See kinnituslink ei kehti. Veendu, et avasid e-kirjast kogu lingi.",
+    "failed": "Sinu tellimust ei õnnestunud kinnitada. Proovi uuesti."
+  }
+}

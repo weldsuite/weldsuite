@@ -149,7 +149,7 @@
     "permissionBody": "Lig do WeldChat an micreafón (agus an ceamara le haghaidh físe) a úsáid sna Socruithe chun páirt a ghlacadh i nglaonna.",
     "fullScreenTitle": "Ring when WeldChat is closed",
     "fullScreenBody": "To show incoming calls while WeldChat is closed or your phone is locked, allow WeldChat to use full screen notifications.",
-    "fullScreenLater": "Not now"
+    "fullScreenLater": "Ní anois"
   },
   "channel": {
     "loadingTitle": "Ag lódáil…",

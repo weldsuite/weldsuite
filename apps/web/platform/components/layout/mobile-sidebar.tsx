@@ -41,6 +41,8 @@ import { PartnerPortalMobileEntry } from '@/components/partner/partner-portal-li
 import { LucideDynamicIcon } from '@weldsuite/ui/components/lucide-dynamic-icon';
 import { ColoredSquareIcon } from '@/components/layout/colored-square-icon';
 import { isModuleOffered } from '@/lib/edition';
+import { orderRailApps, railAppHref } from '@/lib/apps/rail-apps';
+import { useSidebarAppOrder } from '@/hooks/queries/use-ui-preference';
 
 const iconMap: Record<string, React.ReactNode> = {
   wms: <Warehouse className="h-5 w-5" />,
@@ -48,16 +50,6 @@ const iconMap: Record<string, React.ReactNode> = {
 
 interface MobileSidebarProps {
   installedApps: InstalledApp[];
-}
-
-/**
- * Mirrors `appHref` in app-sidebar-client.tsx — WeldApps live at `/apps/{code}`,
- * WeldObjects at `/objects/{slug}`. Keep the two in step.
- */
-function appHref(appCode: string, appType?: 'system' | 'user' | 'object'): string {
-  if (appType === 'user') return `/apps/${appCode}`;
-  if (appType === 'object') return `/objects/${appCode}`;
-  return `/${appCode}`;
 }
 
 interface RailIconProps {
@@ -126,6 +118,14 @@ export function MobileSidebar({ installedApps }: Readonly<MobileSidebarProps>) {
   // App Store is owner/admin-only (install/uninstall surface) — hide otherwise.
   const { data: canManageApps } = useCanManageApps();
   const { data: betaAppCodes } = useBetaAppCodes();
+  // The desktop rail's apps in its order: WeldAgent (edition flag: needs the
+  // agent module) sits among the installed apps wherever the user dragged it.
+  const { order: savedAppOrder } = useSidebarAppOrder();
+  const agentLabel = t.navigation.aiAgents;
+  const railApps = React.useMemo(
+    () => orderRailApps(installedApps, savedAppOrder, { offered: isModuleOffered('agent'), name: agentLabel }),
+    [installedApps, agentLabel, savedAppOrder],
+  );
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === 'dark';
   const [showWorkspaces, setShowWorkspaces] = React.useState(false);
@@ -288,9 +288,9 @@ export function MobileSidebar({ installedApps }: Readonly<MobileSidebarProps>) {
             ),
           })}
 
-          {/* Installed Apps */}
-          {installedApps.map((app) => {
-            const appPath = appHref(app.appCode, app.appType);
+          {/* Installed Apps, WeldAgent included */}
+          {railApps.map((app) => {
+            const appPath = railAppHref(app.appCode, app.appType);
             const showBeta = betaAppCodes?.has(app.appCode) ?? false;
             return (
               <React.Fragment key={app.id}>
@@ -308,23 +308,6 @@ export function MobileSidebar({ installedApps }: Readonly<MobileSidebarProps>) {
           })}
 
           <div className="flex-1" />
-
-          {/* AI Agents (edition flag: needs the agent module) */}
-          {isModuleOffered('agent') && renderRailButton({
-            isActive: isAppActive('/agents'),
-            onClick: () => handleAppClick('agents', '/agents'),
-            title: t.navigation.aiAgents,
-            refIfActive: true,
-            grayscaleWhenInactive: false,
-            showBeta: betaAppCodes?.has('weldagent') ?? false,
-            children: (
-              <img
-                src="/assets/images/weldagent/icon.svg"
-                alt="WeldAgent"
-                className="h-6 w-6"
-              />
-            ),
-          })}
 
           {/* App Store — only for users who can manage apps */}
           {canManageApps && renderRailButton({

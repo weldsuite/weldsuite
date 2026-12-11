@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "Preferències de correu electrònic",
+    "unsubscribeTitle": "Cancel·la la subscripció · {workspace}",
+    "preferencesTitle": "Preferències de correu electrònic · {workspace}",
+    "confirmTitle": "Confirma la teva subscripció"
+  },
+  "notFound": {
+    "title": "No s'ha trobat la pàgina",
+    "body": "Aquí no hi ha res. Obre l'enllaç del correu electrònic que has rebut."
+  },
+  "invalid": {
+    "title": "Aquest enllaç ja no funciona",
+    "body": "Obre l'enllaç d'un correu més recent del remitent."
+  },
+  "error": {
+    "title": "Alguna cosa ha anat malament",
+    "body": "No hem pogut carregar aquesta pàgina. Comprova la connexió i torna-ho a provar.",
+    "retry": "Torna-ho a provar"
+  },
+  "rateLimited": "Massa intents. Espera un minut i torna-ho a provar.",
+  "unsubscribe": {
+    "title": "Cancel·la la subscripció",
+    "intro": "Reps correus electrònics de {workspace} a {email}.",
+    "topicIntro": "Aquest correu t'ha arribat com a part de {topic}.",
+    "topicButton": "Cancel·la la subscripció a {topic}",
+    "allButton": "Cancel·la la subscripció a tot",
+    "reasonLegend": "Per què cancel·les la subscripció? (opcional)",
+    "reasons": {
+      "tooMany": "Rebo massa correus",
+      "notRelevant": "Els correus no m'interessen",
+      "neverSignedUp": "Mai no m'he subscrit a aquests correus",
+      "other": "Un altre motiu"
+    },
+    "detailsLabel": "Vols afegir alguna cosa? (opcional)",
+    "working": "Cancel·lant la subscripció…",
+    "failed": "No hem pogut cancel·lar la teva subscripció. Torna-ho a provar.",
+    "doneTopicTitle": "Has cancel·lat la subscripció a {topic}",
+    "doneTopicBody": "{workspace} ja no enviarà correus de {topic} a {email}. Un correu que ja estigués en camí encara pot arribar.",
+    "doneAllTitle": "Has cancel·lat la subscripció",
+    "doneAllBody": "{workspace} ja no enviarà correus de màrqueting a {email}. Un correu que ja estigués en camí encara pot arribar.",
+    "preferencesLink": "Gestiona les teves preferències de correu electrònic"
+  },
+  "preferences": {
+    "title": "Preferències de correu electrònic",
+    "intro": "Tria quins correus envia {workspace} a {email}.",
+    "legend": "Temes",
+    "empty": "No hi ha temes per triar.",
+    "save": "Desa les preferències",
+    "saving": "Desant…",
+    "saved": "Les teves preferències s'han desat.",
+    "failed": "No hem pogut desar les teves preferències. Torna-ho a provar.",
+    "unsubscribeAll": "Cancel·la la subscripció a tot",
+    "unsubscribedAll": "Has cancel·lat la subscripció a tot. Torna a activar un tema i desa per tornar-lo a rebre."
+  },
+  "confirm": {
+    "working": "Confirmant la teva subscripció…",
+    "noScript": "Selecciona el botó per confirmar la teva subscripció.",
+    "submit": "Confirma la meva subscripció",
+    "confirmedTitle": "La teva subscripció està confirmada",
+    "confirmedBody": "Gràcies. Rebràs correus de {workspace} a aquesta adreça.",
+    "confirmedGeneric": "Gràcies. Rebràs els correus als quals t'has subscrit.",
+    "topicsLabel": "Estàs subscrit a:",
+    "expiredTitle": "Aquest enllaç ha caducat",
+    "expiredBody": "Els enllaços de confirmació funcionen durant 7 dies. Torna a subscriure't per rebre'n un de nou.",
+    "invalidTitle": "Aquest enllaç no funciona",
+    "invalidBody": "Aquest enllaç de confirmació no és vàlid. Assegura't d'haver obert l'enllaç sencer del correu.",
+    "failed": "No hem pogut confirmar la teva subscripció. Torna-ho a provar."
+  }
+}

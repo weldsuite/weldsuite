@@ -1,6 +1,13 @@
 
 /**
- * WorkspaceLockGate — post-trial paywall.
+ * WorkspaceLockGate — the app's two billing gates.
+ *
+ * 1. No plan yet: a new workspace has to start its free trial. While
+ *    `GET /api/billing/subscription` answers `trialAvailable: true` the app
+ *    renders `StartTrialGate` instead (`start-trial-gate.tsx`, decided in
+ *    `trial-gate.ts`), including the screens for coming back from Mollie's
+ *    card step. `isLocked` is false in that state.
+ * 2. Post-trial paywall.
  *
  * When a workspace's 14-day trial (or subscription) ends without a payment
  * method on file, `GET /api/billing/subscription` answers `isLocked: true`.
@@ -16,7 +23,7 @@
  * returned `url`. Regular members see a message to ask an owner/admin.
  */
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { AlertTriangle, Loader2 } from 'lucide-react';
 import { differenceInCalendarDays } from 'date-fns';
 import { formatDate } from '@/lib/utils';
@@ -29,8 +36,12 @@ import { useI18n } from '@/lib/i18n/provider';
 import {
   useSubscription,
   useBillingPlans,
+  useBillingCheckoutStatus,
   useChangePlan,
 } from '@/hooks/queries/use-billing-queries';
+import { StartTrialGate } from './start-trial-gate';
+import { resolveTrialGateView } from './trial-gate';
+import { useTrialReturn } from './use-trial-return';
 
 /** Plan the lockout checkout offers — mirrors the Business-plan checkout CTA on the Plans page. */
 const LOCKOUT_TARGET_PLAN_SLUG = 'business';
@@ -63,14 +74,35 @@ export function WorkspaceLockGate({ children }: Readonly<WorkspaceLockGateProps>
   const { t } = useI18n();
   const ts = t.settings.billing.lockout;
   const { organization } = useOrganization();
-  const { isOwner, role } = usePermissions();
-  const { data: subscription, isLoading: isSubscriptionLoading } = useSubscription();
+  const { isOwner, role, can } = usePermissions();
+  const trialReturn = useTrialReturn();
+  // Back from Mollie the trial starts when the webhook settles the payment, so poll until it has.
+  const waitingForTrial = trialReturn.checkoutId !== null && !trialReturn.waitedTooLong;
+  const { data: subscription, isLoading: isSubscriptionLoading, refetch: refetchSubscription } = useSubscription({
+    refetchInterval: waitingForTrial ? 2000 : false,
+  });
+  const { data: checkoutStatus } = useBillingCheckoutStatus(trialReturn.checkoutId);
+
+  // Not waiting for a trial (any other checkout, or the trial has started): the
+  // billing page Mollie returned to shows how the checkout ended.
+  const { dismiss: dismissTrialReturn, checkoutId: trialCheckoutId } = trialReturn;
+  const trialAvailable = subscription?.trialAvailable;
+  useEffect(() => {
+    if (trialCheckoutId && subscription && trialAvailable !== true) dismissTrialReturn();
+  }, [trialCheckoutId, subscription, trialAvailable, dismissTrialReturn]);
 
   const isLocked = subscription?.isLocked === true;
   // Owners always qualify; ADMIN is the other workspace role that can manage
   // billing (MEMBER / VIEWER cannot). `role` comes from the same resolver the
   // rest of the platform uses for permission checks.
-  const canManageBilling = isOwner || role === 'ADMIN';
+  const canManageBilling = isOwner || role === 'ADMIN' || can('billing:manage');
+  const trialView = resolveTrialGateView({
+    subscription,
+    canManageBilling,
+    trialReturn: trialReturn.trialReturn,
+    checkoutStatus: checkoutStatus?.status,
+    waitedTooLong: trialReturn.waitedTooLong,
+  });
 
   const { data: plansData, isLoading: isPlansLoading } = useBillingPlans(isLocked && canManageBilling);
   const changePlanMutation = useChangePlan();
@@ -84,6 +116,20 @@ export function WorkspaceLockGate({ children }: Readonly<WorkspaceLockGateProps>
   // the paywall before we actually know the lock state.
   if (isSubscriptionLoading) {
     return <>{children}</>;
+  }
+
+  if (subscription && trialView !== 'none') {
+    return (
+      <StartTrialGate
+        view={trialView}
+        subscription={subscription}
+        onTryAgain={trialReturn.clear}
+        onCheckAgain={() => {
+          trialReturn.waitAgain();
+          void refetchSubscription();
+        }}
+      />
+    );
   }
 
   if (!isLocked) {

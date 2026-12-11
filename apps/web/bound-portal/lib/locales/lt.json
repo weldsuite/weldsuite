@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "El. pašto nuostatos",
+    "unsubscribeTitle": "Atsisakyti prenumeratos · {workspace}",
+    "preferencesTitle": "El. pašto nuostatos · {workspace}",
+    "confirmTitle": "Patvirtinkite savo prenumeratą"
+  },
+  "notFound": {
+    "title": "Puslapis nerastas",
+    "body": "Čia nieko nėra. Atidarykite gauto el. laiško nuorodą."
+  },
+  "invalid": {
+    "title": "Ši nuoroda nebeveikia",
+    "body": "Atidarykite nuorodą naujesniame siuntėjo el. laiške."
+  },
+  "error": {
+    "title": "Kažkas nepavyko",
+    "body": "Nepavyko įkelti šio puslapio. Patikrinkite ryšį ir bandykite dar kartą.",
+    "retry": "Bandyti dar kartą"
+  },
+  "rateLimited": "Per daug bandymų. Palaukite minutę ir bandykite dar kartą.",
+  "unsubscribe": {
+    "title": "Atsisakyti prenumeratos",
+    "intro": "El. laiškus iš {workspace} gaunate adresu {email}.",
+    "topicIntro": "Šis el. laiškas jums išsiųstas kaip {topic} dalis.",
+    "topicButton": "Atsisakyti prenumeratos: {topic}",
+    "allButton": "Atsisakyti visko",
+    "reasonLegend": "Kodėl atsisakote prenumeratos? (neprivaloma)",
+    "reasons": {
+      "tooMany": "Gaunu per daug el. laiškų",
+      "notRelevant": "El. laiškai man nėra aktualūs",
+      "neverSignedUp": "Niekada nesiregistravau gauti šių el. laiškų",
+      "other": "Kita priežastis"
+    },
+    "detailsLabel": "Ar norite kažką pridėti? (neprivaloma)",
+    "working": "Atsisakoma prenumeratos…",
+    "failed": "Nepavyko jūsų atsisakyti. Bandykite dar kartą.",
+    "doneTopicTitle": "Atsisakėte prenumeratos: {topic}",
+    "doneTopicBody": "{workspace} daugiau nebesiųs {topic} el. laiškų adresu {email}. Jau išsiųstas el. laiškas vis dar gali atkeliauti.",
+    "doneAllTitle": "Atsisakėte prenumeratos",
+    "doneAllBody": "{workspace} daugiau nebesiųs rinkodaros el. laiškų adresu {email}. Jau išsiųstas el. laiškas vis dar gali atkeliauti.",
+    "preferencesLink": "Tvarkyti el. pašto nuostatas"
+  },
+  "preferences": {
+    "title": "El. pašto nuostatos",
+    "intro": "Pasirinkite, kokius el. laiškus {workspace} siunčia adresu {email}.",
+    "legend": "Temos",
+    "empty": "Temų, iš kurių galima rinktis, nėra.",
+    "save": "Išsaugoti nuostatas",
+    "saving": "Saugoma…",
+    "saved": "Jūsų nuostatos išsaugotos.",
+    "failed": "Nepavyko išsaugoti jūsų nuostatų. Bandykite dar kartą.",
+    "unsubscribeAll": "Atsisakyti visko",
+    "unsubscribedAll": "Atsisakėte visko. Vėl įjunkite temą ir išsaugokite, kad vėl ją gautumėte."
+  },
+  "confirm": {
+    "working": "Patvirtinama jūsų prenumerata…",
+    "noScript": "Pasirinkite mygtuką, kad patvirtintumėte prenumeratą.",
+    "submit": "Patvirtinti mano prenumeratą",
+    "confirmedTitle": "Jūsų prenumerata patvirtinta",
+    "confirmedBody": "Dėkojame. Gausite el. laiškus iš {workspace} šiuo adresu.",
+    "confirmedGeneric": "Dėkojame. Gausite el. laiškus, kuriems užsiregistravote.",
+    "topicsLabel": "Esate užsiprenumeravę:",
+    "expiredTitle": "Ši nuoroda nebegalioja",
+    "expiredBody": "Patvirtinimo nuorodos galioja 7 dienas. Užsiregistruokite iš naujo, kad gautumėte naują.",
+    "invalidTitle": "Ši nuoroda neveikia",
+    "invalidBody": "Ši patvirtinimo nuoroda negalioja. Įsitikinkite, kad atidarėte visą nuorodą iš el. laiško.",
+    "failed": "Nepavyko patvirtinti jūsų prenumeratos. Bandykite dar kartą."
+  }
+}

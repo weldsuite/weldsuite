@@ -21,8 +21,12 @@
  *   pnpm i18n:translate glossary-terms --work <dir>
  *       writes <dir>/glossary-terms.tsv: the terms to translate first, so the
  *       chunks of one language use the same words
+ *   pnpm i18n:translate write [--check]
+ *       writes the string files the apps read the memory languages from (see `write` below): the native
+ *       apps', the portals', the helpdesk widget's, the WeldPass extension's and the system emails'.
+ *       `--check` writes nothing and exits 1 when a file is missing or stale (CI, Lint)
  *   pnpm i18n:translate mobile
- *       writes apps/mobile-shared/strings/<source>/<locale>.json from the catalogs
+ *       the same as `write` (its old name, from when only the native apps had files)
  *
  * A chunk file is `<n>\t<English>\t<where it is>`; a plural group is `<n>.one`,
  * `<n>.other`, … lines. The answer is `<n>\t<translation>` (a group: one line
@@ -30,9 +34,12 @@
  * backslash `\\` and a tab `\t`. Lines starting with `#` are comments.
  *
  * The English sources: the web namespaces (`src/locales/en/*.ts`, the
- * server's and the emails' included, minus the staff-only `admin.ts`), the API
- * error messages (`rust/catalogs/i18n/error-msgids.json`) and the mobile
- * strings (`apps/mobile-shared/strings/<app>/en.json`).
+ * server's, the emails' and the portals' included, minus the staff-only
+ * `admin.ts` and the `Intl` data of `server-format.ts` and
+ * `server-email-format.ts`, plus the helpdesk widget's own `src/locales/en.ts`), the API
+ * error messages (`rust/catalogs/i18n/error-msgids.json`), the mobile
+ * strings (`apps/mobile-shared/strings/<app>/en.json`) and the WeldPass
+ * extension's (`apps/web/weldpass-extension/src/locales/en.json`).
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -60,13 +67,21 @@ const mobileDir = path.join(repo, 'apps', 'mobile-shared', 'strings');
 const glossaryDir = path.join(pkg, 'glossaries');
 const msgidsFile = path.join(repo, 'rust', 'catalogs', 'i18n', 'error-msgids.json');
 
-/** Namespaces nobody but WeldSuite staff reads: not translated. */
-const STAFF_ONLY = new Set(['admin.ts']);
+/**
+ * Not translated: namespaces nobody but WeldSuite staff reads, and the number
+ * and date data `pnpm rust:i18n` writes from `Intl` for each language.
+ */
+const STAFF_ONLY = new Set(['admin.ts', 'server-format.ts', 'server-email-format.ts']);
 
 /** Orders strings by UTF-16 code unit, as `sort()` does, so file order, hashes and the answers' checks stay as they were. */
 const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : Number(a > b));
 
-type SourceKind = 'web' | 'api' | 'mobile';
+type SourceKind = 'web' | 'api' | 'mobile' | 'extension';
+
+const ALL_KINDS: ReadonlySet<SourceKind> = new Set<SourceKind>(['web', 'api', 'mobile', 'extension']);
+/** What Spanish and French take from the memory: the texts that have no hand-kept Spanish and French. */
+const ES_FR_KINDS: ReadonlySet<SourceKind> = new Set<SourceKind>(['mobile', 'extension']);
+const kindsFor = (locale: string): ReadonlySet<SourceKind> => (locale === 'es' || locale === 'fr' ? ES_FR_KINDS : ALL_KINDS);
 type Forms = Partial<Record<PluralCategory, string>>;
 
 interface Unit {
@@ -114,7 +129,16 @@ async function intlTagOf(locale: string): Promise<string> {
 // Reading the English sources
 // ─────────────────────────────────────────────────────────────────────────
 
-const PLACEHOLDER = /\{\{[^{}]*\}\}|\{[^{}\s]*\}|\$\{[^}]*\}|<\/?[A-Za-z][^<>]*>|%[sd]/g;
+/**
+ * What a translation keeps as it is: a merge tag, which is one name (`{{ first_name }}`; prose between
+ * braces, "every '{{' needs a matching '}}'", is text), `{name}`, `${name}`, an HTML tag, `%s` and `%d`.
+ */
+const PLACEHOLDER = new RegExp(
+  [/\{\{\s*(?:[^{}\s]+\s*)?\}\}/, /\{[^{}\s]*\}/, /\$\{[^}]*\}/, /<\/?[A-Za-z][^<>]*>/, /%[sd]/]
+    .map((part) => part.source)
+    .join('|'),
+  'g',
+);
 const BRAND = /\bWeld[A-Z][A-Za-z]*|\bWeldSuite\b/g;
 const URL_LIKE = /https?:\/\/[^\s)"'>]+/g;
 
@@ -138,6 +162,72 @@ async function readWebSources(): Promise<Array<{ label: string; tree: unknown }>
   for (const file of files) {
     const mod = (await import(pathToFileURL(path.join(enDir, file)).href)) as Record<string, unknown>;
     out.push({ label: `web/${file}`, tree: mod });
+  }
+  out.push({ label: 'web/helpdesk-widget', tree: await readWidgetEnglish() });
+  return out;
+}
+
+/** The helpdesk widget's English: its own module, since the widget does not load @weldsuite/i18n (see its README). */
+const widgetDir = path.join(repo, 'apps', 'web', 'helpdesk-widget', 'src', 'locales');
+
+async function readWidgetEnglish(): Promise<unknown> {
+  const mod = (await import(pathToFileURL(path.join(widgetDir, 'en.ts')).href)) as { en: unknown };
+  return mod.en;
+}
+
+// The WeldPass extension's strings are Chrome's `messages.json` format: `{ key: { message, description } }`, `$1`
+// for a value and `<key>_one`, `<key>_other`, ... for the forms of a count (see its src/lib/i18n.ts).
+const extensionDir = path.join(repo, 'apps', 'web', 'weldpass-extension', 'src', 'locales');
+/** The extension's data messages: `language` is the file's own language tag, written for each locale. */
+const EXTENSION_DATA_KEYS: ReadonlySet<string> = new Set(['language']);
+type ChromeMessages = Record<string, { message: string; description?: string }>;
+
+function readExtensionEnglish(): ChromeMessages {
+  return JSON.parse(readFileSync(path.join(extensionDir, 'en.json'), 'utf8')) as ChromeMessages;
+}
+
+/** Chrome messages as a tree the memory reads: `$1` as `{1}`, the `_one`/`_other` keys of a count as one plural group. */
+function chromeToTree(messages: ChromeMessages): Record<string, unknown> {
+  const tree: Record<string, unknown> = {};
+  for (const [key, { message }] of Object.entries(messages)) {
+    if (EXTENSION_DATA_KEYS.has(key)) continue;
+    const text = message.replace(/\$(\d)/g, '{$1}');
+    const plural = /^(.+)_(zero|one|two|few|many|other)$/.exec(key);
+    if (plural) {
+      const [, base, category] = plural as unknown as [string, string, PluralCategory];
+      tree[base] ??= {};
+      const forms = tree[base] as Forms;
+      forms[category] = text;
+    } else {
+      tree[key] = text;
+    }
+  }
+  return tree;
+}
+
+/** A translated tree back as Chrome messages, in English's key order: every form the language has for a count. */
+function treeToChrome(tree: Record<string, unknown>, english: ChromeMessages, language: string): ChromeMessages {
+  const out: ChromeMessages = {};
+  const message = (text: string) => ({ message: text.replace(/\{(\d)\}/g, (_m, n: string) => `$${n}`) });
+  const done = new Set<string>();
+  for (const key of Object.keys(english)) {
+    if (key === 'language') {
+      out[key] = { message: language };
+      continue;
+    }
+    const plural = /^(.+)_(zero|one|two|few|many|other)$/.exec(key);
+    if (!plural) {
+      out[key] = message(tree[key] as string);
+      continue;
+    }
+    const base = plural[1] as string;
+    if (done.has(base)) continue;
+    done.add(base);
+    const forms = tree[base] as Forms;
+    for (const category of PLURAL_ORDER) {
+      const text = forms[category];
+      if (text !== undefined) out[`${base}_${category}`] = message(text);
+    }
   }
   return out;
 }
@@ -172,6 +262,9 @@ async function collectUnits(kinds: ReadonlySet<SourceKind>): Promise<Unit[]> {
   if (kinds.has('web')) sources.push(...(await readWebSources()).map((s) => ({ ...s, source: 'web' as const })));
   if (kinds.has('api')) sources.push(...readApiSource().map((s) => ({ ...s, source: 'api' as const })));
   if (kinds.has('mobile')) sources.push(...readMobileSources().map((s) => ({ ...s, source: 'mobile' as const })));
+  if (kinds.has('extension')) {
+    sources.push({ label: 'weldpass-extension', tree: chromeToTree(readExtensionEnglish()), source: 'extension' });
+  }
 
   const units = new Map<string, Unit>();
   const claimed = new Map<string, string>();
@@ -267,8 +360,8 @@ function needWork(): string {
 function kindsFromArgs(locale: string): Set<SourceKind> {
   const given = arg('sources');
   if (given) return new Set(given.split(',').map((s) => s.trim()) as SourceKind[]);
-  // Spanish and French have hand-kept web modules: only the mobile strings are missing.
-  return locale === 'es' || locale === 'fr' ? new Set<SourceKind>(['mobile']) : new Set<SourceKind>(['web', 'api', 'mobile']);
+  // Spanish and French have hand-kept web modules: only the native apps' and the extension's strings are missing.
+  return new Set(kindsFor(locale));
 }
 
 /** The numbered texts of a unit in a chunk file: `<n>` for a string, `<n>.<category>` for each form of a plural group. */
@@ -605,11 +698,11 @@ function check(): void {
 
 async function status(): Promise<void> {
   const rows: string[] = [];
-  const all = await collectUnits(new Set<SourceKind>(['web', 'api', 'mobile']));
-  const mobileOnly = await collectUnits(new Set<SourceKind>(['mobile']));
+  const all = await collectUnits(ALL_KINDS);
+  const esFr = await collectUnits(ES_FR_KINDS);
   for (const locale of CATALOG_LOCALES) {
     const catalog = await readCatalog(locale);
-    const want = locale === 'es' || locale === 'fr' ? mobileOnly : all;
+    const want = locale === 'es' || locale === 'fr' ? esFr : all;
     const done = want.filter((u) => isDone(u, catalog)).length;
     rows.push(`${locale.padEnd(4)} ${String(done).padStart(6)} / ${String(want.length).padEnd(6)} ${((100 * done) / want.length).toFixed(1).padStart(5)}%`);
   }
@@ -618,7 +711,7 @@ async function status(): Promise<void> {
 
 async function glossaryTerms(): Promise<void> {
   const work = needWork();
-  const units = (await collectUnits(new Set<SourceKind>(['web', 'api', 'mobile']))).filter((u) => u.kind === 'string');
+  const units = (await collectUnits(ALL_KINDS)).filter((u) => u.kind === 'string');
   const frequent = units.filter((u) => u.count >= 25 && u.text.length <= 28).sort((a, b) => b.count - a.count);
   const domain = [
     'Invoice', 'Bill', 'Customer', 'Supplier', 'Contact', 'Company', 'Lead', 'Opportunity', 'Deal', 'Pipeline', 'Quote', 'Ticket',
@@ -662,29 +755,156 @@ function withManyForms(tree: unknown, locale: string): unknown {
 }
 
 /**
- * `apps/mobile-shared/strings/<app>/<locale>.json` for every catalog language, from the catalogs. An
- * experimental language (see `localeConfig`: its memory is still partial) gets none, unless `--locale` names it.
+ * The namespaces of `src/locales/en/` that an app ships on its own, and the folder it reads the memory
+ * languages from (`<dir>/<locale>.json`, the namespace with the catalog applied). English, Dutch, Spanish and
+ * French stay the hand-kept modules, so a portal imports those and loads the rest.
  */
-async function mobile(): Promise<void> {
-  const { localeConfig } = await import('../src/locales/index.ts');
-  const apps = readdirSync(mobileDir).filter((dir) => existsSync(path.join(mobileDir, dir, 'en.json')));
-  const experimental = (l: string): boolean => (localeConfig as Record<string, { experimental: boolean }>)[l]?.experimental ?? false;
-  const locales = (process.argv.includes('--locale') ? [arg('locale') as string] : CATALOG_LOCALES.filter((l) => !experimental(l))).filter((l) => l in localeConfig);
-  let written = 0;
-  for (const locale of locales) {
-    const catalog = await readCatalog(locale);
-    const categories = pluralCategoriesFor((localeConfig as Record<string, { intlLocale: string }>)[locale]!.intlLocale);
-    for (const app of apps) {
-      const en = JSON.parse(readFileSync(path.join(mobileDir, app, 'en.json'), 'utf8')) as unknown;
-      const tree = withManyForms(applyCatalog(en, catalog, categories), locale);
-      writeFileSync(path.join(mobileDir, app, `${locale}.json`), `${JSON.stringify(tree, null, 2)}\n`);
-      written += 1;
-    }
-  }
-  console.log(`wrote ${written} mobile string files`);
+interface NamespaceFile {
+  file: string;
+  name: string;
+  dir: string;
+  /** Replaces what is not translation but data, after the memory is applied. */
+  adjust?: (tree: unknown, locale: string, intl: string) => unknown;
 }
 
-const commands: Record<string, () => Promise<void> | void> = { status, prepare, check, ingest, 'glossary-terms': glossaryTerms, mobile };
+/** Latin month names as they stand before a year ("Maius 2026"): `Intl` has no Latin. */
+const LATIN_MONTHS = [
+  'Ianuarius', 'Februarius', 'Martius', 'Aprilis', 'Maius', 'Iunius',
+  'Iulius', 'Augustus', 'September', 'October', 'November', 'December',
+];
+
+/**
+ * A language's month names as they stand before a year ("listopad 2026", not the "listopadu" of a date), from
+ * `Intl`. Not from the memory: it keys a text by its English, and the full month "May" is also the short one.
+ */
+function monthsBeforeYear(locale: string, intl: string): string[] {
+  if (locale === 'la') return [...LATIN_MONTHS];
+  const format = new Intl.DateTimeFormat(intl, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return Array.from(
+    { length: 12 },
+    (_, month) => format.formatToParts(new Date(Date.UTC(2026, month, 15))).find((part) => part.type === 'month')?.value ?? '',
+  );
+}
+
+/** The system emails with `dates.months` from `monthsBeforeYear`. */
+function withIntlMonths(tree: unknown, locale: string, intl: string): unknown {
+  const emails = tree as { dates: Record<string, unknown> };
+  return { ...emails, dates: { ...emails.dates, months: monthsBeforeYear(locale, intl) } };
+}
+
+const NAMESPACE_FILES: readonly NamespaceFile[] = [
+  { file: 'emails.ts', name: 'emails', dir: 'packages/core/emails/src/locales', adjust: withIntlMonths },
+  { file: 'forms-portal.ts', name: 'formsPortal', dir: 'apps/web/forms-portal/lib/locales' },
+  { file: 'bound-portal.ts', name: 'boundPortal', dir: 'apps/web/bound-portal/lib/locales' },
+  { file: 'present-portal.ts', name: 'presentPortal', dir: 'apps/web/present-portal/lib/locales' },
+  { file: 'sign-portal.ts', name: 'signPortal', dir: 'apps/web/sign-portal/lib/locales' },
+  { file: 'pay-portal.ts', name: 'payPortal', dir: 'apps/web/pay-portal/lib/locales' },
+];
+
+/**
+ * The extension's file name for a language: Chrome names a folder with an underscore (`pt_BR`), and its own
+ * Norwegian is `nb` while the Web Store lists `no`, so Norwegian is written under both. Chrome skips a folder it
+ * has no locale for, so the languages it does not offer cost nothing.
+ */
+const EXTENSION_FILE_NAMES: Partial<Record<string, readonly string[]>> = { pt: ['pt_BR'], no: ['no', 'nb'] };
+
+const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`;
+
+/** The English tree of each of the `NAMESPACE_FILES`, with the folder its languages are written to. */
+async function readNamespaceFiles(): Promise<Array<Required<Pick<NamespaceFile, 'dir' | 'adjust'>> & { tree: unknown }>> {
+  const present = NAMESPACE_FILES.filter(({ file }) => {
+    if (existsSync(path.join(enDir, file))) return true;
+    if (flag('check')) throw new Error(`${file} is listed in NAMESPACE_FILES but does not exist`);
+    console.warn(`skipped ${file}: it does not exist`);
+    return false;
+  });
+  return Promise.all(
+    present.map(async ({ file, name, dir, adjust = (tree: unknown) => tree }) => {
+      const mod = (await import(pathToFileURL(path.join(enDir, file)).href)) as Record<string, unknown>;
+      if (mod[name] === undefined) throw new Error(`${file} exports no ${name}`);
+      return { tree: mod[name], dir: path.join(repo, dir), adjust };
+    }),
+  );
+}
+
+/**
+ * Every string file the apps read a memory language from, from the catalogs, as `[path, content]`:
+ *
+ * - `apps/mobile-shared/strings/<app>/<locale>.json`: the native apps, Spanish and French included.
+ * - the `NAMESPACE_FILES`: the portals and the system emails.
+ * - `apps/web/helpdesk-widget/src/locales/<locale>.json`: the widget, and `src/lib/languages.json`, the
+ *   languages it offers with their Intl tags.
+ * - `apps/web/weldpass-extension/src/locales/<locale>.json`: the extension, Spanish and French included.
+ *
+ * An experimental language (see `localeConfig`: its memory is still partial) gets none.
+ */
+async function derivedFiles(): Promise<Array<[string, string]>> {
+  const { localeConfig } = await import('../src/locales/index.ts');
+  const config = localeConfig as Record<string, { intlLocale: string; experimental: boolean }>;
+  const locales = CATALOG_LOCALES.filter((l) => l in config && !config[l]!.experimental);
+  const apps = readdirSync(mobileDir).filter((dir) => existsSync(path.join(mobileDir, dir, 'en.json')));
+  const namespaces = await readNamespaceFiles();
+  const widget = await readWidgetEnglish();
+  const extension = readExtensionEnglish();
+  const extensionTree = chromeToTree(extension);
+
+  // The widget loads no @weldsuite/i18n code: its languages and their Intl tags come with its strings.
+  const offered = Object.entries(config).filter(([, c]) => !c.experimental);
+  const files: Array<[string, string]> = [
+    [path.join(widgetDir, '..', 'lib', 'languages.json'), json(Object.fromEntries(offered.map(([code, c]) => [code, c.intlLocale])))],
+  ];
+  const catalogs = await Promise.all(locales.map(readCatalog));
+  for (const [index, locale] of locales.entries()) {
+    const catalog = catalogs[index]!;
+    const categories = pluralCategoriesFor(config[locale]!.intlLocale);
+    const translate = (tree: unknown) => applyCatalog(tree, catalog, categories);
+    for (const app of apps) {
+      const en = JSON.parse(readFileSync(path.join(mobileDir, app, 'en.json'), 'utf8')) as unknown;
+      files.push([path.join(mobileDir, app, `${locale}.json`), json(withManyForms(translate(en), locale))]);
+    }
+    const chrome = json(treeToChrome(translate(extensionTree) as Record<string, unknown>, extension, config[locale]!.intlLocale));
+    for (const name of EXTENSION_FILE_NAMES[locale] ?? [locale]) files.push([path.join(extensionDir, `${name}.json`), chrome]);
+    // Spanish and French have hand-kept portal, email and widget modules.
+    if (locale === 'es' || locale === 'fr') continue;
+    const intl = config[locale]!.intlLocale;
+    for (const { tree, dir, adjust } of namespaces) {
+      files.push([path.join(dir, `${locale}.json`), json(adjust(translate(tree), locale, intl))]);
+    }
+    files.push([path.join(widgetDir, `${locale}.json`), json(translate(widget))]);
+  }
+  return files;
+}
+
+/** Writes the `derivedFiles`; with `--check`, writes nothing and fails when one is missing or differs. */
+async function write(): Promise<void> {
+  const files = await derivedFiles();
+  if (flag('check')) {
+    // A Windows checkout may have CRLF line ends (core.autocrlf): what counts is the text.
+    const stale = files.filter(([file, content]) => !existsSync(file) || readFileSync(file, 'utf8').replaceAll('\r\n', '\n') !== content);
+    for (const [file] of stale) console.error(`stale: ${path.relative(repo, file)}`);
+    if (stale.length > 0) {
+      console.error(`${stale.length} string file(s) are stale. Run \`pnpm i18n:translate write\`.`);
+      process.exit(1);
+    }
+    console.log(`${files.length} string files are up to date`);
+    return;
+  }
+  for (const [file, content] of files) {
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, content);
+  }
+  console.log(`wrote ${files.length} string files`);
+}
+
+const commands: Record<string, () => Promise<void> | void> = {
+  status,
+  prepare,
+  check,
+  ingest,
+  'glossary-terms': glossaryTerms,
+  write,
+  mobile: write,
+};
 const command = process.argv[2] ?? '';
 const run = commands[command];
 if (!run) {

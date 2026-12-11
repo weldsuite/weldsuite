@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Prezentáció"
+  },
+  "join": {
+    "title": "Csatlakozás prezentációhoz",
+    "body": "Írja be a kódot, amelyet az előadó képernyőjén lát.",
+    "codeLabel": "Kód",
+    "submit": "Csatlakozás",
+    "submitting": "Csatlakozás…",
+    "invalidCode": "Ez nem érvényes kód. Ellenőrizze a képernyőn látható kódot.",
+    "notFound": "Ehhez a kódhoz nem fut prezentáció. Ellenőrizze a kódot, vagy kérdezze meg az előadót.",
+    "failed": "Nem sikerült csatlakozni a prezentációhoz. Próbálja újra.",
+    "tooManyAttempts": "Túl sok próbálkozás. Várjon egy pillanatot, és próbálja újra."
+  },
+  "notFound": {
+    "title": "Az oldal nem található",
+    "body": "Ez a hivatkozás nem prezentációhoz vezet. Ellenőrizze a címet, vagy kérdezze meg a küldőt."
+  },
+  "error": {
+    "title": "Valami elromlott",
+    "body": "Az oldal nem tölthető be. Próbálja újra egy pillanat múlva.",
+    "retry": "Újra"
+  },
+  "live": {
+    "loading": "Prezentáció betöltése…",
+    "loadFailed": "A prezentáció nem tölthető be.",
+    "retry": "Újra",
+    "connecting": "Csatlakozás…",
+    "reconnecting": "A kapcsolat megszakadt. Újracsatlakozás folyamatban…",
+    "ended": {
+      "title": "Ez a prezentáció véget ért",
+      "body": "Köszönjük a figyelmet.",
+      "joinAnother": "Csatlakozás másik prezentációhoz"
+    },
+    "waiting": "Várakozás az előadó indítására.",
+    "slideLabel": "{number}. dia / {total}",
+    "slideChanged": "{number}. dia / {total}: {title}",
+    "untitledSlide": "Névtelen dia",
+    "textHeading": "A dia szövege",
+    "followingHint": "Ön az előadót követi."
+  },
+  "poll": {
+    "heading": "Szavazás",
+    "waiting": "Az előadó még nem nyitotta meg ezt a szavazást.",
+    "closed": "Ez a szavazás lezárult.",
+    "opened": "Szavazás nyitva: {question}",
+    "closedAnnouncement": "A szavazás lezárult.",
+    "resultsAnnouncement": "Az eredmények megjelennek.",
+    "singleHint": "Válasszon egy lehetőséget.",
+    "multipleHint": "Legfeljebb {max} lehetőséget válasszon.",
+    "multipleHintAny": "Válasszon egy vagy több lehetőséget.",
+    "maxReached": "Legfeljebb {max} lehetőséget választhat.",
+    "ratingHint": "Válasszon pontszámot.",
+    "ratingScale": "Pontszám {min} és {max} között",
+    "rankingHint": "Rendezze sorrendbe a lehetőségeket, a legjobbal kezdve. Húzzon egy lehetőséget, használja a gombjait, vagy nyomja az Alt billentyűt a nyílbillentyűkkel.",
+    "nameLabel": "Az Ön neve (nem kötelező)",
+    "nameHint": "Név nélkül a válasza névtelen.",
+    "submit": "Válasz küldése",
+    "update": "Válasz módosítása",
+    "sending": "Küldés…",
+    "sent": "A válasza elküldve. A szavazás nyitva tartása alatt módosíthatja.",
+    "updated": "A válasza módosítva.",
+    "chooseFirst": "Először válasszon egy választ.",
+    "error": "A válasz elküldése sikertelen. Próbálja újra.",
+    "notOpen": "Ez a szavazás már nincs nyitva.",
+    "rateLimited": "Túl sok válasz. Várjon egy pillanatot, és próbálja újra.",
+    "moveUp": "{option} feljebb",
+    "moveDown": "{option} lejjebb",
+    "dragHandle": "Húzza a(z) {option} elemet az átrendezéshez",
+    "moved": "A(z) {option} most a(z) {position}. a(z) {total} közül",
+    "results": "Eredmények",
+    "responses": "{count} válasz",
+    "oneResponse": "1 válasz",
+    "average": "Átlagos pontszám: {value}",
+    "points": "{count} pont",
+    "votes": "{count} szavazat",
+    "noResultsYet": "Még nincsenek válaszok."
+  },
+  "published": {
+    "passwordTitle": "Ez a prezentáció védett",
+    "passwordBody": "Írja be a kapott jelszót a(z) {title} megnyitásához.",
+    "passwordLabel": "Jelszó",
+    "unlock": "Prezentáció megnyitása",
+    "unlocking": "Megnyitás…",
+    "wrongPassword": "Ez a jelszó nem megfelelő.",
+    "unlockFailed": "A jelszó ellenőrzése sikertelen. Próbálja újra.",
+    "notFound": {
+      "title": "A prezentáció nem található",
+      "body": "Ez a hivatkozás már nem prezentációhoz vezet. Lehet, hogy lejárt vagy visszavonták."
+    },
+    "loading": "Prezentáció betöltése…",
+    "loadFailed": "A prezentáció nem tölthető be.",
+    "retry": "Újra",
+    "sessionExpired": "A jelszóellenőrzés lejárt. Írja be újra a jelszót.",
+    "controls": "Prezentáció vezérlői",
+    "previous": "Előző dia",
+    "next": "Következő dia",
+    "play": "Automatikus lejátszás",
+    "pause": "Szüneteltetés",
+    "slideOf": "{number}. dia / {total}",
+    "slidePicker": "Ugrás diára",
+    "slideChanged": "{number}. dia / {total}: {title}",
+    "untitledSlide": "Névtelen dia",
+    "keyboardHint": "A diák közötti váltáshoz használja a nyílbillentyűket.",
+    "emptyDeck": "Ebben a prezentációban nincsenek diák."
+  }
+}

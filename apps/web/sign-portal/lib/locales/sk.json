@@ -1,0 +1,182 @@
+{
+  "metaTitle": "Podpísať dokument",
+  "metaDescription": "Skontrolujte a podpíšte dokument, ktorý vám bol odoslaný.",
+  "home": {
+    "title": "Podpísať dokument",
+    "body": "Otvorte odkaz v e-maile, ktorý ste dostali, a skontrolujte a podpíšte dokument."
+  },
+  "poweredBy": "Elektronické podpisy zabezpečuje WeldSign",
+  "language": "Jazyk",
+  "loading": "Načítava sa",
+  "opening": {
+    "title": "Otvára sa dokument"
+  },
+  "notFound": {
+    "title": "Tento odkaz nefunguje",
+    "body": "Odkaz nie je platný alebo už nie je aktívny. Požiadajte osobu, ktorá vám ho poslala, o nový."
+  },
+  "error": {
+    "title": "Niečo sa pokazilo",
+    "body": "Dokument sa nepodarilo načítať. Skontrolujte pripojenie a skúste to znova.",
+    "retry": "Skúsiť znova",
+    "generic": "Niečo sa pokazilo. Skúste to znova.",
+    "network": "Nepodarilo sa spojiť so serverom. Skontrolujte pripojenie a skúste to znova."
+  },
+  "code": {
+    "emailTitle": "Zadajte svoj kód",
+    "emailBody": "Poslali sme kód na {hint}. Zadajte ho a otvorte dokument.",
+    "emailBodyNoHint": "Poslali sme kód na vašu e-mailovú adresu. Zadajte ho a otvorte dokument.",
+    "accessTitle": "Zadajte prístupový kód",
+    "accessBody": "Odosielateľ vám poskytol prístupový kód. Zadajte ho a otvorte dokument.",
+    "label": "Kód",
+    "submit": "Pokračovať",
+    "verifying": "Bežný",
+    "resend": "Poslať nový kód",
+    "resent": "Poslali sme vám nový kód.",
+    "wrongCode": "Tento kód nie je správny.",
+    "wrongCodeAttemptsLeft": {
+      "one": "Tento kód nie je správny. Zostáva vám {count} pokus.",
+      "few": "Tento kód nie je správny. Zostávajú vám {count} pokusy.",
+      "other": "Tento kód nie je správny. Zostáva vám {count} pokusov."
+    },
+    "locked": "Príliš veľa nesprávnych pokusov. Požiadajte odosielateľa o nový odkaz.",
+    "tooManyResends": "O kód ste žiadali pred chvíľou. Počkajte minútu a skúste to znova."
+  },
+  "closed": {
+    "expired": {
+      "title": "Platnosť tejto žiadosti vypršala",
+      "body": "Čas na podpísanie tohto dokumentu uplynul. Požiadajte odosielateľa, aby ho poslal znova."
+    },
+    "voided": {
+      "title": "Táto žiadosť bola zrušená",
+      "body": "Odosielateľ túto žiadosť zrušil, takže dokument už nemožno podpísať."
+    },
+    "declined": {
+      "title": "Táto žiadosť bola odmietnutá",
+      "body": "Jeden z podpisujúcich odmietol podpísať, takže dokument už nemožno podpísať."
+    },
+    "youDeclined": {
+      "title": "Podpis ste odmietli",
+      "body": "Odosielateľa sme informovali. Túto stránku môžete zavrieť."
+    }
+  },
+  "consent": {
+    "title": "Pred podpisom",
+    "intro": "{sender} vás žiada o kontrolu a podpis dokumentu „{title}“.",
+    "introNoSender": "Boli ste požiadaní o kontrolu a podpis dokumentu „{title}“.",
+    "disclosureTitle": "Elektronické záznamy a podpisy",
+    "disclosure": [
+      "Výberom možnosti „Súhlasím“ súhlasíte s elektronickou kontrolou a podpisom tohto dokumentu.",
+      "Váš elektronický podpis je rovnako záväzný ako vlastnoručný podpis.",
+      "Kópiu podpísaného dokumentu si môžete stiahnuť, keď ho všetci podpíšu.",
+      "O papierovú kópiu môžete odosielateľa kedykoľvek požiadať.",
+      "Nemusíte súhlasiť. Namiesto toho môžete podpis odmietnuť."
+    ],
+    "agree": "Súhlasím",
+    "agreeing": "Ukladá sa",
+    "decline": "Odmietnuť podpis",
+    "review": "Skontrolovať dokument"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Zdokonalený elektronický podpis",
+      "qes": "Kvalifikovaný elektronický podpis"
+    },
+    "levelBody": {
+      "aes": "Tento dokument vyžaduje zdokonalený elektronický podpis. Je prepojený výlučne s vami a ukazuje, či sa dokument neskôr zmenil.",
+      "qes": "Tento dokument vyžaduje kvalifikovaný elektronický podpis. V EÚ má rovnakú právnu silu ako vlastnoručný podpis."
+    },
+    "confirmWith": "Svoju totožnosť overíte pomocou služby {provider}. Majte poruke cestovný pas alebo občiansky preukaz: možno ho budete musieť naskenovať telefónom.",
+    "confirmWithoutProvider": "Svoju totožnosť overíte u poskytovateľa dôveryhodných služieb. Majte poruke cestovný pas alebo občiansky preukaz: možno ho budete musieť naskenovať telefónom.",
+    "finish": "Pokračovať na {provider}",
+    "finishNoProvider": "Pokračovať na overenie totožnosti",
+    "finishing": "Otvára sa",
+    "unavailable": "Podpisovanie certifikátom teraz nie je k dispozícii. Skúste to neskôr alebo sa obráťte na odosielateľa.",
+    "returnedFailed": "Podpisovanie pomocou {provider} sa nepodarilo. Môžete to skúsiť znova alebo podpis odmietnuť.",
+    "returnedFailedNoProvider": "Podpisovanie sa nepodarilo. Môžete to skúsiť znova alebo podpis odmietnuť.",
+    "returnedCancelled": "Proces ste prerušili pred podpisom. Môžete to skúsiť znova alebo podpis odmietnuť.",
+    "signedWith": {
+      "aes": "Podpísané zdokonaleným elektronickým podpisom",
+      "qes": "Podpísané kvalifikovaným elektronickým podpisom"
+    },
+    "evidence": "Stiahnuť dôkaznú správu"
+  },
+  "sign": {
+    "from": "Od: {sender}",
+    "page": "Strana {page} z {total}",
+    "pdfLoading": "Načítava sa dokument",
+    "pdfFailed": "Tento dokument sa nepodarilo zobraziť.",
+    "pdfRetry": "Skúsiť znova",
+    "fieldsLeft": {
+      "one": "Zostáva {count} povinné pole",
+      "few": "Zostávajú {count} povinné polia",
+      "other": "Zostáva {count} povinných polí"
+    },
+    "allDone": "Všetky povinné polia sú vyplnené",
+    "next": "Ďalšie pole",
+    "start": "Začať",
+    "finish": "Dokončiť",
+    "finishing": "Dokončuje sa",
+    "menu": "Ďalšie možnosti",
+    "decline": "Odmietnuť podpis",
+    "finishFailed": "Podpisovanie sa nepodarilo dokončiť. Skontrolujte polia a skúste to znova.",
+    "finishPending": "Váš podpis je uložený, ale žiadosť sa zatiaľ nepodarilo dokončiť. O chvíľu znova vyberte Dokončiť.",
+    "sessionExpired": "Vaša relácia vypršala. Ak sa to opakuje, otvorte odkaz znova.",
+    "signHere": "Podpíšte tu",
+    "initialHere": "Počiatočná",
+    "signatureField": "Pole pre podpis",
+    "initialsField": "Pole pre iniciály",
+    "changeSignature": "Zmeniť podpis",
+    "changeInitials": "Zmeniť iniciály",
+    "textField": "Textové pole",
+    "checkboxField": "Zaškrtávacie pole",
+    "autoField": "Vyplnené automaticky",
+    "required": "povinné"
+  },
+  "adopt": {
+    "signatureTitle": "Nastavte svoj podpis",
+    "initialsTitle": "Nastavte svoje iniciály",
+    "description": "Použije sa pre každé pole tohto typu v dokumente.",
+    "tabDraw": "Kresliť",
+    "tabType": "Typ",
+    "tabUpload": "Nahrať",
+    "drawLabel": "Kreslite sem prstom alebo myšou",
+    "drawArea": "Oblasť kreslenia",
+    "clear": "Vymazať",
+    "typeLabel": "Vaše meno",
+    "typeLabelInitials": "Vaše iniciály",
+    "typePreview": "Náhľad",
+    "uploadChoose": "Vybrať obrázok",
+    "uploadReplace": "Vybrať iný obrázok",
+    "uploadHint": "Použite fotografiu alebo sken svojho podpisu na bielom papieri. PNG alebo JPG.",
+    "uploadInvalid": "Tento súbor nie je obrázok, ktorý dokážeme prečítať.",
+    "uploadTooBig": "Obrázok je príliš veľký. Vyberte obrázok menší ako 8 MB.",
+    "empty": "Najprv pridajte podpis.",
+    "emptyInitials": "Najprv pridajte iniciály.",
+    "tooLarge": "Podpis je príliš detailný. Vymažte ho a skúste jednoduchší.",
+    "confirm": "Nastaviť a použiť",
+    "cancel": "Zrušiť",
+    "close": "Zavrieť"
+  },
+  "decline": {
+    "title": "Odmietnuť podpis",
+    "body": "Odosielateľ sa dozvie, že ste podpis odmietli, a z akého dôvodu. Túto akciu nemožno vrátiť späť.",
+    "reasonLabel": "Dôvod",
+    "reasonPlaceholder": "Napíšte odosielateľovi, prečo nepodpisujete",
+    "reasonRequired": "Zadajte dôvod.",
+    "submit": "Zamietnuť",
+    "submitting": "Odmieta sa",
+    "cancel": "Späť",
+    "failed": "Vašu odpoveď sa nepodarilo odoslať. Skúste to, prosím, znova."
+  },
+  "result": {
+    "signedTitle": "Podpísali ste",
+    "signedBody": "Ďakujeme. Podpísaný dokument vám pošleme e-mailom, keď ho podpíšu všetci.",
+    "notYetTitle": "Ešte nie ste na rade",
+    "notYetBody": "Najprv musia podpísať ostatní. Keď budete na rade, pošleme vám e-mail.",
+    "completedTitle": "Všetci podpísali",
+    "completedBody": "Dokument je kompletný. Podpísanú kópiu si stiahnite nižšie.",
+    "download": "Stiahnuť podpísané PDF",
+    "sentBy": "Odosielateľ: {sender}"
+  }
+}

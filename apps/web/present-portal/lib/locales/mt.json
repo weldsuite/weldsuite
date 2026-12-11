@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Preżentazzjoni"
+  },
+  "join": {
+    "title": "Ingħaqad ma' preżentazzjoni",
+    "body": "Ikteb il-kodiċi li tara fuq l-iskrin tal-preżentatur.",
+    "codeLabel": "Kodiċi",
+    "submit": "Ingħaqad",
+    "submitting": "Qed tingħaqad…",
+    "invalidCode": "Dan mhuwiex kodiċi validu. Iċċekkja l-kodiċi fuq l-iskrin.",
+    "notFound": "L-ebda preżentazzjoni mhi għaddejja b'dan il-kodiċi. Iċċekkja l-kodiċi, jew staqsi lill-preżentatur.",
+    "failed": "Ma setgħetx tintrabat il-preżentazzjoni. Erġa' pprova.",
+    "tooManyAttempts": "Wisq tentattivi. Stenna ftit u erġa' pprova."
+  },
+  "notFound": {
+    "title": "Il-paġna ma nstabitx",
+    "body": "Dan il-link ma jwassalx għal preżentazzjoni. Iċċekkja l-indirizz, jew staqsi lil min bagħtu."
+  },
+  "error": {
+    "title": "Xi ħaġa marret ħażin",
+    "body": "Il-paġna ma setgħetx titgħabba. Erġa' pprova fi ftit mumenti.",
+    "retry": "Erġa' pprova"
+  },
+  "live": {
+    "loading": "Qed titgħabba l-preżentazzjoni…",
+    "loadFailed": "Il-preżentazzjoni ma setgħetx titgħabba.",
+    "retry": "Erġa' pprova",
+    "connecting": "Qed jiġi konness…",
+    "reconnecting": "Il-konnessjoni ntilfet. Qed nipprovaw nerġgħu nqabbdu…",
+    "ended": {
+      "title": "Din il-preżentazzjoni spiċċat",
+      "body": "Grazzi talli segwejt.",
+      "joinAnother": "Ingħaqad ma' preżentazzjoni oħra"
+    },
+    "waiting": "Qed nistennew li l-preżentatur jibda.",
+    "slideLabel": "Slajd {number} minn {total}",
+    "slideChanged": "Slajd {number} minn {total}: {title}",
+    "untitledSlide": "Slajd mingħajr titlu",
+    "textHeading": "Test ta' dan is-slajd",
+    "followingHint": "Qed issegwi lill-preżentatur."
+  },
+  "poll": {
+    "heading": "Sondaġġ",
+    "waiting": "Il-preżentatur għadu ma fetaħx dan is-sondaġġ.",
+    "closed": "Dan is-sondaġġ huwa magħluq.",
+    "opened": "Sondaġġ huwa miftuħ: {question}",
+    "closedAnnouncement": "Is-sondaġġ huwa magħluq.",
+    "resultsAnnouncement": "Ir-riżultati huma murija.",
+    "singleHint": "Agħżel għażla waħda.",
+    "multipleHint": "Agħżel sa {max} għażliet.",
+    "multipleHintAny": "Agħżel għażla waħda jew aktar.",
+    "maxReached": "Tista' tagħżel massimu ta' {max} għażliet.",
+    "ratingHint": "Agħżel punteġġ.",
+    "ratingScale": "Punteġġ minn {min} sa {max}",
+    "rankingHint": "Poġġi l-għażliet fl-ordni, l-aħjar l-ewwel. Kaxkar għażla, uża l-buttuni tagħha, jew agħfas Alt mal-vleġeġ.",
+    "nameLabel": "Ismek (mhux obbligatorju)",
+    "nameHint": "Mingħajr isem it-tweġiba tiegħek hija anonima.",
+    "submit": "Ibgħat it-tweġiba",
+    "update": "Biddel it-tweġiba",
+    "sending": "Qed jinbagħat…",
+    "sent": "It-tweġiba tiegħek intbagħtet. Tista' tibdilha sakemm is-sondaġġ jibqa' miftuħ.",
+    "updated": "It-tweġiba tiegħek inbidlet.",
+    "chooseFirst": "Agħżel tweġiba l-ewwel.",
+    "error": "It-tweġiba tiegħek ma setgħetx tintbagħat. Erġa' pprova.",
+    "notOpen": "Dan is-sondaġġ m'għadux miftuħ.",
+    "rateLimited": "Wisq tweġibiet. Stenna ftit u erġa' pprova.",
+    "moveUp": "Mexxi {option} 'il fuq",
+    "moveDown": "Mexxi {option} 'l isfel",
+    "dragHandle": "Kaxkar {option} biex terġa' tirranġa",
+    "moved": "{option} issa huwa n-numru {position} minn {total}",
+    "results": "Riżultati",
+    "responses": "{count} tweġibiet",
+    "oneResponse": "1 tweġiba",
+    "average": "Punteġġ medju: {value}",
+    "points": "{count} punti",
+    "votes": "{count} voti",
+    "noResultsYet": "Għad m'hemm l-ebda tweġiba."
+  },
+  "published": {
+    "passwordTitle": "Din il-preżentazzjoni hija protetta",
+    "passwordBody": "Ikteb il-password li ngħatajt biex tiftaħ {title}.",
+    "passwordLabel": "Password",
+    "unlock": "Iftaħ il-preżentazzjoni",
+    "unlocking": "Qed tinfetaħ…",
+    "wrongPassword": "Dik il-password mhijiex tajba.",
+    "unlockFailed": "Ma setgħetx tiġi ċċekkjata l-password. Erġa' pprova.",
+    "notFound": {
+      "title": "Ma nstabitx il-preżentazzjoni",
+      "body": "Dan il-link m'għadux iwassal għal preżentazzjoni. Jista' jkun li skada jew ġie rtirat."
+    },
+    "loading": "Qed titgħabba l-preżentazzjoni…",
+    "loadFailed": "Il-preżentazzjoni ma setgħetx titgħabba.",
+    "retry": "Erġa' pprova",
+    "sessionExpired": "Il-verifika tal-password skadiet. Ikteb il-password mill-ġdid.",
+    "controls": "Kontrolli tal-preżentazzjoni",
+    "previous": "Slajd preċedenti",
+    "next": "Slajd li jmiss",
+    "play": "Ħaddem awtomatikament",
+    "pause": "Waqqaf",
+    "slideOf": "Slajd {number} minn {total}",
+    "slidePicker": "Mur fuq is-slajd",
+    "slideChanged": "Slajd {number} minn {total}: {title}",
+    "untitledSlide": "Slajd mingħajr titlu",
+    "keyboardHint": "Uża l-vleġeġ biex tiċċaqlaq bejn is-slajds.",
+    "emptyDeck": "Din il-preżentazzjoni m'għandha l-ebda slajd."
+  }
+}

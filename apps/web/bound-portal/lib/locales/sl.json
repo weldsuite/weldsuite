@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "E-poštne nastavitve",
+    "unsubscribeTitle": "Odjava · {workspace}",
+    "preferencesTitle": "E-poštne nastavitve · {workspace}",
+    "confirmTitle": "Potrdite svojo naročnino"
+  },
+  "notFound": {
+    "title": "Stran ni najdena",
+    "body": "Tu ni ničesar. Odprite povezavo v e-poštnem sporočilu, ki ste ga prejeli."
+  },
+  "invalid": {
+    "title": "Ta povezava ne deluje več",
+    "body": "Odprite povezavo v novejšem e-poštnem sporočilu pošiljatelja."
+  },
+  "error": {
+    "title": "Nekaj je šlo narobe",
+    "body": "Te strani ni bilo mogoče naložiti. Preverite povezavo in poskusite znova.",
+    "retry": "Poskusi znova"
+  },
+  "rateLimited": "Preveč poskusov. Počakajte minuto in poskusite znova.",
+  "unsubscribe": {
+    "title": "Odjava",
+    "intro": "E-pošto od {workspace} prejemate na naslov {email}.",
+    "topicIntro": "To e-poštno sporočilo vam je bilo poslano v okviru: {topic}.",
+    "topicButton": "Odjava od: {topic}",
+    "allButton": "Odjava od vsega",
+    "reasonLegend": "Zakaj se odjavljate? (neobvezno)",
+    "reasons": {
+      "tooMany": "Prejemam preveč e-poštnih sporočil",
+      "notRelevant": "E-poštna sporočila zame niso pomembna",
+      "neverSignedUp": "Za ta e-poštna sporočila se nisem nikoli prijavil",
+      "other": "Drug razlog"
+    },
+    "detailsLabel": "Želite kaj dodati? (neobvezno)",
+    "working": "Odjavljanje…",
+    "failed": "Odjava ni uspela. Poskusite znova.",
+    "doneTopicTitle": "Odjavljeni ste od: {topic}",
+    "doneTopicBody": "{workspace} na naslov {email} ne bo več pošiljal e-poštnih sporočil: {topic}. E-poštno sporočilo, ki je bilo že na poti, lahko še vedno prispe.",
+    "doneAllTitle": "Odjavljeni ste",
+    "doneAllBody": "{workspace} na naslov {email} ne bo več pošiljal tržnih e-poštnih sporočil. E-poštno sporočilo, ki je bilo že na poti, lahko še vedno prispe.",
+    "preferencesLink": "Upravljajte svoje e-poštne nastavitve"
+  },
+  "preferences": {
+    "title": "E-poštne nastavitve",
+    "intro": "Izberite, katera e-poštna sporočila {workspace} pošilja na naslov {email}.",
+    "legend": "Teme",
+    "empty": "Ni tem za izbiro.",
+    "save": "Shrani nastavitve",
+    "saving": "Shranjevanje…",
+    "saved": "Vaše nastavitve so shranjene.",
+    "failed": "Nastavitev ni bilo mogoče shraniti. Poskusite znova.",
+    "unsubscribeAll": "Odjava od vsega",
+    "unsubscribedAll": "Odjavljeni ste od vsega. Znova vklopite temo in shranite, da jo začnete spet prejemati."
+  },
+  "confirm": {
+    "working": "Potrjevanje vaše naročnine…",
+    "noScript": "Izberite gumb za potrditev naročnine.",
+    "submit": "Potrdi mojo naročnino",
+    "confirmedTitle": "Vaša naročnina je potrjena",
+    "confirmedBody": "Hvala. E-poštna sporočila od {workspace} boste prejemali na ta naslov.",
+    "confirmedGeneric": "Hvala. Prejemali boste e-poštna sporočila, na katera ste se prijavili.",
+    "topicsLabel": "Naročeni ste na:",
+    "expiredTitle": "Ta povezava je potekla",
+    "expiredBody": "Potrditvene povezave veljajo 7 dni. Prijavite se znova, da prejmete novo.",
+    "invalidTitle": "Ta povezava ne deluje",
+    "invalidBody": "Ta potrditvena povezava ni veljavna. Poskrbite, da ste odprli celotno povezavo iz e-poštnega sporočila.",
+    "failed": "Vaše naročnine ni bilo mogoče potrditi. Poskusite znova."
+  }
+}

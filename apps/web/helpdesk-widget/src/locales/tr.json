@@ -1,0 +1,124 @@
+{
+  "rating": {
+    "prompt": "Hizmetimizi nasıl buldunuz?",
+    "hint": "Bu görüşmeyi değerlendirin",
+    "star": "5 üzerinden {rating}",
+    "labels": [
+      "Çok kötü",
+      "Kötü",
+      "Tamam",
+      "İyi",
+      "Harika"
+    ],
+    "commentPlaceholder": "Bize daha fazlasını anlatın (isteğe bağlı)",
+    "submit": "Gönder",
+    "thanks": "Geri bildiriminiz için teşekkürler!",
+    "failed": "Değerlendirmeniz gönderilemedi. Lütfen tekrar deneyin.",
+    "rated": "Bu görüşmeye {rating}/5 puan verdiniz"
+  },
+  "away": {
+    "title": "Şu anda müsait değiliz",
+    "message": "Bir mesaj bırakın, size e-postayla dönüş yapalım.",
+    "backAt": "{time} itibarıyla dönüyoruz",
+    "backOn": "{day} {time} itibarıyla dönüyoruz",
+    "emailTitle": "Size yanıt verebilmemiz için e-posta adresinizi bırakın",
+    "emailHint": "Şu anda müsait değiliz, bu nedenle e-postayla yanıt vereceğiz."
+  },
+  "replyTime": {
+    "few_minutes": "Genellikle birkaç dakika içinde yanıt verir",
+    "hour": "Genellikle bir saat içinde yanıt verir",
+    "few_hours": "Genellikle birkaç saat içinde yanıt verir",
+    "day": "Genellikle bir gün içinde yanıt verir"
+  },
+  "signIn": {
+    "title": "Bizimle sohbet etmek için oturum açın",
+    "message": "Bizimle sohbet etmek için {site} üzerinde oturum açın.",
+    "messageNoSite": "Bizimle sohbet etmek için bu web sitesinde oturum açın.",
+    "hint": "Oturum açtığınızda görüşmeleriniz burada görünür."
+  },
+  "selfService": {
+    "suggestionsTitle": "Bu makaleler yardımcı olabilir",
+    "openArticle": "Makaleyi aç",
+    "showExcerpt": "Özeti göster",
+    "hideExcerpt": "Özeti gizle",
+    "dismiss": "Yoksay"
+  },
+  "thread": {
+    "you": "Siz",
+    "justNow": "Az önce"
+  },
+  "common": {
+    "close": "Kapat",
+    "back": "Geri",
+    "support": "Destek",
+    "conversation": "Görüşme"
+  },
+  "launcher": {
+    "open": "Yardım bileşenini aç",
+    "close": "Yardım bileşenini kapat",
+    "logoAlt": "Yardım"
+  },
+  "nav": {
+    "home": "Ana sayfa",
+    "messages": "Mesajlar"
+  },
+  "home": {
+    "greeting": "Merhaba {name} 👋",
+    "greetingNoName": "Merhaba 👋",
+    "recentMessage": "Son mesaj",
+    "sendMessage": "Bize mesaj gönderin"
+  },
+  "messages": {
+    "title": "Mesajlar",
+    "empty": "Mesaj yok",
+    "emptyHint": "Ekipten gelen mesajlar burada gösterilecek",
+    "closed": "Kapalı"
+  },
+  "conversation": {
+    "notSent": "Gönderilmedi · Tekrar denemek için dokunun",
+    "sending": "Gönderiliyor…",
+    "closedEvent": "Konuşma kapatıldı",
+    "reopenedEvent": "Konuşma yeniden açıldı",
+    "assignedEvent": "Bir ekip arkadaşı görüşmeye katıldı",
+    "replySoon": "Ekip en kısa sürede yanıt verecek",
+    "typing": "{name} yazıyor…",
+    "typingLabel": "Yazıyor",
+    "closedNotice": "Bu görüşme kapatıldı. Yeniden açmak için bir mesaj gönderin.",
+    "askPlaceholder": "Bir soru sorun…",
+    "replyPlaceholder": "Bir yanıt yazın…",
+    "messageLabel": "Mesaj",
+    "attach": "Dosya ekle",
+    "send": "Gönder",
+    "removeFile": "{name} grafiğini kaldır"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "En fazla {count} dosya ekleyebilirsiniz",
+      "other": "En fazla {count} dosya ekleyebilirsiniz"
+    },
+    "unsupportedType": "Bu dosya türü desteklenmiyor",
+    "tooLarge": "Dosya çok büyük (en fazla {size} MB)",
+    "uploadFailed": "Yükleme başarısız"
+  },
+  "email": {
+    "notifiedAt": "{email} adresine bildirim gönderilecek",
+    "title": "E-postayla bildirim alın",
+    "hint": "Ayrılmış olmanız ihtimaline karşı yanıt verdiğimizde size e-posta göndereceğiz.",
+    "placeholder": "siz@ornek.com",
+    "save": "Kaydet",
+    "invalid": "Lütfen geçerli bir e-posta adresi girin."
+  },
+  "time": {
+    "now": "şimdi",
+    "minutes": "{count} dk",
+    "hours": "{count} sa",
+    "days": "{count} g"
+  },
+  "poweredBy": "Altyapı:",
+  "errors": {
+    "title": "Bir şeyler ters gitti",
+    "body": "Bileşende bir hata oluştu.",
+    "retry": "Tekrar dene",
+    "loadFailed": "Sohbet yüklenemedi. Daha sonra tekrar deneyin."
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "defaultTitle": "Formulário",
+    "landingTitle": "WeldForms",
+    "landingDescription": "Formulários e pesquisas feitos com o WeldForms."
+  },
+  "landing": {
+    "title": "WeldForms",
+    "body": "Abra o link de um formulário para respondê-lo."
+  },
+  "notFound": {
+    "title": "Formulário não encontrado",
+    "body": "Este link não leva a um formulário. Verifique o endereço ou pergunte a quem o enviou."
+  },
+  "states": {
+    "closed": {
+      "title": "Este formulário está fechado",
+      "body": "No momento, ele não está aceitando respostas."
+    },
+    "not_open_yet": {
+      "title": "Este formulário ainda não está aberto",
+      "body": "Ele começará a aceitar respostas mais tarde. Tente novamente então."
+    },
+    "past_close_date": {
+      "title": "Este formulário foi encerrado",
+      "body": "A data de encerramento passou, então ele não aceita mais respostas."
+    },
+    "limit_reached": {
+      "title": "Este formulário está cheio",
+      "body": "Ele atingiu o número máximo de respostas."
+    },
+    "over_quota": {
+      "title": "Este formulário não pode receber respostas agora",
+      "body": "Entre em contato com a pessoa que enviou o link para você."
+    },
+    "suspended": {
+      "title": "Este formulário não está disponível",
+      "body": "Ele foi retirado do ar após uma denúncia."
+    },
+    "held": {
+      "title": "Este formulário ainda não está disponível",
+      "body": "Ele está em análise e voltará se for aprovado."
+    },
+    "unpublished": {
+      "title": "Este formulário não está disponível",
+      "body": "Ele ainda não foi publicado."
+    }
+  },
+  "members": {
+    "title": "Somente membros do espaço de trabalho podem responder",
+    "body": "Entre no WeldSuite para abrir este formulário.",
+    "button": "Abrir no WeldSuite"
+  },
+  "completed": {
+    "title": "Você já respondeu",
+    "body": "Este formulário aceita uma resposta por pessoa. Obrigado pela sua."
+  },
+  "invitation": {
+    "revokedTitle": "Este convite não é mais válido",
+    "revokedBody": "Quem o enviou o cancelou. Peça um novo link.",
+    "invalidTitle": "Este link de convite não funciona",
+    "invalidBody": "Verifique se você copiou o link inteiro ou pergunte a quem o enviou."
+  },
+  "loading": "Abrindo o formulário",
+  "error": {
+    "title": "Algo deu errado",
+    "body": "Não foi possível abrir o formulário. Verifique sua conexão e tente novamente.",
+    "retry": "Tentar novamente"
+  },
+  "submit": {
+    "rejected": "Suas respostas não foram aceitas. Aguarde alguns segundos e envie-as novamente.",
+    "rateLimited": "Muitas respostas estão sendo enviadas agora. Aguarde um minuto e tente novamente.",
+    "alreadySubmitted": "Estas respostas já foram enviadas.",
+    "failed": "Não foi possível enviar suas respostas. Tente novamente."
+  },
+  "verify": {
+    "emailTitle": "Verifique seu endereço de e-mail",
+    "emailBody": "Este formulário exige um endereço de e-mail verificado. Enviaremos a você um código de 6 dígitos.",
+    "emailLabel": "Endereço de e-mail",
+    "emailPlaceholder": "nome@exemplo.com",
+    "sendCode": "Enviar código",
+    "sending": "Enviando",
+    "codeTitle": "Digite seu código",
+    "codeBody": "Enviamos um código de 6 dígitos para {email}. Ele é válido por 10 minutos.",
+    "codeLabel": "Código de 6 dígitos",
+    "verify": "Continuar",
+    "verifying": "Conta corrente",
+    "wrongCode": "Esse código não está correto. Restam {attemptsLeft} tentativas.",
+    "locked": "Muitos códigos incorretos. Tente novamente em 15 minutos.",
+    "rateLimited": "Muitas solicitações. Aguarde um momento e tente novamente.",
+    "resend": "Enviar um novo código",
+    "changeEmail": "Usar outro endereço",
+    "sent": "Um novo código está a caminho.",
+    "botFailed": "A verificação de que você é humano falhou. Recarregue a página e tente novamente.",
+    "generic": "Isso não funcionou. Tente novamente."
+  },
+  "botCheck": {
+    "checking": "Verificando se você é humano",
+    "unavailable": "A verificação de que você é humano não pôde ser carregada. Desative os bloqueadores de conteúdo para esta página e recarregue."
+  },
+  "footer": {
+    "badge": "Feito com WeldForms",
+    "passwords": "Nunca envie senhas pelo WeldForms.",
+    "report": "Denunciar abuso"
+  },
+  "report": {
+    "title": "Denunciar este formulário",
+    "body": "Conte-nos o que há de errado. Nossa equipe analisa todas as denúncias.",
+    "reasonLabel": "O que há de errado?",
+    "reasons": {
+      "phishing": "Ele pede senhas ou tenta roubar informações",
+      "spam": "É spam",
+      "illegal": "É ilegal ou prejudicial",
+      "other": "Outro motivo"
+    },
+    "detailsLabel": "Detalhes (opcional)",
+    "detailsPlaceholder": "O que você viu?",
+    "emailLabel": "Seu e-mail (opcional)",
+    "emailPlaceholder": "Para podermos entrar em contato",
+    "cancel": "Cancelar",
+    "submit": "Enviar denúncia",
+    "submitting": "Enviando",
+    "thanksTitle": "Obrigado",
+    "thanksBody": "Recebemos sua denúncia.",
+    "failed": "Não foi possível enviar a denúncia. Tente novamente.",
+    "close": "Fechar"
+  },
+  "renderer": {
+    "next": "Próximo",
+    "ok": "OK",
+    "submit": "Enviar",
+    "back": "Voltar",
+    "start": "Iniciar",
+    "shiftEnterHint": "Shift + Enter para quebrar a linha",
+    "typeAnswer": "Digite sua resposta aqui...",
+    "other": "Outros",
+    "otherPlaceholder": "Digite sua resposta",
+    "chooseUpTo": "Escolha até {max}",
+    "chooseAtLeast": "Escolha pelo menos {min}",
+    "chooseBetween": "Escolha de {min} a {max}",
+    "chooseAny": "Escolha quantas quiser",
+    "yes": "Sim",
+    "no": "Não",
+    "accept": "Eu aceito",
+    "decline": "Eu não aceito",
+    "select": "Selecione uma opção",
+    "search": "Pesquisar",
+    "noResults": "Sem resultados",
+    "dropFiles": "Solte os arquivos aqui",
+    "browse": "Escolher um arquivo",
+    "removeFile": "Remover {name}",
+    "uploading": "Enviando",
+    "uploadFailed": "Falha no envio. Tente novamente.",
+    "fileTooLarge": "Esse arquivo é maior que {max} MB.",
+    "fileTypeNotAllowed": "Esse tipo de arquivo não é permitido.",
+    "signatureHint": "Assine no quadro",
+    "signatureClear": "Limpar",
+    "signatureSaving": "Salvando sua assinatura",
+    "signatureSaved": "Assinatura salva",
+    "rankingHint": "Arraste as opções, ou use as setas, para colocá-las em ordem",
+    "rankingKeep": "Manter esta ordem",
+    "moveUp": "Mover {item} para cima",
+    "moveDown": "Mover {item} para baixo",
+    "ratingOption": "{value} de {max}",
+    "progressLabel": "Progresso",
+    "progressPercent": "{percent}% concluído",
+    "progressProportion": "{current} de {total}",
+    "pageOf": "Página {current} de {total}",
+    "day": "Dia",
+    "month": "Mês",
+    "year": "Ano",
+    "firstName": "Nome",
+    "lastName": "Sobrenome",
+    "email": "E-mail",
+    "phone": "Telefone",
+    "company": "Empresa",
+    "line1": "Endereço",
+    "line2": "Endereço linha 2",
+    "city": "Cidade",
+    "state": "Estado ou província",
+    "postalCode": "Código postal",
+    "country": "País",
+    "required": "obrigatório",
+    "optional": "opcional",
+    "submitting": "Enviando",
+    "submitFailed": "Não foi possível enviar suas respostas. Verifique sua conexão e tente novamente.",
+    "fixErrors": "Algumas respostas precisam da sua atenção.",
+    "yourScore": "Sua pontuação: {score}",
+    "quizHeading": "Suas respostas",
+    "quizCorrect": "Correta",
+    "quizIncorrect": "Incorreta",
+    "yourAnswer": "Sua resposta",
+    "correctAnswer": "Resposta correta",
+    "noAnswer": "Sem resposta",
+    "redirecting": "Redirecionando você...",
+    "previewRedirect": "Os respondentes são enviados para {url}",
+    "video": "Vídeo",
+    "errors": {
+      "required": "Esta pergunta precisa de uma resposta",
+      "invalid": "Essa resposta não é válida",
+      "invalid_email": "Insira um endereço de e-mail válido",
+      "invalid_url": "Digite um endereço web válido",
+      "invalid_phone": "Digite um número de telefone válido",
+      "invalid_date": "Informe uma data válida",
+      "date_too_early": "A data não pode ser anterior a {min}",
+      "date_too_late": "A data não pode ser posterior a {max}",
+      "too_long": "Use no máximo {max} caracteres",
+      "too_small": "O número deve ser no mínimo {min}",
+      "too_large": "O número deve ser no máximo {max}",
+      "not_integer": "Use um número inteiro",
+      "too_many_decimals": "Use no máximo {decimals} casas decimais",
+      "invalid_choice": "Escolha uma das opções",
+      "too_few_choices": "Escolha pelo menos {min}",
+      "too_many_choices": "Escolha no máximo {max}",
+      "must_accept": "Você precisa aceitar para continuar",
+      "too_many_files": "Você pode adicionar no máximo {max} arquivos"
+    }
+  }
+}

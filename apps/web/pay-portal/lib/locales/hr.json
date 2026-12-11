@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Pregledajte, preuzmite i platite svoj račun ili prihvatite ponudu.",
+  "home": {
+    "title": "Računi i ponude",
+    "body": "Otvorite poveznicu iz primljene e-poruke kako biste pregledali račun ili ponudu, preuzeli dokument te ga platili ili prihvatili online."
+  },
+  "invalid": {
+    "title": "Ova poveznica više nije valjana",
+    "body": "Ova poveznica više nije valjana. Zatražite novu od pošiljatelja."
+  },
+  "error": {
+    "title": "Nešto je pošlo po zlu",
+    "body": "Nismo mogli učitati ovu stranicu. Provjerite vezu i pokušajte ponovno.",
+    "retry": "Pokušaj ponovno"
+  },
+  "kind": {
+    "invoice": "Račun",
+    "quote": "Citat"
+  },
+  "from": "Od",
+  "billTo": "Račun za",
+  "quoteFor": "Pripremljeno za",
+  "issueDate": "Datum izdavanja",
+  "dueDate": "Datum dospijeća",
+  "validUntil": "Vrijedi do",
+  "lines": {
+    "caption": "Stavke",
+    "description": "Opis",
+    "quantity": "Kol.",
+    "unitPrice": "Jedinična cijena",
+    "vat": "PDV",
+    "total": "Ukupno"
+  },
+  "totals": {
+    "subtotal": "Međuzbroj",
+    "vatAt": "PDV {rate}%",
+    "total": "Ukupno",
+    "paid": "Plaćeno",
+    "balanceDue": "Preostalo za plaćanje"
+  },
+  "notes": "Bilješke",
+  "paymentTerms": "Uvjeti plaćanja",
+  "details": {
+    "title": "Plaćanje bankovnim prijenosom",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Referenca",
+    "vatNumber": "PDV identifikacijski broj",
+    "registrationNumber": "Trgovački sud",
+    "email": "E-pošta",
+    "phone": "Telefon"
+  },
+  "status": {
+    "paid": {
+      "title": "Plaćeno",
+      "body": "Ovaj je račun plaćen. Hvala vam."
+    },
+    "partiallyPaid": {
+      "title": "Djelomično plaćeno",
+      "body": "Još je otvoren iznos od {balance}."
+    },
+    "overdue": {
+      "title": "Zakašnjelo",
+      "body": "Ovaj je račun dospio {date}. Platite ga što prije."
+    },
+    "cancelled": {
+      "title": "Otkazano",
+      "body": "Ovaj je dokument poništen. Ništa nije potrebno platiti."
+    },
+    "pending": {
+      "title": "Plaćanje na čekanju",
+      "body": "Vaše se plaćanje obrađuje. To može potrajati trenutak."
+    },
+    "accepted": {
+      "title": "Prihvaćeno",
+      "body": "Ova je ponuda prihvaćena."
+    },
+    "declined": {
+      "title": "Odbijeno",
+      "body": "Ova je ponuda odbijena."
+    },
+    "expired": {
+      "title": "Isteklo",
+      "body": "Ova je ponuda vrijedila do {date} i više se ne može prihvatiti.",
+      "bodyWithoutDate": "Ova je ponuda istekla i više se ne može prihvatiti."
+    }
+  },
+  "actions": {
+    "downloadPdf": "Preuzmi PDF",
+    "payNow": "Plati sada {amount}",
+    "paying": "Otvaranje stranice za plaćanje",
+    "printPage": "Ispiši"
+  },
+  "pay": {
+    "methods": "Platite online uslugom iDEAL, Bancontact, karticom ili drugim načinom plaćanja.",
+    "conflict": "Za ovaj dokument više nema ništa za platiti. Ponovno učitajte stranicu da biste vidjeli njegovo najnovije stanje.",
+    "unavailable": "Plaćanje online trenutačno nije dostupno. Možete platiti bankovnim prijenosom prema podacima u nastavku.",
+    "rateLimited": "Previše pokušaja. Pričekajte minutu i pokušajte ponovno.",
+    "notFound": "Ova poveznica više nije valjana. Zatražite novu od pošiljatelja.",
+    "generic": "Nismo mogli pokrenuti plaćanje. Pokušajte ponovno."
+  },
+  "accept": {
+    "title": "Prihvatite ovu ponudu",
+    "intro": "Unesite svoje ime i adresu e-pošte kako biste prihvatili ovu ponudu.",
+    "name": "Puno ime",
+    "email": "E-adresa",
+    "emailHint": "Oblik: you@example.com",
+    "agree": "Prihvaćam ovu ponudu i njezine uvjete",
+    "submit": "Prihvati ponudu",
+    "submitting": "Prihvaćanje",
+    "nameRequired": "Unesite svoje puno ime.",
+    "emailInvalid": "Unesite adresu e-pošte u obliku you@example.com.",
+    "agreeRequired": "Označite okvir kako biste prihvatili ponudu.",
+    "errorPrefix": "Pogreška",
+    "conflict": "Ova se ponuda više ne može prihvatiti. Ponovno učitajte stranicu da biste vidjeli njezino najnovije stanje.",
+    "rateLimited": "Previše pokušaja. Pričekajte minutu i pokušajte ponovno.",
+    "notFound": "Ova poveznica više nije valjana. Zatražite novu od pošiljatelja.",
+    "generic": "Nismo mogli spremiti vaš odgovor. Pokušajte ponovno.",
+    "doneTitle": "Ponuda prihvaćena",
+    "doneBody": "Ponudu je prihvatila osoba {name}, {when}.",
+    "thanks": "Hvala vam. Pošiljatelj je obaviješten."
+  },
+  "return": {
+    "title": "Plaćanje",
+    "received": {
+      "title": "Plaćanje primljeno",
+      "body": "Hvala vam. Vaše je plaćanje primljeno."
+    },
+    "pending": {
+      "title": "Plaćanje na čekanju",
+      "body": "Vaše plaćanje još nije potvrđeno. To može potrajati trenutak: provjerite ponovno za minutu."
+    },
+    "notCompleted": {
+      "title": "Plaćanje nije dovršeno",
+      "body": "Plaćanje nije dovršeno i ništa nije naplaćeno. Možete pokušati ponovno."
+    },
+    "tryAgain": "Pokušaj ponovno",
+    "refresh": "Provjeri ponovno",
+    "back": "Natrag na dokument"
+  }
+}

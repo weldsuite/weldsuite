@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "defaultTitle": "Űrlap",
+    "landingTitle": "WeldForms",
+    "landingDescription": "A WeldFormsszal készült űrlapok és felmérések."
+  },
+  "landing": {
+    "title": "WeldForms",
+    "body": "A kitöltéséhez nyissa meg az űrlap hivatkozását."
+  },
+  "notFound": {
+    "title": "Az űrlap nem található",
+    "body": "Ez a hivatkozás nem űrlapra vezet. Ellenőrizze a címet, vagy kérdezze meg, aki küldte."
+  },
+  "states": {
+    "closed": {
+      "title": "Ez az űrlap le van zárva",
+      "body": "Jelenleg nem fogad válaszokat."
+    },
+    "not_open_yet": {
+      "title": "Ez az űrlap még nincs megnyitva",
+      "body": "Később kezd válaszokat fogadni. Próbálja akkor újra."
+    },
+    "past_close_date": {
+      "title": "Ez az űrlap lezárult",
+      "body": "A záró dátum elmúlt, ezért már nem fogad válaszokat."
+    },
+    "limit_reached": {
+      "title": "Ez az űrlap betelt",
+      "body": "Elérte a válaszok maximális számát."
+    },
+    "over_quota": {
+      "title": "Ez az űrlap most nem fogadhat válaszokat",
+      "body": "Forduljon ahhoz, aki a hivatkozást küldte."
+    },
+    "suspended": {
+      "title": "Ez az űrlap nem érhető el",
+      "body": "Bejelentés után offline állapotba került."
+    },
+    "held": {
+      "title": "Ez az űrlap még nem érhető el",
+      "body": "Felülvizsgálat alatt áll, és ha megfelel, újra elérhető lesz."
+    },
+    "unpublished": {
+      "title": "Ez az űrlap nem érhető el",
+      "body": "Még nincs közzétéve."
+    }
+  },
+  "members": {
+    "title": "Csak a munkaterület tagjai válaszolhatnak",
+    "body": "Az űrlap megnyitásához jelentkezzen be a WeldSuite-ba.",
+    "button": "Megnyitás a WeldSuite-ban"
+  },
+  "completed": {
+    "title": "Már válaszolt",
+    "body": "Ez az űrlap személyenként egy választ fogad. Köszönjük a válaszát."
+  },
+  "invitation": {
+    "revokedTitle": "Ez a meghívó már nem érvényes",
+    "revokedBody": "Aki küldte, visszavonta. Kérjen tőle új hivatkozást.",
+    "invalidTitle": "Ez a meghívóhivatkozás nem működik",
+    "invalidBody": "Ellenőrizze, hogy a teljes hivatkozást másolta-e ki, vagy kérdezze meg, aki küldte."
+  },
+  "loading": "Az űrlap megnyitása",
+  "error": {
+    "title": "Valami elromlott",
+    "body": "Az űrlapot nem sikerült megnyitni. Ellenőrizze a kapcsolatot, és próbálja újra.",
+    "retry": "Újra"
+  },
+  "submit": {
+    "rejected": "A válaszait nem fogadtuk el. Várjon néhány másodpercet, és küldje el újra.",
+    "rateLimited": "Jelenleg túl sok válasz érkezik. Várjon egy percet, és próbálja újra.",
+    "alreadySubmitted": "Ezeket a válaszokat már elküldték.",
+    "failed": "A válaszait nem sikerült elküldeni. Próbálja újra."
+  },
+  "verify": {
+    "emailTitle": "E-mail-cím ellenőrzése",
+    "emailBody": "Ez az űrlap ellenőrzött e-mail-címet kér. 6 számjegyű kódot küldünk Önnek.",
+    "emailLabel": "E-mail-cím",
+    "emailPlaceholder": "name@example.com",
+    "sendCode": "Kód küldése",
+    "sending": "Küldés",
+    "codeTitle": "Adja meg a kódját",
+    "codeBody": "6 számjegyű kódot küldtünk ide: {email}. 10 percig érvényes.",
+    "codeLabel": "6 számjegyű kód",
+    "verify": "Tovább",
+    "verifying": "Folyószámla",
+    "wrongCode": "Ez a kód nem helyes. Még {attemptsLeft} próbálkozás van hátra.",
+    "locked": "Túl sok hibás kód. Próbálja újra 15 perc múlva.",
+    "rateLimited": "Túl sok kérés. Várjon egy pillanatot, és próbálja újra.",
+    "resend": "Új kód küldése",
+    "changeEmail": "Másik cím használata",
+    "sent": "Az új kód úton van.",
+    "botFailed": "Az emberi mivolt ellenőrzése sikertelen volt. Töltse újra az oldalt, és próbálja újra.",
+    "generic": "Ez nem sikerült. Próbálja újra."
+  },
+  "botCheck": {
+    "checking": "Emberi mivolt ellenőrzése",
+    "unavailable": "Az emberi mivolt ellenőrzése nem tudott betöltődni. Kapcsolja ki a tartalomblokkolókat ezen az oldalon, és töltse újra."
+  },
+  "footer": {
+    "badge": "WeldFormsszal készült",
+    "passwords": "Soha ne küldjön jelszavakat a WeldFormson keresztül.",
+    "report": "Visszaélés bejelentése"
+  },
+  "report": {
+    "title": "Az űrlap bejelentése",
+    "body": "Írja le, mi a baj vele. Csapatunk minden bejelentést átnéz.",
+    "reasonLabel": "Mi a baj?",
+    "reasons": {
+      "phishing": "Jelszavakat kér, vagy információt próbál ellopni",
+      "spam": "Spam",
+      "illegal": "Illegális vagy ártalmas",
+      "other": "Valami más"
+    },
+    "detailsLabel": "Részletek (nem kötelező)",
+    "detailsPlaceholder": "Mit látott?",
+    "emailLabel": "Az Ön e-mail-címe (nem kötelező)",
+    "emailPlaceholder": "Hogy válaszolhassunk",
+    "cancel": "Mégse",
+    "submit": "Bejelentés küldése",
+    "submitting": "Küldés",
+    "thanksTitle": "Köszönjük",
+    "thanksBody": "Megkaptuk a bejelentését.",
+    "failed": "A bejelentést nem sikerült elküldeni. Próbálja újra.",
+    "close": "Bezárás"
+  },
+  "renderer": {
+    "next": "Tovább",
+    "ok": "OK",
+    "submit": "Elküldés",
+    "back": "Vissza",
+    "start": "Indítás",
+    "shiftEnterHint": "Shift + Enter a sortöréshez",
+    "typeAnswer": "Írja ide a válaszát...",
+    "other": "Egyéb",
+    "otherPlaceholder": "Írja be a válaszát",
+    "chooseUpTo": "Legfeljebb {max} választható",
+    "chooseAtLeast": "Legalább {min} választandó",
+    "chooseBetween": "{min}–{max} választandó",
+    "chooseAny": "Annyit választhat, amennyit szeretne",
+    "yes": "Igen",
+    "no": "Nem",
+    "accept": "Elfogadom",
+    "decline": "Nem fogadom el",
+    "select": "Válasszon egy opciót",
+    "search": "Keresés",
+    "noResults": "Nincs találat",
+    "dropFiles": "Húzza ide a fájlokat",
+    "browse": "Fájl kiválasztása",
+    "removeFile": "{name} eltávolítása",
+    "uploading": "Feltöltés",
+    "uploadFailed": "A feltöltés nem sikerült. Próbálja újra.",
+    "fileTooLarge": "Ez a fájl nagyobb, mint {max} MB.",
+    "fileTypeNotAllowed": "Ez a fájltípus nem engedélyezett.",
+    "signatureHint": "Írja alá a mezőben",
+    "signatureClear": "Törlés",
+    "signatureSaving": "Az aláírás mentése",
+    "signatureSaved": "Aláírás elmentve",
+    "rankingHint": "Húzza az opciókat, vagy használja a nyilakat a sorba rendezésükhöz",
+    "rankingKeep": "Sorrend megtartása",
+    "moveUp": "{item} feljebb",
+    "moveDown": "{item} lejjebb",
+    "ratingOption": "{value}/{max}",
+    "progressLabel": "Előrehaladás",
+    "progressPercent": "{percent}% kész",
+    "progressProportion": "{current}/{total}",
+    "pageOf": "{current}. oldal, összesen {total}",
+    "day": "Nap",
+    "month": "Hónap",
+    "year": "Év",
+    "firstName": "Utónév",
+    "lastName": "Vezetéknév",
+    "email": "E-mail",
+    "phone": "Telefon",
+    "company": "Cég",
+    "line1": "Cím",
+    "line2": "Cím 2. sora",
+    "city": "Város",
+    "state": "Állam vagy tartomány",
+    "postalCode": "Irányítószám",
+    "country": "Ország",
+    "required": "kötelező",
+    "optional": "nem kötelező",
+    "submitting": "Beküldés",
+    "submitFailed": "A válaszait nem sikerült elküldeni. Ellenőrizze a kapcsolatot, és próbálja újra.",
+    "fixErrors": "Néhány válasz figyelmet igényel.",
+    "yourScore": "Az Ön pontszáma: {score}",
+    "quizHeading": "Az Ön válaszai",
+    "quizCorrect": "Helyes",
+    "quizIncorrect": "Helytelen",
+    "yourAnswer": "Az Ön válasza",
+    "correctAnswer": "Helyes válasz",
+    "noAnswer": "Nincs válasz",
+    "redirecting": "Átirányítjuk...",
+    "previewRedirect": "A válaszadók ide kerülnek: {url}",
+    "video": "Videó",
+    "errors": {
+      "required": "Erre a kérdésre válaszolni kell",
+      "invalid": "Ez a válasz nem érvényes",
+      "invalid_email": "Adjon meg érvényes e-mail-címet",
+      "invalid_url": "Adjon meg érvényes webcímet",
+      "invalid_phone": "Adjon meg érvényes telefonszámot",
+      "invalid_date": "Adjon meg érvényes dátumot",
+      "date_too_early": "A dátum nem lehet {min} előtti",
+      "date_too_late": "A dátum nem lehet {max} utáni",
+      "too_long": "Legfeljebb {max} karaktert használjon",
+      "too_small": "A szám legalább {min} legyen",
+      "too_large": "A szám legfeljebb {max} lehet",
+      "not_integer": "Egész számot használjon",
+      "too_many_decimals": "Legfeljebb {decimals} tizedesjegyet használjon",
+      "invalid_choice": "Válasszon az opciók közül",
+      "too_few_choices": "Legalább {min} választandó",
+      "too_many_choices": "Legfeljebb {max} választható",
+      "must_accept": "A folytatáshoz el kell fogadnia",
+      "too_many_files": "Legfeljebb {max} fájlt adhat hozzá"
+    }
+  }
+}

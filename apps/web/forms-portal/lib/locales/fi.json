@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "defaultTitle": "Lomake",
+    "landingTitle": "WeldForms",
+    "landingDescription": "WeldFormsilla tehdyt lomakkeet ja kyselyt."
+  },
+  "landing": {
+    "title": "WeldForms",
+    "body": "Avaa lomakkeen linkki vastataksesi siihen."
+  },
+  "notFound": {
+    "title": "Lomaketta ei löytynyt",
+    "body": "Tämä linkki ei johda lomakkeeseen. Tarkista osoite tai kysy sen lähettäneeltä."
+  },
+  "states": {
+    "closed": {
+      "title": "Tämä lomake on suljettu",
+      "body": "Se ei tällä hetkellä ota vastauksia vastaan."
+    },
+    "not_open_yet": {
+      "title": "Tämä lomake ei ole vielä avoinna",
+      "body": "Se alkaa ottaa vastauksia vastaan myöhemmin. Yritä silloin uudelleen."
+    },
+    "past_close_date": {
+      "title": "Tämä lomake on sulkeutunut",
+      "body": "Sulkemispäivä on ohi, joten se ei enää ota vastauksia."
+    },
+    "limit_reached": {
+      "title": "Tämä lomake on täynnä",
+      "body": "Se on saavuttanut vastausten enimmäismäärän."
+    },
+    "over_quota": {
+      "title": "Tämä lomake ei voi juuri nyt ottaa vastauksia",
+      "body": "Ota yhteyttä henkilöön, joka lähetti sinulle linkin."
+    },
+    "suspended": {
+      "title": "Tämä lomake ei ole saatavilla",
+      "body": "Se poistettiin käytöstä ilmoituksen jälkeen."
+    },
+    "held": {
+      "title": "Tämä lomake ei ole vielä saatavilla",
+      "body": "Se on tarkistettavana ja palaa takaisin, jos se hyväksytään."
+    },
+    "unpublished": {
+      "title": "Tämä lomake ei ole saatavilla",
+      "body": "Sitä ei ole vielä julkaistu."
+    }
+  },
+  "members": {
+    "title": "Vain työtilan jäsenet voivat vastata",
+    "body": "Kirjaudu sisään WeldSuiteen avataksesi tämän lomakkeen.",
+    "button": "Avaa WeldSuitessa"
+  },
+  "completed": {
+    "title": "Olet jo vastannut",
+    "body": "Tämä lomake ottaa yhden vastauksen henkilöä kohti. Kiitos vastauksestasi."
+  },
+  "invitation": {
+    "revokedTitle": "Tämä kutsu ei ole enää voimassa",
+    "revokedBody": "Sen lähettänyt henkilö veti sen pois. Pyydä häneltä uusi linkki.",
+    "invalidTitle": "Tämä kutsulinkki ei toimi",
+    "invalidBody": "Tarkista, että kopioit koko linkin, tai kysy sen lähettäneeltä."
+  },
+  "loading": "Avataan lomaketta",
+  "error": {
+    "title": "Jokin meni pieleen",
+    "body": "Lomaketta ei voitu avata. Tarkista yhteytesi ja yritä uudelleen.",
+    "retry": "Yritä uudelleen"
+  },
+  "submit": {
+    "rejected": "Vastauksiasi ei hyväksytty. Odota muutama sekunti ja lähetä ne uudelleen.",
+    "rateLimited": "Vastauksia lähetetään juuri nyt liikaa. Odota minuutti ja yritä uudelleen.",
+    "alreadySubmitted": "Nämä vastaukset on jo lähetetty.",
+    "failed": "Vastauksiasi ei voitu lähettää. Yritä uudelleen."
+  },
+  "verify": {
+    "emailTitle": "Vahvista sähköpostiosoitteesi",
+    "emailBody": "Tämä lomake vaatii vahvistetun sähköpostiosoitteen. Lähetämme sinulle 6-numeroisen koodin.",
+    "emailLabel": "Sähköpostiosoite",
+    "emailPlaceholder": "name@example.com",
+    "sendCode": "Lähetä koodi",
+    "sending": "Lähetetään",
+    "codeTitle": "Anna koodisi",
+    "codeBody": "Lähetimme 6-numeroisen koodin osoitteeseen {email}. Se on voimassa 10 minuuttia.",
+    "codeLabel": "6-numeroinen koodi",
+    "verify": "Jatka",
+    "verifying": "Shekkitili",
+    "wrongCode": "Koodi ei ole oikea. {attemptsLeft} yritystä jäljellä.",
+    "locked": "Liian monta väärää koodia. Yritä uudelleen 15 minuutin kuluttua.",
+    "rateLimited": "Liian monta pyyntöä. Odota hetki ja yritä uudelleen.",
+    "resend": "Lähetä uusi koodi",
+    "changeEmail": "Käytä toista osoitetta",
+    "sent": "Uusi koodi on tulossa.",
+    "botFailed": "Ihmisyystarkistus epäonnistui. Lataa sivu uudelleen ja yritä uudelleen.",
+    "generic": "Se ei onnistunut. Yritä uudelleen."
+  },
+  "botCheck": {
+    "checking": "Tarkistetaan, että olet ihminen",
+    "unavailable": "Ihmisyystarkistusta ei voitu ladata. Poista sisällönestäjät käytöstä tällä sivulla ja lataa uudelleen."
+  },
+  "footer": {
+    "badge": "Tehty WeldFormsilla",
+    "passwords": "Älä koskaan lähetä salasanoja WeldFormsin kautta.",
+    "report": "Ilmoita väärinkäytöksestä"
+  },
+  "report": {
+    "title": "Ilmoita tämä lomake",
+    "body": "Kerro, mikä siinä on vialla. Tiimimme tarkistaa jokaisen ilmoituksen.",
+    "reasonLabel": "Mikä on vialla?",
+    "reasons": {
+      "phishing": "Se pyytää salasanoja tai yrittää varastaa tietoja",
+      "spam": "Se on roskapostia",
+      "illegal": "Se on laiton tai haitallinen",
+      "other": "Jotain muuta"
+    },
+    "detailsLabel": "Lisätiedot (valinnainen)",
+    "detailsPlaceholder": "Mitä näit?",
+    "emailLabel": "Sähköpostisi (valinnainen)",
+    "emailPlaceholder": "Jotta voimme olla yhteydessä",
+    "cancel": "Peruuta",
+    "submit": "Lähetä ilmoitus",
+    "submitting": "Lähetetään",
+    "thanksTitle": "Kiitos",
+    "thanksBody": "Saimme ilmoituksesi.",
+    "failed": "Ilmoitusta ei voitu lähettää. Yritä uudelleen.",
+    "close": "Sulje"
+  },
+  "renderer": {
+    "next": "Seuraava",
+    "ok": "OK",
+    "submit": "Lähetä",
+    "back": "Takaisin",
+    "start": "Aloita",
+    "shiftEnterHint": "Vaihto + Enter tekee rivinvaihdon",
+    "typeAnswer": "Kirjoita vastauksesi tähän...",
+    "other": "Muu",
+    "otherPlaceholder": "Kirjoita vastauksesi",
+    "chooseUpTo": "Valitse enintään {max}",
+    "chooseAtLeast": "Valitse vähintään {min}",
+    "chooseBetween": "Valitse {min}–{max}",
+    "chooseAny": "Valitse niin monta kuin haluat",
+    "yes": "Kyllä",
+    "no": "Ei",
+    "accept": "Hyväksyn",
+    "decline": "En hyväksy",
+    "select": "Valitse vaihtoehto",
+    "search": "Haku",
+    "noResults": "Ei tuloksia",
+    "dropFiles": "Pudota tiedostot tähän",
+    "browse": "Valitse tiedosto",
+    "removeFile": "Poista {name}",
+    "uploading": "Ladataan",
+    "uploadFailed": "Lähetys epäonnistui. Yritä uudelleen.",
+    "fileTooLarge": "Tiedosto on suurempi kuin {max} Mt.",
+    "fileTypeNotAllowed": "Tämän tyyppinen tiedosto ei ole sallittu.",
+    "signatureHint": "Allekirjoita ruudussa",
+    "signatureClear": "Tyhjennä",
+    "signatureSaving": "Tallennetaan allekirjoitustasi",
+    "signatureSaved": "Allekirjoitus tallennettu",
+    "rankingHint": "Vedä vaihtoehtoja tai käytä nuolia asettaaksesi ne järjestykseen",
+    "rankingKeep": "Säilytä tämä järjestys",
+    "moveUp": "Siirrä {item} ylös",
+    "moveDown": "Siirrä {item} alas",
+    "ratingOption": "{value} / {max}",
+    "progressLabel": "Eteneminen",
+    "progressPercent": "{percent} % valmiina",
+    "progressProportion": "{current} / {total}",
+    "pageOf": "Sivu {current} / {total}",
+    "day": "Päivä",
+    "month": "Kuukausi",
+    "year": "Vuosi",
+    "firstName": "Etunimi",
+    "lastName": "Sukunimi",
+    "email": "Sähköposti",
+    "phone": "Puhelin",
+    "company": "Yritys",
+    "line1": "Osoite",
+    "line2": "Osoiterivi 2",
+    "city": "Kaupunki",
+    "state": "Osavaltio tai maakunta",
+    "postalCode": "Postinumero",
+    "country": "Maa",
+    "required": "pakollinen",
+    "optional": "valinnainen",
+    "submitting": "Lähetetään",
+    "submitFailed": "Vastauksiasi ei voitu lähettää. Tarkista yhteytesi ja yritä uudelleen.",
+    "fixErrors": "Joihinkin vastauksiin tarvitaan huomiotasi.",
+    "yourScore": "Pisteesi: {score}",
+    "quizHeading": "Vastauksesi",
+    "quizCorrect": "Oikein",
+    "quizIncorrect": "Väärin",
+    "yourAnswer": "Vastauksesi",
+    "correctAnswer": "Oikea vastaus",
+    "noAnswer": "Ei vastausta",
+    "redirecting": "Viedään eteenpäin...",
+    "previewRedirect": "Vastaajat ohjataan osoitteeseen {url}",
+    "video": "Video",
+    "errors": {
+      "required": "Tähän kysymykseen on vastattava",
+      "invalid": "Tämä vastaus ei kelpaa",
+      "invalid_email": "Anna kelvollinen sähköpostiosoite",
+      "invalid_url": "Anna kelvollinen verkko-osoite",
+      "invalid_phone": "Anna kelvollinen puhelinnumero",
+      "invalid_date": "Anna kelvollinen päivämäärä",
+      "date_too_early": "Päivämäärä ei voi olla ennen {min}",
+      "date_too_late": "Päivämäärä ei voi olla {max} jälkeen",
+      "too_long": "Käytä enintään {max} merkkiä",
+      "too_small": "Luvun on oltava vähintään {min}",
+      "too_large": "Luku saa olla enintään {max}",
+      "not_integer": "Käytä kokonaislukua",
+      "too_many_decimals": "Käytä enintään {decimals} desimaalia",
+      "invalid_choice": "Valitse yksi vaihtoehdoista",
+      "too_few_choices": "Valitse vähintään {min}",
+      "too_many_choices": "Valitse enintään {max}",
+      "must_accept": "Sinun on hyväksyttävä jatkaaksesi",
+      "too_many_files": "Voit lisätä enintään {max} tiedostoa"
+    }
+  }
+}

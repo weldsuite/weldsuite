@@ -175,8 +175,8 @@ fn id_of(body: &Value) -> String {
 }
 
 /// Every operation the apps send, in the order a person meets them: an agent
-/// made from its name (`agent/new`), listed, opened, set up, activated,
-/// paused and run (`agent/[id]`); a chat started with it (`chat/new`), a
+/// made from its name (`agent/new`), listed, opened, set up (which puts it to
+/// work), activated, paused and run (`agent/[id]`); a chat started with it (`chat/new`), a
 /// message answered in the background as the apps send it and one waited
 /// for, the messages, the title (`chat/[id]`); and the agent deleted.
 #[tokio::test]
@@ -254,6 +254,14 @@ async fn agents_runs_and_chats_are_what_the_weldagent_apps_read() {
         )
         .await;
     assert_eq!(saved["data"]["permissions"], json!([LEADS_READ]), "{saved}");
+    // Set up, the draft goes live by itself, listening for what its
+    // instructions describe.
+    assert_eq!(saved["data"]["status"], "active", "{saved}");
+    assert_eq!(
+        saved["data"]["eventSubscriptions"],
+        json!(["lead.created"]),
+        "{saved}"
+    );
     // The apps clear a description with an empty text.
     contract
         .success(

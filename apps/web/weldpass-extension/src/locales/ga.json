@@ -1,0 +1,743 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Líon agus sábháil logálacha isteach WeldPass d'fhoirne, díreach sna réimsí ina dteastaíonn siad."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "ga-IE"
+  },
+  "loading": {
+    "message": "Ag lódáil…"
+  },
+  "retry": {
+    "message": "Bain triail eile as"
+  },
+  "cancel": {
+    "message": "Cealaigh"
+  },
+  "openWebApp": {
+    "message": "Oscail WeldSuite"
+  },
+  "signedOutTitle": {
+    "message": "Sínigh isteach i WeldPass"
+  },
+  "signedOutBody": {
+    "message": "Sínigh isteach le do chuntas WeldSuite ar $1."
+  },
+  "noWorkspaceTitle": {
+    "message": "Gan spás oibre fós"
+  },
+  "noWorkspaceBody": {
+    "message": "Níl aon spás oibre ag do chuntas ar an bhfreastalaí seo fós. Cruthaigh ceann nó glac páirt i gceann ar WeldSuite."
+  },
+  "authFailedTitle": {
+    "message": "Ní féidir do shíniú isteach a sheiceáil"
+  },
+  "tabLogins": {
+    "message": "Logálacha isteach"
+  },
+  "searchLabel": {
+    "message": "Cuardaigh logálacha isteach"
+  },
+  "forHost": {
+    "message": "Do $1"
+  },
+  "allLogins": {
+    "message": "Gach logáil isteach"
+  },
+  "searchResults": {
+    "message": "Torthaí"
+  },
+  "noMatches": {
+    "message": "Níl aon logáil isteach sábháilte don suíomh seo."
+  },
+  "noResults": {
+    "message": "Níl aon logáil isteach a mheaitseálann do chuardach."
+  },
+  "noItems": {
+    "message": "Níl aon logáil isteach sábháilte fós."
+  },
+  "saveForSite": {
+    "message": "Sábháil logáil isteach don suíomh seo"
+  },
+  "fill": {
+    "message": "Líonadh"
+  },
+  "fillItem": {
+    "message": "Líon $1"
+  },
+  "copyUsername": {
+    "message": "Cóipeáil an t-ainm úsáideora"
+  },
+  "copyPassword": {
+    "message": "Cóipeáil an pasfhocal"
+  },
+  "copyTotp": {
+    "message": "Cóipeáil an cód 2FA"
+  },
+  "openSite": {
+    "message": "Oscail an suíomh"
+  },
+  "usernameCopied": {
+    "message": "Ainm úsáideora cóipeáilte."
+  },
+  "passwordCopied": {
+    "message": "Pasfhocal cóipeáilte."
+  },
+  "totpCopied_one": {
+    "message": "Cód 2FA cóipeáilte. Bailí ar feadh $1 soicind eile."
+  },
+  "totpCopied_two": {
+    "message": "Cód 2FA cóipeáilte. Bailí ar feadh $1 shoicind eile."
+  },
+  "totpCopied_few": {
+    "message": "Cód 2FA cóipeáilte. Bailí ar feadh $1 shoicind eile."
+  },
+  "totpCopied_many": {
+    "message": "Cód 2FA cóipeáilte. Bailí ar feadh $1 soicind eile."
+  },
+  "totpCopied_other": {
+    "message": "Cód 2FA cóipeáilte. Bailí ar feadh $1 soicind eile."
+  },
+  "noPassword": {
+    "message": "Níl aon phasfhocal ag an logáil isteach seo."
+  },
+  "copyFailed": {
+    "message": "Níorbh fhéidir cóipeáil chuig an ngearrthaisce."
+  },
+  "filledBoth": {
+    "message": "Líonadh an t-ainm úsáideora agus an pasfhocal."
+  },
+  "filledPassword": {
+    "message": "Líonadh an pasfhocal."
+  },
+  "filledUsername": {
+    "message": "Líonadh an t-ainm úsáideora. Lean ar aghaidh chuig céim an phasfhocail, ansin brúigh Líon arís."
+  },
+  "fillNoFields": {
+    "message": "Níor aimsíodh foirm logála isteach ar an leathanach seo."
+  },
+  "fillInsecure": {
+    "message": "Ar mhaithe le do shábháilteacht, ní líonann WeldPass ach ar leathanaigh https."
+  },
+  "fillUnsupported": {
+    "message": "Ní féidir le WeldPass líonadh ar an leathanach seo."
+  },
+  "fillNoPage": {
+    "message": "Níl aon leathanach le líonadh. Oscail an suíomh agus bain triail eile as."
+  },
+  "fillHostMismatch": {
+    "message": "Baineann an logáil isteach seo le suíomh eile."
+  },
+  "fillPageChanged": {
+    "message": "D'athraigh an leathanach le linn an líonta. Níor líonadh aon rud."
+  },
+  "fillFailed": {
+    "message": "Níorbh fhéidir an leathanach a bhaint amach. Athlódáil é agus bain triail eile as."
+  },
+  "fieldTitle": {
+    "message": "Teideal"
+  },
+  "fieldUrl": {
+    "message": "Suíomh gréasáin"
+  },
+  "fieldUsername": {
+    "message": "Ainm úsáideora"
+  },
+  "fieldPassword": {
+    "message": "Pasfhocal"
+  },
+  "fieldVault": {
+    "message": "Taisceadán"
+  },
+  "personalVault": {
+    "message": "Pearsanta"
+  },
+  "showPassword": {
+    "message": "Taispeáin an pasfhocal"
+  },
+  "hidePassword": {
+    "message": "Folaigh an pasfhocal"
+  },
+  "save": {
+    "message": "Sábháil logáil isteach"
+  },
+  "saving": {
+    "message": "Ag sábháil…"
+  },
+  "saved": {
+    "message": "Logáil isteach sábháilte."
+  },
+  "noWritableVault": {
+    "message": "Níl aon taisceadán agat ar féidir leat logálacha isteach a chur leis."
+  },
+  "validationFailed": {
+    "message": "Seiceáil na réimsí agus bain triail eile as."
+  },
+  "genPassword": {
+    "message": "Pasfhocal ginte"
+  },
+  "genLength": {
+    "message": "Fad"
+  },
+  "genUppercase": {
+    "message": "Ceannlitreacha"
+  },
+  "genDigits": {
+    "message": "Digití"
+  },
+  "genSymbols": {
+    "message": "Siombailí"
+  },
+  "genRegenerate": {
+    "message": "Pasfhocal nua"
+  },
+  "genCopy": {
+    "message": "Cóipeáil"
+  },
+  "genFill": {
+    "message": "Líon isteach sa leathanach"
+  },
+  "genFilled_one": {
+    "message": "Líonadh $1 réimse pasfhocail."
+  },
+  "genFilled_two": {
+    "message": "Líonadh $1 réimse pasfhocail."
+  },
+  "genFilled_few": {
+    "message": "Líonadh $1 réimse pasfhocail."
+  },
+  "genFilled_many": {
+    "message": "Líonadh $1 réimse pasfhocail."
+  },
+  "genFilled_other": {
+    "message": "Líonadh $1 réimse pasfhocail."
+  },
+  "genNoFields": {
+    "message": "Níor aimsíodh réimse pasfhocail nua ar an leathanach seo."
+  },
+  "strengthLabel": {
+    "message": "Láidreacht"
+  },
+  "strengthWeak": {
+    "message": "Lag"
+  },
+  "strengthFair": {
+    "message": "Cothrom"
+  },
+  "strengthStrong": {
+    "message": "Láidir"
+  },
+  "errorSession": {
+    "message": "Tá do sheisiún imithe in éag. Sínigh isteach arís."
+  },
+  "errorForbidden": {
+    "message": "Níl rochtain agat ar an mbainisteoir pasfhocal sa spás oibre seo."
+  },
+  "errorNotFound": {
+    "message": "Níl an logáil isteach sin ann a thuilleadh."
+  },
+  "errorNetwork": {
+    "message": "Ní féidir WeldSuite a bhaint amach. Seiceáil do cheangal."
+  },
+  "errorGeneric": {
+    "message": "Chuaigh rud éigin cearr. Bain triail eile as."
+  },
+  "close": {
+    "message": "Dún"
+  },
+  "moreTabs": {
+    "message": "Tuilleadh cluaisíní"
+  },
+  "moreTabsCount": {
+    "message": "+{count} eile"
+  },
+  "errorServer": {
+    "message": "Ní féidir le WeldPass a sheirbhís chúlra a bhaint amach. Dún é seo agus bain triail eile as."
+  },
+  "inlineOpen": {
+    "message": "Oscail WeldPass"
+  },
+  "inlineMenuTitle": {
+    "message": "Logálacha isteach WeldPass"
+  },
+  "loadingWorkspaces": {
+    "message": "Do spásanna oibre á lódáil…"
+  },
+  "menuExpired": {
+    "message": "Dúnadh an roghchlár seo. Cliceáil ar an réimse arís."
+  },
+  "menuFrameOrigin": {
+    "message": "Líontar isteach i $1 é, fráma laistigh den leathanach seo."
+  },
+  "menuListLabel": {
+    "message": "Logálacha isteach sábháilte don suíomh seo"
+  },
+  "menuNoTotp": {
+    "message": "Níl aon chód 2FA sábháilte don suíomh seo."
+  },
+  "menuTotpFor": {
+    "message": "Cód 2FA do $1"
+  },
+  "menuUnsupported": {
+    "message": "Ní féidir leis an mbrabhsálaí seo a dheimhniú go bhfuil an roghchlár le feiceáil, mar sin ní líonfaidh WeldPass uaidh. Úsáid cnaipe an bharra uirlisí ina ionad sin."
+  },
+  "menuUseGenerated": {
+    "message": "Úsáid an pasfhocal seo"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Roghnaigh spás oibre"
+  },
+  "promptExpired": {
+    "message": "Níl an logáil isteach seo ag fanacht le sábháil a thuilleadh."
+  },
+  "promptNever": {
+    "message": "Choíche don suíomh seo"
+  },
+  "promptNoUsername": {
+    "message": "Gan ainm úsáideora"
+  },
+  "promptNotNow": {
+    "message": "Ní anois"
+  },
+  "promptSaveTitle": {
+    "message": "Sábháil logáil isteach do $1?"
+  },
+  "promptTitle": {
+    "message": "Sábháil logáil isteach le WeldPass"
+  },
+  "promptUpdate": {
+    "message": "Nuashonraigh"
+  },
+  "promptUpdateTitle": {
+    "message": "Nuashonraigh pasfhocal $1?"
+  },
+  "serverAddressEmpty": {
+    "message": "Cuir isteach seoladh d'fhreastalaí."
+  },
+  "serverAddressInsecure": {
+    "message": "Úsáid seoladh https. Ní oibríonn http simplí ach do localhost."
+  },
+  "serverAddressInvalid": {
+    "message": "Ní seoladh freastalaí é sin."
+  },
+  "serverChange": {
+    "message": "Úsáid freastalaí eile"
+  },
+  "serverGrant": {
+    "message": "Ceadaigh rochtain"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Ní thacaíonn an freastalaí seo le síniú isteach ón eisínteacht WeldPass fós. Iarr ar a riarthóir OIDC_EXTENSION_CLIENT_ID a shocrú."
+  },
+  "serverNoPermission": {
+    "message": "Teastaíonn do chead ó WeldPass chun an freastalaí seo agus a leathanach sínithe isteach a bhaint amach."
+  },
+  "serverNoWeldPass": {
+    "message": "Ní thairgeann an freastalaí seo WeldPass."
+  },
+  "serverNotWeldSuite": {
+    "message": "Ní freastalaí WeldSuite é an seoladh sin, nó ritheann sé eagrán nach féidir le WeldPass a úsáid."
+  },
+  "serverUnreachable": {
+    "message": "Ní féidir an freastalaí a bhaint amach. Seiceáil do cheangal agus bain triail eile as."
+  },
+  "settingsAccount": {
+    "message": "Do chuntas"
+  },
+  "settingsAddSite": {
+    "message": "Cuir suíomh leis"
+  },
+  "settingsInline": {
+    "message": "Roghchláir i réimsí logála isteach"
+  },
+  "settingsInlineMenus": {
+    "message": "Taispeáin WeldPass i réimsí logála isteach"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "Osclaíonn deilbhín i réimsí logála isteach, clárúcháin agus 2FA do logálacha isteach sábháilte don suíomh. Ní thaispeántar é choíche ar na suíomhanna atá liostaithe anseo."
+  },
+  "settingsManageAccount": {
+    "message": "Bainistigh do chuntas"
+  },
+  "settingsNoSites": {
+    "message": "Níl aon suíomh eisiata."
+  },
+  "settingsRemoveSite": {
+    "message": "Bain $1"
+  },
+  "settingsSave": {
+    "message": "Tairiscintí sábhála"
+  },
+  "settingsSavePrompts": {
+    "message": "Tairg logálacha isteach a shábháil agus a nuashonrú"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "Tar éis duit síniú isteach áit éigin, fiafraíonn WeldPass an bhfuil tú ag iarraidh an logáil isteach a shábháil. Tá na suíomhanna inar roghnaigh tú Choíche liostaithe anseo."
+  },
+  "settingsServer": {
+    "message": "Freastalaí WeldSuite"
+  },
+  "settingsServerBack": {
+    "message": "Úsáid WeldSuite EU arís"
+  },
+  "settingsServerConnect": {
+    "message": "Ceangail"
+  },
+  "settingsServerCurrent": {
+    "message": "Úsáideann WeldPass $1."
+  },
+  "settingsServerDefault": {
+    "message": "(an réamhshocrú)"
+  },
+  "settingsServerHelp": {
+    "message": "Do WeldSuite féin-óstáilte. Iarrann WeldPass cead chun é a bhaint amach, agus ansin síníonn tú isteach ansin."
+  },
+  "settingsServerIssuer": {
+    "message": "Síníonn an freastalaí seo isteach thú ag $1. Ceadaigh do WeldPass é sin a bhaint amach freisin."
+  },
+  "settingsServerOwn": {
+    "message": "Úsáid d'fhreastalaí féin"
+  },
+  "settingsSignedInAs": {
+    "message": "Sínithe isteach mar $1 ar $2."
+  },
+  "settingsTitle": {
+    "message": "Socruithe"
+  },
+  "settingsWorkspace": {
+    "message": "Spás oibre: $1"
+  },
+  "signIn": {
+    "message": "Sínigh isteach"
+  },
+  "signInFailed": {
+    "message": "Níor éirigh leis an síniú isteach. Bain triail eile as."
+  },
+  "signInUnreachable": {
+    "message": "Níorbh fhéidir an leathanach sínithe isteach a oscailt. Seiceáil do cheangal agus bain triail eile as."
+  },
+  "signOut": {
+    "message": "Sínigh amach"
+  },
+  "signingIn": {
+    "message": "Ag síniú isteach…"
+  },
+  "workspaceLabel": {
+    "message": "Spás oibre"
+  },
+  "sortButton": {
+    "message": "Sórtáil"
+  },
+  "sortClear": {
+    "message": "Glan an sórtáil"
+  },
+  "filterButton": {
+    "message": "Scag"
+  },
+  "filterVault": {
+    "message": "Taisceadán"
+  },
+  "filterTotp": {
+    "message": "Cód 2FA"
+  },
+  "noFilterMatches": {
+    "message": "Níl aon logáil isteach a mheaitseálann na scagairí seo."
+  },
+  "sortFieldName": {
+    "message": "Ainm"
+  },
+  "sortFieldUpdated": {
+    "message": "Nuashonraithe go deireanach"
+  },
+  "sortAscending": {
+    "message": "Ag ardú"
+  },
+  "sortDescending": {
+    "message": "Ag laghdú"
+  },
+  "filterIs": {
+    "message": "is"
+  },
+  "filterIsNot": {
+    "message": "nach"
+  },
+  "filterSelectCondition": {
+    "message": "Roghnaigh coinníoll"
+  },
+  "filterYes": {
+    "message": "Tá"
+  },
+  "filterNo": {
+    "message": "Níl"
+  },
+  "filterRemove": {
+    "message": "Bain an scagaire"
+  },
+  "filterContains": {
+    "message": "ina bhfuil"
+  },
+  "filterNotContains": {
+    "message": "ní chuimsíonn"
+  },
+  "filterEquals": {
+    "message": "cothrom le"
+  },
+  "filterGreaterThan": {
+    "message": "níos mó ná"
+  },
+  "filterLessThan": {
+    "message": "níos lú ná"
+  },
+  "filterBefore": {
+    "message": "roimh"
+  },
+  "filterAfter": {
+    "message": "tar éis"
+  },
+  "filterTypeField": {
+    "message": "Clóscríobh {field}"
+  },
+  "filterSelectField": {
+    "message": "Roghnaigh {field}"
+  },
+  "filterSelectValue": {
+    "message": "Roghnaigh luach"
+  },
+  "filterEnterValue": {
+    "message": "Cuir isteach luach"
+  },
+  "filterApply": {
+    "message": "Cuir i bhfeidhm"
+  },
+  "filterNoOptions": {
+    "message": "Níl aon rogha ar fáil"
+  },
+  "filterSearch": {
+    "message": "Cuardaigh..."
+  },
+  "filterNoResults": {
+    "message": "Gan torthaí"
+  },
+  "toolsTitle": {
+    "message": "Uirlisí"
+  },
+  "toolsBack": {
+    "message": "Ar ais chuig na huirlisí"
+  },
+  "toolGenerator": {
+    "message": "Gineadóir pasfhocal"
+  },
+  "toolGeneratorBody": {
+    "message": "Cruthaigh pasfhocal láidir agus líon isteach é."
+  },
+  "toolHealth": {
+    "message": "Sláinte pasfhocal"
+  },
+  "toolHealthBody": {
+    "message": "Pasfhocail laga, athúsáidte agus sean i do thaisceadáin go léir."
+  },
+  "toolBreach": {
+    "message": "Scanóir sáruithe sonraí"
+  },
+  "toolBreachBody": {
+    "message": "Féach an raibh do logálacha isteach i sárú sonraí."
+  },
+  "comingSoon": {
+    "message": "Ag teacht go luath"
+  },
+  "healthChecked": {
+    "message": "Seiceáilte"
+  },
+  "healthHealthy": {
+    "message": "Sláintiúil"
+  },
+  "healthWeak": {
+    "message": "Lag"
+  },
+  "healthReused": {
+    "message": "Athúsáidte"
+  },
+  "healthOld": {
+    "message": "Sean"
+  },
+  "healthReusedOn_one": {
+    "message": "Athúsáidte ar $1 logáil isteach"
+  },
+  "healthReusedOn_two": {
+    "message": "Athúsáidte ar $1 logáil isteach"
+  },
+  "healthReusedOn_few": {
+    "message": "Athúsáidte ar $1 logáil isteach"
+  },
+  "healthReusedOn_many": {
+    "message": "Athúsáidte ar $1 logáil isteach"
+  },
+  "healthReusedOn_other": {
+    "message": "Athúsáidte ar $1 logáil isteach"
+  },
+  "healthAttention": {
+    "message": "Tá aird ag teastáil"
+  },
+  "healthAllHealthy": {
+    "message": "Is cosúil go bhfuil gach pasfhocal sláintiúil."
+  },
+  "healthEmpty": {
+    "message": "Cuir logálacha isteach le pasfhocal agus seiceálfar anseo iad."
+  },
+  "healthFixInWebApp": {
+    "message": "Deisigh ar WeldSuite"
+  },
+  "notificationsTitle": {
+    "message": "Fógraí"
+  },
+  "notificationsUnread": {
+    "message": "Fógraí, $1 gan léamh"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Marcáil gach ceann mar léite"
+  },
+  "notificationsEmpty": {
+    "message": "Tá tú suas chun dáta."
+  },
+  "notificationsNew": {
+    "message": "Nua"
+  },
+  "justNow": {
+    "message": "Díreach anois"
+  },
+  "backToLogins": {
+    "message": "Ar ais chuig na logálacha isteach"
+  },
+  "detailsTab": {
+    "message": "Sonraí"
+  },
+  "historyTab": {
+    "message": "Stair"
+  },
+  "openLogin": {
+    "message": "Oscail $1"
+  },
+  "detailsUpdated": {
+    "message": "Nuashonraithe go deireanach"
+  },
+  "detailsPasswordChanged": {
+    "message": "Athraíodh an pasfhocal"
+  },
+  "showCode": {
+    "message": "Taispeáin an cód"
+  },
+  "historyEmpty": {
+    "message": "Níl aon leaganacha níos luaithe ann."
+  },
+  "historyCurrent": {
+    "message": "reatha"
+  },
+  "historyCreated": {
+    "message": "Cruthaithe"
+  },
+  "historyUpdated": {
+    "message": "Nuashonraithe"
+  },
+  "historyRestored": {
+    "message": "Athchóirithe"
+  },
+  "historyDeleted": {
+    "message": "Scriosta"
+  },
+  "historyVersion": {
+    "message": "Leagan $1"
+  },
+  "workspaceCurrent": {
+    "message": "Spás oibre: $1"
+  },
+  "searchClear": {
+    "message": "Glan an cuardach"
+  },
+  "customFieldsHint": {
+    "message": "Taispeáin an pasfhocal chun réimsí saincheaptha na logála isteach seo a fheiceáil."
+  },
+  "copyField": {
+    "message": "Cóipeáil $1"
+  },
+  "fieldCopied": {
+    "message": "$1 cóipeáilte."
+  },
+  "showField": {
+    "message": "Taispeáin $1"
+  },
+  "hideField": {
+    "message": "Folaigh $1"
+  },
+  "passkeyFrameTitle": {
+    "message": "WeldPass passkey"
+  },
+  "passkeyPickTitle": {
+    "message": "Sign in to $1 with a passkey"
+  },
+  "passkeyPickLabel": {
+    "message": "Passkeys for this site"
+  },
+  "passkeyNone": {
+    "message": "WeldPass has no passkey for this site any more."
+  },
+  "passkeyOtherDevice": {
+    "message": "Use another device or security key"
+  },
+  "passkeySaveTitle": {
+    "message": "Save a passkey for $1?"
+  },
+  "passkeySaveWhere": {
+    "message": "Save it to"
+  },
+  "passkeySaveAddTo": {
+    "message": "Add to $1"
+  },
+  "passkeySaveNewLogin": {
+    "message": "A new login"
+  },
+  "passkeySave": {
+    "message": "Save passkey"
+  },
+  "passkeyOwnServer": {
+    "message": "This passkey is for your WeldSuite sign-in. Keep another way to sign in too: WeldPass can only use it while you're signed in."
+  },
+  "passkeyExists": {
+    "message": "WeldPass already has a passkey for this account."
+  },
+  "passkeyExistsOk": {
+    "message": "Tuigim"
+  },
+  "passkeyReverify": {
+    "message": "This site asks WeldPass to confirm it's you. Sign in to WeldSuite again to use the passkey."
+  },
+  "passkeyReverifyButton": {
+    "message": "Deimhnigh gur tusa atá ann"
+  },
+  "passkeyReverifyFailed": {
+    "message": "Not confirmed. Try again."
+  },
+  "passkeyExpired": {
+    "message": "This request has ended. Try again on the site."
+  },
+  "passkeyNotAllowed": {
+    "message": "You can't save to that vault any more."
+  },
+  "menuPasskeyFor": {
+    "message": "Passkey for $1"
+  },
+  "settingsPasskeys": {
+    "message": "Passkeys"
+  },
+  "settingsPasskeysOffer": {
+    "message": "Offer WeldPass for passkeys"
+  },
+  "settingsPasskeysHelp": {
+    "message": "When a site asks for a passkey, WeldPass offers to sign in with one from your vaults or to save a new one. Off: only the browser's own passkeys."
+  }
+}

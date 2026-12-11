@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "E-Mail-Einstellungen",
+    "unsubscribeTitle": "Abmelden · {workspace}",
+    "preferencesTitle": "E-Mail-Einstellungen · {workspace}",
+    "confirmTitle": "Ihr Abonnement bestätigen"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "body": "Hier gibt es nichts. Öffnen Sie den Link in der E-Mail, die Sie erhalten haben."
+  },
+  "invalid": {
+    "title": "Dieser Link funktioniert nicht mehr",
+    "body": "Öffnen Sie den Link in einer neueren E-Mail des Absenders."
+  },
+  "error": {
+    "title": "Etwas ist schiefgelaufen",
+    "body": "Diese Seite konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "retry": "Erneut versuchen"
+  },
+  "rateLimited": "Zu viele Versuche. Warten Sie eine Minute und versuchen Sie es erneut.",
+  "unsubscribe": {
+    "title": "Abmelden",
+    "intro": "Sie erhalten E-Mails von {workspace} an {email}.",
+    "topicIntro": "Diese E-Mail wurde Ihnen im Rahmen von {topic} gesendet.",
+    "topicButton": "Von {topic} abmelden",
+    "allButton": "Von allem abmelden",
+    "reasonLegend": "Warum melden Sie sich ab? (optional)",
+    "reasons": {
+      "tooMany": "Ich bekomme zu viele E-Mails",
+      "notRelevant": "Die E-Mails sind für mich nicht relevant",
+      "neverSignedUp": "Ich habe mich nie für diese E-Mails angemeldet",
+      "other": "Anderer Grund"
+    },
+    "detailsLabel": "Möchten Sie etwas hinzufügen? (optional)",
+    "working": "Abmeldung läuft…",
+    "failed": "Wir konnten Sie nicht abmelden. Versuchen Sie es erneut.",
+    "doneTopicTitle": "Sie sind von {topic} abgemeldet",
+    "doneTopicBody": "{workspace} sendet keine E-Mails zu {topic} mehr an {email}. Eine E-Mail, die bereits unterwegs war, kann noch ankommen.",
+    "doneAllTitle": "Sie sind abgemeldet",
+    "doneAllBody": "{workspace} sendet keine Marketing-E-Mails mehr an {email}. Eine E-Mail, die bereits unterwegs war, kann noch ankommen.",
+    "preferencesLink": "E-Mail-Einstellungen verwalten"
+  },
+  "preferences": {
+    "title": "E-Mail-Einstellungen",
+    "intro": "Wählen Sie, welche E-Mails {workspace} an {email} sendet.",
+    "legend": "Themen",
+    "empty": "Es gibt keine Themen zur Auswahl.",
+    "save": "Einstellungen speichern",
+    "saving": "Wird gespeichert…",
+    "saved": "Ihre Einstellungen wurden gespeichert.",
+    "failed": "Ihre Einstellungen konnten nicht gespeichert werden. Versuchen Sie es erneut.",
+    "unsubscribeAll": "Von allem abmelden",
+    "unsubscribedAll": "Sie sind von allem abgemeldet. Aktivieren Sie ein Thema und speichern Sie, um es wieder zu erhalten."
+  },
+  "confirm": {
+    "working": "Ihr Abonnement wird bestätigt…",
+    "noScript": "Wählen Sie die Schaltfläche, um Ihr Abonnement zu bestätigen.",
+    "submit": "Mein Abonnement bestätigen",
+    "confirmedTitle": "Ihr Abonnement ist bestätigt",
+    "confirmedBody": "Vielen Dank. Sie erhalten E-Mails von {workspace} an diese Adresse.",
+    "confirmedGeneric": "Vielen Dank. Sie erhalten die E-Mails, für die Sie sich angemeldet haben.",
+    "topicsLabel": "Sie haben abonniert:",
+    "expiredTitle": "Dieser Link ist abgelaufen",
+    "expiredBody": "Bestätigungslinks funktionieren 7 Tage lang. Melden Sie sich erneut an, um einen neuen zu erhalten.",
+    "invalidTitle": "Dieser Link funktioniert nicht",
+    "invalidBody": "Dieser Bestätigungslink ist nicht gültig. Stellen Sie sicher, dass Sie den gesamten Link aus der E-Mail geöffnet haben.",
+    "failed": "Wir konnten Ihr Abonnement nicht bestätigen. Versuchen Sie es erneut."
+  }
+}

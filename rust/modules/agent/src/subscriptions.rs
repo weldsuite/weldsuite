@@ -41,6 +41,20 @@ pub fn with_explicit_triggers_flag(enabled_tools: &[String]) -> Vec<String> {
     out
 }
 
+/// The subscriptions an agent goes live with: the explicit triggers saved in
+/// setup (`saved`) when there are any, else a reading of its instructions.
+pub fn live_subscriptions(
+    enabled_tools: &[String],
+    saved: &[String],
+    system_prompt: &str,
+) -> Vec<String> {
+    if has_explicit_triggers(enabled_tools) {
+        saved.to_vec()
+    } else {
+        extract_event_subscriptions(system_prompt)
+    }
+}
+
 /// `isValidSubscription(value)`: a dotted (or colon) event name in the
 /// catalog.
 pub fn is_valid_subscription(value: &str) -> bool {
@@ -400,6 +414,19 @@ mod tests {
             ["manual"]
         );
         assert_eq!(normalize_explicit_triggers(&[]).subscriptions, ["manual"]);
+    }
+
+    #[test]
+    fn an_agent_goes_live_with_its_explicit_triggers_else_its_instructions() {
+        let prompt = "When a new ticket arrives, triage it.";
+        assert_eq!(
+            live_subscriptions(&s(&[EXPLICIT_TRIGGERS_FLAG]), &s(&["manual"]), prompt),
+            ["manual"]
+        );
+        assert_eq!(
+            live_subscriptions(&[], &s(&["manual"]), prompt),
+            ["ticket.created"]
+        );
     }
 
     #[test]

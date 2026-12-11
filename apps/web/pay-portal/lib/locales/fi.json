@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Tarkastele, lataa ja maksa laskusi tai hyväksy tarjouksesi.",
+  "home": {
+    "title": "Laskut ja tarjoukset",
+    "body": "Avaa saamasi sähköpostin linkki, niin voit tarkastella laskua tai tarjousta, ladata sen ja maksaa tai hyväksyä sen verkossa."
+  },
+  "invalid": {
+    "title": "Tämä linkki ei ole enää voimassa",
+    "body": "Tämä linkki ei ole enää voimassa. Pyydä lähettäjältä uusi."
+  },
+  "error": {
+    "title": "Jokin meni pieleen",
+    "body": "Tämän sivun lataaminen epäonnistui. Tarkista yhteytesi ja yritä uudelleen.",
+    "retry": "Yritä uudelleen"
+  },
+  "kind": {
+    "invoice": "Lasku",
+    "quote": "Lainaus"
+  },
+  "from": "Alkaen",
+  "billTo": "Laskutetaan",
+  "quoteFor": "Laadittu asiakkaalle",
+  "issueDate": "Laskupäivä",
+  "dueDate": "Eräpäivä",
+  "validUntil": "Voimassa asti",
+  "lines": {
+    "caption": "Rivit",
+    "description": "Kuvaus",
+    "quantity": "Kpl",
+    "unitPrice": "Yksikköhinta",
+    "vat": "ALV",
+    "total": "Yhteensä"
+  },
+  "totals": {
+    "subtotal": "Välisumma",
+    "vatAt": "ALV {rate} %",
+    "total": "Yhteensä",
+    "paid": "Maksettu",
+    "balanceDue": "Maksamatta oleva saldo"
+  },
+  "notes": "Muistiinpanot",
+  "paymentTerms": "Maksuehdot",
+  "details": {
+    "title": "Maksa tilisiirrolla",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Viite",
+    "vatNumber": "ALV-tunnus",
+    "registrationNumber": "Kaupparekisteri",
+    "email": "Sähköposti",
+    "phone": "Puhelin"
+  },
+  "status": {
+    "paid": {
+      "title": "Maksettu",
+      "body": "Tämä lasku on maksettu. Kiitos."
+    },
+    "partiallyPaid": {
+      "title": "Osittain maksettu",
+      "body": "Maksamatta on vielä {balance}."
+    },
+    "overdue": {
+      "title": "Erääntynyt",
+      "body": "Tämä lasku erääntyi {date}. Maksathan sen mahdollisimman pian."
+    },
+    "cancelled": {
+      "title": "Peruutettu",
+      "body": "Tämä asiakirja on peruttu. Maksettavaa ei ole."
+    },
+    "pending": {
+      "title": "Maksu odottaa",
+      "body": "Maksuasi käsitellään. Tämä voi kestää hetken."
+    },
+    "accepted": {
+      "title": "Hyväksytty",
+      "body": "Tämä tarjous on hyväksytty."
+    },
+    "declined": {
+      "title": "Hylätty",
+      "body": "Tämä tarjous hylättiin."
+    },
+    "expired": {
+      "title": "Vanhentunut",
+      "body": "Tämä tarjous oli voimassa {date} asti, eikä sitä voi enää hyväksyä.",
+      "bodyWithoutDate": "Tämä tarjous on vanhentunut, eikä sitä voi enää hyväksyä."
+    }
+  },
+  "actions": {
+    "downloadPdf": "Lataa PDF",
+    "payNow": "Maksa nyt {amount}",
+    "paying": "Avataan maksusivua",
+    "printPage": "Tulosta"
+  },
+  "pay": {
+    "methods": "Maksa verkossa: iDEAL, Bancontact, kortti tai muu maksutapa.",
+    "conflict": "Tällä asiakirjalla ei ole enää maksettavaa. Lataa sivu uudelleen nähdäksesi sen viimeisimmän tilan.",
+    "unavailable": "Verkkomaksu ei ole juuri nyt käytettävissä. Voit maksaa tilisiirrolla alla olevilla tiedoilla.",
+    "rateLimited": "Liian monta yritystä. Odota minuutti ja yritä uudelleen.",
+    "notFound": "Tämä linkki ei ole enää voimassa. Pyydä lähettäjältä uusi.",
+    "generic": "Maksun aloittaminen ei onnistunut. Yritä uudelleen."
+  },
+  "accept": {
+    "title": "Hyväksy tämä tarjous",
+    "intro": "Hyväksy tarjous antamalla nimesi ja sähköpostiosoitteesi.",
+    "name": "Koko nimi",
+    "email": "Sähköpostiosoite",
+    "emailHint": "Muoto: you@example.com",
+    "agree": "Hyväksyn tämän tarjouksen ja sen ehdot",
+    "submit": "Hyväksy tarjous",
+    "submitting": "Hyväksytään",
+    "nameRequired": "Anna koko nimesi.",
+    "emailInvalid": "Anna sähköpostiosoite muodossa you@example.com.",
+    "agreeRequired": "Hyväksy tarjous valitsemalla valintaruutu.",
+    "errorPrefix": "Virhe",
+    "conflict": "Tätä tarjousta ei voi enää hyväksyä. Lataa sivu uudelleen nähdäksesi sen viimeisimmän tilan.",
+    "rateLimited": "Liian monta yritystä. Odota minuutti ja yritä uudelleen.",
+    "notFound": "Tämä linkki ei ole enää voimassa. Pyydä lähettäjältä uusi.",
+    "generic": "Vastauksesi tallentaminen ei onnistunut. Yritä uudelleen.",
+    "doneTitle": "Tarjous hyväksytty",
+    "doneBody": "{name} hyväksyi {when}.",
+    "thanks": "Kiitos. Lähettäjälle on ilmoitettu."
+  },
+  "return": {
+    "title": "Maksu",
+    "received": {
+      "title": "Maksu vastaanotettu",
+      "body": "Kiitos. Maksusi on vastaanotettu."
+    },
+    "pending": {
+      "title": "Maksu odottaa",
+      "body": "Maksuasi ei ole vielä vahvistettu. Tämä voi kestää hetken: tarkista uudelleen minuutin kuluttua."
+    },
+    "notCompleted": {
+      "title": "Maksua ei suoritettu loppuun",
+      "body": "Maksua ei suoritettu loppuun, eikä mitään veloitettu. Voit yrittää uudelleen."
+    },
+    "tryAgain": "Yritä uudelleen",
+    "refresh": "Tarkista uudelleen",
+    "back": "Takaisin asiakirjaan"
+  }
+}

@@ -11,6 +11,7 @@ export const emails: Strings<typeof en> = {
   },
   dates: {
     allDay: '{date} (todo el día)',
+    months: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
   },
   calendar: {
     subject: {
@@ -837,6 +838,52 @@ export const emails: Strings<typeof en> = {
       comment: 'Comentario',
       pay: 'Pagar ahora',
       footer: 'Este mensaje se ha enviado en nombre de {shop}.',
+    },
+  },
+  /** The partner (reseller) emails: dunning and invitations. */
+  partner: {
+    dunning: {
+      pastDue: {
+        subject: 'Pago vencido: extracto de WeldSuite de {period}',
+        preview: 'Tu extracto de WeldSuite de {period} está vencido.',
+        kicker: 'Pago vencido',
+        body: 'Tu extracto de WeldSuite de {period} ({amount}) venció el {dueDate}. Si sigue sin pagarse, los espacios de trabajo que gestionas pasarán a ser de solo lectura el {readOnlyDate}.',
+      },
+      finalWarning: {
+        subject: 'Último aviso: tus espacios de trabajo pasarán a solo lectura el {readOnlyDate}',
+        preview: 'Paga el extracto de {period} antes del {readOnlyDate}.',
+        kicker: 'Último aviso',
+        body: 'Tu extracto de WeldSuite de {period} ({amount}) sigue sin pagarse. El {readOnlyDate}, todos los espacios de trabajo que gestionas pasarán a ser de solo lectura: los miembros podrán seguir iniciando sesión, ver y exportar sus datos, pero no podrán cambiar nada.',
+      },
+      suspended: {
+        subject: 'Tus espacios de trabajo son de solo lectura: extracto de WeldSuite de {period} sin pagar',
+        preview: 'Los espacios de trabajo que gestionas son de solo lectura hasta que se pague el extracto.',
+        kicker: 'Espacios de trabajo de solo lectura',
+        body: 'Tu extracto de WeldSuite de {period} ({amount}) lleva {days} días vencido, así que todos los espacios de trabajo que gestionas son ahora de solo lectura. Los miembros pueden seguir iniciando sesión, ver y exportar sus datos. No se elimina nada, y al pagar el extracto la restricción se levanta automáticamente.',
+      },
+      statement: 'Extracto',
+      amount: 'Importe',
+      dueDate: 'Fecha de vencimiento',
+      overdue: 'Vencido',
+      overdueDays: '{days} días',
+      readOnlyDate: 'Solo lectura desde',
+      payInvoice: 'Pagar factura',
+      openPortal: 'Abrir el portal de socios',
+      alreadyPaid: 'Si ya has pagado, no tienes que hacer nada: el estado se actualizará cuando llegue el pago.',
+    },
+    invitation: {
+      subject: 'Te han invitado al portal de socios de {partner}',
+      preview: 'Gestiona los espacios de trabajo y las licencias de {partner} en WeldSuite.',
+      kicker: 'Invitación al portal de socios',
+      body: 'Te han añadido a {partner} en el portal de socios de WeldSuite como {role}. Inicia sesión con esta dirección de correo electrónico para gestionar espacios de trabajo, licencias y extractos.',
+      open: 'Abrir el portal de socios',
+      footer: 'Esta invitación se ha enviado a {email}.',
+      roles: {
+        owner: 'Propietario',
+        admin: 'Administrador',
+        billing: 'Facturación',
+        viewer: 'Lector',
+      },
     },
   },
 };

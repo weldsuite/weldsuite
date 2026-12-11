@@ -11,7 +11,7 @@ export const Route = createFileRoute('/d/$token/return')({
 
 function PaymentReturn() {
   const { token } = Route.useParams()
-  const { result, locale } = layout.useLoaderData()
+  const { result, locale, t } = layout.useLoaderData()
   const router = useRouter()
   const actions = usePortalActions(token)
   if (!result.ok) return null
@@ -19,6 +19,7 @@ function PaymentReturn() {
     <ReturnView
       document={result.data}
       locale={locale}
+      t={t}
       backHref={`/d/${encodeURIComponent(token)}`}
       onRefresh={() => void router.invalidate()}
       actions={actions}

@@ -1,0 +1,182 @@
+{
+  "metaTitle": "Semnați un document",
+  "metaDescription": "Examinați și semnați documentul care v-a fost trimis.",
+  "home": {
+    "title": "Semnați un document",
+    "body": "Deschideți linkul din e-mailul primit pentru a examina și semna documentul."
+  },
+  "poweredBy": "Semnături electronice prin WeldSign",
+  "language": "Limbă",
+  "loading": "Se încarcă",
+  "opening": {
+    "title": "Se deschide documentul"
+  },
+  "notFound": {
+    "title": "Acest link nu funcționează",
+    "body": "Linkul nu este valid sau nu mai este activ. Cereți persoanei care vi l-a trimis unul nou."
+  },
+  "error": {
+    "title": "A apărut o eroare",
+    "body": "Nu am putut încărca documentul. Verificați conexiunea și încercați din nou.",
+    "retry": "Încercați din nou",
+    "generic": "A apărut o eroare. Încercați din nou.",
+    "network": "Nu am putut contacta serverul. Verificați conexiunea și încercați din nou."
+  },
+  "code": {
+    "emailTitle": "Introduceți codul",
+    "emailBody": "Am trimis un cod la {hint}. Introduceți-l pentru a deschide documentul.",
+    "emailBodyNoHint": "Am trimis un cod la adresa dumneavoastră de e-mail. Introduceți-l pentru a deschide documentul.",
+    "accessTitle": "Introduceți codul de acces",
+    "accessBody": "Expeditorul v-a comunicat un cod de acces. Introduceți-l pentru a deschide documentul.",
+    "label": "Cod",
+    "submit": "Continuați",
+    "verifying": "Cont curent",
+    "resend": "Trimiteți un cod nou",
+    "resent": "V-am trimis un cod nou.",
+    "wrongCode": "Codul nu este corect.",
+    "wrongCodeAttemptsLeft": {
+      "one": "Codul nu este corect. Mai aveți {count} încercare.",
+      "few": "Codul nu este corect. Mai aveți {count} încercări.",
+      "other": "Codul nu este corect. Mai aveți {count} de încercări."
+    },
+    "locked": "Prea multe încercări greșite. Cereți expeditorului să vă trimită un link nou.",
+    "tooManyResends": "Ați cerut un cod acum câteva momente. Așteptați un minut și încercați din nou."
+  },
+  "closed": {
+    "expired": {
+      "title": "Această solicitare a expirat",
+      "body": "Termenul pentru semnarea acestui document a trecut. Cereți expeditorului să-l trimită din nou."
+    },
+    "voided": {
+      "title": "Această solicitare a fost anulată",
+      "body": "Expeditorul a anulat această solicitare, așa că documentul nu mai poate fi semnat."
+    },
+    "declined": {
+      "title": "Această solicitare a fost refuzată",
+      "body": "Un semnatar a refuzat să semneze, așa că documentul nu mai poate fi semnat."
+    },
+    "youDeclined": {
+      "title": "Ați refuzat să semnați",
+      "body": "L-am informat pe expeditor. Puteți închide această pagină."
+    }
+  },
+  "consent": {
+    "title": "Înainte de a semna",
+    "intro": "{sender} v-a rugat să examinați și să semnați „{title}”.",
+    "introNoSender": "Vi s-a cerut să examinați și să semnați „{title}”.",
+    "disclosureTitle": "Înregistrări și semnături electronice",
+    "disclosure": [
+      "Selectând „Sunt de acord”, acceptați să examinați și să semnați electronic acest document.",
+      "Semnătura dumneavoastră electronică are aceeași forță obligatorie ca o semnătură olografă.",
+      "Puteți descărca o copie a documentului semnat după ce toată lumea a semnat.",
+      "Puteți cere oricând expeditorului o copie pe hârtie.",
+      "Acordul nu este obligatoriu. În schimb, puteți refuza să semnați."
+    ],
+    "agree": "Sunt de acord",
+    "agreeing": "Se salvează",
+    "decline": "Refuzați semnarea",
+    "review": "Examinați documentul"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Semnătură electronică avansată",
+      "qes": "Semnătură electronică calificată"
+    },
+    "levelBody": {
+      "aes": "Acest document necesită o semnătură electronică avansată. Aceasta este legată exclusiv de dumneavoastră și arată dacă documentul este modificat ulterior.",
+      "qes": "Acest document necesită o semnătură electronică calificată. În UE, are același efect juridic ca o semnătură olografă."
+    },
+    "confirmWith": "Vă veți confirma identitatea cu {provider}. Țineți la îndemână pașaportul sau cartea de identitate: s-ar putea să fie nevoie să le scanați cu telefonul.",
+    "confirmWithoutProvider": "Vă veți confirma identitatea prin intermediul unui prestator de servicii de încredere. Țineți la îndemână pașaportul sau cartea de identitate: s-ar putea să fie nevoie să le scanați cu telefonul.",
+    "finish": "Continuați la {provider}",
+    "finishNoProvider": "Continuați la verificarea identității",
+    "finishing": "Se deschide",
+    "unavailable": "Semnarea cu certificat nu este disponibilă momentan. Încercați din nou mai târziu sau contactați expeditorul.",
+    "returnedFailed": "Semnarea cu {provider} nu a reușit. Puteți încerca din nou sau puteți refuza semnarea.",
+    "returnedFailedNoProvider": "Semnarea nu a reușit. Puteți încerca din nou sau puteți refuza semnarea.",
+    "returnedCancelled": "V-ați oprit înainte de a semna. Puteți încerca din nou sau puteți refuza semnarea.",
+    "signedWith": {
+      "aes": "Semnat cu semnătură electronică avansată",
+      "qes": "Semnat cu semnătură electronică calificată"
+    },
+    "evidence": "Descărcați raportul de dovezi"
+  },
+  "sign": {
+    "from": "De la {sender}",
+    "page": "Pagina {page} din {total}",
+    "pdfLoading": "Se încarcă documentul",
+    "pdfFailed": "Nu am putut afișa acest document.",
+    "pdfRetry": "Încercați din nou",
+    "fieldsLeft": {
+      "one": "A mai rămas {count} câmp obligatoriu",
+      "few": "Au mai rămas {count} câmpuri obligatorii",
+      "other": "Au mai rămas {count} de câmpuri obligatorii"
+    },
+    "allDone": "Toate câmpurile obligatorii sunt completate",
+    "next": "Câmpul următor",
+    "start": "Începeți",
+    "finish": "Finalizați",
+    "finishing": "Se finalizează",
+    "menu": "Mai multe opțiuni",
+    "decline": "Refuzați semnarea",
+    "finishFailed": "Nu am putut finaliza semnarea. Verificați câmpurile și încercați din nou.",
+    "finishPending": "Semnătura dumneavoastră este salvată, dar nu am putut încă finaliza solicitarea. Selectați din nou Finalizare peste câteva momente.",
+    "sessionExpired": "Sesiunea dumneavoastră a expirat. Deschideți din nou linkul dacă problema persistă.",
+    "signHere": "Semnați aici",
+    "initialHere": "Inițială",
+    "signatureField": "Câmp de semnătură",
+    "initialsField": "Câmp de inițiale",
+    "changeSignature": "Schimbați semnătura",
+    "changeInitials": "Schimbați inițialele",
+    "textField": "Câmp de text",
+    "checkboxField": "Casetă de selectare",
+    "autoField": "Completat automat",
+    "required": "obligatoriu"
+  },
+  "adopt": {
+    "signatureTitle": "Adoptați semnătura",
+    "initialsTitle": "Adoptați inițialele",
+    "description": "Se folosește pentru fiecare câmp de acest tip din document.",
+    "tabDraw": "Desenați",
+    "tabType": "Tip",
+    "tabUpload": "Încărcați",
+    "drawLabel": "Desenați aici cu degetul sau cu mouse-ul",
+    "drawArea": "Zonă de desen",
+    "clear": "Goliți",
+    "typeLabel": "Numele dumneavoastră",
+    "typeLabelInitials": "Inițialele dumneavoastră",
+    "typePreview": "Previzualizare",
+    "uploadChoose": "Alegeți o imagine",
+    "uploadReplace": "Alegeți altă imagine",
+    "uploadHint": "Folosiți o fotografie sau o scanare a semnăturii pe hârtie albă. PNG sau JPG.",
+    "uploadInvalid": "Acest fișier nu este o imagine pe care o putem citi.",
+    "uploadTooBig": "Imaginea este prea mare. Alegeți una sub 8 MB.",
+    "empty": "Adăugați mai întâi semnătura.",
+    "emptyInitials": "Adăugați mai întâi inițialele.",
+    "tooLarge": "Semnătura este prea detaliată. Ștergeți-o și încercați una mai simplă.",
+    "confirm": "Adoptați și folosiți",
+    "cancel": "Anulați",
+    "close": "Închideți"
+  },
+  "decline": {
+    "title": "Refuzați semnarea",
+    "body": "Expeditorul va fi informat că ați refuzat și de ce. Această acțiune nu poate fi anulată.",
+    "reasonLabel": "Motiv",
+    "reasonPlaceholder": "Spuneți-i expeditorului de ce nu semnați",
+    "reasonRequired": "Introduceți un motiv.",
+    "submit": "Refuzați",
+    "submitting": "Se refuză",
+    "cancel": "Înapoi",
+    "failed": "Nu am putut trimite răspunsul dumneavoastră. Vă rugăm să încercați din nou."
+  },
+  "result": {
+    "signedTitle": "Ați semnat",
+    "signedBody": "Vă mulțumim. Vă vom trimite prin e-mail documentul semnat după ce toată lumea a semnat.",
+    "notYetTitle": "Încă nu este rândul dumneavoastră",
+    "notYetBody": "Mai întâi trebuie să semneze alte persoane. Vă vom trimite un e-mail când va fi rândul dumneavoastră.",
+    "completedTitle": "Toți au semnat",
+    "completedBody": "Documentul este complet. Descărcați mai jos copia semnată.",
+    "download": "Descărcați PDF-ul semnat",
+    "sentBy": "Trimis de {sender}"
+  }
+}

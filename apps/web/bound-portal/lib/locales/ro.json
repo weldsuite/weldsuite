@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "Preferințe de e-mail",
+    "unsubscribeTitle": "Dezabonare · {workspace}",
+    "preferencesTitle": "Preferințe de e-mail · {workspace}",
+    "confirmTitle": "Confirmați abonarea"
+  },
+  "notFound": {
+    "title": "Pagina nu a fost găsită",
+    "body": "Nu există nimic aici. Deschideți linkul din e-mailul primit."
+  },
+  "invalid": {
+    "title": "Acest link nu mai funcționează",
+    "body": "Deschideți linkul dintr-un e-mail mai recent de la expeditor."
+  },
+  "error": {
+    "title": "A apărut o eroare",
+    "body": "Nu am putut încărca această pagină. Verificați conexiunea și încercați din nou.",
+    "retry": "Încercați din nou"
+  },
+  "rateLimited": "Prea multe încercări. Așteptați un minut și încercați din nou.",
+  "unsubscribe": {
+    "title": "Dezabonare",
+    "intro": "Primiți e-mailuri de la {workspace} la {email}.",
+    "topicIntro": "Acest e-mail vi s-a trimis în cadrul {topic}.",
+    "topicButton": "Dezabonați-vă de la {topic}",
+    "allButton": "Dezabonați-vă de la tot",
+    "reasonLegend": "De ce vă dezabonați? (opțional)",
+    "reasons": {
+      "tooMany": "Primesc prea multe e-mailuri",
+      "notRelevant": "E-mailurile nu mă interesează",
+      "neverSignedUp": "Nu m-am abonat niciodată la aceste e-mailuri",
+      "other": "Alt motiv"
+    },
+    "detailsLabel": "Doriți să adăugați ceva? (opțional)",
+    "working": "Se dezabonează…",
+    "failed": "Nu am putut să vă dezabonăm. Încercați din nou.",
+    "doneTopicTitle": "Ați fost dezabonat de la {topic}",
+    "doneTopicBody": "{workspace} nu mai trimite e-mailuri {topic} la {email}. Un e-mail deja expediat poate sosi totuși.",
+    "doneAllTitle": "Ați fost dezabonat",
+    "doneAllBody": "{workspace} nu mai trimite e-mailuri de marketing la {email}. Un e-mail deja expediat poate sosi totuși.",
+    "preferencesLink": "Gestionați preferințele de e-mail"
+  },
+  "preferences": {
+    "title": "Preferințe de e-mail",
+    "intro": "Alegeți ce e-mailuri trimite {workspace} la {email}.",
+    "legend": "Subiecte",
+    "empty": "Nu există subiecte din care să alegeți.",
+    "save": "Salvați preferințele",
+    "saving": "Se salvează…",
+    "saved": "Preferințele dvs. sunt salvate.",
+    "failed": "Nu am putut salva preferințele. Încercați din nou.",
+    "unsubscribeAll": "Dezabonați-vă de la tot",
+    "unsubscribedAll": "Ați fost dezabonat de la tot. Reactivați un subiect și salvați pentru a-l primi din nou."
+  },
+  "confirm": {
+    "working": "Se confirmă abonarea…",
+    "noScript": "Selectați butonul pentru a vă confirma abonarea.",
+    "submit": "Confirmați abonarea mea",
+    "confirmedTitle": "Abonarea dvs. este confirmată",
+    "confirmedBody": "Vă mulțumim. Veți primi e-mailuri de la {workspace} la această adresă.",
+    "confirmedGeneric": "Vă mulțumim. Veți primi e-mailurile la care v-ați abonat.",
+    "topicsLabel": "Sunteți abonat la:",
+    "expiredTitle": "Acest link a expirat",
+    "expiredBody": "Linkurile de confirmare funcționează 7 zile. Abonați-vă din nou pentru a primi unul nou.",
+    "invalidTitle": "Acest link nu funcționează",
+    "invalidBody": "Acest link de confirmare nu este valid. Verificați că ați deschis întregul link din e-mail.",
+    "failed": "Nu am putut confirma abonarea. Încercați din nou."
+  }
+}

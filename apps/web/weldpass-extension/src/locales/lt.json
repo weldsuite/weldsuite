@@ -1,0 +1,725 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Pildykite ir išsaugokite savo komandos WeldPass prisijungimus tiesiai tuose laukuose, kur jų reikia."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "lt-LT"
+  },
+  "loading": {
+    "message": "Įkeliama…"
+  },
+  "retry": {
+    "message": "Bandyti dar kartą"
+  },
+  "cancel": {
+    "message": "Atšaukti"
+  },
+  "openWebApp": {
+    "message": "Atidaryti WeldSuite"
+  },
+  "signedOutTitle": {
+    "message": "Prisijungti prie WeldPass"
+  },
+  "signedOutBody": {
+    "message": "Prisijunkite su savo WeldSuite paskyra svetainėje $1."
+  },
+  "noWorkspaceTitle": {
+    "message": "Darbo erdvės dar nėra"
+  },
+  "noWorkspaceBody": {
+    "message": "Jūsų paskyra šiame serveryje dar neturi darbo erdvės. Sukurkite ją arba prisijunkite prie esamos WeldSuite platformoje."
+  },
+  "authFailedTitle": {
+    "message": "Nepavyksta patikrinti jūsų prisijungimo"
+  },
+  "tabLogins": {
+    "message": "Prisijungimai"
+  },
+  "searchLabel": {
+    "message": "Ieškoti prisijungimų"
+  },
+  "forHost": {
+    "message": "Svetainei $1"
+  },
+  "allLogins": {
+    "message": "Visi prisijungimai"
+  },
+  "searchResults": {
+    "message": "Rezultatai"
+  },
+  "noMatches": {
+    "message": "Šiai svetainei nėra išsaugotų prisijungimų."
+  },
+  "noResults": {
+    "message": "Jūsų paieškos neatitinka jokie prisijungimai."
+  },
+  "noItems": {
+    "message": "Dar nėra išsaugotų prisijungimų."
+  },
+  "saveForSite": {
+    "message": "Išsaugoti prisijungimą šiai svetainei"
+  },
+  "fill": {
+    "message": "Užpildas"
+  },
+  "fillItem": {
+    "message": "Užpildyti $1"
+  },
+  "copyUsername": {
+    "message": "Kopijuoti naudotojo vardą"
+  },
+  "copyPassword": {
+    "message": "Kopijuoti slaptažodį"
+  },
+  "copyTotp": {
+    "message": "Kopijuoti 2FA kodą"
+  },
+  "openSite": {
+    "message": "Atidaryti svetainę"
+  },
+  "usernameCopied": {
+    "message": "Naudotojo vardas nukopijuotas."
+  },
+  "passwordCopied": {
+    "message": "Slaptažodis nukopijuotas."
+  },
+  "totpCopied_one": {
+    "message": "2FA kodas nukopijuotas. Galioja dar $1 sekundę."
+  },
+  "totpCopied_few": {
+    "message": "2FA kodas nukopijuotas. Galioja dar $1 sekundes."
+  },
+  "totpCopied_other": {
+    "message": "2FA kodas nukopijuotas. Galioja dar $1 sekundžių."
+  },
+  "noPassword": {
+    "message": "Šis prisijungimas neturi slaptažodžio."
+  },
+  "copyFailed": {
+    "message": "Nepavyko nukopijuoti į iškarpinę."
+  },
+  "filledBoth": {
+    "message": "Užpildyti naudotojo vardas ir slaptažodis."
+  },
+  "filledPassword": {
+    "message": "Užpildytas slaptažodis."
+  },
+  "filledUsername": {
+    "message": "Užpildytas naudotojo vardas. Pereikite prie slaptažodžio žingsnio, tada vėl paspauskite „Užpildyti“."
+  },
+  "fillNoFields": {
+    "message": "Šiame puslapyje nerasta prisijungimo formos."
+  },
+  "fillInsecure": {
+    "message": "Jūsų saugumui WeldPass pildo tik https puslapiuose."
+  },
+  "fillUnsupported": {
+    "message": "WeldPass negali pildyti šiame puslapyje."
+  },
+  "fillNoPage": {
+    "message": "Nėra puslapio, kurį būtų galima užpildyti. Atidarykite svetainę ir bandykite dar kartą."
+  },
+  "fillHostMismatch": {
+    "message": "Šis prisijungimas priklauso kitai svetainei."
+  },
+  "fillPageChanged": {
+    "message": "Pildant puslapis pasikeitė. Niekas nebuvo užpildyta."
+  },
+  "fillFailed": {
+    "message": "Nepavyko pasiekti puslapio. Įkelkite jį iš naujo ir bandykite dar kartą."
+  },
+  "fieldTitle": {
+    "message": "Pavadinimas"
+  },
+  "fieldUrl": {
+    "message": "Svetainė"
+  },
+  "fieldUsername": {
+    "message": "Naudotojo vardas"
+  },
+  "fieldPassword": {
+    "message": "Slaptažodis"
+  },
+  "fieldVault": {
+    "message": "Saugykla"
+  },
+  "personalVault": {
+    "message": "Asmeninės"
+  },
+  "showPassword": {
+    "message": "Rodyti slaptažodį"
+  },
+  "hidePassword": {
+    "message": "Slėpti slaptažodį"
+  },
+  "save": {
+    "message": "Išsaugoti prisijungimą"
+  },
+  "saving": {
+    "message": "Saugoma…"
+  },
+  "saved": {
+    "message": "Prisijungimas išsaugotas."
+  },
+  "noWritableVault": {
+    "message": "Neturite saugyklos, į kurią galėtumėte pridėti prisijungimų."
+  },
+  "validationFailed": {
+    "message": "Patikrinkite laukus ir bandykite dar kartą."
+  },
+  "genPassword": {
+    "message": "Sugeneruotas slaptažodis"
+  },
+  "genLength": {
+    "message": "Ilgis"
+  },
+  "genUppercase": {
+    "message": "Didžiosios raidės"
+  },
+  "genDigits": {
+    "message": "Skaitmenys"
+  },
+  "genSymbols": {
+    "message": "Simboliai"
+  },
+  "genRegenerate": {
+    "message": "Naujas slaptažodis"
+  },
+  "genCopy": {
+    "message": "Kopijuoti"
+  },
+  "genFill": {
+    "message": "Užpildyti puslapyje"
+  },
+  "genFilled_one": {
+    "message": "Užpildytas $1 slaptažodžio laukas."
+  },
+  "genFilled_few": {
+    "message": "Užpildyti $1 slaptažodžio laukai."
+  },
+  "genFilled_other": {
+    "message": "Užpildyta $1 slaptažodžio laukų."
+  },
+  "genNoFields": {
+    "message": "Šiame puslapyje nerasta naujo slaptažodžio lauko."
+  },
+  "strengthLabel": {
+    "message": "Stiprumas"
+  },
+  "strengthWeak": {
+    "message": "Silpnas"
+  },
+  "strengthFair": {
+    "message": "Vidutinis"
+  },
+  "strengthStrong": {
+    "message": "Stiprus"
+  },
+  "errorSession": {
+    "message": "Jūsų seansas baigėsi. Prisijunkite iš naujo."
+  },
+  "errorForbidden": {
+    "message": "Neturite prieigos prie slaptažodžių tvarkytuvės šioje darbo erdvėje."
+  },
+  "errorNotFound": {
+    "message": "Šio prisijungimo nebėra."
+  },
+  "errorNetwork": {
+    "message": "Nepavyksta pasiekti WeldSuite. Patikrinkite ryšį."
+  },
+  "errorGeneric": {
+    "message": "Kažkas nepavyko. Bandykite dar kartą."
+  },
+  "close": {
+    "message": "Uždaryti"
+  },
+  "moreTabs": {
+    "message": "Daugiau skirtukų"
+  },
+  "moreTabsCount": {
+    "message": "+{count} daugiau"
+  },
+  "errorServer": {
+    "message": "WeldPass nepavyksta pasiekti savo foninės paslaugos. Uždarykite šį langą ir bandykite dar kartą."
+  },
+  "inlineOpen": {
+    "message": "Atidaryti WeldPass"
+  },
+  "inlineMenuTitle": {
+    "message": "WeldPass prisijungimai"
+  },
+  "loadingWorkspaces": {
+    "message": "Įkeliamos jūsų darbo erdvės…"
+  },
+  "menuExpired": {
+    "message": "Šis meniu užsidarė. Spustelėkite lauką dar kartą."
+  },
+  "menuFrameOrigin": {
+    "message": "Pildoma į $1, rėmelį šiame puslapyje."
+  },
+  "menuListLabel": {
+    "message": "Išsaugoti šios svetainės prisijungimai"
+  },
+  "menuNoTotp": {
+    "message": "Šiai svetainei nėra išsaugotų 2FA kodų."
+  },
+  "menuTotpFor": {
+    "message": "2FA kodas: $1"
+  },
+  "menuUnsupported": {
+    "message": "Ši naršyklė negali patvirtinti, kad meniu matomas, todėl WeldPass iš jo nepildys. Vietoj to naudokite įrankių juostos mygtuką."
+  },
+  "menuUseGenerated": {
+    "message": "Naudoti šį slaptažodį"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Pasirinkite darbo erdvę"
+  },
+  "promptExpired": {
+    "message": "Šis prisijungimas nebelaukia, kol bus išsaugotas."
+  },
+  "promptNever": {
+    "message": "Niekada šiai svetainei"
+  },
+  "promptNoUsername": {
+    "message": "Nėra naudotojo vardo"
+  },
+  "promptNotNow": {
+    "message": "Ne dabar"
+  },
+  "promptSaveTitle": {
+    "message": "Išsaugoti prisijungimą svetainei $1?"
+  },
+  "promptTitle": {
+    "message": "Išsaugoti prisijungimą su WeldPass"
+  },
+  "promptUpdate": {
+    "message": "Atnaujinti"
+  },
+  "promptUpdateTitle": {
+    "message": "Atnaujinti prisijungimo $1 slaptažodį?"
+  },
+  "serverAddressEmpty": {
+    "message": "Įveskite savo serverio adresą."
+  },
+  "serverAddressInsecure": {
+    "message": "Naudokite https adresą. Paprastas http veikia tik su localhost."
+  },
+  "serverAddressInvalid": {
+    "message": "Tai nėra serverio adresas."
+  },
+  "serverChange": {
+    "message": "Naudoti kitą serverį"
+  },
+  "serverGrant": {
+    "message": "Leisti prieigą"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Šis serveris dar nepalaiko prisijungimo iš WeldPass plėtinio. Paprašykite jo administratoriaus nustatyti OIDC_EXTENSION_CLIENT_ID."
+  },
+  "serverNoPermission": {
+    "message": "WeldPass reikia jūsų leidimo pasiekti šį serverį ir jo prisijungimo puslapį."
+  },
+  "serverNoWeldPass": {
+    "message": "Šis serveris nesiūlo WeldPass."
+  },
+  "serverNotWeldSuite": {
+    "message": "Šis adresas nėra WeldSuite serveris arba jame veikia leidimas, kurio WeldPass negali naudoti."
+  },
+  "serverUnreachable": {
+    "message": "Nepavyksta pasiekti serverio. Patikrinkite ryšį ir bandykite dar kartą."
+  },
+  "settingsAccount": {
+    "message": "Jūsų paskyra"
+  },
+  "settingsAddSite": {
+    "message": "Pridėti svetainę"
+  },
+  "settingsInline": {
+    "message": "Meniu prisijungimo laukuose"
+  },
+  "settingsInlineMenus": {
+    "message": "Rodyti WeldPass prisijungimo laukuose"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "Prisijungimo, registracijos ir 2FA laukuose esanti piktograma atidaro šiai svetainei išsaugotus prisijungimus. Niekada čia nurodytose svetainėse."
+  },
+  "settingsManageAccount": {
+    "message": "Tvarkyti paskyrą"
+  },
+  "settingsNoSites": {
+    "message": "Jokios svetainės neišskirtos."
+  },
+  "settingsRemoveSite": {
+    "message": "Pašalinti $1"
+  },
+  "settingsSave": {
+    "message": "Pasiūlymai išsaugoti"
+  },
+  "settingsSavePrompts": {
+    "message": "Siūlyti išsaugoti ir atnaujinti prisijungimus"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "Kai kur nors prisijungiate, WeldPass klausia, ar išsaugoti prisijungimą. Svetainės, kuriose pasirinkote „Niekada“, nurodytos čia."
+  },
+  "settingsServer": {
+    "message": "WeldSuite serveris"
+  },
+  "settingsServerBack": {
+    "message": "Vėl naudoti WeldSuite EU"
+  },
+  "settingsServerConnect": {
+    "message": "Prijungti"
+  },
+  "settingsServerCurrent": {
+    "message": "WeldPass naudoja $1."
+  },
+  "settingsServerDefault": {
+    "message": "(numatytasis)"
+  },
+  "settingsServerHelp": {
+    "message": "Savarankiškai talpinamam WeldSuite. WeldPass paprašys leidimo jį pasiekti, tada ten prisijungsite."
+  },
+  "settingsServerIssuer": {
+    "message": "Šis serveris jus prijungia per $1. Leiskite WeldPass pasiekti ir jį."
+  },
+  "settingsServerOwn": {
+    "message": "Naudoti savo serverį"
+  },
+  "settingsSignedInAs": {
+    "message": "Prisijungta kaip $1 serveryje $2."
+  },
+  "settingsTitle": {
+    "message": "Nustatymai"
+  },
+  "settingsWorkspace": {
+    "message": "Darbo erdvė: $1"
+  },
+  "signIn": {
+    "message": "Prisijungti"
+  },
+  "signInFailed": {
+    "message": "Prisijungti nepavyko. Bandykite dar kartą."
+  },
+  "signInUnreachable": {
+    "message": "Nepavyko atidaryti prisijungimo puslapio. Patikrinkite ryšį ir bandykite dar kartą."
+  },
+  "signOut": {
+    "message": "Atsijungti"
+  },
+  "signingIn": {
+    "message": "Prisijungiama…"
+  },
+  "workspaceLabel": {
+    "message": "Darbo erdvė"
+  },
+  "sortButton": {
+    "message": "Rūšiuoti"
+  },
+  "sortClear": {
+    "message": "Išvalyti rikiavimą"
+  },
+  "filterButton": {
+    "message": "Filtruoti"
+  },
+  "filterVault": {
+    "message": "Saugykla"
+  },
+  "filterTotp": {
+    "message": "2FA kodas"
+  },
+  "noFilterMatches": {
+    "message": "Šių filtrų neatitinka jokie prisijungimai."
+  },
+  "sortFieldName": {
+    "message": "Pavadinimas"
+  },
+  "sortFieldUpdated": {
+    "message": "Paskutinį kartą atnaujinta"
+  },
+  "sortAscending": {
+    "message": "Didėjimo tvarka"
+  },
+  "sortDescending": {
+    "message": "Mažėjimo tvarka"
+  },
+  "filterIs": {
+    "message": "yra"
+  },
+  "filterIsNot": {
+    "message": "nėra"
+  },
+  "filterSelectCondition": {
+    "message": "Pasirinkite sąlygą"
+  },
+  "filterYes": {
+    "message": "Taip"
+  },
+  "filterNo": {
+    "message": "Ne"
+  },
+  "filterRemove": {
+    "message": "Pašalinti filtrą"
+  },
+  "filterContains": {
+    "message": "turi"
+  },
+  "filterNotContains": {
+    "message": "nėra"
+  },
+  "filterEquals": {
+    "message": "lygu"
+  },
+  "filterGreaterThan": {
+    "message": "daugiau nei"
+  },
+  "filterLessThan": {
+    "message": "mažiau nei"
+  },
+  "filterBefore": {
+    "message": "prieš"
+  },
+  "filterAfter": {
+    "message": "po"
+  },
+  "filterTypeField": {
+    "message": "Įveskite {field}"
+  },
+  "filterSelectField": {
+    "message": "Pasirinkite: {field}"
+  },
+  "filterSelectValue": {
+    "message": "Pasirinkite reikšmę"
+  },
+  "filterEnterValue": {
+    "message": "Įveskite reikšmę"
+  },
+  "filterApply": {
+    "message": "Taikyti"
+  },
+  "filterNoOptions": {
+    "message": "Parinkčių nėra"
+  },
+  "filterSearch": {
+    "message": "Ieškoti..."
+  },
+  "filterNoResults": {
+    "message": "Rezultatų nėra"
+  },
+  "toolsTitle": {
+    "message": "Įrankiai"
+  },
+  "toolsBack": {
+    "message": "Atgal į įrankius"
+  },
+  "toolGenerator": {
+    "message": "Slaptažodžių generatorius"
+  },
+  "toolGeneratorBody": {
+    "message": "Sukurkite stiprų slaptažodį ir jį įrašykite."
+  },
+  "toolHealth": {
+    "message": "Slaptažodžių būklė"
+  },
+  "toolHealthBody": {
+    "message": "Silpni, pakartotinai naudojami ir seni slaptažodžiai jūsų saugyklose."
+  },
+  "toolBreach": {
+    "message": "Duomenų nutekėjimo skeneris"
+  },
+  "toolBreachBody": {
+    "message": "Patikrinkite, ar jūsų prisijungimai neatsidūrė duomenų nutekėjime."
+  },
+  "comingSoon": {
+    "message": "Netrukus"
+  },
+  "healthChecked": {
+    "message": "Patikrinta"
+  },
+  "healthHealthy": {
+    "message": "Saugūs"
+  },
+  "healthWeak": {
+    "message": "Silpnas"
+  },
+  "healthReused": {
+    "message": "Pakartotiniai"
+  },
+  "healthOld": {
+    "message": "Seni"
+  },
+  "healthReusedOn_one": {
+    "message": "Naudojamas pakartotinai: $1 prisijungimas"
+  },
+  "healthReusedOn_few": {
+    "message": "Naudojamas pakartotinai: $1 prisijungimai"
+  },
+  "healthReusedOn_other": {
+    "message": "Naudojamas pakartotinai: $1 prisijungimų"
+  },
+  "healthAttention": {
+    "message": "Reikia dėmesio"
+  },
+  "healthAllHealthy": {
+    "message": "Visi slaptažodžiai atrodo saugūs."
+  },
+  "healthEmpty": {
+    "message": "Pridėkite prisijungimus su slaptažodžiu ir jie bus patikrinti čia."
+  },
+  "healthFixInWebApp": {
+    "message": "Ištaisyti WeldSuite"
+  },
+  "notificationsTitle": {
+    "message": "Pranešimai"
+  },
+  "notificationsUnread": {
+    "message": "Pranešimai, neperskaityta: $1"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Pažymėti visus kaip perskaitytus"
+  },
+  "notificationsEmpty": {
+    "message": "Naujų pranešimų nėra."
+  },
+  "notificationsNew": {
+    "message": "Naujas"
+  },
+  "justNow": {
+    "message": "Ką tik"
+  },
+  "backToLogins": {
+    "message": "Atgal į prisijungimus"
+  },
+  "detailsTab": {
+    "message": "Išsami informacija"
+  },
+  "historyTab": {
+    "message": "Istorija"
+  },
+  "openLogin": {
+    "message": "Atidaryti $1"
+  },
+  "detailsUpdated": {
+    "message": "Paskutinį kartą atnaujinta"
+  },
+  "detailsPasswordChanged": {
+    "message": "Slaptažodis pakeistas"
+  },
+  "showCode": {
+    "message": "Rodyti kodą"
+  },
+  "historyEmpty": {
+    "message": "Ankstesnių versijų nėra."
+  },
+  "historyCurrent": {
+    "message": "dabartinė"
+  },
+  "historyCreated": {
+    "message": "Sukurta"
+  },
+  "historyUpdated": {
+    "message": "Atnaujinta"
+  },
+  "historyRestored": {
+    "message": "Atkurta"
+  },
+  "historyDeleted": {
+    "message": "Ištrinta"
+  },
+  "historyVersion": {
+    "message": "Versija $1"
+  },
+  "workspaceCurrent": {
+    "message": "Darbo erdvė: $1"
+  },
+  "searchClear": {
+    "message": "Išvalyti paiešką"
+  },
+  "customFieldsHint": {
+    "message": "Parodykite slaptažodį, kad pamatytumėte šio prisijungimo pasirinktinius laukus."
+  },
+  "copyField": {
+    "message": "Kopijuoti $1"
+  },
+  "fieldCopied": {
+    "message": "Nukopijuota: $1."
+  },
+  "showField": {
+    "message": "Rodyti $1"
+  },
+  "hideField": {
+    "message": "Slėpti $1"
+  },
+  "passkeyFrameTitle": {
+    "message": "WeldPass passkey"
+  },
+  "passkeyPickTitle": {
+    "message": "Sign in to $1 with a passkey"
+  },
+  "passkeyPickLabel": {
+    "message": "Passkeys for this site"
+  },
+  "passkeyNone": {
+    "message": "WeldPass has no passkey for this site any more."
+  },
+  "passkeyOtherDevice": {
+    "message": "Use another device or security key"
+  },
+  "passkeySaveTitle": {
+    "message": "Save a passkey for $1?"
+  },
+  "passkeySaveWhere": {
+    "message": "Save it to"
+  },
+  "passkeySaveAddTo": {
+    "message": "Add to $1"
+  },
+  "passkeySaveNewLogin": {
+    "message": "A new login"
+  },
+  "passkeySave": {
+    "message": "Save passkey"
+  },
+  "passkeyOwnServer": {
+    "message": "This passkey is for your WeldSuite sign-in. Keep another way to sign in too: WeldPass can only use it while you're signed in."
+  },
+  "passkeyExists": {
+    "message": "WeldPass already has a passkey for this account."
+  },
+  "passkeyExistsOk": {
+    "message": "Supratau"
+  },
+  "passkeyReverify": {
+    "message": "This site asks WeldPass to confirm it's you. Sign in to WeldSuite again to use the passkey."
+  },
+  "passkeyReverifyButton": {
+    "message": "Patvirtinkite, kad tai jūs"
+  },
+  "passkeyReverifyFailed": {
+    "message": "Not confirmed. Try again."
+  },
+  "passkeyExpired": {
+    "message": "This request has ended. Try again on the site."
+  },
+  "passkeyNotAllowed": {
+    "message": "You can't save to that vault any more."
+  },
+  "menuPasskeyFor": {
+    "message": "Passkey for $1"
+  },
+  "settingsPasskeys": {
+    "message": "Passkeys"
+  },
+  "settingsPasskeysOffer": {
+    "message": "Offer WeldPass for passkeys"
+  },
+  "settingsPasskeysHelp": {
+    "message": "When a site asks for a passkey, WeldPass offers to sign in with one from your vaults or to save a new one. Off: only the browser's own passkeys."
+  }
+}

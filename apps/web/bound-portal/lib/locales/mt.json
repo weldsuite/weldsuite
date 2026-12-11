@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "Preferenzi tal-email",
+    "unsubscribeTitle": "Neħħi s-sottoskrizzjoni · {workspace}",
+    "preferencesTitle": "Preferenzi tal-email · {workspace}",
+    "confirmTitle": "Ikkonferma s-sottoskrizzjoni tiegħek"
+  },
+  "notFound": {
+    "title": "Il-paġna ma nstabitx",
+    "body": "M'hemm xejn hawn. Iftaħ ir-rabta fl-email li rċevejt."
+  },
+  "invalid": {
+    "title": "Din ir-rabta ma tibqax taħdem",
+    "body": "Iftaħ ir-rabta f'email aktar riċenti mingħand il-mittent."
+  },
+  "error": {
+    "title": "Xi ħaġa marret ħażin",
+    "body": "Ma stajniex inraddu din il-paġna. Iċċekkja l-konnessjoni tiegħek u erġa' pprova.",
+    "retry": "Erġa' pprova"
+  },
+  "rateLimited": "Wisq tentattivi. Stenna minuta u erġa' pprova.",
+  "unsubscribe": {
+    "title": "Neħħi s-sottoskrizzjoni",
+    "intro": "Qed tirċievi emails minn {workspace} fuq {email}.",
+    "topicIntro": "Din l-email intbagħtitlek bħala parti minn {topic}.",
+    "topicButton": "Neħħi s-sottoskrizzjoni minn {topic}",
+    "allButton": "Neħħi s-sottoskrizzjoni minn kollox",
+    "reasonLegend": "Għaliex qed tneħħi s-sottoskrizzjoni? (fakultattiv)",
+    "reasons": {
+      "tooMany": "Nirċievi wisq emails",
+      "notRelevant": "L-emails mhumiex rilevanti għalija",
+      "neverSignedUp": "Qatt ma ssottoskrivejt għal dawn l-emails",
+      "other": "Raġuni oħra"
+    },
+    "detailsLabel": "Xi ħaġa li tixtieq iżżid? (fakultattiv)",
+    "working": "Qed titneħħa s-sottoskrizzjoni…",
+    "failed": "Ma stajniex innaqqsuk mis-sottoskrizzjoni. Erġa' pprova.",
+    "doneTopicTitle": "Neħħejt is-sottoskrizzjoni minn {topic}",
+    "doneTopicBody": "{workspace} ma jibgħatx aktar emails ta' {topic} lil {email}. Email li kienet diġà fi triqtha xorta tista' tasal.",
+    "doneAllTitle": "Neħħejt is-sottoskrizzjoni",
+    "doneAllBody": "{workspace} ma jibgħatx aktar emails tal-marketing lil {email}. Email li kienet diġà fi triqtha xorta tista' tasal.",
+    "preferencesLink": "Immaniġġja l-preferenzi tal-email tiegħek"
+  },
+  "preferences": {
+    "title": "Preferenzi tal-email",
+    "intro": "Agħżel liema emails jibgħat {workspace} lil {email}.",
+    "legend": "Suġġetti",
+    "empty": "M'hemm ebda suġġett x'tagħżel minnu.",
+    "save": "Issejvja l-preferenzi",
+    "saving": "Qed jiġi ssejvjat…",
+    "saved": "Il-preferenzi tiegħek ġew issejvjati.",
+    "failed": "Ma stajniex nisejvjaw il-preferenzi tiegħek. Erġa' pprova.",
+    "unsubscribeAll": "Neħħi s-sottoskrizzjoni minn kollox",
+    "unsubscribedAll": "Neħħejt is-sottoskrizzjoni minn kollox. Erġa' attiva suġġett u ssejvja biex terġa' tirċevih."
+  },
+  "confirm": {
+    "working": "Qed tiġi kkonfermata s-sottoskrizzjoni tiegħek…",
+    "noScript": "Agħżel il-buttuna biex tikkonferma s-sottoskrizzjoni tiegħek.",
+    "submit": "Ikkonferma s-sottoskrizzjoni tiegħi",
+    "confirmedTitle": "Is-sottoskrizzjoni tiegħek ġiet ikkonfermata",
+    "confirmedBody": "Grazzi. Se tirċievi emails minn {workspace} f'dan l-indirizz.",
+    "confirmedGeneric": "Grazzi. Se tirċievi l-emails li ssottoskrivejt għalihom.",
+    "topicsLabel": "Int ssottoskrivejt għal:",
+    "expiredTitle": "Din ir-rabta skadiet",
+    "expiredBody": "Ir-rabtiet ta' konferma jaħdmu għal 7 ijiem. Ersaq għal sottoskrizzjoni mill-ġdid biex tirċievi waħda ġdida.",
+    "invalidTitle": "Din ir-rabta ma taħdimx",
+    "invalidBody": "Din ir-rabta ta' konferma mhijiex valida. Kun żgur li fethet ir-rabta kollha mill-email.",
+    "failed": "Ma stajniex nikkonfermaw is-sottoskrizzjoni tiegħek. Erġa' pprova."
+  }
+}

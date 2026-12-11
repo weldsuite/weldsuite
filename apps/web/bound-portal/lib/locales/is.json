@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "Tölvupóststillingar",
+    "unsubscribeTitle": "Afskráning · {workspace}",
+    "preferencesTitle": "Tölvupóststillingar · {workspace}",
+    "confirmTitle": "Staðfestu áskriftina þína"
+  },
+  "notFound": {
+    "title": "Síða fannst ekki",
+    "body": "Hér er ekkert. Opnaðu tengilinn í tölvupóstinum sem þú fékkst."
+  },
+  "invalid": {
+    "title": "Þessi tengill virkar ekki lengur",
+    "body": "Opnaðu tengilinn í nýrri tölvupósti frá sendandanum."
+  },
+  "error": {
+    "title": "Eitthvað fór úrskeiðis",
+    "body": "Ekki tókst að hlaða þessari síðu. Athugaðu nettenginguna og reyndu aftur.",
+    "retry": "Reyna aftur"
+  },
+  "rateLimited": "Of margar tilraunir. Bíddu í eina mínútu og reyndu aftur.",
+  "unsubscribe": {
+    "title": "Afskrá",
+    "intro": "Þú færð tölvupóst frá {workspace} á {email}.",
+    "topicIntro": "Þessi tölvupóstur var sendur til þín sem hluti af {topic}.",
+    "topicButton": "Afskrá af {topic}",
+    "allButton": "Afskrá af öllu",
+    "reasonLegend": "Hvers vegna afskráir þú þig? (valfrjálst)",
+    "reasons": {
+      "tooMany": "Ég fæ of marga tölvupósta",
+      "notRelevant": "Tölvupóstarnir eiga ekki við mig",
+      "neverSignedUp": "Ég skráði mig aldrei fyrir þessum tölvupóstum",
+      "other": "Önnur ástæða"
+    },
+    "detailsLabel": "Viltu bæta einhverju við? (valfrjálst)",
+    "working": "Afskrái…",
+    "failed": "Ekki tókst að afskrá þig. Reyndu aftur.",
+    "doneTopicTitle": "Þú hefur verið afskráð(ur) af {topic}",
+    "doneTopicBody": "{workspace} sendir ekki lengur tölvupósta um {topic} á {email}. Tölvupóstur sem var þegar á leiðinni gæti samt borist.",
+    "doneAllTitle": "Þú hefur verið afskráð(ur)",
+    "doneAllBody": "{workspace} sendir ekki lengur markaðspóst á {email}. Tölvupóstur sem var þegar á leiðinni gæti samt borist.",
+    "preferencesLink": "Stjórnaðu tölvupóststillingunum þínum"
+  },
+  "preferences": {
+    "title": "Tölvupóststillingar",
+    "intro": "Veldu hvaða tölvupósta {workspace} sendir á {email}.",
+    "legend": "Efni",
+    "empty": "Engin efni til að velja úr.",
+    "save": "Vista stillingar",
+    "saving": "Vista…",
+    "saved": "Stillingarnar þínar eru vistaðar.",
+    "failed": "Ekki tókst að vista stillingarnar þínar. Reyndu aftur.",
+    "unsubscribeAll": "Afskrá af öllu",
+    "unsubscribedAll": "Þú hefur verið afskráð(ur) af öllu. Kveiktu aftur á efni og vistaðu til að fá það aftur."
+  },
+  "confirm": {
+    "working": "Staðfesti áskriftina þína…",
+    "noScript": "Veldu hnappinn til að staðfesta áskriftina þína.",
+    "submit": "Staðfesta áskriftina mína",
+    "confirmedTitle": "Áskriftin þín er staðfest",
+    "confirmedBody": "Þakka þér fyrir. Þú færð tölvupóst frá {workspace} á þetta netfang.",
+    "confirmedGeneric": "Þakka þér fyrir. Þú færð tölvupóstana sem þú skráðir þig fyrir.",
+    "topicsLabel": "Þú ert skráð(ur) á:",
+    "expiredTitle": "Þessi tengill er útrunninn",
+    "expiredBody": "Staðfestingartenglar gilda í 7 daga. Skráðu þig aftur til að fá nýjan.",
+    "invalidTitle": "Þessi tengill virkar ekki",
+    "invalidBody": "Þessi staðfestingartengill er ekki gildur. Gakktu úr skugga um að þú hafir opnað allan tengilinn úr tölvupóstinum.",
+    "failed": "Ekki tókst að staðfesta áskriftina þína. Reyndu aftur."
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "Preferencat e emailit",
+    "unsubscribeTitle": "Çregjistrohu · {workspace}",
+    "preferencesTitle": "Preferencat e emailit · {workspace}",
+    "confirmTitle": "Konfirmoni abonimin tuaj"
+  },
+  "notFound": {
+    "title": "Faqja nuk u gjet",
+    "body": "Këtu nuk ka asgjë. Hapni lidhjen te emaili që keni marrë."
+  },
+  "invalid": {
+    "title": "Kjo lidhje nuk funksionon më",
+    "body": "Hapni lidhjen në një email më të fundit nga dërguesi."
+  },
+  "error": {
+    "title": "Diçka shkoi keq",
+    "body": "Kjo faqe nuk mund të ngarkohej. Kontrolloni lidhjen tuaj dhe provoni përsëri.",
+    "retry": "Provo përsëri"
+  },
+  "rateLimited": "Shumë përpjekje. Prisni një minutë dhe provoni përsëri.",
+  "unsubscribe": {
+    "title": "Çabonohu",
+    "intro": "Ju merrni email nga {workspace} te {email}.",
+    "topicIntro": "Ky email iu dërgua si pjesë e {topic}.",
+    "topicButton": "Çabonohu nga {topic}",
+    "allButton": "Çabonohu nga gjithçka",
+    "reasonLegend": "Pse po çaboheni? (opsionale)",
+    "reasons": {
+      "tooMany": "Marr shumë email",
+      "notRelevant": "Emailet nuk janë të rëndësishme për mua",
+      "neverSignedUp": "Nuk jam regjistruar kurrë për këto email",
+      "other": "Arsye tjetër"
+    },
+    "detailsLabel": "Keni diçka për të shtuar? (opsionale)",
+    "working": "Po çabonohet…",
+    "failed": "Nuk mund t'ju çaboninim. Provoni përsëri.",
+    "doneTopicTitle": "Jeni çabonuar nga {topic}",
+    "doneTopicBody": "{workspace} nuk do t'i dërgojë më email {topic} te {email}. Një email që ishte tashmë në rrugë mund të vijë ende.",
+    "doneAllTitle": "Jeni çabonuar",
+    "doneAllBody": "{workspace} nuk do t'i dërgojë më email marketingu te {email}. Një email që ishte tashmë në rrugë mund të vijë ende.",
+    "preferencesLink": "Menaxhoni preferencat e emailit"
+  },
+  "preferences": {
+    "title": "Preferencat e emailit",
+    "intro": "Zgjidhni cilat email i dërgon {workspace} te {email}.",
+    "legend": "Temat",
+    "empty": "Nuk ka tema për të zgjedhur.",
+    "save": "Ruaj preferencat",
+    "saving": "Po ruhet…",
+    "saved": "Preferencat tuaja u ruajtën.",
+    "failed": "Preferencat tuaja nuk mund të ruheshin. Provoni përsëri.",
+    "unsubscribeAll": "Çabonohu nga gjithçka",
+    "unsubscribedAll": "Jeni çabonuar nga gjithçka. Aktivizoni sërish një temë dhe ruani për ta marrë përsëri."
+  },
+  "confirm": {
+    "working": "Po konfirmohet abonimi juaj…",
+    "noScript": "Zgjidhni butonin për të konfirmuar abonimin tuaj.",
+    "submit": "Konfirmo abonimin tim",
+    "confirmedTitle": "Abonimi juaj u konfirmua",
+    "confirmedBody": "Faleminderit. Do të merrni email nga {workspace} në këtë adresë.",
+    "confirmedGeneric": "Faleminderit. Do të merrni emailet për të cilët u regjistruat.",
+    "topicsLabel": "Jeni abonuar te:",
+    "expiredTitle": "Kjo lidhje ka skaduar",
+    "expiredBody": "Lidhjet e konfirmimit vlejnë 7 ditë. Regjistrohuni përsëri për të marrë një të re.",
+    "invalidTitle": "Kjo lidhje nuk funksionon",
+    "invalidBody": "Kjo lidhje konfirmimi nuk është e vlefshme. Sigurohuni që e keni hapur të gjithë lidhjen nga emaili.",
+    "failed": "Abonimi juaj nuk mund të konfirmohej. Provoni përsëri."
+  }
+}

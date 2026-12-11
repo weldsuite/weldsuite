@@ -359,7 +359,21 @@
     }
   },
   "dates": {
-    "allDay": "{date} (toute la journée)"
+    "allDay": "{date} (toute la journée)",
+    "months": [
+      "janvier",
+      "février",
+      "mars",
+      "avril",
+      "mai",
+      "juin",
+      "juillet",
+      "août",
+      "septembre",
+      "octobre",
+      "novembre",
+      "décembre"
+    ]
   },
   "deletion": {
     "cancelled": {
@@ -685,6 +699,51 @@
       "subjectFull": "{workspace} a utilisé son quota WeldPanel pour ce mois-ci",
       "subjectNear": "{workspace} a utilisé 80 % de son quota WeldPanel",
       "subjectReplayBlocked": "WeldPanel a arrêté d’enregistrer les sessions pour {workspace}"
+    }
+  },
+  "partner": {
+    "dunning": {
+      "alreadyPaid": "Si vous avez déjà payé, aucune action n’est nécessaire : le statut sera mis à jour à la réception du paiement.",
+      "amount": "Montant",
+      "dueDate": "Date d’échéance",
+      "finalWarning": {
+        "body": "Votre relevé WeldSuite de {period} ({amount}) est toujours impayé. Le {readOnlyDate}, tous les espaces de travail que vous gérez passeront en lecture seule : les membres pourront toujours se connecter, consulter et exporter leurs données, mais ne pourront plus rien modifier.",
+        "kicker": "Dernier avertissement",
+        "preview": "Réglez le relevé de {period} avant le {readOnlyDate}.",
+        "subject": "Dernier avertissement : vos espaces de travail passent en lecture seule le {readOnlyDate}"
+      },
+      "openPortal": "Ouvrir le portail partenaire",
+      "overdue": "En retard",
+      "overdueDays": "{days} jours",
+      "pastDue": {
+        "body": "Votre relevé WeldSuite de {period} ({amount}) était à régler le {dueDate}. S’il reste impayé, les espaces de travail que vous gérez passeront en lecture seule le {readOnlyDate}.",
+        "kicker": "Paiement en retard",
+        "preview": "Votre relevé WeldSuite de {period} est en retard de paiement.",
+        "subject": "Paiement en retard : relevé WeldSuite de {period}"
+      },
+      "payInvoice": "Payer la facture",
+      "readOnlyDate": "Lecture seule à partir du",
+      "statement": "Relevé",
+      "suspended": {
+        "body": "Votre relevé WeldSuite de {period} ({amount}) est en retard de {days} jours, tous les espaces de travail que vous gérez sont donc désormais en lecture seule. Les membres peuvent toujours se connecter, consulter et exporter leurs données. Rien n’est supprimé, et le paiement du relevé lève automatiquement la restriction.",
+        "kicker": "Espaces de travail en lecture seule",
+        "preview": "Les espaces de travail que vous gérez sont en lecture seule jusqu’au paiement du relevé.",
+        "subject": "Vos espaces de travail sont en lecture seule : relevé WeldSuite de {period} impayé"
+      }
+    },
+    "invitation": {
+      "body": "Vous avez été ajouté(e) à {partner} sur le portail partenaire WeldSuite en tant que {role}. Connectez-vous avec cette adresse e-mail pour gérer les espaces de travail, les licences et les relevés.",
+      "footer": "Cette invitation a été envoyée à {email}.",
+      "kicker": "Invitation au portail partenaire",
+      "open": "Ouvrir le portail partenaire",
+      "preview": "Gérez les espaces de travail et les licences de {partner} dans WeldSuite.",
+      "roles": {
+        "admin": "Administrateur",
+        "billing": "Facturation",
+        "owner": "Propriétaire",
+        "viewer": "Lecteur"
+      },
+      "subject": "Vous êtes invité(e) sur le portail partenaire {partner}"
     }
   },
   "portal": {

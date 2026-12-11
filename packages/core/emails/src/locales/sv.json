@@ -1,0 +1,895 @@
+{
+  "layout": {
+    "sentVia": "Skickat via {product}",
+    "linkFallback": "Eller öppna den här länken:"
+  },
+  "dates": {
+    "allDay": "{date} (heldag)",
+    "months": [
+      "januari",
+      "februari",
+      "mars",
+      "april",
+      "maj",
+      "juni",
+      "juli",
+      "augusti",
+      "september",
+      "oktober",
+      "november",
+      "december"
+    ]
+  },
+  "calendar": {
+    "subject": {
+      "invite": "Inbjudan: {title}",
+      "update": "Uppdaterad: {title}",
+      "reschedule": "Schemalagd om: {title}",
+      "cancel": "Avbokad: {title}",
+      "removed": "Du togs bort från: {title}",
+      "restored": "Tillbaka på: {title}"
+    },
+    "preview": {
+      "invite": "{organizer} bjöd in dig till {title}",
+      "update": "{organizer} uppdaterade {title}",
+      "reschedule": "{organizer} flyttade {title} till en ny tid",
+      "cancel": "{organizer} avbokade {title}",
+      "removed": "{organizer} tog bort dig från {title}",
+      "restored": "{organizer} satte tillbaka {title}"
+    },
+    "intro": {
+      "invite": "{organizer} bjöd in dig till en händelse.",
+      "update": "{organizer} uppdaterade en händelse.",
+      "reschedule": "{organizer} flyttade en händelse till en ny tid.",
+      "cancel": "{organizer} avbokade en händelse.",
+      "removed": "{organizer} tog bort dig från en händelse.",
+      "restored": "{organizer} satte tillbaka en avbokad händelse."
+    },
+    "when": "När",
+    "where": "Var",
+    "joinWeldMeet": "Gå med i WeldMeet-mötet",
+    "joinVideo": "Gå med i videomötet",
+    "viewInCalendar": "Visa i WeldCalendar",
+    "footer": "Om du inte väntade dig den här inbjudan kan du ignorera det här mejlet."
+  },
+  "meet": {
+    "subject": "{organizer} bjöd in dig till {title}",
+    "intro": "{organizer} bjöd in dig till ett videomöte.",
+    "when": "När",
+    "join": "Gå med i mötet",
+    "noAccount": "Inget konto krävs. Länken öppnar mötet i din webbläsare.",
+    "footer": "Om du inte väntade dig den här inbjudan kan du ignorera det här mejlet."
+  },
+  "booking": {
+    "subject": {
+      "confirmed": "Bokning bekräftad: {page} den {date}",
+      "rescheduled": "Bokning omschemalagd: {page} den {date}",
+      "cancelled": "Bokning avbokad: {page} den {date}",
+      "guest": "Inbjudan: {page} den {date}"
+    },
+    "preview": {
+      "confirmed": "Ditt möte med {host} är bekräftat för {date}.",
+      "rescheduled": "Ditt möte med {host} har flyttats till {date}.",
+      "cancelled": "Ditt möte med {host} den {date} har avbokats.",
+      "guest": "{booker} lade till dig i ett möte med {host} den {date}."
+    },
+    "kicker": {
+      "confirmed": "Bokning bekräftad",
+      "rescheduled": "Bokning omschemalagd",
+      "cancelled": "Bokning avbokad",
+      "guest": "Du är inbjuden"
+    },
+    "intro": {
+      "confirmed": "Hej {name}, ditt möte med {host} är bekräftat. Inbjudan är bifogad så att du kan lägga till den i din kalender.",
+      "rescheduled": "Hej {name}, ditt möte med {host} har flyttats till en ny tid. Den uppdaterade inbjudan är bifogad.",
+      "cancelled": "Hej {name}, ditt möte med {host} har avbokats.",
+      "guest": "{booker} lade till dig som gäst i ett möte med {host}. Inbjudan är bifogad."
+    },
+    "host": "Värd",
+    "date": "Datum",
+    "time": "Tid",
+    "location": "Plats",
+    "phone": "Telefon",
+    "videoCall": "Videosamtal",
+    "joinVideoCall": "Anslut till videosamtalet",
+    "messageFrom": "Ett meddelande från {host}",
+    "manage": {
+      "withLinks": "Behöver du göra en ändring? Du kan {reschedule} eller {cancel} den här bokningen, eller svara på det här mejlet för att nå {host}.",
+      "withoutLinks": "Behöver du göra en ändring? Svara på det här mejlet för att nå {host}.",
+      "cancelled": "Var det ett misstag, eller vill du boka igen? Svara på det här mejlet för att nå {host}.",
+      "guest": "Frågor? Svara på det här mejlet för att nå {host}.",
+      "reschedule": "schemalägg om",
+      "cancel": "avboka"
+    }
+  },
+  "workspaceInvite": {
+    "subject": "{inviter} bjöd in dig till {workspace} i WeldSuite",
+    "preview": "Gå med i {workspace} i WeldSuite.",
+    "intro": "{inviter} bjöd in dig att gå med",
+    "body": "Du har blivit inbjuden till {workspace} i WeldSuite som {role}. Acceptera inbjudan för att komma igång.",
+    "accept": "Acceptera inbjudan",
+    "footer": "Inbjudan skickades till {email}. Om du inte väntade dig den kan du ignorera det här mejlet."
+  },
+  "notifications": {
+    "open": "Öppna i WeldSuite",
+    "footer": "Du får det här eftersom mejlnotiser är påslagna.",
+    "manage": "Aviseringsinställningar"
+  },
+  "task": {
+    "subject": "{assigner} tilldelade dig: {title}",
+    "intro": "{assigner} tilldelade dig en uppgift.",
+    "project": "Projekt",
+    "priority": "Prioritet",
+    "due": "Förfaller",
+    "view": "Visa uppgift",
+    "priorities": {
+      "low": "Låg",
+      "medium": "Medel",
+      "high": "Hög",
+      "urgent": "Brådskande"
+    }
+  },
+  "digest": {
+    "subject": {
+      "overdue": "Dina uppgifter: {count} försenade",
+      "upcoming": "Dina uppgifter idag: {count}"
+    },
+    "preview": "{overdue} försenade, {today} förfaller idag, {week} förfaller den här veckan.",
+    "kicker": "Dagligt sammandrag · {date}",
+    "heading": "Dina uppgifter",
+    "intro": "Hej {name}, här är vad som väntar på dig.",
+    "overdue": "Förfallen",
+    "today": "Förfaller idag",
+    "week": "Förfaller denna vecka",
+    "personal": "Personligt",
+    "viewAll": "Visa alla uppgifter",
+    "footer": "Du får det här som medlem i {workspace}.",
+    "manage": "Inställningar för sammandrag"
+  },
+  "deskReport": {
+    "subject": "WeldDesk-rapport: {report} ({period})",
+    "preview": "{report}, {period}.",
+    "kicker": "WeldDesk-rapport · {period}",
+    "overview": "Översikt",
+    "introOverview": "Hur teamet presterade under perioden, jämfört med perioden innan.",
+    "introSaved": "De senaste siffrorna i den här rapporten.",
+    "kpi": {
+      "created": "Nya ärenden",
+      "resolved": "Löst",
+      "firstResponseMedian": "Första svar (median)",
+      "resolutionMedian": "Lösning (median)",
+      "slaCompliance": "SLA-uppfyllelse",
+      "csat": "CSAT"
+    },
+    "periodRange": "{start} till {end}",
+    "noValue": "Inga data",
+    "noChange": "ingen förändring",
+    "newValue": "ny",
+    "points": "p",
+    "units": {
+      "second": "s",
+      "minute": "min",
+      "hour": "t",
+      "day": "d"
+    },
+    "backlog": "Kö just nu",
+    "backlogOpen": "Öppna",
+    "backlogUnassigned": "Ej tilldelad",
+    "backlogWaiting": "Väntar på teamet",
+    "agents": "Främsta agenter",
+    "agentResolved": "{count} lösta",
+    "csatShort": "CSAT",
+    "noData": "{title}: inga data.",
+    "open": "Öppna rapporten",
+    "csvAttached": "Siffrorna är bifogade som en CSV-fil.",
+    "footer": "{name} schemalade den här rapporten (\"{schedule}\") i WeldDesk. För att stoppa den, stäng av schemat under Rapporter.",
+    "footerNoName": "Den här rapporten skickas av schemat \"{schedule}\" i WeldDesk. För att stoppa den, stäng av schemat under Rapporter."
+  },
+  "portal": {
+    "subject": {
+      "code": "Din inloggningskod för {portal}: {code}",
+      "link": "Logga in i {portal}"
+    },
+    "preview": "Din inloggningskod är {code}.",
+    "kickerCode": "Din inloggningskod",
+    "kickerLink": "Logga in",
+    "useLink": "Eller ange den här koden:",
+    "useCode": "Ange den här koden för att logga in:",
+    "signIn": "Logga in",
+    "expiresCode": "Koden går ut om {minutes} minuter.",
+    "expiresLink": "Länken och koden går ut om {minutes} minuter.",
+    "footer": "Om du inte försökte logga in kan du ignorera det här mejlet."
+  },
+  "auth": {
+    "verifyEmail": {
+      "subject": "Bekräfta din e-postadress för WeldSuite",
+      "preview": "Din bekräftelsekod är {code}.",
+      "kicker": "Bekräfta din e-postadress",
+      "heading": "Välkommen till WeldSuite",
+      "body": "Bekräfta den här adressen för att slutföra kontoinställningen.",
+      "confirm": "Bekräfta e-postadress",
+      "useCode": "Eller ange den här koden på inloggningssidan:",
+      "expires": "Länken och koden går ut om {minutes} minuter.",
+      "footer": "Om du inte skapade ett WeldSuite-konto kan du ignorera det här mejlet."
+    },
+    "signInCode": {
+      "subject": "Din WeldSuite-inloggningskod: {code}",
+      "preview": "Din inloggningskod är {code}.",
+      "kicker": "Din inloggningskod",
+      "heading": "Logga in i WeldSuite",
+      "body": "Ange den här koden för att slutföra inloggningen:",
+      "expires": "Koden går ut om {minutes} minuter.",
+      "footer": "Om du inte försökte logga in kan någon känna till ditt lösenord. Byt det så snart du kan."
+    },
+    "passwordReset": {
+      "subject": "Återställ ditt WeldSuite-lösenord",
+      "preview": "Välj ett nytt lösenord för {email}.",
+      "kicker": "Lösenordsåterställning",
+      "heading": "Välj ett nytt lösenord",
+      "body": "Vi har fått en begäran om att återställa lösenordet för {email}.",
+      "reset": "Återställ lösenord",
+      "useCode": "Eller ange den här koden på återställningssidan:",
+      "expires": "Länken och koden går ut om {minutes} minuter.",
+      "footer": "Om du inte bad om detta kan du ignorera det här mejlet. Ditt lösenord förblir detsamma."
+    }
+  },
+  "statusReport": {
+    "subject": "Statusrapport: {project}, {period} ({status})",
+    "preview": "{project}: {status}. Statusrapport för {period}.",
+    "kicker": "Statusrapport · {period}",
+    "intro": "Hej {name}, här är den senaste statusrapporten.",
+    "introNoName": "Här är den senaste statusrapporten.",
+    "statusLabel": "Övergripande status",
+    "status": {
+      "green": "På väg",
+      "amber": "Riskerar",
+      "red": "Avvikande"
+    },
+    "publishedBy": "Publicerad av {name}.",
+    "view": "Visa hela rapporten",
+    "footer": "Du får det här eftersom du följer {project}."
+  },
+  "portalInvite": {
+    "subject": "Du har blivit inbjuden att följa {project}",
+    "preview": "{inviter} bjöd in dig att följa {project}.",
+    "previewNoInviter": "Du har blivit inbjuden att följa {project}.",
+    "kicker": "{inviter} bjöd in dig att följa ett projekt",
+    "kickerNoInviter": "Du har blivit inbjuden att följa ett projekt",
+    "greeting": "Hej {name},",
+    "greetingNoName": "Hej,",
+    "body": "I projektportalen för {workspace} kan du följa framstegen i det här projektet, läsa dess statusrapporter och godkänna det som kräver ditt beslut.",
+    "signIn": "Du behöver inget lösenord. Öppna portalen och ange den här e-postadressen: vi skickar en engångskod för att logga in.",
+    "open": "Öppna projektportalen",
+    "footer": "Den här inbjudan skickades på uppdrag av {workspace}. Om du inte väntade dig den kan du ignorera det här mejlet."
+  },
+  "hrPayslip": {
+    "subject": "Ditt lönebesked från {employer} är klart",
+    "preview": "Ett nytt lönebesked från {employer} är klart att läsas.",
+    "kicker": "Lönebesked",
+    "heading": "Ditt lönebesked är klart",
+    "greeting": "Hej {name},",
+    "greetingNoName": "Hej,",
+    "body": "Ditt lönebesked från {employer} för utbetalningen den {date} är klart. Du kan läsa och ladda ner det i Min HR.",
+    "open": "Öppna mitt lönebesked",
+    "privacy": "Av integritetsskäl skickas lönedetaljer aldrig via mejl."
+  },
+  "hrBank": {
+    "subject": "Dina bankuppgifter för lön har ändrats",
+    "preview": "Kontot som din lön betalas till har ändrats.",
+    "kicker": "Löner",
+    "heading": "Dina bankuppgifter har ändrats",
+    "greeting": "Hej {name},",
+    "greetingNoName": "Hej,",
+    "byYou": "Du ändrade bankuppgifterna dit {employer} betalar din lön, den {when}.",
+    "byHr": "Bankuppgifterna dit {employer} betalar din lön ändrades av HR, den {when}.",
+    "notYou": "Om du inte väntade dig detta, kontakta HR direkt, innan nästa lönekörning.",
+    "privacy": "Av integritetsskäl skickas kontonumret aldrig via mejl."
+  },
+  "billingDunning": {
+    "kicker": "Fakturering",
+    "workspace": "Arbetsyta",
+    "plan": "Plan",
+    "amount": "Belopp att betala",
+    "endsOn": "Planen slutar den",
+    "renewsOn": "Förnyas den",
+    "failed": {
+      "subject": "Betalningen misslyckades för \"{workspace}\"",
+      "preview": "Betala {amount} före {date} för att behålla {plan}.",
+      "heading": "Din betalning gick inte igenom",
+      "body": "Vi kunde inte ta ut {amount} för planen {plan} för {workspace}. Din plan fortsätter fungera till {date}. Betala före dess för att behålla den.",
+      "note": "Om du betalar sparas betalningsmetoden också för nästa förnyelser. Du får det här mejlet eftersom du hanterar faktureringen för arbetsytan.",
+      "button": "Betala nu"
+    },
+    "reminder": {
+      "subject": "Påminnelse: en betalning är öppen för \"{workspace}\"",
+      "preview": "Betala {amount} före {date} för att behålla {plan}.",
+      "heading": "Din betalning är fortfarande öppen",
+      "body": "Planen {plan} för {workspace} har fortfarande {amount} utestående. Om den inte har betalats före {date} flyttas arbetsytan till gratisplanen.",
+      "note": "Du får det här mejlet eftersom du hanterar faktureringen för arbetsytan.",
+      "button": "Betala nu"
+    },
+    "ended": {
+      "subject": "\"{workspace}\" är nu på gratisplanen",
+      "preview": "Planen {plan} avslutades eftersom en betalning fick vara öppen.",
+      "heading": "Din plan avslutades",
+      "body": "En betalning på {amount} för planen {plan} för {workspace} förblev öppen, så arbetsytan flyttades till gratisplanen. Dina data finns kvar. Välj en plan igen för att få tillbaka dina platser och funktioner.",
+      "note": "Du får det här mejlet eftersom du hanterar faktureringen för arbetsytan.",
+      "button": "Välj en plan"
+    },
+    "upcoming": {
+      "subject": "Lägg till en betalningsmetod för \"{workspace}\" före {date}",
+      "preview": "Lägg till en betalningsmetod före {date} för att behålla {plan}.",
+      "heading": "Lägg till en betalningsmetod före {date}",
+      "body": "Planen {plan} för {workspace} förnyas den {date}, men det finns ingen betalningsmetod sparad att debitera. Lägg till en betalningsmetod före {date} för att behålla {plan}.",
+      "note": "Om förnyelsen inte kan debiteras fortsätter din plan att fungera under en kort karenstid och flyttas sedan till gratisplanen. Du får det här mejlet eftersom du hanterar faktureringen för arbetsytan.",
+      "button": "Lägg till betalningsmetod"
+    },
+    "failedNoMethod": {
+      "subject": "Lägg till en betalningsmetod för \"{workspace}\"",
+      "preview": "Lägg till en betalningsmetod före {date} för att behålla {plan}.",
+      "heading": "Din plan behöver en betalningsmetod",
+      "body": "Planen {plan} för {workspace} förnyades, men det finns ingen betalningsmetod sparad att debitera {amount} till. Din plan fortsätter fungera till {date}. Lägg till en betalningsmetod före dess för att behålla den.",
+      "note": "Om du betalar det utestående beloppet sparas din betalningsmetod för nästa förnyelser. Du får det här mejlet eftersom du hanterar faktureringen för arbetsytan.",
+      "button": "Betala och lägg till betalningsmetod"
+    },
+    "reminderNoMethod": {
+      "subject": "Påminnelse: \"{workspace}\" behöver fortfarande en betalningsmetod",
+      "preview": "Lägg till en betalningsmetod före {date} för att behålla {plan}.",
+      "heading": "Din plan behöver fortfarande en betalningsmetod",
+      "body": "Planen {plan} för {workspace} har fortfarande {amount} utestående eftersom det inte finns någon betalningsmetod sparad. Om den inte har betalats före {date} flyttas arbetsytan till gratisplanen.",
+      "note": "Om du betalar det utestående beloppet sparas din betalningsmetod för nästa förnyelser. Du får det här mejlet eftersom du hanterar faktureringen för arbetsytan.",
+      "button": "Betala och lägg till betalningsmetod"
+    }
+  },
+  "billingWallet": {
+    "kicker": "Kredit",
+    "workspace": "Arbetsyta",
+    "renewsOn": "Plankrediter förnyas den",
+    "credits": "Kredit",
+    "numbersRenewOn": "Telefonnummer förnyas den",
+    "numbersCredits": "Krediter som behövs",
+    "empty": {
+      "subject": "\"{workspace}\" har inga krediter kvar",
+      "preview": "Användning som kostar krediter stoppas tills du köper fler.",
+      "heading": "Inga krediter kvar",
+      "body": "{workspace} har använt alla sina krediter. AI, samtal och annan användning som kostar krediter stoppas tills du köper fler.",
+      "note": "Automatisk påfyllning kan köpa krediter åt dig när saldot blir lågt. Du får det här mejlet eftersom du hanterar faktureringen för arbetsytan.",
+      "button": "Köp krediter"
+    },
+    "planUsed": {
+      "subject": "Plankrediterna för \"{workspace}\" är slut",
+      "preview": "Användningen kommer nu från köpta krediter till {date}.",
+      "heading": "Dina plankrediter är slut",
+      "body": "{workspace} har använt alla krediter som planen inkluderar för den här perioden. Tills de förnyas den {date} kommer användningen från de krediter du köpt.",
+      "note": "När de köpta krediterna också tar slut stoppas användning som kostar krediter. Du får det här mejlet eftersom du hanterar faktureringen för arbetsytan.",
+      "button": "Visa krediter"
+    },
+    "autoTopUpFailed": {
+      "subject": "Automatisk påfyllning misslyckades för \"{workspace}\"",
+      "preview": "Automatisk påfyllning är av tills du slår på den igen.",
+      "heading": "Automatisk påfyllning misslyckades",
+      "body": "Vi kunde inte debitera den automatiska påfyllningen på {credits} krediter för {workspace} till betalningsmetoden, så automatisk påfyllning är nu av.",
+      "note": "Kontrollera betalningsmetoden på faktureringssidan och slå sedan på automatisk påfyllning igen. Du får det här mejlet eftersom du hanterar faktureringen för arbetsytan.",
+      "button": "Öppna fakturering"
+    },
+    "numbersRenewal": {
+      "subject": "Lägg till krediter för att behålla telefonnumren för \"{workspace}\"",
+      "preview": "Dina telefonnummer förnyas den {date} och behöver {credits} krediter.",
+      "heading": "Dina telefonnummer behöver krediter för att förnyas",
+      "body": "Telefonnumren för {workspace} förnyas den {date} för totalt {credits} krediter, och de krediter du köpt räcker inte till. Ett nummer som inte kan förnyas pausas: det tar emot och gör inga samtal förrän krediterna finns.",
+      "note": "Lägg till krediter före {date} för att dina nummer ska fortsätta fungera. Du får det här mejlet eftersom du hanterar faktureringen för arbetsytan.",
+      "button": "Köp krediter"
+    }
+  },
+  "billingUsage": {
+    "kicker": "Användning",
+    "workspace": "Arbetsyta",
+    "used": "Använt den här månaden",
+    "usedOf": "{used} av {allowance} {meter}",
+    "resetsOn": "Månadens förbrukning börjar om den",
+    "note": "Du får det här mejlet eftersom du hanterar faktureringen för arbetsytan.",
+    "button": "Visa användning",
+    "meters": {
+      "emails": "mejl",
+      "campaign_emails": "kampanjmejl",
+      "sign_requests": "signaturförfrågningar",
+      "workflow_runs": "arbetsflödeskörningar",
+      "form_responses": "formulärsvar"
+    },
+    "near": {
+      "subject": "\"{workspace}\" har använt 80 % av sina {meter} den här månaden",
+      "preview": "{used} av {allowance} {meter} använda den här månaden.",
+      "heading": "Månadskvoten är nästan slut",
+      "spends": "{workspace} har använt {used} av de {allowance} {meter} som planen inkluderar den här månaden. Efter kvoten kostar ytterligare användning krediter tills den börjar om den {date}.",
+      "stops": "{workspace} har använt {used} av de {allowance} {meter} som planen inkluderar den här månaden. När kvoten är slut stoppas den här användningen tills den börjar om den {date}, om du inte uppgraderar planen."
+    },
+    "full": {
+      "subject": "\"{workspace}\" har använt alla sina {meter} den här månaden",
+      "preview": "Alla {allowance} {meter} för den här månaden är använda.",
+      "heading": "Månadskvoten är använd",
+      "spends": "{workspace} har använt alla {allowance} {meter} som planen inkluderar den här månaden. Tills kvoten börjar om den {date} kostar ytterligare användning krediter, och den stoppas när krediterna tar slut.",
+      "stops": "{workspace} har använt alla {allowance} {meter} som planen inkluderar den här månaden, så den här användningen stoppas tills kvoten börjar om den {date}. Uppgradera planen för att fortsätta före dess."
+    }
+  },
+  "billingInvoice": {
+    "subject": "Din WeldSuite-faktura {number} för \"{workspace}\"",
+    "preview": "Faktura {number} är betald: {amount}",
+    "kicker": "Fakturering",
+    "heading": "Faktura {number}",
+    "body": "Tack för din betalning. Fakturan för {workspace} är klar och redan betald, så det finns inget kvar att betala.",
+    "workspace": "Arbetsyta",
+    "number": "Fakturanummer",
+    "date": "Fakturadatum",
+    "amount": "Totalt",
+    "amountInclVat": "Totalt inkl. moms",
+    "vat": "Moms",
+    "vatCharged": "{amount} ({rate}%)",
+    "vatReverse": "Omvänd skattskyldighet",
+    "vatOutside": "Ingen, utanför EU",
+    "reverseNote": "Momsen är omvänd skattskyldighet: du redovisar den i din egen momsdeklaration (artikel 196 i EU:s momsdirektiv).",
+    "note": "Öppna eller skriv ut fakturan under Historik i Inställningar › Fakturering. Du får det här mejlet eftersom du hanterar faktureringen för arbetsytan.",
+    "button": "Öppna fakturering"
+  },
+  "aiProvider": {
+    "subject": "{provider} aktiverades för AI i \"{workspace}\"",
+    "preview": "{provider} behandlar data utanför EU.",
+    "kicker": "AI-inställningar",
+    "heading": "{provider} aktiverades för AI",
+    "greeting": "Hej {name},",
+    "greetingNoName": "Hej,",
+    "body": "{who} aktiverade {provider} som AI-leverantör för {workspace}. Funktioner som är inställda att använda den skickar sitt innehåll till {provider}, som behandlar det utanför EU.",
+    "provider": "Leverantör",
+    "region": "Region",
+    "outsideEu": "Utanför EU",
+    "keySource": "Betalas med",
+    "keyWeldsuite": "WeldSuites konto, debiterat som AI-krediter",
+    "keyOwn": "Arbetsytans egen nyckel",
+    "enabledBy": "Aktiverad av",
+    "note": "Du får det här mejlet eftersom du äger arbetsytan. Du kan stänga av leverantören igen i AI-inställningarna.",
+    "open": "Öppna AI-inställningar"
+  },
+  "deletion": {
+    "scheduled": {
+      "subject": "Din WeldSuite-arbetsyta \"{workspace}\" är schemalagd för radering",
+      "preview": "{workspace} raderas den {date}.",
+      "kicker": "Arbetsyta avstängd",
+      "body": "{workspace} har stängts av och raderas permanent den {date}. Åtkomsten är inaktiverad medan den är avstängd.",
+      "contact": "Om du tror att det här är ett misstag, kontakta WeldSuite-supporten före det datumet. Efter det tas arbetsytan och alla dess data bort för gott.",
+      "reason": "Orsak"
+    },
+    "cancelled": {
+      "subject": "Din WeldSuite-arbetsyta \"{workspace}\" är aktiv igen",
+      "preview": "Raderingen av {workspace} har avbrutits.",
+      "kicker": "Radering avbruten",
+      "body": "Den schemalagda raderingen av {workspace} har avbrutits. Arbetsytan är aktiv igen."
+    }
+  },
+  "enterprise": {
+    "subject": "Företagsförfrågan: {company} ({size})",
+    "kicker": "Ny företagsförfrågan",
+    "replyHint": "Svara på det här mejlet för att svara {contact} direkt.",
+    "teamSize": "Teamstorlek",
+    "contact": "Kontakt",
+    "email": "E-post",
+    "useCase": "Användningsområde",
+    "source": "Källa",
+    "workspace": "Arbetsyta",
+    "org": "Clerk-organisation",
+    "user": "Clerk-användare",
+    "plan": "Nuvarande plan"
+  },
+  "appAccess": {
+    "subject": "Åtkomstbegäran: {app} för {workspace}",
+    "preview": "{company} bad om åtkomst till {app}.",
+    "kicker": "Ny åtkomstbegäran för {app}",
+    "workspace": "Arbetsyta",
+    "workspaceId": "Arbetsytans id",
+    "company": "Företag",
+    "website": "Webbplats",
+    "contact": "Kontakt",
+    "email": "E-post",
+    "countries": "Länder",
+    "consent": "Samtyckesregler",
+    "consentValue": "{countries}: tidigare samtycke gäller även företagsadresser",
+    "volume": "Utskick per dag",
+    "listSource": "Listans källa",
+    "listSourceDetails": "Listans detaljer",
+    "terms": "Villkorsversion",
+    "useCase": "Användningsområde",
+    "review": "Granska begäran",
+    "listSources": {
+      "own_customers": "Egna kunder",
+      "own_research": "Egen research",
+      "bought_list": "Köpt lista",
+      "other": "Övrigt"
+    }
+  },
+  "outboundAlert": {
+    "subject": "[{severity}] Utgående mejl: {trigger} i {workspace}",
+    "preview": "{summary}",
+    "kicker": "Varning för utgående mejl",
+    "workspace": "Arbetsyta",
+    "workspaceId": "Arbetsytans id",
+    "trigger": "Utlösare",
+    "severity": "Allvarlighetsgrad",
+    "riskScore": "Riskpoäng",
+    "state": "Utskickstatus",
+    "verdict": "AI-bedömning",
+    "templateSubject": "Mallens ämne",
+    "recipients": "Mottagare av ny kontakt idag",
+    "sources": "Skickat via",
+    "domains": "Mottagarnas domäner",
+    "review": "Öppna i adminkonsolen",
+    "triggers": {
+      "cold_outreach_template": "Mall för kall utskick",
+      "phishing": "Phishing eller bedrägeri",
+      "bounce_rate": "Hög studsfrekvens",
+      "complaints": "Spamklagomål",
+      "risk_score": "Hög riskpoäng",
+      "platform_budget": "Plattformens utskicksbudget",
+      "staff_review": "Granskning av personal"
+    },
+    "severities": {
+      "info": "Info",
+      "warning": "Varning",
+      "urgent": "Brådskande"
+    }
+  },
+  "reachApproved": {
+    "subject": "WeldReach är klart för {workspace}",
+    "preview": "Din åtkomst till WeldReach har godkänts.",
+    "kicker": "Åtkomst godkänd",
+    "heading": "WeldReach är klart",
+    "greeting": "Hej {name},",
+    "greetingNoName": "Hej,",
+    "body": "Vi godkände {workspace} för WeldReach. Öppna det för att lägga till dina avsändaruppgifter, en betalningsmetod för inkorgar och din första domän.",
+    "limits": "Till att börja med kan du ansluta upp till {domains} domäner och {mailboxes} inkorgar och skicka upp till {sends} mejl per dag. Fråga oss om du behöver mer.",
+    "open": "Öppna WeldReach",
+    "terms": "Utskick omfattas fortfarande av villkoren du godkände: endast företagsadresser, din identitet och en avregistrering i varje mejl, och avregistreringar respekteras för alltid. WeldSuite kan pausa utskick om klagomål eller studsar blir för många."
+  },
+  "reachRejected": {
+    "subject": "Din begäran om WeldReach-åtkomst för {workspace}",
+    "preview": "Vi kunde inte godkänna din begäran om WeldReach-åtkomst.",
+    "kicker": "Åtkomstbegäran",
+    "heading": "Vi kunde inte godkänna din begäran",
+    "greeting": "Hej {name},",
+    "greetingNoName": "Hej,",
+    "body": "Vi granskade begäran om WeldReach-åtkomst för {workspace} och kunde inte godkänna den just nu.",
+    "reason": "Orsak",
+    "again": "Om din situation ändras kan du begära åtkomst igen från appbutiken. Om du har frågor, kontakta WeldSuite-supporten.",
+    "open": "Öppna appbutiken"
+  },
+  "sign": {
+    "request": {
+      "subject": "{sender} skickade \"{title}\" till dig för signering",
+      "preview": "Granska och signera \"{title}\".",
+      "kicker": "{sender} skickade ett dokument till dig för signering",
+      "messageFrom": "Meddelande från {sender}",
+      "button": "Granska och signera",
+      "expires": "Signera före {date}. Därefter slutar länken att fungera.",
+      "footer": "Länken i det här mejlet är personlig. Vidarebefordra den inte: den som har den kan öppna och signera dokumentet som du.",
+      "reminderSubject": "Påminnelse: {sender} väntar på att du signerar \"{title}\"",
+      "reminderPreview": "En påminnelse om att granska och signera \"{title}\".",
+      "reminderKicker": "Påminnelse: {sender} väntar på din signatur"
+    },
+    "code": {
+      "subject": "Din kod för att öppna \"{title}\": {code}",
+      "preview": "Din kod är {code}.",
+      "kicker": "Din kod för att öppna dokumentet",
+      "body": "Ange den här koden på signeringssidan:",
+      "expires": "Koden går ut om {minutes} minuter.",
+      "footer": "Om du inte just nu öppnade en signeringslänk kan du ignorera det här mejlet."
+    },
+    "completed": {
+      "subject": "\"{title}\" är signerad",
+      "preview": "Alla har signerat \"{title}\".",
+      "kicker": "Alla har signerat",
+      "attached": "Det signerade dokumentet är bifogat, med ett intyg om slutförande som registrerar vem som signerade och när.",
+      "download": "Ladda ner det signerade dokumentet med dess intyg om slutförande:",
+      "button": "Ladda ner signerad PDF",
+      "open": "Öppna förfrågan",
+      "signers": "Signerad av",
+      "footer": "Spara det här mejlet eller PDF-filen som din kopia av det signerade dokumentet."
+    },
+    "declined": {
+      "subject": "{name} avböjde att signera \"{title}\"",
+      "preview": "{name} avböjde att signera.",
+      "kicker": "{name} avböjde att signera",
+      "reason": "Deras skäl",
+      "body": "Förfrågan är stängd; ingen annan kan signera den. Du kan skicka en ny förfrågan när du har löst det.",
+      "open": "Öppna förfrågan"
+    },
+    "voided": {
+      "subject": "\"{title}\" avbröts",
+      "preview": "{sender} avbröt den här signeringsförfrågan.",
+      "kicker": "{sender} avbröt den här signeringsförfrågan",
+      "reason": "Deras skäl",
+      "body": "Du behöver inte signera den längre, och signeringslänken har slutat fungera."
+    },
+    "expired": {
+      "subject": "\"{title}\" gick ut innan alla hade signerat",
+      "preview": "Inte alla signerade \"{title}\" i tid.",
+      "kicker": "Din signeringsförfrågan gick ut",
+      "body": "Inte alla hade signerat före utgångsdatumet, så förfrågan är stängd och dess länkar har slutat fungera. Skicka en ny förfrågan om du fortfarande behöver signaturerna.",
+      "unsigned": "Ej signerad av",
+      "open": "Öppna förfrågan"
+    }
+  },
+  "forms": {
+    "code": {
+      "subject": "Din kod för att öppna \"{title}\": {code}",
+      "preview": "Din kod är {code}.",
+      "kicker": "Din kod för att öppna formuläret",
+      "body": "Ange den här koden i formuläret:",
+      "expires": "Koden går ut om {minutes} minuter.",
+      "footer": "Om du inte bad om den här koden kan du ignorera det här mejlet."
+    },
+    "invite": {
+      "subject": "{sender} bjöd in dig att fylla i \"{title}\"",
+      "preview": "{title}: din personliga länk finns inuti.",
+      "kicker": "{sender} bjöd in dig att fylla i ett formulär",
+      "reminderSubject": "Påminnelse: \"{title}\"",
+      "reminderPreview": "Du har inte fyllt i \"{title}\" än.",
+      "reminderKicker": "En påminnelse från {sender}: du har inte svarat än",
+      "messageFrom": "Ett meddelande från {sender}",
+      "button": "Öppna formuläret",
+      "closes": "Formuläret stängs den {date}.",
+      "footer": "Den här länken är personlig. Vidarebefordra den inte."
+    },
+    "receipt": {
+      "subject": "Dina svar på \"{title}\"",
+      "preview": "En kopia av det du skickade i \"{title}\".",
+      "kicker": "Tack för ditt svar",
+      "body": "Här är en kopia av dina svar.",
+      "reference": "Svar #{number}",
+      "footer": "Du får den här kopian eftersom du verifierade den här adressen i formuläret."
+    },
+    "response": {
+      "subject": "Nytt svar på \"{title}\"",
+      "preview": "Någon svarade på \"{title}\".",
+      "kicker": "Nytt svar",
+      "kickerFrom": "Nytt svar från {respondent}",
+      "linkOnly": "Formuläret har privata fält, så svaren finns inte i det här mejlet. Öppna svaret för att läsa dem.",
+      "button": "Öppna svaret",
+      "footer": "Du får det här eftersom du följer formuläret. Ändra det i formulärets aviseringsinställningar."
+    },
+    "digest": {
+      "subject": "{count} nya svar på \"{title}\"",
+      "preview": "{count} nya svar på \"{title}\" sedan den senaste sammanfattningen.",
+      "kicker": "Daglig sammanfattning",
+      "intro": "{count} nya svar har kommit in sedan den senaste sammanfattningen.",
+      "latest": "Senaste svaren",
+      "anonymous": "Anonym",
+      "more": "Och {count} till.",
+      "button": "Visa alla svar",
+      "footer": "Du får den här dagliga sammanfattningen från {workspace} eftersom du följer formuläret."
+    },
+    "quota": {
+      "subjectNear": "{workspace} har använt 80 % av sina månatliga formulärsvar",
+      "subjectFull": "{workspace} nådde sin månatliga gräns för formulärsvar",
+      "previewNear": "{used} av {limit} svar använda den här månaden.",
+      "previewFull": "Alla {limit} svar för den här månaden är använda ({used}).",
+      "kicker": "Användning av WeldForms",
+      "headingNear": "Du har använt {percent} % av dina månatliga svar",
+      "headingFull": "Du har använt alla dina månatliga svar",
+      "usage": "{used} av {limit} slutförda svar den här månaden.",
+      "bodyNear": "Formulären fortsätter ta emot svar tills gränsen är nådd.",
+      "bodyFull": "Dina formulär visar \"tar inte emot svar just nu\" för nya besökare. Personer som redan fyller i ett formulär kan fortfarande skicka det.",
+      "resets": "Räkningen börjar om den {date}.",
+      "button": "Visa planer",
+      "footer": "Du får det här eftersom du är administratör för arbetsytan."
+    }
+  },
+  "panel": {
+    "usage": {
+      "subjectNear": "{workspace} har använt 80 % av sin WeldPanel-kvot",
+      "subjectFull": "{workspace} har använt sin WeldPanel-kvot för den här månaden",
+      "subjectReplayBlocked": "WeldPanel slutade spela in sessioner för {workspace}",
+      "subjectEventsBlocked": "WeldPanel tappar händelser för {workspace}",
+      "previewNear": "{events} händelser och {recordings} inspelningar använda den här månaden.",
+      "previewFull": "Kvoten för den här månaden är använd: {events} händelser och {recordings} inspelningar.",
+      "previewBlocked": "Din krediteringsplånbok täcker inte mer WeldPanel-användning.",
+      "kicker": "Användning av WeldPanel",
+      "headingNear": "Du har använt 80 % av din månatliga kvot",
+      "headingFull": "Du har använt din månatliga kvot",
+      "headingReplayBlocked": "Nya inspelningar har stoppats",
+      "headingEventsBlocked": "Nya händelser tappas",
+      "bodyNear": "Användning över kvoten debiteras från din krediteringsplånbok i block, så spårningen fortsätter.",
+      "bodyFull": "Användning över kvoten debiteras nu från din krediteringsplånbok i block, så spårningen fortsätter.",
+      "bodyReplayBlocked": "Din krediteringsplånbok täcker inte nästa block av användning, så inga nya inspelningar görs. Händelser räknas fortfarande. Fyll på dina krediter eller uppgradera din plan för att fortsätta.",
+      "bodyEventsBlocked": "Din krediteringsplånbok täcker inte nästa block av användning och händelserna ligger mer än 10 % över kvoten, så nya händelser och inspelningar tappas tills nästa månad, en påfyllning eller en planuppgradering. Tappade händelser kan inte återställas.",
+      "events": "Händelser",
+      "recordings": "Inspelningar",
+      "amount": "{used} av {allowance}",
+      "resets": "Räkningen börjar om den {date}.",
+      "button": "Visa användning",
+      "footer": "Du får det här eftersom du är ägare av arbetsytan."
+    },
+    "alert": {
+      "subjectFired": "Larm: {alert}",
+      "subjectResolved": "Återställt: {alert}",
+      "subjectTest": "Test: {alert}",
+      "kicker": "WeldPanel-larm · {project}",
+      "headingFired": "{alert} utlöses",
+      "headingResolved": "{alert} är tillbaka till normalt",
+      "headingTest": "Testmeddelande för {alert}",
+      "bodyFired": "{metric} var {value} under {period}: {condition}.",
+      "bodyResolved": "{metric} var {value} under {period}, inte längre {condition}.",
+      "bodyTest": "Det här är ett test. När larmet utlöses kommer dess meddelande hit på samma sätt som detta.",
+      "conditionAbove": "över {value}",
+      "conditionBelow": "under {value}",
+      "conditionIncrease": "upp {percent} % eller mer jämfört med perioden innan",
+      "conditionDecrease": "ned {percent} % eller mer jämfört med perioden innan",
+      "conditionAny": "ändrad med {percent} % eller mer jämfört med perioden innan",
+      "conditionAnomaly": "utanför det förväntade intervallet",
+      "sensitivity": {
+        "low": "låg känslighet",
+        "medium": "medelhög känslighet",
+        "high": "hög känslighet"
+      },
+      "intervals": {
+        "hourly": "Varje timme",
+        "daily": "Varje dag",
+        "weekly": "Varje vecka"
+      },
+      "metric": "Mått",
+      "value": "Värde",
+      "limit": "Gräns",
+      "period": "Period",
+      "condition": "Villkor",
+      "checked": "Kontrollerad",
+      "noData": "inga data",
+      "weekOf": "vecka {date}",
+      "preview": "{metric}: {value}",
+      "button": "Öppna larm",
+      "footer": "Du får det här eftersom du är mottagare av det här WeldPanel-larmet."
+    },
+    "reportDigest": {
+      "subject": "{name}: {target}",
+      "kicker": "WeldPanel schemalagd rapport · {project}",
+      "introReport": "De senaste siffrorna från den här rapporten.",
+      "introDashboard": "De senaste siffrorna från den här instrumentpanelen.",
+      "preview": "De senaste siffrorna från {target}.",
+      "previous": "föregående period {value}",
+      "noChange": "ingen förändring",
+      "newValue": "ny",
+      "noData": "Inga data i den här perioden.",
+      "more": "{count} fler rapporter på instrumentpanelen.",
+      "failed": "Den här rapporten kunde inte köras.",
+      "openToSee": "Öppna rapporten i WeldPanel för att se den.",
+      "labels": {
+        "visitors": "Besökare",
+        "visits": "Besök",
+        "pageviews": "Sidvisningar",
+        "bounceRate": "Avvisningsfrekvens",
+        "conversion": "Konvertering",
+        "retained": "Kvar efter en period",
+        "cohortSize": "Personer i första perioden",
+        "topPages": "Mest besökta sidor",
+        "steps": "Steg",
+        "breakdown": "Toppvärden",
+        "periods": "Kvarhållande per period",
+        "period": "Period {n}"
+      },
+      "button": "Öppna i WeldPanel",
+      "footer": "Du får det här eftersom du är mottagare av den schemalagda rapporten {name}."
+    },
+    "exportFailing": {
+      "subject": "WeldPanel-exporten {name} misslyckas",
+      "kicker": "WeldPanel-export · {project}",
+      "heading": "Exporten {name} misslyckas",
+      "body": "De senaste {count} försöken att skriva till {bucket} misslyckades. WeldPanel fortsätter att försöka; inget hoppas över, så exporten hinner ikapp när målet tar emot filer igen.",
+      "error": "Senaste fel",
+      "button": "Öppna exporter",
+      "footer": "Du får det här eftersom du satte upp den här exporten."
+    }
+  },
+  "commerce": {
+    "buyerInvitation": {
+      "subject": "{company} gav dig åtkomst att beställa hos {shop}",
+      "preview": "{company} gav dig åtkomst att beställa hos {shop}.",
+      "kicker": "{inviter} gav dig åtkomst",
+      "kickerNoInviter": "Du fick åtkomst",
+      "body": "{company} har gett dig åtkomst att beställa för dem hos {shop} som {role}.",
+      "roles": {
+        "buyer": "en köpare",
+        "approver": "en godkännare",
+        "admin": "en administratör"
+      },
+      "signIn": "Du loggar in med din e-postadress. Vi skickar en kod varje gång, så du behöver inget lösenord.",
+      "open": "Öppna butiken",
+      "footer": "Det här meddelandet skickades på uppdrag av {shop}. Om du inte väntade dig det kan du ignorera det här mejlet."
+    },
+    "orderConfirmation": {
+      "subject": "Din beställning {order} hos {shop}",
+      "preview": "Vi tog emot din beställning {order}.",
+      "kicker": "Orderbekräftelse",
+      "heading": "Beställning {order}",
+      "body": "Vi tog emot din beställning hos {shop}. Det här beställde du.",
+      "awaitingApproval": "Den här beställningen väntar på godkännande från en kollega på ditt företag. Vi behandlar den när den har godkänts.",
+      "onInvoice": "Du får en faktura för den här beställningen.",
+      "line": "{quantity} × {name}",
+      "amount": "{currency} {amount}",
+      "subtotal": "Delsumma",
+      "shipping": "Frakt",
+      "tax": "Skatt",
+      "total": "Totalt",
+      "view": "Visa din beställning",
+      "footer": "Det här meddelandet skickades på uppdrag av {shop}."
+    },
+    "approvalRequested": {
+      "subject": "Beställning {order} behöver ditt godkännande",
+      "preview": "{requester} lade beställning {order} för {currency} {total}.",
+      "kicker": "Godkännande behövs",
+      "heading": "Beställning {order}",
+      "body": "{requester} lade beställning {order} hos {shop} för {currency} {total}. Den behöver ditt godkännande.",
+      "bodyCompany": "{requester} från {company} lade beställning {order} hos {shop} för {currency} {total}. Den behöver ditt godkännande.",
+      "reasons": {
+        "buyer_limit": "Totalsumman ligger över den här köparens ordergräns.",
+        "company_threshold": "Totalsumman ligger över företagets godkännandegräns."
+      },
+      "open": "Granska beställningen",
+      "footer": "Du får det här eftersom du kan godkänna beställningar hos {shop}."
+    },
+    "approvalDecided": {
+      "subjectApproved": "Beställning {order} godkändes",
+      "subjectRejected": "Beställning {order} avvisades",
+      "previewApproved": "Din beställning {order} för {currency} {total} godkändes.",
+      "previewRejected": "Din beställning {order} för {currency} {total} avvisades.",
+      "kickerApproved": "Ordern godkändes",
+      "kickerRejected": "Ordern avvisades",
+      "heading": "Beställning {order}",
+      "bodyApproved": "Din beställning {order} hos {shop} för {currency} {total} godkändes.",
+      "bodyRejected": "Din beställning {order} hos {shop} för {currency} {total} avvisades. Den behandlas inte.",
+      "decidedBy": "Beslut fattat av {name}.",
+      "comment": "Kommentar",
+      "pay": "Betala nu",
+      "footer": "Det här meddelandet skickades på uppdrag av {shop}."
+    }
+  },
+  "partner": {
+    "dunning": {
+      "pastDue": {
+        "subject": "Betalning förfallen: WeldSuite-avräkning för {period}",
+        "preview": "Din WeldSuite-avräkning för {period} är förfallen.",
+        "kicker": "Betalning förfallen",
+        "body": "Din WeldSuite-avräkning för {period} ({amount}) förföll den {dueDate}. Om den förblir obetald blir arbetsytorna du hanterar skrivskyddade den {readOnlyDate}."
+      },
+      "finalWarning": {
+        "subject": "Sista varningen: dina arbetsytor blir skrivskyddade den {readOnlyDate}",
+        "preview": "Betala avräkningen för {period} före {readOnlyDate}.",
+        "kicker": "Sista varningen",
+        "body": "Din WeldSuite-avräkning för {period} ({amount}) är fortfarande obetald. Den {readOnlyDate} blir alla arbetsytor du hanterar skrivskyddade: medlemmar kan fortfarande logga in, visa och exportera sina data men kan inte ändra något."
+      },
+      "suspended": {
+        "subject": "Dina arbetsytor är skrivskyddade: WeldSuite-avräkning för {period} obetald",
+        "preview": "Arbetsytorna du hanterar är skrivskyddade tills avräkningen är betald.",
+        "kicker": "Arbetsytor skrivskyddade",
+        "body": "Din WeldSuite-avräkning för {period} ({amount}) är {days} dagar försenad, så alla arbetsytor du hanterar är nu skrivskyddade. Medlemmar kan fortfarande logga in, visa och exportera sina data. Inget raderas, och när avräkningen är betald hävs begränsningen automatiskt."
+      },
+      "statement": "Kontoutdrag",
+      "amount": "Belopp",
+      "dueDate": "Förfallodatum",
+      "overdue": "Förfallen",
+      "overdueDays": "{days} dagar",
+      "readOnlyDate": "Skrivskyddad från",
+      "payInvoice": "Betala faktura",
+      "openPortal": "Öppna partnerportalen",
+      "alreadyPaid": "Om du redan har betalat behöver du inte göra något: statusen uppdateras när betalningen kommer in."
+    },
+    "invitation": {
+      "subject": "Du är inbjuden till partnerportalen för {partner}",
+      "preview": "Hantera arbetsytor och licenser för {partner} i WeldSuite.",
+      "kicker": "Inbjudan till partnerportalen",
+      "body": "Du har lagts till i {partner} i partnerportalen i WeldSuite som {role}. Logga in med den här e-postadressen för att hantera arbetsytor, licenser och avräkningar.",
+      "open": "Öppna partnerportalen",
+      "footer": "Den här inbjudan skickades till {email}.",
+      "roles": {
+        "owner": "Ägare",
+        "admin": "Admin",
+        "billing": "Fakturering",
+        "viewer": "Läsare"
+      }
+    }
+  }
+}

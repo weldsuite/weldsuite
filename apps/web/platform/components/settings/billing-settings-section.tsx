@@ -29,7 +29,9 @@ import {
   useSeatPrice,
   useBillingVat,
   useRefreshBillingVat,
+  useSubscription,
 } from '@/hooks/queries/use-billing-queries';
+import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { countryName, formatPlanPrice, vatOfCents, vatRateText } from './plan-pricing';
 import { ManageSeatsDialog } from '@/components/billing/manage-seats';
 import { useAppApiClient } from '@/lib/api/use-app-api';
@@ -480,6 +482,10 @@ const CheckoutDialog = memo(function CheckoutDialog({
   // Monthly first: the smaller commitment. Annual is one click away, with its saving.
   const [checkoutBillingCycle, setCheckoutBillingCycle] = useState<'monthly' | 'annually'>('monthly');
   const t = useTranslations();
+  const { t: i18n, format: fillText } = useI18n();
+  // During the free trial a change applies at once and costs nothing until the trial ends.
+  const { data: liveSubscription } = useSubscription();
+  const trialChangeEnds = liveSubscription?.status === 'trialing' ? liveSubscription.trialEndsAt : null;
 
   // Reset state when plan changes
   useEffect(() => {
@@ -702,6 +708,12 @@ const CheckoutDialog = memo(function CheckoutDialog({
                 onEditBillingDetails={onEditBillingDetails}
               />
             </div>
+
+            {trialChangeEnds && (
+              <InfoBanner variant="info" className="mt-4">
+                {fillText(i18n.settings.billing.trialNoChargeChange, { date: formatDate(trialChangeEnds) })}
+              </InfoBanner>
+            )}
 
             {/* Warning when current members exceed target plan's max */}
             {exceedsMaxMembers && (
@@ -1868,7 +1880,7 @@ function BillingOverview({
       <ManageSeatsDialog
         open={manageSeatsOpen}
         onOpenChange={onManageSeatsOpenChange}
-        subscription={subscription}
+        subscription={subscription && isTrialing && trialEndsAt ? { ...subscription, trialEndsAt: new Date(trialEndsAt).toISOString() } : subscription}
         planLimits={planLimits}
         seatCount={manageSeatCount}
         onSeatCountChange={onManageSeatCountChange}
@@ -2223,7 +2235,9 @@ export function BillingSettingsSection() {
   // The plans-page subscription reports the raw Stripe status; during a trial
   // it is 'trialing' and currentPeriodEnd marks the trial end date.
   const isTrialing = String(subscription?.status ?? '').toLowerCase() === 'trialing';
-  const trialEndsAt = subscription?.currentPeriodEnd ?? null;
+  const { data: liveSubscription } = useSubscription();
+  // `GET /billing/subscription` carries the exact end of the trial; the plans page only its period end.
+  const trialEndsAt = liveSubscription?.trialEndsAt ?? subscription?.currentPeriodEnd ?? null;
 
 
   if (loading) {

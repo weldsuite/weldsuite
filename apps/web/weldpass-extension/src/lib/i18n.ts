@@ -1,8 +1,11 @@
 /**
  * Chrome's native i18n. The browser picks `_locales/<lang>/messages.json`
- * (emitted from every file in src/locales at build time, so adding a language
- * is adding its JSON file); the bundled English copy is the fallback for code
- * running outside an extension, which is the unit tests.
+ * (emitted from every file in src/locales at build time); the bundled English
+ * copy is the fallback for code running outside an extension, which is the
+ * unit tests. English and Dutch are kept by hand; the other languages
+ * WeldSuite speaks are written from the translation memory by
+ * `pnpm i18n:translate write` (never edit those by hand). Chrome uses the
+ * ones it has a locale for and skips the rest.
  */
 
 import en from '../locales/en.json';

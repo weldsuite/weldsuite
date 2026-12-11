@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { formDefinitionSchema } from '@weldsuite/forms-engine'
 import { formsPortal } from '@weldsuite/i18n/locales/en/forms-portal'
+import { languages } from '@weldsuite/i18n/locales/config'
 import { frameAncestors } from './csp'
 import { ApiError } from './client/api'
 import { hiddenFromSearch, isSafeUrl, parseUserAgent, prefillFromSearch, utmFromSearch } from './client/environment'
@@ -9,7 +10,10 @@ import { MIN_FILL_MS, submitWaitMs } from './client/submit-timing'
 import { forwardedClientIp } from './forwarded-ip'
 import { formCacheKey, requestHost } from './host'
 import { parseInvitation } from './invitation'
-import { isLocale, localeFromRequest } from './server/dictionaries'
+import { dictionaryFor, hasDictionary, localeFromRequest } from './server/dictionaries'
+import de from './locales/de.json'
+import no from './locales/no.json'
+import pl from './locales/pl.json'
 
 describe('hiddenFromSearch', () => {
   it('keeps only declared names, as written', () => {
@@ -144,16 +148,55 @@ describe('localeFromRequest', () => {
     expect(localeFromRequest('locale=nl', 'en')).toBe('nl')
     expect(localeFromRequest(null, 'nl-NL,nl;q=0.9,en;q=0.8')).toBe('nl')
     expect(localeFromRequest(null, 'fr-FR')).toBe('fr')
-    expect(localeFromRequest(null, 'it-IT')).toBe('en')
+    expect(localeFromRequest(null, 'it-IT')).toBe('it')
+    expect(localeFromRequest(null, 'ja, ko;q=0.5')).toBe('en')
+    expect(localeFromRequest(null, null)).toBe('en')
   })
 
-  it('skips a language without a dictionary and matches a regional tag on its language', () => {
-    expect(localeFromRequest('locale=it', 'de-DE, nl;q=0.8')).toBe('nl')
+  it('matches a tag on its language, across all forty', () => {
+    expect(localeFromRequest('locale=it', 'de-DE, nl;q=0.8')).toBe('it')
     expect(localeFromRequest('locale=es', 'nl')).toBe('es')
     expect(localeFromRequest(null, 'en', 'nl-BE')).toBe('nl')
-    expect(localeFromRequest('locale=nl', null, 'de')).toBe('nl')
-    expect(isLocale('nl')).toBe(true)
-    expect(isLocale('toString')).toBe(false)
+    expect(localeFromRequest('locale=nl', null, 'de')).toBe('de')
+    expect(localeFromRequest(null, 'de-AT,de;q=0.9')).toBe('de')
+    expect(localeFromRequest(null, 'nb-NO,nb;q=0.9,en;q=0.5')).toBe('no')
+    expect(localeFromRequest('locale=nn', null)).toBe('no')
+    expect(localeFromRequest('locale=sr-Latn', null)).toBe('sr')
+  })
+
+  it('skips a tag that is no language of ours', () => {
+    expect(localeFromRequest('locale=toString', 'xx, pl;q=0.5', 'klingon')).toBe('pl')
+    expect(localeFromRequest('locale=%E0%A4', null)).toBe('en')
+  })
+})
+
+describe('dictionaryFor', () => {
+  const keys = (value: unknown, prefix = ''): string[] =>
+    value && typeof value === 'object' ? Object.entries(value).flatMap(([key, inner]) => keys(inner, `${prefix}${key}.`)) : [prefix]
+
+  it('has a dictionary for every language WeldSuite speaks', () => {
+    for (const language of languages) expect(hasDictionary(language), language).toBe(true)
+  })
+
+  it('keeps the hand-kept languages as they are', async () => {
+    expect(await dictionaryFor('en')).toBe(formsPortal)
+    expect((await dictionaryFor('nl')).notFound.title).not.toBe(formsPortal.notFound.title)
+  })
+
+  it('reads a memory language from its generated file, with every key English has', async () => {
+    const english = keys(formsPortal).sort()
+    for (const [language, file] of [['de', de], ['pl', pl]] as const) {
+      const strings = await dictionaryFor(language)
+      expect(strings.notFound.title).toBe(file.notFound.title)
+      expect(strings.notFound.title).not.toBe(formsPortal.notFound.title)
+      expect(keys(strings).sort()).toEqual(english)
+    }
+  })
+
+  it('gives a German or Polish request its own strings', async () => {
+    expect((await dictionaryFor(localeFromRequest(null, 'de-DE,de;q=0.9'))).notFound.title).toBe(de.notFound.title)
+    expect((await dictionaryFor(localeFromRequest('locale=pl', 'en'))).notFound.title).toBe(pl.notFound.title)
+    expect((await dictionaryFor(localeFromRequest(null, 'nb-NO'))).notFound.title).toBe(no.notFound.title)
   })
 })
 

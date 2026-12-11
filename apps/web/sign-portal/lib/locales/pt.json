@@ -1,0 +1,180 @@
+{
+  "metaTitle": "Assinar um documento",
+  "metaDescription": "Revise e assine o documento que foi enviado a você.",
+  "home": {
+    "title": "Assinar um documento",
+    "body": "Abra o link no e-mail que você recebeu para revisar e assinar o documento."
+  },
+  "poweredBy": "Assinaturas eletrônicas com WeldSign",
+  "language": "Idioma",
+  "loading": "Carregando",
+  "opening": {
+    "title": "Abrindo seu documento"
+  },
+  "notFound": {
+    "title": "Este link não funciona",
+    "body": "O link não é válido ou não está mais ativo. Peça um novo à pessoa que o enviou a você."
+  },
+  "error": {
+    "title": "Algo deu errado",
+    "body": "Não foi possível carregar seu documento. Verifique sua conexão e tente novamente.",
+    "retry": "Tentar novamente",
+    "generic": "Algo deu errado. Tente novamente.",
+    "network": "Não foi possível acessar o servidor. Verifique sua conexão e tente novamente."
+  },
+  "code": {
+    "emailTitle": "Digite seu código",
+    "emailBody": "Enviamos um código para {hint}. Digite-o para abrir o documento.",
+    "emailBodyNoHint": "Enviamos um código para seu endereço de e-mail. Digite-o para abrir o documento.",
+    "accessTitle": "Digite o código de acesso",
+    "accessBody": "O remetente compartilhou um código de acesso com você. Digite-o para abrir o documento.",
+    "label": "Código",
+    "submit": "Continuar",
+    "verifying": "Conta corrente",
+    "resend": "Enviar um novo código",
+    "resent": "Enviamos um novo código para você.",
+    "wrongCode": "Esse código não está correto.",
+    "wrongCodeAttemptsLeft": {
+      "one": "Esse código não está correto. Você tem {count} tentativa restante.",
+      "other": "Esse código não está correto. Você tem {count} tentativas restantes."
+    },
+    "locked": "Muitas tentativas incorretas. Peça ao remetente para enviar um novo link.",
+    "tooManyResends": "Você pediu um código há pouco. Aguarde um minuto e tente novamente."
+  },
+  "closed": {
+    "expired": {
+      "title": "Esta solicitação expirou",
+      "body": "O prazo para assinar este documento terminou. Peça ao remetente para enviá-lo novamente."
+    },
+    "voided": {
+      "title": "Esta solicitação foi cancelada",
+      "body": "O remetente cancelou esta solicitação, então o documento não pode mais ser assinado."
+    },
+    "declined": {
+      "title": "Esta solicitação foi recusada",
+      "body": "Um signatário se recusou a assinar, então o documento não pode mais ser assinado."
+    },
+    "youDeclined": {
+      "title": "Você se recusou a assinar",
+      "body": "Avisamos o remetente. Você pode fechar esta página."
+    }
+  },
+  "consent": {
+    "title": "Antes de assinar",
+    "intro": "{sender} pediu que você revise e assine “{title}”.",
+    "introNoSender": "Pediram que você revise e assine “{title}”.",
+    "disclosureTitle": "Registros e assinaturas eletrônicos",
+    "disclosure": [
+      "Ao selecionar “Concordo”, você concorda em revisar e assinar este documento eletronicamente.",
+      "Sua assinatura eletrônica é tão vinculante quanto uma assinatura manuscrita.",
+      "Você poderá baixar uma cópia do documento assinado assim que todos tiverem assinado.",
+      "Você pode pedir ao remetente uma cópia em papel a qualquer momento.",
+      "Você não é obrigado a concordar. Em vez disso, pode recusar a assinatura."
+    ],
+    "agree": "Concordo",
+    "agreeing": "Salvando",
+    "decline": "Recusar assinatura",
+    "review": "Revisar o documento"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Assinatura eletrônica avançada",
+      "qes": "Assinatura eletrônica qualificada"
+    },
+    "levelBody": {
+      "aes": "Este documento requer uma assinatura eletrônica avançada. Ela está vinculada somente a você e mostra se o documento for alterado depois.",
+      "qes": "Este documento requer uma assinatura eletrônica qualificada. Na UE, ela tem a mesma validade jurídica que uma assinatura manuscrita."
+    },
+    "confirmWith": "Você confirmará sua identidade com {provider}. Tenha em mãos seu passaporte ou documento de identidade: talvez seja necessário digitalizá-lo com o celular.",
+    "confirmWithoutProvider": "Você confirmará sua identidade com um prestador de serviços de confiança. Tenha em mãos seu passaporte ou documento de identidade: talvez seja necessário digitalizá-lo com o celular.",
+    "finish": "Continuar para {provider}",
+    "finishNoProvider": "Continuar para a verificação de identidade",
+    "finishing": "Abrindo",
+    "unavailable": "A assinatura com certificado não está disponível no momento. Tente novamente mais tarde ou fale com o remetente.",
+    "returnedFailed": "A assinatura com {provider} não funcionou. Você pode tentar novamente ou recusar a assinatura.",
+    "returnedFailedNoProvider": "A assinatura não funcionou. Você pode tentar novamente ou recusar a assinatura.",
+    "returnedCancelled": "Você parou antes de assinar. Pode tentar novamente ou recusar a assinatura.",
+    "signedWith": {
+      "aes": "Assinado com uma assinatura eletrônica avançada",
+      "qes": "Assinado com uma assinatura eletrônica qualificada"
+    },
+    "evidence": "Baixar relatório de evidências"
+  },
+  "sign": {
+    "from": "De {sender}",
+    "page": "Página {page} de {total}",
+    "pdfLoading": "Carregando documento",
+    "pdfFailed": "Não foi possível exibir este documento.",
+    "pdfRetry": "Tentar novamente",
+    "fieldsLeft": {
+      "one": "{count} campo obrigatório restante",
+      "other": "{count} campos obrigatórios restantes"
+    },
+    "allDone": "Todos os campos obrigatórios foram preenchidos",
+    "next": "Próximo campo",
+    "start": "Iniciar",
+    "finish": "Concluir",
+    "finishing": "Finalizando",
+    "menu": "Mais opções",
+    "decline": "Recusar assinatura",
+    "finishFailed": "Não foi possível concluir a assinatura. Verifique seus campos e tente novamente.",
+    "finishPending": "Sua assinatura foi salva, mas ainda não foi possível concluir a solicitação. Selecione Concluir novamente em instantes.",
+    "sessionExpired": "Sua sessão expirou. Abra o link novamente se isso continuar acontecendo.",
+    "signHere": "Assine aqui",
+    "initialHere": "Inicial",
+    "signatureField": "Campo de assinatura",
+    "initialsField": "Campo de iniciais",
+    "changeSignature": "Alterar assinatura",
+    "changeInitials": "Alterar iniciais",
+    "textField": "Campo de texto",
+    "checkboxField": "Caixa de seleção",
+    "autoField": "Preenchido automaticamente",
+    "required": "obrigatório"
+  },
+  "adopt": {
+    "signatureTitle": "Adote sua assinatura",
+    "initialsTitle": "Adote suas iniciais",
+    "description": "Isso é usado em todos os campos deste tipo no documento.",
+    "tabDraw": "Desenhar",
+    "tabType": "Tipo",
+    "tabUpload": "Enviar",
+    "drawLabel": "Desenhe aqui com o dedo ou o mouse",
+    "drawArea": "Área de desenho",
+    "clear": "Limpar",
+    "typeLabel": "Seu nome",
+    "typeLabelInitials": "Suas iniciais",
+    "typePreview": "Pré-visualização",
+    "uploadChoose": "Escolher uma imagem",
+    "uploadReplace": "Escolher outra imagem",
+    "uploadHint": "Use uma foto ou digitalização da sua assinatura em papel branco. PNG ou JPG.",
+    "uploadInvalid": "Esse arquivo não é uma imagem que conseguimos ler.",
+    "uploadTooBig": "Essa imagem é muito grande. Escolha uma com menos de 8 MB.",
+    "empty": "Adicione sua assinatura primeiro.",
+    "emptyInitials": "Adicione suas iniciais primeiro.",
+    "tooLarge": "Essa assinatura é detalhada demais. Limpe-a e tente uma mais simples.",
+    "confirm": "Adotar e usar",
+    "cancel": "Cancelar",
+    "close": "Fechar"
+  },
+  "decline": {
+    "title": "Recusar assinatura",
+    "body": "O remetente será informado de que você recusou e do motivo. Isso não pode ser desfeito.",
+    "reasonLabel": "Motivo",
+    "reasonPlaceholder": "Diga ao remetente por que você não vai assinar",
+    "reasonRequired": "Informe um motivo.",
+    "submit": "Recusar",
+    "submitting": "Recusando",
+    "cancel": "Voltar",
+    "failed": "Não foi possível enviar sua resposta. Tente novamente."
+  },
+  "result": {
+    "signedTitle": "Você assinou",
+    "signedBody": "Obrigado. Enviaremos o documento assinado por e-mail quando todos tiverem assinado.",
+    "notYetTitle": "Ainda não é a sua vez",
+    "notYetBody": "Outras pessoas precisam assinar primeiro. Enviaremos um e-mail quando for a sua vez.",
+    "completedTitle": "Todos assinaram",
+    "completedBody": "O documento está concluído. Baixe sua cópia assinada abaixo.",
+    "download": "Baixar PDF assinado",
+    "sentBy": "Enviado por {sender}"
+  }
+}

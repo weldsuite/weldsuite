@@ -1,13 +1,34 @@
 //! `formatTime`, `formatWhen` and friends (`packages/core/emails/src/format.ts`):
-//! times as `Intl.DateTimeFormat` writes them for `en-US` and `nl-NL`, in the
-//! recipient's zone, the zone written once at the end of a range.
+//! times as `Intl.DateTimeFormat` writes them in the recipient's language
+//! (`email-format.*`, checked against `Intl` by `pnpm rust:i18n`) and zone,
+//! the zone written once at the end of a range.
+
+use std::collections::HashMap;
+use std::sync::LazyLock;
 
 use jiff::Timestamp;
 use jiff::Zoned;
 use jiff::tz::TimeZone;
+use serde::Deserialize;
 
-use crate::zone_names::ZONE_NAMES;
 use crate::{EmailError, EmailLocale, format_date};
+
+/// The short zone names `Intl` writes (`timeZoneName: 'short'`) where they are
+/// not a language's offset form (`rust/catalogs/i18n/zone-names.json`, written
+/// by `pnpm rust:i18n` from Node's ICU): a column per distinct set of names.
+#[derive(Deserialize)]
+struct ZoneNames {
+    /// A language's Intl tag (`email-format.zone.column`) to its column.
+    columns: HashMap<String, usize>,
+    /// `(zone, UTC offset in minutes, the name in each column)`, `""` for the
+    /// offset form.
+    names: Vec<(String, i32, Vec<String>)>,
+}
+
+static ZONE_NAMES: LazyLock<ZoneNames> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../../catalogs/i18n/zone-names.json"))
+        .expect("zone-names.json parses")
+});
 
 /// An instant in a zone, with the zone's name as given.
 struct At {
@@ -53,59 +74,80 @@ fn at(millis: i64, zone: &str) -> Result<At, EmailError> {
     })
 }
 
-/// `timeZoneName: 'short'`: the locale's abbreviation where it has one,
+/// `timeZoneName: 'short'`: the language's abbreviation where it has one,
 /// else the offset form, `GMT`, `GMT+2`, `GMT+5:30` (`UTC+0`, `UTC+2`,
-/// `UTC−3` in French: `email-format.zone.prefix|minus|zero`).
+/// `UTC−3` in French: `email-format.zone.prefix|plus|minus|separator|zero`).
 fn zone_name(at: &At, locale: EmailLocale) -> String {
     let offset = at.zoned.offset().seconds() / 60;
-    // Which column of the table the language reads (`email-format.zone.column`):
-    // `0` en-US, `1` nl-NL, anything else none.
-    let column = crate::data::format_text(locale, "zone.column");
-    let named = ZONE_NAMES
-        .iter()
-        .find(|(zone, minutes, _, _)| zone.eq_ignore_ascii_case(&at.zone) && *minutes == offset)
-        .and_then(|(_, _, en, nl)| match column {
-            "0" => Some(*en),
-            "1" => Some(*nl),
-            _ => None,
+    let table = &*ZONE_NAMES;
+    let named = table
+        .columns
+        .get(crate::data::format_text(locale, "zone.column"))
+        .and_then(|&column| {
+            table
+                .names
+                .iter()
+                .find(|(zone, minutes, _)| {
+                    zone.eq_ignore_ascii_case(&at.zone) && *minutes == offset
+                })
+                .and_then(|(_, _, names)| names.get(column))
         })
         .filter(|name| !name.is_empty());
     if let Some(name) = named {
-        return name.to_owned();
+        return name.clone();
     }
     if offset == 0 {
         return crate::data::format_text(locale, "zone.zero").to_owned();
     }
     let prefix = crate::data::format_text(locale, "zone.prefix");
-    let sign = if offset < 0 {
-        crate::data::format_text(locale, "zone.minus")
-    } else {
-        "+"
-    };
+    let sign = crate::data::format_text(
+        locale,
+        if offset < 0 {
+            "zone.minus"
+        } else {
+            "zone.plus"
+        },
+    );
     let (hours, minutes) = (offset.abs() / 60, offset.abs() % 60);
     if minutes == 0 {
         format!("{prefix}{sign}{hours}")
     } else {
-        format!("{prefix}{sign}{hours}:{minutes:02}")
+        let separator = crate::data::format_text(locale, "zone.separator");
+        format!("{prefix}{sign}{hours}{separator}{minutes:02}")
     }
 }
 
-/// `hour: 'numeric', minute: '2-digit'`: `3:00 PM` / `15:00`.
-fn clock(at: &At, locale: EmailLocale) -> String {
+/// `hour: 'numeric', minute: '2-digit'`: `3:00 PM` / `15:00`; with the zone
+/// (`timeZoneName: 'short'`, `email-format.time.zoned`) `3:00 PM EST` /
+/// `09:00 MEZ`, where a language can pad the hour or put the zone first.
+fn clock(at: &At, locale: EmailLocale, with_zone: bool) -> String {
     let (hour, minute) = (at.zoned.hour(), at.zoned.minute());
     let twelve = match hour % 12 {
         0 => 12,
         h => h,
     };
     let period = crate::data::format_text(locale, if hour < 12 { "time.am" } else { "time.pm" });
+    let zone = if with_zone {
+        zone_name(at, locale)
+    } else {
+        String::new()
+    };
     weldsuite_i18n::fill(
-        crate::data::format_text(locale, "time.pattern"),
+        crate::data::format_text(
+            locale,
+            if with_zone {
+                "time.zoned"
+            } else {
+                "time.pattern"
+            },
+        ),
         &[
             ("h12", &twelve.to_string()),
             ("h", &hour.to_string()),
             ("hh", &format!("{hour:02}")),
             ("mm", &format!("{minute:02}")),
             ("period", period),
+            ("zone", &zone),
         ],
     )
 }
@@ -123,13 +165,7 @@ pub fn format_time(
     zone: &str,
     with_zone: bool,
 ) -> Result<String, EmailError> {
-    let at = at(millis, zone)?;
-    let time = clock(&at, locale);
-    Ok(if with_zone {
-        format!("{time} {}", zone_name(&at, locale))
-    } else {
-        time
-    })
+    Ok(clock(&at(millis, zone)?, locale, with_zone))
 }
 
 /// `formatDateTime`: `Wednesday, July 1, 2026 at 11:00 PM GMT+2` /

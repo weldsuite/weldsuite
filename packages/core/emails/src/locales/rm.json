@@ -1,0 +1,895 @@
+{
+  "layout": {
+    "sentVia": "Trametta via {product}",
+    "linkFallback": "U avri quest link:"
+  },
+  "dates": {
+    "allDay": "{date} (tut il di)",
+    "months": [
+      "schaner",
+      "favrer",
+      "mars",
+      "avrigl",
+      "matg",
+      "zercladur",
+      "fanadur",
+      "avust",
+      "settember",
+      "october",
+      "november",
+      "december"
+    ]
+  },
+  "calendar": {
+    "subject": {
+      "invite": "Invit: {title}",
+      "update": "Actualisà: {title}",
+      "reschedule": "Spustà: {title}",
+      "cancel": "Annullà: {title}",
+      "removed": "Vus essas vegnì allontanà da: {title}",
+      "restored": "Puspè qua: {title}"
+    },
+    "preview": {
+      "invite": "{organizer} Vus ha envidà a {title}",
+      "update": "{organizer} ha actualisà {title}",
+      "reschedule": "{organizer} ha spustà {title} sin ina nova ura",
+      "cancel": "{organizer} ha annullà {title}",
+      "removed": "{organizer} Vus ha allontanà da {title}",
+      "restored": "{organizer} ha puspè fixà {title}"
+    },
+    "intro": {
+      "invite": "{organizer} Vus ha envidà ad in eveniment.",
+      "update": "{organizer} ha actualisà in eveniment.",
+      "reschedule": "{organizer} ha spustà in eveniment sin ina nova ura.",
+      "cancel": "{organizer} ha annullà in eveniment.",
+      "removed": "{organizer} Vus ha allontanà d'in eveniment.",
+      "restored": "{organizer} ha puspè fixà in eveniment annullà."
+    },
+    "when": "Cura",
+    "where": "Nua",
+    "joinWeldMeet": "Participar a la sesida WeldMeet",
+    "joinVideo": "Participar a la sesida video",
+    "viewInCalendar": "Mussar en WeldCalendar",
+    "footer": "Sche Vus n'avais betg spetgà quest invit, pudais Vus ignorar quest e-mail."
+  },
+  "meet": {
+    "subject": "{organizer} Vus ha envidà a {title}",
+    "intro": "{organizer} Vus ha envidà ad ina sesida video.",
+    "when": "Cura",
+    "join": "Participar a la sesida",
+    "noAccount": "Nagin conto necessari. Il link avra la sesida en Voss navigatur.",
+    "footer": "Sche Vus n'avais betg spetgà quest invit, pudais Vus ignorar quest e-mail."
+  },
+  "booking": {
+    "subject": {
+      "confirmed": "Reservaziun confermada: {page} ils {date}",
+      "rescheduled": "Reservaziun spustada: {page} ils {date}",
+      "cancelled": "Reservaziun annullada: {page} ils {date}",
+      "guest": "Invit: {page} ils {date}"
+    },
+    "preview": {
+      "confirmed": "Vossa sesida cun {host} è confermada per ils {date}.",
+      "rescheduled": "Vossa sesida cun {host} è vegnida spustada sin ils {date}.",
+      "cancelled": "Vossa sesida cun {host} ils {date} è vegnida annullada.",
+      "guest": "{booker} Vus ha agiuntà ad ina sesida cun {host} ils {date}."
+    },
+    "kicker": {
+      "confirmed": "Reservaziun confermada",
+      "rescheduled": "Reservaziun spustada",
+      "cancelled": "Reservaziun annullada",
+      "guest": "Vus essas envidà"
+    },
+    "intro": {
+      "confirmed": "Allegra {name}, Vossa sesida cun {host} è confermada. L'invit è agiuntà, uschia che Vus pudais al agiuntar a Voss chalender.",
+      "rescheduled": "Allegra {name}, Vossa sesida cun {host} è vegnida spustada sin ina nova ura. L'invit actualisà è agiuntà.",
+      "cancelled": "Allegra {name}, Vossa sesida cun {host} è vegnida annullada.",
+      "guest": "{booker} Vus ha agiuntà sco giast ad ina sesida cun {host}. L'invit è agiuntà."
+    },
+    "host": "Host",
+    "date": "Data",
+    "time": "Temp",
+    "location": "Lieu",
+    "phone": "Telefon",
+    "videoCall": "Clamada video",
+    "joinVideoCall": "Participar a la clamada video",
+    "messageFrom": "Ina notizia da {host}",
+    "manage": {
+      "withLinks": "Duais Vus midar insatge? Vus pudais {reschedule} u {cancel} questa reservaziun u respunder a quest e-mail per contactar {host}.",
+      "withoutLinks": "Duais Vus midar insatge? Respundai a quest e-mail per contactar {host}.",
+      "cancelled": "Era quai ina errur u less Vus reservar danovamain? Respundai a quest e-mail per contactar {host}.",
+      "guest": "Dumondas? Respundai a quest e-mail per contactar {host}.",
+      "reschedule": "spustar",
+      "cancel": "annullar"
+    }
+  },
+  "workspaceInvite": {
+    "subject": "{inviter} Vus ha envidà a {workspace} en WeldSuite",
+    "preview": "Participai a {workspace} en WeldSuite.",
+    "intro": "{inviter} Vus ha envidà a participar a",
+    "body": "Vus essas vegnì envidà a {workspace} en WeldSuite sco {role}. Acceptai l'invit per cumenzar.",
+    "accept": "Acceptar l'invit",
+    "footer": "Quest invit è vegnì trametti a {email}. Sche Vus n'al avais betg spetgà, pudais Vus ignorar quest e-mail."
+  },
+  "notifications": {
+    "open": "Avrir en WeldSuite",
+    "footer": "Vus retschavais quai, perquai che las notificaziuns per e-mail èn activadas.",
+    "manage": "Parameters da notificaziun"
+  },
+  "task": {
+    "subject": "{assigner} Vus ha attribuì: {title}",
+    "intro": "{assigner} Vus ha attribuì ina incumbensa.",
+    "project": "Project",
+    "priority": "Prioritad",
+    "due": "Scadent",
+    "view": "Mussar l'incumbensa",
+    "priorities": {
+      "low": "Bass",
+      "medium": "Mesaun",
+      "high": "Aut",
+      "urgent": "Urgent"
+    }
+  },
+  "digest": {
+    "subject": {
+      "overdue": "Vossas incumbensas: {count} scadidas",
+      "upcoming": "Vossas incumbensas per oz: {count}"
+    },
+    "preview": "{overdue} scadidas, {today} per oz, {week} per questa emna.",
+    "kicker": "Resumaziun quotidiana · {date}",
+    "heading": "Vossas incumbensas",
+    "intro": "Allegra {name}, qua è tge che Vus avais da far.",
+    "overdue": "Scadì",
+    "today": "Per oz",
+    "week": "Scadent questa emna",
+    "personal": "Persunal",
+    "viewAll": "Mussar tut las incumbensas",
+    "footer": "Vus retschavais quai sco commember da {workspace}.",
+    "manage": "Parameters da la resumaziun"
+  },
+  "deskReport": {
+    "subject": "Rapport WeldDesk: {report} ({period})",
+    "preview": "{report}, {period}.",
+    "kicker": "Rapport WeldDesk · {period}",
+    "overview": "Survista",
+    "introOverview": "Co che il team è ì en quest temp, cumpareglià cun il temp avant.",
+    "introSaved": "Las ultimas cifras da quest rapport.",
+    "kpi": {
+      "created": "Novs tickets",
+      "resolved": "Resolt",
+      "firstResponseMedian": "Emprima resposta (median)",
+      "resolutionMedian": "Resoluziun (median)",
+      "slaCompliance": "Ademplida da l'SLA",
+      "csat": "CSAT"
+    },
+    "periodRange": "{start} fin {end}",
+    "noValue": "Naginas datas",
+    "noChange": "nagina midada",
+    "newValue": "nov",
+    "points": "pts",
+    "units": {
+      "second": "s",
+      "minute": "min",
+      "hour": "h",
+      "day": "d"
+    },
+    "backlog": "Backlog ussa",
+    "backlogOpen": "Avrir",
+    "backlogUnassigned": "Betg attribuì",
+    "backlogWaiting": "En spetga dal team",
+    "agents": "Ils megliers agents",
+    "agentResolved": "{count} schlià(ds)",
+    "csatShort": "CSAT",
+    "noData": "{title}: naginas datas.",
+    "open": "Avrir il rapport",
+    "csvAttached": "Las cifras èn agiuntadas sco datoteca CSV.",
+    "footer": "{name} ha planisà quest rapport («{schedule}») en WeldDesk. Per al finir, deactivai la planisaziun sut Rapports.",
+    "footerNoName": "Quest rapport vegn trametta tenor la planisaziun «{schedule}» en WeldDesk. Per al finir, deactivai la planisaziun sut Rapports."
+  },
+  "portal": {
+    "subject": {
+      "code": "Voss code d'annunzia per {portal}: {code}",
+      "link": "S'annunziar tar {portal}"
+    },
+    "preview": "Voss code d'annunzia è {code}.",
+    "kickerCode": "Voss code d'annunzia",
+    "kickerLink": "S'annunziar",
+    "useLink": "U endatai quest code:",
+    "useCode": "Endatai quest code per s'annunziar:",
+    "signIn": "S'annunziar",
+    "expiresCode": "Il code scada en {minutes} minutas.",
+    "expiresLink": "Il link ed il code scadan en {minutes} minutas.",
+    "footer": "Sche Vus n'avais betg empruvà da s'annunziar, pudais Vus ignorar quest e-mail."
+  },
+  "auth": {
+    "verifyEmail": {
+      "subject": "Confermai Vossa adressa d'e-mail per WeldSuite",
+      "preview": "Voss code da confermaziun è {code}.",
+      "kicker": "Confermar Vossa adressa d'e-mail",
+      "heading": "Bainvegni en WeldSuite",
+      "body": "Confermai questa adressa per terminar la configuraziun da Voss conto.",
+      "confirm": "Confermar l'adressa d'e-mail",
+      "useCode": "U endatai quest code sin la pagina d'annunzia:",
+      "expires": "Il link ed il code scadan en {minutes} minutas.",
+      "footer": "Sche Vus n'avais betg creà in conto WeldSuite, pudais Vus ignorar quest e-mail."
+    },
+    "signInCode": {
+      "subject": "Voss code d'annunzia WeldSuite: {code}",
+      "preview": "Voss code d'annunzia è {code}.",
+      "kicker": "Voss code d'annunzia",
+      "heading": "S'annunziar a WeldSuite",
+      "body": "Endatai quest code per terminar l'annunzia:",
+      "expires": "Il code scada en {minutes} minutas.",
+      "footer": "Sche Vus n'avais betg empruvà da s'annunziar, san forsa auters Voss pled-clav. Midai quel uschè spert sco pussaivel."
+    },
+    "passwordReset": {
+      "subject": "Reinizialisar Voss pled-clav WeldSuite",
+      "preview": "Tscherni in nov pled-clav per {email}.",
+      "kicker": "Reinizialisaziun dal pled-clav",
+      "heading": "Tscherner in nov pled-clav",
+      "body": "Nus avain retschavì ina dumonda da reinizialisar il pled-clav per {email}.",
+      "reset": "Reinizialisar il pled-clav",
+      "useCode": "U endatai quest code sin la pagina da reinizialisaziun:",
+      "expires": "Il link ed il code scadan en {minutes} minutas.",
+      "footer": "Sche Vus n'avais betg dumandà quai, pudais Vus ignorar quest e-mail. Voss pled-clav resta il medem."
+    }
+  },
+  "statusReport": {
+    "subject": "Rapport da status: {project}, {period} ({status})",
+    "preview": "{project}: {status}. Rapport da status per {period}.",
+    "kicker": "Rapport da status · {period}",
+    "intro": "Allegra {name}, qua è l'ultim rapport da status.",
+    "introNoName": "Qua è l'ultim rapport da status.",
+    "statusLabel": "Status general",
+    "status": {
+      "green": "Sin buna via",
+      "amber": "En privel",
+      "red": "Datas da la via"
+    },
+    "publishedBy": "Publitgà da {name}.",
+    "view": "Vesair il rapport cumplet",
+    "footer": "Vus retschavais quai, perquai che Vus suandais {project}."
+  },
+  "portalInvite": {
+    "subject": "Vus essas vegnì envidà da suandar {project}",
+    "preview": "{inviter} Vus ha envidà da suandar {project}.",
+    "previewNoInviter": "Vus essas vegnì envidà da suandar {project}.",
+    "kicker": "{inviter} Vus ha envidà da suandar in project",
+    "kickerNoInviter": "Vus essas vegnì envidà da suandar in project",
+    "greeting": "Allegra {name},",
+    "greetingNoName": "Allegra,",
+    "body": "En il portal da project da {workspace} pudais Vus suandar il progress da quest project, leger ses rapports da status ed approvar tge che dovra Vossa decisiun.",
+    "signIn": "Vus na duvrais nagin pled-clav. Avri il portal ed endatai questa adressa d'e-mail: nus Vus trametain in code per ina gada per s'annunziar.",
+    "open": "Avrir il portal da project",
+    "footer": "Quest invit è vegnì trametti per incumbensa da {workspace}. Sche Vus n'al avais betg spetgà, pudais Vus ignorar quest e-mail."
+  },
+  "hrPayslip": {
+    "subject": "Vossa fatschada da salari da {employer} è pronta",
+    "preview": "Ina nova fatschada da salari da {employer} è pronta per leger.",
+    "kicker": "Fatschada da salari",
+    "heading": "Vossa fatschada da salari è pronta",
+    "greeting": "Allegra {name},",
+    "greetingNoName": "Allegra,",
+    "body": "Vossa fatschada da salari da {employer} per il pajament dals {date} è pronta. Vus pudais la leger e telechargiar en My HR.",
+    "open": "Avrir mia fatschada da salari",
+    "privacy": "Per Vossa protecziun da datas na vegnan detagls da salari mai trametts per e-mail."
+  },
+  "hrBank": {
+    "subject": "Voss detagls bancars per il salari èn vegnids midads",
+    "preview": "Il conto, sin il qual Voss salari vegn pajà, è vegnì midà.",
+    "kicker": "Contabilitad da salaris",
+    "heading": "Voss detagls bancars èn vegnids midads",
+    "greeting": "Allegra {name},",
+    "greetingNoName": "Allegra,",
+    "byYou": "Vus avais midà ils detagls bancars, sin ils quals {employer} paja Voss salari, ils {when}.",
+    "byHr": "Ils detagls bancars, sin ils quals {employer} paja Voss salari, èn vegnids midads da HR ils {when}.",
+    "notYou": "Sche Vus n'avais betg spetgà quai, infurmai immediatamain HR, avant il proxim pajament da salaris.",
+    "privacy": "Per Vossa protecziun da datas na vegn il numer dal conto mai trametts per e-mail."
+  },
+  "billingDunning": {
+    "kicker": "Facturaziun",
+    "workspace": "Spazi da lavur",
+    "plan": "Plan",
+    "amount": "Import da pajar",
+    "endsOn": "Il plan finescha ils",
+    "renewsOn": "Vegn renovà ils",
+    "failed": {
+      "subject": "Pajament betg reussì per «{workspace}»",
+      "preview": "Pajai {amount} avant ils {date} per mantegnair {plan}.",
+      "heading": "Voss pajament n'è betg reussì",
+      "body": "Nus n'avain betg pudì incassar {amount} per il plan {plan} da {workspace}. Voss plan funcziunescha fin ils {date}. Pajai avant per al mantegnair.",
+      "note": "Cun pajar vegn era memorisada la metoda da pajament per las proximas renovaziuns. Vus retschavais quest e-mail, perquai che Vus gestiunais la facturaziun dal spazi da lavur.",
+      "button": "Pajar ussa"
+    },
+    "reminder": {
+      "subject": "Regordanza: in pajament è anc avert per «{workspace}»",
+      "preview": "Pajai {amount} avant ils {date} per mantegnair {plan}.",
+      "heading": "Voss pajament è anc avert",
+      "body": "Il plan {plan} da {workspace} ha anc {amount} avert. Sch'il import na vegn betg pajà fin ils {date}, passa il spazi da lavur al plan Free.",
+      "note": "Vus retschavais quest e-mail, perquai che Vus gestiunais la facturaziun dal spazi da lavur.",
+      "button": "Pajar ussa"
+    },
+    "ended": {
+      "subject": "«{workspace}» è ussa sin il plan Free",
+      "preview": "Il plan {plan} è finì, perquai che in pajament è restà avert.",
+      "heading": "Voss plan è finì",
+      "body": "In pajament da {amount} per il plan {plan} da {workspace} è restà avert, perquai è il spazi da lavur passà al plan Free. Voss datas restan mantegnidas. Tscherni danovamain in plan per recuperar Vossas plazzas e funcziuns.",
+      "note": "Vus retschavais quest e-mail, perquai che Vus gestiunais la facturaziun dal spazi da lavur.",
+      "button": "Tscherner in plan"
+    },
+    "upcoming": {
+      "subject": "Agiuntai ina metoda da pajament per «{workspace}» avant ils {date}",
+      "preview": "Agiuntai ina metoda da pajament avant ils {date} per mantegnair {plan}.",
+      "heading": "Agiuntai ina metoda da pajament avant ils {date}",
+      "body": "Il plan {plan} da {workspace} vegn renovà ils {date}, ma nagina metoda da pajament n'è memorisada per incassar. Agiuntai ina metoda da pajament avant ils {date} per mantegnair {plan}.",
+      "note": "Sch'ins n'po betg incassar la renovaziun, funcziunescha Voss plan anc in curt temp da tolleranza e passa lura al plan Free. Vus retschavais quest e-mail, perquai che Vus gestiunais la facturaziun dal spazi da lavur.",
+      "button": "Agiuntar ina metoda da pajament"
+    },
+    "failedNoMethod": {
+      "subject": "Agiuntai ina metoda da pajament per «{workspace}»",
+      "preview": "Agiuntai ina metoda da pajament avant ils {date} per mantegnair {plan}.",
+      "heading": "Voss plan dovra ina metoda da pajament",
+      "body": "Il plan {plan} da {workspace} è vegnì renovà, ma nagina metoda da pajament n'è memorisada per incassar {amount}. Voss plan funcziunescha fin ils {date}. Agiuntai ina metoda da pajament avant per al mantegnair.",
+      "note": "Cun pajar l'import avert vegn memorisada Vossa metoda da pajament per las proximas renovaziuns. Vus retschavais quest e-mail, perquai che Vus gestiunais la facturaziun dal spazi da lavur.",
+      "button": "Pajar ed agiuntar ina metoda da pajament"
+    },
+    "reminderNoMethod": {
+      "subject": "Regordanza: «{workspace}» dovra anc ina metoda da pajament",
+      "preview": "Agiuntai ina metoda da pajament avant ils {date} per mantegnair {plan}.",
+      "heading": "Voss plan dovra anc ina metoda da pajament",
+      "body": "Il plan {plan} da {workspace} ha anc {amount} avert, perquai che nagina metoda da pajament n'è memorisada. Sch'il import na vegn betg pajà fin ils {date}, passa il spazi da lavur al plan Free.",
+      "note": "Cun pajar l'import avert vegn memorisada Vossa metoda da pajament per las proximas renovaziuns. Vus retschavais quest e-mail, perquai che Vus gestiunais la facturaziun dal spazi da lavur.",
+      "button": "Pajar ed agiuntar ina metoda da pajament"
+    }
+  },
+  "billingWallet": {
+    "kicker": "Credits",
+    "workspace": "Spazi da lavur",
+    "renewsOn": "Ils credits dal plan vegnan renovads ils",
+    "credits": "Credits",
+    "numbersRenewOn": "Ils numers da telefon vegnan renovads ils",
+    "numbersCredits": "Credits necessaris",
+    "empty": {
+      "subject": "«{workspace}» n'ha pli credits",
+      "preview": "Utilisaziun che custa credits sa ferma, fin che Vus cumprais dapli.",
+      "heading": "Nagins credits pli",
+      "body": "{workspace} ha duvrà tut ses credits. AI, clamadas ed autra utilisaziun che custa credits s'ferman, fin che Vus cumprais dapli.",
+      "note": "Il re-chargiar automatic po cumprar credits per Vus, cura che il saldo daventa bass. Vus retschavais quest e-mail, perquai che Vus gestiunais la facturaziun dal spazi da lavur.",
+      "button": "Cumprar credits"
+    },
+    "planUsed": {
+      "subject": "Ils credits dal plan da «{workspace}» èn duvrads",
+      "preview": "L'utilisaziun vegn ussa dals credits cumprads fin ils {date}.",
+      "heading": "Voss credits dal plan èn duvrads",
+      "body": "{workspace} ha duvrà tut ils credits inclus en il plan per questa perioda. Fin che quels vegnan renovads ils {date}, vegn l'utilisaziun dals credits cumprads.",
+      "note": "Sche era ils credits cumprads s'exauriseschan, sa ferma l'utilisaziun che custa credits. Vus retschavais quest e-mail, perquai che Vus gestiunais la facturaziun dal spazi da lavur.",
+      "button": "Mussar ils credits"
+    },
+    "autoTopUpFailed": {
+      "subject": "Il re-chargiar automatic n'è betg reussì per «{workspace}»",
+      "preview": "Il re-chargiar automatic è deactivà, fin che Vus l'activais danovamain.",
+      "heading": "Re-chargiar automatic betg reussì",
+      "body": "Nus n'avain betg pudì incassar il re-chargiar automatic da {credits} credits per {workspace} sin sia metoda da pajament, perquai è il re-chargiar automatic ussa deactivà.",
+      "note": "Controllai la metoda da pajament sin la pagina da facturaziun ed activai lura danovamain il re-chargiar automatic. Vus retschavais quest e-mail, perquai che Vus gestiunais la facturaziun dal spazi da lavur.",
+      "button": "Avrir la facturaziun"
+    },
+    "numbersRenewal": {
+      "subject": "Agiuntai credits per mantegnair ils numers da telefon da «{workspace}»",
+      "preview": "Voss numers da telefon vegnan renovads ils {date} e dovran {credits} credits.",
+      "heading": "Voss numers da telefon dovran credits per la renovaziun",
+      "body": "Ils numers da telefon da {workspace} vegnan renovads ils {date} per en total {credits} credits, ed ils credits cumprads na cuvran betg quai. In numer che na po betg vegnir renovà vegn mess en pausa: el na retschaiva e na fa naginas clamadas, fin che ils credits èn qua.",
+      "note": "Agiuntai credits avant ils {date} per mantegnair Voss numers en funcziun. Vus retschavais quest e-mail, perquai che Vus gestiunais la facturaziun dal spazi da lavur.",
+      "button": "Cumprar credits"
+    }
+  },
+  "billingUsage": {
+    "kicker": "Utilisaziun",
+    "workspace": "Spazi da lavur",
+    "used": "Duvrà questa mais",
+    "usedOf": "{used} da {allowance} {meter}",
+    "resetsOn": "Il contingent cumenza danovamain ils",
+    "note": "Vus retschavais quest e-mail, perquai che Vus gestiunais la facturaziun dal spazi da lavur.",
+    "button": "Mussar l'utilisaziun",
+    "meters": {
+      "emails": "e-mails",
+      "campaign_emails": "e-mails da campagna",
+      "sign_requests": "dumondas da suttascripziun",
+      "workflow_runs": "execuziuns da workflows",
+      "form_responses": "respostas da formulars"
+    },
+    "near": {
+      "subject": "«{workspace}» ha duvrà 80% da ses {meter} questa mais",
+      "preview": "{used} da {allowance} {meter} duvrads questa mais.",
+      "heading": "Contingent mensil guaud duvrà",
+      "spends": "{workspace} ha duvrà {used} dals {allowance} {meter} inclus en il plan questa mais. Sur il contingent custa ulteriura utilisaziun credits, fin che il contingent cumenza danovamain ils {date}.",
+      "stops": "{workspace} ha duvrà {used} dals {allowance} {meter} inclus en il plan questa mais. Cur che il contingent è duvrà, sa ferma questa utilisaziun fin che il contingent cumenza danovamain ils {date}, nun che Vus meglierais il plan."
+    },
+    "full": {
+      "subject": "«{workspace}» ha duvrà tut ses {meter} questa mais",
+      "preview": "Tut ils {allowance} {meter} da questa mais èn duvrads.",
+      "heading": "Contingent mensil duvrà",
+      "spends": "{workspace} ha duvrà tut ils {allowance} {meter} inclus en il plan questa mais. Fin che il contingent cumenza danovamain ils {date}, custa ulteriura utilisaziun credits e sa ferma, cur che ils credits s'exauriseschan.",
+      "stops": "{workspace} ha duvrà tut ils {allowance} {meter} inclus en il plan questa mais, perquai sa ferma questa utilisaziun fin che il contingent cumenza danovamain ils {date}. Megliarai il plan per cuntinuar avant."
+    }
+  },
+  "billingInvoice": {
+    "subject": "Vossa fatura WeldSuite {number} per «{workspace}»",
+    "preview": "La fatura {number} è pajada: {amount}",
+    "kicker": "Facturaziun",
+    "heading": "Fatura {number}",
+    "body": "Engraziel per Voss pajament. La fatura per {workspace} è pronta e gia pajada, i na resta nagut da pajar.",
+    "workspace": "Spazi da lavur",
+    "number": "Numer da la fatura",
+    "date": "Data da la fatura",
+    "amount": "Total",
+    "amountInclVat": "Total incl. TVA",
+    "vat": "TVA",
+    "vatCharged": "{amount} ({rate}%)",
+    "vatReverse": "Inversiun da l'obligaziun fiscala",
+    "vatOutside": "Nagina, ordaifer l'UE",
+    "reverseNote": "La TVA vegn deblitgada tras inversiun: Vus la deditgais en Vossa agena decleraziun da TVA (artitgel 196 da la directiva da TVA da l'UE).",
+    "note": "Avri u stampai la fatura sut Cronologia en Parameters › Facturaziun. Vus retschavais quest e-mail, perquai che Vus gestiunais la facturaziun dal spazi da lavur.",
+    "button": "Avrir la facturaziun"
+  },
+  "aiProvider": {
+    "subject": "{provider} è vegnì activà per l'AI en «{workspace}»",
+    "preview": "{provider} elavura datas ordaifer l'UE.",
+    "kicker": "Parameters da l'AI",
+    "heading": "{provider} è vegnì activà per l'AI",
+    "greeting": "Allegra {name},",
+    "greetingNoName": "Allegra,",
+    "body": "{who} ha activà {provider} sco purschider d'AI per {workspace}. Funcziuns che duvran el trametton lur cuntegn a {provider}, che l'elavura ordaifer l'UE.",
+    "provider": "Purschider",
+    "region": "Regiun",
+    "outsideEu": "Ordaifer l'UE",
+    "keySource": "Pajà cun",
+    "keyWeldsuite": "Conto da WeldSuite, quità sco credits AI",
+    "keyOwn": "La atgna clav dal spazi da lavur",
+    "enabledBy": "Activà da",
+    "note": "Vus retschavais quest e-mail, perquai che Vus essas proprietari dal spazi da lavur. Vus pudais deactivar il purschider danovamain en ils parameters da l'AI.",
+    "open": "Avrir ils parameters da l'AI"
+  },
+  "deletion": {
+    "scheduled": {
+      "subject": "Voss spazi da lavur WeldSuite «{workspace}» è planisà per vegnir stizzà",
+      "preview": "{workspace} vegn stizzà ils {date}.",
+      "kicker": "Spazi da lavur suspendì",
+      "body": "{workspace} è vegnì suspendì e vegn stizzà definitivamain ils {date}. L'access è deactivà durant la suspensiun.",
+      "contact": "Sche Vus crajais che quai saja ina errur, contactai il support WeldSuite avant questa data. Suenter vegnan il spazi da lavur e tut ses datas allontanads definitivamain.",
+      "reason": "Motiv"
+    },
+    "cancelled": {
+      "subject": "Voss spazi da lavur WeldSuite «{workspace}» è puspè activ",
+      "preview": "Il stizzar da {workspace} è vegnì annullà.",
+      "kicker": "Stizzar annullà",
+      "body": "Il stizzar planisà da {workspace} è vegnì annullà. Il spazi da lavur è puspè activ."
+    }
+  },
+  "enterprise": {
+    "subject": "Dumonda Enterprise: {company} ({size})",
+    "kicker": "Nova dumonda Enterprise",
+    "replyHint": "Respundai a quest e-mail per respunder directamain a {contact}.",
+    "teamSize": "Grondezza dal team",
+    "contact": "Contact",
+    "email": "E-mail",
+    "useCase": "Cas d'utilisaziun",
+    "source": "Funtauna",
+    "workspace": "Spazi da lavur",
+    "org": "Clerk org",
+    "user": "Clerk user",
+    "plan": "Plan actual"
+  },
+  "appAccess": {
+    "subject": "Dumonda d'access: {app} per {workspace}",
+    "preview": "{company} ha dumandà access a {app}.",
+    "kicker": "Nova dumonda d'access per {app}",
+    "workspace": "Spazi da lavur",
+    "workspaceId": "ID dal spazi da lavur",
+    "company": "Interpresa",
+    "website": "Website",
+    "contact": "Contact",
+    "email": "E-mail",
+    "countries": "Pajais",
+    "consent": "Reglas da consentiment",
+    "consentValue": "{countries}: il consentiment avant vala era per adressas commerzialas",
+    "volume": "Trametteras per di",
+    "listSource": "Funtauna da la glista",
+    "listSourceDetails": "Detagls da la glista",
+    "terms": "Versiun da las cundiziuns",
+    "useCase": "Cas d'utilisaziun",
+    "review": "Controllar la dumonda",
+    "listSources": {
+      "own_customers": "Agens clients",
+      "own_research": "Agena retschertga",
+      "bought_list": "Glista cumprada",
+      "other": "Auter"
+    }
+  },
+  "outboundAlert": {
+    "subject": "[{severity}] E-mail sortint: {trigger} en {workspace}",
+    "preview": "{summary}",
+    "kicker": "Alarm per e-mail sortint",
+    "workspace": "Spazi da lavur",
+    "workspaceId": "ID dal spazi da lavur",
+    "trigger": "Chaschun",
+    "severity": "Gravitad",
+    "riskScore": "Score da risico",
+    "state": "Status da trametter",
+    "verdict": "Verdict da l'AI",
+    "templateSubject": "Object dal model",
+    "recipients": "Destinaturs dal emprim contact oz",
+    "sources": "Trametta tras",
+    "domains": "Domenas dals destinaturs",
+    "review": "Avrir en la consola d'administraziun",
+    "triggers": {
+      "cold_outreach_template": "Model da cold outreach",
+      "phishing": "Phishing u fraud",
+      "bounce_rate": "Quota da bounces auta",
+      "complaints": "Plant da spam",
+      "risk_score": "Score da risico aut",
+      "platform_budget": "Budget da trametter da la platta",
+      "staff_review": "Controlla dal persunal"
+    },
+    "severities": {
+      "info": "Info",
+      "warning": "Avertiment",
+      "urgent": "Urgent"
+    }
+  },
+  "reachApproved": {
+    "subject": "WeldReach è pront per {workspace}",
+    "preview": "Voss access a WeldReach è vegnì approvà.",
+    "kicker": "Access approvà",
+    "heading": "WeldReach è pront",
+    "greeting": "Allegra {name},",
+    "greetingNoName": "Allegra,",
+    "body": "Nus avain approvà {workspace} per WeldReach. Avri el per agiuntar Voss detagls da trametter, ina metoda da pajament per las chaschettas e Vossa emprima domena.",
+    "limits": "Per cumenzar pudais Vus colliar fin a {domains} domenas e {mailboxes} chaschettas e trametter fin a {sends} e-mails per di. Dumandai, sche Vus avais basegn da dapli.",
+    "open": "Avrir WeldReach",
+    "terms": "Trametter resta suttamess a las cundiziuns che Vus avais acceptà: be adressas commerzialas, Voss identitad ed ina pussaivladad da s'allontanar en mintga e-mail, ed allontanaziuns respectadas definitivamain. WeldSuite po metter en pausa il trametter, sche plants u bounces daventan memia auts."
+  },
+  "reachRejected": {
+    "subject": "Vossa dumonda d'access a WeldReach per {workspace}",
+    "preview": "Nus n'avain betg pudì approvar Vossa dumonda d'access a WeldReach.",
+    "kicker": "Dumonda d'access",
+    "heading": "Nus n'avain betg pudì approvar Vossa dumonda",
+    "greeting": "Allegra {name},",
+    "greetingNoName": "Allegra,",
+    "body": "Nus avain controllà la dumonda d'access a WeldReach per {workspace} e n'avain betg pudì l'approvar per il mument.",
+    "reason": "Motiv",
+    "again": "Sche Vossa situaziun sa mida, pudais Vus dumandar danovamain access en l'app store. Per dumondas contactai il support WeldSuite.",
+    "open": "Avrir l'app store"
+  },
+  "sign": {
+    "request": {
+      "subject": "{sender} Vus ha trames «{title}» per suttascriver",
+      "preview": "Controllai e suttascrivai «{title}».",
+      "kicker": "{sender} Vus ha trames in document per suttascriver",
+      "messageFrom": "Missiva da {sender}",
+      "button": "Controllar e suttascriver",
+      "expires": "Suttascrivai avant ils {date}. Suenter na funcziunescha il link pli.",
+      "footer": "Il link en quest e-mail è persunal. Na al trametti betg vinavant: mintgin che al ha po avrir e suttascriver il document en Voss num.",
+      "reminderSubject": "Regordanza: {sender} spetga che Vus suttascrivais «{title}»",
+      "reminderPreview": "Ina regordanza da controllar e suttascriver «{title}».",
+      "reminderKicker": "Regordanza: {sender} spetga Vossa suttascripziun"
+    },
+    "code": {
+      "subject": "Voss code per avrir «{title}»: {code}",
+      "preview": "Voss code è {code}.",
+      "kicker": "Voss code per avrir il document",
+      "body": "Endatai quest code sin la pagina da suttascripziun:",
+      "expires": "Il code scada en {minutes} minutas.",
+      "footer": "Sche Vus n'avais betg avert in link da suttascripziun gist ussa, pudais Vus ignorar quest e-mail."
+    },
+    "completed": {
+      "subject": "«{title}» è suttascrit",
+      "preview": "Tuts han suttascrit «{title}».",
+      "kicker": "Tuts han suttascrit",
+      "attached": "Il document suttascrit è agiuntà, cun in certificat da conclusiun che protocollescha tgi che ha suttascrit e cura.",
+      "download": "Telechargiai il document suttascrit cun siu certificat da conclusiun:",
+      "button": "Telechargiar il PDF suttascrit",
+      "open": "Avrir la dumonda",
+      "signers": "Suttascrit da",
+      "footer": "Tegnai quest e-mail u il PDF sco copia dal document suttascrit."
+    },
+    "declined": {
+      "subject": "{name} ha refusà da suttascriver «{title}»",
+      "preview": "{name} ha refusà da suttascriver.",
+      "kicker": "{name} ha refusà da suttascriver",
+      "reason": "Ses motiv",
+      "body": "La dumonda è serrada; nagin auter na po suttascriver. Vus pudais trametter ina nova dumonda, cur che Vus avais schlià la chaussa.",
+      "open": "Avrir la dumonda"
+    },
+    "voided": {
+      "subject": "«{title}» è vegnì annullà",
+      "preview": "{sender} ha annullà questa dumonda da suttascripziun.",
+      "kicker": "{sender} ha annullà questa dumonda da suttascripziun",
+      "reason": "Ses motiv",
+      "body": "Vus na stuais pli suttascriver, e il link da suttascripziun na funcziunescha pli."
+    },
+    "expired": {
+      "subject": "«{title}» è scadì avant che tuts han suttascrit",
+      "preview": "Betg tuts han suttascrit «{title}» a temp.",
+      "kicker": "Vossa dumonda da suttascripziun è scadida",
+      "body": "Betg tuts han suttascrit avant la data da scadenza, perquai è la dumonda serrada e ses links na funcziunan pli. Trametti ina nova dumonda, sche Vus avais anc basegn da las suttascripziuns.",
+      "unsigned": "Betg suttascrit da",
+      "open": "Avrir la dumonda"
+    }
+  },
+  "forms": {
+    "code": {
+      "subject": "Voss code per avrir «{title}»: {code}",
+      "preview": "Voss code è {code}.",
+      "kicker": "Voss code per avrir il formular",
+      "body": "Endatai quest code sin il formular:",
+      "expires": "Il code scada en {minutes} minutas.",
+      "footer": "Sche Vus n'avais betg dumandà quest code, pudais Vus ignorar quest e-mail."
+    },
+    "invite": {
+      "subject": "{sender} Vus ha envidà da cumplettar «{title}»",
+      "preview": "{title}: Voss link persunal è endasi.",
+      "kicker": "{sender} Vus ha envidà da cumplettar in formular",
+      "reminderSubject": "Regordanza: «{title}»",
+      "reminderPreview": "Vus n'avais anc betg cumplettà «{title}».",
+      "reminderKicker": "Ina regordanza da {sender}: Vus n'avais anc betg respundì",
+      "messageFrom": "Ina missiva da {sender}",
+      "button": "Avrir il formular",
+      "closes": "Il formular vegn serrà ils {date}.",
+      "footer": "Quest link è persunal. Na al trametti betg vinavant."
+    },
+    "receipt": {
+      "subject": "Vossas respostas a «{title}»",
+      "preview": "Ina copia da tge che Vus avais trames en «{title}».",
+      "kicker": "Engraziel per Vossa resposta",
+      "body": "Qua è ina copia da Vossas respostas.",
+      "reference": "Resposta #{number}",
+      "footer": "Vus retschavais questa copia, perquai che Vus avais verifitgà questa adressa sin il formular."
+    },
+    "response": {
+      "subject": "Nova resposta a «{title}»",
+      "preview": "Insatgi ha respundì a «{title}».",
+      "kicker": "Nova resposta",
+      "kickerFrom": "Nova resposta da {respondent}",
+      "linkOnly": "Quest formular ha champs privats, perquai n'èn las respostas betg en quest e-mail. Avri la resposta per las leger.",
+      "button": "Avrir la resposta",
+      "footer": "Vus retschavais quai, perquai che Vus suandais quest formular. Midai quai en ils parameters da notificaziun dal formular."
+    },
+    "digest": {
+      "subject": "{count} novas respostas a «{title}»",
+      "preview": "{count} novas respostas a «{title}» dapi l'ultima resumaziun.",
+      "kicker": "Resumaziun quotidiana",
+      "intro": "{count} novas respostas èn vegnidas dapi l'ultima resumaziun.",
+      "latest": "Ultimas respostas",
+      "anonymous": "Anonim",
+      "more": "Ed anc {count}.",
+      "button": "Vesair tut las respostas",
+      "footer": "Vus retschavais questa resumaziun quotidiana da {workspace}, perquai che Vus suandais quest formular."
+    },
+    "quota": {
+      "subjectNear": "{workspace} ha duvrà 80% da las respostas mensilas dals formulars",
+      "subjectFull": "{workspace} ha cuntanschì la limita mensila da respostas dals formulars",
+      "previewNear": "{used} da {limit} respostas duvradas questa mais.",
+      "previewFull": "Tut las {limit} respostas da questa mais èn duvradas ({used}).",
+      "kicker": "Utilisaziun WeldForms",
+      "headingNear": "Vus avais duvrà {percent}% da Vossas respostas mensilas",
+      "headingFull": "Vus avais duvrà tut Vossas respostas mensilas",
+      "usage": "{used} da {limit} respostas cumplettadas questa mais.",
+      "bodyNear": "Ils formulars acceptan respostas fin che la limita è cuntanschida.",
+      "bodyFull": "Voss formulars mussan «actualmain naginas respostas acceptadas» a novs visitaders. Persunas che cumplettan gia in formular pon anc al trametter.",
+      "resets": "Il dumber cumenza danovamain ils {date}.",
+      "button": "Mussar ils plans",
+      "footer": "Vus retschavais quai, perquai che Vus essas administratur dal spazi da lavur."
+    }
+  },
+  "panel": {
+    "usage": {
+      "subjectNear": "{workspace} ha duvrà 80% dal contingent WeldPanel",
+      "subjectFull": "{workspace} ha duvrà il contingent WeldPanel per questa mais",
+      "subjectReplayBlocked": "WeldPanel ha fermà las registraziuns da sessiuns per {workspace}",
+      "subjectEventsBlocked": "WeldPanel perda eveniments per {workspace}",
+      "previewNear": "{events} eveniments e {recordings} registraziuns duvrads questa mais.",
+      "previewFull": "Il contingent per questa mais è duvrà: {events} eveniments e {recordings} registraziuns.",
+      "previewBlocked": "Voss portamonea da credits na po betg cuvrir dapli utilisaziun da WeldPanel.",
+      "kicker": "Utilisaziun WeldPanel",
+      "headingNear": "Vus avais duvrà 80% da Voss contingent mensil",
+      "headingFull": "Vus avais duvrà Voss contingent mensil",
+      "headingReplayBlocked": "Novas registraziuns èn fermadas",
+      "headingEventsBlocked": "Novs eveniments vegnan pers",
+      "bodyNear": "Utilisaziun sur il contingent vegn quitada dal portamonea da credits en blocs, uschia che il tracking cuntinuescha.",
+      "bodyFull": "Utilisaziun sur il contingent vegn ussa quitada dal portamonea da credits en blocs, uschia che il tracking cuntinuescha.",
+      "bodyReplayBlocked": "Voss portamonea da credits na po betg cuvrir il proxim bloc d'utilisaziun, perquai na vegnan fatgas naginas novas registraziuns. Eveniments vegnan anc cuntads. Chargiai credits u meglierai Voss plan per cuntinuar.",
+      "bodyEventsBlocked": "Voss portamonea da credits na po betg cuvrir il proxim bloc d'utilisaziun ed ils eveniments surpassan il contingent per dapli che 10%, perquai vegnan novs eveniments e novas registraziuns pers fin il proxim mais, in re-chargiar u ina meglieraziun dal plan. Eveniments pers na pon betg vegnir recuperads.",
+      "events": "Eveniments",
+      "recordings": "Registraziuns",
+      "amount": "{used} da {allowance}",
+      "resets": "Il dumber cumenza danovamain ils {date}.",
+      "button": "Mussar l'utilisaziun",
+      "footer": "Vus retschavais quai, perquai che Vus essas proprietari dal spazi da lavur."
+    },
+    "alert": {
+      "subjectFired": "Alarm: {alert}",
+      "subjectResolved": "Schlià: {alert}",
+      "subjectTest": "Test: {alert}",
+      "kicker": "Alarm WeldPanel · {project}",
+      "headingFired": "{alert} sa mussa",
+      "headingResolved": "{alert} è puspè normal",
+      "headingTest": "Missiva da test per {alert}",
+      "bodyFired": "{metric} era {value} per {period}: {condition}.",
+      "bodyResolved": "{metric} era {value} per {period}, betg pli {condition}.",
+      "bodyTest": "Quai è in test. Cura che l'alarm sa mussa, arriva sia missiva qua sco questa.",
+      "conditionAbove": "sur {value}",
+      "conditionBelow": "sut {value}",
+      "conditionIncrease": "{percent}% u dapli sur il temp avant",
+      "conditionDecrease": "{percent}% u dapli sut il temp avant",
+      "conditionAny": "midà per {percent}% u dapli cumpareglià cun il temp avant",
+      "conditionAnomaly": "ordaifer l'intervall spetgà",
+      "sensitivity": {
+        "low": "sensibilitad bassa",
+        "medium": "sensibilitad media",
+        "high": "sensibilitad auta"
+      },
+      "intervals": {
+        "hourly": "Mintga ura",
+        "daily": "Mintga di",
+        "weekly": "Mintga emna"
+      },
+      "metric": "Metrica",
+      "value": "Valur",
+      "limit": "Limita",
+      "period": "Perioda",
+      "condition": "Cundiziun",
+      "checked": "Controllà",
+      "noData": "naginas datas",
+      "weekOf": "emna dals {date}",
+      "preview": "{metric}: {value}",
+      "button": "Avrir l'alarm",
+      "footer": "Vus retschavais quai, perquai che Vus essas destinatur da quest alarm WeldPanel."
+    },
+    "reportDigest": {
+      "subject": "{name}: {target}",
+      "kicker": "Rapport planisà WeldPanel · {project}",
+      "introReport": "Las ultimas cifras da quest rapport.",
+      "introDashboard": "Las ultimas cifras da quest dashboard.",
+      "preview": "Las ultimas cifras da {target}.",
+      "previous": "perioda precedenta {value}",
+      "noChange": "nagina midada",
+      "newValue": "nov",
+      "noData": "Naginas datas en questa perioda.",
+      "more": "{count} ulteriurs rapports sin il dashboard.",
+      "failed": "Quest rapport n'ha betg pudì vegnir exequì.",
+      "openToSee": "Avri il rapport en WeldPanel per al vesair.",
+      "labels": {
+        "visitors": "Visitaders",
+        "visits": "Visitas",
+        "pageviews": "Visualisaziuns da paginas",
+        "bounceRate": "Quota da bounce",
+        "conversion": "Conversiun",
+        "retained": "Mantegnì suenter ina perioda",
+        "cohortSize": "Persunas en l'emprima perioda",
+        "topPages": "Paginas las pli visitadas",
+        "steps": "Pass",
+        "breakdown": "Valurs las pli frequentas",
+        "periods": "Retenziun per perioda",
+        "period": "Perioda {n}"
+      },
+      "button": "Avrir en WeldPanel",
+      "footer": "Vus retschavais quai, perquai che Vus essas destinatur dal rapport planisà {name}."
+    },
+    "exportFailing": {
+      "subject": "L'export WeldPanel {name} n'è betg reussì",
+      "kicker": "Export WeldPanel · {project}",
+      "heading": "L'export {name} n'è betg reussì",
+      "body": "Ils ultims {count} empruvs d'scriver en {bucket} n'èn betg reussids. WeldPanel emprova vinavant; nagut na vegn sajà, uschia che l'export recuperescha, cur che la destinaziun accepta puspè datotecas.",
+      "error": "Ultima errur",
+      "button": "Avrir ils exports",
+      "footer": "Vus retschavais quai, perquai che Vus avais configurà quest export."
+    }
+  },
+  "commerce": {
+    "buyerInvitation": {
+      "subject": "{company} Vus ha dà access per ordinar tar {shop}",
+      "preview": "{company} Vus ha dà access per ordinar tar {shop}.",
+      "kicker": "{inviter} Vus ha dà access",
+      "kickerNoInviter": "Vus avais retschavì access",
+      "body": "{company} Vus ha dà access per ordinar per ella tar {shop} sco {role}.",
+      "roles": {
+        "buyer": "cumprader",
+        "approver": "approvader",
+        "admin": "administratur"
+      },
+      "signIn": "Vus s'annunziais cun Vossa adressa d'e-mail. Nus Vus trametain mintga giada in code, uschia che Vus na duvrais nagin pled-clav.",
+      "open": "Avrir la buttega",
+      "footer": "Questa missiva è vegnida trametta per incumbensa da {shop}. Sche Vus n'al avais betg spetgà, pudais Vus ignorar quest e-mail."
+    },
+    "orderConfirmation": {
+      "subject": "Vossa ordinaziun {order} tar {shop}",
+      "preview": "Nus avain retschavì Vossa ordinaziun {order}.",
+      "kicker": "Confermaziun da l'ordinaziun",
+      "heading": "Ordinaziun {order}",
+      "body": "Nus avain retschavì Vossa ordinaziun tar {shop}. Qua è tge che Vus avais ordinà.",
+      "awaitingApproval": "Questa ordinaziun spetga sin l'approvaziun d'ina collega da Vossa interpresa. Nus l'elavurain, cur ch'ella è approvada.",
+      "onInvoice": "Vus retschavais ina fatura per questa ordinaziun.",
+      "line": "{quantity} × {name}",
+      "amount": "{currency} {amount}",
+      "subtotal": "Subtotal",
+      "shipping": "Spediziun",
+      "tax": "Taxa",
+      "total": "Total",
+      "view": "Mussar Vossa ordinaziun",
+      "footer": "Questa missiva è vegnida trametta per incumbensa da {shop}."
+    },
+    "approvalRequested": {
+      "subject": "L'ordinaziun {order} dovra Vossa approvaziun",
+      "preview": "{requester} ha fatg l'ordinaziun {order} per {currency} {total}.",
+      "kicker": "Approvaziun necessaria",
+      "heading": "Ordinaziun {order}",
+      "body": "{requester} ha fatg l'ordinaziun {order} tar {shop} per {currency} {total}. Ella dovra Vossa approvaziun.",
+      "bodyCompany": "{requester} da {company} ha fatg l'ordinaziun {order} tar {shop} per {currency} {total}. Ella dovra Vossa approvaziun.",
+      "reasons": {
+        "buyer_limit": "Il total surpassa la limita d'ordinaziun da quest cumprader.",
+        "company_threshold": "Il total surpassa la limita d'approvaziun da Vossa interpresa."
+      },
+      "open": "Controllar l'ordinaziun",
+      "footer": "Vus retschavais quai, perquai che Vus pudais approvar ordinaziuns tar {shop}."
+    },
+    "approvalDecided": {
+      "subjectApproved": "L'ordinaziun {order} è vegnida approvada",
+      "subjectRejected": "L'ordinaziun {order} è vegnida refusada",
+      "previewApproved": "Vossa ordinaziun {order} per {currency} {total} è vegnida approvada.",
+      "previewRejected": "Vossa ordinaziun {order} per {currency} {total} è vegnida refusada.",
+      "kickerApproved": "Ordinaziun approvada",
+      "kickerRejected": "Ordinaziun refusada",
+      "heading": "Ordinaziun {order}",
+      "bodyApproved": "Vossa ordinaziun {order} tar {shop} per {currency} {total} è vegnida approvada.",
+      "bodyRejected": "Vossa ordinaziun {order} tar {shop} per {currency} {total} è vegnida refusada. Ella na vegn betg elavurada.",
+      "decidedBy": "Decidì da {name}.",
+      "comment": "Commentar",
+      "pay": "Pajar ussa",
+      "footer": "Questa missiva è vegnida trametta per incumbensa da {shop}."
+    }
+  },
+  "partner": {
+    "dunning": {
+      "pastDue": {
+        "subject": "Pajament scadì: rendaquint da WeldSuite per {period}",
+        "preview": "Voss rendaquint da WeldSuite per {period} è scadì.",
+        "kicker": "Pajament scadì",
+        "body": "Voss rendaquint da WeldSuite per {period} ({amount}) era da pajar ils {dueDate}. Sch'el resta nunpajà, daventan ils spazis da lavur che Vus administrais ils {readOnlyDate} mo legibels."
+      },
+      "finalWarning": {
+        "subject": "Ultim avertiment: Voss spazis da lavur daventan ils {readOnlyDate} mo legibels",
+        "preview": "Pajai il rendaquint per {period} avant ils {readOnlyDate}.",
+        "kicker": "Ultim avertiment",
+        "body": "Voss rendaquint da WeldSuite per {period} ({amount}) è anc adina nunpajà. Ils {readOnlyDate} daventa mintga spazi da lavur che Vus administrais mo legibel: ils commembers pon anc s'annunziar, guardar ed exportar lur datas, ma na pon modifitgar nagut."
+      },
+      "suspended": {
+        "subject": "Voss spazis da lavur èn mo legibels: rendaquint da WeldSuite per {period} nunpajà",
+        "preview": "Ils spazis da lavur che Vus administrais restan mo legibels, fin ch'il rendaquint è pajà.",
+        "kicker": "Spazis da lavur mo legibels",
+        "body": "Voss rendaquint da WeldSuite per {period} ({amount}) è scadì dapi {days} dis, perquai è mintga spazi da lavur che Vus administrais ussa mo legibel. Ils commembers pon anc s'annunziar, guardar ed exportar lur datas. Nagut na vegn stizzà, e cun pajar il rendaquint vegn la restricziun levada automaticamain."
+      },
+      "statement": "Extract",
+      "amount": "Import",
+      "dueDate": "Termin da pajament",
+      "overdue": "Scadì",
+      "overdueDays": "{days} dis",
+      "readOnlyDate": "Mo legibel a partir da",
+      "payInvoice": "Pajar la fatura",
+      "openPortal": "Avrir il portal da partenaris",
+      "alreadyPaid": "Sche Vus avais gia pajà, n'avais Vus da far nagut: il status vegn actualisà, uschespert ch'il pajament arriva."
+    },
+    "invitation": {
+      "subject": "Vus avais retschavì ina invitaziun al portal da partenaris da {partner}",
+      "preview": "Administrai spazis da lavur e licenzas da {partner} en WeldSuite.",
+      "kicker": "Invitaziun al portal da partenaris",
+      "body": "Ins As ha agiuntà a {partner} en il portal da partenaris da WeldSuite sco {role}. Duvrai questa adressa d'e-mail per s'annunziar ed administrar spazis da lavur, licenzas e rendaquints.",
+      "open": "Avrir il portal da partenaris",
+      "footer": "Questa invitaziun è vegnida tramessa a {email}.",
+      "roles": {
+        "owner": "Proprietari",
+        "admin": "Administratur",
+        "billing": "Facturaziun",
+        "viewer": "Lectur"
+      }
+    }
+  }
+}

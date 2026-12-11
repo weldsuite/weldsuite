@@ -1,9 +1,12 @@
 import { createContext, useContext } from 'react';
-import { dictionaries, type Dictionary, type Locale } from '@/lib/i18n';
+import { english, type Dictionary, type Locale } from '@/lib/i18n';
 
 interface PortalContextValue {
+  /** The language of `t`: what the page reads in, and formats dates, numbers and plurals for. */
   locale: Locale;
   t: Dictionary;
+  /** A language the signer chose whose text is still loading; the language switch shows it already. */
+  pendingLocale: Locale | null;
   /** Validated hex brand colour, or null for the default theme. */
   brandColor: string | null;
   /** Text colour that is readable on `brandColor`. */
@@ -12,7 +15,8 @@ interface PortalContextValue {
 
 const PortalContext = createContext<PortalContextValue>({
   locale: 'en',
-  t: dictionaries.en,
+  t: english,
+  pendingLocale: null,
   brandColor: null,
   brandForeground: null,
 });

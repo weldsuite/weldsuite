@@ -2,7 +2,7 @@ import { cn } from '@weldsuite/ui/lib/utils'
 import type { PublicDocument } from '@/lib/contract'
 import type { BannerKind } from '@/lib/document-state'
 import { formatDate, formatMoney } from '@/lib/format'
-import type { Dictionary, Locale } from '@/lib/i18n'
+import { fill, type Dictionary, type Locale } from '@/lib/i18n'
 
 const TONE: Record<BannerKind, string> = {
   paid: 'border-emerald-600/40 bg-emerald-50 text-emerald-950 dark:bg-emerald-950/30 dark:text-emerald-100',
@@ -21,9 +21,12 @@ export function bannerText(t: Dictionary, kind: BannerKind, document: PublicDocu
     case 'paid':
       return t.status.paid
     case 'partially_paid':
-      return t.status.partiallyPaid(formatMoney(document.totals.balanceDue, document.currency, locale))
+      return {
+        title: t.status.partiallyPaid.title,
+        body: fill(t.status.partiallyPaid.body, { balance: formatMoney(document.totals.balanceDue, document.currency, locale) }),
+      }
     case 'overdue':
-      return t.status.overdue(document.dueDate ? formatDate(document.dueDate, locale) : '')
+      return { title: t.status.overdue.title, body: fill(t.status.overdue.body, { date: document.dueDate ? formatDate(document.dueDate, locale) : '' }) }
     case 'cancelled':
       return t.status.cancelled
     case 'pending':
@@ -33,7 +36,10 @@ export function bannerText(t: Dictionary, kind: BannerKind, document: PublicDocu
     case 'declined':
       return t.status.declined
     case 'expired':
-      return t.status.expired(document.validUntil ? formatDate(document.validUntil, locale) : null)
+      return {
+        title: t.status.expired.title,
+        body: document.validUntil ? fill(t.status.expired.body, { date: formatDate(document.validUntil, locale) }) : t.status.expired.bodyWithoutDate,
+      }
   }
 }
 

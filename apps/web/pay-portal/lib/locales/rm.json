@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Guardar, telechargiar e pajar Vossa fatura u acceptar Vossa offerta.",
+  "home": {
+    "title": "Faturas ed offertas",
+    "body": "Avri il link en l'e-mail che Vus avais retschavì per guardar Vossa fatura u offerta, la telechargiar e la pajar u acceptar online."
+  },
+  "invalid": {
+    "title": "Quest link n'è betg pli valid",
+    "body": "Quest link n'è betg pli valid. Dumandai il speditur per in nov."
+  },
+  "error": {
+    "title": "Insatge n'ha betg funcziunà",
+    "body": "Questa pagina n'ha betg pudì vegnir chargiada. Controllai Vossa colliaziun e empruvai danovamain.",
+    "retry": "Empruvar danovamain"
+  },
+  "kind": {
+    "invoice": "Fatura",
+    "quote": "Citat"
+  },
+  "from": "Da",
+  "billTo": "Facturar a",
+  "quoteFor": "Preparà per",
+  "issueDate": "Data d'emissiun",
+  "dueDate": "Termin da pajament",
+  "validUntil": "Valaivel fin",
+  "lines": {
+    "caption": "Lingias",
+    "description": "Descripziun",
+    "quantity": "Quant.",
+    "unitPrice": "Predsch unitar",
+    "vat": "TVA",
+    "total": "Total"
+  },
+  "totals": {
+    "subtotal": "Subtotal",
+    "vatAt": "TVA {rate}%",
+    "total": "Total",
+    "paid": "Pajà",
+    "balanceDue": "Saldo da pajar"
+  },
+  "notes": "Notizias",
+  "paymentTerms": "Cundiziuns da pajament",
+  "details": {
+    "title": "Pajar cun transfer bancar",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Referenza",
+    "vatNumber": "Numer TVA",
+    "registrationNumber": "Camera da commerzi",
+    "email": "E-mail",
+    "phone": "Telefon"
+  },
+  "status": {
+    "paid": {
+      "title": "Pajà",
+      "body": "Questa fatura è vegnida pajada. Grazia fitg."
+    },
+    "partiallyPaid": {
+      "title": "Pajà parzialmain",
+      "body": "In saldo da {balance} è anc avert."
+    },
+    "overdue": {
+      "title": "Scadì",
+      "body": "Questa fatura era da pajar ils {date}. Pajai per plaschair uschè spert sco pussaivel."
+    },
+    "cancelled": {
+      "title": "Interrut",
+      "body": "Quest document è vegnì annullà. I n'è nagut da pajar."
+    },
+    "pending": {
+      "title": "Pajament pendent",
+      "body": "Voss pajament vegn elavurà. Quai po durar in mument."
+    },
+    "accepted": {
+      "title": "Acceptà",
+      "body": "Questa offerta è vegnida acceptada."
+    },
+    "declined": {
+      "title": "Refusà",
+      "body": "Questa offerta è vegnida refusada."
+    },
+    "expired": {
+      "title": "Scadì",
+      "body": "Questa offerta era valida fin ils {date} e na po betg pli vegnir acceptada.",
+      "bodyWithoutDate": "Questa offerta è scadida e na po betg pli vegnir acceptada."
+    }
+  },
+  "actions": {
+    "downloadPdf": "Telechargiar il PDF",
+    "payNow": "Pajar ussa {amount}",
+    "paying": "La pagina da pajament vegn averta",
+    "printPage": "Stampar"
+  },
+  "pay": {
+    "methods": "Pajar online cun iDEAL, Bancontact, carta u in'autra metoda.",
+    "conflict": "Per quest document n'èsi nagut pli da pajar. Chargiai da nov la pagina per vesair ses stadi actual.",
+    "unavailable": "Il pajament online n'è betg disponibel per il mument. Vus pudais pajar cun transfer bancar cun ils detagls sutvart.",
+    "rateLimited": "Memia blers empruvs. Spetgai ina minuta ed empruvai danovamain.",
+    "notFound": "Quest link n'è betg pli valid. Dumandai il speditur per in nov.",
+    "generic": "Nus n'avain betg pudì cumenzar il pajament. Empruvai per plaschair anc ina giada."
+  },
+  "accept": {
+    "title": "Acceptar questa offerta",
+    "intro": "Endatai Voss num e Vossa adressa d'e-mail per acceptar questa offerta.",
+    "name": "Num cumplet",
+    "email": "Adressa e-mail",
+    "emailHint": "Format: you@example.com",
+    "agree": "Jau accept questa offerta e sias cundiziuns",
+    "submit": "Acceptar l'offerta",
+    "submitting": "Acceptaziun en curs",
+    "nameRequired": "Endatai Voss num cumplet.",
+    "emailInvalid": "Endatai ina adressa d'e-mail en il format you@example.com.",
+    "agreeRequired": "Marcai la chaschetta per acceptar l'offerta.",
+    "errorPrefix": "Errur",
+    "conflict": "Questa offerta na po betg pli vegnir acceptada. Chargiai da nov la pagina per vesair ses stadi actual.",
+    "rateLimited": "Memia blers empruvs. Spetgai ina minuta ed empruvai danovamain.",
+    "notFound": "Quest link n'è betg pli valid. Dumandai il speditur per in nov.",
+    "generic": "Nus n'avain betg pudì memorisar Vossa resposta. Empruvai per plaschair anc ina giada.",
+    "doneTitle": "Offerta acceptada",
+    "doneBody": "Acceptà da {name} ils {when}.",
+    "thanks": "Grazia fitg. Il speditur è vegnì infurmà."
+  },
+  "return": {
+    "title": "Pajament",
+    "received": {
+      "title": "Pajament retschavì",
+      "body": "Grazia fitg. Voss pajament è arrivà."
+    },
+    "pending": {
+      "title": "Pajament pendent",
+      "body": "Voss pajament n'è anc betg confermà. Quai po durar in mument: controllai puspè en ina minuta."
+    },
+    "notCompleted": {
+      "title": "Pajament betg terminà",
+      "body": "Il pajament n'è betg vegnì terminà e nagut n'è vegnì debità. Vus pudais empruvar anc ina giada."
+    },
+    "tryAgain": "Empruvar danovamain",
+    "refresh": "Controllar danovamain",
+    "back": "Enavos al document"
+  }
+}

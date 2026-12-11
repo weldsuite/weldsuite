@@ -1,0 +1,184 @@
+{
+  "metaTitle": "Podpišite dokument",
+  "metaDescription": "Preglejte in podpišite dokument, ki vam je bil poslan.",
+  "home": {
+    "title": "Podpišite dokument",
+    "body": "Odprite povezavo v prejetem e-poštnem sporočilu, da pregledate in podpišete dokument."
+  },
+  "poweredBy": "Elektronske podpise omogoča WeldSign",
+  "language": "Jezik",
+  "loading": "Nalaganje",
+  "opening": {
+    "title": "Odpiranje dokumenta"
+  },
+  "notFound": {
+    "title": "Ta povezava ne deluje",
+    "body": "Povezava ni veljavna ali ni več aktivna. Osebo, ki vam jo je poslala, prosite za novo."
+  },
+  "error": {
+    "title": "Nekaj je šlo narobe",
+    "body": "Dokumenta ni bilo mogoče naložiti. Preverite povezavo in poskusite znova.",
+    "retry": "Poskusi znova",
+    "generic": "Nekaj je šlo narobe. Poskusite znova.",
+    "network": "Strežnika ni bilo mogoče doseči. Preverite povezavo in poskusite znova."
+  },
+  "code": {
+    "emailTitle": "Vnesite kodo",
+    "emailBody": "Kodo smo poslali na {hint}. Vnesite jo, da odprete dokument.",
+    "emailBodyNoHint": "Kodo smo poslali na vaš e-poštni naslov. Vnesite jo, da odprete dokument.",
+    "accessTitle": "Vnesite kodo za dostop",
+    "accessBody": "Pošiljatelj vam je posredoval kodo za dostop. Vnesite jo, da odprete dokument.",
+    "label": "Koda",
+    "submit": "Nadaljuj",
+    "verifying": "Tekoči račun",
+    "resend": "Pošlji novo kodo",
+    "resent": "Poslali smo vam novo kodo.",
+    "wrongCode": "Ta koda ni pravilna.",
+    "wrongCodeAttemptsLeft": {
+      "one": "Ta koda ni pravilna. Na voljo imate še {count} poskus.",
+      "two": "Ta koda ni pravilna. Na voljo imate še {count} poskusa.",
+      "few": "Ta koda ni pravilna. Na voljo imate še {count} poskuse.",
+      "other": "Ta koda ni pravilna. Na voljo imate še {count} poskusov."
+    },
+    "locked": "Preveč napačnih poskusov. Pošiljatelja prosite, naj vam pošlje novo povezavo.",
+    "tooManyResends": "Kodo ste zahtevali pred kratkim. Počakajte minuto in poskusite znova."
+  },
+  "closed": {
+    "expired": {
+      "title": "Ta zahteva je potekla",
+      "body": "Rok za podpis tega dokumenta je potekel. Pošiljatelja prosite, naj ga pošlje znova."
+    },
+    "voided": {
+      "title": "Ta zahteva je bila preklicana",
+      "body": "Pošiljatelj je preklical to zahtevo, zato dokumenta ni več mogoče podpisati."
+    },
+    "declined": {
+      "title": "Ta zahteva je bila zavrnjena",
+      "body": "Eden od podpisnikov je zavrnil podpis, zato dokumenta ni več mogoče podpisati."
+    },
+    "youDeclined": {
+      "title": "Zavrnili ste podpis",
+      "body": "Pošiljatelja smo obvestili. To stran lahko zaprete."
+    }
+  },
+  "consent": {
+    "title": "Preden podpišete",
+    "intro": "{sender} vas prosi, da pregledate in podpišete »{title}«.",
+    "introNoSender": "Prošeni ste bili, da pregledate in podpišete »{title}«.",
+    "disclosureTitle": "Elektronski zapisi in podpisi",
+    "disclosure": [
+      "Z izbiro »Strinjam se« se strinjate, da boste ta dokument pregledali in podpisali elektronsko.",
+      "Vaš elektronski podpis je enako zavezujoč kot lastnoročni podpis.",
+      "Kopijo podpisanega dokumenta lahko prenesete, ko ga podpišejo vsi.",
+      "Pošiljatelja lahko kadar koli prosite za papirno kopijo.",
+      "Ni se vam treba strinjati. Namesto tega lahko podpis zavrnete."
+    ],
+    "agree": "Strinjam se",
+    "agreeing": "Shranjevanje",
+    "decline": "Zavrni podpis",
+    "review": "Preglej dokument"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Napredni elektronski podpis",
+      "qes": "Kvalificirani elektronski podpis"
+    },
+    "levelBody": {
+      "aes": "Ta dokument zahteva napredni elektronski podpis. Povezan je izključno z vami in pokaže, če se dokument pozneje spremeni.",
+      "qes": "Ta dokument zahteva kvalificirani elektronski podpis. V EU ima enak pravni učinek kot lastnoročni podpis."
+    },
+    "confirmWith": "Svojo identiteto boste potrdili pri ponudniku {provider}. Imejte pri roki potni list ali osebno izkaznico: morda boste morali dokument skenirati s telefonom.",
+    "confirmWithoutProvider": "Svojo identiteto boste potrdili pri ponudniku storitev zaupanja. Imejte pri roki potni list ali osebno izkaznico: morda boste morali dokument skenirati s telefonom.",
+    "finish": "Nadaljuj na {provider}",
+    "finishNoProvider": "Nadaljuj na preverjanje identitete",
+    "finishing": "Odpiranje",
+    "unavailable": "Podpisovanje z digitalnim potrdilom trenutno ni na voljo. Poskusite znova pozneje ali se obrnite na pošiljatelja.",
+    "returnedFailed": "Podpisovanje prek ponudnika {provider} ni uspelo. Lahko poskusite znova ali zavrnete podpis.",
+    "returnedFailedNoProvider": "Podpisovanje ni uspelo. Lahko poskusite znova ali zavrnete podpis.",
+    "returnedCancelled": "Postopek ste prekinili pred podpisom. Lahko poskusite znova ali zavrnete podpis.",
+    "signedWith": {
+      "aes": "Podpisano z naprednim elektronskim podpisom",
+      "qes": "Podpisano s kvalificiranim elektronskim podpisom"
+    },
+    "evidence": "Prenesi dokazno poročilo"
+  },
+  "sign": {
+    "from": "Od {sender}",
+    "page": "Stran {page} od {total}",
+    "pdfLoading": "Nalaganje dokumenta",
+    "pdfFailed": "Tega dokumenta ni bilo mogoče prikazati.",
+    "pdfRetry": "Poskusi znova",
+    "fieldsLeft": {
+      "one": "Še {count} obvezno polje",
+      "two": "Še {count} obvezni polji",
+      "few": "Še {count} obvezna polja",
+      "other": "Še {count} obveznih polj"
+    },
+    "allDone": "Vsa obvezna polja so izpolnjena",
+    "next": "Naslednje polje",
+    "start": "Začni",
+    "finish": "Dokončaj",
+    "finishing": "Dokončevanje",
+    "menu": "Več možnosti",
+    "decline": "Zavrni podpis",
+    "finishFailed": "Podpisovanja ni bilo mogoče dokončati. Preverite polja in poskusite znova.",
+    "finishPending": "Vaš podpis je shranjen, vendar zahteve še ni bilo mogoče dokončati. Čez trenutek znova izberite Dokončaj.",
+    "sessionExpired": "Vaša seja je potekla. Če se to ponavlja, znova odprite povezavo.",
+    "signHere": "Podpišite tukaj",
+    "initialHere": "Začetno",
+    "signatureField": "Polje za podpis",
+    "initialsField": "Polje za začetnice",
+    "changeSignature": "Spremeni podpis",
+    "changeInitials": "Spremeni začetnice",
+    "textField": "Besedilno polje",
+    "checkboxField": "Potrditveno polje",
+    "autoField": "Samodejno izpolnjeno",
+    "required": "obvezno"
+  },
+  "adopt": {
+    "signatureTitle": "Nastavite svoj podpis",
+    "initialsTitle": "Nastavite svoje začetnice",
+    "description": "To bo uporabljeno za vsa polja te vrste v dokumentu.",
+    "tabDraw": "Nariši",
+    "tabType": "Vrsta",
+    "tabUpload": "Naloži",
+    "drawLabel": "Tukaj rišite s prstom ali miško",
+    "drawArea": "Območje za risanje",
+    "clear": "Počisti",
+    "typeLabel": "Vaše ime",
+    "typeLabelInitials": "Vaše začetnice",
+    "typePreview": "Predogled",
+    "uploadChoose": "Izberite sliko",
+    "uploadReplace": "Izberi drugo sliko",
+    "uploadHint": "Uporabite fotografijo ali skeniran posnetek svojega podpisa na belem papirju. PNG ali JPG.",
+    "uploadInvalid": "Te datoteke ni mogoče prebrati kot sliko.",
+    "uploadTooBig": "Slika je prevelika. Izberite sliko, manjšo od 8 MB.",
+    "empty": "Najprej dodajte svoj podpis.",
+    "emptyInitials": "Najprej dodajte svoje začetnice.",
+    "tooLarge": "Podpis je preveč podroben. Počistite ga in poskusite s preprostejšim.",
+    "confirm": "Nastavi in uporabi",
+    "cancel": "Prekliči",
+    "close": "Zapri"
+  },
+  "decline": {
+    "title": "Zavrni podpis",
+    "body": "Pošiljatelj bo obveščen, da ste podpis zavrnili, in o razlogu za to. Tega ni mogoče razveljaviti.",
+    "reasonLabel": "Razlog",
+    "reasonPlaceholder": "Pošiljatelju sporočite, zakaj ne boste podpisali",
+    "reasonRequired": "Vnesite razlog.",
+    "submit": "Zavrni",
+    "submitting": "Zavračanje",
+    "cancel": "Nazaj",
+    "failed": "Vašega odgovora ni bilo mogoče poslati. Poskusite znova."
+  },
+  "result": {
+    "signedTitle": "Podpisali ste",
+    "signedBody": "Hvala. Ko bodo podpisali vsi, vam bomo podpisani dokument poslali po e-pošti.",
+    "notYetTitle": "Niste še na vrsti",
+    "notYetBody": "Najprej morajo podpisati drugi. Ko boste na vrsti, vas bomo obvestili po e-pošti.",
+    "completedTitle": "Vsi so podpisali",
+    "completedBody": "Dokument je dokončan. Spodaj prenesite svojo podpisano kopijo.",
+    "download": "Prenesi podpisani PDF",
+    "sentBy": "Pošiljatelj: {sender}"
+  }
+}

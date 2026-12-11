@@ -1,0 +1,716 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Füllen und speichern Sie die WeldPass-Logins Ihres Teams direkt in den Feldern, in denen Sie sie brauchen."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "de-DE"
+  },
+  "loading": {
+    "message": "Wird geladen…"
+  },
+  "retry": {
+    "message": "Erneut versuchen"
+  },
+  "cancel": {
+    "message": "Abbrechen"
+  },
+  "openWebApp": {
+    "message": "WeldSuite öffnen"
+  },
+  "signedOutTitle": {
+    "message": "Bei WeldPass anmelden"
+  },
+  "signedOutBody": {
+    "message": "Melden Sie sich mit Ihrem WeldSuite-Konto auf $1 an."
+  },
+  "noWorkspaceTitle": {
+    "message": "Noch kein Arbeitsbereich"
+  },
+  "noWorkspaceBody": {
+    "message": "Ihr Konto hat auf diesem Server noch keinen Arbeitsbereich. Erstellen Sie einen in WeldSuite oder treten Sie einem bei."
+  },
+  "authFailedTitle": {
+    "message": "Anmeldung kann nicht geprüft werden"
+  },
+  "tabLogins": {
+    "message": "Anmeldungen"
+  },
+  "searchLabel": {
+    "message": "Logins durchsuchen"
+  },
+  "forHost": {
+    "message": "Für $1"
+  },
+  "allLogins": {
+    "message": "Alle Logins"
+  },
+  "searchResults": {
+    "message": "Ergebnisse"
+  },
+  "noMatches": {
+    "message": "Keine gespeicherten Logins für diese Website."
+  },
+  "noResults": {
+    "message": "Keine Logins entsprechen Ihrer Suche."
+  },
+  "noItems": {
+    "message": "Noch keine Logins gespeichert."
+  },
+  "saveForSite": {
+    "message": "Login für diese Website speichern"
+  },
+  "fill": {
+    "message": "Füllung"
+  },
+  "fillItem": {
+    "message": "$1 ausfüllen"
+  },
+  "copyUsername": {
+    "message": "Benutzernamen kopieren"
+  },
+  "copyPassword": {
+    "message": "Passwort kopieren"
+  },
+  "copyTotp": {
+    "message": "2FA-Code kopieren"
+  },
+  "openSite": {
+    "message": "Website öffnen"
+  },
+  "usernameCopied": {
+    "message": "Benutzername kopiert."
+  },
+  "passwordCopied": {
+    "message": "Passwort kopiert."
+  },
+  "totpCopied_one": {
+    "message": "2FA-Code kopiert. Noch $1 Sekunde gültig."
+  },
+  "totpCopied_other": {
+    "message": "2FA-Code kopiert. Noch $1 Sekunden gültig."
+  },
+  "noPassword": {
+    "message": "Dieses Login hat kein Passwort."
+  },
+  "copyFailed": {
+    "message": "Kopieren in die Zwischenablage fehlgeschlagen."
+  },
+  "filledBoth": {
+    "message": "Benutzername und Passwort ausgefüllt."
+  },
+  "filledPassword": {
+    "message": "Passwort ausgefüllt."
+  },
+  "filledUsername": {
+    "message": "Benutzername ausgefüllt. Fahren Sie mit dem Passwortschritt fort und klicken Sie dann erneut auf „Ausfüllen“."
+  },
+  "fillNoFields": {
+    "message": "Auf dieser Seite wurde kein Anmeldeformular gefunden."
+  },
+  "fillInsecure": {
+    "message": "Zu Ihrer Sicherheit füllt WeldPass nur auf https-Seiten aus."
+  },
+  "fillUnsupported": {
+    "message": "WeldPass kann auf dieser Seite nicht ausfüllen."
+  },
+  "fillNoPage": {
+    "message": "Keine Seite zum Ausfüllen. Öffnen Sie die Website und versuchen Sie es erneut."
+  },
+  "fillHostMismatch": {
+    "message": "Dieses Login gehört zu einer anderen Website."
+  },
+  "fillPageChanged": {
+    "message": "Die Seite hat sich beim Ausfüllen geändert. Es wurde nichts ausgefüllt."
+  },
+  "fillFailed": {
+    "message": "Die Seite ist nicht erreichbar. Laden Sie sie neu und versuchen Sie es erneut."
+  },
+  "fieldTitle": {
+    "message": "Titel"
+  },
+  "fieldUrl": {
+    "message": "Website"
+  },
+  "fieldUsername": {
+    "message": "Benutzername"
+  },
+  "fieldPassword": {
+    "message": "Passwort"
+  },
+  "fieldVault": {
+    "message": "Tresor"
+  },
+  "personalVault": {
+    "message": "Persönlich"
+  },
+  "showPassword": {
+    "message": "Passwort anzeigen"
+  },
+  "hidePassword": {
+    "message": "Passwort ausblenden"
+  },
+  "save": {
+    "message": "Login speichern"
+  },
+  "saving": {
+    "message": "Wird gespeichert…"
+  },
+  "saved": {
+    "message": "Login gespeichert."
+  },
+  "noWritableVault": {
+    "message": "Sie haben keinen Tresor, dem Sie Logins hinzufügen können."
+  },
+  "validationFailed": {
+    "message": "Prüfen Sie die Felder und versuchen Sie es erneut."
+  },
+  "genPassword": {
+    "message": "Generiertes Passwort"
+  },
+  "genLength": {
+    "message": "Länge"
+  },
+  "genUppercase": {
+    "message": "Großbuchstaben"
+  },
+  "genDigits": {
+    "message": "Stellen"
+  },
+  "genSymbols": {
+    "message": "Symbole"
+  },
+  "genRegenerate": {
+    "message": "Neues Passwort"
+  },
+  "genCopy": {
+    "message": "Kopieren"
+  },
+  "genFill": {
+    "message": "Auf der Seite ausfüllen"
+  },
+  "genFilled_one": {
+    "message": "$1 Passwortfeld ausgefüllt."
+  },
+  "genFilled_other": {
+    "message": "$1 Passwortfelder ausgefüllt."
+  },
+  "genNoFields": {
+    "message": "Auf dieser Seite wurde kein Feld für ein neues Passwort gefunden."
+  },
+  "strengthLabel": {
+    "message": "Stärke"
+  },
+  "strengthWeak": {
+    "message": "Schwach"
+  },
+  "strengthFair": {
+    "message": "Mittel"
+  },
+  "strengthStrong": {
+    "message": "Stark"
+  },
+  "errorSession": {
+    "message": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an."
+  },
+  "errorForbidden": {
+    "message": "Sie haben in diesem Arbeitsbereich keinen Zugriff auf den Passwortmanager."
+  },
+  "errorNotFound": {
+    "message": "Dieses Login existiert nicht mehr."
+  },
+  "errorNetwork": {
+    "message": "WeldSuite ist nicht erreichbar. Prüfen Sie Ihre Verbindung."
+  },
+  "errorGeneric": {
+    "message": "Etwas ist schiefgegangen. Bitte versuchen Sie es erneut."
+  },
+  "close": {
+    "message": "Schließen"
+  },
+  "moreTabs": {
+    "message": "Weitere Tabs"
+  },
+  "moreTabsCount": {
+    "message": "+{count} weitere"
+  },
+  "errorServer": {
+    "message": "WeldPass kann seinen Hintergrunddienst nicht erreichen. Schließen Sie dieses Fenster und versuchen Sie es erneut."
+  },
+  "inlineOpen": {
+    "message": "WeldPass öffnen"
+  },
+  "inlineMenuTitle": {
+    "message": "WeldPass-Logins"
+  },
+  "loadingWorkspaces": {
+    "message": "Ihre Arbeitsbereiche werden geladen…"
+  },
+  "menuExpired": {
+    "message": "Dieses Menü wurde geschlossen. Klicken Sie erneut auf das Feld."
+  },
+  "menuFrameOrigin": {
+    "message": "Füllt in $1 aus, einem Frame innerhalb dieser Seite."
+  },
+  "menuListLabel": {
+    "message": "Gespeicherte Logins für diese Website"
+  },
+  "menuNoTotp": {
+    "message": "Keine 2FA-Codes für diese Website gespeichert."
+  },
+  "menuTotpFor": {
+    "message": "2FA-Code für $1"
+  },
+  "menuUnsupported": {
+    "message": "Dieser Browser kann nicht bestätigen, dass das Menü sichtbar ist, daher füllt WeldPass nicht darüber aus. Verwenden Sie stattdessen die Schaltfläche in der Symbolleiste."
+  },
+  "menuUseGenerated": {
+    "message": "Dieses Passwort verwenden"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Arbeitsbereich auswählen"
+  },
+  "promptExpired": {
+    "message": "Dieses Login wartet nicht mehr darauf, gespeichert zu werden."
+  },
+  "promptNever": {
+    "message": "Nie für diese Website"
+  },
+  "promptNoUsername": {
+    "message": "Kein Benutzername"
+  },
+  "promptNotNow": {
+    "message": "Nicht jetzt"
+  },
+  "promptSaveTitle": {
+    "message": "Login für $1 speichern?"
+  },
+  "promptTitle": {
+    "message": "Login mit WeldPass speichern"
+  },
+  "promptUpdate": {
+    "message": "Aktualisieren"
+  },
+  "promptUpdateTitle": {
+    "message": "Passwort von $1 aktualisieren?"
+  },
+  "serverAddressEmpty": {
+    "message": "Geben Sie die Adresse Ihres Servers ein."
+  },
+  "serverAddressInsecure": {
+    "message": "Verwenden Sie eine https-Adresse. Einfaches http funktioniert nur für localhost."
+  },
+  "serverAddressInvalid": {
+    "message": "Das ist keine Serveradresse."
+  },
+  "serverChange": {
+    "message": "Anderen Server verwenden"
+  },
+  "serverGrant": {
+    "message": "Zugriff erlauben"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Dieser Server unterstützt die Anmeldung über die WeldPass-Erweiterung noch nicht. Bitten Sie den Administrator, OIDC_EXTENSION_CLIENT_ID festzulegen."
+  },
+  "serverNoPermission": {
+    "message": "WeldPass benötigt Ihre Erlaubnis, um diesen Server und seine Anmeldeseite zu erreichen."
+  },
+  "serverNoWeldPass": {
+    "message": "Dieser Server bietet WeldPass nicht an."
+  },
+  "serverNotWeldSuite": {
+    "message": "Diese Adresse ist kein WeldSuite-Server, oder darauf läuft eine Edition, die WeldPass nicht verwenden kann."
+  },
+  "serverUnreachable": {
+    "message": "Server nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+  },
+  "settingsAccount": {
+    "message": "Ihr Konto"
+  },
+  "settingsAddSite": {
+    "message": "Website hinzufügen"
+  },
+  "settingsInline": {
+    "message": "Menüs in Anmeldefeldern"
+  },
+  "settingsInlineMenus": {
+    "message": "WeldPass in Anmeldefeldern anzeigen"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "Ein Symbol in Anmelde-, Registrierungs- und 2FA-Feldern öffnet Ihre gespeicherten Logins für die Website. Nie auf den hier aufgeführten Websites."
+  },
+  "settingsManageAccount": {
+    "message": "Konto verwalten"
+  },
+  "settingsNoSites": {
+    "message": "Keine Websites ausgeschlossen."
+  },
+  "settingsRemoveSite": {
+    "message": "$1 entfernen"
+  },
+  "settingsSave": {
+    "message": "Speichern anbieten"
+  },
+  "settingsSavePrompts": {
+    "message": "Speichern und Aktualisieren von Logins anbieten"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "Nachdem Sie sich irgendwo angemeldet haben, fragt WeldPass, ob das Login gespeichert werden soll. Websites, bei denen Sie „Nie“ gewählt haben, werden hier aufgeführt."
+  },
+  "settingsServer": {
+    "message": "WeldSuite-Server"
+  },
+  "settingsServerBack": {
+    "message": "Wieder WeldSuite EU verwenden"
+  },
+  "settingsServerConnect": {
+    "message": "Verbinden"
+  },
+  "settingsServerCurrent": {
+    "message": "WeldPass verwendet $1."
+  },
+  "settingsServerDefault": {
+    "message": "(Standard)"
+  },
+  "settingsServerHelp": {
+    "message": "Für ein selbst gehostetes WeldSuite. WeldPass fragt nach der Erlaubnis, den Server zu erreichen, und dann melden Sie sich dort an."
+  },
+  "settingsServerIssuer": {
+    "message": "Dieser Server meldet Sie unter $1 an. Erlauben Sie WeldPass, auch diese Adresse zu erreichen."
+  },
+  "settingsServerOwn": {
+    "message": "Eigenen Server verwenden"
+  },
+  "settingsSignedInAs": {
+    "message": "Angemeldet als $1 auf $2."
+  },
+  "settingsTitle": {
+    "message": "Einstellungen"
+  },
+  "settingsWorkspace": {
+    "message": "Arbeitsbereich: $1"
+  },
+  "signIn": {
+    "message": "Anmelden"
+  },
+  "signInFailed": {
+    "message": "Die Anmeldung hat nicht funktioniert. Versuchen Sie es erneut."
+  },
+  "signInUnreachable": {
+    "message": "Die Anmeldeseite konnte nicht geöffnet werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+  },
+  "signOut": {
+    "message": "Abmelden"
+  },
+  "signingIn": {
+    "message": "Anmeldung läuft…"
+  },
+  "workspaceLabel": {
+    "message": "Arbeitsbereich"
+  },
+  "sortButton": {
+    "message": "Sortieren"
+  },
+  "sortClear": {
+    "message": "Sortierung aufheben"
+  },
+  "filterButton": {
+    "message": "Filtern"
+  },
+  "filterVault": {
+    "message": "Tresor"
+  },
+  "filterTotp": {
+    "message": "2FA-Code"
+  },
+  "noFilterMatches": {
+    "message": "Keine Logins entsprechen diesen Filtern."
+  },
+  "sortFieldName": {
+    "message": "Name"
+  },
+  "sortFieldUpdated": {
+    "message": "Zuletzt aktualisiert"
+  },
+  "sortAscending": {
+    "message": "Aufsteigend"
+  },
+  "sortDescending": {
+    "message": "Absteigend"
+  },
+  "filterIs": {
+    "message": "ist"
+  },
+  "filterIsNot": {
+    "message": "ist nicht"
+  },
+  "filterSelectCondition": {
+    "message": "Bedingung auswählen"
+  },
+  "filterYes": {
+    "message": "Ja"
+  },
+  "filterNo": {
+    "message": "Nein"
+  },
+  "filterRemove": {
+    "message": "Filter entfernen"
+  },
+  "filterContains": {
+    "message": "enthält"
+  },
+  "filterNotContains": {
+    "message": "enthält nicht"
+  },
+  "filterEquals": {
+    "message": "ist gleich"
+  },
+  "filterGreaterThan": {
+    "message": "größer als"
+  },
+  "filterLessThan": {
+    "message": "kleiner als"
+  },
+  "filterBefore": {
+    "message": "vor"
+  },
+  "filterAfter": {
+    "message": "nach"
+  },
+  "filterTypeField": {
+    "message": "{field} eingeben"
+  },
+  "filterSelectField": {
+    "message": "{field} auswählen"
+  },
+  "filterSelectValue": {
+    "message": "Wert auswählen"
+  },
+  "filterEnterValue": {
+    "message": "Wert eingeben"
+  },
+  "filterApply": {
+    "message": "Übernehmen"
+  },
+  "filterNoOptions": {
+    "message": "Keine Optionen verfügbar"
+  },
+  "filterSearch": {
+    "message": "Suchen..."
+  },
+  "filterNoResults": {
+    "message": "Keine Ergebnisse"
+  },
+  "toolsTitle": {
+    "message": "Werkzeuge"
+  },
+  "toolsBack": {
+    "message": "Zurück zu den Tools"
+  },
+  "toolGenerator": {
+    "message": "Passwortgenerator"
+  },
+  "toolGeneratorBody": {
+    "message": "Ein starkes Passwort erstellen und ausfüllen."
+  },
+  "toolHealth": {
+    "message": "Passwortzustand"
+  },
+  "toolHealthBody": {
+    "message": "Schwache, wiederverwendete und alte Passwörter in Ihren Tresoren."
+  },
+  "toolBreach": {
+    "message": "Datenleck-Scanner"
+  },
+  "toolBreachBody": {
+    "message": "Prüfen Sie, ob Ihre Logins in einem Datenleck aufgetaucht sind."
+  },
+  "comingSoon": {
+    "message": "Demnächst verfügbar"
+  },
+  "healthChecked": {
+    "message": "Geprüft"
+  },
+  "healthHealthy": {
+    "message": "In Ordnung"
+  },
+  "healthWeak": {
+    "message": "Schwach"
+  },
+  "healthReused": {
+    "message": "Mehrfach verwendet"
+  },
+  "healthOld": {
+    "message": "Alt"
+  },
+  "healthReusedOn_one": {
+    "message": "Wiederverwendet in $1 Login"
+  },
+  "healthReusedOn_other": {
+    "message": "Wiederverwendet in $1 Logins"
+  },
+  "healthAttention": {
+    "message": "Braucht Aufmerksamkeit"
+  },
+  "healthAllHealthy": {
+    "message": "Alle Passwörter sind in Ordnung."
+  },
+  "healthEmpty": {
+    "message": "Fügen Sie Anmeldungen mit einem Passwort hinzu, dann werden sie hier geprüft."
+  },
+  "healthFixInWebApp": {
+    "message": "In WeldSuite beheben"
+  },
+  "notificationsTitle": {
+    "message": "Benachrichtigungen"
+  },
+  "notificationsUnread": {
+    "message": "Benachrichtigungen, $1 ungelesen"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Alle als gelesen markieren"
+  },
+  "notificationsEmpty": {
+    "message": "Sie sind auf dem neuesten Stand."
+  },
+  "notificationsNew": {
+    "message": "Neu"
+  },
+  "justNow": {
+    "message": "Gerade eben"
+  },
+  "backToLogins": {
+    "message": "Zurück zu den Logins"
+  },
+  "detailsTab": {
+    "message": "Details"
+  },
+  "historyTab": {
+    "message": "Verlauf"
+  },
+  "openLogin": {
+    "message": "$1 öffnen"
+  },
+  "detailsUpdated": {
+    "message": "Zuletzt aktualisiert"
+  },
+  "detailsPasswordChanged": {
+    "message": "Passwort geändert"
+  },
+  "showCode": {
+    "message": "Code anzeigen"
+  },
+  "historyEmpty": {
+    "message": "Keine früheren Versionen."
+  },
+  "historyCurrent": {
+    "message": "aktuell"
+  },
+  "historyCreated": {
+    "message": "Erstellt"
+  },
+  "historyUpdated": {
+    "message": "Aktualisiert"
+  },
+  "historyRestored": {
+    "message": "Wiederhergestellt"
+  },
+  "historyDeleted": {
+    "message": "Gelöscht"
+  },
+  "historyVersion": {
+    "message": "Version $1"
+  },
+  "workspaceCurrent": {
+    "message": "Arbeitsbereich: $1"
+  },
+  "searchClear": {
+    "message": "Suche löschen"
+  },
+  "customFieldsHint": {
+    "message": "Zeigen Sie das Passwort an, um die benutzerdefinierten Felder dieses Logins zu sehen."
+  },
+  "copyField": {
+    "message": "$1 kopieren"
+  },
+  "fieldCopied": {
+    "message": "$1 kopiert."
+  },
+  "showField": {
+    "message": "$1 anzeigen"
+  },
+  "hideField": {
+    "message": "$1 ausblenden"
+  },
+  "passkeyFrameTitle": {
+    "message": "WeldPass passkey"
+  },
+  "passkeyPickTitle": {
+    "message": "Sign in to $1 with a passkey"
+  },
+  "passkeyPickLabel": {
+    "message": "Passkeys for this site"
+  },
+  "passkeyNone": {
+    "message": "WeldPass has no passkey for this site any more."
+  },
+  "passkeyOtherDevice": {
+    "message": "Use another device or security key"
+  },
+  "passkeySaveTitle": {
+    "message": "Save a passkey for $1?"
+  },
+  "passkeySaveWhere": {
+    "message": "Save it to"
+  },
+  "passkeySaveAddTo": {
+    "message": "Add to $1"
+  },
+  "passkeySaveNewLogin": {
+    "message": "A new login"
+  },
+  "passkeySave": {
+    "message": "Save passkey"
+  },
+  "passkeyOwnServer": {
+    "message": "This passkey is for your WeldSuite sign-in. Keep another way to sign in too: WeldPass can only use it while you're signed in."
+  },
+  "passkeyExists": {
+    "message": "WeldPass already has a passkey for this account."
+  },
+  "passkeyExistsOk": {
+    "message": "Verstanden"
+  },
+  "passkeyReverify": {
+    "message": "This site asks WeldPass to confirm it's you. Sign in to WeldSuite again to use the passkey."
+  },
+  "passkeyReverifyButton": {
+    "message": "Bestätigen Sie, dass Sie es sind"
+  },
+  "passkeyReverifyFailed": {
+    "message": "Not confirmed. Try again."
+  },
+  "passkeyExpired": {
+    "message": "This request has ended. Try again on the site."
+  },
+  "passkeyNotAllowed": {
+    "message": "You can't save to that vault any more."
+  },
+  "menuPasskeyFor": {
+    "message": "Passkey for $1"
+  },
+  "settingsPasskeys": {
+    "message": "Passkeys"
+  },
+  "settingsPasskeysOffer": {
+    "message": "Offer WeldPass for passkeys"
+  },
+  "settingsPasskeysHelp": {
+    "message": "When a site asks for a passkey, WeldPass offers to sign in with one from your vaults or to save a new one. Off: only the browser's own passkeys."
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "rating": {
+    "prompt": "Como nos saímos?",
+    "hint": "Avalie esta conversa",
+    "star": "{rating} de 5",
+    "labels": [
+      "Péssimo",
+      "Ruim",
+      "OK",
+      "Boa",
+      "Incrível"
+    ],
+    "commentPlaceholder": "Conte mais (opcional)",
+    "submit": "Enviar",
+    "thanks": "Obrigado pelo seu feedback!",
+    "failed": "Não foi possível enviar sua avaliação. Tente novamente.",
+    "rated": "Você avaliou esta conversa com {rating}/5"
+  },
+  "away": {
+    "title": "Estamos ausentes no momento",
+    "message": "Deixe uma mensagem e responderemos por e-mail.",
+    "backAt": "Voltamos às {time}",
+    "backOn": "Voltamos {day} às {time}",
+    "emailTitle": "Deixe seu e-mail para que possamos responder",
+    "emailHint": "Estamos ausentes no momento, então responderemos por e-mail."
+  },
+  "replyTime": {
+    "few_minutes": "Costuma responder em poucos minutos",
+    "hour": "Costuma responder em até uma hora",
+    "few_hours": "Costuma responder em poucas horas",
+    "day": "Costuma responder em até um dia"
+  },
+  "signIn": {
+    "title": "Entre para conversar com a gente",
+    "message": "Entre em {site} para conversar com a gente.",
+    "messageNoSite": "Entre neste site para conversar com a gente.",
+    "hint": "Depois que você entrar, suas conversas aparecerão aqui."
+  },
+  "selfService": {
+    "suggestionsTitle": "Estes artigos podem ajudar",
+    "openArticle": "Abrir artigo",
+    "showExcerpt": "Mostrar resumo",
+    "hideExcerpt": "Ocultar resumo",
+    "dismiss": "Dispensar"
+  },
+  "thread": {
+    "you": "Você",
+    "justNow": "Agora mesmo"
+  },
+  "common": {
+    "close": "Fechar",
+    "back": "Voltar",
+    "support": "Suporte",
+    "conversation": "Conversa"
+  },
+  "launcher": {
+    "open": "Abrir widget de ajuda",
+    "close": "Fechar widget de ajuda",
+    "logoAlt": "Ajuda"
+  },
+  "nav": {
+    "home": "Início",
+    "messages": "Mensagens"
+  },
+  "home": {
+    "greeting": "Olá, {name} 👋",
+    "greetingNoName": "Olá 👋",
+    "recentMessage": "Mensagem recente",
+    "sendMessage": "Envie-nos uma mensagem"
+  },
+  "messages": {
+    "title": "Mensagens",
+    "empty": "Sem mensagens",
+    "emptyHint": "As mensagens da equipe aparecerão aqui",
+    "closed": "Encerradas"
+  },
+  "conversation": {
+    "notSent": "Não enviada · Toque para tentar novamente",
+    "sending": "Enviando…",
+    "closedEvent": "Conversa fechada",
+    "reopenedEvent": "Conversa reaberta",
+    "assignedEvent": "Um membro da equipe entrou na conversa",
+    "replySoon": "A equipe responderá assim que puder",
+    "typing": "{name} está digitando…",
+    "typingLabel": "Digitando",
+    "closedNotice": "Esta conversa foi encerrada. Envie uma mensagem para reabri-la.",
+    "askPlaceholder": "Faça uma pergunta…",
+    "replyPlaceholder": "Escreva uma resposta…",
+    "messageLabel": "Mensagem",
+    "attach": "Anexar um arquivo",
+    "send": "Enviar",
+    "removeFile": "Remover {name}"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "Você pode anexar até {count} arquivo",
+      "other": "Você pode anexar até {count} arquivos"
+    },
+    "unsupportedType": "Este tipo de arquivo não é compatível",
+    "tooLarge": "O arquivo é muito grande (máx. {size} MB)",
+    "uploadFailed": "Falha no upload"
+  },
+  "email": {
+    "notifiedAt": "Você será notificado em {email}",
+    "title": "Receber notificações por e-mail",
+    "hint": "Enviaremos um e-mail quando respondermos, caso você já tenha saído.",
+    "placeholder": "voce@exemplo.com",
+    "save": "Salvar",
+    "invalid": "Insira um endereço de e-mail válido."
+  },
+  "time": {
+    "now": "agora",
+    "minutes": "{count}min",
+    "hours": "{count}h",
+    "days": "{count} d"
+  },
+  "poweredBy": "Desenvolvido por",
+  "errors": {
+    "title": "Algo deu errado",
+    "body": "O widget encontrou um erro.",
+    "retry": "Tentar novamente",
+    "loadFailed": "Não foi possível carregar o chat. Tente novamente mais tarde."
+  }
+}

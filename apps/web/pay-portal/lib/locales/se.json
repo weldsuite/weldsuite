@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Geahča, viečča ja mávsse iežat fakturá, dahje dohkket iežat fálaldaga.",
+  "home": {
+    "title": "Fakturát ja fálaldagat",
+    "body": "Raba liŋkka e-poasttas maid oaččut, vai sáhtát geahččat fakturá dahje fálaldaga, viežžat dan ja máksit dahje dohkkehit dan neahtas."
+  },
+  "invalid": {
+    "title": "Dát liŋka ii leat šat gustovaš",
+    "body": "Dát liŋka ii leat šat gustovaš. Bivdde sáddejeaddjis ođđa liŋkka."
+  },
+  "error": {
+    "title": "Juoga manai boastut",
+    "body": "Mii eat sáhttán viežžat dán siiddu. Dárkkis oktavuođa ja geahččal fas.",
+    "retry": "Geahččal fas"
+  },
+  "kind": {
+    "invoice": "Fakturá",
+    "quote": "Siteaht"
+  },
+  "from": "Gos",
+  "billTo": "Fakturačujuhus",
+  "quoteFor": "Vuostáiváldi",
+  "issueDate": "Almmuhandáhta",
+  "dueDate": "Áigemearri",
+  "validUntil": "Gustovaš gitta",
+  "lines": {
+    "caption": "Linnját",
+    "description": "Čilgehus",
+    "quantity": "Mearri",
+    "unitPrice": "Ovttadathadda",
+    "vat": "Moms",
+    "total": "Oktiibuot"
+  },
+  "totals": {
+    "subtotal": "Oasseoktiibuot",
+    "vatAt": "Moms {rate}%",
+    "total": "Oktiibuot",
+    "paid": "Máksojuvvon",
+    "balanceDue": "Báhcá máksit"
+  },
+  "notes": "Mearkkašumit",
+  "paymentTerms": "Máksineavttut",
+  "details": {
+    "title": "Mávsse báŋkosirdimiin",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Referánsa",
+    "vatNumber": "Mompsanummir",
+    "registrationNumber": "Gávpegoddi",
+    "email": "E-poasta",
+    "phone": "Telefovdna"
+  },
+  "status": {
+    "paid": {
+      "title": "Máksojuvvon",
+      "body": "Dát fakturá lea máksojuvvon. Giitu."
+    },
+    "partiallyPaid": {
+      "title": "Oasil máksojuvvon",
+      "body": "Saldo {balance} ii leat vel máksojuvvon."
+    },
+    "overdue": {
+      "title": "Maŋiduvvon",
+      "body": "Dán fakturá áigemearri lei {date}. Mávsse dan nu jođánit go vejolaš."
+    },
+    "cancelled": {
+      "title": "Gaskkalduvvon",
+      "body": "Dát dokumeanta gaskkalduvvui. Ii leat mihkkege máksit."
+    },
+    "pending": {
+      "title": "Máksin vuordá",
+      "body": "Du máksu gieđahallojuvvo. Dát sáhttá váldit veaháš áiggi."
+    },
+    "accepted": {
+      "title": "Dohkkehuvvon",
+      "body": "Dát fálaldat lea dohkkehuvvon."
+    },
+    "declined": {
+      "title": "Hilgojuvvon",
+      "body": "Dát fálaldat hilgojuvvui."
+    },
+    "expired": {
+      "title": "Boarrásmuvvan",
+      "body": "Dát fálaldat lei gustovaš {date} rádjái, ja dan ii sáhte šat dohkkehit.",
+      "bodyWithoutDate": "Dát fálaldat lea boarrásmuvvan, ja dan ii sáhte šat dohkkehit."
+    }
+  },
+  "actions": {
+    "downloadPdf": "Viežža PDF",
+    "payNow": "Mávsse dál {amount}",
+    "paying": "Rahpamin máksosiiddu",
+    "printPage": "Deaddil"
+  },
+  "pay": {
+    "methods": "Mávsse neahtas: iDEAL, Bancontact, karta dahje eará vuohki.",
+    "conflict": "Dán dokumeanttas ii leat šat mihkkege máksit. Ođasmahte siiddu oaidnin dihtii dan ođđaseamos dili.",
+    "unavailable": "Neahttamáksu ii leat dál olámuttus. Sáhtát máksit báŋkosirdimiin vuolábeale dieđuiguin.",
+    "rateLimited": "Menddo ollu geahččalusat. Vuordde minuhta ja geahččal fas.",
+    "notFound": "Dát liŋka ii leat šat gustovaš. Bivdde sáddejeaddjis ođđa liŋkka.",
+    "generic": "Eat sáhttán álggahit máksima. Geahččal fas."
+  },
+  "accept": {
+    "title": "Dohkket dán fálaldaga",
+    "intro": "Čále namat ja e-poastačujuhusat dohkkehan dihtii dán fálaldaga.",
+    "name": "Dievaslaš namma",
+    "email": "E-poastačujuhus",
+    "emailHint": "Hápmi: you@example.com",
+    "agree": "Dohkkehan dán fálaldaga ja dan eavttuid",
+    "submit": "Dohkket fálaldaga",
+    "submitting": "Dohkkeheamen",
+    "nameRequired": "Čále olles namat.",
+    "emailInvalid": "Čále e-poastačujuhusa hámis you@example.com.",
+    "agreeRequired": "Merke ruvtto dohkkehan dihtii fálaldaga.",
+    "errorPrefix": "Meattáhus",
+    "conflict": "Dán fálaldaga ii sáhte šat dohkkehit. Ođasmahte siiddu oaidnin dihtii dan ođđaseamos dili.",
+    "rateLimited": "Menddo ollu geahččalusat. Vuordde minuhta ja geahččal fas.",
+    "notFound": "Dát liŋka ii leat šat gustovaš. Bivdde sáddejeaddjis ođđa liŋkka.",
+    "generic": "Eat sáhttán vurket du vástádusa. Geahččal fas.",
+    "doneTitle": "Fálaldat dohkkehuvvon",
+    "doneBody": "{name} dohkkehii {when}.",
+    "thanks": "Giitu. Sáddejeaddji lea dieđihuvvon."
+  },
+  "return": {
+    "title": "Máksin",
+    "received": {
+      "title": "Máksu vuostáiváldon",
+      "body": "Giitu. Du máksu lea vuostáiváldon."
+    },
+    "pending": {
+      "title": "Máksin vuordá",
+      "body": "Du máksu ii leat vel duođaštuvvon. Dát sáhttá váldit veaháš áiggi: dárkkis fas minuhta geažes."
+    },
+    "notCompleted": {
+      "title": "Máksu ii čađahuvvon",
+      "body": "Máksu ii čađahuvvon, ja mihkkege ii gessojuvvon. Sáhtát geahččalit fas."
+    },
+    "tryAgain": "Geahččal fas",
+    "refresh": "Dárkkis fas",
+    "back": "Ruovttoluotta dokumentii"
+  }
+}

@@ -125,6 +125,12 @@ jobs:
       # Rerun `pnpm rust:i18n`.
       - name: Rust translations are current
         run: pnpm rust:i18n --check
+      # The translation memories written out for what does not load
+      # @weldsuite/i18n's catalogs: the portals, the helpdesk widget, the
+      # WeldPass extension, the system emails and the mobile apps.
+      # Rerun `pnpm i18n:translate write`.
+      - name: Translation files are current
+        run: pnpm i18n:translate write --check
       # rust/crates/payroll-domain: the rule tables (data/) and the vectors
       # (tests/fixtures/) the TypeScript payroll engines produce. Rerun
       # `pnpm rust:payroll-fixtures`.

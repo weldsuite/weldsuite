@@ -1,0 +1,180 @@
+{
+  "metaTitle": "Signa un document",
+  "metaDescription": "Revisa i signa el document que t'han enviat.",
+  "home": {
+    "title": "Signa un document",
+    "body": "Obre l'enllaç del correu electrònic que has rebut per revisar i signar el document."
+  },
+  "poweredBy": "Signatures electròniques amb WeldSign",
+  "language": "Idioma",
+  "loading": "S'està carregant",
+  "opening": {
+    "title": "S'està obrint el document"
+  },
+  "notFound": {
+    "title": "Aquest enllaç no funciona",
+    "body": "L'enllaç no és vàlid o ja no està actiu. Demana'n un de nou a la persona que te l'ha enviat."
+  },
+  "error": {
+    "title": "Alguna cosa ha anat malament",
+    "body": "No hem pogut carregar el document. Comprova la connexió i torna-ho a provar.",
+    "retry": "Torna-ho a provar",
+    "generic": "Alguna cosa ha anat malament. Torna-ho a provar.",
+    "network": "No hem pogut connectar amb el servidor. Comprova la connexió i torna-ho a provar."
+  },
+  "code": {
+    "emailTitle": "Introdueix el teu codi",
+    "emailBody": "Hem enviat un codi a {hint}. Introdueix-lo per obrir el document.",
+    "emailBodyNoHint": "Hem enviat un codi a la teva adreça electrònica. Introdueix-lo per obrir el document.",
+    "accessTitle": "Introdueix el codi d'accés",
+    "accessBody": "El remitent ha compartit un codi d'accés amb tu. Introdueix-lo per obrir el document.",
+    "label": "Codi",
+    "submit": "Continua",
+    "verifying": "Compte corrent",
+    "resend": "Envia un codi nou",
+    "resent": "T'hem enviat un codi nou.",
+    "wrongCode": "Aquest codi no és correcte.",
+    "wrongCodeAttemptsLeft": {
+      "one": "Aquest codi no és correcte. Et queda {count} intent.",
+      "other": "Aquest codi no és correcte. Et queden {count} intents."
+    },
+    "locked": "Massa intents incorrectes. Demana al remitent que t'enviï un enllaç nou.",
+    "tooManyResends": "Has demanat un codi fa un moment. Espera un minut i torna-ho a provar."
+  },
+  "closed": {
+    "expired": {
+      "title": "Aquesta sol·licitud ha caducat",
+      "body": "El termini per signar aquest document ha passat. Demana al remitent que te'l torni a enviar."
+    },
+    "voided": {
+      "title": "Aquesta sol·licitud s'ha cancel·lat",
+      "body": "El remitent ha cancel·lat aquesta sol·licitud, de manera que el document ja no es pot signar."
+    },
+    "declined": {
+      "title": "Aquesta sol·licitud s'ha rebutjat",
+      "body": "Un signant ha rebutjat la signatura, de manera que el document ja no es pot signar."
+    },
+    "youDeclined": {
+      "title": "Has rebutjat la signatura",
+      "body": "Hem avisat el remitent. Ja pots tancar aquesta pàgina."
+    }
+  },
+  "consent": {
+    "title": "Abans de signar",
+    "intro": "{sender} t'ha demanat que revisis i signis «{title}».",
+    "introNoSender": "T'han demanat que revisis i signis «{title}».",
+    "disclosureTitle": "Registres i signatures electrònics",
+    "disclosure": [
+      "Si selecciones «Hi estic d'acord», acceptes revisar i signar aquest document electrònicament.",
+      "La teva signatura electrònica és tan vinculant com una signatura manuscrita.",
+      "Podràs baixar una còpia del document signat un cop l'hagi signat tothom.",
+      "Pots demanar al remitent una còpia en paper en qualsevol moment.",
+      "No cal que hi estiguis d'acord. També pots rebutjar la signatura."
+    ],
+    "agree": "Hi estic d'acord",
+    "agreeing": "Desant",
+    "decline": "Rebutja la signatura",
+    "review": "Revisa el document"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Signatura electrònica avançada",
+      "qes": "Signatura electrònica qualificada"
+    },
+    "levelBody": {
+      "aes": "Aquest document requereix una signatura electrònica avançada. Està vinculada només a tu i mostra si el document canvia després.",
+      "qes": "Aquest document requereix una signatura electrònica qualificada. A la UE té la mateixa validesa jurídica que una signatura manuscrita."
+    },
+    "confirmWith": "Confirmaràs la teva identitat amb {provider}. Tingues a mà el passaport o el document d'identitat: és possible que l'hagis d'escanejar amb el mòbil.",
+    "confirmWithoutProvider": "Confirmaràs la teva identitat amb un prestador de serveis de confiança. Tingues a mà el passaport o el document d'identitat: és possible que l'hagis d'escanejar amb el mòbil.",
+    "finish": "Continua a {provider}",
+    "finishNoProvider": "Continua a la verificació d'identitat",
+    "finishing": "S'està obrint",
+    "unavailable": "La signatura amb certificat no està disponible ara mateix. Torna-ho a provar més tard o pregunta al remitent.",
+    "returnedFailed": "La signatura amb {provider} no ha funcionat. Pots tornar-ho a provar o rebutjar la signatura.",
+    "returnedFailedNoProvider": "La signatura no ha funcionat. Pots tornar-ho a provar o rebutjar la signatura.",
+    "returnedCancelled": "T'has aturat abans de signar. Pots tornar-ho a provar o rebutjar la signatura.",
+    "signedWith": {
+      "aes": "Signat amb una signatura electrònica avançada",
+      "qes": "Signat amb una signatura electrònica qualificada"
+    },
+    "evidence": "Baixa l'informe d'evidències"
+  },
+  "sign": {
+    "from": "De {sender}",
+    "page": "Pàgina {page} de {total}",
+    "pdfLoading": "S'està carregant el document",
+    "pdfFailed": "No hem pogut mostrar aquest document.",
+    "pdfRetry": "Torna-ho a provar",
+    "fieldsLeft": {
+      "one": "Queda {count} camp obligatori",
+      "other": "Queden {count} camps obligatoris"
+    },
+    "allDone": "S'han emplenat tots els camps obligatoris",
+    "next": "Camp següent",
+    "start": "Comença",
+    "finish": "Acaba",
+    "finishing": "S'està finalitzant",
+    "menu": "Més opcions",
+    "decline": "Rebutja la signatura",
+    "finishFailed": "No hem pogut finalitzar la signatura. Comprova els camps i torna-ho a provar.",
+    "finishPending": "La teva signatura s'ha desat, però encara no hem pogut completar la sol·licitud. Torna a seleccionar Finalitza d'aquí a un moment.",
+    "sessionExpired": "La sessió ha caducat. Torna a obrir l'enllaç si continua passant.",
+    "signHere": "Signa aquí",
+    "initialHere": "Inicial",
+    "signatureField": "Camp de signatura",
+    "initialsField": "Camp d'inicials",
+    "changeSignature": "Canvia la signatura",
+    "changeInitials": "Canvia les inicials",
+    "textField": "Camp de text",
+    "checkboxField": "Casella de selecció",
+    "autoField": "S'emplena automàticament",
+    "required": "obligatori"
+  },
+  "adopt": {
+    "signatureTitle": "Adopta la teva signatura",
+    "initialsTitle": "Adopta les teves inicials",
+    "description": "S'utilitza per a tots els camps d'aquest tipus del document.",
+    "tabDraw": "Dibuixa",
+    "tabType": "Tipus",
+    "tabUpload": "Puja",
+    "drawLabel": "Dibuixa aquí amb el dit o el ratolí",
+    "drawArea": "Àrea de dibuix",
+    "clear": "Esborra",
+    "typeLabel": "El teu nom",
+    "typeLabelInitials": "Les teves inicials",
+    "typePreview": "Previsualització",
+    "uploadChoose": "Tria una imatge",
+    "uploadReplace": "Tria una altra imatge",
+    "uploadHint": "Utilitza una foto o un escaneig de la teva signatura sobre paper blanc. PNG o JPG.",
+    "uploadInvalid": "Aquest fitxer no és una imatge que puguem llegir.",
+    "uploadTooBig": "Aquesta imatge és massa gran. Tria'n una de menys de 8 MB.",
+    "empty": "Primer afegeix la teva signatura.",
+    "emptyInitials": "Primer afegeix les teves inicials.",
+    "tooLarge": "Aquesta signatura és massa detallada. Esborra-la i prova'n una de més senzilla.",
+    "confirm": "Adopta i utilitza",
+    "cancel": "Cancel·la",
+    "close": "Tanca"
+  },
+  "decline": {
+    "title": "Rebutja la signatura",
+    "body": "S'informarà el remitent que has rebutjat la signatura i del motiu. Aquesta acció no es pot desfer.",
+    "reasonLabel": "Motiu",
+    "reasonPlaceholder": "Explica al remitent per què no signes",
+    "reasonRequired": "Introdueix un motiu.",
+    "submit": "Rebutja",
+    "submitting": "S'està rebutjant",
+    "cancel": "Torna",
+    "failed": "No hem pogut enviar la teva resposta. Torna-ho a provar."
+  },
+  "result": {
+    "signedTitle": "Has signat",
+    "signedBody": "Gràcies. T'enviarem el document signat per correu electrònic quan l'hagi signat tothom.",
+    "notYetTitle": "Encara no et toca",
+    "notYetBody": "Primer han de signar altres persones. T'enviarem un correu electrònic quan et toqui.",
+    "completedTitle": "Tothom ha signat",
+    "completedBody": "El document s'ha completat. Baixa la teva còpia signada a continuació.",
+    "download": "Baixa el PDF signat",
+    "sentBy": "Enviat per {sender}"
+  }
+}

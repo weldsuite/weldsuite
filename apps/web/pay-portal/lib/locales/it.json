@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Visualizza, scarica e paga la tua fattura, oppure accetta il tuo preventivo.",
+  "home": {
+    "title": "Fatture e preventivi",
+    "body": "Apri il link nell'email che hai ricevuto per visualizzare la fattura o il preventivo, scaricarlo e pagarlo o accettarlo online."
+  },
+  "invalid": {
+    "title": "Questo link non è più valido",
+    "body": "Questo link non è più valido. Chiedine uno nuovo al mittente."
+  },
+  "error": {
+    "title": "Si è verificato un errore",
+    "body": "Impossibile caricare questa pagina. Controlla la connessione e riprova.",
+    "retry": "Riprova"
+  },
+  "kind": {
+    "invoice": "Fattura",
+    "quote": "Citazione"
+  },
+  "from": "Da",
+  "billTo": "Fatturato a",
+  "quoteFor": "Preparato per",
+  "issueDate": "Data di emissione",
+  "dueDate": "Data di scadenza",
+  "validUntil": "Valido fino al",
+  "lines": {
+    "caption": "Righe",
+    "description": "Descrizione",
+    "quantity": "Qtà",
+    "unitPrice": "Prezzo unitario",
+    "vat": "IVA",
+    "total": "Totale"
+  },
+  "totals": {
+    "subtotal": "Subtotale",
+    "vatAt": "IVA {rate}%",
+    "total": "Totale",
+    "paid": "Pagati",
+    "balanceDue": "Saldo dovuto"
+  },
+  "notes": "Note",
+  "paymentTerms": "Termini di pagamento",
+  "details": {
+    "title": "Paga con bonifico bancario",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Riferimento",
+    "vatNumber": "Partita IVA",
+    "registrationNumber": "Camera di commercio",
+    "email": "Email",
+    "phone": "Telefono"
+  },
+  "status": {
+    "paid": {
+      "title": "Pagati",
+      "body": "Questa fattura è stata pagata. Grazie."
+    },
+    "partiallyPaid": {
+      "title": "Pagata in parte",
+      "body": "Rimane un saldo aperto di {balance}."
+    },
+    "overdue": {
+      "title": "Scaduto",
+      "body": "Questa fattura è scaduta il {date}. Ti preghiamo di pagarla il prima possibile."
+    },
+    "cancelled": {
+      "title": "Annullata",
+      "body": "Questo documento è stato annullato. Non c'è nulla da pagare."
+    },
+    "pending": {
+      "title": "Pagamento in attesa",
+      "body": "Il tuo pagamento è in fase di elaborazione. Potrebbe richiedere qualche istante."
+    },
+    "accepted": {
+      "title": "Accettata",
+      "body": "Questo preventivo è stato accettato."
+    },
+    "declined": {
+      "title": "Rifiutato",
+      "body": "Questo preventivo è stato rifiutato."
+    },
+    "expired": {
+      "title": "Scaduto",
+      "body": "Questo preventivo era valido fino al {date} e non può più essere accettato.",
+      "bodyWithoutDate": "Questo preventivo è scaduto e non può più essere accettato."
+    }
+  },
+  "actions": {
+    "downloadPdf": "Scarica PDF",
+    "payNow": "Paga ora {amount}",
+    "paying": "Apertura della pagina di pagamento",
+    "printPage": "Stampa"
+  },
+  "pay": {
+    "methods": "Paga online con iDEAL, Bancontact, carta o un altro metodo.",
+    "conflict": "Non resta nulla da pagare su questo documento. Ricarica la pagina per vederne lo stato più recente.",
+    "unavailable": "Il pagamento online non è disponibile al momento. Puoi pagare con bonifico bancario usando i dati riportati qui sotto.",
+    "rateLimited": "Troppi tentativi. Attendi un minuto e riprova.",
+    "notFound": "Questo link non è più valido. Chiedine uno nuovo al mittente.",
+    "generic": "Non è stato possibile avviare il pagamento. Riprova."
+  },
+  "accept": {
+    "title": "Accetta questo preventivo",
+    "intro": "Inserisci il tuo nome e il tuo indirizzo email per accettare questo preventivo.",
+    "name": "Nome completo",
+    "email": "Indirizzo email",
+    "emailHint": "Formato: you@example.com",
+    "agree": "Accetto questo preventivo e le relative condizioni",
+    "submit": "Accetta preventivo",
+    "submitting": "Accettazione in corso",
+    "nameRequired": "Inserisci il tuo nome completo.",
+    "emailInvalid": "Inserisci un indirizzo email nel formato you@example.com.",
+    "agreeRequired": "Seleziona la casella per accettare il preventivo.",
+    "errorPrefix": "Errore",
+    "conflict": "Questo preventivo non può più essere accettato. Ricarica la pagina per vederne lo stato più recente.",
+    "rateLimited": "Troppi tentativi. Attendi un minuto e riprova.",
+    "notFound": "Questo link non è più valido. Chiedine uno nuovo al mittente.",
+    "generic": "Non è stato possibile salvare la tua risposta. Riprova.",
+    "doneTitle": "Preventivo accettato",
+    "doneBody": "Accettato da {name} il {when}.",
+    "thanks": "Grazie. Il mittente è stato avvisato."
+  },
+  "return": {
+    "title": "Pagamento",
+    "received": {
+      "title": "Pagamento ricevuto",
+      "body": "Grazie. Il tuo pagamento è stato ricevuto."
+    },
+    "pending": {
+      "title": "Pagamento in attesa",
+      "body": "Il tuo pagamento non è ancora stato confermato. Potrebbe richiedere qualche istante: ricontrolla tra un minuto."
+    },
+    "notCompleted": {
+      "title": "Pagamento non completato",
+      "body": "Il pagamento non è stato completato e non è stato addebitato nulla. Puoi riprovare."
+    },
+    "tryAgain": "Riprova",
+    "refresh": "Controlla di nuovo",
+    "back": "Torna al documento"
+  }
+}

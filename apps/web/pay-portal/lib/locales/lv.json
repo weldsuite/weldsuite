@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Skatiet, lejupielādējiet un apmaksājiet savu rēķinu vai pieņemiet savu piedāvājumu.",
+  "home": {
+    "title": "Rēķini un piedāvājumi",
+    "body": "Atveriet saiti saņemtajā e-pastā, lai skatītu savu rēķinu vai piedāvājumu, lejupielādētu to un apmaksātu vai pieņemtu tiešsaistē."
+  },
+  "invalid": {
+    "title": "Šī saite vairs nav derīga",
+    "body": "Šī saite vairs nav derīga. Lūdziet sūtītājam jaunu saiti."
+  },
+  "error": {
+    "title": "Kaut kas nogāja greizi",
+    "body": "Šo lapu neizdevās ielādēt. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
+    "retry": "Mēģināt vēlreiz"
+  },
+  "kind": {
+    "invoice": "Rēķins",
+    "quote": "Citāts"
+  },
+  "from": "No",
+  "billTo": "Rēķina saņēmējs",
+  "quoteFor": "Sagatavots",
+  "issueDate": "Izrakstīšanas datums",
+  "dueDate": "Apmaksas termiņš",
+  "validUntil": "Derīgs līdz",
+  "lines": {
+    "caption": "Rindas",
+    "description": "Apraksts",
+    "quantity": "Daudz.",
+    "unitPrice": "Vienības cena",
+    "vat": "PVN",
+    "total": "Kopā"
+  },
+  "totals": {
+    "subtotal": "Starpsumma",
+    "vatAt": "PVN {rate}%",
+    "total": "Kopā",
+    "paid": "Samaksāts",
+    "balanceDue": "Atlikusī summa"
+  },
+  "notes": "Piezīmes",
+  "paymentTerms": "Apmaksas noteikumi",
+  "details": {
+    "title": "Maksāt ar bankas pārskaitījumu",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Atsauce",
+    "vatNumber": "PVN numurs",
+    "registrationNumber": "Komercreģistrs",
+    "email": "E-pasts",
+    "phone": "Tālrunis"
+  },
+  "status": {
+    "paid": {
+      "title": "Samaksāts",
+      "body": "Šis rēķins ir apmaksāts. Paldies!"
+    },
+    "partiallyPaid": {
+      "title": "Daļēji apmaksāts",
+      "body": "Joprojām neapmaksāts atlikums: {balance}."
+    },
+    "overdue": {
+      "title": "Kavēts",
+      "body": "Šī rēķina apmaksas termiņš bija {date}. Lūdzu, apmaksājiet to pēc iespējas ātrāk."
+    },
+    "cancelled": {
+      "title": "Atcelts",
+      "body": "Šis dokuments ir atcelts. Nekas nav jāmaksā."
+    },
+    "pending": {
+      "title": "Gaida maksājumu",
+      "body": "Jūsu maksājums tiek apstrādāts. Tas var aizņemt kādu brīdi."
+    },
+    "accepted": {
+      "title": "Pieņemts",
+      "body": "Šis piedāvājums ir pieņemts."
+    },
+    "declined": {
+      "title": "Noraidīts",
+      "body": "Šis piedāvājums tika noraidīts."
+    },
+    "expired": {
+      "title": "Beidzies derīgums",
+      "body": "Šis piedāvājums bija derīgs līdz {date}, un to vairs nevar pieņemt.",
+      "bodyWithoutDate": "Šī piedāvājuma derīguma termiņš ir beidzies, un to vairs nevar pieņemt."
+    }
+  },
+  "actions": {
+    "downloadPdf": "Lejupielādēt PDF",
+    "payNow": "Maksāt tagad {amount}",
+    "paying": "Notiek maksājuma lapas atvēršana",
+    "printPage": "Drukāt"
+  },
+  "pay": {
+    "methods": "Maksājiet tiešsaistē ar iDEAL, Bancontact, karti vai citu metodi.",
+    "conflict": "Par šo dokumentu vairs nekas nav jāmaksā. Pārlādējiet lapu, lai redzētu tā jaunāko stāvokli.",
+    "unavailable": "Maksājums tiešsaistē pašlaik nav pieejams. Varat samaksāt ar bankas pārskaitījumu, izmantojot tālāk norādītos rekvizītus.",
+    "rateLimited": "Pārāk daudz mēģinājumu. Uzgaidiet minūti un mēģiniet vēlreiz.",
+    "notFound": "Šī saite vairs nav derīga. Lūdziet sūtītājam jaunu saiti.",
+    "generic": "Neizdevās sākt maksājumu. Lūdzu, mēģiniet vēlreiz."
+  },
+  "accept": {
+    "title": "Pieņemt šo piedāvājumu",
+    "intro": "Ievadiet savu vārdu un e-pasta adresi, lai pieņemtu šo piedāvājumu.",
+    "name": "Pilnais vārds",
+    "email": "E-pasta adrese",
+    "emailHint": "Formāts: you@example.com",
+    "agree": "Es pieņemu šo piedāvājumu un tā noteikumus",
+    "submit": "Pieņemt piedāvājumu",
+    "submitting": "Notiek pieņemšana",
+    "nameRequired": "Ievadiet savu vārdu un uzvārdu.",
+    "emailInvalid": "Ievadiet e-pasta adresi formātā you@example.com.",
+    "agreeRequired": "Atzīmējiet izvēles rūtiņu, lai pieņemtu piedāvājumu.",
+    "errorPrefix": "Kļūda",
+    "conflict": "Šo piedāvājumu vairs nevar pieņemt. Pārlādējiet lapu, lai redzētu tā jaunāko stāvokli.",
+    "rateLimited": "Pārāk daudz mēģinājumu. Uzgaidiet minūti un mēģiniet vēlreiz.",
+    "notFound": "Šī saite vairs nav derīga. Lūdziet sūtītājam jaunu saiti.",
+    "generic": "Neizdevās saglabāt jūsu atbildi. Lūdzu, mēģiniet vēlreiz.",
+    "doneTitle": "Piedāvājums pieņemts",
+    "doneBody": "Pieņēma {name}, {when}.",
+    "thanks": "Paldies! Sūtītājs ir informēts."
+  },
+  "return": {
+    "title": "Maksājums",
+    "received": {
+      "title": "Maksājums saņemts",
+      "body": "Paldies! Jūsu maksājums ir saņemts."
+    },
+    "pending": {
+      "title": "Gaida maksājumu",
+      "body": "Jūsu maksājums vēl nav apstiprināts. Tas var aizņemt kādu brīdi: pārbaudiet vēlreiz pēc minūtes."
+    },
+    "notCompleted": {
+      "title": "Maksājums nav pabeigts",
+      "body": "Maksājums netika pabeigts, un nauda netika iekasēta. Varat mēģināt vēlreiz."
+    },
+    "tryAgain": "Mēģināt vēlreiz",
+    "refresh": "Pārbaudīt vēlreiz",
+    "back": "Atpakaļ uz dokumentu"
+  }
+}

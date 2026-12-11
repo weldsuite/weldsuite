@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "defaultTitle": "Foirm",
+    "landingTitle": "WeldForms",
+    "landingDescription": "Foirmeacha agus suirbhéanna a rinneadh le WeldForms."
+  },
+  "landing": {
+    "title": "WeldForms",
+    "body": "Oscail nasc foirme chun freagra a thabhairt uirthi."
+  },
+  "notFound": {
+    "title": "Níor aimsíodh an fhoirm",
+    "body": "Ní threoraíonn an nasc seo chuig foirm. Seiceáil an seoladh, nó fiafraigh den duine a sheol é."
+  },
+  "states": {
+    "closed": {
+      "title": "Tá an fhoirm seo dúnta",
+      "body": "Níl sí ag glacadh le freagraí faoi láthair."
+    },
+    "not_open_yet": {
+      "title": "Níl an fhoirm seo oscailte go fóill",
+      "body": "Tosóidh sí ag glacadh le freagraí níos déanaí. Bain triail eile as ansin."
+    },
+    "past_close_date": {
+      "title": "Tá an fhoirm seo dúnta",
+      "body": "Tá an dáta dúnta imithe thart, mar sin ní ghlacann sí le freagraí a thuilleadh."
+    },
+    "limit_reached": {
+      "title": "Tá an fhoirm seo lán",
+      "body": "Shroich sí an líon uasta freagraí."
+    },
+    "over_quota": {
+      "title": "Ní féidir leis an bhfoirm seo freagraí a ghlacadh anois",
+      "body": "Déan teagmháil leis an duine a sheol an nasc chugat."
+    },
+    "suspended": {
+      "title": "Níl an fhoirm seo ar fáil",
+      "body": "Tógadh as líne í tar éis tuairisce."
+    },
+    "held": {
+      "title": "Níl an fhoirm seo ar fáil go fóill",
+      "body": "Tá sí á hathbhreithniú agus beidh sí ar ais má éiríonn léi."
+    },
+    "unpublished": {
+      "title": "Níl an fhoirm seo ar fáil",
+      "body": "Níor foilsíodh í go fóill."
+    }
+  },
+  "members": {
+    "title": "Ní féidir ach le baill an spáis oibre freagra a thabhairt",
+    "body": "Sínigh isteach i WeldSuite chun an fhoirm seo a oscailt.",
+    "button": "Oscail i WeldSuite"
+  },
+  "completed": {
+    "title": "Thug tú freagra cheana",
+    "body": "Glacann an fhoirm seo le freagra amháin an duine. Go raibh maith agat as do fhreagra."
+  },
+  "invitation": {
+    "revokedTitle": "Níl an cuireadh seo bailí a thuilleadh",
+    "revokedBody": "Tharraing an duine a sheol é siar. Iarr nasc nua air.",
+    "invalidTitle": "Ní oibríonn an nasc cuiridh seo",
+    "invalidBody": "Seiceáil gur chóipeáil tú an nasc ar fad, nó fiafraigh den duine a sheol é."
+  },
+  "loading": "Ag oscailt na foirme",
+  "error": {
+    "title": "Chuaigh rud éigin ar strae",
+    "body": "Níorbh fhéidir an fhoirm a oscailt. Seiceáil do cheangal agus bain triail eile as.",
+    "retry": "Bain triail eile as"
+  },
+  "submit": {
+    "rejected": "Níor glacadh le do fhreagraí. Fan cúpla soicind agus seol arís iad.",
+    "rateLimited": "Tá an iomarca freagraí á seoladh faoi láthair. Fan nóiméad agus bain triail eile as.",
+    "alreadySubmitted": "Seoladh na freagraí seo cheana.",
+    "failed": "Níorbh fhéidir do fhreagraí a sheoladh. Bain triail eile as."
+  },
+  "verify": {
+    "emailTitle": "Fíoraigh do sheoladh ríomhphoist",
+    "emailBody": "Iarrann an fhoirm seo seoladh ríomhphoist fíoraithe. Seolfaimid cód 6 dhigit chugat.",
+    "emailLabel": "Seoladh ríomhphoist",
+    "emailPlaceholder": "name@example.com",
+    "sendCode": "Seol cód",
+    "sending": "Ag seoladh",
+    "codeTitle": "Cuir isteach do chód",
+    "codeBody": "Sheolamar cód 6 dhigit chuig {email}. Tá sé bailí ar feadh 10 nóiméad.",
+    "codeLabel": "Cód 6 dhigit",
+    "verify": "Lean ar aghaidh",
+    "verifying": "Seiceála",
+    "wrongCode": "Níl an cód sin ceart. {attemptsLeft} iarracht fágtha.",
+    "locked": "An iomarca códanna mícheart. Bain triail eile as i gceann 15 nóiméad.",
+    "rateLimited": "An iomarca iarratas. Fan nóiméad agus bain triail eile as.",
+    "resend": "Seol cód nua",
+    "changeEmail": "Úsáid seoladh eile",
+    "sent": "Tá cód nua ar an mbealach.",
+    "botFailed": "Theip ar an seiceáil gur duine thú. Athluchtaigh an leathanach agus bain triail eile as.",
+    "generic": "Níor oibrigh sé sin. Bain triail eile as."
+  },
+  "botCheck": {
+    "checking": "Ag seiceáil gur duine thú",
+    "unavailable": "Níorbh fhéidir an seiceáil gur duine thú a luchtú. Díchumasaigh blocálaithe inneachair don leathanach seo agus athluchtaigh."
+  },
+  "footer": {
+    "badge": "Déanta le WeldForms",
+    "passwords": "Ná seol pasfhocail trí WeldForms riamh.",
+    "report": "Tuairiscigh mí-úsáid"
+  },
+  "report": {
+    "title": "Tuairiscigh an fhoirm seo",
+    "body": "Inis dúinn cad atá cearr léi. Athbhreithníonn ár bhfoireann gach tuarascáil.",
+    "reasonLabel": "Cad atá cearr?",
+    "reasons": {
+      "phishing": "Iarrann sí pasfhocail nó déanann sí iarracht faisnéis a ghoid",
+      "spam": "Is turscar é",
+      "illegal": "Tá sé mídhleathach nó díobhálach",
+      "other": "Rud éigin eile"
+    },
+    "detailsLabel": "Sonraí (roghnach)",
+    "detailsPlaceholder": "Cad a chonaic tú?",
+    "emailLabel": "Do ríomhphost (roghnach)",
+    "emailPlaceholder": "Ionas gur féidir linn leanúint suas",
+    "cancel": "Cealaigh",
+    "submit": "Seol an tuarascáil",
+    "submitting": "Ag seoladh",
+    "thanksTitle": "Go raibh maith agat",
+    "thanksBody": "Fuaireamar do thuarascáil.",
+    "failed": "Níorbh fhéidir an tuarascáil a sheoladh. Bain triail eile as.",
+    "close": "Dún"
+  },
+  "renderer": {
+    "next": "Ar aghaidh",
+    "ok": "OK",
+    "submit": "Cuir isteach",
+    "back": "Ar ais",
+    "start": "Tosaigh",
+    "shiftEnterHint": "Shift + Enter chun briseadh líne a dhéanamh",
+    "typeAnswer": "Clóscríobh do fhreagra anseo...",
+    "other": "Eile",
+    "otherPlaceholder": "Clóscríobh do fhreagra",
+    "chooseUpTo": "Roghnaigh suas le {max}",
+    "chooseAtLeast": "Roghnaigh {min} ar a laghad",
+    "chooseBetween": "Roghnaigh {min} go {max}",
+    "chooseAny": "Roghnaigh an oiread agus is mian leat",
+    "yes": "Tá",
+    "no": "Níl",
+    "accept": "Glacaim leis",
+    "decline": "Ní ghlacaim leis",
+    "select": "Roghnaigh rogha",
+    "search": "Cuardaigh",
+    "noResults": "Gan torthaí",
+    "dropFiles": "Scaoil comhaid anseo",
+    "browse": "Roghnaigh comhad",
+    "removeFile": "Bain {name}",
+    "uploading": "Ag uaslódáil",
+    "uploadFailed": "Theip ar an uaslódáil. Bain triail eile as.",
+    "fileTooLarge": "Tá an comhad sin níos mó ná {max} MB.",
+    "fileTypeNotAllowed": "Ní cheadaítear an cineál comhaid sin.",
+    "signatureHint": "Sínigh sa bhosca",
+    "signatureClear": "Glan",
+    "signatureSaving": "Ag sábháil do shínithe",
+    "signatureSaved": "Sábháladh an síniú",
+    "rankingHint": "Tarraing na roghanna, nó úsáid na saigheada, chun iad a chur in ord",
+    "rankingKeep": "Coinnigh an t-ord seo",
+    "moveUp": "Bog {item} suas",
+    "moveDown": "Bog {item} síos",
+    "ratingOption": "{value} as {max}",
+    "progressLabel": "Dul chun cinn",
+    "progressPercent": "{percent}% críochnaithe",
+    "progressProportion": "{current} as {total}",
+    "pageOf": "Leathanach {current} as {total}",
+    "day": "Lá",
+    "month": "Mí",
+    "year": "Bliain",
+    "firstName": "Céadainm",
+    "lastName": "Sloinne",
+    "email": "Ríomhphost",
+    "phone": "Guthán",
+    "company": "Cuideachta",
+    "line1": "Seoladh",
+    "line2": "Líne seolta 2",
+    "city": "Cathair",
+    "state": "Stát nó cúige",
+    "postalCode": "Cód poist",
+    "country": "Tír",
+    "required": "riachtanach",
+    "optional": "roghnach",
+    "submitting": "Ag seoladh",
+    "submitFailed": "Níorbh fhéidir do fhreagraí a sheoladh. Seiceáil do cheangal agus bain triail eile as.",
+    "fixErrors": "Tá aird ag teastáil ó roinnt freagraí.",
+    "yourScore": "Do scór: {score}",
+    "quizHeading": "Do fhreagraí",
+    "quizCorrect": "Ceart",
+    "quizIncorrect": "Mícheart",
+    "yourAnswer": "Do fhreagra",
+    "correctAnswer": "An freagra ceart",
+    "noAnswer": "Gan freagra",
+    "redirecting": "Ag tabhairt ar aghaidh thú...",
+    "previewRedirect": "Seoltar freagróirí chuig {url}",
+    "video": "Físeán",
+    "errors": {
+      "required": "Teastaíonn freagra ón gceist seo",
+      "invalid": "Níl an freagra sin bailí",
+      "invalid_email": "Cuir isteach seoladh ríomhphoist bailí",
+      "invalid_url": "Cuir isteach seoladh gréasáin bailí",
+      "invalid_phone": "Cuir isteach uimhir ghutháin bhailí",
+      "invalid_date": "Cuir isteach dáta bailí",
+      "date_too_early": "Ní féidir leis an dáta a bheith roimh {min}",
+      "date_too_late": "Ní féidir leis an dáta a bheith tar éis {max}",
+      "too_long": "Úsáid {max} carachtar ar a mhéad",
+      "too_small": "Caithfidh an uimhir a bheith {min} ar a laghad",
+      "too_large": "Caithfidh an uimhir a bheith {max} ar a mhéad",
+      "not_integer": "Úsáid slánuimhir",
+      "too_many_decimals": "Úsáid {decimals} deachúil ar a mhéad",
+      "invalid_choice": "Roghnaigh ceann de na roghanna",
+      "too_few_choices": "Roghnaigh {min} ar a laghad",
+      "too_many_choices": "Roghnaigh {max} ar a mhéad",
+      "must_accept": "Caithfidh tú glacadh leis chun leanúint ar aghaidh",
+      "too_many_files": "Is féidir leat {max} comhad a chur leis ar a mhéad"
+    }
+  }
+}

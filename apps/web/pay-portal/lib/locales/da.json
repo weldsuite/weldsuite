@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Se, download og betal din faktura, eller accepter dit tilbud.",
+  "home": {
+    "title": "Fakturaer og tilbud",
+    "body": "Åbn linket i den e-mail, du har modtaget, for at se din faktura eller dit tilbud, downloade det og betale eller acceptere det online."
+  },
+  "invalid": {
+    "title": "Dette link er ikke længere gyldigt",
+    "body": "Dette link er ikke længere gyldigt. Bed afsenderen om et nyt."
+  },
+  "error": {
+    "title": "Noget gik galt",
+    "body": "Vi kunne ikke indlæse denne side. Kontrollér din forbindelse, og prøv igen.",
+    "retry": "Prøv igen"
+  },
+  "kind": {
+    "invoice": "Faktura",
+    "quote": "Citat"
+  },
+  "from": "Fra",
+  "billTo": "Faktureres til",
+  "quoteFor": "Udarbejdet til",
+  "issueDate": "Udstedelsesdato",
+  "dueDate": "Forfaldsdato",
+  "validUntil": "Gyldig til",
+  "lines": {
+    "caption": "Linjer",
+    "description": "Beskrivelse",
+    "quantity": "Antal",
+    "unitPrice": "Enhedspris",
+    "vat": "Moms",
+    "total": "I alt"
+  },
+  "totals": {
+    "subtotal": "Delsum",
+    "vatAt": "Moms {rate}%",
+    "total": "I alt",
+    "paid": "Betalt",
+    "balanceDue": "Skyldigt beløb"
+  },
+  "notes": "Noter",
+  "paymentTerms": "Betalingsbetingelser",
+  "details": {
+    "title": "Betal via bankoverførsel",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Reference",
+    "vatNumber": "Momsnummer",
+    "registrationNumber": "Handelskammer",
+    "email": "E-mail",
+    "phone": "Telefon"
+  },
+  "status": {
+    "paid": {
+      "title": "Betalt",
+      "body": "Denne faktura er betalt. Tak."
+    },
+    "partiallyPaid": {
+      "title": "Delvist betalt",
+      "body": "Et restbeløb på {balance} er stadig udestående."
+    },
+    "overdue": {
+      "title": "Forfalden",
+      "body": "Denne faktura forfaldt den {date}. Betal den venligst hurtigst muligt."
+    },
+    "cancelled": {
+      "title": "Annulleret",
+      "body": "Dette dokument er annulleret. Der er intet at betale."
+    },
+    "pending": {
+      "title": "Betaling afventer",
+      "body": "Din betaling behandles. Det kan tage et øjeblik."
+    },
+    "accepted": {
+      "title": "Accepteret",
+      "body": "Dette tilbud er accepteret."
+    },
+    "declined": {
+      "title": "Afvist",
+      "body": "Dette tilbud blev afvist."
+    },
+    "expired": {
+      "title": "Udløbet",
+      "body": "Dette tilbud var gyldigt til {date} og kan ikke længere accepteres.",
+      "bodyWithoutDate": "Dette tilbud er udløbet og kan ikke længere accepteres."
+    }
+  },
+  "actions": {
+    "downloadPdf": "Download PDF",
+    "payNow": "Betal nu {amount}",
+    "paying": "Åbner betalingssiden",
+    "printPage": "Udskriv"
+  },
+  "pay": {
+    "methods": "Betal online med iDEAL, Bancontact, kort eller en anden metode.",
+    "conflict": "Der er intet tilbage at betale på dette dokument. Genindlæs siden for at se den seneste status.",
+    "unavailable": "Onlinebetaling er ikke tilgængelig lige nu. Du kan betale via bankoverførsel med oplysningerne nedenfor.",
+    "rateLimited": "For mange forsøg. Vent et minut, og prøv igen.",
+    "notFound": "Dette link er ikke længere gyldigt. Bed afsenderen om et nyt.",
+    "generic": "Vi kunne ikke starte betalingen. Prøv igen."
+  },
+  "accept": {
+    "title": "Accepter dette tilbud",
+    "intro": "Angiv dit navn og din e-mailadresse for at acceptere dette tilbud.",
+    "name": "Fulde navn",
+    "email": "Vis e-mailadresse",
+    "emailHint": "Format: you@example.com",
+    "agree": "Jeg accepterer dette tilbud og dets vilkår",
+    "submit": "Accepter tilbud",
+    "submitting": "Accepterer",
+    "nameRequired": "Angiv dit fulde navn.",
+    "emailInvalid": "Angiv en e-mailadresse i formatet you@example.com.",
+    "agreeRequired": "Sæt flueben i feltet for at acceptere tilbuddet.",
+    "errorPrefix": "Fejl",
+    "conflict": "Dette tilbud kan ikke længere accepteres. Genindlæs siden for at se den seneste status.",
+    "rateLimited": "For mange forsøg. Vent et minut, og prøv igen.",
+    "notFound": "Dette link er ikke længere gyldigt. Bed afsenderen om et nyt.",
+    "generic": "Vi kunne ikke gemme dit svar. Prøv igen.",
+    "doneTitle": "Tilbud accepteret",
+    "doneBody": "Accepteret af {name} den {when}.",
+    "thanks": "Tak. Afsenderen har fået besked."
+  },
+  "return": {
+    "title": "Udbetaling",
+    "received": {
+      "title": "Betaling modtaget",
+      "body": "Tak. Din betaling er modtaget."
+    },
+    "pending": {
+      "title": "Betaling afventer",
+      "body": "Din betaling er ikke bekræftet endnu. Det kan tage et øjeblik: tjek igen om et minut."
+    },
+    "notCompleted": {
+      "title": "Betaling ikke gennemført",
+      "body": "Betalingen blev ikke gennemført, og der blev ikke trukket noget. Du kan prøve igen."
+    },
+    "tryAgain": "Prøv igen",
+    "refresh": "Kontrollér igen",
+    "back": "Tilbage til dokumentet"
+  }
+}

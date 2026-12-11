@@ -39,6 +39,10 @@ pub(crate) enum Purpose {
     PayLink,
     /// A new payment method: a zero-amount first payment.
     Mandate,
+    /// A new workspace's trial (ADR BILL-020): a zero-amount first payment
+    /// by card whose mandate starts the trial of the plan it names; the
+    /// first charge is the renewal when the trial ends.
+    Trial,
     /// A credit package (BILL-013's top-up), its VAT on top: the payment is
     /// the top-up's, this row prices and invoices it ([`crate::top_up`]).
     Credits,
@@ -59,6 +63,7 @@ impl Purpose {
             Self::Renewal => "renewal",
             Self::PayLink => "pay_link",
             Self::Mandate => "mandate",
+            Self::Trial => "trial",
             Self::Credits => "credits",
             Self::Addon => "addon",
             Self::StorefrontFees => "storefront_fees",

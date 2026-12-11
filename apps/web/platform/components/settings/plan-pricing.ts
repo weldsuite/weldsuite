@@ -28,12 +28,17 @@ const PAID_STATUSES = new Set(['active', 'past_due']);
  * Mollie's subscription sends its price only while a paid period runs, and
  * the price may be 0: staff can make a workspace's seats free, and its seats
  * still change (at no charge). A comp, a trial and a plan that ended into its
- * grace period send none, and changing their seats is refused. Global sends
+ * grace period send none, and changing their seats is refused; a trial of a
+ * plan is the exception (its changes apply at once, with no charge). Global sends
  * no price, so there an active or past-due plan other than Free counts.
  */
 export function hasRunningPlan(subscription: PlanOfSubscription | null | undefined): boolean {
   if (!subscription) return false;
-  if (subscription.provider === 'mollie') return typeof subscription.pricePerCycle === 'number';
+  if (subscription.provider === 'mollie') {
+    // A trial sends no price yet, but its plan runs: seats change at once, at no charge.
+    if (subscription.status === 'trialing') return !!subscription.planId;
+    return typeof subscription.pricePerCycle === 'number';
+  }
   return (
     !!subscription.planId &&
     (subscription.planSlug ?? 'free').toLowerCase() !== 'free' &&

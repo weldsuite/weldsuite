@@ -1,0 +1,125 @@
+{
+  "rating": {
+    "prompt": "Kā mums veicās?",
+    "hint": "Novērtējiet šo sarunu",
+    "star": "{rating} no 5",
+    "labels": [
+      "Briesmīgi",
+      "Slikti",
+      "Labi",
+      "Laba",
+      "Lieliski"
+    ],
+    "commentPlaceholder": "Pastāstiet vairāk (neobligāti)",
+    "submit": "Sūtīt",
+    "thanks": "Paldies par atsauksmi!",
+    "failed": "Neizdevās nosūtīt jūsu vērtējumu. Lūdzu, mēģiniet vēlreiz.",
+    "rated": "Jūs novērtējāt šo sarunu ar {rating}/5"
+  },
+  "away": {
+    "title": "Pašlaik mēs neesam pieejami",
+    "message": "Atstājiet ziņojumu, un mēs jums atbildēsim pa e-pastu.",
+    "backAt": "Būsim pieejami plkst. {time}",
+    "backOn": "Būsim pieejami {day} plkst. {time}",
+    "emailTitle": "Atstājiet savu e-pasta adresi, lai mēs varētu atbildēt",
+    "emailHint": "Pašlaik mēs neesam pieejami, tāpēc atbildēsim pa e-pastu."
+  },
+  "replyTime": {
+    "few_minutes": "Parasti atbild dažu minūšu laikā",
+    "hour": "Parasti atbild stundas laikā",
+    "few_hours": "Parasti atbild dažu stundu laikā",
+    "day": "Parasti atbild dienas laikā"
+  },
+  "signIn": {
+    "title": "Piesakieties, lai tērzētu ar mums",
+    "message": "Piesakieties vietnē {site}, lai tērzētu ar mums.",
+    "messageNoSite": "Piesakieties šajā tīmekļa vietnē, lai tērzētu ar mums.",
+    "hint": "Pēc pieteikšanās jūsu sarunas būs redzamas šeit."
+  },
+  "selfService": {
+    "suggestionsTitle": "Šie raksti varētu palīdzēt",
+    "openArticle": "Atvērt rakstu",
+    "showExcerpt": "Rādīt kopsavilkumu",
+    "hideExcerpt": "Paslēpt kopsavilkumu",
+    "dismiss": "Noraidīt"
+  },
+  "thread": {
+    "you": "Jūs",
+    "justNow": "Tikko"
+  },
+  "common": {
+    "close": "Aizvērt",
+    "back": "Atpakaļ",
+    "support": "Atbalsts",
+    "conversation": "Saruna"
+  },
+  "launcher": {
+    "open": "Atvērt palīdzības logrīku",
+    "close": "Aizvērt palīdzības logrīku",
+    "logoAlt": "Palīdzība"
+  },
+  "nav": {
+    "home": "Sākums",
+    "messages": "Ziņojumi"
+  },
+  "home": {
+    "greeting": "Sveiki, {name} 👋",
+    "greetingNoName": "Sveiki 👋",
+    "recentMessage": "Jaunākais ziņojums",
+    "sendMessage": "Nosūtiet mums ziņojumu"
+  },
+  "messages": {
+    "title": "Ziņojumi",
+    "empty": "Nav ziņojumu",
+    "emptyHint": "Šeit tiks rādīti komandas ziņojumi",
+    "closed": "Slēgti"
+  },
+  "conversation": {
+    "notSent": "Nav nosūtīts · Pieskarieties, lai mēģinātu vēlreiz",
+    "sending": "Sūta…",
+    "closedEvent": "Saruna aizvērta",
+    "reopenedEvent": "Saruna atkārtoti atvērta",
+    "assignedEvent": "Sarunai pievienojās komandas biedrs",
+    "replySoon": "Komanda atbildēs, tiklīdz varēs",
+    "typing": "{name} raksta…",
+    "typingLabel": "Raksta",
+    "closedNotice": "Šī saruna tika slēgta. Nosūtiet ziņojumu, lai to atkārtoti atvērtu.",
+    "askPlaceholder": "Uzdodiet jautājumu…",
+    "replyPlaceholder": "Rakstiet atbildi…",
+    "messageLabel": "Ziņojums",
+    "attach": "Pievienot failu",
+    "send": "Sūtīt",
+    "removeFile": "Noņemt {name}"
+  },
+  "attachments": {
+    "tooMany": {
+      "zero": "Varat pievienot līdz {count} failiem",
+      "one": "Varat pievienot līdz {count} failam",
+      "other": "Varat pievienot līdz {count} failiem"
+    },
+    "unsupportedType": "Šis faila tips netiek atbalstīts",
+    "tooLarge": "Fails ir pārāk liels (maks. {size} MB)",
+    "uploadFailed": "Augšupielāde neizdevās"
+  },
+  "email": {
+    "notifiedAt": "Jūs saņemsiet paziņojumu uz {email}",
+    "title": "Saņemt paziņojumu pa e-pastu",
+    "hint": "Kad atbildēsim, nosūtīsim jums e-pastu, ja jūs vairs nebūsiet šeit.",
+    "placeholder": "you@example.com",
+    "save": "Saglabāt",
+    "invalid": "Lūdzu, ievadiet derīgu e-pasta adresi."
+  },
+  "time": {
+    "now": "tagad",
+    "minutes": "{count} min",
+    "hours": "{count} st.",
+    "days": "{count} d."
+  },
+  "poweredBy": "Nodrošina",
+  "errors": {
+    "title": "Kaut kas nogāja greizi",
+    "body": "Logrīkā radās kļūda.",
+    "retry": "Mēģināt vēlreiz",
+    "loadFailed": "Tērzēšanu neizdevās ielādēt. Mēģiniet vēlreiz vēlāk."
+  }
+}

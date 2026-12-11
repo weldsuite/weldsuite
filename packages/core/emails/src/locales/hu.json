@@ -1,0 +1,895 @@
+{
+  "layout": {
+    "sentVia": "Küldte: {product}",
+    "linkFallback": "Vagy nyissa meg ezt a hivatkozást:"
+  },
+  "dates": {
+    "allDay": "{date} (egész nap)",
+    "months": [
+      "január",
+      "február",
+      "március",
+      "április",
+      "május",
+      "június",
+      "július",
+      "augusztus",
+      "szeptember",
+      "október",
+      "november",
+      "december"
+    ]
+  },
+  "calendar": {
+    "subject": {
+      "invite": "Meghívó: {title}",
+      "update": "Frissítve: {title}",
+      "reschedule": "Átütemezve: {title}",
+      "cancel": "Lemondva: {title}",
+      "removed": "Eltávolították Önt innen: {title}",
+      "restored": "Újra megtartva: {title}"
+    },
+    "preview": {
+      "invite": "{organizer} meghívta Önt ide: {title}",
+      "update": "{organizer} frissítette: {title}",
+      "reschedule": "{organizer} új időpontra helyezte: {title}",
+      "cancel": "{organizer} lemondta: {title}",
+      "removed": "{organizer} eltávolította Önt innen: {title}",
+      "restored": "{organizer} újra megtartja: {title}"
+    },
+    "intro": {
+      "invite": "{organizer} meghívta Önt egy eseményre.",
+      "update": "{organizer} frissített egy eseményt.",
+      "reschedule": "{organizer} új időpontra helyezett egy eseményt.",
+      "cancel": "{organizer} lemondott egy eseményt.",
+      "removed": "{organizer} eltávolította Önt egy eseményről.",
+      "restored": "{organizer} újra megtartja a lemondott eseményt."
+    },
+    "when": "Mikor",
+    "where": "Hol",
+    "joinWeldMeet": "Csatlakozás a WeldMeet megbeszéléshez",
+    "joinVideo": "Csatlakozás a videomegbeszéléshez",
+    "viewInCalendar": "Megtekintés a WeldCalendarban",
+    "footer": "Ha nem számított erre a meghívásra, figyelmen kívül hagyhatja ezt az e-mailt."
+  },
+  "meet": {
+    "subject": "{organizer} meghívta Önt ide: {title}",
+    "intro": "{organizer} meghívta Önt egy videomegbeszélésre.",
+    "when": "Mikor",
+    "join": "Csatlakozás a megbeszéléshez",
+    "noAccount": "Fiók nem szükséges. A hivatkozás a böngészőjében nyitja meg a megbeszélést.",
+    "footer": "Ha nem számított erre a meghívásra, figyelmen kívül hagyhatja ezt az e-mailt."
+  },
+  "booking": {
+    "subject": {
+      "confirmed": "Foglalás megerősítve: {page}, {date}",
+      "rescheduled": "Foglalás átütemezve: {page}, {date}",
+      "cancelled": "Foglalás lemondva: {page}, {date}",
+      "guest": "Meghívó: {page}, {date}"
+    },
+    "preview": {
+      "confirmed": "A(z) {host} nevű személlyel tervezett megbeszélése megerősítve: {date}.",
+      "rescheduled": "A(z) {host} nevű személlyel tervezett megbeszélése áthelyezve ide: {date}.",
+      "cancelled": "A(z) {host} nevű személlyel tervezett, {date} időpontú megbeszélése lemondva.",
+      "guest": "{booker} hozzáadta Önt a(z) {host} nevű személlyel tartandó, {date} időpontú megbeszéléshez."
+    },
+    "kicker": {
+      "confirmed": "Foglalás megerősítve",
+      "rescheduled": "Foglalás átütemezve",
+      "cancelled": "Foglalás lemondva",
+      "guest": "Meghívást kapott"
+    },
+    "intro": {
+      "confirmed": "Kedves {name}! A(z) {host} nevű személlyel tervezett megbeszélése megerősítve. A meghívó csatolva van, így hozzáadhatja a naptárához.",
+      "rescheduled": "Kedves {name}! A(z) {host} nevű személlyel tervezett megbeszélése új időpontra került. A frissített meghívó csatolva van.",
+      "cancelled": "Kedves {name}! A(z) {host} nevű személlyel tervezett megbeszélése lemondva.",
+      "guest": "{booker} vendégként hozzáadta Önt a(z) {host} nevű személlyel tartandó megbeszéléshez. A meghívó csatolva van."
+    },
+    "host": "Házigazda",
+    "date": "Dátum",
+    "time": "Idő",
+    "location": "Helyszín",
+    "phone": "Telefon",
+    "videoCall": "Videohívás",
+    "joinVideoCall": "Csatlakozás a videohíváshoz",
+    "messageFrom": "Üzenet tőle: {host}",
+    "manage": {
+      "withLinks": "Módosítani szeretne? Ezt a foglalást {reschedule} vagy {cancel}, illetve válaszoljon erre az e-mailre, hogy elérje: {host}.",
+      "withoutLinks": "Módosítani szeretne? Válaszoljon erre az e-mailre, hogy elérje: {host}.",
+      "cancelled": "Tévedés volt, vagy szeretne újra foglalni? Válaszoljon erre az e-mailre, hogy elérje: {host}.",
+      "guest": "Kérdése van? Válaszoljon erre az e-mailre, hogy elérje: {host}.",
+      "reschedule": "átütemezheti",
+      "cancel": "lemondhatja"
+    }
+  },
+  "workspaceInvite": {
+    "subject": "{inviter} meghívta Önt a(z) {workspace} munkaterületre a WeldSuite-on",
+    "preview": "Csatlakozzon a(z) {workspace} munkaterülethez a WeldSuite-on.",
+    "intro": "{inviter} meghívta, hogy csatlakozzon ide:",
+    "body": "Meghívást kapott a(z) {workspace} munkaterületre a WeldSuite-on, {role} szerepkörrel. A kezdéshez fogadja el a meghívást.",
+    "accept": "Meghívó elfogadása",
+    "footer": "Ezt a meghívót a(z) {email} címre küldtük. Ha nem számított rá, figyelmen kívül hagyhatja ezt az e-mailt."
+  },
+  "notifications": {
+    "open": "Megnyitás a WeldSuite-ban",
+    "footer": "Azért kapja ezt, mert az e-mail-értesítések be vannak kapcsolva.",
+    "manage": "Értesítési beállítások"
+  },
+  "task": {
+    "subject": "{assigner} hozzárendelte Önhöz: {title}",
+    "intro": "{assigner} hozzárendelt Önhöz egy feladatot.",
+    "project": "Projekt",
+    "priority": "Prioritás",
+    "due": "Esedékes",
+    "view": "Feladat megtekintése",
+    "priorities": {
+      "low": "Alacsony",
+      "medium": "Közepes",
+      "high": "Magas",
+      "urgent": "Sürgős"
+    }
+  },
+  "digest": {
+    "subject": {
+      "overdue": "Az Ön feladatai: {count} lejárt",
+      "upcoming": "Az Ön mai feladatai: {count}"
+    },
+    "preview": "{overdue} lejárt, {today} ma esedékes, {week} ezen a héten esedékes.",
+    "kicker": "Napi összefoglaló · {date}",
+    "heading": "Az Ön feladatai",
+    "intro": "Kedves {name}! Ezek a mai teendői.",
+    "overdue": "Lejárt",
+    "today": "Ma esedékes",
+    "week": "Ezen a héten esedékes",
+    "personal": "Személyes",
+    "viewAll": "Összes feladat megtekintése",
+    "footer": "Azért kapja ezt, mert tagja a(z) {workspace} munkaterületnek.",
+    "manage": "Összefoglaló beállításai"
+  },
+  "deskReport": {
+    "subject": "WeldDesk-jelentés: {report} ({period})",
+    "preview": "{report}, {period}.",
+    "kicker": "WeldDesk-jelentés · {period}",
+    "overview": "Áttekintés",
+    "introOverview": "Hogyan teljesített a csapat ebben az időszakban, az előző időszakhoz képest.",
+    "introSaved": "A jelentés legfrissebb számai.",
+    "kpi": {
+      "created": "Új jegyek",
+      "resolved": "Megoldva",
+      "firstResponseMedian": "Első válasz (medián)",
+      "resolutionMedian": "Megoldás (medián)",
+      "slaCompliance": "SLA-teljesítés",
+      "csat": "CSAT"
+    },
+    "periodRange": "{start} – {end}",
+    "noValue": "Nincs adat",
+    "noChange": "nincs változás",
+    "newValue": "új",
+    "points": "pont",
+    "units": {
+      "second": "mp",
+      "minute": "p",
+      "hour": "ó",
+      "day": "n"
+    },
+    "backlog": "Jelenlegi hátralék",
+    "backlogOpen": "Megnyitás",
+    "backlogUnassigned": "Nincs kiosztva",
+    "backlogWaiting": "A csapatra vár",
+    "agents": "Legjobb munkatársak",
+    "agentResolved": "{count} megoldva",
+    "csatShort": "CSAT",
+    "noData": "{title}: nincs adat.",
+    "open": "Jelentés megnyitása",
+    "csvAttached": "A számokat CSV-fájlként csatoltuk.",
+    "footer": "{name} ütemezte ezt a jelentést („{schedule}”) a WeldDeskben. A leállításhoz kapcsolja ki az ütemezést a Jelentések alatt.",
+    "footerNoName": "Ezt a jelentést a(z) „{schedule}” ütemezés küldi a WeldDeskben. A leállításhoz kapcsolja ki az ütemezést a Jelentések alatt."
+  },
+  "portal": {
+    "subject": {
+      "code": "Az Ön {portal} bejelentkezési kódja: {code}",
+      "link": "Bejelentkezés ide: {portal}"
+    },
+    "preview": "A bejelentkezési kódja: {code}.",
+    "kickerCode": "Az Ön bejelentkezési kódja",
+    "kickerLink": "Bejelentkezés",
+    "useLink": "Vagy adja meg ezt a kódot:",
+    "useCode": "Adja meg ezt a kódot a bejelentkezéshez:",
+    "signIn": "Bejelentkezés",
+    "expiresCode": "A kód {minutes} perc múlva lejár.",
+    "expiresLink": "A hivatkozás és a kód {minutes} perc múlva lejár.",
+    "footer": "Ha nem Ön próbált bejelentkezni, figyelmen kívül hagyhatja ezt az e-mailt."
+  },
+  "auth": {
+    "verifyEmail": {
+      "subject": "Erősítse meg e-mail-címét a WeldSuite-hoz",
+      "preview": "A megerősítő kódja: {code}.",
+      "kicker": "Erősítse meg e-mail-címét",
+      "heading": "Üdvözli a WeldSuite",
+      "body": "A fiókja beállításának befejezéséhez erősítse meg ezt a címet.",
+      "confirm": "E-mail-cím megerősítése",
+      "useCode": "Vagy adja meg ezt a kódot a bejelentkezési képernyőn:",
+      "expires": "A hivatkozás és a kód {minutes} perc múlva lejár.",
+      "footer": "Ha nem Ön hozott létre WeldSuite-fiókot, figyelmen kívül hagyhatja ezt az e-mailt."
+    },
+    "signInCode": {
+      "subject": "Az Ön WeldSuite bejelentkezési kódja: {code}",
+      "preview": "A bejelentkezési kódja: {code}.",
+      "kicker": "Az Ön bejelentkezési kódja",
+      "heading": "Bejelentkezés a WeldSuite-ba",
+      "body": "Adja meg ezt a kódot a bejelentkezés befejezéséhez:",
+      "expires": "A kód {minutes} perc múlva lejár.",
+      "footer": "Ha nem Ön próbált bejelentkezni, lehet, hogy valaki ismeri a jelszavát. Módosítsa minél hamarabb."
+    },
+    "passwordReset": {
+      "subject": "WeldSuite-jelszó visszaállítása",
+      "preview": "Válasszon új jelszót ehhez: {email}.",
+      "kicker": "Jelszó-visszaállítás",
+      "heading": "Válasszon új jelszót",
+      "body": "Kérelem érkezett a(z) {email} jelszavának visszaállítására.",
+      "reset": "Jelszó visszaállítása",
+      "useCode": "Vagy adja meg ezt a kódot a visszaállítási képernyőn:",
+      "expires": "A hivatkozás és a kód {minutes} perc múlva lejár.",
+      "footer": "Ha nem Ön kérte, figyelmen kívül hagyhatja ezt az e-mailt. A jelszava változatlan marad."
+    }
+  },
+  "statusReport": {
+    "subject": "Állapotjelentés: {project}, {period} ({status})",
+    "preview": "{project}: {status}. Állapotjelentés ehhez az időszakhoz: {period}.",
+    "kicker": "Állapotjelentés · {period}",
+    "intro": "Kedves {name}! Itt a legfrissebb állapotjelentés.",
+    "introNoName": "Itt a legfrissebb állapotjelentés.",
+    "statusLabel": "Általános állapot",
+    "status": {
+      "green": "Rendben",
+      "amber": "Veszélyben",
+      "red": "Késésben"
+    },
+    "publishedBy": "Közzétette: {name}.",
+    "view": "A teljes jelentés megtekintése",
+    "footer": "Azért kapja ezt, mert követi a(z) {project} projektet."
+  },
+  "portalInvite": {
+    "subject": "Meghívták a(z) {project} projekt követésére",
+    "preview": "{inviter} meghívta Önt a(z) {project} projekt követésére.",
+    "previewNoInviter": "Meghívták a(z) {project} projekt követésére.",
+    "kicker": "{inviter} meghívta Önt egy projekt követésére",
+    "kickerNoInviter": "Meghívták egy projekt követésére",
+    "greeting": "Kedves {name}!",
+    "greetingNoName": "Üdvözöljük!",
+    "body": "A(z) {workspace} projektportálján követheti a projekt előrehaladását, elolvashatja az állapotjelentéseket, és jóváhagyhatja azt, ami az Ön döntését igényli.",
+    "signIn": "Jelszóra nincs szüksége. Nyissa meg a portált, és adja meg ezt az e-mail-címet: egyszeri kódot küldünk a bejelentkezéshez.",
+    "open": "Projektportál megnyitása",
+    "footer": "Ezt a meghívót a(z) {workspace} nevében küldtük. Ha nem számított rá, figyelmen kívül hagyhatja ezt az e-mailt."
+  },
+  "hrPayslip": {
+    "subject": "Elkészült a(z) {employer} által kiállított bérszámfejtési kimutatása",
+    "preview": "Új bérszámfejtési kimutatás készült el a(z) {employer} részéről.",
+    "kicker": "Bérszámfejtési kimutatás",
+    "heading": "Elkészült a bérszámfejtési kimutatása",
+    "greeting": "Kedves {name}!",
+    "greetingNoName": "Üdvözöljük!",
+    "body": "Elkészült a(z) {employer} által kiállított, a(z) {date} napi kifizetéshez tartozó bérszámfejtési kimutatása. Elolvashatja és letöltheti a Saját HR felületen.",
+    "open": "Kimutatás megnyitása",
+    "privacy": "Az Ön adatainak védelme érdekében a bérrel kapcsolatos adatokat soha nem küldjük e-mailben."
+  },
+  "hrBank": {
+    "subject": "A bérszámfejtéshez megadott bankszámla-adatai megváltoztak",
+    "preview": "Megváltozott a számla, amelyre a fizetését utalják.",
+    "kicker": "Bérszámfejtés",
+    "heading": "A bankszámla-adatai megváltoztak",
+    "greeting": "Kedves {name}!",
+    "greetingNoName": "Üdvözöljük!",
+    "byYou": "Ön megváltoztatta azt a bankszámlát, amelyre a(z) {employer} utalja a fizetését, ekkor: {when}.",
+    "byHr": "Azt a bankszámlát, amelyre a(z) {employer} utalja a fizetését, a HR változtatta meg, ekkor: {when}.",
+    "notYou": "Ha nem számított erre, azonnal jelezze a HR-nek, a következő fizetés előtt.",
+    "privacy": "Az Ön adatainak védelme érdekében a számlaszámot soha nem küldjük e-mailben."
+  },
+  "billingDunning": {
+    "kicker": "Számlázás",
+    "workspace": "Munkaterület",
+    "plan": "Csomag",
+    "amount": "Fizetendő összeg",
+    "endsOn": "A csomag lejár ekkor:",
+    "renewsOn": "Megújul ekkor:",
+    "failed": {
+      "subject": "A fizetés sikertelen a(z) „{workspace}” munkaterületnél",
+      "preview": "Fizessen {amount} összeget {date} előtt a(z) {plan} csomag megtartásához.",
+      "heading": "A fizetése nem ment át",
+      "body": "Nem tudtunk beszedni {amount} összeget a(z) {workspace} munkaterület {plan} csomagjáért. A csomagja {date} napig tovább működik. Addig fizessen, hogy megtarthassa.",
+      "note": "A fizetéssel a fizetési módot a következő megújításokhoz is elmentjük. Azért kapja ezt az e-mailt, mert Ön kezeli a munkaterület számlázását.",
+      "button": "Fizetés most"
+    },
+    "reminder": {
+      "subject": "Emlékeztető: nyitott fizetés a(z) „{workspace}” munkaterületnél",
+      "preview": "Fizessen {amount} összeget {date} előtt a(z) {plan} csomag megtartásához.",
+      "heading": "A fizetése még nyitott",
+      "body": "A(z) {workspace} munkaterület {plan} csomagjánál még {amount} nyitott. Ha {date} napig nem fizeti ki, a munkaterület átkerül az Ingyenes csomagra.",
+      "note": "Azért kapja ezt az e-mailt, mert Ön kezeli a munkaterület számlázását.",
+      "button": "Fizetés most"
+    },
+    "ended": {
+      "subject": "A(z) „{workspace}” most az Ingyenes csomagon van",
+      "preview": "A(z) {plan} csomag megszűnt, mert egy fizetés nyitott maradt.",
+      "heading": "A csomagja megszűnt",
+      "body": "A(z) {workspace} munkaterület {plan} csomagjáért járó {amount} összegű fizetés nyitott maradt, ezért a munkaterület átkerült az Ingyenes csomagra. Az adatai megmaradnak. Válasszon újra csomagot, hogy visszakapja a licenceit és funkcióit.",
+      "note": "Azért kapja ezt az e-mailt, mert Ön kezeli a munkaterület számlázását.",
+      "button": "Válasszon csomagot"
+    },
+    "upcoming": {
+      "subject": "Adjon hozzá fizetési módot a(z) „{workspace}” munkaterülethez {date} előtt",
+      "preview": "Adjon hozzá fizetési módot {date} előtt a(z) {plan} csomag megtartásához.",
+      "heading": "Adjon hozzá fizetési módot {date} előtt",
+      "body": "A(z) {workspace} munkaterület {plan} csomagja {date} napon megújul, de nincs mentett fizetési mód, amelyre terhelhetnénk. Adjon hozzá fizetési módot {date} előtt a(z) {plan} csomag megtartásához.",
+      "note": "Ha a megújítást nem sikerül terhelni, a csomagja rövid türelmi ideig tovább működik, majd átkerül az Ingyenes csomagra. Azért kapja ezt az e-mailt, mert Ön kezeli a munkaterület számlázását.",
+      "button": "Fizetési mód hozzáadása"
+    },
+    "failedNoMethod": {
+      "subject": "Adjon hozzá fizetési módot a(z) „{workspace}” munkaterülethez",
+      "preview": "Adjon hozzá fizetési módot {date} előtt a(z) {plan} csomag megtartásához.",
+      "heading": "A csomagjához fizetési mód szükséges",
+      "body": "A(z) {workspace} munkaterület {plan} csomagja megújult, de nincs mentett fizetési mód, amelyre {amount} összeget terhelhetnénk. A csomagja {date} napig tovább működik. Addig adjon hozzá fizetési módot, hogy megtarthassa.",
+      "note": "A nyitott összeg kifizetésével elmentjük a fizetési módot a következő megújításokhoz. Azért kapja ezt az e-mailt, mert Ön kezeli a munkaterület számlázását.",
+      "button": "Fizetés és fizetési mód hozzáadása"
+    },
+    "reminderNoMethod": {
+      "subject": "Emlékeztető: a(z) „{workspace}” munkaterülethez még mindig fizetési mód szükséges",
+      "preview": "Adjon hozzá fizetési módot {date} előtt a(z) {plan} csomag megtartásához.",
+      "heading": "A csomagjához még mindig fizetési mód szükséges",
+      "body": "A(z) {workspace} munkaterület {plan} csomagjánál még {amount} nyitott, mert nincs mentett fizetési mód. Ha {date} napig nem fizeti ki, a munkaterület átkerül az Ingyenes csomagra.",
+      "note": "A nyitott összeg kifizetésével elmentjük a fizetési módot a következő megújításokhoz. Azért kapja ezt az e-mailt, mert Ön kezeli a munkaterület számlázását.",
+      "button": "Fizetés és fizetési mód hozzáadása"
+    }
+  },
+  "billingWallet": {
+    "kicker": "Követel oldal",
+    "workspace": "Munkaterület",
+    "renewsOn": "A csomag kreditjei megújulnak ekkor:",
+    "credits": "Követel oldal",
+    "numbersRenewOn": "A telefonszámok megújulnak ekkor:",
+    "numbersCredits": "Szükséges kreditek",
+    "empty": {
+      "subject": "A(z) „{workspace}” munkaterületen elfogytak a kreditek",
+      "preview": "A krediteket felhasználó használat leáll, amíg nem vásárol továbbiakat.",
+      "heading": "Elfogytak a kreditek",
+      "body": "A(z) {workspace} elhasználta az összes kreditjét. Az AI, a hívások és más, kreditet felhasználó használat leáll, amíg nem vásárol továbbiakat.",
+      "note": "Az automatikus feltöltés kreditet vásárolhat Önnek, ha az egyenleg elfogy. Azért kapja ezt az e-mailt, mert Ön kezeli a munkaterület számlázását.",
+      "button": "Kreditek vásárlása"
+    },
+    "planUsed": {
+      "subject": "A(z) „{workspace}” csomagkreditjei elfogytak",
+      "preview": "A használat mostantól {date} napig a vásárolt kreditekből történik.",
+      "heading": "A csomagkreditjei elfogytak",
+      "body": "A(z) {workspace} elhasználta az összes, csomagjában erre az időszakra foglalt kreditet. A megújulásukig ({date}) a használat a vásárolt kreditekből történik.",
+      "note": "Ha a vásárolt kreditek is elfogynak, a krediteket felhasználó használat leáll. Azért kapja ezt az e-mailt, mert Ön kezeli a munkaterület számlázását.",
+      "button": "Kreditek megtekintése"
+    },
+    "autoTopUpFailed": {
+      "subject": "Az automatikus feltöltés sikertelen a(z) „{workspace}” munkaterületnél",
+      "preview": "Az automatikus feltöltés ki van kapcsolva, amíg újra be nem kapcsolja.",
+      "heading": "Az automatikus feltöltés sikertelen",
+      "body": "A(z) {workspace} munkaterület {credits} kredites automatikus feltöltését nem tudtuk terhelni a fizetési módjára, ezért az automatikus feltöltés kikapcsolt.",
+      "note": "Ellenőrizze a fizetési módot a számlázási oldalon, majd kapcsolja be újra az automatikus feltöltést. Azért kapja ezt az e-mailt, mert Ön kezeli a munkaterület számlázását.",
+      "button": "Számlázás megnyitása"
+    },
+    "numbersRenewal": {
+      "subject": "Adjon hozzá krediteket, hogy megtarthassa a(z) „{workspace}” telefonszámait",
+      "preview": "A telefonszámai {date} napon megújulnak, és {credits} kreditet igényelnek.",
+      "heading": "A telefonszámainak megújításához kredit szükséges",
+      "body": "A(z) {workspace} telefonszámai {date} napon összesen {credits} kreditért újulnak meg, és a vásárolt kreditjei ezt nem fedezik. A meg nem újítható szám szünetel: addig nem fogad és nem kezdeményez hívásokat, amíg nincs meg a kredit.",
+      "note": "Adjon hozzá krediteket {date} előtt, hogy a számai tovább működjenek. Azért kapja ezt az e-mailt, mert Ön kezeli a munkaterület számlázását.",
+      "button": "Kreditek vásárlása"
+    }
+  },
+  "billingUsage": {
+    "kicker": "Használat",
+    "workspace": "Munkaterület",
+    "used": "Ebben a hónapban felhasználva",
+    "usedOf": "{used} / {allowance} {meter}",
+    "resetsOn": "A keret újraindul ekkor:",
+    "note": "Azért kapja ezt az e-mailt, mert Ön kezeli a munkaterület számlázását.",
+    "button": "Használat megtekintése",
+    "meters": {
+      "emails": "e-mail",
+      "campaign_emails": "kampány-e-mail",
+      "sign_requests": "aláírási kérés",
+      "workflow_runs": "munkafolyamat-futtatás",
+      "form_responses": "űrlapválasz"
+    },
+    "near": {
+      "subject": "A(z) „{workspace}” elhasználta a havi {meter} keretének 80%-át",
+      "preview": "Ebben a hónapban {used} / {allowance} {meter} felhasználva.",
+      "heading": "A havi keret majdnem elfogyott",
+      "spends": "A(z) {workspace} ebben a hónapban a csomagjában foglalt {allowance} {meter} közül {used} mennyiséget használt fel. A kereten túli használat kreditbe kerül az újraindulásig ({date}).",
+      "stops": "A(z) {workspace} ebben a hónapban a csomagjában foglalt {allowance} {meter} közül {used} mennyiséget használt fel. A keret kimerülése után ez a használat leáll az újraindulásig ({date}), kivéve, ha magasabb csomagra vált."
+    },
+    "full": {
+      "subject": "A(z) „{workspace}” ebben a hónapban elhasználta az összes {meter} keretét",
+      "preview": "A hónap mind a(z) {allowance} {meter} kerete elfogyott.",
+      "heading": "A havi keret elfogyott",
+      "spends": "A(z) {workspace} ebben a hónapban elhasználta a csomagjában foglalt mind a(z) {allowance} {meter} mennyiséget. A keret újraindulásáig ({date}) a további használat kreditbe kerül, és leáll, ha a kreditek elfogynak.",
+      "stops": "A(z) {workspace} ebben a hónapban elhasználta a csomagjában foglalt mind a(z) {allowance} {meter} mennyiséget, ezért ez a használat leáll a keret újraindulásáig ({date}). A folytatáshoz addig váltson magasabb csomagra."
+    }
+  },
+  "billingInvoice": {
+    "subject": "WeldSuite-számla: {number}, „{workspace}”",
+    "preview": "A(z) {number} számla kifizetve: {amount}",
+    "kicker": "Számlázás",
+    "heading": "{number} számla",
+    "body": "Köszönjük a fizetést. A(z) {workspace} számlája elkészült és már ki van fizetve, így nincs további fizetnivaló.",
+    "workspace": "Munkaterület",
+    "number": "Számlaszám",
+    "date": "Számla kelte",
+    "amount": "Összesen",
+    "amountInclVat": "Összesen ÁFÁ-val",
+    "vat": "ÁFA",
+    "vatCharged": "{amount} ({rate}%)",
+    "vatReverse": "Fordított adózás",
+    "vatOutside": "Nincs, az EU-n kívül",
+    "reverseNote": "Az ÁFÁ fordított adózású: Ön számolja el a saját ÁFA-bevallásában (az uniós ÁFA-irányelv 196. cikke).",
+    "note": "A számlát a Beállítások › Számlázás › Előzmények alatt nyithatja meg vagy nyomtathatja ki. Azért kapja ezt az e-mailt, mert Ön kezeli a munkaterület számlázását.",
+    "button": "Számlázás megnyitása"
+  },
+  "aiProvider": {
+    "subject": "A(z) {provider} engedélyezve lett az AI-hoz a(z) „{workspace}” munkaterületen",
+    "preview": "A(z) {provider} az EU-n kívül dolgozza fel az adatokat.",
+    "kicker": "AI-beállítások",
+    "heading": "A(z) {provider} engedélyezve lett az AI-hoz",
+    "greeting": "Kedves {name}!",
+    "greetingNoName": "Üdvözöljük!",
+    "body": "{who} engedélyezte a(z) {provider} szolgáltatót AI-szolgáltatóként a(z) {workspace} munkaterülethez. Az ezt használó funkciók a tartalmukat a(z) {provider} szolgáltatónak küldik, amely az EU-n kívül dolgozza fel azt.",
+    "provider": "Szolgáltató",
+    "region": "Régió",
+    "outsideEu": "Az EU-n kívül",
+    "keySource": "Fizetve ezzel",
+    "keyWeldsuite": "A WeldSuite fiókja, AI-kreditként terhelve",
+    "keyOwn": "A munkaterület saját kulcsa",
+    "enabledBy": "Engedélyezte",
+    "note": "Azért kapja ezt az e-mailt, mert Ön a munkaterület tulajdonosa. A szolgáltatót az AI-beállításokban újra kikapcsolhatja.",
+    "open": "AI-beállítások megnyitása"
+  },
+  "deletion": {
+    "scheduled": {
+      "subject": "A(z) „{workspace}” WeldSuite-munkaterület törlésre van ütemezve",
+      "preview": "A(z) {workspace} munkaterület törlése: {date}.",
+      "kicker": "Munkaterület felfüggesztve",
+      "body": "A(z) {workspace} munkaterület fel lett függesztve, és véglegesen törlésre kerül: {date}. A felfüggesztés alatt a hozzáférés le van tiltva.",
+      "contact": "Ha úgy véli, hogy ez tévedés, a határidő előtt forduljon a WeldSuite ügyfélszolgálatához. Utána a munkaterület és minden adata véglegesen törlődik.",
+      "reason": "Indok"
+    },
+    "cancelled": {
+      "subject": "A(z) „{workspace}” WeldSuite-munkaterület újra aktív",
+      "preview": "A(z) {workspace} törlése le lett mondva.",
+      "kicker": "Törlés lemondva",
+      "body": "A(z) {workspace} ütemezett törlése le lett mondva. A munkaterület újra aktív."
+    }
+  },
+  "enterprise": {
+    "subject": "Nagyvállalati érdeklődés: {company} ({size})",
+    "kicker": "Új nagyvállalati érdeklődés",
+    "replyHint": "Válaszoljon erre az e-mailre, hogy közvetlenül válaszolhasson neki: {contact}.",
+    "teamSize": "Csapatméret",
+    "contact": "Kapcsolat",
+    "email": "E-mail",
+    "useCase": "Felhasználási eset",
+    "source": "Forrás",
+    "workspace": "Munkaterület",
+    "org": "Clerk-szervezet",
+    "user": "Clerk-felhasználó",
+    "plan": "Jelenlegi csomag"
+  },
+  "appAccess": {
+    "subject": "Hozzáférési kérés: {app}, {workspace}",
+    "preview": "{company} hozzáférést kért ehhez: {app}.",
+    "kicker": "Új hozzáférési kérés ehhez: {app}",
+    "workspace": "Munkaterület",
+    "workspaceId": "Munkaterület-azonosító",
+    "company": "Cég",
+    "website": "Weboldal",
+    "contact": "Kapcsolat",
+    "email": "E-mail",
+    "countries": "Országok",
+    "consent": "Hozzájárulási szabályok",
+    "consentValue": "{countries}: az előzetes hozzájárulás az üzleti címekre is vonatkozik",
+    "volume": "Napi küldések",
+    "listSource": "Lista forrása",
+    "listSourceDetails": "Lista részletei",
+    "terms": "Feltételek verziója",
+    "useCase": "Felhasználási eset",
+    "review": "Kérés áttekintése",
+    "listSources": {
+      "own_customers": "Saját ügyfelek",
+      "own_research": "Saját kutatás",
+      "bought_list": "Vásárolt lista",
+      "other": "Egyéb"
+    }
+  },
+  "outboundAlert": {
+    "subject": "[{severity}] Kimenő levelezés: {trigger} itt: {workspace}",
+    "preview": "{summary}",
+    "kicker": "Kimenő levelezési riasztás",
+    "workspace": "Munkaterület",
+    "workspaceId": "Munkaterület-azonosító",
+    "trigger": "Kiváltó ok",
+    "severity": "Súlyosság",
+    "riskScore": "Kockázati pontszám",
+    "state": "Küldési állapot",
+    "verdict": "AI-értékelés",
+    "templateSubject": "Sablon tárgya",
+    "recipients": "Ma első alkalommal megkeresett címzettek",
+    "sources": "Küldés ezen keresztül",
+    "domains": "Címzett domainek",
+    "review": "Megnyitás az adminisztrációs konzolban",
+    "triggers": {
+      "cold_outreach_template": "Hidegmegkeresési sablon",
+      "phishing": "Adathalászat vagy csalás",
+      "bounce_rate": "Magas visszapattanási arány",
+      "complaints": "Spampanaszok",
+      "risk_score": "Magas kockázati pontszám",
+      "platform_budget": "Platform küldési kerete",
+      "staff_review": "Munkatársi ellenőrzés"
+    },
+    "severities": {
+      "info": "Információ",
+      "warning": "Figyelmeztetés",
+      "urgent": "Sürgős"
+    }
+  },
+  "reachApproved": {
+    "subject": "A WeldReach készen áll ehhez: {workspace}",
+    "preview": "A WeldReach-hozzáférését jóváhagytuk.",
+    "kicker": "Hozzáférés jóváhagyva",
+    "heading": "A WeldReach készen áll",
+    "greeting": "Kedves {name}!",
+    "greetingNoName": "Üdvözöljük!",
+    "body": "A(z) {workspace} munkaterületet jóváhagytuk a WeldReach használatára. Nyissa meg, és adja meg a feladó adatait, a postaládák fizetési módját és az első domainjét.",
+    "limits": "A kezdéshez legfeljebb {domains} domaint és {mailboxes} postaládát csatlakoztathat, és naponta legfeljebb {sends} e-mailt küldhet. Ha többre van szüksége, kérje tőlünk.",
+    "open": "WeldReach megnyitása",
+    "terms": "A küldésre továbbra is az Ön által elfogadott feltételek vonatkoznak: csak üzleti címek, az Ön azonosítása és leiratkozási lehetőség minden e-mailben, a leiratkozások végleges tiszteletben tartása. A WeldSuite szüneteltetheti a küldést, ha a panaszok vagy a visszapattanások száma magas."
+  },
+  "reachRejected": {
+    "subject": "WeldReach-hozzáférési kérése ehhez: {workspace}",
+    "preview": "A WeldReach-hozzáférési kérését nem tudtuk jóváhagyni.",
+    "kicker": "Hozzáférési kérés",
+    "heading": "A kérését nem tudtuk jóváhagyni",
+    "greeting": "Kedves {name}!",
+    "greetingNoName": "Üdvözöljük!",
+    "body": "Áttekintettük a(z) {workspace} WeldReach-hozzáférési kérését, és most nem tudtuk jóváhagyni.",
+    "reason": "Indok",
+    "again": "Ha a helyzete megváltozik, újra kérhet hozzáférést az alkalmazásboltból. Kérdés esetén forduljon a WeldSuite ügyfélszolgálatához.",
+    "open": "Alkalmazásbolt megnyitása"
+  },
+  "sign": {
+    "request": {
+      "subject": "{sender} aláírásra küldte Önnek: „{title}”",
+      "preview": "Tekintse át és írja alá: „{title}”.",
+      "kicker": "{sender} aláírandó dokumentumot küldött Önnek",
+      "messageFrom": "Üzenet tőle: {sender}",
+      "button": "Áttekintés és aláírás",
+      "expires": "Írja alá {date} előtt. Ezután a hivatkozás megszűnik működni.",
+      "footer": "Az e-mailben lévő hivatkozás személyes. Ne továbbítsa: aki birtokolja, megnyithatja és aláírhatja a dokumentumot az Ön nevében.",
+      "reminderSubject": "Emlékeztető: {sender} várja az Ön aláírását: „{title}”",
+      "reminderPreview": "Emlékeztető: tekintse át és írja alá: „{title}”.",
+      "reminderKicker": "Emlékeztető: {sender} várja az Ön aláírását"
+    },
+    "code": {
+      "subject": "A(z) „{title}” megnyitásához szükséges kódja: {code}",
+      "preview": "A kódja: {code}.",
+      "kicker": "A dokumentum megnyitásához szükséges kódja",
+      "body": "Adja meg ezt a kódot az aláírási oldalon:",
+      "expires": "A kód {minutes} perc múlva lejár.",
+      "footer": "Ha az imént nem nyitott meg aláírási hivatkozást, figyelmen kívül hagyhatja ezt az e-mailt."
+    },
+    "completed": {
+      "subject": "A(z) „{title}” aláírva",
+      "preview": "Mindenki aláírta: „{title}”.",
+      "kicker": "Mindenki aláírta",
+      "attached": "Az aláírt dokumentum csatolva van, a teljesítési tanúsítvánnyal együtt, amely rögzíti, ki és mikor írta alá.",
+      "download": "Töltse le az aláírt dokumentumot a teljesítési tanúsítvánnyal együtt:",
+      "button": "Aláírt PDF letöltése",
+      "open": "Kérés megnyitása",
+      "signers": "Aláírók",
+      "footer": "Őrizze meg ezt az e-mailt vagy a PDF-et az aláírt dokumentum másolataként."
+    },
+    "declined": {
+      "subject": "{name} megtagadta a(z) „{title}” aláírását",
+      "preview": "{name} megtagadta az aláírást.",
+      "kicker": "{name} megtagadta az aláírást",
+      "reason": "Az indoklása",
+      "body": "A kérés lezárult; senki más nem írhatja alá. Új kérést küldhet, ha rendezte a helyzetet.",
+      "open": "Kérés megnyitása"
+    },
+    "voided": {
+      "subject": "A(z) „{title}” lemondva",
+      "preview": "{sender} lemondta ezt az aláírási kérést.",
+      "kicker": "{sender} lemondta ezt az aláírási kérést",
+      "reason": "Az indoklása",
+      "body": "Már nem kell aláírnia, és az aláírási hivatkozás megszűnt működni."
+    },
+    "expired": {
+      "subject": "A(z) „{title}” lejárt, mielőtt mindenki aláírta volna",
+      "preview": "Nem mindenki írta alá időben: „{title}”.",
+      "kicker": "Az aláírási kérése lejárt",
+      "body": "Nem mindenki írta alá a lejárati dátum előtt, ezért a kérés lezárult, és a hivatkozásai megszűntek működni. Küldjön új kérést, ha még szüksége van az aláírásokra.",
+      "unsigned": "Nem írta alá",
+      "open": "Kérés megnyitása"
+    }
+  },
+  "forms": {
+    "code": {
+      "subject": "A(z) „{title}” megnyitásához szükséges kódja: {code}",
+      "preview": "A kódja: {code}.",
+      "kicker": "Az űrlap megnyitásához szükséges kódja",
+      "body": "Adja meg ezt a kódot az űrlapon:",
+      "expires": "A kód {minutes} perc múlva lejár.",
+      "footer": "Ha nem Ön kérte ezt a kódot, figyelmen kívül hagyhatja ezt az e-mailt."
+    },
+    "invite": {
+      "subject": "{sender} meghívta Önt a(z) „{title}” kitöltésére",
+      "preview": "{title}: a személyes hivatkozása benne van.",
+      "kicker": "{sender} meghívta Önt egy űrlap kitöltésére",
+      "reminderSubject": "Emlékeztető: „{title}”",
+      "reminderPreview": "Még nem töltötte ki ezt: „{title}”.",
+      "reminderKicker": "Emlékeztető tőle: {sender}: még nem válaszolt",
+      "messageFrom": "Üzenet tőle: {sender}",
+      "button": "Űrlap megnyitása",
+      "closes": "Az űrlap lezárul: {date}.",
+      "footer": "Ez a hivatkozás személyes. Kérjük, ne továbbítsa."
+    },
+    "receipt": {
+      "subject": "Az Ön válaszai: „{title}”",
+      "preview": "A(z) „{title}” űrlapon elküldött adatainak másolata.",
+      "kicker": "Köszönjük a válaszát",
+      "body": "Itt a válaszai másolata.",
+      "reference": "#{number} válasz",
+      "footer": "Azért kapja ezt a másolatot, mert ellenőrizte ezt a címet az űrlapon."
+    },
+    "response": {
+      "subject": "Új válasz erre: „{title}”",
+      "preview": "Valaki válaszolt erre: „{title}”.",
+      "kicker": "Új válasz",
+      "kickerFrom": "Új válasz tőle: {respondent}",
+      "linkOnly": "Ennek az űrlapnak privát mezői vannak, ezért a válaszok nem szerepelnek ebben az e-mailben. A válasz elolvasásához nyissa meg.",
+      "button": "Válasz megnyitása",
+      "footer": "Azért kapja ezt, mert követi ezt az űrlapot. Módosíthatja az űrlap értesítési beállításaiban."
+    },
+    "digest": {
+      "subject": "{count} új válasz erre: „{title}”",
+      "preview": "{count} új válasz erre: „{title}” az utolsó összefoglaló óta.",
+      "kicker": "Napi összefoglaló",
+      "intro": "{count} új válasz érkezett az utolsó összefoglaló óta.",
+      "latest": "Legutóbbi válaszok",
+      "anonymous": "Névtelen",
+      "more": "És még {count}.",
+      "button": "Összes válasz megtekintése",
+      "footer": "Azért kapja ezt a napi összefoglalót a(z) {workspace} munkaterületről, mert követi ezt az űrlapot."
+    },
+    "quota": {
+      "subjectNear": "A(z) {workspace} elhasználta a havi űrlapválasz-keretének 80%-át",
+      "subjectFull": "A(z) {workspace} elérte a havi űrlapválasz-korlátját",
+      "previewNear": "Ebben a hónapban {used} / {limit} válasz felhasználva.",
+      "previewFull": "A hónap mind a(z) {limit} válasza elfogyott ({used}).",
+      "kicker": "WeldForms-használat",
+      "headingNear": "A havi válaszainak {percent}%-át felhasználta",
+      "headingFull": "Az összes havi válaszát felhasználta",
+      "usage": "Ebben a hónapban {used} / {limit} kitöltött válasz.",
+      "bodyNear": "Az űrlapok a korlát eléréséig tovább fogadnak válaszokat.",
+      "bodyFull": "Az űrlapjai az új látogatóknak azt mutatják, hogy „jelenleg nem fogad válaszokat”. Akik már kitöltenek egy űrlapot, még elküldhetik.",
+      "resets": "A számlálás újraindul: {date}.",
+      "button": "Csomagok megtekintése",
+      "footer": "Azért kapja ezt, mert Ön a munkaterület rendszergazdája."
+    }
+  },
+  "panel": {
+    "usage": {
+      "subjectNear": "A(z) {workspace} elhasználta a WeldPanel-keretének 80%-át",
+      "subjectFull": "A(z) {workspace} elhasználta a WeldPanel-keretét erre a hónapra",
+      "subjectReplayBlocked": "A WeldPanel leállította a munkamenetek rögzítését ehhez: {workspace}",
+      "subjectEventsBlocked": "A WeldPanel eseményeket dob el ehhez: {workspace}",
+      "previewNear": "Ebben a hónapban {events} esemény és {recordings} felvétel felhasználva.",
+      "previewFull": "A hónap kerete elfogyott: {events} esemény és {recordings} felvétel.",
+      "previewBlocked": "A kreditegyenlege nem fedezi a további WeldPanel-használatot.",
+      "kicker": "WeldPanel-használat",
+      "headingNear": "A havi keretének 80%-át felhasználta",
+      "headingFull": "A havi keretét felhasználta",
+      "headingReplayBlocked": "Az új felvételek leálltak",
+      "headingEventsBlocked": "Az új eseményeket eldobjuk",
+      "bodyNear": "A kereten túli használatot blokkonként a kreditegyenlegéből terheljük, így a követés tovább működik.",
+      "bodyFull": "A kereten túli használatot mostantól blokkonként a kreditegyenlegéből terheljük, így a követés tovább működik.",
+      "bodyReplayBlocked": "A kreditegyenlege nem fedezi a következő használati blokkot, ezért új felvételek nem készülnek. Az eseményeket továbbra is számoljuk. A folytatáshoz töltse fel a krediteket, vagy váltson magasabb csomagra.",
+      "bodyEventsBlocked": "A kreditegyenlege nem fedezi a következő használati blokkot, és az események több mint 10%-kal meghaladják a keretet, ezért az új eseményeket és felvételeket a következő hónapig, egy feltöltésig vagy csomagváltásig eldobjuk. Az eldobott események nem állíthatók vissza.",
+      "events": "Események",
+      "recordings": "Felvételek",
+      "amount": "{used} / {allowance}",
+      "resets": "A számlálás újraindul: {date}.",
+      "button": "Használat megtekintése",
+      "footer": "Azért kapja ezt, mert Ön a munkaterület tulajdonosa."
+    },
+    "alert": {
+      "subjectFired": "Riasztás: {alert}",
+      "subjectResolved": "Megoldva: {alert}",
+      "subjectTest": "Teszt: {alert}",
+      "kicker": "WeldPanel-riasztás · {project}",
+      "headingFired": "A(z) {alert} aktív",
+      "headingResolved": "A(z) {alert} visszatért a normálisra",
+      "headingTest": "Tesztüzenet ehhez: {alert}",
+      "bodyFired": "A(z) {metric} értéke {value} volt ({period}): {condition}.",
+      "bodyResolved": "A(z) {metric} értéke {value} volt ({period}), már nem: {condition}.",
+      "bodyTest": "Ez egy teszt. Amikor a riasztás aktiválódik, az üzenete így érkezik ide.",
+      "conditionAbove": "{value} felett",
+      "conditionBelow": "{value} alatt",
+      "conditionIncrease": "legalább {percent}%-kal nőtt az előző időszakhoz képest",
+      "conditionDecrease": "legalább {percent}%-kal csökkent az előző időszakhoz képest",
+      "conditionAny": "legalább {percent}%-kal változott az előző időszakhoz képest",
+      "conditionAnomaly": "a várt tartományon kívül",
+      "sensitivity": {
+        "low": "alacsony érzékenység",
+        "medium": "közepes érzékenység",
+        "high": "magas érzékenység"
+      },
+      "intervals": {
+        "hourly": "Óránként",
+        "daily": "Minden nap",
+        "weekly": "Minden héten"
+      },
+      "metric": "Mutató",
+      "value": "Érték",
+      "limit": "Korlát",
+      "period": "Időszak",
+      "condition": "Feltétel",
+      "checked": "Ellenőrizve",
+      "noData": "nincs adat",
+      "weekOf": "{date} hete",
+      "preview": "{metric}: {value}",
+      "button": "Riasztás megnyitása",
+      "footer": "Azért kapja ezt, mert Ön a WeldPanel-riasztás címzettje."
+    },
+    "reportDigest": {
+      "subject": "{name}: {target}",
+      "kicker": "WeldPanel ütemezett jelentés · {project}",
+      "introReport": "A jelentés legfrissebb számai.",
+      "introDashboard": "Az irányítópult legfrissebb számai.",
+      "preview": "A(z) {target} legfrissebb számai.",
+      "previous": "előző időszak: {value}",
+      "noChange": "nincs változás",
+      "newValue": "új",
+      "noData": "Nincs adat ebben az időszakban.",
+      "more": "Még {count} jelentés az irányítópulton.",
+      "failed": "A jelentést nem sikerült futtatni.",
+      "openToSee": "A megtekintéséhez nyissa meg a jelentést a WeldPanelben.",
+      "labels": {
+        "visitors": "Látogatók",
+        "visits": "Látogatások",
+        "pageviews": "Oldalmegtekintések",
+        "bounceRate": "Visszafordulási arány",
+        "conversion": "Konverzió",
+        "retained": "Egy időszak után megtartva",
+        "cohortSize": "Személyek az első időszakban",
+        "topPages": "Legnépszerűbb oldalak",
+        "steps": "Lépések",
+        "breakdown": "Legnépszerűbb értékek",
+        "periods": "Megtartás időszakonként",
+        "period": "{n}. időszak"
+      },
+      "button": "Megnyitás a WeldPanelben",
+      "footer": "Azért kapja ezt, mert Ön a(z) {name} ütemezett jelentés címzettje."
+    },
+    "exportFailing": {
+      "subject": "A(z) {name} WeldPanel-exportálás meghiúsul",
+      "kicker": "WeldPanel-exportálás · {project}",
+      "heading": "A(z) {name} exportálás meghiúsul",
+      "body": "Az utolsó {count} kísérlet a(z) {bucket} tárolóba írásra meghiúsult. A WeldPanel tovább próbálkozik; semmi sem marad ki, így az exportálás utoléri magát, amint a cél újra fogad fájlokat.",
+      "error": "Utolsó hiba",
+      "button": "Exportálások megnyitása",
+      "footer": "Azért kapja ezt, mert Ön állította be ezt az exportálást."
+    }
+  },
+  "commerce": {
+    "buyerInvitation": {
+      "subject": "{company} hozzáférést adott Önnek a rendelésekhez itt: {shop}",
+      "preview": "{company} hozzáférést adott Önnek a rendelésekhez itt: {shop}.",
+      "kicker": "{inviter} hozzáférést adott Önnek",
+      "kickerNoInviter": "Hozzáférést kapott",
+      "body": "A(z) {company} hozzáférést adott Önnek, hogy nevében rendeljen itt: {shop}, mint {role}.",
+      "roles": {
+        "buyer": "vásárló",
+        "approver": "jóváhagyó",
+        "admin": "rendszergazda"
+      },
+      "signIn": "Az e-mail-címével jelentkezik be. Minden alkalommal kódot küldünk, így nincs szüksége jelszóra.",
+      "open": "Bolt megnyitása",
+      "footer": "Ezt az üzenetet a(z) {shop} nevében küldtük. Ha nem számított rá, figyelmen kívül hagyhatja ezt az e-mailt."
+    },
+    "orderConfirmation": {
+      "subject": "A(z) {order} rendelése itt: {shop}",
+      "preview": "Megkaptuk a(z) {order} rendelését.",
+      "kicker": "Rendelés-visszaigazolás",
+      "heading": "{order} rendelés",
+      "body": "Megkaptuk a rendelését itt: {shop}. Ezt rendelte.",
+      "awaitingApproval": "Ez a rendelés a cége egy kollégájának jóváhagyására vár. A jóváhagyás után feldolgozzuk.",
+      "onInvoice": "Ehhez a rendeléshez számlát fog kapni.",
+      "line": "{quantity} × {name}",
+      "amount": "{currency} {amount}",
+      "subtotal": "Részösszeg",
+      "shipping": "Szállítás",
+      "tax": "Adó",
+      "total": "Összesen",
+      "view": "Rendelés megtekintése",
+      "footer": "Ezt az üzenetet a(z) {shop} nevében küldtük."
+    },
+    "approvalRequested": {
+      "subject": "A(z) {order} rendelés jóváhagyásra vár",
+      "preview": "{requester} leadta a(z) {order} rendelést {currency} {total} értékben.",
+      "kicker": "Jóváhagyás szükséges",
+      "heading": "{order} rendelés",
+      "body": "{requester} leadta a(z) {order} rendelést itt: {shop}, {currency} {total} értékben. Jóváhagyása szükséges.",
+      "bodyCompany": "{requester} ({company}) leadta a(z) {order} rendelést itt: {shop}, {currency} {total} értékben. Jóváhagyása szükséges.",
+      "reasons": {
+        "buyer_limit": "Az összeg meghaladja ennek a vásárlónak a rendelési korlátját.",
+        "company_threshold": "Az összeg meghaladja a cége jóváhagyási küszöbét."
+      },
+      "open": "Rendelés áttekintése",
+      "footer": "Azért kapja ezt, mert jóváhagyhat rendeléseket itt: {shop}."
+    },
+    "approvalDecided": {
+      "subjectApproved": "A(z) {order} rendelést jóváhagyták",
+      "subjectRejected": "A(z) {order} rendelést elutasították",
+      "previewApproved": "A(z) {order} rendelését ({currency} {total}) jóváhagyták.",
+      "previewRejected": "A(z) {order} rendelését ({currency} {total}) elutasították.",
+      "kickerApproved": "Rendelés jóváhagyva",
+      "kickerRejected": "Rendelés elutasítva",
+      "heading": "{order} rendelés",
+      "bodyApproved": "A(z) {order} rendelését itt: {shop} ({currency} {total}) jóváhagyták.",
+      "bodyRejected": "A(z) {order} rendelését itt: {shop} ({currency} {total}) elutasították. Nem kerül feldolgozásra.",
+      "decidedBy": "Döntött: {name}.",
+      "comment": "Megjegyzés",
+      "pay": "Fizetés most",
+      "footer": "Ezt az üzenetet a(z) {shop} nevében küldtük."
+    }
+  },
+  "partner": {
+    "dunning": {
+      "pastDue": {
+        "subject": "Lejárt fizetési határidő: a WeldSuite {period} időszakra vonatkozó kimutatása",
+        "preview": "Az Ön {period} időszakra vonatkozó WeldSuite kimutatásának fizetési határideje lejárt.",
+        "kicker": "Lejárt fizetés",
+        "body": "Az Ön {period} időszakra vonatkozó WeldSuite kimutatásának ({amount}) fizetési határideje {dueDate} volt. Ha továbbra is kifizetetlen marad, az Ön által kezelt munkaterületek {readOnlyDate} napjától csak olvashatók lesznek."
+      },
+      "finalWarning": {
+        "subject": "Utolsó figyelmeztetés: munkaterületei {readOnlyDate} napjától csak olvashatók lesznek",
+        "preview": "Fizesse ki a {period} időszakra vonatkozó kimutatást {readOnlyDate} előtt.",
+        "kicker": "Utolsó figyelmeztetés",
+        "body": "Az Ön {period} időszakra vonatkozó WeldSuite kimutatása ({amount}) még mindig kifizetetlen. {readOnlyDate} napjától minden Ön által kezelt munkaterület csak olvasható lesz: a tagok továbbra is bejelentkezhetnek, megtekinthetik és exportálhatják adataikat, de semmit sem módosíthatnak."
+      },
+      "suspended": {
+        "subject": "Munkaterületei csak olvashatók: kifizetetlen a {period} időszakra vonatkozó WeldSuite kimutatás",
+        "preview": "Az Ön által kezelt munkaterületek a kimutatás kifizetéséig csak olvashatók.",
+        "kicker": "Csak olvasható munkaterületek",
+        "body": "Az Ön {period} időszakra vonatkozó WeldSuite kimutatásának ({amount}) fizetési határideje {days} napja lejárt, ezért minden Ön által kezelt munkaterület most csak olvasható. A tagok továbbra is bejelentkezhetnek, megtekinthetik és exportálhatják adataikat. Semmi sem törlődik, és a kimutatás kifizetése automatikusan feloldja a korlátozást."
+      },
+      "statement": "Egyenlegközlő",
+      "amount": "Összeg",
+      "dueDate": "Esedékesség",
+      "overdue": "Lejárt",
+      "overdueDays": "{days} nap",
+      "readOnlyDate": "Csak olvasható kezdete",
+      "payInvoice": "Számla kifizetése",
+      "openPortal": "Partnerportál megnyitása",
+      "alreadyPaid": "Ha már fizetett, nincs teendője: az állapot a fizetés beérkezésekor frissül."
+    },
+    "invitation": {
+      "subject": "Meghívás a(z) {partner} partnerportálra",
+      "preview": "Kezelje a(z) {partner} munkaterületeit és licenceit a WeldSuite rendszerben.",
+      "kicker": "Meghívó a partnerportálra",
+      "body": "Önt hozzáadták a(z) {partner} partnerhez a WeldSuite partnerportálon {role} szerepkörrel. Jelentkezzen be ezzel az e-mail-címmel a munkaterületek, licencek és kimutatások kezeléséhez.",
+      "open": "Partnerportál megnyitása",
+      "footer": "Ezt a meghívót a(z) {email} címre küldtük.",
+      "roles": {
+        "owner": "Tulajdonos",
+        "admin": "Adminisztrátor",
+        "billing": "Számlázás",
+        "viewer": "Megtekintő"
+      }
+    }
+  }
+}

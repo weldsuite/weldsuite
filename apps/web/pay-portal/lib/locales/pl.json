@@ -1,0 +1,141 @@
+{
+  "metaDescription": "Wyświetl, pobierz i opłać fakturę lub zaakceptuj ofertę.",
+  "home": {
+    "title": "Faktury i oferty",
+    "body": "Otwórz link z otrzymanej wiadomości e-mail, aby wyświetlić fakturę lub ofertę, pobrać ją i opłacić lub zaakceptować online."
+  },
+  "invalid": {
+    "title": "Ten link jest już nieaktualny",
+    "body": "Ten link jest już nieaktualny. Poproś nadawcę o nowy."
+  },
+  "error": {
+    "title": "Coś poszło nie tak",
+    "body": "Nie udało się wczytać tej strony. Sprawdź połączenie i spróbuj ponownie.",
+    "retry": "Spróbuj ponownie"
+  },
+  "kind": {
+    "invoice": "Faktura",
+    "quote": "Cytat"
+  },
+  "from": "Od",
+  "billTo": "Odbiorca",
+  "quoteFor": "Przygotowano dla",
+  "issueDate": "Data wystawienia",
+  "dueDate": "Termin płatności",
+  "validUntil": "Ważne do",
+  "lines": {
+    "caption": "Pozycje",
+    "description": "Opis",
+    "quantity": "Ilość",
+    "unitPrice": "Cena jednostkowa",
+    "vat": "VAT",
+    "total": "Razem"
+  },
+  "totals": {
+    "subtotal": "Suma częściowa",
+    "vatAt": "VAT {rate}%",
+    "total": "Razem",
+    "paid": "Wypłacone",
+    "balanceDue": "Do zapłaty"
+  },
+  "notes": "Notatki",
+  "paymentTerms": "Warunki płatności",
+  "details": {
+    "title": "Zapłać przelewem bankowym",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Numer referencyjny",
+    "vatNumber": "Numer VAT",
+    "registrationNumber": "Numer w rejestrze handlowym",
+    "email": "E-mail",
+    "phone": "Telefon"
+  },
+  "status": {
+    "paid": {
+      "title": "Wypłacone",
+      "body": "Ta faktura została opłacona. Dziękujemy."
+    },
+    "partiallyPaid": {
+      "title": "Częściowo opłacona",
+      "body": "Do zapłaty pozostało jeszcze {balance}."
+    },
+    "overdue": {
+      "title": "Przeterminowane",
+      "body": "Termin płatności tej faktury upłynął {date}. Opłać ją jak najszybciej."
+    },
+    "cancelled": {
+      "title": "Anulowana",
+      "body": "Ten dokument został anulowany. Nie ma nic do zapłaty."
+    },
+    "pending": {
+      "title": "Płatność oczekuje",
+      "body": "Twoja płatność jest przetwarzana. To może chwilę potrwać."
+    },
+    "accepted": {
+      "title": "Przyjęta",
+      "body": "Ta oferta została zaakceptowana."
+    },
+    "declined": {
+      "title": "Odrzucono",
+      "body": "Ta oferta została odrzucona."
+    },
+    "expired": {
+      "title": "Wygasły",
+      "body": "Ta oferta była ważna do {date} i nie można jej już zaakceptować.",
+      "bodyWithoutDate": "Ta oferta wygasła i nie można jej już zaakceptować."
+    }
+  },
+  "actions": {
+    "downloadPdf": "Pobierz PDF",
+    "payNow": "Zapłać teraz {amount}",
+    "paying": "Otwieranie strony płatności",
+    "printPage": "Drukuj"
+  },
+  "pay": {
+    "methods": "Zapłać online przez iDEAL, Bancontact, kartą lub inną metodą.",
+    "conflict": "Na tym dokumencie nie pozostało nic do zapłaty. Odśwież stronę, aby zobaczyć jego aktualny stan.",
+    "unavailable": "Płatność online jest teraz niedostępna. Możesz zapłacić przelewem bankowym, korzystając z poniższych danych.",
+    "rateLimited": "Zbyt wiele prób. Poczekaj minutę i spróbuj ponownie.",
+    "notFound": "Ten link jest już nieaktualny. Poproś nadawcę o nowy.",
+    "generic": "Nie udało się rozpocząć płatności. Spróbuj ponownie."
+  },
+  "accept": {
+    "title": "Zaakceptuj tę ofertę",
+    "intro": "Wpisz imię i nazwisko oraz adres e-mail, aby zaakceptować tę ofertę.",
+    "name": "Imię i nazwisko",
+    "email": "Adres e-mail",
+    "emailHint": "Format: you@example.com",
+    "agree": "Akceptuję tę ofertę i jej warunki",
+    "submit": "Zaakceptuj ofertę",
+    "submitting": "Akceptowanie",
+    "nameRequired": "Wpisz imię i nazwisko.",
+    "emailInvalid": "Wpisz adres e-mail w formacie you@example.com.",
+    "agreeRequired": "Zaznacz pole, aby zaakceptować ofertę.",
+    "errorPrefix": "Błąd",
+    "conflict": "Tej oferty nie można już zaakceptować. Odśwież stronę, aby zobaczyć jej aktualny stan.",
+    "rateLimited": "Zbyt wiele prób. Poczekaj minutę i spróbuj ponownie.",
+    "notFound": "Ten link jest już nieaktualny. Poproś nadawcę o nowy.",
+    "generic": "Nie udało się zapisać odpowiedzi. Spróbuj ponownie.",
+    "doneTitle": "Oferta zaakceptowana",
+    "doneBody": "Zaakceptowana przez {name} dnia {when}.",
+    "thanks": "Dziękujemy. Nadawca został powiadomiony."
+  },
+  "return": {
+    "title": "Wypłata",
+    "received": {
+      "title": "Płatność otrzymana",
+      "body": "Dziękujemy. Twoja płatność została otrzymana."
+    },
+    "pending": {
+      "title": "Płatność oczekuje",
+      "body": "Twoja płatność nie została jeszcze potwierdzona. To może chwilę potrwać: sprawdź ponownie za minutę."
+    },
+    "notCompleted": {
+      "title": "Płatność nie została zrealizowana",
+      "body": "Płatność nie została zrealizowana i nie pobrano żadnych środków. Możesz spróbować ponownie."
+    },
+    "tryAgain": "Spróbuj ponownie",
+    "refresh": "Sprawdź ponownie",
+    "back": "Wróć do dokumentu"
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "defaultTitle": "Skovvi",
+    "landingTitle": "WeldForms",
+    "landingDescription": "WeldForms:in dahkkon skovit ja jearahallamat."
+  },
+  "landing": {
+    "title": "WeldForms",
+    "body": "Rahpa skovi liŋkka vástidan dihte dasa."
+  },
+  "notFound": {
+    "title": "Skovvi ii gávdnan",
+    "body": "Dát liŋkka ii jođit skovviide. Dárkkis čujuhusa, dahje jeara sis guhte sádde dan."
+  },
+  "states": {
+    "closed": {
+      "title": "Dát skovvi lea giddejuvvon",
+      "body": "Dat ii váldde vástádusaid dál."
+    },
+    "not_open_yet": {
+      "title": "Dát skovvi ii leat rabas vel",
+      "body": "Dat álgá váldit vástádusaid maŋit. Geahččal dalle fas."
+    },
+    "past_close_date": {
+      "title": "Dát skovvi lea giddejuvvon",
+      "body": "Giddenbeaivi lea mannan, nu dat ii váldde šat vástádusaid."
+    },
+    "limit_reached": {
+      "title": "Dát skovvi lea ollásit devdojuvvon",
+      "body": "Dat lea olahan eanemus vástádusaid."
+    },
+    "over_quota": {
+      "title": "Dát skovvi ii sáhte váldit vástádusaid dál",
+      "body": "Váldde oktavuođa sutnii guhte sádde du liŋkka."
+    },
+    "suspended": {
+      "title": "Dát skovvi ii leat olámuttos",
+      "body": "Dat váldojuvvui offlineen almmuhusa maŋŋel."
+    },
+    "held": {
+      "title": "Dát skovvi ii leat olámuttos vel",
+      "body": "Dat árvvoštallojuvvo ja máhccá jus gokčá."
+    },
+    "unpublished": {
+      "title": "Dát skovvi ii leat olámuttos",
+      "body": "Dat ii leat almmustahttojuvvon vel."
+    }
+  },
+  "members": {
+    "title": "Dušše bargosaji lahtut sáhttet vástidit",
+    "body": "Čálit sisa WeldSuite:ii rahpat dán skovi.",
+    "button": "Raba WeldSuite:s"
+  },
+  "completed": {
+    "title": "Don leat juo vástidan",
+    "body": "Dát skovvi váldá ovtta vástádusa juohke olbmos. Giitu du vástádusa."
+  },
+  "invitation": {
+    "revokedTitle": "Dát bivdosa ii gustto šat",
+    "revokedBody": "Guhte sádde dan váldii dan maŋos. Jeara sus odđa liŋkka.",
+    "invalidTitle": "Dát bivdoslinkka ii doaimma",
+    "invalidBody": "Dárkkis ahte kopiijerit ollislaččat liŋkka, dahje jeara sus guhte sádde dan."
+  },
+  "loading": "Rahpá skovi",
+  "error": {
+    "title": "Juoga manai boastut",
+    "body": "Skovvi ii sáhttán rahppot. Dárkkis du oktavuođa ja geahččal fas.",
+    "retry": "Geahččal fas"
+  },
+  "submit": {
+    "rejected": "Du vástádusat eai dohkkehuvvon. Vuordde moadde sekundda ja sádde fas.",
+    "rateLimited": "Menddo ollu vástádusat sáddejuvvojit dál. Vuordde minuhta ja geahččal fas.",
+    "alreadySubmitted": "Dát vástádusat leat juo sáddejuvvon.",
+    "failed": "Du vástádusat eai sáhttán sáddejuvvot. Geahččal fas."
+  },
+  "verify": {
+    "emailTitle": "Dárkkis du e-poastačujuhusa",
+    "emailBody": "Dát skovvi gáibida dárkkistuvvon e-poastačujuhusa. Mii sáddet dutnje 6-ceahkkálas koda.",
+    "emailLabel": "E-poastačujuhus",
+    "emailPlaceholder": "namma@ovdamearka.com",
+    "sendCode": "Sádde koda",
+    "sending": "Sáddejuvvo",
+    "codeTitle": "Čále du koda",
+    "codeBody": "Mii sáddiimet 6-ceahkkálas koda {email}:ii. Dat gusto 10 minuhta.",
+    "codeLabel": "6-ceahkkálas koda",
+    "verify": "Joatkke",
+    "verifying": "Čekkakonto",
+    "wrongCode": "Dat koda ii leat riekta. {attemptsLeft} geahččalusa báhtar.",
+    "locked": "Menddo ollu boastu kodat. Geahččal fas 15 minuhta maŋŋel.",
+    "rateLimited": "Menddo ollu bivdosat. Vuordde veahá ja geahččal fas.",
+    "resend": "Sádde ođđa koda",
+    "changeEmail": "Geavat eará čujuhusa",
+    "sent": "Ođđa koda lea bargus.",
+    "botFailed": "Dárkkisteapmi ahte leat olmmoš ii lihkostuvvan. Viežžá siiddu ođđasit ja geahččal fas.",
+    "generic": "Dat ii lihkostuvvan. Geahččal fas."
+  },
+  "botCheck": {
+    "checking": "Dárkkista ahte leat olmmoš",
+    "unavailable": "Dárkkisteapmi ahte leat olmmoš ii sáhttán viežžojuvvot. Geahpit siskkáldasa hehttejeaddjiid dán siidui ja viežžá ođđasit."
+  },
+  "footer": {
+    "badge": "Dahkkon WeldForms:in",
+    "passwords": "Ale goassige sádde beassansániid WeldForms:a bokte.",
+    "report": "Ilmmit rihkkumis"
+  },
+  "report": {
+    "title": "Ilmmit dán skovi",
+    "body": "Muital mii das lea boastut. Min joavku árvvoštallá juohke ilmmuhusa.",
+    "reasonLabel": "Mii lea boastut?",
+    "reasons": {
+      "phishing": "Dat jearrá beassansániid dahje geahččala suoládit dieđuid",
+      "spam": "Dat lea spam",
+      "illegal": "Dat lea lobihis dahje vahágahtti",
+      "other": "Eará"
+    },
+    "detailsLabel": "Dieđut (eaktodáhtolaš)",
+    "detailsPlaceholder": "Maid oaidnet?",
+    "emailLabel": "Du e-poasta (eaktodáhtolaš)",
+    "emailPlaceholder": "Vai sáhttit čuovvut",
+    "cancel": "Gaskkalduhte",
+    "submit": "Sádde ilmmuhusa",
+    "submitting": "Sáddejuvvo",
+    "thanksTitle": "Giitu",
+    "thanksBody": "Mii ožžo du ilmmuhusa.",
+    "failed": "Ilmmuhus ii sáhttán sáddejuvvot. Geahččal fas.",
+    "close": "Gidde"
+  },
+  "renderer": {
+    "next": "Boahtte",
+    "ok": "OK",
+    "submit": "Sádde",
+    "back": "Ruovttoluotta",
+    "start": "Álggat",
+    "shiftEnterHint": "Shift + Enter ráhkadit linnjábrehkema",
+    "typeAnswer": "Čále du vástádusa dása...",
+    "other": "Eará",
+    "otherPlaceholder": "Čále du vástádusa",
+    "chooseUpTo": "Vállje eanemusat {max}",
+    "chooseAtLeast": "Vállje unnimusat {min}",
+    "chooseBetween": "Vállje {min}–{max}",
+    "chooseAny": "Vállje nu galle go háliidat",
+    "yes": "Juo",
+    "no": "Ii",
+    "accept": "Dohkkehan",
+    "decline": "In dohkket",
+    "select": "Vállje molssaeavttu",
+    "search": "Ohcat",
+    "noResults": "Ii bohtosiid",
+    "dropFiles": "Luoit fiillaid deike",
+    "browse": "Vállje fiilla",
+    "removeFile": "Váldde eret {name}",
+    "uploading": "Viežžá",
+    "uploadFailed": "Sisafievrrideapmi ii lihkostuvvan. Geahččal fas.",
+    "fileTooLarge": "Dat fiila lea stuorát go {max} MB.",
+    "fileTypeNotAllowed": "Dát fiilašládja ii leat lobálaš.",
+    "signatureHint": "Vuolláičále bokssas",
+    "signatureClear": "Čorge",
+    "signatureSaving": "Vurke du vuolláičállima",
+    "signatureSaved": "Vuolláičállin vurkejuvvon",
+    "rankingHint": "Geassit molssaeavttuid, dahje geavat njuolggadusaid, ordnet daid",
+    "rankingKeep": "Doalat dán ortnega",
+    "moveUp": "Sirdde {item} bajás",
+    "moveDown": "Sirdde {item} vuollásii",
+    "ratingOption": "{value} {max}:s",
+    "progressLabel": "Ovdáneapmi",
+    "progressPercent": "{percent} % gárvvis",
+    "progressProportion": "{current} {total}:s",
+    "pageOf": "Siidu {current} {total}:s",
+    "day": "Beaivi",
+    "month": "Mánnu",
+    "year": "Jahki",
+    "firstName": "Ovdanamma",
+    "lastName": "Sohkanamma",
+    "email": "E-poasta",
+    "phone": "Telefovdna",
+    "company": "Fitnodat",
+    "line1": "Čujuhus",
+    "line2": "Čujuhus 2. linnjá",
+    "city": "Gávpot",
+    "state": "Stáhta dahje provinsa",
+    "postalCode": "Poastanummir",
+    "country": "Riika",
+    "required": "gáibiduvvon",
+    "optional": "eaktodáhtolaš",
+    "submitting": "Sáddejuvvo",
+    "submitFailed": "Du vástádusat eai sáhttán sáddejuvvot. Dárkkis du oktavuođa ja geahččal fas.",
+    "fixErrors": "Muhtun vástádusat dárbbahit du fuolahusa.",
+    "yourScore": "Du čuokkis: {score}",
+    "quizHeading": "Du vástádusat",
+    "quizCorrect": "Riekta",
+    "quizIncorrect": "Boastut",
+    "yourAnswer": "Du vástádus",
+    "correctAnswer": "Riekta vástádus",
+    "noAnswer": "Ii vástádus",
+    "redirecting": "Doalvvoda du viidáseappot...",
+    "previewRedirect": "Vástideaddjit sáddejuvvojit {url}:ii",
+    "video": "Video",
+    "errors": {
+      "required": "Dát jearaldat dárbbaša vástádusa",
+      "invalid": "Dat vástádus ii gustto",
+      "invalid_email": "Čále gustovaš e-poastačujuhusa",
+      "invalid_url": "Čále gustovaš neahttačujuhusa",
+      "invalid_phone": "Čále gustovaš telefovdnanummira",
+      "invalid_date": "Čále gustovaš beaivemeari",
+      "date_too_early": "Beaivemearri ii sáhte leat ovdal {min}",
+      "date_too_late": "Beaivemearri ii sáhte leat maŋŋel {max}",
+      "too_long": "Geavat eanemusat {max} deaivvadat",
+      "too_small": "Lohku ferte leat unnimusat {min}",
+      "too_large": "Lohku sáhttá leat eanemusat {max}",
+      "not_integer": "Geavat ollesloguid",
+      "too_many_decimals": "Geavat eanemusat {decimals} desimála",
+      "invalid_choice": "Vállje ovtta molssaeavttus",
+      "too_few_choices": "Vállje unnimusat {min}",
+      "too_many_choices": "Vállje eanemusat {max}",
+      "must_accept": "Don ferte dohkkehit joatkkan dihte",
+      "too_many_files": "Sáhtát lasihit eanemusat {max} fiilla"
+    }
+  }
+}

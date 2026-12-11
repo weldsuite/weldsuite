@@ -3,7 +3,7 @@ import type {
   SignPortalEnvelope,
   SignPortalSignatureStart,
 } from '@weldsuite/app-api-client/schemas/weldsign';
-import type { Dictionary } from './i18n';
+import { fill, type Dictionary } from './i18n';
 import { PortalApiError, PortalNetworkError, portalJson } from './portal-client';
 
 /** An advanced or qualified level, or undefined for a simple signer. */
@@ -24,7 +24,10 @@ export function finishErrorMessage(err: unknown, level: SignatureLevel, t: Dicti
 
 /** The Finish button's label. */
 export function finishLabel(finishing: boolean, level: SignatureLevel, provider: string | null, t: Dictionary): string {
-  if (level) return finishing ? t.eidas.finishing : t.eidas.finish(provider);
+  if (level) {
+    if (finishing) return t.eidas.finishing;
+    return provider ? fill(t.eidas.finish, { provider }) : t.eidas.finishNoProvider;
+  }
   return finishing ? t.sign.finishing : t.sign.finish;
 }
 

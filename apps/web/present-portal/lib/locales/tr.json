@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "landingTitle": "WeldSlides",
+    "deckFallbackTitle": "Sunum"
+  },
+  "join": {
+    "title": "Bir sunuma katıl",
+    "body": "Sunucunun ekranında gördüğünüz kodu yazın.",
+    "codeLabel": "Kod",
+    "submit": "Katıl",
+    "submitting": "Katılınıyor…",
+    "invalidCode": "Bu geçerli bir kod değil. Ekrandaki kodu kontrol edin.",
+    "notFound": "Bu kod için çalışan bir sunum yok. Kodu kontrol edin veya sunucuya sorun.",
+    "failed": "Sunuma katılınamadı. Tekrar deneyin.",
+    "tooManyAttempts": "Çok fazla deneme. Biraz bekleyip tekrar deneyin."
+  },
+  "notFound": {
+    "title": "Sayfa bulunamadı",
+    "body": "Bu bağlantı bir sunuma götürmüyor. Adresi kontrol edin veya bağlantıyı gönderen kişiye sorun."
+  },
+  "error": {
+    "title": "Bir şeyler ters gitti",
+    "body": "Sayfa yüklenemedi. Birazdan tekrar deneyin.",
+    "retry": "Tekrar dene"
+  },
+  "live": {
+    "loading": "Sunum yükleniyor…",
+    "loadFailed": "Sunum yüklenemedi.",
+    "retry": "Tekrar dene",
+    "connecting": "Bağlanılıyor…",
+    "reconnecting": "Bağlantı kesildi. Yeniden bağlanmaya çalışılıyor…",
+    "ended": {
+      "title": "Bu sunum sona erdi",
+      "body": "İzlediğiniz için teşekkürler.",
+      "joinAnother": "Başka bir sunuma katıl"
+    },
+    "waiting": "Sunucunun başlatması bekleniyor.",
+    "slideLabel": "Slayt {number} / {total}",
+    "slideChanged": "Slayt {number} / {total}: {title}",
+    "untitledSlide": "Adsız slayt",
+    "textHeading": "Bu slaytın metni",
+    "followingHint": "Sunucuyu takip ediyorsunuz."
+  },
+  "poll": {
+    "heading": "Anket",
+    "waiting": "Sunucu bu anketi henüz açmadı.",
+    "closed": "Bu anket kapalı.",
+    "opened": "Bir anket açık: {question}",
+    "closedAnnouncement": "Anket kapandı.",
+    "resultsAnnouncement": "Sonuçlar gösteriliyor.",
+    "singleHint": "Bir seçenek seçin.",
+    "multipleHint": "En fazla {max} seçenek seçin.",
+    "multipleHintAny": "Bir veya daha fazla seçenek seçin.",
+    "maxReached": "En fazla {max} seçenek seçebilirsiniz.",
+    "ratingHint": "Bir puan seçin.",
+    "ratingScale": "{min} ile {max} arasında puan",
+    "rankingHint": "Seçenekleri en iyisi önce olacak şekilde sıralayın. Bir seçeneği sürükleyin, düğmelerini kullanın veya ok tuşlarıyla birlikte Alt tuşuna basın.",
+    "nameLabel": "Adınız (isteğe bağlı)",
+    "nameHint": "Adınız olmadan yanıtınız anonim olur.",
+    "submit": "Yanıtı gönder",
+    "update": "Yanıtı değiştir",
+    "sending": "Gönderiliyor…",
+    "sent": "Yanıtınız gönderildi. Anket açık olduğu sürece değiştirebilirsiniz.",
+    "updated": "Yanıtınız değiştirildi.",
+    "chooseFirst": "Önce bir yanıt seçin.",
+    "error": "Yanıtınız gönderilemedi. Tekrar deneyin.",
+    "notOpen": "Bu anket artık açık değil.",
+    "rateLimited": "Çok fazla yanıt. Biraz bekleyip tekrar deneyin.",
+    "moveUp": "{option} seçeneğini yukarı taşı",
+    "moveDown": "{option} seçeneğini aşağı taşı",
+    "dragHandle": "Sıralamayı değiştirmek için {option} seçeneğini sürükleyin",
+    "moved": "{option} artık {total} içinde {position}. sırada",
+    "results": "Sonuçlar",
+    "responses": "{count} yanıt",
+    "oneResponse": "1 yanıt",
+    "average": "Ortalama puan: {value}",
+    "points": "{count} puan",
+    "votes": "{count} oy",
+    "noResultsYet": "Henüz yanıt yok."
+  },
+  "published": {
+    "passwordTitle": "Bu sunum korumalı",
+    "passwordBody": "{title} sunumunu açmak için size verilen parolayı yazın.",
+    "passwordLabel": "Parola",
+    "unlock": "Sunumu aç",
+    "unlocking": "Açılıyor…",
+    "wrongPassword": "Parola doğru değil.",
+    "unlockFailed": "Parola kontrol edilemedi. Tekrar deneyin.",
+    "notFound": {
+      "title": "Sunum bulunamadı",
+      "body": "Bu bağlantı artık bir sunuma götürmüyor. Süresi dolmuş veya geri çekilmiş olabilir."
+    },
+    "loading": "Sunum yükleniyor…",
+    "loadFailed": "Sunum yüklenemedi.",
+    "retry": "Tekrar dene",
+    "sessionExpired": "Parola doğrulamasının süresi doldu. Parolayı yeniden yazın.",
+    "controls": "Sunum denetimleri",
+    "previous": "Önceki slayt",
+    "next": "Sonraki slayt",
+    "play": "Otomatik oynat",
+    "pause": "Duraklat",
+    "slideOf": "Slayt {number} / {total}",
+    "slidePicker": "Slayta git",
+    "slideChanged": "Slayt {number} / {total}: {title}",
+    "untitledSlide": "Adsız slayt",
+    "keyboardHint": "Slaytlar arasında geçiş yapmak için ok tuşlarını kullanın.",
+    "emptyDeck": "Bu sunumda slayt yok."
+  }
+}

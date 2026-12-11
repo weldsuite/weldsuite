@@ -1,0 +1,725 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Ispunjavajte i spremajte prijave za WeldPass svojeg tima izravno u poljima u kojima su vam potrebne."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "hr-HR"
+  },
+  "loading": {
+    "message": "Učitavanje…"
+  },
+  "retry": {
+    "message": "Pokušaj ponovno"
+  },
+  "cancel": {
+    "message": "Odustani"
+  },
+  "openWebApp": {
+    "message": "Otvori WeldSuite"
+  },
+  "signedOutTitle": {
+    "message": "Prijavite se u WeldPass"
+  },
+  "signedOutBody": {
+    "message": "Prijavite se svojim računom za WeldSuite na $1."
+  },
+  "noWorkspaceTitle": {
+    "message": "Još nema radnog prostora"
+  },
+  "noWorkspaceBody": {
+    "message": "Vaš račun još nema radni prostor na ovom poslužitelju. Izradite ga ili se pridružite postojećem u sustavu WeldSuite."
+  },
+  "authFailedTitle": {
+    "message": "Nije moguće provjeriti prijavu"
+  },
+  "tabLogins": {
+    "message": "Prijave"
+  },
+  "searchLabel": {
+    "message": "Pretraži prijave"
+  },
+  "forHost": {
+    "message": "Za $1"
+  },
+  "allLogins": {
+    "message": "Sve prijave"
+  },
+  "searchResults": {
+    "message": "Rezultati"
+  },
+  "noMatches": {
+    "message": "Nema spremljenih prijava za ovo web-mjesto."
+  },
+  "noResults": {
+    "message": "Nijedna prijava ne odgovara pretraživanju."
+  },
+  "noItems": {
+    "message": "Još nema spremljenih prijava."
+  },
+  "saveForSite": {
+    "message": "Spremi prijavu za ovo web-mjesto"
+  },
+  "fill": {
+    "message": "Ispuna"
+  },
+  "fillItem": {
+    "message": "Ispuni $1"
+  },
+  "copyUsername": {
+    "message": "Kopiraj korisničko ime"
+  },
+  "copyPassword": {
+    "message": "Kopiraj lozinku"
+  },
+  "copyTotp": {
+    "message": "Kopiraj 2FA kod"
+  },
+  "openSite": {
+    "message": "Otvori web-mjesto"
+  },
+  "usernameCopied": {
+    "message": "Korisničko ime je kopirano."
+  },
+  "passwordCopied": {
+    "message": "Lozinka je kopirana."
+  },
+  "totpCopied_one": {
+    "message": "2FA kod je kopiran. Vrijedi još $1 sekundu."
+  },
+  "totpCopied_few": {
+    "message": "2FA kod je kopiran. Vrijedi još $1 sekunde."
+  },
+  "totpCopied_other": {
+    "message": "2FA kod je kopiran. Vrijedi još $1 sekundi."
+  },
+  "noPassword": {
+    "message": "Ova prijava nema lozinku."
+  },
+  "copyFailed": {
+    "message": "Kopiranje u međuspremnik nije uspjelo."
+  },
+  "filledBoth": {
+    "message": "Korisničko ime i lozinka su ispunjeni."
+  },
+  "filledPassword": {
+    "message": "Lozinka je ispunjena."
+  },
+  "filledUsername": {
+    "message": "Korisničko ime je ispunjeno. Prijeđite na korak lozinke, a zatim ponovno pritisnite Ispuni."
+  },
+  "fillNoFields": {
+    "message": "Na ovoj stranici nije pronađen obrazac za prijavu."
+  },
+  "fillInsecure": {
+    "message": "Radi vaše sigurnosti WeldPass ispunjava samo na stranicama s https."
+  },
+  "fillUnsupported": {
+    "message": "WeldPass ne može ispunjavati na ovoj stranici."
+  },
+  "fillNoPage": {
+    "message": "Nema stranice za ispunjavanje. Otvorite web-mjesto i pokušajte ponovno."
+  },
+  "fillHostMismatch": {
+    "message": "Ova prijava pripada drugom web-mjestu."
+  },
+  "fillPageChanged": {
+    "message": "Stranica se promijenila tijekom ispunjavanja. Ništa nije ispunjeno."
+  },
+  "fillFailed": {
+    "message": "Stranica nije dostupna. Ponovno je učitajte i pokušajte ponovno."
+  },
+  "fieldTitle": {
+    "message": "Naslov"
+  },
+  "fieldUrl": {
+    "message": "Web-mjesto"
+  },
+  "fieldUsername": {
+    "message": "Korisničko ime"
+  },
+  "fieldPassword": {
+    "message": "Lozinka"
+  },
+  "fieldVault": {
+    "message": "Trezor"
+  },
+  "personalVault": {
+    "message": "Osobno"
+  },
+  "showPassword": {
+    "message": "Prikaži lozinku"
+  },
+  "hidePassword": {
+    "message": "Sakrij lozinku"
+  },
+  "save": {
+    "message": "Spremi prijavu"
+  },
+  "saving": {
+    "message": "Spremanje…"
+  },
+  "saved": {
+    "message": "Prijava je spremljena."
+  },
+  "noWritableVault": {
+    "message": "Nemate trezor u koji možete dodavati prijave."
+  },
+  "validationFailed": {
+    "message": "Provjerite polja i pokušajte ponovno."
+  },
+  "genPassword": {
+    "message": "Generirana lozinka"
+  },
+  "genLength": {
+    "message": "Duljina"
+  },
+  "genUppercase": {
+    "message": "Velika slova"
+  },
+  "genDigits": {
+    "message": "Znamenke"
+  },
+  "genSymbols": {
+    "message": "Simboli"
+  },
+  "genRegenerate": {
+    "message": "Nova lozinka"
+  },
+  "genCopy": {
+    "message": "Kopiraj"
+  },
+  "genFill": {
+    "message": "Ispuni na stranici"
+  },
+  "genFilled_one": {
+    "message": "Ispunjeno je $1 polje za lozinku."
+  },
+  "genFilled_few": {
+    "message": "Ispunjena su $1 polja za lozinku."
+  },
+  "genFilled_other": {
+    "message": "Ispunjeno je $1 polja za lozinku."
+  },
+  "genNoFields": {
+    "message": "Na ovoj stranici nije pronađeno polje za novu lozinku."
+  },
+  "strengthLabel": {
+    "message": "Jačina"
+  },
+  "strengthWeak": {
+    "message": "Slaba"
+  },
+  "strengthFair": {
+    "message": "Prihvatljiva"
+  },
+  "strengthStrong": {
+    "message": "Jaka"
+  },
+  "errorSession": {
+    "message": "Vaša je sesija istekla. Ponovno se prijavite."
+  },
+  "errorForbidden": {
+    "message": "Nemate pristup upravitelju lozinki u ovom radnom prostoru."
+  },
+  "errorNotFound": {
+    "message": "Ta prijava više ne postoji."
+  },
+  "errorNetwork": {
+    "message": "WeldSuite nije dostupan. Provjerite vezu."
+  },
+  "errorGeneric": {
+    "message": "Nešto je pošlo po zlu. Pokušajte ponovno."
+  },
+  "close": {
+    "message": "Zatvori"
+  },
+  "moreTabs": {
+    "message": "Više kartica"
+  },
+  "moreTabsCount": {
+    "message": "+{count} više"
+  },
+  "errorServer": {
+    "message": "WeldPass ne može dosegnuti svoju pozadinsku uslugu. Zatvorite ovo i pokušajte ponovno."
+  },
+  "inlineOpen": {
+    "message": "Otvori WeldPass"
+  },
+  "inlineMenuTitle": {
+    "message": "Prijave za WeldPass"
+  },
+  "loadingWorkspaces": {
+    "message": "Učitavanje vaših radnih prostora…"
+  },
+  "menuExpired": {
+    "message": "Ovaj se izbornik zatvorio. Ponovno kliknite polje."
+  },
+  "menuFrameOrigin": {
+    "message": "Ispunjava u $1, okvir unutar ove stranice."
+  },
+  "menuListLabel": {
+    "message": "Spremljene prijave za ovo web-mjesto"
+  },
+  "menuNoTotp": {
+    "message": "Za ovo web-mjesto nema spremljenih 2FA kodova."
+  },
+  "menuTotpFor": {
+    "message": "2FA kod za $1"
+  },
+  "menuUnsupported": {
+    "message": "Ovaj preglednik ne može potvrditi da je izbornik vidljiv pa WeldPass neće ispunjavati iz njega. Umjesto toga upotrijebite gumb na alatnoj traci."
+  },
+  "menuUseGenerated": {
+    "message": "Koristi ovu lozinku"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Odaberite radni prostor"
+  },
+  "promptExpired": {
+    "message": "Ova prijava više ne čeka na spremanje."
+  },
+  "promptNever": {
+    "message": "Nikada za ovo web-mjesto"
+  },
+  "promptNoUsername": {
+    "message": "Nema korisničkog imena"
+  },
+  "promptNotNow": {
+    "message": "Ne sada"
+  },
+  "promptSaveTitle": {
+    "message": "Spremiti prijavu za $1?"
+  },
+  "promptTitle": {
+    "message": "Spremanje prijave u WeldPass"
+  },
+  "promptUpdate": {
+    "message": "Ažuriraj"
+  },
+  "promptUpdateTitle": {
+    "message": "Ažurirati lozinku za $1?"
+  },
+  "serverAddressEmpty": {
+    "message": "Unesite adresu svojeg poslužitelja."
+  },
+  "serverAddressInsecure": {
+    "message": "Upotrijebite adresu s https. Obični http radi samo za localhost."
+  },
+  "serverAddressInvalid": {
+    "message": "To nije adresa poslužitelja."
+  },
+  "serverChange": {
+    "message": "Upotrijebi drugi poslužitelj"
+  },
+  "serverGrant": {
+    "message": "Dopusti pristup"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Ovaj poslužitelj još ne podržava prijavu iz proširenja WeldPass. Zamolite njegova administratora da postavi OIDC_EXTENSION_CLIENT_ID."
+  },
+  "serverNoPermission": {
+    "message": "WeldPass treba vaše dopuštenje za pristup ovom poslužitelju i njegovoj stranici za prijavu."
+  },
+  "serverNoWeldPass": {
+    "message": "Ovaj poslužitelj ne nudi WeldPass."
+  },
+  "serverNotWeldSuite": {
+    "message": "Ta adresa nije poslužitelj WeldSuite ili na njoj radi izdanje koje WeldPass ne može koristiti."
+  },
+  "serverUnreachable": {
+    "message": "Poslužitelj nije dostupan. Provjerite vezu i pokušajte ponovno."
+  },
+  "settingsAccount": {
+    "message": "Vaš račun"
+  },
+  "settingsAddSite": {
+    "message": "Dodaj web-mjesto"
+  },
+  "settingsInline": {
+    "message": "Izbornici u poljima za prijavu"
+  },
+  "settingsInlineMenus": {
+    "message": "Prikaži WeldPass u poljima za prijavu"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "Ikona u poljima za prijavu, registraciju i 2FA otvara vaše spremljene prijave za web-mjesto. Nikada na ovdje navedenim web-mjestima."
+  },
+  "settingsManageAccount": {
+    "message": "Upravljaj računom"
+  },
+  "settingsNoSites": {
+    "message": "Nema izuzetih web-mjesta."
+  },
+  "settingsRemoveSite": {
+    "message": "Ukloni $1"
+  },
+  "settingsSave": {
+    "message": "Prijedlozi za spremanje"
+  },
+  "settingsSavePrompts": {
+    "message": "Predlaži spremanje i ažuriranje prijava"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "Nakon što se negdje prijavite, WeldPass pita želite li spremiti prijavu. Ovdje su navedena web-mjesta za koja ste odabrali Nikada."
+  },
+  "settingsServer": {
+    "message": "Poslužitelj WeldSuite"
+  },
+  "settingsServerBack": {
+    "message": "Ponovno upotrijebi WeldSuite EU"
+  },
+  "settingsServerConnect": {
+    "message": "Poveži"
+  },
+  "settingsServerCurrent": {
+    "message": "WeldPass koristi $1."
+  },
+  "settingsServerDefault": {
+    "message": "(zadano)"
+  },
+  "settingsServerHelp": {
+    "message": "Za WeldSuite na vlastitom poslužitelju. WeldPass traži dopuštenje za pristup njemu, a zatim se ondje prijavljujete."
+  },
+  "settingsServerIssuer": {
+    "message": "Ovaj vas poslužitelj prijavljuje na $1. Dopustite da WeldPass pristupa i toj adresi."
+  },
+  "settingsServerOwn": {
+    "message": "Upotrijebi vlastiti poslužitelj"
+  },
+  "settingsSignedInAs": {
+    "message": "Prijavljeni ste kao $1 na $2."
+  },
+  "settingsTitle": {
+    "message": "Postavke"
+  },
+  "settingsWorkspace": {
+    "message": "Radni prostor: $1"
+  },
+  "signIn": {
+    "message": "Prijava"
+  },
+  "signInFailed": {
+    "message": "Prijava nije uspjela. Pokušajte ponovno."
+  },
+  "signInUnreachable": {
+    "message": "Stranica za prijavu nije se mogla otvoriti. Provjerite vezu i pokušajte ponovno."
+  },
+  "signOut": {
+    "message": "Odjava"
+  },
+  "signingIn": {
+    "message": "Prijava…"
+  },
+  "workspaceLabel": {
+    "message": "Radni prostor"
+  },
+  "sortButton": {
+    "message": "Sortiraj"
+  },
+  "sortClear": {
+    "message": "Očisti sortiranje"
+  },
+  "filterButton": {
+    "message": "Filtriraj"
+  },
+  "filterVault": {
+    "message": "Trezor"
+  },
+  "filterTotp": {
+    "message": "2FA kod"
+  },
+  "noFilterMatches": {
+    "message": "Nijedna prijava ne odgovara ovim filtrima."
+  },
+  "sortFieldName": {
+    "message": "Naziv"
+  },
+  "sortFieldUpdated": {
+    "message": "Zadnje ažuriranje"
+  },
+  "sortAscending": {
+    "message": "Uzlazno"
+  },
+  "sortDescending": {
+    "message": "Silazno"
+  },
+  "filterIs": {
+    "message": "je"
+  },
+  "filterIsNot": {
+    "message": "nije"
+  },
+  "filterSelectCondition": {
+    "message": "Odaberite uvjet"
+  },
+  "filterYes": {
+    "message": "Da"
+  },
+  "filterNo": {
+    "message": "Ne"
+  },
+  "filterRemove": {
+    "message": "Ukloni filtar"
+  },
+  "filterContains": {
+    "message": "sadrži"
+  },
+  "filterNotContains": {
+    "message": "ne sadrži"
+  },
+  "filterEquals": {
+    "message": "jednako je"
+  },
+  "filterGreaterThan": {
+    "message": "veće od"
+  },
+  "filterLessThan": {
+    "message": "manje od"
+  },
+  "filterBefore": {
+    "message": "after"
+  },
+  "filterAfter": {
+    "message": "poslije"
+  },
+  "filterTypeField": {
+    "message": "Unesite: {field}"
+  },
+  "filterSelectField": {
+    "message": "Odaberite: {field}"
+  },
+  "filterSelectValue": {
+    "message": "Odaberi vrijednost"
+  },
+  "filterEnterValue": {
+    "message": "Unesite vrijednost"
+  },
+  "filterApply": {
+    "message": "Primijeni"
+  },
+  "filterNoOptions": {
+    "message": "Nema dostupnih opcija"
+  },
+  "filterSearch": {
+    "message": "Traži..."
+  },
+  "filterNoResults": {
+    "message": "Nema rezultata"
+  },
+  "toolsTitle": {
+    "message": "Alati"
+  },
+  "toolsBack": {
+    "message": "Natrag na alate"
+  },
+  "toolGenerator": {
+    "message": "Generator lozinki"
+  },
+  "toolGeneratorBody": {
+    "message": "Izradite jaku lozinku i ispunite je."
+  },
+  "toolHealth": {
+    "message": "Zdravlje lozinki"
+  },
+  "toolHealthBody": {
+    "message": "Slabe, ponovno korištene i stare lozinke u vašim trezorima."
+  },
+  "toolBreach": {
+    "message": "Provjera curenja podataka"
+  },
+  "toolBreachBody": {
+    "message": "Provjerite jesu li se vaše prijave pojavile u curenju podataka."
+  },
+  "comingSoon": {
+    "message": "Uskoro"
+  },
+  "healthChecked": {
+    "message": "Provjereno"
+  },
+  "healthHealthy": {
+    "message": "Ispravne"
+  },
+  "healthWeak": {
+    "message": "Slaba"
+  },
+  "healthReused": {
+    "message": "Ponovno korištene"
+  },
+  "healthOld": {
+    "message": "Stare"
+  },
+  "healthReusedOn_one": {
+    "message": "Ponovno korišteno za $1 prijavu"
+  },
+  "healthReusedOn_few": {
+    "message": "Ponovno korišteno za $1 prijave"
+  },
+  "healthReusedOn_other": {
+    "message": "Ponovno korišteno za $1 prijava"
+  },
+  "healthAttention": {
+    "message": "Treba pažnju"
+  },
+  "healthAllHealthy": {
+    "message": "Sve lozinke izgledaju ispravno."
+  },
+  "healthEmpty": {
+    "message": "Dodajte prijave s lozinkom i bit će provjerene ovdje."
+  },
+  "healthFixInWebApp": {
+    "message": "Popravi u sustavu WeldSuite"
+  },
+  "notificationsTitle": {
+    "message": "Obavijesti"
+  },
+  "notificationsUnread": {
+    "message": "Obavijesti, nepročitano: $1"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Označi sve kao pročitano"
+  },
+  "notificationsEmpty": {
+    "message": "Sve ste pregledali."
+  },
+  "notificationsNew": {
+    "message": "Novo"
+  },
+  "justNow": {
+    "message": "Upravo sada"
+  },
+  "backToLogins": {
+    "message": "Natrag na prijave"
+  },
+  "detailsTab": {
+    "message": "Pojedinosti"
+  },
+  "historyTab": {
+    "message": "Povijest"
+  },
+  "openLogin": {
+    "message": "Otvori $1"
+  },
+  "detailsUpdated": {
+    "message": "Zadnje ažuriranje"
+  },
+  "detailsPasswordChanged": {
+    "message": "Lozinka promijenjena"
+  },
+  "showCode": {
+    "message": "Prikaži kod"
+  },
+  "historyEmpty": {
+    "message": "Nema ranijih verzija."
+  },
+  "historyCurrent": {
+    "message": "trenutačna"
+  },
+  "historyCreated": {
+    "message": "Kreirano"
+  },
+  "historyUpdated": {
+    "message": "Ažurirano"
+  },
+  "historyRestored": {
+    "message": "Vraćeno"
+  },
+  "historyDeleted": {
+    "message": "Izbrisano"
+  },
+  "historyVersion": {
+    "message": "Verzija $1"
+  },
+  "workspaceCurrent": {
+    "message": "Radni prostor: $1"
+  },
+  "searchClear": {
+    "message": "Očisti pretragu"
+  },
+  "customFieldsHint": {
+    "message": "Prikažite lozinku kako biste vidjeli prilagođena polja ove prijave."
+  },
+  "copyField": {
+    "message": "Kopiraj $1"
+  },
+  "fieldCopied": {
+    "message": "Kopirano: $1."
+  },
+  "showField": {
+    "message": "Prikaži $1"
+  },
+  "hideField": {
+    "message": "Sakrij $1"
+  },
+  "passkeyFrameTitle": {
+    "message": "WeldPass passkey"
+  },
+  "passkeyPickTitle": {
+    "message": "Sign in to $1 with a passkey"
+  },
+  "passkeyPickLabel": {
+    "message": "Passkeys for this site"
+  },
+  "passkeyNone": {
+    "message": "WeldPass has no passkey for this site any more."
+  },
+  "passkeyOtherDevice": {
+    "message": "Use another device or security key"
+  },
+  "passkeySaveTitle": {
+    "message": "Save a passkey for $1?"
+  },
+  "passkeySaveWhere": {
+    "message": "Save it to"
+  },
+  "passkeySaveAddTo": {
+    "message": "Add to $1"
+  },
+  "passkeySaveNewLogin": {
+    "message": "A new login"
+  },
+  "passkeySave": {
+    "message": "Save passkey"
+  },
+  "passkeyOwnServer": {
+    "message": "This passkey is for your WeldSuite sign-in. Keep another way to sign in too: WeldPass can only use it while you're signed in."
+  },
+  "passkeyExists": {
+    "message": "WeldPass already has a passkey for this account."
+  },
+  "passkeyExistsOk": {
+    "message": "Razumijem"
+  },
+  "passkeyReverify": {
+    "message": "This site asks WeldPass to confirm it's you. Sign in to WeldSuite again to use the passkey."
+  },
+  "passkeyReverifyButton": {
+    "message": "Potvrdite da ste to vi"
+  },
+  "passkeyReverifyFailed": {
+    "message": "Not confirmed. Try again."
+  },
+  "passkeyExpired": {
+    "message": "This request has ended. Try again on the site."
+  },
+  "passkeyNotAllowed": {
+    "message": "You can't save to that vault any more."
+  },
+  "menuPasskeyFor": {
+    "message": "Passkey for $1"
+  },
+  "settingsPasskeys": {
+    "message": "Passkeys"
+  },
+  "settingsPasskeysOffer": {
+    "message": "Offer WeldPass for passkeys"
+  },
+  "settingsPasskeysHelp": {
+    "message": "When a site asks for a passkey, WeldPass offers to sign in with one from your vaults or to save a new one. Off: only the browser's own passkeys."
+  }
+}

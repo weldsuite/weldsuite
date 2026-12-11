@@ -1,0 +1,734 @@
+{
+  "extName": {
+    "message": "WeldPass"
+  },
+  "extDescription": {
+    "message": "Заполняйте и сохраняйте логины WeldPass вашей команды прямо в тех полях, где они нужны."
+  },
+  "actionTitle": {
+    "message": "WeldPass"
+  },
+  "language": {
+    "message": "ru-RU"
+  },
+  "loading": {
+    "message": "Загрузка…"
+  },
+  "retry": {
+    "message": "Повторить"
+  },
+  "cancel": {
+    "message": "Отмена"
+  },
+  "openWebApp": {
+    "message": "Открыть WeldSuite"
+  },
+  "signedOutTitle": {
+    "message": "Войти в WeldPass"
+  },
+  "signedOutBody": {
+    "message": "Войдите с учётной записью WeldSuite на $1."
+  },
+  "noWorkspaceTitle": {
+    "message": "Рабочего пространства пока нет"
+  },
+  "noWorkspaceBody": {
+    "message": "У вашей учётной записи пока нет рабочего пространства на этом сервере. Создайте его или присоединитесь к существующему в WeldSuite."
+  },
+  "authFailedTitle": {
+    "message": "Не удаётся проверить вход"
+  },
+  "tabLogins": {
+    "message": "Логины"
+  },
+  "searchLabel": {
+    "message": "Поиск логинов"
+  },
+  "forHost": {
+    "message": "Для $1"
+  },
+  "allLogins": {
+    "message": "Все логины"
+  },
+  "searchResults": {
+    "message": "Результаты"
+  },
+  "noMatches": {
+    "message": "Нет сохранённых логинов для этого сайта."
+  },
+  "noResults": {
+    "message": "Нет логинов, соответствующих запросу."
+  },
+  "noItems": {
+    "message": "Сохранённых логинов пока нет."
+  },
+  "saveForSite": {
+    "message": "Сохранить логин для этого сайта"
+  },
+  "fill": {
+    "message": "Заливка"
+  },
+  "fillItem": {
+    "message": "Заполнить $1"
+  },
+  "copyUsername": {
+    "message": "Копировать логин"
+  },
+  "copyPassword": {
+    "message": "Копировать пароль"
+  },
+  "copyTotp": {
+    "message": "Копировать код 2FA"
+  },
+  "openSite": {
+    "message": "Открыть сайт"
+  },
+  "usernameCopied": {
+    "message": "Имя пользователя скопировано."
+  },
+  "passwordCopied": {
+    "message": "Пароль скопирован."
+  },
+  "totpCopied_one": {
+    "message": "Код 2FA скопирован. Действителен ещё $1 секунду."
+  },
+  "totpCopied_few": {
+    "message": "Код 2FA скопирован. Действителен ещё $1 секунды."
+  },
+  "totpCopied_many": {
+    "message": "Код 2FA скопирован. Действителен ещё $1 секунд."
+  },
+  "totpCopied_other": {
+    "message": "Код 2FA скопирован. Действителен ещё $1 секунды."
+  },
+  "noPassword": {
+    "message": "У этого логина нет пароля."
+  },
+  "copyFailed": {
+    "message": "Не удалось скопировать в буфер обмена."
+  },
+  "filledBoth": {
+    "message": "Имя пользователя и пароль заполнены."
+  },
+  "filledPassword": {
+    "message": "Пароль заполнен."
+  },
+  "filledUsername": {
+    "message": "Имя пользователя заполнено. Перейдите к вводу пароля и снова нажмите «Заполнить»."
+  },
+  "fillNoFields": {
+    "message": "На этой странице не найдена форма входа."
+  },
+  "fillInsecure": {
+    "message": "В целях безопасности WeldPass заполняет поля только на страницах https."
+  },
+  "fillUnsupported": {
+    "message": "WeldPass не может заполнить поля на этой странице."
+  },
+  "fillNoPage": {
+    "message": "Нет страницы для заполнения. Откройте сайт и попробуйте ещё раз."
+  },
+  "fillHostMismatch": {
+    "message": "Этот логин относится к другому сайту."
+  },
+  "fillPageChanged": {
+    "message": "Страница изменилась во время заполнения. Ничего не заполнено."
+  },
+  "fillFailed": {
+    "message": "Не удалось связаться со страницей. Перезагрузите её и попробуйте ещё раз."
+  },
+  "fieldTitle": {
+    "message": "Заголовок"
+  },
+  "fieldUrl": {
+    "message": "Сайт"
+  },
+  "fieldUsername": {
+    "message": "Имя пользователя"
+  },
+  "fieldPassword": {
+    "message": "Пароль"
+  },
+  "fieldVault": {
+    "message": "Хранилище"
+  },
+  "personalVault": {
+    "message": "Личные"
+  },
+  "showPassword": {
+    "message": "Показать пароль"
+  },
+  "hidePassword": {
+    "message": "Скрыть пароль"
+  },
+  "save": {
+    "message": "Сохранить логин"
+  },
+  "saving": {
+    "message": "Сохранение…"
+  },
+  "saved": {
+    "message": "Логин сохранён."
+  },
+  "noWritableVault": {
+    "message": "У вас нет хранилища, в которое можно добавлять логины."
+  },
+  "validationFailed": {
+    "message": "Проверьте поля и попробуйте ещё раз."
+  },
+  "genPassword": {
+    "message": "Сгенерированный пароль"
+  },
+  "genLength": {
+    "message": "Длина"
+  },
+  "genUppercase": {
+    "message": "Заглавные буквы"
+  },
+  "genDigits": {
+    "message": "Количество цифр"
+  },
+  "genSymbols": {
+    "message": "Символы"
+  },
+  "genRegenerate": {
+    "message": "Новый пароль"
+  },
+  "genCopy": {
+    "message": "Копировать"
+  },
+  "genFill": {
+    "message": "Вставить на страницу"
+  },
+  "genFilled_one": {
+    "message": "Заполнено $1 поле пароля."
+  },
+  "genFilled_few": {
+    "message": "Заполнено $1 поля пароля."
+  },
+  "genFilled_many": {
+    "message": "Заполнено $1 полей пароля."
+  },
+  "genFilled_other": {
+    "message": "Заполнено $1 поля пароля."
+  },
+  "genNoFields": {
+    "message": "На этой странице не найдено поле для нового пароля."
+  },
+  "strengthLabel": {
+    "message": "Надёжность"
+  },
+  "strengthWeak": {
+    "message": "Слабая"
+  },
+  "strengthFair": {
+    "message": "Средний"
+  },
+  "strengthStrong": {
+    "message": "Сильная"
+  },
+  "errorSession": {
+    "message": "Сеанс истёк. Войдите снова."
+  },
+  "errorForbidden": {
+    "message": "У вас нет доступа к менеджеру паролей в этом рабочем пространстве."
+  },
+  "errorNotFound": {
+    "message": "Этот логин больше не существует."
+  },
+  "errorNetwork": {
+    "message": "Не удаётся подключиться к WeldSuite. Проверьте подключение."
+  },
+  "errorGeneric": {
+    "message": "Что-то пошло не так. Повторите попытку."
+  },
+  "close": {
+    "message": "Закрыть"
+  },
+  "moreTabs": {
+    "message": "Другие вкладки"
+  },
+  "moreTabsCount": {
+    "message": "ещё {count}"
+  },
+  "errorServer": {
+    "message": "WeldPass не может связаться со своей фоновой службой. Закройте это окно и попробуйте ещё раз."
+  },
+  "inlineOpen": {
+    "message": "Открыть WeldPass"
+  },
+  "inlineMenuTitle": {
+    "message": "Логины WeldPass"
+  },
+  "loadingWorkspaces": {
+    "message": "Загрузка рабочих пространств…"
+  },
+  "menuExpired": {
+    "message": "Это меню закрылось. Щёлкните поле ещё раз."
+  },
+  "menuFrameOrigin": {
+    "message": "Заполнение во фрейме $1 внутри этой страницы."
+  },
+  "menuListLabel": {
+    "message": "Сохранённые логины для этого сайта"
+  },
+  "menuNoTotp": {
+    "message": "Для этого сайта нет сохранённых кодов 2FA."
+  },
+  "menuTotpFor": {
+    "message": "Код 2FA для $1"
+  },
+  "menuUnsupported": {
+    "message": "Этот браузер не может подтвердить, что меню видно, поэтому WeldPass не будет заполнять поля из него. Используйте кнопку на панели инструментов."
+  },
+  "menuUseGenerated": {
+    "message": "Использовать этот пароль"
+  },
+  "pickWorkspaceTitle": {
+    "message": "Выберите рабочее пространство"
+  },
+  "promptExpired": {
+    "message": "Этот логин больше не ожидает сохранения."
+  },
+  "promptNever": {
+    "message": "Никогда для этого сайта"
+  },
+  "promptNoUsername": {
+    "message": "Без имени пользователя"
+  },
+  "promptNotNow": {
+    "message": "Не сейчас"
+  },
+  "promptSaveTitle": {
+    "message": "Сохранить логин для $1?"
+  },
+  "promptTitle": {
+    "message": "Сохранить логин в WeldPass"
+  },
+  "promptUpdate": {
+    "message": "Обновить"
+  },
+  "promptUpdateTitle": {
+    "message": "Обновить пароль для $1?"
+  },
+  "serverAddressEmpty": {
+    "message": "Введите адрес сервера."
+  },
+  "serverAddressInsecure": {
+    "message": "Используйте адрес https. Обычный http работает только для localhost."
+  },
+  "serverAddressInvalid": {
+    "message": "Это не адрес сервера."
+  },
+  "serverChange": {
+    "message": "Использовать другой сервер"
+  },
+  "serverGrant": {
+    "message": "Разрешить доступ"
+  },
+  "serverNoExtensionSignIn": {
+    "message": "Этот сервер пока не поддерживает вход из расширения WeldPass. Попросите администратора задать OIDC_EXTENSION_CLIENT_ID."
+  },
+  "serverNoPermission": {
+    "message": "WeldPass требуется ваше разрешение на доступ к этому серверу и его странице входа."
+  },
+  "serverNoWeldPass": {
+    "message": "Этот сервер не предоставляет WeldPass."
+  },
+  "serverNotWeldSuite": {
+    "message": "Этот адрес не является сервером WeldSuite, или на нём работает редакция, которую WeldPass не может использовать."
+  },
+  "serverUnreachable": {
+    "message": "Не удаётся подключиться к серверу. Проверьте подключение и попробуйте ещё раз."
+  },
+  "settingsAccount": {
+    "message": "Ваша учётная запись"
+  },
+  "settingsAddSite": {
+    "message": "Добавить сайт"
+  },
+  "settingsInline": {
+    "message": "Меню в полях входа"
+  },
+  "settingsInlineMenus": {
+    "message": "Показывать WeldPass в полях входа"
+  },
+  "settingsInlineMenusHelp": {
+    "message": "Значок в полях входа, регистрации и 2FA открывает сохранённые логины для сайта. Не отображается на сайтах из этого списка."
+  },
+  "settingsManageAccount": {
+    "message": "Управление учётной записью"
+  },
+  "settingsNoSites": {
+    "message": "Нет исключённых сайтов."
+  },
+  "settingsRemoveSite": {
+    "message": "Удалить $1"
+  },
+  "settingsSave": {
+    "message": "Предложения сохранить"
+  },
+  "settingsSavePrompts": {
+    "message": "Предлагать сохранять и обновлять логины"
+  },
+  "settingsSavePromptsHelp": {
+    "message": "После входа на сайт WeldPass спрашивает, сохранить ли логин. Здесь перечислены сайты, для которых вы выбрали «Никогда»."
+  },
+  "settingsServer": {
+    "message": "Сервер WeldSuite"
+  },
+  "settingsServerBack": {
+    "message": "Снова использовать WeldSuite EU"
+  },
+  "settingsServerConnect": {
+    "message": "Подключить"
+  },
+  "settingsServerCurrent": {
+    "message": "WeldPass использует $1."
+  },
+  "settingsServerDefault": {
+    "message": "(по умолчанию)"
+  },
+  "settingsServerHelp": {
+    "message": "Для WeldSuite на собственном сервере. WeldPass запросит разрешение на доступ к нему, после чего вы войдёте там."
+  },
+  "settingsServerIssuer": {
+    "message": "Этот сервер выполняет вход через $1. Разрешите WeldPass доступ и к нему."
+  },
+  "settingsServerOwn": {
+    "message": "Использовать свой сервер"
+  },
+  "settingsSignedInAs": {
+    "message": "Вы вошли как $1 на $2."
+  },
+  "settingsTitle": {
+    "message": "Настройки"
+  },
+  "settingsWorkspace": {
+    "message": "Рабочее пространство: $1"
+  },
+  "signIn": {
+    "message": "Войти"
+  },
+  "signInFailed": {
+    "message": "Не удалось войти. Попробуйте ещё раз."
+  },
+  "signInUnreachable": {
+    "message": "Не удалось открыть страницу входа. Проверьте подключение и попробуйте ещё раз."
+  },
+  "signOut": {
+    "message": "Выйти"
+  },
+  "signingIn": {
+    "message": "Вход…"
+  },
+  "workspaceLabel": {
+    "message": "Рабочее пространство"
+  },
+  "sortButton": {
+    "message": "Сортировка"
+  },
+  "sortClear": {
+    "message": "Сбросить сортировку"
+  },
+  "filterButton": {
+    "message": "Фильтр"
+  },
+  "filterVault": {
+    "message": "Хранилище"
+  },
+  "filterTotp": {
+    "message": "Код 2FA"
+  },
+  "noFilterMatches": {
+    "message": "Нет логинов, соответствующих этим фильтрам."
+  },
+  "sortFieldName": {
+    "message": "Название"
+  },
+  "sortFieldUpdated": {
+    "message": "Последнее обновление"
+  },
+  "sortAscending": {
+    "message": "По возрастанию"
+  },
+  "sortDescending": {
+    "message": "По убыванию"
+  },
+  "filterIs": {
+    "message": "равно"
+  },
+  "filterIsNot": {
+    "message": "не равно"
+  },
+  "filterSelectCondition": {
+    "message": "Выберите условие"
+  },
+  "filterYes": {
+    "message": "Да"
+  },
+  "filterNo": {
+    "message": "Нет"
+  },
+  "filterRemove": {
+    "message": "Удалить фильтр"
+  },
+  "filterContains": {
+    "message": "содержит"
+  },
+  "filterNotContains": {
+    "message": "не содержит"
+  },
+  "filterEquals": {
+    "message": "равно"
+  },
+  "filterGreaterThan": {
+    "message": "больше"
+  },
+  "filterLessThan": {
+    "message": "меньше"
+  },
+  "filterBefore": {
+    "message": "перед"
+  },
+  "filterAfter": {
+    "message": "после"
+  },
+  "filterTypeField": {
+    "message": "Введите {field}"
+  },
+  "filterSelectField": {
+    "message": "Выберите {field}"
+  },
+  "filterSelectValue": {
+    "message": "Выберите значение"
+  },
+  "filterEnterValue": {
+    "message": "Введите значение"
+  },
+  "filterApply": {
+    "message": "Применить"
+  },
+  "filterNoOptions": {
+    "message": "Нет доступных вариантов"
+  },
+  "filterSearch": {
+    "message": "Поиск..."
+  },
+  "filterNoResults": {
+    "message": "Нет результатов"
+  },
+  "toolsTitle": {
+    "message": "Инструменты"
+  },
+  "toolsBack": {
+    "message": "Назад к инструментам"
+  },
+  "toolGenerator": {
+    "message": "Генератор паролей"
+  },
+  "toolGeneratorBody": {
+    "message": "Создайте надёжный пароль и вставьте его."
+  },
+  "toolHealth": {
+    "message": "Состояние паролей"
+  },
+  "toolHealthBody": {
+    "message": "Слабые, повторяющиеся и старые пароли во всех ваших хранилищах."
+  },
+  "toolBreach": {
+    "message": "Проверка утечек данных"
+  },
+  "toolBreachBody": {
+    "message": "Узнайте, не попали ли ваши логины в утечку данных."
+  },
+  "comingSoon": {
+    "message": "Скоро"
+  },
+  "healthChecked": {
+    "message": "Проверено"
+  },
+  "healthHealthy": {
+    "message": "В порядке"
+  },
+  "healthWeak": {
+    "message": "Слабая"
+  },
+  "healthReused": {
+    "message": "Повторно используется"
+  },
+  "healthOld": {
+    "message": "Старый"
+  },
+  "healthReusedOn_one": {
+    "message": "Повторяется в $1 логине"
+  },
+  "healthReusedOn_few": {
+    "message": "Повторяется в $1 логинах"
+  },
+  "healthReusedOn_many": {
+    "message": "Повторяется в $1 логинах"
+  },
+  "healthReusedOn_other": {
+    "message": "Повторяется в $1 логина"
+  },
+  "healthAttention": {
+    "message": "Требует внимания"
+  },
+  "healthAllHealthy": {
+    "message": "Все пароли в порядке."
+  },
+  "healthEmpty": {
+    "message": "Добавьте логины с паролями, и они будут проверены здесь."
+  },
+  "healthFixInWebApp": {
+    "message": "Исправить в WeldSuite"
+  },
+  "notificationsTitle": {
+    "message": "Уведомления"
+  },
+  "notificationsUnread": {
+    "message": "Уведомления, непрочитанных: $1"
+  },
+  "notificationsMarkAllRead": {
+    "message": "Отметить все как прочитанные"
+  },
+  "notificationsEmpty": {
+    "message": "Новых уведомлений нет."
+  },
+  "notificationsNew": {
+    "message": "Новый"
+  },
+  "justNow": {
+    "message": "Только что"
+  },
+  "backToLogins": {
+    "message": "Назад к логинам"
+  },
+  "detailsTab": {
+    "message": "Подробности"
+  },
+  "historyTab": {
+    "message": "История"
+  },
+  "openLogin": {
+    "message": "Открыть $1"
+  },
+  "detailsUpdated": {
+    "message": "Последнее обновление"
+  },
+  "detailsPasswordChanged": {
+    "message": "Пароль изменён"
+  },
+  "showCode": {
+    "message": "Показать код"
+  },
+  "historyEmpty": {
+    "message": "Предыдущих версий нет."
+  },
+  "historyCurrent": {
+    "message": "текущая"
+  },
+  "historyCreated": {
+    "message": "Создано"
+  },
+  "historyUpdated": {
+    "message": "Обновлено"
+  },
+  "historyRestored": {
+    "message": "Восстановлено"
+  },
+  "historyDeleted": {
+    "message": "Удалено"
+  },
+  "historyVersion": {
+    "message": "Версия $1"
+  },
+  "workspaceCurrent": {
+    "message": "Рабочее пространство: $1"
+  },
+  "searchClear": {
+    "message": "Очистить поиск"
+  },
+  "customFieldsHint": {
+    "message": "Покажите пароль, чтобы увидеть дополнительные поля этого логина."
+  },
+  "copyField": {
+    "message": "Копировать $1"
+  },
+  "fieldCopied": {
+    "message": "Скопировано: $1."
+  },
+  "showField": {
+    "message": "Показать $1"
+  },
+  "hideField": {
+    "message": "Скрыть $1"
+  },
+  "passkeyFrameTitle": {
+    "message": "WeldPass passkey"
+  },
+  "passkeyPickTitle": {
+    "message": "Sign in to $1 with a passkey"
+  },
+  "passkeyPickLabel": {
+    "message": "Passkeys for this site"
+  },
+  "passkeyNone": {
+    "message": "WeldPass has no passkey for this site any more."
+  },
+  "passkeyOtherDevice": {
+    "message": "Use another device or security key"
+  },
+  "passkeySaveTitle": {
+    "message": "Save a passkey for $1?"
+  },
+  "passkeySaveWhere": {
+    "message": "Save it to"
+  },
+  "passkeySaveAddTo": {
+    "message": "Add to $1"
+  },
+  "passkeySaveNewLogin": {
+    "message": "A new login"
+  },
+  "passkeySave": {
+    "message": "Save passkey"
+  },
+  "passkeyOwnServer": {
+    "message": "This passkey is for your WeldSuite sign-in. Keep another way to sign in too: WeldPass can only use it while you're signed in."
+  },
+  "passkeyExists": {
+    "message": "WeldPass already has a passkey for this account."
+  },
+  "passkeyExistsOk": {
+    "message": "Понятно"
+  },
+  "passkeyReverify": {
+    "message": "This site asks WeldPass to confirm it's you. Sign in to WeldSuite again to use the passkey."
+  },
+  "passkeyReverifyButton": {
+    "message": "Подтвердите, что это вы"
+  },
+  "passkeyReverifyFailed": {
+    "message": "Not confirmed. Try again."
+  },
+  "passkeyExpired": {
+    "message": "This request has ended. Try again on the site."
+  },
+  "passkeyNotAllowed": {
+    "message": "You can't save to that vault any more."
+  },
+  "menuPasskeyFor": {
+    "message": "Passkey for $1"
+  },
+  "settingsPasskeys": {
+    "message": "Passkeys"
+  },
+  "settingsPasskeysOffer": {
+    "message": "Offer WeldPass for passkeys"
+  },
+  "settingsPasskeysHelp": {
+    "message": "When a site asks for a passkey, WeldPass offers to sign in with one from your vaults or to save a new one. Off: only the browser's own passkeys."
+  }
+}

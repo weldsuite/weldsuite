@@ -1,0 +1,124 @@
+{
+  "rating": {
+    "prompt": "Si ia dolëm?",
+    "hint": "Vlerësoni këtë bisedë",
+    "star": "{rating} nga 5",
+    "labels": [
+      "Tmerrshëm",
+      "Keq",
+      "OK",
+      "E mirë",
+      "Shkëlqyeshëm"
+    ],
+    "commentPlaceholder": "Na tregoni më shumë (opsionale)",
+    "submit": "Dërgo",
+    "thanks": "Faleminderit për komentin tuaj!",
+    "failed": "Vlerësimi juaj nuk u dërgua dot. Ju lutemi provoni përsëri.",
+    "rated": "E vlerësuat këtë bisedë me {rating}/5"
+  },
+  "away": {
+    "title": "Nuk jemi të disponueshëm tani",
+    "message": "Lini një mesazh dhe do t'ju përgjigjemi me email.",
+    "backAt": "Kthehemi në {time}",
+    "backOn": "Kthehemi {day} në {time}",
+    "emailTitle": "Lini email-in tuaj që t'ju përgjigjemi",
+    "emailHint": "Nuk jemi të disponueshëm tani, ndaj do t'ju përgjigjemi me email."
+  },
+  "replyTime": {
+    "few_minutes": "Zakonisht përgjigjet brenda pak minutash",
+    "hour": "Zakonisht përgjigjet brenda një ore",
+    "few_hours": "Zakonisht përgjigjet brenda pak orësh",
+    "day": "Zakonisht përgjigjet brenda një dite"
+  },
+  "signIn": {
+    "title": "Hyni për të biseduar me ne",
+    "message": "Hyni në {site} për të biseduar me ne.",
+    "messageNoSite": "Hyni në këtë faqe interneti për të biseduar me ne.",
+    "hint": "Pasi të keni hyrë, bisedat tuaja shfaqen këtu."
+  },
+  "selfService": {
+    "suggestionsTitle": "Këta artikuj mund t'ju ndihmojnë",
+    "openArticle": "Hap artikullin",
+    "showExcerpt": "Shfaq përmbledhjen",
+    "hideExcerpt": "Fshih përmbledhjen",
+    "dismiss": "Mbyll"
+  },
+  "thread": {
+    "you": "Ju",
+    "justNow": "Pak më parë"
+  },
+  "common": {
+    "close": "Mbyll",
+    "back": "Prapa",
+    "support": "Mbështetja",
+    "conversation": "Biseda"
+  },
+  "launcher": {
+    "open": "Hap widget-in e ndihmës",
+    "close": "Mbyll widget-in e ndihmës",
+    "logoAlt": "Ndihmë"
+  },
+  "nav": {
+    "home": "Kreu",
+    "messages": "Mesazhet"
+  },
+  "home": {
+    "greeting": "Përshëndetje {name} 👋",
+    "greetingNoName": "Përshëndetje 👋",
+    "recentMessage": "Mesazh i fundit",
+    "sendMessage": "Na dërgoni një mesazh"
+  },
+  "messages": {
+    "title": "Mesazhet",
+    "empty": "Pa mesazhe",
+    "emptyHint": "Mesazhet nga ekipi do të shfaqen këtu",
+    "closed": "Mbyllur"
+  },
+  "conversation": {
+    "notSent": "Nuk u dërgua · Prekni për ta provuar përsëri",
+    "sending": "Po dërgohet…",
+    "closedEvent": "Biseda u mbyll",
+    "reopenedEvent": "Biseda u rihap",
+    "assignedEvent": "Një anëtar i ekipit iu bashkua bisedës",
+    "replySoon": "Ekipi do të përgjigjet sa më shpejt të jetë e mundur",
+    "typing": "{name} po shkruan…",
+    "typingLabel": "Po shkruan",
+    "closedNotice": "Kjo bisedë u mbyll. Dërgoni një mesazh për ta rihapur.",
+    "askPlaceholder": "Bëni një pyetje…",
+    "replyPlaceholder": "Shkruani një përgjigje…",
+    "messageLabel": "Mesazhi",
+    "attach": "Bashkëngjit një skedar",
+    "send": "Dërgo",
+    "removeFile": "Hiq {name}"
+  },
+  "attachments": {
+    "tooMany": {
+      "one": "Mund të bashkëngjitni deri në {count} skedar",
+      "other": "Mund të bashkëngjitni deri në {count} skedarë"
+    },
+    "unsupportedType": "Ky lloj skedari nuk mbështetet",
+    "tooLarge": "Skedari është shumë i madh (maks. {size} MB)",
+    "uploadFailed": "Ngarkimi dështoi"
+  },
+  "email": {
+    "notifiedAt": "Do të njoftoheni në {email}",
+    "title": "Merrni njoftime me email",
+    "hint": "Do t'ju dërgojmë email kur të përgjigjemi, në rast se jeni larguar.",
+    "placeholder": "ju@example.com",
+    "save": "Ruaj",
+    "invalid": "Ju lutemi shkruani një adresë email-i të vlefshme."
+  },
+  "time": {
+    "now": "tani",
+    "minutes": "{count}m",
+    "hours": "{count}h",
+    "days": "{count}d"
+  },
+  "poweredBy": "Mundësuar nga",
+  "errors": {
+    "title": "Diçka shkoi keq",
+    "body": "Widget-i hasi një gabim.",
+    "retry": "Provo përsëri",
+    "loadFailed": "Biseda nuk mund të ngarkohej. Provoni përsëri më vonë."
+  }
+}

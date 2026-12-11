@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "defaultTitle": "Obrazac",
+    "landingTitle": "WeldForms",
+    "landingDescription": "Obrasci i ankete izrađeni u WeldForms."
+  },
+  "landing": {
+    "title": "WeldForms",
+    "body": "Otvorite vezu obrasca da na njega odgovorite."
+  },
+  "notFound": {
+    "title": "Obrazac nije pronađen",
+    "body": "Ova veza ne vodi do obrasca. Provjerite adresu ili pitajte osobu koja vam ju je poslala."
+  },
+  "states": {
+    "closed": {
+      "title": "Ovaj obrazac je zatvoren",
+      "body": "Trenutno ne prima odgovore."
+    },
+    "not_open_yet": {
+      "title": "Ovaj obrazac još nije otvoren",
+      "body": "Počet će primati odgovore kasnije. Pokušajte tada."
+    },
+    "past_close_date": {
+      "title": "Ovaj obrazac je zatvoren",
+      "body": "Datum zatvaranja je prošao, pa više ne prima odgovore."
+    },
+    "limit_reached": {
+      "title": "Ovaj obrazac je pun",
+      "body": "Dostigao je najveći broj odgovora."
+    },
+    "over_quota": {
+      "title": "Ovaj obrazac trenutno ne može primati odgovore",
+      "body": "Obratite se osobi koja vam je poslala vezu."
+    },
+    "suspended": {
+      "title": "Ovaj obrazac nije dostupan",
+      "body": "Skinut je s mreže nakon prijave."
+    },
+    "held": {
+      "title": "Ovaj obrazac još nije dostupan",
+      "body": "Pregleda se i vratit će se ako prođe pregled."
+    },
+    "unpublished": {
+      "title": "Ovaj obrazac nije dostupan",
+      "body": "Još nije objavljen."
+    }
+  },
+  "members": {
+    "title": "Samo članovi radnog prostora mogu odgovarati",
+    "body": "Prijavite se u WeldSuite da otvorite ovaj obrazac.",
+    "button": "Otvori u WeldSuite"
+  },
+  "completed": {
+    "title": "Već ste odgovorili",
+    "body": "Ovaj obrazac prima jedan odgovor po osobi. Hvala na vašem."
+  },
+  "invitation": {
+    "revokedTitle": "Ova pozivnica više ne važi",
+    "revokedBody": "Osoba koja ju je poslala povukla ju je. Zatražite od nje novu vezu.",
+    "invalidTitle": "Ova veza pozivnice ne radi",
+    "invalidBody": "Provjerite jeste li kopirali cijelu vezu ili pitajte osobu koja vam ju je poslala."
+  },
+  "loading": "Otvaranje obrasca",
+  "error": {
+    "title": "Nešto je pošlo po zlu",
+    "body": "Obrazac nije bilo moguće otvoriti. Provjerite vezu i pokušajte ponovo.",
+    "retry": "Pokušaj ponovo"
+  },
+  "submit": {
+    "rejected": "Vaši odgovori nisu prihvaćeni. Pričekajte nekoliko sekundi i pošaljite ih ponovo.",
+    "rateLimited": "Trenutno se šalje previše odgovora. Pričekajte minutu i pokušajte ponovo.",
+    "alreadySubmitted": "Ovi odgovori su već poslani.",
+    "failed": "Vaše odgovore nije bilo moguće poslati. Pokušajte ponovo."
+  },
+  "verify": {
+    "emailTitle": "Potvrdite svoju adresu e-pošte",
+    "emailBody": "Ovaj obrazac traži potvrđenu adresu e-pošte. Poslat ćemo vam šestocifreni kod.",
+    "emailLabel": "E-adresa",
+    "emailPlaceholder": "ime@primjer.com",
+    "sendCode": "Pošalji kod",
+    "sending": "Slanje",
+    "codeTitle": "Unesite svoj kod",
+    "codeBody": "Poslali smo šestocifreni kod na {email}. Važi 10 minuta.",
+    "codeLabel": "Šestocifreni kod",
+    "verify": "Nastavi",
+    "verifying": "Tekući račun",
+    "wrongCode": "Taj kod nije tačan. Preostalo pokušaja: {attemptsLeft}.",
+    "locked": "Previše pogrešnih kodova. Pokušajte ponovo za 15 minuta.",
+    "rateLimited": "Previše zahtjeva. Pričekajte trenutak i pokušajte ponovo.",
+    "resend": "Pošalji novi kod",
+    "changeEmail": "Koristi drugu adresu",
+    "sent": "Novi kod je na putu.",
+    "botFailed": "Provjera da ste čovjek nije uspjela. Ponovo učitajte stranicu i pokušajte ponovo.",
+    "generic": "To nije uspjelo. Pokušajte ponovo."
+  },
+  "botCheck": {
+    "checking": "Provjera da ste čovjek",
+    "unavailable": "Provjera da ste čovjek nije se mogla učitati. Isključite blokatore sadržaja za ovu stranicu i ponovo je učitajte."
+  },
+  "footer": {
+    "badge": "Izrađeno u WeldForms",
+    "passwords": "Nikad ne šaljite lozinke putem WeldForms.",
+    "report": "Prijavi zloupotrebu"
+  },
+  "report": {
+    "title": "Prijavi ovaj obrazac",
+    "body": "Recite nam šta nije u redu s njim. Naš tim pregleda svaku prijavu.",
+    "reasonLabel": "Šta nije u redu?",
+    "reasons": {
+      "phishing": "Traži lozinke ili pokušava ukrasti podatke",
+      "spam": "To je spam",
+      "illegal": "Nezakonit je ili štetan",
+      "other": "Nešto drugo"
+    },
+    "detailsLabel": "Detalji (neobavezno)",
+    "detailsPlaceholder": "Šta ste vidjeli?",
+    "emailLabel": "Vaša e-pošta (neobavezno)",
+    "emailPlaceholder": "Da vam se možemo javiti",
+    "cancel": "Otkaži",
+    "submit": "Pošalji prijavu",
+    "submitting": "Slanje",
+    "thanksTitle": "Hvala vam",
+    "thanksBody": "Primili smo vašu prijavu.",
+    "failed": "Prijavu nije bilo moguće poslati. Pokušajte ponovo.",
+    "close": "Zatvori"
+  },
+  "renderer": {
+    "next": "Dalje",
+    "ok": "U redu",
+    "submit": "Pošalji",
+    "back": "Nazad",
+    "start": "Počni",
+    "shiftEnterHint": "Shift + Enter za novi redak",
+    "typeAnswer": "Ovdje upišite svoj odgovor...",
+    "other": "Ostalo",
+    "otherPlaceholder": "Upišite svoj odgovor",
+    "chooseUpTo": "Odaberite do {max}",
+    "chooseAtLeast": "Odaberite najmanje {min}",
+    "chooseBetween": "Odaberite {min} do {max}",
+    "chooseAny": "Odaberite koliko god želite",
+    "yes": "Da",
+    "no": "Ne",
+    "accept": "Prihvatam",
+    "decline": "Ne prihvatam",
+    "select": "Odaberite opciju",
+    "search": "Pretraga",
+    "noResults": "Nema rezultata",
+    "dropFiles": "Ispustite datoteke ovdje",
+    "browse": "Odaberite datoteku",
+    "removeFile": "Ukloni {name}",
+    "uploading": "Slanje",
+    "uploadFailed": "Otpremanje nije uspjelo. Pokušajte ponovo.",
+    "fileTooLarge": "Ta datoteka je veća od {max} MB.",
+    "fileTypeNotAllowed": "Ta vrsta datoteke nije dozvoljena.",
+    "signatureHint": "Potpišite u polju",
+    "signatureClear": "Očisti",
+    "signatureSaving": "Čuvanje vašeg potpisa",
+    "signatureSaved": "Potpis je sačuvan",
+    "rankingHint": "Povucite opcije ili koristite strelice da ih poredate",
+    "rankingKeep": "Zadrži ovaj redoslijed",
+    "moveUp": "Pomjeri {item} gore",
+    "moveDown": "Pomjeri {item} dolje",
+    "ratingOption": "{value} od {max}",
+    "progressLabel": "Napredak",
+    "progressPercent": "{percent}% završeno",
+    "progressProportion": "{current} od {total}",
+    "pageOf": "Stranica {current} od {total}",
+    "day": "Dan",
+    "month": "Mjesec",
+    "year": "Godina",
+    "firstName": "Ime",
+    "lastName": "Prezime",
+    "email": "E-pošta",
+    "phone": "Telefon",
+    "company": "Kompanija",
+    "line1": "Adresa",
+    "line2": "Adresa, red 2",
+    "city": "Grad",
+    "state": "Država ili pokrajina",
+    "postalCode": "Poštanski broj",
+    "country": "Država",
+    "required": "obavezno",
+    "optional": "neobavezno",
+    "submitting": "Slanje",
+    "submitFailed": "Vaše odgovore nije bilo moguće poslati. Provjerite vezu i pokušajte ponovo.",
+    "fixErrors": "Neki odgovori zahtijevaju vašu pažnju.",
+    "yourScore": "Vaš rezultat: {score}",
+    "quizHeading": "Vaši odgovori",
+    "quizCorrect": "Tačno",
+    "quizIncorrect": "Netačno",
+    "yourAnswer": "Vaš odgovor",
+    "correctAnswer": "Tačan odgovor",
+    "noAnswer": "Bez odgovora",
+    "redirecting": "Preusmjeravamo vas...",
+    "previewRedirect": "Ispitanici se šalju na {url}",
+    "video": "Video",
+    "errors": {
+      "required": "Ovo pitanje zahtijeva odgovor",
+      "invalid": "Taj odgovor nije važeći",
+      "invalid_email": "Unesite ispravnu e-adresu",
+      "invalid_url": "Unesite važeću web adresu",
+      "invalid_phone": "Unesite važeći broj telefona",
+      "invalid_date": "Unesite važeći datum",
+      "date_too_early": "Datum ne može biti prije {min}",
+      "date_too_late": "Datum ne može biti poslije {max}",
+      "too_long": "Koristite najviše {max} znakova",
+      "too_small": "Broj mora biti najmanje {min}",
+      "too_large": "Broj mora biti najviše {max}",
+      "not_integer": "Koristite cijeli broj",
+      "too_many_decimals": "Koristite najviše {decimals} decimala",
+      "invalid_choice": "Odaberite jednu od opcija",
+      "too_few_choices": "Odaberite najmanje {min}",
+      "too_many_choices": "Odaberite najviše {max}",
+      "must_accept": "Morate prihvatiti da biste nastavili",
+      "too_many_files": "Možete dodati najviše {max} datoteka"
+    }
+  }
+}

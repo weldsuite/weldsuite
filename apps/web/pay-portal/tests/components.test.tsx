@@ -2,13 +2,15 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AcceptQuoteForm } from '@/components/accept-quote-form'
 import { DocumentPage } from '@/components/document-page'
+import { payPortal as en } from '@weldsuite/i18n/locales/en/pay-portal'
+import { payPortal as nl } from '@weldsuite/i18n/locales/nl/pay-portal'
 import { PayButton } from '@/components/pay-button'
-import { dictionaries } from '@/lib/i18n'
+import { bannerText } from '@/components/status-banner'
 import type { PortalActions } from '@/lib/actions'
 import { makeDocument, makeQuote } from './fixtures'
 
 afterEach(cleanup)
-const t = dictionaries.en
+const t = en
 
 function actions(overrides: Partial<PortalActions> = {}): PortalActions {
   return {
@@ -86,9 +88,10 @@ describe('AcceptQuoteForm', () => {
 
 describe('DocumentPage', () => {
   it('an open invoice offers payment and a pdf link', () => {
-    render(<DocumentPage document={makeDocument()} locale="en" pdfHref="/d/tok/pdf" actions={actions()} />)
+    render(<DocumentPage document={makeDocument()} locale="en" t={en} pdfHref="/d/tok/pdf" actions={actions()} />)
     expect(screen.getAllByText('INV-2026-0042').length).toBeGreaterThan(0)
-    expect(screen.getAllByRole('button').length).toBeGreaterThan(0)
+    expect(screen.getByRole('button', { name: 'Pay now €242.00' })).toBeTruthy()
+    expect(screen.getByText('VAT 21%')).toBeTruthy()
     expect(document.querySelector('a[href="/d/tok/pdf"]')).not.toBeNull()
   })
 
@@ -97,12 +100,33 @@ describe('DocumentPage', () => {
       status: 'paid',
       totals: { subtotal: '200.00', taxes: [], total: '242.00', paid: '242.00', balanceDue: '0.00' },
     })
-    render(<DocumentPage document={paid} locale="en" pdfHref="/p" actions={actions()} />)
+    render(<DocumentPage document={paid} locale="en" t={en} pdfHref="/p" actions={actions()} />)
     expect(screen.queryByRole('button')).toBeNull()
   })
 
   it('a quote shows the accept form, in Dutch when asked', () => {
-    render(<DocumentPage document={makeQuote()} locale="nl" pdfHref="/p" actions={actions()} />)
-    expect(screen.getByText(dictionaries.nl.accept.title)).toBeTruthy()
+    render(<DocumentPage document={makeQuote()} locale="nl" t={nl} pdfHref="/p" actions={actions()} />)
+    expect(screen.getByText(nl.accept.title)).toBeTruthy()
+  })
+
+  it('an accepted quote says who accepted it and when', () => {
+    const accepted = makeQuote({ quote: { canAccept: false, acceptedAt: '2026-11-20T10:00:00Z', acceptedBy: 'Piet' } })
+    render(<DocumentPage document={accepted} locale="nl" t={nl} pdfHref="/p" actions={actions()} />)
+    expect(screen.getByText(/^Geaccepteerd door Piet op 20 november 2026/)).toBeTruthy()
+  })
+})
+
+describe('bannerText', () => {
+  it('fills the balance and the date in', () => {
+    const partly = makeDocument({ totals: { subtotal: '200.00', taxes: [], total: '242.00', paid: '42.00', balanceDue: '200.00' } })
+    expect(bannerText(en, 'partially_paid', partly, 'en')).toEqual({ title: 'Partly paid', body: 'A balance of €200.00 is still open.' })
+    expect(bannerText(nl, 'overdue', makeDocument(), 'nl').body).toBe(
+      'Deze factuur had betaald moeten zijn op 15 december 2026. Betaal hem alsjeblieft zo snel mogelijk.',
+    )
+  })
+
+  it('an expired quote without a date has a sentence of its own', () => {
+    expect(bannerText(en, 'expired', makeQuote(), 'en').body).toBe('This quote was valid until 31 December 2026 and can no longer be accepted.')
+    expect(bannerText(en, 'expired', makeQuote({ validUntil: null }), 'en').body).toBe(en.status.expired.bodyWithoutDate)
   })
 })

@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "defaultTitle": "Forma",
+    "landingTitle": "WeldForms",
+    "landingDescription": "WeldForms sukurtos formos ir apklausos."
+  },
+  "landing": {
+    "title": "WeldForms",
+    "body": "Atidarykite formos nuorodą, kad į ją atsakytumėte."
+  },
+  "notFound": {
+    "title": "Forma nerasta",
+    "body": "Ši nuoroda nevada į formą. Patikrinkite adresą arba paklauskite jos atsiuntusio asmens."
+  },
+  "states": {
+    "closed": {
+      "title": "Ši forma uždaryta",
+      "body": "Šiuo metu ji nepriima atsakymų."
+    },
+    "not_open_yet": {
+      "title": "Ši forma dar neatidaryta",
+      "body": "Atsakymus ji pradės priimti vėliau. Bandykite tada."
+    },
+    "past_close_date": {
+      "title": "Ši forma uždaryta",
+      "body": "Uždarymo data praėjo, todėl atsakymų ji nebepriima."
+    },
+    "limit_reached": {
+      "title": "Ši forma pilna",
+      "body": "Ji pasiekė didžiausią atsakymų skaičių."
+    },
+    "over_quota": {
+      "title": "Šiuo metu į šią formą atsakyti negalima",
+      "body": "Susisiekite su asmeniu, atsiuntusiu jums nuorodą."
+    },
+    "suspended": {
+      "title": "Ši forma nepasiekiama",
+      "body": "Ji buvo išjungta po pranešimo."
+    },
+    "held": {
+      "title": "Ši forma dar nepasiekiama",
+      "body": "Ji peržiūrima ir grįš, jei peržiūrą praeis."
+    },
+    "unpublished": {
+      "title": "Ši forma nepasiekiama",
+      "body": "Ji dar nepaskelbta."
+    }
+  },
+  "members": {
+    "title": "Atsakyti gali tik darbo erdvės nariai",
+    "body": "Prisijunkite prie WeldSuite, kad atidarytumėte šią formą.",
+    "button": "Atidaryti WeldSuite"
+  },
+  "completed": {
+    "title": "Jau atsakėte",
+    "body": "Ši forma priima vieną atsakymą iš asmens. Dėkojame už jūsiškį."
+  },
+  "invitation": {
+    "revokedTitle": "Šis kvietimas nebegalioja",
+    "revokedBody": "Jį atsiuntęs asmuo jį atšaukė. Paprašykite naujos nuorodos.",
+    "invalidTitle": "Ši kvietimo nuoroda neveikia",
+    "invalidBody": "Patikrinkite, ar nukopijavote visą nuorodą, arba paklauskite ją atsiuntusio asmens."
+  },
+  "loading": "Atidaroma forma",
+  "error": {
+    "title": "Kažkas nepavyko",
+    "body": "Formos nepavyko atidaryti. Patikrinkite ryšį ir bandykite dar kartą.",
+    "retry": "Bandyti dar kartą"
+  },
+  "submit": {
+    "rejected": "Jūsų atsakymai nepriimti. Palaukite kelias sekundes ir siųskite juos dar kartą.",
+    "rateLimited": "Šiuo metu siunčiama per daug atsakymų. Palaukite minutę ir bandykite dar kartą.",
+    "alreadySubmitted": "Šie atsakymai jau išsiųsti.",
+    "failed": "Jūsų atsakymų nepavyko išsiųsti. Bandykite dar kartą."
+  },
+  "verify": {
+    "emailTitle": "Patvirtinkite savo el. pašto adresą",
+    "emailBody": "Ši forma prašo patvirtinto el. pašto adreso. Atsiųsime jums 6 skaitmenų kodą.",
+    "emailLabel": "El. pašto adresas",
+    "emailPlaceholder": "name@example.com",
+    "sendCode": "Siųsti kodą",
+    "sending": "Siunčiama",
+    "codeTitle": "Įveskite kodą",
+    "codeBody": "Išsiuntėme 6 skaitmenų kodą adresu {email}. Jis galioja 10 minučių.",
+    "codeLabel": "6 skaitmenų kodas",
+    "verify": "Tęsti",
+    "verifying": "Einamoji",
+    "wrongCode": "Kodas neteisingas. Liko bandymų: {attemptsLeft}.",
+    "locked": "Per daug neteisingų kodų. Bandykite dar kartą po 15 minučių.",
+    "rateLimited": "Per daug užklausų. Palaukite akimirką ir bandykite dar kartą.",
+    "resend": "Siųsti naują kodą",
+    "changeEmail": "Naudoti kitą adresą",
+    "sent": "Naujas kodas jau kelyje.",
+    "botFailed": "Patikra, ar esate žmogus, nepavyko. Įkelkite puslapį iš naujo ir bandykite dar kartą.",
+    "generic": "Nepavyko. Bandykite dar kartą."
+  },
+  "botCheck": {
+    "checking": "Tikrinama, ar esate žmogus",
+    "unavailable": "Patikros, ar esate žmogus, nepavyko įkelti. Išjunkite turinio blokatorius šiam puslapiui ir įkelkite iš naujo."
+  },
+  "footer": {
+    "badge": "Sukurta su WeldForms",
+    "passwords": "Niekada nesiųskite slaptažodžių per WeldForms.",
+    "report": "Pranešti apie piktnaudžiavimą"
+  },
+  "report": {
+    "title": "Pranešti apie šią formą",
+    "body": "Pasakykite, kas su ja negerai. Mūsų komanda peržiūri kiekvieną pranešimą.",
+    "reasonLabel": "Kas negerai?",
+    "reasons": {
+      "phishing": "Ji prašo slaptažodžių arba bando pavogti informaciją",
+      "spam": "Tai šlamštas",
+      "illegal": "Tai neteisėta arba žalinga",
+      "other": "Kita"
+    },
+    "detailsLabel": "Išsamiau (neprivaloma)",
+    "detailsPlaceholder": "Ką matėte?",
+    "emailLabel": "Jūsų el. paštas (neprivaloma)",
+    "emailPlaceholder": "Kad galėtume susisiekti",
+    "cancel": "Atšaukti",
+    "submit": "Siųsti pranešimą",
+    "submitting": "Siunčiama",
+    "thanksTitle": "Ačiū",
+    "thanksBody": "Gavome jūsų pranešimą.",
+    "failed": "Pranešimo nepavyko išsiųsti. Bandykite dar kartą.",
+    "close": "Uždaryti"
+  },
+  "renderer": {
+    "next": "Toliau",
+    "ok": "Gerai",
+    "submit": "Pateikti",
+    "back": "Atgal",
+    "start": "Pradėti",
+    "shiftEnterHint": "Shift + Enter naujai eilutei",
+    "typeAnswer": "Įveskite savo atsakymą čia...",
+    "other": "Kita",
+    "otherPlaceholder": "Įveskite savo atsakymą",
+    "chooseUpTo": "Pasirinkite iki {max}",
+    "chooseAtLeast": "Pasirinkite bent {min}",
+    "chooseBetween": "Pasirinkite nuo {min} iki {max}",
+    "chooseAny": "Pasirinkite kiek norite",
+    "yes": "Taip",
+    "no": "Ne",
+    "accept": "Sutinku",
+    "decline": "Nesutinku",
+    "select": "Pasirinkite parinktį",
+    "search": "Ieškoti",
+    "noResults": "Rezultatų nėra",
+    "dropFiles": "Nuleiskite failus čia",
+    "browse": "Pasirinkti failą",
+    "removeFile": "Pašalinti {name}",
+    "uploading": "Įkeliama",
+    "uploadFailed": "Įkelti nepavyko. Bandykite dar kartą.",
+    "fileTooLarge": "Šis failas didesnis nei {max} MB.",
+    "fileTypeNotAllowed": "Šio tipo failas neleidžiamas.",
+    "signatureHint": "Pasirašykite langelyje",
+    "signatureClear": "Išvalyti",
+    "signatureSaving": "Išsaugomas jūsų parašas",
+    "signatureSaved": "Parašas išsaugotas",
+    "rankingHint": "Vilkite parinktis arba naudokite rodykles, kad jas sutvarkytumėte",
+    "rankingKeep": "Palikti šią tvarką",
+    "moveUp": "Perkelti {item} aukštyn",
+    "moveDown": "Perkelti {item} žemyn",
+    "ratingOption": "{value} iš {max}",
+    "progressLabel": "Eiga",
+    "progressPercent": "Užbaigta {percent} %",
+    "progressProportion": "{current} iš {total}",
+    "pageOf": "{current} puslapis iš {total}",
+    "day": "Diena",
+    "month": "Mėnuo",
+    "year": "Metai",
+    "firstName": "Vardas",
+    "lastName": "Pavardė",
+    "email": "El. paštas",
+    "phone": "Telefonas",
+    "company": "Įmonė",
+    "line1": "Adresas",
+    "line2": "Adreso 2 eilutė",
+    "city": "Miestas",
+    "state": "Valstija arba provincija",
+    "postalCode": "Pašto kodas",
+    "country": "Šalis",
+    "required": "privaloma",
+    "optional": "neprivaloma",
+    "submitting": "Pateikiama",
+    "submitFailed": "Jūsų atsakymų nepavyko išsiųsti. Patikrinkite ryšį ir bandykite dar kartą.",
+    "fixErrors": "Kai kuriems atsakymams reikia jūsų dėmesio.",
+    "yourScore": "Jūsų rezultatas: {score}",
+    "quizHeading": "Jūsų atsakymai",
+    "quizCorrect": "Teisingai",
+    "quizIncorrect": "Neteisingai",
+    "yourAnswer": "Jūsų atsakymas",
+    "correctAnswer": "Teisingas atsakymas",
+    "noAnswer": "Atsakymo nėra",
+    "redirecting": "Nukreipiame jus toliau...",
+    "previewRedirect": "Respondentai nukreipiami į {url}",
+    "video": "Vaizdo įrašas",
+    "errors": {
+      "required": "Į šį klausimą reikia atsakyti",
+      "invalid": "Šis atsakymas netinkamas",
+      "invalid_email": "Įveskite tinkamą el. pašto adresą",
+      "invalid_url": "Įveskite tinkamą interneto adresą",
+      "invalid_phone": "Įveskite tinkamą telefono numerį",
+      "invalid_date": "Įveskite tinkamą datą",
+      "date_too_early": "Data negali būti ankstesnė nei {min}",
+      "date_too_late": "Data negali būti vėlesnė nei {max}",
+      "too_long": "Naudokite ne daugiau kaip {max} simbolių",
+      "too_small": "Skaičius turi būti bent {min}",
+      "too_large": "Skaičius turi būti ne didesnis nei {max}",
+      "not_integer": "Naudokite sveikąjį skaičių",
+      "too_many_decimals": "Naudokite ne daugiau kaip {decimals} dešimtainių ženklų",
+      "invalid_choice": "Pasirinkite vieną iš parinkčių",
+      "too_few_choices": "Pasirinkite bent {min}",
+      "too_many_choices": "Pasirinkite ne daugiau kaip {max}",
+      "must_accept": "Norėdami tęsti, turite sutikti",
+      "too_many_files": "Galite pridėti ne daugiau kaip {max} failų"
+    }
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "metaTitle": "Suttascriver in document",
+  "metaDescription": "Controllai e suttascrivai il document che Vus avais retschavì.",
+  "home": {
+    "title": "Suttascriver in document",
+    "body": "Avri il link en l'e-mail che Vus avais retschavì per controllar e suttascriver il document."
+  },
+  "poweredBy": "Suttascripziuns electronicas da WeldSign",
+  "language": "Lingua",
+  "loading": "Chargiar",
+  "opening": {
+    "title": "Voss document vegn avert"
+  },
+  "notFound": {
+    "title": "Questa colliaziun na funcziuna betg",
+    "body": "Il link n'è betg valid u n'è betg pli activ. Dumandai la persuna che ha tramess il link per in nov."
+  },
+  "error": {
+    "title": "Insatge n'ha betg funcziunà",
+    "body": "Nus n'avain betg pudì chargiar Voss document. Controllai Vossa connexiun ed empruvai anc ina giada.",
+    "retry": "Empruvar danovamain",
+    "generic": "Insatge n'ha betg funcziunà. Empruvai danovamain.",
+    "network": "Nus n'avain betg pudì cuntanscher il server. Controllai Vossa connexiun ed empruvai anc ina giada."
+  },
+  "code": {
+    "emailTitle": "Endatai Voss code",
+    "emailBody": "Nus avain tramess in code a {hint}. Endatai il code per avrir il document.",
+    "emailBodyNoHint": "Nus avain tramess in code a Vossa adressa d'e-mail. Endatai il code per avrir il document.",
+    "accessTitle": "Endatar il code d'access",
+    "accessBody": "Il speditur ha cundividì cun Vus in code d'access. Endatai il code per avrir il document.",
+    "label": "Code",
+    "submit": "Cuntinuar",
+    "verifying": "Conto current",
+    "resend": "Trametter in nov code",
+    "resent": "Nus avain tramess a Vus in nov code.",
+    "wrongCode": "Quest code n'è betg correct.",
+    "wrongCodeAttemptsLeft": {
+      "one": "Quest code n'è betg correct. Vus avais anc {count} emprova.",
+      "other": "Quest code n'è betg correct. Vus avais anc {count} emprovas."
+    },
+    "locked": "Memia bleras emprovas sbagliadas. Dumandai il speditur da trametter a Vus in nov link.",
+    "tooManyResends": "Vus avais dumandà in code avant in mument. Spetgai ina minuta ed empruvai anc ina giada."
+  },
+  "closed": {
+    "expired": {
+      "title": "Questa dumonda è scadida",
+      "body": "Il temp per suttascriver quest document è passà. Dumandai il speditur da trametter el anc ina giada."
+    },
+    "voided": {
+      "title": "Questa dumonda è vegnida revocada",
+      "body": "Il speditur ha revocà questa dumonda, perquai na po il document betg pli vegnir suttascrit."
+    },
+    "declined": {
+      "title": "Questa dumonda è vegnida refusada",
+      "body": "In suttascrivent ha refusà da suttascriver, perquai na po il document betg pli vegnir suttascrit."
+    },
+    "youDeclined": {
+      "title": "Vus avais refusà da suttascriver",
+      "body": "Nus avain infurmà il speditur. Vus pudais serrar questa pagina."
+    }
+  },
+  "consent": {
+    "title": "Avant la suttascripziun",
+    "intro": "{sender} As ha dumandà da controllar e da suttascriver «{title}».",
+    "introNoSender": "Ins As ha dumandà da controllar e da suttascriver «{title}».",
+    "disclosureTitle": "Documents e suttascripziuns electronicas",
+    "disclosure": [
+      "Cun tscherner «Jau sun d'accord» essas Vus d'accord da controllar e da suttascriver quest document electronicamain.",
+      "Vossa suttascripziun electronica è uschè lianta sco ina suttascripziun scritta a maun.",
+      "Vus pudais telechargiar ina copia dal document suttascrit, uschespert che tuts han suttascrit.",
+      "Vus pudais da tut temp dumandar il speditur per ina copia sin palpiri.",
+      "Vus na stuais betg esser d'accord. Vus pudais empè refusar da suttascriver."
+    ],
+    "agree": "Jau sun d'accord",
+    "agreeing": "Memorisar",
+    "decline": "Refusar da suttascriver",
+    "review": "Controllar il document"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Suttascripziun electronica avanzada",
+      "qes": "Suttascripziun electronica qualifitgada"
+    },
+    "levelBody": {
+      "aes": "Quest document dovra ina suttascripziun electronica avanzada. Ella è colliada mo cun Vus e mussa, sch'il document vegn midà pli tard.",
+      "qes": "Quest document dovra ina suttascripziun electronica qualifitgada. En l'UE ha ella la medema forza legala sco ina suttascripziun scritta a maun."
+    },
+    "confirmWith": "Vus confermais Vossa identitad tar {provider}. Tegnai pront Voss passaport u Vossa carta d'identitad: eventualmain stuais Vus scannar il document cun Voss telefonin.",
+    "confirmWithoutProvider": "Vus confermais Vossa identitad tar in purschider da servetschs da fiducia. Tegnai pront Voss passaport u Vossa carta d'identitad: eventualmain stuais Vus scannar il document cun Voss telefonin.",
+    "finish": "Cuntinuar tar {provider}",
+    "finishNoProvider": "Cuntinuar cun la verificaziun da l'identitad",
+    "finishing": "Vegn avert",
+    "unavailable": "La suttascripziun cun in certificat n'è betg disponibla per il mument. Empruvai pli tard anc ina giada u dumandai il speditur.",
+    "returnedFailed": "La suttascripziun cun {provider} n'ha betg funcziunà. Vus pudais empruvar anc ina giada u refusar da suttascriver.",
+    "returnedFailedNoProvider": "La suttascripziun n'ha betg funcziunà. Vus pudais empruvar anc ina giada u refusar da suttascriver.",
+    "returnedCancelled": "Vus avais interrut avant la suttascripziun. Vus pudais empruvar anc ina giada u refusar da suttascriver.",
+    "signedWith": {
+      "aes": "Suttascrit cun ina suttascripziun electronica avanzada",
+      "qes": "Suttascrit cun ina suttascripziun electronica qualifitgada"
+    },
+    "evidence": "Telechargiar il rapport da cumprova"
+  },
+  "sign": {
+    "from": "Da {sender}",
+    "page": "Pagina {page} da {total}",
+    "pdfLoading": "Il document vegn chargià",
+    "pdfFailed": "Nus n'avain betg pudì mussar quest document.",
+    "pdfRetry": "Empruvar danovamain",
+    "fieldsLeft": {
+      "one": "Anc {count} champ obligatoric",
+      "other": "Anc {count} champs obligatorics"
+    },
+    "allDone": "Tut ils champs obligatorics èn emplenids",
+    "next": "Proxim champ",
+    "start": "Cumenzar",
+    "finish": "Terminar",
+    "finishing": "Vegn terminà",
+    "menu": "Dapli opziuns",
+    "decline": "Refusar da suttascriver",
+    "finishFailed": "Nus n'avain betg pudì terminar la suttascripziun. Controllai Voss champs ed empruvai anc ina giada.",
+    "finishPending": "Vossa suttascripziun è memorisada, ma nus n'avain anc betg pudì terminar la dumonda. Tschernai en in mument anc ina giada «Terminar».",
+    "sessionExpired": "Vossa sessiun è scadida. Avri il link anc ina giada, sche quai capita repetidamain.",
+    "signHere": "Suttascriver qua",
+    "initialHere": "Inizial",
+    "signatureField": "Champ da suttascripziun",
+    "initialsField": "Champ d'inizialas",
+    "changeSignature": "Modifitgar la suttascripziun",
+    "changeInitials": "Modifitgar las inizialas",
+    "textField": "Champ da text",
+    "checkboxField": "Chaschetta da tscherna",
+    "autoField": "Emplenì automaticamain",
+    "required": "obligatoric"
+  },
+  "adopt": {
+    "signatureTitle": "Definir Vossa suttascripziun",
+    "initialsTitle": "Definir Vossas inizialas",
+    "description": "Quai vegn duvrà per mintga champ da quest tip en il document.",
+    "tabDraw": "Dissegnar",
+    "tabType": "Tip",
+    "tabUpload": "Chargiar si",
+    "drawLabel": "Dissegnai qua cun il det u cun la mieur",
+    "drawArea": "Surfatscha da dissegn",
+    "clear": "Stizzar",
+    "typeLabel": "Voss num",
+    "typeLabelInitials": "Vossas inizialas",
+    "typePreview": "Prevista",
+    "uploadChoose": "Tscherner in maletg",
+    "uploadReplace": "Tscherner in auter maletg",
+    "uploadHint": "Duvrai ina foto u in scan da Vossa suttascripziun sin palpiri alv. PNG u JPG.",
+    "uploadInvalid": "Questa datoteca n'è betg in maletg che nus pudain leger.",
+    "uploadTooBig": "Quest maletg è memia grond. Tschernai in sut 8 MB.",
+    "empty": "Agiuntai l'emprim Vossa suttascripziun.",
+    "emptyInitials": "Agiuntai l'emprim Vossas inizialas.",
+    "tooLarge": "Questa suttascripziun è memia detagliada. Stizzai ella ed empruvai ina pli simpla.",
+    "confirm": "Acceptar e duvrar",
+    "cancel": "Interrumper",
+    "close": "Serrar"
+  },
+  "decline": {
+    "title": "Refusar da suttascriver",
+    "body": "Il speditur vegn infurmà che Vus avais refusà e pertge. Quai na po betg vegnir revocà.",
+    "reasonLabel": "Motiv",
+    "reasonPlaceholder": "Communitgai al speditur pertge che Vus na suttascrivais betg",
+    "reasonRequired": "Endatai in motiv.",
+    "submit": "Refusar",
+    "submitting": "Vegn refusà",
+    "cancel": "Enavos",
+    "failed": "Nus n'avain betg pudì trametter Vossa resposta. Empruvai per plaschair anc ina giada."
+  },
+  "result": {
+    "signedTitle": "Vus avais suttascrit",
+    "signedBody": "Grazia fitg. Nus As tramettain il document suttascrit per e-mail, uschespert che tuts han suttascrit.",
+    "notYetTitle": "Vus n'essas anc betg a la retscha",
+    "notYetBody": "Autras persunas ston suttascriver l'emprim. Nus As infurmain per e-mail, uschespert che Vus essas a la retscha.",
+    "completedTitle": "Tuts han suttascrit",
+    "completedBody": "Il document è cumplet. Telechargiai sutvart Vossa copia suttascritta.",
+    "download": "Telechargiar il PDF suttascrit",
+    "sentBy": "Tramess da {sender}"
+  }
+}

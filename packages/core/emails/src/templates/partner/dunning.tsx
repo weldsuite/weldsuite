@@ -60,11 +60,11 @@ export default defineTemplate<PartnerDunningEmailProps>({
   defaultBrand: { kind: 'weldsuite' },
 
   subject: (props, { locale }) =>
-    fill(partnerStrings[locale].dunning[STAGE_KEY[props.stage]].subject, values(props, locale)),
+    fill(partnerStrings(locale).dunning[STAGE_KEY[props.stage]].subject, values(props, locale)),
 
   Component: (props) => {
     const { locale, brand } = props;
-    const t = partnerStrings[locale].dunning;
+    const t = partnerStrings(locale).dunning;
     const copy = t[STAGE_KEY[props.stage]];
     const v = values(props, locale);
     const url = props.invoiceUrl || props.portalUrl || null;

@@ -1,0 +1,186 @@
+{
+  "metaTitle": "Iffirma dokument",
+  "metaDescription": "Irrevedi u iffirma d-dokument li ntbagħtlek.",
+  "home": {
+    "title": "Iffirma dokument",
+    "body": "Iftaħ il-link fl-email li rċevejt biex tirrevedi u tiffirma d-dokument."
+  },
+  "poweredBy": "Firem elettroniċi minn WeldSign",
+  "language": "Lingwa",
+  "loading": "Qed jitgħabba",
+  "opening": {
+    "title": "Qed jinfetaħ id-dokument tiegħek"
+  },
+  "notFound": {
+    "title": "Din ir-rabta ma taħdimx",
+    "body": "Il-link mhux validu jew m'għadux attiv. Itlob wieħed ġdid lill-persuna li bagħtitulek."
+  },
+  "error": {
+    "title": "Xi ħaġa marret ħażin",
+    "body": "Ma stajniex intellgħu d-dokument tiegħek. Iċċekkja l-konnessjoni tiegħek u erġa' pprova.",
+    "retry": "Erġa' pprova",
+    "generic": "Xi ħaġa marret ħażin. Jekk jogħġbok erġa' pprova.",
+    "network": "Ma stajniex nikkuntattjaw is-server. Iċċekkja l-konnessjoni tiegħek u erġa' pprova."
+  },
+  "code": {
+    "emailTitle": "Daħħal il-kodiċi tiegħek",
+    "emailBody": "Bgħattna kodiċi lil {hint}. Daħħlu biex tiftaħ id-dokument.",
+    "emailBodyNoHint": "Bgħattna kodiċi fl-indirizz tal-email tiegħek. Daħħlu biex tiftaħ id-dokument.",
+    "accessTitle": "Daħħal il-kodiċi tal-aċċess",
+    "accessBody": "Il-mittent qasam miegħek kodiċi tal-aċċess. Daħħlu biex tiftaħ id-dokument.",
+    "label": "Kodiċi",
+    "submit": "Kompli",
+    "verifying": "Kurrenti",
+    "resend": "Ibgħat kodiċi ġdid",
+    "resent": "Bgħattnielek kodiċi ġdid.",
+    "wrongCode": "Dak il-kodiċi mhux korrett.",
+    "wrongCodeAttemptsLeft": {
+      "one": "Dak il-kodiċi mhux korrett. Fadallek {count} tentattiv.",
+      "two": "Dak il-kodiċi mhux korrett. Fadallek {count} tentattivi.",
+      "few": "Dak il-kodiċi mhux korrett. Fadallek {count} tentattivi.",
+      "many": "Dak il-kodiċi mhux korrett. Fadallek {count} tentattiv.",
+      "other": "Dak il-kodiċi mhux korrett. Fadallek {count} tentattiv."
+    },
+    "locked": "Wisq tentattivi żbaljati. Itlob lill-mittent jibgħatlek link ġdid.",
+    "tooManyResends": "Tlabt kodiċi ftit ilu. Stenna minuta u erġa' pprova."
+  },
+  "closed": {
+    "expired": {
+      "title": "Din it-talba skadiet",
+      "body": "Il-ħin biex tiffirma dan id-dokument għadda. Itlob lill-mittent jibagħtu mill-ġdid."
+    },
+    "voided": {
+      "title": "Din it-talba ġiet ikkanċellata",
+      "body": "Il-mittent ikkanċella din it-talba, għalhekk id-dokument m'għadux jista' jiġi ffirmat."
+    },
+    "declined": {
+      "title": "Din it-talba ġiet miċħuda",
+      "body": "Wieħed mill-firmatarji rrifjuta li jiffirma, għalhekk id-dokument m'għadux jista' jiġi ffirmat."
+    },
+    "youDeclined": {
+      "title": "Irrifjutajt li tiffirma",
+      "body": "Għarrafna lill-mittent. Tista' tagħlaq din il-paġna."
+    }
+  },
+  "consent": {
+    "title": "Qabel ma tiffirma",
+    "intro": "{sender} talbek tirrevedi u tiffirma \"{title}\".",
+    "introNoSender": "Intlabt tirrevedi u tiffirma \"{title}\".",
+    "disclosureTitle": "Rekords u firem elettroniċi",
+    "disclosure": [
+      "Billi tagħżel \"Naqbel\" taqbel li tirrevedi u tiffirma dan id-dokument elettronikament.",
+      "Il-firma elettronika tiegħek torbot daqs firma bl-idejn.",
+      "Tista' tniżżel kopja tad-dokument iffirmat ladarba kulħadd ikun iffirma.",
+      "Tista' titlob kopja fuq il-karta lill-mittent fi kwalunkwe ħin.",
+      "M'intix obbligat taqbel. Tista' tirrifjuta li tiffirma minflok."
+    ],
+    "agree": "Naqbel",
+    "agreeing": "Qed jiġi ssejvjat",
+    "decline": "Irrifjuta li tiffirma",
+    "review": "Irrevedi d-dokument"
+  },
+  "eidas": {
+    "levelTitle": {
+      "aes": "Firma elettronika avvanzata",
+      "qes": "Firma elettronika kwalifikata"
+    },
+    "levelBody": {
+      "aes": "Dan id-dokument jeħtieġ firma elettronika avvanzata. Hija marbuta miegħek biss u turi jekk id-dokument jinbidel wara.",
+      "qes": "Dan id-dokument jeħtieġ firma elettronika kwalifikata. Fl-UE għandha l-istess effett legali bħal firma bl-idejn."
+    },
+    "confirmWith": "Se tikkonferma l-identità tiegħek ma' {provider}. Żomm il-passaport jew il-karta tal-identità tiegħek fil-qrib: jista' jkollok bżonn tiskennjaha bit-telefon tiegħek.",
+    "confirmWithoutProvider": "Se tikkonferma l-identità tiegħek ma' fornitur ta' servizzi fiduċjarji. Żomm il-passaport jew il-karta tal-identità tiegħek fil-qrib: jista' jkollok bżonn tiskennjaha bit-telefon tiegħek.",
+    "finish": "Kompli għal {provider}",
+    "finishNoProvider": "Kompli għall-verifika tal-identità",
+    "finishing": "Qed jinfetaħ",
+    "unavailable": "L-iffirmar b'ċertifikat mhux disponibbli bħalissa. Erġa' pprova aktar tard, jew staqsi lill-mittent.",
+    "returnedFailed": "L-iffirmar ma' {provider} ma rnexxiex. Tista' terġa' tipprova jew tirrifjuta li tiffirma.",
+    "returnedFailedNoProvider": "L-iffirmar ma rnexxiex. Tista' terġa' tipprova jew tirrifjuta li tiffirma.",
+    "returnedCancelled": "Waqaft qabel ma ffirmajt. Tista' terġa' tipprova jew tirrifjuta li tiffirma.",
+    "signedWith": {
+      "aes": "Iffirmat b'firma elettronika avvanzata",
+      "qes": "Iffirmat b'firma elettronika kwalifikata"
+    },
+    "evidence": "Niżżel ir-rapport tal-evidenza"
+  },
+  "sign": {
+    "from": "Minn {sender}",
+    "page": "Paġna {page} minn {total}",
+    "pdfLoading": "Qed jitgħabba d-dokument",
+    "pdfFailed": "Ma stajniex nuru dan id-dokument.",
+    "pdfRetry": "Erġa' pprova",
+    "fieldsLeft": {
+      "one": "Fadal {count} qasam obbligatorju",
+      "two": "Fadal {count} oqsma obbligatorji",
+      "few": "Fadal {count} oqsma obbligatorji",
+      "many": "Fadal {count} qasam obbligatorju",
+      "other": "Fadal {count} qasam obbligatorju"
+    },
+    "allDone": "L-oqsma obbligatorji kollha mimlijin",
+    "next": "Il-qasam li jmiss",
+    "start": "Ibda",
+    "finish": "Spiċċa",
+    "finishing": "Qed jitlesta",
+    "menu": "Aktar għażliet",
+    "decline": "Irrifjuta li tiffirma",
+    "finishFailed": "Ma stajniex inlestu l-iffirmar. Iċċekkja l-oqsma tiegħek u erġa' pprova.",
+    "finishPending": "Il-firma tiegħek ġiet issejvjata, iżda għadna ma stajniex inlestu t-talba. Agħżel Lesti mill-ġdid fi ftit mumenti.",
+    "sessionExpired": "Is-sessjoni tiegħek skadiet. Erġa' iftaħ il-link jekk dan jibqa' jiġri.",
+    "signHere": "Iffirma hawn",
+    "initialHere": "Inizjali",
+    "signatureField": "Qasam tal-firma",
+    "initialsField": "Qasam tal-inizjali",
+    "changeSignature": "Ibdel il-firma",
+    "changeInitials": "Ibdel l-inizjali",
+    "textField": "Qasam tat-test",
+    "checkboxField": "Checkbox",
+    "autoField": "Mimli awtomatikament",
+    "required": "meħtieġ"
+  },
+  "adopt": {
+    "signatureTitle": "Adotta l-firma tiegħek",
+    "initialsTitle": "Adotta l-inizjali tiegħek",
+    "description": "Din tintuża għal kull qasam ta' dan it-tip fid-dokument.",
+    "tabDraw": "Pinġi",
+    "tabType": "Tip",
+    "tabUpload": "Ittella'",
+    "drawLabel": "Pinġi hawn b'sebgħek jew bil-maws",
+    "drawArea": "Żona tat-tpinġija",
+    "clear": "Neħħi",
+    "typeLabel": "Ismek",
+    "typeLabelInitials": "L-inizjali tiegħek",
+    "typePreview": "Dehra minn qabel",
+    "uploadChoose": "Agħżel immaġni",
+    "uploadReplace": "Agħżel immaġni oħra",
+    "uploadHint": "Uża ritratt jew skan tal-firma tiegħek fuq karta bajda. PNG jew JPG.",
+    "uploadInvalid": "Dak il-fajl mhuwiex immaġni li nistgħu naqraw.",
+    "uploadTooBig": "Dik l-immaġni kbira wisq. Agħżel waħda taħt 8 MB.",
+    "empty": "Żid il-firma tiegħek l-ewwel.",
+    "emptyInitials": "Żid l-inizjali tiegħek l-ewwel.",
+    "tooLarge": "Dik il-firma fiha wisq dettall. Neħħiha u pprova waħda aktar sempliċi.",
+    "confirm": "Adotta u uża",
+    "cancel": "Ikkanċella",
+    "close": "Għalaq"
+  },
+  "decline": {
+    "title": "Irrifjuta li tiffirma",
+    "body": "Il-mittent se jiġi infurmat li rrifjutajt u għaliex. Dan ma jistax jiġi rrevokat.",
+    "reasonLabel": "Raġuni",
+    "reasonPlaceholder": "Għid lill-mittent għaliex mhux se tiffirma",
+    "reasonRequired": "Daħħal raġuni.",
+    "submit": "Irrifjuta",
+    "submitting": "Qed jiġi rrifjutat",
+    "cancel": "Mur lura",
+    "failed": "Ma stajniex nibagħtu t-tweġiba tiegħek. Jekk jogħġbok erġa' pprova."
+  },
+  "result": {
+    "signedTitle": "Iffirmajt",
+    "signedBody": "Grazzi. Nibagħtulek id-dokument iffirmat bl-email meta kulħadd ikun iffirma.",
+    "notYetTitle": "Għadu mhux id-dawr tiegħek",
+    "notYetBody": "Nies oħra jridu jiffirmaw l-ewwel. Nibagħtulek email meta jasal id-dawr tiegħek.",
+    "completedTitle": "Kulħadd iffirma",
+    "completedBody": "Id-dokument tlesta. Niżżel il-kopja ffirmata tiegħek hawn taħt.",
+    "download": "Niżżel il-PDF iffirmat",
+    "sentBy": "Mibgħut minn {sender}"
+  }
+}

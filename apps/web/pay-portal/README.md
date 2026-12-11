@@ -54,5 +54,23 @@ pnpm --filter pay-portal type-check
 pnpm --filter pay-portal lint
 ```
 
-Copy is in `lib/i18n.ts` (`en`, `nl`, `es` and `fr`); the document's own language wins,
-the browser's `Accept-Language` decides otherwise.
+## Languages
+
+The portal speaks every language WeldSuite does (`languages` in
+`@weldsuite/i18n/locales/config`). The document's own language wins when
+WeldSuite speaks it; otherwise the first language of the browser's
+`Accept-Language` that it speaks; otherwise English. Amounts and dates follow
+the language's `intlLocale` (English is `en-GB`).
+
+The copy is `payPortal` in `@weldsuite/i18n`: English, Dutch, Spanish and
+French are hand-kept modules (`packages/core/i18n/src/locales/<lang>/pay-portal.ts`),
+the other languages `lib/locales/<lang>.json`, written from the translation
+memory by `pnpm i18n:translate write`. Never edit those files by hand; a new
+English string reads in English there until the memory has it and the command
+runs again. The text is plain data: `{name}` placeholders, filled with `fill`
+(`lib/i18n.ts`).
+
+The server picks the language and sends that one dictionary with the page
+(`lib/server/dictionaries.ts`, which only server functions reach), so the page
+hydrates with the text it was rendered in and the browser downloads no other
+language.

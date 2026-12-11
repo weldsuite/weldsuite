@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "E-mailpræferencer",
+    "unsubscribeTitle": "Afmeld · {workspace}",
+    "preferencesTitle": "E-mailpræferencer · {workspace}",
+    "confirmTitle": "Bekræft dit abonnement"
+  },
+  "notFound": {
+    "title": "Siden blev ikke fundet",
+    "body": "Der er intet her. Åbn linket i den e-mail, du har modtaget."
+  },
+  "invalid": {
+    "title": "Dette link virker ikke længere",
+    "body": "Åbn linket i en nyere e-mail fra afsenderen."
+  },
+  "error": {
+    "title": "Noget gik galt",
+    "body": "Vi kunne ikke indlæse denne side. Kontrollér din forbindelse, og prøv igen.",
+    "retry": "Prøv igen"
+  },
+  "rateLimited": "For mange forsøg. Vent et minut, og prøv igen.",
+  "unsubscribe": {
+    "title": "Afmeld",
+    "intro": "Du modtager e-mails fra {workspace} på {email}.",
+    "topicIntro": "Denne e-mail er sendt til dig som en del af {topic}.",
+    "topicButton": "Afmeld {topic}",
+    "allButton": "Afmeld alt",
+    "reasonLegend": "Hvorfor afmelder du dig? (valgfrit)",
+    "reasons": {
+      "tooMany": "Jeg får for mange e-mails",
+      "notRelevant": "E-mails er ikke relevante for mig",
+      "neverSignedUp": "Jeg har aldrig tilmeldt mig disse e-mails",
+      "other": "Anden grund"
+    },
+    "detailsLabel": "Er der noget, du vil tilføje? (valgfrit)",
+    "working": "Afmelder…",
+    "failed": "Vi kunne ikke afmelde dig. Prøv igen.",
+    "doneTopicTitle": "Du er afmeldt {topic}",
+    "doneTopicBody": "{workspace} sender ikke længere {topic}-e-mails til {email}. En e-mail, der allerede er på vej, kan stadig nå frem.",
+    "doneAllTitle": "Du er afmeldt",
+    "doneAllBody": "{workspace} sender ikke længere markedsføringsmails til {email}. En e-mail, der allerede er på vej, kan stadig nå frem.",
+    "preferencesLink": "Administrer dine e-mailpræferencer"
+  },
+  "preferences": {
+    "title": "E-mailpræferencer",
+    "intro": "Vælg, hvilke e-mails {workspace} sender til {email}.",
+    "legend": "Emner",
+    "empty": "Der er ingen emner at vælge imellem.",
+    "save": "Gem præferencer",
+    "saving": "Gemmer…",
+    "saved": "Dine præferencer er gemt.",
+    "failed": "Vi kunne ikke gemme dine præferencer. Prøv igen.",
+    "unsubscribeAll": "Afmeld alt",
+    "unsubscribedAll": "Du er afmeldt alt. Slå et emne til igen, og gem for at modtage det igen."
+  },
+  "confirm": {
+    "working": "Bekræfter dit abonnement…",
+    "noScript": "Vælg knappen for at bekræfte dit abonnement.",
+    "submit": "Bekræft mit abonnement",
+    "confirmedTitle": "Dit abonnement er bekræftet",
+    "confirmedBody": "Tak. Du vil modtage e-mails fra {workspace} på denne adresse.",
+    "confirmedGeneric": "Tak. Du vil modtage de e-mails, du har tilmeldt dig.",
+    "topicsLabel": "Du er tilmeldt:",
+    "expiredTitle": "Dette link er udløbet",
+    "expiredBody": "Bekræftelseslinks virker i 7 dage. Tilmeld dig igen for at modtage et nyt.",
+    "invalidTitle": "Dette link virker ikke",
+    "invalidBody": "Dette bekræftelseslink er ikke gyldigt. Kontrollér, at du åbnede hele linket fra e-mailen.",
+    "failed": "Vi kunne ikke bekræfte dit abonnement. Prøv igen."
+  }
+}

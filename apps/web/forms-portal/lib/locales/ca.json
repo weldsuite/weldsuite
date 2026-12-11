@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "defaultTitle": "Formulari",
+    "landingTitle": "WeldForms",
+    "landingDescription": "Formularis i enquestes creats amb WeldForms."
+  },
+  "landing": {
+    "title": "WeldForms",
+    "body": "Obre l'enllaç d'un formulari per respondre'l."
+  },
+  "notFound": {
+    "title": "Formulari no trobat",
+    "body": "Aquest enllaç no porta a cap formulari. Comprova l'adreça o pregunta a qui te l'ha enviat."
+  },
+  "states": {
+    "closed": {
+      "title": "Aquest formulari està tancat",
+      "body": "Ara mateix no accepta respostes."
+    },
+    "not_open_yet": {
+      "title": "Aquest formulari encara no està obert",
+      "body": "Començarà a acceptar respostes més endavant. Torna-ho a provar llavors."
+    },
+    "past_close_date": {
+      "title": "Aquest formulari s'ha tancat",
+      "body": "La data de tancament ha passat, per tant ja no accepta respostes."
+    },
+    "limit_reached": {
+      "title": "Aquest formulari és ple",
+      "body": "Ha arribat al nombre màxim de respostes."
+    },
+    "over_quota": {
+      "title": "Aquest formulari no pot rebre respostes ara mateix",
+      "body": "Posa't en contacte amb qui t'ha enviat l'enllaç."
+    },
+    "suspended": {
+      "title": "Aquest formulari no està disponible",
+      "body": "S'ha retirat després d'una denúncia."
+    },
+    "held": {
+      "title": "Aquest formulari encara no està disponible",
+      "body": "Està en revisió i tornarà si la supera."
+    },
+    "unpublished": {
+      "title": "Aquest formulari no està disponible",
+      "body": "Encara no s'ha publicat."
+    }
+  },
+  "members": {
+    "title": "Només els membres de l'espai de treball poden respondre",
+    "body": "Inicia la sessió a WeldSuite per obrir aquest formulari.",
+    "button": "Obre a WeldSuite"
+  },
+  "completed": {
+    "title": "Ja has respost",
+    "body": "Aquest formulari admet una resposta per persona. Gràcies per la teva."
+  },
+  "invitation": {
+    "revokedTitle": "Aquesta invitació ja no és vàlida",
+    "revokedBody": "Qui l'havia enviada l'ha retirada. Demana-li un enllaç nou.",
+    "invalidTitle": "Aquest enllaç d'invitació no funciona",
+    "invalidBody": "Comprova que has copiat l'enllaç sencer o pregunta a qui te l'ha enviat."
+  },
+  "loading": "Obrint el formulari",
+  "error": {
+    "title": "Alguna cosa ha anat malament",
+    "body": "No s'ha pogut obrir el formulari. Comprova la connexió i torna-ho a provar.",
+    "retry": "Torna-ho a provar"
+  },
+  "submit": {
+    "rejected": "No s'han acceptat les teves respostes. Espera uns segons i torna-les a enviar.",
+    "rateLimited": "S'estan enviant massa respostes ara mateix. Espera un minut i torna-ho a provar.",
+    "alreadySubmitted": "Aquestes respostes ja s'havien enviat.",
+    "failed": "No s'han pogut enviar les teves respostes. Torna-ho a provar."
+  },
+  "verify": {
+    "emailTitle": "Verifica la teva adreça de correu electrònic",
+    "emailBody": "Aquest formulari demana una adreça de correu electrònic verificada. T'enviarem un codi de 6 dígits.",
+    "emailLabel": "Adreça electrònica",
+    "emailPlaceholder": "nom@example.com",
+    "sendCode": "Envia el codi",
+    "sending": "Enviant",
+    "codeTitle": "Introdueix el teu codi",
+    "codeBody": "Hem enviat un codi de 6 dígits a {email}. És vàlid durant 10 minuts.",
+    "codeLabel": "Codi de 6 dígits",
+    "verify": "Continua",
+    "verifying": "Compte corrent",
+    "wrongCode": "Aquest codi no és correcte. Et queden {attemptsLeft} intents.",
+    "locked": "Massa codis incorrectes. Torna-ho a provar d'aquí a 15 minuts.",
+    "rateLimited": "Massa sol·licituds. Espera un moment i torna-ho a provar.",
+    "resend": "Envia un codi nou",
+    "changeEmail": "Utilitza una altra adreça",
+    "sent": "Un codi nou és en camí.",
+    "botFailed": "La comprovació que ets humà ha fallat. Recarrega la pàgina i torna-ho a provar.",
+    "generic": "No ha funcionat. Torna-ho a provar."
+  },
+  "botCheck": {
+    "checking": "Comprovant que ets humà",
+    "unavailable": "No s'ha pogut carregar la comprovació que ets humà. Desactiva els bloquejadors de contingut per a aquesta pàgina i recarrega."
+  },
+  "footer": {
+    "badge": "Fet amb WeldForms",
+    "passwords": "No enviïs mai contrasenyes a través de WeldForms.",
+    "report": "Denuncia un abús"
+  },
+  "report": {
+    "title": "Denuncia aquest formulari",
+    "body": "Explica'ns què hi passa. El nostre equip revisa totes les denúncies.",
+    "reasonLabel": "Què hi passa?",
+    "reasons": {
+      "phishing": "Demana contrasenyes o intenta robar informació",
+      "spam": "És brossa",
+      "illegal": "És il·legal o nociu",
+      "other": "Una altra cosa"
+    },
+    "detailsLabel": "Detalls (opcional)",
+    "detailsPlaceholder": "Què has vist?",
+    "emailLabel": "El teu correu electrònic (opcional)",
+    "emailPlaceholder": "Per fer-ne el seguiment",
+    "cancel": "Cancel·la",
+    "submit": "Envia la denúncia",
+    "submitting": "Enviant",
+    "thanksTitle": "Gràcies",
+    "thanksBody": "Hem rebut la teva denúncia.",
+    "failed": "No s'ha pogut enviar la denúncia. Torna-ho a provar.",
+    "close": "Tanca"
+  },
+  "renderer": {
+    "next": "Següent",
+    "ok": "D'acord",
+    "submit": "Envia",
+    "back": "Enrere",
+    "start": "Comença",
+    "shiftEnterHint": "Maj + Retorn per fer un salt de línia",
+    "typeAnswer": "Escriu aquí la teva resposta...",
+    "other": "Altres",
+    "otherPlaceholder": "Escriu la teva resposta",
+    "chooseUpTo": "Tria fins a {max}",
+    "chooseAtLeast": "Tria'n almenys {min}",
+    "chooseBetween": "Tria'n de {min} a {max}",
+    "chooseAny": "Tria'n tants com vulguis",
+    "yes": "Sí",
+    "no": "No",
+    "accept": "Accepto",
+    "decline": "No accepto",
+    "select": "Selecciona una opció",
+    "search": "Cerca",
+    "noResults": "Sense resultats",
+    "dropFiles": "Deixa anar els fitxers aquí",
+    "browse": "Tria un fitxer",
+    "removeFile": "Elimina {name}",
+    "uploading": "Pujant",
+    "uploadFailed": "La pujada ha fallat. Torna-ho a provar.",
+    "fileTooLarge": "Aquest fitxer és més gran de {max} MB.",
+    "fileTypeNotAllowed": "Aquest tipus de fitxer no està permès.",
+    "signatureHint": "Signa dins del requadre",
+    "signatureClear": "Esborra",
+    "signatureSaving": "Desant la signatura",
+    "signatureSaved": "Signatura desada",
+    "rankingHint": "Arrossega les opcions, o utilitza les fletxes, per ordenar-les",
+    "rankingKeep": "Mantén aquest ordre",
+    "moveUp": "Mou {item} amunt",
+    "moveDown": "Mou {item} avall",
+    "ratingOption": "{value} de {max}",
+    "progressLabel": "Progrés",
+    "progressPercent": "{percent}% completat",
+    "progressProportion": "{current} de {total}",
+    "pageOf": "Pàgina {current} de {total}",
+    "day": "Dia",
+    "month": "Mes",
+    "year": "Any",
+    "firstName": "Nom",
+    "lastName": "Cognoms",
+    "email": "Correu electrònic",
+    "phone": "Telèfon",
+    "company": "Empresa",
+    "line1": "Adreça",
+    "line2": "Adreça (línia 2)",
+    "city": "Ciutat",
+    "state": "Estat o província",
+    "postalCode": "Codi postal",
+    "country": "País",
+    "required": "obligatori",
+    "optional": "opcional",
+    "submitting": "Enviant",
+    "submitFailed": "No s'han pogut enviar les teves respostes. Comprova la connexió i torna-ho a provar.",
+    "fixErrors": "Algunes respostes requereixen la teva atenció.",
+    "yourScore": "La teva puntuació: {score}",
+    "quizHeading": "Les teves respostes",
+    "quizCorrect": "Correcta",
+    "quizIncorrect": "Incorrecta",
+    "yourAnswer": "La teva resposta",
+    "correctAnswer": "Resposta correcta",
+    "noAnswer": "Sense resposta",
+    "redirecting": "Redirigint-te...",
+    "previewRedirect": "Els enquestats són enviats a {url}",
+    "video": "Vídeo",
+    "errors": {
+      "required": "Aquesta pregunta necessita una resposta",
+      "invalid": "Aquesta resposta no és vàlida",
+      "invalid_email": "Introdueix una adreça de correu electrònic vàlida",
+      "invalid_url": "Introdueix una adreça web vàlida",
+      "invalid_phone": "Introdueix un número de telèfon vàlid",
+      "invalid_date": "Introdueix una data vàlida",
+      "date_too_early": "La data no pot ser anterior al {min}",
+      "date_too_late": "La data no pot ser posterior al {max}",
+      "too_long": "Utilitza {max} caràcters com a màxim",
+      "too_small": "El número ha de ser com a mínim {min}",
+      "too_large": "El número ha de ser com a màxim {max}",
+      "not_integer": "Utilitza un nombre enter",
+      "too_many_decimals": "Utilitza com a màxim {decimals} decimals",
+      "invalid_choice": "Tria una de les opcions",
+      "too_few_choices": "Tria'n almenys {min}",
+      "too_many_choices": "Tria'n com a màxim {max}",
+      "must_accept": "Has d'acceptar per continuar",
+      "too_many_files": "Pots afegir com a màxim {max} fitxers"
+    }
+  }
+}
