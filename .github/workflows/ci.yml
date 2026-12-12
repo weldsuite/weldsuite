@@ -319,7 +319,10 @@ jobs:
     needs: [changes]
     if: ${{ !cancelled() && needs.changes.outputs.image != 'false' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # The SPA builds before the backend, not next to it ("Build the SPA
+    # first"), so a cold release build is the two one after the other: 86
+    # minutes on 2026-12-12, the backend alone 61 of them.
+    timeout-minutes: 120
     permissions:
       contents: read
       # Main's newest green CI run, for "Pick the Cargo profile".
@@ -373,6 +376,19 @@ jobs:
       - uses: docker/setup-buildx-action@v3
         with:
           cleanup: false
+      # The image's stages build side by side, and the platform SPA (an 8 GB
+      # Node heap) next to a cold compile of the backend outgrows the
+      # runner's 16 GB: GitHub shut the runner down mid-build, every build in
+      # a row on 2026-12-12. Built here on its own, the SPA is in this
+      # builder's cache, and the image build below compiles the backend alone.
+      - name: Build the SPA first
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: rust/Dockerfile
+          target: spa
+          outputs: type=cacheonly
+          cache-from: type=gha,scope=rust-image
       - name: Build the image
         uses: docker/build-push-action@v6
         with:
