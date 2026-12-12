@@ -27,11 +27,11 @@ export function TemplateCards({
   onPick,
   onPickWorkspace,
   workspaceEnabled,
-}: {
+}: Readonly<{
   onPick: (id: string) => void;
   onPickWorkspace: (deck: DeckMeta) => void;
   workspaceEnabled: boolean;
-}) {
+}>) {
   const { t } = useI18n();
   const th = t.weldslides.home;
   const workspace = useWorkspaceTemplates();

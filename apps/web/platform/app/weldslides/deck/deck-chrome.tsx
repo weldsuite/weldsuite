@@ -17,17 +17,17 @@ export function DeckHeader({
   start,
   menus,
   children,
-}: {
+}: Readonly<{
   name: string;
   canRename: boolean;
   onRename: (name: string) => void;
   status: DeckStatus;
   /** Right of the name (the star and move controls). */
   start?: ReactNode;
-  /** The editor's menus (File … Help), before the buttons on the right; they scroll when the window is narrow. */
+  /** The editor's menus (File … Arrange), before the buttons on the right; they scroll when the window is narrow. */
   menus?: ReactNode;
   children?: ReactNode;
-}) {
+}>) {
   const { t } = useI18n();
   const preview = usePreviewMode();
   const [draft, setDraft] = useState(name);

@@ -42,7 +42,7 @@ export function rgbColor(hex: string): { rgb: string } {
 }
 
 function Separator() {
-  return <span role="separator" aria-orientation="vertical" className="mx-1 h-5 w-0 shrink-0 border-l" />;
+  return <hr aria-orientation="vertical" className="mx-1 h-5 w-0 shrink-0 border-0 border-l" />;
 }
 
 /**
@@ -51,7 +51,7 @@ function Separator() {
  * Rendered inside the slide frame; `box` is the selection's upright bounds in
  * slide points. Only the controls that apply to the selection show.
  */
-export function SelectionToolbar({ controller: ctl, box, scale, handles }: { controller: SlidesController; box: Box; scale: number; handles: boolean }) {
+export function SelectionToolbar({ controller: ctl, box, scale, handles }: Readonly<{ controller: SlidesController; box: Box; scale: number; handles: boolean }>) {
   useSyncExternalStore(ctl.subscribe, ctl.getVersion);
   const { t } = useI18n();
   const tt = t.weldslides.toolbar;
@@ -82,7 +82,7 @@ export function SelectionToolbar({ controller: ctl, box, scale, handles }: { con
     >
       {textOn && (
         <>
-          <div role="group" aria-label={tt.text} className="flex items-center gap-0.5">
+          <fieldset aria-label={tt.text} className="flex items-center gap-0.5">
             <Menu
               label={tt.font}
               className="w-28 justify-between"
@@ -107,9 +107,9 @@ export function SelectionToolbar({ controller: ctl, box, scale, handles }: { con
             <ColorButton label={tt.textColor} reset={tt.reset} value={style.color} onPick={(c) => ctl.formatText({ color: c })}>
               <Baseline />
             </ColorButton>
-          </div>
+          </fieldset>
           <Separator />
-          <div role="group" aria-label={tt.paragraph} className="flex items-center gap-0.5">
+          <fieldset aria-label={tt.paragraph} className="flex items-center gap-0.5">
             <Menu
               label={tt.align}
               trigger={align === 'center' ? <AlignCenter /> : align === 'right' ? <AlignRight /> : align === 'justify' ? <AlignJustify /> : <AlignLeft />}
@@ -130,13 +130,13 @@ export function SelectionToolbar({ controller: ctl, box, scale, handles }: { con
             <IconButton label={tt.link} onClick={() => ctl.openDialog('link')}>
               <Link2 />
             </IconButton>
-          </div>
+          </fieldset>
           <Separator />
         </>
       )}
       {shapeOn && (
         <>
-          <div role="group" aria-label={tt.shape} className="flex items-center gap-0.5">
+          <fieldset aria-label={tt.shape} className="flex items-center gap-0.5">
             <ColorButton label={tt.fill} reset={tt.noFill} value={fill ? `#${fill}` : undefined} onPick={(c) => ctl.setProps(ctl.selected, { fill: c ? { type: 'solid', color: rgbColor(c) } : { type: 'none' } })}>
               <PaintBucket />
             </ColorButton>
@@ -154,7 +154,7 @@ export function SelectionToolbar({ controller: ctl, box, scale, handles }: { con
               // i18n-ignore: pt unit
               items={LINE_WEIGHTS.map((w) => ({ key: String(w), label: `${w} pt`, checked: single?.line?.width === w, onSelect: () => ctl.setProps(ctl.selected, { line: { ...(single?.line ?? { fill: { type: 'solid', color: { scheme: 'tx1' } } }), width: w } }) }))}
             />
-          </div>
+          </fieldset>
           <Separator />
         </>
       )}

@@ -43,7 +43,7 @@ interface SubmenuSpec {
 
 type Entry = MenuItemSpec | SubmenuSpec;
 
-function Submenu({ spec }: { spec: SubmenuSpec }) {
+function Submenu({ spec }: Readonly<{ spec: SubmenuSpec }>) {
   return (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger disabled={spec.disabled}>{spec.label}</DropdownMenuSubTrigger>
@@ -64,7 +64,7 @@ function Submenu({ spec }: { spec: SubmenuSpec }) {
   );
 }
 
-function TextMenu({ label, sections }: { label: string; sections: Entry[][] }) {
+function TextMenu({ label, sections }: Readonly<{ label: string; sections: Entry[][] }>) {
   const onCloseAutoFocus = useCloseAutoFocus();
   return (
     <DropdownMenu modal={false}>
