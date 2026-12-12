@@ -143,12 +143,13 @@ jobs:
   images:
     name: Rust · images (${{ matrix.arch }})
     runs-on: ubuntu-latest
-    # As long as ci.yml's image jobs. A cold release build takes 28 to 45
-    # minutes depending on the runner, then the cache upload and the other
-    # images; at 60, two builds in a row (2026-11-19) timed out and nothing
-    # deployed. arm64's release build also swaps (see "Add swap"), and its
-    # MX and sandbox images run their RUN steps under QEMU.
-    timeout-minutes: ${{ matrix.arch == 'arm64' && 150 || 90 }}
+    # As long as ci.yml's image jobs. A cold release build takes 28 to 61
+    # minutes depending on the runner, after the SPA ("Build the SPA
+    # first"), then the cache upload and the other images: 86 minutes on
+    # 2026-12-12. At 60, two builds in a row (2026-11-19) timed out and
+    # nothing deployed. arm64's release build also swaps (see "Add swap"),
+    # and its MX and sandbox images run their RUN steps under QEMU.
+    timeout-minutes: ${{ matrix.arch == 'arm64' && 150 || 120 }}
     # arm64 never holds up a main build: "publish" goes on without it.
     continue-on-error: ${{ matrix.arch == 'arm64' }}
     permissions:
@@ -233,6 +234,20 @@ jobs:
       - name: Date the geo database
         id: geoip
         run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      # The image's stages build side by side, and the platform SPA (an 8 GB
+      # Node heap) next to a cold compile of the backend outgrows the
+      # runner's 16 GB: GitHub shut the runner down mid-build, every build in
+      # a row on 2026-12-12. Built here on its own, the SPA is in this
+      # builder's cache, and the image build below compiles the backend alone.
+      - name: Build the SPA first
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: rust/Dockerfile
+          target: spa
+          platforms: ${{ env.PLATFORM }}
+          outputs: type=cacheonly
+          cache-from: ${{ matrix.backend-cache-from }}
       # The commit goes into the last stage only (WELDSUITE_COMMIT, read by
       # `weldsuite version` and /version), so the backend layer stays cached.
       - name: Build the image
