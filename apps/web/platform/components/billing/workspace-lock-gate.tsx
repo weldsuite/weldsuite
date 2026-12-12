@@ -39,6 +39,11 @@ import {
   useBillingCheckoutStatus,
   useChangePlan,
 } from '@/hooks/queries/use-billing-queries';
+import { useWorkspaceSettings } from '@/hooks/queries/use-settings-queries';
+import { useBillingDetailsGate } from '@/hooks/use-billing-details-gate';
+import { BillingDetailsDialog } from '@/app/settings/billing/billing-details-dialog';
+import { billingDetailsFromSettings, type WorkspaceBillingSettings } from '@/app/settings/billing/billing-details';
+import type { BillingSubscriptionResponse } from '@/lib/api/domains/billing';
 import { StartTrialGate } from './start-trial-gate';
 import { resolveTrialGateView } from './trial-gate';
 import { useTrialReturn } from './use-trial-return';
@@ -71,8 +76,6 @@ interface WorkspaceLockGateProps {
 }
 
 export function WorkspaceLockGate({ children }: Readonly<WorkspaceLockGateProps>) {
-  const { t } = useI18n();
-  const ts = t.settings.billing.lockout;
   const { organization } = useOrganization();
   const { isOwner, role, can } = usePermissions();
   const trialReturn = useTrialReturn();
@@ -104,14 +107,6 @@ export function WorkspaceLockGate({ children }: Readonly<WorkspaceLockGateProps>
     waitedTooLong: trialReturn.waitedTooLong,
   });
 
-  const { data: plansData, isLoading: isPlansLoading } = useBillingPlans(isLocked && canManageBilling);
-  const changePlanMutation = useChangePlan();
-
-  const targetPlan = useMemo(
-    () => plansData?.plans.find((plan) => plan.slug === LOCKOUT_TARGET_PLAN_SLUG) ?? null,
-    [plansData],
-  );
-
   // While the subscription query is in flight, render children — never flash
   // the paywall before we actually know the lock state.
   if (isSubscriptionLoading) {
@@ -136,7 +131,37 @@ export function WorkspaceLockGate({ children }: Readonly<WorkspaceLockGateProps>
     return <>{children}</>;
   }
 
-  const workspaceName = organization?.name || subscription?.planName || '';
+  return (
+    <LockedWorkspace
+      subscription={subscription}
+      workspaceName={organization?.name || subscription?.planName || ''}
+      canManageBilling={canManageBilling}
+    />
+  );
+}
+
+/** The post-trial paywall: pay (Business, through Mollie) or the workspace is deleted. */
+function LockedWorkspace({
+  subscription,
+  workspaceName,
+  canManageBilling,
+}: Readonly<{ subscription: BillingSubscriptionResponse | undefined; workspaceName: string; canManageBilling: boolean }>) {
+  const { t } = useI18n();
+  const ts = t.settings.billing.lockout;
+  const { data: plansData, isLoading: isPlansLoading } = useBillingPlans(canManageBilling);
+  const changePlanMutation = useChangePlan();
+  const { data: settingsData } = useWorkspaceSettings();
+  const billingDetails = useMemo(
+    () => billingDetailsFromSettings(settingsData?.data as WorkspaceBillingSettings | null | undefined),
+    [settingsData],
+  );
+  const detailsGate = useBillingDetailsGate(t.settings.billing.mollie.billingDetailsRequired);
+
+  const targetPlan = useMemo(
+    () => plansData?.plans.find((plan) => plan.slug === LOCKOUT_TARGET_PLAN_SLUG) ?? null,
+    [plansData],
+  );
+
   const scheduledDeletionAt = subscription?.scheduledDeletionAt;
   const deletionDate = scheduledDeletionAt ? new Date(scheduledDeletionAt) : null;
   const daysUntilDeletion = deletionDate ? differenceInCalendarDays(deletionDate, new Date()) : null;
@@ -163,12 +188,15 @@ export function WorkspaceLockGate({ children }: Readonly<WorkspaceLockGateProps>
       }
       toast.error(ts.checkoutFailed);
     } catch (err) {
+      // No billing details yet: the dialog opens, and the checkout runs again once they are saved.
+      if (detailsGate.intercept(err, () => void handleAddPaymentMethod())) return;
       toast.error(err instanceof Error ? err.message : ts.checkoutFailed);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-background p-4">
+    // Below the dialog layer (z-50), so the billing details dialog shows over it.
+    <div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-background p-4">
       <Card className="w-full max-w-lg">
         <CardHeader className="text-center">
           <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
@@ -204,6 +232,7 @@ export function WorkspaceLockGate({ children }: Readonly<WorkspaceLockGateProps>
           )}
         </CardContent>
       </Card>
+      <BillingDetailsDialog {...detailsGate.dialogProps} details={billingDetails} />
     </div>
   );
 }

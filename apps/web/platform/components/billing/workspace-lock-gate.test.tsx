@@ -1,23 +1,44 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { ApiError } from '@weldsuite/api-client';
 
 const mocks = vi.hoisted(() => ({
   subscription: vi.fn(),
   checkoutStatus: vi.fn(),
   refetch: vi.fn(),
   permissions: vi.fn(),
+  plans: vi.fn(),
+  changePlan: vi.fn(),
+  saveSettings: vi.fn(),
+  toastInfo: vi.fn(),
 }));
 
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), info: vi.fn(), error: vi.fn() } }));
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), info: mocks.toastInfo, error: vi.fn() } }));
 vi.mock('@/lib/auth', () => ({ useOrganization: () => ({ organization: { name: 'Acme' } }) }));
 vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => mocks.permissions() }));
 vi.mock('@/hooks/queries/use-billing-queries', () => ({
   useSubscription: (options: unknown) => mocks.subscription(options),
   useBillingCheckoutStatus: (id: string | null) => mocks.checkoutStatus(id),
-  useBillingPlans: () => ({ data: undefined, isLoading: false }),
-  useChangePlan: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useBillingPlans: () => mocks.plans(),
+  useChangePlan: () => ({ mutateAsync: mocks.changePlan, isPending: false }),
 }));
+vi.mock('@/hooks/queries/use-settings-queries', () => ({
+  useWorkspaceSettings: () => ({
+    data: {
+      data: {
+        email: 'billing@acme.test',
+        legalName: 'Acme B.V.',
+        addressLine1: 'Keizersgracht 100',
+        city: 'Amsterdam',
+        postalCode: '1015 AA',
+        country: 'NL',
+      },
+    },
+  }),
+  useUpdateWorkspaceSettings: () => ({ mutateAsync: mocks.saveSettings, isPending: false }),
+}));
+vi.mock('@weldsuite/i18n/client', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('./start-trial-gate', () => ({
   StartTrialGate: ({ view, onTryAgain, onCheckAgain }: { view: string; onTryAgain: () => void; onCheckAgain: () => void }) => (
     <div>
@@ -37,9 +58,11 @@ vi.mock('@/lib/i18n/provider', async () => {
   return { useI18n: () => ({ t: en, language: 'en', format: interpolate }) };
 });
 
+import { en } from '@weldsuite/i18n/locales/en';
 import { WorkspaceLockGate } from './workspace-lock-gate';
 
 const WAITING_FOR_TRIAL = { id: 'sub_1', planId: null, isLocked: false, trialAvailable: true, trialDays: 14 };
+const LOCKED = { id: 'sub_1', planId: null, isLocked: true, trialAvailable: false, scheduledDeletionAt: null };
 const TRIALING = { id: 'sub_1', planId: 'plan_business', status: 'trialing', isLocked: false, trialAvailable: false };
 
 function answer(subscription: unknown) {
@@ -64,6 +87,7 @@ describe('WorkspaceLockGate and the trial', () => {
     for (const mock of Object.values(mocks)) mock.mockReset();
     mocks.permissions.mockReturnValue({ isOwner: true, role: 'OWNER', can: () => true });
     mocks.checkoutStatus.mockReturnValue({ data: undefined });
+    mocks.plans.mockReturnValue({ data: { plans: [{ id: 'plan_business', slug: 'business' }] }, isLoading: false });
     window.history.replaceState({}, '', '/weldcrm');
   });
 
@@ -125,5 +149,28 @@ describe('WorkspaceLockGate and the trial', () => {
     expect(window.location.search).toBe('?checkout=bpy_1');
     expect(mocks.checkoutStatus).toHaveBeenLastCalledWith(null);
     expect(lastPoll()).toBe(false);
+  });
+
+  it('asks a locked workspace for billing details first, and checks out once they are saved', async () => {
+    vi.stubGlobal('location', { href: 'https://app.test/', search: '', pathname: '/weldcrm' });
+    mocks.saveSettings.mockResolvedValue({ data: {} });
+    mocks.changePlan
+      .mockRejectedValueOnce(
+        new ApiError('Billing details required', 400, { error: { code: 'BILLING_DETAILS_REQUIRED' } }),
+      )
+      .mockResolvedValue({ url: 'https://www.mollie.com/checkout/retry' });
+    answer(LOCKED);
+    renderGate();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: en.settings.billing.lockout.addPaymentMethod }));
+
+    await waitFor(() => expect(mocks.toastInfo).toHaveBeenCalledWith(en.settings.billing.mollie.billingDetailsRequired));
+    await user.click(await screen.findByRole('button', { name: en.settings.billing.updateBillingDetails }));
+
+    await waitFor(() => expect(mocks.saveSettings).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(window.location.href).toBe('https://www.mollie.com/checkout/retry'));
+    expect(mocks.changePlan).toHaveBeenCalledTimes(2);
+    expect(mocks.changePlan).toHaveBeenLastCalledWith({ planId: 'plan_business', seats: 1, cycle: 'monthly' });
+    vi.unstubAllGlobals();
   });
 });

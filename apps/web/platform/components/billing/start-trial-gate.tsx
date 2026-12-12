@@ -74,10 +74,12 @@ export function StartTrialGate({ view, subscription, onTryAgain, onCheckAgain }:
   }, [view]);
 
   return (
-    // The gate replaces the whole shell, so this is the page, not a dialog over it.
+    // The gate replaces the whole shell, so this is the page, not a dialog over
+    // it. It stays below the dialog layer (z-50): the billing details dialog it
+    // opens, and the step-up and usage dialogs, have to show over it.
     <main
       aria-labelledby="start-trial-heading"
-      className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-background p-4 sm:items-center"
+      className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-background p-4 sm:items-center"
     >
       <Card className="my-4 w-full max-w-xl">
         <CardHeader className="text-center">
@@ -232,98 +234,102 @@ function ChooseTrialForm({
   const redirecting = startTrial.isPending || startTrial.isSuccess;
 
   return (
-    <form
-      className="space-y-5"
-      onSubmit={(event) => {
-        event.preventDefault();
-        void submit();
-      }}
-    >
-      <fieldset className="space-y-2">
-        <legend className="mb-2 text-sm font-medium">{ts.choosePlan}</legend>
-        <RadioGroup value={plan.id} onValueChange={handlePlanChange} className="grid gap-2">
-          {options.map((option) => {
-            const checked = option.id === plan.id;
-            return (
-              <Label
-                key={option.id}
-                htmlFor={`trial-plan-${option.id}`}
-                className={cn(
-                  'flex cursor-pointer items-start gap-3 rounded-lg border p-3 font-normal transition-colors',
-                  'has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50',
-                  checked ? 'border-primary bg-primary/5' : 'hover:bg-muted/50',
-                )}
-              >
-                <RadioGroupItem id={`trial-plan-${option.id}`} value={option.id} className="mt-1" />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-medium">{option.name}</span>
-                  {option.description && <span className="block text-xs text-muted-foreground">{option.description}</span>}
-                </span>
-                <span className="shrink-0 text-right text-sm">
-                  {format(cycle === 'yearly' ? ts.perSeatYear : ts.perSeatMonth, {
-                    price: formatPlanPrice(trialSeatPrice(option, cycle), planCurrency(option)),
-                  })}
-                </span>
-              </Label>
-            );
-          })}
-        </RadioGroup>
-      </fieldset>
+    <>
+      <form
+        className="space-y-5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submit();
+        }}
+      >
+        <fieldset className="space-y-2">
+          <legend className="mb-2 text-sm font-medium">{ts.choosePlan}</legend>
+          <RadioGroup value={plan.id} onValueChange={handlePlanChange} className="grid gap-2">
+            {options.map((option) => {
+              const checked = option.id === plan.id;
+              return (
+                <Label
+                  key={option.id}
+                  htmlFor={`trial-plan-${option.id}`}
+                  className={cn(
+                    'flex cursor-pointer items-start gap-3 rounded-lg border p-3 font-normal transition-colors',
+                    'has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50',
+                    checked ? 'border-primary bg-primary/5' : 'hover:bg-muted/50',
+                  )}
+                >
+                  <RadioGroupItem id={`trial-plan-${option.id}`} value={option.id} className="mt-1" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium">{option.name}</span>
+                    {option.description && <span className="block text-xs text-muted-foreground">{option.description}</span>}
+                  </span>
+                  <span className="shrink-0 text-right text-sm">
+                    {format(cycle === 'yearly' ? ts.perSeatYear : ts.perSeatMonth, {
+                      price: formatPlanPrice(trialSeatPrice(option, cycle), planCurrency(option)),
+                    })}
+                  </span>
+                </Label>
+              );
+            })}
+          </RadioGroup>
+        </fieldset>
 
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-1.5">
-          <span className="block text-sm font-medium">{ts.billingCycle}</span>
-          <SegmentedControl<TrialCycle>
-            ariaLabel={ts.billingCycle}
-            value={cycle}
-            onChange={setCycle}
-            options={[
-              { value: 'monthly', label: ts.monthly },
-              {
-                value: 'yearly',
-                label: saving.percent > 0 ? format(ts.yearlySave, { percent: saving.percent }) : ts.yearly,
-              },
-            ]}
-          />
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1.5">
+            <span className="block text-sm font-medium">{ts.billingCycle}</span>
+            <SegmentedControl<TrialCycle>
+              ariaLabel={ts.billingCycle}
+              value={cycle}
+              onChange={setCycle}
+              options={[
+                { value: 'monthly', label: ts.monthly },
+                {
+                  value: 'yearly',
+                  label: saving.percent > 0 ? format(ts.yearlySave, { percent: saving.percent }) : ts.yearly,
+                },
+              ]}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="trial-seats">{ts.seats}</Label>
+            <NumberInput
+              id="trial-seats"
+              name="seats"
+              min={1}
+              max={maxSeats}
+              value={seats}
+              onValueChange={(value) => setSeatsEdit({ value })}
+              aria-invalid={!seatsValid}
+              className="w-24"
+            />
+          </div>
         </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="trial-seats">{ts.seats}</Label>
-          <NumberInput
-            id="trial-seats"
-            name="seats"
-            min={1}
-            max={maxSeats}
-            value={seats}
-            onValueChange={(value) => setSeatsEdit({ value })}
-            aria-invalid={!seatsValid}
-            className="w-24"
-          />
+
+        <div className="rounded-lg bg-muted/50 p-3 text-sm">
+          <p>
+            {format(ts.noChargeToday, { amount: formatPlanPrice(charge, currency), date: formatDate(chargeDate) })}{' '}
+            <span className="text-muted-foreground">{t.settings.billing.mollie.excludingVat}</span>
+          </p>
         </div>
-      </div>
 
-      <div className="rounded-lg bg-muted/50 p-3 text-sm">
-        <p>
-          {format(ts.noChargeToday, { amount: formatPlanPrice(charge, currency), date: formatDate(chargeDate) })}{' '}
-          <span className="text-muted-foreground">{t.settings.billing.mollie.excludingVat}</span>
-        </p>
-      </div>
+        {unavailable && <InfoBanner variant="warning">{ts.unavailable}</InfoBanner>}
 
-      {unavailable && <InfoBanner variant="warning">{ts.unavailable}</InfoBanner>}
+        <Button type="submit" size="lg" className="w-full" disabled={!seatsValid || redirecting}>
+          {redirecting ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+              {ts.redirecting}
+            </>
+          ) : (
+            format(ts.startTrial, { days: trialDays })
+          )}
+        </Button>
 
-      <Button type="submit" size="lg" className="w-full" disabled={!seatsValid || redirecting}>
-        {redirecting ? (
-          <>
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
-            {ts.redirecting}
-          </>
-        ) : (
-          format(ts.startTrial, { days: trialDays })
-        )}
-      </Button>
-
-      <DeletionNote subscription={subscription} />
-
+        <DeletionNote subscription={subscription} />
+      </form>
+      {/* Outside the trial form: the dialog's own form is portalled, but its
+          submit still bubbles through React to an enclosing form, which would
+          start the trial a second time while the details are being saved. */}
       <BillingDetailsDialog {...detailsGate.dialogProps} details={billingDetails} />
-    </form>
+    </>
   );
 }
