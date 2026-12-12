@@ -57,7 +57,11 @@ fn first_reply_to(list: &[MailAddress]) -> Option<EmailAddress> {
     list.iter()
         .flat_map(|a| a.group.as_deref().unwrap_or(std::slice::from_ref(a)))
         .find_map(|a| {
-            let email = a.address.as_deref().map(str::trim).filter(|e| !e.is_empty())?;
+            let email = a
+                .address
+                .as_deref()
+                .map(str::trim)
+                .filter(|e| !e.is_empty())?;
             let name = a.name.trim();
             Some(EmailAddress::new(email, (!name.is_empty()).then_some(name)))
         })
@@ -317,15 +321,24 @@ mod tests {
         let (email, _) = parse_inbound(raw, &[], "e1", "seed", 0).expect("parses");
         assert_eq!(
             email.reply_to,
-            Some(EmailAddress::new("support@example.com", Some("Support Desk")))
+            Some(EmailAddress::new(
+                "support@example.com",
+                Some("Support Desk")
+            ))
         );
 
         let bare = b"From: sender@example.com\r\nTo: recipient@example.com\r\nReply-To: <replies@example.com>\r\nSubject: Hi\r\nMessage-ID: <r2@example.com>\r\n\r\nBody\r\n";
         let (email, _) = parse_inbound(bare, &[], "e2", "seed", 0).expect("parses");
-        assert_eq!(email.reply_to, Some(EmailAddress::new("replies@example.com", None)));
+        assert_eq!(
+            email.reply_to,
+            Some(EmailAddress::new("replies@example.com", None))
+        );
 
         let group = b"From: sender@example.com\r\nTo: recipient@example.com\r\nReply-To: Team: alice@example.com, bob@example.com;\r\nSubject: Hi\r\nMessage-ID: <r3@example.com>\r\n\r\nBody\r\n";
         let (email, _) = parse_inbound(group, &[], "e3", "seed", 0).expect("parses");
-        assert_eq!(email.reply_to.map(|a| a.email).as_deref(), Some("alice@example.com"));
+        assert_eq!(
+            email.reply_to.map(|a| a.email).as_deref(),
+            Some("alice@example.com")
+        );
     }
 }
