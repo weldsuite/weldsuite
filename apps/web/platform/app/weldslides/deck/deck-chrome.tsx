@@ -15,6 +15,7 @@ export function DeckHeader({
   onRename,
   status,
   start,
+  menus,
   children,
 }: {
   name: string;
@@ -23,6 +24,8 @@ export function DeckHeader({
   status: DeckStatus;
   /** Right of the name (the star and move controls). */
   start?: ReactNode;
+  /** The editor's menus (File … Help), before the buttons on the right; they scroll when the window is narrow. */
+  menus?: ReactNode;
   children?: ReactNode;
 }) {
   const { t } = useI18n();
@@ -69,6 +72,7 @@ export function DeckHeader({
         {start}
         <StatusLabel status={status} />
       </div>
+      {menus && <div className="flex min-w-0 items-center overflow-x-auto">{menus}</div>}
       <div className="flex shrink-0 items-center gap-2">{children}</div>
     </div>
   );

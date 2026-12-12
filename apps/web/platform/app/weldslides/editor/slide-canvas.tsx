@@ -29,6 +29,7 @@ import { cellAtPoint, cellBoxes, cellTextLayout, normalizeRange } from './model/
 import { usePageDisplay } from './use-page-display';
 import { handleKey, type KeyHooks } from './model/keyboard';
 import type { SlidesController } from './model/slides-controller';
+import { SELECTION_TOOLBAR, SelectionToolbar } from './toolbar';
 
 /** Room kept around the slide when it fits the window, in CSS pixels. */
 const PAD = 32;
@@ -54,15 +55,19 @@ type Gesture =
 interface Transient {
   guides: Guide[];
   marquee: Box | null;
+  /** Something is being dragged (moved, resized, turned, a marquee): the selection toolbar steps aside. */
+  busy: boolean;
 }
 
-const NONE: Transient = { guides: [], marquee: null };
+const NONE: Transient = { guides: [], marquee: null, busy: false };
+const BUSY: Transient = { ...NONE, busy: true };
 
 /**
  * The open slide, big: the slide's own rendering with the editing layer on
  * top (selection frames and handles, smart guides, the grid, the caret and
- * selected text, other people's selections), and the text input that takes
- * what is typed. Everything the person does goes through the controller.
+ * selected text, other people's selections), the toolbar floating over the
+ * selection, and the text input that takes what is typed. Everything the
+ * person does goes through the controller.
  */
 export function SlideCanvas({ controller: ctl, keyHooks, onFiles, menuActions }: { controller: SlidesController; keyHooks: KeyHooks; onFiles: (files: File[]) => void; menuActions: CanvasMenuActions }) {
   useSyncExternalStore(ctl.subscribe, ctl.getVersion);
@@ -194,6 +199,8 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
+    // The toolbar over the selection works on its own.
+    if ((e.target as Element).closest(`[data-slot="${SELECTION_TOOLBAR}"]`)) return;
     const detail = countClick(clicks.current, e.timeStamp, e.clientX, e.clientY);
     // The text input keeps focus, so typing goes on after a click.
     e.preventDefault();
@@ -334,7 +341,7 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
           ctl.apply(ctl.moveBy(g.ids, stepX, stepY), { join: g.applied.dx !== 0 || g.applied.dy !== 0 });
           g.applied = { dx, dy };
         }
-        setTransient({ guides: ctl.showGuides ? guides : [], marquee: null });
+        setTransient({ guides: ctl.showGuides ? guides : [], marquee: null, busy: true });
         return;
       }
       case 'resize': {
@@ -352,6 +359,7 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
                 return { id: s.id, x: next.x + (s.box.x - g.union.x) * sx, y: next.y + (s.box.y - g.union.y) * sy, w: s.box.w * sx, h: s.box.h * sy };
               });
         ctl.setBoxes(boxes, { join: g.moved });
+        if (!g.moved) setTransient(BUSY);
         g.moved = true;
         return;
       }
@@ -359,6 +367,7 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
         const [cx, cy] = center(g.box);
         const angle = angleFrom(cx, cy, p.x, p.y, e.shiftKey ? 15 : undefined);
         ctl.setBoxes([{ id: g.id, x: g.box.x, y: g.box.y, w: g.box.w, h: g.box.h, rotation: angle }], { join: g.moved });
+        if (!g.moved) setTransient(BUSY);
         g.moved = true;
         return;
       }
@@ -366,7 +375,7 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
         const box = normalizeBox(g.x, g.y, p.x, p.y);
         const ids = topLevel().filter((el) => touchesMarquee(el, box)).map((el) => el.id);
         ctl.select(g.add ? [...new Set([...g.base, ...ids])] : ids);
-        setTransient({ guides: [], marquee: box });
+        setTransient({ guides: [], marquee: box, busy: true });
         return;
       }
       case 'text': {
@@ -394,6 +403,7 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
         if (!g.moved && Math.abs(dx) * scale < DRAG_SLOP) return;
         ctl.resizeTableColumn(g.table, g.col, dx - g.applied, { join: g.moved });
         g.applied = dx;
+        if (!g.moved) setTransient(BUSY);
         g.moved = true;
         return;
       }
@@ -511,6 +521,8 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
 
   const geometry = editing ? ctl.caretGeometry() : null;
   const editingEl = editing ? ctl.element(editing.owner) : undefined;
+  // The tools float over what is selected (or being typed in), out of the way while it is dragged.
+  const toolbarBox = ctl.readOnly || cropEl || transient.busy ? null : editingEl ? outerBox(editingEl) : selectedEls.length ? ctl.selectionBox() : null;
   const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   return (
@@ -605,6 +617,7 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
           )}
         </g>
       </SlideView>
+      {toolbarBox && <SelectionToolbar controller={ctl} box={toolbarBox} scale={scale} handles={showHandles} />}
       {/* Takes the keys and what is typed; a screen reader finds the slide's controls here. */}
       <textarea
         ref={input}

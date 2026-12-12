@@ -15,7 +15,7 @@ Click **Share** at the top of the editor to give people in your workspace access
 
 ## Comments
 
-Use **Comments** in the toolbar to open the comments panel.
+Choose **View → Comments** to open the comments panel.
 
 - **Comment on this slide** starts a discussion on the open slide, and **Comment on selection** starts one on the selected item.
 - Type **@** to mention someone.
@@ -25,7 +25,7 @@ Use **Comments** in the toolbar to open the comments panel.
 
 ## Version history
 
-Open **Version history** from the toolbar, or from **File → Version history**.
+Open **File → Version history**.
 
 - **Name the current version** saves it under a name you can find again.
 - WeldSlides also saves versions on its own, and always before a restore.

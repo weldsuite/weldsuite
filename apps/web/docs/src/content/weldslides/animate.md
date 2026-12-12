@@ -10,7 +10,7 @@ Transitions move from one slide to the next. Animations move the items on a slid
 ## Transitions
 
 1. Select a slide in the strip.
-2. Click **Transitions** in the toolbar, or choose **Slide → Transitions**.
+2. Choose **Slide → Transitions**.
 3. Pick an effect.
 
 {% figure src="/images/help/weldslides-transitions.png" alt="The Transitions panel with the list of effects" caption="Pick an effect for the selected slide." /%}
@@ -34,7 +34,7 @@ Items are matched by their name first (the **Name** field in **Format options**)
 ## Animations
 
 1. Select an item on the slide.
-2. Click **Animations** in the toolbar, or choose **Slide → Animations**.
+2. Choose **Slide → Animations**.
 3. Under **Add animation**, choose an effect.
 
 {% figure src="/images/help/weldslides-animations.png" alt="The Animations panel with an item selected" caption="Choose an effect for the selected item." /%}

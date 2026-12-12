@@ -10,7 +10,7 @@ Add a poll to a slide, open it while you present, and your audience answers on t
 ## Add a poll slide
 
 1. Select the slide that should hold the poll.
-2. Choose **Insert → Poll**, or **Poll** in the toolbar.
+2. Choose **Insert → Poll**.
 3. Fill in the dialog.
 4. Click **Insert poll**.
 
