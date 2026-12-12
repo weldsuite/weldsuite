@@ -811,11 +811,17 @@ function flowDigestSpec(): Spec {
   ] as const;
   // A task row: with its project's name, the word for a personal task, or neither (a project without a name).
   const DIGEST_SHAPES = ['project', 'personal', 'plain'] as const;
-  const listed =(f: Set<string>) => DIGEST_LISTS.filter(({ list }) => list !== 'overdue' || f.has('overdue'));
-  const sample = (list: string, shape: (typeof DIGEST_SHAPES)[number]) => ({
+  const listed = (f: Set<string>) => DIGEST_LISTS.filter(({ list }) => list !== 'overdue' || f.has('overdue'));
+  type Shape = (typeof DIGEST_SHAPES)[number];
+  // A plain row has a project whose name is blank; a personal task has none.
+  const projectName = (list: string, shape: Shape) => {
+    if (shape === 'project') return S(`${list}_${shape}_project`);
+    return shape === 'plain' ? ' ' : null;
+  };
+  const sample = (list: string, shape: Shape) => ({
     title: S(`${list}_${shape}_title`),
     url: S(`${list}_${shape}_url`),
-    projectName: shape === 'project' ? S(`${list}_${shape}_project`) : shape === 'plain' ? ' ' : null,
+    projectName: projectName(list, shape),
     personal: shape === 'personal',
     dueDate: DIGEST_DUE_DATE,
   });
