@@ -7,6 +7,8 @@
 //! - Write paths call [`mark_due`] / [`sync_due`], which can only pull the
 //!   due time earlier. Best effort: a failure is logged, never returned.
 //!   [`set_due`] moves it either way, for a schedule the user moved.
+//!   [`insert_due`] creates a row only where there is none, and says
+//!   whether it did: a claim on a workspace's first pass.
 //! - A sweep ([`run_sweep`]) lists due rows, does the work, and stores the
 //!   re-derived time guarded by the row's `version`, so a write that lands
 //!   meanwhile is never overwritten. It never falls back to opening every
@@ -127,6 +129,37 @@ pub async fn set_due(pool: &PgPool, kind: &str, workspace_id: &str, at: OffsetDa
     if let Err(error) = upsert(pool, kind, workspace_id, at, written()).await {
         tracing::warn!(%error, kind, workspace_id, "due index: set failed");
     }
+}
+
+/// Create the workspace's row at `at` only if it has none: whether this call
+/// created it. A claim for a sweep whose work is guarded by the row (a
+/// workspace's first pass): of two runs that race to it, only one gets
+/// `true`, and a row that is already there is left as it is.
+pub async fn insert_due(
+    pool: &PgPool,
+    kind: &str,
+    workspace_id: &str,
+    at: OffsetDateTime,
+) -> Result<bool, DbErr> {
+    let row = workspace_due_index::ActiveModel {
+        kind: Set(kind.to_owned()),
+        workspace_id: Set(workspace_id.to_owned()),
+        next_due_at: Set(at),
+        updated_at: NotSet,
+        version: Set(1),
+    };
+    let inserted = workspace_due_index::Entity::insert(row)
+        .on_conflict(
+            OnConflict::columns([
+                workspace_due_index::Column::Kind,
+                workspace_due_index::Column::WorkspaceId,
+            ])
+            .do_nothing()
+            .to_owned(),
+        )
+        .exec_without_returning(&orm(pool))
+        .await?;
+    Ok(inserted == 1)
 }
 
 /// [`mark_due`] with the time derived from the tenant (`syncWorkspaceDue`);

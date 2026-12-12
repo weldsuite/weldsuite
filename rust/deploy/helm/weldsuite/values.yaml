@@ -2055,6 +2055,14 @@ cron:
       enabled: true
       schedule: "30 3 * * *"
       activeDeadlineSeconds: 3000
+    # WeldFlow: the daily task digest, emailed to each member at the
+    # workspace's send hour in its time zone (Settings -> Notifications), for
+    # the workspaces digest_schedules and the flow_digest due index say are
+    # owed. Skipped without SMTP_URL.
+    flow-digest-sweep:
+      enabled: true
+      schedule: "0 * * * *"
+      activeDeadlineSeconds: 3000
     # WeldMerge: the daily WeldChat digests, for the workspaces the
     # merge_digest due index lists (each subscription posts at its own UTC
     # hour). Does nothing while merge is not served.

@@ -20,6 +20,7 @@ pub mod calendar;
 mod control_links;
 mod custom_values;
 mod digest_settings;
+pub mod digest_sweep;
 mod documents;
 mod goals;
 mod governance_approvals;

@@ -50,6 +50,11 @@
 //! - `flow-status-reports` (daily, 03:30 UTC): WeldFlow drafts the status reports whose
 //!   cadence has come due, in the workspaces the `status_report_due` due index lists
 //!   (`apps/workers/flow-api/src/cron/status-report-sweep.ts`).
+//! - `flow-digest-sweep` (hourly, at :00): WeldFlow's daily task digest, emailed
+//!   to each member at the workspace's send hour in its time zone, for the
+//!   workspaces the master `digest_schedules` table and the `flow_digest` due
+//!   index say are owed (`apps/workers/flow-api/src/cron/digest-sweep.ts`).
+//!   Skipped without `SMTP_URL`.
 //! - `flow-finance-snapshot` (daily, 03:45 UTC): WeldFlow's weekly project finance
 //!   snapshot, for the workspaces the `finance_snapshot` due index lists
 //!   (`apps/workers/flow-api/src/cron/finance-snapshot.ts`).
@@ -236,6 +241,7 @@ const JOBS: &[&str] = &[
     "flow-approval-due",
     "flow-benefit-measure",
     "flow-status-reports",
+    "flow-digest-sweep",
     "flow-finance-snapshot",
     "books-sweep",
     "digipoort-status",
@@ -311,6 +317,7 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "flow-approval-due" => flow_approval_due(config).await,
             "flow-benefit-measure" => flow_benefit_measure(config).await,
             "flow-status-reports" => flow_status_reports(config).await,
+            "flow-digest-sweep" => flow_digest_sweep(config).await,
             "flow-finance-snapshot" => flow_finance_snapshot(config).await,
             "workflow-schedules" => workflow_schedules(config).await,
             "books-sweep" => Box::pin(books_sweep(config)).await,
@@ -1609,6 +1616,55 @@ async fn flow_status_reports(config: Config) -> Result<(), Box<dyn std::error::E
         })
     );
     tracker.close();
+    Ok(())
+}
+
+/// `flow-digest-sweep`: the daily task digests owed this hour.
+async fn flow_digest_sweep(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let Some(mail) = crate::infra::system_mail(&config.infra)? else {
+        println!(
+            "{}",
+            serde_json::json!({ "job": "flow-digest-sweep", "result": { "skipped": "SMTP_URL is not set" } })
+        );
+        return Ok(());
+    };
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    let workspaces = Arc::new(Workspaces::new(
+        master.clone(),
+        config.keyring.clone(),
+        config.workspaces.clone(),
+    ));
+    let tenants: weldsuite_flow::status_report_sweep::SweepTenants =
+        Arc::new(move |reference: String| {
+            let workspaces = Arc::clone(&workspaces);
+            Box::pin(async move {
+                let tenant = workspaces
+                    .tenant(&reference)
+                    .await
+                    .map_err(|error| error.to_string())?;
+                let org = tenant.clerk_org_id.clone().unwrap_or(reference);
+                Ok((tenant.db, org))
+            })
+        });
+    let platform_url = std::env::var("PLATFORM_URL")
+        .ok()
+        .filter(|url| !url.trim().is_empty())
+        .unwrap_or_else(|| weldsuite_flow::digest_sweep::DEFAULT_PLATFORM_URL.to_owned());
+    let result = weldsuite_flow::digest_sweep::run_digest_sweep(
+        &weldsuite_flow::digest_sweep::DigestSweep {
+            master: &master,
+            tenants: &tenants,
+            mail: mail.as_ref(),
+            platform_url: &platform_url,
+        },
+        time::OffsetDateTime::now_utc(),
+    )
+    .await;
+    println!(
+        "{}",
+        serde_json::json!({ "job": "flow-digest-sweep", "result": result })
+    );
     Ok(())
 }
 

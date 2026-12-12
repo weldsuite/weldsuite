@@ -13,7 +13,9 @@ use weldsuite_emails::desk::{
     DeskReport, DeskReportAgent, DeskReportBacklog, DeskReportChart, DeskReportKpi,
     DeskReportPoint, KpiKey,
 };
-use weldsuite_emails::flow::{FlowPortalInvitation, FlowStatusReport, Overall};
+use weldsuite_emails::flow::{
+    DigestTask, FlowDigest, FlowPortalInvitation, FlowStatusReport, Overall,
+};
 use weldsuite_emails::meet::MeetInvitation;
 use weldsuite_emails::portal::PortalSignIn;
 use weldsuite_emails::reach::{AccessApproved, AccessRejected, ApprovedLimits};
@@ -276,6 +278,40 @@ fn render(case: &Case) -> RenderedEmail {
                 url: s(p, "url"),
             },
         ),
+        "flow.digest" => {
+            let tasks = |key: &str| -> Vec<DigestTask> {
+                p[key]
+                    .as_array()
+                    .map(|items| {
+                        items
+                            .iter()
+                            .map(|task| DigestTask {
+                                title: s(task, "title"),
+                                project_name: task["projectName"].as_str().map(str::to_owned),
+                                personal: task["personal"].as_bool().unwrap_or(false),
+                                due_date: s(task, "dueDate"),
+                                url: s(task, "url"),
+                            })
+                            .collect()
+                    })
+                    .unwrap_or_default()
+            };
+            flow::digest(
+                locale,
+                &brand,
+                &FlowDigest {
+                    first_name: s(p, "firstName"),
+                    workspace_name: s(p, "workspaceName"),
+                    overdue: tasks("overdue"),
+                    due_today: tasks("dueToday"),
+                    due_this_week: tasks("dueThisWeek"),
+                    timezone: opt("timezone"),
+                    date: s(p, "date"),
+                    tasks_url: s(p, "tasksUrl"),
+                    settings_url: s(p, "settingsUrl"),
+                },
+            )
+        }
         "commerce.buyer-invitation" => commerce::buyer_invitation(
             locale,
             &brand,
