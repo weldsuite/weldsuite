@@ -3,6 +3,8 @@
 // queue their calls until the SDK is ready (or drop silently if it never
 // is, e.g. when no Mixpanel token is configured).
 
+import { trackWeldPanel } from '@/lib/weldpanel';
+
 type MixpanelModule = typeof import('mixpanel-browser').default;
 
 let mixpanelInstance: MixpanelModule | null = null;
@@ -64,9 +66,22 @@ export function initMixpanel(token: string, debug = false) {
   });
 }
 
+/**
+ * A product event, to Mixpanel and WeldPanel (`lib/weldpanel`). Never put a
+ * workspace's data in `props` (names, titles, addresses, search terms):
+ * WeldPanel is WeldSuite's own analytics. Its properties are flat: strings,
+ * numbers, booleans and null; it drops the rest.
+ */
 export function track(event: string, props?: Record<string, unknown>) {
+  trackWeldPanel(event, props);
   if (!mixpanelInstance) return;
   mixpanelInstance.track(event, props);
+}
+
+/** Mixpanel's page view; WeldPanel counts pages itself, by route template. */
+export function trackPageView(props: Record<string, unknown>) {
+  if (!mixpanelInstance) return;
+  mixpanelInstance.track('Page View', props);
 }
 
 export function identify(userId: string) {

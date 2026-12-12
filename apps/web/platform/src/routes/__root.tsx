@@ -29,6 +29,7 @@ import { useAuth } from '@/lib/auth';
 import { platformSyncMap } from '@/lib/realtime/sync-map';
 import { createBrowserCursorStore } from '@/lib/realtime/cursor-store';
 import { DesktopSourcePicker } from '@/components/desktop/desktop-source-picker';
+import { WeldPanelIdentifier } from '@/providers/weldpanel-identifier';
 import { StepUpDialogHost } from '@/components/auth/step-up-dialog';
 import { UsageLimitDialogHost } from '@/components/billing/usage-limit-dialog';
 // Side-effect import: registers every object panel with the registry. Must
@@ -128,6 +129,8 @@ function RootComponent() {
                                   / dataEvents.initializeRealtimeBridge were
                                   stubs — removed in Phase 9. */}
                               <RealtimeSyncBridge />
+                              {/* WeldPanel (WeldSuite's own analytics): who is signed in, and their workspace. */}
+                              <WeldPanelIdentifier />
                               {/* The money and date locale every module's plain formatters read. */}
                               <WorkspaceFormatBridge />
                               <PrivateFilesAccess />

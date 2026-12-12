@@ -289,6 +289,11 @@ pub(crate) const PUBLIC_ENV_KEYS: &[&str] = &[
     // Public pages the platform links to.
     "VITE_BOOKING_PORTAL_URL",
     "VITE_MEETING_PORTAL_URL",
+    // WeldPanel, the platform's own product analytics: the project it
+    // reports to (its public token, `wpk_…`) and that project's collector,
+    // when it is not this install. Without a token the platform sends nothing.
+    "VITE_WELDPANEL_TOKEN",
+    "VITE_WELDPANEL_HOST",
 ];
 
 /// The edition and the public settings, read at start.
@@ -1039,7 +1044,7 @@ mod tests {
             ("EDITION", "eu"),
             (
                 "PUBLIC_ENV",
-                r#"{"VITE_MAPBOX_ACCESS_TOKEN":"pk.eu","VITE_MEETING_PORTAL_URL":" "}"#,
+                r#"{"VITE_MAPBOX_ACCESS_TOKEN":"pk.eu","VITE_MEETING_PORTAL_URL":" ","VITE_WELDPANEL_TOKEN":"wpk_eu"}"#,
             ),
         ]);
         assert!(problems.is_empty(), "{problems:?}");
@@ -1048,7 +1053,10 @@ mod tests {
         config.describe(&mut body);
         assert_eq!(body["edition"], "eu");
         // Blank values are left out, like unset ones.
-        assert_eq!(body["env"], json!({ "VITE_MAPBOX_ACCESS_TOKEN": "pk.eu" }));
+        assert_eq!(
+            body["env"],
+            json!({ "VITE_MAPBOX_ACCESS_TOKEN": "pk.eu", "VITE_WELDPANEL_TOKEN": "wpk_eu" })
+        );
     }
 
     #[test]

@@ -8,6 +8,8 @@ import { getTranslations } from '@/lib/i18n';
 interface Workspace {
   id: string;
   clerkOrgId?: string;
+  /** `workspaces.id` (`ws_…`), the master DB's id for it. */
+  workspaceId?: string;
   name: string;
   slug: string;
   description?: string | null;
@@ -54,6 +56,7 @@ function toWorkspace(summary: WorkspaceSummary): Workspace {
   return {
     id: summary.id,
     clerkOrgId: summary.id,
+    workspaceId: summary.workspaceId,
     name: summary.name,
     slug: summary.slug,
     role: summary.role,

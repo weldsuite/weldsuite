@@ -9,9 +9,10 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider, createRouter } from '@tanstack/react-router';
 import { routeTree } from './routeTree.gen';
-import { track } from '@/lib/analytics';
+import { trackPageView } from '@/lib/analytics';
 import { AuthProvider } from '@/lib/auth';
 import { MixpanelIdentifier } from '@/providers/mixpanel-provider';
+import { startWeldPanel } from '@/lib/weldpanel';
 import { queryClient } from '@/lib/query-client';
 import { RoutePendingSkeleton } from '@/components/route-pending-skeleton';
 import { RouteErrorFallback } from '@/components/route-error-fallback';
@@ -57,9 +58,13 @@ const router = createRouter({
   // just appear.
 });
 
-// Track page views on navigation
+// WeldPanel counts pages by their route template (`/weldcrm/companies/$companyId`), never
+// the address bar; nothing starts on a deployment that names no WeldPanel project.
+startWeldPanel((pathname) => router.getMatchedRoutes(pathname)[2]?.fullPath ?? null);
+
+// Mixpanel's page views on navigation (WeldPanel counts its own).
 router.subscribe('onResolved', ({ toLocation }) => {
-  track('Page View', {
+  trackPageView({
     path: toLocation.pathname,
     url: toLocation.href,
     referrer: document.referrer,

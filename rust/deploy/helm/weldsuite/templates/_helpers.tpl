@@ -88,7 +88,13 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 - name: EDITION
   value: {{ . | quote }}
 {{- end }}
-{{- with .Values.config.publicEnv }}
+{{- /* config.panel.platformToken joins only when set, so values that leave it
+       empty work with a server that doesn't know the name yet. */}}
+{{- $publicEnv := deepCopy (.Values.config.publicEnv | default dict) }}
+{{- with (.Values.config.panel | default dict).platformToken }}
+{{- $_ := set $publicEnv "VITE_WELDPANEL_TOKEN" . }}
+{{- end }}
+{{- with $publicEnv }}
 - name: PUBLIC_ENV
   value: {{ toJson . | quote }}
 {{- end }}

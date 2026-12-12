@@ -9,12 +9,12 @@
  * tag (./snippet.ts).
  */
 
-import { createClient, type WeldPanel } from './client';
+import type { PageRedactor, WeldPanel } from './client';
 import type { RecorderFactory } from './recorder-api';
 import type { VitalsFactory } from './vitals-api';
-import { DEFAULT_HOST, fetchConfig } from './config';
-import { trimTrailingSlashes } from './host';
 import { LIB_VERSION } from './event';
+import { batchRewriter, noRecorder } from './redact';
+import { start } from './start';
 
 export interface InitOptions {
   /** The project token, `wpk_…` (Settings → Install in WeldPanel). */
@@ -41,48 +41,48 @@ export interface InitOptions {
   webVitals?: boolean;
   /** The web vitals plugin, `watchVitals` from `@weldsuite/panel-sdk/vitals`, to bundle it instead of loading it. */
   vitals?: VitalsFactory;
+  /**
+   * Rewrites what events say about pages before they leave the browser: the URL and title, the
+   * referrer, the first-touch referrer, domain and landing path, `$quickback`'s page, and the
+   * source of an error thrown by an inline script. For apps whose addresses or titles hold what
+   * must not be sent (record names, ids, tokens): return the route template, say. It gets an
+   * address with an empty title where the event has none (a referrer, which may be another site's
+   * address, or a path). Excluded URLs and heatmap page groups still match the real path. If it
+   * throws or returns no `{ url, title }`, events carry the site's origin and no title.
+   */
+  redactPage?: PageRedactor;
+  /**
+   * `false`: never record sessions or send heatmap backgrounds, whatever the project's settings;
+   * the recording plugin is never loaded. Ignores `recorder`.
+   */
+  recording?: boolean;
 }
-
-const noop = (): void => undefined;
-const none = (): null => null;
-
-/** What `init()` returns where there is no browser (server rendering): it does nothing. */
-const inert: WeldPanel = {
-  version: LIB_VERSION,
-  track: noop,
-  identify: noop,
-  reset: noop,
-  people: { set: noop, set_once: noop, unset: noop, increment: noop },
-  consent: { grant: noop, revoke: noop },
-  register: noop,
-  registerOnce: noop,
-  unregister: noop,
-  group: noop,
-  groups: { set: noop, set_once: noop, unset: noop },
-  resetGroups: noop,
-  getDistinctId: none,
-  getSessionId: none,
-  optOut: noop,
-  optIn: noop,
-  flush: () => Promise.resolve(),
-};
 
 /**
  * Start collecting for a project. Returns at once; the project's settings are
  * fetched from the collector and calls made in the meantime are kept and run
  * when they arrive. If they can't be loaded, nothing is collected on this page.
+ * Where there is no browser (server rendering) the client does nothing.
  */
 export function init(options: InitOptions): WeldPanel {
-  if (typeof window === 'undefined' || typeof document === 'undefined' || !options || !options.token) return inert;
-  const host = trimTrailingSlashes(options.host || DEFAULT_HOST);
-  // A relative `apiHost` (`/wp`) is the site's own origin.
-  const apiHost = trimTrailingSlashes(options.apiHost ? new URL(options.apiHost, location.href).href : host);
-  const client = createClient({ token: options.token, host, apiHost, debug: options.debug, recorder: options.recorder, webVitals: options.webVitals, vitals: options.vitals });
-  fetchConfig(apiHost, options.token).then(client.start, client.fail);
-  return client.api;
+  const redact = options?.redactPage;
+  return start({
+    token: options?.token,
+    host: options?.host,
+    apiHost: options?.apiHost,
+    debug: options?.debug,
+    recorder: options?.recording === false ? noRecorder : options?.recorder,
+    webVitals: options?.webVitals,
+    vitals: options?.vitals,
+    beforeSend: redact
+      ? batchRewriter(redact, (...args) => {
+          if (options.debug) console.warn(...args);
+        })
+      : undefined,
+  });
 }
 
-export type { WeldPanel } from './client';
+export type { PageDescription, PageRedactor, WeldPanel } from './client';
 export type { PanelRecorder, RecorderFactory, RecorderOptions } from './recorder-api';
 export type { Vitals, VitalsFactory } from './vitals-api';
 export { buildBatches, buildBatch, type BatchInput } from './batch';

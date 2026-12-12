@@ -57,11 +57,13 @@ const panel = init({ token: 'wpk_…' });
 panel.track('Signed up', { plan: 'pro' });
 ```
 
-`init({ token, host?, apiHost?, debug?, recorder?, webVitals?, vitals? })` returns at once. It fetches the
+`init({ token, host?, apiHost?, debug?, recorder?, webVitals?, vitals?, redactPage?, recording? })`
+returns at once. It fetches the
 project's settings from the collector (`host`, default
 `https://app.weldsuite.eu`) and keeps the calls made in the meantime. On the
 server (no `window`) it returns a client that does nothing, so it is safe to
-call during server rendering. For `recorder`, see "Session recordings".
+call during server rendering. For `recorder` and `recording`, see "Session
+recordings"; for `redactPage`, "Private addresses and titles".
 
 ## API
 
@@ -239,6 +241,37 @@ any characters, for example `/admin/*`) send nothing: no pageview, page leave,
 click, custom event, identity link, profile update, frustration signal or
 recording.
 
+### Private addresses and titles
+
+In an app whose addresses or titles name what must not leave the browser
+(record ids, search terms, tokens, a customer's name in the tab title), pass
+`redactPage` to `init()`. It gets a page, `{ url, title }`, and returns the
+page as events should describe it, with an absolute URL: the route template,
+say.
+
+```ts
+init({
+  token: 'wpk_…',
+  redactPage: ({ url }) => {
+    const u = new URL(url);
+    if (u.origin !== location.origin) return { url: `${u.origin}/`, title: '' };
+    const path = routeTemplateOf(u.pathname); // '/companies/:id'
+    return { url: `${u.origin}${path}`, title: path };
+  },
+});
+```
+
+It rewrites, before each batch is sent, every address and title events carry:
+`url` and `title`, `referrer`, the first-touch `$initial_referrer`,
+`$initial_referring_domain` and `$initial_landing_path` (on events and on the
+profile), `$quickback`'s `$from`, and an inline script's `$source` (which is
+the page). Where an event has no title (a referrer, which may be another
+site's address, or a path) it gets an empty one. Excluded URLs and heatmap
+page groups still match the real path. If it throws or returns no
+`{ url, title }`, events carry the site's origin and no title. It doesn't
+touch element text (use `data-panel-mask`), error messages or the properties
+you send. The script snippet has no `redactPage`.
+
 ## Session recordings
 
 When the project records sessions, the SDK loads the recording plugin, rrweb's
@@ -261,6 +294,11 @@ import { createRecorder } from '@weldsuite/panel-sdk/recorder';
 
 init({ token: 'wpk_…', recorder: createRecorder });
 ```
+
+`init({ token: 'wpk_…', recording: false })` never records a session or sends
+a heatmap background from this app, whatever the project's settings say: the
+plugin isn't loaded, and `recorder` is ignored. Everything else is collected
+as usual.
 
 Masking follows the project's masking level:
 

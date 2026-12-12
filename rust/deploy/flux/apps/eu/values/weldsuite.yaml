@@ -68,6 +68,10 @@ config:
   # are on by default.
   panel:
     bucket: "${FILES_BUCKET_PANEL:=}"
+    # WeldPanel on the platform: the token of the project in WeldSuite's
+    # workspace on this cluster that the platform reports its own use to,
+    # collected by this cluster (the app's own host). Empty: none.
+    platformToken: "${WELDPANEL_PLATFORM_TOKEN:=}"
     # Visitor geo for events that come straight to app.${DOMAIN} (or
     # pnl.weldsuite.org) without a proxy's geo headers, which Cloudflare gave
     # on Global: the image's DB-IP City Lite (CC BY 4.0), as of the month the

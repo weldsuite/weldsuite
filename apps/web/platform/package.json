@@ -42,6 +42,7 @@
     "@weldsuite/i18n": "workspace:*",
     "@weldsuite/know-domain": "workspace:*",
     "@weldsuite/panel-domain": "workspace:*",
+    "@weldsuite/panel-sdk": "workspace:*",
     "@weldsuite/payroll-domain": "workspace:*",
     "@weldsuite/permissions": "workspace:*",
     "@weldsuite/realtime": "workspace:*",
