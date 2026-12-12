@@ -181,7 +181,7 @@
       "button": "Manage billing",
       "heading": "Your trial ends on {date}",
       "note": "To change the plan, the seats or the billing cycle, or to cancel, go to Settings › Billing before {date}. If you cancel, nothing is charged. You get this email because you manage billing for the workspace.",
-      "preview": "We charge {amount} to your card on {date}.",
+      "preview": "We charge {amount} to your payment method on {date}.",
       "subject": "Your trial for \"{workspace}\" ends on {date}"
     },
     "kicker": "Naplata",

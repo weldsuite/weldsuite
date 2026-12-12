@@ -733,7 +733,9 @@ async fn try_issue_invoice(state: &BillingState, row: &ChargeRow) -> BillingResu
     let (Some(meta), Some(payment_id)) = (row.meta(), row.provider_payment_id.clone()) else {
         return Ok(());
     };
-    if meta.charge.gross <= 0 {
+    // A trial's first payment only checks the payment method: it is
+    // refunded, so it has no invoice.
+    if meta.charge.gross <= 0 || meta.purpose == Purpose::Trial {
         return Ok(());
     }
     let Some(customer) = meta.customer.clone() else {

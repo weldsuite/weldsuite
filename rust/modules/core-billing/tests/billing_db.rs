@@ -1844,6 +1844,13 @@ async fn a_trial_started_with_ideal_is_charged_by_direct_debit() {
     let charge = mollie.last_created();
     assert_eq!(charge["sequenceType"], "recurring");
     assert_eq!(charge["mandateId"], "mdt_billingdb1");
+    // The renewal job's retry of paid charges without an invoice leaves the
+    // trial's refunded €0.02 alone too.
+    assert_eq!(report.invoices_issued, 0, "{report:?}");
+    assert!(
+        issuer.issued.lock().expect("lock").is_empty(),
+        "the trial payment is never invoiced"
+    );
 
     reset(&master, &tenant).await;
 }

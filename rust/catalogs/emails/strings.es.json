@@ -181,7 +181,7 @@
       "button": "Gestionar facturación",
       "heading": "Tu prueba termina el {date}",
       "note": "Para cambiar el plan, los puestos o el ciclo de facturación, o para cancelar, ve a Ajustes › Facturación antes del {date}. Si cancelas, no se cobra nada. Recibes este correo porque gestionas la facturación del espacio de trabajo.",
-      "preview": "El {date} cobraremos {amount} en tu tarjeta.",
+      "preview": "El {date} cobraremos {amount} con tu método de pago.",
       "subject": "Tu prueba de \"{workspace}\" termina el {date}"
     },
     "kicker": "Facturación",
