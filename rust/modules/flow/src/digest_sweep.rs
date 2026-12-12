@@ -926,7 +926,7 @@ mod tests {
         assert_eq!(sends("2026-03-29T01:00:00Z", &zone), vec![2, 3]);
         // Fall back: 02:00 happens twice, and only the first is sent.
         assert_eq!(sends("2026-10-25T00:00:00Z", &zone), vec![2]);
-        assert!(sends("2026-10-25T01:00:00Z", &zone).is_empty());
+        assert_eq!(sends("2026-10-25T01:00:00Z", &zone), Vec::<i32>::new());
     }
 
     #[test]
@@ -1002,6 +1002,18 @@ mod tests {
         assert_eq!(first_name(&member(Some(" Sanne"))), "Sanne");
     }
 
+    /// A task the DB test writes: key, project, assignee, assignees, due,
+    /// status, deleted.
+    type TaskRow<'a> = (
+        &'a str,
+        Option<&'a str>,
+        Option<&'a str>,
+        Option<Value>,
+        &'a str,
+        &'a str,
+        bool,
+    );
+
     /// The task sections on the real tenant schema
     /// (`WELDSUITE_TEST_TENANT_URL`); skipped without one. Every row is new
     /// and belongs to a user of its own, so a shared database is fine.
@@ -1035,16 +1047,7 @@ mod tests {
             .await
             .expect("project");
         }
-        // (key, project, assignee, assignees, due, status, deleted)
-        let rows: [(
-            &str,
-            Option<&str>,
-            Option<&str>,
-            Option<Value>,
-            &str,
-            &str,
-            bool,
-        ); 10] = [
+        let rows: [TaskRow<'_>; 10] = [
             (
                 "old",
                 Some(live.as_str()),
