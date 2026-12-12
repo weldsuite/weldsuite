@@ -23,6 +23,7 @@ struct ContentView: View {
             TabView(selection: $nav.tab) {
                 NavigationStack(path: $nav.homePath) {
                     HomeView(env: env, store: store, person: person, workspace: workspace, workspaces: workspaces)
+                        .panelScreen("home")
                         .chatDestinations(env: env, store: store, person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
                 }
                 .tabItem { Label(ChatStrings.tabsHome, systemImage: "house") }
@@ -31,6 +32,7 @@ struct ContentView: View {
 
                 NavigationStack(path: $nav.dmsPath) {
                     DmsView(env: env, store: store, person: person)
+                        .panelScreen("dms")
                         .chatDestinations(env: env, store: store, person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
                 }
                 .tabItem { Label(ChatStrings.tabsDms, systemImage: "bubble.left.and.bubble.right") }
@@ -39,6 +41,7 @@ struct ContentView: View {
 
                 NavigationStack(path: $nav.activityPath) {
                     ActivityView(env: env, store: store, person: person)
+                        .panelScreen("activity")
                         .chatDestinations(env: env, store: store, person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
                 }
                 .tabItem { Label(ChatStrings.tabsActivity, systemImage: "at") }
@@ -52,6 +55,7 @@ struct ContentView: View {
                         CallsView(env: env, manager: calls) { channelID, name, isDM in
                             navigator.openConversation(channelID: channelID, name: name, type: isDM ? "dm" : nil)
                         }
+                        .panelScreen("calls")
                         .chatDestinations(env: env, store: store, person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
                     }
                     .tabItem { Label(ChatStrings.tabsCalls, systemImage: "phone") }

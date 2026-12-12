@@ -53,6 +53,7 @@ import org.weldsuite.ui.AppearancePreference
 import org.weldsuite.ui.CenteredProgress
 import org.weldsuite.ui.MessageAction
 import org.weldsuite.ui.MessageScreen
+import org.weldsuite.ui.TrackScreens
 import org.weldsuite.ui.WorkspacePicker
 import org.weldsuite.ui.tagged
 
@@ -157,6 +158,7 @@ fun WeldBooksApp(env: AppEnvironment, session: SessionState.Ready, appearance: A
 @Composable
 private fun BooksNavigation(env: AppEnvironment, session: SessionState.Ready, appearance: AppearancePreference, onSwitchWorkspace: () -> Unit) {
     val nav = rememberNavController()
+    TrackScreens(env, nav)
     val back: () -> Unit = { nav.popBackStack() }
     val open: (String) -> Unit = { route -> nav.navigate(route) }
 

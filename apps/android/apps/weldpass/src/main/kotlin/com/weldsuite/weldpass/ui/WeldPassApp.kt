@@ -46,6 +46,7 @@ import org.weldsuite.api.weldpass.models.Item
 import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.SessionState
 import org.weldsuite.ui.TabLabel
+import org.weldsuite.ui.TrackScreens
 import org.weldsuite.ui.tagged
 
 /** Shows a short message at the bottom of the screen (a copy, a failure). */
@@ -70,6 +71,7 @@ fun WeldPassApp(
     onAutofillSaveTaken: () -> Unit = {},
 ) {
     val nav = rememberNavController()
+    TrackScreens(env, nav)
     // A login autofill asked to save: the "New login" form, filled in with it.
     var draft by remember { mutableStateOf<PendingSave.Values?>(null) }
     LaunchedEffect(autofillSave) {

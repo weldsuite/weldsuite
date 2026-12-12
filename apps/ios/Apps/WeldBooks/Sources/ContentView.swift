@@ -92,6 +92,7 @@ struct BooksTabs: View {
         TabView(selection: Binding(get: { navigator.tab }, set: { navigator.select($0) })) {
             NavigationStack(path: $nav.homePath) {
                 DashboardView()
+                    .panelScreen("home")
                     .booksDestinations(person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
             }
             .tabItem { Label(BooksStrings.tabsHome, systemImage: "square.grid.2x2") }
@@ -100,6 +101,7 @@ struct BooksTabs: View {
 
             NavigationStack(path: $nav.invoicesPath) {
                 InvoicesView()
+                    .panelScreen("invoices")
                     .booksDestinations(person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
             }
             .tabItem { Label(BooksStrings.tabsInvoices, systemImage: "doc.text") }
@@ -114,6 +116,7 @@ struct BooksTabs: View {
 
             NavigationStack(path: $nav.expensesPath) {
                 ExpensesView()
+                    .panelScreen("expenses")
                     .booksDestinations(person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
             }
             .tabItem { Label(BooksStrings.tabsExpenses, systemImage: "list.bullet.rectangle") }
@@ -122,6 +125,7 @@ struct BooksTabs: View {
 
             NavigationStack(path: $nav.morePath) {
                 MoreView()
+                    .panelScreen("more")
                     .booksDestinations(person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
             }
             .tabItem { Label(BooksStrings.tabsMore, systemImage: "ellipsis.circle") }
@@ -130,6 +134,7 @@ struct BooksTabs: View {
         }
         .fullScreenCover(isPresented: $nav.scanning) {
             ScanView()
+                .panelScreen("scan")
                 .booksContext(books: books, navigator: navigator, toaster: toaster)
         }
         .sheet(isPresented: Binding(

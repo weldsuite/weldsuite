@@ -44,8 +44,10 @@ struct ContentView: View {
             NavigationStack(path: $path) {
                 InboxView(env: env, model: inbox)
                     .navigationTitle(DeskStrings.inboxTitle)
+                    .panelScreen("inbox")
                     .navigationDestination(for: ConversationRoute.self) { route in
                         ConversationView(env: env, store: store, toaster: toaster, route: route, userID: person.id)
+                            .panelScreen("conversation")
                     }
             }
             .tabItem { Label(DeskStrings.tabsInbox, systemImage: "tray") }
@@ -55,6 +57,7 @@ struct ContentView: View {
             NavigationStack {
                 SettingsView(env: env, person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
                     .navigationTitle(DeskStrings.settingsTitle)
+                    .panelScreen("settings")
             }
             .tabItem { Label(DeskStrings.tabsSettings, systemImage: "gearshape") }
             .tag(Tab.settings)

@@ -43,6 +43,7 @@ import org.weldsuite.ui.TabLabel
 import org.weldsuite.ui.AppearancePreference
 import org.weldsuite.ui.ToastHost
 import org.weldsuite.ui.Toaster
+import org.weldsuite.ui.TrackScreens
 import org.weldsuite.ui.WorkspacePicker
 import org.weldsuite.ui.tagged
 
@@ -98,6 +99,7 @@ private fun DeskNavigation(
     onSwitchWorkspace: () -> Unit,
 ) {
     val nav = rememberNavController()
+    TrackScreens(env, nav)
     val userId = session.person.id
     val open: (DeskRoute) -> Unit = { route -> navigate(nav, route) }
 

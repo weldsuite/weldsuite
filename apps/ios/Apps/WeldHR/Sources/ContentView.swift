@@ -136,6 +136,7 @@ struct ContentView: View {
         }
         .sheet(item: $nav.form) { form in
             NavigationStack { formView(form) }
+                .panelScreen(route: form)
                 .environment(store)
                 .environment(nav)
         }
@@ -169,7 +170,8 @@ struct ContentView: View {
         NavigationStack(path: nav.path(tab)) {
             root()
                 .addMenu(tab)
-                .navigationDestination(for: HRRoute.self) { route in destination(route) }
+                .panelScreen(route: tab)
+                .navigationDestination(for: HRRoute.self) { route in destination(route).panelScreen(route: route) }
         }
     }
 

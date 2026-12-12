@@ -46,6 +46,7 @@ import org.weldsuite.ui.AppearancePreference
 import org.weldsuite.ui.RealtimeRefresh
 import org.weldsuite.ui.ToastHost
 import org.weldsuite.ui.Toaster
+import org.weldsuite.ui.TrackScreens
 import org.weldsuite.ui.tagged
 
 /** Shows a short message at the bottom of the screen ("Couldn't delete the event"). */
@@ -70,6 +71,7 @@ fun WeldCalendarApp(
 ) {
     NotificationPermissionRequest()
     val nav = rememberNavController()
+    TrackScreens(env, nav)
     val toaster = remember { Toaster() }
     val scope = rememberCoroutineScope()
     val notify: (String) -> Unit = { message -> toaster.show(message, scope) }

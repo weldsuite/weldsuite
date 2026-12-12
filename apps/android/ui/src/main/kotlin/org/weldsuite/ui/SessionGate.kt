@@ -128,6 +128,7 @@ private fun UpdateScreen(storeUrl: String, branding: AppBranding) {
 @Composable
 private fun SignInScreen(env: AppEnvironment, branding: AppBranding) {
     val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) { env.panel?.screen("sign-in") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<Int?>(null) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -192,6 +193,7 @@ private fun SignInScreen(env: AppEnvironment, branding: AppBranding) {
 @Composable
 private fun WorkspaceScreen(env: AppEnvironment, state: SessionState.ChoosingWorkspace) {
     val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) { env.panel?.screen("workspaces") }
     when {
         state.loading && state.workspaces.isEmpty() -> MessageScreen(
             title = stringResource(R.string.core_workspace_loading),

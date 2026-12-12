@@ -3,6 +3,7 @@ package org.weldsuite.core
 import android.content.Context
 import android.content.Intent
 import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import kotlinx.coroutines.CoroutineScope
@@ -30,6 +31,9 @@ import org.weldsuite.core.auth.SignInOutcome
 import org.weldsuite.core.auth.WorkspaceRef
 import org.weldsuite.core.auth.storageIdFor
 import org.weldsuite.core.lock.AppLock
+import org.weldsuite.core.panel.PanelSettings
+import org.weldsuite.core.panel.WeldPanel
+import org.weldsuite.core.panel.createWeldPanel
 import org.weldsuite.core.push.PushPayload
 import org.weldsuite.core.push.PushProvider
 import org.weldsuite.core.push.PushTokens
@@ -104,6 +108,15 @@ class AppEnvironment(
     /** Where the push token comes from; set by the `:push` module. */
     var pushProvider: PushProvider? = null
 
+    /**
+     * WeldPanel product analytics, once the server has booted, when its
+     * `/config.json` names a project (`env.VITE_WELDPANEL_TOKEN`): never on a
+     * self-hosted install that doesn't. It follows [state] by itself; the
+     * apps report their screens (`TrackScreens` in `:ui`) and their own events.
+     */
+    var panel: WeldPanel? = null
+        private set
+
     private var realtimeWorkspace: String? = null
 
     /** Whether the server offers a feature (`unavailableFeatures` in `/config.json` doesn't name it). */
@@ -135,9 +148,18 @@ class AppEnvironment(
 
     init {
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
-            override fun onStart(owner: LifecycleOwner) = lock.onForeground()
-            override fun onStop(owner: LifecycleOwner) = lock.onBackground()
+            override fun onStart(owner: LifecycleOwner) {
+                lock.onForeground()
+                panel?.onForeground()
+            }
+
+            override fun onStop(owner: LifecycleOwner) {
+                lock.onBackground()
+                panel?.onBackground()
+            }
         })
+        // Signed in: consent, the person and their workspace; signed out: forget them.
+        scope.launch { state.collect { panel?.sessionChanged(it) } }
         start()
     }
 
@@ -148,6 +170,16 @@ class AppEnvironment(
             when (val result = configLoader.load(serverOrigin)) {
                 is ConfigResult.Problem -> boot.value = Boot.Failed(result.problem)
                 is ConfigResult.Loaded -> {
+                    if (panel == null) {
+                        panel = createWeldPanel(
+                            context = appContext,
+                            settings = PanelSettings.from(result.config.env, serverOrigin),
+                            appVersion = app.versionName,
+                            http = http,
+                            scope = scope,
+                            foreground = ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED),
+                        )
+                    }
                     unavailableFeatures = result.config.unavailableFeatures.orEmpty().toSet()
                     accountUrl = accountPage(result.config.auth?.accountUrl)
                     val minimum = result.config.mobile?.minVersions?.get(app.code)
@@ -200,8 +232,11 @@ class AppEnvironment(
         return session.signInIntent(createAccount, Locale.getDefault().language)
     }
 
-    suspend fun completeSignIn(data: Intent?): SignInOutcome =
-        sessionFlow.value?.completeSignIn(data) ?: SignInOutcome.Cancelled
+    suspend fun completeSignIn(data: Intent?): SignInOutcome {
+        val outcome = sessionFlow.value?.completeSignIn(data) ?: SignInOutcome.Cancelled
+        if (outcome == SignInOutcome.SignedIn) panel?.signInCompleted()
+        return outcome
+    }
 
     fun chooseWorkspace(id: String) {
         sessionFlow.value?.setActiveWorkspace(id)
@@ -212,10 +247,13 @@ class AppEnvironment(
     }
 
     suspend fun signOut() {
+        panel?.track(WeldPanel.SIGNED_OUT)
         // While the token still works: no more pushes to this device.
         pushTokens?.unregisterEverywhere()
         realtime?.stop()
         realtimeWorkspace = null
+        // Before the session goes: the sign-in screen is already counted without the person.
+        panel?.signedOut()
         sessionFlow.value?.signOut()
         lock.lockNow()
     }

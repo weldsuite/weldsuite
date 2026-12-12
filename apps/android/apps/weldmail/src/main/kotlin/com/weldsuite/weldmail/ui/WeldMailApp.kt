@@ -51,6 +51,7 @@ import org.weldsuite.push.WeldPush
 import org.weldsuite.ui.TabLabel
 import org.weldsuite.ui.AppearancePreference
 import org.weldsuite.ui.RealtimeRefresh
+import org.weldsuite.ui.TrackScreens
 import org.weldsuite.ui.WorkspacePicker
 import org.weldsuite.ui.tagged
 
@@ -77,6 +78,7 @@ fun WeldMailApp(
 ) {
     NotificationPermissionRequest()
     val nav = rememberNavController()
+    TrackScreens(env, nav)
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val notify = remember(snackbar) {

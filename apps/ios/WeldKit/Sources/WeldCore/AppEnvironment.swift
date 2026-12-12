@@ -32,6 +32,13 @@ public final class AppEnvironment {
     public private(set) var realtime: RealtimeClient?
     /// This device's push tokens on the server, for an app that uses push.
     @ObservationIgnored public private(set) var push: PushRegistrar?
+    /// WeldPanel product analytics, once the server has booted, when its
+    /// `/config.json` names a project (`env.VITE_WELDPANEL_TOKEN`): never on a
+    /// self-hosted install that doesn't. `SessionGate` hands it the session
+    /// and puts it in the views' environment, where the apps report their
+    /// screens (`panelScreen`) and their own events.
+    public private(set) var panel: WeldPanel?
+    @ObservationIgnored private var panelLifecycle: PanelLifecycle?
 
     private var boot: Boot = .loading
 
@@ -93,6 +100,11 @@ public final class AppEnvironment {
             case let .failure(problem):
                 boot = .failed(problem)
             case let .success(settings):
+                if panel == nil, let panelSettings = PanelSettings(env: config.env?.additionalProperties, server: serverURL) {
+                    let panel = WeldPanel.live(settings: panelSettings)
+                    self.panel = panel
+                    panelLifecycle = PanelLifecycle(panel: panel)
+                }
                 if session == nil {
                     let auth = SessionAuth()
                     let api = APIConfiguration(serverURL: serverURL, appCode: app.code, auth: auth)
@@ -154,7 +166,9 @@ public final class AppEnvironment {
     public func signIn(createAccount: Bool) async -> SignInOutcome {
         guard let session else { return .unreachable }
         let locale = Locale.current.language.languageCode?.identifier ?? "en"
-        return await session.signIn(createAccount: createAccount, locale: locale)
+        let outcome = await session.signIn(createAccount: createAccount, locale: locale)
+        if case .signedIn = outcome { panel?.signInCompleted() }
+        return outcome
     }
 
     public func chooseWorkspace(_ id: String) {
@@ -166,10 +180,13 @@ public final class AppEnvironment {
     }
 
     public func signOut() async {
+        panel?.track(WeldPanel.signedOutEvent)
         // While the token still works: no more pushes to this device.
         await push?.unregisterEverywhere()
         realtime?.stop()
         realtimeWorkspace = nil
+        // Before the session goes: the sign-in screen is already counted without the person.
+        panel?.signedOut()
         await session?.signOut()
         lock.lockNow()
     }

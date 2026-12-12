@@ -44,6 +44,8 @@ dependencies {
     api(libs.activity.compose)
     api(libs.lifecycle.runtime.compose)
     api(libs.coil.compose)
+    // `TrackScreens` reads the apps' NavController.
+    implementation(libs.navigation.compose)
     debugImplementation(libs.compose.ui.tooling)
     testImplementation(libs.junit)
 }

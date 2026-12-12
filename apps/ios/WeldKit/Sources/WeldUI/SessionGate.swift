@@ -52,8 +52,10 @@ public struct SessionGate<Content: View>: View {
                 )
             case .signedOut:
                 SignInView(env: env, branding: branding)
+                    .panelScreen("sign-in")
             case let .choosingWorkspace(_, loading, workspaces):
                 WorkspaceChoiceView(env: env, loading: loading, workspaces: workspaces)
+                    .panelScreen("workspaces")
             case let .ready(person, workspace, workspaces):
                 if env.lock.isRequired, !env.lock.hasScreenLock {
                     MessageView(
@@ -72,6 +74,7 @@ public struct SessionGate<Content: View>: View {
             }
         }
         .modifier(StartEnvironment(env: env))
+        .modifier(PanelSession(env: env))
         .weldStyle()
     }
 

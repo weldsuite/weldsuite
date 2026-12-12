@@ -24,6 +24,7 @@ struct ContentView: View {
                     onAdd: canAdd ? { addItem() } : nil
                 )
                 .navigationTitle(PassStrings.itemsTitle)
+                .panelScreen("items")
                 .toolbar {
                     ToolbarItem(placement: .primaryAction) { AddItemButton(id: "add-item", action: addItem) }
                 }
@@ -36,8 +37,10 @@ struct ContentView: View {
             NavigationStack {
                 VaultsView(store: store)
                     .navigationTitle(PassStrings.vaultsTitle)
+                    .panelScreen("vaults")
                     .navigationDestination(for: VaultRoute.self) { route in
                         VaultView(store: store, vaultID: route.vaultID) { form = .new(.login, vaultID: route.vaultID) }
+                            .panelScreen("vault")
                     }
                     .navigationDestination(for: ItemRoute.self, destination: itemView)
             }
@@ -47,6 +50,7 @@ struct ContentView: View {
             NavigationStack {
                 GeneratorView()
                     .navigationTitle(PassStrings.generatorTitle)
+                    .panelScreen("generator")
             }
             .tabItem { Label(PassStrings.tabsGenerator, systemImage: "wand.and.stars") }
             .accessibilityIdentifier("tab-generator")
@@ -54,7 +58,8 @@ struct ContentView: View {
             NavigationStack {
                 SettingsView(env: env, store: store, person: person, workspace: workspace, workspaces: workspaces)
                     .navigationTitle(PassStrings.settingsTitle)
-                    .navigationDestination(for: HealthRoute.self) { _ in HealthView(store: store) }
+                    .panelScreen("settings")
+                    .navigationDestination(for: HealthRoute.self) { _ in HealthView(store: store).panelScreen("health") }
                     .navigationDestination(for: ItemRoute.self, destination: itemView)
             }
             .tabItem { Label(PassStrings.tabsSettings, systemImage: "gearshape") }
@@ -62,6 +67,7 @@ struct ContentView: View {
         }
         .sheet(item: $form) { mode in
             ItemFormView(env: env, store: store, mode: mode)
+                .panelScreen("item-form")
         }
         .task(id: workspace.id) {
             // Shown only unlocked: open this workspace's copy (one Face ID opened
@@ -85,6 +91,7 @@ struct ContentView: View {
         ItemView(env: env, store: store, route: route) {
             form = .edit(vaultID: route.vaultID, itemID: route.itemID)
         }
+        .panelScreen("item")
     }
 }
 

@@ -138,7 +138,8 @@ struct ContentView: View {
             root()
                 // Only on the tab's first page, as on Android, where the tab bar is.
                 .safeAreaInset(edge: .bottom) { RunningTimerBar(store: store, open: open) }
-                .navigationDestination(for: FlowRoute.self) { route in destination(route) }
+                .panelScreen(route: tab)
+                .navigationDestination(for: FlowRoute.self) { route in destination(route).panelScreen(route: route) }
         }
     }
 

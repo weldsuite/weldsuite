@@ -159,13 +159,16 @@ struct ContentView: View {
     private func stack<Root: View>(_ tab: AgentTab, @ViewBuilder root: () -> Root) -> some View {
         NavigationStack(path: navigator.path(tab)) {
             root()
+                .panelScreen(route: tab)
                 .navigationDestination(for: AgentRoute.self) { route in destination(route) }
         }
     }
 
     /// A pushed screen, without the tabs (as on Android).
     private func destination(_ route: AgentRoute) -> some View {
-        screen(route).toolbar(.hidden, for: .tabBar)
+        screen(route)
+            .toolbar(.hidden, for: .tabBar)
+            .panelScreen(route: route)
     }
 
     @ViewBuilder

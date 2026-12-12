@@ -1,0 +1,457 @@
+{
+  "description": [
+    "What the native apps send to WeldPanel, held against the collector: the iOS (WeldKit/Tests/WeldCoreTests/PanelTests.swift) and Android (core/src/test/.../panel/WeldPanelTest.kt) clients are tested against this file, and so is the collector schema (packages/domains/panel/src/mobile-native.contract.test.ts).",
+    "cases: what each validator must accept and refuse. scenario + steps: the same calls on both platforms, with a fixed clock, device and app; batches: the request bodies that must come out, with event_id, anon_id and session_id written as placeholders."
+  ],
+  "lib": "mobile",
+  "libVersion": "native-1.0.0",
+  "limits": {
+    "maxEventsPerBatch": 100,
+    "maxBatchBytes": 65536,
+    "maxProperties": 50,
+    "maxString": 2048,
+    "maxTitle": 512,
+    "maxId": 64,
+    "maxPeopleOpsPerBatch": 50,
+    "maxGroupOpsPerBatch": 50,
+    "maxGroupKey": 255,
+    "maxToken": 64
+  },
+  "systemEvents": [
+    "$screen",
+    "$identify",
+    "$app_opened",
+    "$app_backgrounded"
+  ],
+  "cases": {
+    "eventNames": {
+      "valid": [
+        "Signed in",
+        "Signed out",
+        "Invoice sent",
+        "a",
+        "9",
+        "x.y:z/w-v_u"
+      ],
+      "invalid": [
+        "",
+        " Signed in",
+        "Signed in ",
+        "Signed\nin",
+        "$screen",
+        "Ünïcode",
+        "a!"
+      ]
+    },
+    "eventKeys": {
+      "valid": [
+        "plan",
+        "_x",
+        "seat_count",
+        "$screen_name",
+        "$os",
+        "$os_version",
+        "$device_type",
+        "$device_model",
+        "$app_id",
+        "$app_version",
+        "$app_build",
+        "$screen_width",
+        "$screen_height",
+        "$locale",
+        "$group_workspace"
+      ],
+      "invalid": [
+        "",
+        "9lives",
+        "bad key",
+        "a-b",
+        "$action",
+        "$group_Bad",
+        "$email"
+      ]
+    },
+    "profileKeys": {
+      "valid": [
+        "$email",
+        "$name",
+        "$avatar",
+        "$created",
+        "plan",
+        "_x"
+      ],
+      "invalid": [
+        "",
+        "$phone",
+        "bad key",
+        "1st",
+        "$screen_name"
+      ]
+    },
+    "userIds": {
+      "valid": [
+        "user-42",
+        "ws_0123456789",
+        "Ünïcode ✓",
+        "a b"
+      ],
+      "invalid": [
+        "",
+        "a\u0000b",
+        "a\u001fb",
+        "ab",
+        "ab"
+      ]
+    },
+    "groupTypes": {
+      "valid": [
+        "workspace",
+        "company_2",
+        "a"
+      ],
+      "invalid": [
+        "",
+        "Workspace",
+        "2x",
+        "has space",
+        "x-y"
+      ]
+    }
+  },
+  "scenario": {
+    "token": "wpk_0123456789abcdef0123456789abcdef",
+    "collector": "https://app.weldsuite.eu",
+    "now": 1767323045678,
+    "app": {
+      "id": "com.weldsuite.weldtest",
+      "version": "1.2.3",
+      "build": "45"
+    },
+    "device": {
+      "os": "ios",
+      "osVersion": "17.5",
+      "deviceType": "mobile",
+      "deviceModel": "iPhone",
+      "locale": "nl-NL",
+      "screenWidth": 390,
+      "screenHeight": 844,
+      "windowWidth": 390
+    },
+    "person": {
+      "id": "user-42",
+      "email": "jane@example.com",
+      "name": "Jane Doe"
+    },
+    "workspace": {
+      "id": "ws_0123456789",
+      "name": "Acme"
+    }
+  },
+  "steps": [
+    "start in the foreground, nobody signed in (sends $app_opened)",
+    "screen(\"sign-in\"); flush",
+    "signInCompleted(); signedIn(person, workspace)",
+    "screen(\"invoice/:id\"); track(\"Invoice sent\", { channel: \"email\", lines: 3, draft: false, note: null })",
+    "background (sends $app_backgrounded and flushes)",
+    "foreground; track(\"Signed out\"); signedOut() (flushes)",
+    "screen(\"sign-in\"); flush"
+  ],
+  "batches": [
+    {
+      "token": "wpk_0123456789abcdef0123456789abcdef",
+      "sent_at": "2026-01-02T03:04:05.678Z",
+      "lib": "mobile",
+      "lib_version": "native-1.0.0",
+      "consent": false,
+      "events": [
+        {
+          "event_id": "<event_id>",
+          "name": "$app_opened",
+          "ts": "2026-01-02T03:04:05.678Z",
+          "url": "app://com.weldsuite.weldtest/",
+          "viewport_w": 390,
+          "props": {
+            "$os": "ios",
+            "$os_version": "17.5",
+            "$device_type": "mobile",
+            "$device_model": "iPhone",
+            "$app_id": "com.weldsuite.weldtest",
+            "$app_version": "1.2.3",
+            "$app_build": "45",
+            "$screen_width": 390,
+            "$screen_height": 844,
+            "$locale": "nl-NL"
+          }
+        },
+        {
+          "event_id": "<event_id>",
+          "name": "$screen",
+          "ts": "2026-01-02T03:04:05.678Z",
+          "url": "app://com.weldsuite.weldtest/sign-in",
+          "title": "sign-in",
+          "viewport_w": 390,
+          "props": {
+            "$screen_name": "sign-in",
+            "$os": "ios",
+            "$os_version": "17.5",
+            "$device_type": "mobile",
+            "$device_model": "iPhone",
+            "$app_id": "com.weldsuite.weldtest",
+            "$app_version": "1.2.3",
+            "$app_build": "45",
+            "$screen_width": 390,
+            "$screen_height": 844,
+            "$locale": "nl-NL"
+          }
+        }
+      ]
+    },
+    {
+      "token": "wpk_0123456789abcdef0123456789abcdef",
+      "sent_at": "2026-01-02T03:04:05.678Z",
+      "lib": "mobile",
+      "lib_version": "native-1.0.0",
+      "consent": true,
+      "events": [
+        {
+          "event_id": "<event_id>",
+          "name": "$identify",
+          "ts": "2026-01-02T03:04:05.678Z",
+          "anon_id": "<anon_id>",
+          "session_id": "<session_id>",
+          "user_id": "user-42",
+          "url": "app://com.weldsuite.weldtest/sign-in",
+          "title": "sign-in",
+          "viewport_w": 390,
+          "props": {
+            "$screen_name": "sign-in",
+            "$os": "ios",
+            "$os_version": "17.5",
+            "$device_type": "mobile",
+            "$device_model": "iPhone",
+            "$app_id": "com.weldsuite.weldtest",
+            "$app_version": "1.2.3",
+            "$app_build": "45",
+            "$screen_width": 390,
+            "$screen_height": 844,
+            "$locale": "nl-NL"
+          }
+        },
+        {
+          "event_id": "<event_id>",
+          "name": "Signed in",
+          "ts": "2026-01-02T03:04:05.678Z",
+          "anon_id": "<anon_id>",
+          "session_id": "<session_id>",
+          "user_id": "user-42",
+          "url": "app://com.weldsuite.weldtest/sign-in",
+          "title": "sign-in",
+          "viewport_w": 390,
+          "props": {
+            "$group_workspace": "ws_0123456789",
+            "$screen_name": "sign-in",
+            "$os": "ios",
+            "$os_version": "17.5",
+            "$device_type": "mobile",
+            "$device_model": "iPhone",
+            "$app_id": "com.weldsuite.weldtest",
+            "$app_version": "1.2.3",
+            "$app_build": "45",
+            "$screen_width": 390,
+            "$screen_height": 844,
+            "$locale": "nl-NL"
+          }
+        },
+        {
+          "event_id": "<event_id>",
+          "name": "$screen",
+          "ts": "2026-01-02T03:04:05.678Z",
+          "anon_id": "<anon_id>",
+          "session_id": "<session_id>",
+          "user_id": "user-42",
+          "url": "app://com.weldsuite.weldtest/invoice/:id",
+          "title": "invoice/:id",
+          "viewport_w": 390,
+          "props": {
+            "$group_workspace": "ws_0123456789",
+            "$screen_name": "invoice/:id",
+            "$os": "ios",
+            "$os_version": "17.5",
+            "$device_type": "mobile",
+            "$device_model": "iPhone",
+            "$app_id": "com.weldsuite.weldtest",
+            "$app_version": "1.2.3",
+            "$app_build": "45",
+            "$screen_width": 390,
+            "$screen_height": 844,
+            "$locale": "nl-NL"
+          }
+        },
+        {
+          "event_id": "<event_id>",
+          "name": "Invoice sent",
+          "ts": "2026-01-02T03:04:05.678Z",
+          "anon_id": "<anon_id>",
+          "session_id": "<session_id>",
+          "user_id": "user-42",
+          "url": "app://com.weldsuite.weldtest/invoice/:id",
+          "title": "invoice/:id",
+          "viewport_w": 390,
+          "props": {
+            "channel": "email",
+            "lines": 3,
+            "draft": false,
+            "note": null,
+            "$group_workspace": "ws_0123456789",
+            "$screen_name": "invoice/:id",
+            "$os": "ios",
+            "$os_version": "17.5",
+            "$device_type": "mobile",
+            "$device_model": "iPhone",
+            "$app_id": "com.weldsuite.weldtest",
+            "$app_version": "1.2.3",
+            "$app_build": "45",
+            "$screen_width": 390,
+            "$screen_height": 844,
+            "$locale": "nl-NL"
+          }
+        },
+        {
+          "event_id": "<event_id>",
+          "name": "$app_backgrounded",
+          "ts": "2026-01-02T03:04:05.678Z",
+          "anon_id": "<anon_id>",
+          "session_id": "<session_id>",
+          "user_id": "user-42",
+          "url": "app://com.weldsuite.weldtest/invoice/:id",
+          "title": "invoice/:id",
+          "viewport_w": 390,
+          "props": {
+            "$group_workspace": "ws_0123456789",
+            "$screen_name": "invoice/:id",
+            "$os": "ios",
+            "$os_version": "17.5",
+            "$device_type": "mobile",
+            "$device_model": "iPhone",
+            "$app_id": "com.weldsuite.weldtest",
+            "$app_version": "1.2.3",
+            "$app_build": "45",
+            "$screen_width": 390,
+            "$screen_height": 844,
+            "$locale": "nl-NL"
+          }
+        }
+      ],
+      "people": [
+        {
+          "op": "set",
+          "user_id": "user-42",
+          "ts": "2026-01-02T03:04:05.678Z",
+          "props": {
+            "$email": "jane@example.com",
+            "$name": "Jane Doe"
+          }
+        }
+      ],
+      "groups": [
+        {
+          "op": "set",
+          "type": "workspace",
+          "key": "ws_0123456789",
+          "props": {
+            "$name": "Acme"
+          }
+        }
+      ]
+    },
+    {
+      "token": "wpk_0123456789abcdef0123456789abcdef",
+      "sent_at": "2026-01-02T03:04:05.678Z",
+      "lib": "mobile",
+      "lib_version": "native-1.0.0",
+      "consent": true,
+      "events": [
+        {
+          "event_id": "<event_id>",
+          "name": "$app_opened",
+          "ts": "2026-01-02T03:04:05.678Z",
+          "anon_id": "<anon_id>",
+          "session_id": "<session_id>",
+          "user_id": "user-42",
+          "url": "app://com.weldsuite.weldtest/invoice/:id",
+          "title": "invoice/:id",
+          "viewport_w": 390,
+          "props": {
+            "$group_workspace": "ws_0123456789",
+            "$screen_name": "invoice/:id",
+            "$os": "ios",
+            "$os_version": "17.5",
+            "$device_type": "mobile",
+            "$device_model": "iPhone",
+            "$app_id": "com.weldsuite.weldtest",
+            "$app_version": "1.2.3",
+            "$app_build": "45",
+            "$screen_width": 390,
+            "$screen_height": 844,
+            "$locale": "nl-NL"
+          }
+        },
+        {
+          "event_id": "<event_id>",
+          "name": "Signed out",
+          "ts": "2026-01-02T03:04:05.678Z",
+          "anon_id": "<anon_id>",
+          "session_id": "<session_id>",
+          "user_id": "user-42",
+          "url": "app://com.weldsuite.weldtest/invoice/:id",
+          "title": "invoice/:id",
+          "viewport_w": 390,
+          "props": {
+            "$group_workspace": "ws_0123456789",
+            "$screen_name": "invoice/:id",
+            "$os": "ios",
+            "$os_version": "17.5",
+            "$device_type": "mobile",
+            "$device_model": "iPhone",
+            "$app_id": "com.weldsuite.weldtest",
+            "$app_version": "1.2.3",
+            "$app_build": "45",
+            "$screen_width": 390,
+            "$screen_height": 844,
+            "$locale": "nl-NL"
+          }
+        }
+      ]
+    },
+    {
+      "token": "wpk_0123456789abcdef0123456789abcdef",
+      "sent_at": "2026-01-02T03:04:05.678Z",
+      "lib": "mobile",
+      "lib_version": "native-1.0.0",
+      "consent": false,
+      "events": [
+        {
+          "event_id": "<event_id>",
+          "name": "$screen",
+          "ts": "2026-01-02T03:04:05.678Z",
+          "url": "app://com.weldsuite.weldtest/sign-in",
+          "title": "sign-in",
+          "viewport_w": 390,
+          "props": {
+            "$screen_name": "sign-in",
+            "$os": "ios",
+            "$os_version": "17.5",
+            "$device_type": "mobile",
+            "$device_model": "iPhone",
+            "$app_id": "com.weldsuite.weldtest",
+            "$app_version": "1.2.3",
+            "$app_build": "45",
+            "$screen_width": 390,
+            "$screen_height": 844,
+            "$locale": "nl-NL"
+          }
+        }
+      ]
+    }
+  ]
+}
