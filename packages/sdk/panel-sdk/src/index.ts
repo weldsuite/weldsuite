@@ -65,15 +65,15 @@ export interface InitOptions {
  * Where there is no browser (server rendering) the client does nothing.
  */
 export function init(options: InitOptions): WeldPanel {
-  const redact = options && options.redactPage;
+  const redact = options?.redactPage;
   return start({
-    token: options && options.token,
-    host: options && options.host,
-    apiHost: options && options.apiHost,
-    debug: options && options.debug,
-    recorder: options && options.recording === false ? noRecorder : options && options.recorder,
-    webVitals: options && options.webVitals,
-    vitals: options && options.vitals,
+    token: options?.token,
+    host: options?.host,
+    apiHost: options?.apiHost,
+    debug: options?.debug,
+    recorder: options?.recording === false ? noRecorder : options?.recorder,
+    webVitals: options?.webVitals,
+    vitals: options?.vitals,
     beforeSend: redact
       ? batchRewriter(redact, (...args) => {
           if (options.debug) console.warn(...args);

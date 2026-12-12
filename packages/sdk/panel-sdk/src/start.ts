@@ -42,7 +42,7 @@ const inert: WeldPanel = {
  * when they arrive. If they can't be loaded, nothing is collected on this page.
  */
 export function start(options: StartOptions): WeldPanel {
-  if (typeof window === 'undefined' || typeof document === 'undefined' || !options || !options.token) return inert;
+  if (typeof window === 'undefined' || typeof document === 'undefined' || !options?.token) return inert;
   const host = trimTrailingSlashes(options.host || DEFAULT_HOST);
   // A relative `apiHost` (`/wp`) is the site's own origin.
   const apiHost = trimTrailingSlashes(options.apiHost ? new URL(options.apiHost, location.href).href : host);

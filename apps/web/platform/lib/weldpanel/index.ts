@@ -57,7 +57,7 @@ export function startWeldPanel(routeTemplateOf: RouteTemplateOf): void {
   const settings = weldPanelSettings();
   if (!settings) return;
   // A click's text may be a customer's name or an invoice number: none is sent.
-  document.documentElement.setAttribute('data-panel-mask', '');
+  document.documentElement.dataset.panelMask = '';
   loading = import('@weldsuite/panel-sdk').then(
     ({ init }) => {
       panel = init({
@@ -122,5 +122,5 @@ export function resetWeldPanelForTests(): void {
   panel = null;
   loading = null;
   waiting = [];
-  document.documentElement.removeAttribute('data-panel-mask');
+  delete document.documentElement.dataset.panelMask;
 }
