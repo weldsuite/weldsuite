@@ -326,25 +326,32 @@ fn anthropic_message(request: &Value, reply: Reply, stream: bool) -> HttpRespons
         .map(str::to_owned);
     let blocks: Vec<Value> = match reply {
         Reply::Text(text) => vec![json!({ "type": "text", "text": text })],
-        Reply::Json(object) => match forced {
-            Some(name) => {
-                let wrapped = request
+        Reply::Json(object) => {
+            // The forced tool's input schema, else a JSON answer's
+            // (`output_config.format`, answered as text).
+            let schema = if let Some(name) = forced.as_deref() {
+                request
                     .get("tools")
                     .and_then(Value::as_array)
-                    .and_then(|tools| tools.iter().find(|t| t["name"] == name.as_str()))
-                    .and_then(|tool| tool.pointer("/input_schema/required"))
-                    == Some(&json!(["result"]));
-                let input = if wrapped && !object.is_object() {
-                    json!({ "result": object })
-                } else {
-                    object
-                };
-                vec![
-                    json!({ "type": "tool_use", "id": "toolu_fake_1", "name": name, "input": input }),
-                ]
-            }
-            None => vec![json!({ "type": "text", "text": object.to_string() })],
-        },
+                    .and_then(|tools| tools.iter().find(|t| t["name"] == name))
+                    .and_then(|tool| tool.get("input_schema"))
+            } else {
+                request.pointer("/output_config/format/schema")
+            };
+            let wrapped =
+                schema.and_then(|schema| schema.get("required")) == Some(&json!(["result"]));
+            let answer = if wrapped && !object.is_object() {
+                json!({ "result": object })
+            } else {
+                object
+            };
+            let block = if let Some(name) = forced {
+                json!({ "type": "tool_use", "id": "toolu_fake_1", "name": name, "input": answer })
+            } else {
+                json!({ "type": "text", "text": answer.to_string() })
+            };
+            vec![block]
+        }
         Reply::ToolCall { name, arguments } => {
             vec![
                 json!({ "type": "tool_use", "id": "toolu_fake_1", "name": name, "input": arguments }),

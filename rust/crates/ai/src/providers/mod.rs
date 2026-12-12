@@ -99,6 +99,30 @@ pub fn rejects_sampling_params(model: &str) -> bool {
     })
 }
 
+/// The Claude models that refuse a forced tool call (`tool_choice` `any` or
+/// `tool`: "not supported for this model"): Opus and Sonnet from 5.5, Fable
+/// and Mythos from 5.1. A structured answer goes through `output_config`
+/// for them instead (`anthropic.rs`).
+pub(crate) fn rejects_forced_tool_choice(model: &str) -> bool {
+    let model = model.strip_prefix("anthropic/").unwrap_or(model);
+    let Some(rest) = model.strip_prefix("claude-") else {
+        return false;
+    };
+    let mut parts = rest.split('-');
+    let first_version = match parts.next() {
+        Some("opus" | "sonnet") => (5, 5),
+        Some("fable" | "mythos") => (5, 1),
+        _ => return false,
+    };
+    // `opus-5-5`, `opus-6`; a snapshot date (`-20251101`) isn't a version.
+    let version: Vec<u32> = parts
+        .map_while(|part| (part.len() <= 2).then(|| part.parse().ok()).flatten())
+        .collect();
+    let major = version.first().copied().unwrap_or(0);
+    let minor = version.get(1).copied().unwrap_or(0);
+    (major, minor) >= first_version
+}
+
 /// `data:<mime>;base64,<data>`.
 pub(crate) fn data_url(mime: &str, data: &[u8]) -> String {
     use base64::Engine as _;
