@@ -39,6 +39,7 @@
   },
   "drawer": {
     "title": "Паштовыя скрынкі",
+    "accountsTitle": "Рахункі",
     "allInboxes": "Усе рахункі",
     "accounts": {
       "one": "{count} рахунак",
@@ -146,6 +147,11 @@
       "few": "Атрымальнікі ({count})",
       "many": "Атрымальнікі ({count})",
       "other": "Атрымальнікі ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Дата",
+      "security": "Бяспека"
     },
     "attachments": {
       "one": "{count} далучэнне",
@@ -262,9 +268,12 @@
     "to": "Да",
     "cc": "Копія",
     "bcc": "Схаваная копія",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Тэма",
     "bodyPlaceholder": "Напішыце сваё паведамленне…",
     "removeRecipient": "Прыбраць {email}",
+    "removeRecipientAction": "Выдаліць",
     "recipientRequired": "Дадайце хаця б аднаго атрымальніка",
     "sendWithoutBodyTitle": "Адправіць без тэксту?",
     "sendWithoutBodyMessage": "У гэтым лісце няма тэксту паведамлення. Усё роўна адправіць?",
@@ -380,10 +389,11 @@
   "search": {
     "placeholder": "Пошук у пошце",
     "hint": "Шукайце лісты па адпраўніку, тэме або змесце",
-    "noResults": "Вынікаў не знойдзена",
-    "noResultsHint": "Паспрабуйце іншы пошукавы запыт",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Ачысціць пошук",
     "clearFilter": "Ачысціць фільтр",
+    "clearFilters": "Ачысціць фільтры",
     "filterLabel": "Метка",
     "filterFrom": "Ад",
     "filterTo": "Да",

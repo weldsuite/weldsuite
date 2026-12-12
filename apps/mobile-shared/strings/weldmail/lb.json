@@ -37,6 +37,7 @@
   },
   "drawer": {
     "title": "Mailboxen",
+    "accountsTitle": "Konten",
     "allInboxes": "All Konten",
     "accounts": {
       "one": "{count} Konto",
@@ -134,6 +135,11 @@
     "recipients": {
       "one": "Empfänger ({count})",
       "other": "Empfänger ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Datum",
+      "security": "Sécherheet"
     },
     "attachments": {
       "one": "{count} Unhang",
@@ -246,9 +252,12 @@
     "to": "Un",
     "cc": "Cc",
     "bcc": "Bcc",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Betreff",
     "bodyPlaceholder": "Schreift Är Noriicht…",
     "removeRecipient": "{email} ewechhuelen",
+    "removeRecipientAction": "Ewechhuelen",
     "recipientRequired": "Setzt op d'mannst een Empfänger derbäi",
     "sendWithoutBodyTitle": "Ouni Text schécken?",
     "sendWithoutBodyMessage": "Dës E-Mail huet keen Noriichtentext. Trotzdem schécken?",
@@ -358,10 +367,11 @@
   "search": {
     "placeholder": "An de Mailen sichen",
     "hint": "E-Mailen no Sender, Betreff oder Inhalt sichen",
-    "noResults": "Keng Resultater fonnt",
-    "noResultsHint": "Probéiert no engem anere Begrëff ze sichen",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Sich läschen",
     "clearFilter": "Filter zrécksetzen",
+    "clearFilters": "Filtere zrécksetzen",
     "filterLabel": "Beschreiftung",
     "filterFrom": "Vun",
     "filterTo": "Un",

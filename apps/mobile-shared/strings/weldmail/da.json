@@ -37,6 +37,7 @@
   },
   "drawer": {
     "title": "Postkasser",
+    "accountsTitle": "Konti",
     "allInboxes": "Alle konti",
     "accounts": {
       "one": "{count} konto",
@@ -134,6 +135,11 @@
     "recipients": {
       "one": "Modtagere ({count})",
       "other": "Modtagere ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Dato",
+      "security": "Sikkerhed"
     },
     "attachments": {
       "one": "{count} vedhæftet fil",
@@ -246,9 +252,12 @@
     "to": "Til",
     "cc": "Cc",
     "bcc": "Bcc",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Emne",
     "bodyPlaceholder": "Skriv din besked…",
     "removeRecipient": "Fjern {email}",
+    "removeRecipientAction": "Fjern",
     "recipientRequired": "Tilføj mindst én modtager",
     "sendWithoutBodyTitle": "Send uden tekst?",
     "sendWithoutBodyMessage": "Denne e-mail har ingen beskedtekst. Send den alligevel?",
@@ -358,10 +367,11 @@
   "search": {
     "placeholder": "Søg i mail",
     "hint": "Søg efter e-mails efter afsender, emne eller indhold",
-    "noResults": "Ingen resultater fundet",
-    "noResultsHint": "Prøv at søge efter et andet ord",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Ryd søgning",
     "clearFilter": "Ryd filter",
+    "clearFilters": "Ryd filtre",
     "filterLabel": "Tekst",
     "filterFrom": "Fra",
     "filterTo": "Til",

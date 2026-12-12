@@ -37,6 +37,7 @@
   },
   "drawer": {
     "title": "Postbokser",
+    "accountsTitle": "Kontoer",
     "allInboxes": "Alle kontoer",
     "accounts": {
       "one": "{count} konto",
@@ -134,6 +135,11 @@
     "recipients": {
       "one": "Mottakere ({count})",
       "other": "Mottakere ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Dato",
+      "security": "Sikkerhet"
     },
     "attachments": {
       "one": "{count} vedlegg",
@@ -246,9 +252,12 @@
     "to": "Til",
     "cc": "Kopi",
     "bcc": "Blindkopi",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Emne",
     "bodyPlaceholder": "Skriv meldingen din …",
     "removeRecipient": "Fjern {email}",
+    "removeRecipientAction": "Fjern",
     "recipientRequired": "Legg til minst én mottaker",
     "sendWithoutBodyTitle": "Sende uten tekst?",
     "sendWithoutBodyMessage": "Denne e-posten har ingen meldingstekst. Sende den likevel?",
@@ -358,10 +367,11 @@
   "search": {
     "placeholder": "Søk i e-post",
     "hint": "Søk etter e-poster etter avsender, emne eller innhold",
-    "noResults": "Ingen resultater funnet",
-    "noResultsHint": "Prøv å søke etter et annet begrep",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Tøm søk",
     "clearFilter": "Fjern filter",
+    "clearFilters": "Fjern filtre",
     "filterLabel": "Etikett",
     "filterFrom": "Fra",
     "filterTo": "Til",

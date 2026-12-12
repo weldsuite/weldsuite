@@ -64,6 +64,8 @@
     <string name="weldmail_compose_cc">Cc</string>
     <string name="weldmail_compose_choose_file">Tscherner ina datoteca</string>
     <string name="weldmail_compose_close">Serrar</string>
+    <string name="weldmail_compose_copies_hide">Hide Cc and Bcc</string>
+    <string name="weldmail_compose_copies_show">Show Cc and Bcc</string>
     <string name="weldmail_compose_formatting">Furmatar</string>
     <string name="weldmail_compose_forward_title">Trametter vinavant</string>
     <string name="weldmail_compose_forwarded_message">Missiva trametta vinavant</string>
@@ -81,6 +83,7 @@
     <string name="weldmail_compose_recipient_required">Agiuntai almain in retschavient</string>
     <string name="weldmail_compose_remove_attachment">Allontanar %1$s</string>
     <string name="weldmail_compose_remove_recipient">Allontanar %1$s</string>
+    <string name="weldmail_compose_remove_recipient_action">Allontanar</string>
     <string name="weldmail_compose_reply_all_title">Respunder a tuts</string>
     <string name="weldmail_compose_reply_title">Respunder</string>
     <string name="weldmail_compose_schedule">Planisar la trametta</string>
@@ -136,6 +139,7 @@
         <item quantity="one">%1$d conto</item>
         <item quantity="other">%1$d contos</item>
     </plurals>
+    <string name="weldmail_drawer_accounts_title">Contos</string>
     <string name="weldmail_drawer_add_account">Agiuntar in conto</string>
     <string name="weldmail_drawer_add_label">Agiuntar ina etichetta</string>
     <string name="weldmail_drawer_all_inboxes">Tut ils contos</string>
@@ -237,6 +241,9 @@
         <item quantity="other">%1$d missivas en questa conversaziun</item>
     </plurals>
     <string name="weldmail_message_delete">Stizzar</string>
+    <string name="weldmail_message_details_date">Data</string>
+    <string name="weldmail_message_details_reply_to">Reply to</string>
+    <string name="weldmail_message_details_security">Segirezza</string>
     <string name="weldmail_message_download_failed">«%1$s» n\'ha betg pudì vegnir telechargià. Controllai Vossa colliaziun ed empruvai danovamain.</string>
     <string name="weldmail_message_downloading">Telechargiar «%1$s»…</string>
     <string name="weldmail_message_forward">Trametter vinavant</string>
@@ -270,6 +277,7 @@
     <string name="weldmail_search_anyone">Mintgin</string>
     <string name="weldmail_search_clear">Stizzar la tschertga</string>
     <string name="weldmail_search_clear_filter">Stizzar il filter</string>
+    <string name="weldmail_search_clear_filters">Stizzar ils filters</string>
     <string name="weldmail_search_filter_attachment">Agiunta</string>
     <string name="weldmail_search_filter_date">Data</string>
     <string name="weldmail_search_filter_from">Da</string>
@@ -280,8 +288,8 @@
     <string name="weldmail_search_hint">Tschertgar e-mails tenor trametturs, object u cuntegn</string>
     <string name="weldmail_search_me">Mai</string>
     <string name="weldmail_search_no_attachment">Naginas agiuntas</string>
-    <string name="weldmail_search_no_results">Nagins resultats chattads</string>
-    <string name="weldmail_search_no_results_hint">Empruvai in auter term da tschertga</string>
+    <string name="weldmail_search_no_results_filters">Nothing found with these filters</string>
+    <string name="weldmail_search_no_results_for">Nothing found for “%1$s”</string>
     <string name="weldmail_search_placeholder">Tschertgar en la posta</string>
     <string name="weldmail_search_read">Legì</string>
     <string name="weldmail_search_this_month">Questa mais</string>

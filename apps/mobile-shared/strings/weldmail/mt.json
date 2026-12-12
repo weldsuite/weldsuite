@@ -40,6 +40,7 @@
   },
   "drawer": {
     "title": "Kaxxi postali",
+    "accountsTitle": "Kontijiet",
     "allInboxes": "Il-kontijiet kollha",
     "accounts": {
       "one": "{count} kont",
@@ -152,6 +153,11 @@
       "few": "Riċevituri ({count})",
       "many": "Riċevituri ({count})",
       "other": "Riċevituri ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Data",
+      "security": "Sigurtà"
     },
     "attachments": {
       "one": "{count} anness",
@@ -270,9 +276,12 @@
     "to": "Lil",
     "cc": "Cc",
     "bcc": "Bcc",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Suġġett",
     "bodyPlaceholder": "Ikteb il-messaġġ tiegħek…",
     "removeRecipient": "Neħħi {email}",
+    "removeRecipientAction": "Neħħi",
     "recipientRequired": "Żid mill-inqas riċevitur wieħed",
     "sendWithoutBodyTitle": "Tibgħat mingħajr test?",
     "sendWithoutBodyMessage": "Din l-email m'għandha l-ebda test tal-messaġġ. Tibgħatha xorta?",
@@ -391,10 +400,11 @@
   "search": {
     "placeholder": "Fittex fil-posta",
     "hint": "Fittex emails skont il-mittent, is-suġġett jew il-kontenut",
-    "noResults": "Ma nstab l-ebda riżultat",
-    "noResultsHint": "Pprova fittex terminu differenti",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Neħħi t-tfittxija",
     "clearFilter": "Neħħi l-filtru",
+    "clearFilters": "Neħħi l-filtri",
     "filterLabel": "Tikketta",
     "filterFrom": "Minn",
     "filterTo": "Lil",

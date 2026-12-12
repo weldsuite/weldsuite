@@ -123,6 +123,10 @@ enum MailStrings {
     static var composeChooseFile: String { tr("compose.chooseFile") }
     /// Close
     static var composeClose: String { tr("compose.close") }
+    /// Hide Cc and Bcc
+    static var composeCopiesHide: String { tr("compose.copiesHide") }
+    /// Show Cc and Bcc
+    static var composeCopiesShow: String { tr("compose.copiesShow") }
     /// Formatting
     static var composeFormatting: String { tr("compose.formatting") }
     /// Forward
@@ -157,6 +161,8 @@ enum MailStrings {
     static func composeRemoveAttachment(name: String) -> String { tr("compose.removeAttachment", name) }
     /// Remove {email}
     static func composeRemoveRecipient(email: String) -> String { tr("compose.removeRecipient", email) }
+    /// Remove
+    static var composeRemoveRecipientAction: String { tr("compose.removeRecipientAction") }
     /// Reply all
     static var composeReplyAllTitle: String { tr("compose.replyAllTitle") }
     /// Reply
@@ -261,6 +267,8 @@ enum MailStrings {
     static var createLabelTitle: String { tr("createLabel.title") }
     /// {count} accounts
     static func drawerAccounts(_ count: Int) -> String { tr("drawer.accounts", count) }
+    /// Accounts
+    static var drawerAccountsTitle: String { tr("drawer.accountsTitle") }
     /// Add account
     static var drawerAddAccount: String { tr("drawer.addAccount") }
     /// Add label
@@ -433,6 +441,12 @@ enum MailStrings {
     static func messageConversation(_ count: Int) -> String { tr("message.conversation", count) }
     /// Delete
     static var messageDelete: String { tr("message.delete") }
+    /// Date
+    static var messageDetailsDate: String { tr("message.details.date") }
+    /// Reply to
+    static var messageDetailsReplyTo: String { tr("message.details.replyTo") }
+    /// Security
+    static var messageDetailsSecurity: String { tr("message.details.security") }
     /// Could not download “{name}”. Check your connection and try again.
     static func messageDownloadFailed(name: String) -> String { tr("message.downloadFailed", name) }
     /// Downloading “{name}”…
@@ -493,6 +507,8 @@ enum MailStrings {
     static var searchClear: String { tr("search.clear") }
     /// Clear filter
     static var searchClearFilter: String { tr("search.clearFilter") }
+    /// Clear filters
+    static var searchClearFilters: String { tr("search.clearFilters") }
     /// Attachment
     static var searchFilterAttachment: String { tr("search.filterAttachment") }
     /// Date
@@ -513,10 +529,10 @@ enum MailStrings {
     static var searchMe: String { tr("search.me") }
     /// No attachment
     static var searchNoAttachment: String { tr("search.noAttachment") }
-    /// No results found
-    static var searchNoResults: String { tr("search.noResults") }
-    /// Try searching for a different term
-    static var searchNoResultsHint: String { tr("search.noResultsHint") }
+    /// Nothing found with these filters
+    static var searchNoResultsFilters: String { tr("search.noResultsFilters") }
+    /// Nothing found for “{query}”
+    static func searchNoResultsFor(query: String) -> String { tr("search.noResultsFor", query) }
     /// Search in mail
     static var searchPlaceholder: String { tr("search.placeholder") }
     /// Read

@@ -38,6 +38,7 @@
   },
   "drawer": {
     "title": "Căsuțe poștale",
+    "accountsTitle": "Conturi",
     "allInboxes": "Toate conturile",
     "accounts": {
       "one": "{count} cont",
@@ -140,6 +141,11 @@
       "one": "Destinatari ({count})",
       "few": "Destinatari ({count})",
       "other": "Destinatari ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Dată",
+      "security": "Securitate"
     },
     "attachments": {
       "one": "{count} atașament",
@@ -254,9 +260,12 @@
     "to": "Până la",
     "cc": "Cc",
     "bcc": "Bcc",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Subiect",
     "bodyPlaceholder": "Scrieți mesajul…",
     "removeRecipient": "Eliminați {email}",
+    "removeRecipientAction": "Eliminați",
     "recipientRequired": "Adăugați cel puțin un destinatar",
     "sendWithoutBodyTitle": "Trimiteți fără text?",
     "sendWithoutBodyMessage": "Acest e-mail nu are text. Îl trimiteți oricum?",
@@ -369,10 +378,11 @@
   "search": {
     "placeholder": "Căutați în poștă",
     "hint": "Căutați e-mailuri după expeditor, subiect sau conținut",
-    "noResults": "Niciun rezultat găsit",
-    "noResultsHint": "Încercați să căutați un alt termen",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Ștergeți căutarea",
     "clearFilter": "Ștergeți filtrul",
+    "clearFilters": "Ștergeți filtrele",
     "filterLabel": "Etichetă",
     "filterFrom": "De la",
     "filterTo": "Până la",

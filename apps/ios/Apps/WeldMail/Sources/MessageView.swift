@@ -151,18 +151,11 @@ struct MessageView: View {
         let shown = MailLogic.displayLabels(current.labels)
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                // The subject, with the conversation's size and the message's own labels.
-                HStack(alignment: .top, spacing: Tokens.Spacing.s) {
-                    Text(current.subject.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 } ?? MailStrings.commonNoSubject)
-                        .font(.inter(.headline))
-                        .accessibilityIdentifier("message-subject")
-                    Spacer(minLength: 0)
-                    if conversation.count > 1 {
-                        CountBadge(count: conversation.count, height: 18)
-                            .padding(.top, 2)
-                            .accessibilityLabel(MailStrings.messageConversation(conversation.count))
-                    }
-                }
+                // The subject, with the message's own labels.
+                Text(current.subject.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 } ?? MailStrings.commonNoSubject)
+                    .font(.inter(.headline))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("message-subject")
                 .padding(.horizontal, Tokens.Spacing.l)
                 .padding(.top, Tokens.Spacing.xs)
                 .padding(.bottom, Tokens.Spacing.m)
@@ -191,7 +184,6 @@ struct MessageView: View {
                     message: newest,
                     selfAddresses: store.ownAddresses,
                     onStar: { star(newest, !newest.isStarred) },
-                    onReply: { reply(newest, .reply) },
                     onContact: openContact
                 )
                 UnsubscribeChip(store: store, message: newest)
@@ -221,23 +213,26 @@ struct MessageView: View {
             }
         }
         .accessibilityIdentifier("message-screen")
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 0) {
-                Hairline()
-                HStack(spacing: Tokens.Spacing.s) {
-                    actionButton(MailStrings.messageReply, symbol: "arrowshape.turn.up.left") { reply(newest, .reply) }
+        // The usual answer as black glass: Reply all when the message went to
+        // more people, else Reply. The others are glass circles beside it,
+        // floating over the message as the header's buttons do.
+        .bottomGlassBar {
+            HStack(spacing: Tokens.Spacing.s) {
+                if newest.to.count + newest.cc.count > 1 {
+                    mainButton(MailStrings.messageReplyAll, symbol: "arrowshape.turn.up.left.2") { reply(newest, .replyAll) }
+                        .accessibilityIdentifier("reply-all")
+                    circleButton(MailStrings.messageReply, symbol: "arrowshape.turn.up.left") { reply(newest, .reply) }
                         .accessibilityIdentifier("reply")
-                    if newest.to.count + newest.cc.count > 1 {
-                        actionButton(MailStrings.messageReplyAll, symbol: "arrowshape.turn.up.left.2") { reply(newest, .replyAll) }
-                            .accessibilityIdentifier("reply-all")
-                    }
-                    actionButton(MailStrings.messageForward, symbol: "arrowshape.turn.up.right") { reply(newest, .forward) }
-                        .accessibilityIdentifier("forward")
+                } else {
+                    mainButton(MailStrings.messageReply, symbol: "arrowshape.turn.up.left") { reply(newest, .reply) }
+                        .accessibilityIdentifier("reply")
                 }
-                .padding(.horizontal, Tokens.Spacing.l)
-                .padding(.vertical, Tokens.Spacing.m)
+                circleButton(MailStrings.messageForward, symbol: "arrowshape.turn.up.right") { reply(newest, .forward) }
+                    .accessibilityIdentifier("forward")
             }
-            .background(Tokens.Palette.background)
+            .padding(.horizontal, Tokens.Spacing.l)
+            .padding(.top, Tokens.Spacing.s)
+            .padding(.bottom, Tokens.Spacing.xs)
         }
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
@@ -329,18 +324,59 @@ struct MessageView: View {
     }
 
     /// Reply, Reply all, Forward: the platform's bordered, muted `rounded-lg` buttons under the message.
-    private func actionButton(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
+    /// The usual answer under the message: black glass with the icon and name.
+    private func mainButton(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: Tokens.Spacing.s) {
-                Image(systemName: symbol).font(.system(size: 14))
-                Text(title).font(.inter(.subheadline)).lineLimit(1)
+                Image(systemName: symbol).font(.system(size: 16, weight: .medium))
+                Text(title).font(.inter(.callout, weight: .semibold)).lineLimit(1)
             }
-            .foregroundStyle(Tokens.Palette.mutedForeground)
-            .frame(maxWidth: .infinity, minHeight: 40)
-            .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.large).stroke(Tokens.Palette.border))
-            .contentShape(Rectangle())
+            .foregroundStyle(Tokens.Palette.background)
+            .frame(maxWidth: .infinity, minHeight: GlassControl.size)
+            .contentShape(Capsule())
+            .replyGlass(primary: true, in: Capsule())
         }
         .buttonStyle(.plain)
+    }
+
+    /// Reply or Forward beside the black button: the icon in a glass circle,
+    /// its name for VoiceOver and on a long press.
+    private func circleButton(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(Tokens.Palette.foreground)
+                .frame(width: GlassControl.size, height: GlassControl.size)
+                .contentShape(Circle())
+                .replyGlass(primary: false, in: Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .help(title)
+    }
+}
+
+private extension View {
+    /// Liquid Glass on iOS 26 and later, black for the main action; before
+    /// that a black fill or the regular material.
+    @ViewBuilder
+    func replyGlass(primary: Bool, in shape: some Shape) -> some View {
+        if #available(iOS 26.0, *) {
+            glassEffect(primary ? .regular.tint(Tokens.Palette.foreground).interactive() : .regular.interactive(), in: shape)
+        } else {
+            background(primary ? AnyShapeStyle(Tokens.Palette.foreground) : AnyShapeStyle(.regularMaterial), in: shape)
+        }
+    }
+
+    /// A bar along the bottom that the message scrolls beneath: on iOS 26 and
+    /// later it gets the scroll edge effect, as the header does.
+    @ViewBuilder
+    func bottomGlassBar<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
+        if #available(iOS 26.0, *) {
+            safeAreaBar(edge: .bottom, spacing: 0, content: bar)
+        } else {
+            safeAreaInset(edge: .bottom, spacing: 0, content: bar)
+        }
     }
 }
 
@@ -364,14 +400,13 @@ private struct SmallIcon: View {
     }
 }
 
-/// The newest message's header: the sender (name, then the address) with who
-/// it went to, the date, star and reply. The recipients line opens the list
-/// of every recipient, as the platform's recipients popover.
+/// The newest message's header: the sender with who it went to, the date and
+/// star. Replying is the bar at the bottom. The recipients line opens the
+/// message's details, as the platform's popover.
 private struct NewestHeader: View {
     let message: MailMessage
     let selfAddresses: [String]
     let onStar: () -> Void
-    let onReply: () -> Void
     let onContact: (String) -> Void
 
     @State private var details = false
@@ -392,17 +427,13 @@ private struct NewestHeader: View {
                 .accessibilityLabel(MailStrings.messageOpenContact)
                 .accessibilityIdentifier("open-contact")
                 VStack(alignment: .leading, spacing: 1) {
-                    HStack(spacing: 6) {
-                        Button {
-                            onContact(contactKey)
-                        } label: {
-                            Text(sender).font(.inter(.subheadline, weight: .semibold)).foregroundStyle(Tokens.Palette.foreground).lineLimit(1)
-                        }
-                        .buttonStyle(.plain)
-                        if !senderEmail.isEmpty && senderEmail != sender {
-                            Text("<\(senderEmail)>").font(.inter(.caption)).foregroundStyle(muted).lineLimit(1)
-                        }
+                    // The sender's address is in the details, under From.
+                    Button {
+                        onContact(contactKey)
+                    } label: {
+                        Text(sender).font(.inter(.subheadline, weight: .semibold)).foregroundStyle(Tokens.Palette.foreground).lineLimit(1)
                     }
+                    .buttonStyle(.plain)
                     Button {
                         details.toggle()
                     } label: {
@@ -415,6 +446,7 @@ private struct NewestHeader: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel(details ? MailStrings.messageHideDetails : MailStrings.messageShowDetails)
                     .accessibilityIdentifier("toggle-details")
+                    .detailsPopover(isPresented: $details, message: message, onContact: onContact)
                 }
                 Spacer(minLength: 0)
                 Text(dateText(message.listDate, withTime: true)).font(.inter(.caption)).foregroundStyle(muted).lineLimit(1)
@@ -423,16 +455,6 @@ private struct NewestHeader: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(message.isStarred ? MailStrings.messageUnstar : MailStrings.messageStar)
-                Button(action: onReply) {
-                    SmallIcon(symbol: "arrowshape.turn.up.left")
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(MailStrings.messageReply)
-            }
-            if details {
-                RecipientsPanel(message: message, onContact: onContact)
-                    .padding(.top, Tokens.Spacing.m)
-                    .padding(.trailing, Tokens.Spacing.s)
             }
         }
         .padding(.leading, Tokens.Spacing.l)
@@ -441,54 +463,159 @@ private struct NewestHeader: View {
     }
 }
 
-/// Every recipient, To then Cc, as the platform's "Recipients (n)" list.
-private struct RecipientsPanel: View {
+/// The arrow after "aan mij": the message's details, as the platform's
+/// details popover and Gmail list them: from, to, cc, bcc, date, subject and
+/// the sender checks the server ran. The sender's address lives here rather
+/// than on the header line.
+private struct MessageDetails: View {
     let message: MailMessage
     let onContact: (String) -> Void
 
     var body: some View {
-        let all: [(MailAddress, Bool)] = message.to.map { ($0, false) } + message.cc.map { ($0, true) }
-        let muted = Tokens.Palette.mutedForeground
-        VStack(alignment: .leading, spacing: 0) {
-            Text(MailStrings.messageRecipients(all.count))
-                .font(.inter(.caption, weight: .medium))
-                .foregroundStyle(muted)
-                .padding(.horizontal, Tokens.Spacing.m)
+        let rows = self.rows
+        Grid(alignment: .topLeading, horizontalSpacing: Tokens.Spacing.m, verticalSpacing: 0) {
+            ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                if index > 0 {
+                    Hairline(color: MailColors.rowLine).gridCellColumns(2)
+                }
+                GridRow {
+                    Text(row.label)
+                        .font(.inter(.footnote))
+                        .foregroundStyle(Tokens.Palette.mutedForeground)
+                        .padding(.top, 1)
+                    row.value
+                }
                 .padding(.vertical, Tokens.Spacing.s)
-            Hairline()
-            ForEach(Array(all.enumerated()), id: \.offset) { _, entry in
-                let address = entry.0
-                let isCc = entry.1
-                let name = address.name.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 } ?? MailLogic.displayName(address.email)
+            }
+        }
+    }
+
+    private struct Row {
+        let label: String
+        let value: AnyView
+    }
+
+    private var rows: [Row] {
+        var rows: [Row] = []
+        if let from = message.from, !from.email.isEmpty {
+            rows.append(Row(label: MailStrings.composeFrom, value: AnyView(people([from]))))
+        }
+        if let replyTo = message.replyTo, !replyTo.email.isEmpty,
+           replyTo.email.caseInsensitiveCompare(message.from?.email ?? "") != .orderedSame {
+            rows.append(Row(label: MailStrings.messageDetailsReplyTo, value: AnyView(people([replyTo]))))
+        }
+        for (label, list) in [(MailStrings.composeTo, message.to), (MailStrings.composeCc, message.cc), (MailStrings.composeBcc, message.bcc)] where !list.isEmpty {
+            rows.append(Row(label: label, value: AnyView(people(list))))
+        }
+        let date = fullTime(message.sentDate)
+        if !date.isEmpty {
+            rows.append(Row(label: MailStrings.messageDetailsDate, value: AnyView(plain(date))))
+        }
+        if let subject = message.subject, !subject.isEmpty {
+            rows.append(Row(label: MailStrings.composeSubject, value: AnyView(plain(subject))))
+        }
+        let checks = [("SPF", message.spfStatus), ("DKIM", message.dkimStatus), ("DMARC", message.dmarcStatus)]
+            .compactMap { name, status in status.flatMap { $0.isEmpty ? nil : (name, $0) } }
+        if !checks.isEmpty {
+            rows.append(Row(label: MailStrings.messageDetailsSecurity, value: AnyView(security(checks))))
+        }
+        return rows
+    }
+
+    private func plain(_ text: String) -> some View {
+        Text(text)
+            .font(.inter(.subheadline))
+            .foregroundStyle(Tokens.Palette.foreground)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Each person on two lines, the name over the address; a tap opens the contact.
+    private func people(_ list: [MailAddress]) -> some View {
+        VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
+            ForEach(Array(list.enumerated()), id: \.offset) { _, address in
+                let name = address.name.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 }
                 Button {
-                    onContact(address.email.isEmpty ? name : address.email)
+                    onContact(address.email.isEmpty ? (name ?? "") : address.email)
                 } label: {
-                    HStack(spacing: Tokens.Spacing.m) {
-                        MailAvatar(name: name, url: address.avatarURL)
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(name).font(.inter(.subheadline, weight: .medium)).foregroundStyle(Tokens.Palette.foreground).lineLimit(1)
-                            HStack(spacing: Tokens.Spacing.xs) {
-                                Text(address.email).font(.inter(.caption)).foregroundStyle(muted).lineLimit(1)
-                                if isCc {
-                                    Text(MailStrings.composeCc.uppercased())
-                                        .font(.inter(size: 10))
-                                        .foregroundStyle(muted)
-                                        .padding(.horizontal, 4)
-                                        .overlay(RoundedRectangle(cornerRadius: 4).stroke(Tokens.Palette.border))
-                                }
-                            }
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(name ?? address.email)
+                            .font(.inter(.subheadline, weight: .medium))
+                            .foregroundStyle(Tokens.Palette.foreground)
+                        if name != nil {
+                            Text(address.email)
+                                .font(.inter(.footnote))
+                                .foregroundStyle(Tokens.Palette.mutedForeground)
                         }
-                        Spacer(minLength: 0)
                     }
-                    .padding(.horizontal, Tokens.Spacing.m)
-                    .padding(.vertical, 6)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(.bottom, Tokens.Spacing.xs)
-        .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.medium).stroke(Tokens.Palette.border))
+    }
+
+    /// SPF, DKIM and DMARC with the check's result, as the platform shows them.
+    private func security(_ checks: [(String, String)]) -> some View {
+        let items = ForEach(checks, id: \.0) { name, status in
+            SecurityCheck(name: name, status: status)
+        }
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: Tokens.Spacing.m) { items }
+            VStack(alignment: .leading, spacing: Tokens.Spacing.xs) { items }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// A starred or attachment mark beside a closed thread message's date, as the inbox row draws one.
+private func mark(_ symbol: String, _ tint: Color, _ label: String) -> some View {
+    Image(systemName: symbol)
+        .font(.system(size: 12))
+        .foregroundStyle(tint)
+        .accessibilityLabel(label)
+}
+
+private extension View {
+    /// The details floating under the arrow, over the email, as the platform's
+    /// popover: a popover on the phone too, never a sheet.
+    func detailsPopover(isPresented: Binding<Bool>, message: MailMessage, onContact: @escaping (String) -> Void) -> some View {
+        popover(isPresented: isPresented, attachmentAnchor: .rect(.bounds), arrowEdge: .top) {
+            MessageDetails(message: message) { email in
+                isPresented.wrappedValue = false
+                onContact(email)
+            }
+            .padding(.horizontal, Tokens.Spacing.l)
+            .padding(.vertical, Tokens.Spacing.s)
+            .frame(width: detailsWidth)
+            .fixedSize(horizontal: false, vertical: true)
+            .presentationCompactAdaptation(.popover)
+            .presentationBackground(Tokens.Palette.background)
+        }
+    }
+}
+
+/// How wide the floating details are: room for a long address beside the labels.
+private let detailsWidth: CGFloat = 340
+
+/// One SPF, DKIM or DMARC result: green when it passed, red when it failed.
+private struct SecurityCheck: View {
+    let name: String
+    let status: String
+
+    var body: some View {
+        let passed = status == "pass"
+        let failed = status == "fail" || status == "softfail"
+        HStack(spacing: Tokens.Spacing.xs) {
+            Image(systemName: passed ? "checkmark.circle" : failed ? "xmark.circle" : "minus.circle")
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(passed ? Tokens.Status.success : failed ? Tokens.Status.danger : Tokens.Palette.mutedForeground)
+            Text("\(name) \(status)")
+                .font(.inter(.subheadline))
+                .foregroundStyle(Tokens.Palette.foreground)
+        }
+        .fixedSize()
     }
 }
 
@@ -648,38 +775,61 @@ private struct ThreadMessageView: View {
     let onContact: (String) -> Void
 
     @State private var expanded = false
+    @State private var details = false
 
     var body: some View {
         let sender = message.senderName ?? MailStrings.commonNoSender
         let senderEmail = message.from?.email ?? ""
         let muted = Tokens.Palette.mutedForeground
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: expanded ? .center : .top, spacing: Tokens.Spacing.m) {
+            HStack(alignment: .center, spacing: Tokens.Spacing.m) {
                 MailAvatar(name: sender, url: message.from?.avatarURL)
-                    .padding(.top, expanded ? 0 : 2)
                     .onTapGesture { onContact(senderEmail.isEmpty ? sender : senderEmail) }
-                VStack(alignment: .leading, spacing: 1) {
-                    HStack(spacing: 6) {
-                        Text(sender).font(.inter(.subheadline, weight: .semibold)).foregroundStyle(Tokens.Palette.foreground).lineLimit(1)
-                        if expanded && !senderEmail.isEmpty && senderEmail != sender {
-                            Text("<\(senderEmail)>").font(.inter(.caption)).foregroundStyle(muted).lineLimit(1)
+                VStack(alignment: .leading, spacing: expanded ? 1 : 2) {
+                    Text(sender).font(.inter(.subheadline, weight: .semibold)).foregroundStyle(Tokens.Palette.foreground).lineLimit(1)
+                    if expanded {
+                        Button {
+                            details.toggle()
+                        } label: {
+                            HStack(spacing: 2) {
+                                Text(toLine(message, selfAddresses)).font(.inter(.footnote)).lineLimit(1)
+                                Image(systemName: details ? "chevron.up" : "chevron.down").font(.system(size: 10, weight: .semibold))
+                            }
+                            .foregroundStyle(muted)
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(details ? MailStrings.messageHideDetails : MailStrings.messageShowDetails)
+                        .detailsPopover(isPresented: $details, message: message, onContact: onContact)
+                    } else {
+                        Text(message.preview ?? "")
+                            .font(.inter(.footnote))
+                            .foregroundStyle(muted)
+                            .lineLimit(1)
                     }
-                    Text(expanded ? toLine(message, selfAddresses) : (message.preview ?? ""))
-                        .font(.inter(.footnote))
-                        .foregroundStyle(muted)
-                        .lineLimit(1)
                 }
-                Spacer(minLength: 0)
-                Text(dateText(message.listDate, withTime: true)).font(.inter(.caption)).foregroundStyle(muted).lineLimit(1)
-                Button {
-                    onStar(!message.isStarred)
-                } label: {
-                    SmallIcon(symbol: message.isStarred ? "star.fill" : "star", tint: message.isStarred ? MailColors.star : muted)
+                if !expanded {
+                    // Closed: the date, with a starred or attachment mark, in a
+                    // column of its own, centred on the row and clear of the snippet.
+                    Spacer(minLength: Tokens.Spacing.l)
+                    HStack(spacing: Tokens.Spacing.s) {
+                        if message.hasAttachments { mark("paperclip", muted, MailStrings.inboxHasAttachments) }
+                        if message.isStarred { mark("star.fill", MailColors.star, MailStrings.inboxIsStarred) }
+                        Text(dateText(message.listDate, withTime: true))
+                            .font(.inter(.footnote))
+                            .foregroundStyle(muted)
+                    }
+                    .fixedSize()
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(message.isStarred ? MailStrings.messageUnstar : MailStrings.messageStar)
                 if expanded {
+                    Spacer(minLength: 0)
+                    Text(dateText(message.listDate, withTime: true)).font(.inter(.caption)).foregroundStyle(muted).lineLimit(1)
+                    Button {
+                        onStar(!message.isStarred)
+                    } label: {
+                        SmallIcon(symbol: message.isStarred ? "star.fill" : "star", tint: message.isStarred ? MailColors.star : muted)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(message.isStarred ? MailStrings.messageUnstar : MailStrings.messageStar)
                     Button {
                         onReply(.reply)
                     } label: {
@@ -700,10 +850,13 @@ private struct ThreadMessageView: View {
                 }
             }
             .padding(.leading, Tokens.Spacing.l)
-            .padding(.trailing, Tokens.Spacing.s)
+            .padding(.trailing, expanded ? Tokens.Spacing.s : Tokens.Spacing.l)
             .padding(.vertical, Tokens.Spacing.m)
             .contentShape(Rectangle())
-            .onTapGesture { expanded.toggle() }
+            .onTapGesture {
+                expanded.toggle()
+                if !expanded { details = false }
+            }
             .accessibilityIdentifier("thread-message")
             if expanded {
                 Group {

@@ -64,6 +64,8 @@
     <string name="weldmail_compose_cc">Cc</string>
     <string name="weldmail_compose_choose_file">Bestand kiezen</string>
     <string name="weldmail_compose_close">Sluiten</string>
+    <string name="weldmail_compose_copies_hide">Cc en Bcc verbergen</string>
+    <string name="weldmail_compose_copies_show">Cc en Bcc tonen</string>
     <string name="weldmail_compose_formatting">Opmaak</string>
     <string name="weldmail_compose_forward_title">Doorsturen</string>
     <string name="weldmail_compose_forwarded_message">Doorgestuurd bericht</string>
@@ -81,6 +83,7 @@
     <string name="weldmail_compose_recipient_required">Voeg minstens één ontvanger toe</string>
     <string name="weldmail_compose_remove_attachment">%1$s weghalen</string>
     <string name="weldmail_compose_remove_recipient">%1$s weghalen</string>
+    <string name="weldmail_compose_remove_recipient_action">Weghalen</string>
     <string name="weldmail_compose_reply_all_title">Allen beantwoorden</string>
     <string name="weldmail_compose_reply_title">Beantwoorden</string>
     <string name="weldmail_compose_schedule">Verzending inplannen</string>
@@ -136,6 +139,7 @@
         <item quantity="one">%1$d account</item>
         <item quantity="other">%1$d accounts</item>
     </plurals>
+    <string name="weldmail_drawer_accounts_title">Accounts</string>
     <string name="weldmail_drawer_add_account">Account toevoegen</string>
     <string name="weldmail_drawer_add_label">Label toevoegen</string>
     <string name="weldmail_drawer_all_inboxes">Alle accounts</string>
@@ -237,6 +241,9 @@
         <item quantity="other">%1$d berichten in dit gesprek</item>
     </plurals>
     <string name="weldmail_message_delete">Verwijderen</string>
+    <string name="weldmail_message_details_date">Datum</string>
+    <string name="weldmail_message_details_reply_to">Antwoord aan</string>
+    <string name="weldmail_message_details_security">Beveiliging</string>
     <string name="weldmail_message_download_failed">“%1$s” kon niet worden gedownload. Controleer je verbinding en probeer het opnieuw.</string>
     <string name="weldmail_message_downloading">“%1$s” downloaden…</string>
     <string name="weldmail_message_forward">Doorsturen</string>
@@ -270,6 +277,7 @@
     <string name="weldmail_search_anyone">Iedereen</string>
     <string name="weldmail_search_clear">Zoekopdracht wissen</string>
     <string name="weldmail_search_clear_filter">Filter wissen</string>
+    <string name="weldmail_search_clear_filters">Filters wissen</string>
     <string name="weldmail_search_filter_attachment">Bijlage</string>
     <string name="weldmail_search_filter_date">Datum</string>
     <string name="weldmail_search_filter_from">Van</string>
@@ -280,8 +288,8 @@
     <string name="weldmail_search_hint">Zoek e-mails op afzender, onderwerp of inhoud</string>
     <string name="weldmail_search_me">Ik</string>
     <string name="weldmail_search_no_attachment">Zonder bijlage</string>
-    <string name="weldmail_search_no_results">Geen resultaten</string>
-    <string name="weldmail_search_no_results_hint">Probeer een andere zoekterm</string>
+    <string name="weldmail_search_no_results_filters">Niets gevonden met deze filters</string>
+    <string name="weldmail_search_no_results_for">Niets gevonden voor “%1$s”</string>
     <string name="weldmail_search_placeholder">Zoeken in e-mail</string>
     <string name="weldmail_search_read">Gelezen</string>
     <string name="weldmail_search_this_month">Deze maand</string>

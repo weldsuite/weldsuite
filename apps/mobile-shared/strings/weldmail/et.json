@@ -37,6 +37,7 @@
   },
   "drawer": {
     "title": "Postkastid",
+    "accountsTitle": "Kontod",
     "allInboxes": "Kõik kontod",
     "accounts": {
       "one": "{count} konto",
@@ -134,6 +135,11 @@
     "recipients": {
       "one": "Saajad ({count})",
       "other": "Saajad ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Kuupäev",
+      "security": "Turvalisus"
     },
     "attachments": {
       "one": "{count} manus",
@@ -246,9 +252,12 @@
     "to": "Kuni",
     "cc": "Koopia",
     "bcc": "Peidetud koopia",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Teema",
     "bodyPlaceholder": "Kirjuta oma sõnum…",
     "removeRecipient": "Eemalda {email}",
+    "removeRecipientAction": "Eemalda",
     "recipientRequired": "Lisa vähemalt üks saaja",
     "sendWithoutBodyTitle": "Saata ilma tekstita?",
     "sendWithoutBodyMessage": "Sellel e-kirjal pole sõnumi teksti. Kas saata siiski?",
@@ -358,10 +367,11 @@
   "search": {
     "placeholder": "Otsi kirjadest",
     "hint": "Otsi e-kirju saatja, teema või sisu järgi",
-    "noResults": "Tulemusi ei leitud",
-    "noResultsHint": "Proovi otsida teist terminit",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Tühjenda otsing",
     "clearFilter": "Tühjenda filter",
+    "clearFilters": "Tühjenda filtrid",
     "filterLabel": "Silt",
     "filterFrom": "Alates",
     "filterTo": "Kuni",

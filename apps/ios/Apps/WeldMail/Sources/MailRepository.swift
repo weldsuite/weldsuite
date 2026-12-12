@@ -510,6 +510,8 @@ final class MailRepository {
             from: address(it.from),
             to: (it.to ?? []).compactMap { address($0) },
             cc: (it.cc ?? []).compactMap { address($0) },
+            bcc: (it.bcc ?? []).compactMap { address($0) },
+            replyTo: address(it.replyTo?.value1),
             subject: it.subject,
             preview: it.preview,
             textBody: it.textBody,
@@ -526,7 +528,10 @@ final class MailRepository {
             references: it.references ?? [],
             attachments: (it.attachments ?? []).map {
                 MailAttachment(id: $0.id, fileName: $0.fileName, contentType: $0.contentType, size: $0.size)
-            }
+            },
+            spfStatus: it.spfStatus,
+            dkimStatus: it.dkimStatus,
+            dmarcStatus: it.dmarcStatus
         )
     }
 

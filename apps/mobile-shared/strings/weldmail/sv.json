@@ -37,6 +37,7 @@
   },
   "drawer": {
     "title": "Brevlådor",
+    "accountsTitle": "Konton",
     "allInboxes": "Alla konton",
     "accounts": {
       "one": "{count} konto",
@@ -134,6 +135,11 @@
     "recipients": {
       "one": "Mottagare ({count})",
       "other": "Mottagare ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Datum",
+      "security": "Säkerhet"
     },
     "attachments": {
       "one": "{count} bilaga",
@@ -246,9 +252,12 @@
     "to": "Till",
     "cc": "Kopia (Cc)",
     "bcc": "Hemlig kopia (Bcc)",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Ämne",
     "bodyPlaceholder": "Skriv ditt meddelande…",
     "removeRecipient": "Ta bort {email}",
+    "removeRecipientAction": "Ta bort",
     "recipientRequired": "Lägg till minst en mottagare",
     "sendWithoutBodyTitle": "Skicka utan text?",
     "sendWithoutBodyMessage": "Det här e-postmeddelandet har ingen meddelandetext. Skicka ändå?",
@@ -358,10 +367,11 @@
   "search": {
     "placeholder": "Sök i e-post",
     "hint": "Sök efter e-post efter avsändare, ämne eller innehåll",
-    "noResults": "Inga resultat hittades",
-    "noResultsHint": "Prova att söka efter en annan term",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Rensa sökningen",
     "clearFilter": "Rensa filter",
+    "clearFilters": "Rensa filter",
     "filterLabel": "Etikett",
     "filterFrom": "Från",
     "filterTo": "Till",

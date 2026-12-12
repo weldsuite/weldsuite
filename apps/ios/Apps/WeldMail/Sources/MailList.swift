@@ -20,6 +20,8 @@ enum MailColors {
     static let snooze = Color(mailRGB: 0x9333EA)
     /// `gray-500`: the neutral swipe actions (read, archive).
     static let neutral = Color(mailRGB: 0x6B7280)
+    /// The lines between emails and under a date header: the border colour, lighter.
+    static let rowLine = Tokens.Palette.border.opacity(0.55)
 }
 
 /// A label's colour: its own, else the platform's colour for its name.
@@ -29,6 +31,7 @@ func labelTint(_ name: String, own: String?) -> Color {
 
 /// A person on a row: their picture, else the first letter of the name, white
 /// on the platform's avatar colour for that name (as the platform's mail list).
+/// A rounded square: corners of about a third of the width, plus a point.
 struct MailAvatar: View {
     let name: String
     var url: String?
@@ -49,7 +52,7 @@ struct MailAvatar: View {
             }
         }
         .frame(width: size, height: size)
-        .clipShape(Circle())
+        .clipShape(RoundedRectangle(cornerRadius: size * 0.32 + 1, style: .continuous))
         .accessibilityHidden(true)
     }
 
@@ -72,9 +75,9 @@ struct LabelChip: View {
             .font(.inter(.caption, weight: .medium))
             .lineLimit(1)
             .foregroundStyle(color)
-            .padding(.horizontal, Tokens.Spacing.s)
-            .padding(.vertical, 2)
-            .background(color.opacity(0.08), in: RoundedRectangle(cornerRadius: 4))
+            .padding(.horizontal, 7)
+            .padding(.vertical, 3)
+            .background(color.opacity(0.1), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
     }
 }
 
@@ -84,11 +87,12 @@ struct CountBadge: View {
     var height: CGFloat = 16
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: height > 16 ? 6 : 5)
+        // A circle, stretching into a pill past one digit.
+        let shape = Capsule()
         Text("\(count)")
             .font(.inter(size: 10, weight: .medium).monospacedDigit())
             .foregroundStyle(Tokens.Palette.mutedForeground)
-            .padding(.horizontal, 3)
+            .padding(.horizontal, 4)
             .frame(minWidth: height, minHeight: height, maxHeight: height)
             .background(Tokens.Palette.muted, in: shape)
             .overlay(shape.stroke(Tokens.Palette.border))
@@ -96,7 +100,8 @@ struct CountBadge: View {
 }
 
 /// A date group's header, as the platform's list: a muted band with the
-/// group's name and its size, a hairline under it.
+/// group's name and its size. The list draws the line under it, the same
+/// line as between its emails.
 struct GroupHeader: View {
     let title: String
     let count: Int
@@ -110,7 +115,6 @@ struct GroupHeader: View {
         .padding(.horizontal, Tokens.Spacing.l)
         .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
         .background(Tokens.Palette.muted.opacity(0.5))
-        .overlay(alignment: .bottom) { Hairline() }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
     }
@@ -118,10 +122,11 @@ struct GroupHeader: View {
 
 /// A one-pixel line in the border colour.
 struct Hairline: View {
+    var color = Tokens.Palette.border
     @Environment(\.displayScale) private var scale
 
     var body: some View {
-        Rectangle().fill(Tokens.Palette.border).frame(height: 1 / max(scale, 1))
+        Rectangle().fill(color).frame(height: 1 / max(scale, 1))
     }
 }
 
@@ -146,6 +151,62 @@ struct FilterChip: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+/// The inbox's quick filter, as Proton Mail's category chips in Liquid Glass:
+/// a glass capsule with a Lucide icon (as the platform's) and semibold text,
+/// black glass while on (white in dark mode).
+struct QuickFilter: View {
+    let title: String
+    /// A Lucide icon in the asset catalog, such as `lucide-inbox`; an SF
+    /// Symbol's name when `symbol` is set.
+    let icon: String
+    var symbol = false
+    /// The icon's box; a glyph that fills its box, as a cross, wants it smaller.
+    var iconSize: CGFloat = 17
+    /// A step up from a chip, for a button on its own: 40 tall instead of 34.
+    var large = false
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        // Proton's proportions, measured against the text: the chip 3.1 cap
+        // heights tall, 1.3 and 1.4 of them in padding, the icon 1.5 wide and
+        // 0.9 from the text.
+        Button(action: action) {
+            HStack(spacing: 8) {
+                (symbol ? Image(systemName: icon) : Image(icon))
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: iconSize, height: iconSize)
+                    .frame(width: 17, height: 17)
+                Text(title)
+                    .font(.inter(size: large ? 15.5 : 14.5, weight: .semibold))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(selected ? Tokens.Palette.background : Tokens.Palette.foreground.opacity(0.8))
+            .padding(.leading, large ? 17 : 14)
+            .padding(.trailing, large ? 18 : 15)
+            .frame(height: large ? 40 : 34)
+            .contentShape(Capsule())
+            .quickFilterGlass(selected: selected)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+private extension View {
+    /// Liquid Glass on iOS 26 and later, tinted black while on; a flat capsule before that.
+    @ViewBuilder
+    func quickFilterGlass(selected: Bool) -> some View {
+        if #available(iOS 26.0, *) {
+            glassEffect(selected ? .regular.tint(Tokens.Palette.foreground).interactive() : .regular.interactive(), in: Capsule())
+        } else {
+            background(selected ? Tokens.Palette.foreground : Tokens.Palette.secondary, in: Capsule())
+        }
     }
 }
 
@@ -186,6 +247,12 @@ struct MailEmptyView: View {
 /// important and star markers and the time; the subject, the preview, the
 /// labels. `query` is emphasised where it matches (search).
 struct MessageRow: View {
+    /// The avatar's size, its drop to line up with the sender, and the gap
+    /// between it and the text.
+    static let avatarSize: CGFloat = 28
+    static let avatarTop: CGFloat = 3
+    static let avatarGap: CGFloat = 10
+
     let message: MailMessage
     let pinned: Bool
     var outgoing = false
@@ -200,25 +267,17 @@ struct MessageRow: View {
             : (message.senderName ?? MailStrings.commonUnknown)
         let avatarURL = outgoing ? message.to.first?.avatarURL : message.from?.avatarURL
         let subject = message.subject.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 } ?? MailStrings.commonNoSubject
-        HStack(alignment: .top, spacing: 10) {
-            MailAvatar(name: name, url: avatarURL)
-                .overlay(alignment: .leading) {
-                    if unread {
-                        Circle()
-                            .fill(MailColors.unread)
-                            .frame(width: 6, height: 6)
-                            .offset(x: -10)
-                            .accessibilityLabel(MailStrings.inboxUnreadDot)
-                    }
-                }
-                .padding(.top, 3)
-            VStack(alignment: .leading, spacing: 1) {
-                HStack(spacing: 6) {
-                    HStack(spacing: 6) {
+        HStack(alignment: .top, spacing: Self.avatarGap) {
+            MailAvatar(name: name, url: avatarURL, size: Self.avatarSize)
+                .padding(.top, Self.avatarTop)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
                         senderText(name, unread: unread)
                             .lineLimit(1)
                         if message.threadCount > 1 {
                             CountBadge(count: message.threadCount, height: 18)
+                                .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 4 }
                         }
                     }
                     .layoutPriority(1)
@@ -228,19 +287,18 @@ struct MessageRow: View {
                     if MailLogic.isImportant(message) { marker("flag.fill", MailColors.important, MailStrings.inboxIsImportant) }
                     if message.isStarred { marker("star.fill", MailColors.star, MailStrings.inboxIsStarred) }
                     Text(dateText(message.listDate))
-                        .font(.inter(.caption))
-                        .foregroundStyle(muted)
+                        .font(.inter(.footnote, weight: unread ? .semibold : .regular))
+                        .foregroundStyle(unread ? Tokens.Palette.foreground : muted)
                         .fixedSize()
                 }
                 Text(highlighted(subject, query))
-                    .font(.inter(.subheadline, weight: unread ? .medium : .regular))
-                    .foregroundStyle(unread ? Tokens.Palette.foreground : muted)
+                    .font(.inter(.subheadline, weight: unread ? .semibold : .regular))
+                    .foregroundStyle(Tokens.Palette.foreground.opacity(unread ? 1 : 0.85))
                     .lineLimit(1)
                 Text(highlighted(message.preview ?? "", query))
-                    .font(.inter(.footnote))
+                    .font(.inter(.subheadline))
                     .foregroundStyle(muted)
                     .lineLimit(1)
-                    .padding(.top, 1)
                 let shown = MailLogic.displayLabels(message.labels)
                 if !shown.isEmpty {
                     FlowLayout(spacing: Tokens.Spacing.xs) {
@@ -248,32 +306,42 @@ struct MessageRow: View {
                             LabelChip(name: label, color: labelTint(label, own: labelColors[label] ?? nil))
                         }
                         if shown.count > 3 {
-                            Text("+\(shown.count - 3)").font(.inter(size: 10)).foregroundStyle(muted)
+                            Text("+\(shown.count - 3)").font(.inter(.caption2)).foregroundStyle(muted)
                         }
                     }
-                    .padding(.top, Tokens.Spacing.s)
+                    .padding(.top, 5)
                 }
             }
         }
         .padding(.horizontal, Tokens.Spacing.l)
-        .padding(.vertical, Tokens.Spacing.m)
+        .padding(.vertical, 14)
+        // The unread dot sits in the margin, level with the avatar's middle.
+        .overlay(alignment: .topLeading) {
+            if unread {
+                Circle()
+                    .fill(MailColors.unread)
+                    .frame(width: 8, height: 8)
+                    .offset(x: (Tokens.Spacing.l - 8) / 2, y: 14 + Self.avatarTop + (Self.avatarSize - 8) / 2)
+                    .accessibilityLabel(MailStrings.inboxUnreadDot)
+            }
+        }
         .contentShape(Rectangle())
     }
 
     private func senderText(_ name: String, unread: Bool) -> Text {
         let nameText = Text(highlighted(name, query))
-            .font(.inter(.subheadline, weight: unread ? .semibold : .medium))
-            .foregroundStyle(unread ? Tokens.Palette.foreground : Tokens.Palette.mutedForeground)
+            .font(.inter(.callout, weight: unread ? .bold : .medium))
+            .foregroundStyle(Tokens.Palette.foreground.opacity(unread ? 1 : 0.85))
         guard outgoing else { return nameText }
         return Text(MailStrings.inboxToPrefix + " ")
-            .font(.inter(.subheadline))
+            .font(.inter(.callout))
             .foregroundStyle(Tokens.Palette.mutedForeground)
             + nameText
     }
 
     private func marker(_ symbol: String, _ tint: Color, _ label: String) -> some View {
         Image(systemName: symbol)
-            .font(.system(size: 11))
+            .font(.system(size: 12))
             .foregroundStyle(tint)
             .accessibilityLabel(label)
     }

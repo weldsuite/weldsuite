@@ -37,6 +37,7 @@
   },
   "drawer": {
     "title": "Пощенски кутии",
+    "accountsTitle": "Сметки",
     "allInboxes": "Всички сметки",
     "accounts": {
       "one": "{count} сметка",
@@ -134,6 +135,11 @@
     "recipients": {
       "one": "Получатели ({count})",
       "other": "Получатели ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Дата",
+      "security": "Сигурност"
     },
     "attachments": {
       "one": "{count} прикачен файл",
@@ -246,9 +252,12 @@
     "to": "До",
     "cc": "Копие",
     "bcc": "Скрито копие",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Тема",
     "bodyPlaceholder": "Напишете съобщението си…",
     "removeRecipient": "Премахване на {email}",
+    "removeRecipientAction": "Премахване",
     "recipientRequired": "Добавете поне един получател",
     "sendWithoutBodyTitle": "Изпращане без текст?",
     "sendWithoutBodyMessage": "Този имейл няма текст на съобщението. Да се изпрати ли въпреки това?",
@@ -358,10 +367,11 @@
   "search": {
     "placeholder": "Търсене в пощата",
     "hint": "Търсене на имейли по подател, тема или съдържание",
-    "noResults": "Няма намерени резултати",
-    "noResultsHint": "Опитайте да потърсите друг термин",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Изчистване на търсенето",
     "clearFilter": "Изчистване на филтъра",
+    "clearFilters": "Изчистване на филтрите",
     "filterLabel": "Етикет",
     "filterFrom": "От",
     "filterTo": "До",

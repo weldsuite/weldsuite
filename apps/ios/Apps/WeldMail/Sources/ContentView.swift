@@ -10,8 +10,9 @@ final class MailLinks {
     var pending: MailLinkRoute?
 }
 
-/// WeldMail once signed in, in a workspace and unlocked: the mail, search
-/// and settings tabs, each with its own stack, and the composer as a sheet.
+/// WeldMail once signed in, in a workspace and unlocked: the inbox and the
+/// screens it opens on one stack (search from its search box, settings from
+/// its header), and the composer as a sheet. No tab bar.
 struct ContentView: View {
     let env: AppEnvironment
     let store: MailStore
@@ -24,33 +25,10 @@ struct ContentView: View {
     @State private var notifier = MailNotifier()
 
     var body: some View {
-        TabView(selection: $nav.tab) {
-            NavigationStack(path: $nav.mailPath) {
-                InboxView(env: env, store: store, workspace: workspace)
-                    .panelScreen("mail")
-                    .mailDestinations(env: env, store: store)
-            }
-            .tabItem { Label(MailStrings.tabsMail, systemImage: "envelope") }
-            .tag(MailNavigator.Tab.mail)
-            .accessibilityIdentifier("tab-mail")
-
-            NavigationStack(path: $nav.searchPath) {
-                SearchView(store: store)
-                    .panelScreen("search")
-                    .mailDestinations(env: env, store: store)
-            }
-            .tabItem { Label(MailStrings.tabsSearch, systemImage: "magnifyingglass") }
-            .tag(MailNavigator.Tab.search)
-            .accessibilityIdentifier("tab-search")
-
-            NavigationStack(path: $nav.settingsPath) {
-                SettingsView(env: env, store: store, person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
-                    .panelScreen("settings")
-                    .mailDestinations(env: env, store: store)
-            }
-            .tabItem { Label(MailStrings.tabsSettings, systemImage: "gearshape") }
-            .tag(MailNavigator.Tab.settings)
-            .accessibilityIdentifier("tab-settings")
+        NavigationStack(path: $nav.path) {
+            InboxView(env: env, store: store, person: person, workspace: workspace)
+                .panelScreen("mail")
+                .mailDestinations(env: env, store: store, person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
         }
         .sheet(item: $nav.composing) { request in
             ComposeView(env: env, store: store, prefill: request.prefill)
@@ -95,12 +73,11 @@ struct ContentView: View {
         case let .compose(to, subject):
             nav.compose(ComposePrefill(to: to, subject: subject))
         case .search:
-            nav.tab = .search
+            nav.path = [.search]
         case .settings:
-            nav.tab = .settings
+            nav.path = [.settings]
         case .subscriptions:
-            nav.tab = .mail
-            nav.mailPath = [.subscriptions]
+            nav.path = [.subscriptions]
         }
     }
 }

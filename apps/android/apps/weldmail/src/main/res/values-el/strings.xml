@@ -64,6 +64,8 @@
     <string name="weldmail_compose_cc">Κοιν.</string>
     <string name="weldmail_compose_choose_file">Επιλογή αρχείου</string>
     <string name="weldmail_compose_close">Κλείσιμο</string>
+    <string name="weldmail_compose_copies_hide">Hide Cc and Bcc</string>
+    <string name="weldmail_compose_copies_show">Show Cc and Bcc</string>
     <string name="weldmail_compose_formatting">Μορφοποίηση</string>
     <string name="weldmail_compose_forward_title">Προώθηση</string>
     <string name="weldmail_compose_forwarded_message">Προωθημένο μήνυμα</string>
@@ -81,6 +83,7 @@
     <string name="weldmail_compose_recipient_required">Προσθέστε τουλάχιστον έναν παραλήπτη</string>
     <string name="weldmail_compose_remove_attachment">Αφαίρεση του %1$s</string>
     <string name="weldmail_compose_remove_recipient">Αφαίρεση %1$s</string>
+    <string name="weldmail_compose_remove_recipient_action">Αφαίρεση</string>
     <string name="weldmail_compose_reply_all_title">Απάντηση σε όλους</string>
     <string name="weldmail_compose_reply_title">Απάντηση</string>
     <string name="weldmail_compose_schedule">Προγραμματισμός αποστολής</string>
@@ -136,6 +139,7 @@
         <item quantity="one">%1$d λογαριασμός</item>
         <item quantity="other">%1$d λογαριασμοί</item>
     </plurals>
+    <string name="weldmail_drawer_accounts_title">Λογαριασμοί</string>
     <string name="weldmail_drawer_add_account">Προσθήκη λογαριασμού</string>
     <string name="weldmail_drawer_add_label">Προσθήκη ετικέτας</string>
     <string name="weldmail_drawer_all_inboxes">Όλοι οι λογαριασμοί</string>
@@ -237,6 +241,9 @@
         <item quantity="other">%1$d μηνύματα σε αυτή τη συνομιλία</item>
     </plurals>
     <string name="weldmail_message_delete">Διαγραφή</string>
+    <string name="weldmail_message_details_date">Ημερομηνία</string>
+    <string name="weldmail_message_details_reply_to">Reply to</string>
+    <string name="weldmail_message_details_security">Ασφάλεια</string>
     <string name="weldmail_message_download_failed">Δεν ήταν δυνατή η λήψη του «%1$s». Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
     <string name="weldmail_message_downloading">Λήψη του «%1$s»…</string>
     <string name="weldmail_message_forward">Προώθηση</string>
@@ -270,6 +277,7 @@
     <string name="weldmail_search_anyone">Οποιοσδήποτε</string>
     <string name="weldmail_search_clear">Εκκαθάριση αναζήτησης</string>
     <string name="weldmail_search_clear_filter">Εκκαθάριση φίλτρου</string>
+    <string name="weldmail_search_clear_filters">Εκκαθάριση φίλτρων</string>
     <string name="weldmail_search_filter_attachment">Συνημμένο</string>
     <string name="weldmail_search_filter_date">Ημερομηνία</string>
     <string name="weldmail_search_filter_from">Από</string>
@@ -280,8 +288,8 @@
     <string name="weldmail_search_hint">Αναζήτηση email με βάση τον αποστολέα, το θέμα ή το περιεχόμενο</string>
     <string name="weldmail_search_me">Εγώ</string>
     <string name="weldmail_search_no_attachment">Χωρίς συνημμένο</string>
-    <string name="weldmail_search_no_results">Δεν βρέθηκαν αποτελέσματα</string>
-    <string name="weldmail_search_no_results_hint">Δοκιμάστε να αναζητήσετε διαφορετικό όρο</string>
+    <string name="weldmail_search_no_results_filters">Nothing found with these filters</string>
+    <string name="weldmail_search_no_results_for">Nothing found for “%1$s”</string>
     <string name="weldmail_search_placeholder">Αναζήτηση στην αλληλογραφία</string>
     <string name="weldmail_search_read">Αναγνωσμένα</string>
     <string name="weldmail_search_this_month">Αυτός ο μήνας</string>

@@ -6,19 +6,11 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Mail
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.Icon
-import org.weldsuite.ui.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -28,43 +20,33 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.weldsuite.weldmail.Attachments
 import com.weldsuite.weldmail.ComposePrefill
 import com.weldsuite.weldmail.MailLogic
 import com.weldsuite.weldmail.MailStore
 import com.weldsuite.weldmail.NotificationTarget
-import com.weldsuite.weldmail.R
 import kotlinx.coroutines.launch
 import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.SessionState
 import org.weldsuite.push.NotificationPermissionRequest
 import org.weldsuite.push.WeldPush
-import org.weldsuite.ui.TabLabel
 import org.weldsuite.ui.AppearancePreference
 import org.weldsuite.ui.RealtimeRefresh
 import org.weldsuite.ui.TrackScreens
 import org.weldsuite.ui.WorkspacePicker
 import org.weldsuite.ui.tagged
 
-private enum class Tab(val route: String, val label: Int, val icon: ImageVector, val tag: String) {
-    Mail("mail", R.string.weldmail_tabs_mail, Icons.Outlined.Mail, "tab-mail"),
-    Search("search", R.string.weldmail_tabs_search, Icons.Outlined.Search, "tab-search"),
-    Settings("settings", R.string.weldmail_tabs_settings, Icons.Outlined.Settings, "tab-settings"),
-}
-
 /** A message opened from a notification: what it said, to paint before the message loads. */
 data class MessagePreview(val fromName: String?, val fromEmail: String?, val subject: String?, val preview: String?)
 
-/** WeldMail once signed in, in a workspace and unlocked. */
+/**
+ * WeldMail once signed in, in a workspace and unlocked: the inbox and the screens
+ * it opens (search from its search box, settings from its top bar). No tab bar.
+ */
 @Composable
 fun WeldMailApp(
     env: AppEnvironment,
@@ -126,8 +108,8 @@ fun WeldMailApp(
         when (link.host) {
             "message" -> MailLogic.safeId(link.pathSegments.firstOrNull())?.let(openMessage)
             "compose" -> compose(ComposePrefill(to = MailLogic.splitAddresses(link.getQueryParameter("to").orEmpty()), subject = link.getQueryParameter("subject").orEmpty()))
-            "search" -> selectTab(nav, Tab.Search)
-            "settings" -> selectTab(nav, Tab.Settings)
+            "search" -> nav.navigate("search") { launchSingleTop = true }
+            "settings" -> nav.navigate("settings") { launchSingleTop = true }
             "subscriptions" -> nav.navigate("subscriptions")
         }
     }
@@ -141,12 +123,11 @@ fun WeldMailApp(
     }
 
     CompositionLocalProvider(LocalNotify provides notify) {
-        // The screens' own top bars take the status bar; this one only makes room
-        // for the tab bar, so the inset isn't applied twice (a band above the top bar).
+        // The screens take their own insets; this one only holds the snackbar, so
+        // no inset is applied twice (a band above the top bar).
         Scaffold(
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             snackbarHost = { SnackbarHost(snackbar, modifier = Modifier.tagged("toast")) },
-            bottomBar = { TabBar(nav) },
         ) { padding ->
             // No cross-fades between screens: a fade draws the leaving screen into an
             // offscreen layer, and a WebView in it (the composer's editor, an email's
@@ -154,30 +135,31 @@ fun WeldMailApp(
             // GLFunctorDrawable::onDraw when a sent email's composer faded out.
             NavHost(
                 nav,
-                startDestination = Tab.Mail.route,
+                startDestination = "mail",
                 modifier = Modifier.padding(padding).consumeWindowInsets(padding),
                 enterTransition = { EnterTransition.None },
                 exitTransition = { ExitTransition.None },
                 popEnterTransition = { EnterTransition.None },
                 popExitTransition = { ExitTransition.None },
             ) {
-                composable(Tab.Mail.route) {
+                composable("mail") {
                     InboxScreen(
                         store = store,
                         session = session,
                         onOpen = openMessage,
                         onCompose = { compose(ComposePrefill()) },
-                        onSearch = { selectTab(nav, Tab.Search) },
+                        onSearch = { nav.navigate("search") { launchSingleTop = true } },
+                        onSettings = { nav.navigate("settings") { launchSingleTop = true } },
                         onSubscriptions = { nav.navigate("subscriptions") },
                         onAddAccount = { nav.navigate("add-account") },
                         onSwitchWorkspace = { workspaceId -> env.chooseWorkspace(workspaceId) },
                         aiAvailable = env.isAvailable("mail-ai"),
                     )
                 }
-                composable(Tab.Search.route) {
-                    SearchScreen(store = store, onOpen = openMessage)
+                composable("search") {
+                    SearchScreen(store = store, onOpen = openMessage, onBack = { nav.popBackStack() })
                 }
-                composable(Tab.Settings.route) {
+                composable("settings") {
                     SettingsScreen(
                         env = env,
                         store = store,
@@ -186,6 +168,7 @@ fun WeldMailApp(
                         onSwitchWorkspace = { switching = true },
                         onSubscriptions = { nav.navigate("subscriptions") },
                         onAddAccount = { nav.navigate("add-account") },
+                        onBack = { nav.popBackStack() },
                     )
                 }
                 composable("message/{id}") { entry ->
@@ -236,39 +219,6 @@ fun WeldMailApp(
                     )
                 }
             }
-        }
-    }
-}
-
-private fun selectTab(nav: NavHostController, tab: Tab) {
-    nav.navigate(tab.route) {
-        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-        launchSingleTop = true
-        restoreState = true
-    }
-}
-
-@Composable
-private fun TabBar(nav: NavHostController) {
-    val entry by nav.currentBackStackEntryAsState()
-    val route = entry?.destination?.route
-    // The tab bar shows on the tabs and the screens they open, not over a message or the composer.
-    if (route != null && (route.startsWith("message") || route == "compose" || route.startsWith("contact"))) return
-    val current = when (route) {
-        null, Tab.Mail.route -> Tab.Mail
-        Tab.Search.route -> Tab.Search
-        Tab.Settings.route, "subscriptions", "add-account" -> Tab.Settings
-        else -> null
-    }
-    NavigationBar {
-        Tab.entries.forEach { tab ->
-            NavigationBarItem(
-                selected = current == tab,
-                onClick = { selectTab(nav, tab) },
-                icon = { Icon(tab.icon, contentDescription = null) },
-                label = { TabLabel(stringResource(tab.label)) },
-                modifier = Modifier.tagged(tab.tag),
-            )
         }
     }
 }

@@ -339,6 +339,8 @@ class MailRepository(private val env: AppEnvironment) {
         from = address(it.from),
         to = it.to.orEmpty().mapNotNull(::address),
         cc = it.cc.orEmpty().mapNotNull(::address),
+        bcc = it.bcc.orEmpty().mapNotNull(::address),
+        replyTo = address(it.replyTo),
         subject = it.subject,
         preview = it.preview,
         textBody = it.textBody,
@@ -356,6 +358,9 @@ class MailRepository(private val env: AppEnvironment) {
         attachments = it.attachments.orEmpty().map { a ->
             MailAttachment(id = a.id, fileName = a.fileName, contentType = a.contentType, size = a.propertySize.toLong())
         },
+        spfStatus = it.spfStatus,
+        dkimStatus = it.dkimStatus,
+        dmarcStatus = it.dmarcStatus,
     )
 
     private fun subscription(it: ApiSubscription) = MailSubscription(

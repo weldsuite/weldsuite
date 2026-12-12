@@ -66,6 +66,8 @@
     <string name="weldmail_compose_cc">Kp</string>
     <string name="weldmail_compose_choose_file">Izberi datoteko</string>
     <string name="weldmail_compose_close">Zapri</string>
+    <string name="weldmail_compose_copies_hide">Hide Cc and Bcc</string>
+    <string name="weldmail_compose_copies_show">Show Cc and Bcc</string>
     <string name="weldmail_compose_formatting">Oblikovanje</string>
     <string name="weldmail_compose_forward_title">Posreduj</string>
     <string name="weldmail_compose_forwarded_message">Posredovano sporočilo</string>
@@ -83,6 +85,7 @@
     <string name="weldmail_compose_recipient_required">Dodajte vsaj enega prejemnika</string>
     <string name="weldmail_compose_remove_attachment">Odstrani %1$s</string>
     <string name="weldmail_compose_remove_recipient">Odstrani %1$s</string>
+    <string name="weldmail_compose_remove_recipient_action">Odstrani</string>
     <string name="weldmail_compose_reply_all_title">Odgovori vsem</string>
     <string name="weldmail_compose_reply_title">Odgovori</string>
     <string name="weldmail_compose_schedule">Načrtuj pošiljanje</string>
@@ -140,6 +143,7 @@
         <item quantity="few">%1$d konti</item>
         <item quantity="other">%1$d kontov</item>
     </plurals>
+    <string name="weldmail_drawer_accounts_title">Konti</string>
     <string name="weldmail_drawer_add_account">Dodaj konto</string>
     <string name="weldmail_drawer_add_label">Dodaj oznako</string>
     <string name="weldmail_drawer_all_inboxes">Vsi računi</string>
@@ -251,6 +255,9 @@
         <item quantity="other">%1$d sporočil v tem pogovoru</item>
     </plurals>
     <string name="weldmail_message_delete">Izbriši</string>
+    <string name="weldmail_message_details_date">Datum</string>
+    <string name="weldmail_message_details_reply_to">Reply to</string>
+    <string name="weldmail_message_details_security">Varnost</string>
     <string name="weldmail_message_download_failed">»%1$s« ni bilo mogoče prenesti. Preverite povezavo in poskusite znova.</string>
     <string name="weldmail_message_downloading">Prenašanje »%1$s« …</string>
     <string name="weldmail_message_forward">Posreduj</string>
@@ -286,6 +293,7 @@
     <string name="weldmail_search_anyone">Kdor koli</string>
     <string name="weldmail_search_clear">Počisti iskanje</string>
     <string name="weldmail_search_clear_filter">Počisti filter</string>
+    <string name="weldmail_search_clear_filters">Počisti filtre</string>
     <string name="weldmail_search_filter_attachment">Priloga</string>
     <string name="weldmail_search_filter_date">Datum</string>
     <string name="weldmail_search_filter_from">Od</string>
@@ -296,8 +304,8 @@
     <string name="weldmail_search_hint">Iščite e-poštna sporočila po pošiljatelju, zadevi ali vsebini</string>
     <string name="weldmail_search_me">Jaz</string>
     <string name="weldmail_search_no_attachment">Brez priloge</string>
-    <string name="weldmail_search_no_results">Ni rezultatov</string>
-    <string name="weldmail_search_no_results_hint">Poskusite iskati drug izraz</string>
+    <string name="weldmail_search_no_results_filters">Nothing found with these filters</string>
+    <string name="weldmail_search_no_results_for">Nothing found for “%1$s”</string>
     <string name="weldmail_search_placeholder">Išči v pošti</string>
     <string name="weldmail_search_read">Prebrano</string>
     <string name="weldmail_search_this_month">Ta mesec</string>

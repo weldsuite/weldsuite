@@ -37,6 +37,7 @@
   },
   "drawer": {
     "title": "Поштенски сандачиња",
+    "accountsTitle": "Сметки",
     "allInboxes": "Сите сметки",
     "accounts": {
       "one": "{count} сметка",
@@ -134,6 +135,11 @@
     "recipients": {
       "one": "Примачи ({count})",
       "other": "Примачи ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Датум",
+      "security": "Безбедност"
     },
     "attachments": {
       "one": "{count} прилог",
@@ -246,9 +252,12 @@
     "to": "До",
     "cc": "Cc",
     "bcc": "Bcc",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Тема",
     "bodyPlaceholder": "Напишете ја вашата порака…",
     "removeRecipient": "Отстрани {email}",
+    "removeRecipientAction": "Отстрани",
     "recipientRequired": "Додајте најмалку еден примател",
     "sendWithoutBodyTitle": "Да се испрати без текст?",
     "sendWithoutBodyMessage": "Оваа е-пошта нема текст на пораката. Да се испрати сепак?",
@@ -358,10 +367,11 @@
   "search": {
     "placeholder": "Пребарај во поштата",
     "hint": "Пребарајте е-пошта по испраќач, тема или содржина",
-    "noResults": "Не се пронајдени резултати",
-    "noResultsHint": "Обидете се со друг термин",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Исчисти пребарување",
     "clearFilter": "Исчисти филтер",
+    "clearFilters": "Исчисти филтри",
     "filterLabel": "Ознака",
     "filterFrom": "Од",
     "filterTo": "До",

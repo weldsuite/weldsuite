@@ -271,6 +271,7 @@ mod tests {
                 EmailAddress::new("team@acme.example", Some("Team")),
             ],
             cc: Vec::new(),
+            reply_to: None,
             envelope_to: Vec::new(),
             subject: "Invoice 2026-11".to_owned(),
             text_body: Some("Please find attached invoice 2026-11.".to_owned()),

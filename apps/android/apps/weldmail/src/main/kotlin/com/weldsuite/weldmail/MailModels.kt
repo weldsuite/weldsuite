@@ -31,6 +31,10 @@ data class MailMessage(
     val from: MailAddress? = null,
     val to: List<MailAddress> = emptyList(),
     val cc: List<MailAddress> = emptyList(),
+    /** Only on mail the mailbox sent. */
+    val bcc: List<MailAddress> = emptyList(),
+    /** Where answers should go instead of the sender (`Reply-To`). */
+    val replyTo: MailAddress? = null,
     val subject: String? = null,
     val preview: String? = null,
     val textBody: String? = null,
@@ -46,6 +50,10 @@ data class MailMessage(
     val labels: List<String> = emptyList(),
     val references: List<String> = emptyList(),
     val attachments: List<MailAttachment> = emptyList(),
+    /** The SPF, DKIM and DMARC checks the server ran on received mail ("pass", "fail", …), for the details panel. */
+    val spfStatus: String? = null,
+    val dkimStatus: String? = null,
+    val dmarcStatus: String? = null,
     /** Messages of this thread in the loaded list (worked out on the phone). */
     val threadCount: Int = 1,
 ) {

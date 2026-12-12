@@ -66,6 +66,8 @@
     <string name="weldmail_compose_cc">Kopija</string>
     <string name="weldmail_compose_choose_file">Pasirinkti failą</string>
     <string name="weldmail_compose_close">Uždaryti</string>
+    <string name="weldmail_compose_copies_hide">Hide Cc and Bcc</string>
+    <string name="weldmail_compose_copies_show">Show Cc and Bcc</string>
     <string name="weldmail_compose_formatting">Formatavimas</string>
     <string name="weldmail_compose_forward_title">Persiųsti</string>
     <string name="weldmail_compose_forwarded_message">Persiųsta žinutė</string>
@@ -83,6 +85,7 @@
     <string name="weldmail_compose_recipient_required">Pridėkite bent vieną gavėją</string>
     <string name="weldmail_compose_remove_attachment">Pašalinti %1$s</string>
     <string name="weldmail_compose_remove_recipient">Pašalinti %1$s</string>
+    <string name="weldmail_compose_remove_recipient_action">Pašalinti</string>
     <string name="weldmail_compose_reply_all_title">Atsakyti visiems</string>
     <string name="weldmail_compose_reply_title">Atsakyti</string>
     <string name="weldmail_compose_schedule">Suplanuoti siuntimą</string>
@@ -140,6 +143,7 @@
         <item quantity="other">%1$d sąskaitų</item>
         <item quantity="many">%1$d sąskaitų</item>
     </plurals>
+    <string name="weldmail_drawer_accounts_title">Sąskaitos</string>
     <string name="weldmail_drawer_add_account">Pridėti sąskaitą</string>
     <string name="weldmail_drawer_add_label">Pridėti etiketę</string>
     <string name="weldmail_drawer_all_inboxes">Visos sąskaitos</string>
@@ -251,6 +255,9 @@
         <item quantity="many">%1$d žinučių šiame pokalbyje</item>
     </plurals>
     <string name="weldmail_message_delete">Ištrinti</string>
+    <string name="weldmail_message_details_date">Data</string>
+    <string name="weldmail_message_details_reply_to">Reply to</string>
+    <string name="weldmail_message_details_security">Sauga</string>
     <string name="weldmail_message_download_failed">Nepavyko atsisiųsti „%1$s“. Patikrinkite ryšį ir bandykite dar kartą.</string>
     <string name="weldmail_message_downloading">Atsisiunčiama „%1$s“…</string>
     <string name="weldmail_message_forward">Persiųsti</string>
@@ -286,6 +293,7 @@
     <string name="weldmail_search_anyone">Bet kas</string>
     <string name="weldmail_search_clear">Išvalyti paiešką</string>
     <string name="weldmail_search_clear_filter">Išvalyti filtrą</string>
+    <string name="weldmail_search_clear_filters">Išvalyti filtrus</string>
     <string name="weldmail_search_filter_attachment">Priedas</string>
     <string name="weldmail_search_filter_date">Data</string>
     <string name="weldmail_search_filter_from">Nuo</string>
@@ -296,8 +304,8 @@
     <string name="weldmail_search_hint">Ieškokite laiškų pagal siuntėją, temą ar turinį</string>
     <string name="weldmail_search_me">Aš</string>
     <string name="weldmail_search_no_attachment">Be priedo</string>
-    <string name="weldmail_search_no_results">Rezultatų nerasta</string>
-    <string name="weldmail_search_no_results_hint">Pabandykite ieškoti kitos frazės</string>
+    <string name="weldmail_search_no_results_filters">Nothing found with these filters</string>
+    <string name="weldmail_search_no_results_for">Nothing found for “%1$s”</string>
     <string name="weldmail_search_placeholder">Ieškoti pašte</string>
     <string name="weldmail_search_read">Perskaityta</string>
     <string name="weldmail_search_this_month">Šis mėnuo</string>

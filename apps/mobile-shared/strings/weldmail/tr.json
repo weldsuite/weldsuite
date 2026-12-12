@@ -37,6 +37,7 @@
   },
   "drawer": {
     "title": "Posta kutuları",
+    "accountsTitle": "Hesaplar",
     "allInboxes": "Tüm hesaplar",
     "accounts": {
       "one": "{count} hesap",
@@ -134,6 +135,11 @@
     "recipients": {
       "one": "Alıcılar ({count})",
       "other": "Alıcılar ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Tarih",
+      "security": "Güvenlik"
     },
     "attachments": {
       "one": "{count} ek",
@@ -246,9 +252,12 @@
     "to": "Bitiş",
     "cc": "Bilgi (Cc)",
     "bcc": "Gizli bilgi (Bcc)",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Konu",
     "bodyPlaceholder": "Mesajınızı yazın…",
     "removeRecipient": "{email} adresini kaldır",
+    "removeRecipientAction": "Kaldır",
     "recipientRequired": "En az bir alıcı ekleyin",
     "sendWithoutBodyTitle": "Metin olmadan gönderilsin mi?",
     "sendWithoutBodyMessage": "Bu e-postanın mesaj metni yok. Yine de gönderilsin mi?",
@@ -358,10 +367,11 @@
   "search": {
     "placeholder": "Postada ara",
     "hint": "E-postaları gönderene, konuya ya da içeriğe göre arayın",
-    "noResults": "Sonuç bulunamadı",
-    "noResultsHint": "Farklı bir terim aramayı deneyin",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Aramayı temizle",
     "clearFilter": "Filtreyi temizle",
+    "clearFilters": "Filtreleri temizle",
     "filterLabel": "Etiket",
     "filterFrom": "Başlangıç",
     "filterTo": "Bitiş",

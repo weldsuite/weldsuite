@@ -37,6 +37,7 @@
   },
   "drawer": {
     "title": "Postilaatikot",
+    "accountsTitle": "Tilit",
     "allInboxes": "Kaikki tilit",
     "accounts": {
       "one": "{count} tili",
@@ -134,6 +135,11 @@
     "recipients": {
       "one": "Vastaanottajat ({count})",
       "other": "Vastaanottajat ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Päivämäärä",
+      "security": "Tietoturva"
     },
     "attachments": {
       "one": "{count} liite",
@@ -246,9 +252,12 @@
     "to": "Päättyen",
     "cc": "Kopio",
     "bcc": "Piilokopio",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Aihe",
     "bodyPlaceholder": "Kirjoita viestisi…",
     "removeRecipient": "Poista {email}",
+    "removeRecipientAction": "Poista",
     "recipientRequired": "Lisää vähintään yksi vastaanottaja",
     "sendWithoutBodyTitle": "Lähetetäänkö ilman tekstiä?",
     "sendWithoutBodyMessage": "Tässä sähköpostissa ei ole viestitekstiä. Lähetetäänkö se silti?",
@@ -358,10 +367,11 @@
   "search": {
     "placeholder": "Hae postista",
     "hint": "Hae sähköposteja lähettäjän, aiheen tai sisällön mukaan",
-    "noResults": "Ei tuloksia",
-    "noResultsHint": "Kokeile hakea toisella hakusanalla",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Tyhjennä haku",
     "clearFilter": "Tyhjennä suodatin",
+    "clearFilters": "Tyhjennä suodattimet",
     "filterLabel": "Nimike",
     "filterFrom": "Alkaen",
     "filterTo": "Päättyen",

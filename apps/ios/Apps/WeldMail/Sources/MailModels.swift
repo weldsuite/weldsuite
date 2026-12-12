@@ -38,6 +38,10 @@ struct MailMessage: Codable, Equatable, Identifiable, Sendable {
     var from: MailAddress?
     var to: [MailAddress]
     var cc: [MailAddress]
+    /// Only on mail the mailbox sent.
+    var bcc: [MailAddress]
+    /// Where answers should go instead of the sender (`Reply-To`).
+    var replyTo: MailAddress?
     var subject: String?
     var preview: String?
     var textBody: String?
@@ -53,6 +57,11 @@ struct MailMessage: Codable, Equatable, Identifiable, Sendable {
     var labels: [String]
     var references: [String]
     var attachments: [MailAttachment]
+    /// The SPF, DKIM and DMARC checks the server ran on received mail
+    /// ("pass", "fail", …), for the details panel.
+    var spfStatus: String?
+    var dkimStatus: String?
+    var dmarcStatus: String?
     /// Messages of this thread in the loaded list (worked out on the phone).
     var threadCount: Int
 
@@ -64,6 +73,8 @@ struct MailMessage: Codable, Equatable, Identifiable, Sendable {
         from: MailAddress? = nil,
         to: [MailAddress] = [],
         cc: [MailAddress] = [],
+        bcc: [MailAddress] = [],
+        replyTo: MailAddress? = nil,
         subject: String? = nil,
         preview: String? = nil,
         textBody: String? = nil,
@@ -79,6 +90,9 @@ struct MailMessage: Codable, Equatable, Identifiable, Sendable {
         labels: [String] = [],
         references: [String] = [],
         attachments: [MailAttachment] = [],
+        spfStatus: String? = nil,
+        dkimStatus: String? = nil,
+        dmarcStatus: String? = nil,
         threadCount: Int = 1
     ) {
         self.id = id
@@ -88,6 +102,8 @@ struct MailMessage: Codable, Equatable, Identifiable, Sendable {
         self.from = from
         self.to = to
         self.cc = cc
+        self.bcc = bcc
+        self.replyTo = replyTo
         self.subject = subject
         self.preview = preview
         self.textBody = textBody
@@ -103,6 +119,9 @@ struct MailMessage: Codable, Equatable, Identifiable, Sendable {
         self.labels = labels
         self.references = references
         self.attachments = attachments
+        self.spfStatus = spfStatus
+        self.dkimStatus = dkimStatus
+        self.dmarcStatus = dmarcStatus
         self.threadCount = threadCount
     }
 

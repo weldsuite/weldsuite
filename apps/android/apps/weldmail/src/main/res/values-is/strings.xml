@@ -64,6 +64,8 @@
     <string name="weldmail_compose_cc">Afrit</string>
     <string name="weldmail_compose_choose_file">Velja skrá</string>
     <string name="weldmail_compose_close">Loka</string>
+    <string name="weldmail_compose_copies_hide">Hide Cc and Bcc</string>
+    <string name="weldmail_compose_copies_show">Show Cc and Bcc</string>
     <string name="weldmail_compose_formatting">Snið</string>
     <string name="weldmail_compose_forward_title">Áframsenda</string>
     <string name="weldmail_compose_forwarded_message">Áframsend skilaboð</string>
@@ -81,6 +83,7 @@
     <string name="weldmail_compose_recipient_required">Bættu við að minnsta kosti einum viðtakanda</string>
     <string name="weldmail_compose_remove_attachment">Fjarlægja %1$s</string>
     <string name="weldmail_compose_remove_recipient">Fjarlægja %1$s</string>
+    <string name="weldmail_compose_remove_recipient_action">Fjarlægja</string>
     <string name="weldmail_compose_reply_all_title">Svara öllum</string>
     <string name="weldmail_compose_reply_title">Svara</string>
     <string name="weldmail_compose_schedule">Tímasetja sendingu</string>
@@ -136,6 +139,7 @@
         <item quantity="one">%1$d reikningur</item>
         <item quantity="other">%1$d reikningar</item>
     </plurals>
+    <string name="weldmail_drawer_accounts_title">Reikningar</string>
     <string name="weldmail_drawer_add_account">Bæta við reikningi</string>
     <string name="weldmail_drawer_add_label">Bæta við merki</string>
     <string name="weldmail_drawer_all_inboxes">Allir reikningar</string>
@@ -237,6 +241,9 @@
         <item quantity="other">%1$d skilaboð í þessu samtali</item>
     </plurals>
     <string name="weldmail_message_delete">Eyða</string>
+    <string name="weldmail_message_details_date">Dagsetning</string>
+    <string name="weldmail_message_details_reply_to">Reply to</string>
+    <string name="weldmail_message_details_security">Öryggi</string>
     <string name="weldmail_message_download_failed">Ekki tókst að sækja „%1$s“. Athugaðu tenginguna og reyndu aftur.</string>
     <string name="weldmail_message_downloading">Sæki „%1$s“…</string>
     <string name="weldmail_message_forward">Áframsenda</string>
@@ -270,6 +277,7 @@
     <string name="weldmail_search_anyone">Hver sem er</string>
     <string name="weldmail_search_clear">Hreinsa leit</string>
     <string name="weldmail_search_clear_filter">Hreinsa síu</string>
+    <string name="weldmail_search_clear_filters">Hreinsa síur</string>
     <string name="weldmail_search_filter_attachment">Viðhengi</string>
     <string name="weldmail_search_filter_date">Dagsetning</string>
     <string name="weldmail_search_filter_from">Frá</string>
@@ -280,8 +288,8 @@
     <string name="weldmail_search_hint">Leita að tölvupóstum eftir sendanda, efni eða innihaldi</string>
     <string name="weldmail_search_me">Ég</string>
     <string name="weldmail_search_no_attachment">Ekkert viðhengi</string>
-    <string name="weldmail_search_no_results">Engar niðurstöður fundust</string>
-    <string name="weldmail_search_no_results_hint">Prófaðu að leita að öðru orði</string>
+    <string name="weldmail_search_no_results_filters">Nothing found with these filters</string>
+    <string name="weldmail_search_no_results_for">Nothing found for “%1$s”</string>
     <string name="weldmail_search_placeholder">Leita í pósti</string>
     <string name="weldmail_search_read">Lesið</string>
     <string name="weldmail_search_this_month">Þessi mánuður</string>
