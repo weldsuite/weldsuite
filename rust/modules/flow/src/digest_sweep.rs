@@ -1004,7 +1004,7 @@ mod tests {
 
     /// A task the DB test writes: key, project, assignee, assignees, due,
     /// status, deleted.
-    type TaskRow<'a> = (
+    type TaskFixture<'a> = (
         &'a str,
         Option<&'a str>,
         Option<&'a str>,
@@ -1047,7 +1047,7 @@ mod tests {
             .await
             .expect("project");
         }
-        let rows: [TaskRow<'_>; 10] = [
+        let rows: [TaskFixture<'_>; 10] = [
             (
                 "old",
                 Some(live.as_str()),
