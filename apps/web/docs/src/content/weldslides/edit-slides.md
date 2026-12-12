@@ -22,9 +22,9 @@ The editor has a slide strip on the left, the slide in the middle, speaker notes
 
 ## Text and shapes
 
-Click a placeholder, such as **Click to add title**, and type. The toolbar sets font, size, bold, italic, underline, colour, alignment, lists, indents and links. **Insert → Text box** adds a free text box.
+Click a placeholder, such as **Click to add title**, and type. A toolbar appears above what you select: it sets font, size, bold, italic, underline, colour, alignment, lists, indents and links, and a shape's fill and line. **Insert → Text box** adds a free text box.
 
-The shape button in the toolbar offers shapes, arrows, callouts, stars, flowchart symbols and lines. Select an item to move, resize or rotate it, and use **Arrange** to bring it forward, send it back, align, distribute, group or ungroup.
+**Insert → Shape** offers shapes, arrows, callouts, stars and flowchart symbols, and **Insert → Line** offers lines and arrows. Select an item to move, resize or rotate it, and use **Arrange** to bring it forward, send it back, align, distribute, group or ungroup.
 
 ### Format options
 
@@ -93,7 +93,7 @@ The slide master holds what every slide shares: the background, the theme's font
 
 ## Themes and the brand kit
 
-**Themes** in the toolbar lists the built-in themes: Office, Ocean, Forest, Sunset, Berry and Monochrome, each with colours and fonts. Picking one restyles the whole deck.
+**Format → Themes** lists the built-in themes: Office, Ocean, Forest, Sunset, Berry and Monochrome, each with colours and fonts. Picking one restyles the whole deck.
 
 {% figure src="/images/help/weldslides-themes.png" alt="The Themes panel with six themes" caption="Pick a theme to change the colours and fonts of the whole deck." /%}
 

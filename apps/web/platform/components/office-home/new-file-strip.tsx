@@ -1,13 +1,14 @@
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { Plus, Upload } from 'lucide-react';
 
 /** Both cards are built alike: an icon and one line in a tile, the name under it. */
-const TILE = 'flex aspect-[4/3] flex-col items-center justify-center gap-1 rounded-lg border bg-background px-2 text-center transition group-hover:border-primary';
+const TILE = 'flex flex-col items-center justify-center gap-1 rounded-lg border bg-background px-2 text-center transition group-hover:border-primary';
 const ICON = 'size-8 text-muted-foreground transition group-hover:text-primary';
 
 /**
- * The strip above WeldDocs' and WeldSheets' lists, like WeldBoard's: start a
- * blank file, or import one.
+ * The strip above WeldDocs', WeldSheets' and WeldSlides' lists, like
+ * WeldBoard's: start a blank file, import one, or (WeldSlides) start from a
+ * template.
  */
 export function NewFileStrip({
   title,
@@ -18,6 +19,8 @@ export function NewFileStrip({
   accept,
   onBlank,
   onImport,
+  wide = false,
+  children,
 }: Readonly<{
   title: string;
   blankLabel: string;
@@ -29,27 +32,33 @@ export function NewFileStrip({
   accept: string;
   onBlank: () => void;
   onImport: (file: File | undefined) => void;
+  /** 16:9 tiles instead of 4:3, to line up with slide-shaped cards in `children`. */
+  wide?: boolean;
+  /** More cards after the two, in the same row (WeldSlides' templates), each `w-44 shrink-0`. */
+  children?: ReactNode;
 }>) {
   const fileInput = useRef<HTMLInputElement>(null);
+  const tile = `${TILE} ${wide ? 'aspect-video' : 'aspect-[4/3]'}`;
   return (
     <section className="border-b bg-muted/40">
       <div className="flex w-full flex-col gap-3 px-4 py-6">
         <h2 className="text-sm font-medium text-muted-foreground">{title}</h2>
-        <div className="flex gap-4 overflow-x-auto pb-1">
+        <div className="flex gap-4 overflow-x-auto overscroll-x-contain pb-1">
           <button type="button" onClick={onBlank} className="group flex w-44 shrink-0 flex-col items-stretch gap-1.5 text-left">
-            <span className={TILE}>
+            <span className={tile}>
               <Plus className={ICON} />
               {blankHint && <span className="text-xs text-muted-foreground">{blankHint}</span>}
             </span>
             <span className="text-sm font-medium">{blankLabel}</span>
           </button>
           <button type="button" onClick={() => fileInput.current?.click()} className="group flex w-44 shrink-0 flex-col items-stretch gap-1.5 text-left">
-            <span className={TILE}>
+            <span className={tile}>
               <Upload className={ICON} />
               <span className="text-xs text-muted-foreground">{importHint}</span>
             </span>
             <span className="text-sm font-medium">{importLabel}</span>
           </button>
+          {children}
         </div>
         <input
           ref={fileInput}

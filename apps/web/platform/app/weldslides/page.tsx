@@ -14,13 +14,13 @@ import { useBrandKit, useSlidesSettings } from '@/hooks/queries/use-presentation
 import { useI18n } from '@/lib/i18n/provider';
 import { IMPORT_ACCEPT, IMPORT_MAX_BYTES } from './files';
 import { useDeckList, useDeckMutations, type DeckMeta } from './store/use-slide-store';
-import { TemplateGallery } from './template-gallery';
+import { TemplateCards } from './template-gallery';
 import { isTemplateId, TEMPLATES, templateSnapshot } from './templates';
 import { announceImport, announceImportFailure, useStoreMedia } from './use-slide-files';
 
 const NO_DECKS: DeckMeta[] = [];
 
-/** WeldSlides home: a strip to start a deck or import one, the templates, then the standard list (mine, then shared with me). */
+/** WeldSlides home: one strip to start a deck, import one or start from a template, then the standard list (mine, then shared with me). */
 export default function WeldSlidesHome() {
   const { t } = useI18n();
   const th = t.weldslides.home;
@@ -52,9 +52,11 @@ export default function WeldSlidesHome() {
           accept={IMPORT_ACCEPT}
           onBlank={() => void start.blank()}
           onImport={(file) => void importFile(file)}
-        />
+          wide
+        >
+          <TemplateCards onPick={(id) => void start.template(id)} onPickWorkspace={(deck) => void start.workspaceTemplate(deck)} workspaceEnabled={!preview} />
+        </NewFileStrip>
       )}
-      {canCreate && <TemplateGallery onPick={(id) => void start.template(id)} onPickWorkspace={(deck) => void start.workspaceTemplate(deck)} workspaceEnabled={!preview} />}
       {decks.isError && !decks.data ? (
         <ErrorState message={th.loadFailed} onRetry={() => void decks.refetch()} retryLabel={th.retry} className="py-16" />
       ) : (

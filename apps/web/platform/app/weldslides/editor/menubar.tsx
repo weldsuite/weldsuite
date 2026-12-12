@@ -1,12 +1,24 @@
 import { Fragment, useSyncExternalStore } from 'react';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuSeparator, DropdownMenuTrigger } from '@weldsuite/ui/components/dropdown-menu';
+import { Button } from '@weldsuite/ui/components/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from '@weldsuite/ui/components/dropdown-menu';
 import { useI18n } from '@/lib/i18n/provider';
 import { MENU_EDGE_GAP, MenuEntry, useCloseAutoFocus, type MenuItemSpec } from '@/app/welddocs/editor/ui';
 import { PLACEHOLDER_TYPES } from '@weldsuite/slides-engine';
-import { newTextBox, centered } from './model/shapes';
+import { newLine, newShape, newTextBox, centered, SHAPE_GROUPS, type LineKind } from './model/shapes';
 import type { SlidesController } from './model/slides-controller';
 import { useEditorEnv } from './editor-env';
 import { pasteRemembered, pasteText } from './model/clipboard';
+import { ZOOMS } from './toolbar';
 
 /** What the menus ask of the page around the editor. */
 export interface MenuActions {
@@ -17,27 +29,61 @@ export interface MenuActions {
   pickPicture(): void;
   /** Opens the file picker to put another image in a picture's place. */
   replacePicture(id: string): void;
+  /** Opens the slide strip on a screen too narrow to show it beside the slide; absent when it is shown. */
+  toggleSlides?(): void;
 }
 
-function TextMenu({ label, sections }: { label: string; sections: MenuItemSpec[][] }) {
+/** A menu entry that opens a submenu: its items in groups, a group with a title shows it. */
+interface SubmenuSpec {
+  key: string;
+  label: string;
+  disabled?: boolean;
+  groups: { title?: string; items: MenuItemSpec[] }[];
+}
+
+type Entry = MenuItemSpec | SubmenuSpec;
+
+function Submenu({ spec }: Readonly<{ spec: SubmenuSpec }>) {
+  return (
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger disabled={spec.disabled}>{spec.label}</DropdownMenuSubTrigger>
+      <DropdownMenuSubContent collisionPadding={MENU_EDGE_GAP} className="max-h-[70vh] min-w-48 overflow-y-auto">
+        {spec.groups.map((group, i) => (
+          <Fragment key={group.title ?? i}>
+            {i > 0 && <DropdownMenuSeparator />}
+            <DropdownMenuGroup>
+              {group.title && <DropdownMenuLabel>{group.title}</DropdownMenuLabel>}
+              {group.items.map((item) => (
+                <MenuEntry key={item.key} item={item} />
+              ))}
+            </DropdownMenuGroup>
+          </Fragment>
+        ))}
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
+  );
+}
+
+function TextMenu({ label, sections }: Readonly<{ label: string; sections: Entry[][] }>) {
   const onCloseAutoFocus = useCloseAutoFocus();
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <button type="button" className="h-7 rounded px-2 text-[13px] hover:bg-accent data-[state=open]:bg-accent" onMouseDown={(e) => e.preventDefault()}>
+        <Button variant="ghost" size="sm" className="px-2.5 font-normal data-[state=open]:bg-accent dark:data-[state=open]:bg-accent/50" onMouseDown={(e) => e.preventDefault()}>
           {label}
-        </button>
+        </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" collisionPadding={MENU_EDGE_GAP} className="min-w-52" onCloseAutoFocus={onCloseAutoFocus}>
+      {/* The menus sit on the right of the header, as WeldDocs' sit at its
+          toolbar's end: each opens under its own button, running leftwards, and
+          keeps clear of the window's edge. */}
+      <DropdownMenuContent align="end" collisionPadding={MENU_EDGE_GAP} className="min-w-60" onCloseAutoFocus={onCloseAutoFocus}>
         {sections
           .filter((items) => items.length)
           .map((items, i) => (
             <Fragment key={i}>
               {i > 0 && <DropdownMenuSeparator />}
               <DropdownMenuGroup>
-                {items.map((item) => (
-                  <MenuEntry key={item.key} item={item} />
-                ))}
+                {items.map((entry) => ('groups' in entry ? <Submenu key={entry.key} spec={entry} /> : <MenuEntry key={entry.key} item={entry} />))}
               </DropdownMenuGroup>
             </Fragment>
           ))}
@@ -46,11 +92,18 @@ function TextMenu({ label, sections }: { label: string; sections: MenuItemSpec[]
   );
 }
 
-/** File, Edit, View, Insert, Slide, Format, Arrange, Tools and Help, as in PowerPoint and Google Slides. */
+/**
+ * File, Edit, View, Insert, Slide, Format and Arrange, as in PowerPoint and
+ * Google Slides, in the header. With the formatting on the toolbar that floats
+ * over the selection, everything else the editor does is here (the keyboard
+ * shortcuts open with Ctrl+/).
+ */
 export function MenuBar({ controller: ctl, actions }: { controller: SlidesController; actions: MenuActions }) {
   useSyncExternalStore(ctl.subscribe, ctl.getVersion);
   const { t } = useI18n();
   const tm = t.weldslides.menu;
+  const tt = t.weldslides.toolbar;
+  const tsh = t.weldslides.shapes;
   const { deckId, uploadMedia } = useEditorEnv();
   const ro = ctl.readOnly;
   const design = ctl.masterMode;
@@ -72,9 +125,39 @@ export function MenuBar({ controller: ctl, actions }: { controller: SlidesContro
   };
 
   const item = (key: string, label: string, onSelect: () => void, extra: Partial<MenuItemSpec> = {}): MenuItemSpec => ({ key, label, onSelect, ...extra });
+  const box = (w: number, h: number) => centered(slideSize, w, h);
+  const shapes: SubmenuSpec = {
+    key: 'shape',
+    label: tt.shape,
+    disabled: ro,
+    groups: SHAPE_GROUPS.map((g) => ({
+      title: tsh.groups[g.key],
+      items: g.shapes.map((s) => item(s, (tsh.names as Record<string, string>)[s] ?? s, () => ctl.insert([newShape(s, box(220, 140))], { edit: false }))),
+    })),
+  };
+  const lines: SubmenuSpec = {
+    key: 'line',
+    label: tt.line,
+    disabled: ro,
+    groups: [
+      {
+        items: (['line', 'arrow', 'elbow', 'curve'] as LineKind[]).map((k) =>
+          item(k, tsh.lines[k], () => ctl.insert([newLine(k, { x: Math.round(slideSize.width / 2 - 100), y: Math.round(slideSize.height / 2), w: 200, h: 0 })])),
+        ),
+      },
+    ],
+  };
+  const zoom: SubmenuSpec = {
+    key: 'zoom',
+    label: tt.zoom,
+    groups: [
+      { items: [item('fit', tm.fit, () => ctl.setZoom('fit'), { checked: ctl.zoom === 'fit' })] },
+      { items: ZOOMS.map((z) => item(String(z), `${Math.round(z * 100)}%`, () => ctl.setZoom(z), { checked: ctl.zoom === z })) },
+    ],
+  };
 
   return (
-    <div className="flex h-8 shrink-0 items-center gap-0.5 border-b bg-background px-2" role="menubar" aria-label={tm.label} data-slot="slides-menubar">
+    <div className="flex shrink-0 items-center gap-0.5" role="menubar" aria-label={tm.label} data-slot="slides-menubar">
       <TextMenu
         label={tm.file}
         sections={[
@@ -108,14 +191,18 @@ export function MenuBar({ controller: ctl, actions }: { controller: SlidesContro
       <TextMenu
         label={tm.view}
         sections={[
-          [item('fit', tm.fit, () => ctl.setZoom('fit'), { checked: ctl.zoom === 'fit' })],
+          [zoom],
+          ...(actions.toggleSlides ? [[item('slides', t.weldslides.narrow.slides, actions.toggleSlides)]] : []),
           [
             item('notes', tm.speakerNotes, () => ctl.toggle('showNotes'), { checked: ctl.showNotes }),
             item('grid', tm.gridlines, () => ctl.toggle('showGrid'), { checked: ctl.showGrid }),
             item('guides', tm.guides, () => ctl.toggle('showGuides'), { checked: ctl.showGuides }),
             item('snap', tm.snap, () => ctl.toggle('snap'), { checked: ctl.snap }),
           ],
-          [item('outline', tm.outline, () => ctl.setPanel('outline'), { checked: ctl.panel === 'outline', disabled: design })],
+          [
+            item('outline', tm.outline, () => ctl.setPanel('outline'), { checked: ctl.panel === 'outline', disabled: design }),
+            ...(ctl.commentsAvailable ? [item('comments', tt.comments, () => ctl.setPanel('comments'), { checked: ctl.panel === 'comments' })] : []),
+          ],
           [design ? item('closeMaster', tm.closeMaster, () => ctl.closeMaster()) : item('master', tm.slideMaster, () => ctl.openMaster())],
         ]}
       />
@@ -123,7 +210,9 @@ export function MenuBar({ controller: ctl, actions }: { controller: SlidesContro
         label={tm.insert}
         sections={[
           [
-            item('textBox', tm.textBox, () => ctl.insert([newTextBox(centered(slideSize, 360, 60))], { edit: true }), { disabled: ro }),
+            item('textBox', tm.textBox, () => ctl.insert([newTextBox(box(360, 60))], { edit: true }), { disabled: ro }),
+            shapes,
+            lines,
             ...(uploadMedia ? [item('image', tm.image, actions.pickPicture, { disabled: ro })] : []),
             item('table', tm.table, () => ctl.openDialog('table'), { disabled: ro }),
             item('chart', tm.chart, () => ctl.openDialog('chart'), { disabled: ro }),
@@ -206,7 +295,6 @@ export function MenuBar({ controller: ctl, actions }: { controller: SlidesContro
           [item('group', tm.group, () => ctl.group(), { disabled: ro || !multi }), item('ungroup', tm.ungroup, () => ctl.ungroup(), { disabled: ro || ctl.single?.type !== 'group' })],
         ]}
       />
-      <TextMenu label={tm.help} sections={[[item('shortcuts', tm.shortcuts, () => ctl.openDialog('shortcuts'))]]} />
     </div>
   );
 }
