@@ -21,6 +21,9 @@ ingress:
   className: traefik
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt
+    # The site's server sends pages and styles uncompressed: Traefik
+    # compresses them (compress.yaml in this layer).
+    traefik.ingress.kubernetes.io/router.middlewares: marketing-compress@kubernetescrd
   hosts:
     - host: www.${DOMAIN}
       paths:
