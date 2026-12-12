@@ -11,7 +11,7 @@
  */
 
 import type { WeldPanel } from './client';
-import { init } from './index';
+import { start } from './start';
 
 export type StubCall = [method: string, args: unknown[]];
 
@@ -83,7 +83,7 @@ export function bootSnippet(current: Element | null): WeldPanel | undefined {
 
   // `…/s.js` behind a path on the site's own domain (`/wp/s.js`, a reverse proxy) keeps the path.
   const src = new URL(script.src, location.href);
-  const api = init({
+  const api = start({
     token,
     host: src.origin + (/\/s\.js$/.test(src.pathname) ? src.pathname.slice(0, -5) : ''),
     apiHost: script.getAttribute('data-api-host') || undefined,

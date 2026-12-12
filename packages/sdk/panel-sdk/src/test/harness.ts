@@ -2,7 +2,8 @@
 
 import { vi } from 'vitest';
 import { resetSeqMemory } from '../storage';
-import { createClient, type Client, type ClientOptions } from '../client';
+import { createClient, type Client, type ClientOptions, type PageRedactor } from '../client';
+import { batchRewriter, noRecorder } from '../redact';
 import type { ClientConfig, EventBatch, WireEvent } from '../wire';
 
 export const TOKEN = 'wpk_0123456789abcdef0123456789abcdef';
@@ -106,7 +107,7 @@ export type Network = ReturnType<typeof installNetwork>;
 /** A started client on a fake network. */
 export function setup(
   config: Partial<ClientConfig> = {},
-  options: NetworkOptions & Partial<ClientOptions> = {},
+  options: NetworkOptions & Partial<ClientOptions> & { redactPage?: PageRedactor; recording?: boolean } = {},
 ): { client: Client; net: Network } {
   const net = installNetwork(options);
   const client = createClient({
@@ -114,10 +115,12 @@ export function setup(
     host: HOST,
     apiHost: options.apiHost,
     debug: options.debug,
-    recorder: options.recorder,
+    recorder: options.recording === false ? noRecorder : options.recorder,
     // Off unless a test asks: jsdom has no performance entries worth watching.
     webVitals: options.webVitals ?? false,
     vitals: options.vitals,
+    // As init() passes them.
+    beforeSend: options.redactPage ? batchRewriter(options.redactPage) : undefined,
   });
   cleanups.push(() => client.destroy());
   client.start({ autocapture: true, consentMode: 'required', maskingLevel: 'balanced', excludedUrls: [], ...config });
