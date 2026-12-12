@@ -8,6 +8,7 @@ What `apps/ios` and `apps/android` are both built from:
 | `strings/<source>/{en,nl}.json` | The apps' strings: `core` for the shared screens, one folder per app. Nested keys, `{name}` placeholders, `{ one, other }` plurals on `{count}`. |
 | `tokens.json` | Design tokens taken from the web platform's theme: its light and dark palette, status colours, radii, spacing. |
 | `maestro/<app>/` | The apps' end-to-end flows, one set per app for both platforms ([`maestro/README.md`](maestro/README.md)). |
+| `panel/contract.json` | WeldPanel's wire format for the apps' analytics clients (`WeldPanel` in `WeldCore` and in `:core`): what their validators accept and refuse, and the batches they send for one scenario. Both apps' unit tests and the collector's schema (`packages/domains/panel`) are tested against it, so change all three together. Not read by `pnpm mobile:generate`. |
 
 After changing anything here, run from the repo root:
 

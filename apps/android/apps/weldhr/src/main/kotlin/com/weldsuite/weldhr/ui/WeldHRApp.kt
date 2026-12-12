@@ -77,6 +77,7 @@ import org.weldsuite.ui.RealtimeRefresh
 import org.weldsuite.ui.ToastHost
 import org.weldsuite.ui.Toaster
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.TrackScreens
 import org.weldsuite.ui.tagged
 
 /** What every WeldHR screen reaches for. */
@@ -158,6 +159,7 @@ fun WeldHRApp(
 ) {
     NotificationPermissionRequest()
     val nav = rememberNavController()
+    TrackScreens(env, nav)
     val scope = rememberCoroutineScope()
     val toaster = remember { Toaster() }
     val hr = remember(nav, session) { Hr(env, repository, session, appearance, nav, toaster, scope) }

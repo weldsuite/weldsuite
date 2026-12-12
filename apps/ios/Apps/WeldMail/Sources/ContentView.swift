@@ -27,6 +27,7 @@ struct ContentView: View {
         TabView(selection: $nav.tab) {
             NavigationStack(path: $nav.mailPath) {
                 InboxView(env: env, store: store, workspace: workspace)
+                    .panelScreen("mail")
                     .mailDestinations(env: env, store: store)
             }
             .tabItem { Label(MailStrings.tabsMail, systemImage: "envelope") }
@@ -35,6 +36,7 @@ struct ContentView: View {
 
             NavigationStack(path: $nav.searchPath) {
                 SearchView(store: store)
+                    .panelScreen("search")
                     .mailDestinations(env: env, store: store)
             }
             .tabItem { Label(MailStrings.tabsSearch, systemImage: "magnifyingglass") }
@@ -43,6 +45,7 @@ struct ContentView: View {
 
             NavigationStack(path: $nav.settingsPath) {
                 SettingsView(env: env, store: store, person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
+                    .panelScreen("settings")
                     .mailDestinations(env: env, store: store)
             }
             .tabItem { Label(MailStrings.tabsSettings, systemImage: "gearshape") }
@@ -51,6 +54,7 @@ struct ContentView: View {
         }
         .sheet(item: $nav.composing) { request in
             ComposeView(env: env, store: store, prefill: request.prefill)
+                .panelScreen("compose")
                 .environment(nav)
                 .mailNotices(notifier)
         }

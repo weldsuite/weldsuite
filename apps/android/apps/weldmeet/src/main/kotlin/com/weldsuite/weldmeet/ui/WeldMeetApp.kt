@@ -63,6 +63,7 @@ import org.weldsuite.ui.TabLabel
 import org.weldsuite.ui.ToastHost
 import org.weldsuite.ui.Toaster
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.TrackScreens
 import org.weldsuite.ui.WorkspacePicker
 import org.weldsuite.ui.tagged
 
@@ -124,6 +125,7 @@ private fun MeetNavigation(
 ) {
     val context = LocalContext.current
     val nav = rememberNavController()
+    TrackScreens(env, nav)
     val userId = session.person.id
     val workspaceId = session.workspace.id
     val open: (MeetRoute) -> Unit = { route -> navigate(nav, route) }

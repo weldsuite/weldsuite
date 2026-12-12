@@ -56,7 +56,8 @@ struct ContentView: View {
                     onNew: { upcomingPath.append(.new) },
                     onJoinWithCode: { upcomingPath.append(.join(nil)) }
                 )
-                .navigationDestination(for: MeetPath.self) { destination($0, path: $upcomingPath) }
+                .panelScreen("upcoming")
+                .navigationDestination(for: MeetPath.self) { destination($0, path: $upcomingPath).panelScreen(route: $0) }
             }
             .returnBar(room: room, hidden: roomTarget != nil, onOpen: openRoom)
             .tabItem { Label(MeetStrings.tabsUpcoming, systemImage: "calendar") }
@@ -65,7 +66,8 @@ struct ContentView: View {
 
             NavigationStack(path: $historyPath) {
                 HistoryView(env: env, store: store)
-                    .navigationDestination(for: MeetPath.self) { destination($0, path: $historyPath) }
+                    .panelScreen("history")
+                    .navigationDestination(for: MeetPath.self) { destination($0, path: $historyPath).panelScreen(route: $0) }
             }
             .returnBar(room: room, hidden: roomTarget != nil, onOpen: openRoom)
             .tabItem { Label(MeetStrings.tabsHistory, systemImage: "clock.arrow.circlepath") }
@@ -74,7 +76,8 @@ struct ContentView: View {
 
             NavigationStack(path: $peoplePath) {
                 PeopleView(store: store)
-                    .navigationDestination(for: MeetPath.self) { destination($0, path: $peoplePath) }
+                    .panelScreen("people")
+                    .navigationDestination(for: MeetPath.self) { destination($0, path: $peoplePath).panelScreen(route: $0) }
             }
             .returnBar(room: room, hidden: roomTarget != nil, onOpen: openRoom)
             .tabItem { Label(MeetStrings.tabsPeople, systemImage: "person.2") }
@@ -84,6 +87,7 @@ struct ContentView: View {
             NavigationStack {
                 SettingsView(env: env, person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
                     .navigationTitle(MeetStrings.settingsTitle)
+                    .panelScreen("settings")
             }
             .returnBar(room: room, hidden: roomTarget != nil, onOpen: openRoom)
             .tabItem { Label(MeetStrings.tabsSettings, systemImage: "gearshape") }
@@ -92,6 +96,7 @@ struct ContentView: View {
         }
         .fullScreenCover(item: $roomTarget) { target in
             RoomView(room: room, meetingID: target.id, userID: person.id) { roomTarget = nil }
+                .panelScreen("room")
                 .toastOverlay(toaster)
         }
         .task {

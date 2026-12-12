@@ -31,6 +31,7 @@ struct ContentView: View {
                     store: store,
                     onNew: { form = .new(nil) }
                 )
+                .panelScreen("agenda")
                 .navigationDestination(for: Route.self, destination: destination)
             }
             .tabItem { Label(CalendarStrings.tabsAgenda, systemImage: "list.bullet.rectangle") }
@@ -39,6 +40,7 @@ struct ContentView: View {
 
             NavigationStack(path: $monthPath) {
                 MonthView(env: env, store: store) { day in form = .new(day) }
+                    .panelScreen("month")
                     .navigationDestination(for: Route.self, destination: destination)
             }
             .tabItem { Label(CalendarStrings.tabsMonth, systemImage: "calendar") }
@@ -47,6 +49,7 @@ struct ContentView: View {
 
             NavigationStack {
                 CalendarsView(env: env, store: store)
+                    .panelScreen("calendars")
             }
             .tabItem { Label(CalendarStrings.tabsCalendars, systemImage: "square.stack") }
             .tag(AppTab.calendars)
@@ -54,6 +57,7 @@ struct ContentView: View {
 
             NavigationStack {
                 SettingsView(env: env, person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
+                    .panelScreen("more")
             }
             .tabItem { Label(CalendarStrings.tabsMore, systemImage: "ellipsis.circle") }
             .tag(AppTab.more)
@@ -83,6 +87,7 @@ struct ContentView: View {
         switch route {
         case let .event(eventID):
             return EventView(env: env, store: store, eventID: eventID) { form = .edit($0) }
+                .panelScreen(route: route)
         }
     }
 

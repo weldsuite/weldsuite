@@ -328,6 +328,7 @@ extension View {
     func booksDestinations(person: Person, workspace: WorkspaceRef, workspaces: [WorkspaceRef], appearance: Binding<AppAppearance>) -> some View {
         navigationDestination(for: Route.self) { route in
             RouteView(route: route, person: person, workspace: workspace, workspaces: workspaces, appearance: appearance)
+                .panelScreen(route: route)
         }
     }
 }

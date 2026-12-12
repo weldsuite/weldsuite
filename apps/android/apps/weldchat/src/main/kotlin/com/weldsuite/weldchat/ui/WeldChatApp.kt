@@ -60,6 +60,7 @@ import org.weldsuite.ui.TabLabel
 import org.weldsuite.ui.AppearancePreference
 import org.weldsuite.ui.ToastHost
 import org.weldsuite.ui.Toaster
+import org.weldsuite.ui.TrackScreens
 import org.weldsuite.ui.tagged
 
 /**
@@ -112,6 +113,7 @@ private fun ChatNavigationHost(
     calls: CallManager,
 ) {
     val controller = rememberNavController()
+    TrackScreens(env, controller)
     val nav = remember(controller) { ChatNavigator(controller) }
     val userId = session.person.id
     val callsAvailable = env.isAvailable("chat-calls")

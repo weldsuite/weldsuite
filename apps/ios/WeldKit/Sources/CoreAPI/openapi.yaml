@@ -126,6 +126,14 @@ components:
           $ref: '#/components/schemas/RuntimeAuth'
         mobile:
           $ref: '#/components/schemas/RuntimeMobile'
+        env:
+          type: object
+          description: |
+            The deployment's public settings (`PUBLIC_ENV_KEYS` on the server):
+            the apps read `VITE_WELDPANEL_TOKEN` and `VITE_WELDPANEL_HOST`
+            (product analytics). Left out when none is set.
+          additionalProperties:
+            type: string
     RuntimeMobile:
       type: object
       description: What the server asks of the native apps.

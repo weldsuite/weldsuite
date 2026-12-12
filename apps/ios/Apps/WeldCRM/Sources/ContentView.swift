@@ -196,7 +196,8 @@ struct ContentView: View {
     private func stack<Root: View>(_ tab: CRMTab, @ViewBuilder root: () -> Root) -> some View {
         NavigationStack(path: navigator.path(tab)) {
             root()
-                .navigationDestination(for: CRMRoute.self) { route in destination(route) }
+                .panelScreen(route: tab)
+                .navigationDestination(for: CRMRoute.self) { route in destination(route).panelScreen(route: route) }
         }
     }
 

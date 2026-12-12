@@ -53,6 +53,7 @@ import org.weldsuite.ui.RealtimeRefresh
 import org.weldsuite.ui.TabLabel
 import org.weldsuite.ui.ToastHost
 import org.weldsuite.ui.Toaster
+import org.weldsuite.ui.TrackScreens
 import org.weldsuite.ui.WorkspacePicker
 import org.weldsuite.ui.tagged
 
@@ -132,6 +133,7 @@ private fun CrmNavigation(
     onSwitchWorkspace: () -> Unit,
 ) {
     val controller = rememberNavController()
+    TrackScreens(env, controller)
     val requests = remember { TabRequests() }
     val nav = remember(controller) {
         CrmNav(

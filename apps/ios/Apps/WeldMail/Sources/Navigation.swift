@@ -1,5 +1,6 @@
 import SwiftUI
 import WeldCore
+import WeldUI
 
 /// A screen pushed on a tab's stack.
 enum MailRoute: Hashable {
@@ -84,16 +85,19 @@ extension View {
     /// The screens every tab can push.
     func mailDestinations(env: AppEnvironment, store: MailStore) -> some View {
         navigationDestination(for: MailRoute.self) { route in
-            switch route {
-            case let .message(id):
-                MessageView(env: env, store: store, messageID: id)
-            case let .contact(key):
-                ContactView(store: store, key: key)
-            case .subscriptions:
-                SubscriptionsView(store: store)
-            case .addAccount:
-                AddAccountView(env: env, store: store)
+            Group {
+                switch route {
+                case let .message(id):
+                    MessageView(env: env, store: store, messageID: id)
+                case let .contact(key):
+                    ContactView(store: store, key: key)
+                case .subscriptions:
+                    SubscriptionsView(store: store)
+                case .addAccount:
+                    AddAccountView(env: env, store: store)
+                }
             }
+            .panelScreen(route: route)
         }
     }
 }

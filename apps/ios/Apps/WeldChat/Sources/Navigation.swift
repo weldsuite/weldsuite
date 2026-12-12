@@ -98,28 +98,31 @@ extension View {
     /// The destinations every tab's stack can push.
     func chatDestinations(env: AppEnvironment, store: ChatStore, person: Person, workspace: WorkspaceRef, workspaces: [WorkspaceRef], appearance: Binding<AppAppearance>) -> some View {
         navigationDestination(for: ChatRoute.self) { route in
-            switch route {
-            case let .channel(channel):
-                ChannelView(env: env, store: store, person: person, route: channel)
-            case let .thread(messageID, channelID, draft):
-                ThreadView(env: env, store: store, person: person, messageID: messageID, channelID: channelID, draft: draft)
-            case let .channelInfo(channelID, name):
-                ChannelInfoView(store: store, person: person, channelID: channelID, initialName: name)
-            case let .member(userID):
-                MemberView(env: env, store: store, person: person, userID: userID)
-            case .drafts:
-                DraftsView(store: store)
-            case .saved:
-                SavedView(store: store)
-            case let .records(type):
-                RecordsView(env: env, store: store, person: person, initialType: type)
-            case .search:
-                SearchView(store: store)
-            case .settings:
-                SettingsView(env: env, person: person, workspace: workspace, workspaces: workspaces, appearance: appearance)
-            case .profile:
-                ProfileView(env: env, store: store, person: person)
+            Group {
+                switch route {
+                case let .channel(channel):
+                    ChannelView(env: env, store: store, person: person, route: channel)
+                case let .thread(messageID, channelID, draft):
+                    ThreadView(env: env, store: store, person: person, messageID: messageID, channelID: channelID, draft: draft)
+                case let .channelInfo(channelID, name):
+                    ChannelInfoView(store: store, person: person, channelID: channelID, initialName: name)
+                case let .member(userID):
+                    MemberView(env: env, store: store, person: person, userID: userID)
+                case .drafts:
+                    DraftsView(store: store)
+                case .saved:
+                    SavedView(store: store)
+                case let .records(type):
+                    RecordsView(env: env, store: store, person: person, initialType: type)
+                case .search:
+                    SearchView(store: store)
+                case .settings:
+                    SettingsView(env: env, person: person, workspace: workspace, workspaces: workspaces, appearance: appearance)
+                case .profile:
+                    ProfileView(env: env, store: store, person: person)
+                }
             }
+            .panelScreen(route: route)
         }
     }
 }

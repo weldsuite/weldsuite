@@ -45,6 +45,7 @@ import org.weldsuite.ui.NavigationBar
 import org.weldsuite.ui.TabLabel
 import org.weldsuite.ui.ToastHost
 import org.weldsuite.ui.Toaster
+import org.weldsuite.ui.TrackScreens
 import org.weldsuite.ui.WorkspacePicker
 import org.weldsuite.ui.tagged
 
@@ -117,6 +118,7 @@ private fun AgentNavigation(
     onSwitchWorkspace: () -> Unit,
 ) {
     val nav = rememberNavController()
+    TrackScreens(env, nav)
     val open: (AgentRoute) -> Unit = { route -> navigate(nav, route) }
     val back: () -> Unit = { nav.popBackStack() }
 
