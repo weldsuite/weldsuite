@@ -1,0 +1,21 @@
+# Compression for the site's Ingress (values/marketing.yaml): its server sends
+# pages and styles uncompressed, so Traefik compresses them. A response that
+# already has a Content-Encoding passes through as it is, as does one under
+# 1 KB. Brotli first, gzip for the rest; a browser that takes zstd takes
+# Brotli too.
+#
+# In this layer rather than with Traefik's own middlewares (controllers/values/
+# traefik.yaml): the two layers update independently, and a router that names
+# a middleware Traefik doesn't have yet is dropped, so the site would answer
+# 404 until it appeared. Here Flux applies this before helm-controller
+# upgrades the release that adds the annotation.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: compress
+  namespace: marketing
+spec:
+  compress:
+    encodings:
+      - br
+      - gzip
