@@ -59,6 +59,9 @@ config:
   #   VITE_USER_APP_BUNDLE_ORIGIN           WeldApps' dedicated bundle origin
   #   VITE_USER_APP_ISOLATE_COMMUNITY_APPS  "true": one origin per community app
   #   VITE_BOOKING_PORTAL_URL, VITE_MEETING_PORTAL_URL  public pages the platform links to
+  #   VITE_WELDPANEL_TOKEN                  WeldPanel project (wpk_…) the platform reports its own
+  #                                         use to (or config.panel.platformToken); unset: none
+  #   VITE_WELDPANEL_HOST                   that project's collector, when not this install
   publicEnv: {}
   # The native apps (apps/ios, apps/android): the oldest version of each that
   # still works with this server, by app code, served in /config.json's
@@ -294,6 +297,13 @@ config:
   # instead.
   panel:
     bucket: ""
+    # WeldPanel on the platform itself: the public token (wpk_…) of the
+    # project the platform reports its own use to, a project in a workspace
+    # of this install, whose server then collects (served in /config.json as
+    # env.VITE_WELDPANEL_TOKEN). Signed-in people are identified; pages are
+    # their route templates and sessions are never recorded. Empty: the
+    # platform sends no analytics.
+    platformToken: ""
     # How long PANEL_EVENTS and PANEL_STATE keep rows: how long the writer
     # may be down without losing any. With config.nats.ensureStreams consume
     # applies it to an existing stream too (the server only creates a
