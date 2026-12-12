@@ -519,8 +519,10 @@ async fn native_file_input_falls_back_to_mistral_ocr() {
     assert_eq!(read.object, Some(json!({ "total": 7 })));
     let sent = &fake.calls()[0];
     assert_eq!(sent.body["messages"][0]["content"][0]["type"], "document");
+    // Sonnet 5.5 refuses a forced tool call: the schema is a JSON answer.
+    assert!(sent.body.get("tool_choice").is_none());
     assert_eq!(
-        sent.body["tools"][0]["input_schema"]["required"],
+        sent.body["output_config"]["format"]["schema"]["required"],
         json!(["markdown", "fields"])
     );
 
@@ -661,6 +663,33 @@ fn sampling_rules_follow_sampling_ts() {
         "mistral/mistral-large-4-0",
     ] {
         assert!(!rejects_sampling_params(free), "{free}");
+    }
+}
+
+#[test]
+fn forced_tool_calls_are_refused_from_opus_and_sonnet_5_5() {
+    for refused in [
+        "anthropic/claude-sonnet-5-5",
+        "anthropic/claude-opus-5-5",
+        "claude-opus-5-5",
+        "anthropic/claude-opus-6",
+        "anthropic/claude-fable-5-1",
+        "anthropic/claude-fable-5-2",
+        "anthropic/claude-mythos-5-2",
+    ] {
+        assert!(rejects_forced_tool_choice(refused), "{refused}");
+    }
+    for forced in [
+        "anthropic/claude-haiku-5-5",
+        "anthropic/claude-sonnet-5",
+        "anthropic/claude-opus-5",
+        "anthropic/claude-opus-4-8-20260101",
+        "anthropic/claude-fable-5",
+        "anthropic/claude-sonnet-4-5",
+        "openai/gpt-5",
+        "mistral/mistral-large-4-0",
+    ] {
+        assert!(!rejects_forced_tool_choice(forced), "{forced}");
     }
 }
 

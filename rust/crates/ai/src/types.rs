@@ -90,8 +90,9 @@ pub struct ToolCall {
 }
 
 /// A structured answer: the model must return JSON matching `schema`
-/// (`response_format: json_schema` on OpenAI-compatible APIs, a forced tool
-/// call on Anthropic's). [`ChatResponse::object`] holds the parsed JSON.
+/// (`response_format: json_schema` on OpenAI-compatible APIs; on Anthropic's
+/// a forced tool call, or `output_config.format` for the models that refuse
+/// one). [`ChatResponse::object`] holds the parsed JSON.
 #[derive(Debug, Clone, PartialEq)]
 pub struct JsonSchema {
     pub name: String,

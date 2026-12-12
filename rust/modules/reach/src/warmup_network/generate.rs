@@ -630,7 +630,12 @@ mod tests {
         assert_eq!(calls[0].url, "https://api.anthropic.com/v1/messages");
         assert_eq!(calls[0].model().as_deref(), Some("claude-opus-5-5"));
         assert_eq!(calls[0].header("x-api-key"), Some("sk-ant-weldsuite"));
-        assert_eq!(calls[0].body["tool_choice"]["name"], "warmup_threads");
+        // Opus 5.5 refuses a forced tool call: the threads are a JSON answer.
+        assert!(calls[0].body.get("tool_choice").is_none());
+        assert_eq!(
+            calls[0].body["output_config"]["format"]["schema"],
+            batch_schema()
+        );
         assert_eq!(calls[0].body["max_tokens"], 8_000);
         assert!(
             calls[0].body["messages"][0]["content"][0]["text"]
