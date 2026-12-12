@@ -348,7 +348,7 @@ export const emails: Strings<typeof en> = {
       subject: 'Je proefperiode voor "{workspace}" eindigt op {date}',
       preview: 'Op {date} schrijven we {amount} af van je kaart.',
       heading: 'Je proefperiode eindigt op {date}',
-      body: 'De proefperiode van {plan} voor {workspace} eindigt op {date}. Dan schrijven we {amount} af van de kaart die je hebt toegevoegd, en loopt het abonnement door.',
+      body: 'De proefperiode van {plan} voor {workspace} eindigt op {date}. Dan schrijven we {amount} af via de betaalmethode die je hebt toegevoegd, en loopt het abonnement door.',
       note: 'Wil je het abonnement, het aantal plaatsen of de factureringsperiode wijzigen, of opzeggen? Doe dat vóór {date} in Instellingen › Facturatie. Zeg je op, dan wordt er niets afgeschreven. Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.',
       button: 'Facturatie beheren',
     },

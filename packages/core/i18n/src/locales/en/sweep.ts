@@ -2430,7 +2430,7 @@ export const sweep = {
       "overviewDescription": "Manage your subscription and usage",
       "freeTrial": "Free trial",
       "activeBadge": "Active",
-      "onFreeTrialNoEndDate": "You're on a free trial. Your card is charged when it ends unless you cancel.",
+      "onFreeTrialNoEndDate": "You're on a free trial. You are charged when it ends unless you cancel.",
       "choosePlanToStart": "Choose a plan to get started",
       "noActivePlan": "No active plan",
       "teamMembers": "Team Members",
@@ -2442,7 +2442,7 @@ export const sweep = {
       "viewAll": "View All",
       "inclTax": "(incl. {amount} tax)",
       "cancel": "Cancel",
-      "trialEndsOn": "Your free trial ends {date}. Your card is charged then unless you cancel."
+      "trialEndsOn": "Your free trial ends {date}. You are charged then unless you cancel."
     },
     "profile": {
       "title": "Profile",

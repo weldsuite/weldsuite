@@ -33,10 +33,10 @@ WeldSuite prepares your workspace and opens it when ready. If setup fails, use *
 A new workspace does not start on a free plan. Before you can use it, an owner or admin starts a **14-day free trial** of **Starter** or **Business** (Business is preselected):
 
 1. Choose a plan, **Monthly** or **Yearly** billing, and the number of **Seats**.
-2. Select **Start 14-day free trial** and add a card on the secure checkout page. If WeldSuite asks for your billing details first, fill them in and continue.
+2. Select **Start 14-day free trial** and add a payment method on the secure checkout page: a card (Visa or Mastercard, including the debit card from your bank), iDEAL or Bancontact. If WeldSuite asks for your billing details first, fill them in and continue.
 3. When you return, WeldSuite starts your trial and opens your workspace.
 
-Nothing is charged today. Your card is charged for the plan, seats and billing period you chose when the trial ends, unless you cancel before then. During the trial you can change the plan, the seats or the billing period in **Settings** under **Billing**; changes apply at once and cost nothing until the trial ends. Members who are not an owner or admin see a message asking an owner or admin to start the trial.
+To check your payment method, the checkout charges €0.02, which is refunded right away. Nothing else is charged today. The plan, seats and billing period you chose are charged to that payment method when the trial ends, unless you cancel before then. With iDEAL or Bancontact, later charges are collected by SEPA direct debit. During the trial you can change the plan, the seats or the billing period in **Settings** under **Billing**; changes apply at once and cost nothing until the trial ends. Members who are not an owner or admin see a message asking an owner or admin to start the trial.
 
 If nobody starts a trial, the workspace and its data are deleted 30 days after it was created. The trial screen shows that date. Workspaces that were already on the Free plan keep it.
 

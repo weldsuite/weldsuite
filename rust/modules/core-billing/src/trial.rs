@@ -1,25 +1,29 @@
 //! A new workspace's trial (ADR BILL-020). Where plan billing is on, a new
 //! workspace has no plan and `paid_plan_required` set (onboarding), and the
 //! platform shows nothing but its trial screen until a billing manager
-//! starts a [`TRIAL_DAYS`]-day trial of a paid plan with a card. There is no
-//! Free plan to start on.
+//! starts a [`TRIAL_DAYS`]-day trial of a paid plan with a payment method.
+//! There is no Free plan to start on.
 //!
-//! - **Starting it** (`POST /api/billing/trial`, [`checkout`]): a zero-amount
-//!   first payment by card, as when a payment method is added, whose charge
-//!   row names the plan, seats, cycle and seat price. The billing details are
-//!   required, as at checkout: the first charge is invoiced to them.
-//! - **Once Mollie confirms the card** ([`start`], when the payment settles):
-//!   the plan runs as `trialing` for [`TRIAL_DAYS`] days, the card is the
-//!   default mandate, the plan's credits are granted for the trial, and the
-//!   account's next charge is the trial's end, so the renewal job makes the
-//!   first charge then, for the plan, seats and cycle the trial has by then.
+//! - **Starting it** (`POST /api/billing/trial`, [`checkout`]): a first
+//!   payment of [`VERIFICATION_CENTS`] by card, iDEAL or Bancontact
+//!   ([`TRIAL_METHODS`]), whose charge row names the plan, seats, cycle and
+//!   seat price. iDEAL and Bancontact leave a SEPA Direct Debit mandate
+//!   (`settle::save_mandate`). The billing details are required, as at
+//!   checkout: the first charge is invoiced to them.
+//! - **Once Mollie confirms the payment** ([`start`], when the payment
+//!   settles): the plan runs as `trialing` for [`TRIAL_DAYS`] days, the
+//!   payment's mandate is the default, the plan's credits are granted for
+//!   the trial, and the account's next charge is the trial's end, so the
+//!   renewal job makes the first charge then, for the plan, seats and cycle
+//!   the trial has by then. The verification amount is refunded
+//!   ([`refund_verification`]) and never invoiced.
 //! - **During the trial** ([`change_during_trial`]) plan, seats and cycle
 //!   change at once and cost nothing; cancelling ends the plan when the
 //!   trial ends.
 //! - **[`REMINDER_DAYS`] before it ends** ([`remind_ending`], in the hourly
-//!   renewal job) the billing owners are emailed what the card will be
-//!   charged and when, with the plan, seats and cycle, once per trial. A
-//!   trial set to end at its end gets no reminder.
+//!   renewal job) the billing owners are emailed what will be charged and
+//!   when, with the plan, seats and cycle, once per trial. A trial set to
+//!   end at its end gets no reminder.
 //! - **No Free to fall back to:** `paid_plan_required` stays set, so a trial
 //!   that is cancelled, or whose first charge fails past the grace period,
 //!   ends with the 30 days before deletion of `engine::end_subscription`,
@@ -35,7 +39,7 @@ use sea_orm::{
 use time::OffsetDateTime;
 use weldsuite_db::{OrmConn, PgPool, orm};
 use weldsuite_kit::{ApiError, generate_id};
-use weldsuite_mollie::Payment;
+use weldsuite_mollie::{Payment, PaymentStatus};
 use weldsuite_ports::OutboundHttp;
 use weldsuite_schema::master::{billing_accounts, workspaces};
 
@@ -64,14 +68,36 @@ pub const TRIAL_DAYS: i64 = 14;
 /// its first run after the trial's end, so the two are seven days apart.
 pub const REMINDER_DAYS: i64 = 7;
 
+/// The payment methods a trial starts with. A card leaves a card mandate;
+/// iDEAL and Bancontact, how most Dutch and Belgian businesses pay online,
+/// leave a SEPA Direct Debit mandate that the renewal job charges the same
+/// way.
+pub const TRIAL_METHODS: [&str; 3] = ["creditcard", "ideal", "bancontact"];
+
+/// What the trial's first payment charges, in cents, to confirm the payment
+/// method: the least every one of [`TRIAL_METHODS`] takes. Only a card can be
+/// charged nothing, and Bancontact takes at least €0.02. It is refunded once
+/// paid ([`refund_verification`]), so starting a trial still costs nothing,
+/// and it is never invoiced.
+pub const VERIFICATION_CENTS: i64 = 2;
+
 /// When a trial that starts at `start` ends: its first charge.
 pub fn trial_end(start: OffsetDateTime) -> OffsetDateTime {
     start + time::Duration::days(TRIAL_DAYS)
 }
 
-/// `POST /api/billing/trial`: the hosted card checkout that starts the
-/// workspace's trial of `input`'s plan, seats and cycle once paid (nothing:
-/// it saves the card).
+/// The trial's first payment: [`VERIFICATION_CENTS`], with no lines and no
+/// VAT, as it is refunded and never invoiced.
+fn verification_charge(country: &str) -> Charge {
+    let mut charge = engine::empty_charge(country);
+    charge.net = VERIFICATION_CENTS;
+    charge.gross = VERIFICATION_CENTS;
+    charge
+}
+
+/// `POST /api/billing/trial`: the hosted checkout that starts the
+/// workspace's trial of `input`'s plan, seats and cycle once paid
+/// ([`VERIFICATION_CENTS`], refunded: it saves the payment method).
 pub async fn checkout(
     state: &BillingState,
     master: &PgPool,
@@ -113,7 +139,7 @@ pub async fn checkout(
     let (_, customer) =
         engine::ensure_customer(state, master, &http, &workspace, Some(&details)).await?;
     let language = details.language();
-    let charge = engine::empty_charge(&details.country);
+    let charge = verification_charge(&details.country);
     let meta = ChargeMeta {
         purpose: Purpose::Trial,
         charge: charge.clone(),
@@ -150,16 +176,74 @@ pub async fn checkout(
         input.success_url.as_deref(),
         input.cancel_url.as_deref(),
         Some(language.as_str()),
-        vec!["creditcard".to_owned()],
+        TRIAL_METHODS
+            .iter()
+            .map(|method| (*method).to_owned())
+            .collect(),
     )
     .await?;
     tracing::info!(workspace = %workspace.id, row = %row.id, plan = %plan.id, seats = input.seats, "billing: trial checkout started");
     Ok(url)
 }
 
-/// The trial's card was confirmed (`paid_at`): start the trial, inside the
-/// charge row's transaction. A second trial payment (two tabs) only saves
-/// its card.
+/// Refunds what a trial's first payment charged ([`VERIFICATION_CENTS`]) once
+/// it is paid: when the trial started, when it had started already (a second
+/// tab) and when the workspace is gone. Mollie calls again once the refund
+/// goes through; the payment then shows it, and nothing more is refunded. A
+/// failure is logged loudly: staff refund it with `weldsuite admin billing
+/// refund`.
+pub(crate) async fn refund_verification(state: &BillingState, row_id: &str, payment: &Payment) {
+    let Some(amount) = payment.amount.clone().filter(|amount| amount.cents > 0) else {
+        return;
+    };
+    if payment.status != PaymentStatus::Paid || payment.reversed_cents() > 0 {
+        return;
+    }
+    let Some(http) = state.http.clone() else {
+        tracing::error!(row = row_id, payment = %payment.id, "billing: trial verification NOT refunded (no client)");
+        return;
+    };
+    // A refund asked for on an earlier call, which the payment doesn't show yet.
+    match state.mollie.refunds(&http, &payment.id).await {
+        Ok(refunds)
+            if refunds
+                .iter()
+                .any(|refund| !matches!(refund.status.as_str(), "failed" | "canceled")) =>
+        {
+            return;
+        }
+        Ok(_) => {}
+        Err(error) => {
+            tracing::warn!(%error, row = row_id, payment = %payment.id, "billing: trial verification refunds unreadable, refunding");
+        }
+    }
+    match state
+        .mollie
+        .refund(
+            &http,
+            &payment.id,
+            &amount,
+            "WeldSuite: payment method check",
+            &format!("refund:trial:{row_id}"),
+        )
+        .await
+    {
+        Ok(refund) => {
+            settle::record_full_refund(&state.master, row_id).await;
+            tracing::info!(row = row_id, payment = %payment.id, refund = %refund.id, "billing: trial verification refunded");
+        }
+        Err(error) => tracing::error!(
+            %error,
+            row = row_id,
+            payment = %payment.id,
+            "billing: trial verification NOT refunded; refund it with weldsuite admin billing refund"
+        ),
+    }
+}
+
+/// The trial's payment method was confirmed (`paid_at`): start the trial,
+/// inside the charge row's transaction. A second trial payment (two tabs)
+/// only saves its mandate.
 pub(crate) async fn start(
     state: &BillingState,
     tx: &impl ConnectionTrait,

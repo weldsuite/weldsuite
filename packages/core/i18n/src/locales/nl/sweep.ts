@@ -2430,7 +2430,7 @@ export const sweep = {
       "overviewDescription": "Beheer uw abonnement en gebruik",
       "freeTrial": "Gratis proefperiode",
       "activeBadge": "Actief",
-      "onFreeTrialNoEndDate": "U heeft een gratis proefperiode. Uw kaart wordt belast wanneer deze eindigt, tenzij u opzegt.",
+      "onFreeTrialNoEndDate": "U heeft een gratis proefperiode. Wanneer deze eindigt, wordt het bedrag afgeschreven, tenzij u opzegt.",
       "choosePlanToStart": "Kies een abonnement om te beginnen",
       "noActivePlan": "Geen actief abonnement",
       "teamMembers": "Teamleden",
@@ -2442,7 +2442,7 @@ export const sweep = {
       "viewAll": "Alles bekijken",
       "inclTax": "(incl. {amount} btw)",
       "cancel": "Annuleren",
-      "trialEndsOn": "Uw gratis proefperiode eindigt op {date}. Daarna wordt uw kaart belast, tenzij u opzegt."
+      "trialEndsOn": "Uw gratis proefperiode eindigt op {date}. Daarna wordt het bedrag afgeschreven, tenzij u opzegt."
     },
     "profile": {
       "title": "Profiel",

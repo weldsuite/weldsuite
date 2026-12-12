@@ -30,7 +30,7 @@ export interface BillingTrialEmailProps {
   amount: string;
   /**
    * Formatted by the sender (`24 december 2026`): for `ending`, when the trial
-   * ends and the card is charged; for `deletion`, when the workspace is deleted.
+   * ends and the payment method is charged; for `deletion`, when the workspace is deleted.
    */
   date: string;
   /** Settings › Billing. */

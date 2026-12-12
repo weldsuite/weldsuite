@@ -52,7 +52,7 @@ export function trialSeatPrice(plan: Pick<Billing.BillingPlan, 'monthlyPrice' | 
   return cycle === 'yearly' ? yearlyPriceOf(plan) : plan.monthlyPrice;
 }
 
-/** What the card is charged when the trial ends, in cents and before VAT. */
+/** What the payment method is charged when the trial ends, in cents and before VAT. */
 export function trialFirstCharge(
   plan: Pick<Billing.BillingPlan, 'monthlyPrice' | 'yearlyPrice'>,
   seats: number,
@@ -61,7 +61,7 @@ export function trialFirstCharge(
   return trialSeatPrice(plan, cycle) * Math.max(seats, 0);
 }
 
-/** The day the trial ends and the card is charged. */
+/** The day the trial ends and the payment method is charged. */
 export function trialChargeDate(from: Date, trialDays: number | undefined): Date {
   const end = new Date(from);
   end.setDate(end.getDate() + (trialDays && trialDays > 0 ? trialDays : DEFAULT_TRIAL_DAYS));

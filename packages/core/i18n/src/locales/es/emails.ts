@@ -353,7 +353,7 @@ export const emails: Strings<typeof en> = {
       subject: 'Tu prueba de "{workspace}" termina el {date}',
       preview: 'El {date} cobraremos {amount} en tu tarjeta.',
       heading: 'Tu prueba termina el {date}',
-      body: 'La prueba del plan {plan} de {workspace} termina el {date}. Ese día cobraremos {amount} en la tarjeta que añadiste y el plan continuará.',
+      body: 'La prueba del plan {plan} de {workspace} termina el {date}. Ese día cobraremos {amount} con el método de pago que añadiste y el plan continuará.',
       note: 'Para cambiar el plan, los puestos o el ciclo de facturación, o para cancelar, ve a Ajustes › Facturación antes del {date}. Si cancelas, no se cobra nada. Recibes este correo porque gestionas la facturación del espacio de trabajo.',
       button: 'Gestionar facturación',
     },

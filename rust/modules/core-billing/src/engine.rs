@@ -976,7 +976,7 @@ pub(crate) fn empty_charge(country: &str) -> Charge {
 
 /// `POST /payment-methods/setup-intent`: a zero-amount first payment by card
 /// that leaves a new mandate (iDEAL and SEPA Direct Debit mandates come from
-/// paying: a checkout, or a past-due charge).
+/// paying: a checkout, a trial's first payment, or a past-due charge).
 pub async fn mandate_checkout(
     state: &BillingState,
     master: &PgPool,
