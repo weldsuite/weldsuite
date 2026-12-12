@@ -90,7 +90,25 @@ export interface ClientOptions {
   webVitals?: boolean;
   /** The web vitals plugin, when the app bundles it; otherwise it is loaded from `{host}/v.js`. */
   vitals?: VitalsFactory;
+  /**
+   * Changes what a batch says before it leaves (`redactPage` from `init()`,
+   * ./redact.ts): its events and profile updates, in place.
+   */
+  beforeSend?: (events: WireEvent[], people: WirePeopleOp[]) => void;
 }
+
+/** A page as events describe it: its address and title. */
+export interface PageDescription {
+  url: string;
+  title: string;
+}
+
+/**
+ * Rewrites a page's address and title before events carry them. Gets the
+ * page being described, or a referrer (with an empty title), which may be
+ * another site's address. Must return an absolute URL.
+ */
+export type PageRedactor = (page: PageDescription) => PageDescription;
 
 /** The public API: `window.weldpanel`, and what `init()` returns. */
 export interface WeldPanel {
@@ -808,6 +826,7 @@ export function createClient(options: ClientOptions): Client {
     timer = undefined;
     if (!queue.length) return Promise.resolve();
     const ops = state ? people.splice(0, MAX_PEOPLE_OPS_PER_BATCH) : [];
+    if (options.beforeSend) options.beforeSend(queue, ops);
     const batches = buildBatches({ token, consent: state !== null, events: queue, people: ops, groups: groupOps.splice(0, MAX_GROUP_OPS_PER_BATCH) });
     queue = [];
     return Promise.all(batches.map((b) => send(JSON.stringify(b), beacon))).then(() => undefined);

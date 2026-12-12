@@ -1437,6 +1437,9 @@ importers:
       '@weldsuite/panel-domain':
         specifier: workspace:*
         version: link:../../../packages/domains/panel
+      '@weldsuite/panel-sdk':
+        specifier: workspace:*
+        version: link:../../../packages/sdk/panel-sdk
       '@weldsuite/payroll-domain':
         specifier: workspace:*
         version: link:../../../packages/domains/payroll
