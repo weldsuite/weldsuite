@@ -19,7 +19,7 @@ use sea_orm::{
 };
 use serde_json::{Value, json};
 use time::OffsetDateTime;
-use weldsuite_db::{OrmConn, orm};
+use weldsuite_db::{OrmConn, PgPool, orm};
 use weldsuite_mollie::{Payment, PaymentStatus};
 use weldsuite_schema::master::{billing_accounts, billing_invoices, billing_payments, workspaces};
 
@@ -123,6 +123,10 @@ pub async fn settle_payment(
             crate::wallet::notify_auto_top_up_failed(state, &row.workspace_id, credits).await;
         }
         _ => {}
+    }
+    // The trial's first payment only confirmed the payment method.
+    if meta.purpose == Purpose::Trial {
+        crate::trial::refund_verification(state, &row.id, payment).await;
     }
     Ok(settled)
 }
@@ -297,21 +301,7 @@ async fn refund_duplicate(state: &BillingState, row_id: &str, payment: &Payment)
         .await
     {
         Ok(refund) => {
-            if let Err(error) = billing_payments::Entity::update_many()
-                .col_expr(
-                    billing_payments::Column::RefundedAmount,
-                    Expr::col(billing_payments::Column::Amount),
-                )
-                .col_expr(
-                    billing_payments::Column::UpdatedAt,
-                    Expr::current_timestamp(),
-                )
-                .filter(billing_payments::Column::Id.eq(row_id))
-                .exec(&orm(&state.master))
-                .await
-            {
-                tracing::error!(%error, row = row_id, "billing: duplicate refund not recorded");
-            }
+            record_full_refund(&state.master, row_id).await;
             tracing::warn!(row = row_id, payment = %payment.id, refund = %refund.id, "billing: duplicate checkout refunded");
         }
         Err(error) => tracing::error!(
@@ -320,6 +310,26 @@ async fn refund_duplicate(state: &BillingState, row_id: &str, payment: &Payment)
             payment = %payment.id,
             "billing: duplicate checkout NOT refunded; refund it with weldsuite admin billing refund"
         ),
+    }
+}
+
+/// Records that the row's payment was refunded in full, before Mollie calls
+/// back with it. A failure is logged: Mollie's next call records it anyway.
+pub(crate) async fn record_full_refund(master: &PgPool, row_id: &str) {
+    if let Err(error) = billing_payments::Entity::update_many()
+        .col_expr(
+            billing_payments::Column::RefundedAmount,
+            Expr::col(billing_payments::Column::Amount),
+        )
+        .col_expr(
+            billing_payments::Column::UpdatedAt,
+            Expr::current_timestamp(),
+        )
+        .filter(billing_payments::Column::Id.eq(row_id))
+        .exec(&orm(master))
+        .await
+    {
+        tracing::error!(%error, row = row_id, "billing: refund not recorded");
     }
 }
 
@@ -723,7 +733,9 @@ async fn try_issue_invoice(state: &BillingState, row: &ChargeRow) -> BillingResu
     let (Some(meta), Some(payment_id)) = (row.meta(), row.provider_payment_id.clone()) else {
         return Ok(());
     };
-    if meta.charge.gross <= 0 {
+    // A trial's first payment only checks the payment method: it is
+    // refunded, so it has no invoice.
+    if meta.charge.gross <= 0 || meta.purpose == Purpose::Trial {
         return Ok(());
     }
     let Some(customer) = meta.customer.clone() else {

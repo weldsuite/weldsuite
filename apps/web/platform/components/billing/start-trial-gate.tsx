@@ -5,13 +5,14 @@
  * `trialAvailable: true` the whole app is blocked behind this screen (wired in
  * `WorkspaceLockGate`, so `/auth`, `/onboarding`, `/invite` and the other
  * minimal routes still bypass it). An owner or admin picks Starter or
- * Business, a cycle and the seats, and adds a card through Mollie (a EUR 0
- * card payment that saves a mandate, `POST /billing/trial`). Nothing is
- * charged for the trial; the card is charged when it ends.
+ * Business, a cycle and the seats, and adds a payment method through Mollie:
+ * a card, iDEAL or Bancontact (a EUR 0.02 payment that saves a mandate and is
+ * refunded, `POST /billing/trial`). Nothing is charged for the trial; the
+ * payment method is charged when it ends.
  *
  * The same component shows the other screens of that flow: waiting for the
- * webhook after Mollie sends the browser back, and a retry when the card step
- * failed. What it shows is decided in `trial-gate.ts`.
+ * webhook after Mollie sends the browser back, and a retry when the payment
+ * step failed. What it shows is decided in `trial-gate.ts`.
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';

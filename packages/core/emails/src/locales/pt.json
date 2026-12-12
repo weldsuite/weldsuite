@@ -358,9 +358,9 @@
     "chargedOn": "Charged on",
     "ending": {
       "subject": "Your trial for \"{workspace}\" ends on {date}",
-      "preview": "We charge {amount} to your card on {date}.",
+      "preview": "We charge {amount} to your payment method on {date}.",
       "heading": "Your trial ends on {date}",
-      "body": "The {plan} trial of {workspace} ends on {date}. We then charge {amount} to the card you added, and the plan carries on.",
+      "body": "The {plan} trial of {workspace} ends on {date}. We then charge {amount} to the payment method you added, and the plan carries on.",
       "note": "To change the plan, the seats or the billing cycle, or to cancel, go to Settings › Billing before {date}. If you cancel, nothing is charged. You get this email because you manage billing for the workspace.",
       "button": "Manage billing"
     },

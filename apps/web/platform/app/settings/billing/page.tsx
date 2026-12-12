@@ -382,7 +382,7 @@ function describePlanStatus(
   ts: BillingStrings,
   language: string,
 ): string {
-  // The free trial: the card is charged when it ends (unless the plan is cancelled, which ends it instead).
+  // The free trial: the payment method is charged when it ends (unless the plan is cancelled, which ends it instead).
   if (subscription?.status === 'trialing' && subscription.trialEndsAt && !subscription.cancelAtPeriodEnd) {
     return ts.trialEndsCharge.replace('{date}', formatLongDate(subscription.trialEndsAt, language));
   }

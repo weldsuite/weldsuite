@@ -9,8 +9,8 @@
 use sea_orm::sea_query::extension::postgres as pg;
 use sea_orm::sea_query::{Expr, Func, OnConflict};
 use sea_orm::{
-    ActiveValue::Set, ColumnTrait, ConnectionTrait, DbErr, EntityTrait, QueryFilter, QueryOrder,
-    QuerySelect,
+    ActiveValue::Set, ColumnTrait, Condition, ConnectionTrait, DbErr, EntityTrait, QueryFilter,
+    QueryOrder, QuerySelect,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -39,9 +39,10 @@ pub(crate) enum Purpose {
     PayLink,
     /// A new payment method: a zero-amount first payment.
     Mandate,
-    /// A new workspace's trial (ADR BILL-020): a zero-amount first payment
-    /// by card whose mandate starts the trial of the plan it names; the
-    /// first charge is the renewal when the trial ends.
+    /// A new workspace's trial (ADR BILL-020): a €0.02 first payment by
+    /// card, iDEAL or Bancontact whose mandate starts the trial of the plan
+    /// it names. It is refunded once paid and never invoiced; the first
+    /// charge is the renewal when the trial ends.
     Trial,
     /// A credit package (BILL-013's top-up), its VAT on top: the payment is
     /// the top-up's, this row prices and invoices it ([`crate::top_up`]).
@@ -399,7 +400,9 @@ impl ChargeRow {
         Ok(())
     }
 
-    /// Paid charges still without their invoice (the issuer was down).
+    /// Paid charges still without their invoice (the issuer was down). A
+    /// trial's first payment never gets one: it only checks the payment
+    /// method and is refunded.
     pub(crate) async fn paid_without_invoice(
         master: &PgPool,
         limit: u64,
@@ -410,6 +413,11 @@ impl ChargeRow {
             .filter(P::Status.eq("succeeded"))
             .filter(P::InvoiceId.is_null())
             .filter(P::Amount.gt(0))
+            .filter(
+                Condition::any()
+                    .add(P::Kind.is_null())
+                    .add(P::Kind.ne(Purpose::Trial.as_str())),
+            )
             .order_by_asc(P::PaidAt)
             .limit(limit)
             .all(&orm(master))

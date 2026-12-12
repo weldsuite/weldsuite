@@ -111,10 +111,16 @@ describe('StartTrialGate', () => {
     expect(screen.getByLabelText('Seats')).toHaveValue(3);
   });
 
-  it('says nothing is charged today, what the card is charged, and when the workspace is deleted', () => {
+  it('says nothing is paid today, what is charged when, and when the workspace is deleted', () => {
     renderGate();
-    expect(screen.getByText(/No charge today\. Your card is charged €87 on/)).toBeInTheDocument();
+    expect(screen.getByText(/Nothing to pay today: we check your payment method with €0\.02/)).toBeInTheDocument();
+    expect(screen.getByText(/You are charged €87 on/)).toBeInTheDocument();
     expect(screen.getByText(/this workspace is deleted on/)).toBeInTheDocument();
+  });
+
+  it('names the payment methods a trial starts with', () => {
+    renderGate();
+    expect(screen.getByText(/add a payment method to begin: a card, iDEAL or Bancontact/)).toBeInTheDocument();
   });
 
   it('starts the trial with the chosen plan, seats and cycle and redirects to Mollie', async () => {
@@ -179,7 +185,7 @@ describe('StartTrialGate', () => {
     expect(onCheckAgain).toHaveBeenCalled();
   });
 
-  it('offers a retry when the card step failed', async () => {
+  it('offers a retry when the payment step failed', async () => {
     const user = userEvent.setup();
     const { onTryAgain } = renderGate('failed');
     expect(screen.getByRole('heading', { name: 'Your trial has not started' })).toBeInTheDocument();

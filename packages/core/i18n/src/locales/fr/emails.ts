@@ -351,9 +351,9 @@ export const emails: Strings<typeof en> = {
     chargedOn: 'Prélevé le',
     ending: {
       subject: 'Votre essai pour "{workspace}" se termine le {date}',
-      preview: 'Nous prélèverons {amount} sur votre carte le {date}.',
+      preview: 'Nous prélèverons {amount} via votre moyen de paiement le {date}.',
       heading: 'Votre essai se termine le {date}',
-      body: "L'essai de l'offre {plan} pour {workspace} se termine le {date}. Nous prélèverons alors {amount} sur la carte que vous avez ajoutée, et l'offre continue.",
+      body: "L'essai de l'offre {plan} pour {workspace} se termine le {date}. Nous prélèverons alors {amount} via le moyen de paiement que vous avez ajouté, et l'offre continue.",
       note: "Pour changer d'offre, de nombre de sièges ou de cycle de facturation, ou pour résilier, rendez-vous dans Paramètres › Facturation avant le {date}. Si vous résiliez, rien n'est prélevé. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.",
       button: 'Gérer la facturation',
     },

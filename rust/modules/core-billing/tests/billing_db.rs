@@ -89,6 +89,8 @@ struct FakeMollie {
     next: Mutex<u32>,
     recurring_status: Mutex<String>,
     created: Mutex<Vec<Value>>,
+    /// The refunds asked for: the payment and the refund.
+    refunds: Mutex<Vec<(String, Value)>>,
 }
 
 impl FakeMollie {
@@ -107,6 +109,17 @@ impl FakeMollie {
             .last()
             .cloned()
             .expect("a payment")
+    }
+
+    /// The refunds of payment `id`, in order.
+    fn refunds_of(&self, id: &str) -> Vec<Value> {
+        self.refunds
+            .lock()
+            .expect("lock")
+            .iter()
+            .filter(|(payment, _)| payment == id)
+            .map(|(_, refund)| refund.clone())
+            .collect()
     }
 }
 
@@ -160,6 +173,36 @@ impl DynOutboundHttp for FakeMollie {
                     .expect("lock")
                     .insert(id, payment.clone());
                 answer(201, payment)
+            }
+            // As Mollie: the payment shows what was refunded of it at once.
+            ("POST", p) if p.starts_with("/payments/") && p.ends_with("/refunds") => {
+                let body: Value =
+                    serde_json::from_slice(request.body.as_deref().unwrap_or_default())
+                        .expect("json");
+                let id = p
+                    .trim_start_matches("/payments/")
+                    .trim_end_matches("/refunds")
+                    .to_owned();
+                let mut refunds = self.refunds.lock().expect("lock");
+                let refund = json!({
+                    "id": format!("re_billingdb{}", refunds.len() + 1),
+                    "status": "pending",
+                    "amount": body["amount"],
+                    "description": body["description"],
+                });
+                refunds.push((id.clone(), refund.clone()));
+                if let Some(payment) = self.payments.lock().expect("lock").get_mut(&id) {
+                    payment["amountRefunded"] = body["amount"].clone();
+                }
+                answer(201, refund)
+            }
+            ("GET", p) if p.starts_with("/payments/") && p.contains("/refunds") => {
+                let id = p.trim_start_matches("/payments/");
+                let id = id.split('/').next().unwrap_or_default();
+                answer(
+                    200,
+                    json!({ "_embedded": { "refunds": self.refunds_of(id) } }),
+                )
             }
             ("GET", p) if p.starts_with("/payments/") => {
                 let id = p.trim_start_matches("/payments/");
@@ -460,13 +503,26 @@ async fn account(master: &PgPool) -> Value {
 }
 
 async fn pay(state: &BillingState, mollie: &FakeMollie, id: &str, now: OffsetDateTime) -> Settled {
+    let card = json!({ "cardNumber": "4242", "cardLabel": "Visa" });
+    pay_by(state, mollie, id, now, "creditcard", &card).await
+}
+
+/// [`pay`] by `method`, with its `details`.
+async fn pay_by(
+    state: &BillingState,
+    mollie: &FakeMollie,
+    id: &str,
+    now: OffsetDateTime,
+    method: &str,
+    details: &Value,
+) -> Settled {
     mollie.set(
         id,
         &json!({
             "status": "paid",
             "mandateId": "mdt_billingdb1",
-            "method": "creditcard",
-            "details": { "cardNumber": "4242", "cardLabel": "Visa" },
+            "method": method,
+            "details": details,
             "paidAt": weldsuite_core_billing::period::iso(now),
         }),
     );
@@ -1543,7 +1599,8 @@ async fn a_new_workspace_trial_from_card_to_first_charge() {
         cancel_url: None,
     };
 
-    // 1. The trial checkout: a card payment of nothing that saves a mandate.
+    // 1. The trial checkout: €0.02 by card, iDEAL or Bancontact (the least
+    // Bancontact takes), which saves a mandate.
     let url = trial::checkout(&state, &master, None, &actor, &input(2))
         .await
         .expect("trial checkout");
@@ -1553,24 +1610,36 @@ async fn a_new_workspace_trial_from_card_to_first_charge() {
     );
     let first = mollie.last_created();
     assert_eq!(first["sequenceType"], "first");
-    assert_eq!(first["amount"]["value"], "0.00");
-    assert_eq!(first["method"], json!(["creditcard"]));
+    assert_eq!(first["amount"]["value"], "0.02");
+    assert_eq!(
+        first["method"],
+        json!(["creditcard", "ideal", "bancontact"])
+    );
     assert!(
         workspace(&master).await["status"].is_null(),
-        "not before the card"
+        "not before the payment"
     );
 
     // 2. The card is confirmed: two seats of Business, trialing for 14 days,
-    // the first charge at its end, the plan's credits, no invoice.
+    // the first charge at its end, the plan's credits, no invoice, and the
+    // €0.02 refunded, once.
     let t0 = datetime!(2026-12-10 09:00:00 UTC);
     assert_eq!(
         pay(&state, &mollie, "tr_billingdb1", t0).await,
         Settled::TrialStarted
     );
+    let refunds = mollie.refunds_of("tr_billingdb1");
+    assert_eq!(refunds.len(), 1, "{refunds:?}");
+    assert_eq!(refunds[0]["amount"]["value"], "0.02");
     assert!(matches!(
         pay(&state, &mollie, "tr_billingdb1", t0).await,
         Settled::Recorded(_)
     ));
+    assert_eq!(
+        mollie.refunds_of("tr_billingdb1").len(),
+        1,
+        "Mollie calling again refunds nothing more"
+    );
     let ws = workspace(&master).await;
     assert_eq!(ws["plan"], PLAN);
     assert_eq!(ws["seats"], 2);
@@ -1705,6 +1774,88 @@ async fn a_new_workspace_trial_from_card_to_first_charge() {
     assert_eq!(notice.plan_name, "Business");
     assert!(!notice.trial, "it ended as a paid plan");
     assert_eq!(notice.recipients, ["billing@billingdb.test"]);
+
+    reset(&master, &tenant).await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_trial_started_with_ideal_is_charged_by_direct_debit() {
+    let Some((master, tenant)) = databases().await else {
+        eprintln!("skipped: WELDSUITE_TEST_MASTER_URL / WELDSUITE_TEST_TENANT_URL unset");
+        return;
+    };
+    let _serial = serial().await;
+    reset(&master, &tenant).await;
+    seed_plans(&master).await;
+    seed_details(&tenant).await;
+    exec(
+        &master,
+        "insert into workspaces (id, clerk_org_id, name, slug, plan_id, is_active, paid_plan_required,
+             scheduled_deletion_at)
+         values ($1, $2, 'Billing DB', 'billing-db-test', null, true, true, '2027-01-09 09:00:00')",
+        &[WS, ORG],
+    )
+    .await;
+    let mollie = Arc::new(FakeMollie::default());
+    *mollie.recurring_status.lock().expect("lock") = "paid".to_owned();
+    let issuer = Arc::new(CountingIssuer::default());
+    let inboxes = Arc::new(FakeInboxes::default());
+    let mailer = Arc::new(RecordingMailer::default());
+    let state = state(&master, &tenant, &mollie, &issuer, &inboxes, &mailer);
+    let actor = Actor {
+        workspace_id: WS.to_owned(),
+        user_id: Some("user_billingdb".to_owned()),
+        tenant: Some(tenant.clone()),
+    };
+    let input = CheckoutInput {
+        plan_id: PLAN.to_owned(),
+        seats: 2,
+        cycle: Cycle::Monthly,
+        success_url: None,
+        cancel_url: None,
+    };
+    trial::checkout(&state, &master, None, &actor, &input)
+        .await
+        .expect("trial checkout");
+
+    // Paid with iDEAL: the trial starts on the SEPA Direct Debit mandate the
+    // payment left, and the €0.02 is refunded.
+    let ideal =
+        json!({ "consumerName": "Billing DB B.V.", "consumerAccount": "NL91ABNA0417164300" });
+    let t0 = datetime!(2026-12-10 09:00:00 UTC);
+    assert_eq!(
+        pay_by(&state, &mollie, "tr_billingdb1", t0, "ideal", &ideal).await,
+        Settled::TrialStarted
+    );
+    let ws = workspace(&master).await;
+    assert_eq!(ws["status"], "trialing");
+    let acc = account(&master).await;
+    assert_eq!(acc["mandate_id"], "mdt_billingdb1");
+    assert_eq!(acc["mandate_method"], "directdebit");
+    assert_eq!(mollie.refunds_of("tr_billingdb1").len(), 1);
+    assert!(
+        issuer.issued.lock().expect("lock").is_empty(),
+        "never invoiced"
+    );
+
+    // The trial ends: the first charge goes on that mandate.
+    let report = run_renewals(&state, datetime!(2026-12-24 09:30:00 UTC)).await;
+    assert_eq!(report.charged, 1, "{report:?}");
+    let charge = mollie.last_created();
+    assert_eq!(charge["sequenceType"], "recurring");
+    assert_eq!(charge["mandateId"], "mdt_billingdb1");
+    // The renewal is invoiced once paid, but the renewal job's retry of paid
+    // charges without an invoice leaves the trial's refunded €0.02 alone.
+    assert_eq!(report.invoices_issued, 0, "{report:?}");
+    assert!(
+        issuer
+            .issued
+            .lock()
+            .expect("lock")
+            .iter()
+            .all(|request| request.payment_id != "tr_billingdb1"),
+        "the trial payment is never invoiced"
+    );
 
     reset(&master, &tenant).await;
 }
