@@ -257,13 +257,21 @@ async fn claim(master: &PgPool, row: &DueRow, window: Window) -> bool {
 
 /// A workspace whose send hour just began and that has no due row listed:
 /// its first digest, unless a pass already claimed today (a row due later).
+/// The claim creates the row only where there is none, so of two runs that
+/// race to it one sends; a claim that could not be written sends nothing.
 async fn first_claim(master: &PgPool, workspace_id: &str, window: Window, at: Timestamp) -> bool {
     match due_index::read_due(master, DUE_KIND, workspace_id).await {
         Ok(None) => {
-            if let Some(tomorrow) = offset(window.tomorrow) {
-                due_index::set_due(master, DUE_KIND, workspace_id, tomorrow).await;
+            let Some(tomorrow) = offset(window.tomorrow) else {
+                return false;
+            };
+            match due_index::insert_due(master, DUE_KIND, workspace_id, tomorrow).await {
+                Ok(inserted) => inserted,
+                Err(error) => {
+                    tracing::warn!(%error, workspace_id, "[DigestSweep] claim failed");
+                    false
+                }
             }
-            true
         }
         // Past the tick's limit: due all the same.
         Ok(Some(row)) if instant(row.next_due_at).is_some_and(|due| due <= at) => {

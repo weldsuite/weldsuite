@@ -10,7 +10,9 @@
 
 use sqlx::postgres::PgPoolOptions;
 use time::{Duration, OffsetDateTime};
-use weldsuite_db::due_index::{list_due, mark_due, run_sweep, set_due, settle};
+use weldsuite_db::due_index::{
+    insert_due, list_due, mark_due, read_due, run_sweep, set_due, settle,
+};
 
 #[tokio::test]
 async fn marks_only_pull_earlier_and_settles_respect_concurrent_writes() {
@@ -109,6 +111,49 @@ async fn a_set_moves_the_due_time_either_way() {
         .map(|row| row.workspace_id)
         .collect();
     assert_eq!(ids.len(), 2, "{ids:?}");
+
+    sqlx::query("delete from workspace_due_index where kind = $1")
+        .bind(&kind)
+        .execute(&pool)
+        .await
+        .expect("cleanup");
+}
+
+#[tokio::test]
+async fn an_insert_claims_a_workspace_only_once() {
+    let Ok(url) = std::env::var("WELDSUITE_TEST_MASTER_URL") else {
+        eprintln!("WELDSUITE_TEST_MASTER_URL not set; skipping");
+        return;
+    };
+    let pool = PgPoolOptions::new()
+        .max_connections(4)
+        .connect(&url)
+        .await
+        .expect("master database");
+    let kind = format!("test_{}", weldsuite_kit::generate_id("k"));
+    let now = OffsetDateTime::now_utc()
+        .replace_nanosecond(0)
+        .expect("whole second");
+
+    // Two runs racing for the same first claim: exactly one gets it.
+    let (first, second) = tokio::join!(
+        insert_due(&pool, &kind, "org_a", now + Duration::days(1)),
+        insert_due(&pool, &kind, "org_a", now + Duration::days(2)),
+    );
+    let won = [first.expect("insert"), second.expect("insert")];
+    assert_eq!(won.iter().filter(|won| **won).count(), 1, "{won:?}");
+    // A row that is there is left alone, whoever wrote it.
+    set_due(&pool, &kind, "org_b", now).await;
+    assert!(
+        !insert_due(&pool, &kind, "org_b", now + Duration::days(1))
+            .await
+            .expect("insert")
+    );
+    let row = read_due(&pool, &kind, "org_b")
+        .await
+        .expect("read")
+        .expect("row");
+    assert_eq!(row.next_due_at, now);
 
     sqlx::query("delete from workspace_due_index where kind = $1")
         .bind(&kind)
