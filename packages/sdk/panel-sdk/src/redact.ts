@@ -38,7 +38,8 @@ export function batchRewriter(
   /** `$initial_*` as events and profiles carry them, rewritten; other properties as they are. */
   const firstTouch = (props: Properties): Properties => {
     const out = { ...props };
-    if (typeof out.$initial_referrer === 'string') {
+    // `$direct` (no referrer) is not an address: it stays as it is.
+    if (typeof out.$initial_referrer === 'string' && out.$initial_referrer !== '$direct') {
       const u = new URL(address(out.$initial_referrer));
       out.$initial_referrer = (u.origin + u.pathname).slice(0, MAX_STRING);
       out.$initial_referring_domain = u.hostname;

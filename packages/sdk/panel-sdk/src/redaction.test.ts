@@ -66,6 +66,20 @@ describe('redactPage', () => {
     });
   });
 
+  it('keeps a direct visit direct, on events and on the profile', async () => {
+    history.replaceState(null, '', '/companies/cmp_1');
+    const { client, net } = setup({ consentMode: 'none' }, { redactPage: templates });
+    client.api.identify('usr_1');
+    await client.api.flush();
+
+    const direct = { $initial_referrer: '$direct', $initial_referring_domain: '$direct', $initial_landing_path: '/companies/:id' };
+    const [pageview] = byName(await net.events(), '$pageview');
+    expect(pageview.referrer).toBeUndefined();
+    expect(pageview.props).toEqual(direct);
+    const people = ([] as WirePeopleOp[]).concat(...(await net.sent()).map((s) => s.batch.people || []));
+    expect(people.find((op) => op.op === 'set_once')).toMatchObject({ props: direct });
+  });
+
   it('reports the rewritten path of the page a quick back left', async () => {
     vi.useFakeTimers();
     const { client, net } = setup({ consentMode: 'none' }, { redactPage: templates });
