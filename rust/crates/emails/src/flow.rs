@@ -1,15 +1,17 @@
 //! WeldFlow's emails (`packages/core/emails/src/templates/flow/`): a status
-//! report was published (`flow.status-report`) and a CRM contact is invited to
-//! the client project portal (`flow.portal-invitation`). Each function takes
-//! the template's props, picks the variant its React component would render
-//! and fills it in. [`period_label`] writes a report period the way
-//! `periodLabel` does in `format.ts`.
+//! report was published (`flow.status-report`), a CRM contact is invited to
+//! the client project portal (`flow.portal-invitation`) and a member's daily
+//! task digest (`flow.digest`). Each function takes the template's props,
+//! picks the variant its React component would render and fills it in.
+//! [`period_label`] writes a report period the way `periodLabel` does in
+//! `format.ts`.
 
 use std::collections::BTreeMap;
 
 use minijinja::Value;
 
-use crate::{EmailBrand, EmailError, EmailLocale, RenderedEmail, render};
+use crate::date::format_medium_date;
+use crate::{EmailBrand, EmailError, EmailLocale, RenderedEmail, format_date, render};
 
 /// The overall colour of a published report (`grey`, no data, is never published).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -126,6 +128,123 @@ pub fn portal_invitation(
         values.insert("invited_by".to_owned(), Value::from(by));
     }
     render("flow.portal-invitation", locale, brand, &flags, values)
+}
+
+/// One task in the daily digest (`DigestTask`).
+#[derive(Debug, Clone, Default)]
+pub struct DigestTask {
+    pub title: String,
+    /// The project's name; shown after the title when it is not blank.
+    pub project_name: Option<String>,
+    /// A personal (standalone) task: without a project name it reads
+    /// "Personal".
+    pub personal: bool,
+    /// ISO date-time the task is due; shown as a medium date ("Oct 5, 2026").
+    pub due_date: String,
+    /// Absolute link that opens the task (`/weldflow/task/{id}`).
+    pub url: String,
+}
+
+/// `FlowDigestEmailProps`.
+#[derive(Debug, Clone, Default)]
+pub struct FlowDigest {
+    pub first_name: String,
+    pub workspace_name: String,
+    pub overdue: Vec<DigestTask>,
+    pub due_today: Vec<DigestTask>,
+    pub due_this_week: Vec<DigestTask>,
+    /// IANA zone of the workspace; dates are shown in it (UTC when invalid).
+    pub timezone: Option<String>,
+    /// The digest's date (ISO), shown in the kicker as a long date.
+    pub date: String,
+    /// Absolute link to My Tasks.
+    pub tasks_url: String,
+    /// Absolute link to the digest's settings (Settings → Notifications).
+    pub settings_url: String,
+}
+
+/// Render `flow.digest`, the daily task digest, for one member: the sections
+/// that have tasks, each task linked with its project and due date. The
+/// subject counts the overdue tasks when there are any (variant `overdue`),
+/// else every task listed.
+pub fn digest(
+    locale: EmailLocale,
+    brand: &EmailBrand,
+    props: &FlowDigest,
+) -> Result<RenderedEmail, EmailError> {
+    let zone = zone_or(props.timezone.as_deref());
+    let mut flags = Vec::new();
+    let mut values = BTreeMap::new();
+    for (key, value) in [
+        ("first_name", &props.first_name),
+        ("workspace_name", &props.workspace_name),
+        ("tasks_url", &props.tasks_url),
+        ("settings_url", &props.settings_url),
+    ] {
+        values.insert(key.to_owned(), Value::from(value.as_str()));
+    }
+    values.insert(
+        "date".to_owned(),
+        Value::from(format_date(&props.date, locale, zone)?),
+    );
+    let lists = [
+        ("overdue", "overdue_count", &props.overdue),
+        ("today", "today_count", &props.due_today),
+        ("week", "week_count", &props.due_this_week),
+    ];
+    let mut total = 0;
+    for (list, count, tasks) in lists {
+        total += tasks.len();
+        values.insert(count.to_owned(), Value::from(tasks.len()));
+        values.insert(list.to_owned(), digest_rows(tasks, locale, zone)?);
+    }
+    values.insert("total".to_owned(), Value::from(total));
+    if !props.overdue.is_empty() {
+        flags.push("overdue");
+    }
+    render("flow.digest", locale, brand, &flags, values)
+}
+
+/// A section's rows: `task.projectName?.trim() || (task.personal ? t.personal
+/// : undefined)` picks the shape (`project`, `personal`, `plain`).
+fn digest_rows(tasks: &[DigestTask], locale: EmailLocale, zone: &str) -> Result<Value, EmailError> {
+    let rows = tasks
+        .iter()
+        .map(|task| {
+            let mut row = BTreeMap::new();
+            let shape = match trimmed(task.project_name.as_deref()) {
+                Some(project) => {
+                    row.insert("project".to_owned(), Value::from(project));
+                    "project"
+                }
+                None if task.personal => "personal",
+                None => "plain",
+            };
+            row.insert("shape".to_owned(), Value::from(shape));
+            row.insert("title".to_owned(), Value::from(task.title.as_str()));
+            row.insert("url".to_owned(), Value::from(task.url.as_str()));
+            row.insert(
+                "due".to_owned(),
+                Value::from(format_medium_date(&task.due_date, locale, zone)?),
+            );
+            Ok(Value::from(row))
+        })
+        .collect::<Result<Vec<_>, EmailError>>()?;
+    Ok(Value::from(rows))
+}
+
+/// The zone the props name when it is valid, else UTC (`zoneOr`).
+fn zone_or(zone: Option<&str>) -> &str {
+    match zone {
+        Some(zone)
+            if !zone.is_empty()
+                && zone.encode_utf16().count() <= 50
+                && jiff::tz::TimeZone::get(zone).is_ok() =>
+        {
+            zone
+        }
+        _ => "UTC",
+    }
 }
 
 /// `value?.trim()`, with an empty result counting as absent.

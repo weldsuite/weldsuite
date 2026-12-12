@@ -54,9 +54,10 @@ import type { EmailBrand } from '../packages/core/emails/src/brand';
 import { EmailLayout } from '../packages/core/emails/src/components/layout';
 import type { EmailTemplate } from '../packages/core/emails/src/define';
 import { formatDate, formatTime, formatWhen } from '../packages/core/emails/src/format';
-import { EMAIL_LOCALES, HAND_KEPT_EMAIL_LOCALES, emailStrings, type EmailLocale } from '../packages/core/emails/src/i18n';
+import { EMAIL_LOCALES, HAND_KEPT_EMAIL_LOCALES, emailStrings, fill, type EmailLocale } from '../packages/core/emails/src/i18n';
 import { renderEmail, renderHtml, renderTemplate } from '../packages/core/emails/src/render';
 import { formatReportNumber } from '../packages/core/emails/src/templates/desk/report';
+import { digestDueDate } from '../packages/core/emails/src/templates/flow/digest';
 import { alertConditionText, formatAlertPeriod, formatPanelValue } from '../packages/core/emails/src/templates/panel/monitor-text';
 import { templates, type TemplateId } from '../packages/core/emails/src/templates/index';
 import { theme } from '../packages/core/emails/src/theme';
@@ -750,6 +751,7 @@ const SPECS: Spec[] = [
   },
   panelUsageSpec(),
   deskReportSpec(),
+  flowDigestSpec(),
   ...calendarSpecs(),
   ...panelMonitorSpecs(),
 ];
@@ -786,6 +788,109 @@ function panelUsageSpec(): Spec {
       resetsAt: SAMPLE_DATE,
       url: S('url'),
     }),
+  };
+}
+
+/**
+ * WeldFlow's daily task digest (`flow.digest`): three lists of tasks
+ * (`overdue`, `today`, `week`), each in a section that is left out when it
+ * is empty. The one flag, `overdue`, is whether anything is overdue: the
+ * subject then counts the overdue tasks, else every task listed, and
+ * without it the overdue list is not rendered at all. The counts in the
+ * subject, the inbox preview and the section titles are placeholders Rust
+ * fills in, as are the dates (`weldsuite_emails::flow::digest`).
+ */
+function flowDigestSpec(): Spec {
+  // The sample due date: another day than SAMPLE_DATE (the kicker's), so neither text contains the other.
+  const DIGEST_DUE_DATE = '2001-03-04T12:00:00.000Z';
+  // The lists in the order the template renders them, with their counts' placeholders.
+  const DIGEST_LISTS = [
+    { list: 'overdue', count: 'overdue_count' },
+    { list: 'today', count: 'today_count' },
+    { list: 'week', count: 'week_count' },
+  ] as const;
+  // A task row: with its project's name, the word for a personal task, or neither (a project without a name).
+  const DIGEST_SHAPES = ['project', 'personal', 'plain'] as const;
+  const listed =(f: Set<string>) => DIGEST_LISTS.filter(({ list }) => list !== 'overdue' || f.has('overdue'));
+  const sample = (list: string, shape: (typeof DIGEST_SHAPES)[number]) => ({
+    title: S(`${list}_${shape}_title`),
+    url: S(`${list}_${shape}_url`),
+    projectName: shape === 'project' ? S(`${list}_${shape}_project`) : shape === 'plain' ? ' ' : null,
+    personal: shape === 'personal',
+    dueDate: DIGEST_DUE_DATE,
+  });
+  const perList = DIGEST_SHAPES.length;
+  return {
+    id: 'flow.digest',
+    flags: ['overdue'],
+    fields: [
+      'first_name',
+      'workspace_name',
+      'date',
+      'overdue_count',
+      'today_count',
+      'week_count',
+      'total',
+      'tasks_url',
+      'settings_url',
+    ],
+    lists: (locale, f) =>
+      listed(f).map(({ list }) => ({
+        list,
+        item: 'task',
+        section: 'titled',
+        shapes: DIGEST_SHAPES.map((shape) => ({
+          name: shape,
+          marker: S(`${list}_${shape}_title`),
+          texts: {
+            [S(`${list}_${shape}_title`)]: S('task.title'),
+            [S(`${list}_${shape}_url`)]: S('task.url'),
+            ...(shape === 'project' ? { [S(`${list}_${shape}_project`)]: S('task.project') } : {}),
+            [digestDueDate(DIGEST_DUE_DATE, locale, 'UTC')]: S('task.due'),
+          },
+        })),
+      })),
+    texts: (locale, f) => {
+      const t = emailStrings(locale).digest;
+      const overdue = f.has('overdue');
+      const label = { overdue: t.overdue, today: t.today, week: t.week };
+      const out: Record<string, string> = {
+        [formatDate(SAMPLE_DATE, locale, 'UTC')]: S('date'),
+        [fill(t.preview, { overdue: overdue ? perList : 0, today: perList, week: perList })]: fill(t.preview, {
+          overdue: S('overdue_count'),
+          today: S('today_count'),
+          week: S('week_count'),
+        }),
+        ...(overdue
+          ? { [fill(t.subject.overdue, { count: perList })]: fill(t.subject.overdue, { count: S('overdue_count') }) }
+          : { [fill(t.subject.upcoming, { count: perList * listed(f).length })]: fill(t.subject.upcoming, { count: S('total') }) }),
+      };
+      for (const { list, count } of listed(f)) {
+        out[`${label[list]} · ${perList}`] = `${label[list]} · ${S(count)}`;
+        out[`${escapeHtml(label[list])} · ${perList}`] = `${escapeHtml(label[list])} · ${S(count)}`;
+      }
+      // Replaced one after the other: a text inside another would be replaced in the wrong place.
+      const keys = Object.keys(out);
+      for (const key of keys) {
+        const outer = keys.find((other) => other !== key && other.includes(key));
+        if (outer) throw new Error(`flow.digest ${locale}: "${key}" is part of "${outer}"`);
+      }
+      return out;
+    },
+    props: (f) => {
+      const rows = (list: string) => DIGEST_SHAPES.map((shape) => sample(list, shape));
+      return {
+        firstName: S('first_name'),
+        workspaceName: S('workspace_name'),
+        overdue: f.has('overdue') ? rows('overdue') : [],
+        dueToday: rows('today'),
+        dueThisWeek: rows('week'),
+        timezone: 'UTC',
+        date: SAMPLE_DATE,
+        tasksUrl: S('tasks_url'),
+        settingsUrl: S('settings_url'),
+      };
+    },
   };
 }
 

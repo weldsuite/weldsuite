@@ -5441,21 +5441,23 @@ Hi Tom, here's what's on your plate.
 
 Overdue · 1
 
-Send invoice to Globex · Finance — Oct 2
+Send invoice to Globex https://app.weldsuite.eu/w/ws_acme/weldflow/task/tsk_1 · Finance — Oct 2, 2026
 
 Due today · 2
 
-Review homepage copy · Website relaunch — Oct 5
+Review homepage copy https://app.weldsuite.eu/w/ws_acme/weldflow/task/tsk_2 · Website relaunch — Oct 5, 2026
 
-Book dentist · Personal — Oct 5
+Book dentist https://app.weldsuite.eu/w/ws_acme/weldflow/task/tsk_3 · Personal — Oct 5, 2026
 
 Due this week · 1
 
-Prepare Q4 budget review · Finance — Oct 9
+Prepare Q4 budget review https://app.weldsuite.eu/w/ws_acme/weldflow/task/tsk_4 · Finance — Oct 9, 2026
 
-View all tasks https://app.weldsuite.org/weldflow/my-tasks
+View all tasks https://app.weldsuite.eu/w/ws_acme/weldflow/my-tasks
 
-You're receiving this as a member of Acme Studio. · Digest settings https://app.weldsuite.org/settings/notifications
+Digest settings https://app.weldsuite.eu/w/ws_acme/settings/notifications
+
+You're receiving this as a member of Acme Studio.
 
 Sent via WeldSuite https://www.weldsuite.eu"
 `;
@@ -5473,21 +5475,23 @@ Hola, Tom: esto es lo que tienes pendiente.
 
 Vencidas · 1
 
-Send invoice to Globex · Finance — 2 oct
+Send invoice to Globex https://app.weldsuite.eu/w/ws_acme/weldflow/task/tsk_1 · Finance — 2 oct 2026
 
 Vencen hoy · 2
 
-Review homepage copy · Website relaunch — 5 oct
+Review homepage copy https://app.weldsuite.eu/w/ws_acme/weldflow/task/tsk_2 · Website relaunch — 5 oct 2026
 
-Book dentist · Personales — 5 oct
+Book dentist https://app.weldsuite.eu/w/ws_acme/weldflow/task/tsk_3 · Personales — 5 oct 2026
 
 Vencen esta semana · 1
 
-Prepare Q4 budget review · Finance — 9 oct
+Prepare Q4 budget review https://app.weldsuite.eu/w/ws_acme/weldflow/task/tsk_4 · Finance — 9 oct 2026
 
-Ver todas las tareas https://app.weldsuite.org/weldflow/my-tasks
+Ver todas las tareas https://app.weldsuite.eu/w/ws_acme/weldflow/my-tasks
 
-Recibes este correo como miembro de Acme Studio. · Configuración del resumen https://app.weldsuite.org/settings/notifications
+Configuración del resumen https://app.weldsuite.eu/w/ws_acme/settings/notifications
+
+Recibes este correo como miembro de Acme Studio.
 
 Enviado a través de WeldSuite https://www.weldsuite.eu"
 `;
@@ -5505,21 +5509,23 @@ Bonjour Tom, voici ce qui vous attend.
 
 En retard · 1
 
-Send invoice to Globex · Finance — 2 oct.
+Send invoice to Globex https://app.weldsuite.eu/w/ws_acme/weldflow/task/tsk_1 · Finance — 2 oct. 2026
 
 À échéance aujourd’hui · 2
 
-Review homepage copy · Website relaunch — 5 oct.
+Review homepage copy https://app.weldsuite.eu/w/ws_acme/weldflow/task/tsk_2 · Website relaunch — 5 oct. 2026
 
-Book dentist · Personnel — 5 oct.
+Book dentist https://app.weldsuite.eu/w/ws_acme/weldflow/task/tsk_3 · Personnel — 5 oct. 2026
 
 À échéance cette semaine · 1
 
-Prepare Q4 budget review · Finance — 9 oct.
+Prepare Q4 budget review https://app.weldsuite.eu/w/ws_acme/weldflow/task/tsk_4 · Finance — 9 oct. 2026
 
-Voir toutes les tâches https://app.weldsuite.org/weldflow/my-tasks
+Voir toutes les tâches https://app.weldsuite.eu/w/ws_acme/weldflow/my-tasks
 
-Vous recevez ce message en tant que membre de Acme Studio. · Paramètres du récapitulatif https://app.weldsuite.org/settings/notifications
+Paramètres du récapitulatif https://app.weldsuite.eu/w/ws_acme/settings/notifications
+
+Vous recevez ce message en tant que membre de Acme Studio.
 
 Envoyé via WeldSuite https://www.weldsuite.eu"
 `;
@@ -5537,21 +5543,111 @@ Hoi Tom, dit staat er voor je klaar.
 
 Te laat · 1
 
-Send invoice to Globex · Finance — 2 okt
+Send invoice to Globex https://app.weldsuite.eu/w/ws_acme/weldflow/task/tsk_1 · Finance — 2 okt 2026
 
 Vandaag · 2
 
-Review homepage copy · Website relaunch — 5 okt
+Review homepage copy https://app.weldsuite.eu/w/ws_acme/weldflow/task/tsk_2 · Website relaunch — 5 okt 2026
 
-Book dentist · Persoonlijk — 5 okt
+Book dentist https://app.weldsuite.eu/w/ws_acme/weldflow/task/tsk_3 · Persoonlijk — 5 okt 2026
 
 Deze week · 1
 
-Prepare Q4 budget review · Finance — 9 okt
+Prepare Q4 budget review https://app.weldsuite.eu/w/ws_acme/weldflow/task/tsk_4 · Finance — 9 okt 2026
 
-Alle taken bekijken https://app.weldsuite.org/weldflow/my-tasks
+Alle taken bekijken https://app.weldsuite.eu/w/ws_acme/weldflow/my-tasks
 
-Je ontvangt deze e-mail als lid van Acme Studio. · Instellingen overzicht https://app.weldsuite.org/settings/notifications
+Instellingen overzicht https://app.weldsuite.eu/w/ws_acme/settings/notifications
+
+Je ontvangt deze e-mail als lid van Acme Studio.
+
+Verzonden via WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'flow.digest' / 'upcoming' / 'en' > matches the text snapshot 1`] = `
+"Your tasks for today: 1
+
+Daily digest · Monday, October 5, 2026
+
+Your tasks
+
+Hi Sanne, here's what's on your plate.
+
+Due today · 1
+
+Call the printer https://app.weldsuite.eu/w/ws_acme/weldflow/task/tsk_5 — Oct 5, 2026
+
+View all tasks https://app.weldsuite.eu/w/ws_acme/weldflow/my-tasks
+
+Digest settings https://app.weldsuite.eu/w/ws_acme/settings/notifications
+
+You're receiving this as a member of Acme Studio.
+
+Sent via WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'flow.digest' / 'upcoming' / 'es' > matches the text snapshot 1`] = `
+"Tus tareas para hoy: 1
+
+Resumen diario · lunes, 5 de octubre de 2026
+
+Tus tareas
+
+Hola, Sanne: esto es lo que tienes pendiente.
+
+Vencen hoy · 1
+
+Call the printer https://app.weldsuite.eu/w/ws_acme/weldflow/task/tsk_5 — 5 oct 2026
+
+Ver todas las tareas https://app.weldsuite.eu/w/ws_acme/weldflow/my-tasks
+
+Configuración del resumen https://app.weldsuite.eu/w/ws_acme/settings/notifications
+
+Recibes este correo como miembro de Acme Studio.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'flow.digest' / 'upcoming' / 'fr' > matches the text snapshot 1`] = `
+"Vos tâches du jour : 1
+
+Récapitulatif quotidien · lundi 5 octobre 2026
+
+Vos tâches
+
+Bonjour Sanne, voici ce qui vous attend.
+
+À échéance aujourd’hui · 1
+
+Call the printer https://app.weldsuite.eu/w/ws_acme/weldflow/task/tsk_5 — 5 oct. 2026
+
+Voir toutes les tâches https://app.weldsuite.eu/w/ws_acme/weldflow/my-tasks
+
+Paramètres du récapitulatif https://app.weldsuite.eu/w/ws_acme/settings/notifications
+
+Vous recevez ce message en tant que membre de Acme Studio.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'flow.digest' / 'upcoming' / 'nl' > matches the text snapshot 1`] = `
+"Je taken voor vandaag: 1
+
+Dagelijks overzicht · maandag 5 oktober 2026
+
+Je taken
+
+Hoi Sanne, dit staat er voor je klaar.
+
+Vandaag · 1
+
+Call the printer https://app.weldsuite.eu/w/ws_acme/weldflow/task/tsk_5 — 5 okt 2026
+
+Alle taken bekijken https://app.weldsuite.eu/w/ws_acme/weldflow/my-tasks
+
+Instellingen overzicht https://app.weldsuite.eu/w/ws_acme/settings/notifications
+
+Je ontvangt deze e-mail als lid van Acme Studio.
 
 Verzonden via WeldSuite https://www.weldsuite.eu"
 `;

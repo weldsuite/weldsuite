@@ -1,7 +1,9 @@
 /**
  * WeldFlow daily task digest: overdue, due today and due this week. Carries
  * the workspace's logo and color, like the digest always has; the sender adds
- * the List-Unsubscribe headers.
+ * the List-Unsubscribe header. Sent by the Rust backend's hourly
+ * `flow-digest-sweep` (`rust/modules/flow/src/digest_sweep.rs`) from the
+ * export in `rust/catalogs/emails` (`pnpm rust:emails`).
  */
 
 import { Actions, Button, EmailLayout, Heading, Kicker, List, Paragraph, TextLink } from '../../components';
@@ -15,10 +17,10 @@ export interface DigestTask {
   projectName?: string | null;
   /** Personal (standalone) task rather than a project task. */
   personal?: boolean;
-  /** ISO date-time. */
-  dueDate?: string | null;
+  /** ISO date-time: every task in the digest is listed by its due date. */
+  dueDate: string;
   /** Absolute link that opens the task (`/weldflow/task/{id}`). */
-  url?: string | null;
+  url: string;
 }
 
 export interface FlowDigestEmailProps {
@@ -32,12 +34,18 @@ export interface FlowDigestEmailProps {
   /** The digest's date (ISO). Defaults to now. */
   date?: string | null;
   tasksUrl: string;
-  settingsUrl?: string | null;
+  /** Where the member turns the digest off (Settings → Notifications). */
+  settingsUrl: string;
 }
 
-/** "Oct 5" / "5 okt". */
-function shortDate(iso: string, locale: EmailLocale, timeZone: string): string {
-  return new Intl.DateTimeFormat(intlLocale(locale), { month: 'short', day: 'numeric', timeZone }).format(new Date(iso));
+/**
+ * "Oct 5, 2026" / "5 okt 2026": a task's due date, as the medium date the
+ * Rust backend writes (`format.date.medium`).
+ */
+export function digestDueDate(iso: string, locale: EmailLocale, timeZone: string): string {
+  return new Intl.DateTimeFormat(intlLocale(locale), { year: 'numeric', month: 'short', day: 'numeric', timeZone }).format(
+    new Date(iso),
+  );
 }
 
 export default defineTemplate<FlowDigestEmailProps>({
@@ -59,9 +67,9 @@ export default defineTemplate<FlowDigestEmailProps>({
     const items = (tasks: DigestTask[]) =>
       tasks.map((task) => ({
         primary: task.title,
-        href: task.url ?? undefined,
+        href: task.url,
         secondary: task.projectName?.trim() || (task.personal ? t.personal : undefined),
-        aside: task.dueDate ? shortDate(task.dueDate, locale, zone) : undefined,
+        aside: digestDueDate(task.dueDate, locale, zone),
       }));
     const section = (label: string, tasks: DigestTask[]) => `${label} · ${tasks.length}`;
 
@@ -74,13 +82,7 @@ export default defineTemplate<FlowDigestEmailProps>({
           today: props.dueToday.length,
           week: props.dueThisWeek.length,
         })}
-        footer={
-          <>
-            {fill(t.footer, { workspace: props.workspaceName })}
-            {props.settingsUrl ? ' · ' : null}
-            {props.settingsUrl ? <TextLink href={props.settingsUrl} muted>{t.manage}</TextLink> : null}
-          </>
-        }
+        footer={fill(t.footer, { workspace: props.workspaceName })}
       >
         <Kicker>{fill(t.kicker, { date: formatDate(props.date ?? new Date().toISOString(), locale, zone) })}</Kicker>
         <Heading>{t.heading}</Heading>
@@ -91,6 +93,9 @@ export default defineTemplate<FlowDigestEmailProps>({
         <Actions>
           <Button accent={accent} href={props.tasksUrl}>{t.viewAll}</Button>
         </Actions>
+        <Paragraph muted>
+          <TextLink href={props.settingsUrl} muted>{t.manage}</TextLink>
+        </Paragraph>
       </EmailLayout>
     );
   },
@@ -103,14 +108,60 @@ export default defineTemplate<FlowDigestEmailProps>({
         workspaceName: 'Acme Studio',
         timezone: 'Europe/Amsterdam',
         date: '2026-10-05T06:00:00.000Z',
-        overdue: [{ title: 'Send invoice to Globex', projectName: 'Finance', dueDate: '2026-10-02T15:00:00.000Z' }],
-        dueToday: [
-          { title: 'Review homepage copy', projectName: 'Website relaunch', dueDate: '2026-10-05T15:00:00.000Z' },
-          { title: 'Book dentist', personal: true, dueDate: '2026-10-05T09:00:00.000Z' },
+        overdue: [
+          {
+            title: 'Send invoice to Globex',
+            projectName: 'Finance',
+            dueDate: '2026-10-02T15:00:00.000Z',
+            url: 'https://app.weldsuite.eu/w/ws_acme/weldflow/task/tsk_1',
+          },
         ],
-        dueThisWeek: [{ title: 'Prepare Q4 budget review', projectName: 'Finance', dueDate: '2026-10-09T15:00:00.000Z' }],
-        tasksUrl: 'https://app.weldsuite.org/weldflow/my-tasks',
-        settingsUrl: 'https://app.weldsuite.org/settings/notifications',
+        dueToday: [
+          {
+            title: 'Review homepage copy',
+            projectName: 'Website relaunch',
+            dueDate: '2026-10-05T15:00:00.000Z',
+            url: 'https://app.weldsuite.eu/w/ws_acme/weldflow/task/tsk_2',
+          },
+          {
+            title: 'Book dentist',
+            personal: true,
+            dueDate: '2026-10-05T09:00:00.000Z',
+            url: 'https://app.weldsuite.eu/w/ws_acme/weldflow/task/tsk_3',
+          },
+        ],
+        dueThisWeek: [
+          {
+            title: 'Prepare Q4 budget review',
+            projectName: 'Finance',
+            dueDate: '2026-10-09T15:00:00.000Z',
+            url: 'https://app.weldsuite.eu/w/ws_acme/weldflow/task/tsk_4',
+          },
+        ],
+        tasksUrl: 'https://app.weldsuite.eu/w/ws_acme/weldflow/my-tasks',
+        settingsUrl: 'https://app.weldsuite.eu/w/ws_acme/settings/notifications',
+      },
+    },
+    // Nothing overdue: the subject counts everything due, and the section is left out.
+    upcoming: {
+      brand: { kind: 'workspace', name: 'Acme Studio', accentColor: '#2563eb', logoUrl: 'https://cdn.example.com/acme-logo.png' },
+      props: {
+        firstName: 'Sanne',
+        workspaceName: 'Acme Studio',
+        timezone: 'UTC',
+        date: '2026-10-05T06:00:00.000Z',
+        overdue: [],
+        dueToday: [
+          {
+            title: 'Call the printer',
+            projectName: '  ',
+            dueDate: '2026-10-05T11:00:00.000Z',
+            url: 'https://app.weldsuite.eu/w/ws_acme/weldflow/task/tsk_5',
+          },
+        ],
+        dueThisWeek: [],
+        tasksUrl: 'https://app.weldsuite.eu/w/ws_acme/weldflow/my-tasks',
+        settingsUrl: 'https://app.weldsuite.eu/w/ws_acme/settings/notifications',
       },
     },
   },

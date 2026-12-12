@@ -1228,6 +1228,9 @@ collector, as the `PanelUsage` objects' alarms do on Global, and the usage
 notices mailed to the owners; skipped without `VALKEY_URL`),
 `calendar-replan` daily at 04:00 UTC, `flow-file-purge`, `flow-approval-due`
 and `flow-benefit-measure` daily at 03:30 UTC, as on Global,
+`flow-digest-sweep` hourly (WeldFlow's daily task digest at each workspace's
+send hour, from the master `digest_schedules` and the `flow_digest` due index;
+skipped without `SMTP_URL`),
 `forms-reminders` and `forms-digest` every 15 minutes (WeldForms' invitation
 reminders and daily response digest over the `forms_reminders` and
 `forms_digest` due index; nothing while forms is not served), and
