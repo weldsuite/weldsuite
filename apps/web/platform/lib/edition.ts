@@ -104,6 +104,19 @@ export const EDITION_FEATURES = [
   'payroll-digipoort',
   /** WeldBooks document OCR (`POST /api/accounting-documents/:id/process`, Workers AI). */
   'books-ocr',
+  /**
+   * WeldCall transcripts (`POST /api/call-intelligence/calls/:id/transcription`).
+   * The Rust backend keeps no call audio yet (LiveKit calls are not recorded,
+   * a Telnyx recording stays at Telnyx), so it answers 503 and lists this as
+   * unavailable; the call page then hides the Transcribe button.
+   */
+  'call-transcription',
+  /**
+   * WeldChat clip transcripts (`POST /api/chat-clips/:channelId`): a background
+   * job sends the voice or video clip to the install's speech-to-text model and
+   * charges the workspace's credits. Unavailable without an AI provider.
+   */
+  'chat-clip-transcription',
   /** WeldCall: buying a phone number and porting one in (Stripe checkouts through billing-worker). */
   'phone-number-purchase',
   /**

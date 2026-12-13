@@ -62,13 +62,14 @@ export function useWeldChatRealtime(
       client.on('clip:transcript:updated', (event) => {
         // `transcript` is `unknown` at the realtime-event layer (opaque JSON
         // from the transcription service); the cache updater expects an object.
-        if (typeof event.transcript !== 'object' || event.transcript === null) return;
+        // `null` clears it: a run that could not start leaves no transcript.
+        if (typeof event.transcript !== 'object') return;
         updateClipTranscriptInCache(
           queryClient,
           channelId,
           event.messageId,
           event.attachmentId,
-          event.transcript as Record<string, unknown>,
+          (event.transcript ?? undefined) as Record<string, unknown> | undefined,
         );
       }),
       // Call events

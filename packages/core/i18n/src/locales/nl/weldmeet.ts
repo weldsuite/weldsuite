@@ -1163,6 +1163,7 @@ export const weldmeet = {
       callDetails: 'Gespreksdetails',
       history: 'Historie',
       speaker: 'Spreker',
+      transcriptUnavailable: 'Gesprekken transcriberen is in deze editie nog niet beschikbaar.',
     },
     callDetailPage: {
       callNotFound: 'Gesprek niet gevonden.',

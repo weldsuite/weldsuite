@@ -101,6 +101,7 @@ describe("AI catalog", () => {
       "reach",
       "merge",
       "meet",
+      "chat",
       "assistant",
       "agents",
       "search-index",

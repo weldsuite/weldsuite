@@ -1,12 +1,14 @@
 
 import { MeetingIntelligence } from '@/components/weldcrm/calls/meeting-intelligence';
 import type { MeetingIntelligenceCall, TranscriptionActions, TranscriptionData } from '@/components/weldcrm/calls/meeting-intelligence';
+import { usableTranscription } from '@/components/weldcrm/calls/meeting-intelligence/utils';
 import {
   useDeleteVoipCall,
   useTranscribeVoipCall,
 } from '@/hooks/queries/use-voip-calls-queries';
 import type { VoipCall } from '@/lib/api/domains/call-intelligence';
 import { useAppApiClient } from '@/lib/api/use-app-api';
+import { isFeatureAvailable } from '@/lib/edition';
 import { getTranslations } from '@/lib/i18n';
 
 export interface Transcription {
@@ -91,21 +93,37 @@ export function CallDetailClient({ call, transcription }: Readonly<CallDetailCli
     duration: call.duration || call.recordingDuration,
   };
 
+  // Where the backend keeps no call audio (`call-transcription` unavailable),
+  // nothing can transcribe a call: the Transcribe buttons go, and a row left
+  // pending by an older version shows as no transcript rather than as a
+  // transcription that never finishes (the status poll only starts for one).
+  const canTranscribe = isFeatureAvailable('call-transcription');
   const normalizedTranscription = normalizeTranscription(transcription, td.speaker);
+  const initialTranscription = canTranscribe ? normalizedTranscription : usableTranscription(normalizedTranscription);
 
-  // Wire up transcription actions
+  const onTranscribe: TranscriptionActions['onTranscribe'] = async (id) => {
+    // The backend answers with `{ data: { id } }` on 201 and throws on failure.
+    try {
+      await transcribeMut.mutateAsync({ callId: id });
+      return { success: true };
+    } catch (error: unknown) {
+      return { success: false, error: error instanceof Error ? error.message : getTranslations('weldcall').errors.transcriptionFailed };
+    }
+  };
+
+  const onPollStatus: TranscriptionActions['onPollStatus'] = async (id) => {
+    const client = await getClient();
+    // `TranscriptionActions.onPollStatus` wants the status *object*
+    // (`{ status, errorMessage }`), which is exactly the backend's `data` payload.
+    const result = await client.get<{
+      data: { exists: boolean; status?: string; errorMessage?: string };
+    }>(`/call-intelligence/calls/${id}/transcription/status`);
+    return { status: result.data };
+  };
+
   const transcriptionActions: TranscriptionActions = {
-    onTranscribe: async (id) => {
-      // app-api answers with `{ data: { id } }` on 201 and throws on failure
-      // (e.g. 409 when a transcription already exists), rather than the legacy
-      // in-band `{ success: false, error }`.
-      try {
-        await transcribeMut.mutateAsync({ callId: id });
-        return { success: true };
-      } catch (error: unknown) {
-        return { success: false, error: error instanceof Error ? error.message : getTranslations('weldcall').errors.transcriptionFailed };
-      }
-    },
+    ...(canTranscribe ? { onTranscribe } : {}),
+    onPollStatus,
     onFetchTranscription: async (id) => {
       const client = await getClient();
       // app-api returns the transcription row (with `segments`) under `data`,
@@ -119,15 +137,6 @@ export function CallDetailClient({ call, transcription }: Readonly<CallDetailCli
       } catch {
         return { success: false, transcription: null };
       }
-    },
-    onPollStatus: async (id) => {
-      const client = await getClient();
-      // `TranscriptionActions.onPollStatus` wants the status *object*
-      // (`{ status, errorMessage }`), which is exactly app-api's `data` payload.
-      const result = await client.get<{
-        data: { exists: boolean; status?: string; errorMessage?: string };
-      }>(`/call-intelligence/calls/${id}/transcription/status`);
-      return { status: result.data };
     },
   };
 
@@ -152,8 +161,9 @@ export function CallDetailClient({ call, transcription }: Readonly<CallDetailCli
       call={normalizedCall}
       recordingUrl={call.recordingStorageUrl || undefined}
       mediaType="audio"
-      initialTranscription={normalizedTranscription}
+      initialTranscription={initialTranscription}
       transcriptionActions={transcriptionActions}
+      transcriptEmptyHint={canTranscribe ? undefined : td.transcriptUnavailable}
       enableWeldAgent
       onDelete={handleDelete}
       deleteRedirectUrl="/weldcall/history"

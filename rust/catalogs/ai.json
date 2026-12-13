@@ -158,6 +158,14 @@
       ]
     },
     {
+      "id": "chat",
+      "needs": [],
+      "overridable": true,
+      "tasks": [
+        "transcribe"
+      ]
+    },
+    {
       "id": "assistant",
       "needs": [
         "tools",

@@ -824,7 +824,6 @@ export const weldchat = {
       leaveCall: 'Leave call',
     },
     clipPlayer: {
-      transcriptGenerated: 'Transcript generated',
       generatingTranscript: 'Generating...',
       generateTranscript: 'Generate transcript',
       playbackSpeed: 'Playback speed',
@@ -838,6 +837,9 @@ export const weldchat = {
       close: 'Close',
       seek: 'Seek',
       playPause: 'Play or pause',
+      transcript: 'Transcript',
+      transcriptFailed: "Couldn't transcribe this clip",
+      retryTranscript: 'Try transcribing again',
     },
     typingIndicator: {
       someone: 'Someone',

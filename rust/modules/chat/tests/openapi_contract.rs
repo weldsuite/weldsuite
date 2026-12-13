@@ -196,6 +196,7 @@ fn state() -> ChatState {
         leave_meetings: None,
         ring_jobs: false,
         tenants: None,
+        ai: None,
     }
 }
 

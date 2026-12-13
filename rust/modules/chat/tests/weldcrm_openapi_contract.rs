@@ -108,6 +108,7 @@ fn app(db: PgPool) -> Router {
         leave_meetings: None,
         ring_jobs: false,
         tenants: None,
+        ai: None,
     };
     let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));
     let resolved = ResolvedPermissions {

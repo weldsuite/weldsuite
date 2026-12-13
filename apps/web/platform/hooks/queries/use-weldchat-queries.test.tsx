@@ -7,11 +7,15 @@ import {
   fetchChannelList,
   mergeMessageIntoCache,
   resetThreadReplyCountTracking,
+  updateClipTranscriptInCache,
   useDmByUser,
   useSendMessage,
+  useTranscribeClip,
   weldchatKeys,
   type ChatMessage,
 } from './use-weldchat-queries';
+import { toast } from 'sonner';
+import { en } from '@weldsuite/i18n/locales/en';
 
 const postMock = vi.fn();
 const getMock = vi.fn();
@@ -295,5 +299,77 @@ describe('useDmByUser', () => {
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(getMock).toHaveBeenCalledTimes(1);
     expect(getMock).toHaveBeenCalledWith('/chat-dm/invited_bob@example.com');
+  });
+});
+
+describe('useTranscribeClip', () => {
+  const clipIds = { channelId: CHANNEL, messageId: 'msg_clip', attachmentId: 'att_clip' };
+
+  function clipMessage(transcript?: Record<string, unknown>, parentId?: string): ChatMessage {
+    return { id: 'msg_clip', channelId: CHANNEL, parentId, attachments: [{ id: 'att_clip', clipType: 'audio', transcript }] };
+  }
+
+  function clipTranscript(client: QueryClient) {
+    return parentOf(client, 'msg_clip')?.attachments?.[0]?.transcript;
+  }
+
+  function renderTranscribe(client: QueryClient) {
+    return renderHook(() => useTranscribeClip(), {
+      wrapper: ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
+    });
+  }
+
+  beforeEach(() => {
+    postMock.mockReset();
+    vi.mocked(toast.error).mockClear();
+  });
+
+  it('shows the clip as processing before the request answers, and keeps a result that arrives first', async () => {
+    const client = newClient();
+    seedChannel(client, [clipMessage({ status: 'failed' })]);
+    let answer: (value: unknown) => void = () => {};
+    postMock.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    const { result } = renderTranscribe(client);
+
+    act(() => result.current.mutate(clipIds));
+
+    await waitFor(() => expect(clipTranscript(client)).toEqual({ status: 'processing' }));
+    expect(postMock).toHaveBeenCalledWith('/chat-clips/ch_general', { messageId: 'msg_clip', attachmentId: 'att_clip' });
+
+    // The run fails at once: its update arrives before the request's answer.
+    updateClipTranscriptInCache(client, CHANNEL, 'msg_clip', 'att_clip', { status: 'failed', errorMessage: 'rejected' });
+    await act(async () => answer({ data: { status: 'processing' } }));
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(clipTranscript(client)).toEqual({ status: 'failed', errorMessage: 'rejected' });
+  });
+
+  it("puts the clip back and shows the server's reason when the request is refused", async () => {
+    const client = newClient();
+    seedChannel(client, [clipMessage({ status: 'failed' })]);
+    const refusal = new ApiError('Not enough credits', 402, { error: { code: 'PAYMENT_REQUIRED', message: 'Not enough credits' } });
+    postMock.mockRejectedValue(refusal);
+    const { result } = renderTranscribe(client);
+
+    act(() => result.current.mutate(clipIds));
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(clipTranscript(client)).toEqual({ status: 'failed' });
+    expect(toast.error).toHaveBeenCalledWith(refusal.message);
+  });
+
+  it('clears a thread reply\'s transcript again when the request fails, with the generic message', async () => {
+    const client = newClient();
+    const threadKey = weldchatKeys.threadMessages(CHANNEL, 'msg_parent');
+    client.setQueryData(threadKey, { data: [clipMessage(undefined, 'msg_parent')] });
+    postMock.mockRejectedValue(new Error('network down'));
+    const { result } = renderTranscribe(client);
+    const threadClip = () => client.getQueryData<{ data: ChatMessage[] }>(threadKey)?.data[0]?.attachments?.[0];
+
+    act(() => result.current.mutate(clipIds));
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(threadClip()?.transcript).toBeUndefined();
+    expect(toast.error).toHaveBeenCalledWith(en.weldchat.clipPlayer.transcriptFailed);
   });
 });

@@ -2980,6 +2980,23 @@ fn chat(router: Router<AppState>, state: &AppState) -> Router<AppState> {
                 },
             });
     }
+    // A clip's transcript, made on the install's AI from the public store.
+    if let (Some(ai), Some(store)) = (
+        chat.ai.clone(),
+        chat.files.as_ref().and_then(|files| files.public.clone()),
+    ) {
+        state
+            .infra
+            .job_registry
+            .register(weldsuite_chat::ClipTranscriptionJob {
+                tenants: chat_tenants(state),
+                store,
+                ai,
+                master: Some(state.workspaces.master().clone()),
+                events: chat.events.clone(),
+                realtime: state.infra.realtime.clone(),
+            });
+    }
     let gate = &state.permissions;
     router
         .nest("/chat-calls", weldsuite_chat::calls(chat.clone(), gate))
@@ -3073,6 +3090,7 @@ fn chat_state(state: &AppState) -> weldsuite_chat::ChatState {
         leave_meetings: mounts("meet").then(|| meeting_sessions_leaver(state)),
         ring_jobs: true,
         tenants: Some(chat_tenants(state)),
+        ai: state.ai.clone().filter(weldsuite_ai::Ai::enabled),
     }
 }
 

@@ -4084,6 +4084,7 @@ export const settings = {
           reach: 'WeldReach',
           merge: 'WeldMerge',
           meet: 'WeldMeet',
+          chat: 'WeldChat',
           assistant: 'Assistant',
           agents: 'WeldAgent',
           'search-index': 'Search index',

@@ -124,6 +124,12 @@ pub(crate) const UNAVAILABLE_FEATURES: &[&str] = &[
     // It comes back with the call engine's media pipeline (phase 7 of
     // `weldsuite-documentation/plans/telephony-didww-livekit.md`).
     "desk-call-translation",
+    // WeldCall call transcripts (`POST /api/call-intelligence/calls/:id/transcription`
+    // answers 503): there is no recording in our storage to transcribe. A
+    // Telnyx recording stays at Telnyx and calls over LiveKit aren't recorded
+    // yet; they come with phases 4 and 5 of
+    // `weldsuite-documentation/plans/telephony-didww-livekit.md`.
+    "call-transcription",
 ];
 
 /// The AI features (ADR AI-012): served on the install's AI provider
@@ -150,6 +156,9 @@ pub(crate) const AI_FEATURES: &[&str] = &[
     // WeldAgent's agents, routines and teach mode, on the Kubernetes
     // editions' own agent loop.
     "agent-ai",
+    // WeldChat's clip transcripts (`POST /api/chat-clips/:channelId`, the
+    // `chat.clip-transcription` job), on the install's transcription model.
+    "chat-clip-transcription",
 ];
 
 /// Enterprise SSO connections (`/api/sso`): the connection lives at the
@@ -740,7 +749,12 @@ mod tests {
         for feature in AI_FEATURES {
             assert!(!lacks.contains(feature), "{feature}");
         }
-        for still in ["meet-transcription", "meet-recordings", "agent-sandbox"] {
+        for still in [
+            "meet-transcription",
+            "meet-recordings",
+            "agent-sandbox",
+            "call-transcription",
+        ] {
             assert!(lacks.contains(&still), "{still}");
         }
         assert!(on.offers(AI_MODULE));

@@ -358,7 +358,6 @@ export const apiErrors: Record<string, string> = {
   "Tool discovery is only supported for MCP server integrations": "Tools ontdekken wordt alleen ondersteund voor MCP-serverintegraties",
   "Transcription": "Transcriptie",
   "Transcription already exists for this activity": "Er bestaat al een transcriptie voor deze activiteit",
-  "Transcription already exists for this call": "Er bestaat al een transcriptie voor dit gesprek",
   "Transcription is not configured": "Transcriptie is niet geconfigureerd",
   "Transfer failed": "Overdracht mislukt",
   "Translation failed, try again": "Vertalen mislukt, probeer het opnieuw",

@@ -24,6 +24,7 @@
 
 mod access;
 mod calls;
+mod clip_transcription;
 mod followers;
 mod forward;
 mod groups;
@@ -46,6 +47,7 @@ use weldsuite_ports::{
 
 pub use access::{Caller, ChatError, ChatResult};
 pub use calls::{CALL_RING_TIMEOUT_JOB, CallRingTimeoutJob};
+pub use clip_transcription::{CLIP_TRANSCRIPTION_JOB, ClipRun, ClipTranscriptionJob};
 pub use pins::{TenantDatabases, UNPIN_EXPIRED_MESSAGE_JOB, UnpinExpiredMessageJob};
 
 /// What WeldMeet's half of "one live call at a time" needs when a user joins
@@ -101,6 +103,10 @@ pub struct ChatState {
     /// Workspaces' tenant databases, for the public ring decline (by the
     /// token's workspace). Conformance passes the test's on the request.
     pub tenants: Option<TenantDatabases>,
+    /// The install's AI (`weldsuite_ai`, ADR AI-012), for clip transcripts
+    /// ([`ClipTranscriptionJob`]); `None` without an AI provider, when
+    /// `POST /api/chat-clips/:channelId` answers 503.
+    pub ai: Option<weldsuite_ai::Ai>,
 }
 
 impl std::fmt::Debug for ChatState {
@@ -111,6 +117,7 @@ impl std::fmt::Debug for ChatState {
             .field("cache", &self.cache.is_some())
             .field("files", &self.files.is_some())
             .field("jobs", &self.jobs.is_some())
+            .field("ai", &self.ai.is_some())
             .finish_non_exhaustive()
     }
 }

@@ -6,12 +6,13 @@
  */
 
 import { useState, useRef, useCallback, useEffect, useMemo, type RefObject } from 'react';
-import { Play, Pause, Volume2, VolumeX, MoreVertical, Download, Share2, Link2, Maximize, X, Captions, Loader2 } from 'lucide-react';
+import { Play, Pause, Volume2, VolumeX, MoreVertical, Download, Share2, Link2, Maximize, X, Captions, Loader2, ChevronRight } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { toast } from 'sonner';
 import { useTranscribeClip } from '@/hooks/queries/use-weldchat-queries';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
+import { isFeatureAvailable } from '@/lib/edition';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -20,7 +21,7 @@ import {
   DropdownMenuSeparator,
 } from '@weldsuite/ui/components/dropdown-menu';
 import { Button } from '@weldsuite/ui/components/button';
-import type { ChatClipAttachment } from '@weldsuite/db/schema';
+import type { ChatClipAttachment, ChatClipTranscript } from '@weldsuite/db/schema';
 
 // ============================================================================
 // Types
@@ -164,6 +165,56 @@ function useMediaPlayback(mediaRef: RefObject<HTMLMediaElement | null>, initialD
   return { isPlaying, currentTime, duration };
 }
 
+// ============================================================================
+// Transcripts
+// ============================================================================
+
+function isTranscriptRunning(transcript: ChatClipTranscript | undefined): boolean {
+  return transcript?.status === 'pending' || transcript?.status === 'processing';
+}
+
+/**
+ * Whether this clip can be sent for a transcript, and the call that does it.
+ * Only where the install transcribes clips (`chat-clip-transcription`, an AI
+ * provider), for a clip in a message, and only when it has no transcript yet
+ * or its last attempt failed.
+ */
+function useClipTranscription({ attachment, channelId, messageId }: Readonly<ClipPlayerProps>) {
+  const { mutate, isPending } = useTranscribeClip();
+  const transcript = attachment.transcript;
+  const running = isPending || isTranscriptRunning(transcript);
+  const offered = isFeatureAvailable('chat-clip-transcription') && !!channelId && !!messageId && !!attachment.id;
+  const canRequest = offered && !running && (!transcript || transcript.status === 'failed');
+  const request = useCallback(() => {
+    if (canRequest && channelId && messageId) {
+      mutate({ channelId, messageId, attachmentId: attachment.id });
+    }
+  }, [canRequest, channelId, messageId, attachment.id, mutate]);
+  return { offered, running, canRequest, failed: transcript?.status === 'failed', request };
+}
+
+/**
+ * The clip's transcript under the player: folded away in a disclosure until
+ * opened, or a short note when transcribing failed.
+ */
+function ClipTranscriptText({ transcript }: Readonly<{ transcript?: ChatClipTranscript }>) {
+  const { t } = useI18n();
+  if (transcript?.status === 'failed') {
+    return <p className="mt-1 px-1 text-xs text-muted-foreground">{t.weldchat.clipPlayer.transcriptFailed}</p>;
+  }
+  const text = transcript?.status === 'completed' ? transcript.fullText?.trim() : undefined;
+  if (!text) return null;
+  return (
+    <details className="group/transcript mt-1 px-1">
+      <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+        <ChevronRight aria-hidden className="h-3 w-3 transition-transform group-open/transcript:rotate-90" />
+        {t.weldchat.clipPlayer.transcript}
+      </summary>
+      <p className="mt-1 whitespace-pre-wrap break-words text-sm text-foreground">{text}</p>
+    </details>
+  );
+}
+
 function AudioClipPlayer({ attachment, channelId, messageId }: Readonly<ClipPlayerProps>) {
   const { t } = useI18n();
   const copyLink = useCallback(() => {
@@ -173,7 +224,7 @@ function AudioClipPlayer({ attachment, channelId, messageId }: Readonly<ClipPlay
   }, [attachment.url, t]);
   const audioRef = useRef<HTMLAudioElement>(null);
   const [rateIndex, setRateIndex] = useState(0);
-  const { mutate: triggerTranscribe, isPending: isTranscribing } = useTranscribeClip();
+  const transcription = useClipTranscription({ attachment, channelId, messageId });
 
   const waveform = useMemo(
     () =>
@@ -208,8 +259,8 @@ function AudioClipPlayer({ attachment, channelId, messageId }: Readonly<ClipPlay
   const progress = duration > 0 ? currentTime / duration : 0;
 
   let transcriptTitle = t.weldchat.clipPlayer.generateTranscript;
-  if (attachment.transcript) transcriptTitle = t.weldchat.clipPlayer.transcriptGenerated;
-  else if (isTranscribing) transcriptTitle = t.weldchat.clipPlayer.generatingTranscript;
+  if (transcription.running) transcriptTitle = t.weldchat.clipPlayer.generatingTranscript;
+  else if (transcription.failed) transcriptTitle = t.weldchat.clipPlayer.retryTranscript;
 
   return (
     <div className="max-w-[420px]">
@@ -274,23 +325,22 @@ function AudioClipPlayer({ attachment, channelId, messageId }: Readonly<ClipPlay
 
         {/* Actions */}
         <div className="flex items-center gap-0.5 flex-shrink-0">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => {
-              if (channelId && messageId && attachment.id && !attachment.transcript) {
-                triggerTranscribe({ channelId, messageId, attachmentId: attachment.id });
+          {transcription.offered && (transcription.running || transcription.canRequest) && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={transcription.request}
+              disabled={!transcription.canRequest}
+              className="w-7 h-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted-foreground/10 transition-colors flex items-center justify-center disabled:opacity-40"
+              title={transcriptTitle}
+              aria-label={transcriptTitle}
+            >
+              {transcription.running
+                ? <Loader2 className="h-4 w-4 animate-spin" />
+                : <Captions className="h-4 w-4" />
               }
-            }}
-            disabled={isTranscribing || !!attachment.transcript}
-            className="w-7 h-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted-foreground/10 transition-colors flex items-center justify-center disabled:opacity-40"
-            title={transcriptTitle}
-          >
-            {isTranscribing || attachment.transcript?.status === 'pending' || attachment.transcript?.status === 'processing'
-              ? <Loader2 className="h-4 w-4 animate-spin" />
-              : <Captions className="h-4 w-4" />
-            }
-          </Button>
+            </Button>
+          )}
 
           <Button
             variant="ghost"
@@ -340,6 +390,7 @@ function AudioClipPlayer({ attachment, channelId, messageId }: Readonly<ClipPlay
         </div>
       </div>
 
+      <ClipTranscriptText transcript={attachment.transcript} />
     </div>
   );
 }
@@ -354,6 +405,7 @@ function VideoClipPlayer({ attachment, channelId, messageId }: Readonly<ClipPlay
   const [rateIndex, setRateIndex] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
   const [isLightbox, setIsLightbox] = useState(false);
+  const transcription = useClipTranscription({ attachment, channelId, messageId });
 
   const { isPlaying, currentTime, duration } = useMediaPlayback(videoRef, attachment.durationSeconds || 0);
 
@@ -429,10 +481,13 @@ function VideoClipPlayer({ attachment, channelId, messageId }: Readonly<ClipPlay
 
         {/* Top-right icons */}
         <div className="absolute top-2 right-2 flex items-center gap-1 opacity-0 group-hover/video:opacity-100 transition-opacity">
-          {!attachment.transcript && channelId && messageId && (
-            <TranscriptButton channelId={channelId} messageId={messageId} attachmentId={attachment.id} />
+          {transcription.canRequest && (
+            <TranscriptButton
+              onClick={transcription.request}
+              title={transcription.failed ? t.weldchat.clipPlayer.retryTranscript : t.weldchat.clipPlayer.generateTranscript}
+            />
           )}
-          {(attachment.transcript?.status === 'pending' || attachment.transcript?.status === 'processing') && (
+          {transcription.offered && transcription.running && (
             <div className="p-1.5 rounded-md bg-black/60 text-white" title={t.weldchat.clipPlayer.generatingTranscriptBadge}>
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             </div>
@@ -507,6 +562,8 @@ function VideoClipPlayer({ attachment, channelId, messageId }: Readonly<ClipPlay
           </div>
         </div>
       </div>
+
+      <ClipTranscriptText transcript={attachment.transcript} />
 
       {/* Lightbox */}
       {isLightbox && createPortal(
@@ -713,26 +770,20 @@ function VideoLightbox({ attachment, onClose }: Readonly<{ attachment: ChatClipA
 // Transcript Button (for video overlay)
 // ============================================================================
 
-function TranscriptButton({ channelId, messageId, attachmentId }: Readonly<{ channelId: string; messageId: string; attachmentId: string }>) {
-  const { t } = useI18n();
-  const { mutate: triggerTranscribe, isPending } = useTranscribeClip();
-
+function TranscriptButton({ onClick, title }: Readonly<{ onClick: () => void; title: string }>) {
   return (
     <Button
       variant="ghost"
       size="icon"
       onClick={(e) => {
         e.stopPropagation();
-        triggerTranscribe({ channelId, messageId, attachmentId });
+        onClick();
       }}
-      disabled={isPending}
-      className="p-1.5 rounded-md bg-black/60 text-white hover:bg-black/80 transition-colors disabled:opacity-50"
-      title={t.weldchat.clipPlayer.generateTranscript}
+      className="p-1.5 rounded-md bg-black/60 text-white hover:bg-black/80 transition-colors"
+      title={title}
+      aria-label={title}
     >
-      {isPending
-        ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
-        : <Captions className="h-3.5 w-3.5" />
-      }
+      <Captions className="h-3.5 w-3.5" />
     </Button>
   );
 }
