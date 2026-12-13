@@ -34,12 +34,6 @@
             "value": "Afegeix"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dodaj"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -277,12 +271,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cancel·la"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otkaži"
           }
         },
         "cs": {
@@ -524,12 +512,6 @@
             "value": "Tanca"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zatvori"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -767,12 +749,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Continua"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nastavi"
           }
         },
         "cs": {
@@ -1014,12 +990,6 @@
             "value": "Suprimeix"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Izbriši"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -1257,12 +1227,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fet"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gotovo"
           }
         },
         "cs": {
@@ -1504,12 +1468,6 @@
             "value": "Edita"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uredi"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -1747,12 +1705,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "S'està carregant…"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Učitavanje…"
           }
         },
         "cs": {
@@ -1994,12 +1946,6 @@
             "value": "Cap"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nema"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -2237,12 +2183,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desa"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sačuvaj"
           }
         },
         "cs": {
@@ -2484,12 +2424,6 @@
             "value": "Cerca"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pretraga"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -2727,12 +2661,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tanca la sessió"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Odjavi se"
           }
         },
         "cs": {
@@ -2974,12 +2902,6 @@
             "value": "Avui"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Danas"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -3217,12 +3139,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Demà"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sjutra"
           }
         },
         "cs": {
@@ -3464,12 +3380,6 @@
             "value": "Torna-ho a provar"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pokušaj ponovo"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -3707,12 +3617,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ahir"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Juče"
           }
         },
         "cs": {
@@ -3954,12 +3858,6 @@
             "value": "No tens accés a això. Demana-ho a un administrador de l'espai de treball."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nemate pristup ovome. Pitajte administratora radnog prostora."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -4197,12 +4095,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alguna cosa ha fallat. Torna-ho a provar."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nešto nije u redu. Pokušajte ponovo."
           }
         },
         "cs": {
@@ -4444,12 +4336,6 @@
             "value": "No s'ha pogut carregar."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ovo nije bilo moguće učitati."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -4687,12 +4573,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Això ja no existeix."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ovo više ne postoji."
           }
         },
         "cs": {
@@ -4934,12 +4814,6 @@
             "value": "Sense connexió. Connecta't a internet i torna-ho a provar."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Niste na mreži. Povežite se na internet i pokušajte ponovo."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -5177,12 +5051,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ protegeix les teves dades amb el bloqueig de pantalla del telèfon. Defineix un codi, un PIN o un patró a Configuració i torna."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ čuva vaše podatke iza zaključavanja ekrana telefona. Postavite šifru, PIN ili uzorak u Podešavanjima, pa se vratite."
           }
         },
         "cs": {
@@ -5424,12 +5292,6 @@
             "value": "Configura un bloqueig de pantalla"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Podesite zaključavanje ekrana"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -5667,12 +5529,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Obre la configuració"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otvori Podešavanja"
           }
         },
         "cs": {
@@ -5914,12 +5770,6 @@
             "value": "%@ està bloquejada"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ je zaključana"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -6157,12 +6007,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desbloqueja"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otključaj"
           }
         },
         "cs": {
@@ -6404,12 +6248,6 @@
             "value": "%1$@ no està disponible a %2$@."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ nije dostupna na serveru %2$@."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -6647,12 +6485,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ encara no admet les aplicacions mòbils. Demana-ho al seu administrador."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Server %@ još ne dozvoljava mobilne aplikacije. Pitajte njegovog administratora."
           }
         },
         "cs": {
@@ -6894,12 +6726,6 @@
             "value": "%@ no és un servidor de WeldSuite."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ nije WeldSuite server."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -7137,12 +6963,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "No es pot contactar amb %@. Comprova la connexió i torna-ho a provar."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Server %@ nije dostupan. Provjerite vezu i pokušajte ponovo."
           }
         },
         "cs": {
@@ -7384,12 +7204,6 @@
             "value": "Compte"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Račun"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -7627,12 +7441,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aparença"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Izgled"
           }
         },
         "cs": {
@@ -7874,12 +7682,6 @@
             "value": "Fosc"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tamna"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -8117,12 +7919,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suprimeix el compte"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Izbriši nalog"
           }
         },
         "cs": {
@@ -8364,12 +8160,6 @@
             "value": "Ves al meu compte"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Idi na moj nalog"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -8607,12 +8397,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "El teu compte, el perfil i l'accés a tots els espais de treball s'eliminen definitivament. Ho acabes a la pàgina del teu compte."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vaš nalog, profil i pristup svakom radnom prostoru trajno se uklanjaju. Ovo završavate na stranici svog naloga."
           }
         },
         "cs": {
@@ -8854,12 +8638,6 @@
             "value": "Vols suprimir el teu compte?"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Izbrisati vaš nalog?"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -9097,12 +8875,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "El teu servidor no ofereix això a l'aplicació. Demana al seu administrador que suprimeixi el teu compte."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vaš server ne nudi ovo u aplikaciji. Zamolite njegovog administratora da izbriše vaš nalog."
           }
         },
         "cs": {
@@ -9344,12 +9116,6 @@
             "value": "Idioma"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jezik"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -9587,12 +9353,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Clar"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Svijetla"
           }
         },
         "cs": {
@@ -9834,12 +9594,6 @@
             "value": "Bloqueja amb %@"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zaključaj pomoću: %@"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -10077,12 +9831,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ et demana %2$@ en obrir-la i de nou després d'un minut en segon pla."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ traži %2$@ kada je otvorite, i ponovo nakon minut u pozadini."
           }
         },
         "cs": {
@@ -10324,12 +10072,6 @@
             "value": "Notificacions"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Obavještenja"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -10567,12 +10309,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les notificacions estan desactivades per a %@. Activa-les a la configuració del telèfon."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Obavještenja su isključena za %@. Uključite ih u podešavanjima telefona."
           }
         },
         "cs": {
@@ -10814,12 +10550,6 @@
             "value": "Activat"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uključeno"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -11057,12 +10787,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Obre la configuració"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otvori podešavanja"
           }
         },
         "cs": {
@@ -11304,12 +11028,6 @@
             "value": "Codi d'accés"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Šifra"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -11547,12 +11265,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Seguretat"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bezbjednost"
           }
         },
         "cs": {
@@ -11794,12 +11506,6 @@
             "value": "Servidor"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Server"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -12037,12 +11743,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tanca la sessió"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Odjavi se"
           }
         },
         "cs": {
@@ -12284,12 +11984,6 @@
             "value": "Hauràs de tornar a iniciar la sessió per fer servir %@ en aquest telèfon."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Moraćete se ponovo prijaviti da biste koristili %@ na ovom telefonu."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -12527,12 +12221,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vols tancar la sessió de %@?"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Odjaviti se iz aplikacije %@?"
           }
         },
         "cs": {
@@ -12774,12 +12462,6 @@
             "value": "Canvia d'espai de treball"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Promijeni radni prostor"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -13017,12 +12699,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sistema"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sistemski"
           }
         },
         "cs": {
@@ -13264,12 +12940,6 @@
             "value": "Configuració"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Podešavanja"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -13507,12 +13177,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Versió %@"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verzija %@"
           }
         },
         "cs": {
@@ -13754,12 +13418,6 @@
             "value": "Espai de treball"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Radni prostor"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -13997,12 +13655,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inicia la sessió"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prijavi se"
           }
         },
         "cs": {
@@ -14244,12 +13896,6 @@
             "value": "Crea un compte"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kreiraj nalog"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -14487,12 +14133,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "No s'ha pogut iniciar la sessió. Torna-ho a provar."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prijava nije uspjela. Pokušajte ponovo."
           }
         },
         "cs": {
@@ -14734,12 +14374,6 @@
             "value": "Servidor: %@"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Server: %@"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -14977,12 +14611,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "No es pot contactar amb el servidor d'inici de sessió. Comprova la connexió i torna-ho a provar."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Server za prijavu nije dostupan. Provjerite vezu i pokušajte ponovo."
           }
         },
         "cs": {
@@ -15224,12 +14852,6 @@
             "value": "Obre la botiga"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otvori prodavnicu"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -15467,12 +15089,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aquesta versió de %@ ja no funciona amb el teu servidor. Actualitza-la per continuar."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ova verzija aplikacije %@ više ne radi sa vašim serverom. Ažurirajte je da biste nastavili."
           }
         },
         "cs": {
@@ -15714,12 +15330,6 @@
             "value": "Actualitza %@"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ažuriraj %@"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -15957,12 +15567,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Torna a comprovar"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Provjeri ponovo"
           }
         },
         "cs": {
@@ -16204,12 +15808,6 @@
             "value": "Tria un espai de treball"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Izaberite radni prostor"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -16447,12 +16045,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "S'estan carregant els teus espais de treball…"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Učitavanje radnih prostora…"
           }
         },
         "cs": {
@@ -16694,12 +16286,6 @@
             "value": "El teu compte no és en cap espai de treball de WeldSuite. Crea'n un al web o demana que et convidin i torna a comprovar-ho."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vaš nalog nije u WeldSuite radnom prostoru. Kreirajte ga na webu ili zatražite pozivnicu, pa ponovo provjerite."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -16937,12 +16523,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Encara no tens cap espai de treball"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Još nema radnog prostora"
           }
         },
         "cs": {

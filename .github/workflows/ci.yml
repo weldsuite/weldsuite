@@ -730,7 +730,8 @@ jobs:
     name: Native · iOS (${{ matrix.scheme }})
     needs: [changes]
     if: ${{ !cancelled() && needs.changes.outputs.native != 'false' }}
-    runs-on: macos-26
+    # The Xcode 27 image, the same as the store builds (mobile-native-release.yml).
+    runs-on: xcode-27
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -764,6 +765,7 @@ jobs:
         working-directory: apps/ios/WeldKit
         run: |
           xcodebuild test -scheme WeldKit-Package -destination "id=$SIMULATOR" \
+            -resultBundlePath "$RUNNER_TEMP/results/WeldKit.xcresult" \
             -skipPackagePluginValidation -skipMacroValidation | xcbeautify --renderer github-actions
       - name: Generate the Xcode project
         working-directory: apps/ios
@@ -774,8 +776,27 @@ jobs:
           SCHEME: ${{ matrix.scheme }}
         run: |
           xcodebuild test -workspace WeldSuite.xcworkspace -scheme "$SCHEME" -destination "id=$SIMULATOR" \
+            -resultBundlePath "$RUNNER_TEMP/results/$SCHEME.xcresult" \
             -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO \
             | xcbeautify --renderer github-actions
+      # xcbeautify shows a test that crashed the host only as failed, without
+      # the reason; the result bundle keeps it, and the crash log.
+      - name: Why the tests failed
+        if: failure()
+        run: |
+          shopt -s nullglob
+          for bundle in "$RUNNER_TEMP"/results/*.xcresult; do
+            echo "::group::$(basename "$bundle")"
+            xcrun xcresulttool get test-results summary --path "$bundle" | jq '.testFailures'
+            echo "::endgroup::"
+          done
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ios-test-results-${{ matrix.scheme }}
+          path: ${{ runner.temp }}/results
+          if-no-files-found: ignore
+          retention-days: 7
       # The store build is optimized for devices, which can fail where the
       # simulator's debug build doesn't (a link error only Release hits), so
       # build that too, unsigned.
