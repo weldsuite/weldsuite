@@ -1,19 +1,22 @@
 /**
- * Curated model ids for WeldSuite, addressed through Cloudflare AI Gateway.
+ * Model id constants. Nothing here calls a model: every AI call runs in the
+ * Rust backend (`rust/crates/ai`, ADR AI-012), which reads the catalog that
+ * `pnpm rust:catalogs` exports to `rust/catalogs/ai.json`.
  *
- * Two families:
- *  - **Workers AI** (`@cf/…`) — runs on Cloudflare's own GPUs, billed against
- *    your Workers AI allocation (free tier included). Prefer these for
- *    high-volume, latency-sensitive, or cost-sensitive tasks.
- *  - **Third-party** (`provider/model`) — Anthropic / OpenAI / Google, billed
- *    through AI Gateway Unified Billing (or BYOK). Prefer these when you need
- *    top-tier reasoning, long agentic tool loops, or best-in-class quality.
+ * What is used:
+ *  - `thirdParty.mistral`, `.anthropic` and `.openai`: the ids `catalog.ts`
+ *    lists, with their capabilities and task maps.
+ *  - `recommended`: its keys are the catalog's tasks (`AI_TASKS`), in order.
+ *    Its `free` and `quality` ids are the deleted Cloudflare gateway's
+ *    defaults; the backend picks a model through the chosen provider's task
+ *    map in `catalog.ts` instead.
  *
- * This list is for autocomplete + a single place to bump defaults — it is NOT
- * exhaustive and NOT enforced. Any string the gateway understands is valid.
+ * `workersAi` (`@cf/…`), `thirdParty.google` and the `recommended` ids are
+ * left from the gateway, which was deleted with the TypeScript backend (ADR
+ * OPS-025). They are in no catalog and no backend calls them.
  */
 
-/** Free / low-cost Cloudflare Workers AI models (`@cf/…`). */
+/** Cloudflare Workers AI ids (`@cf/…`), from the deleted gateway. */
 export const workersAi = {
   /** Llama 3.3 70B (fp8, fast) — the free workhorse. Function calling. ~24k ctx. */
   llama70bFast: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
@@ -42,7 +45,7 @@ export const workersAi = {
   jev: 'typesafe/jev',
 } as const;
 
-/** Premium third-party models (`provider/model`), via Unified Billing / BYOK. */
+/** Provider model ids (`provider/model`). */
 export const thirdParty = {
   anthropic: {
     /** The current Sonnet, Opus and Haiku (all 5.5). Sonnet 4.5 retires 2026-11-30; Opus 4.1 retired 2026-08-05. */
@@ -88,17 +91,10 @@ export const thirdParty = {
 } as const;
 
 /**
- * The models WeldSuite actually needs, mapped by task. `free` uses your Workers
- * AI allocation; `quality` uses a premium third-party model. Pick per call site
- * based on how much the output quality matters vs. cost/latency.
- *
- * @example
- * ```ts
- * // cheap, high-volume classification on the free tier
- * ai.model(recommended.classify.free)
- * // customer-facing Copilot reply where quality matters
- * ai.model(recommended.copilot.quality)
- * ```
+ * The tasks: `catalog.ts` takes its task list (`AI_TASKS`) from these keys, and
+ * Rust call sites ask for a task and a tier (`free` or `quality`). The ids are
+ * the deleted gateway's per-task defaults and route nothing: the backend uses
+ * the chosen provider's task map (`PROVIDER_TASKS` in `catalog.ts`).
  */
 export const recommended = {
   /**
