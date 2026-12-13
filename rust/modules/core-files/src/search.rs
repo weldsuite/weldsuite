@@ -2317,6 +2317,13 @@ fn read_reindex(issues: &mut Issues, body: &Map<String, Value>) -> Option<Backfi
         .into_option()
 }
 
+/// The lease's cache key, on `workspaces.id` (ADR SEC-011). Not the Clerk
+/// org id: a workspace created on the EU install has none, and every such
+/// workspace would share one lease.
+fn reindex_lease_key(caller: &Caller) -> String {
+    format!("{REINDEX_LOCK_PREFIX}{}", caller.workspace_id)
+}
+
 /// `acquireReindexLease(env, orgId)`: whether this walk may run. Advisory,
 /// as TypeScript's: a cache that can't be read lets the walk run rather than
 /// block an admin action.
@@ -2362,10 +2369,7 @@ pub(crate) async fn reindex(
                 ));
             };
             let cache = caller.cache(&state);
-            let key = format!(
-                "{REINDEX_LOCK_PREFIX}{}",
-                caller.clerk_org_id.as_deref().unwrap_or_default()
-            );
+            let key = reindex_lease_key(&caller);
             if !acquire_reindex_lease(cache.as_ref(), &key).await {
                 return Ok(json_response(
                     StatusCode::CONFLICT,
@@ -2400,6 +2404,45 @@ pub(crate) async fn reindex(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A caller of `workspace_id` with no Clerk org id: a workspace created
+    /// on the EU install rather than moved from Global.
+    fn caller_of(workspace_id: &str) -> Caller {
+        Caller {
+            db: PgPool::connect_lazy("postgres://localhost/none").expect("lazy pool"),
+            user_id: None,
+            permissions: None,
+            events: weldsuite_events::EventContext::new(
+                workspace_id,
+                "system",
+                weldsuite_events::EventSource::System,
+            ),
+            clerk_org_id: None,
+            origin: String::new(),
+            env: None,
+            files: None,
+            storage: crate::storage::Overrides::default(),
+            ai: None,
+            master: None,
+            workspace_id: workspace_id.to_owned(),
+        }
+    }
+
+    #[tokio::test]
+    async fn reindex_lease_is_held_per_workspace() {
+        let cache: Arc<dyn DynCache> = Arc::new(weldsuite_ports::MemoryCache::new());
+        let first = reindex_lease_key(&caller_of("ws_first"));
+        let second = reindex_lease_key(&caller_of("ws_second"));
+        assert!(acquire_reindex_lease(Some(&cache), &first).await);
+        assert!(
+            acquire_reindex_lease(Some(&cache), &second).await,
+            "another workspace's walk does not hold this one's lease"
+        );
+        assert!(
+            !acquire_reindex_lease(Some(&cache), &first).await,
+            "a second walk of one workspace gets the 409"
+        );
+    }
 
     #[test]
     fn urls_and_titles() {
