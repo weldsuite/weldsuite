@@ -9,10 +9,9 @@
  * `rust/crates/ai` (`catalog.rs`) loads. The Rust enums (`ProviderId`, `Task`,
  * `Feature`, `Capability`) are checked against the JSON both ways.
  *
- * Global doesn't read this: it keeps routing through the Cloudflare gateway
- * with `recommended` (`models.ts`). Call sites on the Kubernetes editions ask
- * for a task and tier of `recommended`, and the policy resolver turns them into
- * a model through the chosen provider's task map below.
+ * Call sites ask for a task (the keys of `recommended` in `models.ts`) and a
+ * tier, and the policy resolver turns them into a model through the chosen
+ * provider's task map below.
  *
  * Pure data and lookups: no env, no network.
  */

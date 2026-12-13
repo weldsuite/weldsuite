@@ -1,28 +1,25 @@
 /**
- * AI credit pricing — shared rate table + pure cost math.
+ * AI credit pricing: the shared rate table and pure cost math (ADR AI-006).
  *
- * Single source of truth for what an AI call costs in WeldSuite credits.
- * Consumed by both `apps/workers/app-api` (`services/ai/billing.ts`, the interactive
- * `/api/ai/generate` + `/api/workflows/generate` routes) and
- * `apps/workers/workflow-worker` (the `ai_generate` / `ai_classify` workflow engine
- * actions) so the two surfaces can never price the same model differently.
+ * The one source of truth for what an AI call costs. Nothing in TypeScript
+ * charges with it any more: `pnpm rust:catalogs` exports the table to
+ * `rust/catalogs/ai.json`, and `rust/crates/ai` (`billing.rs`) charges every
+ * call from it. The helpers below mirror that math.
  *
- * Pure — no DB, no wallet mutation. See `@weldsuite/credits` for the actual
- * balance check/consume/grant calls each caller wires on top of this math.
+ * Pure: no database, no wallet.
  *
- * MODEL_PRICES = each model's REAL published API list price in USD per 1M
- * tokens (input / output). Sourced from provider pricing pages, verified
- * 2026-07 (Anthropic docs, Cloudflare Workers AI pricing, Google AI Studio,
- * OpenAI). Update a number here when a provider changes its price.
+ * MODEL_PRICES holds each model's published API list price in USD per 1M
+ * tokens (input / output), per OCR page or per minute of audio. Update a
+ * number here when a provider changes its price. Rows for models that no
+ * provider in `catalog.ts` serves (Workers AI `@cf/…`, Google, `typesafe/jev`,
+ * the bare `claude-…` ids and older Claude and OpenAI models) are left from
+ * the deleted Cloudflare gateway and Claude Managed Agents.
  *
- * A call costs:  rawProviderCostUSD × PROVIDER_MARKUP × CREDITS_PER_USD  credits
- * (min 1). So the money margin over provider cost is PROVIDER_MARKUP, and
- * CREDITS_PER_USD converts dollars into your credit unit.
- *
- * ▸ CREDITS_PER_USD MUST match what a credit sells for in your Stripe top-up
- *   packages: if you sell N credits for $M, set CREDITS_PER_USD = N / M. The
- *   default assumes 1 credit = $0.01 (100 credits per $). Change it to align
- *   with the real `credit_packages` price, then revenue = cost × PROVIDER_MARKUP.
+ * A call costs rawProviderCostUSD × PROVIDER_MARKUP × CREDITS_PER_USD tokens,
+ * charged in thousandths of a token with no minimum (ADR AI-013). The margin
+ * over provider cost is PROVIDER_MARKUP; CREDITS_PER_USD turns a dollar of
+ * marked-up cost into 100 tokens. A token sells for €0.01 (ADR BILL-016), so
+ * a dollar of AI cost is priced as a euro.
  */
 
 export interface ModelPrice {
@@ -114,9 +111,8 @@ export const CREDITS_PER_USD = 100;
 const warnedUnknownModels = new Set<string>();
 
 /**
- * Price a model by its **canonical** id (see `model-map.ts`). Pricing keys on
- * the canonical id, never the gateway-native one, so switching
- * `AI_GATEWAY_PROVIDER` can't change what a call costs.
+ * Price a model by its **canonical** id (`provider/model`), as `price` in
+ * `rust/crates/ai/src/catalog.rs` does.
  *
  * Unknown ids still fall back (fail-open — never block a call over pricing) but
  * now warn once: a silent fallback bills an unknown model at Sonnet-class
