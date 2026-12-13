@@ -49,7 +49,7 @@ spec:
       # livekit-server's). Node drains for Talos upgrades wait for it too:
       # do them at night.
       terminationGracePeriodSeconds: 18000
-      # The namespace allows the host network; the container itself gets
+      # The namespace allows the host network; the containers themselves get
       # nothing else (all its ports are above 1024).
       securityContext:
         runAsNonRoot: true
@@ -57,30 +57,32 @@ spec:
         runAsGroup: 65532
         seccompProfile:
           type: RuntimeDefault
-      containers:
-        - name: livekit-sip
-          image: docker.io/livekit/sip:v1.25.0
+      # The address LiveKit SIP puts in SIP and SDP, where the carrier sends
+      # call audio and the rest of the call. Left to itself it takes the
+      # first IPv4 of any interface, which on Talos is the host DNS address
+      # on lo (169.254.116.108), not the public one (livekit-server prefers
+      # a public address; LiveKit SIP doesn't). So this container writes the
+      # service's config.yaml with nat_1_to_1_ip, the source address of the
+      # node's default route: on Hetzner Cloud the public IPv4 on eth0. A
+      # routing-table lookup sends nothing, and there is no STUN lookup at
+      # Google's servers.
+      initContainers:
+        - name: config
+          image: docker.io/library/busybox:1.37.0
           env:
-            # The key pair livekit-server and the weldsuite server hold (the
-            # key's name is public, as in the webhook config; the secret is
-            # in livekit-sip-env, secrets/telephony).
-            - name: LIVEKIT_API_KEY
-              value: weldsuite
-            - name: LIVEKIT_API_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: livekit-sip-env
-                  key: LIVEKIT_API_SECRET
             - name: REDIS_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: livekit-sip-env
                   key: REDIS_PASSWORD
-            # The service's config.yaml (it reads SIP_CONFIG_BODY before its
-            # config file). The kubelet puts Valkey's password in when the
-            # container starts ($(REDIS_PASSWORD), the variable above), so it
-            # is in neither this file nor the pod spec. The store's is hex
-            # (seed-secrets.mjs), which the single quotes take as it is.
+            # The service's config.yaml, which the command below writes to
+            # /sip/config.yaml (the file the image starts the service with)
+            # with nat_1_to_1_ip added. The kubelet puts Valkey's password in
+            # when the container starts ($(REDIS_PASSWORD), the variable
+            # above), so it is in neither this file nor the pod spec; the
+            # written file is in memory (the config volume), readable by the
+            # pod's user only. The store's password is hex (seed-secrets.mjs),
+            # which the single quotes take as it is.
             - name: SIP_CONFIG_BODY
               value: |
                 # LiveKit's API and rooms, inside the cluster.
@@ -98,9 +100,9 @@ spec:
                 sip_port: 5060
                 # Call audio (RTP), one port per call.
                 rtp_port: 10000-20000
-                # The address it puts in SIP and SDP is the node's first
-                # IPv4, which on Hetzner Cloud is its public address, as for
-                # livekit-server: no STUN lookup at Google's servers.
+                # Its address is nat_1_to_1_ip, which the command below adds,
+                # never a STUN lookup at Google's servers (the two can't both
+                # be set).
                 use_external_ip: false
                 # Readiness (below). Beside livekit-server's 7880-7882 on the
                 # same host network; the firewall keeps it off the public side.
@@ -111,6 +113,56 @@ spec:
                 hide_inbound_port: true
                 logging:
                   level: info
+          # 1.1.1.1 only picks the route out to the internet: nothing is sent
+          # to it. No address there (no default route, or an IPv6-only node)
+          # fails the pod rather than starting with the wrong one.
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              ip=$(ip -4 route get 1.1.1.1 | sed -n 's/.* src \([0-9.]*\).*/\1/p')
+              if [ -z "$ip" ]; then
+                echo "no IPv4 source address on the default route" >&2
+                exit 1
+              fi
+              umask 077
+              {
+                printf '%s\n' "$SIP_CONFIG_BODY"
+                echo "# The node's public IPv4, the source address of its default route."
+                echo "nat_1_to_1_ip: $ip"
+              } >/sip/config.yaml
+              echo "LiveKit SIP advertises $ip"
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: config
+              mountPath: /sip
+      containers:
+        - name: livekit-sip
+          image: docker.io/livekit/sip:v1.25.0
+          # It starts with --config=/sip/config.yaml (the image's entrypoint),
+          # the file the config container wrote.
+          env:
+            # The key pair livekit-server and the weldsuite server hold (the
+            # key's name is public, as in the webhook config; the secret is
+            # in livekit-sip-env, secrets/telephony).
+            - name: LIVEKIT_API_KEY
+              value: weldsuite
+            - name: LIVEKIT_API_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: livekit-sip-env
+                  key: LIVEKIT_API_SECRET
           ports:
             - name: sip-udp
               containerPort: 5060
@@ -152,9 +204,18 @@ spec:
             capabilities:
               drop: [ALL]
           volumeMounts:
+            - name: config
+              mountPath: /sip
+              readOnly: true
             - name: tmp
               mountPath: /tmp
       volumes:
+        # config.yaml, which holds Valkey's password: in memory, never on the
+        # node's disk.
+        - name: config
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Mi
         # The root filesystem is read-only; scratch space, should it need any.
         - name: tmp
           emptyDir:

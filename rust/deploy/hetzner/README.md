@@ -867,8 +867,14 @@ own repository (for WeldSuite's clusters, the deploy repository) turns it on.
   | Call audio (RTP), one port per call | UDP 10000-20000 | `sip_carrier_source_cidrs` |
   | Health (readiness) | TCP 7885 | the private network only |
 
-  The address LiveKit SIP puts in SIP and SDP is the node's first IPv4, its
-  public address, as for LiveKit (no STUN lookup). Until an inbound trunk
+  The address LiveKit SIP puts in SIP and SDP is the node's public IPv4.
+  Unlike livekit-server, LiveKit SIP would take the first IPv4 of any
+  interface, which on Talos is the host DNS address on `lo`
+  (`169.254.116.108`), so the pod's `config` init container sets
+  `nat_1_to_1_ip` to the source address of the node's default route (a
+  routing-table lookup, no STUN). On a provider where that address is a
+  private one behind NAT, the carrier can't reach it: patch the init
+  container's command to write the public one. Until an inbound trunk
   exists it drops INVITEs without an answer (`hide_inbound_port`).
 - **Not in it yet:**
   - **SIP over TLS and SRTP.** LiveKit SIP needs a certificate for a name
@@ -920,7 +926,9 @@ Test cluster first.
    ```
 
    One pod per LiveKit node, ready, and `external` is that node's public
-   IPv4 (`tofu output livekit_ipv4`), not a `10.10.x.x` address.
+   IPv4 (`tofu output livekit_ipv4`), not a `10.10.x.x` or `169.254.x.x`
+   address (`kubectl -n livekit logs <pod> -c config` says which address
+   it wrote).
 4. **DIDWW's outbound trunk** (`voice_out_trunk`; Voice → Outbound Trunks in
    DIDWW's panel): authentication "Credentials & IP-Based", allowed SIP IPs
    the LiveKit nodes' addresses (each `/32`), the numbers that may be the
