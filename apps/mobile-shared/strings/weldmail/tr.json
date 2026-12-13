@@ -223,7 +223,10 @@
     "create": "Oluştur",
     "exists": "Bu adla bir etiket zaten var",
     "failed": "Etiket oluşturulamadı.",
-    "aiNote": "Yapay zeka şu anda kullanılamıyor. Bu etiket, uyguladığınız e-postalarla elle eşleşir."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "Kırmızı",
@@ -291,6 +294,29 @@
     "sending": "Gönderiliyor…",
     "formatting": "Biçimlendirme",
     "scheduleFor": "Zamanla · {time}"
+  },
+  "writeAi": {
+    "title": "Yapay zekâyla yaz",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "Ton",
+    "toneProfessional": "Profesyonel",
+    "toneFriendly": "Samimi",
+    "toneCasual": "Rahat",
+    "toneBrief": "Kısa",
+    "writeReply": "Write reply",
+    "writeEmail": "E-posta yaz",
+    "rewrite": "Yazdığınızı yeniden yazın",
+    "improve": "Improve",
+    "shorten": "Kısalt",
+    "expand": "Genişlet",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "Saatlik sınıra ulaşıldı",

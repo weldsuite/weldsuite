@@ -124,7 +124,10 @@
     <string name="weldmail_contact_set_field">Iestatīt: %1$s…</string>
     <string name="weldmail_contact_team">Komanda</string>
     <string name="weldmail_contact_title">Kontaktpersona</string>
-    <string name="weldmail_create_label_ai_note">AI šobrīd nav pieejams. Šī etiķete atbildīs e-pastiem, kam to piemērosiet manuāli.</string>
+    <string name="weldmail_create_label_ai_description">Which emails belong here?</string>
+    <string name="weldmail_create_label_ai_description_placeholder">Invoices, payment reminders and receipts</string>
+    <string name="weldmail_create_label_ai_note">AI puts incoming emails that match the description in this label. Each email it checks uses AI credits.</string>
+    <string name="weldmail_create_label_ai_sort">Sort with AI</string>
     <string name="weldmail_create_label_color">Krāsa</string>
     <string name="weldmail_create_label_create">Izveidot</string>
     <string name="weldmail_create_label_exists">Etiķete ar šādu nosaukumu jau pastāv</string>
@@ -437,4 +440,25 @@
     <string name="weldmail_unsubscribe_open_page">Atvērt lapu</string>
     <string name="weldmail_unsubscribe_still_sending">Joprojām sūta</string>
     <string name="weldmail_unsubscribe_unsubscribed">Abonements atcelts</string>
+    <string name="weldmail_write_ai_expand">Izvērst</string>
+    <string name="weldmail_write_ai_failed">AI couldn’t write this. Try again.</string>
+    <string name="weldmail_write_ai_formalize">More formal</string>
+    <string name="weldmail_write_ai_friendlier">Friendlier</string>
+    <string name="weldmail_write_ai_improve">Improve</string>
+    <string name="weldmail_write_ai_no_credits">Your workspace has run out of AI credits. A workspace admin can top them up.</string>
+    <string name="weldmail_write_ai_offline">You’re offline. Connect to write with AI.</string>
+    <string name="weldmail_write_ai_prompt_new">What should the email say?</string>
+    <string name="weldmail_write_ai_prompt_reply">What should the reply say? Leave it empty and AI writes a fitting reply.</string>
+    <string name="weldmail_write_ai_rewrite">Pārrakstīt uzrakstīto</string>
+    <string name="weldmail_write_ai_shorten">Saīsināt</string>
+    <string name="weldmail_write_ai_title">Rakstīt ar MI</string>
+    <string name="weldmail_write_ai_tone">Tonis</string>
+    <string name="weldmail_write_ai_tone_brief">Īss</string>
+    <string name="weldmail_write_ai_tone_casual">Neformāls</string>
+    <string name="weldmail_write_ai_tone_friendly">Draudzīgs</string>
+    <string name="weldmail_write_ai_tone_professional">Profesionāls</string>
+    <string name="weldmail_write_ai_working">Writing…</string>
+    <string name="weldmail_write_ai_write_email">Rakstīt e-pastu</string>
+    <string name="weldmail_write_ai_write_reply">Write reply</string>
+    <string name="weldmail_write_ai_written">Written with AI. Read it before you send.</string>
 </resources>

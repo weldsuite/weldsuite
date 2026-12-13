@@ -223,7 +223,10 @@
     "create": "Δημιουργία",
     "exists": "Υπάρχει ήδη ετικέτα με αυτό το όνομα",
     "failed": "Η ετικέτα δεν μπόρεσε να δημιουργηθεί.",
-    "aiNote": "Το AI δεν είναι διαθέσιμο αυτή τη στιγμή. Αυτή η ετικέτα θα ταιριάζει με email στα οποία την εφαρμόζετε χειροκίνητα."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "Κόκκινο",
@@ -291,6 +294,29 @@
     "sending": "Αποστολή…",
     "formatting": "Μορφοποίηση",
     "scheduleFor": "Προγραμματισμός · {time}"
+  },
+  "writeAi": {
+    "title": "Σύνταξη με AI",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "Ύφος",
+    "toneProfessional": "Επαγγελματικό",
+    "toneFriendly": "Φιλικό",
+    "toneCasual": "Χαλαρό",
+    "toneBrief": "Σύντομο",
+    "writeReply": "Write reply",
+    "writeEmail": "Σύνταξη email",
+    "rewrite": "Αναδιατύπωση όσων γράψατε",
+    "improve": "Improve",
+    "shorten": "Συντόμευση",
+    "expand": "Ανάπτυξη",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "Έφτασε το ωριαίο όριο",

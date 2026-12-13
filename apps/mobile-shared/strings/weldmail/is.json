@@ -223,7 +223,10 @@
     "create": "Búa til",
     "exists": "Merki með þessu heiti er þegar til",
     "failed": "Ekki tókst að búa til merkið.",
-    "aiNote": "Gervigreind er ekki tiltæk núna. Þetta merki mun samsvara tölvupóstum sem þú notar það á handvirkt."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "Rauður",
@@ -291,6 +294,29 @@
     "sending": "Sendi…",
     "formatting": "Snið",
     "scheduleFor": "Tímasetja · {time}"
+  },
+  "writeAi": {
+    "title": "Skrifa með gervigreind",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "Tónn",
+    "toneProfessional": "Faglegur",
+    "toneFriendly": "Vingjarnlegur",
+    "toneCasual": "Óformlegur",
+    "toneBrief": "Stutt",
+    "writeReply": "Write reply",
+    "writeEmail": "Skrifa tölvupóst",
+    "rewrite": "Endurskrifa það sem þú skrifaðir",
+    "improve": "Improve",
+    "shorten": "Stytta",
+    "expand": "Stækka",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "Klukkustundarmörkum náð",

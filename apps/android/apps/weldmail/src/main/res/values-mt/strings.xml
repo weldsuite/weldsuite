@@ -126,7 +126,10 @@
     <string name="weldmail_contact_set_field">Issettja %1$s…</string>
     <string name="weldmail_contact_team">Tim</string>
     <string name="weldmail_contact_title">Kuntatt</string>
-    <string name="weldmail_create_label_ai_note">L-AI mhijiex disponibbli bħalissa. Din it-tikketta taqbel mal-emails li tapplikaha għalihom manwalment.</string>
+    <string name="weldmail_create_label_ai_description">Which emails belong here?</string>
+    <string name="weldmail_create_label_ai_description_placeholder">Invoices, payment reminders and receipts</string>
+    <string name="weldmail_create_label_ai_note">AI puts incoming emails that match the description in this label. Each email it checks uses AI credits.</string>
+    <string name="weldmail_create_label_ai_sort">Sort with AI</string>
     <string name="weldmail_create_label_color">Kulur</string>
     <string name="weldmail_create_label_create">Oħloq</string>
     <string name="weldmail_create_label_exists">Diġà teżisti tikketta b\'dan l-isem</string>
@@ -463,4 +466,25 @@
     <string name="weldmail_unsubscribe_open_page">Iftaħ il-paġna</string>
     <string name="weldmail_unsubscribe_still_sending">Għadu jibgħat</string>
     <string name="weldmail_unsubscribe_unsubscribed">Abbonament imneħħi</string>
+    <string name="weldmail_write_ai_expand">Espandi</string>
+    <string name="weldmail_write_ai_failed">AI couldn’t write this. Try again.</string>
+    <string name="weldmail_write_ai_formalize">More formal</string>
+    <string name="weldmail_write_ai_friendlier">Friendlier</string>
+    <string name="weldmail_write_ai_improve">Improve</string>
+    <string name="weldmail_write_ai_no_credits">Your workspace has run out of AI credits. A workspace admin can top them up.</string>
+    <string name="weldmail_write_ai_offline">You’re offline. Connect to write with AI.</string>
+    <string name="weldmail_write_ai_prompt_new">What should the email say?</string>
+    <string name="weldmail_write_ai_prompt_reply">What should the reply say? Leave it empty and AI writes a fitting reply.</string>
+    <string name="weldmail_write_ai_rewrite">Erġa\' ikteb dak li ktibt</string>
+    <string name="weldmail_write_ai_shorten">Qassar</string>
+    <string name="weldmail_write_ai_title">Ikteb bl-AI</string>
+    <string name="weldmail_write_ai_tone">Ton</string>
+    <string name="weldmail_write_ai_tone_brief">Qasir</string>
+    <string name="weldmail_write_ai_tone_casual">Informali</string>
+    <string name="weldmail_write_ai_tone_friendly">Faċli</string>
+    <string name="weldmail_write_ai_tone_professional">Professjonali</string>
+    <string name="weldmail_write_ai_working">Writing…</string>
+    <string name="weldmail_write_ai_write_email">Ikteb email</string>
+    <string name="weldmail_write_ai_write_reply">Write reply</string>
+    <string name="weldmail_write_ai_written">Written with AI. Read it before you send.</string>
 </resources>

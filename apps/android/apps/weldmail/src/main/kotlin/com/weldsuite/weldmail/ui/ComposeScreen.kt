@@ -106,6 +106,7 @@ import com.weldsuite.weldmail.Attachments
 import com.weldsuite.weldmail.ComposeMode
 import com.weldsuite.weldmail.ComposePrefill
 import com.weldsuite.weldmail.MailAccount
+import com.weldsuite.weldmail.MailAi
 import com.weldsuite.weldmail.MailLogic
 import com.weldsuite.weldmail.MailStore
 import com.weldsuite.weldmail.Person
@@ -143,6 +144,13 @@ private class EditorState {
 
     fun format(command: String) {
         view?.evaluateJavascript("window.weldFormat && window.weldFormat('$command');", null)
+    }
+
+    /** Replaces the body ("Write with AI"): [html] in the editor, [text] as its plain text. */
+    fun setBody(html: String, text: String) {
+        view?.evaluateJavascript("window.weldSet && window.weldSet(${JSONObject.quote(html)});", null)
+        this.html = html
+        this.text = text
     }
 }
 
@@ -192,6 +200,7 @@ fun ComposeScreen(
     var showQuote by remember { mutableStateOf(false) }
     var alert by remember { mutableStateOf<Pair<String, String>?>(null) }
     var confirmEmpty by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var writingWithAi by remember { mutableStateOf(false) }
 
     fun typedIn(field: Field) = typed.value[field].orEmpty()
     fun setTyped(field: Field, value: String) {
@@ -449,9 +458,13 @@ fun ComposeScreen(
                         }
                     }
                     if (aiAvailable) {
-                        ToolButton(Icons.Outlined.AutoAwesome, R.string.weldmail_compose_ai) {
-                            notify.show(context.getString(R.string.weldmail_compose_ai_unavailable))
-                        }
+                        ToolButton(
+                            Icons.Outlined.AutoAwesome,
+                            R.string.weldmail_compose_ai,
+                            on = writingWithAi,
+                            enabled = !sending,
+                            modifier = Modifier.tagged("compose-ai"),
+                        ) { writingWithAi = true }
                     }
                     Spacer(Modifier.weight(1f))
                     Button(
@@ -637,6 +650,37 @@ fun ComposeScreen(
             pickingDate = false
             scheduledAt = at
         }
+    }
+    if (writingWithAi) {
+        val replying = MailAi.replies(prefill)
+        WriteWithAiSheet(
+            replying = replying,
+            written = editor.text.trim(),
+            write = { prompt, tone ->
+                // A reply answers the message; a new email or a forward is drafted from the prompt.
+                val account = from?.id ?: prefill.accountId
+                val answering = prefill.messageId
+                if (replying && answering != null) {
+                    store.repository.aiReply(answering, account, prompt.ifBlank { null }, tone)
+                } else {
+                    store.repository.aiDraft(prompt, account, tone)
+                }
+            },
+            rewrite = { how -> store.repository.aiRewrite(editor.text.trim(), how, from?.id ?: prefill.accountId) },
+            onWritten = { written ->
+                // What the AI wrote replaces the body (and fills an empty subject), with Undo.
+                val before = Triple(editor.html, editor.text, subject)
+                val body = written.body.trim()
+                editor.setBody(MailAi.bodyHtml(body), body)
+                val proposed = written.subject?.trim().orEmpty()
+                if (proposed.isNotEmpty() && subject.isBlank()) subject = proposed
+                notify.show(context.getString(R.string.weldmail_write_ai_written), context.getString(R.string.weldmail_common_undo)) {
+                    editor.setBody(before.first, before.second)
+                    subject = before.third
+                }
+            },
+            onDismiss = { writingWithAi = false },
+        )
     }
     alert?.let { (title, message) ->
         AlertDialog(
@@ -988,5 +1032,6 @@ private fun editorHtml(textColor: String, mutedColor: String, linkColor: String,
         "function f(){WeldMailEditor.formats(JSON.stringify({b:document.queryCommandState('bold'),i:document.queryCommandState('italic'),u:document.queryCommandState('underline'),l:document.queryCommandState('insertUnorderedList'),ol:document.queryCommandState('insertOrderedList')}))}" +
         "e.addEventListener('input',s);document.addEventListener('selectionchange',f);" +
         "window.weldFormat=function(c){e.focus();document.execCommand(c,false,null);f();s()};" +
+        "window.weldSet=function(h){e.innerHTML=h;s();f()};" +
         "</script></body></html>"
 

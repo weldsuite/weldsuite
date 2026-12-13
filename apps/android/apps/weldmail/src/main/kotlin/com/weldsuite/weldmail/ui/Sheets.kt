@@ -35,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import org.weldsuite.ui.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -272,12 +273,22 @@ fun LabelPickerDialog(
     )
 }
 
-/** A new label: a name and, optionally, a colour. */
+/**
+ * A new label: a name and, optionally, a colour; with AI, a description of the
+ * emails the AI sorts into it. [onCreate] gets `aiDescription` null for a label
+ * only the person applies.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun CreateLabelDialog(aiAvailable: Boolean, onDismiss: () -> Unit, onCreate: suspend (name: String, color: String?) -> Unit) {
+fun CreateLabelDialog(
+    aiAvailable: Boolean,
+    onDismiss: () -> Unit,
+    onCreate: suspend (name: String, color: String?, aiDescription: String?) -> Unit,
+) {
     var name by remember { mutableStateOf("") }
     var color by remember { mutableStateOf<String?>(null) }
+    var sortWithAi by remember { mutableStateOf(false) }
+    var aiDescription by remember { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -315,20 +326,49 @@ fun CreateLabelDialog(aiAvailable: Boolean, onDismiss: () -> Unit, onCreate: sus
                     }
                 }
                 if (aiAvailable) {
-                    Text(stringResource(R.string.weldmail_create_label_ai_note), style = MaterialTheme.typography.bodySmall)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            stringResource(R.string.weldmail_create_label_ai_sort),
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Switch(
+                            checked = sortWithAi,
+                            onCheckedChange = { sortWithAi = it },
+                            enabled = !saving,
+                            modifier = Modifier.tagged("label-ai-sort"),
+                        )
+                    }
+                    if (sortWithAi) {
+                        OutlinedTextField(
+                            value = aiDescription,
+                            onValueChange = { aiDescription = it.take(500) },
+                            label = { Text(stringResource(R.string.weldmail_create_label_ai_description)) },
+                            placeholder = { Text(stringResource(R.string.weldmail_create_label_ai_description_placeholder)) },
+                            minLines = 2,
+                            maxLines = 5,
+                            modifier = Modifier.fillMaxWidth().tagged("label-ai-description"),
+                        )
+                    }
+                    Text(
+                        stringResource(R.string.weldmail_create_label_ai_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             }
         },
         confirmButton = {
             TextButton(
-                enabled = name.isNotBlank() && !saving,
+                // Sorting with AI needs a description to sort by.
+                enabled = name.isNotBlank() && !saving && !(aiAvailable && sortWithAi && aiDescription.isBlank()),
                 onClick = {
                     saving = true
                     error = null
                     scope.launch {
                         try {
-                            onCreate(name.trim(), color)
+                            onCreate(name.trim(), color, if (aiAvailable && sortWithAi) aiDescription.trim() else null)
                             onDismiss()
                         } catch (failure: Exception) {
                             error = context.getString(

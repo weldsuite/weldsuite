@@ -123,7 +123,10 @@
     <string name="weldmail_contact_set_field">Ορισμός: %1$s…</string>
     <string name="weldmail_contact_team">Ομάδα</string>
     <string name="weldmail_contact_title">Επαφή</string>
-    <string name="weldmail_create_label_ai_note">Το AI δεν είναι διαθέσιμο αυτή τη στιγμή. Αυτή η ετικέτα θα ταιριάζει με email στα οποία την εφαρμόζετε χειροκίνητα.</string>
+    <string name="weldmail_create_label_ai_description">Which emails belong here?</string>
+    <string name="weldmail_create_label_ai_description_placeholder">Invoices, payment reminders and receipts</string>
+    <string name="weldmail_create_label_ai_note">AI puts incoming emails that match the description in this label. Each email it checks uses AI credits.</string>
+    <string name="weldmail_create_label_ai_sort">Sort with AI</string>
     <string name="weldmail_create_label_color">Χρώμα</string>
     <string name="weldmail_create_label_create">Δημιουργία</string>
     <string name="weldmail_create_label_exists">Υπάρχει ήδη ετικέτα με αυτό το όνομα</string>
@@ -424,4 +427,25 @@
     <string name="weldmail_unsubscribe_open_page">Άνοιγμα σελίδας</string>
     <string name="weldmail_unsubscribe_still_sending">Εξακολουθεί να στέλνει</string>
     <string name="weldmail_unsubscribe_unsubscribed">Χωρίς συνδρομή</string>
+    <string name="weldmail_write_ai_expand">Ανάπτυξη</string>
+    <string name="weldmail_write_ai_failed">AI couldn’t write this. Try again.</string>
+    <string name="weldmail_write_ai_formalize">More formal</string>
+    <string name="weldmail_write_ai_friendlier">Friendlier</string>
+    <string name="weldmail_write_ai_improve">Improve</string>
+    <string name="weldmail_write_ai_no_credits">Your workspace has run out of AI credits. A workspace admin can top them up.</string>
+    <string name="weldmail_write_ai_offline">You’re offline. Connect to write with AI.</string>
+    <string name="weldmail_write_ai_prompt_new">What should the email say?</string>
+    <string name="weldmail_write_ai_prompt_reply">What should the reply say? Leave it empty and AI writes a fitting reply.</string>
+    <string name="weldmail_write_ai_rewrite">Αναδιατύπωση όσων γράψατε</string>
+    <string name="weldmail_write_ai_shorten">Συντόμευση</string>
+    <string name="weldmail_write_ai_title">Σύνταξη με AI</string>
+    <string name="weldmail_write_ai_tone">Ύφος</string>
+    <string name="weldmail_write_ai_tone_brief">Σύντομο</string>
+    <string name="weldmail_write_ai_tone_casual">Χαλαρό</string>
+    <string name="weldmail_write_ai_tone_friendly">Φιλικό</string>
+    <string name="weldmail_write_ai_tone_professional">Επαγγελματικό</string>
+    <string name="weldmail_write_ai_working">Writing…</string>
+    <string name="weldmail_write_ai_write_email">Σύνταξη email</string>
+    <string name="weldmail_write_ai_write_reply">Write reply</string>
+    <string name="weldmail_write_ai_written">Written with AI. Read it before you send.</string>
 </resources>

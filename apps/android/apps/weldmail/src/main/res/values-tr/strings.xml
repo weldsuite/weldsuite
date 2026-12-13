@@ -123,7 +123,10 @@
     <string name="weldmail_contact_set_field">%1$s ayarla…</string>
     <string name="weldmail_contact_team">Ekip</string>
     <string name="weldmail_contact_title">Kişi</string>
-    <string name="weldmail_create_label_ai_note">Yapay zeka şu anda kullanılamıyor. Bu etiket, uyguladığınız e-postalarla elle eşleşir.</string>
+    <string name="weldmail_create_label_ai_description">Which emails belong here?</string>
+    <string name="weldmail_create_label_ai_description_placeholder">Invoices, payment reminders and receipts</string>
+    <string name="weldmail_create_label_ai_note">AI puts incoming emails that match the description in this label. Each email it checks uses AI credits.</string>
+    <string name="weldmail_create_label_ai_sort">Sort with AI</string>
     <string name="weldmail_create_label_color">Renk</string>
     <string name="weldmail_create_label_create">Oluştur</string>
     <string name="weldmail_create_label_exists">Bu adla bir etiket zaten var</string>
@@ -424,4 +427,25 @@
     <string name="weldmail_unsubscribe_open_page">Sayfayı aç</string>
     <string name="weldmail_unsubscribe_still_sending">Hâlâ gönderiyor</string>
     <string name="weldmail_unsubscribe_unsubscribed">Abonelikten çıkıldı</string>
+    <string name="weldmail_write_ai_expand">Genişlet</string>
+    <string name="weldmail_write_ai_failed">AI couldn’t write this. Try again.</string>
+    <string name="weldmail_write_ai_formalize">More formal</string>
+    <string name="weldmail_write_ai_friendlier">Friendlier</string>
+    <string name="weldmail_write_ai_improve">Improve</string>
+    <string name="weldmail_write_ai_no_credits">Your workspace has run out of AI credits. A workspace admin can top them up.</string>
+    <string name="weldmail_write_ai_offline">You’re offline. Connect to write with AI.</string>
+    <string name="weldmail_write_ai_prompt_new">What should the email say?</string>
+    <string name="weldmail_write_ai_prompt_reply">What should the reply say? Leave it empty and AI writes a fitting reply.</string>
+    <string name="weldmail_write_ai_rewrite">Yazdığınızı yeniden yazın</string>
+    <string name="weldmail_write_ai_shorten">Kısalt</string>
+    <string name="weldmail_write_ai_title">Yapay zekâyla yaz</string>
+    <string name="weldmail_write_ai_tone">Ton</string>
+    <string name="weldmail_write_ai_tone_brief">Kısa</string>
+    <string name="weldmail_write_ai_tone_casual">Rahat</string>
+    <string name="weldmail_write_ai_tone_friendly">Samimi</string>
+    <string name="weldmail_write_ai_tone_professional">Profesyonel</string>
+    <string name="weldmail_write_ai_working">Writing…</string>
+    <string name="weldmail_write_ai_write_email">E-posta yaz</string>
+    <string name="weldmail_write_ai_write_reply">Write reply</string>
+    <string name="weldmail_write_ai_written">Written with AI. Read it before you send.</string>
 </resources>

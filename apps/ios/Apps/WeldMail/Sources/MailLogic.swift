@@ -78,6 +78,8 @@ struct ComposePrefill: Equatable {
     var accountID: String?
     var inReplyTo: String?
     var references: [String] = []
+    /// The stored id of the message replied to or forwarded, for "Write with AI".
+    var messageID: String?
 }
 
 /// The ids a push carries, checked before they are used.
@@ -390,7 +392,8 @@ enum MailLogic {
             quotedBody: message.textBody ?? message.preview ?? "",
             accountID: message.accountID,
             inReplyTo: isReply ? smtp : nil,
-            references: references
+            references: references,
+            messageID: mode == .new ? nil : message.id
         )
     }
 

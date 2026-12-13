@@ -223,7 +223,10 @@
     "create": "Erstellen",
     "exists": "Et gëtt schonn en Etikett mat dësem Numm",
     "failed": "D'Etikett konnt net erstallt ginn.",
-    "aiNote": "KI ass de Moment net verfügbar. Dëst Etikett passt zu E-Mailen, op déi Dir et manuell applizéiert."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "Rout",
@@ -291,6 +294,29 @@
     "sending": "Gëtt geschéckt…",
     "formatting": "Formatéierung",
     "scheduleFor": "Plangen · {time}"
+  },
+  "writeAi": {
+    "title": "Mat KI schreiwen",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "Toun",
+    "toneProfessional": "Professionell",
+    "toneFriendly": "Frëndlech",
+    "toneCasual": "Locker",
+    "toneBrief": "Kuerz",
+    "writeReply": "Write reply",
+    "writeEmail": "E-Mail schreiwen",
+    "rewrite": "Ëmschreiwe vun deem, wat Dir geschriwwen hutt",
+    "improve": "Improve",
+    "shorten": "Kierzen",
+    "expand": "Opklappen",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "Stonnelimitt erreecht",

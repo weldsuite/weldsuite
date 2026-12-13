@@ -64,6 +64,7 @@ struct ComposeView: View {
     @State private var pickingPhotos = false
     @State private var importingFiles = false
     @State private var takingPhoto = false
+    @State private var writingWithAI = false
 
     init(env: AppEnvironment, store: MailStore, prefill: ComposePrefill) {
         self.env = env
@@ -210,6 +211,21 @@ struct ComposeView: View {
                 scheduledAt = at
                 pickingDate = false
             }
+        }
+        .sheet(isPresented: $writingWithAI) {
+            WriteWithAISheet(
+                replying: MailLogic.aiReplies(prefill),
+                written: editor.text.trimmingCharacters(in: .whitespacesAndNewlines),
+                write: writeWithAI,
+                rewrite: { how in
+                    try await store.repository.aiRewrite(
+                        editor.text.trimmingCharacters(in: .whitespacesAndNewlines),
+                        how: how,
+                        accountID: from?.id ?? prefill.accountID
+                    )
+                },
+                onWritten: applyWritten
+            )
         }
         .alert(alert?.title ?? "", isPresented: Binding(get: { alert != nil }, set: { if !$0 { alert = nil } }), presenting: alert) { _ in
             Button(CoreStrings.commonDone) { alert = nil }
@@ -614,7 +630,9 @@ struct ComposeView: View {
                     .disabled(sending)
                     .accessibilityIdentifier("compose-schedule")
                 if env.isAvailable("mail-ai") {
-                    toolButton("sparkles", label: MailStrings.composeAi, on: false) { notifier.show(MailStrings.composeAiUnavailable) }
+                    toolButton("sparkles", label: MailStrings.composeAi, on: writingWithAI) { writingWithAI = true }
+                        .disabled(sending)
+                        .accessibilityIdentifier("compose-ai")
                 }
                 Spacer(minLength: Tokens.Spacing.s)
                 Button {
@@ -676,6 +694,36 @@ struct ComposeView: View {
     }
 
     // MARK: Actions
+
+    /// "Write with AI": a reply to the message being answered, or a new email
+    /// from the prompt (a forward too: it starts a new conversation).
+    private func writeWithAI(_ prompt: String, _ tone: MailAITone?) async throws -> MailAIText {
+        let account = from?.id ?? prefill.accountID
+        if MailLogic.aiReplies(prefill), let message = prefill.messageID {
+            return try await store.repository.aiReply(
+                messageID: message,
+                accountID: account,
+                prompt: prompt.isEmpty ? nil : prompt,
+                tone: tone
+            )
+        }
+        return try await store.repository.aiDraft(prompt: prompt, accountID: account, tone: tone)
+    }
+
+    /// What the AI wrote replaces the body (and fills an empty subject), with Undo.
+    private func applyWritten(_ written: MailAIText) {
+        let before = (html: editor.html, text: editor.text, subject: subject)
+        let body = written.body.trimmingCharacters(in: .whitespacesAndNewlines)
+        editor.setBody(html: MailLogic.aiBodyHTML(body), text: body)
+        if let proposed = written.subject?.trimmingCharacters(in: .whitespacesAndNewlines), !proposed.isEmpty,
+           subject.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            subject = proposed
+        }
+        notifier.show(MailStrings.writeAiWritten, action: MailStrings.commonUndo) {
+            editor.setBody(html: before.html, text: before.text)
+            subject = before.subject
+        }
+    }
 
     private func openSchedule() {
         if from == nil {

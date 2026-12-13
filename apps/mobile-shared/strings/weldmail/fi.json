@@ -223,7 +223,10 @@
     "create": "Luo",
     "exists": "Tämän niminen tunniste on jo olemassa",
     "failed": "Tunnistetta ei voitu luoda.",
-    "aiNote": "Tekoäly ei ole tällä hetkellä käytettävissä. Tämä tunniste vastaa sähköposteja, joihin liität sen käsin."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "Punainen",
@@ -291,6 +294,29 @@
     "sending": "Lähetetään…",
     "formatting": "Muotoilu",
     "scheduleFor": "Ajasta · {time}"
+  },
+  "writeAi": {
+    "title": "Kirjoita tekoälyllä",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "Sävy",
+    "toneProfessional": "Ammattimainen",
+    "toneFriendly": "Ystävällinen",
+    "toneCasual": "Rento",
+    "toneBrief": "Ytimekäs",
+    "writeReply": "Write reply",
+    "writeEmail": "Kirjoita sähköposti",
+    "rewrite": "Kirjoita kirjoittamasi uudelleen",
+    "improve": "Improve",
+    "shorten": "Lyhennä",
+    "expand": "Laajenna",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "Tuntiraja saavutettu",

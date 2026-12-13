@@ -223,7 +223,10 @@
     "create": "Opret",
     "exists": "En etiket med dette navn findes allerede",
     "failed": "Etiketten kunne ikke oprettes.",
-    "aiNote": "AI er ikke tilgængelig i øjeblikket. Denne etiket matcher e-mails, du anvender den på manuelt."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "Rød",
@@ -291,6 +294,29 @@
     "sending": "Sender…",
     "formatting": "Formatering",
     "scheduleFor": "Planlæg · {time}"
+  },
+  "writeAi": {
+    "title": "Skriv med AI",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "Tone",
+    "toneProfessional": "Professionel",
+    "toneFriendly": "Venlig",
+    "toneCasual": "Uformel",
+    "toneBrief": "Kort",
+    "writeReply": "Write reply",
+    "writeEmail": "Skriv e-mail",
+    "rewrite": "Omskriv det, du skrev",
+    "improve": "Improve",
+    "shorten": "Forkort",
+    "expand": "Udvid",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "Timegrænse nået",

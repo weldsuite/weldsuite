@@ -63,6 +63,16 @@ final class RichEditorModel {
         webView?.evaluateJavaScript("window.weldFormat && window.weldFormat('\(command)');", completionHandler: nil)
     }
 
+    /// Replaces the body ("Write with AI"): `html` in the editor, `text` as its plain text.
+    func setBody(html: String, text: String) {
+        // A JSON array of one string is a safe JavaScript literal for any text.
+        guard let data = try? JSONSerialization.data(withJSONObject: [html]),
+              let literal = String(data: data, encoding: .utf8) else { return }
+        webView?.evaluateJavaScript("window.weldSet && window.weldSet(\(literal)[0]);", completionHandler: nil)
+        self.html = html
+        self.text = text
+    }
+
     func update(from body: [String: Any]) {
         switch body["type"] as? String {
         case "change":
@@ -126,6 +136,7 @@ struct RichEditor: UIViewRepresentable {
             + "function f(){h.postMessage({type:'formats',b:document.queryCommandState('bold'),i:document.queryCommandState('italic'),u:document.queryCommandState('underline'),l:document.queryCommandState('insertUnorderedList'),ol:document.queryCommandState('insertOrderedList')})}"
             + "e.addEventListener('input',s);document.addEventListener('selectionchange',f);"
             + "window.weldFormat=function(c){e.focus();document.execCommand(c,false,null);f();s()};"
+            + "window.weldSet=function(h){e.innerHTML=h;s();f()};"
             + "</script></body></html>"
     }
 }

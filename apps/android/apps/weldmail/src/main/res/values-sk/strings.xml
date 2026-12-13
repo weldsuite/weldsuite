@@ -125,7 +125,10 @@
     <string name="weldmail_contact_set_field">Nastaviť: %1$s…</string>
     <string name="weldmail_contact_team">Tím</string>
     <string name="weldmail_contact_title">Kontakt</string>
-    <string name="weldmail_create_label_ai_note">AI momentálne nie je dostupná. Tento štítok bude zodpovedať e-mailom, na ktoré ho použijete ručne.</string>
+    <string name="weldmail_create_label_ai_description">Which emails belong here?</string>
+    <string name="weldmail_create_label_ai_description_placeholder">Invoices, payment reminders and receipts</string>
+    <string name="weldmail_create_label_ai_note">AI puts incoming emails that match the description in this label. Each email it checks uses AI credits.</string>
+    <string name="weldmail_create_label_ai_sort">Sort with AI</string>
     <string name="weldmail_create_label_color">Farba</string>
     <string name="weldmail_create_label_create">Vytvoriť</string>
     <string name="weldmail_create_label_exists">Štítok s týmto názvom už existuje</string>
@@ -450,4 +453,25 @@
     <string name="weldmail_unsubscribe_open_page">Otvoriť stránku</string>
     <string name="weldmail_unsubscribe_still_sending">Stále odosiela</string>
     <string name="weldmail_unsubscribe_unsubscribed">Odhlásené</string>
+    <string name="weldmail_write_ai_expand">Rozbaliť</string>
+    <string name="weldmail_write_ai_failed">AI couldn’t write this. Try again.</string>
+    <string name="weldmail_write_ai_formalize">More formal</string>
+    <string name="weldmail_write_ai_friendlier">Friendlier</string>
+    <string name="weldmail_write_ai_improve">Improve</string>
+    <string name="weldmail_write_ai_no_credits">Your workspace has run out of AI credits. A workspace admin can top them up.</string>
+    <string name="weldmail_write_ai_offline">You’re offline. Connect to write with AI.</string>
+    <string name="weldmail_write_ai_prompt_new">What should the email say?</string>
+    <string name="weldmail_write_ai_prompt_reply">What should the reply say? Leave it empty and AI writes a fitting reply.</string>
+    <string name="weldmail_write_ai_rewrite">Prepísať napísané</string>
+    <string name="weldmail_write_ai_shorten">Skrátiť</string>
+    <string name="weldmail_write_ai_title">Písať pomocou AI</string>
+    <string name="weldmail_write_ai_tone">Tón</string>
+    <string name="weldmail_write_ai_tone_brief">Stručné</string>
+    <string name="weldmail_write_ai_tone_casual">Uvoľnený</string>
+    <string name="weldmail_write_ai_tone_friendly">Priateľský</string>
+    <string name="weldmail_write_ai_tone_professional">Profesionálny</string>
+    <string name="weldmail_write_ai_working">Writing…</string>
+    <string name="weldmail_write_ai_write_email">Napísať e-mail</string>
+    <string name="weldmail_write_ai_write_reply">Write reply</string>
+    <string name="weldmail_write_ai_written">Written with AI. Read it before you send.</string>
 </resources>

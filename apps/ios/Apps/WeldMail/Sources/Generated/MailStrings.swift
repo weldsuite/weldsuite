@@ -241,8 +241,14 @@ enum MailStrings {
     static var contactTeam: String { tr("contact.team") }
     /// Contact
     static var contactTitle: String { tr("contact.title") }
-    /// AI is currently unavailable. This label will match emails you apply it to manually.
+    /// Which emails belong here?
+    static var createLabelAiDescription: String { tr("createLabel.aiDescription") }
+    /// Invoices, payment reminders and receipts
+    static var createLabelAiDescriptionPlaceholder: String { tr("createLabel.aiDescriptionPlaceholder") }
+    /// AI puts incoming emails that match the description in this label. Each email it checks uses AI credits.
     static var createLabelAiNote: String { tr("createLabel.aiNote") }
+    /// Sort with AI
+    static var createLabelAiSort: String { tr("createLabel.aiSort") }
     /// Color
     static var createLabelColor: String { tr("createLabel.color") }
     /// Create
@@ -771,6 +777,48 @@ enum MailStrings {
     static var unsubscribeStillSending: String { tr("unsubscribe.stillSending") }
     /// Unsubscribed
     static var unsubscribeUnsubscribed: String { tr("unsubscribe.unsubscribed") }
+    /// Expand
+    static var writeAiExpand: String { tr("writeAi.expand") }
+    /// AI couldn’t write this. Try again.
+    static var writeAiFailed: String { tr("writeAi.failed") }
+    /// More formal
+    static var writeAiFormalize: String { tr("writeAi.formalize") }
+    /// Friendlier
+    static var writeAiFriendlier: String { tr("writeAi.friendlier") }
+    /// Improve
+    static var writeAiImprove: String { tr("writeAi.improve") }
+    /// Your workspace has run out of AI credits. A workspace admin can top them up.
+    static var writeAiNoCredits: String { tr("writeAi.noCredits") }
+    /// You’re offline. Connect to write with AI.
+    static var writeAiOffline: String { tr("writeAi.offline") }
+    /// What should the email say?
+    static var writeAiPromptNew: String { tr("writeAi.promptNew") }
+    /// What should the reply say? Leave it empty and AI writes a fitting reply.
+    static var writeAiPromptReply: String { tr("writeAi.promptReply") }
+    /// Rewrite what you wrote
+    static var writeAiRewrite: String { tr("writeAi.rewrite") }
+    /// Shorten
+    static var writeAiShorten: String { tr("writeAi.shorten") }
+    /// Write with AI
+    static var writeAiTitle: String { tr("writeAi.title") }
+    /// Tone
+    static var writeAiTone: String { tr("writeAi.tone") }
+    /// Brief
+    static var writeAiToneBrief: String { tr("writeAi.toneBrief") }
+    /// Casual
+    static var writeAiToneCasual: String { tr("writeAi.toneCasual") }
+    /// Friendly
+    static var writeAiToneFriendly: String { tr("writeAi.toneFriendly") }
+    /// Professional
+    static var writeAiToneProfessional: String { tr("writeAi.toneProfessional") }
+    /// Writing…
+    static var writeAiWorking: String { tr("writeAi.working") }
+    /// Write email
+    static var writeAiWriteEmail: String { tr("writeAi.writeEmail") }
+    /// Write reply
+    static var writeAiWriteReply: String { tr("writeAi.writeReply") }
+    /// Written with AI. Read it before you send.
+    static var writeAiWritten: String { tr("writeAi.written") }
 
     private static func tr(_ key: String, _ args: CVarArg...) -> String {
         let format = NSLocalizedString(key, bundle: Bundle.main, comment: "")

@@ -232,8 +232,9 @@ class MailStore(
         }
     }
 
-    suspend fun createLabel(accountId: String, name: String, color: String?) {
-        repository.createLabel(accountId, name, color)
+    /** A new label; with [aiDescription], one the AI sorts incoming mail into. */
+    suspend fun createLabel(accountId: String, name: String, color: String?, aiDescription: String? = null) {
+        repository.createLabel(accountId, name, color, aiDescription)
         loadLabels()
     }
 

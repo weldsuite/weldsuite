@@ -223,7 +223,10 @@
     "create": "Létrehozás",
     "exists": "Ilyen nevű címke már létezik",
     "failed": "A címkét nem sikerült létrehozni.",
-    "aiNote": "Az MI jelenleg nem érhető el. Ez a címke azokra az e-mailekre illeszkedik majd, amelyekre kézzel alkalmazza."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "Piros",
@@ -291,6 +294,29 @@
     "sending": "Küldés…",
     "formatting": "Formázás",
     "scheduleFor": "Ütemezés · {time}"
+  },
+  "writeAi": {
+    "title": "Írás AI-val",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "Hangnem",
+    "toneProfessional": "Szakmai",
+    "toneFriendly": "Barátságos",
+    "toneCasual": "Közvetlen",
+    "toneBrief": "Tömör",
+    "writeReply": "Write reply",
+    "writeEmail": "E-mail írása",
+    "rewrite": "Az Ön szövegének átírása",
+    "improve": "Improve",
+    "shorten": "Rövidítés",
+    "expand": "Kibontás",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "Az óránkénti korlát elérve",

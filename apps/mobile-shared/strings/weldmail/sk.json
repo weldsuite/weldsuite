@@ -239,7 +239,10 @@
     "create": "Vytvoriť",
     "exists": "Štítok s týmto názvom už existuje",
     "failed": "Štítok sa nepodarilo vytvoriť.",
-    "aiNote": "AI momentálne nie je dostupná. Tento štítok bude zodpovedať e-mailom, na ktoré ho použijete ručne."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "Červená",
@@ -307,6 +310,29 @@
     "sending": "Odosiela sa…",
     "formatting": "Formátovanie",
     "scheduleFor": "Naplánovať · {time}"
+  },
+  "writeAi": {
+    "title": "Písať pomocou AI",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "Tón",
+    "toneProfessional": "Profesionálny",
+    "toneFriendly": "Priateľský",
+    "toneCasual": "Uvoľnený",
+    "toneBrief": "Stručné",
+    "writeReply": "Write reply",
+    "writeEmail": "Napísať e-mail",
+    "rewrite": "Prepísať napísané",
+    "improve": "Improve",
+    "shorten": "Skrátiť",
+    "expand": "Rozbaliť",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "Dosiahnutý hodinový limit",

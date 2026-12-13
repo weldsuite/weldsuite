@@ -231,7 +231,10 @@
     "create": "Créer",
     "exists": "Un libellé portant ce nom existe déjà",
     "failed": "Impossible de créer le libellé.",
-    "aiNote": "L’IA est actuellement indisponible. Ce libellé correspondra aux e-mails auxquels vous l’appliquez manuellement."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "Rouge",
@@ -299,6 +302,29 @@
     "sending": "Envoi…",
     "formatting": "Mise en forme",
     "scheduleFor": "Planifier · {time}"
+  },
+  "writeAi": {
+    "title": "Écrire avec l’IA",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "Tone",
+    "toneProfessional": "Professional",
+    "toneFriendly": "Friendly",
+    "toneCasual": "Casual",
+    "toneBrief": "Brief",
+    "writeReply": "Write reply",
+    "writeEmail": "Write email",
+    "rewrite": "Rewrite what you wrote",
+    "improve": "Improve",
+    "shorten": "Shorten",
+    "expand": "Développer",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "Limite horaire atteinte",

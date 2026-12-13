@@ -223,7 +223,10 @@
     "create": "Krijo",
     "exists": "Një etiketë me këtë emër ekziston tashmë",
     "failed": "Etiketa nuk mund të krijohej.",
-    "aiNote": "AI aktualisht nuk është i disponueshëm. Kjo etiketë do të përputhet me e-mailet ku e aplikoni vetë."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "E kuqe",
@@ -291,6 +294,29 @@
     "sending": "Po dërgohet…",
     "formatting": "Formatimi",
     "scheduleFor": "Planifiko · {time}"
+  },
+  "writeAi": {
+    "title": "Shkruaj me AI",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "Toni",
+    "toneProfessional": "Profesional",
+    "toneFriendly": "Miqësor",
+    "toneCasual": "Joformal",
+    "toneBrief": "E shkurtër",
+    "writeReply": "Write reply",
+    "writeEmail": "Shkruaj email",
+    "rewrite": "Rishkruaj atë që keni shkruar",
+    "improve": "Improve",
+    "shorten": "Shkurto",
+    "expand": "Zgjero",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "U arrit kufiri orar",

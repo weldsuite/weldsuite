@@ -318,4 +318,42 @@ class MailLogicTest {
         assertEquals("snd_1700000000000_zzzzzzzz", key)
         assertTrue(key.length <= 64)
     }
+
+    @Test
+    fun aReplyAnswersItsMessageAndANewEmailOrForwardIsDrafted() {
+        val original = message("m1")
+        val reply = MailLogic.prefill(original, ComposeMode.REPLY, emptyList(), "Unknown")
+        val all = MailLogic.prefill(original, ComposeMode.REPLY_ALL, emptyList(), "Unknown")
+        val forward = MailLogic.prefill(original, ComposeMode.FORWARD, emptyList(), "Unknown")
+        assertEquals("m1", reply.messageId)
+        assertEquals("m1", forward.messageId)
+        assertTrue(MailAi.replies(reply))
+        assertTrue(MailAi.replies(all))
+        assertFalse(MailAi.replies(forward))
+        assertFalse(MailAi.replies(ComposePrefill()))
+        assertFalse(MailAi.replies(ComposePrefill(mode = ComposeMode.REPLY)))
+    }
+
+    @Test
+    fun theAiTonesFollowTheEndpoint() {
+        assertEquals(listOf(MailAiTone.PROFESSIONAL, MailAiTone.FRIENDLY, MailAiTone.BRIEF), MailAiTone.choices(replying = true))
+        assertEquals(listOf(MailAiTone.PROFESSIONAL, MailAiTone.FRIENDLY, MailAiTone.CASUAL), MailAiTone.choices(replying = false))
+        assertEquals("make_friendly", MailAiRewrite.MAKE_FRIENDLY.raw)
+    }
+
+    @Test
+    fun whatTheModelWroteIsEscapedWithItsLines() {
+        assertEquals("Hi &lt;Grace&gt; &amp; co,<br><br>Paid.", MailAi.bodyHtml("  Hi <Grace> & co,\r\n\nPaid.\n"))
+    }
+
+    @Test
+    fun anAiFailureSaysWhyNothingWasWritten() {
+        assertEquals(MailAiProblem.NO_CREDITS, MailAiProblem.from(org.weldsuite.core.api.ApiException(402, "insufficient_credits", null)))
+        assertEquals(MailAiProblem.UNAVAILABLE, MailAiProblem.from(org.weldsuite.core.api.ApiException(503, "ai_unavailable", null)))
+        assertEquals(MailAiProblem.OFFLINE, MailAiProblem.from(org.weldsuite.core.api.ApiException(null, null, "offline", java.net.UnknownHostException())))
+        // A slow model outlasts the read timeout: the server was reached, so it isn't "offline".
+        assertEquals(MailAiProblem.FAILED, MailAiProblem.from(org.weldsuite.core.api.ApiException(null, null, "timeout", java.net.SocketTimeoutException())))
+        assertEquals(MailAiProblem.FAILED, MailAiProblem.from(org.weldsuite.core.api.ApiException(502, "ai_request_failed", null)))
+        assertEquals(MailAiProblem.FAILED, MailAiProblem.from(IllegalStateException()))
+    }
 }

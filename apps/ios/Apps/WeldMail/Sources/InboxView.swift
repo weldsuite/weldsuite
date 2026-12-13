@@ -357,8 +357,8 @@ struct MailboxMenuView: View {
             }
             .sheet(isPresented: $creating) {
                 if let selected {
-                    CreateLabelSheet(aiAvailable: env.isAvailable("mail-ai")) { name, color in
-                        try await store.createLabel(accountID: selected.id, name: name, color: color)
+                    CreateLabelSheet(aiAvailable: env.isAvailable("mail-ai")) { name, color, aiDescription in
+                        try await store.createLabel(accountID: selected.id, name: name, color: color, aiDescription: aiDescription)
                     }
                 }
             }
