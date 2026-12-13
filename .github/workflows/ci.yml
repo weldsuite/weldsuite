@@ -730,7 +730,8 @@ jobs:
     name: Native · iOS (${{ matrix.scheme }})
     needs: [changes]
     if: ${{ !cancelled() && needs.changes.outputs.native != 'false' }}
-    runs-on: macos-26
+    # The Xcode 27 image, the same as the store builds (mobile-native-release.yml).
+    runs-on: xcode-27
     timeout-minutes: 60
     strategy:
       fail-fast: false
