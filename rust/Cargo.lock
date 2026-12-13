@@ -10184,6 +10184,7 @@ dependencies = [
  "tokio",
  "tower",
  "tracing",
+ "weldsuite-ai",
  "weldsuite-auth",
  "weldsuite-catalogs",
  "weldsuite-chat-domain",

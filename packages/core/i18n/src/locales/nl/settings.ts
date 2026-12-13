@@ -4079,6 +4079,7 @@ export const settings = {
           reach: 'WeldReach',
           merge: 'WeldMerge',
           meet: 'WeldMeet',
+          chat: 'WeldChat',
           assistant: 'Assistent',
           agents: 'WeldAgent',
           'search-index': 'Zoekindex',

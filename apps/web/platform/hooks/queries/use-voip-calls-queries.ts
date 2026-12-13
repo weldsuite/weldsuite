@@ -205,9 +205,9 @@ export function useVoipCallTranscription(callId: string, enabled = true) {
   });
 }
 /**
- * Queues a transcription for a call. app-api models this as "create the
- * transcription record" (`POST .../transcription`) rather than the legacy
- * verb-style `/transcribe`; the worker picks the pending row up from there.
+ * Asks for a call's transcription (`POST .../transcription`). The Rust backend
+ * keeps no call audio yet and answers 503, so the call page offers it only
+ * where the `call-transcription` edition feature is available.
  */
 export function useTranscribeVoipCall() {
   const { getClient } = useAppApiClient();

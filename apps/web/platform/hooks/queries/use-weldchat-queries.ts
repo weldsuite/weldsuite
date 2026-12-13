@@ -1913,18 +1913,33 @@ export function useRemoveChannelFromSection() {
 // Clip Mutations
 // ============================================================================
 
+/**
+ * Asks for a clip's transcript (`POST /api/chat-clips/:channelId`). The server
+ * marks the clip as processing and starts a background job; the finished (or
+ * failed) transcript arrives through `clip:transcript:updated`. The clip shows
+ * as processing at once, and a refusal (no credits, already running, …) is
+ * shown with the server's message.
+ */
 export function useTranscribeClip() {
   const { getClient } = useAppApiClient();
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ channelId, messageId, attachmentId }: { channelId: string; messageId: string; attachmentId: string }) => {
       const client = await getClient();
       return client.post<unknown>(`/chat-clips/${channelId}`, { messageId, attachmentId });
     },
+    onSuccess: (_data, { channelId, messageId, attachmentId }) => {
+      updateClipTranscriptInCache(queryClient, channelId, messageId, attachmentId, { status: 'processing' });
+    },
+    onError: (error) => {
+      toast.error(isApiError(error) ? error.message : getTranslations('weldchat').clipPlayer.transcriptFailed);
+    },
   });
 }
 
 /**
- * Update a clip attachment's transcript in the message cache.
+ * Update a clip attachment's transcript in the message cache, and in the
+ * channel's open threads (a clip can be a thread reply).
  * Called when a real-time CLIP_TRANSCRIPT_UPDATED event is received.
  */
 export function updateClipTranscriptInCache(
@@ -1934,6 +1949,15 @@ export function updateClipTranscriptInCache(
   attachmentId: string,
   transcript: Record<string, unknown>,
 ) {
+  const withTranscript = (m: ChatMessage): ChatMessage => {
+    if (m.id !== messageId) return m;
+    return {
+      ...m,
+      attachments: m.attachments?.map((att) =>
+        att.id === attachmentId ? { ...att, transcript } : att,
+      ),
+    };
+  };
   queryClient.setQueryData<MessagesCache>(weldchatKeys.messages(channelId), (old) => {
     if (!old?.pages) return old;
     return {
@@ -1942,19 +1966,14 @@ export function updateClipTranscriptInCache(
         ...p,
         data: {
           ...p.data,
-          messages: p.data?.messages?.map((m) => {
-            if (m.id !== messageId) return m;
-            return {
-              ...m,
-              attachments: m.attachments?.map((att) =>
-                att.id === attachmentId ? { ...att, transcript } : att,
-              ),
-            };
-          }),
+          messages: p.data?.messages?.map(withTranscript),
         },
       })),
     };
   });
+  queryClient.setQueriesData<ThreadCache>({ queryKey: [...weldchatKeys.all, 'thread', channelId] }, (old) =>
+    old?.data ? { ...old, data: old.data.map(withTranscript) } : old,
+  );
 }
 
 // ============================================================================

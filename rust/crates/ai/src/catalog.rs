@@ -259,6 +259,8 @@ pub enum Feature {
     Reach,
     Merge,
     Meet,
+    /// WeldChat: transcripts of voice and video clips.
+    Chat,
     Assistant,
     Agents,
     /// Fixed: vectors from two models can't share an index.
@@ -272,7 +274,7 @@ pub enum Feature {
 }
 
 impl Feature {
-    pub const ALL: [Self; 18] = [
+    pub const ALL: [Self; 19] = [
         Self::Mail,
         Self::DeskTranslate,
         Self::Forms,
@@ -286,6 +288,7 @@ impl Feature {
         Self::Reach,
         Self::Merge,
         Self::Meet,
+        Self::Chat,
         Self::Assistant,
         Self::Agents,
         Self::SearchIndex,
@@ -308,6 +311,7 @@ impl Feature {
             Self::Reach => "reach",
             Self::Merge => "merge",
             Self::Meet => "meet",
+            Self::Chat => "chat",
             Self::Assistant => "assistant",
             Self::Agents => "agents",
             Self::SearchIndex => "search-index",
@@ -760,6 +764,10 @@ mod tests {
         );
         assert_eq!(
             needs(Feature::Meet, Task::Transcribe),
+            vec![Capability::Stt]
+        );
+        assert_eq!(
+            needs(Feature::Chat, Task::Transcribe),
             vec![Capability::Stt]
         );
     }

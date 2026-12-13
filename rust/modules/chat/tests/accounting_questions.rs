@@ -104,6 +104,7 @@ impl World {
             leave_meetings: None,
             ring_jobs: false,
             tenants: None,
+            ai: None,
         };
         Some(Self {
             db,

@@ -1161,6 +1161,7 @@ export const weldmeet = {
       callDetails: 'Call Details',
       history: 'History',
       speaker: 'Speaker',
+      transcriptUnavailable: "Call transcription isn't available on this edition yet.",
     },
     callDetailPage: {
       callNotFound: 'Call not found.',

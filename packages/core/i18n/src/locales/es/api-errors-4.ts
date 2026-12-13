@@ -358,7 +358,6 @@ export const apiErrors: Record<string, string> = {
   "Tool discovery is only supported for MCP server integrations": "El descubrimiento de herramientas solo se admite en integraciones de servidores MCP",
   "Transcription": "Transcripción",
   "Transcription already exists for this activity": "Ya existe una transcripción para esta actividad",
-  "Transcription already exists for this call": "Ya existe una transcripción para esta llamada",
   "Transcription is not configured": "La transcripción no está configurada",
   "Transfer failed": "Error en la transferencia",
   "Translation failed, try again": "Error en la traducción, inténtalo de nuevo",

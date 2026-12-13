@@ -698,20 +698,25 @@ pub(crate) async fn transcription_status(caller: Caller, Path(id): Path<String>)
     }
 }
 
-/// `POST /api/call-intelligence/calls/:id/transcription`: a pending
-/// transcription for the call (one per call).
+/// `POST /api/call-intelligence/calls/:id/transcription`: transcribe the
+/// call's recording. Nothing can yet: a Telnyx recording stays at Telnyx (a
+/// short-lived URL on the call row) and calls over `LiveKit` aren't recorded,
+/// so there is no audio in our storage to transcribe (phases 4 and 5 of
+/// `weldsuite-documentation/plans/telephony-didww-livekit.md`). After the
+/// body and access checks it answers 503 rather than storing a `pending`
+/// transcription no job ever picks up; the platform hides the button
+/// (`call-transcription` in the binary's `UNAVAILABLE_FEATURES`).
 pub(crate) async fn create_transcription(
     caller: Caller,
     Path(id): Path<String>,
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    let language = match validate(&headers, &body, |issues, fields| {
+    if let Err(response) = validate(&headers, &body, |issues, fields| {
         optional_text(issues, fields, "language", Presence::Optional)
     }) {
-        Ok(language) => language,
-        Err(response) => return *response,
-    };
+        return *response;
+    }
     let result = async {
         let owner = call_owner(&caller, &id).await?;
         let Some(owner) = owner else {
@@ -722,33 +727,7 @@ pub(crate) async fn create_transcription(
                 .with_message(CALL_DENIED)
                 .into_response());
         }
-        let existing: Option<String> = transcriptions::Entity::find()
-            .select_only()
-            .column(transcriptions::Column::Id)
-            .filter(transcriptions::Column::ActivityId.eq(&id))
-            .limit(1)
-            .into_tuple()
-            .one(&orm(&caller.db))
-            .await?;
-        if existing.is_some() {
-            return Ok(
-                ApiError::conflict("Transcription already exists for this call").into_response(),
-            );
-        }
-        let transcription = weldsuite_kit::generate_id("trans");
-        let now = utc_now();
-        transcriptions::Entity::insert(transcriptions::ActiveModel {
-            id: Set(transcription.clone()),
-            activity_id: Set(id.clone()),
-            status: Set("pending".to_owned()),
-            language: Set(Some(language.as_deref().unwrap_or("en").to_owned())),
-            created_at: Set(now),
-            updated_at: Set(now),
-            ..Default::default()
-        })
-        .exec_without_returning(&orm(&caller.db))
-        .await?;
-        Ok::<_, DbErr>(Created(json!({ "id": transcription })).into_response())
+        Ok::<_, DbErr>(ApiError::unavailable("Transcription is not configured").into_response())
     }
     .await;
     result.unwrap_or_else(|error| internal(&error, "Failed to create transcription"))

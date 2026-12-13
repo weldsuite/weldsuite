@@ -69,6 +69,7 @@ export type AiFeature =
   | "reach"
   | "merge"
   | "meet"
+  | "chat"
   | "assistant"
   | "agents"
   | "search-index"
@@ -486,6 +487,8 @@ export const AI_FEATURES: readonly AiFeatureEntry[] = [
     needs: [],
     overridable: true,
   },
+  // WeldChat's clip transcripts: transcription, so on the install provider.
+  { id: "chat", tasks: ["transcribe"], needs: [], overridable: true },
   {
     id: "assistant",
     tasks: ["copilot"],
