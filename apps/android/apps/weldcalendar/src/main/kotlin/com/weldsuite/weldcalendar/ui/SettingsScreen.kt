@@ -28,8 +28,8 @@ import org.weldsuite.ui.commonSettingsItems
 import org.weldsuite.ui.tagged
 
 /** WeldSuite's privacy pages, as the Expo app linked them. */
-private const val PRIVACY_URL = "https://weldsuite.com/privacy"
-private const val TERMS_URL = "https://weldsuite.com/terms"
+private const val PRIVACY_URL = "https://www.weldsuite.eu/privacy"
+private const val TERMS_URL = "https://www.weldsuite.eu/terms"
 private const val SUPPORT_URL = "mailto:privacy@weldsuite.com?subject=Privacy%20Inquiry"
 
 /**

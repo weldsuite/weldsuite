@@ -31,8 +31,8 @@ import org.weldsuite.ui.tagged
 import org.weldsuite.core.R as CoreR
 
 /** WeldSuite's privacy pages, as the Expo app linked them. */
-internal const val PRIVACY_URL = "https://weldsuite.com/privacy"
-internal const val TERMS_URL = "https://weldsuite.com/terms"
+internal const val PRIVACY_URL = "https://www.weldsuite.eu/privacy"
+internal const val TERMS_URL = "https://www.weldsuite.eu/terms"
 internal const val SUPPORT_URL = "mailto:privacy@weldsuite.com?subject=Privacy%20Inquiry"
 
 /**

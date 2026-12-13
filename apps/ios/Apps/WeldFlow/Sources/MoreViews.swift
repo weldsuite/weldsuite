@@ -5,8 +5,8 @@ import WeldUI
 
 /// WeldSuite's privacy pages, as the Expo app linked them.
 enum FlowPages {
-    static let privacy = URL(string: "https://weldsuite.com/privacy")
-    static let terms = URL(string: "https://weldsuite.com/terms")
+    static let privacy = URL(string: "https://www.weldsuite.eu/privacy")
+    static let terms = URL(string: "https://www.weldsuite.eu/terms")
     static let support = URL(string: "mailto:privacy@weldsuite.com?subject=Privacy%20Inquiry")
 }
 
