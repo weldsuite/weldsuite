@@ -38,6 +38,7 @@
   },
   "drawer": {
     "title": "Caselle",
+    "accountsTitle": "Conti",
     "allInboxes": "Tutti i conti",
     "accounts": {
       "one": "{count} conto",
@@ -140,6 +141,11 @@
       "one": "Destinatari ({count})",
       "other": "Destinatari ({count})",
       "many": "Destinatari ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Data",
+      "security": "Sicurezza"
     },
     "attachments": {
       "one": "{count} allegato",
@@ -257,9 +263,12 @@
     "to": "A",
     "cc": "Cc",
     "bcc": "Ccn",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Oggetto",
     "bodyPlaceholder": "Scrivi il tuo messaggio…",
     "removeRecipient": "Rimuovi {email}",
+    "removeRecipientAction": "Rimuovi",
     "recipientRequired": "Aggiungi almeno un destinatario",
     "sendWithoutBodyTitle": "Inviare senza testo?",
     "sendWithoutBodyMessage": "Questa email non ha testo. Inviarla comunque?",
@@ -395,10 +404,11 @@
   "search": {
     "placeholder": "Cerca nella posta",
     "hint": "Cerca email per mittente, oggetto o contenuto",
-    "noResults": "Nessun risultato trovato",
-    "noResultsHint": "Prova a cercare un altro termine",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Cancella ricerca",
     "clearFilter": "Rimuovi filtro",
+    "clearFilters": "Cancella filtri",
     "filterLabel": "Etichetta",
     "filterFrom": "Da",
     "filterTo": "A",

@@ -37,6 +37,7 @@
   },
   "drawer": {
     "title": "Mailboxen",
+    "accountsTitle": "Accounts",
     "allInboxes": "Alle accounts",
     "accounts": {
       "one": "{count} account",
@@ -134,6 +135,11 @@
     "recipients": {
       "one": "Ontvangers ({count})",
       "other": "Ontvangers ({count})"
+    },
+    "details": {
+      "replyTo": "Antwoord aan",
+      "date": "Datum",
+      "security": "Beveiliging"
     },
     "attachments": {
       "one": "{count} bijlage",
@@ -249,9 +255,12 @@
     "to": "Aan",
     "cc": "Cc",
     "bcc": "Bcc",
+    "copiesShow": "Cc en Bcc tonen",
+    "copiesHide": "Cc en Bcc verbergen",
     "subject": "Onderwerp",
     "bodyPlaceholder": "Schrijf je bericht…",
     "removeRecipient": "{email} weghalen",
+    "removeRecipientAction": "Weghalen",
     "recipientRequired": "Voeg minstens één ontvanger toe",
     "sendWithoutBodyTitle": "Versturen zonder tekst?",
     "sendWithoutBodyMessage": "Deze e-mail bevat geen berichttekst. Toch versturen?",
@@ -384,10 +393,11 @@
   "search": {
     "placeholder": "Zoeken in e-mail",
     "hint": "Zoek e-mails op afzender, onderwerp of inhoud",
-    "noResults": "Geen resultaten",
-    "noResultsHint": "Probeer een andere zoekterm",
+    "noResultsFor": "Niets gevonden voor “{query}”",
+    "noResultsFilters": "Niets gevonden met deze filters",
     "clear": "Zoekopdracht wissen",
     "clearFilter": "Filter wissen",
+    "clearFilters": "Filters wissen",
     "filterLabel": "Label",
     "filterFrom": "Van",
     "filterTo": "Aan",

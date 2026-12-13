@@ -38,6 +38,7 @@
   },
   "drawer": {
     "title": "Caixas de correio",
+    "accountsTitle": "Contas",
     "allInboxes": "Todas as contas",
     "accounts": {
       "one": "{count} conta",
@@ -140,6 +141,11 @@
       "one": "Destinatários ({count})",
       "other": "Destinatários ({count})",
       "many": "Destinatários ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Data",
+      "security": "Segurança"
     },
     "attachments": {
       "one": "{count} anexo",
@@ -257,9 +263,12 @@
     "to": "Para",
     "cc": "Cc",
     "bcc": "Cco",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Assunto",
     "bodyPlaceholder": "Escreva sua mensagem…",
     "removeRecipient": "Remover {email}",
+    "removeRecipientAction": "Remover",
     "recipientRequired": "Adicione pelo menos um destinatário",
     "sendWithoutBodyTitle": "Enviar sem texto?",
     "sendWithoutBodyMessage": "Este e-mail não tem texto de mensagem. Enviar mesmo assim?",
@@ -395,10 +404,11 @@
   "search": {
     "placeholder": "Pesquisar no e-mail",
     "hint": "Pesquise e-mails por remetente, assunto ou conteúdo",
-    "noResults": "Nenhum resultado encontrado",
-    "noResultsHint": "Tente pesquisar outro termo",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Limpar pesquisa",
     "clearFilter": "Limpar filtro",
+    "clearFilters": "Limpar filtros",
     "filterLabel": "Rótulo",
     "filterFrom": "De",
     "filterTo": "Para",

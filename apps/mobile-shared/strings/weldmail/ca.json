@@ -38,6 +38,7 @@
   },
   "drawer": {
     "title": "Bústies",
+    "accountsTitle": "Comptes",
     "allInboxes": "Tots els comptes",
     "accounts": {
       "one": "{count} compte",
@@ -140,6 +141,11 @@
       "one": "Destinataris ({count})",
       "other": "Destinataris ({count})",
       "many": "Destinataris ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Data",
+      "security": "Seguretat"
     },
     "attachments": {
       "one": "{count} fitxer adjunt",
@@ -257,9 +263,12 @@
     "to": "A",
     "cc": "Cc",
     "bcc": "Cco",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Assumpte",
     "bodyPlaceholder": "Escriu el missatge…",
     "removeRecipient": "Elimina {email}",
+    "removeRecipientAction": "Elimina",
     "recipientRequired": "Afegeix almenys un destinatari",
     "sendWithoutBodyTitle": "Vols enviar-lo sense text?",
     "sendWithoutBodyMessage": "Aquest correu no té text. Vols enviar-lo igualment?",
@@ -395,10 +404,11 @@
   "search": {
     "placeholder": "Cerca al correu",
     "hint": "Cerca correus per remitent, assumpte o contingut",
-    "noResults": "No s'ha trobat cap resultat",
-    "noResultsHint": "Prova de cercar un altre terme",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Esborra la cerca",
     "clearFilter": "Esborra el filtre",
+    "clearFilters": "Esborra els filtres",
     "filterLabel": "Etiqueta",
     "filterFrom": "De",
     "filterTo": "A",

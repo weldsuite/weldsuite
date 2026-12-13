@@ -38,6 +38,7 @@
   },
   "drawer": {
     "title": "Buzones",
+    "accountsTitle": "Accounts",
     "allInboxes": "Todas las cuentas",
     "accounts": {
       "one": "{count} cuenta",
@@ -140,6 +141,11 @@
       "one": "Destinatarios ({count})",
       "other": "Destinatarios ({count})",
       "many": "Destinatarios ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Fecha",
+      "security": "Seguridad"
     },
     "attachments": {
       "one": "{count} adjunto",
@@ -257,9 +263,12 @@
     "to": "Hasta",
     "cc": "Cc",
     "bcc": "Cco",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Asunto",
     "bodyPlaceholder": "Escribe tu mensaje…",
     "removeRecipient": "Quitar {email}",
+    "removeRecipientAction": "Quitar",
     "recipientRequired": "Añade al menos un destinatario",
     "sendWithoutBodyTitle": "¿Enviar sin texto?",
     "sendWithoutBodyMessage": "Este correo no tiene texto. ¿Enviarlo de todos modos?",
@@ -395,10 +404,11 @@
   "search": {
     "placeholder": "Buscar en el correo",
     "hint": "Busca correos por remitente, asunto o contenido",
-    "noResults": "No se han encontrado resultados",
-    "noResultsHint": "Prueba a buscar otro término",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Borrar búsqueda",
     "clearFilter": "Quitar filtro",
+    "clearFilters": "Borrar filtros",
     "filterLabel": "Etiqueta",
     "filterFrom": "Desde",
     "filterTo": "Hasta",

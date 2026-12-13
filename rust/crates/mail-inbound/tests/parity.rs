@@ -448,6 +448,7 @@ fn parsed_email(value: &Value) -> ParsedEmail {
         from: address(&value["from"]),
         to: addresses(&value["to"]),
         cc: addresses(&value["cc"]),
+        reply_to: None,
         envelope_to: Vec::new(),
         subject: value["subject"].as_str().unwrap_or_default().to_owned(),
         text_body: text(&value["textBody"]),

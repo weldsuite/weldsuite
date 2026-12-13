@@ -64,6 +64,8 @@
     <string name="weldmail_compose_cc">Cc</string>
     <string name="weldmail_compose_choose_file">Choose file</string>
     <string name="weldmail_compose_close">Close</string>
+    <string name="weldmail_compose_copies_hide">Hide Cc and Bcc</string>
+    <string name="weldmail_compose_copies_show">Show Cc and Bcc</string>
     <string name="weldmail_compose_formatting">Formatting</string>
     <string name="weldmail_compose_forward_title">Forward</string>
     <string name="weldmail_compose_forwarded_message">Forwarded message</string>
@@ -81,6 +83,7 @@
     <string name="weldmail_compose_recipient_required">Add at least one recipient</string>
     <string name="weldmail_compose_remove_attachment">Remove %1$s</string>
     <string name="weldmail_compose_remove_recipient">Remove %1$s</string>
+    <string name="weldmail_compose_remove_recipient_action">Remove</string>
     <string name="weldmail_compose_reply_all_title">Reply all</string>
     <string name="weldmail_compose_reply_title">Reply</string>
     <string name="weldmail_compose_schedule">Schedule send</string>
@@ -139,6 +142,7 @@
         <item quantity="one">%1$d account</item>
         <item quantity="other">%1$d accounts</item>
     </plurals>
+    <string name="weldmail_drawer_accounts_title">Accounts</string>
     <string name="weldmail_drawer_add_account">Add account</string>
     <string name="weldmail_drawer_add_label">Add label</string>
     <string name="weldmail_drawer_all_inboxes">All accounts</string>
@@ -240,6 +244,9 @@
         <item quantity="other">%1$d messages in this conversation</item>
     </plurals>
     <string name="weldmail_message_delete">Delete</string>
+    <string name="weldmail_message_details_date">Date</string>
+    <string name="weldmail_message_details_reply_to">Reply to</string>
+    <string name="weldmail_message_details_security">Security</string>
     <string name="weldmail_message_download_failed">Could not download “%1$s”. Check your connection and try again.</string>
     <string name="weldmail_message_downloading">Downloading “%1$s”…</string>
     <string name="weldmail_message_forward">Forward</string>
@@ -273,6 +280,7 @@
     <string name="weldmail_search_anyone">Anyone</string>
     <string name="weldmail_search_clear">Clear search</string>
     <string name="weldmail_search_clear_filter">Clear filter</string>
+    <string name="weldmail_search_clear_filters">Clear filters</string>
     <string name="weldmail_search_filter_attachment">Attachment</string>
     <string name="weldmail_search_filter_date">Date</string>
     <string name="weldmail_search_filter_from">From</string>
@@ -283,8 +291,8 @@
     <string name="weldmail_search_hint">Search for emails by sender, subject, or content</string>
     <string name="weldmail_search_me">Me</string>
     <string name="weldmail_search_no_attachment">No attachment</string>
-    <string name="weldmail_search_no_results">No results found</string>
-    <string name="weldmail_search_no_results_hint">Try searching for a different term</string>
+    <string name="weldmail_search_no_results_filters">Nothing found with these filters</string>
+    <string name="weldmail_search_no_results_for">Nothing found for “%1$s”</string>
     <string name="weldmail_search_placeholder">Search in mail</string>
     <string name="weldmail_search_read">Read</string>
     <string name="weldmail_search_this_month">This month</string>

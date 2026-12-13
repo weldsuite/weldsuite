@@ -527,6 +527,10 @@ async fn ingest(
         from: Set(from),
         to: Set(Value::from(to)),
         cc: Set(Some(Value::from(cc))),
+        reply_to: Set(email
+            .reply_to
+            .as_ref()
+            .map(crate::parsed::EmailAddress::to_json)),
         subject: Set(Some(email.subject.clone())),
         preview: Set(Some(preview(email))),
         text_body: Set(email.text_body.clone()),

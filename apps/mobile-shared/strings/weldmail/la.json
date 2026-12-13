@@ -37,6 +37,7 @@
   },
   "drawer": {
     "title": "Capsae epistularum",
+    "accountsTitle": "Rationes",
     "allInboxes": "Omnes rationes",
     "accounts": {
       "one": "{count} ratio",
@@ -134,6 +135,11 @@
     "recipients": {
       "one": "Receptores ({count})",
       "other": "Receptores ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Dies",
+      "security": "Securitas"
     },
     "attachments": {
       "one": "{count} adnexum",
@@ -249,9 +255,12 @@
     "to": "Ad",
     "cc": "Cc",
     "bcc": "Bcc",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Argumentum",
     "bodyPlaceholder": "Scribe nuntium tuum…",
     "removeRecipient": "Removere {email}",
+    "removeRecipientAction": "Removere",
     "recipientRequired": "Adde saltem unum recipientem",
     "sendWithoutBodyTitle": "Mittere sine textu?",
     "sendWithoutBodyMessage": "Haec epistula textum nuntii non habet. Eam tamen mittere?",
@@ -384,10 +393,11 @@
   "search": {
     "placeholder": "In epistulis quaerere",
     "hint": "Quaere epistulas per missorem, argumentum vel contentum",
-    "noResults": "Nulli eventus inventi",
-    "noResultsHint": "Alium terminum quaerere tenta",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Purga quaestionem",
     "clearFilter": "Filtrum purgare",
+    "clearFilters": "Purga filtra",
     "filterLabel": "Titulus",
     "filterFrom": "A",
     "filterTo": "Ad",

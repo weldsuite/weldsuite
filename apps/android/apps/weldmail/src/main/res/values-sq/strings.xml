@@ -64,6 +64,8 @@
     <string name="weldmail_compose_cc">Cc</string>
     <string name="weldmail_compose_choose_file">Zgjidh skedarin</string>
     <string name="weldmail_compose_close">Mbyll</string>
+    <string name="weldmail_compose_copies_hide">Hide Cc and Bcc</string>
+    <string name="weldmail_compose_copies_show">Show Cc and Bcc</string>
     <string name="weldmail_compose_formatting">Formatimi</string>
     <string name="weldmail_compose_forward_title">Përcill</string>
     <string name="weldmail_compose_forwarded_message">Mesazh i përcjellë</string>
@@ -81,6 +83,7 @@
     <string name="weldmail_compose_recipient_required">Shtoni të paktën një marrës</string>
     <string name="weldmail_compose_remove_attachment">Hiq %1$s</string>
     <string name="weldmail_compose_remove_recipient">Hiq %1$s</string>
+    <string name="weldmail_compose_remove_recipient_action">Hiq</string>
     <string name="weldmail_compose_reply_all_title">Përgjigju të gjithëve</string>
     <string name="weldmail_compose_reply_title">Përgjigju</string>
     <string name="weldmail_compose_schedule">Planifiko dërgimin</string>
@@ -139,6 +142,7 @@
         <item quantity="one">%1$d llogari</item>
         <item quantity="other">%1$d llogari</item>
     </plurals>
+    <string name="weldmail_drawer_accounts_title">Llogaritë</string>
     <string name="weldmail_drawer_add_account">Shto llogari</string>
     <string name="weldmail_drawer_add_label">Shto etiketë</string>
     <string name="weldmail_drawer_all_inboxes">Të gjitha llogaritë</string>
@@ -240,6 +244,9 @@
         <item quantity="other">%1$d mesazhe në këtë bisedë</item>
     </plurals>
     <string name="weldmail_message_delete">Fshi</string>
+    <string name="weldmail_message_details_date">Data</string>
+    <string name="weldmail_message_details_reply_to">Reply to</string>
+    <string name="weldmail_message_details_security">Siguria</string>
     <string name="weldmail_message_download_failed">“%1$s” nuk mund të shkarkohej. Kontrolloni lidhjen dhe provoni përsëri.</string>
     <string name="weldmail_message_downloading">Po shkarkohet “%1$s”…</string>
     <string name="weldmail_message_forward">Përcill</string>
@@ -273,6 +280,7 @@
     <string name="weldmail_search_anyone">Kushdo</string>
     <string name="weldmail_search_clear">Pastro kërkimin</string>
     <string name="weldmail_search_clear_filter">Pastro filtrin</string>
+    <string name="weldmail_search_clear_filters">Pastro filtrat</string>
     <string name="weldmail_search_filter_attachment">Bashkëngjitje</string>
     <string name="weldmail_search_filter_date">Data</string>
     <string name="weldmail_search_filter_from">Nga</string>
@@ -283,8 +291,8 @@
     <string name="weldmail_search_hint">Kërkoni e-maile sipas dërguesit, subjektit ose përmbajtjes</string>
     <string name="weldmail_search_me">Unë</string>
     <string name="weldmail_search_no_attachment">Pa bashkëngjitje</string>
-    <string name="weldmail_search_no_results">Nuk u gjet asnjë rezultat</string>
-    <string name="weldmail_search_no_results_hint">Provoni të kërkoni një term tjetër</string>
+    <string name="weldmail_search_no_results_filters">Nothing found with these filters</string>
+    <string name="weldmail_search_no_results_for">Nothing found for “%1$s”</string>
     <string name="weldmail_search_placeholder">Kërko në postë</string>
     <string name="weldmail_search_read">Të lexuara</string>
     <string name="weldmail_search_this_month">Këtë muaj</string>

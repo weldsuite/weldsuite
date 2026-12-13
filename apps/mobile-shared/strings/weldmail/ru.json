@@ -39,6 +39,7 @@
   },
   "drawer": {
     "title": "Почтовые ящики",
+    "accountsTitle": "Счета",
     "allInboxes": "Все счета",
     "accounts": {
       "one": "{count} счёт",
@@ -146,6 +147,11 @@
       "few": "Получатели ({count})",
       "many": "Получатели ({count})",
       "other": "Получатели ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Дата",
+      "security": "Безопасность"
     },
     "attachments": {
       "one": "{count} вложение",
@@ -265,9 +271,12 @@
     "to": "По",
     "cc": "Копия",
     "bcc": "Скрытая копия",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Тема",
     "bodyPlaceholder": "Напишите сообщение…",
     "removeRecipient": "Удалить {email}",
+    "removeRecipientAction": "Удалить",
     "recipientRequired": "Добавьте хотя бы одного получателя",
     "sendWithoutBodyTitle": "Отправить без текста?",
     "sendWithoutBodyMessage": "В этом письме нет текста. Всё равно отправить?",
@@ -406,10 +415,11 @@
   "search": {
     "placeholder": "Поиск в почте",
     "hint": "Поиск писем по отправителю, теме или содержимому",
-    "noResults": "Результаты не найдены",
-    "noResultsHint": "Попробуйте другой запрос",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Очистить поиск",
     "clearFilter": "Сбросить фильтр",
+    "clearFilters": "Сбросить фильтры",
     "filterLabel": "Надпись",
     "filterFrom": "С",
     "filterTo": "По",

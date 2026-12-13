@@ -113,6 +113,7 @@ struct RichEditor: UIViewRepresentable {
         view.backgroundColor = .clear
         view.scrollView.backgroundColor = .clear
         view.navigationDelegate = context.coordinator
+        view.hideKeyboardAccessoryBar()
         model.webView = view
         view.loadHTMLString(Self.page(textColor: dark ? "#F2F2F7" : "#1A1A1A", placeholder: placeholder), baseURL: URL(string: "https://compose.local/"))
         return view
@@ -158,5 +159,28 @@ final class RichEditorCoordinator: NSObject, WKScriptMessageHandler, WKNavigatio
         let url = navigationAction.request.url
         let ownPage = url?.host == "compose.local" || url?.absoluteString == "about:blank"
         return ownPage && navigationAction.navigationType != .linkActivated ? .allow : .cancel
+    }
+}
+
+extension WKWebView {
+    /// Drops the bar WebKit puts above the keyboard while the body is edited
+    /// (previous, next and done): the composer has its own tools. WebKit has no
+    /// setting for it, so the view that takes the keyboard gets a subclass whose
+    /// `inputAccessoryView` is nil.
+    func hideKeyboardAccessoryBar() {
+        guard let content = scrollView.subviews.first(where: { NSStringFromClass(type(of: $0)).hasPrefix("WKContent") }) else { return }
+        let base: AnyClass = type(of: content)
+        let name = NSStringFromClass(base) + "_WeldNoAccessoryBar"
+        var subclass: AnyClass? = NSClassFromString(name)
+        if subclass == nil, let made = objc_allocateClassPair(base, name, 0) {
+            let selector = #selector(getter: UIResponder.inputAccessoryView)
+            let none: @convention(block) (AnyObject) -> UIView? = { _ in nil }
+            if let method = class_getInstanceMethod(UIResponder.self, selector) {
+                class_addMethod(made, selector, imp_implementationWithBlock(none), method_getTypeEncoding(method))
+            }
+            objc_registerClassPair(made)
+            subclass = made
+        }
+        if let subclass { object_setClass(content, subclass) }
     }
 }

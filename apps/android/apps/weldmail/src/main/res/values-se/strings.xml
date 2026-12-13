@@ -65,6 +65,8 @@
     <string name="weldmail_compose_cc">Cc</string>
     <string name="weldmail_compose_choose_file">Vállje fiilla</string>
     <string name="weldmail_compose_close">Gidde</string>
+    <string name="weldmail_compose_copies_hide">Hide Cc and Bcc</string>
+    <string name="weldmail_compose_copies_show">Show Cc and Bcc</string>
     <string name="weldmail_compose_formatting">Hámádeapmi</string>
     <string name="weldmail_compose_forward_title">Sádde viidáseappot</string>
     <string name="weldmail_compose_forwarded_message">Sirdojuvvon dieđu</string>
@@ -82,6 +84,7 @@
     <string name="weldmail_compose_recipient_required">Lasit unnimusat ovtta vuostáiváldi</string>
     <string name="weldmail_compose_remove_attachment">Váldde eret %1$s</string>
     <string name="weldmail_compose_remove_recipient">Váldde eret %1$s</string>
+    <string name="weldmail_compose_remove_recipient_action">Eret váldit</string>
     <string name="weldmail_compose_reply_all_title">Vástit buohkaide</string>
     <string name="weldmail_compose_reply_title">Vástit</string>
     <string name="weldmail_compose_schedule">Plánet sáddema</string>
@@ -141,6 +144,7 @@
         <item quantity="two">%1$d konto</item>
         <item quantity="other">%1$d konto</item>
     </plurals>
+    <string name="weldmail_drawer_accounts_title">Konttot</string>
     <string name="weldmail_drawer_add_account">Lasit konto</string>
     <string name="weldmail_drawer_add_label">Lasit merkema</string>
     <string name="weldmail_drawer_all_inboxes">Buot konttot</string>
@@ -247,6 +251,9 @@
         <item quantity="other">%1$d dieđu dán ságastallamis</item>
     </plurals>
     <string name="weldmail_message_delete">Sihko</string>
+    <string name="weldmail_message_details_date">Dáhta</string>
+    <string name="weldmail_message_details_reply_to">Reply to</string>
+    <string name="weldmail_message_details_security">Sihkkarvuohta</string>
     <string name="weldmail_message_download_failed">“%1$s” ii sáhttán viežžat. Dárkkis oktavuođa ja geahččal fas.</string>
     <string name="weldmail_message_downloading">Viežžá “%1$s”…</string>
     <string name="weldmail_message_forward">Sádde viidáseappot</string>
@@ -281,6 +288,7 @@
     <string name="weldmail_search_anyone">Gii beare</string>
     <string name="weldmail_search_clear">Čorge ohcama</string>
     <string name="weldmail_search_clear_filter">Sihkkut siidduid</string>
+    <string name="weldmail_search_clear_filters">Čorge siiddut</string>
     <string name="weldmail_search_filter_attachment">Mielddus</string>
     <string name="weldmail_search_filter_date">Dáhta</string>
     <string name="weldmail_search_filter_from">Gos</string>
@@ -291,8 +299,8 @@
     <string name="weldmail_search_hint">Ohcat e-poasttaid sáddejeaddji, fáddá dahje sisdoalu mielde</string>
     <string name="weldmail_search_me">Mun</string>
     <string name="weldmail_search_no_attachment">Ii mielddus</string>
-    <string name="weldmail_search_no_results">Ii gávdnon bohtosat</string>
-    <string name="weldmail_search_no_results_hint">Geahččal ohcat eará sáni</string>
+    <string name="weldmail_search_no_results_filters">Nothing found with these filters</string>
+    <string name="weldmail_search_no_results_for">Nothing found for “%1$s”</string>
     <string name="weldmail_search_placeholder">Ohcca poastta siste</string>
     <string name="weldmail_search_read">Lohkkojuvvon</string>
     <string name="weldmail_search_this_month">Dát mánnu</string>

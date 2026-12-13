@@ -1,33 +1,38 @@
 package org.weldsuite.ui
 
 import android.content.Intent
-import androidx.core.net.toUri
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,8 +48,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
@@ -156,36 +164,71 @@ private fun SignInScreen(env: AppEnvironment, branding: AppBranding) {
         }
     }
 
-    Box(Modifier.fillMaxSize().padding(Tokens.Spacing.xl), contentAlignment = Alignment.Center) {
+    // The app's logo and name side by side with its line under them in the
+    // middle, and at the bottom, in thumb
+    // reach, a black pill to sign in and a bordered one to create an account,
+    // as on iOS.
+    Box(Modifier.fillMaxSize().systemBarsPadding(), contentAlignment = Alignment.Center) {
         Column(
-            modifier = Modifier.widthIn(max = 420.dp),
+            modifier = Modifier
+                .widthIn(max = 420.dp)
+                .fillMaxHeight()
+                .padding(start = Tokens.Spacing.xl, end = Tokens.Spacing.xl, bottom = Tokens.Spacing.m),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.m),
         ) {
-            Image(painterResource(branding.logo), contentDescription = null, modifier = Modifier.size(88.dp))
-            Text(branding.name, style = MaterialTheme.typography.headlineMedium)
-            Text(
-                branding.subtitle,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-            error?.let {
-                Text(stringResource(it), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
+            Column(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.m, Alignment.CenterVertically),
+            ) {
+                // The logo and the name side by side, as a wordmark.
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Image(painterResource(branding.logo), contentDescription = null, modifier = Modifier.size(44.dp))
+                    Text(
+                        branding.name,
+                        style = MaterialTheme.typography.headlineMedium.copy(fontSize = 32.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp),
+                    )
+                }
+                Text(
+                    branding.subtitle,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+                error?.let {
+                    Text(
+                        stringResource(it),
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(top = Tokens.Spacing.s),
+                    )
+                }
             }
             Button(
                 onClick = { start(false) },
                 enabled = !busy,
-                modifier = Modifier.fillMaxWidth().padding(top = Tokens.Spacing.l).tagged("sign-in"),
-            ) { Text(stringResource(R.string.core_sign_in_button)) }
-            TextButton(onClick = { start(true) }, enabled = !busy, modifier = Modifier.tagged("create-account")) {
-                Text(stringResource(R.string.core_sign_in_create_account))
+                shape = CircleShape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.onSurface,
+                    contentColor = MaterialTheme.colorScheme.surface,
+                ),
+                modifier = Modifier.fillMaxWidth().height(56.dp).tagged("sign-in"),
+            ) {
+                if (busy) {
+                    CircularProgressIndicator(Modifier.size(20.dp), color = MaterialTheme.colorScheme.surface, strokeWidth = 2.dp)
+                } else {
+                    Text(stringResource(R.string.core_sign_in_button), fontWeight = FontWeight.SemiBold)
+                }
             }
-            Text(
-                stringResource(R.string.core_sign_in_server, env.serverOrigin.removePrefix("https://")),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            OutlinedButton(
+                onClick = { start(true) },
+                enabled = !busy,
+                shape = CircleShape,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.padding(top = 10.dp).fillMaxWidth().height(56.dp).tagged("create-account"),
+            ) {
+                Text(stringResource(R.string.core_sign_in_create_account), fontWeight = FontWeight.SemiBold)
+            }
         }
     }
 }

@@ -39,6 +39,7 @@
   },
   "drawer": {
     "title": "Schránky",
+    "accountsTitle": "Účty",
     "allInboxes": "Všechny účty",
     "accounts": {
       "one": "{count} účet",
@@ -146,6 +147,11 @@
       "few": "Příjemci ({count})",
       "other": "Příjemců ({count})",
       "many": "Příjemců ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Datum",
+      "security": "Zabezpečení"
     },
     "attachments": {
       "one": "{count} příloha",
@@ -265,9 +271,12 @@
     "to": "Do",
     "cc": "Kopie",
     "bcc": "Skrytá kopie",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Předmět",
     "bodyPlaceholder": "Napište zprávu…",
     "removeRecipient": "Odebrat {email}",
+    "removeRecipientAction": "Odebrat",
     "recipientRequired": "Přidejte alespoň jednoho příjemce",
     "sendWithoutBodyTitle": "Odeslat bez textu?",
     "sendWithoutBodyMessage": "Tento e-mail nemá text zprávy. Přesto odeslat?",
@@ -406,10 +415,11 @@
   "search": {
     "placeholder": "Hledat v poště",
     "hint": "Hledejte e-maily podle odesílatele, předmětu nebo obsahu",
-    "noResults": "Nebyly nalezeny žádné výsledky",
-    "noResultsHint": "Zkuste hledat jiný výraz",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Vymazat hledání",
     "clearFilter": "Zrušit filtr",
+    "clearFilters": "Vymazat filtry",
     "filterLabel": "Popisek",
     "filterFrom": "Od",
     "filterTo": "Do",

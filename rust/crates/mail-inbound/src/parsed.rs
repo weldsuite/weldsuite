@@ -51,6 +51,22 @@ impl EmailAddress {
 
 const UNKNOWN: &str = "unknown@unknown.com";
 
+/// The first real address of a `Reply-To` header, a group's members
+/// included; an empty name is left out.
+fn first_reply_to(list: &[MailAddress]) -> Option<EmailAddress> {
+    list.iter()
+        .flat_map(|a| a.group.as_deref().unwrap_or(std::slice::from_ref(a)))
+        .find_map(|a| {
+            let email = a
+                .address
+                .as_deref()
+                .map(str::trim)
+                .filter(|e| !e.is_empty())?;
+            let name = a.name.trim();
+            Some(EmailAddress::new(email, (!name.is_empty()).then_some(name)))
+        })
+}
+
 /// `ParsedAttachment` (the worker's shape).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParsedAttachment {
@@ -69,6 +85,9 @@ pub struct ParsedEmail {
     pub from: EmailAddress,
     pub to: Vec<EmailAddress>,
     pub cc: Vec<EmailAddress>,
+    /// The first address of `Reply-To`, where answers should go instead of
+    /// the sender.
+    pub reply_to: Option<EmailAddress>,
     /// The SMTP envelope recipients (`RCPT TO`).
     pub envelope_to: Vec<String>,
     pub subject: String,
@@ -231,6 +250,7 @@ pub fn parse_inbound(
             .map_or_else(|| EmailAddress::new(UNKNOWN, None), EmailAddress::from_mail),
         to: email.to.iter().map(EmailAddress::from_mail).collect(),
         cc: email.cc.iter().map(EmailAddress::from_mail).collect(),
+        reply_to: first_reply_to(&email.reply_to),
         envelope_to: envelope_to.to_vec(),
         subject: email.subject.clone().unwrap_or_default(),
         text_body: email.text.clone(),
@@ -291,6 +311,34 @@ mod tests {
         assert_eq!(email.spf_status.as_deref(), Some("pass"));
         assert_eq!(email.text_body.as_deref(), Some("Body text.\n"));
         assert_eq!(email.envelope_to, ["recipient@example.com"]);
+        assert_eq!(email.reply_to, None);
         assert_eq!(email.raw, raw);
+    }
+
+    #[test]
+    fn keeps_the_first_reply_to_address() {
+        let raw = b"From: Sender <sender@example.com>\r\nTo: recipient@example.com\r\nReply-To: Support Desk <support@example.com>, other@example.com\r\nSubject: Hi\r\nMessage-ID: <r1@example.com>\r\n\r\nBody\r\n";
+        let (email, _) = parse_inbound(raw, &[], "e1", "seed", 0).expect("parses");
+        assert_eq!(
+            email.reply_to,
+            Some(EmailAddress::new(
+                "support@example.com",
+                Some("Support Desk")
+            ))
+        );
+
+        let bare = b"From: sender@example.com\r\nTo: recipient@example.com\r\nReply-To: <replies@example.com>\r\nSubject: Hi\r\nMessage-ID: <r2@example.com>\r\n\r\nBody\r\n";
+        let (email, _) = parse_inbound(bare, &[], "e2", "seed", 0).expect("parses");
+        assert_eq!(
+            email.reply_to,
+            Some(EmailAddress::new("replies@example.com", None))
+        );
+
+        let group = b"From: sender@example.com\r\nTo: recipient@example.com\r\nReply-To: Team: alice@example.com, bob@example.com;\r\nSubject: Hi\r\nMessage-ID: <r3@example.com>\r\n\r\nBody\r\n";
+        let (email, _) = parse_inbound(group, &[], "e3", "seed", 0).expect("parses");
+        assert_eq!(
+            email.reply_to.map(|a| a.email).as_deref(),
+            Some("alice@example.com")
+        );
     }
 }

@@ -64,6 +64,8 @@
     <string name="weldmail_compose_cc">Kopia (Cc)</string>
     <string name="weldmail_compose_choose_file">Välj fil</string>
     <string name="weldmail_compose_close">Stäng</string>
+    <string name="weldmail_compose_copies_hide">Hide Cc and Bcc</string>
+    <string name="weldmail_compose_copies_show">Show Cc and Bcc</string>
     <string name="weldmail_compose_formatting">Formatering</string>
     <string name="weldmail_compose_forward_title">Vidarebefordra</string>
     <string name="weldmail_compose_forwarded_message">Vidarebefordrat meddelande</string>
@@ -81,6 +83,7 @@
     <string name="weldmail_compose_recipient_required">Lägg till minst en mottagare</string>
     <string name="weldmail_compose_remove_attachment">Ta bort %1$s</string>
     <string name="weldmail_compose_remove_recipient">Ta bort %1$s</string>
+    <string name="weldmail_compose_remove_recipient_action">Ta bort</string>
     <string name="weldmail_compose_reply_all_title">Svara alla</string>
     <string name="weldmail_compose_reply_title">Svara</string>
     <string name="weldmail_compose_schedule">Schemalägg sändning</string>
@@ -139,6 +142,7 @@
         <item quantity="one">%1$d konto</item>
         <item quantity="other">%1$d konton</item>
     </plurals>
+    <string name="weldmail_drawer_accounts_title">Konton</string>
     <string name="weldmail_drawer_add_account">Lägg till konto</string>
     <string name="weldmail_drawer_add_label">Lägg till etikett</string>
     <string name="weldmail_drawer_all_inboxes">Alla konton</string>
@@ -240,6 +244,9 @@
         <item quantity="other">%1$d meddelanden i den här konversationen</item>
     </plurals>
     <string name="weldmail_message_delete">Radera</string>
+    <string name="weldmail_message_details_date">Datum</string>
+    <string name="weldmail_message_details_reply_to">Reply to</string>
+    <string name="weldmail_message_details_security">Säkerhet</string>
     <string name="weldmail_message_download_failed">Det gick inte att ladda ned “%1$s”. Kontrollera din anslutning och försök igen.</string>
     <string name="weldmail_message_downloading">Laddar ned “%1$s”…</string>
     <string name="weldmail_message_forward">Vidarebefordra</string>
@@ -273,6 +280,7 @@
     <string name="weldmail_search_anyone">Alla</string>
     <string name="weldmail_search_clear">Rensa sökningen</string>
     <string name="weldmail_search_clear_filter">Rensa filter</string>
+    <string name="weldmail_search_clear_filters">Rensa filter</string>
     <string name="weldmail_search_filter_attachment">Bilaga</string>
     <string name="weldmail_search_filter_date">Datum</string>
     <string name="weldmail_search_filter_from">Från</string>
@@ -283,8 +291,8 @@
     <string name="weldmail_search_hint">Sök efter e-post efter avsändare, ämne eller innehåll</string>
     <string name="weldmail_search_me">Jag</string>
     <string name="weldmail_search_no_attachment">Ingen bilaga</string>
-    <string name="weldmail_search_no_results">Inga resultat hittades</string>
-    <string name="weldmail_search_no_results_hint">Prova att söka efter en annan term</string>
+    <string name="weldmail_search_no_results_filters">Nothing found with these filters</string>
+    <string name="weldmail_search_no_results_for">Nothing found for “%1$s”</string>
     <string name="weldmail_search_placeholder">Sök i e-post</string>
     <string name="weldmail_search_read">Läst</string>
     <string name="weldmail_search_this_month">Denna månad</string>

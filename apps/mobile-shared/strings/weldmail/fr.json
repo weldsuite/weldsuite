@@ -38,6 +38,7 @@
   },
   "drawer": {
     "title": "Boîtes mail",
+    "accountsTitle": "Accounts",
     "allInboxes": "Tous les comptes",
     "accounts": {
       "one": "{count} compte",
@@ -140,6 +141,11 @@
       "one": "Destinataires ({count})",
       "other": "Destinataires ({count})",
       "many": "Destinataires ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Date",
+      "security": "Sécurité"
     },
     "attachments": {
       "one": "{count} pièce jointe",
@@ -257,9 +263,12 @@
     "to": "Au",
     "cc": "Cc",
     "bcc": "Cci",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Objet",
     "bodyPlaceholder": "Écrivez votre message…",
     "removeRecipient": "Supprimer {email}",
+    "removeRecipientAction": "Supprimer",
     "recipientRequired": "Ajoutez au moins un destinataire",
     "sendWithoutBodyTitle": "Envoyer sans texte ?",
     "sendWithoutBodyMessage": "Cet e-mail ne contient pas de texte. L’envoyer quand même ?",
@@ -395,10 +404,11 @@
   "search": {
     "placeholder": "Rechercher dans les e-mails",
     "hint": "Recherchez des e-mails par expéditeur, objet ou contenu",
-    "noResults": "Aucun résultat",
-    "noResultsHint": "Essayez de rechercher un autre terme",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Effacer la recherche",
     "clearFilter": "Effacer le filtre",
+    "clearFilters": "Effacer les filtres",
     "filterLabel": "Libellé",
     "filterFrom": "Du",
     "filterTo": "Au",

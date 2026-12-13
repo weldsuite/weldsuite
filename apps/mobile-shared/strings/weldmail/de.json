@@ -37,6 +37,7 @@
   },
   "drawer": {
     "title": "Postfächer",
+    "accountsTitle": "Konten",
     "allInboxes": "Alle Konten",
     "accounts": {
       "one": "{count} Konto",
@@ -134,6 +135,11 @@
     "recipients": {
       "one": "Empfänger ({count})",
       "other": "Empfänger ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Datum",
+      "security": "Sicherheit"
     },
     "attachments": {
       "one": "{count} Anhang",
@@ -249,9 +255,12 @@
     "to": "Bis",
     "cc": "Cc",
     "bcc": "Bcc",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Betreff",
     "bodyPlaceholder": "Schreibe deine Nachricht…",
     "removeRecipient": "{email} entfernen",
+    "removeRecipientAction": "Entfernen",
     "recipientRequired": "Fügen Sie mindestens einen Empfänger hinzu",
     "sendWithoutBodyTitle": "Ohne Text senden?",
     "sendWithoutBodyMessage": "Diese E-Mail hat keinen Nachrichtentext. Trotzdem senden?",
@@ -384,10 +393,11 @@
   "search": {
     "placeholder": "In E-Mails suchen",
     "hint": "E-Mails nach Absender, Betreff oder Inhalt suchen",
-    "noResults": "Keine Ergebnisse gefunden",
-    "noResultsHint": "Versuche einen anderen Suchbegriff",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Suche löschen",
     "clearFilter": "Filter löschen",
+    "clearFilters": "Filter zurücksetzen",
     "filterLabel": "Bezeichnung",
     "filterFrom": "Von",
     "filterTo": "Bis",

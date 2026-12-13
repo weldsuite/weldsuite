@@ -65,6 +65,8 @@
     <string name="weldmail_compose_cc">Cc</string>
     <string name="weldmail_compose_choose_file">Tria un fitxer</string>
     <string name="weldmail_compose_close">Tanca</string>
+    <string name="weldmail_compose_copies_hide">Hide Cc and Bcc</string>
+    <string name="weldmail_compose_copies_show">Show Cc and Bcc</string>
     <string name="weldmail_compose_formatting">Format</string>
     <string name="weldmail_compose_forward_title">Reenvia</string>
     <string name="weldmail_compose_forwarded_message">Missatge reenviat</string>
@@ -82,6 +84,7 @@
     <string name="weldmail_compose_recipient_required">Afegeix almenys un destinatari</string>
     <string name="weldmail_compose_remove_attachment">Elimina %1$s</string>
     <string name="weldmail_compose_remove_recipient">Elimina %1$s</string>
+    <string name="weldmail_compose_remove_recipient_action">Elimina</string>
     <string name="weldmail_compose_reply_all_title">Respon a tots</string>
     <string name="weldmail_compose_reply_title">Respon</string>
     <string name="weldmail_compose_schedule">Programa l\'enviament</string>
@@ -141,6 +144,7 @@
         <item quantity="other">%1$d comptes</item>
         <item quantity="many">%1$d comptes</item>
     </plurals>
+    <string name="weldmail_drawer_accounts_title">Comptes</string>
     <string name="weldmail_drawer_add_account">Afegeix un compte</string>
     <string name="weldmail_drawer_add_label">Afegeix una etiqueta</string>
     <string name="weldmail_drawer_all_inboxes">Tots els comptes</string>
@@ -247,6 +251,9 @@
         <item quantity="many">%1$d missatges en aquesta conversa</item>
     </plurals>
     <string name="weldmail_message_delete">Suprimeix</string>
+    <string name="weldmail_message_details_date">Data</string>
+    <string name="weldmail_message_details_reply_to">Reply to</string>
+    <string name="weldmail_message_details_security">Seguretat</string>
     <string name="weldmail_message_download_failed">No s\'ha pogut baixar «%1$s». Comprova la connexió i torna-ho a provar.</string>
     <string name="weldmail_message_downloading">S\'està baixant «%1$s»…</string>
     <string name="weldmail_message_forward">Reenvia</string>
@@ -281,6 +288,7 @@
     <string name="weldmail_search_anyone">Qualsevol</string>
     <string name="weldmail_search_clear">Esborra la cerca</string>
     <string name="weldmail_search_clear_filter">Esborra el filtre</string>
+    <string name="weldmail_search_clear_filters">Esborra els filtres</string>
     <string name="weldmail_search_filter_attachment">Fitxer adjunt</string>
     <string name="weldmail_search_filter_date">Data</string>
     <string name="weldmail_search_filter_from">De</string>
@@ -291,8 +299,8 @@
     <string name="weldmail_search_hint">Cerca correus per remitent, assumpte o contingut</string>
     <string name="weldmail_search_me">Jo</string>
     <string name="weldmail_search_no_attachment">Sense fitxer adjunt</string>
-    <string name="weldmail_search_no_results">No s\'ha trobat cap resultat</string>
-    <string name="weldmail_search_no_results_hint">Prova de cercar un altre terme</string>
+    <string name="weldmail_search_no_results_filters">Nothing found with these filters</string>
+    <string name="weldmail_search_no_results_for">Nothing found for “%1$s”</string>
     <string name="weldmail_search_placeholder">Cerca al correu</string>
     <string name="weldmail_search_read">Llegit</string>
     <string name="weldmail_search_this_month">Aquest mes</string>

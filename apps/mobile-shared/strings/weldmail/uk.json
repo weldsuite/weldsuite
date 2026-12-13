@@ -39,6 +39,7 @@
   },
   "drawer": {
     "title": "Скриньки",
+    "accountsTitle": "Рахунки",
     "allInboxes": "Усі рахунки",
     "accounts": {
       "one": "{count} рахунок",
@@ -146,6 +147,11 @@
       "few": "Одержувачі ({count})",
       "many": "Одержувачі ({count})",
       "other": "Одержувачі ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Дата",
+      "security": "Безпека"
     },
     "attachments": {
       "one": "{count} вкладення",
@@ -265,9 +271,12 @@
     "to": "До",
     "cc": "Копія",
     "bcc": "Прихована копія",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Тема",
     "bodyPlaceholder": "Напишіть повідомлення…",
     "removeRecipient": "Вилучити {email}",
+    "removeRecipientAction": "Вилучити",
     "recipientRequired": "Додайте принаймні одного отримувача",
     "sendWithoutBodyTitle": "Надіслати без тексту?",
     "sendWithoutBodyMessage": "Цей лист не має тексту. Надіслати все одно?",
@@ -406,10 +415,11 @@
   "search": {
     "placeholder": "Пошук у пошті",
     "hint": "Пошук листів за відправником, темою або вмістом",
-    "noResults": "Результатів не знайдено",
-    "noResultsHint": "Спробуйте інший пошуковий запит",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Очистити пошук",
     "clearFilter": "Очистити фільтр",
+    "clearFilters": "Очистити фільтри",
     "filterLabel": "Напис",
     "filterFrom": "Від",
     "filterTo": "До",

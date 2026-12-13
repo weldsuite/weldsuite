@@ -12,16 +12,21 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import org.weldsuite.ui.Button
 import android.net.Uri
@@ -35,6 +40,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,6 +57,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -92,6 +100,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.toArgb
@@ -105,6 +115,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.weldsuite.weldmail.Attachments
 import com.weldsuite.weldmail.ComposeMode
 import com.weldsuite.weldmail.ComposePrefill
+import com.weldsuite.weldmail.ContactLogic
 import com.weldsuite.weldmail.MailAccount
 import com.weldsuite.weldmail.MailAi
 import com.weldsuite.weldmail.MailLogic
@@ -124,6 +135,7 @@ import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.R as CoreR
 import org.weldsuite.core.WeldDate
 import org.weldsuite.core.api.ApiException
+import org.weldsuite.ui.AvatarShape
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.tagged
 import java.time.ZonedDateTime
@@ -183,8 +195,8 @@ fun ComposeScreen(
     val cc = remember { mutableStateListOf<String>().apply { addAll(prefill.cc) } }
     val bcc = remember { mutableStateListOf<String>() }
     val typed = remember { mutableStateOf(mapOf(Field.TO to "", Field.CC to "", Field.BCC to "")) }
-    var showCc by remember { mutableStateOf(prefill.cc.isNotEmpty()) }
-    var showBcc by remember { mutableStateOf(false) }
+    // The arrow after To has opened Cc and Bcc, as Gmail's.
+    var showCopies by remember { mutableStateOf(false) }
     var formatting by remember { mutableStateOf(false) }
     var active by remember { mutableStateOf<Field?>(null) }
     var subject by remember { mutableStateOf(prefill.subject) }
@@ -215,6 +227,10 @@ fun ComposeScreen(
     val allCc = { MailLogic.withPending(cc, typedIn(Field.CC)) }
     val allBcc = { MailLogic.withPending(bcc, typedIn(Field.BCC)) }
     val hasRecipient = to.isNotEmpty() || typedIn(Field.TO).isNotBlank()
+    // Send is on once there is a mailbox to send from, a recipient and a subject,
+    // and what is still typed in To, Cc and Bcc reads as email addresses.
+    val typedAddresses = Field.entries.flatMap { MailLogic.withPending(emptyList(), typedIn(it)) }
+    val canSend = from != null && hasRecipient && typedAddresses.all(ContactLogic::isEmail) && subject.isNotBlank()
     LaunchedEffect(hasRecipient) { if (hasRecipient) recipientMissing = false }
 
     // Recent contacts at once; matches as an address is typed.
@@ -393,25 +409,49 @@ fun ComposeScreen(
                     }
                 },
                 title = { Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1) },
+                // Send (or Schedule at the chosen time) in the top bar, opposite the close button.
+                actions = {
+                    Button(
+                        onClick = { submit(scheduledAt) },
+                        enabled = !sending && canSend,
+                        contentPadding = PaddingValues(horizontal = Tokens.Spacing.m),
+                        modifier = Modifier.padding(end = Tokens.Spacing.s).height(36.dp).tagged("compose-send"),
+                    ) {
+                        if (sending) {
+                            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                            Spacer(Modifier.width(Tokens.Spacing.s))
+                        }
+                        Text(
+                            scheduledAt?.let { stringResource(R.string.weldmail_compose_schedule_for, momentText(it.toInstant())) }
+                                ?: stringResource(R.string.weldmail_compose_send),
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                        )
+                    }
+                },
             )
         },
         bottomBar = {
-            // The platform's compose footer: the tools on the left, Send (or Schedule at the chosen time) on the right.
+            // The compose footer: the tools in one pill on the right, the formatting
+            // row above it when open. Send is in the top bar.
             Column(
                 Modifier
+                    .fillMaxWidth()
                     .background(MaterialTheme.colorScheme.background)
                     .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)),
             ) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 if (formatting) {
                     Row(
                         Modifier
+                            .align(Alignment.End)
                             .padding(start = Tokens.Spacing.m, end = Tokens.Spacing.m, top = Tokens.Spacing.s)
-                            .clip(MaterialTheme.shapes.medium)
+                            .clip(ToolPillShape)
                             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
                             .horizontalScroll(rememberScrollState())
-                            .padding(Tokens.Spacing.xs),
+                            .height(GlassControlSize)
+                            .padding(horizontal = Tokens.Spacing.xs),
                         horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         FormatToggle(editor.bold, Icons.Outlined.FormatBold, R.string.weldmail_compose_bold) { editor.format("bold") }
                         FormatToggle(editor.italic, Icons.Outlined.FormatItalic, R.string.weldmail_compose_italic) { editor.format("italic") }
@@ -421,7 +461,13 @@ fun ComposeScreen(
                     }
                 }
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = Tokens.Spacing.s, vertical = Tokens.Spacing.s),
+                    Modifier
+                        .align(Alignment.End)
+                        .padding(horizontal = Tokens.Spacing.m, vertical = Tokens.Spacing.s)
+                        .clip(ToolPillShape)
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+                        .height(GlassControlSize)
+                        .padding(horizontal = Tokens.Spacing.xs),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     ToolButton(Icons.Outlined.TextFields, R.string.weldmail_compose_formatting, on = formatting, modifier = Modifier.tagged("compose-formatting")) {
@@ -466,24 +512,6 @@ fun ComposeScreen(
                             modifier = Modifier.tagged("compose-ai"),
                         ) { writingWithAi = true }
                     }
-                    Spacer(Modifier.weight(1f))
-                    Button(
-                        onClick = { submit(scheduledAt) },
-                        enabled = !sending,
-                        contentPadding = PaddingValues(horizontal = Tokens.Spacing.m),
-                        modifier = Modifier.padding(end = Tokens.Spacing.s).height(36.dp).tagged("compose-send"),
-                    ) {
-                        if (sending) {
-                            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
-                            Spacer(Modifier.width(Tokens.Spacing.s))
-                        }
-                        Text(
-                            scheduledAt?.let { stringResource(R.string.weldmail_compose_schedule_for, momentText(it.toInstant())) }
-                                ?: stringResource(R.string.weldmail_compose_send),
-                            style = MaterialTheme.typography.labelLarge,
-                            maxLines = 1,
-                        )
-                    }
                 }
             }
         },
@@ -497,7 +525,9 @@ fun ComposeScreen(
                 .verticalScroll(rememberScrollState()),
         ) {
             Spacer(Modifier.height(Tokens.Spacing.xs))
-            FromRow(from, accounts) { from = it }
+            // A reply goes out from the mailbox it answers: no other account to pick.
+            val replying = prefill.mode == ComposeMode.REPLY || prefill.mode == ComposeMode.REPLY_ALL
+            FromRow(from, if (replying) emptyList() else accounts) { from = it }
             RecipientRow(
                 field = Field.TO,
                 label = stringResource(R.string.weldmail_compose_to),
@@ -516,15 +546,13 @@ fun ComposeScreen(
                 onCommit = { commit(Field.TO) },
                 onFocus = { active = if (it) Field.TO else active.takeUnless { field -> field == Field.TO } },
                 trailing = {
-                    if (!showCc) {
-                        TextButton(onClick = { showCc = true }, contentPadding = PaddingValues(horizontal = Tokens.Spacing.s), modifier = Modifier.tagged("compose-cc-toggle")) {
-                            Text(stringResource(R.string.weldmail_compose_cc), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                    if (!showBcc) {
-                        TextButton(onClick = { showBcc = true }, contentPadding = PaddingValues(horizontal = Tokens.Spacing.s), modifier = Modifier.tagged("compose-bcc-toggle")) {
-                            Text(stringResource(R.string.weldmail_compose_bcc), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
+                    // Gmail's arrow: opens Cc and Bcc together, and folds them away again.
+                    IconButton(onClick = { showCopies = !showCopies }, modifier = Modifier.size(36.dp).tagged("compose-copies-toggle")) {
+                        Icon(
+                            if (showCopies) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                            contentDescription = stringResource(if (showCopies) R.string.weldmail_compose_copies_hide else R.string.weldmail_compose_copies_show),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 },
             )
@@ -533,12 +561,13 @@ fun ComposeScreen(
                     stringResource(R.string.weldmail_compose_recipient_required),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(start = Tokens.Spacing.l + FIELD_LABEL_WIDTH, bottom = Tokens.Spacing.xs),
+                    modifier = Modifier.padding(horizontal = Tokens.Spacing.l, vertical = Tokens.Spacing.xs),
                 )
             }
             if (active == Field.TO) Suggestions(query, suggestions) { email -> to += email; setTyped(Field.TO, ""); active = null }
             for (field in listOf(Field.CC, Field.BCC)) {
-                if ((field == Field.CC && !showCc) || (field == Field.BCC && !showBcc)) continue
+                // Opened with the arrow, or holding an address (a reply to all comes with its Cc), or being typed in.
+                if (!showCopies && chips(field).isEmpty() && typedIn(field).isEmpty() && active != field) continue
                 val list = chips(field)
                 RecipientRow(
                     field = field,
@@ -561,16 +590,19 @@ fun ComposeScreen(
                 if (active == field) Suggestions(query, suggestions) { email -> list += email; setTyped(field, ""); active = null }
             }
             if (active == null || query.isBlank()) {
-                FieldRow(stringResource(R.string.weldmail_compose_subject)) {
+                val subjectFocus = remember { FocusRequester() }
+                FieldRow(stringResource(R.string.weldmail_compose_subject), focus = subjectFocus) {
                     BasicTextField(
                         value = subject,
                         onValueChange = { subject = it },
                         singleLine = true,
                         textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
-                        modifier = Modifier.weight(1f).padding(vertical = Tokens.Spacing.s).tagged("compose-subject"),
+                        modifier = Modifier.weight(1f).padding(vertical = Tokens.Spacing.s).focusRequester(subjectFocus).tagged("compose-subject"),
                     )
                 }
+                // One line under the fields, between them and the message.
+                HorizontalDivider(Modifier.padding(start = Tokens.Spacing.l), color = rowLineColor())
                 scheduledAt?.let { at ->
                     Row(
                         Modifier.padding(start = Tokens.Spacing.l, top = Tokens.Spacing.xs).tagged("compose-scheduled"),
@@ -593,20 +625,19 @@ fun ComposeScreen(
                 if (prefill.mode != ComposeMode.NEW && prefill.quotedBody.isNotBlank()) {
                     val quoteToggleLabel = stringResource(R.string.weldmail_compose_show_quoted)
                     Column(Modifier.padding(horizontal = Tokens.Spacing.l, vertical = Tokens.Spacing.s)) {
-                        // The platform's "···" toggle for the quoted text.
+                        // The platform's "···" toggle for the quoted text, as the tool pills.
                         Box(
                             Modifier
-                                .height(20.dp)
-                                .width(32.dp)
-                                .clip(MaterialTheme.shapes.small)
-                                .background(MaterialTheme.colorScheme.surfaceVariant)
-                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small)
+                                .height(32.dp)
+                                .width(48.dp)
+                                .clip(ToolPillShape)
+                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
                                 .clickable { showQuote = !showQuote }
                                 .semantics { contentDescription = quoteToggleLabel }
                                 .tagged("compose-show-quote"),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Icon(Icons.Outlined.MoreHoriz, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
+                            Icon(Icons.Outlined.MoreHoriz, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                         }
                         if (showQuote) {
                             Column(
@@ -706,14 +737,32 @@ fun ComposeScreen(
     }
 }
 
-/** The platform's field-label column (`w-[72px]`), so From, To and Subject line up. */
-private val FIELD_LABEL_WIDTH = 72.dp
+/** One line of a field row: a 28dp recipient or field with 8dp above and below. */
+private val FIELD_LINE_HEIGHT = 44.dp
+
+/** The widest of the composer's field labels, in the labels' text style. */
+@Composable
+private fun fieldLabelWidth(): Dp {
+    val style = MaterialTheme.typography.bodyMedium
+    val labels = listOf(
+        R.string.weldmail_compose_from,
+        R.string.weldmail_compose_to,
+        R.string.weldmail_compose_cc,
+        R.string.weldmail_compose_bcc,
+        R.string.weldmail_compose_subject,
+    ).map { stringResource(it) }
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(labels, style, density) {
+        with(density) { labels.maxOf { measurer.measure(it, style, maxLines = 1).size.width }.toDp() }
+    }
+}
 
 @Composable
 private fun FormatToggle(on: Boolean, icon: ImageVector, label: Int, onClick: () -> Unit) {
-    IconToggleButton(checked = on, onCheckedChange = { onClick() }, modifier = Modifier.size(36.dp)) {
+    IconToggleButton(checked = on, onCheckedChange = { onClick() }, modifier = Modifier.size(GlassControlInner)) {
         Box(
-            Modifier.size(30.dp).background(if (on) MaterialTheme.colorScheme.background else Color.Transparent, MaterialTheme.shapes.small),
+            Modifier.size(32.dp).background(if (on) MaterialTheme.colorScheme.background else Color.Transparent, MaterialTheme.shapes.small),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -729,9 +778,9 @@ private fun FormatToggle(on: Boolean, icon: ImageVector, label: Int, onClick: ()
 /** A footer tool, as the platform's: a muted icon, on a muted square while its panel or setting is on. */
 @Composable
 private fun ToolButton(icon: ImageVector, label: Int, modifier: Modifier = Modifier, on: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
-    IconButton(onClick = onClick, enabled = enabled, modifier = modifier.size(40.dp)) {
+    IconButton(onClick = onClick, enabled = enabled, modifier = modifier.size(GlassControlInner)) {
         Box(
-            Modifier.size(32.dp).background(if (on) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent, MaterialTheme.shapes.small),
+            Modifier.size(32.dp).background(if (on) MaterialTheme.colorScheme.background else Color.Transparent, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -744,20 +793,43 @@ private fun ToolButton(icon: ImageVector, label: Int, modifier: Modifier = Modif
     }
 }
 
-/** A compose field: its muted label in the label column, then the value. */
+/** The footer's pills: the tools, and the formatting row. */
+private val ToolPillShape = RoundedCornerShape(percent = 50)
+
+/**
+ * A compose field, as Gmail's: the muted label with the value right after it,
+ * with no line between the rows. With [focus], a tap anywhere on the row (the
+ * label, the empty space after the text) puts the cursor in that field.
+ */
 @Composable
-private fun FieldRow(label: String, invalid: Boolean = false, content: @Composable RowScope.() -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(start = Tokens.Spacing.l, end = Tokens.Spacing.s),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (invalid) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(FIELD_LABEL_WIDTH),
-        )
-        content()
+private fun FieldRow(
+    label: String,
+    invalid: Boolean = false,
+    focus: FocusRequester? = null,
+    alignment: Alignment.Vertical = Alignment.CenterVertically,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val tapToFocus = if (focus == null) Modifier else Modifier.clickable(
+        interactionSource = remember { MutableInteractionSource() },
+        indication = null,
+    ) { focus.requestFocus() }
+    Column {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = FIELD_LINE_HEIGHT).then(tapToFocus).padding(horizontal = Tokens.Spacing.l),
+            verticalAlignment = alignment,
+        ) {
+            // As wide as the widest label, so every value starts in one column; a
+            // line tall, so it stays beside the first line of a field that grows.
+            Box(Modifier.width(fieldLabelWidth() + Tokens.Spacing.s).heightIn(min = FIELD_LINE_HEIGHT), contentAlignment = Alignment.CenterStart) {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (invalid) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+            content()
+        }
     }
 }
 
@@ -779,7 +851,7 @@ private fun FromRow(from: MailAccount?, accounts: List<MailAccount>, onChoose: (
                 if (from != null) {
                     val name = from.displayName.ifBlank { from.email }
                     // The same single-initial avatar as the inbox rows, in the platform colour for the name.
-                    MailAvatar(name, size = 20.dp)
+                    MailAvatar(name, size = 19.dp)
                     Text(
                         name,
                         style = MaterialTheme.typography.bodyMedium,
@@ -814,38 +886,60 @@ private fun FromRow(from: MailAccount?, accounts: List<MailAccount>, onChoose: (
     }
 }
 
-/** A recipient, as the platform's: a small person icon and the address, in a `rounded-md` outline; tapped, it goes. */
+/**
+ * A recipient: a small person icon and the address, as plain text. Tapped, it
+ * offers to take the address off, so a stray tap removes nothing.
+ */
 @Composable
 private fun RecipientToken(email: String, onRemove: () -> Unit) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    Row(
-        Modifier
-            .height(28.dp)
-            .clip(MaterialTheme.shapes.small)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small)
-            .clickable(onClick = onRemove)
-            .padding(start = Tokens.Spacing.xs, end = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(16.dp).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(Icons.Outlined.Person, contentDescription = null, tint = muted, modifier = Modifier.size(11.dp))
+    var open by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            Modifier
+                .height(28.dp)
+                .clip(MaterialTheme.shapes.small)
+                .clickable(onClickLabel = stringResource(R.string.weldmail_compose_remove_recipient, email)) { open = true },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // The same size as the avatar after From.
+            Box(Modifier.size(19.dp).background(MaterialTheme.colorScheme.surfaceVariant, AvatarShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.Person, contentDescription = null, tint = muted, modifier = Modifier.size(13.dp))
+            }
+            Text(
+                email,
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 6.dp).widthIn(max = 260.dp),
+            )
         }
-        Text(
-            email,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = 6.dp).widthIn(max = 220.dp),
-        )
-        Icon(
-            Icons.Outlined.Close,
-            contentDescription = stringResource(R.string.weldmail_compose_remove_recipient, email),
-            tint = muted,
-            modifier = Modifier.padding(start = Tokens.Spacing.xs).size(14.dp),
-        )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            Text(
+                email,
+                style = MaterialTheme.typography.bodySmall,
+                color = muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = Tokens.Spacing.l, vertical = Tokens.Spacing.xs),
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.weldmail_compose_remove_recipient_action), color = MaterialTheme.colorScheme.error) },
+                leadingIcon = { Icon(Icons.Outlined.RemoveCircleOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+                onClick = {
+                    open = false
+                    onRemove()
+                },
+            )
+        }
     }
 }
 
+/**
+ * A recipient field: its addresses one under the other, the typing field
+ * after the last one. In use, the field gets a line of its own once there is
+ * no room for it there; empty and out of focus, it never adds a line.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RecipientRow(
@@ -859,29 +953,47 @@ private fun RecipientRow(
     onFocus: (Boolean) -> Unit,
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    FieldRow(label, invalid) {
-        FlowRow(
-            Modifier.weight(1f).padding(vertical = Tokens.Spacing.xs),
-            horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.xs),
+    val focus = remember { FocusRequester() }
+    var focused by remember { mutableStateOf(false) }
+    val inUse = focused || typed.isNotEmpty()
+    FieldRow(label, invalid, focus, alignment = Alignment.Top) {
+        Column(
+            Modifier.weight(1f).padding(vertical = (FIELD_LINE_HEIGHT - 28.dp) / 2),
             verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.xs),
         ) {
-            chips.forEachIndexed { index, email -> RecipientToken(email) { if (index < chips.size) chips.removeAt(index) } }
-            BasicTextField(
-                value = typed,
-                onValueChange = onTyped,
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next, autoCorrectEnabled = false),
-                keyboardActions = KeyboardActions(onNext = { onCommit() }),
-                textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
-                modifier = Modifier
-                    .widthIn(min = 120.dp)
-                    .padding(vertical = 6.dp)
-                    .onFocusChanged { onFocus(it.isFocused) }
-                    .tagged("compose-${field.name.lowercase()}"),
-            )
+            chips.dropLast(1).forEachIndexed { index, email -> RecipientToken(email) { if (index < chips.size) chips.removeAt(index) } }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.xs),
+                verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.xs),
+            ) {
+                chips.lastOrNull()?.let { email ->
+                    val index = chips.size - 1
+                    RecipientToken(email) { if (index < chips.size) chips.removeAt(index) }
+                }
+                BasicTextField(
+                    value = typed,
+                    onValueChange = onTyped,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next, autoCorrectEnabled = false),
+                    keyboardActions = KeyboardActions(onNext = { onCommit() }),
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
+                    modifier = Modifier
+                        .weight(1f)
+                        .widthIn(min = if (inUse) 120.dp else 0.dp)
+                        .padding(vertical = 6.dp)
+                        .focusRequester(focus)
+                        .onFocusChanged {
+                            focused = it.isFocused
+                            onFocus(it.isFocused)
+                        }
+                        .tagged("compose-${field.name.lowercase()}"),
+                )
+            }
         }
-        trailing?.invoke()
+        if (trailing != null) {
+            Row(Modifier.heightIn(min = FIELD_LINE_HEIGHT), verticalAlignment = Alignment.CenterVertically) { trailing() }
+        }
     }
 }
 
@@ -890,7 +1002,6 @@ private fun Suggestions(query: String, people: List<Person>, onChoose: (String) 
     if (query.isBlank()) return
     val matches = people.filter { !it.email.isNullOrBlank() }
     Column(Modifier.fillMaxWidth().tagged("compose-suggestions")) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         matches.forEach { person ->
             val email = person.email.orEmpty()
             Row(

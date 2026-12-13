@@ -64,6 +64,8 @@
     <string name="weldmail_compose_cc">Cc</string>
     <string name="weldmail_compose_choose_file">Избери датотека</string>
     <string name="weldmail_compose_close">Затвори</string>
+    <string name="weldmail_compose_copies_hide">Hide Cc and Bcc</string>
+    <string name="weldmail_compose_copies_show">Show Cc and Bcc</string>
     <string name="weldmail_compose_formatting">Форматирање</string>
     <string name="weldmail_compose_forward_title">Препрати</string>
     <string name="weldmail_compose_forwarded_message">Препратена порака</string>
@@ -81,6 +83,7 @@
     <string name="weldmail_compose_recipient_required">Додајте најмалку еден примател</string>
     <string name="weldmail_compose_remove_attachment">Отстрани %1$s</string>
     <string name="weldmail_compose_remove_recipient">Отстрани %1$s</string>
+    <string name="weldmail_compose_remove_recipient_action">Отстрани</string>
     <string name="weldmail_compose_reply_all_title">Одговори на сите</string>
     <string name="weldmail_compose_reply_title">Одговори</string>
     <string name="weldmail_compose_schedule">Закажи испраќање</string>
@@ -139,6 +142,7 @@
         <item quantity="one">%1$d сметка</item>
         <item quantity="other">%1$d сметки</item>
     </plurals>
+    <string name="weldmail_drawer_accounts_title">Сметки</string>
     <string name="weldmail_drawer_add_account">Додај сметка</string>
     <string name="weldmail_drawer_add_label">Додај етикета</string>
     <string name="weldmail_drawer_all_inboxes">Сите сметки</string>
@@ -240,6 +244,9 @@
         <item quantity="other">%1$d пораки во овој разговор</item>
     </plurals>
     <string name="weldmail_message_delete">Избриши</string>
+    <string name="weldmail_message_details_date">Датум</string>
+    <string name="weldmail_message_details_reply_to">Reply to</string>
+    <string name="weldmail_message_details_security">Безбедност</string>
     <string name="weldmail_message_download_failed">„%1$s“ не можеше да се преземе. Проверете ја врската и обидете се повторно.</string>
     <string name="weldmail_message_downloading">Се презема „%1$s“…</string>
     <string name="weldmail_message_forward">Препрати</string>
@@ -273,6 +280,7 @@
     <string name="weldmail_search_anyone">Било кој</string>
     <string name="weldmail_search_clear">Исчисти пребарување</string>
     <string name="weldmail_search_clear_filter">Исчисти филтер</string>
+    <string name="weldmail_search_clear_filters">Исчисти филтри</string>
     <string name="weldmail_search_filter_attachment">Прилог</string>
     <string name="weldmail_search_filter_date">Датум</string>
     <string name="weldmail_search_filter_from">Од</string>
@@ -283,8 +291,8 @@
     <string name="weldmail_search_hint">Пребарајте е-пошта по испраќач, тема или содржина</string>
     <string name="weldmail_search_me">Јас</string>
     <string name="weldmail_search_no_attachment">Без прилог</string>
-    <string name="weldmail_search_no_results">Не се пронајдени резултати</string>
-    <string name="weldmail_search_no_results_hint">Обидете се со друг термин</string>
+    <string name="weldmail_search_no_results_filters">Nothing found with these filters</string>
+    <string name="weldmail_search_no_results_for">Nothing found for “%1$s”</string>
     <string name="weldmail_search_placeholder">Пребарај во поштата</string>
     <string name="weldmail_search_read">Прочитано</string>
     <string name="weldmail_search_this_month">Овој месец</string>

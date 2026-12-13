@@ -64,6 +64,8 @@
     <string name="weldmail_compose_cc">Másolat</string>
     <string name="weldmail_compose_choose_file">Fájl kiválasztása</string>
     <string name="weldmail_compose_close">Bezárás</string>
+    <string name="weldmail_compose_copies_hide">Hide Cc and Bcc</string>
+    <string name="weldmail_compose_copies_show">Show Cc and Bcc</string>
     <string name="weldmail_compose_formatting">Formázás</string>
     <string name="weldmail_compose_forward_title">Továbbítás</string>
     <string name="weldmail_compose_forwarded_message">Továbbított üzenet</string>
@@ -81,6 +83,7 @@
     <string name="weldmail_compose_recipient_required">Adjon hozzá legalább egy címzettet</string>
     <string name="weldmail_compose_remove_attachment">%1$s eltávolítása</string>
     <string name="weldmail_compose_remove_recipient">%1$s eltávolítása</string>
+    <string name="weldmail_compose_remove_recipient_action">Eltávolítás</string>
     <string name="weldmail_compose_reply_all_title">Válasz mindenkinek</string>
     <string name="weldmail_compose_reply_title">Válasz</string>
     <string name="weldmail_compose_schedule">Küldés ütemezése</string>
@@ -139,6 +142,7 @@
         <item quantity="one">%1$d számla</item>
         <item quantity="other">%1$d számla</item>
     </plurals>
+    <string name="weldmail_drawer_accounts_title">Számlák</string>
     <string name="weldmail_drawer_add_account">Számla hozzáadása</string>
     <string name="weldmail_drawer_add_label">Címke hozzáadása</string>
     <string name="weldmail_drawer_all_inboxes">Minden számla</string>
@@ -240,6 +244,9 @@
         <item quantity="other">%1$d üzenet ebben a beszélgetésben</item>
     </plurals>
     <string name="weldmail_message_delete">Törlés</string>
+    <string name="weldmail_message_details_date">Dátum</string>
+    <string name="weldmail_message_details_reply_to">Reply to</string>
+    <string name="weldmail_message_details_security">Biztonság</string>
     <string name="weldmail_message_download_failed">A(z) „%1$s” letöltése nem sikerült. Ellenőrizze a kapcsolatot, és próbálja újra.</string>
     <string name="weldmail_message_downloading">„%1$s” letöltése…</string>
     <string name="weldmail_message_forward">Továbbítás</string>
@@ -273,6 +280,7 @@
     <string name="weldmail_search_anyone">Bárki</string>
     <string name="weldmail_search_clear">Keresés törlése</string>
     <string name="weldmail_search_clear_filter">Szűrő törlése</string>
+    <string name="weldmail_search_clear_filters">Szűrők törlése</string>
     <string name="weldmail_search_filter_attachment">Melléklet</string>
     <string name="weldmail_search_filter_date">Dátum</string>
     <string name="weldmail_search_filter_from">Ettől</string>
@@ -283,8 +291,8 @@
     <string name="weldmail_search_hint">E-mailek keresése feladó, tárgy vagy tartalom szerint</string>
     <string name="weldmail_search_me">Én</string>
     <string name="weldmail_search_no_attachment">Nincs melléklet</string>
-    <string name="weldmail_search_no_results">Nincs találat</string>
-    <string name="weldmail_search_no_results_hint">Próbáljon másik kifejezést keresni</string>
+    <string name="weldmail_search_no_results_filters">Nothing found with these filters</string>
+    <string name="weldmail_search_no_results_for">Nothing found for “%1$s”</string>
     <string name="weldmail_search_placeholder">Keresés a levelezésben</string>
     <string name="weldmail_search_read">Olvasott</string>
     <string name="weldmail_search_this_month">Ez a hónap</string>

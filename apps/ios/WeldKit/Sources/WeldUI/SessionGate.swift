@@ -149,6 +149,10 @@ public struct MessageView: View {
     }
 }
 
+/// Sign-in: the app's logo and name side by side with its line under them in
+/// the middle, and at the bottom,
+/// in thumb reach, a black pill to sign in and a bordered one to create an
+/// account.
 private struct SignInView: View {
     let env: AppEnvironment
     let branding: AppBranding
@@ -156,34 +160,70 @@ private struct SignInView: View {
     @State private var error: String?
 
     var body: some View {
-        VStack(spacing: Tokens.Spacing.m) {
-            Image(branding.logo)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 88, height: 88)
-            Text(branding.name).font(.inter(.largeTitle, weight: .bold))
-            Text(branding.subtitle).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            if let error {
-                Text(error).foregroundStyle(.red).multilineTextAlignment(.center)
+        VStack(spacing: 0) {
+            Spacer(minLength: Tokens.Spacing.xl)
+            VStack(spacing: Tokens.Spacing.m) {
+                // The logo and the name side by side, as a wordmark.
+                HStack(spacing: 12) {
+                    Image(branding.logo)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 44, height: 44)
+                    Text(branding.name)
+                        .font(.inter(size: 32, weight: .bold))
+                        .tracking(-0.5)
+                }
+                .accessibilityElement(children: .combine)
+                Text(branding.subtitle)
+                    .font(.inter(.body))
+                    .foregroundStyle(Tokens.Palette.mutedForeground)
+                    .multilineTextAlignment(.center)
+                if let error {
+                    Text(error)
+                        .font(.inter(.subheadline))
+                        .foregroundStyle(Tokens.Status.danger)
+                        .multilineTextAlignment(.center)
+                        .padding(.top, Tokens.Spacing.s)
+                }
             }
-            Button {
-                start(createAccount: false)
-            } label: {
-                Text(CoreStrings.signInButton).frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .disabled(busy)
-            .padding(.top, Tokens.Spacing.l)
-            .accessibilityIdentifier("sign-in")
-            Button(CoreStrings.signInCreateAccount) { start(createAccount: true) }
+            Spacer(minLength: Tokens.Spacing.xl)
+            VStack(spacing: 10) {
+                Button {
+                    start(createAccount: false)
+                } label: {
+                    ZStack {
+                        Text(CoreStrings.signInButton).opacity(busy ? 0 : 1)
+                        if busy { ProgressView().tint(Tokens.Palette.background) }
+                    }
+                    .font(.inter(.body, weight: .semibold))
+                    .foregroundStyle(Tokens.Palette.background)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 56)
+                    .background(Tokens.Palette.foreground, in: Capsule())
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(PillPress())
+                .disabled(busy)
+                .accessibilityIdentifier("sign-in")
+                Button {
+                    start(createAccount: true)
+                } label: {
+                    Text(CoreStrings.signInCreateAccount)
+                        .font(.inter(.body, weight: .semibold))
+                        .foregroundStyle(Tokens.Palette.foreground)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 56)
+                        .background(Tokens.Palette.background, in: Capsule())
+                        .overlay(Capsule().strokeBorder(Tokens.Palette.border, lineWidth: 1))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(PillPress())
                 .disabled(busy)
                 .accessibilityIdentifier("create-account")
-            Text(CoreStrings.signInServer(server: env.serverName))
-                .font(.inter(.footnote))
-                .foregroundStyle(.secondary)
+            }
         }
-        .padding(Tokens.Spacing.xl)
+        .padding(.horizontal, Tokens.Spacing.xl)
+        .padding(.bottom, Tokens.Spacing.m)
         .frame(maxWidth: 420)
     }
 
@@ -198,6 +238,16 @@ private struct SignInView: View {
             }
             busy = false
         }
+    }
+}
+
+/// The sign-in pills' press: a little smaller and lighter while held.
+private struct PillPress: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .opacity(configuration.isPressed ? 0.85 : 1)
+            .animation(.snappy(duration: 0.15), value: configuration.isPressed)
     }
 }
 

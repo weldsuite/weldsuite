@@ -25,7 +25,6 @@ import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.AttachFile
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
@@ -108,10 +108,11 @@ fun labelTint(name: String, own: String?): Color = MailLogic.parseHex(own)?.let(
 /**
  * A person on a row: their picture, else the first letter of the name, white
  * on the platform's avatar colour for that name (as the platform's mail list).
+ * A rounded square: corners of about a third of the width, plus a dp.
  */
 @Composable
 fun MailAvatar(name: String, modifier: Modifier = Modifier, url: String? = null, size: Dp = 28.dp) {
-    val box = modifier.size(size).clip(CircleShape).clearAndSetSemantics { }
+    val box = modifier.size(size).clip(RoundedCornerShape(size * 0.32f + 1.dp)).clearAndSetSemantics { }
     if (url.isNullOrBlank()) {
         Initial(name, size, box)
     } else {
@@ -155,15 +156,16 @@ fun LabelChip(name: String, color: Color, modifier: Modifier = Modifier) {
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
-            .background(color.copy(alpha = 0.08f), RoundedCornerShape(4.dp))
-            .padding(horizontal = Tokens.Spacing.s, vertical = 2.dp),
+            .background(color.copy(alpha = 0.1f), RoundedCornerShape(6.dp))
+            .padding(horizontal = 7.dp, vertical = 3.dp),
     )
 }
 
 /** The platform's small monospaced count: a group header's size, a conversation's length. */
 @Composable
 fun CountBadge(count: Int, modifier: Modifier = Modifier, height: Dp = 16.dp) {
-    val shape = RoundedCornerShape(if (height > 16.dp) 6.dp else 5.dp)
+    // A circle, stretching into a pill past one digit.
+    val shape = CircleShape
     Box(
         modifier
             .height(height)
@@ -184,6 +186,10 @@ fun CountBadge(count: Int, modifier: Modifier = Modifier, height: Dp = 16.dp) {
     }
 }
 
+/** The lines between emails and under a date header: the border colour, lighter. */
+@Composable
+fun rowLineColor(): Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+
 /**
  * A date group's header, as the platform's list: a muted band with the
  * group's name and its size, hairlines above and below.
@@ -191,7 +197,7 @@ fun CountBadge(count: Int, modifier: Modifier = Modifier, height: Dp = 16.dp) {
 @Composable
 fun GroupHeader(title: String, count: Int, modifier: Modifier = Modifier, topBorder: Boolean = false) {
     Column(modifier.fillMaxWidth()) {
-        if (topBorder) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        if (topBorder) HorizontalDivider(color = rowLineColor())
         Row(
             Modifier
                 .fillMaxWidth()
@@ -204,7 +210,7 @@ fun GroupHeader(title: String, count: Int, modifier: Modifier = Modifier, topBor
             Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             CountBadge(count)
         }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(color = rowLineColor())
     }
 }
 
@@ -236,28 +242,44 @@ fun FilterPill(text: String, selected: Boolean, onClick: () -> Unit, modifier: M
     }
 }
 
-/** The platform's search box (`h-8`, bordered, `rounded-md`), as a button that opens search. */
+/** Proton's chip purple, measured from their app. */
+/**
+ * The inbox's quick filter, as Proton Mail's category chips: a light,
+ * see-through capsule like the compose button (iOS has Liquid Glass here) with
+ * a Lucide icon (as the platform's) and semibold text, black while on (white
+ * in dark mode).
+ */
 @Composable
-fun SearchEntry(placeholder: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = MaterialTheme.shapes.small
+fun QuickFilter(
+    text: String,
+    icon: Painter,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    // A step up from a chip, for a button on its own: 40 tall instead of 34.
+    large: Boolean = false,
+) {
+    val shape = RoundedCornerShape(percent = 50)
+    val content = if (selected) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+    // Proton's proportions, measured against the text: the chip 3.1 cap
+    // heights tall, 1.3 and 1.4 of them in padding, the icon 1.5 wide and
+    // 0.9 from the text.
     Row(
         modifier
-            .fillMaxWidth()
-            .height(40.dp)
+            .height(if (large) 40.dp else 34.dp)
             .clip(shape)
-            .background(MaterialTheme.colorScheme.background)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+            .background(if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.9f))
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp),
+            .semantics {
+                this.selected = selected
+                role = Role.Tab
+            }
+            .padding(start = if (large) 17.dp else 14.dp, end = if (large) 18.dp else 15.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(Icons.Outlined.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
-        Text(
-            placeholder,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = Tokens.Spacing.s),
-        )
+        Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(17.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium.copy(fontSize = if (large) 15.5.sp else 14.5.sp), fontWeight = FontWeight.SemiBold, color = content, maxLines = 1)
     }
 }
 
@@ -300,6 +322,10 @@ fun MailEmptyState(icon: ImageVector, title: String, modifier: Modifier = Modifi
  * important and star markers and the time; the subject, the preview, the
  * labels. [query] is emphasised where it matches (search).
  */
+/** A row's avatar, and the gap between it and the text. */
+private val MessageRowAvatar = 28.dp
+private val MessageRowAvatarGap = 10.dp
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MessageRow(
@@ -322,17 +348,18 @@ fun MessageRow(
     val prefix = if (outgoing) stringResource(R.string.weldmail_inbox_to_prefix) else null
     val unreadLabel = stringResource(R.string.weldmail_inbox_unread_dot)
     Row(
-        modifier.fillMaxWidth().padding(horizontal = Tokens.Spacing.l, vertical = Tokens.Spacing.m),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier.fillMaxWidth().padding(horizontal = Tokens.Spacing.l, vertical = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(MessageRowAvatarGap),
     ) {
         Box(Modifier.padding(top = 3.dp)) {
-            MailAvatar(name, url = avatarUrl)
+            MailAvatar(name, url = avatarUrl, size = MessageRowAvatar)
             if (unread) {
+                // In the margin, level with the avatar's middle.
                 Box(
                     Modifier
                         .align(Alignment.CenterStart)
-                        .offset(x = (-10).dp)
-                        .size(6.dp)
+                        .offset(x = -(Tokens.Spacing.l + 8.dp) / 2)
+                        .size(8.dp)
                         .background(MailColors.unread, CircleShape)
                         .semantics { contentDescription = unreadLabel },
                 )
@@ -346,9 +373,9 @@ fun MessageRow(
                             if (prefix != null) withStyle(SpanStyle(fontWeight = FontWeight.Normal, color = muted)) { append("$prefix ") }
                             append(highlighted(name, query))
                         },
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = if (unread) FontWeight.SemiBold else FontWeight.Medium,
-                        color = if (unread) strong else muted,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = if (unread) FontWeight.Bold else FontWeight.Medium,
+                        color = if (unread) strong else strong.copy(alpha = 0.85f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
@@ -364,30 +391,35 @@ fun MessageRow(
                     if (pinned) Marker(Icons.Filled.PushPin, MailColors.pin, stringResource(R.string.weldmail_inbox_is_pinned))
                     if (MailLogic.isImportant(message)) Marker(Icons.Filled.Flag, MailColors.important, stringResource(R.string.weldmail_inbox_is_important))
                     if (message.isStarred) Marker(Icons.Filled.Star, MailColors.star, stringResource(R.string.weldmail_inbox_is_starred))
-                    Text(dateText(message.listDate), style = MaterialTheme.typography.bodySmall, color = muted)
+                    Text(
+                        dateText(message.listDate),
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                        fontWeight = if (unread) FontWeight.SemiBold else FontWeight.Normal,
+                        color = if (unread) strong else muted,
+                    )
                 }
             }
             Text(
                 highlighted(message.subject?.takeIf { it.isNotBlank() } ?: stringResource(R.string.weldmail_common_no_subject), query),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (unread) FontWeight.Medium else FontWeight.Normal,
-                color = if (unread) strong else muted,
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp, lineHeight = 20.sp),
+                fontWeight = if (unread) FontWeight.SemiBold else FontWeight.Normal,
+                color = if (unread) strong else strong.copy(alpha = 0.85f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 1.dp),
+                modifier = Modifier.padding(top = 3.dp),
             )
             Text(
                 highlighted(message.preview.orEmpty(), query),
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp, lineHeight = 20.sp),
                 color = muted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 2.dp),
+                modifier = Modifier.padding(top = 3.dp),
             )
             val shown = MailLogic.displayLabels(message.labels)
             if (shown.isNotEmpty()) {
                 FlowRow(
-                    Modifier.padding(top = Tokens.Spacing.s),
+                    Modifier.padding(top = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.xs),
                     verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.xs),
                 ) {
@@ -395,7 +427,7 @@ fun MessageRow(
                     if (shown.size > 3) {
                         Text(
                             "+${shown.size - 3}",
-                            fontSize = 10.sp,
+                            fontSize = 11.sp,
                             color = muted,
                             modifier = Modifier.align(Alignment.CenterVertically),
                         )
@@ -408,7 +440,7 @@ fun MessageRow(
 
 @Composable
 private fun Marker(icon: ImageVector, tint: Color, description: String) {
-    Icon(icon, contentDescription = description, tint = tint, modifier = Modifier.size(13.dp))
+    Icon(icon, contentDescription = description, tint = tint, modifier = Modifier.size(14.dp))
 }
 
 /** A spacer the height of the FAB, so the last row can scroll above it. */

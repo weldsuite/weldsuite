@@ -217,6 +217,16 @@ fn scheduled_from_address(from: &Value) -> Option<String> {
     from["email"].as_str().map(str::to_owned)
 }
 
+/// The `Reply-To` a message was scheduled with (`{ "email" }`), so the mail
+/// that goes out carries the header its stored copy shows.
+fn scheduled_reply_to(reply_to: &Value) -> Option<String> {
+    reply_to["email"]
+        .as_str()
+        .map(str::trim)
+        .filter(|e| !e.is_empty())
+        .map(str::to_owned)
+}
+
 /// The addresses of a recipient column.
 fn addresses(value: &Value) -> Vec<String> {
     value
@@ -290,7 +300,7 @@ pub(crate) async fn deliver(
         subject: row["subject"].as_str().map(str::to_owned),
         body: row["textBody"].as_str().map(str::to_owned),
         html_body: row["htmlBody"].as_str().map(str::to_owned),
-        reply_to: None,
+        reply_to: scheduled_reply_to(&row["replyTo"]),
         in_reply_to: row["inReplyTo"].as_str().map(str::to_owned),
         references,
         attachments,
@@ -485,7 +495,7 @@ pub(crate) fn now_millis() -> i64 {
 
 #[cfg(test)]
 mod tests {
-    use super::{SEND_AS_GROUP, scheduled_from_address};
+    use super::{SEND_AS_GROUP, scheduled_from_address, scheduled_reply_to};
     use serde_json::json;
 
     #[test]
@@ -509,5 +519,15 @@ mod tests {
             None
         );
         assert_eq!(scheduled_from_address(&json!(null)), None);
+    }
+
+    #[test]
+    fn a_message_scheduled_with_a_reply_to_goes_out_with_it() {
+        assert_eq!(
+            scheduled_reply_to(&json!({ "email": "support@acme.nl" })).as_deref(),
+            Some("support@acme.nl")
+        );
+        assert_eq!(scheduled_reply_to(&json!({ "email": "  " })), None);
+        assert_eq!(scheduled_reply_to(&json!(null)), None);
     }
 }

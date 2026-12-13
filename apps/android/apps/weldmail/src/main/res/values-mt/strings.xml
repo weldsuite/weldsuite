@@ -67,6 +67,8 @@
     <string name="weldmail_compose_cc">Cc</string>
     <string name="weldmail_compose_choose_file">Agħżel fajl</string>
     <string name="weldmail_compose_close">Għalaq</string>
+    <string name="weldmail_compose_copies_hide">Hide Cc and Bcc</string>
+    <string name="weldmail_compose_copies_show">Show Cc and Bcc</string>
     <string name="weldmail_compose_formatting">Formattjar</string>
     <string name="weldmail_compose_forward_title">Ibgħat \'il quddiem</string>
     <string name="weldmail_compose_forwarded_message">Messaġġ mgħoddi</string>
@@ -84,6 +86,7 @@
     <string name="weldmail_compose_recipient_required">Żid mill-inqas riċevitur wieħed</string>
     <string name="weldmail_compose_remove_attachment">Neħħi %1$s</string>
     <string name="weldmail_compose_remove_recipient">Neħħi %1$s</string>
+    <string name="weldmail_compose_remove_recipient_action">Neħħi</string>
     <string name="weldmail_compose_reply_all_title">Wieġeb lill-kulħadd</string>
     <string name="weldmail_compose_reply_title">Wieġeb</string>
     <string name="weldmail_compose_schedule">Ippjana l-ibgħat</string>
@@ -145,6 +148,7 @@
         <item quantity="many">%1$d kont</item>
         <item quantity="other">%1$d kont</item>
     </plurals>
+    <string name="weldmail_drawer_accounts_title">Kontijiet</string>
     <string name="weldmail_drawer_add_account">Żid kont</string>
     <string name="weldmail_drawer_add_label">Żid tikketta</string>
     <string name="weldmail_drawer_all_inboxes">Il-kontijiet kollha</string>
@@ -261,6 +265,9 @@
         <item quantity="other">%1$d messaġġ f\'din il-konversazzjoni</item>
     </plurals>
     <string name="weldmail_message_delete">Ħassar</string>
+    <string name="weldmail_message_details_date">Data</string>
+    <string name="weldmail_message_details_reply_to">Reply to</string>
+    <string name="weldmail_message_details_security">Sigurtà</string>
     <string name="weldmail_message_download_failed">“%1$s” ma setax jitniżżel. Iċċekkja l-konnessjoni tiegħek u erġa\' pprova.</string>
     <string name="weldmail_message_downloading">Qed jitniżżel “%1$s”…</string>
     <string name="weldmail_message_forward">Ibgħat \'il quddiem</string>
@@ -297,6 +304,7 @@
     <string name="weldmail_search_anyone">Kwalunkwe ħadd</string>
     <string name="weldmail_search_clear">Neħħi t-tfittxija</string>
     <string name="weldmail_search_clear_filter">Neħħi l-filtru</string>
+    <string name="weldmail_search_clear_filters">Neħħi l-filtri</string>
     <string name="weldmail_search_filter_attachment">Anness</string>
     <string name="weldmail_search_filter_date">Data</string>
     <string name="weldmail_search_filter_from">Minn</string>
@@ -307,8 +315,8 @@
     <string name="weldmail_search_hint">Fittex emails skont il-mittent, is-suġġett jew il-kontenut</string>
     <string name="weldmail_search_me">Jien</string>
     <string name="weldmail_search_no_attachment">Ebda anness</string>
-    <string name="weldmail_search_no_results">Ma nstab l-ebda riżultat</string>
-    <string name="weldmail_search_no_results_hint">Pprova fittex terminu differenti</string>
+    <string name="weldmail_search_no_results_filters">Nothing found with these filters</string>
+    <string name="weldmail_search_no_results_for">Nothing found for “%1$s”</string>
     <string name="weldmail_search_placeholder">Fittex fil-posta</string>
     <string name="weldmail_search_read">Moqri</string>
     <string name="weldmail_search_this_month">Dan ix-xahar</string>

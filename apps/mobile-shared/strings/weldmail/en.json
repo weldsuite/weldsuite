@@ -37,6 +37,7 @@
   },
   "drawer": {
     "title": "Mailboxes",
+    "accountsTitle": "Accounts",
     "allInboxes": "All accounts",
     "accounts": {
       "one": "{count} account",
@@ -134,6 +135,11 @@
     "recipients": {
       "one": "Recipients ({count})",
       "other": "Recipients ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Date",
+      "security": "Security"
     },
     "attachments": {
       "one": "{count} attachment",
@@ -249,9 +255,12 @@
     "to": "To",
     "cc": "Cc",
     "bcc": "Bcc",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Subject",
     "bodyPlaceholder": "Write your message…",
     "removeRecipient": "Remove {email}",
+    "removeRecipientAction": "Remove",
     "recipientRequired": "Add at least one recipient",
     "sendWithoutBodyTitle": "Send without text?",
     "sendWithoutBodyMessage": "This email has no message text. Send it anyway?",
@@ -384,10 +393,11 @@
   "search": {
     "placeholder": "Search in mail",
     "hint": "Search for emails by sender, subject, or content",
-    "noResults": "No results found",
-    "noResultsHint": "Try searching for a different term",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Clear search",
     "clearFilter": "Clear filter",
+    "clearFilters": "Clear filters",
     "filterLabel": "Label",
     "filterFrom": "From",
     "filterTo": "To",

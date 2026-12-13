@@ -1,15 +1,18 @@
 package com.weldsuite.weldmail.ui
 
-import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -18,9 +21,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Search
@@ -31,6 +36,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.text.style.TextAlign
 import org.weldsuite.ui.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -48,6 +56,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -64,20 +73,21 @@ import kotlinx.coroutines.launch
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.tagged
 
-/** The search filters' chips, in the Expo app's order. */
-private enum class FilterKind(val label: Int) {
-    LABEL(R.string.weldmail_search_filter_label),
-    FROM(R.string.weldmail_search_filter_from),
-    TO(R.string.weldmail_search_filter_to),
-    ATTACHMENT(R.string.weldmail_search_filter_attachment),
-    DATE(R.string.weldmail_search_filter_date),
-    UNREAD(R.string.weldmail_search_filter_unread),
+/** The search filters' chips, in the Expo app's order, each with its icon. */
+/** A search filter: its name and Lucide's icon, as the inbox's quick filters. */
+private enum class FilterKind(val label: Int, val icon: Int) {
+    LABEL(R.string.weldmail_search_filter_label, R.drawable.lucide_tag),
+    FROM(R.string.weldmail_search_filter_from, R.drawable.lucide_user),
+    TO(R.string.weldmail_search_filter_to, R.drawable.lucide_users),
+    ATTACHMENT(R.string.weldmail_search_filter_attachment, R.drawable.lucide_paperclip),
+    DATE(R.string.weldmail_search_filter_date, R.drawable.lucide_calendar),
+    UNREAD(R.string.weldmail_search_filter_unread, R.drawable.lucide_mail),
 }
 
 /** Search across every mailbox, on the server, with filters. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SearchScreen(store: MailStore, onOpen: (String) -> Unit) {
+fun SearchScreen(store: MailStore, onOpen: (String) -> Unit, onBack: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var filters by remember { mutableStateOf(SearchFilters()) }
     var results by remember { mutableStateOf<List<MailMessage>>(emptyList()) }
@@ -148,16 +158,25 @@ fun SearchScreen(store: MailStore, onOpen: (String) -> Unit) {
 
     val labelState by store.labels.collectAsStateWithLifecycle()
     val labelColors = remember(labelState.custom) { labelState.custom.associate { it.name to it.color } }
-    // This tab has no top bar to take the status bar: the column does.
+    // No top bar to take the status bar: the column does. The back arrow sits beside the search box.
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        SearchInput(
-            value = query,
-            onValueChange = { query = it },
-            modifier = Modifier
-                .padding(horizontal = Tokens.Spacing.l, vertical = Tokens.Spacing.s)
-                .focusRequester(focus)
-                .tagged("search-input"),
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(end = Tokens.Spacing.l, top = Tokens.Spacing.s, bottom = Tokens.Spacing.s),
+        ) {
+            IconButton(onClick = onBack, modifier = Modifier.tagged("search-back")) {
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(org.weldsuite.core.R.string.core_common_close))
+            }
+            SearchInput(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier
+                    .weight(1f)
+                    .focusRequester(focus)
+                    .tagged("search-input"),
+            )
+        }
+        // The filters as the inbox's quick filters: a capsule with an icon, black while set.
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
             contentPadding = PaddingValues(horizontal = Tokens.Spacing.l),
@@ -165,26 +184,60 @@ fun SearchScreen(store: MailStore, onOpen: (String) -> Unit) {
         ) {
             items(FilterKind.entries) { kind ->
                 val value = chosenLabel(kind, filters)
-                FilterPill(
+                QuickFilter(
                     text = value ?: stringResource(kind.label),
+                    icon = painterResource(kind.icon),
                     selected = value != null,
                     onClick = { editing = kind },
                     modifier = Modifier.tagged("search-filter-${kind.name.lowercase()}"),
                 )
             }
         }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         when {
-            !active -> MailEmptyState(icon = Icons.Outlined.Search, title = stringResource(R.string.weldmail_search_hint))
+            // Before a search: one quiet line, no picture.
+            !active -> Text(
+                stringResource(R.string.weldmail_search_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(top = 48.dp, start = Tokens.Spacing.xl, end = Tokens.Spacing.xl),
+            )
             searching && results.isEmpty() -> Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
             }
-            shown.isEmpty() -> MailEmptyState(
-                icon = Icons.Outlined.Search,
-                title = stringResource(R.string.weldmail_search_no_results),
-                description = stringResource(R.string.weldmail_search_no_results_hint),
-            )
-            else -> LazyColumn(state = listState, modifier = Modifier.fillMaxSize().tagged("search-results")) {
+            // Nothing found: one quiet line, as before a search. With a filter
+            // on, the line says so and a button clears them.
+            shown.isEmpty() -> Column(
+                Modifier.fillMaxWidth().padding(top = 48.dp, start = Tokens.Spacing.xl, end = Tokens.Spacing.xl),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.m),
+            ) {
+                Text(
+                    if (filters.isActive) {
+                        stringResource(R.string.weldmail_search_no_results_filters)
+                    } else {
+                        stringResource(R.string.weldmail_search_no_results_for, query.trim())
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+                if (filters.isActive) {
+                    QuickFilter(
+                        text = stringResource(R.string.weldmail_search_clear_filters),
+                        icon = rememberVectorPainter(Icons.Outlined.Close),
+                        selected = false,
+                        onClick = { filters = SearchFilters() },
+                        modifier = Modifier.tagged("search-clear-filters"),
+                        large = true,
+                    )
+                }
+            }
+            else -> LazyColumn(
+                state = listState,
+                contentPadding = WindowInsets.navigationBars.asPaddingValues(),
+                modifier = Modifier.fillMaxSize().tagged("search-results"),
+            ) {
                 items(shown, key = { it.id }) { message ->
                     MessageRow(
                         message = message,
@@ -194,7 +247,7 @@ fun SearchScreen(store: MailStore, onOpen: (String) -> Unit) {
                         query = query,
                         modifier = Modifier.clickable { onOpen(message.id) }.tagged("search-result"),
                     )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    HorizontalDivider(color = rowLineColor())
                 }
                 if (loadingMore) {
                     item { Box(Modifier.fillMaxWidth().padding(Tokens.Spacing.l), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp) } }
@@ -286,10 +339,10 @@ private fun options(kind: FilterKind): List<Pair<String, (SearchFilters) -> Sear
     )
 }
 
-/** The platform's search input: bordered, `rounded-md`, the icon inside, a clear button once there is text. */
+/** The search input: a grey capsule with the icon inside and a clear button once there is text. */
 @Composable
 private fun SearchInput(value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier) {
-    val shape = MaterialTheme.shapes.small
+    val shape = RoundedCornerShape(percent = 50)
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     BasicTextField(
         value = value,
@@ -304,8 +357,9 @@ private fun SearchInput(value: String, onValueChange: (String) -> Unit, modifier
                 Modifier
                     .fillMaxWidth()
                     .height(40.dp)
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
-                    .padding(start = 10.dp),
+                    .clip(shape)
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .padding(start = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Outlined.Search, contentDescription = null, tint = muted, modifier = Modifier.size(16.dp))

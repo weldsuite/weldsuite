@@ -66,6 +66,8 @@
     <string name="weldmail_compose_cc">Копія</string>
     <string name="weldmail_compose_choose_file">Выбраць файл</string>
     <string name="weldmail_compose_close">Закрыць</string>
+    <string name="weldmail_compose_copies_hide">Hide Cc and Bcc</string>
+    <string name="weldmail_compose_copies_show">Show Cc and Bcc</string>
     <string name="weldmail_compose_formatting">Фарматаванне</string>
     <string name="weldmail_compose_forward_title">Перадаць далей</string>
     <string name="weldmail_compose_forwarded_message">Пераслатае паведамленне</string>
@@ -83,6 +85,7 @@
     <string name="weldmail_compose_recipient_required">Дадайце хаця б аднаго атрымальніка</string>
     <string name="weldmail_compose_remove_attachment">Выдаліць %1$s</string>
     <string name="weldmail_compose_remove_recipient">Прыбраць %1$s</string>
+    <string name="weldmail_compose_remove_recipient_action">Выдаліць</string>
     <string name="weldmail_compose_reply_all_title">Адказаць усім</string>
     <string name="weldmail_compose_reply_title">Адказаць</string>
     <string name="weldmail_compose_schedule">Запланаваць адпраўку</string>
@@ -143,6 +146,7 @@
         <item quantity="many">%1$d рахункаў</item>
         <item quantity="other">%1$d рахунка</item>
     </plurals>
+    <string name="weldmail_drawer_accounts_title">Рахункі</string>
     <string name="weldmail_drawer_add_account">Дадаць рахунак</string>
     <string name="weldmail_drawer_add_label">Дадаць метку</string>
     <string name="weldmail_drawer_all_inboxes">Усе рахункі</string>
@@ -254,6 +258,9 @@
         <item quantity="other">%1$d паведамлення ў гэтай размове</item>
     </plurals>
     <string name="weldmail_message_delete">Выдаліць</string>
+    <string name="weldmail_message_details_date">Дата</string>
+    <string name="weldmail_message_details_reply_to">Reply to</string>
+    <string name="weldmail_message_details_security">Бяспека</string>
     <string name="weldmail_message_download_failed">Не ўдалося загрузіць «%1$s». Праверце злучэнне і паспрабуйце зноў.</string>
     <string name="weldmail_message_downloading">Загрузка «%1$s»…</string>
     <string name="weldmail_message_forward">Перадаць далей</string>
@@ -289,6 +296,7 @@
     <string name="weldmail_search_anyone">Любы</string>
     <string name="weldmail_search_clear">Ачысціць пошук</string>
     <string name="weldmail_search_clear_filter">Ачысціць фільтр</string>
+    <string name="weldmail_search_clear_filters">Ачысціць фільтры</string>
     <string name="weldmail_search_filter_attachment">Далучэнне</string>
     <string name="weldmail_search_filter_date">Дата</string>
     <string name="weldmail_search_filter_from">Ад</string>
@@ -299,8 +307,8 @@
     <string name="weldmail_search_hint">Шукайце лісты па адпраўніку, тэме або змесце</string>
     <string name="weldmail_search_me">Я</string>
     <string name="weldmail_search_no_attachment">Без далучэння</string>
-    <string name="weldmail_search_no_results">Вынікаў не знойдзена</string>
-    <string name="weldmail_search_no_results_hint">Паспрабуйце іншы пошукавы запыт</string>
+    <string name="weldmail_search_no_results_filters">Nothing found with these filters</string>
+    <string name="weldmail_search_no_results_for">Nothing found for “%1$s”</string>
     <string name="weldmail_search_placeholder">Пошук у пошце</string>
     <string name="weldmail_search_read">Прачытана</string>
     <string name="weldmail_search_this_month">Гэты месяц</string>

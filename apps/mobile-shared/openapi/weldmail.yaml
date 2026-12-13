@@ -939,6 +939,17 @@ components:
           nullable: true
           items:
             $ref: '#/components/schemas/MailAddress'
+        bcc:
+          type: array
+          nullable: true
+          description: Only on mail the mailbox sent.
+          items:
+            $ref: '#/components/schemas/MailAddress'
+        replyTo:
+          description: Where answers should go instead of the sender (`Reply-To`).
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/MailAddress'
         subject:
           type: string
           nullable: true
@@ -990,6 +1001,21 @@ components:
           nullable: true
         createdAt:
           type: string
+        spfStatus:
+          type: string
+          nullable: true
+          description: |
+            The SPF check the server ran on received mail: pass, fail,
+            softfail, neutral, none, temperror or permerror. A string, not an
+            enum, so a new value never fails the whole answer.
+        dkimStatus:
+          type: string
+          nullable: true
+          description: The DKIM check, with the same values as `spfStatus`.
+        dmarcStatus:
+          type: string
+          nullable: true
+          description: The DMARC check, with the same values as `spfStatus`.
         attachments:
           type: array
           items:

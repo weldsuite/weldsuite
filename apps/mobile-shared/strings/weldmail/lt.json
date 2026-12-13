@@ -39,6 +39,7 @@
   },
   "drawer": {
     "title": "Pašto dėžutės",
+    "accountsTitle": "Sąskaitos",
     "allInboxes": "Visos sąskaitos",
     "accounts": {
       "one": "{count} sąskaita",
@@ -146,6 +147,11 @@
       "few": "Gavėjai ({count})",
       "other": "Gavėjai ({count})",
       "many": "Gavėjai ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Data",
+      "security": "Sauga"
     },
     "attachments": {
       "one": "{count} priedas",
@@ -265,9 +271,12 @@
     "to": "Iki",
     "cc": "Kopija",
     "bcc": "Slapta kopija",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Tema",
     "bodyPlaceholder": "Parašykite savo žinutę…",
     "removeRecipient": "Pašalinti {email}",
+    "removeRecipientAction": "Pašalinti",
     "recipientRequired": "Pridėkite bent vieną gavėją",
     "sendWithoutBodyTitle": "Siųsti be teksto?",
     "sendWithoutBodyMessage": "Šiame laiške nėra žinutės teksto. Vis tiek siųsti?",
@@ -406,10 +415,11 @@
   "search": {
     "placeholder": "Ieškoti pašte",
     "hint": "Ieškokite laiškų pagal siuntėją, temą ar turinį",
-    "noResults": "Rezultatų nerasta",
-    "noResultsHint": "Pabandykite ieškoti kitos frazės",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Išvalyti paiešką",
     "clearFilter": "Išvalyti filtrą",
+    "clearFilters": "Išvalyti filtrus",
     "filterLabel": "Etiketė",
     "filterFrom": "Nuo",
     "filterTo": "Iki",
