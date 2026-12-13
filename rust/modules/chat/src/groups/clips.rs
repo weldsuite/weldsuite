@@ -151,14 +151,6 @@ async fn transcribe(
             file_name: clip["fileName"].as_str().unwrap_or("clip").to_owned(),
             run_id: generate_id("ctr"),
         };
-        // Marked before the run starts, so a run that ends first is not
-        // overwritten.
-        let processing = json!({ "status": "processing" });
-        let previous = attachments[index].get("transcript").cloned();
-        if let Some(Value::Object(clip)) = attachments.get_mut(index) {
-            clip.insert("transcript".to_owned(), processing.clone());
-        }
-        save_attachments(&caller.db, &message_id, attachments.clone()).await?;
         let request = JobRequest {
             name: CLIP_TRANSCRIPTION_JOB.to_owned(),
             key: run.job_key(),
@@ -168,21 +160,18 @@ async fn transcribe(
             })?,
             delay: None,
         };
-        if let Err(error) = jobs.start_boxed(request).await {
-            tracing::error!(%error, "[app-api/chat-clips] could not start the transcription");
-            if let Some(Value::Object(clip)) = attachments.get_mut(index) {
-                match previous {
-                    Some(previous) => clip.insert("transcript".to_owned(), previous),
-                    None => clip.remove("transcript"),
-                };
-            }
-            save_attachments(&caller.db, &message_id, attachments).await?;
-            return Err(ChatError::api(ApiError::unavailable(
-                "Transcription is not configured",
-            )));
+        // Marked, and announced, before the run starts: a run that ends at once
+        // stores and announces its result after this, so neither the stored
+        // transcript nor what clients show goes back to processing.
+        let realtime = Caller::realtime(&state);
+        let processing = json!({ "status": "processing" });
+        let previous = attachments[index].get("transcript").cloned();
+        if let Some(Value::Object(clip)) = attachments.get_mut(index) {
+            clip.insert("transcript".to_owned(), processing.clone());
         }
+        save_attachments(&caller.db, &message_id, attachments.clone()).await?;
         announce(
-            &Caller::realtime(&state),
+            &realtime,
             &state.events,
             &caller.events,
             &channel_id,
@@ -191,6 +180,30 @@ async fn transcribe(
             &processing,
         )
         .await;
+        if let Err(error) = jobs.start_boxed(request).await {
+            tracing::error!(%error, "[app-api/chat-clips] could not start the transcription");
+            if let Some(Value::Object(clip)) = attachments.get_mut(index) {
+                match &previous {
+                    Some(previous) => clip.insert("transcript".to_owned(), previous.clone()),
+                    None => clip.remove("transcript"),
+                };
+            }
+            save_attachments(&caller.db, &message_id, attachments).await?;
+            // `null`: the clip has no transcript again.
+            announce(
+                &realtime,
+                &state.events,
+                &caller.events,
+                &channel_id,
+                &message_id,
+                &attachment_id,
+                &previous.unwrap_or(Value::Null),
+            )
+            .await;
+            return Err(ChatError::api(ApiError::unavailable(
+                "Transcription is not configured",
+            )));
+        }
         Ok(Data(json!({ "messageId": message_id, "attachmentId": attachment_id, "status": "processing" }))
             .into_response())
     }

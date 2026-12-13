@@ -1917,8 +1917,11 @@ export function useRemoveChannelFromSection() {
  * Asks for a clip's transcript (`POST /api/chat-clips/:channelId`). The server
  * marks the clip as processing and starts a background job; the finished (or
  * failed) transcript arrives through `clip:transcript:updated`. The clip shows
- * as processing at once, and a refusal (no credits, already running, …) is
- * shown with the server's message.
+ * as processing as soon as it is asked for, before the request goes out: a run
+ * that fails at once can announce its result before this request's response
+ * arrives, and nothing may put it back to processing after that. A refusal (no
+ * credits, already running, …) restores the clip's transcript and is shown
+ * with the server's message.
  */
 export function useTranscribeClip() {
   const { getClient } = useAppApiClient();
@@ -1928,26 +1931,45 @@ export function useTranscribeClip() {
       const client = await getClient();
       return client.post<unknown>(`/chat-clips/${channelId}`, { messageId, attachmentId });
     },
-    onSuccess: (_data, { channelId, messageId, attachmentId }) => {
+    onMutate: ({ channelId, messageId, attachmentId }) => {
+      const previous = clipTranscriptInCache(queryClient, channelId, messageId, attachmentId);
       updateClipTranscriptInCache(queryClient, channelId, messageId, attachmentId, { status: 'processing' });
+      return { previous };
     },
-    onError: (error) => {
+    onError: (error, { channelId, messageId, attachmentId }, context) => {
+      if (context) updateClipTranscriptInCache(queryClient, channelId, messageId, attachmentId, context.previous);
       toast.error(isApiError(error) ? error.message : getTranslations('weldchat').clipPlayer.transcriptFailed);
     },
   });
 }
 
+/** A clip attachment's transcript as the message or thread cache holds it. */
+function clipTranscriptInCache(
+  queryClient: QueryClient,
+  channelId: string,
+  messageId: string,
+  attachmentId: string,
+): Record<string, unknown> | undefined {
+  const pages = queryClient.getQueryData<MessagesCache>(weldchatKeys.messages(channelId))?.pages ?? [];
+  const threads = queryClient.getQueriesData<ThreadCache>({ queryKey: [...weldchatKeys.all, 'thread', channelId] });
+  const messages = [
+    ...pages.flatMap((page) => page.data?.messages ?? []),
+    ...threads.flatMap(([, thread]) => thread?.data ?? []),
+  ];
+  return messages.find((m) => m.id === messageId)?.attachments?.find((att) => att.id === attachmentId)?.transcript;
+}
+
 /**
  * Update a clip attachment's transcript in the message cache, and in the
- * channel's open threads (a clip can be a thread reply).
- * Called when a real-time CLIP_TRANSCRIPT_UPDATED event is received.
+ * channel's open threads (a clip can be a thread reply). `undefined` clears
+ * it. Called when a real-time CLIP_TRANSCRIPT_UPDATED event is received.
  */
 export function updateClipTranscriptInCache(
   queryClient: QueryClient,
   channelId: string,
   messageId: string,
   attachmentId: string,
-  transcript: Record<string, unknown>,
+  transcript: Record<string, unknown> | undefined,
 ) {
   const withTranscript = (m: ChatMessage): ChatMessage => {
     if (m.id !== messageId) return m;

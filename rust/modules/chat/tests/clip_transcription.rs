@@ -93,6 +93,24 @@ impl DynJobs for Started {
     }
 }
 
+/// Refuses to start any job.
+struct Refusing;
+
+impl DynJobs for Refusing {
+    fn start_boxed(&self, _request: JobRequest) -> BoxFuture<'_, Result<(), PortError>> {
+        Box::pin(std::future::ready(Err(PortError::backend("jobs are down"))))
+    }
+
+    fn signal_boxed<'a>(
+        &'a self,
+        _name: &'a str,
+        _key: &'a str,
+        _signal: &'a str,
+    ) -> BoxFuture<'a, Result<bool, PortError>> {
+        Box::pin(std::future::ready(Ok(false)))
+    }
+}
+
 /// Runs every step inline, once.
 struct Inline;
 
@@ -304,8 +322,27 @@ async fn the_route_marks_the_clip_and_starts_one_run() {
             .is_none()
     );
 
-    let started = Arc::new(Started::default());
     let store: Arc<dyn DynFileStore> = Arc::new(MemoryFileStore::default());
+
+    // A run that cannot start leaves the clip as it was.
+    let refusing = app(
+        &db,
+        &user,
+        state(
+            Some(fake_ai(&FakeProvider::new())),
+            Some(Arc::new(Refusing) as Arc<dyn DynJobs>),
+            Some(Arc::clone(&store)),
+        ),
+    );
+    let (status, answer) = post(&refusing, &channel, &body(&attachment)).await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{answer}");
+    assert!(
+        attachments(&db, &message).await[0]
+            .get("transcript")
+            .is_none()
+    );
+
+    let started = Arc::new(Started::default());
     let on = app(
         &db,
         &user,
