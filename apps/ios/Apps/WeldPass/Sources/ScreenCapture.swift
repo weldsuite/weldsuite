@@ -29,22 +29,21 @@ enum ScreenCaptureGuard {
     /// Puts the window's layer inside a secure field's layer, once per
     /// window. Nil, and the window untouched, when iOS doesn't lay the field
     /// out as expected.
+    ///
+    /// The field is only the window's subview while it sets up its layers.
+    /// Left there, the window would be both its ancestor and, through its
+    /// layer, its descendant: iOS 27 walks the views through their layers
+    /// (updating the safe area, when the status bar changes or a window
+    /// hides) and recursed until the stack ran out.
     static func install(in window: UIWindow) -> UITextField? {
         guard let superlayer = window.layer.superlayer else { return nil }
         let field = UITextField()
         field.isSecureTextEntry = true
         field.isUserInteractionEnabled = false
-        field.translatesAutoresizingMaskIntoConstraints = false
         window.addSubview(field)
-        NSLayoutConstraint.activate([
-            field.centerXAnchor.constraint(equalTo: window.centerXAnchor),
-            field.centerYAnchor.constraint(equalTo: window.centerYAnchor),
-        ])
+        field.removeFromSuperview()
         // Since iOS 17 the layer a secure field hides is its last sublayer.
-        guard let secureLayer = field.layer.sublayers?.last else {
-            field.removeFromSuperview()
-            return nil
-        }
+        guard let secureLayer = field.layer.sublayers?.last else { return nil }
         superlayer.addSublayer(field.layer)
         secureLayer.addSublayer(window.layer)
         return field

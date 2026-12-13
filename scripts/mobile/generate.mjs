@@ -7,7 +7,7 @@
  *   the core strings have a file for; `pnpm i18n:translate write` writes them
  *   from the translation memories) → `Localizable.xcstrings` plus a typed Swift
  *   accessor per iOS bundle, `values/strings.xml` plus `values-<locale>/strings.xml`
- *   per Android module (without the languages Google Play refuses), each
+ *   per Android module (both without the languages the stores refuse), each
  *   Android app's `locales_config.xml` and the `defaultKnownRegions` of
  *   `apps/ios/Project.swift`;
  * - tokens: `tokens.json` → `Tokens.swift` (WeldUI) and `Tokens.kt` (`:ui`);
@@ -47,13 +47,15 @@ const LOCALES = [
 ];
 
 /**
- * Languages Google Play doesn't know: it refuses a bundle with resources in
- * one ("The bundle targets unrecognized languages"), so the Android apps
- * leave them out and read English instead. iOS keeps them. Montenegrin
- * (`cnr`).
+ * Languages the stores don't know, so the apps leave them out and read
+ * English instead. Google Play refuses a bundle with resources in one ("The
+ * bundle targets unrecognized languages"); App Store Connect takes the build
+ * but warns about its `.lproj` folder (ITMS-90176, "Unrecognized Locale"),
+ * and iOS offers no such device language anyway. Montenegrin (`cnr`).
+ * Their strings files are still read and checked.
  */
-const ANDROID_SKIPPED = new Set(['cnr']);
-const ANDROID_LOCALES = LOCALES.filter((locale) => !ANDROID_SKIPPED.has(locale));
+const STORE_SKIPPED = new Set(['cnr']);
+const APP_LOCALES = LOCALES.filter((locale) => !STORE_SKIPPED.has(locale));
 
 /** Where the platforms name a language differently from our code (ISO 639-1; Norwegian is Bokmål, `nb`). */
 const PLATFORM_CODES = { no: 'nb' };
@@ -238,7 +240,7 @@ function xcstrings({ base, tables }) {
   for (const key of sortedKeys(base)) {
     const order = orderFor(base, key);
     const localizations = {};
-    for (const locale of LOCALES) {
+    for (const locale of APP_LOCALES) {
       const value = tables.get(locale).get(key);
       if (typeof value === 'string') {
         localizations[platformCode(locale)] = { stringUnit: { state: 'translated', value: iosFormat(value, order, false) } };
@@ -353,7 +355,7 @@ function localesConfig() {
     '<?xml version="1.0" encoding="utf-8"?>',
     `<!-- ${BANNER} The languages the strings come in (apps/mobile-shared/strings), for Android 13's per-app language. -->`,
     '<locale-config xmlns:android="http://schemas.android.com/apk/res/android">',
-    ...ANDROID_LOCALES.map((locale) => `    <locale android:name="${platformCode(locale)}" />`),
+    ...APP_LOCALES.map((locale) => `    <locale android:name="${platformCode(locale)}" />`),
     '</locale-config>',
     '',
   ].join('\n');
@@ -361,7 +363,7 @@ function localesConfig() {
 
 /** `apps/ios/Project.swift` with `defaultKnownRegions` listing the languages the strings come in. */
 function projectWithRegions(project) {
-  const regions = LOCALES.map((locale) => `"${platformCode(locale)}"`).join(', ');
+  const regions = APP_LOCALES.map((locale) => `"${platformCode(locale)}"`).join(', ');
   const pattern = /defaultKnownRegions: \[[^\]]*\]/;
   if (!pattern.test(project)) throw new Error('apps/ios/Project.swift: defaultKnownRegions not found');
   return project.replace(pattern, `defaultKnownRegions: [${regions}]`);
@@ -597,7 +599,7 @@ function outputs(only) {
     const loaded = loadSource(entry.source);
     files.set(entry.ios.catalog, xcstrings(loaded));
     files.set(entry.ios.accessor, swiftAccessor(loaded, entry.ios));
-    for (const locale of ANDROID_LOCALES) {
+    for (const locale of APP_LOCALES) {
       files.set(`${entry.android.res}/${androidFolder(locale)}/strings.xml`, stringsXml(loaded, locale, entry.android.prefix));
     }
     if (entry.source === 'weldpass') {

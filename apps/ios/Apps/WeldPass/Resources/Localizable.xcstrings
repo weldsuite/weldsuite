@@ -34,12 +34,6 @@
             "value": "WeldPass"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WeldPass"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -277,12 +271,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inicia la sessió a WeldPass"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prijavite se u WeldPass"
           }
         },
         "cs": {
@@ -524,12 +512,6 @@
             "value": "Les contrasenyes del teu equip, al telèfon"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lozinke vašeg tima, na vašem telefonu"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -767,12 +749,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tria un inici de sessió"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Izaberite prijavu"
           }
         },
         "cs": {
@@ -1014,12 +990,6 @@
             "value": "Cap inici de sessió a WeldPass."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WeldPass nema nijednu prijavu."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -1257,12 +1227,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Emplena amb WeldPass"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Popuni pomoću aplikacije WeldPass"
           }
         },
         "cs": {
@@ -1504,12 +1468,6 @@
             "value": "Obre WeldPass i desbloqueja'l una vegada; després podrà emplenar aquí."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otvorite WeldPass i jednom ga otključajte, pa može da popunjava ovdje."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -1747,12 +1705,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desbloqueja WeldPass per emplenar"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otključajte WeldPass za popunjavanje"
           }
         },
         "cs": {
@@ -1994,12 +1946,6 @@
             "value": "Punt final"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Endpoint"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -2237,12 +2183,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Caduca"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ističe"
           }
         },
         "cs": {
@@ -2484,12 +2424,6 @@
             "value": "ID de la clau"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ID ključa"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -2727,12 +2661,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Secret"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tajna"
           }
         },
         "cs": {
@@ -2974,12 +2902,6 @@
             "value": "Clau d'API"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "API ključ"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -3217,12 +3139,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Titular del compte"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vlasnik računa"
           }
         },
         "cs": {
@@ -3464,12 +3380,6 @@
             "value": "Banc"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Banka"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -3704,12 +3614,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "BIC"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "BIC"
@@ -3954,12 +3858,6 @@
             "value": "IBAN"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "IBAN"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -4197,12 +4095,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Compte bancari"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bankovni račun"
           }
         },
         "cs": {
@@ -4444,12 +4336,6 @@
             "value": "Adreça de facturació"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adresa za naplatu"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -4684,12 +4570,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PIN"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "PIN"
@@ -4934,12 +4814,6 @@
             "value": "Targeta amb PIN"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kartica s PIN-om"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -5177,12 +5051,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cadena de connexió"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Niska za povezivanje"
           }
         },
         "cs": {
@@ -5424,12 +5292,6 @@
             "value": "Base de dades"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Baza podataka"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -5669,12 +5531,6 @@
             "value": "Amfitrió"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Domaćin"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -5909,12 +5765,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Port"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Port"
@@ -6159,12 +6009,6 @@
             "value": "Base de dades"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Baza podataka"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -6402,12 +6246,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "País"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Država"
           }
         },
         "cs": {
@@ -6649,12 +6487,6 @@
             "value": "Data de naixement"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Datum rođenja"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -6892,12 +6724,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Número de document"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Broj dokumenta"
           }
         },
         "cs": {
@@ -7139,12 +6965,6 @@
             "value": "Caduca"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ističe"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -7382,12 +7202,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nom complet"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Puno ime"
           }
         },
         "cs": {
@@ -7629,12 +7443,6 @@
             "value": "Emesa"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Izdato"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -7872,12 +7680,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Document d'identitat"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lični dokument"
           }
         },
         "cs": {
@@ -8119,12 +7921,6 @@
             "value": "URL d'administració"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Admin URL"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -8364,12 +8160,6 @@
             "value": "Nom d'amfitrió"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Naziv hosta"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -8604,12 +8394,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Port"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Port"
@@ -8854,12 +8638,6 @@
             "value": "Servidor"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Server"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -9097,12 +8875,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Correu electrònic"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "E-pošta"
           }
         },
         "cs": {
@@ -9344,12 +9116,6 @@
             "value": "Caduca"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ističe"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -9587,12 +9353,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Clau de llicència"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Licencni ključ"
           }
         },
         "cs": {
@@ -9834,12 +9594,6 @@
             "value": "Llicenciat a"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Licencirano na"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -10077,12 +9831,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Comprat"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kupljeno"
           }
         },
         "cs": {
@@ -10324,12 +10072,6 @@
             "value": "Llicència de programari"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Softverska licenca"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -10567,12 +10309,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Empremta digital"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otisak"
           }
         },
         "cs": {
@@ -10814,12 +10550,6 @@
             "value": "Frase de pas"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lozinka-fraza"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -11057,12 +10787,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Clau privada"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Privatni ključ"
           }
         },
         "cs": {
@@ -11304,12 +11028,6 @@
             "value": "Clau pública"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Javni ključ"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -11547,12 +11265,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Clau SSH"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SSH ključ"
           }
         },
         "cs": {
@@ -11794,12 +11506,6 @@
             "value": "Nom de la xarxa"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Naziv mreže"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -12037,12 +11743,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Contrasenya"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lozinka"
           }
         },
         "cs": {
@@ -12284,12 +11984,6 @@
             "value": "Seguretat"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bezbjednost"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -12527,12 +12221,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Xarxa Wi-Fi"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wi-Fi mreža"
           }
         },
         "cs": {
@@ -12774,12 +12462,6 @@
             "value": "Afegeix"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dodaj"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -13017,12 +12699,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enrere"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nazad"
           }
         },
         "cs": {
@@ -13264,12 +12940,6 @@
             "value": "Cancel·la"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otkaži"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -13507,12 +13177,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tanca"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zatvori"
           }
         },
         "cs": {
@@ -13754,12 +13418,6 @@
             "value": "Copia"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopiraj"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -13994,12 +13652,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "—"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "—"
@@ -14244,12 +13896,6 @@
             "value": "Suprimeix"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Izbriši"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -14487,12 +14133,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fet"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gotovo"
           }
         },
         "cs": {
@@ -14734,12 +14374,6 @@
             "value": "Edita"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uredi"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -14977,12 +14611,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "S'està carregant…"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Učitavanje…"
           }
         },
         "cs": {
@@ -15224,12 +14852,6 @@
             "value": "Desactivat"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Isključeno"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -15467,12 +15089,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Activat"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uključeno"
           }
         },
         "cs": {
@@ -15714,12 +15330,6 @@
             "value": "Desa"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sačuvaj"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -15957,12 +15567,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desant…"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Čuvanje…"
           }
         },
         "cs": {
@@ -16204,12 +15808,6 @@
             "value": "Torna-ho a provar"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pokušaj ponovo"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -16447,12 +16045,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afegeix un camp"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dodaj polje"
           }
         },
         "cs": {
@@ -16694,12 +16286,6 @@
             "value": "Truca"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pozovi"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -16937,12 +16523,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copia %@"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopiraj %@"
           }
         },
         "cs": {
@@ -17184,12 +16764,6 @@
             "value": "Fes servir YYYY-MM-DD."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Koristite YYYY-MM-DD."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -17427,12 +17001,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "YYYY-MM-DD"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GGGG-MM-DD"
           }
         },
         "cs": {
@@ -17674,12 +17242,6 @@
             "value": "Tipus"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vrsta"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -17917,12 +17479,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Data"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Datum"
           }
         },
         "cs": {
@@ -18164,12 +17720,6 @@
             "value": "Correu electrònic"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "E-pošta"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -18407,12 +17957,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Amagat"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skriveno"
           }
         },
         "cs": {
@@ -18654,12 +18198,6 @@
             "value": "Text de diverses línies"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Višelinijski tekst"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -18897,12 +18435,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Telèfon"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Telefon"
           }
         },
         "cs": {
@@ -19144,12 +18676,6 @@
             "value": "Text"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tekst"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -19387,12 +18913,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enllaç"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Veza"
           }
         },
         "cs": {
@@ -19634,12 +19154,6 @@
             "value": "Etiqueta"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Natpis"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -19877,12 +19391,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nom del camp"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Naziv polja"
           }
         },
         "cs": {
@@ -20124,12 +19632,6 @@
             "value": "Introdueix una etiqueta."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unesite natpis."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -20367,12 +19869,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un element pot tenir fins a 50 camps personalitzats."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stavka može imati do 50 prilagođenih polja."
           }
         },
         "cs": {
@@ -20614,12 +20110,6 @@
             "value": "Mou avall"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pomjeri dolje"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -20857,12 +20347,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mou amunt"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pomjeri gore"
           }
         },
         "cs": {
@@ -21104,12 +20588,6 @@
             "value": "Obre l'enllaç"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otvori vezu"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -21347,12 +20825,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Elimina el camp"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ukloni polje"
           }
         },
         "cs": {
@@ -21594,12 +21066,6 @@
             "value": "Mostra l'element per veure'n els camps personalitzats."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otkrijte stavku da biste vidjeli njena prilagođena polja."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -21837,12 +21303,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Envia un correu"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pošalji e-poštu"
           }
         },
         "cs": {
@@ -22084,12 +21544,6 @@
             "value": "Camps personalitzats"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prilagođena polja"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -22327,12 +21781,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Valor"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vrijednost"
           }
         },
         "cs": {
@@ -22574,12 +22022,6 @@
             "value": "WeldPass no pot obrir caixes fortes en aquest servidor ara mateix. Demana a l'administrador que comprovi la clau de WeldPass."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WeldPass trenutno ne može otvoriti trezore na ovom serveru. Zamolite administratora da provjeri WeldPass ključ."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -22817,12 +22259,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "No tens permís per fer-ho. Demana-ho al gestor de la caixa forta."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nemate pristup za ovu radnju. Obratite se upravniku trezora."
           }
         },
         "cs": {
@@ -23064,12 +22500,6 @@
             "value": "Alguna cosa ha fallat. Torna-ho a provar."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nešto nije u redu. Pokušajte ponovo."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -23307,12 +22737,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "No s'han pogut carregar les teves caixes fortes."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Učitavanje trezora nije uspjelo."
           }
         },
         "cs": {
@@ -23554,12 +22978,6 @@
             "value": "Aquest element o caixa forta ja no existeix."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ova stavka ili trezor više ne postoji."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -23797,12 +23215,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sense connexió. Connecta't a internet i torna-ho a provar."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Niste na mreži. Povežite se na internet i pokušajte ponovo."
           }
         },
         "cs": {
@@ -24044,12 +23456,6 @@
             "value": "Pots veure aquesta caixa forta, però no modificar-la."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Možete pregledati ovaj trezor, ali ne i mijenjati."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -24287,12 +23693,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tria què vols desar i on."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Odaberite šta želite da sačuvate i gdje."
           }
         },
         "cs": {
@@ -24534,12 +23934,6 @@
             "value": "Afegeix un element"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dodaj stavku"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -24777,12 +24171,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aplicacions d'Android"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Android aplikacije"
           }
         },
         "cs": {
@@ -25024,12 +24412,6 @@
             "value": "Noms de paquet, un per línia (p. ex. com.example.app). El teu telèfon Android ofereix aquest inici de sessió en aquestes aplicacions."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nazivi paketa, jedan po redu (npr. com.example.app). Vaš Android telefon nudi ovu prijavu u tim aplikacijama."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -25267,12 +24649,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "No és un nom de paquet d'Android: %@"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nije naziv Android paketa: %@"
           }
         },
         "cs": {
@@ -25514,12 +24890,6 @@
             "value": "Titular"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vlasnik kartice"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -25757,12 +25127,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nota"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bilješka"
           }
         },
         "cs": {
@@ -26004,12 +25368,6 @@
             "value": "Element afegit"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stavka je dodata"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -26247,12 +25605,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Codi de seguretat"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sigurnosni kod"
           }
         },
         "cs": {
@@ -26494,12 +25846,6 @@
             "value": "En desar, es substitueix l'element i la versió anterior es conserva a l'historial."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Čuvanjem se stavka zamjenjuje, a prethodna verzija ostaje u njenoj istoriji."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -26737,12 +26083,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Edita «%@»"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uredi „%@”"
           }
         },
         "cs": {
@@ -26984,12 +26324,6 @@
             "value": "Venciment"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ističe"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -27227,12 +26561,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "MM/AA"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MM/YY"
           }
         },
         "cs": {
@@ -27474,12 +26802,6 @@
             "value": "Desa l'inici de sessió que acabes de fer servir"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sačuvaj prijavu koju ste upravo koristili"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -27717,12 +27039,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Genera"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Generiši"
           }
         },
         "cs": {
@@ -27964,12 +27280,6 @@
             "value": "No pots afegir elements a cap caixa forta."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ne možete dodavati stavke ni u jedan trezor."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -28207,12 +27517,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notes"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Napomene"
           }
         },
         "cs": {
@@ -28454,12 +27758,6 @@
             "value": "Número de targeta"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Broj kartice"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -28697,12 +27995,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Contrasenya"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lozinka"
           }
         },
         "cs": {
@@ -28944,12 +28236,6 @@
             "value": "Element desat"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stavka je sačuvana"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -29187,12 +28473,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tothom a aquesta caixa forta podrà veure aquest element."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Svako u ovom trezoru moći će da vidi ovu stavku."
           }
         },
         "cs": {
@@ -29434,12 +28714,6 @@
             "value": "Títol"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Naslov"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -29677,12 +28951,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Introdueix un títol."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unesite naslov."
           }
         },
         "cs": {
@@ -29924,12 +29192,6 @@
             "value": "Codi 2FA"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "2FA kod"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -30169,12 +29431,6 @@
             "value": "Enganxa la clau de configuració (base32) o l'enllaç otpauth:// del lloc."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zalijepite ključ za podešavanje (base32) ili otpauth:// link sa sajta."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -30409,12 +29665,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JBSWY3DPEHPK3PXP · otpauth://totp/…"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "JBSWY3DPEHPK3PXP · otpauth://totp/…"
@@ -30659,12 +29909,6 @@
             "value": "Tipus"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vrsta"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -30902,12 +30146,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "El tipus no es pot canviar un cop creat l'element."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vrsta se ne može promijeniti nakon kreiranja stavke."
           }
         },
         "cs": {
@@ -31149,12 +30387,6 @@
             "value": "Lloc web"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Veb-sajt"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -31389,12 +30621,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "https://example.com"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "https://example.com"
@@ -31639,12 +30865,6 @@
             "value": "Nom d'usuari"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Korisničko ime"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -31882,12 +31102,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Caixa forta"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trezor"
           }
         },
         "cs": {
@@ -32129,12 +31343,6 @@
             "value": "Copia la contrasenya"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopiraj lozinku"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -32372,12 +31580,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dígits"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cifre"
           }
         },
         "cs": {
@@ -32619,12 +31821,6 @@
             "value": "Els caràcters que es poden confondre (l, 1, I, O, 0) s'exclouen, perquè es pugui llegir en veu alta o teclejar des d'una pantalla."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Znakovi koji liče jedni na druge (l, 1, I, O, 0) izostavljeni su, pa se može pročitati naglas ili otkucati sa ekrana."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -32862,12 +32058,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Longitud: %lld"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dužina: %lld"
           }
         },
         "cs": {
@@ -33109,12 +32299,6 @@
             "value": "Genera'n una altra"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Generiši drugu"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -33352,12 +32536,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Símbols"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Simboli"
           }
         },
         "cs": {
@@ -33599,12 +32777,6 @@
             "value": "Generador"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Generator"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -33842,12 +33014,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Majúscules"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Velika slova"
           }
         },
         "cs": {
@@ -34089,12 +33255,6 @@
             "value": "Usa aquesta contrasenya"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Koristi ovu lozinku"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -34332,12 +33492,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Totes les contrasenyes semblen saludables."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sve lozinke izgledaju zdravo."
           }
         },
         "cs": {
@@ -34579,12 +33733,6 @@
             "value": "Requereix atenció"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zahtijeva pažnju"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -34822,12 +33970,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afegeix inicis de sessió amb una contrasenya i es comprovaran aquí."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dodajte prijave s lozinkom i ovdje će biti provjerene."
           }
         },
         "cs": {
@@ -35069,12 +34211,6 @@
             "value": "Les més febles primer. Obre un inici de sessió per canviar-ne la contrasenya."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prvo najslabije. Otvorite prijavu da promijenite njenu lozinku."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -35314,12 +34450,6 @@
             "value": "Antiga"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stare"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -35557,12 +34687,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reutilitzada"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ponovo korišćene"
           }
         },
         "cs": {
@@ -35883,30 +35007,6 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "Reutilitzada en %lld inicis de sessió"
-                }
-              }
-            }
-          }
-        },
-        "cnr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Ponovo upotrijebljeno u %lld prijavi"
-                }
-              },
-              "few": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Ponovo upotrijebljeno u %lld prijave"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Ponovo upotrijebljeno u %lld prijava"
                 }
               }
             }
@@ -36733,12 +35833,6 @@
             "value": "Salut de les contrasenyes"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zdravlje lozinki"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -36976,12 +36070,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Feble"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Slaba"
           }
         },
         "cs": {
@@ -37223,12 +36311,6 @@
             "value": "Aplicacions d'Android"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Android aplikacije"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -37466,12 +36548,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mostrar o copiar un secret queda registrat a l'activitat de la caixa forta."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otkrivanje ili kopiranje tajne bilježi se u aktivnostima trezora."
           }
         },
         "cs": {
@@ -37713,12 +36789,6 @@
             "value": "Titular"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vlasnik kartice"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -37956,12 +37026,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nota"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bilješka"
           }
         },
         "cs": {
@@ -38203,12 +37267,6 @@
             "value": "%@ copiat"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopirano: %@"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -38446,12 +37504,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ copiat. S'esborra del porta-retalls al cap de 30 segons."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopirano: %@. Briše se iz privremene memorije za 30 sekundi."
           }
         },
         "cs": {
@@ -38693,12 +37745,6 @@
             "value": "Copia el codi"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopiraj kôd"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -38936,12 +37982,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copia el codi de seguretat"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopiraj sigurnosni kod"
           }
         },
         "cs": {
@@ -39183,12 +38223,6 @@
             "value": "Copia el número de targeta"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopiraj broj kartice"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -39426,12 +38460,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copia la contrasenya"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopiraj lozinku"
           }
         },
         "cs": {
@@ -39673,12 +38701,6 @@
             "value": "Copia el nom d'usuari"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopiraj korisničko ime"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -39916,12 +38938,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Codi de seguretat"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sigurnosni kod"
           }
         },
         "cs": {
@@ -40163,12 +39179,6 @@
             "value": "Això elimina l'element per a tothom qui el pot veure en aquesta caixa forta. Aquesta acció no es pot desfer."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ovim se stavka uklanja za sve koji je vide u ovom trezoru. Ovo se ne može poništiti."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -40406,12 +39416,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Això elimina l'element de la teva caixa forta personal. Aquesta acció no es pot desfer."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ovim se stavka uklanja iz vašeg ličnog trezora. Ovo se ne može poništiti."
           }
         },
         "cs": {
@@ -40653,12 +39657,6 @@
             "value": "Vols suprimir «%@»?"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Izbrisati „%@”?"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -40896,12 +39894,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Element suprimit"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stavka je izbrisana"
           }
         },
         "cs": {
@@ -41143,12 +40135,6 @@
             "value": "Venciment"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ističe"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -41386,12 +40372,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Amagat"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skriveno"
           }
         },
         "cs": {
@@ -41633,12 +40613,6 @@
             "value": "Amaga"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sakrij"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -41876,12 +40850,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aquest element ja no existeix"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ova stavka više ne postoji"
           }
         },
         "cs": {
@@ -42123,12 +41091,6 @@
             "value": "Notes"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Napomene"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -42366,12 +41328,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Número de targeta"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Broj kartice"
           }
         },
         "cs": {
@@ -42613,12 +41569,6 @@
             "value": "Obre el lloc web"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otvori web sajt"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -42856,12 +41806,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Contrasenya"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lozinka"
           }
         },
         "cs": {
@@ -43103,12 +42047,6 @@
             "value": "Mostra"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prikaži"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -43346,12 +42284,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mostra el codi"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prikaži kod"
           }
         },
         "cs": {
@@ -43593,12 +42525,6 @@
             "value": "Codi 2FA"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "2FA kod"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -43836,12 +42762,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "El codi ha caducat."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kod je istekao."
           }
         },
         "cs": {
@@ -44162,30 +43082,6 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "Queden %lld s"
-                }
-              }
-            }
-          }
-        },
-        "cnr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Preostalo: %llds"
-                }
-              },
-              "few": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Preostalo: %llds"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Preostalo: %llds"
                 }
               }
             }
@@ -45012,12 +43908,6 @@
             "value": "No s'ha pogut generar un codi."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nije moguće generisati kod."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -45255,12 +44145,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cal una connexió"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Potrebna veza"
           }
         },
         "cs": {
@@ -45502,12 +44386,6 @@
             "value": "Actualitzat %1$@ · v%2$@"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ažurirano %1$@ · v%2$@"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -45745,12 +44623,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nom d'usuari"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Korisničko ime"
           }
         },
         "cs": {
@@ -45992,12 +44864,6 @@
             "value": "Caixa forta"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trezor"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -46235,12 +45101,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lloc web"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Veb-sajt"
           }
         },
         "cs": {
@@ -46482,12 +45342,6 @@
             "value": "Afegeix un element"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dodaj stavku"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -46725,12 +45579,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Totes"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sve"
           }
         },
         "cs": {
@@ -47051,30 +45899,6 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld elements"
-                }
-              }
-            }
-          }
-        },
-        "cnr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld stavka"
-                }
-              },
-              "few": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld stavke"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld stavki"
                 }
               }
             }
@@ -47901,12 +46725,6 @@
             "value": "Encara no hi ha contrasenyes"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Još nema lozinki"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -48144,12 +46962,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afegeix un inici de sessió, una nota segura o una targeta. Es desa a la teva caixa forta personal, tret que en triïs una de compartida."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dodajte prijavu, sigurnu bilješku ili karticu. Čuva se u vašem ličnom trezoru osim ako izaberete zajednički."
           }
         },
         "cs": {
@@ -48391,12 +47203,6 @@
             "value": "Té un codi 2FA"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ima 2FA kod"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -48634,12 +47440,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Res no coincideix"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ništa ne odgovara"
           }
         },
         "cs": {
@@ -48881,12 +47681,6 @@
             "value": "Prova una altra cerca o filtre."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pokušajte s drugom pretragom ili filterom."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -49124,12 +47918,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sense connexió · es mostra la còpia de les %@"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Van mreže · prikazuje se kopija od %@"
           }
         },
         "cs": {
@@ -49371,12 +48159,6 @@
             "value": "Cerca contrasenyes"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pretraži lozinke"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -49616,12 +48398,6 @@
             "value": "Contrasenyes"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lozinke"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -49856,12 +48632,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Беларуская"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Беларуская"
@@ -50106,12 +48876,6 @@
             "value": "Български"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Български"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -50346,12 +49110,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bosanski"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Bosanski"
@@ -50596,12 +49354,6 @@
             "value": "Català"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Català"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -50836,12 +49588,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crnogorski"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Crnogorski"
@@ -51086,12 +49832,6 @@
             "value": "Čeština"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Čeština"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -51326,12 +50066,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dansk"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Dansk"
@@ -51576,12 +50310,6 @@
             "value": "Deutsch"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deutsch"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -51816,12 +50544,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ελληνικά"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ελληνικά"
@@ -52066,12 +50788,6 @@
             "value": "Anglès"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Engleski"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -52306,12 +51022,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Español"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Español"
@@ -52556,12 +51266,6 @@
             "value": "Eesti"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eesti"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -52796,12 +51500,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suomi"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Suomi"
@@ -53046,12 +51744,6 @@
             "value": "Français"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Français"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -53286,12 +51978,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gaeilge"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Gaeilge"
@@ -53536,12 +52222,6 @@
             "value": "Hrvatski"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hrvatski"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -53776,12 +52456,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Magyar"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Magyar"
@@ -54026,12 +52700,6 @@
             "value": "Íslenska"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Íslenska"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -54266,12 +52934,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Italiano"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Italiano"
@@ -54516,12 +53178,6 @@
             "value": "Latina"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Latina"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -54756,12 +53412,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lëtzebuergesch"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Lëtzebuergesch"
@@ -55006,12 +53656,6 @@
             "value": "Lietuvių"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lietuvių"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -55246,12 +53890,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Latviešu"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Latviešu"
@@ -55496,12 +54134,6 @@
             "value": "Македонски"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Македонски"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -55736,12 +54368,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Malti"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Malti"
@@ -55986,12 +54612,6 @@
             "value": "Nederlands"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nederlands"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -56226,12 +54846,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Norsk"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Norsk"
@@ -56476,12 +55090,6 @@
             "value": "Polski"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Polski"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -56716,12 +55324,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Português (Brasil)"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Português (Brasil)"
@@ -56966,12 +55568,6 @@
             "value": "Rumantsch"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rumantsch"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -57206,12 +55802,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Română"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Română"
@@ -57456,12 +56046,6 @@
             "value": "Русский"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Русский"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -57696,12 +56280,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Davvisámegiella"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Davvisámegiella"
@@ -57946,12 +56524,6 @@
             "value": "Slovenčina"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Slovenčina"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -58186,12 +56758,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Slovenščina"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Slovenščina"
@@ -58436,12 +57002,6 @@
             "value": "Shqip"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shqip"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -58676,12 +57236,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Српски"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Српски"
@@ -58926,12 +57480,6 @@
             "value": "Svenska"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Svenska"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -59166,12 +57714,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Türkçe"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Türkçe"
@@ -59416,12 +57958,6 @@
             "value": "Українська"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Українська"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -59659,12 +58195,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "biometria"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "biometrija"
           }
         },
         "cs": {
@@ -59906,12 +58436,6 @@
             "value": "Copia des de WeldPass"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopiraj iz WeldPass-a"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -60149,12 +58673,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desbloqueja per veure les teves caixes fortes."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otključajte da vidite svoje trezore."
           }
         },
         "cs": {
@@ -60396,12 +58914,6 @@
             "value": "Edita aquest element"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uredi ovu stavku"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -60636,12 +59148,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Face ID"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Face ID"
@@ -60886,12 +59392,6 @@
             "value": "empremta digital"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "otisak prsta"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -61129,12 +59629,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "WeldPass protegeix les teves contrasenyes amb el bloqueig de pantalla del telèfon. Defineix un codi, un PIN o un patró a Configuració i torna."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WeldPass čuva vaše lozinke iza zaključavanja ekrana telefona. Postavite šifru, PIN ili uzorak u Podešavanjima, pa se vratite."
           }
         },
         "cs": {
@@ -61376,12 +59870,6 @@
             "value": "Configura un bloqueig de pantalla"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Podesite zaključavanje ekrana"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -61619,12 +60107,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Obre la configuració"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otvori Podešavanja"
           }
         },
         "cs": {
@@ -61866,12 +60348,6 @@
             "value": "Desbloqueja WeldPass"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otključaj WeldPass"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -62109,12 +60585,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mostra aquest element"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prikaži ovu stavku"
           }
         },
         "cs": {
@@ -62356,12 +60826,6 @@
             "value": "WeldPass està bloquejat"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WeldPass je zaključan"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -62596,12 +61060,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Touch ID"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Touch ID"
@@ -62846,12 +61304,6 @@
             "value": "Desbloqueja"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otključaj"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -63089,12 +61541,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Torna a comprovar"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Provjeri ponovo"
           }
         },
         "cs": {
@@ -63336,12 +61782,6 @@
             "value": "Crea un espai de treball"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kreiraj radni prostor"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -63579,12 +62019,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "El teu compte no és en cap espai de treball de WeldSuite. Crea'n un al web o demana que et convidin i torna a comprovar-ho."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vaš nalog nije u WeldSuite radnom prostoru. Kreirajte ga na webu ili zatražite pozivnicu, pa ponovo provjerite."
           }
         },
         "cs": {
@@ -63826,12 +62260,6 @@
             "value": "Tanca la sessió"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Odjavi se"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -64069,12 +62497,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Encara no tens cap espai de treball"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Još nema radnog prostora"
           }
         },
         "cs": {
@@ -64316,12 +62738,6 @@
             "value": "Creat el %@"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kreirano %@"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -64556,12 +62972,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Passkeys sign in through the WeldPass browser extension."
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Passkeys sign in through the WeldPass browser extension."
@@ -64806,12 +63216,6 @@
             "value": "This login has a passkey. Reveal the item to see it."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This login has a passkey. Reveal the item to see it."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -65046,12 +63450,6 @@
           }
         },
         "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Passkeys"
-          }
-        },
-        "cnr": {
           "stringUnit": {
             "state": "translated",
             "value": "Passkeys"
@@ -65296,12 +63694,6 @@
             "value": "Compte"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Račun"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -65539,12 +63931,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aparença"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Izgled"
           }
         },
         "cs": {
@@ -65786,12 +64172,6 @@
             "value": "Emplenament automàtic"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatsko popunjavanje"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -66029,12 +64409,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "L'emplenament automàtic llegeix la còpia sense connexió, així que en cal una en aquest telèfon."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatsko popunjavanje čita kopiju van mreže, pa je ona potrebna na ovom telefonu."
           }
         },
         "cs": {
@@ -66276,12 +64650,6 @@
             "value": "Activa WeldPass a la configuració d'emplenament automàtic del telèfon per emplenar contrasenyes en aplicacions i llocs web."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uključite WeldPass u podešavanjima automatskog popunjavanja telefona da bi popunjavao lozinke u aplikacijama i na veb-sajtovima."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -66519,12 +64887,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "WeldPass emplena contrasenyes en aplicacions i llocs web."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WeldPass popunjava lozinke u aplikacijama i na veb-sajtovima."
           }
         },
         "cs": {
@@ -66766,12 +65128,6 @@
             "value": "Activa"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uključi"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -67009,12 +65365,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fosc"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tamna"
           }
         },
         "cs": {
@@ -67256,12 +65606,6 @@
             "value": "Telèfons amb còpia"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Telefoni sa kopijom"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -67499,12 +65843,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Salut de les contrasenyes"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zdravlje lozinki"
           }
         },
         "cs": {
@@ -67746,12 +66084,6 @@
             "value": "Idioma"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jezik"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -67989,12 +66321,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sincronitzat %@"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sinhronizovano %@"
           }
         },
         "cs": {
@@ -68236,12 +66562,6 @@
             "value": "Clar"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Svijetla"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -68479,12 +66799,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bloqueja amb %@"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zaključaj pomoću: %@"
           }
         },
         "cs": {
@@ -68726,12 +67040,6 @@
             "value": "Sempre activat. WeldPass torna a demanar el desbloqueig després d'un minut en segon pla, i abans de mostrar o copiar una contrasenya."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uvijek uključeno. WeldPass traži ponovo nakon minut u pozadini i prije nego što prikaže ili kopira lozinku."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -68969,12 +67277,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mai sincronitzat"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nikada sinhronizovano"
           }
         },
         "cs": {
@@ -69216,12 +67518,6 @@
             "value": "Còpia sense connexió"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopija van mreže"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -69459,12 +67755,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "El teu espai de treball ha desactivat les còpies sense connexió."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vaš radni prostor je isključio kopije van mreže."
           }
         },
         "cs": {
@@ -69706,12 +67996,6 @@
             "value": "Una còpia xifrada de les caixes fortes que pots obrir, perquè WeldPass funcioni sense connexió. Els canvis necessiten connexió."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Šifrovana kopija trezora koje možete otvoriti, tako da WeldPass radi bez veze. Za izmjene je potrebna veza."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -69949,12 +68233,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "S'obre quan desbloquejes WeldPass"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otvara se kada otključate WeldPass"
           }
         },
         "cs": {
@@ -70196,12 +68474,6 @@
             "value": "No tens connexió · la còpia de les %@"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Niste na mreži · kopija od %@"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -70439,12 +68711,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aquest servidor no conserva còpies sense connexió."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ovaj server ne čuva kopije van mreže."
           }
         },
         "cs": {
@@ -70686,12 +68952,6 @@
             "value": "En aquest telèfon · sincronitzat %@"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Na ovom telefonu · sinhronizovano %@"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -70929,12 +69189,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "S'ha eliminat la còpia d'aquest telèfon. Torna-la a activar per conservar-hi una còpia."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopija na ovom telefonu je uklonjena. Uključite je ponovo da biste ovdje zadržali kopiju."
           }
         },
         "cs": {
@@ -71176,12 +69430,6 @@
             "value": "En aquest telèfon · s'està sincronitzant…"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Na ovom telefonu · sinhronizacija…"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -71419,12 +69667,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cal tenir configurat Face ID, Touch ID o una empremta digital en aquest telèfon."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Potrebni su Face ID, Touch ID ili otisak prsta podešen na ovom telefonu."
           }
         },
         "cs": {
@@ -71666,12 +69908,6 @@
             "value": "Elimina"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ukloni"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -71909,12 +70145,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "La seva còpia sense connexió s'esborrarà la propera vegada que es connecti."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Njegova offline kopija se briše pri sljedećem povezivanju."
           }
         },
         "cs": {
@@ -72156,12 +70386,6 @@
             "value": "Vols eliminar «%@»?"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ukloniti „%@”?"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -72399,12 +70623,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eliminat"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uklonjeno"
           }
         },
         "cs": {
@@ -72646,12 +70864,6 @@
             "value": "Seguretat"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bezbjednost"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -72889,12 +71101,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Servidor"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Server"
           }
         },
         "cs": {
@@ -73136,12 +71342,6 @@
             "value": "Tanca la sessió"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Odjavi se"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -73379,12 +71579,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hauràs de tornar a iniciar la sessió per veure les teves caixes fortes en aquest telèfon."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Morate se ponovo prijaviti da biste vidjeli svoje trezore na ovom telefonu."
           }
         },
         "cs": {
@@ -73626,12 +71820,6 @@
             "value": "Vols tancar la sessió de WeldPass?"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Odjaviti se iz aplikacije WeldPass?"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -73869,12 +72057,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Canvia d'espai de treball"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Promijeni radni prostor"
           }
         },
         "cs": {
@@ -74116,12 +72298,6 @@
             "value": "Sincronitza ara"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sinhronizuj sada"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -74359,12 +72535,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sistema"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sistemski"
           }
         },
         "cs": {
@@ -74606,12 +72776,6 @@
             "value": "Aquest telèfon"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ovaj telefon"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -74849,12 +73013,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Configuració"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Podešavanja"
           }
         },
         "cs": {
@@ -75096,12 +73254,6 @@
             "value": "Torna a activar"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uključi ponovo"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -75339,12 +73491,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Versió %@"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verzija %@"
           }
         },
         "cs": {
@@ -75586,12 +73732,6 @@
             "value": "Espai de treball"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Radni prostor"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -75829,12 +73969,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Acceptable"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prihvatljiva"
           }
         },
         "cs": {
@@ -76076,12 +74210,6 @@
             "value": "Forta"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jaka"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -76319,12 +74447,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Feble"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Slaba"
           }
         },
         "cs": {
@@ -76566,12 +74688,6 @@
             "value": "Generador"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Generator"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -76809,12 +74925,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Contrasenyes"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lozinke"
           }
         },
         "cs": {
@@ -77056,12 +75166,6 @@
             "value": "Configuració"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Podešavanja"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -77299,12 +75403,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Caixes fortes"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trezori"
           }
         },
         "cs": {
@@ -77546,12 +75644,6 @@
             "value": "Sense plantilla"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bez šablona"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -77789,12 +75881,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Integrades"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ugrađeno"
           }
         },
         "cs": {
@@ -78036,12 +76122,6 @@
             "value": "Plantilla"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Šablon"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -78279,12 +76359,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Canviar conserva els camps que has omplert."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prebacivanjem se zadržavaju polja koja ste popunili."
           }
         },
         "cs": {
@@ -78526,12 +76600,6 @@
             "value": "El teu espai de treball"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vaš radni prostor"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -78769,12 +76837,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Targeta"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kartica"
           }
         },
         "cs": {
@@ -79016,12 +77078,6 @@
             "value": "Targetes"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kartice"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -79259,12 +77315,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inici de sessió"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prijava"
           }
         },
         "cs": {
@@ -79506,12 +77556,6 @@
             "value": "Inicis de sessió"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prijave"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -79749,12 +77793,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nota segura"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sigurna bilješka"
           }
         },
         "cs": {
@@ -79996,12 +78034,6 @@
             "value": "Notes"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Napomene"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -80241,12 +78273,6 @@
             "value": "Encara no hi ha caixes fortes"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Još nema trezora"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -80484,12 +78510,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "La teva caixa forta personal apareixerà aquí quan WeldPass l'hagi configurada."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vaš lični trezor pojavljuje se ovdje kada ga WeldPass podesi."
           }
         },
         "cs": {
@@ -80810,30 +78830,6 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld membres"
-                }
-              }
-            }
-          }
-        },
-        "cnr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld član"
-                }
-              },
-              "few": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld člana"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld članova"
                 }
               }
             }
@@ -81660,12 +79656,6 @@
             "value": "Aquesta caixa forta és buida"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ovaj trezor je prazan"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -81903,12 +79893,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Els elements afegits aquí es comparteixen amb tothom a la caixa forta."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stavke dodate ovdje dijele se sa svima u trezoru."
           }
         },
         "cs": {
@@ -82150,12 +80134,6 @@
             "value": "Els elements afegits aquí només els pots veure tu."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stavke dodate ovdje vidljive su samo vama."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -82393,12 +80371,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Com a administrador de l'espai de treball pots gestionar qui té accés a aquesta caixa forta, però no pots veure'n les contrasenyes. Afegeix-te com a membre per obrir-les."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kao administrator radnog prostora možete upravljati ko ima pristup ovom trezoru, ali ne možete vidjeti lozinke u njemu. Dodajte sebe kao člana da biste ih otvorili."
           }
         },
         "cs": {
@@ -82640,12 +80612,6 @@
             "value": "No ets membre d'aquesta caixa forta"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Niste član ovog trezora"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -82883,12 +80849,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Personal"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lično"
           }
         },
         "cs": {
@@ -83130,12 +81090,6 @@
             "value": "Només tu pots veure aquesta caixa forta."
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Samo vi možete vidjeti ovaj trezor."
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -83373,12 +81327,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pots veure aquesta caixa forta, però no modificar-la."
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Možete pregledati ovaj trezor, ali ne i mijenjati."
           }
         },
         "cs": {
@@ -83620,12 +81568,6 @@
             "value": "Editor"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uređivač"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -83863,12 +81805,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Responsable"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menadžer"
           }
         },
         "cs": {
@@ -84110,12 +82046,6 @@
             "value": "No és membre"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nije član"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -84353,12 +82283,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Visualitzador"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Posmatrač"
           }
         },
         "cs": {
@@ -84600,12 +82524,6 @@
             "value": "Compartit"
           }
         },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Podijeljeno"
-          }
-        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -84843,12 +82761,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Caixes fortes"
-          }
-        },
-        "cnr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trezori"
           }
         },
         "cs": {
