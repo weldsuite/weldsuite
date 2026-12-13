@@ -671,8 +671,8 @@ private fun MailboxDrawer(
         }
     }
     if (creating && selected != null) {
-        CreateLabelDialog(aiAvailable = aiAvailable, onDismiss = { creating = false }) { name, color ->
-            store.createLabel(selected.id, name, color)
+        CreateLabelDialog(aiAvailable = aiAvailable, onDismiss = { creating = false }) { name, color, aiDescription ->
+            store.createLabel(selected.id, name, color, aiDescription)
         }
     }
 }

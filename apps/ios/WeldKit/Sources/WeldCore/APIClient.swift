@@ -71,6 +71,15 @@ public struct APIError: Error, Equatable, Sendable {
         if error is URLError { return APIError(status: nil, code: nil) }
         return APIError(status: 0, code: nil)
     }
+
+    /// Whether the request timed out: the server may well have been reached
+    /// and answered too slowly (a long AI call), which `from` reports as a
+    /// network failure.
+    public static func isTimeout(_ error: Error) -> Bool {
+        if let url = error as? URLError { return url.code == .timedOut }
+        if let client = error as? ClientError, let url = client.underlyingError as? URLError { return url.code == .timedOut }
+        return false
+    }
 }
 
 /// The transport and middleware every generated client uses.

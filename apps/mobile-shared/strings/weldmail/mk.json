@@ -229,7 +229,10 @@
     "create": "Создај",
     "exists": "Етикета со ова име веќе постои",
     "failed": "Ознаката не можеше да се создаде.",
-    "aiNote": "АИ моментално не е достапна. Оваа ознака ќе одговара на е-пошта на која рачно ќе ја примените."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "Црвена",
@@ -300,6 +303,29 @@
     "sending": "Се испраќа…",
     "formatting": "Форматирање",
     "scheduleFor": "Закажи · {time}"
+  },
+  "writeAi": {
+    "title": "Пишувај со AI",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "Тон",
+    "toneProfessional": "Професионален",
+    "toneFriendly": "Пријателски",
+    "toneCasual": "Неформален",
+    "toneBrief": "Кратко",
+    "writeReply": "Write reply",
+    "writeEmail": "Напиши е-пошта",
+    "rewrite": "Препиши го напишаното",
+    "improve": "Improve",
+    "shorten": "Скрати",
+    "expand": "Прошири",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "Достигнато е часовното ограничување",

@@ -539,3 +539,43 @@ final class OutboxTests: XCTestCase {
         XCTAssertEqual(MailStore.classify(SendFailure(status: 422, code: "INVALID_RECIPIENTS", message: nil, details: SendErrorDetails())), .rejected)
     }
 }
+
+final class WriteWithAITests: XCTestCase {
+    func testAReplyAnswersItsMessageAndANewEmailOrForwardIsDrafted() {
+        let original = message("m1")
+        let reply = MailLogic.prefill(original, mode: .reply, selfAddresses: [], unknownSender: "Unknown")
+        let all = MailLogic.prefill(original, mode: .replyAll, selfAddresses: [], unknownSender: "Unknown")
+        let forward = MailLogic.prefill(original, mode: .forward, selfAddresses: [], unknownSender: "Unknown")
+        XCTAssertEqual(reply.messageID, "m1")
+        XCTAssertEqual(forward.messageID, "m1")
+        XCTAssertTrue(MailLogic.aiReplies(reply))
+        XCTAssertTrue(MailLogic.aiReplies(all))
+        XCTAssertFalse(MailLogic.aiReplies(forward))
+        XCTAssertFalse(MailLogic.aiReplies(ComposePrefill()))
+        XCTAssertFalse(MailLogic.aiReplies(ComposePrefill(mode: .reply)))
+    }
+
+    func testTheTonesFollowTheEndpoint() {
+        XCTAssertEqual(MailAITone.choices(replying: true), [.professional, .friendly, .brief])
+        XCTAssertEqual(MailAITone.choices(replying: false), [.professional, .friendly, .casual])
+        XCTAssertEqual(MailAIRewrite.makeFriendly.rawValue, "make_friendly")
+    }
+
+    func testWhatTheModelWroteIsEscapedWithItsLines() {
+        XCTAssertEqual(
+            MailLogic.aiBodyHTML("  Hi <Grace> & co,\r\n\nPaid.\n"),
+            "Hi &lt;Grace&gt; &amp; co,<br><br>Paid."
+        )
+    }
+
+    func testAFailureSaysWhyNothingWasWritten() {
+        XCTAssertEqual(MailAIProblem.from(APIError(status: 402, code: "insufficient_credits")), .noCredits)
+        XCTAssertEqual(MailAIProblem.from(APIError(status: 503, code: "ai_unavailable")), .unavailable)
+        XCTAssertEqual(MailAIProblem.from(APIError(status: nil, code: nil)), .offline)
+        XCTAssertEqual(MailAIProblem.from(APIError(status: 502, code: "ai_request_failed")), .failed)
+        XCTAssertEqual(MailAIProblem.from(APIError(status: 402, code: nil)), .noCredits)
+        XCTAssertEqual(MailAIProblem.from(URLError(.notConnectedToInternet)), .offline)
+        // A slow model outlasts the request timeout: the server was reached, so it isn't "offline".
+        XCTAssertEqual(MailAIProblem.from(URLError(.timedOut)), .failed)
+    }
+}

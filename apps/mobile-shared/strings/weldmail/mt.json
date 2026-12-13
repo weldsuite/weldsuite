@@ -253,7 +253,10 @@
     "create": "Oħloq",
     "exists": "Diġà teżisti tikketta b'dan l-isem",
     "failed": "It-tikketta ma setgħetx tinħoloq.",
-    "aiNote": "L-AI mhijiex disponibbli bħalissa. Din it-tikketta taqbel mal-emails li tapplikaha għalihom manwalment."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "Aħmar",
@@ -324,6 +327,29 @@
     "sending": "Qed jinbagħat…",
     "formatting": "Formattjar",
     "scheduleFor": "Ippjana · {time}"
+  },
+  "writeAi": {
+    "title": "Ikteb bl-AI",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "Ton",
+    "toneProfessional": "Professjonali",
+    "toneFriendly": "Faċli",
+    "toneCasual": "Informali",
+    "toneBrief": "Qasir",
+    "writeReply": "Write reply",
+    "writeEmail": "Ikteb email",
+    "rewrite": "Erġa' ikteb dak li ktibt",
+    "improve": "Improve",
+    "shorten": "Qassar",
+    "expand": "Espandi",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "Intlaħaq il-limitu tas-siegħa",

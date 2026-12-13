@@ -226,8 +226,9 @@ final class MailStore {
         }
     }
 
-    func createLabel(accountID: String, name: String, color: String?) async throws {
-        try await repository.createLabel(accountID: accountID, name: name, color: color)
+    /// A new label; with `aiDescription`, one the AI sorts incoming mail into.
+    func createLabel(accountID: String, name: String, color: String?, aiDescription: String? = nil) async throws {
+        try await repository.createLabel(accountID: accountID, name: name, color: color, aiDescription: aiDescription)
         await loadLabels()
     }
 

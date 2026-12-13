@@ -229,7 +229,10 @@
     "create": "Erstellen",
     "exists": "Ein Label mit diesem Namen existiert bereits",
     "failed": "Das Label konnte nicht erstellt werden.",
-    "aiNote": "KI ist derzeit nicht verfügbar. Dieses Label passt zu E-Mails, denen du es manuell zuweist."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "Rot",
@@ -300,6 +303,29 @@
     "sending": "Wird gesendet…",
     "formatting": "Formatierung",
     "scheduleFor": "Planen · {time}"
+  },
+  "writeAi": {
+    "title": "Mit KI schreiben",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "Tonfall",
+    "toneProfessional": "Professionell",
+    "toneFriendly": "Freundlich",
+    "toneCasual": "Locker",
+    "toneBrief": "Kurz",
+    "writeReply": "Write reply",
+    "writeEmail": "E-Mail schreiben",
+    "rewrite": "Geschriebenes umformulieren",
+    "improve": "Improve",
+    "shorten": "Kürzen",
+    "expand": "Erweitern",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "Stundenlimit erreicht",

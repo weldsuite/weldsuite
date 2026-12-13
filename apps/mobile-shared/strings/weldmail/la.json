@@ -229,7 +229,10 @@
     "create": "Crea",
     "exists": "Etiquetta hoc nomine iam exstat",
     "failed": "Etiquetta creari non potuit.",
-    "aiNote": "AI nunc praesto non est. Haec etiquetta cum epistulis congruet quibus eam manu applicas."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "Ruber",
@@ -300,6 +303,29 @@
     "sending": "Mittitur…",
     "formatting": "Formatio",
     "scheduleFor": "Programmare · {time}"
+  },
+  "writeAi": {
+    "title": "Scribere cum AI",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "Tonus",
+    "toneProfessional": "Professionalis",
+    "toneFriendly": "Amicalis",
+    "toneCasual": "Informalis",
+    "toneBrief": "Brevis",
+    "writeReply": "Write reply",
+    "writeEmail": "Epistulam scribere",
+    "rewrite": "Rescribere quod scripsisti",
+    "improve": "Improve",
+    "shorten": "Breviare",
+    "expand": "Expande",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "Limes horarius attactus",

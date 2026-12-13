@@ -126,7 +126,10 @@
     <string name="weldmail_contact_set_field">%1$s invullen…</string>
     <string name="weldmail_contact_team">Team</string>
     <string name="weldmail_contact_title">Contact</string>
-    <string name="weldmail_create_label_ai_note">AI is op dit moment niet beschikbaar. Dit label past bij e-mails waar je het zelf op zet.</string>
+    <string name="weldmail_create_label_ai_description">Welke e-mails horen hierbij?</string>
+    <string name="weldmail_create_label_ai_description_placeholder">Facturen, betalingsherinneringen en bonnetjes</string>
+    <string name="weldmail_create_label_ai_note">AI zet binnenkomende e-mails die bij de beschrijving passen in dit label. Elke e-mail die AI controleert, kost AI-credits.</string>
+    <string name="weldmail_create_label_ai_sort">Sorteren met AI</string>
     <string name="weldmail_create_label_color">Kleur</string>
     <string name="weldmail_create_label_create">Maken</string>
     <string name="weldmail_create_label_exists">Er bestaat al een label met deze naam</string>
@@ -432,4 +435,25 @@
     <string name="weldmail_unsubscribe_open_page">Pagina openen</string>
     <string name="weldmail_unsubscribe_still_sending">Stuurt nog steeds</string>
     <string name="weldmail_unsubscribe_unsubscribed">Afgemeld</string>
+    <string name="weldmail_write_ai_expand">Uitbreiden</string>
+    <string name="weldmail_write_ai_failed">AI kon dit niet schrijven. Probeer het opnieuw.</string>
+    <string name="weldmail_write_ai_formalize">Formeler</string>
+    <string name="weldmail_write_ai_friendlier">Vriendelijker</string>
+    <string name="weldmail_write_ai_improve">Verbeteren</string>
+    <string name="weldmail_write_ai_no_credits">Je workspace heeft geen AI-credits meer. Een workspace-beheerder kan ze aanvullen.</string>
+    <string name="weldmail_write_ai_offline">Je bent offline. Maak verbinding om met AI te schrijven.</string>
+    <string name="weldmail_write_ai_prompt_new">Wat moet er in de e-mail staan?</string>
+    <string name="weldmail_write_ai_prompt_reply">Wat moet er in het antwoord staan? Laat het leeg en AI schrijft een passend antwoord.</string>
+    <string name="weldmail_write_ai_rewrite">Herschrijf wat je schreef</string>
+    <string name="weldmail_write_ai_shorten">Inkorten</string>
+    <string name="weldmail_write_ai_title">Schrijven met AI</string>
+    <string name="weldmail_write_ai_tone">Toon</string>
+    <string name="weldmail_write_ai_tone_brief">Kort</string>
+    <string name="weldmail_write_ai_tone_casual">Informeel</string>
+    <string name="weldmail_write_ai_tone_friendly">Vriendelijk</string>
+    <string name="weldmail_write_ai_tone_professional">Zakelijk</string>
+    <string name="weldmail_write_ai_working">Bezig met schrijven…</string>
+    <string name="weldmail_write_ai_write_email">E-mail schrijven</string>
+    <string name="weldmail_write_ai_write_reply">Antwoord schrijven</string>
+    <string name="weldmail_write_ai_written">Geschreven met AI. Lees het na voordat je verstuurt.</string>
 </resources>

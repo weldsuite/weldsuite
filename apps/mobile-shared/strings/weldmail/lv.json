@@ -237,7 +237,10 @@
     "create": "Izveidot",
     "exists": "Etiķete ar šādu nosaukumu jau pastāv",
     "failed": "Etiķeti nevarēja izveidot.",
-    "aiNote": "AI šobrīd nav pieejams. Šī etiķete atbildīs e-pastiem, kam to piemērosiet manuāli."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "Sarkana",
@@ -308,6 +311,29 @@
     "sending": "Sūta…",
     "formatting": "Formatēšana",
     "scheduleFor": "Ieplānot · {time}"
+  },
+  "writeAi": {
+    "title": "Rakstīt ar MI",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "Tonis",
+    "toneProfessional": "Profesionāls",
+    "toneFriendly": "Draudzīgs",
+    "toneCasual": "Neformāls",
+    "toneBrief": "Īss",
+    "writeReply": "Write reply",
+    "writeEmail": "Rakstīt e-pastu",
+    "rewrite": "Pārrakstīt uzrakstīto",
+    "improve": "Improve",
+    "shorten": "Saīsināt",
+    "expand": "Izvērst",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "Sasniegts stundas limits",

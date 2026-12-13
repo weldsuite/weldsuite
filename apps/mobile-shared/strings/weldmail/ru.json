@@ -245,7 +245,10 @@
     "create": "Создать",
     "exists": "Метка с таким названием уже есть",
     "failed": "Не удалось создать метку.",
-    "aiNote": "ИИ сейчас недоступен. Эта метка будет применяться к письмам только вручную."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "Красный",
@@ -316,6 +319,29 @@
     "sending": "Отправка…",
     "formatting": "Форматирование",
     "scheduleFor": "Запланировать · {time}"
+  },
+  "writeAi": {
+    "title": "Написать с AI",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "Тон",
+    "toneProfessional": "Деловой",
+    "toneFriendly": "Дружелюбный",
+    "toneCasual": "Неформальный",
+    "toneBrief": "Кратко",
+    "writeReply": "Write reply",
+    "writeEmail": "Написать письмо",
+    "rewrite": "Переписать написанное",
+    "improve": "Improve",
+    "shorten": "Сократить",
+    "expand": "Развернуть",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "Достигнут почасовой лимит",

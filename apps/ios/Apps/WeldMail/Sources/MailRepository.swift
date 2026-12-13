@@ -101,12 +101,66 @@ final class MailRepository {
         }
     }
 
-    func createLabel(accountID: String, name: String, color: String?) async throws {
+    /// A new label. With `aiDescription`, the AI puts incoming emails that match it in the label.
+    func createLabel(accountID: String, name: String, color: String?, aiDescription: String? = nil) async throws {
+        let input = Components.Schemas.CreateLabelInput(
+            accountId: accountID,
+            name: name,
+            color: color,
+            aiEnabled: aiDescription != nil,
+            aiDescription: aiDescription
+        )
         try await call {
-            switch try await client().createLabel(body: .json(.init(accountId: accountID, name: name, color: color, aiEnabled: false))) {
+            switch try await client().createLabel(body: .json(input)) {
             case .created: return
             case let .default(status, response): throw APIError(status: status, code: try? response.body.json.error.code)
             }
+        }
+    }
+
+    // MARK: Write with AI
+    //
+    // Not through `call`: a timeout stays a timeout, so `MailAIProblem` can tell
+    // a slow model from being offline.
+
+    /// A reply to the message `messageID`, written by the workspace's AI.
+    func aiReply(messageID: String, accountID: String?, prompt: String?, tone: MailAITone?) async throws -> MailAIText {
+        let input = Components.Schemas.AiReplyInput(
+            messageId: messageID,
+            accountId: accountID,
+            userPrompt: prompt,
+            tone: tone.flatMap { Components.Schemas.AiReplyInput.TonePayload(rawValue: $0.rawValue) }
+        )
+        switch try await client().aiReply(body: .json(input)) {
+        case let .ok(ok): return MailAIText(body: try ok.body.json.data.body)
+        case let .default(status, response): throw APIError(status: status, code: try? response.body.json.error.code)
+        }
+    }
+
+    /// A new email from `prompt`, written by the workspace's AI.
+    func aiDraft(prompt: String, accountID: String?, tone: MailAITone?) async throws -> MailAIText {
+        let input = Components.Schemas.AiDraftInput(
+            prompt: prompt,
+            accountId: accountID,
+            tone: tone.flatMap { Components.Schemas.AiDraftInput.TonePayload(rawValue: $0.rawValue) }
+        )
+        switch try await client().aiDraft(body: .json(input)) {
+        case let .ok(ok):
+            let data = try ok.body.json.data
+            return MailAIText(body: data.body ?? "", subject: data.subject)
+        case let .default(status, response): throw APIError(status: status, code: try? response.body.json.error.code)
+        }
+    }
+
+    /// `text` rewritten by the workspace's AI.
+    func aiRewrite(_ text: String, how: MailAIRewrite, accountID: String?) async throws -> MailAIText {
+        guard let action = Components.Schemas.AiImproveTextInput.ActionPayload(rawValue: how.rawValue) else {
+            throw APIError(status: 0, code: nil)
+        }
+        let input = Components.Schemas.AiImproveTextInput(text: text, action: action, accountId: accountID)
+        switch try await client().aiImproveText(body: .json(input)) {
+        case let .ok(ok): return MailAIText(body: try ok.body.json.data.text)
+        case let .default(status, response): throw APIError(status: status, code: try? response.body.json.error.code)
         }
     }
 

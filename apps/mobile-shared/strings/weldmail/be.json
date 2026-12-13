@@ -245,7 +245,10 @@
     "create": "Стварыць",
     "exists": "Метка з такой назвай ужо існуе",
     "failed": "Не ўдалося стварыць метку.",
-    "aiNote": "ШІ цяпер недаступны. Гэта метка будзе адпавядаць лістам, да якіх вы прымяняеце яе ўручную."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "Чырвоны",
@@ -316,6 +319,29 @@
     "sending": "Адпраўка…",
     "formatting": "Фарматаванне",
     "scheduleFor": "Запланаваць · {time}"
+  },
+  "writeAi": {
+    "title": "Напісаць з AI",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "Тон",
+    "toneProfessional": "Прафесійны",
+    "toneFriendly": "Прыязны",
+    "toneCasual": "Нязмушаны",
+    "toneBrief": "Кароткі",
+    "writeReply": "Write reply",
+    "writeEmail": "Напісаць ліст",
+    "rewrite": "Перапісаць напісанае",
+    "improve": "Improve",
+    "shorten": "Скараціць",
+    "expand": "Разгарнуць",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "Дасягнуты гадзінны ліміт",

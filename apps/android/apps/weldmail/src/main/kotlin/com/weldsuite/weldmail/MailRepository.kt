@@ -2,6 +2,9 @@ package com.weldsuite.weldmail
 
 import com.weldsuite.weldmail.offline.FlagPatch
 import org.weldsuite.api.weldmail.apis.DefaultApi
+import org.weldsuite.api.weldmail.models.AiDraftInput
+import org.weldsuite.api.weldmail.models.AiImproveTextInput
+import org.weldsuite.api.weldmail.models.AiReplyInput
 import org.weldsuite.api.weldmail.models.CreateDraftInput
 import org.weldsuite.api.weldmail.models.CreateLabelInput
 import org.weldsuite.api.weldmail.models.CreateMailAccountInput
@@ -73,8 +76,65 @@ class MailRepository(private val env: AppEnvironment) {
         LabelRow(it.id, it.name, it.slug, it.color, it.isSystem == true, it.messageCount)
     }
 
-    suspend fun createLabel(accountId: String, name: String, color: String?) {
-        apiCall { api.createLabel(CreateLabelInput(accountId = accountId, name = name, color = color, aiEnabled = false)) }
+    /** A new label. With [aiDescription], the AI puts incoming emails that match it in the label. */
+    suspend fun createLabel(accountId: String, name: String, color: String?, aiDescription: String? = null) {
+        apiCall {
+            api.createLabel(
+                CreateLabelInput(
+                    accountId = accountId,
+                    name = name,
+                    color = color,
+                    aiEnabled = aiDescription != null,
+                    aiDescription = aiDescription,
+                ),
+            )
+        }
+    }
+
+    // ---------------------------------------------------------------- write with AI
+
+    /** A reply to the message [messageId], written by the workspace's AI. */
+    suspend fun aiReply(messageId: String, accountId: String?, prompt: String?, tone: MailAiTone?): MailAiText {
+        val input = AiReplyInput(
+            messageId = messageId,
+            accountId = accountId,
+            userPrompt = prompt,
+            tone = when (tone) {
+                MailAiTone.PROFESSIONAL -> AiReplyInput.Tone.PROFESSIONAL
+                MailAiTone.FRIENDLY -> AiReplyInput.Tone.FRIENDLY
+                MailAiTone.BRIEF -> AiReplyInput.Tone.BRIEF
+                MailAiTone.CASUAL, null -> null
+            },
+        )
+        return MailAiText(apiCall { api.aiReply(input) }.data.body)
+    }
+
+    /** A new email from [prompt], written by the workspace's AI. */
+    suspend fun aiDraft(prompt: String, accountId: String?, tone: MailAiTone?): MailAiText {
+        val input = AiDraftInput(
+            prompt = prompt,
+            accountId = accountId,
+            tone = when (tone) {
+                MailAiTone.PROFESSIONAL -> AiDraftInput.Tone.PROFESSIONAL
+                MailAiTone.FRIENDLY -> AiDraftInput.Tone.FRIENDLY
+                MailAiTone.CASUAL -> AiDraftInput.Tone.CASUAL
+                MailAiTone.BRIEF, null -> null
+            },
+        )
+        val draft = apiCall { api.aiDraft(input) }.data
+        return MailAiText(draft.body.orEmpty(), draft.subject)
+    }
+
+    /** [text] rewritten by the workspace's AI. */
+    suspend fun aiRewrite(text: String, how: MailAiRewrite, accountId: String?): MailAiText {
+        val action = when (how) {
+            MailAiRewrite.IMPROVE -> AiImproveTextInput.Action.IMPROVE
+            MailAiRewrite.SHORTEN -> AiImproveTextInput.Action.SHORTEN
+            MailAiRewrite.EXPAND -> AiImproveTextInput.Action.EXPAND
+            MailAiRewrite.FORMALIZE -> AiImproveTextInput.Action.FORMALIZE
+            MailAiRewrite.MAKE_FRIENDLY -> AiImproveTextInput.Action.MAKE_FRIENDLY
+        }
+        return MailAiText(apiCall { api.aiImproveText(AiImproveTextInput(text = text, action = action, accountId = accountId)) }.data.text)
     }
 
     // ---------------------------------------------------------------- messages

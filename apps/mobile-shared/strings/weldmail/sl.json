@@ -245,7 +245,10 @@
     "create": "Ustvari",
     "exists": "Oznaka s tem imenom že obstaja",
     "failed": "Oznake ni bilo mogoče ustvariti.",
-    "aiNote": "Umetna inteligenca trenutno ni na voljo. Ta oznaka se bo ujemala z e-poštnimi sporočili, na katera jo uporabite ročno."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "Rdeča",
@@ -316,6 +319,29 @@
     "sending": "Pošiljanje …",
     "formatting": "Oblikovanje",
     "scheduleFor": "Načrtuj · {time}"
+  },
+  "writeAi": {
+    "title": "Piši z AI",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "Ton",
+    "toneProfessional": "Profesionalen",
+    "toneFriendly": "Prijazen",
+    "toneCasual": "Sproščen",
+    "toneBrief": "Kratko",
+    "writeReply": "Write reply",
+    "writeEmail": "Napiši e-pošto",
+    "rewrite": "Prepiši napisano",
+    "improve": "Improve",
+    "shorten": "Skrajšaj",
+    "expand": "Razširi",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "Urna omejitev dosežena",

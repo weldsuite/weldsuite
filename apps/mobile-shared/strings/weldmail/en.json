@@ -229,7 +229,10 @@
     "create": "Create",
     "exists": "A label with this name already exists",
     "failed": "The label couldn’t be created.",
-    "aiNote": "AI is currently unavailable. This label will match emails you apply it to manually."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "Red",
@@ -300,6 +303,29 @@
     "sending": "Sending…",
     "formatting": "Formatting",
     "scheduleFor": "Schedule · {time}"
+  },
+  "writeAi": {
+    "title": "Write with AI",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "Tone",
+    "toneProfessional": "Professional",
+    "toneFriendly": "Friendly",
+    "toneCasual": "Casual",
+    "toneBrief": "Brief",
+    "writeReply": "Write reply",
+    "writeEmail": "Write email",
+    "rewrite": "Rewrite what you wrote",
+    "improve": "Improve",
+    "shorten": "Shorten",
+    "expand": "Expand",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "Hourly limit reached",

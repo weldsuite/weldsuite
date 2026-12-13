@@ -229,7 +229,10 @@
     "create": "Maken",
     "exists": "Er bestaat al een label met deze naam",
     "failed": "Het label kon niet worden gemaakt.",
-    "aiNote": "AI is op dit moment niet beschikbaar. Dit label past bij e-mails waar je het zelf op zet."
+    "aiSort": "Sorteren met AI",
+    "aiDescription": "Welke e-mails horen hierbij?",
+    "aiDescriptionPlaceholder": "Facturen, betalingsherinneringen en bonnetjes",
+    "aiNote": "AI zet binnenkomende e-mails die bij de beschrijving passen in dit label. Elke e-mail die AI controleert, kost AI-credits."
   },
   "colors": {
     "red": "Rood",
@@ -300,6 +303,29 @@
     "sending": "Versturen…",
     "formatting": "Opmaak",
     "scheduleFor": "Plannen · {time}"
+  },
+  "writeAi": {
+    "title": "Schrijven met AI",
+    "promptReply": "Wat moet er in het antwoord staan? Laat het leeg en AI schrijft een passend antwoord.",
+    "promptNew": "Wat moet er in de e-mail staan?",
+    "tone": "Toon",
+    "toneProfessional": "Zakelijk",
+    "toneFriendly": "Vriendelijk",
+    "toneCasual": "Informeel",
+    "toneBrief": "Kort",
+    "writeReply": "Antwoord schrijven",
+    "writeEmail": "E-mail schrijven",
+    "rewrite": "Herschrijf wat je schreef",
+    "improve": "Verbeteren",
+    "shorten": "Inkorten",
+    "expand": "Uitbreiden",
+    "formalize": "Formeler",
+    "friendlier": "Vriendelijker",
+    "working": "Bezig met schrijven…",
+    "written": "Geschreven met AI. Lees het na voordat je verstuurt.",
+    "noCredits": "Je workspace heeft geen AI-credits meer. Een workspace-beheerder kan ze aanvullen.",
+    "offline": "Je bent offline. Maak verbinding om met AI te schrijven.",
+    "failed": "AI kon dit niet schrijven. Probeer het opnieuw."
   },
   "sendError": {
     "hourlyTitle": "Uurlimiet bereikt",

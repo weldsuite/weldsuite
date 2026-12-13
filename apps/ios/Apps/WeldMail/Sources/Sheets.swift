@@ -211,16 +211,26 @@ struct LabelPickerSheet: View {
     }
 }
 
-/// A new label: a name and, optionally, a colour.
+/// A new label: a name and, optionally, a colour; with AI, a description of the
+/// emails the AI sorts into it.
 struct CreateLabelSheet: View {
     let aiAvailable: Bool
-    let onCreate: (_ name: String, _ color: String?) async throws -> Void
+    /// `aiDescription` nil: a label only the person applies.
+    let onCreate: (_ name: String, _ color: String?, _ aiDescription: String?) async throws -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
     @State private var color: String?
+    @State private var sortWithAI = false
+    @State private var aiDescription = ""
     @State private var saving = false
     @State private var error: String?
+
+    private var trimmedDescription: String { aiDescription.trimmingCharacters(in: .whitespacesAndNewlines) }
+    /// Sorting with AI needs a description to sort by.
+    private var canCreate: Bool {
+        !name.trimmingCharacters(in: .whitespaces).isEmpty && !saving && !(sortWithAI && trimmedDescription.isEmpty)
+    }
 
     var body: some View {
         NavigationStack {
@@ -252,7 +262,20 @@ struct CreateLabelSheet: View {
                     .padding(.vertical, Tokens.Spacing.s)
                 }
                 if aiAvailable {
-                    Text(MailStrings.createLabelAiNote).font(.inter(.footnote)).foregroundStyle(.secondary)
+                    Section {
+                        Toggle(MailStrings.createLabelAiSort, isOn: $sortWithAI)
+                            .accessibilityIdentifier("label-ai-sort")
+                        if sortWithAI {
+                            VStack(alignment: .leading, spacing: Tokens.Spacing.xs) {
+                                Text(MailStrings.createLabelAiDescription).font(.inter(.subheadline, weight: .medium))
+                                TextField(MailStrings.createLabelAiDescriptionPlaceholder, text: $aiDescription, axis: .vertical)
+                                    .lineLimit(2...5)
+                                    .accessibilityIdentifier("label-ai-description")
+                            }
+                        }
+                    } footer: {
+                        Text(MailStrings.createLabelAiNote)
+                    }
                 }
                 if let error {
                     Text(error).font(.inter(.footnote)).foregroundStyle(.red)
@@ -266,7 +289,7 @@ struct CreateLabelSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(MailStrings.createLabelCreate) { create() }
-                        .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || saving)
+                        .disabled(!canCreate)
                         .accessibilityIdentifier("label-create")
                 }
             }
@@ -279,7 +302,11 @@ struct CreateLabelSheet: View {
         error = nil
         Task {
             do {
-                try await onCreate(name.trimmingCharacters(in: .whitespaces), color)
+                try await onCreate(
+                    name.trimmingCharacters(in: .whitespaces),
+                    color,
+                    aiAvailable && sortWithAI ? trimmedDescription : nil
+                )
                 dismiss()
             } catch {
                 self.error = APIError.from(error).status == 409 ? MailStrings.createLabelExists : MailStrings.createLabelFailed

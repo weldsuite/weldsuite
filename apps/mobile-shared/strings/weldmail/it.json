@@ -237,7 +237,10 @@
     "create": "Crea",
     "exists": "Esiste già un'etichetta con questo nome",
     "failed": "Impossibile creare l'etichetta.",
-    "aiNote": "L'IA non è al momento disponibile. Questa etichetta corrisponderà alle email a cui la applichi manualmente."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "Rosso",
@@ -308,6 +311,29 @@
     "sending": "Invio in corso…",
     "formatting": "Formattazione",
     "scheduleFor": "Programma · {time}"
+  },
+  "writeAi": {
+    "title": "Scrivi con l'AI",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "Tono",
+    "toneProfessional": "Professionale",
+    "toneFriendly": "Amichevole",
+    "toneCasual": "Informale",
+    "toneBrief": "Riepilogo",
+    "writeReply": "Write reply",
+    "writeEmail": "Scrivi email",
+    "rewrite": "Riscrivi quanto hai scritto",
+    "improve": "Improve",
+    "shorten": "Accorcia",
+    "expand": "Espandi",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "Limite orario raggiunto",

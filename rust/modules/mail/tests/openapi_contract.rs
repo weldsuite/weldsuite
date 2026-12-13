@@ -23,6 +23,8 @@ use std::time::Duration;
 
 use axum::Router;
 use serde_json::{Value, json};
+use weldsuite_ai::config::Endpoint;
+use weldsuite_ai::{Ai, AiConfig, FakeProvider, ProviderId};
 use weldsuite_auth::AuthContext;
 use weldsuite_catalogs::permission_keys::{
     ACCOUNTS_CREATE, ACCOUNTS_DELETE, ACCOUNTS_READ, ACCOUNTS_UPDATE, MESSAGES_CREATE,
@@ -81,6 +83,9 @@ const MAIL_OPERATIONS: &[&str] = &[
     "checkWeldmailAddress",
     "reserveWeldmailAddress",
     "listMailDomains",
+    "aiReply",
+    "aiDraft",
+    "aiImproveText",
 ];
 
 struct NoQueries;
@@ -160,6 +165,19 @@ fn state(master: Option<PgPool>, cache: Arc<MemoryCache>) -> MailState {
             FREE_APEX.to_owned(),
         )])),
     }
+}
+
+/// Mistral as the install provider, answered by `fake`.
+fn ai(fake: &FakeProvider) -> Ai {
+    let config = AiConfig {
+        default_provider: Some(ProviderId::Mistral),
+        mistral: Endpoint {
+            base_url: "https://api.mistral.ai/v1".to_owned(),
+            api_key: Some("key".to_owned()),
+        },
+        ..AiConfig::default()
+    };
+    Ai::fake(config, fake.clone())
 }
 
 /// `/api` with the mail routes and the mailbox directory behind the session,
@@ -582,10 +600,105 @@ async fn weldmail_answers_what_the_native_apps_read() {
             Some(&json!({ "accountId": account, "name": "Clients", "color": "#3B82F6", "aiEnabled": false })),
         )
         .await;
+    // A label the AI sorts incoming mail into.
+    contract
+        .success(
+            &app,
+            "createLabel",
+            &[],
+            &[],
+            Some(&json!({
+                "accountId": account,
+                "name": "Invoices",
+                "color": "#10B981",
+                "aiEnabled": true,
+                "aiDescription": "Invoices and payment reminders",
+            })),
+        )
+        .await;
     contract
         .success(&app, "listLabels", &[], &[("accountId", account)], None)
         .await;
     contract.success(&app, "listLabels", &[], &[], None).await;
+
+    // Written with AI: a reply, an email and a rewrite, on a model the test
+    // answers. Without the master database nothing is metered (fail-open).
+    let fake = FakeProvider::new()
+        .reply_text("Hi Grace,\n\nThanks, it's paid.\n\nAda")
+        .reply_json(&json!({
+            "subject": "November invoice",
+            "body": "Hi Grace,\n\nCould you send the November invoice?",
+        }))
+        .reply_text("Thanks, the invoice is paid.");
+    let writing = self::app(
+        &MailState {
+            ai: Some(ai(&fake)),
+            ..state(None, Arc::clone(&cache))
+        },
+        &tenant,
+    );
+    let reply = contract
+        .success(
+            &writing,
+            "aiReply",
+            &[],
+            &[],
+            Some(&json!({
+                "messageId": "msg_mail_native_1",
+                "accountId": account,
+                "userPrompt": "Say it's paid",
+                "tone": "friendly",
+            })),
+        )
+        .await;
+    assert_eq!(
+        reply["data"]["body"], "Hi Grace,\n\nThanks, it's paid.\n\nAda",
+        "{reply}"
+    );
+    let email = contract
+        .success(
+            &writing,
+            "aiDraft",
+            &[],
+            &[],
+            Some(&json!({
+                "prompt": "Ask Grace for the November invoice",
+                "accountId": account,
+                "replyToMessageId": "msg_mail_native_1",
+                "tone": "professional",
+                "length": "short",
+            })),
+        )
+        .await;
+    assert_eq!(email["data"]["subject"], "November invoice", "{email}");
+    let rewritten = contract
+        .success(
+            &writing,
+            "aiImproveText",
+            &[],
+            &[],
+            Some(&json!({
+                "text": "thx its paid",
+                "action": "make_friendly",
+                "accountId": account,
+            })),
+        )
+        .await;
+    assert_eq!(
+        rewritten["data"]["text"], "Thanks, the invoice is paid.",
+        "{rewritten}"
+    );
+    assert_eq!(fake.calls().len(), 3);
+    // Without a model: the error the apps read as "AI is unavailable".
+    let off = contract
+        .failure(
+            &app,
+            "aiReply",
+            &[],
+            Some(&json!({ "messageId": "msg_mail_native_1" })),
+        )
+        .await;
+    assert_eq!(off.status, 503);
     contract
         .success(
             &app,

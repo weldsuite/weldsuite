@@ -516,6 +516,73 @@ paths:
                 $ref: '#/components/schemas/MailDomainList'
         default:
           $ref: '#/components/responses/Error'
+  /api/mail-ai/reply:
+    post:
+      operationId: aiReply
+      summary: Write a reply to a message with the workspace's AI.
+      description: |
+        Offered while `/config.json` doesn't list `mail-ai` in
+        `unavailableFeatures`. Charged to the workspace's AI credits: 402
+        `insufficient_credits` when they have run out, 503 `ai_unavailable`
+        without a model, 502 `ai_request_failed` when the model call failed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiReplyInput'
+      responses:
+        '200':
+          description: The reply.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiReplyResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/mail-ai/draft:
+    post:
+      operationId: aiDraft
+      summary: Write an email from a description with the workspace's AI.
+      description: |
+        A new email, or a reply when `replyToMessageId` names the message
+        being answered. Offered, charged and refused as `aiReply`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiDraftInput'
+      responses:
+        '200':
+          description: The email.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiDraftResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/mail-ai/improve-text:
+    post:
+      operationId: aiImproveText
+      summary: Rewrite text with the workspace's AI.
+      description: |
+        Offered, charged and refused as `aiReply`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiImproveTextInput'
+      responses:
+        '200':
+          description: The rewritten text.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiImproveTextResponse'
+        default:
+          $ref: '#/components/responses/Error'
   /api/people:
     get:
       operationId: listPeople
@@ -1105,6 +1172,12 @@ components:
           type: string
         aiEnabled:
           type: boolean
+        aiDescription:
+          type: string
+          description: |
+            Which emails belong in the label. With `aiEnabled`, the AI puts
+            incoming emails that match it in the label (charged to the
+            workspace's AI credits); without a description it doesn't.
     CreateDraftInput:
       type: object
       required: [accountId]
@@ -1436,6 +1509,88 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/MailDomain'
+    AiReplyInput:
+      type: object
+      required: [messageId]
+      properties:
+        messageId:
+          type: string
+        accountId:
+          type: string
+        userPrompt:
+          type: string
+          description: What the reply should say. Without it the AI writes a fitting reply.
+        tone:
+          type: string
+          enum: [professional, friendly, brief]
+    AiReply:
+      type: object
+      required: [body]
+      properties:
+        body:
+          type: string
+          description: Plain text, no subject line.
+    AiReplyResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/AiReply'
+    AiDraftInput:
+      type: object
+      required: [prompt]
+      properties:
+        prompt:
+          type: string
+        accountId:
+          type: string
+        replyToMessageId:
+          type: string
+        tone:
+          type: string
+          enum: [professional, friendly, casual]
+        length:
+          type: string
+          enum: [short, medium, long]
+    AiDraft:
+      type: object
+      description: What the model answered; a key it left out is missing.
+      properties:
+        subject:
+          type: string
+        body:
+          type: string
+          description: Plain text.
+    AiDraftResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/AiDraft'
+    AiImproveTextInput:
+      type: object
+      required: [text, action]
+      properties:
+        text:
+          type: string
+        action:
+          type: string
+          enum: [improve, shorten, expand, formalize, make_friendly]
+        accountId:
+          type: string
+    AiImprovedText:
+      type: object
+      required: [text]
+      properties:
+        text:
+          type: string
+          description: Plain text.
+    AiImproveTextResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/AiImprovedText'
     Person:
       type: object
       required: [id]

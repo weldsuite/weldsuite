@@ -73,6 +73,8 @@ data class ComposePrefill(
     val accountId: String? = null,
     val inReplyTo: String? = null,
     val references: List<String> = emptyList(),
+    /** The stored id of the message replied to or forwarded, for "Write with AI". */
+    val messageId: String? = null,
 )
 
 /** The ids a push carries, checked before they are used. */
@@ -373,6 +375,7 @@ object MailLogic {
             accountId = message.accountId,
             inReplyTo = if (isReply) smtp else null,
             references = references,
+            messageId = if (mode == ComposeMode.NEW) null else message.id,
         )
     }
 

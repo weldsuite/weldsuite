@@ -126,7 +126,10 @@
     <string name="weldmail_contact_set_field">Aseta %1$s…</string>
     <string name="weldmail_contact_team">Tiimi</string>
     <string name="weldmail_contact_title">Yhteyshenkilö</string>
-    <string name="weldmail_create_label_ai_note">Tekoäly ei ole tällä hetkellä käytettävissä. Tämä tunniste vastaa sähköposteja, joihin liität sen käsin.</string>
+    <string name="weldmail_create_label_ai_description">Which emails belong here?</string>
+    <string name="weldmail_create_label_ai_description_placeholder">Invoices, payment reminders and receipts</string>
+    <string name="weldmail_create_label_ai_note">AI puts incoming emails that match the description in this label. Each email it checks uses AI credits.</string>
+    <string name="weldmail_create_label_ai_sort">Sort with AI</string>
     <string name="weldmail_create_label_color">Väri</string>
     <string name="weldmail_create_label_create">Luo</string>
     <string name="weldmail_create_label_exists">Tämän niminen tunniste on jo olemassa</string>
@@ -432,4 +435,25 @@
     <string name="weldmail_unsubscribe_open_page">Avaa sivu</string>
     <string name="weldmail_unsubscribe_still_sending">Lähettää yhä</string>
     <string name="weldmail_unsubscribe_unsubscribed">Tilaus peruttu</string>
+    <string name="weldmail_write_ai_expand">Laajenna</string>
+    <string name="weldmail_write_ai_failed">AI couldn’t write this. Try again.</string>
+    <string name="weldmail_write_ai_formalize">More formal</string>
+    <string name="weldmail_write_ai_friendlier">Friendlier</string>
+    <string name="weldmail_write_ai_improve">Improve</string>
+    <string name="weldmail_write_ai_no_credits">Your workspace has run out of AI credits. A workspace admin can top them up.</string>
+    <string name="weldmail_write_ai_offline">You’re offline. Connect to write with AI.</string>
+    <string name="weldmail_write_ai_prompt_new">What should the email say?</string>
+    <string name="weldmail_write_ai_prompt_reply">What should the reply say? Leave it empty and AI writes a fitting reply.</string>
+    <string name="weldmail_write_ai_rewrite">Kirjoita kirjoittamasi uudelleen</string>
+    <string name="weldmail_write_ai_shorten">Lyhennä</string>
+    <string name="weldmail_write_ai_title">Kirjoita tekoälyllä</string>
+    <string name="weldmail_write_ai_tone">Sävy</string>
+    <string name="weldmail_write_ai_tone_brief">Ytimekäs</string>
+    <string name="weldmail_write_ai_tone_casual">Rento</string>
+    <string name="weldmail_write_ai_tone_friendly">Ystävällinen</string>
+    <string name="weldmail_write_ai_tone_professional">Ammattimainen</string>
+    <string name="weldmail_write_ai_working">Writing…</string>
+    <string name="weldmail_write_ai_write_email">Kirjoita sähköposti</string>
+    <string name="weldmail_write_ai_write_reply">Write reply</string>
+    <string name="weldmail_write_ai_written">Written with AI. Read it before you send.</string>
 </resources>

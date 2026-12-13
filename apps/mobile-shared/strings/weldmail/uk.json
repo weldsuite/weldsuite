@@ -245,7 +245,10 @@
     "create": "Створити",
     "exists": "Мітка з такою назвою вже існує",
     "failed": "Не вдалося створити мітку.",
-    "aiNote": "ШІ наразі недоступний. Ця мітка вручну прив'язуватиметься до листів, до яких ви її застосуєте."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "Червоний",
@@ -316,6 +319,29 @@
     "sending": "Надсилання…",
     "formatting": "Форматування",
     "scheduleFor": "Розклад · {time}"
+  },
+  "writeAi": {
+    "title": "Написати за допомогою AI",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "Тон",
+    "toneProfessional": "Професійний",
+    "toneFriendly": "Дружній",
+    "toneCasual": "Невимушений",
+    "toneBrief": "Короткий опис",
+    "writeReply": "Write reply",
+    "writeEmail": "Написати лист",
+    "rewrite": "Переписати написане",
+    "improve": "Improve",
+    "shorten": "Скоротити",
+    "expand": "Розгорнути",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "Досягнуто погодинного ліміту",

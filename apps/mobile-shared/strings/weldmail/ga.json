@@ -253,7 +253,10 @@
     "create": "Cruthaigh",
     "exists": "Tá lipéad leis an ainm seo ann cheana",
     "failed": "Níorbh fhéidir an lipéad a chruthú.",
-    "aiNote": "Níl AI ar fáil faoi láthair. Meaitseálfaidh an lipéad seo ríomhphoist a chuireann tú air de láimh."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "Dearg",
@@ -324,6 +327,29 @@
     "sending": "Ag seoladh…",
     "formatting": "Formáidiú",
     "scheduleFor": "Sceidealaigh · {time}"
+  },
+  "writeAi": {
+    "title": "Scríobh le AI",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "Ton",
+    "toneProfessional": "Gairmiúil",
+    "toneFriendly": "Cairdiúil",
+    "toneCasual": "Neamhfhoirmiúil",
+    "toneBrief": "Gairid",
+    "writeReply": "Write reply",
+    "writeEmail": "Scríobh ríomhphost",
+    "rewrite": "Athscríobh an méid a scríobh tú",
+    "improve": "Improve",
+    "shorten": "Giorraigh",
+    "expand": "Leathnaigh",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "Teorainn uaire bainte amach",

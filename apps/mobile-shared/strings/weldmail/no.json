@@ -229,7 +229,10 @@
     "create": "Opprett",
     "exists": "En etikett med dette navnet finnes allerede",
     "failed": "Etiketten kunne ikke opprettes.",
-    "aiNote": "KI er utilgjengelig for øyeblikket. Denne etiketten samsvarer med e-poster du bruker den på manuelt."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "Rød",
@@ -300,6 +303,29 @@
     "sending": "Sender …",
     "formatting": "Formatering",
     "scheduleFor": "Planlegg · {time}"
+  },
+  "writeAi": {
+    "title": "Skriv med AI",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "Tone",
+    "toneProfessional": "Profesjonell",
+    "toneFriendly": "Vennlig",
+    "toneCasual": "Uformell",
+    "toneBrief": "Kort",
+    "writeReply": "Write reply",
+    "writeEmail": "Skriv e-post",
+    "rewrite": "Skriv om det du har skrevet",
+    "improve": "Improve",
+    "shorten": "Forkort",
+    "expand": "Utvid",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "Timegrensen er nådd",

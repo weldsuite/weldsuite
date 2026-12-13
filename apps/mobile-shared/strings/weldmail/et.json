@@ -229,7 +229,10 @@
     "create": "Loo",
     "exists": "Selle nimega silt on juba olemas",
     "failed": "Silti ei saanud luua.",
-    "aiNote": "Tehisintellekt pole praegu saadaval. See silt sobib e-kirjadega, millele selle käsitsi paned."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "Punane",
@@ -300,6 +303,29 @@
     "sending": "Saatmine…",
     "formatting": "Vormindamine",
     "scheduleFor": "Ajasta · {time}"
+  },
+  "writeAi": {
+    "title": "Kirjuta tehisintellektiga",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "Toon",
+    "toneProfessional": "Professionaalne",
+    "toneFriendly": "Sõbralik",
+    "toneCasual": "Vabas stiilis",
+    "toneBrief": "Lühike",
+    "writeReply": "Write reply",
+    "writeEmail": "Kirjuta e-kiri",
+    "rewrite": "Kirjuta kirjutatu ümber",
+    "improve": "Improve",
+    "shorten": "Lühenda",
+    "expand": "Laienda",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "Tunnipiir täis",

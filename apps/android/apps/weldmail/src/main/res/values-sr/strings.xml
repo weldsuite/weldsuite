@@ -127,7 +127,10 @@
     <string name="weldmail_contact_set_field">Постави: %1$s…</string>
     <string name="weldmail_contact_team">Тим</string>
     <string name="weldmail_contact_title">Контакт</string>
-    <string name="weldmail_create_label_ai_note">Вештачка интелигенција тренутно није доступна. Ова ознака ће одговарати порукама на које је ручно примените.</string>
+    <string name="weldmail_create_label_ai_description">Which emails belong here?</string>
+    <string name="weldmail_create_label_ai_description_placeholder">Invoices, payment reminders and receipts</string>
+    <string name="weldmail_create_label_ai_note">AI puts incoming emails that match the description in this label. Each email it checks uses AI credits.</string>
+    <string name="weldmail_create_label_ai_sort">Sort with AI</string>
     <string name="weldmail_create_label_color">Боја</string>
     <string name="weldmail_create_label_create">Креирај</string>
     <string name="weldmail_create_label_exists">Ознака са овим називом већ постоји</string>
@@ -445,4 +448,25 @@
     <string name="weldmail_unsubscribe_open_page">Отвори страницу</string>
     <string name="weldmail_unsubscribe_still_sending">И даље шаље</string>
     <string name="weldmail_unsubscribe_unsubscribed">Одјављен</string>
+    <string name="weldmail_write_ai_expand">Прошири</string>
+    <string name="weldmail_write_ai_failed">AI couldn’t write this. Try again.</string>
+    <string name="weldmail_write_ai_formalize">More formal</string>
+    <string name="weldmail_write_ai_friendlier">Friendlier</string>
+    <string name="weldmail_write_ai_improve">Improve</string>
+    <string name="weldmail_write_ai_no_credits">Your workspace has run out of AI credits. A workspace admin can top them up.</string>
+    <string name="weldmail_write_ai_offline">You’re offline. Connect to write with AI.</string>
+    <string name="weldmail_write_ai_prompt_new">What should the email say?</string>
+    <string name="weldmail_write_ai_prompt_reply">What should the reply say? Leave it empty and AI writes a fitting reply.</string>
+    <string name="weldmail_write_ai_rewrite">Преформулиши написано</string>
+    <string name="weldmail_write_ai_shorten">Скрати</string>
+    <string name="weldmail_write_ai_title">Пиши помоћу ВИ</string>
+    <string name="weldmail_write_ai_tone">Тон</string>
+    <string name="weldmail_write_ai_tone_brief">Кратко</string>
+    <string name="weldmail_write_ai_tone_casual">Опуштено</string>
+    <string name="weldmail_write_ai_tone_friendly">Пријатељски</string>
+    <string name="weldmail_write_ai_tone_professional">Професионално</string>
+    <string name="weldmail_write_ai_working">Writing…</string>
+    <string name="weldmail_write_ai_write_email">Напиши е-поруку</string>
+    <string name="weldmail_write_ai_write_reply">Write reply</string>
+    <string name="weldmail_write_ai_written">Written with AI. Read it before you send.</string>
 </resources>

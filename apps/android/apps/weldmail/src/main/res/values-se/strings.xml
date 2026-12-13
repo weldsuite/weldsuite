@@ -127,7 +127,10 @@
     <string name="weldmail_contact_set_field">Mearrit %1$s…</string>
     <string name="weldmail_contact_team">Joavku</string>
     <string name="weldmail_contact_title">Oktavuohta</string>
-    <string name="weldmail_create_label_ai_note">AI ii leat olámuttos dál. Dát merkem heivvá e-poasttaide maid don ieš mearkkašat.</string>
+    <string name="weldmail_create_label_ai_description">Which emails belong here?</string>
+    <string name="weldmail_create_label_ai_description_placeholder">Invoices, payment reminders and receipts</string>
+    <string name="weldmail_create_label_ai_note">AI puts incoming emails that match the description in this label. Each email it checks uses AI credits.</string>
+    <string name="weldmail_create_label_ai_sort">Sort with AI</string>
     <string name="weldmail_create_label_color">Bivnnuha</string>
     <string name="weldmail_create_label_create">Ráhkat</string>
     <string name="weldmail_create_label_exists">Merkem dán nammain lea juo</string>
@@ -445,4 +448,25 @@
     <string name="weldmail_unsubscribe_open_page">Raba siiddu</string>
     <string name="weldmail_unsubscribe_still_sending">Ain sádde</string>
     <string name="weldmail_unsubscribe_unsubscribed">Gaskkaldahtton</string>
+    <string name="weldmail_write_ai_expand">Viiddit</string>
+    <string name="weldmail_write_ai_failed">AI couldn’t write this. Try again.</string>
+    <string name="weldmail_write_ai_formalize">More formal</string>
+    <string name="weldmail_write_ai_friendlier">Friendlier</string>
+    <string name="weldmail_write_ai_improve">Improve</string>
+    <string name="weldmail_write_ai_no_credits">Your workspace has run out of AI credits. A workspace admin can top them up.</string>
+    <string name="weldmail_write_ai_offline">You’re offline. Connect to write with AI.</string>
+    <string name="weldmail_write_ai_prompt_new">What should the email say?</string>
+    <string name="weldmail_write_ai_prompt_reply">What should the reply say? Leave it empty and AI writes a fitting reply.</string>
+    <string name="weldmail_write_ai_rewrite">Čále ođđasit maid leat čállán</string>
+    <string name="weldmail_write_ai_shorten">Oanehuhte</string>
+    <string name="weldmail_write_ai_title">Čále AI:in</string>
+    <string name="weldmail_write_ai_tone">Jietna</string>
+    <string name="weldmail_write_ai_tone_brief">Oanehaš</string>
+    <string name="weldmail_write_ai_tone_casual">Eahpedábálaš</string>
+    <string name="weldmail_write_ai_tone_friendly">Ustitlaš</string>
+    <string name="weldmail_write_ai_tone_professional">Ámmátlaš</string>
+    <string name="weldmail_write_ai_working">Writing…</string>
+    <string name="weldmail_write_ai_write_email">Čále e-poastta</string>
+    <string name="weldmail_write_ai_write_reply">Write reply</string>
+    <string name="weldmail_write_ai_written">Written with AI. Read it before you send.</string>
 </resources>

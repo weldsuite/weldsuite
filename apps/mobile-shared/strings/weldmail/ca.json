@@ -237,7 +237,10 @@
     "create": "Crea",
     "exists": "Ja existeix una etiqueta amb aquest nom",
     "failed": "No s'ha pogut crear l'etiqueta.",
-    "aiNote": "La IA no està disponible ara mateix. Aquesta etiqueta coincidirà amb els correus als quals l'apliquis manualment."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "Vermell",
@@ -308,6 +311,29 @@
     "sending": "Enviant…",
     "formatting": "Format",
     "scheduleFor": "Programa · {time}"
+  },
+  "writeAi": {
+    "title": "Escriu amb IA",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "To",
+    "toneProfessional": "Professional",
+    "toneFriendly": "Amable",
+    "toneCasual": "Informal",
+    "toneBrief": "Breu",
+    "writeReply": "Write reply",
+    "writeEmail": "Escriu un correu",
+    "rewrite": "Reescriu el que has escrit",
+    "improve": "Improve",
+    "shorten": "Escurça",
+    "expand": "Amplia",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "Límit per hora assolit",

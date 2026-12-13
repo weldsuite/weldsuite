@@ -126,7 +126,10 @@
     <string name="weldmail_contact_set_field">%1$s beállítása…</string>
     <string name="weldmail_contact_team">Csapat</string>
     <string name="weldmail_contact_title">Kapcsolat</string>
-    <string name="weldmail_create_label_ai_note">Az MI jelenleg nem érhető el. Ez a címke azokra az e-mailekre illeszkedik majd, amelyekre kézzel alkalmazza.</string>
+    <string name="weldmail_create_label_ai_description">Which emails belong here?</string>
+    <string name="weldmail_create_label_ai_description_placeholder">Invoices, payment reminders and receipts</string>
+    <string name="weldmail_create_label_ai_note">AI puts incoming emails that match the description in this label. Each email it checks uses AI credits.</string>
+    <string name="weldmail_create_label_ai_sort">Sort with AI</string>
     <string name="weldmail_create_label_color">Szín</string>
     <string name="weldmail_create_label_create">Létrehozás</string>
     <string name="weldmail_create_label_exists">Ilyen nevű címke már létezik</string>
@@ -432,4 +435,25 @@
     <string name="weldmail_unsubscribe_open_page">Oldal megnyitása</string>
     <string name="weldmail_unsubscribe_still_sending">Továbbra is küld</string>
     <string name="weldmail_unsubscribe_unsubscribed">Leiratkozva</string>
+    <string name="weldmail_write_ai_expand">Kibontás</string>
+    <string name="weldmail_write_ai_failed">AI couldn’t write this. Try again.</string>
+    <string name="weldmail_write_ai_formalize">More formal</string>
+    <string name="weldmail_write_ai_friendlier">Friendlier</string>
+    <string name="weldmail_write_ai_improve">Improve</string>
+    <string name="weldmail_write_ai_no_credits">Your workspace has run out of AI credits. A workspace admin can top them up.</string>
+    <string name="weldmail_write_ai_offline">You’re offline. Connect to write with AI.</string>
+    <string name="weldmail_write_ai_prompt_new">What should the email say?</string>
+    <string name="weldmail_write_ai_prompt_reply">What should the reply say? Leave it empty and AI writes a fitting reply.</string>
+    <string name="weldmail_write_ai_rewrite">Az Ön szövegének átírása</string>
+    <string name="weldmail_write_ai_shorten">Rövidítés</string>
+    <string name="weldmail_write_ai_title">Írás AI-val</string>
+    <string name="weldmail_write_ai_tone">Hangnem</string>
+    <string name="weldmail_write_ai_tone_brief">Tömör</string>
+    <string name="weldmail_write_ai_tone_casual">Közvetlen</string>
+    <string name="weldmail_write_ai_tone_friendly">Barátságos</string>
+    <string name="weldmail_write_ai_tone_professional">Szakmai</string>
+    <string name="weldmail_write_ai_working">Writing…</string>
+    <string name="weldmail_write_ai_write_email">E-mail írása</string>
+    <string name="weldmail_write_ai_write_reply">Write reply</string>
+    <string name="weldmail_write_ai_written">Written with AI. Read it before you send.</string>
 </resources>

@@ -127,7 +127,10 @@
     <string name="weldmail_contact_set_field">Imposta %1$s…</string>
     <string name="weldmail_contact_team">Team</string>
     <string name="weldmail_contact_title">Contatto</string>
-    <string name="weldmail_create_label_ai_note">L\'IA non è al momento disponibile. Questa etichetta corrisponderà alle email a cui la applichi manualmente.</string>
+    <string name="weldmail_create_label_ai_description">Which emails belong here?</string>
+    <string name="weldmail_create_label_ai_description_placeholder">Invoices, payment reminders and receipts</string>
+    <string name="weldmail_create_label_ai_note">AI puts incoming emails that match the description in this label. Each email it checks uses AI credits.</string>
+    <string name="weldmail_create_label_ai_sort">Sort with AI</string>
     <string name="weldmail_create_label_color">Colore</string>
     <string name="weldmail_create_label_create">Crea</string>
     <string name="weldmail_create_label_exists">Esiste già un\'etichetta con questo nome</string>
@@ -445,4 +448,25 @@
     <string name="weldmail_unsubscribe_open_page">Apri pagina</string>
     <string name="weldmail_unsubscribe_still_sending">Invio in corso</string>
     <string name="weldmail_unsubscribe_unsubscribed">Disiscritto</string>
+    <string name="weldmail_write_ai_expand">Espandi</string>
+    <string name="weldmail_write_ai_failed">AI couldn’t write this. Try again.</string>
+    <string name="weldmail_write_ai_formalize">More formal</string>
+    <string name="weldmail_write_ai_friendlier">Friendlier</string>
+    <string name="weldmail_write_ai_improve">Improve</string>
+    <string name="weldmail_write_ai_no_credits">Your workspace has run out of AI credits. A workspace admin can top them up.</string>
+    <string name="weldmail_write_ai_offline">You’re offline. Connect to write with AI.</string>
+    <string name="weldmail_write_ai_prompt_new">What should the email say?</string>
+    <string name="weldmail_write_ai_prompt_reply">What should the reply say? Leave it empty and AI writes a fitting reply.</string>
+    <string name="weldmail_write_ai_rewrite">Riscrivi quanto hai scritto</string>
+    <string name="weldmail_write_ai_shorten">Accorcia</string>
+    <string name="weldmail_write_ai_title">Scrivi con l\'AI</string>
+    <string name="weldmail_write_ai_tone">Tono</string>
+    <string name="weldmail_write_ai_tone_brief">Riepilogo</string>
+    <string name="weldmail_write_ai_tone_casual">Informale</string>
+    <string name="weldmail_write_ai_tone_friendly">Amichevole</string>
+    <string name="weldmail_write_ai_tone_professional">Professionale</string>
+    <string name="weldmail_write_ai_working">Writing…</string>
+    <string name="weldmail_write_ai_write_email">Scrivi email</string>
+    <string name="weldmail_write_ai_write_reply">Write reply</string>
+    <string name="weldmail_write_ai_written">Written with AI. Read it before you send.</string>
 </resources>

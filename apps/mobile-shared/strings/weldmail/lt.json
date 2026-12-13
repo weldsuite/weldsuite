@@ -245,7 +245,10 @@
     "create": "Sukurti",
     "exists": "Etiketė tokiu pavadinimu jau yra",
     "failed": "Etiketės nepavyko sukurti.",
-    "aiNote": "DI šiuo metu nepasiekiamas. Ši etiketė atitiks laiškus, kuriems ją pritaikysite rankiniu būdu."
+    "aiSort": "Sort with AI",
+    "aiDescription": "Which emails belong here?",
+    "aiDescriptionPlaceholder": "Invoices, payment reminders and receipts",
+    "aiNote": "AI puts incoming emails that match the description in this label. Each email it checks uses AI credits."
   },
   "colors": {
     "red": "Raudona",
@@ -316,6 +319,29 @@
     "sending": "Siunčiama…",
     "formatting": "Formatavimas",
     "scheduleFor": "Suplanuoti · {time}"
+  },
+  "writeAi": {
+    "title": "Rašyti su DI",
+    "promptReply": "What should the reply say? Leave it empty and AI writes a fitting reply.",
+    "promptNew": "What should the email say?",
+    "tone": "Tonas",
+    "toneProfessional": "Profesionalus",
+    "toneFriendly": "Draugiškas",
+    "toneCasual": "Neformalus",
+    "toneBrief": "Trumpas",
+    "writeReply": "Write reply",
+    "writeEmail": "Rašyti el. laišką",
+    "rewrite": "Perrašyti jūsų tekstą",
+    "improve": "Improve",
+    "shorten": "Sutrumpinti",
+    "expand": "Išplėsti",
+    "formalize": "More formal",
+    "friendlier": "Friendlier",
+    "working": "Writing…",
+    "written": "Written with AI. Read it before you send.",
+    "noCredits": "Your workspace has run out of AI credits. A workspace admin can top them up.",
+    "offline": "You’re offline. Connect to write with AI.",
+    "failed": "AI couldn’t write this. Try again."
   },
   "sendError": {
     "hourlyTitle": "Valandos limitas pasiektas",
