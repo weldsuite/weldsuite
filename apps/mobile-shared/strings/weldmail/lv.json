@@ -38,6 +38,7 @@
   },
   "drawer": {
     "title": "Pastkastes",
+    "accountsTitle": "Konti",
     "allInboxes": "Visi konti",
     "accounts": {
       "zero": "{count} kontu",
@@ -140,6 +141,11 @@
       "zero": "Adresāti ({count})",
       "one": "Adresāti ({count})",
       "other": "Adresāti ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Datums",
+      "security": "Drošība"
     },
     "attachments": {
       "zero": "{count} pielikumu",
@@ -254,9 +260,12 @@
     "to": "Līdz",
     "cc": "Cc",
     "bcc": "Bcc",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Tēma",
     "bodyPlaceholder": "Uzrakstiet savu ziņojumu…",
     "removeRecipient": "Noņemt {email}",
+    "removeRecipientAction": "Noņemt",
     "recipientRequired": "Pievienojiet vismaz vienu saņēmēju",
     "sendWithoutBodyTitle": "Vai sūtīt bez teksta?",
     "sendWithoutBodyMessage": "Šim e-pastam nav ziņojuma teksta. Vai tomēr sūtīt?",
@@ -369,10 +378,11 @@
   "search": {
     "placeholder": "Meklēt pastā",
     "hint": "Meklējiet e-pastus pēc sūtītāja, tēmas vai satura",
-    "noResults": "Nav atrasts neviens rezultāts",
-    "noResultsHint": "Mēģiniet meklēt citu frāzi",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Notīrīt meklēšanu",
     "clearFilter": "Notīrīt filtru",
+    "clearFilters": "Notīrīt filtrus",
     "filterLabel": "Etiķete",
     "filterFrom": "No",
     "filterTo": "Līdz",

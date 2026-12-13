@@ -39,6 +39,7 @@
   },
   "drawer": {
     "title": "Schránky",
+    "accountsTitle": "Účty",
     "allInboxes": "Všetky účty",
     "accounts": {
       "one": "{count} účet",
@@ -146,6 +147,11 @@
       "few": "Príjemcovia ({count})",
       "other": "Príjemcovia ({count})",
       "many": "Príjemcovia ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Dátum",
+      "security": "Bezpečnosť"
     },
     "attachments": {
       "one": "{count} príloha",
@@ -262,9 +268,12 @@
     "to": "Do",
     "cc": "Cc",
     "bcc": "Bcc",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Predmet",
     "bodyPlaceholder": "Napíšte svoju správu…",
     "removeRecipient": "Odstrániť {email}",
+    "removeRecipientAction": "Odstrániť",
     "recipientRequired": "Pridajte aspoň jedného príjemcu",
     "sendWithoutBodyTitle": "Odoslať bez textu?",
     "sendWithoutBodyMessage": "Tento e-mail nemá text správy. Odoslať ho aj tak?",
@@ -380,10 +389,11 @@
   "search": {
     "placeholder": "Hľadať v pošte",
     "hint": "Hľadajte e-maily podľa odosielateľa, predmetu alebo obsahu",
-    "noResults": "Nenašli sa žiadne výsledky",
-    "noResultsHint": "Skúste hľadať iný výraz",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Vymazať hľadanie",
     "clearFilter": "Zrušiť filter",
+    "clearFilters": "Vymazať filtre",
     "filterLabel": "Štítok",
     "filterFrom": "Od",
     "filterTo": "Do",

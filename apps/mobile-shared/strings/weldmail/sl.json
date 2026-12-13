@@ -39,6 +39,7 @@
   },
   "drawer": {
     "title": "Poštni predali",
+    "accountsTitle": "Konti",
     "allInboxes": "Vsi računi",
     "accounts": {
       "one": "{count} konto",
@@ -146,6 +147,11 @@
       "two": "Prejemniki ({count})",
       "few": "Prejemniki ({count})",
       "other": "Prejemniki ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Datum",
+      "security": "Varnost"
     },
     "attachments": {
       "one": "{count} priloga",
@@ -262,9 +268,12 @@
     "to": "Do",
     "cc": "Kp",
     "bcc": "Skp",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Zadeva",
     "bodyPlaceholder": "Napišite svoje sporočilo …",
     "removeRecipient": "Odstrani {email}",
+    "removeRecipientAction": "Odstrani",
     "recipientRequired": "Dodajte vsaj enega prejemnika",
     "sendWithoutBodyTitle": "Pošljem brez besedila?",
     "sendWithoutBodyMessage": "To e-poštno sporočilo nima besedila. Ga vseeno pošljem?",
@@ -380,10 +389,11 @@
   "search": {
     "placeholder": "Išči v pošti",
     "hint": "Iščite e-poštna sporočila po pošiljatelju, zadevi ali vsebini",
-    "noResults": "Ni rezultatov",
-    "noResultsHint": "Poskusite iskati drug izraz",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Počisti iskanje",
     "clearFilter": "Počisti filter",
+    "clearFilters": "Počisti filtre",
     "filterLabel": "Oznaka",
     "filterFrom": "Od",
     "filterTo": "Do",

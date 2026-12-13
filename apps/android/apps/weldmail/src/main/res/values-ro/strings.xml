@@ -65,6 +65,8 @@
     <string name="weldmail_compose_cc">Cc</string>
     <string name="weldmail_compose_choose_file">Alegeți fișierul</string>
     <string name="weldmail_compose_close">Închideți</string>
+    <string name="weldmail_compose_copies_hide">Hide Cc and Bcc</string>
+    <string name="weldmail_compose_copies_show">Show Cc and Bcc</string>
     <string name="weldmail_compose_formatting">Formatare</string>
     <string name="weldmail_compose_forward_title">Redirecționați</string>
     <string name="weldmail_compose_forwarded_message">Mesaj redirecționat</string>
@@ -82,6 +84,7 @@
     <string name="weldmail_compose_recipient_required">Adăugați cel puțin un destinatar</string>
     <string name="weldmail_compose_remove_attachment">Eliminați %1$s</string>
     <string name="weldmail_compose_remove_recipient">Eliminați %1$s</string>
+    <string name="weldmail_compose_remove_recipient_action">Eliminați</string>
     <string name="weldmail_compose_reply_all_title">Răspundeți tuturor</string>
     <string name="weldmail_compose_reply_title">Răspundeți</string>
     <string name="weldmail_compose_schedule">Programați trimiterea</string>
@@ -138,6 +141,7 @@
         <item quantity="few">%1$d conturi</item>
         <item quantity="other">%1$d de conturi</item>
     </plurals>
+    <string name="weldmail_drawer_accounts_title">Conturi</string>
     <string name="weldmail_drawer_add_account">Adăugați cont</string>
     <string name="weldmail_drawer_add_label">Adăugați etichetă</string>
     <string name="weldmail_drawer_all_inboxes">Toate conturile</string>
@@ -244,6 +248,9 @@
         <item quantity="other">%1$d de mesaje în această conversație</item>
     </plurals>
     <string name="weldmail_message_delete">Ștergeți</string>
+    <string name="weldmail_message_details_date">Dată</string>
+    <string name="weldmail_message_details_reply_to">Reply to</string>
+    <string name="weldmail_message_details_security">Securitate</string>
     <string name="weldmail_message_download_failed">„%1$s” nu a putut fi descărcat. Verificați conexiunea și încercați din nou.</string>
     <string name="weldmail_message_downloading">Se descarcă „%1$s”…</string>
     <string name="weldmail_message_forward">Redirecționați</string>
@@ -278,6 +285,7 @@
     <string name="weldmail_search_anyone">Oricine</string>
     <string name="weldmail_search_clear">Ștergeți căutarea</string>
     <string name="weldmail_search_clear_filter">Ștergeți filtrul</string>
+    <string name="weldmail_search_clear_filters">Ștergeți filtrele</string>
     <string name="weldmail_search_filter_attachment">Atașament</string>
     <string name="weldmail_search_filter_date">Dată</string>
     <string name="weldmail_search_filter_from">De la</string>
@@ -288,8 +296,8 @@
     <string name="weldmail_search_hint">Căutați e-mailuri după expeditor, subiect sau conținut</string>
     <string name="weldmail_search_me">Eu</string>
     <string name="weldmail_search_no_attachment">Fără atașament</string>
-    <string name="weldmail_search_no_results">Niciun rezultat găsit</string>
-    <string name="weldmail_search_no_results_hint">Încercați să căutați un alt termen</string>
+    <string name="weldmail_search_no_results_filters">Nothing found with these filters</string>
+    <string name="weldmail_search_no_results_for">Nothing found for “%1$s”</string>
     <string name="weldmail_search_placeholder">Căutați în poștă</string>
     <string name="weldmail_search_read">Citite</string>
     <string name="weldmail_search_this_month">Luna aceasta</string>

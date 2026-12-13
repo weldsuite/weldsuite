@@ -37,6 +37,7 @@
   },
   "drawer": {
     "title": "Postafiókok",
+    "accountsTitle": "Számlák",
     "allInboxes": "Minden számla",
     "accounts": {
       "one": "{count} számla",
@@ -134,6 +135,11 @@
     "recipients": {
       "one": "Címzettek ({count})",
       "other": "Címzettek ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Dátum",
+      "security": "Biztonság"
     },
     "attachments": {
       "one": "{count} melléklet",
@@ -246,9 +252,12 @@
     "to": "Eddig",
     "cc": "Másolat",
     "bcc": "Titkos másolat",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Tárgy",
     "bodyPlaceholder": "Írja meg az üzenetét…",
     "removeRecipient": "{email} eltávolítása",
+    "removeRecipientAction": "Eltávolítás",
     "recipientRequired": "Adjon hozzá legalább egy címzettet",
     "sendWithoutBodyTitle": "Elküldi szöveg nélkül?",
     "sendWithoutBodyMessage": "Ennek az e-mailnek nincs üzenetszövege. Mégis elküldi?",
@@ -358,10 +367,11 @@
   "search": {
     "placeholder": "Keresés a levelezésben",
     "hint": "E-mailek keresése feladó, tárgy vagy tartalom szerint",
-    "noResults": "Nincs találat",
-    "noResultsHint": "Próbáljon másik kifejezést keresni",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Keresés törlése",
     "clearFilter": "Szűrő törlése",
+    "clearFilters": "Szűrők törlése",
     "filterLabel": "Felirat",
     "filterFrom": "Ettől",
     "filterTo": "Eddig",

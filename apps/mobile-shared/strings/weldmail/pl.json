@@ -39,6 +39,7 @@
   },
   "drawer": {
     "title": "Skrzynki",
+    "accountsTitle": "Konta",
     "allInboxes": "Wszystkie konta",
     "accounts": {
       "one": "{count} konto",
@@ -146,6 +147,11 @@
       "few": "Odbiorcy ({count})",
       "many": "Odbiorcy ({count})",
       "other": "Odbiorcy ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Data",
+      "security": "Bezpieczeństwo"
     },
     "attachments": {
       "one": "{count} załącznik",
@@ -262,9 +268,12 @@
     "to": "Do",
     "cc": "DW",
     "bcc": "UDW",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Temat",
     "bodyPlaceholder": "Napisz wiadomość…",
     "removeRecipient": "Usuń {email}",
+    "removeRecipientAction": "Usuń",
     "recipientRequired": "Dodaj co najmniej jednego odbiorcę",
     "sendWithoutBodyTitle": "Wysłać bez tekstu?",
     "sendWithoutBodyMessage": "Ten e-mail nie ma treści. Wysłać mimo to?",
@@ -380,10 +389,11 @@
   "search": {
     "placeholder": "Szukaj w poczcie",
     "hint": "Szukaj e-maili według nadawcy, tematu lub treści",
-    "noResults": "Nie znaleziono wyników",
-    "noResultsHint": "Spróbuj wyszukać inną frazę",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Wyczyść wyszukiwanie",
     "clearFilter": "Wyczyść filtr",
+    "clearFilters": "Wyczyść filtry",
     "filterLabel": "Etykieta",
     "filterFrom": "Od",
     "filterTo": "Do",

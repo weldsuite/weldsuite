@@ -67,6 +67,8 @@
     <string name="weldmail_compose_cc">Cc</string>
     <string name="weldmail_compose_choose_file">Roghnaigh comhad</string>
     <string name="weldmail_compose_close">Dún</string>
+    <string name="weldmail_compose_copies_hide">Hide Cc and Bcc</string>
+    <string name="weldmail_compose_copies_show">Show Cc and Bcc</string>
     <string name="weldmail_compose_formatting">Formáidiú</string>
     <string name="weldmail_compose_forward_title">Seol ar aghaidh</string>
     <string name="weldmail_compose_forwarded_message">Teachtaireacht chuir ar aghaidh</string>
@@ -84,6 +86,7 @@
     <string name="weldmail_compose_recipient_required">Cuir faighteoir amháin ar a laghad leis</string>
     <string name="weldmail_compose_remove_attachment">Bain %1$s</string>
     <string name="weldmail_compose_remove_recipient">Bain %1$s</string>
+    <string name="weldmail_compose_remove_recipient_action">Bain</string>
     <string name="weldmail_compose_reply_all_title">Freagair gach duine</string>
     <string name="weldmail_compose_reply_title">Freagair</string>
     <string name="weldmail_compose_schedule">Sceidealaigh seoladh</string>
@@ -142,6 +145,7 @@
         <item quantity="many">%1$d gcuntas</item>
         <item quantity="other">%1$d cuntas</item>
     </plurals>
+    <string name="weldmail_drawer_accounts_title">Cuntais</string>
     <string name="weldmail_drawer_add_account">Cuir cuntas leis</string>
     <string name="weldmail_drawer_add_label">Cuir lipéad leis</string>
     <string name="weldmail_drawer_all_inboxes">Gach cuntas</string>
@@ -258,6 +262,9 @@
         <item quantity="other">%1$d teachtaireacht sa chomhrá seo</item>
     </plurals>
     <string name="weldmail_message_delete">Scrios</string>
+    <string name="weldmail_message_details_date">Dáta</string>
+    <string name="weldmail_message_details_reply_to">Reply to</string>
+    <string name="weldmail_message_details_security">Slándáil</string>
     <string name="weldmail_message_download_failed">Níorbh fhéidir “%1$s” a íoslódáil. Seiceáil do cheangal agus bain triail eile as.</string>
     <string name="weldmail_message_downloading">“%1$s” á íoslódáil…</string>
     <string name="weldmail_message_forward">Seol ar aghaidh</string>
@@ -294,6 +301,7 @@
     <string name="weldmail_search_anyone">Duine ar bith</string>
     <string name="weldmail_search_clear">Glan an cuardach</string>
     <string name="weldmail_search_clear_filter">Glan an scagaire</string>
+    <string name="weldmail_search_clear_filters">Glan na scagairí</string>
     <string name="weldmail_search_filter_attachment">Ceangaltán</string>
     <string name="weldmail_search_filter_date">Dáta</string>
     <string name="weldmail_search_filter_from">Ó</string>
@@ -304,8 +312,8 @@
     <string name="weldmail_search_hint">Cuardaigh ríomhphoist de réir seoltóra, ábhair nó inneachair</string>
     <string name="weldmail_search_me">Mise</string>
     <string name="weldmail_search_no_attachment">Gan ceangaltán</string>
-    <string name="weldmail_search_no_results">Gan aon torthaí</string>
-    <string name="weldmail_search_no_results_hint">Bain triail as téarma cuardaigh eile</string>
+    <string name="weldmail_search_no_results_filters">Nothing found with these filters</string>
+    <string name="weldmail_search_no_results_for">Nothing found for “%1$s”</string>
     <string name="weldmail_search_placeholder">Cuardaigh sa phost</string>
     <string name="weldmail_search_read">Léite</string>
     <string name="weldmail_search_this_month">An mhí seo</string>

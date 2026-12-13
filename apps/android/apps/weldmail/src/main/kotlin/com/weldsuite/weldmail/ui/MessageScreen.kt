@@ -1,5 +1,6 @@
 package com.weldsuite.weldmail.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,8 +17,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -29,6 +32,9 @@ import androidx.compose.material.icons.automirrored.outlined.ReplyAll
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.Archive
+import androidx.compose.material.icons.outlined.AttachFile
+import androidx.compose.material.icons.outlined.Cancel
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Done
@@ -42,12 +48,12 @@ import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material.icons.outlined.Slideshow
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -71,10 +77,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -296,23 +307,31 @@ fun MessageScreen(
             )
         },
         bottomBar = {
-            Column(Modifier.navigationBarsPadding()) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = Tokens.Spacing.l, vertical = Tokens.Spacing.m),
-                    horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
-                ) {
-                    ActionButton(R.string.weldmail_message_reply, Icons.AutoMirrored.Outlined.Reply, Modifier.weight(1f).tagged("reply")) {
+            // As on iOS: the usual answer as a black pill (Reply all when the
+            // message went to more people, else Reply), the others as light
+            // circles, floating with no bar behind them.
+            Row(
+                Modifier
+                    .navigationBarsPadding()
+                    .fillMaxWidth()
+                    .padding(horizontal = Tokens.Spacing.l, vertical = Tokens.Spacing.s),
+                horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (canReplyAll) {
+                    ReplyButton(R.string.weldmail_message_reply_all, Icons.AutoMirrored.Outlined.ReplyAll, Modifier.weight(1f).tagged("reply-all")) {
+                        reply(newest, ComposeMode.REPLY_ALL)
+                    }
+                    CircleAction(R.string.weldmail_message_reply, Icons.AutoMirrored.Outlined.Reply, Modifier.tagged("reply")) {
                         reply(newest, ComposeMode.REPLY)
                     }
-                    if (canReplyAll) {
-                        ActionButton(R.string.weldmail_message_reply_all, Icons.AutoMirrored.Outlined.ReplyAll, Modifier.weight(1f).tagged("reply-all")) {
-                            reply(newest, ComposeMode.REPLY_ALL)
-                        }
+                } else {
+                    ReplyButton(R.string.weldmail_message_reply, Icons.AutoMirrored.Outlined.Reply, Modifier.weight(1f).tagged("reply")) {
+                        reply(newest, ComposeMode.REPLY)
                     }
-                    ActionButton(R.string.weldmail_message_forward, Icons.AutoMirrored.Outlined.Forward, Modifier.weight(1f).tagged("forward")) {
-                        reply(newest, ComposeMode.FORWARD)
-                    }
+                }
+                CircleAction(R.string.weldmail_message_forward, Icons.AutoMirrored.Outlined.Forward, Modifier.tagged("forward")) {
+                    reply(newest, ComposeMode.FORWARD)
                 }
             }
         },
@@ -324,15 +343,14 @@ fun MessageScreen(
                 .verticalScroll(rememberScrollState())
                 .tagged("message-screen"),
         ) {
-            // The subject, with the conversation's size and the message's own labels.
-            Row(Modifier.padding(start = Tokens.Spacing.l, end = Tokens.Spacing.l, top = Tokens.Spacing.xs, bottom = Tokens.Spacing.m), verticalAlignment = Alignment.Top) {
-                Text(
-                    current.subject?.takeIf { it.isNotBlank() } ?: stringResource(R.string.weldmail_common_no_subject),
-                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp, lineHeight = 26.sp),
-                    modifier = Modifier.weight(1f, fill = false).tagged("message-subject"),
-                )
-                if (conversation.size > 1) CountBadge(conversation.size, Modifier.padding(start = Tokens.Spacing.s, top = 4.dp), height = 18.dp)
-            }
+            // The subject, with the message's own labels.
+            Text(
+                current.subject?.takeIf { it.isNotBlank() } ?: stringResource(R.string.weldmail_common_no_subject),
+                style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp, lineHeight = 26.sp),
+                modifier = Modifier
+                    .padding(start = Tokens.Spacing.l, end = Tokens.Spacing.l, top = Tokens.Spacing.xs, bottom = Tokens.Spacing.m)
+                    .tagged("message-subject"),
+            )
             val shown = MailLogic.displayLabels(current.labels)
             if (shown.isNotEmpty()) {
                 val colors = labelState.custom.associate { it.name to it.color }
@@ -354,7 +372,7 @@ fun MessageScreen(
                 )
             }
             // The newest message, open at the bottom of the conversation.
-            NewestHeader(newest, store.ownAddresses, onStar = { star(newest, !newest.isStarred) }, onReply = { reply(newest, ComposeMode.REPLY) }, onContact = onContact)
+            NewestHeader(newest, store.ownAddresses, onStar = { star(newest, !newest.isStarred) }, onContact = onContact)
             UnsubscribeChip(store, newest)
             Box(Modifier.padding(top = Tokens.Spacing.s, bottom = Tokens.Spacing.l)) {
                 val html = newest.htmlBody
@@ -413,24 +431,53 @@ private fun MenuItem(label: Int, icon: ImageVector, modifier: Modifier = Modifie
     )
 }
 
-/** Reply, Reply all, Forward: the platform's bordered, muted `rounded-lg` buttons under the message. */
+/** The usual answer under the message: a black pill (white in dark mode). */
 @Composable
-private fun ActionButton(label: Int, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) {
-    OutlinedButton(
-        onClick = onClick,
-        modifier = modifier,
-        shape = MaterialTheme.shapes.medium,
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
-        contentPadding = PaddingValues(horizontal = Tokens.Spacing.m, vertical = Tokens.Spacing.s),
+private fun ReplyButton(label: Int, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) {
+    val ink = MaterialTheme.colorScheme.surface
+    Row(
+        modifier
+            .height(GlassControlSize)
+            .shadow(3.dp, CircleShape)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.onSurface)
+            .clickable(onClick = onClick)
+            .semantics { role = Role.Button }
+            .padding(horizontal = Tokens.Spacing.l),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp))
+        Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(18.dp))
         Text(
             stringResource(label),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(start = Tokens.Spacing.s),
         )
+    }
+}
+
+/** Reply or Forward beside the black pill: the icon in a light circle, its name for TalkBack. */
+@Composable
+private fun CircleAction(label: Int, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) {
+    val name = stringResource(label)
+    Box(
+        modifier
+            .size(GlassControlSize)
+            .shadow(3.dp, CircleShape)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surface)
+            .clickable(onClick = onClick)
+            .semantics {
+                contentDescription = name
+                role = Role.Button
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -465,12 +512,12 @@ private fun SmallIconButton(icon: ImageVector, description: String, onClick: () 
 }
 
 /**
- * The newest message's header: the sender (name, then the address) with who
- * it went to, the date, star and reply. The recipients line opens the list of
- * every recipient, as the platform's recipients popover.
+ * The newest message's header: the sender with who it went to, the date and
+ * star. Replying is the bar at the bottom. The recipients line opens the
+ * message's details, as the platform's popover.
  */
 @Composable
-private fun NewestHeader(message: MailMessage, selfAddresses: List<String>, onStar: () -> Unit, onReply: () -> Unit, onContact: (String) -> Unit) {
+private fun NewestHeader(message: MailMessage, selfAddresses: List<String>, onStar: () -> Unit, onContact: (String) -> Unit) {
     var details by remember(message.id) { mutableStateOf(false) }
     val sender = message.senderName ?: stringResource(R.string.weldmail_common_no_sender)
     val senderEmail = message.from?.email.orEmpty()
@@ -484,41 +531,33 @@ private fun NewestHeader(message: MailMessage, selfAddresses: List<String>, onSt
                 modifier = Modifier.clickable { onContact(contactKey) }.tagged("open-contact"),
             )
             Column(Modifier.weight(1f).padding(start = Tokens.Spacing.m)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        sender,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false).clickable { onContact(contactKey) },
-                    )
-                    if (senderEmail.isNotBlank() && senderEmail != sender) {
+                // The sender's address is in the details, under From.
+                Text(
+                    sender,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.clickable { onContact(contactKey) },
+                )
+                Box {
+                    Row(Modifier.clickable { details = !details }.tagged("toggle-details"), verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "<$senderEmail>",
-                            style = MaterialTheme.typography.bodySmall,
+                            toLine(message, selfAddresses),
+                            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
                             color = muted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(start = 6.dp).weight(1f, fill = false),
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        Icon(
+                            if (details) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                            contentDescription = stringResource(if (details) R.string.weldmail_message_hide_details else R.string.weldmail_message_show_details),
+                            tint = muted,
+                            modifier = Modifier.size(16.dp),
                         )
                     }
-                }
-                Row(Modifier.clickable { details = !details }.tagged("toggle-details"), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        toLine(message, selfAddresses),
-                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
-                        color = muted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    Icon(
-                        if (details) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                        contentDescription = stringResource(if (details) R.string.weldmail_message_hide_details else R.string.weldmail_message_show_details),
-                        tint = muted,
-                        modifier = Modifier.size(16.dp),
-                    )
+                    DetailsDropdown(details, { details = false }, message, onContact)
                 }
             }
             Text(dateText(message.listDate, withTime = true), style = MaterialTheme.typography.bodySmall, color = muted, modifier = Modifier.padding(start = Tokens.Spacing.s))
@@ -527,61 +566,149 @@ private fun NewestHeader(message: MailMessage, selfAddresses: List<String>, onSt
             } else {
                 SmallIconButton(Icons.Outlined.StarOutline, stringResource(R.string.weldmail_message_star), onStar)
             }
-            SmallIconButton(Icons.AutoMirrored.Outlined.Reply, stringResource(R.string.weldmail_message_reply), onReply)
         }
-        if (details) RecipientsPanel(message, onContact)
     }
 }
 
-/** Every recipient, To then Cc, as the platform's "Recipients (n)" list. */
+/**
+ * The arrow after "aan mij": the message's details, as the platform's details
+ * popover and Gmail list them: from, to, cc, bcc, date, subject and the sender
+ * checks the server ran. The sender's address lives here rather than on the
+ * header line.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RecipientsPanel(message: MailMessage, onContact: (String) -> Unit) {
-    val all = message.to.map { it to false } + message.cc.map { it to true }
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    Column(
-        Modifier
-            .padding(top = Tokens.Spacing.m, end = Tokens.Spacing.s)
-            .fillMaxWidth()
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small),
+private fun MessageDetails(message: MailMessage, onContact: (String) -> Unit, modifier: Modifier = Modifier) {
+    val rows = buildList {
+        message.from?.takeIf { it.email.isNotBlank() }?.let { from ->
+            add(DetailRow(stringResource(R.string.weldmail_compose_from)) { DetailPeople(listOf(from), onContact) })
+        }
+        message.replyTo
+            ?.takeIf { it.email.isNotBlank() && !it.email.equals(message.from?.email, ignoreCase = true) }
+            ?.let { replyTo ->
+                add(DetailRow(stringResource(R.string.weldmail_message_details_reply_to)) { DetailPeople(listOf(replyTo), onContact) })
+            }
+        listOf(
+            R.string.weldmail_compose_to to message.to,
+            R.string.weldmail_compose_cc to message.cc,
+            R.string.weldmail_compose_bcc to message.bcc,
+        ).forEach { (label, list) ->
+            if (list.isNotEmpty()) add(DetailRow(stringResource(label)) { DetailPeople(list, onContact) })
+        }
+        fullTime(message.sentDate).takeIf { it.isNotEmpty() }?.let { date ->
+            add(DetailRow(stringResource(R.string.weldmail_message_details_date)) { DetailText(date) })
+        }
+        message.subject?.takeIf { it.isNotEmpty() }?.let { subject ->
+            add(DetailRow(stringResource(R.string.weldmail_compose_subject)) { DetailText(subject) })
+        }
+        val checks = listOf("SPF" to message.spfStatus, "DKIM" to message.dkimStatus, "DMARC" to message.dmarcStatus)
+            .mapNotNull { (name, status) -> status?.takeIf { it.isNotEmpty() }?.let { name to it } }
+        if (checks.isNotEmpty()) {
+            add(DetailRow(stringResource(R.string.weldmail_message_details_security)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.m), verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.xs)) {
+                    checks.forEach { (name, status) -> SecurityCheck(name, status) }
+                }
+            })
+        }
+    }
+    Column(modifier.fillMaxWidth()) {
+        rows.forEachIndexed { index, (label, value) ->
+            if (index > 0) HorizontalDivider(color = rowLineColor())
+            Row(Modifier.padding(vertical = Tokens.Spacing.s)) {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.width(DetailLabelWidth).padding(top = 1.dp),
+                )
+                Box(Modifier.weight(1f)) { value() }
+            }
+        }
+    }
+}
+
+/** A starred or attachment mark beside a closed thread message's date, as the inbox row draws one. */
+@Composable
+private fun ThreadMark(icon: ImageVector, tint: Color, description: String) {
+    Icon(icon, contentDescription = description, tint = tint, modifier = Modifier.padding(end = Tokens.Spacing.s).size(14.dp))
+}
+
+/** The details floating under the arrow, over the email, as the platform's popover. */
+@Composable
+private fun DetailsDropdown(open: Boolean, onDismiss: () -> Unit, message: MailMessage, onContact: (String) -> Unit) {
+    DropdownMenu(
+        expanded = open,
+        onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(Tokens.Radius.xlarge),
+        containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        Text(
-            pluralStringResource(R.plurals.weldmail_message_recipients, all.size, all.size),
-            style = MaterialTheme.typography.labelMedium,
-            color = muted,
-            modifier = Modifier.padding(horizontal = Tokens.Spacing.m, vertical = Tokens.Spacing.s),
+        MessageDetails(
+            message,
+            onContact = { email ->
+                onDismiss()
+                onContact(email)
+            },
+            modifier = Modifier.width(DetailsWidth).padding(horizontal = Tokens.Spacing.l),
         )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Column(Modifier.padding(vertical = Tokens.Spacing.xs)) {
-            all.forEach { (address, isCc) ->
-                val name = address.name?.takeIf { it.isNotBlank() } ?: MailLogic.displayName(address.email)
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable { onContact(address.email.ifBlank { name }) }
-                        .padding(horizontal = Tokens.Spacing.m, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    MailAvatar(name, url = address.avatarUrl)
-                    Column(Modifier.weight(1f).padding(start = Tokens.Spacing.m)) {
-                        Text(name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(address.email, style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                            if (isCc) {
-                                Text(
-                                    stringResource(R.string.weldmail_compose_cc).uppercase(),
-                                    fontSize = 10.sp,
-                                    color = muted,
-                                    modifier = Modifier
-                                        .padding(start = Tokens.Spacing.xs)
-                                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(4.dp))
-                                        .padding(horizontal = 4.dp),
-                                )
-                            }
-                        }
-                    }
+    }
+}
+
+/** How wide the floating details are: room for a long address beside the labels. */
+private val DetailsWidth = 340.dp
+
+/** One line of the details: its label, and what it shows. */
+private data class DetailRow(val label: String, val value: @Composable () -> Unit)
+
+private val DetailLabelWidth = 88.dp
+
+@Composable
+private fun DetailText(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyMedium)
+}
+
+/** Each person on two lines, the name over the address; a tap opens the contact. */
+@Composable
+private fun DetailPeople(list: List<MailAddress>, onContact: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
+        list.forEach { address ->
+            val name = address.name?.takeIf { it.isNotBlank() }
+            Column(Modifier.fillMaxWidth().clickable { onContact(address.email.ifBlank { name.orEmpty() }) }) {
+                Text(name ?: address.email, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (name != null) {
+                    Text(
+                        address.email,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }
+    }
+}
+
+/** One SPF, DKIM or DMARC result: green when it passed, red when it failed. */
+@Composable
+private fun SecurityCheck(name: String, status: String) {
+    val passed = status == "pass"
+    val failed = status == "fail" || status == "softfail"
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            when {
+                passed -> Icons.Outlined.CheckCircle
+                failed -> Icons.Outlined.Cancel
+                else -> Icons.Outlined.RemoveCircleOutline
+            },
+            contentDescription = null,
+            tint = when {
+                passed -> Tokens.Status.success.current()
+                failed -> Tokens.Status.danger.current()
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            modifier = Modifier.size(14.dp),
+        )
+        Text("$name $status", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = Tokens.Spacing.xs))
     }
 }
 
@@ -775,6 +902,7 @@ private fun ThreadMessage(
     onContact: (String) -> Unit,
 ) {
     var expanded by remember(message.id) { mutableStateOf(false) }
+    var details by remember(message.id) { mutableStateOf(false) }
     var more by remember { mutableStateOf(false) }
     val sender = message.senderName ?: stringResource(R.string.weldmail_common_no_sender)
     val senderEmail = message.from?.email.orEmpty()
@@ -782,38 +910,73 @@ private fun ThreadMessage(
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable { expanded = !expanded }
-            .padding(start = Tokens.Spacing.l, end = Tokens.Spacing.s, top = Tokens.Spacing.m, bottom = Tokens.Spacing.m)
+            .clickable {
+                expanded = !expanded
+                if (!expanded) details = false
+            }
+            .padding(start = Tokens.Spacing.l, end = if (expanded) Tokens.Spacing.s else Tokens.Spacing.l, top = Tokens.Spacing.m, bottom = Tokens.Spacing.m)
             .tagged("thread-message"),
-        verticalAlignment = if (expanded) Alignment.CenterVertically else Alignment.Top,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         MailAvatar(
             sender,
             url = message.from?.avatarUrl,
-            modifier = Modifier.padding(top = if (expanded) 0.dp else 2.dp).clickable { onContact(senderEmail.ifBlank { sender }) },
+            modifier = Modifier.clickable { onContact(senderEmail.ifBlank { sender }) },
         )
         Column(Modifier.weight(1f).padding(start = Tokens.Spacing.m)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(sender, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                if (expanded && senderEmail.isNotBlank() && senderEmail != sender) {
-                    Text("<$senderEmail>", style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 6.dp).weight(1f, fill = false))
-                }
-            }
             Text(
-                if (expanded) toLine(message, selfAddresses) else message.preview.orEmpty(),
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
-                color = muted,
+                sender,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (expanded) {
+                Box {
+                    Row(Modifier.clickable { details = !details }, verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            toLine(message, selfAddresses),
+                            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
+                            color = muted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        Icon(
+                            if (details) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                            contentDescription = stringResource(if (details) R.string.weldmail_message_hide_details else R.string.weldmail_message_show_details),
+                            tint = muted,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                    DetailsDropdown(details, { details = false }, message, onContact)
+                }
+            } else {
+                Text(
+                    message.preview.orEmpty(),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
+                    color = muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
-        Text(dateText(message.listDate, withTime = true), style = MaterialTheme.typography.bodySmall, color = muted, modifier = Modifier.padding(start = Tokens.Spacing.s))
-        if (message.isStarred) {
-            SmallIconButton(Icons.Filled.Star, stringResource(R.string.weldmail_message_unstar), { onStar(false) }, MailColors.star)
-        } else {
-            SmallIconButton(Icons.Outlined.StarOutline, stringResource(R.string.weldmail_message_star), { onStar(true) })
+        if (!expanded) {
+            // Closed: the date, with a starred or attachment mark, in a column of
+            // its own, centred on the row and clear of the snippet.
+            Row(Modifier.padding(start = Tokens.Spacing.l), verticalAlignment = Alignment.CenterVertically) {
+                if (message.hasAttachments) ThreadMark(Icons.Outlined.AttachFile, muted, stringResource(R.string.weldmail_inbox_has_attachments))
+                if (message.isStarred) ThreadMark(Icons.Filled.Star, MailColors.star, stringResource(R.string.weldmail_inbox_is_starred))
+                Text(dateText(message.listDate, withTime = true), style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1)
+            }
         }
         if (expanded) {
+            Text(dateText(message.listDate, withTime = true), style = MaterialTheme.typography.bodySmall, color = muted, modifier = Modifier.padding(start = Tokens.Spacing.s))
+            if (message.isStarred) {
+                SmallIconButton(Icons.Filled.Star, stringResource(R.string.weldmail_message_unstar), { onStar(false) }, MailColors.star)
+            } else {
+                SmallIconButton(Icons.Outlined.StarOutline, stringResource(R.string.weldmail_message_star), { onStar(true) })
+            }
             SmallIconButton(Icons.AutoMirrored.Outlined.Reply, stringResource(R.string.weldmail_message_reply), { onReply(ComposeMode.REPLY) })
             Box {
                 SmallIconButton(Icons.Outlined.MoreVert, stringResource(R.string.weldmail_message_more), { more = true })

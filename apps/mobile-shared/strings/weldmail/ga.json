@@ -40,6 +40,7 @@
   },
   "drawer": {
     "title": "Boscaí poist",
+    "accountsTitle": "Cuntais",
     "allInboxes": "Gach cuntas",
     "accounts": {
       "one": "{count} chuntas",
@@ -152,6 +153,11 @@
       "few": "Faighteoirí ({count})",
       "many": "Faighteoirí ({count})",
       "other": "Faighteoirí ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Dáta",
+      "security": "Slándáil"
     },
     "attachments": {
       "one": "{count} cheangaltán",
@@ -270,9 +276,12 @@
     "to": "Chuig",
     "cc": "Cc",
     "bcc": "Bcc",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Ábhar",
     "bodyPlaceholder": "Scríobh do theachtaireacht…",
     "removeRecipient": "Bain {email}",
+    "removeRecipientAction": "Bain",
     "recipientRequired": "Cuir faighteoir amháin ar a laghad leis",
     "sendWithoutBodyTitle": "An seolfar gan téacs?",
     "sendWithoutBodyMessage": "Níl aon téacs teachtaireachta sa ríomhphost seo. An seolfar mar sin féin é?",
@@ -391,10 +400,11 @@
   "search": {
     "placeholder": "Cuardaigh sa phost",
     "hint": "Cuardaigh ríomhphoist de réir seoltóra, ábhair nó inneachair",
-    "noResults": "Gan aon torthaí",
-    "noResultsHint": "Bain triail as téarma cuardaigh eile",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Glan an cuardach",
     "clearFilter": "Glan an scagaire",
+    "clearFilters": "Glan na scagairí",
     "filterLabel": "Lipéad",
     "filterFrom": "Ó",
     "filterTo": "Chuig",

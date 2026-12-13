@@ -38,6 +38,7 @@
   },
   "drawer": {
     "title": "Poastaboksat",
+    "accountsTitle": "Konttot",
     "allInboxes": "Buot konttot",
     "accounts": {
       "one": "{count} konto",
@@ -140,6 +141,11 @@
       "one": "Vuostáiváldit ({count})",
       "two": "Vuostáiváldit ({count})",
       "other": "Vuostáiváldit ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Dáhta",
+      "security": "Sihkkarvuohta"
     },
     "attachments": {
       "one": "{count} mielddus",
@@ -254,9 +260,12 @@
     "to": "Gosa",
     "cc": "Cc",
     "bcc": "Bcc",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Fáddá",
     "bodyPlaceholder": "Čále du dieđu…",
     "removeRecipient": "Váldde eret {email}",
+    "removeRecipientAction": "Eret váldit",
     "recipientRequired": "Lasit unnimusat ovtta vuostáiváldi",
     "sendWithoutBodyTitle": "Sáddet teakstakeahttá?",
     "sendWithoutBodyMessage": "Dán e-poastas ii leat dieđuteaksta. Sáddet dan dattetge?",
@@ -369,10 +378,11 @@
   "search": {
     "placeholder": "Ohcca poastta siste",
     "hint": "Ohcat e-poasttaid sáddejeaddji, fáddá dahje sisdoalu mielde",
-    "noResults": "Ii gávdnon bohtosat",
-    "noResultsHint": "Geahččal ohcat eará sáni",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Čorge ohcama",
     "clearFilter": "Sihkkut siidduid",
+    "clearFilters": "Čorge siiddut",
     "filterLabel": "Merkem",
     "filterFrom": "Gos",
     "filterTo": "Gosa",

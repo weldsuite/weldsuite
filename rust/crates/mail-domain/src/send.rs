@@ -1104,6 +1104,7 @@ pub async fn send_and_persist(
         to: Set(addresses(&data.to)),
         cc: Set(data.cc.as_ref().map(|c| addresses(c))),
         bcc: Set(data.bcc.as_ref().map(|b| addresses(b))),
+        reply_to: Set(reply_to_json(data.reply_to.as_deref())),
         subject: Set(Some(subject.clone())),
         preview: Set(Some(preview)),
         text_body: Set(body.1.clone()),
@@ -1229,6 +1230,15 @@ pub async fn send_and_persist(
         subject,
         pending_verification: sent.pending_verification,
     })
+}
+
+/// A send's `replyTo` as the mail tables store an address: `{ "email" }`,
+/// or nothing when the send set none.
+pub fn reply_to_json(reply_to: Option<&str>) -> Option<Value> {
+    reply_to
+        .map(str::trim)
+        .filter(|e| !e.is_empty())
+        .map(|e| json!({ "email": e }))
 }
 
 /// `text.replace(/\s+/g, ' ')`.

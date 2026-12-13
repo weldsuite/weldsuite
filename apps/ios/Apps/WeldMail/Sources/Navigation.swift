@@ -2,12 +2,14 @@ import SwiftUI
 import WeldCore
 import WeldUI
 
-/// A screen pushed on a tab's stack.
+/// A screen pushed on the app's stack, above the inbox.
 enum MailRoute: Hashable {
     case message(String)
     case contact(String)
     case subscriptions
     case addAccount
+    case search
+    case settings
 }
 
 /// The composer's sheet: what it opens with.
@@ -24,54 +26,33 @@ struct MessagePreview: Equatable {
     let preview: String?
 }
 
-/// Where the app is: the tab, each tab's stack, and the composer.
+/// Where the app is: the screens above the inbox, and the composer.
 @MainActor
 @Observable
 final class MailNavigator {
-    enum Tab: Hashable {
-        case mail, search, settings
-    }
-
-    var tab = Tab.mail
-    var mailPath: [MailRoute] = []
-    var searchPath: [MailRoute] = []
-    var settingsPath: [MailRoute] = []
+    var path: [MailRoute] = []
     var composing: ComposeRequest?
     /// What a notification said about a message, by its id.
     var previews: [String: MessagePreview] = [:]
 
-    /// Pushes a screen on the stack of the tab on screen.
+    /// Pushes a screen on the stack.
     func open(_ route: MailRoute) {
-        switch tab {
-        case .mail: mailPath.append(route)
-        case .search: searchPath.append(route)
-        case .settings: settingsPath.append(route)
-        }
+        path.append(route)
     }
 
     /// Replaces the screen on top (the next message after "archive and next").
     func replaceTop(with route: MailRoute) {
-        switch tab {
-        case .mail:
-            if !mailPath.isEmpty { mailPath.removeLast() }
-            mailPath.append(route)
-        case .search:
-            if !searchPath.isEmpty { searchPath.removeLast() }
-            searchPath.append(route)
-        case .settings:
-            if !settingsPath.isEmpty { settingsPath.removeLast() }
-            settingsPath.append(route)
-        }
+        if !path.isEmpty { path.removeLast() }
+        path.append(route)
     }
 
     func compose(_ prefill: ComposePrefill) {
         composing = ComposeRequest(prefill: prefill)
     }
 
-    /// A message from a notification or a link: on the mail tab, on its own.
+    /// A message from a notification or a link: above the inbox, on its own.
     func showMessage(_ id: String) {
-        tab = .mail
-        if mailPath.last != .message(id) { mailPath = [.message(id)] }
+        if path.last != .message(id) { path = [.message(id)] }
     }
 }
 
@@ -82,8 +63,8 @@ enum OpenEmail {
 }
 
 extension View {
-    /// The screens every tab can push.
-    func mailDestinations(env: AppEnvironment, store: MailStore) -> some View {
+    /// The screens the stack can push.
+    func mailDestinations(env: AppEnvironment, store: MailStore, person: Person, workspace: WorkspaceRef, workspaces: [WorkspaceRef], appearance: Binding<AppAppearance>) -> some View {
         navigationDestination(for: MailRoute.self) { route in
             Group {
                 switch route {
@@ -95,6 +76,10 @@ extension View {
                     SubscriptionsView(store: store)
                 case .addAccount:
                     AddAccountView(env: env, store: store)
+                case .search:
+                    SearchView(store: store)
+                case .settings:
+                    SettingsView(env: env, store: store, person: person, workspace: workspace, workspaces: workspaces, appearance: appearance)
                 }
             }
             .panelScreen(route: route)

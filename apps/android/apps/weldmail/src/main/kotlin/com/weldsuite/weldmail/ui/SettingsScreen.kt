@@ -5,12 +5,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.outlined.CloudSync
 import androidx.compose.material.icons.outlined.Unsubscribe
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -45,12 +47,24 @@ fun SettingsScreen(
     onSwitchWorkspace: () -> Unit,
     onSubscriptions: () -> Unit,
     onAddAccount: () -> Unit,
+    onBack: () -> Unit,
 ) {
     val pending by store.pending.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val appName = stringResource(R.string.weldmail_app_name)
     val canAdd = env.isAvailable("mail-free-addresses") || env.isAvailable("mail-domains")
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(CoreR.string.core_settings_title)) }) }) { padding ->
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(CoreR.string.core_settings_title)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(CoreR.string.core_common_close))
+                    }
+                },
+            )
+        },
+    ) { padding ->
         LazyColumn(Modifier.padding(padding).fillMaxSize().tagged("settings-list")) {
             item("mail") {
                 SettingsHeader(stringResource(R.string.weldmail_settings_mail))

@@ -64,6 +64,8 @@
     <string name="weldmail_compose_cc">Kopio</string>
     <string name="weldmail_compose_choose_file">Valitse tiedosto</string>
     <string name="weldmail_compose_close">Sulje</string>
+    <string name="weldmail_compose_copies_hide">Hide Cc and Bcc</string>
+    <string name="weldmail_compose_copies_show">Show Cc and Bcc</string>
     <string name="weldmail_compose_formatting">Muotoilu</string>
     <string name="weldmail_compose_forward_title">Välitä</string>
     <string name="weldmail_compose_forwarded_message">Edelleenlähetetty viesti</string>
@@ -81,6 +83,7 @@
     <string name="weldmail_compose_recipient_required">Lisää vähintään yksi vastaanottaja</string>
     <string name="weldmail_compose_remove_attachment">Poista %1$s</string>
     <string name="weldmail_compose_remove_recipient">Poista %1$s</string>
+    <string name="weldmail_compose_remove_recipient_action">Poista</string>
     <string name="weldmail_compose_reply_all_title">Vastaa kaikille</string>
     <string name="weldmail_compose_reply_title">Vastaa</string>
     <string name="weldmail_compose_schedule">Ajasta lähetys</string>
@@ -136,6 +139,7 @@
         <item quantity="one">%1$d tili</item>
         <item quantity="other">%1$d tiliä</item>
     </plurals>
+    <string name="weldmail_drawer_accounts_title">Tilit</string>
     <string name="weldmail_drawer_add_account">Lisää tili</string>
     <string name="weldmail_drawer_add_label">Lisää tunniste</string>
     <string name="weldmail_drawer_all_inboxes">Kaikki tilit</string>
@@ -237,6 +241,9 @@
         <item quantity="other">%1$d viestiä tässä keskustelussa</item>
     </plurals>
     <string name="weldmail_message_delete">Poista</string>
+    <string name="weldmail_message_details_date">Päivämäärä</string>
+    <string name="weldmail_message_details_reply_to">Reply to</string>
+    <string name="weldmail_message_details_security">Tietoturva</string>
     <string name="weldmail_message_download_failed">Tiedostoa “%1$s” ei voitu ladata. Tarkista yhteytesi ja yritä uudelleen.</string>
     <string name="weldmail_message_downloading">Ladataan “%1$s”…</string>
     <string name="weldmail_message_forward">Välitä</string>
@@ -270,6 +277,7 @@
     <string name="weldmail_search_anyone">Kuka tahansa</string>
     <string name="weldmail_search_clear">Tyhjennä haku</string>
     <string name="weldmail_search_clear_filter">Tyhjennä suodatin</string>
+    <string name="weldmail_search_clear_filters">Tyhjennä suodattimet</string>
     <string name="weldmail_search_filter_attachment">Liite</string>
     <string name="weldmail_search_filter_date">Päivämäärä</string>
     <string name="weldmail_search_filter_from">Alkaen</string>
@@ -280,8 +288,8 @@
     <string name="weldmail_search_hint">Hae sähköposteja lähettäjän, aiheen tai sisällön mukaan</string>
     <string name="weldmail_search_me">Minä</string>
     <string name="weldmail_search_no_attachment">Ei liitettä</string>
-    <string name="weldmail_search_no_results">Ei tuloksia</string>
-    <string name="weldmail_search_no_results_hint">Kokeile hakea toisella hakusanalla</string>
+    <string name="weldmail_search_no_results_filters">Nothing found with these filters</string>
+    <string name="weldmail_search_no_results_for">Nothing found for “%1$s”</string>
     <string name="weldmail_search_placeholder">Hae postista</string>
     <string name="weldmail_search_read">Luettu</string>
     <string name="weldmail_search_this_month">Tässä kuussa</string>

@@ -64,6 +64,8 @@
     <string name="weldmail_compose_cc">Kopi</string>
     <string name="weldmail_compose_choose_file">Velg fil</string>
     <string name="weldmail_compose_close">Lukk</string>
+    <string name="weldmail_compose_copies_hide">Hide Cc and Bcc</string>
+    <string name="weldmail_compose_copies_show">Show Cc and Bcc</string>
     <string name="weldmail_compose_formatting">Formatering</string>
     <string name="weldmail_compose_forward_title">Videresend</string>
     <string name="weldmail_compose_forwarded_message">Videresendt melding</string>
@@ -81,6 +83,7 @@
     <string name="weldmail_compose_recipient_required">Legg til minst én mottaker</string>
     <string name="weldmail_compose_remove_attachment">Fjern %1$s</string>
     <string name="weldmail_compose_remove_recipient">Fjern %1$s</string>
+    <string name="weldmail_compose_remove_recipient_action">Fjern</string>
     <string name="weldmail_compose_reply_all_title">Svar til alle</string>
     <string name="weldmail_compose_reply_title">Svar</string>
     <string name="weldmail_compose_schedule">Planlegg sending</string>
@@ -136,6 +139,7 @@
         <item quantity="one">%1$d konto</item>
         <item quantity="other">%1$d kontoer</item>
     </plurals>
+    <string name="weldmail_drawer_accounts_title">Kontoer</string>
     <string name="weldmail_drawer_add_account">Legg til konto</string>
     <string name="weldmail_drawer_add_label">Legg til etikett</string>
     <string name="weldmail_drawer_all_inboxes">Alle kontoer</string>
@@ -237,6 +241,9 @@
         <item quantity="other">%1$d meldinger i denne samtalen</item>
     </plurals>
     <string name="weldmail_message_delete">Slett</string>
+    <string name="weldmail_message_details_date">Dato</string>
+    <string name="weldmail_message_details_reply_to">Reply to</string>
+    <string name="weldmail_message_details_security">Sikkerhet</string>
     <string name="weldmail_message_download_failed">Kunne ikke laste ned «%1$s». Kontroller tilkoblingen og prøv igjen.</string>
     <string name="weldmail_message_downloading">Laster ned «%1$s» …</string>
     <string name="weldmail_message_forward">Videresend</string>
@@ -270,6 +277,7 @@
     <string name="weldmail_search_anyone">Hvem som helst</string>
     <string name="weldmail_search_clear">Tøm søk</string>
     <string name="weldmail_search_clear_filter">Fjern filter</string>
+    <string name="weldmail_search_clear_filters">Fjern filtre</string>
     <string name="weldmail_search_filter_attachment">Vedlegg</string>
     <string name="weldmail_search_filter_date">Dato</string>
     <string name="weldmail_search_filter_from">Fra</string>
@@ -280,8 +288,8 @@
     <string name="weldmail_search_hint">Søk etter e-poster etter avsender, emne eller innhold</string>
     <string name="weldmail_search_me">Meg</string>
     <string name="weldmail_search_no_attachment">Ingen vedlegg</string>
-    <string name="weldmail_search_no_results">Ingen resultater funnet</string>
-    <string name="weldmail_search_no_results_hint">Prøv å søke etter et annet begrep</string>
+    <string name="weldmail_search_no_results_filters">Nothing found with these filters</string>
+    <string name="weldmail_search_no_results_for">Nothing found for “%1$s”</string>
     <string name="weldmail_search_placeholder">Søk i e-post</string>
     <string name="weldmail_search_read">Lest</string>
     <string name="weldmail_search_this_month">Denne måneden</string>

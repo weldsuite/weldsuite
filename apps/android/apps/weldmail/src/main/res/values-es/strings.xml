@@ -65,6 +65,8 @@
     <string name="weldmail_compose_cc">Cc</string>
     <string name="weldmail_compose_choose_file">Elegir archivo</string>
     <string name="weldmail_compose_close">Cerrar</string>
+    <string name="weldmail_compose_copies_hide">Hide Cc and Bcc</string>
+    <string name="weldmail_compose_copies_show">Show Cc and Bcc</string>
     <string name="weldmail_compose_formatting">Formato</string>
     <string name="weldmail_compose_forward_title">Reenviar</string>
     <string name="weldmail_compose_forwarded_message">Mensaje reenviado</string>
@@ -82,6 +84,7 @@
     <string name="weldmail_compose_recipient_required">Añade al menos un destinatario</string>
     <string name="weldmail_compose_remove_attachment">Quitar a %1$s</string>
     <string name="weldmail_compose_remove_recipient">Quitar %1$s</string>
+    <string name="weldmail_compose_remove_recipient_action">Quitar</string>
     <string name="weldmail_compose_reply_all_title">Responder a todos</string>
     <string name="weldmail_compose_reply_title">Responder</string>
     <string name="weldmail_compose_schedule">Programar envío</string>
@@ -138,6 +141,7 @@
         <item quantity="other">%1$d cuentas</item>
         <item quantity="many">%1$d cuentas</item>
     </plurals>
+    <string name="weldmail_drawer_accounts_title">Accounts</string>
     <string name="weldmail_drawer_add_account">Añadir cuenta</string>
     <string name="weldmail_drawer_add_label">Añadir etiqueta</string>
     <string name="weldmail_drawer_all_inboxes">Todas las cuentas</string>
@@ -244,6 +248,9 @@
         <item quantity="many">%1$d mensajes en esta conversación</item>
     </plurals>
     <string name="weldmail_message_delete">Eliminar</string>
+    <string name="weldmail_message_details_date">Fecha</string>
+    <string name="weldmail_message_details_reply_to">Reply to</string>
+    <string name="weldmail_message_details_security">Seguridad</string>
     <string name="weldmail_message_download_failed">No se ha podido descargar «%1$s». Comprueba tu conexión e inténtalo de nuevo.</string>
     <string name="weldmail_message_downloading">Descargando «%1$s»…</string>
     <string name="weldmail_message_forward">Reenviar</string>
@@ -278,6 +285,7 @@
     <string name="weldmail_search_anyone">Cualquiera</string>
     <string name="weldmail_search_clear">Borrar búsqueda</string>
     <string name="weldmail_search_clear_filter">Quitar filtro</string>
+    <string name="weldmail_search_clear_filters">Borrar filtros</string>
     <string name="weldmail_search_filter_attachment">Adjunto</string>
     <string name="weldmail_search_filter_date">Fecha</string>
     <string name="weldmail_search_filter_from">Desde</string>
@@ -288,8 +296,8 @@
     <string name="weldmail_search_hint">Busca correos por remitente, asunto o contenido</string>
     <string name="weldmail_search_me">Yo</string>
     <string name="weldmail_search_no_attachment">Sin adjunto</string>
-    <string name="weldmail_search_no_results">No se han encontrado resultados</string>
-    <string name="weldmail_search_no_results_hint">Prueba a buscar otro término</string>
+    <string name="weldmail_search_no_results_filters">Nothing found with these filters</string>
+    <string name="weldmail_search_no_results_for">Nothing found for “%1$s”</string>
     <string name="weldmail_search_placeholder">Buscar en el correo</string>
     <string name="weldmail_search_read">Leído</string>
     <string name="weldmail_search_this_month">Este mes</string>

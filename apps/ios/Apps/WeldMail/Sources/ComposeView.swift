@@ -39,11 +39,13 @@ struct ComposeView: View {
     @State private var to: [String]
     @State private var cc: [String]
     @State private var bcc: [String] = []
+    /// The widest field label shown, so every value starts in one column.
+    @State private var labelWidth: CGFloat = 0
     @State private var typedTo = ""
     @State private var typedCc = ""
     @State private var typedBcc = ""
-    @State private var showCc: Bool
-    @State private var showBcc = false
+    /// The arrow after To has opened Cc and Bcc, as Gmail's.
+    @State private var showCopies = false
     @State private var formatting = false
     @State private var subject: String
     @State private var editor = RichEditorModel()
@@ -71,7 +73,6 @@ struct ComposeView: View {
         self.prefill = prefill
         _to = State(initialValue: prefill.to)
         _cc = State(initialValue: prefill.cc)
-        _showCc = State(initialValue: !prefill.cc.isEmpty)
         _subject = State(initialValue: prefill.subject)
     }
 
@@ -81,6 +82,13 @@ struct ComposeView: View {
     private var allCc: [String] { MailLogic.withPending(cc, typed: typedCc) }
     private var allBcc: [String] { MailLogic.withPending(bcc, typed: typedBcc) }
     private var hasRecipient: Bool { !to.isEmpty || !typedTo.trimmingCharacters(in: .whitespaces).isEmpty }
+    /// Send is on once there is a mailbox to send from, a recipient and a subject,
+    /// and what is still typed in To, Cc and Bcc reads as email addresses.
+    private var canSend: Bool {
+        let typed = [typedTo, typedCc, typedBcc].flatMap { MailLogic.withPending([], typed: $0) }
+        return from != nil && hasRecipient && typed.allSatisfy(ContactLogic.isEmail)
+            && !subject.trimmingCharacters(in: .whitespaces).isEmpty
+    }
 
     private var hasContent: Bool {
         hasRecipient
@@ -102,6 +110,12 @@ struct ComposeView: View {
         }
     }
 
+    /// Whether the Cc or Bcc row shows: opened with the arrow, or holding an
+    /// address (a reply to all comes with its Cc), or being typed in.
+    private func copiesShown(_ chips: [String], typed: String, field: Field) -> Bool {
+        showCopies || !chips.isEmpty || !typed.isEmpty || focus == field
+    }
+
     /// What is being typed into the recipient field in focus.
     private var query: String {
         switch focus {
@@ -120,44 +134,36 @@ struct ComposeView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     fromRow
                     recipientRow(.to, label: MailStrings.composeTo, chips: $to, typed: $typedTo, invalid: recipientMissing) {
-                        HStack(spacing: 0) {
-                            if !showCc {
-                                Button {
-                                    showCc = true
-                                } label: {
-                                    Text(MailStrings.composeCc).font(.inter(.subheadline)).foregroundStyle(Tokens.Palette.mutedForeground)
-                                        .padding(.horizontal, Tokens.Spacing.s)
-                                        .frame(height: 32)
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityIdentifier("compose-cc-toggle")
-                            }
-                            if !showBcc {
-                                Button {
-                                    showBcc = true
-                                } label: {
-                                    Text(MailStrings.composeBcc).font(.inter(.subheadline)).foregroundStyle(Tokens.Palette.mutedForeground)
-                                        .padding(.horizontal, Tokens.Spacing.s)
-                                        .frame(height: 32)
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityIdentifier("compose-bcc-toggle")
-                            }
+                        // Gmail's arrow: opens Cc and Bcc together, and folds them away again.
+                        Button {
+                            // The rows open at once; only the arrow turns, quickly.
+                            showCopies.toggle()
+                        } label: {
+                            Image(systemName: "chevron.down")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(Tokens.Palette.mutedForeground)
+                                .rotationEffect(.degrees(showCopies ? 180 : 0))
+                                .animation(.easeOut(duration: 0.08), value: showCopies)
+                                .frame(width: 32, height: Self.fieldLineHeight, alignment: .trailing)
+                                .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(showCopies ? MailStrings.composeCopiesHide : MailStrings.composeCopiesShow)
+                        .accessibilityIdentifier("compose-copies-toggle")
                     }
                     if recipientMissing {
                         Text(MailStrings.composeRecipientRequired)
                             .font(.inter(.footnote))
                             .foregroundStyle(Tokens.Status.danger)
-                            .padding(.leading, Tokens.Spacing.l + fieldLabelWidth)
-                            .padding(.bottom, Tokens.Spacing.xs)
+                            .padding(.horizontal, Tokens.Spacing.l)
+                            .padding(.vertical, Tokens.Spacing.xs)
                     }
                     if focus == .to { suggestionList(.to) }
-                    if showCc {
+                    if copiesShown(cc, typed: typedCc, field: .cc) {
                         recipientRow(.cc, label: MailStrings.composeCc, chips: $cc, typed: $typedCc, invalid: false) { EmptyView() }
                         if focus == .cc { suggestionList(.cc) }
                     }
-                    if showBcc {
+                    if copiesShown(bcc, typed: typedBcc, field: .bcc) {
                         recipientRow(.bcc, label: MailStrings.composeBcc, chips: $bcc, typed: $typedBcc, invalid: false) { EmptyView() }
                         if focus == .bcc { suggestionList(.bcc) }
                     }
@@ -271,31 +277,63 @@ struct ComposeView: View {
         ToolbarItem(placement: .principal) {
             Text(title).font(.inter(.headline))
         }
+        // Send (or Schedule at the chosen time), as a glass button opposite the close button.
+        ToolbarItem(placement: .confirmationAction) {
+            Button {
+                submit(at: scheduledAt)
+            } label: {
+                if sending {
+                    ProgressView()
+                } else {
+                    Text(scheduledAt.map { MailStrings.composeScheduleFor(time: momentText($0)) } ?? MailStrings.composeSend)
+                        .font(.inter(.subheadline, weight: .semibold))
+                        .lineLimit(1)
+                }
+            }
+            .sendButtonStyle()
+            .disabled(sending || !canSend)
+            .accessibilityIdentifier("compose-send")
+        }
     }
 
-    /// The platform's field-label column (`w-[72px]`), so From, To and Subject line up.
-    private let fieldLabelWidth: CGFloat = 72
-
-    /// A compose field: its muted label in the label column, then the value.
-    /// A label and its field. `alignment` is `.top` for a field that can wrap
-    /// onto more lines, so the label stays beside the first one.
+    /// A compose field: the muted label in a column as wide as the widest
+    /// label and the value after it, with no line between the rows. `alignment` is
+    /// `.top` for a field that can
+    /// wrap onto more lines, so the label stays beside the first one. With
+    /// `focusing`, a tap anywhere on the row (the label, the empty space after
+    /// the text) puts the cursor in that field.
     private func fieldRow<Content: View>(
         _ label: String,
         invalid: Bool = false,
         alignment: VerticalAlignment = .center,
+        focusing field: Field? = nil,
         @ViewBuilder content: () -> Content
     ) -> some View {
-        HStack(alignment: alignment, spacing: 0) {
-            Text(label)
-                .font(.inter(.subheadline))
-                .foregroundStyle(invalid ? Tokens.Status.danger : Tokens.Palette.mutedForeground)
-                .frame(width: fieldLabelWidth, alignment: .leading)
-                .frame(minHeight: Self.fieldLineHeight)
-            content()
+        VStack(spacing: 0) {
+            HStack(alignment: alignment, spacing: Tokens.Spacing.s) {
+                Text(label)
+                    .font(.inter(.subheadline))
+                    .foregroundStyle(invalid ? Tokens.Status.danger : Tokens.Palette.mutedForeground)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+                        if width > labelWidth { labelWidth = width }
+                    }
+                    .frame(width: labelWidth > 0 ? labelWidth : nil, alignment: .leading)
+                    .frame(minHeight: Self.fieldLineHeight)
+                content()
+            }
+            .frame(minHeight: Self.fieldLineHeight)
+            .padding(.horizontal, Tokens.Spacing.l)
+            .contentShape(Rectangle())
+            .onTapGesture { if let field { focus = field } }
         }
-        .frame(minHeight: 40)
-        .padding(.leading, Tokens.Spacing.l)
-        .padding(.trailing, Tokens.Spacing.s)
+    }
+
+    /// Whether another sending account can be picked: not in a reply, which goes
+    /// out from the mailbox it answers, and only when there is more than one.
+    private var canChooseFrom: Bool {
+        prefill.mode != .reply && prefill.mode != .replyAll && store.sendableAccounts.count > 1
     }
 
     /// "From": the sending account's initial and name; a picker when there is more than one.
@@ -318,42 +356,52 @@ struct ComposeView: View {
                     if let from {
                         let name = from.displayName.isEmpty ? from.email : from.displayName
                         // The same single-initial avatar as the inbox rows, in the platform colour for the name.
-                        MailAvatar(name: name, size: 20)
+                        MailAvatar(name: name, size: 19)
                         Text(name).font(.inter(.subheadline, weight: .medium)).foregroundStyle(Tokens.Palette.foreground).lineLimit(1)
                     }
-                    if store.sendableAccounts.count > 1 {
+                    if canChooseFrom {
                         Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold)).foregroundStyle(Tokens.Palette.mutedForeground)
                     }
                 }
                 .padding(.vertical, Tokens.Spacing.xs)
             }
-            .disabled(store.sendableAccounts.count < 2)
+            .disabled(!canChooseFrom)
             .accessibilityLabel(MailStrings.composeFrom)
             .accessibilityIdentifier("compose-from")
             Spacer(minLength: 0)
         }
     }
 
-    /// A recipient, as the platform's: a small person icon and the address, in a `rounded-md` outline; tapped, it goes.
+    /// A recipient: a small person icon and the address, as plain text. Tapped,
+    /// it offers to take the address off, so a stray tap removes nothing.
     private func recipientToken(_ email: String, remove: @escaping () -> Void) -> some View {
-        Button(action: remove) {
-            HStack(spacing: 6) {
-                Image(systemName: "person.fill")
-                    .font(.system(size: 8))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-                    .frame(width: 16, height: 16)
-                    .background(Tokens.Palette.muted, in: Circle())
-                Text(email).font(.inter(.subheadline)).foregroundStyle(Tokens.Palette.foreground).lineLimit(1)
-                Image(systemName: "xmark").font(.system(size: 9, weight: .semibold)).foregroundStyle(Tokens.Palette.mutedForeground)
-            }
-            .padding(.leading, Tokens.Spacing.xs)
-            .padding(.trailing, 6)
-            .frame(height: 28)
-            .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.medium).stroke(Tokens.Palette.border))
-            .contentShape(Rectangle())
+        HStack(spacing: 6) {
+            // The same size and corners as the avatar after From.
+            Image(systemName: "person.fill")
+                .font(.system(size: 10))
+                .foregroundStyle(Tokens.Palette.mutedForeground)
+                .frame(width: 19, height: 19)
+                .background(Tokens.Palette.muted, in: RoundedRectangle(cornerRadius: 19 * 0.32 + 1, style: .continuous))
+            Text(email).font(.inter(.subheadline)).foregroundStyle(Tokens.Palette.foreground).lineLimit(1)
+                .frame(maxWidth: 260, alignment: .leading)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(MailStrings.composeRemoveRecipient(email: email))
+        .frame(height: 28)
+        .accessibilityHidden(true)
+        // The menu lies over the address rather than holding it: a menu lays
+        // its label out narrower than it measures, which cut addresses short.
+        .overlay {
+            Menu {
+                Section(email) {
+                    Button(role: .destructive, action: remove) {
+                        Label(MailStrings.composeRemoveRecipientAction, systemImage: "minus.circle")
+                    }
+                }
+            } label: {
+                Color.clear.contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(email)
+        }
     }
 
     private func recipientRow<Trailing: View>(
@@ -366,8 +414,12 @@ struct ComposeView: View {
     ) -> some View {
         // Top: the typing field wraps under the chips, and a centred label
         // (and Cc / Bcc) then sat between the two lines.
-        fieldRow(label, invalid: invalid, alignment: .top) {
-            FlowLayout(spacing: Tokens.Spacing.xs) {
+        fieldRow(label, invalid: invalid, alignment: .top, focusing: field) {
+            RecipientFlow(
+                spacing: Tokens.Spacing.m,
+                lineSpacing: Tokens.Spacing.xs,
+                fieldInUse: focus == field || !typed.wrappedValue.isEmpty
+            ) {
                 ForEach(Array(chips.wrappedValue.enumerated()), id: \.offset) { index, email in
                     recipientToken(email) {
                         if index < chips.wrappedValue.count { chips.wrappedValue.remove(at: index) }
@@ -381,7 +433,7 @@ struct ComposeView: View {
                     .textContentType(.emailAddress)
                     .submitLabel(.next)
                     .focused($focus, equals: field)
-                    .frame(minWidth: 120, minHeight: 28)
+                    .frame(minHeight: 28)
                     .onSubmit { commit(typed: typed, chips: chips) }
                     .onChange(of: typed.wrappedValue) { _, value in
                         if let committed = MailLogic.committedAddress(value) {
@@ -391,14 +443,14 @@ struct ComposeView: View {
                     }
                     .accessibilityIdentifier("compose-\(fieldName(field))")
             }
-            .padding(.vertical, 6)
+            .padding(.vertical, (Self.fieldLineHeight - 28) / 2)
             .frame(maxWidth: .infinity, alignment: .leading)
             trailing().frame(minHeight: Self.fieldLineHeight)
         }
     }
 
-    /// One line of a field row: a 28pt chip or field with 6pt above and below.
-    private static let fieldLineHeight: CGFloat = 40
+    /// One line of a field row: a 28pt recipient or field with 8pt above and below.
+    private static let fieldLineHeight: CGFloat = 44
 
     private func fieldName(_ field: Field) -> String {
         switch field {
@@ -438,7 +490,6 @@ struct ComposeView: View {
         let text = query.trimmingCharacters(in: .whitespaces)
         if !text.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                Hairline()
                 ForEach(suggestions.filter { !($0.email ?? "").isEmpty }) { person in
                     let email = person.email ?? ""
                     Button {
@@ -482,12 +533,15 @@ struct ComposeView: View {
 
     private var details: some View {
         VStack(alignment: .leading, spacing: 0) {
-            fieldRow(MailStrings.composeSubject) {
+            fieldRow(MailStrings.composeSubject, focusing: .subject) {
                 TextField("", text: $subject)
                     .font(.inter(.subheadline))
+                    .frame(maxWidth: .infinity, minHeight: Self.fieldLineHeight)
                     .focused($focus, equals: .subject)
                     .accessibilityIdentifier("compose-subject")
             }
+            // One line under the fields, between them and the message.
+            Hairline(color: MailColors.rowLine).padding(.leading, Tokens.Spacing.l)
             if let scheduledAt {
                 HStack(spacing: 6) {
                     Image(systemName: "clock").font(.system(size: 12))
@@ -543,16 +597,16 @@ struct ComposeView: View {
                 .accessibilityIdentifier("compose-body")
             if prefill.mode != .new && !prefill.quotedBody.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
-                    // The platform's "···" toggle for the quoted text.
+                    // The platform's "···" toggle for the quoted text, in the tool pills' glass.
                     Button {
                         showQuote.toggle()
                     } label: {
                         Image(systemName: "ellipsis")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.system(size: 14, weight: .semibold))
                             .foregroundStyle(Tokens.Palette.mutedForeground)
-                            .frame(width: 32, height: 20)
-                            .background(Tokens.Palette.muted, in: RoundedRectangle(cornerRadius: Tokens.Radius.medium))
-                            .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.medium).stroke(Tokens.Palette.border))
+                            .frame(width: 48, height: 32)
+                            .contentShape(Capsule())
+                            .toolGlass()
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(MailStrings.composeShowQuoted)
@@ -576,79 +630,61 @@ struct ComposeView: View {
         }
     }
 
-    /// The platform's compose footer: the tools on the left, Send (or Schedule at the chosen time) on the right.
+    /// The footer: the tools in one glass pill on the right, the formatting row
+    /// above it when open. Send is in the header.
     private var formatBar: some View {
-        VStack(spacing: 0) {
-            Hairline()
+        VStack(alignment: .trailing, spacing: Tokens.Spacing.s) {
             if formatting {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 2) {
-                        formatButton("bold", on: editor.bold, label: MailStrings.composeBold, command: "bold")
-                        formatButton("italic", on: editor.italic, label: MailStrings.composeItalic, command: "italic")
-                        formatButton("underline", on: editor.underline, label: MailStrings.composeUnderline, command: "underline")
-                        formatButton("list.bullet", on: editor.bullets, label: MailStrings.composeBulletList, command: "insertUnorderedList")
-                        formatButton("list.number", on: editor.numbers, label: MailStrings.composeNumberedList, command: "insertOrderedList")
-                    }
-                    .padding(Tokens.Spacing.xs)
-                    .background(Tokens.Palette.muted.opacity(0.6), in: RoundedRectangle(cornerRadius: Tokens.Radius.large))
+                HStack(spacing: 2) {
+                    formatButton("bold", on: editor.bold, label: MailStrings.composeBold, command: "bold")
+                    formatButton("italic", on: editor.italic, label: MailStrings.composeItalic, command: "italic")
+                    formatButton("underline", on: editor.underline, label: MailStrings.composeUnderline, command: "underline")
+                    formatButton("list.bullet", on: editor.bullets, label: MailStrings.composeBulletList, command: "insertUnorderedList")
+                    formatButton("list.number", on: editor.numbers, label: MailStrings.composeNumberedList, command: "insertOrderedList")
                 }
-                .padding(.horizontal, Tokens.Spacing.m)
-                .padding(.top, Tokens.Spacing.s)
+                .padding(Tokens.Spacing.xs)
+                .toolGlass()
             }
-            HStack(spacing: 2) {
-                toolButton("textformat", label: MailStrings.composeFormatting, on: formatting) { formatting.toggle() }
-                    .accessibilityIdentifier("compose-formatting")
-                Menu {
-                    Button { pickingPhotos = true } label: { Label(MailStrings.composePhotoLibrary, systemImage: "photo.on.rectangle") }
-                    if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                        Button { takingPhoto = true } label: { Label(MailStrings.composeTakePhoto, systemImage: "camera") }
+            HStack(spacing: Tokens.Spacing.s) {
+                Spacer(minLength: 0)
+                HStack(spacing: 2) {
+                    toolButton("textformat", label: MailStrings.composeFormatting, on: formatting) { formatting.toggle() }
+                        .accessibilityIdentifier("compose-formatting")
+                    Menu {
+                        Button { pickingPhotos = true } label: { Label(MailStrings.composePhotoLibrary, systemImage: "photo.on.rectangle") }
+                        if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                            Button { takingPhoto = true } label: { Label(MailStrings.composeTakePhoto, systemImage: "camera") }
+                        }
+                        Button { importingFiles = true } label: { Label(MailStrings.composeChooseFile, systemImage: "folder") }
+                    } label: {
+                        toolIcon("paperclip", on: false)
                     }
-                    Button { importingFiles = true } label: { Label(MailStrings.composeChooseFile, systemImage: "folder") }
-                } label: {
-                    toolIcon("paperclip", on: false)
-                }
-                .disabled(sending)
-                .accessibilityLabel(MailStrings.composeAddAttachment)
-                .accessibilityIdentifier("compose-attach")
-                toolButton("clock", label: MailStrings.composeSchedule, on: scheduledAt != nil) { openSchedule() }
                     .disabled(sending)
-                    .accessibilityIdentifier("compose-schedule")
-                if env.isAvailable("mail-ai") {
-                    toolButton("sparkles", label: MailStrings.composeAi, on: false) { notifier.show(MailStrings.composeAiUnavailable) }
-                }
-                Spacer(minLength: Tokens.Spacing.s)
-                Button {
-                    submit(at: scheduledAt)
-                } label: {
-                    HStack(spacing: Tokens.Spacing.s) {
-                        if sending { ProgressView().controlSize(.small).tint(Tokens.Palette.primaryForeground) }
-                        Text(scheduledAt.map { MailStrings.composeScheduleFor(time: momentText($0)) } ?? MailStrings.composeSend)
-                            .font(.inter(.subheadline, weight: .medium))
-                            .lineLimit(1)
+                    .accessibilityLabel(MailStrings.composeAddAttachment)
+                    .accessibilityIdentifier("compose-attach")
+                    toolButton("clock", label: MailStrings.composeSchedule, on: scheduledAt != nil) { openSchedule() }
+                        .disabled(sending)
+                        .accessibilityIdentifier("compose-schedule")
+                    if env.isAvailable("mail-ai") {
+                        toolButton("sparkles", label: MailStrings.composeAi, on: false) { notifier.show(MailStrings.composeAiUnavailable) }
                     }
-                    .foregroundStyle(Tokens.Palette.primaryForeground)
-                    .padding(.horizontal, Tokens.Spacing.m)
-                    .frame(height: 36)
-                    .background(Tokens.Palette.primary, in: RoundedRectangle(cornerRadius: Tokens.Radius.medium))
                 }
-                .buttonStyle(.plain)
-                .disabled(sending)
-                .accessibilityIdentifier("compose-send")
+                .padding(Tokens.Spacing.xs)
+                .toolGlass()
             }
-            .padding(.horizontal, Tokens.Spacing.m)
-            .padding(.vertical, Tokens.Spacing.s)
         }
-        .background(Tokens.Palette.background)
+        .padding(.horizontal, Tokens.Spacing.l)
+        .padding(.vertical, Tokens.Spacing.s)
     }
 
-    /// A footer tool, as the platform's: a muted icon, on a muted square while its panel or setting is on.
+    /// A footer tool: a muted icon, on a muted circle while its panel or setting is on.
     private func toolIcon(_ symbol: String, on: Bool) -> some View {
         Image(systemName: symbol)
             .font(.system(size: 16))
             .foregroundStyle(on ? Tokens.Palette.foreground : Tokens.Palette.mutedForeground)
-            .frame(width: 36, height: 36)
-            .background(on ? Tokens.Palette.muted : Color.clear, in: RoundedRectangle(cornerRadius: Tokens.Radius.medium))
-            .contentShape(Rectangle())
+            .frame(width: GlassControl.inner, height: GlassControl.inner)
+            .background(on ? Tokens.Palette.muted : Color.clear, in: Circle())
+            .contentShape(Circle())
     }
 
     private func toolButton(_ symbol: String, label: String, on: Bool, action: @escaping () -> Void) -> some View {
@@ -667,8 +703,8 @@ struct ComposeView: View {
             Image(systemName: symbol)
                 .font(.system(size: 15))
                 .foregroundStyle(on ? Tokens.Palette.foreground : Tokens.Palette.mutedForeground)
-                .frame(width: 36, height: 32)
-                .background(on ? Tokens.Palette.background : Color.clear, in: RoundedRectangle(cornerRadius: Tokens.Radius.medium))
+                .frame(width: GlassControl.inner, height: GlassControl.inner)
+                .background(on ? Tokens.Palette.muted : Color.clear, in: Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -830,6 +866,64 @@ struct ComposeView: View {
     }
 }
 
+/// A recipient field's addresses, one under the other, then its typing field:
+/// the field takes the rest of the last address's line. In use, it gets a line
+/// of its own once the cursor or what is typed no longer fits there; empty and
+/// out of focus, it never adds a line. An address wider than the line is cut
+/// short.
+private struct RecipientFlow: Layout {
+    var spacing: CGFloat
+    var lineSpacing: CGFloat
+    var fieldInUse: Bool
+    /// Room for the cursor while nothing is typed.
+    var fieldMin: CGFloat = 24
+    var fieldGap: CGFloat = 4
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? .infinity
+        let frames = arrange(width, subviews)
+        let used = frames.map(\.maxX).max() ?? 0
+        return CGSize(width: width.isFinite ? width : used, height: frames.map(\.maxY).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (subview, frame) in zip(subviews, arrange(bounds.width, subviews)) {
+            subview.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY), proposal: ProposedViewSize(frame.size))
+        }
+    }
+
+    private func arrange(_ width: CGFloat, _ subviews: Subviews) -> [CGRect] {
+        var frames: [CGRect] = []
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var lineHeight: CGFloat = 0
+        for (index, subview) in subviews.enumerated() {
+            var size = subview.sizeThatFits(.unspecified)
+            if index == subviews.count - 1 {
+                // The cursor sits close after the last address.
+                if x > 0 { x -= spacing - fieldGap }
+                if fieldInUse && x > 0 && width - x < max(fieldMin, size.width) {
+                    y += lineHeight + lineSpacing
+                    x = 0
+                    lineHeight = 0
+                }
+                size.width = width.isFinite ? max(width - x, 0) : fieldMin
+            } else {
+                size.width = min(size.width, width)
+                if x > 0 {
+                    y += lineHeight + lineSpacing
+                    x = 0
+                    lineHeight = 0
+                }
+            }
+            frames.append(CGRect(origin: CGPoint(x: x, y: y), size: size))
+            x += size.width + spacing
+            lineHeight = max(lineHeight, size.height)
+        }
+        return frames
+    }
+}
+
 /// The camera, for a photo to attach.
 struct CameraPicker: UIViewControllerRepresentable {
     let onDone: (Data?) -> Void
@@ -859,6 +953,29 @@ struct CameraPicker: UIViewControllerRepresentable {
 
         func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
             onDone(nil)
+        }
+    }
+}
+
+private extension View {
+    /// Send: a black button (the app's primary colour) while it can go, greyed
+    /// out while it can't. Prominent glass on iOS 26 and later.
+    @ViewBuilder
+    func sendButtonStyle() -> some View {
+        if #available(iOS 26.0, *) {
+            buttonStyle(.glassProminent).tint(Tokens.Palette.primary)
+        } else {
+            buttonStyle(.borderedProminent).buttonBorderShape(.capsule).tint(Tokens.Palette.primary)
+        }
+    }
+
+    /// The footer's pills: Liquid Glass on iOS 26 and later, a material before it.
+    @ViewBuilder
+    func toolGlass() -> some View {
+        if #available(iOS 26.0, *) {
+            glassEffect(.regular.interactive(), in: Capsule())
+        } else {
+            background(.regularMaterial, in: Capsule())
         }
     }
 }

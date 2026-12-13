@@ -490,6 +490,9 @@ async fn schedule(
             to: Set(list(&Some(data.send.to.clone())).unwrap_or_default()),
             cc: Set(list(&data.send.cc)),
             bcc: Set(list(&data.send.bcc)),
+            reply_to: Set(weldsuite_mail_domain::send::reply_to_json(
+                data.send.reply_to.as_deref(),
+            )),
             subject: Set(Some(
                 data.send
                     .subject

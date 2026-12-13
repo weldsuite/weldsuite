@@ -37,6 +37,7 @@
   },
   "drawer": {
     "title": "Γραμματοκιβώτια",
+    "accountsTitle": "Λογαριασμοί",
     "allInboxes": "Όλοι οι λογαριασμοί",
     "accounts": {
       "one": "{count} λογαριασμός",
@@ -134,6 +135,11 @@
     "recipients": {
       "one": "Παραλήπτες ({count})",
       "other": "Παραλήπτες ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Ημερομηνία",
+      "security": "Ασφάλεια"
     },
     "attachments": {
       "one": "{count} συνημμένο",
@@ -246,9 +252,12 @@
     "to": "Προς",
     "cc": "Κοιν.",
     "bcc": "Κρυφή κοιν.",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Θέμα",
     "bodyPlaceholder": "Γράψτε το μήνυμά σας…",
     "removeRecipient": "Αφαίρεση {email}",
+    "removeRecipientAction": "Αφαίρεση",
     "recipientRequired": "Προσθέστε τουλάχιστον έναν παραλήπτη",
     "sendWithoutBodyTitle": "Αποστολή χωρίς κείμενο;",
     "sendWithoutBodyMessage": "Αυτό το email δεν έχει κείμενο μηνύματος. Να σταλεί παρ' όλα αυτά;",
@@ -358,10 +367,11 @@
   "search": {
     "placeholder": "Αναζήτηση στην αλληλογραφία",
     "hint": "Αναζήτηση email με βάση τον αποστολέα, το θέμα ή το περιεχόμενο",
-    "noResults": "Δεν βρέθηκαν αποτελέσματα",
-    "noResultsHint": "Δοκιμάστε να αναζητήσετε διαφορετικό όρο",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Εκκαθάριση αναζήτησης",
     "clearFilter": "Εκκαθάριση φίλτρου",
+    "clearFilters": "Εκκαθάριση φίλτρων",
     "filterLabel": "Ετικέτα",
     "filterFrom": "Από",
     "filterTo": "Προς",

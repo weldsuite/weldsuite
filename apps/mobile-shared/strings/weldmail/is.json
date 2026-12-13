@@ -37,6 +37,7 @@
   },
   "drawer": {
     "title": "Pósthólf",
+    "accountsTitle": "Reikningar",
     "allInboxes": "Allir reikningar",
     "accounts": {
       "one": "{count} reikningur",
@@ -134,6 +135,11 @@
     "recipients": {
       "one": "Viðtakendur ({count})",
       "other": "Viðtakendur ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Dagsetning",
+      "security": "Öryggi"
     },
     "attachments": {
       "one": "{count} viðhengi",
@@ -246,9 +252,12 @@
     "to": "Til",
     "cc": "Afrit",
     "bcc": "Falið afrit",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Efni",
     "bodyPlaceholder": "Skrifaðu skilaboðin þín…",
     "removeRecipient": "Fjarlægja {email}",
+    "removeRecipientAction": "Fjarlægja",
     "recipientRequired": "Bættu við að minnsta kosti einum viðtakanda",
     "sendWithoutBodyTitle": "Senda án texta?",
     "sendWithoutBodyMessage": "Þessi tölvupóstur hefur engan skilaboðatexta. Senda hann samt?",
@@ -358,10 +367,11 @@
   "search": {
     "placeholder": "Leita í pósti",
     "hint": "Leita að tölvupóstum eftir sendanda, efni eða innihaldi",
-    "noResults": "Engar niðurstöður fundust",
-    "noResultsHint": "Prófaðu að leita að öðru orði",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Hreinsa leit",
     "clearFilter": "Hreinsa síu",
+    "clearFilters": "Hreinsa síur",
     "filterLabel": "Merking",
     "filterFrom": "Frá",
     "filterTo": "Til",

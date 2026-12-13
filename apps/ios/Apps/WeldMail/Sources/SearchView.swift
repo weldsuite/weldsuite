@@ -12,6 +12,19 @@ struct SearchView: View {
         case label, from, to, attachment, date, unread
         var id: String { rawValue }
 
+        /// The chip's icon, an SF Symbol.
+        /// Lucide's icons, as the inbox's quick filters.
+        var icon: String {
+            switch self {
+            case .label: return "lucide-tag"
+            case .from: return "lucide-user"
+            case .to: return "lucide-users"
+            case .attachment: return "lucide-paperclip"
+            case .date: return "lucide-calendar"
+            case .unread: return "lucide-mail"
+            }
+        }
+
         var title: String {
             switch self {
             case .label: return MailStrings.searchFilterLabel
@@ -46,7 +59,7 @@ struct SearchView: View {
     @State private var searching = false
     @State private var loadingMore = false
     @State private var editing: FilterKind?
-    @FocusState private var focused: Bool
+    @State private var width: CGFloat = 0
 
     private var active: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty || filters.isActive }
 
@@ -55,53 +68,20 @@ struct SearchView: View {
         let tail = Set(shown.suffix(8).map(\.id))
         let labelColors = Dictionary(store.labels.custom.map { ($0.name, $0.color) }, uniquingKeysWith: { first, _ in first })
         List {
-            Section {
-                HStack(spacing: Tokens.Spacing.s) {
-                    Image(systemName: "magnifyingglass").font(.system(size: 14)).foregroundStyle(Tokens.Palette.mutedForeground)
-                    TextField(MailStrings.searchPlaceholder, text: $query)
-                        .font(.inter(.subheadline))
-                        .focused($focused)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .submitLabel(.search)
-                        .accessibilityIdentifier("search-input")
-                    if !query.isEmpty {
-                        Button {
-                            query = ""
-                        } label: {
-                            Image(systemName: "xmark.circle.fill").foregroundStyle(Tokens.Palette.mutedForeground)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(MailStrings.searchClear)
-                    }
-                }
-                // The platform's search input: bordered, `rounded-md`, the icon inside.
-                .padding(.horizontal, 10)
-                .frame(height: 40)
-                .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.medium).stroke(Tokens.Palette.border))
-                .padding(.horizontal, Tokens.Spacing.l)
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: Tokens.Spacing.s) {
-                        ForEach(FilterKind.allCases) { kind in
-                            let value = chosen(kind)
-                            FilterChip(title: value ?? kind.title, selected: value != nil) { editing = kind }
-                                .accessibilityIdentifier("search-filter-\(kind.rawValue)")
-                        }
-                    }
-                    .padding(.horizontal, Tokens.Spacing.l)
-                    .padding(.vertical, 1)
-                }
-            }
-            .listRowInsets(EdgeInsets(top: Tokens.Spacing.s, leading: 0, bottom: Tokens.Spacing.s, trailing: 0))
-            .listRowSeparator(.hidden)
-
             if !active {
-                MailEmptyView(title: MailStrings.searchHint, systemImage: "magnifyingglass").listRowSeparator(.hidden)
+                // Before a search: one quiet line, no picture.
+                Text(MailStrings.searchHint)
+                    .font(.inter(.footnote))
+                    .foregroundStyle(Tokens.Palette.mutedForeground)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 48)
+                    .padding(.horizontal, Tokens.Spacing.xl)
+                    .listRowSeparator(.hidden)
             } else if searching && results.isEmpty {
                 ProgressView().frame(maxWidth: .infinity).padding(48).listRowSeparator(.hidden)
             } else if shown.isEmpty {
-                MailEmptyView(title: MailStrings.searchNoResults, description: MailStrings.searchNoResultsHint, systemImage: "magnifyingglass")
-                    .listRowSeparator(.hidden)
+                noResults.listRowSeparator(.hidden)
             } else {
                 ForEach(shown) { message in
                     Button {
@@ -111,8 +91,12 @@ struct SearchView: View {
                     }
                     .buttonStyle(.plain)
                     .listRowInsets(EdgeInsets())
-                    .listRowSeparatorTint(Tokens.Palette.border)
+                    .listRowSeparatorTint(MailColors.rowLine)
+                    // No line over the first result, under the filters.
+                    .listRowSeparator(message.id == shown.first?.id ? .hidden : .automatic, edges: .top)
+                    // The line under a row runs the full width of the screen.
                     .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+                    .alignmentGuide(.listRowSeparatorTrailing) { $0[.trailing] }
                     .accessibilityIdentifier("search-result")
                     .onAppear { if tail.contains(message.id) { loadMore() } }
                 }
@@ -125,7 +109,16 @@ struct SearchView: View {
         .accessibilityIdentifier("search-results")
         .navigationTitle(MailStrings.tabsSearch)
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { focused = true }
+        // The search field takes the title's place, beside the back button:
+        // wider than the middle, so the bar lays it out up to the right edge.
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                SearchField(query: $query).frame(width: max(width - 88, 160))
+            }
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        // The filters float over the list under the header, as the inbox's.
+        .filterBar { filterChips }
         .onChange(of: shown.map(\.id), initial: true) { _, ids in store.visibleIDs = ids }
         .task(id: SearchKey(query: query, label: filters.label, attachment: filters.attachment, unread: filters.unread)) {
             await search()
@@ -133,6 +126,45 @@ struct SearchView: View {
         .sheet(item: $editing) { kind in
             filterSheet(kind)
         }
+    }
+
+    /// Nothing found: one quiet line, as before a search. With a filter on, the
+    /// line says so and a glass button clears them.
+    private var noResults: some View {
+        VStack(spacing: Tokens.Spacing.m) {
+            Text(filters.isActive
+                ? MailStrings.searchNoResultsFilters
+                : MailStrings.searchNoResultsFor(query: query.trimmingCharacters(in: .whitespaces)))
+                .font(.inter(.footnote))
+                .foregroundStyle(Tokens.Palette.mutedForeground)
+                .multilineTextAlignment(.center)
+            if filters.isActive {
+                QuickFilter(title: MailStrings.searchClearFilters, icon: "xmark", symbol: true, iconSize: 13, large: true, selected: false) {
+                    filters = SearchFilters()
+                }
+                .accessibilityIdentifier("search-clear-filters")
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 48)
+        .padding(.horizontal, Tokens.Spacing.xl)
+    }
+
+    /// The filters as the inbox's quick filters: a capsule with an icon, black while set.
+    private var filterChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: Tokens.Spacing.s) {
+                ForEach(FilterKind.allCases) { kind in
+                    let value = chosen(kind)
+                    QuickFilter(title: value ?? kind.title, icon: kind.icon, selected: value != nil) { editing = kind }
+                        .accessibilityIdentifier("search-filter-\(kind.rawValue)")
+                }
+            }
+            .padding(.horizontal, Tokens.Spacing.l)
+            .padding(.vertical, Tokens.Spacing.s)
+        }
+        // The glass's edge and its press reach past the row.
+        .scrollClipDisabled()
     }
 
     private func search() async {
@@ -285,5 +317,105 @@ struct SearchView: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+}
+
+/// The search input in the header: a glass capsule with the icon inside and a
+/// clear button once there is text. It takes the keyboard once the screen has
+/// slid in.
+private struct SearchField: View {
+    @Binding var query: String
+
+    var body: some View {
+        HStack(spacing: Tokens.Spacing.s) {
+            Image(systemName: "magnifyingglass").font(.system(size: 16, weight: .medium)).foregroundStyle(Tokens.Palette.mutedForeground)
+            TextField(MailStrings.searchPlaceholder, text: $query)
+                .font(.inter(.subheadline))
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .accessibilityIdentifier("search-input")
+            if !query.isEmpty {
+                Button {
+                    query = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(Tokens.Palette.mutedForeground)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(MailStrings.searchClear)
+            }
+        }
+        .padding(.leading, 14)
+        .padding(.trailing, 12)
+        .frame(maxWidth: .infinity)
+        // As tall as the back button beside it, in the same glass.
+        .frame(height: 44)
+        .fieldGlass()
+        .background(FocusOnAppear())
+    }
+}
+
+/// Gives the text field beside it the keyboard once it is on screen: SwiftUI's
+/// focus does not reach a field in the navigation bar.
+private struct FocusOnAppear: UIViewRepresentable {
+    func makeUIView(context: Context) -> Probe { Probe() }
+    func updateUIView(_ uiView: Probe, context: Context) {}
+
+    final class Probe: UIView {
+        private var asked = false
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            guard window != nil, !asked else { return }
+            asked = true
+            // After the push has settled: a field still sliding in refuses.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+                self?.nearestField()?.becomeFirstResponder()
+            }
+        }
+
+        /// The first text field under the closest view that holds one.
+        private func nearestField() -> UITextField? {
+            var node = superview
+            while let view = node {
+                if let field = Self.field(in: view) { return field }
+                node = view.superview
+            }
+            return nil
+        }
+
+        private static func field(in view: UIView) -> UITextField? {
+            if let field = view as? UITextField { return field }
+            for child in view.subviews {
+                if let field = field(in: child) { return field }
+            }
+            return nil
+        }
+    }
+}
+
+private extension View {
+    /// The search field's Liquid Glass capsule, as the header's buttons, on iOS
+    /// 26 and later; a grey capsule before that. Not interactive: a field has
+    /// no press to show.
+    @ViewBuilder
+    func fieldGlass() -> some View {
+        if #available(iOS 26.0, *) {
+            glassEffect(.regular, in: Capsule())
+        } else {
+            background(Tokens.Palette.muted, in: Capsule())
+        }
+    }
+
+    /// A bar under the header that the list scrolls beneath, as the inbox's:
+    /// on iOS 26 and later it joins the header's scroll edge effect, before
+    /// that it is opaque.
+    @ViewBuilder
+    func filterBar<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
+        if #available(iOS 26.0, *) {
+            safeAreaBar(edge: .top, spacing: 0, content: bar)
+        } else {
+            safeAreaInset(edge: .top, spacing: 0) { bar().background(Tokens.Palette.background) }
+        }
     }
 }

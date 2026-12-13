@@ -37,6 +37,7 @@
   },
   "drawer": {
     "title": "Kutitë postare",
+    "accountsTitle": "Llogaritë",
     "allInboxes": "Të gjitha llogaritë",
     "accounts": {
       "one": "{count} llogari",
@@ -134,6 +135,11 @@
     "recipients": {
       "one": "Marrës ({count})",
       "other": "Marrës ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Data",
+      "security": "Siguria"
     },
     "attachments": {
       "one": "{count} bashkëngjitje",
@@ -246,9 +252,12 @@
     "to": "Deri",
     "cc": "Cc",
     "bcc": "Bcc",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Subjekti",
     "bodyPlaceholder": "Shkruani mesazhin tuaj…",
     "removeRecipient": "Hiq {email}",
+    "removeRecipientAction": "Hiq",
     "recipientRequired": "Shtoni të paktën një marrës",
     "sendWithoutBodyTitle": "Të dërgohet pa tekst?",
     "sendWithoutBodyMessage": "Ky e-mail nuk ka tekst mesazhi. Ta dërgoj gjithsesi?",
@@ -358,10 +367,11 @@
   "search": {
     "placeholder": "Kërko në postë",
     "hint": "Kërkoni e-maile sipas dërguesit, subjektit ose përmbajtjes",
-    "noResults": "Nuk u gjet asnjë rezultat",
-    "noResultsHint": "Provoni të kërkoni një term tjetër",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Pastro kërkimin",
     "clearFilter": "Pastro filtrin",
+    "clearFilters": "Pastro filtrat",
     "filterLabel": "Etiketa",
     "filterFrom": "Nga",
     "filterTo": "Deri",

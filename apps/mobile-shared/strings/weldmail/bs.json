@@ -38,6 +38,7 @@
   },
   "drawer": {
     "title": "Poštanski sandučići",
+    "accountsTitle": "Računi",
     "allInboxes": "Svi računi",
     "accounts": {
       "one": "{count} račun",
@@ -140,6 +141,11 @@
       "one": "Primaoci ({count})",
       "few": "Primaoci ({count})",
       "other": "Primaoci ({count})"
+    },
+    "details": {
+      "replyTo": "Reply to",
+      "date": "Datum",
+      "security": "Sigurnost"
     },
     "attachments": {
       "one": "{count} prilog",
@@ -254,9 +260,12 @@
     "to": "Do",
     "cc": "Cc",
     "bcc": "Bcc",
+    "copiesShow": "Show Cc and Bcc",
+    "copiesHide": "Hide Cc and Bcc",
     "subject": "Predmet",
     "bodyPlaceholder": "Napišite poruku…",
     "removeRecipient": "Ukloni {email}",
+    "removeRecipientAction": "Ukloni",
     "recipientRequired": "Dodajte barem jednog primaoca",
     "sendWithoutBodyTitle": "Poslati bez teksta?",
     "sendWithoutBodyMessage": "Ova e-poruka nema teksta poruke. Poslati je svejedno?",
@@ -369,10 +378,11 @@
   "search": {
     "placeholder": "Pretraži u pošti",
     "hint": "Tražite e-poruke po pošiljaocu, predmetu ili sadržaju",
-    "noResults": "Nema rezultata",
-    "noResultsHint": "Pokušajte pretražiti drugi pojam",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsFilters": "Nothing found with these filters",
     "clear": "Očisti pretragu",
     "clearFilter": "Očisti filter",
+    "clearFilters": "Očisti filtere",
     "filterLabel": "Oznaka",
     "filterFrom": "Od",
     "filterTo": "Do",

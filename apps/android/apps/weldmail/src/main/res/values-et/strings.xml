@@ -64,6 +64,8 @@
     <string name="weldmail_compose_cc">Koopia</string>
     <string name="weldmail_compose_choose_file">Vali fail</string>
     <string name="weldmail_compose_close">Sulge</string>
+    <string name="weldmail_compose_copies_hide">Hide Cc and Bcc</string>
+    <string name="weldmail_compose_copies_show">Show Cc and Bcc</string>
     <string name="weldmail_compose_formatting">Vormindamine</string>
     <string name="weldmail_compose_forward_title">Edasta</string>
     <string name="weldmail_compose_forwarded_message">Edastatud sõnum</string>
@@ -81,6 +83,7 @@
     <string name="weldmail_compose_recipient_required">Lisa vähemalt üks saaja</string>
     <string name="weldmail_compose_remove_attachment">Eemalda %1$s</string>
     <string name="weldmail_compose_remove_recipient">Eemalda %1$s</string>
+    <string name="weldmail_compose_remove_recipient_action">Eemalda</string>
     <string name="weldmail_compose_reply_all_title">Vasta kõigile</string>
     <string name="weldmail_compose_reply_title">Vasta</string>
     <string name="weldmail_compose_schedule">Ajasta saatmine</string>
@@ -136,6 +139,7 @@
         <item quantity="one">%1$d konto</item>
         <item quantity="other">%1$d kontot</item>
     </plurals>
+    <string name="weldmail_drawer_accounts_title">Kontod</string>
     <string name="weldmail_drawer_add_account">Lisa konto</string>
     <string name="weldmail_drawer_add_label">Lisa silt</string>
     <string name="weldmail_drawer_all_inboxes">Kõik kontod</string>
@@ -237,6 +241,9 @@
         <item quantity="other">%1$d sõnumit selles vestluses</item>
     </plurals>
     <string name="weldmail_message_delete">Kustuta</string>
+    <string name="weldmail_message_details_date">Kuupäev</string>
+    <string name="weldmail_message_details_reply_to">Reply to</string>
+    <string name="weldmail_message_details_security">Turvalisus</string>
     <string name="weldmail_message_download_failed">Faili „%1$s\" ei saanud alla laadida. Kontrolli ühendust ja proovi uuesti.</string>
     <string name="weldmail_message_downloading">Laen alla: „%1$s\"…</string>
     <string name="weldmail_message_forward">Edasta</string>
@@ -270,6 +277,7 @@
     <string name="weldmail_search_anyone">Kõik</string>
     <string name="weldmail_search_clear">Tühjenda otsing</string>
     <string name="weldmail_search_clear_filter">Tühjenda filter</string>
+    <string name="weldmail_search_clear_filters">Tühjenda filtrid</string>
     <string name="weldmail_search_filter_attachment">Manus</string>
     <string name="weldmail_search_filter_date">Kuupäev</string>
     <string name="weldmail_search_filter_from">Alates</string>
@@ -280,8 +288,8 @@
     <string name="weldmail_search_hint">Otsi e-kirju saatja, teema või sisu järgi</string>
     <string name="weldmail_search_me">Mina</string>
     <string name="weldmail_search_no_attachment">Manust pole</string>
-    <string name="weldmail_search_no_results">Tulemusi ei leitud</string>
-    <string name="weldmail_search_no_results_hint">Proovi otsida teist terminit</string>
+    <string name="weldmail_search_no_results_filters">Nothing found with these filters</string>
+    <string name="weldmail_search_no_results_for">Nothing found for “%1$s”</string>
     <string name="weldmail_search_placeholder">Otsi kirjadest</string>
     <string name="weldmail_search_read">Loetud</string>
     <string name="weldmail_search_this_month">See kuu</string>

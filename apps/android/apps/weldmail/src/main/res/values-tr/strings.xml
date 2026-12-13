@@ -64,6 +64,8 @@
     <string name="weldmail_compose_cc">Bilgi (Cc)</string>
     <string name="weldmail_compose_choose_file">Dosya seç</string>
     <string name="weldmail_compose_close">Kapat</string>
+    <string name="weldmail_compose_copies_hide">Hide Cc and Bcc</string>
+    <string name="weldmail_compose_copies_show">Show Cc and Bcc</string>
     <string name="weldmail_compose_formatting">Biçimlendirme</string>
     <string name="weldmail_compose_forward_title">İlet</string>
     <string name="weldmail_compose_forwarded_message">İletilen mesaj</string>
@@ -81,6 +83,7 @@
     <string name="weldmail_compose_recipient_required">En az bir alıcı ekleyin</string>
     <string name="weldmail_compose_remove_attachment">%1$s grafiğini kaldır</string>
     <string name="weldmail_compose_remove_recipient">%1$s adresini kaldır</string>
+    <string name="weldmail_compose_remove_recipient_action">Kaldır</string>
     <string name="weldmail_compose_reply_all_title">Tümünü yanıtla</string>
     <string name="weldmail_compose_reply_title">Yanıtla</string>
     <string name="weldmail_compose_schedule">Gönderimi zamanla</string>
@@ -136,6 +139,7 @@
         <item quantity="one">%1$d hesap</item>
         <item quantity="other">%1$d hesap</item>
     </plurals>
+    <string name="weldmail_drawer_accounts_title">Hesaplar</string>
     <string name="weldmail_drawer_add_account">Hesap ekle</string>
     <string name="weldmail_drawer_add_label">Etiket ekle</string>
     <string name="weldmail_drawer_all_inboxes">Tüm hesaplar</string>
@@ -237,6 +241,9 @@
         <item quantity="other">Bu konuşmada %1$d mesaj</item>
     </plurals>
     <string name="weldmail_message_delete">Sil</string>
+    <string name="weldmail_message_details_date">Tarih</string>
+    <string name="weldmail_message_details_reply_to">Reply to</string>
+    <string name="weldmail_message_details_security">Güvenlik</string>
     <string name="weldmail_message_download_failed">“%1$s” indirilemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="weldmail_message_downloading">“%1$s” indiriliyor…</string>
     <string name="weldmail_message_forward">İlet</string>
@@ -270,6 +277,7 @@
     <string name="weldmail_search_anyone">Herkes</string>
     <string name="weldmail_search_clear">Aramayı temizle</string>
     <string name="weldmail_search_clear_filter">Filtreyi temizle</string>
+    <string name="weldmail_search_clear_filters">Filtreleri temizle</string>
     <string name="weldmail_search_filter_attachment">Ek</string>
     <string name="weldmail_search_filter_date">Tarih</string>
     <string name="weldmail_search_filter_from">Başlangıç</string>
@@ -280,8 +288,8 @@
     <string name="weldmail_search_hint">E-postaları gönderene, konuya ya da içeriğe göre arayın</string>
     <string name="weldmail_search_me">Ben</string>
     <string name="weldmail_search_no_attachment">Ek yok</string>
-    <string name="weldmail_search_no_results">Sonuç bulunamadı</string>
-    <string name="weldmail_search_no_results_hint">Farklı bir terim aramayı deneyin</string>
+    <string name="weldmail_search_no_results_filters">Nothing found with these filters</string>
+    <string name="weldmail_search_no_results_for">Nothing found for “%1$s”</string>
     <string name="weldmail_search_placeholder">Postada ara</string>
     <string name="weldmail_search_read">Okundu</string>
     <string name="weldmail_search_this_month">Bu ay</string>

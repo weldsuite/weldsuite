@@ -66,6 +66,8 @@
     <string name="weldmail_compose_cc">Cc</string>
     <string name="weldmail_compose_choose_file">Vybrať súbor</string>
     <string name="weldmail_compose_close">Zavrieť</string>
+    <string name="weldmail_compose_copies_hide">Hide Cc and Bcc</string>
+    <string name="weldmail_compose_copies_show">Show Cc and Bcc</string>
     <string name="weldmail_compose_formatting">Formátovanie</string>
     <string name="weldmail_compose_forward_title">Preposlať</string>
     <string name="weldmail_compose_forwarded_message">Preposlaná správa</string>
@@ -83,6 +85,7 @@
     <string name="weldmail_compose_recipient_required">Pridajte aspoň jedného príjemcu</string>
     <string name="weldmail_compose_remove_attachment">Odstrániť %1$s</string>
     <string name="weldmail_compose_remove_recipient">Odstrániť %1$s</string>
+    <string name="weldmail_compose_remove_recipient_action">Odstrániť</string>
     <string name="weldmail_compose_reply_all_title">Odpovedať všetkým</string>
     <string name="weldmail_compose_reply_title">Odpovedať</string>
     <string name="weldmail_compose_schedule">Naplánovať odoslanie</string>
@@ -140,6 +143,7 @@
         <item quantity="other">%1$d účtov</item>
         <item quantity="many">%1$d účtov</item>
     </plurals>
+    <string name="weldmail_drawer_accounts_title">Účty</string>
     <string name="weldmail_drawer_add_account">Pridať účet</string>
     <string name="weldmail_drawer_add_label">Pridať štítok</string>
     <string name="weldmail_drawer_all_inboxes">Všetky účty</string>
@@ -251,6 +255,9 @@
         <item quantity="many">%1$d správ v tejto konverzácii</item>
     </plurals>
     <string name="weldmail_message_delete">Odstrániť</string>
+    <string name="weldmail_message_details_date">Dátum</string>
+    <string name="weldmail_message_details_reply_to">Reply to</string>
+    <string name="weldmail_message_details_security">Bezpečnosť</string>
     <string name="weldmail_message_download_failed">Súbor „%1$s“ sa nepodarilo stiahnuť. Skontrolujte pripojenie a skúste to znova.</string>
     <string name="weldmail_message_downloading">Sťahuje sa „%1$s“…</string>
     <string name="weldmail_message_forward">Preposlať</string>
@@ -286,6 +293,7 @@
     <string name="weldmail_search_anyone">Ktokoľvek</string>
     <string name="weldmail_search_clear">Vymazať hľadanie</string>
     <string name="weldmail_search_clear_filter">Zrušiť filter</string>
+    <string name="weldmail_search_clear_filters">Vymazať filtre</string>
     <string name="weldmail_search_filter_attachment">Príloha</string>
     <string name="weldmail_search_filter_date">Dátum</string>
     <string name="weldmail_search_filter_from">Od</string>
@@ -296,8 +304,8 @@
     <string name="weldmail_search_hint">Hľadajte e-maily podľa odosielateľa, predmetu alebo obsahu</string>
     <string name="weldmail_search_me">Ja</string>
     <string name="weldmail_search_no_attachment">Bez prílohy</string>
-    <string name="weldmail_search_no_results">Nenašli sa žiadne výsledky</string>
-    <string name="weldmail_search_no_results_hint">Skúste hľadať iný výraz</string>
+    <string name="weldmail_search_no_results_filters">Nothing found with these filters</string>
+    <string name="weldmail_search_no_results_for">Nothing found for “%1$s”</string>
     <string name="weldmail_search_placeholder">Hľadať v pošte</string>
     <string name="weldmail_search_read">Prečítané</string>
     <string name="weldmail_search_this_month">Tento mesiac</string>

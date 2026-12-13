@@ -64,6 +64,8 @@
     <string name="weldmail_compose_cc">Cc</string>
     <string name="weldmail_compose_choose_file">Fasciculum eligere</string>
     <string name="weldmail_compose_close">Claudere</string>
+    <string name="weldmail_compose_copies_hide">Hide Cc and Bcc</string>
+    <string name="weldmail_compose_copies_show">Show Cc and Bcc</string>
     <string name="weldmail_compose_formatting">Formatio</string>
     <string name="weldmail_compose_forward_title">Praemittere</string>
     <string name="weldmail_compose_forwarded_message">Nuntius transmissus</string>
@@ -81,6 +83,7 @@
     <string name="weldmail_compose_recipient_required">Adde saltem unum recipientem</string>
     <string name="weldmail_compose_remove_attachment">Removere %1$s</string>
     <string name="weldmail_compose_remove_recipient">Removere %1$s</string>
+    <string name="weldmail_compose_remove_recipient_action">Removere</string>
     <string name="weldmail_compose_reply_all_title">Omnibus respondere</string>
     <string name="weldmail_compose_reply_title">Respondere</string>
     <string name="weldmail_compose_schedule">Missionem programmare</string>
@@ -136,6 +139,7 @@
         <item quantity="one">%1$d ratio</item>
         <item quantity="other">%1$d rationes</item>
     </plurals>
+    <string name="weldmail_drawer_accounts_title">Rationes</string>
     <string name="weldmail_drawer_add_account">Addere rationem</string>
     <string name="weldmail_drawer_add_label">Etiquettam addere</string>
     <string name="weldmail_drawer_all_inboxes">Omnes rationes</string>
@@ -237,6 +241,9 @@
         <item quantity="other">%1$d nuntii in hoc colloquio</item>
     </plurals>
     <string name="weldmail_message_delete">Delere</string>
+    <string name="weldmail_message_details_date">Dies</string>
+    <string name="weldmail_message_details_reply_to">Reply to</string>
+    <string name="weldmail_message_details_security">Securitas</string>
     <string name="weldmail_message_download_failed">“%1$s” deponi non potuit. Coniunctionem tuam proba et iterum conare.</string>
     <string name="weldmail_message_downloading">“%1$s” deponitur…</string>
     <string name="weldmail_message_forward">Praemittere</string>
@@ -270,6 +277,7 @@
     <string name="weldmail_search_anyone">Quivis</string>
     <string name="weldmail_search_clear">Purga quaestionem</string>
     <string name="weldmail_search_clear_filter">Filtrum purgare</string>
+    <string name="weldmail_search_clear_filters">Purga filtra</string>
     <string name="weldmail_search_filter_attachment">Adnexum</string>
     <string name="weldmail_search_filter_date">Dies</string>
     <string name="weldmail_search_filter_from">A</string>
@@ -280,8 +288,8 @@
     <string name="weldmail_search_hint">Quaere epistulas per missorem, argumentum vel contentum</string>
     <string name="weldmail_search_me">Ego</string>
     <string name="weldmail_search_no_attachment">Nullum adnexum</string>
-    <string name="weldmail_search_no_results">Nulli eventus inventi</string>
-    <string name="weldmail_search_no_results_hint">Alium terminum quaerere tenta</string>
+    <string name="weldmail_search_no_results_filters">Nothing found with these filters</string>
+    <string name="weldmail_search_no_results_for">Nothing found for “%1$s”</string>
     <string name="weldmail_search_placeholder">In epistulis quaerere</string>
     <string name="weldmail_search_read">Lectum</string>
     <string name="weldmail_search_this_month">Hic mensis</string>

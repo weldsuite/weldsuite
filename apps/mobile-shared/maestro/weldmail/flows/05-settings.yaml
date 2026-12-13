@@ -3,8 +3,11 @@ name: Open settings, the subscriptions and the outbox
 tags: [smoke]
 ---
 - runFlow: ../subflows/login.yaml
+# The avatar's menu: the mailboxes, adding one, and settings.
 - tapOn:
-    id: tab-settings
+    id: open-accounts
+- tapOn:
+    id: open-settings
 - extendedWaitUntil:
     visible:
       id: settings-list
@@ -18,7 +21,6 @@ tags: [smoke]
       id: subscriptions-search
     timeout: 15000
 - back
-- tapOn:
-    id: tab-mail
+- back
 - assertVisible:
     id: inbox-list
