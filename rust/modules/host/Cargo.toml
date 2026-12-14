@@ -13,6 +13,7 @@ weldsuite-auth = { workspace = true }
 weldsuite-catalogs = { workspace = true }
 weldsuite-db = { workspace = true }
 weldsuite-events = { workspace = true }
+weldsuite-host-domain = { workspace = true }
 weldsuite-kit = { workspace = true }
 weldsuite-outside-eu = { workspace = true }
 weldsuite-permissions = { workspace = true }

@@ -10,12 +10,15 @@
 //!
 //! - registration, transfers and registrar state: Realtime Register's REST
 //!   API and its ADAC availability checker ([`registrar`]);
-//! - DNS hosting, behind [`dns_host::DnsHost`]: Hetzner's Cloud DNS
-//!   ([`hetzner`], ADR HOST-008), where `WELDHOST_NAMESERVERS` names the
-//!   branded nameservers customers use; the legacy Cloudflare Registrar
+//! - DNS hosting, behind `weldsuite_host_domain::dns_host::DnsHost`:
+//!   Hetzner's Cloud DNS (ADR HOST-008), where `WELDHOST_NAMESERVERS` names
+//!   the branded nameservers customers use; the legacy Cloudflare Registrar
 //!   ([`cloudflare`]) only for `registrar = 'cloudflare'` rows;
-//! - DNS lookups (ownership TXT records, the record scan): DNS over HTTPS
-//!   ([`doh`]).
+//! - DNS lookups (ownership TXT records, the record scan): DNS over HTTPS.
+//!
+//! The DNS hosting itself (the Hetzner client, writing records and re-syncing
+//! zones, record locks, WeldReach's records, DNS over HTTPS) is
+//! `weldsuite-host-domain`, which the public API's `/v1` DNS routes share.
 //!
 //! Billing is Global's: Stripe is never configured here, so the checkout
 //! and renewal routes answer what the worker answers without
@@ -28,14 +31,10 @@
 
 mod cloudflare;
 mod cron;
-mod dns_host;
 mod dns_records;
-mod dns_sync;
 mod dns_zones;
-mod doh;
 mod domains;
 mod email_forwards;
-mod hetzner;
 mod js;
 mod listing;
 mod registrar;
@@ -60,15 +59,17 @@ use weldsuite_auth::AuthContext;
 use weldsuite_catalogs::entity_events::EventName;
 use weldsuite_db::{MasterDb, PgPool, Tenant};
 use weldsuite_events::{EntityEventPublisher, EventContext, iso_timestamp, publish_entity_event};
+use weldsuite_host_domain::DnsSettings;
+use weldsuite_host_domain::dns_host::Dns;
 use weldsuite_kit::validation::{Issues, json_body, query_values};
 use weldsuite_kit::{ApiError, RequestEnv};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
-use weldsuite_ports::{
-    BoxFuture, DynCache, DynOutboundHttp, HttpRequest, HttpResponse, OutboundHttp, PortError,
-    RequestCache,
-};
+use weldsuite_ports::{BoxFuture, DynCache, OutboundHttp, RequestCache};
 
 pub use cron::{AutoRenewResult, run_domain_auto_renew};
+pub(crate) use weldsuite_host_domain::{
+    DNS_ERROR_CODE, DNS_PROVIDER, DNS_PROVIDER_LABEL, FORMER_DNS_PROVIDER, ZoneDns,
+};
 
 /// A workspace's tenant database, by its Clerk org id or `workspaces.id`
 /// (`getTenantDbForWorkspace`), with the workspace's `workspaces.id`.
@@ -168,7 +169,7 @@ impl Caller {
             self.env.as_ref(),
             self.http.clone().or_else(|| state.http.clone()),
         );
-        providers.workspace = Some(self.workspace_id.clone());
+        providers.dns.workspace = Some(self.workspace_id.clone());
         providers
     }
 
@@ -200,31 +201,6 @@ pub(crate) fn env_value(env: Option<&RequestEnv>, name: &str) -> Option<String> 
     .filter(|value| !value.is_empty())
 }
 
-/// The DNS host WeldHost keeps customer zones at (`dns_zones.provider`).
-pub(crate) const DNS_PROVIDER: &str = "hetzner";
-
-/// The DNS host's name in messages.
-pub(crate) const DNS_PROVIDER_LABEL: &str = "Hetzner";
-
-/// `dns_zones.provider` of the zones the former Cloudflare DNS host made
-/// (ADR OPS-029). WeldHost no longer manages them, but they still answer for
-/// their domains: such a domain stays verified, and its zone row is never taken
-/// over by a Hetzner zone.
-pub(crate) const FORMER_DNS_PROVIDER: &str = "cloudflare";
-
-/// The error code of a refusal the DNS host answered.
-pub(crate) const DNS_ERROR_CODE: &str = "HETZNER_DNS_ERROR";
-
-/// The DNS host of one zone row.
-pub(crate) enum ZoneDns {
-    /// A zone WeldHost doesn't manage: no external id, or a provider this
-    /// install doesn't keep zones at.
-    Unmanaged,
-    /// The DNS host's credentials aren't configured.
-    Unconfigured,
-    Ready(dns_host::Dns),
-}
-
 /// The third parties a request reaches, configured from its env.
 #[derive(Clone)]
 pub(crate) struct Providers {
@@ -237,22 +213,16 @@ pub(crate) struct Providers {
     pub(crate) cf_account: Option<String>,
     /// The platform contact handles (`REALTIME_REGISTER_CONTACT_*`).
     pub(crate) contacts: registrar::ContactEnv,
-    /// `HETZNER_DNS_API_TOKEN`: a read and write token of the Hetzner project
-    /// that holds the customer zones (and nothing else).
-    pub(crate) hetzner_token: Option<String>,
-    /// `WELDHOST_NAMESERVERS`: the branded nameservers customers point their
-    /// domains at (comma separated, e.g. `ns1.weldhost.com,ns2.weldhost.com`),
-    /// glue for the provider's own. Empty: the provider's names.
-    pub(crate) nameservers: Vec<String>,
-    /// The caller's workspace (`workspaces.id`, set by
-    /// [`Caller::providers`]): Hetzner zones are labelled with it and only
-    /// its own are touched. `None` (the webhook, the sweep) touches none.
-    pub(crate) workspace: Option<String>,
+    /// Where customer zones are kept (`HETZNER_DNS_API_TOKEN`,
+    /// `WELDHOST_NAMESERVERS`), for the caller's workspace (set by
+    /// [`Caller::providers`]; `None` for the webhook and the sweep, which
+    /// touch no zone).
+    pub(crate) dns: DnsSettings,
 }
 
 impl Providers {
     pub(crate) fn new(env: Option<&RequestEnv>, http: Option<OutboundHttp>) -> Self {
-        let http = http.unwrap_or_else(|| OutboundHttp(Arc::new(Unreachable)));
+        let http = http.unwrap_or_else(weldsuite_host_domain::unreachable_http);
         let value = |name: &str| env_value(env, name);
         Self {
             rtr: registrar::RealtimeRegistrar::from_env(&value, http.clone()),
@@ -263,56 +233,25 @@ impl Providers {
                 tech: value("REALTIME_REGISTER_CONTACT_TECH"),
                 billing: value("REALTIME_REGISTER_CONTACT_BILLING"),
             },
-            hetzner_token: value("HETZNER_DNS_API_TOKEN"),
-            nameservers: value("WELDHOST_NAMESERVERS")
-                .map(|list| nameserver_list(&list))
-                .unwrap_or_default(),
-            workspace: None,
+            dns: DnsSettings::from_env(&value, http.clone()),
             http,
         }
     }
 
     /// Whether the DNS host has its credentials.
     pub(crate) fn configured(&self) -> bool {
-        self.hetzner_token.is_some()
+        self.dns.configured()
     }
 
-    /// The DNS host, `None` without its credentials.
-    fn host(&self) -> Option<dns_host::Dns> {
-        self.hetzner_token.as_deref().map(|token| {
-            Arc::new(hetzner::HetznerDns::new(
-                self.http.clone(),
-                token,
-                &self.nameservers,
-                self.workspace.as_deref(),
-            )) as dns_host::Dns
-        })
-    }
-
-    /// The DNS host of a zone row (`provider`, `externalZoneId`): only
-    /// Hetzner zones with an external id are WeldHost's; any other row stays a
-    /// record kept by hand.
+    /// The DNS host of a zone row: see [`DnsSettings::zone_dns`].
     pub(crate) fn zone_dns(&self, zone: Option<&Value>) -> ZoneDns {
-        let Some(zone) = zone else {
-            return ZoneDns::Unmanaged;
-        };
-        let external = zone
-            .get("externalZoneId")
-            .and_then(Value::as_str)
-            .is_some_and(|e| !e.is_empty());
-        if zone.get("provider").and_then(Value::as_str) != Some(DNS_PROVIDER) || !external {
-            return ZoneDns::Unmanaged;
-        }
-        match self.host() {
-            Some(dns) => ZoneDns::Ready(dns),
-            None => ZoneDns::Unconfigured,
-        }
+        self.dns.zone_dns(zone)
     }
 
     /// Where a new zone is made: the DNS host, `None` without the
     /// credentials.
-    pub(crate) fn new_zone_host(&self) -> Option<dns_host::Dns> {
-        self.host()
+    pub(crate) fn new_zone_host(&self) -> Option<Dns> {
+        self.dns.host()
     }
 
     /// `getCloudflareRegistrar(c.env)`: the legacy registrar, for
@@ -325,27 +264,6 @@ impl Providers {
             &token,
             &account,
         ))
-    }
-}
-
-/// `WELDHOST_NAMESERVERS` as names: lower case, without the final dot,
-/// blanks left out.
-fn nameserver_list(list: &str) -> Vec<String> {
-    list.split([',', ' ', '\n'])
-        .map(|ns| ns.trim().trim_end_matches('.').to_lowercase())
-        .filter(|ns| !ns.is_empty())
-        .collect()
-}
-
-/// A deployment without an HTTP client: every call fails like a `fetch`
-/// that can't connect.
-struct Unreachable;
-
-impl DynOutboundHttp for Unreachable {
-    fn send(&self, _request: HttpRequest) -> BoxFuture<'_, Result<HttpResponse, PortError>> {
-        Box::pin(std::future::ready(Err(PortError::backend(
-            "no outbound HTTP client",
-        ))))
     }
 }
 

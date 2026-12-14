@@ -33,7 +33,6 @@ pub(crate) fn public(state: &AppState) -> Router<AppState> {
 /// (Realtime Register, Hetzner, the legacy Cloudflare Registrar, DNS over
 /// HTTPS) and the workspaces' tenant databases.
 fn host_state(state: &AppState) -> weldsuite_host::HostState {
-    static HTTP: OnceLock<Option<weldsuite_ports::OutboundHttp>> = OnceLock::new();
     let workspaces = Arc::clone(&state.workspaces);
     let tenants: weldsuite_host::TenantDatabases = Arc::new(move |reference: String| {
         let workspaces = Arc::clone(&workspaces);
@@ -49,14 +48,19 @@ fn host_state(state: &AppState) -> weldsuite_host::HostState {
         events: state.infra.events.clone(),
         cache: state.infra.cache.clone(),
         master: Some(state.workspaces.master().clone()),
-        http: {
-            HTTP.get_or_init(|| {
-                weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_secs(30))
-                    .ok()
-                    .map(|client| weldsuite_ports::OutboundHttp(Arc::new(client)))
-            })
-            .clone()
-        },
+        http: host_http(),
         tenants: Some(tenants),
     }
+}
+
+/// WeldHost's outbound HTTP client, which the public API's DNS record
+/// writes share (`weldsuite_host_domain`).
+pub(crate) fn host_http() -> Option<weldsuite_ports::OutboundHttp> {
+    static HTTP: OnceLock<Option<weldsuite_ports::OutboundHttp>> = OnceLock::new();
+    HTTP.get_or_init(|| {
+        weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_secs(30))
+            .ok()
+            .map(|client| weldsuite_ports::OutboundHttp(Arc::new(client)))
+    })
+    .clone()
 }

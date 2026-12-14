@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 use time::format_description::well_known::Rfc3339;
 use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_db::{PgPool, orm, utc_timestamp};
-use weldsuite_schema::tenant::{dns_records, dns_zones, domains};
+use weldsuite_schema::tenant::{dns_zones, domains};
 
 /// A row as the API returns it: Drizzle's JSON shape, decided by the entity
 /// (`Result<Value, DbErr>`). A macro, so the entity's `Serialize` is checked
@@ -38,14 +38,9 @@ pub(crate) fn timestamp_of(iso: &str) -> Result<PrimitiveDateTime, DbErr> {
         })
 }
 
-/// `getDomain`: a live domain.
-pub(crate) async fn live_domain(db: &PgPool, id: &str) -> Result<Option<Value>, DbErr> {
-    let row = domains::Entity::find_by_id(id.to_owned())
-        .filter(domains::Column::DeletedAt.is_null())
-        .one(&orm(db))
-        .await?;
-    js_option!(row)
-}
+pub(crate) use weldsuite_host_domain::rows::{
+    any_record, any_zone, live_domain, live_zone, live_zone_of_domain, zone_records,
+};
 
 /// A domain, deleted or not.
 pub(crate) async fn any_domain(db: &PgPool, id: &str) -> Result<Option<Value>, DbErr> {
@@ -53,55 +48,6 @@ pub(crate) async fn any_domain(db: &PgPool, id: &str) -> Result<Option<Value>, D
         .one(&orm(db))
         .await?;
     js_option!(row)
-}
-
-/// A live zone by id (`getDnsZone`).
-pub(crate) async fn live_zone(db: &PgPool, id: &str) -> Result<Option<Value>, DbErr> {
-    let row = dns_zones::Entity::find_by_id(id.to_owned())
-        .filter(dns_zones::Column::DeletedAt.is_null())
-        .one(&orm(db))
-        .await?;
-    js_option!(row)
-}
-
-/// A zone, deleted or not.
-pub(crate) async fn any_zone(db: &PgPool, id: &str) -> Result<Option<Value>, DbErr> {
-    let row = dns_zones::Entity::find_by_id(id.to_owned())
-        .one(&orm(db))
-        .await?;
-    js_option!(row)
-}
-
-/// A domain's live zone (`getDnsZoneByDomain`).
-pub(crate) async fn live_zone_of_domain(
-    db: &PgPool,
-    domain_id: &str,
-) -> Result<Option<Value>, DbErr> {
-    let row = dns_zones::Entity::find()
-        .filter(dns_zones::Column::DomainId.eq(domain_id))
-        .filter(dns_zones::Column::DeletedAt.is_null())
-        .one(&orm(db))
-        .await?;
-    js_option!(row)
-}
-
-/// A record by id (`loadDnsRecordWithZone`'s first read).
-pub(crate) async fn any_record(db: &PgPool, id: &str) -> Result<Option<Value>, DbErr> {
-    let row = dns_records::Entity::find_by_id(id.to_owned())
-        .one(&orm(db))
-        .await?;
-    js_option!(row)
-}
-
-/// A zone's records (`select().from(hostDnsRecords).where(eq(zoneId))`).
-pub(crate) async fn zone_records(db: &PgPool, zone_id: &str) -> Result<Vec<Value>, DbErr> {
-    dns_records::Entity::find()
-        .filter(dns_records::Column::ZoneId.eq(zone_id))
-        .all(&orm(db))
-        .await?
-        .into_iter()
-        .map(|row| js!(row))
-        .collect()
 }
 
 /// `getDomainWithZone`: a live domain and the first zone the join finds

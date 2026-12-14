@@ -58,7 +58,7 @@ fn priority_of(text: Option<&str>) -> Value {
 
 /// `lookupRecord(name, type)`: the records of one type, `Err` when the
 /// resolver answers with an error or not JSON.
-pub(crate) async fn lookup_record(
+pub async fn lookup_record(
     http: &OutboundHttp,
     name: &str,
     kind: &str,
@@ -127,7 +127,7 @@ pub(crate) async fn lookup_record(
 }
 
 /// `lookupTxt(name)`.
-pub(crate) async fn lookup_txt(http: &OutboundHttp, name: &str) -> Result<Vec<String>, String> {
+pub async fn lookup_txt(http: &OutboundHttp, name: &str) -> Result<Vec<String>, String> {
     Ok(lookup_record(http, name, "TXT")
         .await?
         .iter()
@@ -137,7 +137,7 @@ pub(crate) async fn lookup_txt(http: &OutboundHttp, name: &str) -> Result<Vec<St
 
 /// `scanDomainRecords(domain)`: the apex, common subdomains and mail
 /// probes; failed lookups are left out.
-pub(crate) async fn scan_domain_records(http: &OutboundHttp, domain: &str) -> Vec<Value> {
+pub async fn scan_domain_records(http: &OutboundHttp, domain: &str) -> Vec<Value> {
     let mut jobs: Vec<(String, &str)> = Vec::new();
     for kind in ["A", "AAAA", "MX", "TXT", "CAA", "NS"] {
         jobs.push((domain.to_owned(), kind));

@@ -124,7 +124,7 @@ pub fn route_permission(method: &Method, route: Option<&str>) -> Option<&'static
 }
 
 /// `ROUTE_PERMISSIONS`: method, route, the permission it pins.
-const ROUTE_PERMISSIONS: [(&str, &str, &str); 20] = [
+const ROUTE_PERMISSIONS: [(&str, &str, &str); 30] = [
     ("POST", "/v1/reach/campaigns", "reach_campaigns:create"),
     (
         "POST",
@@ -190,6 +190,38 @@ const ROUTE_PERMISSIONS: [(&str, &str, &str); 20] = [
         "POST",
         "/v1/bound/campaigns/:id/schedule",
         "bound_send:create",
+    ),
+    // WeldHost's DNS zones and records: the `domains` scopes, with the
+    // permissions WeldHost's own DNS routes check (`dns:*`), not the domain's.
+    ("GET", "/v1/domains/:domainId/zones", "dns:read"),
+    ("POST", "/v1/domains/:domainId/zones", "dns:create"),
+    ("GET", "/v1/domains/:domainId/zones/:id", "dns:read"),
+    ("PATCH", "/v1/domains/:domainId/zones/:id", "dns:update"),
+    ("DELETE", "/v1/domains/:domainId/zones/:id", "dns:delete"),
+    (
+        "GET",
+        "/v1/domains/:domainId/zones/:zoneId/records",
+        "dns:read",
+    ),
+    (
+        "POST",
+        "/v1/domains/:domainId/zones/:zoneId/records",
+        "dns:create",
+    ),
+    (
+        "GET",
+        "/v1/domains/:domainId/zones/:zoneId/records/:id",
+        "dns:read",
+    ),
+    (
+        "PATCH",
+        "/v1/domains/:domainId/zones/:zoneId/records/:id",
+        "dns:update",
+    ),
+    (
+        "DELETE",
+        "/v1/domains/:domainId/zones/:zoneId/records/:id",
+        "dns:delete",
     ),
 ];
 
@@ -370,6 +402,50 @@ mod tests {
         assert_eq!(
             route_permission(&Method::POST, Some("/v1/bound/campaigns")),
             None
+        );
+    }
+
+    /// A DNS record is WeldHost's `dns` object, as on WeldHost's own routes:
+    /// the domain's permissions don't change its records.
+    #[test]
+    fn dns_records_need_the_dns_permissions() {
+        const RECORDS: &str = "/v1/domains/:domainId/zones/:zoneId/records";
+        const RECORD: &str = "/v1/domains/:domainId/zones/:zoneId/records/:id";
+        let domains = rule(
+            &["domains:read", "domains:write"],
+            &[
+                "domains:read",
+                "domains:create",
+                "domains:update",
+                "domains:delete",
+            ],
+        );
+        assert_eq!(
+            domains.require("domains:write", &Method::POST, Some(RECORDS)),
+            Err("Missing required permission for: dns:create".to_owned())
+        );
+        assert!(
+            domains
+                .require("domains:write", &Method::POST, Some("/v1/domains"))
+                .is_ok()
+        );
+        let editor = rule(
+            &["domains:read", "domains:write"],
+            &["dns:read", "dns:update"],
+        );
+        assert!(
+            editor
+                .require("domains:read", &Method::GET, Some(RECORDS))
+                .is_ok()
+        );
+        assert!(
+            editor
+                .require("domains:write", &Method::PATCH, Some(RECORD))
+                .is_ok()
+        );
+        assert_eq!(
+            editor.require("domains:write", &Method::DELETE, Some(RECORD)),
+            Err("Missing required permission for: dns:delete".to_owned())
         );
     }
 

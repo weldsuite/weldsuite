@@ -117,7 +117,12 @@ paths.
   are edited by hand, a tool's entry and its shape together
   (`weldpanel_tests.rs` checks that they agree): the 13 `weldpanel_*` tools
   (scope `panel:read`, ADR PANEL-013), which read WeldPanel through
-  `/v1/panel`, were added that way.
+  `/v1/panel`, were added that way, and so were WeldHost's 7 DNS tools
+  (`search_dns_zones`, `get_dns_zone`, `search_dns_records`,
+  `get_dns_record`, `create_dns_record`, `update_dns_record`,
+  `delete_dns_record`), whose scopes are the `dns:*` permissions the `/v1`
+  zone and record routes pin, so a member sees only the DNS tools their role
+  may use (`dns_tests.rs`).
 - **Presentation.** `present.rs` is `lib/present.ts`. JavaScript prints keys in
   insertion order and Drizzle rows in schema order; Rust's rows come back
   sorted, so the generator also writes every tenant table's column order and a

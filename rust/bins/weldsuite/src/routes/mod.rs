@@ -3350,6 +3350,8 @@ fn external_api_state(state: &AppState) -> weldsuite_external_api::ExternalApiSt
         panel: panel_read_api(state),
         // WeldKnow's live rooms, reset when `/v1` replaces a page's content.
         collab: crate::collab::rooms(state),
+        // WeldHost's DNS host, which `/v1`'s DNS record writes go to.
+        http: host::host_http(),
     }
 }
 

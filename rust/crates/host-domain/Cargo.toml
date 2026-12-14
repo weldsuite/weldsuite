@@ -1,0 +1,31 @@
+[package]
+name = "weldsuite-host-domain"
+description = "WeldHost's DNS hosting, shared by WeldHost's routes and the public API: the DNS host port and Hetzner's Cloud DNS, writing a zone's records through it and re-syncing the zone, record locks, WeldReach's records, and DNS over HTTPS"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+weldsuite-db = { workspace = true }
+weldsuite-events = { workspace = true }
+weldsuite-kit = { workspace = true }
+weldsuite-ports = { workspace = true }
+futures-util = { workspace = true }
+http = { workspace = true }
+regex = { workspace = true, features = ["unicode-perl"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+time = { workspace = true }
+tokio = { workspace = true, features = ["time"] }
+tracing = { workspace = true }
+sea-orm = { workspace = true }
+weldsuite-schema = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt"] }
+
+[lints]
+workspace = true

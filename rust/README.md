@@ -602,6 +602,10 @@ rust/
                         `pnpm rust:desk-sla-fixtures` (the TypeScript SLA engine)
   crates/know-domain/   WeldKnow's teamspace access rules (@weldsuite/know-domain/access) know and external-api
                         share; a workspace API key (no user) reaches open teamspaces only
+  crates/host-domain/   WeldHost's DNS hosting, which host and external-api (and through it the MCP server's
+                        DNS tools) share: the DNS host port and Hetzner's Cloud DNS behind it, writing a zone's
+                        records (the DNS host first, then the zone's re-sync: records.rs, sync.rs), record locks,
+                        the records WeldReach keeps, DNS over HTTPS
   crates/apps-domain/   WeldApps rules core-apps and external-api share: the user-apps request schemas and manifest,
                         scopes, reserved codes, and adopting first-party installs onto an official hosted app
   crates/merge-domain/  WeldMerge code merge and connect share (@weldsuite/merge-domain/installations): a GitHub App
@@ -649,8 +653,9 @@ rust/
                         GitHub App and CRM receivers, the GitHub and CRM sync jobs, the bank
                         feed and CRM due sweeps;
                         tests/fixtures: what the integration workers did, frozen),
-                        modules/host (WeldHost: Realtime Register, Hetzner's DNS zones,
-                        the legacy Cloudflare Registrar, DNS over HTTPS, the Realtime Register webhook),
+                        modules/host (WeldHost, with crates/host-domain: Realtime Register,
+                        Hetzner's DNS zones, the legacy Cloudflare Registrar, DNS over HTTPS,
+                        the Realtime Register webhook),
                         modules/meet (WeldMeet, with crates/video-rooms: RealtimeKit and LiveKit
                         rooms, and LiveKit's webhook verification),
                         modules/panel (WeldPanel: projects and their secret keys, the registry
@@ -1279,7 +1284,7 @@ log none.
 | `REACH_WARMUP_QUEUE` | `nats`: `weldsuite cron reach-warmup-dispatch` queues the warmup mail due to be sent or engaged on NATS (`REACH_WARMUP`) for the `reach-warmup-send` and `reach-warmup-engage` subscribers of `weldsuite consume` (the chart sets it with `consume.enabled`); unset: the job sends and engages itself |
 | `FINDYMAIL_API_KEY` | WeldData: the email finder's provider, read by the `data.welddata-enrich` job (unset: email-finder cells fail with `Findymail is not configured`) |
 | `REALTIME_REGISTER_API_KEY`, `REALTIME_REGISTER_CUSTOMER`, `REALTIME_REGISTER_OTE`, `REALTIME_REGISTER_ADAC_API_KEY`, `REALTIME_REGISTER_ADAC_TLD_SET_TOKEN`, `REALTIME_REGISTER_CONTACT_ADMIN`/`_TECH`/`_BILLING`, `REALTIME_REGISTER_WEBHOOK_SECRET` | WeldHost: Realtime Register's API key and customer handle (unset: search, availability, transfers and the registrar toggles answer as the worker does without them), `true` for its OTE, the ADAC key and TLD set for search, the platform contact handles domains are registered on, and the `?token=` of its process webhook (unset: every delivery is refused) |
-| `HETZNER_DNS_API_TOKEN`, `WELDHOST_NAMESERVERS` | WeldHost: Hetzner's Cloud DNS for customer DNS zones and records (ADR HOST-008), and the branded nameservers customers point their domains at (comma separated); unset token: the DNS record routes and the ownership check answer 500 `Hetzner integration is not configured.` |
+| `HETZNER_DNS_API_TOKEN`, `WELDHOST_NAMESERVERS` | WeldHost: Hetzner's Cloud DNS for customer DNS zones and records (ADR HOST-008), and the branded nameservers customers point their domains at (comma separated); unset token: the DNS record routes (WeldHost's and `/v1`'s) and the ownership check answer 500 `Hetzner integration is not configured.` |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (or `CF_ACCOUNT_ID`) | WeldHost: the legacy Cloudflare Registrar, for domains with `registrar = 'cloudflare'` only |
 | `PERMISSIONS_APP_ENFORCE` | `true` refuses per-app denials instead of logging them |
 | `VIDEO_PROVIDER`, `LIVEKIT_URL`, `LIVEKIT_API_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `LIVEKIT_TOKEN_TTL_SECONDS` | WeldMeet's video provider (`crates/video-rooms`): `livekit` (the default once `LIVEKIT_URL` is set) or `realtimekit` (`CF_ACCOUNT_ID`, `CF_REALTIME_APP_ID`, `CF_REALTIME_APP_SECRET`). `LIVEKIT_URL` is what browsers connect to and what `/config.json` gives the platform (`videoProvider`, `videoUrl`); `LIVEKIT_API_URL` the API when it is reached elsewhere (in the cluster); the key pair signs join tokens and admin calls and verifies `/api/webhooks/livekit`; tokens can be used for `LIVEKIT_TOKEN_TTL_SECONDS` (600). Without the chosen provider's credentials (`weldsuite_video_rooms::configured`), `/config.json` leaves `meet` out of `modules`, so the platform hides WeldMeet. See "WeldMeet on LiveKit" below |
