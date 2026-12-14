@@ -1,59 +1,12 @@
-//! JavaScript semantics the TypeScript code leans on.
-
-use std::fmt::Write as _;
+//! JavaScript semantics the TypeScript code leans on: those the DNS code
+//! shares from `weldsuite_host_domain::js`, and the registrar's own.
 
 use serde_json::Value;
 
-pub(crate) use weldsuite_kit::validation::js_trim;
-
-/// `encodeURIComponent`.
-pub(crate) fn encode_uri_component(value: &str) -> String {
-    encode(value, |byte| {
-        byte.is_ascii_alphanumeric()
-            || matches!(
-                byte,
-                b'-' | b'_' | b'.' | b'!' | b'~' | b'*' | b'\'' | b'(' | b')'
-            )
-    })
-}
-
-/// `encodeURIPath`: everything but RFC 3986 `pchar`.
-pub(crate) fn encode_uri_path(value: &str) -> String {
-    encode(value, |byte| {
-        byte.is_ascii_alphanumeric()
-            || matches!(
-                byte,
-                b'-' | b'.'
-                    | b'_'
-                    | b'~'
-                    | b'!'
-                    | b'$'
-                    | b'&'
-                    | b'\''
-                    | b'('
-                    | b')'
-                    | b'*'
-                    | b'+'
-                    | b','
-                    | b';'
-                    | b'='
-                    | b':'
-                    | b'@'
-            )
-    })
-}
-
-fn encode(value: &str, keep: impl Fn(u8) -> bool) -> String {
-    let mut out = String::with_capacity(value.len());
-    for byte in value.bytes() {
-        if keep(byte) {
-            out.push(char::from(byte));
-        } else {
-            let _ = write!(out, "%{byte:02X}");
-        }
-    }
-    out
-}
+pub(crate) use weldsuite_host_domain::js::{
+    as_text, encode_uri_component, encode_uri_path, js_trim, number_json, number_of, number_text,
+    slice_utf16, text, truthy,
+};
 
 /// `URLSearchParams` serialisation of one value
 /// (`application/x-www-form-urlencoded`: space as `+`).
@@ -78,15 +31,6 @@ pub(crate) fn parse_int(text: &str) -> Option<i64> {
     }
     let value: i64 = digits[..end].parse().ok()?;
     Some(if negative { -value } else { value })
-}
-
-/// `Number(text)` for a string: `None` for `NaN`.
-pub(crate) fn number_of(text: &str) -> Option<f64> {
-    let trimmed = text.trim();
-    if trimmed.is_empty() {
-        return Some(0.0);
-    }
-    trimmed.parse::<f64>().ok().filter(|n| n.is_finite())
 }
 
 /// `Number.parseFloat(String(value))` of a JSON value (a `numeric` column
@@ -114,74 +58,10 @@ pub(crate) fn round(value: f64) -> f64 {
     (value + 0.5).floor()
 }
 
-/// A finite number as JSON, integral values as integers (`612`, not `612.0`).
-pub(crate) fn number_json(value: f64) -> Value {
-    #[allow(clippy::cast_possible_truncation)]
-    if value.fract() == 0.0 && value.abs() < 9_007_199_254_740_992.0 {
-        return Value::from(value as i64);
-    }
-    serde_json::Number::from_f64(value).map_or(Value::Null, Value::Number)
-}
-
-/// `String(value)` of a JSON value.
-pub(crate) fn as_text(value: &Value) -> String {
-    match value {
-        Value::String(text) => text.clone(),
-        Value::Null => "null".to_owned(),
-        Value::Bool(flag) => flag.to_string(),
-        Value::Number(number) => number
-            .as_f64()
-            .map_or_else(|| number.to_string(), number_text),
-        Value::Array(items) => items
-            .iter()
-            .map(|item| {
-                if item.is_null() {
-                    String::new()
-                } else {
-                    as_text(item)
-                }
-            })
-            .collect::<Vec<_>>()
-            .join(","),
-        Value::Object(_) => value.to_string(),
-    }
-}
-
-/// `String(number)` for a finite number.
-pub(crate) fn number_text(value: f64) -> String {
-    #[allow(clippy::cast_possible_truncation)]
-    if value.fract() == 0.0 && value.abs() < 1e21 {
-        return format!("{}", value as i128);
-    }
-    format!("{value}")
-}
-
-/// JavaScript truthiness of a JSON value.
-pub(crate) fn truthy(value: Option<&Value>) -> bool {
-    match value {
-        None | Some(Value::Null) => false,
-        Some(Value::Bool(flag)) => *flag,
-        Some(Value::Number(number)) => number.as_f64().is_some_and(|n| n != 0.0 && !n.is_nan()),
-        Some(Value::String(text)) => !text.is_empty(),
-        Some(_) => true,
-    }
-}
-
-/// A string column of a row (`row.key`), `None` for null or absent.
-pub(crate) fn text<'a>(row: &'a Value, key: &str) -> Option<&'a str> {
-    row.get(key).and_then(Value::as_str)
-}
-
 /// `name.split('.').slice(1).join('.').replace(/^\./, '').toLowerCase()`.
 pub(crate) fn tld_of(name: &str) -> String {
     let rest = name.split('.').skip(1).collect::<Vec<_>>().join(".");
     rest.strip_prefix('.').unwrap_or(&rest).to_lowercase()
-}
-
-/// `text.slice(0, n)` in UTF-16 units.
-pub(crate) fn slice_utf16(text: &str, n: usize) -> String {
-    let units: Vec<u16> = text.encode_utf16().take(n).collect();
-    String::from_utf16_lossy(&units)
 }
 
 /// A random UUID v4 without its dashes (`crypto.randomUUID().replaceAll('-', '')`).
@@ -207,18 +87,11 @@ mod tests {
         assert_eq!(parse_int("abc"), None);
         assert_eq!(parse_float(&json!("12.99")), Some(12.99));
         assert_eq!(parse_float(&json!("x")), None);
-        assert_eq!(number_of(""), Some(0.0));
-        assert_eq!(number_of("10"), Some(10.0));
-        assert_eq!(number_of("1a"), None);
         assert!((round(1_299.000_000_000_000_2) - 1299.0).abs() < f64::EPSILON);
-        assert_eq!(number_json(612.0), json!(612));
-        assert_eq!(as_text(&json!(["a", null, 2])), "a,,2");
     }
 
     #[test]
     fn encodings_match_the_browser() {
-        assert_eq!(encode_uri_component("a b/c@d"), "a%20b%2Fc%40d");
-        assert_eq!(encode_uri_path("a b/c@d"), "a%20b%2Fc@d");
         assert_eq!(form_value("a b&c"), "a+b%26c");
         assert_eq!(tld_of("example.co.uk"), "co.uk");
         assert_eq!(tld_of("localhost"), "");

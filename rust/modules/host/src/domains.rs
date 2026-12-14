@@ -38,7 +38,6 @@ use weldsuite_schema::tenant::enums::{
 use weldsuite_schema::tenant::{dns_zones, domains};
 
 use crate::cloudflare::RegistrarError;
-use crate::dns_host::ZoneErrorKind;
 use crate::js::{
     as_text, number_json, parse_float, parse_int, random_uuid_hex, round, text, tld_of,
 };
@@ -55,6 +54,7 @@ use crate::{
     Caller, DNS_PROVIDER, DNS_PROVIDER_LABEL, FORMER_DNS_PROVIDER, HostState, Providers, ZoneDns,
     error_response, internal, json_response, now, validate, validate_query,
 };
+use weldsuite_host_domain::dns_host::ZoneErrorKind;
 
 const STATUSES: [&str; 5] = ["active", "pending", "expired", "suspended", "cancelled"];
 
@@ -1990,7 +1990,7 @@ async fn verify_nameservers(
     caller: Caller,
     Path(id): Path<String>,
 ) -> Response {
-    let configured = caller.providers(&state).nameservers;
+    let configured = caller.providers(&state).dns.nameservers;
     let result: Result<Option<(Value, Vec<String>)>, DbErr> = async {
         let Some(domain) = live_domain(&caller.db, &id).await? else {
             return Ok(None);
@@ -2087,7 +2087,7 @@ async fn verify_ownership(
         let full = text(&domain, "fullDomain").unwrap_or_default().to_owned();
         let expected = format!("weldhost-verify={token}");
         let record_name = format!("_weldhost-verify.{full}");
-        let records = match crate::doh::lookup_txt(&providers.http, &record_name).await {
+        let records = match weldsuite_host_domain::doh::lookup_txt(&providers.http, &record_name).await {
             Ok(records) => records,
             Err(error) => {
                 tracing::error!(%error, "[domains.service] DNS lookup failed");
@@ -2190,7 +2190,7 @@ async fn persist_zone(
     db: &PgPool,
     id: &str,
     full: &str,
-    zone: &crate::dns_host::Zone,
+    zone: &weldsuite_host_domain::dns_host::Zone,
     provider: HostDnsProvider,
     zone_row_id: &str,
     take_over: bool,

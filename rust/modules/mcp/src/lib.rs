@@ -39,6 +39,8 @@ pub mod auth;
 mod call;
 pub mod catalog;
 pub mod challenge;
+#[cfg(test)]
+mod dns_tests;
 mod hooks;
 mod js;
 pub mod permissions;

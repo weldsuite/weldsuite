@@ -21,13 +21,13 @@ use crate::rows::zone_records;
 
 /// `SyncResult`.
 #[derive(Debug, Clone, Default)]
-pub(crate) struct SyncResult {
-    pub(crate) ok: bool,
-    pub(crate) records: Vec<Value>,
-    pub(crate) error: Option<String>,
-    pub(crate) added: u64,
-    pub(crate) updated: u64,
-    pub(crate) removed: u64,
+pub struct SyncResult {
+    pub ok: bool,
+    pub records: Vec<Value>,
+    pub error: Option<String>,
+    pub added: u64,
+    pub updated: u64,
+    pub removed: u64,
 }
 
 /// `MappedRecord`.
@@ -186,7 +186,7 @@ async fn reconcile(
 
 /// Reconciles the zone's local records with the DNS host's.
 #[allow(clippy::too_many_lines)] // list, reconcile, prune, locks
-pub(crate) async fn sync_zone(
+pub async fn sync_zone(
     db: &PgPool,
     dns: &Dns,
     zone_id: &str,
@@ -306,7 +306,7 @@ pub(crate) async fn sync_zone(
 // ── Record locks ────────────────────────────────────────────────────────────
 
 /// `getRecordLocks`: the well-formed locks in `metadata.locks`.
-pub(crate) fn record_locks(metadata: Option<&Value>) -> Vec<Value> {
+pub fn record_locks(metadata: Option<&Value>) -> Vec<Value> {
     metadata
         .and_then(|m| m.get("locks"))
         .and_then(Value::as_array)
@@ -342,7 +342,7 @@ fn with_locks(metadata: Option<&Value>, locks: Vec<Value>) -> Value {
 }
 
 /// `addUserLock`.
-pub(crate) fn add_user_lock(metadata: Option<&Value>, reason: &str) -> Value {
+pub fn add_user_lock(metadata: Option<&Value>, reason: &str) -> Value {
     let mut locks: Vec<Value> = record_locks(metadata)
         .into_iter()
         .filter(|l| source(l) != Some("user"))
@@ -352,7 +352,7 @@ pub(crate) fn add_user_lock(metadata: Option<&Value>, reason: &str) -> Value {
 }
 
 /// `removeUserLock`.
-pub(crate) fn remove_user_lock(metadata: Option<&Value>) -> Value {
+pub fn remove_user_lock(metadata: Option<&Value>) -> Value {
     let locks = record_locks(metadata)
         .into_iter()
         .filter(|l| source(l) != Some("user"))
@@ -392,11 +392,7 @@ fn same_lock(a: &Value, b: &Value) -> bool {
 }
 
 /// `detectSystemLocksForZone`.
-pub(crate) async fn detect_system_locks(
-    db: &PgPool,
-    zone_id: &str,
-    zone_name: &str,
-) -> Result<(), DbErr> {
+pub async fn detect_system_locks(db: &PgPool, zone_id: &str, zone_name: &str) -> Result<(), DbErr> {
     let records = zone_records(db, zone_id).await?;
     let mail_domains: Vec<(String, String, Option<Value>)> = mail_domains::Entity::find()
         .select_only()

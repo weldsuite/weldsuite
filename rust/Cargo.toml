@@ -62,6 +62,7 @@ weldsuite-db = { path = "crates/db" }
 weldsuite-didww = { path = "crates/didww" }
 weldsuite-digipoort = { path = "crates/digipoort" }
 weldsuite-dump = { path = "crates/dump" }
+weldsuite-host-domain = { path = "crates/host-domain" }
 weldsuite-pades = { path = "crates/pades" }
 weldsuite-desk = { path = "modules/desk" }
 weldsuite-desk-domain = { path = "crates/desk-domain" }

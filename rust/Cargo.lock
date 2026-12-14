@@ -10981,6 +10981,7 @@ dependencies = [
  "weldsuite-desk-domain",
  "weldsuite-events",
  "weldsuite-flow-domain",
+ "weldsuite-host-domain",
  "weldsuite-kit",
  "weldsuite-know-domain",
  "weldsuite-mail-domain",
@@ -11140,9 +11141,30 @@ dependencies = [
  "weldsuite-catalogs",
  "weldsuite-db",
  "weldsuite-events",
+ "weldsuite-host-domain",
  "weldsuite-kit",
  "weldsuite-outside-eu",
  "weldsuite-permissions",
+ "weldsuite-ports",
+ "weldsuite-schema",
+]
+
+[[package]]
+name = "weldsuite-host-domain"
+version = "0.0.0"
+dependencies = [
+ "futures-util",
+ "http",
+ "regex",
+ "sea-orm",
+ "serde",
+ "serde_json",
+ "time",
+ "tokio",
+ "tracing",
+ "weldsuite-db",
+ "weldsuite-events",
+ "weldsuite-kit",
  "weldsuite-ports",
  "weldsuite-schema",
 ]

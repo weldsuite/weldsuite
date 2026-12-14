@@ -43,7 +43,9 @@ use regex::Regex;
 use serde_json::{Map, Value, json};
 use weldsuite_ports::{BoxFuture, HttpRequest, HttpResponse, OutboundHttp};
 
-use crate::dns_host::{Created, DnsHost, DnsRecord, RecordInput, Zone, ZoneError, ZoneErrorKind};
+use crate::dns_host::{
+    Created, DnsHost, DnsRecord, RecordInput, Written, Zone, ZoneError, ZoneErrorKind,
+};
 use crate::js::{as_text, encode_uri_path, js_trim, number_json, number_of};
 
 const API: &str = "https://api.hetzner.cloud/v1";
@@ -356,6 +358,15 @@ fn records_of(rrset: &Value) -> Vec<(String, Value)> {
         .unwrap_or_default()
 }
 
+/// The id of the set's record whose value compares as `wanted`.
+fn id_of(rrset: &Value, kind: &str, wanted: &str) -> Option<String> {
+    let name = rrset.get("name").map(as_text).unwrap_or_default();
+    records_of(rrset)
+        .into_iter()
+        .find(|(value, _)| comparable(kind, value) == wanted)
+        .map(|(value, _)| record_id(&name, kind, &value))
+}
+
 /// A record body: `{ value, comment? }`.
 fn record_body(value: &str, comment: &Value) -> Value {
     let mut body = Map::new();
@@ -445,7 +456,7 @@ fn names(value: Option<&Value>) -> Vec<String> {
 // ── The client ──────────────────────────────────────────────────────────────
 
 /// Hetzner's Cloud DNS as the DNS host, for one workspace.
-pub(crate) struct HetznerDns {
+pub struct HetznerDns {
     http: OutboundHttp,
     token: String,
     /// The branded nameservers, lower case without the final dot; empty:
@@ -460,7 +471,7 @@ pub(crate) struct HetznerDns {
 }
 
 impl HetznerDns {
-    pub(crate) fn new(
+    pub fn new(
         http: OutboundHttp,
         token: &str,
         nameservers: &[String],
@@ -677,6 +688,20 @@ impl HetznerDns {
         Ok(out)
     }
 
+    /// The id of a set's record whose value compares as `wanted`, read back
+    /// after a write: `None` when the set doesn't list it (yet) or can't be
+    /// read.
+    async fn written_id(&self, zone: &str, name: &str, kind: &str, wanted: &str) -> Option<String> {
+        match self.rrset(zone, name, kind).await {
+            Ok(Some(rrset)) => id_of(&rrset, kind, wanted),
+            Ok(None) => None,
+            Err(error) => {
+                tracing::warn!(%error, zone, "[hetzner-dns] could not read the record back");
+                None
+            }
+        }
+    }
+
     /// The record set and value a record id names, `None` when it's gone.
     async fn find(
         &self,
@@ -888,7 +913,7 @@ impl DnsHost for HetznerDns {
         &'a self,
         zone_id: &'a str,
         record: &'a RecordInput,
-    ) -> BoxFuture<'a, Result<Created, ZoneError>> {
+    ) -> BoxFuture<'a, Result<Written, ZoneError>> {
         Box::pin(async move {
             let zone = self.owned_zone(zone_id).await?;
             let name = relative_name(&record.name, &zone);
@@ -898,12 +923,14 @@ impl DnsHost for HetznerDns {
                 .await
                 .map_err(|e| to_zone_error(&e))?;
             let wanted = comparable(&record.kind, &value);
-            if existing.as_ref().is_some_and(|rrset| {
-                records_of(rrset)
-                    .iter()
-                    .any(|(v, _)| comparable(&record.kind, v) == wanted)
-            }) {
-                return Ok(Created::Duplicate);
+            if let Some(id) = existing
+                .as_ref()
+                .and_then(|rrset| id_of(rrset, &record.kind, &wanted))
+            {
+                return Ok(Written {
+                    outcome: Created::Duplicate,
+                    id: Some(id),
+                });
             }
             let comment = record.comment.clone().map_or(Value::Null, Value::String);
             let body = json!({
@@ -921,7 +948,10 @@ impl DnsHost for HetznerDns {
             )
             .await
             .map_err(|e| to_zone_error(&e))?;
-            Ok(Created::Created)
+            Ok(Written {
+                outcome: Created::Created,
+                id: self.written_id(&zone, &name, &record.kind, &wanted).await,
+            })
         })
     }
 
@@ -930,7 +960,7 @@ impl DnsHost for HetznerDns {
         zone_id: &'a str,
         record_id: &'a str,
         record: &'a RecordInput,
-    ) -> BoxFuture<'a, Result<(), ZoneError>> {
+    ) -> BoxFuture<'a, Result<Option<String>, ZoneError>> {
         Box::pin(async move {
             let zone = self.owned_zone(zone_id).await?;
             let Some((rrset, old)) = self.find(&zone, record_id).await? else {
@@ -944,9 +974,9 @@ impl DnsHost for HetznerDns {
             let value = hetzner_value(record, &zone);
             let ttl = hetzner_ttl(record.ttl);
             let comment = record.comment.clone().map_or(Value::Null, Value::String);
+            let wanted = comparable(&record.kind, &value);
             if name == old_name && record.kind == old_kind {
                 // The same set: its records with this one replaced.
-                let wanted = comparable(&old_kind, &value);
                 let mut records = vec![record_body(&value, &comment)];
                 for (v, c) in records_of(&rrset) {
                     if v != old && comparable(&old_kind, &v) != wanted {
@@ -972,7 +1002,7 @@ impl DnsHost for HetznerDns {
                     .await
                     .map_err(|e| to_zone_error(&e))?;
                 }
-                return Ok(());
+                return Ok(self.written_id(&zone, &name, &old_kind, &wanted).await);
             }
             // Another set: add the new record first, so a refusal keeps the old.
             self.write(
@@ -996,7 +1026,8 @@ impl DnsHost for HetznerDns {
                 2,
             )
             .await
-            .map_err(|e| to_zone_error(&e))
+            .map_err(|e| to_zone_error(&e))?;
+            Ok(self.written_id(&zone, &name, &record.kind, &wanted).await)
         })
     }
 
@@ -1043,10 +1074,21 @@ mod tests {
 
     /// Answers each request with the first route whose method and path match
     /// (a path ending in `$` exactly, without the query; any other as a
-    /// prefix), and keeps every request.
+    /// prefix), a route of `once` only the first time, and keeps every
+    /// request.
     struct Stub {
+        once: Mutex<Vec<Route>>,
         routes: Vec<Route>,
         seen: Mutex<Vec<HttpRequest>>,
+    }
+
+    fn matches(route: &Route, method: &str, path: &str) -> bool {
+        let bare_path = path.split('?').next().unwrap_or_default();
+        route.0 == method
+            && route
+                .1
+                .strip_suffix('$')
+                .map_or_else(|| path.starts_with(route.1), |exact| bare_path == exact)
     }
 
     impl DynOutboundHttp for Stub {
@@ -1057,18 +1099,21 @@ mod tests {
                 .strip_prefix(API)
                 .unwrap_or(&request.url)
                 .to_owned();
-            let bare_path = path.split('?').next().unwrap_or_default();
-            let found = self
-                .routes
-                .iter()
-                .find(|(method, route, _, _)| {
-                    *method == request.method
-                        && route
-                            .strip_suffix('$')
-                            .map_or_else(|| path.starts_with(route), |exact| bare_path == exact)
+            let once = {
+                let mut once = self.once.lock().expect("lock");
+                once.iter()
+                    .position(|route| matches(route, &request.method, &path))
+                    .map(|at| once.remove(at))
+            };
+            let found = once
+                .or_else(|| {
+                    self.routes
+                        .iter()
+                        .find(|route| matches(route, &request.method, &path))
+                        .cloned()
                 })
                 .map(|(_, _, status, body)| {
-                    HttpResponse::new(*status, body.to_string().into_bytes())
+                    HttpResponse::new(status, body.to_string().into_bytes())
                 });
             Box::pin(std::future::ready(Ok(found.unwrap_or_else(|| {
                 HttpResponse::new(
@@ -1110,7 +1155,17 @@ mod tests {
         nameservers: &[&str],
         workspace: Option<&str>,
     ) -> (HetznerDns, Arc<Stub>) {
+        dns_once(Vec::new(), routes, nameservers, workspace)
+    }
+
+    fn dns_once(
+        once: Vec<Route>,
+        routes: Vec<Route>,
+        nameservers: &[&str],
+        workspace: Option<&str>,
+    ) -> (HetznerDns, Arc<Stub>) {
         let stub = Arc::new(Stub {
+            once: Mutex::new(once),
             routes,
             seen: Mutex::new(Vec::new()),
         });
@@ -1628,7 +1683,8 @@ mod tests {
             .create_record("example.com", &input("A", "www.example.com", "192.0.2.1"))
             .await
             .expect("answers");
-        assert_eq!(created, Created::Duplicate);
+        assert_eq!(created.outcome, Created::Duplicate);
+        assert_eq!(created.id, Some(record_id("www", "A", "192.0.2.1")));
         assert_eq!(sent(&stub).len(), 2);
     }
 
@@ -1652,7 +1708,9 @@ mod tests {
             .create_record("example.com", &record)
             .await
             .expect("created");
-        assert_eq!(created, Created::Created);
+        assert_eq!(created.outcome, Created::Created);
+        // The set can't be read back here: no id.
+        assert_eq!(created.id, None);
         let calls = sent(&stub);
         assert_eq!(
             calls[2].2,
@@ -1716,7 +1774,8 @@ mod tests {
             .await
             .expect("updated");
         let calls = sent(&stub);
-        assert_eq!(calls.len(), 3);
+        // The zone, the set, the write and the set read back.
+        assert_eq!(calls.len(), 4);
         assert_eq!(
             calls[2].2,
             json!({ "records": [{ "value": "192.0.2.2" }, { "value": "192.0.2.9" }] })
@@ -1728,10 +1787,12 @@ mod tests {
             .await
             .expect("updated");
         let calls = sent(&stub);
-        assert_eq!(
-            calls.last().map(|c| c.2.clone()),
-            Some(json!({ "ttl": 7200 }))
-        );
+        let ttl = calls
+            .iter()
+            .rev()
+            .find(|c| c.1.ends_with("/actions/change_ttl"))
+            .map(|c| c.2.clone());
+        assert_eq!(ttl, Some(json!({ "ttl": 7200 })));
     }
 
     #[tokio::test]
@@ -1766,12 +1827,67 @@ mod tests {
             .expect("moved");
         let paths: Vec<String> = sent(&stub).into_iter().map(|c| c.1).collect();
         assert_eq!(
-            paths[2..],
+            paths[2..4],
             [
                 "/zones/example.com/rrsets/web/A/actions/add_records".to_owned(),
                 "/zones/example.com/rrsets/www/A/actions/remove_records".to_owned(),
             ]
         );
+    }
+
+    #[tokio::test]
+    async fn writes_report_the_records_id() {
+        let empty = json!({ "rrset": { "name": "www", "type": "A", "ttl": 3600, "records": [{ "value": "192.0.2.9" }] } });
+        let both = json!({ "rrset": { "name": "www", "type": "A", "ttl": 3600, "records": [{ "value": "192.0.2.9" }, { "value": "192.0.2.1" }] } });
+        let (creator, _) = dns_once(
+            vec![("GET", "/zones/example.com/rrsets/www/A", 200, empty)],
+            vec![
+                own_zone(),
+                (
+                    "POST",
+                    "/zones/example.com/rrsets/www/A/actions/add_records",
+                    201,
+                    done(),
+                ),
+                ("GET", "/zones/example.com/rrsets/www/A", 200, both),
+            ],
+            &[],
+            Some(WORKSPACE),
+        );
+        let created = creator
+            .create_record("example.com", &input("A", "WWW.example.com.", "192.0.2.1"))
+            .await
+            .expect("created");
+        assert_eq!(created.outcome, Created::Created);
+        assert_eq!(created.id, Some(record_id("www", "A", "192.0.2.1")));
+        // An update reports the id the new value gives the record.
+        let (updater, _) = dns(
+            vec![
+                own_zone(),
+                (
+                    "POST",
+                    "/zones/example.com/rrsets/www/A/actions/set_records",
+                    201,
+                    done(),
+                ),
+                (
+                    "GET",
+                    "/zones/example.com/rrsets/www/A",
+                    200,
+                    json!({ "rrset": { "name": "www", "type": "A", "ttl": 3600, "records": [{ "value": "192.0.2.1" }, { "value": "192.0.2.2" }] } }),
+                ),
+            ],
+            &[],
+        );
+        let id = updater
+            .update_record(
+                "example.com",
+                &record_id("www", "A", "192.0.2.1"),
+                &input("A", "www", "192.0.2.2"),
+            )
+            .await
+            .expect("updated");
+        assert_eq!(id, Some(record_id("www", "A", "192.0.2.2")));
     }
 
     #[tokio::test]

@@ -164,6 +164,7 @@ fn app(db: &PgPool) -> Router {
         mail: MailBindings::default(),
         panel: None,
         collab: None,
+        http: None,
     };
     let db = db.clone();
     super::routes(Router::new())

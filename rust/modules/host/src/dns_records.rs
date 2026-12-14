@@ -23,16 +23,17 @@ use weldsuite_kit::{ApiError, Created, Data};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::dns_records;
 
-use crate::dns_host::{Created as Outcome, Dns, RecordInput};
-use crate::dns_sync::{SyncResult, add_user_lock, record_locks, remove_user_lock, sync_zone};
-use crate::doh::scan_domain_records;
+use weldsuite_host_domain::dns_host::{Created as Outcome, Dns, RecordInput};
+use weldsuite_host_domain::doh::scan_domain_records;
+use weldsuite_host_domain::records::{self, Refusal};
+use weldsuite_host_domain::sync::{SyncResult, add_user_lock, remove_user_lock, sync_zone};
+use weldsuite_host_domain::weldreach::{domain_name_for_zone, duplicates_record};
+
 use crate::js::{as_text, slice_utf16, text};
 use crate::rows::{
     any_record, any_zone, live_domain, live_zone, live_zone_of_domain, zone_records,
 };
-use crate::weldreach::{
-    domain_name_for_zone, duplicates_record, is_managed_record, mark_records, record_managed,
-};
+use crate::weldreach::{mark_records, record_managed};
 use crate::{
     Caller, DNS_ERROR_CODE, DNS_PROVIDER, DNS_PROVIDER_LABEL, HostState, Providers, ZoneDns,
     internal, json_response, validate, validate_query,
@@ -83,25 +84,17 @@ where
 }
 
 fn unconfigured() -> Response {
-    ApiError::internal()
-        .with_message(format!(
-            "{DNS_PROVIDER_LABEL} integration is not configured."
-        ))
-        .into_response()
+    weldsuite_host_domain::errors::unconfigured().into_response()
 }
 
 /// The 400 for a domain that has no zone at the DNS host yet.
 fn no_zone_yet() -> Response {
-    ApiError::bad_request(format!(
-        "This domain does not have a {DNS_PROVIDER_LABEL} zone yet."
-    ))
-    .into_response()
+    weldsuite_host_domain::errors::no_zone_yet().into_response()
 }
 
 /// The 400 for a zone the DNS host doesn't keep.
 fn not_managed() -> Response {
-    ApiError::bad_request(format!("This zone is not managed by {DNS_PROVIDER_LABEL}."))
-        .into_response()
+    weldsuite_host_domain::errors::not_managed().into_response()
 }
 
 /// A statement outside the route's `try`: the app's 500.
@@ -505,8 +498,8 @@ async fn import(
                 continue;
             }
             match dns.create_record(&external, input).await {
-                Ok(Outcome::Created) => imported += 1,
-                Ok(Outcome::Duplicate) => skipped += 1,
+                Ok(written) if written.outcome == Outcome::Created => imported += 1,
+                Ok(_) => skipped += 1,
                 Err(error) => failed.push(json!({ "record": record, "error": error.message })),
             }
         }
@@ -560,20 +553,12 @@ async fn create(
                     ..
                 } => (zone_id, external, dns),
             };
-        if let Some(reach) = domain_name_for_zone(&caller.db, &zone_id).await?
-            && duplicates_record(&reach, &input.kind, &input.name, &input.content)
-        {
-            return Ok(record_managed());
+        if let Some(refusal) = records::refusal(&caller.db, &zone_id, None, Some(&input)).await? {
+            return Ok(refused_response(&refusal));
         }
-        let refused = match dns.create_record(&external, &input).await {
-            Ok(_) => None,
-            Err(error) => {
-                tracing::error!(%error, "[dns-records.service] createDnsRecordInZone failed");
-                Some(error.message)
-            }
-        };
-        let sync = sync_zone(&caller.db, &dns, &zone_id, Some(&external)).await?;
-        if let Some(message) = refused {
+        let write = records::create(&caller.db, &dns, &zone_id, &external, &input).await?;
+        let sync = write.sync;
+        if let Some(message) = write.refused {
             return provider_refused(&caller.db, sync, &message).await;
         }
         caller.publish(
@@ -604,14 +589,16 @@ async fn record_with_zone(db: &PgPool, id: &str) -> Result<Option<(Value, Value)
     Ok(zone.map(|zone| (record, zone)))
 }
 
-fn locked_response(record: &Value) -> Response {
-    let reasons: Vec<Value> = record_locks(record.get("metadata"))
-        .iter()
-        .map(|lock| lock["reason"].clone())
-        .collect();
-    let message = reasons
-        .first()
-        .map_or_else(|| "This record is locked.".to_owned(), as_text);
+/// The answer to a record the zone keeps from being written.
+fn refused_response(refusal: &Refusal) -> Response {
+    match refusal {
+        Refusal::ManagedByWeldReach => record_managed(),
+        Refusal::Locked(reasons) => locked_response(reasons),
+    }
+}
+
+fn locked_response(reasons: &[Value]) -> Response {
+    let message = weldsuite_host_domain::errors::locked_message(reasons);
     json_response(
         StatusCode::LOCKED,
         json!({
@@ -650,18 +637,8 @@ async fn guard(
     };
     let external = text(&zone, "externalZoneId").unwrap_or_default().to_owned();
     let zone_id = text(&zone, "id").unwrap_or_default().to_owned();
-    if let Some(reach) = domain_name_for_zone(db, &zone_id).await? {
-        let field = |key: &str| record.get(key).map(as_text).unwrap_or_default();
-        let managed = is_managed_record(&reach, &field("type"), &field("name"), &field("value"));
-        let duplicates = input.is_some_and(|input| {
-            duplicates_record(&reach, &input.kind, &input.name, &input.content)
-        });
-        if managed || duplicates {
-            return Ok(Err(record_managed()));
-        }
-    }
-    if !record_locks(record.get("metadata")).is_empty() {
-        return Ok(Err(locked_response(&record)));
+    if let Some(refusal) = records::refusal(db, &zone_id, Some(&record), input).await? {
+        return Ok(Err(refused_response(&refusal)));
     }
     Ok(Ok(Guarded {
         record,
@@ -696,22 +673,14 @@ async fn update(
             Ok(found) => found,
             Err(refusal) => return Ok(refusal),
         };
-        let Some(record_external) = text(&record, "externalRecordId").filter(|e| !e.is_empty()) else {
-            return Ok(ApiError::bad_request(format!(
-                "Record has no {DNS_PROVIDER_LABEL} id — run a sync first."
-            ))
-            .into_response());
-        };
-        let refused = match dns.update_record(&external, record_external, &input).await {
-            Ok(()) => None,
-            Err(error) => {
-                tracing::error!(%error, "[dns-records.service] updateDnsRecordInZone failed");
-                Some(error.message)
-            }
-        };
+        if text(&record, "externalRecordId").is_none_or(str::is_empty) {
+            return Ok(weldsuite_host_domain::errors::no_host_id().into_response());
+        }
         let zone_id = text(&zone, "id").unwrap_or_default().to_owned();
-        let sync = sync_zone(&caller.db, &dns, &zone_id, Some(&external)).await?;
-        if let Some(message) = refused {
+        let write =
+            records::update(&caller.db, &dns, &zone_id, &external, &record, &input).await?;
+        let sync = write.sync;
+        if let Some(message) = write.refused {
             return provider_refused(&caller.db, sync, &message).await;
         }
         caller.publish(
@@ -746,16 +715,10 @@ async fn remove(
             Ok(found) => found,
             Err(refusal) => return Ok(refusal),
         };
-        let mut refused = None;
-        if let Some(record_external) = text(&record, "externalRecordId").filter(|e| !e.is_empty())
-            && let Err(error) = dns.delete_record(&external, record_external).await
-        {
-            tracing::error!(%error, "[dns-records.service] deleteDnsRecordInZone failed");
-            refused = Some(error.message);
-        }
         let zone_id = text(&zone, "id").unwrap_or_default().to_owned();
-        let sync = sync_zone(&caller.db, &dns, &zone_id, Some(&external)).await?;
-        if let Some(message) = refused {
+        let write = records::delete(&caller.db, &dns, &zone_id, &external, &record).await?;
+        let sync = write.sync;
+        if let Some(message) = write.refused {
             return provider_refused(&caller.db, sync, &message).await;
         }
         caller.publish(

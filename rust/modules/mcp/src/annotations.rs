@@ -77,7 +77,12 @@ mod tests {
             | "create_file"
             | "update_file"
             | "create_webhook"
-            | "update_webhook" => json!({ "openWorldHint": true }),
+            | "update_webhook"
+            // A DNS record is written to the DNS host and served publicly.
+            | "create_dns_record"
+            | "delete_dns_record" => json!({ "openWorldHint": true }),
+            // The whole record is replaced.
+            "update_dns_record" => json!({ "openWorldHint": true, "destructiveHint": true }),
             "set_reach_campaign_steps"
             | "set_reach_campaign_mailboxes"
             | "update_knowledge_page"

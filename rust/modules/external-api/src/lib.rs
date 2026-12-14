@@ -123,6 +123,9 @@ pub struct ExternalApiState {
     /// The collab-rooms service: a WeldKnow page's live room is reset when
     /// `/v1` replaces the page's content (ADR KNOW-005). `None` without it.
     pub collab: Option<Arc<dyn weldsuite_ports::CollabRooms>>,
+    /// Outbound HTTP: WeldHost's DNS host (Hetzner), which `/v1`'s DNS record
+    /// writes go to. `None` fails them like an unreachable host.
+    pub http: Option<weldsuite_ports::OutboundHttp>,
 }
 
 /// What `/v1/mail-*` sends through (`SEND_EMAIL`, `OUTBOUND_LEDGER`, …):
@@ -141,6 +144,7 @@ impl std::fmt::Debug for ExternalApiState {
             .field("cache", &self.cache.is_some())
             .field("panel", &self.panel.is_some())
             .field("collab", &self.collab.is_some())
+            .field("http", &self.http.is_some())
             .finish_non_exhaustive()
     }
 }
@@ -170,12 +174,15 @@ pub(crate) fn master_db_of(state: &ExternalApiState, caller: &crud::Caller) -> P
 /// The settings [`ExternalApiState::env`] holds (`R2_PUBLIC_URL`: contact
 /// avatars, for the recipients a send records; `TRUSTED_PROXIES`: where the
 /// caller's address sits in `X-Forwarded-For`, for `/v1/oauth/token`'s
-/// limit).
-pub const ENV_KEYS: [&str; 4] = [
+/// limit; `HETZNER_DNS_API_TOKEN` and `WELDHOST_NAMESERVERS`: WeldHost's DNS
+/// host, as WeldHost's own routes read them).
+pub const ENV_KEYS: [&str; 6] = [
     "ENVIRONMENT",
     "WELDSUITE_APP_PUBLISHER_WORKSPACE_IDS",
     "R2_PUBLIC_URL",
     "TRUSTED_PROXIES",
+    "HETZNER_DNS_API_TOKEN",
+    "WELDHOST_NAMESERVERS",
 ];
 
 impl ExternalApiState {

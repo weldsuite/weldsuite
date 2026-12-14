@@ -13886,6 +13886,481 @@
    }
   },
   {
+   "name": "search_dns_zones",
+   "scope": "dns:read",
+   "method": "GET",
+   "path": "/v1/domains/:domainId/zones",
+   "pathParams": [
+    [
+     "domainId",
+     "domainId"
+    ]
+   ],
+   "exactId": false,
+   "definition": {
+    "name": "search_dns_zones",
+    "title": "Search dns zones",
+    "description": "List a WeldHost domain's DNS zones. A domain gets its zone at the DNS host once its ownership is verified; its records are listed with search_dns_records.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "domainId": {
+       "type": "string",
+       "description": "The domain — its name, or the id from an earlier search"
+      }
+     },
+     "required": [
+      "domainId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Search dns zones",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "get_dns_zone",
+   "scope": "dns:read",
+   "method": "GET",
+   "path": "/v1/domains/:domainId/zones/:id",
+   "pathParams": [
+    [
+     "domainId",
+     "domainId"
+    ],
+    [
+     "id",
+     "zoneId"
+    ]
+   ],
+   "exactId": false,
+   "definition": {
+    "name": "get_dns_zone",
+    "title": "Get dns zone",
+    "description": "Get a DNS zone of a WeldHost domain: its status, nameservers and when it last synced with the DNS host.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "domainId": {
+       "type": "string",
+       "description": "The domain — its id from search_domains"
+      },
+      "zoneId": {
+       "type": "string",
+       "description": "The domain's DNS zone — its id from search_dns_zones"
+      }
+     },
+     "required": [
+      "domainId",
+      "zoneId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Get dns zone",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "search_dns_records",
+   "scope": "dns:read",
+   "method": "GET",
+   "path": "/v1/domains/:domainId/zones/:zoneId/records",
+   "pathParams": [
+    [
+     "domainId",
+     "domainId"
+    ],
+    [
+     "zoneId",
+     "zoneId"
+    ]
+   ],
+   "exactId": false,
+   "definition": {
+    "name": "search_dns_records",
+    "title": "Search dns records",
+    "description": "List the DNS records of a domain's zone, as the DNS host serves them. Cursor-paginated. Records with locks in metadata.locks, and the mail records WeldReach keeps for a connected domain, cannot be changed.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "domainId": {
+       "type": "string",
+       "description": "The domain — its id from search_domains"
+      },
+      "zoneId": {
+       "type": "string",
+       "description": "The domain's DNS zone — its id from search_dns_zones"
+      },
+      "cursor": {
+       "type": "string"
+      },
+      "limit": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 200
+      }
+     },
+     "required": [
+      "domainId",
+      "zoneId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Search dns records",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "get_dns_record",
+   "scope": "dns:read",
+   "method": "GET",
+   "path": "/v1/domains/:domainId/zones/:zoneId/records/:id",
+   "pathParams": [
+    [
+     "domainId",
+     "domainId"
+    ],
+    [
+     "zoneId",
+     "zoneId"
+    ],
+    [
+     "id",
+     "recordId"
+    ]
+   ],
+   "exactId": false,
+   "definition": {
+    "name": "get_dns_record",
+    "title": "Get dns record",
+    "description": "Get one DNS record of a domain's zone.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "domainId": {
+       "type": "string",
+       "description": "The domain — its id from search_domains"
+      },
+      "zoneId": {
+       "type": "string",
+       "description": "The domain's DNS zone — its id from search_dns_zones"
+      },
+      "recordId": {
+       "type": "string",
+       "description": "The DNS record — its id from search_dns_records"
+      }
+     },
+     "required": [
+      "domainId",
+      "zoneId",
+      "recordId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Get dns record",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "create_dns_record",
+   "scope": "dns:create",
+   "method": "POST",
+   "path": "/v1/domains/:domainId/zones/:zoneId/records",
+   "pathParams": [
+    [
+     "domainId",
+     "domainId"
+    ],
+    [
+     "zoneId",
+     "zoneId"
+    ]
+   ],
+   "exactId": false,
+   "definition": {
+    "name": "create_dns_record",
+    "title": "Create dns record",
+    "description": "Create a DNS record in a domain's zone. It is written to the DNS host and is public once DNS caches expire. A record that is already there is returned as it is.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "domainId": {
+       "type": "string",
+       "description": "The domain — its id from search_domains"
+      },
+      "zoneId": {
+       "type": "string",
+       "description": "The domain's DNS zone — its id from search_dns_zones"
+      },
+      "type": {
+       "type": "string",
+       "enum": [
+        "A",
+        "AAAA",
+        "CNAME",
+        "MX",
+        "TXT",
+        "NS",
+        "SRV",
+        "CAA",
+        "PTR",
+        "SOA"
+       ]
+      },
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 255,
+       "description": "The record's name: relative to the domain (\"www\", \"@\" for the domain itself) or in full (\"www.example.com\")"
+      },
+      "value": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 2048,
+       "description": "The record's value: an address, a host name, or the text of a TXT record"
+      },
+      "ttl": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 86400,
+       "description": "Seconds; the zone's default when left out"
+      },
+      "priority": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 65535,
+       "description": "MX and SRV records"
+      },
+      "comment": {
+       "type": "string",
+       "maxLength": 500
+      }
+     },
+     "required": [
+      "domainId",
+      "zoneId",
+      "type",
+      "name",
+      "value"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Create dns record",
+     "readOnlyHint": false,
+     "destructiveHint": false,
+     "idempotentHint": false,
+     "openWorldHint": true
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "update_dns_record",
+   "scope": "dns:update",
+   "method": "PATCH",
+   "path": "/v1/domains/:domainId/zones/:zoneId/records/:id",
+   "pathParams": [
+    [
+     "domainId",
+     "domainId"
+    ],
+    [
+     "zoneId",
+     "zoneId"
+    ],
+    [
+     "id",
+     "recordId"
+    ]
+   ],
+   "exactId": false,
+   "definition": {
+    "name": "update_dns_record",
+    "title": "Update dns record",
+    "description": "Replace a DNS record at the DNS host: give the whole record (type, name and value), not only what changes. Locked records and the mail records WeldReach keeps cannot be changed.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "domainId": {
+       "type": "string",
+       "description": "The domain — its id from search_domains"
+      },
+      "zoneId": {
+       "type": "string",
+       "description": "The domain's DNS zone — its id from search_dns_zones"
+      },
+      "recordId": {
+       "type": "string",
+       "description": "The DNS record — its id from search_dns_records"
+      },
+      "type": {
+       "type": "string",
+       "enum": [
+        "A",
+        "AAAA",
+        "CNAME",
+        "MX",
+        "TXT",
+        "NS",
+        "SRV",
+        "CAA",
+        "PTR",
+        "SOA"
+       ]
+      },
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 255,
+       "description": "The record's name: relative to the domain (\"www\", \"@\" for the domain itself) or in full (\"www.example.com\")"
+      },
+      "value": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 2048,
+       "description": "The record's value: an address, a host name, or the text of a TXT record"
+      },
+      "ttl": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 86400,
+       "description": "Seconds; the zone's default when left out"
+      },
+      "priority": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 65535,
+       "description": "MX and SRV records"
+      },
+      "comment": {
+       "type": "string",
+       "maxLength": 500
+      }
+     },
+     "required": [
+      "domainId",
+      "zoneId",
+      "recordId",
+      "type",
+      "name",
+      "value"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Update dns record",
+     "readOnlyHint": false,
+     "destructiveHint": true,
+     "idempotentHint": true,
+     "openWorldHint": true
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "delete_dns_record",
+   "scope": "dns:delete",
+   "method": "DELETE",
+   "path": "/v1/domains/:domainId/zones/:zoneId/records/:id",
+   "pathParams": [
+    [
+     "domainId",
+     "domainId"
+    ],
+    [
+     "zoneId",
+     "zoneId"
+    ],
+    [
+     "id",
+     "recordId"
+    ]
+   ],
+   "exactId": false,
+   "definition": {
+    "name": "delete_dns_record",
+    "title": "Delete dns record",
+    "description": "Delete a DNS record from the DNS host. Locked records and the mail records WeldReach keeps cannot be deleted.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "domainId": {
+       "type": "string",
+       "description": "The domain — its id from search_domains"
+      },
+      "zoneId": {
+       "type": "string",
+       "description": "The domain's DNS zone — its id from search_dns_zones"
+      },
+      "recordId": {
+       "type": "string",
+       "description": "The DNS record — its id from search_dns_records"
+      }
+     },
+     "required": [
+      "domainId",
+      "zoneId",
+      "recordId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Delete dns record",
+     "readOnlyHint": false,
+     "destructiveHint": true,
+     "idempotentHint": true,
+     "openWorldHint": true
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
    "name": "search_time_entries",
    "scope": "time_entries:read",
    "method": "GET",
