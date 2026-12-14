@@ -21,7 +21,9 @@ type PageModule = {
 }
 
 const contentDir = fileURLToPath(new URL('../src/content', import.meta.url))
-const modules = import.meta.glob<PageModule>('../src/content/**/*.mdx', { eager: true })
+const modules = import.meta.glob<PageModule>('../src/content/**/*.mdx', {
+  eager: true,
+})
 const pages = listPages(contentDir).map(({ file, url }) => {
   const name = file.slice(contentDir.length + 1).replaceAll('\\', '/')
   const page = modules[`../src/content/${name}`]
@@ -70,14 +72,18 @@ describe('the pages', () => {
   })
 
   it('are all in the navigation, and the navigation has no dead links', () => {
-    const linked = new Set(navigation.flatMap((group) => group.links.map((link) => link.href)))
+    const linked = new Set(
+      navigation.flatMap((group) => group.links.map((link) => link.href)),
+    )
     expect([...linked].filter((href) => !urls.has(href))).toEqual([])
     expect([...urls].filter((url) => !linked.has(url))).toEqual([])
   })
 
   it('link only to pages that exist', () => {
     // The pages do link to each other: the check below has links to check.
-    expect(pages.flatMap(({ source }) => internalLinks(source)).length).toBeGreaterThan(20)
+    expect(
+      pages.flatMap(({ source }) => internalLinks(source)).length,
+    ).toBeGreaterThan(20)
     const dead = pages.flatMap(({ url, source }) =>
       internalLinks(source)
         .filter((path) => !urls.has(path))
@@ -90,8 +96,12 @@ describe('the pages', () => {
     for (const { name, source, page } of pages) {
       // The home page names its own sections (its h2s are components).
       if (/^export const sections\s*=/m.test(source)) continue
-      const hashes = searchSections(source).flatMap(([, hash]) => (hash ? [hash] : []))
-      expect(hashes, name).toEqual((page.sections ?? []).map((section) => section.id))
+      const hashes = searchSections(source).flatMap(([, hash]) =>
+        hash ? [hash] : [],
+      )
+      expect(hashes, name).toEqual(
+        (page.sections ?? []).map((section) => section.id),
+      )
     }
   })
 })
@@ -114,7 +124,9 @@ describe('loadPage', () => {
   })
 
   it('is the router’s not-found for a path with no page', async () => {
-    const error = await loadPage('/no-such-page').catch((caught: unknown) => caught)
+    const error = await loadPage('/no-such-page').catch(
+      (caught: unknown) => caught,
+    )
     expect(isNotFound(error)).toBe(true)
   })
 })

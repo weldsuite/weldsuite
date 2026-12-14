@@ -10,9 +10,15 @@ import { byteRange, createHandler, encodingFor } from '../node/handler.mjs'
 
 describe('encodingFor', () => {
   it('prefers brotli, then gzip, for text files', () => {
-    expect(encodingFor('gzip, deflate, br', '.js')).toEqual({ name: 'br', suffix: '.br' })
+    expect(encodingFor('gzip, deflate, br', '.js')).toEqual({
+      name: 'br',
+      suffix: '.br',
+    })
     expect(encodingFor('gzip', '.css')).toEqual({ name: 'gzip', suffix: '.gz' })
-    expect(encodingFor('br;q=0, gzip', '.html')).toEqual({ name: 'gzip', suffix: '.gz' })
+    expect(encodingFor('br;q=0, gzip', '.html')).toEqual({
+      name: 'gzip',
+      suffix: '.gz',
+    })
     expect(encodingFor('*', '.svg')).toEqual({ name: 'br', suffix: '.br' })
   })
 
@@ -26,10 +32,26 @@ describe('encodingFor', () => {
 
 describe('byteRange', () => {
   it('reads one range of a file', () => {
-    expect(byteRange('bytes=0-99', 1000)).toEqual({ status: 206, start: 0, end: 99 })
-    expect(byteRange('bytes=900-', 1000)).toEqual({ status: 206, start: 900, end: 999 })
-    expect(byteRange('bytes=-100', 1000)).toEqual({ status: 206, start: 900, end: 999 })
-    expect(byteRange('bytes=500-5000', 1000)).toEqual({ status: 206, start: 500, end: 999 })
+    expect(byteRange('bytes=0-99', 1000)).toEqual({
+      status: 206,
+      start: 0,
+      end: 99,
+    })
+    expect(byteRange('bytes=900-', 1000)).toEqual({
+      status: 206,
+      start: 900,
+      end: 999,
+    })
+    expect(byteRange('bytes=-100', 1000)).toEqual({
+      status: 206,
+      start: 900,
+      end: 999,
+    })
+    expect(byteRange('bytes=500-5000', 1000)).toEqual({
+      status: 206,
+      start: 500,
+      end: 999,
+    })
   })
 
   it('sends the whole file for no range or one it does not handle', () => {
@@ -90,16 +112,25 @@ describe('the server', () => {
   })
 
   it('takes only GET and HEAD', async () => {
-    const response = await fetch(`${base}/people`, { method: 'POST', body: 'x' })
+    const response = await fetch(`${base}/people`, {
+      method: 'POST',
+      body: 'x',
+    })
     expect(response.status).toBe(405)
     expect(response.headers.get('allow')).toBe('GET, HEAD')
   })
 
   it('sends a built file, brotli when the browser takes it, cached for good', async () => {
-    const plain = await fetch(`${base}/assets/app.js`, { headers: { 'accept-encoding': 'identity' } })
+    const plain = await fetch(`${base}/assets/app.js`, {
+      headers: { 'accept-encoding': 'identity' },
+    })
     expect(await plain.text()).toBe('console.log("hello")')
-    expect(plain.headers.get('cache-control')).toBe('public, max-age=31536000, immutable')
-    expect(plain.headers.get('content-type')).toBe('text/javascript; charset=utf-8')
+    expect(plain.headers.get('cache-control')).toBe(
+      'public, max-age=31536000, immutable',
+    )
+    expect(plain.headers.get('content-type')).toBe(
+      'text/javascript; charset=utf-8',
+    )
 
     const raw = await rawGet('/assets/app.js', { 'accept-encoding': 'br' })
     expect(raw.headers['content-encoding']).toBe('br')
@@ -110,12 +141,16 @@ describe('the server', () => {
     const icon = await fetch(`${base}/icon.svg`)
     expect(icon.headers.get('cache-control')).toBe('public, max-age=3600')
 
-    const part = await fetch(`${base}/videos/guide.mp4`, { headers: { range: 'bytes=0-9' } })
+    const part = await fetch(`${base}/videos/guide.mp4`, {
+      headers: { range: 'bytes=0-9' },
+    })
     expect(part.status).toBe(206)
     expect(part.headers.get('content-range')).toBe('bytes 0-9/50')
     expect((await part.arrayBuffer()).byteLength).toBe(10)
 
-    const past = await fetch(`${base}/videos/guide.mp4`, { headers: { range: 'bytes=99-' } })
+    const past = await fetch(`${base}/videos/guide.mp4`, {
+      headers: { range: 'bytes=99-' },
+    })
     expect(past.status).toBe(416)
     expect(past.headers.get('content-range')).toBe('bytes */50')
 
@@ -140,7 +175,11 @@ describe('the server', () => {
   })
 
   it('keeps a path that starts with // on this host, dot segments too', async () => {
-    for (const path of ['//evil.com/people', '/.//evil.com/people', '/..//evil.com/people']) {
+    for (const path of [
+      '//evil.com/people',
+      '/.//evil.com/people',
+      '/..//evil.com/people',
+    ]) {
       const raw = await rawGet(path, {})
       // No redirect of its own: Start sends such a path on to /evil.com/…, on this host.
       expect(raw.headers.location, path).toBeUndefined()
@@ -157,7 +196,9 @@ describe('the server', () => {
   })
 
   it('answers 500 when rendering fails', async () => {
-    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const errors = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined)
     const response = await fetch(`${base}/broken`)
     expect(response.status).toBe(500)
     expect(errors).toHaveBeenCalledWith('[api-docs]', 'render failed')
@@ -166,17 +207,18 @@ describe('the server', () => {
 
   /** A GET with headers fetch would change (Accept-Encoding), body as text. */
   function rawGet(path: string, headers: Record<string, string>) {
-    return new Promise<{ headers: Record<string, string | string[] | undefined>; body: string }>(
-      (done, fail) => {
-        import('node:http').then(({ get }) => {
-          get(`${base}${path}`, { headers }, (res) => {
-            let body = ''
-            res.setEncoding('utf8')
-            res.on('data', (chunk: string) => (body += chunk))
-            res.on('end', () => done({ headers: res.headers, body }))
-          }).on('error', fail)
-        }, fail)
-      },
-    )
+    return new Promise<{
+      headers: Record<string, string | string[] | undefined>
+      body: string
+    }>((done, fail) => {
+      import('node:http').then(({ get }) => {
+        get(`${base}${path}`, { headers }, (res) => {
+          let body = ''
+          res.setEncoding('utf8')
+          res.on('data', (chunk: string) => (body += chunk))
+          res.on('end', () => done({ headers: res.headers, body }))
+        }).on('error', fail)
+      }, fail)
+    })
   }
 })
