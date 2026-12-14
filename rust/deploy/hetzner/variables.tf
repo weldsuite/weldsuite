@@ -89,8 +89,8 @@ variable "control_plane_locations" {
   default     = ["fsn1", "nbg1", "hel1"]
 
   validation {
-    condition     = length(var.control_plane_locations) % 2 == 1
-    error_message = "Use an odd number of control-plane nodes (etcd quorum)."
+    condition     = (length(var.control_plane_locations) + length([for node in values(var.external_nodes) : node if node.role == "controlplane"])) % 2 == 1
+    error_message = "Use an odd number of control-plane nodes (etcd quorum), counting the control planes in external_nodes."
   }
 }
 
@@ -288,4 +288,110 @@ variable "labels" {
   description = "Extra labels on every resource."
   type        = map(string)
   default     = {}
+}
+
+# Machines that join the cluster without this module creating them: VMs on a
+# dedicated server coupled through a vSwitch (vswitch_id), or a bare-metal
+# server. The module renders their machine configs and targets them from the
+# load balancers by private IP; whoever creates the machine hands it its
+# config (external_machine_configs) and its network (config_patches). The
+# Hetzner firewalls don't reach them: their own host's firewall does.
+variable "external_nodes" {
+  description = <<-EOT
+    Nodes this module doesn't create: node key => {
+      role: controlplane or worker;
+      ip: its private IPv4, inside network_cidr but not nodes_subnet_cidr (on a vSwitch, inside vswitch_subnet_cidr);
+      location: its topology zone (fsn1, hel1), and where the API load balancer goes if no cloud control plane decides it;
+      pool: control-plane, general, postgres or mail (default: control-plane for a control plane, general for a worker);
+      livekit: runs LiveKit (the node.weldsuite.org/livekit label);
+      mail: the mail pool it sends for (the weldsuite.org/mail-pool label; pool = mail also taints it like a dedicated mail node);
+      public_ipv4 and public_name: the address it sends mail (or LiveKit) from and the name its PTR carries, for mail_nodes, mail_dns_records and livekit_ipv4 (default name: <key>.<domain>);
+      ingress: target it from the ingress load balancer (default: general workers, and control planes on a cluster without general workers);
+      config_patches: more Talos config documents, such as its network (LinkConfig).
+    }
+    The key becomes the hostname <cluster_name>-<key>. Empty: none.
+  EOT
+  type = map(object({
+    role           = string
+    ip             = string
+    location       = string
+    pool           = optional(string)
+    livekit        = optional(bool, false)
+    mail           = optional(string, "")
+    public_ipv4    = optional(string, "")
+    public_name    = optional(string, "")
+    ingress        = optional(bool)
+    config_patches = optional(list(string), [])
+  }))
+  default = {}
+
+  validation {
+    condition = alltrue([
+      for key, node in var.external_nodes :
+      can(regex("^[a-z][a-z0-9-]{0,30}$", key)) && !can(regex("^(cp|worker|pg)-[0-9]+$", key)) && !can(regex("^mail-[a-z0-9]+-[0-9]+$", key))
+    ])
+    error_message = "external_nodes: keys are lowercase letters, digits and dashes (up to 31), and not shaped like the module's own node names (cp-N, worker-N, pg-N, mail-<pool>-N)."
+  }
+
+  validation {
+    condition     = alltrue([for node in values(var.external_nodes) : contains(["controlplane", "worker"], node.role)])
+    error_message = "external_nodes: role is controlplane or worker."
+  }
+
+  validation {
+    condition = alltrue([
+      for node in values(var.external_nodes) :
+      can(cidrhost("${node.ip}/32", 0)) && cidrcontains(var.network_cidr, node.ip) && !cidrcontains(var.nodes_subnet_cidr, node.ip)
+    ])
+    error_message = "external_nodes: ip is an IPv4 address inside network_cidr and outside nodes_subnet_cidr (the cloud servers' subnet)."
+  }
+
+  validation {
+    condition     = length(distinct([for node in values(var.external_nodes) : node.ip])) == length(var.external_nodes)
+    error_message = "external_nodes: each node needs its own ip."
+  }
+
+  validation {
+    condition = alltrue([
+      for node in values(var.external_nodes) :
+      node.pool == null || contains(["control-plane", "general", "postgres", "mail"], coalesce(node.pool, "general"))
+    ])
+    error_message = "external_nodes: pool is control-plane, general, postgres or mail."
+  }
+
+  validation {
+    condition = alltrue([
+      for node in values(var.external_nodes) :
+      node.mail == "" ? node.pool != "mail" : can(regex("^[a-z][a-z0-9]{0,15}$", node.mail)) && node.role == "worker" && node.public_ipv4 != ""
+    ])
+    error_message = "external_nodes: a node with mail is a worker with public_ipv4 (the address it sends from), and the pool name is lowercase letters and digits; pool = mail needs mail."
+  }
+
+  validation {
+    condition     = alltrue([for node in values(var.external_nodes) : node.public_ipv4 == "" || can(cidrhost("${node.public_ipv4}/32", 0))])
+    error_message = "external_nodes: public_ipv4 is an IPv4 address."
+  }
+}
+
+variable "control_planes_schedulable" {
+  description = "Whether workloads run on the control-plane nodes. Null: only on a cluster without general workers (worker_count = 0), as before. True keeps them schedulable while workers join (external_nodes, say), so LiveKit or a mail pool on a control plane can stay until it moves; false taints them."
+  type        = bool
+  default     = null
+}
+
+# Hetzner gives the cloud servers' private interface an MTU of 1450, and a
+# vSwitch carries 1400. Flannel's VXLAN takes 50 bytes off the interface's
+# MTU, so a cloud node would send 1450-byte packets that don't fit the
+# vSwitch to nodes behind it. This sets every cloud node's private interface
+# (eth1 on Hetzner's Talos servers) instead; the external nodes set theirs in
+# their own config_patches.
+variable "private_mtu" {
+  description = "MTU of the cloud nodes' private interface (eth1). Null: Hetzner's 1450. Set 1400 when nodes join over a vSwitch (vswitch_id, external_nodes). A running node keeps its config until it is applied with talosctl, one node at a time (README.md)."
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.private_mtu == null || (coalesce(var.private_mtu, 1400) >= 1280 && coalesce(var.private_mtu, 1400) <= 1450)
+    error_message = "private_mtu: 1280-1450, or null."
+  }
 }

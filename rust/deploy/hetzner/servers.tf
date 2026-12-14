@@ -1,6 +1,9 @@
 # The Talos snapshot uploaded by scripts/upload-talos-image.sh (Hetzner has
-# no Talos image of its own).
+# no Talos image of its own). Not looked up for a cluster whose nodes are all
+# external_nodes.
 data "hcloud_image" "talos" {
+  count = length(local.nodes) + length(local.mail_nodes) > 0 ? 1 : 0
+
   with_selector     = "${var.talos_image_selector},talos_version=${var.talos_version}"
   with_architecture = "x86"
   most_recent       = true
@@ -64,7 +67,7 @@ resource "hcloud_server" "node" {
   name               = "${var.cluster_name}-${each.key}"
   server_type        = each.value.type
   location           = each.value.location
-  image              = data.hcloud_image.talos.id
+  image              = data.hcloud_image.talos[0].id
   placement_group_id = hcloud_placement_group.spread[each.value.location].id
   firewall_ids = concat(
     [hcloud_firewall.nodes.id],

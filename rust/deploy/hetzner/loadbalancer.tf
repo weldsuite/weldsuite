@@ -9,13 +9,15 @@
 locals {
   api_lb_private_ip     = cidrhost(var.nodes_subnet_cidr, 2)
   ingress_lb_private_ip = cidrhost(var.nodes_subnet_cidr, 3)
-  ingress_targets       = length(local.workers) > 0 ? local.workers : local.control_planes
+  # The cloud control planes take ingress only on a cluster without general
+  # workers, its own or external ones (external.tf).
+  ingress_targets = length(local.workers) > 0 ? local.workers : (local.has_general_workers ? {} : local.control_planes)
 }
 
 resource "hcloud_load_balancer" "api" {
   name               = "${var.cluster_name}-api"
   load_balancer_type = var.api_lb_type
-  location           = var.api_lb_location != "" ? var.api_lb_location : var.control_plane_locations[0]
+  location           = var.api_lb_location != "" ? var.api_lb_location : try(var.control_plane_locations[0], local.all_control_planes[local.first_cp].location)
   labels             = local.labels
 }
 

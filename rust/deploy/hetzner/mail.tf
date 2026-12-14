@@ -65,11 +65,12 @@ resource "hcloud_rdns" "node_mail" {
       error_message = "mail_pool_nodes: pool ${each.key} is in mail_pools too; put it in one of them."
     }
     # The MTA's DaemonSet tolerates only the mail taint. Control-plane nodes
-    # are tainted while the cluster has general workers (talos.tf,
-    # allow_scheduling), so the pool would get its address but no MTA.
+    # are tainted unless control_planes_schedulable (by default: while the
+    # cluster has general workers; talos.tf), so the pool would get its
+    # address but no MTA.
     precondition {
-      condition     = !startswith(each.value, "cp-") || length(local.workers) == 0
-      error_message = "mail_pool_nodes: ${each.value} is a control-plane node, which is tainted while worker_count > 0, so the MTA can't run there; use a general worker (worker-N)."
+      condition     = !startswith(each.value, "cp-") || local.control_planes_schedulable
+      error_message = "mail_pool_nodes: ${each.value} is a control-plane node, which is tainted (worker_count > 0 without control_planes_schedulable), so the MTA can't run there; use a general worker (worker-N), or set control_planes_schedulable while the pool moves."
     }
   }
 }
@@ -80,7 +81,7 @@ resource "hcloud_server" "mail" {
   name               = "${var.cluster_name}-${each.key}"
   server_type        = each.value.type
   location           = each.value.location
-  image              = data.hcloud_image.talos.id
+  image              = data.hcloud_image.talos[0].id
   placement_group_id = hcloud_placement_group.spread[each.value.location].id
   firewall_ids       = [hcloud_firewall.nodes.id, hcloud_firewall.mail[0].id]
   user_data          = data.talos_machine_configuration.node[each.key].machine_configuration

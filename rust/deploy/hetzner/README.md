@@ -210,6 +210,109 @@ routed into it. With the Robot firewall on, the vSwitch's addresses have to
 be allowed in it. Unsetting `vswitch_id` removes the subnet and cuts the
 dedicated servers off the network.
 
+### Nodes the module doesn't create
+
+`external_nodes` adds Talos nodes that something else creates: VMs on a
+dedicated server on the vSwitch, or a bare-metal server. The module renders
+their machine configs and puts them behind the load balancers by private IP,
+which Hetzner allows for a dedicated server in the load balancer's network,
+inside its vSwitch subnet. Control planes go on the API load balancer;
+general workers, and control planes on a cluster without general workers, go
+on the ingress one (`ingress` overrides it).
+
+```hcl
+private_mtu = 1400   # every cloud node's eth1; see below
+
+external_nodes = {
+  "cp-hel1" = {
+    role     = "controlplane"
+    ip       = "10.10.2.10"
+    location = "hel1"
+    config_patches = [<<-EOT
+      apiVersion: v1alpha1
+      kind: LinkConfig
+      name: eth0
+      mtu: 1400
+      addresses:
+        - address: 10.10.2.10/24
+      routes:
+        - destination: 10.10.0.0/16
+          gateway: 10.10.2.1
+    EOT
+    ]
+  }
+  "mail-system" = {
+    role        = "worker"
+    ip          = "10.10.2.60"
+    location    = "fsn1"
+    pool        = "mail"            # tainted like a dedicated mail node
+    mail        = "system"          # the weldsuite.org/mail-pool label
+    public_ipv4 = "203.0.113.10"    # the address it sends from
+    public_name = "mail2-system.example.eu"
+    config_patches = [ /* its network */ ]
+  }
+}
+```
+
+- The key is the node's name; the hostname is `<cluster_name>-<key>`. Keys
+  shaped like the module's own nodes (`cp-N`, `worker-N`, `pg-N`,
+  `mail-<pool>-N`) are refused.
+- `ip` lies in `network_cidr` and outside `nodes_subnet_cidr`; on a vSwitch,
+  in `vswitch_subnet_cidr`, whose first address is the gateway.
+  The kubelet and etcd use exactly this address.
+- `config_patches` holds the node's own Talos documents. Its network is the
+  one that matters: the address, MTU 1400 and a route to `network_cidr`
+  through `tofu output vswitch_gateway`.
+- `tofu output -json external_machine_configs` has each node's machine
+  config. It holds the cluster's secrets: hand it to the machine the way it
+  boots (a cloud-init snippet on its hypervisor, say), never into git.
+- The control planes count towards the odd number etcd needs, with
+  `control_plane_locations`. A cluster can consist of external nodes only
+  (`control_plane_locations = []`, `worker_count = 0`); etcd is then
+  bootstrapped on the first external control plane by key, and
+  `api_lb_location` defaults to its `location`.
+- A node with `mail` sends that pool's mail from `public_ipv4`, and shows up
+  in `mail_nodes` and `mail_dns_records` under `public_name`. Its PTR is set
+  wherever the address lives (Robot, for a failover IP); a LiveKit node's
+  `public_ipv4` goes into `livekit_ipv4`.
+- The Hetzner firewalls don't cover these nodes; their own host's firewall
+  does.
+
+**`private_mtu`.** Hetzner gives the cloud servers' private interface (`eth1`)
+an MTU of 1450, and a vSwitch carries 1400. Flannel's VXLAN takes 50 bytes off
+the interface's MTU, so with external nodes set `private_mtu = 1400`, or pods
+on a cloud node send packets that don't fit to pods behind the vSwitch. On a
+new cluster it is in the first machine config. A running cluster keeps its
+nodes' config (OpenTofu ignores `user_data` after creation), so after the
+apply, give each node the patch, one node at a time:
+
+```bash
+kubectl drain <node> --ignore-daemonsets --delete-emptydir-data
+talosctl -n <node private IP> patch machineconfig --patch @eth1-mtu.yaml --mode reboot
+kubectl uncordon <node>   # once it is Ready again
+```
+
+with `eth1-mtu.yaml`:
+
+```yaml
+apiVersion: v1alpha1
+kind: LinkConfig
+name: eth1
+mtu: 1400
+```
+
+The reboot recreates Flannel's VXLAN device and the pods' interfaces with the
+smaller MTU; changing the link alone would leave them at the old one.
+
+**`control_planes_schedulable`.** The control planes take workloads only while
+the cluster has no general workers of its own (`worker_count = 0`). Set it to
+`true` to keep them schedulable while workers join, for example so LiveKit or a
+mail pool on a control plane keeps running until it has moved, or to `false`
+to taint them anyway. The kubelet sets the taint when the node registers, so on
+a running cluster the setting only reaches rebuilt nodes; add or remove the
+taint on the others with
+`kubectl taint nodes <node> node-role.kubernetes.io/control-plane:NoSchedule[-]`.
+
 ## 4. Settings and secrets for Flux
 
 - Your cluster's folder: copy `rust/deploy/flux/clusters/example` to

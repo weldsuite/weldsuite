@@ -62,16 +62,20 @@ output "nodes" {
 # the servers' own addresses, so a replaced node comes back with a new one,
 # and the carrier's trunks must follow.
 output "livekit_ipv4" {
-  description = "The LiveKit nodes' public IPv4 addresses: the carrier's inbound trunk sends calls to them, and its outbound trunk's allowed IPs are these."
-  value       = sort([for key, node in local.nodes : hcloud_server.node[key].ipv4_address if node.livekit])
+  description = "The LiveKit nodes' public IPv4 addresses: the carrier's inbound trunk sends calls to them, and its outbound trunk's allowed IPs are these. External LiveKit nodes count with their public_ipv4."
+  value = sort(concat(
+    [for key, node in local.nodes : hcloud_server.node[key].ipv4_address if node.livekit],
+    [for key, node in local.external_nodes : node.public_ipv4 if node.livekit && node.public_ipv4 != ""],
+  ))
 }
 
 # The mail nodes (mail.tf) and what DNS needs of them (README.md, "Mail"):
 # an A record for each name (its PTR is already set), the names as the
 # bounce domain's MX, and the addresses in _spf.<domain>.
 locals {
-  # Every node that sends mail: the dedicated mail nodes (mail_pools) and the
-  # cluster nodes that also send a pool's mail (mail_pool_nodes).
+  # Every node that sends mail: the dedicated mail nodes (mail_pools), the
+  # cluster nodes that also send a pool's mail (mail_pool_nodes) and the
+  # external nodes with a pool, whose PTR is set where their address lives.
   mail_senders = merge(
     {
       for key, node in local.mail_nodes : key => {
@@ -89,16 +93,24 @@ locals {
         ipv4     = hcloud_server.node[key].ipv4_address
       }
     },
+    {
+      for key, node in local.external_nodes : key => {
+        name     = node.public_name
+        pool     = node.mail
+        location = node.location
+        ipv4     = node.public_ipv4
+      } if node.mail != ""
+    },
   )
 }
 
 output "mail_nodes" {
-  description = "Each node that sends mail (mail_pools and mail_pool_nodes): pool, location, public IPv4 and the name its PTR (and the MTA's EHLO) carries."
+  description = "Each node that sends mail (mail_pools, mail_pool_nodes and external_nodes with mail): pool, location, public IPv4 and the name its PTR (and the MTA's EHLO) carries."
   value       = local.mail_senders
 }
 
 output "mail_dns_records" {
-  description = "The mail records to create at the EU DNS provider (README.md, \"Mail\"). Empty without mail_pools and mail_pool_nodes."
+  description = "The mail records to create at the EU DNS provider (README.md, \"Mail\"). Empty without mail_pools, mail_pool_nodes and external mail nodes."
   value = length(local.mail_senders) == 0 ? {} : merge(
     { for key, node in local.mail_senders : node.name => { A = node.ipv4 } },
     {
@@ -107,4 +119,14 @@ output "mail_dns_records" {
       }
     },
   )
+}
+
+# What a machine the module doesn't create needs to join (external.tf): its
+# Talos machine config, which carries the cluster's secrets. Hand it over the
+# way the machine boots, such as a cloud-init snippet on its hypervisor, and
+# never into git.
+output "external_machine_configs" {
+  description = "external_nodes: node key => its Talos machine config."
+  sensitive   = true
+  value       = { for key in keys(local.external_nodes) : key => data.talos_machine_configuration.node[key].machine_configuration }
 }
