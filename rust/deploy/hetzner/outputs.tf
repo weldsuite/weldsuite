@@ -37,6 +37,11 @@ output "dns_records" {
   }
 }
 
+output "vswitch_gateway" {
+  description = "With vswitch_id: the gateway on the vSwitch's side of the private network. Servers on the vSwitch route network_cidr through it. Null without vswitch_id."
+  value       = one(hcloud_network_subnet.vswitch[*].gateway)
+}
+
 output "nodes" {
   value = {
     for key, node in local.nodes : key => {

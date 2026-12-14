@@ -183,6 +183,31 @@ Later changes to a machine config: `talosctl apply-config` (OpenTofu ignores
 Kubernetes upgrades: `talosctl upgrade` / `talosctl upgrade-k8s`, one node at
 a time.
 
+### Dedicated servers on a vSwitch
+
+Dedicated (Robot) servers can join the private network through a vSwitch, for
+example to run nodes as VMs on them. Optional; without `vswitch_id` nothing
+changes.
+
+1. In Robot, create a vSwitch (Servers, "vSwitches"; VLAN ID 4000–4091) and
+   add the servers. Each one shows "ready" within a few minutes.
+2. Set `vswitch_id` to the vSwitch's ID in Robot and apply. The network gets
+   a subnet of type `vswitch` with `vswitch_subnet_cidr` (default
+   `10.10.2.0/24`, inside `network_cidr`, apart from `nodes_subnet_cidr`).
+   `tofu output vswitch_gateway` is its gateway, the subnet's first address.
+3. On each dedicated server (or VM), configure the vSwitch's VLAN on its
+   uplink with an MTU of 1400, Hetzner's limit for a vSwitch, and an
+   address in `vswitch_subnet_cidr`. Route `network_cidr` through the
+   gateway. Hetzner routes between this subnet and the cloud servers'.
+4. Check from a cloud node that it reaches an address on the vSwitch, and
+   the other way round.
+
+Traffic between servers on a vSwitch is free, across locations too. The
+1 TB Robot shows with a vSwitch is a monthly allowance for public subnets
+routed into it. With the Robot firewall on, the vSwitch's addresses have to
+be allowed in it. Unsetting `vswitch_id` removes the subnet and cuts the
+dedicated servers off the network.
+
 ## 4. Settings and secrets for Flux
 
 - Your cluster's folder: copy `rust/deploy/flux/clusters/example` to
