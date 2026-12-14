@@ -62,6 +62,9 @@ data:
   # The help site (apps/eu/values/weldsuite.yaml, docs): "true" once
   # help.${DOMAIN} points at the ingress load balancer.
   DOCS_ENABLED: "false"
+  # The API docs (apps/eu/values/weldsuite.yaml, apiDocs): "true" once
+  # docs.${DOMAIN} points at the ingress load balancer.
+  API_DOCS_ENABLED: "false"
   # WeldForms on workspaces' own host names (apps/eu/values/weldsuite.yaml,
   # formsPortal.customDomains): they CNAME to forms.${DOMAIN}, so nothing new
   # points at the load balancer. FORMS_APEX_ADDRESSES its addresses, for apex

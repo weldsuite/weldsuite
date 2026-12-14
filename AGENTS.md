@@ -122,10 +122,9 @@ without a carrier. The rebuild goes into `rust/modules/commerce`.
   opt-in confirmation, by the token in the campaign link; it passes
   `/public/bound/*` on to the server) and `docs` (3010, the help site at
   `help.<domain>` (help.weldsuite.eu): Markdoc guides under
-  `src/content`, compiled at build time). Also TanStack Start on Node, not
-  in the chart yet: `api-docs` (3009, the public API reference: MDX pages
-  under `src/content`, compiled at build time; its only live copy is
-  Global's frozen build at docs.weldsuite.org).
+  `src/content`, compiled at build time) and `api-docs` (3009, the public
+  API reference at `docs.<domain>` (docs.weldsuite.eu): MDX pages under
+  `src/content`, compiled at build time).
 - Next.js: `commerce-starter` (3030, the MIT-licensed WeldCommerce starter shop on
   `@weldsuite/commerce-sdk`: a template to fork, never deployed, no internal
   imports; its static Vite variant with a publishable key, for

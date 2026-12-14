@@ -471,6 +471,16 @@ jobs:
           load: true
           tags: weldsuite-docs:dev
           cache-from: type=gha,scope=rust-image
+      # The API docs' Node container (apps/web/api-docs).
+      - name: Build the API docs' image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: rust/Dockerfile
+          target: api-docs
+          load: true
+          tags: weldsuite-api-docs:dev
+          cache-from: type=gha,scope=rust-image
       # The staff admin console's Node container (ADR FE-018).
       - name: Build the admin console's image
         uses: docker/build-push-action@v6

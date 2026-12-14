@@ -1,9 +1,11 @@
 # WeldSuite API docs (`api-docs`)
 
 The public reference of WeldSuite's External API (`/v1`, `wsk_` keys): one
-page per resource, with its model, endpoints, scopes and examples. Its only
-live copy today is Global's frozen build at https://docs.weldsuite.org; the
-EU install doesn't serve it yet.
+page per resource, with its model, endpoints, scopes and examples, at
+`docs.<domain>` (https://docs.weldsuite.eu): the chart's `apiDocs`, image
+`ghcr.io/weldsuite/weldsuite-api-docs` (`--target api-docs` of
+`rust/Dockerfile`), released with the server's. A page goes live with the
+`main` build that carries it.
 
 TanStack Start on Node, MDX pages, Tailwind CSS (from the Tailwind Plus
 Protocol template, see `LICENSE.md`). The help site (`apps/web/docs`) is

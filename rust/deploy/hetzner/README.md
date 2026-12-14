@@ -52,6 +52,7 @@ servers later; only this OpenTofu module is replaced by Talos on bare metal.
 | weldsuite present portal (off) | this repository | `present.<domain>`, 2 replicas (Node): WeldSlides' audience page (join a live show by code, polls, published and embedded decks), calls the server's `/public/present/*` and tunnels `/ws/show/*`. On with `PRESENT_PORTAL_ENABLED` once `present.` resolves. The server needs `PRESENT_TOKEN_SECRET`, which the chart generates; with `secret.generate: false` put it in your Secret, or those routes answer 503 |
 | weldsuite bound portal (off) | this repository | The `BOUND_LINK_DOMAIN` host (a domain of its own, e.g. `links.<domain>`), 2 replicas (Node): WeldBound's link domain (unsubscribe, preferences and double opt-in pages; tracking, the web view and images through the server's `/public/bound/*`). On with `BOUND_PORTAL_ENABLED` once the link domain resolves. The server needs `BOUND_LINK_KEY`, which the chart generates |
 | weldsuite help site (off) | this repository | `help.<domain>`, 2 replicas (Node): the help guides (`apps/web/docs`). On with `DOCS_ENABLED` once `help.` resolves |
+| weldsuite API docs (off) | this repository | `docs.<domain>`, 2 replicas (Node): the External API's reference (`apps/web/api-docs`). On with `API_DOCS_ENABLED` once `docs.` resolves |
 | weldsuite storefront renderer (off) | this repository | WeldCommerce's online stores: the server's storefront edge takes every shop host (`*.<shop domain>`, merchants' own domains CNAMEd to `shops.<domain>`) and proxies builder shops to the renderer, 2 replicas (Node; ADR COM-015), reached only by the edge. On once the shop domain is picked (`STOREFRONT_ENABLED`, "DNS" below) |
 | LiveKit | chart 1.9.0 (livekit-server v1.13.10) | WeldMeet and WeldChat calls: one pod on each of two general workers, host network; `livekit.<domain>` and TURN at `turn.<domain>` ("Video" below) |
 | LiveKit SIP (opt-in) | v1.25.0 | WeldCall's phone calls through the carrier (DIDWW): one pod beside LiveKit on each LiveKit node, host network (`telephony` layer; "Telephony: LiveKit SIP and DIDWW" below) |
@@ -100,15 +101,16 @@ differ.
   pushes: a public copy needs no credentials, a private one a read-only
   credential (a GitHub App, `flux create secret githubapp`, or a deploy key).
 - **A release** to run: `WELDSUITE_VERSION` (step 4), a `weldsuite-vX.Y.Z`
-  release of this repository ("Releases" below). Its eleven images
-  (`weldsuite`, the portals, `weldsuite-admin`, `weldsuite-collab-rooms`,
-  `weldsuite-haraka`, `weldsuite-sandbox`; linux/amd64 and arm64, signed)
-  and chart are public packages on ghcr.io. All but Haraka and the sandbox
-  build from `rust/Dockerfile` at the repo root:
-  `docker build -f rust/Dockerfile .` (the server, with the platform SPA in
-  `/srv/spa`; also the MTA, `weldsuite mta`), `--target sign-portal`,
-  `--target collab-rooms` and so on; Haraka from `rust/deploy/haraka`, the
-  sandbox from `rust/deploy/sandbox`.
+  release of this repository ("Releases" below). Its fourteen images
+  (`weldsuite`, the portals, the help site, the API docs, `weldsuite-admin`,
+  `weldsuite-collab-rooms`, `weldsuite-haraka`, `weldsuite-sandbox`,
+  `weldsuite-scanner`; linux/amd64 and arm64, signed) and chart are public
+  packages on ghcr.io. All but Haraka, the sandbox and the scanner build
+  from `rust/Dockerfile` at the repo root: `docker build -f rust/Dockerfile .`
+  (the server, with the platform SPA in `/srv/spa`; also the MTA,
+  `weldsuite mta`), `--target sign-portal`, `--target collab-rooms` and so
+  on; Haraka from `rust/deploy/haraka`, the sandbox from
+  `rust/deploy/sandbox`, the scanner from `rust/deploy/scanner`.
 - For mail: a **paid first invoice** on the Hetzner project before the
   outbound port 25 unblock can be requested ("Mail" below).
 

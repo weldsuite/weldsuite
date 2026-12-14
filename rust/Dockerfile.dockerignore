@@ -5,7 +5,7 @@
 
 # The pnpm workspace, for the platform SPA, the sign and forms portals, the
 # admin console, the storefront renderer, the pay portal, WeldBound's portal,
-# the help site and the helpdesk widget.
+# the help site, the API docs and the helpdesk widget.
 !package.json
 !pnpm-lock.yaml
 !pnpm-workspace.yaml
@@ -21,6 +21,7 @@
 !apps/web/present-portal
 !apps/web/bound-portal
 !apps/web/docs
+!apps/web/api-docs
 !apps/web/helpdesk-widget
 # The collab-rooms service, which bundles the room classes of
 # packages/domains/{docs,sheets,board}.
@@ -63,3 +64,6 @@ apps/web/helpdesk-widget/test-results
 # The help site's screenshot and video tooling, and its tests.
 apps/web/docs/scripts
 apps/web/docs/tests
+# The API docs' page generator and tests.
+apps/web/api-docs/scripts
+apps/web/api-docs/tests

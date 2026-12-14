@@ -1341,6 +1341,36 @@ docs:
             pathType: Prefix
     tls: []
 
+# The API docs (apps/web/api-docs): the public reference of the External API
+# (/v1), a Node container (ghcr.io/weldsuite/weldsuite-api-docs,
+# `--target api-docs` of rust/Dockerfile) released with the server's image. It
+# calls nothing and needs no configuration or secret; on its own host, e.g.
+# docs.<domain>.
+apiDocs:
+  enabled: false
+  image:
+    repository: ghcr.io/weldsuite/weldsuite-api-docs
+    # Defaults to the chart's appVersion.
+    tag: ""
+    pullPolicy: IfNotPresent
+  replicaCount: 2
+  resources:
+    requests:
+      cpu: 20m
+      memory: 64Mi
+    limits:
+      memory: 192Mi
+  ingress:
+    enabled: false
+    className: ""
+    annotations: {}
+    hosts:
+      - host: docs.example.org
+        paths:
+          - path: /
+            pathType: Prefix
+    tls: []
+
 # WeldCommerce's online stores (weldsuite-documentation/plans/weldcommerce-storefronts.md),
 # off by default. Every shop host goes to the storefront edge, a second
 # listener of this server (STOREFRONT_LISTEN on edgePort; the Service's port
@@ -1968,6 +1998,8 @@ networkPolicy:
   boundPortalFrom: []
   # Who may call the help site (the ingress controller); empty allows any peer.
   docsFrom: []
+  # Who may call the API docs (the ingress controller); empty allows any peer.
+  apiDocsFrom: []
   # Who may call the admin console (the ingress controller); empty allows any
   # peer. The console's own pods may always call the server.
   adminFrom: []

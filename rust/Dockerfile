@@ -26,6 +26,7 @@
 #   docker build -f rust/Dockerfile --target present-portal -t weldsuite-present-portal:dev .
 #   docker build -f rust/Dockerfile --target bound-portal -t weldsuite-bound-portal:dev .
 #   docker build -f rust/Dockerfile --target docs -t weldsuite-docs:dev .
+#   docker build -f rust/Dockerfile --target api-docs -t weldsuite-api-docs:dev .
 #   docker build -f rust/Dockerfile --target storefront -t weldsuite-storefront:dev .
 #   docker build -f rust/Dockerfile --target admin -t weldsuite-admin:dev .
 #   docker build -f rust/Dockerfile --target collab-rooms -t weldsuite-collab-rooms:dev .
@@ -321,6 +322,40 @@ LABEL org.opencontainers.image.title="weldsuite-docs" \
       org.opencontainers.image.licenses="AGPL-3.0-only"
 WORKDIR /app
 COPY --from=docs-build /docs /app
+ENV NODE_ENV=production \
+    PORT=3000
+USER nonroot:nonroot
+EXPOSE 3000
+CMD ["node/server.mjs"]
+
+# ── The API docs (docs.<domain>), TanStack Start's Node build ───────────────
+# The public reference of the External API. Its dependencies (MDX, shiki,
+# FlexSearch) are installed here, not in web-deps: no other image needs them.
+# The build compiles the MDX pages; the browser's text files get a .br and a
+# .gz next to them, which node/server.mjs sends.
+FROM web-deps AS api-docs-build
+COPY apps/web/api-docs/package.json apps/web/api-docs/package.json
+RUN --mount=type=cache,id=weldsuite-pnpm-store,target=/pnpm/store \
+    pnpm install --frozen-lockfile --ignore-scripts --store-dir /pnpm/store --filter api-docs...
+COPY apps/web/api-docs apps/web/api-docs
+COPY rust/docker/precompress.mjs /usr/local/lib/precompress.mjs
+RUN set -eux; \
+    cd apps/web/api-docs; \
+    pnpm build; \
+    node /usr/local/lib/precompress.mjs dist/client; \
+    echo '{"type":"module"}' > dist/package.json; \
+    mkdir /api-docs; \
+    mv dist node /api-docs/
+
+# Node, the build and nothing else (every dependency is bundled). No
+# configuration, no secret.
+FROM gcr.io/distroless/nodejs22-debian12:nonroot AS api-docs
+LABEL org.opencontainers.image.title="weldsuite-api-docs" \
+      org.opencontainers.image.description="WeldSuite's API reference for the Kubernetes editions" \
+      org.opencontainers.image.source="https://github.com/weldsuite/weldsuite" \
+      org.opencontainers.image.licenses="AGPL-3.0-only"
+WORKDIR /app
+COPY --from=api-docs-build /api-docs /app
 ENV NODE_ENV=production \
     PORT=3000
 USER nonroot:nonroot

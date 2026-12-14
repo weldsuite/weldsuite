@@ -155,6 +155,10 @@ docs:
   enabled: true
   ingress:
     enabled: true
+apiDocs:
+  enabled: true
+  ingress:
+    enabled: true
 # WeldCommerce's online stores: the edge's port, the renderer (its HPA and
 # PDB), the wildcard Ingress and custom shop domains. STOREFRONT_RENDERER_SECRET
 # is left out of secret.values on purpose: it comes from the generated Secret.
