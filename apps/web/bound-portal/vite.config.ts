@@ -10,7 +10,7 @@ const here = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 // writes dist/, `node node/server.mjs` serves it and passes /public/bound/* to
 // the backend. Every dependency is bundled into dist/server, so the image
 // needs no node_modules (distroless, like the pay portal).
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   server: {
     port: 3034,
     // In dev the link domain's tracking routes (clicks, opens, one-click
@@ -22,6 +22,8 @@ export default defineConfig({
   resolve: {
     alias: [{ find: '@', replacement: here('.') }],
   },
-  environments: { ssr: { resolve: { noExternal: true } } },
+  // The server build bundles every dependency. The dev server leaves them to
+  // Node: its module runner can't evaluate CommonJS (react) inlined.
+  environments: { ssr: { resolve: { noExternal: command === 'build' ? true : [] } } },
   plugins: [tailwindcss(), tanstackStart(), viteReact()],
-})
+}))

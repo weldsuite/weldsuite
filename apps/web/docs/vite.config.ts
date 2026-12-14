@@ -13,18 +13,28 @@ const here = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 // bundled into dist/server, so the image needs no node_modules (distroless,
 // like the portals). The guides are Markdoc files under src/content, compiled
 // at build time by ./src/markdoc/plugin.ts.
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   server: {
     port: 3010,
   },
   resolve: {
     alias: [{ find: '@', replacement: here('./src') }],
   },
-  environments: { ssr: { resolve: { noExternal: true } } },
+  environments: {
+    ssr: {
+      resolve: {
+        // The build bundles every dependency. The dev server leaves them to
+        // Node (its module runner can't evaluate CommonJS such as react),
+        // except Algolia's autocomplete, whose ESM build is only behind the
+        // "module" field: Node would load its UMD build without named exports.
+        noExternal: command === 'build' ? true : [/^@algolia\/autocomplete-/],
+      },
+    },
+  },
   plugins: [
     markdocPages({ contentDir: here('./src/content') }),
     tailwindcss(),
     tanstackStart(),
     viteReact(),
   ],
-})
+}))

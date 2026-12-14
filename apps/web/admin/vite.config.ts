@@ -11,15 +11,17 @@ import tailwindcss from '@tailwindcss/vite';
  * Routes are thin files in `src/routes/`; the pages' views, loaders and
  * server functions live in `app/` (the platform's convention).
  */
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   server: {
     port: 3001,
   },
   resolve: {
     alias: [{ find: '@', replacement: fileURLToPath(new URL('.', import.meta.url)) }],
   },
-  // Every dependency is bundled into the server build, so the image needs no node_modules.
-  environments: { ssr: { resolve: { noExternal: true } } },
+  // Every dependency is bundled into the server build, so the image needs no
+  // node_modules. The dev server leaves them to Node: its module runner can't
+  // evaluate CommonJS (react) inlined.
+  environments: { ssr: { resolve: { noExternal: command === 'build' ? true : [] } } },
   plugins: [
     tailwindcss(),
     tanstackStart({
@@ -32,4 +34,4 @@ export default defineConfig({
     }),
     viteReact(),
   ],
-});
+}));
