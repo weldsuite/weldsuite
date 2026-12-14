@@ -58,3 +58,5 @@ boundPortal:
   replicaCount: 1
 docs:
   replicaCount: 1
+apiDocs:
+  replicaCount: 1

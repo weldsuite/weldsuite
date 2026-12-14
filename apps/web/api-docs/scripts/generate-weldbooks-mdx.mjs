@@ -1,5 +1,6 @@
 /**
- * Generates WeldBooks api-docs pages as page.mdx (matching the CRM/Flow doc style).
+ * Generates WeldBooks api-docs pages as src/content/<slug>.mdx (matching the
+ * CRM/Flow doc style), each starting with its title and description.
  * Run: node scripts/generate-weldbooks-mdx.mjs
  */
 
@@ -8,7 +9,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const appDir = path.resolve(__dirname, '../src/app')
+const contentDir = path.resolve(__dirname, '../src/content')
 
 const API = 'https://api.weldsuite.eu/v1'
 
@@ -1003,63 +1004,50 @@ These docs cover the **external API** (\`api.weldsuite.eu/v1\`). Reading is avai
 `
 }
 
-function layoutTsx(title, description) {
-  return `import { type Metadata } from 'next'
-
-export const metadata: Metadata = {
+// A page: its `metadata` (the browser tab's title and the description), then
+// its MDX.
+function page(title, description, mdx) {
+  return `export const metadata = {
   title: '${title}',
   description: '${description.replaceAll('\'', String.raw`\'`)}',
 }
 
-export default function Layout({ children }: { children: React.ReactNode }) {
-  return children
+${mdx}`
 }
-`
+
+function write(slug, text) {
+  fs.writeFileSync(path.join(contentDir, `${slug}.mdx`), text)
 }
 
 for (const config of configs) {
-  const dir = path.join(appDir, config.slug)
-  fs.mkdirSync(dir, { recursive: true })
-  fs.writeFileSync(path.join(dir, 'page.mdx'), generateCrudMdx(config))
-  fs.writeFileSync(
-    path.join(dir, 'layout.tsx'),
-    layoutTsx(
+  write(
+    config.slug,
+    page(
       config.title,
       isReadOnly(config)
         ? `On this page, we dive into the ${config.title.toLowerCase()} endpoints you can use to read WeldBooks data programmatically.`
         : `On this page, we dive into the ${config.title.toLowerCase()} endpoints you can use to manage WeldBooks data programmatically.`,
+      generateCrudMdx(config),
     ),
   )
-  const tsx = path.join(dir, 'page.tsx')
-  if (fs.existsSync(tsx)) fs.unlinkSync(tsx)
 }
 
-{
-  const dir = path.join(appDir, 'accounting-settings')
-  fs.mkdirSync(dir, { recursive: true })
-  fs.writeFileSync(path.join(dir, 'page.mdx'), generateSettingsMdx())
-  fs.writeFileSync(
-    path.join(dir, 'layout.tsx'),
-    layoutTsx(
-      'Accounting settings',
-      'Read workspace-wide WeldBooks settings via the external API.',
-    ),
-  )
-  const tsx = path.join(dir, 'page.tsx')
-  if (fs.existsSync(tsx)) fs.unlinkSync(tsx)
-}
+write(
+  'accounting-settings',
+  page(
+    'Accounting settings',
+    'Read workspace-wide WeldBooks settings via the external API.',
+    generateSettingsMdx(),
+  ),
+)
 
-{
-  const dir = path.join(appDir, 'weldbooks')
-  fs.mkdirSync(dir, { recursive: true })
-  fs.writeFileSync(path.join(dir, 'page.mdx'), generateOverviewMdx())
-  fs.writeFileSync(
-    path.join(dir, 'layout.tsx'),
-    layoutTsx(
-      'WeldBooks',
-      'Overview of WeldBooks on the external API — accounting entities, entityId scoping, list filters, and which resources are read-only.',
-    ),
-  )
-}
+write(
+  'weldbooks',
+  page(
+    'WeldBooks',
+    'Overview of WeldBooks on the external API — accounting entities, entityId scoping, list filters, and which resources are read-only.',
+    generateOverviewMdx(),
+  ),
+)
 
 console.log(`Generated ${configs.length + 2} MDX doc pages (including overview)`)

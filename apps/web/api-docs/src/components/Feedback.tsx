@@ -1,5 +1,3 @@
-'use client'
-
 import { Transition } from '@headlessui/react'
 import clsx from 'clsx'
 import { forwardRef, useState } from 'react'

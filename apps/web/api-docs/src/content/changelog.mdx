@@ -1,0 +1,108 @@
+export const metadata = {
+  title: 'Changelog',
+  description:
+    'All notable changes and version history for the WeldSuite API.',
+}
+
+export const sections = [{ title: 'v1', id: 'v1' }]
+
+# Changelog
+
+A history of notable changes to the WeldSuite External API. The API is served under the `/v1` path; see [Versioning](/versioning) for how path-based versioning works. {{ className: 'lead' }}
+
+<Note>
+  Within `v1` we only make additive changes (new endpoints, optional parameters, extra response fields, new enum values). Anything breaking would ship under a new version path.
+</Note>
+
+---
+
+## v1 {{ id: 'v1', tag: 'Current' }}
+
+The current stable version. All endpoints live under `https://api.weldsuite.eu/v1`.
+
+### 2026-12-06: WeldBound
+
+- **New resources**, the [WeldBound overview](/weldbound), [Contacts](/bound-contacts) and [Campaigns](/bound-campaigns): `GET /v1/bound/topics`, `POST /v1/bound/contacts` (subscribe, with the consent text and double opt-in by default), `GET /v1/bound/contacts/:email`, `POST /v1/bound/contacts/:email/unsubscribe`, `GET /v1/bound/campaigns`, `GET /v1/bound/campaigns/:id` and `GET /v1/bound/campaigns/:id/report`.
+- **Campaign drafts**, `POST /v1/bound/campaigns` and `PATCH /v1/bound/campaigns/:id` create and change a draft (a paused campaign keeps its subject and content). The MCP server gets the tools `bound_create_campaign_draft` and `bound_update_campaign_draft`.
+- **Scheduling**, `POST /v1/bound/campaigns/:id/schedule` runs the app's checks (`422 CHECKS_FAILED` with the report when one fails) and schedules the draft now or at `scheduledAt`.
+- **New scopes**, `bound_settings:read`, `bound_contacts:read`, `bound_contacts:write`, `bound_campaigns:read` and `bound_campaigns:write`, and `bound_campaigns:send`, which is named only: neither `*` nor `bound_campaigns:*` grants it, and a personal key also needs its owner to be allowed to send campaigns in the app.
+- **No send tool in MCP.** The MCP server reads campaigns and creates drafts; it has no tool that schedules or sends one.
+
+### 2026-11-26: Search by words, in any case
+
+- **`search` on lists matches words.** Every word of `search` has to appear somewhere in the fields the list searches, in any case and any order. `search=password reset` now finds "Resetting your password", and `search=acme` finds "Acme Industries". Until now the whole text had to appear exactly as typed, capitals included.
+- **`%` and `_` match themselves.** They used to act as wildcards.
+- This covers the lists that search their own fields: CRM, tasks and projects, knowledge pages, articles, tickets, chat, calendars, files, domains, workflows and accounting contacts. Mail, boards, custom objects and WeldReach already searched their own way and are unchanged.
+
+### 2026-11-10: OData feed for BI tools
+
+- **New feed**, [OData feed (BI)](/odata): a read-only OData 4.0 service at `/v1/odata` that Power BI and Excel read. Tables: Conversations, Messages, SlaClocks, Calls, Teams, TicketTypes, Agents, Problems, CatalogItems and Articles. It supports `$top`, `$skip`, `$select`, `$orderby`, `$filter` (a subset), `$count` and server paging with `@odata.nextLink`.
+- **HTTP Basic on `/v1/odata`**, the password is the API key and the username is ignored, because that is what the Power BI and Excel connectors offer. Bearer and `X-Api-Key` keep working, and Basic is accepted nowhere else. A missing or wrong key there answers `401` with `WWW-Authenticate: Basic realm="WeldSuite"`.
+- **New scope**, `reports:read`. The feed is read-only; writes answer `405`. Message text, attachments, recordings and credentials are never part of it.
+
+### 2026-11-09: Audit logs
+
+- **New resource**, [Audit Logs](/audit-logs): `GET /v1/audit-logs` and `GET /v1/audit-logs/:id` read the workspace audit trail. Filter on `action`, `entityType`, `entityId`, `performedBy`, `since` and `until`, and set `order=asc` with `since` to poll forward.
+- **An unknown `cursor` answers `400`**, on purpose: a poller that lost its place should notice, not skip entries.
+- **New scope**, `audit_logs:read`. The resource is read-only; writes answer `405 METHOD_NOT_ALLOWED`.
+- **Log streaming**, instead of polling, a workspace can push its audit log to Splunk (HTTP Event Collector) or any HTTPS collector from Settings, Activity, Log streaming. See [Log streaming](/audit-logs#log-streaming) for the delivery rules and the request formats.
+
+### 2026-11-05: Companies and people in one request
+
+- **Custom fields land in WeldCRM.** `customFields` on [Companies](/companies#custom-fields) and [People](/people#custom-fields) is now written where WeldCRM reads custom fields, so values sent through the API show in the record panel, filters and sorting like values set in the app. Responses return the stored values.
+- **New endpoints**, `GET /v1/companies/custom-fields` and `GET /v1/people/custom-fields`, list the workspace's custom field slugs, types and select options.
+- **People and their companies**, `companyIds` and `primaryCompanyId` on `POST /v1/people` now link the person to those companies (they were accepted and ignored).
+- **Changes to existing behaviour.** These go beyond the additive-only rule above:
+  - A custom field value that doesn't suit its field (text in a number field, a value that isn't one of a select's options) now fails the request with `400` and writes nothing. `error.details.errors` lists every refused value by slug. It used to be stored as sent.
+  - `PATCH` now merges `customFields`: only the slugs you send change, and `null` clears one. It used to replace the whole object.
+  - On `POST /v1/people`, a `companyIds` or `primaryCompanyId` entry that names no company fails the request with `400`.
+
+### 2026-10-13: WeldReach
+
+- **New resources** under `/v1/reach`: [Campaigns](/reach-campaigns) (with steps, mailboxes, enrollments, launch, pause, resume and step stats), [Prospects](/reach-prospects) (with JSON imports of up to 5,000 rows), [Lists](/reach-lists), [Suppressions](/reach-suppressions), [Threads](/reach-threads) (the reply inbox, with replying) and [Mailboxes and domains](/reach-mailboxes) (read-only), plus `GET /v1/reach/access` and `GET /v1/reach/overview`. See the [WeldReach overview](/weldreach).
+- **On request only**, a workspace WeldSuite has not approved for WeldReach gets `403` with the new error code `APP_ACCESS_REQUIRED` and `details: { appCode, status }`. See [Errors](/errors#access-errors).
+- **New scopes**, `reach_campaigns:read|write`, `reach_prospects:read|write`, `reach_settings:read|write`, `reach_inbox:read`, `reach_mailboxes:read`, and `reach_inbox:reply`. Like `mail_messages:send`, `reach_inbox:reply` is named only: `*` and `reach_inbox:*` do not grant it.
+- **Billing stays in the app**, every outreach mailbox is billed per month, so creating and deleting mailboxes and domains is not part of the API.
+- API writes follow the same rules as the app (validation, suppression list, daily caps, sending windows) and publish the same workspace events.
+
+### 2026-10-08: WeldBooks is read-only
+
+A deliberate exception to the additive-only rule above: the ledger only changes through WeldBooks.
+
+- **Writes closed**, `POST`, `PUT`, `PATCH` and `DELETE` on [Accounting Entities](/accounting-entities), [GL Accounts](/gl-accounts), [Invoices](/invoices), [Bills](/bills), [Journal Entries](/journal-entries), [Payments](/payments), [Bank Accounts](/bank-accounts), [Bank Transactions](/bank-transactions), [Tax Rates](/tax-rates), [Recurring Invoices](/recurring-invoices), [Reconciliation Rules](/reconciliation-rules), [Fiscal Periods](/fiscal-periods), [FX Rates](/fx-rates), [VAT Returns](/vat-returns), [ICP Declarations](/icp-declarations), [Accounting Documents](/accounting-documents) and [Accounting Settings](/accounting-settings) now return `405 METHOD_NOT_ALLOWED`. List and retrieve are unchanged.
+- **Why**, a write through the API skipped everything WeldBooks does around the books: tax calculation, numbering, posting to the journal, fiscal period checks, entity setup and the audit log.
+- **Scopes**, the `:write` scopes of these resources no longer grant anything. Keep the `:read` scopes.
+- **Accounting Settings**, `GET /v1/accounting-settings` no longer creates the settings row. It returns `404` until WeldBooks has created it.
+- **Accounting Contacts**, still writable, but only `name` and `type` are stored. Any other field is ignored.
+
+### 2026-10-07: WeldMail
+
+- **New resources**, [Mail Accounts](/mail-accounts) (read-only), [Messages](/mail-messages), [Threads](/mail-threads), [Labels](/mail-labels), [Folders](/mail-folders), [Drafts](/mail-drafts) and [Attachments](/mail-attachments).
+- **Sending**, compose (`POST /v1/mail-accounts/:id/send`), reply, forward and draft-send, with file uploads at `POST /v1/mail-attachments`. Sends support an `Idempotency-Key` header, need a verified WeldMail sender domain (`canSendViaApi`), and count toward the account's daily send limit. See [Sending mail](/sending-mail).
+- **New scopes**, `mail_accounts:read`, `mail_messages:read|write`, `mail_labels:read|write`, `mail_folders:read|write`, `mail_drafts:read|write`, `mail_attachments:read|write`, and `mail_messages:send`. `mail_messages:send` is the first named-only scope: `*` and `mail_messages:*` do not grant it.
+- **Mailbox access**, personal keys reach the mailboxes their owner can open in WeldMail; workspace keys and app tokens reach shared mailboxes only. Other mailboxes return `404`.
+- Organizing mail (read, star, labels, move, delete) changes WeldSuite's copy only and is not written back to Gmail, Outlook or IMAP.
+
+### Conventions
+
+- **Authentication**, API keys (`wsk_` prefix) sent as `Authorization: Bearer` or `X-Api-Key`, with `resource:action` permission scopes.
+- **Pagination**, cursor-based on every list endpoint: `{ data, pagination: { totalCount, hasMore, cursor } }`.
+- **Mutations**, `POST` to create, `PATCH` to update (partial), `DELETE` to remove (returns `204`).
+- **Errors**, a single envelope: `{ error: { code, message, details? } }`.
+- **Rate limits**, per workspace, by plan tier, with `X-RateLimit-*` headers.
+
+### Resources
+
+- **WeldCRM**, Companies, People, Leads, Opportunities, Activities, Quotes, Pipelines, Pipeline Stages
+- **WeldFlow**, Projects, Tasks, Time Entries, Sprints, Milestones, Goals, Project Members, Project Files, Project Documents, Project Messages, Project Sheets (read-only), Project Labels, Task Comments, Task Tags, Whiteboards
+- **WeldChat**, Channels, Channel Members, Messages, Drafts, Bookmarks, Sections
+- **WeldCalendar**, Calendars, Events (with recurrence support)
+- **WeldDrive**, Files (soft delete), Folders (soft delete), Drive (unified feed + storage stats, read-only)
+- **WeldMail**, Mail Accounts (read-only), Messages, Threads, Labels, Folders, Drafts, Attachments
+- **WeldReach** (on request only), Campaigns, Prospects, Lists, Suppressions, Threads, Mailboxes and Domains (read-only)
+- **WeldBooks**, Accounting Entities, GL Accounts, Invoices, Bills, Journal Entries, Payments, Bank Accounts, Bank Transactions, Accounting Contacts, Tax Rates, Recurring Invoices, Reconciliation Rules, Fiscal Periods, FX Rates, VAT Returns, Accounting Documents, ICP Declarations, Accounting Settings (singleton). All read-only except Accounting Contacts
+
+### Notes
+
+- Mutations made through the API emit the same workspace events as the app, so audit logs, automations, and realtime updates stay in sync.
+- DNS records created through the API are stored in WeldSuite and are not pushed to an external DNS provider.

@@ -1,5 +1,3 @@
-'use client'
-
 import {
   createAutocomplete,
   type AutocompleteApi,
@@ -8,10 +6,9 @@ import {
 } from '@algolia/autocomplete-core'
 import { Dialog, DialogBackdrop, DialogPanel } from '@headlessui/react'
 import clsx from 'clsx'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useLocation, useNavigate } from '@tanstack/react-router'
 import {
   Fragment,
-  Suspense,
   forwardRef,
   useCallback,
   useEffect,
@@ -21,8 +18,8 @@ import {
 } from 'react'
 import Highlighter from 'react-highlight-words'
 
-import { navigation } from '@/components/Navigation'
-import { type Result } from '@/mdx/search.mjs'
+import { navigation } from '@/lib/navigation'
+import { type Result } from 'virtual:api-docs-search'
 import { useMobileNavigationStore } from './MobileNavigation'
 
 type EmptyObject = Record<string, never>
@@ -36,14 +33,14 @@ type Autocomplete = AutocompleteApi<
 
 function useAutocomplete({ onNavigate }: { onNavigate: () => void }) {
   const id = useId()
-  const router = useRouter()
+  const navigateTo = useNavigate()
   const [autocompleteState, setAutocompleteState] = useState<
     AutocompleteState<Result> | EmptyObject
   >({})
 
   function navigate({ itemUrl }: { itemUrl?: string }) {
     if (itemUrl) {
-      router.push(itemUrl)
+      void navigateTo({ href: itemUrl })
     }
 
     onNavigate()
@@ -69,7 +66,7 @@ function useAutocomplete({ onNavigate }: { onNavigate: () => void }) {
         navigate,
       },
       getSources({ query }) {
-        return import('@/mdx/search.mjs').then(({ search }) => {
+        return import('virtual:api-docs-search').then(({ search }) => {
           return [
             {
               sourceId: 'documentation',
@@ -333,12 +330,13 @@ function SearchDialog({
       setOpen(false)
     },
   })
-  const pathname = usePathname()
-  const searchParams = useSearchParams()
+  const href = useLocation({
+    select: (location) => location.pathname + location.searchStr,
+  })
 
   useEffect(() => {
     setOpen(false)
-  }, [pathname, searchParams, setOpen])
+  }, [href, setOpen])
 
   useEffect(() => {
     if (open) {
@@ -463,9 +461,7 @@ export function Search() {
           <kbd className="font-sans">K</kbd>
         </kbd>
       </button>
-      <Suspense fallback={null}>
-        <SearchDialog className="hidden lg:block" {...dialogProps} />
-      </Suspense>
+      <SearchDialog className="hidden lg:block" {...dialogProps} />
     </div>
   )
 }
@@ -485,13 +481,11 @@ export function MobileSearch() {
         <span className="absolute size-12 pointer-fine:hidden" />
         <SearchIcon className="h-5 w-5 stroke-zinc-900 dark:stroke-white" />
       </button>
-      <Suspense fallback={null}>
-        <SearchDialog
-          className="lg:hidden"
-          onNavigate={close}
-          {...dialogProps}
-        />
-      </Suspense>
+      <SearchDialog
+        className="lg:hidden"
+        onNavigate={close}
+        {...dialogProps}
+      />
     </div>
   )
 }

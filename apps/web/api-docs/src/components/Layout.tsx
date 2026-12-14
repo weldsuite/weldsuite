@@ -1,26 +1,23 @@
-'use client'
-
 import { motion } from 'framer-motion'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 
+import { DocLink } from '@/components/DocLink'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
 import { Logo } from '@/components/Logo'
 import { Navigation } from '@/components/Navigation'
-import { SectionProvider, type Section } from '@/components/SectionProvider'
+import { SectionProvider } from '@/components/SectionProvider'
+import { usePageSections } from '@/lib/pages'
 
 export function Layout({
   children,
-  allSections,
 }: Readonly<{
   children: React.ReactNode
-  allSections: Record<string, Array<Section>>
 }>) {
-  const pathname = usePathname()
+  // The page's h2 sections, from its route's loader (src/lib/pages.ts).
+  const sections = usePageSections()
 
   return (
-    <SectionProvider sections={allSections[pathname] ?? []}>
+    <SectionProvider sections={sections}>
       <div className="h-full lg:ml-72 xl:ml-80">
         <motion.header
           layoutScroll
@@ -28,9 +25,9 @@ export function Layout({
         >
           <div className="contents lg:pointer-events-auto lg:block lg:w-72 lg:overflow-y-auto lg:border-r lg:border-zinc-900/10 lg:px-6 lg:pt-4 lg:pb-8 xl:w-80 lg:dark:border-white/10">
             <div className="hidden lg:flex">
-              <Link href="/" aria-label="Home">
+              <DocLink href="/" aria-label="Home">
                 <Logo className="h-6" />
-              </Link>
+              </DocLink>
             </div>
             <Header />
             <Navigation className="hidden lg:mt-10 lg:block" />

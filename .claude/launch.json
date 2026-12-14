@@ -75,15 +75,19 @@
       "runtimeArgs": [
         "--filter",
         "api-docs",
-        "exec",
-        "next",
         "dev",
-        "--webpack",
         "--port",
         "3009"
       ],
       "port": 3009,
       "autoPort": true
+    },
+    {
+      "name": "api-docs-built",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["apps/web/api-docs/node/server.mjs"],
+      "env": { "PORT": "3013", "HOST": "127.0.0.1" },
+      "port": 3013
     },
     {
       "name": "admin",

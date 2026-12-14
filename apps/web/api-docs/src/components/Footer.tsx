@@ -1,10 +1,7 @@
-'use client'
-
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-
 import { Button } from '@/components/Button'
-import { navigation } from '@/components/Navigation'
+import { DocLink } from '@/components/DocLink'
+import { navigation } from '@/lib/navigation'
+import { usePathname } from '@/lib/use-pathname'
 
 function PageLink({
   label,
@@ -25,14 +22,14 @@ function PageLink({
       >
         {label}
       </Button>
-      <Link
+      <DocLink
         href={page.href}
         tabIndex={-1}
         aria-hidden="true"
         className="text-base font-semibold text-zinc-900 transition hover:text-zinc-600 dark:text-white dark:hover:text-zinc-300"
       >
         {page.title}
-      </Link>
+      </DocLink>
     </>
   )
 }
@@ -107,10 +104,10 @@ function SocialLink({
   children: React.ReactNode
 }>) {
   return (
-    <Link href={href} className="group">
+    <a href={href} className="group">
       <span className="sr-only">{children}</span>
       <Icon className="h-5 w-5 fill-zinc-700 transition group-hover:fill-zinc-900 dark:group-hover:fill-zinc-500" />
-    </Link>
+    </a>
   )
 }
 

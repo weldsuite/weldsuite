@@ -1,5 +1,6 @@
-import { useTheme } from 'next-themes'
 import { useEffect, useState } from 'react'
+
+import { useTheme } from '@/lib/theme'
 
 function SunIcon(props: Readonly<React.ComponentPropsWithoutRef<'svg'>>) {
   return (
@@ -24,6 +25,14 @@ function MoonIcon(props: Readonly<React.ComponentPropsWithoutRef<'svg'>>) {
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme()
   const otherTheme = resolvedTheme === 'dark' ? 'light' : 'dark'
+
+  // Choosing what the system shows means following the system again.
+  function toggle() {
+    const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches
+      ? 'dark'
+      : 'light'
+    setTheme(otherTheme === systemTheme ? 'system' : otherTheme)
+  }
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
@@ -35,7 +44,7 @@ export function ThemeToggle() {
       type="button"
       className="flex size-6 items-center justify-center rounded-md transition hover:bg-zinc-900/5 dark:hover:bg-white/5"
       aria-label={mounted ? `Switch to ${otherTheme} theme` : 'Toggle theme'}
-      onClick={() => setTheme(otherTheme)}
+      onClick={toggle}
     >
       <span className="absolute size-12 pointer-fine:hidden" />
       <SunIcon className="h-5 w-5 stroke-zinc-900 dark:hidden" />

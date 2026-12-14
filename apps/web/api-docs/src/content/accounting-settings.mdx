@@ -1,0 +1,75 @@
+export const metadata = {
+  title: 'Accounting settings',
+  description: 'Read workspace-wide WeldBooks settings via the external API.',
+}
+
+# Accounting settings
+
+Workspace-wide WeldBooks defaults (singleton row). There is at most one settings record per workspace. Reads require the `accounting_settings:read` scope. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+---
+
+## Read-only resource
+
+Accounting settings are read-only through the public API because settings such as the default entity and the accounting method change how the books are reported, so they are managed in WeldBooks. `POST`, `PUT`, `PATCH` and `DELETE` on `/v1/accounting-settings` answer `405 METHOD_NOT_ALLOWED`; make changes in WeldBooks.
+
+---
+
+## Role in the data model
+
+This endpoint does **not** list multiple rows — it returns the single settings object for your workspace. Use it to read **`defaultEntityId`**, the accounting entity id integrations should prefer when filtering bills, invoices, and other entity-scoped records.
+
+Pair this with [accounting entities](/accounting-entities) (`GET /v1/accounting-entities`) to resolve entity names, jurisdictions, and the `isDefault` flag. See the [WeldBooks overview](/weldbooks) for the full entity-scoping model.
+
+---
+
+## The settings model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `acs_abc123`).</Property>
+  <Property name="defaultEntityId" type="string">Default accounting entity for new documents.</Property>
+  <Property name="fiscalYearStart" type="number">Month the fiscal year starts (1–12).</Property>
+  <Property name="accountingMethod" type="string">`accrual` or `cash`.</Property>
+  <Property name="defaultPaymentTermsDays" type="number">Default payment terms in days.</Property>
+  <Property name="emailSettings" type="object">Inbox automation settings for document scanning.</Property>
+  <Property name="updatedAt" type="timestamp">When last updated.</Property>
+</Properties>
+
+---
+
+## Retrieve settings {{ tag: 'GET', label: '/v1/accounting-settings' }}
+
+<Row>
+  <Col>
+
+    Returns the workspace settings row. WeldBooks creates it when the workspace first uses WeldBooks accounting; until then the endpoint returns `404`.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/accounting-settings">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/accounting-settings \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "acs_abc123",
+        "defaultPaymentTermsDays": 30,
+        "accountingMethod": "accrual",
+        "fiscalYearStart": 1
+      }
+    }
+    ```
+
+  </Col>
+</Row>

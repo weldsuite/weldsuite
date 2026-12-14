@@ -1,9 +1,7 @@
-'use client'
-
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react'
 import clsx from 'clsx'
-import Link from 'next/link'
 
+import { DocLink } from '@/components/DocLink'
 import {
   API_VERSIONS,
   useVersion,
@@ -135,12 +133,12 @@ export function VersionSelector() {
         ))}
         <div className="h-px bg-zinc-900/5 dark:bg-white/5" />
         <div className="px-3 py-2">
-          <Link
+          <DocLink
             href="/changelog"
             className="text-xs font-medium text-emerald-500 hover:text-emerald-600 dark:text-emerald-400 dark:hover:text-emerald-300"
           >
             View full changelog &rarr;
-          </Link>
+          </DocLink>
         </div>
       </MenuItems>
     </Menu>

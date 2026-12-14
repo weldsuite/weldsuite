@@ -1,0 +1,118 @@
+export const metadata = {
+  title: 'Tax rates',
+  description: 'On this page, we dive into the tax rates endpoints you can use to read WeldBooks data programmatically.',
+}
+
+# Tax rates
+
+VAT / GST rate definitions per entity. Reads require the `tax_rates:read` scope. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+---
+
+## Read-only resource
+
+Tax rates are read-only through the public API because tax rates drive tax calculation and the tax ledger, so WeldBooks validates every change. `POST`, `PUT`, `PATCH` and `DELETE` on `/v1/tax-rates` answer `405 METHOD_NOT_ALLOWED`; make changes in WeldBooks.
+
+---
+
+## Accounting entity scoping
+
+Every tax rate belongs to one **accounting entity** (legal company / set of books). The `entityId` field on each record references an [accounting entity](/accounting-entities) (`ent_*`).
+
+- **On read:** responses include `entityId` — that is how you know which books a record belongs to.
+- **On list:** pass `?entityId=ent_abc123` to restrict results to one entity. To find the id, read `defaultEntityId` from [accounting settings](/accounting-settings), or list [accounting entities](/accounting-entities) and use the row with `isDefault: true`.
+
+---
+
+## The tax rate model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `txr_abc123`).</Property>
+  <Property name="entityId" type="string">Owning accounting entity.</Property>
+  <Property name="name" type="string">Rate label (e.g. "21% BTW").</Property>
+  <Property name="rate" type="string">Percentage as decimal string.</Property>
+  <Property name="jurisdictionCode" type="string">Jurisdiction code.</Property>
+  <Property name="isActive" type="boolean">Whether the rate is active.</Property>
+  <Property name="createdAt" type="timestamp">When created.</Property>
+  <Property name="updatedAt" type="timestamp">When last updated.</Property>
+</Properties>
+
+---
+
+## List tax rates {{ tag: 'GET', label: '/v1/tax-rates' }}
+
+<Row>
+  <Col>
+
+    Retrieve a cursor-paginated list. All list endpoints accept the query parameters below. See [Pagination](/pagination) for cursor semantics.
+
+    ### Query parameters
+
+    <Properties>
+      <Property name="limit" type="integer">Number of items to return. Minimum 1, maximum 200. Defaults to a server-side value (typically 25). See [Pagination](/pagination).</Property>
+      <Property name="cursor" type="string">Opaque cursor from `pagination.cursor` on the previous page. Omit for the first page.</Property>
+      <Property name="entityId" type="string">Filter to records belonging to one accounting entity (`ent_*`). Omit to list across all entities in the workspace.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/tax-rates">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/tax-rates \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d entityId=ent_abc123 \
+      -d limit=25
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        { "id": "txr_abc123", "entityId": "ent_abc123" }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Retrieve a tax rate {{ tag: 'GET', label: '/v1/tax-rates/:id' }}
+
+<Row>
+  <Col>
+
+    Retrieve a single tax rate by ID. The response includes `entityId` so you can tell which accounting entity owns the record.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/tax-rates/txr_abc123">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/tax-rates/txr_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "txr_abc123",
+        "entityId": "ent_abc123"
+      }
+    }
+    ```
+
+  </Col>
+</Row>

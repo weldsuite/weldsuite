@@ -1,26 +1,16 @@
-'use client'
-
 import clsx from 'clsx'
 import { AnimatePresence, motion, useIsPresent } from 'framer-motion'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 import { useRef } from 'react'
 
 import { Button } from '@/components/Button'
+import { DocLink } from '@/components/DocLink'
 import { useIsInsideMobileNavigation } from '@/components/MobileNavigation'
 import { useSectionStore } from '@/components/SectionProvider'
 import { Tag } from '@/components/Tag'
+import { navigation, type NavGroup } from '@/lib/navigation'
 import { remToPx } from '@/lib/remToPx'
-import { WELDBOOKS_NAV_LINKS } from '@/lib/weldbooks-resource-configs'
+import { usePathname } from '@/lib/use-pathname'
 import { CloseButton } from '@headlessui/react'
-
-interface NavGroup {
-  title: string
-  links: Array<{
-    title: string
-    href: string
-  }>
-}
 
 function useInitialValue<T>(value: T, condition = true) {
   const initialValue = useRef(value).current
@@ -37,7 +27,7 @@ function TopLevelNavItem({
   return (
     <li className="md:hidden">
       <CloseButton
-        as={Link}
+        as={DocLink}
         href={href}
         className="block py-1 text-sm text-zinc-600 transition hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
       >
@@ -62,7 +52,7 @@ function NavLink({
 }>) {
   return (
     <CloseButton
-      as={Link}
+      as={DocLink}
       href={href}
       aria-current={active ? 'page' : undefined}
       className={clsx(
@@ -232,128 +222,6 @@ function NavigationGroup({
     </li>
   )
 }
-
-export const navigation: Array<NavGroup> = [
-  {
-    title: 'Guides',
-    links: [
-      { title: 'Introduction', href: '/' },
-      { title: 'Quickstart', href: '/quickstart' },
-      { title: 'Authentication', href: '/authentication' },
-      { title: 'Pagination', href: '/pagination' },
-      { title: 'Errors', href: '/errors' },
-      { title: 'Versioning', href: '/versioning' },
-      { title: 'Changelog', href: '/changelog' },
-    ],
-  },
-  {
-    title: 'WeldCRM',
-    links: [
-      { title: 'Companies', href: '/companies' },
-      { title: 'People', href: '/people' },
-      { title: 'Leads', href: '/leads' },
-      { title: 'Opportunities', href: '/opportunities' },
-      { title: 'Activities', href: '/activities' },
-      { title: 'Quotes', href: '/quotes' },
-      { title: 'Pipelines', href: '/pipelines' },
-      { title: 'Pipeline Stages', href: '/pipeline-stages' },
-    ],
-  },
-  {
-    title: 'WeldFlow',
-    links: [
-      { title: 'Projects', href: '/projects' },
-      { title: 'Tasks', href: '/tasks' },
-      { title: 'Time Entries', href: '/time-entries' },
-      { title: 'Sprints', href: '/sprints' },
-      { title: 'Milestones', href: '/milestones' },
-      { title: 'Goals', href: '/goals' },
-      { title: 'Project Members', href: '/project-members' },
-      { title: 'Project Files', href: '/project-files' },
-      { title: 'Project Documents', href: '/project-documents' },
-      { title: 'Project Messages', href: '/project-messages' },
-      { title: 'Project Sheets', href: '/project-sheets' },
-      { title: 'Project Labels', href: '/project-labels' },
-      { title: 'Task Comments', href: '/task-comments' },
-      { title: 'Task Tags', href: '/task-tags' },
-      { title: 'Whiteboards (deprecated)', href: '/whiteboards' },
-    ],
-  },
-  {
-    title: 'WeldBoard',
-    links: [{ title: 'Boards', href: '/boards' }],
-  },
-  {
-    title: 'WeldChat',
-    links: [
-      { title: 'Channels', href: '/channels' },
-      { title: 'Channel Members', href: '/channel-members' },
-      { title: 'Messages', href: '/chat-messages' },
-      { title: 'Drafts', href: '/chat-drafts' },
-      { title: 'Bookmarks', href: '/chat-bookmarks' },
-      { title: 'Sections', href: '/chat-sections' },
-    ],
-  },
-  {
-    title: 'WeldCalendar',
-    links: [
-      { title: 'Calendars', href: '/calendars' },
-      { title: 'Events', href: '/calendar-events' },
-    ],
-  },
-  {
-    title: 'WeldDrive',
-    links: [
-      { title: 'Files', href: '/files' },
-      { title: 'Folders', href: '/folders' },
-      { title: 'Drive', href: '/drive' },
-    ],
-  },
-  {
-    title: 'WeldMail',
-    links: [
-      { title: 'Sending Mail', href: '/sending-mail' },
-      { title: 'Mail Accounts', href: '/mail-accounts' },
-      { title: 'Messages', href: '/mail-messages' },
-      { title: 'Threads', href: '/mail-threads' },
-      { title: 'Labels', href: '/mail-labels' },
-      { title: 'Folders', href: '/mail-folders' },
-      { title: 'Drafts', href: '/mail-drafts' },
-      { title: 'Attachments', href: '/mail-attachments' },
-    ],
-  },
-  {
-    title: 'WeldReach',
-    links: [
-      { title: 'Overview', href: '/weldreach' },
-      { title: 'Campaigns', href: '/reach-campaigns' },
-      { title: 'Prospects', href: '/reach-prospects' },
-      { title: 'Lists', href: '/reach-lists' },
-      { title: 'Suppressions', href: '/reach-suppressions' },
-      { title: 'Threads', href: '/reach-threads' },
-      { title: 'Mailboxes', href: '/reach-mailboxes' },
-    ],
-  },
-  {
-    title: 'WeldBound',
-    links: [
-      { title: 'Overview', href: '/weldbound' },
-      { title: 'Contacts', href: '/bound-contacts' },
-      { title: 'Campaigns', href: '/bound-campaigns' },
-    ],
-  },
-  {
-    title: 'WeldBooks',
-    links: WELDBOOKS_NAV_LINKS,
-  },
-  {
-    title: 'Workspace',
-    links: [
-      { title: 'Audit Logs', href: '/audit-logs' },
-      { title: 'OData feed (BI)', href: '/odata' },
-    ],
-  },
-]
 
 export function Navigation(props: Readonly<React.ComponentPropsWithoutRef<'nav'>>) {
   return (
