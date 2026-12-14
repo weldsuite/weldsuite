@@ -1291,8 +1291,8 @@ components:
       type: object
       description: |
         A channel row. The list adds the caller's read state (`isMuted`,
-        `lastReadAt`, `unreadMentionCount`); the detail adds `isMuted` and
-        `members`.
+        `lastReadAt`, `unreadMentionCount`, `unreadCount`); the detail adds
+        `isMuted` and `members`.
       required: [id, name, type, createdAt]
       properties:
         id:
@@ -1345,6 +1345,9 @@ components:
           nullable: true
         unreadMentionCount:
           type: integer
+        unreadCount:
+          type: integer
+          description: Messages from others since `lastReadAt`. Absent from a server that doesn't count them.
         members:
           type: array
           items:
@@ -1792,6 +1795,9 @@ components:
         lastReadAt:
           type: string
           nullable: true
+        unreadCount:
+          type: integer
+          description: Messages from others since `lastReadAt`. Absent from a server that doesn't count them.
         members:
           type: array
           items:
@@ -2112,6 +2118,9 @@ components:
           nullable: true
         unreadMentionCount:
           type: integer
+        unreadCount:
+          type: integer
+          description: Messages from others since `lastReadAt`. Absent from a server that doesn't count them.
     RecordChatList:
       type: object
       required: [data, pagination]

@@ -343,6 +343,7 @@ async fn list_inner(
         .filter_map(|r| r["id"].as_str().map(str::to_owned))
         .collect();
     let state = caller_channel_state(caller, &ids).await?;
+    let unread = crate::reads::unread_counts(&caller.db, &caller.user_id, &ids).await?;
     let items: Vec<Value> = visible
         .into_iter()
         .map(|row| {
@@ -357,6 +358,7 @@ async fn list_inner(
             if let Value::Object(extra) = membership {
                 fields.extend(extra);
             }
+            fields.insert("unreadCount".to_owned(), json!(unread.get(&id).copied().unwrap_or(0)));
             Value::Object(fields)
         })
         .collect();

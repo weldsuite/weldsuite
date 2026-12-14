@@ -194,6 +194,8 @@ async fn list(caller: Caller) -> Response {
             let members = member_rows(&caller, &id, true).await?;
             rosters.push((channel, id, members));
         }
+        let ids: Vec<String> = rosters.iter().map(|(_, id, _)| id.clone()).collect();
+        let unread = crate::reads::unread_counts(&caller.db, &caller.user_id, &ids).await?;
         // One account-picture lookup for every DM's members.
         let pictures = weldsuite_db::AccountPictures::load(
             caller.master(),
@@ -227,6 +229,7 @@ async fn list(caller: Caller) -> Response {
                     ("isMuted", Value::Bool(muted)),
                     ("lastReadAt", last_read_at),
                     ("lastReadMessageId", last_read_message),
+                    ("unreadCount", json!(unread.get(&id).copied().unwrap_or(0))),
                 ],
             ));
         }
