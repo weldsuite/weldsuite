@@ -1,42 +1,39 @@
 package com.weldsuite.weldchat.ui.screens
 
 import android.content.Context
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.AttachFile
-import androidx.compose.material.icons.filled.Audiotrack
+import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Gif
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Link
-import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tag
-import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -48,13 +45,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.weldsuite.weldchat.ChatStore
 import com.weldsuite.weldchat.MentionText
 import com.weldsuite.weldchat.R
@@ -63,25 +66,25 @@ import com.weldsuite.weldchat.SearchHitItem
 import com.weldsuite.weldchat.SearchTab
 import com.weldsuite.weldchat.TeamMember
 import com.weldsuite.weldchat.text
-import com.weldsuite.weldchat.ui.EmptyIcon
+import com.weldsuite.weldchat.ui.BackButton
 import com.weldsuite.weldchat.ui.ChatAvatar
+import com.weldsuite.weldchat.ui.ChatListDivider
 import com.weldsuite.weldchat.ui.ChatNavigator
-import com.weldsuite.weldchat.ui.ListHeader
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import org.weldsuite.core.WeldDate
-import org.weldsuite.ui.EmptyState
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.tagged
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import org.weldsuite.core.R as CoreR
 
 /**
- * Search: messages across the workspace (and people), with WhatsApp-style
- * tabs that narrow the results to photos, videos, links, GIFs, audio or
- * documents. Recent searches stay on the device.
+ * Search: messages across the workspace (and people), laid out as WeldMail's
+ * search: the field beside the back button, the tabs as chips under it,
+ * quiet lines instead of pictures. The tabs narrow the results to photos,
+ * videos, links, GIFs, audio or documents. Recent searches stay on the
+ * device.
  */
 @Composable
 fun SearchScreen(store: ChatStore, nav: ChatNavigator) {
@@ -142,135 +145,161 @@ fun SearchScreen(store: ChatStore, nav: ChatNavigator) {
     val hasResults = if (tab == SearchTab.PEOPLE) people.isNotEmpty() else results.isNotEmpty()
     val showEmpty = searched && !loading && !hasResults && trimmed.isNotEmpty()
 
-    Scaffold(
-        topBar = {
-            Column(Modifier.statusBarsPadding()) {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = Tokens.Spacing.l, vertical = Tokens.Spacing.s),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
-                ) {
-                    ChatSearchField(
-                        placeholder = stringResource(R.string.weldchat_search_placeholder),
-                        text = query,
-                        onTextChange = { query = it },
-                        tag = "search-input",
-                        modifier = Modifier.weight(1f),
-                        focusRequester = focus,
-                    )
-                    TextButton(onClick = { nav.back() }, modifier = Modifier.tagged("search-cancel")) {
-                        Text(stringResource(CoreR.string.core_common_cancel))
-                    }
-                }
-                Row(
-                    Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Tokens.Spacing.l).padding(bottom = Tokens.Spacing.s),
-                    horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
-                ) {
-                    SearchTab.entries.forEach { option ->
-                        val icon = tabIcon(option)
-                        FilterChip(
-                            selected = tab == option,
-                            onClick = {
-                                tab = option
-                                searched = false
-                            },
-                            label = { Text(stringResource(option.label)) },
-                            leadingIcon = if (icon != null) {
-                                { Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp)) }
-                            } else {
-                                null
-                            },
-                            modifier = Modifier.tagged("search-tab-${option.key}"),
-                        )
-                    }
-                }
-                HorizontalDivider()
+    // No top bar to take the status bar: the column does. The back arrow sits beside the search box.
+    Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(end = Tokens.Spacing.l, top = Tokens.Spacing.s, bottom = Tokens.Spacing.s),
+        ) {
+            BackButton(onClick = { nav.back() })
+            SearchField(query, { query = it }, Modifier.weight(1f).focusRequester(focus))
+        }
+        // The tabs as WeldMail's filters: a capsule with a Lucide icon, black while chosen.
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
+            contentPadding = PaddingValues(start = Tokens.Spacing.l, end = Tokens.Spacing.l, bottom = Tokens.Spacing.s),
+        ) {
+            items(SearchTab.entries) { option ->
+                QuickFilter(
+                    stringResource(option.label),
+                    option.icon,
+                    selected = tab == option,
+                    onClick = {
+                        tab = option
+                        searched = false
+                    },
+                    modifier = Modifier.tagged("search-tab-${option.key}"),
+                )
             }
-        },
-    ) { padding ->
-        LazyColumn(Modifier.padding(padding).fillMaxSize().tagged("search-list")) {
+        }
+        LazyColumn(Modifier.fillMaxSize().tagged("search-results")) {
             when {
                 !searched && trimmed.isEmpty() -> {
                     if (recent.isEmpty()) {
-                        item("idle") {
-                            EmptyState(
-                                stringResource(R.string.weldchat_search_idle_title),
-                                stringResource(R.string.weldchat_search_idle_hint),
-                                icon = { EmptyIcon(Icons.Filled.Search) },
-                            )
-                        }
+                        // Before a search: one quiet line, no picture, as WeldMail's.
+                        item("idle") { SearchQuietLine(stringResource(R.string.weldchat_search_idle_hint)) }
                     } else {
                         item("recent-header") {
-                            ListHeader(stringResource(R.string.weldchat_search_recent_searches)) {
+                            Row(
+                                Modifier.fillMaxWidth().padding(start = Tokens.Spacing.l, end = Tokens.Spacing.xs, top = Tokens.Spacing.s),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    stringResource(R.string.weldchat_search_recent_searches),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.weight(1f),
+                                )
                                 TextButton(onClick = { setRecent(emptyList()) }, modifier = Modifier.tagged("search-clear-recent")) {
-                                    Text(stringResource(R.string.weldchat_search_clear_all))
+                                    Text(stringResource(R.string.weldchat_search_clear_all), fontSize = 13.sp)
                                 }
                             }
                         }
                         itemsIndexed(recent, key = { _, term -> "recent-$term" }) { index, term ->
-                            Row(
-                                Modifier.fillMaxWidth().clickable { query = term }.tagged("search-recent-$index").padding(start = Tokens.Spacing.l),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.m),
-                            ) {
-                                Icon(Icons.Filled.History, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(term, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                                IconButton(onClick = { setRecent(recent.filter { it != term }) }) {
-                                    Icon(
-                                        Icons.Filled.Close,
-                                        contentDescription = stringResource(R.string.weldchat_search_remove_recent, term),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(18.dp),
-                                    )
+                            Column {
+                                Row(
+                                    Modifier.fillMaxWidth().padding(start = Tokens.Spacing.l),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.m),
+                                ) {
+                                    Row(
+                                        Modifier.weight(1f).clickable { query = term }.tagged("search-recent-$index").padding(vertical = Tokens.Spacing.m),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.m),
+                                    ) {
+                                        Icon(Icons.Filled.History, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                                        Text(term, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    }
+                                    IconButton(onClick = { setRecent(recent.filter { it != term }) }) {
+                                        Icon(
+                                            Icons.Filled.Close,
+                                            contentDescription = stringResource(R.string.weldchat_search_remove_recent, term),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(14.dp),
+                                        )
+                                    }
                                 }
+                                ChatListDivider()
                             }
                         }
                     }
                 }
                 loading && !hasResults -> item("loading") {
-                    Box(Modifier.fillMaxWidth().padding(Tokens.Spacing.xl), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                    Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 }
                 tab == SearchTab.PEOPLE -> {
-                    items(people, key = { "person-${it.userId}" }) { member ->
+                    itemsIndexed(people, key = { _, member -> "person-${member.userId}" }) { index, member ->
+                        // No line over the first result, under the chips.
+                        if (index > 0) ChatListDivider()
                         PersonResult(member) { nav.openMember(member.userId) }
                     }
-                    if (showEmpty) {
-                        item("empty") {
-                            EmptyState(
-                                stringResource(R.string.weldchat_search_no_people),
-                                icon = { EmptyIcon(Icons.Filled.People) },
-                            )
-                        }
-                    }
+                    if (showEmpty) item("empty") { SearchQuietLine(stringResource(R.string.weldchat_search_no_people)) }
                 }
                 else -> {
-                    items(results, key = { "hit-${it.id}" }) { hit ->
+                    itemsIndexed(results, key = { _, hit -> "hit-${hit.id}" }) { index, hit ->
+                        if (index > 0) ChatListDivider()
                         MessageResult(hit, names) { nav.openConversation(hit.channelId, hit.channelName, hit.channelType) }
                     }
-                    if (showEmpty) {
-                        item("empty") {
-                            EmptyState(
-                                stringResource(R.string.weldchat_search_no_results),
-                                stringResource(R.string.weldchat_search_no_results_hint),
-                                icon = { EmptyIcon(Icons.Filled.Search) },
-                            )
-                        }
-                    }
+                    if (showEmpty) item("empty") { SearchQuietLine(stringResource(R.string.weldchat_search_no_results)) }
                 }
             }
         }
     }
 }
 
-private fun tabIcon(tab: SearchTab): ImageVector? = when (tab) {
-    SearchTab.ALL -> null
-    SearchTab.PEOPLE -> Icons.Filled.People
-    SearchTab.PHOTOS -> Icons.Filled.Image
-    SearchTab.VIDEOS -> Icons.Filled.Videocam
-    SearchTab.LINKS -> Icons.Filled.Link
-    SearchTab.GIFS -> Icons.Filled.Gif
-    SearchTab.AUDIO -> Icons.Filled.Audiotrack
-    SearchTab.DOCS -> Icons.Filled.Description
+/**
+ * The search input beside the back button, as WeldMail's: a grey capsule
+ * with the icon inside and a clear button once there is text. It takes the
+ * keyboard when the screen opens.
+ */
+@Composable
+private fun SearchField(query: String, onQueryChange: (String) -> Unit, modifier: Modifier = Modifier) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp, lineHeight = 20.sp)
+    BasicTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        singleLine = true,
+        textStyle = textStyle.copy(color = MaterialTheme.colorScheme.onSurface),
+        cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Search),
+        modifier = modifier.fillMaxWidth().tagged("search-input"),
+        decorationBox = { field ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .height(44.dp)
+                    .clip(CircleShape)
+                    .background(Tokens.Palette.secondary.current())
+                    .padding(start = 14.dp, end = if (query.isEmpty()) 12.dp else 0.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
+            ) {
+                Icon(Icons.Filled.Search, contentDescription = null, tint = muted, modifier = Modifier.size(16.dp))
+                Box(Modifier.weight(1f)) {
+                    if (query.isEmpty()) Text(stringResource(R.string.weldchat_search_placeholder), style = textStyle, color = muted, maxLines = 1)
+                    field()
+                }
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = { onQueryChange("") }, modifier = Modifier.size(44.dp)) {
+                        Icon(Icons.Filled.Cancel, contentDescription = stringResource(R.string.weldchat_search_clear_all), tint = muted, modifier = Modifier.size(18.dp))
+                    }
+                }
+            }
+        },
+    )
+}
+
+/** One muted line in the middle, where a picture was: before a search and when nothing is found, as WeldMail's. */
+@Composable
+private fun SearchQuietLine(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, lineHeight = 18.sp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(top = 48.dp, start = Tokens.Spacing.xl, end = Tokens.Spacing.xl),
+    )
 }
 
 @Composable

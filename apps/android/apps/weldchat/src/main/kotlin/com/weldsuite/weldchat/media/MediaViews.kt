@@ -9,6 +9,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.horizontalScroll
@@ -30,20 +31,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
-import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -64,6 +64,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -76,6 +78,8 @@ import com.weldsuite.weldchat.ChatAttachment
 import com.weldsuite.weldchat.ChatLogic
 import com.weldsuite.weldchat.R
 import com.weldsuite.weldchat.Waveform
+import com.weldsuite.weldchat.ui.channel.SendCircle
+import com.weldsuite.weldchat.ui.channel.composerSurface
 import org.weldsuite.core.WeldDate
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.tagged
@@ -175,7 +179,11 @@ fun PendingFilesBar(files: List<PendingFile>, onRemove: (PendingFile) -> Unit, m
 
 // MARK: Voice messages
 
-/** The recording bar: cancel, the time and level, send. */
+/**
+ * The recording bar: the closed composer's pill, with cancel (red) and send
+ * (blue) in 32dp circles where its plus and mic are, the time, and the live
+ * waveform of how loud you speak.
+ */
 @Composable
 fun RecordingBar(
     recorder: VoiceRecorder,
@@ -185,43 +193,91 @@ fun RecordingBar(
     modifier: Modifier = Modifier,
     frozenDurationMs: Long? = null,
 ) {
-    val brand = MaterialTheme.colorScheme.primary
-    Surface(modifier = modifier.fillMaxWidth().padding(Tokens.Spacing.s), shape = RoundedCornerShape(50), tonalElevation = 3.dp) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.m),
-            modifier = Modifier.padding(horizontal = Tokens.Spacing.s, vertical = Tokens.Spacing.xs),
+    val danger = Tokens.Status.danger.current()
+    Row(
+        modifier.fillMaxWidth().height(48.dp).composerSurface(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RecordingButton(
+            label = stringResource(R.string.weldchat_composer_delete_recording),
+            tag = "recording-cancel",
+            enabled = !sending,
+            onClick = onCancel,
         ) {
-            IconButton(onClick = onCancel, enabled = !sending, modifier = Modifier.tagged("recording-cancel")) {
-                Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.weldchat_composer_delete_recording))
+            Box(Modifier.size(32.dp).background(danger, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.Delete, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
             }
-            Box(Modifier.size(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.error))
-            Text(ChatLogic.clock((frozenDurationMs ?: recorder.durationMs) / 1000), style = MaterialTheme.typography.bodyLarge)
-            Box(Modifier.weight(1f).height(20.dp), contentAlignment = Alignment.CenterStart) {
-                Box(
-                    Modifier
-                        .fillMaxWidth(recorder.level.coerceAtLeast(0.03f))
-                        .height(6.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(brand.copy(alpha = 0.5f)),
-                )
-            }
-            Surface(
-                onClick = onSend,
-                enabled = !sending,
-                shape = CircleShape,
-                color = brand,
-                modifier = Modifier.size(36.dp).tagged("recording-send"),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    val send = stringResource(R.string.weldchat_composer_send)
-                    if (sending) {
-                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
-                    } else {
-                        Icon(Icons.Filled.ArrowUpward, contentDescription = send, tint = MaterialTheme.colorScheme.onPrimary)
-                    }
-                }
-            }
+        }
+        Row(
+            Modifier.weight(1f).padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
+        ) {
+            Box(Modifier.size(8.dp).clip(CircleShape).background(danger))
+            Text(
+                ChatLogic.clock((frozenDurationMs ?: recorder.durationMs) / 1000),
+                style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"),
+            )
+            LiveWaveform(recorder.levels, Modifier.weight(1f).height(26.dp))
+        }
+        RecordingButton(
+            label = stringResource(R.string.weldchat_composer_send),
+            tag = "recording-send",
+            enabled = !sending,
+            onClick = onSend,
+        ) {
+            SendCircle(sending)
+        }
+    }
+}
+
+/** Cancel or send in the recording bar: a 48dp slot, as the composer's buttons. */
+@Composable
+private fun RecordingButton(label: String, tag: String, enabled: Boolean, onClick: () -> Unit, content: @Composable () -> Unit) {
+    Box(
+        Modifier
+            .size(48.dp)
+            .clickable(
+                interactionSource = null,
+                indication = ripple(bounded = false, radius = 20.dp),
+                enabled = enabled,
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .semantics { contentDescription = label }
+            .tagged(tag),
+        contentAlignment = Alignment.Center,
+    ) {
+        content()
+    }
+}
+
+/**
+ * How loud the last moments of a recording were, newest at the right, as
+ * WhatsApp and Voice Memos draw it: a bar per tick that scrolls left, a dot
+ * where it was quiet.
+ */
+@Composable
+private fun LiveWaveform(levels: List<Float>, modifier: Modifier = Modifier) {
+    val loud = Tokens.Palette.foreground.current()
+    val quiet = Tokens.Palette.mutedForeground.current().copy(alpha = 0.5f)
+    Canvas(modifier.clearAndSetSemantics {}) {
+        val bar = 3.dp.toPx()
+        val gap = 2.dp.toPx()
+        val count = ((size.width + gap) / (bar + gap)).toInt().coerceAtLeast(1)
+        val recent = levels.takeLast(count)
+        val shown = List(count - recent.size) { 0f } + recent
+        var x = size.width - (count * bar + (count - 1) * gap)
+        shown.forEach { level ->
+            val height = size.height * level
+            val drawn = maxOf(bar, height)
+            drawRoundRect(
+                color = if (height > bar) loud else quiet,
+                topLeft = Offset(x, (size.height - drawn) / 2),
+                size = Size(bar, drawn),
+                cornerRadius = CornerRadius(bar / 2),
+            )
+            x += bar + gap
         }
     }
 }

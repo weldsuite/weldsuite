@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Späť",
-    "more": "Viac"
+    "more": "Viac",
+    "filter": "Filtrovať"
   },
   "tabs": {
     "home": "Domov",
@@ -131,7 +132,7 @@
     "speaker": "Rečník",
     "returnToCall": "Vrátiť sa k hovoru",
     "endCall": "Ukončiť hovor",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Prichádzajúci hlasový hovor",
     "incomingVideo": "Prichádzajúci videohovor",
     "unknownCaller": "Prichádzajúci hovor",
@@ -257,7 +258,14 @@
     "leaveCall": "Opustiť hovor",
     "minimize": "Minimalizovať hovor",
     "voiceCall": "Hlasový hovor",
-    "videoCall": "Videohovor"
+    "videoCall": "Videohovor",
+    "speaker": "Rečník",
+    "video": "Video",
+    "mute": "Stlmiť",
+    "more": "Viac",
+    "end": "Koniec",
+    "share": "Zdieľať",
+    "addPeople": "Pridať ľudí"
   },
   "member": {
     "fallbackName": "Člen tímu",
@@ -441,7 +449,13 @@
     "play": "Prehrať",
     "pause": "Pozastaviť",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Označiť niekoho"
+    "mentionSomeone": "Označiť niekoho",
+    "formatting": "Formátovanie",
+    "bold": "Výrazná",
+    "italic": "Kurzíva",
+    "underline": "Podčiarknutie",
+    "strikethrough": "Prečiarknuté",
+    "code": "Kód"
   },
   "messageActions": {
     "reactWithEmoji": "Reagovať emoji",

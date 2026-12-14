@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Назад",
-    "more": "Яшчэ"
+    "more": "Яшчэ",
+    "filter": "Фільтр"
   },
   "tabs": {
     "home": "Галоўная",
@@ -131,7 +132,7 @@
     "speaker": "Дынамік",
     "returnToCall": "Вярнуцца да выкліку",
     "endCall": "Завяршыць выклік",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Уваходны галасавы выклік",
     "incomingVideo": "Уваходны відэавыклік",
     "unknownCaller": "Уваходны выклік",
@@ -257,7 +258,14 @@
     "leaveCall": "Пакінуць выклік",
     "minimize": "Згарнуць выклік",
     "voiceCall": "Галасавы званок",
-    "videoCall": "Відэавыклік"
+    "videoCall": "Відэавыклік",
+    "speaker": "Дынамік",
+    "video": "Відэа",
+    "mute": "Адключыць апавяшчэнні",
+    "more": "Яшчэ",
+    "end": "Канец",
+    "share": "Падзяліцца",
+    "addPeople": "Дадаць людзей"
   },
   "member": {
     "fallbackName": "Член каманды",
@@ -441,7 +449,13 @@
     "play": "Прайграць",
     "pause": "Прыпыніць",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Згадаць чалавека"
+    "mentionSomeone": "Згадаць чалавека",
+    "formatting": "Фарматаванне",
+    "bold": "Выразны",
+    "italic": "Курсіў",
+    "underline": "Падкрэсліванне",
+    "strikethrough": "Закрэслены",
+    "code": "Код"
   },
   "messageActions": {
     "reactWithEmoji": "Адрэагаваць эмодзі",

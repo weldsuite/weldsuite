@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Retour",
-    "more": "Plus"
+    "more": "Plus",
+    "filter": "Filtrer"
   },
   "tabs": {
     "home": "Accueil",
@@ -127,7 +128,7 @@
     "speaker": "Haut-parleur",
     "returnToCall": "Revenir à l’appel",
     "endCall": "Raccrocher",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Appel vocal entrant",
     "incomingVideo": "Appel vidéo entrant",
     "unknownCaller": "Appel entrant",
@@ -250,7 +251,14 @@
     "leaveCall": "Quitter l’appel",
     "minimize": "Réduire l’appel",
     "voiceCall": "Appel vocal",
-    "videoCall": "Appel vidéo"
+    "videoCall": "Appel vidéo",
+    "speaker": "Haut-parleur",
+    "video": "Video",
+    "mute": "Mettre en sourdine",
+    "more": "Plus",
+    "end": "Fin",
+    "share": "Share",
+    "addPeople": "Ajouter des personnes"
   },
   "member": {
     "fallbackName": "Membre de l’équipe",
@@ -432,7 +440,13 @@
     "play": "Lire",
     "pause": "Mettre en pause",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Mentionner quelqu’un"
+    "mentionSomeone": "Mentionner quelqu’un",
+    "formatting": "Mise en forme",
+    "bold": "Gras",
+    "italic": "Italique",
+    "underline": "Souligné",
+    "strikethrough": "Strikethrough",
+    "code": "Code"
   },
   "messageActions": {
     "reactWithEmoji": "Réagir avec un emoji",

@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Wstecz",
-    "more": "Więcej"
+    "more": "Więcej",
+    "filter": "Filtruj"
   },
   "tabs": {
     "home": "Start",
@@ -131,7 +132,7 @@
     "speaker": "Mówca",
     "returnToCall": "Wróć do połączenia",
     "endCall": "Zakończ połączenie",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Przychodzące połączenie głosowe",
     "incomingVideo": "Przychodzące połączenie wideo",
     "unknownCaller": "Połączenie przychodzące",
@@ -257,7 +258,14 @@
     "leaveCall": "Opuść połączenie",
     "minimize": "Zminimalizuj połączenie",
     "voiceCall": "Połączenie głosowe",
-    "videoCall": "Połączenie wideo"
+    "videoCall": "Połączenie wideo",
+    "speaker": "Mówca",
+    "video": "Wideo",
+    "mute": "Wycisz",
+    "more": "Więcej",
+    "end": "Koniec",
+    "share": "Udostępnij",
+    "addPeople": "Dodaj osoby"
   },
   "member": {
     "fallbackName": "Członek zespołu",
@@ -441,7 +449,13 @@
     "play": "Odtwórz",
     "pause": "Wstrzymaj",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Wspomnij kogoś"
+    "mentionSomeone": "Wspomnij kogoś",
+    "formatting": "Formatowanie",
+    "bold": "Wyrazisty",
+    "italic": "Kursywa",
+    "underline": "Podkreślenie",
+    "strikethrough": "Przekreślenie",
+    "code": "Numer"
   },
   "messageActions": {
     "reactWithEmoji": "Zareaguj emoji",

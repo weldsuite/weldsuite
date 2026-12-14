@@ -163,8 +163,8 @@ struct NewMessageView: View {
                     Image(systemName: isPrivate ? "lock" : "number")
                         .foregroundStyle(.secondary)
                         .frame(width: 32, height: 32)
-                case let .dm(_, _, people):
-                    GroupAvatar(people: people, size: 32)
+                case .dm:
+                    GroupAvatar(size: 32)
                 case let .person(_, name, picture):
                     ChatAvatar(name: name, url: picture, size: 32)
                 }

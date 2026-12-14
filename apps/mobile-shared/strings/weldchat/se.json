@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Ruovttoluotta",
-    "more": "Eambbo"
+    "more": "Eambbo",
+    "filter": "Siidut"
   },
   "tabs": {
     "home": "Ruoktu",
@@ -127,7 +128,7 @@
     "speaker": "Hupmi",
     "returnToCall": "Máhcat čuojahussii",
     "endCall": "Nogat čuojahusa",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Boahtti jiennačuojahus",
     "incomingVideo": "Boahtti videočuojahus",
     "unknownCaller": "Boahtti jearru",
@@ -250,7 +251,14 @@
     "leaveCall": "Guođe čuojahus",
     "minimize": "Unnit čuojahusa",
     "voiceCall": "Jienačuojahus",
-    "videoCall": "Videočuojahus"
+    "videoCall": "Videočuojahus",
+    "speaker": "Hupmi",
+    "video": "Video",
+    "mute": "Jaskat",
+    "more": "Eambbo",
+    "end": "Loahppa",
+    "share": "Juogat",
+    "addPeople": "Lasit olbmuid"
   },
   "member": {
     "fallbackName": "Joavkolahttu",
@@ -432,7 +440,13 @@
     "play": "Čuojat",
     "pause": "Bisán",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Namuhe soames"
+    "mentionSomeone": "Namuhe soames",
+    "formatting": "Hámádeapmi",
+    "bold": "Sihkkelis",
+    "italic": "Kursiivva",
+    "underline": "Vuolláčuoggá",
+    "strikethrough": "Rasttildeapmi",
+    "code": "Koda"
   },
   "messageActions": {
     "reactWithEmoji": "Reageara emoji:in",

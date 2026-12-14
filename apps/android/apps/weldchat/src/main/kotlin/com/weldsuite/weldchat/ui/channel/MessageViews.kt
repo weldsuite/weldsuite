@@ -3,12 +3,16 @@ package com.weldsuite.weldchat.ui.channel
 import android.net.Uri
 import android.text.format.Formatter
 import android.util.Log
-import com.weldsuite.weldchat.BuildConfig
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -16,10 +20,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -28,16 +30,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.CallMade
-import androidx.compose.material.icons.automirrored.filled.CallMissed
 import androidx.compose.material.icons.automirrored.filled.Reply
-import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Videocam
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -55,31 +57,51 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.HorizontalAlignmentLine
+import androidx.compose.ui.layout.LastBaseline
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.weldsuite.weldchat.AgentVisuals
+import com.weldsuite.weldchat.BuildConfig
 import com.weldsuite.weldchat.CallLog
 import com.weldsuite.weldchat.CallLogEntry
 import com.weldsuite.weldchat.ChatAttachment
@@ -96,12 +118,13 @@ import com.weldsuite.weldchat.text
 import com.weldsuite.weldchat.ui.AvatarShape
 import com.weldsuite.weldchat.ui.ChatAvatar
 import com.weldsuite.weldchat.ui.ChatColors
-import com.weldsuite.weldchat.ui.messageText
 import kotlinx.coroutines.launch
 import org.weldsuite.core.WeldDate
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.tagged
 import java.time.Instant
+import kotlin.math.abs
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -119,22 +142,105 @@ data class MessageRowActions(
 /** How far a message is dragged right before letting go replies to it. */
 private val ReplyThreshold = 60.dp
 
-/** The platform's message avatar (`h-7 w-7`, a little larger on a phone). */
-val MessageAvatarSize = 32.dp
+/** The sizes of a message row, as the iOS app's `MessageMetrics` (Grok's iPhone app's conversation). */
+object MessageMetrics {
+    /** The avatar beside others' bubbles (and a call notice's). */
+    val avatar = 28.dp
 
-/** Space between the avatar and the message. */
-private val AvatarGap = 10.dp
+    /** Its corners 3dp rounder than the platform's. */
+    val avatarRounding = 3.dp
+    val avatarGap = 5.dp
 
-/** The row's side padding. */
-private val RowPadding = Tokens.Spacing.m
+    /** From the screen's sides, as close as WhatsApp's bubbles. */
+    val rowPadding = Tokens.Spacing.s
+
+    /** The text: 16sp, its lines 24sp apart. */
+    val textSize = 16.sp
+    val lineHeight = 24.sp
+
+    /** The time at the bottom right of a bubble, as WhatsApp's. */
+    val timeSize = 11.sp
+
+    /** A bubble's 24dp corners, the text 16dp in from its sides and 14dp from its top and bottom. */
+    val bubbleRadius = 24.dp
+
+    /**
+     * A bubble's nearly square corner, the bottom one on its own side: the
+     * bottom end one of yours, the bottom start one of everyone else's (and
+     * their top start one too after the first of a run).
+     */
+    val sharpCornerRadius = 6.dp
+    val bubblePaddingHorizontal = 16.dp
+    val bubblePaddingVertical = 14.dp
+
+    /** The author's line inside a bubble: nearer its top, and kept apart from the text. */
+    val headerTop = 11.dp
+    val headerGap = 5.dp
+
+    /** Kept free beside your bubble, so it shows which side it is on. */
+    val bubbleInset = 24.dp
+
+    /** Beside others' bubbles, as beside yours. */
+    val theirInset = 24.dp
+
+    /** From the message before, as WhatsApp: close within one author's run, a little more where the author changes. */
+    val runGap = 3.dp
+    val authorGap = 10.dp
+
+    /** With the time under a message's last line, the text grows by this. */
+    val cornerGrowth = 8.dp
+
+    /** How far the time reaches into the bubble's padding under the text: its bottom 7dp above the bubble's. */
+    val cornerDrop = 7.dp
+}
 
 /**
- * One message as the platform draws it (Slack-style rows, no bubbles): the
- * line to what it replies to, the avatar and the name with the time
- * (unless it continues the previous one), the text with mentions and links,
- * attachments, an agent's visuals, reactions and "N replies". A message
- * that mentions you has a yellow wash and bar. Hold it for its actions,
+ * The bottom of a message's bubble, which the author's avatar sits level
+ * with (without a bubble, the bottom of the message).
+ */
+private val BubbleBottom = HorizontalAlignmentLine(::max)
+
+/** Marks this as the bubble whose bottom the avatar beside it lines up with. */
+private fun Modifier.bubbleBottom(): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    layout(placeable.width, placeable.height, mapOf(BubbleBottom to placeable.height)) { placeable.place(0, 0) }
+}
+
+/**
+ * Margins that may be negative, as SwiftUI's padding: a negative one lets
+ * the content reach past its slot (the reactions over a bubble's edge).
+ */
+private fun Modifier.margin(horizontal: Dp, top: Dp): Modifier = layout { measurable, constraints ->
+    val side = horizontal.roundToPx()
+    val above = top.roundToPx()
+    val inner = if (constraints.hasBoundedWidth) {
+        constraints.copy(minWidth = 0, maxWidth = (constraints.maxWidth - 2 * side).coerceAtLeast(0))
+    } else {
+        constraints.copy(minWidth = 0)
+    }
+    val placeable = measurable.measure(inner)
+    layout((placeable.width + 2 * side).coerceAtLeast(0), (placeable.height + above).coerceAtLeast(0)) {
+        placeable.place(side, above)
+    }
+}
+
+/** The platform's avatar square (`rounded-[32%]`), [extra] rounder. */
+fun roundedAvatarShape(size: Dp, extra: Dp): Shape = RoundedCornerShape(size * 0.32f + extra)
+
+/**
+ * One message in a bubble with 24dp corners, one flat colour: yours light
+ * blue on the right, its bottom right corner sharp; everyone else's grey,
+ * its bottom left corner sharp, on the left after their avatar (beside the
+ * last bubble of a run), with their name on the first line inside the first
+ * bubble of a run. Every bubble has its time at the bottom right, as
+ * WhatsApp: after the last line when it fits, else in the corner under it.
+ * Under the bubble come the attachments, reactions (over its bottom edge)
+ * and "N replies"; above a reply, what it answers. Hold it for its actions,
  * drag it right to reply ([interactive] off: neither, as in a thread).
+ * [highlighted] tints the row after a jump to it; [selected] darkens the
+ * bubble of the message being replied to; [showsAuthor] off (a one-on-one
+ * chat) leaves out others' avatar and name; [endsRun] puts the avatar beside
+ * the last of a run.
  */
 @Composable
 fun MessageRow(
@@ -145,7 +251,10 @@ fun MessageRow(
     actions: MessageRowActions,
     modifier: Modifier = Modifier,
     highlighted: Boolean = false,
+    selected: Boolean = false,
     interactive: Boolean = true,
+    showsAuthor: Boolean = true,
+    endsRun: Boolean = true,
 ) {
     val haptics = LocalHapticFeedback.current
     val density = LocalDensity.current
@@ -154,13 +263,7 @@ fun MessageRow(
     val scope = rememberCoroutineScope()
     val canAct = interactive && !message.pending
     val actionsLabel = stringResource(R.string.weldchat_common_more)
-    val mentioned = remember(message.content, selfId) { ChatLogic.mentionsUser(message.content, selfId) }
-    val background = when {
-        highlighted -> ChatColors.flash
-        mentioned -> ChatColors.mentionedRow.current()
-        else -> Color.Transparent
-    }
-    val bar = if (mentioned) ChatColors.mentionedBar.current() else Color.Transparent
+    val mine = !message.isAgent && selfId.isNotEmpty() && message.authorId == selfId
 
     Box(
         modifier
@@ -178,12 +281,11 @@ fun MessageRow(
                     .alpha((drag.value / threshold).coerceIn(0f, 1f)),
             )
         }
-        Column(
+        Box(
             Modifier
                 .fillMaxWidth()
                 .offset { IntOffset(drag.value.roundToInt(), 0) }
-                .background(background)
-                .drawBehind { drawRect(bar, size = size.copy(width = 2.dp.toPx())) }
+                .background(if (highlighted) ChatColors.flash else Color.Transparent)
                 .then(
                     if (canAct) {
                         Modifier
@@ -217,45 +319,131 @@ fun MessageRow(
                         Modifier
                     },
                 )
-                .padding(start = RowPadding, end = RowPadding, top = if (compact) 2.dp else 14.dp, bottom = 2.dp),
+                .padding(
+                    start = MessageMetrics.rowPadding,
+                    end = MessageMetrics.rowPadding,
+                    top = if (compact) MessageMetrics.runGap else MessageMetrics.authorGap,
+                ),
         ) {
-            val reply = message.replyTo
-            if (!compact && reply != null) {
-                ReplyQuote(reply, names) { actions.jumpTo(reply.messageId) }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(AvatarGap)) {
-                if (compact) {
-                    Spacer(Modifier.width(MessageAvatarSize))
-                } else {
-                    val canOpen = !message.isAgent && message.authorId.isNotEmpty() && interactive
-                    Box(Modifier.padding(top = 2.dp).clip(AvatarShape).then(if (canOpen) Modifier.clickable { actions.openProfile(message.authorId) } else Modifier)) {
-                        MessageAvatar(message)
-                    }
-                }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    if (!compact) MessageHeader(message)
-                    MessageExtras(message, names, selfId, actions, showEdited = compact)
-                    if (message.threadReplyCount > 0) ThreadSummary(message) { actions.openThread(message) }
-                }
+            if (mine) {
+                OwnMessage(message, names, selfId, actions, selected, interactive)
+            } else {
+                TheirMessage(message, compact, names, selfId, actions, selected, interactive, showsAuthor, endsRun)
             }
         }
     }
 }
 
-/** The author, an agent's badge, the time, "(edited)", and a spinner while it sends. */
+/** Yours: on the right, the text in its bubble; faded while it sends. */
 @Composable
-private fun MessageHeader(message: ChatMessage) {
+private fun OwnMessage(
+    message: ChatMessage,
+    names: Map<String, String>,
+    selfId: String,
+    actions: MessageRowActions,
+    selected: Boolean,
+    interactive: Boolean,
+) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = MessageMetrics.bubbleInset)
+            .alpha(if (message.pending) 0.6f else 1f),
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.xs),
+    ) {
+        message.replyTo?.let { reply -> ReplyQuoteLine(reply, names) { actions.jumpTo(reply.messageId) } }
+        MessageExtras(message, names, selfId, actions, showEdited = true, mine = true, selected = selected, interactive = interactive)
+        if (message.threadReplyCount > 0) ThreadSummary(message) { actions.openThread(message) }
+    }
+}
+
+/**
+ * Someone else's: on the left, their avatar level with the bottom of the
+ * last bubble of a run (the others keep its place free), their name inside
+ * the first; in a one-on-one chat neither.
+ */
+@Composable
+private fun TheirMessage(
+    message: ChatMessage,
+    compact: Boolean,
+    names: Map<String, String>,
+    selfId: String,
+    actions: MessageRowActions,
+    selected: Boolean,
+    interactive: Boolean,
+    showsAuthor: Boolean,
+    endsRun: Boolean,
+) {
+    val showHeader = !compact && showsAuthor
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(end = MessageMetrics.theirInset),
+        horizontalArrangement = Arrangement.spacedBy(MessageMetrics.avatarGap),
+    ) {
+        if (showsAuthor) {
+            if (!endsRun) {
+                Spacer(Modifier.width(MessageMetrics.avatar))
+            } else {
+                val canOpen = !message.isAgent && message.authorId.isNotEmpty() && interactive
+                Box(
+                    Modifier
+                        .alignBy { it.measuredHeight }
+                        .clip(roundedAvatarShape(MessageMetrics.avatar, MessageMetrics.avatarRounding))
+                        .then(if (canOpen) Modifier.clickable { actions.openProfile(message.authorId) } else Modifier)
+                        .semantics { contentDescription = message.authorName },
+                ) {
+                    MessageAvatar(message)
+                }
+            }
+        }
+        Column(
+            Modifier.alignBy { measured ->
+                val bottom = measured[BubbleBottom]
+                if (bottom == AlignmentLine.Unspecified) measured.measuredHeight else bottom
+            },
+            horizontalAlignment = Alignment.Start,
+            verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.xs),
+        ) {
+            message.replyTo?.let { reply -> ReplyQuoteLine(reply, names) { actions.jumpTo(reply.messageId) } }
+            MessageExtras(
+                message = message,
+                names = names,
+                selfId = selfId,
+                actions = actions,
+                showEdited = !showHeader,
+                showHeader = showHeader,
+                continuesRun = compact,
+                selected = selected,
+                interactive = interactive,
+            )
+            if (message.threadReplyCount > 0) ThreadSummary(message) { actions.openThread(message) }
+        }
+    }
+}
+
+/**
+ * The bubble's first line: the author (a tap opens their profile), an
+ * agent's badge, "(edited)", and a spinner while it sends (the time is at
+ * the bottom of the bubble).
+ */
+@Composable
+private fun MessageHeader(message: ChatMessage, interactive: Boolean, onOpenProfile: () -> Unit) {
+    val canOpen = !message.isAgent && message.authorId.isNotEmpty() && interactive
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
         Text(
             message.authorName,
             style = MaterialTheme.typography.bodyMedium,
+            fontSize = 14.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .then(if (canOpen) Modifier.clickable(onClick = onOpenProfile) else Modifier),
         )
         if (message.isAgent) AgentBadge()
-        Text(ChatDates.time(message.instant), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (message.editedAt != null) {
             Text(stringResource(R.string.weldchat_channel_edited), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -277,72 +465,247 @@ fun AgentBadge() {
     )
 }
 
-/** The text, an agent's visuals, attachments and reactions; "(edited)" here when the row has no header. */
+/** A reaction pill's white ring, between it and the bubble. */
+private val ReactionRing = 2.5.dp
+
+/** A reaction pill with its ring. */
+private val ReactionHeight = 24.dp + ReactionRing * 2
+
+/** How much of a pill lies over the bubble's edge: little, so it stays under the time in the bubble's corner. */
+private const val ReactionOverlap = 0.18f
+
+/**
+ * The bubble (blue when it is yours, grey otherwise) with the author's line
+ * and the text, then an agent's visuals, attachments and reactions, on the
+ * bubble's side; "(edited)" here when the row has no author's line.
+ */
 @Composable
-private fun MessageExtras(message: ChatMessage, names: Map<String, String>, selfId: String, actions: MessageRowActions, showEdited: Boolean) {
+private fun MessageExtras(
+    message: ChatMessage,
+    names: Map<String, String>,
+    selfId: String,
+    actions: MessageRowActions,
+    showEdited: Boolean,
+    interactive: Boolean,
+    mine: Boolean = false,
+    showHeader: Boolean = false,
+    continuesRun: Boolean = false,
+    selected: Boolean = false,
+) {
     val inline = remember(message.content) { MentionText.fileTokenIds(message.content).toSet() }
     val gallery = message.attachments.filter { it.id !in inline }
-    if (message.content.isNotEmpty()) MessageBody(message, names, actions.openImage)
-    if (showEdited && message.editedAt != null) {
-        Text(stringResource(R.string.weldchat_channel_edited), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-    if (message.isAgent) {
-        message.visuals.forEach { visual ->
-            Text(
-                AgentVisuals.line(visual).text(),
-                style = MaterialTheme.typography.bodySmall,
-                fontStyle = FontStyle.Italic,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+    val edge = if (mine) Alignment.End else Alignment.Start
+    Column(horizontalAlignment = edge, verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.xs)) {
+        if (message.content.isNotEmpty()) {
+            val target = when {
+                mine && selected -> ChatColors.ownBubbleSelected
+                mine -> ChatColors.ownBubble
+                selected -> ChatColors.bubbleSelected
+                else -> ChatColors.bubble
+            }.current()
+            val fill by animateColorAsState(target, tween(durationMillis = 200, easing = EaseOut), label = "bubble")
+            val radius = MessageMetrics.bubbleRadius
+            val sharp = MessageMetrics.sharpCornerRadius
+            val shape = RoundedCornerShape(
+                topStart = if (!mine && continuesRun) sharp else radius,
+                topEnd = radius,
+                bottomEnd = if (mine) sharp else radius,
+                bottomStart = if (mine) radius else sharp,
             )
+            val time = ChatDates.time(message.instant)
+            Column(
+                Modifier
+                    .bubbleBottom()
+                    .background(fill, shape)
+                    .padding(
+                        start = MessageMetrics.bubblePaddingHorizontal,
+                        end = MessageMetrics.bubblePaddingHorizontal,
+                        top = if (showHeader) MessageMetrics.headerTop else MessageMetrics.bubblePaddingVertical,
+                        bottom = MessageMetrics.bubblePaddingVertical,
+                    ),
+                verticalArrangement = Arrangement.spacedBy(MessageMetrics.headerGap),
+            ) {
+                if (showHeader) MessageHeader(message, interactive) { actions.openProfile(message.authorId) }
+                MessageBody(
+                    message = message,
+                    names = names,
+                    openImage = actions.openImage,
+                    trailer = time.ifEmpty { null },
+                    trailerColor = if (mine) ChatColors.ownTime.current() else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else if (showHeader) {
+            // Only files: the author's line over them.
+            Box(Modifier.padding(start = 4.dp)) { MessageHeader(message, interactive) { actions.openProfile(message.authorId) } }
+        }
+        if (showEdited && message.editedAt != null) {
+            Text(stringResource(R.string.weldchat_channel_edited), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (message.isAgent) {
+            message.visuals.forEach { visual ->
+                Text(
+                    AgentVisuals.line(visual).text(),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontStyle = FontStyle.Italic,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        if (gallery.isNotEmpty()) {
+            Column(Modifier.padding(top = 4.dp), horizontalAlignment = edge, verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
+                gallery.forEach { attachment -> AttachmentView(attachment, actions.openImage) }
+            }
+        }
+        val reactions = ChatLogic.reactionEntries(message.reactions)
+        if (reactions.isNotEmpty()) {
+            // As WhatsApp: over the bottom edge of the bubble (or the last
+            // file), in from its corner; under a caption when one ends it.
+            val overlaps = !(showEdited && message.editedAt != null) && !(message.isAgent && message.visuals.isNotEmpty()) &&
+                (message.content.isNotEmpty() || gallery.isNotEmpty())
+            ReactionsBar(
+                reactions,
+                selfId,
+                Modifier.margin(
+                    horizontal = if (overlaps) 12.dp - ReactionRing else -ReactionRing,
+                    top = if (overlaps) -(ReactionHeight * ReactionOverlap + Tokens.Spacing.xs) else 2.dp - ReactionRing,
+                ),
+            ) { emoji -> actions.toggleReaction(message, emoji) }
         }
     }
-    if (gallery.isNotEmpty()) {
-        Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
-            gallery.forEach { attachment -> AttachmentView(attachment, actions.openImage) }
-        }
-    }
-    val reactions = ChatLogic.reactionEntries(message.reactions)
-    if (reactions.isNotEmpty()) ReactionsBar(reactions, selfId, Modifier.padding(top = 4.dp)) { emoji -> actions.toggleReaction(message, emoji) }
 }
 
-/** The body split at its inline files: text with mentions and links, the files where they were placed. */
+/** The message text: 16sp Inter, its lines 24sp apart, the first and last line without the extra room. */
 @Composable
-fun MessageBody(message: ChatMessage, names: Map<String, String>, openImage: (String) -> Unit) {
+private fun messageTextStyle(): TextStyle = MaterialTheme.typography.bodyLarge.copy(
+    fontSize = MessageMetrics.textSize,
+    lineHeight = MessageMetrics.lineHeight,
+    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
+    color = MaterialTheme.colorScheme.onSurface,
+)
+
+/** The time at the bottom of a bubble: 11sp, at its own height. */
+@Composable
+private fun timeTextStyle(color: Color): TextStyle = MaterialTheme.typography.bodySmall.copy(
+    fontSize = MessageMetrics.timeSize,
+    lineHeight = TextUnit.Unspecified,
+    fontWeight = FontWeight.Normal,
+    color = color,
+)
+
+/**
+ * The body split at its inline files: text with formatting, mentions and
+ * links, the files where they were placed. [trailer] (the time) ends it:
+ * after the last line when it fits there, else in the corner under it
+ * ([TimedLine]); under a file that ends the body.
+ */
+@Composable
+fun MessageBody(
+    message: ChatMessage,
+    names: Map<String, String>,
+    openImage: (String) -> Unit,
+    trailer: String? = null,
+    trailerColor: Color = Color.Unspecified,
+) {
     val byId = remember(message.attachments) { message.attachments.associateBy { it.id } }
     val blocks = remember(message.content, byId) { MentionText.blocks(message.content, byId.keys) }
-    val linkColor = MaterialTheme.colorScheme.primary
-    val mentionText = ChatColors.mentionText.current()
-    val mentionFill = ChatColors.mentionFill.current()
+    val colors = MessageTextColors(
+        link = MaterialTheme.colorScheme.primary,
+        mentionText = ChatColors.mentionText.current(),
+        mentionFill = ChatColors.mentionFill.current(),
+        codeFill = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+    )
+    val style = messageTextStyle()
+    val timeStyle = timeTextStyle(trailerColor.takeOrElse { MaterialTheme.colorScheme.onSurfaceVariant })
     Column(verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.xs)) {
-        blocks.forEach { block ->
+        blocks.forEachIndexed { index, block ->
             when (block) {
-                is MessageBlock.Text -> Text(
-                    messageText(block.text, names, linkColor, mentionText, mentionFill),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
+                is MessageBlock.Text -> {
+                    val content = remember(block.text, names, colors) { MessageTextStyle.annotated(block.text, names, colors) }
+                    if (index == blocks.lastIndex && trailer != null) {
+                        TimedLine(content, trailer, style, timeStyle)
+                    } else {
+                        Text(content, style = style)
+                    }
+                }
                 is MessageBlock.File -> byId[block.id]?.let { AttachmentView(it, openImage) }
+            }
+        }
+        if (blocks.lastOrNull() is MessageBlock.File && trailer != null) {
+            Box {
+                Text(timeRoom(trailer), style = timeStyle)
+                Text(
+                    trailer,
+                    style = timeStyle,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .offset(y = MessageMetrics.cornerDrop)
+                        .clearAndSetSemantics { },
+                )
             }
         }
     }
 }
 
+/** The time's room: a gap and the time, invisible, so the time drawn over it never covers the text; a screen reader reads the time from here. */
+private fun timeRoom(trailer: String): AnnotatedString = buildAnnotatedString {
+    withStyle(SpanStyle(fontSize = MessageMetrics.timeSize, color = Color.Transparent)) { append("   $trailer") }
+}
+
+/**
+ * A message's last line and its time, as WhatsApp: the time always low in
+ * the bubble's bottom right corner, below the line's baseline; beside the
+ * last of two or more lines when it fits there, else under it, which grows
+ * the bubble a few dp, not by a line. A message of one line always has it
+ * under. Its children: the text with the time's room at its end, the text
+ * alone (measured only, to tell its lines and whether the room moved to a
+ * line of its own), and the time.
+ */
 @Composable
-fun MessageAvatar(message: ChatMessage, size: Dp = MessageAvatarSize) {
-    if (message.isAgent) {
-        AgentAvatar(message.authorAvatar, size)
-    } else {
-        ChatAvatar(message.authorName, message.authorAvatar, size)
+private fun TimedLine(content: AnnotatedString, trailer: String, style: TextStyle, timeStyle: TextStyle) {
+    val withRoom = remember(content, trailer) { content + timeRoom(trailer) }
+    Layout(
+        content = {
+            Text(withRoom, style = style)
+            Text(content, style = style, modifier = Modifier.clearAndSetSemantics { })
+            Text(trailer, style = timeStyle, maxLines = 1, modifier = Modifier.clearAndSetSemantics { })
+        },
+    ) { measurables, constraints ->
+        val width = constraints.copy(minWidth = 0, minHeight = 0)
+        val text = measurables[0].measure(width)
+        val bare = measurables[1].measure(width)
+        val time = measurables[2].measure(Constraints())
+        val first = bare[FirstBaseline]
+        val last = bare[LastBaseline]
+        val oneLine = first == AlignmentLine.Unspecified || abs(first - last) < 1
+        val inCorner = oneLine || text.height > bare.height
+        val layoutWidth = if (inCorner) max(bare.width, time.width) else text.width
+        val layoutHeight = if (inCorner) bare.height + MessageMetrics.cornerGrowth.roundToPx() else text.height
+        layout(layoutWidth, layoutHeight) {
+            text.place(0, 0)
+            time.place(layoutWidth - time.width, layoutHeight + MessageMetrics.cornerDrop.roundToPx() - time.height)
+        }
     }
 }
 
-/** An agent: its emoji icon, or a bot, on the muted rounded square. */
 @Composable
-fun AgentAvatar(icon: String?, size: Dp) {
+fun MessageAvatar(message: ChatMessage, size: Dp = MessageMetrics.avatar) {
+    Box(Modifier.size(size).clip(roundedAvatarShape(size, MessageMetrics.avatarRounding))) {
+        if (message.isAgent) {
+            AgentAvatar(message.authorAvatar, size, MessageMetrics.avatarRounding)
+        } else {
+            ChatAvatar(message.authorName, message.authorAvatar, size)
+        }
+    }
+}
+
+/** An agent: its emoji icon, or a bot, on the muted rounded square ([extraRounding] rounder). */
+@Composable
+fun AgentAvatar(icon: String?, size: Dp, extraRounding: Dp = 0.dp) {
     Box(
         Modifier
             .size(size)
-            .clip(AvatarShape)
+            .clip(if (extraRounding == 0.dp) AvatarShape else roundedAvatarShape(size, extraRounding))
             .background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.Center,
     ) {
@@ -355,52 +718,33 @@ fun AgentAvatar(icon: String?, size: Dp) {
 }
 
 /**
- * The line above a reply that ties it to what it answers, as the platform:
- * a curved connector from the avatar's column, the replied-to author's small
- * avatar and name, and the start of their message. A tap jumps to it.
+ * What a reply answers, on the line above it: a turn arrow, the author and
+ * the start of their message, small and muted. A tap jumps to it.
  */
 @Composable
-fun ReplyQuote(reply: ReplyReference, names: Map<String, String>, modifier: Modifier = Modifier, onJump: () -> Unit) {
-    val line = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+fun ReplyQuoteLine(reply: ReplyReference, names: Map<String, String>, modifier: Modifier = Modifier, onJump: () -> Unit) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Row(
-        modifier
-            .padding(bottom = 2.dp)
-            .clip(RoundedCornerShape(Tokens.Radius.small))
-            .clickable(onClick = onJump),
+        modifier.clickable(onClick = onJump),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Box(
-            Modifier
-                .padding(start = MessageAvatarSize / 2 - 1.dp, top = 8.dp)
-                .size(width = 20.dp, height = 10.dp)
-                .drawBehind {
-                    val stroke = 2.dp.toPx()
-                    val radius = 6.dp.toPx()
-                    val half = stroke / 2
-                    val path = Path().apply {
-                        moveTo(half, size.height)
-                        lineTo(half, half + radius)
-                        quadraticTo(half, half, half + radius, half)
-                        lineTo(size.width, half)
-                    }
-                    drawPath(path, line, style = Stroke(width = stroke))
-                },
-        )
-        ChatAvatar(reply.authorName, reply.authorAvatar, 16.dp)
+        Icon(Icons.AutoMirrored.Outlined.Reply, contentDescription = null, tint = muted, modifier = Modifier.size(14.dp))
         Text(
             reply.authorName,
             style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+            color = muted,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
         Text(
             ChatLogic.replyQuoteText(reply, names).text(),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = muted,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
         )
     }
 }
@@ -539,115 +883,186 @@ private fun FileAttachment(attachment: ChatAttachment) {
 }
 
 /**
- * The reactions under a message, as the platform's chips: `rounded-md`
- * with a border, the emoji and the count; yours in blue. A tap adds yours or
- * takes it back.
+ * A message's reactions as WhatsApp's pills over the bottom edge of its
+ * bubble: the emoji and the count on the page colour, with a thin border
+ * and a ring in the page colour that keeps it apart from the bubble; yours
+ * in blue. A tap adds yours or takes it back.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ReactionsBar(reactions: List<Pair<String, List<String>>>, selfId: String, modifier: Modifier = Modifier, onToggle: (String) -> Unit) {
     val haptics = LocalHapticFeedback.current
     val mineColor = ChatColors.reactionMine
-    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    val page = MaterialTheme.colorScheme.background
+    val border = ChatColors.bubbleBorder.current()
+    // No spacing: the rings keep them apart.
+    FlowRow(modifier) {
         reactions.forEach { (emoji, users) ->
             val mine = selfId in users
-            Surface(
-                onClick = {
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    onToggle(emoji)
-                },
-                shape = RoundedCornerShape(Tokens.Radius.small),
-                color = if (mine) mineColor.copy(alpha = 0.1f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-                border = androidx.compose.foundation.BorderStroke(1.dp, if (mine) mineColor.copy(alpha = 0.4f) else MaterialTheme.colorScheme.outlineVariant),
+            Row(
+                Modifier
+                    .clip(CircleShape)
+                    .clickable {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onToggle(emoji)
+                    }
+                    .semantics { selected = mine }
+                    .background(page, CircleShape)
+                    .padding(ReactionRing)
+                    // Opaque, as it sits over the bubble's edge.
+                    .background(page, CircleShape)
+                    .background(if (mine) mineColor.copy(alpha = 0.1f) else Color.Transparent, CircleShape)
+                    .border(1.dp, if (mine) mineColor.copy(alpha = 0.4f) else border, CircleShape)
+                    .heightIn(min = ReactionHeight - ReactionRing * 2)
+                    .padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Row(
-                    Modifier.heightIn(min = 26.dp).padding(horizontal = 7.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text(emoji, fontSize = 13.sp)
-                    Text(
-                        users.size.toString(),
-                        fontSize = 12.sp,
-                        fontFamily = FontFamily.Monospace,
-                        color = if (mine) mineColor else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                Text(emoji, fontSize = 13.sp)
+                Text(
+                    users.size.toString(),
+                    fontSize = 12.sp,
+                    fontFamily = FontFamily.Monospace,
+                    color = if (mine) mineColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }
 }
 
+/** The call bubble's measures: as WhatsApp's, the icon in a 34dp circle. */
+private object CallNoticeStyle {
+    val circle = 34.dp
+    val icon = 17.dp
+    val iconGap = 10.dp
+    val namePadding = 4.dp
+    val paddingStart = 10.dp
+    val paddingTop = 10.dp
+    val paddingBottom = 10.dp
+    val paddingEnd = 16.dp
+}
+
 /**
- * A call in the conversation, drawn as the platform's notice: a message
- * from the caller (avatar, name, time) whose line says how the call went,
- * with a green phone for one that ran, grey for no answer and red for a
- * missed one; Join call while it runs and you're not in it.
+ * A call in the conversation as WhatsApp draws one: a bubble on the caller's
+ * side (yours blue on the right, theirs grey on the left, their sharp
+ * corners as a message's) with the call's icon in a circle in the page
+ * colour (green for one that ran, grey for no answer, red for a missed one),
+ * the kind of call, and under it the time and how long it lasted; Join while
+ * it runs and you're not in it. In a group the caller's avatar is beside it
+ * and their name on top, as with their messages ([showsAvatar] off in a
+ * one-on-one chat).
  */
 @Composable
-fun CallNoticeRow(entry: CallLogEntry, selfId: String, ongoing: Boolean, joinable: Boolean, createdAt: String, compact: Boolean, onJoin: () -> Unit) {
+fun CallNoticeRow(
+    entry: CallLogEntry,
+    selfId: String,
+    ongoing: Boolean,
+    joinable: Boolean,
+    createdAt: String,
+    showsAvatar: Boolean = true,
+    onJoin: () -> Unit,
+) {
     val mine = entry.callerId == selfId
     val missed = entry.outcome == CallLogEntry.Outcome.MISSED
-    val lasted = if (entry.outcome == CallLogEntry.Outcome.ENDED) CallLog.lasted(entry.duration)?.text() else null
-    val text = when {
-        missed && mine -> stringResource(R.string.weldchat_channel_called_no_answer)
-        missed -> stringResource(R.string.weldchat_channel_you_missed_call)
-        lasted != null -> stringResource(R.string.weldchat_channel_started_call_lasted, lasted)
-        else -> stringResource(R.string.weldchat_channel_started_call)
-    }
+    // Filled, as WhatsApp's: the call missed by you the missed phone, otherwise the call's kind.
     val icon = when {
-        missed && mine -> Icons.AutoMirrored.Filled.CallMade
-        missed -> Icons.AutoMirrored.Filled.CallMissed
-        entry.isVideo -> Icons.Filled.Videocam
-        else -> Icons.Filled.Call
+        missed && !mine -> R.drawable.lucide_phone_missed_filled
+        entry.isVideo -> R.drawable.lucide_video_filled
+        else -> R.drawable.lucide_phone_filled
     }
     val tint = when {
         missed && mine -> MaterialTheme.colorScheme.onSurfaceVariant
         missed -> ChatColors.callRed.current()
         else -> ChatColors.callGreen.current()
     }
-    NoticeRow(entry.callerName, entry.callerAvatar, createdAt, compact, icon, tint, Modifier.tagged("call-notice")) {
-        Text(text, style = MaterialTheme.typography.bodyMedium)
-        if (ongoing && joinable) {
-            Text(
-                stringResource(R.string.weldchat_channel_join_call_link),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clip(RoundedCornerShape(Tokens.Radius.small)).clickable(onClick = onJoin).tagged("call-notice-join"),
-            )
-        }
-    }
-}
-
-/** A notice drawn like a message from the person it is about: their avatar, name and time, and one line with an icon. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun NoticeRow(
-    name: String,
-    avatar: String?,
-    createdAt: String,
-    compact: Boolean,
-    icon: ImageVector,
-    tint: Color,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
+    val title = stringResource(
+        when {
+            missed && !mine -> R.string.weldchat_channel_missed_call
+            entry.isVideo -> R.string.weldchat_calls_video_call
+            else -> R.string.weldchat_calls_voice_call
+        },
+    )
+    // "No answer" for your unanswered call, "Ongoing call" while it runs, then the time and how long it lasted.
+    val noAnswer = stringResource(R.string.weldchat_calls_no_answer)
+    val ongoingLabel = stringResource(R.string.weldchat_channel_call_ongoing)
+    val lasted = if (entry.outcome == CallLogEntry.Outcome.ENDED) CallLog.lasted(entry.duration)?.text() else null
+    val detail = buildList {
+        if (missed && mine) add(noAnswer)
+        if (entry.outcome == null && ongoing) add(ongoingLabel)
+        add(ChatDates.time(WeldDate.parse(createdAt)))
+        if (lasted != null) add(lasted)
+    }.joinToString(" · ")
+    val radius = MessageMetrics.bubbleRadius
+    val sharp = MessageMetrics.sharpCornerRadius
+    val shape = RoundedCornerShape(
+        topStart = radius,
+        topEnd = radius,
+        bottomEnd = if (mine) sharp else radius,
+        bottomStart = if (mine) radius else sharp,
+    )
     Row(
-        modifier.fillMaxWidth().padding(start = RowPadding, end = RowPadding, top = if (compact) 2.dp else 14.dp, bottom = 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(AvatarGap),
+        Modifier
+            .fillMaxWidth()
+            .padding(top = MessageMetrics.authorGap)
+            .padding(horizontal = MessageMetrics.rowPadding)
+            .padding(start = if (mine) MessageMetrics.bubbleInset else 0.dp, end = if (mine) 0.dp else MessageMetrics.theirInset)
+            .tagged("call-notice"),
+        horizontalArrangement = Arrangement.spacedBy(MessageMetrics.avatarGap, if (mine) Alignment.End else Alignment.Start),
+        verticalAlignment = Alignment.Bottom,
     ) {
-        if (compact) Spacer(Modifier.width(MessageAvatarSize)) else Box(Modifier.padding(top = 2.dp)) { ChatAvatar(name, avatar, MessageAvatarSize) }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            if (!compact) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
-                    Text(name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                    Text(ChatDates.time(WeldDate.parse(createdAt)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (!mine && showsAvatar) {
+            Box(Modifier.clip(roundedAvatarShape(MessageMetrics.avatar, MessageMetrics.avatarRounding))) {
+                ChatAvatar(entry.callerName, entry.callerAvatar, MessageMetrics.avatar)
+            }
+        }
+        Column(
+            Modifier
+                .background((if (mine) ChatColors.ownBubble else ChatColors.bubble).current(), shape)
+                .padding(
+                    start = CallNoticeStyle.paddingStart,
+                    top = CallNoticeStyle.paddingTop,
+                    end = CallNoticeStyle.paddingEnd,
+                    bottom = CallNoticeStyle.paddingBottom,
+                ),
+            verticalArrangement = Arrangement.spacedBy(MessageMetrics.headerGap),
+        ) {
+            if (!mine && showsAvatar) {
+                Text(
+                    entry.callerName,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = CallNoticeStyle.namePadding),
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CallNoticeStyle.iconGap)) {
+                Box(
+                    Modifier
+                        .size(CallNoticeStyle.circle)
+                        .background(MaterialTheme.colorScheme.background, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(painterResource(icon), contentDescription = null, tint = tint, modifier = Modifier.size(CallNoticeStyle.icon))
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Text(title, style = MaterialTheme.typography.bodyMedium, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                    Text(detail, style = MaterialTheme.typography.bodySmall, fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            FlowRow(verticalArrangement = Arrangement.Center, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.padding(top = 2.dp).size(15.dp))
-                content()
+            if (ongoing && joinable) {
+                Text(
+                    stringResource(R.string.weldchat_channel_join_call_link),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .padding(start = CallNoticeStyle.namePadding)
+                        .clip(RoundedCornerShape(Tokens.Radius.small))
+                        .clickable(onClick = onJoin)
+                        .tagged("call-notice-join"),
+                )
             }
         }
     }
@@ -657,7 +1072,7 @@ private fun NoticeRow(
 @Composable
 fun DateSeparator(instant: Instant) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = RowPadding, vertical = Tokens.Spacing.l),
+        Modifier.fillMaxWidth().padding(horizontal = MessageMetrics.rowPadding, vertical = Tokens.Spacing.l),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.l),
     ) {
@@ -686,7 +1101,7 @@ fun SystemMessageRow(text: String, createdAt: String? = null) {
         else -> null
     }
     val time = createdAt?.let { ChatDates.time(WeldDate.parse(it)) }.orEmpty()
-    Box(Modifier.fillMaxWidth().padding(horizontal = RowPadding, vertical = 6.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxWidth().padding(horizontal = MessageMetrics.rowPadding, vertical = 6.dp), contentAlignment = Alignment.Center) {
         Row(
             Modifier
                 .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f), RoundedCornerShape(Tokens.Radius.small))
@@ -709,6 +1124,28 @@ fun SystemMessageRow(text: String, createdAt: String? = null) {
 fun LoadingRow(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().height(56.dp), contentAlignment = Alignment.Center) {
         CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+    }
+}
+
+/**
+ * Calls [onTap] for any short tap on this list, on a message too (as the
+ * iOS app's simultaneous tap gesture), without taking the tap from what is
+ * under it; a scroll, a drag or a long press is not a tap.
+ */
+internal fun Modifier.clearFocusOnTap(onTap: () -> Unit): Modifier = pointerInput(Unit) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        var tap = true
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Final)
+            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+            if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) tap = false
+            if (!change.pressed) {
+                if (change.uptimeMillis - down.uptimeMillis >= viewConfiguration.longPressTimeoutMillis) tap = false
+                break
+            }
+        }
+        if (tap) onTap()
     }
 }
 

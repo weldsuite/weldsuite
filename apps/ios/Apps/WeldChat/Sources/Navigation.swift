@@ -1,5 +1,6 @@
 import Observation
 import SwiftUI
+import UIKit
 import WeldCore
 import WeldUI
 
@@ -46,7 +47,7 @@ enum ChatSheet: Identifiable {
 }
 
 enum ChatTab: String, Hashable {
-    case home, dms, activity, calls
+    case home, activity, calls
 }
 
 /// Opens screens from anywhere: pushes on the selected tab's stack, or shows a sheet.
@@ -55,7 +56,6 @@ enum ChatTab: String, Hashable {
 final class ChatNavigator {
     var tab: ChatTab = .home
     var homePath: [ChatRoute] = []
-    var dmsPath: [ChatRoute] = []
     var activityPath: [ChatRoute] = []
     var callsPath: [ChatRoute] = []
     var sheet: ChatSheet?
@@ -63,7 +63,6 @@ final class ChatNavigator {
     func open(_ route: ChatRoute) {
         switch tab {
         case .home: homePath.append(route)
-        case .dms: dmsPath.append(route)
         case .activity: activityPath.append(route)
         case .calls: callsPath.append(route)
         }
@@ -73,7 +72,6 @@ final class ChatNavigator {
     func popToRoot() {
         switch tab {
         case .home: homePath = []
-        case .dms: dmsPath = []
         case .activity: activityPath = []
         case .calls: callsPath = []
         }
@@ -102,8 +100,10 @@ extension View {
                 switch route {
                 case let .channel(channel):
                     ChannelView(env: env, store: store, person: person, route: channel)
+                        .backSwipeFromEdgeOnly()
                 case let .thread(messageID, channelID, draft):
                     ThreadView(env: env, store: store, person: person, messageID: messageID, channelID: channelID, draft: draft)
+                        .backSwipeFromEdgeOnly()
                 case let .channelInfo(channelID, name):
                     ChannelInfoView(store: store, person: person, channelID: channelID, initialName: name)
                 case let .member(userID):
@@ -123,6 +123,61 @@ extension View {
                 }
             }
             .panelScreen(route: route)
+        }
+    }
+}
+
+extension View {
+    /// Going back by swiping starts only at the screen's left edge while this
+    /// screen shows, as in WhatsApp: since iOS 26 a swipe right anywhere on a
+    /// page goes back, and in a conversation that swipe is the reply to a
+    /// message.
+    func backSwipeFromEdgeOnly() -> some View {
+        background(EdgeOnlyBackSwipe().frame(width: 0, height: 0).accessibilityHidden(true))
+    }
+}
+
+/// Turns the stack's swipe-back-from-anywhere off while its view is on screen
+/// (in a window), and on again once no such screen of that stack is: a screen
+/// pushed over another, or popped back to, appears before or after the one it
+/// covers leaves, so each stack counts them.
+private struct EdgeOnlyBackSwipe: UIViewRepresentable {
+    func makeUIView(context: Context) -> Marker { Marker() }
+    func updateUIView(_ view: Marker, context: Context) {}
+
+    final class Marker: UIView {
+        /// Screens that want it off, per navigation controller.
+        @MainActor private static var holds: [ObjectIdentifier: Int] = [:]
+        private weak var navigation: UINavigationController?
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            if window != nil {
+                guard navigation == nil, let found = Self.navigation(from: self) else { return }
+                navigation = found
+                Self.change(found, by: 1)
+            } else if let held = navigation {
+                navigation = nil
+                Self.change(held, by: -1)
+            }
+        }
+
+        private static func navigation(from view: UIView) -> UINavigationController? {
+            var responder: UIResponder? = view
+            while let next = responder {
+                if let controller = next as? UIViewController { return controller.navigationController }
+                responder = next.next
+            }
+            return nil
+        }
+
+        private static func change(_ navigation: UINavigationController, by step: Int) {
+            let key = ObjectIdentifier(navigation)
+            let count = max(0, holds[key, default: 0] + step)
+            holds[key] = count == 0 ? nil : count
+            if #available(iOS 26, *) {
+                navigation.interactiveContentPopGestureRecognizer?.isEnabled = count == 0
+            }
         }
     }
 }

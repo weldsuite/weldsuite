@@ -15,6 +15,8 @@ struct DraftItem: Identifiable, Equatable {
     var isDM: Bool
     var content: String
     var updatedAt: String
+    /// The conversation as the chat list has it, for its avatar and name.
+    var conversation: ChatListItem? = nil
 }
 
 enum SavedRules {

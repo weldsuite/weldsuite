@@ -1,15 +1,17 @@
 import SwiftUI
+import UIKit
 import WeldCore
 import WeldUI
 
-/// Search: messages across the workspace (and people), with WhatsApp-style
-/// tabs that narrow the results to photos, videos, links, GIFs, audio or
+/// Search: messages across the workspace (and people), laid out as WeldMail's
+/// search: the field in the header's glass beside the back button, the tabs as
+/// glass chips floating over the list, quiet lines instead of pictures. The
+/// tabs narrow the results to photos, videos, links, GIFs, audio or
 /// documents. Recent searches stay on the device.
 struct SearchView: View {
     let store: ChatStore
 
     @Environment(ChatNavigator.self) private var navigator
-    @Environment(\.dismiss) private var dismiss
 
     @State private var query = ""
     @State private var tab: SearchTab = .all
@@ -18,7 +20,7 @@ struct SearchView: View {
     @State private var searched = false
     @State private var loading = false
     @State private var recent: [String] = []
-    @FocusState private var focused: Bool
+    @State private var width: CGFloat = 0
 
     private struct SearchKey: Equatable {
         var query: String
@@ -31,69 +33,72 @@ struct SearchView: View {
         let hasResults = tab == .people ? !people.isEmpty : !results.isEmpty
         let showEmpty = searched && !loading && !hasResults && !trimmed.isEmpty
 
-        VStack(spacing: 0) {
-            header
-            ChipRow(
-                items: SearchTab.allCases,
-                selected: tab,
-                title: { $0.label },
-                symbol: { $0.symbol },
-                identifier: { "search-tab-\($0.rawValue)" },
-                onSelect: { next in
-                    tab = next
-                    searched = false
+        List {
+            if !searched, trimmed.isEmpty {
+                idle
+            } else if loading, !hasResults {
+                ProgressView().frame(maxWidth: .infinity).padding(48).listRowSeparator(.hidden)
+            } else if tab == .people {
+                ForEach(people) { member in
+                    personRow(member)
+                        // No line over the first result, under the chips.
+                        .listRowSeparator(member.id == people.first?.id ? .hidden : .automatic, edges: .top)
                 }
-            )
-            .padding(.horizontal, Tokens.Spacing.l)
-            .padding(.bottom, Tokens.Spacing.s)
-            Divider()
-
-            List {
-                if !searched, trimmed.isEmpty {
-                    idle
-                } else if loading, !hasResults {
-                    ProgressView().frame(maxWidth: .infinity).listRowSeparator(.hidden)
-                } else if tab == .people {
-                    ForEach(people) { member in personRow(member) }
-                    if showEmpty {
-                        ChatEmptyState(title: ChatStrings.searchNoPeople, symbol: "person.2").listRowSeparator(.hidden)
-                    }
-                } else {
-                    ForEach(results) { hit in resultRow(hit) }
-                    if showEmpty {
-                        ChatEmptyState(title: ChatStrings.searchNoResults, description: ChatStrings.searchNoResultsHint, symbol: "magnifyingglass")
-                            .listRowSeparator(.hidden)
-                    }
+                if showEmpty { QuietLine(text: ChatStrings.searchNoPeople).listRowSeparator(.hidden) }
+            } else {
+                ForEach(results) { hit in
+                    resultRow(hit)
+                        .listRowSeparator(hit.id == results.first?.id ? .hidden : .automatic, edges: .top)
                 }
+                if showEmpty { QuietLine(text: ChatStrings.searchNoResults).listRowSeparator(.hidden) }
             }
-            .listStyle(.plain)
-            .scrollDismissesKeyboard(.interactively)
         }
-        .toolbar(.hidden, for: .navigationBar)
-        .onAppear {
-            recent = RecentSearchStore.load()
-            focused = true
+        .listStyle(.plain)
+        .scrollDismissesKeyboard(.interactively)
+        .accessibilityIdentifier("search-results")
+        .navigationTitle(ChatStrings.searchPlaceholder)
+        .navigationBarTitleDisplayMode(.inline)
+        // The search field takes the title's place, beside the back button:
+        // wider than the middle, so the bar lays it out up to the right edge.
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                SearchField(query: $query).frame(width: max(width - 88, 160))
+            }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        // The tabs float over the list under the header, as WeldMail's filters.
+        .filterBar { tabChips }
+        .onAppear { recent = RecentSearchStore.load() }
         .task(id: SearchKey(query: query, tab: tab)) { await run() }
     }
 
     // MARK: Parts
 
-    private var header: some View {
-        HStack(spacing: Tokens.Spacing.m) {
-            ChatSearchField(placeholder: ChatStrings.searchPlaceholder, text: $query, identifier: "search-input", focus: $focused)
-            Button(CoreStrings.commonCancel) { dismiss() }
-                .accessibilityIdentifier("search-cancel")
+    /// The tabs as WeldMail's filters: a glass capsule with a Lucide icon, black while chosen.
+    private var tabChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: Tokens.Spacing.s) {
+                ForEach(SearchTab.allCases) { option in
+                    QuickFilter(title: option.label, icon: option.icon, selected: tab == option) {
+                        tab = option
+                        searched = false
+                    }
+                    .accessibilityIdentifier("search-tab-\(option.rawValue)")
+                }
+            }
+            .padding(.horizontal, Tokens.Spacing.l)
+            // The top margin is the filter bar's.
+            .padding(.bottom, Tokens.Spacing.s)
         }
-        .padding(.horizontal, Tokens.Spacing.l)
-        .padding(.vertical, Tokens.Spacing.s)
+        // The glass's edge and its press reach past the row.
+        .scrollClipDisabled()
     }
 
     @ViewBuilder
     private var idle: some View {
         if recent.isEmpty {
-            ChatEmptyState(title: ChatStrings.searchIdleTitle, description: ChatStrings.searchIdleHint, symbol: "magnifyingglass")
-                .listRowSeparator(.hidden)
+            // Before a search: one quiet line, no picture, as WeldMail's.
+            QuietLine(text: ChatStrings.searchIdleHint).listRowSeparator(.hidden)
         } else {
             Section {
                 ForEach(Array(recent.enumerated()), id: \.element) { index, term in
@@ -233,5 +238,109 @@ struct SearchView: View {
     private func setRecent(_ list: [String]) {
         recent = list
         RecentSearchStore.save(list)
+    }
+}
+
+/// One muted line in the middle, where a picture was: before a search and when
+/// nothing is found, as WeldMail's.
+private struct QuietLine: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.inter(.footnote))
+            .foregroundStyle(Tokens.Palette.mutedForeground)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 48)
+            .padding(.horizontal, Tokens.Spacing.xl)
+    }
+}
+
+/// The search input in the header, as WeldMail's: a glass capsule with the
+/// icon inside and a clear button once there is text. It takes the keyboard
+/// once the screen has slid in.
+private struct SearchField: View {
+    @Binding var query: String
+
+    var body: some View {
+        HStack(spacing: Tokens.Spacing.s) {
+            Image(systemName: "magnifyingglass").font(.system(size: 16, weight: .medium)).foregroundStyle(Tokens.Palette.mutedForeground)
+            TextField(ChatStrings.searchPlaceholder, text: $query)
+                .font(.inter(.subheadline))
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .accessibilityIdentifier("search-input")
+            if !query.isEmpty {
+                Button {
+                    query = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(Tokens.Palette.mutedForeground)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(ChatStrings.searchClearAll)
+            }
+        }
+        .padding(.leading, 14)
+        .padding(.trailing, 12)
+        .frame(maxWidth: .infinity)
+        // As tall as the back button beside it, in the same glass.
+        .frame(height: 44)
+        .fieldGlass()
+        .background(FocusOnAppear())
+    }
+}
+
+/// Gives the text field beside it the keyboard once it is on screen: SwiftUI's
+/// focus does not reach a field in the navigation bar.
+private struct FocusOnAppear: UIViewRepresentable {
+    func makeUIView(context: Context) -> Probe { Probe() }
+    func updateUIView(_ uiView: Probe, context: Context) {}
+
+    final class Probe: UIView {
+        private var asked = false
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            guard window != nil, !asked else { return }
+            asked = true
+            // After the push has settled: a field still sliding in refuses.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+                self?.nearestField()?.becomeFirstResponder()
+            }
+        }
+
+        /// The first text field under the closest view that holds one.
+        private func nearestField() -> UITextField? {
+            var node = superview
+            while let view = node {
+                if let field = Self.field(in: view) { return field }
+                node = view.superview
+            }
+            return nil
+        }
+
+        private static func field(in view: UIView) -> UITextField? {
+            if let field = view as? UITextField { return field }
+            for child in view.subviews {
+                if let field = field(in: child) { return field }
+            }
+            return nil
+        }
+    }
+}
+
+private extension View {
+    /// The search field's Liquid Glass capsule, as the header's buttons, on iOS
+    /// 26 and later; a grey capsule before that. Not interactive: a field has
+    /// no press to show.
+    @ViewBuilder
+    func fieldGlass() -> some View {
+        if #available(iOS 26.0, *) {
+            glassEffect(.regular, in: Capsule())
+        } else {
+            background(Tokens.Palette.muted, in: Capsule())
+        }
     }
 }

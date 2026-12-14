@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Назад",
-    "more": "Още"
+    "more": "Още",
+    "filter": "Филтриране"
   },
   "tabs": {
     "home": "Начало",
@@ -123,7 +124,7 @@
     "speaker": "Говорител",
     "returnToCall": "Връщане към обаждането",
     "endCall": "Край на обаждането",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Входящо гласово обаждане",
     "incomingVideo": "Входящо видео обаждане",
     "unknownCaller": "Входящо обаждане",
@@ -243,7 +244,14 @@
     "leaveCall": "Напускане на обаждането",
     "minimize": "Минимизиране на обаждането",
     "voiceCall": "Гласово обаждане",
-    "videoCall": "Видеообаждане"
+    "videoCall": "Видеообаждане",
+    "speaker": "Говорител",
+    "video": "Видео",
+    "mute": "Заглушаване",
+    "more": "Още",
+    "end": "Край",
+    "share": "Споделяне",
+    "addPeople": "Добавяне на хора"
   },
   "member": {
     "fallbackName": "Член на екипа",
@@ -423,7 +431,13 @@
     "play": "Пускане",
     "pause": "Пауза",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Споменаване на някого"
+    "mentionSomeone": "Споменаване на някого",
+    "formatting": "Форматиране",
+    "bold": "Смел",
+    "italic": "Курсив",
+    "underline": "Подчертаване",
+    "strikethrough": "Зачертан",
+    "code": "Код"
   },
   "messageActions": {
     "reactWithEmoji": "Реакция с емоджи",

@@ -22,6 +22,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.File
 import java.io.IOException
+import kotlin.math.log10
 
 /**
  * Records a voice message: AAC in an MPEG-4 container (`.m4a`, playable in
@@ -46,6 +47,13 @@ class VoiceRecorder(context: Context) {
 
     /** 0…1, from the recorder's amplitude. */
     var level by mutableFloatStateOf(0f)
+        private set
+
+    /**
+     * The level at each tick of the recording so far, for the live
+     * waveform (the last [MAX_LEVELS]).
+     */
+    var levels by mutableStateOf<List<Float>>(emptyList())
         private set
 
     private var recorder: MediaRecorder? = null
@@ -76,6 +84,7 @@ class VoiceRecorder(context: Context) {
             file = target
             startedAt = System.currentTimeMillis()
             durationMs = 0
+            levels = emptyList()
             isRecording = true
             ticker = scope.launch {
                 while (isActive && isRecording) {
@@ -124,13 +133,15 @@ class VoiceRecorder(context: Context) {
         recorder = null
         isRecording = false
         level = 0f
+        levels = emptyList()
     }
 
     private fun tick() {
         val current = recorder ?: return
         durationMs = System.currentTimeMillis() - startedAt
         val amplitude = runCatching { current.maxAmplitude }.getOrDefault(0)
-        level = (amplitude / 32_767f).coerceIn(0f, 1f)
+        level = levelOf(amplitude)
+        levels = (levels + level).takeLast(MAX_LEVELS)
     }
 
     private fun newRecorder(): MediaRecorder =
@@ -138,6 +149,21 @@ class VoiceRecorder(context: Context) {
 
     @Suppress("DEPRECATION")
     private fun legacyRecorder(): MediaRecorder = MediaRecorder()
+
+    companion object {
+        private const val MAX_LEVELS = 120
+
+        /**
+         * The peak amplitude since the last tick (0…32767) as 0…1, as iOS
+         * reads its meter: quiet (-50 dB and under) flat, speaking loud
+         * (-5 dB) the full height.
+         */
+        fun levelOf(amplitude: Int): Float {
+            if (amplitude <= 0) return 0f
+            val decibels = 20 * log10(amplitude / 32_767f)
+            return ((decibels + 50) / 45).coerceIn(0f, 1f)
+        }
+    }
 }
 
 /**

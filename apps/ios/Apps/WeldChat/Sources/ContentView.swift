@@ -2,9 +2,9 @@ import SwiftUI
 import WeldCore
 import WeldUI
 
-/// WeldChat once signed in, in a workspace and unlocked: Home, Direct
-/// messages, Activity and (where the server has calls) Calls, the call over
-/// everything, the create screens as sheets.
+/// WeldChat once signed in, in a workspace and unlocked: Home (every DM and
+/// channel in one list), Activity and (where the server has calls) Calls,
+/// the call over everything, the create screens as sheets.
 struct ContentView: View {
     let env: AppEnvironment
     let store: ChatStore
@@ -16,35 +16,33 @@ struct ContentView: View {
     @Binding var appearance: AppAppearance
 
     @Environment(Toaster.self) private var toaster
+    /// The app sits under a minimized call's band (see the changes below).
+    @State private var appUnderBand = false
 
     var body: some View {
         @Bindable var nav = navigator
+        let band = appUnderBand
         ZStack {
+            // A minimized call's band, behind the app's rounded top corners.
+            CallStyle.band
+                .ignoresSafeArea()
+                .opacity(band ? 1 : 0)
             TabView(selection: $nav.tab) {
                 NavigationStack(path: $nav.homePath) {
                     HomeView(env: env, store: store, person: person, workspace: workspace, workspaces: workspaces)
                         .panelScreen("home")
                         .chatDestinations(env: env, store: store, person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
                 }
-                .tabItem { Label(ChatStrings.tabsHome, systemImage: "house") }
+                .tabItem { Image("lucide-messages-square", label: Text(ChatStrings.tabsHome)) }
                 .tag(ChatTab.home)
                 .accessibilityIdentifier("tab-home")
 
-                NavigationStack(path: $nav.dmsPath) {
-                    DmsView(env: env, store: store, person: person)
-                        .panelScreen("dms")
-                        .chatDestinations(env: env, store: store, person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
-                }
-                .tabItem { Label(ChatStrings.tabsDms, systemImage: "bubble.left.and.bubble.right") }
-                .tag(ChatTab.dms)
-                .accessibilityIdentifier("tab-dms")
-
                 NavigationStack(path: $nav.activityPath) {
-                    ActivityView(env: env, store: store, person: person)
+                    ActivityView(env: env, store: store, person: person, workspace: workspace, workspaces: workspaces)
                         .panelScreen("activity")
                         .chatDestinations(env: env, store: store, person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
                 }
-                .tabItem { Label(ChatStrings.tabsActivity, systemImage: "at") }
+                .tabItem { Image("lucide-at-sign", label: Text(ChatStrings.tabsActivity)) }
                 .badge(store.activityUnread)
                 .tag(ChatTab.activity)
                 .accessibilityIdentifier("tab-activity")
@@ -52,21 +50,52 @@ struct ContentView: View {
                 // Calls need the server's video provider.
                 if env.isAvailable("chat-calls") {
                     NavigationStack(path: $nav.callsPath) {
-                        CallsView(env: env, manager: calls) { channelID, name, isDM in
+                        CallsView(env: env, manager: calls, person: person, workspace: workspace, workspaces: workspaces) { channelID, name, isDM in
                             navigator.openConversation(channelID: channelID, name: name, type: isDM ? "dm" : nil)
                         }
                         .panelScreen("calls")
                         .chatDestinations(env: env, store: store, person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
                     }
-                    .tabItem { Label(ChatStrings.tabsCalls, systemImage: "phone") }
+                    .tabItem { Image("lucide-phone", label: Text(ChatStrings.tabsCalls)) }
                     .tag(ChatTab.calls)
                     .accessibilityIdentifier("tab-calls")
                 }
             }
 
+            // Under a minimized call's band: the app moves down, its top corners rounded.
+            .safeAreaPadding(.top, band ? CallStyle.cardInset : 0)
+            .mask {
+                UnevenRoundedRectangle(
+                    topLeadingRadius: band ? CallStyle.cardRadius : 0,
+                    topTrailingRadius: band ? CallStyle.cardRadius : 0,
+                    style: .continuous
+                )
+                .ignoresSafeArea()
+            }
+            .padding(.top, band ? CallStyle.bandDrop : 0)
+
             CallOverlay(manager: calls) { channelID, isDirect in
                 navigator.openConversation(channelID: channelID, type: isDirect ? "dm" : nil)
             }
+        }
+        // The app moves under the band while the call screen, fading away,
+        // still covers it, and back up once the call screen covers it again:
+        // it's never seen sliding.
+        .onChange(of: calls.showsBand) { _, shows in
+            if shows { appUnderBand = true }
+        }
+        .onChange(of: calls.coversScreen) { _, covers in
+            if covers { appUnderBand = false }
+        }
+        // Hung up from the band: the screen cross-fades to the app in its place.
+        .onChange(of: calls.session == nil) { _, ended in
+            guard ended, appUnderBand else { return }
+            ScreenCrossfade.run()
+            appUnderBand = false
+        }
+        // White over the call screen and the band.
+        .onChange(of: calls.coversScreen || calls.showsBand || appUnderBand, initial: true) { _, light in
+            CallStatusBar.setLight(light)
         }
         .sheet(item: $nav.sheet) { sheet in
             sheetView(sheet)
@@ -74,7 +103,6 @@ struct ContentView: View {
         .task(id: "\(workspace.id):\(person.id)") {
             store.use(workspace: workspace.id, userID: person.id)
             navigator.homePath = []
-            navigator.dmsPath = []
             navigator.activityPath = []
             navigator.callsPath = []
             await store.loadHome()

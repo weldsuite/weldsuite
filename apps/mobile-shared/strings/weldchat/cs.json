@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Zpět",
-    "more": "Více"
+    "more": "Více",
+    "filter": "Filtrovat"
   },
   "tabs": {
     "home": "Domů",
@@ -131,7 +132,7 @@
     "speaker": "Reproduktor",
     "returnToCall": "Návrat k hovoru",
     "endCall": "Ukončit hovor",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Příchozí hlasový hovor",
     "incomingVideo": "Příchozí video hovor",
     "unknownCaller": "Příchozí hovor",
@@ -257,7 +258,14 @@
     "leaveCall": "Opustit hovor",
     "minimize": "Minimalizovat hovor",
     "voiceCall": "Hlasový hovor",
-    "videoCall": "Videohovor"
+    "videoCall": "Videohovor",
+    "speaker": "Reproduktor",
+    "video": "Video",
+    "mute": "Ztlumit",
+    "more": "Více",
+    "end": "Konec",
+    "share": "Sdílet",
+    "addPeople": "Přidat osoby"
   },
   "member": {
     "fallbackName": "Člen týmu",
@@ -441,7 +449,13 @@
     "play": "Přehrát",
     "pause": "Pozastavit",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Zmínit někoho"
+    "mentionSomeone": "Zmínit někoho",
+    "formatting": "Formátování",
+    "bold": "Výrazná",
+    "italic": "Kurzíva",
+    "underline": "Podtržení",
+    "strikethrough": "Přeškrtnutí",
+    "code": "Číslo"
   },
   "messageActions": {
     "reactWithEmoji": "Reagovat emoji",

@@ -14,6 +14,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +25,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -68,6 +70,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -75,19 +78,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -177,6 +185,9 @@ fun ChannelScreen(
     val displayName = ChannelRules.displayName(model.channel, name)
     val currentEntityType = model.channel?.entityType ?: entityType
     val peerUserId = if (kind == ConversationKind.DM) ChannelRules.peerUserId(model.dm, displayName, store.roster) else null
+    // A private message between two people: the other's avatar and name aren't drawn with
+    // their messages, as in WhatsApp, since the header already shows who.
+    val isOneOnOne = kind == ConversationKind.DM && model.dm?.isGroup != true
     val activeCall = activeCalls[channelId]
     val joinable = ChannelRules.joinableCall(activeCall, inCallId)
     val timeline = model.timeline
@@ -397,6 +408,9 @@ fun ChannelScreen(
     )
 
     val picker = rememberAttachmentPicker { files -> model.pendingFiles = model.pendingFiles + files }
+    // The floating composer's height (a pill, a card while it is open), which the messages keep clear of at the bottom.
+    var composerHeight by remember { mutableIntStateOf(0) }
+    val composerInset = with(LocalDensity.current) { composerHeight.toDp() }
 
     Scaffold(
         topBar = {
@@ -471,6 +485,7 @@ fun ChannelScreen(
                     onUnpin = { unpinTarget = current },
                 )
             }
+            // The messages run on under the floating composer, as on iOS.
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 MessageList(
                     listState = listState,
@@ -481,17 +496,22 @@ fun ChannelScreen(
                     flashId = flashId,
                     activeCall = activeCall,
                     joinable = joinable,
+                    isOneOnOne = isOneOnOne,
                     actions = rowActions,
                     onJoinCall = { callType -> startOrJoinCall(callType, activeCall) },
+                    bottomInset = composerInset,
+                    onTap = { focusManager.clearFocus() },
                 )
                 if (rows.isEmpty()) {
-                    EmptyConversation(
-                        loading = model.loading || (model.channel == null && displayName.isEmpty()),
-                        kind = kind,
-                        name = displayName,
-                        model = model,
-                        entityType = currentEntityType,
-                    )
+                    Box(Modifier.fillMaxSize().padding(bottom = composerInset)) {
+                        EmptyConversation(
+                            loading = model.loading || (model.channel == null && displayName.isEmpty()),
+                            kind = kind,
+                            name = displayName,
+                            model = model,
+                            entityType = currentEntityType,
+                        )
+                    }
                 }
                 if (showScrollToLatest && rows.isNotEmpty()) {
                     val label = stringResource(R.string.weldchat_channel_scroll_to_latest)
@@ -499,6 +519,7 @@ fun ChannelScreen(
                         onClick = { scope.launch { listState.animateScrollToItem(0) } },
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
+                            .padding(bottom = composerInset)
                             .padding(Tokens.Spacing.m)
                             .semantics { contentDescription = label }
                             .tagged("scroll-to-latest"),
@@ -506,38 +527,45 @@ fun ChannelScreen(
                         Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null)
                     }
                 }
+                Box(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .onSizeChanged { composerHeight = it.height },
+                ) {
+                    ChannelComposer(
+                        model = model,
+                        placeholder = ChannelRules.placeholder(kind, displayName).text(),
+                        candidates = candidates,
+                        typing = model.room?.typingUserIds?.let { ids ->
+                            ChatLogic.typingLabel(ids, names, stringResource(R.string.weldchat_channel_someone))?.text()
+                        },
+                        isArchived = model.channel?.isArchived == true,
+                        focusRequester = focusRequester,
+                        onAttach = {
+                            focusManager.clearFocus()
+                            showAttach = true
+                        },
+                        onSend = ::send,
+                        onStartRecording = ::startRecording,
+                        onSendVoice = ::sendVoice,
+                        onContinueInThread = {
+                            model.continueInThread()?.let { (rootId, draft) ->
+                                focusManager.clearFocus()
+                                nav.openThread(rootId, channelId, draft)
+                            }
+                        },
+                        onUnarchive = {
+                            env.scope.launch {
+                                if (model.unarchive()) {
+                                    store.loadDmList()
+                                    nav.back()
+                                }
+                            }
+                        },
+                    )
+                }
             }
-            ChannelComposer(
-                model = model,
-                placeholder = ChannelRules.placeholder(kind, displayName).text(),
-                candidates = candidates,
-                typing = model.room?.typingUserIds?.let { ids ->
-                    ChatLogic.typingLabel(ids, names, stringResource(R.string.weldchat_channel_someone))?.text()
-                },
-                isArchived = model.channel?.isArchived == true,
-                focusRequester = focusRequester,
-                onAttach = {
-                    focusManager.clearFocus()
-                    showAttach = true
-                },
-                onSend = ::send,
-                onStartRecording = ::startRecording,
-                onSendVoice = ::sendVoice,
-                onContinueInThread = {
-                    model.continueInThread()?.let { (rootId, draft) ->
-                        focusManager.clearFocus()
-                        nav.openThread(rootId, channelId, draft)
-                    }
-                },
-                onUnarchive = {
-                    env.scope.launch {
-                        if (model.unarchive()) {
-                            store.loadDmList()
-                            nav.back()
-                        }
-                    }
-                },
-            )
         }
     }
 
@@ -683,18 +711,28 @@ private fun MessageList(
     flashId: String?,
     activeCall: ActiveChannelCall?,
     joinable: ActiveChannelCall?,
+    isOneOnOne: Boolean,
     actions: MessageRowActions,
+    bottomInset: Dp,
     onJoinCall: (CallType) -> Unit,
+    onTap: () -> Unit,
 ) {
     val rows = timeline.rows
     val drawn = rows.asReversed()
     LazyColumn(
         state = listState,
         reverseLayout = true,
-        modifier = Modifier.fillMaxSize().tagged("message-list"),
+        // The 24dp between the last message and the composer over the list.
+        contentPadding = PaddingValues(bottom = bottomInset + Tokens.Spacing.xl),
+        modifier = Modifier
+            .fillMaxSize()
+            // A tap on the messages, or beside the field, puts the keyboard away.
+            .clearFocusOnTap(onTap)
+            .tagged("message-list"),
     ) {
         itemsIndexed(drawn, key = { _, message -> message.id }) { index, message ->
             val previous = rows.getOrNull(rows.size - 2 - index)
+            val next = rows.getOrNull(rows.size - index)
             Column(Modifier.fillMaxWidth()) {
                 if (MessageLayout.startsNewDay(message, previous)) message.instant?.let { DateSeparator(it) }
                 if (message.isSystem) {
@@ -707,7 +745,7 @@ private fun MessageList(
                             ongoing = ongoing,
                             joinable = ongoing && joinable != null,
                             createdAt = message.createdAt,
-                            compact = false,
+                            showsAvatar = !isOneOnOne,
                         ) { onJoinCall(if (entry.isVideo) CallType.VIDEO else CallType.VOICE) }
                     } else {
                         SystemMessageRow(MentionText.plainText(message.content, names), message.createdAt)
@@ -719,7 +757,10 @@ private fun MessageList(
                         names = names,
                         selfId = selfId,
                         actions = actions,
-                        highlighted = model.replyTo?.messageId == message.id || flashId == message.id,
+                        highlighted = flashId == message.id,
+                        selected = model.replyTo?.messageId == message.id,
+                        showsAuthor = !isOneOnOne,
+                        endsRun = MessageLayout.endsRun(message, next),
                     )
                 }
             }
@@ -942,12 +983,22 @@ private fun IdentityLabel(
     modifier: Modifier = Modifier,
 ) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
-        HeaderIcon(kind, name, model, store, entityType, peerUserId)
-        Column {
+        // Next to the back button, as WhatsApp has it: the avatar or icon in its own circle,
+        // the size of the back button's, the name and presence beside it.
+        Box(
+            Modifier.size(44.dp).background(Tokens.Palette.secondary.current(), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            HeaderIcon(kind, name, model, store, entityType, peerUserId)
+        }
+        // The name's own width, cut off past what leaves room for the buttons on the right
+        // (a record chat also has Follow there).
+        Column(Modifier.widthIn(max = if (kind == ConversationKind.RECORD) 60.dp else 150.dp)) {
             Text(
                 name.ifEmpty { stringResource(R.string.weldchat_channel_loading_title) },
                 style = MaterialTheme.typography.titleMedium,
                 fontSize = 15.sp,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -973,22 +1024,31 @@ private fun HeaderIcon(kind: ConversationKind, name: String, model: ChannelModel
     when (kind) {
         ConversationKind.DM -> Box {
             val dm = model.dm
-            if (dm != null) DmAvatar(dm, 26.dp) else ChatAvatar(name, null, 26.dp)
+            val size = 30.dp
+            Box(Modifier.size(size).clip(roundedAvatarShape(size, MessageMetrics.avatarRounding))) {
+                if (dm != null) DmAvatar(dm, size) else ChatAvatar(name, null, size)
+            }
             if (peerUserId != null && store.memberStatus(peerUserId)?.uppercase() == "ACTIVE") {
+                // A 9dp dot with a 2dp ring in the page colour, half of it outside the dot.
                 Box(
                     Modifier
                         .align(Alignment.BottomEnd)
                         .offset(x = 2.dp, y = 2.dp)
-                        .size(10.dp)
-                        .border(2.dp, MaterialTheme.colorScheme.surface, CircleShape)
-                        .background(Tokens.Status.success.current(), CircleShape),
+                        .size(11.dp)
+                        .background(Tokens.Status.success.current(), CircleShape)
+                        .border(2.dp, MaterialTheme.colorScheme.background, CircleShape),
                 )
             }
         }
-        ConversationKind.RECORD -> Icon(recordIcon(entityType), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-        ConversationKind.PRIVATE_CHANNEL -> Icon(Icons.Filled.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-        ConversationKind.CHANNEL -> Icon(Icons.Filled.Tag, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+        ConversationKind.RECORD -> HeaderGlyph(RecordChatRules.lucideIcon(entityType))
+        ConversationKind.PRIVATE_CHANNEL -> HeaderGlyph(R.drawable.lucide_lock)
+        ConversationKind.CHANNEL -> HeaderGlyph(R.drawable.lucide_hash)
     }
+}
+
+@Composable
+private fun HeaderGlyph(icon: Int) {
+    Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(18.dp))
 }
 
 /** A record chat's Follow / Following. */

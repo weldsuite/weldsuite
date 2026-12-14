@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Nazaj",
-    "more": "Več"
+    "more": "Več",
+    "filter": "Filtriraj"
   },
   "tabs": {
     "home": "Domov",
@@ -131,7 +132,7 @@
     "speaker": "Govorec",
     "returnToCall": "Vrni se v klic",
     "endCall": "Končaj klic",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Dohodni glasovni klic",
     "incomingVideo": "Dohodni video klic",
     "unknownCaller": "Dohodni klic",
@@ -257,7 +258,14 @@
     "leaveCall": "Zapusti klic",
     "minimize": "Pomanjšaj klic",
     "voiceCall": "Glasovni klic",
-    "videoCall": "Video klic"
+    "videoCall": "Video klic",
+    "speaker": "Govorec",
+    "video": "Video",
+    "mute": "Utišaj",
+    "more": "Več",
+    "end": "Konec",
+    "share": "Deli",
+    "addPeople": "Dodaj osebe"
   },
   "member": {
     "fallbackName": "Član ekipe",
@@ -441,7 +449,13 @@
     "play": "Predvajaj",
     "pause": "Začasno ustavi",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Omeni nekoga"
+    "mentionSomeone": "Omeni nekoga",
+    "formatting": "Oblikovanje",
+    "bold": "Krepka",
+    "italic": "Ležeče",
+    "underline": "Podčrtano",
+    "strikethrough": "Prečrtano",
+    "code": "Koda"
   },
   "messageActions": {
     "reactWithEmoji": "Odzovi se z emodžijem",

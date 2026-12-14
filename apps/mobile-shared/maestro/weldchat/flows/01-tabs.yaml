@@ -3,18 +3,20 @@ name: Home, tabs and settings load
 tags: [smoke]
 ---
 - runFlow: ../subflows/login.yaml
+# Home is every DM, channel and record chat followed in one list. Its filter
+# is the header's circle before search; under it a row of shortcuts:
+# Favourites (on, then off again), Drafts and Saved items.
 - assertVisible:
-    id: home-tile-saved
-- assertVisible:
-    id: home-tile-drafts
+    id: home-filter
 - tapOn:
-    id: tab-dms
-- assertVisible:
-    id: dms-search
+    id: home-filter-favourites
+- tapOn:
+    id: home-filter-favourites
 - tapOn:
     id: tab-activity
+# Activity's filter (the iOS app; optional while Android has none).
 - assertVisible:
-    id: activity-mark-all-read
+    id: activity-filter
     optional: true
 # The Calls tab only exists where the server has a video provider
 # (`chat-calls`). Its list renders whether the account has calls or not:
@@ -34,7 +36,7 @@ tags: [smoke]
 - tapOn:
     id: tab-home
 - assertVisible:
-    id: home-tile-saved
+    id: home-filter-favourites
 # Settings: the app's own row, then the shared settings.
 - openLink: weldchat://settings
 - extendedWaitUntil:

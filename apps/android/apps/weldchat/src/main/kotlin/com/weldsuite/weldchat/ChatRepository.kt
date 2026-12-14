@@ -282,7 +282,7 @@ class ChatRepository(private val env: AppEnvironment, private val dmTexts: () ->
 
     // Notifications (Activity)
 
-    /** The Activity tab: the caller's chat activity (mentions, thread replies, missed calls), newest first, as the platform's. */
+    /** The caller's chat activity (mentions, thread replies, missed calls), newest first, as the platform's; Activity drops the missed calls. */
     suspend fun listActivity(limit: Int = 50): List<ActivityNotification> = apiCall { api.listChatActivity(limit = limit) }.data.map { it.toActivity() }
 
     /** The Activity badge: unread mentions, thread replies and missed calls, as the platform's (not other apps' notifications). */
@@ -323,6 +323,7 @@ internal fun Channel.toChatChannel() = ChatChannel(
     unreadMentionCount = unreadMentionCount ?: 0,
     pinnedBy = metadata?.pinnedBy.orEmpty(),
     members = members.orEmpty().map { it.toMember() },
+    unreadCount = unreadCount ?: 0,
 )
 
 internal fun ChannelMember.toMember() = ChannelMemberInfo(
@@ -403,6 +404,7 @@ internal fun DmChannel.toDm(currentUserId: String?, texts: DmTexts): DmConversat
     lastMessagePreview = lastMessagePreview,
     isArchived = isArchived ?: false,
     texts = texts,
+    unreadCount = unreadCount ?: 0,
 )
 
 internal fun SearchHit.toSearchHit() = SearchHitItem(
@@ -448,6 +450,7 @@ internal fun ApiRecordChat.toRecordChat() = RecordChat(
     isMuted = isMuted,
     lastReadAt = lastReadAt,
     unreadMentionCount = unreadMentionCount,
+    unreadCount = unreadCount ?: 0,
 )
 
 internal fun ApiTeamMember.toTeamMember() = TeamMember(

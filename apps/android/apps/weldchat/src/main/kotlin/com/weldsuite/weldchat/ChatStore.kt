@@ -19,7 +19,7 @@ import org.weldsuite.core.realtime.RealtimeEvent
 import java.time.Instant
 
 /**
- * The lists Home, the DM list and the Activity badge share, so switching
+ * The lists Home and the Activity badge share, so switching
  * tabs paints at once, and the caller's memberships (mute, notification
  * level). A screen's own data (messages, a profile) stays in the screen and
  * comes from [repository]. One per app process, like the iOS `ChatStore`;
@@ -128,9 +128,14 @@ class ChatStore(val env: AppEnvironment, val repository: ChatRepository) {
         quietly { repository.listDrafts(null) }?.let { draftCount = it.size }
     }
 
-    /** The Activity tab's badge: unread chat activity only, as the platform's (`/chat-activity/unread-count`). */
+    /**
+     * The Activity tab's badge: its unread mentions and replies among the
+     * newest 100. Counted here, not by the server's unread count, which
+     * also counts the missed calls the Calls tab has.
+     */
     suspend fun loadActivityUnread() {
-        quietly { repository.unreadActivityCount() }?.let { activityUnread = it }
+        val rows = quietly { repository.listActivity(limit = 100) } ?: return
+        activityUnread = rows.count { !it.isRead && ChatLogic.isActivityItem(it.category, it.notificationType) }
     }
 
     fun updateActivityUnread(count: Int) {

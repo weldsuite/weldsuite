@@ -88,10 +88,10 @@ class ChatLogicTest {
     }
 
     @Test
-    fun activityHoldsMentionsRepliesAndMissedCallsOnly() {
+    fun activityHoldsMentionsAndRepliesOnly() {
         assertTrue(ChatLogic.isActivityItem("weldchat", "chat_mention"))
         assertTrue(ChatLogic.isActivityItem("weldchat", "chat_thread_reply"))
-        assertTrue(ChatLogic.isActivityItem("weldchat", "chat_missed_call"))
+        assertFalse("a missed call shows on the Calls tab", ChatLogic.isActivityItem("weldchat", "chat_missed_call"))
         assertFalse("a DM's message shows in the DM", ChatLogic.isActivityItem("weldchat", "chat_dm"))
         assertFalse("another app's notification", ChatLogic.isActivityItem("welddesk", "ticket_assigned"))
         assertEquals(ChatLogic.ActivityCategory.REPLIES, ChatLogic.activityCategory("chat_thread_reply"))
@@ -208,6 +208,84 @@ class ChatLogicTest {
         assertEquals(listOf("c"), DmLogic.sorted(listOf(a, b, c), DmLogic.Filter.FAVOURITES).map { it.id })
         assertEquals(listOf("b"), DmLogic.sorted(listOf(a, b, c), DmLogic.Filter.MUTED).map { it.id })
         assertEquals(listOf("b", "a", "c"), DmLogic.recent(listOf(a, b, c)).map { it.id })
+    }
+
+    @Test
+    fun aDmCountsItsUnreadMessagesOnlyWhileUnread() {
+        val ann = DmPerson("u_ann", "Ann")
+        fun dm(read: String?, count: Int) =
+            DmLogic.conversation("ch_1", "dm", "", listOf(ann), "2026-11-27T10:00:00Z", read, emptyList(), "u_me", false, null, false, texts, unreadCount = count)
+        assertEquals(3, dm(read = null, count = 3).unreadCount)
+        assertEquals("read: no count", 0, dm(read = "2026-11-27T11:00:00Z", count = 3).unreadCount)
+    }
+
+    @Test
+    fun theChatListMergesDmsChannelsAndFollowedRecordChats() {
+        val dmA = DmConversation("dm_a", "Ann", lastMessageAt = "2026-11-27T09:00:00Z", hasUnread = true, unreadCount = 2)
+        val dmB = DmConversation("dm_b", "Bob", lastMessageAt = "2026-11-25T09:00:00Z", isPinned = true, isMuted = true)
+        val general = channel("general", lastMessageAt = "2026-11-27T12:00:00Z", lastReadAt = "2026-11-27T13:00:00Z")
+        val pinned = channel("pinned", lastMessageAt = "2026-11-20T12:00:00Z", lastReadAt = "2026-11-27T13:00:00Z").copy(pinnedBy = listOf("u_me"))
+        val archived = channel("old", lastMessageAt = "2026-11-27T13:30:00Z").copy(isArchived = true)
+        val quiet = channel("quiet", lastReadAt = "2026-11-27T13:00:00Z")
+        val acme = record("acme", lastMessageAt = "2026-11-27T11:00:00Z", mentions = 1)
+        val unfollowed = record("gone", lastMessageAt = "2026-11-27T13:00:00Z").copy(isFollowing = false)
+        fun ids(filter: ChatListLogic.Filter) = ChatListLogic.items(
+            listOf(dmA, dmB),
+            listOf(general, pinned, archived, quiet),
+            listOf(acme, acme, unfollowed),
+            "u_me",
+            filter,
+        ).map { it.id }
+
+        assertEquals(
+            "pinned first (a DM's pin or the person's channel pin), then the newest; no messages last; archived and unfollowed out; a record once",
+            listOf("dm_b", "pinned", "general", "acme", "dm_a", "quiet"),
+            ids(ChatListLogic.Filter.ALL),
+        )
+        assertEquals(listOf("acme", "dm_a"), ids(ChatListLogic.Filter.UNREAD))
+        assertEquals(listOf("dm_b", "dm_a"), ids(ChatListLogic.Filter.DMS))
+        assertEquals(listOf("pinned", "general", "quiet"), ids(ChatListLogic.Filter.CHANNELS))
+        assertEquals(listOf("dm_b", "pinned"), ids(ChatListLogic.Filter.FAVOURITES))
+        assertEquals(listOf("dm_b"), ids(ChatListLogic.Filter.MUTED))
+        assertEquals(
+            "a channel pin is the person's",
+            listOf("dm_b", "general", "acme", "dm_a", "pinned", "quiet"),
+            ChatListLogic.items(listOf(dmA, dmB), listOf(general, pinned, archived, quiet), listOf(acme), null, ChatListLogic.Filter.ALL).map { it.id },
+        )
+    }
+
+    @Test
+    fun aChatListItemCarriesItsCounts() {
+        val dm = ChatListItem.Dm(DmConversation("d", "Ann", hasUnread = true, unreadCount = 4))
+        assertEquals(4, dm.unreadCount)
+        assertEquals("a DM has no mentions", 0, dm.mentionCount)
+        val channel = ChatListItem.Channel(channel("c", mentions = 2).copy(unreadCount = 7), isPinned = false)
+        assertEquals(7, channel.unreadCount)
+        assertEquals(2, channel.mentionCount)
+        assertTrue(channel.isUnread)
+        val chat = ChatListItem.Record(record("r", mentions = 1).copy(unreadCount = 3))
+        assertEquals(3, chat.unreadCount)
+        assertEquals(1, chat.mentionCount)
+        assertFalse("a record chat is never pinned", chat.isPinned)
+        assertEquals("Acme", ChatListItem.Record(record("r").copy(entityDisplayName = "Acme")).name)
+    }
+
+    @Test
+    fun aRowDateIsTheTimeTodayTheDayThisYearAndTheYearBefore() {
+        val locale = java.util.Locale.UK
+        assertEquals("", ChatDates.rowDate(null, now, zone, locale))
+        assertEquals("", ChatDates.rowDate("not a date", now, zone, locale))
+        assertEquals("12:30", ChatDates.rowDate("2026-11-27T11:30:00Z", now, zone, locale))
+        assertEquals("2 Mar", ChatDates.rowDate("2026-03-02T11:30:00Z", now, zone, locale))
+        assertEquals("2 Dec 2025", ChatDates.rowDate("2025-12-02T11:30:00Z", now, zone, locale))
+    }
+
+    @Test
+    fun aRecordTypeHasItsLucideIcon() {
+        assertEquals(R.drawable.lucide_building_2, RecordChatRules.lucideIcon("company"))
+        assertEquals(R.drawable.lucide_square_check, RecordChatRules.lucideIcon("task"))
+        assertEquals(R.drawable.lucide_hash, RecordChatRules.lucideIcon("unknown"))
+        assertEquals(R.drawable.lucide_hash, RecordChatRules.lucideIcon(null))
     }
 
     @Test

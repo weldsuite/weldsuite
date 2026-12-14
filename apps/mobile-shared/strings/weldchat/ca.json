@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Enrere",
-    "more": "Més"
+    "more": "Més",
+    "filter": "Filtra"
   },
   "tabs": {
     "home": "Inici",
@@ -127,7 +128,7 @@
     "speaker": "Altaveu",
     "returnToCall": "Torna a la trucada",
     "endCall": "Finalitza la trucada",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Trucada de veu entrant",
     "incomingVideo": "Videotrucada entrant",
     "unknownCaller": "Trucada entrant",
@@ -250,7 +251,14 @@
     "leaveCall": "Surt de la trucada",
     "minimize": "Minimitza la trucada",
     "voiceCall": "Trucada de veu",
-    "videoCall": "Videotrucada"
+    "videoCall": "Videotrucada",
+    "speaker": "Altaveu",
+    "video": "Vídeo",
+    "mute": "Silencia",
+    "more": "Més",
+    "end": "Fi",
+    "share": "Comparteix",
+    "addPeople": "Afegeix persones"
   },
   "member": {
     "fallbackName": "Membre de l'equip",
@@ -432,7 +440,13 @@
     "play": "Reprodueix",
     "pause": "Pausa",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Menciona algú"
+    "mentionSomeone": "Menciona algú",
+    "formatting": "Format",
+    "bold": "Contundent",
+    "italic": "Cursiva",
+    "underline": "Subratllat",
+    "strikethrough": "Ratllat",
+    "code": "Codi"
   },
   "messageActions": {
     "reactWithEmoji": "Reacciona amb un emoji",

@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Vissza",
-    "more": "Továbbiak"
+    "more": "Továbbiak",
+    "filter": "Szűrés"
   },
   "tabs": {
     "home": "Kezdőlap",
@@ -123,7 +124,7 @@
     "speaker": "Hangszóró",
     "returnToCall": "Vissza a híváshoz",
     "endCall": "Hívás befejezése",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Bejövő hanghívás",
     "incomingVideo": "Bejövő videohívás",
     "unknownCaller": "Bejövő hívás",
@@ -243,7 +244,14 @@
     "leaveCall": "Kilépés a hívásból",
     "minimize": "Hívás kicsinyítése",
     "voiceCall": "Hanghívás",
-    "videoCall": "Videohívás"
+    "videoCall": "Videohívás",
+    "speaker": "Hangszóró",
+    "video": "Videó",
+    "mute": "Némítás",
+    "more": "Továbbiak",
+    "end": "Befejezés",
+    "share": "Megosztás",
+    "addPeople": "Személyek hozzáadása"
   },
   "member": {
     "fallbackName": "Csapattag",
@@ -423,7 +431,13 @@
     "play": "Lejátszás",
     "pause": "Szüneteltetés",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Valaki megemlítése"
+    "mentionSomeone": "Valaki megemlítése",
+    "formatting": "Formázás",
+    "bold": "Kiemelt",
+    "italic": "Dőlt",
+    "underline": "Aláhúzás",
+    "strikethrough": "Áthúzott",
+    "code": "Kód"
   },
   "messageActions": {
     "reactWithEmoji": "Reagálás emojival",

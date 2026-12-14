@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Takaisin",
-    "more": "Lisää"
+    "more": "Lisää",
+    "filter": "Suodata"
   },
   "tabs": {
     "home": "Etusivu",
@@ -123,7 +124,7 @@
     "speaker": "Puhuja",
     "returnToCall": "Palaa puheluun",
     "endCall": "Lopeta puhelu",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Saapuva äänipuhelu",
     "incomingVideo": "Saapuva videopuhelu",
     "unknownCaller": "Saapuva puhelu",
@@ -243,7 +244,14 @@
     "leaveCall": "Poistu puhelusta",
     "minimize": "Pienennä puhelu",
     "voiceCall": "Äänipuhelu",
-    "videoCall": "Videopuhelu"
+    "videoCall": "Videopuhelu",
+    "speaker": "Puhuja",
+    "video": "Video",
+    "mute": "Mykistä",
+    "more": "Lisää",
+    "end": "Loppu",
+    "share": "Jaa",
+    "addPeople": "Lisää henkilöitä"
   },
   "member": {
     "fallbackName": "Tiimin jäsen",
@@ -423,7 +431,13 @@
     "play": "Toista",
     "pause": "Keskeytä",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Mainitse joku"
+    "mentionSomeone": "Mainitse joku",
+    "formatting": "Muotoilu",
+    "bold": "Rohkea",
+    "italic": "Kursivoitu",
+    "underline": "Alleviivaus",
+    "strikethrough": "Yliviivaus",
+    "code": "Numero"
   },
   "messageActions": {
     "reactWithEmoji": "Reagoi emojilla",

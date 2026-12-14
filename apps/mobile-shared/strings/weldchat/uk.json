@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Назад",
-    "more": "Ще"
+    "more": "Ще",
+    "filter": "Фільтр"
   },
   "tabs": {
     "home": "Головна",
@@ -131,7 +132,7 @@
     "speaker": "Мовець",
     "returnToCall": "Повернутися до дзвінка",
     "endCall": "Завершити дзвінок",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Вхідний голосовий дзвінок",
     "incomingVideo": "Вхідний відеодзвінок",
     "unknownCaller": "Вхідний дзвінок",
@@ -257,7 +258,14 @@
     "leaveCall": "Вийти з дзвінка",
     "minimize": "Перемкнути камеру",
     "voiceCall": "Голосовий дзвінок",
-    "videoCall": "Відеодзвінок"
+    "videoCall": "Відеодзвінок",
+    "speaker": "Мовець",
+    "video": "Відео",
+    "mute": "Вимкнути сповіщення",
+    "more": "Ще",
+    "end": "Кінець",
+    "share": "Поділитися",
+    "addPeople": "Додати людей"
   },
   "member": {
     "fallbackName": "Член команди",
@@ -441,7 +449,13 @@
     "play": "Відтворити",
     "pause": "Призупинити",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Згадати когось"
+    "mentionSomeone": "Згадати когось",
+    "formatting": "Форматування",
+    "bold": "Жирний",
+    "italic": "Курсив",
+    "underline": "Підкреслення",
+    "strikethrough": "Закреслений",
+    "code": "Код"
   },
   "messageActions": {
     "reactWithEmoji": "Голосове повідомлення",

@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Atgal",
-    "more": "Daugiau"
+    "more": "Daugiau",
+    "filter": "Filtruoti"
   },
   "tabs": {
     "home": "Pradžia",
@@ -131,7 +132,7 @@
     "speaker": "Kalbėtojas",
     "returnToCall": "Grįžti į skambutį",
     "endCall": "Baigti skambutį",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Gaunamas balso skambutis",
     "incomingVideo": "Gaunamas vaizdo skambutis",
     "unknownCaller": "Gaunamas skambutis",
@@ -257,7 +258,14 @@
     "leaveCall": "Palikti skambutį",
     "minimize": "Sumažinti skambutį",
     "voiceCall": "Balso skambutis",
-    "videoCall": "Vaizdo skambutis"
+    "videoCall": "Vaizdo skambutis",
+    "speaker": "Kalbėtojas",
+    "video": "Vaizdo įrašas",
+    "mute": "Nutildyti",
+    "more": "Daugiau",
+    "end": "Pabaiga",
+    "share": "Bendrinti",
+    "addPeople": "Pridėti asmenis"
   },
   "member": {
     "fallbackName": "Komandos narys",
@@ -441,7 +449,13 @@
     "play": "Leisti",
     "pause": "Pristabdyti",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Paminėti asmenį"
+    "mentionSomeone": "Paminėti asmenį",
+    "formatting": "Formatavimas",
+    "bold": "Drąsus",
+    "italic": "Kursyvas",
+    "underline": "Pabraukimas",
+    "strikethrough": "Perbrauktas",
+    "code": "Kodas"
   },
   "messageActions": {
     "reactWithEmoji": "Reaguoti jaustuku",

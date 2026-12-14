@@ -29,13 +29,22 @@ enum ChatColors {
     /// A mention in a message: `bg-blue-50 text-blue-600` (`blue-950`, `blue-400` dark).
     static let mentionText = dynamic(0x2563EB, 0x60A5FA)
     static let mentionFill = dynamic(0xEFF6FF, 0x172554)
-    /// A message that mentions you: `bg-yellow-50/60` and a `yellow-400` bar on its left edge.
-    static let mentionedRow = dynamic(0xFEFCE8, 0x713F12, lightOpacity: 0.6, darkOpacity: 0.1)
-    static let mentionedBar = dynamic(0xFACC15, 0xEAB308)
+    /// Others' bubbles: one flat grey.
+    static let bubble = dynamic(0xF0F0F0, 0x2A2C30)
+    /// Your bubbles: one flat light blue (`blue-100`), so they read apart from others'.
+    static let ownBubble = dynamic(0xDBEAFE, 0x1E3A5F)
+    /// The message being replied to: its bubble a shade darker (`#E0E0E0`,
+    /// yours `blue-200`).
+    static let bubbleSelected = dynamic(0xE0E0E0, 0x383B40)
+    static let ownBubbleSelected = dynamic(0xBFDBFE, 0x27507F)
+    /// A reaction pill's border.
+    static let bubbleBorder = dynamic(0xEBEBEB, 0x34373D)
     /// A message flashed after a jump to it (`rgba(59,130,246,.12)`).
     static let flash = Color(hex: 0x3B82F6).opacity(0.12)
     /// Your own reaction: `bg-blue-600/10 border-blue-600/40 text-blue-600`.
     static let reactionMine = Color(hex: 0x2563EB)
+    /// The time in your bubble: its blue, faded, as WhatsApp's in its green.
+    static let ownTime = dynamic(0x1E3A5F, 0xBFDBFE, lightOpacity: 0.55, darkOpacity: 0.6)
     /// The unread count (`CountBadge`): `bg-red-500`.
     static let count = Color(hex: 0xEF4444)
     /// A call that ran (`text-green-600`) and one that was missed (`text-red-600`).
@@ -44,8 +53,6 @@ enum ChatColors {
     /// The platform's Join on a running call (`bg-green-600`).
     static let joinGreen = Color(hex: 0x16A34A)
     /// An unread activity row: `bg-blue-50/40` (`blue-950/20` dark) and a `blue-500` bar.
-    static let activityUnread = dynamic(0xEFF6FF, 0x172554, lightOpacity: 0.4, darkOpacity: 0.2)
-    static let activityBar = Color(hex: 0x3B82F6)
 }
 
 /// A colour from `0xRRGGBB`.
@@ -61,10 +68,13 @@ extension Color {
 
 // MARK: - Avatars and badges
 
-/// The platform's avatar shape: a rounded square, its corners a third of its width (`rounded-[32%]`).
+/// The platform's avatar shape: a rounded square, its corners a third of its width (`rounded-[32%]`),
+/// plus `extra` points where a screen wants it rounder.
 struct AvatarShape: Shape {
+    var extra: CGFloat = 0
+
     func path(in rect: CGRect) -> Path {
-        Path(roundedRect: rect, cornerRadius: min(rect.width, rect.height) * 0.32, style: .continuous)
+        Path(roundedRect: rect, cornerRadius: min(rect.width, rect.height) * 0.32 + extra, style: .continuous)
     }
 }
 
@@ -75,6 +85,8 @@ struct ChatAvatar: View {
     let name: String?
     let url: String?
     var size: CGFloat = 36
+    /// Points added to the corner radius.
+    var extraRounding: CGFloat = 0
 
     var body: some View {
         Group {
@@ -91,7 +103,7 @@ struct ChatAvatar: View {
             }
         }
         .frame(width: size, height: size)
-        .clipShape(AvatarShape())
+        .clipShape(AvatarShape(extra: extraRounding))
         .accessibilityHidden(true)
     }
 
@@ -110,34 +122,37 @@ struct ChatAvatar: View {
     }
 }
 
-/// A group conversation: two avatars overlapping (the platform's sidebar).
+/// A group conversation: one avatar, as WhatsApp draws a group without a
+/// photo: the people icon on the muted rounded square (as the Calls list's).
 struct GroupAvatar: View {
-    let people: [DmPerson]
     var size: CGFloat = 40
+    /// Points added to the corner radius.
+    var extraRounding: CGFloat = 0
 
     var body: some View {
-        ZStack(alignment: .bottomTrailing) {
-            ChatAvatar(name: people.first?.displayName, url: people.first?.picture, size: size * 0.66)
-                .frame(width: size, height: size, alignment: .topLeading)
-            if people.count > 1 {
-                ChatAvatar(name: people[1].displayName, url: people[1].picture, size: size * 0.66)
-                    .overlay(AvatarShape().stroke(Tokens.Palette.background, lineWidth: 1.5))
-            }
-        }
-        .frame(width: size, height: size)
+        Image("lucide-users")
+            .renderingMode(.template)
+            .resizable()
+            .frame(width: size * 0.45, height: size * 0.45)
+            .foregroundStyle(Tokens.Palette.mutedForeground)
+            .frame(width: size, height: size)
+            .background(Tokens.Palette.muted, in: AvatarShape(extra: extraRounding))
+            .accessibilityHidden(true)
     }
 }
 
-/// A DM's avatar: the person, or two for a group.
+/// A DM's avatar: the person, or the group's.
 struct DmAvatar: View {
     let dm: DmConversation
     var size: CGFloat = 40
+    /// Points added to the corner radius.
+    var extraRounding: CGFloat = 0
 
     var body: some View {
         if dm.isGroup {
-            GroupAvatar(people: dm.otherMembers, size: size)
+            GroupAvatar(size: size, extraRounding: extraRounding)
         } else {
-            ChatAvatar(name: dm.name, url: dm.picture, size: size)
+            ChatAvatar(name: dm.name, url: dm.picture, size: size, extraRounding: extraRounding)
         }
     }
 }
@@ -176,28 +191,66 @@ struct EmptyIcon: View {
 // MARK: - Message text
 
 enum MessageTextStyle {
-    /// Mentions as the platform's blue chips and links underlined in the primary colour, for a `Text`.
+    /// Mentions as the platform's blue chips, links underlined in the
+    /// primary colour, and the message's bold, italic, underline, strike
+    /// and code, for a `Text`.
     static func attributed(_ text: String, names: [String: String]) -> AttributedString {
         var result = AttributedString()
-        for run in MentionText.runs(text, names: names) {
-            switch run {
-            case let .plain(value):
-                result += AttributedString(value)
-            case let .link(value, url):
-                var part = AttributedString(value)
-                part.link = url
-                part.underlineStyle = .single
-                part.foregroundColor = Tokens.Palette.primary
+        for piece in MessageMarkup.runs(text) {
+            if piece.formats.contains(.code) {
+                var part = AttributedString(piece.text)
+                part.font = .system(size: MessageMetrics.textSize - 1.5, design: .monospaced)
+                part.backgroundColor = codeFill
+                decorate(&part, piece.formats)
                 result += part
-            case let .mention(value):
-                var part = AttributedString(value)
-                part.font = .inter(.subheadline, weight: .medium)
-                part.foregroundColor = ChatColors.mentionText
-                part.backgroundColor = ChatColors.mentionFill
+                continue
+            }
+            for run in MentionText.runs(piece.text, names: names) {
+                var part: AttributedString
+                switch run {
+                case let .plain(value):
+                    part = AttributedString(value)
+                    emphasize(&part, piece.formats)
+                case let .link(value, url):
+                    part = AttributedString(value)
+                    emphasize(&part, piece.formats)
+                    part.link = url
+                    part.underlineStyle = .single
+                    part.foregroundColor = Tokens.Palette.primary
+                case let .mention(value):
+                    part = AttributedString(value)
+                    part.font = .inter(.subheadline, weight: .medium)
+                    part.foregroundColor = ChatColors.mentionText
+                    part.backgroundColor = ChatColors.mentionFill
+                }
+                decorate(&part, piece.formats)
                 result += part
             }
         }
         return result
+    }
+
+    /// A code span's fill: a shade of the bubble behind it.
+    private static let codeFill = Color.primary.opacity(0.08)
+
+    /// Bold in Inter SemiBold; italic slanted, as Inter ships no italic here.
+    private static func emphasize(_ part: inout AttributedString, _ formats: Set<TextFormat>) {
+        let bold = formats.contains(.bold), italic = formats.contains(.italic)
+        guard bold || italic else { return }
+        let size = MessageMetrics.textSize
+        guard var font = UIFont(name: bold ? "Inter-SemiBold" : "Inter-Regular", size: size) else {
+            part.font = .inter(size: size, weight: bold ? .semibold : .regular)
+            return
+        }
+        if italic {
+            font = UIFont(descriptor: font.fontDescriptor.withMatrix(CGAffineTransform(a: 1, b: 0, c: 0.2, d: 1, tx: 0, ty: 0)), size: size)
+        }
+        part.font = Font(font as CTFont)
+    }
+
+    private static func decorate(_ part: inout AttributedString, _ formats: Set<TextFormat>) {
+        if formats.contains(.strikethrough) { part.strikethroughStyle = .single }
+        if formats.contains(.underline) { part.underlineStyle = .single }
     }
 }
 
@@ -208,29 +261,118 @@ struct MessageBody: View {
     /// Selectable text takes the long press, so a row whose long press
     /// opens the message actions (they have Copy Text) keeps it off.
     var selectable = false
+    /// The time, at the end of the body: after the last line when it fits
+    /// there, else in the corner under it (`TimedLine`); under a file that
+    /// ends the body.
+    var trailer: String?
+    var trailerColor = Tokens.Palette.mutedForeground
     let attachment: (ChatAttachment) -> AnyView
 
     var body: some View {
         let byID = Dictionary(message.attachments.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let blocks = MentionText.blocks(message.content, attachmentIDs: Set(byID.keys))
         VStack(alignment: .leading, spacing: Tokens.Spacing.xs) {
-            ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
+            ForEach(Array(blocks.enumerated()), id: \.offset) { index, block in
                 switch block {
                 case let .text(text):
-                    let line = Text(MessageTextStyle.attributed(text, names: names))
-                        .font(.inter(.subheadline))
-                        .foregroundStyle(Tokens.Palette.foreground)
-                        .tint(Tokens.Palette.primary)
-                    if selectable {
-                        line.textSelection(.enabled)
+                    let content = Text(MessageTextStyle.attributed(text, names: names))
+                    if index == blocks.count - 1, trailer != nil {
+                        TimedLine {
+                            styled(content + room, selectable: selectable)
+                            styled(content, selectable: false).hidden()
+                            time
+                        }
                     } else {
-                        line
+                        styled(content, selectable: selectable)
                     }
                 case let .file(id):
                     if let file = byID[id] { attachment(file) }
                 }
             }
+            if case .file = blocks.last, trailer != nil {
+                room.overlay(alignment: .bottomTrailing) { time.offset(y: TimedLine.cornerDrop) }
+            }
         }
+    }
+
+    @ViewBuilder
+    private func styled(_ text: Text, selectable: Bool) -> some View {
+        let line = text
+            .font(.inter(size: MessageMetrics.textSize))
+            .lineSpacing(MessageMetrics.lineSpacing)
+            .foregroundStyle(Tokens.Palette.foreground)
+            .tint(Tokens.Palette.primary)
+        if selectable {
+            line.textSelection(.enabled)
+        } else {
+            line
+        }
+    }
+
+    /// The time itself; a screen reader reads it from the room instead.
+    private var time: some View {
+        Text(verbatim: trailer ?? "")
+            .font(.inter(size: MessageMetrics.timeSize))
+            .foregroundStyle(trailerColor)
+            .accessibilityHidden(true)
+    }
+
+    /// The time's room: a gap and the time, invisible, at the end of the last
+    /// line, so the time drawn over it never covers the text; a screen
+    /// reader reads the time from here.
+    private var room: Text {
+        guard let trailer else { return Text(verbatim: "") }
+        return Text(verbatim: " \u{00A0}\u{00A0}" + trailer)
+            .font(.inter(size: MessageMetrics.timeSize))
+            .foregroundStyle(.clear)
+    }
+}
+
+/// A message's last line and its time, as WhatsApp: the time always low in
+/// the bubble's bottom right corner, below the line's baseline; beside the
+/// last of two or more lines when it fits there, else under it, which grows
+/// the bubble a few points, not by a line. A message of one line always has
+/// it under. Its views: the text with the time's room at its end, the text
+/// alone (hidden, to tell its lines and whether the room moved to a line of
+/// its own), and the time.
+struct TimedLine: Layout {
+    /// What the text grows by with the time under the last line.
+    static let cornerGrowth: CGFloat = 8
+    /// How far the time reaches into the bubble's padding under the text:
+    /// its bottom 7pt above the bubble's.
+    static let cornerDrop: CGFloat = 7
+
+    private struct Measure {
+        let width: ProposedViewSize
+        let time: ViewDimensions
+        let inCorner: Bool
+        let size: CGSize
+    }
+
+    private func measure(_ proposal: ProposedViewSize, _ subviews: Subviews) -> Measure? {
+        guard subviews.count == 3 else { return nil }
+        let width = ProposedViewSize(width: proposal.width, height: nil)
+        let text = subviews[0].dimensions(in: width)
+        let bare = subviews[1].dimensions(in: width)
+        let time = subviews[2].dimensions(in: .unspecified)
+        let oneLine = abs(bare[.firstTextBaseline] - bare[.lastTextBaseline]) < 0.5
+        let inCorner = oneLine || text.height > bare.height + 0.5
+        let size = inCorner
+            ? CGSize(width: max(bare.width, time.width), height: bare.height + Self.cornerGrowth)
+            : CGSize(width: text.width, height: text.height)
+        return Measure(width: width, time: time, inCorner: inCorner, size: size)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        measure(proposal, subviews)?.size ?? .zero
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let measure = measure(proposal, subviews) else { return }
+        subviews[0].place(at: bounds.origin, proposal: measure.width)
+        subviews[1].place(at: bounds.origin, proposal: measure.width)
+        let top = bounds.maxY + Self.cornerDrop - measure.time.height
+        subviews[2].place(at: CGPoint(x: bounds.maxX - measure.time.width, y: top), proposal: .unspecified)
     }
 }
 
@@ -263,27 +405,6 @@ struct ChatEmptyState: View {
     }
 }
 
-/// A search field that opens the Search screen: the platform's bordered input.
-struct SearchButton: View {
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: Tokens.Spacing.s) {
-                Image(systemName: "magnifyingglass").font(.system(size: 15))
-                Text(CoreStrings.commonSearch).font(.inter(.subheadline))
-                Spacer()
-            }
-            .foregroundStyle(Tokens.Palette.mutedForeground)
-            .padding(.horizontal, Tokens.Spacing.m)
-            .padding(.vertical, 9)
-            .background(Tokens.Palette.background, in: RoundedRectangle(cornerRadius: Tokens.Radius.medium))
-            .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.medium).stroke(Tokens.Palette.input, lineWidth: 1))
-        }
-        .buttonStyle(.plain)
-    }
-}
-
 /// A chip of a filter row.
 struct FilterChip: View {
     let title: String
@@ -308,9 +429,9 @@ struct FilterChip: View {
     }
 }
 
-/// A list's group header, as the platform's lists draw one (WeldDesk's
-/// "Last week 2"): a muted band with a hairline under it, the label small
-/// and medium-weight, the count in a small bordered chip.
+/// A list's group header ("Mentions 4"): the label semibold on the list's
+/// own background, the count in a grey pill, room above it to set the group
+/// apart.
 struct ListGroupHeader: View {
     let label: String
     var count: Int?
@@ -318,168 +439,25 @@ struct ListGroupHeader: View {
     var body: some View {
         HStack(spacing: Tokens.Spacing.s) {
             Text(label)
-                .font(.inter(.caption, weight: .medium))
-                .foregroundStyle(Tokens.Palette.mutedForeground)
+                .font(.inter(.subheadline, weight: .semibold))
+                .foregroundStyle(Tokens.Palette.foreground)
                 .lineLimit(1)
             if let count {
                 Text("\(count)")
-                    .font(.system(size: 10, design: .monospaced))
+                    .font(.inter(size: 12, weight: .medium))
+                    .monospacedDigit()
                     .foregroundStyle(Tokens.Palette.mutedForeground)
-                    .padding(.horizontal, 4)
-                    .frame(minWidth: 16, minHeight: 16)
-                    .background(Tokens.Palette.muted, in: RoundedRectangle(cornerRadius: 5))
-                    .overlay(RoundedRectangle(cornerRadius: 5).stroke(Tokens.Palette.border, lineWidth: 1))
+                    .padding(.horizontal, 6)
+                    .frame(minWidth: 20, minHeight: 20)
+                    .background(Tokens.Palette.muted, in: Capsule())
             }
             Spacer(minLength: 0)
         }
         .padding(.horizontal, Tokens.Spacing.l)
-        .frame(height: 32)
-        .background(Tokens.Palette.muted.opacity(0.5))
+        .padding(.top, Tokens.Spacing.l)
+        .padding(.bottom, Tokens.Spacing.xs)
         .background(Tokens.Palette.background)
-        .overlay(alignment: .bottom) { Rectangle().fill(Tokens.Palette.border.opacity(0.7)).frame(height: 1) }
         .accessibilityAddTraits(.isHeader)
-    }
-}
-
-/// A group's header in the platform's sidebar: a small medium-weight muted
-/// label (semibold in the foreground while the group has unread
-/// conversations), the unread count, the mentions in red, and a chevron
-/// when it folds.
-struct SidebarGroupHeader<Trailing: View>: View {
-    let title: String
-    var collapsed: Bool?
-    var unread = 0
-    var mentions = 0
-    @ViewBuilder var trailing: () -> Trailing
-
-    var body: some View {
-        HStack(spacing: 4) {
-            Text(title)
-                .font(.inter(.caption, weight: unread > 0 ? .semibold : .medium))
-                .foregroundStyle(unread > 0 ? Tokens.Palette.foreground : Tokens.Palette.mutedForeground)
-                .lineLimit(1)
-            if unread > 0 {
-                Text("\(unread)").font(.inter(size: 11)).foregroundStyle(Tokens.Palette.mutedForeground)
-            }
-            CountBadge(count: mentions).padding(.leading, 2)
-            if let collapsed {
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-                    .rotationEffect(.degrees(collapsed ? -90 : 0))
-            }
-            Spacer(minLength: 0)
-            trailing()
-        }
-        .textCase(nil)
-        .frame(minHeight: 28)
-        .contentShape(Rectangle())
-        .accessibilityAddTraits(.isHeader)
-    }
-}
-
-extension SidebarGroupHeader where Trailing == EmptyView {
-    init(title: String, collapsed: Bool? = nil, unread: Int = 0, mentions: Int = 0) {
-        self.init(title: title, collapsed: collapsed, unread: unread, mentions: mentions) { EmptyView() }
-    }
-}
-
-/// The platform's dashed "+ Add channel" under a section with no channels.
-struct AddPlaceholderRow: View {
-    let label: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: Tokens.Spacing.s) {
-                Image(systemName: "plus").font(.system(size: 13, weight: .medium))
-                Text(label).font(.inter(.caption))
-            }
-            .foregroundStyle(Tokens.Palette.mutedForeground)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
-            .overlay(
-                RoundedRectangle(cornerRadius: Tokens.Radius.medium)
-                    .stroke(Tokens.Palette.input, style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
-            )
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-// MARK: - Conversation rows
-
-/// A conversation row as in the platform's sidebar: a small icon or avatar,
-/// the name (semibold in the foreground while unread, else muted), a muted
-/// conversation's bell and the red mention count.
-struct SidebarRow<Leading: View>: View {
-    let title: String
-    let unread: Bool
-    var muted = false
-    var mentions = 0
-    @ViewBuilder var leading: () -> Leading
-
-    var body: some View {
-        HStack(spacing: 10) {
-            leading().frame(width: 20, height: 20)
-            Text(title)
-                .font(.inter(.subheadline, weight: unread ? .semibold : .regular))
-                .foregroundStyle(unread ? Tokens.Palette.foreground : Tokens.Palette.mutedForeground)
-                .lineLimit(1)
-            Spacer(minLength: 0)
-            if muted { Image(systemName: "bell.slash").font(.system(size: 12)).foregroundStyle(Tokens.Palette.mutedForeground) }
-            CountBadge(count: mentions)
-        }
-        .frame(minHeight: 32)
-        .contentShape(Rectangle())
-    }
-}
-
-/// A sidebar row's icon, in the row's colour.
-struct SidebarIcon: View {
-    let symbol: String
-    var unread = false
-
-    var body: some View {
-        Image(systemName: symbol)
-            .font(.system(size: 15))
-            .foregroundStyle(unread ? Tokens.Palette.foreground : Tokens.Palette.mutedForeground)
-    }
-}
-
-/// A channel row: # or lock, the name, the mentions.
-struct ChannelRowView: View {
-    let channel: ChatChannel
-
-    var body: some View {
-        let unread = ChatLogic.isChannelUnread(channel)
-        SidebarRow(title: channel.name, unread: unread, muted: channel.isMuted, mentions: channel.unreadMentionCount) {
-            SidebarIcon(symbol: channel.isPrivate ? "lock" : "number", unread: unread)
-        }
-    }
-}
-
-/// A record chat row on Home: the type's icon and the record's name.
-struct RecordChatRowView: View {
-    let chat: RecordChat
-
-    var body: some View {
-        let unread = RecordChatRules.isUnread(chat) || RecordChatRules.hasUnreadMentions(chat)
-        SidebarRow(title: chat.displayName, unread: unread, muted: chat.isMuted, mentions: chat.unreadMentionCount) {
-            SidebarIcon(symbol: RecordChatRules.symbol(chat.entityType), unread: unread)
-        }
-    }
-}
-
-/// A DM row on Home: the avatar(s), the name, bold while unread.
-struct DmCompactRow: View {
-    let dm: DmConversation
-
-    var body: some View {
-        SidebarRow(title: dm.name, unread: dm.hasUnread && !dm.isMuted, muted: dm.isMuted) {
-            DmAvatar(dm: dm, size: 20)
-        }
     }
 }
 
@@ -677,5 +655,183 @@ enum RecordOpener {
         }
         let opened = await UIApplication.shared.open(link.url)
         if !opened { toaster.show(ChatStrings.recordChatsAppMissingTitle(app: app)) }
+    }
+}
+
+// MARK: - The tabs' header
+
+extension View {
+    /// The header every tab's first screen has: the create menu on the left
+    /// (a private message, a group, a channel); search and the signed-in
+    /// person's avatar on the right, each in the toolbar's own glass, as in
+    /// WeldMail. The avatar is the menu for profile and settings and the
+    /// workspaces.
+    func chatHeader(env: AppEnvironment, person: Person, workspace: WorkspaceRef, workspaces: [WorkspaceRef]) -> some View {
+        modifier(ChatHeader<EmptyView>(env: env, person: person, workspace: workspace, workspaces: workspaces, filter: nil))
+    }
+
+    /// The header with the list's filter (`ListFilterMenu`) in its own glass
+    /// circle before search.
+    func chatHeader<Filter: View>(
+        env: AppEnvironment,
+        person: Person,
+        workspace: WorkspaceRef,
+        workspaces: [WorkspaceRef],
+        @ViewBuilder filter: () -> Filter
+    ) -> some View {
+        modifier(ChatHeader(env: env, person: person, workspace: workspace, workspaces: workspaces, filter: filter()))
+    }
+}
+
+/// A list's filter in the tabs' header: the filter icon, a menu of the
+/// choices with a check at the chosen one; the icon blue while a choice
+/// other than the first (everything) is on.
+struct ListFilterMenu<Option: Hashable>: View {
+    let options: [Option]
+    @Binding var selection: Option
+    let label: (Option) -> String
+    var identifier = "list-filter"
+
+    private var isActive: Bool { selection != options.first }
+
+    var body: some View {
+        Menu {
+            Picker(selection: $selection) {
+                ForEach(options, id: \.self) { option in
+                    Text(label(option)).tag(option)
+                }
+            } label: {
+                EmptyView()
+            }
+            .pickerStyle(.inline)
+        } label: {
+            Image("lucide-list-filter")
+                .renderingMode(.template)
+                .foregroundStyle(isActive ? ListFilterMenu.activeTint : Tokens.Palette.foreground)
+        }
+        .accessibilityLabel(ChatStrings.commonFilter)
+        .accessibilityValue(label(selection))
+        .accessibilityIdentifier(identifier)
+    }
+
+    /// The chat list's blue (its unread dot).
+    static var activeTint: Color { ChatColors.dynamic(0x2563EB, 0x3B82F6) }
+}
+
+private struct ChatHeader<Filter: View>: ViewModifier {
+    let env: AppEnvironment
+    let person: Person
+    let workspace: WorkspaceRef
+    let workspaces: [WorkspaceRef]
+    let filter: Filter?
+
+    @Environment(ChatNavigator.self) private var navigator
+    @Environment(\.displayScale) private var displayScale
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        content.toolbar {
+            ToolbarItem(placement: .topBarLeading) { createMenu }
+            if let filter {
+                ToolbarItem(placement: .topBarTrailing) { filter }
+                trailingGap
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    navigator.open(.search)
+                } label: {
+                    Image("lucide-search")
+                }
+                .accessibilityLabel(CoreStrings.commonSearch)
+                .accessibilityIdentifier("home-search")
+            }
+            trailingGap
+            ToolbarItem(placement: .topBarTrailing) { avatarMenu }
+        }
+    }
+
+    /// The avatar drawn as an image: the toolbar sets an image in a round glass
+    /// button, as search's, where it gives a view a wider capsule.
+    private var avatarImage: Image {
+        let renderer = ImageRenderer(content:
+            AvatarView(name: person.name ?? person.email, size: 32)
+                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .environment(\.colorScheme, colorScheme)
+        )
+        renderer.scale = displayScale
+        guard let image = renderer.uiImage else { return Image(systemName: "person.crop.circle") }
+        return Image(uiImage: image).renderingMode(.original)
+    }
+
+    /// Keeps search and the avatar in two glass circles on iOS 26 and later,
+    /// rather than one capsule.
+    @ToolbarContentBuilder private var trailingGap: some ToolbarContent {
+        if #available(iOS 26.0, *) {
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        }
+    }
+
+    /// New: a private message, a group or a channel.
+    private var createMenu: some View {
+        Menu {
+            Button {
+                navigator.sheet = .newMessage
+            } label: {
+                Label(ChatStrings.homeComposeMessage, systemImage: "square.and.pencil")
+            }
+            .accessibilityIdentifier("compose-message")
+            Button {
+                navigator.sheet = .newDm(group: true)
+            } label: {
+                Label(ChatStrings.dmsComposeGroup, systemImage: "person.2")
+                Text(ChatStrings.dmsComposeGroupHint)
+            }
+            .accessibilityIdentifier("compose-group")
+            Button {
+                navigator.sheet = .newChannel(sectionID: nil)
+            } label: {
+                Label(ChatStrings.homeComposeChannel, systemImage: "number")
+                Text(ChatStrings.homeComposeChannelHint)
+            }
+            .accessibilityIdentifier("compose-channel")
+        } label: {
+            Image("lucide-plus")
+        }
+        .accessibilityLabel(ChatStrings.homeNewItem)
+        .accessibilityIdentifier("home-compose")
+    }
+
+    /// The avatar: profile and settings, then the workspaces, the current one
+    /// ticked (shown even when it is the only one).
+    private var avatarMenu: some View {
+        Menu {
+            Section(person.email ?? person.name ?? "") {
+                Button {
+                    navigator.open(.settings)
+                } label: {
+                    Label(ChatStrings.homeProfileAndSettings, systemImage: "gearshape")
+                }
+                .accessibilityIdentifier("home-settings")
+            }
+            Section(ChatStrings.homeSwitchWorkspace) {
+                ForEach(workspaces.isEmpty ? [workspace] : workspaces) { option in
+                    Button {
+                        if option.id != workspace.id { env.chooseWorkspace(option.id) }
+                    } label: {
+                        let name = option.name.isEmpty ? ChatStrings.homeWorkspaceFallback : option.name
+                        if option.id == workspace.id {
+                            Label(name, systemImage: "checkmark")
+                        } else {
+                            Text(name)
+                        }
+                    }
+                    .accessibilityIdentifier("home-workspace-\(option.id)")
+                }
+            }
+        } label: {
+            avatarImage
+        }
+        .accessibilityLabel(ChatStrings.homeProfileAndSettings)
+        .accessibilityIdentifier("home-avatar")
     }
 }

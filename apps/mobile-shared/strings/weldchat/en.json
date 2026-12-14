@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Back",
-    "more": "More"
+    "more": "More",
+    "filter": "Filter"
   },
   "tabs": {
     "home": "Home",
@@ -123,7 +124,7 @@
     "speaker": "Speaker",
     "returnToCall": "Return to call",
     "endCall": "End call",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Incoming voice call",
     "incomingVideo": "Incoming video call",
     "unknownCaller": "Incoming call",
@@ -243,7 +244,14 @@
     "leaveCall": "Leave call",
     "minimize": "Minimize call",
     "voiceCall": "Voice call",
-    "videoCall": "Video call"
+    "videoCall": "Video call",
+    "speaker": "Speaker",
+    "video": "Video",
+    "mute": "Mute",
+    "more": "More",
+    "end": "End",
+    "share": "Share",
+    "addPeople": "Add people"
   },
   "member": {
     "fallbackName": "Team member",
@@ -423,7 +431,13 @@
     "play": "Play",
     "pause": "Pause",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Mention someone"
+    "mentionSomeone": "Mention someone",
+    "formatting": "Formatting",
+    "bold": "Bold",
+    "italic": "Italic",
+    "underline": "Underline",
+    "strikethrough": "Strikethrough",
+    "code": "Code"
   },
   "messageActions": {
     "reactWithEmoji": "React with emoji",

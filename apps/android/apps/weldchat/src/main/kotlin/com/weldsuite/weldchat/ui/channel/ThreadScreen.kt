@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,6 +32,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -38,6 +40,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
@@ -81,6 +86,7 @@ fun ThreadScreen(
 ) {
     val notify = LocalNotify.current
     val scope = rememberCoroutineScope()
+    val focusManager = LocalFocusManager.current
     val replyFailed = stringResource(R.string.weldchat_thread_reply_failed)
     var parent by remember { mutableStateOf<ChatMessage?>(null) }
     var replies by remember { mutableStateOf<List<ChatMessage>>(emptyList()) }
@@ -100,6 +106,9 @@ fun ThreadScreen(
     }
     val rows = MessageLayout.chronological(replies)
     val listState = rememberLazyListState()
+    // The floating composer's height, which the replies keep clear of at the bottom.
+    var composerHeight by remember { mutableIntStateOf(0) }
+    val composerInset = with(LocalDensity.current) { composerHeight.toDp() }
 
     /** The parent by id (it may be older than the channel's first page) and its replies. */
     suspend fun load() {
@@ -182,68 +191,88 @@ fun ThreadScreen(
                 .consumeWindowInsets(padding)
                 .imePadding(),
         ) {
-            PullToRefreshBox(
-                isRefreshing = refreshing,
-                onRefresh = {
-                    scope.launch {
-                        refreshing = true
-                        load()
-                        refreshing = false
-                    }
-                },
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-            ) {
-                val root = parent
-                when {
-                    root == null && loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(Modifier.tagged("thread-loading"))
-                    }
-                    root == null && loadError != null -> LoadErrorState(loadError, onRetry = { scope.launch { load() } })
-                    else -> LazyColumn(
-                        state = listState,
-                        reverseLayout = true,
-                        modifier = Modifier.fillMaxSize().tagged("thread-list"),
-                    ) {
-                        val drawn = rows.asReversed()
-                        itemsIndexed(drawn, key = { _, reply -> reply.id }) { index, reply ->
-                            val previous = rows.getOrNull(rows.size - 2 - index)
-                            MessageRow(
-                                message = reply,
-                                compact = MessageLayout.isCompact(reply, previous),
-                                names = names,
-                                selfId = userId,
-                                actions = actions,
-                                interactive = false,
-                            )
+            // The replies run on under the floating composer, as on iOS.
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                PullToRefreshBox(
+                    isRefreshing = refreshing,
+                    onRefresh = {
+                        scope.launch {
+                            refreshing = true
+                            load()
+                            refreshing = false
                         }
-                        if (root != null) {
-                            if (rows.isNotEmpty()) item(key = "count") { ReplyCountDivider(rows.size) }
-                            // The thread link belongs to the channel, not here.
-                            item(key = "parent") {
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    val root = parent
+                    when {
+                        root == null && loading -> Box(Modifier.fillMaxSize().padding(bottom = composerInset), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(Modifier.tagged("thread-loading"))
+                        }
+                        root == null && loadError != null -> Box(Modifier.fillMaxSize().padding(bottom = composerInset)) {
+                            LoadErrorState(loadError, onRetry = { scope.launch { load() } })
+                        }
+                        else -> LazyColumn(
+                            state = listState,
+                            reverseLayout = true,
+                            // The 24dp between the last reply and the composer over the list.
+                            contentPadding = PaddingValues(bottom = composerInset + Tokens.Spacing.xl),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                // A tap on the replies, or beside the field, puts the keyboard away.
+                                .clearFocusOnTap { focusManager.clearFocus() }
+                                .tagged("thread-list"),
+                        ) {
+                            val drawn = rows.asReversed()
+                            itemsIndexed(drawn, key = { _, reply -> reply.id }) { index, reply ->
+                                val previous = rows.getOrNull(rows.size - 2 - index)
+                                val next = rows.getOrNull(rows.size - index)
                                 MessageRow(
-                                    message = root.copy(threadReplyCount = 0),
-                                    compact = false,
+                                    message = reply,
+                                    compact = MessageLayout.isCompact(reply, previous),
                                     names = names,
                                     selfId = userId,
                                     actions = actions,
                                     interactive = false,
+                                    endsRun = MessageLayout.endsRun(reply, next),
                                 )
+                            }
+                            if (root != null) {
+                                if (rows.isNotEmpty()) item(key = "count") { ReplyCountDivider(rows.size) }
+                                // The thread link belongs to the channel, not here.
+                                item(key = "parent") {
+                                    MessageRow(
+                                        message = root.copy(threadReplyCount = 0),
+                                        compact = false,
+                                        names = names,
+                                        selfId = userId,
+                                        actions = actions,
+                                        interactive = false,
+                                    )
+                                }
                             }
                         }
                     }
                 }
+                Box(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .onSizeChanged { composerHeight = it.height },
+                ) {
+                    ThreadComposer(
+                        input = input,
+                        onInputChange = { input = it },
+                        candidates = MentionText.mentionQuery(input.text)?.let { ChannelRules.mentionCandidates(it, agents, store.roster) },
+                        onMention = { candidate ->
+                            val next = MentionText.insertMention(input.text, candidate.userId)
+                            input = TextFieldValue(next, TextRange(next.length))
+                        },
+                        sending = sending,
+                        onSend = ::send,
+                    )
+                }
             }
-            ThreadComposer(
-                input = input,
-                onInputChange = { input = it },
-                candidates = MentionText.mentionQuery(input.text)?.let { ChannelRules.mentionCandidates(it, agents, store.roster) },
-                onMention = { candidate ->
-                    val next = MentionText.insertMention(input.text, candidate.userId)
-                    input = TextFieldValue(next, TextRange(next.length))
-                },
-                sending = sending,
-                onSend = ::send,
-            )
         }
     }
 
@@ -280,18 +309,20 @@ private fun ThreadComposer(
 ) {
     val canSend = !sending && input.text.isNotBlank()
     Column(
-        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(start = Tokens.Spacing.s, end = Tokens.Spacing.s, bottom = Tokens.Spacing.s),
+        Modifier.fillMaxWidth().padding(bottom = 4.dp),
         verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.xs),
     ) {
         if (candidates != null) MentionPicker(candidates, onSelect = onMention)
-        ComposerFrame {
-            ComposerField(
-                value = input,
-                onValueChange = onInputChange,
-                placeholder = stringResource(R.string.weldchat_thread_reply_placeholder),
-                modifier = Modifier.padding(start = 10.dp, end = 4.dp, top = 6.dp, bottom = 10.dp).tagged("thread-input"),
-            )
-            ComposerActions(send = { ComposerSendButton(canSend = canSend, sending = sending, tag = "thread-send", onClick = onSend) }) {}
-        }
+        // The glass composer, as in the conversation, without attach or voice.
+        GlassComposer(
+            placeholder = stringResource(R.string.weldchat_thread_reply_placeholder),
+            value = input,
+            onValueChange = onInputChange,
+            inputTag = "thread-input",
+            canSend = canSend,
+            sending = sending,
+            sendTag = "thread-send",
+            onSend = onSend,
+        )
     }
 }

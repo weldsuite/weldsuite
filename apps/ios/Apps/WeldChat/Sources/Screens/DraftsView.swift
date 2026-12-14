@@ -28,9 +28,10 @@ struct DraftsView: View {
                     Button {
                         navigator.openConversation(channelID: draft.channelID, name: draft.channelName, type: draft.isDM ? "dm" : nil)
                     } label: {
-                        row(draft, names: names)
+                        DraftListRow(draft: draft, names: names)
                     }
                     .buttonStyle(.plain)
+                    .chatListRow(first: draft.id == drafts.first?.id)
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                         Button(role: .destructive) {
                             delete(draft)
@@ -49,80 +50,65 @@ struct DraftsView: View {
         .task { await load() }
     }
 
-    /// The platform's draft row: the conversation's # (or a DM's bubble) in
-    /// grey, its name, what was typed, and when.
-    private func row(_ draft: DraftItem, names: [String: String]) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: draft.isDM ? "bubble.left" : "number")
-                .font(.system(size: 15))
-                .foregroundStyle(Tokens.Palette.mutedForeground)
-                .frame(width: 24, height: 24)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: Tokens.Spacing.s) {
-                    Text(draft.channelName)
-                        .font(.inter(.subheadline, weight: .medium))
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                    if let date = WeldDate.parse(draft.updatedAt) {
-                        Text(ChatDates.draftTime(date))
-                            .font(.inter(.caption))
-                            .foregroundStyle(Tokens.Palette.mutedForeground)
-                    }
-                }
-                Text(MentionText.plainText(draft.content, names: names))
-                    .font(.inter(size: 13))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-                    .lineLimit(2)
-            }
-        }
-        .padding(.vertical, 6)
-        .contentShape(Rectangle())
-    }
-
-    /// The drafts, each with its conversation's name: from Home's lists when
-    /// it is there, else from the channel itself.
     private func load() async {
         do {
-            let raw = try await store.listDrafts(channelID: nil)
-            let dms = store.dms
-            let channels = store.channels
-            var items: [DraftItem] = []
-            await withTaskGroup(of: DraftItem?.self) { group in
-                for draft in raw {
-                    guard let channelID = draft.channelID else { continue }
-                    if let known = SavedRules.knownConversation(channelID, dms: dms, channels: channels) {
-                        items.append(DraftItem(
-                            id: draft.id,
-                            channelID: channelID,
-                            channelName: known.name,
-                            isDM: known.isDM,
-                            content: draft.content,
-                            updatedAt: draft.updatedAt
-                        ))
-                        continue
-                    }
-                    group.addTask {
-                        let channel = try? await store.channel(channelID)
-                        return DraftItem(
-                            id: draft.id,
-                            channelID: channelID,
-                            channelName: channel?.name ?? channelID,
-                            isDM: channel?.isDM ?? false,
-                            content: draft.content,
-                            updatedAt: draft.updatedAt
-                        )
-                    }
-                }
-                for await item in group {
-                    if let item { items.append(item) }
-                }
-            }
-            drafts = SavedRules.sortedDrafts(items)
+            drafts = try await Self.items(store: store, known: Self.known(store))
             error = nil
         } catch {
             self.error = APIError.from(error)
         }
         loading = false
+    }
+
+    /// The DMs and channels the app has, by id, as chat list rows.
+    static func known(_ store: ChatStore) -> [String: ChatListItem] {
+        var known: [String: ChatListItem] = [:]
+        for dm in store.dms { known[dm.id] = .dm(dm) }
+        for channel in store.channels where known[channel.id] == nil { known[channel.id] = .channel(channel, isPinned: false) }
+        return known
+    }
+
+    /// The drafts, newest first, each with its conversation: from what the
+    /// app already has (`known`, by id), else from the channel itself.
+    static func items(store: ChatStore, known: [String: ChatListItem]) async throws -> [DraftItem] {
+        let raw = try await store.listDrafts(channelID: nil)
+        var items: [DraftItem] = []
+        await withTaskGroup(of: DraftItem?.self) { group in
+            for draft in raw {
+                guard let channelID = draft.channelID else { continue }
+                if let item = known[channelID] {
+                    var isDM = false
+                    if case .dm = item { isDM = true }
+                    if case let .channel(channel, _) = item { isDM = channel.isDM }
+                    items.append(DraftItem(
+                        id: draft.id,
+                        channelID: channelID,
+                        channelName: item.name,
+                        isDM: isDM,
+                        content: draft.content,
+                        updatedAt: draft.updatedAt,
+                        conversation: item
+                    ))
+                    continue
+                }
+                group.addTask {
+                    let channel = try? await store.channel(channelID)
+                    return DraftItem(
+                        id: draft.id,
+                        channelID: channelID,
+                        channelName: channel?.name ?? channelID,
+                        isDM: channel?.isDM ?? false,
+                        content: draft.content,
+                        updatedAt: draft.updatedAt,
+                        conversation: channel.map { .channel($0, isPinned: false) }
+                    )
+                }
+            }
+            for await item in group {
+                if let item { items.append(item) }
+            }
+        }
+        return SavedRules.sortedDrafts(items)
     }
 
     private func delete(_ draft: DraftItem) {

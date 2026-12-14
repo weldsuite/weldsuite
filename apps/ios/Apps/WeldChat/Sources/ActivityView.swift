@@ -2,67 +2,62 @@ import SwiftUI
 import WeldCore
 import WeldUI
 
-/// Activity, as the platform's: what asks for your attention (mentions,
-/// replies in your threads, missed calls; a DM's messages show in the DM),
-/// grouped by kind; unread rows washed blue with a bar. A tap marks it read
-/// and opens the conversation.
+/// Activity, as the platform's: what asks for your attention (mentions and
+/// replies in your threads; a DM's messages show in the DM, missed calls on
+/// the Calls tab), newest first, in the chat list's rows; the header's filter
+/// circle picks All, Unread, Mentions or Replies. A tap marks it read and opens
+/// the conversation.
 struct ActivityView: View {
     let env: AppEnvironment
     let store: ChatStore
     let person: Person
+    let workspace: WorkspaceRef
+    let workspaces: [WorkspaceRef]
 
     @Environment(ChatNavigator.self) private var navigator
     @State private var state = LoadState<[ActivityNotification]>()
+    @State private var filter: ActivityFilter = .all
 
     var body: some View {
         let names = store.memberNames
-        let groups = grouped(state.data ?? [])
+        let items = (state.data ?? [])
+            .filter(filter.includes)
+            .sorted { DmLogic.time($0.createdAt) > DmLogic.time($1.createdAt) }
         List {
             if state.isFirstLoad {
                 ProgressView().frame(maxWidth: .infinity).listRowSeparator(.hidden)
             } else if state.data == nil {
                 LoadErrorView(error: state.error) { await load() }
                     .listRowSeparator(.hidden)
-            } else if groups.isEmpty {
+            } else if items.isEmpty, filter != .all, state.data?.isEmpty == false {
+                // Activity, but none of it what the filter asks for.
+                ChatEmptyState(title: ChatStrings.searchNoResults, description: nil, symbol: "line.3.horizontal.decrease")
+                    .listRowSeparator(.hidden)
+            } else if items.isEmpty {
                 ChatEmptyState(title: ChatStrings.activityEmptyTitle, description: ChatStrings.activityEmptyHint, symbol: "at")
                     .listRowSeparator(.hidden)
             } else {
-                ForEach(groups, id: \.category) { group in
-                    Section {
-                        ForEach(group.items) { item in
-                            Button {
-                                open(item)
-                            } label: {
-                                ActivityRow(item: item, names: names, roster: store.roster, dms: store.dms)
-                            }
-                            .buttonStyle(.plain)
-                            .listRowInsets(EdgeInsets())
-                            .listRowBackground(item.isRead ? Tokens.Palette.background : ChatColors.activityUnread)
-                            .listRowSeparatorTint(Tokens.Palette.border.opacity(0.7))
-                            .accessibilityIdentifier("activity-row-\(item.id)")
-                        }
-                    } header: {
-                        ListGroupHeader(label: Self.label(group.category), count: group.items.count)
-                            .listRowInsets(EdgeInsets())
+                ForEach(items) { item in
+                    Button {
+                        open(item)
+                    } label: {
+                        ActivityRow(item: item, names: names, roster: store.roster, dms: store.dms)
                     }
+                    .buttonStyle(.plain)
+                    // The same lines as the chat list on Home.
+                    .chatListRow(first: item.id == items.first?.id)
+                    .accessibilityIdentifier("activity-row-\(item.id)")
                 }
             }
         }
         .listStyle(.plain)
         .environment(\.defaultMinListRowHeight, 0)
-        .navigationTitle(ChatStrings.tabsActivity)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    markAllRead()
-                } label: {
-                    Image(systemName: "checkmark.circle")
-                }
-                .disabled(!(state.data ?? []).contains { !$0.isRead })
-                .accessibilityLabel(ChatStrings.activityMarkAllRead)
-                .accessibilityIdentifier("activity-mark-all-read")
-            }
-        }
+        // No title: the tabs' header (`chatHeader`) is the top.
+        .navigationBarTitleDisplayMode(.inline)
+        // The tabs' header, with the filter in its own circle before search.
+        .chatHeader(env: env, person: person, workspace: workspace, workspaces: workspaces, filter: {
+            ListFilterMenu(options: ActivityFilter.allCases, selection: $filter, label: { $0.label }, identifier: "activity-filter")
+        })
         .refreshable { await load() }
         .task {
             await store.loadRosterIfNeeded()
@@ -80,14 +75,6 @@ struct ActivityView: View {
             state = LoadState(data: state.data, error: APIError.from(error))
         }
         await store.loadActivityUnread()
-    }
-
-    /// The platform's groups, in its order, empty ones left out.
-    private func grouped(_ items: [ActivityNotification]) -> [ActivitySection] {
-        ChatLogic.ActivityCategory.allCases.compactMap { category in
-            let rows = items.filter { ChatLogic.activityCategory($0.notificationType) == category }
-            return rows.isEmpty ? nil : ActivitySection(category: category, items: rows)
-        }
     }
 
     static func label(_ category: ChatLogic.ActivityCategory) -> String {
@@ -113,12 +100,6 @@ struct ActivityView: View {
         }
     }
 
-    private func markAllRead() {
-        state.data = state.data?.map(read)
-        store.setActivityUnread(0)
-        Task { try? await store.markAllActivityRead() }
-    }
-
     private func read(_ item: ActivityNotification) -> ActivityNotification {
         var next = item
         next.isRead = true
@@ -126,10 +107,16 @@ struct ActivityView: View {
     }
 }
 
-/// One activity row, as the platform's: the actor's small avatar with the
-/// kind's icon in its corner, the title (mentions as chips; medium while
-/// unread), the message under it, and when.
+/// One activity row, as a row of the chat list on Home: the actor's avatar,
+/// the title (bold while unread) and when, the message under it on two
+/// lines, and while unread Home's blue circle under the time with the kind's
+/// icon in it (@ for a mention, the reply arrow for a reply).
 private struct ActivityRow: View {
+    /// The chat list's measures (Home's `ChatListRow`).
+    static let avatarSize: CGFloat = 28
+    static let avatarTop: CGFloat = 3
+    static let avatarGap: CGFloat = 10
+
     let item: ActivityNotification
     let names: [String: String]
     let roster: [TeamMember]
@@ -137,6 +124,8 @@ private struct ActivityRow: View {
 
     var body: some View {
         let category = ChatLogic.activityCategory(item.notificationType)
+        let unread = !item.isRead
+        let muted = Tokens.Palette.mutedForeground
         // The feed names nobody: the actor from the workspace's people, as the platform does.
         let actor = item.actorID.flatMap { id in roster.first { $0.userID == id } }
         let actorName = item.actorName ?? actor?.displayName
@@ -147,59 +136,86 @@ private struct ActivityRow: View {
         }
         // A missed call's body is the push's "Tap to call back": the row itself does that.
         let detail = (item.body ?? "").isEmpty || category == .calls ? nil : item.body
-        HStack(alignment: detail == nil ? .center : .top, spacing: 10) {
-            ChatAvatar(name: actorName ?? "?", url: actorAvatar, size: 26)
-                .overlay(alignment: .bottomTrailing) {
-                    Image(systemName: Self.symbol(category))
-                        .font(.system(size: 7, weight: .bold))
-                        .foregroundStyle(Tokens.Palette.foreground)
-                        .frame(width: 14, height: 14)
-                        .background(Tokens.Palette.background, in: Circle())
-                        .offset(x: 3, y: 3)
+        HStack(alignment: .top, spacing: Self.avatarGap) {
+            ChatAvatar(name: actorName ?? "?", url: actorAvatar, size: Self.avatarSize)
+                .padding(.top, Self.avatarTop)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.s) {
+                    (
+                        Text(MentionText.plainText(item.title, names: names))
+                            .font(.inter(.callout, weight: unread ? .semibold : .medium))
+                            .foregroundColor(Tokens.Palette.foreground.opacity(unread ? 1 : 0.85))
+                        + Text(inChannel.map { " \($0)" } ?? "")
+                            .font(.inter(.callout))
+                            .foregroundColor(muted)
+                    )
+                    .lineLimit(1)
+                    Spacer(minLength: Tokens.Spacing.s)
+                    Text(ChatDates.rowDate(item.createdAt))
+                        .font(.inter(.footnote, weight: unread ? .semibold : .regular))
+                        .foregroundStyle(unread ? Tokens.Palette.foreground : muted)
+                        .fixedSize()
                 }
-                .padding(.top, detail == nil ? 0 : 1)
-            VStack(alignment: .leading, spacing: 2) {
-                (
-                    Text(MessageTextStyle.attributed(item.title, names: names))
-                        .font(.inter(.subheadline, weight: item.isRead ? .regular : .medium))
-                        .foregroundColor(item.isRead ? Tokens.Palette.foreground.opacity(0.8) : Tokens.Palette.foreground)
-                    + Text(inChannel.map { " \($0)" } ?? "")
-                        .font(.inter(.subheadline))
-                        .foregroundColor(Tokens.Palette.mutedForeground)
-                )
-                .lineLimit(1)
-                if let detail {
-                    Text(MessageTextStyle.attributed(detail, names: names))
-                        .font(.inter(.caption))
-                        .foregroundStyle(Tokens.Palette.mutedForeground)
-                        .lineLimit(1)
+                if detail != nil || unread {
+                    HStack(alignment: .top, spacing: Tokens.Spacing.s) {
+                        // Two lines, as the chat list's, so the rows line up.
+                        Text(detail.map { MentionText.plainText($0, names: names) } ?? "")
+                            .font(.inter(.subheadline))
+                            .foregroundStyle(unread ? Tokens.Palette.foreground.opacity(0.85) : muted)
+                            .lineLimit(2, reservesSpace: detail != nil)
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        if unread {
+                            Image(Self.icon(category))
+                                .renderingMode(.template)
+                                .resizable()
+                                .frame(width: 12, height: 12)
+                                .foregroundStyle(.white)
+                                .frame(width: 20, height: 20)
+                                .background(UnreadMarks.fill, in: Circle())
+                                .padding(.top, 1)
+                                .accessibilityLabel(ChatStrings.dmsFilterUnread)
+                        }
+                    }
                 }
-            }
-            Spacer(minLength: 0)
-            if let date = WeldDate.parse(item.createdAt) {
-                Text(ChatDates.activityTime(date)).font(.inter(.caption)).foregroundStyle(Tokens.Palette.mutedForeground)
             }
         }
         .padding(.horizontal, Tokens.Spacing.l)
-        .padding(.vertical, Tokens.Spacing.m)
-        .overlay(alignment: .leading) {
-            if !item.isRead { Rectangle().fill(ChatColors.activityBar).frame(width: 2) }
-        }
+        .padding(.vertical, 14)
         .contentShape(Rectangle())
     }
 
-    static func symbol(_ category: ChatLogic.ActivityCategory) -> String {
+    static func icon(_ category: ChatLogic.ActivityCategory) -> String {
         switch category {
-        case .mentions: "at"
-        case .replies: "arrowshape.turn.up.left.fill"
-        case .calls: "phone.arrow.down.left"
-        case .other: "person.fill"
+        case .mentions: "lucide-at-sign"
+        case .replies: "lucide-reply"
+        case .calls: "lucide-phone-missed"
+        case .other: "lucide-user"
         }
     }
 }
 
-/// A group of Activity.
-private struct ActivitySection {
-    let category: ChatLogic.ActivityCategory
-    let items: [ActivityNotification]
+/// What Activity shows: everything, only what's unread, or one kind.
+enum ActivityFilter: CaseIterable, Hashable {
+    case all, unread, mentions, replies
+
+    var label: String {
+        switch self {
+        case .all: ChatStrings.dmsFilterAll
+        case .unread: ChatStrings.dmsFilterUnread
+        case .mentions: ChatStrings.activityMentions
+        case .replies: ChatStrings.activityReplies
+        }
+    }
+
+    func includes(_ item: ActivityNotification) -> Bool {
+        let category = ChatLogic.activityCategory(item.notificationType)
+        switch self {
+        case .all: return true
+        case .unread: return !item.isRead
+        case .mentions: return category == .mentions
+        case .replies: return category == .replies
+        }
+    }
 }
+

@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Retro",
-    "more": "Plura"
+    "more": "Plura",
+    "filter": "Filtra"
   },
   "tabs": {
     "home": "Domus",
@@ -123,7 +124,7 @@
     "speaker": "Loquens",
     "returnToCall": "Redire ad vocationem",
     "endCall": "Vocationem finire",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Vocatio vocalis adveniens",
     "incomingVideo": "Vocatio visualis adveniens",
     "unknownCaller": "Vocatio ingrediens",
@@ -243,7 +244,14 @@
     "leaveCall": "Vocationem relinquere",
     "minimize": "Minuere vocationem",
     "voiceCall": "Vocatio vocalis",
-    "videoCall": "Vocatio visifica"
+    "videoCall": "Vocatio visifica",
+    "speaker": "Loquens",
+    "video": "Video",
+    "mute": "Silentium imponere",
+    "more": "Plura",
+    "end": "Finis",
+    "share": "Communica",
+    "addPeople": "Addere personas"
   },
   "member": {
     "fallbackName": "Socius turmae",
@@ -423,7 +431,13 @@
     "play": "Ludere",
     "pause": "Intermittere",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Aliquem commemorare"
+    "mentionSomeone": "Aliquem commemorare",
+    "formatting": "Formatio",
+    "bold": "Audax",
+    "italic": "Cursivum",
+    "underline": "Subductum",
+    "strikethrough": "Transversim lineatum",
+    "code": "Codex"
   },
   "messageActions": {
     "reactWithEmoji": "Reagere cum emoji",

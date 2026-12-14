@@ -33,6 +33,8 @@ struct ChatChannel: Identifiable, Equatable {
     var unreadMentionCount: Int
     var pinnedBy: [String]
     var members: [ChannelMemberInfo]
+    /// Messages from others since `lastReadAt`; 0 also when the server doesn't count them.
+    var unreadCount = 0
 
     var isPrivate: Bool { type == "private" }
     var isDM: Bool { type == "dm" }
@@ -171,6 +173,8 @@ struct RecordChat: Identifiable, Equatable {
     var isMuted: Bool
     var lastReadAt: String?
     var unreadMentionCount: Int
+    /// Messages from others since `lastReadAt`; 0 also when the server doesn't count them.
+    var unreadCount = 0
 
     var displayName: String { RecordChatRules.name(entityDisplayName: entityDisplayName, name: name) }
 }
@@ -451,8 +455,12 @@ final class ChatStore {
         if let drafts = try? await listDrafts(channelID: nil) { draftCount = drafts.count }
     }
 
+    /// The Activity tab's badge: its unread mentions and replies among the
+    /// newest 100. Counted here, not by the server's unread count, which
+    /// also counts the missed calls the Calls tab has.
     func loadActivityUnread() async {
-        if let count = try? await unreadActivityCount() { activityUnread = count }
+        guard let rows = try? await listActivity(limit: 100) else { return }
+        activityUnread = rows.filter { !$0.isRead && ChatLogic.isActivityItem(category: $0.category, type: $0.notificationType) }.count
     }
 
     func setActivityUnread(_ count: Int) {
@@ -1366,7 +1374,8 @@ final class ChatStore {
             hasReadState: row.unreadMentionCount != nil,
             unreadMentionCount: row.unreadMentionCount ?? 0,
             pinnedBy: row.metadata?.pinnedBy ?? [],
-            members: (row.members ?? []).map(member)
+            members: (row.members ?? []).map(member),
+            unreadCount: row.unreadCount ?? 0
         )
     }
 
@@ -1448,7 +1457,8 @@ final class ChatStore {
             currentUserID: currentUserID,
             isMuted: row.isMuted ?? false,
             lastMessagePreview: row.lastMessagePreview,
-            isArchived: row.isArchived ?? false
+            isArchived: row.isArchived ?? false,
+            unreadCount: row.unreadCount ?? 0
         )
     }
 
@@ -1464,7 +1474,8 @@ final class ChatStore {
             isFollowing: row.isFollowing,
             isMuted: row.isMuted,
             lastReadAt: row.lastReadAt,
-            unreadMentionCount: row.unreadMentionCount
+            unreadMentionCount: row.unreadMentionCount,
+            unreadCount: row.unreadCount ?? 0
         )
     }
 
