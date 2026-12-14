@@ -1,7 +1,4 @@
-'use client'
-
 import { useInView } from 'framer-motion'
-import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 
 import { useSectionStore } from '@/components/SectionProvider'
@@ -50,7 +47,7 @@ function Anchor({
   children: React.ReactNode
 }>) {
   return (
-    <Link
+    <a
       href={`#${id}`}
       className="group text-inherit no-underline hover:text-inherit"
     >
@@ -62,7 +59,7 @@ function Anchor({
         </div>
       )}
       {children}
-    </Link>
+    </a>
   )
 }
 

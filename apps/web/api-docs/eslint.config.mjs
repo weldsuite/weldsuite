@@ -1,10 +1,20 @@
-import { nextJsConfig } from '@weldsuite/eslint-config/next-js'
+import { config } from '@weldsuite/eslint-config/react-internal'
 
 /** @type {import("eslint").Linter.Config[]} */
 const eslintConfig = [
-  ...nextJsConfig,
+  ...config,
   {
-    ignores: ['.next/**', 'node_modules/**'],
+    ignores: ['dist/**', 'node_modules/**', 'src/routeTree.gen.ts'],
+  },
+  {
+    files: ['node/**/*.mjs', 'scripts/**/*.mjs', 'src/mdx/**/*.mjs'],
+    languageOptions: { globals: { process: 'readonly', console: 'readonly', Buffer: 'readonly' } },
+  },
+  {
+    // The Node server reads its settings when it starts (PORT, HOST): runtime
+    // configuration of the container, not inputs of a cached build.
+    files: ['node/**'],
+    rules: { 'turbo/no-undeclared-env-vars': 'off' },
   },
 ]
 

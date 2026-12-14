@@ -1009,6 +1009,11 @@ jobs:
       # server's range and encoding parsing.
       - name: Help site tests
         run: pnpm --filter docs test
+      # The API docs: every page compiles with a title, is in the navigation,
+      # links only to pages that exist and gives search the anchors its
+      # headings have; and the server's range and encoding parsing.
+      - name: API docs tests
+        run: pnpm --filter api-docs test
       # The WeldPass extension (fill policy, form detection, the save queue,
       # the worker, its OIDC session). Its Playwright run needs a browser and
       # runs on a release tag (release-weldpass-extension.yml).

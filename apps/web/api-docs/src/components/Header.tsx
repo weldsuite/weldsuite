@@ -1,9 +1,9 @@
 import clsx from 'clsx'
 import { motion, useScroll, useTransform } from 'framer-motion'
-import Link from 'next/link'
 import { forwardRef } from 'react'
 
 import { Button } from '@/components/Button'
+import { DocLink } from '@/components/DocLink'
 import { Logo } from '@/components/Logo'
 import {
   MobileNavigation,
@@ -24,12 +24,12 @@ function TopLevelNavItem({
 }>) {
   return (
     <li>
-      <Link
+      <DocLink
         href={href}
         className="text-sm/5 text-zinc-600 transition hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
       >
         {children}
-      </Link>
+      </DocLink>
     </li>
   )
 }
@@ -75,7 +75,7 @@ export const Header = forwardRef<
       <Search />
       <div className="flex items-center gap-5 lg:hidden">
         <MobileNavigation />
-        <CloseButton as={Link} href="/" aria-label="Home">
+        <CloseButton as={DocLink} href="/" aria-label="Home">
           <Logo className="h-6" />
         </CloseButton>
       </div>

@@ -64,18 +64,20 @@ function rehypeSlugify() {
   }
 }
 
+// Adds `export const <name> = <value>` for each export a page doesn't
+// declare itself (the home page writes its own `sections`).
 function rehypeAddMDXExports(getExports) {
   return (tree) => {
     let exports = Object.entries(getExports(tree))
 
     for (let [name, value] of exports) {
-      for (let node of tree.children) {
-        if (
+      let declared = tree.children.some(
+        (node) =>
           node.type === 'mdxjsEsm' &&
-          new RegExp(String.raw`export\s+const\s+${name}\s*=`).test(node.value)
-        ) {
-          return
-        }
+          new RegExp(String.raw`export\s+const\s+${name}\s*=`).test(node.value),
+      )
+      if (declared) {
+        continue
       }
 
       let exportStr = `export const ${name} = ${value}`
@@ -112,6 +114,21 @@ function getSections(node) {
   return sections
 }
 
+// The text of the page's first h1: its title in the browser tab when the
+// page has no `metadata` of its own.
+function getHeading(node) {
+  for (let child of node.children ?? []) {
+    if (child.type === 'element' && child.tagName === 'h1') {
+      return toString(child)
+    }
+    let heading = child.children ? getHeading(child) : null
+    if (heading) {
+      return heading
+    }
+  }
+  return null
+}
+
 export const rehypePlugins = [
   mdxAnnotations.rehype,
   rehypeParseCodeBlocks,
@@ -121,6 +138,7 @@ export const rehypePlugins = [
     rehypeAddMDXExports,
     (tree) => ({
       sections: `[${getSections(tree).join()}]`,
+      heading: JSON.stringify(getHeading(tree)),
     }),
   ],
 ]

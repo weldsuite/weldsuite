@@ -16,7 +16,7 @@
 useDefault = true
 
 [[allowlists]]
-description = "API-docs curl examples use a placeholder bearer token (apps/web/api-docs/**/page.mdx)"
+description = "API-docs curl examples use a placeholder bearer token (apps/web/api-docs/src/content/*.mdx)"
 regexes = [
   '''wsk_your_api_key''',
 ]

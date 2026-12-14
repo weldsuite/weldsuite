@@ -1,5 +1,6 @@
 import clsx from 'clsx'
-import Link from 'next/link'
+
+import { DocLink } from '@/components/DocLink'
 
 function ArrowIcon(props: Readonly<React.ComponentPropsWithoutRef<'svg'>>) {
   return (
@@ -30,7 +31,7 @@ type ButtonProps = {
   variant?: keyof typeof variantStyles
   arrow?: 'left' | 'right'
 } & (
-  | React.ComponentPropsWithoutRef<typeof Link>
+  | React.ComponentPropsWithRef<typeof DocLink>
   | (React.ComponentPropsWithoutRef<'button'> & { href?: undefined })
 )
 
@@ -75,8 +76,8 @@ export function Button({
   }
 
   return (
-    <Link className={className} {...props}>
+    <DocLink className={className} {...props}>
       {inner}
-    </Link>
+    </DocLink>
   )
 }

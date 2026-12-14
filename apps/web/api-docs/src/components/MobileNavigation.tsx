@@ -1,5 +1,3 @@
-'use client'
-
 import {
   Dialog,
   DialogBackdrop,
@@ -7,7 +5,7 @@ import {
   TransitionChild,
 } from '@headlessui/react'
 import { motion } from 'framer-motion'
-import { Suspense, createContext, useContext } from 'react'
+import { createContext, useContext } from 'react'
 import { create } from 'zustand'
 
 import { Header } from '@/components/Header'
@@ -113,9 +111,7 @@ export function MobileNavigation() {
         <ToggleIcon className="w-2.5 stroke-zinc-900 dark:stroke-white" />
       </button>
       {!isInsideMobileNavigation && (
-        <Suspense fallback={null}>
-          <MobileNavigationDialog isOpen={isOpen} close={close} />
-        </Suspense>
+        <MobileNavigationDialog isOpen={isOpen} close={close} />
       )}
     </IsInsideMobileNavigationContext.Provider>
   )

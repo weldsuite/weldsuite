@@ -1,13 +1,11 @@
-'use client'
-
 import {
   motion,
   useMotionTemplate,
   useMotionValue,
   type MotionValue,
 } from 'framer-motion'
-import Link from 'next/link'
 
+import { DocLink } from '@/components/DocLink'
 import { GridPattern } from '@/components/GridPattern'
 import { Heading } from '@/components/Heading'
 import { UsersIcon } from '@/components/icons/UsersIcon'
@@ -216,10 +214,10 @@ function Resource({ resource }: Readonly<{ resource: Resource }>) {
       <div className="relative rounded-2xl px-4 pt-16 pb-4">
         <ResourceIcon icon={resource.icon} />
         <h3 className="mt-4 text-sm/7 font-semibold text-zinc-900 dark:text-white">
-          <Link href={resource.href}>
+          <DocLink href={resource.href}>
             <span className="absolute inset-0 rounded-2xl" />
             {resource.name}
-          </Link>
+          </DocLink>
         </h3>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
           {resource.description}

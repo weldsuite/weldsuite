@@ -1,0 +1,232 @@
+export const metadata = {
+  title: 'Authentication',
+  description:
+    'Learn how to authenticate with the WeldSuite External API using API keys with fine-grained permission scopes.',
+}
+
+# Authentication
+
+The WeldSuite External API uses API key authentication with fine-grained permission scopes. Each API key belongs to one workspace and carries a set of scopes (`resource:action`) that control exactly which endpoints it can call. {{ className: 'lead' }}
+
+All requests go to the base URL `https://api.weldsuite.eu/v1`.
+
+---
+
+## API Key Authentication
+
+API keys are ideal for server-to-server integrations. Each key can be scoped down to the minimum permissions an integration needs.
+
+### Step 1: Create an API key
+
+Create an API key from your WeldSuite dashboard under **Settings → API Keys**. You can create either a **personal key** (acts as you) or a **workspace key** (shared, not tied to a user). During creation you choose which scopes to grant.
+
+<Note>
+  Your API key is shown only once and starts with the `wsk_` prefix. Store it securely, it grants access to your workspace data and cannot be retrieved after creation.
+</Note>
+
+### Step 2: Authenticate your requests
+
+Send the key in the `Authorization` header as a Bearer token (recommended), or in the `X-Api-Key` header:
+
+<Row>
+  <Col>
+
+    Either header is accepted on every request. The key is validated, and the request proceeds only if the key is active and holds the scope the endpoint requires, otherwise you receive `401 Unauthorized` or `403 Forbidden`.
+
+  </Col>
+  <Col sticky>
+
+    ```bash {{ title: 'Authorization: Bearer (recommended)' }}
+    curl https://api.weldsuite.eu/v1/people \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    ```bash {{ title: 'X-Api-Key header' }}
+    curl https://api.weldsuite.eu/v1/people \
+      -H "X-Api-Key: wsk_your_api_key"
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Scope-based authorization
+
+Every endpoint requires a specific `resource:action` scope. Read endpoints require `<resource>:read`; create, update, and delete endpoints require `<resource>:write`. If your key lacks the scope, the response is `403 Forbidden`:
+
+```json {{ title: '403 Forbidden' }}
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "Missing required scope: people:write"
+  }
+}
+```
+
+### How scopes match
+
+A required scope is satisfied if the key holds any of the following:
+
+<Properties>
+  <Property name="Exact match" type="people:read">
+    The exact scope string, e.g. `people:read`.
+  </Property>
+  <Property name="Resource wildcard" type="people:*">
+    `<resource>:*` grants every action on that resource, e.g. `people:*` covers `people:read` and `people:write`.
+  </Property>
+  <Property name="Global wildcard" type="*">
+    The reserved `*` scope grants access to every endpoint. Use with caution. The exceptions are the scopes that send email to people outside your workspace, `mail_messages:send`, `reach_inbox:reply` and `bound_campaigns:send`: they are only granted by name, never by `*` or `<resource>:*`.
+  </Property>
+</Properties>
+
+```text
+Key holds: ["people:read", "projects:*"]
+
+✅ GET  /v1/people        → has people:read
+❌ POST /v1/people        → missing people:write
+✅ GET  /v1/projects      → projects:* covers projects:read
+✅ POST /v1/projects      → projects:* covers projects:write
+```
+
+<Note>
+  Wildcards only collapse the **action**, not a domain. `companies:*` works; there is no `weldcrm:*` that spans multiple resources. Grant each resource wildcard you need, or `*` for full access.
+</Note>
+
+---
+
+## Scope reference
+
+Scopes are `resource:action`. Unless noted, each resource supports `:read` and `:write`.
+
+### WeldCRM
+
+- `companies:read` · `companies:write`
+- `people:read` · `people:write`
+- `leads:read` · `leads:write`
+- `opportunities:read` · `opportunities:write`
+- `activities:read` · `activities:write`
+- `quotes:read` · `quotes:write`
+- `pipelines:read` · `pipelines:write`
+- `pipeline_stages:read` · `pipeline_stages:write`
+
+### WeldFlow
+
+- `projects:read` · `projects:write`
+- `tasks:read` · `tasks:write`
+- `time_entries:read` · `time_entries:write`
+- `sprints:read` · `sprints:write`
+- `milestones:read` · `milestones:write`
+- `goals:read` · `goals:write`
+- `project_members:read` · `project_members:write`
+- `project_files:read` · `project_files:write`
+- `project_documents:read` · `project_documents:write`
+- `project_messages:read` · `project_messages:write`
+- `project_sheets:read`, read-only; no write scope
+- `project_labels:read` · `project_labels:write`
+- `task_comments:read` · `task_comments:write`
+- `task_tags:read` · `task_tags:write`
+- `whiteboards:read` · `whiteboards:write`, deprecated: use the WeldBoard scopes
+
+### WeldBoard
+
+- `boards:read` · `boards:write`
+
+### WeldChat
+
+- `channels:read` · `channels:write`
+- `channel_members:read` · `channel_members:write`
+- `chat_messages:read` · `chat_messages:write`
+- `chat_drafts:read` · `chat_drafts:write`
+- `chat_bookmarks:read` · `chat_bookmarks:write`
+- `chat_sections:read` · `chat_sections:write`
+
+### WeldCalendar
+
+- `calendars:read` · `calendars:write`
+- `calendar_events:read` · `calendar_events:write`
+
+### WeldDrive
+
+- `files:read` · `files:write`
+- `folders:read` · `folders:write`
+- `drive:read`, read-only; no write scope
+
+### WeldMail
+
+- `mail_accounts:read`, read-only; no write scope
+- `mail_messages:read` · `mail_messages:write`
+- `mail_messages:send`, named only: `*` and `mail_messages:*` do not grant it. See [Sending mail](/sending-mail)
+- `mail_labels:read` · `mail_labels:write`
+- `mail_folders:read` · `mail_folders:write`
+- `mail_drafts:read` · `mail_drafts:write`
+- `mail_attachments:read` · `mail_attachments:write`
+
+### WeldReach
+
+WeldReach is available on request only: until WeldSuite approves the workspace, these scopes return `403 APP_ACCESS_REQUIRED`. See the [WeldReach overview](/weldreach).
+
+- `reach_campaigns:read` · `reach_campaigns:write`, campaigns, steps, mailboxes, enrollments, launch, pause and resume, stats, overview and access
+- `reach_prospects:read` · `reach_prospects:write`, prospects, imports, lists and list members
+- `reach_settings:read` · `reach_settings:write`, the suppression list
+- `reach_inbox:read`, read-only; threads and the unread count
+- `reach_inbox:reply`, named only: `*` and `reach_inbox:*` do not grant it. See [Reply to a thread](/reach-threads#reply-to-a-thread)
+- `reach_mailboxes:read`, read-only; mailboxes and domains
+
+### WeldBound
+
+- `bound_settings:read`, read-only; topics
+- `bound_contacts:read` · `bound_contacts:write`, subscribe and unsubscribe an address and read its subscriptions
+- `bound_campaigns:read` · `bound_campaigns:write`, read campaigns and their reports; create and change drafts
+- `bound_campaigns:send`, named only: `*` and `bound_campaigns:*` do not grant it. Schedules a campaign to its subscribers. See [Schedule a campaign](/bound-campaigns#schedule-a-campaign)
+
+### WeldPanel
+
+- `panel:read`, read-only; projects, queries, saved reports and their results, dashboards, cohorts, event names and tracked people (`/v1/panel/*`). A personal key also sees its owner's private reports; a workspace key sees shared ones only
+
+---
+
+## Plans
+
+The External API is available on every plan, Free included. Plans differ only in their [rate limits](#rate-limits).
+
+For performance, key validation is cached for about 5 minutes after first use, so revoking a key takes effect within that window.
+
+---
+
+## Rate limits
+
+Requests are rate-limited per workspace, by plan:
+
+| Plan | Limit |
+|------|-------|
+| Free | 60 requests / minute |
+| Starter | 300 requests / minute |
+| Business | 1,000 requests / minute |
+| Enterprise | 5,000 requests / minute |
+
+The limit is shared: requests made with the workspace's API keys, its app tokens and its MCP server connections all count toward the same minute.
+
+On a plan with a limit, every response includes `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset` (when the current minute ends, in Unix seconds). Exceeding the limit returns `429` with `code: "RATE_LIMITED"` and a `Retry-After` header.
+
+`POST /v1/oauth/token` has its own limits, before any workspace is known: 30 requests a minute per IP address, and 10 failed attempts (a wrong `client_secret`) a minute per `client_id` from one IP address. Successful requests don't count against the `client_id`. Past a limit, the endpoint answers `429` with `error: "rate_limited"` and a `Retry-After` header. A token is valid for an hour, so a backend only needs a new one about once an hour.
+
+---
+
+## Common authentication errors
+
+| Status | `code` | Cause | Fix |
+|--------|--------|-------|-----|
+| 401 | `UNAUTHORIZED` | Key missing, malformed, revoked, or expired | Check the key / create a new one |
+| 403 | `FORBIDDEN` | Key lacks the required scope | Create a key with the right scope |
+| 403 | `APP_ACCESS_REQUIRED` | The workspace has no approved access to an on-request module such as [WeldReach](/weldreach) | Request access in the WeldSuite app store |
+
+---
+
+## Best practices
+
+1. **Least privilege**, grant only the scopes an integration needs; prefer `:read` where possible.
+2. **One key per integration**, makes revocation and auditing easy.
+3. **Never commit keys**, use environment variables or a secret manager.
+4. **Rotate regularly**, create new keys periodically and revoke old ones.
+5. **Prefer workspace keys** for shared automations so the key survives staff changes.

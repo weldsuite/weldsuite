@@ -1,11 +1,11 @@
 import clsx from 'clsx'
-import Link from 'next/link'
 
+import { DocLink } from '@/components/DocLink'
 import { Feedback } from '@/components/Feedback'
 import { Heading } from '@/components/Heading'
 import { Prose } from '@/components/Prose'
 
-export const a = Link
+export const a = DocLink
 export { Button } from '@/components/Button'
 export { CodeGroup, Code as code, Pre as pre } from '@/components/Code'
 export {
