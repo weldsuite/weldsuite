@@ -163,11 +163,21 @@ jobs:
   # rust-cache saves from main only (a pull request restores), and also when a
   # step failed (`cache-on-failure`): a main run whose tests fail has still
   # compiled the dependencies the next run needs.
+  #
+  # Both can run on WeldSuite's own runner instead (weldsuite-deploy,
+  # eu/hetzner/README.md, "The CI runner"): a VM on the Helsinki server that
+  # keeps its Cargo target dir between jobs (CARGO_TARGET_DIR, set there),
+  # so rust-cache is skipped on it. It takes pushes and pull requests from
+  # this repository's own branches once the repository variable
+  # RUST_CHECKS_RUNNER is "hetzner"; any other value, or none, puts them back
+  # on GitHub's runners. Pull requests from forks never run on it: it runs
+  # whatever code the job checks out. It runs one job at a time, so build and
+  # test run one after the other there; their services listen on fixed ports.
   rust-checks-build:
     name: Rust · checks (build)
     needs: [changes]
     if: ${{ !cancelled() && needs.changes.outputs.rust != 'false' }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUST_CHECKS_RUNNER == 'hetzner' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted", "hetzner-ci"]') || 'ubuntu-latest' }}
     timeout-minutes: 30
     env:
       CARGO_PROFILE_DEV_DEBUG: line-tables-only
@@ -186,6 +196,7 @@ jobs:
         working-directory: rust
         run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
+        if: runner.environment == 'github-hosted'
         with:
           workspaces: rust
           save-if: ${{ github.event_name != 'pull_request' }}
@@ -212,14 +223,14 @@ jobs:
         run: |
           set -euo pipefail
           for _ in $(seq 1 60); do docker exec pg pg_isready -U weldsuite >/dev/null 2>&1 && break; sleep 1; done
-          pnpm exec tsx scripts/rust-realtime-parity.ts --bin rust/target/debug/weldsuite \
+          pnpm exec tsx scripts/rust-realtime-parity.ts --bin "${CARGO_TARGET_DIR:-rust/target}/debug/weldsuite" \
             --pg postgres://weldsuite:weldsuite@127.0.0.1:5432/scratch --valkey "$WELDSUITE_TEST_VALKEY_URL"
 
   rust-checks-test:
     name: Rust · checks (test)
     needs: [changes]
     if: ${{ !cancelled() && needs.changes.outputs.rust != 'false' }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUST_CHECKS_RUNNER == 'hetzner' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted", "hetzner-ci"]') || 'ubuntu-latest' }}
     # main runs this in 22-28 minutes; a pull request that changes Cargo.lock
     # compiles its new crates without a cache (save-if below) and takes longer.
     timeout-minutes: 45
@@ -273,6 +284,7 @@ jobs:
         working-directory: rust
         run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
+        if: runner.environment == 'github-hosted'
         with:
           workspaces: rust
           save-if: ${{ github.event_name != 'pull_request' }}
