@@ -3,16 +3,18 @@
  * wizard does with the answers is tested in onboarding-wizard.test.tsx.
  */
 
-import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { common } from "../../../../../../packages/core/i18n/src/locales/en/common";
 import { onboarding } from "../../../../../../packages/core/i18n/src/locales/en/onboarding";
 import { OnboardingSteps, type OnboardingStepsProps } from "./onboarding-steps";
 
+const mocks = vi.hoisted(() => ({ shrink: vi.fn() }));
 vi.mock("@/lib/i18n", () => ({
   getTranslations: (namespace: string) => (namespace === "onboarding" ? onboarding : common),
 }));
+vi.mock("../profile-picture", () => ({ shrinkPicture: mocks.shrink }));
 
 const copy = common.onboarding;
 
@@ -35,7 +37,55 @@ function renderSteps(overrides: Partial<OnboardingStepsProps> = {}) {
   return { onSubmit };
 }
 
+beforeEach(() => {
+  mocks.shrink.mockReset();
+});
+
+const photo = () => new File(["x"], "me.png", { type: "image/png" });
+const fileInput = () => document.querySelector<HTMLInputElement>('input[type="file"]')!;
+
 describe("OnboardingSteps", () => {
+  it("takes a new profile picture, shrunk, and can drop it again", async () => {
+    const user = userEvent.setup();
+    mocks.shrink.mockResolvedValue("data:image/webp;base64,NEW");
+    renderSteps();
+
+    // The picture itself and the text button next to it both open the file picker.
+    expect(screen.getAllByRole("button", { name: copy.profileStep.uploadImage })).toHaveLength(2);
+    await user.upload(fileInput(), photo());
+
+    const remove = await screen.findByRole("button", { name: copy.profileStep.remove });
+    expect(mocks.shrink).toHaveBeenCalledWith(expect.any(File));
+    expect(document.querySelector('img[src="data:image/webp;base64,NEW"]')).not.toBeNull();
+
+    await user.click(remove);
+    expect(document.querySelector('img[src="data:image/webp;base64,NEW"]')).toBeNull();
+    expect(screen.queryByRole("button", { name: copy.profileStep.remove })).not.toBeInTheDocument();
+  });
+
+  it("keeps the current picture when the file isn't an image it can read", async () => {
+    const user = userEvent.setup();
+    mocks.shrink.mockRejectedValue(new Error("not an image"));
+    renderSteps();
+
+    await user.upload(fileInput(), photo());
+
+    await waitFor(() => expect(mocks.shrink).toHaveBeenCalled());
+    expect(screen.queryByRole("button", { name: copy.profileStep.remove })).not.toBeInTheDocument();
+  });
+
+  it("lets the person pick another country", async () => {
+    const user = userEvent.setup();
+    renderSteps({ initialStep: 1 });
+
+    const country = screen.getByRole("combobox", { name: copy.workspaceStep.countryLabel });
+    expect(country).toHaveTextContent("Netherlands");
+    await user.click(country);
+    await user.click(await screen.findByRole("option", { name: "Belgium" }));
+
+    expect(screen.getByRole("combobox", { name: copy.workspaceStep.countryLabel })).toHaveTextContent("Belgium");
+  });
+
   it("asks for a first and last name, then moves to the workspace step", async () => {
     const user = userEvent.setup();
     renderSteps();
