@@ -579,3 +579,22 @@ final class WriteWithAITests: XCTestCase {
         XCTAssertEqual(MailAIProblem.from(URLError(.timedOut)), .failed)
     }
 }
+
+final class EmailHTMLTests: XCTestCase {
+    func testAPlainMailGetsTheDarkCanvasInDarkModeAndADesignedOneKeepsItsWhite() {
+        let plain = #"<div dir="ltr">Hoi Mila,<br><span style="color:#000">Groet</span></div>"#
+        XCTAssertTrue(EmailHTML.darkCanvas(plain, dark: true))
+        XCTAssertFalse(EmailHTML.darkCanvas(plain, dark: false))
+        // White and transparent backgrounds paint nothing a dark screen can't replace.
+        XCTAssertFalse(EmailHTML.hasOwnBackground(#"<p style="background: #FFF !important">x</p><td bgcolor="white">"#))
+        XCTAssertTrue(EmailHTML.hasOwnBackground(##"<table bgcolor="#f4f4f4"><tr><td>x</td></tr></table>"##))
+        XCTAssertTrue(EmailHTML.hasOwnBackground("<style>body{background-color:#0b1d3a}</style><p>x</p>"))
+        XCTAssertTrue(EmailHTML.hasOwnBackground(#"<div style="background-image:url(https://e/x.png)">x</div>"#))
+        XCTAssertTrue(EmailHTML.hasOwnBackground(#"<td background="https://e/x.png">x</td>"#))
+
+        let dark = EmailHTML.document(plain, darkCanvas: true)
+        XCTAssertTrue(dark.contains(#"data-weld-dark="1""#))
+        XCTAssertTrue(dark.contains("color-scheme:dark only"))
+        XCTAssertFalse(EmailHTML.document(plain).contains("data-weld-dark"))
+    }
+}

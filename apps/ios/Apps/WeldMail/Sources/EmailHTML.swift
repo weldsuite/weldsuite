@@ -11,8 +11,12 @@ import Foundation
 /// hidden). `sanitize` strips the obvious dangerous nodes as a second layer,
 /// not the only one.
 ///
-/// The message always sits on a white canvas with dark text, also in dark
-/// mode: emails are written for that.
+/// In light mode the message sits on a white canvas with dark text. In dark
+/// mode a plain message (no backgrounds of its own, as most mail between
+/// people) sits on the screen's dark background with light text, and
+/// `darkText` lightens the dark colours it set. A designed message (its own
+/// background colours or images, as newsletters) keeps its white canvas:
+/// turning it dark would break its layout. Apple Mail does the same.
 enum EmailHTML {
     private static let csp =
         "default-src 'none'; img-src https: data:; style-src 'unsafe-inline'; font-src https: data:; media-src https: data:;"
@@ -97,33 +101,69 @@ enum EmailHTML {
         return "\(styles)\(open)\(content)</div>"
     }
 
+    /// Background values that paint nothing a dark screen can't stand in for.
+    private static let blankBackgrounds: Set<String> = [
+        "transparent", "none", "inherit", "initial", "unset", "white", "#fff", "#ffffff",
+        "rgb(255,255,255)", "rgba(255,255,255,1)", "rgba(0,0,0,0)",
+    ]
+
+    /// Whether the mail paints its own backgrounds: a colour other than
+    /// white, or an image. That makes it a designed layout, which keeps its
+    /// white canvas in dark mode.
+    static func hasOwnBackground(_ html: String) -> Bool {
+        if html.range(of: #"background-image\s*:\s*(?!none\b)"#, options: [.regularExpression, .caseInsensitive]) != nil { return true }
+        if html.range(of: #"\sbackground\s*=\s*["']?[^\s"'>]"#, options: [.regularExpression, .caseInsensitive]) != nil { return true }
+        let values = captures(html, #"background(?:-color)?\s*:\s*([^;"'}<>]+)"#)
+            + captures(html, #"\sbgcolor\s*=\s*["']?([^"'\s>]+)"#)
+        return values.contains { value in
+            let plain = value.lowercased().replacingOccurrences(of: "!important", with: "").filter { !$0.isWhitespace }
+            return !blankBackgrounds.contains(plain)
+        }
+    }
+
+    /// Whether the message gets the dark canvas: dark mode, and a mail with no backgrounds of its own.
+    static func darkCanvas(_ html: String, dark: Bool) -> Bool {
+        dark && !hasOwnBackground(html)
+    }
+
+    private static func captures(_ text: String, _ pattern: String) -> [String] {
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return [] }
+        return regex.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap {
+            Range($0.range(at: 1), in: text).map { String(text[$0]) }
+        }
+    }
+
     /// Fixed-width email layouts reflow on a phone; quotes can be hidden.
-    static func css(fontSize: Int, lineHeight: Double, hideQuotes: Bool) -> String {
+    /// On the dark canvas the page is transparent, so the screen shows through.
+    static func css(fontSize: Int, lineHeight: Double, hideQuotes: Bool, darkCanvas: Bool = false) -> String {
         let quotes = hideQuotes ? ".gmail_quote,.yahoo_quoted{display:none;}blockquote{display:none;}" : ""
-        return "html{color-scheme:light only;supported-color-schemes:light;}"
+        return (darkCanvas ? "html{color-scheme:dark only;supported-color-schemes:dark;}" : "html{color-scheme:light only;supported-color-schemes:light;}")
             + "html,body{width:100% !important;max-width:100% !important;overflow-x:auto !important;"
-            + "margin:0;padding:0;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:#ffffff !important;}"
+            + "margin:0;padding:0;-webkit-text-size-adjust:100%;text-size-adjust:100%;"
+            + "background:\(darkCanvas ? "transparent" : "#ffffff") !important;}"
             + "body{font-family:system-ui,-apple-system,sans-serif;font-size:\(fontSize)px;line-height:\(lineHeight);"
-            + "color:#1a1a1a;word-wrap:break-word;overflow-wrap:anywhere;}"
+            + "color:\(darkCanvas ? "#f5f5f5" : "#1a1a1a");word-wrap:break-word;overflow-wrap:anywhere;}"
             + "table,td,th,div,center,section,article{max-width:100% !important;min-width:0 !important;}"
             + "table{border-collapse:collapse;}"
             + "td,th{word-wrap:break-word !important;overflow-wrap:anywhere !important;}"
             + "img,video{max-width:100% !important;height:auto !important;}"
             + "pre,code{white-space:pre-wrap !important;word-wrap:break-word !important;}"
-            + "a{color:#3B82F6;}"
+            + "a{color:\(darkCanvas ? "#60A5FA" : "#3B82F6");}"
             + "img[width=\"1\"],img[height=\"1\"]{display:none !important;}"
             + quotes
     }
 
-    /// The sanitized, CSP-protected document the web view loads.
-    static func document(_ html: String, fontSize: Int = 15, lineHeight: Double = 1.6, hideQuotes: Bool = false) -> String {
+    /// The sanitized, CSP-protected document the web view loads. On the dark
+    /// canvas `<html>` is marked `data-weld-dark` for `darkText`.
+    static func document(_ html: String, fontSize: Int = 15, lineHeight: Double = 1.6, hideQuotes: Bool = false, darkCanvas: Bool = false) -> String {
         let body = trimTrailingEmpty(sanitize(unwrap(html)))
-        return "<!DOCTYPE html><html><head>"
+        let scheme = darkCanvas ? "dark" : "light"
+        return "<!DOCTYPE html><html\(darkCanvas ? " data-weld-dark=\"1\"" : "")><head>"
             + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no\">"
-            + "<meta name=\"color-scheme\" content=\"light only\">"
-            + "<meta name=\"supported-color-schemes\" content=\"light\">"
+            + "<meta name=\"color-scheme\" content=\"\(scheme) only\">"
+            + "<meta name=\"supported-color-schemes\" content=\"\(scheme)\">"
             + "<meta http-equiv=\"Content-Security-Policy\" content=\"\(csp)\">"
-            + "<style>\(css(fontSize: fontSize, lineHeight: lineHeight, hideQuotes: hideQuotes))</style>"
+            + "<style>\(css(fontSize: fontSize, lineHeight: lineHeight, hideQuotes: hideQuotes, darkCanvas: darkCanvas))</style>"
             + "</head><body>\(body)</body></html>"
     }
 
@@ -181,6 +221,33 @@ enum EmailHTML {
       for(var i=0;i<imgs.length;i++){var im=imgs[i];if(im&&!im.complete){im.addEventListener('load',report);im.addEventListener('error',report);}}
       try{if(window.ResizeObserver&&document.body){new ResizeObserver(report).observe(document.body);}}catch(_){}
       setTimeout(report,300);setTimeout(report,1000);
+    })();
+    """
+
+    /// On the dark canvas (`data-weld-dark`), the colours the mail set itself:
+    /// dark text gets light at the same hue (black turns near white, a dark
+    /// blue light blue), and white backgrounds turn transparent. It runs in
+    /// the app's own script world, like `heightProbe`, and does nothing on
+    /// the white canvas. Android's `EmailHtml.DARK_TEXT` is the same script.
+    static let darkText = """
+    (function(){
+      try{
+        var root=document.documentElement;
+        if(!root||root.getAttribute('data-weld-dark')!=='1'||!document.body) return;
+        function rgb(c){var m=/rgba?\\(([^)]+)\\)/.exec(c||'');if(!m)return null;var p=m[1].split(',');return [parseFloat(p[0]),parseFloat(p[1]),parseFloat(p[2]),p.length>3?parseFloat(p[3]):1];}
+        function hsl(c){var r=c[0]/255,g=c[1]/255,b=c[2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,h=0,s=0;
+          if(mx!==mn){var d=mx-mn;s=l>0.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;}
+          return [h,s,l];}
+        var nodes=[document.body].concat(Array.prototype.slice.call(document.body.getElementsByTagName('*')));
+        for(var i=0;i<nodes.length;i++){
+          var el=nodes[i],cs=window.getComputedStyle(el);
+          var bg=rgb(cs.backgroundColor);
+          if(bg&&bg[3]>0&&hsl(bg)[2]>0.85) el.style.setProperty('background-color','transparent','important');
+          var fg=rgb(cs.color);
+          if(fg){var c=hsl(fg);if(c[2]<0.55){var l=Math.min(Math.max(1-c[2],0.7),0.96);
+            el.style.setProperty('color','hsl('+Math.round(c[0])+','+Math.round(c[1]*100)+'%,'+Math.round(l*100)+'%)','important');}}
+        }
+      }catch(_){}
     })();
     """
 }

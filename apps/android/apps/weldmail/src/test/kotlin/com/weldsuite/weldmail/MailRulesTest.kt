@@ -253,6 +253,24 @@ class MailRulesTest {
     }
 
     @Test
+    fun aPlainMailGetsTheDarkCanvasInDarkModeAndADesignedOneKeepsItsWhite() {
+        val plain = """<div dir="ltr">Hoi Mila,<br><span style="color:#000">Groet</span></div>"""
+        assertTrue(EmailHtml.darkCanvas(plain, dark = true))
+        assertFalse(EmailHtml.darkCanvas(plain, dark = false))
+        // White and transparent backgrounds paint nothing a dark screen can't replace.
+        assertFalse(EmailHtml.hasOwnBackground("""<p style="background: #FFF !important">x</p><td bgcolor="white">"""))
+        assertTrue(EmailHtml.hasOwnBackground("""<table bgcolor="#f4f4f4"><tr><td>x</td></tr></table>"""))
+        assertTrue(EmailHtml.hasOwnBackground("<style>body{background-color:#0b1d3a}</style><p>x</p>"))
+        assertTrue(EmailHtml.hasOwnBackground("""<div style="background-image:url(https://e/x.png)">x</div>"""))
+        assertTrue(EmailHtml.hasOwnBackground("""<td background="https://e/x.png">x</td>"""))
+
+        val dark = EmailHtml.document(plain, darkCanvas = true)
+        assertTrue(dark.contains("""data-weld-dark="1""""))
+        assertTrue(dark.contains("color-scheme:dark only"))
+        assertFalse(EmailHtml.document(plain).contains("data-weld-dark"))
+    }
+
+    @Test
     fun linksNeverLoadInTheFrame() {
         assertTrue(EmailHtml.isInlineDocumentLoad("https://email.local/", loaded = true))
         assertTrue(EmailHtml.isInlineDocumentLoad("https://email.local/#top", loaded = true))
