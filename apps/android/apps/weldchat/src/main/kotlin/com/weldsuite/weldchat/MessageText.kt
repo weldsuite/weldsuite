@@ -60,16 +60,17 @@ object MentionText {
         return names[token] ?: "unknown"
     }
 
-    /** Mentions as `@Name`, inline files dropped (one-line previews). */
+    /** Mentions as `@Name`, inline files and formatting markers dropped (one-line previews). */
     fun plainText(text: String, names: Map<String, String>): String {
+        val bare = MessageMarkup.strip(text)
         val out = StringBuilder()
         var last = 0
-        for (token in tokens(text)) {
-            out.append(text, last, token.range.first)
+        for (token in tokens(bare)) {
+            out.append(bare, last, token.range.first)
             if (fileTokenId(token.body) == null) out.append('@').append(label(token.body, names))
             last = token.range.last + 1
         }
-        out.append(text, last, text.length)
+        out.append(bare, last, bare.length)
         return out.toString()
     }
 
@@ -266,9 +267,6 @@ object CallLog {
 // MARK: Message layout
 
 object MessageLayout {
-    /** The compact-row window: one author's messages within five minutes. */
-    private const val COMPACT_MS = 300_000L
-
     /** The chronologically previous message is on another day (or there is none). */
     fun startsNewDay(item: ChatMessage, previous: ChatMessage?, zone: ZoneId = ZoneId.systemDefault()): Boolean {
         val a = item.instant ?: return true
@@ -276,15 +274,21 @@ object MessageLayout {
         return !ChatDates.sameDay(a, b, zone)
     }
 
-    /** One author's messages within five minutes collapse to compact rows. */
-    fun isCompact(item: ChatMessage, previous: ChatMessage?): Boolean {
+    /**
+     * One author's messages in a row on the same day are one run, as in
+     * WhatsApp: compact rows after the first, close together.
+     */
+    fun isCompact(item: ChatMessage, previous: ChatMessage?, zone: ZoneId = ZoneId.systemDefault()): Boolean {
         if (previous == null || previous.isSystem || previous.authorId != item.authorId) return false
         if (item.parentId != null || item.replyTo != null) return false
         val a = item.instant ?: return false
         val b = previous.instant ?: return false
-        val gap = a.toEpochMilli() - b.toEpochMilli()
-        return gap in 0 until COMPACT_MS
+        return !a.isBefore(b) && ChatDates.sameDay(a, b, zone)
     }
+
+    /** The last of its author's run: the next message doesn't continue it. */
+    fun endsRun(item: ChatMessage, next: ChatMessage?, zone: ZoneId = ZoneId.systemDefault()): Boolean =
+        next == null || !isCompact(next, item, zone)
 
     /** Oldest first. */
     fun chronological(messages: List<ChatMessage>): List<ChatMessage> = messages.sortedBy { DmLogic.time(it.createdAt) }

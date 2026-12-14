@@ -58,7 +58,13 @@ data class CallUiState(
     val needsPermissions: List<String> = emptyList(),
     /** Bumped whenever the room's tracks or people change, to redraw the video. */
     val mediaVersion: Int = 0,
-)
+) {
+    /** Minimized: the band over the app, which moves down under it ([CallBandFrame]). */
+    val showsBand: Boolean get() = session != null && minimized && incoming == null
+
+    /** The full-screen call is up (not the ring screen, not the band). */
+    val showsCallScreen: Boolean get() = session != null && !minimized && incoming == null
+}
 
 /**
  * WeldChat's calls, app-wide (`CallContext.tsx` and `CallHost.tsx` of the

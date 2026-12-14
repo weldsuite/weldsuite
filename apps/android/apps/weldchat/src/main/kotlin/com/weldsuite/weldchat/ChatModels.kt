@@ -32,6 +32,8 @@ data class ChatChannel(
     val unreadMentionCount: Int = 0,
     val pinnedBy: List<String> = emptyList(),
     val members: List<ChannelMemberInfo> = emptyList(),
+    /** Messages from others since [lastReadAt]; 0 also when the server doesn't count them. */
+    val unreadCount: Int = 0,
 ) {
     val isPrivate: Boolean get() = type == "private"
     val isDm: Boolean get() = type == "dm"
@@ -170,6 +172,8 @@ data class RecordChat(
     val isMuted: Boolean = false,
     val lastReadAt: String? = null,
     val unreadMentionCount: Int = 0,
+    /** Messages from others since [lastReadAt]; 0 also when the server doesn't count them. */
+    val unreadCount: Int = 0,
 ) {
     val displayName: String get() = RecordChatRules.name(entityDisplayName, name)
 }

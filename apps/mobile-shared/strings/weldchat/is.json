@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Til baka",
-    "more": "Meira"
+    "more": "Meira",
+    "filter": "Sía"
   },
   "tabs": {
     "home": "Heim",
@@ -123,7 +124,7 @@
     "speaker": "Hátalari",
     "returnToCall": "Fara aftur í símtal",
     "endCall": "Ljúka símtali",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Innhringing (rödd)",
     "incomingVideo": "Innhringing (mynd)",
     "unknownCaller": "Símtal á leiðinni",
@@ -243,7 +244,14 @@
     "leaveCall": "Yfirgefa símtal",
     "minimize": "Minnka símtal",
     "voiceCall": "Raddsímtal",
-    "videoCall": "Myndsímtal"
+    "videoCall": "Myndsímtal",
+    "speaker": "Hátalari",
+    "video": "Myndband",
+    "mute": "Þagga",
+    "more": "Meira",
+    "end": "Lok",
+    "share": "Deila",
+    "addPeople": "Bæta við fólki"
   },
   "member": {
     "fallbackName": "Liðsmeðlimur",
@@ -423,7 +431,13 @@
     "play": "Spila",
     "pause": "Setja í bið",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Nefna einhvern"
+    "mentionSomeone": "Nefna einhvern",
+    "formatting": "Snið",
+    "bold": "Djarft",
+    "italic": "Skáletrað",
+    "underline": "Undirstrikun",
+    "strikethrough": "Yfirstrikað",
+    "code": "Kóði"
   },
   "messageActions": {
     "reactWithEmoji": "Bregðast við með tjákni",

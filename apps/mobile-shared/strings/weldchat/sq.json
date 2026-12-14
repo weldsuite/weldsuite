@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Prapa",
-    "more": "Më shumë"
+    "more": "Më shumë",
+    "filter": "Filtro"
   },
   "tabs": {
     "home": "Kreu",
@@ -123,7 +124,7 @@
     "speaker": "Folësi",
     "returnToCall": "Kthehu te telefonata",
     "endCall": "Mbyll thirrjen",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Telefonatë zanore hyrëse",
     "incomingVideo": "Telefonatë video hyrëse",
     "unknownCaller": "Thirrje hyrëse",
@@ -243,7 +244,14 @@
     "leaveCall": "Lër thirrjen",
     "minimize": "Minimizo telefonatën",
     "voiceCall": "Thirrje zanore",
-    "videoCall": "Thirrje video"
+    "videoCall": "Thirrje video",
+    "speaker": "Folësi",
+    "video": "Video",
+    "mute": "Hesht",
+    "more": "Më shumë",
+    "end": "Mbarimi",
+    "share": "Ndaj",
+    "addPeople": "Shto persona"
   },
   "member": {
     "fallbackName": "Anëtar ekipi",
@@ -423,7 +431,13 @@
     "play": "Luaj",
     "pause": "Pauzo",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Përmend dikë"
+    "mentionSomeone": "Përmend dikë",
+    "formatting": "Formatimi",
+    "bold": "I guximshëm",
+    "italic": "Kursiv",
+    "underline": "Nënvizo",
+    "strikethrough": "Vijë mbi tekst",
+    "code": "Kodi"
   },
   "messageActions": {
     "reactWithEmoji": "Reago me emoji",

@@ -1,7 +1,6 @@
 package com.weldsuite.weldchat.ui
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,24 +24,17 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Assignment
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Business
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -51,19 +43,12 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -80,14 +65,9 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
-import com.weldsuite.weldchat.ChatChannel
-import com.weldsuite.weldchat.ChatLogic
 import com.weldsuite.weldchat.DmConversation
-import com.weldsuite.weldchat.DmPerson
 import com.weldsuite.weldchat.MentionText
 import com.weldsuite.weldchat.R
-import com.weldsuite.weldchat.RecordChat
-import com.weldsuite.weldchat.RecordChatRules
 import com.weldsuite.weldchat.TextRun
 import kotlinx.coroutines.launch
 import org.weldsuite.ui.DayNight
@@ -95,7 +75,6 @@ import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.avatarColor
 import org.weldsuite.ui.tagged
 import kotlin.math.roundToInt
-import org.weldsuite.core.R as CoreR
 
 /** Shows a short message at the bottom of the screen (a copy, a failure). */
 val LocalNotify = staticCompositionLocalOf<(String) -> Unit> { {} }
@@ -110,9 +89,21 @@ object ChatColors {
     val mentionText = DayNight(Color(0xFF2563EB), Color(0xFF60A5FA))
     val mentionFill = DayNight(Color(0xFFEFF6FF), Color(0xFF172554))
 
-    /** A message that mentions you: `bg-yellow-50/60` and a `yellow-400` bar on its left edge. */
-    val mentionedRow = DayNight(Color(0x99FEFCE8), Color(0x1A713F12))
-    val mentionedBar = DayNight(Color(0xFFFACC15), Color(0xFFEAB308))
+    /** Others' bubbles: one flat grey. */
+    val bubble = DayNight(Color(0xFFF0F0F0), Color(0xFF2A2C30))
+
+    /** Your bubbles: one flat light blue (`blue-100`), so they read apart from others'. */
+    val ownBubble = DayNight(Color(0xFFDBEAFE), Color(0xFF1E3A5F))
+
+    /** The message being replied to: its bubble a shade darker (`#E0E0E0`, yours `blue-200`). */
+    val bubbleSelected = DayNight(Color(0xFFE0E0E0), Color(0xFF383B40))
+    val ownBubbleSelected = DayNight(Color(0xFFBFDBFE), Color(0xFF27507F))
+
+    /** A reaction pill's border. */
+    val bubbleBorder = DayNight(Color(0xFFEBEBEB), Color(0xFF34373D))
+
+    /** The time in your bubble: its blue, faded (55%, 60% dark), as WhatsApp's in its green. */
+    val ownTime = DayNight(Color(0x8C1E3A5F), Color(0x99BFDBFE))
 
     /** A message flashed after a jump to it (`rgba(59,130,246,.12)`). */
     val flash = Color(0x1F3B82F6)
@@ -126,10 +117,6 @@ object ChatColors {
     /** A call that ran (`text-green-600`) and one that was missed (`text-red-600`). */
     val callGreen = DayNight(Color(0xFF16A34A), Color(0xFF4ADE80))
     val callRed = DayNight(Color(0xFFDC2626), Color(0xFFF87171))
-
-    /** An unread activity row: `bg-blue-50/40` (`blue-950/20` dark) and a `blue-500` bar. */
-    val activityUnread = DayNight(Color(0x66EFF6FF), Color(0x33172554))
-    val activityBar = Color(0xFF3B82F6)
 }
 
 /** The platform's avatar: a rounded square, its corners a third of its width (`rounded-[32%]`). */
@@ -167,29 +154,24 @@ private fun AvatarInitial(name: String?, size: Dp, modifier: Modifier) {
     }
 }
 
-/** A group conversation: two avatars overlapping (the platform's sidebar). */
+/**
+ * A group conversation: one avatar, as WhatsApp draws a group without a
+ * photo: the people icon on the muted rounded square (as the Calls list's).
+ */
 @Composable
-fun GroupAvatar(people: List<DmPerson>, size: Dp = 40.dp) {
-    val unknown = stringResource(R.string.weldchat_dms_unknown_member)
-    Box(Modifier.size(size)) {
-        people.firstOrNull()?.let { ChatAvatar(it.displayName(unknown), it.picture, size * 0.66f, Modifier.align(Alignment.TopStart)) }
-        people.getOrNull(1)?.let {
-            ChatAvatar(
-                it.displayName(unknown),
-                it.picture,
-                size * 0.66f,
-                Modifier
-                    .align(Alignment.BottomEnd)
-                    .border(1.5.dp, MaterialTheme.colorScheme.background, AvatarShape),
-            )
-        }
+fun GroupAvatar(size: Dp = 40.dp) {
+    Box(
+        Modifier.size(size).background(MaterialTheme.colorScheme.surfaceVariant, AvatarShape).clearAndSetSemantics { },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(painterResource(R.drawable.lucide_users), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(size * 0.45f))
     }
 }
 
-/** A DM's avatar: the person, or two for a group. */
+/** A DM's avatar: the person, or the group's. */
 @Composable
 fun DmAvatar(dm: DmConversation, size: Dp = 40.dp) {
-    if (dm.isGroup) GroupAvatar(dm.otherMembers, size) else ChatAvatar(dm.name, dm.picture, size)
+    if (dm.isGroup) GroupAvatar(size) else ChatAvatar(dm.name, dm.picture, size)
 }
 
 /** The platform's `CountBadge`: a red circle for one digit, a pill for more, "99+" above 99. */
@@ -228,27 +210,6 @@ fun EmptyIcon(icon: ImageVector) {
     }
 }
 
-/** A search field that opens the Search screen: the platform's bordered input. */
-@Composable
-fun SearchButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(Tokens.Radius.medium),
-        color = MaterialTheme.colorScheme.background,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
-            modifier = Modifier.padding(horizontal = Tokens.Spacing.m, vertical = 9.dp),
-        ) {
-            Icon(Icons.Filled.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-            Text(stringResource(CoreR.string.core_common_search), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
-
 /** A record type's icon. */
 fun recordIcon(type: String?): ImageVector = when (type) {
     "company" -> Icons.Filled.Business
@@ -260,155 +221,6 @@ fun recordIcon(type: String?): ImageVector = when (type) {
     "doc" -> Icons.Filled.Description
     "board" -> Icons.Filled.Dashboard
     else -> Icons.AutoMirrored.Filled.Assignment
-}
-
-/**
- * A conversation row as in the platform's sidebar: a small icon or avatar,
- * the name (semibold in the foreground while unread, else muted), a muted
- * conversation's bell and the red mention count.
- */
-@Composable
-fun SidebarRow(
-    title: String,
-    unread: Boolean,
-    muted: Boolean,
-    mentions: Int,
-    modifier: Modifier = Modifier,
-    leading: @Composable () -> Unit,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = Tokens.Spacing.l, vertical = 6.dp),
-    ) {
-        Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) { leading() }
-        Text(
-            title,
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (unread) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = if (unread) FontWeight.SemiBold else FontWeight.Normal,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        if (muted) Icon(Icons.Filled.NotificationsOff, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
-        CountBadge(mentions)
-    }
-}
-
-/** A sidebar row's 16dp icon, in the row's colour. */
-@Composable
-fun SidebarIcon(icon: ImageVector, unread: Boolean = false) {
-    Icon(
-        icon,
-        contentDescription = null,
-        tint = if (unread) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.size(18.dp),
-    )
-}
-
-/** A channel row: # or lock, the name, the mentions. */
-@Composable
-fun ChannelRow(channel: ChatChannel) {
-    val unread = ChatLogic.isChannelUnread(channel)
-    SidebarRow(channel.name, unread, channel.isMuted, channel.unreadMentionCount) {
-        SidebarIcon(if (channel.isPrivate) Icons.Filled.Lock else Icons.Filled.Tag, unread)
-    }
-}
-
-/** A record chat row on Home: the type's icon and the record's name. */
-@Composable
-fun RecordChatRow(chat: RecordChat) {
-    val unread = RecordChatRules.isUnread(chat) || RecordChatRules.hasUnreadMentions(chat)
-    SidebarRow(chat.displayName, unread, chat.isMuted, chat.unreadMentionCount) {
-        SidebarIcon(recordIcon(chat.entityType), unread)
-    }
-}
-
-/** A DM row on Home: the avatar(s), the name, bold while unread. */
-@Composable
-fun DmCompactRow(dm: DmConversation) {
-    val unread = dm.hasUnread && !dm.isMuted
-    SidebarRow(dm.name, unread, dm.isMuted, mentions = 0) { DmAvatar(dm, 20.dp) }
-}
-
-/**
- * A group's header in the platform's sidebar: a small medium-weight muted
- * label (semibold in the foreground while the group has unread
- * conversations), the unread count, the mentions in red, and a chevron when
- * it folds.
- */
-@Composable
-fun SidebarGroupHeader(
-    title: String,
-    modifier: Modifier = Modifier,
-    collapsed: Boolean? = null,
-    unread: Int = 0,
-    mentions: Int = 0,
-    trailing: @Composable (() -> Unit)? = null,
-) {
-    Row(
-        modifier.fillMaxWidth().heightIn(min = 40.dp).padding(start = Tokens.Spacing.l, end = Tokens.Spacing.s, top = Tokens.Spacing.s),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Text(
-            title,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (unread > 0) FontWeight.SemiBold else FontWeight.Medium,
-            color = if (unread > 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
-        )
-        if (unread > 0) {
-            Text(unread.toString(), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        CountBadge(mentions, Modifier.padding(start = 2.dp))
-        if (collapsed != null) {
-            Icon(
-                Icons.Filled.KeyboardArrowDown,
-                contentDescription = null,
-                modifier = Modifier.size(16.dp).rotate(if (collapsed) -90f else 0f),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Box(Modifier.weight(1f))
-        trailing?.invoke()
-    }
-}
-
-/** The platform's dashed "+ Add channel" under a section with no channels. */
-@Composable
-fun AddPlaceholderRow(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(Tokens.Radius.medium)
-    Row(
-        modifier
-            .fillMaxWidth()
-            .padding(horizontal = Tokens.Spacing.l, vertical = Tokens.Spacing.xs)
-            .clip(shape)
-            .dashedBorder(MaterialTheme.colorScheme.outline, Tokens.Radius.medium)
-            .clickable(onClick = onClick)
-            .padding(horizontal = Tokens.Spacing.m, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s, Alignment.CenterHorizontally),
-    ) {
-        Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
-        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-/** A 1dp dashed outline with rounded corners. */
-private fun Modifier.dashedBorder(color: Color, radius: Dp): Modifier = drawBehind {
-    val stroke = Stroke(width = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())))
-    val inset = stroke.width / 2
-    drawRoundRect(
-        color = color,
-        topLeft = Offset(inset, inset),
-        size = Size(size.width - stroke.width, size.height - stroke.width),
-        cornerRadius = CornerRadius(radius.toPx()),
-        style = stroke,
-    )
 }
 
 /**

@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Voltar",
-    "more": "Mais"
+    "more": "Mais",
+    "filter": "Filtrar"
   },
   "tabs": {
     "home": "Início",
@@ -127,7 +128,7 @@
     "speaker": "Alto-falante",
     "returnToCall": "Voltar à chamada",
     "endCall": "Encerrar chamada",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Chamada de voz recebida",
     "incomingVideo": "Chamada de vídeo recebida",
     "unknownCaller": "Chamada recebida",
@@ -250,7 +251,14 @@
     "leaveCall": "Sair da chamada",
     "minimize": "Minimizar chamada",
     "voiceCall": "Chamada de voz",
-    "videoCall": "Videochamada"
+    "videoCall": "Videochamada",
+    "speaker": "Alto-falante",
+    "video": "Vídeo",
+    "mute": "Silenciar",
+    "more": "Mais",
+    "end": "Fim",
+    "share": "Compartilhar",
+    "addPeople": "Adicionar pessoas"
   },
   "member": {
     "fallbackName": "Membro da equipe",
@@ -432,7 +440,13 @@
     "play": "Reproduzir",
     "pause": "Pausar",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Mencionar alguém"
+    "mentionSomeone": "Mencionar alguém",
+    "formatting": "Formatação",
+    "bold": "Ousado",
+    "italic": "Itálico",
+    "underline": "Sublinhado",
+    "strikethrough": "Tachado",
+    "code": "Código"
   },
   "messageActions": {
     "reactWithEmoji": "Reagir com emoji",

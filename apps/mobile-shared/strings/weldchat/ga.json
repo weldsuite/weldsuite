@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Ar ais",
-    "more": "Tuilleadh"
+    "more": "Tuilleadh",
+    "filter": "Scag"
   },
   "tabs": {
     "home": "Baile",
@@ -135,7 +136,7 @@
     "speaker": "Cainteoir",
     "returnToCall": "Fill ar an nglao",
     "endCall": "Cuir deireadh leis an nglao",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Glao gutha isteach",
     "incomingVideo": "Físghlao isteach",
     "unknownCaller": "Glao isteach",
@@ -264,7 +265,14 @@
     "leaveCall": "Fág an glao",
     "minimize": "Íoslaghdaigh an glao",
     "voiceCall": "Glao gutha",
-    "videoCall": "Físghlao"
+    "videoCall": "Físghlao",
+    "speaker": "Cainteoir",
+    "video": "Físeán",
+    "mute": "Balbhaigh",
+    "more": "Tuilleadh",
+    "end": "Deireadh",
+    "share": "Comhroinn",
+    "addPeople": "Cuir daoine leis"
   },
   "member": {
     "fallbackName": "Ball foirne",
@@ -450,7 +458,13 @@
     "play": "Seinn",
     "pause": "Cuir ar sos",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Luaigh duine"
+    "mentionSomeone": "Luaigh duine",
+    "formatting": "Formáidiú",
+    "bold": "Trom",
+    "italic": "Iodálach",
+    "underline": "Folíniú",
+    "strikethrough": "Líne trí",
+    "code": "Cód"
   },
   "messageActions": {
     "reactWithEmoji": "Imoibrigh le emoji",

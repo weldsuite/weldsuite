@@ -1,5 +1,6 @@
 import AVFoundation
 import AVKit
+import LiveKit
 import SwiftUI
 
 /// The phone's audio for a call the app (not CallKit) set up.
@@ -14,6 +15,14 @@ public enum CallAudio {
             options: video ? [.allowBluetooth, .defaultToSpeaker] : [.allowBluetooth]
         )
         try? session.setActive(true)
+    }
+
+    /// The loudspeaker, or the earpiece again. A Bluetooth headset keeps the
+    /// sound either way. LiveKit is told too, so it keeps the choice when it
+    /// sets the audio up again.
+    public static func setSpeaker(_ on: Bool) {
+        AudioManager.shared.isSpeakerOutputPreferred = on
+        try? AVAudioSession.sharedInstance().overrideOutputAudioPort(on ? .speaker : .none)
     }
 
     /// Only once out of the room: iOS stops what still plays into a session it deactivates.

@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Назад",
-    "more": "Ещё"
+    "more": "Ещё",
+    "filter": "Фильтр"
   },
   "tabs": {
     "home": "Главная",
@@ -131,7 +132,7 @@
     "speaker": "Говорящий",
     "returnToCall": "Вернуться к звонку",
     "endCall": "Завершить звонок",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Входящий голосовой звонок",
     "incomingVideo": "Входящий видеозвонок",
     "unknownCaller": "Входящий звонок",
@@ -257,7 +258,14 @@
     "leaveCall": "Покинуть звонок",
     "minimize": "Свернуть звонок",
     "voiceCall": "Голосовой звонок",
-    "videoCall": "Видеозвонок"
+    "videoCall": "Видеозвонок",
+    "speaker": "Говорящий",
+    "video": "Видео",
+    "mute": "Заглушить",
+    "more": "Ещё",
+    "end": "Конец",
+    "share": "Поделиться",
+    "addPeople": "Добавить людей"
   },
   "member": {
     "fallbackName": "Член команды",
@@ -441,7 +449,13 @@
     "play": "Воспроизвести",
     "pause": "Приостановить",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Упомянуть участника"
+    "mentionSomeone": "Упомянуть участника",
+    "formatting": "Форматирование",
+    "bold": "Выразительный",
+    "italic": "Курсив",
+    "underline": "Подчёркнутый",
+    "strikethrough": "Зачёркнутый",
+    "code": "Код"
   },
   "messageActions": {
     "reactWithEmoji": "Отреагировать эмодзи",

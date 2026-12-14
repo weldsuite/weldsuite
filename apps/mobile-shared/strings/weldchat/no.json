@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Tilbake",
-    "more": "Mer"
+    "more": "Mer",
+    "filter": "Filtrer"
   },
   "tabs": {
     "home": "Hjem",
@@ -123,7 +124,7 @@
     "speaker": "Taler",
     "returnToCall": "Gå tilbake til samtalen",
     "endCall": "Avslutt samtale",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Innkommende talesamtale",
     "incomingVideo": "Innkommende videosamtale",
     "unknownCaller": "Innkommende anrop",
@@ -243,7 +244,14 @@
     "leaveCall": "Forlat samtale",
     "minimize": "Minimer samtalen",
     "voiceCall": "Taleanrop",
-    "videoCall": "Videosamtale"
+    "videoCall": "Videosamtale",
+    "speaker": "Taler",
+    "video": "Video",
+    "mute": "Demp",
+    "more": "Mer",
+    "end": "Slutt",
+    "share": "Del",
+    "addPeople": "Legg til personer"
   },
   "member": {
     "fallbackName": "Teammedlem",
@@ -423,7 +431,13 @@
     "play": "Spill av",
     "pause": "Sett på pause",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Nevn noen"
+    "mentionSomeone": "Nevn noen",
+    "formatting": "Formatering",
+    "bold": "Dristig",
+    "italic": "Kursiv",
+    "underline": "Understreking",
+    "strikethrough": "Gjennomstreking",
+    "code": "Kode"
   },
   "messageActions": {
     "reactWithEmoji": "Reager med emoji",

@@ -1,25 +1,18 @@
 package com.weldsuite.weldchat.ui
 
 import android.net.Uri
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Chat
-import androidx.compose.material.icons.filled.AlternateEmail
-import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import com.weldsuite.weldchat.R
 
-/** The tabs: Home, Direct messages, Activity and (where the server has calls) Calls. */
-enum class ChatTab(val route: String, val label: Int, val icon: ImageVector, val tag: String) {
-    HOME("home", R.string.weldchat_tabs_home, Icons.Filled.Home, "tab-home"),
-    DMS("dms", R.string.weldchat_tabs_dms, Icons.AutoMirrored.Filled.Chat, "tab-dms"),
-    ACTIVITY("activity", R.string.weldchat_tabs_activity, Icons.Filled.AlternateEmail, "tab-activity"),
-    CALLS("calls", R.string.weldchat_tabs_calls, Icons.Filled.Call, "tab-calls"),
+/** The tabs: chats (DMs, channels and record chats in one list), Activity and (where the server has calls) Calls. */
+enum class ChatTab(val route: String, val label: Int, val icon: Int, val tag: String) {
+    HOME("home", R.string.weldchat_tabs_home, R.drawable.lucide_messages_square, "tab-home"),
+    ACTIVITY("activity", R.string.weldchat_tabs_activity, R.drawable.lucide_at_sign, "tab-activity"),
+    CALLS("calls", R.string.weldchat_tabs_calls, R.drawable.lucide_phone, "tab-calls"),
     ;
 
     companion object {

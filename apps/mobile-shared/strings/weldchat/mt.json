@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Lura",
-    "more": "Aktar"
+    "more": "Aktar",
+    "filter": "Iffiltra"
   },
   "tabs": {
     "home": "Dar",
@@ -135,7 +136,7 @@
     "speaker": "Kelliem",
     "returnToCall": "Irritorna għas-sejħa",
     "endCall": "Itemm is-sejħa",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Sejħa tal-vuċi li dieħla",
     "incomingVideo": "Sejħa tal-vidjo li dieħla",
     "unknownCaller": "Sejħa dieħla",
@@ -264,7 +265,14 @@
     "leaveCall": "Ħalli t-telefonata",
     "minimize": "Naqqas is-sejħa",
     "voiceCall": "Sejħa bil-vuċi",
-    "videoCall": "Sejħa bil-vidjo"
+    "videoCall": "Sejħa bil-vidjo",
+    "speaker": "Kelliem",
+    "video": "Vidjo",
+    "mute": "Ikkimda",
+    "more": "Aktar",
+    "end": "Tmiem",
+    "share": "Aqsam",
+    "addPeople": "Żid nies"
   },
   "member": {
     "fallbackName": "Membru tat-tim",
@@ -450,7 +458,13 @@
     "play": "Illgħab",
     "pause": "Waqqaf",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Semmi lil xi ħadd"
+    "mentionSomeone": "Semmi lil xi ħadd",
+    "formatting": "Formattjar",
+    "bold": "Qawwi",
+    "italic": "Korsiv",
+    "underline": "Sottolinja",
+    "strikethrough": "Strikethrough",
+    "code": "Kodiċi"
   },
   "messageActions": {
     "reactWithEmoji": "Irreaġixxi b'emoji",

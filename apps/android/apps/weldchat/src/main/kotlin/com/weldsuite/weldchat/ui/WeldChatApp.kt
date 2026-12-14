@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
@@ -35,6 +36,7 @@ import com.weldsuite.weldchat.DeepLink
 import com.weldsuite.weldchat.DeepLinks
 import com.weldsuite.weldchat.PushRoute
 import com.weldsuite.weldchat.calls.CallManager
+import com.weldsuite.weldchat.calls.CallBandFrame
 import com.weldsuite.weldchat.calls.CallOverlay
 import com.weldsuite.weldchat.calls.CallsScreen
 import com.weldsuite.weldchat.calls.FullScreenCallPermission
@@ -133,61 +135,63 @@ private fun ChatNavigationHost(
     }
 
     Box(Modifier.fillMaxSize()) {
-        Scaffold(
-            contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            bottomBar = {
-                if (ChatTab.of(route) != null) TabBar(nav, store, callsAvailable)
-            },
-        ) { padding ->
-            NavHost(controller, startDestination = ChatTab.HOME.route, modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
-                composable(ChatTab.HOME.route) { HomeScreen(env, store, calls, session, nav) }
-                composable(ChatTab.DMS.route) { DmsScreen(store, nav) }
-                composable(ChatTab.ACTIVITY.route) { ActivityScreen(env, store, userId, nav) }
-                composable(ChatTab.CALLS.route) {
-                    CallsScreen(env, calls) { channelId, name, isDm -> nav.openConversation(channelId, name, if (isDm) "dm" else null) }
-                }
-                composable(
-                    ChatRoutes.CHANNEL,
-                    arguments = listOf(required("channelId"), optional("name"), optional("type"), optional("entityType")),
-                ) { back ->
-                    ChannelScreen(
-                        env = env,
-                        store = store,
-                        calls = calls,
-                        userId = userId,
-                        channelId = back.text("channelId").orEmpty(),
-                        name = back.text("name"),
-                        type = back.text("type"),
-                        entityType = back.text("entityType"),
-                        nav = nav,
-                    )
-                }
-                composable(ChatRoutes.THREAD, arguments = listOf(required("messageId"), optional("channelId"), optional("draft"))) { back ->
-                    ThreadScreen(env, store, userId, back.text("messageId").orEmpty(), back.text("channelId").orEmpty(), back.text("draft"), nav)
-                }
-                composable(ChatRoutes.CHANNEL_INFO, arguments = listOf(required("channelId"), optional("name"))) { back ->
-                    ChannelInfoScreen(store, userId, back.text("channelId").orEmpty(), back.text("name").orEmpty(), nav)
-                }
-                composable(ChatRoutes.MEMBER, arguments = listOf(required("userId"))) { back ->
-                    MemberScreen(env, store, calls, userId, back.text("userId").orEmpty(), nav)
-                }
-                composable(ChatRoutes.DRAFTS) { DraftsScreen(store, nav) }
-                composable(ChatRoutes.SAVED) { SavedScreen(store, nav) }
-                composable(ChatRoutes.RECORDS, arguments = listOf(optional("type"))) { back -> RecordsScreen(env, store, back.text("type"), nav) }
-                composable(ChatRoutes.SEARCH) { SearchScreen(store, nav) }
-                composable(ChatRoutes.SETTINGS) { SettingsScreen(env, session, appearance, nav) }
-                composable(ChatRoutes.PROFILE) { ProfileScreen(env, store, session.person, nav) }
-                composable(ChatRoutes.NEW_CHANNEL, arguments = listOf(optional("sectionId"))) { back ->
-                    NewChannelScreen(store, session, back.text("sectionId"), nav)
-                }
-                composable(ChatRoutes.NEW_CATEGORY) { NewCategoryScreen(store, nav) }
-                composable(
-                    ChatRoutes.NEW_DM,
-                    arguments = listOf(navArgument("group") { type = NavType.BoolType; defaultValue = false }),
-                ) { back -> NewDmScreen(store, userId, back.arguments?.getBoolean("group") ?: false, nav) }
-                composable(ChatRoutes.NEW_MESSAGE) { NewMessageScreen(env, store, userId, nav) }
-                composable(ChatRoutes.INVITE_PEOPLE, arguments = listOf(required("channelId"), optional("name"))) { back ->
-                    InvitePeopleScreen(store, back.text("channelId").orEmpty(), back.text("name").orEmpty(), nav)
+        // The app moves down under a minimized call's band, as on iOS.
+        CallBandFrame(calls) {
+            Scaffold(
+                contentWindowInsets = WindowInsets(0, 0, 0, 0),
+                bottomBar = {
+                    if (ChatTab.of(route) != null) TabBar(nav, store, callsAvailable)
+                },
+            ) { padding ->
+                NavHost(controller, startDestination = ChatTab.HOME.route, modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
+                    composable(ChatTab.HOME.route) { HomeScreen(env, store, session, nav) }
+                    composable(ChatTab.ACTIVITY.route) { ActivityScreen(env, store, session, nav) }
+                    composable(ChatTab.CALLS.route) {
+                        CallsScreen(env, session, nav, calls) { channelId, name, isDm -> nav.openConversation(channelId, name, if (isDm) "dm" else null) }
+                    }
+                    composable(
+                        ChatRoutes.CHANNEL,
+                        arguments = listOf(required("channelId"), optional("name"), optional("type"), optional("entityType")),
+                    ) { back ->
+                        ChannelScreen(
+                            env = env,
+                            store = store,
+                            calls = calls,
+                            userId = userId,
+                            channelId = back.text("channelId").orEmpty(),
+                            name = back.text("name"),
+                            type = back.text("type"),
+                            entityType = back.text("entityType"),
+                            nav = nav,
+                        )
+                    }
+                    composable(ChatRoutes.THREAD, arguments = listOf(required("messageId"), optional("channelId"), optional("draft"))) { back ->
+                        ThreadScreen(env, store, userId, back.text("messageId").orEmpty(), back.text("channelId").orEmpty(), back.text("draft"), nav)
+                    }
+                    composable(ChatRoutes.CHANNEL_INFO, arguments = listOf(required("channelId"), optional("name"))) { back ->
+                        ChannelInfoScreen(store, userId, back.text("channelId").orEmpty(), back.text("name").orEmpty(), nav)
+                    }
+                    composable(ChatRoutes.MEMBER, arguments = listOf(required("userId"))) { back ->
+                        MemberScreen(env, store, calls, userId, back.text("userId").orEmpty(), nav)
+                    }
+                    composable(ChatRoutes.DRAFTS) { DraftsScreen(store, nav) }
+                    composable(ChatRoutes.SAVED) { SavedScreen(store, nav) }
+                    composable(ChatRoutes.RECORDS, arguments = listOf(optional("type"))) { back -> RecordsScreen(env, store, back.text("type"), nav) }
+                    composable(ChatRoutes.SEARCH) { SearchScreen(store, nav) }
+                    composable(ChatRoutes.SETTINGS) { SettingsScreen(env, session, appearance, nav) }
+                    composable(ChatRoutes.PROFILE) { ProfileScreen(env, store, session.person, nav) }
+                    composable(ChatRoutes.NEW_CHANNEL, arguments = listOf(optional("sectionId"))) { back ->
+                        NewChannelScreen(store, session, back.text("sectionId"), nav)
+                    }
+                    composable(ChatRoutes.NEW_CATEGORY) { NewCategoryScreen(store, nav) }
+                    composable(
+                        ChatRoutes.NEW_DM,
+                        arguments = listOf(navArgument("group") { type = NavType.BoolType; defaultValue = false }),
+                    ) { back -> NewDmScreen(store, userId, back.arguments?.getBoolean("group") ?: false, nav) }
+                    composable(ChatRoutes.NEW_MESSAGE) { NewMessageScreen(env, store, userId, nav) }
+                    composable(ChatRoutes.INVITE_PEOPLE, arguments = listOf(required("channelId"), optional("name"))) { back ->
+                        InvitePeopleScreen(store, back.text("channelId").orEmpty(), back.text("name").orEmpty(), nav)
+                    }
                 }
             }
         }
@@ -207,10 +211,10 @@ private fun TabBar(nav: ChatNavigator, store: ChatStore, callsAvailable: Boolean
                     val unread = store.activityUnread
                     if (tab == ChatTab.ACTIVITY && unread > 0) {
                         BadgedBox(badge = { Badge(containerColor = ChatColors.count, contentColor = Color.White) { Text(if (unread > 99) "99+" else unread.toString()) } }) {
-                            Icon(tab.icon, contentDescription = null)
+                            Icon(painterResource(tab.icon), contentDescription = null)
                         }
                     } else {
-                        Icon(tab.icon, contentDescription = null)
+                        Icon(painterResource(tab.icon), contentDescription = null)
                     }
                 },
                 label = { TabLabel(stringResource(tab.label)) },

@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Πίσω",
-    "more": "Περισσότερα"
+    "more": "Περισσότερα",
+    "filter": "Φίλτρο"
   },
   "tabs": {
     "home": "Αρχική",
@@ -123,7 +124,7 @@
     "speaker": "Ομιλητής",
     "returnToCall": "Επιστροφή στην κλήση",
     "endCall": "Τερματισμός κλήσης",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Εισερχόμενη φωνητική κλήση",
     "incomingVideo": "Εισερχόμενη βιντεοκλήση",
     "unknownCaller": "Εισερχόμενη κλήση",
@@ -243,7 +244,14 @@
     "leaveCall": "Αποχώρηση από την κλήση",
     "minimize": "Ελαχιστοποίηση κλήσης",
     "voiceCall": "Φωνητική κλήση",
-    "videoCall": "Βιντεοκλήση"
+    "videoCall": "Βιντεοκλήση",
+    "speaker": "Ομιλητής",
+    "video": "Βίντεο",
+    "mute": "Σίγαση",
+    "more": "Περισσότερα",
+    "end": "Λήξη",
+    "share": "Κοινοποίηση",
+    "addPeople": "Προσθήκη ατόμων"
   },
   "member": {
     "fallbackName": "Μέλος ομάδας",
@@ -423,7 +431,13 @@
     "play": "Αναπαραγωγή",
     "pause": "Παύση",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Αναφορά σε κάποιον"
+    "mentionSomeone": "Αναφορά σε κάποιον",
+    "formatting": "Μορφοποίηση",
+    "bold": "Έντονο",
+    "italic": "Πλάγια",
+    "underline": "Υπογράμμιση",
+    "strikethrough": "Διαγράμμιση",
+    "code": "Κωδικός"
   },
   "messageActions": {
     "reactWithEmoji": "Αντίδραση με emoji",

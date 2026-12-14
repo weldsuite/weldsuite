@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Înapoi",
-    "more": "Mai multe"
+    "more": "Mai multe",
+    "filter": "Filtrați"
   },
   "tabs": {
     "home": "Acasă",
@@ -127,7 +128,7 @@
     "speaker": "Difuzor",
     "returnToCall": "Reveniți la apel",
     "endCall": "Încheiați apelul",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Apel vocal primit",
     "incomingVideo": "Apel video primit",
     "unknownCaller": "Apel primit",
@@ -250,7 +251,14 @@
     "leaveCall": "Părăsiți apelul",
     "minimize": "Minimizați apelul",
     "voiceCall": "Apel vocal",
-    "videoCall": "Apel video"
+    "videoCall": "Apel video",
+    "speaker": "Difuzor",
+    "video": "Video",
+    "mute": "Dezactivați notificările",
+    "more": "Mai multe",
+    "end": "Sfârșit",
+    "share": "Partajați",
+    "addPeople": "Adăugați persoane"
   },
   "member": {
     "fallbackName": "Membru al echipei",
@@ -432,7 +440,13 @@
     "play": "Redați",
     "pause": "Pauză",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Menționați pe cineva"
+    "mentionSomeone": "Menționați pe cineva",
+    "formatting": "Formatare",
+    "bold": "Îndrăzneț",
+    "italic": "Cursiv",
+    "underline": "Subliniat",
+    "strikethrough": "Tăiat",
+    "code": "Cod"
   },
   "messageActions": {
     "reactWithEmoji": "Reacționați cu un emoji",

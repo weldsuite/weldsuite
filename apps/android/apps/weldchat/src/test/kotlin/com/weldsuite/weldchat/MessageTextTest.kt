@@ -23,6 +23,8 @@ class MessageTextTest {
     fun mentionsReadAsNamesAndFilesDropOut() {
         val text = "Hi <@u_ann>, see <@file:f_1> and <@u_bob|Bob> or <@agt_1:Helper> <@u_x>"
         assertEquals("Hi @Ann, see  and @Bob or @Helper @unknown", MentionText.plainText(text, names))
+        assertEquals("formatting markers drop out", "both bold @Ann gone code", MentionText.plainText("***both*** **bold** <@u_ann> ~~gone~~ `code`", names))
+        assertEquals("unmatched markers stay", "2 * 3 * 4 and __init__.py", MentionText.plainText("2 * 3 * 4 and __init__.py", names))
         assertEquals("a  b", MentionText.stripFileTokens("a <@file:f_1> b"))
         assertEquals(listOf("f_1", "f_2"), MentionText.fileTokenIds("<@file:f_1><@file:f_2><@file:f_1><@file:>"))
         assertNull(MentionText.fileTokenId("file:"))
@@ -111,17 +113,32 @@ class MessageTextTest {
         val zone = ZoneId.of("Europe/Amsterdam")
         val first = message("1", createdAt = "2026-11-27T10:00:00Z")
         val soon = message("2", createdAt = "2026-11-27T10:03:00Z")
-        val later = message("3", createdAt = "2026-11-27T10:06:00Z")
+        val later = message("3", createdAt = "2026-11-27T16:40:00Z")
         val nextDay = message("4", createdAt = "2026-11-28T10:00:00Z")
         assertTrue(MessageLayout.startsNewDay(first, null, zone))
         assertFalse(MessageLayout.startsNewDay(soon, first, zone))
         assertTrue(MessageLayout.startsNewDay(nextDay, later, zone))
-        assertTrue(MessageLayout.isCompact(soon, first))
-        assertFalse("more than five minutes", MessageLayout.isCompact(later, first))
-        assertFalse("another author", MessageLayout.isCompact(soon, first.copy(authorId = "u_bob")))
-        assertFalse("after a system message", MessageLayout.isCompact(soon, first.copy(type = "system")))
-        assertFalse("a reply stands out", MessageLayout.isCompact(soon.copy(replyTo = ReplyReference("1", "1", 0, "", "", null, "", false)), first))
+        assertTrue(MessageLayout.isCompact(soon, first, zone))
+        assertTrue("later the same day", MessageLayout.isCompact(later, first, zone))
+        assertFalse("another day", MessageLayout.isCompact(nextDay, later, zone))
+        assertFalse("another author", MessageLayout.isCompact(soon, first.copy(authorId = "u_bob"), zone))
+        assertFalse("after a system message", MessageLayout.isCompact(soon, first.copy(type = "system"), zone))
+        assertFalse("a reply stands out", MessageLayout.isCompact(soon.copy(replyTo = ReplyReference("1", "1", 0, "", "", null, "", false)), first, zone))
+        assertFalse("out of order", MessageLayout.isCompact(first, soon, zone))
         assertEquals(listOf("1", "2", "3"), MessageLayout.chronological(listOf(later, first, soon)).map { it.id })
+    }
+
+    @Test
+    fun aRunEndsWhereTheNextMessageDoesNotContinueIt() {
+        val zone = ZoneId.of("Europe/Amsterdam")
+        val first = message("1", createdAt = "2026-11-27T10:00:00Z")
+        val second = message("2", createdAt = "2026-11-27T10:01:00Z")
+        val bob = message("3", author = "u_bob", createdAt = "2026-11-27T10:02:00Z")
+        val tomorrow = message("4", author = "u_bob", createdAt = "2026-11-28T10:00:00Z")
+        assertFalse("the next one continues it", MessageLayout.endsRun(first, second, zone))
+        assertTrue("another author follows", MessageLayout.endsRun(second, bob, zone))
+        assertTrue("the next one is on another day", MessageLayout.endsRun(bob, tomorrow, zone))
+        assertTrue("the last message", MessageLayout.endsRun(tomorrow, null, zone))
     }
 
     @Test

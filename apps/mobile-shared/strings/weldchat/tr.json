@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Geri",
-    "more": "Daha fazla"
+    "more": "Daha fazla",
+    "filter": "Filtrele"
   },
   "tabs": {
     "home": "Ana sayfa",
@@ -123,7 +124,7 @@
     "speaker": "Konuşmacı",
     "returnToCall": "Aramaya dön",
     "endCall": "Aramayı sonlandır",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Gelen sesli arama",
     "incomingVideo": "Gelen görüntülü arama",
     "unknownCaller": "Gelen arama",
@@ -243,7 +244,14 @@
     "leaveCall": "Aramadan ayrıl",
     "minimize": "Aramayı küçült",
     "voiceCall": "Sesli arama",
-    "videoCall": "Görüntülü görüşme"
+    "videoCall": "Görüntülü görüşme",
+    "speaker": "Konuşmacı",
+    "video": "Video",
+    "mute": "Sessize al",
+    "more": "Daha fazla",
+    "end": "Bitiş",
+    "share": "Paylaş",
+    "addPeople": "Kişi ekle"
   },
   "member": {
     "fallbackName": "Ekip üyesi",
@@ -423,7 +431,13 @@
     "play": "Oynat",
     "pause": "Duraklat",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Birini etiketle"
+    "mentionSomeone": "Birini etiketle",
+    "formatting": "Biçimlendirme",
+    "bold": "Kalın",
+    "italic": "İtalik",
+    "underline": "Altı çizili",
+    "strikethrough": "Üstü çizili",
+    "code": "Kod"
   },
   "messageActions": {
     "reactWithEmoji": "Emoji ile tepki ver",

@@ -1,5 +1,7 @@
 package com.weldsuite.weldchat.calls
 
+import androidx.annotation.StringRes
+import com.weldsuite.weldchat.R
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -314,5 +316,20 @@ object CallRules {
     fun appendPage(current: List<CallHistoryEntry>, page: List<CallHistoryEntry>): List<CallHistoryEntry> {
         val seen = current.map { it.id }.toSet()
         return current + page.filter { it.id !in seen }
+    }
+}
+
+/** What the call history shows: every call, the missed ones, or one direction (iOS `CallsFilter`). */
+enum class CallsFilter(@get:StringRes val label: Int) {
+    ALL(R.string.weldchat_dms_filter_all),
+    MISSED(R.string.weldchat_calls_missed),
+    INCOMING(R.string.weldchat_calls_incoming),
+    OUTGOING(R.string.weldchat_calls_outgoing);
+
+    fun includes(item: CallHistoryEntry): Boolean = when (this) {
+        ALL -> true
+        MISSED -> CallRules.isMissedIncoming(item)
+        INCOMING -> item.direction == "incoming"
+        OUTGOING -> item.direction != "incoming"
     }
 }

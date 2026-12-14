@@ -453,7 +453,7 @@ private fun RecipientRow(recipient: MessageRecipient, selected: Boolean, onClick
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            is MessageRecipient.Dm -> GroupAvatar(recipient.people, 32.dp)
+            is MessageRecipient.Dm -> GroupAvatar(32.dp)
             is MessageRecipient.Person -> ChatAvatar(recipient.name, recipient.picture, 32.dp)
         }
         Text(recipient.label, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
@@ -490,6 +490,7 @@ private fun Composer(
                     onCancel = onCancelRecording,
                     onSend = onSendVoice,
                     frozenDurationMs = sendingVoiceMs,
+                    modifier = Modifier.padding(horizontal = Tokens.Spacing.m),
                 )
             } else {
                 Row(

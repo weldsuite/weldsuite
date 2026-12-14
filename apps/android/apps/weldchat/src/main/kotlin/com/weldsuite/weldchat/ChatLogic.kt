@@ -151,10 +151,18 @@ object ChatLogic {
     /** Activity lists WeldChat's notifications only. */
     fun isChatNotification(category: String, type: String): Boolean = category == "weldchat" || type.startsWith("chat_")
 
-    /** What the Activity tab lists and its badge counts: the server's chat activity feed (`/chat-activity`). */
-    val ACTIVITY_TYPES = listOf("chat_mention", "chat_thread_reply", "chat_missed_call")
+    /**
+     * What the Activity tab lists and its badge counts: the server's chat
+     * activity feed (`/chat-activity`) without its missed calls, which the
+     * Calls tab has.
+     */
+    val ACTIVITY_TYPES = listOf("chat_mention", "chat_thread_reply")
 
-    /** Whether a notification belongs on Activity: a mention, a reply in your thread or a missed call (a DM's message shows in the DM). */
+    /**
+     * Whether a notification belongs on Activity: a mention or a reply in
+     * your thread (a DM's message shows in the DM, a missed call on the
+     * Calls tab).
+     */
     fun isActivityItem(category: String, type: String): Boolean = category == "weldchat" && type in ACTIVITY_TYPES
 
     /** Activity's groups, in the platform's order. */
@@ -214,6 +222,7 @@ object DmLogic {
         lastMessagePreview: String?,
         isArchived: Boolean,
         texts: DmTexts,
+        unreadCount: Int = 0,
     ): DmConversation {
         val others = otherMembers.filter { it.userId.isNotEmpty() }
         val isGroup = others.size > 1
@@ -236,7 +245,7 @@ object DmLogic {
             isMuted = isMuted,
             isPinned = currentUserId != null && currentUserId in pinnedBy,
             hasUnread = hasUnread,
-            unreadCount = 0,
+            unreadCount = if (hasUnread) unreadCount else 0,
             lastMessagePreview = lastMessagePreview,
             lastMessageAt = lastMessageAt,
             isArchived = isArchived,
@@ -261,6 +270,102 @@ object DmLogic {
 
     /** Milliseconds since 1970; 0 for nothing. */
     fun time(text: String?): Long = WeldDate.parse(text)?.toEpochMilli() ?: 0
+}
+
+// MARK: The chat list
+
+/**
+ * A row of the chat list: a direct message, a channel or a followed record
+ * chat, in one list as WhatsApp and Teams have them.
+ */
+sealed interface ChatListItem {
+    val id: String
+    val name: String
+    val lastMessageAt: String?
+    val lastMessagePreview: String?
+    val isPinned: Boolean
+    val isUnread: Boolean
+    val isMuted: Boolean
+
+    /** Unread messages from others, for the count; 0 when the server doesn't count them (the row then shows a dot). */
+    val unreadCount: Int
+
+    /** Unread mentions of the caller, for the @. A DM has none: every message in it is for the caller. */
+    val mentionCount: Int
+
+    data class Dm(val dm: DmConversation) : ChatListItem {
+        override val id: String get() = dm.id
+        override val name: String get() = dm.name
+        override val lastMessageAt: String? get() = dm.lastMessageAt
+        override val lastMessagePreview: String? get() = dm.lastMessagePreview
+        override val isPinned: Boolean get() = dm.isPinned
+        override val isUnread: Boolean get() = dm.hasUnread
+        override val isMuted: Boolean get() = dm.isMuted
+        override val unreadCount: Int get() = dm.unreadCount
+        override val mentionCount: Int get() = 0
+    }
+
+    /** [isPinned]: the person pinned it on the platform (`pinnedBy`). */
+    data class Channel(val channel: ChatChannel, override val isPinned: Boolean) : ChatListItem {
+        override val id: String get() = channel.id
+        override val name: String get() = channel.name
+        override val lastMessageAt: String? get() = channel.lastMessageAt
+        override val lastMessagePreview: String? get() = channel.lastMessagePreview
+        override val isUnread: Boolean get() = ChatLogic.isChannelUnread(channel)
+        override val isMuted: Boolean get() = channel.isMuted
+        override val unreadCount: Int get() = channel.unreadCount
+        override val mentionCount: Int get() = channel.unreadMentionCount
+    }
+
+    data class Record(val chat: RecordChat) : ChatListItem {
+        override val id: String get() = chat.id
+        override val name: String get() = chat.displayName
+        override val lastMessageAt: String? get() = chat.lastMessageAt
+        override val lastMessagePreview: String? get() = chat.lastMessagePreview
+        override val isPinned: Boolean get() = false
+        override val isUnread: Boolean get() = RecordChatRules.isUnread(chat) || RecordChatRules.hasUnreadMentions(chat)
+        override val isMuted: Boolean get() = chat.isMuted
+        override val unreadCount: Int get() = chat.unreadCount
+        override val mentionCount: Int get() = chat.unreadMentionCount
+    }
+}
+
+object ChatListLogic {
+    /** The header's filter over the list. */
+    enum class Filter(val wire: String) { ALL("all"), UNREAD("unread"), DMS("dms"), CHANNELS("channels"), FAVOURITES("favourites"), MUTED("muted") }
+
+    /**
+     * DMs, the channels that aren't archived and the record chats followed
+     * (each once), through the filter, pinned first, then the newest
+     * message; those without messages last, by name.
+     */
+    fun items(
+        dms: List<DmConversation>,
+        channels: List<ChatChannel>,
+        records: List<RecordChat> = emptyList(),
+        currentUserId: String?,
+        filter: Filter,
+    ): List<ChatListItem> {
+        val seen = mutableSetOf<String>()
+        val followed = records.filter { it.isFollowing && seen.add(it.id) }
+        val rows = dms.map { ChatListItem.Dm(it) } +
+            channels.filter { !it.isArchived }.map { ChatListItem.Channel(it, currentUserId != null && currentUserId in it.pinnedBy) } +
+            followed.map { ChatListItem.Record(it) }
+        return rows.filter { matches(it, filter) }.sortedWith(
+            compareByDescending<ChatListItem> { it.isPinned }
+                .thenByDescending { DmLogic.time(it.lastMessageAt) }
+                .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name },
+        )
+    }
+
+    fun matches(item: ChatListItem, filter: Filter): Boolean = when (filter) {
+        Filter.ALL -> true
+        Filter.UNREAD -> item.isUnread
+        Filter.DMS -> item is ChatListItem.Dm
+        Filter.CHANNELS -> item is ChatListItem.Channel
+        Filter.FAVOURITES -> item.isPinned
+        Filter.MUTED -> item.isMuted
+    }
 }
 
 // MARK: Record chats (rules.ts)
@@ -454,6 +559,19 @@ object RecordChatRules {
         else -> null
     }
 
+    /** The Lucide icon for a record type, as the chat list's tile shows it. */
+    fun lucideIcon(type: String?): Int = when (type) {
+        "company" -> R.drawable.lucide_building_2
+        "person" -> R.drawable.lucide_user
+        "task" -> R.drawable.lucide_square_check
+        "project" -> R.drawable.lucide_briefcase
+        "domain" -> R.drawable.lucide_globe
+        "sheet" -> R.drawable.lucide_sheet
+        "doc" -> R.drawable.lucide_file_text
+        "board" -> R.drawable.lucide_presentation
+        else -> R.drawable.lucide_hash
+    }
+
     /** A type's name (singular); null for an unknown type. */
     fun typeLabel(type: String): Int? = when (type) {
         "company" -> R.string.weldchat_record_chats_types_company
@@ -501,6 +619,20 @@ object ChatDates {
             days == 1L -> UiText.Res(CoreR.string.core_common_yesterday)
             days < 7 -> UiText.Raw(capitalized(date.format(DateTimeFormatter.ofPattern("EEEE", locale)), locale))
             else -> UiText.Raw(date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(locale)))
+        }
+    }
+
+    /**
+     * A row's date as WeldMail's inbox shows it: today the time, this year
+     * "2 Dec", before that "2 Dec 2025"; empty for no date.
+     */
+    fun rowDate(text: String?, now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault()): String {
+        val instant = WeldDate.parse(text) ?: return ""
+        val date = instant.atZone(zone)
+        return when {
+            sameDay(instant, now, zone) -> date.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale))
+            date.year == now.atZone(zone).year -> date.format(DateTimeFormatter.ofPattern("d MMM", locale))
+            else -> date.format(DateTimeFormatter.ofPattern("d MMM yyyy", locale))
         }
     }
 
@@ -590,6 +722,19 @@ enum class SearchTab(val key: String, val label: Int) {
     AUDIO("audio", R.string.weldchat_search_tabs_audio),
     DOCS("docs", R.string.weldchat_search_tabs_docs),
     ;
+
+    /** The chip's Lucide icon, as WeldMail's search filters. */
+    val icon: Int
+        get() = when (this) {
+            ALL -> R.drawable.lucide_messages_square
+            PEOPLE -> R.drawable.lucide_users
+            PHOTOS -> R.drawable.lucide_image
+            VIDEOS -> R.drawable.lucide_film
+            LINKS -> R.drawable.lucide_link
+            GIFS -> R.drawable.lucide_smile
+            AUDIO -> R.drawable.lucide_music
+            DOCS -> R.drawable.lucide_file_text
+        }
 
     /** Whether a message result belongs to this category (attachments, or a URL for links). */
     fun matches(hit: SearchHitItem): Boolean {

@@ -15,6 +15,10 @@ final class VoiceRecorder {
     private(set) var duration: TimeInterval = 0
     /// 0…1, from the recorder's meter.
     private(set) var level: Double = 0
+    /// The level at each tick of the recording so far, for the live
+    /// waveform (the last `maxLevels`).
+    private(set) var levels: [Double] = []
+    private static let maxLevels = 120
 
     @ObservationIgnored private var recorder: AVAudioRecorder?
     @ObservationIgnored private var ticker: Task<Void, Never>?
@@ -41,6 +45,7 @@ final class VoiceRecorder {
             fileURL = url
             isRecording = true
             duration = 0
+            levels = []
             ticker = Task { [weak self] in
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .milliseconds(80))
@@ -75,6 +80,7 @@ final class VoiceRecorder {
         recorder = nil
         isRecording = false
         level = 0
+        levels = []
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
@@ -83,7 +89,10 @@ final class VoiceRecorder {
         recorder.updateMeters()
         duration = recorder.currentTime
         let decibels = Double(recorder.averagePower(forChannel: 0))
-        level = max(0, min(1, (decibels + 60) / 60))
+        // Quiet (-50 dB and under) flat, speaking loud (-5 dB) the full height.
+        level = max(0, min(1, (decibels + 50) / 45))
+        levels.append(level)
+        if levels.count > Self.maxLevels { levels.removeFirst(levels.count - Self.maxLevels) }
     }
 }
 
@@ -251,8 +260,11 @@ struct AudioPlayerView: View {
     }
 }
 
-/// The recording bar: cancel, the time and level, send.
+/// The recording bar: the closed composer's glass pill, with cancel (red)
+/// and send (blue) in 32pt circles where its plus and mic are, the time, and
+/// the live waveform of how loud you speak.
 struct RecordingBar: View {
+
     let recorder: VoiceRecorder
     let sending: Bool
     let frozenDuration: TimeInterval?
@@ -260,43 +272,79 @@ struct RecordingBar: View {
     let onSend: () -> Void
 
     var body: some View {
-        HStack(spacing: Tokens.Spacing.m) {
+        HStack(spacing: 0) {
             Button(action: onCancel) {
-                Image(systemName: "trash").font(.system(size: 18))
+                Image(systemName: "trash")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(.white)
+                    .frame(width: 32, height: 32)
+                    .background(Tokens.Status.danger, in: Circle())
+                    .frame(width: 48, height: 48)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
             .disabled(sending)
             .accessibilityLabel(ChatStrings.composerDeleteRecording)
             .accessibilityIdentifier("recording-cancel")
 
-            Circle().fill(Tokens.Status.danger).frame(width: 8, height: 8)
-            Text(ChatLogic.clock(frozenDuration ?? recorder.duration))
-                .font(.inter(.body).monospacedDigit())
-            GeometryReader { geometry in
-                Capsule()
-                    .fill(Tokens.Palette.primary.opacity(0.5))
-                    .frame(width: max(6, geometry.size.width * recorder.level), height: 6)
-                    .frame(maxHeight: .infinity, alignment: .center)
+            HStack(spacing: Tokens.Spacing.s) {
+                Circle().fill(Tokens.Status.danger).frame(width: 8, height: 8)
+                Text(ChatLogic.clock(frozenDuration ?? recorder.duration))
+                    .font(.inter(.body).monospacedDigit())
+                LiveWaveform(levels: recorder.levels)
             }
-            .frame(height: 20)
+            .padding(.horizontal, 4)
 
             Button(action: onSend) {
-                Group {
+                ZStack {
+                    Circle().fill(ComposerColors.action)
                     if sending {
-                        ProgressView().tint(.white)
+                        ProgressView().controlSize(.small).tint(.white)
                     } else {
-                        Image(systemName: "arrow.up").font(.system(size: 16, weight: .bold))
+                        Image(systemName: "arrow.up")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(.white)
                     }
                 }
-                .frame(width: 34, height: 34)
-                .foregroundStyle(.white)
-                .background(Tokens.Palette.primary, in: Circle())
+                .frame(width: 32, height: 32)
+                .frame(width: 48, height: 48)
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
             .disabled(sending)
             .accessibilityLabel(ChatStrings.composerSend)
             .accessibilityIdentifier("recording-send")
         }
-        .padding(.horizontal, Tokens.Spacing.m)
-        .padding(.vertical, Tokens.Spacing.s)
-        .background(.bar, in: Capsule())
+        .frame(height: 48)
+        .background { ComposerSurface() }
+        .background { ComposerShadow() }
+    }
+}
+
+/// How loud the last moments of a recording were, newest at the right, as
+/// WhatsApp and Voice Memos draw it: a bar per tick that scrolls left, a
+/// dot where it was quiet.
+private struct LiveWaveform: View {
+    let levels: [Double]
+    private let bar: CGFloat = 3
+    private let gap: CGFloat = 2
+
+    var body: some View {
+        GeometryReader { geometry in
+            let count = max(1, Int((geometry.size.width + gap) / (bar + gap)))
+            let recent = levels.suffix(count)
+            let shown = Array(repeating: 0.0, count: count - recent.count) + recent
+            HStack(alignment: .center, spacing: gap) {
+                ForEach(Array(shown.enumerated()), id: \.offset) { _, level in
+                    let height = geometry.size.height * level
+                    Capsule()
+                        .fill(height > bar ? Tokens.Palette.foreground : Tokens.Palette.mutedForeground.opacity(0.5))
+                        .frame(width: bar, height: max(bar, height))
+                }
+            }
+            .frame(width: geometry.size.width, height: geometry.size.height, alignment: .trailing)
+        }
+        .frame(height: 26)
+        .accessibilityHidden(true)
     }
 }

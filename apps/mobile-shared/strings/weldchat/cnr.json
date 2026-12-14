@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Nazad",
-    "more": "Više"
+    "more": "Više",
+    "filter": "Filtriraj"
   },
   "tabs": {
     "home": "Početna",
@@ -127,7 +128,7 @@
     "speaker": "Zvučnik",
     "returnToCall": "Vrati se na poziv",
     "endCall": "Prekini poziv",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Dolazni glasovni poziv",
     "incomingVideo": "Dolazni video poziv",
     "unknownCaller": "Dolazni poziv",
@@ -250,7 +251,14 @@
     "leaveCall": "Napusti poziv",
     "minimize": "Umanji poziv",
     "voiceCall": "Glasovni poziv",
-    "videoCall": "Video poziv"
+    "videoCall": "Video poziv",
+    "speaker": "Zvučnik",
+    "video": "Video",
+    "mute": "Utišaj",
+    "more": "Više",
+    "end": "Kraj",
+    "share": "Podijeli",
+    "addPeople": "Dodaj osobe"
   },
   "member": {
     "fallbackName": "Član tima",
@@ -432,7 +440,13 @@
     "play": "Reprodukuj",
     "pause": "Pauziraj",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Pomeni nekoga"
+    "mentionSomeone": "Pomeni nekoga",
+    "formatting": "Oblikovanje",
+    "bold": "Podebljani",
+    "italic": "Kurziv",
+    "underline": "Podvučeno",
+    "strikethrough": "Precrtano",
+    "code": "Šifra"
   },
   "messageActions": {
     "reactWithEmoji": "Reaguj emodžijem",

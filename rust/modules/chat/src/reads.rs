@@ -1,8 +1,13 @@
 //! Read state (`services/chat/channel-reads.ts`): per-message read rows for
-//! the "seen by" avatars, and the member's read cursor.
+//! the "seen by" avatars, the member's read cursor, and the lists' count of
+//! unread messages.
 
-use sea_orm::sea_query::{Expr, OnConflict};
-use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySelect, Set};
+use std::collections::HashMap;
+
+use sea_orm::sea_query::{Alias, Expr, Func, IntoColumnRef, OnConflict, SimpleExpr};
+use sea_orm::{
+    ColumnTrait, Condition, DbErr, EntityTrait, JoinType, QueryFilter, QueryOrder, QuerySelect, Set,
+};
 use serde_json::{Value, json};
 use time::{Duration, PrimitiveDateTime};
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
@@ -14,6 +19,64 @@ use weldsuite_schema::tenant::{
 /// A `timestamp` as Drizzle hands it back (`toISOString()`).
 fn iso(at: PrimitiveDateTime) -> String {
     weldsuite_events::iso_timestamp(at.assume_utc())
+}
+
+/// The most a list counts per chat: the apps show "99+" above 99.
+pub(crate) const UNREAD_COUNT_CAP: i64 = 100;
+
+/// `date_trunc('milliseconds', col)`: the read marker is a JavaScript `Date`,
+/// so a message's time is compared to the millisecond.
+fn to_millisecond(col: impl IntoColumnRef) -> SimpleExpr {
+    Func::cust(Alias::new("date_trunc"))
+        .arg("milliseconds")
+        .arg(Expr::col(col))
+        .into()
+}
+
+/// The lists' `unreadCount`: per channel the caller is a member of, the live
+/// top-level messages from others (not system notices) after the caller's
+/// read marker, or all of them without one; at most [`UNREAD_COUNT_CAP`].
+/// One grouped query for the page; a channel with none is left out.
+pub(crate) async fn unread_counts(
+    db: &PgPool,
+    user_id: &str,
+    channel_ids: &[String],
+) -> Result<HashMap<String, i64>, DbErr> {
+    if channel_ids.is_empty() {
+        return Ok(HashMap::new());
+    }
+    let after_marker = Condition::any()
+        .add(members::Column::LastReadAt.is_null())
+        .add(sea_orm::ExprTrait::gt(
+            to_millisecond((messages::Entity, messages::Column::CreatedAt)),
+            to_millisecond((members::Entity, members::Column::LastReadAt)),
+        ));
+    let rows: Vec<(String, i64)> = messages::Entity::find()
+        .select_only()
+        .column(messages::Column::ChannelId)
+        .column_as(messages::Column::Id.count(), "unread")
+        .join(
+            JoinType::InnerJoin,
+            messages::Entity::belongs_to(members::Entity)
+                .from(messages::Column::ChannelId)
+                .to(members::Column::ChannelId)
+                .into(),
+        )
+        .filter(members::Column::UserId.eq(user_id))
+        .filter(messages::Column::ChannelId.is_in(channel_ids.iter().map(String::as_str)))
+        .filter(messages::Column::DeletedAt.is_null())
+        .filter(messages::Column::ParentId.is_null())
+        .filter(messages::Column::AuthorId.ne(user_id))
+        .filter(messages::Column::Type.ne("system"))
+        .filter(after_marker)
+        .group_by(messages::Column::ChannelId)
+        .into_tuple()
+        .all(&orm(db))
+        .await?;
+    Ok(rows
+        .into_iter()
+        .map(|(channel_id, count)| (channel_id, count.min(UNREAD_COUNT_CAP)))
+        .collect())
 }
 
 /// `markChannelRead`: every live message read, the cursor on the newest.

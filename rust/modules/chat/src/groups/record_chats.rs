@@ -661,6 +661,7 @@ async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Response {
             .filter_map(|r| r["id"].as_str().map(str::to_owned))
             .collect();
         let states = caller_state(&caller, &ids).await?;
+        let unread = crate::reads::unread_counts(&caller.db, &caller.user_id, &ids).await?;
         let items: Vec<Value> = items
             .into_iter()
             .map(|row| {
@@ -679,6 +680,10 @@ async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Response {
                 if let Value::Object(extra) = state {
                     fields.extend(extra);
                 }
+                fields.insert(
+                    "unreadCount".to_owned(),
+                    json!(unread.get(&id).copied().unwrap_or(0)),
+                );
                 Value::Object(fields)
             })
             .collect();

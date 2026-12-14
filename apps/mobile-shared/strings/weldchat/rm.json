@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Enavos",
-    "more": "Dapli"
+    "more": "Dapli",
+    "filter": "Filtrar"
   },
   "tabs": {
     "home": "Entschatta",
@@ -123,7 +124,7 @@
     "speaker": "Pledader",
     "returnToCall": "Turnar a la clamada",
     "endCall": "Terminar la clamada",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Clamada vocala entrada",
     "incomingVideo": "Clamada video entrada",
     "unknownCaller": "Clamada entrenta",
@@ -243,7 +244,14 @@
     "leaveCall": "Bandunar la clamada",
     "minimize": "Minimar la clamada",
     "voiceCall": "Clamada vocala",
-    "videoCall": "Clamada video"
+    "videoCall": "Clamada video",
+    "speaker": "Pledader",
+    "video": "Video",
+    "mute": "Fastizar",
+    "more": "Dapli",
+    "end": "Fin",
+    "share": "Cundivider",
+    "addPeople": "Agiuntar persunas"
   },
   "member": {
     "fallbackName": "Commember da la gruppa",
@@ -423,7 +431,13 @@
     "play": "Far ir",
     "pause": "Pausar",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Menziunar insatgi"
+    "mentionSomeone": "Menziunar insatgi",
+    "formatting": "Furmatar",
+    "bold": "Cuntrastant",
+    "italic": "Cursiv",
+    "underline": "Suttastritgar",
+    "strikethrough": "Stritgà",
+    "code": "Code"
   },
   "messageActions": {
     "reactWithEmoji": "Reagir cun emoji",

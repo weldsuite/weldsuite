@@ -45,6 +45,14 @@ final class CallManager {
     private(set) var seconds = 0
     private(set) var micEnabled = true
     private(set) var cameraEnabled = false
+    /// Sound on the loudspeaker instead of the earpiece (video calls start there).
+    private(set) var speakerEnabled = false
+    /// The full-screen call has slid up over the whole app, so the status bar
+    /// over it turns white. Set by the call overlay.
+    var coversScreen = false
+
+    /// Minimized: the band over the app, which moves down under it.
+    var showsBand: Bool { session != nil && minimized && incoming == nil }
     private(set) var tiles: [VideoTile] = []
     /// A message for the call screen's toast.
     private(set) var notice: String?
@@ -410,6 +418,8 @@ final class CallManager {
         activeChannelCalls[new.channelID] = ActiveChannelCall(callID: new.callID, callType: new.callType)
         // CallKit set the audio up for a call it answered.
         if !audioFromCallKit { CallAudio.configure(video: new.callType == .video) }
+        speakerEnabled = new.callType == .video
+        CallAudio.setSpeaker(speakerEnabled)
         // Ringback only for the caller; an answered ring already has the caller there.
         if new.isDirect, !new.answered { sounds.startRingback() }
         armConnectingTimeout(for: new.callID)
@@ -546,6 +556,11 @@ final class CallManager {
         }
     }
 
+    func toggleSpeaker() {
+        speakerEnabled.toggle()
+        CallAudio.setSpeaker(speakerEnabled)
+    }
+
     func flipCamera() {
         guard let room else { return }
         Task { await room.flipCamera() }
@@ -599,6 +614,8 @@ final class CallManager {
         tileSignature = []
         micEnabled = true
         cameraEnabled = false
+        if speakerEnabled { CallAudio.setSpeaker(false) }
+        speakerEnabled = false
         latchSince = nil
         peerGoneSince = nil
         startedAt = nil

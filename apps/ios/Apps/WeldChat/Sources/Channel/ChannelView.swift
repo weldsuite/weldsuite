@@ -79,6 +79,13 @@ struct ChannelView: View {
         model.channel?.entityType ?? route.entityType
     }
 
+    /// A private message between two people: the other's avatar and name
+    /// aren't drawn with their messages, as in WhatsApp, since the header
+    /// already shows who.
+    private var isOneOnOne: Bool {
+        kind == .dm && model.dm?.isGroup != true
+    }
+
     private var peerUserID: String? {
         guard kind == .dm else { return nil }
         return ChannelRules.peerUserID(dm: model.dm, name: name, roster: store.roster)
@@ -128,7 +135,7 @@ struct ChannelView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
-            ToolbarItem(placement: .principal) { identity }
+            identityItem
             ToolbarItemGroup(placement: .topBarTrailing) { trailingActions }
         }
         .task {
@@ -196,18 +203,31 @@ struct ChannelView: View {
                         emptyState
                     }
                     ForEach(Array(rows.enumerated()), id: \.element.id) { index, message in
-                        row(message, previous: index > 0 ? rows[index - 1] : nil, timeline: timeline, names: names)
+                        row(
+                            message,
+                            previous: index > 0 ? rows[index - 1] : nil,
+                            next: index + 1 < rows.count ? rows[index + 1] : nil,
+                            timeline: timeline,
+                            names: names
+                        )
                     }
+                    // The 24pt between the last message and the composer's
+                    // glass; scrolling to the bottom lands its foot on the glass.
                     Color.clear
-                        .frame(height: 1)
+                        .frame(height: Tokens.Spacing.xl)
                         .id(Self.bottomID)
                         .onAppear { atBottom = true }
                         .onDisappear { atBottom = false }
                 }
-                .padding(.bottom, Tokens.Spacing.s)
             }
             .defaultScrollAnchor(.bottom)
+            .followsComposer()
             .scrollDismissesKeyboard(.interactively)
+            // A tap on the messages, or beside the field (the list runs on
+            // under it), puts the keyboard away and closes the field.
+            .simultaneousGesture(TapGesture().onEnded {
+                if composerFocused { composerFocused = false }
+            })
             .accessibilityIdentifier("message-list")
             .overlay(alignment: .bottomTrailing) {
                 if !atBottom, !rows.isEmpty {
@@ -257,6 +277,7 @@ struct ChannelView: View {
     private func row(
         _ message: ChatMessage,
         previous: ChatMessage?,
+        next: ChatMessage?,
         timeline: (rows: [ChatMessage], calls: [String: CallLogEntry], openCallID: String?),
         names: [String: String]
     ) -> some View {
@@ -272,7 +293,8 @@ struct ChannelView: View {
                         selfID: person.id,
                         ongoing: ongoing,
                         joinable: ongoing && joinable != nil,
-                        createdAt: message.createdAt
+                        createdAt: message.createdAt,
+                        showsAvatar: !isOneOnOne
                     ) {
                         startOrJoinCall(entry.isVideo ? .video : .voice)
                     }
@@ -285,7 +307,10 @@ struct ChannelView: View {
                     compact: MessageLayout.isCompact(message, previous: previous),
                     names: names,
                     selfID: person.id,
-                    highlighted: model.replyTo?.messageID == message.id || flashID == message.id,
+                    highlighted: flashID == message.id,
+                    selected: model.replyTo?.messageID == message.id,
+                    showsAuthor: !isOneOnOne,
+                    endsRun: MessageLayout.endsRun(message, next: next),
                     actions: rowActions
                 )
             }
@@ -457,17 +482,19 @@ struct ChannelView: View {
                 identityLabel.accessibilityIdentifier("channel-title")
             }
         case .dm:
-            Button {
-                if let peer = peerUserID {
+            // A group has no one person to open; a disabled button would dim in the toolbar.
+            if let peer = peerUserID {
+                Button {
                     composerFocused = false
                     navigator.open(.member(userID: peer))
+                } label: {
+                    identityLabel
                 }
-            } label: {
-                identityLabel
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("channel-title")
+            } else {
+                identityLabel.accessibilityIdentifier("channel-title")
             }
-            .buttonStyle(.plain)
-            .disabled(peerUserID == nil)
-            .accessibilityIdentifier("channel-title")
         case .channel, .privateChannel:
             Button {
                 composerFocused = false
@@ -482,16 +509,34 @@ struct ChannelView: View {
         }
     }
 
+    /// Next to the back button, as WhatsApp has it: the avatar in its own
+    /// glass circle, the name and presence beside it without glass.
+    @ToolbarContentBuilder private var identityItem: some ToolbarContent {
+        if #available(iOS 26.0, *) {
+            ToolbarItem(placement: .topBarLeading) { identity }
+                .sharedBackgroundVisibility(.hidden)
+        } else {
+            ToolbarItem(placement: .topBarLeading) { identity }
+        }
+    }
+
     private var identityLabel: some View {
         HStack(spacing: Tokens.Spacing.s) {
             headerIcon
-            VStack(alignment: .leading, spacing: 0) {
-                Text(name.isEmpty ? ChatStrings.channelLoadingTitle : name)
-                    .font(.inter(size: 15, weight: .semibold))
-                    .foregroundStyle(Tokens.Palette.foreground)
-                    .lineLimit(1)
-                if let subtitle = headerSubtitle {
-                    Text(subtitle).font(.inter(.caption)).foregroundStyle(Tokens.Palette.mutedForeground).lineLimit(1)
+                .frame(width: 44, height: 44)
+                .headerGlass()
+            // The toolbar proposes no width: the column takes the name's own
+            // width, cut off past what leaves room for the buttons on the right
+            // (a record chat also has Follow there).
+            CappedWidth(cap: kind == .record ? 60 : 150) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(name.isEmpty ? ChatStrings.channelLoadingTitle : name)
+                        .font(.inter(size: 15, weight: .semibold))
+                        .foregroundStyle(Tokens.Palette.foreground)
+                        .lineLimit(1)
+                    if let subtitle = headerSubtitle {
+                        Text(subtitle).font(.inter(.caption)).foregroundStyle(Tokens.Palette.mutedForeground).lineLimit(1)
+                    }
                 }
             }
         }
@@ -503,9 +548,9 @@ struct ChannelView: View {
         case .dm:
             Group {
                 if let dm = model.dm {
-                    DmAvatar(dm: dm, size: 26)
+                    DmAvatar(dm: dm, size: 30, extraRounding: MessageMetrics.avatarRounding)
                 } else {
-                    ChatAvatar(name: name, url: nil, size: 26)
+                    ChatAvatar(name: name, url: nil, size: 30, extraRounding: MessageMetrics.avatarRounding)
                 }
             }
             .overlay(alignment: .bottomTrailing) {
@@ -514,16 +559,24 @@ struct ChannelView: View {
                         .fill(Tokens.Status.success)
                         .frame(width: 9, height: 9)
                         .overlay(Circle().stroke(Tokens.Palette.background, lineWidth: 2))
-                        .offset(x: 2, y: 2)
+                        .offset(x: 1, y: 1)
                 }
             }
         case .record:
-            Image(systemName: RecordChatRules.symbol(entityType)).font(.system(size: 15)).foregroundStyle(Tokens.Palette.mutedForeground)
+            headerGlyph(RecordChatRules.lucideIcon(entityType ?? ""))
         case .privateChannel:
-            Image(systemName: "lock").font(.system(size: 15)).foregroundStyle(Tokens.Palette.mutedForeground)
+            headerGlyph("lucide-lock")
         case .channel:
-            Image(systemName: "number").font(.system(size: 15)).foregroundStyle(Tokens.Palette.mutedForeground)
+            headerGlyph("lucide-hash")
         }
+    }
+
+    private func headerGlyph(_ name: String) -> some View {
+        Image(name)
+            .resizable()
+            .scaledToFit()
+            .frame(width: 18, height: 18)
+            .foregroundStyle(Tokens.Palette.foreground)
     }
 
     /// The DM person's presence, or a record chat's type.
@@ -874,5 +927,31 @@ struct SystemMessageRow: View {
         .frame(maxWidth: .infinity)
         .padding(.horizontal, MessageMetrics.rowPadding)
         .padding(.vertical, 6)
+    }
+}
+
+private extension View {
+    /// The header avatar's glass circle, the size of the back button's.
+    @ViewBuilder func headerGlass() -> some View {
+        if #available(iOS 26.0, *) {
+            glassEffect(.regular.interactive(), in: Circle())
+        } else {
+            background(Tokens.Palette.secondary, in: Circle())
+        }
+    }
+}
+
+/// Its content at its own width, but never wider than `cap`.
+private struct CappedWidth: Layout {
+    let cap: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let child = subviews.first else { return .zero }
+        let width = min(child.sizeThatFits(.unspecified).width, cap)
+        return child.sizeThatFits(ProposedViewSize(width: width, height: nil))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
     }
 }

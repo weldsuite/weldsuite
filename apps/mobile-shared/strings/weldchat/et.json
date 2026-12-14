@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Tagasi",
-    "more": "Rohkem"
+    "more": "Rohkem",
+    "filter": "Filtreeri"
   },
   "tabs": {
     "home": "Avaleht",
@@ -123,7 +124,7 @@
     "speaker": "Kõneleja",
     "returnToCall": "Tagasi kõne juurde",
     "endCall": "Lõpeta kõne",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Sissetulev häälkõne",
     "incomingVideo": "Sissetulev videokõne",
     "unknownCaller": "Sissetulev kõne",
@@ -243,7 +244,14 @@
     "leaveCall": "Lahku kõnest",
     "minimize": "Minimeeri kõne",
     "voiceCall": "Häälkõne",
-    "videoCall": "Videokõne"
+    "videoCall": "Videokõne",
+    "speaker": "Kõneleja",
+    "video": "Video",
+    "mute": "Vaigista",
+    "more": "Rohkem",
+    "end": "Lõpp",
+    "share": "Jaga",
+    "addPeople": "Lisa inimesi"
   },
   "member": {
     "fallbackName": "Meeskonnaliige",
@@ -423,7 +431,13 @@
     "play": "Esita",
     "pause": "Peata",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Maini kedagi"
+    "mentionSomeone": "Maini kedagi",
+    "formatting": "Vormindamine",
+    "bold": "Julge",
+    "italic": "Kursiiv",
+    "underline": "Allajoonitud",
+    "strikethrough": "Läbikriipsutatud",
+    "code": "Kood"
   },
   "messageActions": {
     "reactWithEmoji": "Reageeri emojiga",

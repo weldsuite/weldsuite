@@ -150,10 +150,12 @@ enum ChatLogic {
         category == "weldchat" || type.hasPrefix("chat_")
     }
 
-    /// What the Activity tab lists and its badge counts: the server's chat activity feed (`/chat-activity`).
-    static let activityTypes = ["chat_mention", "chat_thread_reply", "chat_missed_call"]
+    /// What the Activity tab lists and its badge counts: the server's chat activity feed (`/chat-activity`)
+    /// without its missed calls, which the Calls tab has.
+    static let activityTypes = ["chat_mention", "chat_thread_reply"]
 
-    /// Whether a notification belongs on Activity: a mention, a reply in your thread or a missed call (a DM's message shows in the DM).
+    /// Whether a notification belongs on Activity: a mention or a reply in your thread (a DM's message
+    /// shows in the DM, a missed call on the Calls tab).
     static func isActivityItem(category: String, type: String) -> Bool {
         category == "weldchat" && activityTypes.contains(type)
     }
@@ -219,7 +221,8 @@ enum DmLogic {
         currentUserID: String?,
         isMuted: Bool,
         lastMessagePreview: String?,
-        isArchived: Bool
+        isArchived: Bool,
+        unreadCount: Int = 0
     ) -> DmConversation {
         let others = otherMembers.filter { !$0.userID.isEmpty }
         let isGroup = others.count > 1
@@ -244,7 +247,7 @@ enum DmLogic {
             isMuted: isMuted,
             isPinned: currentUserID.map { pinnedBy.contains($0) } ?? false,
             hasUnread: hasUnread,
-            unreadCount: 0,
+            unreadCount: hasUnread ? unreadCount : 0,
             lastMessagePreview: lastMessagePreview,
             lastMessageAt: lastMessageAt,
             isArchived: isArchived
@@ -277,6 +280,136 @@ enum DmLogic {
 
     static func time(_ text: String?) -> TimeInterval {
         WeldDate.parse(text)?.timeIntervalSince1970 ?? 0
+    }
+}
+
+// MARK: - The chat list
+
+/// A row of the chat list: a direct message, a channel or a followed record
+/// chat, in one list as WhatsApp and Teams have them.
+enum ChatListItem: Identifiable, Equatable {
+    case dm(DmConversation)
+    /// Pinned: the person pinned it on the platform (`pinnedBy`).
+    case channel(ChatChannel, isPinned: Bool)
+    case record(RecordChat)
+
+    var id: String {
+        switch self {
+        case let .dm(dm): dm.id
+        case let .channel(channel, _): channel.id
+        case let .record(chat): chat.id
+        }
+    }
+
+    var name: String {
+        switch self {
+        case let .dm(dm): dm.name
+        case let .channel(channel, _): channel.name
+        case let .record(chat): chat.displayName
+        }
+    }
+
+    var lastMessageAt: String? {
+        switch self {
+        case let .dm(dm): dm.lastMessageAt
+        case let .channel(channel, _): channel.lastMessageAt
+        case let .record(chat): chat.lastMessageAt
+        }
+    }
+
+    var lastMessagePreview: String? {
+        switch self {
+        case let .dm(dm): dm.lastMessagePreview
+        case let .channel(channel, _): channel.lastMessagePreview
+        case let .record(chat): chat.lastMessagePreview
+        }
+    }
+
+    var isPinned: Bool {
+        switch self {
+        case let .dm(dm): dm.isPinned
+        case let .channel(_, isPinned): isPinned
+        case .record: false
+        }
+    }
+
+    var isUnread: Bool {
+        switch self {
+        case let .dm(dm): dm.hasUnread
+        case let .channel(channel, _): ChatLogic.isChannelUnread(channel)
+        case let .record(chat): RecordChatRules.isUnread(chat) || RecordChatRules.hasUnreadMentions(chat)
+        }
+    }
+
+    var isMuted: Bool {
+        switch self {
+        case let .dm(dm): dm.isMuted
+        case let .channel(channel, _): channel.isMuted
+        case let .record(chat): chat.isMuted
+        }
+    }
+
+    /// Unread messages from others, for the red count; 0 when the server
+    /// doesn't count them (the row then shows a red dot).
+    var unreadCount: Int {
+        switch self {
+        case let .dm(dm): dm.unreadCount
+        case let .channel(channel, _): channel.unreadCount
+        case let .record(chat): chat.unreadCount
+        }
+    }
+
+    /// Unread mentions of the caller, for the red @. A DM has none: every
+    /// message in it is for the caller.
+    var mentionCount: Int {
+        switch self {
+        case .dm: 0
+        case let .channel(channel, _): channel.unreadMentionCount
+        case let .record(chat): chat.unreadMentionCount
+        }
+    }
+}
+
+enum ChatListLogic {
+    /// The glass filters over the list.
+    enum Filter: String, CaseIterable {
+        case all, unread, dms, channels, favourites, muted
+    }
+
+    /// DMs, the channels that aren't archived and the record chats followed
+    /// (each once), through the filter, pinned first, then the newest
+    /// message; those without messages last, by name.
+    static func items(
+        dms: [DmConversation],
+        channels: [ChatChannel],
+        records: [RecordChat] = [],
+        currentUserID: String?,
+        filter: Filter
+    ) -> [ChatListItem] {
+        var seen = Set<String>()
+        let followed = records.filter { $0.isFollowing && seen.insert($0.id).inserted }
+        let rows = dms.map(ChatListItem.dm)
+            + channels.filter { !$0.isArchived }.map { channel in
+                ChatListItem.channel(channel, isPinned: currentUserID.map { channel.pinnedBy.contains($0) } ?? false)
+            }
+            + followed.map(ChatListItem.record)
+        return rows.filter { matches($0, filter) }.sorted { a, b in
+            if a.isPinned != b.isPinned { return a.isPinned }
+            let at = DmLogic.time(a.lastMessageAt), bt = DmLogic.time(b.lastMessageAt)
+            if at != bt { return at > bt }
+            return a.name.localizedStandardCompare(b.name) == .orderedAscending
+        }
+    }
+
+    static func matches(_ item: ChatListItem, _ filter: Filter) -> Bool {
+        switch filter {
+        case .all: return true
+        case .unread: return item.isUnread
+        case .dms: if case .dm = item { return true } else { return false }
+        case .channels: if case .channel = item { return true } else { return false }
+        case .favourites: return item.isPinned
+        case .muted: return item.isMuted
+        }
     }
 }
 
@@ -540,6 +673,21 @@ enum RecordChatRules {
         default: "number"
         }
     }
+
+    /// The Lucide icon for a record type, as the chat list's tile shows it.
+    static func lucideIcon(_ type: String?) -> String {
+        switch type {
+        case "company": "lucide-building-2"
+        case "person": "lucide-user"
+        case "task": "lucide-square-check"
+        case "project": "lucide-briefcase"
+        case "domain": "lucide-globe"
+        case "sheet": "lucide-sheet"
+        case "doc": "lucide-file-text"
+        case "board": "lucide-presentation"
+        default: "lucide-hash"
+        }
+    }
 }
 
 // MARK: - Mentions, links and inline files
@@ -618,8 +766,10 @@ enum MentionText {
         return names[token] ?? "unknown"
     }
 
-    /// Mentions as `@Name`, inline files dropped (one-line previews).
+    /// Mentions as `@Name`, inline files and formatting markers dropped
+    /// (one-line previews).
     static func plainText(_ text: String, names: [String: String]) -> String {
+        let text = MessageMarkup.strip(text)
         var out = ""
         var last = text.startIndex
         for token in tokens(text) {
@@ -843,14 +993,20 @@ enum MessageLayout {
         return !calendar.isDate(a, inSameDayAs: b)
     }
 
-    /// One author's messages within five minutes collapse to compact rows.
-    static func isCompact(_ item: ChatMessage, previous: ChatMessage?) -> Bool {
+    /// One author's messages in a row on the same day are one run, as in
+    /// WhatsApp: compact rows after the first, close together.
+    static func isCompact(_ item: ChatMessage, previous: ChatMessage?, calendar: Calendar = .current) -> Bool {
         guard let previous, !previous.isSystem, previous.authorID == item.authorID,
               item.parentID == nil, item.replyTo == nil,
               let a = item.date, let b = previous.date
         else { return false }
-        let gap = a.timeIntervalSince(b)
-        return gap >= 0 && gap < 300
+        return a >= b && calendar.isDate(a, inSameDayAs: b)
+    }
+
+    /// The last of its author's run: the next message doesn't continue it.
+    static func endsRun(_ item: ChatMessage, next: ChatMessage?) -> Bool {
+        guard let next else { return true }
+        return !isCompact(next, previous: item)
     }
 
     /// Server messages plus the optimistic ones, oldest first, a call's end folded into its start.
@@ -896,6 +1052,17 @@ enum ChatDates {
         if days == 1 { return CoreStrings.commonYesterday }
         if days < 7 { return date.formatted(.dateTime.weekday(.wide)) }
         return date.formatted(date: .numeric, time: .omitted)
+    }
+
+    /// A row's date as WeldMail's inbox shows it: today the time, this year
+    /// "2 Dec", before that "2 Dec 2025".
+    static func rowDate(_ text: String?, now: Date = Date(), calendar: Calendar = .current) -> String {
+        guard let date = WeldDate.parse(text) else { return "" }
+        if calendar.isDate(date, inSameDayAs: now) { return date.formatted(date: .omitted, time: .shortened) }
+        if calendar.component(.year, from: date) == calendar.component(.year, from: now) {
+            return date.formatted(.dateTime.month(.abbreviated).day())
+        }
+        return date.formatted(.dateTime.month(.abbreviated).day().year())
     }
 
     enum ActivityGroup: Equatable {
@@ -981,16 +1148,17 @@ enum SearchTab: String, CaseIterable, Identifiable {
         }
     }
 
-    var symbol: String? {
+    /// The chip's Lucide icon, in the asset catalog, as WeldMail's search filters.
+    var icon: String {
         switch self {
-        case .all: nil
-        case .people: "person.2"
-        case .photos: "photo"
-        case .videos: "film"
-        case .links: "link"
-        case .gifs: "face.smiling"
-        case .audio: "music.note"
-        case .docs: "doc.text"
+        case .all: "lucide-messages-square"
+        case .people: "lucide-users"
+        case .photos: "lucide-image"
+        case .videos: "lucide-film"
+        case .links: "lucide-link"
+        case .gifs: "lucide-smile"
+        case .audio: "lucide-music"
+        case .docs: "lucide-file-text"
         }
     }
 
@@ -1351,5 +1519,334 @@ enum Waveform {
             out.append(0.25 + 0.75 * v * envelope)
         }
         return out
+    }
+}
+
+// MARK: - Formatting
+
+/// The inline formats a message can carry, written as the platform's
+/// composer writes them: `**bold**`, `*italic*`, `__underline__`,
+/// `~~strike~~` and `` `code` ``.
+enum TextFormat: CaseIterable, Hashable, Codable, Sendable {
+    case bold, italic, underline, strikethrough, code
+
+    var marker: String {
+        switch self {
+        case .bold: "**"
+        case .italic: "*"
+        case .underline: "__"
+        case .strikethrough: "~~"
+        case .code: "`"
+        }
+    }
+}
+
+/// The composer's format buttons, on the field's text and selection
+/// (character offsets).
+enum ComposerFormatting {
+    /// `text` with `format` applied to `selection`, and what to select
+    /// after. A selection already in the format loses it; any other gets
+    /// the markers around it, edge spaces left outside so they stay valid.
+    /// A caret gets an empty pair with the caret between, or, between such
+    /// a pair, loses it.
+    static func apply(_ format: TextFormat, to text: String, selection: Range<Int>) -> (text: String, selection: Range<Int>) {
+        var chars = Array(text)
+        let marker = Array(format.marker)
+        let m = marker.count
+        let lower = min(max(selection.lowerBound, 0), chars.count)
+        let upper = min(max(selection.upperBound, lower), chars.count)
+
+        func wrapped(before a: Int, after b: Int) -> Bool {
+            run(chars, endingAt: a, of: marker[0]) >= m && run(chars, startingAt: b, of: marker[0]) >= m
+                && fits(run(chars, endingAt: a, of: marker[0])) && fits(run(chars, startingAt: b, of: marker[0]))
+        }
+        /// `*` inside `**` is bold, not italic; `__` the same against `_`.
+        func fits(_ length: Int) -> Bool {
+            switch format {
+            case .italic: length == 1 || length == 3
+            case .bold, .underline: length == 2 || length == 3
+            case .strikethrough, .code: true
+            }
+        }
+
+        if lower == upper {
+            if wrapped(before: lower, after: upper), run(chars, endingAt: lower, of: marker[0]) == m {
+                chars.removeSubrange(upper..<upper + m)
+                chars.removeSubrange(lower - m..<lower)
+                return (String(chars), lower - m..<lower - m)
+            }
+            chars.insert(contentsOf: marker + marker, at: lower)
+            return (String(chars), lower + m..<lower + m)
+        }
+
+        var a = lower, b = upper
+        while a < b, chars[a].isWhitespace { a += 1 }
+        while b > a, chars[b - 1].isWhitespace { b -= 1 }
+        guard a < b else { return (text, lower..<upper) }
+
+        if wrapped(before: a, after: b) {
+            chars.removeSubrange(b..<b + m)
+            chars.removeSubrange(a - m..<a)
+            return (String(chars), a - m..<b - m)
+        }
+        if b - a > 2 * m, Array(chars[a..<a + m]) == marker, Array(chars[b - m..<b]) == marker {
+            chars.removeSubrange(b - m..<b)
+            chars.removeSubrange(a..<a + m)
+            return (String(chars), a..<b - 2 * m)
+        }
+        chars.insert(contentsOf: marker, at: b)
+        chars.insert(contentsOf: marker, at: a)
+        return (String(chars), a + m..<b + m)
+    }
+
+    private static func run(_ chars: [Character], endingAt index: Int, of mark: Character) -> Int {
+        var i = index, n = 0
+        while i > 0, chars[i - 1] == mark { i -= 1; n += 1 }
+        return n
+    }
+
+    private static func run(_ chars: [Character], startingAt index: Int, of mark: Character) -> Int {
+        var i = index, n = 0
+        while i < chars.count, chars[i] == mark { i += 1; n += 1 }
+        return n
+    }
+}
+
+/// A piece of message text and the formats it is in, its markers gone.
+struct FormattedRun: Equatable {
+    var text: String
+    var formats: Set<TextFormat>
+}
+
+/// Reads a message's inline formatting as the platform does
+/// (`render-message-content.tsx`): `**` and `~` open before a non-space
+/// and close after one; single `*`, `_` and `__` only at word edges, so
+/// `2*3*4` and `snake_case` stay as typed. `__word__` underlines one word
+/// too, but a dunder name stuck to code (`self.__dict__`, `__init__()`,
+/// `__init__.py`) stays as typed. Runs nest, code spans are literal, and
+/// `<@…>` tokens and links are never split. An unmatched marker stays as
+/// text.
+enum MessageMarkup {
+    /// Above this a message is shown without formatting, as the platform's.
+    static let limit = 20_000
+
+    static func runs(_ text: String) -> [FormattedRun] {
+        guard text.count <= limit, text.contains(where: { "*_~`".contains($0) }) else {
+            return text.isEmpty ? [] : [FormattedRun(text: text, formats: [])]
+        }
+        var nodes = tokenize(text)
+        match(&nodes)
+        var out: [FormattedRun] = []
+        flatten(nodes, formats: [], into: &out)
+        return out
+    }
+
+    /// The text without its markers, for one-line previews.
+    static func strip(_ text: String) -> String {
+        runs(text).map(\.text).joined()
+    }
+
+    private final class Delimiter {
+        let char: Character
+        var count: Int
+        let canOpen: Bool
+        let canClose: Bool
+        /// Stuck to code: after a `.` (`self.__`), or before `(` or `.ext`
+        /// (`__()`, `__.py`).
+        let codeBefore: Bool
+        let codeAfter: Bool
+
+        init(char: Character, count: Int, canOpen: Bool, canClose: Bool, codeBefore: Bool, codeAfter: Bool) {
+            self.char = char
+            self.count = count
+            self.canOpen = canOpen
+            self.canClose = canClose
+            self.codeBefore = codeBefore
+            self.codeAfter = codeAfter
+        }
+    }
+
+    private indirect enum Node {
+        case text(String)
+        case code(String)
+        case delimiter(Delimiter)
+        case group(TextFormat, [Node])
+    }
+
+    private static func tokenize(_ text: String) -> [Node] {
+        let chars = Array(text)
+        // `<@…>` tokens and links, as character offsets: never split.
+        var atoms: [Int: Int] = [:]
+        let offsets = Dictionary(uniqueKeysWithValues: text.indices.enumerated().map { ($1, $0) })
+        for token in MentionText.tokens(text) {
+            if let start = offsets[token.range.lowerBound] { atoms[start] = start + text[token.range].count }
+        }
+        for link in LinkText.find(text) {
+            if let start = offsets[link.range.lowerBound], atoms[start] == nil { atoms[start] = start + text[link.range].count }
+        }
+
+        var nodes: [Node] = []
+        var plain = ""
+        func flush() {
+            if !plain.isEmpty { nodes.append(.text(plain)); plain = "" }
+        }
+        var i = 0
+        while i < chars.count {
+            if let end = atoms[i] {
+                plain += String(chars[i..<end])
+                i = end
+                continue
+            }
+            let c = chars[i]
+            if c == "`" {
+                var n = 0
+                while i + n < chars.count, chars[i + n] == "`" { n += 1 }
+                if let close = closingTicks(chars, from: i + n, count: n) {
+                    flush()
+                    nodes.append(.code(String(chars[(i + n)..<close])))
+                    i = close + n
+                } else {
+                    plain += String(repeating: "`", count: n)
+                    i += n
+                }
+                continue
+            }
+            if c == "*" || c == "_" || c == "~" {
+                var n = 0
+                while i + n < chars.count, chars[i + n] == c { n += 1 }
+                let before: Character? = i > 0 ? chars[i - 1] : nil
+                let after: Character? = i + n < chars.count ? chars[i + n] : nil
+                let open: Bool, close: Bool
+                if c == "~" || (c == "*" && n >= 2) {
+                    // `**` and `~` are unambiguous.
+                    open = !isSpace(after)
+                    close = !isSpace(before)
+                } else {
+                    // Single `*`, `_` and `__`: CommonMark's flanking, and
+                    // a run inside a word opens and closes nothing.
+                    let left = !isSpace(after) && (!isPunct(after) || isSpace(before) || isPunct(before))
+                    let right = !isSpace(before) && (!isPunct(before) || isSpace(after) || isPunct(after))
+                    open = left && (!right || isPunct(before))
+                    close = right && (!left || isPunct(after))
+                }
+                if open || close {
+                    flush()
+                    let extensionAfter = after == "." && i + n + 1 < chars.count
+                        && chars[i + n + 1].isASCII && (chars[i + n + 1].isLetter || chars[i + n + 1].isNumber)
+                    nodes.append(.delimiter(Delimiter(
+                        char: c, count: n, canOpen: open, canClose: close,
+                        codeBefore: before == ".", codeAfter: after == "(" || extensionAfter
+                    )))
+                } else {
+                    plain += String(repeating: String(c), count: n)
+                }
+                i += n
+                continue
+            }
+            plain.append(c)
+            i += 1
+        }
+        flush()
+        return nodes
+    }
+
+    /// The end of a code span opened by `count` backticks, on its line.
+    private static func closingTicks(_ chars: [Character], from start: Int, count: Int) -> Int? {
+        var i = start
+        while i < chars.count {
+            if chars[i] == "\n" { return nil }
+            if chars[i] == "`" {
+                var n = 0
+                while i + n < chars.count, chars[i + n] == "`" { n += 1 }
+                if n == count, i > start { return i }
+                i += n
+            } else {
+                i += 1
+            }
+        }
+        return nil
+    }
+
+    /// CommonMark's emphasis pass: each closer takes the nearest opener of
+    /// its kind; what lies between becomes a group.
+    private static func match(_ nodes: inout [Node]) {
+        var i = 0
+        while i < nodes.count {
+            guard case let .delimiter(closer) = nodes[i], closer.canClose, closer.count > 0 else { i += 1; continue }
+            var found: Int?
+            var j = i - 1
+            while j >= 0 {
+                if case let .delimiter(opener) = nodes[j], opener.canOpen, opener.count > 0, opener.char == closer.char {
+                    found = j
+                    break
+                }
+                j -= 1
+            }
+            guard let j = found, case let .delimiter(opener) = nodes[j] else { i += 1; continue }
+            let used = opener.count >= 2 && closer.count >= 2 ? 2 : 1
+            // A dunder name in code (`self.__dict__`, `__init__()`) is a
+            // name, not underlined; a lone `__word__` is underlined.
+            if closer.char == "_", used == 2, i - j == 2, opener.codeBefore || closer.codeAfter,
+               case let .text(name) = nodes[j + 1],
+               name.range(of: "^[A-Za-z][A-Za-z0-9_]*$", options: .regularExpression) != nil {
+                i += 1
+                continue
+            }
+            let format: TextFormat = switch (closer.char, used) {
+            case ("~", _): .strikethrough
+            case ("*", 2): .bold
+            case ("_", 2): .underline
+            default: .italic
+            }
+            let inner = nodes[(j + 1)..<i].map(literal)
+            opener.count -= used
+            closer.count -= used
+            nodes.replaceSubrange((j + 1)..<i, with: [.group(format, inner)])
+            i = j + 2
+            if opener.count == 0 {
+                nodes.remove(at: j)
+                i -= 1
+            }
+            if closer.count == 0 {
+                nodes.remove(at: i)
+            }
+        }
+        nodes = nodes.map(literal)
+    }
+
+    /// An unmatched marker as the text it was.
+    private static func literal(_ node: Node) -> Node {
+        if case let .delimiter(d) = node { return .text(String(repeating: String(d.char), count: d.count)) }
+        return node
+    }
+
+    private static func flatten(_ nodes: [Node], formats: Set<TextFormat>, into out: inout [FormattedRun]) {
+        for node in nodes {
+            switch node {
+            case let .text(value):
+                guard !value.isEmpty else { continue }
+                if let last = out.last, last.formats == formats {
+                    out[out.count - 1].text += value
+                } else {
+                    out.append(FormattedRun(text: value, formats: formats))
+                }
+            case let .code(value):
+                out.append(FormattedRun(text: value, formats: formats.union([.code])))
+            case .delimiter:
+                break
+            case let .group(format, children):
+                flatten(children, formats: formats.union([format]), into: &out)
+            }
+        }
+    }
+
+    private static func isSpace(_ c: Character?) -> Bool {
+        guard let c else { return true }
+        return c.isWhitespace
+    }
+
+    private static func isPunct(_ c: Character?) -> Bool {
+        guard let c else { return false }
+        return c.isPunctuation || c.isSymbol
     }
 }

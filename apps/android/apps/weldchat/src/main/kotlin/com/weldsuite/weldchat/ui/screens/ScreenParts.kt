@@ -1,11 +1,15 @@
 package com.weldsuite.weldchat.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -24,13 +28,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.weldsuite.weldchat.ui.ChatAvatar
+import com.weldsuite.weldchat.ui.CountBadge
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.tagged
 import org.weldsuite.core.R as CoreR
@@ -129,4 +141,36 @@ fun QuietLine(text: String, modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxWidth().padding(Tokens.Spacing.xl),
         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
     )
+}
+
+/**
+ * A chip of the bar under a header, as WeldMail's quick filters: a Lucide
+ * icon and the name on a capsule, filled black while on (white in the dark),
+ * the soft grey otherwise; a count after the name when there is one.
+ */
+@Composable
+fun QuickFilter(
+    title: String,
+    icon: Int,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    count: Int = 0,
+) {
+    val content = if (selected) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+    Row(
+        modifier
+            .height(34.dp)
+            .clip(CircleShape)
+            .background(if (selected) MaterialTheme.colorScheme.onSurface else Tokens.Palette.secondary.current(), CircleShape)
+            .clickable(role = Role.Tab, onClick = onClick)
+            .semantics { this.selected = selected }
+            .padding(start = 14.dp, end = 15.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(painterResource(icon), contentDescription = null, tint = content, modifier = Modifier.size(17.dp))
+        Text(title, color = content, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        if (count > 0) CountBadge(count)
+    }
 }

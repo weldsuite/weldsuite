@@ -80,16 +80,22 @@ struct ThreadView: View {
                             names: names,
                             selfID: person.id,
                             interactive: false,
+                            endsRun: MessageLayout.endsRun(reply, next: index + 1 < rows.count ? rows[index + 1] : nil),
                             actions: actions
                         )
                         .id(reply.id)
                     }
-                    Color.clear.frame(height: 1).id(Self.bottomID)
+                    // The 24pt between the last reply and the composer's glass.
+                    Color.clear.frame(height: Tokens.Spacing.xl).id(Self.bottomID)
                 }
-                .padding(.bottom, Tokens.Spacing.s)
             }
             .defaultScrollAnchor(.bottom)
+            .followsComposer()
             .scrollDismissesKeyboard(.interactively)
+            // A tap on the replies, or beside the field, puts the keyboard away.
+            .simultaneousGesture(TapGesture().onEnded {
+                if focused { focused = false }
+            })
             .accessibilityIdentifier("thread-list")
             .onChange(of: rows.last?.id) { _, _ in
                 withAnimation { proxy.scrollTo(Self.bottomID, anchor: .bottom) }
@@ -130,29 +136,19 @@ struct ThreadView: View {
                     input = MentionText.insertMention(input, userID: candidate.userID)
                 }
             }
-            // The platform's composer box, as in the conversation.
-            ComposerFrame {
-                TextField(ChatStrings.threadReplyPlaceholder, text: $input, axis: .vertical)
-                    .font(.inter(size: 15))
-                    .lineLimit(1...6)
-                    .focused($focused)
-                    .padding(.leading, 10)
-                    .padding(.trailing, 4)
-                    .padding(.top, 6)
-                    .padding(.bottom, 10)
-                    .accessibilityIdentifier("thread-input")
-                HStack(spacing: 0) {
-                    Spacer(minLength: 0)
-                    ComposerSendButton(canSend: canSend, sending: sending, id: "thread-send") {
-                        Task { await send() }
-                    }
-                }
-            }
+            // The glass composer, as in the conversation, without attach or voice.
+            GlassComposer(
+                placeholder: ChatStrings.threadReplyPlaceholder,
+                text: $input,
+                focus: $focused,
+                inputID: "thread-input",
+                canSend: canSend,
+                sending: sending,
+                sendID: "thread-send",
+                onSend: { Task { await send() } }
+            )
         }
-        .padding(.horizontal, Tokens.Spacing.s)
-        .padding(.top, Tokens.Spacing.xs)
-        .padding(.bottom, Tokens.Spacing.s)
-        .background(Tokens.Palette.background)
+        .padding(.bottom, 4)
     }
 
     private var canSend: Bool {

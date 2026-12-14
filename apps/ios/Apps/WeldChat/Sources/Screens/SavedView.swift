@@ -25,15 +25,16 @@ struct SavedView: View {
                 ChatEmptyState(title: ChatStrings.savedEmptyTitle, description: ChatStrings.savedEmptyHint, symbol: "bookmark")
                     .listRowSeparator(.hidden)
             } else {
+                let known = DraftsView.known(store)
                 ForEach(bookmarks) { bookmark in
                     let name = SavedRules.bookmarkConversation(bookmark, dms: dms)
-                    let isDM = bookmark.channelType == "dm"
                     Button {
                         navigator.openConversation(channelID: bookmark.channelID, name: name, type: bookmark.channelType)
                     } label: {
-                        row(bookmark, name: name, isDM: isDM, names: names)
+                        SavedListRow(bookmark: bookmark, conversation: known[bookmark.channelID], names: names, dms: dms)
                     }
                     .buttonStyle(.plain)
+                    .chatListRow(first: bookmark.id == bookmarks.first?.id)
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                         Button(role: .destructive) {
                             remove(bookmark)
@@ -50,46 +51,6 @@ struct SavedView: View {
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await load() }
         .task { await load() }
-    }
-
-    /// The platform's saved item: the author's avatar and name, the
-    /// message, the conversation (# or a DM) and when.
-    private func row(_ bookmark: ChatBookmark, name: String, isDM: Bool, names: [String: String]) -> some View {
-        let author = bookmark.messageAuthorName ?? ChatStrings.savedUnknownAuthor
-        return HStack(alignment: .top, spacing: 10) {
-            ChatAvatar(name: author, url: bookmark.messageAuthorAvatar, size: 28)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: Tokens.Spacing.s) {
-                    Text(author)
-                        .font(.inter(.subheadline, weight: .medium))
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                    if let date = WeldDate.parse(bookmark.createdAt) {
-                        Text(date.formatted(.dateTime.day().month(.abbreviated)))
-                            .font(.inter(.caption))
-                            .foregroundStyle(Tokens.Palette.mutedForeground)
-                    }
-                }
-                Text(SavedRules.bookmarkText(bookmark, names: names))
-                    .font(.inter(size: 13))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-                    .lineLimit(2)
-                HStack(spacing: 4) {
-                    Image(systemName: isDM ? "bubble.left" : "number").font(.system(size: 10))
-                    Text(name).font(.inter(.caption)).lineLimit(1)
-                }
-                .foregroundStyle(Tokens.Palette.mutedForeground)
-                if let note = bookmark.note, !note.isEmpty {
-                    Text(note)
-                        .font(.inter(.caption))
-                        .italic()
-                        .foregroundStyle(Tokens.Palette.mutedForeground)
-                        .lineLimit(1)
-                }
-            }
-        }
-        .padding(.vertical, 6)
-        .contentShape(Rectangle())
     }
 
     private func load() async {

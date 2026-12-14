@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Atpakaļ",
-    "more": "Vairāk"
+    "more": "Vairāk",
+    "filter": "Filtrēt"
   },
   "tabs": {
     "home": "Sākums",
@@ -127,7 +128,7 @@
     "speaker": "Runātājs",
     "returnToCall": "Atgriezties zvanā",
     "endCall": "Beigt zvanu",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Ienākošs balss zvans",
     "incomingVideo": "Ienākošs video zvans",
     "unknownCaller": "Ienākošs zvans",
@@ -250,7 +251,14 @@
     "leaveCall": "Pamest zvanu",
     "minimize": "Samazināt zvanu",
     "voiceCall": "Balss zvans",
-    "videoCall": "Video zvans"
+    "videoCall": "Video zvans",
+    "speaker": "Runātājs",
+    "video": "Video",
+    "mute": "Izslēgt skaņu",
+    "more": "Vairāk",
+    "end": "Beigas",
+    "share": "Kopīgot",
+    "addPeople": "Pievienot personas"
   },
   "member": {
     "fallbackName": "Komandas dalībnieks",
@@ -432,7 +440,13 @@
     "play": "Atskaņot",
     "pause": "Pauzēt",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Pieminēt kādu"
+    "mentionSomeone": "Pieminēt kādu",
+    "formatting": "Formatēšana",
+    "bold": "Izteikta",
+    "italic": "Slīpraksts",
+    "underline": "Pasvītrot",
+    "strikethrough": "Pārsvītrojums",
+    "code": "Kods"
   },
   "messageActions": {
     "reactWithEmoji": "Reaģēt ar emocijzīmi",

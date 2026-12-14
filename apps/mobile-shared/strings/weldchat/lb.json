@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Zréck",
-    "more": "Méi"
+    "more": "Méi",
+    "filter": "Filteren"
   },
   "tabs": {
     "home": "Startsäit",
@@ -123,7 +124,7 @@
     "speaker": "Lautsprecher",
     "returnToCall": "Zréck zum Uruff",
     "endCall": "Uruff beenden",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Erakommende Sproochuruff",
     "incomingVideo": "Erakommende Videouruff",
     "unknownCaller": "Erakommenden Uruff",
@@ -243,7 +244,14 @@
     "leaveCall": "Uruff verloossen",
     "minimize": "Uruff minimiséieren",
     "voiceCall": "Sproochuruff",
-    "videoCall": "Videouruff"
+    "videoCall": "Videouruff",
+    "speaker": "Lautsprecher",
+    "video": "Video",
+    "mute": "Stumm schalten",
+    "more": "Méi",
+    "end": "Enn",
+    "share": "Deelen",
+    "addPeople": "Leit derbäisetzen"
   },
   "member": {
     "fallbackName": "Teammember",
@@ -423,7 +431,13 @@
     "play": "Ofspillen",
     "pause": "Ënnerbriechen",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Een erwähnen"
+    "mentionSomeone": "Een erwähnen",
+    "formatting": "Formatéierung",
+    "bold": "Fett",
+    "italic": "Kursiv",
+    "underline": "Ënnerstrach",
+    "strikethrough": "Duerchgestrach",
+    "code": "Code"
   },
   "messageActions": {
     "reactWithEmoji": "Mat Emoji reagéieren",

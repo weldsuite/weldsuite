@@ -43,9 +43,16 @@ describe('renderMessageContent', () => {
       expect(html('**bold **')).toBe('**bold **');
     });
 
-    it('does not underline dunder identifiers like __init__', () => {
-      expect(html('__init__')).toBe('__init__');
+    it('does not underline a dunder name stuck to code', () => {
       expect(html('call __init__.py now')).toBe('call __init__.py now');
+      expect(html('run __init__() first')).toBe('run __init__() first');
+      expect(html('read self.__dict__')).toBe('read self.__dict__');
+    });
+
+    it('underlines a single __word__, as the composer writes it', () => {
+      expect(html('__init__')).toBe('<span class="underline">init</span>');
+      expect(html('the __release__ is out')).toBe('the <span class="underline">release</span> is out');
+      expect(html('done __today__.')).toBe('done <span class="underline">today</span>.');
     });
 
     it('still underlines multi-word __text__', () => {
@@ -213,7 +220,6 @@ describe('renderMessageContent', () => {
       expect(html('2*3*4')).toBe('2*3*4');
       expect(html('2 ** 3 ** 4')).toBe('2 ** 3 ** 4');
       expect(html('snake_case_name')).toBe('snake_case_name');
-      expect(html('__init__')).toBe('__init__');
       expect(html('a ~~ b ~~ c')).toBe('a ~~ b ~~ c');
     });
 
@@ -304,7 +310,8 @@ describe('messagePreviewText', () => {
 
   it('drops formatting markers by the message-body rules', () => {
     expect(messagePreviewText('***both*** **bold** _it_ ~~gone~~ `code`')).toBe('both bold it gone code');
-    expect(messagePreviewText('plain 2 * 3 * 4 and __init__')).toBe('plain 2 * 3 * 4 and __init__');
+    expect(messagePreviewText('plain 2 * 3 * 4 and __init__.py')).toBe('plain 2 * 3 * 4 and __init__.py');
+    expect(messagePreviewText('the __release__ is out')).toBe('the release is out');
   });
 
   it('keeps unmatched markers and URLs as typed', () => {

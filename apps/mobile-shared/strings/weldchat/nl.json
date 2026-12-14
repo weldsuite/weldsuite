@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Terug",
-    "more": "Meer"
+    "more": "Meer",
+    "filter": "Filteren"
   },
   "tabs": {
     "home": "Home",
@@ -123,7 +124,7 @@
     "speaker": "Luidspreker",
     "returnToCall": "Terug naar het gesprek",
     "endCall": "Gesprek beëindigen",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Inkomend audiogesprek",
     "incomingVideo": "Inkomend videogesprek",
     "unknownCaller": "Inkomend gesprek",
@@ -243,7 +244,14 @@
     "leaveCall": "Gesprek verlaten",
     "minimize": "Gesprek minimaliseren",
     "voiceCall": "Spraakoproep",
-    "videoCall": "Video-oproep"
+    "videoCall": "Video-oproep",
+    "speaker": "Luidspreker",
+    "video": "Video",
+    "mute": "Dempen",
+    "more": "Meer",
+    "end": "Ophangen",
+    "share": "Delen",
+    "addPeople": "Personen toevoegen"
   },
   "member": {
     "fallbackName": "Teamlid",
@@ -423,7 +431,13 @@
     "play": "Afspelen",
     "pause": "Pauzeren",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Iemand vermelden"
+    "mentionSomeone": "Iemand vermelden",
+    "formatting": "Opmaak",
+    "bold": "Vet",
+    "italic": "Cursief",
+    "underline": "Onderstrepen",
+    "strikethrough": "Doorhalen",
+    "code": "Code"
   },
   "messageActions": {
     "reactWithEmoji": "Reageer met een emoji",

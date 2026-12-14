@@ -4,6 +4,7 @@ import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.weldsuite.weldchat.ChatBookmark
 import com.weldsuite.weldchat.ChatChannel
+import com.weldsuite.weldchat.ChatListItem
 import com.weldsuite.weldchat.CommonConceptsInfo
 import com.weldsuite.weldchat.ConversationPatch
 import com.weldsuite.weldchat.DayHoursInfo
@@ -51,6 +52,8 @@ data class DraftItem(
     val isDm: Boolean,
     val content: String,
     val updatedAt: String,
+    /** The conversation as the chat list has it, for its avatar and name. */
+    val conversation: ChatListItem? = null,
 )
 
 /** A conversation the app already knows: its name and whether it is a DM. */

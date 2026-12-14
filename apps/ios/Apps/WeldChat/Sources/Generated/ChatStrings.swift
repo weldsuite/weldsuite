@@ -37,7 +37,7 @@ enum ChatStrings {
     static var authSubtitle: String { tr("auth.subtitle") }
     /// Accept
     static var callAccept: String { tr("call.accept") }
-    /// {name} · {status}
+    /// {name} - {status}
     static func callBarTitle(name: String, status: String) -> String { tr("call.barTitle", name, status) }
     /// Calling {name}…
     static func callCalling(name: String) -> String { tr("call.calling", name) }
@@ -333,16 +333,26 @@ enum ChatStrings {
     static var channelInfoTitle: String { tr("channelInfo.title") }
     /// Back
     static var commonBack: String { tr("common.back") }
+    /// Filter
+    static var commonFilter: String { tr("common.filter") }
     /// More
     static var commonMore: String { tr("common.more") }
     /// Add attachment
     static var composerAttach: String { tr("composer.attach") }
     /// Attach
     static var composerAttachTitle: String { tr("composer.attachTitle") }
+    /// Bold
+    static var composerBold: String { tr("composer.bold") }
+    /// Code
+    static var composerCode: String { tr("composer.code") }
     /// Delete recording
     static var composerDeleteRecording: String { tr("composer.deleteRecording") }
     /// File
     static var composerFile: String { tr("composer.file") }
+    /// Formatting
+    static var composerFormatting: String { tr("composer.formatting") }
+    /// Italic
+    static var composerItalic: String { tr("composer.italic") }
     /// Mention someone
     static var composerMentionSomeone: String { tr("composer.mentionSomeone") }
     /// Message #{name}
@@ -371,6 +381,10 @@ enum ChatStrings {
     static var composerRemoveAttachment: String { tr("composer.removeAttachment") }
     /// Send
     static var composerSend: String { tr("composer.send") }
+    /// Strikethrough
+    static var composerStrikethrough: String { tr("composer.strikethrough") }
+    /// Underline
+    static var composerUnderline: String { tr("composer.underline") }
     /// Voice message
     static var composerVoiceMessage: String { tr("composer.voiceMessage") }
     /// Could not send the voice message.
@@ -519,16 +533,28 @@ enum ChatStrings {
     static var homeUnreads: String { tr("home.unreads") }
     /// Workspace
     static var homeWorkspaceFallback: String { tr("home.workspaceFallback") }
+    /// Add people
+    static var inCallAddPeople: String { tr("inCall.addPeople") }
     /// Back to chat
     static var inCallBackToChat: String { tr("inCall.backToChat") }
+    /// End
+    static var inCallEnd: String { tr("inCall.end") }
     /// Flip camera
     static var inCallFlipCamera: String { tr("inCall.flipCamera") }
     /// Leave call
     static var inCallLeaveCall: String { tr("inCall.leaveCall") }
     /// Minimize call
     static var inCallMinimize: String { tr("inCall.minimize") }
+    /// More
+    static var inCallMore: String { tr("inCall.more") }
     /// More options
     static var inCallMoreOptions: String { tr("inCall.moreOptions") }
+    /// Mute
+    static var inCallMute: String { tr("inCall.mute") }
+    /// Share
+    static var inCallShare: String { tr("inCall.share") }
+    /// Speaker
+    static var inCallSpeaker: String { tr("inCall.speaker") }
     /// Turn off camera
     static var inCallTurnOffCamera: String { tr("inCall.turnOffCamera") }
     /// Turn off microphone
@@ -537,6 +563,8 @@ enum ChatStrings {
     static var inCallTurnOnCamera: String { tr("inCall.turnOnCamera") }
     /// Turn on microphone
     static var inCallTurnOnMic: String { tr("inCall.turnOnMic") }
+    /// Video
+    static var inCallVideo: String { tr("inCall.video") }
     /// Video call
     static var inCallVideoCall: String { tr("inCall.videoCall") }
     /// Voice call

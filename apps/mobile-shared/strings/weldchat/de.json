@@ -5,7 +5,8 @@
   },
   "common": {
     "back": "Zurück",
-    "more": "Mehr"
+    "more": "Mehr",
+    "filter": "Filtern"
   },
   "tabs": {
     "home": "Start",
@@ -123,7 +124,7 @@
     "speaker": "Sprecher",
     "returnToCall": "Zum Anruf zurückkehren",
     "endCall": "Anruf beenden",
-    "barTitle": "{name} · {status}",
+    "barTitle": "{name} - {status}",
     "incomingVoice": "Eingehender Sprachanruf",
     "incomingVideo": "Eingehender Videoanruf",
     "unknownCaller": "Eingehender Anruf",
@@ -243,7 +244,14 @@
     "leaveCall": "Anruf verlassen",
     "minimize": "Anruf minimieren",
     "voiceCall": "Sprachanruf",
-    "videoCall": "Videoanruf"
+    "videoCall": "Videoanruf",
+    "speaker": "Sprecher",
+    "video": "Video",
+    "mute": "Stummschalten",
+    "more": "Mehr",
+    "end": "Ende",
+    "share": "Teilen",
+    "addPeople": "Personen hinzufügen"
   },
   "member": {
     "fallbackName": "Teammitglied",
@@ -423,7 +431,13 @@
     "play": "Abspielen",
     "pause": "Pausieren",
     "playbackSpeed": "{speed}×",
-    "mentionSomeone": "Jemanden erwähnen"
+    "mentionSomeone": "Jemanden erwähnen",
+    "formatting": "Formatierung",
+    "bold": "Fett",
+    "italic": "Kursiv",
+    "underline": "Unterstrichen",
+    "strikethrough": "Durchgestrichen",
+    "code": "Code"
   },
   "messageActions": {
     "reactWithEmoji": "Mit Emoji reagieren",

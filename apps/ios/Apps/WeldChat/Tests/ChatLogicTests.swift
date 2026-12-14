@@ -192,7 +192,7 @@ final class ChatLogicTests: XCTestCase {
     func testActivityHoldsMentionsRepliesAndMissedCallsOnly() {
         XCTAssertTrue(ChatLogic.isActivityItem(category: "weldchat", type: "chat_mention"))
         XCTAssertTrue(ChatLogic.isActivityItem(category: "weldchat", type: "chat_thread_reply"))
-        XCTAssertTrue(ChatLogic.isActivityItem(category: "weldchat", type: "chat_missed_call"))
+        XCTAssertFalse(ChatLogic.isActivityItem(category: "weldchat", type: "chat_missed_call"), "a missed call shows on the Calls tab")
         XCTAssertFalse(ChatLogic.isActivityItem(category: "weldchat", type: "chat_dm"), "a DM's message shows in the DM")
         XCTAssertFalse(ChatLogic.isActivityItem(category: "welddesk", type: "ticket_assigned"), "another app's notification")
         XCTAssertEqual(ChatLogic.activityCategory("chat_thread_reply"), .replies)
@@ -627,8 +627,9 @@ final class ChatLogicTests: XCTestCase {
         XCTAssertFalse(MessageLayout.startsNewDay(soon, previous: first, calendar: utc))
         XCTAssertTrue(MessageLayout.startsNewDay(nextDay, previous: first, calendar: utc))
 
-        XCTAssertTrue(MessageLayout.isCompact(soon, previous: first))
-        XCTAssertFalse(MessageLayout.isCompact(later, previous: first), "five minutes apart")
+        XCTAssertTrue(MessageLayout.isCompact(soon, previous: first, calendar: utc))
+        XCTAssertTrue(MessageLayout.isCompact(later, previous: first, calendar: utc), "later the same day")
+        XCTAssertFalse(MessageLayout.isCompact(nextDay, previous: first, calendar: utc), "another day")
         XCTAssertFalse(MessageLayout.isCompact(other, previous: first), "another author")
         XCTAssertFalse(MessageLayout.isCompact(quoted, previous: first), "a reply shows its quote")
         XCTAssertFalse(MessageLayout.isCompact(soon, previous: message("s", type: "system", at: iso(base))))
