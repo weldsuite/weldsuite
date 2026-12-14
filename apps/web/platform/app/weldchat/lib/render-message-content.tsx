@@ -146,116 +146,132 @@ function linkHref(url: string): string | null {
   }
 }
 
+/** The run of `n` × `ch` at `i` as a delimiter, with whether it is stuck to code. */
+function delimToken(flat: string, i: number, n: number, ch: EmphasisChar): DelimTok {
+  const { open, close } = classifyRun(flat, i, n, ch);
+  const next = flat[i + n];
+  return {
+    t: 'delim',
+    ch,
+    n,
+    open,
+    close,
+    codeBefore: flat[i - 1] === '.',
+    codeAfter: next === '(' || (next === '.' && /[A-Za-z0-9]/.test(flat[i + n + 1] ?? '')),
+  };
+}
+
+const isEmphasisChar = (c: string): c is EmphasisChar => c === '*' || c === '_' || c === '~';
+
+/** What the lexer read at a position: a token, or text that stays plain; `end` is where it stopped. */
+type Lexed = { tok: Tok; end: number } | { text: string; end: number };
+
+/** Which atoms the lexer has used so far (mention chips come in order). */
+interface AtomCursor {
+  atoms: Atom[];
+  next: number;
+}
+
+/** A `code` span opening at `i` (the backtick), or null when it does not close on the same line. */
+function lexCodeSpan(flat: string, i: number, cursor: AtomCursor): Lexed | null {
+  const end = flat.indexOf('`', i + 1);
+  if (end <= i + 1 || flat.slice(i + 1, end).includes('\n')) return null;
+  const kids: ReactNode[] = [];
+  let codeText = '';
+  const parts = flat.slice(i + 1, end).split(ATOM);
+  parts.forEach((part, k) => {
+    if (part) kids.push(part);
+    codeText += part;
+    if (k < parts.length - 1) {
+      const atom = cursor.atoms[cursor.next++];
+      kids.push(atom.node);
+      codeText += atom.text;
+    }
+  });
+  return {
+    tok: {
+      t: 'atom',
+      node: (
+        <code className="rounded-[0.25rem] border border-border/70 bg-muted px-[0.25em] py-[0.05em] font-mono text-[0.9em]">
+          {kids}
+        </code>
+      ),
+      text: codeText,
+    },
+    end: end + 1,
+  };
+}
+
+/** An http(s) link starting at `i`, or null when there is none worth linking there. */
+function lexUrl(flat: string, i: number): Lexed | null {
+  if (i > 0 && /[A-Za-z0-9]/.test(flat[i - 1])) return null;
+  URL_AT.lastIndex = i;
+  const match = URL_AT.exec(flat);
+  if (!match || match[0].length > MAX_URL_CHARS) return null;
+  const url = trimUrl(match[0]);
+  const href = linkHref(url);
+  if (!href) return null;
+  return {
+    tok: {
+      t: 'atom',
+      node: (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-primary underline underline-offset-2 break-all"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {url}
+        </a>
+      ),
+      text: url,
+    },
+    end: i + url.length,
+  };
+}
+
+/** A run of `ch` at `i`: a delimiter when emphasis can use a run that long, plain text otherwise. */
+function lexDelims(flat: string, i: number, ch: EmphasisChar): Lexed {
+  let n = 1;
+  while (flat[i + n] === ch) n++;
+  // `_`: 1 (italic) or 2 (underline); `~`: exactly 2 (strike); `*`: any run.
+  const supported = ch === '*' || (ch === '_' && n <= 2) || (ch === '~' && n === 2);
+  return supported ? { tok: delimToken(flat, i, n, ch), end: i + n } : { text: ch.repeat(n), end: i + n };
+}
+
+/** What starts at `i`, or null for a character that is just text. */
+function lexAt(flat: string, i: number, cursor: AtomCursor, emphasis: boolean): Lexed | null {
+  const ch = flat[i];
+  if (ch === ATOM) return { tok: { t: 'atom', ...cursor.atoms[cursor.next++] }, end: i + 1 };
+  if (ch === 'h' || ch === 'H') return lexUrl(flat, i);
+  if (!emphasis) return null;
+  if (ch === '`') return lexCodeSpan(flat, i, cursor);
+  return isEmphasisChar(ch) ? lexDelims(flat, i, ch) : null;
+}
+
 function lex(flat: string, atoms: Atom[], emphasis: boolean): Tok[] {
   const toks: Tok[] = [];
+  const cursor: AtomCursor = { atoms, next: 0 };
   let buf = '';
-  let atomIdx = 0;
-  const flush = () => {
-    if (buf) {
-      toks.push({ t: 'text', v: buf });
-      buf = '';
-    }
-  };
-
   let i = 0;
   while (i < flat.length) {
-    const ch = flat[i];
-
-    if (ch === ATOM) {
-      flush();
-      toks.push({ t: 'atom', ...atoms[atomIdx++] });
+    const lexed = lexAt(flat, i, cursor, emphasis);
+    if (!lexed) {
+      buf += flat[i];
       i++;
       continue;
     }
-
-    if (emphasis && ch === '`') {
-      const end = flat.indexOf('`', i + 1);
-      if (end > i + 1 && !flat.slice(i + 1, end).includes('\n')) {
-        flush();
-        const kids: ReactNode[] = [];
-        let codeText = '';
-        const parts = flat.slice(i + 1, end).split(ATOM);
-        parts.forEach((part, k) => {
-          if (part) kids.push(part);
-          codeText += part;
-          if (k < parts.length - 1) {
-            const atom = atoms[atomIdx++];
-            kids.push(atom.node);
-            codeText += atom.text;
-          }
-        });
-        toks.push({
-          t: 'atom',
-          node: (
-            <code className="rounded-[0.25rem] border border-border/70 bg-muted px-[0.25em] py-[0.05em] font-mono text-[0.9em]">
-              {kids}
-            </code>
-          ),
-          text: codeText,
-        });
-        i = end + 1;
-        continue;
-      }
+    if ('text' in lexed) {
+      buf += lexed.text;
+    } else {
+      if (buf) toks.push({ t: 'text', v: buf });
+      buf = '';
+      toks.push(lexed.tok);
     }
-
-    if ((ch === 'h' || ch === 'H') && (i === 0 || !/[A-Za-z0-9]/.test(flat[i - 1]))) {
-      URL_AT.lastIndex = i;
-      const match = URL_AT.exec(flat);
-      if (match && match[0].length <= MAX_URL_CHARS) {
-        const url = trimUrl(match[0]);
-        const href = linkHref(url);
-        if (href) {
-          flush();
-          toks.push({
-            t: 'atom',
-            node: (
-              <a
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary underline underline-offset-2 break-all"
-                onClick={(e) => e.stopPropagation()}
-              >
-                {url}
-              </a>
-            ),
-            text: url,
-          });
-          i += url.length;
-          continue;
-        }
-      }
-    }
-
-    if (emphasis && (ch === '*' || ch === '_' || ch === '~')) {
-      let n = 1;
-      while (flat[i + n] === ch) n++;
-      // `_`: 1 (italic) or 2 (underline); `~`: exactly 2 (strike); `*`: any run.
-      const supported = ch === '*' || (ch === '_' && n <= 2) || (ch === '~' && n === 2);
-      if (supported) {
-        flush();
-        const { open, close } = classifyRun(flat, i, n, ch);
-        const next = flat[i + n];
-        toks.push({
-          t: 'delim',
-          ch,
-          n,
-          open,
-          close,
-          codeBefore: flat[i - 1] === '.',
-          codeAfter: next === '(' || (next === '.' && /[A-Za-z0-9]/.test(flat[i + n + 1] ?? '')),
-        });
-      } else {
-        buf += ch.repeat(n);
-      }
-      i += n;
-      continue;
-    }
-
-    buf += ch;
-    i++;
+    i = lexed.end;
   }
-  flush();
+  if (buf) toks.push({ t: 'text', v: buf });
   return toks;
 }
 
@@ -265,8 +281,47 @@ function lex(flat: string, atoms: Atom[], emphasis: boolean): Tok[] {
  */
 function isDunderInCode(opener: DelimTok, inner: Tok, closer: DelimTok): boolean {
   return (
-    (opener.codeBefore || closer.codeAfter) && inner.t === 'text' && /^[A-Za-z][A-Za-z0-9_]*$/.test(inner.v)
+    (opener.codeBefore || closer.codeAfter) && inner.t === 'text' && /^[A-Za-z]\w*$/.test(inner.v)
   );
+}
+
+/** The span a matched pair makes: `~~` strikes, a double `_` underlines, a double `*` bolds, a single marker italicises. */
+function wrapKind(ch: EmphasisChar, use: number): WrapKind {
+  if (ch === '~') return 'strike';
+  if (use === 2) return ch === '_' ? 'underline' : 'strong';
+  return 'em';
+}
+
+/** The index of the innermost opener on `stack` that can still open, dropping used-up ones; -1 when none. */
+function topOpener(out: Tok[], stack: number[]): number {
+  // Openers get used up or wrapped into a nested span.
+  while (stack.length > 0 && (out[stack[stack.length - 1]] as DelimTok).n === 0) stack.pop();
+  return stack.length > 0 ? stack[stack.length - 1] : -1;
+}
+
+/** Wraps every span `closer` (the last token in `out`) closes, innermost opener first. */
+function closeSpans(out: Tok[], stack: number[], closer: DelimTok): void {
+  while (closer.close && closer.n > 0) {
+    const openerIdx = topOpener(out, stack);
+    if (openerIdx < 0) return;
+
+    const opener = out[openerIdx] as DelimTok;
+    const use = opener.n >= 2 && closer.n >= 2 ? 2 : 1;
+    const innerCount = out.length - 2 - openerIdx;
+
+    if (closer.ch === '_' && use === 2 && innerCount === 1 && isDunderInCode(opener, out[openerIdx + 1], closer)) {
+      closer.close = false;
+      return;
+    }
+
+    opener.n -= use;
+    closer.n -= use;
+    // [..., opener, inner…, closer] → [..., opener, wrap, closer]
+    const inner = out.splice(openerIdx + 1, innerCount);
+    out.splice(openerIdx + 1, 0, { t: 'wrap', kind: wrapKind(closer.ch, use), children: inner });
+    // Everything that sat inside the span can no longer open anything.
+    while (stack.length > 0 && stack[stack.length - 1] > openerIdx) stack.pop();
+  }
 }
 
 /**
@@ -283,34 +338,7 @@ function applyEmphasis(input: Tok[]): Tok[] {
     if (tok.t !== 'delim') continue;
 
     const stack = openers[tok.ch];
-    while (tok.close && tok.n > 0) {
-      // Drop openers that were used up or got wrapped into a nested span.
-      while (stack.length > 0 && (out[stack[stack.length - 1]] as DelimTok).n === 0) stack.pop();
-      if (stack.length === 0) break;
-
-      const openerIdx = stack[stack.length - 1];
-      const opener = out[openerIdx] as DelimTok;
-      const use = opener.n >= 2 && tok.n >= 2 ? 2 : 1;
-      const innerCount = out.length - 2 - openerIdx;
-
-      if (tok.ch === '_' && use === 2 && innerCount === 1 && isDunderInCode(opener, out[openerIdx + 1], tok)) {
-        tok.close = false;
-        break;
-      }
-
-      let kind: WrapKind = 'em';
-      if (tok.ch === '~') kind = 'strike';
-      else if (use === 2) kind = tok.ch === '_' ? 'underline' : 'strong';
-
-      opener.n -= use;
-      tok.n -= use;
-      // [..., opener, inner…, closer] → [..., opener, wrap, closer]
-      const inner = out.splice(openerIdx + 1, innerCount);
-      out.splice(openerIdx + 1, 0, { t: 'wrap', kind, children: inner });
-      // Everything that sat inside the span can no longer open anything.
-      while (stack.length > 0 && stack[stack.length - 1] > openerIdx) stack.pop();
-    }
-
+    closeSpans(out, stack, tok);
     if (tok.open && tok.n > 0) stack.push(out.length - 1);
   }
   return out;
