@@ -26,7 +26,7 @@ android {
         // Above the React Native app's version, which this replaces in the stores.
         // A release build gets a higher one from its workflow run (-PweldVersionCode).
         versionCode = (findProperty("weldVersionCode") as String?)?.toInt() ?: 200
-        versionName = "2.1.0"
+        versionName = "2.2.0"
         // AppAuth's redirect activity: weldmail://sso-callback.
         manifestPlaceholders["appAuthRedirectScheme"] = "weldmail"
         buildConfigField("String", "EU_SERVER_URL", "\"https://app.weldsuite.eu\"")
