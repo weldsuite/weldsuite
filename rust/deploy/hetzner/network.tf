@@ -158,11 +158,12 @@ resource "hcloud_firewall" "livekit" {
       condition     = alltrue([for node in var.livekit_control_planes : contains(keys(local.control_planes), node)])
       error_message = "livekit_control_planes: ${join(", ", var.livekit_control_planes)} must be this cluster's control-plane nodes (${join(", ", keys(local.control_planes))})."
     }
-    # Control-plane nodes are tainted while the cluster has general workers
-    # (talos.tf, allow_scheduling), so LiveKit's pods couldn't run there.
+    # Control-plane nodes are tainted unless control_planes_schedulable (by
+    # default: while the cluster has general workers; talos.tf), so LiveKit's
+    # pods couldn't run there.
     precondition {
-      condition     = length(var.livekit_control_planes) == 0 || length(local.workers) == 0
-      error_message = "livekit_control_planes: the control-plane nodes are tainted while worker_count > 0, so LiveKit can't run there; use livekit_worker_count."
+      condition     = length(var.livekit_control_planes) == 0 || local.control_planes_schedulable
+      error_message = "livekit_control_planes: the control-plane nodes are tainted (worker_count > 0 without control_planes_schedulable), so LiveKit can't run there; use livekit_worker_count, or set control_planes_schedulable while LiveKit moves."
     }
   }
 }
