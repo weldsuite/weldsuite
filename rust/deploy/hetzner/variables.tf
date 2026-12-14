@@ -306,7 +306,7 @@ variable "external_nodes" {
       livekit: runs LiveKit (the node.weldsuite.org/livekit label);
       mail: the mail pool it sends for (the weldsuite.org/mail-pool label; pool = mail also taints it like a dedicated mail node);
       public_ipv4 and public_name: the address it sends mail (or LiveKit) from and the name its PTR carries, for mail_nodes, mail_dns_records and livekit_ipv4 (default name: <key>.<domain>);
-      ingress: target it from the ingress load balancer (default: general workers, and control planes on a cluster without general workers);
+      ingress: target it from the ingress load balancer (default: general workers, and control planes while no worker takes ingress; false on a general worker keeps ingress on the control planes while it joins);
       config_patches: more Talos config documents, such as its network (LinkConfig).
     }
     The key becomes the hostname <cluster_name>-<key>. Empty: none.
