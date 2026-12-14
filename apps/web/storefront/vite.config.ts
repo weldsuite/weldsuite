@@ -10,13 +10,15 @@ const here = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 // (or `build:node`) writes dist/, `node node/server.mjs` serves it. Every
 // dependency is bundled into dist/server, so the image needs no node_modules
 // (distroless, like forms-portal's Node build, ADR FE-017).
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   server: {
     port: 3031,
   },
   resolve: {
     alias: [{ find: '@', replacement: here('.') }],
   },
-  environments: { ssr: { resolve: { noExternal: true } } },
+  // The server build bundles every dependency. The dev server leaves them to
+  // Node: its module runner can't evaluate CommonJS (react) inlined.
+  environments: { ssr: { resolve: { noExternal: command === 'build' ? true : [] } } },
   plugins: [tailwindcss(), tanstackStart(), viteReact()],
-})
+}))

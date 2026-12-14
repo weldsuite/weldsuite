@@ -10,13 +10,15 @@ const here = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 // `pnpm build` (or `build:node`, which the image runs) writes it to dist/ with every dependency bundled, so the image
 // needs no node_modules; `node node/server.mjs` serves it. The server routes
 // call the Rust backend (lib/server/signer-portal.ts).
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   server: {
     port: 3023,
   },
   resolve: {
     alias: [{ find: '@', replacement: here('.') }],
   },
-  environments: { ssr: { resolve: { noExternal: true } } },
+  // The server build bundles every dependency. The dev server leaves them to
+  // Node: its module runner can't evaluate CommonJS (react) inlined.
+  environments: { ssr: { resolve: { noExternal: command === 'build' ? true : [] } } },
   plugins: [tailwindcss(), tanstackStart(), viteReact()],
-})
+}))
