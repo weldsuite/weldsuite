@@ -367,6 +367,12 @@ variable "external_nodes" {
     error_message = "external_nodes: a node with mail is a worker with public_ipv4 (the address it sends from), and the pool name is lowercase letters and digits; pool = mail needs mail."
   }
 
+  # LiveKit's pods tolerate neither the Postgres nor the mail taint.
+  validation {
+    condition     = alltrue([for node in values(var.external_nodes) : !node.livekit || !contains(["postgres", "mail"], coalesce(node.pool, "general"))])
+    error_message = "external_nodes: a livekit node can't be in the postgres or mail pool, whose taints keep LiveKit's pods off it."
+  }
+
   validation {
     condition     = alltrue([for node in values(var.external_nodes) : node.public_ipv4 == "" || can(cidrhost("${node.public_ipv4}/32", 0))])
     error_message = "external_nodes: public_ipv4 is an IPv4 address."

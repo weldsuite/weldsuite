@@ -40,6 +40,16 @@ resource "hcloud_load_balancer_target" "api_external" {
   ip               = each.value.ip
 
   depends_on = [hcloud_load_balancer_network.api, hcloud_network_subnet.vswitch]
+
+  lifecycle {
+    # As for livekit_control_planes (network.tf): a tainted control plane
+    # would be in livekit_ipv4, and the carrier's trunk with it, without
+    # LiveKit's pods ever running there.
+    precondition {
+      condition     = !each.value.livekit || local.control_planes_schedulable
+      error_message = "external_nodes: ${each.key} is a control plane with livekit, but the control planes are tainted (the cluster has workers and control_planes_schedulable isn't true), so LiveKit can't run there; put livekit on a worker, or set control_planes_schedulable while LiveKit moves."
+    }
+  }
 }
 
 resource "hcloud_load_balancer_target" "ingress_external" {
