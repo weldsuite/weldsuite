@@ -149,8 +149,9 @@ jobs:
     # minutes depending on the runner, after the SPA ("Build the SPA
     # first"), then the cache upload and the other images: 86 minutes on
     # 2026-12-12. At 60, two builds in a row (2026-11-19) timed out and
-    # nothing deployed. arm64's release build also swaps (see "Add swap"),
-    # and its MX and sandbox images run their RUN steps under QEMU.
+    # nothing deployed. The release build also swaps (see "Add swap and
+    # watch memory"), and arm64's MX and sandbox images run their RUN steps
+    # under QEMU.
     timeout-minutes: ${{ matrix.arch == 'arm64' && 150 || 120 }}
     # arm64 never holds up a main build: "publish" goes on without it.
     continue-on-error: ${{ matrix.arch == 'arm64' }}
@@ -187,35 +188,21 @@ jobs:
         org.opencontainers.image.source=https://github.com/${{ github.repository }}
         org.opencontainers.image.revision=${{ github.sha }}
     steps:
-      # The release build's last step, the `weldsuite` binary with thin LTO
-      # in one codegen unit, cross-compiled for aarch64, needs more than the
-      # runner's 16 GB (ci.yml, "Rust · image arm64", has the history).
-      - name: Add swap
-        if: matrix.arch == 'arm64'
+      # Room for the swap file below and thirteen images' layers.
+      - name: Free disk space
         run: |
-          set -euo pipefail
+          df -h /
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
-          if mountpoint -q /mnt; then
-            dir=/mnt cap=32 headroom=4
-          else
-            dir=/ cap=32 headroom=40
-          fi
-          file="${dir%/}/swapfile"
-          avail_gib=$(( $(df --output=avail -k "$dir" | tail -1) / 1048576 ))
-          size_gib=$(( avail_gib - headroom ))
-          if [ "$size_gib" -gt "$cap" ]; then size_gib=$cap; fi
-          if [ "$size_gib" -lt 4 ]; then
-            echo "::warning::only ${avail_gib} GiB free on $dir; no extra swap"
-            exit 0
-          fi
-          sudo swapoff -a
-          sudo rm -f "$file"
-          sudo fallocate -l "${size_gib}G" "$file"
-          sudo chmod 600 "$file"
-          sudo mkswap "$file" > /dev/null
-          sudo swapon "$file"
-          free -h
+          sudo docker image prune --all --force > /dev/null
+          df -h /
       - uses: actions/checkout@v4
+      # The release build's last step, the `weldsuite` binary with thin LTO
+      # in one codegen unit, needs more memory than the runner has, for
+      # either platform: amd64 without swap failed at random (runs 370, 376
+      # and 377). .github/actions/runner-memory has the numbers; "Memory
+      # used" at the end shows the peak.
+      - name: Add swap and watch memory
+        uses: ./.github/actions/runner-memory
       # The MX's and the sandbox's RUN steps (apt, npm) for arm64. The other
       # images run nothing on the target platform: the backend
       # cross-compiles, the JavaScript builds on the build machine.
@@ -494,6 +481,11 @@ jobs:
           path: ${{ runner.temp }}/digests/*
           if-no-files-found: error
           retention-days: 7
+      - name: Memory used
+        if: ${{ always() }}
+        uses: ./.github/actions/runner-memory
+        with:
+          report: 'true'
 
   # Each image's platforms as one index, checked, tagged and signed; then the
   # chart (main only), signed too.
