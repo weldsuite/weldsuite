@@ -498,12 +498,9 @@ export const partner = {
 
   territory: {
     title: 'WeldSuite in {country} wordt geleverd door {partner}',
-    description:
-      'In uw regio werken we samen met {partner}. Zij richten uw werkruimte in, ondersteunen u en verzorgen de facturatie.',
+    description: 'Zij richten uw werkruimte in, ondersteunen u en verzorgen de facturatie. Stuur een aanvraag en zij nemen contact met u op.',
     visitWebsite: 'Bezoek de website van {partner}',
     emailSupport: 'E-mail {partner}',
-    requestHeading: 'Een werkruimte aanvragen',
-    requestDescription: '{partner} neemt contact met u op om uw werkruimte in te richten.',
     company: 'Bedrijf',
     companyPlaceholder: 'Acme Industries',
     message: 'Bericht (optioneel)',
@@ -513,6 +510,9 @@ export const partner = {
     sentTitle: 'Aanvraag verstuurd',
     sentDescription: '{partner} neemt contact met u op via {email}.',
     failed: 'Uw aanvraag kon niet worden verstuurd. Probeer het opnieuw.',
+    contactLead: 'Of neem zelf contact op:',
+    websiteLink: 'website',
+    supportPageLink: 'supportpagina',
     back: 'Terug',
     done: 'Klaar',
     plansNotice: 'In uw regio is WeldSuite beschikbaar via {partner}.',

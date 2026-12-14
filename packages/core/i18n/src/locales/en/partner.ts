@@ -497,12 +497,9 @@ export const partner = {
 
   territory: {
     title: 'WeldSuite in {country} is provided by {partner}',
-    description:
-      'We work with {partner} in your region. They set up and support your workspace, and handle billing.',
+    description: 'They set up and support your workspace, and handle billing. Send them a request and they’ll contact you.',
     visitWebsite: 'Visit {partner}’s website',
     emailSupport: 'Email {partner}',
-    requestHeading: 'Request a workspace',
-    requestDescription: '{partner} will contact you to set up your workspace.',
     company: 'Company',
     companyPlaceholder: 'Acme Industries',
     message: 'Message (optional)',
@@ -512,6 +509,9 @@ export const partner = {
     sentTitle: 'Request sent',
     sentDescription: '{partner} will be in touch at {email}.',
     failed: 'Could not send your request. Please try again.',
+    contactLead: 'Or contact them:',
+    websiteLink: 'website',
+    supportPageLink: 'support page',
     back: 'Back',
     done: 'Done',
     plansNotice: 'In your region, WeldSuite is available through {partner}.',

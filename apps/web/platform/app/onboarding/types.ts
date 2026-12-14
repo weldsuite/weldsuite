@@ -33,6 +33,24 @@ export const NEON_REGIONS = [
   { id: 'aws-ap-southeast-2', flag: '🇦🇺' },
 ] as const;
 
+/** Team sizes the setup asks for. Names come from `onboarding.sizes` in the locale files. */
+export const ORGANIZATION_SIZES = ['just-me', '2-10', '11-50', '51-200', '201-500', '500+'] as const;
+
+/** Kinds of work the setup asks about. Names come from `onboarding.roles` in the locale files. */
+export const ROLES = [
+  'sales',
+  'marketing',
+  'engineering',
+  'product',
+  'design',
+  'customer-success',
+  'operations',
+  'finance',
+  'hr',
+  'executive',
+  'other',
+] as const;
+
 const EU_COUNTRIES = new Set([
   'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR',
   'HU', 'IS', 'IT', 'LV', 'LI', 'LT', 'LU', 'MT', 'NL', 'NO', 'PL', 'PT',

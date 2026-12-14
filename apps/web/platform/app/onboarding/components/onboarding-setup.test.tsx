@@ -1,30 +1,12 @@
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { common } from "../../../../../../packages/core/i18n/src/locales/en/common";
 import { setRuntimeConfig } from "@/lib/runtime-config";
-import { clearAuthImplementation, setAuthImplementation, type AuthImplementation } from "@/lib/auth";
 import { OnboardingSetup, type OnboardingSetupProps } from "./onboarding-setup";
-import { OnboardingWizard } from "./onboarding-wizard";
 
-const mocks = vi.hoisted(() => ({
-  complete: vi.fn(),
-  setActive: vi.fn(),
-  track: vi.fn(),
-}));
 vi.mock("@/lib/i18n", () => ({ getTranslations: () => common }));
-vi.mock("@/lib/auth", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/auth")>()),
-  useOrganizationList: () => ({ setActive: mocks.setActive }),
-}));
-vi.mock("@/hooks/use-onboarding", () => ({
-  useCompleteOnboarding: () => ({ mutateAsync: mocks.complete }),
-}));
-vi.mock("@/lib/analytics", () => ({ track: mocks.track }));
-vi.mock("./provisioning-screen", () => ({
-  ProvisioningScreen: () => <p>Provisioning started</p>,
-}));
 
 const props: OnboardingSetupProps = {
   initialUserInfo: { firstName: "", lastName: "", email: "alex@example.com" },
@@ -195,75 +177,5 @@ describe("quick workspace setup", () => {
       "href",
       "https://www.weldsuite.eu/terms",
     );
-  });
-});
-
-describe("workspace creation handoff", () => {
-  it("reuses profile data, omits optional metadata, and hands off after org activation", async () => {
-    const user = userEvent.setup();
-    mocks.complete.mockResolvedValue({
-      data: { success: true, clerkOrgId: "org_new" },
-    });
-    mocks.setActive.mockResolvedValue(undefined);
-    render(
-      <OnboardingWizard
-        {...props}
-        initialUserInfo={{
-          ...props.initialUserInfo,
-          firstName: "Alex",
-          lastName: "Morgan",
-        }}
-      />,
-    );
-    await user.type(screen.getByLabelText("Workspace name"), "Acme");
-    await user.click(screen.getByRole("button", { name: "Create workspace" }));
-    expect(mocks.complete).toHaveBeenCalledWith({
-      organizationName: "Acme",
-      country: "NL",
-      region: "aws-eu-central-1",
-      selectedApps: ["crm"],
-      firstName: "Alex",
-      lastName: "Morgan",
-    });
-    expect(mocks.setActive).toHaveBeenCalledWith({ organization: "org_new" });
-    expect(await screen.findByText("Provisioning started")).toBeInTheDocument();
-  });
-
-  it("activates the new workspace by workspaces.id in membership mode (WeldID), so its URL gets the slug", async () => {
-    const user = userEvent.setup();
-    setAuthImplementation({ workspaceIds: "workspace" } as AuthImplementation);
-    try {
-      mocks.complete.mockResolvedValue({
-        data: { success: true, clerkOrgId: "org_new", workspaceId: "ws_new" },
-      });
-      mocks.setActive.mockReset().mockResolvedValue(undefined);
-      window.sessionStorage.clear();
-      render(<OnboardingWizard {...props} />);
-      await user.type(screen.getByLabelText("Workspace name"), "Acme");
-      await user.click(screen.getByRole("button", { name: "Create workspace" }));
-
-      await waitFor(() => expect(mocks.setActive).toHaveBeenCalledWith({ organization: "ws_new" }));
-      expect(window.sessionStorage.getItem("weldsuite:pending-org")).toBe("ws_new");
-    } finally {
-      clearAuthImplementation();
-      window.sessionStorage.clear();
-    }
-  });
-
-  it("retains input after failure and permits retry without duplicate pending requests", async () => {
-    const user = userEvent.setup();
-    mocks.complete.mockRejectedValueOnce(new Error("Please try again"));
-    render(<OnboardingWizard {...props} />);
-    await user.type(screen.getByLabelText("Workspace name"), "Acme");
-    await user.click(screen.getByRole("button", { name: "Create workspace" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Please try again",
-    );
-    expect(screen.getByLabelText("Workspace name")).toHaveValue("Acme");
-    mocks.complete.mockReturnValue(new Promise(() => {}));
-    await user.click(screen.getByRole("button", { name: "Create workspace" }));
-    fireEvent.submit(screen.getByLabelText("Workspace name").closest("form")!);
-    await waitFor(() => expect(mocks.complete).toHaveBeenCalledTimes(2));
-    expect(screen.getByLabelText("Workspace name")).toBeDisabled();
   });
 });

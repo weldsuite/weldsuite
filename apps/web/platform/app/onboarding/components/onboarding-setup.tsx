@@ -65,7 +65,7 @@ export interface AppDefinition {
 }
 
 /** Pick the best available app to start with, or none if the catalog is empty. */
-function pickDefaultApps(apps: AppDefinition[]): string[] {
+export function pickDefaultApps(apps: AppDefinition[]): string[] {
   for (const preferred of DEFAULT_APP_PREFERENCE) {
     const match = apps.find((app) => resolveAppCode(app.code) === preferred);
     if (match) return [match.code];

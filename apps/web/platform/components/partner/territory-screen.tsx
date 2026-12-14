@@ -2,15 +2,16 @@
  * "WeldSuite in {country} is provided by {partner}": shown when creating a
  * workspace (or starting a subscription) from a country a partner serves.
  * The person can contact the partner or leave a request that lands in the
- * partner's portal.
+ * partner's portal. Laid out like the other signup screens: a centred title,
+ * the form, then the partner's contact links.
  */
 
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useUser } from '@/lib/auth';
-import { CheckCircle2, Loader2 } from 'lucide-react';
+import { Check, Loader2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import {
   Dialog,
@@ -22,12 +23,13 @@ import {
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { Textarea } from '@weldsuite/ui/components/textarea';
-import type { PartnerTerritoryErrorDetails } from '@weldsuite/app-api-client/schemas/partners';
+import type { PartnerPublicInfo, PartnerTerritoryErrorDetails } from '@weldsuite/app-api-client/schemas/partners';
 import { useSubmitPartnerRequest } from '@/hooks/queries/use-partner-queries';
 import { COUNTRIES } from '@/lib/constants/countries';
 import { apiErrorCode } from '@/lib/partner/api-errors';
 import { useI18n } from '@/lib/i18n/provider';
-import { PartnerContactLinks, PartnerLogo } from './partner-contact';
+import { safeHttpUrl } from '@/lib/partner/safe-url';
+import { supportMailto } from './partner-contact';
 
 const requestSchema = z.object({
   companyName: z.string().trim().min(1).max(255),
@@ -58,9 +60,58 @@ interface TerritoryScreenProps {
   /** Back to the form the person came from (the create dialog). Omit when there is none. */
   onBack?: () => void;
   onClose: () => void;
+  /** Shown as a whole page (onboarding): the title is the page's h1, a size larger. */
+  page?: boolean;
 }
 
-export function TerritoryScreen({ details, defaultCompany = '', selectedApps = [], onBack, onClose }: Readonly<TerritoryScreenProps>) {
+interface ContactLink {
+  key: string;
+  href: string;
+  label: string;
+  external: boolean;
+}
+
+/** "Or contact them: website · email · support page", for whichever the partner has. */
+function PartnerContactLine({ partner }: Readonly<{ partner: PartnerPublicInfo }>) {
+  const { t } = useI18n();
+  const tt = t.partner.territory;
+  const website = safeHttpUrl(partner.websiteUrl);
+  const support = safeHttpUrl(partner.supportUrl);
+  const links: ContactLink[] = [];
+  if (website) links.push({ key: 'website', href: website, label: tt.websiteLink, external: true });
+  if (partner.supportEmail) {
+    links.push({ key: 'email', href: supportMailto(partner.supportEmail), label: partner.supportEmail, external: false });
+  }
+  if (support) links.push({ key: 'support', href: support, label: tt.supportPageLink, external: true });
+  if (links.length === 0) return null;
+
+  return (
+    <p className="mt-6 text-center text-sm break-words text-muted-foreground">
+      {tt.contactLead}{' '}
+      {links.map((link, i) => (
+        <Fragment key={link.key}>
+          {i > 0 && ' · '}
+          <a
+            href={link.href}
+            {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            className="font-medium text-foreground underline-offset-2 hover:underline"
+          >
+            {link.label}
+          </a>
+        </Fragment>
+      ))}
+    </p>
+  );
+}
+
+export function TerritoryScreen({
+  details,
+  defaultCompany = '',
+  selectedApps = [],
+  onBack,
+  onClose,
+  page = false,
+}: Readonly<TerritoryScreenProps>) {
   const { t, format } = useI18n();
   const tt = t.partner.territory;
   const countryName = useCountryName();
@@ -70,6 +121,8 @@ export function TerritoryScreen({ details, defaultCompany = '', selectedApps = [
   const [sent, setSent] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const { partner } = details;
+  const Heading = page ? 'h1' : 'h2';
+  const headingClass = `${page ? 'text-2xl' : 'text-xl'} font-semibold tracking-tight text-foreground`;
 
   const form = useForm<RequestValues>({
     resolver: zodResolver(requestSchema),
@@ -94,34 +147,29 @@ export function TerritoryScreen({ details, defaultCompany = '', selectedApps = [
 
   if (sent) {
     return (
-      <div className="space-y-4 py-2 text-center" role="status">
-        <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600 dark:text-emerald-400" aria-hidden />
-        <h3 className="text-lg font-semibold">{tt.sentTitle}</h3>
-        <p className="text-sm text-muted-foreground">{format(tt.sentDescription, { partner: partner.name, email })}</p>
-        <Button onClick={onClose}>{tt.done}</Button>
+      <div className="text-center" role="status">
+        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-primary/15">
+          <Check aria-hidden strokeWidth={2.5} className="size-6 text-primary" />
+        </div>
+        <Heading className={`mt-6 ${headingClass}`}>{tt.sentTitle}</Heading>
+        <p className="mt-2 text-sm text-muted-foreground">{format(tt.sentDescription, { partner: partner.name, email })}</p>
+        <Button onClick={onClose} className="mt-8">
+          {tt.done}
+        </Button>
       </div>
     );
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-start gap-3">
-        <PartnerLogo partner={partner} className="h-12 w-12" />
-        <div className="min-w-0">
-          <h3 className="text-lg font-semibold leading-tight">
-            {format(tt.title, { country: countryName(details.country), partner: partner.name })}
-          </h3>
-          <p className="mt-1 text-sm text-muted-foreground">{format(tt.description, { partner: partner.name })}</p>
-        </div>
+    <div>
+      <div className="text-center">
+        <Heading className={headingClass}>
+          {format(tt.title, { country: countryName(details.country), partner: partner.name })}
+        </Heading>
+        <p className="mt-2 text-sm text-muted-foreground">{format(tt.description, { partner: partner.name })}</p>
       </div>
 
-      <PartnerContactLinks partner={partner} />
-
-      <form onSubmit={onSubmit} className="space-y-4 rounded-xl border p-4" noValidate>
-        <div>
-          <h4 className="text-sm font-semibold">{tt.requestHeading}</h4>
-          <p className="text-xs text-muted-foreground">{format(tt.requestDescription, { partner: partner.name })}</p>
-        </div>
+      <form onSubmit={onSubmit} className="mt-8 space-y-4" noValidate>
         <div className="grid gap-1.5">
           <Label htmlFor="territory-company">{tt.company}</Label>
           <Input
@@ -147,18 +195,19 @@ export function TerritoryScreen({ details, defaultCompany = '', selectedApps = [
             {failure}
           </p>
         )}
-        <div className="flex flex-wrap justify-end gap-2">
-          {onBack && (
-            <Button type="button" variant="outline" onClick={onBack} disabled={submit.isPending}>
-              {tt.back}
-            </Button>
-          )}
-          <Button type="submit" disabled={submit.isPending}>
-            {submit.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />}
-            {submit.isPending ? tt.submitting : tt.submit}
-          </Button>
-        </div>
+        <Button type="submit" className="w-full" disabled={submit.isPending}>
+          {submit.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />}
+          {submit.isPending ? tt.submitting : tt.submit}
+        </Button>
       </form>
+
+      {onBack && (
+        <Button type="button" variant="outline" className="mt-3 w-full" onClick={onBack} disabled={submit.isPending}>
+          {tt.back}
+        </Button>
+      )}
+
+      <PartnerContactLine partner={partner} />
     </div>
   );
 }

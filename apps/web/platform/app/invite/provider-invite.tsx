@@ -151,9 +151,9 @@ function AcceptInvitationForm({
     }
   };
 
-  if (outcome === 'accepted') return <SuccessView />;
-  if (outcome === 'expired') return <ExpiredView orgName={orgName} onHome={() => router.push('/')} />;
-  if (outcome === 'used') return <AlreadyUsedView orgName={orgName} onDashboard={() => router.push('/')} />;
+  if (outcome === 'accepted') return <SuccessView orgName={orgName} />;
+  if (outcome === 'expired') return <ExpiredView orgName={orgName} />;
+  if (outcome === 'used') return <AlreadyUsedView orgName={orgName} onSignIn={() => router.push('/')} />;
   return (
     <PasswordRequiredView
       inviteeEmail={email ?? null}
@@ -192,6 +192,6 @@ function JoinWorkspace({ orgId, orgName, account }: Readonly<{ orgId?: string; o
 
   if (!isLoaded) return <PageLoader />;
   // The sign-in did not finish: the invitation is accepted all the same.
-  if (!isSignedIn) return <AlreadyUsedView orgName={orgName} onDashboard={() => router.push('/')} />;
-  return <SuccessView />;
+  if (!isSignedIn) return <AlreadyUsedView orgName={orgName} onSignIn={() => router.push('/')} />;
+  return <SuccessView orgName={orgName} />;
 }

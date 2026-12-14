@@ -19,14 +19,18 @@ You switch workspaces from the account menu if you belong to more than one.
 
 ## Create your first workspace
 
-After signing up, enter a **Workspace name** and select **Create workspace**. Your signed-in profile is reused, so you do not need to enter your name again or upload a photo.
+After signing up, WeldSuite sets up your workspace in four short steps:
 
-{% figure src="/images/help/onboarding-workspace.png" alt="Workspace setup with a name field and optional location and app settings" caption="Start with a workspace name. Open the optional settings if you want to customize your setup." /%}
+1. **Set up your profile**: your first and last name, filled in from your account, and a profile picture if you want one. Turn off **Send me product updates** if you don't want them.
+2. **Set up your workspace**: your organization's name, your country, the size of your organization and how you found WeldSuite.
+3. **Tell us about your role**: choose what best describes your work.
+4. **Choose your apps**: WeldCRM is selected for you. Pick any others you want now, or [add apps from the App Store](/getting-started/install-apps) later.
 
-- **Country and data storage** shows a suggested storage region based on your browser language. Open it to check or change your country and storage region before creating the workspace.
-- **Choose apps (optional)** lets you select apps now. You can also leave this empty and [add apps from the App Store](/getting-started/install-apps) later.
+{% figure src="/images/help/onboarding-workspace.png" alt="The workspace step, with fields for the organization name, country, organization size and how you found WeldSuite" caption="The second step: name your workspace and tell WeldSuite a little about your organization." /%}
 
-WeldSuite prepares your workspace and opens it when ready. If setup fails, use **Try again**. You can personalize your profile and manage your team in Settings after setup.
+Select **Get Started**. WeldSuite prepares your workspace and opens it when it is ready. If setup fails, use **Try again**.
+
+If a WeldSuite partner serves your country, WeldSuite doesn't create the workspace itself. You see the partner's details instead, and can send them a request to set up your workspace.
 
 ## Start your free trial
 
