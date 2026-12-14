@@ -10,8 +10,9 @@ final class DeskLinks {
     var pending: DeskRoute?
 }
 
-/// WeldDesk once signed in, in a workspace and unlocked: the inbox (and a
-/// conversation on its stack) and settings.
+/// WeldDesk once signed in, in a workspace and unlocked: the inbox and the
+/// screens it opens on one stack (a conversation, search from the header,
+/// settings from the avatar), as WeldMail. No tab bar.
 struct ContentView: View {
     let env: AppEnvironment
     let store: DeskStore
@@ -21,13 +22,8 @@ struct ContentView: View {
     @Binding var appearance: AppAppearance
 
     @Environment(Toaster.self) private var toaster
-    @State private var tab = Tab.inbox
-    @State private var path: [ConversationRoute] = []
+    @State private var nav = DeskNavigator()
     @State private var inbox: InboxModel
-
-    enum Tab: Hashable {
-        case inbox, settings
-    }
 
     init(env: AppEnvironment, store: DeskStore, person: Person, workspace: WorkspaceRef, workspaces: [WorkspaceRef], appearance: Binding<AppAppearance>) {
         self.env = env
@@ -40,29 +36,26 @@ struct ContentView: View {
     }
 
     var body: some View {
-        TabView(selection: $tab) {
-            NavigationStack(path: $path) {
-                InboxView(env: env, model: inbox)
-                    .navigationTitle(DeskStrings.inboxTitle)
-                    .panelScreen("inbox")
-                    .navigationDestination(for: ConversationRoute.self) { route in
+        NavigationStack(path: $nav.path) {
+            InboxView(env: env, model: inbox, person: person, workspace: workspace, workspaces: workspaces)
+                .panelScreen("inbox")
+                .navigationDestination(for: DeskScreen.self) { screen in
+                    switch screen {
+                    case let .conversation(route):
                         ConversationView(env: env, store: store, toaster: toaster, route: route, userID: person.id)
                             .panelScreen("conversation")
+                    case .search:
+                        DeskSearchView(store: store, userID: person.id)
+                            .panelScreen("search")
+                    case .settings:
+                        SettingsView(env: env, person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
+                            .navigationTitle(CoreStrings.settingsTitle)
+                            .navigationBarTitleDisplayMode(.inline)
+                            .panelScreen("settings")
                     }
-            }
-            .tabItem { Label(DeskStrings.tabsInbox, systemImage: "tray") }
-            .tag(Tab.inbox)
-            .accessibilityIdentifier("tab-inbox")
-
-            NavigationStack {
-                SettingsView(env: env, person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
-                    .navigationTitle(DeskStrings.settingsTitle)
-                    .panelScreen("settings")
-            }
-            .tabItem { Label(DeskStrings.tabsSettings, systemImage: "gearshape") }
-            .tag(Tab.settings)
-            .accessibilityIdentifier("tab-settings")
+                }
         }
+        .environment(nav)
         .task {
             // A push about the conversation on screen doesn't pop up over it.
             PushCenter.shared.shouldPresent = { payload in
@@ -92,13 +85,12 @@ struct ContentView: View {
     private func open(_ route: DeskRoute) {
         switch route {
         case .inbox:
-            tab = .inbox
-            path = []
+            nav.path = []
         case .settings:
-            tab = .settings
+            nav.path = [.settings]
         case let .conversation(id):
-            tab = .inbox
-            if path.last?.id != id { path = [ConversationRoute(id: id)] }
+            let screen = DeskScreen.conversation(ConversationRoute(id: id))
+            if nav.path.last != screen { nav.path = [screen] }
         }
     }
 }

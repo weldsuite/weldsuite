@@ -252,6 +252,7 @@ struct ConversationView: View {
     let env: AppEnvironment
     @State private var model: ConversationModel
     @State private var picking = false
+    @FocusState private var composerFocused: Bool
 
     init(env: AppEnvironment, store: DeskStore, toaster: Toaster, route: ConversationRoute, userID: String?) {
         self.env = env
@@ -261,16 +262,18 @@ struct ConversationView: View {
     var body: some View {
         Group {
             if let detail = model.detail {
-                VStack(spacing: 0) {
-                    // The clock the SLA countdown and "4min" read, once a minute.
-                    TimelineView(.periodic(from: .now, by: 60)) { context in
-                        VStack(spacing: 0) {
-                            StatusStrip(conversation: detail.conversation, visitorOnline: model.room?.state.visitorOnline == true, now: context.date)
-                            Divider()
-                            thread(detail, now: context.date)
-                        }
+                // The clock the SLA countdown and "4min" read, once a minute.
+                TimelineView(.periodic(from: .now, by: 60)) { context in
+                    VStack(spacing: 0) {
+                        StatusStrip(conversation: detail.conversation, visitorOnline: model.room?.state.visitorOnline == true, now: context.date)
+                        Divider()
+                        thread(detail, now: context.date)
                     }
-                    ComposerView(model: model)
+                }
+                // WeldChat's glass composer, with nothing behind it: the
+                // thread scrolls on under the glass.
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    ComposerView(model: model, focus: $composerFocused)
                 }
             } else if model.error != nil {
                 DeskLoadErrorView(title: DeskStrings.conversationLoadError, error: model.error) { await model.load() }
@@ -304,7 +307,7 @@ struct ConversationView: View {
             }
         }
         .sheet(isPresented: $picking) {
-            AssigneePicker(model: model) { assignee in
+            AssigneePicker(model: model, current: model.detail?.conversation.assigneeID) { assignee in
                 picking = false
                 Task { await model.assign(assignee) }
             }
@@ -363,14 +366,21 @@ struct ConversationView: View {
                     if let typingName {
                         TypingBubble(name: typingName).id("typing")
                     }
-                    // The end of the thread. Scrolling to the last row lands
-                    // short in a lazy stack, whose new rows aren't measured yet.
-                    Color.clear.frame(height: 1).id(Self.bottomID)
+                    // The end of the thread, a little above the glass. Scrolling
+                    // to the last row lands short in a lazy stack, whose new
+                    // rows aren't measured yet.
+                    Color.clear.frame(height: Tokens.Spacing.m).id(Self.bottomID)
                 }
                 .padding(.vertical, Tokens.Spacing.s)
             }
             .defaultScrollAnchor(.bottom)
+            .followsComposer()
             .scrollDismissesKeyboard(.interactively)
+            // A tap on the thread, or beside the field (the thread runs on
+            // under it), puts the keyboard away and closes the field.
+            .simultaneousGesture(TapGesture().onEnded {
+                if composerFocused { composerFocused = false }
+            })
             .accessibilityIdentifier("thread")
             .onChange(of: messages.last?.id) { _, _ in scrollToEnd(proxy) }
             .onChange(of: typingName) { _, name in
@@ -462,11 +472,13 @@ private struct StateButton: View {
     }
 }
 
-/// The platform's composer: a rounded box with the field on top, the files
-/// under it, and a row of attach, reply or note, and send. A note tints the
-/// box amber, so it never reads as a reply.
+/// The reply box: WeldChat's glass composer (`GlassComposer`). The files
+/// sit above the field, the plus offers camera, photo and file, and Note
+/// in the open row turns the message into an internal note, tinting the
+/// glass amber so it never reads as a reply.
 private struct ComposerView: View {
     @Bindable var model: ConversationModel
+    var focus: FocusState<Bool>.Binding
     @State private var photoItem: PhotosPickerItem?
     @State private var choosingPhoto = false
     @State private var choosingFile = false
@@ -475,85 +487,41 @@ private struct ComposerView: View {
     private var isNote: Bool { model.mode == .note }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            TextField(
-                isNote ? DeskStrings.conversationNotePlaceholder : DeskStrings.conversationReplyPlaceholder,
-                text: $model.body,
-                axis: .vertical
-            )
-            .font(.inter(.subheadline))
-            .lineLimit(1...8)
-            .padding(.leading, 10)
-            .padding(.top, 7)
-            .padding(.bottom, Tokens.Spacing.m)
-            .frame(minHeight: 40, alignment: .topLeading)
-            .onChange(of: model.body) { _, _ in model.bodyChanged() }
-            .accessibilityIdentifier("composer-input")
-
-            if !model.files.isEmpty {
+        GlassComposer(
+            placeholder: isNote ? DeskStrings.conversationNotePlaceholder : DeskStrings.conversationReplyPlaceholder,
+            text: $model.body,
+            focus: focus,
+            hasNotices: !model.files.isEmpty,
+            isNote: isNote,
+            canSend: model.canSend,
+            sending: model.sending,
+            sendLabel: isNote ? DeskStrings.conversationAddNote : DeskStrings.conversationSendReply,
+            onToggleNote: { setMode(isNote ? .message : .note) },
+            onSend: { Task { await model.send() } },
+            attachMenu: {
+                if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                    Button { takingPhoto = true } label: { Label(DeskStrings.conversationTakePhoto, systemImage: "camera") }
+                        .accessibilityIdentifier("attach-camera")
+                }
+                Button { choosingPhoto = true } label: { Label(DeskStrings.conversationChoosePhoto, systemImage: "photo") }
+                    .accessibilityIdentifier("attach-photo")
+                Button { choosingFile = true } label: { Label(DeskStrings.conversationChooseFile, systemImage: "doc") }
+                    .accessibilityIdentifier("attach-file")
+            },
+            notices: {
                 let flow = FlowLayout(spacing: 6)
                 flow {
                     ForEach(model.files) { file in
                         PendingFileChip(file: file) { model.remove(file) }
                     }
                 }
-                .padding(.horizontal, 10)
-                .padding(.bottom, Tokens.Spacing.s)
+                .padding(.horizontal, 12)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-
-            HStack(spacing: 6) {
-                Menu {
-                    if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                        Button { takingPhoto = true } label: { Label(DeskStrings.conversationTakePhoto, systemImage: "camera") }
-                            .accessibilityIdentifier("attach-camera")
-                    }
-                    Button { choosingPhoto = true } label: { Label(DeskStrings.conversationChoosePhoto, systemImage: "photo") }
-                        .accessibilityIdentifier("attach-photo")
-                    Button { choosingFile = true } label: { Label(DeskStrings.conversationChooseFile, systemImage: "doc") }
-                        .accessibilityIdentifier("attach-file")
-                } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 16, weight: .medium))
-                        .foregroundStyle(Tokens.Palette.mutedForeground)
-                        .frame(width: 32, height: 32)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityLabel(DeskStrings.conversationAttach)
-                .accessibilityIdentifier("composer-attach")
-
-                FilterChip(title: DeskStrings.conversationReply, selected: !isNote, identifier: "mode-reply") { setMode(.message) }
-                FilterChip(title: DeskStrings.conversationNote, selected: isNote, identifier: "mode-note") { setMode(.note) }
-
-                Spacer(minLength: 0)
-
-                Button {
-                    Task { await model.send() }
-                } label: {
-                    Group {
-                        if model.sending {
-                            ProgressView().tint(Tokens.Palette.primaryForeground)
-                        } else {
-                            Image(systemName: "arrow.up")
-                                .font(.system(size: 14, weight: .bold))
-                                .foregroundStyle(model.canSend ? Tokens.Palette.primaryForeground : DeskColors.idleSendIcon)
-                        }
-                    }
-                    .frame(width: 32, height: 32)
-                    .background(model.canSend || model.sending ? Tokens.Palette.primary : DeskColors.idleSend, in: RoundedRectangle(cornerRadius: 12))
-                }
-                .buttonStyle(.plain)
-                .disabled(!model.canSend)
-                .accessibilityLabel(isNote ? DeskStrings.conversationAddNote : DeskStrings.conversationSendReply)
-                .accessibilityIdentifier("composer-send")
-            }
-        }
-        .padding(10)
-        .background(isNote ? DeskColors.noteComposer : Tokens.Palette.background, in: RoundedRectangle(cornerRadius: 20))
-        .overlay(RoundedRectangle(cornerRadius: 20).stroke(isNote ? DeskColors.noteBorder : Tokens.Palette.border, lineWidth: 1))
-        .padding(.horizontal, Tokens.Spacing.m)
-        .padding(.top, Tokens.Spacing.s)
-        .padding(.bottom, Tokens.Spacing.m)
-        .background(Tokens.Palette.background)
+        )
+        // Just above the home bar; the composer adds 8 above the keyboard.
+        .padding(.bottom, 4)
+        .onChange(of: model.body) { _, _ in model.bodyChanged() }
         .photosPicker(isPresented: $choosingPhoto, selection: $photoItem, matching: .images)
         .onChange(of: photoItem) { _, item in
             guard let item else { return }
