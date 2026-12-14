@@ -37,9 +37,12 @@ output "dns_records" {
   }
 }
 
+# Not the subnet's `gateway` attribute: for a vSwitch subnet the API reports
+# the network's gateway (10.10.0.1 by default), which servers on the vSwitch
+# can't use. Hetzner answers on the vSwitch subnet's first address.
 output "vswitch_gateway" {
-  description = "With vswitch_id: the gateway on the vSwitch's side of the private network. Servers on the vSwitch route network_cidr through it. Null without vswitch_id."
-  value       = one(hcloud_network_subnet.vswitch[*].gateway)
+  description = "With vswitch_id: the gateway on the vSwitch's side of the private network, the first address of vswitch_subnet_cidr. Servers on the vSwitch route network_cidr through it. Null without vswitch_id."
+  value       = length(hcloud_network_subnet.vswitch) == 0 ? null : cidrhost(var.vswitch_subnet_cidr, 1)
 }
 
 output "nodes" {

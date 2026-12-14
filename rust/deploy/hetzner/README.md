@@ -199,8 +199,10 @@ changes.
    uplink with an MTU of 1400, Hetzner's limit for a vSwitch, and an
    address in `vswitch_subnet_cidr`. Route `network_cidr` through the
    gateway. Hetzner routes between this subnet and the cloud servers'.
-4. Check from a cloud node that it reaches an address on the vSwitch, and
-   the other way round.
+4. Check that a dedicated server reaches a cloud node over TCP, for
+   example `curl -k https://<control-plane private IP>:6443/version`
+   (HTTP 401 means it got through). Use TCP: the gateway doesn't answer
+   ping, and pings to the nodes got no answer over it either.
 
 Traffic between servers on a vSwitch is free, across locations too. The
 1 TB Robot shows with a vSwitch is a monthly allowance for public subnets
