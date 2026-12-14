@@ -5,10 +5,13 @@
 # server in the load balancer's network, inside its vSwitch subnet.
 
 locals {
-  # A general worker anywhere moves ingress off the external control planes,
-  # as worker_count does for the cloud ones (loadbalancer.tf).
-  has_general_workers = length(local.workers) > 0 || anytrue([
-    for node in values(var.external_nodes) : node.role == "worker" && coalesce(node.pool, "general") == "general"
+  # A worker that takes ingress moves it off the control planes, cloud and
+  # external (loadbalancer.tf): a cloud worker (worker_count), or a general
+  # external worker unless its ingress is false. That exception lets workers
+  # join a running cluster while ingress stays where its controller runs,
+  # and move it with one change later.
+  has_ingress_workers = length(local.workers) > 0 || anytrue([
+    for node in values(var.external_nodes) : node.role == "worker" && coalesce(node.pool, "general") == "general" && node.ingress != false
   ])
 
   external_nodes = {
@@ -23,7 +26,7 @@ locals {
       public_name    = node.public_name != "" ? node.public_name : "${key}.${var.domain}"
       config_patches = node.config_patches
       ingress = node.ingress != null ? node.ingress : (
-        node.role == "worker" ? coalesce(node.pool, "general") == "general" : !local.has_general_workers
+        node.role == "worker" ? coalesce(node.pool, "general") == "general" : !local.has_ingress_workers
       )
     }
   }

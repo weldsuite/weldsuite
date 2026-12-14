@@ -217,8 +217,11 @@ dedicated server on the vSwitch, or a bare-metal server. The module renders
 their machine configs and puts them behind the load balancers by private IP,
 which Hetzner allows for a dedicated server in the load balancer's network,
 inside its vSwitch subnet. Control planes go on the API load balancer;
-general workers, and control planes on a cluster without general workers, go
-on the ingress one (`ingress` overrides it).
+general workers go on the ingress one, and the control planes, cloud and
+external, while no worker takes ingress. `ingress` overrides it: `false` on a
+general worker keeps the control planes on the ingress load balancer, so
+workers can join a running cluster before ingress, and the controller's pods,
+move to them.
 
 ```hcl
 private_mtu = 1400   # every cloud node's eth1; see below
