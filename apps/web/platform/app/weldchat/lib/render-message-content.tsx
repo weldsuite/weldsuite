@@ -10,7 +10,10 @@
  *    followed by a non-space and close when preceded by one, whatever the
  *    neighbouring characters are (`**done**🎉`, `**foo**bar`, `**Note:**text`).
  *  - single `*`, `_` and `__` use the stricter word-boundary rule, so they
- *    never trigger inside words (`2*3*4`, `snake_case_name`, `__init__`).
+ *    never trigger inside words (`2*3*4`, `snake_case_name`).
+ *
+ * `__word__` underlines a single word too, except a dunder name stuck to code
+ * (`self.__dict__`, `__init__()`, `__init__.py`), which stays as typed.
  *
  * Everything that is not a recognised token is emitted as a plain React string,
  * so message text can never inject markup. Links are limited to http(s).
@@ -38,6 +41,9 @@ interface DelimTok {
   n: number;
   open: boolean;
   close: boolean;
+  /** Stuck to code: after a `.` (`self.__`), or before `(` or `.ext` (`__()`, `__.py`). */
+  codeBefore: boolean;
+  codeAfter: boolean;
 }
 /** An already-rendered piece (mention chip, link, code span) plus its plain-text form. */
 interface Atom {
@@ -229,7 +235,16 @@ function lex(flat: string, atoms: Atom[], emphasis: boolean): Tok[] {
       if (supported) {
         flush();
         const { open, close } = classifyRun(flat, i, n, ch);
-        toks.push({ t: 'delim', ch, n, open, close });
+        const next = flat[i + n];
+        toks.push({
+          t: 'delim',
+          ch,
+          n,
+          open,
+          close,
+          codeBefore: flat[i - 1] === '.',
+          codeAfter: next === '(' || (next === '.' && /[A-Za-z0-9]/.test(flat[i + n + 1] ?? '')),
+        });
       } else {
         buf += ch.repeat(n);
       }
@@ -244,9 +259,14 @@ function lex(flat: string, atoms: Atom[], emphasis: boolean): Tok[] {
   return toks;
 }
 
-/** `__init__`-style identifiers read as code, not as an underlined word. */
-function isDunderIdentifier(tok: Tok): boolean {
-  return tok.t === 'text' && /^[A-Za-z][A-Za-z0-9_]*$/.test(tok.v);
+/**
+ * A dunder name in code (`self.__dict__`, `__init__()`, `__init__.py`) reads as
+ * code, not as an underlined word; a lone `__word__` is underlined.
+ */
+function isDunderInCode(opener: DelimTok, inner: Tok, closer: DelimTok): boolean {
+  return (
+    (opener.codeBefore || closer.codeAfter) && inner.t === 'text' && /^[A-Za-z][A-Za-z0-9_]*$/.test(inner.v)
+  );
 }
 
 /**
@@ -273,7 +293,7 @@ function applyEmphasis(input: Tok[]): Tok[] {
       const use = opener.n >= 2 && tok.n >= 2 ? 2 : 1;
       const innerCount = out.length - 2 - openerIdx;
 
-      if (tok.ch === '_' && use === 2 && innerCount === 1 && isDunderIdentifier(out[openerIdx + 1])) {
+      if (tok.ch === '_' && use === 2 && innerCount === 1 && isDunderInCode(opener, out[openerIdx + 1], tok)) {
         tok.close = false;
         break;
       }
