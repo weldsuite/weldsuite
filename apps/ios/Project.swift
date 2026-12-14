@@ -256,7 +256,7 @@ let nativeApps: [NativeApp] = [
     NativeApp(
         name: "WeldChat",
         code: "weldchat",
-        version: "3.0.0",
+        version: "3.1.0",
         api: "WeldChatAPI",
         usage: [
             "NSCameraUsageDescription": "WeldChat uses the camera for video calls and to share photos in a conversation.",
