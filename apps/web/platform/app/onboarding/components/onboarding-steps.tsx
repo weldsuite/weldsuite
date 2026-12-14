@@ -70,6 +70,11 @@ export interface OnboardingStepsProps
   onSubmit: (data: OnboardingStepsData) => void;
   /** The step to open on (0–3); the design previews show each one. */
   initialStep?: number;
+  /**
+   * Answers to start from instead of the account's, e.g. after the partner
+   * screen sent the person back to change their country.
+   */
+  initialAnswers?: OnboardingStepsData;
 }
 
 const TOTAL_STEPS = 4;
@@ -91,38 +96,43 @@ export function OnboardingSteps({
   isSubmitting = false,
   error,
   initialStep = 0,
+  initialAnswers,
 }: Readonly<OnboardingStepsProps>) {
   const t = getTranslations("common");
   const [step, setStep] = useState(initialStep);
 
   // Profile
-  const [firstName, setFirstName] = useState(initialUserInfo.firstName);
-  const [lastName, setLastName] = useState(initialUserInfo.lastName);
-  const [productUpdates, setProductUpdates] = useState(true);
-  const [picture, setPicture] = useState<string | null>(initialUserInfo.imageUrl || null);
-  const [hasCustomPicture, setHasCustomPicture] = useState(false);
+  const [firstName, setFirstName] = useState(initialAnswers?.firstName ?? initialUserInfo.firstName);
+  const [lastName, setLastName] = useState(initialAnswers?.lastName ?? initialUserInfo.lastName);
+  const [productUpdates, setProductUpdates] = useState(initialAnswers?.productUpdates ?? true);
+  const [picture, setPicture] = useState<string | null>(
+    initialAnswers?.picture || initialUserInfo.imageUrl || null,
+  );
+  const [hasCustomPicture, setHasCustomPicture] = useState(Boolean(initialAnswers?.picture));
 
   // Workspace
-  const [organizationName, setOrganizationName] = useState(initialOrgInfo?.name || "");
-  const [country, setCountry] = useState(() =>
-    COUNTRIES.some((item) => item.code === detectedCountry) ? detectedCountry : "NL",
+  const [organizationName, setOrganizationName] = useState(
+    initialAnswers?.organizationName ?? (initialOrgInfo?.name || ""),
   );
-  const [region, setRegion] = useState(() =>
-    NEON_REGIONS.some((item) => item.id === defaultRegion)
-      ? defaultRegion
-      : getDefaultRegionForCountry(country),
-  );
+  const [country, setCountry] = useState(() => {
+    const start = initialAnswers?.country ?? detectedCountry;
+    return COUNTRIES.some((item) => item.code === start) ? start : "NL";
+  });
+  const [region, setRegion] = useState(() => {
+    const start = initialAnswers?.region ?? defaultRegion;
+    return NEON_REGIONS.some((item) => item.id === start) ? start : getDefaultRegionForCountry(country);
+  });
   const [hasCustomRegion, setHasCustomRegion] = useState(false);
-  const [organizationSize, setOrganizationSize] = useState("");
-  const [referralSource, setReferralSource] = useState("");
+  const [organizationSize, setOrganizationSize] = useState(initialAnswers?.organizationSize ?? "");
+  const [referralSource, setReferralSource] = useState(initialAnswers?.referralSource ?? "");
 
   // Role
-  const [role, setRole] = useState("");
+  const [role, setRole] = useState(initialAnswers?.role ?? "");
 
   // Apps: `null` until the user touches the picker, because the catalog
   // arrives from a query and a default frozen in state would select nothing.
   const visibleApps = availableApps.filter((app) => !isHiddenFromOnboarding(app.code));
-  const [appSelection, setAppSelection] = useState<string[] | null>(null);
+  const [appSelection, setAppSelection] = useState<string[] | null>(initialAnswers?.selectedApps ?? null);
   const selectedApps = appSelection ?? pickDefaultApps(visibleApps);
 
   // A Kubernetes edition (EU, self-hosted) has one location: only the country is asked.

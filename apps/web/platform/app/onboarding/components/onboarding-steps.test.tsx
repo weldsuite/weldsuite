@@ -93,6 +93,42 @@ describe("OnboardingSteps", () => {
     );
   });
 
+  it("starts from earlier answers, e.g. after the partner screen sent the person back", async () => {
+    const user = userEvent.setup();
+    const { onSubmit } = renderSteps({
+      initialStep: 1,
+      initialAnswers: {
+        firstName: "Alex",
+        lastName: "Morgan",
+        picture: "data:image/webp;base64,AAAA",
+        productUpdates: false,
+        organizationName: "Acme",
+        country: "BE",
+        organizationSize: "2-10",
+        referralSource: "A friend",
+        role: "sales",
+        selectedApps: ["weldflow"],
+      },
+    });
+
+    expect(screen.getByLabelText(copy.workspaceStep.organizationNameLabel)).toHaveValue("Acme");
+    expect(screen.getByLabelText(copy.workspaceStep.referralSourceLabel)).toHaveValue("A friend");
+    await user.click(screen.getByRole("button", { name: copy.workspaceStep.continue }));
+    await user.click(screen.getByRole("button", { name: copy.roleStep.continue }));
+    await user.click(screen.getByRole("button", { name: copy.appsStep.getStarted }));
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        picture: "data:image/webp;base64,AAAA",
+        productUpdates: false,
+        country: "BE",
+        organizationSize: "2-10",
+        role: "sales",
+        selectedApps: ["weldflow"],
+      }),
+    );
+  });
+
   it("needs at least one app", async () => {
     const user = userEvent.setup();
     renderSteps({ initialStep: 3 });

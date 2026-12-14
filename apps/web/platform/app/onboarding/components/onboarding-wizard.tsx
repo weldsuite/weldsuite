@@ -32,11 +32,10 @@ export function OnboardingWizard(props: Readonly<OnboardingWizardProps>) {
   // The new workspace's name once it is being set up: the setup screen shows it.
   const [provisioningName, setProvisioningName] = useState<string | null>(null);
   // Set when a partner serves the chosen country: no workspace was created.
-  const [territory, setTerritory] = useState<{
-    details: PartnerTerritoryErrorDetails;
-    company: string;
-    selectedApps: string[];
-  } | null>(null);
+  const [territory, setTerritory] = useState<PartnerTerritoryErrorDetails | null>(null);
+  // The answers the partner screen interrupted. Coming back from it reopens
+  // the steps with them, on the workspace step where the country is.
+  const [answers, setAnswers] = useState<OnboardingStepsData | null>(null);
 
   async function handleSubmit(data: OnboardingStepsData) {
     if (submittingRef.current) return;
@@ -101,11 +100,8 @@ export function OnboardingWizard(props: Readonly<OnboardingWizardProps>) {
       clearPendingProfilePicture();
       const details = territoryErrorDetails(err);
       if (details) {
-        setTerritory({
-          details,
-          company: data.organizationName,
-          selectedApps: data.selectedApps,
-        });
+        setAnswers(data);
+        setTerritory(details);
         setIsSubmitting(false);
         submittingRef.current = false;
         return;
@@ -128,9 +124,9 @@ export function OnboardingWizard(props: Readonly<OnboardingWizardProps>) {
         <div className="w-full max-w-sm">
           <TerritoryScreen
             page
-            details={territory.details}
-            defaultCompany={territory.company}
-            selectedApps={territory.selectedApps}
+            details={territory}
+            defaultCompany={answers?.organizationName}
+            selectedApps={answers?.selectedApps}
             onBack={() => setTerritory(null)}
             onClose={() => setTerritory(null)}
           />
@@ -142,6 +138,7 @@ export function OnboardingWizard(props: Readonly<OnboardingWizardProps>) {
   return (
     <OnboardingSteps
       {...props}
+      {...(answers ? { initialAnswers: answers, initialStep: 1 } : {})}
       onSubmit={handleSubmit}
       isSubmitting={isSubmitting}
       error={error}

@@ -35,6 +35,7 @@ const mocks = vi.hoisted(() => ({
   setActive: vi.fn(),
   track: vi.fn(),
   answers: null as OnboardingStepsData | null,
+  stepsProps: null as OnboardingStepsProps | null,
 }));
 vi.mock("@/lib/i18n", () => ({ getTranslations: () => common }));
 vi.mock("@/lib/auth", async (importOriginal) => ({
@@ -50,22 +51,39 @@ vi.mock("./provisioning-screen", () => ({
   ProvisioningScreen: ({ workspaceName }: { workspaceName?: string }) => <p>Setting up {workspaceName}</p>,
 }));
 vi.mock("@/components/partner/territory-screen", () => ({
-  TerritoryScreen: ({ details, defaultCompany }: { details: { partner: { name: string } }; defaultCompany?: string }) => (
-    <p>
-      {details.partner.name} serves {defaultCompany}
-    </p>
+  TerritoryScreen: ({
+    details,
+    defaultCompany,
+    onBack,
+  }: {
+    details: { partner: { name: string } };
+    defaultCompany?: string;
+    onBack?: () => void;
+  }) => (
+    <div>
+      <p>
+        {details.partner.name} serves {defaultCompany}
+      </p>
+      <button type="button" onClick={onBack}>
+        Back
+      </button>
+    </div>
   ),
 }));
 // A stand-in for the four steps that hands the wizard a finished set of answers.
 vi.mock("./onboarding-steps", () => ({
-  OnboardingSteps: ({ onSubmit, isSubmitting, error }: OnboardingStepsProps) => (
-    <div>
-      {error && <p role="alert">{error}</p>}
-      <button type="button" disabled={isSubmitting} onClick={() => mocks.answers && onSubmit(mocks.answers)}>
-        Get started
-      </button>
-    </div>
-  ),
+  OnboardingSteps: (stepsProps: OnboardingStepsProps) => {
+    mocks.stepsProps = stepsProps;
+    const { onSubmit, isSubmitting, error } = stepsProps;
+    return (
+      <div>
+        {error && <p role="alert">{error}</p>}
+        <button type="button" disabled={isSubmitting} onClick={() => mocks.answers && onSubmit(mocks.answers)}>
+          Get started
+        </button>
+      </div>
+    );
+  },
 }));
 
 const props = {
@@ -198,5 +216,10 @@ describe("OnboardingWizard", () => {
 
     expect(await screen.findByText("Benelux Cloud Partners serves Acme")).toBeInTheDocument();
     expect(mocks.setActive).not.toHaveBeenCalled();
+
+    // Back to the steps with every answer kept, on the step with the country.
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByRole("button", { name: "Get started" })).toBeInTheDocument();
+    expect(mocks.stepsProps).toMatchObject({ initialStep: 1, initialAnswers: answers });
   });
 });
