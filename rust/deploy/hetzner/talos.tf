@@ -25,12 +25,22 @@ locals {
         livekit  = node.livekit
         mail     = node.mail
         subnet   = var.nodes_subnet_cidr
-        patches = var.private_mtu == null ? [] : [yamlencode({
-          apiVersion = "v1alpha1"
-          kind       = "LinkConfig"
-          name       = "eth1"
-          mtu        = var.private_mtu
-        })]
+        patches = var.private_mtu == null ? [] : [
+          yamlencode({
+            apiVersion = "v1alpha1"
+            kind       = "LinkConfig"
+            name       = "eth1"
+            mtu        = var.private_mtu
+          }),
+          # Talos runs its default DHCP only on links the config doesn't name,
+          # and Hetzner hands out the private address by DHCP: without this,
+          # the LinkConfig leaves eth1 with no address.
+          yamlencode({
+            apiVersion = "v1alpha1"
+            kind       = "DHCPv4Config"
+            name       = "eth1"
+          }),
+        ]
       }
     },
     {

@@ -284,11 +284,13 @@ the interface's MTU, so with external nodes set `private_mtu = 1400`, or pods
 on a cloud node send packets that don't fit to pods behind the vSwitch. On a
 new cluster it is in the first machine config. A running cluster keeps its
 nodes' config (OpenTofu ignores `user_data` after creation), so after the
-apply, give each node the patch, one node at a time:
+apply, give each node the patch, one node at a time, control planes last:
 
 ```bash
-kubectl drain <node> --ignore-daemonsets --delete-emptydir-data
-talosctl -n <node private IP> patch machineconfig --patch @eth1-mtu.yaml --mode reboot
+talosctl -n <node private IP> patch machineconfig --patch @eth1-mtu.yaml --mode no-reboot
+talosctl -n <node private IP> get addresses   # eth1 keeps its 10.x address
+kubectl drain <node> --ignore-daemonsets --delete-emptydir-data --timeout=2m
+talosctl -n <node private IP> reboot
 kubectl uncordon <node>   # once it is Ready again
 ```
 
@@ -299,10 +301,24 @@ apiVersion: v1alpha1
 kind: LinkConfig
 name: eth1
 mtu: 1400
+---
+apiVersion: v1alpha1
+kind: DHCPv4Config
+name: eth1
 ```
 
-The reboot recreates Flannel's VXLAN device and the pods' interfaces with the
-smaller MTU; changing the link alone would leave them at the old one.
+Both documents, always: Talos runs its default DHCP only on links the config
+doesn't name, and Hetzner hands out the private address by DHCP, so a
+`LinkConfig` alone leaves `eth1` without an address after the next boot. The
+node then can't reach the control plane, gets no certificate for its own
+Talos API, and Flannel falls back to the public interface. Applied without a
+reboot first, the link takes the new MTU and keeps its address, which shows
+the patch is right while the node is still reachable. The reboot then
+recreates Flannel's VXLAN device and the pods' interfaces with the smaller
+MTU; changing the link alone leaves them at the old one. A Postgres instance
+without a replica has a disruption budget, so the drain gives up on it after
+the timeout; it starts again on the same node after the reboot, where its
+volume is.
 
 **`control_planes_schedulable`.** The control planes take workloads only while
 the cluster has no general workers of its own (`worker_count = 0`). Set it to
