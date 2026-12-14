@@ -118,8 +118,9 @@ final class InboxModel {
 
     /// A swiped row: closes, reopens or assigns its conversation. A row the
     /// change takes out of this view (closed in Open, taken in Unassigned)
-    /// leaves at once and comes back if the server says no. Returns what to
-    /// tell the agent when it failed.
+    /// leaves at once and comes back if the server says no, unless the list
+    /// was reloaded meanwhile (another filter, another search). Returns what
+    /// to tell the agent when it failed.
     func manage(_ conversation: DeskConversation, _ action: ManageAction) async -> String? {
         let leaves: Bool
         switch action {
@@ -128,6 +129,7 @@ final class InboxModel {
         case let .assign(assignee): leaves = !fits(state: conversation.state, assigneeID: assignee)
         }
         let index = items.firstIndex { $0.id == conversation.id }
+        let forGeneration = generation
         if leaves, let index {
             _ = withAnimation { items.remove(at: index) }
         }
@@ -145,7 +147,11 @@ final class InboxModel {
             return nil
         } catch {
             failures += 1
-            if leaves, let index, !items.contains(where: { $0.id == conversation.id }) {
+            // Back where it was, if this is still the list it left and it
+            // still belongs in it.
+            if leaves, let index, forGeneration == generation,
+               fits(state: conversation.state, assigneeID: conversation.assigneeID),
+               !items.contains(where: { $0.id == conversation.id }) {
                 withAnimation { items.insert(conversation, at: min(index, items.count)) }
             }
             if case .assign = action { return DeskStrings.conversationAssignError }

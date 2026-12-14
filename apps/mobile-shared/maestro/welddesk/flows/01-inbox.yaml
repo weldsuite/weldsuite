@@ -7,9 +7,23 @@ tags: [smoke]
     visible:
       id: conversation-list
     timeout: 30000
-# Closed, then back to open.
-- tapOn: "Closed"
-- tapOn: "Open"
+# Closed, then back to open: chips on Android, the header's filter menu on iOS.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "Closed"
+      - tapOn: "Open"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: inbox-filter
+      - tapOn: "Closed"
+      - tapOn:
+          id: inbox-filter
+      - tapOn: "Open"
 # Mine, unassigned, then all.
 - tapOn:
     id: filter-mine
@@ -17,19 +31,51 @@ tags: [smoke]
     id: filter-unassigned
 - tapOn:
     id: filter-all
-# The sort chip steps newest → waiting longest → oldest → newest.
-- assertVisible: "Newest"
-- tapOn:
-    id: inbox-sort
-- assertVisible: "Waiting longest"
-- tapOn:
-    id: inbox-sort
-- assertVisible: "Oldest"
-- tapOn:
-    id: inbox-sort
-- assertVisible: "Newest"
-# A search nothing matches says so.
-- tapOn: "Search name, email, #number, messages"
+# Newest → waiting longest → oldest → newest: Android's sort chip steps
+# through them; on iOS they are picked in the header's filter menu.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible: "Newest"
+      - tapOn:
+          id: inbox-sort
+      - assertVisible: "Waiting longest"
+      - tapOn:
+          id: inbox-sort
+      - assertVisible: "Oldest"
+      - tapOn:
+          id: inbox-sort
+      - assertVisible: "Newest"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: inbox-filter
+      - assertVisible: "Newest"
+      - tapOn: "Waiting longest"
+      - tapOn:
+          id: inbox-filter
+      - tapOn: "Oldest"
+      - tapOn:
+          id: inbox-filter
+      - tapOn: "Newest"
+# A search nothing matches says so: the field above Android's inbox, the
+# search screen behind the header's search button on iOS.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "Search name, email, #number, messages"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: inbox-search
+      - tapOn:
+          id: search-input
 - inputText: "zz-maestro-no-such-conversation"
 - extendedWaitUntil:
     visible: "No conversations match your search"

@@ -3,8 +3,21 @@ name: Settings show the channels hint and the shared settings, and sign out
 tags: [smoke]
 ---
 - runFlow: ../subflows/login.yaml
-- tapOn:
-    id: tab-settings
+# Settings: their tab on Android, the account menu in the inbox's header on iOS.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          id: tab-settings
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: open-account
+      - tapOn:
+          id: open-settings
 - assertVisible:
     id: channels-hint
 - assertVisible: "Chat widget, support email, and the help center are configured in WeldDesk on the web."

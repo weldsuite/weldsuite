@@ -203,6 +203,7 @@ struct DeskSearchField: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(DeskStrings.inboxSearchClear)
+                .accessibilityIdentifier("inbox-search-clear")
             }
         }
         .padding(.leading, 14)
