@@ -371,6 +371,7 @@ jobs:
               echo "The backend's inputs match main's ${sha::12}, whose release layer is cached."
             fi
           fi
+          profile=release # TEMPORARY: verify the cold release build on this PR; drop before merge
           echo "Cargo profile: $profile"
           echo "profile=$profile" >> "$GITHUB_OUTPUT"
       # The image's geo database (rust/Dockerfile's geoip stage) is fetched
@@ -403,6 +404,7 @@ jobs:
           file: rust/Dockerfile
           load: true
           tags: weldsuite:dev
+          no-cache-filters: build # TEMPORARY: verify the cold release build on this PR; drop before merge
           build-args: |
             CARGO_PROFILE=${{ steps.profile.outputs.profile }}
             GEOIP_DATE=${{ steps.geoip.outputs.date }}
