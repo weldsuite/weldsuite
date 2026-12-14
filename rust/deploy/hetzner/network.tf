@@ -33,6 +33,31 @@ resource "hcloud_network_subnet" "nodes" {
   ip_range     = var.nodes_subnet_cidr
 }
 
+# Dedicated (Robot) servers on a vSwitch join the private network through a
+# subnet of type vswitch (README.md, "Dedicated servers on a vSwitch"). Their
+# addresses come from vswitch_subnet_cidr, on the vSwitch's VLAN with an MTU of
+# 1400, and they reach the cloud servers through the subnet's gateway.
+resource "hcloud_network_subnet" "vswitch" {
+  count = var.vswitch_id == null ? 0 : 1
+
+  network_id   = hcloud_network.cluster.id
+  type         = "vswitch"
+  network_zone = var.network_zone
+  ip_range     = var.vswitch_subnet_cidr
+  vswitch_id   = var.vswitch_id
+
+  lifecycle {
+    precondition {
+      condition = (
+        cidrcontains(var.network_cidr, var.vswitch_subnet_cidr)
+        && !cidrcontains(var.nodes_subnet_cidr, cidrhost(var.vswitch_subnet_cidr, 0))
+        && !cidrcontains(var.vswitch_subnet_cidr, cidrhost(var.nodes_subnet_cidr, 0))
+      )
+      error_message = "vswitch_subnet_cidr (${var.vswitch_subnet_cidr}) must lie inside network_cidr (${var.network_cidr}) and not overlap nodes_subnet_cidr (${var.nodes_subnet_cidr})."
+    }
+  }
+}
+
 resource "hcloud_placement_group" "spread" {
   for_each = toset(local.locations)
 

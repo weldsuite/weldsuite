@@ -15,6 +15,12 @@ admin_cidrs = ["203.0.113.10/32"]
 # worker_type   = "cpx32"
 # postgres_type = "ccx23"
 
+# Dedicated servers on a Robot vSwitch (README.md, "Dedicated servers on a
+# vSwitch"): the vSwitch's ID in Robot couples it to the private network, and
+# the servers take addresses in vswitch_subnet_cidr. Leave it out for none.
+# vswitch_id          = 12345
+# vswitch_subnet_cidr = "10.10.2.0/24"
+
 # Phone calls (README.md, "Telephony: LiveKit SIP and DIDWW"): the carrier's
 # SIP and media networks, from its own documentation, open LiveKit SIP's
 # ports on the LiveKit nodes to them. Leave it out for no phone calls.

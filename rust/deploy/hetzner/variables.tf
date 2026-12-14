@@ -61,6 +61,18 @@ variable "nodes_subnet_cidr" {
   default = "10.10.1.0/24"
 }
 
+variable "vswitch_id" {
+  description = "ID of a Robot vSwitch to couple to the private network, so dedicated servers (or their VMs) on it join the cluster's network. Null: no coupling."
+  type        = number
+  default     = null
+}
+
+variable "vswitch_subnet_cidr" {
+  description = "The vSwitch's side of the private network, inside network_cidr and apart from nodes_subnet_cidr. Hetzner takes its first address as the gateway to the cloud servers."
+  type        = string
+  default     = "10.10.2.0/24"
+}
+
 variable "pod_cidr" {
   type    = string
   default = "10.244.0.0/16"
