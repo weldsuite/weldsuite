@@ -249,7 +249,7 @@ let nativeApps: [NativeApp] = [
             "NSPhotoLibraryAddUsageDescription": "WeldBooks saves invoice PDFs to your photo library when you ask it to.",
         ]
     ),
-    NativeApp(name: "WeldMail", code: "weldmail", version: "2.1.0", api: "WeldMailAPI", usage: [
+    NativeApp(name: "WeldMail", code: "weldmail", version: "2.2.0", api: "WeldMailAPI", usage: [
         "NSCameraUsageDescription": "WeldMail uses the camera to take a photo to attach to an email.",
     ]),
     NativeApp(name: "WeldCalendar", code: "weldcalendar", version: "2.0.0", api: "WeldCalendarAPI"),
