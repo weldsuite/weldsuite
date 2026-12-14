@@ -4,8 +4,10 @@ import WebKit
 /// A received message's HTML, read-only, sized to its content (no scrolling
 /// of its own: the screen scrolls). The document is `EmailHTML.document`:
 /// sanitized, under a Content-Security-Policy without scripts, on a white
-/// canvas. The page's own JavaScript is off; only the app's height probe
-/// runs, in the app's own script world. Nothing is stored (a non-persistent
+/// canvas, or in dark mode on the screen's own background when the mail has
+/// none of its own (`EmailHTML.darkCanvas`). The page's own JavaScript is
+/// off; only the app's height probe and `darkText` run, in the app's own
+/// script world. Nothing is stored (a non-persistent
 /// data store), and a tapped link never loads in the frame: web links open in
 /// the browser, `mailto:` and `tel:` in the mail app and dialler, anything
 /// else is ignored.
@@ -17,10 +19,13 @@ struct EmailWebView: View {
     var initialHeight: CGFloat = 200
 
     @State private var height: CGFloat?
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        let darkCanvas = EmailHTML.darkCanvas(html, dark: colorScheme == .dark)
         EmailWebViewRepresentable(
-            document: EmailHTML.document(html, fontSize: fontSize, lineHeight: lineHeight, hideQuotes: hideQuotes),
+            document: EmailHTML.document(html, fontSize: fontSize, lineHeight: lineHeight, hideQuotes: hideQuotes, darkCanvas: darkCanvas),
+            transparent: darkCanvas,
             height: $height
         )
         .frame(height: height ?? initialHeight)
@@ -31,6 +36,8 @@ struct EmailWebView: View {
 
 private struct EmailWebViewRepresentable: UIViewRepresentable {
     let document: String
+    /// The dark canvas: the page is see-through, so the screen's background shows.
+    let transparent: Bool
     @Binding var height: CGFloat?
 
     func makeCoordinator() -> EmailWebCoordinator {
@@ -44,6 +51,8 @@ private struct EmailWebViewRepresentable: UIViewRepresentable {
         configuration.dataDetectorTypes = []
         let controller = WKUserContentController()
         controller.add(context.coordinator, contentWorld: .defaultClient, name: "weldMailHeight")
+        // The colours first, so the height is measured on the final page.
+        controller.addUserScript(WKUserScript(source: EmailHTML.darkText, injectionTime: .atDocumentEnd, forMainFrameOnly: true, in: .defaultClient))
         controller.addUserScript(WKUserScript(source: EmailHTML.heightProbe, injectionTime: .atDocumentEnd, forMainFrameOnly: true, in: .defaultClient))
         configuration.userContentController = controller
         let view = WKWebView(frame: .zero, configuration: configuration)
@@ -58,6 +67,9 @@ private struct EmailWebViewRepresentable: UIViewRepresentable {
 
     func updateUIView(_ view: WKWebView, context: Context) {
         context.coordinator.height = $height
+        view.isOpaque = !transparent
+        view.backgroundColor = transparent ? .clear : .white
+        view.scrollView.backgroundColor = view.backgroundColor
         guard context.coordinator.document != document else { return }
         context.coordinator.document = document
         context.coordinator.loaded = false
