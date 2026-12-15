@@ -1,0 +1,315 @@
+export const metadata = {
+  title: 'Knowledge spaces',
+  description:
+    'The knowledge space endpoints: list, read, create, change and delete WeldKnow teamspaces.',
+}
+
+# Knowledge spaces
+
+A knowledge space holds WeldKnow [pages](/knowledge-pages). Most spaces are teamspaces, which the workspace or their members share; every member also has a private space of their own. Reads require the `knowledge:read` scope; creating, changing and deleting a space require `knowledge:write`. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+<Note>
+  A key reaches spaces the way a person does in WeldKnow, so what it sees depends on the key. See [Access](#access). A space the key cannot see answers `404`, never `403`.
+</Note>
+
+---
+
+## Access
+
+- **Workspace keys** and app tokens have no person behind them. They reach open teamspaces only, and act in them as an owner would: they read and write pages, change the teamspace and delete it. Closed and private teamspaces and everyone's private spaces answer `404`.
+- **Personal keys** act as their owner, at the owner's role in each teamspace: a `viewer` reads pages, an `editor` also writes them, an `owner` also changes the teamspace and deletes it. In an open teamspace the owner has not joined, the key reads pages but cannot write them. A closed teamspace they have not joined is listed, but its pages cannot be read. The owner's private space is theirs to read and write, but it cannot be changed or deleted.
+
+A workspace admin's right to manage every teamspace in the app does not carry over to the API: a personal key follows its owner's own memberships.
+
+---
+
+## The space model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `kspc_abc123`).</Property>
+  <Property name="name" type="string">The space's name, up to 255 characters.</Property>
+  <Property name="description" type="string | null">A description, or `null`.</Property>
+  <Property name="icon" type="string | null">An icon, up to 100 characters, or `null`.</Property>
+  <Property name="color" type="string | null">A color, up to 50 characters, or `null`.</Property>
+  <Property name="kind" type="string">`team` for a teamspace, `personal` for a member's private space. Spaces created through the API are always `team`.</Property>
+  <Property name="ownerId" type="string | null">The member a private space belongs to; `null` for a teamspace.</Property>
+  <Property name="visibility" type="string">`open`: everyone in the workspace sees the teamspace and reads its pages. `closed`: everyone sees that it exists, but only its members read its pages. `private`: only its members know it exists.</Property>
+  <Property name="isDefault" type="boolean">Whether it is a default teamspace, which workspace members are added to. Only a workspace admin sets this, in WeldKnow.</Property>
+  <Property name="sortOrder" type="integer">Where the space appears in the list, lowest first.</Property>
+  <Property name="createdBy" type="string | null">The member who created it, or `null` when a workspace key did.</Property>
+  <Property name="createdAt" type="timestamp">When the space was created.</Property>
+  <Property name="updatedAt" type="timestamp">When the space was last changed.</Property>
+  <Property name="deletedAt" type="timestamp">Always `null`: deleted spaces are not returned.</Property>
+</Properties>
+
+---
+
+## List spaces {{ tag: 'GET', label: '/v1/knowledge-spaces' }}
+
+<Row>
+  <Col>
+
+    Every space the key can see, by `sortOrder`, then oldest first. The list is not paginated: every space comes in one answer, with `hasMore: false`.
+
+    Each space carries the properties of the [model](#the-space-model), plus what the key may do in it:
+
+    <Properties>
+      <Property name="role" type="string | null">The key owner's role in the space: `owner`, `editor` or `viewer`. `owner` for their private space; `null` when they are not a member, and always for a workspace key.</Property>
+      <Property name="isMember" type="boolean">Whether the key owner is a member.</Property>
+      <Property name="canRead" type="boolean">Whether the key may read the space's pages.</Property>
+      <Property name="canWrite" type="boolean">Whether the key may create, change, move and delete its pages.</Property>
+      <Property name="canManage" type="boolean">Whether the key may change and delete the space. `false` for a private space.</Property>
+      <Property name="memberCount" type="integer">How many members the space has. `1` for a private space.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/knowledge-spaces">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/knowledge-spaces \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "kspc_abc123",
+          "createdAt": "2026-11-02T08:15:00.000Z",
+          "updatedAt": "2026-11-20T13:40:00.000Z",
+          "deletedAt": null,
+          "name": "Engineering",
+          "description": "How we build and run WeldSuite",
+          "icon": null,
+          "color": null,
+          "kind": "team",
+          "ownerId": null,
+          "visibility": "open",
+          "isDefault": false,
+          "sortOrder": 0,
+          "createdBy": "user_xyz789",
+          "role": null,
+          "isMember": false,
+          "canRead": true,
+          "canWrite": true,
+          "canManage": true,
+          "memberCount": 12
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Create a space {{ tag: 'POST', label: '/v1/knowledge-spaces' }}
+
+<Row>
+  <Col>
+
+    Create a teamspace. With a personal key, the key's owner becomes the teamspace's first owner. A workspace key can only create open teamspaces: any other `visibility` answers `400`. Sending `isDefault: true` answers `403`, since default teamspaces are set in WeldKnow by a workspace admin.
+
+    Answers `201` with the [space](#the-space-model) and publishes a `knowledge_space.created` event.
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="name" type="string">1 to 255 characters.</Property>
+    </Properties>
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="description" type="string">A description.</Property>
+      <Property name="icon" type="string">Up to 100 characters.</Property>
+      <Property name="color" type="string">Up to 50 characters.</Property>
+      <Property name="visibility" type="string">`open` (the default), `closed` or `private`.</Property>
+      <Property name="sortOrder" type="integer">Where it appears in the list. Default: after the last space.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/knowledge-spaces">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/knowledge-spaces \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "name": "Customer success",
+        "description": "Playbooks and onboarding guides"
+      }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response (201)' }}
+    {
+      "data": {
+        "id": "kspc_def456",
+        "createdAt": "2026-12-01T09:30:00.000Z",
+        "updatedAt": "2026-12-01T09:30:00.000Z",
+        "deletedAt": null,
+        "name": "Customer success",
+        "description": "Playbooks and onboarding guides",
+        "icon": null,
+        "color": null,
+        "kind": "team",
+        "ownerId": null,
+        "visibility": "open",
+        "isDefault": false,
+        "sortOrder": 1,
+        "createdBy": "user_xyz789"
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Retrieve a space {{ tag: 'GET', label: '/v1/knowledge-spaces/:id' }}
+
+<Row>
+  <Col>
+
+    One space, as in the [model](#the-space-model), without the access fields the list adds. A closed teamspace the key's owner has not joined is returned too, though its pages cannot be read.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/knowledge-spaces/kspc_abc123">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/knowledge-spaces/kspc_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "kspc_abc123",
+        "createdAt": "2026-11-02T08:15:00.000Z",
+        "updatedAt": "2026-11-20T13:40:00.000Z",
+        "deletedAt": null,
+        "name": "Engineering",
+        "description": "How we build and run WeldSuite",
+        "icon": null,
+        "color": null,
+        "kind": "team",
+        "ownerId": null,
+        "visibility": "open",
+        "isDefault": false,
+        "sortOrder": 0,
+        "createdBy": "user_xyz789"
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Update a space {{ tag: 'PATCH', label: '/v1/knowledge-spaces/:id' }}
+
+<Row>
+  <Col>
+
+    Change a teamspace's settings. This needs the owner role in the teamspace (a workspace key has it in every open teamspace); without it the answer is `403`, and a private space cannot be changed at all. A workspace key cannot close a teamspace off: a `visibility` other than `open` answers `400`. Changing `isDefault` answers `403`.
+
+    Answers with the updated [space](#the-space-model) and publishes a `knowledge_space.updated` event.
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="name" type="string">1 to 255 characters.</Property>
+      <Property name="description" type="string">A description.</Property>
+      <Property name="icon" type="string | null">Up to 100 characters; `null` clears it.</Property>
+      <Property name="color" type="string | null">Up to 50 characters; `null` clears it.</Property>
+      <Property name="visibility" type="string">`open`, `closed` or `private`.</Property>
+      <Property name="sortOrder" type="integer">Where it appears in the list.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="PATCH" label="/v1/knowledge-spaces/kspc_abc123">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X PATCH https://api.weldsuite.eu/v1/knowledge-spaces/kspc_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{ "name": "Engineering handbook", "description": "How we build, ship and run WeldSuite" }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "kspc_abc123",
+        "createdAt": "2026-11-02T08:15:00.000Z",
+        "updatedAt": "2026-12-01T10:05:00.000Z",
+        "deletedAt": null,
+        "name": "Engineering handbook",
+        "description": "How we build, ship and run WeldSuite",
+        "icon": null,
+        "color": null,
+        "kind": "team",
+        "ownerId": null,
+        "visibility": "open",
+        "isDefault": false,
+        "sortOrder": 0,
+        "createdBy": "user_xyz789"
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Delete a space {{ tag: 'DELETE', label: '/v1/knowledge-spaces/:id' }}
+
+<Row>
+  <Col>
+
+    Delete a teamspace. Every page in it goes to the trash. This needs the owner role, as an update does, and a private space cannot be deleted.
+
+    Returns `204 No Content` and publishes a `knowledge_space.deleted` event.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="DELETE" label="/v1/knowledge-spaces/kspc_abc123">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X DELETE https://api.weldsuite.eu/v1/knowledge-spaces/kspc_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```text {{ title: 'Response' }}
+    204 No Content
+    ```
+
+  </Col>
+</Row>

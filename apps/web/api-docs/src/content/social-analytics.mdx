@@ -1,0 +1,324 @@
+export const metadata = {
+  title: 'Social analytics',
+  description:
+    'Create, read, update and delete WeldSocial analytics snapshots: the numbers of a post on an account.',
+}
+
+# Social analytics
+
+A social analytics snapshot holds the numbers of one [post](/social-posts) on one [account](/social-accounts) for a period: impressions, reach, likes, comments, shares, clicks and more. WeldSuite does not collect these numbers from the networks; a snapshot holds what you record. Reads require the `social_analytics:read` scope; creating, updating and deleting require `social_analytics:write`. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+---
+
+## The snapshot model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `soan_abc123`).</Property>
+  <Property name="postId" type="string">The [post](/social-posts).</Property>
+  <Property name="accountId" type="string">The [account](/social-accounts).</Property>
+  <Property name="platformPostId" type="string">The post's id on the network, up to 255 characters, or `null`.</Property>
+  <Property name="snapshotPeriod" type="string">`hourly`, `daily`, `weekly`, `monthly` or `lifetime` (the default).</Property>
+  <Property name="snapshotAt" type="timestamp">When the snapshot was taken: the time it was created.</Property>
+  <Property name="impressions" type="integer">Default `0`.</Property>
+  <Property name="reach" type="integer">Default `0`.</Property>
+  <Property name="likes" type="integer">Default `0`.</Property>
+  <Property name="comments" type="integer">Default `0`.</Property>
+  <Property name="shares" type="integer">Default `0`.</Property>
+  <Property name="saves" type="integer">Default `0`.</Property>
+  <Property name="videoViews" type="integer">Default `0`.</Property>
+  <Property name="clicks" type="integer">Default `0`.</Property>
+  <Property name="totalEngagement" type="integer">Default `0`.</Property>
+  <Property name="followsFromPost" type="integer">Default `0`.</Property>
+  <Property name="profileVisits" type="integer">Default `0`.</Property>
+  <Property name="engagementRate" type="number">Or `null`.</Property>
+  <Property name="clickThroughRate" type="number">Or `null`.</Property>
+  <Property name="storyReplies" type="integer">Or `null`.</Property>
+  <Property name="storyExits" type="integer">Or `null`.</Property>
+  <Property name="storyTapsForward" type="integer">Or `null`.</Property>
+  <Property name="storyTapsBack" type="integer">Or `null`.</Property>
+  <Property name="peakEngagementHour" type="integer">Or `null`.</Property>
+  <Property name="videoAnalytics" type="object">JSON, or `null`.</Property>
+  <Property name="clickBreakdown" type="object">JSON, or `null`.</Property>
+  <Property name="engagementBreakdown" type="object">JSON, or `null`.</Property>
+  <Property name="reachBreakdown" type="object">JSON, or `null`.</Property>
+  <Property name="audienceDemographics" type="object">JSON, or `null`.</Property>
+  <Property name="hashtagReach" type="object">JSON, or `null`.</Property>
+  <Property name="rawData" type="object">JSON, or `null`.</Property>
+  <Property name="createdAt" type="timestamp">When the snapshot was created.</Property>
+  <Property name="updatedAt" type="timestamp">When the snapshot was last changed.</Property>
+</Properties>
+
+The numbers are stored as sent: WeldSuite does not add them up or check them against each other.
+
+---
+
+## List snapshots {{ tag: 'GET', label: '/v1/social-analytics' }}
+
+<Row>
+  <Col>
+
+    A cursor-paginated list of snapshots, newest first.
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="postId" type="string">Only snapshots of this post.</Property>
+      <Property name="accountId" type="string">Only snapshots on this account.</Property>
+      <Property name="limit" type="integer">Items per page. Default 50, max 200.</Property>
+      <Property name="cursor" type="string">The `cursor` of the previous page. One that names no snapshot starts from the first page.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/social-analytics">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/social-analytics \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d postId=socp_abc123
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "soan_abc123",
+          "createdAt": "2026-12-05T18:00:00.000Z",
+          "updatedAt": "2026-12-05T18:00:00.000Z",
+          "postId": "socp_abc123",
+          "accountId": "soca_abc123",
+          "platformPostId": null,
+          "snapshotPeriod": "daily",
+          "snapshotAt": "2026-12-05T18:00:00.000Z",
+          "impressions": 4210,
+          "reach": 3120,
+          "likes": 186,
+          "comments": 14,
+          "shares": 22,
+          "clicks": 97,
+          "engagementRate": 5.2,
+          "totalEngagement": 222
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Create a snapshot {{ tag: 'POST', label: '/v1/social-analytics' }}
+
+<Row>
+  <Col>
+
+    Record a snapshot. `snapshotAt` is the time of the request. Returns `201` with the snapshot. Analytics writes publish no entity event.
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="postId" type="string">The id of a [post](/social-posts). An id that names no post fails.</Property>
+      <Property name="accountId" type="string">The id of an [account](/social-accounts). An id that names no account fails.</Property>
+    </Properties>
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="platformPostId" type="string">Up to 255 characters.</Property>
+      <Property name="snapshotPeriod" type="string">`hourly`, `daily`, `weekly`, `monthly` or `lifetime`. Default `lifetime`.</Property>
+      <Property name="impressions" type="integer">Default `0`.</Property>
+      <Property name="reach" type="integer">Default `0`.</Property>
+      <Property name="likes" type="integer">Default `0`.</Property>
+      <Property name="comments" type="integer">Default `0`.</Property>
+      <Property name="shares" type="integer">Default `0`.</Property>
+      <Property name="saves" type="integer">Default `0`.</Property>
+      <Property name="clicks" type="integer">Default `0`.</Property>
+      <Property name="totalEngagement" type="integer">Default `0`.</Property>
+      <Property name="engagementRate" type="number">A number, or a string holding one.</Property>
+    </Properties>
+
+    Other properties of [the snapshot model](#the-snapshot-model), such as `videoViews`, `clickThroughRate` or `audienceDemographics`, are stored as sent; keys the model does not have are ignored, `metadata` among them. `id`, `createdAt` and `updatedAt` are set by WeldSuite. `snapshotAt` cannot be set: a request that sends a date for it fails with `500`.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/social-analytics">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/social-analytics \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "postId": "socp_abc123",
+        "accountId": "soca_abc123",
+        "snapshotPeriod": "daily",
+        "impressions": 4210,
+        "reach": 3120,
+        "likes": 186,
+        "comments": 14,
+        "shares": 22,
+        "clicks": 97,
+        "totalEngagement": 222,
+        "engagementRate": 5.2
+      }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response (201)' }}
+    {
+      "data": {
+        "id": "soan_abc123",
+        "createdAt": "2026-12-05T18:00:00.000Z",
+        "updatedAt": "2026-12-05T18:00:00.000Z",
+        "postId": "socp_abc123",
+        "accountId": "soca_abc123",
+        "platformPostId": null,
+        "snapshotPeriod": "daily",
+        "snapshotAt": "2026-12-05T18:00:00.000Z",
+        "impressions": 4210,
+        "reach": 3120,
+        "likes": 186,
+        "comments": 14,
+        "shares": 22,
+        "saves": 0,
+        "videoViews": 0,
+        "videoAnalytics": null,
+        "clicks": 97,
+        "clickBreakdown": null,
+        "engagementRate": 5.2,
+        "clickThroughRate": null,
+        "totalEngagement": 222,
+        "engagementBreakdown": null,
+        "reachBreakdown": null,
+        "audienceDemographics": null,
+        "followsFromPost": 0,
+        "profileVisits": 0,
+        "storyReplies": null,
+        "storyExits": null,
+        "storyTapsForward": null,
+        "storyTapsBack": null,
+        "hashtagReach": null,
+        "peakEngagementHour": null,
+        "rawData": null
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Get a snapshot {{ tag: 'GET', label: '/v1/social-analytics/:id' }}
+
+<Row>
+  <Col>
+
+    A snapshot by id. Answers `404` when there is no such snapshot.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/social-analytics/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/social-analytics/soan_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "soan_abc123",
+        "postId": "socp_abc123",
+        "accountId": "soca_abc123",
+        "snapshotPeriod": "daily",
+        "snapshotAt": "2026-12-05T18:00:00.000Z",
+        "impressions": 4210,
+        "reach": 3120,
+        "likes": 186,
+        "engagementRate": 5.2
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Update a snapshot {{ tag: 'PATCH', label: '/v1/social-analytics/:id' }}
+
+<Row>
+  <Col>
+
+    Change a snapshot. Send only what changes; the attributes and limits are those of [Create a snapshot](#create-a-snapshot), and `snapshotAt` cannot be changed. Answers `404` when there is no such snapshot.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="PATCH" label="/v1/social-analytics/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X PATCH https://api.weldsuite.eu/v1/social-analytics/soan_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{ "likes": 204, "totalEngagement": 240 }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "soan_abc123",
+        "updatedAt": "2026-12-06T08:00:00.000Z",
+        "postId": "socp_abc123",
+        "likes": 204,
+        "totalEngagement": 240
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Delete a snapshot {{ tag: 'DELETE', label: '/v1/social-analytics/:id' }}
+
+<Row>
+  <Col>
+
+    Delete a snapshot permanently. Returns `204 No Content`, or `404` when there is no such snapshot.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="DELETE" label="/v1/social-analytics/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X DELETE https://api.weldsuite.eu/v1/social-analytics/soan_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```text {{ title: 'Response' }}
+    204 No Content
+    ```
+
+  </Col>
+</Row>

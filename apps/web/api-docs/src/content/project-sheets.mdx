@@ -6,7 +6,7 @@ export const metadata = {
 
 # Project Sheets
 
-Project sheets expose the subset of a project's drive files that are WeldSheet spreadsheets (files where `fileType` is `spreadsheet`). This is a read-only resource. Reads require the `project_sheets:read` scope. {{ className: 'lead' }}
+Project sheets are the WeldSheets spreadsheets that belong to WeldFlow projects: the WeldDrive files attached to a project whose `fileType` is `spreadsheet`. This is a read-only resource. Reads require the `project_sheets:read` scope. {{ className: 'lead' }}
 
 <ResourceVersionBanner />
 
@@ -14,53 +14,55 @@ Project sheets expose the subset of a project's drive files that are WeldSheet s
 
 ## The project sheet model
 
-Project sheets are a filtered view of [Project Files](/project-files). The fields are identical to the project file model but only `spreadsheet`-type files are returned.
+A project sheet is a [WeldDrive file](/files#the-file-model), so it has the same fields. `entityType` is always `project`, `entityId` is the project's ID and `fileType` is always `spreadsheet`.
 
 ### Properties
 
 <Properties>
-  <Property name="id" type="string">Unique identifier (e.g. `pfile_abc123`).</Property>
-  <Property name="projectId" type="string">ID of the parent project.</Property>
-  <Property name="fileName" type="string">Spreadsheet file name.</Property>
-  <Property name="contentType" type="string">MIME type (e.g. `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`).</Property>
-  <Property name="size" type="integer">File size in bytes.</Property>
-  <Property name="url" type="string">Download or preview URL.</Property>
-  <Property name="storageKey" type="string">Internal storage key.</Property>
-  <Property name="uploadedBy" type="string">User ID of the uploader.</Property>
-  <Property name="createdAt" type="timestamp">When the file was attached.</Property>
-  <Property name="updatedAt" type="timestamp">When the record was last updated.</Property>
+  <Property name="id" type="string">Unique identifier (e.g. `file_abc123`).</Property>
+  <Property name="fileName" type="string">The spreadsheet's name.</Property>
+  <Property name="originalName" type="string">The file name it was created or uploaded with.</Property>
+  <Property name="mimeType" type="string">MIME type.</Property>
+  <Property name="fileSize" type="integer">Size in bytes.</Property>
+  <Property name="fileType" type="string">Always `spreadsheet`.</Property>
+  <Property name="url" type="string">Link the WeldSuite apps open the sheet with.</Property>
+  <Property name="folderId" type="string">ID of the containing folder, or `null`.</Property>
+  <Property name="uploadedById" type="string">User ID of the person who created it.</Property>
+  <Property name="entityType" type="string">Always `project`.</Property>
+  <Property name="entityId" type="string">ID of the project the sheet belongs to.</Property>
+  <Property name="metadata" type="object">Extra data the file carries, or `null`.</Property>
+  <Property name="createdAt" type="timestamp">When the sheet was created.</Property>
+  <Property name="updatedAt" type="timestamp">When the sheet was last updated.</Property>
 </Properties>
+
+The response carries the rest of the [file model](/files#the-file-model)'s fields as well. Deleted sheets are never returned.
 
 ---
 
-## List project sheets {{ tag: 'GET', label: '/v1/project-sheets/:projectId' }}
+## List project sheets {{ tag: 'GET', label: '/v1/project-sheets' }}
 
 <Row>
   <Col>
 
-    Retrieve a cursor-paginated list of spreadsheet files attached to a project.
-
-    ### Path parameters
-
-    <Properties>
-      <Property name="projectId" type="string">ID of the project.</Property>
-    </Properties>
+    Retrieve a cursor-paginated list of project spreadsheets. Without `projectId` it lists the sheets of every project.
 
     ### Optional query parameters
 
     <Properties>
-      <Property name="limit" type="integer">Items per page (max 100).</Property>
-      <Property name="cursor" type="string">Pagination cursor.</Property>
+      <Property name="projectId" type="string">Only the sheets of this project.</Property>
+      <Property name="limit" type="integer">Items per page, 1 to 200. Default 50.</Property>
+      <Property name="cursor" type="string">Pagination cursor from the previous page.</Property>
     </Properties>
 
   </Col>
   <Col sticky>
 
-    <CodeGroup title="Request" tag="GET" label="/v1/project-sheets/proj_abc123">
+    <CodeGroup title="Request" tag="GET" label="/v1/project-sheets">
 
     ```bash {{ title: 'cURL' }}
-    curl -G https://api.weldsuite.eu/v1/project-sheets/proj_abc123 \
-      -H "Authorization: Bearer wsk_your_api_key"
+    curl -G https://api.weldsuite.eu/v1/project-sheets \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d projectId=proj_abc123
     ```
 
     </CodeGroup>
@@ -69,12 +71,15 @@ Project sheets are a filtered view of [Project Files](/project-files). The field
     {
       "data": [
         {
-          "id": "pfile_abc123",
-          "projectId": "proj_abc123",
-          "fileName": "budget-tracker.xlsx",
-          "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-          "size": 51200,
-          "url": "https://cdn.weldsuite.org/files/budget-tracker.xlsx"
+          "id": "file_abc123",
+          "fileName": "Budget tracker",
+          "fileType": "spreadsheet",
+          "entityType": "project",
+          "entityId": "proj_abc123",
+          "folderId": null,
+          "uploadedById": "user_abc123",
+          "createdAt": "2026-11-02T09:30:00.000Z",
+          "updatedAt": "2026-11-20T14:05:00.000Z"
         }
       ],
       "pagination": { "totalCount": 2, "hasMore": false, "cursor": null }

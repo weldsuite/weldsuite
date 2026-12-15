@@ -1,0 +1,126 @@
+export const metadata = {
+  title: 'App Tokens',
+  description:
+    'How a WeldApp authenticates: wsat_ app tokens, how they differ from wsk_ API keys, and the client credentials grant that issues them.',
+}
+
+# App Tokens
+
+An app token (`wsat_…`) is the credential of a WeldApp installed in a workspace. It carries the scopes the workspace granted the app when installing it, and it is sent like an API key. Inside the platform, `@weldsuite/app-sdk` takes care of authentication for your app; code that runs elsewhere, such as your app's own backend, gets a token from `POST /v1/oauth/token` with the app's OAuth client credentials. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+---
+
+## App tokens and API keys
+
+Send an app token the way you send a key, in `Authorization: Bearer wsat_…` or in `X-Api-Key`. Its scopes match the same way (`*`, `resource:*`, and the scopes granted by name only), and its requests count toward the workspace's [rate limit](/authentication#rate-limits), together with those of its keys. What differs:
+
+| | API key (`wsk_`) | App token (`wsat_`) |
+|---|---|---|
+| Belongs to | A workspace: a workspace key, or a member's personal key | One app's install in one workspace |
+| Scopes | Chosen when the key is created | The scopes the workspace granted the app. When the workspace approves new scopes, its live tokens get them too |
+| Member permissions | A personal key is also limited to what its owner may do | Not tied to a member, so never limited by one |
+| Lifetime | Until it is revoked or expires | A session token lasts one hour; an install token lasts until the app is uninstalled |
+| Stops working | At once when revoked or expired | At its expiry, and within a minute when it is revoked or the app is uninstalled, switched off or deleted |
+| Recorded as | The key's owner (personal key) or the key | The token's id (`uat_…`) |
+| [Developer API](/user-apps) | With `user-apps:manage` | Refused with `403`, except [List agent tools](/user-apps#list-agent-tools), which shows only its own app's tools |
+| [App storage](/app-storage) | Names the app in `X-App-Code` and needs `user-apps:manage` | Its own app's storage, without a scope |
+
+---
+
+## Get an app token {{ tag: 'POST', label: '/v1/oauth/token' }}
+
+<Row>
+  <Col>
+
+    The OAuth 2.0 client credentials grant, for your app's backend or agents. Send the app's [OAuth client](/user-apps#create-or-rotate-the-oauth-client) credentials and the id of a workspace that installed the app; the answer is a session token for that workspace, valid for one hour. The client credentials are the authentication: send no API key.
+
+    Each call issues a new token. There is no refresh token: ask for a new one when the token expires. The token gets the scopes the workspace granted the app at that moment.
+
+    Send the fields as a form (`application/x-www-form-urlencoded` or `multipart/form-data`) or as JSON (`application/json`). Unlike the rest of the API, the answer is not wrapped in `data`, and errors are OAuth's `{ error, error_description }`; see [Token errors](#token-errors).
+
+    One address may ask for 30 tokens a minute. After 10 failed credential checks for a client from one address in a minute, that client is refused from that address until the minute is over; other addresses are not affected. Token requests don't count toward the workspace's rate limit.
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="grant_type" type="string">`client_credentials`.</Property>
+      <Property name="client_id" type="string">The app's client id (`wac_…`).</Property>
+      <Property name="client_secret" type="string">The app's client secret (`wacs_…`).</Property>
+      <Property name="workspace_id" type="string">The workspace to act in (`ws_…`). The `app.installed` event WeldSuite posts to your app's `webhookUrl` carries it as `workspaceId` (see [Create an app](/user-apps#create-an-app)).</Property>
+    </Properties>
+
+    ### Response
+
+    <Properties>
+      <Property name="access_token" type="string">The app token (`wsat_…`).</Property>
+      <Property name="token_type" type="string">`Bearer`.</Property>
+      <Property name="expires_in" type="integer">Seconds until the token expires: `3600`.</Property>
+      <Property name="scope" type="string">The token's scopes, separated by spaces.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/oauth/token">
+
+    ```bash {{ title: 'Form' }}
+    curl https://api.weldsuite.eu/v1/oauth/token \
+      -d grant_type=client_credentials \
+      -d client_id=wac_5f1d3a9c7e2b8f4061c9a7e3 \
+      -d client_secret=wacs_your_client_secret \
+      -d workspace_id=ws_abc123
+    ```
+
+    ```bash {{ title: 'JSON' }}
+    curl https://api.weldsuite.eu/v1/oauth/token \
+      -H "Content-Type: application/json" \
+      -d '{
+        "grant_type": "client_credentials",
+        "client_id": "wac_5f1d3a9c7e2b8f4061c9a7e3",
+        "client_secret": "wacs_your_client_secret",
+        "workspace_id": "ws_abc123"
+      }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "access_token": "wsat_7d3f9a2c1e8b4f6a0c5d9e2b7f1a4c8e3d6b0f9a",
+      "token_type": "Bearer",
+      "expires_in": 3600,
+      "scope": "tasks:read tasks:write"
+    }
+    ```
+
+    ```bash {{ title: 'Using the token' }}
+    curl https://api.weldsuite.eu/v1/app-storage/kv/board-settings \
+      -H "Authorization: Bearer wsat_7d3f9a2c1e8b4f6a0c5d9e2b7f1a4c8e3d6b0f9a"
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Token errors
+
+The token endpoint answers errors in OAuth's shape:
+
+```json {{ title: '401 Unauthorized' }}
+{
+  "error": "invalid_client",
+  "error_description": "Unknown client or invalid client secret"
+}
+```
+
+| Status | `error` | When |
+|--------|---------|------|
+| 400 | `invalid_grant` | The body can't be read; `client_id`, `client_secret` or `workspace_id` is missing; or the app is not installed in the workspace, or its install was revoked. |
+| 400 | `unsupported_grant_type` | `grant_type` is not `client_credentials`. |
+| 401 | `invalid_client` | The client is unknown, the secret is wrong, or the app is switched off or deleted. |
+| 429 | `rate_limited` | Too many requests from your address, or too many failed checks for the client. The answer has `Retry-After`, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` headers. |
+
+An unexpected failure answers `500` in the API's usual [error format](/errors).

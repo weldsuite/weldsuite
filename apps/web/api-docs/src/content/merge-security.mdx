@@ -1,0 +1,563 @@
+export const metadata = {
+  title: 'WeldMerge security',
+  description:
+    'Read WeldMerge security findings and scans, and export a repository SBOM (CycloneDX or SPDX) and VEX, through the external API.',
+}
+
+# WeldMerge security
+
+WeldMerge scans connected Git repositories for vulnerable dependencies, leaked secrets, insecure code, misconfigured infrastructure-as-code and dependency licences the workspace does not allow. These endpoints read the findings and the scans, and export a repository's SBOM and VEX. They are read-only and require the `merge_security:read` scope. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+<Note>
+  Security scanning is not on for every workspace yet. Where it is off, every endpoint on this page answers `404 NOT_FOUND`, as an unknown endpoint does. A key without `merge_security:read` (or `*`, or `merge_security:*`) gets `403` first.
+</Note>
+
+---
+
+## Before you start
+
+- **No part of a secret.** A `secret` finding never carries the secret: its `snippet` and `secretPreview` fields are left out of the answer.
+- **Deleted repositories are left out.** Findings and scans of a repository that was removed from WeldMerge are not listed, and reading one by id answers `404`.
+- **Repository ids** come from the `repository` of a finding or a scan (`mrp_…`). Use them to filter the lists and to export an SBOM or VEX.
+- **Lists** are cursor-paginated, newest first. See [Pagination](/pagination).
+
+---
+
+## The finding model
+
+A finding is one problem in one repository, kept as a single record across scans: a scan that sees it again updates it.
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `mfd_abc123`).</Property>
+  <Property name="repositoryId" type="string">The repository.</Property>
+  <Property name="kind" type="string">`dependency` (a vulnerable dependency), `secret` (a leaked secret), `code` (insecure code), `config` (misconfigured infrastructure-as-code) or `licence` (a dependency licence the workspace does not allow).</Property>
+  <Property name="fingerprint" type="string">What identifies the finding across scans (64 hex characters).</Property>
+  <Property name="ruleId" type="string">The advisory id of a dependency finding (e.g. `GHSA-35jh-r3h4-6jhm`), else the rule that matched.</Property>
+  <Property name="aliases" type="string[]">Other ids of the same advisory, such as its CVE.</Property>
+  <Property name="title" type="string">A short description.</Property>
+  <Property name="summary" type="string">The longer description, or `null`.</Property>
+  <Property name="severity" type="string">`critical`, `high`, `medium`, `low` or `unknown`.</Property>
+  <Property name="severityRank" type="integer">The severity as a number to sort by: `4` for `critical` down to `0` for `unknown`.</Property>
+  <Property name="cvssScore" type="number">The CVSS score, or `null`.</Property>
+  <Property name="cvssVector" type="string">The CVSS vector, or `null`.</Property>
+  <Property name="epss" type="number">The EPSS score, or `null`.</Property>
+  <Property name="epssPercentile" type="number">The EPSS percentile, or `null`.</Property>
+  <Property name="knownExploited" type="boolean">The vulnerability is known to be exploited.</Property>
+  <Property name="purl" type="string">The package URL of the affected dependency, or `null`.</Property>
+  <Property name="packageName" type="string">The package's name, or `null`.</Property>
+  <Property name="installedVersion" type="string">The version found, or `null`.</Property>
+  <Property name="fixedVersions" type="string[]">The versions that fix it.</Property>
+  <Property name="dependencyId" type="string">The dependency it was found in, or `null`.</Property>
+  <Property name="fromRange" type="boolean">The version is the lower bound of a version range in a manifest, not what is installed.</Property>
+  <Property name="dependencyScope" type="string">`runtime`, `development` or `unknown`; `null` for findings that are not about a dependency.</Property>
+  <Property name="filePath" type="string">The file: the manifest of a dependency finding, else where the problem is. `null` when there is none.</Property>
+  <Property name="startLine" type="integer">The first line, or `null`.</Property>
+  <Property name="endLine" type="integer">The last line, or `null`.</Property>
+  <Property name="snippet" type="string">The lines involved, as plain text, or `null` when the workspace does not store snippets. Left out of `secret` findings.</Property>
+  <Property name="secretPreview" type="string">Left out of `secret` findings; `null` on the others.</Property>
+  <Property name="tags" type="string[]">Such as `development` (a development dependency), `from_range` and `docs`.</Property>
+  <Property name="details" type="object">More about the finding, by kind. Every key is optional: for example `references` (links), `cwe`, `owasp`, and `resolution` (how to fix a `config` finding).</Property>
+  <Property name="status" type="string">`open`, `fixed` (a later full scan of the default branch no longer saw it) or `dismissed`. A scan never marks a `secret` finding fixed.</Property>
+  <Property name="resolution" type="string">Why it was dismissed: `false_positive`, `accepted_risk`, `not_affected`, `wont_fix` or `revoked`. `null` unless dismissed.</Property>
+  <Property name="resolutionNote" type="string">The note given with the dismissal, or `null`.</Property>
+  <Property name="dismissedUntil" type="timestamp">When the dismissal ends: a scan that sees the finding after that reopens it. `null` for no end.</Property>
+  <Property name="triagedByUserId" type="string">The member who last dismissed or reopened it, or `null`.</Property>
+  <Property name="triagedAt" type="timestamp">When that was, or `null`.</Property>
+  <Property name="issueId" type="string">The WeldMerge issue linked to it, or `null`.</Property>
+  <Property name="introducedByPullRequestId" type="string">The pull request that introduced it, or `null`.</Property>
+  <Property name="firstSeenScanId" type="string">The scan that first saw it.</Property>
+  <Property name="lastSeenScanId" type="string">The scan that last saw it.</Property>
+  <Property name="firstSeenAt" type="timestamp">When it was first seen.</Property>
+  <Property name="lastSeenAt" type="timestamp">When it was last seen.</Property>
+  <Property name="fixedAt" type="timestamp">When it was marked fixed, or `null`.</Property>
+  <Property name="slaDueAt" type="timestamp">The fix-by date from the workspace's policy for its severity, or `null` when the policy sets none.</Property>
+  <Property name="createdAt" type="timestamp">When the record was created.</Property>
+  <Property name="updatedAt" type="timestamp">When it last changed.</Property>
+  <Property name="deletedAt" type="timestamp">Always `null` here.</Property>
+  <Property name="repository" type="object">`id`, `fullName`, `provider` (`github`, `gitlab`, `bitbucket` or `azure_devops`) and `url`.</Property>
+</Properties>
+
+---
+
+## List findings {{ tag: 'GET', label: '/v1/merge/findings' }}
+
+<Row>
+  <Col>
+
+    Findings across the workspace's repositories, newest first. Without `status`, only `open` findings are listed. `kind`, `severity` and `status` take one value or a comma-separated list; a value outside the list answers `400`.
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="repositoryId" type="string">Only this repository's findings.</Property>
+      <Property name="kind" type="string">`dependency`, `secret`, `code`, `config` or `licence`.</Property>
+      <Property name="severity" type="string">`critical`, `high`, `medium`, `low` or `unknown`.</Property>
+      <Property name="status" type="string">`open` (default), `fixed` or `dismissed`.</Property>
+      <Property name="knownExploited" type="boolean">`true` or `false`.</Property>
+      <Property name="q" type="string">Search the title, package name, rule id and file path; every word must match one of them. Only the first 200 characters are used.</Property>
+      <Property name="limit" type="integer">Number of findings to return. Minimum 1, maximum 200, default 50.</Property>
+      <Property name="cursor" type="string">Cursor from `pagination.cursor` on the previous page.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/merge/findings">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/merge/findings \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d severity=critical,high \
+      -d kind=dependency \
+      -d limit=25
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "mfd_abc123",
+          "repositoryId": "mrp_abc123",
+          "kind": "dependency",
+          "fingerprint": "3b7f0c9a5d2e8f14a6c1b0e97d3f25a8c4e6b1d09f7a2c5e8b3d6f0a1c4e7b92",
+          "ruleId": "GHSA-35jh-r3h4-6jhm",
+          "aliases": ["CVE-2021-23337"],
+          "title": "Command Injection in lodash",
+          "summary": "lodash versions prior to 4.17.21 are vulnerable to Command Injection via the template function.",
+          "severity": "high",
+          "severityRank": 3,
+          "cvssScore": 7.2,
+          "cvssVector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H",
+          "epss": 0.0213,
+          "epssPercentile": 0.84,
+          "knownExploited": false,
+          "purl": "pkg:npm/lodash@4.17.20",
+          "packageName": "lodash",
+          "installedVersion": "4.17.20",
+          "fixedVersions": ["4.17.21"],
+          "dependencyId": "mdp_abc123",
+          "fromRange": false,
+          "dependencyScope": "runtime",
+          "filePath": "package-lock.json",
+          "startLine": null,
+          "endLine": null,
+          "snippet": null,
+          "secretPreview": null,
+          "tags": [],
+          "details": {
+            "references": ["https://github.com/advisories/GHSA-35jh-r3h4-6jhm"]
+          },
+          "status": "open",
+          "resolution": null,
+          "resolutionNote": null,
+          "dismissedUntil": null,
+          "triagedByUserId": null,
+          "triagedAt": null,
+          "issueId": null,
+          "introducedByPullRequestId": null,
+          "firstSeenScanId": "msc_abc123",
+          "lastSeenScanId": "msc_def456",
+          "firstSeenAt": "2026-12-01T04:12:09.000Z",
+          "lastSeenAt": "2026-12-15T04:10:52.000Z",
+          "fixedAt": null,
+          "slaDueAt": "2026-12-31T04:12:09.000Z",
+          "createdAt": "2026-12-01T04:12:09.000Z",
+          "updatedAt": "2026-12-15T04:10:52.000Z",
+          "deletedAt": null,
+          "repository": {
+            "id": "mrp_abc123",
+            "fullName": "acme/web",
+            "provider": "github",
+            "url": "https://github.com/acme/web"
+          }
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Get a finding {{ tag: 'GET', label: '/v1/merge/findings/:id' }}
+
+<Row>
+  <Col>
+
+    One [finding](#the-finding-model), in any status, with every field (the example is shortened). Answers `404` for an unknown id and for a finding whose repository was removed.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="id" type="string">The finding's id.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/merge/findings/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/merge/findings/mfd_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "mfd_abc123",
+        "repositoryId": "mrp_abc123",
+        "kind": "dependency",
+        "ruleId": "GHSA-35jh-r3h4-6jhm",
+        "title": "Command Injection in lodash",
+        "severity": "high",
+        "status": "dismissed",
+        "resolution": "not_affected",
+        "resolutionNote": "We never pass user input to _.template.",
+        "repository": {
+          "id": "mrp_abc123",
+          "fullName": "acme/web",
+          "provider": "github",
+          "url": "https://github.com/acme/web"
+        }
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## The scan model
+
+A scan is one run of the scanners over a repository: its default branch (`pullRequestId` is `null`) or a pull request.
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `msc_abc123`).</Property>
+  <Property name="repositoryId" type="string">The repository.</Property>
+  <Property name="pullRequestId" type="string">The pull request scanned, or `null` for the default branch.</Property>
+  <Property name="ref" type="string">The branch scanned, or `null`.</Property>
+  <Property name="commitSha" type="string">The commit scanned, or `null`.</Property>
+  <Property name="baseSha" type="string">The base commit of a pull request scan, or `null`.</Property>
+  <Property name="trigger" type="string">What started it: `enabled`, `push`, `pull_request`, `manual`, `rematch` or `rescan`.</Property>
+  <Property name="mode" type="string">`full`, `manifests_only` or `rematch`.</Property>
+  <Property name="requestedByUserId" type="string">The member who asked for it, or `null`.</Property>
+  <Property name="status" type="string">`queued`, `running`, `succeeded`, `partial`, `failed`, `skipped` or `canceled`.</Property>
+  <Property name="errorCode" type="string">Why it failed or was skipped, or `null`.</Property>
+  <Property name="errorMessage" type="string">A readable explanation, or `null`.</Property>
+  <Property name="scanners" type="object">The scanners that ran, each with its version, and the scanner `image` when known.</Property>
+  <Property name="vulndbVersion" type="string">The vulnerability database snapshot dependencies were matched against, or `null`.</Property>
+  <Property name="sbomFileId" type="string">Set when the scan's SBOM was stored, else `null`.</Property>
+  <Property name="counts" type="object">Findings by kind, then by severity, such as `{ "dependency": { "high": 2 } }`.</Property>
+  <Property name="introduced" type="object[]">For a pull request scan, the findings the pull request introduces; else `null`.</Property>
+  <Property name="notes" type="object">What the scan noted about its run, such as `steps` (each scanner step with `name`, `ok` and `durationMs`) and `truncated`.</Property>
+  <Property name="conclusion" type="string">For a pull request scan, the outcome it reports: `success`, `failure` or `neutral`. `null` otherwise.</Property>
+  <Property name="checkExternalId" type="string">For a pull request scan, the Git provider's id of the check WeldMerge posted, or `null`.</Property>
+  <Property name="commentExternalId" type="string">For a pull request scan, the Git provider's id of the comment WeldMerge posted, or `null`.</Property>
+  <Property name="queuedAt" type="timestamp">When it was queued.</Property>
+  <Property name="startedAt" type="timestamp">When it started, or `null`.</Property>
+  <Property name="finishedAt" type="timestamp">When it finished, or `null`.</Property>
+  <Property name="bytesScanned" type="integer">Bytes scanned, or `null`.</Property>
+  <Property name="filesScanned" type="integer">Files scanned, or `null`.</Property>
+  <Property name="createdAt" type="timestamp">When the record was created.</Property>
+  <Property name="updatedAt" type="timestamp">When it last changed.</Property>
+  <Property name="deletedAt" type="timestamp">Always `null` here.</Property>
+  <Property name="repository" type="object">`id`, `fullName`, `provider` and `url`, as on a finding.</Property>
+</Properties>
+
+---
+
+## List scans {{ tag: 'GET', label: '/v1/merge/scans' }}
+
+<Row>
+  <Col>
+
+    Scans across the workspace's repositories, newest first, in every status unless `status` narrows them.
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="repositoryId" type="string">Only this repository's scans.</Property>
+      <Property name="pullRequestId" type="string">Only this pull request's scans.</Property>
+      <Property name="status" type="string">One status or a comma-separated list: `queued`, `running`, `succeeded`, `partial`, `failed`, `skipped` or `canceled`.</Property>
+      <Property name="limit" type="integer">Number of scans to return. Minimum 1, maximum 200, default 50.</Property>
+      <Property name="cursor" type="string">Cursor from `pagination.cursor` on the previous page.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/merge/scans">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/merge/scans \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d repositoryId=mrp_abc123 \
+      -d status=succeeded,partial
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "msc_def456",
+          "repositoryId": "mrp_abc123",
+          "pullRequestId": null,
+          "ref": "main",
+          "commitSha": "9fceb02d0ae598e95dc970b74767f19372d61af8",
+          "baseSha": null,
+          "trigger": "push",
+          "mode": "full",
+          "requestedByUserId": null,
+          "status": "succeeded",
+          "errorCode": null,
+          "errorMessage": null,
+          "scanners": { "betterleaks": "1.10.1", "scalibr": "0.4" },
+          "vulndbVersion": "2026-12-15T04:00:00Z",
+          "sbomFileId": "msc_def456",
+          "counts": {
+            "dependency": { "high": 1, "medium": 3 },
+            "secret": { "critical": 1 }
+          },
+          "introduced": null,
+          "notes": {
+            "steps": [
+              { "name": "extract", "ok": true, "durationMs": 1840 },
+              { "name": "scalibr", "ok": true, "durationMs": 6120 },
+              { "name": "betterleaks", "ok": true, "durationMs": 3075 }
+            ]
+          },
+          "conclusion": null,
+          "checkExternalId": null,
+          "commentExternalId": null,
+          "queuedAt": "2026-12-15T04:10:01.000Z",
+          "startedAt": "2026-12-15T04:10:04.000Z",
+          "finishedAt": "2026-12-15T04:10:52.000Z",
+          "bytesScanned": 48211337,
+          "filesScanned": 1874,
+          "createdAt": "2026-12-15T04:10:01.000Z",
+          "updatedAt": "2026-12-15T04:10:52.000Z",
+          "deletedAt": null,
+          "repository": {
+            "id": "mrp_abc123",
+            "fullName": "acme/web",
+            "provider": "github",
+            "url": "https://github.com/acme/web"
+          }
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Get a scan {{ tag: 'GET', label: '/v1/merge/scans/:id' }}
+
+<Row>
+  <Col>
+
+    One [scan](#the-scan-model), with every field (the example is shortened). Answers `404` for an unknown id and for a scan whose repository was removed.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="id" type="string">The scan's id.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/merge/scans/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/merge/scans/msc_def456 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "msc_def456",
+        "repositoryId": "mrp_abc123",
+        "pullRequestId": null,
+        "status": "succeeded",
+        "counts": {
+          "dependency": { "high": 1, "medium": 3 },
+          "secret": { "critical": 1 }
+        },
+        "finishedAt": "2026-12-15T04:10:52.000Z",
+        "repository": {
+          "id": "mrp_abc123",
+          "fullName": "acme/web",
+          "provider": "github",
+          "url": "https://github.com/acme/web"
+        }
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Export an SBOM {{ tag: 'GET', label: '/v1/merge/repositories/:id/sbom' }}
+
+<Row>
+  <Col>
+
+    The software bill of materials of a repository: every dependency the latest default-branch scan that stored an SBOM found. The answer is the document itself as a download, not wrapped in `data`:
+
+    - `cyclonedx` (default): CycloneDX 1.6 JSON, `Content-Type: application/vnd.cyclonedx+json`, file name `<repository>-sbom.cdx.json`.
+    - `spdx`: SPDX 2.3 JSON, `Content-Type: application/spdx+json`, file name `<repository>-sbom.spdx.json`.
+
+    The file name is the repository's full name with every character other than letters, digits, `.` and `_` replaced by `-` (`acme/web` gives `acme-web-sbom.cdx.json`). Each CycloneDX component carries its manifest and scope as `weldsuite:` properties.
+
+    Answers `404` for an unknown repository, and before a scan has stored an SBOM. On a server without file storage it answers `503`.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="id" type="string">The repository's id.</Property>
+    </Properties>
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="format" type="string">`cyclonedx` (default) or `spdx`. Any other value answers `400`.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/merge/repositories/:id/sbom">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/merge/repositories/mrp_abc123/sbom \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d format=cyclonedx \
+      -o acme-web-sbom.cdx.json
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'acme-web-sbom.cdx.json' }}
+    {
+      "bomFormat": "CycloneDX",
+      "specVersion": "1.6",
+      "serialNumber": "urn:uuid:5d1f8a3c-9e2b-4c7d-a6f0-1b3e5d7c9a24",
+      "version": 1,
+      "metadata": {
+        "timestamp": "2026-12-15T04:10:52Z",
+        "tools": { "components": [{ "type": "application", "name": "WeldMerge" }] },
+        "component": { "type": "application", "name": "acme/web@9fceb02d0ae5", "bom-ref": "subject" }
+      },
+      "components": [
+        {
+          "type": "library",
+          "bom-ref": "pkg:npm/lodash@4.17.20|package-lock.json",
+          "name": "lodash",
+          "version": "4.17.20",
+          "purl": "pkg:npm/lodash@4.17.20",
+          "scope": "required",
+          "properties": [
+            { "name": "weldsuite:manifest", "value": "package-lock.json" },
+            { "name": "weldsuite:scope", "value": "runtime" },
+            { "name": "weldsuite:fromRange", "value": "false" },
+            { "name": "weldsuite:direct", "value": "true" }
+          ],
+          "licenses": [{ "license": { "id": "MIT" } }]
+        }
+      ]
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Export a VEX {{ tag: 'GET', label: '/v1/merge/repositories/:id/vex' }}
+
+<Row>
+  <Col>
+
+    A CycloneDX 1.6 VEX document that states which vulnerabilities do not affect the repository: one entry per `dependency` finding dismissed with the resolution `not_affected`, ordered by advisory id. Each carries the dismissal's note as `analysis.detail` (when there is one), and the package URL and installed version in `affects`. The answer is the document itself as a download (`Content-Type: application/vnd.cyclonedx+json`, file name `<repository>-vex.cdx.json`), not wrapped in `data`.
+
+    A repository with no such dismissals gets a document with an empty `vulnerabilities` list. Answers `404` for an unknown repository.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="id" type="string">The repository's id.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/merge/repositories/:id/vex">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/merge/repositories/mrp_abc123/vex \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -o acme-web-vex.cdx.json
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'acme-web-vex.cdx.json' }}
+    {
+      "bomFormat": "CycloneDX",
+      "specVersion": "1.6",
+      "serialNumber": "urn:uuid:7c1e9a2b-4d3f-5e60-8a71-b2c3d4e5f607",
+      "version": 1,
+      "metadata": {
+        "timestamp": "2026-12-15T09:30:00.000Z",
+        "tools": { "components": [{ "type": "application", "name": "WeldMerge" }] },
+        "component": { "type": "application", "name": "acme/web", "bom-ref": "subject" }
+      },
+      "vulnerabilities": [
+        {
+          "id": "GHSA-35jh-r3h4-6jhm",
+          "source": {
+            "name": "OSV",
+            "url": "https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm"
+          },
+          "analysis": {
+            "state": "not_affected",
+            "detail": "We never pass user input to _.template."
+          },
+          "affects": [
+            {
+              "ref": "pkg:npm/lodash@4.17.20",
+              "versions": [{ "version": "4.17.20", "status": "not_affected" }]
+            }
+          ]
+        }
+      ]
+    }
+    ```
+
+  </Col>
+</Row>

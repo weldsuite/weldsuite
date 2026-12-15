@@ -112,7 +112,7 @@ export function usePageSections(): Array<Section> {
 
 export const SITE_TITLE = 'WeldSuite API Documentation'
 export const SITE_DESCRIPTION =
-  'Build integrations with the WeldSuite External API. Access WeldCRM, WeldFlow, WeldChat, WeldCalendar, WeldDrive, WeldMail, WeldReach, WeldBound and WeldBooks data with scope-based API keys.'
+  'Build integrations with the WeldSuite External API. Access WeldCRM, WeldDesk, WeldFlow, WeldKnow, WeldChat, WeldCalendar, WeldDrive, WeldMail, WeldBound, WeldBooks and more with scope-based API keys.'
 
 /** A page's `<title>` and description. The home page is the site's own title. */
 export function pageHead(page: Page | undefined, { home = false } = {}) {

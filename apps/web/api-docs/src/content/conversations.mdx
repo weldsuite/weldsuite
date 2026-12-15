@@ -1,0 +1,642 @@
+export const metadata = {
+  title: 'Conversations',
+  description:
+    'Open, read, update and reply to WeldDesk inbox conversations through the WeldSuite API.',
+}
+
+# Conversations
+
+A conversation is a ticket in the WeldDesk inbox: the customer's messages, the team's replies and notes, and the ticket fields (type, priority, tags, team, custom fields). These endpoints open conversations from your own systems, read them with their timeline, change their state, owner and ticket fields, and add replies or internal notes. Reads require the `conversations:read` scope; opening, updating and adding messages require `conversations:write`. A personal key can do no more than its owner may do in WeldDesk. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+---
+
+## The conversation model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `dconv_abc123`).</Property>
+  <Property name="conversationNumber" type="integer">The number the inbox shows (`#1042`).</Property>
+  <Property name="title" type="string">The subject shown in the inbox, or `null`.</Property>
+  <Property name="state" type="string">`open` or `closed`.</Property>
+  <Property name="channel" type="string">Where it came in: `messenger`, `email`, `phone`, `whatsapp`, `sms`, `api` or `portal`. Conversations opened through this API are `api`.</Property>
+  <Property name="visitorId" type="string">The customer as a WeldDesk visitor (`dvis_...`), or `null`.</Property>
+  <Property name="name" type="string">Who it is from: the customer, or the sending system. `null` when not known.</Property>
+  <Property name="email" type="string">The customer's email address, or `null`.</Property>
+  <Property name="contactId" type="string">The WeldCRM person it is about, or `null`.</Property>
+  <Property name="assigneeId" type="string">The teammate who owns it (a user id), or `null`.</Property>
+  <Property name="ticketTypeId" type="string">The ticket type (`tty_...`), or `null`.</Property>
+  <Property name="priority" type="string">`low`, `medium`, `high`, `urgent`, or `null`.</Property>
+  <Property name="tags" type="string[]">The tags. Empty when there are none.</Property>
+  <Property name="departmentId" type="string">The team (`hdep_...`), or `null`.</Property>
+  <Property name="impact" type="string">ITIL impact: `low`, `medium`, `high`, or `null`.</Property>
+  <Property name="urgency" type="string">ITIL urgency: `low`, `medium`, `high`, or `null`.</Property>
+  <Property name="waitingSince" type="timestamp">When the customer started waiting for an answer. `null` when the team replied last or the conversation is closed.</Property>
+  <Property name="lastMessageAt" type="timestamp">When the last message (not a note or event) was added, or `null`.</Property>
+  <Property name="lastMessagePreview" type="string">The last message's text, shortened to 200 characters, or `null`.</Property>
+  <Property name="externalId" type="string">Your own key from [Open a conversation](#open-a-conversation), or `null`.</Property>
+  <Property name="slaPolicyId" type="string">The SLA policy that applies, or `null`.</Property>
+  <Property name="slaStatus" type="string">`active`, `warning`, `breached`, `paused` or `achieved`, or `null` without an SLA.</Property>
+  <Property name="slaDueAt" type="timestamp">When the next running SLA target is due, or `null`.</Property>
+  <Property name="slaMetric" type="string">Which target that is: `first_response`, `next_response` or `resolution`, or `null`.</Property>
+  <Property name="firstResponseAt" type="timestamp">The team's first reply, or `null`.</Property>
+  <Property name="firstResponseSeconds" type="integer">Seconds from the customer's first message to that reply, or `null`.</Property>
+  <Property name="resolvedAt" type="timestamp">When it was closed, or `null`. Cleared when it reopens.</Property>
+  <Property name="resolutionSeconds" type="integer">Seconds from opening to closing, or `null`.</Property>
+  <Property name="rating" type="integer">The customer's satisfaction rating, or `null`.</Property>
+  <Property name="ratingComment" type="string">The comment with the rating, or `null`.</Property>
+  <Property name="ratedAt" type="timestamp">When the customer rated it, or `null`.</Property>
+  <Property name="mergedIntoId" type="string">The conversation this one was merged into, or `null`.</Property>
+  <Property name="createdAt" type="timestamp">When the conversation was opened.</Property>
+  <Property name="updatedAt" type="timestamp">When it last changed.</Property>
+</Properties>
+
+A conversation also carries columns the inbox uses for linked tickets, problems, service requests and escalations (`parentConversationId`, `isMajorIncident`, `problemId`, `catalogItemId`, `approvalStatus`, `language`, `escalationCheckAt`). They are returned as stored.
+
+---
+
+## The message model
+
+A conversation's timeline holds three kinds of entry: messages between the customer and the team, internal notes, and events (assigned, closed, a field changed).
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `dmsg_abc123`).</Property>
+  <Property name="conversationId" type="string">The conversation.</Property>
+  <Property name="kind" type="string">`message` (the customer sees it), `note` (the team only) or `event`.</Property>
+  <Property name="body" type="string">The text, or `null` for an event.</Property>
+  <Property name="authorType" type="string">`visitor` (the customer), `agent`, `bot` or `system`. A personal key writes as `agent`; a workspace key or an app token as `bot`.</Property>
+  <Property name="authorId" type="string">The author: the visitor, the teammate's user id, or for `bot` the key's id. `null` when unknown.</Property>
+  <Property name="attachments" type="object[]">Files on the message, or `null`.</Property>
+  <Property name="metadata" type="object">Details of the entry, or `null`. A message that came in through this API has `via: "api"`; an event has its `eventType`, such as `assigned`, `unassigned`, `closed`, `reopened` or `attributes_changed` (a ticket field changed).</Property>
+  <Property name="createdAt" type="timestamp">When the entry was added.</Property>
+</Properties>
+
+---
+
+## List conversations {{ tag: 'GET', label: '/v1/conversations' }}
+
+<Row>
+  <Col>
+
+    The inbox's conversations, most recent activity first. Filters combine; an empty filter is ignored.
+
+    The `cursor` of this list is a position in the list (`"30"`), not an id: pass back the `pagination.cursor` of the previous page as it is. See [Pagination](/pagination).
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="state" type="string">`open` or `closed`.</Property>
+      <Property name="assigneeId" type="string">Owned by this teammate (a user id).</Property>
+      <Property name="unassigned" type="boolean">`true`: only conversations nobody owns.</Property>
+      <Property name="channel" type="string">`messenger`, `email`, `phone`, `whatsapp`, `sms`, `api` or `portal`.</Property>
+      <Property name="visitorId" type="string">One visitor's conversations.</Property>
+      <Property name="email" type="string">The customer's email address, matched exactly but in any case.</Property>
+      <Property name="externalId" type="string">The conversation you opened with this key. At most one matches.</Property>
+      <Property name="q" type="string">Free text, up to 200 characters, matched against the customer's name and email, the title, the message text and the conversation number (`1042` or `#1042`). `search` is accepted as another name for it.</Property>
+      <Property name="priority" type="string">`low`, `medium`, `high`, `urgent`, or `none` for conversations without a priority.</Property>
+      <Property name="ticketTypeId" type="string">Of this ticket type.</Property>
+      <Property name="departmentId" type="string">Of this team.</Property>
+      <Property name="tag" type="string">Carrying this tag, exactly.</Property>
+      <Property name="sort" type="string">`newest` (the default: most recent activity first), `oldest` (oldest opened first), `waiting_longest` (longest waiting first) or `sla_due` (SLA due soonest first).</Property>
+      <Property name="limit" type="integer">Conversations per page, 1 to 100. Default `30`.</Property>
+      <Property name="cursor" type="string">The `pagination.cursor` of the previous page.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/conversations">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/conversations \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d state=open \
+      -d unassigned=true \
+      -d limit=30
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "dconv_abc123",
+          "createdAt": "2026-12-01T09:30:00.000Z",
+          "updatedAt": "2026-12-01T09:30:00.000Z",
+          "conversationNumber": 1042,
+          "title": "Disk usage above 90% on db-02",
+          "state": "open",
+          "channel": "api",
+          "visitorId": "dvis_abc123",
+          "name": "Datadog",
+          "email": "alerts@example.com",
+          "contactId": null,
+          "assigneeId": null,
+          "ticketTypeId": "tty_abc123",
+          "priority": "high",
+          "tags": ["monitoring"],
+          "departmentId": "hdep_abc123",
+          "waitingSince": "2026-12-01T09:30:00.000Z",
+          "lastMessageAt": "2026-12-01T09:30:00.000Z",
+          "lastMessagePreview": "db-02 has used 91% of its disk for 10 minutes.",
+          "rating": null,
+          "ratingComment": null,
+          "ratedAt": null,
+          "externalId": "alert-48213",
+          "slaPolicyId": null,
+          "slaStatus": null,
+          "slaDueAt": null,
+          "slaMetric": null,
+          "firstResponseAt": null,
+          "firstResponseSeconds": null,
+          "resolvedAt": null,
+          "resolutionSeconds": null,
+          "parentConversationId": null,
+          "isMajorIncident": false,
+          "mergedIntoId": null,
+          "impact": null,
+          "urgency": null,
+          "language": null,
+          "escalationCheckAt": null,
+          "problemId": null,
+          "catalogItemId": null,
+          "approvalStatus": null
+        }
+      ],
+      "pagination": { "totalCount": 64, "hasMore": true, "cursor": "30" }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Open a conversation {{ tag: 'POST', label: '/v1/conversations' }}
+
+<Row>
+  <Col>
+
+    Put a message from outside the inbox (an alert, an order problem, a form) in front of the team. It becomes the customer's first message on a new `api` conversation, which runs the workspace's routing rules and, when nobody owns it, its assignment rules. WeldDesk notifies the assignee, or the team when nobody owns it.
+
+    With `externalId`, sending the same key again adds the message to that conversation instead of opening a new one, and reopens it if it was closed; the ticket fields you send are applied again, so a repeat can raise the priority. With `email`, the sender is the same WeldDesk visitor their emails come from.
+
+    Returns `201` with the new conversation, or `200` when `externalId` matched an existing one. A `ticketTypeId` or `departmentId` that does not exist or is inactive is refused with `400` before anything is written; `details.field` names the attribute.
+
+    Publishes `desk_conversation.created` (on a repeat `desk_conversation.updated`, or `desk_conversation.state_changed` when it reopened), a `desk_message.created` event for each new timeline entry, and `desk_conversation.assigned` when it is handed out.
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="body" type="string">The message, as the customer or sending system wrote it. 1 to 20,000 characters, trimmed.</Property>
+    </Properties>
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="title" type="string">The subject shown in the inbox, up to 500 characters. Left out: the start of `body`.</Property>
+      <Property name="externalId" type="string">Your own key for what this is about (an alert id, an order number), 1 to 255 characters.</Property>
+      <Property name="name" type="string">Who it is from: the customer, or the sending system (`Datadog`). Up to 255 characters.</Property>
+      <Property name="email" type="string">The customer's email address, up to 255 characters. Stored in lower case.</Property>
+      <Property name="contactId" type="string">The WeldCRM person it is about.</Property>
+      <Property name="ticketTypeId" type="string">The ticket type.</Property>
+      <Property name="departmentId" type="string">The team.</Property>
+      <Property name="priority" type="string">`low`, `medium`, `high` or `urgent`.</Property>
+      <Property name="tags" type="string[]">Up to 20 tags of 1 to 50 characters. Duplicates (ignoring case) are dropped.</Property>
+      <Property name="impact" type="string">`low`, `medium` or `high`.</Property>
+      <Property name="urgency" type="string">`low`, `medium` or `high`. With the workspace's priority matrix on, impact and urgency together set the priority, unless you send `priority` too.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/conversations">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/conversations \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "externalId": "alert-48213",
+        "title": "Disk usage above 90% on db-02",
+        "body": "db-02 has used 91% of its disk for 10 minutes.",
+        "name": "Datadog",
+        "email": "alerts@example.com",
+        "ticketTypeId": "tty_abc123",
+        "departmentId": "hdep_abc123",
+        "priority": "high",
+        "tags": ["monitoring"]
+      }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response (201)' }}
+    {
+      "data": {
+        "id": "dconv_abc123",
+        "createdAt": "2026-12-01T09:30:00.000Z",
+        "updatedAt": "2026-12-01T09:30:00.000Z",
+        "conversationNumber": 1042,
+        "title": "Disk usage above 90% on db-02",
+        "state": "open",
+        "channel": "api",
+        "visitorId": "dvis_abc123",
+        "name": "Datadog",
+        "email": "alerts@example.com",
+        "contactId": null,
+        "assigneeId": "user_abc123",
+        "ticketTypeId": "tty_abc123",
+        "priority": "high",
+        "tags": ["monitoring"],
+        "departmentId": "hdep_abc123",
+        "waitingSince": "2026-12-01T09:30:00.000Z",
+        "lastMessageAt": "2026-12-01T09:30:00.000Z",
+        "lastMessagePreview": "db-02 has used 91% of its disk for 10 minutes.",
+        "rating": null,
+        "ratingComment": null,
+        "ratedAt": null,
+        "externalId": "alert-48213",
+        "slaPolicyId": null,
+        "slaStatus": null,
+        "slaDueAt": null,
+        "slaMetric": null,
+        "firstResponseAt": null,
+        "firstResponseSeconds": null,
+        "resolvedAt": null,
+        "resolutionSeconds": null,
+        "parentConversationId": null,
+        "isMajorIncident": false,
+        "mergedIntoId": null,
+        "impact": null,
+        "urgency": null,
+        "language": null,
+        "escalationCheckAt": null,
+        "problemId": null,
+        "catalogItemId": null,
+        "approvalStatus": null
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Retrieve a conversation {{ tag: 'GET', label: '/v1/conversations/:id' }}
+
+<Row>
+  <Col>
+
+    One conversation. With `include=messages` the answer also holds its whole timeline under `messages`, oldest first: messages, notes and events, as in the [message model](#the-message-model). For a long timeline, page through [List a conversation's messages](#list-a-conversations-messages) instead.
+
+    Answers `404` when there is no conversation with this id.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="id" type="string">The conversation's id.</Property>
+    </Properties>
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="include" type="string">`messages`: add the timeline.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/conversations/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/conversations/dconv_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d include=messages
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "dconv_abc123",
+        "createdAt": "2026-12-01T09:30:00.000Z",
+        "updatedAt": "2026-12-01T09:30:01.000Z",
+        "conversationNumber": 1042,
+        "title": "Disk usage above 90% on db-02",
+        "state": "open",
+        "channel": "api",
+        "visitorId": "dvis_abc123",
+        "name": "Datadog",
+        "email": "alerts@example.com",
+        "contactId": null,
+        "assigneeId": "user_abc123",
+        "ticketTypeId": "tty_abc123",
+        "priority": "high",
+        "tags": ["monitoring"],
+        "departmentId": "hdep_abc123",
+        "waitingSince": "2026-12-01T09:30:00.000Z",
+        "lastMessageAt": "2026-12-01T09:30:00.000Z",
+        "lastMessagePreview": "db-02 has used 91% of its disk for 10 minutes.",
+        "rating": null,
+        "ratingComment": null,
+        "ratedAt": null,
+        "externalId": "alert-48213",
+        "slaPolicyId": null,
+        "slaStatus": null,
+        "slaDueAt": null,
+        "slaMetric": null,
+        "firstResponseAt": null,
+        "firstResponseSeconds": null,
+        "resolvedAt": null,
+        "resolutionSeconds": null,
+        "parentConversationId": null,
+        "isMajorIncident": false,
+        "mergedIntoId": null,
+        "impact": null,
+        "urgency": null,
+        "language": null,
+        "escalationCheckAt": null,
+        "problemId": null,
+        "catalogItemId": null,
+        "approvalStatus": null,
+        "messages": [
+          {
+            "id": "dmsg_abc123",
+            "createdAt": "2026-12-01T09:30:00.000Z",
+            "conversationId": "dconv_abc123",
+            "kind": "message",
+            "body": "db-02 has used 91% of its disk for 10 minutes.",
+            "authorType": "visitor",
+            "authorId": "dvis_abc123",
+            "attachments": null,
+            "metadata": { "via": "api" }
+          },
+          {
+            "id": "dmsg_def456",
+            "createdAt": "2026-12-01T09:30:01.000Z",
+            "conversationId": "dconv_abc123",
+            "kind": "event",
+            "body": null,
+            "authorType": "system",
+            "authorId": null,
+            "attachments": null,
+            "metadata": { "eventType": "assigned", "assigneeId": "user_abc123" }
+          }
+        ]
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Update a conversation {{ tag: 'PATCH', label: '/v1/conversations/:id' }}
+
+<Row>
+  <Col>
+
+    Change a conversation's state, owner or ticket fields. Send at least one attribute; an empty body is a `400`. Ticket fields are applied first, and if one is refused nothing is written. Then the owner changes, then the conversation closes or reopens. Each change lands on the timeline as an event, the way the inbox records it, and a value the conversation already has writes nothing. A new ticket type or new tags run the workspace's routing rules again.
+
+    The answer is the conversation after the change. When you sent ticket fields it also carries `customFields`: the values of the ticket type's custom fields, by slug. A new owner is notified.
+
+    Answers `404` when there is no conversation with this id, and `400` with `details.field` when a ticket type or team does not exist or is inactive, or a custom field is unknown for the ticket type or has the wrong kind of value.
+
+    Publishes `desk_conversation.updated` for ticket fields, `desk_conversation.assigned` for a new owner (or none), `desk_conversation.state_changed` for a close or reopen, and `desk_message.created` for each timeline event.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="id" type="string">The conversation's id.</Property>
+    </Properties>
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="state" type="string">`open` or `closed`.</Property>
+      <Property name="assigneeId" type="string | null">The teammate's user id, or `null` to unassign.</Property>
+      <Property name="ticketTypeId" type="string | null">The ticket type, or `null` to clear it.</Property>
+      <Property name="priority" type="string | null">`low`, `medium`, `high`, `urgent`, or `null` to clear it.</Property>
+      <Property name="tags" type="string[]">Replaces the tags. Up to 20 tags of 1 to 50 characters; duplicates (ignoring case) are dropped.</Property>
+      <Property name="departmentId" type="string | null">The team, or `null` to clear it.</Property>
+      <Property name="customFields" type="object">Custom field values by slug, for the conversation's ticket type. Only the fields you name change; an empty value clears one.</Property>
+      <Property name="impact" type="string | null">`low`, `medium`, `high`, or `null` to clear it.</Property>
+      <Property name="urgency" type="string | null">`low`, `medium`, `high`, or `null` to clear it. With the workspace's priority matrix on, a change to impact or urgency sets the priority, unless you send `priority` too.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="PATCH" label="/v1/conversations/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X PATCH https://api.weldsuite.eu/v1/conversations/dconv_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "priority": "urgent",
+        "tags": ["monitoring", "database"],
+        "customFields": { "affected_host": "db-02" },
+        "assigneeId": "user_def456"
+      }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "dconv_abc123",
+        "createdAt": "2026-12-01T09:30:00.000Z",
+        "updatedAt": "2026-12-01T09:42:10.000Z",
+        "conversationNumber": 1042,
+        "title": "Disk usage above 90% on db-02",
+        "state": "open",
+        "channel": "api",
+        "visitorId": "dvis_abc123",
+        "name": "Datadog",
+        "email": "alerts@example.com",
+        "contactId": null,
+        "assigneeId": "user_def456",
+        "ticketTypeId": "tty_abc123",
+        "priority": "urgent",
+        "tags": ["monitoring", "database"],
+        "departmentId": "hdep_abc123",
+        "waitingSince": "2026-12-01T09:30:00.000Z",
+        "lastMessageAt": "2026-12-01T09:30:00.000Z",
+        "lastMessagePreview": "db-02 has used 91% of its disk for 10 minutes.",
+        "rating": null,
+        "ratingComment": null,
+        "ratedAt": null,
+        "externalId": "alert-48213",
+        "slaPolicyId": null,
+        "slaStatus": null,
+        "slaDueAt": null,
+        "slaMetric": null,
+        "firstResponseAt": null,
+        "firstResponseSeconds": null,
+        "resolvedAt": null,
+        "resolutionSeconds": null,
+        "parentConversationId": null,
+        "isMajorIncident": false,
+        "mergedIntoId": null,
+        "impact": null,
+        "urgency": null,
+        "language": null,
+        "escalationCheckAt": null,
+        "problemId": null,
+        "catalogItemId": null,
+        "approvalStatus": null,
+        "customFields": { "affected_host": "db-02" }
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## List a conversation's messages {{ tag: 'GET', label: '/v1/conversations/:id/messages' }}
+
+<Row>
+  <Col>
+
+    A conversation's timeline a page at a time, oldest first: messages, notes and events, as in the [message model](#the-message-model). Answers `404` when there is no conversation with this id.
+
+    As in [List conversations](#list-conversations), the `cursor` is a position, not an id. `pagination.totalCount` is the number of entries on this page, not in the whole timeline; use `hasMore` to know whether to fetch the next page.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="id" type="string">The conversation's id.</Property>
+    </Properties>
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="limit" type="integer">Entries per page, 1 to 200. Default `100`.</Property>
+      <Property name="cursor" type="string">The `pagination.cursor` of the previous page.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/conversations/:id/messages">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/conversations/dconv_abc123/messages \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d limit=100
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "dmsg_abc123",
+          "createdAt": "2026-12-01T09:30:00.000Z",
+          "conversationId": "dconv_abc123",
+          "kind": "message",
+          "body": "db-02 has used 91% of its disk for 10 minutes.",
+          "authorType": "visitor",
+          "authorId": "dvis_abc123",
+          "attachments": null,
+          "metadata": { "via": "api" }
+        },
+        {
+          "id": "dmsg_ghi789",
+          "createdAt": "2026-12-01T09:51:30.000Z",
+          "conversationId": "dconv_abc123",
+          "kind": "note",
+          "body": "Freed 40 GB of old backups; usage is at 63% now.",
+          "authorType": "bot",
+          "authorId": "ak_abc123",
+          "attachments": null,
+          "metadata": null
+        }
+      ],
+      "pagination": { "totalCount": 2, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Add a message {{ tag: 'POST', label: '/v1/conversations/:id/messages' }}
+
+<Row>
+  <Col>
+
+    Add an internal note (the default) or a reply the customer sees. A reply stops the conversation waiting on the team (`waitingSince` becomes `null`); a note leaves its state and waiting time as they are.
+
+    Replies are accepted on `api` and `messenger` conversations only. Replies on email, phone and the other channels are sent from the WeldDesk inbox, so a `message` on those answers `409` and you add a note instead. Answers `404` when there is no conversation with this id.
+
+    Returns `201` with the new [message](#the-message-model). Publishes `desk_conversation.updated` and `desk_message.created`.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="id" type="string">The conversation's id.</Property>
+    </Properties>
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="body" type="string">The text, 1 to 20,000 characters, trimmed.</Property>
+    </Properties>
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="kind" type="string">`note` (the default) stays inside the team; `message` is a reply the customer sees.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/conversations/:id/messages">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/conversations/dconv_abc123/messages \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "kind": "note",
+        "body": "Freed 40 GB of old backups; usage is at 63% now."
+      }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response (201)' }}
+    {
+      "data": {
+        "id": "dmsg_ghi789",
+        "createdAt": "2026-12-01T09:51:30.000Z",
+        "conversationId": "dconv_abc123",
+        "kind": "note",
+        "body": "Freed 40 GB of old backups; usage is at 63% now.",
+        "authorType": "bot",
+        "authorId": "ak_abc123",
+        "attachments": null,
+        "metadata": null
+      }
+    }
+    ```
+
+  </Col>
+</Row>

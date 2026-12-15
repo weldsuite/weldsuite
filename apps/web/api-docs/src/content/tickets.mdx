@@ -1,0 +1,766 @@
+export const metadata = {
+  title: 'Tickets',
+  description:
+    'Read and maintain WeldDesk ticket records through the WeldSuite API. Deprecated: use conversations.',
+}
+
+# Tickets
+
+Tickets are WeldDesk's older ticket records, kept for integrations built on them. The WeldDesk app no longer shows them: the team works conversations in the inbox, and [Conversations](/conversations) replaces this resource. Creating a ticket opens an inbox conversation. Reads require the `tickets:read` scope; creating, updating and deleting require `tickets:write`. A personal key can do no more than its owner may do in WeldDesk. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+<Note>
+  This resource is deprecated. Every answer under `/v1/tickets` carries the headers `Deprecation: true` and `Link: </v1/conversations>; rel="successor-version"`. Build new integrations on [Conversations](/conversations).
+</Note>
+
+---
+
+## The ticket model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `tkt_abc123`).</Property>
+  <Property name="ticketNumber" type="string">The ticket's number (e.g. `TKT-MIOQ2K3L-7HQ2`).</Property>
+  <Property name="reference" type="string">Your own reference, or `null`.</Property>
+  <Property name="subject" type="string">The subject.</Property>
+  <Property name="description" type="string">The description, or `null`.</Property>
+  <Property name="status" type="string">`new`, `open`, `pending`, `on_hold`, `in_progress`, `resolved`, `closed` or `cancelled`. New records start as `new`.</Property>
+  <Property name="priority" type="string">`low`, `medium`, `high`, `urgent` or `critical`. Default `medium`.</Property>
+  <Property name="category" type="string">Default `general_inquiry`.</Property>
+  <Property name="subcategory" type="string">Or `null`.</Property>
+  <Property name="type" type="string">Default `question`.</Property>
+  <Property name="severity" type="string">Or `null`.</Property>
+  <Property name="channel" type="string">Where it came in. Default `web`.</Property>
+  <Property name="customerName" type="string">The customer's name.</Property>
+  <Property name="customerEmail" type="string">The customer's email address.</Property>
+  <Property name="customerPhone" type="string">Or `null`.</Property>
+  <Property name="customerCompany" type="string">Or `null`.</Property>
+  <Property name="contactId" type="string">The contact, or `null`.</Property>
+  <Property name="assigneeId" type="string">The teammate who owns it, or `null`.</Property>
+  <Property name="assigneeName" type="string">Their name, or `null`.</Property>
+  <Property name="departmentId" type="string">The team, or `null`.</Property>
+  <Property name="teamId" type="string">Or `null`.</Property>
+  <Property name="ticketTypeId" type="string">The ticket type, or `null`.</Property>
+  <Property name="slaId" type="string">The SLA policy, or `null`.</Property>
+  <Property name="slaStatus" type="string">Or `null`.</Property>
+  <Property name="responseDeadline" type="timestamp">Or `null`.</Property>
+  <Property name="resolutionDeadline" type="timestamp">Or `null`.</Property>
+  <Property name="firstResponseAt" type="timestamp">Or `null`.</Property>
+  <Property name="resolvedAt" type="timestamp">Or `null`.</Property>
+  <Property name="closedAt" type="timestamp">Or `null`.</Property>
+  <Property name="messageCount" type="integer">Default `0`.</Property>
+  <Property name="lastMessageAt" type="timestamp">Or `null`.</Property>
+  <Property name="tags" type="string[]">Or `null`.</Property>
+  <Property name="customFields" type="object">Custom field values by field slug, or `null`.</Property>
+  <Property name="parentTicketId" type="string">Or `null`.</Property>
+  <Property name="isPublic" type="boolean">Default `true`.</Property>
+  <Property name="metadata" type="object">Free-form data, or `null`.</Property>
+  <Property name="createdAt" type="timestamp">When the ticket was created.</Property>
+  <Property name="updatedAt" type="timestamp">When it last changed.</Property>
+  <Property name="deletedAt" type="timestamp">Always `null`: deleted tickets are not returned.</Property>
+</Properties>
+
+A ticket also carries the record's other columns (`counterpartyId`, `personId`, `sourceEmail`, `sourceUrl`, `issueType`, `breachedAt`, `reopenedAt`, `responseTime`, `resolutionTime`, `productId`, `productName`, `version`, `environment`, `lastCustomerMessageAt`, `lastAgentMessageAt`, `satisfactionRating`, `satisfactionComment`, `satisfactionSurveyId`, `childTicketIds`, `relatedTicketIds`, `mergedTicketIds`, `isEscalated`, `isSpam`, `requiresApproval`, `attachments`, `attachmentCount`). They are returned as stored.
+
+---
+
+## The message model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `tmsg_abc123`).</Property>
+  <Property name="ticketId" type="string">The ticket.</Property>
+  <Property name="subject" type="string">Or `null`.</Property>
+  <Property name="body" type="string">The text.</Property>
+  <Property name="htmlBody" type="string">Or `null`.</Property>
+  <Property name="plainBody" type="string">Or `null`.</Property>
+  <Property name="authorType" type="string">Default `customer`.</Property>
+  <Property name="authorId" type="string">Or `null`.</Property>
+  <Property name="authorName" type="string">The author's name.</Property>
+  <Property name="authorEmail" type="string">The author's email address.</Property>
+  <Property name="type" type="string">Default `reply`.</Property>
+  <Property name="isPublic" type="boolean">Default `true`.</Property>
+  <Property name="isInternal" type="boolean">Default `false`.</Property>
+  <Property name="status" type="string">Default `sent`.</Property>
+  <Property name="readAt" type="timestamp">Or `null`.</Property>
+  <Property name="messageId" type="string">Or `null`.</Property>
+  <Property name="inReplyTo" type="string">Or `null`.</Property>
+  <Property name="cc" type="array">Or `null`.</Property>
+  <Property name="bcc" type="array">Or `null`.</Property>
+  <Property name="attachments" type="array">Or `null`.</Property>
+  <Property name="metadata" type="object">Or `null`.</Property>
+  <Property name="createdAt" type="timestamp">When the message was added.</Property>
+  <Property name="updatedAt" type="timestamp">When it last changed.</Property>
+  <Property name="deletedAt" type="timestamp">Or `null`.</Property>
+</Properties>
+
+---
+
+## List tickets {{ tag: 'GET', label: '/v1/tickets' }}
+
+<Row>
+  <Col>
+
+    The ticket records, newest first. Deleted tickets are left out. Filters combine; an empty filter is ignored. See [Pagination](/pagination).
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="search" type="string">Every word must appear, in any case, in the subject, the customer's email or name, or the ticket number.</Property>
+      <Property name="status" type="string">Exact status.</Property>
+      <Property name="priority" type="string">Exact priority.</Property>
+      <Property name="assigneeId" type="string">Owned by this teammate.</Property>
+      <Property name="departmentId" type="string">Of this team.</Property>
+      <Property name="channel" type="string">Exact channel.</Property>
+      <Property name="category" type="string">Exact category.</Property>
+      <Property name="limit" type="integer">Tickets per page, 1 to 100. Default `25`.</Property>
+      <Property name="cursor" type="string">The `pagination.cursor` of the previous page.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/tickets">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/tickets \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d status=open \
+      -d limit=25
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "tkt_abc123",
+          "createdAt": "2026-03-02T10:15:00.000Z",
+          "updatedAt": "2026-03-04T08:00:00.000Z",
+          "deletedAt": null,
+          "ticketNumber": "TKT-MIOQ2K3L-7HQ2",
+          "reference": null,
+          "contactId": "person_abc123",
+          "counterpartyId": null,
+          "personId": null,
+          "customerName": "Ada Lovelace",
+          "customerEmail": "ada@example.com",
+          "customerPhone": null,
+          "customerCompany": "Analytical Engines Ltd",
+          "subject": "Invoice INV-2041 shows the wrong VAT rate",
+          "description": "The invoice uses 9% instead of 21%.",
+          "category": "general_inquiry",
+          "subcategory": null,
+          "status": "open",
+          "priority": "high",
+          "severity": null,
+          "assigneeId": "user_abc123",
+          "assigneeName": "Sam Rivera",
+          "departmentId": "hdep_abc123",
+          "teamId": null,
+          "channel": "web",
+          "sourceEmail": null,
+          "sourceUrl": null,
+          "type": "question",
+          "ticketTypeId": null,
+          "issueType": null,
+          "slaId": null,
+          "responseDeadline": null,
+          "resolutionDeadline": null,
+          "slaStatus": null,
+          "breachedAt": null,
+          "firstResponseAt": "2026-03-02T11:02:00.000Z",
+          "resolvedAt": null,
+          "closedAt": null,
+          "reopenedAt": null,
+          "responseTime": null,
+          "resolutionTime": null,
+          "productId": null,
+          "productName": null,
+          "version": null,
+          "environment": null,
+          "messageCount": 3,
+          "lastMessageAt": "2026-03-04T08:00:00.000Z",
+          "lastCustomerMessageAt": "2026-03-04T08:00:00.000Z",
+          "lastAgentMessageAt": "2026-03-02T11:02:00.000Z",
+          "satisfactionRating": null,
+          "satisfactionComment": null,
+          "satisfactionSurveyId": null,
+          "tags": ["billing"],
+          "customFields": null,
+          "parentTicketId": null,
+          "childTicketIds": null,
+          "relatedTicketIds": null,
+          "mergedTicketIds": null,
+          "isEscalated": false,
+          "isSpam": false,
+          "isPublic": true,
+          "requiresApproval": false,
+          "attachments": null,
+          "attachmentCount": 0,
+          "metadata": null
+        }
+      ],
+      "pagination": { "totalCount": 12, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Create a ticket {{ tag: 'POST', label: '/v1/tickets' }}
+
+<Row>
+  <Col>
+
+    Creating a ticket opens a conversation in the WeldDesk inbox instead of writing a ticket record, and the answer is that [conversation](/conversations#the-conversation-model), not a ticket. Work with it through `/v1/conversations/:id`; `GET /v1/tickets/:id` does not find it. It behaves as [Open a conversation](/conversations#open-a-conversation), with the ticket's fields mapped onto the conversation:
+
+    - `subject` is the conversation's title, and `description` its first message (the subject when there is no description).
+    - `customerName`, `customerEmail` and `contactId` are who it is from.
+    - `ticketTypeId`, `departmentId`, `priority` and `tags` are the conversation's ticket fields. The inbox's top priority is `urgent`, so `critical` becomes `urgent`.
+    - `assigneeId` hands the conversation to that teammate instead of the workspace's assignment rules.
+    - Every other field you send with a value (not `null`, an empty object or an empty list) is kept on the first message, under `metadata.ticket`.
+
+    Returns `201` with the new conversation, or `200` when `externalId` matched an existing one. `customFields` is refused with `400`: set custom fields with [Update a conversation](/conversations#update-a-conversation) once it is open. A `ticketTypeId` or `departmentId` that does not exist or is inactive is refused with `400` too. The events are those of [Open a conversation](/conversations#open-a-conversation).
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="customerName" type="string">1 to 255 characters.</Property>
+      <Property name="customerEmail" type="string">An email address, up to 255 characters.</Property>
+      <Property name="subject" type="string">1 to 500 characters.</Property>
+    </Properties>
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="description" type="string">The first message. Left out or empty: the subject.</Property>
+      <Property name="externalId" type="string">Your own key, 1 to 255 characters. Sending it again adds to the same conversation.</Property>
+      <Property name="contactId" type="string | null">The WeldCRM person it is about.</Property>
+      <Property name="ticketTypeId" type="string | null">The ticket type.</Property>
+      <Property name="departmentId" type="string | null">The team.</Property>
+      <Property name="priority" type="string">`low`, `medium`, `high`, `urgent` or `critical`.</Property>
+      <Property name="tags" type="string[]">At most 20 are kept, each cut to 50 characters; duplicates (ignoring case) are dropped.</Property>
+      <Property name="assigneeId" type="string | null">The teammate to hand it to (a user id).</Property>
+    </Properties>
+
+    The other attributes of [Update a ticket](#update-a-ticket) are accepted with the same limits, and kept under `metadata.ticket`.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/tickets">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/tickets \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "customerName": "Ada Lovelace",
+        "customerEmail": "ada@example.com",
+        "subject": "Invoice INV-2041 shows the wrong VAT rate",
+        "description": "The invoice uses 9% instead of 21%.",
+        "priority": "high",
+        "tags": ["billing"],
+        "reference": "INV-2041"
+      }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response (201)' }}
+    {
+      "data": {
+        "id": "dconv_def456",
+        "createdAt": "2026-12-01T10:05:00.000Z",
+        "updatedAt": "2026-12-01T10:05:00.000Z",
+        "conversationNumber": 1043,
+        "title": "Invoice INV-2041 shows the wrong VAT rate",
+        "state": "open",
+        "channel": "api",
+        "visitorId": "dvis_def456",
+        "name": "Ada Lovelace",
+        "email": "ada@example.com",
+        "contactId": null,
+        "assigneeId": "user_abc123",
+        "ticketTypeId": null,
+        "priority": "high",
+        "tags": ["billing"],
+        "departmentId": null,
+        "waitingSince": "2026-12-01T10:05:00.000Z",
+        "lastMessageAt": "2026-12-01T10:05:00.000Z",
+        "lastMessagePreview": "The invoice uses 9% instead of 21%.",
+        "rating": null,
+        "ratingComment": null,
+        "ratedAt": null,
+        "externalId": null,
+        "slaPolicyId": null,
+        "slaStatus": null,
+        "slaDueAt": null,
+        "slaMetric": null,
+        "firstResponseAt": null,
+        "firstResponseSeconds": null,
+        "resolvedAt": null,
+        "resolutionSeconds": null,
+        "parentConversationId": null,
+        "isMajorIncident": false,
+        "mergedIntoId": null,
+        "impact": null,
+        "urgency": null,
+        "language": null,
+        "escalationCheckAt": null,
+        "problemId": null,
+        "catalogItemId": null,
+        "approvalStatus": null
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Retrieve a ticket {{ tag: 'GET', label: '/v1/tickets/:id' }}
+
+<Row>
+  <Col>
+
+    One ticket record, with its custom field values under `customFields`. Answers `404` when there is no ticket with this id or it was deleted.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="id" type="string">The ticket's id.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/tickets/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/tickets/tkt_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "tkt_abc123",
+        "createdAt": "2026-03-02T10:15:00.000Z",
+        "updatedAt": "2026-03-04T08:00:00.000Z",
+        "deletedAt": null,
+        "ticketNumber": "TKT-MIOQ2K3L-7HQ2",
+        "reference": null,
+        "contactId": "person_abc123",
+        "counterpartyId": null,
+        "personId": null,
+        "customerName": "Ada Lovelace",
+        "customerEmail": "ada@example.com",
+        "customerPhone": null,
+        "customerCompany": "Analytical Engines Ltd",
+        "subject": "Invoice INV-2041 shows the wrong VAT rate",
+        "description": "The invoice uses 9% instead of 21%.",
+        "category": "general_inquiry",
+        "subcategory": null,
+        "status": "open",
+        "priority": "high",
+        "severity": null,
+        "assigneeId": "user_abc123",
+        "assigneeName": "Sam Rivera",
+        "departmentId": "hdep_abc123",
+        "teamId": null,
+        "channel": "web",
+        "sourceEmail": null,
+        "sourceUrl": null,
+        "type": "question",
+        "ticketTypeId": null,
+        "issueType": null,
+        "slaId": null,
+        "responseDeadline": null,
+        "resolutionDeadline": null,
+        "slaStatus": null,
+        "breachedAt": null,
+        "firstResponseAt": "2026-03-02T11:02:00.000Z",
+        "resolvedAt": null,
+        "closedAt": null,
+        "reopenedAt": null,
+        "responseTime": null,
+        "resolutionTime": null,
+        "productId": null,
+        "productName": null,
+        "version": null,
+        "environment": null,
+        "messageCount": 3,
+        "lastMessageAt": "2026-03-04T08:00:00.000Z",
+        "lastCustomerMessageAt": "2026-03-04T08:00:00.000Z",
+        "lastAgentMessageAt": "2026-03-02T11:02:00.000Z",
+        "satisfactionRating": null,
+        "satisfactionComment": null,
+        "satisfactionSurveyId": null,
+        "tags": ["billing"],
+        "customFields": null,
+        "parentTicketId": null,
+        "childTicketIds": null,
+        "relatedTicketIds": null,
+        "mergedTicketIds": null,
+        "isEscalated": false,
+        "isSpam": false,
+        "isPublic": true,
+        "requiresApproval": false,
+        "attachments": null,
+        "attachmentCount": 0,
+        "metadata": null
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Update a ticket {{ tag: 'PATCH', label: '/v1/tickets/:id' }}
+
+<Row>
+  <Col>
+
+    Change a ticket record. Only the attributes you send change; `updatedAt` is set either way. `customFields` is stored on the ticket and also written to the custom field values of the ticket's type. Answers `404` when there is no ticket with this id or it was deleted.
+
+    The answer is the updated ticket. Publishes `ticket.updated`.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="id" type="string">The ticket's id.</Property>
+    </Properties>
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="subject" type="string">1 to 500 characters.</Property>
+      <Property name="description" type="string">The description.</Property>
+      <Property name="status" type="string">`new`, `open`, `pending`, `on_hold`, `in_progress`, `resolved`, `closed` or `cancelled`.</Property>
+      <Property name="priority" type="string">`low`, `medium`, `high`, `urgent` or `critical`.</Property>
+      <Property name="customerName" type="string">1 to 255 characters.</Property>
+      <Property name="customerEmail" type="string">An email address, up to 255 characters.</Property>
+      <Property name="customerPhone" type="string">Up to 50 characters.</Property>
+      <Property name="customerCompany" type="string">Up to 255 characters.</Property>
+      <Property name="contactId" type="string | null">The contact.</Property>
+      <Property name="ticketNumber" type="string">Up to 50 characters.</Property>
+      <Property name="reference" type="string">Up to 100 characters.</Property>
+      <Property name="category" type="string">Up to 50 characters.</Property>
+      <Property name="subcategory" type="string">Up to 100 characters.</Property>
+      <Property name="type" type="string">Up to 30 characters.</Property>
+      <Property name="severity" type="string">Up to 20 characters.</Property>
+      <Property name="issueType" type="string">Up to 50 characters.</Property>
+      <Property name="channel" type="string">Up to 20 characters.</Property>
+      <Property name="sourceEmail" type="string">Up to 255 characters.</Property>
+      <Property name="sourceUrl" type="string">Up to 500 characters.</Property>
+      <Property name="assigneeId" type="string | null">The teammate who owns it.</Property>
+      <Property name="assigneeName" type="string">Up to 255 characters.</Property>
+      <Property name="departmentId" type="string | null">The team.</Property>
+      <Property name="teamId" type="string | null">Or `null` to clear it.</Property>
+      <Property name="ticketTypeId" type="string | null">The ticket type.</Property>
+      <Property name="slaId" type="string | null">The SLA policy.</Property>
+      <Property name="productId" type="string | null">Or `null` to clear it.</Property>
+      <Property name="productName" type="string">Up to 255 characters.</Property>
+      <Property name="parentTicketId" type="string | null">Or `null` to clear it.</Property>
+      <Property name="tags" type="string[]">Replaces the tags.</Property>
+      <Property name="customFields" type="object">Custom field values by field slug.</Property>
+      <Property name="isPublic" type="boolean">`true` or `false`.</Property>
+      <Property name="metadata" type="object">Free-form data.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="PATCH" label="/v1/tickets/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X PATCH https://api.weldsuite.eu/v1/tickets/tkt_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{ "status": "resolved", "priority": "medium" }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "tkt_abc123",
+        "createdAt": "2026-03-02T10:15:00.000Z",
+        "updatedAt": "2026-12-01T10:20:00.000Z",
+        "deletedAt": null,
+        "ticketNumber": "TKT-MIOQ2K3L-7HQ2",
+        "reference": null,
+        "contactId": "person_abc123",
+        "counterpartyId": null,
+        "personId": null,
+        "customerName": "Ada Lovelace",
+        "customerEmail": "ada@example.com",
+        "customerPhone": null,
+        "customerCompany": "Analytical Engines Ltd",
+        "subject": "Invoice INV-2041 shows the wrong VAT rate",
+        "description": "The invoice uses 9% instead of 21%.",
+        "category": "general_inquiry",
+        "subcategory": null,
+        "status": "resolved",
+        "priority": "medium",
+        "severity": null,
+        "assigneeId": "user_abc123",
+        "assigneeName": "Sam Rivera",
+        "departmentId": "hdep_abc123",
+        "teamId": null,
+        "channel": "web",
+        "sourceEmail": null,
+        "sourceUrl": null,
+        "type": "question",
+        "ticketTypeId": null,
+        "issueType": null,
+        "slaId": null,
+        "responseDeadline": null,
+        "resolutionDeadline": null,
+        "slaStatus": null,
+        "breachedAt": null,
+        "firstResponseAt": "2026-03-02T11:02:00.000Z",
+        "resolvedAt": null,
+        "closedAt": null,
+        "reopenedAt": null,
+        "responseTime": null,
+        "resolutionTime": null,
+        "productId": null,
+        "productName": null,
+        "version": null,
+        "environment": null,
+        "messageCount": 3,
+        "lastMessageAt": "2026-03-04T08:00:00.000Z",
+        "lastCustomerMessageAt": "2026-03-04T08:00:00.000Z",
+        "lastAgentMessageAt": "2026-03-02T11:02:00.000Z",
+        "satisfactionRating": null,
+        "satisfactionComment": null,
+        "satisfactionSurveyId": null,
+        "tags": ["billing"],
+        "customFields": null,
+        "parentTicketId": null,
+        "childTicketIds": null,
+        "relatedTicketIds": null,
+        "mergedTicketIds": null,
+        "isEscalated": false,
+        "isSpam": false,
+        "isPublic": true,
+        "requiresApproval": false,
+        "attachments": null,
+        "attachmentCount": 0,
+        "metadata": null
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Delete a ticket {{ tag: 'DELETE', label: '/v1/tickets/:id' }}
+
+<Row>
+  <Col>
+
+    Delete a ticket record. It is soft-deleted: it no longer appears in lists and reads. Returns `204 No Content`, or `404` when there is no ticket with this id or it was deleted already. Publishes `ticket.deleted`.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="id" type="string">The ticket's id.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="DELETE" label="/v1/tickets/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X DELETE https://api.weldsuite.eu/v1/tickets/tkt_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```text {{ title: 'Response' }}
+    204 No Content
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## List a ticket's messages {{ tag: 'GET', label: '/v1/tickets/:id/messages' }}
+
+<Row>
+  <Col>
+
+    A ticket's [messages](#the-message-model), newest first. The ticket itself is not looked up: an unknown id gives an empty list. See [Pagination](/pagination).
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="id" type="string">The ticket's id.</Property>
+    </Properties>
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="limit" type="integer">Messages per page, 1 to 200. Default `50`.</Property>
+      <Property name="cursor" type="string">The `pagination.cursor` of the previous page.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/tickets/:id/messages">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/tickets/tkt_abc123/messages \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d limit=50
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "tmsg_abc123",
+          "createdAt": "2026-03-04T08:00:00.000Z",
+          "updatedAt": "2026-03-04T08:00:00.000Z",
+          "deletedAt": null,
+          "ticketId": "tkt_abc123",
+          "authorId": null,
+          "authorName": "Ada Lovelace",
+          "authorEmail": "ada@example.com",
+          "authorType": "customer",
+          "subject": null,
+          "body": "Any news on the corrected invoice?",
+          "htmlBody": null,
+          "plainBody": null,
+          "type": "reply",
+          "isPublic": true,
+          "isInternal": false,
+          "status": "sent",
+          "readAt": null,
+          "messageId": null,
+          "inReplyTo": null,
+          "cc": null,
+          "bcc": null,
+          "attachments": null,
+          "metadata": null
+        }
+      ],
+      "pagination": { "totalCount": 3, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Add a message to a ticket {{ tag: 'POST', label: '/v1/tickets/:id/messages' }}
+
+<Row>
+  <Col>
+
+    Store a message on a ticket record. Nothing is sent to anyone, and the ticket's own fields (`messageCount`, `lastMessageAt`) are not updated. Answers `400` when `body`, `authorName` or `authorEmail` is missing or empty, and `404` when there is no ticket with this id or it was deleted.
+
+    Returns `201` with the new [message](#the-message-model). Publishes `helpdesk_message.created`.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="id" type="string">The ticket's id.</Property>
+    </Properties>
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="body" type="string">The text.</Property>
+      <Property name="authorName" type="string">Up to 255 characters.</Property>
+      <Property name="authorEmail" type="string">An email address, up to 255 characters.</Property>
+    </Properties>
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="subject" type="string">Up to 500 characters.</Property>
+      <Property name="authorType" type="string">`agent`, `customer`, `system` or `bot`. Default `customer`.</Property>
+      <Property name="authorId" type="string | null">The author's id.</Property>
+      <Property name="isPublic" type="boolean">Default `true`.</Property>
+      <Property name="isInternal" type="boolean">Default `false`.</Property>
+      <Property name="attachments" type="array">Stored as given.</Property>
+      <Property name="metadata" type="object">Stored as given.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/tickets/:id/messages">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/tickets/tkt_abc123/messages \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "body": "Any news on the corrected invoice?",
+        "authorName": "Ada Lovelace",
+        "authorEmail": "ada@example.com"
+      }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response (201)' }}
+    {
+      "data": {
+        "id": "tmsg_abc123",
+        "createdAt": "2026-03-04T08:00:00.000Z",
+        "updatedAt": "2026-03-04T08:00:00.000Z",
+        "deletedAt": null,
+        "ticketId": "tkt_abc123",
+        "authorId": null,
+        "authorName": "Ada Lovelace",
+        "authorEmail": "ada@example.com",
+        "authorType": "customer",
+        "subject": null,
+        "body": "Any news on the corrected invoice?",
+        "htmlBody": null,
+        "plainBody": null,
+        "type": "reply",
+        "isPublic": true,
+        "isInternal": false,
+        "status": "sent",
+        "readAt": null,
+        "messageId": null,
+        "inReplyTo": null,
+        "cc": null,
+        "bcc": null,
+        "attachments": null,
+        "metadata": null
+      }
+    }
+    ```
+
+  </Col>
+</Row>

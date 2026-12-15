@@ -1,0 +1,746 @@
+export const metadata = {
+  title: 'WeldPanel',
+  description:
+    'Read WeldPanel product and web analytics through the external API: tracked projects, queries, event names, cohorts, people and groups.',
+}
+
+# WeldPanel
+
+WeldPanel is WeldSuite's product and web analytics. Through the API an integration lists the tracked projects, runs analytics queries (trends, funnels, retention and more), reads the event names seen, the saved cohorts, and the tracked people and groups. Everything is read-only and requires the `panel:read` scope. Saved reports and dashboards are on [Reports and dashboards](/panel-reports). {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+---
+
+## Who a key reads as
+
+A WeldPanel call acts for someone, and what it may read depends on who:
+
+- **A personal key** acts as its owner, with the owner's WeldPanel permissions: `panel_projects:read` for projects, `panel_reports:read` for queries, event names, cohorts, reports and dashboards, and `panel_people:read` for people and groups. It sees the owner's private reports and dashboards as well as the shared ones. A call the owner may not make answers `403 FORBIDDEN`.
+- **A workspace key** (and an app token) reads like a member who may see projects, reports and people: shared reports and dashboards only, and never session recordings.
+
+The `sessions` query kind (the recordings list) also needs the owner's `panel_recordings:read` permission, so a workspace key gets `403` for it, and a person's profile lists recordings only for a personal key whose owner may watch them.
+
+On a server that does not run WeldPanel, every `/v1/panel` endpoint answers `503 SERVICE_UNAVAILABLE`. When the analytics store does not answer, a call that reads events answers `502 UPSTREAM_ERROR`.
+
+---
+
+## The project model
+
+A project is one tracked website or app. Every query, cohort, person and group belongs to one.
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `pnp_abc123`).</Property>
+  <Property name="name" type="string">The project's name.</Property>
+  <Property name="kind" type="string">`website` or `app`.</Property>
+  <Property name="status" type="string">`active` or `paused`.</Property>
+  <Property name="token" type="string">The public project token the tracking snippet sends (`wpk_` and 32 hex characters).</Property>
+  <Property name="allowedDomains" type="string[]">Hosts the project accepts events from, up to 20 (e.g. `example.com`, `*.example.com`). Empty accepts any.</Property>
+  <Property name="settings" type="object">`autocapture` (boolean), `maskingLevel` (`strict`, `balanced` or `relaxed`), `consentMode` (`required` or `none`), `recordingSampleRate` (0 to 1), `excludedUrls` (path patterns), `ipFilters` and `aiEnabled` (boolean).</Property>
+  <Property name="createdByUserId" type="string">The member who created the project.</Property>
+  <Property name="createdAt" type="timestamp">When the project was created.</Property>
+  <Property name="updatedAt" type="timestamp">When it last changed.</Property>
+</Properties>
+
+---
+
+## List projects {{ tag: 'GET', label: '/v1/panel/projects' }}
+
+<Row>
+  <Col>
+
+    Every project that is not deleted, oldest first, in one page.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/panel/projects">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/panel/projects \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "pnp_abc123",
+          "name": "Marketing site",
+          "kind": "website",
+          "status": "active",
+          "token": "wpk_3f9a1c7e5b2d4a6f8e0c1b3d5f7a9c2e",
+          "allowedDomains": ["example.com", "*.example.com"],
+          "settings": {
+            "autocapture": true,
+            "maskingLevel": "balanced",
+            "consentMode": "required",
+            "recordingSampleRate": 1,
+            "excludedUrls": [],
+            "ipFilters": [],
+            "aiEnabled": true
+          },
+          "createdByUserId": "user_abc123",
+          "createdAt": "2026-10-02T08:14:00.000Z",
+          "updatedAt": "2026-11-20T15:02:11.000Z"
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## The query spec
+
+A query is a typed spec, never SQL. The workspace comes from the key; the project from `projectId`. Every spec has a `kind` and the fields of that kind.
+
+### Common fields
+
+<Properties>
+  <Property name="kind" type="string">What to compute; see the kinds below. Required.</Property>
+  <Property name="projectId" type="string">The project. Required. An unknown or deleted project answers `404`.</Property>
+  <Property name="dateRange" type="object">A preset, `{ "preset": "7d" }`, with `today`, `7d`, `30d`, `90d` or `12m`; or days, `{ "from": "2026-11-01", "to": "2026-11-30" }`, both inclusive, in `timezone`. Default `{ "preset": "30d" }`. A range older than the plan keeps events for is shortened; the result says so in `range.clampedToRetention`.</Property>
+  <Property name="timezone" type="string">The time zone days and buckets are counted in. Default `UTC`.</Property>
+  <Property name="filters" type="object[]">Up to 20 filters, all of which must match. Not taken by `sessions` and `heatmap`.</Property>
+</Properties>
+
+An event in a spec is an event name (`Signed up`, or a `$` event the SDKs send such as `$pageview`) or a custom event as `@` and its id (`@pnce_abc123`). An event property is a property key or a computed property (`@pncp_abc123`).
+
+### Filters
+
+Each filter has a `source`:
+
+<Properties>
+  <Property name="column" type="filter">A standard column of the event: `field` is one of `path`, `url`, `host`, `title`, `referrer`, `referrer_host`, `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, `country`, `region`, `city`, `device_type`, `browser`, `os`, `el_selector` or `el_text`.</Property>
+  <Property name="event" type="filter">A property sent with the event, or a computed property: `key`.</Property>
+  <Property name="person" type="filter">A property of the person's latest profile: `key`.</Property>
+  <Property name="cohort" type="filter">Membership of a saved cohort: `cohortId`, and `negate: true` for people outside it.</Property>
+  <Property name="group" type="filter">A property of the event's group: `groupType` and `key`.</Property>
+  <Property name="group_key" type="filter">The event's group key itself: `groupType`.</Property>
+</Properties>
+
+Every source but `cohort` takes an `operator`: `eq`, `neq`, `contains`, `not_contains`, `gt`, `lt`, `is_set`, `is_not_set` or `in`, and a `value` (text, a number or a boolean). `is_set` and `is_not_set` take no value; `in` takes a list of up to 100.
+
+### Kinds
+
+| `kind` | What it answers | Its own fields |
+| --- | --- | --- |
+| `web` | The web overview: visitors, visits, page views, bounce rate, the series, and top lists (pages, sources, channels, UTM, countries, devices, browsers, operating systems) | `compare`, `limit` (1 to 50, default 10), `panels`, `goals` (up to 5), `cleanPaths` |
+| `trends` | Events over time, per series | `series` (1 to 5), `interval` (`hour`, `day`, `week` or `month`, default `day`), `breakdown` or `breakdowns` (up to 3), `compare`, `display`, `formulas` (up to 3), `formulaOnly`, `cleanPaths` |
+| `funnel` | Conversion through 2 to 10 steps | `steps`, `window` (default 7 days), `order` (`loose`, `strict` or `any`), `breakdown` or `breakdowns`, `exclusions` (up to 5), `holdConstant`, `aggregateBy`, `display` (`steps`, `trends` or `time_to_convert`), `interval` |
+| `funnel_correlation` | What sets the people who converted apart from those who dropped | The funnel's fields, and `limit` (1 to 50, default 10) |
+| `retention` | Who comes back after a first event | `firstEvent`, `returnEvent`, `interval` (`day`, `week` or `month`, default `week`), `periods` (1 to 30, default 8), `breakdown`, `mode` (`first_time` or `recurring`), `unbounded`, `aggregateBy` |
+| `flows` | The paths people take after or before an event | `anchor`, `direction` (`after` or `before`), `depth` (1 to 5, default 3), `scope` (`all`, `pageviews` or `custom`), `limit` (1 to 50, default 20), `cleanPaths` |
+| `stickiness` | How often the people who did an event do it | `event`, `interval` (`day` or `week`), `measure` (`intervals` or `count`), `aggregateBy` |
+| `lifecycle` | New, returning, resurrecting and dormant people per bucket | `event`, `interval` (`day`, `week` or `month`), `aggregateBy` |
+| `vitals` | Core Web Vitals from `$webvitals` events | `metric` (`lcp`, `inp`, `cls`, `fcp` or `ttfb`, default `lcp`), `percentile` (`p75`, `p90`, `p95` or `p99`, default `p75`), `interval`, `limit`, `cleanPaths` |
+| `impact` | Whether a launch moved a metric, adopters against everyone else | `launchEvent`, `launchDate`, `metric`, `windowDays` (1 to 90, default 28) |
+| `signal` | Which early events go with reaching a goal | `goal`, `candidates` (up to 20) or `topN` (1 to 20, default 10), `windowDays` (1 to 90, default 7) |
+| `sessions` | The recordings list: sessions with their metrics. Personal keys only, whose owner has `panel_recordings:read` | Filters of its own (duration, pages, countries, devices, events done, frustration, errors and more), `sort`, `limit` (1 to 100, default 25), `cursor` |
+| `heatmap` | Clicks, areas or scroll depth on a page | `type` (`click`, `area` or `scroll`), `deviceClass` (`desktop`, `tablet` or `mobile`), and `pageGroupId` or `urlPattern` |
+
+`cleanPaths` applies the project's path rules (`/users/123` becomes `/users/:id`) where pages are shown by path; left out, it is on.
+
+### A trends series
+
+<Properties>
+  <Property name="event" type="string">The event to count. Required.</Property>
+  <Property name="label" type="string">Up to 100 characters. Default: the event.</Property>
+  <Property name="math" type="string">`total` (default), `unique_users`, `unique_groups`, `sessions`, `avg_per_user`, `sum`, `avg`, `min` or `max`.</Property>
+  <Property name="property" type="string">The event property `sum`, `avg`, `min` and `max` calculate. Required for those.</Property>
+  <Property name="groupType" type="string">The group type `unique_groups` counts. Required for it.</Property>
+  <Property name="filters" type="object[]">Filters for this series only, on top of the spec's.</Property>
+</Properties>
+
+A breakdown splits by one value: `{ "source": "column", "field": "country" }`, or `event`, `person` or `group` with a `key` (and `groupType`). `limit` (1 to 25, default 10) keeps the top values; the rest are `Other`.
+
+---
+
+## Run a query {{ tag: 'POST', label: '/v1/panel/query' }}
+
+<Row>
+  <Col>
+
+    Run a [query spec](#the-query-spec) and get its result. The body is the spec itself, or the spec inside `{ "spec": … }`, up to 64 KB of JSON. A spec that does not validate answers `400`.
+
+    Results are cached for two minutes per project and spec: the same spec within that time answers `cached: true` with the result of the first run.
+
+    ### Response
+
+    <Properties>
+      <Property name="kind" type="string">The spec's kind.</Property>
+      <Property name="result" type="object">The result. Its shape depends on the kind; every kind has `range`, the time range it ran over after presets and retention were applied: `from`, `to`, `timezone`, `clampedToRetention`, and `previousFrom` and `previousTo` when it compares with the period before.</Property>
+      <Property name="dataAsOf" type="timestamp">When the analytics store was read.</Property>
+      <Property name="cached" type="boolean">Whether the result came from the cache.</Property>
+    </Properties>
+
+    A `trends` result has `interval` and one entry in `series` per series (and breakdown value): `seriesIndex`, `label`, `breakdownValue` (`null` without a breakdown), `total` (the measure over the whole range), `points` (`bucket` and `value`, empty buckets included as `0`) and `previous` (`null` unless `compare` is on).
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/panel/query">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/panel/query \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "kind": "trends",
+        "projectId": "pnp_abc123",
+        "dateRange": { "preset": "7d" },
+        "series": [
+          { "event": "Signed up", "math": "unique_users", "label": "Sign-ups" }
+        ],
+        "interval": "day"
+      }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "kind": "trends",
+        "result": {
+          "range": {
+            "from": "2026-12-09T00:00:00.000Z",
+            "to": "2026-12-15T09:30:00.000Z",
+            "timezone": "UTC",
+            "clampedToRetention": false,
+            "previousFrom": null,
+            "previousTo": null
+          },
+          "interval": "day",
+          "series": [
+            {
+              "seriesIndex": 0,
+              "label": "Sign-ups",
+              "breakdownValue": null,
+              "total": 41,
+              "points": [
+                { "bucket": "2026-12-09", "value": 6 },
+                { "bucket": "2026-12-10", "value": 8 },
+                { "bucket": "2026-12-11", "value": 5 },
+                { "bucket": "2026-12-12", "value": 7 },
+                { "bucket": "2026-12-13", "value": 3 },
+                { "bucket": "2026-12-14", "value": 9 },
+                { "bucket": "2026-12-15", "value": 3 }
+              ],
+              "previous": null
+            }
+          ]
+        },
+        "dataAsOf": "2026-12-15T09:30:00.000Z",
+        "cached": false
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## List event names {{ tag: 'GET', label: '/v1/panel/events' }}
+
+<Row>
+  <Col>
+
+    The event and property names a project has seen in the last 30 days, with what the team set for them in the app. Names the team set something for that were not seen recently are listed too, with `seen: false`. An unknown project answers `404`. Up to 500 event names, the most frequent first; property names in alphabetical order. The scan of the data is cached for about an hour; `scannedAt` says when it ran.
+
+    ### Required query parameters
+
+    <Properties>
+      <Property name="projectId" type="string">The project.</Property>
+    </Properties>
+
+    ### Response
+
+    `events` and `properties`, each a list of:
+
+    <Properties>
+      <Property name="name" type="string">The event or property name.</Property>
+      <Property name="seen" type="boolean">Whether it was seen in the last 30 days.</Property>
+      <Property name="count30d" type="number">How often the event was seen in the last 30 days. `null` for properties and for names not seen.</Property>
+      <Property name="description" type="string">The team's description, or `null`.</Property>
+      <Property name="hidden" type="boolean">Hidden by the team.</Property>
+      <Property name="verified" type="boolean">Marked as verified by the team.</Property>
+      <Property name="definitionId" type="string">The team's stored definition (e.g. `pne_abc123`), or `null` when there is none.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/panel/events">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/panel/events \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d projectId=pnp_abc123
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "events": [
+          {
+            "name": "$pageview",
+            "seen": true,
+            "count30d": 18234,
+            "description": null,
+            "hidden": false,
+            "verified": false,
+            "definitionId": null
+          },
+          {
+            "name": "Signed up",
+            "seen": true,
+            "count30d": 412,
+            "description": "A new account was created",
+            "hidden": false,
+            "verified": true,
+            "definitionId": "pne_abc123"
+          }
+        ],
+        "properties": [
+          {
+            "name": "plan",
+            "seen": true,
+            "count30d": null,
+            "description": null,
+            "hidden": false,
+            "verified": false,
+            "definitionId": null
+          }
+        ],
+        "scannedAt": "2026-12-15T08:00:00.000Z"
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## The cohort model
+
+A cohort is a saved filter on people, such as "on the trial plan and did not upgrade". It is evaluated when a query uses it. Cohorts are shared by the whole workspace.
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `pnc_abc123`).</Property>
+  <Property name="projectId" type="string">The project.</Property>
+  <Property name="name" type="string">The cohort's name.</Property>
+  <Property name="description" type="string">A description, or `null`.</Property>
+  <Property name="filter" type="object">`match` (`all` or `any`) and `conditions` (1 to 10). A condition is `person_property` (`key`, `operator`, `value`) or `performed` (`event`, `filters`, `withinDays`, `minCount`, and `negate` for "did not perform").</Property>
+  <Property name="ownerUserId" type="string">The member who made it.</Property>
+  <Property name="createdAt" type="timestamp">When it was created.</Property>
+  <Property name="updatedAt" type="timestamp">When it last changed.</Property>
+</Properties>
+
+---
+
+## List cohorts {{ tag: 'GET', label: '/v1/panel/cohorts' }}
+
+<Row>
+  <Col>
+
+    Up to 500 cohorts, by name. Use a cohort's `id` in a `cohort` filter, or as `cohortId` in [List people](#list-people).
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="projectId" type="string">Only this project's cohorts.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/panel/cohorts">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/panel/cohorts \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d projectId=pnp_abc123
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "pnc_abc123",
+          "projectId": "pnp_abc123",
+          "name": "Trial users",
+          "description": null,
+          "filter": {
+            "match": "all",
+            "conditions": [
+              { "type": "person_property", "key": "plan", "operator": "eq", "value": "trial" }
+            ]
+          },
+          "ownerUserId": "user_abc123",
+          "createdAt": "2026-11-04T10:12:00.000Z",
+          "updatedAt": "2026-11-04T10:12:00.000Z"
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## The person model
+
+A person is someone your site or app identified, with the latest properties it sent for them. People are tracked visitors, not WeldSuite members.
+
+### Properties
+
+<Properties>
+  <Property name="userId" type="string">The id your site or app identified the person with.</Property>
+  <Property name="email" type="string">The `$email` property, in lower case, or `null`.</Property>
+  <Property name="name" type="string">The `$name` property, or `null`.</Property>
+  <Property name="properties" type="object">The person's latest properties.</Property>
+  <Property name="anonIds" type="string[]">Anonymous ids linked to the person: devices, and visits before they were identified.</Property>
+  <Property name="firstSeen" type="timestamp">When the person was first seen.</Property>
+  <Property name="lastSeen" type="timestamp">When the person was last seen.</Property>
+</Properties>
+
+---
+
+## List people {{ tag: 'GET', label: '/v1/panel/people' }}
+
+<Row>
+  <Col>
+
+    A project's people, most recently seen first, cursor-paginated. See [Pagination](/pagination).
+
+    With `cohortId`, only the cohort's members are listed, and only the 500 most recently seen of them can be reached: a page past that answers `400`.
+
+    ### Required query parameters
+
+    <Properties>
+      <Property name="projectId" type="string">The project.</Property>
+    </Properties>
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="search" type="string">Matches the user id, email and name, up to 200 characters.</Property>
+      <Property name="cohortId" type="string">Only the members of this cohort.</Property>
+      <Property name="limit" type="integer">Number of people to return. Minimum 1, maximum 100, default 50.</Property>
+      <Property name="cursor" type="string">Cursor from `pagination.cursor` on the previous page.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/panel/people">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/panel/people \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d projectId=pnp_abc123 \
+      -d search=ada \
+      -d limit=25
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "userId": "customer-8812",
+          "email": "ada@example.com",
+          "name": "Ada Lovelace",
+          "properties": {
+            "$email": "ada@example.com",
+            "$name": "Ada Lovelace",
+            "plan": "pro"
+          },
+          "anonIds": ["a_5f2c9e41-7b3d-4c8a-9e10-2d6f8a4b7c35"],
+          "firstSeen": "2026-09-14T10:02:31.000Z",
+          "lastSeen": "2026-12-14T16:45:09.000Z"
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Get a person {{ tag: 'GET', label: '/v1/panel/people/:distinctId' }}
+
+<Row>
+  <Col>
+
+    One person's profile with their recent activity. The id in the path is the person's user id or one of their anonymous ids, URL-encoded, up to 255 characters. Answers `404` when the project has no such person.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="distinctId" type="string">The user id or an anonymous id.</Property>
+    </Properties>
+
+    ### Required query parameters
+
+    <Properties>
+      <Property name="projectId" type="string">The project.</Property>
+    </Properties>
+
+    ### Response
+
+    <Properties>
+      <Property name="projectId" type="string">The project.</Property>
+      <Property name="person" type="object">The [person](#the-person-model).</Property>
+      <Property name="recentEvents" type="object[]">Up to 25 of their events from the last 90 days, newest first, without page leaves and identity links: `eventId`, `name`, `ts`, `path`, `url`, `title`, `sessionId`, `detail` (an error message or the clicked element's text) and `properties`.</Property>
+      <Property name="sessions" type="object[]">Their latest recordings, up to 10. Empty unless the key may watch recordings (see [Who a key reads as](#who-a-key-reads-as)).</Property>
+      <Property name="eventCount90d" type="number">How many events they did in the last 90 days.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/panel/people/:distinctId">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/panel/people/customer-8812 \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d projectId=pnp_abc123
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "projectId": "pnp_abc123",
+        "person": {
+          "userId": "customer-8812",
+          "email": "ada@example.com",
+          "name": "Ada Lovelace",
+          "properties": {
+            "$email": "ada@example.com",
+            "$name": "Ada Lovelace",
+            "plan": "pro"
+          },
+          "anonIds": ["a_5f2c9e41-7b3d-4c8a-9e10-2d6f8a4b7c35"],
+          "firstSeen": "2026-09-14T10:02:31.000Z",
+          "lastSeen": "2026-12-14T16:45:09.000Z"
+        },
+        "recentEvents": [
+          {
+            "eventId": "4b1d6c2e-8f3a-4e7b-9c51-2a6d0e8f7b13",
+            "name": "Signed up",
+            "ts": "2026-12-14T16:45:09.000Z",
+            "path": "/signup",
+            "url": "https://example.com/signup",
+            "title": "Sign up",
+            "sessionId": "s_9a3e7c41-2b6d-4f80-8e15-7d2c9b0a6f34",
+            "detail": null,
+            "properties": { "plan": "pro" }
+          }
+        ],
+        "sessions": [],
+        "eventCount90d": 214
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## The group model
+
+A group is an account your events belong to, such as a company: events carry the group's key in the `$group_<type>` property.
+
+### Properties
+
+<Properties>
+  <Property name="groupType" type="string">The group type, such as `company`: lower-case letters, digits and `_`.</Property>
+  <Property name="groupKey" type="string">The group's key within its type.</Property>
+  <Property name="name" type="string">The `$name` or `name` property, or `null`.</Property>
+  <Property name="properties" type="object">The group's latest properties.</Property>
+  <Property name="firstSeen" type="timestamp">When the group was first seen.</Property>
+  <Property name="lastSeen" type="timestamp">When the group was last seen.</Property>
+</Properties>
+
+---
+
+## List groups {{ tag: 'GET', label: '/v1/panel/groups' }}
+
+<Row>
+  <Col>
+
+    One type's groups in a project, most recently seen first, cursor-paginated. See [Pagination](/pagination).
+
+    ### Required query parameters
+
+    <Properties>
+      <Property name="projectId" type="string">The project.</Property>
+      <Property name="type" type="string">The group type, such as `company`.</Property>
+    </Properties>
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="search" type="string">Matches the key and the `$name` or `name` property, up to 200 characters.</Property>
+      <Property name="limit" type="integer">Number of groups to return. Minimum 1, maximum 100, default 50.</Property>
+      <Property name="cursor" type="string">Cursor from `pagination.cursor` on the previous page.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/panel/groups">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/panel/groups \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d projectId=pnp_abc123 \
+      -d type=company
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "groupType": "company",
+          "groupKey": "acme",
+          "name": "Acme Inc.",
+          "properties": { "name": "Acme Inc.", "plan": "enterprise" },
+          "firstSeen": "2026-08-30T12:00:41.000Z",
+          "lastSeen": "2026-12-15T07:58:12.000Z"
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Get a group {{ tag: 'GET', label: '/v1/panel/groups/:type/:key' }}
+
+<Row>
+  <Col>
+
+    One group's profile, its recent events and its most active people. The key goes in the path URL-encoded (`acme%20inc`). A group with events in that time but no profile is answered with `hasProfile: false`; a group with neither answers `404`.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="type" type="string">The group type.</Property>
+      <Property name="key" type="string">The group key, up to 255 characters.</Property>
+    </Properties>
+
+    ### Required query parameters
+
+    <Properties>
+      <Property name="projectId" type="string">The project.</Property>
+    </Properties>
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="days" type="integer">How many days of activity to read, today included. Minimum 7, maximum 365, default 90.</Property>
+    </Properties>
+
+    ### Response
+
+    <Properties>
+      <Property name="projectId" type="string">The project.</Property>
+      <Property name="group" type="object">The [group](#the-group-model).</Property>
+      <Property name="hasProfile" type="boolean">Whether the group has a profile, or is only known from its events.</Property>
+      <Property name="days" type="integer">The days read.</Property>
+      <Property name="recentEvents" type="object[]">Up to 25 of the group's events in that time, newest first, in the shape of a person's `recentEvents`.</Property>
+      <Property name="eventCount" type="number">The group's events in that time.</Property>
+      <Property name="members" type="object[]">Up to 50 of its people, most recently seen first: `distinctId`, `lastSeen` and `eventCount`.</Property>
+      <Property name="memberCount" type="number">How many people did events for the group in that time.</Property>
+      <Property name="crmCompany" type="object">The WeldCRM company the group matches (`id`, `name`, `domain`), or `null`. Matched only when the group type names the property to match on, and only for a personal key whose owner can read companies; a workspace key always gets `null`.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/panel/groups/:type/:key">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/panel/groups/company/acme \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d projectId=pnp_abc123 \
+      -d days=30
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "projectId": "pnp_abc123",
+        "group": {
+          "groupType": "company",
+          "groupKey": "acme",
+          "name": "Acme Inc.",
+          "properties": { "name": "Acme Inc.", "plan": "enterprise" },
+          "firstSeen": "2026-08-30T12:00:41.000Z",
+          "lastSeen": "2026-12-15T07:58:12.000Z"
+        },
+        "hasProfile": true,
+        "days": 30,
+        "recentEvents": [
+          {
+            "eventId": "8c2f4a1d-3e6b-4d9a-b7c0-5f1e2a8d6c49",
+            "name": "Invoice sent",
+            "ts": "2026-12-15T07:58:12.000Z",
+            "path": "/invoices",
+            "url": "https://app.example.com/invoices",
+            "title": "Invoices",
+            "sessionId": null,
+            "detail": null,
+            "properties": { "$group_company": "acme" }
+          }
+        ],
+        "eventCount": 1840,
+        "members": [
+          {
+            "distinctId": "customer-8812",
+            "lastSeen": "2026-12-15T07:58:12.000Z",
+            "eventCount": 312
+          }
+        ],
+        "memberCount": 14,
+        "crmCompany": null
+      }
+    }
+    ```
+
+  </Col>
+</Row>

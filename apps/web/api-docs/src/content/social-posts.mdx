@@ -1,0 +1,354 @@
+export const metadata = {
+  title: 'Social posts',
+  description:
+    'Create, read, update and delete WeldSocial posts: the drafts a team writes, plans and approves.',
+}
+
+# Social posts
+
+A social post is a post planned in WeldSocial: its text, the [accounts](/social-accounts) it is meant for, its [media](/social-media), its [campaign](/social-campaigns) and where it stands in the team's workflow. WeldSocial plans posts; it does not publish them, and nothing on this page sends anything to a social network. Reads require the `social_posts:read` scope; creating, updating and deleting require `social_posts:write`. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+<Note>
+  The API stores the `status` you send and runs no workflow on it. Setting `pending_approval` does not open an approval request, and `scheduled` or `published` posts nothing: WeldSuite has no connection to the social networks.
+</Note>
+
+---
+
+## The post model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `socp_abc123`).</Property>
+  <Property name="title" type="string">An internal title, up to 255 characters, or `null`.</Property>
+  <Property name="content" type="string">The post text. An empty string when none was given.</Property>
+  <Property name="postType" type="string">`post` (the default), `story`, `reel`, `thread`, `carousel` or `poll`.</Property>
+  <Property name="status" type="string">See [statuses](#post-statuses). `draft` unless a request sets another.</Property>
+  <Property name="targetAccountIds" type="string[]">The [social accounts](/social-accounts) the post is meant for. An empty array when none were given.</Property>
+  <Property name="platformContent" type="object[]">Versions of the post per account, as JSON, or `null`.</Property>
+  <Property name="mediaIds" type="string[]">The [media](/social-media) that go with the post, or `null`.</Property>
+  <Property name="scheduledAt" type="timestamp">When the post is planned for, or `null`. The API cannot set it.</Property>
+  <Property name="publishedAt" type="timestamp">When the post went out, or `null`. WeldSuite does not publish, so it never fills this, and the API cannot set it.</Property>
+  <Property name="timezone" type="string">The time zone the post is planned in, up to 50 characters. Default `UTC`.</Property>
+  <Property name="queuePosition" type="integer">The order among posts planned for the same time, or `null`.</Property>
+  <Property name="hashtagSettings" type="object">Hashtag settings, as JSON, or `null`.</Property>
+  <Property name="linkSettings" type="object">Link settings, as JSON, or `null`.</Property>
+  <Property name="pollConfig" type="object">The poll of a `poll` post, as JSON, or `null`.</Property>
+  <Property name="location" type="object">A location tag, as JSON, or `null`.</Property>
+  <Property name="firstComment" type="object">A first comment to go with the post, as JSON, or `null`.</Property>
+  <Property name="mentions" type="string[]">Mentions, or `null`.</Property>
+  <Property name="createdByUserId" type="string">Who created the post: the member who owns a personal key, or the id of a workspace key.</Property>
+  <Property name="lastEditedByUserId" type="string">The last editor, or `null`. Requests through the API do not set it.</Property>
+  <Property name="approvalRequestedAt" type="timestamp">When the post was submitted for approval in WeldSocial, or `null`.</Property>
+  <Property name="approvedAt" type="timestamp">When it was approved in WeldSocial, or `null`.</Property>
+  <Property name="approvedByUserId" type="string">Who approved it, or `null`.</Property>
+  <Property name="rejectedAt" type="timestamp">When it was rejected in WeldSocial, or `null`.</Property>
+  <Property name="rejectedByUserId" type="string">Who rejected it, or `null`.</Property>
+  <Property name="rejectionReason" type="string">Why it was rejected or sent back for changes, or `null`.</Property>
+  <Property name="calendarColor" type="string">A colour for the content calendar, up to 20 characters, or `null`.</Property>
+  <Property name="campaignId" type="string">The [campaign](/social-campaigns) the post belongs to, or `null`.</Property>
+  <Property name="labels" type="string[]">Labels, or `null`.</Property>
+  <Property name="tags" type="string[]">Tags, or `null`.</Property>
+  <Property name="internalNotes" type="string">Notes for the team, or `null`.</Property>
+  <Property name="metadata" type="object">Your own JSON, or `null`.</Property>
+  <Property name="createdAt" type="timestamp">When the post was created.</Property>
+  <Property name="updatedAt" type="timestamp">When the post was last changed.</Property>
+</Properties>
+
+Responses also carry `deletedAt`, always `null` because deleted posts are not returned, and fields for publishing that WeldSuite does not fill: `publishAttempts`, `lastPublishError`, `lastPublishAttemptAt`, `creditsConsumed`, `creditTransactionId` and `postpeerPostId`.
+
+### Post statuses {{ id: 'post-statuses' }}
+
+| `status` | Meaning |
+|----------|---------|
+| `draft` | Being written. The default. A post rejected in WeldSocial goes back to `draft`. |
+| `pending_approval` | Submitted for approval in WeldSocial. |
+| `approved` | Approved in WeldSocial. |
+| `scheduled` | Planned for a time. WeldSocial's calendar and queue show these posts. |
+| `publishing`, `published`, `failed` | Publishing states. WeldSuite does not publish, so it never sets them. |
+| `cancelled` | Called off. |
+
+A request with any other `status` fails.
+
+---
+
+## List posts {{ tag: 'GET', label: '/v1/social-posts' }}
+
+<Row>
+  <Col>
+
+    A cursor-paginated list of posts, newest first. Deleted posts are left out.
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="status" type="string">Only posts with this `status`. A value that is not a status matches nothing.</Property>
+      <Property name="campaignId" type="string">Only posts in this campaign.</Property>
+      <Property name="limit" type="integer">Items per page. Default 50, max 200.</Property>
+      <Property name="cursor" type="string">The `cursor` of the previous page. One that names no post starts from the first page.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/social-posts">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/social-posts \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d status=draft \
+      -d campaignId=socc_abc123
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "socp_abc123",
+          "createdAt": "2026-12-01T09:30:00.000Z",
+          "updatedAt": "2026-12-01T09:30:00.000Z",
+          "title": "Spring launch teaser",
+          "content": "Something new is coming to Acme on 1 March. Stay tuned.",
+          "postType": "post",
+          "status": "draft",
+          "targetAccountIds": ["soca_abc123", "soca_def456"],
+          "mediaIds": ["smed_abc123"],
+          "scheduledAt": null,
+          "timezone": "UTC",
+          "createdByUserId": "user_abc123",
+          "campaignId": "socc_abc123",
+          "labels": ["launch"]
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Create a post {{ tag: 'POST', label: '/v1/social-posts' }}
+
+<Row>
+  <Col>
+
+    Create a post. Every attribute is optional: a post without `content` gets an empty one, and one without accounts an empty `targetAccountIds`. `createdByUserId` is set to the member who owns a personal key, or to the workspace key's id. Returns `201` with the post, and publishes a `social_post.created` event.
+
+    Account, media and campaign ids are stored as given; the API does not check that they exist.
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="title" type="string">Up to 255 characters.</Property>
+      <Property name="content" type="string">The post text.</Property>
+      <Property name="postType" type="string">`post` (the default), `story`, `reel`, `thread`, `carousel` or `poll`.</Property>
+      <Property name="status" type="string">One of the [statuses](#post-statuses). Default `draft`.</Property>
+      <Property name="targetAccountIds" type="string[]">Ids of [social accounts](/social-accounts).</Property>
+      <Property name="accountIds" type="string[]">An older name for `targetAccountIds`, used only when `targetAccountIds` is left out.</Property>
+      <Property name="mediaIds" type="string[]">Ids of [media](/social-media).</Property>
+      <Property name="campaignId" type="string">A [campaign](/social-campaigns) id, or `null`.</Property>
+      <Property name="timezone" type="string">Up to 50 characters. Default `UTC`.</Property>
+      <Property name="labels" type="string[]">Labels.</Property>
+      <Property name="tags" type="string[]">Tags.</Property>
+      <Property name="internalNotes" type="string">Notes for the team.</Property>
+      <Property name="metadata" type="object">Your own JSON.</Property>
+    </Properties>
+
+    Other properties of the [post model](#the-post-model), such as `platformContent`, `hashtagSettings` or `calendarColor`, are stored as sent; keys the model does not have are ignored. `id`, `createdAt`, `updatedAt`, `deletedAt` and `createdByUserId` are set by WeldSuite.
+
+    Timestamps cannot be set through the API: a request that sends a date for `scheduledAt`, `publishedAt` or another timestamp fails with `500`.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/social-posts">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/social-posts \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "title": "Spring launch teaser",
+        "content": "Something new is coming to Acme on 1 March. Stay tuned.",
+        "targetAccountIds": ["soca_abc123", "soca_def456"],
+        "mediaIds": ["smed_abc123"],
+        "campaignId": "socc_abc123",
+        "labels": ["launch"],
+        "internalNotes": "Check the date with product before approval."
+      }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response (201)' }}
+    {
+      "data": {
+        "id": "socp_abc123",
+        "createdAt": "2026-12-01T09:30:00.000Z",
+        "updatedAt": "2026-12-01T09:30:00.000Z",
+        "deletedAt": null,
+        "title": "Spring launch teaser",
+        "content": "Something new is coming to Acme on 1 March. Stay tuned.",
+        "postType": "post",
+        "status": "draft",
+        "targetAccountIds": ["soca_abc123", "soca_def456"],
+        "platformContent": null,
+        "mediaIds": ["smed_abc123"],
+        "scheduledAt": null,
+        "publishedAt": null,
+        "timezone": "UTC",
+        "queuePosition": null,
+        "hashtagSettings": null,
+        "linkSettings": null,
+        "pollConfig": null,
+        "location": null,
+        "firstComment": null,
+        "mentions": null,
+        "createdByUserId": "user_abc123",
+        "lastEditedByUserId": null,
+        "approvalRequestedAt": null,
+        "approvedAt": null,
+        "approvedByUserId": null,
+        "rejectedAt": null,
+        "rejectedByUserId": null,
+        "rejectionReason": null,
+        "publishAttempts": 0,
+        "lastPublishError": null,
+        "lastPublishAttemptAt": null,
+        "creditsConsumed": 0,
+        "creditTransactionId": null,
+        "postpeerPostId": null,
+        "calendarColor": null,
+        "campaignId": "socc_abc123",
+        "labels": ["launch"],
+        "tags": null,
+        "internalNotes": "Check the date with product before approval.",
+        "metadata": null
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Get a post {{ tag: 'GET', label: '/v1/social-posts/:id' }}
+
+<Row>
+  <Col>
+
+    A post by id. Answers `404` when there is no such post or it was deleted.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/social-posts/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/social-posts/socp_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "socp_abc123",
+        "createdAt": "2026-12-01T09:30:00.000Z",
+        "updatedAt": "2026-12-02T14:05:00.000Z",
+        "title": "Spring launch teaser",
+        "content": "Something new is coming to Acme on 1 March. Stay tuned.",
+        "postType": "post",
+        "status": "approved",
+        "targetAccountIds": ["soca_abc123", "soca_def456"],
+        "mediaIds": ["smed_abc123"],
+        "createdByUserId": "user_abc123",
+        "approvalRequestedAt": "2026-12-01T10:00:00.000Z",
+        "approvedAt": "2026-12-02T14:05:00.000Z",
+        "approvedByUserId": "user_def456",
+        "campaignId": "socc_abc123"
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Update a post {{ tag: 'PATCH', label: '/v1/social-posts/:id' }}
+
+<Row>
+  <Col>
+
+    Change a post. Send only what changes; the attributes are those of [Create a post](#create-a-post), with the same limits on timestamps. `campaignId: null` takes the post out of its campaign. `accountIds` is ignored here: send `targetAccountIds`.
+
+    Answers `404` when there is no such post or it was deleted. Publishes a `social_post.updated` event.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="PATCH" label="/v1/social-posts/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X PATCH https://api.weldsuite.eu/v1/social-posts/socp_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "content": "Something new is coming to Acme on 1 March. Sign up for early access.",
+        "campaignId": null
+      }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "socp_abc123",
+        "updatedAt": "2026-12-03T08:15:00.000Z",
+        "content": "Something new is coming to Acme on 1 March. Sign up for early access.",
+        "status": "approved",
+        "campaignId": null
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Delete a post {{ tag: 'DELETE', label: '/v1/social-posts/:id' }}
+
+<Row>
+  <Col>
+
+    Delete a post. It no longer appears in lists or reads. Returns `204 No Content`, or `404` when there is no such post. Publishes a `social_post.deleted` event.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="DELETE" label="/v1/social-posts/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X DELETE https://api.weldsuite.eu/v1/social-posts/socp_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```text {{ title: 'Response' }}
+    204 No Content
+    ```
+
+  </Col>
+</Row>

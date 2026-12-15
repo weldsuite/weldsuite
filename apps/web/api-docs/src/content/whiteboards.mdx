@@ -1,17 +1,17 @@
 export const metadata = {
   title: 'Whiteboards',
   description:
-    'On this page, we will dive into the whiteboard endpoints you can use to manage WeldFlow project whiteboards programmatically.',
+    'On this page, we will dive into the whiteboard endpoints you can use to read and write the old WeldFlow project whiteboards programmatically.',
 }
 
 # Whiteboards
 
-Whiteboards are collaborative infinite-canvas boards linked to a WeldFlow project. Each board stores its drawing data as a structured blob. Mutations require the `whiteboards:write` scope; reads require `whiteboards:read`. {{ className: 'lead' }}
+Whiteboards are WeldFlow's old project whiteboards: a canvas of elements that belongs to one project. Mutations require the `whiteboards:write` scope; reads require `whiteboards:read`. {{ className: 'lead' }}
 
 <ResourceVersionBanner />
 
 <Note>
-  Deprecated. WeldFlow's project whiteboards are WeldBoard boards now: use the [Boards](/boards) endpoints, which also reach frames, cards, mind maps and the boards in WeldDrive. These endpoints keep working on a project's boards, in the old elements format; what that format cannot show is left out of a read and left alone by a write.
+  Project whiteboards are WeldBoard boards now. These endpoints reach only the old whiteboard records, in the format they were saved in. A board made in WeldBoard is not one of them. An old whiteboard becomes a WeldBoard board the first time someone opens it; from then on WeldBoard no longer reads the old record, so what these endpoints write to it does not show on the board.
 </Note>
 
 ---
@@ -21,12 +21,16 @@ Whiteboards are collaborative infinite-canvas boards linked to a WeldFlow projec
 ### Properties
 
 <Properties>
-  <Property name="id" type="string">Unique identifier (e.g. `wb_abc123`).</Property>
-  <Property name="name" type="string">Whiteboard display name.</Property>
-  <Property name="projectId" type="string">ID of the parent project.</Property>
-  <Property name="data" type="object">Canvas drawing data blob (format is internal and subject to change).</Property>
+  <Property name="id" type="string">Unique identifier (e.g. `pwb_abc123`).</Property>
+  <Property name="projectId" type="string">ID of the project the whiteboard belongs to.</Property>
+  <Property name="name" type="string">The whiteboard's name, up to 255 characters.</Property>
+  <Property name="elements" type="array">The elements on the canvas, or `null`. The format is the drawing app's own.</Property>
+  <Property name="appState" type="object">The canvas's view settings, or `null`.</Property>
+  <Property name="version" type="integer">The whiteboard's version number.</Property>
+  <Property name="lastEditedBy" type="string">User ID of the last person to edit it, or `null`.</Property>
   <Property name="createdAt" type="timestamp">When the whiteboard was created.</Property>
   <Property name="updatedAt" type="timestamp">When the whiteboard was last updated.</Property>
+  <Property name="deletedAt" type="timestamp">Always `null`: deleted whiteboards are not returned.</Property>
 </Properties>
 
 ---
@@ -36,14 +40,15 @@ Whiteboards are collaborative infinite-canvas boards linked to a WeldFlow projec
 <Row>
   <Col>
 
-    Retrieve a cursor-paginated list of whiteboards.
+    Retrieve a cursor-paginated list of whiteboards, newest first. Deleted whiteboards are left out.
 
     ### Optional query parameters
 
     <Properties>
-      <Property name="limit" type="integer">Items per page (max 100).</Property>
-      <Property name="cursor" type="string">Pagination cursor.</Property>
-      <Property name="projectId" type="string">Filter by project.</Property>
+      <Property name="projectId" type="string">Only the whiteboards of this project.</Property>
+      <Property name="search" type="string">Words that must all appear in the name, in any case.</Property>
+      <Property name="limit" type="integer">Items per page, 1 to 200. Default 50.</Property>
+      <Property name="cursor" type="string">Pagination cursor from the previous page.</Property>
     </Properties>
 
   </Col>
@@ -63,12 +68,19 @@ Whiteboards are collaborative infinite-canvas boards linked to a WeldFlow projec
     {
       "data": [
         {
-          "id": "wb_abc123",
+          "id": "pwb_abc123",
+          "projectId": "proj_abc123",
           "name": "Main Whiteboard",
-          "projectId": "proj_abc123"
+          "elements": [],
+          "appState": null,
+          "version": 1,
+          "lastEditedBy": null,
+          "createdAt": "2026-09-14T08:00:00.000Z",
+          "updatedAt": "2026-09-14T08:00:00.000Z",
+          "deletedAt": null
         }
       ],
-      "pagination": { "totalCount": 2, "hasMore": false, "cursor": null }
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
     }
     ```
 
@@ -82,14 +94,20 @@ Whiteboards are collaborative infinite-canvas boards linked to a WeldFlow projec
 <Row>
   <Col>
 
-    Create a new whiteboard.
+    Create a whiteboard in a project. Returns `201` with the whiteboard and publishes a `project_whiteboard.created` event.
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="projectId" type="string">The project it belongs to.</Property>
+    </Properties>
 
     ### Optional attributes
 
     <Properties>
-      <Property name="name" type="string">Display name (defaults to `Main Whiteboard`).</Property>
-      <Property name="projectId" type="string">Parent project ID.</Property>
-      <Property name="data" type="object">Initial canvas data.</Property>
+      <Property name="name" type="string">Up to 255 characters. Default `Main Whiteboard`.</Property>
+      <Property name="elements" type="array">The elements on the canvas.</Property>
+      <Property name="appState" type="object">The canvas's view settings.</Property>
     </Properties>
 
   </Col>
@@ -102,21 +120,26 @@ Whiteboards are collaborative infinite-canvas boards linked to a WeldFlow projec
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{
-        "name": "Architecture Diagram",
+        "name": "Architecture diagram",
         "projectId": "proj_abc123"
       }'
     ```
 
     </CodeGroup>
 
-    ```json {{ title: 'Response' }}
+    ```json {{ title: 'Response (201)' }}
     {
       "data": {
-        "id": "wb_new456",
-        "name": "Architecture Diagram",
+        "id": "pwb_m4k2x9a1b7c3d5e8",
         "projectId": "proj_abc123",
-        "createdAt": "2024-12-01T14:00:00Z",
-        "updatedAt": "2024-12-01T14:00:00Z"
+        "name": "Architecture diagram",
+        "elements": null,
+        "appState": null,
+        "version": 1,
+        "lastEditedBy": null,
+        "createdAt": "2026-12-15T14:00:00.000Z",
+        "updatedAt": "2026-12-15T14:00:00.000Z",
+        "deletedAt": null
       }
     }
     ```
@@ -131,15 +154,15 @@ Whiteboards are collaborative infinite-canvas boards linked to a WeldFlow projec
 <Row>
   <Col>
 
-    Retrieve a single whiteboard by ID, including its canvas data.
+    Retrieve one whiteboard, with its elements. Answers `404` when there is no whiteboard with this id, or it was deleted.
 
   </Col>
   <Col sticky>
 
-    <CodeGroup title="Request" tag="GET" label="/v1/whiteboards/wb_abc123">
+    <CodeGroup title="Request" tag="GET" label="/v1/whiteboards/pwb_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.eu/v1/whiteboards/wb_abc123 \
+    curl https://api.weldsuite.eu/v1/whiteboards/pwb_abc123 \
       -H "Authorization: Bearer wsk_your_api_key"
     ```
 
@@ -148,10 +171,16 @@ Whiteboards are collaborative infinite-canvas boards linked to a WeldFlow projec
     ```json {{ title: 'Response' }}
     {
       "data": {
-        "id": "wb_abc123",
-        "name": "Main Whiteboard",
+        "id": "pwb_abc123",
         "projectId": "proj_abc123",
-        "data": null
+        "name": "Main Whiteboard",
+        "elements": [],
+        "appState": null,
+        "version": 1,
+        "lastEditedBy": null,
+        "createdAt": "2026-09-14T08:00:00.000Z",
+        "updatedAt": "2026-09-14T08:00:00.000Z",
+        "deletedAt": null
       }
     }
     ```
@@ -166,18 +195,18 @@ Whiteboards are collaborative infinite-canvas boards linked to a WeldFlow projec
 <Row>
   <Col>
 
-    Partially update a whiteboard.
+    Change a whiteboard. Send only the attributes to change: `name`, `projectId`, `elements` or `appState`. Answers `404` when there is no whiteboard with this id, or it was deleted. Publishes a `project_whiteboard.updated` event.
 
   </Col>
   <Col sticky>
 
-    <CodeGroup title="Request" tag="PATCH" label="/v1/whiteboards/wb_abc123">
+    <CodeGroup title="Request" tag="PATCH" label="/v1/whiteboards/pwb_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl -X PATCH https://api.weldsuite.eu/v1/whiteboards/wb_abc123 \
+    curl -X PATCH https://api.weldsuite.eu/v1/whiteboards/pwb_abc123 \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
-      -d '{ "name": "Architecture Diagram v2" }'
+      -d '{ "name": "Architecture diagram v2" }'
     ```
 
     </CodeGroup>
@@ -185,9 +214,11 @@ Whiteboards are collaborative infinite-canvas boards linked to a WeldFlow projec
     ```json {{ title: 'Response' }}
     {
       "data": {
-        "id": "wb_abc123",
-        "name": "Architecture Diagram v2",
-        "updatedAt": "2024-12-01T15:00:00Z"
+        "id": "pwb_abc123",
+        "projectId": "proj_abc123",
+        "name": "Architecture diagram v2",
+        "version": 1,
+        "updatedAt": "2026-12-15T15:00:00.000Z"
       }
     }
     ```
@@ -202,15 +233,15 @@ Whiteboards are collaborative infinite-canvas boards linked to a WeldFlow projec
 <Row>
   <Col>
 
-    Delete a whiteboard. Returns `204 No Content`.
+    Delete a whiteboard. It is no longer returned. Returns `204 No Content`, or `404` when there is no whiteboard with this id. Publishes a `project_whiteboard.deleted` event.
 
   </Col>
   <Col sticky>
 
-    <CodeGroup title="Request" tag="DELETE" label="/v1/whiteboards/wb_abc123">
+    <CodeGroup title="Request" tag="DELETE" label="/v1/whiteboards/pwb_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl -X DELETE https://api.weldsuite.eu/v1/whiteboards/wb_abc123 \
+    curl -X DELETE https://api.weldsuite.eu/v1/whiteboards/pwb_abc123 \
       -H "Authorization: Bearer wsk_your_api_key"
     ```
 

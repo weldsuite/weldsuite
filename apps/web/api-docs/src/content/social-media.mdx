@@ -1,0 +1,300 @@
+export const metadata = {
+  title: 'Social media',
+  description:
+    'Create, read, update and delete WeldSocial media: the images, videos and GIFs that go with posts.',
+}
+
+# Social media
+
+Social media are the images, videos and GIFs that go with [posts](/social-posts), which list them in `mediaIds`. Through the API a media item is a record that points to a file by its URL: these endpoints do not upload, fetch or process files. They use the post scopes: reads require `social_posts:read`; creating, updating and deleting require `social_posts:write`. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+---
+
+## The media model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `smed_abc123`).</Property>
+  <Property name="fileName" type="string">The file name, up to 500 characters.</Property>
+  <Property name="originalName" type="string">The name the file came with, up to 500 characters. The `fileName` unless a request set another.</Property>
+  <Property name="mimeType" type="string">The MIME type, up to 255 characters (e.g. `image/png`).</Property>
+  <Property name="fileSize" type="integer">The size in bytes. `0` when none was given.</Property>
+  <Property name="mediaType" type="string">`image`, `video` or `gif`.</Property>
+  <Property name="url" type="string">The file's address, up to 1,000 characters, or `null`.</Property>
+  <Property name="storagePath" type="string">Where the file is: `url:` followed by the URL for an item created with one, else `social-media/` followed by the item's id and file name, unless a request set another.</Property>
+  <Property name="storageProvider" type="string">`url` for an item created with a URL, else `r2`, unless a request set another.</Property>
+  <Property name="status" type="string">`uploading`, `processing`, `ready`, `error` or `deleted`. `ready` for an item created with a URL, else `uploading` unless a request set another. WeldSuite does not change it on its own, except to `deleted` when the item is deleted.</Property>
+  <Property name="thumbnailUrl" type="string">A thumbnail's address, up to 1,000 characters, or `null`.</Property>
+  <Property name="altText" type="string">A description of the image for people who cannot see it, or `null`.</Property>
+  <Property name="description" type="string">A description, or `null`.</Property>
+  <Property name="tags" type="string[]">Tags, or `null`.</Property>
+  <Property name="uploadedByUserId" type="string">Who added the item: the member who owns a personal key, or the id of a workspace key.</Property>
+  <Property name="metadata" type="object">Your own JSON, or `null`.</Property>
+  <Property name="createdAt" type="timestamp">When the item was created.</Property>
+  <Property name="updatedAt" type="timestamp">When the item was last changed.</Property>
+</Properties>
+
+Responses also carry `deletedAt`, always `null` because deleted items are not returned, and `fileKey`, `bucket`, `thumbnails`, `dimensions`, `videoMetadata`, `processingError`, `processedAt`, `folderId`, `usageCount`, `lastUsedAt`, `platformCompatibility` and `checksum`. WeldSuite does not compute these: they hold their defaults (`usageCount` is `0`, the rest `null`) or what a request stored.
+
+---
+
+## List media {{ tag: 'GET', label: '/v1/social-media' }}
+
+<Row>
+  <Col>
+
+    A cursor-paginated list of media items, newest first. Deleted items are left out.
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="mediaType" type="string">Only items of this type: `image`, `video` or `gif`. Any other value fails.</Property>
+      <Property name="status" type="string">Only items with this `status`. Must be one of the statuses above; any other value fails.</Property>
+      <Property name="limit" type="integer">Items per page. Default 50, max 200.</Property>
+      <Property name="cursor" type="string">The `cursor` of the previous page. One that names no item starts from the first page.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/social-media">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/social-media \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d mediaType=image
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "smed_abc123",
+          "createdAt": "2026-12-01T09:10:00.000Z",
+          "updatedAt": "2026-12-01T09:10:00.000Z",
+          "fileName": "spring-teaser.png",
+          "originalName": "spring-teaser.png",
+          "mimeType": "image/png",
+          "fileSize": 482113,
+          "mediaType": "image",
+          "storagePath": "url:https://cdn.acme.example/social/spring-teaser.png",
+          "url": "https://cdn.acme.example/social/spring-teaser.png",
+          "storageProvider": "url",
+          "status": "ready",
+          "uploadedByUserId": "user_abc123",
+          "altText": "The new Acme robot arm on a white background"
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Create a media item {{ tag: 'POST', label: '/v1/social-media' }}
+
+<Row>
+  <Col>
+
+    Add a media item. Give the file's `url`: the item is then `ready` and points to that address. Without a `url` the item is only a record with the status `uploading`, as the API cannot receive the file itself. `uploadedByUserId` is set to the member who owns a personal key, or to the workspace key's id. Returns `201` with the item, and publishes a `social_media.created` event.
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="fileName" type="string">Up to 500 characters. Its extension decides `mediaType` and `mimeType` when those are left out.</Property>
+    </Properties>
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="url" type="string">The file's address, up to 1,000 characters.</Property>
+      <Property name="mediaType" type="string">`image`, `video` or `gif`. Left out, or any other value: `video` for a `.mp4`, `.webm` or `.mov` file, `gif` for a `.gif` file, else `image`.</Property>
+      <Property name="mimeType" type="string">The MIME type, up to 255 characters. Left out, it follows the extension (`.png`, `.jpg` and `.jpeg`, `.gif`, `.webp`, `.mp4`, `.webm`), else the media type: `video/mp4` for a video, `image/gif` for a GIF, else `image/png`.</Property>
+      <Property name="contentType" type="string">Up to 255 characters. Used as `mimeType` when `mimeType` is left out.</Property>
+      <Property name="fileSize" type="integer">The size in bytes. Default `0`.</Property>
+      <Property name="size" type="integer">Used as `fileSize` when `fileSize` is left out.</Property>
+      <Property name="originalName" type="string">Up to 500 characters. Default: the `fileName`.</Property>
+      <Property name="altText" type="string">A description of the image for people who cannot see it.</Property>
+      <Property name="status" type="string">One of the statuses in [the media model](#the-media-model). Only used without a `url`; default `uploading`.</Property>
+      <Property name="metadata" type="object">Your own JSON.</Property>
+    </Properties>
+
+    Other properties of [the media model](#the-media-model), such as `description`, `tags`, `thumbnailUrl` or `storagePath`, are stored as sent; keys the model does not have are ignored. `id`, `createdAt`, `updatedAt`, `deletedAt` and `uploadedByUserId` are set by WeldSuite. Timestamps cannot be set through the API: a request that sends a date for one fails with `500`.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/social-media">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/social-media \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "fileName": "spring-teaser.png",
+        "url": "https://cdn.acme.example/social/spring-teaser.png",
+        "size": 482113,
+        "altText": "The new Acme robot arm on a white background"
+      }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response (201)' }}
+    {
+      "data": {
+        "id": "smed_abc123",
+        "createdAt": "2026-12-01T09:10:00.000Z",
+        "updatedAt": "2026-12-01T09:10:00.000Z",
+        "deletedAt": null,
+        "fileName": "spring-teaser.png",
+        "originalName": "spring-teaser.png",
+        "mimeType": "image/png",
+        "fileSize": 482113,
+        "mediaType": "image",
+        "storagePath": "url:https://cdn.acme.example/social/spring-teaser.png",
+        "fileKey": null,
+        "bucket": null,
+        "url": "https://cdn.acme.example/social/spring-teaser.png",
+        "storageProvider": "url",
+        "thumbnailUrl": null,
+        "thumbnails": null,
+        "dimensions": null,
+        "videoMetadata": null,
+        "status": "ready",
+        "processingError": null,
+        "processedAt": null,
+        "uploadedByUserId": "user_abc123",
+        "folderId": null,
+        "tags": null,
+        "altText": "The new Acme robot arm on a white background",
+        "description": null,
+        "usageCount": 0,
+        "lastUsedAt": null,
+        "platformCompatibility": null,
+        "checksum": null,
+        "metadata": null
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Get a media item {{ tag: 'GET', label: '/v1/social-media/:id' }}
+
+<Row>
+  <Col>
+
+    A media item by id. Answers `404` when there is no such item or it was deleted.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/social-media/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/social-media/smed_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "smed_abc123",
+        "fileName": "spring-teaser.png",
+        "mimeType": "image/png",
+        "fileSize": 482113,
+        "mediaType": "image",
+        "url": "https://cdn.acme.example/social/spring-teaser.png",
+        "storageProvider": "url",
+        "status": "ready",
+        "altText": "The new Acme robot arm on a white background"
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Update a media item {{ tag: 'PATCH', label: '/v1/social-media/:id' }}
+
+<Row>
+  <Col>
+
+    Change a media item. Send only what changes: `fileName`, `url` and the other properties of [the media model](#the-media-model) are stored as sent, with the same limits as [Create a media item](#create-a-media-item). Nothing is worked out again: a new `url` leaves `status`, `storagePath` and `storageProvider` as they were. `contentType` and `size` are ignored here: send `mimeType` and `fileSize`.
+
+    Answers `404` when there is no such item or it was deleted. Publishes a `social_media.updated` event.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="PATCH" label="/v1/social-media/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X PATCH https://api.weldsuite.eu/v1/social-media/smed_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{ "altText": "The new Acme robot arm, seen from the side", "tags": ["launch"] }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "smed_abc123",
+        "updatedAt": "2026-12-02T16:45:00.000Z",
+        "fileName": "spring-teaser.png",
+        "mediaType": "image",
+        "status": "ready",
+        "tags": ["launch"],
+        "altText": "The new Acme robot arm, seen from the side"
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Delete a media item {{ tag: 'DELETE', label: '/v1/social-media/:id' }}
+
+<Row>
+  <Col>
+
+    Delete a media item. Its `status` becomes `deleted` and it no longer appears in lists or reads. Posts keep its id in `mediaIds`. Returns `204 No Content`, or `404` when there is no such item. Publishes a `social_media.deleted` event.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="DELETE" label="/v1/social-media/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X DELETE https://api.weldsuite.eu/v1/social-media/smed_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```text {{ title: 'Response' }}
+    204 No Content
+    ```
+
+  </Col>
+</Row>

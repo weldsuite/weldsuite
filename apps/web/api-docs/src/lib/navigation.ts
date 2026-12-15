@@ -38,6 +38,14 @@ export const navigation: Array<NavGroup> = [
     ],
   },
   {
+    title: 'WeldDesk',
+    links: [
+      { title: 'Conversations', href: '/conversations' },
+      { title: 'Tickets (deprecated)', href: '/tickets' },
+      { title: 'Articles', href: '/articles' },
+    ],
+  },
+  {
     title: 'WeldFlow',
     links: [
       { title: 'Projects', href: '/projects' },
@@ -54,12 +62,19 @@ export const navigation: Array<NavGroup> = [
       { title: 'Project Labels', href: '/project-labels' },
       { title: 'Task Comments', href: '/task-comments' },
       { title: 'Task Tags', href: '/task-tags' },
-      { title: 'Whiteboards (deprecated)', href: '/whiteboards' },
+      { title: 'Whiteboards (legacy)', href: '/whiteboards' },
     ],
   },
   {
-    title: 'WeldBoard',
-    links: [{ title: 'Boards', href: '/boards' }],
+    title: 'WeldKnow',
+    links: [
+      { title: 'Knowledge Spaces', href: '/knowledge-spaces' },
+      { title: 'Knowledge Pages', href: '/knowledge-pages' },
+    ],
+  },
+  {
+    title: 'WeldSlides',
+    links: [{ title: 'Presentations', href: '/presentations' }],
   },
   {
     title: 'WeldChat',
@@ -101,18 +116,6 @@ export const navigation: Array<NavGroup> = [
     ],
   },
   {
-    title: 'WeldReach',
-    links: [
-      { title: 'Overview', href: '/weldreach' },
-      { title: 'Campaigns', href: '/reach-campaigns' },
-      { title: 'Prospects', href: '/reach-prospects' },
-      { title: 'Lists', href: '/reach-lists' },
-      { title: 'Suppressions', href: '/reach-suppressions' },
-      { title: 'Threads', href: '/reach-threads' },
-      { title: 'Mailboxes', href: '/reach-mailboxes' },
-    ],
-  },
-  {
     title: 'WeldBound',
     links: [
       { title: 'Overview', href: '/weldbound' },
@@ -121,12 +124,58 @@ export const navigation: Array<NavGroup> = [
     ],
   },
   {
+    title: 'WeldSocial',
+    links: [
+      { title: 'Accounts', href: '/social-accounts' },
+      { title: 'Posts', href: '/social-posts' },
+      { title: 'Campaigns', href: '/social-campaigns' },
+      { title: 'Media', href: '/social-media' },
+      { title: 'Analytics', href: '/social-analytics' },
+    ],
+  },
+  {
     title: 'WeldBooks',
     links: WELDBOOKS_NAV_LINKS,
   },
   {
+    title: 'WeldHost',
+    links: [
+      { title: 'Domains', href: '/domains' },
+      { title: 'DNS Zones', href: '/dns-zones' },
+      { title: 'DNS Records', href: '/dns-records' },
+    ],
+  },
+  {
+    title: 'WeldConnect',
+    links: [
+      { title: 'Workflows', href: '/workflows' },
+      { title: 'Webhooks', href: '/webhooks' },
+    ],
+  },
+  {
+    title: 'WeldPanel',
+    links: [
+      { title: 'Analytics', href: '/panel' },
+      { title: 'Reports and Dashboards', href: '/panel-reports' },
+    ],
+  },
+  {
+    title: 'WeldMerge',
+    links: [{ title: 'Security', href: '/merge-security' }],
+  },
+  {
+    title: 'WeldApps',
+    links: [
+      { title: 'Apps', href: '/user-apps' },
+      { title: 'App Storage', href: '/app-storage' },
+      { title: 'App Tokens', href: '/app-tokens' },
+    ],
+  },
+  {
     title: 'Workspace',
     links: [
+      { title: 'Workspace and Members', href: '/workspace' },
+      { title: 'Legal Entities', href: '/legal-entities' },
       { title: 'Audit Logs', href: '/audit-logs' },
       { title: 'OData feed (BI)', href: '/odata' },
     ],
