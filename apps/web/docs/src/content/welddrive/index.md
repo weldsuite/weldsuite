@@ -5,6 +5,8 @@ description: Store, organize and share your workspace's files, and find the file
 
 WeldDrive is your workspace's file storage. Upload files, sort them into folders, share them with teammates or by public link, and find the files your other WeldSuite apps keep, all in one place. {% .lead %}
 
+{% figure src="/images/help/welddrive-my-drive.png" alt="My Drive in list view with folders, documents, spreadsheets, a whiteboard, pictures and other files, and the WeldDrive views in the sidebar" caption="My Drive shows your folders and files with their type, source, size and when they last changed." /%}
+
 ---
 
 ## What you can do

@@ -69,7 +69,7 @@ The banner shows at the top of WeldPanel to people who can manage WeldPanel proj
 
 ## See your usage
 
-Open **Settings** under **Setup** in WeldPanel. The **Usage** tab shows, for the current month:
+Open **Settings** → **Apps** → **WeldPanel**. The **Usage** tab shows, for the current month:
 
 - your **Plan**;
 - **Events** and **Recordings** used, against the allowance;

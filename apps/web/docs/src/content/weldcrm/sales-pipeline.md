@@ -32,6 +32,8 @@ Rename, add or remove stages to match how you sell.
 
 Open the pipeline from the sidebar. The stages are the columns of the board.
 
+{% figure src="/images/help/weldcrm-pipeline.png" alt="Sales pipeline board with deals in the Lead, Qualified, Proposal, Negotiation and Won columns; each card shows the company, value in euros, probability and close date" caption="Each stage is a column, and each card shows a deal's company, value, probability and close date." /%}
+
 - **Add a stage**: in the **Add new stage** column at the end, enter a name, pick a color and click **Add**.
 - **Reorder stages**: drag a stage header to another place.
 - **Change a stage**: open the menu in the stage header:

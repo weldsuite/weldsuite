@@ -5,6 +5,8 @@ description: Cold email outreach from dedicated mailboxes, with replies in one i
 
 WeldReach sends cold email sequences from dedicated outreach mailboxes, stops a sequence as soon as someone replies, and collects every reply in one inbox. {% .lead %}
 
+{% figure src="/images/help/weldreach-prospects.png" alt="The WeldReach Prospects page with three prospect lists on the left and ten prospects, each with their company, address check, source and date added" caption="Prospects holds everyone you may email, with the result of the address check and the lists they are in." /%}
+
 For newsletters and campaigns to people who signed up, use [WeldBound](/weldbound) instead. For a series of emails to customers already in your CRM, use [WeldCRM sequences](/weldcrm/sequences).
 
 {% callout title="Mailboxes cannot be created yet" type="warning" %}

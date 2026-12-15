@@ -20,6 +20,8 @@ WeldSocial is a planning tool. It does not send posts to Facebook, Instagram, X,
 - **Have posts approved** before they are final, with notes from the reviewer.
 - **Group your planning** in campaigns with a start and end date.
 
+{% figure src="/images/help/weldsocial-dashboard.png" alt="The WeldSocial Dashboard with counts of scheduled posts, posts pending approval, posts published this week and connected accounts, and a list of recent posts" caption="The Dashboard shows what is scheduled, what waits for approval and the latest posts." /%}
+
 ---
 
 ## Where things are

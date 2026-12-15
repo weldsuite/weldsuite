@@ -5,6 +5,8 @@ description: Plan events, share calendars with your team, invite guests, add vid
 
 WeldCalendar holds your events, your team's shared calendars and the tasks you plan to work on, with a WeldMeet video link one click away. {% .lead %}
 
+{% figure src="/images/help/weldcalendar-month.png" alt="WeldCalendar month view for December 2026 with events from Alex Morgan's calendar and the Team calendar, a mini calendar and the calendar list in the sidebar" caption="The month view shows the events of every calendar ticked in the sidebar." /%}
+
 ---
 
 ## What you can do

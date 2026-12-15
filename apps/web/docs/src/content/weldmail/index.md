@@ -5,6 +5,8 @@ description: Business email inside WeldSuite, on a free WeldMail address or your
 
 WeldMail is your business mailbox inside WeldSuite. WeldSuite hosts the mailboxes itself: you create addresses on a free WeldMail domain or on a domain you own, and read and send mail next to your customers, tasks and calendar. {% .lead %}
 
+{% figure src="/images/help/weldmail-inbox.png" alt="WeldMail inbox with a list of messages grouped by day, and a message from Priya Shah asking to meet on Thursday open on the right with Reply and Forward buttons" caption="The inbox lists your messages; click one to read it next to the list." /%}
+
 ---
 
 ## What you can do

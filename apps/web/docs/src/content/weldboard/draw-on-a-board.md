@@ -5,6 +5,8 @@ description: Use the WeldBoard tools to add sticky notes, shapes, connectors, dr
 
 The toolbar on the board holds the tools. Pick one, then click or drag on the board. {% .lead %}
 
+{% figure src="/images/help/weldboard-editor.png" alt="A brainstorm board with sticky notes around a central idea, the tools along the top and one selected sticky note with its style toolbar" caption="The tools run along the top of the board. A selected item shows the toolbar for its colour, text and more." /%}
+
 ---
 
 ## Move around

@@ -119,6 +119,8 @@ The open balance is booked as bad debt. For a Dutch entity, the VAT on the unpai
 
 The **Invoices** list shows the **Balance due**, how many days an invoice is **Overdue**, the last **Reminder** sent, and whether the customer **Viewed** it online.
 
+{% figure src="/images/help/weldbooks-invoices.png" alt="The Invoices list grouped by status, with two overdue invoices and their reminders at the top" caption="Invoices are grouped by status, with overdue invoices and the reminders sent to them at the top." /%}
+
 - Filter by **Status**: **Draft**, **Finalized**, **Sent**, **Partial**, **Overdue**, **Paid**, **Cancelled** or **Uncollectible**.
 - Use the **Show** filter for **Open**, **Overdue**, **Credit notes** or **E-mail bounced**.
 - Select overdue invoices to send them a reminder in one go.

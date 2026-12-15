@@ -51,6 +51,8 @@ Repeat for each field. These field types work in custom objects:
 
 To change a field, click **Edit** next to it. Deleting a field removes its values from every record.
 
+{% figure src="/images/help/weldobjects-builder.png" alt="The object builder for Machines, a draft with seven fields on the Fields tab and an Activate button" caption="The Fields tab of a draft object lists its fields, each with Edit and delete next to it." /%}
+
 ### Choose the title field
 
 Every record needs a name in lists and search. On the **Settings** tab, pick the **Title field**: a **Text**, **Email**, **URL** or **Phone** field, for example "Serial number". With **Automatic**, WeldSuite picks one for you.

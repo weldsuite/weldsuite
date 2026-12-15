@@ -1,14 +1,11 @@
 ---
 title: WeldConnect
 description: Automate work across WeldSuite and connected apps with workflows, triggers, steps and run history.
-screenshots_todo:
-  - file: weldconnect-workflows-list.png
-    shows: WeldConnect → Workflows list with a few active, paused and draft workflows
-  - file: weldconnect-editor-overview.png
-    shows: Workflow editor canvas with a trigger, a condition with If true / If false branches, and the Editor / Executions / Settings tabs and Test / Publish buttons visible
 ---
 
 WeldConnect automates work across WeldSuite and the apps you connect. A workflow starts from a **trigger** (a record changes, a schedule fires, a webhook is called, another workflow finishes) and then runs its **steps** one after the other. {% .lead %}
+
+{% figure src="/images/help/weldconnect-editor-overview.png" alt="WeldConnect workflow editor: a Lead created trigger, a task step, a Hot lead? condition with If true and If false branches, and the Test, Pause and Publish changes buttons" caption="A workflow in the editor: the trigger at the top, then its steps, with a condition that splits into If true and If false." /%}
 
 {% quick-links %}
 
@@ -34,7 +31,9 @@ WeldConnect automates work across WeldSuite and the apps you connect. A workflow
 - **Apps**: post to Slack, write to Google Sheets, send from Gmail, create Google Calendar events and open GitHub issues. See [Connect apps](/weldconnect/connect-apps).
 - **Runs**: every run is recorded with its status, input, output and errors. See [Runs and history](/weldconnect/runs-and-history).
 
-The WeldConnect sidebar has **Overview**, **Workflows** and **Executions**, then **Variables** and **Webhooks**, and **Analytics**.
+The WeldConnect sidebar has **Overview**, **Workflows** and **Executions**, then **Templates**, **Variables** and **Webhooks**, and **Analytics**.
+
+{% figure src="/images/help/weldconnect-workflows-list.png" alt="WeldConnect Workflows page listing active, paused and draft workflows with their trigger type and last change" caption="Workflows groups your workflows by status and shows what triggers each one." /%}
 
 ---
 

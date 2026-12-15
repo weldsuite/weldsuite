@@ -22,6 +22,8 @@ Each opens a table of records. Click a row to open the record in a side panel wi
 2. Fill in the fields in the **Add person** dialog. A person needs at least a first name, a last name or an email address.
 3. Click **Create person**.
 
+{% figure src="/images/help/weldcrm-add-person.png" alt="Add person dialog filled in for Taylor Brooks with an email address, a direct phone number and the job title Head of Operations, with Create person at the bottom" caption="The Add person dialog, filled in for a new contact." /%}
+
 If someone with the same email address is already in WeldCRM, the dialog says so and offers **Open existing person** instead of making a duplicate.
 
 {% video src="/videos/help/weldcrm-manage-contacts.mp4" poster="/videos/help/weldcrm-manage-contacts.jpg" title="Add a contact in WeldCRM" caption="Create a person from the People list and open the new record." /%}

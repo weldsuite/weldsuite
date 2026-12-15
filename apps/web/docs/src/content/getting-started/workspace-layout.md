@@ -5,6 +5,8 @@ description: The app rail, the sidebar, the header with search, notifications an
 
 Every WeldSuite app uses the same layout, so once you know one app you know where to look in all of them. {% .lead %}
 
+{% figure src="/images/help/getting-started-layout.png" alt="WeldCRM People page with the app rail on the far left, the WeldCRM sidebar, the header with search, notifications and Agent, and a list of people" caption="The app rail on the far left, the app's sidebar next to it, the header at the top and the main area with your records." /%}
+
 ---
 
 ## The layout at a glance

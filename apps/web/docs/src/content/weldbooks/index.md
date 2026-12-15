@@ -5,6 +5,8 @@ description: Double-entry accounting for your companies, from invoices and bills
 
 WeldBooks keeps the books of your companies: you send invoices, book bills and receipts, process bank lines, and file your tax returns from the same figures. {% .lead %}
 
+{% figure src="/images/help/weldbooks-dashboard.png" alt="The WeldBooks Overview for Acme Studio B.V., with revenue against last year, the cash balance, and the amounts to receive and to pay" caption="The Overview shows your revenue against last year, your cash balance, and what is still to receive and to pay." /%}
+
 ---
 
 ## What you can do

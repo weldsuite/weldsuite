@@ -15,6 +15,8 @@ Upload what you need, sort it into folders, and open most files right in the bro
    - **Folder upload** to pick a folder on your computer. Every file in it is uploaded to the folder you have open.
 3. A message counts the uploads and says when they are done.
 
+{% figure src="/images/help/welddrive-new-menu.png" alt="The New menu in My Drive with New Folder, File upload, Folder upload and New document" caption="The New menu uploads files or a whole folder, and makes a folder or a document." /%}
+
 You can also drag files from your computer onto the page. They land in the folder you have open, or in **My Drive** when no folder is open.
 
 One file can be up to 100 MB. If an uploaded file's name holds a character WeldDrive doesn't allow, that character becomes `_`.

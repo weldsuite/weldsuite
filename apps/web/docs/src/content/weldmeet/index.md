@@ -5,6 +5,8 @@ description: Start, schedule and join video meetings, and find your upcoming and
 
 WeldMeet runs video meetings in your browser, inside WeldSuite. Start one on the spot, plan one for later, or schedule it in WeldCalendar. {% .lead %}
 
+{% figure src="/images/help/weldmeet-home.png" alt="WeldMeet's New Meeting page with the New meeting button, the Enter a code or link box and the next three upcoming meetings, one of them live" caption="New Meeting: start or join a meeting, and see what's coming up next." /%}
+
 ---
 
 ## What you can do
@@ -73,11 +75,15 @@ Open a meeting's details page, or the **People** panel during a meeting, and cli
 | **Rename** | Gives the meeting a new name. |
 | **Cancel meeting** | Cancels the meeting. Turn on **Send cancellation email to all participants** to let everyone know. |
 
+{% figure src="/images/help/weldmeet-upcoming.png" alt="The Upcoming list with a live meeting under Live now, then meetings grouped by Tomorrow, This week, Next week and This month, with organiser and participants" caption="Upcoming puts meetings that are on right now under Live now, and the rest by date." /%}
+
 ---
 
 ## Meeting history
 
 **History** lists meetings that have ended, with filters for organiser, type, participants, duration and date. Open a meeting with **View details** to see who took part and read back the meeting chat under **Chat history**. From a row's menu you can also **Rename** the meeting, **Schedule again** to plan a new meeting based on this one, or **Delete meeting**.
+
+{% figure src="/images/help/weldmeet-history.png" alt="The History list of past meetings grouped by Yesterday, This week, Last week and This month, with organiser, participants and duration, and one cancelled meeting struck through" caption="History shows each past meeting with its organiser, participants and how long it lasted." /%}
 
 Meeting recordings, transcripts and summaries aren't available on weldsuite.eu yet.
 

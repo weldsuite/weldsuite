@@ -31,6 +31,8 @@ If someone invited you to their workspace, start from the link in the invitation
 
 After you sign in for the first time, WeldSuite asks you to create a workspace. Your account details are reused, so you don't enter your name again.
 
+{% figure src="/images/help/onboarding-workspace.png" alt="The Create your workspace screen with a workspace name, the Country and Choose apps sections and the Create workspace button" caption="Name your workspace, check the country and pick the apps to start with." /%}
+
 1. Enter a **Workspace name**, for example your company name. You can change it later in [workspace settings](/settings/workspace-details).
 2. Open **Country** to check the country WeldSuite suggested from your browser language. Change it if your company is based elsewhere.
 3. Open **Choose apps** and pick the apps you want to start with. You need at least one; you can add more later from the [App Store](/getting-started/install-apps).

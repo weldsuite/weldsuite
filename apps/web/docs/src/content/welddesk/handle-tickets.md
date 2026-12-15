@@ -97,6 +97,8 @@ Notes are for your team only. The customer never sees them.
 2. Type your note and click **Add note**.
 3. Click **Internal note** again to go back to replying.
 
+{% figure src="/images/help/welddesk-internal-note.png" alt="The reply box of a WeldDesk conversation in internal note mode, turned yellow, with a note for a colleague typed in" caption="In internal note mode the reply box turns yellow, and what you write stays within your team." /%}
+
 ---
 
 ## Close or reopen a conversation

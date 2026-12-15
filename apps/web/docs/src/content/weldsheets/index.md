@@ -5,6 +5,8 @@ description: Work with numbers, lists and formulas in spreadsheets you edit toge
 
 WeldSheets is the spreadsheet app in WeldSuite. Spreadsheets are WeldDrive files that you and your team edit at the same time. {% .lead %}
 
+{% figure src="/images/help/weldsheets-home.png" alt="The WeldSheets home page with Blank spreadsheet and Import a file above a list of spreadsheets with their last updated and created dates" caption="Start a blank spreadsheet or import a file, or open one from the list." /%}
+
 ---
 
 ## What you can do
@@ -27,7 +29,7 @@ WeldSheets is the spreadsheet app in WeldSuite. Spreadsheets are WeldDrive files
    - **Import a file**: an `.xlsx`, `.csv` or `.tsv` file from your computer.
 3. The spreadsheet opens as **Untitled spreadsheet**. Click the name at the top to rename it, and press Enter.
 
-You can also click **New spreadsheet** above the list. Your changes are saved as you make them.
+Your changes are saved as you make them.
 
 The home page lists the spreadsheets you own and the ones shared with you. Use **Search spreadsheets** to find one. The menu on a row has **Rename** and **Delete**. A deleted spreadsheet moves to the WeldDrive trash, where it can be restored for 30 days.
 

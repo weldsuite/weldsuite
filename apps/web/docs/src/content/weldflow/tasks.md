@@ -11,6 +11,8 @@ Tasks are the work in a project. Each task has a status, a priority, dates, assi
 
 Open a project and click the **Tasks** tab. Each row shows the **Task**, its **Status**, **Priority**, **Due** date and **Assignee**.
 
+{% figure src="/images/help/weldflow-project-tasks.png" alt="The Tasks tab of the Website Relaunch project, with tasks grouped by status and assigned to several team members, and the project's other tabs above" caption="The Tasks tab of a project, grouped by status." /%}
+
 - Type in **Search tasks...** to find a task.
 - Filter on **Status**, **Priority**, **Label**, **Assignee** or **Due date**.
 - Group by **Status**, **Priority**, **Due Date**, **Assignee** or **None**.

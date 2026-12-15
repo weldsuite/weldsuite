@@ -14,6 +14,8 @@ Products, suppliers and warehouses are the records everything else in WeldStash 
 3. Fill in the fields you need. Only **Name** is required.
 4. Click **Create**.
 
+{% figure src="/images/help/weldstash-new-product.png" alt="The New product form with Name, SKU, Barcode, Price, Cost price, Currency, Brand, Low stock at, Status, Description and Images" caption="A new product. Only the name is required; the currency starts as your main legal entity's." /%}
+
 | Field | What it is for |
 | --- | --- |
 | **Name** | The product name your team and your customers see |

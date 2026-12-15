@@ -42,6 +42,8 @@ The list shows each employee's **Name**, **Job title**, **Department**, **Manage
 
 An employee marked **Not in workspace** has no linked account yet, so they can't use My HR. Open the employee to link or invite them.
 
+{% figure src="/images/help/weldhr-employees.png" alt="The Employees list grouped by status, with one onboarding employee marked Not in workspace" caption="The Employees list groups people by status; Yusuf Demir has no linked account yet, so he is marked Not in workspace." /%}
+
 Click an employee to open their record. It has these tabs:
 
 | Tab | What it shows |

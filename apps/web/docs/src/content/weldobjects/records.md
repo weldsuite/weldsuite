@@ -53,6 +53,8 @@ You need permission to create records of the object to import.
 
 Click a record in the list to open its page. The fields are shown in their groups, under **Details** for fields without a group.
 
+{% figure src="/images/help/weldobjects-record.png" alt="The page of the Laser cutter record, with its fields in two groups and panels for its supplier, projects and service tickets" caption="A record page shows its fields in their groups, with a panel for each relationship next to them." /%}
+
 - **Edit** opens the record's fields in a form. Change them and click **Save**.
 - **Delete** removes the record after you confirm. This can't be undone.
 

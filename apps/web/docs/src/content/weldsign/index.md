@@ -32,6 +32,8 @@ Open **WeldSign** from the app rail. **Signature requests** lists the requests y
 
 Use **Search requests** to find one. The table shows each request's **Status**, **Recipients**, **Documents** and when it was **Updated**.
 
+{% figure src="/images/help/weldsign-requests.png" alt="WeldSign Signature requests on the All folder, listing requests in every status from Draft to Voided with their recipients, documents and update date" caption="Signature requests lists every request you can see, with its status and recipients." /%}
+
 ### Statuses
 
 | Status | Meaning |

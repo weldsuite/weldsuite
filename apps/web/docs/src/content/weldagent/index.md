@@ -42,6 +42,8 @@ Open **WeldAgent** from the app rail. **All Agents** shows every agent you can u
 
 The sidebar lists your agents under **Agents**. Click one to open your chat with it.
 
+{% figure src="/images/help/weldagent-agents.png" alt="WeldAgent All Agents page with agent cards marked Active, Paused, Draft and Setting up, and the agents listed in the sidebar" caption="All Agents shows each agent as a card with its status; the sidebar lists the same agents." /%}
+
 ---
 
 ## Who can do what

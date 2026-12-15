@@ -5,6 +5,8 @@ description: Team chat in channels and direct messages, with threads, files, voi
 
 WeldChat is your workspace's team chat: channels for teams and topics, direct messages for one or a few people, and voice or video calls without leaving the conversation. {% .lead %}
 
+{% figure src="/images/help/weldchat-channel.png" alt="The #general channel in WeldChat with messages from the team over two days, emoji reactions, a thread with three replies and the message box at the bottom; the sidebar lists direct messages and channels" caption="A channel shows the team's messages, reactions and threads, with the message box at the bottom." /%}
+
 ---
 
 ## What you can do

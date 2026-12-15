@@ -5,6 +5,8 @@ description: Sell your products through your own online store and by hand, with 
 
 WeldCommerce is where you sell. You keep your products and categories here, take orders from your online store, from connected shops and by hand, and get paid online through Mollie. WeldStash picks and ships the orders. {% .lead %}
 
+{% figure src="/images/help/weldcommerce-overview.png" alt="The WeldCommerce Overview with the number of products, open orders, orders awaiting fulfilment and unpaid orders, revenue of the last 30 days and recent orders" caption="The Overview counts your products and open orders, adds up the last 30 days and lists the latest orders." /%}
+
 ---
 
 ## What you can do

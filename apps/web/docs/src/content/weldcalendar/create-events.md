@@ -41,6 +41,8 @@ To take someone off the guest list, remove them from **Attendees**. WeldCalendar
 
 Click an event to open its details on the right. You can change several fields there directly, such as **Calendar**, **Priority**, **Location** and **Status**.
 
+{% figure src="/images/help/weldcalendar-event.png" alt="Details panel of the event Client call: Northfield next to the month view, showing its type, calendar, time, priority, status, location, a Generate WeldMeet link option and three attendees" caption="The details panel of an event, where you change its fields directly." /%}
+
 For the full form, click **More actions** at the top of the details and choose **Edit event**:
 
 | Field | What it's for |

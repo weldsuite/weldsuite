@@ -29,6 +29,8 @@ On **Sequence**, the canvas shows the steps from **Prospect added** down. Click 
 4. Turn on **Reply in the same thread** to send a follow-up as a reply (Re:) to the earlier email, so it appears in the same conversation.
 5. Click **Save sequence**.
 
+{% figure src="/images/help/weldreach-campaign-sequence.png" alt="The Sequence tab of a draft campaign: the canvas with Prospect added, the first email, a three-day wait and a follow-up, and the First email panel with subject, email, variables and preview" caption="The sequence of a draft campaign, with the first email open for editing and its preview for a sample prospect." /%}
+
 ### Personalise with variables
 
 Click **Insert variable** to add a prospect's details: First name, Last name, Full name, Email address, Company and Job title, the sender's first, last and full name, and your custom fields.

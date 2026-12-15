@@ -46,6 +46,8 @@ Use variants when a product comes in sizes, colours or other options.
 
 WeldCommerce makes a variant for every combination of the values, up to 100. When you change the options later with **Edit options**, the variants that already exist are kept.
 
+{% figure src="/images/help/weldcommerce-product-variants.png" alt="The Products list with the panel of Cotton apron, charcoal open on the Variants tab, showing sizes S, M, L and XL with their SKU, barcode, price, status and stock" caption="A product's Variants tab: one variant per size, each with its own SKU, price and stock." /%}
+
 Edit a variant to give it its own **SKU**, **Barcode**, **Price**, **Status** and **VAT category**. Leave the price empty to use the product price. Each SKU and barcode can be used only once in your catalogue.
 
 ---

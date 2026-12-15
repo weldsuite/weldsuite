@@ -5,6 +5,8 @@ description: Keep your team's passwords in shared vaults, fill them in the brows
 
 WeldPass is the password manager of WeldSuite. Keep logins, 2FA codes, cards and notes in vaults, share them with the right teammates, and fill them in your browser. Developers can keep the secrets of their apps in WeldPass too. {% .lead %}
 
+{% figure src="/images/help/weldpass-passwords.png" alt="The WeldPass Passwords page listing logins, notes and cards grouped by vault, with their site and when they last changed" caption="Passwords lists every item you can open, grouped by vault, without showing a single password." /%}
+
 ---
 
 ## What you can do

@@ -31,6 +31,8 @@ Click **Save as Draft**. The post goes to **Drafts**, where you can open it agai
 3. Check the time zone under **Default Timezone**. The time you enter means that time in this zone.
 4. Click **Schedule**.
 
+{% figure src="/images/help/weldsocial-composer.png" alt="The New Post composer over the Queue, with two of three accounts ticked, the post text, Schedule Post ticked, a date and time and the Europe/Amsterdam time zone" caption="A post planned for two accounts, with its date, time and time zone set." /%}
+
 The post moves to the **Queue** and the **Calendar**.
 
 When your workspace requires approval, the composer shows **Submit for Approval** instead of **Schedule**. See [Approvals and campaigns](/social/approvals-and-campaigns).

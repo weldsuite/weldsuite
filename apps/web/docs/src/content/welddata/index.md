@@ -5,6 +5,8 @@ description: Search a database of business contacts and companies, save the lead
 
 WeldData is a database of business contacts and companies. Search it with filters such as job title, country and company size, save the leads you want in lists, add missing emails and phone numbers, and move them to WeldCRM when you are ready. {% .lead %}
 
+{% figure src="/images/help/welddata-search.png" alt="WeldData Find Leads with the People filters on the left, set to the job title Head of Sales and the seniority Department Leadership, and matching people with their job title, company and domain on the right" caption="Set filters on the left and click Search; the matching leads appear on the right." /%}
+
 ---
 
 ## What you can do

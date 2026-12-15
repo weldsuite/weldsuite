@@ -24,6 +24,8 @@ To review and merge from WeldMerge, link your own provider account first. See [L
 
 Click an item to see why it is there and open the pull request or issue. Opening an item marks it as read.
 
+{% figure src="/images/help/weldmerge-inbox.png" alt="The WeldMerge inbox with review requests, failed checks, requested changes, a merged pull request and assigned issues, and an opened review request showing why it is in the inbox" caption="Click an inbox item to see why it is there, then open the pull request." /%}
+
 Each item's menu has **Mark as read** or **Mark as unread**, **Snooze** (**Until tomorrow**, **Until next week** or **Pick a date…**) and **Archive**. Use the **Show** menu at the top to switch between **Inbox**, **Snoozed** and **Archived**; there you can **Wake now** a snoozed item or **Move back to inbox** an archived one. **Mark all read** clears the unread markers at once.
 
 Review requests are matched to you by your linked account. If the inbox asks you to **Connect your GitHub account**, click **Sign in with GitHub**.
@@ -41,6 +43,8 @@ Open **Pull requests** in the sidebar. The tabs give five views:
 - **Closed**
 
 Narrow the list by repository and team, or search by title. Each row shows the repository, the linked issue, the state of the checks, the reviewers, the size of the change, the author and when it was last updated.
+
+{% figure src="/images/help/weldmerge-pull-requests.png" alt="The Pull requests list on the Open tab with the search box, the repository and team filters, and a row per pull request" caption="The Open tab, with the repository and team filters above the list." /%}
 
 Click a row to open the pull request in a panel. Use the arrows in the panel to go to the previous or next pull request in the list, or expand it to full screen.
 
