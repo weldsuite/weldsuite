@@ -14,7 +14,7 @@ Build a form, check it in the preview, and publish it to get a link. {% .lead %}
 3. Choose how to begin:
    - **Blank**: an empty form.
    - **Template**: a ready-made form, including your workspace's own templates.
-   - **AI**: describe the form you want and review the draft it writes. Available on Global only, and charged to your AI credits.
+   - **AI**: describe the form you want and review the draft it writes. Charged to your workspace's AI credits.
 4. Give the form a title. It opens in the builder.
 
 The home page shows all your forms with their status, response count and completion rate. Use folders to group them and search to find one.

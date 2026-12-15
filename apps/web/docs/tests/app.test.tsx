@@ -81,7 +81,7 @@ describe('a guide', () => {
     const linkAfter = (label: string) =>
       within(screen.getByText(label).parentElement as HTMLElement).getByRole('link').getAttribute('href')
     expect(linkAfter('Previous')).toBe('/weldhost/connect-external-domain')
-    expect(linkAfter('Next')).toBe('/weldcrm')
+    expect(linkAfter('Next')).toBe('/weldhost/register-domain')
   })
 
   it('opens a screenshot larger and zooms it', async () => {
@@ -203,7 +203,7 @@ describe('the phone layout', () => {
     const router = await renderApp('/weldhost')
     fireEvent.click(screen.getByRole('button', { name: 'Open navigation' }))
     const dialog = await screen.findByRole('dialog')
-    fireEvent.click(within(dialog).getByRole('link', { name: 'Manage contacts' }))
+    fireEvent.click(within(dialog).getByRole('link', { name: 'Companies and people' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/weldcrm/manage-contacts'))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })

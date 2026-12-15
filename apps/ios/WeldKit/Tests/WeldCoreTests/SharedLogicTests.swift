@@ -11,12 +11,9 @@ final class SharedLogicTests: XCTestCase {
         XCTAssertEqual(realtimeBase("  ", server: server).absoluteString, "wss://app.weldsuite.eu")
     }
 
-    func testTheAccountPageIsAnHttpsLinkOnly() {
-        XCTAssertEqual(accountPage("https://id.example.test/account"), URL(string: "https://id.example.test/account"))
-        XCTAssertEqual(accountPage(" https://id.example.test/account "), URL(string: "https://id.example.test/account"))
-        XCTAssertNil(accountPage(nil))
-        XCTAssertNil(accountPage("javascript:alert(1)"))
-        XCTAssertNil(accountPage("http://id.example.test/account"))
+    func testTheDeletionPageIsTheServersSecuritySettings() {
+        XCTAssertEqual(deletionPage(URL(string: "https://app.weldsuite.eu")!).absoluteString, "https://app.weldsuite.eu/settings/security")
+        XCTAssertEqual(deletionPage(URL(string: "https://app.weldsuite.eu/")!).absoluteString, "https://app.weldsuite.eu/settings/security")
     }
 
     func testATopicMatchesItselfAndItsChildren() {

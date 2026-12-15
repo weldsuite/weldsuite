@@ -1,48 +1,32 @@
 ---
 title: Register a domain
-description: Search for and register a new domain through WeldHost.
+description: Buying and renewing domains through WeldHost is not available on weldsuite.eu yet. Here is what to do instead.
 ---
 
-Register a new domain name directly in WeldHost when you want WeldSuite to manage registration and DNS together. {% .lead %}
-
----
-
-## Search for a domain
-
-1. Open **WeldHost** in the app rail.
-2. Go to **Register Domain** in the module sidebar.
-3. Enter the name you want (for example `yourcompany`).
-4. Pick a TLD (`.com`, `.io`, and others shown in results).
-5. Review availability and pricing.
-
-Results show whether each name is available, taken, or premium.
+Registering, buying and renewing domains through WeldHost is not available on weldsuite.eu yet. WeldHost does not show **Register Domain** for now. {% .lead %}
 
 ---
 
-## Complete registration
+## Use a domain from another registrar
 
-1. Select an available domain and click to continue.
-2. Confirm registrant contact details (required by domain registries).
-3. Choose add-ons if offered (privacy protection, auto-renew).
-4. Complete checkout.
+You can still use any domain with WeldSuite:
 
-After payment, the domain appears in **My Domains** with status **Pending** until registration finishes, then **Active**.
+1. Register the domain at a registrar of your choice.
+2. In WeldHost, click **Add External Domain** and follow the steps: prove you own the domain, import its records and point its nameservers to WeldHost. See [Connect external domain](/weldhost/connect-external-domain).
+3. Manage its DNS records in WeldHost. See [Add DNS records](/weldhost/manage-dns-records).
+
+The domain stays registered at your registrar. You renew it there, and its transfer lock is set there too.
 
 ---
 
-## After registration
+## Domains already registered through WeldHost
 
-- **DNS** — records are ready in the domain panel once the zone is active. See [Add DNS records](/weldhost/manage-dns-records).
-- **Auto-renew** — enable in the domain **Settings** tab so the name does not expire unexpectedly.
-- **Email** — point WeldMail at this domain after MX records are set (often created automatically when you enable mail).
-
-{% callout title="Already own the domain?" %}
-Use [Connect external domain](/weldhost/connect-external-domain) instead of registering again.
-{% /callout %}
+If your workspace has domains that were registered through WeldHost earlier, they stay in **My Domains** and you keep managing their DNS records there. The domains list and the domain's details show when it expires. Renewing them through WeldHost is not available on weldsuite.eu yet, so keep an eye on the expiry date and contact support well before it.
 
 ---
 
 ## Next steps
 
-- [Add DNS records](/weldhost/manage-dns-records) — point website and services at your new domain
-- [WeldHost overview](/weldhost) — full list of domain tasks
+- [Connect external domain](/weldhost/connect-external-domain)
+- [Add DNS records](/weldhost/manage-dns-records)
+- [WeldHost overview](/weldhost)

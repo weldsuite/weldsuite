@@ -141,7 +141,7 @@ public struct CommonSettingsSections: View {
                     Text(CoreStrings.settingsSignOutMessage(app: appName))
                 }
             // In-app account deletion (App Store guideline 5.1.1(v)): finished on
-            // the sign-in provider's account page.
+            // the web app's Settings → Security page.
             Button(CoreStrings.settingsDeleteAccount, role: .destructive) { confirmDelete = true }
                 .accessibilityIdentifier("delete-account")
         } header: {

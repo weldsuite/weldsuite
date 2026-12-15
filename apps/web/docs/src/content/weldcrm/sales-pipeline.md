@@ -1,60 +1,116 @@
 ---
-title: Work a sales pipeline
-description: Create deals and move them through pipeline stages in WeldCRM.
+title: Pipelines and deals
+description: Create a pipeline in WeldCRM, set up its stages, and move deals from first contact to won or lost.
 ---
 
-Track opportunities from first touch to won or lost using pipelines and deal boards. {% .lead %}
-
----
-
-## Open a pipeline
-
-1. Open **WeldCRM**.
-2. In the module sidebar, choose a pipeline under **Deals** (for example **Sales**).
-3. You see stages as columns with deal cards in each.
-
-Switch to **list view** if you prefer a table instead of a board.
+A pipeline is a board of stages. Each deal is a card that moves from stage to stage until you win or lose it. {% .lead %}
 
 ---
 
-## Create a deal
+## Create a pipeline
 
-1. Click **Add Deal** (or **+** in a stage column on the board).
-2. Enter deal name, value, expected close date, and linked **company** or **contact**.
-3. Choose the starting **stage**.
-4. Save.
+1. In the WeldCRM sidebar, click **Add pipeline** next to **Deals**.
+2. Enter a name, such as New business or Renewals, and pick a color and an icon.
+3. Click **Create pipeline**.
 
-The deal appears on the board and on related contact/company timelines.
+A new pipeline starts with six stages, each with the chance of winning a deal in that stage:
+
+| Stage | Probability |
+| --- | --- |
+| Lead | 10% |
+| Qualified | 25% |
+| Proposal | 50% |
+| Negotiation | 75% |
+| Won | 100% |
+| Lost | 0% |
+
+Rename, add or remove stages to match how you sell.
 
 ---
 
-## Move a deal forward
+## Set up the stages
 
-**Board view:** drag the deal card to the next stage column.
+Open the pipeline from the sidebar. The stages are the columns of the board.
+
+- **Add a stage**: in the **Add new stage** column at the end, enter a name, pick a color and click **Add**.
+- **Reorder stages**: drag a stage header to another place.
+- **Change a stage**: open the menu in the stage header:
+  - **Rename stage**
+  - **Confetti**: celebrate when a deal is dropped in this stage. Good for Won.
+  - **Hide stage**: take the column off the board. Hidden stages show as "hidden" at the end of the board; click **Unhide** to bring one back.
+  - **Delete stage**: only possible once the stage has no deals left.
+
+### Totals under each stage
+
+Click **Add calculation** at the bottom of a stage to show a number for it:
+
+| Calculation | Shows |
+| --- | --- |
+| **Total Value** | The sum of the deal values |
+| **Average Deal Size** | The average deal value |
+| **Win Rate** | The stage's probability |
+| **Weighted Value** | Each deal's value times its probability, added up |
+| **Distribution** | The stage's share of the value in the whole pipeline |
+
+---
+
+## Add a deal
+
+1. Click **Add deal** in the toolbar, or **New deal** at the bottom of a stage.
+2. Fill in **Create deal**:
+   - **Deal name** and an optional description.
+   - **Stage**, **Value**, **Currency** and **Probability**.
+   - **Close date**: when you expect to close.
+   - **Company**: required. Every deal belongs to a company.
+3. Click **Create deal**.
+
+You can also add a deal from a company or person: open the record, go to the **Deals** tab and click **New deal**. It goes into your default pipeline.
+
+---
+
+## Move a deal
+
+Drag the card to another stage. The move shows up on the **Activity** timeline of the deal's company.
 
 {% video src="/videos/help/weldcrm-sales-pipeline.mp4" poster="/videos/help/weldcrm-sales-pipeline.jpg" title="Move a deal through your pipeline" caption="Open a pipeline and drag a deal card to the next stage." /%}
 
-**Detail panel:** open the deal, change **Stage** in the header or properties, and save.
-
-Add notes when stage changes matter for forecasting (for example why a deal moved to **Negotiation**).
+Use the toolbar to find deals on a busy board: **Search deals...**, or filter by **Stage**, **Value**, **Probability** or **Company**.
 
 ---
 
-## Close a deal
+## Open a deal
 
-Move the card to **Won** or **Lost** (or your workspace's equivalent stages). Optionally set **closed date** and **lost reason** so reports stay accurate.
+Click a card to open the deal in a side panel.
+
+| Tab | What it holds |
+| --- | --- |
+| **Details** | Amount, currency, stage, status, probability, close date, owner, type, lead source, campaign, next step, win or loss reason, tags and description |
+| **Activity** | Everything that happened on the deal |
+| **Company** | The company the deal belongs to |
+| **Contacts** | The people involved |
+
+The more actions menu has **Send for signature** (WeldSign), **Mark as won**, **Mark as lost** and **Delete**.
 
 ---
 
-## Pipeline hygiene
+## Win or lose a deal
 
-- Review stale deals weekly — filter by **last activity** or **stage age**.
-- Keep **amount** and **close date** updated for accurate forecasts.
-- Use **tasks** on deals for follow-up reminders.
+Choose **Mark as won** or **Mark as lost** in the deal's more actions menu, or drag the card to your Won or Lost stage. Note why in **Win/loss reason** on the **Details** tab, so you can learn from it later.
+
+---
+
+## Manage pipelines
+
+Hover over a pipeline in the sidebar and open its menu:
+
+- **Rename**, **Duplicate**, **Change color** or **Change icon**.
+- **Export**: download the pipeline and its stages as a file. **Import** reads such a file back, for example to copy a pipeline to another workspace.
+- **Delete**: removes the pipeline. Its deals stay in WeldCRM without a pipeline.
 
 ---
 
 ## Next steps
 
-- [Manage contacts](/weldcrm/manage-contacts)
+- [Record pages](/weldcrm/record-pages)
+- [Tasks and notes](/weldcrm/tasks-and-notes)
 - [WeldCRM overview](/weldcrm)
