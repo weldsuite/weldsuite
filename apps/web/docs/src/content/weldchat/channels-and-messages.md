@@ -24,6 +24,8 @@ Channels hold the conversations of a team or topic. Direct messages are for one 
 4. To limit who can see it, turn on **Make private** ("Only invited members can access"), then pick people under **Add members**.
 5. Click **Create**.
 
+{% figure src="/images/help/weldchat-create-channel.png" alt="Create a channel dialog with the channel name marketing, Make private turned on, and Priya Shah and Mia Chen added under Add members" caption="Name the channel, choose whether it is private and add the first members." /%}
+
 You become the channel's owner. A channel's owners and admins can change its settings; see [Channel settings](/weldchat/channel-settings).
 
 ---

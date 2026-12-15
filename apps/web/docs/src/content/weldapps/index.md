@@ -9,14 +9,16 @@ WeldApps are small apps that run inside WeldSuite, next to the built-in apps. So
 
 ## Where to find them
 
-Open the **App Store** from the app rail. Below the built-in apps such as WeldCRM and WeldMail, it has two sections for WeldApps:
+Open the **App Store** from the app rail. WeldApps are in two sections:
 
 | Section | What it lists |
 | --- | --- |
-| **WeldSuite apps** | Apps made by WeldSuite, marked **Official** |
-| **Custom apps** | Apps from other developers, marked **Community**, and apps your own workspace built, marked **Private** |
+| **WeldSuite apps** | Apps made by WeldSuite, marked **Official**, above the built-in apps such as WeldCRM and WeldMail. The section shows only when there are such apps. |
+| **Custom apps** | Below the built-in apps: apps from other developers, marked **Community**, and apps your own workspace built, marked **Private** |
 
 Each card shows the app's name, what it does, and links to its **Website** and **Privacy** policy when the developer added them. Some cards also show screenshots.
+
+{% figure src="/images/help/weldapps-app-store.png" alt="App Store scrolled to Custom apps, with cards marked Private and Community, Website and Privacy links, and Install, Open and Uninstall buttons" caption="Custom apps lists your workspace's own apps as Private and other developers' apps as Community." /%}
 
 The search and filters at the top of the App Store narrow these sections too.
 

@@ -15,6 +15,8 @@ Dial a number, or click a person, and talk through your computer's microphone an
 4. Check the number you're calling. Type it with the country code, for example `+31 6 1234 5678`, or use the keypad.
 5. Click **Call**.
 
+{% figure src="/images/help/weldcall-dialer.png" alt="The Make a Call panel on New Call, with the default Amsterdam office number selected, a Dutch mobile number typed in, the keypad and the Call button" caption="The Make a Call panel: the number you call from at the top, the number you call below it." /%}
+
 Your browser may ask for access to your microphone the first time. Allow it, or the other side won't hear you.
 
 ---

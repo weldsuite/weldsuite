@@ -5,6 +5,8 @@ description: Use styles, fonts, lists, links, pictures and tables, and set up pa
 
 Most formatting is on the toolbar. Everything else is in the menus at the right end of the toolbar. {% .lead %}
 
+{% figure src="/images/help/welddocs-editor.png" alt="A proposal open in the WeldDocs editor with headings, a bulleted list, a table and a numbered list, below the toolbar and the ruler" caption="The toolbar holds styles, fonts and formatting, with the File, Edit, View, Insert, Format, Tools and Help menus at its right end." /%}
+
 ---
 
 ## Text

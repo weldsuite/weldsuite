@@ -5,6 +5,8 @@ description: Plan and run projects, keep track of your own tasks, and keep time,
 
 WeldFlow is where your team plans and runs its work: your own tasks, shared projects, sprints, schedules, time and budgets. {% .lead %}
 
+{% figure src="/images/help/weldflow-my-tasks.png" alt="WeldFlow My Tasks list grouped into To Do, In Progress and Done, with the project, status, priority, due date and assignee of each task, and the projects in the sidebar" caption="My Tasks gathers the tasks assigned to you from all your projects." /%}
+
 ---
 
 ## What you can do

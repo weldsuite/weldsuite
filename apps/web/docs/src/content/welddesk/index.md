@@ -5,6 +5,8 @@ description: Answer customers by chat, email and phone from one inbox, and keep 
 
 WeldDesk is your support desk. Chat, email and phone conversations land in one shared inbox, where your team replies, turns requests into tickets and keeps an eye on response times. {% .lead %}
 
+{% figure src="/images/help/welddesk-inbox.png" alt="WeldDesk inbox with open conversations showing response timers, priorities and tags, and the conversation Damaged mug #4821 open on the right with the customer's messages, a reply, an internal note and the reply box" caption="Conversations from chat, email and phone arrive in one inbox, each with its response timer and tags." /%}
+
 ---
 
 ## What you can do

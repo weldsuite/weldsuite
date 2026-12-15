@@ -5,6 +5,8 @@ description: Call phone numbers from your browser with your workspace's own numb
 
 WeldCall makes phone calls from your browser. You call from a phone number your workspace holds, the cost of each call comes out of your workspace's balance, and every call is kept in the history. {% .lead %}
 
+{% figure src="/images/help/weldcall-history.png" alt="WeldCall History with inbound and outbound calls grouped by Today, Yesterday, This Week and Older, each with its numbers, duration, status and date" caption="Every call made from your workspace's numbers is kept in History." /%}
+
 ---
 
 ## What you can do

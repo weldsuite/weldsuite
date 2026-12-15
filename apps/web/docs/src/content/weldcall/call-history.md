@@ -23,6 +23,8 @@ description: Find past calls in WeldCall, filter them by direction and result, a
 
 Two buttons sit at the top: **Make Call** opens the dialer, and **Phone Settings** opens your workspace's [phone numbers](/weldcall/phone-numbers).
 
+{% figure src="/images/help/weldcall-history.png" alt="WeldCall History with calls grouped by day, showing direction, from and to numbers, duration, status and date, and the Make Call and Phone Settings buttons" caption="History groups calls by day and shows how each one ended." /%}
+
 ---
 
 ## Open a call

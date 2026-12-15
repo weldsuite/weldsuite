@@ -1,0 +1,255 @@
+// WeldBooks: the dashboard (weldbooks/index.md) and the invoice list (weldbooks/invoices.md),
+// for a Dutch entity, Acme Studio B.V., in euros.
+import { daysAgo, fixtures, moduleShot } from './shot.mjs'
+
+const ENTITY_ID = 'le_acme_nl'
+
+/** An ISO date (`2026-12-15`) `d` days from today; negative is in the past. */
+const day = (d) => {
+  const date = new Date()
+  date.setUTCDate(date.getUTCDate() + d)
+  return date.toISOString().slice(0, 10)
+}
+
+/** `{ data, pagination }` of a page-numbered list. */
+const page = (rows) => ({ data: rows, pagination: { page: 1, pageSize: 50, totalCount: rows.length, totalPages: 1, hasMore: false } })
+
+const entity = {
+  id: ENTITY_ID,
+  name: 'Acme Studio B.V.',
+  legalName: 'Acme Studio B.V.',
+  dba: null,
+  entityType: 'bv',
+  jurisdictionCode: 'NL',
+  baseCurrency: 'EUR',
+  locale: 'nl-NL',
+  timezone: 'Europe/Amsterdam',
+  fiscalYearStart: 1,
+  fiscalYearConfig: null,
+  taxClassification: null,
+  isDefault: true,
+  isActive: true,
+  accessRestricted: false,
+  enabledApps: ['weldbooks', 'weldhr'],
+  address: { line1: 'Keizersgracht', houseNumber: '214', city: 'Amsterdam', postalCode: '1016 DZ', country: 'NL' },
+  contact: { email: 'finance@acme.example', phone: '+31 20 555 0142', website: 'https://acme.example' },
+  branding: null,
+  hasPostings: true,
+  hasFiscalPeriods: true,
+  baseSettingsLocked: true,
+  fiscalYearLocked: true,
+  createdAt: daysAgo(400),
+  updatedAt: daysAgo(3),
+}
+
+const jurisdictionNL = {
+  code: 'NL',
+  name: 'Netherlands',
+  defaultLocale: 'nl-NL',
+  defaultCurrency: 'EUR',
+  features: {
+    vatReturn: true,
+    icp: true,
+    xafExport: true,
+    smallBusinessScheme: true,
+    gstReturn: false,
+    salesTax: false,
+    form1099: false,
+    brTaxReturn: false,
+    fiscalDocuments: false,
+    spedEcd: false,
+  },
+  terminology: {
+    tax: 'vat',
+    taxId: 'vat_number',
+    registrationId: 'kvk',
+    supplier: 'supplier',
+    creditNote: 'credit_note',
+  },
+  invoiceRequiredFields: [],
+}
+
+const myAccess = {
+  entityId: ENTITY_ID,
+  source: 'owner',
+  roleId: null,
+  roleName: null,
+  permissions: ['*'],
+  denies: [],
+  isOwner: true,
+}
+
+/** Every WeldBooks screen: the entity, its country and the to-process counts behind the sidebar badges. */
+const shellRoutes = [
+  ['GET /api/accounting-entities', () => ({ data: [entity] })],
+  ['GET /api/accounting-entities/jurisdictions', () => ({ data: [jurisdictionNL] })],
+  [/^GET \/api\/legal-entities$/, () => ({ data: [entity] })],
+  [/^GET \/api\/legal-entities\/[^/]+\/my-access$/, () => ({ data: myAccess })],
+  [
+    'GET /api/accounting-todo/summary',
+    () => ({
+      data: {
+        total: 7,
+        currency: 'EUR',
+        kinds: {
+          bank_lines: { count: 4, amount: null },
+          invoices_overdue: { count: 2, amount: '3872.00', currency: 'EUR' },
+          documents: { count: 1, amount: null },
+        },
+      },
+    }),
+  ],
+]
+
+// ---------------------------------------------------------------------------
+// Dashboard
+// ---------------------------------------------------------------------------
+
+/** 24 months of ledger figures ending this month, oldest first. Deterministic, so every capture matches. */
+function monthlyTrend() {
+  const now = new Date()
+  const revenue = [
+    12840, 13620, 15210, 14480, 16930, 15870, 13240, 12110, 17350, 18620, 19480, 21240,
+    15960, 16420, 18870, 17640, 19950, 21380, 16720, 15240, 20860, 22410, 23180, 24650,
+  ]
+  const expenses = [
+    9310, 9580, 10240, 9870, 10960, 10420, 9640, 9120, 11080, 11540, 12010, 12930,
+    10280, 10510, 11320, 10970, 11860, 12340, 10720, 10180, 12460, 12980, 13310, 13870,
+  ]
+  return revenue.map((r, i) => {
+    const date = new Date(now.getFullYear(), now.getMonth() - 23 + i, 1)
+    const month = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
+    return { month, revenue: r.toFixed(2), expenses: expenses[i].toFixed(2), profit: (r - expenses[i]).toFixed(2) }
+  })
+}
+
+const trend = monthlyTrend()
+const thisYear = String(new Date().getFullYear())
+const yearTotal = (key) =>
+  trend
+    .filter((m) => m.month.startsWith(thisYear))
+    .reduce((sum, m) => sum + Number(m[key]), 0)
+    .toFixed(2)
+const lastMonth = trend.at(-1)
+
+const dashboard = {
+  currency: 'EUR',
+  revenue: { month: lastMonth.revenue, year: yearTotal('revenue'), invoiceCount: 11 },
+  expenses: { month: lastMonth.expenses, year: yearTotal('expenses') },
+  profit: { month: lastMonth.profit, year: yearTotal('profit') },
+  receivables: { outstanding: '24615.50', outstandingCount: 8, overdue: '3872.00', overdueCount: 2 },
+  payables: { outstanding: '6210.40', outstandingCount: 5, overdue: '0.00', overdueCount: 0 },
+  bankAccounts: [
+    { id: 'ba_1', name: 'Business account', iban: 'NL91INGB0001234567', currentBalance: '48210.35', currency: 'EUR' },
+    { id: 'ba_2', name: 'Savings account', iban: 'NL20RABO0300065264', currentBalance: '25000.00', currency: 'EUR' },
+  ],
+  cashBalance: '73210.35',
+  recentPayments: [
+    { id: 'pay_1', type: 'received', amount: '4235.00', date: day(-1), paymentMethod: 'bank_transfer', reference: '2026-0138', invoiceId: 'inv_138', billId: null, contactId: 'ct_1' },
+    { id: 'pay_2', type: 'received', amount: '1149.50', date: day(-2), paymentMethod: 'ideal', reference: '2026-0141', invoiceId: 'inv_141', billId: null, contactId: 'ct_3' },
+    { id: 'pay_3', type: 'sent', amount: '726.00', date: day(-3), paymentMethod: 'bank_transfer', reference: 'INK-4471', invoiceId: null, billId: 'bill_4471', contactId: 'ct_s1' },
+    { id: 'pay_4', type: 'received', amount: '2178.00', date: day(-5), paymentMethod: 'bank_transfer', reference: '2026-0135', invoiceId: 'inv_135', billId: null, contactId: 'ct_5' },
+    { id: 'pay_5', type: 'sent', amount: '1815.00', date: day(-6), paymentMethod: 'direct_debit', reference: 'Office rent', invoiceId: null, billId: 'bill_rent', contactId: 'ct_s2' },
+    { id: 'pay_6', type: 'received', amount: '6050.00', date: day(-8), paymentMethod: 'bank_transfer', reference: '2026-0132', invoiceId: 'inv_132', billId: null, contactId: 'ct_2' },
+  ],
+  upcomingDue: [
+    { id: 'inv_146', invoiceNumber: '2026-0146', contactName: 'Studio Lumen GmbH', dueDate: day(2), balanceDue: '3025.00' },
+    { id: 'inv_147', invoiceNumber: '2026-0147', contactName: 'Hollandse Fietsen B.V.', dueDate: day(4), balanceDue: '1452.00' },
+    { id: 'inv_148', invoiceNumber: '2026-0148', contactName: 'Atelier Rivière', dueDate: day(6), balanceDue: '968.00' },
+  ],
+  pendingDocuments: 1,
+  monthlyRevenue: trend.slice(-12).map((m) => ({ month: m.month, total: m.revenue })),
+  monthlyTrend: trend,
+}
+
+const billsDue = [
+  { kind: 'bills_due', objectType: 'bill', objectId: 'bill_4482', title: 'Kantoorpand Herengracht B.V.', subtitle: 'HUUR-2026-12', amount: '1815.00', currency: 'EUR', date: day(-12), dueDate: day(1), severity: 'info', hint: null },
+  { kind: 'bills_due', objectType: 'bill', objectId: 'bill_4490', title: 'Cloudhost Europe', subtitle: 'CHE-88213', amount: '217.80', currency: 'EUR', date: day(-9), dueDate: day(5), severity: 'info', hint: null },
+]
+
+const dashboardRoutes = fixtures([
+  ...shellRoutes,
+  ['GET /api/accounting-dashboard', () => ({ data: dashboard })],
+  [
+    'GET /api/accounting-todo',
+    ({ url }) =>
+      url.searchParams.get('kind') === 'bills_due'
+        ? { data: billsDue, pagination: { totalCount: billsDue.length, hasMore: false, cursor: null } }
+        : { data: [], pagination: { totalCount: 0, hasMore: false, cursor: null } },
+  ],
+])
+
+// ---------------------------------------------------------------------------
+// Invoices
+// ---------------------------------------------------------------------------
+
+const views = (...daysBack) => daysBack.map((d) => ({ type: 'viewed', at: daysAgo(d) }))
+
+/** One invoice row: `issued` and `due` are days from today (negative is past). */
+const invoice = (n, contactName, issued, due, total, status, { balanceDue, ...extra } = {}) => ({
+  id: `inv_${n}`,
+  type: 'invoice',
+  invoiceNumber: `2026-0${n}`,
+  contactName,
+  contactId: `ct_${n}`,
+  issueDate: day(issued),
+  dueDate: day(due),
+  total: total.toFixed(2),
+  totalAmount: total,
+  currency: 'EUR',
+  status,
+  balanceDue: (balanceDue ?? (status === 'paid' ? 0 : total)).toFixed(2),
+  ...extra,
+})
+
+const invoices = [
+  invoice(136, 'Van Dijk Architecten', -44, -14, 2541, 'overdue', {
+    reminderLevel: 2,
+    emailHistory: [{ type: 'sent', at: daysAgo(44) }, ...views(43, 30), { type: 'reminder', at: daysAgo(7), level: 2 }],
+  }),
+  invoice(139, 'Bakkerij De Molen', -36, -6, 1331, 'overdue', {
+    reminderLevel: 1,
+    emailHistory: [{ type: 'sent', at: daysAgo(36) }, { type: 'reminder', at: daysAgo(2), level: 1 }],
+  }),
+  invoice(146, 'Studio Lumen GmbH', -28, 2, 3025, 'sent', {
+    emailHistory: [{ type: 'sent', at: daysAgo(28) }, ...views(27, 20, 4)],
+  }),
+  invoice(147, 'Hollandse Fietsen B.V.', -26, 4, 1452, 'sent', {
+    emailHistory: [{ type: 'sent', at: daysAgo(26) }, ...views(25)],
+  }),
+  invoice(148, 'Atelier Rivière', -24, 6, 968, 'sent', { emailHistory: [{ type: 'sent', at: daysAgo(24) }] }),
+  invoice(150, 'Fjord Analytics ApS', -9, 21, 7865, 'sent', {
+    emailHistory: [{ type: 'sent', at: daysAgo(9) }, ...views(8, 8)],
+  }),
+  invoice(144, 'Noorderlicht Design', -31, -1, 4840, 'partial', {
+    balanceDue: 2420,
+    emailHistory: [{ type: 'sent', at: daysAgo(31) }, ...views(30)],
+  }),
+  invoice(151, 'Kaashoeve Groenendaal', -1, 29, 605, 'draft'),
+  invoice(152, 'Brightwave Media', 0, 30, 3388, 'draft'),
+  invoice(141, 'Bakkerij De Molen', -33, -3, 1149.5, 'paid', { emailHistory: [{ type: 'sent', at: daysAgo(33) }, ...views(32)] }),
+  invoice(138, 'Van Dijk Architecten', -40, -10, 4235, 'paid', { emailHistory: [{ type: 'sent', at: daysAgo(40) }, ...views(39)] }),
+  invoice(135, 'Hollandse Fietsen B.V.', -47, -17, 2178, 'paid', { emailHistory: [{ type: 'sent', at: daysAgo(47) }] }),
+]
+
+const invoiceRoutes = fixtures([
+  ...shellRoutes,
+  [
+    'GET /api/invoices',
+    ({ url }) => {
+      const status = url.searchParams.get('status')
+      const type = url.searchParams.get('type')
+      if (type === 'credit_note') return page([])
+      return page(status ? invoices.filter((inv) => inv.status === status) : invoices)
+    },
+  ],
+])
+
+export default [
+  moduleShot('weldbooks-dashboard.png', '/weldbooks/dashboard', 'text=Latest payments', { mockRoutes: dashboardRoutes }),
+  // The list's full column set (up to Status) needs more width than 1480 px leaves next to the sidebar.
+  moduleShot('weldbooks-invoices.png', '/weldbooks/invoices', 'text=Van Dijk Architecten', {
+    mockRoutes: invoiceRoutes,
+    viewport: { width: 1680, height: 960 },
+  }),
+]

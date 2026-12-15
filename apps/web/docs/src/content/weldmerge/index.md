@@ -5,6 +5,8 @@ description: Follow pull requests from GitHub, GitLab, Bitbucket and Azure DevOp
 
 WeldMerge brings the pull requests of your Git repositories into WeldSuite and puts issues, cycles and releases next to them. You see what needs your review, review and merge without leaving WeldSuite, and tell customers when their fix has shipped. {% .lead %}
 
+{% figure src="/images/help/weldmerge-pull-requests.png" alt="WeldMerge Pull requests on the Open tab, listing pull requests from four repositories with their linked issue, checks, reviewers, size of the change, author and last update" caption="Pull requests from every repository you follow, in one list." /%}
+
 ---
 
 ## What you can do

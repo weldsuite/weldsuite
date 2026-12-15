@@ -51,6 +51,8 @@ Under **Exclude leads already in lists**, tick the lists whose leads you want to
 2. Click **Add to list** in the selection bar.
 3. Choose a list, or create a new one from the same dialog.
 
+{% figure src="/images/help/welddata-add-to-list.png" alt="Three leads ticked in the WeldData results, with the selection bar at the bottom and the Add to list menu open, offering the lists Q4 outreach and Event contacts" caption="Tick the leads you want, click Add to list and choose a list." /%}
+
 A list holds either people or companies, so only lists of the kind you are searching are offered. A lead that is already in the list is skipped.
 
 ---

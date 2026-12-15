@@ -5,6 +5,8 @@ description: Your team's wiki, with private pages, shared teamspaces and nested 
 
 WeldKnow is your workspace's wiki. Keep your own notes in **Private**, share what the team knows in teamspaces, and nest pages under each other as deep as you need. {% .lead %}
 
+{% figure src="/images/help/weldknow-page.png" alt="A WeldKnow page in a teamspace, with the sidebar showing Favorites, Private and three teamspaces with their pages and sub-pages" caption="The sidebar lists your favorites, your private pages and your teamspaces. Two teammates are on this page too." /%}
+
 ---
 
 ## What you can do

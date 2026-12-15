@@ -47,6 +47,8 @@ You need at least one selected ad account. Without one, the page says **Select a
 
 The **Campaigns** table shows each campaign's **Campaign** name, **Ad account**, **Status** (Active, Paused, Deleted or Archived), **Spend**, **Impressions**, **Clicks** and **CTR**. The figures stay empty unless the campaign already had them.
 
+{% figure src="/images/help/weldads-campaigns.png" alt="The WeldAds Campaigns table with seven campaigns on two ad accounts, their status, empty spend, impressions, clicks and CTR, and an actions menu per row" caption="Campaigns lists each campaign with its ad account and status; the figures stay empty because nothing is fetched from an ad platform." /%}
+
 Open the **Actions** menu on a row to:
 
 - **Edit campaign**: change the name, objective or budget.

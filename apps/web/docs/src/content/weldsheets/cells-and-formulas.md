@@ -36,6 +36,8 @@ If your browser blocks the clipboard for the menu, the message tells you which s
 
 The formula bar shows the formula of the selected cell, and grows when a formula is long. Missing closing brackets are added for you.
 
+{% figure src="/images/help/weldsheets-editor.png" alt="An event budget in WeldSheets with prices formatted as euros and a SUM formula open in the total cell, its range outlined in the Total column" caption="The total cell holds =SUM(E2:E9). While you edit it, the formula bar shows it and the range it adds up is outlined on the grid." /%}
+
 The **Functions** button on the toolbar adds `SUM`, `AVERAGE`, `COUNT`, `MAX` or `MIN`. With several cells selected, the result goes in the cell below them, or to the right of a row. With one cell selected, the formula is started for you to finish.
 
 In some languages, such as Dutch, the arguments of a function are separated by a semicolon instead of a comma: `=SUM(A1;A2)`.

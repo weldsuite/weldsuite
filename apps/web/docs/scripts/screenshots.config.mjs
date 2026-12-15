@@ -1,3 +1,5 @@
+import { moduleShots } from './screenshots/index.mjs'
+
 /**
  * Registry of help doc screenshots.
  *
@@ -210,3 +212,10 @@ screenshotManifest.push(
     await page.getByRole('dialog').waitFor()
   }),
 )
+
+/**
+ * The other modules' guides, one file per module in ./screenshots (fixtures
+ * and shots together). Each runs the real module under /preview/<module>
+ * (`PreviewModuleShell`), its API answered by the shot's fixtures.
+ */
+screenshotManifest.push(...moduleShots)

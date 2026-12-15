@@ -5,6 +5,8 @@ description: Keep your companies, people and deals in one place, and follow up o
 
 WeldCRM holds the companies and people you work with, the deals you are chasing in each pipeline, and the tasks, notes, emails and calls around them. {% .lead %}
 
+{% figure src="/images/help/weldcrm-people.png" alt="WeldCRM People list with ten people and their job title, email, phone and status, and the sidebar with Companies, People, lists and the Sales pipeline" caption="The People list, with your lists and pipelines in the sidebar." /%}
+
 ---
 
 ## What you can do

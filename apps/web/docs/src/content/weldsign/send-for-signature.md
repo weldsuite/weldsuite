@@ -5,6 +5,8 @@ description: Create a WeldSign request, add PDFs and recipients, place the signa
 
 A request is prepared on one page: the documents on the left, with the fields on their pages, and the request's details on the right. {% .lead %}
 
+{% figure src="/images/help/weldsign-request-editor.png" alt="A draft service agreement with Signature and Date signed fields placed for two signers in their own colours, and the Documents, Recipients and Fields sections on the right" caption="A draft request: the PDF with its fields on the left, and the documents, recipients and fields on the right." /%}
+
 ---
 
 ## Create the request
@@ -102,6 +104,8 @@ Every signer needs at least one **Signature** field.
 1. Click **Send** at the top. If something is missing, such as a signer without a signature field, **Send** stays greyed out: point at it to see what is missing.
 2. Under **Signers can sign until**, check the deadline. It is 30 days from today unless you change it.
 3. Click **Send request**.
+
+{% figure src="/images/help/weldsign-send.png" alt="The Send this request? dialog with the Signers can sign until date and the Send request button" caption="Check the signing deadline, then click Send request." /%}
 
 The first signers get an email with a personal link. After sending, the request can no longer be changed. To fix a mistake, void it and send a new one. See [Track requests](/weldsign/track-requests).
 

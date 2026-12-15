@@ -17,6 +17,8 @@ WeldStash is your warehouse in WeldSuite: the products you sell, the suppliers y
 - **Know what to reorder**: replenishment forecasts demand and suggests draft purchase orders.
 - **Pick, pack and ship** orders, print packing slips, and create PostNL or DHL Parcel labels with tracking.
 
+{% figure src="/images/help/weldstash-products.png" alt="The WeldStash Products page listing products with SKU, stock, low-stock level and status, and the WeldStash sidebar" caption="The product catalogue. Stock at or below its low-stock level is shown in orange." /%}
+
 ---
 
 ## Where things are

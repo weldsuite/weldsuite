@@ -22,6 +22,8 @@ A page without a title shows as **Untitled** until you give it one. You can add 
 
 Type `/` anywhere in the body to open the block menu, then type a few letters to filter it.
 
+{% figure src="/images/help/weldknow-block-menu.png" alt="The block menu opened with a slash under a heading, listing the Basic blocks from Paragraph and Page to Link to page and Callout" caption="Type / on a new line to pick the kind of block to add." /%}
+
 | Group | Blocks |
 | --- | --- |
 | **Basic blocks** | Paragraph, sub-page (**Page**), check list, headings, table, bulleted and numbered lists, toggle list, quote, divider, **Link to page**, **Callout** |

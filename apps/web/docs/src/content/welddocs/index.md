@@ -5,6 +5,8 @@ description: Write documents with your team in the browser, live, and download t
 
 WeldDocs is the word processor in WeldSuite. Documents are WeldDrive files that you and your team write in together, at the same time. {% .lead %}
 
+{% figure src="/images/help/welddocs-home.png" alt="The WeldDocs home page with Blank document and Import a file above a list of documents with their last updated and created dates" caption="Start a blank document or import a file, or open one of your documents from the list." /%}
+
 ---
 
 ## What you can do

@@ -2,8 +2,6 @@
 title: Send a campaign
 description: Create a WeldBound campaign in four steps (audience, content, settings, review), fix what the checks find, send a test, send now or schedule, and pause, resume or cancel.
 screenshots_todo:
-  - file: weldbound-campaign-audience.png
-    shows: The Audience step with a topic chosen and the Estimated audience
   - file: weldbound-campaign-review.png
     shows: The Review step with Checks before sending, Send a test and Send
 ---
@@ -26,6 +24,8 @@ Open **Campaigns** and click **New campaign**. Click **Save draft** whenever you
 - **Leave out people in these lists**: skip the people in these WeldCRM lists.
 
 **Estimated audience** shows how many people the campaign reaches. Lists only narrow the audience: a person on a list who is not subscribed to the topic never receives the campaign.
+
+{% figure src="/images/help/weldbound-campaign-audience.png" alt="The Audience step of a draft campaign with its name, the Monthly newsletter topic, one list to include, one list to leave out and an estimated audience of 1,124" caption="The Audience step: a topic, lists that narrow it down or leave people out, and the estimated audience." /%}
 
 ### Content
 

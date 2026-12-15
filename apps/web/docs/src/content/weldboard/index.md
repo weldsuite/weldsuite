@@ -5,6 +5,8 @@ description: Sketch, brainstorm and plan together on whiteboards with sticky not
 
 WeldBoard is the whiteboard app in WeldSuite. Boards are WeldDrive files that your team draws on at the same time, live. {% .lead %}
 
+{% figure src="/images/help/weldboard-home.png" alt="The Boards page with the Start a new board strip of templates above a list of boards with their last updated and created dates" caption="Start a board from a template or a file, or open one from the list." /%}
+
 ---
 
 ## What you can do

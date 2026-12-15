@@ -5,6 +5,8 @@ description: Invite teammates, choose their role, give them access to apps, and 
 
 Invite people to your workspace, then decide which apps they can open and what they can do there. {% .lead %}
 
+{% figure src="/images/help/settings-team-members.png" alt="Settings Team Members page listing members with their roles, the Invite Member button and one pending invitation" caption="Team Members lists everyone in the workspace with their role, and the invitations not accepted yet." /%}
+
 You need to be an owner or admin to invite people and change roles.
 
 ---
@@ -89,6 +91,8 @@ Permissions are set per app. Some objects appear in several apps: companies, for
 3. Tick **Members with this role can open** the app.
 4. For each object, choose what the role can do: **View**, **Create**, **Edit**, **Delete** or **Manage**.
 5. Click **Save Changes**.
+
+{% figure src="/images/help/settings-role-permissions.png" alt="Editing the Sales team role: WeldCRM selected, Members with this role can open WeldCRM ticked, and View, Create, Edit and Delete ticks per object" caption="A role's permissions are set per app: tick whether the role can open the app, then what it can do with each object." /%}
 
 To fill in an app quickly, use **Grant all**, **Read only** or **Revoke all**, or **Copy from…** to take over another app's settings.
 

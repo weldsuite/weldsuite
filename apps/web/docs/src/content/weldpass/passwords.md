@@ -81,6 +81,8 @@ Click an item to open it. Fields stay masked until you need them:
 - For a login with a 2FA code, click **Show code**. The code shows how many seconds it has left; **Copy code** copies it. When it expires, click **Show code** again.
 - Custom fields appear once you reveal the item. **Hidden** ones stay masked until you click the eye icon next to them.
 
+{% figure src="/images/help/weldpass-item.png" alt="An opened login with its username, masked password, website and a Show code button for the 2FA code" caption="An opened login keeps its password masked until you reveal or copy it." /%}
+
 {% callout title="Revealing is recorded" %}
 Revealing an item, copying a secret and showing a 2FA code are recorded in the vault's activity, with your name and the time. Managers of a shared vault can read that activity.
 {% /callout %}

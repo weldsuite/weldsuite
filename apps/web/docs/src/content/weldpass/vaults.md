@@ -16,6 +16,8 @@ A vault is a group of items with its own members. Everyone has a personal vault;
 
 **Vaults** in the sidebar lists the vaults you are in, with **Your role**, the number of **Members** and **Items**, and when each vault last changed. Click a vault to see its items.
 
+{% figure src="/images/help/weldpass-vaults.png" alt="The Vaults page listing a personal vault and four shared vaults with your role, members, items and last change" caption="Vaults lists your personal vault and the shared vaults you are in, with your role in each." /%}
+
 ---
 
 ## Create a shared vault

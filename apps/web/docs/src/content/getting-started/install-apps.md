@@ -13,6 +13,8 @@ Only workspace owners and admins can install and remove apps. Other members don'
 
 Click the **+** button at the bottom of the app rail. The **App Store** opens with every app WeldSuite offers.
 
+{% figure src="/images/help/getting-started-app-store.png" alt="App Store with categories on the left and app cards, some marked Installed, and the + button at the bottom of the app rail" caption="The App Store groups apps by category and marks the ones your workspace already has as Installed." /%}
+
 - Type in **Search apps** to find an app by name or by what it does.
 - Filter by **Category** (**Customers**, **Communication**, **Work**, **Storage**, **Finance**) or by **Status** (**Installed** or **Not installed**).
 - Click an app to open its page, with an **Overview**, **How it works** and **Features**.

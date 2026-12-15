@@ -5,6 +5,8 @@ description: Create your own record types, such as machines, vehicles or contrac
 
 WeldObjects lets you track things WeldSuite has no app for. You define a new type of record, such as **Machines**, **Vehicles** or **Contracts**, give it fields, and your team works with it like with any other app. {% .lead %}
 
+{% figure src="/images/help/weldobjects-machines.png" alt="A custom object called Machines in the app rail, with its list of ten machines and their serial number, model, status, location and service dates" caption="An active object such as Machines gets its own icon in the app rail and a list of its records." /%}
+
 ---
 
 ## What a custom object is

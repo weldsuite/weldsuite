@@ -22,6 +22,8 @@ Think about one job per agent, such as "triage new helpdesk tickets" or "send me
 3. Answer the agent's questions. It asks about when to act (on a schedule, when something happens, or only when asked) and what a good result looks like. Click an option, or choose **Something else…** to type your own answer.
 4. When it has what it needs, the agent picks a name, writes its instructions, and saves the access the job needs and the events it should react to. Then it goes live.
 
+{% figure src="/images/help/weldagent-setup-chat.png" alt="A new agent's setup chat: the job described in a message, one answered question and an open question with options and Something else…" caption="The setup chat asks its questions one at a time; pick an option or choose Something else… to type your own answer." /%}
+
 While the setup runs, the agent's card says **Setting up…**. Once it is saved, the card says **Active** and its event triggers start working. For a job on a schedule, ask the agent in the chat to set up the routine, or add it yourself; see [Routines and events](/weldagent/routines).
 
 You can keep chatting with the agent to change anything, for example "also check tickets on Saturdays".

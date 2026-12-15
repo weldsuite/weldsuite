@@ -39,6 +39,8 @@ New employees join the entity selected in the sidebar.
 
 The **Dashboard** shows the headcount, who is clocked in and on leave today, the leave requests waiting for approval, upcoming starts and who's on leave today.
 
+{% figure src="/images/help/weldhr-dashboard.png" alt="The WeldHR Dashboard with the headcount, clocked-in and on-leave counts, pending leave requests, upcoming starts and who is on leave today" caption="The Dashboard gives HR the day at a glance: headcount, attendance, leave requests and new starters." /%}
+
 People who only have access to their own records see just the **My HR** group, and WeldHR opens on their **Overview**.
 
 ---
