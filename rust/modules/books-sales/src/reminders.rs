@@ -277,7 +277,9 @@ pub(crate) async fn send_group(
             subject: None,
             body: None,
             attach_pdf: true,
-            include_link: true,
+            // Without the pay portal's address (the portal is off) a link
+            // would lead nowhere: the reminder goes out with the PDF alone.
+            include_link: delivery::Links::of(state).is_some(),
             template: step.template.clone(),
             fallback: plan.fallback,
             history_type: "reminder",

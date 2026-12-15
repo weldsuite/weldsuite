@@ -329,6 +329,13 @@ export const EDITION_FEATURES = [
    */
   'books-invoice-email',
   /**
+   * WeldBooks' online link in those e-mails: it opens the pay portal
+   * (`pay.<domain>`). Unavailable while the install runs no pay portal (the
+   * server has no `PAY_PORTAL_PUBLIC_URL`): the send dialog then leaves the
+   * "Include the online link" switch out and e-mails the PDF alone.
+   */
+  'books-public-link',
+  /**
    * WeldBooks quotes: the list of WeldCRM quotes, creating and editing them,
    * e-mailing them, the customer accepting on the public page and an invoice
    * (or an advance invoice for a share) made from a quote.

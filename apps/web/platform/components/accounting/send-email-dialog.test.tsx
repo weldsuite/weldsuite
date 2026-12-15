@@ -8,6 +8,7 @@ vi.mock('sonner', () => ({ toast: env.toast }));
 import { SendEmailDialog, type SendEmailDialogProps } from './send-email-dialog';
 import { renderWithProviders } from '@/app/weldbooks/invoices/components/test-utils';
 import type { EmailDelivery, SendEmailInput } from '@/lib/api/domains/weldbooks-sales';
+import { setRuntimeConfig } from '@/lib/runtime-config';
 
 const delivery = (overrides: Partial<EmailDelivery> = {}): EmailDelivery => ({
   messageId: 'm1',
@@ -39,6 +40,7 @@ describe('SendEmailDialog', () => {
   beforeEach(() => {
     env.toast.success.mockReset();
     env.toast.error.mockReset();
+    setRuntimeConfig(null);
   });
 
   it('says in plain words that it goes out in the entity’s name and replies to its address', () => {
@@ -129,6 +131,20 @@ describe('SendEmailDialog', () => {
     await user.click(screen.getByRole('button', { name: 'Send' }));
     expect(await screen.findByText('This e-mail went out without the online link.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Copy link' })).not.toBeInTheDocument();
+  });
+
+  it('offers no online link on an install without the pay portal', async () => {
+    setRuntimeConfig({ backend: 'rust', unavailableFeatures: ['books-public-link'] });
+    const user = userEvent.setup();
+    const send = vi.fn<(input: SendEmailInput) => Promise<EmailDelivery>>(async () => delivery({ link: null }));
+    renderDialog({ send });
+    expect(screen.getByRole('switch', { name: 'Attach the PDF' })).toBeInTheDocument();
+    expect(screen.queryByRole('switch', { name: 'Include the online link' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+
+    await waitFor(() => expect(send).toHaveBeenCalledWith({ to: ['klant@example.test'], attachPdf: true, includeLink: false }));
+    expect(await screen.findByText(/F-1 was sent to klant@example.test\./)).toBeInTheDocument();
+    expect(screen.queryByText('This e-mail went out without the online link.')).not.toBeInTheDocument();
   });
 
   it('explains a server without mail in plain words', async () => {
