@@ -170,9 +170,13 @@ jobs:
   # so rust-cache is skipped on it. It takes pushes and pull requests from
   # this repository's own branches once the repository variable
   # RUST_CHECKS_RUNNER is "hetzner"; any other value, or none, puts them back
-  # on GitHub's runners. Pull requests from forks never run on it: it runs
-  # whatever code the job checks out. It runs one job at a time, so build and
-  # test run one after the other there; their services listen on fixed ports.
+  # on GitHub's runners. runs-on below sends pull requests from forks to
+  # GitHub's runners, but a fork can edit this file. What keeps forks off the
+  # runner, which runs whatever code the job checks out, is the repository's
+  # setting that every external contributor's run waits for a maintainer's
+  # approval: never approve a fork's run that changes .github/. It runs one
+  # job at a time, so build and test run one after the other there; their
+  # services listen on fixed ports.
   rust-checks-build:
     name: Rust · checks (build)
     needs: [changes]
