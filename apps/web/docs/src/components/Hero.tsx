@@ -6,14 +6,19 @@ import blurIndigoImage from '@/images/blur-indigo.png'
 
 const guides = [
   {
-    title: 'Add DNS records',
-    href: '/weldhost/manage-dns-records',
-    description: 'Point your website and email to the right place.',
+    title: 'Find your way around',
+    href: '/getting-started/workspace-layout',
+    description: 'The app rail, sidebars, search and notifications.',
   },
   {
-    title: 'WeldHost overview',
-    href: '/weldhost',
-    description: 'Learn how domains work in WeldSuite.',
+    title: 'Invite your team',
+    href: '/settings/team-and-permissions',
+    description: 'Add teammates and decide what each of them can do.',
+  },
+  {
+    title: 'Install apps',
+    href: '/getting-started/install-apps',
+    description: 'Add the apps your team needs from the App Store.',
   },
 ]
 
@@ -38,12 +43,11 @@ export function Hero() {
                 How can we help?
               </p>
               <p className="mt-3 text-2xl tracking-tight text-slate-400">
-                Simple step-by-step guides for setting up WeldSuite — from
-                connecting your domain to getting email and your help center
-                online.
+                Step-by-step guides for every WeldSuite app, from your first
+                workspace to invoices, support tickets and payroll.
               </p>
               <div className="mt-8 flex gap-4 md:justify-center lg:justify-start">
-                <Button href="/weldhost/manage-dns-records">Add DNS records</Button>
+                <Button href="/getting-started">Get started</Button>
                 <Button href="https://app.weldsuite.eu" variant="secondary">
                   Open WeldSuite
                 </Button>

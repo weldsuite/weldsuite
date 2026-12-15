@@ -1,0 +1,119 @@
+---
+title: Plans, billing and credits
+description: Choose a plan, add seats, buy credits for AI and other services, set up auto top-up, and manage payment methods and invoices.
+---
+
+**Settings** → **Plans** is where you choose what you pay for, and **Settings** → **Billing** is where you see what you use and how you pay. {% .lead %}
+
+The workspace owner changes the plan and payment details. Admins can view the **Billing** page.
+
+---
+
+## Plans
+
+Open **Settings** → **Plans** to see the plans side by side.
+
+1. Choose **Monthly** or **Annual** billing. Annual billing shows how much you save.
+2. Click **Upgrade** or **Downgrade** on the plan you want. For Enterprise, use **Contact sales**.
+3. Check the **Change summary** and click **Continue to checkout**.
+
+Payments go through Mollie, a European payment provider. Prices exclude VAT; VAT is added based on your billing details.
+
+Some changes take effect later, for example a downgrade at the end of the period you already paid for. The page shows the date. If your workspace uses more than the new plan allows, WeldSuite lists what to reduce first.
+
+A new workspace starts with a 14-day free trial. See [Start your free trial](/getting-started#start-your-free-trial).
+
+---
+
+## Seats
+
+Each member of the workspace uses a seat.
+
+1. Open **Settings** → **Billing**.
+2. Under **Usage**, click **Manage seats** next to **Seats**.
+3. Set the number of seats and click **Update seats**.
+
+When all seats are in use, you can't invite anyone until you add a seat or remove a member.
+
+---
+
+## Credits
+
+Your credit balance pays for AI features, calls and social posting. Some purchases, such as a phone number, are paid from credits you bought.
+
+- **Credits included in your plan**: paid plans include credits for each seat, every billing period. They don't carry over to the next period.
+- **Credits you buy**: these never expire.
+
+WeldSuite uses your plan's credits first, then the ones you bought. Your balance shows under **Usage** on the **Billing** page and at the bottom of the sidebar.
+
+### Buy credits
+
+1. Open **Settings** → **Billing**.
+2. Under **Usage**, click **Top up** next to **Credits**.
+3. Enter the number of **Credits to buy**. The dialog shows the allowed range and the price per credit.
+4. Click the button with the number of credits and the price, and complete the payment.
+
+The credits are added as soon as the payment is confirmed.
+
+### Auto top-up
+
+Auto top-up buys credits for you when the balance runs low, so AI and calls keep working.
+
+1. On the **Billing** page, go to **Auto top-up**.
+2. Switch on **Top up automatically**.
+3. Set **Top up when the balance drops below** and the number of **Credits to buy**.
+
+Auto top-up runs at most once a day and is charged to the payment method of your plan, so add a payment method first. If a charge fails, auto top-up switches itself off; check the payment method and switch it on again.
+
+### AI and credits
+
+AI features run on Mistral in the EU by default and are charged to your credits. If you use your own key for an AI provider, those calls are counted but not charged. See [AI and services outside the EU](/settings/ai).
+
+---
+
+## Monthly allowances
+
+**Monthly allowances** on the **Billing** page shows what your workspace used this month of each counted feature: **Workflow runs**, **Signature requests**, **Emails sent** and **Form responses**, with the date each one starts again.
+
+When you reach an allowance, WeldSuite tells you. Depending on your plan, use past the allowance either stops until the next month or is charged in credits; the page shows which.
+
+---
+
+## Payment methods
+
+Under **Payment methods** you see the cards and bank accounts that pay for your subscription.
+
+- **Add method** takes you to Mollie to confirm a card or a SEPA direct debit. Your card and bank details stay with Mollie; WeldSuite never stores them.
+- The **Primary** method is charged first. Use **Set as primary** to change it.
+- To remove a method, first set another one as primary.
+
+If a payment fails, the **Billing** page shows **Payment overdue** with a **Pay now** button. If your plan renews and there is no payment method, add one before the date shown to keep your plan.
+
+---
+
+## Billing details and invoices
+
+- **Billing details** holds your **Company name**, **VAT number** and address. They appear on your invoices. Click **Update billing details** to change them. With a valid EU VAT number, your business may pay no VAT through reverse charge.
+- **History** lists your invoices with their **Reference**, **Total**, **Date** and whether they are **Paid**. Click an invoice to open it.
+
+---
+
+## Phone numbers and domains
+
+The **Billing** page also lists the **Phone numbers** and **Domains** your workspace pays for, with their details. Manage them in [WeldCall](/weldcall) and [WeldHost](/weldhost).
+
+---
+
+## Cancel your subscription
+
+Click **Cancel subscription** at the bottom of the **Billing** page and confirm. Your plan stays active until the end of the current billing period. Until then, **Reactivate subscription** undoes the cancellation.
+
+To delete the workspace and all its data, see [Delete the workspace](/settings/workspace-details#delete-the-workspace).
+
+---
+
+## Next steps
+
+- [AI and services outside the EU](/settings/ai)
+- [Team and permissions](/settings/team-and-permissions)
+- [Workspace details and branding](/settings/workspace-details)

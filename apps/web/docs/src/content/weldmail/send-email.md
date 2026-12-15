@@ -1,19 +1,35 @@
 ---
 title: Send and reply to email
-description: Compose, reply, forward, and schedule email in WeldMail.
+description: Read conversations, write new mail, reply and forward, attach files and schedule a message for later in WeldMail.
 ---
 
-Read and send mail from the WeldMail inbox. {% .lead %}
+Read your mail as conversations, write new messages, and answer from the conversation itself. {% .lead %}
 
 ---
 
 ## Read mail
 
 1. Open **WeldMail** from the app rail.
-2. Select **Inbox** (or another folder) in the sidebar.
-3. Click a message to read it in the detail pane.
+2. Pick a folder in the sidebar, such as **Inbox**.
+3. Click a conversation in the list to read it.
 
-Use **search** and **filters** to find threads by sender, label, or date.
+A conversation shows every message in it, the newest at the bottom. Earlier text that a message quotes is folded away; click **Show quoted text** to see it.
+
+- **The sender**: click the sender's name to open their contact panel, with what WeldCRM knows about them.
+- **Attachments** are listed under the message. Click one to download it.
+- **Calendar invites** show the event with **Add to Weld Calendar**, which puts it in your WeldCalendar.
+
+### Safe attachments and links
+
+WeldMail scans every attachment for viruses when the message arrives.
+
+| Attachment label | What it means |
+| --- | --- |
+| **Virus found** | The file contains a virus. It is blocked and cannot be downloaded, and the message is moved to **Spam**. |
+| **Scanning…** | The scan is not finished. Try again in a few minutes. |
+| **Couldn't be scanned** | The file could not be checked. Only open it if you trust the sender. |
+
+When you click a link in a message, WeldMail checks it first. A link that is known to be dangerous is blocked, and a suspicious one shows a warning with **Go back** and **Open anyway**. A banner at the top of the message warns about suspicious or dangerous links.
 
 ---
 
@@ -21,51 +37,61 @@ Use **search** and **filters** to find threads by sender, label, or date.
 
 {% video src="/videos/help/weldmail-reply-to-email.mp4" poster="/videos/help/weldmail-reply-to-email.jpg" title="How to reply to an email in WeldMail" caption="Open a message, click Reply, write your response, and send it." /%}
 
-1. Open the message.
-2. Click **Reply**, **Reply all**, or **Forward**.
-3. Write your response in the reply box that opens above the message.
-4. Click **Send**.
+1. Open the conversation.
+2. Click **Reply**, **Reply All** or **Forward** below the last message.
+3. Write your text in the box that opens.
+4. Click **Send email**.
 
-The original message is quoted in your reply automatically.
+The message you answer is quoted under your reply. To send a message on as an attached file instead, right-click it in the list and choose **Forward as attachment**.
+
+A reply you leave unfinished is kept as a draft under the message it answers. Click it to carry on.
 
 ---
 
-## Compose a new message
+## Write a new message
 
 {% video src="/videos/help/weldmail-send-email.mp4" poster="/videos/help/weldmail-send-email.jpg" title="How to send an email in WeldMail" caption="Compose a message, pick a recipient from your contacts, and send it." /%}
 
-1. Click **Compose** (or press the shortcut shown in the UI).
-2. Enter **To**, **Cc**, and **Bcc** as needed. Start typing a name to pick a saved contact.
-3. Add a **subject** and body.
-4. Attach files with the paperclip if needed.
-5. Click **Send**.
+1. Click **Compose** above the message list.
+2. Check the **From** address. With more than one mailbox, pick the one to send from. Group addresses you may send as are listed under **Send as a group**.
+3. Type the recipients in **To**. Start typing a name to pick a contact. Click **Cc** or **Bcc** to add those fields.
+4. Add a subject and write your message.
+5. Click **Send email**, or press Ctrl+Enter.
 
-Drafts save automatically if you navigate away before sending. If WeldMail cannot send the message, for example because you reached a [sending limit](/weldmail/sending-limits), it stays open so nothing is lost.
+The toolbar under the message formats text (bold, lists, colours, alignment), inserts links, attaches files and picks a [signature](/weldmail/signatures). A message and its attachments together can be at most 5 MB.
 
----
-
-## Schedule send
-
-1. Write your message in compose.
-2. Open the send menu (chevron next to **Send**).
-3. Choose **Schedule send** and pick date and time.
-4. Confirm.
-
-Scheduled messages appear under **Scheduled** in the sidebar until they go out.
+WeldMail saves your message as a draft while you write. Close it with **Save and close draft** to finish it later from **Drafts**, or **Delete draft** to throw it away.
 
 ---
 
-## Organize messages
+## Schedule a message
 
-- **Star** important threads for quick access under **Starred**.
-- Apply **labels** for projects or clients.
-- **Archive** to clear inbox without deleting.
-- **Snooze** to hide a thread until a later time.
+1. Write the message as usual.
+2. Click the **Schedule** button in the toolbar.
+3. Pick a day in the calendar and set the **Time**. You can schedule up to a year ahead.
+4. The send button now shows the time you picked. Click it to schedule the message.
+
+To send right away after all, open **Schedule** again and choose **Remove schedule**.
+
+Scheduled messages wait in **Scheduled** until they go out. Open one to change it:
+
+- **Reschedule** picks a new time.
+- Cancelling it asks **Cancel scheduled email?** Choose **Move to Drafts** to edit it and send it later, or **Keep scheduled**.
+
+{% callout title="Attachments and cancelled messages" %}
+Drafts cannot hold attachments yet. When you cancel a scheduled message with attachments, it goes back to **Drafts** without them, so attach them again before you send it.
+{% /callout %}
+
+---
+
+## When a message is not sent
+
+If WeldMail cannot send a message, it tells you why and keeps the message open, so nothing you wrote is lost. The most common reasons are a [sending limit](/weldmail/sending-limits), a recipient address that does not exist, or an address on your own domain whose DNS records are not verified yet. See [Use your own domain](/weldmail/custom-domain).
 
 ---
 
 ## Next steps
 
-- [Sending limits](/weldmail/sending-limits)
-- [Connect an email account](/weldmail/connect-account)
-- [WeldMail overview](/weldmail)
+- [Organize your mail](/weldmail/organize-mail)
+- [Signatures](/weldmail/signatures)
+- [WeldMail AI](/weldmail/ai)

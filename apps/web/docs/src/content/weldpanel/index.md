@@ -43,7 +43,7 @@ You only see the pages your role allows. Recordings and user profiles have their
 
 ## Editions
 
-Analytics, recordings, heatmaps and the other pages are available on Global (WeldSuite Cloud) only. On the EU and self-hosted editions, WeldPanel has only **Projects**, with the install instructions, for now.
+Every page is available on weldsuite.eu. A self-hosted install needs WeldPanel's analytics storage for the analytics, recordings and heatmaps: without it, WeldPanel has only **Projects**, with the install instructions.
 
 ---
 

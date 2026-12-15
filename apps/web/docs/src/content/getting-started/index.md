@@ -1,32 +1,46 @@
 ---
-title: Workspace overview
-description: How WeldSuite workspaces, apps, and navigation fit together.
+title: Get started with WeldSuite
+description: Create your WeldSuite account, set up a workspace or join one you were invited to, and start your free trial.
 ---
 
-WeldSuite is a workspace for your team — one login, many apps, shared data where it makes sense. {% .lead %}
+WeldSuite gives your team one account and one workspace for all its business apps. This page takes you from signing up to your first day in a workspace. {% .lead %}
 
 ---
 
-## What a workspace is
+## Accounts and workspaces
 
-A **workspace** is your organization's home in WeldSuite. Everyone on your team belongs to one workspace (or several, if you work with multiple companies). Inside a workspace you:
+- Your **account** is you: your name, email address, password and sign-in methods. You use the same account for every WeldSuite app, on the web and on your phone.
+- A **workspace** is your company or team in WeldSuite. It holds the apps you install, your data, your members and your plan.
 
-- Install the apps your team needs from the **App Store**
-- Share contacts, files, and conversations according to permissions
-- Manage billing and settings in one place
+One account can belong to several workspaces, for example when you work for more than one company. You switch between them from the user menu. See [Find your way around](/getting-started/workspace-layout#switch-workspaces).
 
-You switch workspaces from the account menu if you belong to more than one.
+---
 
-## Create your first workspace
+## Create your account
 
-After signing up, enter a **Workspace name** and select **Create workspace**. Your signed-in profile is reused, so you do not need to enter your name again or upload a photo.
+1. Go to [app.weldsuite.eu](https://app.weldsuite.eu).
+2. On the sign-in page, under **New here?**, select **Create an account**.
+3. Fill in your details and select **Create account**.
+4. WeldSuite emails you a 6-digit code. Enter it and select **Verify email**.
 
-{% figure src="/images/help/onboarding-workspace.png" alt="Workspace setup with a name field and optional location and app settings" caption="Start with a workspace name. Open the optional settings if you want to customize your setup." /%}
+If someone invited you to their workspace, start from the link in the invitation email instead. See [Join a workspace you were invited to](#join-a-workspace-you-were-invited-to).
 
-- **Country and data storage** shows a suggested storage region based on your browser language. Open it to check or change your country and storage region before creating the workspace.
-- **Choose apps (optional)** lets you select apps now. You can also leave this empty and [add apps from the App Store](/getting-started/install-apps) later.
+---
 
-WeldSuite prepares your workspace and opens it when ready. If setup fails, use **Try again**. You can personalize your profile and manage your team in Settings after setup.
+## Create your workspace
+
+After you sign in for the first time, WeldSuite asks you to create a workspace. Your account details are reused, so you don't enter your name again.
+
+1. Enter a **Workspace name**, for example your company name. You can change it later in [workspace settings](/settings/workspace-details).
+2. Open **Country** to check the country WeldSuite suggested from your browser language. Change it if your company is based elsewhere.
+3. Open **Choose apps** and pick the apps you want to start with. You need at least one; you can add more later from the [App Store](/getting-started/install-apps).
+4. Select **Create workspace**.
+
+WeldSuite shows **Setting up your workspace** while it prepares everything, and opens the workspace when it is ready. If setup fails, select **Try again**.
+
+All workspaces on weldsuite.eu keep their data in the EU.
+
+---
 
 ## Start your free trial
 
@@ -36,22 +50,27 @@ A new workspace does not start on a free plan. Before you can use it, an owner o
 2. Select **Start 14-day free trial** and add a payment method on the secure checkout page: a card (Visa or Mastercard, including the debit card from your bank), iDEAL or Bancontact. If WeldSuite asks for your billing details first, fill them in and continue.
 3. When you return, WeldSuite starts your trial and opens your workspace.
 
-To check your payment method, the checkout charges €0.02, which is refunded right away. Nothing else is charged today. The plan, seats and billing period you chose are charged to that payment method when the trial ends, unless you cancel before then. With iDEAL or Bancontact, later charges are collected by SEPA direct debit. During the trial you can change the plan, the seats or the billing period in **Settings** under **Billing**; changes apply at once and cost nothing until the trial ends. Members who are not an owner or admin see a message asking an owner or admin to start the trial.
+To check your payment method, the checkout charges €0.02, which is refunded right away. Nothing else is charged today. The plan, seats and billing period you chose are charged to that payment method when the trial ends, unless you cancel before then. With iDEAL or Bancontact, later charges are collected by SEPA direct debit.
+
+During the trial you can change the plan, the seats or the billing period in **Settings** under **Billing**. Changes apply at once and cost nothing until the trial ends. Members who are not an owner or admin see a message asking an owner or admin to start the trial.
 
 If nobody starts a trial, the workspace and its data are deleted 30 days after it was created. The trial screen shows that date. Workspaces that were already on the Free plan keep it.
 
+See [Plans, billing and credits](/settings/billing-and-credits) for everything about paying for WeldSuite.
+
 ---
 
-## How navigation works
+## Join a workspace you were invited to
 
-WeldSuite uses a consistent layout across apps:
+When an owner or admin invites you, you get an email with a link. The link opens a page that shows the workspace, who invited you, your **Role**, the address the invitation is for and when it **Expires**.
 
-1. **App rail** (far left) — icons for each installed app. Click one to switch modules.
-2. **Module sidebar** — navigation specific to the app you are in (for example **Domains** in WeldHost or **Inbox** in WeldMail).
-3. **Main content** — lists, detail panels, and editors for the task at hand.
-4. **Header** — search, notifications, calendar, and the assistant panel.
+- **You are signed out:** select **Sign in to accept**, or **Create an account** if you are new. Use the email address the invitation was sent to. You join as soon as you are signed in.
+- **You are signed in with the invited address:** select the **Join** button with the workspace name. Choose **Not now** to decide later.
+- **You are signed in with another address:** the page says the invitation is for another account. Select **Sign out and use** with the invited address, then sign in with that address.
 
-Many apps open records in a **side panel** so you can read a contact or domain without leaving the list you were on.
+An invitation works once and expires after 14 days. If the page says **This invitation has expired** or **This invitation was withdrawn**, ask an admin of the workspace to invite you again.
+
+You keep your other workspaces when you join a new one.
 
 ---
 
@@ -59,20 +78,20 @@ Many apps open records in a **side panel** so you can read a contact or domain w
 
 | If you need to… | Start here |
 | --- | --- |
-| Connect a domain or fix DNS | [WeldHost](/weldhost) |
-| Add team email | [WeldMail](/weldmail) |
-| Track customers and deals | [WeldCRM](/weldcrm) |
-| Run projects and tasks | [WeldFlow](/weldflow) |
-| Talk to your team | [WeldChat](/weldchat) |
-| Schedule meetings | [WeldCalendar](/weldcalendar) |
-| Answer customer support | [WeldDesk](/welddesk) |
+| Learn the screen layout | [Find your way around](/getting-started/workspace-layout) |
+| Add apps to your workspace | [Install apps](/getting-started/install-apps) |
+| Set your language, theme and time zone | [Your profile and preferences](/getting-started/your-profile) |
 | Invite teammates | [Team and permissions](/settings/team-and-permissions) |
-
-Most teams install apps from the [App Store guide](/getting-started/install-apps) first, then follow the guide for the app they use most.
+| Track customers and deals | [WeldCRM](/weldcrm) |
+| Add team email | [WeldMail](/weldmail) |
+| Run projects and tasks | [WeldFlow](/weldflow) |
+| Answer customer support | [WeldDesk](/welddesk) |
 
 ---
 
 ## Next steps
 
-- [Install apps](/getting-started/install-apps) — add WeldCRM, WeldMail, and other modules to your workspace
-- [WeldHost overview](/weldhost) — if you need a domain before email or a public site can go live
+- [Find your way around](/getting-started/workspace-layout)
+- [Install apps](/getting-started/install-apps)
+- [Your profile and preferences](/getting-started/your-profile)
+- [Team and permissions](/settings/team-and-permissions)

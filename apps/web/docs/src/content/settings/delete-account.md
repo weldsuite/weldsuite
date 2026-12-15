@@ -1,33 +1,28 @@
 ---
 title: Delete your account
 metaTitle: Delete your WeldSuite account
-description: How to delete your WeldSuite account from the web or from a WeldSuite mobile app such as WeldHR, and what happens to your data.
+description: How to have your WeldSuite account deleted, from the web or from a WeldSuite mobile app such as WeldHR, and what happens to your data.
 ---
 
-You can delete your WeldSuite account yourself. It takes a minute and cannot be undone. {% .lead %}
+You can have your WeldSuite account deleted at any time. Deletion is permanent. {% .lead %}
 
 One WeldSuite account signs you in to every WeldSuite app, including **WeldHR**, WeldMail, WeldChat, WeldFlow, WeldBooks, WeldDesk and WeldCalendar, so deleting it removes your access to all of them.
 
 ---
 
-## Delete from the web
+## Ask for deletion
 
-1. Sign in at [app.weldsuite.eu](https://app.weldsuite.eu).
-2. Open **Settings → Security**.
-3. Under **Danger zone**, choose **Delete account**.
-4. Type `DELETE` to confirm and press **Delete account**.
+Email [privacy@weldsuite.com](mailto:privacy@weldsuite.com) from the address on your account and ask us to delete it. We confirm by email before we delete anything.
 
-## Delete from a mobile app
+This also works if you can no longer sign in.
 
-In **WeldHR**: tap your workspace at the top of Home to open your **Profile**, then tap **Delete account** at the bottom and confirm. If you have no workspace yet, the **Delete account** link is on the "Create your workspace" screen.
+## From a mobile app
 
-In **WeldFlow** and **WeldCalendar**: **Settings → Privacy → Delete account**.
+In the WeldSuite mobile apps, open **Settings** and tap **Delete account** under **Account**. The app explains what is removed; tap **Go to my account** to open your account page, the WeldID account you sign in with. To finish the deletion, email [privacy@weldsuite.com](mailto:privacy@weldsuite.com) as described above.
 
-In the other apps, use the web steps above.
-
-## If you can't sign in
-
-Email [privacy@weldsuite.com](mailto:privacy@weldsuite.com) from the address on your account and ask us to delete it. We confirm by email before deleting anything.
+{% callout title="Leaving one workspace is different" %}
+To leave a single workspace but keep your account, ask an owner or admin of that workspace to remove you. See [Remove someone](/settings/team-and-permissions#remove-someone).
+{% /callout %}
 
 ---
 
@@ -44,5 +39,12 @@ Email [privacy@weldsuite.com](mailto:privacy@weldsuite.com) from the address on 
 - **Records we must keep by law**, such as invoices for paid subscriptions, for as long as the law requires.
 
 {% callout title="Are you the only admin of a workspace?" %}
-You can't delete your account while you are the only administrator of a workspace that still has other members. Make someone else an administrator in **Settings → Team**, or remove the other members, then delete your account.
+Your account can't be deleted while you are the only administrator of a workspace that still has other members. Make someone else an administrator in **Settings** → **Team Members**, or remove the other members, first.
 {% /callout %}
+
+---
+
+## Next steps
+
+- [Your profile and preferences](/getting-started/your-profile)
+- [Team and permissions](/settings/team-and-permissions)

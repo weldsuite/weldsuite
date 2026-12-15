@@ -1,48 +1,68 @@
 ---
 title: Booking pages
-description: Create public scheduling links in WeldCalendar.
+description: Set up WeldCalendar booking pages with your availability, appointment length, buffers, location and booking form.
 ---
 
-Let customers and partners book time with you without back-and-forth email. {% .lead %}
+A booking page describes when you're available for appointments, how long they last and what people fill in when they book. {% .lead %}
 
----
-
-## Open scheduling
-
-1. Open **WeldCalendar**.
-2. Find the **Booking pages** section in the module sidebar.
-3. View your existing pages there, or add a new one.
+{% callout title="Not open to guests yet" type="warning" %}
+On weldsuite.eu, guests can't open booking links yet. You can set up booking pages and see their open times, but nobody outside WeldSuite can book through them for now.
+{% /callout %}
 
 ---
 
 ## Create a booking page
 
-1. In the sidebar, click **Add booking page** (or the **+** next to **Booking pages**).
-2. On the **Schedule** tab, enter a **title** and choose the **duration** of each appointment (15 minutes up to 2 hours, or a custom length).
-3. Define your **general availability**: which days and hours slots appear. The week preview updates as you edit.
-4. Add **buffer** time between meetings under **Booked appointment settings** if needed, and check which **calendar** the page uses.
-5. Click **Continue** to open the **Details** tab, where you can review the **booking link**, add a **description** and set a **location**.
-6. Click **Create**. To copy the **public link** later, hover the page in the sidebar and click the link icon.
+1. Open **WeldCalendar**.
+2. Hover **Booking pages** in the sidebar and click **+**, or click **Add booking page**.
+3. On the **Schedule** tab, set the title, the availability and the appointment settings (see below). The week preview on the right shows the open times as you go.
+4. Click **Continue** to go to the **Details** tab.
+5. Fill in the details (see below) and click **Create**.
 
-{% video src="/videos/help/weldcalendar-booking-pages.mp4" poster="/videos/help/weldcalendar-booking-pages.jpg" title="How to create a booking page" caption="Add a booking page, set the title, duration, availability and buffer, review the details, click Create and copy the link." /%}
-
-Share the link on your website, in email signatures, or in WeldDesk replies.
+{% video src="/videos/help/weldcalendar-booking-pages.mp4" poster="/videos/help/weldcalendar-booking-pages.jpg" title="How to create a booking page" caption="Add a booking page, set the title, duration, availability and buffer, review the details and click Create." /%}
 
 ---
 
-## What guests see
+## The Schedule tab
 
-Guests open the link, pick an open slot in their timezone, enter name and email, and receive a confirmation. The event appears on your calendar automatically.
+| Setting | What it does |
+| --- | --- |
+| **Appointment duration** | How long each appointment lasts: 15, 30 or 45 minutes, 1 hour, 1.5 hours, 2 hours, or a custom length. |
+| **General availability** | The days and hours you can be booked. Choose **Repeat weekly** for the same hours every week, **Does not repeat** for specific dates, or a custom repeat. Use **Add availability** for more than one block on a day, and **Copy to all days** to reuse a day's hours. |
+| **Adjusted availability** | Exceptions for specific dates: different hours, or the whole day marked unavailable. |
+| **Scheduling window** | **Minimum notice**: how far ahead people must book. **Maximum advance booking**: how far into the future they can book. |
+| **Booked appointment settings** | **Buffer before** and **Buffer after**: free time around each appointment. **Max bookings per day**: a daily limit. |
 
 ---
 
-## Manage pages
+## The Details tab
 
-Hover a page in the sidebar and open the **⋮** menu to edit its availability or delete it.
+| Setting | What it does |
+| --- | --- |
+| **Booking page name** | The name people see, for example "30 Minute Meeting". |
+| **Booking link** | The last part of the page's address. Changing it later breaks links you already shared. |
+| **Location and conferencing** | **WeldMeet**: a video link is created for every booking, or enter your own link instead. **Phone call**: the person booking gives their number. **In person**: enter the address. Or **No location**. |
+| **Description** | A note about your service, shown on the booking page and in confirmation emails. |
+| **Booking form** | The questions people answer. **Email address** is always asked. Click **+ Add an item** to add a **Phone number** or a **Custom field** with a **Short text**, **Long text** or **Dropdown** answer, and tick **Required field** where needed. |
+
+---
+
+## Manage booking pages
+
+Click a booking page in the sidebar to see its open times in a calendar, and click **Edit** to change it. You can also click a free slot to add an event there yourself.
+
+Hover a page in the sidebar and open its menu:
+
+| Action | What it does |
+| --- | --- |
+| **Edit** | Opens the page's settings. |
+| **Deactivate** / **Activate** | Takes the page offline and puts it back. An inactive page is marked **Inactive**. |
+| **Delete** | Deletes the page. WeldCalendar warns you if it has upcoming bookings. |
 
 ---
 
 ## Next steps
 
 - [Create and edit events](/weldcalendar/create-events)
+- [WeldMeet](/weldmeet)
 - [WeldCalendar overview](/weldcalendar)

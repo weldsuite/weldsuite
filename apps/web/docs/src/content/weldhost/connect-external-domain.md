@@ -1,17 +1,17 @@
 ---
 title: Connect external domain
-description: Add a domain you already own and point its nameservers to WeldHost.
+description: Add a domain you already own, prove it is yours, and point its nameservers to WeldHost.
 ---
 
-Connect a domain registered elsewhere (GoDaddy, Namecheap, Cloudflare, etc.) so you manage DNS inside WeldHost. {% .lead %}
+Connect a domain registered elsewhere, such as at GoDaddy, Namecheap or TransIP, so you manage its DNS inside WeldHost. The domain stays registered where it is. {% .lead %}
 
 ---
 
 ## Add the domain
 
-1. Open **WeldHost** → **External Domains** (or click **Add External Domain** in the domains list).
-2. Enter the full domain name (for example `example.com`).
-3. Optionally enter your current registrar, then click **Continue**.
+1. Open **WeldHost** and click **External Domains** in the sidebar, or **Add External Domain** above the domains list.
+2. Enter the domain name, for example `example.com`.
+3. Optionally enter your **Current Registrar**, then click **Continue**.
 
 WeldHost shows the verification record you need to add at your current DNS provider.
 
@@ -21,35 +21,41 @@ WeldHost shows the verification record you need to add at your current DNS provi
 
 ## Verify ownership
 
-WeldHost gives you a **TXT** record (name, type and value). Add it at your current DNS provider, wait a minute for it to propagate, then click **Verify ownership**. If the first check fails, wait a moment and try again.
+WeldHost gives you a **TXT** record with a name and a value. Add it at your current DNS provider, wait a minute for it to propagate, then click **Verify ownership**. If the first check fails, wait a moment and try again. WeldHost sets nothing up until the check succeeds.
+
+If you leave before verifying, the domain stays in **My Domains**. Open it: the **DNS Records** tab shows the TXT record again, with a **Verify ownership** button.
 
 ---
 
 ## Import existing records
 
-WeldHost scans public DNS for the domain and lists the records it found. Keep the ones you want ticked and click **Import records** to copy them into your new zone, or choose **Skip for now** and add them later.
+WeldHost scans public DNS for the domain and lists the records it found. Keep the ones you want ticked and click the import button, such as **Import 4 records**, to copy them into your new zone. Or choose **Skip for now** and add them later.
+
+The scan finds records on common names only, such as the domain itself, `www` and `mail`. If you use other subdomains, check them on the domain's page after the import.
 
 ---
 
 ## Point nameservers to WeldHost
 
-After the import step, WeldHost shows two **nameservers** (for example `ns1.weldhost.com` and `ns2.weldhost.com`). Update the nameservers at your registrar to exactly those values.
+After the import step, WeldHost shows its **nameservers**, such as `ns1.weldhost.com`. Set exactly the nameservers it shows at your registrar:
 
-1. Log in to your registrar (where you bought the domain).
-2. Find **Nameservers** or **DNS** settings for the domain.
-3. Replace existing nameservers with the pair WeldHost shows.
-4. Save changes.
+1. Log in to your registrar, where you bought the domain.
+2. Find the **Nameservers** or **DNS** settings of the domain.
+3. Replace the existing nameservers with the ones WeldHost shows.
+4. Save the changes.
 
-Propagation can take up to 48 hours, though it is often much faster. The domain status in WeldHost changes to **Active** when cutover completes. Use **Go to domain** to open it.
+Click **Go to domain** to open the domain. Propagation typically takes 10 minutes to a few hours. The domain's **Nameservers** tab shows the zone status, which switches to **Active** once the nameservers have propagated.
 
 ---
 
 ## Manage DNS
 
-Once nameservers point at WeldHost, open the domain from **My Domains** and use the **DNS Records** tab. See [Add DNS records](/weldhost/manage-dns-records) for day-to-day record changes.
+Once the nameservers point at WeldHost, open the domain from **My Domains** and use the **DNS Records** tab. See [Add DNS records](/weldhost/manage-dns-records) for day-to-day record changes.
+
+Auto-renewal and the transfer lock of an external domain stay with your registrar: WeldHost shows them as **Not applicable**. Renew the domain at your registrar.
 
 {% callout title="Keep email working" %}
-If the domain already receives email, note existing **MX** and **TXT** (SPF/DKIM) records before switching nameservers. Recreate or import them in WeldHost, or enable WeldMail so mail records are managed for you.
+If the domain already receives email, check that its **MX** and **TXT** (SPF, DKIM and DMARC) records are among the imported records before you switch nameservers, or add them in WeldHost. To send and receive with the domain in WeldMail, add it to WeldMail and create the records it shows; see [WeldMail](/weldmail).
 {% /callout %}
 
 ---
@@ -57,4 +63,4 @@ If the domain already receives email, note existing **MX** and **TXT** (SPF/DKIM
 ## Next steps
 
 - [Add DNS records](/weldhost/manage-dns-records)
-- [Register a domain](/weldhost/register-domain) — if you prefer to register through WeldHost instead
+- [WeldHost overview](/weldhost)

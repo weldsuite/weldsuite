@@ -1,30 +1,44 @@
 ---
 title: WeldData
-description: B2B lead search, filters, and saved lists in WeldData.
+description: Search a database of business contacts and companies, save the leads you want in lists, and move them to WeldCRM.
 ---
 
-WeldData helps you find business contacts and companies, then save them to lists for outreach. {% .lead %}
+WeldData is a database of business contacts and companies. Search it with filters such as job title, country and company size, save the leads you want in lists, add missing emails and phone numbers, and move them to WeldCRM when you are ready. {% .lead %}
 
 ---
 
 ## What you can do
 
-- **Search** people and companies with filters (industry, location, size, etc.)
-- **Lists** — saved collections of leads in the sidebar
-- **Export to CRM** — push saved leads to [WeldCRM](/weldcrm) as people or companies
-- **Exclude saved** — hide leads you already captured
+- **Search** people or companies with filters for job title, seniority, location, industry, company size, technologies and more.
+- **Save** leads in lists, grouped the way you work, such as Q3 prospects.
+- **Skip leads you already have**: hide leads that are in one of your lists.
+- **Enrich** a list with columns that find a work email or a phone number for each lead.
+- **Move to CRM**: turn saved leads into people and companies in [WeldCRM](/weldcrm), or add them to a CRM list.
+
+Nothing enters WeldCRM until you convert it, so you can collect and review leads first.
 
 ---
 
-## Common workflows
+## Where things are
 
-| Task | Guide |
+| Sidebar item | What it holds |
 | --- | --- |
-| Search and save prospects | [Find and save leads](/welddata/find-leads) |
+| **Find Leads** | The search, with filters on the left and results on the right |
+| **Lists** | Your saved lists. **New list** creates one. |
+
+---
+
+## Guides
+
+| Guide | What it covers |
+| --- | --- |
+| [Find and save leads](/welddata/find-leads) | Search with filters and keywords, and save results in a list |
+| [Lists, enrichment and CRM](/welddata/lists-and-enrichment) | Work a list, find emails and phone numbers, and move leads to WeldCRM |
 
 ---
 
 ## Next steps
 
 - [Find and save leads](/welddata/find-leads)
-- [Manage contacts](/weldcrm/manage-contacts)
+- [Companies and people in WeldCRM](/weldcrm/manage-contacts)
+- [Cold outreach with WeldReach](/weldreach)

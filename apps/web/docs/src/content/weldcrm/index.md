@@ -1,43 +1,60 @@
 ---
 title: WeldCRM
-description: Manage contacts, companies, deals, and sales pipelines in WeldCRM.
+description: Keep your companies, people and deals in one place, and follow up on every customer from their record.
 ---
 
-WeldCRM is your workspace CRM — people, companies, deals, tasks, and email sequences in one place. {% .lead %}
+WeldCRM holds the companies and people you work with, the deals you are chasing in each pipeline, and the tasks, notes, emails and calls around them. {% .lead %}
 
 ---
 
 ## What you can do
 
-- **Contacts** — store people with email, phone, company, and custom fields
-- **Companies** — organize accounts with related contacts and activity
-- **Deals** — track opportunities through customizable pipelines
-- **Tasks** — personal to-dos and follow-ups tied to records
-- **Lists** — saved views and segments in the module sidebar
-- **Sequences** — automated email drips for outreach
-
-Open any contact or company from a list to see details in a side panel — notes, emails, calls, meetings, and related deals stay on one screen.
+- **Keep track of customers**: companies and people, with your own fields, statuses and tags.
+- **Work deals** on a pipeline board: drag a deal from stage to stage until it is won or lost.
+- **See the whole story** on each record: a timeline of emails, calls, notes, meetings, tasks and deal changes.
+- **Group records** in lists, and filter, sort and choose columns to build the view you need.
+- **Import and export** companies and people as CSV or Excel files.
+- **Plan follow-ups** as tasks linked to a record, and see yours in **My Tasks**.
+- **Send email sequences**: a series of emails and waits that runs by itself for each person you enrol.
+- **Add people automatically** from WeldMail, WeldMeet and WeldDesk.
 
 ---
 
-## Common workflows
+## Where things are
 
-| Task | Guide |
+The WeldCRM sidebar has three parts.
+
+| Part | What it holds |
 | --- | --- |
-| Add or update people and companies | [Manage contacts](/weldcrm/manage-contacts) |
-| Move deals through a pipeline | [Work a sales pipeline](/weldcrm/sales-pipeline) |
+| General | **My Tasks**, **Companies**, **People**, **Notes** and **Sequences** |
+| **Lists** | Your saved groups of companies or people. **Add list** creates one. |
+| **Deals** | Your pipelines. **Add pipeline** creates one. |
+
+WeldCRM settings (customer statuses, auto-add and task scheduling) are in **Settings → Apps → WeldCRM**.
 
 ---
 
-## Tips
+## Guides
 
-- Use **filters** and **groups** on list pages to focus on active leads or stale deals.
-- Log **notes** on a record after every call so teammates see context.
-- Connect WeldMail so email threads appear on contact timelines.
+| Guide | What it covers |
+| --- | --- |
+| [Companies and people](/weldcrm/manage-contacts) | Add records one by one, by import or automatically, and mark leads |
+| [Record pages](/weldcrm/record-pages) | The record panel, its tabs, the timeline and record chat |
+| [Lists, filters and views](/weldcrm/lists-and-views) | Filter, sort, columns, custom attributes, lists and export |
+| [Pipelines and deals](/weldcrm/sales-pipeline) | Create pipelines, set up stages and move deals to won or lost |
+| [Tasks and notes](/weldcrm/tasks-and-notes) | My Tasks, notes and follow-ups on a record |
+| [Sequences](/weldcrm/sequences) | Automated email series for the people you enrol |
+| [WeldCRM settings](/weldcrm/settings) | Customer statuses, auto-add and task scheduling |
+
+{% callout title="Quotes are made in WeldBooks" %}
+WeldCRM has no quotes of its own. Make quotes in [WeldBooks](/weldbooks); they use the same companies and people.
+{% /callout %}
 
 ---
 
 ## Next steps
 
-- [Manage contacts](/weldcrm/manage-contacts)
-- [Work a sales pipeline](/weldcrm/sales-pipeline)
+- [Companies and people](/weldcrm/manage-contacts)
+- [Pipelines and deals](/weldcrm/sales-pipeline)
+- [Find new leads in WeldData](/welddata)
+- [Install apps](/getting-started/install-apps)

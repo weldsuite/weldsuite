@@ -14,8 +14,6 @@ screenshots_todo:
 
 Go to **Settings** → **Integrations**. The apps are grouped by category, and a card shows **Connected** once its app is connected. Click a card to open its page, where you connect, test and disconnect it.
 
-Which apps you see depends on your edition. Apps that need a service your edition doesn't run are left out.
-
 ---
 
 ## What you can connect
@@ -23,14 +21,13 @@ Which apps you see depends on your edition. Apps that need a service your editio
 | Category | Apps | What the connection does |
 | --- | --- | --- |
 | **E-Commerce** | WooCommerce, Shopify | Imports products, orders and customers. Updates arrive over webhooks. |
-| **Accounting** | Moneybird | Imports into WeldBooks. See [Connectors](#connectors). |
+| **Accounting** | Moneybird | Imports into WeldBooks, and can send records back. See [Connectors](#connectors). |
 | **Warehouse** | Picqer | Syncs products, stock, orders, pick lists and purchases both ways. |
 | **ERP** | Odoo | Feeds WeldStash replenishment and sends reorders back as requests for quotation. |
-| **Communication**, **Productivity**, **Calendar** | Slack, Gmail, Google Sheets, Google Calendar | Lets workflow steps use the app. See [App steps](/weldconnect/connect-apps). |
-| **CRM** | Attio, HubSpot, Salesforce | Syncs contacts and companies with WeldCRM. |
-| **Support** | Discord | Turns Discord messages into WeldDesk tickets. |
-| **Developer Tools** | GitHub | Links repositories to WeldFlow projects, and lets workflows create issues. |
+| **Communication**, **Productivity**, **Calendar** | Slack, Gmail, Google Sheets, Google Calendar | Lets workflow steps use the app. See [Connect apps to workflows](/weldconnect/connect-apps). |
 | **AI** | MCP servers | Gives WeldAgent's AI agents access to your own tools. |
+
+Syncing contacts with other CRMs (Attio, HubSpot, Salesforce), Discord and GitHub are not available on weldsuite.eu yet.
 
 ---
 
@@ -40,22 +37,12 @@ How you connect depends on the app:
 
 - **Sign in at the app**: Moneybird, WooCommerce, Slack, Gmail, Google Sheets and Google Calendar. Click **Connect**, sign in at the app and allow the access it asks for. You come back to the app's page in **Settings** → **Integrations**.
 - **Paste a key**: Shopify, Picqer and Odoo. Click **Connect** and paste the values from your account at the app, for example Shopify's custom app credentials or Picqer's subdomain and API key. WeldSuite stores them encrypted and never shows them again.
-- **GitHub** uses the WeldSuite GitHub App. Install it from the **GitHub** page first.
 
 Once an app is connected, **Test** checks the connection and **Disconnect** removes it. Disconnecting a connector keeps the records it imported.
 
 ### Slack and Google Calendar
 
-Slack and Google Calendar each connect in two ways, and their page shows both:
-
-- **Slack**: the **Helpdesk channel** turns conversations in your Slack support channels into WeldDesk tickets, and **Workflow actions** lets workflows post messages.
-- **Google Calendar**: the calendar sync keeps your calendars up to date, and **Workflow actions** lets workflows create events.
-
-Connect each one on its own. The helpdesk channel and the calendar sync aren't available on every edition.
-
-### GitHub in workflows
-
-On the **GitHub** page, once the GitHub App is installed, click **Use in workflows** under **Workflow actions** so workflows can create issues and comments through it.
+On weldsuite.eu, Slack and Google Calendar connect for **Workflow actions**: workflows can post Slack messages and create calendar events. Turning Slack conversations into WeldDesk tickets and syncing Google calendars are not available yet.
 
 ---
 
@@ -75,16 +62,18 @@ Connectors import live data from Shopify, WooCommerce, Moneybird, Picqer and Odo
 
 ## Permissions
 
-To connect, change or disconnect an app you need the integration permissions (**Connect integrations**, **Edit integrations**, **Disconnect integrations**). GitHub needs **Manage GitHub integration**. Ask a workspace admin if you don't see the buttons; see [Team and permissions](/settings/team-and-permissions).
+To connect, change or disconnect an app you need the integration permissions (**Connect integrations**, **Edit integrations**, **Disconnect integrations**). Ask a workspace admin if you don't see the buttons; see [Team and permissions](/settings/team-and-permissions).
 
 ---
 
 ## Apps outside the EU
 
-On the EU edition, cards for apps that keep your data outside the EU are labelled **Leaves the EU**. An admin has to switch the app on under **Settings** → **Services outside the EU** before anyone can connect it.
+Cards for apps that keep your data outside the EU, such as Shopify, Slack and the Google apps, are labelled **Leaves the EU**. An owner or admin has to switch the service on under **Settings** → **Services outside the EU** before anyone can connect it. See [AI and services outside the EU](/settings/ai#services-outside-the-eu).
 
 ---
 
 ## Next steps
 
-- [App steps: Slack, Google and GitHub](/weldconnect/connect-apps)
+- [Connect apps to workflows](/weldconnect/connect-apps)
+- [Webhooks](/settings/webhooks)
+- [AI and services outside the EU](/settings/ai)

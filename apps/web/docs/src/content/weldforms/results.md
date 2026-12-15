@@ -9,7 +9,7 @@ The **Results** tab has three views. {% .lead %}
 
 ## Summary
 
-A chart for every question: bars for choices, the NPS split, the average and spread of ratings, statistics for numbers, and a word list for open text. On Global, an **AI summary** groups open answers into themes with counts, example quotes and sentiment, plus a summary of the whole form. Summaries are cached and regenerated on demand, and charged to your AI credits.
+A chart for every question: bars for choices, the NPS split, the average and spread of ratings, statistics for numbers, and a word list for open text. An **AI summary** groups open answers into themes with counts, example quotes and sentiment, plus a summary of the whole form. Summaries are cached and regenerated on demand, and charged to your AI credits.
 
 {% figure src="/images/help/weldforms-results-summary.png" alt="The Results summary with an AI summary and an NPS chart" caption="A chart for every question." /%}
 

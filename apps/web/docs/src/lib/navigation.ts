@@ -1,3 +1,7 @@
+// The help site's sidebar: one section per app, grouped by what the apps are
+// for (sales, support, communication, work, finance, web, automation), then
+// Settings and Self-hosting. Every page under src/content must be listed here
+// (tests/content.test.ts).
 export const navigation = [
   {
     title: 'Help',
@@ -6,35 +10,45 @@ export const navigation = [
   {
     title: 'Getting started',
     links: [
-      { title: 'Workspace overview', href: '/getting-started' },
+      { title: 'Overview', href: '/getting-started' },
+      { title: 'Find your way around', href: '/getting-started/workspace-layout' },
       { title: 'Install apps', href: '/getting-started/install-apps' },
+      { title: 'Your profile and preferences', href: '/getting-started/your-profile' },
       { title: 'Build a WeldSuite app', href: '/getting-started/build-a-weld-app' },
     ],
   },
-  {
-    title: 'WeldHost',
-    links: [
-      { title: 'Overview', href: '/weldhost' },
-      { title: 'Register a domain', href: '/weldhost/register-domain' },
-      { title: 'Connect external domain', href: '/weldhost/connect-external-domain' },
-      { title: 'Add DNS records', href: '/weldhost/manage-dns-records' },
-    ],
-  },
+
+  // Sales and marketing
   {
     title: 'WeldCRM',
     links: [
       { title: 'Overview', href: '/weldcrm' },
-      { title: 'Manage contacts', href: '/weldcrm/manage-contacts' },
-      { title: 'Work a sales pipeline', href: '/weldcrm/sales-pipeline' },
+      { title: 'Companies and people', href: '/weldcrm/manage-contacts' },
+      { title: 'Record pages', href: '/weldcrm/record-pages' },
+      { title: 'Lists, filters and views', href: '/weldcrm/lists-and-views' },
+      { title: 'Pipelines and deals', href: '/weldcrm/sales-pipeline' },
+      { title: 'Tasks and notes', href: '/weldcrm/tasks-and-notes' },
+      { title: 'Sequences', href: '/weldcrm/sequences' },
+      { title: 'WeldCRM settings', href: '/weldcrm/settings' },
     ],
   },
   {
-    title: 'WeldMail',
+    title: 'WeldData',
     links: [
-      { title: 'Overview', href: '/weldmail' },
-      { title: 'Connect an email account', href: '/weldmail/connect-account' },
-      { title: 'Send and reply to email', href: '/weldmail/send-email' },
-      { title: 'Sending limits', href: '/weldmail/sending-limits' },
+      { title: 'Overview', href: '/welddata' },
+      { title: 'Find and save leads', href: '/welddata/find-leads' },
+      { title: 'Lists, enrichment and CRM', href: '/welddata/lists-and-enrichment' },
+    ],
+  },
+  {
+    title: 'WeldReach',
+    links: [
+      { title: 'Overview', href: '/weldreach' },
+      { title: 'Mailboxes and warmup', href: '/weldreach/mailboxes-and-warmup' },
+      { title: 'Prospects', href: '/weldreach/prospects' },
+      { title: 'Campaigns', href: '/weldreach/campaigns' },
+      { title: 'Inbox and replies', href: '/weldreach/inbox' },
+      { title: 'WeldReach settings', href: '/weldreach/settings' },
     ],
   },
   {
@@ -51,11 +65,51 @@ export const navigation = [
     ],
   },
   {
-    title: 'WeldFlow',
+    title: 'WeldSocial',
     links: [
-      { title: 'Overview', href: '/weldflow' },
-      { title: 'Manage your tasks', href: '/weldflow/my-tasks' },
-      { title: 'Create a project', href: '/weldflow/create-project' },
+      { title: 'Overview', href: '/social' },
+      { title: 'Plan posts', href: '/social/posts' },
+      { title: 'Approvals and campaigns', href: '/social/approvals-and-campaigns' },
+      { title: 'Accounts and settings', href: '/social/accounts-and-settings' },
+    ],
+  },
+  {
+    title: 'WeldAds',
+    links: [{ title: 'Overview', href: '/weldads' }],
+  },
+
+  // Support
+  {
+    title: 'WeldDesk',
+    links: [
+      { title: 'Overview', href: '/welddesk' },
+      { title: 'Handle conversations', href: '/welddesk/handle-tickets' },
+      { title: 'Tickets and ticket types', href: '/welddesk/tickets' },
+      { title: 'Teams, routing and assignment', href: '/welddesk/routing-and-assignment' },
+      { title: 'SLA policies', href: '/welddesk/sla-policies' },
+      { title: 'Problems', href: '/welddesk/problems' },
+      { title: 'Service requests and approvals', href: '/welddesk/service-requests' },
+      { title: 'Knowledge base', href: '/welddesk/knowledge-base' },
+      { title: 'Chat widget', href: '/welddesk/chat-widget' },
+      { title: 'Email channel', href: '/welddesk/email-channel' },
+      { title: 'Phone channel', href: '/welddesk/phone-channel' },
+      { title: 'Reports', href: '/welddesk/analytics' },
+    ],
+  },
+
+  // Communication
+  {
+    title: 'WeldMail',
+    links: [
+      { title: 'Overview', href: '/weldmail' },
+      { title: 'Add an email address', href: '/weldmail/connect-account' },
+      { title: 'Send and reply to email', href: '/weldmail/send-email' },
+      { title: 'Organize your mail', href: '/weldmail/organize-mail' },
+      { title: 'Signatures', href: '/weldmail/signatures' },
+      { title: 'Shared mailboxes and groups', href: '/weldmail/shared-mailboxes' },
+      { title: 'Use your own domain', href: '/weldmail/custom-domain' },
+      { title: 'WeldMail AI', href: '/weldmail/ai' },
+      { title: 'Sending limits', href: '/weldmail/sending-limits' },
     ],
   },
   {
@@ -63,6 +117,27 @@ export const navigation = [
     links: [
       { title: 'Overview', href: '/weldchat' },
       { title: 'Channels and messages', href: '/weldchat/channels-and-messages' },
+      { title: 'Write and manage messages', href: '/weldchat/messages-and-threads' },
+      { title: 'Organise your sidebar', href: '/weldchat/organize-your-sidebar' },
+      { title: 'Calls and voice clips', href: '/weldchat/calls-and-clips' },
+      { title: 'Channel settings', href: '/weldchat/channel-settings' },
+    ],
+  },
+  {
+    title: 'WeldMeet',
+    links: [
+      { title: 'Overview', href: '/weldmeet' },
+      { title: 'In a meeting', href: '/weldmeet/in-a-meeting' },
+      { title: 'Host controls', href: '/weldmeet/host-controls' },
+    ],
+  },
+  {
+    title: 'WeldCall',
+    links: [
+      { title: 'Overview', href: '/weldcall' },
+      { title: 'Phone numbers', href: '/weldcall/phone-numbers' },
+      { title: 'Make calls', href: '/weldcall/make-calls' },
+      { title: 'Call history', href: '/weldcall/call-history' },
     ],
   },
   {
@@ -70,23 +145,137 @@ export const navigation = [
     links: [
       { title: 'Overview', href: '/weldcalendar' },
       { title: 'Create and edit events', href: '/weldcalendar/create-events' },
+      { title: 'Calendars and sharing', href: '/weldcalendar/calendars-and-sharing' },
+      { title: 'Tasks in your calendar', href: '/weldcalendar/tasks-in-your-calendar' },
       { title: 'Booking pages', href: '/weldcalendar/booking-pages' },
     ],
   },
+
+  // Work
   {
-    title: 'WeldDesk',
+    title: 'WeldFlow',
     links: [
-      { title: 'Overview', href: '/welddesk' },
-      { title: 'Handle support tickets', href: '/welddesk/handle-tickets' },
+      { title: 'Overview', href: '/weldflow' },
+      { title: 'Manage your tasks', href: '/weldflow/my-tasks' },
+      { title: 'Create a project', href: '/weldflow/create-project' },
+      { title: 'Tasks and subtasks', href: '/weldflow/tasks' },
+      { title: 'Pipeline and workload', href: '/weldflow/pipeline-and-workload' },
+      { title: 'Gantt, dependencies and phases', href: '/weldflow/gantt' },
+      { title: 'Sprints, backlog and epics', href: '/weldflow/agile' },
+      { title: 'Documents and files', href: '/weldflow/documents-and-files' },
+      { title: 'Goals, scope and business value', href: '/weldflow/scope-and-goals' },
+      { title: 'RAID log', href: '/weldflow/raid-log' },
+      { title: 'Governance', href: '/weldflow/governance' },
+      { title: 'Track time', href: '/weldflow/time-tracking' },
+      { title: 'Project finance', href: '/weldflow/finance' },
+      { title: 'My reviews', href: '/weldflow/approvals' },
+      { title: 'Portfolio and reports', href: '/weldflow/portfolio' },
+      { title: 'Close a project', href: '/weldflow/close-a-project' },
+      { title: 'WeldFlow settings', href: '/weldflow/settings' },
     ],
   },
   {
-    title: 'WeldStash',
-    links: [{ title: 'Overview', href: '/weldstash' }],
+    title: 'WeldDocs',
+    links: [
+      { title: 'Overview', href: '/welddocs' },
+      { title: 'Write and format', href: '/welddocs/write-and-format' },
+      { title: 'Share and collaborate', href: '/welddocs/share-and-collaborate' },
+      { title: 'Import and export', href: '/welddocs/import-and-export' },
+    ],
   },
   {
+    title: 'WeldSheets',
+    links: [
+      { title: 'Overview', href: '/weldsheets' },
+      { title: 'Cells and formulas', href: '/weldsheets/cells-and-formulas' },
+      { title: 'Sort, filter and analyse', href: '/weldsheets/analyze-data' },
+      { title: 'Share and collaborate', href: '/weldsheets/share-and-collaborate' },
+    ],
+  },
+  {
+    title: 'WeldBoard',
+    links: [
+      { title: 'Overview', href: '/weldboard' },
+      { title: 'Draw on a board', href: '/weldboard/draw-on-a-board' },
+      { title: 'Collaborate and present', href: '/weldboard/collaborate-and-present' },
+    ],
+  },
+  {
+    title: 'WeldSlides',
+    links: [
+      { title: 'Overview', href: '/weldslides' },
+      { title: 'Create a presentation', href: '/weldslides/create-a-presentation' },
+      { title: 'Edit slides', href: '/weldslides/edit-slides' },
+      { title: 'Animate', href: '/weldslides/animate' },
+      { title: 'Present', href: '/weldslides/present' },
+      { title: 'Audience polls', href: '/weldslides/audience-polls' },
+      { title: 'Share and publish', href: '/weldslides/share-and-publish' },
+      { title: 'Import and export', href: '/weldslides/import-and-export' },
+      { title: 'AI and agents', href: '/weldslides/ai-and-agents' },
+      { title: 'Settings', href: '/weldslides/settings' },
+    ],
+  },
+  {
+    title: 'WeldForms',
+    links: [
+      { title: 'Overview', href: '/weldforms' },
+      { title: 'Create a form', href: '/weldforms/create-a-form' },
+      { title: 'Logic and quizzes', href: '/weldforms/logic-and-quizzes' },
+      { title: 'Design and themes', href: '/weldforms/design-and-themes' },
+      { title: 'Share a form', href: '/weldforms/share-a-form' },
+      { title: 'Who can respond', href: '/weldforms/respondents' },
+      { title: 'Read the results', href: '/weldforms/results' },
+      { title: 'Integrations', href: '/weldforms/integrations' },
+      { title: 'Limits and quota', href: '/weldforms/limits-and-quota' },
+      { title: 'Privacy and safety', href: '/weldforms/privacy-and-safety' },
+    ],
+  },
+  {
+    title: 'WeldSign',
+    links: [
+      { title: 'Overview', href: '/weldsign' },
+      { title: 'Send a document for signature', href: '/weldsign/send-for-signature' },
+      { title: 'What signers see', href: '/weldsign/what-signers-see' },
+      { title: 'Track requests', href: '/weldsign/track-requests' },
+      { title: 'Templates', href: '/weldsign/templates' },
+    ],
+  },
+  {
+    title: 'WeldKnow',
+    links: [
+      { title: 'Overview', href: '/weldknow' },
+      { title: 'Write and organize pages', href: '/weldknow/write-pages' },
+      { title: 'Teamspaces and members', href: '/weldknow/teamspaces' },
+    ],
+  },
+  {
+    title: 'WeldDrive',
+    links: [
+      { title: 'Overview', href: '/welddrive' },
+      { title: 'Upload and organize files', href: '/welddrive/manage-files' },
+      { title: 'Share files', href: '/welddrive/share-files' },
+    ],
+  },
+
+  // Finance and operations
+  {
     title: 'WeldBooks',
-    links: [{ title: 'Overview', href: '/weldbooks' }],
+    links: [
+      { title: 'Overview', href: '/weldbooks' },
+      { title: 'Set up WeldBooks', href: '/weldbooks/get-started' },
+      { title: 'Overview and To process', href: '/weldbooks/to-process' },
+      { title: 'Invoices and credit notes', href: '/weldbooks/invoices' },
+      { title: 'Get paid online and send reminders', href: '/weldbooks/get-paid' },
+      { title: 'Quotes, recurring invoices and time', href: '/weldbooks/quotes-and-recurring' },
+      { title: 'Contacts', href: '/weldbooks/contacts' },
+      { title: 'Purchases', href: '/weldbooks/purchases' },
+      { title: 'Bank accounts and transactions', href: '/weldbooks/banking' },
+      { title: 'Ledger and closing', href: '/weldbooks/ledger' },
+      { title: 'Reports', href: '/weldbooks/financial-reports' },
+      { title: 'Work with your accountant', href: '/weldbooks/accountant' },
+      { title: 'Dutch VAT and annual reports', href: '/weldbooks/netherlands' },
+      { title: 'India and Brazil', href: '/weldbooks/india-and-brazil' },
+    ],
   },
   {
     title: 'WeldBooks US',
@@ -105,69 +294,49 @@ export const navigation = [
     ],
   },
   {
-    title: 'WeldData',
+    title: 'WeldHR',
     links: [
-      { title: 'Overview', href: '/welddata' },
-      { title: 'Find and save leads', href: '/welddata/find-leads' },
+      { title: 'Overview', href: '/weldhr' },
+      { title: 'Employees and departments', href: '/weldhr/employees' },
+      { title: 'Announcements', href: '/weldhr/announcements' },
+      { title: 'Attendance and shifts', href: '/weldhr/attendance' },
+      { title: 'Leave and sick reports', href: '/weldhr/leave-and-absence' },
+      { title: 'Expense declarations', href: '/weldhr/expenses' },
+      { title: 'My HR', href: '/weldhr/my-hr' },
+      { title: 'Set up and run payroll', href: '/weldhr/payroll' },
+      { title: 'Dutch payroll', href: '/weldhr/payroll-nl' },
+      { title: 'US payroll', href: '/weldhr/payroll-us' },
     ],
   },
   {
-    title: 'WeldConnect',
+    title: 'WeldCommerce',
     links: [
-      { title: 'Overview', href: '/weldconnect' },
-      { title: 'Create a workflow', href: '/weldconnect/create-workflow' },
-      { title: 'Triggers', href: '/weldconnect/triggers' },
-      { title: 'Logic steps', href: '/weldconnect/logic-steps' },
-      { title: 'WeldSuite steps', href: '/weldconnect/weldsuite-steps' },
-      { title: 'AI steps', href: '/weldconnect/ai-steps' },
-      { title: 'App steps: Slack, Google and GitHub', href: '/weldconnect/connect-apps' },
-      { title: 'Runs and history', href: '/weldconnect/runs-and-history' },
+      { title: 'Overview', href: '/weldcommerce' },
+      { title: 'Products and categories', href: '/weldcommerce/products-and-categories' },
+      { title: 'Orders and payments', href: '/weldcommerce/orders-and-payments' },
+      { title: 'Online store', href: '/weldcommerce/online-store' },
     ],
   },
   {
-    title: 'WeldSocial',
-    links: [{ title: 'Overview', href: '/social' }],
-  },
-  {
-    title: 'WeldMerge',
-    links: [{ title: 'Security scanning', href: '/weldmerge/security' }],
-  },
-  {
-    title: 'WeldReach',
-    links: [{ title: 'Overview', href: '/weldreach' }],
-  },
-  {
-    title: 'WeldDrive',
-    links: [{ title: 'Overview', href: '/welddrive' }],
-  },
-  {
-    title: 'WeldForms',
+    title: 'WeldStash',
     links: [
-      { title: 'Overview', href: '/weldforms' },
-      { title: 'Create a form', href: '/weldforms/create-a-form' },
-      { title: 'Logic and quizzes', href: '/weldforms/logic-and-quizzes' },
-      { title: 'Design and themes', href: '/weldforms/design-and-themes' },
-      { title: 'Share a form', href: '/weldforms/share-a-form' },
-      { title: 'Who can respond', href: '/weldforms/respondents' },
-      { title: 'Read the results', href: '/weldforms/results' },
-      { title: 'Integrations', href: '/weldforms/integrations' },
-      { title: 'Limits and quota', href: '/weldforms/limits-and-quota' },
-      { title: 'Privacy and safety', href: '/weldforms/privacy-and-safety' },
+      { title: 'Overview', href: '/weldstash' },
+      { title: 'Products, suppliers and warehouses', href: '/weldstash/products' },
+      { title: 'Stock levels and adjustments', href: '/weldstash/stock' },
+      { title: 'Purchase orders and receiving', href: '/weldstash/purchase-orders' },
+      { title: 'Replenishment', href: '/weldstash/replenishment' },
+      { title: 'Pick lists, packing and shipping', href: '/weldstash/pick-lists-and-shipping' },
     ],
   },
+
+  // Web and development
   {
-    title: 'WeldSlides',
+    title: 'WeldHost',
     links: [
-      { title: 'Overview', href: '/weldslides' },
-      { title: 'Create a presentation', href: '/weldslides/create-a-presentation' },
-      { title: 'Edit slides', href: '/weldslides/edit-slides' },
-      { title: 'Animate', href: '/weldslides/animate' },
-      { title: 'Present', href: '/weldslides/present' },
-      { title: 'Audience polls', href: '/weldslides/audience-polls' },
-      { title: 'Share and publish', href: '/weldslides/share-and-publish' },
-      { title: 'Import and export', href: '/weldslides/import-and-export' },
-      { title: 'AI and agents', href: '/weldslides/ai-and-agents' },
-      { title: 'Settings', href: '/weldslides/settings' },
+      { title: 'Overview', href: '/weldhost' },
+      { title: 'Connect external domain', href: '/weldhost/connect-external-domain' },
+      { title: 'Add DNS records', href: '/weldhost/manage-dns-records' },
+      { title: 'Register a domain', href: '/weldhost/register-domain' },
     ],
   },
   {
@@ -190,19 +359,83 @@ export const navigation = [
     ],
   },
   {
-    title: 'WeldKnow',
-    links: [{ title: 'Overview', href: '/weldknow' }],
+    title: 'WeldMerge',
+    links: [
+      { title: 'Overview', href: '/weldmerge' },
+      { title: 'Connect Git providers', href: '/weldmerge/connect-git-providers' },
+      { title: 'Pull requests and reviews', href: '/weldmerge/pull-requests' },
+      { title: 'Issues and cycles', href: '/weldmerge/issues' },
+      { title: 'Releases', href: '/weldmerge/releases' },
+      { title: 'Security scanning', href: '/weldmerge/security' },
+    ],
   },
   {
-    title: 'WeldMeet',
-    links: [{ title: 'Overview', href: '/weldmeet' }],
+    title: 'WeldPass',
+    links: [
+      { title: 'Overview', href: '/weldpass' },
+      { title: 'Store and use passwords', href: '/weldpass/passwords' },
+      { title: 'Share passwords with vaults', href: '/weldpass/vaults' },
+      { title: 'Password health', href: '/weldpass/password-health' },
+      { title: 'Browser extension', href: '/weldpass/browser-extension' },
+      { title: 'App secrets', href: '/weldpass/projects' },
+      { title: 'WeldPass settings', href: '/weldpass/settings' },
+    ],
   },
+
+  // Automation and AI
+  {
+    title: 'WeldConnect',
+    links: [
+      { title: 'Overview', href: '/weldconnect' },
+      { title: 'Create a workflow', href: '/weldconnect/create-workflow' },
+      { title: 'Triggers', href: '/weldconnect/triggers' },
+      { title: 'Logic steps', href: '/weldconnect/logic-steps' },
+      { title: 'WeldSuite steps', href: '/weldconnect/weldsuite-steps' },
+      { title: 'AI steps', href: '/weldconnect/ai-steps' },
+      { title: 'App steps: Slack, Google and GitHub', href: '/weldconnect/connect-apps' },
+      { title: 'Runs and history', href: '/weldconnect/runs-and-history' },
+    ],
+  },
+  {
+    title: 'WeldAgent',
+    links: [
+      { title: 'Overview', href: '/weldagent' },
+      { title: 'Chat with WeldAgent', href: '/weldagent/chat-with-weldagent' },
+      { title: 'Create an agent', href: '/weldagent/create-an-agent' },
+      { title: 'Access and team', href: '/weldagent/access-and-team' },
+      { title: 'Routines and events', href: '/weldagent/routines' },
+    ],
+  },
+  {
+    title: 'WeldApps',
+    links: [
+      { title: 'Overview', href: '/weldapps' },
+      { title: 'Install and manage apps', href: '/weldapps/install-apps' },
+    ],
+  },
+  {
+    title: 'WeldObjects',
+    links: [
+      { title: 'Overview', href: '/weldobjects' },
+      { title: 'Create a custom object', href: '/weldobjects/create-an-object' },
+      { title: 'Work with records', href: '/weldobjects/records' },
+    ],
+  },
+
   {
     title: 'Settings',
     links: [
       { title: 'Overview', href: '/settings' },
       { title: 'Team and permissions', href: '/settings/team-and-permissions' },
+      { title: 'Workspace details and branding', href: '/settings/workspace-details' },
+      { title: 'Plans, billing and credits', href: '/settings/billing-and-credits' },
+      { title: 'AI and services outside the EU', href: '/settings/ai' },
+      { title: 'Single sign-on', href: '/settings/single-sign-on' },
+      { title: 'Legal entities', href: '/settings/legal-entities' },
+      { title: 'Custom fields and object templates', href: '/settings/custom-fields' },
       { title: 'Integrations', href: '/settings/integrations' },
+      { title: 'Webhooks', href: '/settings/webhooks' },
+      { title: 'Activity log', href: '/settings/activity-log' },
       { title: 'Connect an AI assistant (MCP)', href: '/settings/mcp-server' },
       { title: 'Delete your account', href: '/settings/delete-account' },
     ],

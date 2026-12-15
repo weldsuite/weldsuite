@@ -16,12 +16,12 @@ A US entity tells WeldBooks how your business is organized and which federal ret
 
 ## Create the entity
 
-1. Open **WeldBooks** and go to **Entities** (under Settings in the module sidebar).
-2. Click **New Entity**.
+1. Go to **Settings** → **Entities** and open the **Accounting** tab.
+2. Click **New entity**.
 3. Under **Jurisdiction**, choose **United States**. The page switches to the **New US entity** form.
 4. Fill in the cards described below, then click **Create entity**.
 
-If WeldBooks has no entity yet, it opens a short **Create entity** dialog instead. You can choose the United States there, then open the entity from **Entities** afterwards to fill in its legal form, tax IDs and accounting settings. An entity created this way starts with the equity accounts of a sole proprietor; for a partnership or corporation, check the equity section of your chart once the legal form is set and add the accounts you need.
+If WeldBooks has no entity yet, it opens a short **Create entity** dialog instead. You can choose the United States there, then open the entity from **Settings** → **Entities** afterwards to fill in its legal form, tax IDs and accounting settings. An entity created this way starts with the equity accounts of a sole proprietor; for a partnership or corporation, check the equity section of your chart once the legal form is set and add the accounts you need.
 
 ### Business
 
@@ -122,7 +122,7 @@ Open **Fiscal periods** and choose the fiscal year. The screen lists each period
 
 Classes and locations let you report profit by department, product line, site or region.
 
-1. Go to **Settings** in the WeldBooks sidebar and click **Manage** on the **Classes and locations** card.
+1. Go to **Settings** → **Apps** → **WeldBooks** and open the **Dimensions** tab.
 2. Add classes and locations. A value can have a parent, and an inactive value stays on past bookings but can't be used for new ones.
 3. Tag invoice, bill and journal lines with a class or location, then filter reports by them. See [Reports and tax calendar](/weldbooks/us/reports).
 
