@@ -46,7 +46,7 @@ interface UseComposeSignatureOptions {
 }
 
 export function useComposeSignature({ editorRef, accountId, autoInsert, onChange, session }: UseComposeSignatureOptions) {
-  const { data } = useMailSignatures();
+  const { data } = useMailSignatures({ usable: true });
   const loaded = data !== undefined;
   const signatures = signaturesForAccount(data?.data ?? [], accountId);
 

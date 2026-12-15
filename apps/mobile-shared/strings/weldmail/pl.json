@@ -318,7 +318,9 @@
     "scheduled": "E-mail zaplanowany na {time}",
     "sending": "Wysyłanie…",
     "formatting": "Formatowanie",
-    "scheduleFor": "Zaplanuj · {time}"
+    "scheduleFor": "Zaplanuj · {time}",
+    "signature": "Podpis",
+    "noSignature": "Brak podpisu"
   },
   "writeAi": {
     "title": "Napisz z AI",
@@ -475,7 +477,16 @@
       "other": "{count} zmiany czeka"
     },
     "sendNow": "Synchronizuj teraz",
-    "outboxDescription": "To, co robisz offline, jest zapisywane na tym telefonie i wysyłane po powrocie do sieci."
+    "outboxDescription": "To, co robisz offline, jest zapisywane na tym telefonie i wysyłane po powrocie do sieci.",
+    "signatures": "Podpisy"
+  },
+  "signatures": {
+    "title": "Podpisy",
+    "default": "Domyślne",
+    "about": "The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.",
+    "manageOnWeb": "Manage on the web",
+    "empty": "Brak podpisów",
+    "emptyHint": "Create one in WeldSuite on the web and it shows up here and when you write an email."
   },
   "subscriptions": {
     "title": "Subskrypcje",

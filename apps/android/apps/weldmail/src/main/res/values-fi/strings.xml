@@ -73,6 +73,7 @@
     <string name="weldmail_compose_italic">Kursivoitu</string>
     <string name="weldmail_compose_new_title">Uusi viesti</string>
     <string name="weldmail_compose_no_account">Sähköpostitiliä ei ole saatavilla</string>
+    <string name="weldmail_compose_no_signature">Ei allekirjoitusta</string>
     <string name="weldmail_compose_numbered_list">Numeroitu luettelo</string>
     <string name="weldmail_compose_original_message">Alkuperäinen viesti</string>
     <string name="weldmail_compose_photo_library">Kuvakirjasto</string>
@@ -99,6 +100,7 @@
     <string name="weldmail_compose_sending">Lähetetään…</string>
     <string name="weldmail_compose_sent">Sähköposti lähetetty</string>
     <string name="weldmail_compose_show_quoted">Näytä lainattu teksti</string>
+    <string name="weldmail_compose_signature">Allekirjoitus</string>
     <string name="weldmail_compose_subject">Aihe</string>
     <string name="weldmail_compose_take_photo">Ota kuva</string>
     <string name="weldmail_compose_to">Päättyen</string>
@@ -386,7 +388,14 @@
         <item quantity="other">%1$d muutosta odottaa</item>
     </plurals>
     <string name="weldmail_settings_send_now">Synkronoi nyt</string>
+    <string name="weldmail_settings_signatures">Allekirjoitukset</string>
     <string name="weldmail_settings_subscriptions">Tilaukset</string>
+    <string name="weldmail_signatures_about">The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.</string>
+    <string name="weldmail_signatures_default">Oletus</string>
+    <string name="weldmail_signatures_empty">Ei allekirjoituksia vielä</string>
+    <string name="weldmail_signatures_empty_hint">Create one in WeldSuite on the web and it shows up here and when you write an email.</string>
+    <string name="weldmail_signatures_manage_on_web">Manage on the web</string>
+    <string name="weldmail_signatures_title">Allekirjoitukset</string>
     <string name="weldmail_snooze_in_four_hours">4 tunnin kuluttua</string>
     <string name="weldmail_snooze_in_one_hour">1 tunnin kuluttua</string>
     <string name="weldmail_snooze_next_monday">Ensi maanantaina</string>

@@ -2010,6 +2010,20 @@
       "when": 1796937646107,
       "tag": "0286_drive_links",
       "breakpoints": true
+    },
+    {
+      "idx": 287,
+      "version": "7",
+      "when": 1797287968815,
+      "tag": "0287_mail_signature_position_above",
+      "breakpoints": true
+    },
+    {
+      "idx": 288,
+      "version": "7",
+      "when": 1797287981094,
+      "tag": "0288_mail_signatures_default_above",
+      "breakpoints": true
     }
   ]
 }

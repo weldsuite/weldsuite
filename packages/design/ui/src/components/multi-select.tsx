@@ -64,6 +64,10 @@ export interface MultiSelectProps {
   chipClassName?: string
   id?: string
   "aria-label"?: string
+  /** Id of help or error text for the field, read out with it. */
+  "aria-describedby"?: string
+  /** Marks the field as failing validation (red border, announced as invalid). */
+  "aria-invalid"?: boolean
   /**
    * Pass through to Radix Popover. Use `true` when nested inside a Dialog so
    * the portaled list remains clickable (Dialog otherwise sets pointer-events
@@ -94,6 +98,8 @@ export function MultiSelect({
   chipClassName,
   id,
   "aria-label": ariaLabel,
+  "aria-describedby": ariaDescribedBy,
+  "aria-invalid": ariaInvalid,
   modal = false,
 }: Readonly<MultiSelectProps>) {
   const labels = useUiLabels().multiSelect
@@ -135,6 +141,7 @@ export function MultiSelect({
           buttonVariants({ variant: "outline" }),
           "relative h-auto min-h-9 w-full justify-between gap-2 px-3 py-2",
           disabled && "pointer-events-none opacity-50",
+          ariaInvalid && "border-destructive",
           className
         )}
       >
@@ -147,6 +154,8 @@ export function MultiSelect({
             aria-expanded={open}
             aria-label={ariaLabel}
             aria-labelledby={ariaLabel ? undefined : valueId}
+            aria-describedby={ariaDescribedBy}
+            aria-invalid={ariaInvalid || undefined}
             disabled={disabled}
             className="absolute inset-0 h-auto w-full rounded-md hover:bg-transparent dark:hover:bg-transparent"
           />

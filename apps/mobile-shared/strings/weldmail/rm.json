@@ -302,7 +302,9 @@
     "scheduled": "E-mail planisà per {time}",
     "sending": "Trametter…",
     "formatting": "Furmatar",
-    "scheduleFor": "Planisar · {time}"
+    "scheduleFor": "Planisar · {time}",
+    "signature": "Suttascripziun",
+    "noSignature": "Nagina suttascripziun"
   },
   "writeAi": {
     "title": "Scriver cun AI",
@@ -451,7 +453,16 @@
       "other": "{count} midadas spetgan"
     },
     "sendNow": "Sincronisar uss",
-    "outboxDescription": "Quai che Vus faschais offline vegn tegnì sin quest telefonin e trametta cura che Vus essas puspè online."
+    "outboxDescription": "Quai che Vus faschais offline vegn tegnì sin quest telefonin e trametta cura che Vus essas puspè online.",
+    "signatures": "Suttascripziuns"
+  },
+  "signatures": {
+    "title": "Suttascripziuns",
+    "default": "Standard",
+    "about": "The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.",
+    "manageOnWeb": "Manage on the web",
+    "empty": "Anc naginas suttascripziuns",
+    "emptyHint": "Create one in WeldSuite on the web and it shows up here and when you write an email."
   },
   "subscriptions": {
     "title": "Abunaments",

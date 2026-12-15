@@ -302,7 +302,9 @@
     "scheduled": "Epistula programmata pro {time}",
     "sending": "Mittitur…",
     "formatting": "Formatio",
-    "scheduleFor": "Programmare · {time}"
+    "scheduleFor": "Programmare · {time}",
+    "signature": "Subscriptio",
+    "noSignature": "Sine subscriptione"
   },
   "writeAi": {
     "title": "Scribere cum AI",
@@ -451,7 +453,16 @@
       "other": "{count} mutationes exspectant"
     },
     "sendNow": "Synchronizare nunc",
-    "outboxDescription": "Quae offline facis in hoc telephono servantur et mittuntur cum iterum online eris."
+    "outboxDescription": "Quae offline facis in hoc telephono servantur et mittuntur cum iterum online eris.",
+    "signatures": "Subscriptiones"
+  },
+  "signatures": {
+    "title": "Subscriptiones",
+    "default": "Praedefinita",
+    "about": "The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.",
+    "manageOnWeb": "Manage on the web",
+    "empty": "Nondum subscriptiones",
+    "emptyHint": "Create one in WeldSuite on the web and it shows up here and when you write an email."
   },
   "subscriptions": {
     "title": "Subscriptiones",

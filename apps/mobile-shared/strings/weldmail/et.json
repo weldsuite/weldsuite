@@ -302,7 +302,9 @@
     "scheduled": "E-kiri ajastatud: {time}",
     "sending": "Saatmine…",
     "formatting": "Vormindamine",
-    "scheduleFor": "Ajasta · {time}"
+    "scheduleFor": "Ajasta · {time}",
+    "signature": "Allkiri",
+    "noSignature": "Allkirja pole"
   },
   "writeAi": {
     "title": "Kirjuta tehisintellektiga",
@@ -451,7 +453,16 @@
       "other": "{count} muudatust ootel"
     },
     "sendNow": "Sünkrooni kohe",
-    "outboxDescription": "Mida võrguühenduseta teed, hoitakse selles telefonis ja saadetakse, kui oled tagasi võrgus."
+    "outboxDescription": "Mida võrguühenduseta teed, hoitakse selles telefonis ja saadetakse, kui oled tagasi võrgus.",
+    "signatures": "Allkirjad"
+  },
+  "signatures": {
+    "title": "Allkirjad",
+    "default": "Vaikimisi",
+    "about": "The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.",
+    "manageOnWeb": "Manage on the web",
+    "empty": "Allkirju veel pole",
+    "emptyHint": "Create one in WeldSuite on the web and it shows up here and when you write an email."
   },
   "subscriptions": {
     "title": "Tellimused",

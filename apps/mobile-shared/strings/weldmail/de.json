@@ -302,7 +302,9 @@
     "scheduled": "E-Mail geplant für {time}",
     "sending": "Wird gesendet…",
     "formatting": "Formatierung",
-    "scheduleFor": "Planen · {time}"
+    "scheduleFor": "Planen · {time}",
+    "signature": "Signatur",
+    "noSignature": "Keine Signatur"
   },
   "writeAi": {
     "title": "Mit KI schreiben",
@@ -451,7 +453,16 @@
       "other": "{count} Änderungen warten"
     },
     "sendNow": "Jetzt synchronisieren",
-    "outboxDescription": "Was du offline tust, wird auf diesem Telefon gespeichert und gesendet, sobald du wieder online bist."
+    "outboxDescription": "Was du offline tust, wird auf diesem Telefon gespeichert und gesendet, sobald du wieder online bist.",
+    "signatures": "Signaturen"
+  },
+  "signatures": {
+    "title": "Signaturen",
+    "default": "Standard",
+    "about": "The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.",
+    "manageOnWeb": "Manage on the web",
+    "empty": "Noch keine Signaturen",
+    "emptyHint": "Create one in WeldSuite on the web and it shows up here and when you write an email."
   },
   "subscriptions": {
     "title": "Abonnements",

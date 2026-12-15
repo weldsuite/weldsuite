@@ -2,14 +2,21 @@ import { describe, it, expect } from 'vitest';
 import {
   applySignature,
   currentSignatureId,
+  dataUrlToFile,
+  embeddedImageSources,
   pickDefaultSignature,
+  quoteWithSignature,
   replaceBodyKeepingSignature,
+  replaceImageSources,
   sanitizeSignatureHtml,
+  signaturePositionIn,
   signaturesForAccount,
+  splitSignatureBlock,
   userWrittenText,
   type MailSignature,
 } from './signature';
 import { isDraftBlank } from './draft-autosave';
+import type { ComposeBodies } from './compose-body';
 
 function sig(overrides: Partial<MailSignature> & { id: string }): MailSignature {
   return {
@@ -51,6 +58,13 @@ describe('sanitizeSignatureHtml', () => {
 });
 
 describe('pickDefaultSignature', () => {
+  it('prefers a signature for specific people over the company one, as the server does', () => {
+    const company = sig({ id: 'company', type: 'company', isDefault: true });
+    const team = sig({ id: 'team', type: 'department', isDefault: true });
+    expect(pickDefaultSignature([company, team], 'acc_a', 'new')?.id).toBe('team');
+    expect(pickDefaultSignature([team, company], 'acc_a', 'new')?.id).toBe('team');
+  });
+
   const shared = sig({ id: 'company', type: 'company', isDefault: true });
   const mineEverywhere = sig({ id: 'mine', isDefault: true });
   const mineForA = sig({ id: 'mine-a', isDefault: true, accountIds: ['acc_a'] });
@@ -159,5 +173,62 @@ describe('userWrittenText', () => {
     };
     expect(isDraftBlank(fields)).toBe(true);
     expect(isDraftBlank({ ...fields, contentText: undefined })).toBe(false);
+  });
+});
+
+describe('signature position in replies', () => {
+  const quote = (bodies: ComposeBodies): ComposeBodies => ({
+    body: `${bodies.body}\n\n> original`,
+    htmlBody: `${bodies.htmlBody}<blockquote>original</blockquote>`,
+  });
+  const reply = '<div>Thanks!</div><div data-weld-signature="one"><br><b>Jo</b></div>';
+
+  it('reads the position of the signature in the editor, above when unknown', () => {
+    expect(signaturePositionIn(reply, [{ id: 'one', position: 'below' }])).toBe('below');
+    expect(signaturePositionIn(reply, [{ id: 'other', position: 'below' }])).toBe('above');
+    expect(signaturePositionIn('<div>Thanks!</div>', [{ id: 'one', position: 'below' }])).toBe('above');
+  });
+
+  it('splits the signature block from what was written', () => {
+    const { body, block } = splitSignatureBlock(reply);
+    expect(body).toBe('<div>Thanks!</div>');
+    expect(block).toContain('data-weld-signature="one"');
+    expect(splitSignatureBlock('<p>no signature</p>')).toEqual({ body: '<p>no signature</p>', block: null });
+  });
+
+  it('keeps the signature above the quote by default', () => {
+    const { htmlBody } = quoteWithSignature(reply, 'above', quote);
+    expect(htmlBody.indexOf('data-weld-signature')).toBeLessThan(htmlBody.indexOf('<blockquote>'));
+  });
+
+  it('moves the signature under the quote when set to below', () => {
+    const { body, htmlBody } = quoteWithSignature(reply, 'below', quote);
+    expect(htmlBody.indexOf('<blockquote>')).toBeLessThan(htmlBody.indexOf('data-weld-signature'));
+    expect(body.indexOf('> original')).toBeLessThan(body.indexOf('Jo'));
+    expect(body.startsWith('Thanks!')).toBe(true);
+  });
+});
+
+describe('embedded signature images', () => {
+  const png = 'data:image/png;base64,iVBORw0KGgo=';
+
+  it('finds data: images once each, and leaves hosted ones alone', () => {
+    const html = `<img src="${png}"><img src="${png}"><img src="https://acme.test/logo.png">`;
+    expect(embeddedImageSources(html)).toEqual([png]);
+    expect(embeddedImageSources('<img src="https://acme.test/logo.png">')).toEqual([]);
+  });
+
+  it('points images at their hosted copies', () => {
+    const html = replaceImageSources(`<p>Jo</p><img src="${png}" alt="logo">`, new Map([[png, 'https://cdn.test/a.png']]));
+    expect(html).toContain('src="https://cdn.test/a.png"');
+    expect(html).toContain('alt="logo"');
+  });
+
+  it('turns a data: URL into an image file to upload', () => {
+    const file = dataUrlToFile(png, 'logo');
+    expect(file?.name).toBe('logo.png');
+    expect(file?.type).toBe('image/png');
+    expect(file?.size).toBeGreaterThan(0);
+    expect(dataUrlToFile('data:text/html;base64,PGI+')).toBeNull();
   });
 });

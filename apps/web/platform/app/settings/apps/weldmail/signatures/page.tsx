@@ -184,6 +184,16 @@ function SignatureRow({
           <span className="font-medium truncate">{signature.name}</span>
           {signature.isDefault && <Badge variant="secondary">{labels.default}</Badge>}
           <span className="text-xs text-muted-foreground">{accountLabel}</span>
+          {signature.type === 'department' && (
+            <span className="text-xs text-muted-foreground">
+              {labels.peopleCount.replace('{count}', String(signature.userIds?.length ?? 0))}
+            </span>
+          )}
+          {(signature.tags ?? []).map((tag) => (
+            <Badge key={tag} variant="outline" className="font-normal">
+              {tag}
+            </Badge>
+          ))}
         </div>
         {/* Sanitized above: the same allowlist compose applies before inserting it. */}
         <div

@@ -74,6 +74,7 @@
     <string name="weldmail_compose_italic">Kursiivva</string>
     <string name="weldmail_compose_new_title">Ođđa dieđu</string>
     <string name="weldmail_compose_no_account">Ii e-poastakonto olámuttos</string>
+    <string name="weldmail_compose_no_signature">Ii vuolláičála</string>
     <string name="weldmail_compose_numbered_list">Nummerejuvvon listu</string>
     <string name="weldmail_compose_original_message">Álgodieđu</string>
     <string name="weldmail_compose_photo_library">Govvagirjerádju</string>
@@ -100,6 +101,7 @@
     <string name="weldmail_compose_sending">Sáddejuvvo…</string>
     <string name="weldmail_compose_sent">E-poasta sáddejuvvon</string>
     <string name="weldmail_compose_show_quoted">Čájet čujuhuvvon teavstta</string>
+    <string name="weldmail_compose_signature">Vuolláičála</string>
     <string name="weldmail_compose_subject">Fáddá</string>
     <string name="weldmail_compose_take_photo">Váldde govva</string>
     <string name="weldmail_compose_to">Gosa</string>
@@ -398,7 +400,14 @@
         <item quantity="other">%1$d rievdadusa vuordet</item>
     </plurals>
     <string name="weldmail_settings_send_now">Synkroniser dál</string>
+    <string name="weldmail_settings_signatures">Vuolláičállosat</string>
     <string name="weldmail_settings_subscriptions">Diŋgumat</string>
+    <string name="weldmail_signatures_about">The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.</string>
+    <string name="weldmail_signatures_default">Standárda</string>
+    <string name="weldmail_signatures_empty">Ii leat vel vuolláičállosat</string>
+    <string name="weldmail_signatures_empty_hint">Create one in WeldSuite on the web and it shows up here and when you write an email.</string>
+    <string name="weldmail_signatures_manage_on_web">Manage on the web</string>
+    <string name="weldmail_signatures_title">Vuolláičállosat</string>
     <string name="weldmail_snooze_in_four_hours">4 diimmu geažes</string>
     <string name="weldmail_snooze_in_one_hour">1 diimmu geažes</string>
     <string name="weldmail_snooze_next_monday">Boahtte vuossárga</string>

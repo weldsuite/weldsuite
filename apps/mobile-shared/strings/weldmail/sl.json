@@ -318,7 +318,9 @@
     "scheduled": "E-poštno sporočilo je načrtovano za {time}",
     "sending": "Pošiljanje …",
     "formatting": "Oblikovanje",
-    "scheduleFor": "Načrtuj · {time}"
+    "scheduleFor": "Načrtuj · {time}",
+    "signature": "Podpis",
+    "noSignature": "Brez podpisa"
   },
   "writeAi": {
     "title": "Piši z AI",
@@ -475,7 +477,16 @@
       "other": "{count} sprememb čaka"
     },
     "sendNow": "Sinhroniziraj zdaj",
-    "outboxDescription": "Kar naredite brez povezave, se hrani v tem telefonu in pošlje, ko ste spet povezani."
+    "outboxDescription": "Kar naredite brez povezave, se hrani v tem telefonu in pošlje, ko ste spet povezani.",
+    "signatures": "Podpisi"
+  },
+  "signatures": {
+    "title": "Podpisi",
+    "default": "Privzeto",
+    "about": "The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.",
+    "manageOnWeb": "Manage on the web",
+    "empty": "Še ni podpisov",
+    "emptyHint": "Create one in WeldSuite on the web and it shows up here and when you write an email."
   },
   "subscriptions": {
     "title": "Naročnine",

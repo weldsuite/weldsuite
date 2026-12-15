@@ -27,7 +27,6 @@ export const createMailAccountSchema = z.object({
   smtpSecure: z.boolean().default(true),
   syncEnabled: z.boolean().default(true),
   syncFrequency: z.number().int().default(5),
-  signature: z.string().optional(),
   dailySendLimit: z.number().int().default(500),
   isDefault: z.boolean().default(false),
   isShared: z.boolean().default(true),

@@ -318,7 +318,9 @@
     "scheduled": "E-mail naplánován na {time}",
     "sending": "Odesílání…",
     "formatting": "Formátování",
-    "scheduleFor": "Naplánovat · {time}"
+    "scheduleFor": "Naplánovat · {time}",
+    "signature": "Podpis",
+    "noSignature": "Bez podpisu"
   },
   "writeAi": {
     "title": "Napsat s AI",
@@ -475,7 +477,16 @@
       "many": "{count} změn čeká"
     },
     "sendNow": "Synchronizovat nyní",
-    "outboxDescription": "Co uděláte offline, se uchová v tomto telefonu a odešle se, až budete zase online."
+    "outboxDescription": "Co uděláte offline, se uchová v tomto telefonu a odešle se, až budete zase online.",
+    "signatures": "Podpisy"
+  },
+  "signatures": {
+    "title": "Podpisy",
+    "default": "Výchozí",
+    "about": "The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.",
+    "manageOnWeb": "Manage on the web",
+    "empty": "Zatím žádné podpisy",
+    "emptyHint": "Create one in WeldSuite on the web and it shows up here and when you write an email."
   },
   "subscriptions": {
     "title": "Předplatná",

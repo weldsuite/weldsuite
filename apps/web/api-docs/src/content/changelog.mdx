@@ -20,6 +20,12 @@ A history of notable changes to the WeldSuite External API. The API is served un
 
 The current stable version. All endpoints live under `https://api.weldsuite.eu/v1`.
 
+### 2026-12-14: Email signatures
+
+- **`signature` on mail**, an optional field on `POST /v1/mail-drafts`, `POST /v1/mail-accounts/:id/send`, `POST /v1/mail-messages/:id/reply` and `POST /v1/mail-messages/:id/forward`: `default`, `none` or a signature id. A new draft now gets the default signature unless you pass `none`; send, reply and forward add one only when asked. See [Signatures](/sending-mail#signatures).
+- **MCP**, `create_mail_draft` takes the same `signature` argument and adds the user's default signature unless it is `none`.
+- **New errors**, `404` `SIGNATURE_NOT_FOUND` and `422` `SIGNATURE_NOT_USABLE`.
+
 ### 2026-12-06: WeldBound
 
 - **New resources**, the [WeldBound overview](/weldbound), [Contacts](/bound-contacts) and [Campaigns](/bound-campaigns): `GET /v1/bound/topics`, `POST /v1/bound/contacts` (subscribe, with the consent text and double opt-in by default), `GET /v1/bound/contacts/:email`, `POST /v1/bound/contacts/:email/unsubscribe`, `GET /v1/bound/campaigns`, `GET /v1/bound/campaigns/:id` and `GET /v1/bound/campaigns/:id/report`.

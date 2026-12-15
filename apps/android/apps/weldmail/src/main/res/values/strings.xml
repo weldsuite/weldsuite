@@ -73,6 +73,7 @@
     <string name="weldmail_compose_italic">Italic</string>
     <string name="weldmail_compose_new_title">New message</string>
     <string name="weldmail_compose_no_account">No email account available</string>
+    <string name="weldmail_compose_no_signature">No signature</string>
     <string name="weldmail_compose_numbered_list">Numbered list</string>
     <string name="weldmail_compose_original_message">Original message</string>
     <string name="weldmail_compose_photo_library">Photo library</string>
@@ -99,6 +100,7 @@
     <string name="weldmail_compose_sending">Sending…</string>
     <string name="weldmail_compose_sent">Email sent</string>
     <string name="weldmail_compose_show_quoted">Show quoted text</string>
+    <string name="weldmail_compose_signature">Signature</string>
     <string name="weldmail_compose_subject">Subject</string>
     <string name="weldmail_compose_take_photo">Take photo</string>
     <string name="weldmail_compose_to">To</string>
@@ -386,7 +388,14 @@
         <item quantity="other">%1$d changes waiting</item>
     </plurals>
     <string name="weldmail_settings_send_now">Sync now</string>
+    <string name="weldmail_settings_signatures">Signatures</string>
     <string name="weldmail_settings_subscriptions">Subscriptions</string>
+    <string name="weldmail_signatures_about">The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.</string>
+    <string name="weldmail_signatures_default">Default</string>
+    <string name="weldmail_signatures_empty">No signatures yet</string>
+    <string name="weldmail_signatures_empty_hint">Create one in WeldSuite on the web and it shows up here and when you write an email.</string>
+    <string name="weldmail_signatures_manage_on_web">Manage on the web</string>
+    <string name="weldmail_signatures_title">Signatures</string>
     <string name="weldmail_snooze_in_four_hours">In 4 hours</string>
     <string name="weldmail_snooze_in_one_hour">In 1 hour</string>
     <string name="weldmail_snooze_next_monday">Next Monday</string>

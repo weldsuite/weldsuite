@@ -73,6 +73,7 @@
     <string name="weldmail_compose_italic">Kursiiv</string>
     <string name="weldmail_compose_new_title">Uus sõnum</string>
     <string name="weldmail_compose_no_account">E-posti kontot pole saadaval</string>
+    <string name="weldmail_compose_no_signature">Allkirja pole</string>
     <string name="weldmail_compose_numbered_list">Nummerdatud loend</string>
     <string name="weldmail_compose_original_message">Algne sõnum</string>
     <string name="weldmail_compose_photo_library">Fototeek</string>
@@ -99,6 +100,7 @@
     <string name="weldmail_compose_sending">Saatmine…</string>
     <string name="weldmail_compose_sent">E-kiri saadetud</string>
     <string name="weldmail_compose_show_quoted">Näita tsiteeritud teksti</string>
+    <string name="weldmail_compose_signature">Allkiri</string>
     <string name="weldmail_compose_subject">Teema</string>
     <string name="weldmail_compose_take_photo">Tee foto</string>
     <string name="weldmail_compose_to">Kuni</string>
@@ -386,7 +388,14 @@
         <item quantity="other">%1$d muudatust ootel</item>
     </plurals>
     <string name="weldmail_settings_send_now">Sünkrooni kohe</string>
+    <string name="weldmail_settings_signatures">Allkirjad</string>
     <string name="weldmail_settings_subscriptions">Tellimused</string>
+    <string name="weldmail_signatures_about">The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.</string>
+    <string name="weldmail_signatures_default">Vaikimisi</string>
+    <string name="weldmail_signatures_empty">Allkirju veel pole</string>
+    <string name="weldmail_signatures_empty_hint">Create one in WeldSuite on the web and it shows up here and when you write an email.</string>
+    <string name="weldmail_signatures_manage_on_web">Manage on the web</string>
+    <string name="weldmail_signatures_title">Allkirjad</string>
     <string name="weldmail_snooze_in_four_hours">4 tunni pärast</string>
     <string name="weldmail_snooze_in_one_hour">1 tunni pärast</string>
     <string name="weldmail_snooze_next_monday">Järgmine esmaspäev</string>

@@ -626,13 +626,15 @@ export function useDeleteMailLabel() {
 /**
  * The caller's signatures: their own personal ones plus the shared ones. Few
  * enough to load in one page, and the composer reads them on every open, so
- * they stay fresh for a while.
+ * they stay fresh for a while. `usable` leaves out the shared ones that name
+ * other people, which a mail admin otherwise sees to manage them: the composer
+ * asks for it.
  */
-export function useMailSignatures(enabled = true) {
+export function useMailSignatures({ usable = false, enabled = true }: { usable?: boolean; enabled?: boolean } = {}) {
   const { mailSignatures } = useAppApi();
   return useQuery({
-    queryKey: mailKeys.signatures(),
-    queryFn: () => mailSignatures.list({ limit: 100 }),
+    queryKey: usable ? mailKeys.usableSignatures() : mailKeys.signatures(),
+    queryFn: () => mailSignatures.list(usable ? { limit: 100, usable: true } : { limit: 100 }),
     enabled,
     staleTime: 5 * 60_000,
   });

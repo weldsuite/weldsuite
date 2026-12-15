@@ -11,12 +11,16 @@ use sea_orm::sea_query::{Expr, Func};
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
 use weldsuite_db::orm;
+use weldsuite_mail_domain::access::MailPrincipal;
 use weldsuite_mail_domain::outbound::{
     CheckOutboundInput, DenialCode, DenialDetails, GuardedSendError, OutboundDenied, OutboundKind,
     SendEmailParams, SubjectInput, TransmitError, bare_address, guarded_send,
     send_email as transmit,
 };
 use weldsuite_mail_domain::send::{SendError, ensure_sender_domain_verified};
+use weldsuite_mail_domain::signatures::{
+    SignatureChoice, SignatureError, SignatureMode, append_signature, resolve,
+};
 use weldsuite_schema::tenant::enums::MailAccountStatus;
 use weldsuite_schema::tenant::mail_accounts;
 
@@ -110,6 +114,15 @@ fn failure_text(message: &str) -> String {
         "{{\"success\":false,\"error\":{}}}",
         Value::String(message.to_owned())
     )
+}
+
+/// The `includeSignature` input: `true`, or the text a template resolves to.
+fn wants_signature(inputs: &Map<String, Value>) -> bool {
+    match inputs.get("includeSignature") {
+        Some(Value::Bool(flag)) => *flag,
+        Some(Value::String(text)) => text.trim().eq_ignore_ascii_case("true"),
+        _ => false,
+    }
 }
 
 pub(super) async fn send_email(inputs: &Map<String, Value>, ctx: &ActionCtx<'_>) -> ActionResult {
@@ -243,6 +256,31 @@ pub(super) async fn send_email(inputs: &Map<String, Value>, ctx: &ActionCtx<'_>)
             }
         }
     }
+    // `includeSignature`: the mailbox's default company signature goes after
+    // the body (a workflow acts as the workspace, so never a personal one).
+    let (html, text) = match &owned {
+        Some(account_id) if wants_signature(inputs) => {
+            match resolve(
+                ctx.db,
+                &SignatureChoice::Default,
+                account_id,
+                SignatureMode::New,
+                &MailPrincipal::Workspace,
+            )
+            .await
+            {
+                Ok(Some(signature)) => {
+                    let (signed_html, signed_text) =
+                        append_signature(Some(&html), Some(&text), &signature);
+                    (signed_html.unwrap_or(html), signed_text.unwrap_or(text))
+                }
+                Err(SignatureError::Db(error)) => return Err(ActionError::database(&error)),
+                // None to add (a default is never refused by id).
+                Ok(None) | Err(_) => (html, text),
+            }
+        }
+        _ => (html, text),
+    };
     let bindings = &ctx.deps.outbound;
     let guard = bindings.guard(ctx.deps.master.clone(), None);
     let mut input = CheckOutboundInput::new(

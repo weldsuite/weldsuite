@@ -67,6 +67,11 @@ struct ComposeView: View {
     @State private var importingFiles = false
     @State private var takingPhoto = false
     @State private var writingWithAI = false
+    /// The signature under the mail: the mailbox's default when the composer
+    /// opens, then whatever the person picks. It is added when the mail goes out.
+    @State private var signatures: [MailSignature] = []
+    @State private var signature: MailSignature?
+    @State private var signatureByHand = false
 
     init(env: AppEnvironment, store: MailStore, prefill: ComposePrefill) {
         self.env = env
@@ -101,6 +106,13 @@ struct ComposeView: View {
     private var quoteFrom: String { MailStrings.composeQuotedFrom(from: prefill.quotedFrom) }
     private var quoteSubject: String { MailStrings.composeQuotedSubject(subject: prefill.quotedSubject) }
     private var quotedSuffix: String { MailLogic.quotedSuffix(prefill, label: quoteLabel, from: quoteFrom, subject: quoteSubject) }
+    private var hasQuote: Bool { prefill.mode != .new && !prefill.quotedBody.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    private var signatureMode: SignatureMode { SignatureMode(prefill.mode) }
+    /// The signatures the sending mailbox may use, for the picker.
+    private var signatureChoices: [MailSignature] { Signatures.forAccount(signatures, accountID: from?.id) }
+    /// The signature goes under the quote rather than under what was written.
+    private var signatureBelowQuote: Bool { hasQuote && signature?.position == .below }
 
     private var title: String {
         switch prefill.mode {
@@ -186,6 +198,10 @@ struct ComposeView: View {
                     ?? store.selectedAccount.flatMap { $0.inActiveWorkspace ? $0 : nil }
                     ?? accounts.first
             }
+            // The signatures, and the mailbox's default one, once.
+            let list = (try? await store.signaturesCached()) ?? []
+            signatures = list
+            if !signatureByHand { signature = Signatures.pickDefault(list, accountID: from?.id, mode: signatureMode) }
             // Recent contacts at once; matches as an address is typed.
             suggestions = (try? await store.repository.people(search: nil)) ?? []
         }
@@ -359,6 +375,10 @@ struct ComposeView: View {
                 ForEach(store.sendableAccounts) { account in
                     Button {
                         from = account
+                        // The new mailbox's default signature, unless one was picked by hand that it may use too.
+                        signature = Signatures.afterAccountChange(
+                            signature, chosenByHand: signatureByHand, signatures: signatures, accountID: account.id, mode: signatureMode
+                        )
                     } label: {
                         if account.displayName.isEmpty || account.displayName == account.email {
                             Text(account.email)
@@ -611,7 +631,9 @@ struct ComposeView: View {
                 .padding(.horizontal, Tokens.Spacing.l)
                 .padding(.top, Tokens.Spacing.s)
                 .accessibilityIdentifier("compose-body")
-            if prefill.mode != .new && !prefill.quotedBody.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            // The signature as it goes out: under what was written, or under the quote when it is set to go below it.
+            if signature != nil && !signatureBelowQuote { signaturePreview }
+            if hasQuote {
                 VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
                     // The platform's "···" toggle for the quoted text, in the tool pills' glass.
                     Button {
@@ -643,7 +665,57 @@ struct ComposeView: View {
                 .padding(.horizontal, Tokens.Spacing.l)
                 .padding(.vertical, Tokens.Spacing.s)
             }
+            if signature != nil && signatureBelowQuote { signaturePreview }
         }
+    }
+
+    /// The signature the mail goes out with, as text under the message: it
+    /// isn't edited here (signatures are made on the web), a tap opens the picker.
+    private var signaturePreview: some View {
+        Menu {
+            signatureOptions
+        } label: {
+            Text(signature.map { $0.text.isEmpty ? $0.name : $0.text } ?? "")
+                .font(.inter(.subheadline))
+                .foregroundStyle(Tokens.Palette.mutedForeground)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .padding(.horizontal, Tokens.Spacing.l)
+        .padding(.vertical, Tokens.Spacing.s)
+        .accessibilityHint(MailStrings.composeSignature)
+        .accessibilityIdentifier("compose-signature-preview")
+    }
+
+    /// The signatures the mailbox may use, and "No signature", the current one ticked.
+    @ViewBuilder private var signatureOptions: some View {
+        Button {
+            chooseSignature(nil)
+        } label: {
+            if signature == nil {
+                Label(MailStrings.composeNoSignature, systemImage: "checkmark")
+            } else {
+                Text(MailStrings.composeNoSignature)
+            }
+        }
+        .accessibilityIdentifier("compose-signature-none")
+        ForEach(signatureChoices) { choice in
+            Button {
+                chooseSignature(choice)
+            } label: {
+                if choice.id == signature?.id {
+                    Label(choice.name, systemImage: "checkmark")
+                } else {
+                    Text(choice.name)
+                }
+            }
+        }
+    }
+
+    private func chooseSignature(_ choice: MailSignature?) {
+        signature = choice
+        signatureByHand = true
     }
 
     /// The footer: the tools in one glass pill on the right, the formatting row
@@ -678,6 +750,17 @@ struct ComposeView: View {
                     .disabled(sending)
                     .accessibilityLabel(MailStrings.composeAddAttachment)
                     .accessibilityIdentifier("compose-attach")
+                    // The signature picker, once the mailbox has signatures to offer.
+                    if !signatureChoices.isEmpty {
+                        Menu {
+                            signatureOptions
+                        } label: {
+                            toolIcon("signature", on: signature != nil)
+                        }
+                        .disabled(sending)
+                        .accessibilityLabel(MailStrings.composeSignature)
+                        .accessibilityIdentifier("compose-signature")
+                    }
                     toolButton("clock", label: MailStrings.composeSchedule, on: scheduledAt != nil) { openSchedule() }
                         .disabled(sending)
                         .accessibilityIdentifier("compose-schedule")
@@ -786,6 +869,8 @@ struct ComposeView: View {
     private func close() {
         let account = from
         let keep = hasContent
+        // The draft keeps the signature block, which the web composer finds and can swap.
+        let written = Signatures.draftBody(html: editor.html, text: editor.text, signature: signature)
         let draft = account.map {
             MailStore.DraftContent(
                 accountID: $0.id,
@@ -793,8 +878,8 @@ struct ComposeView: View {
                 cc: allCc,
                 bcc: allBcc,
                 subject: subject,
-                body: editor.html.isEmpty ? editor.text : editor.html,
-                html: !editor.html.isEmpty
+                body: written.body,
+                html: written.isHTML
             )
         }
         dismiss()
@@ -851,7 +936,8 @@ struct ComposeView: View {
                     let payload = MailLogic.sendPayload(
                         to: allTo, cc: allCc, bcc: allBcc, subject: subject, text: editor.text, html: html,
                         quotedSuffix: quotedSuffix, attachments: [], idempotencyKey: nil,
-                        inReplyTo: prefill.inReplyTo, references: prefill.references, noSubject: MailStrings.commonNoSubject
+                        inReplyTo: prefill.inReplyTo, references: prefill.references, noSubject: MailStrings.commonNoSubject,
+                        signature: signature
                     )
                     let trimmed = subject.trimmingCharacters(in: .whitespacesAndNewlines)
                     try await store.repository.schedule(SchedulePayload(
@@ -883,7 +969,8 @@ struct ComposeView: View {
                     to: allTo, cc: allCc, bcc: allBcc, subject: subject, text: editor.text, html: html,
                     quotedSuffix: quotedSuffix, attachments: uploaded,
                     idempotencyKey: MailLogic.idempotencyKey(nowMillis: Int64(Date().timeIntervalSince1970 * 1000)) { Int.random(in: 0..<$0) },
-                    inReplyTo: prefill.inReplyTo, references: prefill.references, noSubject: MailStrings.commonNoSubject
+                    inReplyTo: prefill.inReplyTo, references: prefill.references, noSubject: MailStrings.commonNoSubject,
+                    signature: signature
                 )
                 do {
                     try await store.repository.send(accountID: account.id, payload: payload)

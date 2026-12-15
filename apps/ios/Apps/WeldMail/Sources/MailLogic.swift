@@ -426,6 +426,11 @@ enum MailLogic {
 
     /// The send payload: HTML in `htmlBody` when the rich editor was used (with
     /// the quote as HTML), else plain text in `body`. "(No subject)" when empty.
+    ///
+    /// A `signature` makes it HTML, with the signature block right after what
+    /// was written (above the quote, or under it for `.below`), and sends the
+    /// text part along in `body`, the signature after a `-- ` line, so the
+    /// server doesn't have to derive it from the HTML.
     static func sendPayload(
         to: [String],
         cc: [String],
@@ -438,18 +443,34 @@ enum MailLogic {
         idempotencyKey: String?,
         inReplyTo: String?,
         references: [String],
-        noSubject: String
+        noSubject: String,
+        signature: MailSignature? = nil
     ) -> SendPayload {
-        let useHTML = !html.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        let body = useHTML ? html + quotedSuffixHTML(quotedSuffix) : text + quotedSuffix
+        let hasHTML = !html.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let quoteHTML = quotedSuffixHTML(quotedSuffix)
+        let htmlBody: String?
+        let plainBody: String?
+        if let signature {
+            let written = hasHTML ? html : Signatures.textAsHTML(text)
+            let block = Signatures.blockHTML(signature)
+            let suffix = Signatures.plainSuffix(signature)
+            let below = signature.position == .below && !quotedSuffix.isEmpty
+            htmlBody = below ? written + quoteHTML + block : written + block + quoteHTML
+            let plain = below ? text + quotedSuffix + suffix : text + suffix + quotedSuffix
+            plainBody = String(plain.drop(while: { $0.isNewline }))
+        } else {
+            htmlBody = hasHTML ? html + quoteHTML : nil
+            let plain = text + quotedSuffix
+            plainBody = hasHTML || plain.isEmpty ? nil : plain
+        }
         let trimmedSubject = subject.trimmingCharacters(in: .whitespacesAndNewlines)
         return SendPayload(
             to: to,
             cc: cc.isEmpty ? nil : cc,
             bcc: bcc.isEmpty ? nil : bcc,
             subject: trimmedSubject.isEmpty ? noSubject : trimmedSubject,
-            body: useHTML ? nil : (body.isEmpty ? nil : body),
-            htmlBody: useHTML ? body : nil,
+            body: plainBody,
+            htmlBody: htmlBody,
             attachments: attachments,
             idempotencyKey: idempotencyKey,
             inReplyTo: inReplyTo,

@@ -73,6 +73,7 @@
     <string name="weldmail_compose_italic">Курзив</string>
     <string name="weldmail_compose_new_title">Нова порака</string>
     <string name="weldmail_compose_no_account">Нема достапна сметка за е-пошта</string>
+    <string name="weldmail_compose_no_signature">Без потпис</string>
     <string name="weldmail_compose_numbered_list">Нумерирана листа</string>
     <string name="weldmail_compose_original_message">Оригинална порака</string>
     <string name="weldmail_compose_photo_library">Фото-библиотека</string>
@@ -99,6 +100,7 @@
     <string name="weldmail_compose_sending">Се испраќа…</string>
     <string name="weldmail_compose_sent">Е-поштата е испратена</string>
     <string name="weldmail_compose_show_quoted">Прикажи цитиран текст</string>
+    <string name="weldmail_compose_signature">Потпис</string>
     <string name="weldmail_compose_subject">Тема</string>
     <string name="weldmail_compose_take_photo">Фотографирај</string>
     <string name="weldmail_compose_to">До</string>
@@ -386,7 +388,14 @@
         <item quantity="other">%1$d промени чекаат</item>
     </plurals>
     <string name="weldmail_settings_send_now">Синхронизирај сега</string>
+    <string name="weldmail_settings_signatures">Потписи</string>
     <string name="weldmail_settings_subscriptions">Претплати</string>
+    <string name="weldmail_signatures_about">The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.</string>
+    <string name="weldmail_signatures_default">Стандардна</string>
+    <string name="weldmail_signatures_empty">Сè уште нема потписи</string>
+    <string name="weldmail_signatures_empty_hint">Create one in WeldSuite on the web and it shows up here and when you write an email.</string>
+    <string name="weldmail_signatures_manage_on_web">Manage on the web</string>
+    <string name="weldmail_signatures_title">Потписи</string>
     <string name="weldmail_snooze_in_four_hours">За 4 часа</string>
     <string name="weldmail_snooze_in_one_hour">За 1 час</string>
     <string name="weldmail_snooze_next_monday">Следниот понеделник</string>

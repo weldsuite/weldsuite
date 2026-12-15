@@ -70,6 +70,8 @@ final class MailStore {
     @ObservationIgnored private var loadMoreTask: Task<Void, Never>?
     @ObservationIgnored private var listGeneration = 0
     @ObservationIgnored private var subscriptionCache: [String: (at: Date, list: [MailSubscription])] = [:]
+    /// Per workspace: signatures are made on the web, so the app only reads them.
+    @ObservationIgnored private var signatureCache: [String: (at: Date, list: [MailSignature])] = [:]
     @ObservationIgnored private var lastDraft: DraftContent?
     @ObservationIgnored private var lastDraftID: String?
     @ObservationIgnored private var draftTask: Task<Void, Never>?
@@ -138,6 +140,7 @@ final class MailStore {
         labels = LabelState()
         pending = 0
         subscriptionCache = [:]
+        signatureCache = [:]
         lastDraft = nil
         lastDraftID = nil
         defaults.removePersistentDomain(forName: Self.defaultsSuite)
@@ -557,6 +560,19 @@ final class MailStore {
     /// After an unsubscribe or a scan the list is read again.
     func forgetSubscriptions(accountID: String) {
         subscriptionCache[accountID] = nil
+    }
+
+    // MARK: Signatures
+
+    /// The signatures the person may use, kept for five minutes so every
+    /// composer that opens doesn't wait for them. `reload` reads them again
+    /// (Settings' list, pull to refresh).
+    func signaturesCached(reload: Bool = false) async throws -> [MailSignature] {
+        guard let ws = workspace else { return [] }
+        if !reload, let entry = signatureCache[ws], Date().timeIntervalSince(entry.at) < 300 { return entry.list }
+        let list = try await repository.signatures()
+        signatureCache[ws] = (Date(), list)
+        return list
     }
 
     // MARK: Drafts

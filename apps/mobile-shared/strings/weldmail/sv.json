@@ -302,7 +302,9 @@
     "scheduled": "E-postmeddelandet schemalagt för {time}",
     "sending": "Skickar…",
     "formatting": "Formatering",
-    "scheduleFor": "Schemalägg · {time}"
+    "scheduleFor": "Schemalägg · {time}",
+    "signature": "Signatur",
+    "noSignature": "Ingen signatur"
   },
   "writeAi": {
     "title": "Skriv med AI",
@@ -451,7 +453,16 @@
       "other": "{count} ändringar väntar"
     },
     "sendNow": "Synkronisera nu",
-    "outboxDescription": "Det du gör offline sparas på den här telefonen och skickas när du är online igen."
+    "outboxDescription": "Det du gör offline sparas på den här telefonen och skickas när du är online igen.",
+    "signatures": "Signaturer"
+  },
+  "signatures": {
+    "title": "Signaturer",
+    "default": "Standard",
+    "about": "The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.",
+    "manageOnWeb": "Manage on the web",
+    "empty": "Inga signaturer ännu",
+    "emptyHint": "Create one in WeldSuite on the web and it shows up here and when you write an email."
   },
   "subscriptions": {
     "title": "Prenumerationer",

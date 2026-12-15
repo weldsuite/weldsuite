@@ -7,6 +7,7 @@ enum MailRoute: Hashable {
     case message(String)
     case contact(String)
     case subscriptions
+    case signatures
     case addAccount
     case search
     case settings
@@ -74,6 +75,8 @@ extension View {
                     ContactView(store: store, key: key)
                 case .subscriptions:
                     SubscriptionsView(store: store)
+                case .signatures:
+                    SignaturesView(env: env, store: store)
                 case .addAccount:
                     AddAccountView(env: env, store: store)
                 case .search:

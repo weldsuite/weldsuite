@@ -399,6 +399,11 @@ object MailLogic {
     /**
      * The send payload: HTML in `htmlBody` when the rich editor was used (with
      * the quote as HTML), else plain text in `body`. "(No subject)" when empty.
+     *
+     * A [signature] makes it HTML, with the signature block right after what
+     * was written (above the quote, or under it for [SignaturePosition.BELOW]),
+     * and sends the text part along in `body`, the signature after a `-- `
+     * line, so the server doesn't have to derive it from the HTML.
      */
     fun sendPayload(
         to: List<String>,
@@ -413,16 +418,30 @@ object MailLogic {
         inReplyTo: String?,
         references: List<String>,
         noSubject: String,
+        signature: MailSignature? = null,
     ): SendPayload {
-        val useHtml = html.isNotBlank()
-        val body = if (useHtml) html + quotedSuffixHtml(quotedSuffix) else text + quotedSuffix
+        val useHtml = html.isNotBlank() || signature != null
+        val quoteHtml = quotedSuffixHtml(quotedSuffix)
+        val htmlBody: String?
+        val plainBody: String?
+        if (signature == null) {
+            htmlBody = if (useHtml) html + quoteHtml else null
+            plainBody = if (useHtml) null else (text + quotedSuffix).ifEmpty { null }
+        } else {
+            val written = html.ifBlank { escapeHtml(text).replace(Regex("\r?\n"), "<br>") }
+            val block = Signatures.blockHtml(signature)
+            val suffix = Signatures.plainSuffix(signature)
+            val below = signature.position == SignaturePosition.BELOW && quotedSuffix.isNotEmpty()
+            htmlBody = if (below) written + quoteHtml + block else written + block + quoteHtml
+            plainBody = (if (below) text + quotedSuffix + suffix else text + suffix + quotedSuffix).trimStart('\r', '\n')
+        }
         return SendPayload(
             to = to,
             cc = cc.ifEmpty { null },
             bcc = bcc.ifEmpty { null },
             subject = subject.trim().ifEmpty { noSubject },
-            body = if (useHtml) null else body.ifEmpty { null },
-            htmlBody = if (useHtml) body else null,
+            body = plainBody,
+            htmlBody = htmlBody,
             attachments = attachments,
             idempotencyKey = idempotencyKey,
             inReplyTo = inReplyTo,

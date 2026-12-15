@@ -43,6 +43,15 @@ export const screenshotManifest = [
     selector: '[data-screenshot-frame]',
     readySelector: '[data-screenshot-ready="true"]',
   },
+  {
+    // The dialog itself: it is portaled out of the scene's frame.
+    file: 'weldmail-signature-editor.png',
+    url: (env) => `${env.platformBase}/preview/help-docs?scene=weldmail-signature`,
+    selector: '[role="dialog"]',
+    readySelector: '[data-screenshot-ready="true"]',
+    // The dialog focuses and selects the name; show it at rest.
+    steps: (page) => page.evaluate(() => document.activeElement?.blur()),
+  },
 ]
 
 /**

@@ -338,6 +338,40 @@ paths:
           description: Discarded.
         default:
           $ref: '#/components/responses/Error'
+  /api/mail-signatures:
+    get:
+      operationId: listMailSignatures
+      summary: The caller's email signatures, their own first.
+      description: |
+        With `usable`, only the signatures the caller may put under a mail
+        (their own, the company's, and the ones shared with them by name),
+        which is what the composer offers. The apps only read them: they are
+        made and edited on the web. `limit` is at most 100.
+      parameters:
+        - name: usable
+          in: query
+          required: false
+          schema:
+            type: boolean
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The signatures.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MailSignatureList'
+        default:
+          $ref: '#/components/responses/Error'
   /api/mail-snooze/accounts/{accountId}/messages/{messageId}/snooze:
     post:
       operationId: snoozeMessage
@@ -796,9 +830,6 @@ components:
         isShared:
           type: boolean
           nullable: true
-        signature:
-          type: string
-          nullable: true
     MailAccountList:
       type: object
       required: [data, pagination]
@@ -1219,6 +1250,65 @@ components:
       properties:
         data:
           $ref: '#/components/schemas/MailDraft'
+    MailSignature:
+      type: object
+      description: |
+        A signature put under a mail. `type` is `personal` (the caller's
+        own), `company` or `department` (shared; a department's names its
+        members in `userIds`). An empty or missing `accountIds` means every
+        mailbox. `position` (`above` or `below`) is where it sits in a reply
+        or forward: right under what was written, above the quoted original,
+        or under the quote. `content` is sanitized HTML.
+      required: [id, name, content, isDefault, type, includeInReplies, includeInForwards, position, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        content:
+          type: string
+        isDefault:
+          type: boolean
+        type:
+          type: string
+        accountIds:
+          type: array
+          nullable: true
+          items:
+            type: string
+        userIds:
+          type: array
+          nullable: true
+          items:
+            type: string
+        includeInReplies:
+          type: boolean
+        includeInForwards:
+          type: boolean
+        position:
+          type: string
+        tags:
+          type: array
+          nullable: true
+          items:
+            type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        deletedAt:
+          type: string
+          nullable: true
+    MailSignatureList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/MailSignature'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
     SendAttachment:
       type: object
       required: [filename, size, fileKey]
