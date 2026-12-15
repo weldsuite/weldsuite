@@ -2,17 +2,16 @@ import { useRef, useState } from "react";
 import { useOrganizationList, workspaceRefOf } from "@/lib/auth";
 import { getTranslations } from "@/lib/i18n";
 import { track } from "@/lib/analytics";
-import { useCompleteOnboarding } from "@/hooks/use-onboarding";
+import { useCompleteOnboarding, useSaveOnboardingProfile } from "@/hooks/use-onboarding";
 import type { PartnerTerritoryErrorDetails } from "@weldsuite/app-api-client/schemas/partners";
 import { TerritoryScreen } from "@/components/partner/territory-screen";
 import { territoryErrorDetails } from "@/lib/partner/api-errors";
 import { setPendingOrganization } from "@/lib/pending-organization";
+import { clearPendingProfilePicture, setPendingProfilePicture } from "../profile-picture";
+import { OnboardingFrame } from "./onboarding-frame";
 import { ProvisioningScreen } from "./provisioning-screen";
-import {
-  OnboardingSetup,
-  type OnboardingSetupProps,
-  type WorkspaceSetupData,
-} from "./onboarding-setup";
+import type { OnboardingSetupProps } from "./onboarding-setup";
+import { OnboardingSteps, type OnboardingStepsData } from "./onboarding-steps";
 
 type OnboardingWizardProps = Pick<
   OnboardingSetupProps,
@@ -26,31 +25,45 @@ type OnboardingWizardProps = Pick<
 export function OnboardingWizard(props: Readonly<OnboardingWizardProps>) {
   const { setActive } = useOrganizationList();
   const completeOnboarding = useCompleteOnboarding();
+  const saveProfile = useSaveOnboardingProfile();
   const submittingRef = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [showProvisioning, setShowProvisioning] = useState(false);
+  // The new workspace's name once it is being set up: the setup screen shows it.
+  const [provisioningName, setProvisioningName] = useState<string | null>(null);
   // Set when a partner serves the chosen country: no workspace was created.
-  const [territory, setTerritory] = useState<{
-    details: PartnerTerritoryErrorDetails;
-    company: string;
-    selectedApps: string[];
-  } | null>(null);
+  const [territory, setTerritory] = useState<PartnerTerritoryErrorDetails | null>(null);
+  // The answers the partner screen interrupted. Coming back from it reopens
+  // the steps with them, on the workspace step where the country is.
+  const [answers, setAnswers] = useState<OnboardingStepsData | null>(null);
 
-  async function handleSubmit(data: WorkspaceSetupData) {
+  async function handleSubmit(data: OnboardingStepsData) {
     if (submittingRef.current) return;
     submittingRef.current = true;
     setIsSubmitting(true);
     setError(null);
 
+    const { picture, ...workspace } = data;
     try {
-      // Reuse the signed-in profile. Omit marketing/profile fields so setup
-      // does not overwrite existing preferences.
-      const response = await completeOnboarding.mutateAsync({
-        ...data,
-        firstName: props.initialUserInfo.firstName,
-        lastName: props.initialUserInfo.lastName,
-      });
+      // The name goes onto the identity provider's account first: creating
+      // the workspace reads it from there for the person's member record.
+      // A failure here doesn't stop the signup; the name can be changed later
+      // in Settings.
+      const { firstName, lastName } = props.initialUserInfo;
+      const nameChanged = data.firstName !== firstName || data.lastName !== lastName;
+      try {
+        await saveProfile.mutateAsync({
+          ...(nameChanged ? { firstName: data.firstName, lastName: data.lastName } : {}),
+          productUpdates: data.productUpdates,
+        });
+      } catch (profileError) {
+        console.warn("[Onboarding] Could not save the profile:", profileError);
+      }
+      // Uploaded by the provisioning screen once the workspace is ready.
+      if (picture) setPendingProfilePicture(picture);
+      else clearPendingProfilePicture();
+
+      const response = await completeOnboarding.mutateAsync({ ...workspace });
       const result = response.data;
       if (!result.success) {
         throw new Error(
@@ -59,7 +72,10 @@ export function OnboardingWizard(props: Readonly<OnboardingWizardProps>) {
       }
 
       track("Onboarding Completed", {
+        organization_size: data.organizationSize,
+        role: data.role,
         country: data.country,
+        referral_source: data.referralSource,
         selected_apps: data.selectedApps,
       });
 
@@ -77,15 +93,15 @@ export function OnboardingWizard(props: Readonly<OnboardingWizardProps>) {
         if (setActive) await setActive({ organization: createdRef });
       }
       // Keep the existing readiness polling, retry, and finalization flow.
-      setShowProvisioning(true);
+      setProvisioningName(data.organizationName);
     } catch (err) {
+      // No workspace was created, so nothing will upload the picture; a
+      // second submit stores it again.
+      clearPendingProfilePicture();
       const details = territoryErrorDetails(err);
       if (details) {
-        setTerritory({
-          details,
-          company: data.organizationName,
-          selectedApps: data.selectedApps,
-        });
+        setAnswers(data);
+        setTerritory(details);
         setIsSubmitting(false);
         submittingRef.current = false;
         return;
@@ -100,27 +116,29 @@ export function OnboardingWizard(props: Readonly<OnboardingWizardProps>) {
     }
   }
 
-  if (showProvisioning) return <ProvisioningScreen skipRetry />;
+  if (provisioningName !== null) return <ProvisioningScreen skipRetry workspaceName={provisioningName} />;
 
   if (territory) {
     return (
-      <section className="flex min-h-screen items-center justify-center bg-background px-4 py-8">
-        <div className="w-full max-w-lg">
+      <OnboardingFrame>
+        <div className="w-full max-w-sm">
           <TerritoryScreen
-            details={territory.details}
-            defaultCompany={territory.company}
-            selectedApps={territory.selectedApps}
+            page
+            details={territory}
+            defaultCompany={answers?.organizationName}
+            selectedApps={answers?.selectedApps}
             onBack={() => setTerritory(null)}
             onClose={() => setTerritory(null)}
           />
         </div>
-      </section>
+      </OnboardingFrame>
     );
   }
 
   return (
-    <OnboardingSetup
+    <OnboardingSteps
       {...props}
+      {...(answers ? { initialAnswers: answers, initialStep: 1 } : {})}
       onSubmit={handleSubmit}
       isSubmitting={isSubmitting}
       error={error}

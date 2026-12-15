@@ -111,6 +111,21 @@ export function useAvailableApps() {
   });
 }
 
+/**
+ * Save the person's name (on their identity provider's account) and whether
+ * they want product updates, before the workspace exists. Fields left out
+ * stay as they are.
+ */
+export function useSaveOnboardingProfile() {
+  const { getClient } = useAppApiClient();
+  return useMutation({
+    mutationFn: async (data: { firstName?: string; lastName?: string; productUpdates?: boolean }) => {
+      const client = await getClient();
+      return client.post<{ data: { success: boolean } }>('/onboarding/profile', data);
+    },
+  });
+}
+
 export function useCompleteOnboarding() {
   const { getClient } = useAppApiClient();
   return useMutation({

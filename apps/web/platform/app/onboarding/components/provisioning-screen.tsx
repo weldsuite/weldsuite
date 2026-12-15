@@ -1,12 +1,16 @@
 
 import * as React from 'react';
-import { useAuth, useOrganizationList } from '@/lib/auth';
+import { useAuth, useOrganization, useOrganizationList } from '@/lib/auth';
 import { Button } from '@weldsuite/ui/components/button';
+import { StepProgress } from '@weldsuite/ui/components/step-progress';
 import { motion } from 'framer-motion';
-import { Loader2, CheckCircle2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useDatabaseStatus, useFinalizeOnboarding, useRetryProvisioning } from '@/hooks/use-onboarding';
 import { getTranslations } from '@/lib/i18n';
 import { workspacePath } from '@/lib/workspace-url';
+import { useUploadSelfAvatar } from '@/hooks/queries/use-self-profile-queries';
+import { takePendingProfilePicture } from '../profile-picture';
+import { OnboardingFrame } from './onboarding-frame';
 
 const MAX_POLL_ATTEMPTS = 90; // 3 minutes max
 
@@ -19,29 +23,8 @@ interface ProvisioningStep {
 interface ProvisioningScreenProps {
   /** Skip the initial retryProvisioning() call -- set true when rendered from the wizard (provisioning was just triggered) */
   skipRetry?: boolean;
-}
-
-const STEP_LABEL_CLASS: Record<ProvisioningStep['status'], string> = {
-  completed: 'text-gray-900',
-  in_progress: 'text-gray-700',
-  pending: 'text-gray-400',
-};
-
-function StepIndicator({ status }: Readonly<{ status: ProvisioningStep['status'] }>) {
-  if (status === 'completed') {
-    return (
-      <motion.div
-        initial={{ scale: 0.5, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-      >
-        <CheckCircle2 className="h-[18px] w-[18px] text-gray-900" />
-      </motion.div>
-    );
-  }
-  if (status === 'in_progress') {
-    return <Loader2 className="h-[18px] w-[18px] animate-spin text-gray-400" />;
-  }
-  return <div className="h-[18px] w-[18px] rounded-full border-[1.5px] border-gray-200" />;
+  /** The new workspace's name, when the caller knows it; else the active workspace's. */
+  workspaceName?: string;
 }
 
 function FailedNotice({ retrying, onRetry }: Readonly<{ retrying: boolean; onRetry: () => void }>) {
@@ -50,12 +33,13 @@ function FailedNotice({ retrying, onRetry }: Readonly<{ retrying: boolean; onRet
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="mt-8"
+      className="mt-10"
+      role="alert"
     >
-      <h2 className="text-sm font-semibold text-gray-900">
+      <h2 className="text-sm font-semibold text-foreground">
         {t.onboarding.provisioning.failedTitle}
       </h2>
-      <p className="text-sm text-gray-500 mt-1.5">
+      <p className="mt-1.5 text-sm text-muted-foreground">
         {t.onboarding.provisioning.failedMessage}
       </p>
       <Button
@@ -79,14 +63,14 @@ function TakingLongerNotice() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="mt-8 text-center"
+      className="mt-8"
     >
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-muted-foreground">
         {t.onboarding.provisioning.takingLonger}{' '}
         <Button
           variant="link"
           onClick={() => window.location.reload()}
-          className="text-gray-900 font-medium hover:underline"
+          className="h-auto p-0 font-medium text-foreground"
         >
           {t.onboarding.provisioning.refresh}
         </Button>
@@ -95,9 +79,11 @@ function TakingLongerNotice() {
   );
 }
 
-export function ProvisioningScreen({ skipRetry = false }: Readonly<ProvisioningScreenProps>) {
+export function ProvisioningScreen({ skipRetry = false, workspaceName }: Readonly<ProvisioningScreenProps>) {
   const t = getTranslations('common');
   const { orgId } = useAuth();
+  const { organization } = useOrganization();
+  const name = (workspaceName ?? organization?.name ?? '').trim();
   const { setActive } = useOrganizationList();
   const [pollCount, setPollCount] = React.useState(0);
   const [retrying, setRetrying] = React.useState(false);
@@ -121,6 +107,7 @@ export function ProvisioningScreen({ skipRetry = false }: Readonly<ProvisioningS
 
   const retryMutation = useRetryProvisioning();
   const finalizeMutation = useFinalizeOnboarding();
+  const uploadAvatar = useUploadSelfAvatar();
 
   // Poll database status with refetchInterval built into the hook
   const { data: dbStatus } = useDatabaseStatus(!!orgId);
@@ -191,6 +178,18 @@ export function ProvisioningScreen({ skipRetry = false }: Readonly<ProvisioningS
         console.error('[Provisioning] Error finalizing onboarding:', err);
       }
 
+      // The profile picture picked during signup: the avatar upload is a
+      // workspace route, so it waited until now. A failure leaves the
+      // account's own picture; it can be changed in Settings.
+      const picture = takePendingProfilePicture();
+      if (picture) {
+        try {
+          await uploadAvatar.mutateAsync({ file: picture, fileName: 'profile-picture' });
+        } catch (err) {
+          console.warn('[Provisioning] Could not upload the profile picture:', err);
+        }
+      }
+
       // Mark all steps as completed
       setSteps((prev) =>
         prev.map((step) => ({ ...step, status: 'completed' as const }))
@@ -231,49 +230,45 @@ export function ProvisioningScreen({ skipRetry = false }: Readonly<ProvisioningS
     }
   };
 
+  const copy = t.onboarding.provisioning;
+  const title = name ? copy.titleNamed.replace('{name}', name) : copy.title;
+  const completed = steps.filter((step) => step.status === 'completed').length;
+  const current = steps.find((step) => step.status === 'in_progress');
+  const position = Math.min(completed + 1, steps.length);
+  const stepCount = copy.stepCount.replace('{current}', String(position)).replace('{total}', String(steps.length));
+
   return (
-    <div className="min-h-screen bg-white flex flex-col items-center justify-center">
-      <div className="w-full max-w-sm px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="text-left"
-        >
-          <h1 className="text-xl font-semibold text-gray-900">
-            {t.onboarding.provisioning.title}
-          </h1>
-          <p className="text-sm text-gray-500 mt-1.5">
-            {t.onboarding.provisioning.subtitle}
-          </p>
-        </motion.div>
-
-        <div className="mt-10 space-y-0">
-          {steps.map((step, index) => (
-            <motion.div
-              key={step.id}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: index * 0.08 }}
-              className="flex items-center gap-3 py-3"
-            >
-              <div className="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                <StepIndicator status={step.status} />
-              </div>
-              <span className={`text-sm ${STEP_LABEL_CLASS[step.status]}`}>
-                {step.label}
-              </span>
-            </motion.div>
-          ))}
-        </div>
-
+    <OnboardingFrame>
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+        className="flex w-full max-w-sm flex-col items-center text-center"
+      >
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{copy.subtitle}</p>
 
         {isFailed ? (
           <FailedNotice retrying={retrying} onRetry={handleRetry} />
         ) : (
-          pollCount >= MAX_POLL_ATTEMPTS && <TakingLongerNotice />
+          <>
+            {/* A step lasts about ten seconds (the polls above move them on). */}
+            <StepProgress
+              steps={steps.length}
+              completed={completed}
+              stepSeconds={10}
+              label={title}
+              valueText={stepCount}
+              className="mt-10"
+            />
+            <div role="status" className="mt-3 flex w-full items-center justify-between gap-4 text-xs text-muted-foreground">
+              <span className="truncate">{current ? `${current.label}…` : copy.opening}</span>
+              <span className="shrink-0 tabular-nums">{stepCount}</span>
+            </div>
+            {pollCount >= MAX_POLL_ATTEMPTS && <TakingLongerNotice />}
+          </>
         )}
-      </div>
-    </div>
+      </motion.div>
+    </OnboardingFrame>
   );
 }

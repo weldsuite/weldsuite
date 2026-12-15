@@ -100,17 +100,20 @@ describe('ProviderInviteClient', () => {
 
     expect(screen.getByRole('heading', { name: t.invite.completeYourAccount })).toBeInTheDocument();
     expect(screen.getByText('ann@acme.test')).toBeInTheDocument();
-    // The provider's rules: ten characters here, not Global's eight.
+    // The provider's rules: ten characters here, not Global's eight. The rule a
+    // typed password misses shows under the field.
+    await userEvent.setup().type(screen.getByLabelText(t.invite.passwordLabel), 'Welcome1');
     expect(
       await screen.findByText(t.auth.resetPassword.requirements.atLeastChars.replace('{count}', '10')),
     ).toBeInTheDocument();
+    await userEvent.setup().clear(screen.getByLabelText(t.invite.passwordLabel));
 
     await choosePassword('Welcome1234');
 
     await waitFor(() =>
       expect(api.acceptInvitation).toHaveBeenCalledWith({ userId: '500', code: 'XY7Q2K', password: 'Welcome1234' }),
     );
-    expect(await screen.findByRole('heading', { name: t.invite.welcomeTitle })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: t.invite.joinedTitle })).toBeInTheDocument();
     await waitFor(
       () => expect(auth.redirectToSignIn).toHaveBeenCalledWith({ returnTo: '/invite?joined=500&org_id=org_1' }),
       { timeout: 2000 },
@@ -121,14 +124,14 @@ describe('ProviderInviteClient', () => {
     api.acceptInvitation.mockRejectedValueOnce(new api.SignInError('INVALID_CODE'));
     const { unmount } = render(<ProviderInviteClient {...link} />);
     await choosePassword('Welcome1234');
-    expect(await screen.findByRole('heading', { name: t.invite.invitationExpiredTitle })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: t.invite.expiredHeading })).toBeInTheDocument();
     unmount();
 
     api.acceptInvitation.mockRejectedValueOnce(new api.SignInError('INVITATION_ACCEPTED'));
     render(<ProviderInviteClient {...link} />);
     await choosePassword('Welcome1234');
     expect(
-      await screen.findByRole('heading', { name: t.invite.invitationAlreadyAcceptedTitle }),
+      await screen.findByRole('heading', { name: t.invite.usedHeading }),
     ).toBeInTheDocument();
     expect(auth.redirectToSignIn).not.toHaveBeenCalled();
   });

@@ -4,12 +4,14 @@
  */
 
 import { useEffect, useRef } from 'react';
-import { Loader2, CheckCircle, Lock, Mail, User, Clock, UserCheck } from 'lucide-react';
+import { Loader2, Check, Lock, Mail, User } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { getTranslations } from '@/lib/i18n';
+import { WEBSITE_URL } from '@/lib/constants/legal';
+import { OnboardingFrame } from '../onboarding/components/onboarding-frame';
 import {
   meetsPasswordPolicy,
-  PasswordRequirementList,
+  passwordRequirements,
   type PasswordPolicy,
 } from '../auth/components/password-requirements';
 
@@ -36,15 +38,21 @@ export function LoadingLabel({
   );
 }
 
-export function WorkspaceSummary({ orgName }: Readonly<{ orgName?: string }>) {
+/** The invitation's workspace, with a coloured label saying where it stands. */
+function InvitationRow({
+  name,
+  status,
+  tone,
+}: Readonly<{ name: string; status: string; tone: 'expired' | 'accepted' }>) {
   const t = getTranslations('common');
-  if (!orgName) return null;
+  const toneClass = tone === 'expired' ? 'bg-amber-500/15 text-amber-500' : 'bg-primary/15 text-primary';
   return (
-    <div className="rounded-xl border border-gray-200 bg-gray-50 divide-y divide-gray-100 mb-6">
-      <div className="flex justify-between items-center px-4 py-3">
-        <span className="text-[14px] text-gray-500">{t.invite.workspaceLabel}</span>
-        <span className="text-[14px] font-medium text-gray-900">{orgName}</span>
+    <div className="mt-8 flex w-full items-center gap-3 rounded-xl border bg-card px-4 py-3 text-left">
+      <div className="min-w-0 flex-1">
+        <p className="text-xs text-muted-foreground">{t.invite.invitationTo}</p>
+        <p className="truncate text-sm font-medium text-foreground">{name}</p>
       </div>
+      <span className={`shrink-0 rounded-[6px] px-1.5 py-0.5 text-xs font-medium ${toneClass}`}>{status}</span>
     </div>
   );
 }
@@ -85,6 +93,13 @@ export function PasswordRequiredView({
     passwordInputRef.current?.focus();
   }, []);
   const passwordOk = passwordPolicy ? meetsPasswordPolicy(password, passwordPolicy) : password.length >= 8;
+  // The first rule a typed password misses; nothing before the person types.
+  let passwordShortfall: string | undefined;
+  if (password && !passwordOk) {
+    passwordShortfall = passwordPolicy
+      ? passwordRequirements(password, passwordPolicy).find((requirement) => !requirement.met)?.label
+      : t.invite.passwordHint;
+  }
   return (
     <div className="min-h-screen bg-white flex relative">
       <div className="flex-1 flex flex-col justify-center px-8 py-12 lg:px-16">
@@ -140,11 +155,7 @@ export function PasswordRequiredView({
                   className="w-full pl-10 h-[40px] border border-gray-300 bg-white text-gray-900 text-[14px] rounded-lg focus:border-gray-400 focus:outline-none"
                 />
               </div>
-              {passwordPolicy ? (
-                <PasswordRequirementList password={password} policy={passwordPolicy} />
-              ) : (
-                <p className="text-xs text-gray-500 mt-1">{t.invite.passwordHint}</p>
-              )}
+              {passwordShortfall && <p className="text-xs text-gray-500 mt-1">{passwordShortfall}</p>}
             </div>
 
             <div>
@@ -185,92 +196,57 @@ export function PasswordRequiredView({
   );
 }
 
-export function SuccessView() {
+/** Shown for a moment after joining, while the workspace opens. */
+export function SuccessView({ orgName }: Readonly<{ orgName?: string }>) {
   const t = getTranslations('common');
+  const name = orgName?.trim();
   return (
-    <div className="min-h-screen flex items-center justify-center bg-white">
-      <div className="max-w-md w-full mx-4 text-center space-y-6">
-        <div className="mx-auto w-16 h-16 rounded-full bg-green-100 flex items-center justify-center">
-          <CheckCircle className="w-8 h-8 text-green-600" />
+    <OnboardingFrame>
+      <div className="flex w-full max-w-sm flex-col items-center text-center">
+        <div className="flex size-12 items-center justify-center rounded-full bg-primary/15">
+          <Check aria-hidden="true" strokeWidth={2.5} className="size-6 text-primary" />
         </div>
-        <div>
-          <h1 className="text-xl font-semibold text-gray-900 mb-2">
-            {t.invite.welcomeTitle}
-          </h1>
-          <p className="text-gray-600">
-            {t.invite.successfullyJoined}
-          </p>
-          <p className="text-sm text-gray-500 mt-2">
-            {t.invite.redirectingToDashboard}
-          </p>
-        </div>
+        <h1 className="mt-6 text-2xl font-semibold tracking-tight text-foreground">{t.invite.joinedTitle}</h1>
+        <p role="status" className="mt-2 text-sm text-muted-foreground">
+          {name ? t.invite.joinedOpeningNamed.replace('{workspaceName}', name) : t.invite.joinedOpening}
+        </p>
       </div>
-    </div>
+    </OnboardingFrame>
   );
 }
 
-export function ExpiredView({ orgName, onHome }: Readonly<{ orgName?: string; onHome: () => void }>) {
+/** The invitation link's code has expired: a new invitation is the only way in. */
+export function ExpiredView({ orgName }: Readonly<{ orgName?: string }>) {
   const t = getTranslations('common');
+  const name = orgName?.trim();
   return (
-    <div className="min-h-screen bg-white flex relative">
-      <div className="flex-1 flex flex-col justify-center px-8 py-12 lg:px-16">
-        <div className="w-full max-w-[448px] mx-auto">
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-amber-50 mb-6">
-              <Clock className="h-8 w-8 text-amber-600" />
-            </div>
-            <h1 className="text-[26px] font-semibold text-gray-900 mb-2">
-              {t.invite.invitationExpiredTitle}
-            </h1>
-            <p className="text-gray-600">
-              {t.invite.invitationExpiredDescription}
-            </p>
-          </div>
-
-          <WorkspaceSummary orgName={orgName} />
-
-          <Button
-            variant="ghost"
-            onClick={onHome}
-            className="w-full h-[42px] rounded-lg bg-black hover:bg-black/90 text-white text-[14px] font-medium"
-          >
-            {t.invite.goToHome}
-          </Button>
-        </div>
+    <OnboardingFrame>
+      <div className="flex w-full max-w-sm flex-col items-center text-center">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">{t.invite.expiredHeading}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{t.invite.expiredAskAdmin}</p>
+        {name && <InvitationRow name={name} status={t.invite.expiredBadge} tone="expired" />}
+        <Button variant="outline" className={name ? 'mt-6 w-full' : 'mt-8'} asChild>
+          <a href={WEBSITE_URL}>{t.invite.backToWebsite}</a>
+        </Button>
       </div>
-    </div>
+    </OnboardingFrame>
   );
 }
 
-export function AlreadyUsedView({ orgName, onDashboard }: Readonly<{ orgName?: string; onDashboard: () => void }>) {
+/** The invitation was accepted before: signing in is the way in. */
+export function AlreadyUsedView({ orgName, onSignIn }: Readonly<{ orgName?: string; onSignIn: () => void }>) {
   const t = getTranslations('common');
+  const name = orgName?.trim();
   return (
-    <div className="min-h-screen bg-white flex relative">
-      <div className="flex-1 flex flex-col justify-center px-8 py-12 lg:px-16">
-        <div className="w-full max-w-[448px] mx-auto">
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-50 mb-6">
-              <UserCheck className="h-8 w-8 text-blue-600" />
-            </div>
-            <h1 className="text-[26px] font-semibold text-gray-900 mb-2">
-              {t.invite.invitationAlreadyAcceptedTitle}
-            </h1>
-            <p className="text-gray-600">
-              {t.invite.invitationAlreadyAcceptedDescription}
-            </p>
-          </div>
-
-          <WorkspaceSummary orgName={orgName} />
-
-          <Button
-            variant="ghost"
-            onClick={onDashboard}
-            className="w-full h-[42px] rounded-lg bg-black hover:bg-black/90 text-white text-[14px] font-medium"
-          >
-            {t.invite.goToDashboard}
-          </Button>
-        </div>
+    <OnboardingFrame>
+      <div className="flex w-full max-w-sm flex-col items-center text-center">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">{t.invite.usedHeading}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{t.invite.usedHint}</p>
+        {name && <InvitationRow name={name} status={t.invite.acceptedBadge} tone="accepted" />}
+        <Button onClick={onSignIn} className={name ? 'mt-6 w-full' : 'mt-8'}>
+          {t.invite.signInButton}
+        </Button>
       </div>
-    </div>
+    </OnboardingFrame>
   );
 }

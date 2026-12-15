@@ -7,7 +7,7 @@
  * What this covers:
  *   1. `/auth/register`  — WeldSuite's sign-up form over the OIDC provider
  *   2. Email OTP         — the verification code the test instance accepts
- *   3. `/onboarding`     — workspace name + optional location/apps
+ *   3. `/onboarding`     — the four steps: profile, workspace, role, apps
  *   4. Provisioning      — real workspace + tenant-DB creation (~1–3 min)
  *   5. `/`              — assert an authenticated dashboard marker
  *   6. Teardown          — deletes the throwaway org + tenant DB via the
@@ -59,7 +59,7 @@ test.describe('Onboarding — new-user signup + workspace creation', () => {
   // signup + wizard interaction on top.
   test.setTimeout(240_000);
 
-  test('full signup → onboarding wizard → dashboard', async ({ page }) => {
+  test('full signup → onboarding steps → dashboard', async ({ page }) => {
     // ------------------------------------------------------------------
     // 1. Sign-up page
     // ------------------------------------------------------------------
@@ -119,21 +119,38 @@ test.describe('Onboarding — new-user signup + workspace creation', () => {
     await page.waitForURL('/onboarding', { timeout: 30_000 });
 
     // ------------------------------------------------------------------
-    // 3. One-screen workspace setup: only a name is required.
+    // 3. The four setup steps: profile, workspace, role, apps.
     // ------------------------------------------------------------------
 
-    await expect(page.getByRole('heading', { name: 'Create your workspace' })).toBeVisible({ timeout: 15_000 });
-    await expect(page.locator('#firstName')).toHaveCount(0);
-    await expect(page.locator('#lastName')).toHaveCount(0);
-    const getStartedBtn = page.getByTestId('onboarding-get-started-btn');
-    await expect(getStartedBtn).toBeDisabled();
+    // Profile: the name comes from the account just created.
+    await expect(page.getByRole('heading', { name: 'Set up your profile' })).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('#firstName')).toHaveValue(firstName);
+    await expect(page.locator('#lastName')).toHaveValue(lastName);
+    await page.getByTestId('onboarding-continue-btn').click();
+
+    // Workspace: name, team size and referral are required; the country is
+    // suggested.
+    await expect(page.getByRole('heading', { name: 'Set up your workspace' })).toBeVisible();
+    const workspaceContinue = page.getByTestId('onboarding-continue-btn');
+    await expect(workspaceContinue).toBeDisabled();
     await page.locator('#organizationName').fill('   ');
-    await expect(getStartedBtn).toBeDisabled();
     await page.locator('#organizationName').fill(orgName);
+    await page.locator('#organizationSize').click();
+    await page.getByRole('option', { name: '2–10 people' }).click();
+    await page.locator('#referralSource').fill('E2E');
+    await expect(workspaceContinue).toBeEnabled();
+    await workspaceContinue.click();
+
+    // Role: one choice.
+    await expect(page.getByRole('heading', { name: 'Tell us about your role' })).toBeVisible();
+    await page.getByTestId('onboarding-role-btn').filter({ hasText: 'Sales' }).click();
+    await page.getByTestId('onboarding-continue-btn').click();
+
+    // Apps: a workspace needs at least one, so the picker comes preselected.
+    await expect(page.getByRole('heading', { name: 'Choose your apps' })).toBeVisible();
+    const getStartedBtn = page.getByTestId('onboarding-get-started-btn');
     await expect(getStartedBtn).toBeEnabled();
 
-    // No role, referral, or team size is needed. A workspace needs at least one
-    // app, so the picker comes preselected and requires no interaction either.
     // Verify the payload before allowing real provisioning.
     const completeRequest = page.waitForRequest((request) =>
       request.url().includes('/onboarding/complete') && request.method() === 'POST');
@@ -141,18 +158,16 @@ test.describe('Onboarding — new-user signup + workspace creation', () => {
     const payload = (await completeRequest).postDataJSON();
     expect(payload.organizationName).toBe(orgName);
     expect(payload.selectedApps.length).toBeGreaterThan(0);
-    expect(payload).not.toHaveProperty('role');
-    expect(payload).not.toHaveProperty('referralSource');
-    expect(payload).not.toHaveProperty('productUpdates');
+    expect(payload).toMatchObject({ organizationSize: '2-10', referralSource: 'E2E', role: 'sales' });
 
     // ------------------------------------------------------------------
     // 4. Provisioning screen + dashboard redirect
     // ------------------------------------------------------------------
 
-    // The page shows a provisioning screen ("Setting up your workspace") while
-    // the DB spins up. This can take up to 3 minutes.
+    // The page shows a provisioning screen ("Setting up <name>") while the DB
+    // spins up. This can take up to 3 minutes.
     await expect(
-      page.getByRole('heading', { name: 'Setting up your workspace' }),
+      page.getByRole('heading', { name: `Setting up ${orgName}` }),
     ).toBeVisible({ timeout: 15_000 });
 
     // Confirm the first provisioning step label is visible.

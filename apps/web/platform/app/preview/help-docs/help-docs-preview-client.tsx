@@ -18,7 +18,7 @@ import {
 } from './fixtures';
 import { PreviewHelpDocsProvider } from './preview-help-docs-context';
 import { useSeedPreviewHostData } from './use-seed-preview-host-data';
-import { OnboardingSetup } from '@/app/onboarding/components/onboarding-setup';
+import { OnboardingSteps } from '@/app/onboarding/components/onboarding-steps';
 import { WeldMailSignatureScene } from './weldmail-signature-scene';
 
 const PREVIEW_PERMISSIONS = [
@@ -96,7 +96,9 @@ export function HelpDocsPreviewClient() {
   if (scene === 'onboarding') {
     return (
       <div data-screenshot-frame data-screenshot-ready={ready ? 'true' : 'false'}>
-        <OnboardingSetup
+        {/* The second of the four steps: the workspace. */}
+        <OnboardingSteps
+          initialStep={1}
           initialUserInfo={{ firstName: 'Alex', lastName: 'Morgan', email: 'alex@example.com' }}
           initialOrgInfo={{ id: 'preview-workspace', name: 'Acme Studio' }}
           availableApps={[]}
