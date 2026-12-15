@@ -37,7 +37,9 @@
     "agenda": "Plan",
     "month": "Mais",
     "calendars": "Chalenders",
-    "more": "Dapli"
+    "more": "Dapli",
+    "list": "List",
+    "calendar": "Calendar"
   },
   "agenda": {
     "title": "Plan",
@@ -201,5 +203,83 @@
     "privacyPolicy": "Decleraziun da protecziun da datas",
     "terms": "Cundiziuns d'utilisaziun",
     "contactSupport": "Contactar il support"
+  },
+  "nav": {
+    "today": "Today",
+    "calendars": "Calendars",
+    "inbox": "Inbox",
+    "search": "Search",
+    "viewOptions": "View Options",
+    "newEvent": "New Event",
+    "filter": "Filter"
+  },
+  "dayView": {
+    "oneDay": "One Day",
+    "multiDay": "Multi-Day",
+    "list": "List",
+    "allDay": "all-day",
+    "noEvents": "No Events"
+  },
+  "monthView": {
+    "compact": "Compact",
+    "stacked": "Stacked",
+    "details": "Details",
+    "list": "List"
+  },
+  "inbox": {
+    "new": "New",
+    "replied": "Replied",
+    "empty": "No Invitations",
+    "from": "From {name}"
+  },
+  "search": {
+    "placeholder": "Search",
+    "noResults": "No Results"
+  },
+  "detail": {
+    "edit": "Edit",
+    "delete": "Delete Event",
+    "calendar": "Calendar",
+    "invitees": "Invitees",
+    "notes": "Notes",
+    "url": "URL",
+    "from": "from {date}",
+    "to": "to {date}",
+    "organizer": "Organizer",
+    "deleteConfirm": "Are you sure you want to delete this event?",
+    "you": "You"
+  },
+  "form": {
+    "new": "New Event",
+    "edit": "Edit Event",
+    "title": "Title",
+    "location": "Location or Video Call",
+    "allDay": "All-day",
+    "starts": "Starts",
+    "ends": "Ends",
+    "repeat": "Repeat",
+    "calendar": "Calendar",
+    "invitees": "Invitees",
+    "url": "URL",
+    "notes": "Notes",
+    "delete": "Delete Event",
+    "none": "None",
+    "never": "Never",
+    "addInvitees": "Add Invitees",
+    "inviteeEmail": "Email",
+    "sendUpdatesTitle": "Send the changes to the invitees?",
+    "send": "Send",
+    "dontSend": "Don’t Send"
+  },
+  "calendarsSheet": {
+    "addCalendar": "Add Calendar",
+    "settings": "Settings",
+    "info": "Edit Calendar",
+    "access": "Access",
+    "viewOnly": "View only",
+    "canEdit": "Can edit",
+    "canManage": "Can manage",
+    "description": "Description",
+    "owner": "Yours"
   }
 }

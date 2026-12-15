@@ -2,213 +2,507 @@ import SwiftUI
 import WeldCore
 import WeldUI
 
-/// The month as the platform's phone month view draws it, over the chosen
-/// day's events. It asks for the whole six-week grid, with a day of slack.
+/// The months one under another under a big month title, each day with its
+/// events in one of four styles; the list style shows one month over the
+/// chosen day's events.
 struct MonthView: View {
-    let env: AppEnvironment
     let store: CalendarStore
-    let onNew: (Day) -> Void
+    @Bindable var nav: CalendarNav
+    @Environment(EventCache.self) private var cache
 
-    @State private var window = EventWindow()
-    @State private var month: YearMonth
-    @State private var selected: Day
-
-    private var calendar: Calendar { CalendarDates.calendar() }
-
-    init(env: AppEnvironment, store: CalendarStore, onNew: @escaping (Day) -> Void) {
-        self.env = env
-        self.store = store
-        self.onNew = onNew
-        let today = Day(Date(), calendar: CalendarDates.calendar())
-        _month = State(initialValue: YearMonth(today))
-        _selected = State(initialValue: today)
-    }
+    @State private var visible: YearMonth?
 
     var body: some View {
-        let today = Day(Date(), calendar: calendar)
-        let range = CalendarDates.monthWindow(month, calendar)
-        let state = WindowState(calendars: store.calendars, events: window.state)
-        Group {
-            if state.firstLoad {
-                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if let failure = state.failure {
-                LoadErrorView(error: failure) { await reload(range) }
+        let month = visible ?? YearMonth(nav.focus)
+        VStack(spacing: 0) {
+            Text(AppleDates.month(month))
+                .font(.system(size: 33, weight: .bold))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, 20)
+                .frame(height: 41)
+                .padding(.top, 5.3)
+                .contentTransition(.identity)
+            WeekdayLetters()
+                .frame(height: 16.7)
+                .padding(.top, 5.9)
+            Hairline(thickness: 1)
+            if nav.monthMode == .list {
+                MonthListMode(store: store, nav: nav, visible: $visible)
             } else {
-                list(today: today, state: state, range: range)
+                MonthScroll(store: store, nav: nav, mode: nav.monthMode, visible: $visible)
             }
         }
-        .navigationTitle(CalendarText.monthTitle(month, calendar))
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button(CoreStrings.commonToday) {
-                    month = YearMonth(today)
-                    selected = today
-                }
-                .foregroundStyle(Tokens.Palette.foreground)
-                .accessibilityIdentifier("month-today")
-            }
-            ToolbarItemGroup(placement: .primaryAction) {
-                Button { show(month.adding(months: -1), today: today) } label: { Image(systemName: "chevron.left") }
-                    .accessibilityLabel(CalendarStrings.monthPreviousMonth)
-                    .accessibilityIdentifier("month-previous")
-                Button { show(month.adding(months: 1), today: today) } label: { Image(systemName: "chevron.right") }
-                    .accessibilityLabel(CalendarStrings.monthNextMonth)
-                    .accessibilityIdentifier("month-next")
-                Button { onNew(selected) } label: { Image(systemName: "plus") }
-                    .accessibilityLabel(CalendarStrings.agendaNewEvent)
-                    .accessibilityIdentifier("month-new-event")
-            }
+        .backTitle(AppleDates.month(month), back: String(month.year))
+        .calendarHeader(store: store, nav: nav, newDay: nav.focus) {
+            ModePicker(selection: $nav.monthMode, modes: MonthMode.allCases, title: { $0.title }, image: { $0.image })
         }
-        .task(id: store.windowKey(start: range.start, end: range.end)) {
-            if store.calendars.data != nil {
-                await window.load(store, start: range.start, end: range.end, calendarIDs: store.visibleCalendarIDs)
-            }
+        .task(id: "\(month.id)|\(store.loadKey)") {
+            await cache.ensure([month.adding(months: -1), month, month.adding(months: 1), month.adding(months: 2)], store: store)
         }
-        .realtimeRefresh(env, topics: calendarTopics) {
-            if store.calendars.data != nil {
-                await window.load(store, start: range.start, end: range.end, calendarIDs: store.visibleCalendarIDs)
-            }
+        .onChange(of: visible) { _, month in
+            guard let month, month != YearMonth(nav.focus) else { return }
+            nav.focus = month == YearMonth(nav.today) ? nav.today : month.firstDay
         }
-    }
-
-    /// Paging moves the selection into the new month: today there, else its first day.
-    private func show(_ next: YearMonth, today: Day) {
-        month = next
-        selected = YearMonth(today) == next ? today : next.firstDay
-    }
-
-    private func reload(_ range: (start: Date, end: Date)) async {
-        await store.refreshCalendars()
-        guard store.calendars.data != nil else { return }
-        await window.load(store, start: range.start, end: range.end, calendarIDs: store.visibleCalendarIDs)
-    }
-
-    private func list(today: Day, state: WindowState, range: (start: Date, end: Date)) -> some View {
-        let events = state.events.data ?? []
-        let calendars = state.calendars.data ?? []
-        let colors = Dictionary(calendars.map { ($0.id, $0.color) }, uniquingKeysWith: { first, _ in first })
-        let dayEvents = EventLists.on(selected, events, calendar)
-        return List {
-            MonthGrid(
-                month: month,
-                selected: selected,
-                today: today,
-                counts: EventLists.dayCounts(events, calendar),
-                calendar: calendar
-            ) { day in selected = day }
-            .listRowInsets(EdgeInsets())
-            .listRowSeparator(.hidden)
-
-            Section {
-                if dayEvents.isEmpty {
-                    CalendarEmptyState(
-                        systemImage: "calendar",
-                        title: CalendarStrings.monthNoEventsTitle,
-                        description: CalendarStrings.monthNoEventsDescription
-                    )
-                    .listRowSeparator(.hidden)
-                }
-                ForEach(dayEvents) { event in
-                    NavigationLink(value: Route.event(event.id)) {
-                        EventRow(
-                            event: event,
-                            color: Color(hex: eventColor(event.color, event.type, calendarColor: colors[event.calendarID] ?? nil)),
-                            // The heading names the day.
-                            showDate: false
-                        )
-                    }
-                    .platformRow()
-                }
-            } header: {
-                GroupHeader(label: CalendarText.dayLabel(selected, today: today, calendar), count: dayEvents.count)
-                    .listRowInsets(EdgeInsets())
-            }
-        }
-        .listStyle(.plain)
-        .refreshable { await reload(range) }
     }
 }
 
-/// Monday-first weeks of `month`, as the platform's phone month: the
-/// neighbouring months' days left blank, today in the platform's blue, the
-/// selected day filled (blue when it's today), and a muted dot under a day
-/// with events.
-struct MonthGrid: View {
-    let month: YearMonth
-    let selected: Day
-    let today: Day
-    let counts: [Day: Int]
-    let calendar: Calendar
-    let onSelect: (Day) -> Void
+/// M D W D V Z Z, the weekend in grey.
+struct WeekdayLetters: View {
+    var size: CGFloat = 10
 
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(AppleDates.weekdayLetters.enumerated()), id: \.offset) { index, letter in
+                Text(letter)
+                    .font(.system(size: size, weight: .semibold))
+                    .foregroundStyle(index >= 5 ? CalStyle.secondary : CalStyle.label)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+    }
+}
+
+// MARK: - The scrolling months
+
+private struct MonthScroll: View {
+    let store: CalendarStore
+    let nav: CalendarNav
+    let mode: MonthMode
+    @Binding var visible: YearMonth?
+
+    @State private var position: YearMonth?
+    private let anchor: YearMonth
+
+    init(store: CalendarStore, nav: CalendarNav, mode: MonthMode, visible: Binding<YearMonth?>) {
+        self.store = store
+        self.nav = nav
+        self.mode = mode
+        _visible = visible
+        anchor = YearMonth(nav.today)
+        _position = State(initialValue: YearMonth(nav.focus))
+    }
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(spacing: 0) {
+                ForEach(-120...120, id: \.self) { offset in
+                    let month = anchor.adding(months: offset)
+                    MonthSection(month: month, mode: mode, store: store, nav: nav)
+                        .id(month)
+                }
+            }
+            .scrollTargetLayout()
+            .padding(.bottom, 60)
+        }
+        .scrollPosition(id: $position, anchor: .top)
+        .scrollIndicators(.hidden)
+        .onAppear { visible = position }
+        .onChange(of: position) { _, month in visible = month }
+        .onChange(of: nav.focus) { _, day in
+            let target = YearMonth(day)
+            if target != position { withAnimation { position = target } }
+        }
+        .onChange(of: nav.todayTaps) {
+            withAnimation { position = YearMonth(nav.today) }
+        }
+    }
+}
+
+/// One month's weeks, then the next month's short name over its first day.
+private struct MonthSection: View {
+    let month: YearMonth
+    let mode: MonthMode
+    let store: CalendarStore
+    let nav: CalendarNav
+
+    var body: some View {
+        let weeks = month.weeks
+        VStack(spacing: 0) {
+            ForEach(weeks, id: \.first) { week in
+                MonthWeekRow(week: week, month: month, mode: mode, store: store, nav: nav)
+            }
+            NextMonthLabel(month: month.adding(months: 1))
+        }
+    }
+}
+
+private struct NextMonthLabel: View {
+    let month: YearMonth
+
+    var body: some View {
+        let calendar = CalendarDates.calendar()
+        let weekday = calendar.component(.weekday, from: month.firstDay.start(calendar))
+        let column = (weekday - 2 + 7) % 7
+        GeometryReader { geometry in
+            let width = geometry.size.width / 7
+            Text(AppleDates.shortMonth(month))
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(month == YearMonth(Day(Date(), calendar: calendar)) ? CalStyle.red : CalStyle.label)
+                .fixedSize()
+                .frame(width: width)
+                .offset(x: CGFloat(column) * width)
+                .frame(maxHeight: .infinity)
+        }
+        .frame(height: 25)
+    }
+}
+
+/// How tall a week is and where its events start, per style.
+private enum MonthMetrics {
+    static func rowHeight(_ mode: MonthMode) -> CGFloat {
+        switch mode {
+        case .compact: return 69
+        case .list: return 51
+        case .stacked, .details: return 119
+        }
+    }
+
+    static let firstLane: CGFloat = 55
+
+    static func lane(_ mode: MonthMode) -> (height: CGFloat, pitch: CGFloat) {
+        mode == .stacked ? (6, 8) : (16, 19.5)
+    }
+
+    static func capacity(_ mode: MonthMode) -> Int {
+        let (_, pitch) = lane(mode)
+        return Int((rowHeight(mode) - firstLane - 4) / pitch)
+    }
+}
+
+/// One week: the line over the month's days, the dates, and the events in lanes.
+private struct MonthWeekRow: View {
+    let week: [Day]
+    let month: YearMonth
+    let mode: MonthMode
+    let store: CalendarStore
+    let nav: CalendarNav
+
+    @Environment(EventCache.self) private var cache
     @Environment(\.displayScale) private var displayScale
 
     var body: some View {
-        let weeks = CalendarDates.monthMatrix(month, calendar).filter { week in week.contains { YearMonth($0) == month } }
-        let symbols = calendar.veryShortWeekdaySymbols
-        // Monday first: Calendar's symbols start on Sunday.
-        let headers = Array(symbols.dropFirst()) + Array(symbols.prefix(1))
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                ForEach(Array(headers.enumerated()), id: \.offset) { _, symbol in
-                    Text(symbol.uppercased())
-                        .font(.inter(.caption2, weight: .medium))
-                        .foregroundStyle(Tokens.Palette.mutedForeground)
-                        .frame(maxWidth: .infinity)
+        let today = nav.today
+        let inMonth = week.indices.filter { YearMonth(week[$0]) == month }
+        let height = MonthMetrics.rowHeight(mode)
+        GeometryReader { geometry in
+            let column = geometry.size.width / 7
+            ZStack(alignment: .topLeading) {
+                if let first = inMonth.first, let last = inMonth.last {
+                    Rectangle()
+                        .fill(CalStyle.listLine)
+                        .frame(width: CGFloat(last - first + 1) * column, height: 1)
+                        .offset(x: CGFloat(first) * column)
                 }
-            }
-            .padding(.vertical, Tokens.Spacing.s)
-            Rectangle().fill(Tokens.Palette.border).frame(height: 1 / displayScale)
-            VStack(spacing: 0) {
-                ForEach(weeks, id: \.first) { week in
-                    HStack(spacing: 0) {
-                        ForEach(week) { day in
-                            if YearMonth(day) == month {
-                                cell(day)
-                            } else {
-                                Color.clear.frame(maxWidth: .infinity).frame(height: 48)
-                            }
-                        }
+                ForEach(inMonth, id: \.self) { index in
+                    let day = week[index]
+                    MonthDayNumber(day: day, today: today, size: 18, circle: 40)
+                        .frame(width: column, height: 55.3)
+                        .offset(x: CGFloat(index) * column)
+                }
+                switch mode {
+                case .compact:
+                    ForEach(inMonth, id: \.self) { index in
+                        DayDots(events: cache.events(on: week[index]), store: store)
+                            .frame(width: column)
+                            .offset(x: CGFloat(index) * column, y: 52)
+                    }
+                case .details, .stacked:
+                    WeekLanes(week: week, inMonth: Set(inMonth), mode: mode, column: column, store: store)
+                        .offset(y: MonthMetrics.firstLane)
+                case .list:
+                    EmptyView()
+                }
+                // A tap anywhere on a day opens it.
+                HStack(spacing: 0) {
+                    ForEach(week.indices, id: \.self) { index in
+                        Color.clear
+                            .contentShape(Rectangle())
+                            .onTapGesture { if inMonth.contains(index) { nav.open(day: week[index]) } }
                     }
                 }
             }
-            .padding(.vertical, Tokens.Spacing.xs)
         }
-        .accessibilityIdentifier("month-grid")
+        .frame(height: height)
+    }
+}
+
+struct MonthDayNumber: View {
+    let day: Day
+    let today: Day
+    var size: CGFloat
+    var circle: CGFloat
+    var selected = false
+
+    var body: some View {
+        let isToday = day == today
+        ZStack {
+            if isToday || selected {
+                Circle()
+                    .fill(isToday ? CalStyle.red : CalStyle.label)
+                    .frame(width: circle, height: circle)
+            }
+            Text("\(day.day)")
+                .font(.system(size: size, weight: isToday || selected ? .bold : .semibold))
+                .foregroundStyle(
+                    isToday ? Color.white : selected ? CalStyle.background : day.isWeekend ? CalStyle.secondary : CalStyle.label
+                )
+        }
+    }
+}
+
+/// The compact style: a dot per event in its colour, three at most.
+private struct DayDots: View {
+    let events: [CalendarEvent]
+    let store: CalendarStore
+
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(events.prefix(3)) { event in
+                Circle().fill(store.tint(event).bar).frame(width: 6, height: 6)
+            }
+        }
+    }
+}
+
+/// The week's events in lanes: days-long events as one capsule across their
+/// days, then each day's timed events; a day with more than fit ends in "+N".
+private struct WeekLanes: View {
+    let week: [Day]
+    let inMonth: Set<Int>
+    let mode: MonthMode
+    let column: CGFloat
+    let store: CalendarStore
+
+    @Environment(EventCache.self) private var cache
+
+    private struct Item: Identifiable {
+        let event: CalendarEvent
+        let first: Int
+        let last: Int
+        let lane: Int
+        let spans: Bool
+        var id: String { event.id }
     }
 
-    private func cell(_ day: Day) -> some View {
-        let isSelected = day == selected
-        let isToday = day == today
-        let count = counts[day] ?? 0
-        let date = day.start(calendar).formatted(.dateTime.weekday(.wide).day().month(.wide))
-        let fill: Color = isSelected ? (isToday ? .todayBlue : Tokens.Palette.foreground) : .clear
-        let text: Color = isSelected ? (isToday ? .white : Tokens.Palette.background) : (isToday ? .todayBlue : Tokens.Palette.foreground)
-        return Button { onSelect(day) } label: {
-            ZStack(alignment: .top) {
-                Text("\(day.day)")
-                    .font(.inter(size: 14, weight: isToday && !isSelected ? .semibold : .regular))
-                    .foregroundStyle(text)
-                    .frame(width: 32, height: 32)
-                    .background(fill, in: Circle())
-                    .padding(.top, 6)
-                if count > 0 {
-                    Circle()
-                        .fill(Tokens.Palette.mutedForeground)
-                        .frame(width: 4, height: 4)
-                        .frame(maxHeight: .infinity, alignment: .bottom)
-                        .padding(.bottom, 4)
-                }
+    var body: some View {
+        let layout = lanes()
+        let (laneHeight, pitch) = MonthMetrics.lane(mode)
+        ZStack(alignment: .topLeading) {
+            ForEach(layout.shown) { item in
+                pill(item, height: laneHeight)
+                    .offset(y: CGFloat(item.lane) * pitch)
             }
-            .frame(maxWidth: .infinity)
-            // Top, so a day with the event dot (which fills the height)
-            // keeps its number level with the days without one.
-            .frame(height: 48, alignment: .top)
-            .contentShape(Rectangle())
+            ForEach(layout.more, id: \.column) { more in
+                Text(verbatim: "+\(more.count)")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(CalStyle.secondary)
+                    .frame(width: column, height: laneHeight)
+                    .offset(x: CGFloat(more.column) * column, y: CGFloat(more.lane) * pitch)
+            }
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(count > 0 ? "\(date), \(CalendarStrings.agendaEventCount(count))" : date)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityIdentifier("month-day-\(day.key)")
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+    }
+
+    @ViewBuilder private func pill(_ item: Item, height: CGFloat) -> some View {
+        let tint = store.tint(item.event)
+        let inset: CGFloat = item.spans ? 3.6 : 2.5
+        let width = CGFloat(item.last - item.first + 1) * column - inset * 2
+        Group {
+            if mode == .stacked {
+                Capsule().fill(item.spans ? tint.monthFill : tint.dot)
+            } else if item.spans {
+                HStack(spacing: 3) {
+                    AllDayMark(color: tint.bar, size: 12)
+                    Text(item.event.title)
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(tint.title)
+                        .lineLimit(1)
+                        .fixedSize()
+                    Spacer(minLength: 0)
+                }
+                .padding(.leading, 2)
+                .frame(width: width, height: height, alignment: .leading)
+                .modifier(FadeOut(width: 8))
+                .background(Capsule().fill(tint.monthFill))
+            } else {
+                Text(item.event.title)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(tint.title)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .padding(.leading, 4)
+                    .frame(width: width, height: height, alignment: .leading)
+                    .modifier(FadeOut(width: 8))
+                    .background(RoundedRectangle(cornerRadius: 4, style: .continuous).fill(tint.monthFill))
+            }
+        }
+        .frame(width: width, height: height)
+        .clipped()
+        .offset(x: CGFloat(item.first) * column + inset)
+    }
+
+    private func lanes() -> (shown: [Item], more: [(column: Int, lane: Int, count: Int)]) {
+        let capacity = MonthMetrics.capacity(mode)
+        let calendar = CalendarDates.calendar()
+        var occupied: [[Bool]] = []
+        func free(_ lane: Int, _ first: Int, _ last: Int) -> Bool {
+            guard lane < occupied.count else { return true }
+            return (first...last).allSatisfy { !occupied[lane][$0] }
+        }
+        func take(_ lane: Int, _ first: Int, _ last: Int) {
+            while occupied.count <= lane { occupied.append(Array(repeating: false, count: 7)) }
+            for column in first...last { occupied[lane][column] = true }
+        }
+
+        var items: [Item] = []
+        var seen = Set<String>()
+        // Days-long events first, longest first.
+        var spanning: [(CalendarEvent, Int, Int)] = []
+        for index in week.indices where inMonth.contains(index) {
+            for event in cache.events(on: week[index]) where EventLists.spansDays(event) && !seen.contains(event.id) {
+                seen.insert(event.id)
+                let range = EventLists.dayRange(event, calendar)
+                let columns = week.indices.filter { inMonth.contains($0) && week[$0] >= range.first && week[$0] <= range.last }
+                spanning.append((event, columns.first ?? index, columns.last ?? index))
+            }
+        }
+        spanning.sort { ($0.1, -($0.2 - $0.1)) < ($1.1, -($1.2 - $1.1)) }
+        for (event, first, last) in spanning {
+            var lane = 0
+            while !free(lane, first, last) { lane += 1 }
+            take(lane, first, last)
+            items.append(Item(event: event, first: first, last: last, lane: lane, spans: true))
+        }
+        for index in week.indices where inMonth.contains(index) {
+            for event in cache.events(on: week[index]) where !EventLists.spansDays(event) {
+                var lane = 0
+                while !free(lane, index, index) { lane += 1 }
+                take(lane, index, index)
+                items.append(Item(event: event, first: index, last: index, lane: lane, spans: false))
+            }
+        }
+
+        // A day with more than fit keeps capacity - 1 lanes and says how many more.
+        var overflow: [Int: Int] = [:]
+        for index in week.indices {
+            let count = items.filter { $0.first <= index && $0.last >= index }.count
+            if count > capacity { overflow[index] = count }
+        }
+        var shown: [Item] = []
+        var hidden: [Int: Int] = [:]
+        for item in items {
+            let days = item.first...item.last
+            let limit = days.contains { overflow[$0] != nil } ? capacity - 1 : capacity
+            if item.lane < limit {
+                shown.append(item)
+            } else {
+                for day in days { hidden[day, default: 0] += 1 }
+            }
+        }
+        let more = hidden.keys.sorted().compactMap { day -> (column: Int, lane: Int, count: Int)? in
+            guard let count = hidden[day], count > 0 else { return nil }
+            return (day, capacity - 1, count)
+        }
+        return (shown, more)
+    }
+}
+
+// MARK: - The list style
+
+/// One month, small, over the chosen day's events; swipe for the next month.
+private struct MonthListMode: View {
+    let store: CalendarStore
+    let nav: CalendarNav
+    @Binding var visible: YearMonth?
+
+    @State private var page: Int?
+    @Environment(EventCache.self) private var cache
+    private let anchor: YearMonth
+
+    init(store: CalendarStore, nav: CalendarNav, visible: Binding<YearMonth?>) {
+        self.store = store
+        self.nav = nav
+        _visible = visible
+        let anchor = YearMonth(nav.today)
+        self.anchor = anchor
+        let focus = YearMonth(nav.focus)
+        _page = State(initialValue: (focus.year - anchor.year) * 12 + focus.month - anchor.month)
+    }
+
+    var body: some View {
+        let today = nav.today
+        VStack(spacing: 0) {
+            GeometryReader { geometry in
+                ScrollView(.horizontal) {
+                    LazyHStack(spacing: 0) {
+                        ForEach(-120...120, id: \.self) { offset in
+                            SmallMonth(month: anchor.adding(months: offset), selected: nav.focus, today: today, store: store) { day in
+                                nav.focus = day
+                            }
+                            .frame(width: geometry.size.width, alignment: .top)
+                        }
+                    }
+                    .scrollTargetLayout()
+                }
+                .scrollTargetBehavior(.paging)
+                .scrollPosition(id: $page)
+                .scrollIndicators(.hidden)
+            }
+            .frame(height: MonthMetrics.rowHeight(.list) * 6)
+            Hairline()
+            ScrollView {
+                DayListSection(day: nav.focus, today: today, first: true, store: store, nav: nav)
+                    .padding(.bottom, 80)
+            }
+        }
+        .onAppear { visible = anchor.adding(months: page ?? 0) }
+        .onChange(of: page) { _, new in
+            guard let new else { return }
+            let month = anchor.adding(months: new)
+            visible = month
+            if YearMonth(nav.focus) != month { nav.focus = month == YearMonth(today) ? today : month.firstDay }
+        }
+        .onChange(of: nav.focus) { _, day in
+            let month = YearMonth(day)
+            let target = (month.year - anchor.year) * 12 + month.month - anchor.month
+            if target != page { withAnimation { page = target } }
+        }
+    }
+}
+
+private struct SmallMonth: View {
+    let month: YearMonth
+    let selected: Day
+    let today: Day
+    let store: CalendarStore
+    let onTap: (Day) -> Void
+
+    @Environment(EventCache.self) private var cache
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(month.weeks, id: \.first) { week in
+                HStack(spacing: 0) {
+                    ForEach(week) { day in
+                        if YearMonth(day) == month {
+                            VStack(spacing: 3) {
+                                MonthDayNumber(day: day, today: today, size: 18, circle: 32, selected: day == selected && day != today)
+                                    .frame(height: 34)
+                                Circle()
+                                    .fill(CalStyle.secondary)
+                                    .frame(width: 5, height: 5)
+                                    .opacity(cache.events(on: day).isEmpty ? 0 : 1)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .contentShape(Rectangle())
+                            .onTapGesture { onTap(day) }
+                        } else {
+                            Color.clear.frame(maxWidth: .infinity)
+                        }
+                    }
+                }
+                .frame(height: MonthMetrics.rowHeight(.list))
+            }
+        }
     }
 }

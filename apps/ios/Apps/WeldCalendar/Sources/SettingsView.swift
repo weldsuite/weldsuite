@@ -37,7 +37,8 @@ struct SettingsView: View {
                 appearance: $appearance
             )
         }
-        .navigationTitle(CalendarStrings.settingsTitle)
+        .navigationTitle(CalendarStrings.calendarsSheetSettings)
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     @ViewBuilder private func link(_ title: String, _ url: URL?, id: String) -> some View {
