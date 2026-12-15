@@ -53,8 +53,8 @@ vi.mock('./composer', () => ({
   },
 }));
 vi.mock('./customer-panel', () => ({
-  CustomerPanel: (props: { onClose: () => void }) => (
-    <div>
+  CustomerPanel: (props: { onClose: () => void; overlay?: boolean }) => (
+    <div data-testid="customer-panel" data-overlay={props.overlay ? 'true' : 'false'}>
       <span>customer-panel</span>
       <button type="button" onClick={props.onClose}>
         close-panel
@@ -104,6 +104,7 @@ describe('ConversationPane details panel', () => {
     render(<ConversationPane conversationId="dconv_1" />);
     setWidth(1000);
     expect(screen.getByText('customer-panel')).toBeTruthy();
+    expect(screen.getByTestId('customer-panel').dataset.overlay).toBe('false');
   });
 
   it('hides the panel on a narrow pane and lets the header toggle open and close it', () => {
@@ -113,6 +114,8 @@ describe('ConversationPane details panel', () => {
 
     fireEvent.click(screen.getByText(/toggle-details/));
     expect(screen.getByText('customer-panel')).toBeTruthy();
+    // Too narrow to share: the panel lies over the thread instead of squeezing it.
+    expect(screen.getByTestId('customer-panel').dataset.overlay).toBe('true');
 
     fireEvent.click(screen.getByText('close-panel'));
     expect(screen.queryByText('customer-panel')).toBeNull();

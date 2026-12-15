@@ -161,7 +161,7 @@ export function ConversationPane({ conversationId }: Readonly<ConversationPanePr
   }
 
   return (
-    <div ref={paneRef} className="h-full flex bg-white dark:bg-background overflow-hidden">
+    <div ref={paneRef} className="relative h-full flex bg-white dark:bg-background overflow-hidden">
       <div className="flex-1 min-w-0 flex flex-col">
         <ConversationHeader
           conversation={conversation}
@@ -191,6 +191,7 @@ export function ConversationPane({ conversationId }: Readonly<ConversationPanePr
           conversation={conversation}
           members={membersData ?? []}
           onClose={() => setPanelChoice({ id: conversationId, open: false })}
+          overlay={!panelFits}
         />
       )}
     </div>
