@@ -133,7 +133,7 @@ export function SignatureContentEditor({
         aria-controls={editorId}
         className="flex items-center gap-0.5 border-b border-input px-1 py-1"
       >
-        <div role="group" aria-label={ts.formattingText} className="flex items-center gap-0.5">
+        <fieldset aria-label={ts.formattingText} className="flex min-w-0 items-center gap-0.5">
           {TOGGLES.map((toggle) => {
             const Icon = { bold: Bold, italic: Italic, underline: Underline }[toggle];
             const label = t.mail.toolbar[toggle];
@@ -151,9 +151,9 @@ export function SignatureContentEditor({
               </ToolButton>
             );
           })}
-        </div>
-        <span role="separator" aria-orientation="vertical" className="mx-0.5 h-4 w-px border-l border-border" />
-        <div role="group" aria-label={ts.formattingInsert} className="flex items-center gap-0.5">
+        </fieldset>
+        <hr aria-orientation="vertical" className="mx-0.5 h-4 w-px border-0 border-l border-border" />
+        <fieldset aria-label={ts.formattingInsert} className="flex min-w-0 items-center gap-0.5">
           <UrlPopover
             label={ts.insertLink}
             fieldLabel={ts.linkPrompt}
@@ -170,16 +170,16 @@ export function SignatureContentEditor({
             onSubmitUrl={insertImage}
             isUploading={isUploading}
           />
-        </div>
-        <span role="separator" aria-orientation="vertical" className="mx-0.5 h-4 w-px border-l border-border" />
+        </fieldset>
+        <hr aria-orientation="vertical" className="mx-0.5 h-4 w-px border-0 border-l border-border" />
         <ToolButton label={t.mail.toolbar.removeFormatting} onClick={() => command('removeFormat')}>
           <RemoveFormatting className="h-4 w-4" aria-hidden="true" />
         </ToolButton>
         {isUploading && (
-          <span role="status" className="ml-auto flex items-center gap-1 pr-1 text-xs text-muted-foreground">
+          <output className="ml-auto flex items-center gap-1 pr-1 text-xs text-muted-foreground">
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
             {ts.uploading}
-          </span>
+          </output>
         )}
       </div>
       <input
