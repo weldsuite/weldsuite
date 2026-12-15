@@ -80,6 +80,8 @@ You sign in to WeldSuite with your **WeldID** account. **Settings** → **Securi
 
 If your workspace uses [single sign-on](/settings/single-sign-on), you sign in through your company's identity provider instead, and your password is managed there.
 
+The same page also has **Delete account**, under **Danger zone**. See [Delete your account](/settings/delete-account).
+
 ---
 
 ## Your home page
