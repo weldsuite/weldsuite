@@ -80,7 +80,7 @@ Mail you write yourself gets a signature in WeldMail and in the WeldMail mobile 
 - In a **WeldConnect** workflow or a **WeldCRM** sequence, open the **Send email** step and turn on **Add signature**. The step adds the sending mailbox's default signature:
   - A workflow sends as the workspace, so it uses a default shared with **Everyone in the workspace**.
   - A sequence uses the default of the person who owns the sequence, or else the one shared with everyone.
-- **Drafts** that WeldAgent or the API create for you get your default signature, so they are ready to send.
+- **Drafts** created for you through the API or the MCP server, for example by an AI assistant you connected, get your default signature, so they are ready to send.
 - Mail sent through the **public API** gets a signature only when the request asks for one.
 
 ---
