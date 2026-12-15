@@ -177,7 +177,9 @@ mod tests {
     #[test]
     fn counts_days_as_the_partitions_do() {
         assert_eq!(day_of(datetime!(1970-01-02 00:00 UTC)), 1);
-        assert_eq!(day_of(datetime!(2026-12-15 23:59 UTC)), 20_437);
+        // The lakehouse tests' `NOV_1`.
+        assert_eq!(day_of(datetime!(2026-11-01 00:00 UTC)), 20_758);
+        assert_eq!(day_of(datetime!(2026-12-15 23:59 UTC)), 20_802);
     }
 
     /// A day of appends, one small file and one manifest each, comes out of
