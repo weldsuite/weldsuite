@@ -101,6 +101,15 @@ pub struct QueryEngine {
     refreshing: Mutex<()>,
 }
 
+/// How old loaded tables may be when a query uses them without asking the
+/// catalog: while another query refreshes them, or when the refresh failed.
+/// Each was current when last checked, and expiry spares a snapshot for 10
+/// minutes after it is replaced (`panel-compact`, `panel-maintenance`), so
+/// a minute plus a query's timeout stays well inside that. Older tables may
+/// point at snapshots whose files are deleted: the query waits for the
+/// refresh instead, or fails with it.
+const STALE_AT_MOST: Duration = Duration::from_mins(1);
+
 /// The tables as last loaded.
 struct Loaded {
     /// When the catalog was last asked.
@@ -157,6 +166,13 @@ impl QueryEngine {
             .map(|loaded| loaded.schema.clone())
     }
 
+    /// The loaded tables when they are recent enough to use without a
+    /// refresh ([`STALE_AT_MOST`]).
+    fn recent(&self) -> Option<Arc<Loaded>> {
+        self.current()
+            .filter(|loaded| loaded.checked.elapsed() < STALE_AT_MOST)
+    }
+
     /// The `panel` schema: each table at its current snapshot, checked at
     /// most every `metadata_ttl`.
     async fn tables(&self) -> Result<Arc<dyn SchemaProvider>> {
@@ -165,8 +181,9 @@ impl QueryEngine {
         }
         let _refreshing = match self.refreshing.try_lock() {
             Ok(guard) => guard,
-            // Another query is refreshing: go on with what is loaded.
-            Err(_) => match self.current() {
+            // Another query is refreshing: go on with what is loaded if it
+            // was checked a moment ago, else wait for that refresh.
+            Err(_) => match self.recent() {
                 Some(loaded) => return Ok(loaded.schema.clone()),
                 None => self.refreshing.lock().await,
             },
@@ -184,13 +201,15 @@ impl QueryEngine {
                     .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(Arc::new(loaded));
                 Ok(schema)
             }
-            Err(error) => match previous {
-                Some(previous) => {
-                    tracing::warn!(%error, "panel tables: refresh failed; using the loaded ones");
-                    Ok(previous.schema.clone())
+            Err(error) => {
+                match previous.filter(|previous| previous.checked.elapsed() < STALE_AT_MOST) {
+                    Some(previous) => {
+                        tracing::warn!(%error, "panel tables: refresh failed; using the loaded ones");
+                        Ok(previous.schema.clone())
+                    }
+                    None => Err(error),
                 }
-                None => Err(error),
-            },
+            }
         }
     }
 
@@ -371,5 +390,70 @@ async fn record_health(table: PanelTable, loaded: &Table) {
                 .set(list.entries().len() as f64);
         }
         Err(error) => tracing::debug!(%error, table = name, "panel tables: no manifest count"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::LakehouseConfig;
+
+    /// An engine whose catalog can't be reached: a refresh fails at once.
+    fn unreachable() -> QueryEngine {
+        let pool = sqlx::postgres::PgPoolOptions::new()
+            .acquire_timeout(Duration::from_millis(200))
+            .connect_lazy("postgres://nobody@127.0.0.1:1/none")
+            .expect("a lazy pool");
+        let lake = Lakehouse::new(
+            pool,
+            &LakehouseConfig {
+                catalog_name: "unreachable".into(),
+                warehouse: "file:/nowhere".into(),
+                storage: HashMap::new(),
+            },
+        )
+        .expect("a store");
+        QueryEngine::new(&lake, QueryLimits::default())
+    }
+
+    /// Sets the loaded tables as checked `ago`.
+    fn loaded_ago(engine: &QueryEngine, ago: Duration) {
+        let checked = Instant::now()
+            .checked_sub(ago)
+            .expect("the clock goes back that far");
+        *engine
+            .loaded
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(Arc::new(Loaded {
+            checked,
+            tables: HashMap::new(),
+            schema: Arc::new(MemorySchemaProvider::new()),
+        }));
+    }
+
+    #[tokio::test]
+    async fn old_tables_wait_for_the_refresh_another_query_runs() {
+        let engine = unreachable();
+        loaded_ago(&engine, Duration::from_mins(2));
+        let refreshing = engine.refreshing.lock().await;
+        let waited = tokio::time::timeout(Duration::from_millis(100), engine.tables()).await;
+        assert!(
+            waited.is_err(),
+            "answered from tables checked two minutes ago"
+        );
+        drop(refreshing);
+        // Its own refresh fails: an error, not the old tables.
+        assert!(engine.tables().await.is_err());
+    }
+
+    #[tokio::test]
+    async fn recent_tables_serve_while_another_query_refreshes_or_after_it_failed() {
+        let engine = unreachable();
+        loaded_ago(&engine, Duration::from_secs(10));
+        let refreshing = engine.refreshing.lock().await;
+        let answered = tokio::time::timeout(Duration::from_millis(100), engine.tables()).await;
+        assert!(answered.is_ok_and(|tables| tables.is_ok()));
+        drop(refreshing);
+        assert!(engine.tables().await.is_ok());
     }
 }
