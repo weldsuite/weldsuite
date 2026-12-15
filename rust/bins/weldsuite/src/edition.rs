@@ -737,7 +737,7 @@ mod tests {
                 .as_array()
                 .map(Vec::len)
                 .unwrap_or_default(),
-            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 15
+            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 16
         );
         // Self-hosted: the operator decides about services outside the EU.
         assert!(
@@ -949,6 +949,8 @@ mod tests {
             OUTSIDE_EU_SERVICES_FEATURE,
             // No DIDWW account configured.
             PHONE_NUMBER_PURCHASE_FEATURE,
+            // No pay portal address.
+            BOOKS_PUBLIC_LINK_FEATURE,
         ]);
         assert_eq!(body["unavailableFeatures"], json!(lacks));
         // A blank list is no service.
