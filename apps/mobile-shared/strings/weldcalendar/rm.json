@@ -38,8 +38,8 @@
     "month": "Mais",
     "calendars": "Chalenders",
     "more": "Dapli",
-    "list": "List",
-    "calendar": "Calendar"
+    "list": "Glista",
+    "calendar": "Chalender"
   },
   "agenda": {
     "title": "Plan",
@@ -205,81 +205,81 @@
     "contactSupport": "Contactar il support"
   },
   "nav": {
-    "today": "Today",
-    "calendars": "Calendars",
-    "inbox": "Inbox",
-    "search": "Search",
+    "today": "Oz",
+    "calendars": "Chalenders",
+    "inbox": "Chaschetta d'entrada",
+    "search": "Tschertgar",
     "viewOptions": "View Options",
-    "newEvent": "New Event",
-    "filter": "Filter"
+    "newEvent": "Nov eveniment",
+    "filter": "Filtrar"
   },
   "dayView": {
     "oneDay": "One Day",
     "multiDay": "Multi-Day",
-    "list": "List",
+    "list": "Glista",
     "allDay": "all-day",
     "noEvents": "No Events"
   },
   "monthView": {
-    "compact": "Compact",
-    "stacked": "Stacked",
-    "details": "Details",
-    "list": "List"
+    "compact": "Cumpact",
+    "stacked": "Empilla",
+    "details": "Detagls",
+    "list": "Glista"
   },
   "inbox": {
-    "new": "New",
-    "replied": "Replied",
+    "new": "Nov",
+    "replied": "Respundì",
     "empty": "No Invitations",
-    "from": "From {name}"
+    "from": "Da {name}"
   },
   "search": {
-    "placeholder": "Search",
-    "noResults": "No Results"
+    "placeholder": "Tschertgar",
+    "noResults": "Nagins resultats"
   },
   "detail": {
-    "edit": "Edit",
+    "edit": "Modifitgar",
     "delete": "Delete Event",
-    "calendar": "Calendar",
+    "calendar": "Chalender",
     "invitees": "Invitees",
-    "notes": "Notes",
+    "notes": "Notizias",
     "url": "URL",
     "from": "from {date}",
     "to": "to {date}",
-    "organizer": "Organizer",
+    "organizer": "Organisatur",
     "deleteConfirm": "Are you sure you want to delete this event?",
-    "you": "You"
+    "you": "Vus"
   },
   "form": {
-    "new": "New Event",
-    "edit": "Edit Event",
-    "title": "Title",
+    "new": "Nov eveniment",
+    "edit": "Modifitgar l'eveniment",
+    "title": "Titel",
     "location": "Location or Video Call",
     "allDay": "All-day",
-    "starts": "Starts",
-    "ends": "Ends",
-    "repeat": "Repeat",
-    "calendar": "Calendar",
+    "starts": "Cumenza",
+    "ends": "Finescha",
+    "repeat": "Repeter",
+    "calendar": "Chalender",
     "invitees": "Invitees",
     "url": "URL",
-    "notes": "Notes",
+    "notes": "Notizias",
     "delete": "Delete Event",
-    "none": "None",
-    "never": "Never",
+    "none": "Nagin",
+    "never": "Mai",
     "addInvitees": "Add Invitees",
-    "inviteeEmail": "Email",
+    "inviteeEmail": "E-mail",
     "sendUpdatesTitle": "Send the changes to the invitees?",
-    "send": "Send",
+    "send": "Trametter",
     "dontSend": "Don’t Send"
   },
   "calendarsSheet": {
     "addCalendar": "Add Calendar",
-    "settings": "Settings",
-    "info": "Edit Calendar",
+    "settings": "Parameters",
+    "info": "Modifitgar il chalender",
     "access": "Access",
-    "viewOnly": "View only",
-    "canEdit": "Can edit",
-    "canManage": "Can manage",
-    "description": "Description",
+    "viewOnly": "Be visualisar",
+    "canEdit": "Po modifitgar",
+    "canManage": "Po administrar",
+    "description": "Descripziun",
     "owner": "Yours"
   }
 }

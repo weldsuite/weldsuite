@@ -19,6 +19,8 @@ final class EventCache {
 
     @ObservationIgnored private var months: [YearMonth: [CalendarEvent]] = [:]
     @ObservationIgnored private var inFlight: Set<YearMonth> = []
+    /// The months whose request failed, asked for again by `retry` and `refresh`.
+    @ObservationIgnored private var failed: Set<YearMonth> = []
     @ObservationIgnored private var key = ""
     @ObservationIgnored private var generation = 0
 
@@ -38,13 +40,18 @@ final class EventCache {
         await load(missing, store: store)
     }
 
-    /// Asks every loaded month again, keeping what's shown until the answers are in.
+    /// Asks every loaded month again, and the ones that failed, keeping what's shown until the answers are in.
     func refresh(_ store: CalendarStore) async {
         guard store.calendars.data != nil else { return }
         key = store.loadKey
-        let loaded = Array(months.keys)
+        let loaded = Array(Set(months.keys).union(failed))
         guard !loaded.isEmpty else { return }
         await load(loaded, store: store)
+    }
+
+    /// Asks again for the months whose request failed: the error screen's Try again.
+    func retry(_ store: CalendarStore) async {
+        await ensure(Array(failed), store: store)
     }
 
     /// The shown calendars or the workspace changed: what's loaded no longer counts.
@@ -53,6 +60,7 @@ final class EventCache {
         key = store.loadKey
         generation += 1
         inFlight = []
+        failed = []
         guard !loaded.isEmpty else { return }
         await load(loaded, store: store)
     }
@@ -77,10 +85,12 @@ final class EventCache {
                     return range.first <= monthEnd && range.last >= monthStart
                 }
             }
+            failed.subtract(sorted)
             failure = nil
             rebuild()
         } catch {
             guard mine == generation else { return }
+            failed.formUnion(sorted)
             if months.isEmpty { failure = APIError.from(error) }
         }
     }
@@ -113,6 +123,7 @@ final class EventCache {
     func clear() {
         months = [:]
         inFlight = []
+        failed = []
         byDay = [:]
         byID = [:]
         failure = nil

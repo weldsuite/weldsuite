@@ -200,6 +200,7 @@ struct ContentView: View {
         .sheet(item: $nav.form) { mode in
             EventFormView(store: store, mode: mode) { deleted in
                 nav.path.removeAll { $0 == .event(deleted) }
+                nav.listPath.removeAll { $0 == .event(deleted) }
             }
             .calendarLook()
         }

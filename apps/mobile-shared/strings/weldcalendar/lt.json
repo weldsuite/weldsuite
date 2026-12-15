@@ -38,8 +38,8 @@
     "month": "Mėnuo",
     "calendars": "Kalendoriai",
     "more": "Daugiau",
-    "list": "List",
-    "calendar": "Calendar"
+    "list": "Sąrašas",
+    "calendar": "Kalendorius"
   },
   "agenda": {
     "title": "Grafikas",
@@ -217,81 +217,81 @@
     "contactSupport": "Susisiekti su palaikymo komanda"
   },
   "nav": {
-    "today": "Today",
-    "calendars": "Calendars",
-    "inbox": "Inbox",
-    "search": "Search",
+    "today": "Šiandien",
+    "calendars": "Kalendoriai",
+    "inbox": "Gautieji",
+    "search": "Ieškoti",
     "viewOptions": "View Options",
-    "newEvent": "New Event",
-    "filter": "Filter"
+    "newEvent": "Naujas įvykis",
+    "filter": "Filtruoti"
   },
   "dayView": {
     "oneDay": "One Day",
     "multiDay": "Multi-Day",
-    "list": "List",
+    "list": "Sąrašas",
     "allDay": "all-day",
     "noEvents": "No Events"
   },
   "monthView": {
-    "compact": "Compact",
-    "stacked": "Stacked",
-    "details": "Details",
-    "list": "List"
+    "compact": "Kompaktiškas",
+    "stacked": "Sukrauta",
+    "details": "Išsami informacija",
+    "list": "Sąrašas"
   },
   "inbox": {
-    "new": "New",
-    "replied": "Replied",
+    "new": "Naujas",
+    "replied": "Atsakyta",
     "empty": "No Invitations",
-    "from": "From {name}"
+    "from": "Nuo {name}"
   },
   "search": {
-    "placeholder": "Search",
-    "noResults": "No Results"
+    "placeholder": "Ieškoti",
+    "noResults": "Rezultatų nėra"
   },
   "detail": {
-    "edit": "Edit",
+    "edit": "Redaguoti",
     "delete": "Delete Event",
-    "calendar": "Calendar",
+    "calendar": "Kalendorius",
     "invitees": "Invitees",
-    "notes": "Notes",
+    "notes": "Pastabos",
     "url": "URL",
     "from": "from {date}",
     "to": "to {date}",
-    "organizer": "Organizer",
+    "organizer": "Organizatorius",
     "deleteConfirm": "Are you sure you want to delete this event?",
-    "you": "You"
+    "you": "Jūs"
   },
   "form": {
-    "new": "New Event",
-    "edit": "Edit Event",
-    "title": "Title",
+    "new": "Naujas įvykis",
+    "edit": "Redaguoti įvykį",
+    "title": "Pavadinimas",
     "location": "Location or Video Call",
     "allDay": "All-day",
-    "starts": "Starts",
-    "ends": "Ends",
-    "repeat": "Repeat",
-    "calendar": "Calendar",
+    "starts": "Prasideda",
+    "ends": "Baigiasi",
+    "repeat": "Kartoti",
+    "calendar": "Kalendorius",
     "invitees": "Invitees",
     "url": "URL",
-    "notes": "Notes",
+    "notes": "Pastabos",
     "delete": "Delete Event",
-    "none": "None",
-    "never": "Never",
+    "none": "Nėra",
+    "never": "Niekada",
     "addInvitees": "Add Invitees",
-    "inviteeEmail": "Email",
+    "inviteeEmail": "El. paštas",
     "sendUpdatesTitle": "Send the changes to the invitees?",
-    "send": "Send",
+    "send": "Siųsti",
     "dontSend": "Don’t Send"
   },
   "calendarsSheet": {
     "addCalendar": "Add Calendar",
-    "settings": "Settings",
-    "info": "Edit Calendar",
-    "access": "Access",
-    "viewOnly": "View only",
-    "canEdit": "Can edit",
-    "canManage": "Can manage",
-    "description": "Description",
+    "settings": "Nustatymai",
+    "info": "Redaguoti kalendorių",
+    "access": "Prieiga",
+    "viewOnly": "Tik peržiūra",
+    "canEdit": "Gali redaguoti",
+    "canManage": "Gali valdyti",
+    "description": "Aprašas",
     "owner": "Yours"
   }
 }

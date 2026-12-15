@@ -38,8 +38,8 @@
     "month": "Місяць",
     "calendars": "Календарі",
     "more": "Ще",
-    "list": "List",
-    "calendar": "Calendar"
+    "list": "Список",
+    "calendar": "Календар"
   },
   "agenda": {
     "title": "Графік",
@@ -217,81 +217,81 @@
     "contactSupport": "Зв'язатися з підтримкою"
   },
   "nav": {
-    "today": "Today",
-    "calendars": "Calendars",
-    "inbox": "Inbox",
-    "search": "Search",
+    "today": "Сьогодні",
+    "calendars": "Календарі",
+    "inbox": "Вхідні",
+    "search": "Пошук",
     "viewOptions": "View Options",
-    "newEvent": "New Event",
-    "filter": "Filter"
+    "newEvent": "Нова подія",
+    "filter": "Фільтр"
   },
   "dayView": {
     "oneDay": "One Day",
     "multiDay": "Multi-Day",
-    "list": "List",
+    "list": "Список",
     "allDay": "all-day",
     "noEvents": "No Events"
   },
   "monthView": {
-    "compact": "Compact",
-    "stacked": "Stacked",
-    "details": "Details",
-    "list": "List"
+    "compact": "Компактний",
+    "stacked": "Складена",
+    "details": "Деталі",
+    "list": "Список"
   },
   "inbox": {
-    "new": "New",
-    "replied": "Replied",
+    "new": "Новий",
+    "replied": "Відповіли",
     "empty": "No Invitations",
-    "from": "From {name}"
+    "from": "Із {name}"
   },
   "search": {
-    "placeholder": "Search",
-    "noResults": "No Results"
+    "placeholder": "Пошук",
+    "noResults": "Результатів немає"
   },
   "detail": {
-    "edit": "Edit",
+    "edit": "Редагувати",
     "delete": "Delete Event",
-    "calendar": "Calendar",
+    "calendar": "Календар",
     "invitees": "Invitees",
-    "notes": "Notes",
+    "notes": "Нотатки",
     "url": "URL",
     "from": "from {date}",
     "to": "to {date}",
-    "organizer": "Organizer",
+    "organizer": "Організатор",
     "deleteConfirm": "Are you sure you want to delete this event?",
-    "you": "You"
+    "you": "Ви"
   },
   "form": {
-    "new": "New Event",
-    "edit": "Edit Event",
-    "title": "Title",
+    "new": "Нова подія",
+    "edit": "Редагувати подію",
+    "title": "Заголовок",
     "location": "Location or Video Call",
     "allDay": "All-day",
-    "starts": "Starts",
-    "ends": "Ends",
-    "repeat": "Repeat",
-    "calendar": "Calendar",
+    "starts": "Початок",
+    "ends": "Завершення",
+    "repeat": "Повторення",
+    "calendar": "Календар",
     "invitees": "Invitees",
     "url": "URL",
-    "notes": "Notes",
+    "notes": "Нотатки",
     "delete": "Delete Event",
-    "none": "None",
-    "never": "Never",
+    "none": "Немає",
+    "never": "Ніколи",
     "addInvitees": "Add Invitees",
-    "inviteeEmail": "Email",
+    "inviteeEmail": "Електронна пошта",
     "sendUpdatesTitle": "Send the changes to the invitees?",
-    "send": "Send",
+    "send": "Надіслати",
     "dontSend": "Don’t Send"
   },
   "calendarsSheet": {
     "addCalendar": "Add Calendar",
-    "settings": "Settings",
-    "info": "Edit Calendar",
-    "access": "Access",
-    "viewOnly": "View only",
-    "canEdit": "Can edit",
-    "canManage": "Can manage",
-    "description": "Description",
+    "settings": "Налаштування",
+    "info": "Редагувати календар",
+    "access": "Доступ",
+    "viewOnly": "Лише перегляд",
+    "canEdit": "Може редагувати",
+    "canManage": "Може керувати",
+    "description": "Опис",
     "owner": "Yours"
   }
 }

@@ -38,8 +38,8 @@
     "month": "Mesiac",
     "calendars": "Kalendáre",
     "more": "Viac",
-    "list": "List",
-    "calendar": "Calendar"
+    "list": "Zoznam",
+    "calendar": "Kalendár"
   },
   "agenda": {
     "title": "Plán",
@@ -217,81 +217,81 @@
     "contactSupport": "Kontaktovať podporu"
   },
   "nav": {
-    "today": "Today",
-    "calendars": "Calendars",
-    "inbox": "Inbox",
-    "search": "Search",
+    "today": "Dnes",
+    "calendars": "Kalendáre",
+    "inbox": "Doručená pošta",
+    "search": "Hľadať",
     "viewOptions": "View Options",
-    "newEvent": "New Event",
-    "filter": "Filter"
+    "newEvent": "Nová udalosť",
+    "filter": "Filtrovať"
   },
   "dayView": {
     "oneDay": "One Day",
     "multiDay": "Multi-Day",
-    "list": "List",
+    "list": "Zoznam",
     "allDay": "all-day",
     "noEvents": "No Events"
   },
   "monthView": {
-    "compact": "Compact",
-    "stacked": "Stacked",
-    "details": "Details",
-    "list": "List"
+    "compact": "Kompaktná",
+    "stacked": "Skladané",
+    "details": "Podrobnosti",
+    "list": "Zoznam"
   },
   "inbox": {
-    "new": "New",
-    "replied": "Replied",
+    "new": "Nové",
+    "replied": "Odpovedané",
     "empty": "No Invitations",
-    "from": "From {name}"
+    "from": "Od {name}"
   },
   "search": {
-    "placeholder": "Search",
-    "noResults": "No Results"
+    "placeholder": "Hľadať",
+    "noResults": "Bez výsledkov"
   },
   "detail": {
-    "edit": "Edit",
+    "edit": "Upraviť",
     "delete": "Delete Event",
-    "calendar": "Calendar",
+    "calendar": "Kalendár",
     "invitees": "Invitees",
-    "notes": "Notes",
+    "notes": "Poznámky",
     "url": "URL",
     "from": "from {date}",
     "to": "to {date}",
-    "organizer": "Organizer",
+    "organizer": "Organizátor",
     "deleteConfirm": "Are you sure you want to delete this event?",
-    "you": "You"
+    "you": "Vy"
   },
   "form": {
-    "new": "New Event",
-    "edit": "Edit Event",
-    "title": "Title",
+    "new": "Nová udalosť",
+    "edit": "Upraviť udalosť",
+    "title": "Názov",
     "location": "Location or Video Call",
     "allDay": "All-day",
-    "starts": "Starts",
-    "ends": "Ends",
-    "repeat": "Repeat",
-    "calendar": "Calendar",
+    "starts": "Začiatok",
+    "ends": "Koniec",
+    "repeat": "Opakovať",
+    "calendar": "Kalendár",
     "invitees": "Invitees",
     "url": "URL",
-    "notes": "Notes",
+    "notes": "Poznámky",
     "delete": "Delete Event",
-    "none": "None",
-    "never": "Never",
+    "none": "Žiadna",
+    "never": "Nikdy",
     "addInvitees": "Add Invitees",
-    "inviteeEmail": "Email",
+    "inviteeEmail": "E-mail",
     "sendUpdatesTitle": "Send the changes to the invitees?",
-    "send": "Send",
+    "send": "Odoslať",
     "dontSend": "Don’t Send"
   },
   "calendarsSheet": {
     "addCalendar": "Add Calendar",
-    "settings": "Settings",
-    "info": "Edit Calendar",
-    "access": "Access",
-    "viewOnly": "View only",
-    "canEdit": "Can edit",
-    "canManage": "Can manage",
-    "description": "Description",
+    "settings": "Nastavenia",
+    "info": "Upraviť kalendár",
+    "access": "Prístup",
+    "viewOnly": "Iba na zobrazenie",
+    "canEdit": "Môže upravovať",
+    "canManage": "Môže spravovať",
+    "description": "Popis",
     "owner": "Yours"
   }
 }

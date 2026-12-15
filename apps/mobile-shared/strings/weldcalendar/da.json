@@ -38,8 +38,8 @@
     "month": "Måned",
     "calendars": "Kalendere",
     "more": "Mere",
-    "list": "List",
-    "calendar": "Calendar"
+    "list": "Liste",
+    "calendar": "Kalender"
   },
   "agenda": {
     "title": "Plan",
@@ -205,81 +205,81 @@
     "contactSupport": "Kontakt support"
   },
   "nav": {
-    "today": "Today",
-    "calendars": "Calendars",
-    "inbox": "Inbox",
-    "search": "Search",
+    "today": "I dag",
+    "calendars": "Kalendere",
+    "inbox": "Indbakke",
+    "search": "Søg",
     "viewOptions": "View Options",
-    "newEvent": "New Event",
-    "filter": "Filter"
+    "newEvent": "Ny begivenhed",
+    "filter": "Filtrer"
   },
   "dayView": {
     "oneDay": "One Day",
     "multiDay": "Multi-Day",
-    "list": "List",
+    "list": "Liste",
     "allDay": "all-day",
     "noEvents": "No Events"
   },
   "monthView": {
-    "compact": "Compact",
-    "stacked": "Stacked",
-    "details": "Details",
-    "list": "List"
+    "compact": "Kompakt",
+    "stacked": "Stablet",
+    "details": "Detaljer",
+    "list": "Liste"
   },
   "inbox": {
-    "new": "New",
-    "replied": "Replied",
+    "new": "Ny",
+    "replied": "Besvaret",
     "empty": "No Invitations",
-    "from": "From {name}"
+    "from": "Fra {name}"
   },
   "search": {
-    "placeholder": "Search",
-    "noResults": "No Results"
+    "placeholder": "Søg",
+    "noResults": "Ingen resultater"
   },
   "detail": {
-    "edit": "Edit",
+    "edit": "Rediger",
     "delete": "Delete Event",
-    "calendar": "Calendar",
+    "calendar": "Kalender",
     "invitees": "Invitees",
-    "notes": "Notes",
+    "notes": "Noter",
     "url": "URL",
     "from": "from {date}",
     "to": "to {date}",
-    "organizer": "Organizer",
+    "organizer": "Arrangør",
     "deleteConfirm": "Are you sure you want to delete this event?",
-    "you": "You"
+    "you": "Du"
   },
   "form": {
-    "new": "New Event",
-    "edit": "Edit Event",
-    "title": "Title",
+    "new": "Ny begivenhed",
+    "edit": "Rediger begivenhed",
+    "title": "Titel",
     "location": "Location or Video Call",
     "allDay": "All-day",
-    "starts": "Starts",
-    "ends": "Ends",
-    "repeat": "Repeat",
-    "calendar": "Calendar",
+    "starts": "Starter",
+    "ends": "Slutter",
+    "repeat": "Gentag",
+    "calendar": "Kalender",
     "invitees": "Invitees",
     "url": "URL",
-    "notes": "Notes",
+    "notes": "Noter",
     "delete": "Delete Event",
-    "none": "None",
-    "never": "Never",
+    "none": "Ingen",
+    "never": "Aldrig",
     "addInvitees": "Add Invitees",
-    "inviteeEmail": "Email",
+    "inviteeEmail": "E-mail",
     "sendUpdatesTitle": "Send the changes to the invitees?",
     "send": "Send",
     "dontSend": "Don’t Send"
   },
   "calendarsSheet": {
     "addCalendar": "Add Calendar",
-    "settings": "Settings",
-    "info": "Edit Calendar",
-    "access": "Access",
-    "viewOnly": "View only",
-    "canEdit": "Can edit",
-    "canManage": "Can manage",
-    "description": "Description",
+    "settings": "Indstillinger",
+    "info": "Rediger kalender",
+    "access": "Adgang",
+    "viewOnly": "Kun visning",
+    "canEdit": "Kan redigere",
+    "canManage": "Kan administrere",
+    "description": "Beskrivelse",
     "owner": "Yours"
   }
 }

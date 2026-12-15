@@ -38,8 +38,8 @@
     "month": "Xahar",
     "calendars": "Kalendarji",
     "more": "Aktar",
-    "list": "List",
-    "calendar": "Calendar"
+    "list": "Lista",
+    "calendar": "Kalendarju"
   },
   "agenda": {
     "title": "Skeda",
@@ -223,81 +223,81 @@
     "contactSupport": "Ikkuntattja l-appoġġ"
   },
   "nav": {
-    "today": "Today",
-    "calendars": "Calendars",
+    "today": "Illum",
+    "calendars": "Kalendarji",
     "inbox": "Inbox",
-    "search": "Search",
+    "search": "Fittex",
     "viewOptions": "View Options",
-    "newEvent": "New Event",
-    "filter": "Filter"
+    "newEvent": "Avveniment ġdid",
+    "filter": "Iffiltra"
   },
   "dayView": {
     "oneDay": "One Day",
     "multiDay": "Multi-Day",
-    "list": "List",
+    "list": "Lista",
     "allDay": "all-day",
     "noEvents": "No Events"
   },
   "monthView": {
-    "compact": "Compact",
-    "stacked": "Stacked",
-    "details": "Details",
-    "list": "List"
+    "compact": "Kumpatt",
+    "stacked": "Imqiegħed fuq xulxin",
+    "details": "Dettalji",
+    "list": "Lista"
   },
   "inbox": {
-    "new": "New",
-    "replied": "Replied",
+    "new": "Ġdid",
+    "replied": "Wieġeb",
     "empty": "No Invitations",
-    "from": "From {name}"
+    "from": "Minn {name}"
   },
   "search": {
-    "placeholder": "Search",
-    "noResults": "No Results"
+    "placeholder": "Fittex",
+    "noResults": "Ebda riżultat"
   },
   "detail": {
-    "edit": "Edit",
+    "edit": "Editja",
     "delete": "Delete Event",
-    "calendar": "Calendar",
+    "calendar": "Kalendarju",
     "invitees": "Invitees",
-    "notes": "Notes",
+    "notes": "Noti",
     "url": "URL",
     "from": "from {date}",
     "to": "to {date}",
-    "organizer": "Organizer",
+    "organizer": "Organizzatur",
     "deleteConfirm": "Are you sure you want to delete this event?",
-    "you": "You"
+    "you": "Int"
   },
   "form": {
-    "new": "New Event",
-    "edit": "Edit Event",
-    "title": "Title",
+    "new": "Avveniment ġdid",
+    "edit": "Editja l-avveniment",
+    "title": "Titlu",
     "location": "Location or Video Call",
     "allDay": "All-day",
-    "starts": "Starts",
-    "ends": "Ends",
-    "repeat": "Repeat",
-    "calendar": "Calendar",
+    "starts": "Jibda",
+    "ends": "Jintemm",
+    "repeat": "Irrepeti",
+    "calendar": "Kalendarju",
     "invitees": "Invitees",
     "url": "URL",
-    "notes": "Notes",
+    "notes": "Noti",
     "delete": "Delete Event",
-    "none": "None",
-    "never": "Never",
+    "none": "Xejn",
+    "never": "Qatt",
     "addInvitees": "Add Invitees",
     "inviteeEmail": "Email",
     "sendUpdatesTitle": "Send the changes to the invitees?",
-    "send": "Send",
+    "send": "Ibgħat",
     "dontSend": "Don’t Send"
   },
   "calendarsSheet": {
     "addCalendar": "Add Calendar",
     "settings": "Settings",
-    "info": "Edit Calendar",
-    "access": "Access",
-    "viewOnly": "View only",
-    "canEdit": "Can edit",
-    "canManage": "Can manage",
-    "description": "Description",
+    "info": "Editja l-kalendarju",
+    "access": "Aċċess",
+    "viewOnly": "Għall-qari biss",
+    "canEdit": "Jista' jeditja",
+    "canManage": "Jista' jamministra",
+    "description": "Deskrizzjoni",
     "owner": "Yours"
   }
 }

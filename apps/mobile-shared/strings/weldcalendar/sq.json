@@ -38,8 +38,8 @@
     "month": "Muaji",
     "calendars": "Kalendarë",
     "more": "Më shumë",
-    "list": "List",
-    "calendar": "Calendar"
+    "list": "Listë",
+    "calendar": "Kalendar"
   },
   "agenda": {
     "title": "Orari",
@@ -205,81 +205,81 @@
     "contactSupport": "Kontakto mbështetjen"
   },
   "nav": {
-    "today": "Today",
-    "calendars": "Calendars",
-    "inbox": "Inbox",
-    "search": "Search",
+    "today": "Sot",
+    "calendars": "Kalendarë",
+    "inbox": "Kutia hyrëse",
+    "search": "Kërko",
     "viewOptions": "View Options",
-    "newEvent": "New Event",
-    "filter": "Filter"
+    "newEvent": "Ngjarje e re",
+    "filter": "Filtro"
   },
   "dayView": {
     "oneDay": "One Day",
     "multiDay": "Multi-Day",
-    "list": "List",
+    "list": "Listë",
     "allDay": "all-day",
     "noEvents": "No Events"
   },
   "monthView": {
-    "compact": "Compact",
-    "stacked": "Stacked",
-    "details": "Details",
-    "list": "List"
+    "compact": "Kompakt",
+    "stacked": "Të grumbulluara",
+    "details": "Detajet",
+    "list": "Listë"
   },
   "inbox": {
-    "new": "New",
-    "replied": "Replied",
+    "new": "E re",
+    "replied": "Ka përgjigjur",
     "empty": "No Invitations",
-    "from": "From {name}"
+    "from": "Nga {name}"
   },
   "search": {
-    "placeholder": "Search",
-    "noResults": "No Results"
+    "placeholder": "Kërko",
+    "noResults": "Pa rezultate"
   },
   "detail": {
-    "edit": "Edit",
+    "edit": "Ndrysho",
     "delete": "Delete Event",
-    "calendar": "Calendar",
+    "calendar": "Kalendar",
     "invitees": "Invitees",
-    "notes": "Notes",
+    "notes": "Shënime",
     "url": "URL",
     "from": "from {date}",
     "to": "to {date}",
-    "organizer": "Organizer",
+    "organizer": "Organizuesi",
     "deleteConfirm": "Are you sure you want to delete this event?",
-    "you": "You"
+    "you": "Ju"
   },
   "form": {
-    "new": "New Event",
-    "edit": "Edit Event",
-    "title": "Title",
+    "new": "Ngjarje e re",
+    "edit": "Ndrysho ngjarjen",
+    "title": "Titulli",
     "location": "Location or Video Call",
     "allDay": "All-day",
-    "starts": "Starts",
-    "ends": "Ends",
-    "repeat": "Repeat",
-    "calendar": "Calendar",
+    "starts": "Fillon",
+    "ends": "Mbaron",
+    "repeat": "Përsërit",
+    "calendar": "Kalendar",
     "invitees": "Invitees",
     "url": "URL",
-    "notes": "Notes",
+    "notes": "Shënime",
     "delete": "Delete Event",
-    "none": "None",
-    "never": "Never",
+    "none": "Asnjë",
+    "never": "Kurrë",
     "addInvitees": "Add Invitees",
     "inviteeEmail": "Email",
     "sendUpdatesTitle": "Send the changes to the invitees?",
-    "send": "Send",
+    "send": "Dërgo",
     "dontSend": "Don’t Send"
   },
   "calendarsSheet": {
     "addCalendar": "Add Calendar",
-    "settings": "Settings",
-    "info": "Edit Calendar",
-    "access": "Access",
-    "viewOnly": "View only",
-    "canEdit": "Can edit",
-    "canManage": "Can manage",
-    "description": "Description",
+    "settings": "Cilësimet",
+    "info": "Ndrysho kalendarin",
+    "access": "Qasja",
+    "viewOnly": "Vetëm shikim",
+    "canEdit": "Mund të ndryshojë",
+    "canManage": "Mund të administrojë",
+    "description": "Përshkrimi",
     "owner": "Yours"
   }
 }

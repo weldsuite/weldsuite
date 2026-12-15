@@ -38,8 +38,8 @@
     "month": "Miesiąc",
     "calendars": "Kalendarze",
     "more": "Więcej",
-    "list": "List",
-    "calendar": "Calendar"
+    "list": "Lista",
+    "calendar": "Kalendarz"
   },
   "agenda": {
     "title": "Harmonogram",
@@ -217,81 +217,81 @@
     "contactSupport": "Skontaktuj się z pomocą techniczną"
   },
   "nav": {
-    "today": "Today",
-    "calendars": "Calendars",
-    "inbox": "Inbox",
-    "search": "Search",
+    "today": "Dzisiaj",
+    "calendars": "Kalendarze",
+    "inbox": "Odebrane",
+    "search": "Szukaj",
     "viewOptions": "View Options",
-    "newEvent": "New Event",
-    "filter": "Filter"
+    "newEvent": "Nowe wydarzenie",
+    "filter": "Filtruj"
   },
   "dayView": {
     "oneDay": "One Day",
     "multiDay": "Multi-Day",
-    "list": "List",
+    "list": "Lista",
     "allDay": "all-day",
     "noEvents": "No Events"
   },
   "monthView": {
-    "compact": "Compact",
-    "stacked": "Stacked",
-    "details": "Details",
-    "list": "List"
+    "compact": "Kompaktowy",
+    "stacked": "Skumulowane",
+    "details": "Szczegóły",
+    "list": "Lista"
   },
   "inbox": {
-    "new": "New",
-    "replied": "Replied",
+    "new": "Nowy",
+    "replied": "Odpowiedziano",
     "empty": "No Invitations",
-    "from": "From {name}"
+    "from": "Od {name}"
   },
   "search": {
-    "placeholder": "Search",
-    "noResults": "No Results"
+    "placeholder": "Szukaj",
+    "noResults": "Brak wyników"
   },
   "detail": {
-    "edit": "Edit",
+    "edit": "Edytuj",
     "delete": "Delete Event",
-    "calendar": "Calendar",
+    "calendar": "Kalendarz",
     "invitees": "Invitees",
-    "notes": "Notes",
+    "notes": "Notatki",
     "url": "URL",
     "from": "from {date}",
     "to": "to {date}",
-    "organizer": "Organizer",
+    "organizer": "Organizator",
     "deleteConfirm": "Are you sure you want to delete this event?",
-    "you": "You"
+    "you": "Ty"
   },
   "form": {
-    "new": "New Event",
-    "edit": "Edit Event",
-    "title": "Title",
+    "new": "Nowe wydarzenie",
+    "edit": "Edytuj wydarzenie",
+    "title": "Tytuł",
     "location": "Location or Video Call",
     "allDay": "All-day",
-    "starts": "Starts",
-    "ends": "Ends",
-    "repeat": "Repeat",
-    "calendar": "Calendar",
+    "starts": "Początek",
+    "ends": "Koniec",
+    "repeat": "Powtarzaj",
+    "calendar": "Kalendarz",
     "invitees": "Invitees",
     "url": "URL",
-    "notes": "Notes",
+    "notes": "Notatki",
     "delete": "Delete Event",
-    "none": "None",
-    "never": "Never",
+    "none": "Brak",
+    "never": "Nigdy",
     "addInvitees": "Add Invitees",
-    "inviteeEmail": "Email",
+    "inviteeEmail": "E-mail",
     "sendUpdatesTitle": "Send the changes to the invitees?",
-    "send": "Send",
+    "send": "Wyślij",
     "dontSend": "Don’t Send"
   },
   "calendarsSheet": {
     "addCalendar": "Add Calendar",
-    "settings": "Settings",
-    "info": "Edit Calendar",
-    "access": "Access",
-    "viewOnly": "View only",
-    "canEdit": "Can edit",
-    "canManage": "Can manage",
-    "description": "Description",
+    "settings": "Ustawienia",
+    "info": "Edytuj kalendarz",
+    "access": "Dostęp",
+    "viewOnly": "Tylko podgląd",
+    "canEdit": "Może edytować",
+    "canManage": "Może zarządzać",
+    "description": "Opis",
     "owner": "Yours"
   }
 }

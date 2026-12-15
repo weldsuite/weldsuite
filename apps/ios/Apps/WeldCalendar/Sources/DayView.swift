@@ -27,6 +27,7 @@ struct DayView: View {
         let span = nav.dayMode == .one ? 1 : 2
         DayTimelineScreen(nav: nav, store: store, span: span)
             .id(span)
+            .eventsFailure(store: store)
             .backTitle(AppleDates.dayTitle(nav.focus), back: AppleDates.month(YearMonth(nav.focus)))
             .calendarHeader(store: store, nav: nav, newDay: nav.focus) {
                 ModePicker(selection: $nav.dayMode, modes: DayMode.allCases, title: { $0.title }, image: { Image(systemName: $0.image) })
@@ -603,6 +604,7 @@ struct ListScreen: View {
 
     var body: some View {
         DayList(store: store, nav: nav)
+            .eventsFailure(store: store)
             // No title: the header is the top, as WeldChat's tabs.
             .backTitle(CalendarStrings.tabsList)
             .calendarHeader(store: store, nav: nav, newDay: nil)

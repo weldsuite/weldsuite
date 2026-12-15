@@ -38,7 +38,7 @@
     "month": "Lună",
     "calendars": "Calendare",
     "more": "Mai multe",
-    "list": "List",
+    "list": "Listă",
     "calendar": "Calendar"
   },
   "agenda": {
@@ -211,81 +211,81 @@
     "contactSupport": "Contactați asistența"
   },
   "nav": {
-    "today": "Today",
-    "calendars": "Calendars",
-    "inbox": "Inbox",
-    "search": "Search",
+    "today": "Astăzi",
+    "calendars": "Calendare",
+    "inbox": "Mesaje primite",
+    "search": "Căutare",
     "viewOptions": "View Options",
-    "newEvent": "New Event",
-    "filter": "Filter"
+    "newEvent": "Eveniment nou",
+    "filter": "Filtrați"
   },
   "dayView": {
     "oneDay": "One Day",
     "multiDay": "Multi-Day",
-    "list": "List",
+    "list": "Listă",
     "allDay": "all-day",
     "noEvents": "No Events"
   },
   "monthView": {
     "compact": "Compact",
-    "stacked": "Stacked",
-    "details": "Details",
-    "list": "List"
+    "stacked": "Suprapus",
+    "details": "Detalii",
+    "list": "Listă"
   },
   "inbox": {
-    "new": "New",
-    "replied": "Replied",
+    "new": "Nou",
+    "replied": "A răspuns",
     "empty": "No Invitations",
-    "from": "From {name}"
+    "from": "De la {name}"
   },
   "search": {
-    "placeholder": "Search",
-    "noResults": "No Results"
+    "placeholder": "Căutare",
+    "noResults": "Fără rezultate"
   },
   "detail": {
-    "edit": "Edit",
+    "edit": "Editați",
     "delete": "Delete Event",
     "calendar": "Calendar",
     "invitees": "Invitees",
-    "notes": "Notes",
+    "notes": "Notițe",
     "url": "URL",
     "from": "from {date}",
     "to": "to {date}",
-    "organizer": "Organizer",
+    "organizer": "Organizator",
     "deleteConfirm": "Are you sure you want to delete this event?",
-    "you": "You"
+    "you": "Dumneavoastră"
   },
   "form": {
-    "new": "New Event",
-    "edit": "Edit Event",
-    "title": "Title",
+    "new": "Eveniment nou",
+    "edit": "Editați evenimentul",
+    "title": "Titlu",
     "location": "Location or Video Call",
     "allDay": "All-day",
-    "starts": "Starts",
-    "ends": "Ends",
-    "repeat": "Repeat",
+    "starts": "Începe la",
+    "ends": "Se termină la",
+    "repeat": "Repetare",
     "calendar": "Calendar",
     "invitees": "Invitees",
     "url": "URL",
-    "notes": "Notes",
+    "notes": "Notițe",
     "delete": "Delete Event",
-    "none": "None",
-    "never": "Never",
+    "none": "Fără",
+    "never": "Niciodată",
     "addInvitees": "Add Invitees",
-    "inviteeEmail": "Email",
+    "inviteeEmail": "E-mail",
     "sendUpdatesTitle": "Send the changes to the invitees?",
-    "send": "Send",
+    "send": "Trimiteți",
     "dontSend": "Don’t Send"
   },
   "calendarsSheet": {
     "addCalendar": "Add Calendar",
-    "settings": "Settings",
-    "info": "Edit Calendar",
-    "access": "Access",
-    "viewOnly": "View only",
-    "canEdit": "Can edit",
-    "canManage": "Can manage",
-    "description": "Description",
+    "settings": "Setări",
+    "info": "Editați calendarul",
+    "access": "Acces",
+    "viewOnly": "Doar vizualizare",
+    "canEdit": "Poate edita",
+    "canManage": "Poate gestiona",
+    "description": "Descriere",
     "owner": "Yours"
   }
 }

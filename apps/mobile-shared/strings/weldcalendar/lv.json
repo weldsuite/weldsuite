@@ -38,8 +38,8 @@
     "month": "Mēnesis",
     "calendars": "Kalendāri",
     "more": "Vairāk",
-    "list": "List",
-    "calendar": "Calendar"
+    "list": "Saraksts",
+    "calendar": "Kalendārs"
   },
   "agenda": {
     "title": "Grafiks",
@@ -211,81 +211,81 @@
     "contactSupport": "Sazināties ar atbalstu"
   },
   "nav": {
-    "today": "Today",
-    "calendars": "Calendars",
-    "inbox": "Inbox",
-    "search": "Search",
+    "today": "Šodien",
+    "calendars": "Kalendāri",
+    "inbox": "Iesūtne",
+    "search": "Meklēt",
     "viewOptions": "View Options",
-    "newEvent": "New Event",
-    "filter": "Filter"
+    "newEvent": "Jauns pasākums",
+    "filter": "Filtrēt"
   },
   "dayView": {
     "oneDay": "One Day",
     "multiDay": "Multi-Day",
-    "list": "List",
+    "list": "Saraksts",
     "allDay": "all-day",
     "noEvents": "No Events"
   },
   "monthView": {
-    "compact": "Compact",
-    "stacked": "Stacked",
-    "details": "Details",
-    "list": "List"
+    "compact": "Kompakta",
+    "stacked": "Sakrauts",
+    "details": "Informācija",
+    "list": "Saraksts"
   },
   "inbox": {
-    "new": "New",
-    "replied": "Replied",
+    "new": "Jauns",
+    "replied": "Atbildēja",
     "empty": "No Invitations",
-    "from": "From {name}"
+    "from": "No: {name}"
   },
   "search": {
-    "placeholder": "Search",
-    "noResults": "No Results"
+    "placeholder": "Meklēt",
+    "noResults": "Nav rezultātu"
   },
   "detail": {
-    "edit": "Edit",
+    "edit": "Rediģēt",
     "delete": "Delete Event",
-    "calendar": "Calendar",
+    "calendar": "Kalendārs",
     "invitees": "Invitees",
-    "notes": "Notes",
+    "notes": "Piezīmes",
     "url": "URL",
     "from": "from {date}",
     "to": "to {date}",
-    "organizer": "Organizer",
+    "organizer": "Organizators",
     "deleteConfirm": "Are you sure you want to delete this event?",
-    "you": "You"
+    "you": "Jūs"
   },
   "form": {
-    "new": "New Event",
-    "edit": "Edit Event",
-    "title": "Title",
+    "new": "Jauns pasākums",
+    "edit": "Rediģēt pasākumu",
+    "title": "Nosaukums",
     "location": "Location or Video Call",
     "allDay": "All-day",
-    "starts": "Starts",
-    "ends": "Ends",
-    "repeat": "Repeat",
-    "calendar": "Calendar",
+    "starts": "Sākas",
+    "ends": "Beidzas",
+    "repeat": "Atkārtot",
+    "calendar": "Kalendārs",
     "invitees": "Invitees",
     "url": "URL",
-    "notes": "Notes",
+    "notes": "Piezīmes",
     "delete": "Delete Event",
-    "none": "None",
-    "never": "Never",
+    "none": "Nav",
+    "never": "Nekad",
     "addInvitees": "Add Invitees",
-    "inviteeEmail": "Email",
+    "inviteeEmail": "E-pasts",
     "sendUpdatesTitle": "Send the changes to the invitees?",
-    "send": "Send",
+    "send": "Sūtīt",
     "dontSend": "Don’t Send"
   },
   "calendarsSheet": {
     "addCalendar": "Add Calendar",
-    "settings": "Settings",
-    "info": "Edit Calendar",
-    "access": "Access",
-    "viewOnly": "View only",
-    "canEdit": "Can edit",
-    "canManage": "Can manage",
-    "description": "Description",
+    "settings": "Iestatījumi",
+    "info": "Rediģēt kalendāru",
+    "access": "Piekļuve",
+    "viewOnly": "Tikai skatīšana",
+    "canEdit": "Var rediģēt",
+    "canManage": "Var pārvaldīt",
+    "description": "Apraksts",
     "owner": "Yours"
   }
 }

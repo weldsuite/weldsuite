@@ -124,3 +124,26 @@ enum CalendarText {
         "\(what)\n\(apiErrorMessage(APIError.from(error)))"
     }
 }
+
+/// The events that couldn't load, with Try again, over a screen that has none to show.
+private struct EventsFailureOverlay: ViewModifier {
+    let store: CalendarStore
+    @Environment(EventCache.self) private var cache
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            if let failure = cache.failure {
+                LoadErrorView(error: failure) { await cache.retry(store) }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(CalStyle.background)
+            }
+        }
+    }
+}
+
+extension View {
+    /// Shows why the events couldn't load, with Try again, while none are loaded.
+    func eventsFailure(store: CalendarStore) -> some View {
+        modifier(EventsFailureOverlay(store: store))
+    }
+}

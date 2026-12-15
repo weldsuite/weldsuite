@@ -38,8 +38,8 @@
     "month": "Monat",
     "calendars": "Kalender",
     "more": "Mehr",
-    "list": "List",
-    "calendar": "Calendar"
+    "list": "Liste",
+    "calendar": "Kalender"
   },
   "agenda": {
     "title": "Zeitplan",
@@ -205,81 +205,81 @@
     "contactSupport": "Support kontaktieren"
   },
   "nav": {
-    "today": "Today",
-    "calendars": "Calendars",
-    "inbox": "Inbox",
-    "search": "Search",
+    "today": "Heute",
+    "calendars": "Kalender",
+    "inbox": "Posteingang",
+    "search": "Suchen",
     "viewOptions": "View Options",
-    "newEvent": "New Event",
-    "filter": "Filter"
+    "newEvent": "Neues Ereignis",
+    "filter": "Filtern"
   },
   "dayView": {
     "oneDay": "One Day",
     "multiDay": "Multi-Day",
-    "list": "List",
+    "list": "Liste",
     "allDay": "all-day",
     "noEvents": "No Events"
   },
   "monthView": {
-    "compact": "Compact",
-    "stacked": "Stacked",
+    "compact": "Kompakt",
+    "stacked": "Gestapelt",
     "details": "Details",
-    "list": "List"
+    "list": "Liste"
   },
   "inbox": {
-    "new": "New",
-    "replied": "Replied",
+    "new": "Neu",
+    "replied": "Beantwortet",
     "empty": "No Invitations",
-    "from": "From {name}"
+    "from": "Von {name}"
   },
   "search": {
-    "placeholder": "Search",
-    "noResults": "No Results"
+    "placeholder": "Suchen",
+    "noResults": "Keine Ergebnisse"
   },
   "detail": {
-    "edit": "Edit",
+    "edit": "Bearbeiten",
     "delete": "Delete Event",
-    "calendar": "Calendar",
+    "calendar": "Kalender",
     "invitees": "Invitees",
-    "notes": "Notes",
+    "notes": "Notizen",
     "url": "URL",
     "from": "from {date}",
     "to": "to {date}",
-    "organizer": "Organizer",
+    "organizer": "Organisator",
     "deleteConfirm": "Are you sure you want to delete this event?",
-    "you": "You"
+    "you": "Sie"
   },
   "form": {
-    "new": "New Event",
-    "edit": "Edit Event",
-    "title": "Title",
+    "new": "Neues Ereignis",
+    "edit": "Ereignis bearbeiten",
+    "title": "Titel",
     "location": "Location or Video Call",
     "allDay": "All-day",
-    "starts": "Starts",
-    "ends": "Ends",
-    "repeat": "Repeat",
-    "calendar": "Calendar",
+    "starts": "Beginnt",
+    "ends": "Endet",
+    "repeat": "Wiederholen",
+    "calendar": "Kalender",
     "invitees": "Invitees",
     "url": "URL",
-    "notes": "Notes",
+    "notes": "Notizen",
     "delete": "Delete Event",
-    "none": "None",
-    "never": "Never",
+    "none": "Keine",
+    "never": "Nie",
     "addInvitees": "Add Invitees",
-    "inviteeEmail": "Email",
+    "inviteeEmail": "E-Mail",
     "sendUpdatesTitle": "Send the changes to the invitees?",
-    "send": "Send",
+    "send": "Senden",
     "dontSend": "Don’t Send"
   },
   "calendarsSheet": {
     "addCalendar": "Add Calendar",
-    "settings": "Settings",
-    "info": "Edit Calendar",
-    "access": "Access",
-    "viewOnly": "View only",
-    "canEdit": "Can edit",
-    "canManage": "Can manage",
-    "description": "Description",
+    "settings": "Einstellungen",
+    "info": "Kalender bearbeiten",
+    "access": "Zugriff",
+    "viewOnly": "Nur Ansicht",
+    "canEdit": "Kann bearbeiten",
+    "canManage": "Kann verwalten",
+    "description": "Beschreibung",
     "owner": "Yours"
   }
 }

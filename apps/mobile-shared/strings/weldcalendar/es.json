@@ -39,7 +39,7 @@
     "calendars": "Calendarios",
     "more": "Más",
     "list": "List",
-    "calendar": "Calendar"
+    "calendar": "Calendario"
   },
   "agenda": {
     "title": "Agenda",
@@ -211,13 +211,13 @@
     "contactSupport": "Contactar con soporte"
   },
   "nav": {
-    "today": "Today",
-    "calendars": "Calendars",
-    "inbox": "Inbox",
-    "search": "Search",
+    "today": "Hoy",
+    "calendars": "Calendarios",
+    "inbox": "Bandeja de entrada",
+    "search": "Buscar",
     "viewOptions": "View Options",
-    "newEvent": "New Event",
-    "filter": "Filter"
+    "newEvent": "Nuevo evento",
+    "filter": "Filtrar"
   },
   "dayView": {
     "oneDay": "One Day",
@@ -229,63 +229,63 @@
   "monthView": {
     "compact": "Compact",
     "stacked": "Stacked",
-    "details": "Details",
+    "details": "Detalles",
     "list": "List"
   },
   "inbox": {
-    "new": "New",
+    "new": "Nuevo",
     "replied": "Replied",
     "empty": "No Invitations",
     "from": "From {name}"
   },
   "search": {
-    "placeholder": "Search",
+    "placeholder": "Buscar",
     "noResults": "No Results"
   },
   "detail": {
-    "edit": "Edit",
+    "edit": "Editar",
     "delete": "Delete Event",
-    "calendar": "Calendar",
+    "calendar": "Calendario",
     "invitees": "Invitees",
-    "notes": "Notes",
+    "notes": "Notas",
     "url": "URL",
     "from": "from {date}",
     "to": "to {date}",
-    "organizer": "Organizer",
+    "organizer": "Organizador",
     "deleteConfirm": "Are you sure you want to delete this event?",
-    "you": "You"
+    "you": "Tú"
   },
   "form": {
-    "new": "New Event",
-    "edit": "Edit Event",
-    "title": "Title",
+    "new": "Nuevo evento",
+    "edit": "Editar evento",
+    "title": "Título",
     "location": "Location or Video Call",
     "allDay": "All-day",
-    "starts": "Starts",
+    "starts": "Comienza",
     "ends": "Ends",
-    "repeat": "Repeat",
-    "calendar": "Calendar",
+    "repeat": "Repetir",
+    "calendar": "Calendario",
     "invitees": "Invitees",
     "url": "URL",
-    "notes": "Notes",
+    "notes": "Notas",
     "delete": "Delete Event",
-    "none": "None",
-    "never": "Never",
+    "none": "Ninguno",
+    "never": "Nunca",
     "addInvitees": "Add Invitees",
-    "inviteeEmail": "Email",
+    "inviteeEmail": "Correo electrónico",
     "sendUpdatesTitle": "Send the changes to the invitees?",
-    "send": "Send",
+    "send": "Enviar",
     "dontSend": "Don’t Send"
   },
   "calendarsSheet": {
     "addCalendar": "Add Calendar",
-    "settings": "Settings",
+    "settings": "Ajustes",
     "info": "Edit Calendar",
     "access": "Access",
-    "viewOnly": "View only",
+    "viewOnly": "Solo lectura",
     "canEdit": "Can edit",
     "canManage": "Can manage",
-    "description": "Description",
+    "description": "Descripción",
     "owner": "Yours"
   }
 }

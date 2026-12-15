@@ -38,8 +38,8 @@
     "month": "Mesec",
     "calendars": "Koledarji",
     "more": "Več",
-    "list": "List",
-    "calendar": "Calendar"
+    "list": "Seznam",
+    "calendar": "Koledar"
   },
   "agenda": {
     "title": "Načrt",
@@ -217,81 +217,81 @@
     "contactSupport": "Obrni se na podporo"
   },
   "nav": {
-    "today": "Today",
-    "calendars": "Calendars",
-    "inbox": "Inbox",
-    "search": "Search",
+    "today": "Danes",
+    "calendars": "Koledarji",
+    "inbox": "Prejeto",
+    "search": "Iskanje",
     "viewOptions": "View Options",
-    "newEvent": "New Event",
-    "filter": "Filter"
+    "newEvent": "Nov dogodek",
+    "filter": "Filtriraj"
   },
   "dayView": {
     "oneDay": "One Day",
     "multiDay": "Multi-Day",
-    "list": "List",
+    "list": "Seznam",
     "allDay": "all-day",
     "noEvents": "No Events"
   },
   "monthView": {
-    "compact": "Compact",
-    "stacked": "Stacked",
-    "details": "Details",
-    "list": "List"
+    "compact": "Kompaktna",
+    "stacked": "Naloženo",
+    "details": "Podrobnosti",
+    "list": "Seznam"
   },
   "inbox": {
-    "new": "New",
-    "replied": "Replied",
+    "new": "Novo",
+    "replied": "Odgovoril",
     "empty": "No Invitations",
-    "from": "From {name}"
+    "from": "Od: {name}"
   },
   "search": {
-    "placeholder": "Search",
-    "noResults": "No Results"
+    "placeholder": "Iskanje",
+    "noResults": "Ni rezultatov"
   },
   "detail": {
-    "edit": "Edit",
+    "edit": "Uredi",
     "delete": "Delete Event",
-    "calendar": "Calendar",
+    "calendar": "Koledar",
     "invitees": "Invitees",
-    "notes": "Notes",
+    "notes": "Opombe",
     "url": "URL",
     "from": "from {date}",
     "to": "to {date}",
-    "organizer": "Organizer",
+    "organizer": "Organizator",
     "deleteConfirm": "Are you sure you want to delete this event?",
-    "you": "You"
+    "you": "Vi"
   },
   "form": {
-    "new": "New Event",
-    "edit": "Edit Event",
-    "title": "Title",
+    "new": "Nov dogodek",
+    "edit": "Uredi dogodek",
+    "title": "Naslov",
     "location": "Location or Video Call",
     "allDay": "All-day",
-    "starts": "Starts",
-    "ends": "Ends",
-    "repeat": "Repeat",
-    "calendar": "Calendar",
+    "starts": "Začetek",
+    "ends": "Konec",
+    "repeat": "Ponavljanje",
+    "calendar": "Koledar",
     "invitees": "Invitees",
     "url": "URL",
-    "notes": "Notes",
+    "notes": "Opombe",
     "delete": "Delete Event",
-    "none": "None",
-    "never": "Never",
+    "none": "Brez",
+    "never": "Nikoli",
     "addInvitees": "Add Invitees",
-    "inviteeEmail": "Email",
+    "inviteeEmail": "E-pošta",
     "sendUpdatesTitle": "Send the changes to the invitees?",
-    "send": "Send",
+    "send": "Pošlji",
     "dontSend": "Don’t Send"
   },
   "calendarsSheet": {
     "addCalendar": "Add Calendar",
-    "settings": "Settings",
-    "info": "Edit Calendar",
-    "access": "Access",
-    "viewOnly": "View only",
-    "canEdit": "Can edit",
-    "canManage": "Can manage",
-    "description": "Description",
+    "settings": "Nastavitve",
+    "info": "Uredi koledar",
+    "access": "Dostop",
+    "viewOnly": "Samo ogled",
+    "canEdit": "Lahko ureja",
+    "canManage": "Lahko upravlja",
+    "description": "Opis",
     "owner": "Yours"
   }
 }

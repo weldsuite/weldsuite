@@ -38,8 +38,8 @@
     "month": "Месяц",
     "calendars": "Календари",
     "more": "Ещё",
-    "list": "List",
-    "calendar": "Calendar"
+    "list": "Список",
+    "calendar": "Календарь"
   },
   "agenda": {
     "title": "Расписание",
@@ -217,81 +217,81 @@
     "contactSupport": "Связаться с поддержкой"
   },
   "nav": {
-    "today": "Today",
-    "calendars": "Calendars",
-    "inbox": "Inbox",
-    "search": "Search",
+    "today": "Сегодня",
+    "calendars": "Календари",
+    "inbox": "Входящие",
+    "search": "Поиск",
     "viewOptions": "View Options",
-    "newEvent": "New Event",
-    "filter": "Filter"
+    "newEvent": "Новое событие",
+    "filter": "Фильтр"
   },
   "dayView": {
     "oneDay": "One Day",
     "multiDay": "Multi-Day",
-    "list": "List",
+    "list": "Список",
     "allDay": "all-day",
     "noEvents": "No Events"
   },
   "monthView": {
-    "compact": "Compact",
-    "stacked": "Stacked",
-    "details": "Details",
-    "list": "List"
+    "compact": "Компактный",
+    "stacked": "Накопленная",
+    "details": "Подробности",
+    "list": "Список"
   },
   "inbox": {
-    "new": "New",
-    "replied": "Replied",
+    "new": "Новый",
+    "replied": "Ответили",
     "empty": "No Invitations",
-    "from": "From {name}"
+    "from": "Из: {name}"
   },
   "search": {
-    "placeholder": "Search",
-    "noResults": "No Results"
+    "placeholder": "Поиск",
+    "noResults": "Нет результатов"
   },
   "detail": {
-    "edit": "Edit",
+    "edit": "Изменить",
     "delete": "Delete Event",
-    "calendar": "Calendar",
+    "calendar": "Календарь",
     "invitees": "Invitees",
-    "notes": "Notes",
+    "notes": "Примечания",
     "url": "URL",
     "from": "from {date}",
     "to": "to {date}",
-    "organizer": "Organizer",
+    "organizer": "Организатор",
     "deleteConfirm": "Are you sure you want to delete this event?",
-    "you": "You"
+    "you": "Вы"
   },
   "form": {
-    "new": "New Event",
-    "edit": "Edit Event",
-    "title": "Title",
+    "new": "Новое событие",
+    "edit": "Изменить событие",
+    "title": "Заголовок",
     "location": "Location or Video Call",
     "allDay": "All-day",
-    "starts": "Starts",
-    "ends": "Ends",
-    "repeat": "Repeat",
-    "calendar": "Calendar",
+    "starts": "Начало",
+    "ends": "Окончание",
+    "repeat": "Повтор",
+    "calendar": "Календарь",
     "invitees": "Invitees",
     "url": "URL",
-    "notes": "Notes",
+    "notes": "Примечания",
     "delete": "Delete Event",
-    "none": "None",
-    "never": "Never",
+    "none": "Нет",
+    "never": "Никогда",
     "addInvitees": "Add Invitees",
     "inviteeEmail": "Email",
     "sendUpdatesTitle": "Send the changes to the invitees?",
-    "send": "Send",
+    "send": "Отправить",
     "dontSend": "Don’t Send"
   },
   "calendarsSheet": {
     "addCalendar": "Add Calendar",
-    "settings": "Settings",
-    "info": "Edit Calendar",
-    "access": "Access",
-    "viewOnly": "View only",
-    "canEdit": "Can edit",
-    "canManage": "Can manage",
-    "description": "Description",
+    "settings": "Настройки",
+    "info": "Изменить календарь",
+    "access": "Доступ",
+    "viewOnly": "Только просмотр",
+    "canEdit": "Может редактировать",
+    "canManage": "Может управлять",
+    "description": "Описание",
     "owner": "Yours"
   }
 }

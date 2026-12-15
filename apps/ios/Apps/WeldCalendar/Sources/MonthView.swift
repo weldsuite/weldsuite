@@ -32,6 +32,7 @@ struct MonthView: View {
                 MonthScroll(store: store, nav: nav, mode: nav.monthMode, visible: $visible)
             }
         }
+        .eventsFailure(store: store)
         .backTitle(AppleDates.month(month), back: String(month.year))
         .calendarHeader(store: store, nav: nav, newDay: nav.focus) {
             ModePicker(selection: $nav.monthMode, modes: MonthMode.allCases, title: { $0.title }, image: { $0.image })
