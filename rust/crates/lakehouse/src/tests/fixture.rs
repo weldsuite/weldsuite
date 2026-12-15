@@ -120,7 +120,7 @@ impl TestLake {
 
     pub(crate) fn engine(&self) -> QueryEngine {
         QueryEngine::new(
-            self.lake.catalog_arc(),
+            &self.lake,
             QueryLimits {
                 metadata_ttl: std::time::Duration::ZERO,
                 ..QueryLimits::default()

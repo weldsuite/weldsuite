@@ -181,6 +181,7 @@ maxminddb = { version = "0.33.0", default-features = false }
 # crate that records, the exporter for the binary only.
 metrics = { version = "0.24.6", default-features = false }
 metrics-exporter-prometheus = { version = "0.18.3", default-features = false }
+moka = { version = "0.12.16", default-features = false, features = ["sync"] }
 png = "0.18.1"
 # The Public Suffix List, compiled in: WeldPass matches a login to a page only
 # above a public suffix (`github.io`, `co.uk`), as tldts does in TypeScript.
@@ -222,6 +223,7 @@ zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2
 tower = "0.5.3"
 tower-http = "0.7.1"
 tracing = "0.1.44"
+typetag = "0.2.23"
 tracing-opentelemetry = { version = "0.34.0", default-features = false }
 tracing-subscriber = { version = "0.3.23", default-features = false }
 unicode-normalization = "0.1.26"

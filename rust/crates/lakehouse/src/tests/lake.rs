@@ -18,10 +18,10 @@ use crate::rows::rows_to_batch;
 use crate::writer::write_data_files;
 use crate::{Erasure, LakehouseError, PanelTable, ReplaceFiles, STREAM_SEQ_PROPERTY, partitions};
 
-const NOV_1: i32 = 20_758;
+pub(super) const NOV_1: i32 = 20_758;
 const NOV_3: i32 = 20_760;
 
-fn rows_of(rows: &[Value], workspace: &str, day: &str) -> Vec<Value> {
+pub(super) fn rows_of(rows: &[Value], workspace: &str, day: &str) -> Vec<Value> {
     rows.iter()
         .filter(|row| {
             row["workspace_id"] == workspace
@@ -31,7 +31,7 @@ fn rows_of(rows: &[Value], workspace: &str, day: &str) -> Vec<Value> {
         .collect()
 }
 
-async fn count(lake: &TestLake, sql: &str) -> i64 {
+pub(super) async fn count(lake: &TestLake, sql: &str) -> i64 {
     let result = lake
         .engine()
         .query(sql)
@@ -45,7 +45,7 @@ async fn count(lake: &TestLake, sql: &str) -> i64 {
         .value(0)
 }
 
-async fn strings(lake: &TestLake, sql: &str) -> Vec<String> {
+pub(super) async fn strings(lake: &TestLake, sql: &str) -> Vec<String> {
     let result = lake
         .engine()
         .query(sql)

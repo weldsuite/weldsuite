@@ -7,8 +7,16 @@
 //!
 //! An install without the panel store has no engine, and reports answer
 //! 503 as panel-api does without its Basin settings.
+//!
+//! Limits come from `PANEL_QUERY_*` (`crate::panel_store`); one report sends
+//! at most one statement fewer than the pod runs at once, so another
+//! report always finds a slot. Each statement is timed into
+//! `weldsuite_panel_statement_duration_seconds{statement,outcome}` (its
+//! name, like `web.summary`; never its SQL), and one slower than
+//! [`SLOW_STATEMENT`] is logged with its name, time and rows.
 
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use tokio::sync::OnceCell;
 use weldsuite_db::PgPool;
@@ -18,6 +26,23 @@ use weldsuite_panel::engine::{EngineError, PanelSqlQuery, PanelSqlResult};
 use weldsuite_ports::BoxFuture;
 
 use crate::panel_store::PanelStoreConfig;
+
+/// Seconds a report's statement took, waiting for a slot included.
+pub(crate) const STATEMENT_DURATION: &str = "weldsuite_panel_statement_duration_seconds";
+
+/// A statement this slow is logged.
+const SLOW_STATEMENT: Duration = Duration::from_secs(2);
+
+/// The statement's name as a metric label: the compiler's names (`web.summary`,
+/// `funnel.steps`, `explain.d3`) are few; anything else is `other`.
+fn statement_label(name: &str) -> &str {
+    let known = !name.is_empty()
+        && name.len() <= 48
+        && name
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b'-'));
+    if known { name } else { "other" }
+}
 
 /// DataFusion over the panel store.
 pub(crate) struct LakehouseSql {
@@ -31,7 +56,7 @@ pub(crate) struct LakehouseSql {
 impl LakehouseSql {
     pub(crate) fn new(lake: Lakehouse, limits: QueryLimits) -> Self {
         Self {
-            engine: QueryEngine::new(lake.catalog_arc(), limits),
+            engine: QueryEngine::new(&lake, limits),
             lake,
             tables: OnceCell::new(),
         }
@@ -53,11 +78,35 @@ impl LakehouseSql {
 impl AnalyticsSql for LakehouseSql {
     fn execute(&self, query: PanelSqlQuery) -> BoxFuture<'_, Result<PanelSqlResult, EngineError>> {
         Box::pin(async move {
-            self.rows(&query.sql).await.map_err(|error| {
+            let started = Instant::now();
+            let result = self.rows(&query.sql).await;
+            let elapsed = started.elapsed();
+            let outcome = match &result {
+                Ok(_) => "ok",
+                Err(LakehouseError::Timeout) => "timeout",
+                Err(_) => "error",
+            };
+            let statement = statement_label(&query.name).to_owned();
+            metrics::histogram!(STATEMENT_DURATION, "statement" => statement, "outcome" => outcome)
+                .record(elapsed.as_secs_f64());
+            if elapsed >= SLOW_STATEMENT {
+                tracing::warn!(
+                    name = %query.name,
+                    elapsed_ms = u64::try_from(elapsed.as_millis()).unwrap_or(u64::MAX),
+                    rows = result.as_ref().map_or(0, |rows| rows.rows.len()),
+                    outcome,
+                    "panel: slow statement"
+                );
+            }
+            result.map_err(|error| {
                 tracing::warn!(name = %query.name, %error, "panel: a statement failed");
                 Box::new(error) as EngineError
             })
         })
+    }
+
+    fn parallelism(&self) -> usize {
+        self.engine.limits().concurrent.saturating_sub(1).max(1)
     }
 }
 
@@ -73,7 +122,7 @@ pub(crate) fn engine(
     };
     let lake = config.lakehouse(master.clone())?;
     Ok(Some(
-        Arc::new(LakehouseSql::new(lake, QueryLimits::default())) as Arc<dyn AnalyticsSql>,
+        Arc::new(LakehouseSql::new(lake, config.query.clone())) as Arc<dyn AnalyticsSql>,
     ))
 }
 
@@ -140,5 +189,43 @@ mod tests {
         );
         assert_eq!(result.bytes_scanned, None);
         scratch.finish().await;
+    }
+
+    #[test]
+    fn labels_statements_by_their_compiler_name_only() {
+        assert_eq!(statement_label("web.summary"), "web.summary");
+        assert_eq!(statement_label("explain.d3"), "explain.d3");
+        assert_eq!(statement_label("export_events"), "export_events");
+        assert_eq!(statement_label("SELECT 1"), "other");
+        assert_eq!(statement_label(""), "other");
+    }
+
+    /// One report leaves a slot to the others; a pod with one slot still
+    /// runs statements one by one.
+    #[tokio::test]
+    async fn a_report_takes_one_slot_fewer_than_the_pod_has() {
+        // Nothing is sent: the pool connects on first use.
+        let pool = sqlx::postgres::PgPoolOptions::new()
+            .connect_lazy("postgres://nobody@127.0.0.1:1/none")
+            .expect("a lazy pool");
+        let lake = Lakehouse::new(
+            pool,
+            &weldsuite_lakehouse::LakehouseConfig {
+                catalog_name: "test".into(),
+                warehouse: "file:/nowhere".into(),
+                storage: std::collections::HashMap::new(),
+            },
+        )
+        .expect("a store");
+        for (slots, share) in [(4, 3), (2, 1), (1, 1)] {
+            let sql = LakehouseSql::new(
+                lake.clone(),
+                QueryLimits {
+                    concurrent: slots,
+                    ..QueryLimits::default()
+                },
+            );
+            assert_eq!(sql.parallelism(), share, "{slots} slots");
+        }
     }
 }

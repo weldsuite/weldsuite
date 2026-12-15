@@ -8,13 +8,15 @@ use std::collections::HashMap;
 use super::context::PanelQueryContext;
 use super::paths::cleaned_path;
 use super::result_range::to_resolved_range;
-use super::rows::{PanelError, PanelSqlExecutor, PanelSqlQuery, Row, Runner, to_number, to_text};
+use super::rows::{
+    PanelError, PanelSqlExecutor, PanelSqlQuery, Row, Runner, SETTLED_AFTER_MS, to_number, to_text,
+};
 use super::scope::{
     EventsScope, ScopeOptions, ScopeUse, event_with_filters, events_scope, scope_needs,
 };
 use super::sql::{LIKE_ESCAPE, QueryResult, int, like_pattern, lit};
 use super::time::{
-    ResolvedRange, TimeBounds, bucket_label, bucket_labels, bucket_sql, previous_bounds,
+    ResolvedRange, TimeBounds, bucket_label, bucket_labels, bucket_sql, previous_bounds, query_now,
     resolve_range,
 };
 use crate::js;
@@ -428,6 +430,72 @@ fn dimension_query(
     ))
 }
 
+/// Every breakdown panel in one statement: one scan of the range's page
+/// views, grouped by each dimension at once (`GROUPING SETS`), each set's
+/// top `limit` kept. `dimension` is the set's place in `defs`. The same rows
+/// as a [`dimension_query`] per panel: a dimension that leaves out rows
+/// without a value drops its null group, which is all those rows made.
+fn breakdowns_query(
+    defs: &[DimensionDef],
+    ctx: &PanelQueryContext,
+    range: &ResolvedRange,
+    spec: &WebSpec,
+) -> QueryResult<PanelSqlQuery> {
+    let scope = spec_scope(spec, ctx, range, range.bounds())?;
+    let filter = [format!("e.name = {}", pageview()?)];
+    let columns: Vec<String> = defs
+        .iter()
+        .enumerate()
+        .map(|(i, def)| format!("{} AS d{i}", def.expr))
+        .collect();
+    let sets: Vec<String> = (0..defs.len()).map(|i| format!("(d{i})")).collect();
+    let case = |pick: &dyn Fn(usize) -> String| {
+        let arms: Vec<String> = (0..defs.len())
+            .map(|i| format!("WHEN GROUPING(d{i}) = 0 THEN {}", pick(i)))
+            .collect();
+        format!("CASE {} END", arms.join(" "))
+    };
+    let not_null: Vec<String> = defs
+        .iter()
+        .enumerate()
+        .filter(|(_, def)| def.not_null)
+        .map(|(i, _)| i.to_string())
+        .collect();
+    let keep = if not_null.is_empty() {
+        String::new()
+    } else {
+        format!(
+            " WHERE NOT (dimension IN ({}) AND value IS NULL)",
+            not_null.join(", ")
+        )
+    };
+    let sql = format!(
+        "SELECT dimension, value, visitors, events FROM (SELECT dimension, value, visitors, events, \
+         ROW_NUMBER() OVER (PARTITION BY dimension ORDER BY visitors DESC, events DESC) AS rn \
+         FROM (SELECT {dimension} AS dimension, {value} AS value, COUNT(DISTINCT p) AS visitors, \
+         COUNT(*) AS events FROM (SELECT {columns}, {person} AS p FROM {from} {where_sql}) d \
+         GROUP BY GROUPING SETS ({sets})) g{keep}) r WHERE rn <= {limit} ORDER BY dimension, rn",
+        dimension = case(&|i| i.to_string()),
+        value = case(&|i| format!("d{i}")),
+        columns = columns.join(", "),
+        person = scope.person,
+        from = scope.from,
+        where_sql = scope.where_sql(&filter),
+        sets = sets.join(", "),
+        limit = int(spec.limit, 50)?,
+    );
+    Ok(PanelSqlQuery::new(
+        "web.breakdowns",
+        sql,
+        &["dimension", "value", "visitors", "events"],
+    ))
+}
+
+/// The engine ran out of the memory one statement may hold.
+fn out_of_memory(error: &(dyn std::error::Error + Send + Sync)) -> bool {
+    error.to_string().contains("Resources exhausted")
+}
+
 /// Every goal as a conditional count over one scan of the events that reach any goal.
 fn goals_query(
     ctx: &PanelQueryContext,
@@ -601,37 +669,63 @@ pub async fn run_web<E: PanelSqlExecutor + ?Sized>(
         .filter(|def| panels.contains(&def.key))
         .collect();
 
-    let mut queries = vec![
-        summary_query("web.summary", ctx, &range, range.bounds(), spec)?,
-        series_query("web.series", ctx, &range, range.bounds(), interval, spec)?,
-    ];
-    if panels.contains(&WebPanel::EntryExitPages) {
-        queries.push(entry_exit_query(ctx, &range, spec)?);
-    }
-    for def in &defs {
-        queries.push(dimension_query(def, ctx, &range, spec)?);
-    }
-    if let Some(goals) = goals_query(ctx, &range, spec)? {
-        queries.push(goals);
-    }
-    if let Some(previous) = previous {
-        queries.push(summary_query(
-            "web.summary.previous",
-            ctx,
-            &range,
-            previous,
-            spec,
-        )?);
-        queries.push(series_query(
-            "web.series.previous",
-            ctx,
-            &range,
-            previous,
-            interval,
-            spec,
-        )?);
-    }
-    let results = runner.run(&queries).await?;
+    // The breakdowns in one statement, or one each when that one runs out
+    // of memory (a very busy project), as they were before.
+    let combine = defs.len() > 1;
+    let build = |combined: bool| -> QueryResult<Vec<PanelSqlQuery>> {
+        let mut queries = vec![
+            summary_query("web.summary", ctx, &range, range.bounds(), spec)?,
+            series_query("web.series", ctx, &range, range.bounds(), interval, spec)?,
+        ];
+        if panels.contains(&WebPanel::EntryExitPages) {
+            queries.push(entry_exit_query(ctx, &range, spec)?);
+        }
+        if combined {
+            queries.push(breakdowns_query(&defs, ctx, &range, spec)?);
+        } else {
+            for def in &defs {
+                queries.push(dimension_query(def, ctx, &range, spec)?);
+            }
+        }
+        if let Some(goals) = goals_query(ctx, &range, spec)? {
+            queries.push(goals);
+        }
+        if let Some(previous) = previous {
+            queries.push(summary_query(
+                "web.summary.previous",
+                ctx,
+                &range,
+                previous,
+                spec,
+            )?);
+            queries.push(series_query(
+                "web.series.previous",
+                ctx,
+                &range,
+                previous,
+                interval,
+                spec,
+            )?);
+        }
+        Ok(queries)
+    };
+    // A range that ended a while ago reads data that no longer changes; so
+    // does the previous period of one that didn't.
+    let settled_before = query_now(ctx) - SETTLED_AFTER_MS;
+    let all_settled = range.to <= settled_before;
+    let previous_settled = previous.is_some_and(|previous| previous.to <= settled_before);
+    let settled = |query: &PanelSqlQuery| {
+        all_settled || (previous_settled && query.name.ends_with(".previous"))
+    };
+    let mut queries = build(combine)?;
+    let results = match runner.run_settled(&queries, &settled).await {
+        Ok(results) => results,
+        Err(PanelError::Engine(error)) if combine && out_of_memory(error.as_ref()) => {
+            queries = build(false)?;
+            runner.run_settled(&queries, &settled).await?
+        }
+        Err(error) => return Err(error),
+    };
     let empty: Vec<Row> = Vec::new();
     let at = |name: &str| -> &[Row] {
         queries
@@ -640,7 +734,22 @@ pub async fn run_web<E: PanelSqlExecutor + ?Sized>(
             .and_then(|i| results.get(i))
             .map_or(empty.as_slice(), Vec::as_slice)
     };
-    let list = |key: WebPanel| breakdown_from(at(&format!("web.{key}")));
+    // The combined statement's rows, back to their panels.
+    let mut split: HashMap<WebPanel, Vec<Row>> = HashMap::new();
+    for row in at("web.breakdowns") {
+        let index = to_number(row.get("dimension"));
+        let def = (index >= 0.0).then(|| defs.get(index as usize)).flatten();
+        if let Some(def) = def {
+            split.entry(def.key).or_default().push(row.clone());
+        }
+    }
+    let rows_of = |key: WebPanel| -> &[Row] {
+        match split.get(&key) {
+            Some(rows) => rows.as_slice(),
+            None => at(&format!("web.{key}")),
+        }
+    };
+    let list = |key: WebPanel| breakdown_from(rows_of(key));
     let optional = |key: WebPanel| panels.contains(&key).then(|| list(key));
 
     let totals = totals_from(at("web.summary"));

@@ -19,6 +19,14 @@
 //! | `weldsuite_job_duration_seconds` | `job` | as above |
 //! | `weldsuite_mta_messages_total` | `pool`, `outcome` (`delivered`, `deferred`, `bounced`) | `mta` (`weldsuite_mta::monitoring`) |
 //! | `weldsuite_mta_warmup_capped_total` | `pool`, `decision` (`held`, `sent`) | `mta`: recipients over their IP's warm-up cap, held for the next UTC day or sent anyway (a soft pool) |
+//! | `weldsuite_panel_statement_duration_seconds` | `statement` (the compiler's name, e.g. `web.summary`), `outcome` (`ok`, `timeout`, `error`) | `serve`: one WeldPanel report statement, waiting for a slot included ([`crate::panel_sql`]) |
+//! | `weldsuite_panel_query_wait_seconds` | | `serve`: how long a statement waited for one of the pod's query slots (`weldsuite_lakehouse::QueryEngine`) |
+//! | `weldsuite_panel_queries_running` | | `serve`: statements running now |
+//! | `weldsuite_panel_query_cache_total` | `layer` (`report`, `statement`), `outcome` (`hit`, `miss`, `error`) | `serve`: report answers from the two-minute cache, settled statements from the cache kept until the night (`weldsuite_panel::engine`) |
+//! | `weldsuite_panel_table_loads_total` | `table` | `serve`: a table's metadata loaded again because it changed |
+//! | `weldsuite_panel_table_data_files` | `table` | `serve`: as of the last load; also `weldsuite_panel_table_manifests`, `weldsuite_panel_table_snapshots` and `weldsuite_panel_table_bytes` |
+//! | `weldsuite_panel_store_requests_total` | `op` (`get`, `head`, `put`, `delete`), `status` (`ok`, `error`) | `serve`, `consume`: WeldPanel's requests to its bucket (Hetzner allows 750 a second) |
+//! | `weldsuite_panel_metadata_cache_total` | `outcome` (`hit`, `miss`) | `serve`, `consume`: Iceberg manifests and table metadata read from memory instead of the bucket |
 //!
 //! `route` is the route's template (axum's `MatchedPath`, e.g.
 //! `/api/crm/contacts/{id}`), never the path a client sent: `static` for the
@@ -61,6 +69,13 @@ const HTTP_BUCKETS: [f64; 11] = [
 /// minutes (an import, a payroll run).
 const JOB_BUCKETS: [f64; 12] = [
     0.1, 0.5, 1.0, 5.0, 15.0, 30.0, 60.0, 120.0, 300.0, 600.0, 1800.0, 3600.0,
+];
+
+/// WeldPanel statement and slot wait durations, in seconds: most take a
+/// moment, a busy project's year of events many seconds (the timeout is 30
+/// by default).
+const PANEL_QUERY_BUCKETS: [f64; 12] = [
+    0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0, 30.0, 60.0,
 ];
 
 /// How often the pools are sampled.
@@ -111,7 +126,17 @@ pub(crate) fn builder() -> PrometheusBuilder {
             .expect("the bucket lists are not empty")
     };
     let builder = buckets(PrometheusBuilder::new(), HTTP_DURATION, &HTTP_BUCKETS);
-    buckets(builder, weldsuite_ports::JOB_DURATION_METRIC, &JOB_BUCKETS)
+    let builder = buckets(builder, weldsuite_ports::JOB_DURATION_METRIC, &JOB_BUCKETS);
+    let builder = buckets(
+        builder,
+        crate::panel_sql::STATEMENT_DURATION,
+        &PANEL_QUERY_BUCKETS,
+    );
+    buckets(
+        builder,
+        weldsuite_lakehouse::QUERY_WAIT_METRIC,
+        &PANEL_QUERY_BUCKETS,
+    )
 }
 
 /// Set once [`start`] installed the recorder.
@@ -405,6 +430,30 @@ pub(crate) mod tests {
         );
         assert!(
             text.contains(r#"weldsuite_job_runs_total{job="sign.finalize",outcome="error"} 1"#),
+            "{text}"
+        );
+    }
+
+    #[tokio::test]
+    async fn panel_statements_and_slot_waits_are_histograms() {
+        let local = LocalMetrics::new();
+        let _guard = local.guard();
+        metrics::histogram!(
+            crate::panel_sql::STATEMENT_DURATION,
+            "statement" => "web.summary",
+            "outcome" => "ok"
+        )
+        .record(1.7);
+        metrics::histogram!(weldsuite_lakehouse::QUERY_WAIT_METRIC).record(0.02);
+        let text = local.render();
+        assert!(
+            text.contains(
+                r#"weldsuite_panel_statement_duration_seconds_bucket{statement="web.summary",outcome="ok",le="2.5"} 1"#
+            ),
+            "{text}"
+        );
+        assert!(
+            text.contains(r#"weldsuite_panel_query_wait_seconds_bucket{le="0.025"} 1"#),
             "{text}"
         );
     }

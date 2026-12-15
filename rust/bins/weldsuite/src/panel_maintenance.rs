@@ -29,9 +29,12 @@
 //!    rules do ([`REPLAY_LIFECYCLE`]): recording chunks with their tier,
 //!    a favourite's `keep/` copies after their own 13 months (never with
 //!    the originals), heatmap snapshots after 90 days.
-//! 3. **Compaction** of every partition with two or more small files.
-//! 4. **Snapshot expiry** (older than a day, keeping the newest ten), and the
-//!    files only expired snapshots used.
+//! 3. **Compaction** of every partition with two or more small files (by
+//!    day, `weldsuite cron panel-compact` keeps today's and yesterday's
+//!    partitions small: `crate::panel_compact`).
+//! 4. **Snapshot expiry** (older than a day, keeping the newest ten and any
+//!    that was current in the last ten minutes), and the files only expired
+//!    snapshots used.
 //! 5. **The orphan sweep:** files under each table that no metadata names
 //!    and that are older than three days (what a crash between writing and
 //!    committing leaves).
@@ -500,9 +503,17 @@ pub(crate) async fn run(
     let older_than_ms = ms(now) - millis(settings.snapshot_age);
     let mut expired_snapshots = 0_usize;
     let mut deleted_files = 0_usize;
+    // Kept as well: what a query may still be reading (`panel_compact`).
+    let superseded_before_ms =
+        ms(now) - millis(crate::panel_compact::CompactSettings::default().superseded_grace);
     for table in PanelTable::ALL {
         match lake
-            .expire_snapshots(table, older_than_ms, settings.retain_snapshots)
+            .expire_settled_snapshots(
+                table,
+                older_than_ms,
+                superseded_before_ms,
+                settings.retain_snapshots,
+            )
             .await
         {
             Ok(outcome) => {

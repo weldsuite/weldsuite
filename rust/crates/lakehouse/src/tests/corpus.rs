@@ -15,7 +15,7 @@ use serde_json::Value;
 
 use super::fixture::test_lake;
 
-fn corpus_path() -> PathBuf {
+pub(super) fn corpus_path() -> PathBuf {
     std::env::var_os("PANEL_SQL_CORPUS").map_or_else(
         || {
             PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -26,13 +26,13 @@ fn corpus_path() -> PathBuf {
 }
 
 /// One statement of the corpus.
-struct Statement {
-    label: String,
-    sql: String,
-    columns: Vec<String>,
+pub(super) struct Statement {
+    pub(super) label: String,
+    pub(super) sql: String,
+    pub(super) columns: Vec<String>,
 }
 
-fn statements(corpus: &Value) -> Vec<Statement> {
+pub(super) fn statements(corpus: &Value) -> Vec<Statement> {
     let mut out = Vec::new();
     for entry in corpus["entries"].as_array().into_iter().flatten() {
         let id = entry["id"].as_str().unwrap_or("?");
@@ -79,7 +79,7 @@ async fn every_corpus_statement_runs_on_datafusion() {
     lake.seed().await;
     // The tables don't change: load their metadata once.
     let engine = crate::QueryEngine::new(
-        lake.lake.catalog_arc(),
+        &lake.lake,
         crate::QueryLimits {
             metadata_ttl: std::time::Duration::from_secs(3600),
             ..crate::QueryLimits::default()

@@ -310,6 +310,22 @@ config:
     # missing one); without it, change an existing stream by hand:
     # nats stream edit PANEL_EVENTS --max-age 7d.
     eventsMaxAgeDays: 7
+    # Report queries, which each server pod runs itself (DataFusion over the
+    # Iceberg tables, ADR EVT-019). concurrency: queries at once per pod (one
+    # report sends one fewer at a time, so another report still gets a
+    # slot); memoryMb: what one query may hold for hash tables, sorts and
+    # aggregates before it fails (the web report then asks again per panel);
+    # timeoutSeconds: how long one may run; targetPartitions: DataFusion's
+    # threads per query. concurrency × memoryMb has to fit the server's
+    # memory limit (resources) next to the rest of the pod: the geo database
+    # (about 125 MB), cached table metadata (up to 64 MB) and the server
+    # itself. These fit the default 768Mi; with more, raise concurrency
+    # first. Empty: the server's own defaults (4, 256, 30, 4).
+    query:
+      concurrency: 3
+      memoryMb: 128
+      timeoutSeconds: 30
+      targetPartitions: 4
     # Visitor geo (country, region, city) for events that come without a
     # proxy's geo headers (X-WeldPanel-Country/-Region/-City, Vercel's
     # x-vercel-ip-*): the server looks the client address up in a MaxMind DB
@@ -2006,7 +2022,8 @@ networkPolicy:
 
 # Scheduled jobs (the workers' Cron Triggers), one CronJob each running
 # `weldsuite cron <name>` with the server's environment. A run that is still
-# going when the next is due is left alone (concurrencyPolicy: Forbid).
+# going when the next is due is left alone (concurrencyPolicy: Forbid). A
+# job's own `resources` replace cron.resources below.
 cron:
   # Remove a finished run (its Job and pods) this long after it ended. A
   # CronJob keeps its last three failed runs, and only a newer failure
@@ -2189,6 +2206,24 @@ cron:
       enabled: true
       schedule: "45 2 * * *"
       activeDeadlineSeconds: 7200
+    # WeldPanel's daytime table upkeep (config.panel): today's and
+    # yesterday's small files compacted, small manifests merged, snapshots
+    # older than an hour expired, so reports read few files between nights.
+    # Skips the nightly run's window (02:30 to 05:00 UTC). Reads the master
+    # database; does nothing without the panel bucket.
+    panel-compact:
+      enabled: true
+      schedule: "*/15 * * * *"
+      activeDeadlineSeconds: 840
+      # A batch of small files rewritten at once (up to 32 MB of Parquet)
+      # and the tables' metadata held in memory (up to 64 MB) need more
+      # than cron.resources gives.
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          memory: 512Mi
     # WeldPanel: the alerts, scheduled reports and raw exports the master
     # panel_schedule_registry lists as due (only those workspaces' tenant
     # databases are opened), and the custom collector domains still pending;

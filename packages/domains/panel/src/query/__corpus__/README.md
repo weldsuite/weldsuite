@@ -59,19 +59,19 @@ the end of the range.
 
 ## Regenerating
 
-`corpus.test.ts` rebuilds the corpus from `cases.ts` and fails when the file is
-stale. The failure lists the ids that are new, removed or changed. To rewrite
-the file:
+The TypeScript compiler that wrote this file is gone; the Rust compiler
+(`rust/crates/panel-domain`) is the only one. When a compiler change is meant
+to change statements, rewrite the entries it affects from the Rust compiler:
 
 ```bash
-UPDATE_SQL_CORPUS=1 pnpm --filter @weldsuite/panel-domain test corpus
+PANEL_CORPUS_BLESS=1 cargo test -p weldsuite-panel-domain --test corpus
 ```
 
-In PowerShell, run `$env:UPDATE_SQL_CORPUS=1` first.
+In PowerShell, run `$env:PANEL_CORPUS_BLESS=1` first. Only `compiler`
+entries' `statements` change; inputs, ids and the `panel-api` entries stay as
+they are. Review the diff and commit the JSON with the compiler change that
+caused it. Without the variable the test fails on any difference.
 
-Commit the JSON with the compiler change that caused it. The Rust tests read
-the committed file.
-
-To cover a new branch, add a case to `cases.ts`. If panel-api changes one of
-the statements it writes itself, change the matching builder in
-`panel-api.ts`.
+The lakehouse tests (`rust/crates/lakehouse`) plan and run every statement on
+DataFusion: over Iceberg with `WELDSUITE_TEST_DATABASE_URL`, and the web
+report's statements over the fixture in memory without it.

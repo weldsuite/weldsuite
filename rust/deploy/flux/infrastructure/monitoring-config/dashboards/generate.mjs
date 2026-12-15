@@ -659,6 +659,115 @@ dashboards['weldsuite-api'] = dashboard(
   [routeVar],
 );
 
+// ---- WeldPanel queries (the server's report engine and its bucket) -------------
+
+reset();
+const STATEMENTS = 'weldsuite_panel_statement_duration_seconds';
+const CACHE = 'weldsuite_panel_query_cache_total';
+const STORE = 'weldsuite_panel_store_requests_total';
+const METADATA = 'weldsuite_panel_metadata_cache_total';
+dashboards['weldpanel-queries'] = dashboard(
+  'weldsuite-weldpanel-queries',
+  'WeldPanel queries',
+  'WeldPanel reports: statement time, waiting for a slot, the caches, the Iceberg tables\' shape and the requests to the bucket.',
+  [
+    row('Reports'),
+    stat('Statements / s', S(4), [{ expr: `sum(rate(${STATEMENTS}_count[5m]))` }], { unit: 'ops', decimals: 2 }),
+    stat('p95 statement', S(4), [{ expr: `histogram_quantile(0.95, sum by (le) (rate(${STATEMENTS}_bucket[5m])))` }], {
+      unit: 's',
+      thresholds: steps([2, 'orange'], [10, 'red']),
+      noValue: 'no reports',
+    }),
+    stat('Timeouts and errors', S(4), [{ expr: `(sum(rate(${STATEMENTS}_count{outcome!="ok"}[5m])) or vector(0)) / clamp_min(sum(rate(${STATEMENTS}_count[5m])), 1e-9)` }], {
+      unit: 'percentunit',
+      decimals: 1,
+      thresholds: steps([0.01, 'orange'], [0.05, 'red']),
+    }),
+    stat('p95 wait for a slot', S(4), [{ expr: 'histogram_quantile(0.95, sum by (le) (rate(weldsuite_panel_query_wait_seconds_bucket[5m])))' }], {
+      unit: 's',
+      thresholds: steps([0.5, 'orange'], [2, 'red']),
+      noValue: 'no reports',
+      description: 'Statements queue for the pod\'s query slots (config.panel.query.concurrency).',
+    }),
+    stat('Report cache hits (1 h)', S(4), [{ expr: `sum(rate(${CACHE}{layer="report", outcome="hit"}[1h])) / clamp_min(sum(rate(${CACHE}{layer="report"}[1h])), 1e-9)` }], {
+      unit: 'percentunit',
+      decimals: 0,
+      noValue: 'no reports',
+      description: 'Whole reports answered from the two-minute cache.',
+    }),
+    stat('Settled statement hits (1 h)', S(4), [{ expr: `sum(rate(${CACHE}{layer="statement", outcome="hit"}[1h])) / clamp_min(sum(rate(${CACHE}{layer="statement"}[1h])), 1e-9)` }], {
+      unit: 'percentunit',
+      decimals: 0,
+      noValue: 'no reports',
+      description: 'Statements over days that no longer change, answered from the cache kept until the night\'s upkeep.',
+    }),
+    ts('p95 by statement (top 10)', place(12, 8), [{ expr: `topk(10, histogram_quantile(0.95, sum by (le, statement) (rate(${STATEMENTS}_bucket[$__rate_interval]))))`, legendFormat: '{{statement}}' }], {
+      unit: 's',
+    }),
+    ts('Statements by outcome', place(12, 8), [{ expr: `sum by (outcome) (rate(${STATEMENTS}_count[$__rate_interval]))`, legendFormat: '{{outcome}}' }], {
+      unit: 'ops',
+    }),
+    ts(
+      'Running and waiting',
+      place(12, 8),
+      [
+        { expr: 'sum by (pod) (weldsuite_panel_queries_running)', legendFormat: '{{pod}} running' },
+        { expr: 'histogram_quantile(0.95, sum by (le) (rate(weldsuite_panel_query_wait_seconds_bucket[$__rate_interval])))', legendFormat: 'p95 wait (s)' },
+      ],
+      { decimals: 1 },
+    ),
+    ts('Cache answers', place(12, 8), [{ expr: `sum by (layer, outcome) (rate(${CACHE}[$__rate_interval]))`, legendFormat: '{{layer}} {{outcome}}' }], {
+      unit: 'ops',
+    }),
+    row('Tables'),
+    ts('Data files', place(12, 8), [{ expr: 'max by (table) (weldsuite_panel_table_data_files)', legendFormat: '{{table}}' }], {
+      decimals: 0,
+      description: 'Every query plans over these: the 15-minute compaction keeps today\'s small files few.',
+    }),
+    ts('Manifests', place(12, 8), [{ expr: 'max by (table) (weldsuite_panel_table_manifests)', legendFormat: '{{table}}' }], {
+      decimals: 0,
+      description: 'One per writer commit until compaction merges them; each is read when a table changed.',
+    }),
+    ts('Snapshots', place(12, 8), [{ expr: 'max by (table) (weldsuite_panel_table_snapshots)', legendFormat: '{{table}}' }], { decimals: 0 }),
+    ts('Size', place(12, 8), [{ expr: 'max by (table) (weldsuite_panel_table_bytes)', legendFormat: '{{table}}' }], { unit: 'bytes' }),
+    ts('Table loads', place(12, 8), [{ expr: 'sum by (table) (rate(weldsuite_panel_table_loads_total[$__rate_interval]))', legendFormat: '{{table}}' }], {
+      unit: 'ops',
+      description: 'A table\'s metadata read again because a commit changed it.',
+    }),
+    ts(
+      'Metadata cache hits',
+      place(12, 8),
+      [{ expr: `sum(rate(${METADATA}{outcome="hit"}[$__rate_interval])) / clamp_min(sum(rate(${METADATA}[$__rate_interval])), 1e-9)`, legendFormat: 'hit share' }],
+      { unit: 'percentunit', min: 0, max: 1, legend: 'list' },
+    ),
+    row('Bucket'),
+    stat('Bucket requests / s', S(6), [{ expr: `sum(rate(${STORE}[5m]))` }], {
+      unit: 'reqps',
+      thresholds: steps([300, 'orange'], [600, 'red']),
+      description: 'Every pod\'s WeldPanel requests to its bucket; Hetzner Object Storage allows 750 a second per bucket.',
+    }),
+    stat('Bucket errors (5 min)', S(6), [{ expr: `sum(increase(${STORE}{status="error"}[5m]))` }], {
+      decimals: 0,
+      thresholds: steps([1, 'orange'], [20, 'red']),
+    }),
+    stat('Compaction last ran', S(6), [{ expr: 'time() - max(kube_cronjob_status_last_successful_time{namespace="weldsuite", cronjob=~".*panel-compact"})' }], {
+      unit: 's',
+      thresholds: steps([1800, 'orange'], [7200, 'red']),
+      noValue: 'never',
+      description: 'The panel-compact CronJob runs every 15 minutes outside the nightly upkeep (02:30 to 05:00 UTC).',
+    }),
+    stat('Upkeep last ran', S(6), [{ expr: 'time() - max(kube_cronjob_status_last_successful_time{namespace="weldsuite", cronjob=~".*panel-maintenance"})' }], {
+      unit: 's',
+      thresholds: steps([26 * 3600, 'orange'], [50 * 3600, 'red']),
+      noValue: 'never',
+    }),
+    ts('Bucket requests by pod and kind', place(24, 8), [{ expr: `sum by (pod, op) (rate(${STORE}[$__rate_interval]))`, legendFormat: '{{pod}} {{op}}' }], {
+      unit: 'reqps',
+      stack: true,
+    }),
+  ],
+);
+
 // ---- WeldSuite public endpoints -------------------------------------------------
 
 reset();

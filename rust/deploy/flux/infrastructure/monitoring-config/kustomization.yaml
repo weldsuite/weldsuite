@@ -54,3 +54,6 @@ configMapGenerator:
   - name: dashboard-public-endpoints
     namespace: monitoring
     files: [public-endpoints.json=dashboards/public-endpoints.json]
+  - name: dashboard-weldpanel-queries
+    namespace: monitoring
+    files: [weldpanel-queries.json=dashboards/weldpanel-queries.json]

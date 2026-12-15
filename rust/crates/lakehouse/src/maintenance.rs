@@ -37,6 +37,25 @@ pub const SMALL_FILE_BYTES: u64 = 32 * 1024 * 1024;
 /// (Java's `remove_orphan_files` waits three days too).
 pub const ORPHAN_MIN_AGE: Duration = Duration::from_hours(3 * 24);
 
+/// The small files one compaction commit rewrites at most, in bytes: the
+/// rewrite holds about this much in its open Parquet writers.
+pub const COMPACT_BATCH_BYTES: u64 = 32 * 1024 * 1024;
+
+/// What [`Lakehouse::compact_small_files`] did.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Compaction {
+    /// Partitions rewritten.
+    pub partitions: usize,
+    /// Small files removed.
+    pub removed_files: usize,
+    /// Files written in their place.
+    pub added_files: usize,
+    /// Commits made (one per batch of [`COMPACT_BATCH_BYTES`]).
+    pub commits: usize,
+    /// Batches that failed (the others were committed).
+    pub errors: Vec<String>,
+}
+
 /// What expiry did.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ExpireOutcome {
@@ -162,6 +181,114 @@ impl Lakehouse {
         )
         .await
         .map(Some)
+    }
+
+    /// Bin-packs the small files of every partition `wanted(workspace, day)`
+    /// takes that has at least `min_small_files` of them, in commits of at
+    /// most [`COMPACT_BATCH_BYTES`] of small files (one partition at least):
+    /// the daytime compaction, where [`Self::compact_partition`] is one
+    /// commit per partition. Rows are unchanged. A batch that fails is
+    /// reported and the next one tried.
+    pub async fn compact_small_files(
+        &self,
+        table: PanelTable,
+        wanted: impl Fn(&str, Option<i32>) -> bool,
+        min_small_files: usize,
+    ) -> Result<Compaction> {
+        let current = self.load(table).await?;
+        let mut small: BTreeMap<(String, Option<i32>), Vec<DataFile>> = BTreeMap::new();
+        for file in live_files(&current).await? {
+            if file.file_size_in_bytes() >= SMALL_FILE_BYTES {
+                continue;
+            }
+            let Some(workspace) = partition_workspace(file.partition()) else {
+                continue;
+            };
+            let day = partition_day(file.partition());
+            if wanted(workspace, day) {
+                small
+                    .entry((workspace.to_owned(), day))
+                    .or_default()
+                    .push(file);
+            }
+        }
+        let mut batches: Vec<Vec<Vec<DataFile>>> = Vec::new();
+        let mut batch_bytes = 0_u64;
+        for files in small.into_values() {
+            if files.len() < min_small_files.max(2) {
+                continue;
+            }
+            let bytes: u64 = files.iter().map(DataFile::file_size_in_bytes).sum();
+            match batches.last_mut() {
+                Some(batch) if batch_bytes + bytes <= COMPACT_BATCH_BYTES => {
+                    batch_bytes += bytes;
+                    batch.push(files);
+                }
+                _ => {
+                    batch_bytes = bytes;
+                    batches.push(vec![files]);
+                }
+            }
+        }
+        let mut outcome = Compaction::default();
+        for batch in batches {
+            let partitions = batch.len();
+            let remove: HashSet<String> = batch
+                .iter()
+                .flatten()
+                .map(|file| file.file_path().to_owned())
+                .collect();
+            let removed_files = remove.len();
+            match self.rewrite_files(table, &current, remove).await {
+                Ok(added) => {
+                    outcome.partitions += partitions;
+                    outcome.removed_files += removed_files;
+                    outcome.added_files += added;
+                    outcome.commits += 1;
+                }
+                Err(error) => outcome.errors.push(format!(
+                    "compacting {partitions} partitions of {}: {error}",
+                    table.name()
+                )),
+            }
+        }
+        Ok(outcome)
+    }
+
+    /// Rewrites `remove` (live files of `current`) into files of the target
+    /// size and commits the swap: how many files it wrote.
+    async fn rewrite_files(
+        &self,
+        table: PanelTable,
+        current: &Table,
+        remove: HashSet<String>,
+    ) -> Result<usize> {
+        let tasks = planned_tasks(current, &remove).await?;
+        let schema = table_schema(current)?;
+        let mut sink = DataFileSink::new(current)?;
+        let copied: Result<()> = async {
+            for task in tasks.into_values() {
+                let mut batches = read_task(current, task)?;
+                while let Some(batch) = batches.try_next().await? {
+                    sink.write(&with_schema(&schema, &batch)?).await?;
+                }
+            }
+            Ok(())
+        }
+        .await;
+        let add = finish(sink, copied, current).await?;
+        let added = add.len();
+        self.commit_or_clean(
+            table,
+            current,
+            ReplaceFiles {
+                operation: Operation::Replace,
+                remove,
+                add,
+            },
+        )
+        .await?;
+        Ok(added)
     }
 
     /// Rewrites the erasure's workspace's files of `table` without the rows
@@ -379,7 +506,25 @@ impl Lakehouse {
         older_than_ms: i64,
         retain_last: usize,
     ) -> Result<ExpireOutcome> {
+        self.expire_settled_snapshots(table, older_than_ms, i64::MAX, retain_last)
+            .await
+    }
+
+    /// [`Self::expire_snapshots`], keeping as well every snapshot that was
+    /// still current at `superseded_before_ms` or later: a query that
+    /// loaded the table then may still be reading its files. Without it a
+    /// burst of commits (a compaction's batches) could expire the snapshot
+    /// a query started on a moment ago, if it was old.
+    pub async fn expire_settled_snapshots(
+        &self,
+        table: PanelTable,
+        older_than_ms: i64,
+        superseded_before_ms: i64,
+        retain_last: usize,
+    ) -> Result<ExpireOutcome> {
         let before = self.load(table).await?;
+        let older_than_ms = oldest_in_use(before.metadata(), superseded_before_ms)
+            .map_or(older_than_ms, |in_use| older_than_ms.min(in_use));
         let tx = Transaction::new(&before);
         let tx = tx
             .expire_snapshots()
@@ -524,6 +669,33 @@ impl Lakehouse {
             }
         }
     }
+}
+
+/// The timestamp of the oldest snapshot a reader may still be on: walking
+/// the current snapshot's ancestors, the last one whose successor landed at
+/// or after `superseded_before_ms`. Expiry keeps snapshots from that
+/// timestamp on. `None` when no commit landed since then (expiry never
+/// takes the current snapshot).
+fn oldest_in_use(
+    metadata: &iceberg::spec::TableMetadata,
+    superseded_before_ms: i64,
+) -> Option<i64> {
+    let mut newer = metadata.current_snapshot()?;
+    if newer.timestamp_ms() < superseded_before_ms {
+        return None;
+    }
+    let mut oldest = newer.timestamp_ms();
+    while newer.timestamp_ms() >= superseded_before_ms {
+        let Some(older) = newer
+            .parent_snapshot_id()
+            .and_then(|id| metadata.snapshot_by_id(id))
+        else {
+            break;
+        };
+        oldest = older.timestamp_ms();
+        newer = older;
+    }
+    Some(oldest)
 }
 
 /// Closes a rewrite's sink: its data files if the copy went well; else the

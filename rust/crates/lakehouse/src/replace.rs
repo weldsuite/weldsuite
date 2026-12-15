@@ -9,6 +9,13 @@
 //!   `EXISTING`, both keeping their data and file sequence numbers and the
 //!   snapshot that added them; entries already `DELETED` are dropped, and so
 //!   are untouched manifests left with only deleted entries;
+//! - when the snapshot has [`MIN_MANIFESTS_TO_MERGE`] or more data manifests
+//!   under [`MANIFEST_TARGET_BYTES`] (every append adds one), those are
+//!   merged instead, into manifests of about that size per partition spec,
+//!   with the same rules for each entry (Java's `commit.manifest.*`
+//!   defaults, its `ManifestMergeManager`): a scan then reads a few
+//!   manifests, not one per append. [`Lakehouse::merge_manifests`] commits
+//!   only that;
 //! - the added files go in a new manifest, at the new sequence number;
 //! - a new manifest list and snapshot (`replace` for compaction, `overwrite`
 //!   or `delete` otherwise) with the summary's added, deleted and total
@@ -23,6 +30,7 @@
 //!
 //! When upstream ships `RewriteFiles`, this switches to it.
 
+use std::collections::hash_map::Entry;
 use std::collections::{HashMap, HashSet};
 use std::future::Future;
 use std::str::FromStr;
@@ -30,9 +38,10 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use iceberg::io::FileIO;
 use iceberg::spec::{
-    DataFile, MAIN_BRANCH, ManifestContentType, ManifestFile, ManifestListWriter,
-    ManifestWriterBuilder, Operation, Snapshot, SnapshotReference, SnapshotRetention,
-    SnapshotSummaryCollector, Summary, TableMetadata, TableProperties,
+    DataFile, MAIN_BRANCH, Manifest, ManifestContentType, ManifestFile, ManifestListWriter,
+    ManifestWriter, ManifestWriterBuilder, Operation, PartitionSpecRef, SchemaRef, Snapshot,
+    SnapshotReference, SnapshotRetention, SnapshotSummaryCollector, Summary, TableMetadata,
+    TableProperties,
 };
 use iceberg::table::Table;
 use iceberg::{MetadataLocation, TableUpdate};
@@ -46,6 +55,15 @@ use crate::writer::{STREAM_SEQ_PROPERTY, stream_seq_of};
 
 /// How many times a replace starts over after losing the swap.
 const MAX_ATTEMPTS: u32 = 6;
+
+/// The size merged manifests aim for, and below which a manifest is merged
+/// (Java's `commit.manifest.target-size-bytes`).
+pub const MANIFEST_TARGET_BYTES: i64 = 8 * 1024 * 1024;
+
+/// How many small data manifests a snapshot gathers before a replace merges
+/// them. Lower than Java's 100: a manifest is a request to the store, and a
+/// scan reads them all.
+pub const MIN_MANIFESTS_TO_MERGE: usize = 8;
 
 /// One replace: the files to remove (by path) and the files to add.
 #[derive(Debug, Clone)]
@@ -77,6 +95,26 @@ impl Lakehouse {
     ) -> Result<ReplaceOutcome> {
         self.replace_files_with(table, change, |_| async { Ok(()) })
             .await
+    }
+
+    /// Merges the table's small data manifests when there are enough
+    /// ([`MIN_MANIFESTS_TO_MERGE`]): a `replace` commit that changes no data
+    /// file. `None` when there was nothing to merge.
+    pub async fn merge_manifests(&self, table: PanelTable) -> Result<Option<ReplaceOutcome>> {
+        let current = self.load(table).await?;
+        let Some(snapshot) = current.metadata().current_snapshot() else {
+            return Ok(None);
+        };
+        let list = current.manifest_list_reader(snapshot).load().await?;
+        if small_manifests(list.entries()) < MIN_MANIFESTS_TO_MERGE {
+            return Ok(None);
+        }
+        let change = ReplaceFiles {
+            operation: Operation::Replace,
+            remove: HashSet::new(),
+            add: Vec::new(),
+        };
+        self.replace_files(table, &change).await.map(Some)
     }
 
     /// [`Self::replace_files`], running `before_swap(attempt)` between
@@ -200,12 +238,57 @@ async fn stage_into(
     let parent = metadata.current_snapshot();
     if let Some(parent) = parent {
         let list = table.manifest_list_reader(parent).load().await?;
+        let merge = small_manifests(list.entries()) >= MIN_MANIFESTS_TO_MERGE;
+        // Per partition spec: the merged manifest being written, and the
+        // bytes of the manifests merged into it.
+        let mut merging: HashMap<i32, (ManifestWriter, i64)> = HashMap::new();
         for manifest_file in list.consume_entries() {
             if manifest_file.content != ManifestContentType::Data {
                 manifests.push(manifest_file);
                 continue;
             }
             let manifest = table.manifest_reader().read(&manifest_file).await?;
+            let spec_id = manifest_file.partition_spec_id;
+            if merge && is_small(&manifest_file) {
+                if !manifest.entries().iter().any(|entry| entry.is_alive()) {
+                    continue;
+                }
+                let spec = spec_of(metadata, spec_id)?;
+                let (writer, bytes) = match merging.entry(spec_id) {
+                    Entry::Occupied(merged) => merged.into_mut(),
+                    Entry::Vacant(slot) => {
+                        let path = next_manifest_path();
+                        let writer = ManifestWriterBuilder::new(
+                            table.file_io().new_output(&path)?,
+                            Some(snapshot_id),
+                            schema.clone(),
+                            spec.as_ref().clone(),
+                        )
+                        .build_v2_data();
+                        written.push(path);
+                        slot.insert((writer, 0))
+                    }
+                };
+                copy_entries(
+                    &manifest,
+                    &manifest_file,
+                    change,
+                    &Target {
+                        schema: &schema,
+                        spec: &spec,
+                    },
+                    writer,
+                    &mut summary,
+                    &mut removed,
+                )?;
+                *bytes += manifest_file.manifest_length;
+                if *bytes >= MANIFEST_TARGET_BYTES
+                    && let Some((writer, _)) = merging.remove(&spec_id)
+                {
+                    manifests.push(writer.write_manifest_file().await?);
+                }
+                continue;
+            }
             let touches = manifest
                 .entries()
                 .iter()
@@ -216,14 +299,7 @@ async fn stage_into(
                 }
                 continue;
             }
-            let spec = metadata
-                .partition_spec_by_id(manifest_file.partition_spec_id)
-                .ok_or_else(|| {
-                    LakehouseError::Conflict(format!(
-                        "partition spec {} is gone",
-                        manifest_file.partition_spec_id
-                    ))
-                })?;
+            let spec = spec_of(metadata, spec_id)?;
             let path = next_manifest_path();
             let output = table.file_io().new_output(&path)?;
             written.push(path);
@@ -234,33 +310,23 @@ async fn stage_into(
                 spec.as_ref().clone(),
             )
             .build_v2_data();
-            for entry in manifest.entries() {
-                if !entry.is_alive() {
-                    continue;
-                }
-                let data_sequence = entry.sequence_number.ok_or_else(|| {
-                    LakehouseError::Conflict(format!(
-                        "{} has no sequence number",
-                        entry.file_path()
-                    ))
-                })?;
-                let file = entry.data_file().clone();
-                if change.remove.contains(entry.file_path()) {
-                    summary.remove_file(&file, schema.clone(), spec.clone());
-                    removed.insert(entry.file_path().to_owned());
-                    writer.add_delete_file(file, data_sequence, entry.file_sequence_number)?;
-                } else {
-                    let added_by = entry
-                        .snapshot_id()
-                        .unwrap_or(manifest_file.added_snapshot_id);
-                    writer.add_existing_file(
-                        file,
-                        added_by,
-                        data_sequence,
-                        entry.file_sequence_number,
-                    )?;
-                }
-            }
+            copy_entries(
+                &manifest,
+                &manifest_file,
+                change,
+                &Target {
+                    schema: &schema,
+                    spec: &spec,
+                },
+                &mut writer,
+                &mut summary,
+                &mut removed,
+            )?;
+            manifests.push(writer.write_manifest_file().await?);
+        }
+        let mut merging: Vec<_> = merging.into_iter().collect();
+        merging.sort_by_key(|(spec_id, _)| *spec_id);
+        for (_, (writer, _)) in merging {
             manifests.push(writer.write_manifest_file().await?);
         }
     }
@@ -336,6 +402,67 @@ async fn stage_into(
         builder = update.apply(builder)?;
     }
     Ok((builder.build()?.metadata, snapshot_id))
+}
+
+/// A data manifest a merge takes in.
+fn is_small(manifest: &ManifestFile) -> bool {
+    manifest.content == ManifestContentType::Data
+        && manifest.manifest_length < MANIFEST_TARGET_BYTES
+}
+
+/// The data manifests a merge would take in.
+fn small_manifests(manifests: &[ManifestFile]) -> usize {
+    manifests
+        .iter()
+        .filter(|manifest| is_small(manifest))
+        .count()
+}
+
+fn spec_of(metadata: &TableMetadata, spec_id: i32) -> Result<PartitionSpecRef> {
+    metadata
+        .partition_spec_by_id(spec_id)
+        .cloned()
+        .ok_or_else(|| LakehouseError::Conflict(format!("partition spec {spec_id} is gone")))
+}
+
+/// The schema and partition spec entries are written with.
+struct Target<'a> {
+    schema: &'a SchemaRef,
+    spec: &'a PartitionSpecRef,
+}
+
+/// Writes `manifest`'s live entries to `writer`: the files to remove as
+/// `DELETED`, the others as `EXISTING`, both with their sequence numbers
+/// and the snapshot that added them. Dead entries are dropped.
+fn copy_entries(
+    manifest: &Manifest,
+    manifest_file: &ManifestFile,
+    change: &ReplaceFiles,
+    target: &Target<'_>,
+    writer: &mut ManifestWriter,
+    summary: &mut SnapshotSummaryCollector,
+    removed: &mut HashSet<String>,
+) -> Result<()> {
+    for entry in manifest.entries() {
+        if !entry.is_alive() {
+            continue;
+        }
+        let data_sequence = entry.sequence_number.ok_or_else(|| {
+            LakehouseError::Conflict(format!("{} has no sequence number", entry.file_path()))
+        })?;
+        let file = entry.data_file().clone();
+        if change.remove.contains(entry.file_path()) {
+            summary.remove_file(&file, target.schema.clone(), target.spec.clone());
+            removed.insert(entry.file_path().to_owned());
+            writer.add_delete_file(file, data_sequence, entry.file_sequence_number)?;
+        } else {
+            let added_by = entry
+                .snapshot_id()
+                .unwrap_or(manifest_file.added_snapshot_id);
+            writer.add_existing_file(file, added_by, data_sequence, entry.file_sequence_number)?;
+        }
+    }
+    Ok(())
 }
 
 /// The `total-*` counts: the parent's plus what this snapshot added and

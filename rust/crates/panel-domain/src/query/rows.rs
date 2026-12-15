@@ -5,6 +5,7 @@
 use std::future::Future;
 use std::sync::Mutex;
 
+use futures_util::future::Either;
 use futures_util::stream::{self, StreamExt, TryStreamExt};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -75,6 +76,23 @@ pub trait PanelSqlExecutor: Sync {
         &self,
         query: PanelSqlQuery,
     ) -> impl Future<Output = Result<PanelSqlResult, EngineError>> + Send;
+
+    /// Runs a statement whose answer can no longer change: it reads only a
+    /// range that ended a while ago ([`SETTLED_AFTER_MS`]). An executor may
+    /// answer it from a cache until the night's upkeep; this one runs it.
+    fn execute_settled(
+        &self,
+        query: PanelSqlQuery,
+    ) -> impl Future<Output = Result<PanelSqlResult, EngineError>> + Send {
+        self.execute(query)
+    }
+
+    /// How many of one spec's statements to send at once: an engine with a
+    /// few slots for the whole process answers fewer than it has, so one
+    /// report never takes them all.
+    fn parallelism(&self) -> usize {
+        QUERY_CONCURRENCY
+    }
 }
 
 impl<F, Fut> PanelSqlExecutor for F
@@ -212,7 +230,13 @@ fn has_zone(text: &str) -> bool {
     tail(6).is_some_and(|t| zone(t, true)) || tail(5).is_some_and(|t| zone(t, false))
 }
 
-/// How many statements run at once for one spec.
+/// How long after a range ends its statements count as settled
+/// ([`PanelSqlExecutor::execute_settled`]): the writer commits what it
+/// collected every few minutes, so an hour leaves it room.
+pub const SETTLED_AFTER_MS: i64 = 3_600_000;
+
+/// How many statements run at once for one spec, unless the executor says
+/// fewer ([`PanelSqlExecutor::parallelism`]).
 pub const QUERY_CONCURRENCY: usize = 6;
 
 /// What one spec's run reports besides the result.
@@ -223,8 +247,9 @@ pub struct RunStats {
     pub bytes_scanned: Option<f64>,
 }
 
-/// `createRunner`: runs statements through the executor, at most
-/// [`QUERY_CONCURRENCY`] at once, in order, and totals what they scanned.
+/// `createRunner`: runs statements through the executor, at most its
+/// [`PanelSqlExecutor::parallelism`] at once, in order, and totals what
+/// they scanned.
 pub struct Runner<'a, E: ?Sized> {
     executor: &'a E,
     stats: Mutex<RunStats>,
@@ -248,11 +273,25 @@ impl<'a, E: PanelSqlExecutor + ?Sized> Runner<'a, E> {
 
     /// Runs `queries` (sent in order) and answers their rows in order.
     pub async fn run(&self, queries: &[PanelSqlQuery]) -> Result<Vec<Vec<Row>>, PanelError> {
+        self.run_settled(queries, |_| false).await
+    }
+
+    /// [`Self::run`], sending the statements `settled` picks through
+    /// [`PanelSqlExecutor::execute_settled`].
+    pub async fn run_settled(
+        &self,
+        queries: &[PanelSqlQuery],
+        settled: impl Fn(&PanelSqlQuery) -> bool,
+    ) -> Result<Vec<Vec<Row>>, PanelError> {
         stream::iter(queries.iter().cloned())
             .map(|query| {
                 let columns = query.columns.clone();
                 // Sent now, in order, like the TypeScript's workers.
-                let pending = self.executor.execute(query);
+                let pending = if settled(&query) {
+                    Either::Left(self.executor.execute_settled(query))
+                } else {
+                    Either::Right(self.executor.execute(query))
+                };
                 async move {
                     let result = pending.await.map_err(PanelError::Engine)?;
                     {
@@ -268,7 +307,7 @@ impl<'a, E: PanelSqlExecutor + ?Sized> Runner<'a, E> {
                     Ok(normalize_rows(&result.rows, &columns))
                 }
             })
-            .buffered(QUERY_CONCURRENCY)
+            .buffered(self.executor.parallelism().max(1))
             .try_collect()
             .await
     }
