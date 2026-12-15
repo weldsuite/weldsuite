@@ -10,7 +10,19 @@ tags: [writes]
     visible:
       id: conversation-list
     timeout: 30000
-- tapOn: "Open"
+# The open conversations: a chip on Android, the header's filter menu on iOS.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "Open"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: inbox-filter
+      - tapOn: "Open"
 # The first conversation in the list (rows are `conversation-<number>`).
 - tapOn:
     id: "conversation-[0-9]+"
@@ -21,8 +33,19 @@ tags: [writes]
     timeout: 30000
 - assertVisible:
     id: thread
-# A note: internal, so the customer gets nothing.
-- tapOn: "Note"
+# A note: internal, so the customer gets nothing. Android's Reply / Note
+# switch; on iOS the composer's note toggle.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "Note"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: mode-note
 - tapOn:
     id: composer-input
 - inputText: "Maestro note"

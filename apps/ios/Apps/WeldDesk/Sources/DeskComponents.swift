@@ -109,7 +109,8 @@ struct InitialAvatar: View {
             }
         }
         .frame(width: size, height: size)
-        .clipShape(Circle())
+        // The platform's shape, as WeldMail's and WeldChat's avatars: a rounded square.
+        .clipShape(RoundedRectangle(cornerRadius: size * 0.32 + 1, style: .continuous))
         .accessibilityHidden(true)
     }
 
@@ -207,7 +208,7 @@ struct GroupHeaderRow: View {
                 .overlay(RoundedRectangle(cornerRadius: 5).stroke(Tokens.Palette.border, lineWidth: 1))
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, Tokens.Spacing.m)
+        .padding(.horizontal, Tokens.Spacing.l)
         .frame(height: 32)
         .background(Tokens.Palette.muted.opacity(0.5))
         .overlay(alignment: .top) { Rectangle().fill(Tokens.Palette.border.opacity(0.7)).frame(height: 1) }

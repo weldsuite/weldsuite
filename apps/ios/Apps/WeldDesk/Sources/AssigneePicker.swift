@@ -2,19 +2,33 @@ import SwiftUI
 import WeldCore
 import WeldUI
 
+/// Where the assign menu gets the team from: the open conversation, or the
+/// inbox when a row is swiped.
+@MainActor
+protocol AssigneeRoster: AnyObject {
+    var userID: String? { get }
+    var members: [DeskMember]? { get }
+    var membersFailed: Bool { get }
+    func loadMembers(force: Bool) async
+}
+
+extension ConversationModel: AssigneeRoster {}
+
 /// Who to assign the conversation to, as the platform's assign menu: the
 /// search, "Assign to me" first, the team (a check on the assignee), and
 /// "Unassign" last, in red. The roster loads the first time it opens.
 struct AssigneePicker: View {
-    let model: ConversationModel
+    let model: any AssigneeRoster
+    /// Who has the conversation now.
+    let current: String?
     /// Nil unassigns.
     let onSelect: (String?) -> Void
     @State private var search = ""
     @Environment(\.dismiss) private var dismiss
 
     private var assigneeID: String? {
-        guard let id = model.detail?.conversation.assigneeID, !id.isEmpty else { return nil }
-        return id
+        guard let current, !current.isEmpty else { return nil }
+        return current
     }
 
     var body: some View {
@@ -58,7 +72,7 @@ struct AssigneePicker: View {
         }
         .presentationDetents([.medium, .large])
         .task {
-            if model.members == nil { await model.loadMembers() }
+            if model.members == nil { await model.loadMembers(force: false) }
         }
     }
 
