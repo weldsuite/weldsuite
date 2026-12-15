@@ -167,6 +167,7 @@ fun WeldMailApp(
                         appearance = appearance,
                         onSwitchWorkspace = { switching = true },
                         onSubscriptions = { nav.navigate("subscriptions") },
+                        onSignatures = { nav.navigate("signatures") },
                         onAddAccount = { nav.navigate("add-account") },
                         onBack = { nav.popBackStack() },
                     )
@@ -209,6 +210,9 @@ fun WeldMailApp(
                 }
                 composable("subscriptions") {
                     SubscriptionsScreen(store = store, onBack = { nav.popBackStack() })
+                }
+                composable("signatures") {
+                    SignaturesScreen(env = env, store = store, onBack = { nav.popBackStack() })
                 }
                 composable("add-account") {
                     AddAccountScreen(

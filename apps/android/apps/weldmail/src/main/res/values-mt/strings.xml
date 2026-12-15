@@ -76,6 +76,7 @@
     <string name="weldmail_compose_italic">Korsiv</string>
     <string name="weldmail_compose_new_title">Messaġġ ġdid</string>
     <string name="weldmail_compose_no_account">Ebda kont tal-email disponibbli</string>
+    <string name="weldmail_compose_no_signature">Mingħajr firma</string>
     <string name="weldmail_compose_numbered_list">Lista numerata</string>
     <string name="weldmail_compose_original_message">Messaġġ oriġinali</string>
     <string name="weldmail_compose_photo_library">Librerija tar-ritratti</string>
@@ -102,6 +103,7 @@
     <string name="weldmail_compose_sending">Qed jinbagħat…</string>
     <string name="weldmail_compose_sent">Email mibgħuta</string>
     <string name="weldmail_compose_show_quoted">Uri t-test ikkwotat</string>
+    <string name="weldmail_compose_signature">Firma</string>
     <string name="weldmail_compose_subject">Suġġett</string>
     <string name="weldmail_compose_take_photo">Ħu ritratt</string>
     <string name="weldmail_compose_to">Lil</string>
@@ -422,7 +424,14 @@
         <item quantity="other">%1$d bidla tistenna</item>
     </plurals>
     <string name="weldmail_settings_send_now">Sinkronizza issa</string>
+    <string name="weldmail_settings_signatures">Firem</string>
     <string name="weldmail_settings_subscriptions">Abbonamenti</string>
+    <string name="weldmail_signatures_about">The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.</string>
+    <string name="weldmail_signatures_default">Default</string>
+    <string name="weldmail_signatures_empty">Għad m\'hemm l-ebda firma</string>
+    <string name="weldmail_signatures_empty_hint">Create one in WeldSuite on the web and it shows up here and when you write an email.</string>
+    <string name="weldmail_signatures_manage_on_web">Manage on the web</string>
+    <string name="weldmail_signatures_title">Firem</string>
     <string name="weldmail_snooze_in_four_hours">F\'4 sigħat</string>
     <string name="weldmail_snooze_in_one_hour">F\'siegħa</string>
     <string name="weldmail_snooze_next_monday">It-Tnejn li ġej</string>

@@ -1,9 +1,11 @@
 /**
  * `/api/mail-signatures` — backed by `mail_signatures`.
  *
- * `personal` signatures belong to the member who made them; `company` and
- * `department` ones are shared with the workspace and need mail-admin rights.
- * Empty `accountIds` means every mail account.
+ * `personal` signatures belong to the member who made them; `company` ones are
+ * shared with the whole workspace and `department` ones with the members in
+ * `userIds`; both need mail-admin rights. Empty `accountIds` means every mail
+ * account. `position` is where the signature sits in a reply or forward:
+ * `above` the quoted original (right under what was written) or `below` it.
  */
 
 import { z } from 'zod';
@@ -29,6 +31,12 @@ export const updateMailSignatureSchema = z.object(signatureBaseFields).partial()
 
 export const listMailSignaturesQuery = z.object({
   type: mailSignatureType.optional(),
+  /**
+   * Only the signatures the caller may use (their own, the company's, and the
+   * ones shared with them by name). Without it a mail admin also gets the shared
+   * ones that name other people, to manage them.
+   */
+  usable: z.boolean().optional(),
   cursor: z.string().optional(),
   limit: z.coerce.number<number>().int().min(1).max(100).optional(),
 });

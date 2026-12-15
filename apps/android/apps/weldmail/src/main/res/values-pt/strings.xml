@@ -74,6 +74,7 @@
     <string name="weldmail_compose_italic">Itálico</string>
     <string name="weldmail_compose_new_title">Nova mensagem</string>
     <string name="weldmail_compose_no_account">Nenhuma conta de e-mail disponível</string>
+    <string name="weldmail_compose_no_signature">Sem assinatura</string>
     <string name="weldmail_compose_numbered_list">Lista numerada</string>
     <string name="weldmail_compose_original_message">Mensagem original</string>
     <string name="weldmail_compose_photo_library">Biblioteca de fotos</string>
@@ -100,6 +101,7 @@
     <string name="weldmail_compose_sending">Enviando…</string>
     <string name="weldmail_compose_sent">E-mail enviado</string>
     <string name="weldmail_compose_show_quoted">Mostrar texto citado</string>
+    <string name="weldmail_compose_signature">Assinatura</string>
     <string name="weldmail_compose_subject">Assunto</string>
     <string name="weldmail_compose_take_photo">Tirar foto</string>
     <string name="weldmail_compose_to">Para</string>
@@ -398,7 +400,14 @@
         <item quantity="many">%1$d alterações aguardando</item>
     </plurals>
     <string name="weldmail_settings_send_now">Sincronizar agora</string>
+    <string name="weldmail_settings_signatures">Assinaturas</string>
     <string name="weldmail_settings_subscriptions">Assinaturas</string>
+    <string name="weldmail_signatures_about">The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.</string>
+    <string name="weldmail_signatures_default">Padrão</string>
+    <string name="weldmail_signatures_empty">Nenhuma assinatura ainda</string>
+    <string name="weldmail_signatures_empty_hint">Create one in WeldSuite on the web and it shows up here and when you write an email.</string>
+    <string name="weldmail_signatures_manage_on_web">Manage on the web</string>
+    <string name="weldmail_signatures_title">Assinaturas</string>
     <string name="weldmail_snooze_in_four_hours">Em 4 horas</string>
     <string name="weldmail_snooze_in_one_hour">Em 1 hora</string>
     <string name="weldmail_snooze_next_monday">Próxima segunda-feira</string>

@@ -108,7 +108,7 @@ where
 // ---------------------------------------------------------------------------
 
 /// The columns safe to send to the browser (`publicAccountColumns`): every
-/// column but the credentials and `provider_config`.
+/// column but the credentials, `provider_config` and the retired `signature`.
 fn public_account(account: mail_accounts::Model) -> Result<Value, DbErr> {
     let mut row = serde_json::to_value(account).map_err(|error| DbErr::Json(error.to_string()))?;
     if let Value::Object(fields) = &mut row {
@@ -118,6 +118,8 @@ fn public_account(account: mail_accounts::Model) -> Result<Value, DbErr> {
             "apiKey",
             "passwordHash",
             "providerConfig",
+            // Retired: signatures live in `mail_signatures` (the column is kept).
+            "signature",
         ] {
             fields.remove(key);
         }
@@ -549,7 +551,6 @@ fn read_account(issues: &mut Issues, body: &Map<String, Value>, partial: bool) -
     put("smtpSecure", flag(issues, "smtpSecure"));
     put("syncEnabled", flag(issues, "syncEnabled"));
     put("syncFrequency", int(issues, "syncFrequency", None, None));
-    put("signature", text(issues, "signature", None));
     put(
         "dailySendLimit",
         int(
@@ -987,7 +988,6 @@ async fn insert_account(
             Some(data.int("syncFrequency").unwrap_or(5)),
             "sync_frequency",
         )?),
-        signature: Set(text("signature")),
         daily_send_limit: Set(int_column(
             Some(data.int("dailySendLimit").unwrap_or(500)),
             "daily_send_limit",
@@ -1016,7 +1016,6 @@ async fn write_update(caller: &Caller, id: &str, data: &AccountInput) -> Result<
         ("displayName", mail_accounts::Column::DisplayName),
         ("imapHost", mail_accounts::Column::ImapHost),
         ("smtpHost", mail_accounts::Column::SmtpHost),
-        ("signature", mail_accounts::Column::Signature),
     ] {
         if let Some(value) = data.text(key) {
             update = update.col_expr(column, Expr::value(value.to_owned()));

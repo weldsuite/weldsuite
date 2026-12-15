@@ -236,6 +236,57 @@ struct MessageStats: Equatable {
     let drafts: Int
 }
 
+/// Where a signature sits in a reply or forward: right under what was
+/// written, above the quoted original, or under the quote.
+enum SignaturePosition: Equatable {
+    case above, below
+}
+
+/// A signature the person may put under a mail (`/api/mail-signatures?usable=true`), made and edited on the web.
+struct MailSignature: Equatable, Identifiable {
+    let id: String
+    let name: String
+    /// Sanitized HTML.
+    let content: String
+    var isDefault: Bool
+    /// The person's own; else one shared with them (the company's or a department's).
+    var isPersonal: Bool
+    /// The mailboxes it is for; empty: every mailbox.
+    var accountIDs: [String]
+    var includeInReplies: Bool
+    var includeInForwards: Bool
+    var position: SignaturePosition
+    /// Shared with the whole workspace (not with specific people).
+    var isCompany: Bool
+    /// `content` as plain text: the composer's preview and the mail's text part.
+    let text: String
+
+    init(
+        id: String,
+        name: String,
+        content: String,
+        isDefault: Bool = false,
+        isPersonal: Bool = true,
+        accountIDs: [String] = [],
+        includeInReplies: Bool = true,
+        includeInForwards: Bool = true,
+        position: SignaturePosition = .above,
+        isCompany: Bool = false
+    ) {
+        self.id = id
+        self.name = name
+        self.content = content
+        self.isDefault = isDefault
+        self.isPersonal = isPersonal
+        self.accountIDs = accountIDs
+        self.includeInReplies = includeInReplies
+        self.includeInForwards = includeInForwards
+        self.position = position
+        self.isCompany = isCompany
+        self.text = Signatures.plainText(content)
+    }
+}
+
 /// A file to attach, once uploaded to storage.
 struct UploadedAttachment: Codable, Equatable, Sendable {
     let filename: String

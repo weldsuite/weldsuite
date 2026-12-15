@@ -8,6 +8,8 @@
 //!   what the public API (`/v1/mail-*`) reads and writes beside the store.
 //! - [`forward`] (`forwardAndPersist`): the platform's forward and the
 //!   public API's.
+//! - [`signatures`]: which signature a person or the workspace may use,
+//!   the default for a mailbox, and putting it in a body.
 //! - [`ai_usage`]: the ops ledger row of the model calls mail makes at
 //!   WeldSuite's cost (the auto-labels and the outbound review).
 //! - [`store`] (`./store`): a workspace's mailbox contents. On Kubernetes
@@ -42,6 +44,7 @@ pub mod mta_domains;
 pub mod outbound;
 pub mod recipients;
 pub mod send;
+pub mod signatures;
 pub mod store;
 pub mod text;
 pub mod threads;

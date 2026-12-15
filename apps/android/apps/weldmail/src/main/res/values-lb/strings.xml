@@ -73,6 +73,7 @@
     <string name="weldmail_compose_italic">Kursiv</string>
     <string name="weldmail_compose_new_title">Nei Message</string>
     <string name="weldmail_compose_no_account">Kee E-Mail-Konto verfügbar</string>
+    <string name="weldmail_compose_no_signature">Keng Ennerschrëft</string>
     <string name="weldmail_compose_numbered_list">Nummeréiert Lëscht</string>
     <string name="weldmail_compose_original_message">Original-Noriicht</string>
     <string name="weldmail_compose_photo_library">Fotobibliothéik</string>
@@ -99,6 +100,7 @@
     <string name="weldmail_compose_sending">Gëtt geschéckt…</string>
     <string name="weldmail_compose_sent">E-Mail geschéckt</string>
     <string name="weldmail_compose_show_quoted">Zitéierten Text weisen</string>
+    <string name="weldmail_compose_signature">Ennerschrëft</string>
     <string name="weldmail_compose_subject">Betreff</string>
     <string name="weldmail_compose_take_photo">Foto maachen</string>
     <string name="weldmail_compose_to">Un</string>
@@ -386,7 +388,14 @@
         <item quantity="other">%1$d Ännerunge waarden</item>
     </plurals>
     <string name="weldmail_settings_send_now">Elo synchroniséieren</string>
+    <string name="weldmail_settings_signatures">Ennerschrëften</string>
     <string name="weldmail_settings_subscriptions">Abonnementer</string>
+    <string name="weldmail_signatures_about">The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.</string>
+    <string name="weldmail_signatures_default">Standard</string>
+    <string name="weldmail_signatures_empty">Nach keng Ennerschrëften</string>
+    <string name="weldmail_signatures_empty_hint">Create one in WeldSuite on the web and it shows up here and when you write an email.</string>
+    <string name="weldmail_signatures_manage_on_web">Manage on the web</string>
+    <string name="weldmail_signatures_title">Ennerschrëften</string>
     <string name="weldmail_snooze_in_four_hours">A 4 Stonnen</string>
     <string name="weldmail_snooze_in_one_hour">An 1 Stonn</string>
     <string name="weldmail_snooze_next_monday">Nächste Méindeg</string>

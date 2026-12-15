@@ -170,6 +170,28 @@ export const WithDescriptions: Story = {
   },
 };
 
+/** Failing validation: red border, and the error is read out with the field. */
+export const Invalid: Story = {
+  args: {
+    options: PEOPLE,
+    placeholder: "Select people…",
+    "aria-label": "People",
+    "aria-describedby": "people-error",
+    "aria-invalid": true,
+  },
+  render: (args) => {
+    const [value, setValue] = useState<string[]>([]);
+    return (
+      <div className="grid w-[320px] gap-1.5">
+        <MultiSelect {...args} value={value} onChange={setValue} />
+        <p id="people-error" role="alert" className="text-destructive text-xs">
+          Choose at least one person
+        </p>
+      </div>
+    );
+  },
+};
+
 export const NotSearchable: Story = {
   args: {
     options: APPS,

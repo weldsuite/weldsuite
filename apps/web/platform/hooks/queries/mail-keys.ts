@@ -37,6 +37,8 @@ export const mailKeys = {
   template: (id: string) => [...mailKeys.all, 'templates', 'detail', id] as const,
   templateCategories: () => [...mailKeys.all, 'templates', 'categories'] as const,
   signatures: () => [...mailKeys.all, 'signatures'] as const,
+  /** Under `signatures()`, so invalidating that refreshes the composer's list too. */
+  usableSignatures: () => [...mailKeys.all, 'signatures', 'usable'] as const,
   signature: (id: string) => [...mailKeys.all, 'signatures', 'detail', id] as const,
   groups: (accountId?: string) => [...mailKeys.all, 'groups', accountId] as const,
   groupsAll: () => [...mailKeys.all, 'groups'] as const,

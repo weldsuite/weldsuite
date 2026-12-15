@@ -5,7 +5,7 @@ A draft is an unsent message on one [mail account](/mail-accounts). It shows up 
 <ResourceVersionBanner />
 
 <Note>
-  Saving a draft sends nothing, so `mail_drafts:write` is a safe scope for an integration that prepares mail for a person to check. `attachmentIds` are not checked when a draft is saved, only when it is sent.
+  Saving a draft sends nothing, so `mail_drafts:write` is a safe scope for an integration that prepares mail for a person to check. `attachmentIds` are not checked when a draft is saved, only when it is sent. A new draft gets the mailbox's default email signature after its body unless you pass `signature: "none"`; sending a draft sends it as saved.
 </Note>
 
 ---
@@ -134,6 +134,7 @@ A draft is an unsent message on one [mail account](/mail-accounts). It shows up 
       <Property name="originalMessageId" type="string">ID of the message this draft replies to or forwards.</Property>
       <Property name="isReply" type="boolean">Mark the draft as a reply.</Property>
       <Property name="isForward" type="boolean">Mark the draft as a forward.</Property>
+      <Property name="signature" type="string">`default`, `none` or a signature id (`msig_...`). `default` (what you get when you leave it out) adds the default email signature for this mailbox that the key's owner may use, after the body. A key that belongs to the workspace instead of a person gets the company signature. Pass `none` when the body already ends with a sign-off. An id that is not available returns `404` `SIGNATURE_NOT_FOUND`, or `422` `SIGNATURE_NOT_USABLE` when it does not apply to this mailbox.</Property>
     </Properties>
 
   </Col>

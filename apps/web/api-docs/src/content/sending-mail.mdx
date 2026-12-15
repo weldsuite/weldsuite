@@ -160,6 +160,22 @@ The whole email, body and every attachment together, may be at most **5 MB**. A 
 
 ---
 
+## Signatures
+
+Email signatures are set up in WeldMail (Settings, Apps, WeldMail). Send, reply and forward take an optional `signature`, and a new draft takes the same field:
+
+| Value | Meaning |
+|-------|---------|
+| `default` | The default signature for the mailbox and the kind of mail (new, reply or forward) that the key may use. A key that belongs to a person gets that person's own default first, then the company's or a department's one they are listed in. A workspace key gets the company signature only, never a personal or department one |
+| `none` | No signature |
+| `msig_...` | That signature. It must be one the key may use and apply to the mailbox |
+
+Left out, the field means `none` on a send, reply or forward, and `default` on a draft, so a person who opens the draft in WeldMail finds their signature in place. The signature goes after your `body` or `htmlBody` (for a text-only `body`, the message gets an HTML part with the signature in it). On a forward, it sits before or after the quoted original as the signature's position setting says. Sending a draft sends it as saved. A body that already holds a WeldMail signature block is left alone.
+
+An unknown signature, or one the key may not use, returns `404` `SIGNATURE_NOT_FOUND`; one that does not apply to the mailbox returns `422` `SIGNATURE_NOT_USABLE`.
+
+---
+
 ## Organizing stays in WeldSuite
 
 Marking mail read or starred, adding labels, moving to the archive, trash or spam, and deleting all change WeldSuite's copy of the mail only. Nothing is written back to Gmail, Outlook or the IMAP server, so the mailbox at the provider keeps its own state. Deleting through the API removes the message from WeldSuite; the provider's copy stays.
@@ -177,12 +193,14 @@ Marking mail read or starred, adding labels, moving to the archive, trash or spa
 | 403 | `SENDING_ON_HOLD` | New conversations are paused while WeldSuite reviews the workspace. Replies still go out |
 | 403 | `SENDING_SUSPENDED` | Sending is suspended for the workspace. Contact support |
 | 404 | `NOT_FOUND` | The account, message or draft does not exist or the key cannot open its mailbox |
+| 404 | `SIGNATURE_NOT_FOUND` | The `signature` id does not exist, or the key may not use it |
 | 413 | `EMAIL_TOO_LARGE` | Body and attachments exceed 5 MB |
 | 413 | `FILE_TOO_LARGE` | An upload exceeds 5 MB |
 | 422 | `SENDER_DOMAIN_NOT_VERIFIED` | The account's address domain has no verified DKIM record |
 | 422 | `INVALID_RECIPIENTS` | A recipient address is malformed or its domain has no mail server, or a draft has no recipients |
 | 422 | `ATTACHMENT_NOT_IN_STORAGE` | An `attachmentIds` entry is not an upload of this workspace |
 | 422 | `EMPTY_BODY` | The draft being sent has no body |
+| 422 | `SIGNATURE_NOT_USABLE` | The `signature` does not apply to this mailbox |
 | 422 | `TOO_MANY_RECIPIENTS` | The message has more recipients than the workspace may send at once. `details.limit` has the maximum |
 | 422 | `RECIPIENT_SUPPRESSED` | A recipient reported earlier mail from the workspace as spam. `details.recipients` lists them |
 | 429 | `DAILY_LIMIT_REACHED` | The account reached its daily send limit. See `Retry-After` |

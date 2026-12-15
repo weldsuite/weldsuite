@@ -318,7 +318,9 @@
     "scheduled": "Письмо запланировано на {time}",
     "sending": "Отправка…",
     "formatting": "Форматирование",
-    "scheduleFor": "Запланировать · {time}"
+    "scheduleFor": "Запланировать · {time}",
+    "signature": "Подпись",
+    "noSignature": "Без подписи"
   },
   "writeAi": {
     "title": "Написать с AI",
@@ -475,7 +477,16 @@
       "other": "{count} изменения ждут"
     },
     "sendNow": "Синхронизировать сейчас",
-    "outboxDescription": "Всё, что вы делаете офлайн, сохраняется на этом телефоне и отправляется, когда связь восстановится."
+    "outboxDescription": "Всё, что вы делаете офлайн, сохраняется на этом телефоне и отправляется, когда связь восстановится.",
+    "signatures": "Подписи"
+  },
+  "signatures": {
+    "title": "Подписи",
+    "default": "По умолчанию",
+    "about": "The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.",
+    "manageOnWeb": "Manage on the web",
+    "empty": "Подписей пока нет",
+    "emptyHint": "Create one in WeldSuite on the web and it shows up here and when you write an email."
   },
   "subscriptions": {
     "title": "Подписки",

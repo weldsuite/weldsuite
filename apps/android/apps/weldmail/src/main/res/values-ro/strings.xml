@@ -74,6 +74,7 @@
     <string name="weldmail_compose_italic">Cursiv</string>
     <string name="weldmail_compose_new_title">Mesaj nou</string>
     <string name="weldmail_compose_no_account">Niciun cont de e-mail disponibil</string>
+    <string name="weldmail_compose_no_signature">Fără semnătură</string>
     <string name="weldmail_compose_numbered_list">Listă numerotată</string>
     <string name="weldmail_compose_original_message">Mesajul original</string>
     <string name="weldmail_compose_photo_library">Bibliotecă foto</string>
@@ -100,6 +101,7 @@
     <string name="weldmail_compose_sending">Se trimite…</string>
     <string name="weldmail_compose_sent">E-mail trimis</string>
     <string name="weldmail_compose_show_quoted">Afișați textul citat</string>
+    <string name="weldmail_compose_signature">Semnătură</string>
     <string name="weldmail_compose_subject">Subiect</string>
     <string name="weldmail_compose_take_photo">Faceți o fotografie</string>
     <string name="weldmail_compose_to">Până la</string>
@@ -398,7 +400,14 @@
         <item quantity="other">%1$d de modificări în așteptare</item>
     </plurals>
     <string name="weldmail_settings_send_now">Sincronizați acum</string>
+    <string name="weldmail_settings_signatures">Semnături</string>
     <string name="weldmail_settings_subscriptions">Abonamente</string>
+    <string name="weldmail_signatures_about">The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.</string>
+    <string name="weldmail_signatures_default">Implicit</string>
+    <string name="weldmail_signatures_empty">Încă nu există semnături</string>
+    <string name="weldmail_signatures_empty_hint">Create one in WeldSuite on the web and it shows up here and when you write an email.</string>
+    <string name="weldmail_signatures_manage_on_web">Manage on the web</string>
+    <string name="weldmail_signatures_title">Semnături</string>
     <string name="weldmail_snooze_in_four_hours">Peste 4 ore</string>
     <string name="weldmail_snooze_in_one_hour">Peste 1 oră</string>
     <string name="weldmail_snooze_next_monday">Lunea viitoare</string>

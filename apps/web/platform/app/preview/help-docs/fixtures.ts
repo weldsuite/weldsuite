@@ -314,7 +314,8 @@ export type HelpDocsPreviewScene =
   | 'domains'
   | 'dns-list'
   | 'dns-add'
-  | 'dns-locked';
+  | 'dns-locked'
+  | 'weldmail-signature';
 
 const APP_NAMES: Record<string, string> = {
   weldhost: 'WeldHost',

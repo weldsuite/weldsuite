@@ -9,6 +9,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.outlined.CloudSync
+import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.Unsubscribe
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -36,7 +37,7 @@ import org.weldsuite.ui.SettingsHeader
 import org.weldsuite.ui.commonSettingsItems
 import org.weldsuite.ui.tagged
 
-/** WeldMail's own settings (new mailboxes, subscriptions, the offline outbox), then the shared ones. */
+/** WeldMail's own settings (new mailboxes, subscriptions, signatures, the offline outbox), then the shared ones. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
@@ -46,6 +47,7 @@ fun SettingsScreen(
     appearance: AppearancePreference,
     onSwitchWorkspace: () -> Unit,
     onSubscriptions: () -> Unit,
+    onSignatures: () -> Unit,
     onAddAccount: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -81,6 +83,12 @@ fun SettingsScreen(
                     leadingContent = { Icon(Icons.Outlined.Unsubscribe, contentDescription = null) },
                     trailingContent = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null) },
                     modifier = Modifier.clickable(onClick = onSubscriptions).tagged("settings-subscriptions"),
+                )
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.weldmail_settings_signatures)) },
+                    leadingContent = { Icon(Icons.Outlined.Draw, contentDescription = null) },
+                    trailingContent = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null) },
+                    modifier = Modifier.clickable(onClick = onSignatures).tagged("settings-signatures"),
                 )
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.weldmail_settings_outbox)) },

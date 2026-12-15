@@ -13,6 +13,9 @@ const OPT_STR: Z = Z::Opt(&Z::Str(&[]));
 const BOOL_FLAG: Z = Z::Opt(&Z::Enum(&["true", "false"], None));
 /// `z.boolean().optional()`.
 const OPT_BOOL: Z = Z::Opt(&Z::Bool);
+/// A signature for a new message, draft, reply or forward: `"default"`,
+/// `"none"` or a signature id (`msig_…`).
+const SIGNATURE: Z = Z::Opt(&Z::Str(&[S::Max(64, None)]));
 /// `z.string().min(1)`.
 const ID: Z = Z::Str(&[S::Min(1, None)]);
 
@@ -325,7 +328,7 @@ pub(crate) const LIST_DRAFTS: Z = Z::Obj(
 
 /// `draftFields`, after the account.
 macro_rules! draft_fields {
-    ($account:expr) => {
+    ($account:expr $(, $extra:expr)*) => {
         &[
             ("accountId", $account),
             ("to", Z::Opt(&ADDRESSES)),
@@ -349,11 +352,12 @@ macro_rules! draft_fields {
             ("originalMessageId", OPT_STR),
             ("isReply", OPT_BOOL),
             ("isForward", OPT_BOOL),
+            $($extra,)*
         ]
     };
 }
 
-pub(crate) const CREATE_DRAFT: Z = Z::Obj(draft_fields!(ID), Keys::Strip);
+pub(crate) const CREATE_DRAFT: Z = Z::Obj(draft_fields!(ID, ("signature", SIGNATURE)), Keys::Strip);
 
 pub(crate) const UPDATE_DRAFT: Z = Z::Refine(
     &Z::Obj(draft_fields!(Z::Opt(&ID)), Keys::Strip),
@@ -376,6 +380,7 @@ pub(crate) const SEND: Z = Z::Refine(
             ("htmlBody", opt_max!(2_000_000)),
             ("importance", IMPORTANCE),
             ("attachmentIds", ATTACHMENT_IDS),
+            ("signature", SIGNATURE),
         ],
         Keys::Strip,
     ),
@@ -389,6 +394,7 @@ pub(crate) const REPLY: Z = Z::Refine(
             ("htmlBody", opt_max!(2_000_000)),
             ("replyAll", Z::Def(&Z::Bool, "false")),
             ("attachmentIds", ATTACHMENT_IDS),
+            ("signature", SIGNATURE),
         ],
         Keys::Strip,
     ),
@@ -406,6 +412,7 @@ pub(crate) const FORWARD: Z = Z::Obj(
             Z::Opt(&Z::Arr(&Z::Str(&[]), None, Some((100, None)))),
         ),
         ("asAttachment", OPT_BOOL),
+        ("signature", SIGNATURE),
     ],
     Keys::Strip,
 );
@@ -443,6 +450,29 @@ mod tests {
             messages(&SEND, &json!({ "to": ["a@b.co"], "htmlBody": "<p>x</p>" })),
             NONE
         );
+    }
+
+    #[test]
+    fn mail_bodies_take_a_signature() {
+        let body = json!({ "to": ["a@b.co"], "htmlBody": "<p>x</p>", "signature": "default" });
+        assert_eq!(messages(&SEND, &body), NONE);
+        assert_eq!(
+            messages(
+                &CREATE_DRAFT,
+                &json!({ "accountId": "a", "signature": "msig_1" })
+            ),
+            NONE
+        );
+        assert_eq!(
+            messages(&REPLY, &json!({ "body": "x", "signature": "none" })),
+            NONE
+        );
+        assert_eq!(
+            messages(&FORWARD, &json!({ "to": ["a@b.co"], "signature": "none" })),
+            NONE
+        );
+        let long = json!({ "to": ["a@b.co"], "body": "x", "signature": "s".repeat(65) });
+        assert_eq!(messages(&SEND, &long).len(), 1);
     }
 
     #[test]

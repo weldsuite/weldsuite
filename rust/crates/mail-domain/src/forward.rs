@@ -18,6 +18,9 @@ use crate::send::{
     ExtraAttachment, SendAttachmentInput, SendDeps, SendError, SendInput, SendOptions, SendResult,
     send_and_persist,
 };
+use crate::signatures::{
+    Signature, append_signature, find_signature, find_signature_id, join_note_and_quote,
+};
 use crate::text::{escape_html, html_to_text, js_trim, plain_text_body};
 
 /// `ForwardInput`.
@@ -37,6 +40,10 @@ pub struct ForwardInput {
     pub idempotency_key: Option<String>,
     /// Forward as an email group the mailbox belongs to; see [`SendInput::from_address`].
     pub from_address: Option<String>,
+    /// A signature to put in the forward (see [`crate::signatures`]), after
+    /// the sender's note; where it sits relative to the quoted original
+    /// follows its `position`.
+    pub signature: Option<Signature>,
 }
 
 /// `forwardSubject(original)`: `Fwd: ` once.
@@ -243,7 +250,16 @@ fn eml_attachment(original: &Value, files: &[ExtraAttachment]) -> ExtraAttachmen
 
 /// The forward's text and HTML: the sender's note, then the original quoted
 /// under the "Forwarded message" header block.
-fn quoted(original: &Value, data: &ForwardInput) -> (String, String) {
+///
+/// `signature` is the one the note carries (found by the caller) or is given
+/// (`insert`: the note has none yet, so it goes in after the note); when it
+/// sits below the quote, its block follows the quoted original.
+fn quoted(
+    original: &Value,
+    data: &ForwardInput,
+    signature: Option<&Signature>,
+    insert: bool,
+) -> (String, String) {
     let sender = Some(format_address(&original["from"]))
         .filter(|s| !s.is_empty())
         .unwrap_or_else(|| "Unknown".to_owned());
@@ -310,10 +326,14 @@ fn quoted(original: &Value, data: &ForwardInput) -> (String, String) {
         .html_body
         .clone()
         .unwrap_or_else(|| escape_html(&note).replace('\n', "<br>"));
-    (
-        format!("{note}{quoted_text}"),
-        format!("{html_note}{quoted_html}"),
-    )
+    let (html_note, note) = match signature.filter(|_| insert) {
+        Some(signature) => {
+            let (html, text) = append_signature(Some(&html_note), Some(&note), signature);
+            (html.unwrap_or(html_note), text.unwrap_or(note))
+        }
+        None => (html_note, note),
+    };
+    join_note_and_quote((&note, &html_note), (&quoted_text, &quoted_html), signature)
 }
 
 /// `forwardAndPersist(env, db, orgId, caller, originalMessageId, data, opts)`:
@@ -336,11 +356,26 @@ pub async fn forward_and_persist(
         .ok_or_else(|| SendError::mail("ACCOUNT_NOT_FOUND", "Original message not found"))?;
     let subject = forward_subject(original["subject"].as_str());
     let originals = original_files(deps.db, files, original_id, &data.exclude).await?;
+    // The signature that decides where the block sits: the one given, else
+    // the one the sender's note already carries.
+    let carried = match data.signature.clone() {
+        Some(signature) => Some(signature),
+        None => match data.html_body.as_deref().and_then(find_signature_id) {
+            Some(id) => find_signature(deps.db, &id).await?,
+            None => None,
+        },
+    };
     let (text, html, extras) = if data.as_attachment {
         let eml = eml_attachment(&original, &originals);
-        (data.body.clone(), data.html_body.clone(), vec![eml])
+        let (html, text) = match &data.signature {
+            Some(signature) => {
+                append_signature(data.html_body.as_deref(), data.body.as_deref(), signature)
+            }
+            None => (data.html_body.clone(), data.body.clone()),
+        };
+        (text, html, vec![eml])
     } else {
-        let (text, html) = quoted(&original, data);
+        let (text, html) = quoted(&original, data, carried.as_ref(), data.signature.is_some());
         (Some(text), Some(html), originals)
     };
     let input = SendInput {

@@ -86,6 +86,7 @@ const MAIL_OPERATIONS: &[&str] = &[
     "aiReply",
     "aiDraft",
     "aiImproveText",
+    "listMailSignatures",
 ];
 
 struct NoQueries;
@@ -263,6 +264,7 @@ async fn clean(master: &PgPool, tenant: &PgPool) {
         format!("delete from mail_labels where account_id in {MAILBOXES}"),
         format!("delete from mail_subscriptions where account_id in {MAILBOXES}"),
         format!("delete from mail_drafts where account_id in {MAILBOXES}"),
+        "delete from mail_signatures where id = 'msig_native_contract'".to_owned(),
         format!("delete from mail_accounts where id in {MAILBOXES}"),
         format!("delete from mail_domains where domain_name = '{DOMAIN}'"),
     ] {
@@ -620,6 +622,26 @@ async fn weldmail_answers_what_the_native_apps_read() {
         .success(&app, "listLabels", &[], &[("accountId", account)], None)
         .await;
     contract.success(&app, "listLabels", &[], &[], None).await;
+
+    // The composer's list: the caller's own signature, as the app reads it.
+    sqlx::query(
+        "insert into mail_signatures (id, name, content, is_default, type, user_ids) \
+         values ('msig_native_contract', 'Work', '<p>Ada</p>', true, 'personal', \
+         jsonb_build_array($1::text))",
+    )
+    .bind(USER)
+    .execute(&tenant)
+    .await
+    .expect("seed signature");
+    let signatures = contract
+        .success(&app, "listMailSignatures", &[], &[("usable", "true")], None)
+        .await;
+    assert!(
+        signatures["data"].as_array().is_some_and(|list| list
+            .iter()
+            .any(|row| row["id"] == "msig_native_contract" && row["position"] == "above")),
+        "{signatures}"
+    );
 
     // Written with AI: a reply, an email and a rewrite, on a model the test
     // answers. Without the master database nothing is metered (fail-open).

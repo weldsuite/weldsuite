@@ -578,6 +578,15 @@ function SendEmailForm({
           excludeGroups={excludeGroups}
         />
       </FormField>
+
+      <FormField label={acf.includeSignature} description={acf.includeSignatureDesc}>
+        <Switch
+          checked={config.includeSignature === true}
+          onCheckedChange={(checked) => onChange({ ...config, includeSignature: checked })}
+          aria-label={acf.includeSignature}
+          data-testid="send-email-include-signature"
+        />
+      </FormField>
     </div>
   );
 }

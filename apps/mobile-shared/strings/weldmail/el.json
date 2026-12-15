@@ -302,7 +302,9 @@
     "scheduled": "Το email προγραμματίστηκε για {time}",
     "sending": "Αποστολή…",
     "formatting": "Μορφοποίηση",
-    "scheduleFor": "Προγραμματισμός · {time}"
+    "scheduleFor": "Προγραμματισμός · {time}",
+    "signature": "Υπογραφή",
+    "noSignature": "Χωρίς υπογραφή"
   },
   "writeAi": {
     "title": "Σύνταξη με AI",
@@ -451,7 +453,16 @@
       "other": "{count} αλλαγές σε αναμονή"
     },
     "sendNow": "Συγχρονισμός τώρα",
-    "outboxDescription": "Ό,τι κάνετε εκτός σύνδεσης φυλάσσεται σε αυτό το τηλέφωνο και αποστέλλεται όταν επανασυνδεθείτε."
+    "outboxDescription": "Ό,τι κάνετε εκτός σύνδεσης φυλάσσεται σε αυτό το τηλέφωνο και αποστέλλεται όταν επανασυνδεθείτε.",
+    "signatures": "Υπογραφές"
+  },
+  "signatures": {
+    "title": "Υπογραφές",
+    "default": "Προεπιλογή",
+    "about": "The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.",
+    "manageOnWeb": "Manage on the web",
+    "empty": "Δεν υπάρχουν ακόμη υπογραφές",
+    "emptyHint": "Create one in WeldSuite on the web and it shows up here and when you write an email."
   },
   "subscriptions": {
     "title": "Συνδρομές",

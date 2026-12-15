@@ -1,8 +1,10 @@
 //! `/api/mail-signatures` (`routes/mail-signatures/index.ts`,
 //! `services/mail/signatures.ts`): personal signatures belong to their
-//! author; company and department ones are visible to everyone and changed
-//! by mail admins (`accounts:update` / `accounts:delete`). A new default
-//! replaces the defaults it competes with.
+//! author; company ones are everyone's and department ones ("specific
+//! people") belong to the people in `userIds`; both are changed by mail
+//! admins (`accounts:update` / `accounts:delete`), who see every shared one
+//! to manage it. `?usable=true` lists only what the caller may use. A new
+//! default replaces the defaults it competes with.
 
 use std::sync::Arc;
 
@@ -71,11 +73,32 @@ fn lists_user(user_id: &str) -> Expr {
     )
 }
 
-/// `visibleTo(userId)`: shared, or the user's own.
-fn visible(user_id: &str) -> Condition {
+/// What `user_id` may use: every company signature, and the personal and
+/// department ones that list them.
+fn usable(user_id: &str) -> Condition {
     Condition::any()
-        .add(mail_signatures::Column::Type.ne(MailSignatureType::Personal))
-        .add(lists_user(user_id))
+        .add(mail_signatures::Column::Type.eq(MailSignatureType::Company))
+        .add(
+            Condition::all()
+                .add(
+                    mail_signatures::Column::Type
+                        .is_in([MailSignatureType::Personal, MailSignatureType::Department]),
+                )
+                .add(lists_user(user_id)),
+        )
+}
+
+/// What the caller sees: what they may use, and, for those who manage shared
+/// signatures, every shared one (to change it). `usable_only` leaves the
+/// managers' extra out.
+fn visible(caller: &Caller, usable_only: bool) -> Condition {
+    if !usable_only && caller.can("accounts:update") {
+        Condition::any()
+            .add(mail_signatures::Column::Type.ne(MailSignatureType::Personal))
+            .add(lists_user(&caller.user_id))
+    } else {
+        usable(&caller.user_id)
+    }
 }
 
 /// A signature row as Drizzle returns it.
@@ -118,7 +141,7 @@ fn accounts_overlap(a: &[String], b: &[String]) -> bool {
 async fn get_signature(caller: &Caller, id: &str) -> Result<Option<Value>, DbErr> {
     let row = mail_signatures::Entity::find_by_id(id.to_owned())
         .filter(mail_signatures::Column::DeletedAt.is_null())
-        .filter(visible(&caller.user_id))
+        .filter(visible(caller, false))
         .one(&orm(&caller.db))
         .await?;
     row.map(js).transpose()
@@ -140,19 +163,28 @@ async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Response {
             },
         );
         let cursor = issues.text(q, "cursor", Presence::Optional, None, None);
+        let usable = issues.choice(q, "usable", Presence::Optional, &["true", "false"]);
         (
             kind.into_option(),
             limit.into_option(),
             cursor.into_option(),
+            usable.into_option().as_deref() == Some("true"),
         )
     });
-    let (kind, limit, cursor) = match query {
+    let (kind, limit, cursor, usable_only) = match query {
         Ok(query) => query,
         Err(error) => return error.respond(""),
     };
     let result = async {
         let limit = limit.unwrap_or(50).min(100);
-        let (rows, total) = list_page(&caller, kind.as_deref(), limit, cursor.as_deref()).await?;
+        let (rows, total) = list_page(
+            &caller,
+            kind.as_deref(),
+            usable_only,
+            limit,
+            cursor.as_deref(),
+        )
+        .await?;
         let (data, has_more, next) = page(rows, limit);
         Ok(list_response(data, total, has_more, next))
     }
@@ -164,6 +196,7 @@ async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Response {
 async fn list_page(
     caller: &Caller,
     kind: Option<&str>,
+    usable_only: bool,
     limit: i64,
     cursor: Option<&str>,
 ) -> Result<(Vec<Value>, i64), DbErr> {
@@ -184,7 +217,7 @@ async fn list_page(
     };
     let mut scope = Condition::all()
         .add(mail_signatures::Column::DeletedAt.is_null())
-        .add(visible(&caller.user_id));
+        .add(visible(caller, usable_only));
     if let Some(kind) = kind {
         scope = scope.add(mail_signatures::Column::Type.eq(signature_type(kind)?));
     }
@@ -294,26 +327,32 @@ fn read_signature(
     out
 }
 
-/// `clearCompetingDefaults`: other defaults in the same scope (shared, or the
-/// user's personal ones) whose accounts overlap lose their default flag.
+/// `clearCompetingDefaults`: other defaults in the same scope whose accounts
+/// overlap lose their default flag. The scope is the user's personal ones, the
+/// company's, or the department ones that share a person with this one (a
+/// department's default only competes for the people it is for).
 async fn clear_competing_defaults(
     caller: &Caller,
     id: &str,
     kind: &str,
     account_ids: &[String],
+    user_ids: &[String],
 ) -> Result<(), DbErr> {
-    let scope = if is_shared(kind) {
-        Condition::all().add(mail_signatures::Column::Type.ne(MailSignatureType::Personal))
+    let scope = if kind == "company" {
+        Condition::all().add(mail_signatures::Column::Type.eq(MailSignatureType::Company))
+    } else if kind == "department" {
+        Condition::all().add(mail_signatures::Column::Type.eq(MailSignatureType::Department))
     } else {
         Condition::all()
             .add(mail_signatures::Column::Type.eq(MailSignatureType::Personal))
             .add(lists_user(&caller.user_id))
     };
-    let defaults: Vec<(String, Option<Value>)> = mail_signatures::Entity::find()
+    let defaults: Vec<(String, Option<Value>, Option<Value>)> = mail_signatures::Entity::find()
         .select_only()
         .columns([
             mail_signatures::Column::Id,
             mail_signatures::Column::AccountIds,
+            mail_signatures::Column::UserIds,
         ])
         .filter(mail_signatures::Column::DeletedAt.is_null())
         .filter(mail_signatures::Column::IsDefault.eq(true))
@@ -324,13 +363,19 @@ async fn clear_competing_defaults(
         .await?;
     let competing: Vec<String> = defaults
         .into_iter()
-        .filter(|(_, accounts)| {
+        .filter(|(_, accounts, users)| {
             accounts_overlap(
                 &accounts.as_ref().map(strings).unwrap_or_default(),
                 account_ids,
-            )
+            ) && (kind != "department"
+                || users
+                    .as_ref()
+                    .map(strings)
+                    .unwrap_or_default()
+                    .iter()
+                    .any(|user| user_ids.contains(user)))
         })
-        .map(|(id, _)| id)
+        .map(|(id, ..)| id)
         .collect();
     if competing.is_empty() {
         return Ok(());
@@ -354,6 +399,25 @@ fn flag(data: &Map<String, Value>, key: &str) -> Option<bool> {
 
 const SHARED_ONLY: &str = "Only mail admins can change shared signatures";
 
+/// The refinement a signature for specific people fails without anyone.
+const NEEDS_PEOPLE: &str = "Choose at least one person for a signature shared with specific people";
+
+/// `userIds` as the body gave them: no people, as a department signature
+/// needs some.
+fn given_people(data: &Map<String, Value>) -> Vec<String> {
+    data.get("userIds").map(strings).unwrap_or_default()
+}
+
+/// A department signature without people, as a validation error on `userIds`.
+fn needs_people() -> MailError {
+    let mut issues = Issues::default();
+    issues.custom("userIds", NEEDS_PEOPLE);
+    match issues.finish() {
+        Err(invalid) => MailError::Response(Box::new(invalid.into_response())),
+        Ok(()) => MailError::bad_request(NEEDS_PEOPLE),
+    }
+}
+
 /// `POST /` (`createSignature`).
 async fn create(
     State(state): State<MailState>,
@@ -371,12 +435,17 @@ async fn create(
     if is_shared(&kind) && !caller.can("accounts:update") {
         return MailError::forbidden(SHARED_ONLY).respond("");
     }
+    if kind == "department" && given_people(&data).is_empty() {
+        return needs_people().respond("");
+    }
     let result = async {
         let id = generate_id("msig");
-        let user_ids = if is_shared(&kind) {
-            data.get("userIds").cloned()
-        } else {
-            Some(json!([caller.user_id]))
+        // Company: everyone, so no list. Department: the people it is for.
+        // Personal: the author.
+        let user_ids = match kind.as_str() {
+            "company" => None,
+            "department" => data.get("userIds").cloned(),
+            _ => Some(json!([caller.user_id])),
         };
         let at = utc_now();
         mail_signatures::Entity::insert(mail_signatures::ActiveModel {
@@ -390,7 +459,7 @@ async fn create(
             include_in_replies: Set(flag(&data, "includeInReplies").unwrap_or(true)),
             include_in_forwards: Set(flag(&data, "includeInForwards").unwrap_or(true)),
             position: Set(signature_position(
-                text(&data, "position").unwrap_or("below"),
+                text(&data, "position").unwrap_or("above"),
             )?),
             tags: Set(data.get("tags").cloned()),
             created_at: Set(at),
@@ -401,7 +470,8 @@ async fn create(
         .await?;
         if flag(&data, "isDefault") == Some(true) {
             let accounts = data.get("accountIds").map(strings).unwrap_or_default();
-            clear_competing_defaults(&caller, &id, &kind, &accounts).await?;
+            let people = given_people(&data);
+            clear_competing_defaults(&caller, &id, &kind, &accounts, &people).await?;
         }
         let row = written_signature(&caller, &id).await?;
         caller.publish(
@@ -445,30 +515,36 @@ async fn update(
                 "A shared signature cannot be made personal",
             ));
         }
-        // `userIds`: given, cleared when a personal one becomes shared, the
-        // author for a personal one.
-        let user_ids: Option<Option<Value>> = if is_shared(&kind) {
-            if !is_shared(&existing_type) && !data.contains_key("userIds") {
-                Some(None)
-            } else {
-                data.get("userIds").cloned().map(Some)
+        // `userIds`: none for a company signature (everyone), the people it
+        // is for (at least one) for a department one, the author for a
+        // personal one.
+        let user_ids = match kind.as_str() {
+            "company" => UserIds::Set(None),
+            "department" => {
+                if data.contains_key("userIds") {
+                    if given_people(&data).is_empty() {
+                        return Err(needs_people());
+                    }
+                    UserIds::Set(data.get("userIds").cloned())
+                } else if existing_type == "department" {
+                    UserIds::Keep
+                } else {
+                    return Err(needs_people());
+                }
             }
-        } else {
-            Some(Some(json!([caller.user_id])))
-        };
-        let user_ids = match user_ids {
-            Some(value) => UserIds::Set(value),
-            None => UserIds::Keep,
+            _ => UserIds::Set(Some(json!([caller.user_id]))),
         };
         write_update(&caller, &id, &data, user_ids).await?;
         let after = written_signature(&caller, &id).await?;
         let reconsider = flag(&data, "isDefault") == Some(true)
             || data.contains_key("accountIds")
+            || data.contains_key("userIds")
             || data.contains_key("type");
         if after["isDefault"].as_bool() == Some(true) && reconsider {
             let accounts = strings(&after["accountIds"]);
+            let people = strings(&after["userIds"]);
             let after_type = after["type"].as_str().unwrap_or("personal").to_owned();
-            clear_competing_defaults(&caller, &id, &after_type, &accounts).await?;
+            clear_competing_defaults(&caller, &id, &after_type, &accounts, &people).await?;
         }
         caller.publish(
             &state,
@@ -587,4 +663,42 @@ async fn remove(
     }
     .await;
     answer(result, "Failed to delete signature")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn a_department_signature_without_people_is_a_validation_error() {
+        let response = needs_people().respond("");
+        assert_eq!(response.status(), http::StatusCode::BAD_REQUEST);
+        let body = axum::body::to_bytes(response.into_body(), 8192)
+            .await
+            .expect("a body");
+        let text = String::from_utf8_lossy(&body);
+        assert!(text.contains("userIds"), "{text}");
+        assert!(text.contains(NEEDS_PEOPLE), "{text}");
+    }
+
+    #[test]
+    fn people_are_the_listed_user_ids() {
+        let body = |value: Value| value.as_object().cloned().unwrap_or_default();
+        assert_eq!(given_people(&body(json!({}))).len(), 0);
+        assert_eq!(given_people(&body(json!({ "userIds": [] }))).len(), 0);
+        assert_eq!(
+            given_people(&body(json!({ "userIds": ["u1", "u2"] }))),
+            ["u1", "u2"]
+        );
+    }
+
+    #[test]
+    fn positions_and_types_are_the_entity_values() {
+        assert_eq!(
+            signature_position("above").ok(),
+            Some(MailSignaturePosition::Above)
+        );
+        assert!(signature_position("middle").is_err());
+        assert!(is_shared("department") && is_shared("company") && !is_shared("personal"));
+    }
 }

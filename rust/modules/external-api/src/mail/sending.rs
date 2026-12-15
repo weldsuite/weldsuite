@@ -34,6 +34,7 @@ use weldsuite_mail_domain::send::{
     ReplyInput, SendAttachmentInput, SendDeps, SendError, SendInput, SendOptions, SendResult,
     find_sent_by_idempotency_key, reply_and_persist, send_and_persist, send_draft_and_persist,
 };
+use weldsuite_mail_domain::signatures::{SignatureChoice, SignatureMode, append_signature};
 use weldsuite_mail_domain::text::{js_trim, utf16_len};
 use weldsuite_mail_domain::uploads::{
     MAX_UPLOAD_BYTES, MailUploadError, resolve_mail_uploads, store_mail_upload,
@@ -445,6 +446,20 @@ pub(super) async fn send(
     }
     let org = org_or_503(&state, &mail).await?;
     let to = strings(&parsed, "to");
+    // `signature`: omitted means none on a send.
+    let signature = mail
+        .signature(
+            parsed.text("signature"),
+            &SignatureChoice::None,
+            &account,
+            SignatureMode::New,
+        )
+        .await?;
+    let mut body = opt_text(&parsed, "body");
+    let mut html_body = opt_text(&parsed, "htmlBody");
+    if let Some(signature) = &signature {
+        (html_body, body) = append_signature(html_body.as_deref(), body.as_deref(), signature);
+    }
     let sender = Sender::new(&state, &mail);
     let result = async {
         let attachments = uploads(&state, &mail, &org, &strings(&parsed, "attachmentIds")).await?;
@@ -454,8 +469,8 @@ pub(super) async fn send(
             bcc: opt_strings(&parsed, "bcc"),
             reply_to: opt_text(&parsed, "replyTo"),
             subject: opt_text(&parsed, "subject"),
-            body: opt_text(&parsed, "body"),
-            html_body: opt_text(&parsed, "htmlBody"),
+            body,
+            html_body,
             attachments,
             idempotency_key: key.clone(),
             ..SendInput::default()
@@ -501,12 +516,26 @@ pub(super) async fn reply(
         return sent_response(&replay, true, Some(("repliedTo", &id)));
     }
     let org = org_or_503(&state, &mail).await?;
+    // `signature`: omitted means none on a reply.
+    let signature = mail
+        .signature(
+            parsed.text("signature"),
+            &SignatureChoice::None,
+            &account,
+            SignatureMode::Reply,
+        )
+        .await?;
+    let mut body = opt_text(&parsed, "body");
+    let mut html_body = opt_text(&parsed, "htmlBody");
+    if let Some(signature) = &signature {
+        (html_body, body) = append_signature(html_body.as_deref(), body.as_deref(), signature);
+    }
     let sender = Sender::new(&state, &mail);
     let (result, replied_to) = async {
         let attachments = uploads(&state, &mail, &org, &strings(&parsed, "attachmentIds")).await?;
         let input = ReplyInput {
-            body: opt_text(&parsed, "body"),
-            html_body: opt_text(&parsed, "htmlBody"),
+            body,
+            html_body,
             reply_all: parsed
                 .get("replyAll")
                 .and_then(Value::as_bool)
@@ -547,6 +576,15 @@ pub(super) async fn forward(
     }
     let org = org_or_503(&state, &mail).await?;
     let to = strings(&parsed, "to");
+    // `signature`: omitted means none on a forward.
+    let signature = mail
+        .signature(
+            parsed.text("signature"),
+            &SignatureChoice::None,
+            &account,
+            SignatureMode::Forward,
+        )
+        .await?;
     let sender = Sender::new(&state, &mail);
     let result = async {
         let attachments = uploads(&state, &mail, &org, &strings(&parsed, "attachmentIds")).await?;
@@ -563,6 +601,7 @@ pub(super) async fn forward(
             time_zone: None,
             idempotency_key: key.clone(),
             from_address: None,
+            signature,
         };
         forward_and_persist(
             &sender.deps(&mail),

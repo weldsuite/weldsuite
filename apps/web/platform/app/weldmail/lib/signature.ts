@@ -11,7 +11,7 @@
  */
 import DOMPurify from 'dompurify';
 import type { MailSignatureRow } from '@weldsuite/app-api-client';
-import { htmlToPlainText } from './compose-body';
+import { buildComposeBodies, htmlToPlainText, type ComposeBodies } from './compose-body';
 
 export const SIGNATURE_ATTRIBUTE = 'data-weld-signature';
 const SIGNATURE_SELECTOR = `[${SIGNATURE_ATTRIBUTE}]`;
@@ -22,7 +22,11 @@ export type SignatureMode = 'new' | 'reply' | 'forward';
 export type MailSignature = Pick<
   MailSignatureRow,
   'id' | 'name' | 'content' | 'isDefault' | 'type' | 'accountIds' | 'includeInReplies' | 'includeInForwards'
->;
+> &
+  Partial<Pick<MailSignatureRow, 'position'>>;
+
+/** Where a signature sits in a reply: right under what was written, or under the quoted original. */
+export type SignaturePosition = MailSignatureRow['position'];
 
 // What a signature needs: text formatting, links, images (logos) and the
 // tables signature generators lay them out with.
@@ -102,7 +106,9 @@ export function pickDefaultSignature<T extends MailSignature>(
   accountId: string | undefined,
   mode: SignatureMode,
 ): T | null {
-  const rank = (signature: T) => (isPersonal(signature) ? 0 : 2) + (signature.accountIds?.length ? 0 : 1);
+  // Doubled so that, in a tie, one for specific people beats the company's (as the server picks).
+  const rank = (signature: T) =>
+    ((isPersonal(signature) ? 0 : 2) + (signature.accountIds?.length ? 0 : 1)) * 2 + (signature.type === 'company' ? 1 : 0);
   const candidates = signatures
     .filter((signature) => signature.isDefault && signatureAppliesTo(signature, accountId) && allowedIn(signature, mode))
     .sort((a, b) => rank(a) - rank(b));
@@ -185,4 +191,89 @@ export function stripSignatureHtml(html: string): string {
 /** The text the user wrote, signature left out. Empty means there is nothing to send or keep. */
 export function userWrittenText(html: string): string {
   return htmlToPlainText(stripSignatureHtml(html));
+}
+
+/** The position of the signature block in `html`, looked up among `signatures`; `above` when unknown. */
+export function signaturePositionIn(
+  html: string,
+  signatures: ReadonlyArray<Pick<MailSignature, 'id' | 'position'>>,
+): SignaturePosition {
+  if (!html.includes(SIGNATURE_ATTRIBUTE)) return 'above';
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const id = doc.querySelector(SIGNATURE_SELECTOR)?.getAttribute(SIGNATURE_ATTRIBUTE);
+  return signatures.find((signature) => signature.id === id)?.position ?? 'above';
+}
+
+/** The editor HTML split into what was written and the signature block's own markup (null when there is none). */
+export function splitSignatureBlock(html: string): { body: string; block: string | null } {
+  if (!html.includes(SIGNATURE_ATTRIBUTE)) return { body: html, block: null };
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const blocks = doc.querySelectorAll(SIGNATURE_SELECTOR);
+  if (blocks.length === 0) return { body: html, block: null };
+  const block = blocks[0].outerHTML;
+  blocks.forEach((found) => found.remove());
+  return { body: doc.body.innerHTML, block };
+}
+
+/**
+ * A reply's text and HTML parts with the quoted original added by `quote`. The
+ * signature stays right under what was written (`above` the quote, as every
+ * mail client does by default) or moves under the quote (`below`).
+ */
+export function quoteWithSignature(
+  editorHtml: string,
+  position: SignaturePosition,
+  quote: (bodies: ComposeBodies) => ComposeBodies,
+): ComposeBodies {
+  const bodiesOf = (html: string): ComposeBodies => ({ body: buildComposeBodies(html).body, htmlBody: html });
+  const { body, block } = position === 'below' ? splitSignatureBlock(editorHtml) : { body: editorHtml, block: null };
+  if (!block) return quote(bodiesOf(editorHtml));
+  const quoted = quote(bodiesOf(body));
+  const signatureText = buildComposeBodies(block).body;
+  return {
+    body: signatureText ? `${quoted.body}\n\n${signatureText}` : quoted.body,
+    htmlBody: `${quoted.htmlBody}${block}`,
+  };
+}
+
+/**
+ * The `data:` image URLs in signature HTML. Most mail clients (Gmail, Outlook)
+ * block images embedded that way, so the editor uploads them and links to the
+ * hosted copy instead.
+ */
+export function embeddedImageSources(html: string): string[] {
+  if (!/src\s*=\s*["']?data:/i.test(html)) return [];
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const sources = Array.from(doc.querySelectorAll('img'))
+    .map((img) => img.getAttribute('src') ?? '')
+    .filter((src) => /^data:image\//i.test(src));
+  return Array.from(new Set(sources));
+}
+
+/** `html` with every image whose `src` is a key of `replacements` pointed at its value. */
+export function replaceImageSources(html: string, replacements: ReadonlyMap<string, string>): string {
+  if (replacements.size === 0) return html;
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  doc.querySelectorAll('img').forEach((img) => {
+    const next = replacements.get(img.getAttribute('src') ?? '');
+    if (next) img.setAttribute('src', next);
+  });
+  return doc.body.innerHTML;
+}
+
+/** A `data:` URL as a file to upload, named after its type (`image.png`). */
+export function dataUrlToFile(dataUrl: string, name = 'image'): File | null {
+  const match = /^data:(image\/(png|gif|jpeg|webp));base64,(.*)$/i.exec(dataUrl.trim());
+  if (!match) return null;
+  const [, type, subtype, data] = match;
+  let binary: string;
+  try {
+    binary = atob(data);
+  } catch {
+    return null;
+  }
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.codePointAt(i) ?? 0;
+  const extension = subtype.toLowerCase() === 'jpeg' ? 'jpg' : subtype.toLowerCase();
+  return new File([bytes], `${name}.${extension}`, { type: type.toLowerCase() });
 }

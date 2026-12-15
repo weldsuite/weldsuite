@@ -318,7 +318,9 @@
     "scheduled": "Laiškas suplanuotas: {time}",
     "sending": "Siunčiama…",
     "formatting": "Formatavimas",
-    "scheduleFor": "Suplanuoti · {time}"
+    "scheduleFor": "Suplanuoti · {time}",
+    "signature": "Parašas",
+    "noSignature": "Be parašo"
   },
   "writeAi": {
     "title": "Rašyti su DI",
@@ -475,7 +477,16 @@
       "many": "{count} pakeitimų laukia"
     },
     "sendNow": "Sinchronizuoti dabar",
-    "outboxDescription": "Tai, ką darote neprisijungę, saugoma šiame telefone ir išsiunčiama, kai vėl prisijungsite."
+    "outboxDescription": "Tai, ką darote neprisijungę, saugoma šiame telefone ir išsiunčiama, kai vėl prisijungsite.",
+    "signatures": "Parašai"
+  },
+  "signatures": {
+    "title": "Parašai",
+    "default": "Numatytoji",
+    "about": "The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.",
+    "manageOnWeb": "Manage on the web",
+    "empty": "Parašų dar nėra",
+    "emptyHint": "Create one in WeldSuite on the web and it shows up here and when you write an email."
   },
   "subscriptions": {
     "title": "Prenumeratos",

@@ -302,7 +302,9 @@
     "scheduled": "Tölvupóstur tímasettur {time}",
     "sending": "Sendi…",
     "formatting": "Snið",
-    "scheduleFor": "Tímasetja · {time}"
+    "scheduleFor": "Tímasetja · {time}",
+    "signature": "Undirskrift",
+    "noSignature": "Engin undirskrift"
   },
   "writeAi": {
     "title": "Skrifa með gervigreind",
@@ -451,7 +453,16 @@
       "other": "{count} breytingar bíða"
     },
     "sendNow": "Samstilla núna",
-    "outboxDescription": "Það sem þú gerir án nettengingar er geymt í þessum síma og sent þegar þú tengist aftur."
+    "outboxDescription": "Það sem þú gerir án nettengingar er geymt í þessum síma og sent þegar þú tengist aftur.",
+    "signatures": "Undirskriftir"
+  },
+  "signatures": {
+    "title": "Undirskriftir",
+    "default": "Sjálfgefið",
+    "about": "The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.",
+    "manageOnWeb": "Manage on the web",
+    "empty": "Engar undirskriftir enn",
+    "emptyHint": "Create one in WeldSuite on the web and it shows up here and when you write an email."
   },
   "subscriptions": {
     "title": "Áskriftir",

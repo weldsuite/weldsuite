@@ -70,7 +70,9 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.AttachFile
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.FormatBold
 import androidx.compose.material.icons.outlined.FormatItalic
 import androidx.compose.material.icons.outlined.FormatListNumbered
@@ -127,6 +129,10 @@ import com.weldsuite.weldmail.SchedulePayload
 import com.weldsuite.weldmail.SendErrorAlert
 import com.weldsuite.weldmail.SendErrors
 import com.weldsuite.weldmail.SendFailure
+import com.weldsuite.weldmail.MailSignature
+import com.weldsuite.weldmail.SignatureMode
+import com.weldsuite.weldmail.SignaturePosition
+import com.weldsuite.weldmail.Signatures
 import com.weldsuite.weldmail.resolve
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -213,6 +219,19 @@ fun ComposeScreen(
     var alert by remember { mutableStateOf<Pair<String, String>?>(null) }
     var confirmEmpty by remember { mutableStateOf<(() -> Unit)?>(null) }
     var writingWithAi by remember { mutableStateOf(false) }
+    // The signature under the mail: the mailbox's default when the composer opens,
+    // then whatever the person picks. It is added when the mail goes out.
+    val signatureMode = remember { SignatureMode.of(prefill.mode) }
+    var signatures by remember { mutableStateOf<List<MailSignature>>(emptyList()) }
+    var signature by remember { mutableStateOf<MailSignature?>(null) }
+    var signatureByHand by remember { mutableStateOf(false) }
+    var signatureMenu by remember { mutableStateOf(false) }
+    val signatureChoices = Signatures.forAccount(signatures, from?.id)
+    LaunchedEffect(Unit) {
+        val list = runCatching { store.signaturesCached() }.getOrDefault(emptyList())
+        signatures = list
+        if (!signatureByHand) signature = Signatures.pickDefault(list, from?.id, signatureMode)
+    }
 
     fun typedIn(field: Field) = typed.value[field].orEmpty()
     fun setTyped(field: Field, value: String) {
@@ -259,6 +278,8 @@ fun ComposeScreen(
         val hasContent = to.isNotEmpty() || typedIn(Field.TO).isNotBlank() || subject.isNotBlank() || editor.text.isNotBlank()
         onClose()
         if (!hasContent || account == null) return
+        // The draft keeps the signature block, which the web composer finds and can swap.
+        val (body, isHtml) = Signatures.draftBody(editor.html, editor.text, signature)
         store.saveDraft(
             MailStore.DraftContent(
                 accountId = account.id,
@@ -266,8 +287,8 @@ fun ComposeScreen(
                 cc = allCc(),
                 bcc = allBcc(),
                 subject = subject,
-                body = editor.html.ifBlank { editor.text },
-                html = editor.html.isNotBlank(),
+                body = body,
+                html = isHtml,
             ),
         )
         val saved = context.getString(R.string.weldmail_inbox_draft_saved)
@@ -324,6 +345,7 @@ fun ComposeScreen(
                         val payload = MailLogic.sendPayload(
                             allTo(), allCc(), allBcc(), subject, editor.text, html, quotedSuffix, emptyList(), null,
                             prefill.inReplyTo, prefill.references, context.getString(R.string.weldmail_common_no_subject),
+                            signature = signature,
                         )
                         store.repository.schedule(
                             SchedulePayload(
@@ -356,6 +378,7 @@ fun ComposeScreen(
                         allTo(), allCc(), allBcc(), subject, editor.text, html, quotedSuffix, uploaded,
                         MailLogic.idempotencyKey(System.currentTimeMillis()) { Random.nextInt(it) },
                         prefill.inReplyTo, prefill.references, context.getString(R.string.weldmail_common_no_subject),
+                        signature = signature,
                     )
                     try {
                         store.repository.send(account.id, payload)
@@ -494,6 +517,24 @@ fun ComposeScreen(
                             })
                         }
                     }
+                    // The signature picker, once the mailbox has signatures to offer.
+                    if (signatureChoices.isNotEmpty()) {
+                        Box {
+                            ToolButton(Icons.Outlined.Draw, R.string.weldmail_compose_signature, on = signature != null, enabled = !sending, modifier = Modifier.tagged("compose-signature")) {
+                                signatureMenu = true
+                            }
+                            SignatureMenu(
+                                expanded = signatureMenu,
+                                choices = signatureChoices,
+                                current = signature,
+                                onDismiss = { signatureMenu = false },
+                            ) { chosen ->
+                                signatureMenu = false
+                                signature = chosen
+                                signatureByHand = true
+                            }
+                        }
+                    }
                     ToolButton(Icons.Outlined.AccessTime, R.string.weldmail_compose_schedule, on = scheduledAt != null, enabled = !sending, modifier = Modifier.tagged("compose-schedule")) {
                         if (from == null) {
                             alert = context.getString(R.string.weldmail_compose_send_failed_title) to context.getString(R.string.weldmail_compose_no_account)
@@ -527,7 +568,11 @@ fun ComposeScreen(
             Spacer(Modifier.height(Tokens.Spacing.xs))
             // A reply goes out from the mailbox it answers: no other account to pick.
             val replying = prefill.mode == ComposeMode.REPLY || prefill.mode == ComposeMode.REPLY_ALL
-            FromRow(from, if (replying) emptyList() else accounts) { from = it }
+            FromRow(from, if (replying) emptyList() else accounts) { account ->
+                from = account
+                // The new mailbox's default signature, unless one was picked by hand that it may use too.
+                signature = Signatures.afterAccountChange(signature, signatureByHand, signatures, account.id, signatureMode)
+            }
             RecipientRow(
                 field = Field.TO,
                 label = stringResource(R.string.weldmail_compose_to),
@@ -622,7 +667,11 @@ fun ComposeScreen(
                 }
                 if (files.isNotEmpty()) AttachedFiles(files) { files.remove(it) }
                 RichEditor(editor, Modifier.fillMaxWidth().heightIn(min = 220.dp).padding(start = Tokens.Spacing.l, end = Tokens.Spacing.l, top = Tokens.Spacing.s))
-                if (prefill.mode != ComposeMode.NEW && prefill.quotedBody.isNotBlank()) {
+                // The signature as it goes out: under what was written, or under the quote when it is set to go below it.
+                val quoted = prefill.mode != ComposeMode.NEW && prefill.quotedBody.isNotBlank()
+                val signatureBelowQuote = quoted && signature?.position == SignaturePosition.BELOW
+                signature?.takeUnless { signatureBelowQuote }?.let { SignaturePreview(it) { signatureMenu = true } }
+                if (quoted) {
                     val quoteToggleLabel = stringResource(R.string.weldmail_compose_show_quoted)
                     Column(Modifier.padding(horizontal = Tokens.Spacing.l, vertical = Tokens.Spacing.s)) {
                         // The platform's "···" toggle for the quoted text, as the tool pills.
@@ -658,6 +707,7 @@ fun ComposeScreen(
                         }
                     }
                 }
+                signature?.takeIf { signatureBelowQuote }?.let { SignaturePreview(it) { signatureMenu = true } }
             }
         }
     }
@@ -795,6 +845,55 @@ private fun ToolButton(icon: ImageVector, label: Int, modifier: Modifier = Modif
 
 /** The footer's pills: the tools, and the formatting row. */
 private val ToolPillShape = RoundedCornerShape(percent = 50)
+
+/** The signatures the mailbox may use, and "No signature", the current one ticked. */
+@Composable
+private fun SignatureMenu(
+    expanded: Boolean,
+    choices: List<MailSignature>,
+    current: MailSignature?,
+    onDismiss: () -> Unit,
+    onChoose: (MailSignature?) -> Unit,
+) {
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.weldmail_compose_no_signature)) },
+            trailingIcon = { SignatureTick(current == null) },
+            onClick = { onChoose(null) },
+            modifier = Modifier.tagged("compose-signature-none"),
+        )
+        choices.forEach { choice ->
+            DropdownMenuItem(
+                text = { Text(choice.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                trailingIcon = { SignatureTick(choice.id == current?.id) },
+                onClick = { onChoose(choice) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun SignatureTick(on: Boolean) {
+    if (on) Icon(Icons.Outlined.Check, contentDescription = null) else Spacer(Modifier.size(24.dp))
+}
+
+/**
+ * The signature the mail goes out with, as text under the message: it isn't
+ * edited here (signatures are made on the web), a tap opens the picker.
+ */
+@Composable
+private fun SignaturePreview(signature: MailSignature, onClick: () -> Unit) {
+    Text(
+        signature.text.ifBlank { signature.name },
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClickLabel = stringResource(R.string.weldmail_compose_signature), onClick = onClick)
+            .padding(horizontal = Tokens.Spacing.l, vertical = Tokens.Spacing.s)
+            .tagged("compose-signature-preview"),
+    )
+}
 
 /**
  * A compose field, as Gmail's: the muted label with the value right after it,

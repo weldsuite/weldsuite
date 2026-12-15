@@ -99,7 +99,7 @@ pub const DDL: Table = Table {
         DdlColumn {
             name: "position",
             sql_type: None,
-            default: Some(DdlDefault::Sql("'below'")),
+            default: Some(DdlDefault::Sql("'above'")),
             generated: None,
             default_fn: false,
             on_update: false,

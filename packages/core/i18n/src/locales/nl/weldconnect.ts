@@ -1943,6 +1943,8 @@ export const weldconnect = {
     },
     skipIfEmailExists: 'Overslaan als er al een bedrijf met dit e-mailadres bestaat',
     skipIfEmailExistsDesc: 'Het bestaande bedrijf hergebruiken in plaats van een dubbel bedrijf aan te maken',
+    includeSignature: 'Handtekening toevoegen',
+    includeSignatureDesc: 'Voegt de standaardhandtekening van de verzendende mailbox toe: in een workflow een handtekening die met iedereen is gedeeld, in een reeks die van de eigenaar van de reeks',
     customerVariablesHint: 'Gebruik {{trigger.record.<veld>}} om gegevens over te nemen van het record dat de workflow startte.',
     contactNameOrEmail: 'Naam of e-mail',
     contactToUpdate: 'Te wijzigen contactpersoon',
