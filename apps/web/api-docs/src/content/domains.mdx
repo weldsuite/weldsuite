@@ -1,0 +1,352 @@
+export const metadata = {
+  title: 'Domains',
+  description:
+    'Read and keep WeldHost domain records: the domains a workspace holds, their registrar details, nameservers and settings.',
+}
+
+# Domains
+
+A domain in WeldHost is a domain name the workspace holds: one registered through WeldSuite or one registered elsewhere. These endpoints list, create, change and delete domain records; each domain has [DNS zones](/dns-zones) with [DNS records](/dns-records). Reads require the `domains:read` scope; creating, changing and deleting require `domains:write`. The same two scopes cover zones and records. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+<Note>
+  These endpoints keep WeldSuite's record of a domain. Creating a domain here doesn't register or buy it, and a change made here is not sent to a registrar. Registering a domain, and connecting one registered elsewhere (which verifies that you own it and sets up its DNS zone), are done in WeldHost.
+</Note>
+
+---
+
+## The domain model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `dom_abc123`).</Property>
+  <Property name="name" type="string">The name without its TLD, such as `example`.</Property>
+  <Property name="tld" type="string">The TLD, such as `com` or `co.uk`.</Property>
+  <Property name="fullDomain" type="string">The whole domain, such as `example.com`.</Property>
+  <Property name="status" type="string">`active`, `pending`, `expired`, `suspended` or `cancelled`.</Property>
+  <Property name="registrationStatus" type="string">Where a registration through WeldSuite stands: `pending_registration`, `pending_workflow`, `registered`, `pending_transfer`, `transferred`, `pending_renewal`, `renewed`, `failed` or `registration_failed`. `null` for a domain WeldSuite did not register.</Property>
+  <Property name="registrar" type="string">The registrar's name. Domains WeldSuite registers, and domains without a registrar, read `WeldSuite`.</Property>
+  <Property name="externalRegistrarId" type="string">The domain's id at the registrar, or `null`.</Property>
+  <Property name="registrarStatus" type="string">The status the registrar reports, or `null`.</Property>
+  <Property name="registrarSyncedAt" type="timestamp">When the registrar was last read, or `null`.</Property>
+  <Property name="registeredAt" type="timestamp">When the domain was registered, or `null`.</Property>
+  <Property name="expiresAt" type="timestamp">When the registration expires, or `null`.</Property>
+  <Property name="renewedAt" type="timestamp">When it was last renewed, or `null`.</Property>
+  <Property name="nameservers" type="string[]">The domain's nameservers, or `null`.</Property>
+  <Property name="customNameservers" type="boolean">Whether the domain uses nameservers of its own choosing.</Property>
+  <Property name="nameserverVerified" type="boolean">Whether the nameservers were verified.</Property>
+  <Property name="nameserverVerificationPending" type="boolean">Whether that verification is still going on.</Property>
+  <Property name="autoRenew" type="boolean">Whether the registration renews by itself.</Property>
+  <Property name="privacyProtection" type="boolean">Whether the owner's details are hidden in the public registration data.</Property>
+  <Property name="locked" type="boolean">Whether the domain is locked against transfer.</Property>
+  <Property name="sslEnabled" type="boolean">Whether SSL is on.</Property>
+  <Property name="emailForwardingEnabled" type="boolean">Whether email forwarding is on.</Property>
+  <Property name="authCode" type="string">The transfer code, or `null`.</Property>
+  <Property name="authCodeExpiresAt" type="timestamp">When the transfer code expires, or `null`.</Property>
+  <Property name="registrantContact" type="object">The registrant's contact details, or `null`.</Property>
+  <Property name="adminContact" type="object">The administrative contact, or `null`.</Property>
+  <Property name="techContact" type="object">The technical contact, or `null`.</Property>
+  <Property name="billingContact" type="object">The billing contact, or `null`.</Property>
+  <Property name="notes" type="string">Notes, or `null`.</Property>
+  <Property name="metadata" type="object">Free-form data, or `null`.</Property>
+  <Property name="createdAt" type="timestamp">When the domain was added.</Property>
+  <Property name="updatedAt" type="timestamp">When it last changed.</Property>
+  <Property name="deletedAt" type="timestamp">Always `null`: deleted domains are not returned.</Property>
+</Properties>
+
+---
+
+## List domains {{ tag: 'GET', label: '/v1/domains' }}
+
+<Row>
+  <Col>
+
+    The workspace's domains, newest first, cursor-paginated (see [Pagination](/pagination)). Unpaid checkouts are left out: domains whose registration is `pending_payment`, and `cancelled` domains whose registration `failed`.
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="limit" type="integer">Items per page, a whole number from 1 to 100. Default 50.</Property>
+      <Property name="cursor" type="string">The `pagination.cursor` of the previous page.</Property>
+      <Property name="search" type="string">Every word appears, in any case, in `fullDomain` or `name`.</Property>
+      <Property name="status" type="string">`active`, `pending`, `expired`, `suspended` or `cancelled`; `all` (the default) for every status.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/domains">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/domains \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d status=active
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "dom_abc123",
+          "name": "example",
+          "tld": "com",
+          "fullDomain": "example.com",
+          "status": "active",
+          "registrationStatus": "registered",
+          "registrar": "WeldSuite",
+          "registeredAt": "2026-03-02T10:15:00.000Z",
+          "expiresAt": "2027-03-02T10:15:00.000Z",
+          "nameservers": ["ns1.example-dns.net", "ns2.example-dns.net"],
+          "autoRenew": true,
+          "privacyProtection": true,
+          "locked": true,
+          "createdAt": "2026-03-02T10:14:00.000Z",
+          "updatedAt": "2026-03-02T10:15:00.000Z"
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Create a domain {{ tag: 'POST', label: '/v1/domains' }}
+
+<Row>
+  <Col>
+
+    Add a domain record. Nothing is registered and no DNS zone is made. Returns `201` with the domain and publishes a `domain.created` event.
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="name" type="string">1 to 255 characters.</Property>
+      <Property name="tld" type="string">1 to 50 characters.</Property>
+      <Property name="fullDomain" type="string">1 to 255 characters.</Property>
+    </Properties>
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="status" type="string">`active`, `pending`, `expired`, `suspended` or `cancelled`. Default `pending`.</Property>
+      <Property name="registrar" type="string">Up to 255 characters.</Property>
+      <Property name="nameservers" type="string[]">The nameservers.</Property>
+      <Property name="customNameservers" type="boolean">Default `false`.</Property>
+      <Property name="autoRenew" type="boolean">Default `true`.</Property>
+      <Property name="privacyProtection" type="boolean">Default `false`.</Property>
+      <Property name="locked" type="boolean">Default `true`.</Property>
+      <Property name="notes" type="string">Notes.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/domains">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/domains \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "name": "example",
+        "tld": "org",
+        "fullDomain": "example.org",
+        "status": "active",
+        "registrar": "GoDaddy",
+        "nameservers": ["ns1.example-dns.net", "ns2.example-dns.net"]
+      }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response (201)' }}
+    {
+      "data": {
+        "id": "dom_def456",
+        "name": "example",
+        "tld": "org",
+        "fullDomain": "example.org",
+        "status": "active",
+        "registrationStatus": null,
+        "registrar": "GoDaddy",
+        "externalRegistrarId": null,
+        "registrarStatus": null,
+        "registrarSyncedAt": null,
+        "registeredAt": null,
+        "expiresAt": null,
+        "renewedAt": null,
+        "nameservers": ["ns1.example-dns.net", "ns2.example-dns.net"],
+        "customNameservers": false,
+        "nameserverVerified": false,
+        "nameserverVerificationPending": false,
+        "autoRenew": true,
+        "privacyProtection": false,
+        "locked": true,
+        "sslEnabled": false,
+        "emailForwardingEnabled": false,
+        "authCode": null,
+        "authCodeExpiresAt": null,
+        "registrantContact": null,
+        "adminContact": null,
+        "techContact": null,
+        "billingContact": null,
+        "notes": null,
+        "metadata": null,
+        "createdAt": "2026-12-01T09:30:00.000Z",
+        "updatedAt": "2026-12-01T09:30:00.000Z",
+        "deletedAt": null
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Retrieve a domain {{ tag: 'GET', label: '/v1/domains/:id' }}
+
+<Row>
+  <Col>
+
+    One domain. Answers `404` when there is no domain with this id, it was deleted, or it is an unpaid checkout.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/domains/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/domains/dom_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "dom_abc123",
+        "fullDomain": "example.com",
+        "status": "active",
+        "registrationStatus": "registered",
+        "registrar": "WeldSuite",
+        "expiresAt": "2027-03-02T10:15:00.000Z",
+        "autoRenew": true
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Update a domain {{ tag: 'PATCH', label: '/v1/domains/:id' }}
+
+<Row>
+  <Col>
+
+    Change a domain record. Send only the attributes to change; nothing is sent to the registrar. Answers `404` when there is no domain with this id, or it was deleted, and `409` with code `DOMAIN_IN_USE_BY_WELDREACH` when the body changes `nameservers` or `customNameservers` of a domain connected to WeldReach. Publishes a `domain.updated` event.
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="name" type="string">1 to 255 characters.</Property>
+      <Property name="tld" type="string">1 to 50 characters.</Property>
+      <Property name="fullDomain" type="string">1 to 255 characters.</Property>
+      <Property name="status" type="string">`active`, `pending`, `expired`, `suspended` or `cancelled`.</Property>
+      <Property name="registrar" type="string">Up to 255 characters.</Property>
+      <Property name="externalRegistrarId" type="string">Up to 255 characters, or `null`.</Property>
+      <Property name="registrarStatus" type="string">Up to 100 characters.</Property>
+      <Property name="registrarSyncedAt" type="string">An ISO 8601 date-time in UTC, such as `2026-12-01T09:30:00.000Z`.</Property>
+      <Property name="registeredAt" type="string">An ISO 8601 date-time in UTC.</Property>
+      <Property name="expiresAt" type="string">An ISO 8601 date-time in UTC.</Property>
+      <Property name="renewedAt" type="string">An ISO 8601 date-time in UTC.</Property>
+      <Property name="nameservers" type="string[]">The nameservers.</Property>
+      <Property name="customNameservers" type="boolean">Whether the domain uses nameservers of its own choosing.</Property>
+      <Property name="nameserverVerified" type="boolean">Whether the nameservers were verified.</Property>
+      <Property name="nameserverVerificationPending" type="boolean">Whether verification is going on.</Property>
+      <Property name="autoRenew" type="boolean">Renews by itself.</Property>
+      <Property name="privacyProtection" type="boolean">Owner's details hidden.</Property>
+      <Property name="locked" type="boolean">Locked against transfer.</Property>
+      <Property name="sslEnabled" type="boolean">SSL on.</Property>
+      <Property name="emailForwardingEnabled" type="boolean">Email forwarding on.</Property>
+      <Property name="authCode" type="string">The transfer code, up to 255 characters.</Property>
+      <Property name="authCodeExpiresAt" type="string">An ISO 8601 date-time in UTC.</Property>
+      <Property name="registrantContact" type="object">The registrant's contact details.</Property>
+      <Property name="adminContact" type="object">The administrative contact.</Property>
+      <Property name="techContact" type="object">The technical contact.</Property>
+      <Property name="billingContact" type="object">The billing contact.</Property>
+      <Property name="notes" type="string">Notes.</Property>
+      <Property name="metadata" type="object">Free-form data.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="PATCH" label="/v1/domains/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X PATCH https://api.weldsuite.eu/v1/domains/dom_def456 \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "expiresAt": "2027-11-30T00:00:00.000Z",
+        "notes": "Renewed at GoDaddy by the marketing team"
+      }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "dom_def456",
+        "fullDomain": "example.org",
+        "status": "active",
+        "registrar": "GoDaddy",
+        "expiresAt": "2027-11-30T00:00:00.000Z",
+        "notes": "Renewed at GoDaddy by the marketing team",
+        "updatedAt": "2026-12-02T14:05:00.000Z"
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Delete a domain {{ tag: 'DELETE', label: '/v1/domains/:id' }}
+
+<Row>
+  <Col>
+
+    Delete a domain record. It is no longer returned; nothing changes at the registrar. Returns `204 No Content`. Answers `404` when there is no domain with this id, and `409` with code `DOMAIN_IN_USE_BY_WELDREACH` when the domain is connected to WeldReach: disconnect it there first. Publishes a `domain.deleted` event.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="DELETE" label="/v1/domains/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X DELETE https://api.weldsuite.eu/v1/domains/dom_def456 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```text {{ title: 'Response' }}
+    204 No Content
+    ```
+
+  </Col>
+</Row>

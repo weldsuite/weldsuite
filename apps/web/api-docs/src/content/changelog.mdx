@@ -20,6 +20,19 @@ A history of notable changes to the WeldSuite External API. The API is served un
 
 The current stable version. All endpoints live under `https://api.weldsuite.eu/v1`.
 
+### 2026-12-15: Every endpoint documented
+
+No endpoint changed. The reference now covers endpoints that were already served but had no page:
+
+- **WeldDesk**, [Conversations](/conversations), [Tickets](/tickets) (deprecated; a new ticket opens a conversation) and [Articles](/articles).
+- **WeldKnow**, [Knowledge spaces](/knowledge-spaces) and [Knowledge pages](/knowledge-pages). **WeldSlides**, [Presentations](/presentations).
+- **WeldSocial**, [Accounts](/social-accounts), [Posts](/social-posts), [Campaigns](/social-campaigns), [Media](/social-media) and [Analytics](/social-analytics).
+- **WeldHost**, [Domains](/domains), [DNS zones](/dns-zones) and [DNS records](/dns-records). **WeldConnect**, [Workflows](/workflows) and [Webhooks](/webhooks).
+- **WeldPanel**, [Analytics](/panel) and [Reports and dashboards](/panel-reports). **WeldMerge**, [Security](/merge-security).
+- **WeldApps**, [Apps](/user-apps), [App storage](/app-storage) and [App tokens](/app-tokens). **Workspace**, [Workspace and members](/workspace) (including `GET /v1` and `GET /v1/health/db`) and [Legal entities](/legal-entities).
+- **Corrected**, [Project sheets](/project-sheets) is `GET /v1/project-sheets?projectId=…`, not a path parameter, and returns WeldDrive files. [Whiteboards](/whiteboards) shows the fields it really returns (`elements`, `appState`, `version`). The scope reference in [Authentication](/authentication#scope-reference) lists every scope.
+- **Removed**, the WeldReach endpoints (`/v1/reach/*`) and WeldBoard's `/v1/boards`. Only the Global edition's backend served them, and it was retired on 2026-11-28; they answer `404` now. WeldReach and WeldBoard themselves are unchanged in the app. The `APP_ACCESS_REQUIRED` error went with them.
+
 ### 2026-12-14: Email signatures
 
 - **`signature` on mail**, an optional field on `POST /v1/mail-drafts`, `POST /v1/mail-accounts/:id/send`, `POST /v1/mail-messages/:id/reply` and `POST /v1/mail-messages/:id/forward`: `default`, `none` or a signature id. A new draft now gets the default signature unless you pass `none`; send, reply and forward add one only when asked. See [Signatures](/sending-mail#signatures).
@@ -65,8 +78,10 @@ The current stable version. All endpoints live under `https://api.weldsuite.eu/v
 
 ### 2026-10-13: WeldReach
 
-- **New resources** under `/v1/reach`: [Campaigns](/reach-campaigns) (with steps, mailboxes, enrollments, launch, pause, resume and step stats), [Prospects](/reach-prospects) (with JSON imports of up to 5,000 rows), [Lists](/reach-lists), [Suppressions](/reach-suppressions), [Threads](/reach-threads) (the reply inbox, with replying) and [Mailboxes and domains](/reach-mailboxes) (read-only), plus `GET /v1/reach/access` and `GET /v1/reach/overview`. See the [WeldReach overview](/weldreach).
-- **On request only**, a workspace WeldSuite has not approved for WeldReach gets `403` with the new error code `APP_ACCESS_REQUIRED` and `details: { appCode, status }`. See [Errors](/errors#access-errors).
+These endpoints were removed on 2026-12-15.
+
+- **New resources** under `/v1/reach`: Campaigns (with steps, mailboxes, enrollments, launch, pause, resume and step stats), Prospects (with JSON imports of up to 5,000 rows), Lists, Suppressions, Threads (the reply inbox, with replying) and Mailboxes and domains (read-only), plus `GET /v1/reach/access` and `GET /v1/reach/overview`.
+- **On request only**, a workspace WeldSuite has not approved for WeldReach gets `403` with the new error code `APP_ACCESS_REQUIRED` and `details: { appCode, status }`.
 - **New scopes**, `reach_campaigns:read|write`, `reach_prospects:read|write`, `reach_settings:read|write`, `reach_inbox:read`, `reach_mailboxes:read`, and `reach_inbox:reply`. Like `mail_messages:send`, `reach_inbox:reply` is named only: `*` and `reach_inbox:*` do not grant it.
 - **Billing stays in the app**, every outreach mailbox is billed per month, so creating and deleting mailboxes and domains is not part of the API.
 - API writes follow the same rules as the app (validation, suppression list, daily caps, sending windows) and publish the same workspace events.

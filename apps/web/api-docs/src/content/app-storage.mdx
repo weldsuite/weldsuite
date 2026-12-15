@@ -1,0 +1,385 @@
+export const metadata = {
+  title: 'App Storage',
+  description:
+    'The data a WeldApp keeps in a workspace: records in collections and a key-value store, through the WeldSuite API.',
+}
+
+# App Storage
+
+App storage is a WeldApp's own data in a workspace: JSON records in named collections, and a key-value store. It is kept in the workspace's database, and each app reaches only its own. An [app token](/app-tokens) reaches its own app's storage and needs no scope. A workspace or personal key names the app in the `X-App-Code` header, needs the `user-apps:manage` scope, and the app must be installed in the workspace. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+<Note>
+  `@weldsuite/app-sdk` wraps these endpoints for code that runs in your app (`records(collection)` and `kv`). In a local preview, the SDK keeps this data in memory instead.
+</Note>
+
+With a workspace or personal key, these endpoints answer `400` without `X-App-Code`, `403` without `user-apps:manage`, and `404` when the app is not installed and active in the workspace. A personal key also needs its owner to hold the WeldApps permission Install & manage apps (`weldapps:manage`). Installs and app tokens are cached for up to a minute, so an uninstall can take that long to reach these endpoints.
+
+---
+
+## The record model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `arec_abc123`).</Property>
+  <Property name="appCode" type="string">The app the record belongs to.</Property>
+  <Property name="collection" type="string">The collection.</Property>
+  <Property name="data" type="object">The record itself: any JSON object.</Property>
+  <Property name="createdBy" type="string">The id of the key or app token that last wrote the record.</Property>
+  <Property name="createdAt" type="timestamp">When the record was created.</Property>
+  <Property name="updatedAt" type="timestamp">When it last changed.</Property>
+  <Property name="deletedAt" type="timestamp">Always `null` in answers.</Property>
+</Properties>
+
+A collection is named in the path: 1 to 100 lowercase letters, digits, dashes and underscores, starting with a letter. Any other name answers `400`.
+
+---
+
+## List records {{ tag: 'GET', label: '/v1/app-storage/collections/:collection/records' }}
+
+<Row>
+  <Col>
+
+    The collection's [records](#the-record-model), newest first. Cursor-paginated, see [Pagination](/pagination).
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="collection" type="string">The collection.</Property>
+    </Properties>
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="limit" type="integer">Records per page, 1 to 100. Default 25.</Property>
+      <Property name="cursor" type="string">The `pagination.cursor` of the previous page.</Property>
+      <Property name="filter" type="string">A JSON object, URL-encoded. Only records whose `data` contains it are returned (PostgreSQL `jsonb` containment): `{"status":"open"}` matches records whose `data.status` is `"open"`. Answers `400` when it isn't valid JSON.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/app-storage/collections/:collection/records">
+
+    ```bash {{ title: 'App token' }}
+    curl -G https://api.weldsuite.eu/v1/app-storage/collections/tasks/records \
+      -H "Authorization: Bearer wsat_your_app_token" \
+      --data-urlencode 'filter={"status":"open"}' \
+      -d limit=10
+    ```
+
+    ```bash {{ title: 'API key' }}
+    curl -G https://api.weldsuite.eu/v1/app-storage/collections/tasks/records \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "X-App-Code: tasks-board" \
+      --data-urlencode 'filter={"status":"open"}' \
+      -d limit=10
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "arec_abc123",
+          "appCode": "tasks-board",
+          "collection": "tasks",
+          "data": { "title": "Send the quarterly report", "status": "open" },
+          "createdBy": "uat_abc123",
+          "createdAt": "2026-12-05T09:30:00.000Z",
+          "updatedAt": "2026-12-05T09:30:00.000Z",
+          "deletedAt": null
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Create a record {{ tag: 'POST', label: '/v1/app-storage/collections/:collection/records' }}
+
+<Row>
+  <Col>
+
+    Add a record to the collection. A collection needs no setup: it holds whatever records are written to it. Returns `201` with the [record](#the-record-model).
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="data" type="object">The record, any JSON object.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/app-storage/collections/:collection/records">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/app-storage/collections/tasks/records \
+      -H "Authorization: Bearer wsat_your_app_token" \
+      -H "Content-Type: application/json" \
+      -d '{ "data": { "title": "Send the quarterly report", "status": "open" } }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response (201)' }}
+    {
+      "data": {
+        "id": "arec_abc123",
+        "appCode": "tasks-board",
+        "collection": "tasks",
+        "data": { "title": "Send the quarterly report", "status": "open" },
+        "createdBy": "uat_abc123",
+        "createdAt": "2026-12-05T09:30:00.000Z",
+        "updatedAt": "2026-12-05T09:30:00.000Z",
+        "deletedAt": null
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Retrieve a record {{ tag: 'GET', label: '/v1/app-storage/collections/:collection/records/:id' }}
+
+<Row>
+  <Col>
+
+    One [record](#the-record-model). Answers `404` when the collection has no record with that id.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="collection" type="string">The collection.</Property>
+      <Property name="id" type="string">The record's id (`arec_…`).</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/app-storage/collections/:collection/records/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/app-storage/collections/tasks/records/arec_abc123 \
+      -H "Authorization: Bearer wsat_your_app_token"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "arec_abc123",
+        "appCode": "tasks-board",
+        "collection": "tasks",
+        "data": { "title": "Send the quarterly report", "status": "open" },
+        "createdBy": "uat_abc123",
+        "createdAt": "2026-12-05T09:30:00.000Z",
+        "updatedAt": "2026-12-05T09:30:00.000Z",
+        "deletedAt": null
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Update a record {{ tag: 'PATCH', label: '/v1/app-storage/collections/:collection/records/:id' }}
+
+<Row>
+  <Col>
+
+    Replace the record's `data` as a whole: fields you leave out are gone, nothing is merged. `createdBy` becomes the key or token that made the change. Returns the updated [record](#the-record-model); answers `404` when the collection has no record with that id.
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="data" type="object">The record's new contents, any JSON object.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="PATCH" label="/v1/app-storage/collections/:collection/records/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X PATCH https://api.weldsuite.eu/v1/app-storage/collections/tasks/records/arec_abc123 \
+      -H "Authorization: Bearer wsat_your_app_token" \
+      -H "Content-Type: application/json" \
+      -d '{ "data": { "title": "Send the quarterly report", "status": "done" } }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "arec_abc123",
+        "appCode": "tasks-board",
+        "collection": "tasks",
+        "data": { "title": "Send the quarterly report", "status": "done" },
+        "createdBy": "uat_abc123",
+        "createdAt": "2026-12-05T09:30:00.000Z",
+        "updatedAt": "2026-12-06T08:10:00.000Z",
+        "deletedAt": null
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Delete a record {{ tag: 'DELETE', label: '/v1/app-storage/collections/:collection/records/:id' }}
+
+<Row>
+  <Col>
+
+    Delete a record. It no longer appears in lists or reads. Answers `404` when the collection has no record with that id.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="DELETE" label="/v1/app-storage/collections/:collection/records/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X DELETE https://api.weldsuite.eu/v1/app-storage/collections/tasks/records/arec_abc123 \
+      -H "Authorization: Bearer wsat_your_app_token"
+    ```
+
+    </CodeGroup>
+
+    ```text {{ title: 'Response' }}
+    204 No Content
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Get a value {{ tag: 'GET', label: '/v1/app-storage/kv/:key' }}
+
+<Row>
+  <Col>
+
+    The value stored under a key. Answers `404` when the key isn't set.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="key" type="string">The key, up to 255 characters, URL-encoded.</Property>
+    </Properties>
+
+    ### Response
+
+    <Properties>
+      <Property name="key" type="string">The key.</Property>
+      <Property name="value" type="any">The stored JSON value, or `null`.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/app-storage/kv/:key">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/app-storage/kv/board-settings \
+      -H "Authorization: Bearer wsat_your_app_token"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "key": "board-settings",
+        "value": { "columns": ["open", "doing", "done"] }
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Set a value {{ tag: 'PUT', label: '/v1/app-storage/kv/:key' }}
+
+<Row>
+  <Col>
+
+    Store a value under a key, creating the key or replacing its value. Returns the key and its value.
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="value" type="any">Any JSON value. `null` stores `null`. Leaving `value` out keeps an existing key's value, and sets a new key to `null`.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="PUT" label="/v1/app-storage/kv/:key">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X PUT https://api.weldsuite.eu/v1/app-storage/kv/board-settings \
+      -H "Authorization: Bearer wsat_your_app_token" \
+      -H "Content-Type: application/json" \
+      -d '{ "value": { "columns": ["open", "doing", "done"] } }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "key": "board-settings",
+        "value": { "columns": ["open", "doing", "done"] }
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Delete a value {{ tag: 'DELETE', label: '/v1/app-storage/kv/:key' }}
+
+<Row>
+  <Col>
+
+    Remove a key and its value. Answers `404` when the key isn't set.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="DELETE" label="/v1/app-storage/kv/:key">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X DELETE https://api.weldsuite.eu/v1/app-storage/kv/board-settings \
+      -H "Authorization: Bearer wsat_your_app_token"
+    ```
+
+    </CodeGroup>
+
+    ```text {{ title: 'Response' }}
+    204 No Content
+    ```
+
+  </Col>
+</Row>

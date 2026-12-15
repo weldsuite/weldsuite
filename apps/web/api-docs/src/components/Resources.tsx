@@ -96,20 +96,6 @@ const resources: Array<Resource> = [
     },
   },
   {
-    href: '/weldreach',
-    name: 'WeldReach',
-    description:
-      'Run cold email outreach: import prospects, build and launch campaigns, read the reply inbox and answer prospects.',
-    icon: PaperAirplaneIcon,
-    pattern: {
-      y: 26,
-      squares: [
-        [0, 1],
-        [1, 2],
-      ],
-    },
-  },
-  {
     href: '/weldbound',
     name: 'WeldBound',
     description:

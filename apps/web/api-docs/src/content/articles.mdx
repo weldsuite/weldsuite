@@ -1,0 +1,487 @@
+export const metadata = {
+  title: 'Articles',
+  description:
+    'Create, read, update and delete WeldDesk help center articles through the WeldSuite API.',
+}
+
+# Articles
+
+Articles are the knowledge-base articles of the WeldDesk help center: what customers read on the help center and in the widget. Reads require the `articles:read` scope; creating, updating and deleting require `articles:write`. A personal key can do no more than its owner may do in WeldDesk. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+---
+
+## The article model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `art_abc123`).</Property>
+  <Property name="title" type="string">The title.</Property>
+  <Property name="slug" type="string">The article's slug. Not unique: two articles can share one.</Property>
+  <Property name="content" type="string">The article's text. An empty string when there is none.</Property>
+  <Property name="excerpt" type="string">A short summary, or `null`.</Property>
+  <Property name="status" type="string">`draft` (the default), `review`, `published`, `archived` or `outdated`. Only `published` articles can appear on the help center.</Property>
+  <Property name="visibility" type="string">Who may read it once published: `public` (everyone, the default), `logged_in` (a reader with a verified email), `groups` (a reader at one of `audienceCompanyIds`) or `internal` (the team only, never served publicly).</Property>
+  <Property name="audienceCompanyIds" type="string[]">The WeldCRM companies whose people may read it with visibility `groups`. Empty by default.</Property>
+  <Property name="locale" type="string">The article's language (`nl`, `en`, `pt-br`), or `null` for the help center's default language.</Property>
+  <Property name="translationOfId" type="string">The article this one is a language version of, or `null` for an original.</Property>
+  <Property name="categoryId" type="string">The folder it is in (`afld_...`), or `null`.</Property>
+  <Property name="authorId" type="string">The author (a user id).</Property>
+  <Property name="authorName" type="string">The author's name as shown, or `null`.</Property>
+  <Property name="tags" type="string[]">Tags, or `null`.</Property>
+  <Property name="publishedAt" type="timestamp">When it was published, or `null`.</Property>
+  <Property name="viewCount" type="integer">Views. Default `0`.</Property>
+  <Property name="helpfulCount" type="integer">Readers who found it helpful. Default `0`.</Property>
+  <Property name="notHelpfulCount" type="integer">Readers who did not. Default `0`.</Property>
+  <Property name="createdAt" type="timestamp">When the article was created.</Property>
+  <Property name="updatedAt" type="timestamp">When it last changed.</Property>
+  <Property name="deletedAt" type="timestamp">Always `null`: deleted articles are not returned.</Property>
+</Properties>
+
+An article also carries the record's other columns (`category`, `categoryName`, `subcategoryId`, `sectionId`, `metaTitle`, `metaDescription`, `keywords`, `reviewerId`, `unpublishedAt`, `scheduledPublishAt`, `version`, `isDraft`, `previousVersionId`, `tableOfContents`, `readTime`, `difficulty`, `featuredImage`, `attachments`, `videos`, `likeCount`, `dislikeCount`, `relatedArticles`, `relatedProducts`, `relatedTickets`, `customFields`, `isPinned`, `allowComments`, `requiresLogin`). They are returned as stored.
+
+---
+
+## List articles {{ tag: 'GET', label: '/v1/articles' }}
+
+<Row>
+  <Col>
+
+    The articles, newest first. Deleted articles are left out. Filters combine; an empty filter is ignored. See [Pagination](/pagination).
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="search" type="string">Every word must appear in the title, in any case.</Property>
+      <Property name="status" type="string">Exact status.</Property>
+      <Property name="authorId" type="string">Written by this author.</Property>
+      <Property name="limit" type="integer">Articles per page, 1 to 200. Default `50`.</Property>
+      <Property name="cursor" type="string">The `pagination.cursor` of the previous page.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/articles">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/articles \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d status=published \
+      -d search=password
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "art_abc123",
+          "createdAt": "2026-12-01T09:30:00.000Z",
+          "updatedAt": "2026-12-01T09:30:00.000Z",
+          "deletedAt": null,
+          "title": "Reset your password",
+          "slug": "reset-your-password",
+          "content": "Open Settings, choose Security and click Reset password.",
+          "excerpt": "How to choose a new password.",
+          "category": null,
+          "categoryId": "afld_abc123",
+          "categoryName": null,
+          "subcategoryId": null,
+          "sectionId": null,
+          "metaTitle": null,
+          "metaDescription": null,
+          "keywords": null,
+          "authorId": "user_abc123",
+          "authorName": null,
+          "reviewerId": null,
+          "status": "published",
+          "visibility": "public",
+          "audienceCompanyIds": [],
+          "locale": "en",
+          "translationOfId": null,
+          "publishedAt": null,
+          "unpublishedAt": null,
+          "scheduledPublishAt": null,
+          "version": 1,
+          "isDraft": true,
+          "previousVersionId": null,
+          "tableOfContents": null,
+          "readTime": null,
+          "difficulty": null,
+          "featuredImage": null,
+          "attachments": null,
+          "videos": null,
+          "viewCount": 0,
+          "likeCount": 0,
+          "dislikeCount": 0,
+          "helpfulCount": 0,
+          "notHelpfulCount": 0,
+          "relatedArticles": null,
+          "relatedProducts": null,
+          "relatedTickets": null,
+          "tags": ["account"],
+          "customFields": null,
+          "isPinned": false,
+          "allowComments": true,
+          "requiresLogin": false
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Create an article {{ tag: 'POST', label: '/v1/articles' }}
+
+<Row>
+  <Col>
+
+    Create an article. It starts as a `draft` unless you send a `status`.
+
+    The content is the first non-empty one of `content`, `body` and `bodyHtml`; with none of them it is an empty string. Without a `slug`, one is made from the title: lower case, every run of characters other than `a-z` and `0-9` turned into one `-`, at most 500 characters. A title with none of those characters gets the article's id as its slug.
+
+    The author is `authorId`, or else the key's owner. A workspace key or an app token has no owner, so it must send `authorId`; without it the answer is `400`.
+
+    Returns `201` with the new article. Publishes `helpdesk_article.created`.
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="title" type="string">1 to 500 characters.</Property>
+    </Properties>
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="content" type="string">The article's text.</Property>
+      <Property name="body" type="string">Another name for `content`, accepted from older callers.</Property>
+      <Property name="bodyHtml" type="string">Another name for `content`, accepted from older callers.</Property>
+      <Property name="slug" type="string">Up to 500 characters.</Property>
+      <Property name="excerpt" type="string">A short summary.</Property>
+      <Property name="categoryId" type="string | null">The folder to put it in.</Property>
+      <Property name="authorId" type="string | null">The author (a user id). Required for workspace keys and app tokens.</Property>
+      <Property name="authorName" type="string">The author's name as shown, up to 255 characters.</Property>
+      <Property name="status" type="string">`draft`, `review`, `published`, `archived` or `outdated`.</Property>
+      <Property name="visibility" type="string">`public`, `logged_in`, `groups` or `internal`.</Property>
+      <Property name="audienceCompanyIds" type="string[]">Up to 100 WeldCRM company ids, for visibility `groups`.</Property>
+      <Property name="locale" type="string | null">A language tag such as `nl`, `en` or `pt-br`: two or three letters, optionally followed by `-` and 2 to 8 letters or digits.</Property>
+      <Property name="tags" type="string[]">Tags.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/articles">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/articles \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "title": "Reset your password",
+        "content": "Open Settings, choose Security and click Reset password.",
+        "excerpt": "How to choose a new password.",
+        "categoryId": "afld_abc123",
+        "authorId": "user_abc123",
+        "locale": "en",
+        "tags": ["account"]
+      }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response (201)' }}
+    {
+      "data": {
+        "id": "art_abc123",
+        "createdAt": "2026-12-01T09:30:00.000Z",
+        "updatedAt": "2026-12-01T09:30:00.000Z",
+        "deletedAt": null,
+        "title": "Reset your password",
+        "slug": "reset-your-password",
+        "content": "Open Settings, choose Security and click Reset password.",
+        "excerpt": "How to choose a new password.",
+        "category": null,
+        "categoryId": "afld_abc123",
+        "categoryName": null,
+        "subcategoryId": null,
+        "sectionId": null,
+        "metaTitle": null,
+        "metaDescription": null,
+        "keywords": null,
+        "authorId": "user_abc123",
+        "authorName": null,
+        "reviewerId": null,
+        "status": "draft",
+        "visibility": "public",
+        "audienceCompanyIds": [],
+        "locale": "en",
+        "translationOfId": null,
+        "publishedAt": null,
+        "unpublishedAt": null,
+        "scheduledPublishAt": null,
+        "version": 1,
+        "isDraft": true,
+        "previousVersionId": null,
+        "tableOfContents": null,
+        "readTime": null,
+        "difficulty": null,
+        "featuredImage": null,
+        "attachments": null,
+        "videos": null,
+        "viewCount": 0,
+        "likeCount": 0,
+        "dislikeCount": 0,
+        "helpfulCount": 0,
+        "notHelpfulCount": 0,
+        "relatedArticles": null,
+        "relatedProducts": null,
+        "relatedTickets": null,
+        "tags": ["account"],
+        "customFields": null,
+        "isPinned": false,
+        "allowComments": true,
+        "requiresLogin": false
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Retrieve an article {{ tag: 'GET', label: '/v1/articles/:id' }}
+
+<Row>
+  <Col>
+
+    One article. Answers `404` when there is no article with this id or it was deleted.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="id" type="string">The article's id.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/articles/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/articles/art_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "art_abc123",
+        "createdAt": "2026-12-01T09:30:00.000Z",
+        "updatedAt": "2026-12-01T09:30:00.000Z",
+        "deletedAt": null,
+        "title": "Reset your password",
+        "slug": "reset-your-password",
+        "content": "Open Settings, choose Security and click Reset password.",
+        "excerpt": "How to choose a new password.",
+        "category": null,
+        "categoryId": "afld_abc123",
+        "categoryName": null,
+        "subcategoryId": null,
+        "sectionId": null,
+        "metaTitle": null,
+        "metaDescription": null,
+        "keywords": null,
+        "authorId": "user_abc123",
+        "authorName": null,
+        "reviewerId": null,
+        "status": "draft",
+        "visibility": "public",
+        "audienceCompanyIds": [],
+        "locale": "en",
+        "translationOfId": null,
+        "publishedAt": null,
+        "unpublishedAt": null,
+        "scheduledPublishAt": null,
+        "version": 1,
+        "isDraft": true,
+        "previousVersionId": null,
+        "tableOfContents": null,
+        "readTime": null,
+        "difficulty": null,
+        "featuredImage": null,
+        "attachments": null,
+        "videos": null,
+        "viewCount": 0,
+        "likeCount": 0,
+        "dislikeCount": 0,
+        "helpfulCount": 0,
+        "notHelpfulCount": 0,
+        "relatedArticles": null,
+        "relatedProducts": null,
+        "relatedTickets": null,
+        "tags": ["account"],
+        "customFields": null,
+        "isPinned": false,
+        "allowComments": true,
+        "requiresLogin": false
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Update an article {{ tag: 'PATCH', label: '/v1/articles/:id' }}
+
+<Row>
+  <Col>
+
+    Change an article. Only the attributes you send change; `updatedAt` is set either way. As on create, the first non-empty one of `content`, `body` and `bodyHtml` becomes the content. Changing the title leaves the slug as it is. Answers `404` when there is no article with this id or it was deleted.
+
+    The answer is the updated article. Publishes `helpdesk_article.updated`.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="id" type="string">The article's id.</Property>
+    </Properties>
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="title" type="string">1 to 500 characters.</Property>
+      <Property name="content" type="string">The article's text.</Property>
+      <Property name="body" type="string">Another name for `content`.</Property>
+      <Property name="bodyHtml" type="string">Another name for `content`.</Property>
+      <Property name="slug" type="string">Up to 500 characters.</Property>
+      <Property name="excerpt" type="string">A short summary.</Property>
+      <Property name="categoryId" type="string | null">The folder, or `null` for none.</Property>
+      <Property name="authorId" type="string">The author (a user id).</Property>
+      <Property name="authorName" type="string">Up to 255 characters.</Property>
+      <Property name="status" type="string">`draft`, `review`, `published`, `archived` or `outdated`.</Property>
+      <Property name="visibility" type="string">`public`, `logged_in`, `groups` or `internal`.</Property>
+      <Property name="audienceCompanyIds" type="string[]">Replaces the list. Up to 100 WeldCRM company ids.</Property>
+      <Property name="locale" type="string | null">A language tag, or `null` for the help center's default language.</Property>
+      <Property name="tags" type="string[]">Replaces the tags.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="PATCH" label="/v1/articles/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X PATCH https://api.weldsuite.eu/v1/articles/art_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{ "status": "published" }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "art_abc123",
+        "createdAt": "2026-12-01T09:30:00.000Z",
+        "updatedAt": "2026-12-02T14:00:00.000Z",
+        "deletedAt": null,
+        "title": "Reset your password",
+        "slug": "reset-your-password",
+        "content": "Open Settings, choose Security and click Reset password.",
+        "excerpt": "How to choose a new password.",
+        "category": null,
+        "categoryId": "afld_abc123",
+        "categoryName": null,
+        "subcategoryId": null,
+        "sectionId": null,
+        "metaTitle": null,
+        "metaDescription": null,
+        "keywords": null,
+        "authorId": "user_abc123",
+        "authorName": null,
+        "reviewerId": null,
+        "status": "published",
+        "visibility": "public",
+        "audienceCompanyIds": [],
+        "locale": "en",
+        "translationOfId": null,
+        "publishedAt": null,
+        "unpublishedAt": null,
+        "scheduledPublishAt": null,
+        "version": 1,
+        "isDraft": true,
+        "previousVersionId": null,
+        "tableOfContents": null,
+        "readTime": null,
+        "difficulty": null,
+        "featuredImage": null,
+        "attachments": null,
+        "videos": null,
+        "viewCount": 0,
+        "likeCount": 0,
+        "dislikeCount": 0,
+        "helpfulCount": 0,
+        "notHelpfulCount": 0,
+        "relatedArticles": null,
+        "relatedProducts": null,
+        "relatedTickets": null,
+        "tags": ["account"],
+        "customFields": null,
+        "isPinned": false,
+        "allowComments": true,
+        "requiresLogin": false
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Delete an article {{ tag: 'DELETE', label: '/v1/articles/:id' }}
+
+<Row>
+  <Col>
+
+    Delete an article. It is soft-deleted: it no longer appears in lists and reads. Returns `204 No Content`, or `404` when there is no article with this id or it was deleted already. Publishes `helpdesk_article.deleted`.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="id" type="string">The article's id.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="DELETE" label="/v1/articles/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X DELETE https://api.weldsuite.eu/v1/articles/art_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```text {{ title: 'Response' }}
+    204 No Content
+    ```
+
+  </Col>
+</Row>

@@ -1,0 +1,332 @@
+export const metadata = {
+  title: 'DNS records',
+  description:
+    'Read and write the DNS records of a WeldHost zone. Writes go to the DNS host first, then WeldSuite re-syncs the zone.',
+}
+
+# DNS records
+
+A DNS record is one record in a [DNS zone](/dns-zones). The records live at WeldHost's DNS host, Hetzner, and WeldSuite keeps a copy. A write goes to the DNS host first; WeldSuite then re-syncs the zone and answers with the record as the DNS host lists it. Reads require the `domains:read` scope; creating, changing and deleting require `domains:write`. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+<Note>
+  Records can be written only in a zone WeldHost keeps at its DNS host: provider `hetzner` with an `externalZoneId`. WeldSuite lists `A`, `AAAA`, `CNAME`, `MX`, `TXT`, `CAA`, `SRV` and `NS` records. The zone's SOA record and its apex NS records belong to WeldHost and are never listed.
+</Note>
+
+---
+
+## The record model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `dnsrec_abc123`).</Property>
+  <Property name="zoneId" type="string">The zone.</Property>
+  <Property name="externalRecordId" type="string">WeldSuite's id for the record at the DNS host, such as `www/A/c10f34108fade846`. It changes when the value does.</Property>
+  <Property name="type" type="string">`A`, `AAAA`, `CNAME`, `MX`, `TXT`, `CAA`, `SRV` or `NS`.</Property>
+  <Property name="name" type="string">The full name, such as `www.example.com`, or the zone's name for the apex.</Property>
+  <Property name="value" type="string">The value: TXT text without quotes, an MX host without its priority, a CNAME or NS host without the final dot, SRV as `priority weight port target`, CAA as `flags tag "value"`.</Property>
+  <Property name="ttl" type="integer">Seconds. `1` means the zone's default.</Property>
+  <Property name="priority" type="integer">The MX or SRV priority, or `null`.</Property>
+  <Property name="weight" type="integer">The SRV weight, or `null`.</Property>
+  <Property name="port" type="integer">The SRV port, or `null`.</Property>
+  <Property name="caaFlag" type="integer">The CAA flags, or `null`.</Property>
+  <Property name="caaTag" type="string">The CAA tag, such as `issue`, or `null`.</Property>
+  <Property name="status" type="string">`active`, `pending`, `error` or `disabled`. Records synced from the DNS host are `active`.</Property>
+  <Property name="syncError" type="string">Why the record failed to sync, or `null`.</Property>
+  <Property name="syncedAt" type="timestamp">When the record was last synced, or `null`.</Property>
+  <Property name="comment" type="string">The comment kept with the record at the DNS host, or `null`.</Property>
+  <Property name="metadata" type="object">Holds `locks` when the record is locked. Each lock has a `source`, `weldmail` for a record a WeldMail domain needs or `user` for a lock set in WeldHost, and a `reason`.</Property>
+  <Property name="createdAt" type="timestamp">When WeldSuite first saw the record.</Property>
+  <Property name="updatedAt" type="timestamp">When it last changed.</Property>
+</Properties>
+
+---
+
+## Record values
+
+The `value` to send for each type:
+
+| `type` | `value` |
+|--------|---------|
+| `A`, `AAAA` | The address, such as `203.0.113.10`. |
+| `CNAME`, `NS`, `PTR` | A full host name, such as `shop.example.net`. `@` is the zone's own name. |
+| `MX` | The mail server's full host name, with the priority in `priority` (default `0`). Or both in the value: `10 mail.example.com`. |
+| `TXT` | The text, without quotes. Text longer than 255 bytes is split into strings for you. |
+| `SRV` | `priority weight port target`, such as `10 5 5060 sip.example.com`. A `priority` attribute takes the place of the first number. |
+| `CAA` | `flags tag value`, such as `0 issue "letsencrypt.org"`. |
+
+`PTR` and `SOA` pass validation, but WeldSuite doesn't list them, so a write of either answers `202` when the DNS host accepts it.
+
+---
+
+## When a write is refused
+
+Creates, updates and deletes are checked in this order:
+
+| Status | `code` | Why |
+|--------|--------|-----|
+| 400 | `BAD_REQUEST` | The body failed validation. |
+| 404 | `NOT_FOUND` | There is no such domain, or no such zone in it; for an update or delete, no such record in the zone. |
+| 500 | `INTERNAL_ERROR` | The install has no DNS host set up. The message says `Hetzner integration is not configured.` |
+| 400 | `BAD_REQUEST` | The zone is not kept at the DNS host: a `hetzner` zone without an `externalZoneId`, or a zone of another provider. |
+| 409 | `DNS_RECORD_MANAGED_BY_WELDREACH` | The domain is connected to WeldReach, and the record is one WeldReach keeps for its mailboxes (MX, SPF, DKIM or DMARC) or would duplicate one. Disconnect the domain in WeldReach first. |
+| 423 | `RECORD_LOCKED` | An update or delete of a locked record. The message is the first lock's reason, and `details.reasons` lists every lock's reason. |
+| 400 | `BAD_REQUEST` | An update of a record WeldSuite never matched to the DNS host: it has no `externalRecordId`. |
+| 422 | `HETZNER_DNS_ERROR` | The DNS host refused the change or could not be reached; the message is its answer. The zone is re-synced anyway. |
+
+---
+
+## List records {{ tag: 'GET', label: '/v1/domains/:domainId/zones/:zoneId/records' }}
+
+<Row>
+  <Col>
+
+    A zone's records, newest first, cursor-paginated (see [Pagination](/pagination)). When the zone is kept at the DNS host and WeldSuite holds no records for it yet, or has never synced it, the records are synced from the DNS host first. Answers `404` when there is no such domain, or no such zone in it.
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="limit" type="integer">Items per page, 1 to 200. Default 50.</Property>
+      <Property name="cursor" type="string">The `pagination.cursor` of the previous page.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/domains/:domainId/zones/:zoneId/records">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/domains/dom_abc123/zones/zone_abc123/records \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "dnsrec_abc123",
+          "zoneId": "zone_abc123",
+          "externalRecordId": "www/A/c10f34108fade846",
+          "type": "A",
+          "name": "www.example.com",
+          "value": "203.0.113.10",
+          "ttl": 3600,
+          "priority": null,
+          "weight": null,
+          "port": null,
+          "caaFlag": null,
+          "caaTag": null,
+          "status": "active",
+          "syncError": null,
+          "syncedAt": "2026-12-01T09:31:02.000Z",
+          "comment": null,
+          "metadata": null,
+          "createdAt": "2026-12-01T09:31:02.000Z",
+          "updatedAt": "2026-12-01T09:31:02.000Z"
+        }
+      ],
+      "pagination": { "totalCount": 6, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Create a record {{ tag: 'POST', label: '/v1/domains/:domainId/zones/:zoneId/records' }}
+
+<Row>
+  <Col>
+
+    Create a record at the DNS host, then re-sync the zone. The answer depends on what the re-sync finds:
+
+    - `201` with the record, and a `dns_record.created` event.
+    - `200` with the record that was already there, when the zone has the same record. No event is published.
+    - `202` with `{ "data": null }` when the DNS host took the record but the re-sync doesn't list it yet. A `dns_record.created` event is still published.
+
+    See [When a write is refused](#when-a-write-is-refused) for the errors.
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="type" type="string">`A`, `AAAA`, `CNAME`, `MX`, `TXT`, `NS`, `SRV`, `CAA`, `PTR` or `SOA`.</Property>
+      <Property name="name" type="string">1 to 255 characters: `@` or the zone's name for the apex, a full name such as `www.example.com`, or a name relative to the zone, such as `www`.</Property>
+      <Property name="value" type="string">1 to 2,048 characters, as in [Record values](#record-values).</Property>
+    </Properties>
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="ttl" type="integer">A whole number of seconds from 1 to 86,400. Left out: `3600`. `1` uses the zone's default, and values under 60 become 60.</Property>
+      <Property name="priority" type="integer">For MX and SRV, a whole number from 0 to 65,535.</Property>
+      <Property name="comment" type="string">Up to 500 characters, kept with the record at the DNS host.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/domains/:domainId/zones/:zoneId/records">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/domains/dom_abc123/zones/zone_abc123/records \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "type": "A",
+        "name": "www",
+        "value": "203.0.113.10",
+        "ttl": 3600
+      }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response (201)' }}
+    {
+      "data": {
+        "id": "dnsrec_abc123",
+        "zoneId": "zone_abc123",
+        "externalRecordId": "www/A/c10f34108fade846",
+        "type": "A",
+        "name": "www.example.com",
+        "value": "203.0.113.10",
+        "ttl": 3600,
+        "priority": null,
+        "weight": null,
+        "port": null,
+        "caaFlag": null,
+        "caaTag": null,
+        "status": "active",
+        "syncError": null,
+        "syncedAt": "2026-12-01T09:31:02.000Z",
+        "comment": null,
+        "metadata": null,
+        "createdAt": "2026-12-01T09:31:02.000Z",
+        "updatedAt": "2026-12-01T09:31:02.000Z"
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Retrieve a record {{ tag: 'GET', label: '/v1/domains/:domainId/zones/:zoneId/records/:id' }}
+
+<Row>
+  <Col>
+
+    One record, as WeldSuite last synced it. Answers `404` when there is no such domain, no such zone in it, or no such record in the zone.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/domains/:domainId/zones/:zoneId/records/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/domains/dom_abc123/zones/zone_abc123/records/dnsrec_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "dnsrec_abc123",
+        "zoneId": "zone_abc123",
+        "type": "A",
+        "name": "www.example.com",
+        "value": "203.0.113.10",
+        "ttl": 3600,
+        "status": "active"
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Update a record {{ tag: 'PATCH', label: '/v1/domains/:domainId/zones/:zoneId/records/:id' }}
+
+<Row>
+  <Col>
+
+    Replace a record at the DNS host, then re-sync the zone. The body is the whole record, with the same attributes as [Create a record](#create-a-record): `type`, `name` and `value` are required. The DNS host keeps one TTL per name and type, so a new `ttl` applies to every record with the same name and type.
+
+    The record keeps its `id`; its `externalRecordId` follows the new value. Answers `200` with the record, or `202` with `{ "data": null }` when the re-sync doesn't list it yet. Either way a `dns_record.updated` event is published. See [When a write is refused](#when-a-write-is-refused) for the errors.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="PATCH" label="/v1/domains/:domainId/zones/:zoneId/records/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X PATCH https://api.weldsuite.eu/v1/domains/dom_abc123/zones/zone_abc123/records/dnsrec_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "type": "A",
+        "name": "www.example.com",
+        "value": "203.0.113.20",
+        "ttl": 3600
+      }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "dnsrec_abc123",
+        "zoneId": "zone_abc123",
+        "externalRecordId": "www/A/c10bce108fab051d",
+        "type": "A",
+        "name": "www.example.com",
+        "value": "203.0.113.20",
+        "ttl": 3600,
+        "status": "active",
+        "syncedAt": "2026-12-02T14:05:03.000Z",
+        "updatedAt": "2026-12-02T14:05:03.000Z"
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Delete a record {{ tag: 'DELETE', label: '/v1/domains/:domainId/zones/:zoneId/records/:id' }}
+
+<Row>
+  <Col>
+
+    Delete a record at the DNS host, then re-sync the zone. A record without an `externalRecordId` is only dropped from WeldSuite, by the re-sync. Returns `204 No Content` and publishes a `dns_record.deleted` event. See [When a write is refused](#when-a-write-is-refused) for the errors.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="DELETE" label="/v1/domains/:domainId/zones/:zoneId/records/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X DELETE https://api.weldsuite.eu/v1/domains/dom_abc123/zones/zone_abc123/records/dnsrec_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```text {{ title: 'Response' }}
+    204 No Content
+    ```
+
+  </Col>
+</Row>

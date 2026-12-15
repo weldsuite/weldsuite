@@ -1,0 +1,263 @@
+export const metadata = {
+  title: 'Legal Entities',
+  description:
+    'Read the companies of a WeldSuite workspace, with their registrations and bank accounts, through the WeldSuite API.',
+}
+
+# Legal Entities
+
+A legal entity is one of the companies a workspace runs: its legal name and form, the country whose rules it follows, its base currency and address, its tax and company registrations, and its bank accounts. The API reads them; you create and change them in WeldSuite under **Settings → Legal entities**. Both endpoints require the `legal_entities:read` scope. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+<Note>
+  Bank account numbers are never returned, and an IBAN only as its last four characters (`ibanMasked`). A key sees every legal entity of the workspace: the per-entity access members have in WeldSuite does not apply to API keys. A personal key also needs its owner to be allowed to view legal entities in WeldSuite.
+</Note>
+
+The resource is read-only. `POST`, `PUT`, `PATCH` and `DELETE` on these paths answer `405` with the code `METHOD_NOT_ALLOWED` and an `Allow: GET, HEAD, OPTIONS` header. [Accounting entities](/accounting-entities) are WeldBooks' view of the same companies.
+
+---
+
+## The legal entity model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `ent_abc123`).</Property>
+  <Property name="name" type="string">The name the workspace uses for the company.</Property>
+  <Property name="legalName" type="string">The registered legal name, or `null`.</Property>
+  <Property name="tradingName" type="string">The name the company trades under, or `null`.</Property>
+  <Property name="legalForm" type="string">The legal form, such as `BV`, up to 20 characters, or `null`.</Property>
+  <Property name="jurisdictionCode" type="string">The country whose tax and accounting rules apply, as a two-letter country code (e.g. `NL`).</Property>
+  <Property name="baseCurrency" type="string">The currency the books are kept in (e.g. `EUR`).</Property>
+  <Property name="locale" type="string">The entity's locale (e.g. `nl-NL`).</Property>
+  <Property name="timezone" type="string">The entity's time zone, or `null`.</Property>
+  <Property name="address" type="object">The postal address, or `null`. Settings → Legal entities stores `line1`, `line2`, `houseNumber`, `houseNumberAddition`, `postalCode`, `city`, `state`, `county` and `country` (two letters); keys that are not set are left out.</Property>
+  <Property name="contact" type="object">Contact details, or `null`. Settings → Legal entities stores `email`, `phone`, `website` and `contactPerson` (`firstName`, `lastName`).</Property>
+  <Property name="branding" type="object">`logoUrl`, `primaryColor` and `accentColor`, as far as they are set, or `null`. Other branding settings are not returned.</Property>
+  <Property name="fiscalYearStart" type="integer">The month the fiscal year starts, 1 to 12, or `null`.</Property>
+  <Property name="isDefault" type="boolean">Whether this is the workspace's default entity.</Property>
+  <Property name="isActive" type="boolean">Whether the entity is in use. `true` unless it was switched off.</Property>
+  <Property name="registrations" type="object[]">The entity's [registrations](#the-registration-model), oldest first.</Property>
+  <Property name="bankAccounts" type="object[]">The entity's [bank accounts](#the-bank-account-model), oldest first.</Property>
+  <Property name="createdAt" type="timestamp">When the entity was created.</Property>
+  <Property name="updatedAt" type="timestamp">When it last changed.</Property>
+</Properties>
+
+---
+
+## The registration model
+
+A tax or company number the entity is registered under.
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `ler_abc123`).</Property>
+  <Property name="type" type="string">`vat`, `company_registration`, `rsin`, `ein`, `gstin`, `pan`, `eori`, `oss` (the EU One-Stop Shop), `nl_payroll_tax`, `us_state_withholding`, `us_state_unemployment` or `other`.</Property>
+  <Property name="number" type="string">The number, in upper case without spaces (e.g. `NL123456789B01`).</Property>
+  <Property name="country" type="string">The country that issued it, or `null`.</Property>
+  <Property name="region" type="string">The region, such as a US state for the state registrations, or `null`.</Property>
+  <Property name="label" type="string">A label, or `null`.</Property>
+  <Property name="validFrom" type="string">The first day it is valid (`YYYY-MM-DD`), or `null`.</Property>
+  <Property name="validTo" type="string">The last day it is valid (`YYYY-MM-DD`), or `null`.</Property>
+  <Property name="isPrimary" type="boolean">Whether this is the entity's primary number of its type.</Property>
+</Properties>
+
+---
+
+## The bank account model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `ba_abc123`).</Property>
+  <Property name="name" type="string">The account's name.</Property>
+  <Property name="accountHolderName" type="string">The account holder, or `null`.</Property>
+  <Property name="ibanMasked" type="string">The IBAN with every character but the last four replaced by `*`, or `null` when the account has no IBAN.</Property>
+  <Property name="bic" type="string">The BIC, or `null`.</Property>
+  <Property name="bankName" type="string">The bank, or `null`.</Property>
+  <Property name="currency" type="string">The account's currency, or `null`.</Property>
+  <Property name="accountType" type="string">`checking`, `savings`, `credit_card`, `money_market` or `line_of_credit`, or `null`.</Property>
+  <Property name="isDefault" type="boolean">Whether this is the entity's default account.</Property>
+  <Property name="isActive" type="boolean">Whether the account is in use.</Property>
+</Properties>
+
+---
+
+## List legal entities {{ tag: 'GET', label: '/v1/legal-entities' }}
+
+<Row>
+  <Col>
+
+    The workspace's [legal entities](#the-legal-entity-model), newest first, each with its registrations and bank accounts. Cursor-paginated, see [Pagination](/pagination).
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="limit" type="integer">Entities per page, 1 to 200. Default 50.</Property>
+      <Property name="cursor" type="string">The `pagination.cursor` of the previous page.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/legal-entities">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/legal-entities \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d limit=10
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "ent_abc123",
+          "name": "Acme",
+          "legalName": "Acme Holding B.V.",
+          "tradingName": "Acme",
+          "legalForm": "BV",
+          "jurisdictionCode": "NL",
+          "baseCurrency": "EUR",
+          "locale": "nl-NL",
+          "timezone": "Europe/Amsterdam",
+          "address": {
+            "line1": "Keizersgracht",
+            "houseNumber": "1",
+            "postalCode": "1015 AA",
+            "city": "Amsterdam",
+            "country": "NL"
+          },
+          "contact": { "email": "finance@acme.example", "phone": "+31 20 123 4567" },
+          "branding": null,
+          "fiscalYearStart": 1,
+          "isDefault": true,
+          "isActive": true,
+          "registrations": [
+            {
+              "id": "ler_abc123",
+              "type": "vat",
+              "number": "NL123456789B01",
+              "country": "NL",
+              "region": null,
+              "label": null,
+              "validFrom": null,
+              "validTo": null,
+              "isPrimary": true
+            }
+          ],
+          "bankAccounts": [
+            {
+              "id": "ba_abc123",
+              "name": "Main account",
+              "accountHolderName": "Acme Holding B.V.",
+              "ibanMasked": "**************4300",
+              "bic": "ABNANL2A",
+              "bankName": "ABN AMRO",
+              "currency": "EUR",
+              "accountType": "checking",
+              "isDefault": true,
+              "isActive": true
+            }
+          ],
+          "createdAt": "2026-03-02T08:15:00.000Z",
+          "updatedAt": "2026-10-01T11:20:00.000Z"
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Retrieve a legal entity {{ tag: 'GET', label: '/v1/legal-entities/:id' }}
+
+<Row>
+  <Col>
+
+    One [legal entity](#the-legal-entity-model) with its registrations and bank accounts. Answers `404` when there is no entity with that id, or it was deleted.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="id" type="string">The entity's id (`ent_…`).</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/legal-entities/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/legal-entities/ent_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "ent_abc123",
+        "name": "Acme",
+        "legalName": "Acme Holding B.V.",
+        "tradingName": "Acme",
+        "legalForm": "BV",
+        "jurisdictionCode": "NL",
+        "baseCurrency": "EUR",
+        "locale": "nl-NL",
+        "timezone": "Europe/Amsterdam",
+        "address": {
+          "line1": "Keizersgracht",
+          "houseNumber": "1",
+          "postalCode": "1015 AA",
+          "city": "Amsterdam",
+          "country": "NL"
+        },
+        "contact": { "email": "finance@acme.example", "phone": "+31 20 123 4567" },
+        "branding": null,
+        "fiscalYearStart": 1,
+        "isDefault": true,
+        "isActive": true,
+        "registrations": [
+          {
+            "id": "ler_abc123",
+            "type": "vat",
+            "number": "NL123456789B01",
+            "country": "NL",
+            "region": null,
+            "label": null,
+            "validFrom": null,
+            "validTo": null,
+            "isPrimary": true
+          }
+        ],
+        "bankAccounts": [
+          {
+            "id": "ba_abc123",
+            "name": "Main account",
+            "accountHolderName": "Acme Holding B.V.",
+            "ibanMasked": "**************4300",
+            "bic": "ABNANL2A",
+            "bankName": "ABN AMRO",
+            "currency": "EUR",
+            "accountType": "checking",
+            "isDefault": true,
+            "isActive": true
+          }
+        ],
+        "createdAt": "2026-03-02T08:15:00.000Z",
+        "updatedAt": "2026-10-01T11:20:00.000Z"
+      }
+    }
+    ```
+
+  </Col>
+</Row>

@@ -1,0 +1,778 @@
+export const metadata = {
+  title: 'Apps',
+  description:
+    'The WeldApps developer API the weld CLI uses: register an app, upload versions, preview a local build, submit to the App Store and manage the OAuth client.',
+}
+
+# Apps
+
+A WeldApp is an app you build and WeldSuite hosts: a static bundle that runs in a sandboxed frame inside the platform, described by its `weldapp.json` manifest. These endpoints are the developer API the `weld` CLI uses to register an app, upload versions, preview a local build, submit the app to the public App Store and manage its OAuth client. Every endpoint except [List agent tools](#list-agent-tools) requires a workspace or personal API key with the `user-apps:manage` scope; app tokens are refused with `403`. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+<Note>
+  `weld login` creates a personal key named Weld CLI that holds just `user-apps:manage`. A personal key also needs its owner to hold the WeldApps permission Install & manage apps (`weldapps:manage`), which admins have by default.
+</Note>
+
+An app belongs to the workspace whose key created it. Another workspace's app, or a deleted one, answers `404`. An installed app keeps its data in [App storage](/app-storage), and its backend calls the API with [app tokens](/app-tokens).
+
+---
+
+## The app model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `uapp_abc123`).</Property>
+  <Property name="code" type="string">The app's code: 3 to 50 lowercase letters, digits and dashes, starting with a letter. Unique across WeldSuite; it cannot be changed.</Property>
+  <Property name="name" type="string">The app's name.</Property>
+  <Property name="description" type="string">The description, or `null`.</Property>
+  <Property name="icon" type="string">A Lucide icon name or a logo URL. Default `Puzzle`.</Property>
+  <Property name="category" type="string">The App Store category. Default `Productivity`.</Property>
+  <Property name="ownerWorkspaceId" type="string">The workspace that created the app (`ws_…`).</Property>
+  <Property name="createdBy" type="string">Who created the app: the user id of a personal key's owner, or a workspace key's id.</Property>
+  <Property name="publisherType" type="string">`community`, or `weldsuite` for WeldSuite's own apps.</Property>
+  <Property name="visibility" type="string">`private` (installable only in the workspace that created it) or `public` (listed in the App Store once approved).</Property>
+  <Property name="reviewStatus" type="string">`draft`, `submitted`, `approved` or `rejected`.</Property>
+  <Property name="reviewNotes" type="string">Notes with the submission or the review, or `null`.</Property>
+  <Property name="reviewedBy" type="string">Who reviewed the app, or `null`.</Property>
+  <Property name="reviewedAt" type="timestamp">When it was reviewed, or `null`.</Property>
+  <Property name="currentVersionId" type="string">The live [version](#the-version-model), or `null` before the first one goes live.</Property>
+  <Property name="manifest" type="object">The live version's manifest, or `null`.</Property>
+  <Property name="requestedScopes" type="string[]">The API scopes the live manifest asks for.</Property>
+  <Property name="pricingType" type="string">`free` or `subscription`. Default `free`.</Property>
+  <Property name="priceMonthly" type="string">The monthly price as a decimal string (e.g. `"9.00"`), or `null`.</Property>
+  <Property name="currency" type="string">The price's currency. Default `EUR`.</Property>
+  <Property name="platformFeePercent" type="integer">WeldSuite's share of the price, in percent. Default `15`.</Property>
+  <Property name="stripeProductId" type="string">A Stripe product reference, or `null`.</Property>
+  <Property name="stripePriceId" type="string">A Stripe price reference, or `null`.</Property>
+  <Property name="websiteUrl" type="string">The app's website, or `null`.</Property>
+  <Property name="privacyUrl" type="string">The privacy policy, or `null`.</Property>
+  <Property name="screenshots" type="string[]">Screenshot URLs for the App Store listing.</Property>
+  <Property name="webhookUrl" type="string">Where WeldSuite posts the app's install and uninstall events, or `null`. See [Create an app](#create-an-app).</Property>
+  <Property name="installCount" type="integer">How many times the app was installed.</Property>
+  <Property name="isActive" type="boolean">Whether the app is switched on. An inactive app's tokens are refused.</Property>
+  <Property name="createdAt" type="timestamp">When the app was created.</Property>
+  <Property name="updatedAt" type="timestamp">When it last changed.</Property>
+  <Property name="deletedAt" type="timestamp">Always `null` in answers.</Property>
+</Properties>
+
+---
+
+## The version model
+
+An uploaded bundle with its manifest.
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `uav_abc123`).</Property>
+  <Property name="appId" type="string">The app.</Property>
+  <Property name="version" type="string">The manifest's version, as `MAJOR.MINOR.PATCH` (e.g. `1.2.0`). Unique per app.</Property>
+  <Property name="manifest" type="object">The manifest as accepted: unknown keys dropped, `scopes` defaulting to `[]`.</Property>
+  <Property name="requestedScopes" type="string[]">The scopes the manifest asks for.</Property>
+  <Property name="bundleKey" type="string">Where the bundle's files are stored, `user-apps/<appId>/<versionId>`.</Property>
+  <Property name="entrypoint" type="string">The page the app opens on. Default `index.html`.</Property>
+  <Property name="bundleSize" type="integer">The bundle's size in bytes.</Property>
+  <Property name="fileCount" type="integer">The number of files.</Property>
+  <Property name="status" type="string">`published` (live), `draft` (waiting for review) or `superseded` (a newer version went live).</Property>
+  <Property name="changelog" type="string">What changed, or `null`.</Property>
+  <Property name="createdBy" type="string">Who uploaded it: the user id of a personal key's owner, or a workspace key's id.</Property>
+  <Property name="publishedAt" type="timestamp">When it went live, or `null`.</Property>
+  <Property name="createdAt" type="timestamp">When it was uploaded.</Property>
+</Properties>
+
+---
+
+## List agent tools {{ tag: 'GET', label: '/v1/user-apps/agent-tools' }}
+
+<Row>
+  <Col>
+
+    The agent tools of the apps installed in the workspace: what the live manifests declare under `agentTools`, with the scopes the workspace granted each app. WeldAgent and the MCP server read this list. Any valid key or app token may call it, with no scope. An app token sees only its own app's tools.
+
+    Only active installs of active apps are included. The list is not paginated.
+
+    ### Response
+
+    <Properties>
+      <Property name="appCode" type="string">The app's code.</Property>
+      <Property name="appName" type="string">The app's name.</Property>
+      <Property name="name" type="string">The tool's name, in snake_case.</Property>
+      <Property name="description" type="string">What the tool does.</Property>
+      <Property name="parameters" type="object">The tool's parameters, as the manifest declares them. Left out when the manifest has none.</Property>
+      <Property name="action" type="object">What the tool runs: `type` (`storage.list`, `storage.create`, `storage.update`, `storage.delete` or `api.request`), and `collection`, `method` and `path` as the manifest sets them.</Property>
+      <Property name="grantedScopes" type="string[]">The scopes the workspace granted the app.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/user-apps/agent-tools">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/user-apps/agent-tools \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "appCode": "tasks-board",
+          "appName": "Tasks Board",
+          "name": "list_open_tasks",
+          "description": "List the open tasks on the board.",
+          "parameters": { "type": "object", "properties": {} },
+          "action": { "type": "storage.list", "collection": "tasks" },
+          "grantedScopes": ["tasks:read"]
+        }
+      ]
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## List apps {{ tag: 'GET', label: '/v1/user-apps' }}
+
+<Row>
+  <Col>
+
+    The workspace's own [apps](#the-app-model), newest first. Deleted apps are left out. Every app comes in one page: `hasMore` is always `false`.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/user-apps">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/user-apps \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "uapp_abc123",
+          "code": "tasks-board",
+          "name": "Tasks Board",
+          "description": "A shared task board for the team.",
+          "icon": "KanbanSquare",
+          "category": "Productivity",
+          "ownerWorkspaceId": "ws_abc123",
+          "createdBy": "user_abc123",
+          "publisherType": "community",
+          "visibility": "private",
+          "reviewStatus": "draft",
+          "reviewNotes": null,
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "currentVersionId": "uav_abc123",
+          "manifest": {
+            "code": "tasks-board",
+            "name": "Tasks Board",
+            "version": "1.0.0",
+            "scopes": ["tasks:read"]
+          },
+          "requestedScopes": ["tasks:read"],
+          "pricingType": "free",
+          "priceMonthly": null,
+          "currency": "EUR",
+          "platformFeePercent": 15,
+          "stripeProductId": null,
+          "stripePriceId": null,
+          "websiteUrl": null,
+          "privacyUrl": null,
+          "screenshots": [],
+          "webhookUrl": null,
+          "installCount": 1,
+          "isActive": true,
+          "createdAt": "2026-12-01T09:30:00.000Z",
+          "updatedAt": "2026-12-02T14:05:00.000Z",
+          "deletedAt": null
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Create an app {{ tag: 'POST', label: '/v1/user-apps' }}
+
+<Row>
+  <Col>
+
+    Register a new app in the workspace (`weld app create`). It starts `private`, with `reviewStatus: "draft"` and no version. Returns `201` with the [app](#the-app-model).
+
+    Answers `409` when the code is reserved for WeldSuite's own modules (`weldcrm`, `weldcommerce`, `welddesk`, `weldmail`, `weldflow`, `weldconnect`, `weldstash`, `weldhost`, `weldbooks`, `weldmeet`, `weldchat`, `weldagent`, `weldapps`, `appstore`, `settings` and `apps`) or already taken by any app. A code stays taken after its app is deleted.
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="code" type="string">3 to 50 lowercase letters, digits and dashes, starting with a letter.</Property>
+      <Property name="name" type="string">1 to 100 characters.</Property>
+    </Properties>
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="description" type="string">Up to 2,000 characters.</Property>
+      <Property name="icon" type="string">A Lucide icon name of up to 50 characters, or a logo URL: `http://` or `https://`, a path starting with `/`, or a `data:image/` URL. Up to 2,000 characters. Default `Puzzle`.</Property>
+      <Property name="category" type="string">Up to 50 characters. Default `Productivity`.</Property>
+      <Property name="websiteUrl" type="string">A URL, up to 2,000 characters.</Property>
+      <Property name="privacyUrl" type="string">A URL, up to 2,000 characters.</Property>
+      <Property name="screenshots" type="string[]">Up to 8 URLs.</Property>
+      <Property name="webhookUrl" type="string">A public `https` URL with a DNS host name, up to 2,000 characters: no IP address, no `localhost` and no `.local`, `.internal` or `.localhost` name, and no user name or password in it. When the app is installed or uninstalled in a workspace, WeldSuite posts JSON to it with `event` (`app.installed` or `app.uninstalled`), `appId`, `appCode`, `workspaceId` and `occurredAt`. Delivery is best effort, with a 5-second timeout.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/user-apps">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/user-apps \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "code": "tasks-board",
+        "name": "Tasks Board",
+        "description": "A shared task board for the team.",
+        "icon": "KanbanSquare"
+      }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response (201)' }}
+    {
+      "data": {
+        "id": "uapp_abc123",
+        "code": "tasks-board",
+        "name": "Tasks Board",
+        "description": "A shared task board for the team.",
+        "icon": "KanbanSquare",
+        "category": "Productivity",
+        "ownerWorkspaceId": "ws_abc123",
+        "createdBy": "user_abc123",
+        "publisherType": "community",
+        "visibility": "private",
+        "reviewStatus": "draft",
+        "reviewNotes": null,
+        "reviewedBy": null,
+        "reviewedAt": null,
+        "currentVersionId": null,
+        "manifest": null,
+        "requestedScopes": [],
+        "pricingType": "free",
+        "priceMonthly": null,
+        "currency": "EUR",
+        "platformFeePercent": 15,
+        "stripeProductId": null,
+        "stripePriceId": null,
+        "websiteUrl": null,
+        "privacyUrl": null,
+        "screenshots": [],
+        "webhookUrl": null,
+        "installCount": 0,
+        "isActive": true,
+        "createdAt": "2026-12-01T09:30:00.000Z",
+        "updatedAt": "2026-12-01T09:30:00.000Z",
+        "deletedAt": null
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Retrieve an app {{ tag: 'GET', label: '/v1/user-apps/:id' }}
+
+<Row>
+  <Col>
+
+    One of the workspace's [apps](#the-app-model).
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="id" type="string">The app's id (`uapp_…`).</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/user-apps/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/user-apps/uapp_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response (shortened)' }}
+    {
+      "data": {
+        "id": "uapp_abc123",
+        "code": "tasks-board",
+        "name": "Tasks Board",
+        "visibility": "private",
+        "reviewStatus": "draft",
+        "currentVersionId": "uav_abc123",
+        "isActive": true
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Update an app {{ tag: 'PATCH', label: '/v1/user-apps/:id' }}
+
+<Row>
+  <Col>
+
+    Change the app's listing (`weld app update`). Fields you leave out stay as they are; `websiteUrl`, `privacyUrl` and `webhookUrl` also take `null` to clear them. The limits are those of [Create an app](#create-an-app). Returns the updated [app](#the-app-model).
+
+    When a version goes live, the app's `name`, `description`, `icon`, `category`, URLs and `screenshots` are updated from its manifest, so keep `weldapp.json` and the listing in step. `weld app update` sends the manifest's fields by default.
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="name" type="string">1 to 100 characters.</Property>
+      <Property name="description" type="string">Up to 2,000 characters.</Property>
+      <Property name="icon" type="string">A Lucide icon name or a logo URL.</Property>
+      <Property name="category" type="string">Up to 50 characters.</Property>
+      <Property name="isActive" type="boolean">`false` switches the app off: its app tokens are refused (within a minute) and its OAuth client can no longer get tokens.</Property>
+      <Property name="websiteUrl" type="string | null">A URL, or `null`.</Property>
+      <Property name="privacyUrl" type="string | null">A URL, or `null`.</Property>
+      <Property name="screenshots" type="string[]">Up to 8 URLs; replaces the list.</Property>
+      <Property name="webhookUrl" type="string | null">A public `https` URL, or `null`.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="PATCH" label="/v1/user-apps/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X PATCH https://api.weldsuite.eu/v1/user-apps/uapp_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{ "category": "Project management", "websiteUrl": "https://tasks.example.com" }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response (shortened)' }}
+    {
+      "data": {
+        "id": "uapp_abc123",
+        "code": "tasks-board",
+        "category": "Project management",
+        "websiteUrl": "https://tasks.example.com",
+        "updatedAt": "2026-12-03T10:00:00.000Z"
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Delete an app {{ tag: 'DELETE', label: '/v1/user-apps/:id' }}
+
+<Row>
+  <Col>
+
+    Delete the app (`weld app delete`). Its installs and app tokens are revoked and it is removed from this workspace's installed apps. Answers `409` while the app is still installed in another workspace.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="id" type="string">The app's id (`uapp_…`).</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="DELETE" label="/v1/user-apps/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X DELETE https://api.weldsuite.eu/v1/user-apps/uapp_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```text {{ title: 'Response' }}
+    204 No Content
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## List versions {{ tag: 'GET', label: '/v1/user-apps/:id/versions' }}
+
+<Row>
+  <Col>
+
+    Every [version](#the-version-model) of the app, newest first (`weld app versions`). Every version comes in one page: `hasMore` is always `false`.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="id" type="string">The app's id (`uapp_…`).</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/user-apps/:id/versions">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/user-apps/uapp_abc123/versions \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "uav_abc123",
+          "appId": "uapp_abc123",
+          "version": "1.0.0",
+          "manifest": {
+            "code": "tasks-board",
+            "name": "Tasks Board",
+            "version": "1.0.0",
+            "scopes": ["tasks:read"]
+          },
+          "requestedScopes": ["tasks:read"],
+          "bundleKey": "user-apps/uapp_abc123/uav_abc123",
+          "entrypoint": "index.html",
+          "bundleSize": 482133,
+          "fileCount": 12,
+          "status": "published",
+          "changelog": "First release",
+          "createdBy": "user_abc123",
+          "publishedAt": "2026-12-01T10:12:00.000Z",
+          "createdAt": "2026-12-01T10:12:00.000Z"
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Upload a version {{ tag: 'POST', label: '/v1/user-apps/:id/versions' }}
+
+<Row>
+  <Col>
+
+    Upload a built bundle as a new version (`weld app deploy`). Send `multipart/form-data`: the manifest as a text field and one `files` part per file, whose file name is the file's path inside the bundle (`assets/index-4f9a2c1b.js`). Returns `201` with the [version](#the-version-model).
+
+    The version goes live at once when the app is private, not approved yet, or one of WeldSuite's own. Going live supersedes the previous live version and updates the app from the manifest (see [Update an app](#update-an-app)); scopes the new manifest adds wait until each workspace that installed the app approves them. A public, approved app's upload is saved as `draft` instead, the app's `reviewStatus` goes back to `submitted`, and the version goes live once WeldSuite approves it.
+
+    Answers `400` when the body isn't multipart, the manifest is missing, isn't JSON or doesn't validate (`details` holds `formErrors` and `fieldErrors`), the manifest's `code` isn't the app's code, there are no files or more than 500, the files add up to more than 50 MB, or a path is empty, longer than 255 characters, or has an empty, `.` or `..` segment. Answers `409` when the app already has this version.
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="manifest" type="string">The contents of `weldapp.json`, as a text field. `code`, `name` and `version` are required; `description`, `icon`, `category`, `entrypoint`, `scopes` (up to 50), `collections`, `agentTools`, `navigation`, `pricing`, `websiteUrl`, `privacyUrl`, `screenshots`, `webhookUrl` and `mobile` are read; other keys are dropped.</Property>
+      <Property name="files" type="file">One part per file, 1 to 500 files, 50 MB together. Backslashes in a path become `/`, and a leading `./` or `/` is dropped.</Property>
+    </Properties>
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="changelog" type="string">What changed in this version.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/user-apps/:id/versions">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/user-apps/uapp_abc123/versions \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -F "manifest=<weldapp.json" \
+      -F "changelog=Adds a due-date filter" \
+      -F "files=@dist/index.html;filename=index.html" \
+      -F "files=@dist/assets/index-4f9a2c1b.js;filename=assets/index-4f9a2c1b.js"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response (201)' }}
+    {
+      "data": {
+        "id": "uav_def456",
+        "appId": "uapp_abc123",
+        "version": "1.1.0",
+        "manifest": {
+          "code": "tasks-board",
+          "name": "Tasks Board",
+          "version": "1.1.0",
+          "scopes": ["tasks:read"]
+        },
+        "requestedScopes": ["tasks:read"],
+        "bundleKey": "user-apps/uapp_abc123/uav_def456",
+        "entrypoint": "index.html",
+        "bundleSize": 483920,
+        "fileCount": 2,
+        "status": "published",
+        "changelog": "Adds a due-date filter",
+        "createdBy": "user_abc123",
+        "publishedAt": "2026-12-04T16:40:00.000Z",
+        "createdAt": "2026-12-04T16:40:00.000Z"
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Submit an app for review {{ tag: 'POST', label: '/v1/user-apps/:id/submit' }}
+
+<Row>
+  <Col>
+
+    Ask for the app to be listed in the public App Store (`weld app publish`). The app becomes `public` with `reviewStatus: "submitted"`; it is listed once WeldSuite approves it. Returns the updated [app](#the-app-model). Answers `400` when the app has no version yet.
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="notes" type="string">Notes for the reviewer, up to 2,000 characters.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/user-apps/:id/submit">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/user-apps/uapp_abc123/submit \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{ "notes": "Reads tasks only; no external calls." }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response (shortened)' }}
+    {
+      "data": {
+        "id": "uapp_abc123",
+        "code": "tasks-board",
+        "visibility": "public",
+        "reviewStatus": "submitted",
+        "reviewNotes": "Reads tasks only; no external calls.",
+        "updatedAt": "2026-12-05T09:00:00.000Z"
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Start a preview session {{ tag: 'PUT', label: '/v1/user-apps/:id/dev-session' }}
+
+<Row>
+  <Col>
+
+    Point the app at a local build for one member (`weld app dev`). While the session lasts, that member sees the app loaded from `url` instead of the published bundle, in this workspace only; everyone else keeps seeing the published bundle. A session ends 5 minutes after the last call, so call again to keep it going.
+
+    With a personal key the session is its owner's and `userId` is ignored. With a workspace key, `userId` is required.
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="url" type="string">The preview's URL, up to 2,000 characters: `http` or `https` on `localhost`, `127.0.0.1` or `[::1]`, or `https` on a `trycloudflare.com`, `ngrok-free.app`, `ngrok.app`, `ngrok.io` or `pages.dev` subdomain. No user name or password in it.</Property>
+    </Properties>
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="userId" type="string">The `userId` of the [member](/workspace#the-member-model) who sees the preview. Required with a workspace key.</Property>
+    </Properties>
+
+    ### Response
+
+    <Properties>
+      <Property name="url" type="string">The preview's URL.</Property>
+      <Property name="expiresAt" type="timestamp">When the session ends unless renewed.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="PUT" label="/v1/user-apps/:id/dev-session">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X PUT https://api.weldsuite.eu/v1/user-apps/uapp_abc123/dev-session \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{ "url": "http://localhost:5173/" }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "url": "http://localhost:5173/",
+        "expiresAt": "2026-12-05T09:05:00.000Z"
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## End a preview session {{ tag: 'DELETE', label: '/v1/user-apps/:id/dev-session' }}
+
+<Row>
+  <Col>
+
+    End a member's preview session; they see the published bundle again. Answers `204` whether or not a session existed.
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="userId" type="string">The member whose session ends. Required with a workspace key; a personal key ends its owner's.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="DELETE" label="/v1/user-apps/:id/dev-session">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X DELETE https://api.weldsuite.eu/v1/user-apps/uapp_abc123/dev-session \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```text {{ title: 'Response' }}
+    204 No Content
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Retrieve the OAuth client {{ tag: 'GET', label: '/v1/user-apps/:id/oauth-client' }}
+
+<Row>
+  <Col>
+
+    The app's OAuth client id, which its backend uses to [get app tokens](/app-tokens#get-an-app-token). The secret is never returned here. Answers `404` when the app has no client yet.
+
+    ### Response
+
+    <Properties>
+      <Property name="clientId" type="string">The client id (`wac_…`).</Property>
+      <Property name="createdAt" type="timestamp">When the client was created.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/user-apps/:id/oauth-client">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/user-apps/uapp_abc123/oauth-client \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "clientId": "wac_5f1d3a9c7e2b8f4061c9a7e3",
+        "createdAt": "2026-12-05T09:10:00.000Z"
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Create or rotate the OAuth client {{ tag: 'POST', label: '/v1/user-apps/:id/oauth-client' }}
+
+<Row>
+  <Col>
+
+    Create the app's OAuth client (`201`), or give the existing one a new secret (`200`, same `clientId`). The old secret stops working at once; tokens already issued keep working until they expire. No body.
+
+    The secret is in this answer only: WeldSuite keeps just a hash of it. Store it where your backend can read it.
+
+    ### Response
+
+    <Properties>
+      <Property name="clientId" type="string">The client id (`wac_…`).</Property>
+      <Property name="clientSecret" type="string">The client secret (`wacs_…`). Shown once.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/user-apps/:id/oauth-client">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X POST https://api.weldsuite.eu/v1/user-apps/uapp_abc123/oauth-client \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response (201)' }}
+    {
+      "data": {
+        "clientId": "wac_5f1d3a9c7e2b8f4061c9a7e3",
+        "clientSecret": "wacs_9c2e7a1f4b8d3c6e0a5f9b2d7e1c4a8f3b6d0e9c"
+      }
+    }
+    ```
+
+  </Col>
+</Row>

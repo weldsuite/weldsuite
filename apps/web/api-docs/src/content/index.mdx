@@ -118,12 +118,22 @@ curl https://api.weldsuite.eu/v1/people \
 The WeldSuite API exposes these product modules:
 
 - **WeldCRM**, Companies, People, Leads, Opportunities, Activities, Quotes, Pipelines, Pipeline Stages
+- **WeldDesk**, Conversations, Tickets (deprecated), Articles, and the OData feed for BI tools
 - **WeldFlow**, Projects, Tasks, Time Entries, Sprints, Milestones, Goals, Project Members, Project Files, Project Documents, Project Messages, Project Sheets, Project Labels, Task Comments, Task Tags, Whiteboards
+- **WeldKnow**, Knowledge Spaces, Knowledge Pages
+- **WeldSlides**, Presentations
 - **WeldChat**, Channels, Channel Members, Messages, Drafts, Bookmarks, Sections
 - **WeldCalendar**, Calendars, Events
 - **WeldDrive**, Files, Folders, Drive (unified feed + storage stats)
+- **WeldMail**, Mail Accounts, Messages, Threads, Labels, Folders, Drafts, Attachments, and sending mail
+- **WeldSocial**, Accounts, Posts, Campaigns, Media, Analytics
 - **WeldBooks**, Accounting Entities, GL Accounts, Invoices, Bills, Journal Entries, Payments, Bank Accounts, Bank Transactions, Accounting Contacts, Tax Rates, Recurring Invoices, Reconciliation Rules, Fiscal Periods, FX Rates, VAT Returns, Accounting Documents, ICP Declarations, Accounting Settings
-- **WeldReach** (on request only), Campaigns, Prospects, Lists, Suppressions, Threads, Mailboxes and Domains
+- **WeldHost**, Domains, DNS Zones, DNS Records
+- **WeldConnect**, Workflows (with their schedules and executions), Webhooks
+- **WeldPanel**, Analytics queries, tracked people and groups, cohorts, saved reports and dashboards
+- **WeldMerge**, Security findings, scans, SBOM and VEX exports
+- **WeldApps**, Apps and their versions (the `weld` CLI's developer API), App Storage, App Tokens
+- **Workspace**, Workspace settings and members, Legal Entities, Audit Logs
 - **WeldBound**, Topics, Contacts (subscribe and unsubscribe), Campaigns and their reports
 
 Each resource is gated by its own permission scopes so you control exactly what your API keys can access.

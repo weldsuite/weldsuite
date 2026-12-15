@@ -1,0 +1,432 @@
+export const metadata = {
+  title: 'Reports and dashboards',
+  description:
+    'Read WeldPanel saved reports, run them, and read dashboards and their tiles through the external API.',
+}
+
+# Reports and dashboards
+
+A WeldPanel report is a saved [query spec](/panel#the-query-spec) with a name; a dashboard is a grid of report tiles and text tiles. These endpoints list and read both, and run a saved report. They are read-only and require the `panel:read` scope. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+<Note>
+  A report or dashboard is `private` (its owner's alone) or `workspace` (shared). A personal key sees its owner's private ones and the shared ones; a workspace key sees the shared ones only. Someone else's private report or dashboard answers `404`, as an unknown id does. See [Who a key reads as](/panel#who-a-key-reads-as).
+</Note>
+
+---
+
+## The report model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `pnr_abc123`).</Property>
+  <Property name="projectId" type="string">The project.</Property>
+  <Property name="kind" type="string">The spec's kind: `web`, `trends`, `funnel`, `retention`, `flows`, `stickiness`, `lifecycle`, `vitals`, `impact` or `signal`.</Property>
+  <Property name="name" type="string">The report's name.</Property>
+  <Property name="description" type="string">A description, or `null`.</Property>
+  <Property name="spec" type="object">The saved [query spec](/panel#the-query-spec). Send it to [Run a query](/panel#run-a-query), or use [Get report results](#get-report-results).</Property>
+  <Property name="ownerUserId" type="string">The member who owns it.</Property>
+  <Property name="visibility" type="string">`private` or `workspace`.</Property>
+  <Property name="createdAt" type="timestamp">When it was created.</Property>
+  <Property name="updatedAt" type="timestamp">When it last changed.</Property>
+</Properties>
+
+---
+
+## List reports {{ tag: 'GET', label: '/v1/panel/reports' }}
+
+<Row>
+  <Col>
+
+    Up to 500 reports the key may see, most recently changed first, in one page.
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="projectId" type="string">Only this project's reports.</Property>
+      <Property name="kind" type="string">Only reports of this kind.</Property>
+      <Property name="scope" type="string">`all` (default): the key owner's own and the shared ones. `mine`: the owner's own only. `shared`: the shared ones only. A workspace key has no own reports.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/panel/reports">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/panel/reports \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d projectId=pnp_abc123 \
+      -d kind=trends
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "pnr_abc123",
+          "projectId": "pnp_abc123",
+          "kind": "trends",
+          "name": "Weekly sign-ups",
+          "description": null,
+          "spec": {
+            "kind": "trends",
+            "projectId": "pnp_abc123",
+            "dateRange": { "preset": "90d" },
+            "timezone": "Europe/Amsterdam",
+            "filters": [],
+            "series": [
+              { "event": "Signed up", "math": "unique_users", "filters": [] }
+            ],
+            "interval": "week",
+            "compare": false
+          },
+          "ownerUserId": "user_abc123",
+          "visibility": "workspace",
+          "createdAt": "2026-11-12T09:00:00.000Z",
+          "updatedAt": "2026-12-01T14:20:31.000Z"
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Get a report {{ tag: 'GET', label: '/v1/panel/reports/:id' }}
+
+<Row>
+  <Col>
+
+    One report, with its spec.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="id" type="string">The report's id.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/panel/reports/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/panel/reports/pnr_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "pnr_abc123",
+        "projectId": "pnp_abc123",
+        "kind": "trends",
+        "name": "Weekly sign-ups",
+        "description": null,
+        "spec": {
+          "kind": "trends",
+          "projectId": "pnp_abc123",
+          "dateRange": { "preset": "90d" },
+          "timezone": "Europe/Amsterdam",
+          "filters": [],
+          "series": [
+            { "event": "Signed up", "math": "unique_users", "filters": [] }
+          ],
+          "interval": "week",
+          "compare": false
+        },
+        "ownerUserId": "user_abc123",
+        "visibility": "workspace",
+        "createdAt": "2026-11-12T09:00:00.000Z",
+        "updatedAt": "2026-12-01T14:20:31.000Z"
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Get report results {{ tag: 'GET', label: '/v1/panel/reports/:id/results' }}
+
+<Row>
+  <Col>
+
+    Run a saved report as it was saved, or over another date preset. The answer has the shape of [Run a query](/panel#run-a-query): `kind`, `result`, `dataAsOf` and `cached`. Results are cached for two minutes like any query.
+
+    A report whose saved spec no longer validates answers `400`.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="id" type="string">The report's id.</Property>
+    </Properties>
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="preset" type="string">Run over this date range instead of the saved one: `today`, `7d`, `30d`, `90d` or `12m`.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/panel/reports/:id/results">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/panel/reports/pnr_abc123/results \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d preset=30d
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "kind": "trends",
+        "result": {
+          "range": {
+            "from": "2026-11-15T23:00:00.000Z",
+            "to": "2026-12-15T09:30:00.000Z",
+            "timezone": "Europe/Amsterdam",
+            "clampedToRetention": false,
+            "previousFrom": null,
+            "previousTo": null
+          },
+          "interval": "week",
+          "series": [
+            {
+              "seriesIndex": 0,
+              "label": "Signed up",
+              "breakdownValue": null,
+              "total": 147,
+              "points": [
+                { "bucket": "2026-11-16", "value": 38 },
+                { "bucket": "2026-11-23", "value": 41 },
+                { "bucket": "2026-11-30", "value": 39 },
+                { "bucket": "2026-12-07", "value": 33 },
+                { "bucket": "2026-12-14", "value": 9 }
+              ],
+              "previous": null
+            }
+          ]
+        },
+        "dataAsOf": "2026-12-15T09:30:00.000Z",
+        "cached": false
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## The dashboard model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `pnd_abc123`).</Property>
+  <Property name="projectId" type="string">The project.</Property>
+  <Property name="name" type="string">The dashboard's name.</Property>
+  <Property name="description" type="string">A description, or `null`.</Property>
+  <Property name="ownerUserId" type="string">The member who owns it.</Property>
+  <Property name="visibility" type="string">`private` or `workspace`.</Property>
+  <Property name="filters" type="object">Applied to every report tile: `dateRange` replaces each report's own, and `filters` (up to 10) are added to each report's. `null` when the dashboard sets none.</Property>
+  <Property name="template" type="string">The built-in template the dashboard was made from, or `null`.</Property>
+  <Property name="createdAt" type="timestamp">When it was created.</Property>
+  <Property name="updatedAt" type="timestamp">When it last changed.</Property>
+</Properties>
+
+---
+
+## List dashboards {{ tag: 'GET', label: '/v1/panel/dashboards' }}
+
+<Row>
+  <Col>
+
+    Up to 500 dashboards the key may see, most recently changed first, in one page. The list has no tiles; [Get a dashboard](#get-a-dashboard) has them.
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="projectId" type="string">Only this project's dashboards.</Property>
+      <Property name="scope" type="string">`all` (default), `mine` or `shared`, as for [List reports](#list-reports).</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/panel/dashboards">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/panel/dashboards \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d projectId=pnp_abc123
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "pnd_abc123",
+          "projectId": "pnp_abc123",
+          "name": "Growth",
+          "description": null,
+          "ownerUserId": "user_abc123",
+          "visibility": "workspace",
+          "filters": null,
+          "template": null,
+          "createdAt": "2026-11-12T09:05:00.000Z",
+          "updatedAt": "2026-12-01T14:22:10.000Z"
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Get a dashboard {{ tag: 'GET', label: '/v1/panel/dashboards/:id' }}
+
+<Row>
+  <Col>
+
+    One dashboard with its tiles and the reports on them. The answer is the [dashboard](#the-dashboard-model) with two more fields.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="id" type="string">The dashboard's id.</Property>
+    </Properties>
+
+    ### Response
+
+    <Properties>
+      <Property name="tiles" type="object[]">The tiles, oldest first. A tile whose report the key may not see, or that was deleted, is left out.</Property>
+      <Property name="reports" type="object[]">The [reports](#the-report-model) on the dashboard that the key may see.</Property>
+    </Properties>
+
+    Each tile has:
+
+    <Properties>
+      <Property name="id" type="string">Unique identifier (e.g. `pnt_abc123`).</Property>
+      <Property name="dashboardId" type="string">The dashboard.</Property>
+      <Property name="kind" type="string">`report` (shows a saved report) or `text` (shows its own Markdown).</Property>
+      <Property name="reportId" type="string">The report of a `report` tile, else `null`.</Property>
+      <Property name="text" type="string">The Markdown of a `text` tile, else `null`.</Property>
+      <Property name="layout" type="object">Position and size on a 24-column grid: `x`, `y`, `w` and `h`.</Property>
+      <Property name="spec" type="object">For a `report` tile, the spec the tile runs: the report's spec with the dashboard's filters applied and every default filled in. Send it to [Run a query](/panel#run-a-query) to get the tile's data. `null` for a text tile, and when the spec no longer validates.</Property>
+      <Property name="createdAt" type="timestamp">When the tile was added.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/panel/dashboards/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/panel/dashboards/pnd_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "pnd_abc123",
+        "projectId": "pnp_abc123",
+        "name": "Growth",
+        "description": null,
+        "ownerUserId": "user_abc123",
+        "visibility": "workspace",
+        "filters": {
+          "dateRange": { "preset": "30d" },
+          "filters": []
+        },
+        "template": null,
+        "createdAt": "2026-11-12T09:05:00.000Z",
+        "updatedAt": "2026-12-01T14:22:10.000Z",
+        "tiles": [
+          {
+            "id": "pnt_abc123",
+            "dashboardId": "pnd_abc123",
+            "kind": "report",
+            "reportId": "pnr_abc123",
+            "text": null,
+            "layout": { "x": 0, "y": 0, "w": 12, "h": 6 },
+            "createdAt": "2026-11-12T09:06:00.000Z",
+            "spec": {
+              "kind": "trends",
+              "projectId": "pnp_abc123",
+              "dateRange": { "preset": "30d" },
+              "timezone": "Europe/Amsterdam",
+              "filters": [],
+              "series": [
+                { "event": "Signed up", "math": "unique_users", "filters": [] }
+              ],
+              "interval": "week",
+              "compare": false
+            }
+          },
+          {
+            "id": "pnt_def456",
+            "dashboardId": "pnd_abc123",
+            "kind": "text",
+            "reportId": null,
+            "text": "Sign-ups count people, not accounts.",
+            "layout": { "x": 12, "y": 0, "w": 12, "h": 2 },
+            "createdAt": "2026-11-12T09:07:00.000Z",
+            "spec": null
+          }
+        ],
+        "reports": [
+          {
+            "id": "pnr_abc123",
+            "projectId": "pnp_abc123",
+            "kind": "trends",
+            "name": "Weekly sign-ups",
+            "description": null,
+            "spec": {
+              "kind": "trends",
+              "projectId": "pnp_abc123",
+              "dateRange": { "preset": "90d" },
+              "timezone": "Europe/Amsterdam",
+              "filters": [],
+              "series": [
+                { "event": "Signed up", "math": "unique_users", "filters": [] }
+              ],
+              "interval": "week",
+              "compare": false
+            },
+            "ownerUserId": "user_abc123",
+            "visibility": "workspace",
+            "createdAt": "2026-11-12T09:00:00.000Z",
+            "updatedAt": "2026-12-01T14:20:31.000Z"
+          }
+        ]
+      }
+    }
+    ```
+
+  </Col>
+</Row>

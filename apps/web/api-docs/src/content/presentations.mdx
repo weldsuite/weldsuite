@@ -1,0 +1,371 @@
+export const metadata = {
+  title: 'Presentations',
+  description:
+    'The presentation endpoints: find, read, create and rename WeldSlides presentations, and add slides to them.',
+}
+
+# Presentations
+
+A presentation is a WeldSlides deck. It lives in someone's WeldDrive, like their other files. Reads require the `presentations:read` scope; creating a presentation, renaming it and adding slides require `presentations:write`. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+You do not place shapes through the API: you describe slides (a **deck spec**: a title, bullets, speaker notes, a picture, a table, a poll), and WeldSlides lays them out on the deck's own layouts, so they follow its theme. People who have the deck open see new slides arrive.
+
+<Note>
+  Presentations belong to a person's WeldDrive, so only a personal API key reaches them. It acts as its owner: it finds and opens the presentations they can open, and needs their WeldSlides permission to read, create or change presentations (`403` without it). A workspace key or an app token always gets `403`.
+</Note>
+
+---
+
+## The presentation model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `prs_abc123`).</Property>
+  <Property name="name" type="string">The presentation's name: its WeldDrive file name.</Property>
+  <Property name="revision" type="integer">The deck's revision. It goes up as the deck changes.</Property>
+  <Property name="url" type="string">Where the presentation opens in WeldSuite.</Property>
+  <Property name="updatedAt" type="timestamp">When the presentation last changed. Returned by [Find presentations](#find-presentations).</Property>
+</Properties>
+
+An unknown id, or a presentation the key's owner cannot open, answers `404`.
+
+---
+
+## The deck spec
+
+What [Create a presentation](#create-a-presentation) and [Add slides](#add-slides) take as `content`. A spec is read leniently: text longer than a limit below is cut to it, and anything that is not understood is left out. A spec with no usable slide answers `400` with `The deck spec is not valid`.
+
+<Properties>
+  <Property name="slides" type="object[]">Required. Up to 100 slides; more are ignored.</Property>
+  <Property name="title" type="string">The presentation's title, up to 255 characters. Only used to name a new presentation.</Property>
+</Properties>
+
+### A slide
+
+Every field is optional; a slide with none of them is skipped.
+
+<Properties>
+  <Property name="layout" type="string">`title`, `section`, `content`, `twoContent`, `comparison`, `titleOnly`, `blank` or `pictureCaption`. Left out, it follows from the content: `pictureCaption` with an `image`, else `twoContent` with `right`, else `titleOnly` with a `table` or a `poll`, else `content` with `bullets`, else `title` with a `subtitle`, else `titleOnly`.</Property>
+  <Property name="title" type="string">The slide's title, up to 300 characters.</Property>
+  <Property name="subtitle" type="string">Up to 500 characters.</Property>
+  <Property name="bullets" type="array">Up to 30 bullet points. Each is a string, or an object with `text` and an outline `level` from `0` to `4`. Text up to 2,000 characters.</Property>
+  <Property name="right" type="array">The second column of a `twoContent` or `comparison` slide, in the same form as `bullets`.</Property>
+  <Property name="notes" type="string">Speaker notes, up to 10,000 characters.</Property>
+  <Property name="image" type="object">A picture: `src`, an `https://` URL or `drive:` followed by a WeldDrive file id (up to 2,048 characters), and an optional `alt` text (up to 500). A picture with any other `src` is left out.</Property>
+  <Property name="table" type="object">A table: `rows`, up to 30 rows of up to 10 cells (strings or numbers, up to 500 characters each). The first row is a header row unless `header` is `false`.</Property>
+  <Property name="poll" type="object">A live poll: `question` (up to 300 characters), `kind` (`single`, the default, `multiple`, `rating` or `ranking`) and up to 10 `options` (up to 200 characters each). A poll other than `rating` needs at least two options; a `rating` poll has a 1 to 5 scale instead.</Property>
+</Properties>
+
+---
+
+## Find presentations {{ tag: 'GET', label: '/v1/presentations' }}
+
+<Row>
+  <Col>
+
+    The presentations the key's owner can open in WeldDrive, most recently changed first. This list is not cursor-paginated: it answers the first `limit` presentations, and `total`, how many match.
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="query" type="string">Part of the name, in any case.</Property>
+      <Property name="limit" type="integer">How many to return, 1 to 100 (default 20).</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/presentations">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/presentations \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d query=review
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "presentations": [
+          {
+            "id": "prs_abc123",
+            "name": "Q3 review",
+            "updatedAt": "2026-11-28T16:45:00.000Z",
+            "revision": 7,
+            "url": "/weldslides/prs_abc123"
+          }
+        ],
+        "total": 1
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Create a presentation {{ tag: 'POST', label: '/v1/presentations' }}
+
+<Row>
+  <Col>
+
+    Create a presentation in the key owner's My Drive from a [deck spec](#the-deck-spec). It gets the workspace's default brand kit, when there is one.
+
+    Answers `201` with the new presentation's `id`, `name`, `url` and `slides`, the number of slides made. Publishes a `file.created` and a `presentation.created` event.
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="content" type="object">The [deck spec](#the-deck-spec). Anything but an object answers `400`.</Property>
+    </Properties>
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="name" type="string">Its name, cut to 255 characters. Default: the spec's `title`, else the first slide's title, else `Untitled presentation`.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/presentations">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/presentations \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "name": "Q3 review",
+        "content": {
+          "slides": [
+            { "layout": "title", "title": "Q3 review", "subtitle": "Sales and support" },
+            {
+              "title": "Highlights",
+              "bullets": ["Revenue up 12%", { "text": "Two new markets", "level": 1 }],
+              "notes": "Mention the Benelux launch."
+            },
+            { "title": "By region", "table": { "rows": [["Region", "Revenue"], ["Benelux", 420], ["DACH", 310]] } }
+          ]
+        }
+      }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response (201)' }}
+    {
+      "data": {
+        "id": "prs_abc123",
+        "name": "Q3 review",
+        "slides": 3,
+        "url": "/weldslides/prs_abc123"
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Retrieve a presentation {{ tag: 'GET', label: '/v1/presentations/:id' }}
+
+<Row>
+  <Col>
+
+    One presentation as it is right now, including edits people are making. By default it comes as an `outline`, one entry per slide:
+
+    <Properties>
+      <Property name="id" type="string">The slide's id, for `after` in [Add slides](#add-slides).</Property>
+      <Property name="number" type="integer">Its position among all slides, from 1.</Property>
+      <Property name="hidden" type="boolean">Whether the slide is hidden.</Property>
+      <Property name="layout" type="string | null">The name of the slide's layout (empty for the built-in layouts), or `null`.</Property>
+      <Property name="title" type="string">The slide's title.</Property>
+      <Property name="body" type="object[]">Every other element with text, top to bottom, left to right: its `elementId` and `text`.</Property>
+      <Property name="notes" type="string">The speaker notes.</Property>
+    </Properties>
+
+    With `format=text`, it comes as `text`, an object whose `text` is the deck as plain text: each slide's number and title on a line starting with `#`, then its text, with a blank line between slides. Hidden slides are included; speaker notes are not.
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="format" type="string">`outline` (the default) or `text`.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/presentations/prs_abc123">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/presentations/prs_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "prs_abc123",
+        "name": "Q3 review",
+        "revision": 7,
+        "url": "/weldslides/prs_abc123",
+        "outline": [
+          {
+            "id": "k3x9q2m7p4td",
+            "number": 1,
+            "hidden": false,
+            "layout": "",
+            "title": "Q3 review",
+            "body": [{ "elementId": "a8f2k1z0w9mc", "text": "Sales and support" }],
+            "notes": ""
+          },
+          {
+            "id": "m2c8v5n1r6ye",
+            "number": 2,
+            "hidden": false,
+            "layout": "",
+            "title": "Highlights",
+            "body": [{ "elementId": "p0w4h7j3s9ka", "text": "Revenue up 12%\nTwo new markets" }],
+            "notes": "Mention the Benelux launch."
+          },
+          {
+            "id": "w5j8n2b6x1qf",
+            "number": 3,
+            "hidden": false,
+            "layout": "",
+            "title": "By region",
+            "body": [{ "elementId": "c7t3y9g4d2vr", "text": "Region\tRevenue\nBenelux\t420\nDACH\t310" }],
+            "notes": ""
+          }
+        ]
+      }
+    }
+    ```
+
+    ```json {{ title: 'Response (format=text)' }}
+    {
+      "data": {
+        "id": "prs_abc123",
+        "name": "Q3 review",
+        "revision": 7,
+        "url": "/weldslides/prs_abc123",
+        "text": {
+          "text": "# 1. Q3 review\nSales and support\n\n# 2. Highlights\nRevenue up 12%\nTwo new markets\n\n# 3. By region\nRegion\tRevenue\nBenelux\t420\nDACH\t310"
+        }
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Rename a presentation {{ tag: 'PATCH', label: '/v1/presentations/:id' }}
+
+<Row>
+  <Col>
+
+    Rename a presentation; the name is the only thing this changes. It answers `400` when another file in the same folder already has the name, and when the key's owner can view the presentation but not change it.
+
+    Answers with the presentation's `id`, `name` and `url`, and publishes a `file.updated` event.
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="name" type="string">1 to 255 characters, after leading and trailing spaces are trimmed.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="PATCH" label="/v1/presentations/prs_abc123">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X PATCH https://api.weldsuite.eu/v1/presentations/prs_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{ "name": "Q3 review (final)" }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "prs_abc123",
+        "name": "Q3 review (final)",
+        "url": "/weldslides/prs_abc123"
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Add slides {{ tag: 'POST', label: '/v1/presentations/:id/slides' }}
+
+<Row>
+  <Col>
+
+    Add the slides of a [deck spec](#the-deck-spec) to a presentation, after a slide or at the end. The change goes through the deck's live session, so people who have the deck open see the slides arrive. It answers `400` when the key's owner can view the presentation but not change it, and when the live session refuses the change; the error message gives the reason.
+
+    Answers `201` with the presentation's `id`, its new `revision` and `slides`, the ids of the slides added. Publishes a `presentation.updated` event.
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="content" type="object">The [deck spec](#the-deck-spec). Its `title` is not used.</Property>
+    </Properties>
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="after" type="string">The id of the slide to add them after, from [Retrieve a presentation](#retrieve-a-presentation). Left out, or a slide that does not exist: at the end.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/presentations/prs_abc123/slides">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/presentations/prs_abc123/slides \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "after": "m2c8v5n1r6ye",
+        "content": {
+          "slides": [
+            { "layout": "section", "title": "Next quarter" },
+            { "title": "What we ask", "poll": { "question": "Which market next?", "options": ["Nordics", "France", "Iberia"] } }
+          ]
+        }
+      }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response (201)' }}
+    {
+      "data": {
+        "id": "prs_abc123",
+        "revision": 8,
+        "slides": ["t6b1w8e3q5zn", "h9d2r4u7c0ls"]
+      }
+    }
+    ```
+
+  </Col>
+</Row>

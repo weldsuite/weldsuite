@@ -1,0 +1,383 @@
+export const metadata = {
+  title: 'Workspace',
+  description:
+    'Check which workspace a key reaches, check its database, and read the workspace settings and members through the WeldSuite API.',
+}
+
+# Workspace
+
+These endpoints tell you which workspace a key belongs to, check that the workspace's database answers, and read the workspace's settings and members. `GET /v1` and `GET /v1/health/db` work with any valid API key or [app token](/app-tokens) and need no scope. Reading the settings requires the `settings:read` scope; reading members requires `members:read`. All of them are read-only. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+<Note>
+  A personal key acts for its owner, so it also needs its owner to be allowed to view the workspace settings (for `settings:read`) or the team (for `members:read`) in WeldSuite. A workspace key or an app token keeps its scopes as granted.
+</Note>
+
+---
+
+## The workspace settings model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">The settings row's id. It is not the workspace id.</Property>
+  <Property name="theme" type="string">The workspace's default theme, or `null`.</Property>
+  <Property name="timezone" type="string">The default time zone, e.g. `Europe/Amsterdam`, or `null`.</Property>
+  <Property name="currency" type="string">The default currency, e.g. `EUR`, or `null`.</Property>
+  <Property name="language" type="string">The default language, or `null`.</Property>
+  <Property name="dateFormat" type="string">The default date format, or `null`.</Property>
+  <Property name="timeFormat" type="string">The default time format, or `null`.</Property>
+  <Property name="legalName" type="string">The company's legal name, or `null`.</Property>
+  <Property name="tradingName" type="string">The name the company trades under, or `null`.</Property>
+  <Property name="contactFirstName" type="string">The contact person's first name, or `null`.</Property>
+  <Property name="contactLastName" type="string">The contact person's last name, or `null`.</Property>
+  <Property name="email" type="string">The company's email address, or `null`.</Property>
+  <Property name="phone" type="string">The company's phone number, or `null`.</Property>
+  <Property name="addressLine1" type="string">First address line, or `null`.</Property>
+  <Property name="addressLine2" type="string">Second address line, or `null`.</Property>
+  <Property name="city" type="string">City, or `null`.</Property>
+  <Property name="state" type="string">State or province, or `null`.</Property>
+  <Property name="postalCode" type="string">Postal code, or `null`.</Property>
+  <Property name="country" type="string">Country, or `null`.</Property>
+  <Property name="vatNumber" type="string">VAT number, or `null`.</Property>
+  <Property name="registrationNumber" type="string">Company registration number, or `null`.</Property>
+  <Property name="logoUrl" type="string">The logo's URL, or `null`.</Property>
+  <Property name="websiteUrl" type="string">The company's website, or `null`.</Property>
+  <Property name="primaryColor" type="string">The brand's primary color, or `null`.</Property>
+  <Property name="accentColor" type="string">The brand's accent color, or `null`.</Property>
+  <Property name="emailNotificationsEnabled" type="boolean">Whether the workspace sends email notifications. Default `true`.</Property>
+  <Property name="pushNotificationsEnabled" type="boolean">Whether the workspace sends push notifications. Default `true`.</Property>
+  <Property name="features" type="object">Feature switches, or `null`. `outsideEu` holds the services outside the EU the workspace switched on, by service id.</Property>
+  <Property name="stripeCustomerId" type="string">A Stripe customer reference, or `null`.</Property>
+  <Property name="stripeSubscriptionId" type="string">A Stripe subscription reference, or `null`.</Property>
+  <Property name="customSettings" type="object">Other settings the apps keep for the workspace, or `null`.</Property>
+  <Property name="createdAt" type="timestamp">When the row was created.</Property>
+  <Property name="updatedAt" type="timestamp">When it last changed.</Property>
+  <Property name="deletedAt" type="timestamp">Always `null` in answers.</Property>
+</Properties>
+
+---
+
+## The member model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `mbr_abc123`).</Property>
+  <Property name="userId" type="string">The member's WeldSuite user id. One user is one member.</Property>
+  <Property name="email" type="string">The member's email address, or `null`.</Property>
+  <Property name="name" type="string">The member's name, or `null`.</Property>
+  <Property name="picture" type="string">The URL of their profile picture, or `null`.</Property>
+  <Property name="role" type="string">`OWNER`, `ADMIN`, `MEMBER` or `VIEWER`. Default `MEMBER`.</Property>
+  <Property name="roleId" type="string">The custom role the member has, or `null`.</Property>
+  <Property name="permissions" type="string[]">Permissions granted on top of the role.</Property>
+  <Property name="permissionDenies" type="string[]">Permissions taken away from the member. A deny wins over a grant from the role or from `permissions`.</Property>
+  <Property name="hoursPerWeek" type="string">Working hours per week as a decimal string (e.g. `"40.00"`), or `null`.</Property>
+  <Property name="title" type="string">Job title, or `null`.</Property>
+  <Property name="bio" type="string">Profile text, or `null`.</Property>
+  <Property name="phone" type="string">Phone number, or `null`.</Property>
+  <Property name="location" type="string">Location, or `null`.</Property>
+  <Property name="pronouns" type="string">Pronouns, or `null`.</Property>
+  <Property name="links" type="object[]">Profile links, each `{ label, url }`, or `null`.</Property>
+  <Property name="status" type="string">`ACTIVE`, `PENDING` (invited, not accepted yet) or `SUSPENDED`.</Property>
+  <Property name="memberType" type="string">`INTERNAL` (a team member on a paid seat), `EMPLOYEE` (a paid seat with a fixed set of permissions) or `EXTERNAL_GUEST` (an outside collaborator in the channels they were invited to).</Property>
+  <Property name="invitedBy" type="string">Who invited the member, or `null`.</Property>
+  <Property name="invitedAt" type="timestamp">When they were invited, or `null`.</Property>
+  <Property name="acceptedAt" type="timestamp">When they accepted, or `null`.</Property>
+  <Property name="clerkMembershipId" type="string">A membership reference from the earlier Clerk sign-in, or `null`.</Property>
+  <Property name="clerkInvitationId" type="string">An invitation reference from the earlier Clerk sign-in, or `null`.</Property>
+  <Property name="createdAt" type="timestamp">When the member was added.</Property>
+  <Property name="updatedAt" type="timestamp">When the member last changed.</Property>
+  <Property name="deletedAt" type="timestamp">When the member was removed, or `null`.</Property>
+</Properties>
+
+---
+
+## Describe the key {{ tag: 'GET', label: '/v1' }}
+
+<Row>
+  <Col>
+
+    The workspace the key or app token belongs to, the workspace's plan, and the object groups of the API. Use it to check that a key works. Needs no scope.
+
+    `endpoints` is the same fixed list for every caller. It does not depend on the key's scopes or on which modules the install serves, so a group in it can still answer `403` or `404` for your key.
+
+    ### Response
+
+    <Properties>
+      <Property name="version" type="string">`v1`.</Property>
+      <Property name="workspace.id" type="string">The workspace (`ws_…`).</Property>
+      <Property name="workspace.tier" type="string">The workspace's plan: `free`, `starter`, `business`, `scale` or `enterprise`. Any other plan reads as `free`.</Property>
+      <Property name="endpoints" type="string[]">The paths of the API's object groups, such as `/v1/companies`.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response (shortened)' }}
+    {
+      "data": {
+        "version": "v1",
+        "workspace": { "id": "ws_abc123", "tier": "business" },
+        "endpoints": [
+          "/v1/accounting-contacts",
+          "/v1/accounting-documents",
+          "/v1/accounting-entities",
+          "/v1/activities",
+          "/v1/app-storage"
+        ]
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Check the database {{ tag: 'GET', label: '/v1/health/db' }}
+
+<Row>
+  <Col>
+
+    Runs a trivial query on the workspace's database. Answers `200` with `status: "connected"` when the database answers, and `500` with the code `INTERNAL_ERROR` and the message `Database connection failed` when it doesn't. Needs no scope.
+
+    ### Response
+
+    <Properties>
+      <Property name="status" type="string">`connected`.</Property>
+      <Property name="workspace.id" type="string">The workspace (`ws_…`).</Property>
+      <Property name="workspace.tier" type="string">The workspace's plan, as in [Describe the key](#describe-the-key).</Property>
+      <Property name="timestamp" type="timestamp">The server's time.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/health/db">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/health/db \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "status": "connected",
+        "workspace": { "id": "ws_abc123", "tier": "business" },
+        "timestamp": "2026-12-15T10:00:00.000Z"
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Retrieve the workspace settings {{ tag: 'GET', label: '/v1/settings/workspace' }}
+
+<Row>
+  <Col>
+
+    The workspace's [settings](#the-workspace-settings-model): company details, regional defaults and branding. `data` is `null` when the workspace has no settings yet. Requires `settings:read`.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/settings/workspace">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/settings/workspace \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "ws_m4k2x9p1a7b3c5d8",
+        "theme": null,
+        "timezone": "Europe/Amsterdam",
+        "currency": "EUR",
+        "language": "nl",
+        "dateFormat": null,
+        "timeFormat": null,
+        "legalName": "Acme Holding B.V.",
+        "tradingName": "Acme",
+        "contactFirstName": "Ada",
+        "contactLastName": "de Vries",
+        "email": "info@acme.example",
+        "phone": "+31 20 123 4567",
+        "addressLine1": "Keizersgracht 1",
+        "addressLine2": null,
+        "city": "Amsterdam",
+        "state": null,
+        "postalCode": "1015 AA",
+        "country": "NL",
+        "vatNumber": "NL123456789B01",
+        "registrationNumber": "12345678",
+        "logoUrl": null,
+        "websiteUrl": "https://acme.example",
+        "primaryColor": null,
+        "accentColor": null,
+        "emailNotificationsEnabled": true,
+        "pushNotificationsEnabled": true,
+        "features": null,
+        "stripeCustomerId": null,
+        "stripeSubscriptionId": null,
+        "customSettings": null,
+        "createdAt": "2026-03-02T08:15:00.000Z",
+        "updatedAt": "2026-11-20T14:02:11.000Z",
+        "deletedAt": null
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## List members {{ tag: 'GET', label: '/v1/settings/members' }}
+
+<Row>
+  <Col>
+
+    The workspace's [members](#the-member-model), newest first. Removed members are left out; invited members who haven't accepted yet are listed with `status: "PENDING"`. Cursor-paginated, see [Pagination](/pagination). Requires `members:read`.
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="limit" type="integer">Members per page, 1 to 200. Default 50.</Property>
+      <Property name="cursor" type="string">The `pagination.cursor` of the previous page.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/settings/members">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/settings/members \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d limit=20
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "mbr_abc123",
+          "userId": "user_abc123",
+          "email": "ada@acme.example",
+          "name": "Ada de Vries",
+          "picture": null,
+          "role": "ADMIN",
+          "roleId": null,
+          "permissions": [],
+          "permissionDenies": [],
+          "hoursPerWeek": "40.00",
+          "title": "Operations lead",
+          "bio": null,
+          "phone": null,
+          "location": "Amsterdam",
+          "pronouns": null,
+          "links": null,
+          "status": "ACTIVE",
+          "memberType": "INTERNAL",
+          "invitedBy": null,
+          "invitedAt": null,
+          "acceptedAt": null,
+          "clerkMembershipId": null,
+          "clerkInvitationId": null,
+          "createdAt": "2026-03-02T08:15:00.000Z",
+          "updatedAt": "2026-09-14T12:30:00.000Z",
+          "deletedAt": null
+        }
+      ],
+      "pagination": { "totalCount": 12, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Retrieve a member {{ tag: 'GET', label: '/v1/settings/members/:id' }}
+
+<Row>
+  <Col>
+
+    One [member](#the-member-model) by id. A removed member is returned too, with `deletedAt` set. Answers `404` when there is no member with that id. Requires `members:read`.
+
+    ### Path parameters
+
+    <Properties>
+      <Property name="id" type="string">The member's id (`mbr_…`), not their `userId`.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/settings/members/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/settings/members/mbr_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "mbr_abc123",
+        "userId": "user_abc123",
+        "email": "ada@acme.example",
+        "name": "Ada de Vries",
+        "picture": null,
+        "role": "ADMIN",
+        "roleId": null,
+        "permissions": [],
+        "permissionDenies": [],
+        "hoursPerWeek": "40.00",
+        "title": "Operations lead",
+        "bio": null,
+        "phone": null,
+        "location": "Amsterdam",
+        "pronouns": null,
+        "links": null,
+        "status": "ACTIVE",
+        "memberType": "INTERNAL",
+        "invitedBy": null,
+        "invitedAt": null,
+        "acceptedAt": null,
+        "clerkMembershipId": null,
+        "clerkInvitationId": null,
+        "createdAt": "2026-03-02T08:15:00.000Z",
+        "updatedAt": "2026-09-14T12:30:00.000Z",
+        "deletedAt": null
+      }
+    }
+    ```
+
+  </Col>
+</Row>

@@ -1,0 +1,345 @@
+export const metadata = {
+  title: 'Webhooks',
+  description:
+    'Read and manage WeldConnect webhooks, the HTTP triggers that start a workflow, and list the event types WeldSuite publishes.',
+}
+
+# Webhooks
+
+A webhook is a WeldConnect webhook trigger: the record that lets an outside system start a [workflow](/workflows) with an HTTP call. These endpoints list, create, change and delete webhook records, and list the event types WeldSuite publishes. Reads require the `webhooks:read` scope; creating, changing and deleting require `webhooks:write`. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+---
+
+## The webhook model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `wh_abc123`).</Property>
+  <Property name="workflowId" type="string">The workflow the webhook starts. An empty string when the webhook was created without one.</Property>
+  <Property name="triggerId" type="string">The workflow trigger the webhook belongs to, or `null`.</Property>
+  <Property name="name" type="string">The webhook's name.</Property>
+  <Property name="description" type="string">A description, or `null`.</Property>
+  <Property name="url" type="string">For a webhook made in WeldConnect, the path WeldSuite takes its calls on: `/api/workflows/webhook/` followed by the webhook's id. `null` for a webhook created through the API.</Property>
+  <Property name="externalUrl" type="string">The webhook's full address. WeldConnect fills in WeldSuite's address for the webhook; through the API it is the `url` you send.</Property>
+  <Property name="validateSignature" type="boolean">Whether a call must be signed. When it is and the webhook has a secret, the call carries an HMAC-SHA256 of the raw body, keyed with the secret and hex-encoded, in `signatureHeader`, with or without a `sha256=` prefix. Default `false`.</Property>
+  <Property name="signatureHeader" type="string">The header that holds the signature. Default `x-webhook-signature`.</Property>
+  <Property name="allowedMethods" type="string[]">The HTTP methods the webhook accepts: `GET`, `POST`, `PUT`, `PATCH` or `DELETE`. Default `["POST"]`.</Property>
+  <Property name="headers" type="object">Headers kept with the webhook, as an object of strings, or `null`.</Property>
+  <Property name="ipWhitelist" type="string[]">The addresses calls may come from. `null` or empty: any address.</Property>
+  <Property name="isEnabled" type="boolean">Whether the webhook takes calls.</Property>
+  <Property name="lastCalledAt" type="timestamp">The last call, or `null`.</Property>
+  <Property name="lastCallStatus" type="string">The last call's outcome, `success` or `failed`, or `null`.</Property>
+  <Property name="lastCallIp" type="string">The address of the last call, or `null`.</Property>
+  <Property name="totalCalls" type="integer">Calls recorded.</Property>
+  <Property name="successfulCalls" type="integer">Recorded calls that started a workflow run.</Property>
+  <Property name="failedCalls" type="integer">Recorded calls that started none.</Property>
+  <Property name="createdAt" type="timestamp">When the webhook was created.</Property>
+  <Property name="updatedAt" type="timestamp">When it last changed.</Property>
+  <Property name="deletedAt" type="timestamp">Always `null`: deleted webhooks are not returned.</Property>
+</Properties>
+
+---
+
+## List event types {{ tag: 'GET', label: '/v1/webhooks/events' }}
+
+<Row>
+  <Col>
+
+    Every event type WeldSuite publishes when something is created, changed or deleted, in the catalog's order. An event type is `<entity>.<action>`, such as `customer.created` or `workflow_webhook.deleted`; the pages of this reference name the event each write publishes. The list is not paged and takes no query parameters.
+
+    ### Response
+
+    <Properties>
+      <Property name="event" type="string">The event type, `<entity>.<action>`.</Property>
+      <Property name="entity" type="string">The entity part, such as `customer`.</Property>
+      <Property name="action" type="string">The action part, such as `created`.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/webhooks/events">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/webhooks/events \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        { "event": "customer.created", "entity": "customer", "action": "created" },
+        { "event": "customer.updated", "entity": "customer", "action": "updated" },
+        { "event": "customer.deleted", "entity": "customer", "action": "deleted" },
+        { "event": "customer.archived", "entity": "customer", "action": "archived" }
+      ]
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## List webhooks {{ tag: 'GET', label: '/v1/webhooks' }}
+
+<Row>
+  <Col>
+
+    The workspace's webhooks, newest first, cursor-paginated (see [Pagination](/pagination)). Webhooks made in WeldConnect are listed too.
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="limit" type="integer">Items per page, 1 to 200. Default 50.</Property>
+      <Property name="cursor" type="string">The `pagination.cursor` of the previous page.</Property>
+      <Property name="workflowId" type="string">Only the webhooks of this workflow.</Property>
+      <Property name="isEnabled" type="boolean">`true` lists enabled webhooks only. Leave it out to list every webhook.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/webhooks">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/webhooks \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d workflowId=wf_abc123
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "wh_abc123",
+          "createdAt": "2026-12-01T09:30:00.000Z",
+          "updatedAt": "2026-12-01T09:30:00.000Z",
+          "deletedAt": null,
+          "workflowId": "wf_abc123",
+          "triggerId": null,
+          "name": "New order",
+          "description": "Called by the shop when an order is placed",
+          "url": null,
+          "externalUrl": "https://shop.example.com/hooks/orders",
+          "validateSignature": false,
+          "signatureHeader": "x-webhook-signature",
+          "allowedMethods": ["POST"],
+          "headers": null,
+          "ipWhitelist": null,
+          "isEnabled": true,
+          "lastCalledAt": null,
+          "lastCallStatus": null,
+          "lastCallIp": null,
+          "totalCalls": 0,
+          "successfulCalls": 0,
+          "failedCalls": 0
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Create a webhook {{ tag: 'POST', label: '/v1/webhooks' }}
+
+<Row>
+  <Col>
+
+    Create a webhook record. The `url` you send is stored as `externalUrl`. The API gives the webhook no WeldSuite address (`url` stays `null`) and no signing secret, and WeldSuite does not take calls for it: they answer `404`. Create a webhook that an outside system calls in WeldConnect. Returns `201` with the webhook and publishes a `workflow_webhook.created` event.
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="name" type="string">1 to 255 characters.</Property>
+      <Property name="url" type="string">A URL, stored as `externalUrl`.</Property>
+    </Properties>
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="workflowId" type="string">The workflow the webhook starts. Left out, it is an empty string until you set it with [Update a webhook](#update-a-webhook).</Property>
+      <Property name="description" type="string">A description.</Property>
+      <Property name="isEnabled" type="boolean">Default `true`.</Property>
+      <Property name="allowedMethods" type="string[]">Any of `GET`, `POST`, `PUT`, `PATCH` and `DELETE`. Default `["POST"]`.</Property>
+      <Property name="headers" type="object">An object of string values.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/webhooks">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/webhooks \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "name": "New order",
+        "description": "Called by the shop when an order is placed",
+        "workflowId": "wf_abc123",
+        "url": "https://shop.example.com/hooks/orders"
+      }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response (201)' }}
+    {
+      "data": {
+        "id": "wh_abc123",
+        "createdAt": "2026-12-01T09:30:00.000Z",
+        "updatedAt": "2026-12-01T09:30:00.000Z",
+        "deletedAt": null,
+        "workflowId": "wf_abc123",
+        "triggerId": null,
+        "name": "New order",
+        "description": "Called by the shop when an order is placed",
+        "url": null,
+        "externalUrl": "https://shop.example.com/hooks/orders",
+        "validateSignature": false,
+        "signatureHeader": "x-webhook-signature",
+        "allowedMethods": ["POST"],
+        "headers": null,
+        "ipWhitelist": null,
+        "isEnabled": true,
+        "lastCalledAt": null,
+        "lastCallStatus": null,
+        "lastCallIp": null,
+        "totalCalls": 0,
+        "successfulCalls": 0,
+        "failedCalls": 0
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Retrieve a webhook {{ tag: 'GET', label: '/v1/webhooks/:id' }}
+
+<Row>
+  <Col>
+
+    One webhook. Answers `404` when there is no webhook with this id, or it was deleted.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/webhooks/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/webhooks/wh_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "wh_abc123",
+        "workflowId": "wf_abc123",
+        "name": "New order",
+        "url": null,
+        "externalUrl": "https://shop.example.com/hooks/orders",
+        "allowedMethods": ["POST"],
+        "isEnabled": true,
+        "totalCalls": 0
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Update a webhook {{ tag: 'PATCH', label: '/v1/webhooks/:id' }}
+
+<Row>
+  <Col>
+
+    Change a webhook. Send only the attributes to change; `url` again sets `externalUrl`. Answers `404` when there is no webhook with this id, or it was deleted. Publishes a `workflow_webhook.updated` event.
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="name" type="string">1 to 255 characters.</Property>
+      <Property name="url" type="string">A URL, stored as `externalUrl`.</Property>
+      <Property name="workflowId" type="string">The workflow the webhook starts.</Property>
+      <Property name="description" type="string">A description.</Property>
+      <Property name="isEnabled" type="boolean">Turn the webhook on or off.</Property>
+      <Property name="allowedMethods" type="string[]">Any of `GET`, `POST`, `PUT`, `PATCH` and `DELETE`.</Property>
+      <Property name="headers" type="object">An object of string values.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="PATCH" label="/v1/webhooks/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X PATCH https://api.weldsuite.eu/v1/webhooks/wh_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{ "isEnabled": false }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "wh_abc123",
+        "updatedAt": "2026-12-02T14:05:00.000Z",
+        "workflowId": "wf_abc123",
+        "name": "New order",
+        "isEnabled": false
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Delete a webhook {{ tag: 'DELETE', label: '/v1/webhooks/:id' }}
+
+<Row>
+  <Col>
+
+    Delete a webhook. It is no longer returned and no longer takes calls. Returns `204 No Content`, or `404` when there is no webhook with this id. Publishes a `workflow_webhook.deleted` event.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="DELETE" label="/v1/webhooks/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X DELETE https://api.weldsuite.eu/v1/webhooks/wh_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```text {{ title: 'Response' }}
+    204 No Content
+    ```
+
+  </Col>
+</Row>

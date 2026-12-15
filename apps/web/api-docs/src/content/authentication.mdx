@@ -76,7 +76,7 @@ A required scope is satisfied if the key holds any of the following:
     `<resource>:*` grants every action on that resource, e.g. `people:*` covers `people:read` and `people:write`.
   </Property>
   <Property name="Global wildcard" type="*">
-    The reserved `*` scope grants access to every endpoint. Use with caution. The exceptions are the scopes that send email to people outside your workspace, `mail_messages:send`, `reach_inbox:reply` and `bound_campaigns:send`: they are only granted by name, never by `*` or `<resource>:*`.
+    The reserved `*` scope grants access to every endpoint. Use with caution. The exceptions are the scopes that send email to people outside your workspace, `mail_messages:send` and `bound_campaigns:send`: they are only granted by name, never by `*` or `<resource>:*`.
   </Property>
 </Properties>
 
@@ -110,6 +110,13 @@ Scopes are `resource:action`. Unless noted, each resource supports `:read` and `
 - `pipelines:read` · `pipelines:write`
 - `pipeline_stages:read` · `pipeline_stages:write`
 
+### WeldDesk
+
+- `conversations:read` · `conversations:write`
+- `tickets:read` · `tickets:write`, deprecated: use the conversation scopes
+- `articles:read` · `articles:write`
+- `reports:read`, read-only; the [OData feed](/odata)
+
 ### WeldFlow
 
 - `projects:read` · `projects:write`
@@ -126,11 +133,15 @@ Scopes are `resource:action`. Unless noted, each resource supports `:read` and `
 - `project_labels:read` · `project_labels:write`
 - `task_comments:read` · `task_comments:write`
 - `task_tags:read` · `task_tags:write`
-- `whiteboards:read` · `whiteboards:write`, deprecated: use the WeldBoard scopes
+- `whiteboards:read` · `whiteboards:write`, WeldFlow's old project whiteboards
 
-### WeldBoard
+### WeldKnow
 
-- `boards:read` · `boards:write`
+- `knowledge:read` · `knowledge:write`, knowledge spaces and pages
+
+### WeldSlides
+
+- `presentations:read` · `presentations:write`, personal keys only: presentations live in their owner's WeldDrive
 
 ### WeldChat
 
@@ -162,17 +173,6 @@ Scopes are `resource:action`. Unless noted, each resource supports `:read` and `
 - `mail_drafts:read` · `mail_drafts:write`
 - `mail_attachments:read` · `mail_attachments:write`
 
-### WeldReach
-
-WeldReach is available on request only: until WeldSuite approves the workspace, these scopes return `403 APP_ACCESS_REQUIRED`. See the [WeldReach overview](/weldreach).
-
-- `reach_campaigns:read` · `reach_campaigns:write`, campaigns, steps, mailboxes, enrollments, launch, pause and resume, stats, overview and access
-- `reach_prospects:read` · `reach_prospects:write`, prospects, imports, lists and list members
-- `reach_settings:read` · `reach_settings:write`, the suppression list
-- `reach_inbox:read`, read-only; threads and the unread count
-- `reach_inbox:reply`, named only: `*` and `reach_inbox:*` do not grant it. See [Reply to a thread](/reach-threads#reply-to-a-thread)
-- `reach_mailboxes:read`, read-only; mailboxes and domains
-
 ### WeldBound
 
 - `bound_settings:read`, read-only; topics
@@ -180,9 +180,47 @@ WeldReach is available on request only: until WeldSuite approves the workspace, 
 - `bound_campaigns:read` · `bound_campaigns:write`, read campaigns and their reports; create and change drafts
 - `bound_campaigns:send`, named only: `*` and `bound_campaigns:*` do not grant it. Schedules a campaign to its subscribers. See [Schedule a campaign](/bound-campaigns#schedule-a-campaign)
 
+### WeldSocial
+
+- `social_accounts:read` · `social_accounts:write`
+- `social_posts:read` · `social_posts:write`, posts and their media
+- `social_campaigns:read` · `social_campaigns:write`
+- `social_analytics:read` · `social_analytics:write`
+
+### WeldBooks
+
+WeldBooks is read-only through the API, apart from accounting contacts.
+
+- `accounting_entities:read`, `gl_accounts:read`, `invoices:read`, `bills:read`, `journal_entries:read`, `payments:read`, `bank_accounts:read`, `bank_transactions:read`, `tax_rates:read`, `recurring_invoices:read`, `reconciliation_rules:read`, `fiscal_periods:read`, `fx_rates:read`, `vat_returns:read`, `icp_declarations:read`, `accounting_documents:read` and `accounting_settings:read`
+- `accounting_contacts:read` · `accounting_contacts:write`
+
+### WeldHost
+
+- `domains:read` · `domains:write`, domains, their DNS zones and DNS records
+
+### WeldConnect
+
+- `workflows:read` · `workflows:write`, workflows, their schedules and executions
+- `webhooks:read` · `webhooks:write`
+
 ### WeldPanel
 
 - `panel:read`, read-only; projects, queries, saved reports and their results, dashboards, cohorts, event names and tracked people (`/v1/panel/*`). A personal key also sees its owner's private reports; a workspace key sees shared ones only
+
+### WeldMerge
+
+- `merge_security:read`, read-only; findings, scans and a repository's SBOM and VEX
+
+### WeldApps
+
+- `user-apps:manage`, the developer API the `weld` CLI uses to create apps, upload versions and run dev sessions, and app storage reached with an API key. See [Apps](/user-apps) and [App tokens](/app-tokens)
+
+### Workspace
+
+- `settings:read`, read-only; the workspace's settings
+- `members:read`, read-only; the workspace's members
+- `legal_entities:read`, read-only
+- `audit_logs:read`, read-only
 
 ---
 
@@ -219,7 +257,6 @@ On a plan with a limit, every response includes `X-RateLimit-Limit`, `X-RateLimi
 |--------|--------|-------|-----|
 | 401 | `UNAUTHORIZED` | Key missing, malformed, revoked, or expired | Check the key / create a new one |
 | 403 | `FORBIDDEN` | Key lacks the required scope | Create a key with the right scope |
-| 403 | `APP_ACCESS_REQUIRED` | The workspace has no approved access to an on-request module such as [WeldReach](/weldreach) | Request access in the WeldSuite app store |
 
 ---
 

@@ -1,0 +1,712 @@
+export const metadata = {
+  title: 'Workflows',
+  description:
+    'Read and write WeldConnect workflows, manage their schedules and read their executions.',
+}
+
+# Workflows
+
+A workflow is a WeldConnect automation: the triggers that start it and the steps it runs. These endpoints read and write workflows, manage the schedules that start them on a cron expression, and read their executions, one per run. Reads require the `workflows:read` scope; creating, changing and deleting workflows and schedules require `workflows:write`. Executions are read-only. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+<Note>
+  The API stores a workflow's `triggers` but does not activate them, and the scheduler does not pick up a schedule written here. A workflow created or changed through the API starts running once it is saved in WeldConnect, which activates the triggers it holds.
+</Note>
+
+---
+
+## The workflow model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `wf_abc123`).</Property>
+  <Property name="name" type="string">The workflow's name.</Property>
+  <Property name="description" type="string">A description, or `null`.</Property>
+  <Property name="status" type="string">`draft`, `active` or `paused` when written through the API. New workflows are `draft`.</Property>
+  <Property name="version" type="integer">The workflow's version. `1` for a workflow created through the API.</Property>
+  <Property name="triggers" type="object[]">What starts the workflow, as WeldConnect's builder stores it.</Property>
+  <Property name="steps" type="object[]">What the workflow does, as WeldConnect's builder stores it.</Property>
+  <Property name="settings" type="object">The workflow's settings.</Property>
+  <Property name="tags" type="string[]">Tags.</Property>
+  <Property name="folderId" type="string">The folder the workflow is in, or `null`.</Property>
+  <Property name="createdBy" type="string">Who created it: the user, or for a workspace key the key's id.</Property>
+  <Property name="executionCount" type="integer">Runs that finished.</Property>
+  <Property name="successCount" type="integer">Of those, runs that completed.</Property>
+  <Property name="failureCount" type="integer">Of those, runs that failed.</Property>
+  <Property name="averageExecutionTime" type="string">The average duration of the recent runs in milliseconds, as a decimal string, or `null`.</Property>
+  <Property name="lastExecutedAt" type="timestamp">The last run, or `null`.</Property>
+  <Property name="templateId" type="string">The template the workflow was made from, or `null`.</Property>
+  <Property name="createdAt" type="timestamp">When the workflow was created.</Property>
+  <Property name="updatedAt" type="timestamp">When it last changed.</Property>
+  <Property name="deletedAt" type="timestamp">Always `null`: deleted workflows are not returned.</Property>
+</Properties>
+
+---
+
+## List workflows {{ tag: 'GET', label: '/v1/workflows' }}
+
+<Row>
+  <Col>
+
+    The workspace's workflows, newest first, cursor-paginated (see [Pagination](/pagination)).
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="limit" type="integer">Items per page, 1 to 200. Default 50.</Property>
+      <Property name="cursor" type="string">The `pagination.cursor` of the previous page.</Property>
+      <Property name="search" type="string">Every word appears, in any case, in the name or the description.</Property>
+      <Property name="status" type="string">Only workflows with this status.</Property>
+      <Property name="folderId" type="string">Only workflows in this folder.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/workflows">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/workflows \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d status=active
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "wf_abc123",
+          "createdAt": "2026-12-01T09:30:00.000Z",
+          "updatedAt": "2026-12-03T16:12:40.000Z",
+          "deletedAt": null,
+          "name": "Welcome new customers",
+          "description": "Sends a welcome email to every new customer",
+          "status": "active",
+          "version": 1,
+          "triggers": [],
+          "steps": [],
+          "settings": {},
+          "createdBy": "user_abc123",
+          "folderId": null,
+          "tags": ["onboarding"],
+          "executionCount": 42,
+          "successCount": 41,
+          "failureCount": 1,
+          "averageExecutionTime": "1840.00",
+          "lastExecutedAt": "2026-12-03T16:12:40.000Z",
+          "templateId": null
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Create a workflow {{ tag: 'POST', label: '/v1/workflows' }}
+
+<Row>
+  <Col>
+
+    Create a workflow. It starts at version `1` with no runs. Returns `201` with the workflow and publishes a `workflow.created` event.
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="name" type="string">1 to 255 characters.</Property>
+    </Properties>
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="description" type="string">A description, or `null`.</Property>
+      <Property name="status" type="string">`draft`, `active` or `paused`. Default `draft`.</Property>
+      <Property name="triggers" type="object[]">An array of objects. Default `[]`.</Property>
+      <Property name="steps" type="object[]">An array of objects. Default `[]`.</Property>
+      <Property name="settings" type="object">Default an empty object.</Property>
+      <Property name="tags" type="string[]">Default `[]`.</Property>
+      <Property name="folderId" type="string">A folder, or `null`.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/workflows">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/workflows \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "name": "Welcome new customers",
+        "description": "Sends a welcome email to every new customer",
+        "tags": ["onboarding"]
+      }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response (201)' }}
+    {
+      "data": {
+        "id": "wf_abc123",
+        "createdAt": "2026-12-01T09:30:00.000Z",
+        "updatedAt": "2026-12-01T09:30:00.000Z",
+        "deletedAt": null,
+        "name": "Welcome new customers",
+        "description": "Sends a welcome email to every new customer",
+        "status": "draft",
+        "version": 1,
+        "triggers": [],
+        "steps": [],
+        "settings": {},
+        "createdBy": "user_abc123",
+        "folderId": null,
+        "tags": ["onboarding"],
+        "executionCount": 0,
+        "successCount": 0,
+        "failureCount": 0,
+        "averageExecutionTime": null,
+        "lastExecutedAt": null,
+        "templateId": null
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Retrieve a workflow {{ tag: 'GET', label: '/v1/workflows/:id' }}
+
+<Row>
+  <Col>
+
+    One workflow. Answers `404` when there is no workflow with this id, or it was deleted.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/workflows/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/workflows/wf_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "wf_abc123",
+        "name": "Welcome new customers",
+        "status": "active",
+        "version": 1,
+        "executionCount": 42,
+        "lastExecutedAt": "2026-12-03T16:12:40.000Z"
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Update a workflow {{ tag: 'PATCH', label: '/v1/workflows/:id' }}
+
+<Row>
+  <Col>
+
+    Change a workflow. Send only the attributes to change; `triggers`, `steps`, `settings` and `tags` are replaced as a whole. Answers `404` when there is no workflow with this id, or it was deleted. Publishes a `workflow.updated` event.
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="name" type="string">1 to 255 characters.</Property>
+      <Property name="description" type="string">A description, or `null` to clear it.</Property>
+      <Property name="status" type="string">`draft`, `active` or `paused`.</Property>
+      <Property name="triggers" type="object[]">An array of objects.</Property>
+      <Property name="steps" type="object[]">An array of objects.</Property>
+      <Property name="settings" type="object">The settings.</Property>
+      <Property name="tags" type="string[]">The tags.</Property>
+      <Property name="folderId" type="string">A folder, or `null`.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="PATCH" label="/v1/workflows/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X PATCH https://api.weldsuite.eu/v1/workflows/wf_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{ "status": "paused" }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "wf_abc123",
+        "updatedAt": "2026-12-04T08:00:00.000Z",
+        "name": "Welcome new customers",
+        "status": "paused",
+        "version": 1
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Delete a workflow {{ tag: 'DELETE', label: '/v1/workflows/:id' }}
+
+<Row>
+  <Col>
+
+    Delete a workflow. It is no longer returned. Returns `204 No Content`, or `404` when there is no workflow with this id. Publishes a `workflow.deleted` event.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="DELETE" label="/v1/workflows/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X DELETE https://api.weldsuite.eu/v1/workflows/wf_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```text {{ title: 'Response' }}
+    204 No Content
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## The schedule model
+
+A schedule starts a workflow on a cron expression.
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `wfs_abc123`).</Property>
+  <Property name="workflowId" type="string">The workflow it starts.</Property>
+  <Property name="triggerId" type="string">The workflow trigger it belongs to, or `null`.</Property>
+  <Property name="name" type="string">The schedule's name.</Property>
+  <Property name="description" type="string">A description, or `null`.</Property>
+  <Property name="scheduleType" type="string">`recurring` (the default) or `one_time`.</Property>
+  <Property name="cronExpression" type="string">A five-field cron expression: minute, hour, day of the month, month and day of the week. For example `0 9 * * 1` is Mondays at 09:00.</Property>
+  <Property name="timezone" type="string">The time zone the expression is read in, an IANA name such as `Europe/Amsterdam`. Default `UTC`.</Property>
+  <Property name="executeAt" type="timestamp">For a `one_time` schedule, when it runs, or `null`.</Property>
+  <Property name="startDate" type="timestamp">No runs before this moment, or `null`.</Property>
+  <Property name="endDate" type="timestamp">No runs after this moment, or `null`.</Property>
+  <Property name="isEnabled" type="boolean">Whether the schedule runs.</Property>
+  <Property name="nextRunAt" type="timestamp">The next run, or `null` while it has not been worked out.</Property>
+  <Property name="lastRunAt" type="timestamp">The last run, or `null`.</Property>
+  <Property name="lastRunStatus" type="string">`completed` or `failed`, or `null` before the first run.</Property>
+  <Property name="totalRuns" type="integer">Runs the schedule started.</Property>
+  <Property name="createdAt" type="timestamp">When the schedule was created.</Property>
+  <Property name="updatedAt" type="timestamp">When it last changed.</Property>
+  <Property name="deletedAt" type="timestamp">Always `null`: deleted schedules are not returned.</Property>
+</Properties>
+
+---
+
+## List schedules {{ tag: 'GET', label: '/v1/workflows/:workflowId/schedules' }}
+
+<Row>
+  <Col>
+
+    A workflow's schedules, newest first, cursor-paginated (see [Pagination](/pagination)).
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="limit" type="integer">Items per page, 1 to 200. Default 50.</Property>
+      <Property name="cursor" type="string">The `pagination.cursor` of the previous page.</Property>
+      <Property name="isEnabled" type="boolean">`true` lists enabled schedules only. Leave it out to list every schedule.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/workflows/:workflowId/schedules">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/workflows/wf_abc123/schedules \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "wfs_abc123",
+          "createdAt": "2026-12-01T10:00:00.000Z",
+          "updatedAt": "2026-12-01T10:00:00.000Z",
+          "deletedAt": null,
+          "workflowId": "wf_abc123",
+          "triggerId": null,
+          "name": "Every Monday morning",
+          "description": null,
+          "scheduleType": "recurring",
+          "cronExpression": "0 9 * * 1",
+          "timezone": "Europe/Amsterdam",
+          "executeAt": null,
+          "startDate": null,
+          "endDate": null,
+          "isEnabled": true,
+          "nextRunAt": "2026-12-07T08:00:00.000Z",
+          "lastRunAt": null,
+          "lastRunStatus": null,
+          "totalRuns": 0,
+          "successfulRuns": 0,
+          "failedRuns": 0
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Create a schedule {{ tag: 'POST', label: '/v1/workflows/:workflowId/schedules' }}
+
+<Row>
+  <Col>
+
+    Add a schedule to a workflow. Answers `404` when there is no workflow with this id, or it was deleted. Returns `201` with the schedule and publishes a `workflow_schedule.created` event.
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="name" type="string">1 to 255 characters.</Property>
+      <Property name="cronExpression" type="string">A five-field cron expression. It is stored as sent, without a check.</Property>
+    </Properties>
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="timezone" type="string">An IANA time zone name. Default `UTC`.</Property>
+      <Property name="startDate" type="string">A date-time, such as `2027-01-01T00:00:00.000Z`. An empty string is left out.</Property>
+      <Property name="endDate" type="string">A date-time. An empty string is left out.</Property>
+      <Property name="isEnabled" type="boolean">Default `true`.</Property>
+      <Property name="triggerId" type="string">The workflow trigger the schedule belongs to, or `null`.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/workflows/:workflowId/schedules">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/workflows/wf_abc123/schedules \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "name": "Every Monday morning",
+        "cronExpression": "0 9 * * 1",
+        "timezone": "Europe/Amsterdam"
+      }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response (201)' }}
+    {
+      "data": {
+        "id": "wfs_abc123",
+        "createdAt": "2026-12-01T10:00:00.000Z",
+        "updatedAt": "2026-12-01T10:00:00.000Z",
+        "deletedAt": null,
+        "workflowId": "wf_abc123",
+        "triggerId": null,
+        "name": "Every Monday morning",
+        "description": null,
+        "scheduleType": "recurring",
+        "cronExpression": "0 9 * * 1",
+        "timezone": "Europe/Amsterdam",
+        "executeAt": null,
+        "startDate": null,
+        "endDate": null,
+        "isEnabled": true,
+        "nextRunAt": null,
+        "lastRunAt": null,
+        "lastRunStatus": null,
+        "totalRuns": 0,
+        "successfulRuns": 0,
+        "failedRuns": 0
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Retrieve a schedule {{ tag: 'GET', label: '/v1/workflows/:workflowId/schedules/:id' }}
+
+<Row>
+  <Col>
+
+    One schedule. Answers `404` when there is no schedule with this id, or it was deleted.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/workflows/:workflowId/schedules/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/workflows/wf_abc123/schedules/wfs_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "wfs_abc123",
+        "workflowId": "wf_abc123",
+        "name": "Every Monday morning",
+        "cronExpression": "0 9 * * 1",
+        "timezone": "Europe/Amsterdam",
+        "isEnabled": true,
+        "nextRunAt": "2026-12-07T08:00:00.000Z"
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Update a schedule {{ tag: 'PATCH', label: '/v1/workflows/:workflowId/schedules/:id' }}
+
+<Row>
+  <Col>
+
+    Change a schedule. Send only the attributes to change. Answers `404` when there is no schedule with this id, or it was deleted. Publishes a `workflow_schedule.updated` event.
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="name" type="string">1 to 255 characters.</Property>
+      <Property name="cronExpression" type="string">A five-field cron expression.</Property>
+      <Property name="timezone" type="string">An IANA time zone name.</Property>
+      <Property name="startDate" type="string">A date-time, or `null` to clear it.</Property>
+      <Property name="endDate" type="string">A date-time, or `null` to clear it.</Property>
+      <Property name="isEnabled" type="boolean">Turn the schedule on or off.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="PATCH" label="/v1/workflows/:workflowId/schedules/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X PATCH https://api.weldsuite.eu/v1/workflows/wf_abc123/schedules/wfs_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{ "cronExpression": "30 8 * * 1-5" }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "wfs_abc123",
+        "updatedAt": "2026-12-02T11:20:00.000Z",
+        "workflowId": "wf_abc123",
+        "name": "Every Monday morning",
+        "cronExpression": "30 8 * * 1-5",
+        "timezone": "Europe/Amsterdam",
+        "isEnabled": true
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Delete a schedule {{ tag: 'DELETE', label: '/v1/workflows/:workflowId/schedules/:id' }}
+
+<Row>
+  <Col>
+
+    Delete a schedule. It is no longer returned. Returns `204 No Content`, or `404` when there is no schedule with this id. Publishes a `workflow_schedule.deleted` event.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="DELETE" label="/v1/workflows/:workflowId/schedules/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X DELETE https://api.weldsuite.eu/v1/workflows/wf_abc123/schedules/wfs_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```text {{ title: 'Response' }}
+    204 No Content
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## The execution model
+
+An execution is one run of a workflow. Executions are read-only through the API.
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `wex_abc123`).</Property>
+  <Property name="workflowId" type="string">The workflow that ran.</Property>
+  <Property name="workflowVersion" type="integer">The workflow's version at the time.</Property>
+  <Property name="workflowName" type="string">The workflow's name at the time.</Property>
+  <Property name="status" type="string">For example `queued`, `running`, `waiting_for_input`, `completed`, `failed`, `cancelled`, or `skipped` for a run that was not started (the reason is in `error`).</Property>
+  <Property name="triggeredBy" type="string">Who or what started the run.</Property>
+  <Property name="triggerType" type="string">The kind of trigger that started it, such as `webhook` or `manual`.</Property>
+  <Property name="triggerId" type="string">The trigger, or `null`.</Property>
+  <Property name="triggerData" type="object">The data the trigger passed in, or `null`.</Property>
+  <Property name="startedAt" type="timestamp">When the run started, or `null`.</Property>
+  <Property name="completedAt" type="timestamp">When it ended, or `null`.</Property>
+  <Property name="duration" type="integer">How long it took, in milliseconds, or `null`.</Property>
+  <Property name="currentStepId" type="string">The step it is at, or `null`.</Property>
+  <Property name="currentStepIndex" type="integer">The index of that step.</Property>
+  <Property name="totalSteps" type="integer">The workflow's number of steps.</Property>
+  <Property name="output" type="object">What the run produced, or `null`.</Property>
+  <Property name="error" type="object">Why it failed or was skipped, with a `message`, or `null`.</Property>
+  <Property name="executionContext" type="object">The run's context, or `null`.</Property>
+  <Property name="retryCount" type="integer">Retries so far.</Property>
+  <Property name="parentExecutionId" type="string">The run that started this one, or `null`.</Property>
+  <Property name="createdAt" type="timestamp">When the execution was recorded.</Property>
+  <Property name="updatedAt" type="timestamp">When it last changed.</Property>
+</Properties>
+
+---
+
+## List executions {{ tag: 'GET', label: '/v1/workflows/:workflowId/executions' }}
+
+<Row>
+  <Col>
+
+    A workflow's executions, newest first, cursor-paginated (see [Pagination](/pagination)).
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="limit" type="integer">Items per page, 1 to 200. Default 50.</Property>
+      <Property name="cursor" type="string">The `pagination.cursor` of the previous page.</Property>
+      <Property name="status" type="string">Only executions with this status, such as `failed`.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/workflows/:workflowId/executions">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/workflows/wf_abc123/executions \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d status=failed
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "wex_abc123",
+          "workflowId": "wf_abc123",
+          "workflowVersion": 1,
+          "workflowName": "Welcome new customers",
+          "status": "failed",
+          "triggerType": "manual",
+          "startedAt": "2026-12-03T16:12:38.000Z",
+          "completedAt": "2026-12-03T16:12:40.000Z",
+          "duration": 2210,
+          "totalSteps": 2,
+          "error": { "message": "The HTTP request returned 500", "stepId": "step_2" }
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Retrieve an execution {{ tag: 'GET', label: '/v1/workflows/:workflowId/executions/:id' }}
+
+<Row>
+  <Col>
+
+    One execution. Answers `404` when there is no execution with this id.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/workflows/:workflowId/executions/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/workflows/wf_abc123/executions/wex_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "wex_abc123",
+        "workflowId": "wf_abc123",
+        "status": "completed",
+        "triggerType": "manual",
+        "startedAt": "2026-12-03T16:12:38.000Z",
+        "completedAt": "2026-12-03T16:12:40.000Z",
+        "duration": 1840,
+        "output": null,
+        "error": null
+      }
+    }
+    ```
+
+  </Col>
+</Row>

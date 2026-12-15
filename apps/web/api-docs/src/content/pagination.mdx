@@ -19,7 +19,7 @@ Results are ordered newest-first (by creation time, then id), so the ordering is
 
     <Properties>
       <Property name="limit" type="integer">
-        The number of items to return. Defaults to a server-side value (typically 25) and is capped at 100.
+        The number of items to return. Most lists default to 50 and return at most 200; some have a smaller default or maximum, given on their own page.
       </Property>
       <Property name="cursor" type="string">
         An opaque cursor returned as `pagination.cursor` on the previous page. Omit it to fetch the first page.
