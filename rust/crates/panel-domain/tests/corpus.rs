@@ -1,12 +1,16 @@
 //! The SQL corpus (`packages/domains/panel/src/query/__corpus__/sql-corpus.json`,
 //! README next to it): every `compiler` entry's input compiled again here
-//! must give the TypeScript's statements byte for byte, in the same order,
-//! with the same names and columns.
+//! must give the recorded statements byte for byte, in the same order, with
+//! the same names and columns. The TypeScript compiler wrote the file; since
+//! it is gone, a compiler change that changes statements on purpose rewrites
+//! them: `PANEL_CORPUS_BLESS=1 cargo test -p weldsuite-panel-domain --test
+//! corpus` writes every compiler entry's new statements into the file
+//! (inputs and the other entries unchanged), and the review reads the diff.
 
 use std::path::PathBuf;
 use std::sync::Mutex;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use weldsuite_panel_domain::js;
 use weldsuite_panel_domain::query::activity::{
@@ -22,13 +26,15 @@ use weldsuite_panel_domain::query::{
 };
 use weldsuite_panel_domain::schemas::{ExplainPanelChange, PanelQuerySpec};
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 struct CorpusFile {
     version: u32,
     entries: Vec<Entry>,
 }
 
-#[derive(Deserialize)]
+// Fields in the file's order; `input`'s keys are sorted, as `Value` keeps
+// them, so a blessed file differs only in the statements that changed.
+#[derive(Deserialize, Serialize)]
 struct Entry {
     id: String,
     source: String,
@@ -36,9 +42,22 @@ struct Entry {
     statements: Vec<PanelSqlQuery>,
 }
 
+fn corpus_path() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../packages/domains/panel/src/query/__corpus__/sql-corpus.json")
+}
+
+/// Writes `file` back as the TypeScript wrote it: two-space JSON, a final
+/// newline.
+fn write_corpus(file: &CorpusFile) {
+    let path = corpus_path();
+    let mut text = serde_json::to_string_pretty(file).expect("the corpus serializes");
+    text.push('\n');
+    std::fs::write(&path, text).unwrap_or_else(|err| panic!("{}: {err}", path.display()));
+}
+
 fn corpus() -> CorpusFile {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../packages/domains/panel/src/query/__corpus__/sql-corpus.json");
+    let path = corpus_path();
     let text =
         std::fs::read_to_string(&path).unwrap_or_else(|err| panic!("{}: {err}", path.display()));
     serde_json::from_str(&text).unwrap_or_else(|err| panic!("{}: {err}", path.display()))
@@ -198,34 +217,47 @@ fn statement_diffs(expected: &[PanelSqlQuery], actual: &[PanelSqlQuery]) -> Vec<
 
 #[tokio::test(flavor = "current_thread")]
 async fn compiles_every_corpus_input_to_the_same_statements() {
-    let file = corpus();
+    let bless = std::env::var("PANEL_CORPUS_BLESS").is_ok_and(|value| value == "1");
+    let mut file = corpus();
     assert_eq!(file.version, 1, "corpus version");
-    let compiler: Vec<&Entry> = file
+    let compilers = file
         .entries
         .iter()
         .filter(|e| e.source == "compiler")
-        .collect();
-    assert!(!compiler.is_empty(), "no compiler entries");
+        .count();
+    assert!(compilers > 0, "no compiler entries");
 
     let mut failures = Vec::new();
-    for entry in &compiler {
+    let mut blessed = 0_usize;
+    for entry in file.entries.iter_mut().filter(|e| e.source == "compiler") {
         let input = entry.input.as_ref().expect("a compiler entry has an input");
         match compile(input).await {
             Ok(actual) => {
                 let diffs = statement_diffs(&entry.statements, &actual);
-                if !diffs.is_empty() {
+                if diffs.is_empty() {
+                    continue;
+                }
+                if bless {
+                    entry.statements = actual;
+                    blessed += 1;
+                } else {
                     failures.push(format!("{}\n    {}", entry.id, diffs.join("\n    ")));
                 }
             }
             Err(err) => failures.push(format!("{}\n    {err}", entry.id)),
         }
     }
+    if blessed > 0 {
+        write_corpus(&file);
+        println!("blessed {blessed} compiler entries");
+    }
     assert!(
         failures.is_empty(),
-        "{} of {} compiler entries differ from the TypeScript:\n\n{}",
+        "{} of {} compiler entries differ from the corpus (PANEL_CORPUS_BLESS=1 \
+         rewrites them when the change is meant):\n\n{}",
         failures.len(),
-        compiler.len(),
+        compilers,
         failures.join("\n\n")
     );
-    println!("{} compiler entries identical", compiler.len());
+    println!("{compilers} compiler entries identical");
 }

@@ -64,8 +64,8 @@ config:
   # stays off and /config.json keeps listing panel-analytics as unavailable.
   # Set, the platform offers it and consume runs panel-writer and
   # panel-state (consume.subscribers below is empty: every subscriber runs).
-  # The chart's panel-usage, panel-schedule and panel-maintenance cron jobs
-  # are on by default.
+  # The chart's panel-usage, panel-schedule, panel-maintenance and
+  # panel-compact cron jobs are on by default.
   panel:
     bucket: "${FILES_BUCKET_PANEL:=}"
     # WeldPanel on the platform: the token of the project in WeldSuite's
@@ -90,6 +90,12 @@ config:
     customDomains:
       enabled: ${PANEL_CUSTOM_DOMAINS:=false}
       collectorHost: collect.${DOMAIN}
+    # Report queries per server pod: four at once of up to 128 MB each fit
+    # the 1Gi limit (resources below) next to the geo database and the
+    # table metadata cache.
+    query:
+      concurrency: 4
+      memoryMb: 128
   # Durable jobs (sign's finalize, …) on the in-cluster Restate; each pod
   # registers its jobs endpoint with the admin API at start.
   jobs:

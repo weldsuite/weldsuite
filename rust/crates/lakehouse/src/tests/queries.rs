@@ -215,7 +215,7 @@ async fn queries_are_read_only_and_limited() {
     // A memory pool too small for a big hash aggregate fails the query,
     // not the process.
     let tight = crate::QueryEngine::new(
-        lake.lake.catalog_arc(),
+        &lake.lake,
         crate::QueryLimits {
             memory_bytes: 64 * 1024,
             ..crate::QueryLimits::default()
@@ -230,7 +230,7 @@ async fn queries_are_read_only_and_limited() {
 
     // A timeout stops a slow query.
     let hasty = crate::QueryEngine::new(
-        lake.lake.catalog_arc(),
+        &lake.lake,
         crate::QueryLimits {
             timeout: std::time::Duration::from_millis(1),
             ..crate::QueryLimits::default()

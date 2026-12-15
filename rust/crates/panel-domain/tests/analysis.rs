@@ -197,7 +197,7 @@ async fn joins_the_latest_group_profile_and_refuses_unknown_group_types() {
 #[tokio::test]
 async fn cleans_paths_with_the_rules_in_order_unless_switched_off() {
     let ran = run(json!({ "kind": "web", "projectId": "pnp_1" }), json!({})).await;
-    assert!(ran.sql("web.topPages").contains(
+    assert!(ran.sql("web.breakdowns").contains(
         "regexp_replace(regexp_replace(e.path, ('^/users/' || chr(92) || 'd+'), '/users/:id', 'g'), '/o''rders/[0-9]+', '/orders/:id', 'g')"
     ));
     assert!(ran.sql("web.entryExit").contains("regexp_replace("));
@@ -813,7 +813,7 @@ async fn web_computes_goals_against_visitors_and_returns_the_asked_panels_only()
         json!({
             "web.summary": [{ "visitors": 50, "visits": 60 }],
             "web.goals": [{ "g0_n": 12, "g0_u": 10, "g1_n": 30, "g1_u": 25 }],
-            "web.channels": [{ "value": "Organic Search", "visitors": 20, "events": 40 }]
+            "web.breakdowns": [{ "dimension": 0, "value": "Organic Search", "visitors": 20, "events": 40 }]
         }),
     )
     .await;
@@ -835,19 +835,13 @@ async fn web_computes_goals_against_visitors_and_returns_the_asked_panels_only()
     names.sort();
     assert_eq!(
         names,
-        [
-            "web.channels",
-            "web.goals",
-            "web.screenSizes",
-            "web.series",
-            "web.summary"
-        ]
+        ["web.breakdowns", "web.goals", "web.series", "web.summary"]
     );
     assert!(
         ran.sql("web.goals")
             .contains("e.path LIKE '/pricing%' ESCAPE '!'")
     );
-    assert!(ran.sql("web.channels").contains("THEN 'Organic Search'"));
+    assert!(ran.sql("web.breakdowns").contains("THEN 'Organic Search'"));
 }
 
 fn explain_spec() -> weldsuite_panel_domain::schemas::TrendsSpec {

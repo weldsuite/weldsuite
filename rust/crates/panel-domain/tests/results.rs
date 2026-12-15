@@ -10,7 +10,10 @@ mod common;
 use common::{num, run, run_with, try_run_with};
 use serde_json::{Value, json};
 use weldsuite_panel_domain::query::activity::lexicon_from_rows;
-use weldsuite_panel_domain::query::{RunStats, normalize_rows};
+use weldsuite_panel_domain::query::{
+    EngineError, PanelSqlExecutor, PanelSqlQuery, PanelSqlResult, RunStats, normalize_rows,
+    run_panel_query,
+};
 
 #[tokio::test]
 async fn web_turns_the_summary_series_and_lists_into_the_result_zero_filling_empty_days() {
@@ -23,7 +26,7 @@ async fn web_turns_the_summary_series_and_lists_into_the_result_zero_filling_emp
                 { "bucket": "2026-11-10T00:00:00", "visitors": 4, "pageviews": 9 },
                 { "bucket": "2026-11-12 00:00:00", "visitors": 6, "pageviews": 12 }
             ],
-            "web.topPages": [{ "value": "/", "visitors": 7, "events": 20 }],
+            "web.breakdowns": [{ "dimension": 0, "value": "/", "visitors": 7, "events": 20 }],
             "web.entryExit": [{ "path": "/", "entries": 6, "exits": 2 }]
         }),
     )
@@ -52,6 +55,107 @@ async fn web_turns_the_summary_series_and_lists_into_the_result_zero_filling_emp
         json!([{ "value": "/", "entries": 6, "exits": 2 }])
     );
     assert_eq!(out["range"]["previousTo"], out["range"]["from"]);
+}
+
+/// Records each statement's name and whether it was sent as settled;
+/// `web.breakdowns` runs out of memory when `starved`.
+struct Recording {
+    sent: std::sync::Mutex<Vec<(String, bool)>>,
+    starved: bool,
+}
+
+impl Recording {
+    fn new(starved: bool) -> Self {
+        Self {
+            sent: std::sync::Mutex::default(),
+            starved,
+        }
+    }
+
+    fn answer(&self, query: &PanelSqlQuery, settled: bool) -> Result<PanelSqlResult, EngineError> {
+        self.sent
+            .lock()
+            .expect("not poisoned")
+            .push((query.name.clone(), settled));
+        if self.starved && query.name == "web.breakdowns" {
+            return Err("Resources exhausted: Failed to allocate additional 8.0 MB".into());
+        }
+        let rows = if query.name == "web.topPages" {
+            vec![json!({ "value": "/", "visitors": 7, "events": 20 })]
+        } else {
+            Vec::new()
+        };
+        Ok(PanelSqlResult {
+            rows,
+            bytes_scanned: None,
+        })
+    }
+
+    fn sent(&self) -> Vec<(String, bool)> {
+        self.sent.lock().expect("not poisoned").clone()
+    }
+}
+
+impl PanelSqlExecutor for Recording {
+    fn execute(
+        &self,
+        query: PanelSqlQuery,
+    ) -> impl Future<Output = Result<PanelSqlResult, EngineError>> + Send {
+        std::future::ready(self.answer(&query, false))
+    }
+
+    fn execute_settled(
+        &self,
+        query: PanelSqlQuery,
+    ) -> impl Future<Output = Result<PanelSqlResult, EngineError>> + Send {
+        std::future::ready(self.answer(&query, true))
+    }
+}
+
+#[tokio::test]
+async fn web_falls_back_to_one_statement_per_panel_when_the_combined_one_runs_out_of_memory() {
+    let engine = Recording::new(true);
+    let spec = common::spec(json!({ "kind": "web", "projectId": "pnp_1" }));
+    let out = run_panel_query(&spec, &common::ctx(), &engine)
+        .await
+        .expect("runs");
+    let result = out.result.to_json();
+    assert_eq!(
+        result["result"]["topPages"],
+        json!([{ "value": "/", "visitors": 7, "events": 20 }])
+    );
+    let names: Vec<String> = engine.sent().into_iter().map(|(name, _)| name).collect();
+    assert!(names.contains(&"web.breakdowns".to_owned()));
+    assert!(names.contains(&"web.topPages".to_owned()));
+    assert!(names.contains(&"web.channels".to_owned()));
+}
+
+#[tokio::test]
+async fn web_sends_what_reads_only_settled_days_as_settled() {
+    // A range that ended days ago: everything.
+    let engine = Recording::new(false);
+    let spec = common::spec(json!({
+        "kind": "web",
+        "projectId": "pnp_1",
+        "dateRange": { "from": "2026-11-01", "to": "2026-11-07" },
+        "compare": true
+    }));
+    run_panel_query(&spec, &common::ctx(), &engine)
+        .await
+        .expect("runs");
+    assert!(engine.sent().iter().all(|(_, settled)| *settled));
+
+    // A range up to now: only the previous period.
+    let engine = Recording::new(false);
+    let spec = common::spec(json!({ "kind": "web", "projectId": "pnp_1", "compare": true }));
+    run_panel_query(&spec, &common::ctx(), &engine)
+        .await
+        .expect("runs");
+    let sent = engine.sent();
+    assert!(sent.iter().any(|(name, _)| name == "web.summary.previous"));
+    for (name, settled) in sent {
+        assert_eq!(settled, name.ends_with(".previous"), "{name}");
+    }
 }
 
 #[tokio::test]
@@ -412,12 +516,12 @@ async fn adds_up_the_bytes_scanned_and_counts_the_statements() {
     )
     .await
     .expect("runs");
-    // Summary, series, entry and exit pages, 9 lists and channels.
+    // Summary, series, entry and exit pages, and the breakdowns in one.
     assert_eq!(
         ran.stats,
         RunStats {
-            queries: 13,
-            bytes_scanned: Some(1300.0)
+            queries: 4,
+            bytes_scanned: Some(400.0)
         }
     );
 }

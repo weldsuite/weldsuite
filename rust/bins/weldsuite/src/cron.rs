@@ -130,6 +130,11 @@
 //!   oldest row it hasn't committed, read from NATS when `NATS_URL` is set),
 //!   retention by plan, compaction, snapshot expiry and the orphan sweep.
 //!   Nothing without `S3_BUCKET_PANEL`.
+//! - `panel-compact` (every 15 minutes): WeldPanel's daytime table upkeep
+//!   (`crate::panel_compact`): today's and yesterday's small files
+//!   compacted, small manifests merged, snapshots older than an hour
+//!   expired; skipped in the nightly run's window. Nothing without
+//!   `S3_BUCKET_PANEL`.
 //! - `panel-schedule` (every 10 minutes): WeldPanel's alerts, scheduled reports
 //!   and raw exports that the master `panel_schedule_registry` lists as due,
 //!   and the custom collector domains still pending
@@ -272,6 +277,7 @@ const JOBS: &[&str] = &[
     "phone-number-renewals",
     "panel-usage",
     "panel-maintenance",
+    "panel-compact",
     "panel-schedule",
     "stash-replenishment",
     "stash-parcel-tracking",
@@ -349,6 +355,7 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "phone-number-renewals" => Box::pin(phone_number_renewals(config)).await,
             "panel-usage" => Box::pin(panel_usage(config)).await,
             "panel-maintenance" => Box::pin(panel_maintenance(config)).await,
+            "panel-compact" => Box::pin(panel_compact(config)).await,
             "panel-schedule" => Box::pin(crate::panel_monitor::panel_schedule(config)).await,
             "stash-replenishment" => stash_replenishment(config).await,
             "stash-parcel-tracking" => Box::pin(stash_parcel_tracking(config)).await,
@@ -553,6 +560,49 @@ async fn panel_usage(config: Config) -> Result<(), Box<dyn std::error::Error>> {
     println!(
         "{}",
         serde_json::json!({ "job": "panel-usage", "result": report })
+    );
+    Ok(())
+}
+
+/// `panel-compact`: the daytime upkeep of WeldPanel's tables; nothing
+/// without the panel bucket. Reads and writes the tables and their catalog
+/// on the master database only.
+async fn panel_compact(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let Some(store) = config.infra.panel.clone() else {
+        println!(
+            "{}",
+            serde_json::json!({ "job": "panel-compact", "result": { "skipped": "S3_BUCKET_PANEL is not set" } })
+        );
+        return Ok(());
+    };
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    let lake = store.lakehouse(master)?;
+    lake.ensure_tables().await?;
+    let started = std::time::Instant::now();
+    let report = crate::panel_compact::run(
+        &lake,
+        time::OffsetDateTime::now_utc(),
+        &crate::panel_compact::CompactSettings::default(),
+    )
+    .await;
+    let failed = report["errors"]
+        .as_array()
+        .is_some_and(|errors| !errors.is_empty());
+    weldsuite_ports::record_job_run("panel.compact", !failed, started.elapsed());
+    let requests = lake.catalog().store_requests();
+    println!(
+        "{}",
+        serde_json::json!({
+            "job": "panel-compact",
+            "result": report,
+            "storeRequests": {
+                "get": requests.get,
+                "head": requests.head,
+                "put": requests.put,
+                "delete": requests.delete,
+            },
+        })
     );
     Ok(())
 }

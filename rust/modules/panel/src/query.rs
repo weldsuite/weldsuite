@@ -30,7 +30,7 @@ use weldsuite_panel_domain::schemas::PanelQuerySpec;
 use weldsuite_permissions::Permissions;
 use weldsuite_ports::{Cache, DynCache};
 
-use crate::engine::{AnalyticsSql, Engine};
+use crate::engine::{AnalyticsSql, Engine, SettledCache, count_cache};
 use crate::project_state::PanelProjectState;
 use crate::projects::live_project;
 use crate::query_context::{ContextInput, build_query_context};
@@ -113,11 +113,17 @@ impl QueryDeps {
         js::iso_string(self.now.unwrap_or_else(js::now_millis))
     }
 
-    /// The engine, or the 503 of panel-api without its Basin settings.
+    /// The engine, or the 503 of panel-api without its Basin settings; with
+    /// the request's cache for settled statements.
     pub(crate) fn engine(&self) -> Result<Engine, QueryFailure> {
+        let settled = self.cache.clone().map(|cache| SettledCache {
+            cache,
+            workspace_id: self.workspace_id.clone(),
+            now: self.now,
+        });
         self.engine
             .clone()
-            .map(Engine)
+            .map(|sql| Engine(sql, settled))
             .ok_or(QueryFailure::Unavailable)
     }
 
@@ -163,15 +169,20 @@ pub(crate) async fn run_cached_query(
         match cache.get(&key).await {
             Ok(Some(text)) => {
                 if let Ok(Value::Object(entry)) = serde_json::from_str::<Value>(&text) {
+                    count_cache("report", "hit");
                     return Ok(CachedQuery {
                         result: entry.get("result").cloned().unwrap_or(Value::Null),
                         data_as_of: entry.get("dataAsOf").cloned(),
                         cached: true,
                     });
                 }
+                count_cache("report", "miss");
             }
-            Ok(None) => {}
-            Err(error) => tracing::warn!(%error, "[panel-api] query cache read failed"),
+            Ok(None) => count_cache("report", "miss"),
+            Err(error) => {
+                count_cache("report", "error");
+                tracing::warn!(%error, "[panel-api] query cache read failed");
+            }
         }
     }
 

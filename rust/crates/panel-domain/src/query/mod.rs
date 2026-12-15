@@ -41,7 +41,7 @@ pub use cache_key::{spec_cache_key, stable_stringify};
 pub use context::{BASIN_NAMESPACE, MAX_RETENTION_DAYS, PanelQueryContext};
 pub use rows::{
     EngineError, PanelError, PanelSqlExecutor, PanelSqlQuery, PanelSqlResult, QUERY_CONCURRENCY,
-    Row, RunStats, Runner, normalize_rows,
+    Row, RunStats, Runner, SETTLED_AFTER_MS, normalize_rows,
 };
 pub use sql::PanelQueryError;
 

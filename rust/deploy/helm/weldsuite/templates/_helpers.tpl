@@ -286,6 +286,24 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 {{- end }}
 - name: NATS_PANEL_EVENTS_MAX_AGE_DAYS
   value: {{ .Values.config.panel.eventsMaxAgeDays | quote }}
+{{- with .Values.config.panel.query }}
+{{- with .concurrency }}
+- name: PANEL_QUERY_CONCURRENCY
+  value: {{ . | quote }}
+{{- end }}
+{{- with .memoryMb }}
+- name: PANEL_QUERY_MEMORY_MB
+  value: {{ . | quote }}
+{{- end }}
+{{- with .timeoutSeconds }}
+- name: PANEL_QUERY_TIMEOUT_SECONDS
+  value: {{ . | quote }}
+{{- end }}
+{{- with .targetPartitions }}
+- name: PANEL_QUERY_TARGET_PARTITIONS
+  value: {{ . | quote }}
+{{- end }}
+{{- end }}
 {{- include "weldsuite.panelDomainsEnv" . }}
 {{- include "weldsuite.storefrontEnv" . }}
 {{- include "weldsuite.formsDomainsEnv" . }}

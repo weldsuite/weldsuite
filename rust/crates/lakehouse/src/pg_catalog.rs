@@ -59,8 +59,9 @@ use iceberg::{
     Catalog, Error, ErrorKind, MetadataLocation, Namespace, NamespaceIdent, Result, Runtime,
     TableCommit, TableCreation, TableIdent,
 };
-use iceberg_storage_opendal::OpenDalResolvingStorageFactory;
 use sqlx::{PgPool, Row};
+
+use crate::storage::{Meter, MeteredStorageFactory, StoreRequests};
 
 /// A namespace's `location` property: where its tables go, instead of
 /// `<warehouse>/<namespace>`.
@@ -167,6 +168,7 @@ pub struct PgCatalog {
     name: String,
     warehouse: String,
     file_io: FileIO,
+    meter: Meter,
     runtime: Runtime,
     #[cfg(test)]
     faults: Arc<std::sync::Mutex<Faults>>,
@@ -230,7 +232,8 @@ impl PgCatalog {
                 "the catalog name is empty",
             ));
         }
-        let file_io = FileIOBuilder::new(Arc::new(OpenDalResolvingStorageFactory::new()))
+        let meter = Meter::default();
+        let file_io = FileIOBuilder::new(Arc::new(MeteredStorageFactory::new(meter.clone())))
             .with_props(storage.iter())
             .build();
         Ok(Self {
@@ -238,6 +241,7 @@ impl PgCatalog {
             name,
             warehouse: warehouse.into().trim_end_matches('/').to_owned(),
             file_io,
+            meter,
             runtime: Runtime::try_current()?,
             #[cfg(test)]
             faults: Arc::default(),
@@ -255,6 +259,11 @@ impl PgCatalog {
     /// The tables' file IO.
     pub fn file_io(&self) -> &FileIO {
         &self.file_io
+    }
+
+    /// What the tables' storage sent so far (`crate::storage`).
+    pub fn store_requests(&self) -> StoreRequests {
+        self.meter.requests()
     }
 
     /// The catalog's name.
@@ -279,6 +288,40 @@ impl PgCatalog {
             .transpose()
             .map(Option::flatten)
             .map_err(db_error)
+    }
+
+    /// Every table's current metadata file in `namespace`, by table name, in
+    /// one query (the query engine asks every few seconds whether a table
+    /// changed).
+    pub async fn metadata_locations(
+        &self,
+        namespace: &NamespaceIdent,
+    ) -> Result<HashMap<String, String>> {
+        let rows = sqlx::query(
+            "SELECT table_name, metadata_location FROM iceberg_tables \
+             WHERE catalog_name = $1 AND table_namespace = $2 \
+             AND (iceberg_type = 'TABLE' OR iceberg_type IS NULL)",
+        )
+        .bind(&self.name)
+        .bind(namespace_key(namespace))
+        .fetch_all(&self.pool)
+        .await
+        .map_err(db_error)?;
+        let mut locations = HashMap::with_capacity(rows.len());
+        for row in rows {
+            let name: String = row.try_get(0).map_err(db_error)?;
+            if let Some(location) = row.try_get::<Option<String>, _>(1).map_err(db_error)? {
+                locations.insert(name, location);
+            }
+        }
+        Ok(locations)
+    }
+
+    /// The table at `location`, a metadata file the catalog named, without
+    /// asking the catalog again.
+    pub async fn load_table_at(&self, table: &TableIdent, location: &str) -> Result<Table> {
+        let metadata = TableMetadata::read_from(&self.file_io, location).await?;
+        self.table(table.clone(), location.to_owned(), metadata)
     }
 
     /// Points the table at `new_location` if it still points at `expected`:

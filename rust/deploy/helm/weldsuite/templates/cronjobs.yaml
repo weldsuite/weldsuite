@@ -1,7 +1,8 @@
 {{- /*
 One CronJob per enabled entry of cron.jobs: `weldsuite cron <name>` with the
 server's environment and Secret (the workers' Cron Triggers). The pods carry
-component=cron, so the api Service and NetworkPolicy never select them.
+component=cron, so the api Service and NetworkPolicy never select them. A
+job's own `resources` replace cron.resources.
 */}}
 {{- range $name, $job := .Values.cron.jobs }}
 {{- if or $job.enabled (and (eq $name "sandbox-cleanup") (or $.Values.sandbox.enabled $.Values.scanner.enabled)) (and (eq $name "merge-security-sweep") $.Values.scanner.enabled) (and (eq $name "storefront-hosts") (eq (include "weldsuite.storefrontDomains.enabled" $) "true")) (and (eq $name "forms-domains") (eq (include "weldsuite.formsDomains.enabled" $) "true")) }}
@@ -71,7 +72,7 @@ spec:
               securityContext:
                 {{- toYaml $.Values.securityContext | nindent 16 }}
               resources:
-                {{- toYaml $.Values.cron.resources | nindent 16 }}
+                {{- toYaml ($job.resources | default $.Values.cron.resources) | nindent 16 }}
           {{- with $.Values.nodeSelector }}
           nodeSelector:
             {{- toYaml . | nindent 12 }}

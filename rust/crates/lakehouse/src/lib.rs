@@ -27,6 +27,7 @@ mod pg_catalog;
 mod query;
 mod replace;
 mod rows;
+mod storage;
 pub mod tables;
 mod writer;
 
@@ -40,12 +41,19 @@ pub use error::{LakehouseError, Result};
 pub use iceberg::spec::DataFile;
 pub use json_rows::json_rows;
 pub use maintenance::{
-    Erasure, ErasureCounts, ExpireOutcome, ListedFile, ORPHAN_MIN_AGE, OrphanSweep,
-    SMALL_FILE_BYTES, partitions, workspaces_in,
+    COMPACT_BATCH_BYTES, Compaction, Erasure, ErasureCounts, ExpireOutcome, ListedFile,
+    ORPHAN_MIN_AGE, OrphanSweep, SMALL_FILE_BYTES, partitions, workspaces_in,
 };
 pub use pg_catalog::{PgCatalog, SwapOutcome};
-pub use query::{QueryEngine, QueryLimits, QueryResult};
-pub use replace::{ReplaceFiles, ReplaceOutcome};
+pub use query::{
+    QUERIES_RUNNING_METRIC, QUERY_WAIT_METRIC, QueryEngine, QueryLimits, QueryResult,
+    TABLE_BYTES_METRIC, TABLE_DATA_FILES_METRIC, TABLE_LOADS_METRIC, TABLE_MANIFESTS_METRIC,
+    TABLE_SNAPSHOTS_METRIC,
+};
+pub use replace::{MANIFEST_TARGET_BYTES, MIN_MANIFESTS_TO_MERGE, ReplaceFiles, ReplaceOutcome};
 pub use rows::{check_row, rows_to_batch};
+pub use storage::{
+    METADATA_CACHE_BYTES, METADATA_CACHE_METRIC, STORE_REQUESTS_METRIC, StoreRequests,
+};
 pub use tables::PanelTable;
 pub use writer::{AppendOutcome, STREAM_SEQ_PROPERTY};

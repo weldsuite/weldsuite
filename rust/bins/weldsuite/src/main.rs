@@ -35,6 +35,7 @@ mod merge_security;
 mod migrate;
 mod monitoring;
 mod mta;
+mod panel_compact;
 mod panel_maintenance;
 mod panel_monitor;
 mod panel_project;

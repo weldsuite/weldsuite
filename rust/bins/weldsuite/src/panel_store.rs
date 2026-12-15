@@ -15,18 +15,25 @@
 //! | `NATS_PANEL_EVENTS_STREAM`, `NATS_PANEL_EVENTS_SUBJECT` | the events stream (default `PANEL_EVENTS` on `panel.events.v1.<workspace>`) |
 //! | `NATS_PANEL_STATE_STREAM` | the other rows' stream (default `PANEL_STATE` on `panel.{identities,people,groups,replays}.v1.<workspace>`) |
 //! | `NATS_PANEL_EVENTS_MAX_AGE_DAYS` | how long both streams keep rows (0: no age limit). The chart sets 7: how long the writer may be down without losing rows |
+//! | `PANEL_QUERY_CONCURRENCY` | reports' statements running at once in a pod (default 4); one report takes at most one fewer |
+//! | `PANEL_QUERY_MEMORY_MB` | the memory one statement may hold (default 256); concurrency times this must fit the pod |
+//! | `PANEL_QUERY_TIMEOUT_SECONDS` | how long one statement may run (default 30) |
+//! | `PANEL_QUERY_TARGET_PARTITIONS` | DataFusion's parallelism per statement (default 4) |
 
+use std::ops::RangeInclusive;
 use std::time::Duration;
 
 use async_nats::jetstream::stream;
 use weldsuite_adapters_oss::{S3FileStore, S3Options};
 use weldsuite_db::PgPool;
-use weldsuite_lakehouse::{Lakehouse, LakehouseConfig, S3Store};
+use weldsuite_lakehouse::{Lakehouse, LakehouseConfig, QueryLimits, S3Store};
 
 /// The panel bucket and how to reach it (`S3_BUCKET_PANEL` set).
 #[derive(Clone)]
 pub(crate) struct PanelStoreConfig {
     pub(crate) s3: S3Options,
+    /// The reports' statements' limits (`PANEL_QUERY_*`).
+    pub(crate) query: QueryLimits,
 }
 
 impl std::fmt::Debug for PanelStoreConfig {
@@ -34,6 +41,7 @@ impl std::fmt::Debug for PanelStoreConfig {
         f.debug_struct("PanelStoreConfig")
             .field("bucket", &self.s3.bucket)
             .field("endpoint", &self.s3.endpoint)
+            .field("query", &self.query)
             .finish_non_exhaustive()
     }
 }
@@ -79,6 +87,7 @@ impl PanelStoreConfig {
                 secret_access_key,
                 path_style,
             },
+            query: query_limits(lookup, problems),
         })
     }
 
@@ -126,6 +135,46 @@ impl PanelStoreConfig {
     pub(crate) fn path_of(&self, key: &str) -> String {
         format!("s3://{}/{key}", self.s3.bucket)
     }
+}
+
+/// `PANEL_QUERY_*` over [`QueryLimits::default`]: unset or empty keeps the
+/// default, anything else must be a whole number in range.
+fn query_limits(
+    lookup: &impl Fn(&str) -> Option<String>,
+    problems: &mut Vec<String>,
+) -> QueryLimits {
+    let mut number = |name: &str, range: RangeInclusive<u64>| -> Option<u64> {
+        let value = lookup(name)?;
+        let value = value.trim();
+        if value.is_empty() {
+            return None;
+        }
+        match value.parse::<u64>() {
+            Ok(number) if range.contains(&number) => Some(number),
+            _ => {
+                problems.push(format!(
+                    "{name} must be a whole number from {} to {}",
+                    range.start(),
+                    range.end()
+                ));
+                None
+            }
+        }
+    };
+    let mut limits = QueryLimits::default();
+    if let Some(slots) = number("PANEL_QUERY_CONCURRENCY", 1..=64) {
+        limits.concurrent = usize::try_from(slots).unwrap_or(1);
+    }
+    if let Some(mb) = number("PANEL_QUERY_MEMORY_MB", 16..=65_536) {
+        limits.memory_bytes = usize::try_from(mb * 1024 * 1024).unwrap_or(usize::MAX);
+    }
+    if let Some(seconds) = number("PANEL_QUERY_TIMEOUT_SECONDS", 1..=600) {
+        limits.timeout = Duration::from_secs(seconds);
+    }
+    if let Some(partitions) = number("PANEL_QUERY_TARGET_PARTITIONS", 1..=64) {
+        limits.target_partitions = usize::try_from(partitions).unwrap_or(1);
+    }
+    limits
 }
 
 /// WeldPanel's two row streams.
@@ -230,6 +279,47 @@ mod tests {
 
         let (_, problems) = store(&[("S3_BUCKET_PANEL", "a/b"), ("S3_FORCE_PATH_STYLE", "yes")]);
         assert_eq!(problems.len(), 5, "{problems:?}");
+    }
+
+    #[test]
+    fn the_query_limits_come_from_the_environment_or_the_defaults() {
+        let s3 = [
+            ("S3_BUCKET_PANEL", "weldsuite-panel"),
+            ("S3_ENDPOINT", "http://rustfs:9000"),
+            ("S3_ACCESS_KEY_ID", "k"),
+            ("S3_SECRET_ACCESS_KEY", "s"),
+        ];
+        let (config, problems) = store(&s3);
+        assert!(problems.is_empty(), "{problems:?}");
+        let limits = config.expect("a store").query;
+        let defaults = QueryLimits::default();
+        assert_eq!(
+            (limits.concurrent, limits.memory_bytes, limits.timeout),
+            (defaults.concurrent, defaults.memory_bytes, defaults.timeout)
+        );
+
+        let mut vars = s3.to_vec();
+        vars.extend([
+            ("PANEL_QUERY_CONCURRENCY", "6"),
+            ("PANEL_QUERY_MEMORY_MB", "160"),
+            ("PANEL_QUERY_TIMEOUT_SECONDS", "45"),
+            ("PANEL_QUERY_TARGET_PARTITIONS", " "),
+        ]);
+        let (config, problems) = store(&vars);
+        assert!(problems.is_empty(), "{problems:?}");
+        let limits = config.expect("a store").query;
+        assert_eq!(limits.concurrent, 6);
+        assert_eq!(limits.memory_bytes, 160 * 1024 * 1024);
+        assert_eq!(limits.timeout, Duration::from_secs(45));
+        assert_eq!(limits.target_partitions, defaults.target_partitions);
+
+        let mut vars = s3.to_vec();
+        vars.extend([
+            ("PANEL_QUERY_CONCURRENCY", "0"),
+            ("PANEL_QUERY_MEMORY_MB", "lots"),
+        ]);
+        let (_, problems) = store(&vars);
+        assert_eq!(problems.len(), 2, "{problems:?}");
     }
 
     #[test]
