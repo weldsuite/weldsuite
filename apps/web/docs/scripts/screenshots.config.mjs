@@ -1,3 +1,5 @@
+import { moduleShots } from './screenshots/index.mjs'
+
 /**
  * Registry of help doc screenshots.
  *
@@ -40,6 +42,15 @@ export const screenshotManifest = [
     url: (env) => `${env.platformBase}/preview/help-docs?scene=dns-locked`,
     selector: '[data-screenshot-frame]',
     readySelector: '[data-screenshot-ready="true"]',
+  },
+  {
+    // The dialog itself: it is portaled out of the scene's frame.
+    file: 'weldmail-signature-editor.png',
+    url: (env) => `${env.platformBase}/preview/help-docs?scene=weldmail-signature`,
+    selector: '[role="dialog"]',
+    readySelector: '[data-screenshot-ready="true"]',
+    // The dialog focuses and selects the name; show it at rest.
+    steps: (page) => page.evaluate(() => document.activeElement?.blur()),
   },
 ]
 
@@ -210,3 +221,10 @@ screenshotManifest.push(
     await page.getByRole('dialog').waitFor()
   }),
 )
+
+/**
+ * The other modules' guides, one file per module in ./screenshots (fixtures
+ * and shots together). Each runs the real module under /preview/<module>
+ * (`PreviewModuleShell`), its API answered by the shot's fixtures.
+ */
+screenshotManifest.push(...moduleShots)

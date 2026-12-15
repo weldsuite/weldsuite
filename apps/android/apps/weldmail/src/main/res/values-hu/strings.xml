@@ -73,6 +73,7 @@
     <string name="weldmail_compose_italic">Dőlt</string>
     <string name="weldmail_compose_new_title">Új üzenet</string>
     <string name="weldmail_compose_no_account">Nincs elérhető e-mail-fiók</string>
+    <string name="weldmail_compose_no_signature">Nincs aláírás</string>
     <string name="weldmail_compose_numbered_list">Számozott lista</string>
     <string name="weldmail_compose_original_message">Eredeti üzenet</string>
     <string name="weldmail_compose_photo_library">Fotótár</string>
@@ -99,6 +100,7 @@
     <string name="weldmail_compose_sending">Küldés…</string>
     <string name="weldmail_compose_sent">E-mail elküldve</string>
     <string name="weldmail_compose_show_quoted">Idézett szöveg megjelenítése</string>
+    <string name="weldmail_compose_signature">Aláírás</string>
     <string name="weldmail_compose_subject">Tárgy</string>
     <string name="weldmail_compose_take_photo">Fénykép készítése</string>
     <string name="weldmail_compose_to">Eddig</string>
@@ -386,7 +388,14 @@
         <item quantity="other">%1$d módosítás vár</item>
     </plurals>
     <string name="weldmail_settings_send_now">Szinkronizálás most</string>
+    <string name="weldmail_settings_signatures">Aláírások</string>
     <string name="weldmail_settings_subscriptions">Előfizetések</string>
+    <string name="weldmail_signatures_about">The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.</string>
+    <string name="weldmail_signatures_default">Alapértelmezett</string>
+    <string name="weldmail_signatures_empty">Még nincsenek aláírások</string>
+    <string name="weldmail_signatures_empty_hint">Create one in WeldSuite on the web and it shows up here and when you write an email.</string>
+    <string name="weldmail_signatures_manage_on_web">Manage on the web</string>
+    <string name="weldmail_signatures_title">Aláírások</string>
     <string name="weldmail_snooze_in_four_hours">4 óra múlva</string>
     <string name="weldmail_snooze_in_one_hour">1 óra múlva</string>
     <string name="weldmail_snooze_next_monday">Jövő hétfő</string>

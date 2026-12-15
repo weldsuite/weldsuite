@@ -310,7 +310,9 @@
     "scheduled": "Correo programado para {time}",
     "sending": "Enviando…",
     "formatting": "Formato",
-    "scheduleFor": "Programar · {time}"
+    "scheduleFor": "Programar · {time}",
+    "signature": "Signature",
+    "noSignature": "No signature"
   },
   "writeAi": {
     "title": "Escribir con IA",
@@ -463,7 +465,16 @@
       "many": "{count} cambios en espera"
     },
     "sendNow": "Sincronizar ahora",
-    "outboxDescription": "Lo que haces sin conexión se guarda en este teléfono y se envía cuando vuelves a estar en línea."
+    "outboxDescription": "Lo que haces sin conexión se guarda en este teléfono y se envía cuando vuelves a estar en línea.",
+    "signatures": "Signatures"
+  },
+  "signatures": {
+    "title": "Signatures",
+    "default": "Predeterminado",
+    "about": "The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.",
+    "manageOnWeb": "Manage on the web",
+    "empty": "No signatures yet",
+    "emptyHint": "Create one in WeldSuite on the web and it shows up here and when you write an email."
   },
   "subscriptions": {
     "title": "Suscripciones",

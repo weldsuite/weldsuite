@@ -1,0 +1,153 @@
+---
+title: Dutch VAT and annual reports
+description: Calculate and file the Dutch VAT return and ICP declaration, use the small business scheme, download the XAF audit file and prepare the annual report for the KvK.
+---
+
+A Dutch entity gets everything the Belastingdienst and the KvK ask of a small business: the VAT return (BTW-aangifte), the ICP declaration, the XAF audit file and the annual report (jaarrekening). The figures come straight from your books. {% .lead %}
+
+---
+
+## How VAT gets into the return
+
+Every Dutch entity starts with the BTW rates, each linked to a box of the VAT return:
+
+| Tax rate | Box |
+| --- | --- |
+| BTW Hoog 21% | 1a |
+| BTW Laag 9% | 1b |
+| BTW Nul 0% | 1e |
+| BTW Verlegd (reverse charge, on purchases) | 2a |
+| BTW Export buiten EU | 3a |
+| BTW Intracommunautair diensten, BTW ICL goederen | 3b |
+| BTW Inkoop buiten EU | 4a |
+| BTW Inkoop EU | 4b |
+| BTW Voorbelasting 21%, BTW Voorbelasting 9% | 5b |
+
+Pick the right rate on each invoice line, bill line and bank line booked to a category, and the return fills itself in.
+
+---
+
+## Calculate a VAT return
+
+1. Go to **Reports** → **VAT Returns**.
+2. Click **Calculate new return**.
+3. Choose the **Period type** (**Quarterly**, **Monthly** or **Annual**), the **Year**, and the **Quarter** or **Month**.
+4. Click **Calculate**.
+
+The return opens with the boxes from **1a. Supplies and services taxed at the standard rate** to **5g. Total to pay / to reclaim**. The **Return boxes** tab shows every box.
+
+### Check before you file
+
+The return shows **Check before you file**: what is still open in the period and may change the figures.
+
+- **Bank lines still to process**
+- **Documents in the inbox that are not booked**
+- **Expenses without a receipt**
+- **Possible duplicates**
+- **Draft invoices dated in this period**
+- **Transfers between your accounts that are still open**
+
+Each item links to the place to fix it. These are warnings: you can still file. After you fixed something, open the **More actions** menu and click **Recalculate**. Bookings made after the calculation are only included once you recalculate.
+
+---
+
+## File the VAT return
+
+How you file depends on your WeldSuite:
+
+- **Filing through Digipoort**: when the return shows **File**, click it to send it to the Belastingdienst. The status goes to **Sent**, then **Accepted** or **Rejected**. Use **Check status** in the **More actions** menu to see the latest. A rejected return shows the reason: correct the problem and file it again.
+- **Filing yourself**: when the return shows **Mark as filed**, enter the boxes in Mijn Belastingdienst Zakelijk yourself. Then click **Mark as filed**, fill in the **Filing reference (optional)** and the date it was **Filed on**, and confirm. Nothing is sent from WeldBooks.
+
+In both cases, **Download XML** in the **More actions** menu gives you the return as a file.
+
+While a return of a past period is not filed, it shows as **Tax return to file** in **To process**.
+
+### Correct a filed return
+
+If you book something into a period you already filed, open the return and click **Check for corrections** in the **More actions** menu. WeldBooks compares the return with the ledger. When a correction (suppletie) is needed, it makes a correction return and opens it. The **Correction deadline** shows until when you can file it.
+
+To keep filed periods from changing by accident, set the **Tax lock date** on the entity. See [Ledger and closing](/weldbooks/ledger#lock-dates).
+
+### Delete a return
+
+A return that is not filed can be removed with **Delete** in the **More actions** menu. Only the calculation goes: your bookkeeping stays as it is, and you can calculate the period again.
+
+---
+
+## ICP declaration
+
+When you made 0%-rated supplies to businesses in other EU countries, you also file the ICP declaration (EC sales list).
+
+1. On **Reports** → **VAT Returns**, find **EC sales list (ICP)**.
+2. Click **Calculate ICP** and choose the period.
+3. Check the customers and their totals.
+
+Customers without a VAT number are left out, and WeldBooks tells you how many. Add their VAT number to the contact and calculate again.
+
+When your WeldSuite files through Digipoort, click **File** next to the declaration, and **Check status** later. Otherwise, enter the figures in Mijn Belastingdienst Zakelijk yourself. An ICP declaration that is not filed can be deleted.
+
+---
+
+## Small business scheme (KOR)
+
+If your business uses the small business scheme (kleineondernemersregeling):
+
+1. Go to **Settings** → **Entities**, on the **Accounting** tab.
+2. Turn on **Small business scheme** for the entity.
+
+While it is on, no VAT is charged, invoices carry the exemption wording, and no VAT return is due. Turn it off when you leave the scheme: normal VAT rules apply again from then on.
+
+---
+
+## Write off bad debts
+
+When a customer won't pay, use **Mark as uncollectible** on the invoice. The VAT on the unpaid part is deducted in the VAT return of the period you write it off in, as the Wet OB allows. See [Invoices and credit notes](/weldbooks/invoices#write-off-an-invoice-you-wont-be-paid-for).
+
+---
+
+## Download the audit file (XAF)
+
+The Belastingdienst asks for an XAF 4.0 audit file during an audit. It is also a handy way to hand your books to an accountant who uses other software.
+
+1. Go to **Settings** → **Entities**, open the entity and go to the **WeldBooks** tab.
+2. Under **Auditfile (XAF 4.0)**, choose the year.
+3. Click **Download auditfile**.
+
+---
+
+## Annual report for the KvK
+
+A B.V. or N.V. deposits its annual report (jaarrekening) with the KvK. WeldBooks prepares it for micro and small companies from your ledger.
+
+### Start the annual report
+
+1. Go to **Accountant** → **Annual reports** and click **New annual report**.
+2. Choose the **Financial year**. It is named for the calendar year it ends in.
+3. Choose the **Company size**: **Micro** (only the totals of the balance sheet are published) or **Small** (the full balance sheet lines are published).
+4. Click **Create**.
+
+### Check the figures
+
+The **Balance sheet** shows this year and the prior year, taken from the ledger. You can change a figure by hand. **Recalculate from the ledger** takes the figures from the ledger again and replaces what you changed by hand.
+
+### Fill in the details for the KvK
+
+Under **Details for the KvK**, fill in the **Legal form** (**B.V.** or **N.V.**), **KvK number**, **Registered office**, **Place**, **Postal code**, **Email address**, **Date of preparation**, **Profit appropriation** and the **Average number of employees** (required for small companies). Under **Adoption**, tick **The annual report was adopted by the general meeting** and fill in the **Date of adoption**. Click **Save**.
+
+The report shows **Ready to file** when everything the KvK requires is filled in, or **Not ready to file yet** with what is missing.
+
+### File it
+
+- Click **Download XBRL** to get the file the KvK accepts.
+- When your WeldSuite files through Digipoort, click **File with the KvK**. The annual report becomes public in the commercial register. Use **Check status** to see whether the KvK accepted it.
+- If you deposited it yourself, for example in the KvK portal, click **Mark as filed**.
+
+A draft annual report can be deleted and started again.
+
+---
+
+## Next steps
+
+- [Get paid online and send reminders](/weldbooks/get-paid)
+- [Ledger and closing](/weldbooks/ledger)
+- [Work with your accountant](/weldbooks/accountant)

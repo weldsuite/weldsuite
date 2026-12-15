@@ -1,12 +1,11 @@
 ---
 title: WeldPanel
 description: Product analytics and session recordings for your website or web app.
-screenshots_todo:
-  - file: weldpanel-overview.png
-    shows: The Overview page of a project with the KPI tiles, the Visitors and pageviews chart, and the Pages and Sources lists
 ---
 
 WeldPanel shows how people use your website or web app. Add one script tag, and WeldPanel counts your traffic, builds funnels and retention, and records visits you can watch back. {% .lead %}
+
+{% figure src="/images/help/weldpanel-overview.png" alt="The WeldPanel Overview of a website for the last 30 days: the visitors chart against the previous period, the Visitors, Visits, Pageviews, Bounce rate and Visit duration tiles, and the Top pages and Referrers lists" caption="The Overview of a project: traffic over the period, compared with the period before." /%}
 
 ---
 
@@ -29,11 +28,10 @@ Charts lead to the recordings behind them. A funnel step with a big drop-off lin
 
 | Sidebar group | Pages |
 | --- | --- |
-| **General** | **Overview** |
-| **Analyse** | **Insights**, **Funnels**, **Retention**, **Flows** |
-| **Behaviour** | **Live**, **Users**, **Recordings**, **Heatmaps**, **Frustration** |
-| **Saved** | **Reports**, **Dashboards**, **Cohorts** |
-| **Setup** | **Projects**, **Lexicon**, **Settings** |
+| **Analyse** | **Overview**, **Insights**, **Funnels**, **Retention**, **Flows**, **Stickiness**, **Lifecycle**, **Impact**, **Signal**, **Metric trees**, **Performance** |
+| **Behaviour** | **Live**, **Users**, **Groups**, **Recordings**, **Heatmaps**, **Frustration** |
+| **Saved** | **Reports**, **Dashboards**, **Cohorts**, **Alerts**, **Scheduled reports** |
+| **Setup** | **Projects**, **Lexicon**, **Data** |
 
 A **project** is one website or app you track. Analytics pages show one project at a time: pick it in the **Project** menu at the top of the WeldPanel sidebar.
 
@@ -43,7 +41,7 @@ You only see the pages your role allows. Recordings and user profiles have their
 
 ## Editions
 
-Analytics, recordings, heatmaps and the other pages are available on Global (WeldSuite Cloud) only. On the EU and self-hosted editions, WeldPanel has only **Projects**, with the install instructions, for now.
+Every page is available on weldsuite.eu. A self-hosted install needs WeldPanel's analytics storage for the analytics, recordings and heatmaps: without it, WeldPanel has only **Projects**, with the install instructions.
 
 ---
 

@@ -1,9 +1,9 @@
 ---
-title: Handle support tickets
-description: Triage, assign, and resolve support tickets in WeldDesk.
+title: Handle conversations
+description: Find, assign, answer and close customer conversations in the WeldDesk inbox.
 ---
 
-Work incoming support requests from the WeldDesk inbox through resolution. {% .lead %}
+The inbox is where your team answers customers. Pick up a conversation, reply or leave a note for your colleagues, and close it when the customer is helped. {% .lead %}
 
 {% video src="/videos/help/welddesk-handle-tickets.mp4" poster="/videos/help/welddesk-handle-tickets.jpg" title="How to handle a support conversation in WeldDesk" caption="Open a conversation, assign it to yourself, reply to the customer, add an internal note, and close it." /%}
 
@@ -11,43 +11,149 @@ Work incoming support requests from the WeldDesk inbox through resolution. {% .l
 
 ## Open the inbox
 
-1. Open **WeldDesk** from the app rail.
-2. Select **Inbox** in the module sidebar.
-3. Open conversations appear in the list on the left, newest first. Conversations nobody owns yet are tagged **Unassigned**, and customers who are still waiting for an answer are tagged **Waiting longest**.
+1. Open **WeldDesk** from the app rail. The inbox opens on **All open**.
+2. Pick a view in the sidebar:
+   - **All open**: every open conversation.
+   - **Assigned to me**: the conversations you own.
+   - **Unassigned**: conversations nobody owns yet.
+   - **Chat**, **Email** or **Phone**: only the conversations from that channel.
+3. Click a conversation in the list to read it.
 
-Click **Filter** to narrow the list by **state** (open or closed), **assignee** (all, your inbox, or unassigned), and sort order. Use the sidebar to jump straight to the **Email** or **Phone** inbox.
+Each row shows who the customer is, the latest message and a few badges:
+
+| Badge | Meaning |
+| --- | --- |
+| SLA badge | The next SLA target and how much time is left, or that it is overdue. See [SLA policies](/welddesk/sla-policies). |
+| **Urgent** or **High** | The ticket's priority. |
+| Ticket type and tags | The ticket's type and up to two of its tags. |
+| **Email** or **Phone** | The channel, when it isn't chat. |
+| **Unassigned** | Nobody owns the conversation yet. |
+| **Waiting for reply** | The customer wrote last and is waiting for your team. |
 
 ---
 
-## Pick up a conversation
+## Filter and sort the list
 
-1. Click a row to open the thread.
-2. Read the customer message and any earlier history in the thread.
-3. Click **Assign to me** in the header, or **Assign** to choose a teammate, so others know who owns it. On a narrow screen these show as icons; hover them for the label.
+Click **Filter** above the list to narrow it down:
 
-Reply in the composer at the bottom and press **Enter** (or click **Send reply**). Customers receive your answer on the channel they used, for example email or chat.
+| Filter | Options |
+| --- | --- |
+| **State** | **Open** or **Closed** |
+| **Assign** | **All**, **Your inbox** or **Unassigned** |
+| **Sort** | **Newest**, **Oldest**, **Waiting longest** or **Next SLA target** |
+| **Priority** | **Urgent**, **High**, **Medium**, **Low** or **No priority** |
+| **Type**, **Team**, **Tags** | One ticket type, team or tag, or **Any** |
+
+Use the search box above the list to find a conversation.
+
+---
+
+## Assign a conversation
+
+Give each conversation an owner, so your team knows who is on it.
+
+1. Open the conversation.
+2. Click **Assign** in the header.
+3. Click **Assign to me**, or search for a teammate and click their name.
+
+To give it back to the team, open **Assign** again and click **Unassign**. If your workspace hands out conversations automatically, new ones are already assigned when they arrive. See [Teams, routing and assignment](/welddesk/routing-and-assignment).
+
+---
+
+## Reply to the customer
+
+1. Type your answer in the box at the bottom of the conversation.
+2. Press **Enter** or click **Send reply**. Press **Shift** + **Enter** for a new line.
+
+The customer gets your reply on the channel they used: in the chat widget, or by email from your support address.
+
+To add files, click **Attach file**. You can attach up to 10 files of at most 10 MB each, such as images, PDFs, Word and Excel files.
+
+### Use a saved reply
+
+Saved replies are answers your team writes once and reuses.
+
+1. Click **Saved replies** in the reply box, or type `/` in an empty box.
+2. Search for the reply and click it. It is added to the box, with the customer's name and other details filled in.
+3. Check the text and send it.
+
+If you know a reply's shortcut, type `/` followed by the shortcut and press **Enter**. If a detail can't be filled in, WeldDesk tells you which one, so you can complete it before sending.
+
+### Find a help article
+
+1. Click **Knowledge** in the reply box.
+2. Look under **Suggested for this conversation**, or search for an article.
+3. Click **Open article** to read it.
+
+The list shows published articles that aren't internal, with their visibility and language. See [Knowledge base](/welddesk/knowledge-base).
 
 ---
 
 ## Add an internal note
 
-Switch the composer from **Reply** to **Note** to write something only your team can see. Notes are marked **Internal note** in the thread and are never sent to the customer.
+Notes are for your team only. The customer never sees them.
+
+1. Click **Internal note** (the note icon) in the reply box. The box turns yellow.
+2. Type your note and click **Add note**.
+3. Click **Internal note** again to go back to replying.
+
+{% figure src="/images/help/welddesk-internal-note.png" alt="The reply box of a WeldDesk conversation in internal note mode, turned yellow, with a note for a colleague typed in" caption="In internal note mode the reply box turns yellow, and what you write stays within your team." /%}
 
 ---
 
-## Close the conversation
+## Close or reopen a conversation
 
-A conversation is either **open** or **closed**.
+A conversation is either open or closed.
 
-1. Open the conversation.
-2. Click the checkmark in the header to close it.
-3. To reopen it later, filter the list by **Closed**, open the conversation, and click the checkmark again.
+- To close it, click **Close** (the check mark) at the start of the header.
+- To reopen it, filter the list on **Closed**, open the conversation and click **Reopen**.
 
-The thread records who assigned, closed, or reopened the conversation.
+When the customer writes again on a closed conversation, it opens again by itself. Every assignment, close and reopen is recorded in the conversation.
+
+---
+
+## More actions
+
+Click **More actions** (the three dots) in the header for these actions. You see the ones your role allows.
+
+| Action | What it does |
+| --- | --- |
+| **Translate this conversation** | Shows the customer's messages in your language. See below. |
+| **Create task** | Creates a WeldFlow task, filled in from the conversation. Tasks created from a ticket are listed on its **Ticket** tab. |
+| **Create article** | Drafts a help article from the customer's question and your team's answers, and opens it in the editor. |
+| **Merge into another ticket** | Closes a duplicate and points it to the ticket you pick. See [Tickets and ticket types](/welddesk/tickets). |
+| **Mark as major incident** | Groups many customers' tickets under one incident. See [Tickets and ticket types](/welddesk/tickets). |
+
+---
+
+## Translate a conversation
+
+When a customer writes in another language, WeldDesk can translate the conversation with AI. Translation uses your workspace's AI credits.
+
+1. Open the conversation and click **More actions** → **Translate this conversation**.
+2. Each customer message gets a translation below it, marked **Translated from** and the language. The header shows which language the customer writes.
+3. Write your reply in your own language, then click **Translate to** and the customer's language in the reply box. The translation replaces your text.
+4. Check the translated text and send it.
+
+To switch it off, click **More actions** → **Stop translating**. Translation is also switched off when you reload the page. If your workspace runs out of AI credits, WeldDesk tells you to top up the balance.
+
+---
+
+## The customer panel
+
+On a wide screen, click **Show details** in the header to see the customer next to the conversation.
+
+- When the customer's email matches a person in WeldCRM, the panel shows that person's record. If there is no match and you may add people, WeldDesk adds the person for you.
+- A conversation that is a ticket gets a **Ticket** tab first. It shows the conversation's channel, number, state, assignee and waiting time, the ticket fields, linked tickets, problem, service request, tasks and the customer's **Other conversations**.
+- When there is no person to show, for example a chat visitor who left no email, the panel shows the conversation details on a **Details** tab instead.
+
+The conversation details include the customer's **Rating** when they rated the conversation in the chat widget.
 
 ---
 
 ## Next steps
 
+- [Tickets and ticket types](/welddesk/tickets)
+- [Teams, routing and assignment](/welddesk/routing-and-assignment)
+- [Knowledge base](/welddesk/knowledge-base)
 - [WeldDesk overview](/welddesk)
-- [WeldMail overview](/weldmail) — if support runs primarily over email

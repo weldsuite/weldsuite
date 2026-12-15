@@ -73,6 +73,7 @@
     <string name="weldmail_compose_italic">Cursivum</string>
     <string name="weldmail_compose_new_title">Novus nuntius</string>
     <string name="weldmail_compose_no_account">Nulla ratio epistularum praesto</string>
+    <string name="weldmail_compose_no_signature">Sine subscriptione</string>
     <string name="weldmail_compose_numbered_list">Index numeratus</string>
     <string name="weldmail_compose_original_message">Nuntius originalis</string>
     <string name="weldmail_compose_photo_library">Bibliotheca photographematum</string>
@@ -99,6 +100,7 @@
     <string name="weldmail_compose_sending">Mittitur…</string>
     <string name="weldmail_compose_sent">Epistula missa</string>
     <string name="weldmail_compose_show_quoted">Textum citatum ostendere</string>
+    <string name="weldmail_compose_signature">Subscriptio</string>
     <string name="weldmail_compose_subject">Argumentum</string>
     <string name="weldmail_compose_take_photo">Photographare</string>
     <string name="weldmail_compose_to">Ad</string>
@@ -386,7 +388,14 @@
         <item quantity="other">%1$d mutationes exspectant</item>
     </plurals>
     <string name="weldmail_settings_send_now">Synchronizare nunc</string>
+    <string name="weldmail_settings_signatures">Subscriptiones</string>
     <string name="weldmail_settings_subscriptions">Subscriptiones</string>
+    <string name="weldmail_signatures_about">The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.</string>
+    <string name="weldmail_signatures_default">Praedefinita</string>
+    <string name="weldmail_signatures_empty">Nondum subscriptiones</string>
+    <string name="weldmail_signatures_empty_hint">Create one in WeldSuite on the web and it shows up here and when you write an email.</string>
+    <string name="weldmail_signatures_manage_on_web">Manage on the web</string>
+    <string name="weldmail_signatures_title">Subscriptiones</string>
     <string name="weldmail_snooze_in_four_hours">Post 4 horas</string>
     <string name="weldmail_snooze_in_one_hour">Post 1 horam</string>
     <string name="weldmail_snooze_next_monday">Proximo die Lunae</string>

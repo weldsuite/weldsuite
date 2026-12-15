@@ -156,6 +156,7 @@ Credentials (OAuth tokens, passwords, provider API keys) are never returned.
       <Property name="subject" type="string">Subject, up to 998 characters. Defaults to `(No subject)`.</Property>
       <Property name="importance" type="string">`low`, `normal` or `high`.</Property>
       <Property name="attachmentIds" type="string[]">Up to 20 upload ids (`mupl_...`) from [Upload an attachment](/mail-attachments#upload-an-attachment).</Property>
+      <Property name="signature" type="string">`default`, `none` or a signature id (`msig_...`). Left out means `none`: nothing is added to a message you send. `default` adds the default email signature for this mailbox that the key's owner may use, after the body (a workspace key gets the company signature). See [Signatures](/sending-mail#signatures).</Property>
     </Properties>
 
     ### Optional headers

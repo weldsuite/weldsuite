@@ -302,7 +302,9 @@
     "scheduled": "Имейлът е насрочен за {time}",
     "sending": "Изпращане…",
     "formatting": "Форматиране",
-    "scheduleFor": "Насрочване · {time}"
+    "scheduleFor": "Насрочване · {time}",
+    "signature": "Подпис",
+    "noSignature": "Без подпис"
   },
   "writeAi": {
     "title": "Писане с ИИ",
@@ -451,7 +453,16 @@
       "other": "{count} промени чакат"
     },
     "sendNow": "Синхронизиране сега",
-    "outboxDescription": "Каквото правите офлайн, се пази на този телефон и се изпраща, когато отново сте онлайн."
+    "outboxDescription": "Каквото правите офлайн, се пази на този телефон и се изпраща, когато отново сте онлайн.",
+    "signatures": "Подписи"
+  },
+  "signatures": {
+    "title": "Подписи",
+    "default": "По подразбиране",
+    "about": "The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.",
+    "manageOnWeb": "Manage on the web",
+    "empty": "Още няма подписи",
+    "emptyHint": "Create one in WeldSuite on the web and it shows up here and when you write an email."
   },
   "subscriptions": {
     "title": "Абонаменти",

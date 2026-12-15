@@ -73,6 +73,7 @@
     <string name="weldmail_compose_italic">Cursiv</string>
     <string name="weldmail_compose_new_title">Nova missiva</string>
     <string name="weldmail_compose_no_account">Nagin conto d\'e-mail disponibel</string>
+    <string name="weldmail_compose_no_signature">Nagina suttascripziun</string>
     <string name="weldmail_compose_numbered_list">Glista numerada</string>
     <string name="weldmail_compose_original_message">Missiva originala</string>
     <string name="weldmail_compose_photo_library">Biblioteca da fotos</string>
@@ -99,6 +100,7 @@
     <string name="weldmail_compose_sending">Trametter…</string>
     <string name="weldmail_compose_sent">E-mail trametta</string>
     <string name="weldmail_compose_show_quoted">Mussar il text citads</string>
+    <string name="weldmail_compose_signature">Suttascripziun</string>
     <string name="weldmail_compose_subject">Object</string>
     <string name="weldmail_compose_take_photo">Far ina foto</string>
     <string name="weldmail_compose_to">Fin</string>
@@ -386,7 +388,14 @@
         <item quantity="other">%1$d midadas spetgan</item>
     </plurals>
     <string name="weldmail_settings_send_now">Sincronisar uss</string>
+    <string name="weldmail_settings_signatures">Suttascripziuns</string>
     <string name="weldmail_settings_subscriptions">Abunaments</string>
+    <string name="weldmail_signatures_about">The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.</string>
+    <string name="weldmail_signatures_default">Standard</string>
+    <string name="weldmail_signatures_empty">Anc naginas suttascripziuns</string>
+    <string name="weldmail_signatures_empty_hint">Create one in WeldSuite on the web and it shows up here and when you write an email.</string>
+    <string name="weldmail_signatures_manage_on_web">Manage on the web</string>
+    <string name="weldmail_signatures_title">Suttascripziuns</string>
     <string name="weldmail_snooze_in_four_hours">En 4 uras</string>
     <string name="weldmail_snooze_in_one_hour">En 1 ura</string>
     <string name="weldmail_snooze_next_monday">Proxim glindesdi</string>

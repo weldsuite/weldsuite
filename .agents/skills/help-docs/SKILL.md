@@ -20,14 +20,27 @@ Guide images must be **real screenshots** of production components, not SVG mock
 | Screenshot manifest | `apps/web/docs/scripts/screenshots.config.mjs` |
 | Capture scripts | `apps/web/docs/scripts/capture-screenshots*.mjs` |
 | PNG output | `apps/web/docs/public/images/help/*.png` |
-| Preview scenes | `apps/web/platform/app/preview/help-docs/` |
-| Fixture data | `apps/web/platform/app/preview/help-docs/fixtures.ts` |
+| Preview scenes (WeldHost, onboarding) | `apps/web/platform/app/preview/help-docs/` |
+| Fixture data (those scenes) | `apps/web/platform/app/preview/help-docs/fixtures.ts` |
+| Module mirrors | `apps/web/platform/src/routes/preview/<module>/` in `PreviewModuleShell` (`app/preview/preview-module-shell.tsx`) |
+| Per-module shots + fixtures | `apps/web/docs/scripts/screenshots/<module>.mjs` (helpers in `shot.mjs`) |
+| EU runtime config | `apps/web/docs/scripts/eu-config.mjs` |
 
-Preview routes render **real** platform components with stable fixture data (no auth, no API):
+Preview routes render **real** platform components with stable fixture data (no auth, no backend):
 
 ```
-/preview/help-docs?scene=domains|dns-list|dns-add|dns-locked
+/preview/help-docs?scene=domains|dns-list|dns-add|dns-locked|onboarding
+/preview/<module>/...   (the module's own pages, e.g. /preview/weldstash/products)
 ```
+
+Every shot runs in a fresh browser context under **weldsuite.eu's runtime
+config** (`eu-config.mjs`, a copy of `https://app.weldsuite.eu/config.json`
+without its sign-in settings): the platform hides each feature in
+`unavailableFeatures`, so a screenshot never shows what the EU install lacks
+(domain purchase, data regions, meeting recordings, …). Refresh that file when
+the EU install gains or loses a feature. The API goes to a host that never
+resolves; a shot answers the calls its screen makes with Playwright fixtures
+(`mockRoutes`, see `mock-api.mjs`).
 
 When UI components change, preview output changes → re-capture PNGs.
 
@@ -89,11 +102,32 @@ Always commit UI/copy changes **with** updated PNGs under `public/images/help/`.
 
 ## Adding a new screenshot
 
-1. Add scene + fixtures in `app/preview/help-docs/`
-2. Add entry to `screenshots.config.mjs` (`file`, `url`, `selector`, `readySelector`)
-3. Reference `/images/help/<file>.png` in Markdoc
-4. Run `capture-screenshots:all`
-5. Commit PNG + manifest + copy
+1. Mount the screen: a child route under `src/routes/preview/<module>/`
+   rendering the module's own page component (copy the real route file and
+   change its path), inside the module's `route.tsx` that wraps `<Outlet />`
+   in `PreviewModuleShell` with the module's layout. Modules with their own
+   preview shell (`app/preview/<module>/`) keep it.
+2. List the API calls the screen makes (in Git Bash leave out the route's
+   leading slash, which MSYS rewrites into a Windows path):
+
+   ```bash
+   cd apps/web/docs
+   PLATFORM_URL=http://localhost:3000 node scripts/screenshots/discover.mjs weldstash/products draft.png scripts/screenshots/weldstash.mjs
+   ```
+
+3. Add the shot to `scripts/screenshots/<module>.mjs`: `moduleShot(file, route,
+   readySelector, { mockRoutes: fixtures([...]), steps })`, with fixtures in the
+   API's response shapes. File names start with the module (`weldstash-*.png`)
+   so `capture-screenshots weldstash` captures just those. Support videos'
+   fixtures (`scripts/videos/*.mjs`) can be imported and reused.
+4. Capture and **look at the PNG**: a filled, realistic screen, no spinners,
+   errors or empty states.
+5. Reference `/images/help/<file>.png` in Markdoc (`pnpm --filter docs test`
+   fails on a figure whose image doesn't exist)
+6. Commit PNG + shot file + copy
+
+Fixture data is fictional and stable: workspace "Acme Studio", user Alex
+Morgan, customers on `example.com` / `.org` / `.net`, euro amounts.
 
 ## Support videos
 

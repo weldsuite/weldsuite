@@ -29,6 +29,7 @@ import java.io.IOException
 import org.weldsuite.api.weldmail.models.MailAccount as ApiAccount
 import org.weldsuite.api.weldmail.models.MailAddress as ApiAddress
 import org.weldsuite.api.weldmail.models.MailMessage as ApiMessage
+import org.weldsuite.api.weldmail.models.MailSignature as ApiSignature
 import org.weldsuite.api.weldmail.models.MailSubscription as ApiSubscription
 import org.weldsuite.api.weldmail.models.Person as ApiPerson
 
@@ -316,6 +317,14 @@ class MailRepository(private val env: AppEnvironment) {
         UnsubscribeResult(method, it.url)
     }
 
+    // ---------------------------------------------------------------- signatures
+
+    /** The signatures the person may put under a mail, theirs and the shared ones (made and edited on the web). */
+    suspend fun signatures(): List<MailSignature> =
+        apiCall { api.listMailSignatures(usable = true, limit = 100) }.data
+            .filter { it.deletedAt == null }
+            .map(::signature)
+
     // ---------------------------------------------------------------- new mailboxes
 
     suspend fun weldmailDomain(): String = apiCall { api.weldmailDomain() }.data.domain
@@ -421,6 +430,19 @@ class MailRepository(private val env: AppEnvironment) {
         spfStatus = it.spfStatus,
         dkimStatus = it.dkimStatus,
         dmarcStatus = it.dmarcStatus,
+    )
+
+    private fun signature(it: ApiSignature) = MailSignature(
+        id = it.id,
+        name = it.name,
+        content = it.content,
+        isDefault = it.isDefault,
+        isPersonal = it.type == "personal",
+        isCompany = it.type == "company",
+        accountIds = it.accountIds.orEmpty(),
+        includeInReplies = it.includeInReplies,
+        includeInForwards = it.includeInForwards,
+        position = if (it.position == "below") SignaturePosition.BELOW else SignaturePosition.ABOVE,
     )
 
     private fun subscription(it: ApiSubscription) = MailSubscription(

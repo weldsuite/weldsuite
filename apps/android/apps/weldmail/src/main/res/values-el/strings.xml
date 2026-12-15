@@ -73,6 +73,7 @@
     <string name="weldmail_compose_italic">Πλάγια</string>
     <string name="weldmail_compose_new_title">Νέο μήνυμα</string>
     <string name="weldmail_compose_no_account">Δεν υπάρχει διαθέσιμος λογαριασμός email</string>
+    <string name="weldmail_compose_no_signature">Χωρίς υπογραφή</string>
     <string name="weldmail_compose_numbered_list">Αριθμημένη λίστα</string>
     <string name="weldmail_compose_original_message">Αρχικό μήνυμα</string>
     <string name="weldmail_compose_photo_library">Βιβλιοθήκη φωτογραφιών</string>
@@ -99,6 +100,7 @@
     <string name="weldmail_compose_sending">Αποστολή…</string>
     <string name="weldmail_compose_sent">Το email στάλθηκε</string>
     <string name="weldmail_compose_show_quoted">Εμφάνιση παρατιθέμενου κειμένου</string>
+    <string name="weldmail_compose_signature">Υπογραφή</string>
     <string name="weldmail_compose_subject">Θέμα</string>
     <string name="weldmail_compose_take_photo">Λήψη φωτογραφίας</string>
     <string name="weldmail_compose_to">Προς</string>
@@ -386,7 +388,14 @@
         <item quantity="other">%1$d αλλαγές σε αναμονή</item>
     </plurals>
     <string name="weldmail_settings_send_now">Συγχρονισμός τώρα</string>
+    <string name="weldmail_settings_signatures">Υπογραφές</string>
     <string name="weldmail_settings_subscriptions">Συνδρομές</string>
+    <string name="weldmail_signatures_about">The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.</string>
+    <string name="weldmail_signatures_default">Προεπιλογή</string>
+    <string name="weldmail_signatures_empty">Δεν υπάρχουν ακόμη υπογραφές</string>
+    <string name="weldmail_signatures_empty_hint">Create one in WeldSuite on the web and it shows up here and when you write an email.</string>
+    <string name="weldmail_signatures_manage_on_web">Manage on the web</string>
+    <string name="weldmail_signatures_title">Υπογραφές</string>
     <string name="weldmail_snooze_in_four_hours">Σε 4 ώρες</string>
     <string name="weldmail_snooze_in_one_hour">Σε 1 ώρα</string>
     <string name="weldmail_snooze_next_monday">Την επόμενη Δευτέρα</string>

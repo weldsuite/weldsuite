@@ -63,6 +63,7 @@ pub(super) async fn forward(
             time_zone: optional_text(time_zone),
             idempotency_key: None,
             from_address: optional_text(from_address),
+            signature: None,
         }
     });
     let data = match input {

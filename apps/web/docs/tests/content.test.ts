@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
@@ -59,6 +59,18 @@ describe('the help pages', () => {
         .map((path) => `${url} → ${path}`),
     )
     expect(dead).toEqual([])
+  })
+
+  // Screenshots and videos are committed under public/ (scripts/capture-screenshots.mjs,
+  // scripts/record-videos.mjs): a figure must not point at one that was never captured.
+  it('show only screenshots and videos that exist', () => {
+    const missing = pages.flatMap(({ url, source }) =>
+      [...source.matchAll(/{%\s*(?:figure|video)\b[^%]*?%}/g)]
+        .flatMap(([tag]) => [...tag.matchAll(/\b(?:src|poster)="([^"]+)"/g)].map(([, src]) => src!))
+        .filter((src) => src.startsWith('/') && !existsSync(fileURLToPath(new URL(`../public${src}`, import.meta.url))))
+        .map((src) => `${url} → ${src}`),
+    )
+    expect(missing).toEqual([])
   })
 
   // Global's hosts were retired (ADR OPS-025): a guide shows the EU install's.

@@ -2,7 +2,7 @@ import SwiftUI
 import WeldCore
 import WeldUI
 
-/// WeldMail's own settings (new mailboxes, subscriptions, the offline outbox), then the shared ones.
+/// WeldMail's own settings (new mailboxes, subscriptions, signatures, the offline outbox), then the shared ones.
 struct SettingsView: View {
     let env: AppEnvironment
     let store: MailStore
@@ -30,6 +30,12 @@ struct SettingsView: View {
                     Label(MailStrings.settingsSubscriptions, systemImage: "envelope.badge.shield.half.filled")
                 }
                 .accessibilityIdentifier("settings-subscriptions")
+                Button {
+                    nav.open(.signatures)
+                } label: {
+                    Label(MailStrings.settingsSignatures, systemImage: "signature")
+                }
+                .accessibilityIdentifier("settings-signatures")
                 HStack(alignment: .firstTextBaseline) {
                     // The status and the explanation in the label's title, so
                     // they line up under "Offline outbox", as the rows above

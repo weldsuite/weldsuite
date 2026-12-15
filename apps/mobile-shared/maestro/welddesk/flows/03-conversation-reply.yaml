@@ -9,7 +9,19 @@ tags: [writes, customer]
     visible:
       id: conversation-list
     timeout: 30000
-- tapOn: "Open"
+# The open conversations: a chip on Android, the header's filter menu on iOS.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "Open"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: inbox-filter
+      - tapOn: "Open"
 - tapOn:
     id: "conversation-[0-9]+"
     index: 0
@@ -17,7 +29,13 @@ tags: [writes, customer]
     visible:
       id: composer-input
     timeout: 30000
-- tapOn: "Reply"
+# A reply, not a note: Android picks it; on iOS the composer replies unless
+# its note toggle is on.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "Reply"
 - tapOn:
     id: composer-input
 - inputText: "Maestro reply"

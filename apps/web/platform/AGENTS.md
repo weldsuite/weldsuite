@@ -157,7 +157,11 @@ sends an empty identifier; type per character instead
 ## Help docs screenshots
 
 Guide images in `apps/web/docs` are screenshots of preview scenes at
-`/preview/help-docs?scene=…` (`app/preview/help-docs/`). When you change a
-documented screen: update the Markdoc copy in `apps/web/docs/src/content/`, adjust
-the scene if needed, run `pnpm --filter docs capture-screenshots:all` and
-commit the PNGs with the UI change (skill `help-docs`).
+`/preview/help-docs?scene=…` (`app/preview/help-docs/`) and of the real
+modules mounted under `/preview/<module>/…` (`src/routes/preview/`, in
+`app/preview/preview-module-shell.tsx`), answered by fixtures in
+`apps/web/docs/scripts/screenshots/<module>.mjs` under weldsuite.eu's runtime
+config. When you change a documented screen: update the Markdoc copy in
+`apps/web/docs/src/content/`, adjust the scene or fixtures if needed, run
+`pnpm --filter docs capture-screenshots:all` and commit the PNGs with the UI
+change (skill `help-docs`).

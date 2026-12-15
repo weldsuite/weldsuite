@@ -38,7 +38,6 @@ export interface MailAccountRow {
   smtpHost: string | null;
   smtpPort: number | null;
   smtpSecure: boolean | null;
-  signature: string | null;
   aiSettings: Record<string, unknown> | null;
   providerConfig: Record<string, unknown> | null;
   createdAt: string;

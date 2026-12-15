@@ -326,7 +326,9 @@
     "scheduled": "Email ippjanata għal {time}",
     "sending": "Qed jinbagħat…",
     "formatting": "Formattjar",
-    "scheduleFor": "Ippjana · {time}"
+    "scheduleFor": "Ippjana · {time}",
+    "signature": "Firma",
+    "noSignature": "Mingħajr firma"
   },
   "writeAi": {
     "title": "Ikteb bl-AI",
@@ -487,7 +489,16 @@
       "other": "{count} bidla tistenna"
     },
     "sendNow": "Sinkronizza issa",
-    "outboxDescription": "Dak li tagħmel waqt li tkun offline jinżamm fuq dan it-telefon u jintbagħat meta terġa' tkun online."
+    "outboxDescription": "Dak li tagħmel waqt li tkun offline jinżamm fuq dan it-telefon u jintbagħat meta terġa' tkun online.",
+    "signatures": "Firem"
+  },
+  "signatures": {
+    "title": "Firem",
+    "default": "Default",
+    "about": "The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.",
+    "manageOnWeb": "Manage on the web",
+    "empty": "Għad m'hemm l-ebda firma",
+    "emptyHint": "Create one in WeldSuite on the web and it shows up here and when you write an email."
   },
   "subscriptions": {
     "title": "Abbonamenti",

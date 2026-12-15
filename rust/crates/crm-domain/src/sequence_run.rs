@@ -32,12 +32,16 @@ use weldsuite_core_domain::meters::{self, Meter, MeterContext};
 use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_events::iso_timestamp;
 use weldsuite_kit::generate_id;
+use weldsuite_mail_domain::access::MailPrincipal;
 use weldsuite_mail_domain::outbound::guard::{GuardedSendError, SubjectInput, guarded_send};
 use weldsuite_mail_domain::outbound::{
     CheckOutboundInput, DenialDetails, OutboundBindings, OutboundDenied, OutboundKind,
     SendEmailParams, send_email,
 };
 use weldsuite_mail_domain::send::{SendError, ensure_sender_domain_verified};
+use weldsuite_mail_domain::signatures::{
+    SignatureMode, append_signature, load_defaults, pick_default,
+};
 use weldsuite_ports::{
     BoxFuture, DynCache, DynRealtimePublisher, Job, JobContext, JobError, RealtimeMessage,
     StepRetry, step,
@@ -451,6 +455,16 @@ fn lookup(path: &str, sources: &Sources<'_>) -> Option<Value> {
         return sources.contact.get(key).cloned();
     }
     None
+}
+
+/// The step's `includeSignature` setting: `true`, or the text a template
+/// resolves to.
+fn wants_signature(inputs: &Map<String, Value>) -> bool {
+    match inputs.get("includeSignature") {
+        Some(Value::Bool(flag)) => *flag,
+        Some(Value::String(text)) => text.trim().eq_ignore_ascii_case("true"),
+        _ => false,
+    }
 }
 
 /// `asText(value)` (`@weldsuite/text`); `undefined` reads `"undefined"`.
@@ -931,11 +945,61 @@ impl ExecuteSequenceJob {
         }
     }
 
+    /// The body with the signature `includeSignature` asks for, if it does: the default of
+    /// the sequence's owner (`created_by`) for the mailbox, falling back to
+    /// the company's, and the body as it was when there is none.
+    async fn signed(
+        &self,
+        db: &PgPool,
+        sequence_id: &str,
+        inputs: &Map<String, Value>,
+        account_id: &str,
+        html: String,
+        text: String,
+    ) -> Result<(String, String), ActionError> {
+        if !wants_signature(inputs) {
+            return Ok((html, text));
+        }
+        let owner: Option<Option<String>> = workflows::Entity::find()
+            .select_only()
+            .column(workflows::Column::CreatedBy)
+            .filter(workflows::Column::Id.eq(sequence_id))
+            .into_tuple()
+            .one(&orm(db))
+            .await
+            .map_err(|error| ActionError::Failed(error.to_string()))?;
+        let owner = owner
+            .flatten()
+            .map(|owner| owner.trim().to_owned())
+            .filter(|owner| !owner.is_empty());
+        let mut principals = Vec::new();
+        if let Some(owner) = owner {
+            principals.push(MailPrincipal::User(owner));
+        }
+        principals.push(MailPrincipal::Workspace);
+        let defaults = load_defaults(db)
+            .await
+            .map_err(|error| ActionError::Failed(error.to_string()))?;
+        let signature = principals.iter().find_map(|principal| {
+            pick_default(&defaults, account_id, SignatureMode::New, principal)
+        });
+        Ok(match signature {
+            Some(signature) => {
+                let (signed_html, signed_text) =
+                    append_signature(Some(&html), Some(&text), signature);
+                (signed_html.unwrap_or(html), signed_text.unwrap_or(text))
+            }
+            None => (html, text),
+        })
+    }
+
     /// `handleSendEmail(inputs, ctx)`.
+    #[allow(clippy::too_many_lines)] // `handleSendEmail`'s steps, in its order
     async fn send_email_step(
         &self,
         db: &PgPool,
         workspace: &str,
+        sequence_id: &str,
         inputs: &Map<String, Value>,
     ) -> Result<Value, ActionError> {
         let to = inputs.get("to");
@@ -1001,6 +1065,17 @@ impl ExecuteSequenceJob {
         let subject = pick(&["subject"]);
         let html = pick(&["body", "html"]);
         let text = strip_tags(&pick(&["body"]));
+        // `includeSignature`: the sequence owner's default, else the company's.
+        let (html, text) = self
+            .signed(
+                db,
+                sequence_id,
+                inputs,
+                &text_of(account.get("id")),
+                html,
+                text,
+            )
+            .await?;
         let cc = address_list(inputs.get("cc"));
         let bcc = address_list(inputs.get("bcc"));
 
@@ -1055,8 +1130,13 @@ impl ExecuteSequenceJob {
         let sources = run.sources(previous);
         match kind {
             "send_email" => {
-                self.send_email_step(db, &run.params.workspace_id, &inputs)
-                    .await
+                self.send_email_step(
+                    db,
+                    &run.params.workspace_id,
+                    &run.params.sequence_id,
+                    &inputs,
+                )
+                .await
             }
             "delay" => Ok(handle_delay(&inputs)),
             "condition" => Ok(handle_condition(raw, &inputs, &sources)?),
@@ -2349,7 +2429,9 @@ mod tests {
             ("subject", json!("Hi")),
             ("body", json!("<p>Hi</p>")),
         ]);
-        let refused = job.send_email_step(&db, "org_seqg", &inputs).await;
+        let refused = job
+            .send_email_step(&db, "org_seqg", "seq_none", &inputs)
+            .await;
         sqlx::raw_sql(clean).execute(&db).await.expect("clean");
         match refused {
             Err(ActionError::Failed(message)) => assert!(

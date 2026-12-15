@@ -74,6 +74,7 @@
     <string name="weldmail_compose_italic">Slīpraksts</string>
     <string name="weldmail_compose_new_title">Jauns ziņojums</string>
     <string name="weldmail_compose_no_account">Nav pieejama e-pasta konta</string>
+    <string name="weldmail_compose_no_signature">Nav paraksta</string>
     <string name="weldmail_compose_numbered_list">Numurēts saraksts</string>
     <string name="weldmail_compose_original_message">Oriģinālais ziņojums</string>
     <string name="weldmail_compose_photo_library">Foto bibliotēka</string>
@@ -100,6 +101,7 @@
     <string name="weldmail_compose_sending">Sūta…</string>
     <string name="weldmail_compose_sent">E-pasts nosūtīts</string>
     <string name="weldmail_compose_show_quoted">Rādīt citēto tekstu</string>
+    <string name="weldmail_compose_signature">Paraksts</string>
     <string name="weldmail_compose_subject">Tēma</string>
     <string name="weldmail_compose_take_photo">Uzņemt foto</string>
     <string name="weldmail_compose_to">Līdz</string>
@@ -398,7 +400,14 @@
         <item quantity="other">%1$d izmaiņas gaida</item>
     </plurals>
     <string name="weldmail_settings_send_now">Sinhronizēt tagad</string>
+    <string name="weldmail_settings_signatures">Paraksti</string>
     <string name="weldmail_settings_subscriptions">Abonementi</string>
+    <string name="weldmail_signatures_about">The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.</string>
+    <string name="weldmail_signatures_default">Noklusējuma</string>
+    <string name="weldmail_signatures_empty">Vēl nav parakstu</string>
+    <string name="weldmail_signatures_empty_hint">Create one in WeldSuite on the web and it shows up here and when you write an email.</string>
+    <string name="weldmail_signatures_manage_on_web">Manage on the web</string>
+    <string name="weldmail_signatures_title">Paraksti</string>
     <string name="weldmail_snooze_in_four_hours">Pēc 4 stundām</string>
     <string name="weldmail_snooze_in_one_hour">Pēc 1 stundas</string>
     <string name="weldmail_snooze_next_monday">Nākamā pirmdiena</string>

@@ -2,7 +2,10 @@
 
 Black-box flows for the native WeldDesk apps (`apps/ios/Apps/WeldDesk`,
 `apps/android/apps/welddesk`). They select on accessibility identifiers,
-which are the Android test tags too, so one flow runs on both. The Expo app
+which are the Android test tags too, so one flow runs on both. Where the
+apps differ (iOS has no tab bar: Open, Closed and the sort are in the inbox
+header's filter menu, search is its own screen and settings are in the
+account menu), a step runs per platform with `runFlow: when: platform:`. The Expo app
 had no flows; these cover its main paths: the inbox's filters, sort and
 search; a conversation's note, reply, close / reopen and assignment; and
 settings with sign-out.

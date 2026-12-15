@@ -217,8 +217,11 @@ dedicated server on the vSwitch, or a bare-metal server. The module renders
 their machine configs and puts them behind the load balancers by private IP,
 which Hetzner allows for a dedicated server in the load balancer's network,
 inside its vSwitch subnet. Control planes go on the API load balancer;
-general workers, and control planes on a cluster without general workers, go
-on the ingress one (`ingress` overrides it).
+general workers go on the ingress one, and the control planes, cloud and
+external, while no worker takes ingress. `ingress` overrides it: `false` on a
+general worker keeps the control planes on the ingress load balancer, so
+workers can join a running cluster before ingress, and the controller's pods,
+move to them.
 
 ```hcl
 private_mtu = 1400   # every cloud node's eth1; see below
@@ -275,6 +278,11 @@ external_nodes = {
   in `mail_nodes` and `mail_dns_records` under `public_name`. Its PTR is set
   wherever the address lives (Robot, for a failover IP); a LiveKit node's
   `public_ipv4` goes into `livekit_ipv4`.
+- Two nodes may share a `public_ipv4` that moves between servers, such as a
+  Hetzner failover IP: a node and a cold standby on the other server, of
+  which only the one the address is routed to runs. They need the same
+  `mail`, `public_name` and `livekit`, and the outputs list the address
+  once.
 - The Hetzner firewalls don't cover these nodes; their own host's firewall
   does.
 

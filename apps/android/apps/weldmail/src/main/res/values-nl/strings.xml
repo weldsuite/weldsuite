@@ -73,6 +73,7 @@
     <string name="weldmail_compose_italic">Cursief</string>
     <string name="weldmail_compose_new_title">Nieuw bericht</string>
     <string name="weldmail_compose_no_account">Geen e-mailaccount beschikbaar</string>
+    <string name="weldmail_compose_no_signature">Geen handtekening</string>
     <string name="weldmail_compose_numbered_list">Genummerde lijst</string>
     <string name="weldmail_compose_original_message">Oorspronkelijk bericht</string>
     <string name="weldmail_compose_photo_library">Fotobibliotheek</string>
@@ -99,6 +100,7 @@
     <string name="weldmail_compose_sending">Versturen…</string>
     <string name="weldmail_compose_sent">E-mail verstuurd</string>
     <string name="weldmail_compose_show_quoted">Geciteerde tekst tonen</string>
+    <string name="weldmail_compose_signature">Handtekening</string>
     <string name="weldmail_compose_subject">Onderwerp</string>
     <string name="weldmail_compose_take_photo">Foto maken</string>
     <string name="weldmail_compose_to">Aan</string>
@@ -386,7 +388,14 @@
         <item quantity="other">%1$d wijzigingen in de wachtrij</item>
     </plurals>
     <string name="weldmail_settings_send_now">Nu synchroniseren</string>
+    <string name="weldmail_settings_signatures">Handtekeningen</string>
     <string name="weldmail_settings_subscriptions">Abonnementen</string>
+    <string name="weldmail_signatures_about">De handtekeningen die je onder je e-mails kunt zetten. Je maakt en bewerkt ze in WeldSuite op het web.</string>
+    <string name="weldmail_signatures_default">Standaard</string>
+    <string name="weldmail_signatures_empty">Nog geen handtekeningen</string>
+    <string name="weldmail_signatures_empty_hint">Maak er een in WeldSuite op het web, dan verschijnt hij hier en wanneer je een e-mail schrijft.</string>
+    <string name="weldmail_signatures_manage_on_web">Beheren op het web</string>
+    <string name="weldmail_signatures_title">Handtekeningen</string>
     <string name="weldmail_snooze_in_four_hours">Over 4 uur</string>
     <string name="weldmail_snooze_in_one_hour">Over 1 uur</string>
     <string name="weldmail_snooze_next_monday">Volgende maandag</string>

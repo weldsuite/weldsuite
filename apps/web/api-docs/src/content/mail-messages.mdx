@@ -450,6 +450,7 @@ The single read returns the other stored fields of the message too (`inReplyTo`,
 
     <Properties>
       <Property name="replyAll" type="boolean">Reply to all original recipients. Default `false`.</Property>
+      <Property name="signature" type="string">`default`, `none` or a signature id (`msig_...`). Left out means `none`: nothing is added to a message you send. `default` adds the default email signature for this mailbox that the key's owner may use, after the body (a workspace key gets the company signature). See [Signatures](/sending-mail#signatures).</Property>
       <Property name="attachmentIds" type="string[]">Up to 20 upload ids from [Upload an attachment](/mail-attachments#upload-an-attachment).</Property>
     </Properties>
 
@@ -521,6 +522,7 @@ The single read returns the other stored fields of the message too (`inReplyTo`,
       <Property name="attachmentIds" type="string[]">Up to 20 extra files, as upload ids from [Upload an attachment](/mail-attachments#upload-an-attachment).</Property>
       <Property name="excludeAttachmentIds" type="string[]">Ids of the original's attachments (`attach_...`) to leave out, up to 100.</Property>
       <Property name="asAttachment" type="boolean">Attach the original as an `.eml` file instead of quoting it.</Property>
+      <Property name="signature" type="string">`default`, `none` or a signature id (`msig_...`). Left out means `none`: nothing is added to a message you send. `default` adds the default email signature for this mailbox that the key's owner may use, after your note (a workspace key gets the company signature). Whether it sits before or after the quoted original follows the signature's position setting. See [Signatures](/sending-mail#signatures).</Property>
     </Properties>
 
     ### Optional headers

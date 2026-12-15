@@ -1,49 +1,93 @@
 ---
-title: Connect an email account
-description: Link Gmail or Microsoft email to WeldMail.
+title: Add an email address
+description: Create a mailbox in WeldMail on your workspace's free WeldMail domain or on a domain you own.
 ---
 
-Connect your mailbox so messages sync into WeldMail. {% .lead %}
+Every mailbox in WeldMail is hosted by WeldSuite. You create one on your workspace's free WeldMail domain or on your own domain, and it is ready to send and receive straight away. {% .lead %}
 
-{% callout title="Admin setup" %}
-Workspace admins enable WeldMail and allowed providers under **Settings → WeldMail** before users can connect. If you do not see connect options, ask an admin.
+{% callout title="Gmail and Microsoft 365 mailboxes" %}
+WeldMail does not connect to mailboxes hosted elsewhere, such as Gmail or Microsoft 365. To receive your domain's mail in WeldMail, move the domain's mail to WeldMail as described in [Use your own domain](/weldmail/custom-domain).
 {% /callout %}
 
 ---
 
-## Connect your mailbox
+## Before you start
 
-1. Open **Settings** from the app rail (or your profile menu).
-2. Go to **WeldMail** (or **Email accounts**).
-3. Click **Add account** or **Connect Gmail / Microsoft**.
-4. Sign in with the provider and approve access when prompted.
-5. Wait for the initial sync — recent mail appears in **WeldMail → Inbox**.
-
-Repeat for additional accounts if your workspace allows multiple connections per user.
+- You need permission to create mail accounts. If you do not see **Add Email**, ask a workspace admin. See [Team and permissions](/settings/team-and-permissions).
+- Your plan sets how many mailboxes the workspace can have. When the limit is reached, **Add Email** is greyed out.
 
 ---
 
-## Choose default send address
+## Create a free WeldMail address
 
-If you connected more than one account:
+Every workspace has its own subdomain on `weldmail.eu`, such as `yourworkspace.weldmail.eu`. Addresses on it need no DNS set-up.
 
-1. Open **WeldMail**.
-2. Use the account switcher in the sidebar or header.
-3. Set which address **new messages** send from in settings or the compose window.
+1. Open **Settings → Apps → WeldMail**. The **Accounts** tab opens.
+2. Click **Add Email** and choose **WeldMail Address**.
+3. Under **Choose your address**, type the part before the `@`, at least three characters. WeldMail checks it and shows **Address is available!** when you can have it.
+4. Enter a **Display Name**: the name people see when you write to them.
+5. Click **Create address**.
+
+If your workspace has no mailbox yet, opening **WeldMail** takes you to the same choice.
+
+{% callout title="Free addresses have a lower limit for new contacts" %}
+Addresses on `weldmail.eu` share their reputation with other workspaces, so they can write first to at most 20 new people a day. Use your own domain for most business mail. See [Sending limits](/weldmail/sending-limits).
+{% /callout %}
+
+---
+
+## Create an address on your own domain
+
+The domain must be verified for WeldMail first. See [Use your own domain](/weldmail/custom-domain).
+
+1. Open **Settings → Apps → WeldMail** and click **Add Email**.
+2. Choose **Custom Domain Email**.
+3. Under **Select Domain**, pick the domain. The list shows domains verified on the **Domains** tab and domains that are active in [WeldHost](/weldhost).
+4. Enter the **Email Name**, the part before the `@`, and a **Display Name**.
+5. Choose who can open the mailbox:
+   - Switch on **Shared account** to let every workspace member read it.
+   - Or leave it off and pick the **Assigned users** who can.
+6. Click **Create Email**.
+
+If no domain is ready, the dialog offers **Add your domain**, which opens the **Domains** tab.
+
+---
+
+## Your default mailbox
+
+With more than one mailbox, the account switcher at the top of the WeldMail sidebar lists them all.
+
+- Click a mailbox to open it, or **All Accounts** to see every mailbox in one inbox.
+- Click the star next to a mailbox (**Set as default**) to make it your default. WeldMail opens on your default mailbox. Without a default, it opens on the mailbox you used last.
+- **Add account** in the switcher takes you to **Settings → Apps → WeldMail**.
+
+---
+
+## Change or delete a mailbox
+
+On the **Accounts** tab, open a mailbox's menu:
+
+| Action | What it does |
+| --- | --- |
+| **Edit account** | Change the **Display name** shown on outgoing mail |
+| **Manage Access** | Choose who can open the mailbox, see [Shared mailboxes and groups](/weldmail/shared-mailboxes) |
+| **AI Settings** | Set the instructions, tone and length WeldMail AI uses for this mailbox, see [WeldMail AI](/weldmail/ai) |
+| **Delete account** | Remove the mailbox and all its mail. This cannot be undone. |
 
 ---
 
 ## Troubleshooting
 
-| Issue | What to try |
+| Message | What to do |
 | --- | --- |
-| OAuth window closes without connecting | Retry; ensure pop-ups are allowed |
-| Old mail missing | Sync may be limited to recent months — check admin sync settings |
-| Send fails | Verify the account is still connected in Settings |
+| **Address not available** | Someone already has it. Try another one. |
+| You don't have a verified domain yet | Add the domain on the **Domains** tab and publish its DNS records. |
+| The domain already has an inbound mail (MX) record | WeldMail can only receive a domain's mail when it is the domain's only mail provider. Remove the other MX record at your DNS provider and try again. |
 
 ---
 
 ## Next steps
 
 - [Send and reply to email](/weldmail/send-email)
-- [WeldMail overview](/weldmail)
+- [Use your own domain](/weldmail/custom-domain)
+- [Shared mailboxes and groups](/weldmail/shared-mailboxes)

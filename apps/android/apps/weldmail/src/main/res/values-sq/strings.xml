@@ -73,6 +73,7 @@
     <string name="weldmail_compose_italic">Kursiv</string>
     <string name="weldmail_compose_new_title">Mesazh i ri</string>
     <string name="weldmail_compose_no_account">Nuk ka llogari e-mail të disponueshme</string>
+    <string name="weldmail_compose_no_signature">Pa nënshkrim</string>
     <string name="weldmail_compose_numbered_list">Listë e numëruar</string>
     <string name="weldmail_compose_original_message">Mesazhi origjinal</string>
     <string name="weldmail_compose_photo_library">Galeria e fotove</string>
@@ -99,6 +100,7 @@
     <string name="weldmail_compose_sending">Po dërgohet…</string>
     <string name="weldmail_compose_sent">Emaili u dërgua</string>
     <string name="weldmail_compose_show_quoted">Shfaq tekstin e cituar</string>
+    <string name="weldmail_compose_signature">Nënshkrimi</string>
     <string name="weldmail_compose_subject">Subjekti</string>
     <string name="weldmail_compose_take_photo">Bëj foto</string>
     <string name="weldmail_compose_to">Deri</string>
@@ -386,7 +388,14 @@
         <item quantity="other">%1$d ndryshime në pritje</item>
     </plurals>
     <string name="weldmail_settings_send_now">Sinkronizo tani</string>
+    <string name="weldmail_settings_signatures">Nënshkrimet</string>
     <string name="weldmail_settings_subscriptions">Abonimet</string>
+    <string name="weldmail_signatures_about">The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.</string>
+    <string name="weldmail_signatures_default">E paracaktuar</string>
+    <string name="weldmail_signatures_empty">Ende pa nënshkrime</string>
+    <string name="weldmail_signatures_empty_hint">Create one in WeldSuite on the web and it shows up here and when you write an email.</string>
+    <string name="weldmail_signatures_manage_on_web">Manage on the web</string>
+    <string name="weldmail_signatures_title">Nënshkrimet</string>
     <string name="weldmail_snooze_in_four_hours">Pas 4 orësh</string>
     <string name="weldmail_snooze_in_one_hour">Pas 1 ore</string>
     <string name="weldmail_snooze_next_monday">E hëna e ardhshme</string>

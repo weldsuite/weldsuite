@@ -302,7 +302,9 @@
     "scheduled": "Az e-mail ütemezve: {time}",
     "sending": "Küldés…",
     "formatting": "Formázás",
-    "scheduleFor": "Ütemezés · {time}"
+    "scheduleFor": "Ütemezés · {time}",
+    "signature": "Aláírás",
+    "noSignature": "Nincs aláírás"
   },
   "writeAi": {
     "title": "Írás AI-val",
@@ -451,7 +453,16 @@
       "other": "{count} módosítás vár"
     },
     "sendNow": "Szinkronizálás most",
-    "outboxDescription": "Amit offline végez, az a telefonon marad, és újra online állapotban elküldődik."
+    "outboxDescription": "Amit offline végez, az a telefonon marad, és újra online állapotban elküldődik.",
+    "signatures": "Aláírások"
+  },
+  "signatures": {
+    "title": "Aláírások",
+    "default": "Alapértelmezett",
+    "about": "The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.",
+    "manageOnWeb": "Manage on the web",
+    "empty": "Még nincsenek aláírások",
+    "emptyHint": "Create one in WeldSuite on the web and it shows up here and when you write an email."
   },
   "subscriptions": {
     "title": "Előfizetések",

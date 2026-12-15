@@ -318,7 +318,9 @@
     "scheduled": "Ліст запланаваны на {time}",
     "sending": "Адпраўка…",
     "formatting": "Фарматаванне",
-    "scheduleFor": "Запланаваць · {time}"
+    "scheduleFor": "Запланаваць · {time}",
+    "signature": "Подпіс",
+    "noSignature": "Без подпісу"
   },
   "writeAi": {
     "title": "Напісаць з AI",
@@ -475,7 +477,16 @@
       "other": "{count} змены чакае"
     },
     "sendNow": "Сінхранізаваць зараз",
-    "outboxDescription": "Тое, што вы робіце па-за сеткай, захоўваецца на гэтым тэлефоне і адпраўляецца, калі вы вернецеся ў сетку."
+    "outboxDescription": "Тое, што вы робіце па-за сеткай, захоўваецца на гэтым тэлефоне і адпраўляецца, калі вы вернецеся ў сетку.",
+    "signatures": "Подпісы"
+  },
+  "signatures": {
+    "title": "Подпісы",
+    "default": "Па змаўчанні",
+    "about": "The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.",
+    "manageOnWeb": "Manage on the web",
+    "empty": "Подпісаў пакуль няма",
+    "emptyHint": "Create one in WeldSuite on the web and it shows up here and when you write an email."
   },
   "subscriptions": {
     "title": "Падпіскі",

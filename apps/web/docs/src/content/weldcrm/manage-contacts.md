@@ -1,32 +1,59 @@
 ---
-title: Manage contacts
-description: Add and organize people and companies in WeldCRM.
+title: Companies and people
+description: Add companies and people to WeldCRM one at a time, from a file or automatically, and keep their details up to date.
 ---
 
-Create and maintain the people and companies your team sells to and supports. {% .lead %}
+Companies and people are the heart of WeldCRM. Add them by hand, import them from a spreadsheet, or let WeldCRM add the people your team already emails and meets. {% .lead %}
 
 ---
 
-## Open the contacts area
+## Open companies or people
 
 1. Open **WeldCRM** from the app rail.
-2. Use the module sidebar to choose **People** or **Companies** (or a custom list you created).
-3. The main table shows names, status, owner, and key fields.
+2. Click **Companies** or **People** in the sidebar.
 
-Click a row to open the record in a side panel without losing your place in the list.
+Each opens a table of records. Click a row to open the record in a side panel without losing your place in the table. See [Record pages](/weldcrm/record-pages).
 
 ---
 
 ## Add a person
 
-1. Click **New person** on the People list.
-2. Enter first name, last name, email, job title, and phone as needed.
+1. On **People**, click **New person**.
+2. Fill in the fields in the **Add person** dialog. A person needs at least a first name, a last name or an email address.
 3. Click **Create person**.
-4. Click the new row to open the record in a side panel. Link the person to a company from the **Companies** tab and add more details there.
+
+{% figure src="/images/help/weldcrm-add-person.png" alt="Add person dialog filled in for Taylor Brooks with an email address, a direct phone number and the job title Head of Operations, with Create person at the bottom" caption="The Add person dialog, filled in for a new contact." /%}
+
+If someone with the same email address is already in WeldCRM, the dialog says so and offers **Open existing person** instead of making a duplicate.
 
 {% video src="/videos/help/weldcrm-manage-contacts.mp4" poster="/videos/help/weldcrm-manage-contacts.jpg" title="Add a contact in WeldCRM" caption="Create a person from the People list and open the new record." /%}
 
-You can also create a person from inside a company record or import contacts with **Import/Export** on the list.
+To link the person to a company, open their record, go to the **Companies** tab and click **Add company**.
+
+---
+
+## Add a company
+
+1. On **Companies**, click **New company**.
+2. Enter at least the company name in the **Add company** dialog, plus any other details you have.
+3. Click **Save company**.
+
+A new company starts with the status Prospect. To add people to it, open the company, go to the **People** tab and click **Add person**.
+
+{% callout title="Which fields the dialogs show" %}
+The fields in **Add person** and **Add company** come from your object templates. An admin can change them in **Settings → Object Templates**, and add fields of your own in **Settings → Custom Fields**.
+{% /callout %}
+
+---
+
+## Import from a spreadsheet
+
+1. On **Companies** or **People**, click **Import/Export** and choose **Import CSV/Excel**.
+2. Drop a CSV or Excel file of up to 50,000 rows, or click **Download template** first for a file with the right columns.
+3. Under **Match your columns**, check which WeldCRM field each column of your file fills. Choose **Skip this column** for anything you don't want to import.
+4. Click **Import**. The button shows how many rows will be imported.
+
+Rows that match an existing record are updated instead of added twice. WeldCRM matches on Party code first, then on email address. Each person row needs a Party code, an email address or a first name; each company row needs a Party code, a name or an email address.
 
 ---
 
@@ -34,44 +61,42 @@ You can also create a person from inside a company record or import contacts wit
 
 WeldCRM adds the people your team works with by itself, so nobody has to click **Add to CRM**. It is on by default; an admin can turn it off, or switch off a source, in **Settings → Apps → WeldCRM → Auto-add**.
 
-- **Email**: people you email, and people who reply to an email you sent. Someone who only writes in is not added until you answer.
-- **Meetings**: people outside your workspace you invite to a WeldMeet meeting.
-- **Helpdesk**: customers an agent has replied to in WeldDesk.
+- **WeldMail**: people you email, and people who reply to an email you sent. Someone who only writes in is not added until you answer.
+- **WeldMeet**: people outside your workspace you invite to a WeldMeet meeting.
+- **WeldDesk**: customers an agent has replied to in WeldDesk.
 
 Colleagues, your own email domains and automated senders such as `noreply@` are never added. Turn on **Also add their company** to link each person to the company of their email domain (jan@acme.com goes to Acme, which is created if it isn't in WeldCRM yet). Free email addresses such as gmail.com never become a company.
 
-Auto-add is available on WeldSuite EU and self-hosted installs.
+A person WeldSuite knows from email or the helpdesk but who is not in your CRM yet shows **Add to CRM** on their record. Click it to add them.
 
 ---
 
-## Add a company
+## Mark a lead
 
-1. Go to **Companies** in the sidebar.
-2. Click **New company**.
-3. Fill in name, website, industry, and address fields your workspace uses.
-4. Save, then link people from the company's **Contacts** tab.
+WeldCRM has no separate lead list: a lead is a person with the **Lead** box ticked.
 
----
+1. On **People**, open **View settings** and show the **Lead** column.
+2. Tick **Lead** for the people you are qualifying.
+3. Sort on the **Lead** column to bring them to the top, or select them and click **Add to list** to keep them together.
 
-## Log notes and activity
+When a lead becomes a real opportunity, open their company and add a deal from the **Deals** tab. See [Pipelines and deals](/weldcrm/sales-pipeline).
 
-1. Open a contact or company from the list.
-2. Use the **Notes** tab (or activity timeline) in the panel.
-3. Write what happened on a call or meeting and save.
-
-Notes are visible to teammates with access to that record.
+To find new leads outside your CRM, use [WeldData](/welddata).
 
 ---
 
-## Search and filter
+## Edit, archive or delete
 
-- Use the **search** box on any list for name, email, or company.
-- Add **filters** for status, owner, tags, or custom fields.
-- Save frequent filters as **lists** in the sidebar for one-click access.
+- **Edit in the table**: click a cell and type. Changes are saved as you go.
+- **Edit in the record**: open the record and change a field on the **Details** tab.
+- **Archive**: in the record's more actions menu, choose **Archive**. An archived record shows a banner with **Unarchive** to bring it back.
+- **Delete**: choose **Delete** in the record's more actions menu, or select rows in the table and delete them from the selection bar.
 
 ---
 
 ## Next steps
 
-- [Work a sales pipeline](/weldcrm/sales-pipeline) — attach contacts to deals
-- [WeldCRM overview](/weldcrm)
+- [Record pages](/weldcrm/record-pages)
+- [Lists, filters and views](/weldcrm/lists-and-views)
+- [Pipelines and deals](/weldcrm/sales-pipeline)
+- [WeldCRM settings](/weldcrm/settings)

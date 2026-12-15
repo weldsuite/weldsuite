@@ -108,6 +108,10 @@ Sends an email from the connected Gmail account. Fill in **To** (comma-separated
 
 ## GitHub
 
+{% callout title="Not on weldsuite.eu yet" type="warning" %}
+The GitHub integration isn't offered on weldsuite.eu yet, so GitHub steps can't be connected there. Slack, Gmail, Google Sheets and Google Calendar steps work.
+{% /callout %}
+
 WeldConnect uses the same GitHub App that WeldFlow uses for issue and pull request sync. There is no separate sign-in.
 
 ### Before you start

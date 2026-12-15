@@ -1,0 +1,1 @@
+ALTER TABLE "mail_signatures" ALTER COLUMN "position" SET DEFAULT 'above';

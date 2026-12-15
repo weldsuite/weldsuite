@@ -2130,6 +2130,8 @@ export const weldconnect = {
     },
     skipIfEmailExists: 'Ignorer si une entreprise avec cet e-mail existe',
     skipIfEmailExistsDesc: 'Réutiliser l’entreprise existante au lieu de créer un doublon',
+    includeSignature: 'Ajouter la signature',
+    includeSignatureDesc: 'Ajoute la signature par défaut de la boîte d’envoi : dans un workflow, une signature partagée avec tout le monde ; dans une séquence, celle du propriétaire de la séquence',
     customerVariablesHint: 'Utilisez {{trigger.record.<field>}} pour copier des données de l’enregistrement qui a démarré le workflow.',
     contactNameOrEmail: 'Nom ou e-mail',
     contactToUpdate: 'Contact à mettre à jour',

@@ -5,6 +5,7 @@ import { PermissionProvider } from '@weldsuite/permissions/react';
 import { PreviewInstalledAppsProvider } from '@/contexts/preview-installed-apps-context';
 import { PreviewModeProvider, type PreviewMode } from '@/contexts/preview-mode-context';
 import { PlatformShell } from '@/components/layout/platform-shell';
+import { CallProvider } from '@/contexts/call-context';
 import HelpdeskLayout from '@/app/welddesk/layout';
 import { previewInstalledApps } from '@/app/preview/help-docs/fixtures';
 
@@ -22,9 +23,13 @@ export function PreviewWeldDeskShell({ children }: Readonly<{ children: ReactNod
       <PreviewInstalledAppsProvider apps={previewInstalledApps}>
         <PermissionProvider permissions={['*']} isLoading={false} role="OWNER">
           <div data-video-frame className="h-screen w-screen overflow-hidden">
-            <PlatformShell embedded>
-              <HelpdeskLayout>{children}</HelpdeskLayout>
-            </PlatformShell>
+            {/* The conversation header's call button reads the softphone from
+                CallProvider, which the signed-in app shell mounts. */}
+            <CallProvider>
+              <PlatformShell embedded>
+                <HelpdeskLayout>{children}</HelpdeskLayout>
+              </PlatformShell>
+            </CallProvider>
           </div>
         </PermissionProvider>
       </PreviewInstalledAppsProvider>

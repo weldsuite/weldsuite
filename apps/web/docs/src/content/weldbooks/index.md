@@ -1,82 +1,92 @@
 ---
 title: WeldBooks
-description: Invoicing, bills, bank reconciliation, and reports in WeldBooks.
+description: Double-entry accounting for your companies, from invoices and bills to bank lines, VAT returns and reports.
 ---
 
-WeldBooks is accounting for your workspace — sales documents, expenses, ledger, and tax reports. {% .lead %}
+WeldBooks keeps the books of your companies: you send invoices, book bills and receipts, process bank lines, and file your tax returns from the same figures. {% .lead %}
+
+{% figure src="/images/help/weldbooks-dashboard.png" alt="The WeldBooks Overview for Acme Studio B.V., with revenue against last year, the cash balance, and the amounts to receive and to pay" caption="The Overview shows your revenue against last year, your cash balance, and what is still to receive and to pay." /%}
 
 ---
 
 ## What you can do
 
-- **Invoices** and **credit notes** — send to customers, track paid status
-- **Bills** and **purchase orders** — record supplier spend
-- **Bank accounts** — import transactions and reconcile
-- **Chart of accounts** and **journal entries** — double-entry bookkeeping
-- **VAT returns** and **financial reports** — P&L, balance sheet, aged receivables
-- **Moneybird** — optional sync of contacts, sales invoices, products, and purchase invoices. Changes in Moneybird arrive within seconds, and you can choose per object to also send what you create in WeldBooks to Moneybird (see [Connectors](/weldconnect)). Imported documents keep Moneybird’s numbers and do not create journal entries.
-
-The module sidebar starts with **Overview** and **To process**, then groups **Sales**, **Purchases**, **Bank**, **Contacts** and **Reports**. The **Accountant** group holds the books themselves: journal entries, ledger accounts, fiscal periods, the trial balance, annual report, fixed assets and payroll. **Credit notes** are a filter on the **Invoices** list, and customers and suppliers are one **Contacts** list with a role filter.
-
----
-
-## To process
-
-**To process** collects everything in your books that needs a person: bank lines to book, documents to check, bills to approve or pay, overdue invoices, a tax return to file, bank connections to renew, possible duplicates and unapplied credit. Each kind has its own card with a count, the first items and one action ("Process 12 lines", "Check 3 documents"). Open an item to see its record next to the page, or choose **Show all** to page through the rest. The menu shows how many items wait, and the overview links here when something does.
-
-To process is available on the EU and self-hosted editions.
+- **Invoice** customers, send the invoice by e-mail with an online link, and let them pay online with iDEAL, Bancontact or card.
+- **Quote** for work, let the customer accept online, and turn the quote into an invoice.
+- **Repeat** invoices on a schedule, and bill the hours tracked in WeldFlow.
+- **Remind** customers who pay late, automatically or after you approve each reminder.
+- **Collect** purchase invoices and receipts in an inbox that reads them for you.
+- **Approve and pay** bills, with one SEPA file for your bank.
+- **Process bank lines** from statement files or a bank connection, with matches suggested and rules that learn.
+- **Close** periods with lock dates, journal entries and a trial balance.
+- **Report** profit and loss, balance sheet, cash flow, aged receivables and payables, and the general ledger.
+- **File** the Dutch VAT return, the ICP declaration and the annual report for the KvK.
 
 ---
 
-## Typical flow
+## Countries WeldBooks supports
 
-1. Set up **company details** and **tax rates** in settings.
-2. Create **invoices** for your customers.
-3. Record **bills** for expenses.
-4. **Reconcile** bank feeds monthly.
-5. Run **reports** for your accountant.
+Each company in WeldBooks is an **entity**, and every entity follows the rules of one country, its **jurisdiction**. The jurisdiction sets the chart of accounts, the tax rates and the tax screens you get.
 
----
+| Jurisdiction | What you get on top of the basics |
+| --- | --- |
+| Netherlands | VAT return (BTW-aangifte), ICP declaration, small business scheme (KOR), XAF audit file, annual report for the KvK, statutory collection costs on reminders |
+| United States | Sales tax, exemption certificates, sales tax returns, 1099s, checks and ACH payments. See [WeldBooks for US businesses](/weldbooks/us). |
+| India | GST on invoices and the GST return worksheet |
+| Brazil | Tax regimes, NF-e and NFS-e, the monthly apuração and the SPED ECD export |
 
-## Matching payments to invoices and bills
-
-You can match a bank transaction from either side:
-
-- **From the transaction**: open **Banking → Reconciliation** and select the transaction. Besides the suggestions, **Match to invoices** (money in) or **Match to bills or credit notes** (money out) lets you search every open document by number, contact or reference and tick one or more. One customer transfer can pay several invoices at once.
-- **From the invoice or bill**: open its **Payments** tab and choose **Link bank transaction**. WeldBooks lists the unmatched transactions that fit best first.
-
-When the amounts differ, you choose what happens to the difference:
-
-- **The transaction is less** (the bank kept a fee, the customer took a discount): leave the rest open, or mark the documents paid and book the difference to an account such as **Bank costs**.
-- **The transaction is more**: keep the rest as credit for the contact, or book it to an account.
-
-To undo a match, open the payment's menu on the **Payments** tab and choose **Undo bank match**. The transaction goes back to unmatched and, if the match created the payment, every document it paid is open again.
-
-Matching several documents, searching and booking the difference are available on the EU and self-hosted editions.
+You can't create an entity for other countries yet.
 
 ---
 
-## Money that is not a customer payment
+## Find your way around
 
-Do **not** create an invoice when the money did not come from a customer. A payment-processor settlement, fee refund, interest credit, or owner deposit is not sales.
+The WeldBooks sidebar starts with the entity you work in. Click its name to switch to another entity or to create one. Below it:
 
-Book it against a ledger account instead:
+| Menu | What is in it |
+| --- | --- |
+| **Overview** | Today's figures, charts you can arrange, what is due this week |
+| **To process** | Everything that needs a person: bank lines, documents, bills, overdue invoices |
+| **Sales** | **Invoices** (credit notes are a filter here), **Quotes**, **Unbilled time**, **Recurring** |
+| **Purchases** | **Inbox**, **Bills & receipts**, **Pay bills** |
+| **Bank** | **Transactions**, **Accounts**, **Rules**, **Import**, **Bank feeds** |
+| **Contacts** | Customers and suppliers in one list |
+| **Reports** | Profit & loss, balance sheet, the tax return of your country, aged receivables and payables, cash flow, general ledger |
+| **Accountant** | **Questions**, **Journal entries**, **Ledger accounts**, **Fiscal periods**, **Trial balance**, **Annual reports** (Netherlands), **Fixed assets**, **Payroll** |
 
-1. Link the bank (or PayPal) account to a GL account such as **Bank**.
-2. If the line is already on the statement, open **Banking → Reconciliation**, select it, and **Categorize** it — for example **Other income** (a settlement) or **Bank fees** (a refund of processing fees, which reduces that expense).
-3. If it is not on a statement yet, use **Add transaction**, choose **Money in**, and pick the same ledger account so WeldBooks posts it immediately.
-
-You can also post a **journal entry** (debit bank, credit the income or expense account). Categorizing from banking does that for you.
+**To process**, **Inbox** and **Transactions** show how many items wait. Menus that belong to one country only, such as US sales tax, show up only for entities of that country.
 
 ---
 
-## US businesses
+## Guides
 
-For an entity in the United States, WeldBooks adds sales tax, exemption certificates, 1099s, bank feeds, check and ACH payment runs, fixed assets with tax depreciation, payroll imports and a tax return worksheet. Start with [WeldBooks for US businesses](/weldbooks/us).
+| Guide | What it covers |
+| --- | --- |
+| [Set up WeldBooks](/weldbooks/get-started) | Your first entity, business details, numbering, ledger accounts and opening balances |
+| [Overview and To process](/weldbooks/to-process) | The dashboard and the list of things to do |
+| [Invoices and credit notes](/weldbooks/invoices) | Create, finalize and send invoices, record payments, credit notes and write-offs |
+| [Get paid online and send reminders](/weldbooks/get-paid) | The online invoice page, Mollie and payment reminders |
+| [Quotes, recurring invoices and time](/weldbooks/quotes-and-recurring) | Quotes, invoices on a schedule and billing WeldFlow hours |
+| [Contacts](/weldbooks/contacts) | Customers and suppliers, statements and defaults |
+| [Purchases](/weldbooks/purchases) | The inbox, bills and receipts, approval and paying bills |
+| [Bank accounts and transactions](/weldbooks/banking) | Bank accounts, statement imports, processing lines and rules |
+| [Ledger and closing](/weldbooks/ledger) | Ledger accounts, journal entries, fiscal periods and lock dates |
+| [Reports](/weldbooks/financial-reports) | Every report, its options and exports |
+| [Work with your accountant](/weldbooks/accountant) | Questions on records, review marks and access |
+| [Dutch VAT and annual reports](/weldbooks/netherlands) | VAT return, ICP, KOR, audit file and the KvK annual report |
+| [India and Brazil](/weldbooks/india-and-brazil) | GST, NF-e and the apuração |
+| [WeldBooks for US businesses](/weldbooks/us) | Sales tax, 1099s, checks and the other US screens |
+
+---
+
+## Coming from Moneybird
+
+If your books are in Moneybird today, connect it in **Settings** → **Integrations** → **Moneybird**. Contacts, sales invoices, purchase invoices, products and bank data come into a WeldBooks entity you choose, and Moneybird stays the book of record. See [Integrations](/settings/integrations).
 
 ---
 
 ## Next steps
 
-- [WeldBooks for US businesses](/weldbooks/us)
-- [Settings overview](/settings)
+- [Set up WeldBooks](/weldbooks/get-started)
+- [Create your first invoice](/weldbooks/invoices)
+- [Process your bank lines](/weldbooks/banking)

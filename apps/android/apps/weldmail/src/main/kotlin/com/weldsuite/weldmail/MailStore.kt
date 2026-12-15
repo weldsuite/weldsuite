@@ -141,6 +141,7 @@ class MailStore(
     fun clear() {
         workspace = null
         snapshots.clear()
+        signatureCache.clear()
         accountsState.value = emptyList()
         inboxState.value = InboxState()
         labelsState.value = LabelState()
@@ -520,6 +521,26 @@ class MailStore(
         subscriptionCache.remove(accountId)
     }
 
+    // ---------------------------------------------------------------- signatures
+
+    /** The workspace's signatures and when they were read; made on the web, so the app only reads them. */
+    private val signatureCache = mutableMapOf<String, Pair<Long, List<MailSignature>>>()
+
+    /**
+     * The signatures the person may use, kept for five minutes so every
+     * composer that opens doesn't wait for them. [reload] reads them again
+     * (Settings' list, pull to refresh).
+     */
+    suspend fun signaturesCached(reload: Boolean = false): List<MailSignature> {
+        val ws = workspace ?: return emptyList()
+        if (!reload) {
+            signatureCache[ws]?.let { (at, list) -> if (System.currentTimeMillis() - at < SIGNATURES_TTL) return list }
+        }
+        val list = repository.signatures()
+        signatureCache[ws] = System.currentTimeMillis() to list
+        return list
+    }
+
     // ---------------------------------------------------------------- drafts
 
     private var lastDraft: DraftContent? = null
@@ -566,5 +587,6 @@ class MailStore(
         /** Where the phone-only pins were kept, before pins moved to the server. */
         const val LOCAL_PINS = "pinned"
         const val SUBSCRIPTIONS_TTL = 60_000L
+        const val SIGNATURES_TTL = 300_000L
     }
 }

@@ -76,6 +76,7 @@
     <string name="weldmail_compose_italic">Iodálach</string>
     <string name="weldmail_compose_new_title">Teachtaireacht nua</string>
     <string name="weldmail_compose_no_account">Gan cuntas ríomhphoist ar fáil</string>
+    <string name="weldmail_compose_no_signature">Gan síniú</string>
     <string name="weldmail_compose_numbered_list">Liosta uimhrithe</string>
     <string name="weldmail_compose_original_message">An teachtaireacht bhunaidh</string>
     <string name="weldmail_compose_photo_library">Leabharlann grianghraf</string>
@@ -102,6 +103,7 @@
     <string name="weldmail_compose_sending">Ag seoladh…</string>
     <string name="weldmail_compose_sent">Ríomhphost seolta</string>
     <string name="weldmail_compose_show_quoted">Taispeáin an téacs athfhriotail</string>
+    <string name="weldmail_compose_signature">Síniú</string>
     <string name="weldmail_compose_subject">Ábhar</string>
     <string name="weldmail_compose_take_photo">Tóg grianghraf</string>
     <string name="weldmail_compose_to">Chuig</string>
@@ -422,7 +424,14 @@
         <item quantity="other">%1$d athrú ag fanacht</item>
     </plurals>
     <string name="weldmail_settings_send_now">Sioncrónaigh anois</string>
+    <string name="weldmail_settings_signatures">Sínithe</string>
     <string name="weldmail_settings_subscriptions">Síntiúis</string>
+    <string name="weldmail_signatures_about">The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.</string>
+    <string name="weldmail_signatures_default">Réamhshocrú</string>
+    <string name="weldmail_signatures_empty">Gan sínithe go fóill</string>
+    <string name="weldmail_signatures_empty_hint">Create one in WeldSuite on the web and it shows up here and when you write an email.</string>
+    <string name="weldmail_signatures_manage_on_web">Manage on the web</string>
+    <string name="weldmail_signatures_title">Sínithe</string>
     <string name="weldmail_snooze_in_four_hours">Faoi 4 huaire an chloig</string>
     <string name="weldmail_snooze_in_one_hour">Faoi 1 uair an chloig</string>
     <string name="weldmail_snooze_next_monday">Dé Luain seo chugainn</string>

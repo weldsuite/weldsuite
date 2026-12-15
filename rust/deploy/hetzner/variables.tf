@@ -305,8 +305,8 @@ variable "external_nodes" {
       pool: control-plane, general, postgres or mail (default: control-plane for a control plane, general for a worker);
       livekit: runs LiveKit (the node.weldsuite.org/livekit label);
       mail: the mail pool it sends for (the weldsuite.org/mail-pool label; pool = mail also taints it like a dedicated mail node);
-      public_ipv4 and public_name: the address it sends mail (or LiveKit) from and the name its PTR carries, for mail_nodes, mail_dns_records and livekit_ipv4 (default name: <key>.<domain>);
-      ingress: target it from the ingress load balancer (default: general workers, and control planes on a cluster without general workers);
+      public_ipv4 and public_name: the address it sends mail (or LiveKit) from and the name its PTR carries, for mail_nodes, mail_dns_records and livekit_ipv4 (default name: <key>.<domain>); two nodes may share an address that moves between servers (a failover IP: a node and its cold standby on the other server, only one of them running), with the same mail, public_name and livekit;
+      ingress: target it from the ingress load balancer (default: general workers, and control planes while no worker takes ingress; false on a general worker keeps ingress on the control planes while it joins);
       config_patches: more Talos config documents, such as its network (LinkConfig).
     }
     The key becomes the hostname <cluster_name>-<key>. Empty: none.
@@ -376,6 +376,18 @@ variable "external_nodes" {
   validation {
     condition     = alltrue([for node in values(var.external_nodes) : node.public_ipv4 == "" || can(cidrhost("${node.public_ipv4}/32", 0))])
     error_message = "external_nodes: public_ipv4 is an IPv4 address."
+  }
+
+  # One address has one PTR and one job: nodes that share it (a failover IP,
+  # routed to whichever server runs the node) are copies of one node.
+  validation {
+    condition = alltrue(flatten([
+      for a in values(var.external_nodes) : [
+        for b in values(var.external_nodes) :
+        a.public_ipv4 == "" || a.public_ipv4 != b.public_ipv4 || (a.mail == b.mail && a.public_name == b.public_name && a.livekit == b.livekit)
+      ]
+    ]))
+    error_message = "external_nodes: nodes that share a public_ipv4 (a node and its standby behind a failover IP) need the same mail, public_name and livekit."
   }
 }
 

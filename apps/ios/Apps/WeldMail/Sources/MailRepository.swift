@@ -438,6 +438,18 @@ final class MailRepository {
         }
     }
 
+    // MARK: Signatures
+
+    /// The signatures the person may put under a mail, theirs and the shared ones (made and edited on the web).
+    func signatures() async throws -> [MailSignature] {
+        try await call {
+            switch try await client().listMailSignatures(query: .init(usable: true, limit: 100)) {
+            case let .ok(ok): return try ok.body.json.data.filter { $0.deletedAt == nil }.map(Self.signature)
+            case let .default(status, response): throw APIError(status: status, code: try? response.body.json.error.code)
+            }
+        }
+    }
+
     // MARK: New mailboxes
 
     func weldmailDomain() async throws -> String {
@@ -586,6 +598,21 @@ final class MailRepository {
             spfStatus: it.spfStatus,
             dkimStatus: it.dkimStatus,
             dmarcStatus: it.dmarcStatus
+        )
+    }
+
+    private static func signature(_ it: Components.Schemas.MailSignature) -> MailSignature {
+        MailSignature(
+            id: it.id,
+            name: it.name,
+            content: it.content,
+            isDefault: it.isDefault,
+            isPersonal: it._type == "personal",
+            accountIDs: it.accountIds ?? [],
+            includeInReplies: it.includeInReplies,
+            includeInForwards: it.includeInForwards,
+            position: it.position == "below" ? .below : .above,
+            isCompany: it._type == "company"
         )
     }
 

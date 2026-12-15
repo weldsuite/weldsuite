@@ -73,6 +73,7 @@
     <string name="weldmail_compose_italic">Skáletrað</string>
     <string name="weldmail_compose_new_title">Ný skilaboð</string>
     <string name="weldmail_compose_no_account">Enginn tölvupóstreikningur tiltækur</string>
+    <string name="weldmail_compose_no_signature">Engin undirskrift</string>
     <string name="weldmail_compose_numbered_list">Númeraður listi</string>
     <string name="weldmail_compose_original_message">Upprunaleg skilaboð</string>
     <string name="weldmail_compose_photo_library">Myndasafn</string>
@@ -99,6 +100,7 @@
     <string name="weldmail_compose_sending">Sendi…</string>
     <string name="weldmail_compose_sent">Tölvupóstur sendur</string>
     <string name="weldmail_compose_show_quoted">Sýna tilvitnaðan texta</string>
+    <string name="weldmail_compose_signature">Undirskrift</string>
     <string name="weldmail_compose_subject">Efni</string>
     <string name="weldmail_compose_take_photo">Taka mynd</string>
     <string name="weldmail_compose_to">Til</string>
@@ -386,7 +388,14 @@
         <item quantity="other">%1$d breytingar bíða</item>
     </plurals>
     <string name="weldmail_settings_send_now">Samstilla núna</string>
+    <string name="weldmail_settings_signatures">Undirskriftir</string>
     <string name="weldmail_settings_subscriptions">Áskriftir</string>
+    <string name="weldmail_signatures_about">The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.</string>
+    <string name="weldmail_signatures_default">Sjálfgefið</string>
+    <string name="weldmail_signatures_empty">Engar undirskriftir enn</string>
+    <string name="weldmail_signatures_empty_hint">Create one in WeldSuite on the web and it shows up here and when you write an email.</string>
+    <string name="weldmail_signatures_manage_on_web">Manage on the web</string>
+    <string name="weldmail_signatures_title">Undirskriftir</string>
     <string name="weldmail_snooze_in_four_hours">Eftir 4 klukkustundir</string>
     <string name="weldmail_snooze_in_one_hour">Eftir 1 klukkustund</string>
     <string name="weldmail_snooze_next_monday">Næsta mánudag</string>

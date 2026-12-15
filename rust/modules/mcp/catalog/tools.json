@@ -6054,7 +6054,7 @@
    "definition": {
     "name": "create_mail_draft",
     "title": "Create mail draft",
-    "description": "Compose an email and save it to the account's Drafts folder. It is NOT sent — the user reviews and sends it from WeldMail. To draft a reply, pass the original email's messageId as inReplyTo and its record id as originalMessageId, and set isReply.",
+    "description": "Compose an email and save it to the account's Drafts folder. It is NOT sent — the user reviews and sends it from WeldMail. To draft a reply, pass the original email's messageId as inReplyTo and its record id as originalMessageId, and set isReply. The user's default email signature is added after the body unless you pass signature \"none\".",
     "inputSchema": {
      "type": "object",
      "properties": {
@@ -6142,6 +6142,11 @@
       "isForward": {
        "type": "boolean",
        "description": "Mark the draft as a forward"
+      },
+      "signature": {
+       "type": "string",
+       "maxLength": 64,
+       "description": "Email signature to add after the body. \"default\" (the default when omitted) adds the user's default signature for this mailbox; \"none\" leaves it out (use it when the body already ends with a sign-off or signature); or pass a signature id (msig_...) the user may use"
       }
      },
      "required": [

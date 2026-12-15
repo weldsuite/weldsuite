@@ -302,7 +302,9 @@
     "scheduled": "E-Mail geplangt fir {time}",
     "sending": "Gëtt geschéckt…",
     "formatting": "Formatéierung",
-    "scheduleFor": "Plangen · {time}"
+    "scheduleFor": "Plangen · {time}",
+    "signature": "Ennerschrëft",
+    "noSignature": "Keng Ennerschrëft"
   },
   "writeAi": {
     "title": "Mat KI schreiwen",
@@ -451,7 +453,16 @@
       "other": "{count} Ännerunge waarden"
     },
     "sendNow": "Elo synchroniséieren",
-    "outboxDescription": "Wat Dir offline maacht, bleift op dësem Telefon a gëtt geschéckt, wann Dir erëm online sidd."
+    "outboxDescription": "Wat Dir offline maacht, bleift op dësem Telefon a gëtt geschéckt, wann Dir erëm online sidd.",
+    "signatures": "Ennerschrëften"
+  },
+  "signatures": {
+    "title": "Ennerschrëften",
+    "default": "Standard",
+    "about": "The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.",
+    "manageOnWeb": "Manage on the web",
+    "empty": "Nach keng Ennerschrëften",
+    "emptyHint": "Create one in WeldSuite on the web and it shows up here and when you write an email."
   },
   "subscriptions": {
     "title": "Abonnementer",

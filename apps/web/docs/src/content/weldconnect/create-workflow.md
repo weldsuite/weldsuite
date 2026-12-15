@@ -2,12 +2,6 @@
 title: Create a workflow
 description: Build a WeldConnect workflow in the visual editor, use variables, test it and publish it.
 screenshots_todo:
-  - file: weldconnect-create-workflow-dialog.png
-    shows: Workflows page with the Create Workflow dialog open (Workflow Name filled in)
-  - file: weldconnect-choose-trigger.png
-    shows: Empty editor canvas showing the "Choose a trigger" tiles (Entity Event, Schedule, Workflow Complete, Webhook)
-  - file: weldconnect-add-step.png
-    shows: The Add Step popover open on the canvas, with the Communication / Data / Logic & Flow / Integration / AI categories
   - file: weldconnect-variable-picker.png
     shows: A step's settings panel with the Variables picker open on Trigger Data
   - file: weldconnect-test-dialog.png
@@ -31,6 +25,8 @@ Build a workflow in the visual editor: pick a trigger, add steps, try it with a 
 2. Click **New Workflow**.
 3. Enter a **Workflow Name** (for example "Welcome new leads") and create it.
 
+{% figure src="/images/help/weldconnect-create-workflow-dialog.png" alt="Create Workflow dialog over the Workflows page, with Welcome new leads typed as the Workflow Name" caption="Name the workflow and click Create Workflow; the editor opens next." /%}
+
 The editor opens. It has three tabs: **Editor** (the canvas), **Executions** (this workflow's runs) and **Settings**.
 
 ---
@@ -48,6 +44,8 @@ An empty canvas shows **Choose a trigger**. Pick one:
 
 Fill in the trigger's settings in the side panel. [Triggers](/weldconnect/triggers) explains each one.
 
+{% figure src="/images/help/weldconnect-choose-trigger.png" alt="Empty workflow editor showing Choose a trigger with Entity Event, Schedule, After another workflow and Webhook tiles" caption="A new workflow starts with Choose a trigger; the checklist on the right shows the trigger still needs setting up." /%}
+
 ---
 
 ## Add steps
@@ -56,6 +54,8 @@ Fill in the trigger's settings in the side panel. [Triggers](/weldconnect/trigge
 2. Search or browse the categories: **Communication**, **Data**, **Logic & Flow**, **Integration** and **AI**.
 3. Pick a step. Its settings open in the side panel.
 4. Fill in the required fields. A step that still misses something shows **Setup required** on the canvas, and the toolbar shows how many steps are left **to set up**.
+
+{% figure src="/images/help/weldconnect-add-step.png" alt="Workflow editor with the Add Step panel open, listing Communication and Data steps, and a new step placeholder on the canvas" caption="The Add Step panel lists the steps by category; the dashed box on the canvas shows where the new step goes." /%}
 
 Steps run top to bottom. A **Condition** splits the flow into **If true** and **If false** branches, and a **Loop** has a **For each item** branch; see [Logic steps](/weldconnect/logic-steps). To continue after a condition or loop, select it and click **Add step after this condition** (or **Add step after this loop**).
 

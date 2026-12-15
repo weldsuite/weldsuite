@@ -326,7 +326,9 @@
     "scheduled": "Ríomhphost sceidealta le haghaidh {time}",
     "sending": "Ag seoladh…",
     "formatting": "Formáidiú",
-    "scheduleFor": "Sceidealaigh · {time}"
+    "scheduleFor": "Sceidealaigh · {time}",
+    "signature": "Síniú",
+    "noSignature": "Gan síniú"
   },
   "writeAi": {
     "title": "Scríobh le AI",
@@ -487,7 +489,16 @@
       "other": "{count} athrú ag fanacht"
     },
     "sendNow": "Sioncrónaigh anois",
-    "outboxDescription": "Coinnítear ar an nguthán seo an méid a dhéanann tú as líne agus seoltar é nuair a bheidh tú ar ais ar líne."
+    "outboxDescription": "Coinnítear ar an nguthán seo an méid a dhéanann tú as líne agus seoltar é nuair a bheidh tú ar ais ar líne.",
+    "signatures": "Sínithe"
+  },
+  "signatures": {
+    "title": "Sínithe",
+    "default": "Réamhshocrú",
+    "about": "The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.",
+    "manageOnWeb": "Manage on the web",
+    "empty": "Gan sínithe go fóill",
+    "emptyHint": "Create one in WeldSuite on the web and it shows up here and when you write an email."
   },
   "subscriptions": {
     "title": "Síntiúis",

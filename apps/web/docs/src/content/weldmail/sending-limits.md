@@ -45,7 +45,7 @@ Every workspace has a trust level. It grows with age and a clean sending record.
 | Recipients per workspace per day | 300 | 2,000 | 10,000 |
 | New contacts per workspace per day | 50 | 200 | 1,000 |
 
-Addresses on `weldmail.com` share one reputation with other workspaces, so they can reach at most 20 new contacts a day, whatever the level. Connect your own domain to send more.
+Free addresses on `weldmail.eu` share one reputation with other workspaces, so they can reach at most 20 new contacts a day, whatever the level. [Use your own domain](/weldmail/custom-domain) to send more.
 
 {% callout title="These are the defaults" %}
 WeldSuite can adjust the limits for your workspace. The **Sending limits** tab always shows the ones that apply to you right now.
@@ -55,7 +55,7 @@ WeldSuite can adjust the limits for your workspace. The **Sending limits** tab a
 
 ## See your usage
 
-Open **Settings**, choose **WeldMail** and open the **Sending limits** tab. It shows:
+Open **Settings → Apps → WeldMail** and choose the **Sending limits** tab. It shows:
 
 - your trust level and whether sending is active, restricted, on hold or suspended
 - recipients used today against the workspace limit, new contacts used today, and the month so far
@@ -77,7 +77,8 @@ WeldMail does not send the message and tells you why. It names the limit and say
 | Too many recipients | The message has more recipients than your level allows. | Split it into several messages. |
 | Recipient unavailable | A recipient asked not to receive mail from your workspace. | Remove them and send again. |
 | Partly sent | Some recipients got the message and some did not. | The message is in **Sent**. Remove the people who already have it, then send again. |
-| Can't send from this address | The address does not belong to your workspace. | Pick one of your own addresses. |
+| Can't send from this address | The address does not belong to your workspace, or you may no longer send as a group address. | Pick one of your own addresses. |
+| Address cannot send yet | The address is on your own domain, and the domain's DKIM record is not published and verified. | Verify the domain, see [Use your own domain](/weldmail/custom-domain). |
 | New conversations paused, or sending suspended | Your workspace is restricted. See below. | Contact support. |
 
 ---
@@ -108,7 +109,7 @@ Newsletters and campaigns to people who signed up belong in [WeldBound](/weldbou
 
 - Write to people who expect to hear from you, and remove addresses that bounce.
 - Do not send the same message to many people who never wrote to you.
-- Use your own domain for business mail instead of a `weldmail.com` address.
+- Use your own domain for business mail instead of a free `weldmail.eu` address.
 - Keep an eye on the **Sending limits** tab, especially after you import contacts or start a sequence.
 
 ---
@@ -116,5 +117,5 @@ Newsletters and campaigns to people who signed up belong in [WeldBound](/weldbou
 ## Next steps
 
 - [Send and reply to email](/weldmail/send-email)
+- [Use your own domain](/weldmail/custom-domain)
 - [WeldReach overview](/weldreach)
-- [WeldMail overview](/weldmail)

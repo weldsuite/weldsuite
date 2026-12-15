@@ -18,10 +18,17 @@ final class InboxModel {
     private(set) var loadMoreFailed = false
     private(set) var error: APIError?
     private(set) var hasMore = false
+    /// The team, for the assign menu a swipe opens.
+    private(set) var members: [DeskMember]?
+    private(set) var membersFailed = false
+    /// Bumped by every swiped action that worked or failed, for the haptics.
+    private(set) var successes = 0
+    private(set) var failures = 0
 
     @ObservationIgnored private var cursor: String?
     @ObservationIgnored private let store: DeskStore
-    @ObservationIgnored private let userID: String?
+    @ObservationIgnored let userID: String?
+    @ObservationIgnored private var membersLoading = false
     /// Bumped by every load from the first page: an older answer is dropped.
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var searchTask: Task<Void, Never>?
@@ -30,6 +37,7 @@ final class InboxModel {
     init(store: DeskStore, userID: String?) {
         self.store = store
         self.userID = userID
+        members = store.cachedMembers
     }
 
     func setState(_ state: ConversationState) {
@@ -41,6 +49,12 @@ final class InboxModel {
     func setAssignee(_ assignee: AssigneeFilter) {
         var next = query
         next.assignee = assignee
+        apply(next)
+    }
+
+    func setSort(_ sort: InboxSort) {
+        var next = query
+        next.sort = sort
         apply(next)
     }
 
@@ -102,6 +116,72 @@ final class InboxModel {
         self.cursor = page.cursor
     }
 
+    /// A swiped row: closes, reopens or assigns its conversation. A row the
+    /// change takes out of this view (closed in Open, taken in Unassigned)
+    /// leaves at once and comes back if the server says no, unless the list
+    /// was reloaded meanwhile (another filter, another search). Returns what
+    /// to tell the agent when it failed.
+    func manage(_ conversation: DeskConversation, _ action: ManageAction) async -> String? {
+        let leaves: Bool
+        switch action {
+        case .close: leaves = !fits(state: .closed, assigneeID: conversation.assigneeID)
+        case .reopen: leaves = !fits(state: .open, assigneeID: conversation.assigneeID)
+        case let .assign(assignee): leaves = !fits(state: conversation.state, assigneeID: assignee)
+        }
+        let index = items.firstIndex { $0.id == conversation.id }
+        let forGeneration = generation
+        if leaves, let index {
+            _ = withAnimation { items.remove(at: index) }
+        }
+        do {
+            let change = try await store.manage(conversation.id, action: action)
+            successes += 1
+            let updated = change.conversation
+            if let at = items.firstIndex(where: { $0.id == updated.id }) {
+                if fits(state: updated.state, assigneeID: updated.assigneeID) {
+                    items[at] = updated
+                } else {
+                    _ = withAnimation { items.remove(at: at) }
+                }
+            }
+            return nil
+        } catch {
+            failures += 1
+            // Back where it was, if this is still the list it left and it
+            // still belongs in it.
+            if leaves, let index, forGeneration == generation,
+               fits(state: conversation.state, assigneeID: conversation.assigneeID),
+               !items.contains(where: { $0.id == conversation.id }) {
+                withAnimation { items.insert(conversation, at: min(index, items.count)) }
+            }
+            if case .assign = action { return DeskStrings.conversationAssignError }
+            return DeskStrings.conversationManageError
+        }
+    }
+
+    /// Whether a conversation in this state, with this assignee, belongs in the view.
+    private func fits(state: ConversationState, assigneeID: String?) -> Bool {
+        guard state == query.state else { return false }
+        let assignee = assigneeID.flatMap { $0.isEmpty ? nil : $0 }
+        switch query.assignee {
+        case .all: return true
+        case .mine: return assignee != nil && assignee == userID
+        case .unassigned: return assignee == nil
+        }
+    }
+
+    func loadMembers(force: Bool) async {
+        guard !membersLoading else { return }
+        membersLoading = true
+        membersFailed = false
+        do {
+            members = try await store.members(force: force)
+        } catch {
+            membersFailed = true
+        }
+        membersLoading = false
+    }
+
     private func apply(_ next: InboxQuery) {
         guard next != query else { return }
         query = next
@@ -139,27 +219,32 @@ final class InboxModel {
 struct InboxView: View {
     let env: AppEnvironment
     let model: InboxModel
-    @State private var search = ""
+    let person: Person
+    let workspace: WorkspaceRef
+    let workspaces: [WorkspaceRef]
+
+    @Environment(DeskNavigator.self) private var nav
+    /// The conversation whose assign menu a swipe opened.
+    @State private var assigning: DeskConversation?
 
     var body: some View {
         // The current time, read again every 30 seconds, so SLA countdowns move without a reload.
         TimelineView(.periodic(from: .now, by: 30)) { context in
             list(now: context.date)
         }
-        .searchable(text: $search, prompt: DeskStrings.inboxSearchPlaceholder)
-        .textInputAutocapitalization(.never)
-        .autocorrectionDisabled()
-        .onChange(of: search) { _, text in model.searchChanged(text) }
         .refreshable { await model.reload() }
         .task { await model.appeared() }
         .realtimeRefresh(env, topics: inboxTopics) { await model.reload() }
+        .conversationActions(assigning: $assigning, model: model)
+        // Whose conversations, as glass chips floating over the list, as WeldMail's filters.
+        .topBar { quickFilters }
+        .navigationTitle(model.query.state == .closed ? DeskStrings.inboxClosed : DeskStrings.inboxTitle)
+        .navigationBarTitleDisplayMode(.inline)
+        .deskHeader(env: env, person: person, workspace: workspace, workspaces: workspaces) { filterMenu }
     }
 
     private func list(now: Date) -> some View {
         List {
-            filters
-                .listRowSeparator(.hidden)
-                .listRowInsets(EdgeInsets(top: Tokens.Spacing.s, leading: Tokens.Spacing.l, bottom: Tokens.Spacing.m, trailing: Tokens.Spacing.l))
             if model.loading && model.items.isEmpty {
                 ProgressView()
                     .frame(maxWidth: .infinity)
@@ -173,23 +258,21 @@ struct InboxView: View {
                 emptyState
                     .listRowSeparator(.hidden)
             } else {
-                ForEach(DeskLogic.groupByDate(model.items, now: now)) { group in
+                let groups = DeskLogic.groupByDate(model.items, now: now)
+                ForEach(groups) { group in
+                    // As WeldMail's, today's conversations at the top have no header.
                     if group.group != .today {
                         GroupHeaderRow(label: groupLabel(group.group), count: group.items.count)
                             .listRowInsets(EdgeInsets())
                             .listRowSeparator(.hidden)
                     }
                     ForEach(group.items) { conversation in
-                        NavigationLink(value: ConversationRoute(id: conversation.id)) {
-                            ConversationRow(conversation: conversation, now: now)
-                                .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
-                        }
-                        .listRowInsets(EdgeInsets(top: Tokens.Spacing.m, leading: Tokens.Spacing.m, bottom: Tokens.Spacing.m, trailing: Tokens.Spacing.m))
-                        .listRowSeparatorTint(Tokens.Palette.border)
-                        .accessibilityIdentifier("conversation-\(conversation.number)")
-                        .onAppear {
-                            if conversation.id == model.items.last?.id { Task { await model.loadMore() } }
-                        }
+                        ConversationButton(conversation: conversation, now: now, model: model) { assigning = conversation }
+                            // No line above the first conversation, under the filters.
+                            .listRowSeparator(conversation.id == groups.first?.items.first?.id ? .hidden : .automatic, edges: .top)
+                            .onAppear {
+                                if conversation.id == model.items.last?.id { Task { await model.loadMore() } }
+                            }
                     }
                 }
                 if model.loadMoreFailed {
@@ -205,30 +288,58 @@ struct InboxView: View {
             }
         }
         .listStyle(.plain)
+        // Rows as tall as their content: the 32pt date headers have no strip above and below.
+        .environment(\.defaultMinListRowHeight, 0)
+        .swipeRows()
         .accessibilityIdentifier("conversation-list")
     }
 
-    /// The platform's filter toggles: open or closed and the sort, then whose.
-    private var filters: some View {
-        VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
-            HStack(spacing: 6) {
-                FilterChip(title: DeskStrings.inboxOpen, selected: model.query.state == .open, identifier: "filter-open") { model.setState(.open) }
-                FilterChip(title: DeskStrings.inboxClosed, selected: model.query.state == .closed, identifier: "filter-closed") { model.setState(.closed) }
-                Spacer(minLength: 0)
-                OutlineChip(title: sortLabel(model.query.sort), systemImage: "arrow.up.arrow.down") { model.cycleSort() }
-                    .accessibilityHint(DeskStrings.inboxSortHint(sort: sortLabel(model.query.sort)))
-                    .accessibilityIdentifier("inbox-sort")
+    /// Whose: everyone's, yours, nobody's.
+    private var quickFilters: some View {
+        QuickFilterRow {
+            QuickFilter(title: DeskStrings.inboxAll, icon: "lucide-inbox", selected: model.query.assignee == .all) {
+                model.setAssignee(.all)
             }
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    FilterChip(title: DeskStrings.inboxAll, selected: model.query.assignee == .all, identifier: "filter-all") { model.setAssignee(.all) }
-                    FilterChip(title: DeskStrings.inboxMine, selected: model.query.assignee == .mine, identifier: "filter-mine") { model.setAssignee(.mine) }
-                    FilterChip(title: DeskStrings.inboxUnassigned, selected: model.query.assignee == .unassigned, identifier: "filter-unassigned") {
-                        model.setAssignee(.unassigned)
-                    }
-                }
+            .accessibilityIdentifier("filter-all")
+            QuickFilter(title: DeskStrings.inboxMine, icon: "lucide-user", selected: model.query.assignee == .mine) {
+                model.setAssignee(.mine)
             }
+            .accessibilityIdentifier("filter-mine")
+            QuickFilter(title: DeskStrings.inboxUnassigned, icon: "lucide-user-x", selected: model.query.assignee == .unassigned) {
+                model.setAssignee(.unassigned)
+            }
+            .accessibilityIdentifier("filter-unassigned")
         }
+    }
+
+    /// Open or closed, and the order, in the header's filter menu; its icon
+    /// blue while either is off its default, as WeldChat's list filter.
+    private var filterMenu: some View {
+        let active = model.query.state != .open || model.query.sort != .newest
+        return Menu {
+            Picker(selection: Binding(get: { model.query.state }, set: { model.setState($0) })) {
+                Text(DeskStrings.inboxOpen).tag(ConversationState.open)
+                Text(DeskStrings.inboxClosed).tag(ConversationState.closed)
+            } label: {
+                EmptyView()
+            }
+            .pickerStyle(.inline)
+            Picker(selection: Binding(get: { model.query.sort }, set: { model.setSort($0) })) {
+                ForEach(InboxSort.allCases, id: \.self) { sort in
+                    Text(sortLabel(sort)).tag(sort)
+                }
+            } label: {
+                EmptyView()
+            }
+            .pickerStyle(.inline)
+        } label: {
+            Image("lucide-list-filter")
+                .renderingMode(.template)
+                .foregroundStyle(active ? DeskColors.unread : Tokens.Palette.foreground)
+        }
+        .accessibilityLabel(DeskStrings.inboxSortHint(sort: sortLabel(model.query.sort)))
+        .accessibilityValue(model.query.state == .closed ? DeskStrings.inboxClosed : DeskStrings.inboxOpen)
+        .accessibilityIdentifier("inbox-filter")
     }
 
     @ViewBuilder
@@ -287,72 +398,190 @@ func listDate(_ date: Date, now: Date, calendar: Calendar = .current) -> String 
     return date.formatted(.dateTime.month(.abbreviated).day().year())
 }
 
-/// One conversation, as the platform's list item: the customer's avatar (a
-/// blue dot beside it while they wait for an answer), their name and the
-/// date, the subject, the last message, and the badges.
+extension InboxModel: AssigneeRoster {}
+
+/// A conversation in a list: the row, tapped to open the conversation, and
+/// swiped as WeldMail's: to the right to take it (or let it go again), to
+/// the left to close or reopen it, or to pick who gets it.
+struct ConversationButton: View {
+    let conversation: DeskConversation
+    let now: Date
+    let model: InboxModel
+    /// Opens the assign menu for this conversation.
+    let onAssign: () -> Void
+
+    @Environment(DeskNavigator.self) private var nav
+    @Environment(Toaster.self) private var toaster
+
+    var body: some View {
+        Button {
+            nav.open(.conversation(ConversationRoute(id: conversation.id)))
+        } label: {
+            ConversationRow(conversation: conversation, now: now)
+                .padding(.horizontal, Tokens.Spacing.l)
+                .padding(.vertical, 14)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .deskSwipeActions(id: conversation.id, leading: leadingActions, trailing: trailingActions)
+        .listRowInsets(EdgeInsets())
+        .listRowSeparatorTint(Tokens.Palette.border.opacity(0.55))
+        // The line under a row runs the full width of the screen.
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+        .alignmentGuide(.listRowSeparatorTrailing) { $0[.trailing] }
+        .accessibilityIdentifier("conversation-\(conversation.number)")
+    }
+
+    /// To the right: take it, or let it go again.
+    private var leadingActions: [SwipeAction] {
+        guard let userID = model.userID else { return [] }
+        let mine = conversation.assigneeID == userID
+        return [
+            SwipeAction(
+                id: mine ? "swipe-unassign" : "swipe-assign-to-me",
+                title: mine ? DeskStrings.conversationUnassign : DeskStrings.conversationAssignToMe,
+                systemImage: mine ? "person.badge.minus" : "person.crop.circle.badge.checkmark",
+                tint: mine ? DeskColors.unassigned : ConversationRow.dot
+            ) { run(.assign(mine ? nil : userID)) },
+        ]
+    }
+
+    /// To the left: close or reopen it, or pick who gets it.
+    private var trailingActions: [SwipeAction] {
+        let open = conversation.state == .open
+        return [
+            SwipeAction(
+                id: open ? "swipe-close" : "swipe-reopen",
+                title: open ? DeskStrings.conversationClose : DeskStrings.conversationReopen,
+                systemImage: open ? "checkmark.circle" : "arrow.uturn.backward.circle",
+                tint: open ? Tokens.Status.success : Tokens.Status.warning
+            ) { run(open ? .close : .reopen) },
+            SwipeAction(
+                id: "swipe-assign",
+                title: DeskStrings.conversationAssign,
+                systemImage: "person.crop.circle.badge.plus",
+                tint: DeskColors.tag,
+                perform: onAssign
+            ),
+        ]
+    }
+
+    private func run(_ action: ManageAction) {
+        Task {
+            if let failure = await model.manage(conversation, action) { toaster.show(failure) }
+        }
+    }
+}
+
+extension View {
+    /// The assign menu a swiped row opens, and the haptics of the swiped actions.
+    func conversationActions(assigning: Binding<DeskConversation?>, model: InboxModel) -> some View {
+        modifier(ConversationActions(assigning: assigning, model: model))
+    }
+}
+
+private struct ConversationActions: ViewModifier {
+    @Binding var assigning: DeskConversation?
+    let model: InboxModel
+
+    @Environment(Toaster.self) private var toaster
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(item: $assigning) { conversation in
+                AssigneePicker(model: model, current: conversation.assigneeID) { assignee in
+                    assigning = nil
+                    Task {
+                        if let failure = await model.manage(conversation, .assign(assignee)) { toaster.show(failure) }
+                    }
+                }
+            }
+            .sensoryFeedback(.success, trigger: model.successes)
+            .sensoryFeedback(.error, trigger: model.failures)
+    }
+}
+
+/// One conversation, as WeldChat's chat row: the customer's avatar at the
+/// top, their name bold while they wait for an answer, the date at the right,
+/// two lines under it of the subject and the last message; at their end,
+/// under the date, WeldChat's blue dot while the customer waits; under them
+/// the platform's labels (SLA, priority, tags, channel, unassigned, waiting).
 private struct ConversationRow: View {
+    /// WeldChat's row metrics: the avatar's drop to line up with the name,
+    /// the gap between it and the text, and its size.
+    static var avatarTop: CGFloat { 3 }
+    static var avatarGap: CGFloat { 10 }
+    static var avatarSize: CGFloat { 28 }
+
     let conversation: DeskConversation
     let now: Date
 
     var body: some View {
         let unread = conversation.isWaiting
-        let name = DeskLogic.rowTitle(conversation) ?? DeskStrings.inboxNoSubject
-        HStack(alignment: .top, spacing: 10) {
-            InitialAvatar(name: name, size: 28)
-                .overlay(alignment: .leading) {
-                    if unread {
-                        Circle().fill(DeskColors.unread).frame(width: 6, height: 6).offset(x: -10)
-                    }
-                }
-                .padding(.top, 3)
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: Tokens.Spacing.s) {
+        let muted = Tokens.Palette.mutedForeground
+        // Without a name or an email the customer is a visitor of the messenger.
+        let name = DeskLogic.rowTitle(conversation) ?? DeskStrings.conversationVisitor
+        HStack(alignment: .top, spacing: Self.avatarGap) {
+            InitialAvatar(name: DeskLogic.rowTitle(conversation) ?? "?", size: Self.avatarSize)
+                .padding(.top, Self.avatarTop)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(name)
-                        .font(.inter(.subheadline, weight: unread ? .semibold : .medium))
-                        .foregroundStyle(unread ? Tokens.Palette.foreground : Tokens.Palette.mutedForeground)
+                        .font(.inter(.callout, weight: unread ? .semibold : .medium))
+                        .foregroundStyle(Tokens.Palette.foreground.opacity(unread ? 1 : 0.85))
                         .lineLimit(1)
-                    Spacer(minLength: 0)
+                        .layoutPriority(1)
+                    Spacer(minLength: Tokens.Spacing.s)
                     if let time = DeskLogic.rowTime(conversation) {
                         Text(listDate(time, now: now))
-                            .font(.inter(.caption2))
-                            .foregroundStyle(Tokens.Palette.mutedForeground)
-                            .lineLimit(1)
+                            .font(.inter(.footnote, weight: unread ? .semibold : .regular))
+                            .foregroundStyle(unread ? Tokens.Palette.foreground : muted)
+                            .fixedSize()
                     }
                 }
-                Text(DeskLogic.rowSubject(conversation))
-                    .font(.inter(.subheadline, weight: unread ? .medium : .regular))
-                    .foregroundStyle(unread ? Tokens.Palette.foreground : Tokens.Palette.mutedForeground)
-                    .lineLimit(1)
-                    .padding(.top, 1)
-                let preview = DeskLogic.rowSubtitle(conversation)
-                if !preview.isEmpty {
-                    Text(preview)
-                        .font(.inter(.footnote))
-                        .foregroundStyle(Tokens.Palette.mutedForeground)
-                        .lineLimit(1)
-                        .padding(.top, 2)
-                }
-                let badges = DeskLogic.rowBadges(conversation, now: now)
-                if !badges.isEmpty {
-                    let flow = FlowLayout()
-                    flow {
-                        ForEach(Array(badges.prefix(DeskLogic.maxRowBadges).enumerated()), id: \.offset) { _, badge in
-                            let shown = rowBadge(badge)
-                            StatusBadge(shown.text, color: shown.color)
-                        }
-                        if badges.count > DeskLogic.maxRowBadges {
-                            Text("+\(badges.count - DeskLogic.maxRowBadges)")
-                                .font(.inter(size: 10))
-                                .foregroundStyle(Tokens.Palette.mutedForeground)
-                        }
+                HStack(alignment: .top, spacing: Tokens.Spacing.s) {
+                    // Two lines, as WeldChat's: a short message keeps the room, so the rows line up.
+                    preview(unread: unread)
+                        .font(.inter(.subheadline))
+                        .lineLimit(2, reservesSpace: true)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if unread {
+                        Circle()
+                            .fill(Self.dot)
+                            .frame(width: 10, height: 10)
+                            .frame(width: 20, height: 20)
+                            .padding(.top, 1)
+                            .accessibilityLabel(DeskStrings.inboxWaitingBadge)
                     }
-                    .padding(.top, Tokens.Spacing.s)
                 }
+                labels
             }
         }
     }
 
-    /// A row badge's text and the platform's colour for it.
+    /// The platform's labels under the preview, three at most and then "+N".
+    @ViewBuilder
+    private var labels: some View {
+        let badges = DeskLogic.rowBadges(conversation, now: now)
+        if !badges.isEmpty {
+            let flow = FlowLayout()
+            flow {
+                ForEach(Array(badges.prefix(DeskLogic.maxRowBadges).enumerated()), id: \.offset) { _, badge in
+                    let shown = rowBadge(badge)
+                    StatusBadge(shown.text, color: shown.color)
+                }
+                if badges.count > DeskLogic.maxRowBadges {
+                    Text(verbatim: "+\(badges.count - DeskLogic.maxRowBadges)")
+                        .font(.inter(size: 10))
+                        .foregroundStyle(Tokens.Palette.mutedForeground)
+                }
+            }
+            .padding(.top, 5)
+        }
+    }
+
+    /// A label's text and the platform's colour for it.
     private func rowBadge(_ badge: DeskLogic.RowBadge) -> (text: String, color: Color) {
         switch badge {
         case let .sla(display):
@@ -375,6 +604,22 @@ private struct ConversationRow: View {
         case .waiting:
             return (DeskStrings.inboxWaitingBadge, DeskColors.waiting)
         }
+    }
+
+    /// WeldChat's unread blue (`blue-500`).
+    static let dot = Color(desk: 0x3B82F6)
+
+    /// The subject, then what was said last, in the preview's two lines.
+    private func preview(unread: Bool) -> Text {
+        let subject = DeskLogic.rowSubject(conversation)
+        let message = (conversation.lastMessagePreview ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let subjectText = Text(verbatim: subject)
+            .fontWeight(.medium)
+            .foregroundStyle(Tokens.Palette.foreground.opacity(unread ? 1 : 0.85))
+        guard !message.isEmpty, message != subject else { return subjectText }
+        let messageText = Text(verbatim: " · \(message)")
+            .foregroundStyle(unread ? Tokens.Palette.foreground.opacity(0.85) : Tokens.Palette.mutedForeground)
+        return Text("\(subjectText)\(messageText)")
     }
 }
 

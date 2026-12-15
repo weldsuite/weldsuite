@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { Bold, Image as ImageIcon, Italic, Link, Loader2, RemoveFormatting, Underline } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -14,38 +14,41 @@ import { Label } from '@weldsuite/ui/components/label';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { RadioGroup, RadioGroupItem } from '@weldsuite/ui/components/radio-group';
-import { runEditorCommand } from '@weldsuite/ui/lib/editor-commands';
+import { MultiSelect, type MultiSelectOption } from '@weldsuite/ui/components/multi-select';
 import type { MailSignatureRow } from '@weldsuite/app-api-client/domains/mail-signatures';
 import type { CreateMailSignatureInput } from '@weldsuite/app-api-client';
 import { useCreateMailSignature, useUpdateMailSignature } from '@/hooks/queries/use-mail-queries';
+import { useAllTeamMembers } from '@/hooks/queries/use-team-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { getTranslations } from '@/lib/i18n';
 import { sanitizeSignatureHtml, userWrittenText } from '@/app/weldmail/lib/signature';
+import { SignatureContentEditor } from './signature-content-editor';
+import { SignatureImageError, useSignatureImageUpload } from './use-signature-image-upload';
 
 export interface SignatureAccountOption {
   id: string;
   email: string;
 }
 
-type Visibility = 'personal' | 'company';
-
-const TOOL_BUTTON = 'h-7 w-7 text-muted-foreground hover:text-foreground';
+/** Who may use the signature: `department` is the API's name for "the people picked". */
+type Visibility = MailSignatureRow['type'];
+type Position = MailSignatureRow['position'];
 
 const isBlankSignature = (html: string) => !userWrittenText(html) && !/<img\s/i.test(html);
 
-/**
- * The type to save. The dialog shows every shared type as "everyone", so a
- * shared signature keeps the type it has (a `department` one stays one).
- */
-function typeToSave(visibility: Visibility, signature: MailSignatureRow | null): MailSignatureRow['type'] {
-  if (visibility === 'company' && signature && signature.type !== 'personal') return signature.type;
-  return visibility;
+/** "sales, nl , sales" → ["sales", "nl"]. */
+export function parseTags(text: string): string[] {
+  const tags = text
+    .split(',')
+    .map((tag) => tag.trim())
+    .filter(Boolean);
+  return Array.from(new Set(tags));
 }
 
 /**
- * Creates or edits one signature. The body is a small rich-text editor: the
- * formatting a signature needs, plus links and images by URL (a logo hosted
- * on the company site); pasted HTML from a signature generator works too.
+ * Creates or edits one signature: its body (formatting, links, images uploaded
+ * or by URL), who may use it, which accounts it is for, where it sits in
+ * replies, and when it goes in on its own.
  */
 export function SignatureEditorDialog({
   open,
@@ -66,71 +69,99 @@ export function SignatureEditorDialog({
   const ts = getTranslations('settings').weldmail.signatures;
   const createSignature = useCreateMailSignature();
   const updateSignature = useUpdateMailSignature();
+  const images = useSignatureImageUpload();
   const isSaving = createSignature.isPending || updateSignature.isPending;
   const isShared = signature !== null && signature.type !== 'personal';
+  const { data: members } = useAllTeamMembers({ status: 'ACTIVE' });
+
+  const contentLabelId = useId();
+  const contentHintId = useId();
+  const visibilityLabelId = useId();
+  const positionLabelId = useId();
+  const peopleId = useId();
+  const peopleHintId = useId();
+  const tagsId = useId();
+  const tagsHintId = useId();
 
   const editorRef = useRef<HTMLDivElement>(null);
   const [name, setName] = useState('');
   const [visibility, setVisibility] = useState<Visibility>('personal');
+  const [userIds, setUserIds] = useState<string[]>([]);
   const [accountIds, setAccountIds] = useState<string[]>([]);
+  const [position, setPosition] = useState<Position>('above');
+  const [tagsText, setTagsText] = useState('');
   const [isDefault, setIsDefault] = useState(false);
   const [includeInReplies, setIncludeInReplies] = useState(true);
   const [includeInForwards, setIncludeInForwards] = useState(true);
+  const [peopleError, setPeopleError] = useState(false);
+
+  const people: MultiSelectOption[] = useMemo(
+    () =>
+      (members ?? []).map((member) => ({
+        value: member.userId,
+        label: member.name || ('email' in member && member.email) || member.userId,
+        description: 'email' in member && member.email ? member.email : undefined,
+      })),
+    [members],
+  );
 
   // Load the form each time the dialog opens. The editor mounts with the dialog,
   // so its content is written once it is there.
   useEffect(() => {
     if (!open) return undefined;
     setName(signature?.name ?? '');
-    setVisibility(signature && signature.type !== 'personal' ? 'company' : 'personal');
+    setVisibility(signature?.type ?? 'personal');
+    setUserIds(signature?.type === 'department' ? (signature.userIds ?? []) : []);
     setAccountIds(signature?.accountIds ?? []);
+    setPosition(signature?.position ?? 'above');
+    setTagsText((signature?.tags ?? []).join(', '));
     setIsDefault(signature?.isDefault ?? false);
     setIncludeInReplies(signature?.includeInReplies ?? true);
     setIncludeInForwards(signature?.includeInForwards ?? true);
+    setPeopleError(false);
     const timer = setTimeout(() => {
       if (editorRef.current) editorRef.current.innerHTML = sanitizeSignatureHtml(signature?.content ?? '');
     }, 0);
     return () => clearTimeout(timer);
   }, [open, signature]);
 
-  const command = (editorCommand: string, value?: string) => {
-    editorRef.current?.focus();
-    runEditorCommand(editorCommand, value);
-  };
-
-  const insertLink = () => {
-    const url = globalThis.prompt(ts.linkPrompt, 'https://');
-    if (url && url !== 'https://') command('createLink', url);
-  };
-
-  const insertImage = () => {
-    const url = globalThis.prompt(ts.imagePrompt, 'https://');
-    if (url && /^https?:\/\//i.test(url)) command('insertImage', url);
-  };
-
   const toggleAccount = (id: string, checked: boolean) => {
     setAccountIds((prev) => (checked ? [...prev, id] : prev.filter((existing) => existing !== id)));
   };
 
   const handleSave = async () => {
-    const content = sanitizeSignatureHtml(editorRef.current?.innerHTML ?? '').trim();
     if (!name.trim()) {
       toast.error(ts.messages.nameRequired);
       return;
     }
+    if (visibility === 'department' && userIds.length === 0) {
+      setPeopleError(true);
+      document.getElementById(peopleId)?.focus();
+      return;
+    }
+    let content = sanitizeSignatureHtml(editorRef.current?.innerHTML ?? '').trim();
     if (isBlankSignature(content)) {
       toast.error(ts.messages.contentRequired);
+      return;
+    }
+    try {
+      content = await images.hostEmbeddedImages(content);
+    } catch (error) {
+      toast.error(error instanceof SignatureImageError ? error.message : ts.messages.imageUploadFailed);
       return;
     }
     const data: CreateMailSignatureInput = {
       name: name.trim(),
       content,
-      type: typeToSave(visibility, signature),
+      type: visibility,
       // Only accounts the list still offers; an account removed since stays out.
       accountIds: accountIds.filter((id) => accounts.some((account) => account.id === id)),
+      position,
+      tags: parseTags(tagsText),
       isDefault,
       includeInReplies,
       includeInForwards,
+      ...(visibility === 'department' ? { userIds } : {}),
     };
     try {
       if (signature) {
@@ -160,6 +191,7 @@ export function SignatureEditorDialog({
               id="signature-name"
               value={name}
               maxLength={255}
+              required
               placeholder={ts.namePlaceholder}
               onChange={(e) => setName(e.target.value)}
               data-testid="signature-name-input"
@@ -167,44 +199,31 @@ export function SignatureEditorDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label id="signature-content-label">{ts.content}</Label>
-            <div className="rounded-md border border-input focus-within:ring-1 focus-within:ring-ring">
-              <div className="flex items-center gap-0.5 border-b border-input px-1 py-1">
-                <EditorButton title={t.mail.toolbar.bold} onClick={() => command('bold')} icon={Bold} />
-                <EditorButton title={t.mail.toolbar.italic} onClick={() => command('italic')} icon={Italic} />
-                <EditorButton title={t.mail.toolbar.underline} onClick={() => command('underline')} icon={Underline} />
-                <div className="w-px h-4 bg-border mx-0.5" />
-                <EditorButton title={ts.insertLink} onClick={insertLink} icon={Link} />
-                <EditorButton title={ts.insertImage} onClick={insertImage} icon={ImageIcon} />
-                <div className="w-px h-4 bg-border mx-0.5" />
-                <EditorButton title={t.mail.toolbar.removeFormatting} onClick={() => command('removeFormat')} icon={RemoveFormatting} />
-              </div>
-              <div
-                ref={editorRef}
-                contentEditable
-                role="textbox"
-                aria-multiline="true"
-                aria-labelledby="signature-content-label"
-                tabIndex={0}
-                suppressContentEditableWarning
-                data-placeholder={ts.contentPlaceholder}
-                data-testid="signature-content-editor"
-                className="min-h-[140px] max-h-[320px] overflow-y-auto px-3 py-2 text-sm outline-none [&:empty:before]:content-[attr(data-placeholder)] [&:empty:before]:text-muted-foreground [&_img]:max-w-full [&_a]:text-primary [&_a]:underline"
-                onPaste={(e) => {
-                  // Keep pasted signatures (from a generator or another client), minus anything unsafe.
-                  const html = e.clipboardData.getData('text/html');
-                  if (!html) return;
-                  e.preventDefault();
-                  runEditorCommand('insertHTML', sanitizeSignatureHtml(html));
-                }}
-              />
-            </div>
+            <Label id={contentLabelId}>{ts.content}</Label>
+            <SignatureContentEditor
+              editorRef={editorRef}
+              labelId={contentLabelId}
+              hintId={contentHintId}
+              onUploadImage={images.upload}
+              isUploading={images.isUploading}
+            />
+            <p id={contentHintId} className="text-xs text-muted-foreground">
+              {ts.contentHint}
+            </p>
           </div>
 
           {canManageShared && (
             <div className="space-y-2">
-              <Label>{ts.visibility}</Label>
-              <RadioGroup value={visibility} onValueChange={(value) => setVisibility(value as Visibility)} className="flex flex-col gap-2 sm:flex-row sm:gap-6">
+              <Label id={visibilityLabelId}>{ts.visibility}</Label>
+              <RadioGroup
+                aria-labelledby={visibilityLabelId}
+                value={visibility}
+                onValueChange={(value) => {
+                  setVisibility(value as Visibility);
+                  setPeopleError(false);
+                }}
+                className="flex flex-col gap-2 sm:flex-row sm:gap-6"
+              >
                 <div className="flex items-center gap-2">
                   {/* A shared signature can't be taken back to one person; others may rely on it. */}
                   <RadioGroupItem value="personal" id="signature-visibility-personal" disabled={isShared} />
@@ -214,13 +233,46 @@ export function SignatureEditorDialog({
                   <RadioGroupItem value="company" id="signature-visibility-company" />
                   <Label htmlFor="signature-visibility-company" className="font-normal">{ts.visibilityCompany}</Label>
                 </div>
+                <div className="flex items-center gap-2">
+                  <RadioGroupItem value="department" id="signature-visibility-people" />
+                  <Label htmlFor="signature-visibility-people" className="font-normal">{ts.visibilityPeople}</Label>
+                </div>
               </RadioGroup>
+              {visibility === 'department' && (
+                <div className="space-y-1.5 pt-1">
+                  <Label htmlFor={peopleId}>{ts.people}</Label>
+                  <MultiSelect
+                    id={peopleId}
+                    options={people}
+                    value={userIds}
+                    onChange={(next) => {
+                      setUserIds(next);
+                      if (next.length > 0) setPeopleError(false);
+                    }}
+                    placeholder={ts.peoplePlaceholder}
+                    searchPlaceholder={ts.peopleSearch}
+                    emptyText={ts.peopleEmpty}
+                    aria-label={ts.people}
+                    aria-describedby={peopleHintId}
+                    aria-invalid={peopleError || undefined}
+                    // Inside the dialog: keeps the portaled list clickable.
+                    modal
+                  />
+                  <p
+                    id={peopleHintId}
+                    role={peopleError ? 'alert' : undefined}
+                    className={peopleError ? 'text-xs text-destructive' : 'text-xs text-muted-foreground'}
+                  >
+                    {peopleError ? ts.messages.peopleRequired : ts.peopleHint}
+                  </p>
+                </div>
+              )}
             </div>
           )}
 
           {accounts.length > 1 && (
-            <div className="space-y-2">
-              <Label>{ts.accounts}</Label>
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-medium leading-none">{ts.accounts}</legend>
               <p className="text-xs text-muted-foreground">{ts.accountsHint}</p>
               <div className="grid gap-2 sm:grid-cols-2">
                 {accounts.map((account) => (
@@ -236,7 +288,7 @@ export function SignatureEditorDialog({
                   </div>
                 ))}
               </div>
-            </div>
+            </fieldset>
           )}
 
           <div className="space-y-3">
@@ -244,41 +296,51 @@ export function SignatureEditorDialog({
             <SwitchRow id="signature-replies" label={ts.includeInReplies} checked={includeInReplies} onChange={setIncludeInReplies} />
             <SwitchRow id="signature-forwards" label={ts.includeInForwards} checked={includeInForwards} onChange={setIncludeInForwards} />
           </div>
+
+          <div className="space-y-2">
+            <Label id={positionLabelId}>{ts.position}</Label>
+            <RadioGroup
+              aria-labelledby={positionLabelId}
+              value={position}
+              onValueChange={(value) => setPosition(value as Position)}
+              className="flex flex-col gap-2 sm:flex-row sm:gap-6"
+            >
+              <div className="flex items-center gap-2">
+                <RadioGroupItem value="above" id="signature-position-above" />
+                <Label htmlFor="signature-position-above" className="font-normal">{ts.positionAbove}</Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <RadioGroupItem value="below" id="signature-position-below" />
+                <Label htmlFor="signature-position-below" className="font-normal">{ts.positionBelow}</Label>
+              </div>
+            </RadioGroup>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor={tagsId}>{ts.tags}</Label>
+            <Input
+              id={tagsId}
+              value={tagsText}
+              placeholder={ts.tagsPlaceholder}
+              aria-describedby={tagsHintId}
+              onChange={(e) => setTagsText(e.target.value)}
+              data-testid="signature-tags-input"
+            />
+            <p id={tagsHintId} className="text-xs text-muted-foreground">{ts.tagsHint}</p>
+          </div>
         </div>
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isSaving}>
             {t.common.actions.cancel}
           </Button>
-          <Button onClick={() => void handleSave()} disabled={isSaving} data-testid="signature-save-btn">
+          <Button onClick={() => void handleSave()} disabled={isSaving || images.isUploading} data-testid="signature-save-btn">
             {isSaving && <Loader2 className="h-4 w-4 animate-spin" />}
             {t.common.actions.save}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function EditorButton({
-  title,
-  onClick,
-  icon: Icon,
-}: Readonly<{ title: string; onClick: () => void; icon: React.ComponentType<{ className?: string }> }>) {
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      className={TOOL_BUTTON}
-      title={title}
-      aria-label={title}
-      // Keep the editor's selection, so the command applies to it.
-      onMouseDown={(e) => e.preventDefault()}
-      onClick={onClick}
-    >
-      <Icon className="h-4 w-4" />
-    </Button>
   );
 }
 

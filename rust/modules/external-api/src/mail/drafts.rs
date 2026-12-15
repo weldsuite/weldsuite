@@ -16,6 +16,7 @@ use weldsuite_mail_domain::access::{can_open_account, email_event_data, principa
 use weldsuite_mail_domain::drafts::{
     DraftInput, create_draft, get_draft, list_drafts, soft_delete_draft, update_draft,
 };
+use weldsuite_mail_domain::signatures::{SignatureChoice, SignatureMode, append_signature};
 
 use super::schemas::{CREATE_DRAFT, LIST_DRAFTS, UPDATE_DRAFT};
 use super::{MailCaller, opt_strings, opt_text};
@@ -113,7 +114,10 @@ pub(super) async fn detail(mail: MailCaller, Path(id): Path<String>) -> Answer {
     ok(reachable_or_404(&mail, &id).await?)
 }
 
-/// `POST /`: `isReply` follows `inReplyTo` when not given.
+/// `POST /`: `isReply` follows `inReplyTo` when not given. `signature`
+/// (`"default"`, `"none"` or a signature id; `"default"` when omitted) puts
+/// the caller's signature after what the draft says, in the block WeldMail's
+/// composer recognises.
 pub(super) async fn create(
     State(state): S,
     mail: MailCaller,
@@ -128,6 +132,25 @@ pub(super) async fn create(
     let mut data = input(&parsed);
     if data.is_reply.is_none() && data.in_reply_to.as_deref().is_some_and(|r| !r.is_empty()) {
         data.is_reply = Some(true);
+    }
+    let mode = if data.is_reply == Some(true) {
+        SignatureMode::Reply
+    } else if data.is_forward == Some(true) {
+        SignatureMode::Forward
+    } else {
+        SignatureMode::New
+    };
+    let signature = mail
+        .signature(
+            parsed.text("signature"),
+            &SignatureChoice::Default,
+            &account,
+            mode,
+        )
+        .await?;
+    if let Some(signature) = signature {
+        (data.html_body, data.body) =
+            append_signature(data.html_body.as_deref(), data.body.as_deref(), &signature);
     }
     let row = create_draft(mail.db(), &account, &data).await?;
     let id = row["id"].as_str().unwrap_or_default().to_owned();

@@ -31,6 +31,7 @@ use std::sync::Arc;
 use axum::Router;
 use axum::extract::FromRequestParts;
 use axum::routing::{get, post};
+use http::StatusCode;
 use http::request::Parts;
 use serde_json::{Map, Value};
 use weldsuite_db::{MasterDb, PgPool};
@@ -38,6 +39,9 @@ use weldsuite_kit::{ApiError, RequestEnv};
 use weldsuite_mail_domain::access::MailPrincipal;
 use weldsuite_mail_domain::outbound::{OutboundBindings, OutboundGuard, RequestOutbound};
 use weldsuite_mail_domain::recipients::{DnsOverHttps, MxLookup, RequestDoh};
+use weldsuite_mail_domain::signatures::{
+    Signature, SignatureChoice, SignatureError, SignatureMode, resolve,
+};
 use weldsuite_ports::{DynCache, FileStores, RequestCache, StorageBuckets};
 
 use crate::ExternalApiState;
@@ -293,6 +297,39 @@ impl<S: Send + Sync> FromRequestParts<S> for MailCaller {
 impl MailCaller {
     pub(crate) fn db(&self) -> &PgPool {
         &self.caller.db
+    }
+
+    /// The signature a request's `signature` field asks for on `account`:
+    /// `"default"` (the caller's default for the kind of mail), `"none"` or a
+    /// signature id; `omitted` is what a missing field means for the route.
+    /// A workspace key only gets company signatures. An id the caller may
+    /// not use is 404 `SIGNATURE_NOT_FOUND`, one that does not apply to the
+    /// mailbox 422 `SIGNATURE_NOT_USABLE`.
+    pub(crate) async fn signature(
+        &self,
+        requested: Option<&str>,
+        omitted: &SignatureChoice,
+        account: &str,
+        mode: SignatureMode,
+    ) -> Result<Option<Signature>, Fail> {
+        let choice = requested.map_or_else(|| omitted.clone(), SignatureChoice::parse);
+        resolve(self.db(), &choice, account, mode, &self.principal)
+            .await
+            .map_err(|error| match error {
+                SignatureError::NotFound(_) => ApiError::new(
+                    StatusCode::NOT_FOUND,
+                    "SIGNATURE_NOT_FOUND",
+                    "That signature does not exist or is not available to you",
+                )
+                .into(),
+                SignatureError::NotUsable(_) => ApiError::new(
+                    StatusCode::UNPROCESSABLE_ENTITY,
+                    "SIGNATURE_NOT_USABLE",
+                    "That signature is not available for this mailbox",
+                )
+                .into(),
+                SignatureError::Db(error) => Fail::from(error),
+            })
     }
 
     /// `orgIdOf(c)`: the workspace's organization id, the prefix of its

@@ -310,7 +310,9 @@
     "scheduled": "E-mail programat pentru {time}",
     "sending": "Se trimite…",
     "formatting": "Formatare",
-    "scheduleFor": "Programați · {time}"
+    "scheduleFor": "Programați · {time}",
+    "signature": "Semnătură",
+    "noSignature": "Fără semnătură"
   },
   "writeAi": {
     "title": "Scrieți cu AI",
@@ -463,7 +465,16 @@
       "other": "{count} de modificări în așteptare"
     },
     "sendNow": "Sincronizați acum",
-    "outboxDescription": "Ce faceți cât timp sunteți offline este păstrat pe acest telefon și trimis la reconectare."
+    "outboxDescription": "Ce faceți cât timp sunteți offline este păstrat pe acest telefon și trimis la reconectare.",
+    "signatures": "Semnături"
+  },
+  "signatures": {
+    "title": "Semnături",
+    "default": "Implicit",
+    "about": "The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.",
+    "manageOnWeb": "Manage on the web",
+    "empty": "Încă nu există semnături",
+    "emptyHint": "Create one in WeldSuite on the web and it shows up here and when you write an email."
   },
   "subscriptions": {
     "title": "Abonamente",

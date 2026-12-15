@@ -310,7 +310,9 @@
     "scheduled": "E-poasta plánejuvvon {time}:ii",
     "sending": "Sáddejuvvo…",
     "formatting": "Hámádeapmi",
-    "scheduleFor": "Plána · {time}"
+    "scheduleFor": "Plána · {time}",
+    "signature": "Vuolláičála",
+    "noSignature": "Ii vuolláičála"
   },
   "writeAi": {
     "title": "Čále AI:in",
@@ -463,7 +465,16 @@
       "other": "{count} rievdadusa vuordet"
     },
     "sendNow": "Synkroniser dál",
-    "outboxDescription": "Maid don dahkat offline vurkejuvvo dán telefovnnas ja sáddejuvvo go fas leat online."
+    "outboxDescription": "Maid don dahkat offline vurkejuvvo dán telefovnnas ja sáddejuvvo go fas leat online.",
+    "signatures": "Vuolláičállosat"
+  },
+  "signatures": {
+    "title": "Vuolláičállosat",
+    "default": "Standárda",
+    "about": "The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.",
+    "manageOnWeb": "Manage on the web",
+    "empty": "Ii leat vel vuolláičállosat",
+    "emptyHint": "Create one in WeldSuite on the web and it shows up here and when you write an email."
   },
   "subscriptions": {
     "title": "Diŋgumat",

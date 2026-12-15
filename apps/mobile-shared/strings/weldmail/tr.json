@@ -302,7 +302,9 @@
     "scheduled": "E-posta {time} için zamanlandı",
     "sending": "Gönderiliyor…",
     "formatting": "Biçimlendirme",
-    "scheduleFor": "Zamanla · {time}"
+    "scheduleFor": "Zamanla · {time}",
+    "signature": "İmza",
+    "noSignature": "İmza yok"
   },
   "writeAi": {
     "title": "Yapay zekâyla yaz",
@@ -451,7 +453,16 @@
       "other": "{count} değişiklik bekliyor"
     },
     "sendNow": "Şimdi senkronize et",
-    "outboxDescription": "Çevrimdışıyken yaptıklarınız bu telefonda tutulur ve bağlantınız geri geldiğinde gönderilir."
+    "outboxDescription": "Çevrimdışıyken yaptıklarınız bu telefonda tutulur ve bağlantınız geri geldiğinde gönderilir.",
+    "signatures": "İmzalar"
+  },
+  "signatures": {
+    "title": "İmzalar",
+    "default": "Varsayılan",
+    "about": "The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.",
+    "manageOnWeb": "Manage on the web",
+    "empty": "Henüz imza yok",
+    "emptyHint": "Create one in WeldSuite on the web and it shows up here and when you write an email."
   },
   "subscriptions": {
     "title": "Abonelikler",

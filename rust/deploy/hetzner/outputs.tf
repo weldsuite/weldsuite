@@ -63,10 +63,11 @@ output "nodes" {
 # and the carrier's trunks must follow.
 output "livekit_ipv4" {
   description = "The LiveKit nodes' public IPv4 addresses: the carrier's inbound trunk sends calls to them, and its outbound trunk's allowed IPs are these. External LiveKit nodes count with their public_ipv4."
-  value = sort(concat(
+  # distinct: an external node and its standby share a failover IP.
+  value = distinct(sort(concat(
     [for key, node in local.nodes : hcloud_server.node[key].ipv4_address if node.livekit],
     [for key, node in local.external_nodes : node.public_ipv4 if node.livekit && node.public_ipv4 != ""],
-  ))
+  )))
 }
 
 # The mail nodes (mail.tf) and what DNS needs of them (README.md, "Mail"):
@@ -111,11 +112,13 @@ output "mail_nodes" {
 
 output "mail_dns_records" {
   description = "The mail records to create at the EU DNS provider (README.md, \"Mail\"). Empty without mail_pools, mail_pool_nodes and external mail nodes."
+  # An external node and its standby on the other server share a name and a
+  # failover IP (variables.tf), so names and addresses are counted once.
   value = length(local.mail_senders) == 0 ? {} : merge(
-    { for key, node in local.mail_senders : node.name => { A = node.ipv4 } },
+    { for name, ipv4 in { for key, node in local.mail_senders : node.name => node.ipv4... } : name => { A = ipv4[0] } },
     {
       "_spf.${var.domain}" = {
-        TXT = "v=spf1 ${join(" ", [for key in sort(keys(local.mail_senders)) : "ip4:${local.mail_senders[key].ipv4}"])} -all"
+        TXT = "v=spf1 ${join(" ", [for ipv4 in distinct([for key in sort(keys(local.mail_senders)) : local.mail_senders[key].ipv4]) : "ip4:${ipv4}"])} -all"
       }
     },
   )

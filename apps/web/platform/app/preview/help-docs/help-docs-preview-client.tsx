@@ -19,6 +19,7 @@ import {
 import { PreviewHelpDocsProvider } from './preview-help-docs-context';
 import { useSeedPreviewHostData } from './use-seed-preview-host-data';
 import { OnboardingSteps } from '@/app/onboarding/components/onboarding-steps';
+import { WeldMailSignatureScene } from './weldmail-signature-scene';
 
 const PREVIEW_PERMISSIONS = [
   '*',
@@ -87,6 +88,10 @@ export function HelpDocsPreviewClient() {
     }),
     [scene],
   );
+
+  if (scene === 'weldmail-signature') {
+    return <WeldMailSignatureScene ready={ready} />;
+  }
 
   if (scene === 'onboarding') {
     return (

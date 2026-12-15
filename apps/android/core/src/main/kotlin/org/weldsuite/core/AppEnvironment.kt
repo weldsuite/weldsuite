@@ -50,8 +50,12 @@ import org.weldsuite.core.storage.SecureStore
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
-/** The account page from `/config.json`, when it is an https link. */
-fun accountPage(text: String?): String? = text?.trim()?.takeIf { it.startsWith("https://") }
+/**
+ * The web app's Settings → Security page, where deleting the account is
+ * self-service (Google Play's account-deletion requirement): the identity
+ * provider's account page can't delete a WeldSuite account.
+ */
+fun deletionPage(server: String): String = server.trimEnd('/') + "/settings/security"
 
 /** Where the app is, from the server down to the workspace. The app shows one screen per state. */
 sealed interface SessionState {
@@ -136,7 +140,7 @@ class AppEnvironment(
     var unavailableFeatures: Set<String> = emptySet()
         private set
 
-    /** The sign-in provider's account page, where a person deletes their account (`auth.accountUrl`). */
+    /** Where a person deletes their account: Settings → Security on the server's web app. */
     var accountUrl: String? = null
         private set
 
@@ -181,7 +185,7 @@ class AppEnvironment(
                         )
                     }
                     unavailableFeatures = result.config.unavailableFeatures.orEmpty().toSet()
-                    accountUrl = accountPage(result.config.auth?.accountUrl)
+                    accountUrl = deletionPage(serverOrigin)
                     val minimum = result.config.mobile?.minVersions?.get(app.code)
                     if (isBelowMinimumVersion(app.versionName, minimum)) {
                         boot.value = Boot.Outdated

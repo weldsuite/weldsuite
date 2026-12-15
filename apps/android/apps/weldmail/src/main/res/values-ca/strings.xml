@@ -74,6 +74,7 @@
     <string name="weldmail_compose_italic">Cursiva</string>
     <string name="weldmail_compose_new_title">Missatge nou</string>
     <string name="weldmail_compose_no_account">Cap compte de correu disponible</string>
+    <string name="weldmail_compose_no_signature">Sense signatura</string>
     <string name="weldmail_compose_numbered_list">Llista numerada</string>
     <string name="weldmail_compose_original_message">Missatge original</string>
     <string name="weldmail_compose_photo_library">Fototeca</string>
@@ -100,6 +101,7 @@
     <string name="weldmail_compose_sending">Enviant…</string>
     <string name="weldmail_compose_sent">Correu enviat</string>
     <string name="weldmail_compose_show_quoted">Mostra el text citat</string>
+    <string name="weldmail_compose_signature">Signatura</string>
     <string name="weldmail_compose_subject">Assumpte</string>
     <string name="weldmail_compose_take_photo">Fes una foto</string>
     <string name="weldmail_compose_to">A</string>
@@ -398,7 +400,14 @@
         <item quantity="many">%1$d canvis en espera</item>
     </plurals>
     <string name="weldmail_settings_send_now">Sincronitza ara</string>
+    <string name="weldmail_settings_signatures">Signatures</string>
     <string name="weldmail_settings_subscriptions">Subscripcions</string>
+    <string name="weldmail_signatures_about">The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.</string>
+    <string name="weldmail_signatures_default">Per defecte</string>
+    <string name="weldmail_signatures_empty">Encara no hi ha cap signatura</string>
+    <string name="weldmail_signatures_empty_hint">Create one in WeldSuite on the web and it shows up here and when you write an email.</string>
+    <string name="weldmail_signatures_manage_on_web">Manage on the web</string>
+    <string name="weldmail_signatures_title">Signatures</string>
     <string name="weldmail_snooze_in_four_hours">D\'aquí a 4 hores</string>
     <string name="weldmail_snooze_in_one_hour">D\'aquí a 1 hora</string>
     <string name="weldmail_snooze_next_monday">Dilluns vinent</string>

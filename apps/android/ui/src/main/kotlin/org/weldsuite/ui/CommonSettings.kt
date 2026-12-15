@@ -229,7 +229,7 @@ private fun AccountSettings(env: AppEnvironment, appName: String, person: Person
         headlineContent = { Text(stringResource(R.string.core_settings_sign_out), color = MaterialTheme.colorScheme.error) },
         modifier = Modifier.clickable { confirm = true }.tagged("sign-out"),
     )
-    // Account deletion in the app, finished on the sign-in provider's account page.
+    // Account deletion in the app, finished on the web app's Settings → Security page.
     ListItem(
         headlineContent = { Text(stringResource(R.string.core_settings_delete_account), color = MaterialTheme.colorScheme.error) },
         modifier = Modifier.clickable { deleting = true }.tagged("delete-account"),

@@ -152,6 +152,33 @@ data class MessagePage(val messages: List<MailMessage>, val cursor: String?)
 
 data class MessageStats(val unread: Int, val inboxUnread: Int, val drafts: Int)
 
+/**
+ * Where a signature sits in a reply or forward: right under what was
+ * written, above the quoted original, or under the quote.
+ */
+enum class SignaturePosition { ABOVE, BELOW }
+
+/** A signature the person may put under a mail (`/api/mail-signatures?usable=true`), made and edited on the web. */
+data class MailSignature(
+    val id: String,
+    val name: String,
+    /** Sanitized HTML. */
+    val content: String,
+    val isDefault: Boolean = false,
+    /** The person's own; else one shared with them (the company's or a department's). */
+    val isPersonal: Boolean = true,
+    /** The mailboxes it is for; empty: every mailbox. */
+    val accountIds: List<String> = emptyList(),
+    val includeInReplies: Boolean = true,
+    val includeInForwards: Boolean = true,
+    val position: SignaturePosition = SignaturePosition.ABOVE,
+    /** Shared with the whole workspace (not with specific people). */
+    val isCompany: Boolean = false,
+) {
+    /** [content] as plain text: the composer's preview and the mail's text part. */
+    val text: String = Signatures.plainText(content)
+}
+
 /** A file to attach, once uploaded to storage. */
 @Serializable
 data class UploadedAttachment(

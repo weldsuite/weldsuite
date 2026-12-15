@@ -310,7 +310,9 @@
     "scheduled": "E-pasts ieplānots: {time}",
     "sending": "Sūta…",
     "formatting": "Formatēšana",
-    "scheduleFor": "Ieplānot · {time}"
+    "scheduleFor": "Ieplānot · {time}",
+    "signature": "Paraksts",
+    "noSignature": "Nav paraksta"
   },
   "writeAi": {
     "title": "Rakstīt ar MI",
@@ -463,7 +465,16 @@
       "other": "{count} izmaiņas gaida"
     },
     "sendNow": "Sinhronizēt tagad",
-    "outboxDescription": "Tas, ko darāt bezsaistē, tiek glabāts šajā tālrunī un nosūtīts, kad atkal būsiet tiešsaistē."
+    "outboxDescription": "Tas, ko darāt bezsaistē, tiek glabāts šajā tālrunī un nosūtīts, kad atkal būsiet tiešsaistē.",
+    "signatures": "Paraksti"
+  },
+  "signatures": {
+    "title": "Paraksti",
+    "default": "Noklusējuma",
+    "about": "The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.",
+    "manageOnWeb": "Manage on the web",
+    "empty": "Vēl nav parakstu",
+    "emptyHint": "Create one in WeldSuite on the web and it shows up here and when you write an email."
   },
   "subscriptions": {
     "title": "Abonementi",

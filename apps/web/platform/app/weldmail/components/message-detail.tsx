@@ -117,7 +117,13 @@ import {
 import { findMailAccount, optimisticReplyFrom, replySender, senderColorKey } from '../lib/account-display';
 import { ReplyAccountAvatar } from './mail-account-avatar';
 import { useNotifySendError } from '../lib/use-notify-send-error';
-import { replaceBodyKeepingSignature, userWrittenText, type SignatureMode } from '../lib/signature';
+import {
+  quoteWithSignature,
+  replaceBodyKeepingSignature,
+  signaturePositionIn,
+  userWrittenText,
+  type SignatureMode,
+} from '../lib/signature';
 import { useComposeSignature } from './compose-signature';
 import { isAttachmentForwardable } from '../lib/attachment-scan';
 import { AttachmentChip, type AttachmentChipData } from './attachment-chip';
@@ -1234,7 +1240,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   const [composeRound, setComposeRound] = useState(0);
   const inline = inlineSignature(isReplying, isForwarding, composeRound, replyToMessageId);
   // Puts the default signature in a newly opened reply / forward.
-  useComposeSignature({ editorRef, accountId, autoInsert: inline.mode, session: inline.session });
+  const replySignatures = useComposeSignature({ editorRef, accountId, autoInsert: inline.mode, session: inline.session }).signatures;
   // The Reply / Forward row stays at the bottom of the pane while the thread
   // scrolls under it (Gmail), and gets a top border only while it floats there.
   const showActionBar = !((isReplying || isForwarding) && replyToMessageId);
@@ -1597,18 +1603,24 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
       return;
     }
     // The text part keeps line breaks (between the reply and its signature too).
-    // Both parts carry the quoted original, like any other mail client's reply.
+    // Both parts carry the quoted original, like any other mail client's reply;
+    // the signature goes under the quote when it is set up to.
     const replyTarget = resolveReplyTarget(allThreadMessages, replyToMessageId, newestMessage);
-    const { body: textContent, htmlBody: htmlContent } = appendQuotedOriginal(
-      { body: buildComposeBodies(editorHtml).body, htmlBody: editorHtml },
-      {
-        sender: quoteSender(replyTarget.from, replyTarget.fromEmail),
-        sentAt: replyTarget.date,
-        html: replyTarget.bodyHtml ?? replyTarget.htmlBody,
-        text: replyTarget.bodyText ?? replyTarget.textBody,
-      },
-      t.mail.messageDetail.quotedReplyHeader,
-      navigator.language,
+    const { body: textContent, htmlBody: htmlContent } = quoteWithSignature(
+      editorHtml,
+      signaturePositionIn(editorHtml, replySignatures),
+      (bodies) =>
+        appendQuotedOriginal(
+          bodies,
+          {
+            sender: quoteSender(replyTarget.from, replyTarget.fromEmail),
+            sentAt: replyTarget.date,
+            html: replyTarget.bodyHtml ?? replyTarget.htmlBody,
+            text: replyTarget.bodyText ?? replyTarget.textBody,
+          },
+          t.mail.messageDetail.quotedReplyHeader,
+          navigator.language,
+        ),
     );
     setIsSending(true);
     try {

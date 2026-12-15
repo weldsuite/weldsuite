@@ -9,7 +9,7 @@ WeldForms builds forms, surveys and quizzes that people enjoy filling in, and se
 
 ## What you can do
 
-- **Build** a form from a blank page, a template, or a description you give the AI (Global only).
+- **Build** a form from a blank page, a template, or a description you give the AI.
 - **Ask** with text, choice, scale, file upload, signature, contact and address questions.
 - **Branch** with logic, variables and quizzes that end on a score.
 - **Share** by link, QR code, embed on a website, or personal email invitations with reminders.

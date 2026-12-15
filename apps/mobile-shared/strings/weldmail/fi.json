@@ -302,7 +302,9 @@
     "scheduled": "Sähköposti ajastettu ajalle {time}",
     "sending": "Lähetetään…",
     "formatting": "Muotoilu",
-    "scheduleFor": "Ajasta · {time}"
+    "scheduleFor": "Ajasta · {time}",
+    "signature": "Allekirjoitus",
+    "noSignature": "Ei allekirjoitusta"
   },
   "writeAi": {
     "title": "Kirjoita tekoälyllä",
@@ -451,7 +453,16 @@
       "other": "{count} muutosta odottaa"
     },
     "sendNow": "Synkronoi nyt",
-    "outboxDescription": "Offline-tilassa tekemäsi säilyvät tällä puhelimella ja lähetetään, kun olet taas verkossa."
+    "outboxDescription": "Offline-tilassa tekemäsi säilyvät tällä puhelimella ja lähetetään, kun olet taas verkossa.",
+    "signatures": "Allekirjoitukset"
+  },
+  "signatures": {
+    "title": "Allekirjoitukset",
+    "default": "Oletus",
+    "about": "The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.",
+    "manageOnWeb": "Manage on the web",
+    "empty": "Ei allekirjoituksia vielä",
+    "emptyHint": "Create one in WeldSuite on the web and it shows up here and when you write an email."
   },
   "subscriptions": {
     "title": "Tilaukset",

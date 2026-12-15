@@ -141,6 +141,8 @@ enum MailStrings {
     static var composeNewTitle: String { tr("compose.newTitle") }
     /// No email account available
     static var composeNoAccount: String { tr("compose.noAccount") }
+    /// No signature
+    static var composeNoSignature: String { tr("compose.noSignature") }
     /// Numbered list
     static var composeNumberedList: String { tr("compose.numberedList") }
     /// Original message
@@ -193,6 +195,8 @@ enum MailStrings {
     static var composeSent: String { tr("compose.sent") }
     /// Show quoted text
     static var composeShowQuoted: String { tr("compose.showQuoted") }
+    /// Signature
+    static var composeSignature: String { tr("compose.signature") }
     /// Subject
     static var composeSubject: String { tr("compose.subject") }
     /// Take photo
@@ -701,8 +705,22 @@ enum MailStrings {
     static func settingsOutboxWaiting(_ count: Int) -> String { tr("settings.outboxWaiting", count) }
     /// Sync now
     static var settingsSendNow: String { tr("settings.sendNow") }
+    /// Signatures
+    static var settingsSignatures: String { tr("settings.signatures") }
     /// Subscriptions
     static var settingsSubscriptions: String { tr("settings.subscriptions") }
+    /// The signatures you can put under your emails. They’re created and edited in WeldSuite on the web.
+    static var signaturesAbout: String { tr("signatures.about") }
+    /// Default
+    static var signaturesDefault: String { tr("signatures.default") }
+    /// No signatures yet
+    static var signaturesEmpty: String { tr("signatures.empty") }
+    /// Create one in WeldSuite on the web and it shows up here and when you write an email.
+    static var signaturesEmptyHint: String { tr("signatures.emptyHint") }
+    /// Manage on the web
+    static var signaturesManageOnWeb: String { tr("signatures.manageOnWeb") }
+    /// Signatures
+    static var signaturesTitle: String { tr("signatures.title") }
     /// In 4 hours
     static var snoozeInFourHours: String { tr("snooze.inFourHours") }
     /// In 1 hour

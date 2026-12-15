@@ -29,4 +29,4 @@ In **Settings** you can also set open and close dates and a maximum number of re
 
 ## AI
 
-AI features (generating a form, summarising answers) are charged to your prepaid AI credits, not to the response quota. They are available on Global only.
+AI features (generating a form, summarising answers) are charged to your prepaid AI credits, not to the response quota.

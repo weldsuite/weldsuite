@@ -1,12 +1,11 @@
 ---
 title: WeldBound
 description: Email marketing to people who opted in. Newsletters and campaigns with consent records, unsubscribe and reports built in.
-screenshots_todo:
-  - file: weldbound-overview.png
-    shows: The WeldBound Overview with the Set up WeldBound card, Subscribers per topic, the campaign counts and Last 30 days
 ---
 
 WeldBound sends newsletters and campaigns to people who agreed to hear from you. Every subscriber has a record of how they agreed, every email has an unsubscribe link, and every campaign has a report. {% .lead %}
+
+{% figure src="/images/help/weldbound-overview.png" alt="The WeldBound Overview with campaign counts by status, the last 30 days of sent, delivered, opened and clicked emails, subscribers per topic and recent campaigns" caption="The Overview shows your campaigns by status, the last 30 days, subscribers per topic and your latest campaigns." /%}
 
 ---
 

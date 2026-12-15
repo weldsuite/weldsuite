@@ -302,7 +302,9 @@
     "scheduled": "E-mail ingepland voor {time}",
     "sending": "Versturen…",
     "formatting": "Opmaak",
-    "scheduleFor": "Plannen · {time}"
+    "scheduleFor": "Plannen · {time}",
+    "signature": "Handtekening",
+    "noSignature": "Geen handtekening"
   },
   "writeAi": {
     "title": "Schrijven met AI",
@@ -451,7 +453,16 @@
       "other": "{count} wijzigingen in de wachtrij"
     },
     "sendNow": "Nu synchroniseren",
-    "outboxDescription": "Wat je offline doet, blijft op deze telefoon en wordt verstuurd zodra je weer online bent."
+    "outboxDescription": "Wat je offline doet, blijft op deze telefoon en wordt verstuurd zodra je weer online bent.",
+    "signatures": "Handtekeningen"
+  },
+  "signatures": {
+    "title": "Handtekeningen",
+    "default": "Standaard",
+    "about": "De handtekeningen die je onder je e-mails kunt zetten. Je maakt en bewerkt ze in WeldSuite op het web.",
+    "manageOnWeb": "Beheren op het web",
+    "empty": "Nog geen handtekeningen",
+    "emptyHint": "Maak er een in WeldSuite op het web, dan verschijnt hij hier en wanneer je een e-mail schrijft."
   },
   "subscriptions": {
     "title": "Abonnementen",

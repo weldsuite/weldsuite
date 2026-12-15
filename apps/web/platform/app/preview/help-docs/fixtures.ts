@@ -100,7 +100,7 @@ export const previewDnsRecords: HostDnsRecord[] = [
     id: 'rec_txt',
     type: 'TXT',
     name: '@',
-    value: 'v=spf1 include:_spf.mx.cloudflare.net ~all',
+    value: 'v=spf1 include:_spf.weldsuite.eu ~all',
     ttl: 3600,
     priority: null,
     metadata: {
@@ -118,45 +118,9 @@ export const previewDnsRecords: HostDnsRecord[] = [
     id: 'rec_mx',
     type: 'MX',
     name: '@',
-    value: 'route1.mx.cloudflare.net',
+    value: 'mx.weldsuite.eu',
     ttl: 3600,
     priority: 10,
-    metadata: {
-      locks: [
-        {
-          source: 'weldmail',
-          reason: 'MX record managed by WeldMail',
-          lockedAt: now,
-        },
-      ],
-    },
-  },
-  {
-    ...baseRecord,
-    id: 'rec_mx2',
-    type: 'MX',
-    name: '@',
-    value: 'route2.mx.cloudflare.net',
-    ttl: 3600,
-    priority: 20,
-    metadata: {
-      locks: [
-        {
-          source: 'weldmail',
-          reason: 'MX record managed by WeldMail',
-          lockedAt: now,
-        },
-      ],
-    },
-  },
-  {
-    ...baseRecord,
-    id: 'rec_mx3',
-    type: 'MX',
-    name: '@',
-    value: 'route3.mx.cloudflare.net',
-    ttl: 3600,
-    priority: 30,
     metadata: {
       locks: [
         {
@@ -189,26 +153,8 @@ export const previewDnsRecords: HostDnsRecord[] = [
     ...baseRecord,
     id: 'rec_txt_dkim',
     type: 'TXT',
-    name: 'cf2024-1._domainkey',
-    value: 'v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC...',
-    ttl: 3600,
-    priority: null,
-    metadata: {
-      locks: [
-        {
-          source: 'weldmail',
-          reason: 'DKIM record managed by WeldMail',
-          lockedAt: now,
-        },
-      ],
-    },
-  },
-  {
-    ...baseRecord,
-    id: 'rec_txt_dkim2',
-    type: 'TXT',
-    name: 'cf2024-2._domainkey',
-    value: 'v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQD...',
+    name: 'ws202611._domainkey',
+    value: 'v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAx...',
     ttl: 3600,
     priority: null,
     metadata: {
@@ -314,7 +260,8 @@ export type HelpDocsPreviewScene =
   | 'domains'
   | 'dns-list'
   | 'dns-add'
-  | 'dns-locked';
+  | 'dns-locked'
+  | 'weldmail-signature';
 
 const APP_NAMES: Record<string, string> = {
   weldhost: 'WeldHost',

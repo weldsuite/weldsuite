@@ -1,5 +1,5 @@
 appId: ${APP_ID || "com.weldsuite.weldmail.dev"}
-name: Open settings, the subscriptions and the outbox
+name: Open settings, the subscriptions, the signatures and the outbox
 tags: [smoke]
 ---
 - runFlow: ../subflows/login.yaml
@@ -19,6 +19,14 @@ tags: [smoke]
 - extendedWaitUntil:
     visible:
       id: subscriptions-search
+    timeout: 15000
+- back
+# The signatures, read only: they are made on the web.
+- tapOn:
+    id: settings-signatures
+- extendedWaitUntil:
+    visible:
+      id: signatures-list
     timeout: 15000
 - back
 - back

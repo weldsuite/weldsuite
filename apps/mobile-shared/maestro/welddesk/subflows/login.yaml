@@ -51,7 +51,21 @@ appId: ${APP_ID || "com.weldsuite.welddesk.dev"}
 - tapOn:
     text: "Allow"
     optional: true
-- extendedWaitUntil:
-    visible:
-      id: tab-inbox
-    timeout: 45000
+# The inbox: its tab on Android; iOS has no tab bar, and the inbox's header
+# holds the account menu.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: tab-inbox
+          timeout: 45000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: open-account
+          timeout: 45000
