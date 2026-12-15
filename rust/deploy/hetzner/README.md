@@ -278,6 +278,11 @@ external_nodes = {
   in `mail_nodes` and `mail_dns_records` under `public_name`. Its PTR is set
   wherever the address lives (Robot, for a failover IP); a LiveKit node's
   `public_ipv4` goes into `livekit_ipv4`.
+- Two nodes may share a `public_ipv4` that moves between servers, such as a
+  Hetzner failover IP: a node and a cold standby on the other server, of
+  which only the one the address is routed to runs. They need the same
+  `mail`, `public_name` and `livekit`, and the outputs list the address
+  once.
 - The Hetzner firewalls don't cover these nodes; their own host's firewall
   does.
 
