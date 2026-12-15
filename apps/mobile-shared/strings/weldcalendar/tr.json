@@ -37,7 +37,9 @@
     "agenda": "Zamanlama",
     "month": "Ay",
     "calendars": "Takvimler",
-    "more": "Daha fazla"
+    "more": "Daha fazla",
+    "list": "Liste",
+    "calendar": "Takvim"
   },
   "agenda": {
     "title": "Zamanlama",
@@ -201,5 +203,83 @@
     "privacyPolicy": "Gizlilik politikası",
     "terms": "Hizmet koşulları",
     "contactSupport": "Destekle iletişime geçin"
+  },
+  "nav": {
+    "today": "Bugün",
+    "calendars": "Takvimler",
+    "inbox": "Gelen kutusu",
+    "search": "Ara",
+    "viewOptions": "View Options",
+    "newEvent": "Yeni etkinlik",
+    "filter": "Filtrele"
+  },
+  "dayView": {
+    "oneDay": "One Day",
+    "multiDay": "Multi-Day",
+    "list": "Liste",
+    "allDay": "all-day",
+    "noEvents": "No Events"
+  },
+  "monthView": {
+    "compact": "Kompakt",
+    "stacked": "Yığılmış",
+    "details": "Ayrıntılar",
+    "list": "Liste"
+  },
+  "inbox": {
+    "new": "Yeni",
+    "replied": "Yanıtlandı",
+    "empty": "No Invitations",
+    "from": "{name} kişisinden"
+  },
+  "search": {
+    "placeholder": "Ara",
+    "noResults": "Sonuç yok"
+  },
+  "detail": {
+    "edit": "Düzenle",
+    "delete": "Delete Event",
+    "calendar": "Takvim",
+    "invitees": "Invitees",
+    "notes": "Notlar",
+    "url": "URL",
+    "from": "from {date}",
+    "to": "to {date}",
+    "organizer": "Düzenleyen",
+    "deleteConfirm": "Are you sure you want to delete this event?",
+    "you": "Siz"
+  },
+  "form": {
+    "new": "Yeni etkinlik",
+    "edit": "Etkinliği düzenle",
+    "title": "Başlık",
+    "location": "Location or Video Call",
+    "allDay": "All-day",
+    "starts": "Başlangıç",
+    "ends": "Bitiş",
+    "repeat": "Tekrarla",
+    "calendar": "Takvim",
+    "invitees": "Invitees",
+    "url": "URL",
+    "notes": "Notlar",
+    "delete": "Delete Event",
+    "none": "Yok",
+    "never": "Hiçbir zaman",
+    "addInvitees": "Add Invitees",
+    "inviteeEmail": "E-posta",
+    "sendUpdatesTitle": "Send the changes to the invitees?",
+    "send": "Gönder",
+    "dontSend": "Don’t Send"
+  },
+  "calendarsSheet": {
+    "addCalendar": "Add Calendar",
+    "settings": "Ayarlar",
+    "info": "Takvimi düzenle",
+    "access": "Erişim",
+    "viewOnly": "Yalnızca görüntüleme",
+    "canEdit": "Düzenleyebilir",
+    "canManage": "Yönetebilir",
+    "description": "Açıklama",
+    "owner": "Yours"
   }
 }

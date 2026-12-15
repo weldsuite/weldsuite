@@ -37,7 +37,9 @@
     "agenda": "Agenda",
     "month": "Maand",
     "calendars": "Agenda’s",
-    "more": "Meer"
+    "more": "Meer",
+    "list": "Lijst",
+    "calendar": "Kalender"
   },
   "agenda": {
     "title": "Agenda",
@@ -201,5 +203,83 @@
     "privacyPolicy": "Privacybeleid",
     "terms": "Gebruiksvoorwaarden",
     "contactSupport": "Contact met support"
+  },
+  "nav": {
+    "today": "Vandaag",
+    "calendars": "Agenda’s",
+    "inbox": "Inbox",
+    "search": "Zoek",
+    "viewOptions": "Weergaveopties",
+    "newEvent": "Nieuwe activiteit",
+    "filter": "Filter"
+  },
+  "dayView": {
+    "oneDay": "Eén dag",
+    "multiDay": "Meerdere dagen",
+    "list": "Lijst",
+    "allDay": "hele dag",
+    "noEvents": "Geen activiteiten"
+  },
+  "monthView": {
+    "compact": "Compact",
+    "stacked": "Gestapeld",
+    "details": "Details",
+    "list": "Lijst"
+  },
+  "inbox": {
+    "new": "Nieuw",
+    "replied": "Beantwoord",
+    "empty": "Geen uitnodigingen",
+    "from": "Van {name}"
+  },
+  "search": {
+    "placeholder": "Zoek",
+    "noResults": "Geen resultaten"
+  },
+  "detail": {
+    "edit": "Wijzig",
+    "delete": "Verwijder activiteit",
+    "calendar": "Agenda",
+    "invitees": "Genodigden",
+    "notes": "Notities",
+    "url": "URL",
+    "from": "van {date}",
+    "to": "tot {date}",
+    "organizer": "Organisator",
+    "deleteConfirm": "Weet je zeker dat je deze activiteit wilt verwijderen?",
+    "you": "Jij"
+  },
+  "form": {
+    "new": "Nieuw",
+    "edit": "Wijzig activiteit",
+    "title": "Naam",
+    "location": "Locatie of videogesprek",
+    "allDay": "Hele dag",
+    "starts": "Begin:",
+    "ends": "Einde:",
+    "repeat": "Herhaal",
+    "calendar": "Agenda",
+    "invitees": "Genodigden",
+    "url": "URL",
+    "notes": "Notities",
+    "delete": "Verwijder activiteit",
+    "none": "Geen",
+    "never": "Nooit",
+    "addInvitees": "Voeg genodigden toe",
+    "inviteeEmail": "E-mailadres",
+    "sendUpdatesTitle": "Wijzigingen naar de genodigden sturen?",
+    "send": "Verstuur",
+    "dontSend": "Verstuur niet"
+  },
+  "calendarsSheet": {
+    "addCalendar": "Nieuwe agenda",
+    "settings": "Instellingen",
+    "info": "Wijzig agenda",
+    "access": "Toegang",
+    "viewOnly": "Alleen bekijken",
+    "canEdit": "Kan wijzigen",
+    "canManage": "Kan beheren",
+    "description": "Beschrijving",
+    "owner": "Van jou"
   }
 }

@@ -37,7 +37,9 @@
     "agenda": "Tidsplan",
     "month": "Måned",
     "calendars": "Kalendere",
-    "more": "Mer"
+    "more": "Mer",
+    "list": "Liste",
+    "calendar": "Kalender"
   },
   "agenda": {
     "title": "Tidsplan",
@@ -201,5 +203,83 @@
     "privacyPolicy": "Personvernerklæring",
     "terms": "Vilkår for bruk",
     "contactSupport": "Kontakt kundestøtte"
+  },
+  "nav": {
+    "today": "I dag",
+    "calendars": "Kalendere",
+    "inbox": "Innboks",
+    "search": "Søk",
+    "viewOptions": "View Options",
+    "newEvent": "Ny hendelse",
+    "filter": "Filtrer"
+  },
+  "dayView": {
+    "oneDay": "One Day",
+    "multiDay": "Multi-Day",
+    "list": "Liste",
+    "allDay": "all-day",
+    "noEvents": "No Events"
+  },
+  "monthView": {
+    "compact": "Kompakt",
+    "stacked": "Stablet",
+    "details": "Detaljer",
+    "list": "Liste"
+  },
+  "inbox": {
+    "new": "Ny",
+    "replied": "Svart",
+    "empty": "No Invitations",
+    "from": "Fra {name}"
+  },
+  "search": {
+    "placeholder": "Søk",
+    "noResults": "Ingen resultater"
+  },
+  "detail": {
+    "edit": "Rediger",
+    "delete": "Delete Event",
+    "calendar": "Kalender",
+    "invitees": "Invitees",
+    "notes": "Notater",
+    "url": "URL",
+    "from": "from {date}",
+    "to": "to {date}",
+    "organizer": "Arrangør",
+    "deleteConfirm": "Are you sure you want to delete this event?",
+    "you": "Du"
+  },
+  "form": {
+    "new": "Ny hendelse",
+    "edit": "Rediger hendelse",
+    "title": "Tittel",
+    "location": "Location or Video Call",
+    "allDay": "All-day",
+    "starts": "Starter",
+    "ends": "Slutter",
+    "repeat": "Gjenta",
+    "calendar": "Kalender",
+    "invitees": "Invitees",
+    "url": "URL",
+    "notes": "Notater",
+    "delete": "Delete Event",
+    "none": "Ingen",
+    "never": "Aldri",
+    "addInvitees": "Add Invitees",
+    "inviteeEmail": "E-post",
+    "sendUpdatesTitle": "Send the changes to the invitees?",
+    "send": "Send",
+    "dontSend": "Don’t Send"
+  },
+  "calendarsSheet": {
+    "addCalendar": "Add Calendar",
+    "settings": "Innstillinger",
+    "info": "Rediger kalender",
+    "access": "Tilgang",
+    "viewOnly": "Kun visning",
+    "canEdit": "Kan redigere",
+    "canManage": "Kan administrere",
+    "description": "Beskrivelse",
+    "owner": "Yours"
   }
 }

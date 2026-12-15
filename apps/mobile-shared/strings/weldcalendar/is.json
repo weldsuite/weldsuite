@@ -37,7 +37,9 @@
     "agenda": "Áætlun",
     "month": "Mánuður",
     "calendars": "Dagatöl",
-    "more": "Meira"
+    "more": "Meira",
+    "list": "Listi",
+    "calendar": "Dagatal"
   },
   "agenda": {
     "title": "Áætlun",
@@ -201,5 +203,83 @@
     "privacyPolicy": "Persónuverndarstefna",
     "terms": "Þjónustuskilmálar",
     "contactSupport": "Hafa samband við þjónustuver"
+  },
+  "nav": {
+    "today": "Í dag",
+    "calendars": "Dagatöl",
+    "inbox": "Innhólf",
+    "search": "Leita",
+    "viewOptions": "View Options",
+    "newEvent": "Nýr viðburður",
+    "filter": "Sía"
+  },
+  "dayView": {
+    "oneDay": "One Day",
+    "multiDay": "Multi-Day",
+    "list": "Listi",
+    "allDay": "all-day",
+    "noEvents": "No Events"
+  },
+  "monthView": {
+    "compact": "Þétt",
+    "stacked": "Stafláð",
+    "details": "Nánar",
+    "list": "Listi"
+  },
+  "inbox": {
+    "new": "Nýtt",
+    "replied": "Svarað",
+    "empty": "No Invitations",
+    "from": "Frá {name}"
+  },
+  "search": {
+    "placeholder": "Leita",
+    "noResults": "Engar niðurstöður"
+  },
+  "detail": {
+    "edit": "Breyta",
+    "delete": "Delete Event",
+    "calendar": "Dagatal",
+    "invitees": "Invitees",
+    "notes": "Athugasemdir",
+    "url": "Vefslóð",
+    "from": "from {date}",
+    "to": "to {date}",
+    "organizer": "Skipuleggjandi",
+    "deleteConfirm": "Are you sure you want to delete this event?",
+    "you": "Þú"
+  },
+  "form": {
+    "new": "Nýr viðburður",
+    "edit": "Breyta viðburði",
+    "title": "Titill",
+    "location": "Location or Video Call",
+    "allDay": "All-day",
+    "starts": "Hefst",
+    "ends": "Lýkur",
+    "repeat": "Endurtaka",
+    "calendar": "Dagatal",
+    "invitees": "Invitees",
+    "url": "Vefslóð",
+    "notes": "Athugasemdir",
+    "delete": "Delete Event",
+    "none": "Ekkert",
+    "never": "Aldrei",
+    "addInvitees": "Add Invitees",
+    "inviteeEmail": "Netfang",
+    "sendUpdatesTitle": "Send the changes to the invitees?",
+    "send": "Senda",
+    "dontSend": "Don’t Send"
+  },
+  "calendarsSheet": {
+    "addCalendar": "Add Calendar",
+    "settings": "Stillingar",
+    "info": "Breyta dagatali",
+    "access": "Aðgangur",
+    "viewOnly": "Aðeins skoða",
+    "canEdit": "Getur breytt",
+    "canManage": "Getur stjórnað",
+    "description": "Lýsing",
+    "owner": "Yours"
   }
 }

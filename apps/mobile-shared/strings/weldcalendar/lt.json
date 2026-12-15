@@ -37,7 +37,9 @@
     "agenda": "Grafikas",
     "month": "Mėnuo",
     "calendars": "Kalendoriai",
-    "more": "Daugiau"
+    "more": "Daugiau",
+    "list": "Sąrašas",
+    "calendar": "Kalendorius"
   },
   "agenda": {
     "title": "Grafikas",
@@ -213,5 +215,83 @@
     "privacyPolicy": "Privatumo politika",
     "terms": "Paslaugų teikimo sąlygos",
     "contactSupport": "Susisiekti su palaikymo komanda"
+  },
+  "nav": {
+    "today": "Šiandien",
+    "calendars": "Kalendoriai",
+    "inbox": "Gautieji",
+    "search": "Ieškoti",
+    "viewOptions": "View Options",
+    "newEvent": "Naujas įvykis",
+    "filter": "Filtruoti"
+  },
+  "dayView": {
+    "oneDay": "One Day",
+    "multiDay": "Multi-Day",
+    "list": "Sąrašas",
+    "allDay": "all-day",
+    "noEvents": "No Events"
+  },
+  "monthView": {
+    "compact": "Kompaktiškas",
+    "stacked": "Sukrauta",
+    "details": "Išsami informacija",
+    "list": "Sąrašas"
+  },
+  "inbox": {
+    "new": "Naujas",
+    "replied": "Atsakyta",
+    "empty": "No Invitations",
+    "from": "Nuo {name}"
+  },
+  "search": {
+    "placeholder": "Ieškoti",
+    "noResults": "Rezultatų nėra"
+  },
+  "detail": {
+    "edit": "Redaguoti",
+    "delete": "Delete Event",
+    "calendar": "Kalendorius",
+    "invitees": "Invitees",
+    "notes": "Pastabos",
+    "url": "URL",
+    "from": "from {date}",
+    "to": "to {date}",
+    "organizer": "Organizatorius",
+    "deleteConfirm": "Are you sure you want to delete this event?",
+    "you": "Jūs"
+  },
+  "form": {
+    "new": "Naujas įvykis",
+    "edit": "Redaguoti įvykį",
+    "title": "Pavadinimas",
+    "location": "Location or Video Call",
+    "allDay": "All-day",
+    "starts": "Prasideda",
+    "ends": "Baigiasi",
+    "repeat": "Kartoti",
+    "calendar": "Kalendorius",
+    "invitees": "Invitees",
+    "url": "URL",
+    "notes": "Pastabos",
+    "delete": "Delete Event",
+    "none": "Nėra",
+    "never": "Niekada",
+    "addInvitees": "Add Invitees",
+    "inviteeEmail": "El. paštas",
+    "sendUpdatesTitle": "Send the changes to the invitees?",
+    "send": "Siųsti",
+    "dontSend": "Don’t Send"
+  },
+  "calendarsSheet": {
+    "addCalendar": "Add Calendar",
+    "settings": "Nustatymai",
+    "info": "Redaguoti kalendorių",
+    "access": "Prieiga",
+    "viewOnly": "Tik peržiūra",
+    "canEdit": "Gali redaguoti",
+    "canManage": "Gali valdyti",
+    "description": "Aprašas",
+    "owner": "Yours"
   }
 }

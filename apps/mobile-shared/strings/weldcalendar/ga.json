@@ -37,7 +37,9 @@
     "agenda": "Sceideal",
     "month": "Mí",
     "calendars": "Féilirí",
-    "more": "Tuilleadh"
+    "more": "Tuilleadh",
+    "list": "Liosta",
+    "calendar": "Féilire"
   },
   "agenda": {
     "title": "Sceideal",
@@ -219,5 +221,83 @@
     "privacyPolicy": "Beartas príobháideachta",
     "terms": "Téarmaí seirbhíse",
     "contactSupport": "Déan teagmháil leis an tacaíocht"
+  },
+  "nav": {
+    "today": "Inniu",
+    "calendars": "Féilirí",
+    "inbox": "Bosca isteach",
+    "search": "Cuardaigh",
+    "viewOptions": "View Options",
+    "newEvent": "Imeacht nua",
+    "filter": "Scag"
+  },
+  "dayView": {
+    "oneDay": "One Day",
+    "multiDay": "Multi-Day",
+    "list": "Liosta",
+    "allDay": "all-day",
+    "noEvents": "No Events"
+  },
+  "monthView": {
+    "compact": "Dlúth",
+    "stacked": "Cruachta",
+    "details": "Sonraí",
+    "list": "Liosta"
+  },
+  "inbox": {
+    "new": "Nua",
+    "replied": "Freagraithe",
+    "empty": "No Invitations",
+    "from": "Ó {name}"
+  },
+  "search": {
+    "placeholder": "Cuardaigh",
+    "noResults": "Gan torthaí"
+  },
+  "detail": {
+    "edit": "Cuir in eagar",
+    "delete": "Delete Event",
+    "calendar": "Féilire",
+    "invitees": "Invitees",
+    "notes": "Nótaí",
+    "url": "URL",
+    "from": "from {date}",
+    "to": "to {date}",
+    "organizer": "Eagraí",
+    "deleteConfirm": "Are you sure you want to delete this event?",
+    "you": "Tú"
+  },
+  "form": {
+    "new": "Imeacht nua",
+    "edit": "Cuir imeacht in eagar",
+    "title": "Teideal",
+    "location": "Location or Video Call",
+    "allDay": "All-day",
+    "starts": "Tosaíonn",
+    "ends": "Críochnaíonn",
+    "repeat": "Athdhéan",
+    "calendar": "Féilire",
+    "invitees": "Invitees",
+    "url": "URL",
+    "notes": "Nótaí",
+    "delete": "Delete Event",
+    "none": "Dada",
+    "never": "Choíche",
+    "addInvitees": "Add Invitees",
+    "inviteeEmail": "Ríomhphost",
+    "sendUpdatesTitle": "Send the changes to the invitees?",
+    "send": "Seol",
+    "dontSend": "Don’t Send"
+  },
+  "calendarsSheet": {
+    "addCalendar": "Add Calendar",
+    "settings": "Socruithe",
+    "info": "Cuir féilire in eagar",
+    "access": "Rochtain",
+    "viewOnly": "Léamh amháin",
+    "canEdit": "Is féidir eagarthóireacht",
+    "canManage": "Is féidir bainistiú",
+    "description": "Cur síos",
+    "owner": "Yours"
   }
 }

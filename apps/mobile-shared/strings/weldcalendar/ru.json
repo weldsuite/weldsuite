@@ -37,7 +37,9 @@
     "agenda": "Расписание",
     "month": "Месяц",
     "calendars": "Календари",
-    "more": "Ещё"
+    "more": "Ещё",
+    "list": "Список",
+    "calendar": "Календарь"
   },
   "agenda": {
     "title": "Расписание",
@@ -213,5 +215,83 @@
     "privacyPolicy": "Политика конфиденциальности",
     "terms": "Условия использования",
     "contactSupport": "Связаться с поддержкой"
+  },
+  "nav": {
+    "today": "Сегодня",
+    "calendars": "Календари",
+    "inbox": "Входящие",
+    "search": "Поиск",
+    "viewOptions": "View Options",
+    "newEvent": "Новое событие",
+    "filter": "Фильтр"
+  },
+  "dayView": {
+    "oneDay": "One Day",
+    "multiDay": "Multi-Day",
+    "list": "Список",
+    "allDay": "all-day",
+    "noEvents": "No Events"
+  },
+  "monthView": {
+    "compact": "Компактный",
+    "stacked": "Накопленная",
+    "details": "Подробности",
+    "list": "Список"
+  },
+  "inbox": {
+    "new": "Новый",
+    "replied": "Ответили",
+    "empty": "No Invitations",
+    "from": "Из: {name}"
+  },
+  "search": {
+    "placeholder": "Поиск",
+    "noResults": "Нет результатов"
+  },
+  "detail": {
+    "edit": "Изменить",
+    "delete": "Delete Event",
+    "calendar": "Календарь",
+    "invitees": "Invitees",
+    "notes": "Примечания",
+    "url": "URL",
+    "from": "from {date}",
+    "to": "to {date}",
+    "organizer": "Организатор",
+    "deleteConfirm": "Are you sure you want to delete this event?",
+    "you": "Вы"
+  },
+  "form": {
+    "new": "Новое событие",
+    "edit": "Изменить событие",
+    "title": "Заголовок",
+    "location": "Location or Video Call",
+    "allDay": "All-day",
+    "starts": "Начало",
+    "ends": "Окончание",
+    "repeat": "Повтор",
+    "calendar": "Календарь",
+    "invitees": "Invitees",
+    "url": "URL",
+    "notes": "Примечания",
+    "delete": "Delete Event",
+    "none": "Нет",
+    "never": "Никогда",
+    "addInvitees": "Add Invitees",
+    "inviteeEmail": "Email",
+    "sendUpdatesTitle": "Send the changes to the invitees?",
+    "send": "Отправить",
+    "dontSend": "Don’t Send"
+  },
+  "calendarsSheet": {
+    "addCalendar": "Add Calendar",
+    "settings": "Настройки",
+    "info": "Изменить календарь",
+    "access": "Доступ",
+    "viewOnly": "Только просмотр",
+    "canEdit": "Может редактировать",
+    "canManage": "Может управлять",
+    "description": "Описание",
+    "owner": "Yours"
   }
 }

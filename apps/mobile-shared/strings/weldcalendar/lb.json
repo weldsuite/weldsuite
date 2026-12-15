@@ -37,7 +37,9 @@
     "agenda": "Plang",
     "month": "Mount",
     "calendars": "Kalenneren",
-    "more": "Méi"
+    "more": "Méi",
+    "list": "Lëscht",
+    "calendar": "Kalenner"
   },
   "agenda": {
     "title": "Plang",
@@ -201,5 +203,83 @@
     "privacyPolicy": "Dateschutzrichtlinn",
     "terms": "Notzungsbedéngungen",
     "contactSupport": "Support kontaktéieren"
+  },
+  "nav": {
+    "today": "Haut",
+    "calendars": "Kalenneren",
+    "inbox": "Posteingang",
+    "search": "Sichen",
+    "viewOptions": "View Options",
+    "newEvent": "Neit Evenement",
+    "filter": "Filteren"
+  },
+  "dayView": {
+    "oneDay": "One Day",
+    "multiDay": "Multi-Day",
+    "list": "Lëscht",
+    "allDay": "all-day",
+    "noEvents": "No Events"
+  },
+  "monthView": {
+    "compact": "Kompakt",
+    "stacked": "Gestapelt",
+    "details": "Detailer",
+    "list": "Lëscht"
+  },
+  "inbox": {
+    "new": "Nei",
+    "replied": "Geäntwert",
+    "empty": "No Invitations",
+    "from": "Vu(n) {name}"
+  },
+  "search": {
+    "placeholder": "Sichen",
+    "noResults": "Keng Resultater"
+  },
+  "detail": {
+    "edit": "Änneren",
+    "delete": "Delete Event",
+    "calendar": "Kalenner",
+    "invitees": "Invitees",
+    "notes": "Notizen",
+    "url": "URL",
+    "from": "from {date}",
+    "to": "to {date}",
+    "organizer": "Organisateur",
+    "deleteConfirm": "Are you sure you want to delete this event?",
+    "you": "Dir"
+  },
+  "form": {
+    "new": "Neit Evenement",
+    "edit": "Evenement änneren",
+    "title": "Titel",
+    "location": "Location or Video Call",
+    "allDay": "All-day",
+    "starts": "Fänkt un",
+    "ends": "Endet",
+    "repeat": "Widderhuelen",
+    "calendar": "Kalenner",
+    "invitees": "Invitees",
+    "url": "URL",
+    "notes": "Notizen",
+    "delete": "Delete Event",
+    "none": "Keng",
+    "never": "Ni",
+    "addInvitees": "Add Invitees",
+    "inviteeEmail": "E-Mail",
+    "sendUpdatesTitle": "Send the changes to the invitees?",
+    "send": "Schécken",
+    "dontSend": "Don’t Send"
+  },
+  "calendarsSheet": {
+    "addCalendar": "Add Calendar",
+    "settings": "Astellungen",
+    "info": "Kalenner änneren",
+    "access": "Zougrëff",
+    "viewOnly": "Nëmme liesen",
+    "canEdit": "Kann änneren",
+    "canManage": "Kann verwalten",
+    "description": "Beschreiwung",
+    "owner": "Yours"
   }
 }

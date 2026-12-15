@@ -61,12 +61,62 @@ enum CalendarStrings {
     static var calendarsShared: String { tr("calendars.shared") }
     /// Calendars
     static var calendarsTitle: String { tr("calendars.title") }
+    /// Access
+    static var calendarsSheetAccess: String { tr("calendarsSheet.access") }
+    /// Add Calendar
+    static var calendarsSheetAddCalendar: String { tr("calendarsSheet.addCalendar") }
+    /// Can edit
+    static var calendarsSheetCanEdit: String { tr("calendarsSheet.canEdit") }
+    /// Can manage
+    static var calendarsSheetCanManage: String { tr("calendarsSheet.canManage") }
+    /// Description
+    static var calendarsSheetDescription: String { tr("calendarsSheet.description") }
+    /// Edit Calendar
+    static var calendarsSheetInfo: String { tr("calendarsSheet.info") }
+    /// Yours
+    static var calendarsSheetOwner: String { tr("calendarsSheet.owner") }
+    /// Settings
+    static var calendarsSheetSettings: String { tr("calendarsSheet.settings") }
+    /// View only
+    static var calendarsSheetViewOnly: String { tr("calendarsSheet.viewOnly") }
     /// Create
     static var commonCreate: String { tr("common.create") }
     /// —
     static var commonDash: String { tr("common.dash") }
     /// Not set
     static var commonNotSet: String { tr("common.notSet") }
+    /// all-day
+    static var dayViewAllDay: String { tr("dayView.allDay") }
+    /// List
+    static var dayViewList: String { tr("dayView.list") }
+    /// Multi-Day
+    static var dayViewMultiDay: String { tr("dayView.multiDay") }
+    /// No Events
+    static var dayViewNoEvents: String { tr("dayView.noEvents") }
+    /// One Day
+    static var dayViewOneDay: String { tr("dayView.oneDay") }
+    /// Calendar
+    static var detailCalendar: String { tr("detail.calendar") }
+    /// Delete Event
+    static var detailDelete: String { tr("detail.delete") }
+    /// Are you sure you want to delete this event?
+    static var detailDeleteConfirm: String { tr("detail.deleteConfirm") }
+    /// Edit
+    static var detailEdit: String { tr("detail.edit") }
+    /// from {date}
+    static func detailFrom(date: String) -> String { tr("detail.from", date) }
+    /// Invitees
+    static var detailInvitees: String { tr("detail.invitees") }
+    /// Notes
+    static var detailNotes: String { tr("detail.notes") }
+    /// Organizer
+    static var detailOrganizer: String { tr("detail.organizer") }
+    /// to {date}
+    static func detailTo(date: String) -> String { tr("detail.to", date) }
+    /// URL
+    static var detailUrl: String { tr("detail.url") }
+    /// You
+    static var detailYou: String { tr("detail.you") }
     /// Add attendees
     static var eventAddAttendees: String { tr("event.addAttendees") }
     /// Add description...
@@ -215,6 +265,54 @@ enum CalendarStrings {
     static var eventTypeOther: String { tr("eventType.other") }
     /// Task
     static var eventTypeReminder: String { tr("eventType.reminder") }
+    /// Add Invitees
+    static var formAddInvitees: String { tr("form.addInvitees") }
+    /// All-day
+    static var formAllDay: String { tr("form.allDay") }
+    /// Calendar
+    static var formCalendar: String { tr("form.calendar") }
+    /// Delete Event
+    static var formDelete: String { tr("form.delete") }
+    /// Don’t Send
+    static var formDontSend: String { tr("form.dontSend") }
+    /// Edit Event
+    static var formEdit: String { tr("form.edit") }
+    /// Ends
+    static var formEnds: String { tr("form.ends") }
+    /// Email
+    static var formInviteeEmail: String { tr("form.inviteeEmail") }
+    /// Invitees
+    static var formInvitees: String { tr("form.invitees") }
+    /// Location or Video Call
+    static var formLocation: String { tr("form.location") }
+    /// Never
+    static var formNever: String { tr("form.never") }
+    /// New Event
+    static var formNew: String { tr("form.new") }
+    /// None
+    static var formNone: String { tr("form.none") }
+    /// Notes
+    static var formNotes: String { tr("form.notes") }
+    /// Repeat
+    static var formRepeat: String { tr("form.repeat") }
+    /// Send
+    static var formSend: String { tr("form.send") }
+    /// Send the changes to the invitees?
+    static var formSendUpdatesTitle: String { tr("form.sendUpdatesTitle") }
+    /// Starts
+    static var formStarts: String { tr("form.starts") }
+    /// Title
+    static var formTitle: String { tr("form.title") }
+    /// URL
+    static var formUrl: String { tr("form.url") }
+    /// No Invitations
+    static var inboxEmpty: String { tr("inbox.empty") }
+    /// From {name}
+    static func inboxFrom(name: String) -> String { tr("inbox.from", name) }
+    /// New
+    static var inboxNew: String { tr("inbox.new") }
+    /// Replied
+    static var inboxReplied: String { tr("inbox.replied") }
     /// Next month
     static var monthNextMonth: String { tr("month.nextMonth") }
     /// Tap the plus to add an event.
@@ -223,6 +321,28 @@ enum CalendarStrings {
     static var monthNoEventsTitle: String { tr("month.noEventsTitle") }
     /// Previous month
     static var monthPreviousMonth: String { tr("month.previousMonth") }
+    /// Compact
+    static var monthViewCompact: String { tr("monthView.compact") }
+    /// Details
+    static var monthViewDetails: String { tr("monthView.details") }
+    /// List
+    static var monthViewList: String { tr("monthView.list") }
+    /// Stacked
+    static var monthViewStacked: String { tr("monthView.stacked") }
+    /// Calendars
+    static var navCalendars: String { tr("nav.calendars") }
+    /// Filter
+    static var navFilter: String { tr("nav.filter") }
+    /// Inbox
+    static var navInbox: String { tr("nav.inbox") }
+    /// New Event
+    static var navNewEvent: String { tr("nav.newEvent") }
+    /// Search
+    static var navSearch: String { tr("nav.search") }
+    /// Today
+    static var navToday: String { tr("nav.today") }
+    /// View Options
+    static var navViewOptions: String { tr("nav.viewOptions") }
     /// High
     static var priorityHigh: String { tr("priority.high") }
     /// Low
@@ -285,6 +405,10 @@ enum CalendarStrings {
     static var scheduleTomorrow: String { tr("schedule.tomorrow") }
     /// Yesterday
     static var scheduleYesterday: String { tr("schedule.yesterday") }
+    /// No Results
+    static var searchNoResults: String { tr("search.noResults") }
+    /// Search
+    static var searchPlaceholder: String { tr("search.placeholder") }
     /// Contact support
     static var settingsContactSupport: String { tr("settings.contactSupport") }
     /// Privacy
@@ -303,8 +427,12 @@ enum CalendarStrings {
     static var statusTentative: String { tr("status.tentative") }
     /// Schedule
     static var tabsAgenda: String { tr("tabs.agenda") }
+    /// Calendar
+    static var tabsCalendar: String { tr("tabs.calendar") }
     /// Calendars
     static var tabsCalendars: String { tr("tabs.calendars") }
+    /// List
+    static var tabsList: String { tr("tabs.list") }
     /// Month
     static var tabsMonth: String { tr("tabs.month") }
     /// More

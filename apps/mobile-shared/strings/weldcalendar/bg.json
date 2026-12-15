@@ -37,7 +37,9 @@
     "agenda": "График",
     "month": "Месец",
     "calendars": "Календари",
-    "more": "Още"
+    "more": "Още",
+    "list": "Списък",
+    "calendar": "Календар"
   },
   "agenda": {
     "title": "График",
@@ -201,5 +203,83 @@
     "privacyPolicy": "Политика за поверителност",
     "terms": "Общи условия",
     "contactSupport": "Свържете се с поддръжката"
+  },
+  "nav": {
+    "today": "Днес",
+    "calendars": "Календари",
+    "inbox": "Входящи",
+    "search": "Търсене",
+    "viewOptions": "View Options",
+    "newEvent": "Ново събитие",
+    "filter": "Филтриране"
+  },
+  "dayView": {
+    "oneDay": "One Day",
+    "multiDay": "Multi-Day",
+    "list": "Списък",
+    "allDay": "all-day",
+    "noEvents": "No Events"
+  },
+  "monthView": {
+    "compact": "Компактен",
+    "stacked": "Натрупано",
+    "details": "Подробности",
+    "list": "Списък"
+  },
+  "inbox": {
+    "new": "Ново",
+    "replied": "Отговорил",
+    "empty": "No Invitations",
+    "from": "От {name}"
+  },
+  "search": {
+    "placeholder": "Търсене",
+    "noResults": "Няма резултати"
+  },
+  "detail": {
+    "edit": "Редактиране",
+    "delete": "Delete Event",
+    "calendar": "Календар",
+    "invitees": "Invitees",
+    "notes": "Бележки",
+    "url": "URL",
+    "from": "from {date}",
+    "to": "to {date}",
+    "organizer": "Организатор",
+    "deleteConfirm": "Are you sure you want to delete this event?",
+    "you": "Вие"
+  },
+  "form": {
+    "new": "Ново събитие",
+    "edit": "Редактиране на събитие",
+    "title": "Заглавие",
+    "location": "Location or Video Call",
+    "allDay": "All-day",
+    "starts": "Започва",
+    "ends": "Завършва",
+    "repeat": "Повторение",
+    "calendar": "Календар",
+    "invitees": "Invitees",
+    "url": "URL",
+    "notes": "Бележки",
+    "delete": "Delete Event",
+    "none": "Няма",
+    "never": "Никога",
+    "addInvitees": "Add Invitees",
+    "inviteeEmail": "Имейл",
+    "sendUpdatesTitle": "Send the changes to the invitees?",
+    "send": "Изпрати",
+    "dontSend": "Don’t Send"
+  },
+  "calendarsSheet": {
+    "addCalendar": "Add Calendar",
+    "settings": "Настройки",
+    "info": "Редактиране на календар",
+    "access": "Достъп",
+    "viewOnly": "Само за преглед",
+    "canEdit": "Може да редактира",
+    "canManage": "Може да управлява",
+    "description": "Описание",
+    "owner": "Yours"
   }
 }

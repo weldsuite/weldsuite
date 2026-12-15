@@ -37,7 +37,9 @@
     "agenda": "Plán",
     "month": "Mesiac",
     "calendars": "Kalendáre",
-    "more": "Viac"
+    "more": "Viac",
+    "list": "Zoznam",
+    "calendar": "Kalendár"
   },
   "agenda": {
     "title": "Plán",
@@ -213,5 +215,83 @@
     "privacyPolicy": "Zásady ochrany osobných údajov",
     "terms": "Podmienky služby",
     "contactSupport": "Kontaktovať podporu"
+  },
+  "nav": {
+    "today": "Dnes",
+    "calendars": "Kalendáre",
+    "inbox": "Doručená pošta",
+    "search": "Hľadať",
+    "viewOptions": "View Options",
+    "newEvent": "Nová udalosť",
+    "filter": "Filtrovať"
+  },
+  "dayView": {
+    "oneDay": "One Day",
+    "multiDay": "Multi-Day",
+    "list": "Zoznam",
+    "allDay": "all-day",
+    "noEvents": "No Events"
+  },
+  "monthView": {
+    "compact": "Kompaktná",
+    "stacked": "Skladané",
+    "details": "Podrobnosti",
+    "list": "Zoznam"
+  },
+  "inbox": {
+    "new": "Nové",
+    "replied": "Odpovedané",
+    "empty": "No Invitations",
+    "from": "Od {name}"
+  },
+  "search": {
+    "placeholder": "Hľadať",
+    "noResults": "Bez výsledkov"
+  },
+  "detail": {
+    "edit": "Upraviť",
+    "delete": "Delete Event",
+    "calendar": "Kalendár",
+    "invitees": "Invitees",
+    "notes": "Poznámky",
+    "url": "URL",
+    "from": "from {date}",
+    "to": "to {date}",
+    "organizer": "Organizátor",
+    "deleteConfirm": "Are you sure you want to delete this event?",
+    "you": "Vy"
+  },
+  "form": {
+    "new": "Nová udalosť",
+    "edit": "Upraviť udalosť",
+    "title": "Názov",
+    "location": "Location or Video Call",
+    "allDay": "All-day",
+    "starts": "Začiatok",
+    "ends": "Koniec",
+    "repeat": "Opakovať",
+    "calendar": "Kalendár",
+    "invitees": "Invitees",
+    "url": "URL",
+    "notes": "Poznámky",
+    "delete": "Delete Event",
+    "none": "Žiadna",
+    "never": "Nikdy",
+    "addInvitees": "Add Invitees",
+    "inviteeEmail": "E-mail",
+    "sendUpdatesTitle": "Send the changes to the invitees?",
+    "send": "Odoslať",
+    "dontSend": "Don’t Send"
+  },
+  "calendarsSheet": {
+    "addCalendar": "Add Calendar",
+    "settings": "Nastavenia",
+    "info": "Upraviť kalendár",
+    "access": "Prístup",
+    "viewOnly": "Iba na zobrazenie",
+    "canEdit": "Môže upravovať",
+    "canManage": "Môže spravovať",
+    "description": "Popis",
+    "owner": "Yours"
   }
 }

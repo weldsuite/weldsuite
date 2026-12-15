@@ -37,7 +37,9 @@
     "agenda": "Προγραμματισμός",
     "month": "Μήνας",
     "calendars": "Ημερολόγια",
-    "more": "Περισσότερα"
+    "more": "Περισσότερα",
+    "list": "Λίστα",
+    "calendar": "Ημερολόγιο"
   },
   "agenda": {
     "title": "Προγραμματισμός",
@@ -201,5 +203,83 @@
     "privacyPolicy": "Πολιτική απορρήτου",
     "terms": "Όροι χρήσης",
     "contactSupport": "Επικοινωνία με την υποστήριξη"
+  },
+  "nav": {
+    "today": "Σήμερα",
+    "calendars": "Ημερολόγια",
+    "inbox": "Εισερχόμενα",
+    "search": "Αναζήτηση",
+    "viewOptions": "View Options",
+    "newEvent": "Νέο συμβάν",
+    "filter": "Φίλτρο"
+  },
+  "dayView": {
+    "oneDay": "One Day",
+    "multiDay": "Multi-Day",
+    "list": "Λίστα",
+    "allDay": "all-day",
+    "noEvents": "No Events"
+  },
+  "monthView": {
+    "compact": "Συμπαγές",
+    "stacked": "Στοιβαγμένο",
+    "details": "Λεπτομέρειες",
+    "list": "Λίστα"
+  },
+  "inbox": {
+    "new": "Νέο",
+    "replied": "Απάντησε",
+    "empty": "No Invitations",
+    "from": "Από {name}"
+  },
+  "search": {
+    "placeholder": "Αναζήτηση",
+    "noResults": "Κανένα αποτέλεσμα"
+  },
+  "detail": {
+    "edit": "Επεξεργασία",
+    "delete": "Delete Event",
+    "calendar": "Ημερολόγιο",
+    "invitees": "Invitees",
+    "notes": "Σημειώσεις",
+    "url": "URL",
+    "from": "from {date}",
+    "to": "to {date}",
+    "organizer": "Διοργανωτής",
+    "deleteConfirm": "Are you sure you want to delete this event?",
+    "you": "Εσείς"
+  },
+  "form": {
+    "new": "Νέο συμβάν",
+    "edit": "Επεξεργασία συμβάντος",
+    "title": "Τίτλος",
+    "location": "Location or Video Call",
+    "allDay": "All-day",
+    "starts": "Ξεκινά",
+    "ends": "Λήγει",
+    "repeat": "Επανάληψη",
+    "calendar": "Ημερολόγιο",
+    "invitees": "Invitees",
+    "url": "URL",
+    "notes": "Σημειώσεις",
+    "delete": "Delete Event",
+    "none": "Κανένα",
+    "never": "Ποτέ",
+    "addInvitees": "Add Invitees",
+    "inviteeEmail": "Email",
+    "sendUpdatesTitle": "Send the changes to the invitees?",
+    "send": "Αποστολή",
+    "dontSend": "Don’t Send"
+  },
+  "calendarsSheet": {
+    "addCalendar": "Add Calendar",
+    "settings": "Ρυθμίσεις",
+    "info": "Επεξεργασία ημερολογίου",
+    "access": "Πρόσβαση",
+    "viewOnly": "Μόνο προβολή",
+    "canEdit": "Μπορεί να επεξεργάζεται",
+    "canManage": "Μπορεί να διαχειρίζεται",
+    "description": "Περιγραφή",
+    "owner": "Yours"
   }
 }

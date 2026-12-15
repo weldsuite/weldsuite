@@ -37,7 +37,9 @@
     "agenda": "Harmonogram",
     "month": "Miesiąc",
     "calendars": "Kalendarze",
-    "more": "Więcej"
+    "more": "Więcej",
+    "list": "Lista",
+    "calendar": "Kalendarz"
   },
   "agenda": {
     "title": "Harmonogram",
@@ -213,5 +215,83 @@
     "privacyPolicy": "Polityka prywatności",
     "terms": "Warunki korzystania z usługi",
     "contactSupport": "Skontaktuj się z pomocą techniczną"
+  },
+  "nav": {
+    "today": "Dzisiaj",
+    "calendars": "Kalendarze",
+    "inbox": "Odebrane",
+    "search": "Szukaj",
+    "viewOptions": "View Options",
+    "newEvent": "Nowe wydarzenie",
+    "filter": "Filtruj"
+  },
+  "dayView": {
+    "oneDay": "One Day",
+    "multiDay": "Multi-Day",
+    "list": "Lista",
+    "allDay": "all-day",
+    "noEvents": "No Events"
+  },
+  "monthView": {
+    "compact": "Kompaktowy",
+    "stacked": "Skumulowane",
+    "details": "Szczegóły",
+    "list": "Lista"
+  },
+  "inbox": {
+    "new": "Nowy",
+    "replied": "Odpowiedziano",
+    "empty": "No Invitations",
+    "from": "Od {name}"
+  },
+  "search": {
+    "placeholder": "Szukaj",
+    "noResults": "Brak wyników"
+  },
+  "detail": {
+    "edit": "Edytuj",
+    "delete": "Delete Event",
+    "calendar": "Kalendarz",
+    "invitees": "Invitees",
+    "notes": "Notatki",
+    "url": "URL",
+    "from": "from {date}",
+    "to": "to {date}",
+    "organizer": "Organizator",
+    "deleteConfirm": "Are you sure you want to delete this event?",
+    "you": "Ty"
+  },
+  "form": {
+    "new": "Nowe wydarzenie",
+    "edit": "Edytuj wydarzenie",
+    "title": "Tytuł",
+    "location": "Location or Video Call",
+    "allDay": "All-day",
+    "starts": "Początek",
+    "ends": "Koniec",
+    "repeat": "Powtarzaj",
+    "calendar": "Kalendarz",
+    "invitees": "Invitees",
+    "url": "URL",
+    "notes": "Notatki",
+    "delete": "Delete Event",
+    "none": "Brak",
+    "never": "Nigdy",
+    "addInvitees": "Add Invitees",
+    "inviteeEmail": "E-mail",
+    "sendUpdatesTitle": "Send the changes to the invitees?",
+    "send": "Wyślij",
+    "dontSend": "Don’t Send"
+  },
+  "calendarsSheet": {
+    "addCalendar": "Add Calendar",
+    "settings": "Ustawienia",
+    "info": "Edytuj kalendarz",
+    "access": "Dostęp",
+    "viewOnly": "Tylko podgląd",
+    "canEdit": "Może edytować",
+    "canManage": "Może zarządzać",
+    "description": "Opis",
+    "owner": "Yours"
   }
 }

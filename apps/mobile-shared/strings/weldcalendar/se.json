@@ -37,7 +37,9 @@
     "agenda": "Plánet",
     "month": "Mánnu",
     "calendars": "Kaleandarat",
-    "more": "Eambbo"
+    "more": "Eambbo",
+    "list": "Listu",
+    "calendar": "Kaleandar"
   },
   "agenda": {
     "title": "Plánet",
@@ -207,5 +209,83 @@
     "privacyPolicy": "Čiehkádusláhkapolitihkka",
     "terms": "Bálvalusehtot",
     "contactSupport": "Váldde oktavuođa doarjagiin"
+  },
+  "nav": {
+    "today": "Odne",
+    "calendars": "Kaleandarat",
+    "inbox": "Boahtinboksa",
+    "search": "Ohcat",
+    "viewOptions": "View Options",
+    "newEvent": "Odđa dáhpáhus",
+    "filter": "Siidut"
+  },
+  "dayView": {
+    "oneDay": "One Day",
+    "multiDay": "Multi-Day",
+    "list": "Listu",
+    "allDay": "all-day",
+    "noEvents": "No Events"
+  },
+  "monthView": {
+    "compact": "Kompákta",
+    "stacked": "Čoggojuvvon",
+    "details": "Dieđut",
+    "list": "Listu"
+  },
+  "inbox": {
+    "new": "Ođđa",
+    "replied": "Vástidan",
+    "empty": "No Invitations",
+    "from": "{name}:s"
+  },
+  "search": {
+    "placeholder": "Ohcat",
+    "noResults": "Ii bohtosiid"
+  },
+  "detail": {
+    "edit": "Rievdat",
+    "delete": "Delete Event",
+    "calendar": "Kaleandar",
+    "invitees": "Invitees",
+    "notes": "Mearkkašumit",
+    "url": "URL",
+    "from": "from {date}",
+    "to": "to {date}",
+    "organizer": "Organiseaddji",
+    "deleteConfirm": "Are you sure you want to delete this event?",
+    "you": "Don"
+  },
+  "form": {
+    "new": "Odđa dáhpáhus",
+    "edit": "Rievdat dáhpáhusa",
+    "title": "Namahus",
+    "location": "Location or Video Call",
+    "allDay": "All-day",
+    "starts": "Álgá",
+    "ends": "Loahpahuvvo",
+    "repeat": "Geardduhit",
+    "calendar": "Kaleandar",
+    "invitees": "Invitees",
+    "url": "URL",
+    "notes": "Mearkkašumit",
+    "delete": "Delete Event",
+    "none": "Ii makkárge",
+    "never": "Goassige",
+    "addInvitees": "Add Invitees",
+    "inviteeEmail": "E-poasta",
+    "sendUpdatesTitle": "Send the changes to the invitees?",
+    "send": "Sádde",
+    "dontSend": "Don’t Send"
+  },
+  "calendarsSheet": {
+    "addCalendar": "Add Calendar",
+    "settings": "Heivehusat",
+    "info": "Rievdat kaleandara",
+    "access": "Beassan",
+    "viewOnly": "Dušše geahčadit",
+    "canEdit": "Sáhttá rievdadit",
+    "canManage": "Sáhttá hálddašit",
+    "description": "Čilgehus",
+    "owner": "Yours"
   }
 }

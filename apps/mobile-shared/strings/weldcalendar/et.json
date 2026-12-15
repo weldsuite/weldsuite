@@ -37,7 +37,9 @@
     "agenda": "Ajakava",
     "month": "Kuu",
     "calendars": "Kalendrid",
-    "more": "Rohkem"
+    "more": "Rohkem",
+    "list": "Loend",
+    "calendar": "Kalender"
   },
   "agenda": {
     "title": "Ajakava",
@@ -201,5 +203,83 @@
     "privacyPolicy": "Privaatsuspoliitika",
     "terms": "Kasutustingimused",
     "contactSupport": "Võta ühendust toega"
+  },
+  "nav": {
+    "today": "Täna",
+    "calendars": "Kalendrid",
+    "inbox": "Sisendkaust",
+    "search": "Otsi",
+    "viewOptions": "View Options",
+    "newEvent": "Uus sündmus",
+    "filter": "Filtreeri"
+  },
+  "dayView": {
+    "oneDay": "One Day",
+    "multiDay": "Multi-Day",
+    "list": "Loend",
+    "allDay": "all-day",
+    "noEvents": "No Events"
+  },
+  "monthView": {
+    "compact": "Kompaktne",
+    "stacked": "Virnastatud",
+    "details": "Üksikasjad",
+    "list": "Loend"
+  },
+  "inbox": {
+    "new": "Uus",
+    "replied": "Vastatud",
+    "empty": "No Invitations",
+    "from": "Allikas: {name}"
+  },
+  "search": {
+    "placeholder": "Otsi",
+    "noResults": "Tulemusi pole"
+  },
+  "detail": {
+    "edit": "Muuda",
+    "delete": "Delete Event",
+    "calendar": "Kalender",
+    "invitees": "Invitees",
+    "notes": "Märkused",
+    "url": "URL",
+    "from": "from {date}",
+    "to": "to {date}",
+    "organizer": "Korraldaja",
+    "deleteConfirm": "Are you sure you want to delete this event?",
+    "you": "Sina"
+  },
+  "form": {
+    "new": "Uus sündmus",
+    "edit": "Muuda sündmust",
+    "title": "Pealkiri",
+    "location": "Location or Video Call",
+    "allDay": "All-day",
+    "starts": "Algab",
+    "ends": "Lõpeb",
+    "repeat": "Kordus",
+    "calendar": "Kalender",
+    "invitees": "Invitees",
+    "url": "URL",
+    "notes": "Märkused",
+    "delete": "Delete Event",
+    "none": "Puudub",
+    "never": "Mitte kunagi",
+    "addInvitees": "Add Invitees",
+    "inviteeEmail": "E-post",
+    "sendUpdatesTitle": "Send the changes to the invitees?",
+    "send": "Saada",
+    "dontSend": "Don’t Send"
+  },
+  "calendarsSheet": {
+    "addCalendar": "Add Calendar",
+    "settings": "Seaded",
+    "info": "Muuda kalendrit",
+    "access": "Juurdepääs",
+    "viewOnly": "Ainult vaatamine",
+    "canEdit": "Saab muuta",
+    "canManage": "Saab hallata",
+    "description": "Kirjeldus",
+    "owner": "Yours"
   }
 }

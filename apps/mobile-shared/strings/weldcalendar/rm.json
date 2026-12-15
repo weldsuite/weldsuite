@@ -37,7 +37,9 @@
     "agenda": "Plan",
     "month": "Mais",
     "calendars": "Chalenders",
-    "more": "Dapli"
+    "more": "Dapli",
+    "list": "Glista",
+    "calendar": "Chalender"
   },
   "agenda": {
     "title": "Plan",
@@ -201,5 +203,83 @@
     "privacyPolicy": "Decleraziun da protecziun da datas",
     "terms": "Cundiziuns d'utilisaziun",
     "contactSupport": "Contactar il support"
+  },
+  "nav": {
+    "today": "Oz",
+    "calendars": "Chalenders",
+    "inbox": "Chaschetta d'entrada",
+    "search": "Tschertgar",
+    "viewOptions": "View Options",
+    "newEvent": "Nov eveniment",
+    "filter": "Filtrar"
+  },
+  "dayView": {
+    "oneDay": "One Day",
+    "multiDay": "Multi-Day",
+    "list": "Glista",
+    "allDay": "all-day",
+    "noEvents": "No Events"
+  },
+  "monthView": {
+    "compact": "Cumpact",
+    "stacked": "Empilla",
+    "details": "Detagls",
+    "list": "Glista"
+  },
+  "inbox": {
+    "new": "Nov",
+    "replied": "Respundì",
+    "empty": "No Invitations",
+    "from": "Da {name}"
+  },
+  "search": {
+    "placeholder": "Tschertgar",
+    "noResults": "Nagins resultats"
+  },
+  "detail": {
+    "edit": "Modifitgar",
+    "delete": "Delete Event",
+    "calendar": "Chalender",
+    "invitees": "Invitees",
+    "notes": "Notizias",
+    "url": "URL",
+    "from": "from {date}",
+    "to": "to {date}",
+    "organizer": "Organisatur",
+    "deleteConfirm": "Are you sure you want to delete this event?",
+    "you": "Vus"
+  },
+  "form": {
+    "new": "Nov eveniment",
+    "edit": "Modifitgar l'eveniment",
+    "title": "Titel",
+    "location": "Location or Video Call",
+    "allDay": "All-day",
+    "starts": "Cumenza",
+    "ends": "Finescha",
+    "repeat": "Repeter",
+    "calendar": "Chalender",
+    "invitees": "Invitees",
+    "url": "URL",
+    "notes": "Notizias",
+    "delete": "Delete Event",
+    "none": "Nagin",
+    "never": "Mai",
+    "addInvitees": "Add Invitees",
+    "inviteeEmail": "E-mail",
+    "sendUpdatesTitle": "Send the changes to the invitees?",
+    "send": "Trametter",
+    "dontSend": "Don’t Send"
+  },
+  "calendarsSheet": {
+    "addCalendar": "Add Calendar",
+    "settings": "Parameters",
+    "info": "Modifitgar il chalender",
+    "access": "Access",
+    "viewOnly": "Be visualisar",
+    "canEdit": "Po modifitgar",
+    "canManage": "Po administrar",
+    "description": "Descripziun",
+    "owner": "Yours"
   }
 }

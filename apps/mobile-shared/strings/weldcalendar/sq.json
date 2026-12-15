@@ -37,7 +37,9 @@
     "agenda": "Orari",
     "month": "Muaji",
     "calendars": "Kalendarë",
-    "more": "Më shumë"
+    "more": "Më shumë",
+    "list": "Listë",
+    "calendar": "Kalendar"
   },
   "agenda": {
     "title": "Orari",
@@ -201,5 +203,83 @@
     "privacyPolicy": "Politika e privatësisë",
     "terms": "Kushtet e shërbimit",
     "contactSupport": "Kontakto mbështetjen"
+  },
+  "nav": {
+    "today": "Sot",
+    "calendars": "Kalendarë",
+    "inbox": "Kutia hyrëse",
+    "search": "Kërko",
+    "viewOptions": "View Options",
+    "newEvent": "Ngjarje e re",
+    "filter": "Filtro"
+  },
+  "dayView": {
+    "oneDay": "One Day",
+    "multiDay": "Multi-Day",
+    "list": "Listë",
+    "allDay": "all-day",
+    "noEvents": "No Events"
+  },
+  "monthView": {
+    "compact": "Kompakt",
+    "stacked": "Të grumbulluara",
+    "details": "Detajet",
+    "list": "Listë"
+  },
+  "inbox": {
+    "new": "E re",
+    "replied": "Ka përgjigjur",
+    "empty": "No Invitations",
+    "from": "Nga {name}"
+  },
+  "search": {
+    "placeholder": "Kërko",
+    "noResults": "Pa rezultate"
+  },
+  "detail": {
+    "edit": "Ndrysho",
+    "delete": "Delete Event",
+    "calendar": "Kalendar",
+    "invitees": "Invitees",
+    "notes": "Shënime",
+    "url": "URL",
+    "from": "from {date}",
+    "to": "to {date}",
+    "organizer": "Organizuesi",
+    "deleteConfirm": "Are you sure you want to delete this event?",
+    "you": "Ju"
+  },
+  "form": {
+    "new": "Ngjarje e re",
+    "edit": "Ndrysho ngjarjen",
+    "title": "Titulli",
+    "location": "Location or Video Call",
+    "allDay": "All-day",
+    "starts": "Fillon",
+    "ends": "Mbaron",
+    "repeat": "Përsërit",
+    "calendar": "Kalendar",
+    "invitees": "Invitees",
+    "url": "URL",
+    "notes": "Shënime",
+    "delete": "Delete Event",
+    "none": "Asnjë",
+    "never": "Kurrë",
+    "addInvitees": "Add Invitees",
+    "inviteeEmail": "Email",
+    "sendUpdatesTitle": "Send the changes to the invitees?",
+    "send": "Dërgo",
+    "dontSend": "Don’t Send"
+  },
+  "calendarsSheet": {
+    "addCalendar": "Add Calendar",
+    "settings": "Cilësimet",
+    "info": "Ndrysho kalendarin",
+    "access": "Qasja",
+    "viewOnly": "Vetëm shikim",
+    "canEdit": "Mund të ndryshojë",
+    "canManage": "Mund të administrojë",
+    "description": "Përshkrimi",
+    "owner": "Yours"
   }
 }
