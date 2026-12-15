@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { BODY, ContentBuilder, DocModel, applyOp, writeDocx, type ImageObject } from '@weldsuite/docs-engine';
-import { canImportName, imageFetcher, importFailure, readImport } from './files';
+import { canImportName, imageFetcher, importFailure, importSource, readImport } from './files';
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]);
 
@@ -65,5 +65,46 @@ describe('reading a file into a document', () => {
     await expect(readImport('broken.docx', new TextEncoder().encode('not a zip'))).rejects.toSatisfy((e) => importFailure(e) === 'not_docx');
     expect(canImportName('a.DOCX')).toBe(true);
     expect(canImportName('a.pdf')).toBe(false);
+  });
+});
+
+describe('what "Open in WeldDocs" reads from WeldDrive', () => {
+  const STORED = new Uint8Array([1, 2, 3]);
+  const reads = (saved: string | null) => ({
+    savedHtml: vi.fn(async () => saved),
+    bytes: vi.fn(async () => STORED),
+  });
+
+  it('brings what was typed into a document of Drive’s editor, not its empty .docx', async () => {
+    const read = reads('<p>Typed in Drive</p>');
+    const source = await importSource(
+      { id: 'fil_1', name: 'Untitled document.docx', url: 'https://storage.example.test/seed.docx', fileType: 'document' },
+      read,
+    );
+    expect(read.savedHtml).toHaveBeenCalledWith('fil_1');
+    expect(read.bytes).not.toHaveBeenCalled();
+    if (!source) throw new Error('expected the saved text');
+    expect(source.fileName).toBe('Untitled document.html');
+    expect(new TextDecoder().decode(source.bytes)).toBe('<p>Typed in Drive</p>');
+
+    const imported = await readImport(source.fileName, source.bytes);
+    expect(imported.name).toBe('Untitled document');
+    expect(JSON.stringify(imported.snapshot)).toContain('Typed in Drive');
+  });
+
+  it('reads the stored file of a document nobody edited, and of any other file', async () => {
+    const untouched = reads(null);
+    const doc = { id: 'fil_1', name: 'Report.docx', url: 'https://storage.example.test/r.docx', fileType: 'document' };
+    expect(await importSource(doc, untouched)).toEqual({ fileName: 'Report.docx', bytes: STORED });
+    expect(untouched.bytes).toHaveBeenCalledWith('https://storage.example.test/r.docx');
+
+    const other = reads('<p>never asked</p>');
+    const notes = { id: 'fil_2', name: 'notes.md', url: 'https://storage.example.test/n.md', fileType: 'file' };
+    expect(await importSource(notes, other)).toEqual({ fileName: 'notes.md', bytes: STORED });
+    expect(other.savedHtml).not.toHaveBeenCalled();
+  });
+
+  it('has nothing to read without saved text or an address', async () => {
+    expect(await importSource({ id: 'fil_1', name: 'a.docx', url: null, fileType: 'document' }, reads(null))).toBeNull();
   });
 });
