@@ -412,7 +412,8 @@ ENV CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
     AR_aarch64_unknown_linux_gnu=aarch64-linux-gnu-ar
 # Only what the build reads; tests and fixtures stay out of the cache key.
 COPY rust/rust-toolchain.toml ./
-RUN rustup target add "$(cat /rust-target)"
+# wasm32-wasip1: the MCP server's run_code sandbox (crates/codemode/guest).
+RUN rustup target add "$(cat /rust-target)" wasm32-wasip1
 COPY rust/Cargo.toml rust/Cargo.lock rust/clippy.toml ./
 COPY rust/.cargo .cargo
 COPY rust/catalogs catalogs

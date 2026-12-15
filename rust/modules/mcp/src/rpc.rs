@@ -7,9 +7,9 @@ use http::request::Parts;
 use serde_json::{Map, Value, json};
 
 use crate::catalog::catalog;
-use crate::permissions::{Grants, can_use_scope};
+use crate::permissions::Grants;
 use crate::transport::SUPPORTED_PROTOCOL_VERSIONS;
-use crate::{McpSession, McpState, call, user_apps};
+use crate::{McpSession, McpState, ToolMode, call, compact, discovery};
 
 /// The URI of the one resource, `workspace-info`.
 const WORKSPACE_INFO_URI: &str = "weldsuite://workspace/info";
@@ -33,11 +33,12 @@ pub(crate) async fn handle(
         .unwrap_or_default();
     let empty = Value::Object(Map::new());
     let params = message.get("params").unwrap_or(&empty);
+    let mode = ToolMode::of(parts);
     let outcome = match method {
-        "initialize" => Ok(initialize(params)),
+        "initialize" => Ok(initialize(params, mode)),
         "ping" => Ok(json!({})),
-        "tools/list" => Ok(tools_list(state, session, parts).await),
-        "tools/call" => Ok(call::call_tool(state, session, parts, params).await),
+        "tools/list" => Ok(tools_list(state, session, parts, mode).await),
+        "tools/call" => Ok(tools_call(state, session, parts, params).await),
         "resources/list" => Ok(catalog().resources.clone()),
         "resources/templates/list" => Ok(catalog().resource_templates.clone()),
         "resources/read" => resources_read(session, params),
@@ -52,8 +53,8 @@ pub(crate) async fn handle(
 }
 
 /// `_oninitialize`: the client's version when the SDK supports it, else the
-/// latest.
-pub(crate) fn initialize(params: &Value) -> Value {
+/// latest. Compact mode adds how to find tools to the instructions.
+pub(crate) fn initialize(params: &Value, mode: ToolMode) -> Value {
     let mut result = catalog().initialize.clone();
     let requested = params.get("protocolVersion").and_then(Value::as_str);
     let version = requested
@@ -64,6 +65,11 @@ pub(crate) fn initialize(params: &Value) -> Value {
             "protocolVersion".to_owned(),
             Value::String(version.to_owned()),
         );
+        if mode == ToolMode::Compact
+            && let Some(Value::String(instructions)) = object.get_mut("instructions")
+        {
+            instructions.push_str(compact::INSTRUCTIONS);
+        }
     }
     result
 }
@@ -76,28 +82,44 @@ pub(crate) fn grants_of(session: &McpSession) -> Grants {
     }
 }
 
-/// `tools/list`: the house tools the member's role could use, in
-/// registration order, then the WeldApps agent tools.
-async fn tools_list(state: &McpState, session: &McpSession, parts: &Parts) -> Value {
-    let grants = grants_of(session);
-    let mut tools: Vec<Value> = Vec::new();
-    for tool in &catalog().tools {
-        if can_use_scope(&grants, &tool.scope) && state.serves(tool).await {
-            tools.push(tool.definition.clone());
-        }
-    }
-    let mut taken: Vec<String> = catalog()
-        .tools
-        .iter()
-        .filter(|tool| can_use_scope(&grants, &tool.scope))
-        .map(|tool| tool.name.clone())
-        .collect();
-    if can_use_scope(&grants, user_apps::SCOPE) {
-        for tool in user_apps::registered(state, session, parts, &mut taken).await {
-            tools.push(tool.definition());
-        }
-    }
+/// `tools/list`. Every mode: the house tools the member's role could use,
+/// in registration order, then the WeldApps agent tools. Compact mode: the
+/// tools that find and call those ([`compact`]).
+async fn tools_list(
+    state: &McpState,
+    session: &McpSession,
+    parts: &Parts,
+    mode: ToolMode,
+) -> Value {
+    let tools: Vec<Value> = match mode {
+        ToolMode::Compact => compact::definitions(),
+        ToolMode::Full => discovery::available(state, session, parts)
+            .await
+            .into_iter()
+            .map(|entry| entry.definition)
+            .collect(),
+    };
     json!({ "tools": tools })
+}
+
+/// `tools/call`: compact mode's tools, or any tool by its own name, on
+/// either endpoint.
+async fn tools_call(
+    state: &McpState,
+    session: &McpSession,
+    parts: &Parts,
+    params: &Value,
+) -> Value {
+    let name = params
+        .get("name")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let empty = Value::Object(Map::new());
+    let arguments = params.get("arguments").unwrap_or(&empty);
+    if let Some(result) = compact::call(state, session, parts, name, arguments).await {
+        return result;
+    }
+    call::call_tool(state, session, parts, params).await
 }
 
 /// `resources/read`: the workspace-info resource.

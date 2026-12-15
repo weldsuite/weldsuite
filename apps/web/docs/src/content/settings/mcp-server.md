@@ -21,6 +21,8 @@ Use this address in your AI assistant:
 
 There is no key to create and nothing to paste into a config file besides the address. Signing in happens in your browser the first time you connect.
 
+At this address the assistant sees a few WeldSuite tools that find and use the others as it needs them, so the hundreds of tools don't fill up its memory before you ask anything. An assistant that searches tools by itself, such as Claude Code, can use **`https://mcp.weldsuite.eu/mcp/full`** instead, which lists every tool.
+
 ---
 
 ## Connect your assistant
@@ -34,10 +36,10 @@ Every assistant words this slightly differently, but the steps are the same:
 5. Sign in with your normal WeldSuite account.
 6. If you belong to more than one workspace, **pick the workspace** you want the assistant to work in, then approve the request.
 
-When the browser tab closes, the assistant lists the WeldSuite tools it can use. Ask it something simple, such as "how many open tickets do we have?", to check that it works.
+When the browser tab closes, the assistant lists four WeldSuite tools: one that finds tools, two that use them (one only reads, one makes changes), and one that runs a short script over your data. Ask it something simple, such as "how many open tickets do we have?", to check that it works.
 
 {% callout title="Pick the right workspace" %}
-A connection works in one workspace. If you belong to more than one and the assistant only offers a tool that lists your workspaces, or you picked the wrong one, remove the connector and add it again. You can also connect straight to one workspace with its own address, `https://mcp.weldsuite.eu/mcp/w/` followed by the workspace identifier. The workspace list tool shows each address.
+A connection works in one workspace. If you belong to more than one and the assistant only offers a tool that lists your workspaces, or you picked the wrong one, remove the connector and add it again. You can also connect straight to one workspace with its own address, `https://mcp.weldsuite.eu/mcp/w/` followed by the workspace identifier (and `/full` for every tool). The workspace list tool shows each address.
 {% /callout %}
 
 ---
@@ -64,6 +66,8 @@ The server offers over 300 tools covering most of the platform:
 | **Workspace** | Members, settings, webhooks, workflows, time entries |
 
 Apps built for your workspace with **WeldApps** can publish their own tools too. They appear alongside the built-in ones.
+
+For questions that need many lookups, such as "how many open tickets does each agent have?", the assistant can write a short script that looks everything up and returns only the answer. Scripts can only read: the assistant makes changes one at a time, with the tool that makes changes, so you can approve them.
 
 ---
 
@@ -107,6 +111,7 @@ Requests are limited per workspace, per minute, so one busy assistant can't slow
 | "Your workspace role … grants no permissions" | Your role has no access assigned. An owner or admin can fix this under [Team and permissions](/settings/team-and-permissions). |
 | "Rate limit exceeded" | Wait the number of seconds shown, then continue. |
 | The assistant can't find a tool it used before | Tools follow your permissions. If your role changed, reconnect so the assistant sees the current list. |
+| The assistant shows only four WeldSuite tools | That is how `https://mcp.weldsuite.eu/mcp` works: the assistant finds the other tools as it needs them. To see every tool, connect to `https://mcp.weldsuite.eu/mcp/full`. |
 
 ---
 

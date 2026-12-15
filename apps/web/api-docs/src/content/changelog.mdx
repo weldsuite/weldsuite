@@ -20,6 +20,14 @@ A history of notable changes to the WeldSuite External API. The API is served un
 
 The current stable version. All endpoints live under `https://api.weldsuite.eu/v1`.
 
+### 2026-12-15: The MCP server finds tools as it needs them
+
+No `/v1` endpoint changed.
+
+- **`https://mcp.weldsuite.eu/mcp`** now lists four tools instead of every tool: `search_tools` finds the tools for a task, with their input schemas; `call_read_tool` and `call_write_tool` call a tool that reads or one that changes data; `run_code` runs JavaScript that calls read tools and returns only its result. The full list of tool definitions was more than 70,000 tokens of an assistant's context.
+- **`https://mcp.weldsuite.eu/mcp/full`** lists every tool, as `/mcp` did, for assistants that search tools themselves. `/mcp/w/<workspace>/full` does the same for one workspace.
+- Every tool's own name still works in `tools/call` on both addresses.
+
 ### 2026-12-15: Every endpoint documented
 
 No endpoint changed. The reference now covers endpoints that were already served but had no page:

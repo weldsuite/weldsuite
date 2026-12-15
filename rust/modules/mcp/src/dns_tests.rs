@@ -30,14 +30,14 @@ const ALL: [&str; 7] = [
     "delete_dns_record",
 ];
 
-fn lazy_pool() -> weldsuite_db::PgPool {
+pub(crate) fn lazy_pool() -> weldsuite_db::PgPool {
     sqlx::postgres::PgPoolOptions::new()
         .connect_lazy("postgres://mcp:unused@127.0.0.1:1/unused")
         .expect("a lazy pool")
 }
 
 /// The MCP server over the public API with only WeldHost mounted.
-fn server() -> McpState {
+pub(crate) fn server() -> McpState {
     let workspaces = Arc::new(Workspaces::new(
         lazy_pool(),
         Keyring::default(),
@@ -62,7 +62,7 @@ fn server() -> McpState {
     McpState::new(v1, lazy_pool(), workspaces, None, None, Arc::default())
 }
 
-fn member(permissions: &[&str]) -> McpSession {
+pub(crate) fn member(permissions: &[&str]) -> McpSession {
     McpSession {
         token_id: "oat_test".to_owned(),
         user_id: "user_member".to_owned(),

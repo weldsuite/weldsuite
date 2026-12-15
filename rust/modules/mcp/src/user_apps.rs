@@ -12,9 +12,8 @@ use http::request::Parts;
 use serde_json::{Map, Value, json};
 
 use crate::annotations::{annotations_for, tool_title};
-use crate::call::{Answer, dispatch, dispatch_with_app, tool_error, tool_result};
+use crate::call::{Answer, Shape, dispatch, dispatch_with_app, shaped, tool_error};
 use crate::js::{Order, as_text, encode_uri_component, string_of, stringify};
-use crate::present::present;
 use crate::{McpSession, McpState};
 
 /// The scope that offers WeldApps' tools.
@@ -343,6 +342,7 @@ pub(crate) async fn call(
     parts: &Parts,
     name: &str,
     arguments: &Value,
+    shape: Shape,
 ) -> Option<Value> {
     let mut taken: Vec<String> = Vec::new();
     let tool = registered(state, session, parts, &mut taken)
@@ -353,7 +353,7 @@ pub(crate) async fn call(
         Ok(args) => args,
         Err(error) => return Some(error),
     };
-    Some(execute(state, session, parts, &tool, &args).await)
+    Some(execute(state, session, parts, &tool, &args, shape).await)
 }
 
 fn records_path(collection: &str, id: Option<&str>) -> String {
@@ -496,6 +496,7 @@ async fn execute(
     parts: &Parts,
     tool: &AppTool,
     args: &Map<String, Value>,
+    answer_shape: Shape,
 ) -> Value {
     let (method, path, query, body) = match shape(tool, args) {
         Ok(shaped) => shaped,
@@ -534,7 +535,7 @@ async fn execute(
     )
     .await;
     if answer.status == http::StatusCode::NO_CONTENT {
-        return tool_result(&present(&json!({ "data": { "success": true } })));
+        return shaped(answer_shape, json!({ "data": { "success": true } }));
     }
     let text = String::from_utf8_lossy(&answer.body);
     let json: Value = if text.is_empty() {
@@ -567,7 +568,7 @@ async fn execute(
             None => message,
         });
     }
-    tool_result(&present(&json))
+    shaped(answer_shape, json)
 }
 
 #[cfg(test)]

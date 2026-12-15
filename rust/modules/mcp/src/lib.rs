@@ -29,6 +29,10 @@
 //! - [`picker`]: membership mode, a plain `/mcp` and a token that names no
 //!   workspace for an account in several: connected, with one tool that
 //!   lists them and says how to pick one.
+//! - [`compact`]: what `/mcp` lists ([`ToolMode::Compact`]): tools that find
+//!   ([`discovery`]) and call the others, and `run_code` ([`code`]), which
+//!   runs JavaScript over read tools in `weldsuite-codemode`'s sandbox.
+//!   `/mcp/full` lists every tool.
 
 #![allow(clippy::result_large_err)]
 
@@ -39,6 +43,11 @@ pub mod auth;
 mod call;
 pub mod catalog;
 pub mod challenge;
+mod code;
+mod compact;
+#[cfg(test)]
+mod compact_tests;
+mod discovery;
 #[cfg(test)]
 mod dns_tests;
 mod hooks;
@@ -102,6 +111,25 @@ pub struct McpSession {
     pub read_only: bool,
     #[serde(default)]
     pub read_only_reason: Option<String>,
+}
+
+/// Which tools `tools/list` gives (ADR API-020), from the endpoint's path.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ToolMode {
+    /// `/mcp`: a few tools that find and call the others, so the list
+    /// doesn't fill the assistant's context.
+    Compact,
+    /// `/mcp/full`: every tool the member may use, for clients that search
+    /// tools themselves.
+    Full,
+}
+
+impl ToolMode {
+    /// The mode a request's path asks for. A path that isn't an endpoint's
+    /// (a test's request) is [`ToolMode::Full`], the list as it always was.
+    pub(crate) fn of(parts: &http::request::Parts) -> Self {
+        auth::parse_endpoint(parts.uri.path()).map_or(Self::Full, |(_, mode)| mode)
+    }
 }
 
 /// What the endpoint shares, cloned from the app state.
@@ -219,16 +247,18 @@ impl McpState {
     }
 }
 
-/// `/mcp` at its full path. The server puts [`auth::authenticate`] in front
-/// of it (conformance builds the test's session instead).
+/// `/mcp` at its full path, and `/mcp/full` ([`ToolMode`]). The server puts
+/// [`auth::authenticate`] in front of it.
 pub fn router<S>(state: McpState) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
 {
     Router::new()
         .route("/mcp", any(transport::serve))
+        .route("/mcp/full", any(transport::serve))
         // One workspace's endpoint: membership mode's way to name it, since
         // an MCP client sends no `X-Weld-Workspace` ([`auth`]).
         .route("/mcp/w/{workspace}", any(transport::serve))
+        .route("/mcp/w/{workspace}/full", any(transport::serve))
         .with_state(state)
 }

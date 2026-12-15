@@ -441,6 +441,10 @@ Change both sides in the same PR:
 WeldSuite itself is the task tracker, through the WeldSuite MCP server
 (`get_task`, `search_tasks`, `update_task`, `create_task`,
 `create_task_comment`, `search_tickets`, …; match the tools by name suffix).
+Connect Claude Code to `https://mcp.weldsuite.eu/mcp/full`, which lists every
+tool by name; plain `/mcp` lists only `search_tools`, `call_read_tool`,
+`call_write_tool` and `run_code`, so there call `get_task` as
+`call_read_tool` with `name: "get_task"`.
 
 - **`/weldtask <number>`** takes one task from the tracker to a PR: resolve,
   interview as needed, branch `weldtask/task-<n>-<slug>` from `origin/main`,
