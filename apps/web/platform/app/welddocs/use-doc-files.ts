@@ -14,8 +14,9 @@ import { usePreviewMode } from '@/contexts/preview-mode-context';
 import { useFileUpload } from '@/hooks/use-file-upload';
 import { useIsAppInstalled } from '@/hooks/use-is-app-installed';
 import { useI18n } from '@/lib/i18n/provider';
+import { fetchSavedDocumentHtml } from '@/lib/documents/api';
 import { downloadDocument, type DownloadFormat } from './editor/download';
-import { canImportName, fileBytes, imageFetcher, importFailure, type StoreImage } from './files';
+import { canImportName, fileBytes, imageFetcher, importFailure, importSource, type DriveFileToOpen, type StoreImage } from './files';
 import { useDocMutations } from './store/use-doc-store';
 
 type I18n = ReturnType<typeof useI18n>;
@@ -83,10 +84,11 @@ export function useDocDownload(): (doc: DocModel, name: string, kind: DownloadFo
 
 /**
  * Makes a new document from a WeldDrive file and opens it (the file stays as
- * it is). Null where the workspace has no WeldDocs, the caller may not
- * create documents, or in the signed-out preview.
+ * it is). A document of Drive's own editor brings what was typed in it, not
+ * its empty .docx (`importSource`). Null where the workspace has no WeldDocs,
+ * the caller may not create documents, or in the signed-out preview.
  */
-export function useOpenInWeldDocs(): ((file: { name: string; url?: string | null }) => Promise<void>) | null {
+export function useOpenInWeldDocs(): ((file: DriveFileToOpen) => Promise<void>) | null {
   const installed = useIsAppInstalled('welddocs');
   const canCreate = useCan('docs:create');
   const { getToken } = useAuth();
@@ -97,12 +99,15 @@ export function useOpenInWeldDocs(): ((file: { name: string; url?: string | null
   const preview = usePreviewMode();
 
   const open = useCallback(
-    async (file: { name: string; url?: string | null }) => {
+    async (file: DriveFileToOpen) => {
       const pending = toast.loading(i18n.format(i18n.t.welddocs.files.opening, { name: file.name }));
       try {
-        const bytes = file.url ? await fileBytes(file.url, () => getToken()) : null;
-        if (!bytes) throw new Error('The file could not be read');
-        const { meta, warnings } = await importFile.mutateAsync({ fileName: file.name, bytes, storeImage });
+        const source = await importSource(file, {
+          savedHtml: fetchSavedDocumentHtml,
+          bytes: (url) => fileBytes(url, () => getToken()),
+        });
+        if (!source) throw new Error('The file could not be read');
+        const { meta, warnings } = await importFile.mutateAsync({ ...source, storeImage });
         toast.dismiss(pending);
         announceImport(meta.name, warnings, i18n);
         await navigate({ to: '/welddocs/$docId', params: { docId: meta.id } });

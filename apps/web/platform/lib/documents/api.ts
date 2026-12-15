@@ -59,20 +59,30 @@ export async function createDocument(input: { name: string; folderId?: string | 
 // Stored in the same `content` column as a single `[{ html }]` entry.
 // ---------------------------------------------------------------------------
 
-export async function fetchDocumentHtml(fileId: string): Promise<string> {
+/**
+ * What has been saved in the editor, as HTML; null while nothing is (no doc
+ * row, or an empty one): the stored .docx is then still the document. The
+ * .docx is never rewritten on save, so whatever reads a document's text
+ * (WeldDocs' "Open in WeldDocs") reads this first.
+ */
+export async function fetchSavedDocumentHtml(fileId: string): Promise<string | null> {
   const content = await fetchDocumentJson(fileId);
-  if (content && content.length > 0) {
-    const first = content[0] as { html?: string; type?: string };
-    // Already HTML-format.
-    if (typeof first?.html === 'string') return first.html;
-    // Legacy BlockNote block JSON — convert to HTML at runtime so old
-    // documents keep rendering. It re-saves as HTML on the next edit.
-    if (typeof first?.type === 'string') {
-      const { blockNoteToHtml } = await import('./blocknote-to-html');
-      return blockNoteToHtml(content as Record<string, unknown>[]);
-    }
-    return '';
+  if (!content || content.length === 0) return null;
+  const first = content[0] as { html?: string; type?: string };
+  // Already HTML-format.
+  if (typeof first?.html === 'string') return first.html;
+  // Legacy BlockNote block JSON — convert to HTML at runtime so old
+  // documents keep rendering. It re-saves as HTML on the next edit.
+  if (typeof first?.type === 'string') {
+    const { blockNoteToHtml } = await import('./blocknote-to-html');
+    return blockNoteToHtml(content as Record<string, unknown>[]);
   }
+  return '';
+}
+
+export async function fetchDocumentHtml(fileId: string): Promise<string> {
+  const saved = await fetchSavedDocumentHtml(fileId);
+  if (saved !== null) return saved;
   // No doc row yet — try the legacy DOCX binary as a one-time import.
   const buf = await fetchDocumentDocx(fileId);
   if (!buf) return '';

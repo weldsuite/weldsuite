@@ -19,7 +19,9 @@
 //!   WeldPanel's store (`S3_BUCKET_PANEL`); [`SSO_CONNECTIONS_FEATURE`],
 //!   unless WeldID is the identity provider (`IDENTITY_PROVIDER=weldid`);
 //!   [`PHONE_NUMBER_PURCHASE_FEATURE`], without DIDWW (`DIDWW_*`);
-//!   and [`OUTSIDE_EU_SERVICES_FEATURE`], unless this is the EU edition.
+//!   [`BOOKS_PUBLIC_LINK_FEATURE`], without the pay portal's address
+//!   (`PAY_PORTAL_PUBLIC_URL`); and [`OUTSIDE_EU_SERVICES_FEATURE`], unless
+//!   this is the EU edition.
 //! - `ai`: the install's AI providers, with their region and the key sources
 //!   a workspace may use (`weldsuite_ai::AiConfig::describe`), when it has
 //!   one. The platform shows the AI settings page and the region labels from
@@ -283,6 +285,14 @@ pub(crate) const VAT_DIGIPOORT_FEATURE: &str = "vat-digipoort";
 /// deposited elsewhere, then marked as filed.
 pub(crate) const KVK_DIGIPOORT_FEATURE: &str = "kvk-digipoort";
 
+/// WeldBooks' public document link (ADR BOOKS-014): the "view, pay and
+/// accept online" link in an invoice, credit note or quote e-mail, which
+/// opens the pay portal. Unavailable without the portal's address
+/// (`PAY_PORTAL_PUBLIC_URL`, which the chart sets only while
+/// `payPortal.enabled`): a link would lead nowhere, so the platform leaves it
+/// out of the send dialog and reminders go out with the PDF alone.
+pub(crate) const BOOKS_PUBLIC_LINK_FEATURE: &str = "books-public-link";
+
 /// The public settings `PUBLIC_ENV` may carry into `/config.json`'s `env`,
 /// by the platform's name for them. Never add a secret: anyone can read the
 /// document.
@@ -347,6 +357,9 @@ pub(crate) struct EditionConfig {
     /// A Digipoort connection with a usable certificate (`DIGIPOORT_*`):
     /// [`VAT_DIGIPOORT_FEATURE`] and [`KVK_DIGIPOORT_FEATURE`].
     pub(crate) digipoort: bool,
+    /// The pay portal's address is set (`PAY_PORTAL_PUBLIC_URL`):
+    /// [`BOOKS_PUBLIC_LINK_FEATURE`].
+    pub(crate) books_public_link: bool,
     /// App code → the oldest native app version that still works with this
     /// server (`MOBILE_MIN_VERSIONS`), `/config.json`'s `mobile.minVersions`.
     pub(crate) mobile_min_versions: BTreeMap<String, String>,
@@ -407,6 +420,7 @@ impl Default for EditionConfig {
             panel_analytics: false,
             sso_connections: false,
             digipoort: false,
+            books_public_link: false,
             mobile_min_versions: BTreeMap::new(),
         }
     }
@@ -461,6 +475,8 @@ impl EditionConfig {
             credit_top_up,
             plan_billing,
             digipoort,
+            books_public_link: lookup("PAY_PORTAL_PUBLIC_URL")
+                .is_some_and(|url| is_web_origin(url.trim())),
             phone_numbers: weldsuite_didww::Settings::from_lookup(lookup).is_some(),
             edition,
             public_env,
@@ -563,6 +579,9 @@ impl EditionConfig {
         if !self.phone_numbers {
             features.push(PHONE_NUMBER_PURCHASE_FEATURE);
         }
+        if !self.books_public_link {
+            features.push(BOOKS_PUBLIC_LINK_FEATURE);
+        }
         if !self.live_editing {
             features.push(COLLAB_ROOMS_FEATURE);
         }
@@ -576,6 +595,15 @@ impl EditionConfig {
         (module != VIDEO_MODULE || self.video_configured)
             && (module != AI_MODULE || self.ai.is_some())
     }
+}
+
+/// Whether `url` can head the links WeldBooks e-mails: an `http(s)://`
+/// address with a host.
+fn is_web_origin(url: &str) -> bool {
+    ["https://", "http://"].iter().any(|scheme| {
+        url.strip_prefix(scheme)
+            .is_some_and(|host| !host.trim_matches('/').is_empty())
+    })
 }
 
 /// Whether the environment configures Digipoort with a certificate and key
@@ -709,7 +737,7 @@ mod tests {
                 .as_array()
                 .map(Vec::len)
                 .unwrap_or_default(),
-            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 15
+            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 16
         );
         // Self-hosted: the operator decides about services outside the EU.
         assert!(
@@ -864,6 +892,34 @@ mod tests {
         assert!(!UNAVAILABLE_FEATURES.contains(&PANEL_ANALYTICS_FEATURE));
     }
 
+    /// Without the pay portal's address an e-mailed link would lead nowhere
+    /// (the chart leaves `PAY_PORTAL_PUBLIC_URL` out while the portal is off),
+    /// so the platform must not offer it.
+    #[test]
+    fn offers_the_public_document_link_with_the_pay_portal_address() {
+        let (off, _) = read(&[("EDITION", "eu")]);
+        assert!(!off.books_public_link);
+        assert!(
+            off.unavailable_features()
+                .contains(&BOOKS_PUBLIC_LINK_FEATURE)
+        );
+        for unusable in [" ", "pay.weldsuite.eu", "https://", "https:///"] {
+            let (config, _) = read(&[("PAY_PORTAL_PUBLIC_URL", unusable)]);
+            assert!(!config.books_public_link, "{unusable:?}");
+        }
+        let (on, problems) = read(&[
+            ("EDITION", "eu"),
+            ("PAY_PORTAL_PUBLIC_URL", "https://pay.weldsuite.eu"),
+        ]);
+        assert!(problems.is_empty(), "{problems:?}");
+        assert!(on.books_public_link);
+        assert!(
+            !on.unavailable_features()
+                .contains(&BOOKS_PUBLIC_LINK_FEATURE)
+        );
+        assert!(!UNAVAILABLE_FEATURES.contains(&BOOKS_PUBLIC_LINK_FEATURE));
+    }
+
     #[test]
     fn offers_live_editing_with_a_collab_rooms_service() {
         let (config, problems) = read(&[(
@@ -893,6 +949,8 @@ mod tests {
             OUTSIDE_EU_SERVICES_FEATURE,
             // No DIDWW account configured.
             PHONE_NUMBER_PURCHASE_FEATURE,
+            // No pay portal address.
+            BOOKS_PUBLIC_LINK_FEATURE,
         ]);
         assert_eq!(body["unavailableFeatures"], json!(lacks));
         // A blank list is no service.

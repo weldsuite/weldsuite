@@ -39,6 +39,39 @@ export function importFailure(err: unknown): DocxImportErrorCode | null {
   return err instanceof DocxImportError ? err.code : null;
 }
 
+/** A WeldDrive file as "Open in WeldDocs" gets it. */
+export interface DriveFileToOpen {
+  id?: string;
+  name: string;
+  url?: string | null;
+  fileType?: string | null;
+}
+
+/**
+ * What "Open in WeldDocs" reads for a WeldDrive file. A document of Drive's
+ * own editor (`fileType` "document") keeps what was typed in the database and
+ * never rewrites its stored .docx, which stays the empty file it was made
+ * with; its saved text is read as HTML. Any other file, and a document nobody
+ * has edited, is read from storage. Null when there is nothing to read.
+ */
+export async function importSource(
+  file: DriveFileToOpen,
+  read: {
+    savedHtml: (fileId: string) => Promise<string | null>;
+    bytes: (url: string) => Promise<Uint8Array | null>;
+  },
+): Promise<{ fileName: string; bytes: Uint8Array } | null> {
+  if (file.id && file.fileType === 'document') {
+    const html = await read.savedHtml(file.id);
+    if (html !== null) {
+      const base = file.name.replace(/\.[^.]+$/, '').trim() || file.name;
+      return { fileName: `${base}.html`, bytes: new TextEncoder().encode(html) };
+    }
+  }
+  const bytes = file.url ? await read.bytes(file.url) : null;
+  return bytes ? { fileName: file.name, bytes } : null;
+}
+
 /** Reads a file into a new document. A .docx file's pictures go through `storeImage` first. */
 export async function readImport(fileName: string, bytes: Uint8Array, storeImage?: StoreImage): Promise<ImportedDocument> {
   const name = fileName.replace(/\.[^.]+$/, '').trim() || fileName;

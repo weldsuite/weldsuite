@@ -49,6 +49,8 @@ interface CustomerPanelProps {
   conversation: DeskConversation;
   members: DeskWorkspaceMember[];
   onClose: () => void;
+  /** The pane is too narrow for thread and panel side by side: lay the panel over the thread. */
+  overlay?: boolean;
 }
 
 /** The visitor's CSAT answer as five stars, filled up to the rating. */
@@ -293,9 +295,14 @@ function VisitorPanel({
  * component WeldCRM opens. When the conversation is a ticket it gets a Ticket
  * tab in front, opened first; a plain support conversation shows the person's
  * record as it is ("Create ticket" in the header makes it a ticket).
- * Desktop-wide screens only; the thread keeps the full width below that.
+ *
+ * The conversation pane decides by its own width whether the panel is open
+ * (`ConversationPane`); the panel never hides itself by the window's width.
+ * Opened on a pane too narrow to share (`overlay`), it lies over the thread's
+ * right side instead of squeezing the thread; on a phone the record panel
+ * covers the screen by itself.
  */
-export function CustomerPanel({ conversation, members, onClose }: Readonly<CustomerPanelProps>) {
+export function CustomerPanel({ conversation, members, onClose, overlay = false }: Readonly<CustomerPanelProps>) {
   const t = getTranslations('deskInbox2');
   const { personId, resolving } = useConversationPerson(conversation);
   const isTicket = isDeskTicket(conversation);
@@ -316,7 +323,11 @@ export function CustomerPanel({ conversation, members, onClose }: Readonly<Custo
   );
 
   return (
-    <div className="hidden xl:flex flex-shrink-0" data-testid="desk-inbox-customer-panel">
+    <div
+      className={cn('flex', overlay ? 'absolute inset-y-0 right-0 z-20 max-w-full shadow-xl' : 'flex-shrink-0')}
+      data-testid="desk-inbox-customer-panel"
+      data-overlay={overlay ? 'true' : undefined}
+    >
       {personId ? (
         // Keyed on the ticket state too: a conversation that just became a ticket opens on its Ticket tab.
         <PersonPanel

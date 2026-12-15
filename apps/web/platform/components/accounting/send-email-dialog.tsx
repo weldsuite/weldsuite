@@ -2,7 +2,9 @@
  * The e-mail dialog of an invoice, a credit note and a quote (edition feature
  * `books-invoice-email`): who gets it (To, Cc), optionally its own subject and
  * text, whether the PDF and the online link go with it, and, once it is sent,
- * to whom it went and the link with a "Copy link" button.
+ * to whom it went and the link with a "Copy link" button. An install without
+ * the pay portal (edition feature `books-public-link`) offers no link: the
+ * switch is left out and the PDF goes alone.
  *
  * Subject and text are left empty by default: the server then writes them from
  * the entity's template (Settings → Entities → WeldBooks) and fills in the
@@ -24,6 +26,7 @@ import { Label } from '@weldsuite/ui/components/label';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import type { EmailDelivery, SendEmailInput } from '@/lib/api/domains/weldbooks-sales';
+import { isFeatureAvailable } from '@/lib/edition';
 import { useI18n } from '@/lib/i18n/provider';
 import { addressProblem, parseAddresses, type AddressProblem } from '@/lib/weldbooks/email-addresses';
 
@@ -95,6 +98,8 @@ function SendEmailForm({
   const copy = t.weldbooksSales.send;
   const [customize, setCustomize] = useState(false);
   const [pending, setPending] = useState(false);
+  // Without the pay portal a link would lead nowhere, and the server refuses to make one.
+  const linkOffered = isFeatureAvailable('books-public-link');
 
   const describeProblem = (problem: AddressProblem | null): string | true => {
     if (!problem) return true;
@@ -125,7 +130,7 @@ function SendEmailForm({
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { to: defaultTo ?? '', cc: '', subject: '', body: '', attachPdf: true, includeLink: true },
+    defaultValues: { to: defaultTo ?? '', cc: '', subject: '', body: '', attachPdf: true, includeLink: linkOffered },
   });
 
   const submit = handleSubmit(
@@ -138,7 +143,7 @@ function SendEmailForm({
         ...(values.subject.trim() ? { subject: values.subject.trim() } : {}),
         ...(values.body.trim() ? { body: values.body } : {}),
         attachPdf: values.attachPdf,
-        includeLink: values.includeLink,
+        includeLink: linkOffered && values.includeLink,
       };
       setPending(true);
       try {
@@ -247,21 +252,23 @@ function SendEmailForm({
             )}
           />
         </div>
-        <div className="flex items-start justify-between gap-3">
-          <div className="space-y-0.5">
-            <Label htmlFor="send-link">{copy.includeLink}</Label>
-            <p id="send-link-hint" className="text-xs text-muted-foreground">
-              {kind === 'quote' ? copy.includeLinkHintQuote : copy.includeLinkHint}
-            </p>
+        {linkOffered && (
+          <div className="flex items-start justify-between gap-3">
+            <div className="space-y-0.5">
+              <Label htmlFor="send-link">{copy.includeLink}</Label>
+              <p id="send-link-hint" className="text-xs text-muted-foreground">
+                {kind === 'quote' ? copy.includeLinkHintQuote : copy.includeLinkHint}
+              </p>
+            </div>
+            <Controller
+              control={control}
+              name="includeLink"
+              render={({ field }) => (
+                <Switch id="send-link" aria-describedby="send-link-hint" checked={field.value} onCheckedChange={field.onChange} />
+              )}
+            />
           </div>
-          <Controller
-            control={control}
-            name="includeLink"
-            render={({ field }) => (
-              <Switch id="send-link" aria-describedby="send-link-hint" checked={field.value} onCheckedChange={field.onChange} />
-            )}
-          />
-        </div>
+        )}
       </div>
 
       <DialogFooter>
@@ -281,6 +288,8 @@ function Sent({ delivery, documentNumber, onClose }: Readonly<{ delivery: EmailD
   const { t } = useI18n();
   const copy = t.weldbooksSales.send;
   const to = delivery.to.join(', ');
+  // An install without the pay portal never sends a link, so saying so each time is noise.
+  const linkOffered = isFeatureAvailable('books-public-link');
   return (
     <div className="space-y-4">
       <DialogHeader>
@@ -302,7 +311,7 @@ function Sent({ delivery, documentNumber, onClose }: Readonly<{ delivery: EmailD
           </div>
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">{copy.noLink}</p>
+        linkOffered && <p className="text-sm text-muted-foreground">{copy.noLink}</p>
       )}
       <DialogFooter>
         <Button type="button" onClick={onClose}>

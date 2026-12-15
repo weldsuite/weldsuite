@@ -20,6 +20,7 @@ import type { MessageAttachment, PublicConversation, PublicMessage, ThreadMessag
 import { getCustomerProfile, saveCustomerProfile } from '@/lib/utils/customer-storage';
 import { loadSeen, saveSeen } from '@/lib/utils/seen-storage';
 import { playMessageReceivedSound } from '@/lib/utils/notification-sound';
+import { conversationSocketUrl } from '@/lib/utils/realtime-url';
 import { getVisitorSession } from '@/lib/visitor-session';
 
 /** Thread key for a conversation that hasn't been created yet. */
@@ -319,7 +320,7 @@ export function useMessenger({ widgetId, realtimeUrl, isOpen, activeId, initialN
     for (const id of wanted) {
       if (current.has(id)) continue;
       const client = new RoomClient({
-        url: `${realtimeUrl.replace(/\/$/, '')}/ws/conversation/${id}`,
+        url: conversationSocketUrl(realtimeUrl, id),
         getToken: async () => (await api.realtimeToken(id)).token,
       });
       current.set(id, client);

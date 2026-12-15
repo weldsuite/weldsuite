@@ -29,7 +29,7 @@ use weldsuite_db::{PgPool, orm, utc_minutes_ago, utc_now};
 use weldsuite_kit::validation::{Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, generate_id};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
-use weldsuite_ports::PutOptions;
+use weldsuite_ports::{DynFileStore, PutOptions, StorageBuckets};
 use weldsuite_schema::tenant::{docs, document_versions as versions, files, projects};
 
 use crate::{
@@ -369,6 +369,23 @@ fn document_key(name: &str, clerk_org_id: &str, folder: &str) -> (String, String
     (file_name, key)
 }
 
+/// Where a new document's empty .docx goes, and the bucket's name for the
+/// file row: the private bucket, where a private upload goes
+/// (`chooseUploadBucket` in core-files), read back through
+/// `/api/files/:id/content` and `/api/storage/private/*`, which check who
+/// asks. The public bucket only on an install without a private one: it
+/// serves anyone who has the key, and a document's key is the workspace, a
+/// time and the name.
+fn seed_bucket(buckets: &StorageBuckets) -> Option<(&'static str, Arc<dyn DynFileStore>)> {
+    if let Some(private) = &buckets.private {
+        return Some(("private", Arc::clone(private)));
+    }
+    buckets
+        .public
+        .as_ref()
+        .map(|public| ("public", Arc::clone(public)))
+}
+
 /// Seeds the bucket with the empty .docx, files it and creates its `docs`
 /// row, publishing both events. The file row.
 #[allow(clippy::too_many_arguments)]
@@ -382,7 +399,8 @@ async fn file_document(
     entity: Option<(&str, &str)>,
 ) -> Reply {
     let db = &caller.db;
-    if let Some(storage) = caller.buckets(state).public {
+    let seed = seed_bucket(&caller.buckets(state));
+    if let Some((_, storage)) = &seed {
         storage
             .put_boxed(
                 &key,
@@ -392,11 +410,17 @@ async fn file_document(
             .await
             .map_err(|error| Refusal::Internal(error.to_string()))?;
     }
-    let base = caller
-        .env("R2_PUBLIC_URL")
-        .filter(|url| !url.is_empty())
-        .or_else(|| state.public_files_url.as_deref().map(str::to_owned))
-        .unwrap_or_else(|| DEFAULT_PUBLIC_URL.to_owned());
+    let bucket = seed.map(|(name, _)| name);
+    // A private file has no fixed address: WeldDrive gives it one on the
+    // request's own origin (`/api/storage/private/<key>`), as for uploads.
+    let url = (bucket != Some("private")).then(|| {
+        let base = caller
+            .env("R2_PUBLIC_URL")
+            .filter(|url| !url.is_empty())
+            .or_else(|| state.public_files_url.as_deref().map(str::to_owned))
+            .unwrap_or_else(|| DEFAULT_PUBLIC_URL.to_owned());
+        format!("{base}/{key}")
+    });
     let row = create_file(
         db,
         &NewFile {
@@ -407,7 +431,8 @@ async fn file_document(
             file_type: Some("document".to_owned()),
             storage_path: key.clone(),
             file_key: Some(key.clone()),
-            url: Some(format!("{base}/{key}")),
+            bucket: bucket.map(str::to_owned),
+            url,
             folder_id,
             entity_type: entity.map(|(t, _)| t.to_owned()),
             entity_id: entity.map(|(_, id)| id.to_owned()),
@@ -863,4 +888,39 @@ async fn restore_version(
         .await,
         "Failed to restore version",
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use weldsuite_ports::MemoryFileStore;
+
+    fn store() -> Arc<dyn DynFileStore> {
+        Arc::new(MemoryFileStore::default())
+    }
+
+    /// The public bucket serves anyone with the key, and a document's key is
+    /// guessable: its empty .docx goes where private uploads go.
+    #[test]
+    fn a_new_document_is_seeded_in_the_private_bucket() {
+        let private = store();
+        let both = StorageBuckets {
+            private: Some(Arc::clone(&private)),
+            public: Some(store()),
+        };
+        let (name, chosen) = seed_bucket(&both).expect("a bucket");
+        assert_eq!(name, "private");
+        assert!(Arc::ptr_eq(&chosen, &private));
+
+        let public = store();
+        let public_only = StorageBuckets {
+            private: None,
+            public: Some(Arc::clone(&public)),
+        };
+        let (name, chosen) = seed_bucket(&public_only).expect("a bucket");
+        assert_eq!(name, "public");
+        assert!(Arc::ptr_eq(&chosen, &public));
+
+        assert!(seed_bucket(&StorageBuckets::default()).is_none());
+    }
 }

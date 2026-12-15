@@ -491,10 +491,12 @@ exists, and needs only the databases.
       name: {{ . | quote }}
       key: {{ $.Values.licence.key | default "WELDSUITE_LICENCE" | quote }}
 {{- end }}
-{{- /* WeldBooks e-mails invoices and quotes with a link to the pay portal (BOOKS-014); the server needs its address. */}}
+{{- /* WeldBooks e-mails invoices and quotes with a link to the pay portal (BOOKS-014); the server needs its address. Only while the portal runs: a link to a portal that is off leads nowhere, and without the address the platform leaves the link out. */}}
+{{- if .Values.payPortal.enabled }}
 {{- with .Values.payPortal.publicUrl }}
 - name: PAY_PORTAL_PUBLIC_URL
   value: {{ . | quote }}
+{{- end }}
 {{- end }}
 {{- /* WeldSlides' join links and QR codes point at the present portal; the server needs its address. */}}
 {{- with .Values.presentPortal.publicUrl }}
