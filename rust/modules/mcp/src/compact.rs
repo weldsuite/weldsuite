@@ -229,5 +229,14 @@ async fn call_tool(
     }
     let empty = Value::Object(Map::new());
     let arguments = args.get("arguments").unwrap_or(&empty);
-    call_named(state, session, parts, name, arguments, Shape::Presented).await
+    call_named(
+        state,
+        session,
+        parts,
+        name,
+        arguments,
+        Shape::Presented,
+        read_only,
+    )
+    .await
 }

@@ -80,10 +80,38 @@ pub(crate) async fn call_tool(
         .unwrap_or_default();
     let empty = Value::Object(Map::new());
     let arguments = params.get("arguments").unwrap_or(&empty);
-    call_named(state, session, parts, name, arguments, Shape::Presented).await
+    call_named(
+        state,
+        session,
+        parts,
+        name,
+        arguments,
+        Shape::Presented,
+        false,
+    )
+    .await
 }
 
-/// A house or WeldApps tool by name, its answer in `shape`.
+/// Whether a tool's definition says it only reads (`readOnlyHint`): every
+/// house tool sets it from its HTTP method, every WeldApps tool from its
+/// action's.
+pub(crate) fn is_read_only(definition: &Value) -> bool {
+    definition
+        .pointer("/annotations/readOnlyHint")
+        .and_then(Value::as_bool)
+        .unwrap_or(false)
+}
+
+/// The refusal of a tool that changes data, to a call that may only read.
+pub(crate) fn refused_write(name: &str) -> Value {
+    tool_error(&format!(
+        "{name} changes data, so it can't be called here: only tools that read can."
+    ))
+}
+
+/// A house or WeldApps tool by name, its answer in `shape`. `reads_only`:
+/// a tool that changes data is refused, checked on the tool the name
+/// resolves to here.
 pub(crate) async fn call_named(
     state: &McpState,
     session: &McpSession,
@@ -91,12 +119,16 @@ pub(crate) async fn call_named(
     name: &str,
     arguments: &Value,
     shape: Shape,
+    reads_only: bool,
 ) -> Value {
     let grants = grants_of(session);
     if let Some(tool) = catalog().tool(name)
         && can_use_scope(&grants, &tool.scope)
         && state.serves(tool).await
     {
+        if reads_only && !is_read_only(&tool.definition) {
+            return refused_write(name);
+        }
         let Some(schema) = args_gen::args(name) else {
             return tool_error(&format!("MCP error -32602: Tool {name} not found"));
         };
@@ -107,7 +139,8 @@ pub(crate) async fn call_named(
         return execute(state, session, parts, tool, &args, shape).await;
     }
     if can_use_scope(&grants, user_apps::SCOPE)
-        && let Some(result) = user_apps::call(state, session, parts, name, arguments, shape).await
+        && let Some(result) =
+            user_apps::call(state, session, parts, name, arguments, shape, reads_only).await
     {
         return result;
     }

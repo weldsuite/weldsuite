@@ -6,6 +6,7 @@ use http::request::Parts;
 use serde_json::{Value, json};
 use weldsuite_db::{Tenant, WorkspaceRestrictions};
 
+use crate::call::{Shape, call_named};
 use crate::dns_tests::{lazy_pool, member, server};
 use crate::{McpSession, McpState, rpc};
 
@@ -232,4 +233,26 @@ async fn run_code_calls_read_tools_and_refuses_the_rest() {
     .await;
     assert_eq!(failed["isError"], true);
     assert_eq!(text(&failed), "The code failed: Error: no");
+}
+
+#[tokio::test]
+async fn a_call_that_may_only_read_is_refused_a_write_where_it_is_dispatched() {
+    let state = server();
+    let session = member(&["*"]);
+    let record = json!({ "domainId": "dom_1", "zoneId": "zone_1", "type": "A", "name": "www", "value": "192.0.2.1" });
+    let refused = call_named(
+        &state,
+        &session,
+        &parts_at("/mcp"),
+        "create_dns_record",
+        &record,
+        Shape::Data,
+        true,
+    )
+    .await;
+    assert_eq!(refused["isError"], true);
+    assert_eq!(
+        text(&refused),
+        "create_dns_record changes data, so it can't be called here: only tools that read can."
+    );
 }

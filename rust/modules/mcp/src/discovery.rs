@@ -12,6 +12,7 @@ use std::collections::HashMap;
 use http::request::Parts;
 use serde_json::{Map, Value, json};
 
+use crate::call::is_read_only;
 use crate::catalog::catalog;
 use crate::permissions::can_use_scope;
 use crate::rpc::grants_of;
@@ -46,10 +47,7 @@ impl Entry {
     /// Whether it only reads: its `readOnlyHint`, which every house tool
     /// sets from its HTTP method and every WeldApps tool from its action's.
     pub(crate) fn read_only(&self) -> bool {
-        self.definition
-            .pointer("/annotations/readOnlyHint")
-            .and_then(Value::as_bool)
-            .unwrap_or(false)
+        is_read_only(&self.definition)
     }
 
     /// What a search shows: the name, whether it reads or writes, what it
@@ -87,14 +85,8 @@ pub(crate) async fn available(state: &McpState, session: &McpSession, parts: &Pa
             });
         }
     }
-    let mut taken: Vec<String> = catalog()
-        .tools
-        .iter()
-        .filter(|tool| can_use_scope(&grants, &tool.scope))
-        .map(|tool| tool.name.clone())
-        .collect();
     if can_use_scope(&grants, user_apps::SCOPE) {
-        for tool in user_apps::registered(state, session, parts, &mut taken).await {
+        for tool in user_apps::registered(state, session, parts).await {
             entries.push(Entry {
                 definition: tool.definition(),
                 scope: user_apps::SCOPE.to_owned(),

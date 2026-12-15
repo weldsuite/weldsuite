@@ -89,6 +89,7 @@ impl Member<'_> {
             name,
             arguments,
             Shape::Data,
+            true,
         )
         .await;
         if result.get("isError").and_then(Value::as_bool) == Some(true) {
