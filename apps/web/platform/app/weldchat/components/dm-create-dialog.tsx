@@ -3,6 +3,7 @@ import type { KeyboardEvent } from 'react';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@weldsuite/ui/components/dialog';
@@ -22,13 +23,23 @@ import {
 } from '@/hooks/queries/use-weldchat-queries';
 import { useNavigate } from '@tanstack/react-router';
 import { useI18n } from '@/lib/i18n/provider';
+import { useAuth } from '@/lib/auth';
 import { inviteesLast, isPendingInvitee } from '../lib/dm-availability';
 import { MemberAvatar } from '@/components/member-avatar';
 
 interface DmCreateDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /**
+   * `group` asks for two or more people and always makes a group (New group);
+   * `message`, the default, opens a one-on-one chat with one person picked, a
+   * group with more.
+   */
+  mode?: 'message' | 'group';
 }
+
+/** People a group needs besides you. */
+const GROUP_MIN_PEOPLE = 2;
 
 interface DmMember {
   id: string;
@@ -50,18 +61,25 @@ function KeyCap({ children }: Readonly<{ children: React.ReactNode }>) {
   );
 }
 
-export function DmCreateDialog({ open, onOpenChange }: Readonly<DmCreateDialogProps>) {
+export function DmCreateDialog({ open, onOpenChange, mode = 'message' }: Readonly<DmCreateDialogProps>) {
+  const isGroup = mode === 'group';
   const { t } = useI18n();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   // cmdk's highlighted row (its value is the member key).
   const [highlightedId, setHighlightedId] = useState('');
   const navigate = useNavigate();
   const { data: membersData } = useWorkspaceMembers();
+  const { userId: currentUserId } = useAuth();
   const { mutate: createDm, isPending } = useCreateDm();
 
   // Invitees stay findable but come last and can't be picked: they can be
   // messaged once they accept (chat-api refuses a DM before then).
-  const members = useMemo<DmMember[]>(() => inviteesLast(membersData?.data || []), [membersData]);
+  // A group is you and two or more others, so it doesn't list you; a message
+  // to yourself is fine.
+  const members = useMemo<DmMember[]>(() => {
+    const all = inviteesLast(membersData?.data || []);
+    return isGroup ? all.filter((m) => memberKey(m) !== currentUserId) : all;
+  }, [membersData, isGroup, currentUserId]);
 
   const toggleMember = (id: string) => {
     setSelectedIds((prev) =>
@@ -71,6 +89,8 @@ export function DmCreateDialog({ open, onOpenChange }: Readonly<DmCreateDialogPr
 
   const startConversation = (userIds: string[]) => {
     if (userIds.length === 0 || isPending) return;
+
+    if (isGroup && userIds.length < GROUP_MIN_PEOPLE) return;
 
     // 1:1 DM — just navigate to the user, channel auto-resolves
     if (userIds.length === 1) {
@@ -107,21 +127,29 @@ export function DmCreateDialog({ open, onOpenChange }: Readonly<DmCreateDialogPr
   // when nothing is selected yet. Clicking a row toggles it.
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+    // A group still short of people: Enter picks the highlighted person.
+    if (isGroup && selectedIds.length < GROUP_MIN_PEOPLE) return;
     e.preventDefault(); // cmdk skips its own Enter handling when prevented
     startConversation(selectedIds.length > 0 ? selectedIds : highlightedId ? [highlightedId] : []);
   };
 
-  const canStart = (selectedIds.length > 0 || !!highlightedId) && !isPending;
+  const canStart = isGroup
+    ? selectedIds.length >= GROUP_MIN_PEOPLE && !isPending
+    : (selectedIds.length > 0 || !!highlightedId) && !isPending;
+  let submitLabel = isGroup ? t.weldchat.dmCreate.createGroup : t.weldchat.dmCreate.startConversation;
+  if (isPending) submitLabel = t.weldchat.dmCreate.creating;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {/* Close button: 28x28 (p-1.5 around the 16px icon), nudged in 2px so its center stays put. */}
       <DialogContent
         className="gap-0 overflow-hidden p-0 outline-none sm:max-w-[540px] [&_[data-slot=dialog-close]]:top-3.5 [&_[data-slot=dialog-close]]:right-3.5 [&_[data-slot=dialog-close]]:p-1.5"
-        aria-describedby={undefined}
+        // Radix links the description itself; the message dialog has none.
+        {...(isGroup ? {} : { 'aria-describedby': undefined })}
       >
         <DialogHeader className="px-4 pb-4 pt-5">
-          <DialogTitle>{t.weldchat.dmCreate.title}</DialogTitle>
+          <DialogTitle>{isGroup ? t.weldchat.dmCreate.groupTitle : t.weldchat.dmCreate.title}</DialogTitle>
+          {isGroup && <DialogDescription>{t.weldchat.dmCreate.groupDescription}</DialogDescription>}
         </DialogHeader>
         {/* Search is a standalone field (shadcn Input look) rather than a
             full-width strip joined to the header and list. */}
@@ -192,7 +220,7 @@ export function DmCreateDialog({ open, onOpenChange }: Readonly<DmCreateDialogPr
             disabled={!canStart}
             className="shadow-xs"
           >
-            {isPending ? t.weldchat.dmCreate.creating : t.weldchat.dmCreate.startConversation}
+            {submitLabel}
           </Button>
         </div>
       </DialogContent>

@@ -8,19 +8,37 @@ interface ReactionBarProps {
   reactions: Record<string, string[]>;
   messageId: string;
   channelId: string;
+  /** The bubble's side: your own messages' reactions go on the right. */
+  align?: 'start' | 'end';
+  /** Over the bottom edge of the bubble (or the last file), 12px in from its corner, as in the mobile apps. */
+  overlap?: boolean;
 }
 
+/** Your reaction: blue, a tenth over the page colour, opaque as it sits over the bubble's edge. */
+const MINE_FILL = '[background:linear-gradient(rgb(37_99_235/0.1),rgb(37_99_235/0.1)),var(--color-background)]';
+
+/**
+ * A message's reactions as the WeldChat mobile apps draw them: pills with the
+ * emoji and the count on the page colour, a thin border and a 2.5px ring of
+ * the page colour that keeps them apart from the bubble; yours in blue.
+ */
 export function ReactionBar({
   reactions,
   messageId,
   channelId,
+  align = 'start',
+  overlap = false,
 }: Readonly<ReactionBarProps>) {
   const { userId } = useAuth();
   const { t, format } = useI18n();
   const { mutate: toggleReaction } = useToggleReaction();
 
   return (
-    <div className="flex flex-wrap gap-1 mt-1">
+    <div
+      className={cn('relative z-[1] flex flex-wrap gap-[5px]', align === 'end' && 'justify-end', overlap && 'px-3')}
+      // Over the edge: the pills reach 3px onto the bubble, their ring 5px.
+      style={{ marginTop: overlap ? -3 : 6 }}
+    >
       {Object.entries(reactions).map(([emoji, userIds]) => {
         const hasReacted = userId ? userIds.includes(userId) : false;
         return (
@@ -40,14 +58,14 @@ export function ReactionBar({
             className={cn(
               // `h-6` overrides the Button's default `h-9`, which made the pill
               // 36px tall and pushed the next message down.
-              'inline-flex items-center gap-1 h-6 px-1.5 py-0 rounded-md text-xs leading-none border transition-colors',
+              'inline-flex items-center gap-1 h-6 px-2 py-0 rounded-full leading-none border shadow-[0_0_0_2.5px_var(--color-background)] transition-[filter]',
               hasReacted
-                ? 'bg-blue-600/10 border-blue-600/40 hover:bg-blue-600/20 dark:hover:bg-blue-600/20'
-                : 'bg-muted/40 border-border hover:bg-muted dark:hover:bg-muted',
+                ? cn(MINE_FILL, 'border-blue-600/40 hover:brightness-95')
+                : 'bg-background border-[#EBEBEB] hover:bg-background hover:brightness-95 dark:border-[#34373D] dark:hover:bg-background',
             )}
           >
-            <span>{emoji}</span>
-            <span className={cn('font-mono tabular-nums', hasReacted ? 'text-blue-600' : 'text-muted-foreground')}>{userIds.length}</span>
+            <span className="text-[13px]">{emoji}</span>
+            <span className={cn('font-mono text-xs tabular-nums', hasReacted ? 'text-blue-600' : 'text-muted-foreground')}>{userIds.length}</span>
           </Button>
         );
       })}

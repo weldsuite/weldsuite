@@ -1,14 +1,14 @@
 /**
  * Interaction spec for WeldChat. Verifies that each sub-page renders,
  * primary CTAs are present, and the Create Channel / New DM dialogs
- * open from the sidebar.
+ * open from the conversation list's New menu.
  *
  * No data seeding is used — every assertion targets structural UI that
  * must exist regardless of workspace content.
  */
 
 import { test, expect } from '../../fixtures';
-import { gotoWeldchatSidebar, openSidebarDialog } from '../../helpers/weldchat';
+import { gotoWeldchatSidebar, openNewMenuDialog } from '../../helpers/weldchat';
 
 // ---------------------------------------------------------------------------
 // Static sub-pages
@@ -116,8 +116,7 @@ test.describe('WeldChat · sidebar top-nav links', () => {
 // Create Channel dialog
 // ---------------------------------------------------------------------------
 
-const openChannelDialog = (page: import('@playwright/test').Page) =>
-  openSidebarDialog(page, page.locator('button[title="New channel"]').first());
+const openChannelDialog = (page: import('@playwright/test').Page) => openNewMenuDialog(page, /^New channel$/i);
 
 test.describe('WeldChat · Create Channel dialog', () => {
   test('New channel button opens the ChannelCreateDialog', async ({ page }) => {
@@ -166,13 +165,11 @@ test.describe('WeldChat · Create Channel dialog', () => {
 // New DM dialog
 // ---------------------------------------------------------------------------
 
-// The sidebar renders the onAdd button for the "Direct Messages" group with
-// an sr-only "Add Direct Messages" label (opacity-0 hover target).
-const openDmDialog = (page: import('@playwright/test').Page) =>
-  openSidebarDialog(page, page.getByRole('button', { name: /add direct messages/i }));
+// "New message" in the conversation list's New menu.
+const openDmDialog = (page: import('@playwright/test').Page) => openNewMenuDialog(page, /^New message$/i);
 
 test.describe('WeldChat · New DM dialog', () => {
-  test('New DM button on the Direct Messages group opens the DmCreateDialog', async ({ page }) => {
+  test('New message in the New menu opens the DmCreateDialog', async ({ page }) => {
     const dialog = await openDmDialog(page);
     // DmCreateDialog renders a search textbox for selecting people.
     const searchInput = dialog.getByRole('textbox');

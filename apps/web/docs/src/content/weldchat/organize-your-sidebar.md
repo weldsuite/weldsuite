@@ -1,48 +1,73 @@
 ---
-title: Organise your sidebar
-description: Group channels in sections, choose what each section shows, and keep up with activity, drafts, saved items and record chats.
+title: Organise your conversations
+description: Find conversations in the list, narrow it with filters and sections, and keep up with activity, drafts, saved items and record chats.
 ---
 
-Arrange WeldChat's sidebar the way you work, and use its pages to catch up on what you missed. Your sidebar layout is yours alone; it doesn't change anyone else's. {% .lead %}
+WeldChat lists all your conversations next to the chat you have open: channels, direct messages, group conversations and the record chats you follow, newest first. Your filters and sections are yours alone; they don't change anyone else's list. {% .lead %}
+
+---
+
+## The conversation list
+
+Each row shows the conversation's name, its last message and when it came in. Conversations with unread messages are in bold. A record chat shows the logo of its app, such as WeldBoard or WeldSheets.
+
+Small marks next to the time tell you more:
+
+| Mark | Meaning |
+| --- | --- |
+| Number | How many times you were mentioned |
+| Phone or camera | A call is going on in the conversation |
+| Bell with a line through it | You muted the conversation |
+| Box | The conversation is archived |
+
+Click **Chats** in the sidebar to go back to the list and the conversation you had open last.
+
+### Search
+
+Click the search button above the list and type. It finds conversations by name and by their last message.
+
+### Filter
+
+Click **Filter** and choose what the list shows:
+
+| Choice | What it shows |
+| --- | --- |
+| **All** | Every conversation |
+| **Unread** | Conversations with unread messages or mentions of you |
+| **Channels** | Channels only |
+| **DMs** | One-to-one direct messages |
+| **Groups** | Group conversations |
+| **Records** | The record chats you follow, with **Load more** and **Browse all record chats** at the bottom |
+| Your sections | The channels in that section |
+
+Under the choices, turn on **Hide muted conversations** or **Hide archived conversations** to leave those out. The **Filter** button shows how many filters are on.
 
 ---
 
 ## Sections
 
-Sections group channels under a heading of your own, such as "Clients" or "Projects". Channels you haven't placed in a section stay under the default heading.
+Sections group channels under a name of your own, such as "Clients" or "Projects". Each section is a choice in **Filter**.
 
 ### Create a section
 
-1. Hover the **Channels** heading and click **New section**, or right-click a section heading and choose **New section**.
+1. Click **New** above the list and choose **New section**.
 2. Name the section.
+
+When a section is selected in **Filter**, a channel you create goes straight into it.
 
 ### Move a channel into a section
 
-Right-click the channel, or open its menu, and choose **Move to** followed by the section's name. Choose **Remove from section** to move it back to the default heading.
+Right-click the channel in the list, choose **Move to section**, then pick the section. Choose **Remove from section** to take it out again.
 
 ### Rename or delete a section
 
-Right-click the section heading and choose **Rename** or **Delete**. Deleting a section doesn't delete its channels; they move back to the default section.
+Click **Filter**, choose the section, then click **Rename section** or **Delete section**. Deleting a section doesn't delete its channels.
 
 ---
 
-## Choose what a section shows
+## Mute a conversation
 
-Right-click a section heading (or **Direct Messages**) and choose **Settings**. Changes apply when you click **Save changes**.
-
-| Page | What you set |
-| --- | --- |
-| **Visibility** | **Show only** certain channels (for example **Channels with unread messages** or **Channels with @mentions**), **Hide channels** (for example **Muted channels** or **Archived channels**), and **Only show channels active in the** last day, week, month or more. **Hide group label when no channels match** removes the heading when nothing is left to show. |
-| **Channels** | **Show all channels in this group**, **Show only selected channels**, or **Show all except selected channels**. |
-| **Sort & display** | The **Primary sort** (such as **Recent activity**, **A → Z** or **Most unread**), what to **Move to top** or **Move to bottom**, a **Channel limit**, and the **Collapse behavior**: **Always expanded**, **Always collapsed**, or **Smart collapse**, which keeps the section folded but still shows channels with activity. |
-| **Notifications** | Mute or unmute each channel in the section, or all at once with **Mute all** and **Unmute all**. Muting takes effect straight away. |
-| **Advanced** | Reset the section's settings to the defaults. |
-
----
-
-## Mute a channel
-
-Right-click a channel or direct message and choose **Mute**. You get no notifications from it while it's muted. Choose **Unmute** to turn them back on.
+Right-click a conversation in the list and choose **Mute**. You get no notifications from it while it's muted. Choose **Unmute** to turn them back on.
 
 ---
 
@@ -72,16 +97,17 @@ Hover a message and click **Save**, or choose **Save message** from its menu, to
 
 ## Record chats
 
-Many records in WeldSuite have a chat of their own: companies and people in WeldCRM, tasks and projects in WeldFlow, domains, documents, spreadsheets, invoices and more. **Record chats** brings them together in one place.
+Many records in WeldSuite have a chat of their own: companies and people in WeldCRM, tasks and projects in WeldFlow, domains, documents, spreadsheets, boards, invoices and more. The record chats you follow are in your conversation list.
 
-- Filter with **All I can see**, **Following**, **Mentions** or **Unread**.
-- Click **Follow** on a record chat to keep it in your sidebar, and **Unfollow** to drop it.
-- Click a row to open the chat.
+- Choose **Records** in **Filter** to see only record chats.
+- Right-click a record chat to open its record, or choose **Unfollow** to take it off your list.
+- Click **Browse all record chats** at the bottom of the **Records** list to find other record chats. Filter them with **All I can see**, **Following**, **Mentions** or **Unread**, and click **Follow** to add one to your list.
 
 ---
 
 ## Next steps
 
+- [Channels and messages](/weldchat/channels-and-messages)
 - [Channel settings](/weldchat/channel-settings)
 - [Write and manage messages](/weldchat/messages-and-threads)
 - [WeldChat overview](/weldchat)

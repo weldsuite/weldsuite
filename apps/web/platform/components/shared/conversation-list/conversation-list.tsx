@@ -1,13 +1,13 @@
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { Link } from '@/lib/router';
-import { Search, AlertTriangle, ChevronLeft, ChevronRight } from 'lucide-react';
-import { Button } from '@weldsuite/ui/components/button';
+import { AlertTriangle, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { ConversationListProps } from './types';
 import { groupByDate, todayDateLabel } from './utils';
 import { ConversationListItem } from './conversation-list-item';
+import { ConversationListActionButton, ConversationListHeader } from './conversation-list-header';
 
 export function ConversationList({
   items,
@@ -17,6 +17,8 @@ export function ConversationList({
   filterContent,
   actionLabel,
   onAction,
+  action,
+  searchPlaceholder,
   isPinned,
   onToggleStar,
   contextMenuItems,
@@ -33,16 +35,11 @@ export function ConversationList({
   onSearchChange,
   hideUnreadCount,
   avatarInitials,
+  subjectLines,
 }: Readonly<ConversationListProps>) {
   const t = useTranslations();
   const resolvedEmptyMessage = emptyMessage ?? t('sweep.shared.noConversationsFound');
   const [searchQuery, setSearchQuery] = useState('');
-  const [searchOpen, setSearchOpen] = useState(false);
-  const searchInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (searchOpen) searchInputRef.current?.focus();
-  }, [searchOpen]);
 
   // Filter items by search (unless the caller runs the search itself)
   const filteredItems = items.filter((item) => {
@@ -123,6 +120,7 @@ export function ConversationList({
                 onLabelDrop={onLabelDrop ? (labelData) => onLabelDrop(item, labelData) : undefined}
                 hideUnreadCount={hideUnreadCount}
                 avatarInitials={avatarInitials}
+                subjectLines={subjectLines}
               />
             ))}
           </div>
@@ -134,60 +132,21 @@ export function ConversationList({
 
   return (
     <div className="bg-white dark:bg-background flex flex-col h-full overflow-hidden">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-2 px-4 h-[53px] border-b border-border flex-shrink-0">
-        <div className="flex items-center gap-2">
-          {filterContent}
-        </div>
-
-        <div className="flex-1 flex items-center justify-end gap-2">
-          {/* Search */}
-          <div
-            className="flex items-center overflow-hidden transition-[width] duration-200 ease-out"
-            style={{ width: searchOpen ? 'calc(100% - 96px)' : '32px' }}
-          >
-            {!searchOpen ? (
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-8 w-8 p-0 flex-shrink-0 shadow-none"
-                onClick={() => setSearchOpen(true)}
-                aria-label={t('common.actions.search')}
-              >
-                <Search className="h-4 w-4" />
-              </Button>
-            ) : (
-              <div className="relative w-full">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <input
-                  ref={searchInputRef}
-                  type="text"
-                  placeholder={t('sweep.shared.searchPlaceholder')}
-                  aria-label={t('common.actions.search')}
-                  value={searchQuery}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value);
-                    onSearchChange?.(e.target.value);
-                  }}
-                  onBlur={() => !searchQuery && setSearchOpen(false)}
-                  className="h-8 w-full pl-8 pr-3 text-sm border border-border rounded-md bg-background focus:outline-none"
-                />
-              </div>
-            )}
-          </div>
-
-          {/* Action Button */}
-          {actionLabel && onAction && (
-            <Button
-              size="sm"
-              className="h-8 bg-primary text-primary-foreground hover:bg-primary/90 flex-shrink-0"
-              onClick={onAction}
-            >
-              {actionLabel}
-            </Button>
-          )}
-        </div>
-      </div>
+      <ConversationListHeader
+        filterContent={filterContent}
+        searchQuery={searchQuery}
+        onSearchChange={(query) => {
+          setSearchQuery(query);
+          onSearchChange?.(query);
+        }}
+        searchPlaceholder={searchPlaceholder}
+        action={
+          action ??
+          (actionLabel && onAction ? (
+            <ConversationListActionButton onClick={onAction}>{actionLabel}</ConversationListActionButton>
+          ) : undefined)
+        }
+      />
 
       {/* List */}
       <div

@@ -6,22 +6,18 @@
  * the client-side form state so it runs headlessly without any
  * pre-configured DB entries.
  *
- * The dialog is opened via the sidebar "New section" button. That button
- * (title="New section") is rendered in the channel section header by
- * use-weldchat-sidebar-items.tsx. The default "Channels" section is always
- * present (keepWhenEmpty), so the trigger exists even in an empty workspace.
- * It is opacity-0 until hover; force:true bypasses the visibility check.
+ * The dialog is opened from "New section" in the conversation list's New
+ * menu (app/weldchat/components/conversation-list.tsx), which is there even
+ * in an empty workspace.
  */
 
 import { test, expect } from '../../fixtures';
-import { openSidebarDialog } from '../../helpers/weldchat';
+import { openNewMenuDialog } from '../../helpers/weldchat';
 
 function openSectionCreateDialog(page: import('@playwright/test').Page) {
-  // "New section" (title="New section") lives in the channel section header.
-  // openSidebarDialog opens it from a stable route with a retrying
-  // force-click to dodge the index-redirect + hydration races — see
-  // helpers/weldchat.
-  return openSidebarDialog(page, page.locator('button[title="New section"]').first());
+  // From a stable route, with a retrying click, to dodge the index-redirect
+  // and hydration races: see helpers/weldchat.
+  return openNewMenuDialog(page, /^New section$/i);
 }
 
 test.describe('WeldChat · SectionCreateDialog form', () => {

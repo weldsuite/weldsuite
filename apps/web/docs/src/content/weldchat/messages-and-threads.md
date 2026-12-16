@@ -108,6 +108,6 @@ Pinned messages show in a bar at the top of the conversation. A conversation hol
 
 ## Next steps
 
-- [Organise your sidebar](/weldchat/organize-your-sidebar)
+- [Organise your conversations](/weldchat/organize-your-sidebar)
 - [Calls and voice clips](/weldchat/calls-and-clips)
 - [Channel settings](/weldchat/channel-settings)

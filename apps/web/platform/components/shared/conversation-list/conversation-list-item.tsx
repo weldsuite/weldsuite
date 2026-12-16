@@ -76,15 +76,17 @@ function ItemAvatar({ item, showUnreadDot, maxInitials }: Readonly<{
   const person = item.avatarPerson ?? { name: item.name, email: item.email };
   return (
     <div className="relative flex-shrink-0 mt-[3px]">
-      <MemberAvatar
-        name={person.name}
-        email={person.email}
-        picture={item.avatarUrl}
-        maxInitials={maxInitials}
-        className="w-7 h-7"
-        fallbackClassName="text-white font-semibold text-xs"
-        fallbackStyle={{ backgroundColor: getAvatarColor(person.name || '') }}
-      />
+      {item.avatar ?? (
+        <MemberAvatar
+          name={person.name}
+          email={person.email}
+          picture={item.avatarUrl}
+          maxInitials={maxInitials}
+          className="w-7 h-7"
+          fallbackClassName="text-white font-semibold text-xs"
+          fallbackStyle={{ backgroundColor: getAvatarColor(person.name || '') }}
+        />
+      )}
       {showUnreadDot && (
         <div className="absolute top-1/2 -translate-y-1/2 -left-2.5 w-1.5 h-1.5 rounded-full bg-blue-600" />
       )}
@@ -169,6 +171,7 @@ function ItemHeader({
         {item.isStarred && (
           <Star className="size-[11.5px] text-yellow-500 fill-yellow-500 -translate-y-[1.5px]" />
         )}
+        {item.indicators}
         <span className="text-[11.5px] text-gray-400 dark:text-muted-foreground">
           {formatListDate(new Date(item.date))}
         </span>
@@ -193,6 +196,7 @@ export function ConversationListItem({
   compact,
   hideUnreadCount = false,
   avatarInitials,
+  subjectLines = 1,
 }: Readonly<ConversationListItemProps>) {
   const t = useTranslations();
   const hasUnread = item.unreadCount > 0;
@@ -225,15 +229,19 @@ export function ConversationListItem({
             <ItemHeader item={item} hasUnread={hasUnread} isPinned={isPinned} />
             <div
               className={cn(
-                'text-sm truncate mt-px',
+                'text-sm mt-px',
+                // Two lines kept for it, so every row is as tall, a short subject included.
+                subjectLines === 2 ? 'line-clamp-2 min-h-[2lh] break-words' : 'truncate',
                 hasUnread ? 'font-medium text-gray-800 dark:text-foreground' : 'text-gray-500 dark:text-muted-foreground'
               )}
             >
               {item.subject || t('sweep.shared.noSubject')}
             </div>
-            <div className={cn('text-[13px] truncate mt-0.5', hasUnread ? 'text-gray-500 dark:text-muted-foreground' : 'text-gray-400 dark:text-muted-foreground')}>
-              {item.preview}
-            </div>
+            {item.preview && (
+              <div className={cn('text-[13px] truncate mt-0.5', hasUnread ? 'text-gray-500 dark:text-muted-foreground' : 'text-gray-400 dark:text-muted-foreground')}>
+                {item.preview}
+              </div>
+            )}
             {item.statusLabel && (
               <div className="mt-1 flex items-center gap-1 text-[12px] text-purple-600 dark:text-purple-400">
                 <Clock className="h-3 w-3 flex-shrink-0" aria-hidden="true" />

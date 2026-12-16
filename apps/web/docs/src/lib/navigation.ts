@@ -118,7 +118,7 @@ export const navigation = [
       { title: 'Overview', href: '/weldchat' },
       { title: 'Channels and messages', href: '/weldchat/channels-and-messages' },
       { title: 'Write and manage messages', href: '/weldchat/messages-and-threads' },
-      { title: 'Organise your sidebar', href: '/weldchat/organize-your-sidebar' },
+      { title: 'Organise your conversations', href: '/weldchat/organize-your-sidebar' },
       { title: 'Calls and voice clips', href: '/weldchat/calls-and-clips' },
       { title: 'Channel settings', href: '/weldchat/channel-settings' },
     ],

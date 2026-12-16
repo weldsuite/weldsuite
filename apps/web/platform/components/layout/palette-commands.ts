@@ -197,6 +197,7 @@ const CUSTOM_SIDEBAR_PAGES: Partial<Record<string, (t: TranslationsType) => Side
   ],
   // app/weldchat/hooks/use-weldchat-sidebar-items.tsx
   weldchat: (t) => [
+    { title: t.weldchat.conversationList.chats, href: '/weldchat', icon: MessagesSquare },
     { title: t.weldchat.activity, href: '/weldchat/activity', icon: Activity },
     { title: t.weldchat.drafts, href: '/weldchat/drafts', icon: PenLine },
     { title: t.weldchat.directories, href: '/weldchat/directories', icon: Users },

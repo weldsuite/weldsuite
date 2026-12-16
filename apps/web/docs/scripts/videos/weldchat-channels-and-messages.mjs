@@ -14,10 +14,10 @@ const MESSAGE = 'Kickoff is moved to Tuesday at 10:00. Please update your calend
 const minutesAgo = (m) => new Date(Date.now() - m * 60_000).toISOString()
 
 const CHANNELS = [
-  { id: 'ch_announcements', name: 'announcements', type: 'public', description: 'Company-wide news', memberCount: 12, lastMessageAt: minutesAgo(200), lastReadAt: minutesAgo(190) },
-  { id: 'ch_general', name: 'general', type: 'public', description: 'Everything else', memberCount: 12, isDefault: true, lastMessageAt: minutesAgo(9), lastReadAt: minutesAgo(9) },
-  { id: 'ch_design', name: 'design-team', type: 'public', description: 'Design reviews and assets', memberCount: 5, lastMessageAt: minutesAgo(90), lastReadAt: minutesAgo(90) },
-  { id: 'ch_leadership', name: 'leadership', type: 'private', description: 'Leadership team', memberCount: 4, lastMessageAt: minutesAgo(400), lastReadAt: minutesAgo(400) },
+  { id: 'ch_announcements', name: 'announcements', type: 'public', description: 'Company-wide news', memberCount: 12, lastMessageAt: minutesAgo(200), lastReadAt: minutesAgo(190), lastMessagePreview: 'Welcome to the new WeldChat workspace! Use this channel for company-wide news.' },
+  { id: 'ch_general', name: 'general', type: 'public', description: 'Everything else', memberCount: 12, isDefault: true, lastMessageAt: minutesAgo(9), lastReadAt: minutesAgo(9), lastMessagePreview: 'Workshop photos are in the shared drive if anyone needs them.' },
+  { id: 'ch_design', name: 'design-team', type: 'public', description: 'Design reviews and assets', memberCount: 5, lastMessageAt: minutesAgo(90), lastReadAt: minutesAgo(90), lastMessagePreview: 'New homepage mockups are ready for review.' },
+  { id: 'ch_leadership', name: 'leadership', type: 'private', description: 'Leadership team', memberCount: 4, lastMessageAt: minutesAgo(400), lastReadAt: minutesAgo(400), lastMessagePreview: 'Budget review is scheduled for Friday.' },
 ].map((c) => ({
   isArchived: false,
   isMuted: false,
@@ -34,9 +34,9 @@ const CHANNELS = [
 }))
 
 const DMS = [
-  ['dm_priya', 'user_priya', 'Priya Shah', 'priya@acme.example', 20],
-  ['dm_daniel', 'user_daniel', 'Daniel Okafor', 'daniel@acme.example', 150],
-].map(([id, userId, name, email, minutes]) => ({
+  ['dm_priya', 'user_priya', 'Priya Shah', 'priya@acme.example', 20, 'Can you send me the Northfield slides before the call?'],
+  ['dm_daniel', 'user_daniel', 'Daniel Okafor', 'daniel@acme.example', 150, 'Thanks, the timeline looks good to me.'],
+].map(([id, userId, name, email, minutes, preview]) => ({
   id,
   type: 'dm',
   name: null,
@@ -46,6 +46,7 @@ const DMS = [
   createdAt: '2026-01-15T12:00:00.000Z',
   lastMessageAt: minutesAgo(minutes),
   lastReadAt: minutesAgo(minutes),
+  lastMessagePreview: preview,
   unreadMentionCount: 0,
   otherMembers: [{ id: `mem_${userId}`, userId, name, email, picture: null, role: 'member', memberType: 'user' }],
 }))
@@ -143,13 +144,14 @@ function mockRoutes(page, env) {
 async function run(d, page) {
   await d.pause(700)
 
-  await d.caption('Open WeldChat and look at Channels in the sidebar')
+  await d.caption('Open WeldChat: your channels and direct messages are in the list')
   await d.moveTo(page.getByRole('link', { name: /design-team/ }).first())
   await d.pause(900)
 
   await d.caption('Click a channel name to open its message history')
-  await d.click(page.getByRole('link', { name: /^general/ }).first())
-  await page.getByText('Workshop photos are in the shared drive').waitFor({ state: 'visible' })
+  await d.click(page.getByRole('link', { name: /\bgeneral\b/ }).first())
+  // In the channel, not the list row that previews the same message.
+  await page.getByTestId('chat-message').getByText('Workshop photos are in the shared drive').waitFor({ state: 'visible' })
   await d.pause(1200)
 
   await d.caption('Select the message box at the bottom and type your message')
@@ -167,6 +169,9 @@ async function run(d, page) {
   await d.pause(2600)
   await d.hideCaption()
 }
+
+/** The channels, for screenshots of the same workspace (`../screenshots/weldchat.mjs`). */
+export { CHANNELS }
 
 export default {
   name: 'weldchat-channels-and-messages',

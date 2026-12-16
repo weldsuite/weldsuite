@@ -13,6 +13,8 @@ export interface ConversationItem {
    * `email` looks up no member. `avatarUrl` is then this person's picture.
    */
   avatarPerson?: { name: string; email: string };
+  /** Drawn in place of a person's avatar, e.g. the app logo of a record's chat in WeldChat. */
+  avatar?: ReactNode;
   subject: string;
   preview: string;
   date: Date;
@@ -28,6 +30,8 @@ export interface ConversationItem {
   labelColors?: Record<string, string>;
   messageCount: number;
   unreadCount: number;
+  /** Small icons or counts shown before the date (muted, mentions, a live call). */
+  indicators?: ReactNode;
 }
 
 export interface ConversationListProps {
@@ -38,6 +42,10 @@ export interface ConversationListProps {
   filterContent?: ReactNode;
   actionLabel?: string;
   onAction?: () => void;
+  /** The main action when it is more than a button with `actionLabel` (a menu): takes the place of that button. */
+  action?: ReactNode;
+  /** Placeholder of the search field; "Search…" by default. */
+  searchPlaceholder?: string;
   isPinned?: (id: string) => boolean;
   onTogglePin?: (id: string) => void;
   onToggleStar?: (id: string) => void;
@@ -62,6 +70,8 @@ export interface ConversationListProps {
   hideUnreadCount?: boolean;
   /** How many letters a row's avatar shows at most (2 by default; WeldMail shows 1). */
   avatarInitials?: 1 | 2;
+  /** How many lines a row's subject takes (1 by default; WeldChat's last message has 2, kept even when it is short). */
+  subjectLines?: 1 | 2;
 }
 
 export interface ConversationListItemProps {
@@ -79,4 +89,6 @@ export interface ConversationListItemProps {
   hideUnreadCount?: boolean;
   /** How many letters the avatar shows at most (2 by default). */
   avatarInitials?: 1 | 2;
+  /** How many lines the subject takes (1 by default); with 2 both are kept, even for a short one. */
+  subjectLines?: 1 | 2;
 }

@@ -3,23 +3,20 @@ import { Button } from '@weldsuite/ui/components/button';
 import { useWeldChatCall } from '@/contexts/weldchat-call-context';
 import { useEntitySheet } from '@/components/entity-sheet/use-entity-sheet';
 import { useObjectPanel } from '@/components/object-panel';
-import { useRouter } from '@/lib/router';
 import { useUser } from '@/lib/auth';
 import { MemberAvatar } from '@/components/member-avatar';
 import { ActiveCallBanner } from './active-call-banner';
+import { RecordLogoTile } from './record-logo-tile';
 import { weldchatKeys } from '@/hooks/queries/use-weldchat-queries';
 import type { ChatChannel, ChatChannelMember } from '@/hooks/queries/use-weldchat-queries';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useI18n } from '@/lib/i18n/provider';
-import { useTranslations } from '@weldsuite/i18n/client';
 import type { ChatCall } from '@weldsuite/db/schema/chat-calls';
 import { ACTIVE_CALLS_KEY, withChannelCall, type ActiveCallEntry } from '../lib/active-calls';
-import { getRecordChatTypeInfo, openRecordPanel } from '../lib/record-chat-types';
-import { APP_LOGO_IN_COLOUR } from '../lib/app-logo-icon';
+import { getRecordChatTypeInfo } from '../lib/record-chat-types';
 import { isFeatureAvailable } from '@/lib/edition';
-import { RecordChatFollowButton } from './record-chat-follow-button';
 
 function VideoCameraIcon({ className, strokeWidth = 1.5 }: Readonly<{ className?: string; strokeWidth?: number }>) {
   return (
@@ -67,8 +64,8 @@ interface ChannelHeaderProps {
 
 /**
  * Name of a record chat (a company's, a task's, …): the record type's icon and
- * the record's name instead of `#channel`, and buttons to open the record next
- * to the chat and to follow / unfollow it.
+ * the record's name instead of `#channel`. Opening the record and unfollowing
+ * it are in the chat's menu in the conversation list.
  */
 function RecordChatTitle({
   channel,
@@ -76,44 +73,19 @@ function RecordChatTitle({
   onClick,
 }: Readonly<{ channel: ChannelHeaderChannel; className: string; onClick: () => void }>) {
   const { t } = useI18n();
-  const Icon = getRecordChatTypeInfo(channel.entityType)?.icon ?? Hash;
+  const logo = getRecordChatTypeInfo(channel.entityType)?.icon;
   return (
     <button type="button" className={className} onClick={onClick} title={t.weldchat.channelHeader.showMembers}>
-      {/* The open chat is the selected one: its logo is in colour. */}
-      <Icon className={`h-4 w-4 text-muted-foreground flex-shrink-0 ${APP_LOGO_IN_COLOUR}`} />
+      {/* The tile of its row in the list, the size of a DM's avatar here. */}
+      {logo ? (
+        <RecordLogoTile logo={logo} className="size-6" logoClassName="h-3.5 w-3.5" />
+      ) : (
+        <Hash className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+      )}
       <span data-testid="chat-channel-name" className="text-[15px] font-semibold truncate">
         {channel.entityDisplayName || channel.name}
       </span>
     </button>
-  );
-}
-
-function RecordChatActions({ channel }: Readonly<{ channel: ChannelHeaderChannel }>) {
-  const st = useTranslations();
-  const { open: openObjectPanel } = useObjectPanel();
-  const { push } = useRouter();
-  const { isOpen: isEntitySheetOpen, close: closeEntitySheet } = useEntitySheet();
-  const info = getRecordChatTypeInfo(channel.entityType);
-  if (!info || !channel.entityId) return null;
-  const entityId = channel.entityId;
-  return (
-    <>
-      <RecordChatFollowButton entityType={info.type} entityId={entityId} channelId={channel.id} iconOnly />
-      <Button
-        variant="ghost"
-        size="icon"
-        className="h-8 w-8"
-        data-testid="chat-open-record"
-        aria-label={st(info.openLabelKey)}
-        title={st(info.openLabelKey)}
-        onClick={() => {
-          if (isEntitySheetOpen) closeEntitySheet();
-          openRecordPanel(openObjectPanel, info.type, entityId, push);
-        }}
-      >
-        <info.icon className="!h-[18px] !w-[18px]" />
-      </Button>
-    </>
   );
 }
 
@@ -185,8 +157,8 @@ export function ChannelHeader({ channel, onOpenMemberPanel }: Readonly<ChannelHe
                 name={dmOther?.name}
                 email={dmOther?.email}
                 picture={dmOther?.picture}
-                className="h-[26px] w-[26px] flex-shrink-0"
-                fallbackClassName="text-[11px]"
+                className="h-6 w-6 flex-shrink-0"
+                fallbackClassName="text-[10px]"
               />
               <span data-testid="chat-channel-name" className="font-semibold truncate">
                 {dmOther?.name || dmOther?.email || channel.name}
@@ -222,7 +194,6 @@ export function ChannelHeader({ channel, onOpenMemberPanel }: Readonly<ChannelHe
           )}
         </div>
         <div className="flex items-center gap-0.5 md:gap-1 flex-shrink-0">
-          {isRecordChat && <RecordChatActions channel={channel} />}
           {callsAvailable && channel.videoCallsEnabled !== false && (
             <Button
               variant="ghost"

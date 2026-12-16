@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
+import { atom, useAtomValue, useSetAtom } from 'jotai';
 import { useQueryClient } from '@tanstack/react-query';
+import { useWorkspaceId } from '@/contexts/workspace-context';
 import { usePathname } from '@/lib/router';
 import { usePreviewMode } from '@/contexts/preview-mode-context';
 import {
@@ -54,4 +56,39 @@ export function useLastWeldChatPage(): string | null | undefined {
   const check = page.kind === 'channel' ? channel : dm;
   if (!check.isFetchedAfterMount || check.isFetching) return undefined;
   return check.isSuccess ? page.path : null;
+}
+
+/**
+ * The conversation last open in each workspace during this visit, for the
+ * sidebar's "Chats": `/weldchat` reopens the last WeldChat page of any kind
+ * (Activity, Directories, …), but Chats must open a conversation.
+ */
+const lastConversationAtom = atom<Readonly<Record<string, string>>>({});
+
+/** Keeps `lastConversationAtom` current; mounted once, in the WeldChat layout. */
+export function useRememberLastConversation() {
+  const pathname = usePathname();
+  const workspaceId = useWorkspaceId();
+  const setLast = useSetAtom(lastConversationAtom);
+
+  useEffect(() => {
+    const page = parseLastWeldChatPage(pathname);
+    if (!workspaceId || !page || page.kind === 'page') return;
+    setLast((prev) => (prev[workspaceId] === page.path ? prev : { ...prev, [workspaceId]: page.path }));
+  }, [pathname, workspaceId, setLast]);
+}
+
+/**
+ * Where the sidebar's "Chats" goes: the conversation last open here, else the
+ * remembered page when it is a conversation, else `fallback` (the newest
+ * conversation), else `/weldchat`.
+ */
+export function useLastConversationHref(fallback: string | undefined): string {
+  const workspaceId = useWorkspaceId();
+  const last = useAtomValue(lastConversationAtom);
+  const { data: preferences } = useUserPreferences();
+  const remembered = parseLastWeldChatPage(preferences?.uiPreferences?.weldchatLastPath);
+  if (workspaceId && last[workspaceId]) return last[workspaceId];
+  if (remembered && remembered.kind !== 'page') return remembered.path;
+  return fallback ?? '/weldchat';
 }

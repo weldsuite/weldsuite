@@ -5,7 +5,7 @@ description: Team chat in channels and direct messages, with threads, files, voi
 
 WeldChat is your workspace's team chat: channels for teams and topics, direct messages for one or a few people, and voice or video calls without leaving the conversation. {% .lead %}
 
-{% figure src="/images/help/weldchat-channel.png" alt="The #general channel in WeldChat with messages from the team over two days, emoji reactions, a thread with three replies and the message box at the bottom; the sidebar lists direct messages and channels" caption="A channel shows the team's messages, reactions and threads, with the message box at the bottom." /%}
+{% figure src="/images/help/weldchat-channel.png" alt="The #general channel in WeldChat with messages from the team over two days, emoji reactions, a thread with three replies and the message box at the bottom; the conversation list beside it shows the channels and direct messages, newest first" caption="A channel shows the team's messages, reactions and threads, next to the list of all your conversations." /%}
 
 ---
 
@@ -17,21 +17,21 @@ WeldChat is your workspace's team chat: channels for teams and topics, direct me
 - **Share files** and record voice clips, with an optional AI transcript.
 - **Call** a channel or a person by voice or video.
 - **Turn a message into work**: type `/createtask` to create a task without leaving the chat.
-- **Organise your sidebar** in sections, and mute what you don't need to follow.
+- **Organise your conversations** with filters and sections, and mute what you don't need to follow.
 
 ---
 
-## The sidebar
+## The sidebar and the conversation list
 
 | Item | What it shows |
 | --- | --- |
+| **Chats** | All your conversations: channels, direct messages, group conversations and the record chats you follow |
 | **Activity** | Mentions, replies and missed calls, with **Mark all read** |
+| **Saved items** | Messages you saved for later |
 | **Drafts** | Messages you started but didn't send |
 | **Directories** | Everyone in your workspace, to start a direct message |
-| **Record chats** | Chats on companies, people, tasks, projects and other records |
-| **Saved items** | Messages you saved for later |
-| **Direct Messages** | Your one-to-one and group conversations |
-| **Channels** | The channels you can see, grouped in your own sections |
+
+Next to the sidebar, the conversation list shows your conversations, newest first, with **Filter**, search and **New** above it. Click a conversation to open it beside the list.
 
 When you open WeldChat, it goes back to the page you had open last.
 
@@ -43,7 +43,7 @@ When you open WeldChat, it goes back to the page you had open last.
 | --- | --- |
 | [Channels and messages](/weldchat/channels-and-messages) | Create channels, start direct messages, invite people |
 | [Write and manage messages](/weldchat/messages-and-threads) | Formatting, files, mentions, threads, reactions, pins |
-| [Organise your sidebar](/weldchat/organize-your-sidebar) | Sections, activity, drafts, saved items, record chats |
+| [Organise your conversations](/weldchat/organize-your-sidebar) | Filters, sections, activity, drafts, saved items, record chats |
 | [Calls and voice clips](/weldchat/calls-and-clips) | Voice and video calls, clips and transcripts |
 | [Channel settings](/weldchat/channel-settings) | Name, topic, features, slow mode, muting, archiving |
 

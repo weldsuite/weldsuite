@@ -70,9 +70,11 @@ interface MessageActionsProps {
   channelId: string;
   readBy?: ReadByUser[];
   onOpenChange?: (open: boolean) => void;
+  /** Where on the row the bar sits: left over your own bubbles (on the right), so it never covers them. */
+  side?: 'left' | 'right';
 }
 
-export function MessageActions({ message, channelId, readBy, onOpenChange }: Readonly<MessageActionsProps>) {
+export function MessageActions({ message, channelId, readBy, onOpenChange, side = 'right' }: Readonly<MessageActionsProps>) {
   const { t } = useI18n();
   const workspaceUrl = useWorkspaceUrl();
   const st = useTranslations();
@@ -250,7 +252,12 @@ export function MessageActions({ message, channelId, readBy, onOpenChange }: Rea
 
   return (
     <>
-      <div className="absolute -top-3 right-4 flex items-center gap-0.5 bg-background border rounded-[12px] shadow-sm p-1">
+      <div
+        className={cn(
+          'absolute -top-3 flex items-center gap-0.5 bg-background border rounded-[12px] shadow-sm p-1',
+          side === 'left' ? 'left-4' : 'right-4',
+        )}
+      >
         <Button
           variant="ghost"
           size="icon"

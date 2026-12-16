@@ -7,19 +7,16 @@
  * only the client-side form state so it runs headlessly without any
  * pre-configured DB entries.
  *
- * The dialog is opened via the sidebar "New channel" button which is
- * rendered with title="New channel" by the section header add-button
- * rendered in use-weldchat-sidebar-items.tsx.
+ * The dialog is opened from "New channel" in the conversation list's New
+ * menu (app/weldchat/components/conversation-list.tsx).
  */
 
 import { test, expect } from '../../fixtures';
-import { openSidebarDialog } from '../../helpers/weldchat';
+import { openNewMenuDialog } from '../../helpers/weldchat';
 
 function openChannelCreateDialog(page: import('@playwright/test').Page) {
-  // The "New channel" button is rendered with title="New channel" inside the
-  // sidebar section header (opacity-0 hover target). openSidebarDialog opens
-  // it from a stable route with a retrying force-click — see helpers/weldchat.
-  return openSidebarDialog(page, page.locator('button[title="New channel"]').first());
+  // From a stable route, with a retrying click: see helpers/weldchat.
+  return openNewMenuDialog(page, /^New channel$/i);
 }
 
 test.describe('WeldChat · ChannelCreateDialog form', () => {
