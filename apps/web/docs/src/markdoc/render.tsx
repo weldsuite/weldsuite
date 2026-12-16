@@ -10,10 +10,16 @@ import { Callout } from '@/components/Callout'
 import { DocLink } from '@/components/DocLink'
 import { Fence } from '@/components/Fence'
 import { Figure } from '@/components/Figure'
+import { Heading2, Table } from '@/components/Heading'
 import { QuickLink, QuickLinks } from '@/components/QuickLinks'
 import { Video } from '@/components/Video'
 
+// Components by name: the schema's `render` names, and the HTML elements a
+// page shows differently (a section heading with its link, a table that
+// scrolls on its own).
 const components: Record<string, ElementType> = {
+  h2: Heading2,
+  table: Table,
   Callout,
   DocLink,
   Fence,

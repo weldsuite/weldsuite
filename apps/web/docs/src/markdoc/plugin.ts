@@ -2,7 +2,9 @@
 // time, to a module with its title, description, table of contents and
 // Markdoc's render tree (JSON), so neither the server nor the browser parses
 // Markdown. `virtual:docs-search` is the search index of every page, built
-// from the same files, which the search dialog loads on its first query.
+// from the same files, which the search dialog loads on its first query;
+// `virtual:docs-pages` is every page's title and description, for the cards
+// that list a section's pages.
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
@@ -120,7 +122,7 @@ let sectionIndex = new Document({
   document: {
     id: 'url',
     index: 'content',
-    store: ['title', 'pageTitle'],
+    store: ['title', 'pageTitle', 'snippet'],
   },
   context: {
     resolution: 9,
@@ -138,6 +140,7 @@ for (let { url, sections } of data) {
       title,
       content: [title, ...content].join('\n'),
       pageTitle: hash ? sections[0][0] : undefined,
+      snippet: content[0] ? content[0].slice(0, 200) : undefined,
     })
   }
 }
@@ -151,9 +154,23 @@ export function search(query, options = {}) {
     url: item.id,
     title: item.doc.title,
     pageTitle: item.doc.pageTitle,
+    snippet: item.doc.snippet,
   }))
 }
 `
+}
+
+const PAGES_MODULE = 'virtual:docs-pages'
+const RESOLVED_PAGES_MODULE = `\0${PAGES_MODULE}`
+
+/** Every page's title and description, by URL. */
+export function pagesSummary(dir: string): Record<string, { title?: string; description?: string }> {
+  return Object.fromEntries(
+    listPages(dir).map(({ file, url }) => {
+      const frontmatter = frontmatterOf(Markdoc.parse(readFileSync(file, 'utf8')))
+      return [url, { title: text(frontmatter.title), description: text(frontmatter.description) }]
+    }),
+  )
 }
 
 export function markdocPages({ contentDir }: { contentDir: string }): Plugin {
@@ -166,12 +183,17 @@ export function markdocPages({ contentDir }: { contentDir: string }): Plugin {
     name: 'docs-markdoc',
     enforce: 'pre',
     resolveId(id) {
-      return id === SEARCH_MODULE ? RESOLVED_SEARCH_MODULE : undefined
+      if (id === SEARCH_MODULE) return RESOLVED_SEARCH_MODULE
+      if (id === PAGES_MODULE) return RESOLVED_PAGES_MODULE
+      return undefined
     },
     load(id) {
-      if (id !== RESOLVED_SEARCH_MODULE) return undefined
+      if (id !== RESOLVED_SEARCH_MODULE && id !== RESOLVED_PAGES_MODULE) return undefined
       for (const { file } of listPages(dir)) {
         this.addWatchFile(file)
+      }
+      if (id === RESOLVED_PAGES_MODULE) {
+        return `export const pages = ${JSON.stringify(pagesSummary(dir))}`
       }
       return searchModule(dir)
     },
@@ -181,12 +203,15 @@ export function markdocPages({ contentDir }: { contentDir: string }): Plugin {
       const page = compilePage(code, relative(dir, file))
       return { code: `export default ${JSON.stringify(page)}`, map: null }
     },
-    // A page's text is in the search index too: a change reloads the index.
+    // A page's text is in the search index and the page list too: a change
+    // reloads both.
     hotUpdate({ file }) {
       if (!isPage(file)) return
-      const search = this.environment.moduleGraph.getModuleById(RESOLVED_SEARCH_MODULE)
-      if (search) {
-        this.environment.moduleGraph.invalidateModule(search)
+      for (const id of [RESOLVED_SEARCH_MODULE, RESOLVED_PAGES_MODULE]) {
+        const module = this.environment.moduleGraph.getModuleById(id)
+        if (module) {
+          this.environment.moduleGraph.invalidateModule(module)
+        }
       }
     },
   }

@@ -3,27 +3,16 @@ import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
-import { themeScript } from '@/lib/theme'
 import { getRouter } from '@/router'
 
 // What jsdom lacks and the layout uses.
 beforeAll(() => {
-  let dark = false
-  const listeners = new Set<() => void>()
   vi.stubGlobal('matchMedia', (query: string) => ({
     media: query,
-    get matches() {
-      return dark
-    },
-    addEventListener: (_: string, listener: () => void) => listeners.add(listener),
-    removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
+    matches: false,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
   }))
-  Object.assign(globalThis, {
-    setSystemDark(value: boolean) {
-      dark = value
-      for (const listener of listeners) listener()
-    },
-  })
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -33,16 +22,11 @@ beforeAll(() => {
     },
   )
   window.scrollTo = () => undefined
-  // jsdom lays nothing out: the search button opens its dialog only when it has a size.
-  Element.prototype.getBoundingClientRect = () =>
-    ({ x: 0, y: 0, top: 0, left: 0, right: 100, bottom: 20, width: 100, height: 20, toJSON: () => ({}) }) as DOMRect
   Element.prototype.scrollIntoView = () => undefined
 })
 
 afterEach(() => {
   cleanup()
-  window.localStorage.clear()
-  document.documentElement.className = ''
 })
 
 /** The app at `path`, as the browser runs it (the real routes and pages). */
@@ -59,16 +43,18 @@ async function renderApp(path: string) {
 }
 
 describe('a guide', () => {
-  it('renders its title, content, table of contents and navigation', async () => {
+  it('renders its title, breadcrumb, table of contents and navigation', async () => {
     await renderApp('/weldhost/manage-dns-records')
     const article = await screen.findByRole('article')
     expect(within(article).getByRole('heading', { level: 1 }).textContent).toBe('Add DNS records')
-    // The section in the header, and the page marked in the side navigation.
-    expect(article.querySelector('header p')?.textContent).toBe('WeldHost')
-    const current = screen
-      .getAllByRole('link', { name: 'Add DNS records' })
-      .find((link) => link.className.includes('font-semibold'))
-    expect(current).toBeTruthy()
+    // The breadcrumb leads back to the section, and names the page.
+    const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    expect(within(breadcrumb).getByRole('link', { name: 'WeldHost' }).getAttribute('href')).toBe('/weldhost')
+    expect(breadcrumb.querySelector('[aria-current="page"]')?.textContent).toBe('Add DNS records')
+    // The side navigation marks the page, and only the page.
+    const topics = screen.getByRole('navigation', { name: 'Help topics' })
+    const current = [...topics.querySelectorAll('[aria-current="page"]')].map((link) => link.textContent)
+    expect(current).toEqual(['Add DNS records'])
     // On this page: every entry links to a heading of the page.
     const toc = screen.getByRole('navigation', { name: 'On this page' })
     const entries = within(toc).getAllByRole('link')
@@ -77,11 +63,38 @@ describe('a guide', () => {
       const id = entry.getAttribute('href')?.slice(1) ?? ''
       expect(document.getElementById(id), id).not.toBeNull()
     }
-    // Previous and next follow the navigation.
-    const linkAfter = (label: string) =>
-      within(screen.getByText(label).parentElement as HTMLElement).getByRole('link').getAttribute('href')
-    expect(linkAfter('Previous')).toBe('/weldhost/connect-external-domain')
-    expect(linkAfter('Next')).toBe('/weldhost/register-domain')
+  })
+
+  it('scrolls smoothly to a heading from the contents, marking it at once', async () => {
+    const router = await renderApp('/weldhost/manage-dns-records')
+    const toc = await screen.findByRole('navigation', { name: 'On this page' })
+    const scrolls: Array<[string, unknown]> = []
+    const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (
+      this: Element,
+      options,
+    ) {
+      scrolls.push([this.id, options])
+    })
+    const entry = within(toc).getByRole('link', { name: 'Locked records' })
+    fireEvent.click(entry)
+    expect(entry.getAttribute('aria-current')).toBe('location')
+    // One scroll, smooth: the router does not jump there as well.
+    await waitFor(() => expect(router.state.location.hash).toBe('locked-records'))
+    expect(scrolls).toEqual([['locked-records', { behavior: 'smooth', block: 'start' }]])
+    // Keyboard focus follows once the scroll has ended.
+    await waitFor(() => expect(document.activeElement?.id).toBe('locked-records'))
+    scrollIntoView.mockRestore()
+  })
+
+  it('asks whether it helped', async () => {
+    await renderApp('/weldhost/manage-dns-records')
+    expect(await screen.findByText('Did this article answer your question?')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Yes' }))
+    // First the answer's colour, then the thanks, announced.
+    expect(screen.queryByText('Glad it helped!')).toBeNull()
+    const title = await screen.findByText('Glad it helped!', undefined, { timeout: 2000 })
+    expect(title.closest('[role="status"]')?.textContent).toContain('Thanks for letting us know.')
+    expect(screen.queryByRole('button', { name: 'No' })).toBeNull()
   })
 
   it('opens a screenshot larger and zooms it', async () => {
@@ -116,12 +129,38 @@ describe('a guide', () => {
     )
   })
 
-  it('shows the hero and quick links at home', async () => {
+  it('opens and closes a section of the side navigation', async () => {
+    await renderApp('/weldhost')
+    const topics = screen.getByRole('navigation', { name: 'Help topics' })
+    const caret = within(topics).getByRole('button', { name: 'WeldCRM pages' })
+    expect(caret.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(caret)
+    expect(caret.getAttribute('aria-expanded')).toBe('true')
+    const pages = document.getElementById(caret.getAttribute('aria-controls') ?? '')
+    expect(pages?.hasAttribute('inert')).toBe(false)
+    expect(within(pages!).getByRole('link', { name: 'Companies and people' })).toBeTruthy()
+    fireEvent.click(caret)
+    expect(pages?.hasAttribute('inert')).toBe(true)
+  })
+
+  it('lists a section\'s guides as cards on its own page', async () => {
+    await renderApp('/weldmail')
+    expect(await screen.findByRole('heading', { level: 1, name: 'WeldMail' })).toBeTruthy()
+    const card = screen
+      .getAllByRole('link')
+      .find((link) => link.querySelector('h3')?.textContent === 'Add an email address')
+    expect(card?.getAttribute('href')).toBe('/weldmail/connect-account')
+    expect(card?.querySelector('p')?.textContent).toMatch(/mailbox/i)
+  })
+
+  it('shows the hero, the cards and the first guides at home', async () => {
     await renderApp('/')
-    expect(await screen.findByText('How can we help?')).toBeTruthy()
+    expect(await screen.findByRole('heading', { level: 1, name: 'How can we help?' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 2, name: /Get started with/ })).toBeTruthy()
     expect(screen.getAllByRole('link', { name: /Open WeldSuite/ })[0]?.getAttribute('href')).toBe(
       'https://app.weldsuite.eu',
     )
+    expect(screen.getAllByRole('link', { name: 'Sign in' })[0]?.getAttribute('href')).toBe('https://app.weldsuite.eu')
   })
 
   it('shows code with its highlighting, and warnings', async () => {
@@ -131,7 +170,7 @@ describe('a guide', () => {
     cleanup()
     await renderApp('/weldbooks/us')
     const article = await screen.findByRole('article')
-    expect(article.querySelector('.bg-amber-50')).not.toBeNull()
+    expect(article.querySelector('.callout-warning')).not.toBeNull()
   })
 
   it('says a guide does not exist', async () => {
@@ -144,67 +183,65 @@ describe('search', () => {
   it('finds a guide and goes to the heading', async () => {
     const router = await renderApp('/')
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true })
-    const input = await screen.findByPlaceholderText('Find something...')
+    const input = await screen.findByPlaceholderText('Search help...')
     fireEvent.change(input, { target: { value: 'mx record' } })
-    const option = await screen.findAllByRole('option', undefined, { timeout: 5000 })
-    expect(option.length).toBeGreaterThan(0)
+    // The suggestions (the first is "Find your way around") give way to the results.
+    await waitFor(
+      () => {
+        const options = screen.getAllByRole('option')
+        expect(options[0]?.textContent).not.toContain('Find your way around')
+      },
+      { timeout: 4000 },
+    )
     fireEvent.keyDown(input, { key: 'Enter' })
     await waitFor(() => expect(router.state.location.pathname).not.toBe('/'), { timeout: 5000 })
     expect(router.state.location.hash).not.toBe('')
   })
 
+  it('lists popular guides before anything is typed', async () => {
+    await renderApp('/weldhost')
+    fireEvent.click(screen.getAllByRole('button', { name: 'Search docs' })[0]!)
+    await screen.findByPlaceholderText('Search help...')
+    const options = await screen.findAllByRole('option')
+    expect(options[0]?.textContent).toContain('Find your way around')
+  })
+
+  it('runs a popular search from the home page', async () => {
+    await renderApp('/')
+    fireEvent.click(await screen.findByRole('button', { name: 'domains' }))
+    const input = await screen.findByPlaceholderText('Search help...')
+    expect((input as HTMLInputElement).value).toBe('domains')
+    expect((await screen.findAllByRole('option', undefined, { timeout: 5000 })).length).toBeGreaterThan(0)
+  })
+
   it('says when nothing matches, and closes on Escape', async () => {
     await renderApp('/')
-    fireEvent.click(screen.getByRole('button', { name: /Search docs/ }))
-    const input = await screen.findByPlaceholderText('Find something...')
+    fireEvent.click(screen.getAllByRole('button', { name: 'Search docs' })[0]!)
+    const input = await screen.findByPlaceholderText('Search help...')
     fireEvent.change(input, { target: { value: 'qqqqzzzz' } })
     expect(await screen.findByText(/No results for/)).toBeTruthy()
     fireEvent.change(input, { target: { value: '' } })
     fireEvent.keyDown(input, { key: 'Escape' })
-    await waitFor(() => expect(screen.queryByPlaceholderText('Find something...')).toBeNull())
-  })
-})
-
-describe('the theme', () => {
-  it('follows a choice, keeps it, and clears it for the system', async () => {
-    await renderApp('/weldhost')
-    fireEvent.click(await screen.findByRole('button', { name: /Theme/ }))
-    fireEvent.click(await screen.findByRole('option', { name: /Dark/ }))
-    await waitFor(() => expect(document.documentElement.classList.contains('dark')).toBe(true))
-    expect(window.localStorage.getItem('theme')).toBe('dark')
-
-    fireEvent.click(screen.getByRole('button', { name: /Theme/ }))
-    fireEvent.click(await screen.findByRole('option', { name: /System/ }))
-    await waitFor(() => expect(window.localStorage.getItem('theme')).toBeNull())
-    expect(document.documentElement.classList.contains('dark')).toBe(false)
-
-    // Following the system: its change changes the page.
-    act(() => (globalThis as unknown as { setSystemDark: (dark: boolean) => void }).setSystemDark(true))
-    expect(document.documentElement.classList.contains('dark')).toBe(true)
-    act(() => (globalThis as unknown as { setSystemDark: (dark: boolean) => void }).setSystemDark(false))
-
-    // A choice made in another tab.
-    act(() => {
-      window.dispatchEvent(new StorageEvent('storage', { key: 'theme', newValue: 'dark' }))
-    })
-    expect(document.documentElement.classList.contains('dark')).toBe(true)
-  })
-
-  it('is set before the first paint from the stored choice', () => {
-    window.localStorage.setItem('theme', 'dark')
-    new Function(themeScript)()
-    expect(document.documentElement.classList.contains('dark')).toBe(true)
-    expect(document.documentElement.style.colorScheme).toBe('dark')
+    await waitFor(() => expect(screen.queryByPlaceholderText('Search help...')).toBeNull())
   })
 })
 
 describe('the phone layout', () => {
-  it('opens the navigation and closes it on a link', async () => {
+  it('opens the contents and closes them on a link', async () => {
     const router = await renderApp('/weldhost')
-    fireEvent.click(screen.getByRole('button', { name: 'Open navigation' }))
-    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(screen.getByRole('button', { name: 'Contents' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Contents' })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'WeldCRM pages' }))
     fireEvent.click(within(dialog).getByRole('link', { name: 'Companies and people' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/weldcrm/manage-contacts'))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+
+  it('opens the menu with the header\'s links', async () => {
+    await renderApp('/weldhost')
+    fireEvent.click(screen.getByRole('button', { name: 'Open menu' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Menu' })
+    expect(within(dialog).getByRole('link', { name: 'Get started' }).getAttribute('href')).toBe('/getting-started')
+    expect(within(dialog).getByRole('link', { name: 'WeldMail' }).getAttribute('href')).toBe('/weldmail')
   })
 })

@@ -1,28 +1,6 @@
 import clsx from 'clsx'
 
-import { Icon } from '@/components/Icon'
-
-const styles = {
-  note: {
-    container:
-      'bg-sky-50 dark:bg-slate-800/60 dark:ring-1 dark:ring-slate-300/10',
-    title: 'text-sky-900 dark:text-sky-400',
-    body: 'text-sky-800 [--tw-prose-background:var(--color-sky-50)] prose-a:text-sky-900 prose-code:text-sky-900 dark:text-slate-300 dark:prose-code:text-slate-300',
-  },
-  warning: {
-    container:
-      'bg-amber-50 dark:bg-slate-800/60 dark:ring-1 dark:ring-slate-300/10',
-    title: 'text-amber-900 dark:text-amber-500',
-    body: 'text-amber-800 [--tw-prose-underline:var(--color-amber-400)] [--tw-prose-background:var(--color-amber-50)] prose-a:text-amber-900 prose-code:text-amber-900 dark:text-slate-300 dark:[--tw-prose-underline:var(--color-sky-700)] dark:prose-code:text-slate-300',
-  },
-}
-
-const icons = {
-  note: (props: { className?: string }) => <Icon icon="lightbulb" {...props} />,
-  warning: (props: { className?: string }) => (
-    <Icon icon="warning" color="amber" {...props} />
-  ),
-}
+import { InfoIcon, WarningIcon } from '@/components/icons'
 
 export function Callout({
   title,
@@ -31,27 +9,28 @@ export function Callout({
 }: Readonly<{
   title?: string
   children: React.ReactNode
-  type?: keyof typeof styles
+  type?: 'note' | 'warning'
 }>) {
-  const IconComponent = icons[type]
+  const Icon = type === 'warning' ? WarningIcon : InfoIcon
 
   return (
-    <div className={clsx('my-8 flex rounded-3xl p-6', styles[type].container)}>
-      <IconComponent className="h-8 w-8 flex-none" />
-      <div className="ml-4 flex-auto">
-        {title ? (
-          <p
-            className={clsx(
-              'not-prose font-display text-xl',
-              styles[type].title,
-            )}
-          >
-            {title}
-          </p>
-        ) : null}
-        <div className={clsx('prose', title ? 'mt-2.5' : '', styles[type].body)}>
-          {children}
-        </div>
+    <div
+      className={clsx(
+        'callout grid grid-cols-[max-content_1fr] items-start gap-x-2.5 gap-y-2 rounded-2xl border border-weak-stroke bg-secondary-background p-5 text-sm font-normal text-secondary-foreground',
+        type === 'warning' && 'callout-warning',
+      )}
+    >
+      <div
+        className={clsx(
+          'flex h-5 shrink-0 items-center',
+          type === 'warning' ? 'text-warning-foreground' : 'text-tertiary-foreground',
+        )}
+      >
+        <Icon />
+      </div>
+      <div className="callout-body min-w-0 text-sm *:leading-5">
+        {title ? <p className="font-semibold text-primary-foreground">{title}</p> : null}
+        {children}
       </div>
     </div>
   )

@@ -1,47 +1,52 @@
+/* Code colours on the light code block (.prose pre). */
 pre[class*='language-'] {
-  color: var(--color-slate-50);
-}
-
-.token.tag,
-.token.class-name,
-.token.selector,
-.token.selector .class,
-.token.selector.class,
-.token.function {
-  color: var(--color-pink-400);
-}
-
-.token.attr-name,
-.token.keyword,
-.token.rule,
-.token.pseudo-class,
-.token.important {
-  color: var(--color-slate-300);
-}
-
-.token.module {
-  color: var(--color-pink-400);
-}
-
-.token.attr-value,
-.token.class,
-.token.string,
-.token.property {
-  color: var(--color-sky-300);
-}
-
-.token.punctuation,
-.token.attr-equals {
-  color: var(--color-slate-500);
-}
-
-.token.unit,
-.language-css .token.function {
-  color: var(--color-teal-200);
+  color: var(--color-black-300);
 }
 
 .token.comment,
-.token.operator,
-.token.combinator {
-  color: var(--color-slate-400);
+.token.prolog,
+.token.doctype,
+.token.cdata {
+  color: var(--color-black-800);
+}
+
+.token.punctuation,
+.token.attr-equals,
+.token.operator {
+  color: var(--color-black-700);
+}
+
+.token.tag,
+.token.selector,
+.token.keyword,
+.token.rule,
+.token.important,
+.token.atrule {
+  color: #c2185b;
+}
+
+.token.class-name,
+.token.function,
+.token.module {
+  color: #6a3fd1;
+}
+
+.token.attr-name,
+.token.property,
+.token.key {
+  color: var(--color-blue-600);
+}
+
+.token.attr-value,
+.token.string,
+.token.char,
+.token.url {
+  color: #0b7a4b;
+}
+
+.token.number,
+.token.boolean,
+.token.constant,
+.token.unit {
+  color: #b05e00;
 }
