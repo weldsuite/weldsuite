@@ -23,6 +23,10 @@ in `src/locales/nl.json`, die het manifest gebruikt):
 >   hebt gewijzigd.
 > - **Inloggen in twee stappen.** In een veld voor een eenmalige code biedt
 >   WeldPass de huidige 2FA-code van de bijpassende login aan.
+> - **Passkeys.** Als een site aanbiedt een passkey te maken, kan WeldPass die
+>   bewaren bij de login voor die site, en je er de volgende keer mee laten
+>   inloggen. Je team deelt een passkey zoals een login. Liever die van de
+>   browser? Zet passkeys uit in de instellingen van de extensie.
 > - **Nieuwe wachtwoorden.** Op registratie- en wachtwoordwijzigingsformulieren
 >   stelt WeldPass een sterk wachtwoord voor en vult het in.
 > - **Zoeken.** Vind elke login via de knop in de werkbalk: kopieer de

@@ -23,6 +23,10 @@
 >   the login, or to update the saved password when you changed it.
 > - **Two-step sign-in.** On a one-time-code field, WeldPass offers the current
 >   2FA code of the matching login.
+> - **Passkeys.** When a site offers to create a passkey, WeldPass can keep it
+>   with the login for that site, and sign you in with it next time. Your team
+>   can share a passkey the way they share a login. Prefer the browser's own?
+>   Turn passkeys off in the extension's settings.
 > - **New passwords.** On sign-up and change-password forms, WeldPass suggests
 >   a strong password and fills it in.
 > - **Search.** Find any login from the toolbar button: copy the username,
