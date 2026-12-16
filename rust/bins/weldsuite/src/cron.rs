@@ -114,7 +114,11 @@
 //! - `workspace-deletion` (daily): workspaces past their scheduled deletion
 //!   (`workspace-worker/src/services/deletion-sweep.ts`).
 //! - `workspace-teardown` (hourly): deleted workspaces whose database
-//!   teardown never finished (`services/teardown-sweep.ts`).
+//!   teardown never finished (`services/teardown-sweep.ts`), then the
+//!   objects of deleted workspaces in the file buckets, WeldMail's bucket
+//!   and WeldPanel's recordings, past the same 48-hour margin
+//!   (`weldsuite_core_onboarding::sweep_deleted_workspace_objects`, the
+//!   master's due index only; `panel-maintenance` drops their table rows).
 //! - `panel-usage` (every 5 minutes): settles what WeldPanel's collector
 //!   counted in Valkey into `panel_usage_monthly`, with the overage charged
 //!   where plans are billed, the quota state the collector reads and the
@@ -129,8 +133,9 @@
 //!   whose rows panel-writer has committed (requested more than
 //!   `PANEL_WRITER_FLUSH_SECONDS` plus ten minutes ago, and before the
 //!   oldest row it hasn't committed, read from NATS when `NATS_URL` is set),
-//!   retention by plan, compaction, snapshot expiry and the orphan sweep.
-//!   Nothing without `S3_BUCKET_PANEL`.
+//!   the rows of workspaces deleted more than 48 hours ago, retention by
+//!   plan, compaction, snapshot expiry and the orphan sweep. Nothing without
+//!   `S3_BUCKET_PANEL`.
 //! - `panel-compact` (every 15 minutes): WeldPanel's daytime table upkeep
 //!   (`crate::panel_compact`): today's and yesterday's small files
 //!   compacted, small manifests merged, snapshots older than an hour
@@ -2823,23 +2828,92 @@ async fn workspace_deletion(config: Config) -> Result<(), Box<dyn std::error::Er
     Ok(())
 }
 
+/// The database teardown's retries, then the purge of deleted workspaces'
+/// objects (`weldsuite_core_onboarding::sweep_deleted_workspace_objects`),
+/// each skipped without what it needs.
 async fn workspace_teardown(config: Config) -> Result<(), Box<dyn std::error::Error>> {
     let infra = workspace_infra(&config)?;
-    let Some(provisioner) = infra.provisioner else {
-        tracing::info!("TENANT_SHARDS is not set: nothing to tear down");
-        return Ok(());
+    let result = match &infra.provisioner {
+        Some(provisioner) => serde_json::json!(
+            weldsuite_core_onboarding::sweep_unfinished_teardowns(
+                &infra.master,
+                provisioner,
+                weldsuite_core_onboarding::TEARDOWN_RETRY_AFTER,
+            )
+            .await
+        ),
+        None => serde_json::json!({ "skipped": "TENANT_SHARDS is not set" }),
     };
-    let result = weldsuite_core_onboarding::sweep_unfinished_teardowns(
-        &infra.master,
-        &provisioner,
-        weldsuite_core_onboarding::TEARDOWN_RETRY_AFTER,
-    )
-    .await;
+    // A bucket that can't be set up stops the purge, not the teardown.
+    let buckets = purge_buckets(&config).await;
+    let objects = match &buckets {
+        Ok(buckets) if buckets.is_empty() => {
+            serde_json::json!({ "skipped": "no bucket is configured" })
+        }
+        Ok(buckets) => serde_json::json!(
+            weldsuite_core_onboarding::sweep_deleted_workspace_objects(
+                &infra.master,
+                buckets,
+                weldsuite_core_onboarding::TEARDOWN_RETRY_AFTER,
+                time::OffsetDateTime::now_utc(),
+            )
+            .await
+        ),
+        Err(error) => serde_json::json!({ "failed": error.to_string() }),
+    };
     println!(
         "{}",
-        serde_json::json!({ "job": "workspace-teardown", "result": result })
+        serde_json::json!({ "job": "workspace-teardown", "result": result, "objects": objects })
     );
-    Ok(())
+    buckets.map(drop)
+}
+
+/// The buckets a workspace's objects sit in: the file buckets under
+/// `workspaces/<ref>/` and the modules' own roots, WeldMail's bucket (raw MIME and quarantined
+/// attachments, `mail/<ref>/`) and WeldPanel's recordings and heatmap
+/// snapshots in the panel bucket (`<tier>/<ref>/`, `snapshots/<ref>/`).
+async fn purge_buckets(
+    config: &Config,
+) -> Result<Vec<weldsuite_core_onboarding::PurgeBucket>, Box<dyn std::error::Error>> {
+    use weldsuite_core_onboarding::PurgeBucket;
+    let (private, public) = crate::infra::file_stores(&config.infra).await?;
+    let mut buckets: Vec<PurgeBucket> = [("private", private), ("public", public)]
+        .into_iter()
+        .filter_map(|(name, store)| store.map(|store| PurgeBucket::files(name, store)))
+        .collect();
+    let mut problems = Vec::new();
+    let inbound = crate::consume::MailInboundConfig::from_lookup(
+        &|name| std::env::var(name).ok().filter(|v| !v.trim().is_empty()),
+        &mut problems,
+    );
+    if !problems.is_empty() {
+        return Err(problems.join("; ").into());
+    }
+    if let Some(inbound) = inbound {
+        let client = reqwest::Client::builder()
+            .connect_timeout(Duration::from_secs(10))
+            .timeout(Duration::from_secs(120))
+            .build()?;
+        buckets.push(PurgeBucket::with_roots(
+            "mail",
+            Arc::new(weldsuite_adapters_oss::S3FileStore::new(
+                &inbound.mail,
+                client,
+            )?),
+            weldsuite_core_onboarding::MAIL_ROOTS,
+        ));
+    }
+    if let Some(panel) = &config.infra.panel {
+        let replays = weldsuite_panel::PanelBucketReplays::new(
+            Arc::new(panel.file_store()?) as Arc<dyn weldsuite_ports::DynFileStore>
+        );
+        buckets.push(PurgeBucket::with_roots(
+            "panel-replays",
+            Arc::new(replays),
+            crate::panel_maintenance::REPLAY_ROOTS,
+        ));
+    }
+    Ok(buckets)
 }
 
 #[cfg(test)]

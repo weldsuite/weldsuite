@@ -9,9 +9,9 @@
 //!   deleted workspaces that still hold a database, past a 48-hour margin,
 //!   get their teardown again.
 //!
-//! A workspace whose database is being moved is left for a later run. Not
-//! here: the lingering Stripe subscription (Global only) and the mail held
-//! outside Postgres (WeldMail is not on the Kubernetes editions yet).
+//! A workspace whose database is being moved is left for a later run. The
+//! deleted workspace's stored objects are `crate::purge`'s, the next step of
+//! the same cron. Not here: the lingering Stripe subscription (Global only).
 
 use std::sync::Arc;
 use std::time::Duration;

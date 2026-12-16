@@ -10,6 +10,7 @@
 //! | provisioning | `ProvisionWorkspaceWorkflow` | [`ProvisionJob`] (`workspace.provision`, on the Jobs port) |
 //! | Clerk's webhooks | `workspace-worker/src/routes/webhooks/clerk.ts` | [`IdentitySync`] (`weldsuite cron identity-sync`) |
 //! | scheduled deletion, teardown retry | `services/deletion-sweep.ts`, `services/teardown-sweep.ts` | [`sweep_scheduled_deletions`], [`sweep_unfinished_teardowns`] |
+//! | a deleted workspace's objects | (none: Global kept them) | [`sweep_deleted_workspace_objects`] |
 //!
 //! The routes need a session but no workspace (app-api mounts them above its
 //! `/api/*` guard): the caller is creating one.
@@ -23,6 +24,7 @@ mod caller;
 mod onboard;
 mod partner_me;
 mod provision;
+mod purge;
 mod routes;
 mod slug;
 mod sweeps;
@@ -39,6 +41,10 @@ use weldsuite_ports::{BoxFuture, DynSystemMail, Identity};
 pub use caller::OnboardingCaller;
 pub use onboard::{InitialMember, OnboardOutcome, WorkspaceService};
 pub use provision::{PROVISION_JOB, ProvisionJob, ProvisionPayload};
+pub use purge::{
+    APP_ROOTS, FILE_ROOTS, MAIL_ROOTS, OBJECT_PURGE_KIND, ObjectPurgeResult, Owner,
+    PURGE_BATCH_LIMIT, PURGE_WINDOW, PurgeBucket, purge_objects, sweep_deleted_workspace_objects,
+};
 pub use routes::is_workspace_admin;
 pub use slug::{slugify_workspace_name, with_random_suffix};
 pub use sweeps::{

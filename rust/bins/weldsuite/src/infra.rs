@@ -179,7 +179,7 @@ async fn event_bus(config: &InfraConfig) -> Result<Option<Arc<dyn DynEventBus>>,
 /// The private and public file stores. Nothing is sent until a route uses
 /// one, so a wrong key shows up in that route's logs, not at start; except
 /// with `S3_ENSURE_BUCKETS`, which checks (and creates) each bucket first.
-type FileStores = (Option<Arc<dyn DynFileStore>>, Option<Arc<dyn DynFileStore>>);
+pub(crate) type FileStores = (Option<Arc<dyn DynFileStore>>, Option<Arc<dyn DynFileStore>>);
 
 /// WeldPanel's bucket (`S3_BUCKET_PANEL`), when configured.
 fn panel_files(config: &InfraConfig) -> Result<Option<Arc<dyn DynFileStore>>, Error> {
@@ -191,7 +191,9 @@ fn panel_files(config: &InfraConfig) -> Result<Option<Arc<dyn DynFileStore>>, Er
         .map(|store| Arc::new(store) as Arc<dyn DynFileStore>))
 }
 
-async fn file_stores(config: &InfraConfig) -> Result<FileStores, Error> {
+/// The private and public file buckets (`S3_BUCKET_PRIVATE`,
+/// `S3_BUCKET_PUBLIC`), when configured.
+pub(crate) async fn file_stores(config: &InfraConfig) -> Result<FileStores, Error> {
     let Some(files) = &config.files else {
         tracing::warn!("S3_ENDPOINT is not set: no file storage, file routes will fail");
         return Ok((None, None));

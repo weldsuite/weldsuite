@@ -770,3 +770,169 @@ fn sync_identity(org: &str, owner: &str, mate: &str, suffix: u32) -> Arc<MemoryI
             .with_profile(profile(mate, "mate@job.test", "Max")),
     )
 }
+
+/// The purge of deleted workspaces' objects, on the master alone: a
+/// workspace deleted past the margin is enqueued and loses its objects in
+/// every bucket under both its refs, then waits for its final pass; one
+/// deleted inside the margin, one being moved and one alive whose id the
+/// deleted one's is a prefix of keep theirs.
+#[tokio::test(flavor = "multi_thread")]
+#[allow(clippy::too_many_lines)]
+async fn deleted_workspaces_lose_their_objects() {
+    use weldsuite_core_onboarding::{
+        OBJECT_PURGE_KIND, PURGE_WINDOW, PurgeBucket, sweep_deleted_workspace_objects,
+    };
+    use weldsuite_ports::{DynFileStore, FileStore as _, MemoryFileStore, PutOptions};
+
+    let Some((master, _, _)) = databases() else {
+        eprintln!("WELDSUITE_TEST_MASTER_URL / _TENANT_URL not set; skipping");
+        return;
+    };
+    let suffix = std::process::id();
+    let gone = format!("ws_purge{suffix}");
+    let gone_org = format!("org_purge{suffix}");
+    let neighbour = format!("ws_purge{suffix}x");
+    let fresh = format!("ws_purgefresh{suffix}");
+    let moving = format!("ws_purgemove{suffix}");
+    let now = time::OffsetDateTime::now_utc();
+    let margin = Duration::from_hours(48);
+    let ago = |hours: i64| {
+        let at = now - time::Duration::hours(hours);
+        time::PrimitiveDateTime::new(at.date(), at.time())
+    };
+    for (id, org, deleted) in [
+        (&gone, Some(gone_org.clone()), Some(ago(72))),
+        (&neighbour, None, None),
+        (&fresh, None, Some(ago(1))),
+        (&moving, None, Some(ago(72))),
+    ] {
+        sqlx::query(
+            "insert into workspaces (id, clerk_org_id, name, slug, deleted_at, is_active)
+             values ($1, $2, $1, $1, $3, $4)",
+        )
+        .bind(id)
+        .bind(org)
+        .bind(deleted)
+        .bind(deleted.is_none())
+        .execute(&master)
+        .await
+        .expect("workspace");
+    }
+    sqlx::query(
+        "insert into workspace_database_moves
+             (id, workspace_id, kind, status, requested_target, source_neon_project_id,
+              source_neon_branch_id, source_database_name, source_role_name, started_by)
+         values ($1, $2, 'shard_to_dedicated', 'copying', 'dedicated', 'p', 'b', 'd', 'r', 'ops')",
+    )
+    .bind(format!("mv_purge{suffix}"))
+    .bind(&moving)
+    .execute(&master)
+    .await
+    .expect("move");
+
+    let store = |keys: Vec<String>| async move {
+        let store = Arc::new(MemoryFileStore::default());
+        for key in keys {
+            store
+                .put(&key, b"x".to_vec(), &PutOptions::default())
+                .await
+                .expect("put");
+        }
+        store
+    };
+    let private = store(vec![
+        format!("workspaces/{gone}/sign/doc.pdf"),
+        format!("workspaces/{gone}/a/b.png"),
+        format!("workspaces/{gone_org}/files/c.txt"),
+        format!("workspaces/{neighbour}/sign/doc.pdf"),
+        format!("workspaces/{fresh}/d.txt"),
+        format!("workspaces/{moving}/e.txt"),
+    ])
+    .await;
+    let public = store(vec![
+        format!("workspaces/{gone_org}/logo.png"),
+        format!("workspaces/{neighbour}/logo.png"),
+    ])
+    .await;
+    let buckets = [
+        PurgeBucket::files("private", Arc::clone(&private) as Arc<dyn DynFileStore>),
+        PurgeBucket::files("public", Arc::clone(&public) as Arc<dyn DynFileStore>),
+    ];
+
+    let due_at = |workspace: String| {
+        let master = master.clone();
+        async move {
+            sqlx::query_scalar::<_, time::OffsetDateTime>(
+                "select next_due_at from workspace_due_index where kind = $1 and workspace_id = $2",
+            )
+            .bind(OBJECT_PURGE_KIND)
+            .bind(workspace)
+            .fetch_optional(&master)
+            .await
+            .expect("due row")
+        }
+    };
+
+    let result = sweep_deleted_workspace_objects(&master, &buckets, margin, now).await;
+    assert!(result.purged >= 1 && result.objects >= 4, "{result:?}");
+    assert!(result.deferred >= 1, "{result:?}");
+    let mut left = private.keys();
+    left.extend(public.keys());
+    left.sort();
+    let mut expected = vec![
+        format!("workspaces/{neighbour}/sign/doc.pdf"),
+        format!("workspaces/{fresh}/d.txt"),
+        format!("workspaces/{moving}/e.txt"),
+        format!("workspaces/{neighbour}/logo.png"),
+    ];
+    expected.sort();
+    assert_eq!(left, expected);
+    // The purged workspace's final pass comes when it leaves the window;
+    // the one being moved is looked at again; the one inside the margin and
+    // the one alive have no row.
+    let leaves = due_at(gone.clone()).await.expect("final pass booked");
+    let deleted_at = now - time::Duration::hours(72);
+    assert!((leaves - (deleted_at + margin + PURGE_WINDOW)).abs() < time::Duration::seconds(1));
+    let retry = due_at(moving.clone()).await.expect("deferred");
+    assert!(retry > now);
+    assert_eq!(due_at(fresh.clone()).await, None);
+    assert_eq!(due_at(neighbour.clone()).await, None);
+
+    // Run again: nothing new for these workspaces, nothing else touched.
+    sweep_deleted_workspace_objects(&master, &buckets, margin, now).await;
+    assert_eq!(due_at(gone.clone()).await, Some(leaves));
+    assert_eq!(private.keys().len() + public.keys().len(), 4);
+
+    // The final pass: a straggler written since goes, and so does the row;
+    // the enqueue doesn't take the workspace again.
+    private
+        .put(
+            &format!("workspaces/{gone}/late.txt"),
+            b"x".to_vec(),
+            &PutOptions::default(),
+        )
+        .await
+        .expect("put");
+    let later = leaves + time::Duration::minutes(1);
+    let last = sweep_deleted_workspace_objects(&master, &buckets, margin, later).await;
+    assert!(last.objects >= 1, "{last:?}");
+    assert!(
+        !private
+            .keys()
+            .contains(&format!("workspaces/{gone}/late.txt"))
+    );
+    assert_eq!(due_at(gone.clone()).await, None);
+    sweep_deleted_workspace_objects(&master, &buckets, margin, later).await;
+    assert_eq!(due_at(gone).await, None);
+    assert!(
+        private
+            .keys()
+            .contains(&format!("workspaces/{neighbour}/sign/doc.pdf"))
+    );
+
+    sqlx::query("delete from workspace_database_moves where workspace_id = $1")
+        .bind(&moving)
+        .execute(&master)
+        .await
+        .expect("cleanup");
+}
