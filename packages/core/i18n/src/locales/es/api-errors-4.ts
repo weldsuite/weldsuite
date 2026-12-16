@@ -56,7 +56,6 @@ export const apiErrors: Record<string, string> = {
   "Storage binding not configured": "El enlace de almacenamiento no está configurado",
   "Storage is not configured": "El almacenamiento no está configurado",
   "Storefront keys are not available on this server": "Las claves de la tienda no están disponibles en este servidor",
-  "Stripe is not configured": "Stripe no está configurado",
   "Sub-agent not found: {0}": "No se ha encontrado el subagente: {0}",
   "Submitted ports cannot be cancelled via API — contact support to coordinate with the carrier": "Los números portados enviados no se pueden cancelar mediante la API: contacta con soporte para coordinarlo con el operador",
   "Subscription": "Suscripción",

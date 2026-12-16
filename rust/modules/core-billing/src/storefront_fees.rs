@@ -122,6 +122,7 @@ async fn invoice_workspace(
         credits: None,
         package_id: None,
         auto_top_up: None,
+        domain: None,
     };
     let row = ChargeRow::create_in(&OrmConn::new(&mut tx), workspace_id, &key, &meta).await?;
     if row.status != "processing" || row.provider_payment_id.is_some() {

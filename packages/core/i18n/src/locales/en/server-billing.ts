@@ -7,6 +7,19 @@ export const serverStrings = {
   date: '{d} {month} {y}',
   inboxes: 'WeldReach inboxes',
   inboxRestOfMonth: 'WeldReach inbox, rest of the month',
+  /** A WeldHost domain on its invoice (ADR HOST-009). */
+  domain: {
+    registration: 'Domain registration: {domain} (1 year)',
+    renewal: 'Domain renewal: {domain} (1 year)',
+    /** The in-app warning that a domain needs renewing by hand. */
+    renewalNeeded: {
+      title: 'Renew {domain} before {date}',
+      noPaymentMethod:
+        'Auto-renew could not charge {domain}: there is no saved payment method. Renew it now from WeldHost so it does not expire on {date}.',
+      refused:
+        'The renewal charge for {domain} did not go through. Check the payment method in Billing, then renew it from WeldHost before {date}.',
+    },
+  },
   plan: {
     description: '{plan}, {seats}, {cycle}',
     seats: { one: '{count} seat', other: '{count} seats' },

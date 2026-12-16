@@ -13,6 +13,7 @@ WeldHost is where you connect your domains and manage their DNS records, so your
 
 With WeldHost you can:
 
+- Register and buy new domains, paid with Mollie
 - Connect a domain you registered elsewhere, after you prove you own it
 - Copy its existing DNS records into WeldHost before you switch
 - Manage its DNS records from inside WeldSuite
@@ -20,8 +21,8 @@ With WeldHost you can:
 
 Once the domain's nameservers point at WeldHost, you manage its records here instead of at your old DNS provider.
 
-{% callout title="Buying domains is not available yet" %}
-Registering, buying and renewing domains through WeldHost is not available on weldsuite.eu yet. Register the domain at a registrar of your choice, then [connect it](/weldhost/connect-external-domain).
+{% callout title="Buying domains" %}
+Search a name under **Register Domain** and pay for it with Mollie. The prices in the search are before VAT. Mollie's payment page shows the total with VAT. See [Register a domain](/weldhost/register-domain).
 {% /callout %}
 
 ---
@@ -56,4 +57,4 @@ Open your domain in WeldHost and check the **Nameservers** tab. When the zone st
 
 - [Connect external domain](/weldhost/connect-external-domain): use a domain you already own
 - [Add DNS records](/weldhost/manage-dns-records): point a website, email or verification record at a service
-- [Register a domain](/weldhost/register-domain): what is available today
+- [Register a domain](/weldhost/register-domain): buy and renew a domain

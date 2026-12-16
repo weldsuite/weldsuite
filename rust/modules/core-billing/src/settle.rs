@@ -52,6 +52,9 @@ pub enum Settled {
     CreditsBought,
     /// An add-on added between anchors (a WeldReach inbox) was paid.
     AddonPaid,
+    /// A WeldHost domain's registration or renewal was paid; the host
+    /// module registers or renews it (ADR HOST-009, [`crate::domains`]).
+    DomainPaid,
     /// A second checkout was paid while a subscription already ran (two
     /// tabs, a double submit): not applied, refunded in full.
     DuplicateCheckout,
@@ -110,6 +113,7 @@ pub async fn settle_payment(
         | Settled::PastDuePaid
         | Settled::CreditsBought
         | Settled::AddonPaid
+        | Settled::DomainPaid
             if meta.charge.gross > 0 =>
         {
             if let Some(row) = ChargeRow::load(master, &row.id).await? {
@@ -502,6 +506,9 @@ async fn paid(
         // Mollie collected these fees as application fees: the row is
         // written paid and never sent to Mollie (`crate::storefront_fees`).
         Purpose::StorefrontFees => Ok(Settled::Ignored("storefront fees are paid already")),
+        // A one-off payment, or one on the mandate: the domain is the host
+        // module's to register or renew; it reopens nothing.
+        Purpose::Domain => Ok(Settled::DomainPaid),
     }
 }
 
@@ -801,7 +808,7 @@ async fn try_issue_invoice(state: &BillingState, row: &ChargeRow) -> BillingResu
         Purpose::Checkout => "subscription_create",
         Purpose::Renewal => "subscription_cycle",
         Purpose::Change | Purpose::Addon => "subscription_update",
-        Purpose::PayLink | Purpose::Credits | Purpose::StorefrontFees => "manual",
+        Purpose::PayLink | Purpose::Credits | Purpose::StorefrontFees | Purpose::Domain => "manual",
         Purpose::Mandate | Purpose::Trial => "setup",
     };
     mirror_invoice(

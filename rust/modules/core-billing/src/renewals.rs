@@ -890,6 +890,7 @@ async fn renew_next(state: &BillingState, now: OffsetDateTime) -> BillingResult<
         credits: None,
         package_id: None,
         auto_top_up: None,
+        domain: None,
     };
     // The charge row commits with the period it pays for: if Mollie can't
     // be reached, or this run stops before the call, `resend_unsent` sends it.

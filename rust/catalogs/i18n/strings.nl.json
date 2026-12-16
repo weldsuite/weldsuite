@@ -1,5 +1,10 @@
 {
   "billing.date": "{d} {month} {y}",
+  "billing.domain.registration": "Domeinregistratie: {domain} (1 jaar)",
+  "billing.domain.renewal": "Domeinverlenging: {domain} (1 jaar)",
+  "billing.domain.renewalNeeded.noPaymentMethod": "Automatisch verlengen kon {domain} niet afschrijven: er is geen betaalmethode opgeslagen. Verleng het domein nu in WeldHost, zodat het niet verloopt op {date}.",
+  "billing.domain.renewalNeeded.refused": "De afschrijving voor het verlengen van {domain} is niet gelukt. Controleer de betaalmethode bij Facturering en verleng het domein vóór {date} in WeldHost.",
+  "billing.domain.renewalNeeded.title": "Verleng {domain} vóór {date}",
   "billing.inboxRestOfMonth": "WeldReach-inbox, rest van de maand",
   "billing.inboxes": "WeldReach-inboxen",
   "billing.invoiceNote": "Betaald via Mollie ({payment}). Werkruimte: {workspace}.",

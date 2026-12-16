@@ -296,6 +296,7 @@ pub async fn charge_inbox_added(
         credits: None,
         package_id: None,
         auto_top_up: None,
+        domain: None,
     };
     // One row per inbox: a retry of the same create reuses its payment.
     let row = ChargeRow::create(

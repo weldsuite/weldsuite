@@ -9,7 +9,7 @@ mod access_requests;
 mod agent_modules;
 pub(crate) mod books;
 mod feature_flags;
-mod host;
+pub(crate) mod host;
 pub(crate) mod integrations;
 pub(crate) mod mail_domains;
 mod me;

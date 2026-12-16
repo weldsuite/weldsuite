@@ -3,6 +3,17 @@ export const serverStrings = {
   date: '{d} {month} {y}',
   inboxes: 'Boîtes de réception WeldReach',
   inboxRestOfMonth: 'Boîte de réception WeldReach, reste du mois',
+  domain: {
+    registration: 'Enregistrement de domaine : {domain} (1 an)',
+    renewal: 'Renouvellement de domaine : {domain} (1 an)',
+    renewalNeeded: {
+      title: 'Renouvelez {domain} avant le {date}',
+      noPaymentMethod:
+        'Le renouvellement automatique n’a pas pu débiter {domain} : aucun moyen de paiement n’est enregistré. Renouvelez-le maintenant depuis WeldHost pour qu’il n’expire pas le {date}.',
+      refused:
+        'Le prélèvement pour le renouvellement de {domain} n’a pas abouti. Vérifiez le moyen de paiement dans Facturation, puis renouvelez-le depuis WeldHost avant le {date}.',
+    },
+  },
   plan: {
     description: '{plan}, {seats}, {cycle}',
     seats: {

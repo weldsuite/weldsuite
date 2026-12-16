@@ -54,6 +54,11 @@ pub(crate) enum Purpose {
     /// COM-015): paid already, never sent to Mollie, billed once a month
     /// ([`crate::storefront_fees`]).
     StorefrontFees,
+    /// A WeldHost domain's first year, on the hosted checkout, or a
+    /// renewal, on the mandate or the hosted checkout (ADR HOST-009,
+    /// [`crate::domains`]). The host module registers or renews the domain
+    /// once it is paid.
+    Domain,
 }
 
 impl Purpose {
@@ -68,6 +73,7 @@ impl Purpose {
             Self::Credits => "credits",
             Self::Addon => "addon",
             Self::StorefrontFees => "storefront_fees",
+            Self::Domain => "domain",
         }
     }
 }
@@ -117,6 +123,9 @@ pub(crate) struct ChargeMeta {
     /// renewal job, and a failure turns auto top-up off (`crate::wallet`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) auto_top_up: Option<bool>,
+    /// A domain charge's: the order and the domains it pays.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) domain: Option<crate::domains::DomainOrderMeta>,
 }
 
 /// `billing_payments.status` for a Mollie state: what Global's mirror uses.

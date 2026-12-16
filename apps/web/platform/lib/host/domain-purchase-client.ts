@@ -1,6 +1,7 @@
 // Domain purchase client utilities (browser-only)
 
 import { getTranslations } from '@/lib/i18n';
+import { apiErrorCode } from '@/lib/partner/api-errors';
 
 /** Status values the success page and poller emit after normalization. */
 export type NormalizedPurchaseStatus =
@@ -97,21 +98,35 @@ function rejectionStatus(
 }
 
 /**
- * Redirect to Stripe Checkout
+ * Redirect to Mollie's hosted checkout (domain purchase or a manual renewal).
  */
 export function redirectToCheckout(checkoutUrl: string): void {
   window.location.href = checkoutUrl;
 }
 
 /**
- * Map checkout API failures to a toast. Billing-setup / missing Stripe
- * customer is handled silently on the backend — never surface that
- * message in the UI even if an older worker still returns it.
+ * Map checkout API failures to a toast: the API's own message, or the
+ * fallback when there is none.
  */
 export function checkoutErrorMessage(error: unknown, fallback: string): string {
   const message = error instanceof Error ? error.message : fallback;
-  if (/stripe customer|billing setup first/i.test(message)) return fallback;
   return message || fallback;
+}
+
+/**
+ * Map a domain renewal failure (`POST /domains/:id/renew`) to a toast.
+ * 402 `PAYMENT_REQUIRED` (the mandate refused the charge) and 503
+ * `DOMAIN_PURCHASE_UNAVAILABLE` get their own messages; anything else keeps
+ * the API's message (an external domain, say) or the fallback.
+ */
+export function renewErrorMessage(
+  error: unknown,
+  messages: { paymentRequired: string; unavailable: string; fallback: string },
+): string {
+  const code = apiErrorCode(error);
+  if (code === 'PAYMENT_REQUIRED') return messages.paymentRequired;
+  if (code === 'DOMAIN_PURCHASE_UNAVAILABLE') return messages.unavailable;
+  return checkoutErrorMessage(error, messages.fallback);
 }
 
 /**

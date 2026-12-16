@@ -31,8 +31,9 @@ pub(crate) fn public(state: &AppState) -> Router<AppState> {
 /// WeldHost's handle on the app: events, the cache (Realtime Register process
 /// mappings), the master database (TLD pricing, the due index), outbound HTTP
 /// (Realtime Register, Hetzner, the legacy Cloudflare Registrar, DNS over
-/// HTTPS) and the workspaces' tenant databases.
-fn host_state(state: &AppState) -> weldsuite_host::HostState {
+/// HTTPS), the workspaces' tenant databases, plan billing (domains are paid
+/// through Mollie, ADR HOST-009) and in-app notifications.
+pub(crate) fn host_state(state: &AppState) -> weldsuite_host::HostState {
     let workspaces = Arc::clone(&state.workspaces);
     let tenants: weldsuite_host::TenantDatabases = Arc::new(move |reference: String| {
         let workspaces = Arc::clone(&workspaces);
@@ -50,6 +51,11 @@ fn host_state(state: &AppState) -> weldsuite_host::HostState {
         master: Some(state.workspaces.master().clone()),
         http: host_http(),
         tenants: Some(tenants),
+        billing: crate::billing::billing_state(state).map(crate::billing::domain_billing),
+        notifier: weldsuite_notifications::Notifier {
+            realtime: state.infra.realtime.clone(),
+            ..weldsuite_notifications::Notifier::default()
+        },
     }
 }
 

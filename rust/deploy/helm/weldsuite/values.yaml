@@ -698,6 +698,17 @@ config:
 #                                secret.generate). Losing it loses every stored own key, nothing else
 #   HETZNER_DNS_API_TOKEN        WeldHost's customer DNS zones at Hetzner (a read and write
 #                                Cloud API token of a Hetzner project that holds only those zones)
+#   REALTIME_REGISTER_API_KEY    WeldHost's registrar, Realtime Register: search, transfers, and
+#                                buying and renewing domains (ADR HOST-009), with
+#   REALTIME_REGISTER_CUSTOMER   the reseller account's customer handle, and
+#   REALTIME_REGISTER_CONTACT_ADMIN
+#                                the platform's contact handle domains are registered on (ADR
+#                                HOST-002; _TECH and _BILLING optional, default to it). Buying
+#                                domains (feature domain-purchase) needs all three, plan billing
+#                                (config.billing) and HETZNER_DNS_API_TOKEN
+#   REALTIME_REGISTER_WEBHOOK_SECRET
+#                                the ?token= of Realtime Register's process notifications
+#                                (/public/webhooks/realtime-register)
 #   MOLLIE_API_KEY               Mollie's live_… (or test_…) API key: buying credits
 #                                (config.credits.mollie; optional, unset: no top-up) and
 #                                plan billing (config.billing, required with it)
@@ -2355,9 +2366,12 @@ cron:
       enabled: false
       schedule: "10 * * * *"
       activeDeadlineSeconds: 3000
-    # WeldHost's daily domain auto-renew sweep. Renewals are charged through
-    # Stripe, which stays with Global (feature domain-purchase), so for now it
-    # only reports that billing is missing; off until a billing provider exists.
+    # WeldHost's daily domain auto-renew sweep (ADR HOST-009): charges each
+    # due domain's renewal on the workspace's Mollie mandate and renews it at
+    # Realtime Register once paid; warns the admins when it can't. Only for
+    # the workspaces the due index lists. Enable it with
+    # config.billing.provider: mollie and WeldHost's registrar and DNS
+    # settings (feature domain-purchase).
     domain-auto-renew:
       enabled: false
       schedule: "0 4 * * *"

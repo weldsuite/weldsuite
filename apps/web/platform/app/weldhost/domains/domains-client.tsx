@@ -324,7 +324,7 @@ export function DomainsClient({ domains }: Readonly<DomainsClientProps>) {
       searchPlaceholder={tdl.searchPlaceholder}
       searchFields={['name', 'fullDomain', 'tld']}
       createButton={
-        // Buying a domain is a Stripe checkout, which some editions lack.
+        // Buying a domain is a Mollie payment registered at Realtime Register, which some editions lack.
         canPurchase
           ? { label: tdl.registerDomain, onClick: () => router.push('/weldhost/domains/register') }
           : undefined

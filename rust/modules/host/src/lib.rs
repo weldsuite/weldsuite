@@ -20,15 +20,21 @@
 //! zones, record locks, WeldReach's records, DNS over HTTPS) is
 //! `weldsuite-host-domain`, which the public API's `/v1` DNS routes share.
 //!
-//! Billing is Global's: Stripe is never configured here, so the checkout
-//! and renewal routes answer what the worker answers without
-//! `STRIPE_SECRET_KEY`, abandoning a checkout expires no session, and
-//! turning auto-renew off voids no invoice (feature `domain-purchase`).
+//! Domains are paid through plan billing's Mollie account (ADR HOST-009,
+//! feature `domain-purchase`), behind the [`DomainBilling`] port the binary
+//! implements over `weldsuite-core-billing`: a hosted checkout for a
+//! registration, registered at Realtime Register once Mollie reports it
+//! paid ([`settle_domain_payment`]); a renewal charged on the workspace's
+//! mandate by the auto-renew sweep ([`run_domain_auto_renew`]) or by
+//! "Renew now", a hosted checkout without one. Each paid charge gets its
+//! WeldBooks invoice from plan billing. Without the port (no plan billing)
+//! the checkout and renewal routes answer 503.
 //!
 //! Paths, bodies, status codes, messages and entity events are the
 //! TypeScript worker's; its tests run against this crate in the `host`
 //! conformance suite (`rust/conformance/suites.json`).
 
+mod billing;
 mod cloudflare;
 mod cron;
 mod dns_records;
@@ -66,7 +72,12 @@ use weldsuite_kit::{ApiError, RequestEnv};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_ports::{BoxFuture, DynCache, OutboundHttp, RequestCache};
 
+pub use billing::{
+    BillingRefusal, CheckoutReturn, DomainBilling, DomainCharge, DomainLine, DomainPayment,
+    DomainPaymentKind, DomainPaymentState, RenewalCharge, StartedCheckout,
+};
 pub use cron::{AutoRenewResult, run_domain_auto_renew};
+pub use domains::settle_domain_payment;
 pub(crate) use weldsuite_host_domain::{
     DNS_ERROR_CODE, DNS_PROVIDER, DNS_PROVIDER_LABEL, FORMER_DNS_PROVIDER, ZoneDns,
 };
@@ -93,6 +104,12 @@ pub struct HostState {
     /// A workspace's tenant database, for the webhook. A request's `Tenant`
     /// (conformance) wins.
     pub tenants: Option<TenantDatabases>,
+    /// Plan billing's Mollie account, which domains are paid through. `None`
+    /// where the install has no plan billing: nothing can be bought.
+    pub billing: Option<Arc<dyn DomainBilling>>,
+    /// In-app notifications: the warning that a domain needs renewing by
+    /// hand.
+    pub notifier: weldsuite_notifications::Notifier,
 }
 
 impl std::fmt::Debug for HostState {
@@ -102,6 +119,7 @@ impl std::fmt::Debug for HostState {
             .field("cache", &self.cache.is_some())
             .field("master", &self.master.is_some())
             .field("http", &self.http.is_some())
+            .field("billing", &self.billing.is_some())
             .finish_non_exhaustive()
     }
 }
@@ -215,7 +233,8 @@ pub(crate) struct Providers {
     pub(crate) contacts: registrar::ContactEnv,
     /// Where customer zones are kept (`HETZNER_DNS_API_TOKEN`,
     /// `WELDHOST_NAMESERVERS`), for the caller's workspace (set by
-    /// [`Caller::providers`]; `None` for the webhook and the sweep, which
+    /// [`Caller::providers`], and by a paid registration for its order's
+    /// workspace; `None` for the registrar's webhook and the sweep, which
     /// touch no zone).
     pub(crate) dns: DnsSettings,
 }

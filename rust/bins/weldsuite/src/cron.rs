@@ -59,9 +59,10 @@
 //!   snapshot, for the workspaces the `finance_snapshot` due index lists
 //!   (`apps/workers/flow-api/src/cron/finance-snapshot.ts`).
 //! - `domain-auto-renew` (daily, 04:00 UTC): WeldHost's auto-renew sweep
-//!   (`apps/workers/host-api/src/cron/domain-auto-renew.ts`). It charges
-//!   through Stripe, which stays with Global, so here it does what the
-//!   worker does without `STRIPE_SECRET_KEY`: nothing (feature `domain-purchase`).
+//!   over the due index (kind `domain_renew`, ADR HOST-009): each domain's
+//!   renewal is charged on the workspace's Mollie mandate from two weeks
+//!   before it expires, and renewed at Realtime Register once paid; the
+//!   admins are warned when it can't be. Nothing without plan billing.
 //! - `desk-sla-sweep` (every minute): WeldDesk's SLA warnings and breaches
 //!   on inbox conversations, for the workspaces the due index lists
 //!   (`apps/workers/desk-api/src/cron/sla-sweep.ts`).
@@ -328,10 +329,7 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "workflow-schedules" => workflow_schedules(config).await,
             "books-sweep" => Box::pin(books_sweep(config)).await,
             "digipoort-status" => digipoort_status(config).await,
-            "domain-auto-renew" => {
-                domain_auto_renew();
-                Ok(())
-            }
+            "domain-auto-renew" => Box::pin(domain_auto_renew(config)).await,
             "desk-sla-sweep" => Box::pin(desk_sla_sweep(config)).await,
             "desk-report-sweep" => Box::pin(desk_report_sweep(config)).await,
             "asset-import-sweep" => Box::pin(asset_import_sweep(config)).await,
@@ -1346,14 +1344,83 @@ async fn stash_parcel_tracking(config: Config) -> Result<(), Box<dyn std::error:
     Ok(())
 }
 
-/// `weldsuite cron domain-auto-renew`: the result line; the sweep needs
-/// billing, which this backend has not.
-fn domain_auto_renew() {
-    let result = weldsuite_host::run_domain_auto_renew(&|name| std::env::var(name).ok());
+/// `weldsuite cron domain-auto-renew`: WeldHost's auto-renew sweep (ADR
+/// HOST-009) for the workspaces the `domain_renew` due index lists: each
+/// domain's renewal charged on the workspace's Mollie mandate before it
+/// expires, and renewed at Realtime Register once paid. Nothing without
+/// plan billing.
+async fn domain_auto_renew(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let skipped = |why: &str| {
+        println!(
+            "{}",
+            serde_json::json!({ "job": "domain-auto-renew", "result": { "skipped": why } })
+        );
+    };
+    if !crate::routes::mounts("host") {
+        skipped("host is not served");
+        return Ok(());
+    }
+    let Some(settings) =
+        weldsuite_core_billing::BillingSettings::from_lookup(&|name| std::env::var(name).ok())?
+    else {
+        skipped("plan billing is off");
+        return Ok(());
+    };
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    let workspaces = Arc::new(Workspaces::new(
+        master.clone(),
+        config.keyring.clone(),
+        config.workspaces.clone(),
+    ));
+    let tracker = weldsuite_events::TaskTracker::new();
+    let infra =
+        crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
+    let billing = crate::billing::build(
+        master.clone(),
+        Arc::clone(&workspaces),
+        settings,
+        infra.identity.clone(),
+        infra.files.clone(),
+        infra.mail.clone(),
+    );
+    let tenants: weldsuite_host::TenantDatabases = Arc::new(move |reference: String| {
+        let workspaces = Arc::clone(&workspaces);
+        Box::pin(async move {
+            workspaces
+                .tenant(&reference)
+                .await
+                .map(|tenant| (tenant.db, tenant.workspace_id))
+                .map_err(|error| error.to_string())
+        })
+    });
+    let state = weldsuite_host::HostState {
+        events: infra.events.clone(),
+        cache: infra.cache.clone(),
+        master: Some(master.clone()),
+        http: crate::routes::host::host_http(),
+        tenants: Some(tenants),
+        billing: Some(crate::billing::domain_billing(billing)),
+        notifier: weldsuite_notifications::Notifier {
+            realtime: infra.realtime.clone(),
+            ..weldsuite_notifications::Notifier::default()
+        },
+    };
+    let result =
+        weldsuite_host::run_domain_auto_renew(&state, time::OffsetDateTime::now_utc()).await;
     println!(
         "{}",
         serde_json::json!({ "job": "domain-auto-renew", "result": result.to_json() })
     );
+    // The domains' events: let them go out before the job exits.
+    tracker.close();
+    if tokio::time::timeout(Duration::from_secs(30), tracker.wait())
+        .await
+        .is_err()
+    {
+        tracing::warn!("stopped with work still in flight");
+    }
+    Ok(())
 }
 
 /// `weldsuite cron mail-outbound-ledgers`: every active ledger's alarm, on
