@@ -330,7 +330,9 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
         let mut edge_stop = stopping.subscribe();
         tracing::info!(listen = %address, "serving the storefront edge");
         tokio::spawn(async move {
-            let served = axum::serve(edge_listener, monitoring::track_http(router))
+            // A make-service, not the bare router: see the main listener's.
+            let edge = monitoring::track_http(router).into_make_service();
+            let served = axum::serve(edge_listener, edge)
                 .with_graceful_shutdown(async move {
                     let _ = edge_stop.changed().await;
                 })
@@ -341,7 +343,17 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
         });
     }
     tracing::info!(listen = %config.listen, version = env!("CARGO_PKG_VERSION"), "serving");
-    axum::serve(listener, monitoring::track_http(spa::mount(app, sites)))
+    // Served as `into_make_service()`, never as the bare router. Handed a
+    // `Router`, axum runs `router.clone().with_state(())` for every
+    // connection it accepts, which copies every route with its layers: with
+    // this router's 3,500 routes that is 6 to 10 MiB and 16 ms of CPU per
+    // connection, held while the connection lives. The ingress opens a
+    // connection per request in flight, so one page load (about 40 requests
+    // at once) cost 400 MiB, and the allocator kept the peak: the pods
+    // climbed in steps to their 1 GiB limit. `into_make_service` runs
+    // `with_state` once; a connection then clones an `Arc`.
+    let app = monitoring::track_http(spa::mount(app, sites)).into_make_service();
+    axum::serve(listener, app)
         .with_graceful_shutdown(async move {
             shutdown_signal(draining, config.shutdown_delay).await;
             realtime::stop(gateway.as_ref()).await;
