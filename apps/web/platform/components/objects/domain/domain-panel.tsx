@@ -29,6 +29,7 @@ import {
   KeyRound,
   Lock,
   Mail,
+  RefreshCcw,
   Server,
   Shield,
   ShieldCheck,
@@ -61,6 +62,7 @@ import { EntityChat } from '@/components/entity-chat/entity-chat';
 import { EntityAuditPanel } from '@/components/entity-audit-panel';
 import { PropertyRow } from '@/components/objects/_shared/property-row';
 import { useRouter } from '@/lib/router';
+import { isFeatureAvailable } from '@/lib/edition';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
 import { getLocale } from '@/lib/i18n';
@@ -82,7 +84,9 @@ import { DomainVerificationCard } from './domain-verification-card';
 import { getDomainTabs, type DomainTab } from './domain-tabs';
 import { useDeleteDomain } from './use-domain-data';
 import { usePreviewHelpDocsUiState } from '@/app/preview/help-docs/preview-help-docs-context';
+import { RenewDomainDialog } from '@/app/weldhost/components/renew-domain-dialog';
 import { UsedByWeldReachBadge } from '@/app/weldhost/components/used-by-weldreach-badge';
+import { canRenewDomain } from '@/app/weldhost/lib/domain-renewal';
 import { isManagedDnsZone } from '@/app/weldhost/lib/dns-zone';
 import { hostErrorMessage } from '@/app/weldhost/lib/weldreach';
 
@@ -162,11 +166,15 @@ function DomainTitle({ domain }: Readonly<{ domain?: Domain }>) {
 
 function DomainActions({
   domain,
+  canRenew,
+  onRenew,
   canDelete,
   onDelete,
   td,
 }: Readonly<{
   domain?: Domain;
+  canRenew: boolean;
+  onRenew: () => void;
   canDelete: boolean;
   onDelete: () => void;
   td: DomainDetailTranslations;
@@ -210,6 +218,12 @@ function DomainActions({
             <Globe />
             {td.visitDomain}
           </DropdownMenuItem>
+          {canRenew && (
+            <DropdownMenuItem onClick={onRenew}>
+              <RefreshCcw />
+              {td.renewNow}
+            </DropdownMenuItem>
+          )}
           {canDelete && (
             <>
               <DropdownMenuSeparator />
@@ -695,6 +709,11 @@ export function DomainPanel(props: Readonly<ObjectPanelComponentProps>) {
 
   const deleteDomain = useDeleteDomain();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // Same gate as the full page: a domain WeldSuite registered, once
+  // registered, on an install that sells domains (ADR HOST-009).
+  const [renewOpen, setRenewOpen] = useState(false);
+  const canRenew =
+    canUpdateDomain && !!domain && canRenewDomain(domain) && isFeatureAvailable('domain-purchase');
   const previewUi = usePreviewHelpDocsUiState();
 
   const shell = useObjectPanelShell({
@@ -760,6 +779,8 @@ export function DomainPanel(props: Readonly<ObjectPanelComponentProps>) {
         actions={
           <DomainActions
             domain={domain}
+            canRenew={canRenew}
+            onRenew={() => setRenewOpen(true)}
             canDelete={canDeleteDomain}
             onDelete={() => setConfirmDelete(true)}
             td={td}
@@ -846,6 +867,7 @@ export function DomainPanel(props: Readonly<ObjectPanelComponentProps>) {
         loading={deleteDomain.isPending}
         onConfirm={handleDelete}
       />
+      <RenewDomainDialog domain={renewOpen && domain ? domain : null} onOpenChange={setRenewOpen} />
     </>
   );
 }
