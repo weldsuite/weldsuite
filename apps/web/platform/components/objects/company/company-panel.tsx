@@ -475,7 +475,7 @@ type CompanyPersonListItem = CompanyPersonRow & {
   email: string;
 };
 
-function CompanyPeopleTab({
+export function CompanyPeopleTab({
   companyId,
   employments,
   onOpenPerson,

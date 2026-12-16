@@ -151,7 +151,7 @@ function personInitial(person?: Person): string {
   return (email ?? '#').toUpperCase();
 }
 
-function PersonAvatar({ person, onUpload }: Readonly<{ person?: Person; onUpload?: (url: string) => void }>) {
+export function PersonAvatar({ person, onUpload }: Readonly<{ person?: Person; onUpload?: (url: string) => void }>) {
   if (!person) return <div className="size-[22px] rounded-[32%] bg-muted animate-pulse" />;
   const initial = personInitial(person);
   // Treat empty strings as "no avatar" so the fallback initial renders. No
