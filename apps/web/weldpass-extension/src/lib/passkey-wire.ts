@@ -76,6 +76,14 @@ export type PasskeyResultJson =
 export const PAGE_SOURCE = 'weldpass-passkey-page';
 export const CONTENT_SOURCE = 'weldpass-passkey-content';
 
+/**
+ * How long the content script waits for the worker to say whether WeldPass
+ * answers a request (the worker asks the WeldSuite server first). Then the
+ * browser takes it: a slow or unreachable server must never hold up a
+ * sign-in on a site, passkeys from elsewhere included.
+ */
+export const PASSKEY_START_TIMEOUT_MS = 3000;
+
 export type PageToContent =
   /** The page script arrived after the content script (an update injecting into open tabs): say ready again. */
   | { source: typeof PAGE_SOURCE; type: 'hello' }
