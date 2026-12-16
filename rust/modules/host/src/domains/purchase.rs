@@ -788,13 +788,8 @@ async fn register_one(
         privacy_protect: privacy,
         period_months: years * PERIOD_MONTHS,
     };
-    if row
-        .metadata
-        .as_ref()
-        .and_then(|metadata| metadata.get(REGISTRATION_UNCERTAIN))
-        .and_then(Value::as_bool)
-        == Some(true)
-    {
+    let uncertain = uncertain_since(row.metadata.as_ref());
+    if uncertain.is_some() {
         // An earlier call got no answer: if it went through, the domain is
         // in our account already, and registering it again would fail.
         match registrar.rtr.get_domain(&row.full_domain).await {
@@ -845,11 +840,22 @@ async fn register_one(
             // The registrar was unreachable: release the claim, and answer
             // an error so Mollie's webhook (or the success page) retries.
             tracing::warn!(%error, domain = %row.full_domain, "[host] registrar unreachable; the registration is retried");
-            if let Err(db_error) =
-                patch_metadata(db, &row, &json!({ REGISTRATION_UNCERTAIN: true })).await
-            {
-                tracing::error!(%db_error, domain = id, "[host] registration retry flag not stored");
+            if uncertain.is_none() {
+                let since = iso_timestamp(OffsetDateTime::now_utc());
+                if let Err(db_error) =
+                    patch_metadata(db, &row, &json!({ REGISTRATION_UNCERTAIN: since })).await
+                {
+                    tracing::error!(%db_error, domain = id, "[host] registration retry flag not stored");
+                }
             }
+            unclaim(db, id).await;
+            return Err(error.to_string());
+        }
+        Err(error) if still_settling(uncertain, utc_now()) => {
+            // The unanswered call may have started a registration process
+            // at the registrar, which refuses a second one until it ends.
+            // Retried: once it ends, the lookup above finds the domain.
+            tracing::warn!(%error, domain = %row.full_domain, "[host] registrar refused a registration an earlier call may still be making; retried");
             unclaim(db, id).await;
             return Err(error.to_string());
         }
@@ -868,9 +874,28 @@ async fn register_one(
     Ok(())
 }
 
-/// Metadata flag: a registration call got no answer, so the registrar may
-/// have registered the domain. The retry asks the registrar first.
+/// Metadata key: when a registration call first got no answer (ISO time),
+/// so the registrar may have registered the domain, or started to. The retry
+/// asks the registrar first.
 const REGISTRATION_UNCERTAIN: &str = "registrationUncertain";
+
+/// How long after an unanswered call a refusal is retried rather than taken
+/// as final: long enough for a registry's process to finish, and inside the
+/// day or so Mollie keeps calling the webhook.
+const UNCERTAIN_WAIT: Duration = Duration::hours(24);
+
+/// When the row's first unanswered registration call was, if it had one.
+fn uncertain_since(metadata: Option<&Value>) -> Option<PrimitiveDateTime> {
+    metadata
+        .and_then(|metadata| metadata.get(REGISTRATION_UNCERTAIN))
+        .and_then(Value::as_str)
+        .and_then(|iso| timestamp_of(iso).ok())
+}
+
+/// Whether a refusal may still be the registrar finishing an earlier call.
+fn still_settling(since: Option<PrimitiveDateTime>, now: PrimitiveDateTime) -> bool {
+    since.is_some_and(|since| now - since < UNCERTAIN_WAIT)
+}
 
 /// `pending_registration` back to `pending_payment`, for the retry.
 async fn unclaim(db: &PgPool, id: &str) {
@@ -1620,6 +1645,21 @@ pub(crate) async fn warn_admins(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_refusal_is_retried_for_a_day_after_an_unanswered_call() {
+        use time::macros::datetime;
+        let metadata = json!({ REGISTRATION_UNCERTAIN: "2026-12-16T10:00:00.000Z" });
+        let since = uncertain_since(Some(&metadata));
+        assert_eq!(since, Some(datetime!(2026-12-16 10:00)));
+        assert!(still_settling(since, datetime!(2026-12-16 10:05)));
+        assert!(still_settling(since, datetime!(2026-12-17 09:59)));
+        assert!(!still_settling(since, datetime!(2026-12-17 10:00)));
+        // No unanswered call: a refusal is final at once.
+        assert_eq!(uncertain_since(Some(&json!({}))), None);
+        assert_eq!(uncertain_since(None), None);
+        assert!(!still_settling(None, datetime!(2026-12-16 10:05)));
+    }
 
     fn check(name: &str, available: bool, price: Option<f64>, currency: &str) -> CheckResult {
         CheckResult {
