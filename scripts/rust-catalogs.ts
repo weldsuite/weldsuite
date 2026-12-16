@@ -10,6 +10,10 @@
  * odata.json, and weldconnect.json's actionTypes, triggerTypes, entityEvents
  * and integrations. Edit those in the JSON; this script leaves them alone.
  *
+ * Also exports the help center's guides (apps/web/docs/src/content) to
+ * catalogs/help-guides.json, which WeldAgent searches (./rust-help-guides.ts):
+ * rerun it after changing a guide.
+ *
  * Also writes the parity cases the Rust permissions engine is tested against
  * (./rust-permission-cases.ts), so a behaviour change in
  * @weldsuite/permissions fails the same CI check until the port follows.
@@ -73,6 +77,7 @@ import {
   PLAN_COUNTS,
   PLAN_METERS,
 } from '../packages/clients/app-api-client/src/schemas/plan-limits';
+import { helpGuidesCatalog } from './rust-help-guides';
 import { buildPermissionCases } from './rust-permission-cases';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -208,6 +213,9 @@ async function main(): Promise<void> {
       appCodeAliases: APP_CODE_ALIASES,
     },
     'crates/permissions/tests/fixtures/permission-cases.json': await buildPermissionCases(),
+    // The help center's guides, which WeldAgent's side panel searches
+    // (rust/modules/agent/src/assistant/help.rs).
+    'catalogs/help-guides.json': helpGuidesCatalog(repo),
   };
 
   const check = process.argv.includes('--check');
