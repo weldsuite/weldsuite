@@ -51,6 +51,7 @@ sea-orm = { workspace = true }
 weldsuite-schema = { workspace = true }
 
 [dev-dependencies]
+weldsuite-doh = { workspace = true }
 # The cert-manager adapter's tests run a fake Kubernetes API on a local port.
 axum = { workspace = true, features = ["http1", "json", "query", "tokio"] }
 reqwest = { workspace = true }

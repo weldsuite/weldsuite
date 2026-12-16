@@ -1,6 +1,6 @@
-//! `@weldsuite/worker-kit/dns-lookup`: DNS over HTTPS through Cloudflare's
-//! public resolver (`https://cloudflare-dns.com/dns-query`), for the
-//! ownership TXT record and the record scan before a nameserver cutover.
+//! `@weldsuite/worker-kit/dns-lookup`: DNS over HTTPS through the EU
+//! resolver ([`weldsuite_doh::DEFAULT_RESOLVER`]), for the ownership TXT
+//! record and the record scan before a nameserver cutover.
 
 use std::sync::LazyLock;
 
@@ -11,7 +11,7 @@ use weldsuite_ports::{HttpRequest, OutboundHttp};
 
 use crate::js::{encode_uri_component, number_json, number_of};
 
-const DOH_ENDPOINT: &str = "https://cloudflare-dns.com/dns-query";
+const DOH_ENDPOINT: &str = weldsuite_doh::DEFAULT_RESOLVER;
 
 static WHITESPACE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\s+").expect("the whitespace pattern compiles"));
@@ -68,13 +68,16 @@ pub async fn lookup_record(
         encode_uri_component(name)
     );
     let response = http
-        .send(HttpRequest::empty("GET", url).header("accept", "application/dns-json"))
+        .send(
+            HttpRequest::empty("GET", weldsuite_doh::wire_url(&url)?)
+                .header("accept", weldsuite_doh::ACCEPT),
+        )
         .await
         .map_err(|error| error.to_string())?;
     if !response.ok() {
         return Err(format!("DNS lookup failed with status {}", response.status));
     }
-    let body: Value = serde_json::from_slice(&response.body).map_err(|error| error.to_string())?;
+    let body = weldsuite_doh::read_answer(&response.body)?;
     let Some(answers) = body.get("Answer").filter(|a| crate::js::truthy(Some(a))) else {
         return Ok(Vec::new());
     };

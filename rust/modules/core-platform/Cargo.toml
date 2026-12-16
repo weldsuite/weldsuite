@@ -20,6 +20,7 @@ weldsuite-kit = { workspace = true }
 weldsuite-mollie = { workspace = true }
 weldsuite-outside-eu = { workspace = true }
 weldsuite-permissions = { workspace = true }
+weldsuite-doh = { workspace = true }
 weldsuite-ports = { workspace = true }
 weldsuite-schema = { workspace = true }
 aws-lc-rs = { workspace = true }

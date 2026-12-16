@@ -1,6 +1,6 @@
 //! `@weldsuite/worker-kit/dns-lookup`'s `lookupRecord`: DNS over HTTPS at
-//! Cloudflare's resolver, through the outbound HTTP port (the same URL and
-//! answer parsing, so conformance compares the calls).
+//! the EU resolver ([`weldsuite_doh::DEFAULT_RESOLVER`]), in RFC 8484's wire
+//! format, through the outbound HTTP port.
 
 use std::fmt::Write as _;
 use std::sync::LazyLock;
@@ -10,7 +10,7 @@ use serde_json::Value;
 use weldsuite_ports::{HttpRequest, OutboundHttp};
 
 /// `DOH_ENDPOINT`.
-pub const DOH_ENDPOINT: &str = "https://cloudflare-dns.com/dns-query";
+pub const DOH_ENDPOINT: &str = weldsuite_doh::DEFAULT_RESOLVER;
 
 /// One answer (`DnsRecord`).
 #[derive(Debug, Clone, PartialEq)]
@@ -77,8 +77,8 @@ pub async fn lookup_record(
     );
     let request = HttpRequest {
         method: "GET".to_owned(),
-        url,
-        headers: vec![("Accept".to_owned(), "application/dns-json".to_owned())],
+        url: weldsuite_doh::wire_url(&url)?,
+        headers: vec![("Accept".to_owned(), weldsuite_doh::ACCEPT.to_owned())],
         body: None,
     };
     let response = http
@@ -88,7 +88,7 @@ pub async fn lookup_record(
     if !(200..300).contains(&response.status) {
         return Err(format!("DNS lookup failed with status {}", response.status));
     }
-    let body: Value = serde_json::from_slice(&response.body).map_err(|error| error.to_string())?;
+    let body = weldsuite_doh::read_answer(&response.body)?;
     let Some(answers) = body.get("Answer").and_then(Value::as_array) else {
         return Ok(Vec::new());
     };

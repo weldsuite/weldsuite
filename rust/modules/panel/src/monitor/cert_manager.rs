@@ -116,7 +116,7 @@ impl CertManagerSettings {
     /// | `PANEL_DOMAINS_SERVICE_PORT` | the Service's port, by name or number (default `http`) |
     /// | `PANEL_DOMAINS_INGRESS_CLASS` | the `Ingress` class (default: the cluster's default class) |
     /// | `PANEL_DOMAINS_ISSUER`, `PANEL_DOMAINS_ISSUER_KIND` | the issuer (default `letsencrypt`, a `ClusterIssuer`) |
-    /// | `PANEL_DNS_RESOLVER` | the DNS-over-HTTPS endpoint (default Cloudflare's) |
+    /// | `PANEL_DNS_RESOLVER` | the DNS-over-HTTPS endpoint (default the EU resolver, DNS4EU) |
     /// | `KUBERNETES_SERVICE_HOST`, `KUBERNETES_SERVICE_PORT_HTTPS` | the API, as every pod has them |
     ///
     /// `Ok(None)` without `PANEL_CUSTOM_DOMAINS`; an error names what else
@@ -440,13 +440,10 @@ mod tests {
             .unwrap_or_else(PoisonError::into_inner)
             .push((method.to_string(), path.clone()));
         if path == "/dns-query" {
-            let name = uri
-                .query()
-                .unwrap_or_default()
-                .split('&')
-                .find_map(|pair| pair.strip_prefix("name="))
-                .unwrap_or_default()
-                .to_owned();
+            let name =
+                weldsuite_doh::read_question(&format!("?{}", uri.query().unwrap_or_default()))
+                    .map(|(name, _)| name)
+                    .unwrap_or_default();
             let found = cluster
                 .dns
                 .lock()

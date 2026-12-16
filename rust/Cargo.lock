@@ -10573,6 +10573,7 @@ dependencies = [
  "weldsuite-catalogs",
  "weldsuite-core-domain",
  "weldsuite-db",
+ "weldsuite-doh",
  "weldsuite-emails",
  "weldsuite-events",
  "weldsuite-kit",
@@ -10687,6 +10688,7 @@ dependencies = [
  "sha2 0.11.1",
  "tracing",
  "url",
+ "weldsuite-doh",
  "weldsuite-ports",
 ]
 
@@ -10890,6 +10892,15 @@ dependencies = [
  "weldsuite-permissions",
  "weldsuite-ports",
  "weldsuite-schema",
+]
+
+[[package]]
+name = "weldsuite-doh"
+version = "0.0.0"
+dependencies = [
+ "base64 0.22.1",
+ "serde_json",
+ "url",
 ]
 
 [[package]]
@@ -11163,6 +11174,7 @@ dependencies = [
  "tokio",
  "tracing",
  "weldsuite-db",
+ "weldsuite-doh",
  "weldsuite-events",
  "weldsuite-kit",
  "weldsuite-ports",
@@ -11408,6 +11420,7 @@ dependencies = [
  "weldsuite-core-domain",
  "weldsuite-crm-domain",
  "weldsuite-db",
+ "weldsuite-doh",
  "weldsuite-emails",
  "weldsuite-events",
  "weldsuite-kit",
@@ -11449,6 +11462,7 @@ dependencies = [
  "weldsuite-catalogs",
  "weldsuite-core-domain",
  "weldsuite-db",
+ "weldsuite-doh",
  "weldsuite-emails",
  "weldsuite-kit",
  "weldsuite-mail-dmarc",
@@ -11584,6 +11598,7 @@ dependencies = [
  "weldsuite-chat-domain",
  "weldsuite-connect-domain",
  "weldsuite-db",
+ "weldsuite-doh",
  "weldsuite-events",
  "weldsuite-kit",
  "weldsuite-know-domain",
@@ -11756,6 +11771,7 @@ dependencies = [
  "weldsuite-core-domain",
  "weldsuite-custom-domains",
  "weldsuite-db",
+ "weldsuite-doh",
  "weldsuite-emails",
  "weldsuite-events",
  "weldsuite-i18n",
@@ -11934,6 +11950,7 @@ dependencies = [
  "tracing",
  "weldsuite-catalogs",
  "weldsuite-db",
+ "weldsuite-doh",
  "weldsuite-events",
  "weldsuite-kit",
  "weldsuite-mail-inbound",
