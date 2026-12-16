@@ -58,7 +58,8 @@ pub struct Limits {
     pub max_answer_bytes: usize,
     /// The most `console.log` output kept, in bytes.
     pub max_log_bytes: usize,
-    /// The whole run, calls included.
+    /// The whole run, calls included (not the guest's one compile per
+    /// process).
     pub timeout: Duration,
 }
 
@@ -99,7 +100,15 @@ pub async fn prepare() {
 }
 
 /// Run `code`, answering its calls with `host`.
+///
+/// The process's first run waits for the guest to compile before the code's
+/// clock starts: a few seconds in a release build, but over 30 in a debug
+/// build on a busy machine, where every test of this crate timed out on it.
+/// A guest that doesn't compile fails the first round, as before.
 pub async fn run<H: Host>(code: &str, host: &H, limits: &Limits) -> Run {
+    if !sandbox::is_compiled() {
+        prepare().await;
+    }
     let mut calls = 0;
     let rounds = replay(code, host, limits, &mut calls);
     match tokio::time::timeout(limits.timeout, rounds).await {

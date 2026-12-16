@@ -49,6 +49,18 @@ async fn a_value_comes_back() {
     assert_eq!(run.calls, 0);
 }
 
+/// The tests start together, so this one waits out the guest's compile,
+/// which takes longer than 10 s in a debug build: off the code's clock.
+#[tokio::test]
+async fn the_compile_is_not_on_the_codes_clock() {
+    let limits = Limits {
+        timeout: std::time::Duration::from_secs(10),
+        ..Limits::default()
+    };
+    let (run, _) = run_with("async () => 1", &limits).await;
+    assert_eq!(run.outcome, Ok(json!(1)));
+}
+
 #[tokio::test]
 async fn calls_are_answered_round_by_round() {
     let code = r"
