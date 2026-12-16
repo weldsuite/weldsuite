@@ -50,11 +50,6 @@ interface PickedEntity {
   avatarUrl?: string | null;
 }
 
-function gravatar(email: string | null | undefined): string | undefined {
-  if (!email) return undefined;
-  return `https://www.gravatar.com/avatar/${encodeURIComponent(email.toLowerCase())}?d=mp&s=48`;
-}
-
 function initialOf(label: string): string {
   return (label.trim()[0] || '?').toUpperCase();
 }
@@ -79,7 +74,7 @@ function personToPicked(p: EntityLike): PickedEntity {
     id: p.id,
     label: p.displayName,
     email: p.email,
-    avatarUrl: p.avatarUrl ?? gravatar(p.email),
+    avatarUrl: p.avatarUrl,
   };
 }
 

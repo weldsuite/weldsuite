@@ -151,17 +151,12 @@ function personInitial(person?: Person): string {
   return (email ?? '#').toUpperCase();
 }
 
-function personGravatar(email: string | null | undefined): string | undefined {
-  if (!email) return undefined;
-  return `https://www.gravatar.com/avatar/${encodeURIComponent(email.toLowerCase())}?d=mp&s=64`;
-}
-
 function PersonAvatar({ person, onUpload }: Readonly<{ person?: Person; onUpload?: (url: string) => void }>) {
   if (!person) return <div className="size-[22px] rounded-[32%] bg-muted animate-pulse" />;
   const initial = personInitial(person);
-  // Treat empty strings as "no avatar" so the fallback initial renders.
-  const explicit = person.avatarUrl && person.avatarUrl.length > 0 ? person.avatarUrl : undefined;
-  const src = explicit ?? personGravatar(person.email);
+  // Treat empty strings as "no avatar" so the fallback initial renders. No
+  // Gravatar lookup: it would send the email address outside the EU.
+  const src = person.avatarUrl && person.avatarUrl.length > 0 ? person.avatarUrl : undefined;
   if (onUpload) {
     return (
       <EditableEntityAvatar
