@@ -61,7 +61,8 @@ export function plainMarkdown(source: string): string {
         const title = attribute(tag, 'title') ?? '';
         const href = attribute(tag, 'href') ?? '';
         const description = attribute(tag, 'description');
-        return `- [${title}](${href})${description ? `: ${description}` : ''}`;
+        const after = description ? ': ' + description : '';
+        return `- [${title}](${href})${after}`;
       })
       .replaceAll(/\{%\s*callout\b[^%]*%\}/g, (tag) => {
         const title = attribute(tag, 'title');
