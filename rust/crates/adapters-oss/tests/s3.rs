@@ -47,13 +47,24 @@ async fn ensure_bucket(options: &S3Options) {
     let url = bucket
         .create_bucket(&credentials)
         .sign(Duration::from_secs(60));
-    let response = reqwest::Client::new()
-        .put(url)
-        .header("content-length", 0)
-        .send()
-        .await
-        .expect("create bucket");
-    let status = response.status();
+    let client = reqwest::Client::new();
+    // The tests create the bucket at the same moment, and the store may
+    // answer some of them 503, S3's "slow down, retry" (RustFS on CI did on
+    // 2026-12-16): retry those.
+    let mut status = reqwest::StatusCode::SERVICE_UNAVAILABLE;
+    for attempt in 0..5 {
+        let response = client
+            .put(url.clone())
+            .header("content-length", 0)
+            .send()
+            .await
+            .expect("create bucket");
+        status = response.status();
+        if status != reqwest::StatusCode::SERVICE_UNAVAILABLE {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(200 << attempt)).await;
+    }
     assert!(
         status.is_success() || status.as_u16() == 409,
         "create bucket: {status}"
