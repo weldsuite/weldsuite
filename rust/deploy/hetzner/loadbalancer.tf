@@ -99,6 +99,10 @@ resource "hcloud_load_balancer_target" "ingress" {
 # TCP passthrough with the PROXY protocol: TLS ends in the cluster
 # (cert-manager), and the ingress controller still sees the client address,
 # which WeldSign's evidence trail records.
+#
+# Each checks its own NodePort over TCP, or, with ingress_health_check, asks
+# a gate on every target (README, "A gate for the health checks"), so that
+# one site at a time takes traffic.
 resource "hcloud_load_balancer_service" "http" {
   load_balancer_id = hcloud_load_balancer.ingress.id
   protocol         = "tcp"
@@ -107,11 +111,19 @@ resource "hcloud_load_balancer_service" "http" {
   proxyprotocol    = true
 
   health_check {
-    protocol = "tcp"
-    port     = var.ingress_node_ports.http
+    protocol = var.ingress_health_check == null ? "tcp" : "http"
+    port     = var.ingress_health_check == null ? var.ingress_node_ports.http : var.ingress_health_check.port
     interval = 10
     timeout  = 5
     retries  = 3
+
+    dynamic "http" {
+      for_each = var.ingress_health_check == null ? [] : [var.ingress_health_check]
+      content {
+        path         = http.value.path
+        status_codes = ["2??"]
+      }
+    }
   }
 }
 
@@ -123,11 +135,19 @@ resource "hcloud_load_balancer_service" "https" {
   proxyprotocol    = true
 
   health_check {
-    protocol = "tcp"
-    port     = var.ingress_node_ports.https
+    protocol = var.ingress_health_check == null ? "tcp" : "http"
+    port     = var.ingress_health_check == null ? var.ingress_node_ports.https : var.ingress_health_check.port
     interval = 10
     timeout  = 5
     retries  = 3
+
+    dynamic "http" {
+      for_each = var.ingress_health_check == null ? [] : [var.ingress_health_check]
+      content {
+        path         = http.value.path
+        status_codes = ["2??"]
+      }
+    }
   }
 }
 
@@ -145,6 +165,8 @@ resource "hcloud_load_balancer_service" "smtp" {
   destination_port = var.mx_node_port
   proxyprotocol    = true
 
+  # Always its own NodePort over TCP, gate or not: the gate answers for
+  # Traefik, and only a node with a local Haraka pod may take port 25.
   health_check {
     protocol = "tcp"
     port     = var.mx_node_port
