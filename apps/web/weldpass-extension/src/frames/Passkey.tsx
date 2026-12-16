@@ -11,6 +11,12 @@
  * Both offer the browser's own flow ("Use another device or security key").
  * Using or saving takes a trusted click on a frame that has been fully
  * visible for a moment (`guard.ts`); closing never needs one.
+ *
+ * Nothing here takes focus, and the content script doesn't focus the frame:
+ * a site may ask for a passkey with no click at all (on page load), and a
+ * dialog that took focus would turn the next Enter or Space the person typed
+ * on the page into a pick. The person reaches it by clicking it or tabbing
+ * to it.
  */
 
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
@@ -182,7 +188,6 @@ function Reverify({
     <>
       <Notice tone="warning">{t('passkeyReverify')}</Notice>
       <Button
-        autoFocus
         variant="primary"
         className="self-end"
         aria-disabled={disabled || undefined}
@@ -214,10 +219,9 @@ function Pick({
           aria-label={t('passkeyPickLabel')}
           onKeyDown={(event) => moveFocus(event, list.current)}
         >
-          {context.passkeys.map((passkey, index) => (
+          {context.passkeys.map((passkey) => (
             <li key={passkey.id}>
               <PasskeyButton
-                first={index === 0}
                 passkey={passkey}
                 disabled={disabled}
                 onPick={(event) =>
@@ -233,12 +237,10 @@ function Pick({
 }
 
 function PasskeyButton({
-  first,
   passkey,
   disabled,
   onPick,
 }: Readonly<{
-  first: boolean;
   passkey: PasskeyChoice;
   disabled: boolean;
   onPick: (event: { isTrusted: boolean }) => void;
@@ -251,8 +253,6 @@ function PasskeyButton({
     <button
       type="button"
       data-item=""
-      // The dialog opened from the person's own click on the site: focus moves into it.
-      autoFocus={first}
       aria-disabled={disabled || undefined}
       onClick={(event) => {
         if (!disabled) onPick(event);
@@ -371,7 +371,7 @@ function Save({
         </div>
       )}
 
-      <Button autoFocus type="submit" variant="primary" className="self-end" aria-disabled={disabled || undefined}>
+      <Button type="submit" variant="primary" className="self-end" aria-disabled={disabled || undefined}>
         <KeyRound className="size-3.5" aria-hidden />
         {t('passkeySave')}
       </Button>

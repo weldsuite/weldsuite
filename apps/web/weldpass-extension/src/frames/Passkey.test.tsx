@@ -184,8 +184,9 @@ describe('Passkey: signing in', () => {
     expect(text()).toContain('Sign in to example.com with a passkey');
     expect(text()).toContain('ada@example.com (Ada)');
     expect(text()).toContain('Example (work)');
-    // The dialog opened from the person's click on the site: focus is on the first passkey.
-    expect(document.activeElement?.textContent).toContain('ada@example.com (Ada)');
+    // A site may ask on page load: the dialog takes no focus, so a key typed
+    // on the page can't pick a passkey.
+    expect(document.activeElement).toBe(document.body);
   });
 
   it('uses a passkey only on a trusted click once the dialog has been visible a moment', async () => {

@@ -7,6 +7,7 @@
  * event objects it controls, the way a person's clicks and keys would arrive.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PASSKEY_START_TIMEOUT_MS } from '../lib/passkey-wire';
 import type { FrameCommand, FrameResult } from '../lib/protocol';
 
 type Handler = (event: unknown) => void;
@@ -32,7 +33,8 @@ function stubChrome(): void {
       sendMessage: vi.fn(async (message: { type: string }) => {
         sent.push(message as { type: string } & Record<string, unknown>);
         if (failSend) throw new Error('Extension context invalidated.');
-        return message.type in answers ? { ok: true, value: answers[message.type] } : { ok: false, error: { code: 'x' } };
+        // An answer may be a promise: the worker answers when it settles.
+        return message.type in answers ? { ok: true, value: await answers[message.type] } : { ok: false, error: { code: 'x' } };
       }),
       onMessage: {
         addListener: (listener: Command) => {
@@ -518,15 +520,49 @@ describe('passkey requests from the page (PASS-013)', () => {
 
   it("opens the passkey dialog and hands the page the worker's answer", async () => {
     answers['content:passkey-request'] = { action: 'frame', nonce: NONCE, mode: 'pick' };
+    document.body.innerHTML = '<input name="search">';
+    const typing = document.querySelector('input')!;
+    typing.focus();
     await load();
     await fromPage({ type: 'request', id: ID, request });
     expect(passkeyHost()).not.toBeNull();
+    // A site may ask with no click: the dialog leaves focus where the person
+    // was typing, so their next key can't pick a passkey.
+    expect(document.activeElement).toBe(typing);
     const result = { kind: 'error', name: 'NotAllowedError' };
     expect(command({ type: 'passkey:result', requestId: ID, result } as FrameCommand)).toEqual({ status: 'delivered' });
     expect(results()).toEqual([{ source: 'weldpass-passkey-content', type: 'result', id: ID, result }]);
     expect(passkeyHost()).toBeNull();
     // Answered once.
     expect(command({ type: 'passkey:result', requestId: ID, result } as FrameCommand)).toEqual({ status: 'refused' });
+  });
+
+  it("lets the browser take a request the worker doesn't answer in time", async () => {
+    let answer: (value: unknown) => void = () => undefined;
+    answers['content:passkey-request'] = new Promise((resolve) => {
+      answer = resolve;
+    });
+    await load();
+    vi.useFakeTimers();
+    try {
+      // `fromPage` settles on timers too: advance them, then wait for it.
+      const asked = fromPage({ type: 'request', id: ID, request });
+      await vi.advanceTimersByTimeAsync(PASSKEY_START_TIMEOUT_MS - 10);
+      await asked;
+      expect(results()).toEqual([]);
+      await vi.advanceTimersByTimeAsync(10);
+      expect(results()).toEqual([{ source: 'weldpass-passkey-content', type: 'result', id: ID, result: { kind: 'native' } }]);
+      expect(types()).not.toContain('content:passkey-abort');
+
+      // The worker answers after all: no dialog, and it forgets the request.
+      answer({ action: 'frame', nonce: NONCE, mode: 'pick' });
+      for (let i = 0; i < 10; i++) await Promise.resolve();
+      expect(passkeyHost()).toBeNull();
+      expect(sent.at(-1)).toEqual({ type: 'content:passkey-abort', requestId: ID });
+      expect(results()).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("lets the page race the browser's own autofill when WeldPass offers it in the menu", async () => {

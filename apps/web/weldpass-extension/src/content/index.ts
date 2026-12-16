@@ -21,7 +21,13 @@
 
 import { evaluateFill, pageContext } from '../lib/fill-policy';
 import { t } from '../lib/i18n';
-import { CONTENT_SOURCE, PAGE_SOURCE, type ContentToPage, type PasskeyResultJson } from '../lib/passkey-wire';
+import {
+  CONTENT_SOURCE,
+  PAGE_SOURCE,
+  PASSKEY_START_TIMEOUT_MS,
+  type ContentToPage,
+  type PasskeyResultJson,
+} from '../lib/passkey-wire';
 import type { ContentRequest, ContentResponses, Envelope, FrameCommand, FrameResult } from '../lib/protocol';
 import { loginFields, scopeOf, submittedLogin, type LoginFields, type Scope } from './detect';
 import { fillLogin, fillNewPasswords, fillOtp } from './fill';
@@ -257,6 +263,21 @@ function toPage(message: ContentToPage): void {
   window.postMessage(message, '/');
 }
 
+const LATE = Symbol('late');
+
+/** `promise`'s value, or `LATE` once `ms` have passed without one. */
+async function beforeDeadline<T>(promise: Promise<T>, ms: number): Promise<T | typeof LATE> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<typeof LATE>((resolve) => {
+    timer = setTimeout(() => resolve(LATE), ms);
+  });
+  try {
+    return await Promise.race([promise, deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function settlePasskey(requestId: string, result: PasskeyResultJson): boolean {
   if (passkey?.requestId !== requestId) return false;
   passkey.frame?.remove();
@@ -272,7 +293,16 @@ async function passkeyRequest(requestId: string, request: unknown): Promise<void
     void send({ type: 'content:passkey-abort', requestId: old });
   }
   passkey = { requestId, frame: null };
-  const start = await send({ type: 'content:passkey-request', requestId, request });
+  const answer = send({ type: 'content:passkey-request', requestId, request });
+  const start = await beforeDeadline(answer, PASSKEY_START_TIMEOUT_MS);
+  if (start === LATE) {
+    // The browser takes it. Once the worker does answer, it forgets what it
+    // registered for this request.
+    if (settlePasskey(requestId, { kind: 'native' })) {
+      void answer.then(() => send({ type: 'content:passkey-abort', requestId }));
+    }
+    return;
+  }
   // Aborted, or replaced, while the worker answered.
   if (passkey?.requestId !== requestId) return;
   if (!start || start.action === 'native') {

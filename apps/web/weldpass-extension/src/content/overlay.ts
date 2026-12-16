@@ -231,7 +231,9 @@ const PASSKEY_SIZE = { width: 380, height: 340 };
 /**
  * The passkey dialog (ADR PASS-013): `passkey.html` framed in the top right
  * corner of the frame that asked, to pick a passkey or save a new one. It
- * takes focus: the site's call came from the person's own click.
+ * never takes focus: a site may ask with no click at all, and a dialog that
+ * took focus while the person typed on the page would take their next Enter
+ * or Space as a pick. They click it, or tab to it.
  */
 export class PasskeyFrame extends Layer {
   constructor(
@@ -245,7 +247,6 @@ export class PasskeyFrame extends Layer {
     this.root.append(iframe);
     this.attach();
     this.reposition();
-    iframe.focus();
   }
 
   reposition(): void {
