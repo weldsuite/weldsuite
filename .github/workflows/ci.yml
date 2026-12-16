@@ -218,6 +218,16 @@ jobs:
         working-directory: rust
         run: |
           cargo clippy --workspace --all-targets --locked -- -D warnings
+      # Its own workspace (Boa's ICU versions clash with the backend's), built
+      # for WebAssembly by crates/codemode/build.rs; checked natively here.
+      - name: The run_code guest
+        working-directory: rust/crates/codemode/guest
+        run: |
+          set -euo pipefail
+          cargo fmt --check
+          cargo deny --config ../../../deny.toml check
+          cargo clippy --all-targets --locked -- -D warnings
+          cargo test --locked
       - name: Build the binary
         working-directory: rust
         run: cargo build -p weldsuite --locked

@@ -21,7 +21,7 @@
  * - `dynamic`: a message that is a variable or an expression. It stays
  *   English; the count and the places are reported.
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 export interface ExtractedMessages {
@@ -44,12 +44,23 @@ export function byCodeUnit(a: string, b: string): number {
   return a > b ? 1 : 0;
 }
 
+/**
+ * A folder that is a Cargo workspace of its own (the MCP server's run_code
+ * guest, `crates/codemode/guest`) isn't the server: its text never reaches an
+ * API error.
+ */
+function isOwnWorkspace(dir: string): boolean {
+  const manifest = path.join(dir, 'Cargo.toml');
+  return existsSync(manifest) && /^\[workspace\]/m.test(readFileSync(manifest, 'utf8'));
+}
+
 function walk(dir: string, out: string[]): void {
   for (const name of readdirSync(dir)) {
     if (name === 'target' || name === 'node_modules' || name === 'tests' || name === 'fixtures') continue;
     const full = path.join(dir, name);
-    if (statSync(full).isDirectory()) walk(full, out);
-    else if (name.endsWith('.rs') && !/(^|_)tests?\.rs$|^db_tests\.rs$|^fake\.rs$/.test(name)) out.push(full);
+    if (statSync(full).isDirectory()) {
+      if (!isOwnWorkspace(full)) walk(full, out);
+    } else if (name.endsWith('.rs') && !/(^|_)tests?\.rs$|^db_tests\.rs$|^fake\.rs$/.test(name)) out.push(full);
   }
 }
 

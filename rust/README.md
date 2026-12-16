@@ -539,6 +539,8 @@ rust/
                         for tests (feature `openapi-contract`), the native apps' OpenAPI files checked
                         against the routes (apps/mobile-shared/README.md)
   crates/catalogs/      entity events, permission keys, flags, API modules (+ Rust flag), origins
+  crates/codemode/      the MCP server's run_code sandbox: Boa built for wasm32-wasip1 (guest/, its own
+                        workspace, built by build.rs) run under wasmtime (ADR API-020)
   crates/auth/          session tokens: an OIDC provider's (WeldID, Zitadel; discovery, fetched JWKS), step-up second factor
   crates/permissions/   @weldsuite/permissions: matching, per-app checks, grants, resolution, route layer
   crates/db/            master DB, workspace → tenant pool, database_url sealing and opening, Postgres errors,

@@ -20,8 +20,8 @@ use std::fmt::Write as _;
 use serde_json::{Map, Value, json};
 use weldsuite_db::MemberWorkspace;
 
-use crate::auth::{MCP_PATH, WORKSPACE_PREFIX, is_workspace_segment};
-use crate::rpc;
+use crate::auth::{WORKSPACE_PREFIX, endpoint_path, is_workspace_segment};
+use crate::{ToolMode, rpc};
 
 /// The most workspaces listed.
 pub(crate) const MAX_LISTED: u64 = 50;
@@ -40,7 +40,8 @@ const INSTRUCTIONS_BY_ADDRESS: &str = "This WeldSuite account belongs to several
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Choice {
     name: String,
-    /// The endpoint for this workspace: `<server>/mcp/w/<slug>`.
+    /// The endpoint for this workspace: `<server>/mcp/w/<slug>`, with
+    /// `/full` when the caller connected for every tool.
     url: String,
 }
 
@@ -49,8 +50,12 @@ struct Choice {
 /// [`crate::auth::authenticate`] in place of an [`crate::McpSession`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct WorkspaceChoice {
-    /// The URL that was called: `<server>/mcp`.
+    /// The URL that was called: `<server>/mcp` or `<server>/mcp/full`.
     endpoint: String,
+    /// `<server>/mcp`, the workspace addresses' stem.
+    stem: String,
+    /// `/full` or nothing, after a workspace's address.
+    suffix: &'static str,
     choices: Vec<Choice>,
     /// Whether connecting again asks which workspace to use
     /// ([`crate::auth::McpAuth::sign_in_asks_workspace`]).
@@ -61,13 +66,22 @@ impl WorkspaceChoice {
     /// `server_url` is the endpoint's origin (`McpAuth::server_url`). A
     /// workspace is selected by its slug, or by its id when the slug can't
     /// be a URL segment as it stands. `sign_in_asks`: connecting again asks
-    /// which workspace to use.
+    /// which workspace to use. `mode`: the tool list the caller connected
+    /// for, kept in the addresses offered.
     pub(crate) fn new(
         server_url: &str,
         workspaces: &[MemberWorkspace],
         sign_in_asks: bool,
+        mode: ToolMode,
     ) -> Self {
-        let endpoint = format!("{}{MCP_PATH}", server_url.trim_end_matches('/'));
+        let origin = server_url.trim_end_matches('/');
+        let endpoint = format!("{origin}{}", endpoint_path(None, mode));
+        let stem = format!("{origin}{}", endpoint_path(None, ToolMode::Compact));
+        let suffix = if mode == ToolMode::Full {
+            crate::auth::FULL_SUFFIX
+        } else {
+            ""
+        };
         let choices = workspaces
             .iter()
             .map(|workspace| {
@@ -78,12 +92,14 @@ impl WorkspaceChoice {
                 };
                 Choice {
                     name: workspace.name.trim().to_owned(),
-                    url: format!("{endpoint}{WORKSPACE_PREFIX}{segment}"),
+                    url: format!("{stem}{WORKSPACE_PREFIX}{segment}{suffix}"),
                 }
             })
             .collect();
         Self {
             endpoint,
+            stem,
+            suffix,
             choices,
             sign_in_asks,
         }
@@ -123,8 +139,8 @@ impl WorkspaceChoice {
         if u64::try_from(self.choices.len()).is_ok_and(|listed| listed >= MAX_LISTED) {
             let _ = write!(
                 text,
-                "\n\nOnly the first {MAX_LISTED} are listed. Any workspace's address is {}{WORKSPACE_PREFIX}<slug>, with the slug from its /w/<slug> address in WeldSuite.",
-                self.endpoint
+                "\n\nOnly the first {MAX_LISTED} are listed. Any workspace's address is {}{WORKSPACE_PREFIX}<slug>{}, with the slug from its /w/<slug> address in WeldSuite.",
+                self.stem, self.suffix
             );
         }
         text
@@ -163,7 +179,7 @@ pub(crate) fn handle(choice: &WorkspaceChoice, message: &Value) -> Value {
     let params = message.get("params").unwrap_or(&empty);
     let outcome = match method {
         "initialize" => {
-            let mut result = rpc::initialize(params);
+            let mut result = rpc::initialize(params, ToolMode::Full);
             if let Some(object) = result.as_object_mut() {
                 object.insert(
                     "instructions".to_owned(),
@@ -231,6 +247,7 @@ mod tests {
                 workspace("ws_2", "beta bv", " Beta BV "),
             ],
             sign_in_asks,
+            ToolMode::Compact,
         )
     }
 
@@ -262,6 +279,31 @@ mod tests {
             "{text}"
         );
         assert!(answer["result"].get("isError").is_none());
+    }
+
+    #[test]
+    fn a_connection_for_every_tool_is_offered_workspaces_for_every_tool() {
+        let full = WorkspaceChoice::new(
+            "https://mcp.example.eu",
+            &[workspace("ws_1", "acme", "Acme")],
+            false,
+            ToolMode::Full,
+        );
+        let answer = handle(
+            &full,
+            &request("tools/call", &json!({ "name": TOOL, "arguments": {} })),
+        );
+        let text = answer["result"]["content"][0]["text"]
+            .as_str()
+            .expect("text");
+        assert!(
+            text.contains("https://mcp.example.eu/mcp/full doesn't say"),
+            "{text}"
+        );
+        assert!(
+            text.contains("- Acme: https://mcp.example.eu/mcp/w/acme/full"),
+            "{text}"
+        );
     }
 
     #[test]
@@ -350,13 +392,15 @@ mod tests {
 
     #[test]
     fn no_workspace_and_many_workspaces_are_said_so() {
-        let none = WorkspaceChoice::new("https://mcp.example.eu", &[], true);
+        let none = WorkspaceChoice::new("https://mcp.example.eu", &[], true, ToolMode::Compact);
         assert!(none.listing().contains("not an active member of any"));
 
         let many: Vec<MemberWorkspace> = (0..MAX_LISTED)
             .map(|i| workspace(&format!("ws_{i}"), &format!("w{i}"), &format!("W{i}")))
             .collect();
-        let listing = WorkspaceChoice::new("https://mcp.example.eu", &many, false).listing();
+        let listing =
+            WorkspaceChoice::new("https://mcp.example.eu", &many, false, ToolMode::Compact)
+                .listing();
         assert!(
             listing.contains("Only the first 50 are listed"),
             "{listing}"

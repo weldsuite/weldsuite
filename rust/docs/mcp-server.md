@@ -3,8 +3,10 @@
 WeldSuite's MCP server (`apps/workers/mcp-server`, `mcp.weldsuite.org` on
 Global) exposes a workspace to AI clients. On the Kubernetes editions it is
 `modules/mcp` (package `weldsuite-mcp`), served by `weldsuite serve` at `/mcp`
-(one server serves every path, OPS-013). The EU values give it a host of its
-own, as Global has: AI clients connect to `https://mcp.<domain>/mcp`, the
+(one server serves every path, OPS-013), and at `/mcp/full` for every tool
+in `tools/list` (see "Compact mode and `run_code`" below). The EU values give
+it a host of its own, as Global has: AI clients connect to
+`https://mcp.<domain>/mcp`, the
 origin `config.mcp.serverUrl` sets and the discovery documents name, and
 that host's ingress routes only `/mcp` and the two `/.well-known/oauth-*`
 paths.
@@ -224,7 +226,8 @@ paths.
   sign in; 0.1.0-alpha.3 (weldsuite/weldid#26) ignores the extension grant.
 - **One resource per URL (RFC 9728).** The 401's `WWW-Authenticate` points
   at the metadata of the URL the client called
-  (`/.well-known/oauth-protected-resource/mcp`, or `…/mcp/w/<workspace>`),
+  (`/.well-known/oauth-protected-resource/mcp`, or `…/mcp/w/<workspace>`,
+  either with `/full`),
   and each document's `resource` is exactly that URL, as §3.3 requires of a
   document found through the challenge. Global's worker points at `…/mcp`
   the same way.
@@ -240,3 +243,35 @@ paths.
   out of `tools/list`, exactly as the worker leaves out a tool the member's
   role cannot use; the README lists them. The TypeScript server's
   `submit_feedback` needed Clerk's secret key and is not offered.
+
+## Compact mode and `run_code`
+
+Every tool's definition, read into an assistant's context before it starts,
+runs to 70,000 tokens and more. So `/mcp` and `/mcp/w/<workspace>` list four
+tools instead (ADR API-020, `src/compact.rs`), and `/mcp/full` and
+`/mcp/w/<workspace>/full` list every tool, as before, for clients that search
+tools themselves. Both take any tool's own name in `tools/call`, and the four.
+Each path has its own resource metadata; the picker keeps `/full` in the
+addresses it offers.
+
+- **`search_tools`** ranks the member's own tool list (the one `/mcp/full`
+  gives) by a query, or picks tools by name, and gives each one's input
+  schema and whether it reads or writes (`src/discovery.rs`).
+- **`call_read_tool`** calls a tool whose `readOnlyHint` is true and refuses
+  the rest; **`call_write_tool`** calls any. The split lets a client ask
+  before writes only, from the annotations.
+- **`run_code`** runs JavaScript in which `weld.call(name, args)` calls a
+  read tool and returns the `/v1` answer as JSON (`Shape::Data` in
+  `src/call.rs`: the same call path, no presentation), and `weld.search` is
+  `search_tools` (`src/code.rs`). Each call counts against the workspace's
+  rate limit. The answer is cut at 24,000 characters.
+
+The sandbox is `crates/codemode`: Boa compiled to `wasm32-wasip1`
+(`crates/codemode/guest`, its own Cargo workspace, built by the crate's
+`build.rs` and embedded), run under wasmtime with fuel, a memory cap and the
+nine WASI functions the guest imports written in memory: no files, network,
+environment or clock. A run replays: the code runs until it waits on calls,
+the host answers them, and the code runs again from the start with the
+answers, until it returns. The clock and random numbers are fixed per run so
+a replay makes the same calls. `WELDSUITE_CODEMODE_GUEST=<file.wasm>` builds
+with a guest built elsewhere.

@@ -38,6 +38,7 @@ weldsuite-books-reports = { path = "modules/books-reports" }
 weldsuite-books-sales-tax = { path = "modules/books-sales-tax" }
 weldsuite-books-tax = { path = "modules/books-tax" }
 weldsuite-catalogs = { path = "crates/catalogs" }
+weldsuite-codemode = { path = "crates/codemode" }
 weldsuite-chat = { path = "modules/chat" }
 weldsuite-chat-domain = { path = "crates/chat-domain" }
 weldsuite-connect-domain = { path = "crates/connect-domain" }
@@ -229,6 +230,9 @@ tracing-subscriber = { version = "0.3.23", default-features = false }
 unicode-normalization = "0.1.26"
 url = "2.5.8"
 uuid = "1.29.0"
+# Runs the run_code guest (crates/codemode): Cranelift, no WASI, no component
+# model, no async.
+wasmtime = { version = "51.0.1", default-features = false, features = ["cranelift", "runtime", "std", "parallel-compilation"] }
 webauthn-rs = "0.6.3"
 
 [workspace.lints.rust]

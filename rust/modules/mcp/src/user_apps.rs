@@ -12,9 +12,13 @@ use http::request::Parts;
 use serde_json::{Map, Value, json};
 
 use crate::annotations::{annotations_for, tool_title};
-use crate::call::{Answer, dispatch, dispatch_with_app, tool_error, tool_result};
+use crate::call::{
+    Answer, Shape, dispatch, dispatch_with_app, is_read_only, refused_write, shaped, tool_error,
+};
+use crate::catalog::catalog;
 use crate::js::{Order, as_text, encode_uri_component, string_of, stringify};
-use crate::present::present;
+use crate::permissions::{Grants, can_use_scope};
+use crate::rpc::grants_of;
 use crate::{McpSession, McpState};
 
 /// The scope that offers WeldApps' tools.
@@ -139,15 +143,34 @@ async fn load(state: &McpState, session: &McpSession, parts: &Parts) -> Vec<AppT
     valid.iter().filter_map(parse_entry).collect()
 }
 
-/// The tools as registered: `<appCode>_<name>`, deduplicated against `taken`.
+/// The tools as registered: `<appCode>_<name>`, deduplicated against the
+/// house tools the member's role may use and each other. `tools/list` and a
+/// call both name them here, so one name is one tool in both.
 pub(crate) async fn registered(
     state: &McpState,
     session: &McpSession,
     parts: &Parts,
-    taken: &mut Vec<String>,
 ) -> Vec<AppTool> {
     let mut tools = load(state, session, parts).await;
-    for tool in &mut tools {
+    name_tools(&mut tools, house_names(&grants_of(session)));
+    tools
+}
+
+/// The names the WeldApps tools must not take: the house tools the member's
+/// role may use, which `tools/list` gives first.
+fn house_names(grants: &Grants) -> Vec<String> {
+    catalog()
+        .tools
+        .iter()
+        .filter(|tool| can_use_scope(grants, &tool.scope))
+        .map(|tool| tool.name.clone())
+        .collect()
+}
+
+/// Name each tool `<appCode>_<name>`, with `_2`, `_3`, ... after a name
+/// already in `taken`.
+fn name_tools(tools: &mut [AppTool], mut taken: Vec<String>) {
+    for tool in tools {
         let base = format!("{}_{}", tool.app_code, tool.name);
         let mut name = base.clone();
         let mut suffix = 2;
@@ -158,7 +181,6 @@ pub(crate) async fn registered(
         taken.push(name.clone());
         tool.registered = name;
     }
-    tools
 }
 
 /// The `properties` entries in their declared order is lost in JSON
@@ -343,17 +365,21 @@ pub(crate) async fn call(
     parts: &Parts,
     name: &str,
     arguments: &Value,
+    shape: Shape,
+    reads_only: bool,
 ) -> Option<Value> {
-    let mut taken: Vec<String> = Vec::new();
-    let tool = registered(state, session, parts, &mut taken)
+    let tool = registered(state, session, parts)
         .await
         .into_iter()
         .find(|tool| tool.registered == name)?;
+    if reads_only && !is_read_only(&tool.definition()) {
+        return Some(refused_write(name));
+    }
     let args = match tool.validate(arguments) {
         Ok(args) => args,
         Err(error) => return Some(error),
     };
-    Some(execute(state, session, parts, &tool, &args).await)
+    Some(execute(state, session, parts, &tool, &args, shape).await)
 }
 
 fn records_path(collection: &str, id: Option<&str>) -> String {
@@ -496,6 +522,7 @@ async fn execute(
     parts: &Parts,
     tool: &AppTool,
     args: &Map<String, Value>,
+    answer_shape: Shape,
 ) -> Value {
     let (method, path, query, body) = match shape(tool, args) {
         Ok(shaped) => shaped,
@@ -534,7 +561,7 @@ async fn execute(
     )
     .await;
     if answer.status == http::StatusCode::NO_CONTENT {
-        return tool_result(&present(&json!({ "data": { "success": true } })));
+        return shaped(answer_shape, json!({ "data": { "success": true } }));
     }
     let text = String::from_utf8_lossy(&answer.body);
     let json: Value = if text.is_empty() {
@@ -567,14 +594,15 @@ async fn execute(
             None => message,
         });
     }
-    tool_result(&present(&json))
+    shaped(answer_shape, json)
 }
 
 #[cfg(test)]
 mod tests {
     use serde_json::{Value, json};
 
-    use super::parse_entry;
+    use super::{AppTool, name_tools, parse_entry};
+    use crate::permissions::Grants;
 
     /// One tool of the app `Stock` per action, as the API lists it.
     fn definition(name: &str, action: Value) -> Value {
@@ -643,5 +671,40 @@ mod tests {
         assert_eq!(definition["name"], "stock_list_items_2");
         assert_eq!(definition["title"], "Stock: List items");
         assert_eq!(definition["annotations"]["title"], "Stock: List items");
+    }
+
+    fn tool(app: &str, name: &str, kind: &str) -> AppTool {
+        parse_entry(&json!({
+            "appCode": app,
+            "appName": app,
+            "name": name,
+            "description": name,
+            "action": { "type": kind, "collection": "items" },
+        }))
+        .expect(name)
+    }
+
+    #[test]
+    fn app_tools_step_around_the_house_tools_the_member_may_use() {
+        let grants = Grants {
+            permissions: vec!["leads:read".to_owned()],
+            denies: Vec::new(),
+        };
+        let house = super::house_names(&grants);
+        assert!(house.contains(&"search_leads".to_owned()));
+        // `search_leads` is the house tool's, so the read tool is
+        // `search_leads_2` and the write tool after it `search_leads_2_2`,
+        // however many times the list is named.
+        for _ in 0..2 {
+            let mut tools = vec![
+                tool("search", "leads", "storage.list"),
+                tool("search", "leads_2", "storage.delete"),
+            ];
+            name_tools(&mut tools, house.clone());
+            let names: Vec<&str> = tools.iter().map(|t| t.registered.as_str()).collect();
+            assert_eq!(names, ["search_leads_2", "search_leads_2_2"]);
+            assert!(crate::call::is_read_only(&tools[0].definition()));
+            assert!(!crate::call::is_read_only(&tools[1].definition()));
+        }
     }
 }

@@ -41,7 +41,7 @@ use weldsuite_kit::{ApiError, Data};
 use weldsuite_ports::workspace_selection::is_challenge;
 use weldsuite_ports::{WorkspaceSelectionDecision, WorkspaceSelectionRequest, WorkspaceSelections};
 
-use crate::auth::{MCP_PATH, WORKSPACE_PREFIX, is_workspace_segment};
+use crate::auth::{is_workspace_segment, parse_endpoint};
 
 /// The most workspaces offered (the picker tool's limit).
 const MAX_LISTED: u64 = crate::picker::MAX_LISTED;
@@ -122,16 +122,13 @@ fn parts(
     }
 }
 
-/// The workspace a `/mcp/w/<workspace>` resource names, by its URL
-/// segment (`workspaces.id`, slug or organization id).
+/// The workspace a `/mcp/w/<workspace>` resource names (`/full` or not), by
+/// its URL segment (`workspaces.id`, slug or organization id).
 fn resource_workspace(resource: &str) -> Option<&str> {
     let (_, rest) = resource.split_once("://")?;
     let path = &rest[rest.find('/')?..];
     let path = path.split(['?', '#']).next().unwrap_or(path);
-    let segment = path
-        .strip_prefix(MCP_PATH)?
-        .strip_prefix(WORKSPACE_PREFIX)?;
-    is_workspace_segment(segment).then_some(segment)
+    parse_endpoint(path).ok()?.0
 }
 
 /// The workspace the page goes on with unasked: the one the resource
@@ -604,8 +601,13 @@ mod tests {
             resource_workspace("https://mcp.example.eu/mcp/w/ws_1?x=1"),
             Some("ws_1")
         );
+        assert_eq!(
+            resource_workspace("https://mcp.example.eu/mcp/w/acme/full"),
+            Some("acme")
+        );
         for resource in [
             "https://mcp.example.eu/mcp",
+            "https://mcp.example.eu/mcp/full",
             "https://mcp.example.eu/mcp/w/",
             "https://mcp.example.eu/other/w/acme",
             "https://mcp.example.eu",

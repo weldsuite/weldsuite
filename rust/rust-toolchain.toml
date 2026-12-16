@@ -4,4 +4,7 @@
 [toolchain]
 channel = "1.99.1"
 components = ["rustfmt", "clippy"]
+# The MCP server's run_code sandbox runs a guest built for WebAssembly
+# (crates/codemode/guest), which crates/codemode/build.rs compiles.
+targets = ["wasm32-wasip1"]
 profile = "minimal"

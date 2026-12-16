@@ -1,0 +1,55 @@
+# The JavaScript side of the MCP server's run_code (crates/codemode): Boa,
+# compiled to WebAssembly (wasm32-wasip1) by crates/codemode/build.rs and run
+# by wasmtime inside the server.
+#
+# Its own workspace, with its own lock file: it is only ever built for
+# WebAssembly, and Boa's ICU pins (icu_normalizer ~2.3) don't unify with the
+# backend's (icu_collator 2.4). CI formats, lints and tests it on its own
+# (.github/workflows/ci.yml, "The run_code guest"). The lints are the
+# backend's.
+
+[workspace]
+
+[package]
+name = "weldsuite-codemode-guest"
+description = "The JavaScript side of the MCP server's run_code: Boa, compiled to WebAssembly and run by weldsuite-codemode, replaying the host's answers to weld.call and weld.search"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99"
+license = "AGPL-3.0-only"
+repository = "https://github.com/weldsuite/weldsuite"
+publish = false
+
+[[bin]]
+name = "codemode-guest"
+path = "src/main.rs"
+
+[dependencies]
+# Pure Rust, so it builds for WebAssembly with no C toolchain. Without its
+# default features: no Temporal and no Intl data.
+boa_engine = { version = "0.22.0", default-features = false }
+serde = { version = "1.0.230", features = ["derive"] }
+# Exact floats: a replayed request must equal the one the code makes again.
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
+
+# What build.rs builds. A panic aborts: the host sees a trap.
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[lints.rust]
+unsafe_code = "forbid"
+unreachable_pub = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+must_use_candidate = "allow"
+dbg_macro = "warn"
+todo = "warn"
+unwrap_used = "warn"

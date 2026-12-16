@@ -44,6 +44,29 @@ pub(crate) fn tool_error(message: &str) -> Value {
     json!({ "content": [{ "type": "text", "text": message }], "isError": true })
 }
 
+/// How a call's answer comes back.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Shape {
+    /// As text the assistant reads (`tools/call`).
+    Presented,
+    /// As the API's JSON answer, in `structuredContent`, for code
+    /// (`run_code`). Errors are the same tool errors.
+    Data,
+}
+
+/// A successful answer in `shape`.
+pub(crate) fn shaped(shape: Shape, json: Value) -> Value {
+    match shape {
+        Shape::Presented => tool_result(&present(&json)),
+        Shape::Data => {
+            let mut result = Map::new();
+            result.insert("content".to_owned(), Value::Array(Vec::new()));
+            result.insert("structuredContent".to_owned(), json);
+            Value::Object(result)
+        }
+    }
+}
+
 /// `tools/call`.
 pub(crate) async fn call_tool(
     state: &McpState,
@@ -57,22 +80,67 @@ pub(crate) async fn call_tool(
         .unwrap_or_default();
     let empty = Value::Object(Map::new());
     let arguments = params.get("arguments").unwrap_or(&empty);
+    call_named(
+        state,
+        session,
+        parts,
+        name,
+        arguments,
+        Shape::Presented,
+        false,
+    )
+    .await
+}
+
+/// Whether a tool's definition says it only reads (`readOnlyHint`): every
+/// house tool sets it from its HTTP method, every WeldApps tool from its
+/// action's.
+pub(crate) fn is_read_only(definition: &Value) -> bool {
+    definition
+        .pointer("/annotations/readOnlyHint")
+        .and_then(Value::as_bool)
+        .unwrap_or(false)
+}
+
+/// The refusal of a tool that changes data, to a call that may only read.
+pub(crate) fn refused_write(name: &str) -> Value {
+    tool_error(&format!(
+        "{name} changes data, so it can't be called here: only tools that read can."
+    ))
+}
+
+/// A house or WeldApps tool by name, its answer in `shape`. `reads_only`:
+/// a tool that changes data is refused, checked on the tool the name
+/// resolves to here.
+pub(crate) async fn call_named(
+    state: &McpState,
+    session: &McpSession,
+    parts: &Parts,
+    name: &str,
+    arguments: &Value,
+    shape: Shape,
+    reads_only: bool,
+) -> Value {
     let grants = grants_of(session);
     if let Some(tool) = catalog().tool(name)
         && can_use_scope(&grants, &tool.scope)
         && state.serves(tool).await
     {
-        let Some(shape) = args_gen::args(name) else {
+        if reads_only && !is_read_only(&tool.definition) {
+            return refused_write(name);
+        }
+        let Some(schema) = args_gen::args(name) else {
             return tool_error(&format!("MCP error -32602: Tool {name} not found"));
         };
-        let args = match validate(name, shape, arguments) {
+        let args = match validate(name, schema, arguments) {
             Ok(args) => args,
             Err(error) => return error,
         };
-        return execute(state, session, parts, tool, &args).await;
+        return execute(state, session, parts, tool, &args, shape).await;
     }
     if can_use_scope(&grants, user_apps::SCOPE)
-        && let Some(result) = user_apps::call(state, session, parts, name, arguments).await
+        && let Some(result) =
+            user_apps::call(state, session, parts, name, arguments, shape, reads_only).await
     {
         return result;
     }
@@ -253,6 +321,7 @@ async fn execute(
     parts: &Parts,
     tool: &Tool,
     args: &Map<String, Value>,
+    shape: Shape,
 ) -> Value {
     let mut path = tool.path.clone();
     let mut consumed: Vec<&str> = Vec::new();
@@ -319,7 +388,7 @@ async fn execute(
             None => {}
         }
     }
-    shape_response(&answer)
+    shape_response(&answer, shape)
 }
 
 /// The remaining inputs as a query string (`URLSearchParams`): an array
@@ -456,9 +525,9 @@ fn error_details(details: Option<&Value>) -> String {
 }
 
 /// `shapeResponse`: an internal answer as a tool result.
-pub(crate) fn shape_response(answer: &Answer) -> Value {
+pub(crate) fn shape_response(answer: &Answer, shape: Shape) -> Value {
     if answer.status == StatusCode::NO_CONTENT {
-        return tool_result(&present(&json!({ "data": { "success": true } })));
+        return shaped(shape, json!({ "data": { "success": true } }));
     }
     let text = String::from_utf8_lossy(&answer.body);
     let json: Value = if text.is_empty() {
@@ -492,7 +561,7 @@ pub(crate) fn shape_response(answer: &Answer) -> Value {
             None => message,
         });
     }
-    tool_result(&present(&json))
+    shaped(shape, json)
 }
 
 #[cfg(test)]

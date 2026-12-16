@@ -59,7 +59,7 @@ use weldsuite_ports::{HttpRequest, OutboundHttp};
 use weldsuite_schema::master::workspaces;
 
 use crate::picker::{self, WorkspaceChoice};
-use crate::{McpSession, McpState};
+use crate::{McpSession, McpState, ToolMode};
 
 /// The scopes every OIDC sign-in asks for (the platform's
 /// `DEFAULT_OIDC_SCOPES`, less Zitadel's roles scope).
@@ -74,6 +74,9 @@ const OPENID_CONFIGURATION_PATH: &str = "/.well-known/openid-configuration";
 pub const MCP_PATH: &str = "/mcp";
 /// What follows [`MCP_PATH`] when the URL names a workspace.
 pub(crate) const WORKSPACE_PREFIX: &str = "/w/";
+/// What ends the endpoint's path for every tool in `tools/list`, for
+/// clients that search tools themselves ([`ToolMode::Full`]).
+pub(crate) const FULL_SUFFIX: &str = "/full";
 /// The access token claim naming the workspace an MCP client's grant is
 /// for, in membership mode: chosen while signing in ([`crate::selection`]),
 /// put there by WeldID's tenant selection. `workspaces.id`, opaque to WeldID.
@@ -94,25 +97,55 @@ pub(crate) fn is_workspace_segment(segment: &str) -> bool {
 
 /// The workspace a request path names: `Ok(None)` for `/mcp`,
 /// `Ok(Some(..))` for `/mcp/w/<workspace>`, `Err(())` for any other path.
+/// Either may end in [`FULL_SUFFIX`].
 fn path_workspace(path: &str) -> Result<Option<&str>, ()> {
+    parse_endpoint(path).map(|(workspace, _)| workspace)
+}
+
+/// The workspace a request path names and the tool list it asks for:
+/// `/mcp` and `/mcp/w/<workspace>` the compact one, either followed by
+/// [`FULL_SUFFIX`] every tool. `/mcp/w/full` is the workspace `full`.
+pub(crate) fn parse_endpoint(path: &str) -> Result<(Option<&str>, ToolMode), ()> {
+    fn workspace(rest: &str) -> Result<Option<&str>, ()> {
+        if rest.is_empty() {
+            return Ok(None);
+        }
+        let segment = rest.strip_prefix(WORKSPACE_PREFIX).ok_or(())?;
+        if is_workspace_segment(segment) {
+            Ok(Some(segment))
+        } else {
+            Err(())
+        }
+    }
     let rest = path.strip_prefix(MCP_PATH).ok_or(())?;
-    if rest.is_empty() {
-        return Ok(None);
+    if let Some(base) = rest.strip_suffix(FULL_SUFFIX)
+        && let Ok(named) = workspace(base)
+    {
+        return Ok((named, ToolMode::Full));
     }
-    let segment = rest.strip_prefix(WORKSPACE_PREFIX).ok_or(())?;
-    if is_workspace_segment(segment) {
-        Ok(Some(segment))
-    } else {
-        Err(())
+    workspace(rest).map(|named| (named, ToolMode::Compact))
+}
+
+/// The endpoint's path for `workspace` and `mode`.
+pub(crate) fn endpoint_path(workspace: Option<&str>, mode: ToolMode) -> String {
+    let mut path = MCP_PATH.to_owned();
+    if let Some(workspace) = workspace {
+        path.push_str(WORKSPACE_PREFIX);
+        path.push_str(workspace);
     }
+    if mode == ToolMode::Full {
+        path.push_str(FULL_SUFFIX);
+    }
+    path
 }
 
 /// The resource a request path is for, as the path RFC 9728 puts after the
-/// well-known suffix: `/mcp`, or `/mcp/w/<workspace>`.
+/// well-known suffix: `/mcp` or `/mcp/w/<workspace>`, either maybe ending in
+/// [`FULL_SUFFIX`].
 fn resource_path(path: &str) -> String {
-    match path_workspace(path) {
-        Ok(Some(workspace)) => format!("{MCP_PATH}{WORKSPACE_PREFIX}{workspace}"),
-        _ => MCP_PATH.to_owned(),
+    match parse_endpoint(path) {
+        Ok((workspace, mode)) => endpoint_path(workspace, mode),
+        Err(()) => MCP_PATH.to_owned(),
     }
 }
 
@@ -379,7 +412,7 @@ pub async fn authenticate(
         return jsonrpc_error(
             StatusCode::NOT_FOUND,
             -32600,
-            "Not found. The MCP endpoint is /mcp, or /mcp/w/<workspace> for one workspace.",
+            "Not found. The MCP endpoint is /mcp, or /mcp/w/<workspace> for one workspace; add /full to either to list every tool.",
         );
     };
     let unauthorized = |message: &str, diagnostic: &str| {
@@ -438,10 +471,13 @@ pub async fn authenticate(
                     .await
                 {
                     Ok(workspaces) => {
+                        let mode =
+                            parse_endpoint(&path).map_or(ToolMode::Compact, |(_, mode)| mode);
                         request.extensions_mut().insert(WorkspaceChoice::new(
                             &auth.server_url,
                             &workspaces,
                             auth.sign_in_asks_workspace,
+                            mode,
                         ));
                         next.run(request).await
                     }
@@ -543,6 +579,9 @@ pub async fn authenticate(
     }
     request.extensions_mut().insert(tenant);
     request.extensions_mut().insert(session);
+    request
+        .extensions_mut()
+        .insert(RequestsPerMinute(plan.requests_per_minute));
     next.run(request).await
 }
 
@@ -559,6 +598,11 @@ async fn workspace_name(state: &McpState, tenant: &Tenant) -> String {
         .flatten()
         .unwrap_or_default()
 }
+
+/// The workspace plan's requests a minute (`None`: unlimited), for
+/// `run_code`, whose calls count one by one ([`crate::code`]).
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct RequestsPerMinute(pub(crate) Option<i64>);
 
 /// The workspace's requests a minute, from its plan, counted with its API
 /// keys' requests on the same counter
@@ -683,40 +727,52 @@ async fn authorization_server(auth: &McpAuth) -> Response {
 /// The discovery documents, unauthenticated, at their root paths. Each
 /// protected-resource document answers for the URL it was looked up for
 /// (RFC 9728 §3.3): the bare one for the origin, `…/mcp` for the endpoint,
-/// `…/mcp/w/<workspace>` for one workspace's endpoint.
+/// `…/mcp/w/<workspace>` for one workspace's endpoint, and each of those
+/// two followed by [`FULL_SUFFIX`].
 pub fn well_known_router(auth: Arc<McpAuth>) -> Router {
     let preflight = || async { metadata_cors(StatusCode::NO_CONTENT.into_response()) };
-    let (a, b, c, d) = (
-        Arc::clone(&auth),
-        Arc::clone(&auth),
-        Arc::clone(&auth),
-        auth,
-    );
+    let endpoint = |auth: &Arc<McpAuth>, mode: ToolMode| {
+        let auth = Arc::clone(auth);
+        get(move || async move { protected_resource(&auth, &endpoint_path(None, mode)) })
+            .options(preflight)
+    };
+    let workspace_endpoint = |auth: &Arc<McpAuth>, mode: ToolMode| {
+        let auth = Arc::clone(auth);
+        get(
+            move |axum::extract::Path(workspace): axum::extract::Path<String>| async move {
+                if !is_workspace_segment(&workspace) {
+                    return metadata_cors(StatusCode::NOT_FOUND.into_response());
+                }
+                protected_resource(&auth, &endpoint_path(Some(&workspace), mode))
+            },
+        )
+        .options(preflight)
+    };
+    let root = Arc::clone(&auth);
     Router::new()
         .route(
             PROTECTED_RESOURCE_PATH,
-            get(move || async move { protected_resource(&a, "") }).options(preflight),
+            get(move || async move { protected_resource(&root, "") }).options(preflight),
         )
         .route(
             "/.well-known/oauth-protected-resource/mcp",
-            get(move || async move { protected_resource(&b, MCP_PATH) }).options(preflight),
+            endpoint(&auth, ToolMode::Compact),
+        )
+        .route(
+            "/.well-known/oauth-protected-resource/mcp/full",
+            endpoint(&auth, ToolMode::Full),
         )
         .route(
             "/.well-known/oauth-protected-resource/mcp/w/{workspace}",
-            get(
-                move |axum::extract::Path(workspace): axum::extract::Path<String>| async move {
-                    if !is_workspace_segment(&workspace) {
-                        return metadata_cors(StatusCode::NOT_FOUND.into_response());
-                    }
-                    let path = format!("{MCP_PATH}{WORKSPACE_PREFIX}{workspace}");
-                    protected_resource(&d, &path)
-                },
-            )
-            .options(preflight),
+            workspace_endpoint(&auth, ToolMode::Compact),
+        )
+        .route(
+            "/.well-known/oauth-protected-resource/mcp/w/{workspace}/full",
+            workspace_endpoint(&auth, ToolMode::Full),
         )
         .route(
             AUTHORIZATION_SERVER_PATH,
-            get(move || async move { authorization_server(&c).await }).options(preflight),
+            get(move || async move { authorization_server(&auth).await }).options(preflight),
         )
 }
 
@@ -1094,6 +1150,25 @@ mod workspace_tests {
     #[test]
     fn a_workspace_url_names_one_workspace_in_unreserved_characters() {
         assert_eq!(path_workspace("/mcp"), Ok(None));
+        assert_eq!(parse_endpoint("/mcp"), Ok((None, ToolMode::Compact)));
+        assert_eq!(parse_endpoint("/mcp/full"), Ok((None, ToolMode::Full)));
+        assert_eq!(
+            parse_endpoint("/mcp/w/acme/full"),
+            Ok((Some("acme"), ToolMode::Full))
+        );
+        // A workspace called `full`.
+        assert_eq!(
+            parse_endpoint("/mcp/w/full"),
+            Ok((Some("full"), ToolMode::Compact))
+        );
+        assert_eq!(
+            parse_endpoint("/mcp/w/full/full"),
+            Ok((Some("full"), ToolMode::Full))
+        );
+        assert_eq!(parse_endpoint("/mcp/fully"), Err(()));
+        assert_eq!(parse_endpoint("/mcp/full/full"), Err(()));
+        assert_eq!(resource_path("/mcp/w/acme/full"), "/mcp/w/acme/full");
+        assert_eq!(resource_path("/mcp/full"), "/mcp/full");
         assert_eq!(path_workspace("/mcp/w/ws_01HX"), Ok(Some("ws_01HX")));
         assert_eq!(path_workspace("/mcp/w/acme-bv"), Ok(Some("acme-bv")));
         for path in [
