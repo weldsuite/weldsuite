@@ -76,6 +76,9 @@ import {
 } from '@weldsuite/ui/components/dropdown-menu';
 import { RemoveDomainDialog } from '@/app/weldhost/components/remove-domain-dialog';
 import { canRemoveDomain } from '@/app/weldhost/lib/domain-removal';
+import { RenewDomainDialog } from '@/app/weldhost/components/renew-domain-dialog';
+import { canRenewDomain } from '@/app/weldhost/lib/domain-renewal';
+import { isFeatureAvailable } from '@/lib/edition';
 
 type DomainContact = Partial<ContactInput>;
 
@@ -181,6 +184,9 @@ export function DomainDetailContent({
   const { can, isOwner } = usePermissions();
   const canRemove = (isOwner || can('domains:delete')) && canRemoveDomain(domain);
   const [removeOpen, setRemoveOpen] = useState(false);
+  const [renewOpen, setRenewOpen] = useState(false);
+  const canRenew =
+    (isOwner || can('domains:update')) && canRenewDomain(domain) && isFeatureAvailable('domain-purchase');
   const status = statusPill[domain.status] ?? statusPill.active;
 
   useEffect(() => {
@@ -194,6 +200,10 @@ export function DomainDetailContent({
     }
     if (searchParams.get('settings_error')) {
       toast.error(td.settingsError);
+      window.history.replaceState({}, '', `/weldhost/domains/${domain.id}`);
+    }
+    if (searchParams.get('renewal') === 'success') {
+      toast.success(td.renewPaymentReceived);
       window.history.replaceState({}, '', `/weldhost/domains/${domain.id}`);
     }
     if (searchParams.get('external_added')) {
@@ -527,6 +537,12 @@ export function DomainDetailContent({
                   <ExternalLink className="h-4 w-4 mr-0.5" />
                   {td.visitDomain}
                 </DropdownMenuItem>
+                {canRenew && (
+                  <DropdownMenuItem onSelect={() => setRenewOpen(true)}>
+                    <RefreshCcw className="h-4 w-4 mr-0.5" />
+                    {td.renewNow}
+                  </DropdownMenuItem>
+                )}
                 {canRemove && (
                   <DropdownMenuItem
                     className="text-destructive focus:text-destructive"
@@ -538,6 +554,7 @@ export function DomainDetailContent({
                 )}
               </DropdownMenuContent>
             </DropdownMenu>
+            <RenewDomainDialog domain={renewOpen ? domain : null} onOpenChange={setRenewOpen} />
             <RemoveDomainDialog
               domain={removeOpen ? domain : null}
               onOpenChange={setRemoveOpen}

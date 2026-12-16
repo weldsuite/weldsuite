@@ -906,6 +906,7 @@ mod tests {
             digipoort: false,
             books_public_link: true,
             phone_numbers: false,
+            domain_purchase: false,
             mobile_min_versions: [("weldpass".to_owned(), "2.0.0".to_owned())]
                 .into_iter()
                 .collect(),

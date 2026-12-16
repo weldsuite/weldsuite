@@ -56,7 +56,6 @@ export const apiErrors: Record<string, string> = {
   "Storage binding not configured": "Opslagkoppeling is niet geconfigureerd",
   "Storage is not configured": "Opslag is niet geconfigureerd",
   "Storefront keys are not available on this server": "Storefront-sleutels zijn niet beschikbaar op deze server",
-  "Stripe is not configured": "Stripe is niet geconfigureerd",
   "Sub-agent not found: {0}": "Subagent niet gevonden: {0}",
   "Submitted ports cannot be cancelled via API — contact support to coordinate with the carrier": "Ingediende porteringen kunnen niet via de API worden geannuleerd — neem contact op met support om af te stemmen met de provider",
   "Subscription": "Abonnement",

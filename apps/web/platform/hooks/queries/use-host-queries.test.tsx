@@ -1,21 +1,24 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { ApiError } from '@weldsuite/api-client';
 import {
   hostKeys,
   useRefreshZoneStatus,
+  useRenewDomain,
   zoneStatusRefetchInterval,
   type RefreshZoneStatusResponse,
 } from './use-host-queries';
 
 const refreshZoneStatusMock = vi.fn();
+const renewMock = vi.fn();
 
 vi.mock('@/lib/api/use-app-api', () => ({
   useAppApi: () => ({
     domains: {
       refreshZoneStatus: (...args: unknown[]) => refreshZoneStatusMock(...args),
+      renew: (...args: unknown[]) => renewMock(...args),
     },
   }),
 }));
@@ -140,5 +143,40 @@ describe('zoneStatusRefetchInterval', () => {
     expect(zoneStatusRefetchInterval(undefined, new ApiError('Could not reach Hetzner.', 503))).toBe(20_000);
     expect(zoneStatusRefetchInterval(undefined, new Error('offline'))).toBe(20_000);
     expect(zoneStatusRefetchInterval(undefined, null)).toBe(20_000);
+  });
+});
+
+describe('useRenewDomain', () => {
+  beforeEach(() => {
+    renewMock.mockReset();
+  });
+
+  it('answers how the renewal went, and refreshes the domain, the list and the dashboard', async () => {
+    renewMock.mockResolvedValue({ data: { id: 'dom_1', renewal: 'pending' } });
+    const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+    const invalidateSpy = vi.spyOn(client, 'invalidateQueries');
+    const { result } = renderHook(() => useRenewDomain(), { wrapper: createWrapper(client) });
+
+    let answer: unknown;
+    await act(async () => {
+      answer = await result.current.mutateAsync('dom_1');
+    });
+
+    expect(renewMock).toHaveBeenCalledWith('dom_1');
+    expect(answer).toEqual({ id: 'dom_1', renewal: 'pending' });
+    const keys = invalidateSpy.mock.calls.map((call) => (call[0] as { queryKey: unknown[] }).queryKey);
+    expect(keys).toEqual([hostKeys.domain('dom_1'), hostKeys.domains(), hostKeys.dashboard()]);
+  });
+
+  it('refreshes nothing when the renewal is refused', async () => {
+    renewMock.mockRejectedValue(new Error('declined'));
+    const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+    const invalidateSpy = vi.spyOn(client, 'invalidateQueries');
+    const { result } = renderHook(() => useRenewDomain(), { wrapper: createWrapper(client) });
+
+    await act(async () => {
+      await expect(result.current.mutateAsync('dom_1')).rejects.toThrow('declined');
+    });
+    expect(invalidateSpy).not.toHaveBeenCalled();
   });
 });

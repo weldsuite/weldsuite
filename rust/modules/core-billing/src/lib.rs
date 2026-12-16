@@ -40,6 +40,10 @@
 //! - **Add-ons ride on the plan** ([`addons`]): WeldReach inboxes, €8.00
 //!   each per month, billed on every anchor; one added between anchors is
 //!   charged at once for the rest of the month.
+//! - **WeldHost's domains** ([`domains`], ADR HOST-009): a registration is
+//!   a one-off payment on the hosted checkout, a renewal a charge on the
+//!   mandate (or a hosted checkout without one), both invoiced like a plan;
+//!   the host module registers or renews the domain once Mollie says paid.
 //! - **The credit wallet** (ADR BILL-018, `wallet`): the renewal job emails
 //!   the billing owners when the plan's credits, or all credits, run out,
 //!   and tops up a wallet with auto top-up on that ran low, on the mandate,
@@ -52,6 +56,7 @@ mod account;
 pub mod addons;
 mod buyer;
 mod credits;
+pub mod domains;
 pub mod engine;
 pub mod lines;
 pub mod moved;
@@ -87,6 +92,10 @@ use weldsuite_ports::{BoxFuture, DynFileStore, Identity, OutboundHttp};
 pub use access::{BillingError, BillingResult, Caller};
 pub use addons::{InboxBilling, InboxCharge, charge_inbox_added, inbox_billing, inbox_line};
 pub use buyer::BillingDetails;
+pub use domains::{
+    DomainChargeRequest, DomainCheckoutStarted, DomainLineInput, DomainPaymentKind,
+    DomainRenewalCharged, DomainReturn, charge_domain_renewal, domain_checkout, refresh_payment,
+};
 pub use lines::{Charge, Line, LineKind};
 pub use moved::MovedAccount;
 pub use notify::{

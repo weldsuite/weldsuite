@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { HostEntityFormLayout, type HostFormSection, type HostSummaryField } from '../../components/host-entity-form-layout';
 import { DomainAvailabilityChecker, type TransformedDomainResult } from '../../components/domain-availability-checker';
 import { Search, ChevronDown, ChevronRight, ChevronUp } from 'lucide-react';
@@ -12,6 +12,10 @@ import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useI18n } from '@/lib/i18n/provider';
 import { formatDomainPrice } from '../../lib/format-domain-price';
 import { MAX_CHECKOUT_DOMAINS } from '@weldsuite/core-api-client/schemas/domains';
+import { useBillingDetailsGate } from '@/hooks/use-billing-details-gate';
+import { useWorkspaceSettings } from '@/hooks/queries/use-settings-queries';
+import { BillingDetailsDialog } from '@/app/settings/billing/billing-details-dialog';
+import { billingDetailsFromSettings, type WorkspaceBillingSettings } from '@/app/settings/billing/billing-details';
 
 export function DomainRegistrationClient() {
   const { t, language, plural } = useI18n();
@@ -34,6 +38,13 @@ export function DomainRegistrationClient() {
   ]);
 
   const { domains: domainsApi } = useAppApi();
+  const { data: settingsData } = useWorkspaceSettings();
+  const billingDetails = useMemo(
+    () => billingDetailsFromSettings(settingsData?.data as WorkspaceBillingSettings | null | undefined),
+    [settingsData],
+  );
+  // A purchase is refused until the workspace's billing details are complete.
+  const detailsGate = useBillingDetailsGate(tr.billingDetailsRequired);
   const [selectedDomains, setSelectedDomains] = useState<TransformedDomainResult[]>([]);
   const [autoRenew] = useState(true);
   const [isPending, setIsPending] = useState(false);
@@ -91,9 +102,7 @@ export function DomainRegistrationClient() {
     });
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
+  const startCheckout = async () => {
     if (selectedDomains.length === 0) {
       toast.error(tr.selectAtLeastOne);
       return;
@@ -101,6 +110,7 @@ export function DomainRegistrationClient() {
 
     setIsPending(true);
     try {
+      // Mollie's hosted checkout; it adds VAT to the catalogue prices.
       const response = await domainsApi.checkout({
         domains: selectedDomains.map((d) => d.domain_name),
         autoRenew,
@@ -120,9 +130,16 @@ export function DomainRegistrationClient() {
         redirectToCheckout(checkoutUrl);
       }, 1000);
     } catch (error) {
-      toast.error(checkoutErrorMessage(error, t.host.purchase.checkoutFailed));
       setIsPending(false);
+      // Missing billing details: collect them, then run the checkout again.
+      if (detailsGate.intercept(error, () => void startCheckout())) return;
+      toast.error(checkoutErrorMessage(error, t.host.purchase.checkoutFailed));
     }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    void startCheckout();
   };
 
   // Initial hero state - Exact Vercel style
@@ -218,7 +235,7 @@ export function DomainRegistrationClient() {
     );
   }
 
-  // Stripe checkout is single-currency, so the cart takes whichever currency
+  // A Mollie payment is single-currency, so the cart takes whichever currency
   // the selected domains carry.
   const cartCurrency = selectedDomains.find((d) => d.currency)?.currency ?? null;
 
@@ -248,9 +265,10 @@ export function DomainRegistrationClient() {
         );
       })}
       <div className="flex items-center justify-between pt-2 border-t border-input">
-        <span className="text-sm font-semibold">{tr.total}</span>
+        <span className="text-sm font-semibold">{tr.total} <span className="text-xs font-normal text-muted-foreground">({tr.exclVat})</span></span>
         <span className="text-sm font-semibold">{totalFormatted}</span>
       </div>
+      <p className="text-xs text-muted-foreground">{tr.vatNote}</p>
       <Button
         onClick={handleSubmit}
         disabled={isPending || selectedDomains.length === 0}
@@ -285,7 +303,11 @@ export function DomainRegistrationClient() {
 
   const summaryBottomFields: HostSummaryField[] = [
     {
-      label: <span className="text-base">{tr.total}</span>,
+      label: (
+        <span className="text-base">
+          {tr.total} <span className="text-xs font-normal text-muted-foreground">({tr.exclVat})</span>
+        </span>
+      ),
       value: <span className="text-base font-semibold">{totalFormatted}</span>,
       bordered: false,
     },
@@ -364,6 +386,7 @@ export function DomainRegistrationClient() {
   ) : null;
 
   return (
+    <>
     <HostEntityFormLayout
       title={tr.title}
       subtitle={tr.subtitle}
@@ -378,5 +401,7 @@ export function DomainRegistrationClient() {
       submitVariant="default"
       showBackButton={false}
     />
+    <BillingDetailsDialog {...detailsGate.dialogProps} details={billingDetails} />
+    </>
   );
 }

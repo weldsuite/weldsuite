@@ -1,24 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
+import { ApiError } from '@weldsuite/api-client';
 import { en } from '@weldsuite/i18n/locales/en';
 import {
   checkoutErrorMessage,
   normalizePurchaseStatus,
   pollMultipleRegistrationStatuses,
+  renewErrorMessage,
   type CheckStatusFn,
   type RawDomainPurchaseStatus,
 } from './domain-purchase-client';
 
 describe('checkoutErrorMessage', () => {
   const fallback = 'Checkout failed';
-
-  it('never surfaces the missing Stripe customer / billing-setup error', () => {
-    expect(
-      checkoutErrorMessage(
-        new Error('Workspace has no Stripe customer — complete billing setup first'),
-        fallback,
-      ),
-    ).toBe(fallback);
-  });
 
   it('passes through other API errors', () => {
     expect(
@@ -31,6 +24,29 @@ describe('checkoutErrorMessage', () => {
 
   it('uses the fallback when the error is not an Error', () => {
     expect(checkoutErrorMessage('nope', fallback)).toBe(fallback);
+  });
+});
+
+describe('renewErrorMessage', () => {
+  const messages = { paymentRequired: 'declined', unavailable: 'unavailable', fallback: 'failed' };
+  const apiError = (status: number, code: string, message: string) =>
+    new ApiError(message, status, { error: { code, message } });
+
+  it('explains a refused mandate charge', () => {
+    expect(renewErrorMessage(apiError(402, 'PAYMENT_REQUIRED', 'x'), messages)).toBe('declined');
+  });
+
+  it('explains an unavailable purchase flow', () => {
+    expect(renewErrorMessage(apiError(503, 'DOMAIN_PURCHASE_UNAVAILABLE', 'x'), messages)).toBe(
+      'unavailable',
+    );
+  });
+
+  it('keeps the API message for other errors and falls back otherwise', () => {
+    expect(renewErrorMessage(apiError(400, 'VALIDATION_ERROR', 'External domain'), messages)).toBe(
+      'External domain',
+    );
+    expect(renewErrorMessage('nope', messages)).toBe('failed');
   });
 });
 

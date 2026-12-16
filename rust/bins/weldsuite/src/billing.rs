@@ -1,7 +1,8 @@
 //! Plan billing's handle on the app (ADR BILL-014): the state of
 //! `weldsuite-core-billing` from the environment, the one Mollie webhook it
-//! shares with BILL-013's credit top-up, the WeldBooks invoice issuer, and
-//! the billing owners' emails over system mail.
+//! shares with BILL-013's credit top-up and WeldHost's domains (ADR
+//! HOST-009), the WeldBooks invoice issuer, and the billing owners' emails
+//! over system mail.
 //!
 //! On when `BILLING_PROVIDER=mollie` (`BillingSettings`); a deployment that
 //! sets it but lacks a setting doesn't start (`crate::edition`).
@@ -128,6 +129,7 @@ pub(crate) fn webhook(state: &AppState, billing: BillingState) -> Router<AppStat
     let hook = Hook {
         billing,
         top_up: crate::routes::credit_top_up_configured(state),
+        host: Arc::new(crate::routes::host::host_state(state)),
     };
     Router::new().route(WEBHOOK_PATH, post(mollie_webhook).with_state(hook))
 }
@@ -136,6 +138,8 @@ pub(crate) fn webhook(state: &AppState, billing: BillingState) -> Router<AppStat
 struct Hook {
     billing: BillingState,
     top_up: bool,
+    /// WeldHost, which registers or renews a paid domain (ADR HOST-009).
+    host: Arc<weldsuite_host::HostState>,
 }
 
 /// Mollie posts `id=tr_…`; the payment is read back, never taken from the
@@ -184,10 +188,18 @@ async fn mollie_webhook(State(hook): State<Hook>, body: Bytes) -> Response {
             Err(error) => Err(error.to_string()),
         }
     } else {
-        weldsuite_core_billing::settle_payment(&hook.billing, &payment, OffsetDateTime::now_utc())
-            .await
-            .map(|settled| format!("{settled:?}"))
-            .map_err(|error| format!("{error:?}"))
+        match weldsuite_core_billing::settle_payment(
+            &hook.billing,
+            &payment,
+            OffsetDateTime::now_utc(),
+        )
+        .await
+        {
+            Ok(settled) => settle_domain(&hook.host, &payment, &settled)
+                .await
+                .map(|()| format!("{settled:?}")),
+            Err(error) => Err(format!("{error:?}")),
+        }
     };
     match result {
         Ok(settled) => {
@@ -198,6 +210,160 @@ async fn mollie_webhook(State(hook): State<Hook>, body: Bytes) -> Response {
             tracing::error!(error, payment = %id, "mollie: not settled, Mollie retries");
             StatusCode::INTERNAL_SERVER_ERROR.into_response()
         }
+    }
+}
+
+/// A WeldHost domain's payment, once its charge is settled: registers or
+/// renews the domains it paid for, or drops an order that won't be paid.
+/// `Err` to have Mollie call again (the registrar or the DNS host was
+/// unreachable).
+async fn settle_domain(
+    host: &weldsuite_host::HostState,
+    payment: &weldsuite_mollie::Payment,
+    settled: &weldsuite_core_billing::Settled,
+) -> Result<(), String> {
+    if matches!(settled, weldsuite_core_billing::Settled::Ignored(_)) {
+        return Ok(());
+    }
+    let Some(domain) = weldsuite_host::DomainPayment::from_mollie(
+        &payment.id,
+        payment.status.as_str(),
+        &payment.metadata,
+    ) else {
+        return Ok(());
+    };
+    weldsuite_host::settle_domain_payment(host, &domain).await
+}
+
+// ── WeldHost domains ────────────────────────────────────────────────────────
+
+/// Plan billing as WeldHost uses it (ADR HOST-009): domains are paid on
+/// Mollie's hosted checkout, renewals charged on the mandate, and each paid
+/// charge invoiced in WeldBooks.
+pub(crate) fn domain_billing(billing: BillingState) -> Arc<dyn weldsuite_host::DomainBilling> {
+    Arc::new(DomainInvoicing { billing })
+}
+
+struct DomainInvoicing {
+    billing: BillingState,
+}
+
+fn domain_kind(
+    kind: weldsuite_host::DomainPaymentKind,
+) -> weldsuite_core_billing::DomainPaymentKind {
+    match kind {
+        weldsuite_host::DomainPaymentKind::Registration => {
+            weldsuite_core_billing::DomainPaymentKind::Registration
+        }
+        weldsuite_host::DomainPaymentKind::Renewal => {
+            weldsuite_core_billing::DomainPaymentKind::Renewal
+        }
+    }
+}
+
+fn domain_lines(
+    lines: &[weldsuite_host::DomainLine],
+) -> Vec<weldsuite_core_billing::DomainLineInput> {
+    lines
+        .iter()
+        .map(|line| weldsuite_core_billing::DomainLineInput {
+            domain: line.domain.clone(),
+            net: line.net,
+        })
+        .collect()
+}
+
+impl weldsuite_host::DomainBilling for DomainInvoicing {
+    fn checkout<'a>(
+        &'a self,
+        http: Option<OutboundHttp>,
+        charge: weldsuite_host::DomainCharge<'a>,
+        back: weldsuite_host::CheckoutReturn<'a>,
+    ) -> BoxFuture<'a, Result<weldsuite_host::StartedCheckout, weldsuite_host::BillingRefusal>>
+    {
+        Box::pin(async move {
+            let lines = domain_lines(charge.lines);
+            let request = weldsuite_core_billing::DomainChargeRequest {
+                workspace_id: charge.workspace_id,
+                user_id: charge.user_id,
+                kind: domain_kind(charge.kind),
+                order_id: charge.order_id,
+                domain_ids: charge.domain_ids,
+                lines: &lines,
+                currency: charge.currency,
+            };
+            let back = weldsuite_core_billing::DomainReturn {
+                success_path: back.success_path,
+                cancel_path: back.cancel_path,
+            };
+            weldsuite_core_billing::domain_checkout(&self.billing, http, &request, &back)
+                .await
+                .map(|started| weldsuite_host::StartedCheckout {
+                    checkout_url: started.checkout_url,
+                    payment_id: started.payment_id,
+                })
+                .map_err(|error| Box::new(error.respond()))
+        })
+    }
+
+    fn charge_renewal<'a>(
+        &'a self,
+        http: Option<OutboundHttp>,
+        charge: weldsuite_host::DomainCharge<'a>,
+    ) -> BoxFuture<'a, Result<weldsuite_host::RenewalCharge, weldsuite_host::BillingRefusal>> {
+        Box::pin(async move {
+            let lines = domain_lines(charge.lines);
+            let request = weldsuite_core_billing::DomainChargeRequest {
+                workspace_id: charge.workspace_id,
+                user_id: charge.user_id,
+                kind: domain_kind(charge.kind),
+                order_id: charge.order_id,
+                domain_ids: charge.domain_ids,
+                lines: &lines,
+                currency: charge.currency,
+            };
+            let charged =
+                weldsuite_core_billing::charge_domain_renewal(&self.billing, http, &request)
+                    .await
+                    .map_err(|error| Box::new(error.respond()))?;
+            Ok(match charged {
+                weldsuite_core_billing::DomainRenewalCharged::Paid { payment_id } => {
+                    weldsuite_host::RenewalCharge::Paid { payment_id }
+                }
+                weldsuite_core_billing::DomainRenewalCharged::Pending { payment_id } => {
+                    weldsuite_host::RenewalCharge::Pending { payment_id }
+                }
+                weldsuite_core_billing::DomainRenewalCharged::NoMandate => {
+                    weldsuite_host::RenewalCharge::NoMandate
+                }
+                weldsuite_core_billing::DomainRenewalCharged::Refused { .. } => {
+                    weldsuite_host::RenewalCharge::Refused
+                }
+            })
+        })
+    }
+
+    fn refresh<'a>(
+        &'a self,
+        payment_id: &'a str,
+    ) -> BoxFuture<'a, Result<Option<weldsuite_host::DomainPayment>, weldsuite_host::BillingRefusal>>
+    {
+        Box::pin(async move {
+            let refreshed =
+                weldsuite_core_billing::refresh_payment(&self.billing, None, payment_id)
+                    .await
+                    .map_err(|error| Box::new(error.respond()))?;
+            Ok(refreshed.and_then(|(payment, settled)| {
+                if matches!(settled, weldsuite_core_billing::Settled::Ignored(_)) {
+                    return None;
+                }
+                weldsuite_host::DomainPayment::from_mollie(
+                    &payment.id,
+                    payment.status.as_str(),
+                    &payment.metadata,
+                )
+            }))
+        })
     }
 }
 

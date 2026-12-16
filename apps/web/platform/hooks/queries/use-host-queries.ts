@@ -134,7 +134,27 @@ export function useDnsRecords(domainId: string, enabled = true) {
       qc.invalidateQueries({ queryKey: hostKeys.domains() });
     },
   });
-}/** Remove a domain from the workspace (the backend refuses one a WeldReach mailbox still uses). */
+}
+
+/**
+ * Renew a Realtime Register domain for a year. The answer says how: `checkout`
+ * (no Mollie mandate: redirect to `checkoutUrl`), `pending` (charged, renews
+ * once the payment clears) or `renewed`.
+ */
+export function useRenewDomain() {
+  const { domains } = useAppApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (domainId: string) => (await domains.renew(domainId)).data,
+    onSuccess: (_data, domainId) => {
+      void qc.invalidateQueries({ queryKey: hostKeys.domain(domainId) });
+      void qc.invalidateQueries({ queryKey: hostKeys.domains() });
+      void qc.invalidateQueries({ queryKey: hostKeys.dashboard() });
+    },
+  });
+}
+
+/** Remove a domain from the workspace (the backend refuses one a WeldReach mailbox still uses). */
 export function useDeleteDomain() {
   const { domains } = useAppApi();
   const qc = useQueryClient();

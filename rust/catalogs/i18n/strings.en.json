@@ -1,5 +1,10 @@
 {
   "billing.date": "{d} {month} {y}",
+  "billing.domain.registration": "Domain registration: {domain} (1 year)",
+  "billing.domain.renewal": "Domain renewal: {domain} (1 year)",
+  "billing.domain.renewalNeeded.noPaymentMethod": "Auto-renew could not charge {domain}: there is no saved payment method. Renew it now from WeldHost so it does not expire on {date}.",
+  "billing.domain.renewalNeeded.refused": "The renewal charge for {domain} did not go through. Check the payment method in Billing, then renew it from WeldHost before {date}.",
+  "billing.domain.renewalNeeded.title": "Renew {domain} before {date}",
   "billing.inboxRestOfMonth": "WeldReach inbox, rest of the month",
   "billing.inboxes": "WeldReach inboxes",
   "billing.invoiceNote": "Paid through Mollie ({payment}). Workspace: {workspace}.",

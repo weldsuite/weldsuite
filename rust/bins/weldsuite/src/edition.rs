@@ -19,6 +19,8 @@
 //!   WeldPanel's store (`S3_BUCKET_PANEL`); [`SSO_CONNECTIONS_FEATURE`],
 //!   unless WeldID is the identity provider (`IDENTITY_PROVIDER=weldid`);
 //!   [`PHONE_NUMBER_PURCHASE_FEATURE`], without DIDWW (`DIDWW_*`);
+//!   [`DOMAIN_PURCHASE_FEATURE`], without plan billing, Realtime Register,
+//!   its contact handle and Hetzner's DNS;
 //!   [`BOOKS_PUBLIC_LINK_FEATURE`], without the pay portal's address
 //!   (`PAY_PORTAL_PUBLIC_URL`); and [`OUTSIDE_EU_SERVICES_FEATURE`], unless
 //!   this is the EU edition.
@@ -89,11 +91,6 @@ pub(crate) const UNAVAILABLE_FEATURES: &[&str] = &[
     // by hand and marked as filed (`POST …/filings/:id/submit` answers
     // DIGIPOORT_NOT_CONFIGURED, as the worker without the binding does).
     "payroll-digipoort",
-    // WeldHost: buying and renewing domains charge through Stripe, which
-    // stays with Global (`POST /api/domains/checkout` and `/:id/renew` answer
-    // "Stripe is not configured", as the worker without the key does).
-    // Managing, transferring and external domains stay available.
-    "domain-purchase",
     // WeldMeet transcripts and summaries: Whisper and the summary model run in
     // the worker's MEETING_AI Workflow, and the video provider's own
     // transcript and summary are RealtimeKit's. `POST …/recording/transcribe`
@@ -207,6 +204,29 @@ pub(crate) const COLLAB_ROOMS_FEATURE: &str = "collab-rooms";
 /// the routes answer 503 `TELEPHONY_UNAVAILABLE`, so the platform hides the
 /// purchase. Whether production offers it is a deploy setting.
 pub(crate) const PHONE_NUMBER_PURCHASE_FEATURE: &str = "phone-number-purchase";
+
+/// WeldHost: buying and renewing domains (ADR HOST-009). A domain is paid
+/// through plan billing's Mollie account (`BILLING_PROVIDER=mollie`),
+/// registered at Realtime Register (`REALTIME_REGISTER_API_KEY`,
+/// `REALTIME_REGISTER_CUSTOMER`) with the platform's contact handle
+/// (`REALTIME_REGISTER_CONTACT_ADMIN`), and its zone kept at Hetzner's Cloud
+/// DNS (`HETZNER_DNS_API_TOKEN`). Without all of them the checkout and
+/// renewal answer 503 and the platform hides them; managing, transferring
+/// and external domains stay available.
+pub(crate) const DOMAIN_PURCHASE_FEATURE: &str = "domain-purchase";
+
+/// Whether the environment has everything [`DOMAIN_PURCHASE_FEATURE`] needs
+/// besides plan billing.
+fn domain_purchase_configured(lookup: &impl Fn(&str) -> Option<String>) -> bool {
+    [
+        "REALTIME_REGISTER_API_KEY",
+        "REALTIME_REGISTER_CUSTOMER",
+        "REALTIME_REGISTER_CONTACT_ADMIN",
+        "HETZNER_DNS_API_TOKEN",
+    ]
+    .iter()
+    .all(|name| lookup(name).is_some_and(|value| !value.trim().is_empty()))
+}
 
 /// WeldChat voice and video calls (`/api/chat-calls`) run on the video
 /// provider (`LiveKit` on Kubernetes). Without one configured
@@ -360,6 +380,8 @@ pub(crate) struct EditionConfig {
     /// The pay portal's address is set (`PAY_PORTAL_PUBLIC_URL`):
     /// [`BOOKS_PUBLIC_LINK_FEATURE`].
     pub(crate) books_public_link: bool,
+    /// Domains can be bought and renewed: [`DOMAIN_PURCHASE_FEATURE`].
+    pub(crate) domain_purchase: bool,
     /// App code → the oldest native app version that still works with this
     /// server (`MOBILE_MIN_VERSIONS`), `/config.json`'s `mobile.minVersions`.
     pub(crate) mobile_min_versions: BTreeMap<String, String>,
@@ -421,6 +443,7 @@ impl Default for EditionConfig {
             sso_connections: false,
             digipoort: false,
             books_public_link: false,
+            domain_purchase: false,
             mobile_min_versions: BTreeMap::new(),
         }
     }
@@ -474,6 +497,7 @@ impl EditionConfig {
         Self {
             credit_top_up,
             plan_billing,
+            domain_purchase: plan_billing && domain_purchase_configured(lookup),
             digipoort,
             books_public_link: lookup("PAY_PORTAL_PUBLIC_URL")
                 .is_some_and(|url| is_web_origin(url.trim())),
@@ -533,7 +557,7 @@ impl EditionConfig {
     /// domains, the sandbox, WeldPanel's analytics and live editing when
     /// they aren't configured.
     pub(crate) fn unavailable_features(&self) -> Vec<&'static str> {
-        let mut features = Vec::with_capacity(UNAVAILABLE_FEATURES.len() + 16);
+        let mut features = Vec::with_capacity(UNAVAILABLE_FEATURES.len() + 17);
         if !self.sso_connections {
             features.push(SSO_CONNECTIONS_FEATURE);
         }
@@ -578,6 +602,9 @@ impl EditionConfig {
         }
         if !self.phone_numbers {
             features.push(PHONE_NUMBER_PURCHASE_FEATURE);
+        }
+        if !self.domain_purchase {
+            features.push(DOMAIN_PURCHASE_FEATURE);
         }
         if !self.books_public_link {
             features.push(BOOKS_PUBLIC_LINK_FEATURE);
@@ -737,7 +764,7 @@ mod tests {
                 .as_array()
                 .map(Vec::len)
                 .unwrap_or_default(),
-            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 16
+            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 17
         );
         // Self-hosted: the operator decides about services outside the EU.
         assert!(
@@ -949,6 +976,8 @@ mod tests {
             OUTSIDE_EU_SERVICES_FEATURE,
             // No DIDWW account configured.
             PHONE_NUMBER_PURCHASE_FEATURE,
+            // No plan billing, registrar or DNS host.
+            DOMAIN_PURCHASE_FEATURE,
             // No pay portal address.
             BOOKS_PUBLIC_LINK_FEATURE,
         ]);
@@ -1317,6 +1346,49 @@ mod tests {
     }
 
     #[test]
+    fn domain_purchase_needs_billing_the_registrar_and_the_dns_host() {
+        let billing = [
+            ("BILLING_PROVIDER", "mollie"),
+            ("MOLLIE_API_KEY", "test_key"),
+            ("PUBLIC_URL", "https://app.weldsuite.eu"),
+            ("BILLING_ISSUER_WORKSPACE_ID", "ws_issuer"),
+            ("BILLING_PAY_LINK_KEY", "0123456789abcdef0123456789abcdef"),
+        ];
+        let domains = [
+            ("REALTIME_REGISTER_API_KEY", "rtr_key"),
+            ("REALTIME_REGISTER_CUSTOMER", "weldsuite"),
+            ("REALTIME_REGISTER_CONTACT_ADMIN", "weldsuite-admin"),
+            ("HETZNER_DNS_API_TOKEN", "hetzner_token"),
+        ];
+        let all: Vec<(&str, &str)> = billing.iter().chain(&domains).copied().collect();
+        let (on, problems) = read(&all);
+        assert!(problems.is_empty(), "{problems:?}");
+        assert!(!on.unavailable_features().contains(&DOMAIN_PURCHASE_FEATURE));
+        // Without plan billing nothing can be paid.
+        let (unpaid, _) = read(&domains);
+        assert!(
+            unpaid
+                .unavailable_features()
+                .contains(&DOMAIN_PURCHASE_FEATURE)
+        );
+        // Each of the registrar's and the DNS host's settings is needed.
+        for (missing, _) in domains {
+            let without: Vec<(&str, &str)> = all
+                .iter()
+                .copied()
+                .filter(|(name, _)| *name != missing)
+                .collect();
+            let (config, _) = read(&without);
+            assert!(
+                config
+                    .unavailable_features()
+                    .contains(&DOMAIN_PURCHASE_FEATURE),
+                "{missing}"
+            );
+        }
+    }
+
+    #[test]
     fn feature_names_are_kebab_case_and_unique() {
         let mut seen = std::collections::BTreeSet::new();
         for feature in UNAVAILABLE_FEATURES.iter().chain(AI_FEATURES).chain([
@@ -1325,6 +1397,7 @@ mod tests {
             &MAIL_DMARC_REPORTS_FEATURE,
             &COLLAB_ROOMS_FEATURE,
             &PHONE_NUMBER_PURCHASE_FEATURE,
+            &DOMAIN_PURCHASE_FEATURE,
             &REACH_BILLING_FEATURE,
             &CHAT_CALLS_FEATURE,
             &SSO_CONNECTIONS_FEATURE,

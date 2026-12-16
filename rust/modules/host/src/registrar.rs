@@ -41,6 +41,13 @@ impl fmt::Display for RtrError {
 }
 
 impl RtrError {
+    /// Whether the registrar may not have handled the call: no answer
+    /// (status 0), a timeout, rate limiting or a server error. Worth trying
+    /// again; anything else is the registrar's answer.
+    pub(crate) fn is_transient(&self) -> bool {
+        matches!(self.status, 0 | 408 | 429) || self.status >= 500
+    }
+
     fn new(status: u16, code: &str, message: impl Into<String>, endpoint: &str) -> Self {
         Self {
             status,
@@ -91,6 +98,46 @@ pub(crate) struct TransferResult {
     pub(crate) process_id: i64,
     pub(crate) privacy_protect: bool,
     pub(crate) response: Value,
+}
+
+/// What a registration or a renewal came to (`ProcessResult`).
+#[derive(Debug, Clone)]
+pub(crate) enum ProcessResult {
+    /// Done at once.
+    Completed(RegisteredDomain),
+    /// Accepted as a process the webhook (or a poll) finishes.
+    Pending {
+        process_id: i64,
+        privacy_protect: bool,
+    },
+    /// Refused in a way retrying the same request won't change.
+    Failed { code: String, message: String },
+}
+
+/// What [`RealtimeRegistrar::register`] registers (`RegisterInput`).
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct RegisterInput<'a> {
+    pub(crate) name: &'a str,
+    /// The platform's registrant handle (ADR HOST-002).
+    pub(crate) registrant: &'a str,
+    /// `[{ role, handle }]`.
+    pub(crate) contacts: &'a Value,
+    /// Handed to the registry; empty leaves the registrar's default.
+    pub(crate) nameservers: &'a [String],
+    pub(crate) privacy_protect: bool,
+    pub(crate) period_months: i64,
+}
+
+/// `requireProcessId`: an async answer must name its process.
+fn require_process_id(process_id: Option<i64>, endpoint: &str) -> Result<i64, ProcessResult> {
+    process_id
+        .filter(|id| *id > 0)
+        .ok_or_else(|| ProcessResult::Failed {
+            code: "MISSING_PROCESS_ID".to_owned(),
+            message: format!(
+                "Realtime Register returned an async response on {endpoint} without an X-Process-Id"
+            ),
+        })
 }
 
 /// The process outcome `pollProcess` reports.
@@ -698,6 +745,115 @@ impl RealtimeRegistrar {
         })
     }
 
+    /// `register`: once, and again without privacy protection when the
+    /// registry refuses it. Auto-renew stays off at the registrar: WeldHost
+    /// charges the renewal and renews itself (ADR HOST-005, HOST-009).
+    pub(crate) async fn register(
+        &self,
+        input: &RegisterInput<'_>,
+    ) -> Result<ProcessResult, RtrError> {
+        match self.register_once(input).await {
+            Err(error) if input.privacy_protect && is_privacy_protect_unsupported(&error) => {
+                let retry = RegisterInput {
+                    privacy_protect: false,
+                    ..*input
+                };
+                self.register_once(&retry).await
+            }
+            other => other,
+        }
+    }
+
+    async fn register_once(&self, input: &RegisterInput<'_>) -> Result<ProcessResult, RtrError> {
+        let mut body = Map::new();
+        body.insert("customer".to_owned(), json!(self.customer));
+        body.insert("registrant".to_owned(), json!(input.registrant));
+        body.insert("contacts".to_owned(), input.contacts.clone());
+        body.insert("period".to_owned(), json!(input.period_months));
+        if !input.nameservers.is_empty() {
+            body.insert("ns".to_owned(), json!(input.nameservers));
+        }
+        body.insert("autoRenew".to_owned(), json!(false));
+        if input.privacy_protect {
+            body.insert("privacyProtect".to_owned(), json!(true));
+        }
+        let answer = self
+            .request(
+                "domain-register",
+                "POST",
+                &format!("domains/{}", encode_uri_component(input.name)),
+                &[],
+                Some(&Value::Object(body)),
+            )
+            .await;
+        let (data, status, process_id) = match answer {
+            Ok(answer) => answer,
+            Err(error) if error.code == "BillableAcknowledgmentNeededException" => {
+                return Ok(ProcessResult::Failed {
+                    code: error.code,
+                    message: error.message,
+                });
+            }
+            Err(error) => return Err(error),
+        };
+        if status == 202 || process_id.is_some() {
+            return Ok(match require_process_id(process_id, "domain-register") {
+                Ok(process_id) => ProcessResult::Pending {
+                    process_id,
+                    privacy_protect: input.privacy_protect,
+                },
+                Err(failed) => failed,
+            });
+        }
+        let domain = map_domain(&json!({
+            "domainName": data.get("domainName").filter(|v| !v.is_null()).cloned().unwrap_or_else(|| json!(input.name)),
+            "status": data.get("status").cloned().unwrap_or(Value::Null),
+            "expiryDate": data.get("expiryDate").cloned().unwrap_or(Value::Null),
+            "autoRenew": false,
+            "privacyProtect": input.privacy_protect,
+        }));
+        Ok(ProcessResult::Completed(domain))
+    }
+
+    /// `renew`: `period_months` more, on the condition that the domain still
+    /// expires on `expiry_date` (`YYYY-MM-DD`), so a second call for the
+    /// same year fails instead of renewing twice.
+    pub(crate) async fn renew(
+        &self,
+        name: &str,
+        period_months: i64,
+        expiry_date: Option<&str>,
+    ) -> Result<ProcessResult, RtrError> {
+        let mut body = Map::new();
+        body.insert("period".to_owned(), json!(period_months));
+        if let Some(expiry) = expiry_date {
+            body.insert("expiryDate".to_owned(), json!(expiry));
+        }
+        let (data, status, process_id) = self
+            .request(
+                "domain-renew",
+                "POST",
+                &format!("domains/{}/renew", encode_uri_component(name)),
+                &[],
+                Some(&Value::Object(body)),
+            )
+            .await?;
+        if status == 202 || (process_id.is_some() && status != 200 && status != 201) {
+            return Ok(match require_process_id(process_id, "domain-renew") {
+                Ok(process_id) => ProcessResult::Pending {
+                    process_id,
+                    privacy_protect: false,
+                },
+                Err(failed) => failed,
+            });
+        }
+        Ok(ProcessResult::Completed(map_domain(&json!({
+            "domainName": data.get("domainName").filter(|v| !v.is_null()).cloned().unwrap_or_else(|| json!(name)),
+            "status": data.get("status").cloned().unwrap_or(Value::Null),
+            "expiryDate": data.get("expiryDate").cloned().unwrap_or(Value::Null),
+        }))))
+    }
+
     /// `pollProcess`.
     pub(crate) async fn poll_process(&self, process_id: i64) -> Result<Outcome, RtrError> {
         let (data, _, _) = self
@@ -889,6 +1045,17 @@ fn collapse_adac(events: &[Value]) -> Result<Vec<CheckResult>, RtrError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn transient_errors_are_the_ones_the_registrar_may_not_have_handled() {
+        let error = |status| RtrError::new(status, "X", "m", "domain-register");
+        for status in [0, 408, 429, 500, 502, 503, 504] {
+            assert!(error(status).is_transient(), "{status}");
+        }
+        for status in [400, 401, 403, 404, 409, 422] {
+            assert!(!error(status).is_transient(), "{status}");
+        }
+    }
 
     #[test]
     fn privacy_and_contacts() {

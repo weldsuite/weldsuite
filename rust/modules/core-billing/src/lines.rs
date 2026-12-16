@@ -22,6 +22,9 @@ pub enum LineKind {
     /// The storefront fees Mollie collected as application fees in the
     /// months of the line's period (ADR COM-015).
     StorefrontFees,
+    /// A year of a WeldHost domain, its registration or a renewal (ADR
+    /// HOST-009).
+    Domain,
 }
 
 /// One line, in cents, before VAT.

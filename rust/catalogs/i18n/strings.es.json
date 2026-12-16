@@ -1,5 +1,10 @@
 {
   "billing.date": "{d} de {month} de {y}",
+  "billing.domain.registration": "Registro de dominio: {domain} (1 año)",
+  "billing.domain.renewal": "Renovación de dominio: {domain} (1 año)",
+  "billing.domain.renewalNeeded.noPaymentMethod": "La renovación automática no pudo cobrar {domain}: no hay ningún método de pago guardado. Renuévalo ahora desde WeldHost para que no caduque el {date}.",
+  "billing.domain.renewalNeeded.refused": "El cobro de la renovación de {domain} no se ha completado. Revisa el método de pago en Facturación y renuévalo desde WeldHost antes del {date}.",
+  "billing.domain.renewalNeeded.title": "Renueva {domain} antes del {date}",
   "billing.inboxRestOfMonth": "Bandeja de WeldReach, resto del mes",
   "billing.inboxes": "Bandejas de WeldReach",
   "billing.invoiceNote": "Pagado con Mollie ({payment}). Espacio de trabajo: {workspace}.",

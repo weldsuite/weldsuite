@@ -307,11 +307,26 @@ export function externalDomainVerificationRecord(
   };
 }
 
+/** `POST /domains/checkout`: a Mollie one-off payment (hosted checkout). */
 export interface CheckoutResponse {
+  /** The Mollie payment id. */
   checkoutSessionId: string | null;
+  /** Mollie's hosted checkout page. */
   checkoutUrl: string | null;
   registrationIds: string[];
 }
+
+/**
+ * `POST /domains/:id/renew`. `checkout`: the workspace has no Mollie mandate,
+ * send the browser to `checkoutUrl`. `pending`: charged on the mandate, the
+ * renewal lands once the payment clears. `renewed`: done.
+ */
+export type DomainRenewalOutcome = 'renewed' | 'pending' | 'checkout';
+
+export type RenewDomainResponse = Domain & {
+  renewal: DomainRenewalOutcome;
+  checkoutUrl: string | null;
+};
 
 export interface DashboardStats {
   totalDomains: number;

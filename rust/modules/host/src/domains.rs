@@ -1,7 +1,7 @@
 //! `/api/domains` (`routes/domains`, `@weldsuite/host-domain/domains`):
 //! dashboard, search and availability (Realtime Register, priced from the
-//! master `domain_pricing`), checkout (billing is Global's: answers as the
-//! worker does without Stripe), external domains and their ownership check
+//! master `domain_pricing`), checkout and renewal paid through Mollie
+//! ([`purchase`], ADR HOST-009), external domains and their ownership check
 //! (a TXT record over DNS over HTTPS, then a zone at the DNS host), the
 //! registrar toggles, sync, renewal, auth codes and registration polling.
 //! Permissions `domains:read|create|update|delete`; events `domain:*` (and
@@ -55,6 +55,15 @@ use crate::{
     error_response, internal, json_response, now, validate, validate_query,
 };
 use weldsuite_host_domain::dns_host::ZoneErrorKind;
+
+mod purchase;
+
+pub use purchase::settle_domain_payment;
+pub(crate) use purchase::{
+    MAX_RENEWAL_ATTEMPTS, RENEW_GRACE, RENEW_WINDOW, RENEWAL_RETRY, RenewError, RenewOutcome,
+    Warning, charge_and_renew, metadata_number, metadata_text, refresh_domain_payment, renewal_for,
+    retry_paid_registrations, warn_admins,
+};
 
 const STATUSES: [&str; 5] = ["active", "pending", "expired", "suspended", "cancelled"];
 
@@ -827,19 +836,17 @@ async fn checkout(
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    if let Err(response) = validate(&headers, &body, checkout_fields) {
-        return *response;
-    }
+    let input = match validate(&headers, &body, |issues, body| {
+        checkout_fields(issues, body);
+        purchase::checkout_input(body)
+    }) {
+        Ok(input) => input,
+        Err(response) => return *response,
+    };
     if caller.clerk_org_id.is_none() {
         return ApiError::org_required().into_response();
     }
-    if caller.providers(&state).rtr.is_none() {
-        return rtr_unconfigured();
-    }
-    // Stripe is Global's: this backend has no `STRIPE_SECRET_KEY`.
-    ApiError::internal()
-        .with_message("Stripe is not configured")
-        .into_response()
+    purchase::start_checkout(&state, &caller, input).await
 }
 
 async fn abandon(
@@ -1949,28 +1956,7 @@ async fn renew(State(state): State<HostState>, caller: Caller, Path(id): Path<St
     if caller.clerk_org_id.is_none() {
         return ApiError::org_required().into_response();
     }
-    let providers = caller.providers(&state);
-    let existing = match live_domain(&caller.db, &id).await {
-        Ok(existing) => existing,
-        Err(error) => return app_error(&error),
-    };
-    let Some(existing) = existing else {
-        return ApiError::not_found("Domain", Some(&id)).into_response();
-    };
-    match text(&existing, "registrar") {
-        Some("cloudflare") => {
-            return ApiError::bad_request(
-                "Renewal is not available via API for domains registered through Cloudflare Registrar",
-            )
-            .into_response();
-        }
-        Some("realtimeregister") if providers.rtr.is_none() => return rtr_unconfigured(),
-        _ => {}
-    }
-    // Stripe is Global's: this backend has no `STRIPE_SECRET_KEY`.
-    ApiError::internal()
-        .with_message("Stripe is not configured")
-        .into_response()
+    purchase::renew_now(&state, &caller, &id).await
 }
 
 // ── Nameservers, ownership and the zone ─────────────────────────────────────
@@ -2644,9 +2630,16 @@ async fn registration_status(
     caller: Caller,
     Path(id): Path<String>,
 ) -> Response {
-    let persisted = match any_domain(&caller.db, &id).await {
-        Ok(Some(row)) => registration_status_of(&row),
+    let row = match any_domain(&caller.db, &id).await {
+        Ok(Some(row)) => row,
         Ok(None) => return ApiError::not_found("Domain registration", Some(&id)).into_response(),
+        Err(error) => return internal(&error, "Failed to fetch registration status"),
+    };
+    // A paid checkout whose webhook hasn't come yet is settled from here.
+    purchase::refresh_checkout(&state, &caller, &row).await;
+    let persisted = match any_domain(&caller.db, &id).await {
+        Ok(Some(fresh)) => registration_status_of(&fresh),
+        Ok(None) => registration_status_of(&row),
         Err(error) => return internal(&error, "Failed to fetch registration status"),
     };
     let providers = caller.providers(&state);

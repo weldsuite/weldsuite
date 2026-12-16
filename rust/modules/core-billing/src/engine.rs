@@ -414,6 +414,7 @@ pub async fn checkout(
         credits: None,
         package_id: None,
         auto_top_up: None,
+        domain: None,
     };
     let row = ChargeRow::create(
         master,
@@ -565,6 +566,7 @@ pub(crate) async fn change(
         credits: None,
         package_id: None,
         auto_top_up: None,
+        domain: None,
     };
     if prorated <= 0 {
         let mut tx = master.begin().await?;
@@ -1015,6 +1017,7 @@ pub async fn mandate_checkout(
         credits: None,
         package_id: None,
         auto_top_up: None,
+        domain: None,
     };
     let row = ChargeRow::create(
         master,
