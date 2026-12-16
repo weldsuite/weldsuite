@@ -337,6 +337,29 @@ a running cluster the setting only reaches rebuilt nodes; add or remove the
 taint on the others with
 `kubectl taint nodes <node> node-role.kubernetes.io/control-plane:NoSchedule[-]`.
 
+### A gate for the health checks
+
+By default each ingress service (80, 443 and the MX's 25) checks its own
+NodePort over TCP, so every target that runs Traefik, or the MX, takes
+traffic. Where the targets sit in two sites and only one should serve at a
+time, with the other a warm standby, `ingress_health_check` makes every
+service ask a gate instead:
+
+```hcl
+ingress_health_check = { port = 30090, path = "/" }
+```
+
+The load balancer asks `GET <path>` on that NodePort of each target every
+10 seconds (timeout 5, three retries) and counts a 2xx as healthy; anything
+else, or no answer, takes the target out of all three services. The gate is
+yours to run: a NodePort Service with `externalTrafficPolicy: Local`, so each
+target answers for itself, in front of a pod on every target that answers 2xx
+only while its site should serve. The services still forward with the PROXY
+protocol. Hetzner doesn't document whether its checks send that header, so
+prove a gate on a test cluster before production's load balancer follows it:
+a gate that answers nothing takes every target out at once. `null` goes back
+to the TCP checks.
+
 ## 4. Settings and secrets for Flux
 
 - Your cluster's folder: copy `rust/deploy/flux/clusters/example` to
