@@ -45,7 +45,7 @@ export interface Guide {
 
 /** A Markdoc attribute's value in a tag's source (`title="Before you start"`). */
 function attribute(tag: string, name: string): string | undefined {
-  const match = new RegExp(`\\b${name}="([^"]*)"`).exec(tag);
+  const match = new RegExp(String.raw`\b${name}="([^"]*)"`).exec(tag);
   return match?.[1];
 }
 
