@@ -557,7 +557,7 @@ impl EditionConfig {
     /// domains, the sandbox, WeldPanel's analytics and live editing when
     /// they aren't configured.
     pub(crate) fn unavailable_features(&self) -> Vec<&'static str> {
-        let mut features = Vec::with_capacity(UNAVAILABLE_FEATURES.len() + 16);
+        let mut features = Vec::with_capacity(UNAVAILABLE_FEATURES.len() + 17);
         if !self.sso_connections {
             features.push(SSO_CONNECTIONS_FEATURE);
         }
@@ -764,7 +764,7 @@ mod tests {
                 .as_array()
                 .map(Vec::len)
                 .unwrap_or_default(),
-            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 16
+            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 17
         );
         // Self-hosted: the operator decides about services outside the EU.
         assert!(
