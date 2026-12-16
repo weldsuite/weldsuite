@@ -70,8 +70,9 @@ On a test cluster, once, and after changing a receiver:
 
 The blackbox exporter got no 2xx from a public host (app., api., auth.,
 sign.) for 3 minutes, going through public DNS, the load balancer, Traefik
-and the certificate. `/readyz` also fails when the server can't reach
-Postgres or NATS.
+and the certificate. For app. and api. the probe asks the server's
+`/health`, which also fails when the server can't reach the master
+database (`master_db` in its JSON says so).
 
 - Which host? All of them: the load balancer, Traefik or DNS
   (`kubectl -n traefik get pods`, the Hetzner console's load balancer
