@@ -125,19 +125,26 @@ pub(crate) fn markdown_to_blocks(markdown: &str) -> Vec<Value> {
         .collect()
 }
 
-/// DNS over HTTPS through the module's outbound HTTP (in conformance, the
-/// test's `fetch` stub), for the recipients' MX check.
+/// DNS over HTTPS through the module's outbound HTTP, in RFC 8484's wire
+/// format, for the recipients' MX check; the answer is handed on in the JSON
+/// API's shape.
 struct HttpDoh(OutboundHttp);
 
 impl DnsOverHttps for HttpDoh {
     fn get<'a>(&'a self, url: &'a str) -> BoxFuture<'a, Result<(u16, String), String>> {
         Box::pin(async move {
+            let request = HttpRequest::empty("GET", weldsuite_doh::wire_url(url)?)
+                .header("accept", weldsuite_doh::ACCEPT);
             let response = self
                 .0
-                .send(HttpRequest::empty("GET", url).header("accept", "application/dns-json"))
+                .send(request)
                 .await
                 .map_err(|error| error.to_string())?;
-            Ok((response.status, response.text()))
+            if !response.ok() {
+                return Ok((response.status, response.text()));
+            }
+            let answer = weldsuite_doh::read_answer(&response.body)?;
+            Ok((response.status, answer.to_string()))
         })
     }
 }

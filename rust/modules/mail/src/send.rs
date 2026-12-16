@@ -267,7 +267,8 @@ pub(crate) fn send_error_response(
     response
 }
 
-/// DNS over HTTPS with reqwest, three seconds per query (`DOH_TIMEOUT_MS`).
+/// DNS over HTTPS with reqwest in RFC 8484's wire format, three seconds per
+/// query (`DOH_TIMEOUT_MS`); the answer is handed on in the JSON API's shape.
 struct ReqwestDoh {
     client: reqwest::Client,
 }
@@ -280,15 +281,18 @@ impl DnsOverHttps for ReqwestDoh {
         Box::pin(async move {
             let response = self
                 .client
-                .get(url)
-                .header("accept", "application/dns-json")
+                .get(weldsuite_doh::wire_url(url)?)
+                .header("accept", weldsuite_doh::ACCEPT)
                 .timeout(std::time::Duration::from_secs(3))
                 .send()
                 .await
                 .map_err(|error| error.to_string())?;
             let status = response.status().as_u16();
-            let text = response.text().await.map_err(|error| error.to_string())?;
-            Ok((status, text))
+            let body = response.bytes().await.map_err(|error| error.to_string())?;
+            if !(200..300).contains(&status) {
+                return Ok((status, String::from_utf8_lossy(&body).into_owned()));
+            }
+            Ok((status, weldsuite_doh::read_answer(&body)?.to_string()))
         })
     }
 }

@@ -24,6 +24,7 @@ weldsuite-merge-scan = { workspace = true }
 weldsuite-outside-eu = { workspace = true }
 weldsuite-permissions = { workspace = true }
 weldsuite-pipeline = { workspace = true }
+weldsuite-doh = { workspace = true }
 weldsuite-ports = { workspace = true }
 axum = { workspace = true, features = ["json", "query"] }
 base64 = { workspace = true }

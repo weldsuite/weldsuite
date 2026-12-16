@@ -41,8 +41,8 @@ pub const MANAGED_BY: (&str, &str) = ("app.kubernetes.io/managed-by", "weldsuite
 /// The label key naming which profile made an object.
 pub const COMPONENT_LABEL: &str = "app.kubernetes.io/component";
 
-/// Cloudflare's public resolver, which the backend's other DNS checks ask.
-pub const DEFAULT_DNS_RESOLVER: &str = "https://cloudflare-dns.com/dns-query";
+/// The EU resolver the backend's DNS checks ask ([`weldsuite_doh::DEFAULT_RESOLVER`]).
+pub const DEFAULT_DNS_RESOLVER: &str = weldsuite_doh::DEFAULT_RESOLVER;
 
 /// The mounted service account's token.
 pub const TOKEN_FILE: &str = "/var/run/secrets/kubernetes.io/serviceaccount/token";
@@ -578,11 +578,10 @@ impl CertManagerHosts {
             status: None,
         };
         let encoded: String = url::form_urlencoded::byte_serialize(name.as_bytes()).collect();
-        let request = HttpRequest::empty(
-            "GET",
-            format!("{}?name={encoded}&type={kind}", self.settings.dns_resolver),
-        )
-        .header("accept", "application/dns-json");
+        let question = format!("{}?name={encoded}&type={kind}", self.settings.dns_resolver);
+        let request =
+            HttpRequest::empty("GET", weldsuite_doh::wire_url(&question).map_err(failed)?)
+                .header("accept", weldsuite_doh::ACCEPT);
         let response = self
             .dns
             .send(request)
@@ -591,7 +590,7 @@ impl CertManagerHosts {
         if !response.ok() {
             return Err(failed(format!("status {}", response.status)));
         }
-        let body = response.json();
+        let body = weldsuite_doh::read_answer(&response.body).map_err(failed)?;
         match body["Status"].as_i64() {
             // NOERROR, or NXDOMAIN (the chain may still name the target).
             Some(0 | 3) => {}

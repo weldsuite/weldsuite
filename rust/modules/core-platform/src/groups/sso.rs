@@ -29,8 +29,8 @@
 //!
 //! The domain's TXT record is looked up over DNS-over-HTTPS
 //! (`@weldsuite/worker-kit/dns-lookup`), through [`DnsGateway`] when the
-//! request carries one (conformance builds: the test's fetch stub), else
-//! Cloudflare's resolver as the workers use it.
+//! request carries one (tests: a stub), else the EU resolver
+//! ([`weldsuite_doh::DEFAULT_RESOLVER`]) in RFC 8484's wire format.
 //!
 //! With WeldID as the identity provider ([`CorePlatformState::sso`] set),
 //! the connection is an `OpenID` Connect connection at WeldID instead, with
@@ -131,7 +131,7 @@ where
 
 // ── DNS ─────────────────────────────────────────────────────────────────────
 
-const DOH_ENDPOINT: &str = "https://cloudflare-dns.com/dns-query";
+const DOH_ENDPOINT: &str = weldsuite_doh::DEFAULT_RESOLVER;
 /// DNS's type code for TXT records.
 const TXT: f64 = 16.0;
 
@@ -142,7 +142,7 @@ pub trait DnsTransport: Send + Sync {
 }
 
 /// The DNS-over-HTTPS transport a request uses, as a request extension.
-/// Without one, Cloudflare's resolver is asked directly.
+/// Without one, the EU resolver is asked directly.
 #[derive(Clone)]
 pub struct DnsGateway(pub Arc<dyn DnsTransport>);
 
@@ -152,7 +152,8 @@ impl std::fmt::Debug for DnsGateway {
     }
 }
 
-/// Cloudflare's resolver over HTTPS, as `lookupRecord` asks it.
+/// The resolver over HTTPS in RFC 8484's wire format, the answer handed on
+/// in the JSON API's shape `lookupTxt` reads.
 struct HttpsDns(reqwest::Client);
 
 impl DnsTransport for HttpsDns {
@@ -160,14 +161,17 @@ impl DnsTransport for HttpsDns {
         Box::pin(async move {
             let response = self
                 .0
-                .get(url)
-                .header("accept", "application/dns-json")
+                .get(weldsuite_doh::wire_url(url)?)
+                .header("accept", weldsuite_doh::ACCEPT)
                 .send()
                 .await
                 .map_err(|error| error.to_string())?;
             let status = response.status().as_u16();
-            let body = response.text().await.map_err(|error| error.to_string())?;
-            Ok((status, body))
+            let body = response.bytes().await.map_err(|error| error.to_string())?;
+            if !(200..300).contains(&status) {
+                return Ok((status, String::from_utf8_lossy(&body).into_owned()));
+            }
+            Ok((status, weldsuite_doh::read_answer(&body)?.to_string()))
         })
     }
 }

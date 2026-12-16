@@ -467,11 +467,6 @@ type CompanyPersonRow = {
   } | null;
 };
 
-function personRowGravatar(email: string | null | undefined): string | undefined {
-  if (!email) return undefined;
-  return `https://www.gravatar.com/avatar/${encodeURIComponent(email.toLowerCase())}?d=mp&s=48`;
-}
-
 // Search-friendly row: flattens the nested person fields up to the top level
 // so EntityList's `searchFields` (which reads `keyof T`) can match on name /
 // email without a custom `applyFilters`.
@@ -480,7 +475,7 @@ type CompanyPersonListItem = CompanyPersonRow & {
   email: string;
 };
 
-function CompanyPeopleTab({
+export function CompanyPeopleTab({
   companyId,
   employments,
   onOpenPerson,
@@ -556,7 +551,7 @@ function CompanyPeopleTab({
         <LinkedRecordRow
           key={pc.id}
           name={name}
-          avatarUrl={pc.person?.avatarUrl ?? personRowGravatar(pc.person?.email)}
+          avatarUrl={pc.person?.avatarUrl ?? undefined}
           secondary={pc.person?.email}
           role={pc.role}
           onOpen={() => onOpenPerson(pc.personId)}

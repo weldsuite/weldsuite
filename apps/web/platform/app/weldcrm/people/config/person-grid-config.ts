@@ -41,13 +41,10 @@ export const personStatusConfig: Record<string, StatusStyle> = {
   churned: { label: 'Churned', color: 'text-red-700 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-950' },
 };
 
+// No Gravatar fallback: it would send the contact's email address to a
+// service outside the EU (ADR OPS-026). The grid shows the initial instead.
 function getPersonAvatar(person: Person): string | undefined {
-  if (person.avatarUrl) return person.avatarUrl;
-  // Gravatar fallback when there's an email
-  if (person.email) {
-    return `https://www.gravatar.com/avatar/${encodeURIComponent(person.email.toLowerCase())}?d=mp&s=64`;
-  }
-  return undefined;
+  return person.avatarUrl || undefined;
 }
 
 export const personColumns: GridColumnDef<Person>[] = [

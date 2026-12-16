@@ -375,9 +375,9 @@ config:
       # The Ingresses' class; empty: ingress.className (or the cluster's
       # default class).
       ingressClassName: ""
-      # The DNS-over-HTTPS endpoint the CNAME is looked up at; empty:
-      # Cloudflare's (https://cloudflare-dns.com/dns-query), as the server's
-      # other DNS checks.
+      # The DNS-over-HTTPS endpoint (RFC 8484) the CNAME is looked up at;
+      # empty: DNS4EU's, in the EU (https://unfiltered.joindns4.eu/dns-query),
+      # as the server's other DNS checks.
       dnsResolver: ""
       # Holds the server's service account to Certificates and Ingresses with
       # WeldPanel's labels, routing to the server and from issuerRef only
@@ -1202,8 +1202,8 @@ formsPortal:
     # The Ingresses' class; empty: formsPortal.ingress.className, else
     # ingress.className (or the cluster's default class).
     ingressClassName: ""
-    # The DNS-over-HTTPS endpoint the records are looked up at; empty:
-    # Cloudflare's.
+    # The DNS-over-HTTPS endpoint (RFC 8484) the records are looked up at;
+    # empty: DNS4EU's, in the EU.
     dnsResolver: ""
     admissionPolicy:
       enabled: true
@@ -1497,8 +1497,8 @@ storefront:
     # The Ingresses' class; empty: storefront.ingress.className, else
     # ingress.className (or the cluster's default class).
     ingressClassName: ""
-    # The DNS-over-HTTPS endpoint the records are looked up at; empty:
-    # Cloudflare's (https://cloudflare-dns.com/dns-query).
+    # The DNS-over-HTTPS endpoint (RFC 8484) the records are looked up at;
+    # empty: DNS4EU's, in the EU (https://unfiltered.joindns4.eu/dns-query).
     dnsResolver: ""
     # The admission policy shared with WeldPanel's custom domains
     # (config.panel.customDomains.admissionPolicy).

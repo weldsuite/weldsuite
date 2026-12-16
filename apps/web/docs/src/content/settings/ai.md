@@ -90,6 +90,7 @@ AI providers outside the EU are not on this page: you allow them under **Setting
 
 ## Next steps
 
+- [Where your data is stored](/settings/data-location)
 - [Plans, billing and credits](/settings/billing-and-credits)
 - [Integrations](/settings/integrations)
 - [WeldAgent](/weldagent)

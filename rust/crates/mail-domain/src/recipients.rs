@@ -11,11 +11,14 @@ use serde_json::{Map, Value};
 use weldsuite_kit::validation::{Format, Issues, Presence, Text};
 use weldsuite_ports::{BoxFuture, DynCache};
 
-/// `DOH_ENDPOINT`.
-pub const DOH_ENDPOINT: &str = "https://cloudflare-dns.com/dns-query";
+/// `DOH_ENDPOINT`: the EU resolver ([`weldsuite_doh::DEFAULT_RESOLVER`]).
+pub const DOH_ENDPOINT: &str = weldsuite_doh::DEFAULT_RESOLVER;
 
-/// One DNS-over-HTTPS GET (`Accept: application/dns-json`): status and body,
-/// or an error for a request that failed outright (or timed out after 3 s).
+/// One DNS-over-HTTPS question, asked as a JSON API URL
+/// (`<resolver>?name=…&type=…`): status and the answer in the JSON API's
+/// shape, or an error for a request that failed outright (or timed out after
+/// 3 s). The app's client asks in RFC 8484's wire format
+/// ([`weldsuite_doh::wire_url`], [`weldsuite_doh::read_answer`]).
 pub trait DnsOverHttps: Send + Sync {
     fn get<'a>(&'a self, url: &'a str) -> BoxFuture<'a, Result<(u16, String), String>>;
 }

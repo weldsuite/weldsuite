@@ -11,7 +11,7 @@
 //! | `MAIL_DKIM_SELECTOR`, `MAIL_DKIM_RECORD` | `ManualDomains` only: the relay's one DKIM key for every domain |
 //! | `MAIL_DMARC_REPORTS_ADDRESS` | where DMARC aggregate reports go (`dmarc@reports.<domain>`, ADR MAIL-015): added to the suggested record, and to a domain's own record |
 //! | `MAIL_DMARC_RECORD` | the DMARC record suggested for a domain without one (default `v=DMARC1; p=none`, with `rua=mailto:<MAIL_DMARC_REPORTS_ADDRESS>` when set) |
-//! | `MAIL_DNS_RESOLVER` | the DNS-over-HTTPS endpoint verification asks (default Cloudflare's, as the MX lookups) |
+//! | `MAIL_DNS_RESOLVER` | the DNS-over-HTTPS endpoint verification asks (default the EU resolver, DNS4EU, as the MX lookups) |
 
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;

@@ -8,7 +8,7 @@ import { useFileUpload } from '@/hooks/use-file-upload';
 import { cn } from '@/lib/utils';
 
 interface EditableEntityAvatarProps {
-  /** Current avatar image src (explicit avatarUrl or a gravatar fallback). */
+  /** Current avatar image src, if the entity has one. */
   src?: string;
   /** Fallback initial shown when there's no image. */
   initial: string;
