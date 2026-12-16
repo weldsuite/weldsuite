@@ -41,6 +41,13 @@ impl fmt::Display for RtrError {
 }
 
 impl RtrError {
+    /// Whether the registrar may not have handled the call: no answer
+    /// (status 0), a timeout, rate limiting or a server error. Worth trying
+    /// again; anything else is the registrar's answer.
+    pub(crate) fn is_transient(&self) -> bool {
+        matches!(self.status, 0 | 408 | 429) || self.status >= 500
+    }
+
     fn new(status: u16, code: &str, message: impl Into<String>, endpoint: &str) -> Self {
         Self {
             status,
@@ -1038,6 +1045,17 @@ fn collapse_adac(events: &[Value]) -> Result<Vec<CheckResult>, RtrError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn transient_errors_are_the_ones_the_registrar_may_not_have_handled() {
+        let error = |status| RtrError::new(status, "X", "m", "domain-register");
+        for status in [0, 408, 429, 500, 502, 503, 504] {
+            assert!(error(status).is_transient(), "{status}");
+        }
+        for status in [400, 401, 403, 404, 409, 422] {
+            assert!(!error(status).is_transient(), "{status}");
+        }
+    }
 
     #[test]
     fn privacy_and_contacts() {

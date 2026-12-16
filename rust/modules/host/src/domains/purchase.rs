@@ -564,7 +564,7 @@ async fn settle_in(
             if !payment.order_id.starts_with("dco_") {
                 for id in &payment.domain_ids {
                     if let Some(row) = load_row(db, id).await.map_err(|e| e.to_string())? {
-                        record_renewal(db, &row, &json!({ "renewalStatus": "refused" }))
+                        patch_metadata(db, &row, &json!({ "renewalStatus": "refused" }))
                             .await
                             .map_err(|e| e.to_string())?;
                         warn_admins(state, db, workspace_id, &row, Warning::Refused).await;
@@ -698,7 +698,9 @@ async fn zone_for(
 
 /// Registers one paid row of `order_id`, once: only the call that moves it
 /// from `pending_payment` to `pending_registration` goes on. `Err` to be
-/// retried (the row is left unpaid-looking again for the retry to claim).
+/// retried (the row is left unpaid-looking again for the retry to claim):
+/// the DNS host or the registrar was unreachable. A registrar that answers
+/// with a refusal leaves the row `registration_failed`.
 #[allow(clippy::too_many_lines)]
 async fn register_one(
     state: &HostState,
@@ -786,6 +788,30 @@ async fn register_one(
         privacy_protect: privacy,
         period_months: years * PERIOD_MONTHS,
     };
+    if row
+        .metadata
+        .as_ref()
+        .and_then(|metadata| metadata.get(REGISTRATION_UNCERTAIN))
+        .and_then(Value::as_bool)
+        == Some(true)
+    {
+        // An earlier call got no answer: if it went through, the domain is
+        // in our account already, and registering it again would fail.
+        match registrar.rtr.get_domain(&row.full_domain).await {
+            Ok(domain) => {
+                apply_registered(db, &row, &domain, registrar.registrant)
+                    .await
+                    .map_err(error_text)?;
+                announce(state, db, workspace_id, id).await;
+                return Ok(());
+            }
+            Err(error) if error.is_transient() => {
+                unclaim(db, id).await;
+                return Err(error.to_string());
+            }
+            Err(_) => {}
+        }
+    }
     let written = match registrar.rtr.register(&input).await {
         Ok(ProcessResult::Completed(domain)) => {
             apply_registered(db, &row, &domain, registrar.registrant).await
@@ -815,6 +841,18 @@ async fn register_one(
         Ok(ProcessResult::Failed { code, message }) => {
             mark_failed(db, &row, &message, Some((None, &code))).await
         }
+        Err(error) if error.is_transient() => {
+            // The registrar was unreachable: release the claim, and answer
+            // an error so Mollie's webhook (or the success page) retries.
+            tracing::warn!(%error, domain = %row.full_domain, "[host] registrar unreachable; the registration is retried");
+            if let Err(db_error) =
+                patch_metadata(db, &row, &json!({ REGISTRATION_UNCERTAIN: true })).await
+            {
+                tracing::error!(%db_error, domain = id, "[host] registration retry flag not stored");
+            }
+            unclaim(db, id).await;
+            return Err(error.to_string());
+        }
         Err(error) => {
             mark_failed(
                 db,
@@ -829,6 +867,10 @@ async fn register_one(
     announce(state, db, workspace_id, id).await;
     Ok(())
 }
+
+/// Metadata flag: a registration call got no answer, so the registrar may
+/// have registered the domain. The retry asks the registrar first.
+const REGISTRATION_UNCERTAIN: &str = "registrationUncertain";
 
 /// `pending_registration` back to `pending_payment`, for the retry.
 async fn unclaim(db: &PgPool, id: &str) {
@@ -1045,7 +1087,8 @@ async fn renewal_price(master: &PgPool, tld: &str) -> Result<Option<i64>, DbErr>
 }
 
 /// `metadata || patch` on the domain.
-async fn record_renewal(db: &PgPool, row: &domains::Model, patch: &Value) -> Result<(), DbErr> {
+/// Merges `patch` into the row's metadata as it is now (`null` removes a key).
+async fn patch_metadata(db: &PgPool, row: &domains::Model, patch: &Value) -> Result<(), DbErr> {
     let fresh = load_row(db, &row.id).await?;
     let metadata = fresh
         .as_ref()
@@ -1108,7 +1151,7 @@ pub(crate) async fn charge_and_renew(
     };
     let order_id = format!("{}:{expiry}:{attempt}", row.id);
     let now = iso_timestamp(OffsetDateTime::now_utc());
-    record_renewal(
+    patch_metadata(
         db,
         row,
         &json!({
@@ -1136,7 +1179,7 @@ pub(crate) async fn charge_and_renew(
     let charged = match billing.charge_renewal(http, charge).await {
         Ok(charged) => charged,
         Err(refusal) => {
-            record_renewal(db, row, &json!({ "renewalStatus": "failed" })).await?;
+            patch_metadata(db, row, &json!({ "renewalStatus": "failed" })).await?;
             return Err(RenewError::Refusal(refusal));
         }
     };
@@ -1148,7 +1191,7 @@ pub(crate) async fn charge_and_renew(
                     // Paid, the registrar unreachable: Mollie's webhook and
                     // the sweep's read-back of the payment try it again.
                     tracing::error!(%error, domain = %row.full_domain, "[host] paid renewal not renewed yet");
-                    record_renewal(
+                    patch_metadata(
                         db,
                         row,
                         &json!({ "renewalStatus": "pending", "renewalChargeId": payment_id }),
@@ -1159,7 +1202,7 @@ pub(crate) async fn charge_and_renew(
             }
         }
         RenewalCharge::Pending { payment_id } => {
-            record_renewal(
+            patch_metadata(
                 db,
                 row,
                 &json!({ "renewalStatus": "pending", "renewalChargeId": payment_id }),
@@ -1169,7 +1212,7 @@ pub(crate) async fn charge_and_renew(
         }
         RenewalCharge::NoMandate => {
             // Nothing was charged: the attempt doesn't count.
-            record_renewal(
+            patch_metadata(
                 db,
                 row,
                 &json!({ "renewalStatus": "no_mandate", "renewalAttempts": attempts }),
@@ -1178,7 +1221,7 @@ pub(crate) async fn charge_and_renew(
             Ok(RenewOutcome::NoMandate)
         }
         RenewalCharge::Refused => {
-            record_renewal(db, row, &json!({ "renewalStatus": "refused" })).await?;
+            patch_metadata(db, row, &json!({ "renewalStatus": "refused" })).await?;
             Ok(RenewOutcome::Refused)
         }
     }
@@ -1269,7 +1312,7 @@ pub(crate) async fn renew_paid(
             map_process(state, workspace_id, id, process_id, "renewal").await;
             RenewOutcome::Renewing
         }
-        Err(error) if error.status == 0 || error.status >= 500 => {
+        Err(error) if error.is_transient() => {
             // Unreachable: release the payment for the retry.
             let patch = json!({ "renewalPaymentId": null });
             if let Ok(Some(fresh)) = load_row(db, id).await {
@@ -1428,7 +1471,7 @@ async fn renew_by_checkout(
     };
     match billing.checkout(caller.http.clone(), charge, back).await {
         Ok(started) => {
-            if let Err(error) = record_renewal(
+            if let Err(error) = patch_metadata(
                 &caller.db,
                 row,
                 &json!({ "renewalCheckoutPaymentId": started.payment_id }),
@@ -1490,7 +1533,7 @@ pub(crate) async fn warn_admins(
     if metadata_text(metadata, "renewalWarnedFor") == Some(expiry.as_str()) {
         return;
     }
-    if let Err(error) = record_renewal(db, row, &json!({ "renewalWarnedFor": expiry })).await {
+    if let Err(error) = patch_metadata(db, row, &json!({ "renewalWarnedFor": expiry })).await {
         tracing::warn!(%error, domain = %row.id, "[host] renewal warning not recorded");
         return;
     }

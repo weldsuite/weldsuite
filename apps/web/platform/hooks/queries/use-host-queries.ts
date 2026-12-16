@@ -147,9 +147,9 @@ export function useRenewDomain() {
   return useMutation({
     mutationFn: async (domainId: string) => (await domains.renew(domainId)).data,
     onSuccess: (_data, domainId) => {
-      qc.invalidateQueries({ queryKey: hostKeys.domain(domainId) });
-      qc.invalidateQueries({ queryKey: hostKeys.domains() });
-      qc.invalidateQueries({ queryKey: hostKeys.dashboard() });
+      void qc.invalidateQueries({ queryKey: hostKeys.domain(domainId) });
+      void qc.invalidateQueries({ queryKey: hostKeys.domains() });
+      void qc.invalidateQueries({ queryKey: hostKeys.dashboard() });
     },
   });
 }
