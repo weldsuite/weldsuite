@@ -478,9 +478,11 @@ pub(super) async fn refresh_checkout(state: &HostState, caller: &Caller, row: &V
     }
 }
 
-/// A mandate charge still being collected (a direct debit takes days), read
-/// back from Mollie by the sweep in case its webhook was missed.
-pub(crate) async fn refresh_renewal_charge(
+/// A domain payment read back from Mollie by the sweep and applied, in case
+/// its webhook was missed or Mollie stopped retrying it: a mandate charge
+/// still being collected (a direct debit takes days), or a paid registration
+/// that couldn't be finished yet.
+pub(crate) async fn refresh_domain_payment(
     state: &HostState,
     db: &PgPool,
     workspace_id: &str,
@@ -724,9 +726,13 @@ async fn register_one(
     {
         return Ok(());
     }
+    // Stamped once: a paid row left `pending_payment` by a retry is one the
+    // sweep finishes (`retry_paid_registrations`), unlike an unpaid one.
+    let paid = json!({ PAID_AT: paid_at(row.metadata.as_ref(), OffsetDateTime::now_utc()) });
     let claimed = domains::Entity::update_many()
         .set(domains::ActiveModel {
             registration_status: Set(Some(HostDomainRegistrationStatus::PendingRegistration)),
+            metadata: Set(Some(merge_metadata(row.metadata.as_ref(), &paid))),
             updated_at: Set(utc_now()),
             ..Default::default()
         })
@@ -895,6 +901,49 @@ fn uncertain_since(metadata: Option<&Value>) -> Option<PrimitiveDateTime> {
 /// Whether a refusal may still be the registrar finishing an earlier call.
 fn still_settling(since: Option<PrimitiveDateTime>, now: PrimitiveDateTime) -> bool {
     since.is_some_and(|since| now - since < UNCERTAIN_WAIT)
+}
+
+/// Metadata key: when the row's payment was first found paid (ISO time).
+const PAID_AT: &str = "paidAt";
+
+/// The row's `paidAt`, or `now` the first time.
+fn paid_at(metadata: Option<&Value>, now: OffsetDateTime) -> String {
+    metadata_text(metadata, PAID_AT).map_or_else(|| iso_timestamp(now), str::to_owned)
+}
+
+/// Paid registrations still waiting (`pending_payment` with `paidAt`): the
+/// DNS host or the registrar was unreachable, or an unanswered call was
+/// still settling, and Mollie may have stopped calling the webhook. Each
+/// payment is read back and applied again, so the domain is registered, or
+/// once the wait is over marked `registration_failed` for staff. Called by
+/// the daily sweep; answers how many rows were waiting.
+pub(crate) async fn retry_paid_registrations(
+    state: &HostState,
+    db: &PgPool,
+    workspace_id: &str,
+) -> Result<usize, String> {
+    let rows = domains::Entity::find()
+        .filter(domains::Column::DeletedAt.is_null())
+        .filter(
+            domains::Column::RegistrationStatus.eq(HostDomainRegistrationStatus::PendingPayment),
+        )
+        .filter(Expr::cust_with_values(
+            "(metadata ->> $1) IS NOT NULL",
+            [PAID_AT.to_owned()],
+        ))
+        .all(&orm(db))
+        .await
+        .map_err(|error| error.to_string())?;
+    let payments: std::collections::BTreeSet<&str> = rows
+        .iter()
+        .filter_map(|row| metadata_text(row.metadata.as_ref(), "checkoutPaymentId"))
+        .collect();
+    for payment_id in payments {
+        if let Err(error) = refresh_domain_payment(state, db, workspace_id, payment_id).await {
+            tracing::error!(%error, payment = payment_id, "[host] paid domain registration still waiting");
+        }
+    }
+    Ok(rows.len())
 }
 
 /// `pending_registration` back to `pending_payment`, for the retry.
@@ -1645,6 +1694,15 @@ pub(crate) async fn warn_admins(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn paid_at_keeps_the_first_time() {
+        use time::macros::datetime;
+        let now = datetime!(2026-12-16 10:00 UTC);
+        assert_eq!(paid_at(None, now), "2026-12-16T10:00:00.000Z");
+        let metadata = json!({ PAID_AT: "2026-12-15T08:30:00.000Z" });
+        assert_eq!(paid_at(Some(&metadata), now), "2026-12-15T08:30:00.000Z");
+    }
 
     #[test]
     fn a_refusal_is_retried_for_a_day_after_an_unanswered_call() {

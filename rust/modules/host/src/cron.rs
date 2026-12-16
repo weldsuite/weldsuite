@@ -8,6 +8,12 @@
 //! refused charge is tried again daily, up to [`MAX_RENEWAL_ATTEMPTS`]
 //! times. A domain is no longer tried [`RENEW_GRACE`] after it expired.
 //!
+//! It also finishes paid registrations that Mollie's webhook retries left
+//! waiting (the DNS host or the registrar was unreachable): each is read
+//! back from Mollie and registered, or marked `registration_failed` for
+//! staff once the registrar's refusal is final. A webhook marks the
+//! workspace due, and it stays due daily while one waits.
+//!
 //! The sweep opens only the workspaces the master `workspace_due_index`
 //! (kind `domain_renew`) lists as due, never every tenant: writes to
 //! `/api/domains*` mark a workspace due, and each run stores when it is
@@ -27,7 +33,7 @@ use weldsuite_schema::tenant::enums::{HostDomainRegistrationStatus, HostDomainSt
 use crate::domains::{
     MAX_RENEWAL_ATTEMPTS, RENEW_GRACE, RENEW_WINDOW, RENEWAL_RETRY, RenewError, RenewOutcome,
     Warning, charge_and_renew, metadata_number, metadata_text, poll_renewal,
-    refresh_renewal_charge, renewal_for, warn_admins,
+    refresh_domain_payment, renewal_for, retry_paid_registrations, warn_admins,
 };
 use crate::registrar::RealtimeRegistrar;
 use crate::{HostState, Providers, renew_due};
@@ -241,7 +247,7 @@ async fn renew_workspace(
             Step::PollCharge => {
                 if let Some(payment_id) = metadata_text(row.metadata.as_ref(), "renewalChargeId")
                     && let Err(error) =
-                        refresh_renewal_charge(state, &db, &workspace_id, payment_id).await
+                        refresh_domain_payment(state, &db, &workspace_id, payment_id).await
                 {
                     tracing::warn!(%error, domain = %row.full_domain, "[DomainAutoRenew] renewal charge not read back");
                 }
@@ -261,6 +267,18 @@ async fn renew_workspace(
                 sooner(retry);
             }
             Step::NotYet(_) | Step::Done => {}
+        }
+    }
+    // Paid registrations Mollie's webhook retries left waiting.
+    match retry_paid_registrations(state, &db, &workspace_id).await {
+        Ok(0) => {}
+        Ok(waiting) => {
+            count(counters, |r| r.pending += waiting as u64);
+            sooner(retry);
+        }
+        Err(error) => {
+            tracing::warn!(%error, "[DomainAutoRenew] paid registrations not read");
+            sooner(retry);
         }
     }
     Ok(next.map(PrimitiveDateTime::assume_utc))

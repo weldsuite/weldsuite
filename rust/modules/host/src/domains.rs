@@ -61,8 +61,8 @@ mod purchase;
 pub use purchase::settle_domain_payment;
 pub(crate) use purchase::{
     MAX_RENEWAL_ATTEMPTS, RENEW_GRACE, RENEW_WINDOW, RENEWAL_RETRY, RenewError, RenewOutcome,
-    Warning, charge_and_renew, metadata_number, metadata_text, refresh_renewal_charge, renewal_for,
-    warn_admins,
+    Warning, charge_and_renew, metadata_number, metadata_text, refresh_domain_payment, renewal_for,
+    retry_paid_registrations, warn_admins,
 };
 
 const STATUSES: [&str; 5] = ["active", "pending", "expired", "suspended", "cancelled"];
