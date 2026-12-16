@@ -112,12 +112,18 @@ afterEach(() => {
 });
 
 describe('MessageList grouping', () => {
-  it('groups same-author messages within 5 minutes', () => {
-    mocks.messages = [msg({ id: 'a', createdAt: at(0) }), msg({ id: 'b', createdAt: at(4) }), msg({ id: 'c', createdAt: at(10) })];
+  it('groups same-author messages on the same day, as the mobile apps do, however far apart', () => {
+    mocks.messages = [
+      msg({ id: 'a', createdAt: at(0) }),
+      msg({ id: 'b', createdAt: at(4) }),
+      msg({ id: 'c', createdAt: at(90) }),
+      msg({ id: 'd', createdAt: at(24 * 60) }),
+    ];
     render(<MessageList channelId="ch_1" />);
     expect(item('a').dataset.compact).toBe('false');
     expect(item('b').dataset.compact).toBe('true');
-    expect(item('c').dataset.compact).toBe('false');
+    expect(item('c').dataset.compact).toBe('true');
+    expect(item('d').dataset.compact).toBe('false'); // the next day
   });
 
   it('keeps the header (not compact) on a grouped message that quotes another, so the quote shows', () => {
@@ -150,15 +156,15 @@ describe('MessageList grouping', () => {
     expect(item('c').dataset.compact).toBe('true');
   });
 
-  it('groups a pin notice like a message from who pinned it', () => {
+  it('keeps a pin notice out of a run: the message after it starts a new one', () => {
     mocks.messages = [
       msg({ id: 'a', createdAt: at(0) }),
       msg({ id: 'pin', type: 'system', content: '[system:msg_a1] pinned a message', createdAt: at(1) }),
       msg({ id: 'b', createdAt: at(2) }),
     ];
     render(<MessageList channelId="ch_1" />);
-    expect(item('pin').dataset.compact).toBe('true'); // right under the same person's message
-    expect(item('b').dataset.compact).toBe('true'); // and their next message under it
+    expect(item('pin').dataset.compact).toBe('false');
+    expect(item('b').dataset.compact).toBe('false');
   });
 });
 

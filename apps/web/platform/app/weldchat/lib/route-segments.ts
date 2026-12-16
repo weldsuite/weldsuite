@@ -49,3 +49,15 @@ export function parseWeldChatPath(pathname: string | null | undefined): WeldChat
 
   return { channelId: segment, isChannelPage: true, isDmPage: false, isGroupDm: false };
 }
+
+/**
+ * Pages that show the conversation list beside them (WeldMail's message list,
+ * for chats): the WeldChat home, a channel, a DM or group DM, and their
+ * threads. Activity, Drafts, Saved items, Directories and the record chats
+ * page are pages of their own.
+ */
+export function showsConversationList(pathname: string | null | undefined): boolean {
+  if (!pathname) return false;
+  if (parseWeldChatPath(pathname).channelId) return true;
+  return /\/weldchat(?:\/dm(?:\/group)?)?\/?$/.test(pathname);
+}

@@ -31,3 +31,27 @@ export const Default: Story = {
 
 /** The default size is taller, for a control that is the main choice of a page. */
 export const DefaultSize: Story = { args: { size: 'default', value: 'person' } };
+
+const conversationFilters = [
+  { value: 'all', label: 'All' },
+  { value: 'unread', label: 'Unread' },
+  { value: 'channels', label: 'Channels' },
+  { value: 'dms', label: 'DMs' },
+  { value: 'groups', label: 'Groups' },
+  { value: 'records', label: 'Records' },
+] as const;
+
+type ConversationFilter = (typeof conversationFilters)[number]['value'];
+
+/** Chips: separate pills that wrap, for a filter above a narrow list. */
+export const Chips: Story = {
+  args: { options: conversationFilters, value: 'all', variant: 'chips', ariaLabel: 'Show conversations' },
+  render: (args) => {
+    const [value, setValue] = useState<ConversationFilter>('all');
+    return (
+      <div className="w-[340px]">
+        <SegmentedControl {...args} value={value} onChange={(next) => setValue(next as ConversationFilter)} />
+      </div>
+    );
+  },
+};

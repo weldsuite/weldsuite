@@ -11,15 +11,15 @@ Channels hold the conversations of a team or topic. Direct messages are for one 
 
 | Type | Who sees it |
 | --- | --- |
-| Public | Everyone in the workspace. Public channels show up in every member's sidebar, and anyone can open one and write in it. |
-| Private | Only the members you invite. A private channel has a lock icon in the sidebar. |
+| Public | Everyone in the workspace. Public channels show up in every member's conversation list, and anyone can open one and write in it. |
+| Private | Only the members you invite. A private channel has a lock icon next to its name at the top of the channel. |
 
 ---
 
 ## Create a channel
 
 1. Open **WeldChat** from the app rail.
-2. Hover the **Channels** heading in the sidebar and click **New channel**. You can also right-click a section heading and choose **Add channel**.
+2. Click **New** above the conversation list and choose **New channel**. If a section is selected in **Filter**, the channel goes into that section.
 3. Enter a **Channel name**, for example `marketing`. The name must be unique among the channels you can see.
 4. To limit who can see it, turn on **Make private** ("Only invited members can access"), then pick people under **Add members**.
 5. Click **Create**.
@@ -32,9 +32,9 @@ You become the channel's owner. A channel's owners and admins can change its set
 
 ## Send a message
 
-{% video src="/videos/help/weldchat-channels-and-messages.mp4" poster="/videos/help/weldchat-channels-and-messages.jpg" title="How to send a message in a channel" caption="Open a channel from the sidebar, type your message, and press Enter to send it." /%}
+{% video src="/videos/help/weldchat-channels-and-messages.mp4" poster="/videos/help/weldchat-channels-and-messages.jpg" title="How to send a message in a channel" caption="Open a channel from the conversation list, type your message, and press Enter to send it." /%}
 
-1. Open a channel or a direct message from the sidebar.
+1. Open a channel or a direct message from the conversation list.
 2. Type in the box at the bottom ("Type a message...").
 3. Press **Enter** to send. Press **Shift+Enter** for a new line.
 
@@ -44,10 +44,12 @@ For formatting, files, mentions, threads and reactions, see [Write and manage me
 
 ## Start a direct message
 
-1. Hover **Direct Messages** in the sidebar and click **+** (**Add Direct Message**).
-2. In **New message**, search for a person under **Search people...**.
+1. Click **New** above the conversation list and choose **New message**.
+2. Search for a person under **Search people...**.
 3. Pick one person for a one-to-one chat, or several people for a group conversation.
 4. Click **Start Conversation**.
+
+To start a group conversation straight away, choose **New group** instead, pick two or more people and click **Create group**.
 
 You can also open **Directories** in the sidebar and click a person to message them. People who were invited to the workspace but haven't accepted yet are marked **Invited**; you can message them once they join.
 
@@ -90,7 +92,7 @@ The channel panel has four tabs:
 
 ## Archive or delete a channel
 
-Right-click a channel in the sidebar, or use its menu:
+Right-click a channel in the conversation list:
 
 - **Archive** closes the channel for everyone: people can still read its messages, but nobody can post in it. Choose **Unarchive** from the same menu to open it again.
 - **Delete** removes the channel and all of its messages for everyone. This can't be undone.
@@ -102,5 +104,5 @@ Direct messages have the same two options. **Delete** on a direct message perman
 ## Next steps
 
 - [Write and manage messages](/weldchat/messages-and-threads)
-- [Organise your sidebar](/weldchat/organize-your-sidebar)
+- [Organise your conversations](/weldchat/organize-your-sidebar)
 - [Channel settings](/weldchat/channel-settings)

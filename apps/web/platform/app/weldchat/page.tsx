@@ -6,6 +6,14 @@ import { useI18n } from '@/lib/i18n/provider';
 import { useRouter } from '@/lib/router';
 import { useLastWeldChatPage } from './hooks/use-last-weldchat-page';
 
+/**
+ * A phone shows the conversation list on its own here (the open chat takes
+ * the whole screen), so this page must not jump into a conversation there.
+ */
+function isPhoneWidth(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
+}
+
 export default function ChatPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
@@ -15,8 +23,10 @@ export default function ChatPage() {
   // never comes through this route, so it always wins.
   const lastPage = useLastWeldChatPage();
 
+  const stayOnList = isPhoneWidth();
+
   useEffect(() => {
-    if (lastPage === undefined) return;
+    if (stayOnList || lastPage === undefined) return;
     if (lastPage) {
       router.replace(lastPage);
       return;
@@ -32,8 +42,9 @@ export default function ChatPage() {
         });
       }
     }
-  }, [lastPage, data, isLoading, navigate, router]);
+  }, [stayOnList, lastPage, data, isLoading, navigate, router]);
 
+  if (stayOnList) return null;
   if (isLoading || lastPage === undefined) return <PageLoader fullScreen={false} />;
 
   // No channels yet - show welcome

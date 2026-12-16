@@ -22,7 +22,7 @@ import { ChevronDown, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { RoomClient } from '@weldsuite/realtime/client';
 import { useChatContext } from './chat-context';
-import { isPinNotice, isSystemNotice } from '../lib/system-notice';
+import { isSystemNotice } from '../lib/system-notice';
 import { cn } from '@/lib/utils';
 import { buildCallHistory } from '../lib/call-history';
 import { isFeatureAvailable } from '@/lib/edition';
@@ -85,6 +85,8 @@ interface MessageListProps {
   onTargetHandled?: () => void;
   /** Where this visit's "New messages" line goes (from opening the channel); channel view only. */
   unreadMarker?: UnreadMarker | null;
+  /** A one-on-one chat: the other person's bubbles have no avatar and no name, as in the mobile apps. */
+  oneOnOne?: boolean;
 }
 
 export function MessageList({
@@ -94,6 +96,7 @@ export function MessageList({
   targetMessageId,
   onTargetHandled,
   unreadMarker,
+  oneOnOne = false,
 }: Readonly<MessageListProps>) {
   const t = getTranslations('weldchat');
   const { userId: currentUserId } = useAuth();
@@ -439,6 +442,38 @@ export function MessageList({
     container.scrollTop += offset - 8;
   }, [firstUnreadId, targetMessageId, holdPosition]);
 
+  const startsNewDay = (message: ChatMessage, prevMessage: ChatMessage | undefined) =>
+    !prevMessage ||
+    new Date(message.createdAt ?? '').toDateString() !== new Date(prevMessage.createdAt ?? '').toDateString();
+
+  const replyTargetOf = (message: ChatMessage) =>
+    inlineReplyOf(message) ?? (message.parentId ? messages.find((m) => m.id === message.parentId) : undefined);
+
+  /**
+   * The message at `index` continues its author's run, as in the WeldChat
+   * mobile apps (`MessageLayout.isCompact`): same author, same day, after the
+   * one before. It has no name line, and only the run's last message has the
+   * avatar. A reply, the first unread message and anything after a notice
+   * (a call, a pin, a centred chip) start a run of their own; a notice is
+   * never part of one.
+   */
+  const continuesGroup = (index: number): boolean => {
+    const message = messages[index];
+    const prevMessage = messages[index - 1];
+    if (!message || !prevMessage) return false;
+    const timeDiff = new Date(message.createdAt ?? '').getTime() - new Date(prevMessage.createdAt ?? '').getTime();
+    return (
+      !replyTargetOf(message) &&
+      message.id !== firstUnreadId &&
+      prevMessage.authorId === message.authorId &&
+      !isSystemNotice(prevMessage) &&
+      !isSystemNotice(message) &&
+      !startsNewDay(message, prevMessage) &&
+      !Number.isNaN(timeDiff) &&
+      timeDiff >= 0
+    );
+  };
+
   if (isLoading)
     return (
       <div className="flex-1 p-4">
@@ -508,34 +543,12 @@ export function MessageList({
         )}
         {messages.map((message, index) => {
           const prevMessage = messages[index - 1];
-          const msgTime = new Date(message.createdAt ?? '').getTime();
-          const prevTime = prevMessage ? new Date(prevMessage.createdAt ?? '').getTime() : 0;
-          const timeDiff = msgTime - prevTime;
-
-          const showDate =
-            !prevMessage ||
-            new Date(message.createdAt ?? '').toDateString() !==
-              new Date(prevMessage.createdAt ?? '').toDateString();
-
-          const replyToMessage =
-            inlineReplyOf(message) ??
-            (message.parentId ? messages.find((m) => m.id === message.parentId) : undefined);
-
-          // Compact (no avatar/name) only if same author, same date, within 5 min, and valid
-          // timestamps. A message that quotes another one keeps its header so the quote shows.
+          const showDate = startsNewDay(message, prevMessage);
+          const replyToMessage = replyTargetOf(message);
           const startsUnread = message.id === firstUnreadId;
-          const isCompact =
-            !!prevMessage &&
-            !replyToMessage &&
-            !startsUnread &&
-            prevMessage.authorId === message.authorId &&
-            // A call or a pin notice reads as a message from its caller or
-            // pinner, so it groups like one.
-            (!isSystemNotice(prevMessage) || callHistory.calls.has(prevMessage.id) || isPinNotice(prevMessage)) &&
-            !showDate &&
-            !Number.isNaN(timeDiff) &&
-            timeDiff >= 0 &&
-            timeDiff < 300000;
+          const isCompact = continuesGroup(index);
+          // The next message starts its own group: this one carries the avatar.
+          const groupEnd = !continuesGroup(index + 1);
 
           return (
             <div key={message.id}>
@@ -568,6 +581,8 @@ export function MessageList({
               <MessageItem
                 message={message}
                 compact={isCompact}
+                groupEnd={groupEnd}
+                showsAuthor={!oneOnOne}
                 showChannel={showChannel}
                 channelId={channelId}
                 membersMap={membersMap}

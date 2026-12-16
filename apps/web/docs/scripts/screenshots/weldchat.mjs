@@ -2,7 +2,7 @@
 // channel dialog (weldchat/channels-and-messages.md). The fixtures come from the
 // support video (`../videos/weldchat-channels-and-messages.mjs`); `extend` adds
 // a longer conversation and the workspace's members.
-import chatVideo from '../videos/weldchat-channels-and-messages.mjs'
+import chatVideo, { CHANNELS } from '../videos/weldchat-channels-and-messages.mjs'
 import { minutesAgo, moduleShot } from './shot.mjs'
 
 /** Answers `handlers` first and hands every other call on to `base` (a video's `mockRoutes`). */
@@ -93,7 +93,16 @@ const general = [
   message(7, 'daniel', 'First draft of the project plan is ready. Comments welcome before Monday.', 9),
 ]
 
+// #general's row in the conversation list shows its newest message.
+const newest = general[general.length - 1]
+const channels = CHANNELS.map((ch) =>
+  ch.id === 'ch_general'
+    ? { ...ch, lastMessageAt: newest.createdAt, lastReadAt: newest.createdAt, lastMessagePreview: newest.content }
+    : ch,
+)
+
 const fuller = extend(chatVideo.mockRoutes, [
+  ['GET /api/channels', () => ({ data: channels, pagination: { totalCount: channels.length, hasMore: false, cursor: null } })],
   ['GET /api/channels/ch_general/messages', () => ({ data: { messages: [...general].reverse(), hasMore: false } })],
   ['GET /api/team-members', () => ({ data: members, pagination: { totalCount: members.length, hasMore: false, cursor: null } })],
 ])
@@ -111,8 +120,8 @@ export default [
     selector: '[data-video-frame]',
     mockRoutes: fuller,
     steps: async (page) => {
-      await page.getByText('Channels', { exact: true }).first().hover()
-      await page.getByTitle('New channel').first().click()
+      await page.getByRole('navigation', { name: 'Conversations' }).getByRole('button', { name: 'New', exact: true }).click()
+      await page.getByRole('menuitem', { name: 'New channel' }).click()
       await page.getByLabel('Channel name').fill('marketing')
       await page.getByLabel('Make private').click()
       await page.getByPlaceholder('Search members...').click()

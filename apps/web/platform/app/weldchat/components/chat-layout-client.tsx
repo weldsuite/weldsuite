@@ -19,7 +19,11 @@ import { PinnedMessagesPanel } from './pinned-messages-panel';
 import { ThreadPanel } from './thread-panel';
 import { BookmarksPanel } from './bookmarks-panel';
 import { ChatFiltersPanel } from './chat-filters-panel';
-import { parseWeldChatPath } from '../lib/route-segments';
+import { parseWeldChatPath, showsConversationList } from '../lib/route-segments';
+import { ListDetailLayout } from '@weldsuite/ui/components/list-detail-layout';
+import { ConversationActionsProvider } from './conversation-actions';
+import { ConversationList } from './conversation-list';
+import { useRememberLastConversation } from '../hooks/use-last-weldchat-page';
 import { threadAfterChannelChange, threadMessageIdFor, type OpenThread } from '../lib/thread-state';
 import { sidePanelChannelId } from '../lib/side-panel';
 import { isInlineCall as isInlineCallFor } from '../lib/inline-call';
@@ -30,10 +34,14 @@ import { ModuleContent } from '@/components/layout/module-content';
 import { FLOATING_DRAWER_WIDTH } from '@/components/layout/floating-drawer';
 export { useChatContext, type ReplyTo, type EditingMessage } from './chat-context';
 
+/** Width of the conversation list beside an open chat: WeldMail's message list's. */
+const CONVERSATION_LIST_WIDTH = 420;
+
 export function ChatLayoutClient({ children }: Readonly<{ children: ReactNode }>) {
   const t = getTranslations('weldchat');
   const st = useTranslations();
   const pathname = usePathname();
+  useRememberLastConversation();
 
   // Extract the open conversation from the URL for the right panel components.
   // Sibling routes (`dm`, `activity`, `drafts`, `directories`, `bookmarks`, `records`,
@@ -276,10 +284,12 @@ export function ChatLayoutClient({ children }: Readonly<{ children: ReactNode }>
   return (
     <BreadcrumbProvider defaultBreadcrumbs={[{ label: st('sweep.weldchat.breadcrumb.chat'), href: '/weldchat' }]}>
       <ChatContext.Provider value={chatContextValue}>
+        <ConversationActionsProvider>
         <div className="flex-1 flex flex-col min-h-0 h-full overflow-hidden">
           <ChatHeader />
 
           <ModuleContent>
+            <ConversationListFrame pathname={pathname} hasConversation={!!currentChannelId}>
             <div className="@container relative flex flex-1 min-w-0 h-full overflow-hidden">
               <div className="flex-1 min-w-0 flex flex-col">{children}</div>
 
@@ -326,6 +336,7 @@ export function ChatLayoutClient({ children }: Readonly<{ children: ReactNode }>
                 </div>
               )}
             </div>
+            </ConversationListFrame>
           </ModuleContent>
         </div>
 
@@ -341,7 +352,32 @@ export function ChatLayoutClient({ children }: Readonly<{ children: ReactNode }>
             skipAnimation={skipProfilePanelAnim}
           />
         )}
+        </ConversationActionsProvider>
       </ChatContext.Provider>
     </BreadcrumbProvider>
+  );
+}
+
+/**
+ * The conversation list beside the chat, as WeldMail's message list sits
+ * beside a message, on the pages that are conversations (and the WeldChat
+ * home). On a phone the list fills the screen until a conversation is open.
+ */
+function ConversationListFrame({
+  pathname,
+  hasConversation,
+  children,
+}: Readonly<{ pathname: string | null; hasConversation: boolean; children: ReactNode }>) {
+  if (!showsConversationList(pathname)) return <>{children}</>;
+  return (
+    <ListDetailLayout
+      list={<ConversationList />}
+      listWidth={CONVERSATION_LIST_WIDTH}
+      isDetailSelected={hasConversation}
+      className="bg-background"
+      listClassName="bg-background"
+    >
+      {children}
+    </ListDetailLayout>
   );
 }

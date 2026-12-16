@@ -15,8 +15,20 @@ export interface SegmentedControlProps<T extends string> {
   /** Names the group for assistive technology, e.g. "Group the invoice lines". */
   ariaLabel: string;
   size?: 'default' | 'sm';
+  /**
+   * `segmented` joins the choices into one bar; `chips` shows them as
+   * separate pills that wrap onto more lines, for a filter above a list where
+   * the choices may outgrow one row.
+   */
+  variant?: 'segmented' | 'chips';
   className?: string;
 }
+
+/** A chip: a pill of its own, filled when selected. */
+const CHIP_ITEM =
+  'h-7 min-w-0 flex-none rounded-full border border-border px-2 text-xs font-medium text-muted-foreground ' +
+  'first:rounded-full last:rounded-full hover:bg-muted hover:text-foreground ' +
+  'data-[state=on]:border-foreground data-[state=on]:bg-foreground data-[state=on]:text-background';
 
 /**
  * A row of mutually exclusive choices with one always selected, for a setting
@@ -31,12 +43,14 @@ export function SegmentedControl<T extends string>({
   onChange,
   ariaLabel,
   size = 'sm',
+  variant = 'segmented',
   className,
 }: Readonly<SegmentedControlProps<T>>) {
+  const chips = variant === 'chips';
   return (
     <ToggleGroup
       type="single"
-      variant="outline"
+      variant={chips ? 'default' : 'outline'}
       size={size}
       value={value}
       onValueChange={(next) => {
@@ -44,10 +58,14 @@ export function SegmentedControl<T extends string>({
         if (next) onChange(next as T);
       }}
       aria-label={ariaLabel}
-      className={cn('flex-wrap', className)}
+      className={cn('flex-wrap', chips && 'w-full gap-1', className)}
     >
       {options.map((option) => (
-        <ToggleGroupItem key={option.value} value={option.value} className="px-3 text-xs">
+        <ToggleGroupItem
+          key={option.value}
+          value={option.value}
+          className={chips ? CHIP_ITEM : 'px-3 text-xs'}
+        >
           {option.label}
         </ToggleGroupItem>
       ))}

@@ -1,4 +1,4 @@
-import { useRef, useState, useMemo, type ComponentProps, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, useMemo, type ComponentProps, type ReactNode, type RefObject } from 'react';
 import { useI18n } from '@/lib/i18n/provider';
 import { useAuth } from '@/lib/auth';
 import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
@@ -201,6 +201,13 @@ function isImageUrl(avatar: string | null | undefined): avatar is string {
   return !!avatar && /^(https?:|data:|blob:|\/)/.test(avatar);
 }
 
+/** From the middle of the avatar; on your side, mirrored from the bubble's right. */
+const REFERENCE_LINE_INDENT: Record<RowLayout, string> = {
+  mine: 'flex-row-reverse mr-3',
+  theirs: 'ml-[13px]',
+  theirsBare: 'ml-3',
+};
+
 /**
  * The line above a message that ties it to what it answers: a curved
  * connector, an optional 16px lead (the replied-to author's avatar) and a
@@ -211,10 +218,23 @@ function ReferenceLine({
   lead,
   children,
   testId,
-}: Readonly<{ lead?: ReactNode; children: ReactNode; testId?: string }>) {
+  layout = 'theirs',
+}: Readonly<{ lead?: ReactNode; children: ReactNode; testId?: string; layout?: RowLayout }>) {
+  const mine = layout === 'mine';
   return (
-    <div data-testid={testId} className="flex items-center gap-1.5 ml-[13px] mb-0.5 text-xs text-muted-foreground">
-      <div className="w-[22px] h-3 shrink-0 border-l-2 border-t-2 border-muted-foreground/40 rounded-tl-md" />
+    <div
+      data-testid={testId}
+      className={cn(
+        'flex items-center gap-1.5 mb-0.5 text-xs text-muted-foreground',
+        REFERENCE_LINE_INDENT[layout],
+      )}
+    >
+      <div
+        className={cn(
+          'w-[22px] h-3 shrink-0 border-t-2 border-muted-foreground/40',
+          mine ? 'border-r-2 rounded-tr-md' : 'border-l-2 rounded-tl-md',
+        )}
+      />
       <div className="flex min-w-0 items-center gap-1.5 -translate-y-[4px]">
         {lead}
         {children}
@@ -260,7 +280,7 @@ function ThreadIndicator({
   const last = lastReplyLabel(lastReplyAt);
   // The count sits between message text (14px) and a timestamp (12px); the
   // time is small, like a message's.
-  const className = 'group/thread mt-1 flex w-fit items-center gap-1.5 text-[13px]';
+  const className = 'group/thread mt-1 flex w-fit items-center gap-1.5 text-[12px]';
   const content = (
     <>
       {/* The line from the message down to its replies. */}
@@ -270,7 +290,7 @@ function ThreadIndicator({
       />
       <span className="font-medium text-primary group-hover/thread:underline">{children}</span>
       {last && (
-        <span className="text-xs text-muted-foreground" title={formatFullTime(lastReplyAt ?? undefined)}>
+        <span className="text-[11px] text-muted-foreground" title={formatFullTime(lastReplyAt ?? undefined)}>
           · {last}
         </span>
       )}
@@ -327,6 +347,16 @@ interface ReplyToMessagePreview {
 interface MessageItemProps {
   message: MessageItemMessage;
   compact?: boolean;
+  /**
+   * The last of its author's run (the next message doesn't continue it): the
+   * avatar sits beside this one. Defaults to true.
+   */
+  groupEnd?: boolean;
+  /**
+   * Off in a one-on-one chat: others' bubbles then start at the edge, with no
+   * avatar and no name line, as in the mobile apps.
+   */
+  showsAuthor?: boolean;
   showChannel?: boolean;
   channelId?: string;
   /** Map of userId → display name for resolving mention badges */
@@ -382,7 +412,7 @@ function commentPlace(message: MessageItemMessage, record: CommentRecord | undef
 function shortTime(iso?: string): string {
   if (!iso) return '';
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? '' : date.toLocaleTimeString(getIntlLocale(getLocale()), { hour: '2-digit', minute: '2-digit' });
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleTimeString(getIntlLocale(getLocale()), { hour: 'numeric', minute: '2-digit' });
 }
 
 function formatFullTime(iso?: string): string {
@@ -399,12 +429,190 @@ function systemIcon(lowerText: string): LucideIcon | null {
   return null;
 }
 
-/**
- * Room above a message, call or pin that starts a group (avatar and name),
- * so one person's group stands apart from the next; rows inside a group sit
- * close (`pt-0.5`).
+/*
+ * A message as the WeldChat mobile apps draw it (`MessageMetrics` in
+ * apps/ios/Apps/WeldChat/Sources/Channel/MessageRow.swift and
+ * apps/android/.../ui/channel/MessageViews.kt): a bubble with 24px corners
+ * and one flat colour; yours light blue on the right, its bottom right corner
+ * sharp; everyone else's grey on the left, its bottom left corner sharp (and
+ * its top left one after the first of a run), their 28px avatar beside the
+ * last bubble of a run and their name inside the first. The text is 15px on
+ * 24px lines (1px under the apps' 16px), the time 11px in the bubble's bottom
+ * right corner.
  */
-const GROUP_START_PADDING = 'pt-3.5';
+
+/** The avatar beside others' bubbles: 28px, its corners 3px rounder than the platform's 32%. */
+const AVATAR_CLASS = 'h-7 w-7 rounded-[12px]';
+
+/** A bubble: 24px corners, the text 16px in from its sides. */
+const BUBBLE_BASE = 'relative w-fit max-w-full rounded-[24px] px-4';
+const BUBBLE_PADDING_X = 16;
+const BUBBLE_OWN = 'bg-[#DBEAFE] rounded-br-[6px] dark:bg-[#1E3A5F]';
+const BUBBLE_THEIRS = 'bg-[#F0F0F0] rounded-bl-[6px] dark:bg-[#2A2C30]';
+/** After the first of someone else's run: its top left corner sharp as well. */
+const BUBBLE_CONTINUES_RUN = 'rounded-tl-[6px]';
+const TIME_OWN = 'text-[#1E3A5F]/55 dark:text-[#BFDBFE]/60';
+/** The text's line height, and the room kept free for the time after the last line (a gap and the time). */
+const TEXT_LINE = 24;
+const TIME_GAP = 9;
+
+/** Where a row's bubbles go: yours on the right; others' after their avatar, or at the edge in a one-on-one chat. */
+type RowLayout = 'mine' | 'theirs' | 'theirsBare';
+
+function rowLayout(mine: boolean, showsAuthor: boolean): RowLayout {
+  if (mine) return 'mine';
+  return showsAuthor ? 'theirs' : 'theirsBare';
+}
+
+/** Yours: by you, as a person (an agent's or a workflow's message never is). */
+function isOwnMessage(message: MessageItemMessage, userId: string | null | undefined): boolean {
+  return !!userId && message.authorType !== 'agent' && message.authorType !== 'system' && message.authorId === userId;
+}
+
+/**
+ * Where a bubble's time goes, as the mobile apps place it: after the last
+ * line when the text runs over more than one line and the time fits there,
+ * else in the corner under the text. Returns the width the text then needs
+ * (its last line and the time), or null for the corner.
+ */
+function useTimeBeside(
+  textRef: RefObject<HTMLDivElement | null>,
+  timeRef: RefObject<HTMLSpanElement | null>,
+  content: unknown,
+): number | null {
+  const [width, setWidth] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const text = textRef.current;
+    const time = timeRef.current;
+    const column = text?.parentElement?.parentElement;
+    // Without layout (jsdom has no range rects), the time stays in the corner.
+    const canMeasure = typeof ResizeObserver !== 'undefined' && typeof Range.prototype.getClientRects === 'function';
+    if (!text || !time || !column || !canMeasure) return;
+    const measure = () => {
+      const box = text.getBoundingClientRect();
+      const range = document.createRange();
+      const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+      let last: DOMRect | null = null;
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.textContent?.trim()) continue;
+        range.selectNodeContents(node);
+        const rects = range.getClientRects();
+        if (rects.length > 0) last = rects[rects.length - 1];
+      }
+      // One line, or something under the last line of text (a file, a
+      // blank line): the corner.
+      if (!last || last.top - box.top < TEXT_LINE / 2 || box.bottom - last.bottom > TEXT_LINE / 2) {
+        setWidth(null);
+        return;
+      }
+      const needed = last.right - box.left + time.getBoundingClientRect().width + TIME_GAP;
+      setWidth(needed <= column.clientWidth - BUBBLE_PADDING_X * 2 ? Math.ceil(needed) : null);
+    };
+    measure();
+    // The column's width, and the text's own size (it wraps anew when a font
+    // loads): either can move the last line.
+    const observer = new ResizeObserver(measure);
+    observer.observe(column);
+    observer.observe(text);
+    return () => observer.disconnect();
+  }, [textRef, timeRef, content]);
+  return width;
+}
+
+/** A message's bubble: the author's line (others' first of a run), the text, and the time in its corner. */
+function MessageBubble({
+  mine,
+  continuesRun,
+  header,
+  time,
+  fullTime,
+  content,
+  testId,
+  children,
+}: Readonly<{
+  mine: boolean;
+  continuesRun?: boolean;
+  header?: ReactNode;
+  time: string;
+  fullTime: string;
+  /** What the text is made of: the time's place is measured again when it changes. */
+  content: unknown;
+  testId?: string;
+  children: ReactNode;
+}>) {
+  const textRef = useRef<HTMLDivElement>(null);
+  const timeRef = useRef<HTMLSpanElement>(null);
+  const besideWidth = useTimeBeside(textRef, timeRef, content);
+  const beside = besideWidth !== null;
+  return (
+    <div
+      className={cn(
+        BUBBLE_BASE,
+        mine ? BUBBLE_OWN : BUBBLE_THEIRS,
+        !mine && continuesRun && BUBBLE_CONTINUES_RUN,
+        // 14px over and under a line, as the apps' bubble: one line of text
+        // and the time under it make a 56px bubble; the author's line sits
+        // nearer the top.
+        header ? 'pt-[9px]' : 'pt-3',
+        beside || !time ? 'pb-3' : 'pb-[7px]',
+      )}
+    >
+      {header && <div className="mb-0.5">{header}</div>}
+      <div
+        ref={textRef}
+        data-testid={testId}
+        className="text-[15px] leading-6 text-foreground whitespace-pre-wrap break-words"
+        style={beside ? { minWidth: besideWidth } : undefined}
+      >
+        {children}
+      </div>
+      {time && (
+        <span
+          className={cn(
+            'block whitespace-nowrap text-right text-[11px] leading-[13px]',
+            mine ? TIME_OWN : 'text-muted-foreground',
+            beside && 'absolute bottom-[7px] right-4',
+          )}
+        >
+          {/* Measured for the room it needs: the line under the text is as wide as the bubble. */}
+          <span ref={timeRef} title={fullTime}>
+            {time}
+          </span>
+        </span>
+      )}
+    </div>
+  );
+}
+
+/**
+ * A row's bubble and what hangs under it, on its side. Others' get the
+ * avatar column: the avatar level with the bottom of the bubble (of the
+ * files, for a message of only files), kept free on the rows before it.
+ * 24px stays free on the other side, so a bubble shows which side it is on.
+ */
+function MessageRowFrame({
+  layout,
+  avatar,
+  first,
+  rest,
+}: Readonly<{ layout: RowLayout; avatar?: ReactNode; first: ReactNode; rest?: ReactNode }>) {
+  if (layout === 'theirs') {
+    return (
+      <div className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-[5px] pr-6">
+        <div className="col-start-1 row-start-1 self-end">{avatar}</div>
+        <div className="col-start-2 row-start-1 min-w-0">{first}</div>
+        {rest && <div className="col-start-2 row-start-2 flex min-w-0 flex-col *:mt-1">{rest}</div>}
+      </div>
+    );
+  }
+  const end = layout === 'mine';
+  return (
+    <div className={cn('flex min-w-0 flex-col', end ? 'items-end pl-6' : 'items-start pr-6')}>
+      {first}
+      {rest && <div className={cn('flex w-full min-w-0 flex-col *:mt-1', end && 'items-end')}>{rest}</div>}
+    </div>
+  );
+}
 
 /** A message's author name. Hovering the avatar underlines it too: both open the same profile. */
 const AUTHOR_NAME_CLASS =
@@ -482,15 +690,18 @@ function callRowTemplate(tc: CallHistoryStrings, state: CallRowState, isMine: bo
 
 /**
  * A notice drawn like a message from the person it is about (the caller, who
- * pinned): their avatar, name and the time, and under it one line with an
- * icon. Notices and messages from the same person close together share one
- * header (`compact`), as messages do.
+ * pinned): in a bubble on their side, an icon before the line, their avatar
+ * and name as beside their messages. `compact` drops the name, as under an
+ * earlier message from them.
  */
 function NoticeRow({
   message,
   authorId,
   authorName,
+  mine = false,
+  showsAuthor = true,
   compact,
+  groupEnd,
   icon: Icon,
   iconClassName,
   children,
@@ -500,7 +711,10 @@ function NoticeRow({
     message: MessageItemMessage;
     authorId?: string | null;
     authorName: string;
+    mine?: boolean;
+    showsAuthor?: boolean;
     compact?: boolean;
+    groupEnd?: boolean;
     icon: LucideIcon;
     iconClassName?: string;
   }
@@ -511,54 +725,58 @@ function NoticeRow({
   const openAuthor = () => {
     if (authorId) openUserProfile(authorId);
   };
+  const layout = rowLayout(mine, showsAuthor);
+  const header =
+    layout === 'theirs' && !compact ? (
+      <Button type="button" variant="ghost" onClick={openAuthor} className={AUTHOR_NAME_CLASS}>
+        {authorName}
+      </Button>
+    ) : null;
 
   return (
     <div
       data-message-id={message.id}
       {...rowProps}
       className={cn(
-        'group group/message relative border-l-2 border-l-transparent px-2 pb-0.5 transition-colors hover:bg-muted/50 md:px-4',
-        compact ? 'pt-0.5' : GROUP_START_PADDING,
+        'group group/message relative border-l-2 border-l-transparent px-2 transition-colors hover:bg-muted/50',
+        compact ? 'pt-[3px]' : 'pt-[10px]',
       )}
     >
-      <div className="flex items-start gap-2 md:gap-3">
-        <MessageAvatar message={author} compact={compact} onAuthorClick={openAuthor} />
-        <div className="min-w-0 flex-1">
-          {!compact && (
-            <div className="flex items-center gap-2">
-              <Button type="button" variant="ghost" onClick={openAuthor} className={AUTHOR_NAME_CLASS}>
-                {authorName}
-              </Button>
-              <span className="text-xs text-muted-foreground" title={formatFullTime(message.createdAt ?? undefined)}>
-                {shortTime(message.createdAt ?? undefined)}
-              </span>
-            </div>
-          )}
-          <p className="flex min-h-5 flex-wrap items-center gap-x-1.5 text-sm text-foreground">
-            <Icon aria-hidden className={cn('size-[15px] shrink-0', iconClassName)} />
+      <MessageRowFrame
+        layout={layout}
+        avatar={(groupEnd ?? true) ? <MessageAvatar message={author} onAuthorClick={openAuthor} /> : null}
+        first={
+          <MessageBubble
+            mine={mine}
+            continuesRun={compact}
+            header={header}
+            time={shortTime(message.createdAt ?? undefined)}
+            fullTime={formatFullTime(message.createdAt ?? undefined)}
+            content={message.content}
+          >
+            <Icon aria-hidden className={cn('mr-1.5 inline-block size-4 align-[-3px]', iconClassName)} />
             {children}
-          </p>
-        </div>
-      </div>
+          </MessageBubble>
+        }
+      />
     </div>
   );
 }
 
-/**
- * One call in the conversation, as a message from the caller, with how the
- * call went under their name ("You missed the call."). Only a call that ran
- * says how long it lasted; a live call you are not in offers Join call.
- */
 function CallNoticeRow({
   message,
   call,
   compact,
+  groupEnd,
+  showsAuthor,
   isLive,
   liveCallId,
 }: Readonly<{
   message: MessageItemMessage;
   call: CallSummary;
   compact?: boolean;
+  groupEnd?: boolean;
+  showsAuthor?: boolean;
   isLive: boolean;
   /** The live call's id, for Join call. */
   liveCallId?: string;
@@ -580,7 +798,10 @@ function CallNoticeRow({
       message={message}
       authorId={call.initiatorId ?? message.authorId}
       authorName={call.initiatorName || message.authorName || t.weldchat.callRoom.participant}
+      mine={isMine}
+      showsAuthor={showsAuthor}
       compact={compact}
+      groupEnd={groupEnd}
       icon={callRowIcon(state)}
       iconClassName={CALL_ICON_COLOR[state]}
       data-testid="chat-call-notice"
@@ -592,7 +813,7 @@ function CallNoticeRow({
           type="button"
           variant="link"
           onClick={() => callContext.joinCall(liveCallId)}
-          className="h-auto p-0 text-sm"
+          className="ml-1.5 h-auto p-0 align-baseline text-[15px]"
         >
           {tc.joinCall}
         </Button>
@@ -615,15 +836,27 @@ function PinNoticeRow({
   message,
   pinnedMessageId,
   compact,
-}: Readonly<{ message: MessageItemMessage; pinnedMessageId?: string; compact?: boolean }>) {
+  groupEnd,
+  showsAuthor,
+}: Readonly<{
+  message: MessageItemMessage;
+  pinnedMessageId?: string;
+  compact?: boolean;
+  groupEnd?: boolean;
+  showsAuthor?: boolean;
+}>) {
   const { t } = useI18n();
+  const { userId } = useAuth();
   const label = t.weldchat.messageItem.pinnedMessage;
   return (
     <NoticeRow
       message={message}
       authorId={message.authorId}
       authorName={message.authorName || t.weldchat.callRoom.participant}
+      mine={isOwnMessage(message, userId)}
+      showsAuthor={showsAuthor}
       compact={compact}
+      groupEnd={groupEnd}
       icon={Pin}
       iconClassName="text-muted-foreground"
       data-testid="chat-pin-notice"
@@ -690,27 +923,12 @@ function SystemMessage({
 
 function MessageAvatar({
   message,
-  compact,
   onAuthorClick,
 }: Readonly<{
   message: MessageItemMessage;
-  compact?: boolean;
   onAuthorClick: () => void;
 }>) {
   const { t } = useI18n();
-
-  if (compact) {
-    return (
-      <div className="w-7 flex-shrink-0 flex items-center justify-center">
-        <span className="text-[10px] text-muted-foreground opacity-0 group-hover:opacity-100">
-          {new Date(message.createdAt ?? '').toLocaleTimeString(getIntlLocale(getLocale()), {
-            hour: '2-digit',
-            minute: '2-digit',
-          })}
-        </span>
-      </div>
-    );
-  }
 
   if (message.authorType === 'agent') {
     return (
@@ -719,11 +937,10 @@ function MessageAvatar({
         variant="ghost"
         size="icon"
         onClick={onAuthorClick}
-        style={{ marginTop: '3px' }}
-        className="h-7 w-7 p-0 flex-shrink-0 rounded-[9px] bg-muted flex items-center justify-center text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:opacity-80 transition-opacity"
+        className={cn(AVATAR_CLASS, 'p-0 flex-shrink-0 bg-muted flex items-center justify-center text-[13px] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:opacity-80 transition-opacity')}
         title={`${message.authorName} ${t.weldchat.messageItem.agentClickDetails}`}
       >
-        {message.authorAvatar || <Bot className="h-3.5 w-3.5 text-muted-foreground" />}
+        {message.authorAvatar || <Bot className="size-[13px] text-muted-foreground" />}
       </Button>
     );
   }
@@ -733,11 +950,10 @@ function MessageAvatar({
   if (message.authorType === 'system') {
     return (
       <div
-        style={{ marginTop: '3px' }}
-        className="h-7 w-7 flex-shrink-0 rounded-[9px] bg-muted flex items-center justify-center"
+        className={cn(AVATAR_CLASS, 'flex-shrink-0 bg-muted flex items-center justify-center')}
         title={`${message.authorName} ${t.weldchat.messageItem.workflowClickDetails}`}
       >
-        <Workflow className="h-3.5 w-3.5 text-muted-foreground" />
+        <Workflow className="size-[13px] text-muted-foreground" />
       </div>
     );
   }
@@ -748,25 +964,272 @@ function MessageAvatar({
       variant="ghost"
       size="icon"
       onClick={onAuthorClick}
-      style={{ marginTop: '3px' }}
       data-author-avatar
-      className="h-7 w-7 p-0 flex-shrink-0 rounded-[9px] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:opacity-80 transition-opacity"
+      className={cn(AVATAR_CLASS, 'p-0 flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:opacity-80 transition-opacity')}
       title={t.weldchat.messageItem.viewProfile.replace('{name}', message.authorName ?? '')}
     >
       <MemberAvatar
         userId={message.authorId}
         name={message.authorName}
         picture={message.authorAvatar}
-        className="h-7 w-7"
-        fallbackClassName="text-[9px]"
+        className={AVATAR_CLASS}
+        fallbackClassName="text-[12px] font-medium"
       />
     </Button>
   );
 }
 
+/** The author's line in the first bubble of someone else's run: the name (a button to their profile), badges, edited, the channel. */
+function AuthorLine({
+  message,
+  showChannel,
+  onAuthorClick,
+}: Readonly<{ message: MessageItemMessage; showChannel?: boolean; onAuthorClick: () => void }>) {
+  const { t, format } = useI18n();
+  return (
+    <div className="flex flex-wrap items-center gap-x-2">
+      {message.authorType === 'system' ? (
+        <span className="font-semibold text-sm">{message.authorName}</span>
+      ) : (
+        <Button type="button" variant="ghost" onClick={onAuthorClick} className={AUTHOR_NAME_CLASS}>
+          {message.authorName}
+        </Button>
+      )}
+      {message.authorType === 'agent' && (
+        <Badge variant="secondary" className="text-[10px] h-4 px-1 font-normal">{t.weldchat.memberList.agentBadge}</Badge>
+      )}
+      {message.authorType === 'system' && (
+        <Badge variant="secondary" className="text-[10px] h-4 px-1 font-normal">{t.weldchat.messageItem.workflowBadge}</Badge>
+      )}
+      {message.isEdited && <span className="text-xs text-muted-foreground">{t.weldchat.messageItem.edited}</span>}
+      {showChannel && message.channelName && (
+        <span className="text-xs text-muted-foreground">
+          {format(t.weldchat.messageItem.inChannel, { name: message.channelName })}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** What goes under a bubble without an author's line: "edited", and the channel in a list across channels. */
+function messageCaptions(
+  message: MessageItemMessage,
+  showChannel: boolean | undefined,
+  t: ReturnType<typeof useI18n>['t'],
+  format: ReturnType<typeof useI18n>['format'],
+): string[] {
+  return [
+    message.isEdited ? t.weldchat.messageItem.edited : null,
+    showChannel && message.channelName ? format(t.weldchat.messageItem.inChannel, { name: message.channelName }) : null,
+  ].filter((caption): caption is string => !!caption);
+}
+
+/** Agent placeholder content still in flight: anything an agent ends in "…". */
+const AGENT_THINKING_END = /…\s*$/;
+
+/**
+ * A message's text in its bubble. An agent's reply still in flight shows a
+ * pulse and three bouncing dots, so it reads as working.
+ */
+function MessageTextBubble({
+  message,
+  mine,
+  continuesRun,
+  header,
+  thinkingLabel,
+  children,
+}: Readonly<{
+  message: MessageItemMessage;
+  mine: boolean;
+  continuesRun?: boolean;
+  header: ReactNode;
+  thinkingLabel: string;
+  children: ReactNode;
+}>) {
+  const isAgentThinking = message.authorType === 'agent' && AGENT_THINKING_END.test(String(message.content));
+  return (
+    <MessageBubble
+      mine={mine}
+      continuesRun={continuesRun}
+      header={header}
+      time={shortTime(message.createdAt ?? undefined)}
+      fullTime={formatFullTime(message.createdAt ?? undefined)}
+      content={message.content}
+      testId={isAgentThinking ? undefined : 'chat-message-content'}
+    >
+      {isAgentThinking ? (
+        <AgentThinking text={String(message.content).replace(AGENT_THINKING_END, '').trim()} label={thinkingLabel} />
+      ) : (
+        children
+      )}
+    </MessageBubble>
+  );
+}
+
+function AgentThinking({ text, label }: Readonly<{ text: string; label: string }>) {
+  return (
+    <span className="inline-flex items-center gap-2 text-muted-foreground animate-pulse">
+      {text && <span>{text}</span>}
+      <span className="inline-flex gap-0.5" aria-label={label}>
+        <span className="h-1 w-1 rounded-full bg-current [animation:weldchat-bounce_1s_ease-in-out_infinite]" />
+        <span className="h-1 w-1 rounded-full bg-current [animation:weldchat-bounce_1s_ease-in-out_0.15s_infinite]" />
+        <span className="h-1 w-1 rounded-full bg-current [animation:weldchat-bounce_1s_ease-in-out_0.3s_infinite]" />
+      </span>
+    </span>
+  );
+}
+
+/** The 16px avatar of the author a reply answers; an agent's is its emoji icon, not an image. */
+function ReplyAuthorAvatar({ author }: Readonly<{ author: NonNullable<MessageItemProps['replyToMessage']> }>) {
+  if (author.authorAvatar && !isImageUrl(author.authorAvatar)) {
+    return (
+      <Avatar className="h-4 w-4">
+        <AvatarFallback className="text-[8px]">{author.authorAvatar}</AvatarFallback>
+      </Avatar>
+    );
+  }
+  return (
+    <MemberAvatar
+      userId={author.authorId}
+      name={author.authorName}
+      picture={author.authorAvatar}
+      className="h-4 w-4"
+      fallbackClassName="text-[8px]"
+    />
+  );
+}
+
+/**
+ * Everything under a message's text: what an agent showed or asks to
+ * approve, cards, a forwarded message, the files the text doesn't place
+ * inline, captions, reactions and the thread link.
+ */
+function MessageExtras({
+  message,
+  channelId,
+  membersMap,
+  gallery,
+  layout,
+  captions,
+  onOpenThread,
+}: Readonly<{
+  message: MessageItemMessage;
+  channelId: string;
+  membersMap: MessageItemProps['membersMap'];
+  gallery: readonly MessageFile[];
+  layout: RowLayout;
+  captions: readonly string[];
+  /** Opens the thread beside the channel; without it the link goes to the thread's page (a list across channels). */
+  onOpenThread?: () => void;
+}>) {
+  const { t } = useI18n();
+  const hasReactions = !!message.reactions && Object.keys(message.reactions).length > 0;
+  const replyCount = message.threadReplyCount ?? 0;
+  return (
+    <>
+      {/* Charts, figures, tables and record cards the agent showed */}
+      <MessageVisuals message={message} />
+
+      {/* Actions the agent is waiting on a person to approve */}
+      <MessageApprovals message={message} />
+
+      {/* A WeldMerge update (or an item shared with /merge) as a card */}
+      <MessageWeldMergeCard message={message} />
+
+      {/* A question to the accountant on a WeldBooks record: its status and the actions on it */}
+      <MessageQuestionBar message={message} channelId={channelId} membersMap={membersMap} />
+
+      {/* Forwarded message snapshot */}
+      {message.forwardedFrom && (
+        <ForwardedMessage
+          forwardedFrom={message.forwardedFrom}
+          channelId={channelId}
+          parentMessageId={message.id}
+          membersMap={membersMap}
+        />
+      )}
+
+      {/* Attachments the text doesn't place inline */}
+      {gallery.length > 0 && (
+        <div className={cn('flex flex-wrap gap-2', layout === 'mine' && 'justify-end')}>
+          {gallery.map((att) => (
+            <FilePreview key={att.id} attachment={att as unknown as PreviewAttachment} channelId={channelId} messageId={message.id} />
+          ))}
+        </div>
+      )}
+
+      {captions.length > 0 && <span className="text-xs text-muted-foreground">{captions.join(' · ')}</span>}
+
+      {/* Reactions, over the bottom edge of the bubble (or the last file) */}
+      {hasReactions && message.reactions && (
+        <ReactionBar
+          reactions={message.reactions}
+          messageId={message.id}
+          channelId={channelId}
+          align={layout === 'mine' ? 'end' : 'start'}
+          overlap={captions.length === 0 && (!!message.content || gallery.length > 0)}
+        />
+      )}
+
+      {replyCount > 0 && (
+        <ThreadIndicator
+          channelId={channelId}
+          messageId={message.id}
+          onOpen={onOpenThread}
+          lastReplyAt={message.threadLastReplyAt ?? message.lastReplyAt}
+        >
+          {plural(replyCount, t.weldchat.messageItem.replyCountForms, getLocale())}
+        </ThreadIndicator>
+      )}
+    </>
+  );
+}
+
+/** A system notice: a call, a pin (both drawn as a message from who did it), or a centred chip. */
+function SystemNoticeItem({
+  message,
+  call,
+  compact,
+  groupEnd,
+  showsAuthor,
+  hasActiveCall,
+  activeCallId,
+}: Readonly<
+  Pick<MessageItemProps, 'message' | 'call' | 'compact' | 'groupEnd' | 'showsAuthor' | 'hasActiveCall' | 'activeCallId'>
+>) {
+  if (call) {
+    return (
+      <CallNoticeRow
+        message={message}
+        call={call}
+        compact={compact}
+        groupEnd={groupEnd}
+        showsAuthor={showsAuthor}
+        isLive={!!hasActiveCall}
+        liveCallId={activeCallId}
+      />
+    );
+  }
+  const systemMatch = matchSystemNotice(message);
+  if (isPinNotice(message)) {
+    return (
+      <PinNoticeRow
+        message={message}
+        pinnedMessageId={systemMatch?.[1]}
+        compact={compact}
+        groupEnd={groupEnd}
+        showsAuthor={showsAuthor}
+      />
+    );
+  }
+  return <SystemMessage message={message} systemMatch={systemMatch} />;
+}
+
 export function MessageItem({
   message,
   compact,
+  groupEnd,
+  showsAuthor = true,
   showChannel,
   channelId,
   membersMap,
@@ -813,26 +1276,53 @@ export function MessageItem({
   // The `[system…]` prefix is only honoured on real system messages (and the
   // legacy pin notice), so a member can't type a fake notice.
   if (isSystemNotice(message)) {
-    if (call) {
-      return (
-        <CallNoticeRow
-          message={message}
-          call={call}
-          compact={compact}
-          isLive={!!hasActiveCall}
-          liveCallId={activeCallId}
-        />
-      );
-    }
-    const systemMatch = matchSystemNotice(message);
-    if (isPinNotice(message)) {
-      return <PinNoticeRow message={message} pinnedMessageId={systemMatch?.[1]} compact={compact} />;
-    }
-    return <SystemMessage message={message} systemMatch={systemMatch} />;
+    return (
+      <SystemNoticeItem
+        message={message}
+        call={call}
+        compact={compact}
+        groupEnd={groupEnd}
+        showsAuthor={showsAuthor}
+        hasActiveCall={hasActiveCall}
+        activeCallId={activeCallId}
+      />
+    );
   }
 
-  const timeStr = new Date(message.createdAt ?? '').toLocaleTimeString(getIntlLocale(getLocale()), { hour: '2-digit', minute: '2-digit' });
-  const fullTime = new Date(message.createdAt ?? '').toLocaleString(getIntlLocale(getLocale()));
+  const mine = isOwnMessage(message, userId);
+  const layout = rowLayout(mine, showsAuthor);
+  // The author's line, inside the first bubble of someone else's run.
+  const header =
+    layout === 'theirs' && !compact ? (
+      <AuthorLine message={message} showChannel={showChannel} onAuthorClick={handleAuthorClick} />
+    ) : null;
+  // Without an author's line, "edited" (and the channel, in a list across
+  // channels) goes under the bubble.
+  const captions = header ? [] : messageCaptions(message, showChannel, t, format);
+
+  const bubble = message.content ? (
+    <MessageTextBubble
+      message={message}
+      mine={mine}
+      continuesRun={compact}
+      header={header}
+      thinkingLabel={t.weldchat.messageItem.agentThinking}
+    >
+      {renderedContent}
+    </MessageTextBubble>
+  ) : null;
+
+  const extras = (
+    <MessageExtras
+      message={message}
+      channelId={resolvedChannelId}
+      membersMap={membersMap}
+      gallery={gallery}
+      layout={layout}
+      captions={captions}
+      onOpenThread={showChannel ? undefined : () => openThread(message.id)}
+    />
+  );
 
   return (
     <MessageContextMenu message={message} channelId={resolvedChannelId} readBy={readBy}>
@@ -844,10 +1334,9 @@ export function MessageItem({
         // Always reserve the 2px left border so the mention highlight only
         // changes color, not layout — otherwise mentioned messages would
         // shift relative to surrounding messages and the text "jumps".
-        // Rows touch, so their hover areas join up: a message that starts a
-        // group carries the space above it, one under it in a group sits close.
-        'group group/message relative px-2 md:px-4 pb-0.5 hover:bg-muted/50 transition-colors border-l-2 border-l-transparent',
-        compact ? 'pt-0.5' : GROUP_START_PADDING,
+        'group group/message relative px-2 hover:bg-muted/50 transition-colors border-l-2 border-l-transparent',
+        // Close within one author's run, a little more where the author changes.
+        compact ? 'pt-[3px]' : 'pt-[10px]',
         isMentioned && 'bg-yellow-50/60 dark:bg-yellow-900/10 border-l-yellow-400 dark:border-l-yellow-500',
         message._optimistic && 'opacity-60',
       )}
@@ -857,22 +1346,8 @@ export function MessageItem({
       {/* Reply reference */}
       {replyToMessage && (
         <ReferenceLine
-          lead={
-            replyToMessage.authorAvatar && !isImageUrl(replyToMessage.authorAvatar) ? (
-              // An agent's avatar is its emoji icon, not an image.
-              <Avatar className="h-4 w-4">
-                <AvatarFallback className="text-[8px]">{replyToMessage.authorAvatar}</AvatarFallback>
-              </Avatar>
-            ) : (
-              <MemberAvatar
-                userId={replyToMessage.authorId}
-                name={replyToMessage.authorName}
-                picture={replyToMessage.authorAvatar}
-                className="h-4 w-4"
-                fallbackClassName="text-[8px]"
-              />
-            )
-          }
+          layout={layout}
+          lead={<ReplyAuthorAvatar author={replyToMessage} />}
         >
           <span className="font-semibold text-foreground/70">{replyToMessage.authorName}</span>
           <span className="truncate max-w-[300px]">{messagePreviewText(replyToMessage.content ?? '', membersMap)}</span>
@@ -881,134 +1356,16 @@ export function MessageItem({
       {/* The comment thread this message starts, on a sheet, a document or a
           board: drawn like a reply. */}
       {place && (
-        <ReferenceLine testId="chat-message-comment-place">
+        <ReferenceLine testId="chat-message-comment-place" layout={layout}>
           <CommentPlaceText template={t.weldchat.messageItem.commentOn} place={place} href={recordHref(record)} />
         </ReferenceLine>
       )}
-      <div className="flex items-start gap-2 md:gap-3">
-      {/* Avatar or spacer */}
-      <MessageAvatar message={message} compact={compact} onAuthorClick={handleAuthorClick} />
-
-      {/* Content */}
-      <div className="flex-1 min-w-0">
-        {!compact && (
-          <div className="flex items-center gap-2">
-            {message.authorType === 'system' ? (
-              <span className="font-semibold text-sm">{message.authorName}</span>
-            ) : (
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={handleAuthorClick}
-                className={AUTHOR_NAME_CLASS}
-              >
-                {message.authorName}
-              </Button>
-            )}
-            {message.authorType === 'agent' && (
-              <Badge variant="secondary" className="text-[10px] h-4 px-1 font-normal">{t.weldchat.memberList.agentBadge}</Badge>
-            )}
-            {message.authorType === 'system' && (
-              <Badge variant="secondary" className="text-[10px] h-4 px-1 font-normal">{t.weldchat.messageItem.workflowBadge}</Badge>
-            )}
-            <span className="text-xs text-muted-foreground" title={fullTime}>
-              {timeStr}
-            </span>
-            {message.isEdited && (
-              <span className="text-xs text-muted-foreground">{t.weldchat.messageItem.edited}</span>
-            )}
-            {showChannel && message.channelName && (
-              <span className="text-xs text-muted-foreground">
-                {format(t.weldchat.messageItem.inChannel, { name: message.channelName })}
-              </span>
-            )}
-          </div>
-        )}
-        {message.content && (
-          (() => {
-            // Agent placeholder content still in-flight — anything ending in "…"
-            // authored by an agent. Render with a pulse + three animated dots
-            // so the user sees it's still working.
-            const isAgentThinking =
-              message.authorType === 'agent' && /…\s*$/.test(String(message.content));
-            if (isAgentThinking) {
-              const stripped = String(message.content).replace(/…\s*$/, '').trim();
-              return (
-                <div className="flex items-center gap-2 text-sm text-muted-foreground animate-pulse">
-                  {stripped && <span>{stripped}</span>}
-                  <span className="inline-flex gap-0.5" aria-label={t.weldchat.messageItem.agentThinking}>
-                    <span className="h-1 w-1 rounded-full bg-current [animation:weldchat-bounce_1s_ease-in-out_infinite]" />
-                    <span className="h-1 w-1 rounded-full bg-current [animation:weldchat-bounce_1s_ease-in-out_0.15s_infinite]" />
-                    <span className="h-1 w-1 rounded-full bg-current [animation:weldchat-bounce_1s_ease-in-out_0.3s_infinite]" />
-                  </span>
-                </div>
-              );
-            }
-            return (
-              <div data-testid="chat-message-content" className="text-sm whitespace-pre-wrap break-words">
-                {renderedContent}
-              </div>
-            );
-          })()
-        )}
-
-        {/* Charts, figures, tables and record cards the agent showed */}
-        <MessageVisuals message={message} />
-
-        {/* Actions the agent is waiting on a person to approve */}
-        <MessageApprovals message={message} />
-
-        {/* A WeldMerge update (or an item shared with /merge) as a card */}
-        <MessageWeldMergeCard message={message} />
-
-        {/* A question to the accountant on a WeldBooks record: its status and the actions on it */}
-        <MessageQuestionBar message={message} channelId={resolvedChannelId} membersMap={membersMap} />
-
-        {/* Forwarded message snapshot */}
-        {message.forwardedFrom && (
-          <ForwardedMessage
-            forwardedFrom={message.forwardedFrom}
-            channelId={resolvedChannelId}
-            parentMessageId={message.id}
-            membersMap={membersMap}
-          />
-        )}
-
-        {/* Attachments the text doesn't place inline */}
-        {gallery.length > 0 && (
-          <div className="flex flex-wrap gap-2 mt-2">
-            {gallery.map((att) => (
-              <FilePreview key={att.id} attachment={att as unknown as PreviewAttachment} channelId={resolvedChannelId} messageId={message.id} />
-            ))}
-          </div>
-        )}
-
-        {/* Reactions */}
-        {message.reactions &&
-          Object.keys(message.reactions).length > 0 && (
-            <ReactionBar
-              reactions={message.reactions}
-              messageId={message.id}
-              channelId={resolvedChannelId}
-            />
-          )}
-
-        {(message.threadReplyCount ?? 0) > 0 && (
-          <ThreadIndicator
-            channelId={resolvedChannelId}
-            messageId={message.id}
-            // A list across channels has no channel open to show it beside:
-            // there it goes to the thread's page.
-            onOpen={showChannel ? undefined : () => openThread(message.id)}
-            lastReplyAt={message.threadLastReplyAt ?? message.lastReplyAt}
-          >
-            {plural(message.threadReplyCount ?? 0, t.weldchat.messageItem.replyCountForms, getLocale())}
-          </ThreadIndicator>
-        )}
-
-      </div>
-
-      </div>
+      <MessageRowFrame
+        layout={layout}
+        avatar={(groupEnd ?? true) ? <MessageAvatar message={message} onAuthorClick={handleAuthorClick} /> : null}
+        first={bubble ?? <div className={cn('flex min-w-0 flex-col *:mt-1 *:first:mt-0', layout === 'mine' && 'items-end')}>{extras}</div>}
+        rest={bubble ? extras : undefined}
+      />
 
       {/* Hover actions */}
       {(isHovered || menuOpen) && (
@@ -1016,6 +1373,7 @@ export function MessageItem({
           message={message}
           channelId={resolvedChannelId}
           readBy={readBy}
+          side={layout === 'mine' ? 'left' : 'right'}
           onOpenChange={(open) => {
             setMenuOpen(open);
             // A menu closed: keep the bar while the pointer is still on the
