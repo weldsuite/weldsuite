@@ -93,7 +93,7 @@ describe('a guide', () => {
     // First the answer's colour, then the thanks, announced.
     expect(screen.queryByText('Glad it helped!')).toBeNull()
     const title = await screen.findByText('Glad it helped!', undefined, { timeout: 2000 })
-    expect(title.closest('[role="status"]')?.textContent).toContain('Thanks for letting us know.')
+    expect(title.closest('output')?.textContent).toContain('Thanks for letting us know.')
     expect(screen.queryByRole('button', { name: 'No' })).toBeNull()
   })
 

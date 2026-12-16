@@ -186,9 +186,10 @@ function Feedback() {
           </div>
         </div>
 
-        {/* A live region from the start, so the thanks are announced when they come in. */}
-        <div
-          role="status"
+        {/* A live region (an output's role is status) from the start, so the
+            thanks are announced when they come in. */}
+        <output
+          aria-live="polite"
           className={clsx(
             'relative col-start-1 row-start-1 flex items-center justify-center gap-3 transition-[opacity,translate] duration-300 ease-out',
             asking ? 'pointer-events-none opacity-0 motion-safe:translate-y-1.5' : 'translate-y-0 opacity-100 delay-100',
@@ -212,7 +213,7 @@ function Feedback() {
               </span>
             </>
           )}
-        </div>
+        </output>
       </div>
     </div>
   )

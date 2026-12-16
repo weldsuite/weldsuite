@@ -179,26 +179,19 @@
   text-transform: uppercase;
 }
 
-@utility scrollbar-none {
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-/* Outline and solid buttons. */
+/* Outline and solid buttons. Their states use @variant rather than nesting
+   with &, which reads as a selector without a root outside a style rule. */
 @utility button-outline {
   border-color: var(--color-strong-stroke);
   background-color: var(--color-primary-background);
   color: var(--color-black-400);
 
-  &:hover {
+  @variant hover {
     border-color: var(--color-white-900);
     background-color: var(--color-secondary-background);
   }
 
-  &:active {
+  @variant active {
     background-color: var(--color-surface-subtle);
     color: var(--color-black-300);
   }
@@ -209,12 +202,12 @@
   background-color: var(--color-black-200);
   color: var(--color-white-300);
 
-  &:hover {
+  @variant hover {
     border-color: var(--color-black-700);
     background-color: var(--color-black-400);
   }
 
-  &:active {
+  @variant active {
     background-color: var(--color-black-300);
   }
 }
@@ -223,12 +216,12 @@
   border-color: transparent;
   color: var(--color-black-400);
 
-  &:hover {
+  @variant hover {
     background-color: var(--color-surface-subtle);
     color: var(--color-black-300);
   }
 
-  &:active {
+  @variant active {
     background-color: var(--color-surface);
     color: var(--color-black-200);
   }

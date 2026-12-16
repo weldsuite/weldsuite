@@ -45,14 +45,14 @@ export function Heading2({
             >
               {state === 'copied' ? <CheckIcon /> : <LinkIcon />}
             </button>
-            {/* The live region sits outside the button, whose children are not announced. */}
-            <span
-              role="status"
+            {/* The live region (an output's role is status) sits outside the button, whose children are not announced. */}
+            <output
+              aria-live="polite"
               className="pointer-events-none absolute left-full ml-2 text-xs font-medium whitespace-nowrap text-tertiary-foreground opacity-0 transition-opacity duration-200 data-[shown]:opacity-100 max-lg:hidden"
               data-shown={state === 'idle' ? undefined : ''}
             >
               {MESSAGES[state]}
-            </span>
+            </output>
           </>
         )}
       </span>
