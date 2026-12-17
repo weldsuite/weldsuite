@@ -29,6 +29,11 @@ should say something else than the heading). Add the guide to
 links only to guides that exist and names no weldsuite.org host (Global's
 hosts are retired; show the EU install's).
 
+WeldAgent answers how-to questions from these guides: `pnpm rust:catalogs`
+exports their text to `rust/catalogs/help-guides.json`, which the server
+embeds. Run it after changing a guide and commit the JSON with it; Lint fails
+when the export is stale.
+
 ## Running it
 
 ```bash

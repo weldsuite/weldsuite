@@ -1,5 +1,7 @@
 //! WeldAgent's tools into the other modules (`weldsuite_agent::tools::ModuleTools`):
-//! spreadsheets, boards and WeldMerge, in process.
+//! spreadsheets, boards and WeldMerge, in process. And the side panel's reads
+//! of the rest of the workspace through the MCP server's read tools
+//! (`weldsuite_agent::tools::WorkspaceReads`).
 //!
 //! On Global agent-api calls `sheets-api`, `board-api` and `merge-api` over
 //! their internal service bindings. Here the module crates' own library
@@ -19,7 +21,7 @@
 use std::sync::Arc;
 
 use serde_json::Value;
-use weldsuite_agent::tools::{ModuleCall, ModuleTools};
+use weldsuite_agent::tools::{ModuleCall, ModuleTools, WorkspaceMember, WorkspaceReads};
 use weldsuite_db::{ReadOnlyReason, Tenant, Workspaces};
 use weldsuite_ports::BoxFuture;
 
@@ -170,9 +172,70 @@ impl ModuleTools for AppModules {
     }
 }
 
-/// Installs the surface for the agent tools of this process.
+/// What the default WeldAgent (the side panel) reads beyond its own tools
+/// (`weldsuite_agent::tools::WorkspaceReads`, ADR AGENT-018): the MCP
+/// server's read tools, found and called in process for the person chatting,
+/// with their own permissions, as their MCP client would.
+struct WorkspaceMcp {
+    mcp: weldsuite_mcp::McpState,
+}
+
+impl WorkspaceMcp {
+    /// An MCP state of its own, without sign-in or settings: the reads take
+    /// the member from the chat request, not from a bearer token.
+    fn new(state: &AppState) -> Self {
+        Self {
+            mcp: weldsuite_mcp::McpState::new(
+                super::mcp_v1(state),
+                state.workspaces.master().clone(),
+                Arc::clone(&state.workspaces),
+                state.infra.cache.clone(),
+                None,
+                Arc::default(),
+            ),
+        }
+    }
+}
+
+fn mcp_member(member: &WorkspaceMember) -> weldsuite_mcp::assistant::Member {
+    weldsuite_mcp::assistant::Member {
+        tenant: member.tenant.clone(),
+        user_id: member.user_id.clone(),
+        permissions: member.permissions.clone(),
+        denies: member.denies.clone(),
+        role: member.role.clone(),
+    }
+}
+
+impl WorkspaceReads for WorkspaceMcp {
+    fn find<'a>(
+        &'a self,
+        member: &'a WorkspaceMember,
+        query: &'a str,
+        limit: usize,
+    ) -> BoxFuture<'a, Value> {
+        Box::pin(async move {
+            weldsuite_mcp::assistant::find(&self.mcp, &mcp_member(member), query, limit).await
+        })
+    }
+
+    fn read<'a>(
+        &'a self,
+        member: &'a WorkspaceMember,
+        name: &'a str,
+        arguments: &'a Value,
+    ) -> BoxFuture<'a, Result<String, String>> {
+        Box::pin(async move {
+            weldsuite_mcp::assistant::read(&self.mcp, &mcp_member(member), name, arguments).await
+        })
+    }
+}
+
+/// Installs the surface for the agent tools of this process, and the side
+/// panel's workspace reads.
 pub(super) fn install(state: &AppState) {
     weldsuite_agent::tools::install_module_tools(Arc::new(AppModules::new(state)));
+    weldsuite_agent::tools::install_workspace_reads(Arc::new(WorkspaceMcp::new(state)));
 }
 
 #[cfg(test)]
