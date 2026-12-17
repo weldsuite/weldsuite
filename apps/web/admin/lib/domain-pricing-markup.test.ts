@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { customerPriceMajor, parseMarkupInput, parsePriceMajor, parseTldInput } from './domain-pricing-markup';
+import {
+  customerPriceMajor,
+  markupKindOf,
+  markupValueOf,
+  parseMarkupInput,
+  parsePriceMajor,
+  parseTldInput,
+} from './domain-pricing-markup';
 
 describe('parsePriceMajor', () => {
   it('normalizes a valid amount to two decimals', () => {
@@ -63,5 +70,26 @@ describe('customerPriceMajor', () => {
 
   it('prefers a fixed amount', () => {
     expect(customerPriceMajor('8.99', { markupAmount: 200, markupPercent: '50' })).toBe('10.99');
+  });
+});
+
+describe('customerPriceMajor without a price', () => {
+  it('has nothing to add a margin to', () => {
+    expect(customerPriceMajor('', { markupAmount: 200, markupPercent: null })).toBeNull();
+  });
+
+  it('ignores a percentage it cannot read', () => {
+    expect(customerPriceMajor('10', { markupAmount: null, markupPercent: 'x' })).toBe('10.00');
+  });
+});
+
+describe('markupKindOf and markupValueOf', () => {
+  it("open a row's margin as it was set", () => {
+    const amount = { markupAmount: 250, markupPercent: null };
+    expect([markupKindOf(amount), markupValueOf(amount)]).toEqual(['amount', '2.50']);
+    const percent = { markupAmount: null, markupPercent: '12.50' };
+    expect([markupKindOf(percent), markupValueOf(percent)]).toEqual(['percent', '12.5']);
+    const none = { markupAmount: null, markupPercent: null };
+    expect([markupKindOf(none), markupValueOf(none)]).toEqual(['none', '']);
   });
 });
