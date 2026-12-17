@@ -35,7 +35,6 @@
     "@markdoc/markdoc": "^0.5.4",
     "@playwright/test": "^1.57.0",
     "@sindresorhus/slugify": "^2.2.1",
-    "@tailwindcss/typography": "^0.5.16",
     "@tailwindcss/vite": "^4.3.3",
     "@testing-library/react": "^16.1.0",
     "@types/js-yaml": "^4.0.9",

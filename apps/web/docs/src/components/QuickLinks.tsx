@@ -1,12 +1,17 @@
-import { DocLink } from '@/components/DocLink'
-import { Icon } from '@/components/Icon'
+import { PageCard } from '@/components/DocsLayout'
+import { GroupIcon } from '@/components/icons'
+import { type NavGroupIcon } from '@/lib/navigation'
 
 export function QuickLinks({ children }: Readonly<{ children: React.ReactNode }>) {
-  return (
-    <div className="not-prose my-12 grid grid-cols-1 gap-6 sm:grid-cols-2">
-      {children}
-    </div>
-  )
+  return <ul className="quick-links grid grid-cols-2 gap-4 max-md:grid-cols-1">{children}</ul>
+}
+
+// The icons pages name (`icon="installation"`), drawn with the side navigation's.
+const ICONS: Record<string, NavGroupIcon> = {
+  installation: 'start',
+  plugins: 'automation',
+  presets: 'work',
+  theming: 'workspace',
 }
 
 export function QuickLink({
@@ -18,23 +23,16 @@ export function QuickLink({
   title: string
   description: string
   href: string
-  icon: React.ComponentProps<typeof Icon>['icon']
+  icon?: string
 }>) {
   return (
-    <div className="group relative rounded-xl border border-slate-200 dark:border-slate-800">
-      <div className="absolute -inset-px rounded-xl border-2 border-transparent opacity-0 [background:linear-gradient(var(--quick-links-hover-bg,var(--color-sky-50)),var(--quick-links-hover-bg,var(--color-sky-50)))_padding-box,linear-gradient(to_top,var(--color-indigo-400),var(--color-cyan-400),var(--color-sky-500))_border-box] group-hover:opacity-100 dark:[--quick-links-hover-bg:var(--color-slate-800)]" />
-      <div className="relative overflow-hidden rounded-xl p-6">
-        <Icon icon={icon} className="h-8 w-8" />
-        <h2 className="mt-4 font-display text-base text-slate-900 dark:text-white">
-          <DocLink href={href}>
-            <span className="absolute -inset-px rounded-xl" />
-            {title}
-          </DocLink>
-        </h2>
-        <p className="mt-1 text-sm text-slate-700 dark:text-slate-400">
-          {description}
-        </p>
-      </div>
-    </div>
+    <li className="flex *:flex-1">
+      <PageCard
+        href={href}
+        title={title}
+        description={description}
+        icon={<GroupIcon icon={ICONS[icon ?? ''] ?? 'start'} className="size-5 text-black-500" strokeWidth={1} />}
+      />
+    </li>
   )
 }

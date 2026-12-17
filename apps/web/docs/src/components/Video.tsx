@@ -1,5 +1,3 @@
-import clsx from 'clsx'
-
 export function Video({
   src,
   poster,
@@ -12,25 +10,19 @@ export function Video({
   caption?: string
 }>) {
   return (
-    <figure
-      className={clsx(
-        'not-prose my-10 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-950',
-      )}
-    >
+    <figure className="media">
       <video
         controls
         playsInline
         preload="metadata"
         poster={poster}
         aria-label={title}
-        className="block h-auto w-full bg-slate-900"
+        className="block h-auto w-full overflow-hidden rounded-xl border border-subtle-stroke bg-secondary-background"
       >
         <source src={src} type={src.endsWith('.webm') ? 'video/webm' : 'video/mp4'} />
       </video>
       {caption ? (
-        <figcaption className="border-t border-slate-200 px-4 py-3 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-400">
-          {caption}
-        </figcaption>
+        <figcaption className="mt-3 text-center text-sm text-accent-foreground">{caption}</figcaption>
       ) : null}
     </figure>
   )

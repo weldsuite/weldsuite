@@ -8,7 +8,14 @@ declare module 'virtual:docs-search' {
     url: string
     title: string
     pageTitle?: string
+    /** The start of the text under the heading. */
+    snippet?: string
   }
 
   export function search(query: string, options?: SearchOptions): Array<Result>
+}
+
+// Every page's title and description, by URL (src/markdoc/plugin.ts).
+declare module 'virtual:docs-pages' {
+  export const pages: Record<string, { title?: string; description?: string }>
 }

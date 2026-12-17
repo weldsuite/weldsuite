@@ -1,9 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { DocsLayout } from '@/components/DocsLayout'
+import { Home as HomePage } from '@/components/Home'
 import { loadPage, pageHead } from '@/lib/pages'
 
-// The home page: src/content/index.md, under the hero (Layout).
+// The home page: its hero, cards and lists (src/components/Home.tsx), with
+// the title and description of src/content/index.md.
 export const Route = createFileRoute('/')({
   loader: () => loadPage('/'),
   head: ({ loaderData }) => pageHead(loaderData, { home: true }),
@@ -11,5 +12,5 @@ export const Route = createFileRoute('/')({
 })
 
 function Home() {
-  return <DocsLayout page={Route.useLoaderData()} />
+  return <HomePage description={Route.useLoaderData().description} />
 }

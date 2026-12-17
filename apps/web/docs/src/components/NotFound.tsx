@@ -1,25 +1,21 @@
-import { Link } from '@tanstack/react-router'
+import { DocLink } from '@/components/DocLink'
 
 export function NotFound() {
   return (
-    <div className="max-w-2xl min-w-0 flex-auto px-4 py-16 lg:max-w-none lg:pr-0 lg:pl-8 xl:px-16">
-      <div className="flex h-full flex-col items-center justify-center text-center">
-        <p className="font-display text-sm font-medium text-slate-900 dark:text-white">
-          404
-        </p>
-        <h1 className="mt-3 font-display text-3xl tracking-tight text-slate-900 dark:text-white">
-          Page not found
-        </h1>
-        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+    <main className="grid grid-cols-18">
+      <div className="col-[2/-3] flex flex-col items-center py-24 text-center max-lg:col-span-full">
+        <p className="text-overline text-caption-foreground">404</p>
+        <h1 className="mt-3 font-display text-heading-md text-balance">Page not found</h1>
+        <p className="mt-4 text-lg text-accent-foreground">
           Sorry, we couldn’t find the page you’re looking for.
         </p>
-        <Link
-          to="/"
-          className="mt-8 text-sm font-medium text-slate-900 dark:text-white"
+        <DocLink
+          href="/"
+          className="relative mt-8 inline-flex h-9 items-center justify-center rounded-[10px] border px-3 text-sm transition-colors duration-300 button-outline hover:duration-50"
         >
           Go back home
-        </Link>
+        </DocLink>
       </div>
-    </div>
+    </main>
   )
 }
