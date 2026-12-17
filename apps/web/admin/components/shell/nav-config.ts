@@ -5,6 +5,7 @@ import {
   Flag,
   FileText,
   Flame,
+  Globe,
   KeyRound,
   LayoutDashboard,
   MailWarning,
@@ -55,6 +56,7 @@ export interface NavArea {
 export function getNavAreas(): NavArea[] {
   const billing = getTranslations('admin').nav;
   const t = getTranslations('admin').shell;
+  const pricing = getTranslations('host').adminPricing;
   return [
   {
     key: 'overview',
@@ -74,6 +76,7 @@ export function getNavAreas(): NavArea[] {
           { title: t.warmupNetwork, href: '/warmup', icon: Flame },
           { title: t.outboundMail, href: '/outbound-mail', icon: MailWarning },
           { title: t.licence, href: '/licence', icon: KeyRound },
+          { title: pricing.navJumpTo, href: '/domain-pricing', icon: Globe },
           { title: 'WeldForms', href: '/weldforms', icon: FileText },
           { title: t.workspaces, href: '/workspaces', icon: Building2 },
           { title: billing.plans, href: '/plans', icon: CreditCard },
@@ -144,6 +147,18 @@ export function getNavAreas(): NavArea[] {
       {
         group: billing.licenceGroup,
         items: [{ title: t.licence, href: '/licence', icon: KeyRound }],
+      },
+    ],
+  },
+  {
+    key: 'domain-pricing',
+    name: pricing.navArea,
+    icon: Globe,
+    href: '/domain-pricing',
+    groups: [
+      {
+        group: pricing.navGroup,
+        items: [{ title: pricing.navCatalog, href: '/domain-pricing', icon: ListTree }],
       },
     ],
   },

@@ -21,6 +21,8 @@ function targetHref(targetType: string, targetId: string): string {
       return '/staff';
     case 'feature_flag':
       return '/flags';
+    case 'domain_pricing':
+      return '/domain-pricing';
     default:
       return `/workspaces/${targetId}`;
   }

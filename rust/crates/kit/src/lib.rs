@@ -23,6 +23,7 @@ pub mod portal;
 pub mod request_env;
 pub mod request_id;
 pub mod response;
+pub mod staff_api;
 pub mod validation;
 
 pub use cors::{api_cors, api_cors_with, resolve_cors_origin};

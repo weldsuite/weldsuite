@@ -670,7 +670,8 @@ config:
 #                                altcha; generated with secret.generate)
 #   TURNSTILE_SECRET_KEY         WeldForms: Cloudflare Turnstile's secret (config.forms.botCheckProvider: turnstile)
 #   OUTBOUND_ADMIN_SECRET        shared by the server and the admin console: what the console sends
-#                                to /internal/outbound (optional; unset refuses those calls)
+#                                to /internal/outbound, /internal/licence and /internal/host
+#                                (optional; unset refuses those calls)
 #   ADMIN_OIDC_CLIENT_ID / ADMIN_OIDC_CLIENT_SECRET  the admin console's app at the OIDC provider
 #   ADMIN_SESSION_SECRET         seals the admin console's session cookies, at least 32 characters
 #                                (the three ADMIN_* with admin.enabled; without them nobody signs in)

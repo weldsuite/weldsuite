@@ -1,7 +1,7 @@
 //! WeldHost (`weldsuite-host`): host-api's `/api/domains`, `/api/dns-zones`,
-//! `/api/dns-records`, `/api/domain-transfers` and `/api/email-forwards`, and
-//! Realtime Register's webhook at `/public/webhooks/realtime-register`. Served
-//! once `host` is marked ported.
+//! `/api/dns-records`, `/api/domain-transfers` and `/api/email-forwards`,
+//! Realtime Register's webhook at `/public/webhooks/realtime-register`, and
+//! the admin console's `/internal/host`. Served once `host` is marked ported.
 
 use std::sync::{Arc, OnceLock};
 
@@ -20,12 +20,17 @@ pub(crate) fn api(router: Router<AppState>, state: &AppState) -> Router<AppState
     ))
 }
 
-/// The Realtime Register webhook, ahead of the session.
+/// The Realtime Register webhook, and the admin console's read of its price
+/// list (`/internal/host`, behind `OUTBOUND_ADMIN_SECRET`), ahead of the
+/// session.
 pub(crate) fn public(state: &AppState) -> Router<AppState> {
     if !super::mounts("host") {
         return Router::new();
     }
-    weldsuite_host::public_router(host_state(state))
+    weldsuite_host::public_router(host_state(state)).nest(
+        "/internal/host",
+        weldsuite_host::internal_router(host_state(state)),
+    )
 }
 
 /// WeldHost's handle on the app: events, the cache (Realtime Register process

@@ -13,6 +13,7 @@ import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as UnauthorizedRouteImport } from './routes/unauthorized'
 import { Route as AdminIndexRouteImport } from './routes/_admin/index'
 import { Route as AdminActivityRouteImport } from './routes/_admin/activity'
+import { Route as AdminDomainPricingRouteImport } from './routes/_admin/domain-pricing'
 import { Route as AdminFlagsRouteImport } from './routes/_admin/flags'
 import { Route as AdminLicenceRouteImport } from './routes/_admin/licence'
 import { Route as AdminStaffRouteImport } from './routes/_admin/staff'
@@ -52,6 +53,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
 const AdminActivityRoute = AdminActivityRouteImport.update({
   id: '/activity',
   path: '/activity',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDomainPricingRoute = AdminDomainPricingRouteImport.update({
+  id: '/domain-pricing',
+  path: '/domain-pricing',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminFlagsRoute = AdminFlagsRouteImport.update({
@@ -166,6 +172,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AdminIndexRoute
   '/unauthorized': typeof UnauthorizedRoute
   '/activity': typeof AdminActivityRoute
+  '/domain-pricing': typeof AdminDomainPricingRoute
   '/flags': typeof AdminFlagsRoute
   '/licence': typeof AdminLicenceRoute
   '/staff': typeof AdminStaffRoute
@@ -191,6 +198,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/unauthorized': typeof UnauthorizedRoute
   '/activity': typeof AdminActivityRoute
+  '/domain-pricing': typeof AdminDomainPricingRoute
   '/flags': typeof AdminFlagsRoute
   '/licence': typeof AdminLicenceRoute
   '/staff': typeof AdminStaffRoute
@@ -219,6 +227,7 @@ export interface FileRoutesById {
   '/_admin': typeof AdminRouteWithChildren
   '/unauthorized': typeof UnauthorizedRoute
   '/_admin/activity': typeof AdminActivityRoute
+  '/_admin/domain-pricing': typeof AdminDomainPricingRoute
   '/_admin/flags': typeof AdminFlagsRoute
   '/_admin/licence': typeof AdminLicenceRoute
   '/_admin/staff': typeof AdminStaffRoute
@@ -248,6 +257,7 @@ export interface FileRouteTypes {
     | '/'
     | '/unauthorized'
     | '/activity'
+    | '/domain-pricing'
     | '/flags'
     | '/licence'
     | '/staff'
@@ -273,6 +283,7 @@ export interface FileRouteTypes {
   to:
     | '/unauthorized'
     | '/activity'
+    | '/domain-pricing'
     | '/flags'
     | '/licence'
     | '/staff'
@@ -300,6 +311,7 @@ export interface FileRouteTypes {
     | '/_admin'
     | '/unauthorized'
     | '/_admin/activity'
+    | '/_admin/domain-pricing'
     | '/_admin/flags'
     | '/_admin/licence'
     | '/_admin/staff'
@@ -361,6 +373,13 @@ declare module '@tanstack/react-router' {
       path: '/activity'
       fullPath: '/activity'
       preLoaderRoute: typeof AdminActivityRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/domain-pricing': {
+      id: '/_admin/domain-pricing'
+      path: '/domain-pricing'
+      fullPath: '/domain-pricing'
+      preLoaderRoute: typeof AdminDomainPricingRouteImport
       parentRoute: typeof AdminRoute
     }
     '/_admin/flags': {
@@ -515,6 +534,7 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminActivityRoute: typeof AdminActivityRoute
+  AdminDomainPricingRoute: typeof AdminDomainPricingRoute
   AdminFlagsRoute: typeof AdminFlagsRoute
   AdminLicenceRoute: typeof AdminLicenceRoute
   AdminStaffRoute: typeof AdminStaffRoute
@@ -537,6 +557,7 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminActivityRoute: AdminActivityRoute,
+  AdminDomainPricingRoute: AdminDomainPricingRoute,
   AdminFlagsRoute: AdminFlagsRoute,
   AdminLicenceRoute: AdminLicenceRoute,
   AdminStaffRoute: AdminStaffRoute,

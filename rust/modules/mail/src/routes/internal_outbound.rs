@@ -21,9 +21,8 @@ use axum::routing::{get, post};
 use http::{HeaderMap, StatusCode};
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
-use sha2::{Digest, Sha256};
 use weldsuite_db::orm;
-use weldsuite_kit::validation::{Format, Issues, Presence, Text, json_body};
+use weldsuite_kit::validation::{Issues, Presence, Text, json_body};
 use weldsuite_kit::{ApiError, Data};
 use weldsuite_mail_domain::outbound::LedgerSubject;
 use weldsuite_schema::master::workspaces;
@@ -44,9 +43,6 @@ where
         .with_state(state)
 }
 
-/// A short secret is a misconfiguration, not a credential.
-const MIN_SECRET_LENGTH: usize = 32;
-
 fn error(status: StatusCode, code: &'static str, message: &str) -> Response {
     ApiError::new(status, code, message).into_response()
 }
@@ -59,68 +55,8 @@ fn admin_auth(
     bindings: &Bindings,
     headers: &HeaderMap,
 ) -> Result<String, Response> {
-    let expected = bindings
-        .env_value(state, "OUTBOUND_ADMIN_SECRET")
-        .filter(|secret| secret.chars().map(char::len_utf16).sum::<usize>() >= MIN_SECRET_LENGTH);
-    let Some(expected) = expected else {
-        return Err(error(
-            StatusCode::SERVICE_UNAVAILABLE,
-            "NOT_CONFIGURED",
-            "The admin API is not configured",
-        ));
-    };
-    let provided = headers
-        .get("x-admin-secret")
-        .and_then(|v| v.to_str().ok())
-        .unwrap_or_default();
-    // Constant time: both sides hashed to equal length first.
-    let (a, b) = (
-        Sha256::digest(provided.as_bytes()),
-        Sha256::digest(expected.as_bytes()),
-    );
-    let diff = a
-        .iter()
-        .zip(b.iter())
-        .fold(0_u8, |acc, (x, y)| acc | (x ^ y));
-    if diff != 0 {
-        return Err(error(
-            StatusCode::UNAUTHORIZED,
-            "UNAUTHORIZED",
-            "Unauthorized",
-        ));
-    }
-    let email = headers
-        .get("x-admin-email")
-        .and_then(|v| v.to_str().ok())
-        .map(|v| v.trim().to_lowercase())
-        .filter(|email| is_admin_email(email));
-    email.ok_or_else(|| {
-        error(
-            StatusCode::BAD_REQUEST,
-            "BAD_REQUEST",
-            "x-admin-email must identify the acting admin",
-        )
-    })
-}
-
-/// `z.string().email().max(255)`.
-fn is_admin_email(email: &str) -> bool {
-    if email.is_empty() {
-        return false;
-    }
-    let mut body = Map::new();
-    body.insert("email".to_owned(), Value::from(email));
-    let mut issues = Issues::default();
-    issues.text_with(
-        &body,
-        "email",
-        Presence::Required,
-        Text {
-            format: Some(Format::Email),
-            ..Text::length(None, Some(255))
-        },
-    );
-    issues.is_empty()
+    let expected = bindings.env_value(state, "OUTBOUND_ADMIN_SECRET");
+    weldsuite_kit::staff_api::acting_admin(expected, headers).map_err(|refusal| *refusal)
 }
 
 /// `workspaceSubject(env, workspaceId)`: the master workspace, or `None`.

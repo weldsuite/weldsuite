@@ -60,7 +60,7 @@ spec:
               {{- include "weldsuite.boundPortal.selectorLabels" $ | nindent 14 }}
         {{- end }}
         {{- if $.Values.admin.enabled }}
-        # The admin console calls /internal/outbound (ADR FE-018) and /internal/licence (OPS-028).
+        # The admin console calls /internal/outbound (ADR FE-018), /internal/licence (OPS-028) and /internal/host.
         - podSelector:
             matchLabels:
               {{- include "weldsuite.admin.selectorLabels" $ | nindent 14 }}

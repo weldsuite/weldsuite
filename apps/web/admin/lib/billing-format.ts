@@ -90,6 +90,10 @@ const ACTION_KEYS: Record<string, keyof AdminCopy['activity']['actions']> = {
   'staff.remove': 'staffRemove',
   'flag.set': 'flagSet',
   'flag.clear': 'flagClear',
+  'domain_pricing.import': 'domainPricingImport',
+  'domain_pricing.markup': 'domainPricingMarkup',
+  'domain_pricing.renewal': 'domainPricingRenewal',
+  'domain_pricing.create': 'domainPricingCreate',
 };
 
 export function actionLabel(t: AdminCopy, action: string): string {

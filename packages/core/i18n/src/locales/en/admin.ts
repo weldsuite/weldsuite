@@ -333,6 +333,10 @@ export const admin = {
       staffRemove: 'Removed staff',
       flagSet: 'Set a feature flag',
       flagClear: 'Cleared a feature flag',
+      domainPricingImport: 'Imported domain prices',
+      domainPricingMarkup: 'Set a domain margin',
+      domainPricingRenewal: 'Set a domain renewal price',
+      domainPricingCreate: 'Added a TLD price',
     },
   },
 

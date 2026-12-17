@@ -69,10 +69,10 @@ export const host = {
       navGroup: 'WeldHost',
       navCatalog: 'TLD-catalogus',
       cardTitle: 'Domeinprijzen',
-      cardDescription: 'TLD-catalogus gesynchroniseerd vanuit Realtime Register in USD',
+      cardDescription: 'TLD-prijzen geïmporteerd uit Realtime Register, in euro',
       title: 'Domeinprijzen',
       description:
-        'Hoofdcatalogus die WeldHost gebruikt voor zoeken, afrekenen en automatisch verlengen. Synchroniseer USD-inkoopprijzen voor registreren/verhuizen vanuit Realtime Register — zelf ingestelde verlengprijzen en opslagen blijven ongewijzigd.',
+        'De TLD-prijzen die WeldHost rekent bij zoeken, afrekenen en automatisch verlengen. Importeer registratie- en verhuisprijzen in euro uit Realtime Register; verlengprijzen en marges blijven zoals je ze hebt ingesteld.',
       backfillButton: 'Synchroniseren vanuit Realtime Register',
       catalog: 'Catalogus',
       active: 'Actief',
@@ -93,7 +93,7 @@ export const host = {
       statusPopular: 'populair',
       confirmTitle: 'Domeinprijzen synchroniseren?',
       confirmDescription:
-        'Dit vraagt de Realtime Register-prijslijst op (GET /v2/customers/…/pricelist, USD) en schrijft inkoopprijzen voor registreren/verhuizen naar de hoofdcatalogus. Nieuwe TLD’s krijgen ook een verlengprijs van de prijslijst. Zelf ingestelde verlengprijzen en opslag worden niet overschreven.',
+        'Dit leest de prijslijst van Realtime Register voor het account van WeldSuite, in euro, en schrijft registratie- en verhuisprijzen in de catalogus. Nieuwe TLD’s komen erbij met een verlengprijs van de lijst en zijn meteen te koop, voor de lijstprijs plus eventuele marge. Verlengprijzen en marges die je zelf hebt ingesteld worden niet overschreven.',
       confirmCancel: 'Annuleren',
       confirmFetch: 'Prijslijst ophalen',
       backfillSuccess:
@@ -101,8 +101,10 @@ export const host = {
       backfillAlreadyComplete:
         'Inkoopprijzen komen al overeen met Realtime Register — {fetched} TLD’s op de prijslijst',
       notConfigured:
-        'Realtime Register is niet geconfigureerd. Stel REALTIME_REGISTER_API_KEY en REALTIME_REGISTER_CUSTOMER in op de admin-app.',
+        'Realtime Register is niet ingesteld. Stel REALTIME_REGISTER_API_KEY en REALTIME_REGISTER_CUSTOMER in op de server.',
       pricelistFailed: 'Realtime Register-prijslijstverzoek is mislukt',
+      oteNotice:
+        'Deze prijzen komen uit de testomgeving van Realtime Register (OTE), niet uit de echte prijslijst.',
       setMarginButton: 'Marge instellen',
       columnCustomer: 'Klantprijs',
       markupEditAria: 'Marge bewerken voor .{tld}',

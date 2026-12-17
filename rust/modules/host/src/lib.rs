@@ -2,8 +2,9 @@
 //! availability, checkout, registration polling, external domains and their
 //! ownership check, registrar toggles, sync, auth codes), DNS zones, DNS
 //! records (the DNS host is their source of truth), domain transfers and
-//! email forwards under `/api`, and Realtime Register's process webhook at
-//! `/public/webhooks/realtime-register`.
+//! email forwards under `/api`, Realtime Register's process webhook at
+//! `/public/webhooks/realtime-register`, and the admin console's read of
+//! Realtime Register's price list at `/internal/host` ([`internal_router`]).
 //!
 //! Providers, all reached over the outbound HTTP port (the test's fetch stub
 //! in conformance):
@@ -41,6 +42,7 @@ mod dns_records;
 mod dns_zones;
 mod domains;
 mod email_forwards;
+mod internal;
 mod js;
 mod listing;
 mod registrar;
@@ -153,6 +155,16 @@ where
     S: Clone + Send + Sync + 'static,
 {
     webhook::router(state)
+}
+
+/// WeldHost's staff API for the admin console, to nest at `/internal/host`
+/// ahead of the session: the console's `x-admin-secret` is its credential.
+/// Realtime Register's price list for the Domain Pricing page.
+pub fn internal_router<S>(state: HostState) -> Router<S>
+where
+    S: Clone + Send + Sync + 'static,
+{
+    internal::routes(state)
 }
 
 /// Who is asking, in which workspace, with what the request brings.

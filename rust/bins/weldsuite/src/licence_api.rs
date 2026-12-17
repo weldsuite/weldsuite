@@ -23,16 +23,12 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use http::{HeaderMap, StatusCode};
 use serde_json::Value;
-use sha2::{Digest, Sha256};
 use time::OffsetDateTime;
 use weldsuite_db::Workspaces;
 use weldsuite_kit::validation::json_body;
 use weldsuite_kit::{ApiError, Data};
 use weldsuite_staff_domain::StaffError;
 use weldsuite_staff_domain::licence::{self, LicenceChangeError};
-
-/// A short secret is a misconfiguration, not a credential.
-const MIN_SECRET_LENGTH: usize = 32;
 
 /// The longest body accepted: a token is well under 1 KiB.
 const MAX_BODY: usize = 32 * 1024;
@@ -60,49 +56,7 @@ fn error(status: StatusCode, code: &'static str, message: impl Into<String>) -> 
 /// The acting admin's email, or the refusal: 503 without a (long enough)
 /// secret, 401 on a wrong one, 400 without the admin.
 fn admin(api: &LicenceApi, headers: &HeaderMap) -> Result<String, Box<Response>> {
-    let Some(expected) = api
-        .secret
-        .as_deref()
-        .filter(|secret| secret.chars().count() >= MIN_SECRET_LENGTH)
-    else {
-        return Err(Box::new(error(
-            StatusCode::SERVICE_UNAVAILABLE,
-            "NOT_CONFIGURED",
-            "The admin API is not configured",
-        )));
-    };
-    let provided = headers
-        .get("x-admin-secret")
-        .and_then(|v| v.to_str().ok())
-        .unwrap_or_default();
-    // Constant time: both sides hashed to equal length first.
-    let (a, b) = (
-        Sha256::digest(provided.as_bytes()),
-        Sha256::digest(expected.as_bytes()),
-    );
-    if a.iter()
-        .zip(b.iter())
-        .fold(0_u8, |acc, (x, y)| acc | (x ^ y))
-        != 0
-    {
-        return Err(Box::new(error(
-            StatusCode::UNAUTHORIZED,
-            "UNAUTHORIZED",
-            "Unauthorized",
-        )));
-    }
-    headers
-        .get("x-admin-email")
-        .and_then(|v| v.to_str().ok())
-        .map(|v| v.trim().to_lowercase())
-        .filter(|email| !email.is_empty() && email.len() <= 255 && email.contains('@'))
-        .ok_or_else(|| {
-            Box::new(error(
-                StatusCode::BAD_REQUEST,
-                "BAD_REQUEST",
-                "x-admin-email must identify the acting admin",
-            ))
-        })
+    weldsuite_kit::staff_api::acting_admin(api.secret.as_deref(), headers)
 }
 
 fn failed(error: &StaffError) -> Response {
