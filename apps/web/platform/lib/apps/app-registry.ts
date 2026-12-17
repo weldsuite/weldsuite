@@ -223,13 +223,14 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
     sidebarIconClass: 'h-6 w-6 object-contain',
   },
   // WeldSlides (presentations). Icon-only logo like WeldDocs: a filled rounded
-  // square with a slide (a title bar and a block) cut out.
+  // square with a slide (a title bar and a block) cut out. `?v=2`: the title bar
+  // moved down, and /assets/* is cached as immutable, so it needs a new URL.
   weldslides: {
     lucideIcon: Presentation,
-    icon: '/assets/images/weldslides/icon.svg?v=1',
+    icon: '/assets/images/weldslides/icon.svg?v=2',
     logo: {
-      iconLight: '/assets/images/weldslides/logo-light.svg?v=1',
-      iconDark: '/assets/images/weldslides/logo-dark.svg?v=1',
+      iconLight: '/assets/images/weldslides/logo-light.svg?v=2',
+      iconDark: '/assets/images/weldslides/logo-dark.svg?v=2',
     },
     sidebarIconClass: 'h-6 w-6 object-contain',
   },
