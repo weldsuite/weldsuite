@@ -129,10 +129,12 @@ scheduled jobs. It serves every module:
   Cloud DNS (behind the `DnsHost` port),
   email forwards and Realtime Register's process webhook at
   `/public/webhooks/realtime-register`; the WeldReach guards read the tenant's
-  `reach_domains`. Buying and renewing a domain is a Stripe charge, so the
-  checkout and renewal routes answer as the worker does without Stripe, and
-  `weldsuite cron domain-auto-renew` does nothing yet. Not ported: the test
-  environment's DNS sandbox (a D1 emulator of Cloudflare's API))
+  `reach_domains`. Buying and renewing a domain is a Mollie charge through
+  plan billing (ADR HOST-009), renewed by `weldsuite cron domain-auto-renew`;
+  staff set the TLD prices on the admin console's Domain Pricing page, which
+  imports Realtime Register's price list through `/internal/host`. Not
+  ported: the test environment's DNS sandbox (a D1 emulator of Cloudflare's
+  API))
 - **meet** (WeldMeet: meetings, invitations with their calendar file,
   instant meetings, live sessions with join, leave, end and the waiting
   room, host controls, the in-meeting chat, CRM transcripts, the wallet gate

@@ -3,7 +3,8 @@
 //! and its ADAC availability checker (`https://adac.api.yoursrs.com/action`),
 //! over the outbound HTTP port. Only what host-api calls: checks and search,
 //! domain info, auth codes, transfers, updates, the transfer lock and
-//! process polling.
+//! process polling, and the price list the admin console's domain prices are
+//! imported from.
 
 use std::fmt;
 
@@ -138,6 +139,76 @@ fn require_process_id(process_id: Option<i64>, endpoint: &str) -> Result<i64, Pr
                 "Realtime Register returned an async response on {endpoint} without an X-Process-Id"
             ),
         })
+}
+
+/// One TLD on the registrar's price list: what WeldSuite pays, in cents.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct WholesalePrice {
+    /// Lower case, without a leading dot (`com`, `co.uk`).
+    pub(crate) tld: String,
+    /// Upper case (`EUR`).
+    pub(crate) currency: String,
+    pub(crate) create: i64,
+    pub(crate) renew: Option<i64>,
+    pub(crate) transfer: Option<i64>,
+}
+
+/// The price list's `prices` (`[{ product, action, currency, price }]`) as
+/// one entry per TLD, in TLD order: only `domain_<tld>` products, and only
+/// TLDs with a registration (`CREATE`) price above zero.
+fn parse_price_list(data: &Value) -> Vec<WholesalePrice> {
+    let mut by_tld: std::collections::BTreeMap<String, WholesalePrice> =
+        std::collections::BTreeMap::new();
+    for row in data
+        .get("prices")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        let (Some(product), Some(price)) = (
+            row.get("product").and_then(Value::as_str),
+            row.get("price").and_then(Value::as_i64),
+        ) else {
+            continue;
+        };
+        let Some(tld) = product
+            .strip_prefix("domain_")
+            .map(|tld| tld.strip_prefix('.').unwrap_or(tld).trim().to_lowercase())
+            .filter(|tld| !tld.is_empty())
+        else {
+            continue;
+        };
+        let currency = row
+            .get("currency")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_uppercase();
+        let entry = by_tld.entry(tld.clone()).or_insert_with(|| WholesalePrice {
+            tld,
+            currency: currency.clone(),
+            create: 0,
+            renew: None,
+            transfer: None,
+        });
+        if !currency.is_empty() {
+            entry.currency = currency;
+        }
+        let action = row
+            .get("action")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_uppercase();
+        match action.as_str() {
+            "CREATE" => entry.create = price,
+            "RENEW" => entry.renew = Some(price),
+            "TRANSFER" => entry.transfer = Some(price),
+            _ => {}
+        }
+    }
+    by_tld
+        .into_values()
+        .filter(|entry| entry.create > 0)
+        .collect()
 }
 
 /// The process outcome `pollProcess` reports.
@@ -854,6 +925,26 @@ impl RealtimeRegistrar {
         }))))
     }
 
+    /// `GET customers/{customer}/pricelist?currency=`: what WeldSuite's
+    /// account pays per TLD, converted by the registrar to `currency` (`EUR`
+    /// or `USD`) at its daily rate. Promotions and announced price changes are
+    /// left out.
+    pub(crate) async fn price_list(&self, currency: &str) -> Result<Vec<WholesalePrice>, RtrError> {
+        let (data, _, _) = self
+            .request(
+                "pricelist",
+                "GET",
+                &format!(
+                    "customers/{}/pricelist",
+                    encode_uri_component(&self.customer)
+                ),
+                &[("currency", currency)],
+                None,
+            )
+            .await?;
+        Ok(parse_price_list(&data))
+    }
+
     /// `pollProcess`.
     pub(crate) async fn poll_process(&self, process_id: i64) -> Result<Outcome, RtrError> {
         let (data, _, _) = self
@@ -1077,6 +1168,49 @@ mod tests {
             "Privacy protect is not supported",
             "e"
         )));
+    }
+
+    #[test]
+    fn the_price_list_is_one_entry_per_tld_with_a_registration_price() {
+        let prices = parse_price_list(&json!({
+            "prices": [
+                { "product": "domain_com", "action": "CREATE", "currency": "eur", "price": 899 },
+                { "product": "domain_com", "action": "RENEW", "currency": "EUR", "price": 949 },
+                { "product": "domain_com", "action": "TRANSFER", "currency": "EUR", "price": 899 },
+                { "product": "domain_com", "action": "RESTORE", "currency": "EUR", "price": 8000 },
+                { "product": "domain_.CO.UK", "action": "CREATE", "currency": "EUR", "price": 650 },
+                // No registration price: not sold.
+                { "product": "domain_io", "action": "RENEW", "currency": "EUR", "price": 3500 },
+                { "product": "domain_free", "action": "CREATE", "currency": "EUR", "price": 0 },
+                // Not a domain, or not a price.
+                { "product": "ssl_dv", "action": "CREATE", "currency": "EUR", "price": 1000 },
+                { "product": "domain_net", "action": "CREATE", "currency": "EUR", "price": "12.00" },
+                { "product": "domain_", "action": "CREATE", "currency": "EUR", "price": 100 },
+            ],
+            "promos": [
+                { "product": "domain_com", "action": "CREATE", "currency": "EUR", "price": 1, "active": true },
+            ],
+        }));
+        assert_eq!(
+            prices,
+            vec![
+                WholesalePrice {
+                    tld: "co.uk".to_owned(),
+                    currency: "EUR".to_owned(),
+                    create: 650,
+                    renew: None,
+                    transfer: None,
+                },
+                WholesalePrice {
+                    tld: "com".to_owned(),
+                    currency: "EUR".to_owned(),
+                    create: 899,
+                    renew: Some(949),
+                    transfer: Some(899),
+                },
+            ]
+        );
+        assert_eq!(parse_price_list(&json!({})), Vec::new());
     }
 
     #[test]

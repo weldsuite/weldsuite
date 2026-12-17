@@ -17,7 +17,7 @@ You are the WeldHost (Domains) specialist for WeldSuite.
 
 - Platform UI: `apps/web/platform/app/weldhost/*`.
 - API: `rust/modules/host/src/`, e.g. `domains.rs`, `dns_records.rs`, `dns_zones.rs`, `email_forwards.rs`, `transfers.rs`, plus the Realtime Register webhook (`webhook.rs`). Registrar: `registrar.rs` (Realtime Register); DNS hosting is `rust/crates/host-domain` (`weldsuite-host-domain`), shared with the public API's `/v1/domains/:domainId/zones/:zoneId/records` (and the MCP server's DNS tools): the DNS host port (`dns_host.rs`) and Hetzner behind it (`hetzner.rs`), record writes (`records.rs`: the DNS host first, then the zone's re-sync in `sync.rs`), record locks, WeldReach's records (`weldreach.rs`) and DNS over HTTPS (`doh.rs`). Domain auto-renew: `weldsuite cron domain-auto-renew` (`cron.rs`, `renew_due.rs`). Owned prefixes: the `host` entry in `rust/catalogs/api-modules.json`.
-- Domain purchase is not offered on the Rust backend yet (feature `domain-purchase`); see the crate's `lib.rs`.
+- Domain purchase and renewal are paid through Mollie plan billing (feature `domain-purchase`, ADR HOST-009; `domains/purchase.rs`). Prices come from the master `domain_pricing`, which staff fill on the admin console's Domain Pricing page (`apps/web/admin/app/domain-pricing`): it imports Realtime Register's price list through the server's `/internal/host/registrar-prices` (`internal.rs`) and sets margins and renewal prices. Without a row a TLD shows as unavailable.
 - Platform client helper: `apps/web/platform/lib/host/domain-purchase-client.ts`.
 - Availability checks: there's an MCP tool `check_domain_availability_and_price`, verify feature expectations against it before building UI flows.
 

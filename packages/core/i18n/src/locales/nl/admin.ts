@@ -334,6 +334,10 @@ export const admin = {
       staffRemove: 'Medewerker verwijderd',
       flagSet: 'Feature flag ingesteld',
       flagClear: 'Feature flag gewist',
+      domainPricingImport: 'Domeinprijzen geïmporteerd',
+      domainPricingMarkup: 'Domeinmarge ingesteld',
+      domainPricingRenewal: 'Verlengprijs van een domein ingesteld',
+      domainPricingCreate: 'TLD-prijs toegevoegd',
     },
   },
 

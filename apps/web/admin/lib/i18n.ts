@@ -9,6 +9,11 @@ export function adminCopy() {
 
 export type AdminCopy = ReturnType<typeof adminCopy>;
 
+/** The Domain Pricing page's copy (`host.adminPricing`), in the active language. Call it at render. */
+export function adminPricingCopy() {
+  return getTranslations('host').adminPricing;
+}
+
 export function fill(template: string, vars: Record<string, string | number>): string {
   return Object.entries(vars).reduce(
     (acc, [k, v]) => acc.replaceAll(`{${k}}`, String(v)),

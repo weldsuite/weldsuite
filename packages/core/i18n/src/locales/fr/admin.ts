@@ -303,6 +303,10 @@ export const admin = {
       staffRemove: 'A retiré un membre de l’équipe',
       flagSet: 'A défini un feature flag',
       flagClear: 'A effacé un feature flag',
+      domainPricingImport: 'A importé les prix des domaines',
+      domainPricingMarkup: 'A défini une marge de domaine',
+      domainPricingRenewal: 'A défini un prix de renouvellement de domaine',
+      domainPricingCreate: 'A ajouté un prix de TLD',
     },
   },
   plans: {

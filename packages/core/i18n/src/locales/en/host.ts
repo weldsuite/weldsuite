@@ -69,10 +69,10 @@ export const host = {
       navGroup: 'WeldHost',
       navCatalog: 'TLD Catalog',
       cardTitle: 'Domain Pricing',
-      cardDescription: 'TLD catalog synced from Realtime Register in USD',
+      cardDescription: 'TLD prices imported from Realtime Register, in euros',
       title: 'Domain pricing',
       description:
-        'Master catalog used by WeldHost search, checkout, and auto-renew. Sync USD wholesale register/transfer prices from Realtime Register — authored renewal prices and markup stay as you set them.',
+        'The TLD prices WeldHost search, checkout and auto-renew charge. Import registration and transfer prices in euros from Realtime Register; renewal prices and margins stay as you set them.',
       backfillButton: 'Sync from Realtime Register',
       catalog: 'Catalog',
       active: 'Active',
@@ -93,7 +93,7 @@ export const host = {
       statusPopular: 'popular',
       confirmTitle: 'Sync domain pricing?',
       confirmDescription:
-        'This calls Realtime Register GET /v2/customers/…/pricelist (USD) and writes wholesale register/transfer prices onto the master catalog. New TLDs also get a renewal price from the pricelist. Authored renewal prices and markup are not overwritten.',
+        "This reads Realtime Register's price list for WeldSuite's account, in euros, and writes registration and transfer prices into the catalogue. New TLDs are added with a renewal price from the list and go on sale straight away, at the list price plus any margin. Renewal prices and margins you set are not overwritten.",
       confirmCancel: 'Cancel',
       confirmFetch: 'Fetch pricelist',
       backfillSuccess:
@@ -101,8 +101,10 @@ export const host = {
       backfillAlreadyComplete:
         'Wholesale prices already match Realtime Register — {fetched} TLDs on the pricelist',
       notConfigured:
-        'Realtime Register is not configured. Set REALTIME_REGISTER_API_KEY and REALTIME_REGISTER_CUSTOMER on the admin app.',
+        'Realtime Register is not configured. Set REALTIME_REGISTER_API_KEY and REALTIME_REGISTER_CUSTOMER on the server.',
       pricelistFailed: 'Realtime Register pricelist request failed',
+      oteNotice:
+        "These prices come from Realtime Register's test environment (OTE), not the live price list.",
       setMarginButton: 'Set margin',
       columnCustomer: 'Customer',
       markupEditAria: 'Edit margin for .{tld}',
