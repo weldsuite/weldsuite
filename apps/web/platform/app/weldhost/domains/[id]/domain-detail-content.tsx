@@ -851,7 +851,8 @@ export function DomainDetailContent({
 
 function fmtDate(value: string | undefined | null): string {
   if (!value) return '—';
-  return new Date(value).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  // The app's language, as the domain list and the rest of WeldSuite use; not the browser's.
+  return new Date(value).toLocaleDateString(getIntlLocale(getLocale()), { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
 function daysUntil(value: string | undefined | null): number | null {
