@@ -57,6 +57,10 @@ spec:
   instances: {{ .Values.postgres.instances }}
   imageName: {{ .Values.postgres.imageName | quote }}
   primaryUpdateStrategy: unsupervised
+  # A stopped primary waits 10 s for its clients, not CloudNativePG's 180
+  # (the servers' connection pools never let go), before the fast shutdown
+  # and the failover (flux/infrastructure/configs/base/postgres.yaml).
+  smartShutdownTimeout: 10
   postgresql:
     {{- with .Values.postgres.synchronous }}
     synchronous:

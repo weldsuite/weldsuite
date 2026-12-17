@@ -273,6 +273,7 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
         verifier: Arc::new(verifier),
         permissions_app_enforce: config.permissions_app_enforce,
         draining: Arc::clone(&draining),
+        master_reached: Arc::new(AtomicBool::new(false)),
         infra,
         permissions: AppState::permission_gate(config.permissions_app_enforce),
         flags,

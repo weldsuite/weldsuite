@@ -25,6 +25,7 @@ use weldsuite_permissions::{
 use crate::AgentState;
 
 mod sheets_tests;
+mod workspace_reads_tests;
 
 struct NoQueries;
 
@@ -259,11 +260,23 @@ fn tool_names(call: &weldsuite_ai::fake::FakeCall) -> Vec<String> {
 /// The display tools the persona always has (`show_*`, visual-tools).
 const DISPLAY_TOOLS: [&str; 4] = ["show_chart", "show_stats", "show_table", "show_records"];
 
-/// The tools a request offered besides the display tools, sorted.
+/// The help center's tools, which the persona always has.
+const HELP_TOOLS: [&str; 2] = ["search_help", "read_help_page"];
+
+/// The workspace's read tools, which the persona has once the server (here:
+/// [`workspace_reads_tests`]) installed them for the process.
+const WORKSPACE_TOOLS: [&str; 2] = ["find_workspace_tools", "read_workspace"];
+
+/// The platform tools a request offered for lookups: not the display tools,
+/// the help center's or the workspace reads, sorted.
 fn lookup_tool_names(call: &weldsuite_ai::fake::FakeCall) -> Vec<String> {
     let mut names: Vec<String> = tool_names(call)
         .into_iter()
-        .filter(|name| !DISPLAY_TOOLS.contains(&name.as_str()))
+        .filter(|name| {
+            !DISPLAY_TOOLS.contains(&name.as_str())
+                && !HELP_TOOLS.contains(&name.as_str())
+                && !WORKSPACE_TOOLS.contains(&name.as_str())
+        })
         .collect();
     names.sort();
     names
@@ -281,14 +294,19 @@ async fn a_chat_answers_with_the_models_text_and_who_answered() {
     assert_eq!(body["data"]["finishReason"], "stop");
     assert_eq!(body["data"]["usage"]["inputTokens"], 12);
     assert_eq!(body["meta"]["ai"]["provider"], "mistral");
-    // Nothing to look up for this caller: only the display tools, and the prompt says so.
+    // No platform lookups for this caller: the help center, the display tools
+    // and (once installed) the workspace reads.
     let call = &fake.calls()[0];
-    assert_eq!(tool_names(call), DISPLAY_TOOLS);
+    assert!(lookup_tool_names(call).is_empty());
+    let names = tool_names(call);
+    for name in DISPLAY_TOOLS.iter().chain(&HELP_TOOLS) {
+        assert!(names.iter().any(|n| n == name), "{name}: {names:?}");
+    }
     assert!(
         call.body["messages"][0]["content"]
             .as_str()
             .unwrap_or_default()
-            .contains("no lookup tools for this user")
+            .contains("HELP CENTER")
     );
 }
 
