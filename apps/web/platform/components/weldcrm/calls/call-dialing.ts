@@ -63,7 +63,8 @@ export function formatPhoneDisplay(number: string): string {
     if (digits.length <= 5) return `+${digits.slice(0, 2)} ${digits.slice(2)}`;
     if (digits.length <= 8) return `+${digits.slice(0, 2)} ${digits.slice(2, 5)} ${digits.slice(5)}`;
     if (digits.length <= 11) return `+${digits.slice(0, 2)} ${digits.slice(2, 5)} ${digits.slice(5, 8)} ${digits.slice(8)}`;
-    return `+${digits.slice(0, 2)} ${digits.slice(2, 5)} ${digits.slice(5, 8)} ${digits.slice(8, 12)}`;
+    // Up to 15 digits (E.164): the last group takes all that is left, never cut off.
+    return `+${digits.slice(0, 2)} ${digits.slice(2, 5)} ${digits.slice(5, 8)} ${digits.slice(8)}`;
   }
 
   // Local format - group digits for readability
