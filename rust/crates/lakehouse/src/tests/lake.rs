@@ -16,7 +16,10 @@ use super::fixture::{TestLake, events, test_lake};
 use crate::maintenance::{live_files, read_files};
 use crate::rows::rows_to_batch;
 use crate::writer::write_data_files;
-use crate::{Erasure, LakehouseError, PanelTable, ReplaceFiles, STREAM_SEQ_PROPERTY, partitions};
+use crate::{
+    Erasure, LakehouseError, PanelTable, ReplaceFiles, STREAM_SEQ_PROPERTY, partitions,
+    workspaces_in,
+};
 
 pub(super) const NOV_1: i32 = 20_758;
 const NOV_3: i32 = 20_760;
@@ -672,6 +675,56 @@ async fn retention_drops_one_workspace_s_old_days() {
             .await
             .is_err()
     );
+}
+
+#[tokio::test]
+async fn a_deleted_workspace_leaves_every_table() {
+    let lake = test_lake!();
+    lake.seed().await;
+    for table in PanelTable::ALL {
+        // A ref that is only a prefix of the workspaces matches none of them.
+        assert!(
+            lake.lake
+                .drop_workspaces(table, &|workspace| workspace == "ws_")
+                .await
+                .expect("nothing")
+                .is_none(),
+            "{}",
+            table.name()
+        );
+        let (outcome, rows) = lake
+            .lake
+            .drop_workspaces(table, &|workspace| workspace == "ws_1")
+            .await
+            .expect("dropped")
+            .unwrap_or_else(|| panic!("{} has ws_1's rows", table.name()));
+        assert_eq!(outcome.attempts, 1);
+        assert!(rows > 0, "{}", table.name());
+        assert_eq!(
+            workspaces_in(&lake.lake, table).await.expect("workspaces"),
+            HashSet::from(["ws_2".to_owned()]),
+            "{}",
+            table.name()
+        );
+        let current = lake.lake.load(table).await.expect("table");
+        assert_eq!(
+            current
+                .metadata()
+                .current_snapshot()
+                .expect("a snapshot")
+                .summary()
+                .operation,
+            Operation::Delete
+        );
+        // Again: nothing left to drop.
+        assert!(
+            lake.lake
+                .drop_workspaces(table, &|workspace| workspace == "ws_1")
+                .await
+                .expect("again")
+                .is_none()
+        );
+    }
 }
 
 #[tokio::test]

@@ -495,6 +495,46 @@ impl Lakehouse {
         Ok(Some((outcome, rows)))
     }
 
+    /// Drops, in one commit, every file of the workspaces `gone(workspace)`
+    /// names (deleted ones) from any of the tables: every table is
+    /// partitioned by workspace first, so nothing is rewritten. Snapshot
+    /// expiry then deletes the files. Returns the commit and the rows it
+    /// dropped; nothing to drop is `None`.
+    pub async fn drop_workspaces(
+        &self,
+        table: PanelTable,
+        gone: &(dyn Fn(&str) -> bool + Sync),
+    ) -> Result<Option<(ReplaceOutcome, u64)>> {
+        let current = self.load(table).await?;
+        let mut rows = 0_u64;
+        let remove: HashSet<String> = live_files(&current)
+            .await?
+            .into_iter()
+            .filter(|file| {
+                let dropped = partition_workspace(file.partition()).is_some_and(gone);
+                if dropped {
+                    rows += file.record_count();
+                }
+                dropped
+            })
+            .map(|file| file.file_path().to_owned())
+            .collect();
+        if remove.is_empty() {
+            return Ok(None);
+        }
+        let outcome = self
+            .replace_files(
+                table,
+                &ReplaceFiles {
+                    operation: Operation::Delete,
+                    remove,
+                    add: Vec::new(),
+                },
+            )
+            .await?;
+        Ok(Some((outcome, rows)))
+    }
+
     /// Expires snapshots older than `older_than_ms` (keeping at least the
     /// newest `retain_last`, at least one) with the library's action, then
     /// deletes every file the expired snapshots reached that no remaining

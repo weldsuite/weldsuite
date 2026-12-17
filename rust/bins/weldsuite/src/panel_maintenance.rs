@@ -20,7 +20,13 @@
 //!    request but committed after the rewrite would survive it, and come
 //!    back once the id left the erased list. The later ids wait for a later
 //!    night; with NATS configured but out of reach, none is taken.
-//! 2. **Retention.** Each workspace's day partitions past its plan's window
+//! 2. **Deleted workspaces.** Every file of a workspace the master has
+//!    deleted for longer than the teardown's 48-hour margin leaves every
+//!    table, by its id or organization id (a ref a workspace that is not
+//!    deleted also has stays); snapshot expiry deletes the files a night
+//!    later. The hosted install's Data Processing Agreement (article 14.2)
+//!    gives a deleted workspace's data 30 days.
+//! 3. **Retention.** Each workspace's day partitions past its plan's window
 //!    are dropped from `events_v1` and `replay_chunks_v1`: 366 days on Free
 //!    (or no plan), 762 otherwise, the window Global's queries use
 //!    (`eventRetentionDays`); a workspace the master doesn't know keeps the
@@ -29,13 +35,13 @@
 //!    rules do ([`REPLAY_LIFECYCLE`]): recording chunks with their tier,
 //!    a favourite's `keep/` copies after their own 13 months (never with
 //!    the originals), heatmap snapshots after 90 days.
-//! 3. **Compaction** of every partition with two or more small files (by
+//! 4. **Compaction** of every partition with two or more small files (by
 //!    day, `weldsuite cron panel-compact` keeps today's and yesterday's
 //!    partitions small: `crate::panel_compact`).
-//! 4. **Snapshot expiry** (older than a day, keeping the newest ten and any
+//! 5. **Snapshot expiry** (older than a day, keeping the newest ten and any
 //!    that was current in the last ten minutes), and the files only expired
 //!    snapshots used.
-//! 5. **The orphan sweep:** files under each table that no metadata names
+//! 6. **The orphan sweep:** files under each table that no metadata names
 //!    and that are older than three days (what a crash between writing and
 //!    committing leaves).
 //!
@@ -49,7 +55,7 @@ use std::time::Duration;
 
 use sea_orm::sea_query::Expr;
 use sea_orm::{
-    ColumnTrait, DbErr, EntityTrait, FromQueryResult, JoinType, QueryFilter, QueryOrder,
+    ColumnTrait, Condition, DbErr, EntityTrait, FromQueryResult, JoinType, QueryFilter, QueryOrder,
     QuerySelect,
 };
 use serde_json::{Value, json};
@@ -73,6 +79,16 @@ pub(crate) const REPLAY_LIFECYCLE: [(&str, i64); 4] = [
     ("90d/", 90),
     ("keep/", 396),
     ("snapshots/", 90),
+];
+
+/// The roots of the replays bucket's keys, each followed by the workspace
+/// (`<root><workspace>/…`): what a deleted workspace's purge deletes there
+/// (`weldsuite_core_onboarding::sweep_deleted_workspace_objects`).
+pub(crate) const REPLAY_ROOTS: &[&str] = &[
+    REPLAY_LIFECYCLE[0].0,
+    REPLAY_LIFECYCLE[1].0,
+    REPLAY_LIFECYCLE[2].0,
+    REPLAY_LIFECYCLE[3].0,
 ];
 
 const DAY_MS: i64 = 86_400_000;
@@ -364,7 +380,7 @@ pub(crate) struct NightPorts<'a> {
 /// One run. Returns its report (what `weldsuite cron` prints).
 #[allow(
     clippy::too_many_lines,
-    reason = "the five steps, in order, each reporting on its own"
+    reason = "the six steps, in order, each reporting on its own"
 )]
 pub(crate) async fn run(
     master: &PgPool,
@@ -447,7 +463,27 @@ pub(crate) async fn run(
         Err(error) => errors.push(error),
     }
 
-    // 2. Retention.
+    // 2. Deleted workspaces: every row of a workspace deleted past the
+    //    teardown margin goes, from every table.
+    let mut deleted_rows = 0_u64;
+    match deleted_workspaces(master, lake, now).await {
+        Ok(gone) if !gone.is_empty() => {
+            let gone_by = |workspace: &str| gone.contains(workspace);
+            for table in PanelTable::ALL {
+                match lake.drop_workspaces(table, &gone_by).await {
+                    Ok(dropped) => deleted_rows += dropped.map_or(0, |(_, rows)| rows),
+                    Err(error) => errors.push(format!(
+                        "dropping deleted workspaces from {}: {error}",
+                        table.name()
+                    )),
+                }
+            }
+        }
+        Ok(_) => {}
+        Err(error) => errors.push(format!("reading the deleted workspaces: {error}")),
+    }
+
+    // 3. Retention.
     let mut expired_rows = BTreeMap::new();
     match retention_cutoffs(master, lake, now).await {
         Ok(cutoffs) => {
@@ -472,7 +508,7 @@ pub(crate) async fn run(
         errors.extend(failed);
     }
 
-    // 3. Compaction.
+    // 4. Compaction.
     let mut compacted = 0_u64;
     for table in PanelTable::ALL {
         match partitions(lake, table).await {
@@ -499,7 +535,7 @@ pub(crate) async fn run(
         }
     }
 
-    // 4. Snapshot expiry.
+    // 5. Snapshot expiry.
     let older_than_ms = ms(now) - millis(settings.snapshot_age);
     let mut expired_snapshots = 0_usize;
     let mut deleted_files = 0_usize;
@@ -524,7 +560,7 @@ pub(crate) async fn run(
         }
     }
 
-    // 5. Orphans.
+    // 6. Orphans.
     let orphan_before_ms = ms(now) - millis(settings.orphan_min_age);
     let mut orphans = 0_usize;
     for table in PanelTable::ALL {
@@ -557,6 +593,7 @@ pub(crate) async fn run(
             "people": erased.people,
             "replayChunks": erased.replay_chunks,
         },
+        "deletedWorkspaceRows": deleted_rows,
         "expired": {
             "events": expired_rows.get("events_v1").copied().unwrap_or(0),
             "replayChunks": expired_rows.get("replay_chunks_v1").copied().unwrap_or(0),
@@ -676,6 +713,62 @@ async fn release(
     } else {
         Err(failed.join("; "))
     }
+}
+
+/// The workspaces with rows in any table that the master has deleted for
+/// longer than the teardown margin, by the ref the rows carry (the id, or
+/// the organization id of rows from before the move). A ref a workspace
+/// that is not deleted also has is kept; a ref the master doesn't know is
+/// left to retention.
+async fn deleted_workspaces(
+    master: &PgPool,
+    lake: &Lakehouse,
+    now: OffsetDateTime,
+) -> Result<HashSet<String>, String> {
+    let mut present: HashSet<String> = HashSet::new();
+    for table in PanelTable::ALL {
+        present.extend(
+            workspaces_in(lake, table)
+                .await
+                .map_err(|error| error.to_string())?,
+        );
+    }
+    if present.is_empty() {
+        return Ok(HashSet::new());
+    }
+    let refs = || {
+        Condition::any()
+            .add(workspaces::Column::Id.is_in(&present))
+            .add(workspaces::Column::ClerkOrgId.is_in(&present))
+    };
+    let deleted_before = utc_timestamp(now - weldsuite_core_onboarding::TEARDOWN_RETRY_AFTER);
+    let deleted: Vec<(String, Option<String>)> = workspaces::Entity::find()
+        .select_only()
+        .columns([workspaces::Column::Id, workspaces::Column::ClerkOrgId])
+        .filter(workspaces::Column::DeletedAt.lt(deleted_before))
+        .filter(refs())
+        .into_tuple()
+        .all(&orm(master))
+        .await
+        .map_err(|error| error.to_string())?;
+    let live: Vec<(String, Option<String>)> = workspaces::Entity::find()
+        .select_only()
+        .columns([workspaces::Column::Id, workspaces::Column::ClerkOrgId])
+        .filter(workspaces::Column::DeletedAt.is_null())
+        .filter(refs())
+        .into_tuple()
+        .all(&orm(master))
+        .await
+        .map_err(|error| error.to_string())?;
+    let in_use: HashSet<String> = live
+        .into_iter()
+        .flat_map(|(id, org)| std::iter::once(id).chain(org))
+        .collect();
+    Ok(deleted
+        .into_iter()
+        .flat_map(|(id, org)| std::iter::once(id).chain(org))
+        .filter(|reference| present.contains(reference) && !in_use.contains(reference))
+        .collect())
 }
 
 /// Each workspace with rows in the day-partitioned tables, and the first
@@ -1013,7 +1106,48 @@ mod tests {
             .expect("a workspace");
         }
         let now = OffsetDateTime::now_utc();
+        // Deleted three days ago (its rows carry its id, and its organization
+        // id from before the move), deleted an hour ago (inside the margin),
+        // and one alive whose id `ws_del` is a prefix of.
+        for (workspace, org, deleted) in [
+            ("ws_del", Some("org_del"), Some(time::Duration::days(3))),
+            ("ws_fresh", None, Some(time::Duration::hours(1))),
+            ("ws_dele", Some("org_dele"), None),
+        ] {
+            sqlx::query(
+                "insert into workspaces (id, name, slug, clerk_org_id, deleted_at, is_active) \
+                 values ($1, $1, $1, $2, $3, $4)",
+            )
+            .bind(workspace)
+            .bind(org)
+            .bind(deleted.map(|ago| utc_timestamp(now - ago)))
+            .bind(deleted.is_none())
+            .execute(master)
+            .await
+            .expect("a workspace");
+        }
         let at = |days: i64| weldsuite_events::iso_timestamp(now - time::Duration::days(days));
+        // Four recent rows each, in four small files.
+        for workspace in ["ws_del", "org_del", "ws_fresh", "ws_dele"] {
+            let project = format!("pnp_{workspace}");
+            for n in [1, 2] {
+                for person in ["u-1", "u-2"] {
+                    let row = event(
+                        workspace,
+                        &project,
+                        &format!("{workspace}-{n}-{person}"),
+                        person,
+                        &format!("s-{person}"),
+                        &at(10),
+                    );
+                    scratch
+                        .lake
+                        .append_rows(PanelTable::Events, &[row], None)
+                        .await
+                        .expect("an append");
+                }
+            }
+        }
         // Per workspace: rows 10, 400 and 800 days old, two small files of
         // the recent day; `ws_gone` isn't in the master any more.
         for workspace in ["ws_free", "ws_biz", "ws_gone"] {
@@ -1087,14 +1221,23 @@ mod tests {
             )]
         );
         assert_eq!(report["erased"]["events"], 4, "{report}");
+        // Then the deleted workspace, under both its refs; the one deleted
+        // an hour ago and the one alive keep theirs.
+        assert_eq!(report["deletedWorkspaceRows"], 4 + 4, "{report}");
         // Then retention: Free loses its 400- and 800-day rows (4), business
         // its 800-day one (u-2's), the unknown workspace its 800-day ones (2).
         assert_eq!(report["expired"]["events"], 4 + 1 + 2, "{report}");
-        // The 10-day partitions of all three, and ws_gone's 400-day one.
-        assert_eq!(report["compactedPartitions"], 4, "{report}");
+        // The 10-day partitions of all three, ws_gone's 400-day one, and the
+        // 10-day ones of ws_fresh and ws_dele.
+        assert_eq!(report["compactedPartitions"], 4 + 2, "{report}");
         assert_eq!(report["orphansDeleted"], 1, "{report}");
         assert!(!stray.exists());
-        assert_eq!(scratch.rows(PanelTable::Events).await, 24 - 4 - 7);
+        assert_eq!(scratch.rows(PanelTable::Events).await, 24 - 4 - 7 + 4 + 4);
+        let workspaces = workspaces_in(&scratch.lake, PanelTable::Events)
+            .await
+            .expect("the workspaces");
+        assert!(!workspaces.contains("ws_del") && !workspaces.contains("org_del"));
+        assert!(workspaces.contains("ws_fresh") && workspaces.contains("ws_dele"));
         let pending: Vec<(String, bool)> = sqlx::query_as(
             "select erased_id, applied_at is not null from panel_erasure_ledger order by erased_id",
         )
