@@ -21,7 +21,7 @@ import { connect as tlsConnect } from 'node:tls'
 import { extname, join, resolve, sep } from 'node:path'
 import { Readable } from 'node:stream'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { CHAT_SOCKET, PERMISSIONS_POLICY, contentSecurityPolicy, mediaOrigins, newNonce } from './security.mjs'
+import { CHAT_SOCKET, PERMISSIONS_POLICY, contentSecurityPolicy, forwardedFor, mediaOrigins, newNonce } from './security.mjs'
 
 const root = resolve(fileURLToPath(new URL('../dist', import.meta.url)))
 const client = join(root, 'client')
@@ -93,8 +93,8 @@ function toRequest(req, url, nonce) {
   }
   // Only this server decides the nonce: whatever the guest sent is replaced.
   headers.set('x-csp-nonce', nonce)
-  // The backend counts its rate limits per address: the ingress's list, then the peer.
-  const forwarded = [req.headers['x-forwarded-for'], req.socket.remoteAddress].filter(Boolean).join(', ')
+  // The backend counts its rate limits per address (see forwardedFor).
+  const forwarded = forwardedFor(req.headers['x-forwarded-for'], req.socket.remoteAddress)
   if (forwarded) headers.set('x-forwarded-for', forwarded)
   const controller = new AbortController()
   req.on('close', () => {
@@ -187,7 +187,7 @@ function tunnel(req, socket, head) {
       if (name.toLowerCase() === 'host' || name.toLowerCase() === 'x-forwarded-for') continue
       lines.push(`${name}: ${req.rawHeaders[i + 1]}`)
     }
-    const forwarded = [req.headers['x-forwarded-for'], req.socket.remoteAddress].filter(Boolean).join(', ')
+    const forwarded = forwardedFor(req.headers['x-forwarded-for'], req.socket.remoteAddress)
     if (forwarded) lines.push(`X-Forwarded-For: ${forwarded}`)
     upstream.write(`${lines.join('\r\n')}\r\n\r\n`)
     if (head.length > 0) upstream.write(head)

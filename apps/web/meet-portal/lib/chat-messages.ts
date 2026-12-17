@@ -55,3 +55,9 @@ export function applyChatFrame(messages: ChatMessage[], frame: ChatFrame, selfId
   const message = frameMessage(frame)
   return message && !messages.some((m) => m.id === message.id) ? [...messages, message] : messages
 }
+
+/** Older messages (a page of history) put before the ones the chat holds; one the chat already has keeps its copy and its place. */
+export function withOlder(older: readonly ChatMessage[], current: readonly ChatMessage[]): ChatMessage[] {
+  const held = new Set(current.map((m) => m.id))
+  return [...older.filter((m) => !held.has(m.id)), ...current]
+}

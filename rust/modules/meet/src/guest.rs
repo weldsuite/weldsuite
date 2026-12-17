@@ -73,6 +73,8 @@ const INFO_LIMIT: u32 = 120;
 const JOIN_LIMIT: u32 = 20;
 const MESSAGES_READ_LIMIT: u32 = 120;
 const MESSAGES_WRITE_LIMIT: u32 = 30;
+/// On a guest's session entry while they joined through the waiting room.
+const IN_WAITING_ROOM: &str = "inWaitingRoom";
 
 pub(crate) fn routes() -> Router<MeetState> {
     Router::new()
@@ -135,6 +137,15 @@ fn no_longer_in_meeting() -> Response {
         StatusCode::FORBIDDEN,
         "FORBIDDEN",
         "You are no longer in this meeting",
+    )
+    .into_response()
+}
+
+fn waiting_for_host() -> Response {
+    ApiError::new(
+        StatusCode::FORBIDDEN,
+        "WAITING_FOR_HOST",
+        "Wait for the host to let you in",
     )
     .into_response()
 }
@@ -771,13 +782,17 @@ async fn join_meeting(
         )
         .await
         .map_err(|e| e.to_string())?;
-    let participant = build_participant(
+    let mut participant = build_participant(
         &guest_user_id,
         name,
         avatar.as_deref(),
         &link,
         &joined.participant_id,
     );
+    // Chat waits for the host too: see `present`.
+    if waiting_room {
+        participant[IN_WAITING_ROOM] = json!(true);
+    }
     let (_, previous) = save_participant(db, &session, &session_id, &guest_user_id, participant)
         .await
         .map_err(|e| e.to_string())?;
@@ -1003,13 +1018,29 @@ async fn present(state: &MeetState, ctx: &Ctx) -> Result<Present, Response> {
     let meeting = lifecycle::meeting_row(db, &claims.meeting_id)
         .await
         .map_err(|error| failed(&error, "meeting lookup"))?;
-    let participant = match (&meeting, &session) {
-        (Some(meeting), Some(session)) => live_participant(meeting, session, &claims).cloned(),
-        _ => None,
+    let (participant, room) = match (&meeting, &session) {
+        (Some(meeting), Some(session)) => (
+            live_participant(meeting, session, &claims).cloned(),
+            text(session, "cfAppId").unwrap_or_default().to_owned(),
+        ),
+        _ => (None, String::new()),
     };
     let Some(participant) = participant else {
         return Err(no_longer_in_meeting());
     };
+    // A guest who joined through the waiting room reads and writes the chat
+    // only once a host has let them in. The host admits in the video room,
+    // so the provider is asked; one that can't tell (`RealtimeKit`, whose
+    // waiting room lives in its clients) leaves it to the portal, which opens
+    // the chat only in the room.
+    if truthy(participant.get(IN_WAITING_ROOM)) {
+        let video = lifecycle_env_for(state, &ctx.parts).video;
+        match video.waiting(&room, &claims.participant_id).await {
+            Ok(Some(true)) => return Err(waiting_for_host()),
+            Ok(Some(false) | None) => {}
+            Err(error) => return Err(failed(&error, "waiting-room check")),
+        }
+    }
     Ok(Present {
         workspace,
         claims,

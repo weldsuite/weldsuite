@@ -25,6 +25,12 @@ function stopAll(stream: MediaStream | null): void {
   stream?.getTracks().forEach((track) => track.stop())
 }
 
+/** The permission a failed request leaves: refused, unless already granted (then the device itself failed); else asked at least once. */
+function permissionAfterFailure(previous: PreviewPermission, errorName: string | undefined): PreviewPermission {
+  if (errorName === 'NotAllowedError') return previous === 'granted' ? previous : 'denied'
+  return previous === 'unknown' ? 'prompt' : previous
+}
+
 /** The device a track came from. */
 function deviceOf(track: MediaStreamTrack | undefined): string {
   return track?.getSettings().deviceId ?? ''
@@ -107,7 +113,7 @@ export function usePreviewMedia(active: boolean): PreviewMedia {
         return await media.getUserMedia(kind === 'audio' ? { audio: true } : { video: true })
       } catch (error) {
         const name = (error as { name?: string } | null)?.name
-        permissionSetter[kind]((previous) => (name === 'NotAllowedError' ? (previous === 'granted' ? previous : 'denied') : previous === 'unknown' ? 'prompt' : previous))
+        permissionSetter[kind]((previous) => permissionAfterFailure(previous, name))
         return null
       }
     }

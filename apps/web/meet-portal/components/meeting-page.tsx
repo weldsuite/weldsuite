@@ -30,6 +30,12 @@ function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T
  * and microphone released when the guest is out. `client` is set once the
  * client has joined (the waiting room included).
  */
+/** The client's own camera as a stream. `_version` counts its video changes, so each change makes a new one. */
+function cameraStream(client: MeetingClient | null, _version: number): MediaStream | null {
+  const track = client?.self.videoEnabled ? client.self.videoTrack : null
+  return track ? new MediaStream([track]) : null
+}
+
 function useMeetingClient(session: Session | null, media: PreviewMedia, dispatch: (event: JoinEvent) => void) {
   const [client, setClient] = useState<MeetingClient | null>(null)
   const [isMuted, setIsMuted] = useState(false)
@@ -187,12 +193,8 @@ function useMeetingClient(session: Session | null, media: PreviewMedia, dispatch
     setIsVideoOff(!client.self.videoEnabled)
   }, [client])
 
-  /** The guest's own camera in the waiting room, from the client. */
-  const selfStream = useMemo(() => {
-    void selfVersion
-    const track = client?.self.videoEnabled ? client.self.videoTrack : null
-    return track ? new MediaStream([track]) : null
-  }, [client, selfVersion])
+  /** The guest's own camera in the waiting room, from the client; a new one each time its video changes. */
+  const selfStream = useMemo(() => cameraStream(client, selfVersion), [client, selfVersion])
 
   return { client, isMuted, isVideoOff, toggleMute, toggleVideo, selfStream, detach }
 }

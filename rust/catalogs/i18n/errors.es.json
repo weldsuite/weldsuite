@@ -2382,6 +2382,7 @@
   "VoIP call": "Llamada VoIP",
   "Voice agent": "Agente de voz",
   "Voice agent {0} is disabled": "El agente de voz {0} está desactivado",
+  "Wait for the host to let you in": "Espera a que el organizador te deje entrar",
   "Waitlist entry": "Entrada de lista de espera",
   "Waitlist entry is already resolved": "La entrada de la lista de espera ya está resuelta",
   "Webhook": "Webhook",

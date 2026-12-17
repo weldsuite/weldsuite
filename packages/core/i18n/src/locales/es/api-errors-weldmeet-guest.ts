@@ -5,4 +5,5 @@ export const apiErrors: Record<string, string> = {
   "This meeting is restricted to workspace members": "Esta reunión está restringida a los miembros del espacio de trabajo",
   "You are no longer in this meeting": "Ya no formas parte de esta reunión",
   "You are not invited to this meeting": "No estás invitado a esta reunión",
+  "Wait for the host to let you in": "Espera a que el organizador te deje entrar",
 };

@@ -27,6 +27,21 @@ const TWIN = { 'https:': 'wss:', 'wss:': 'https:', 'http:': 'ws:', 'ws:': 'http:
 /** The one WebSocket server.mjs tunnels to the backend: a meeting's chat (`/ws/chat/meet_<meetingId>?guestUserId=…&guestName=…`). */
 export const CHAT_SOCKET = /^\/ws\/chat\/meet_[A-Za-z0-9_-]{1,64}(\?|$)/
 
+/**
+ * The X-Forwarded-For passed on to the backend: the ingress's list as it
+ * came, else this connection's peer. Nothing is appended. The backend takes
+ * the guest's address from the end of the list (TRUSTED_PROXIES), so a hop
+ * added here would make every guest the ingress pod, sharing one rate limit.
+ *
+ * @param {string | string[] | undefined} header
+ * @param {string | undefined} peer
+ * @returns {string}
+ */
+export function forwardedFor(header, peer) {
+  const list = Array.isArray(header) ? header.join(', ') : header
+  return list || peer || ''
+}
+
 /** A fresh nonce for one response. */
 export function newNonce() {
   return randomBytes(16).toString('base64')

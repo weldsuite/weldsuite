@@ -10,7 +10,7 @@ import { toast } from 'sonner'
 import { usePortal } from '@/components/portal-context'
 import { listMessages, sendMessage } from '@/lib/client/api'
 import { openChatSocket } from '@/lib/client/chat-socket'
-import { applyChatFrame, toChatMessage } from '@/lib/chat-messages'
+import { applyChatFrame, toChatMessage, withOlder } from '@/lib/chat-messages'
 
 interface GuestChatProps {
   meetingId: string
@@ -54,7 +54,7 @@ export function GuestChat({ meetingId, guestToken, guestUserId, guestName, isOpe
         return
       }
       const history = result.data.messages.slice().reverse().map(toChatMessage)
-      setMessages((live) => [...history, ...live.filter((m) => !history.some((h) => h.id === m.id))])
+      setMessages((live) => withOlder(history, live))
       setCursor(result.data.hasMore ? (result.data.nextCursor ?? null) : null)
     })
     return () => {
@@ -80,7 +80,7 @@ export function GuestChat({ meetingId, guestToken, guestUserId, guestName, isOpe
       setFetchingOlder(false)
       if (!result.ok) return
       const older = result.data.messages.slice().reverse().map(toChatMessage)
-      setMessages((current) => [...older.filter((o) => !current.some((m) => m.id === o.id)), ...current])
+      setMessages((current) => withOlder(older, current))
       setCursor(result.data.hasMore ? (result.data.nextCursor ?? null) : null)
     })
   }, [cursor, fetchingOlder, guestToken])

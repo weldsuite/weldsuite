@@ -151,58 +151,56 @@ function roomLeft(state: JoinState, info: MeetingInfo, leftState: RoomLeftState)
   }
 }
 
-export function joinReducer(state: JoinState, event: JoinEvent): JoinState {
-  const info = infoOf(state)
-  switch (event.type) {
-    case 'infoLoaded':
-      return state.phase === 'loading' ? landingOrUnavailable(event.info) : state
-    case 'infoFailed':
-      return state.phase === 'loading' ? { phase: 'unavailable', reason: unavailableFor(event.code) ?? 'error' } : state
-    case 'joinSubmitted':
-      return state.phase === 'landing' ? { ...state, error: null, submitting: true } : state
-    case 'joinAnswered':
-      if ((state.phase !== 'landing' && state.phase !== 'waiting') || !info) return state
-      return answered(state, info, event.guest, event.result)
-    case 'joinFailed': {
-      if (state.phase !== 'landing' && state.phase !== 'waiting') return state
-      const unavailable = unavailableFor(event.code)
-      if (unavailable) return { phase: 'unavailable', reason: unavailable }
-      // A retry that hiccuped: keep waiting, the next one may get through.
-      if (state.phase === 'waiting' && isTransient(event.code)) return state
-      return { phase: 'landing', info: state.info, error: joinErrorFor(event.code), submitting: false }
-    }
-    case 'waitCancelled':
-      return state.phase === 'waiting' ? { phase: 'landing', info: state.info, error: null, submitting: false } : state
-    case 'roomWaitlisted':
-      return state.phase === 'connecting' ? { phase: 'waitingRoom', info: state.info, session: state.session } : state
-    case 'roomJoined':
-      if (state.phase === 'connecting' || state.phase === 'waitingRoom') {
-        return { phase: 'inMeeting', info: state.info, session: state.session, reconnecting: false }
-      }
-      return state.phase === 'inMeeting' ? { ...state, reconnecting: false } : state
-    case 'roomReconnecting':
-      return state.phase === 'inMeeting' ? { ...state, reconnecting: true } : state
-    case 'roomLeft':
-      if ((state.phase !== 'connecting' && state.phase !== 'waitingRoom' && state.phase !== 'inMeeting') || !info) return state
-      return roomLeft(state, info, event.state)
-    case 'mediaFailed':
-      return state.phase === 'connecting' ? { phase: 'landing', info: state.info, error: 'media', submitting: false } : state
-    case 'kickResolved': {
-      if (state.phase !== 'ended' || state.reason !== 'resolving') return state
-      if (!event.info) return { ...state, reason: 'lost' }
-      const over = event.info.status === 'completed' || !event.info.hasActiveSession
-      return { phase: 'ended', info: event.info, reason: over ? 'hostEnded' : 'removed' }
-    }
-    case 'left':
-      if (!info) return state
-      if (state.phase === 'waitingRoom' || state.phase === 'inMeeting' || state.phase === 'connecting') {
-        return { phase: 'ended', info, reason: 'left' }
-      }
-      return state
-    case 'rejoin':
-      if (state.phase !== 'ended') return state
-      return landingOrUnavailable(event.info ?? state.info)
+/** What one event does to the page; `info` is the meeting the state holds, if any. */
+type Handler<E extends JoinEvent> = (state: JoinState, event: E, info: MeetingInfo | null) => JoinState
+type Handlers = { [T in JoinEvent['type']]: Handler<Extract<JoinEvent, { type: T }>> }
+
+function joinFailed(state: JoinState, code: string): JoinState {
+  if (state.phase !== 'landing' && state.phase !== 'waiting') return state
+  const unavailable = unavailableFor(code)
+  if (unavailable) return { phase: 'unavailable', reason: unavailable }
+  // A retry that hiccuped: keep waiting, the next one may get through.
+  if (state.phase === 'waiting' && isTransient(code)) return state
+  return { phase: 'landing', info: state.info, error: joinErrorFor(code), submitting: false }
+}
+
+function roomJoined(state: JoinState): JoinState {
+  if (state.phase === 'connecting' || state.phase === 'waitingRoom') {
+    return { phase: 'inMeeting', info: state.info, session: state.session, reconnecting: false }
   }
+  return state.phase === 'inMeeting' ? { ...state, reconnecting: false } : state
+}
+
+function kickResolved(state: JoinState, fresh: MeetingInfo | null): JoinState {
+  if (state.phase !== 'ended' || state.reason !== 'resolving') return state
+  if (!fresh) return { ...state, reason: 'lost' }
+  const over = fresh.status === 'completed' || !fresh.hasActiveSession
+  return { phase: 'ended', info: fresh, reason: over ? 'hostEnded' : 'removed' }
+}
+
+const handlers: Handlers = {
+  infoLoaded: (state, event) => (state.phase === 'loading' ? landingOrUnavailable(event.info) : state),
+  infoFailed: (state, event) => (state.phase === 'loading' ? { phase: 'unavailable', reason: unavailableFor(event.code) ?? 'error' } : state),
+  joinSubmitted: (state) => (state.phase === 'landing' ? { ...state, error: null, submitting: true } : state),
+  joinAnswered: (state, event, info) => {
+    if ((state.phase !== 'landing' && state.phase !== 'waiting') || !info) return state
+    return answered(state, info, event.guest, event.result)
+  },
+  joinFailed: (state, event) => joinFailed(state, event.code),
+  waitCancelled: (state) => (state.phase === 'waiting' ? { phase: 'landing', info: state.info, error: null, submitting: false } : state),
+  roomWaitlisted: (state) => (state.phase === 'connecting' ? { phase: 'waitingRoom', info: state.info, session: state.session } : state),
+  roomJoined: (state) => roomJoined(state),
+  roomReconnecting: (state) => (state.phase === 'inMeeting' ? { ...state, reconnecting: true } : state),
+  roomLeft: (state, event, info) => (holdsRoom(state) && info ? roomLeft(state, info, event.state) : state),
+  mediaFailed: (state) => (state.phase === 'connecting' ? { phase: 'landing', info: state.info, error: 'media', submitting: false } : state),
+  kickResolved: (state, event) => kickResolved(state, event.info),
+  left: (state, _event, info) => (holdsRoom(state) && info ? { phase: 'ended', info, reason: 'left' } : state),
+  rejoin: (state, event) => (state.phase === 'ended' ? landingOrUnavailable(event.info ?? state.info) : state),
+}
+
+export function joinReducer(state: JoinState, event: JoinEvent): JoinState {
+  const handle = handlers[event.type] as Handler<JoinEvent>
+  return handle(state, event, infoOf(state))
 }
 
 /** Whether the guest may join again from an end screen (not after the host removed them or the meeting ended). */

@@ -26,6 +26,13 @@ export interface ApiFailure {
 }
 export type ApiResult<T> = { ok: true; data: T } | ApiFailure
 
+/** The error code of a failed answer: the backend's own, else one from the status. */
+function errorCode(json: unknown, status: number): string {
+  const envelope = errorEnvelopeSchema.safeParse(json)
+  if (envelope.success) return envelope.data.error.code
+  return status === 429 ? 'RATE_LIMITED' : `HTTP_${status}`
+}
+
 async function call<S extends z.ZodType>(schema: S, path: string, init: RequestInit = {}): Promise<ApiResult<z.infer<S>>> {
   let res: Response
   try {
@@ -39,9 +46,7 @@ async function call<S extends z.ZodType>(schema: S, path: string, init: RequestI
   }
   const json: unknown = await res.json().catch(() => null)
   if (!res.ok) {
-    const envelope = errorEnvelopeSchema.safeParse(json)
-    const code = envelope.success ? envelope.data.error.code : res.status === 429 ? 'RATE_LIMITED' : `HTTP_${res.status}`
-    return { ok: false, status: res.status, code }
+    return { ok: false, status: res.status, code: errorCode(json, res.status) }
   }
   const data = schema.safeParse((json as { data?: unknown } | null)?.data)
   return data.success ? { ok: true, data: data.data } : { ok: false, status: res.status, code: 'BAD_RESPONSE' }

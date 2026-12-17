@@ -21,6 +21,13 @@ function decode(segment: string): string | null {
   }
 }
 
+/** The workspace and join code in a link's path: the portal's `/<workspace>/<code>` or the platform's `/w/<workspace>/weldmeet/join/<code>`. */
+function idsOf(parts: readonly string[]): [string?, string?] {
+  if (parts.length === 5 && parts[0] === 'w' && parts[2] === 'weldmeet' && parts[3] === 'join') return [parts[1], parts[4]]
+  if (parts.length === 2) return [parts[0], parts[1]]
+  return []
+}
+
 /** The workspace and join code in a link, or null. */
 export function parseMeetingLink(input: string): MeetingRef | null {
   const value = input.trim()
@@ -30,7 +37,10 @@ export function parseMeetingLink(input: string): MeetingRef | null {
     const hasScheme = /^[a-z][a-z\d+.-]*:\/\//i.test(value)
     // A bare `workspace/code` is a path; `host/workspace/code` has a dot in its first part.
     const firstPart = value.split('/')[0] ?? ''
-    const url = new URL(hasScheme ? value : firstPart.includes('.') || firstPart.includes(':') ? `https://${value}` : `https://x.invalid/${value}`)
+    let candidate = `https://x.invalid/${value}`
+    if (hasScheme) candidate = value
+    else if (firstPart.includes('.') || firstPart.includes(':')) candidate = `https://${value}`
+    const url = new URL(candidate)
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return null
     path = url.pathname
   } catch {
@@ -39,8 +49,7 @@ export function parseMeetingLink(input: string): MeetingRef | null {
   const segments = path.split('/').filter(Boolean).map(decode)
   if (segments.some((segment) => segment === null)) return null
   const parts = segments as string[]
-  const platform = parts.length === 5 && parts[0] === 'w' && parts[2] === 'weldmeet' && parts[3] === 'join'
-  const [workspaceId, joinCode] = platform ? [parts[1], parts[4]] : parts.length === 2 ? [parts[0], parts[1]] : []
+  const [workspaceId, joinCode] = idsOf(parts)
   if (!workspaceId || !joinCode || !WORKSPACE.test(workspaceId) || !JOIN_CODE.test(joinCode)) return null
   return { workspaceId, joinCode }
 }

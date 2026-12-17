@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { applyChatFrame, toChatMessage } from '@/lib/chat-messages'
+import { applyChatFrame, toChatMessage, withOlder } from '@/lib/chat-messages'
 import { broadcastSwitches, roomHostControls } from '@/lib/host-controls'
 import { chatSocketUrl, openChatSocket, parseChatFrame, reconnectDelay } from '@/lib/client/chat-socket'
 
@@ -62,6 +62,16 @@ describe('the chat list', () => {
 
   it('removes a deleted message', () => {
     expect(applyChatFrame([stored], { type: 'message:deleted', id: 'm1' }, 'guest:me')).toEqual([])
+  })
+})
+
+describe('older messages', () => {
+  const message = (id: string, content = id) => toChatMessage({ id, authorId: 'u1', authorName: 'Ada', content, createdAt: '2026-12-17T10:00:00Z' })
+
+  it('go before the ones the chat holds, without doubles; the held copy stays', () => {
+    const merged = withOlder([message('a'), message('b', 'from history')], [message('b', 'live'), message('c')])
+    expect(merged.map((m) => m.id)).toEqual(['a', 'b', 'c'])
+    expect(merged[1]?.content).toBe('live')
   })
 })
 

@@ -43,6 +43,14 @@ function useSchedule(info: MeetingInfo, intl: string): { date: string; time: str
   }, [info.scheduledStart, info.scheduledEnd, intl])
 }
 
+/** Under the title: "in progress" while it runs, else when it is planned (if it is). */
+function StatusLine({ active, schedule }: Readonly<{ active: boolean; schedule: { date: string; time: string } | null }>) {
+  const { t, fill } = usePortal()
+  if (active) return <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">{t.landing.inProgress}</p>
+  if (!schedule) return null
+  return <p className="text-sm text-muted-foreground">{fill(t.landing.schedule, schedule)}</p>
+}
+
 function MeetingDetails({ info }: Readonly<{ info: MeetingInfo }>) {
   const { t, fill, intl } = usePortal()
   const schedule = useSchedule(info, intl)
@@ -52,11 +60,7 @@ function MeetingDetails({ info }: Readonly<{ info: MeetingInfo }>) {
       <div className="flex flex-col gap-1">
         {info.workspaceName ? <p className="text-sm text-muted-foreground">{info.workspaceName}</p> : null}
         <h1 className="text-2xl font-semibold text-balance">{info.title || t.landing.defaultTitle}</h1>
-        {info.status === 'active' ? (
-          <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">{t.landing.inProgress}</p>
-        ) : schedule ? (
-          <p className="text-sm text-muted-foreground">{fill(t.landing.schedule, schedule)}</p>
-        ) : null}
+        <StatusLine active={info.status === 'active'} schedule={schedule} />
         {info.organizerName ? <p className="text-sm text-muted-foreground">{fill(t.landing.hostedBy, { name: info.organizerName })}</p> : null}
       </div>
       {info.attendees.length > 0 ? (
