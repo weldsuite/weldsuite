@@ -17,8 +17,9 @@ need rather than all of it.
   answer the native apps read only as `apps/mobile-shared/README.md` says
   ("Changing the contract").
 - **Part of `catalogs/` is generated from TypeScript.** After changing entity
-  events, permissions, feature flags, the AI catalog, the forms templates or
-  the WeldConnect templates, run `pnpm rust:catalogs` and commit the result;
+  events, permissions, feature flags, the AI catalog, the forms templates,
+  the WeldConnect templates or a help guide (`help-guides.json`, which
+  WeldAgent searches), run `pnpm rust:catalogs` and commit the result;
   `pnpm rust:emails` and `pnpm rust:payroll-fixtures` do the same for the email
   templates and the payroll tables. The catalogs only the backend reads
   (`api-modules.json`, `record-chat.json`, `core-platform-prefixes.json`,

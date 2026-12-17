@@ -19,6 +19,14 @@
 # PgBouncer with a wildcard database and auth_query logins (the
 # cnpg_pooler_pgbouncer role and user_search in the postgres database), so a
 # role and database the provisioner creates are reachable at once.
+#
+# server_login_retry: 1 (PgBouncer's default is 15). When a login to the
+# server fails, PgBouncer answers every client with that cached error until
+# the retry time has passed. Around a failover or switchover the new primary
+# is up within seconds, but the servers could go on getting "server login
+# has been failing" for up to 15 s more (seen in the failover of
+# 2026-12-16; a planned switchover that day took 20 s in CloudNativePG and
+# gave 35 s of 503s at the load balancer).
 apiVersion: postgresql.cnpg.io/v1
 kind: Pooler
 metadata:
@@ -35,6 +43,7 @@ spec:
       max_client_conn: "2000"
       default_pool_size: "20"
       max_user_connections: "200"
+      server_login_retry: "1"
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Pooler
@@ -52,3 +61,4 @@ spec:
       max_client_conn: "10000"
       default_pool_size: "4"
       max_user_connections: "400"
+      server_login_retry: "1"

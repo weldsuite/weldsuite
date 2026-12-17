@@ -3231,22 +3231,28 @@ fn with_slides(api: Router, state: &AppState) -> Router {
     }
 }
 
-/// The MCP server (mcp-server): `/mcp` on this host, its tools calling the
-/// public API's `/v1` routes in process (`weldsuite_mcp`, design in
-/// `rust/docs/mcp-server.md`), and the OAuth discovery documents. The bearer
-/// token is checked by the server's session verifier.
-pub(crate) fn mcp(state: &AppState) -> Router {
-    static ENV: OnceLock<Arc<std::collections::HashMap<String, String>>> = OnceLock::new();
-    // The tools call these in process with the tenant and the actor already
-    // in the request (`weldsuite_mcp::call`), so the flags layer can read them.
-    let v1 = with_slides(
+/// The public API's `/v1` routes as the MCP server's tools call them: in
+/// process, with the tenant and the actor already in the request
+/// (`weldsuite_mcp::call`), so the flags layer can read them. WeldAgent's side
+/// panel reads through them too ([`agent_modules`]).
+fn mcp_v1(state: &AppState) -> Router {
+    with_slides(
         weldsuite_external_api::router::<()>(external_api_state(state), &mounts),
         state,
     )
     .layer(axum::middleware::from_fn_with_state(
         Arc::clone(&state.flags),
         weldsuite_pipeline::feature_flags,
-    ));
+    ))
+}
+
+/// The MCP server (mcp-server): `/mcp` on this host, its tools calling the
+/// public API's `/v1` routes in process (`weldsuite_mcp`, design in
+/// `rust/docs/mcp-server.md`), and the OAuth discovery documents. The bearer
+/// token is checked by the server's session verifier.
+pub(crate) fn mcp(state: &AppState) -> Router {
+    static ENV: OnceLock<Arc<std::collections::HashMap<String, String>>> = OnceLock::new();
+    let v1 = mcp_v1(state);
     let env = Arc::clone(ENV.get_or_init(|| Arc::new(weldsuite_mcp::McpState::env_from_process())));
     let issuer = std::env::var("OIDC_ISSUER")
         .ok()

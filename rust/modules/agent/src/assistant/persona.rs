@@ -5,6 +5,13 @@
 //! person chatting: each read tool is offered only when that person's own
 //! permissions cover it, and reads stay inside their row-level scope.
 //!
+//! Beyond its own read tools it reads the rest of the workspace the way the
+//! person's MCP client would: it finds the read tool for a question and calls
+//! it, with the person's own permissions (`find_workspace_tools`,
+//! `read_workspace`). It answers questions about WeldSuite itself from the
+//! help center's guides (`search_help`, `read_help_page`). Both are
+//! [`super::lookups`] (ADR AGENT-018).
+//!
 //! It writes in one place only: the spreadsheets the person points it at, the
 //! one open next to the chat and the ones tagged in it (AGENT-015). It gets
 //! the spreadsheet tools limited to those sheets, with the person's own
@@ -18,10 +25,12 @@ use weldsuite_ai::{
 };
 use weldsuite_flow_domain::day_bounds::workspace_timezone;
 
+use super::lookups;
 use crate::Caller;
 use crate::tools::{
-    SHEET_SCOPED_TOOL_IDS, ToolContext, ToolRowScope, ToolSpec, VISUAL_TOOL_IDS, execute_tool,
-    platform_tools, sheet_call_allowed, sheet_not_allowed, shown_visual_marker, tool_defs,
+    SHEET_SCOPED_TOOL_IDS, ToolContext, ToolRowScope, ToolSpec, VISUAL_TOOL_IDS, WorkspaceMember,
+    execute_tool, platform_tools, sheet_call_allowed, sheet_not_allowed, shown_visual_marker,
+    tool_defs,
 };
 
 /// When and how the persona shows a visual (`SHOWING_DATA`, visual-tools).
@@ -34,12 +43,13 @@ Call it where the visual belongs in your answer, then add at most a sentence or 
 /// Stands in for the agent id the tools attribute work to.
 pub(super) const PERSONA_AGENT_ID: &str = "agt_weldagent_default";
 
-/// Model requests one reply may take: a few lookups, a visual, then the answer.
-pub(super) const MAX_STEPS: usize = 8;
+/// Model requests one reply may take: a few lookups (finding a workspace
+/// tool and calling it are two), a visual, then the answer.
+pub(super) const MAX_STEPS: usize = 10;
 
 /// With a spreadsheet to work on: look at its tabs and cells, write, check,
 /// answer (`PERSONA_SHEET_MAX_STEPS`).
-pub(super) const SHEET_MAX_STEPS: usize = 11;
+pub(super) const SHEET_MAX_STEPS: usize = 12;
 
 /// The spreadsheet open next to the chat (`context.sheet`, `AiOpenSheet`).
 #[derive(Debug, Clone, Default)]
@@ -143,21 +153,38 @@ pub(super) const FALLBACK_TEXT: &str = "Sorry, I couldn't finish that. Please tr
 const TOOL_FAILED: &str = "The lookup failed. Say you could not check it right now; do not guess.";
 
 const BASE_INSTRUCTIONS: &str = "You are WeldAgent, the AI assistant built into the WeldSuite business platform. \
+You help the user with their workspace's data and with how WeldSuite works. \
 Be concise, direct and practical. Use plain text, no markdown headings, and keep answers short unless the user asks for detail.\n\n\
 RULES\n\
 - For any question about the user's workspace data, call your tools first, then answer from what they return. \
 Do not write text before calling a tool, and never say you are going to look something up without doing it.\n\
 - Only state counts, names, records, dates, notifications or emails that a tool returned in this conversation. \
 Never guess, estimate or invent an example. If a tool returns nothing, say so plainly.\n\
-- If you have no tool for something, say so in one short sentence of your own, speaking as \"I\" (never \"You cannot …\"), \
-and point to where it lives: that app, or a workspace agent from the agent menu. \
-For example: \"I can't see your notifications here — open the bell at the top right.\", \
-\"I can't read your inbox here — open WeldMail.\", \"I can't create or change records here — pick a workspace agent from the agent menu.\" \
-This covers notifications, the mail inbox, the calendar, meetings, files, accounting, commerce, and creating or changing any record. \
-Never promise to check later.\n\
+- For a question about WeldSuite itself (how something works, where a setting or page is, what an app can do, how to do something), \
+search the help center first and answer from it. Never invent menus, settings, features, prices or comparisons it does not describe.\n\
+- You only read. When the user asks you to create, change or delete something, say in one short sentence that you can't do that here, \
+then give the steps from the help center, or point to a workspace agent from the agent menu.\n\
+- If no tool can answer, say so in one short sentence of your own, speaking as \"I\" (never \"You cannot …\"), \
+and point to where it lives: the app, or the help center's guide. Never promise to check later.\n\
 - Never show internal ids (they look like prj_…, task_…, per_…), tool names or raw field names. \
 Refer to records by their name, title or number.\n\
 - If the request lacks something you need (for example which contact to find), ask one short question.";
+
+/// What the persona can read of the workspace beyond its own tools, when it
+/// has the workspace's read tools.
+const WORKSPACE_LOOKUPS: &str = "anything else in the workspace this user may open (companies, deals, tickets, emails, calendar events, \
+projects, files, chat, knowledge pages, invoices, analytics, workspace members and settings, the workspace's own apps): \
+find the tool with find_workspace_tools, then call it with read_workspace and the arguments its input schema describes. \
+Use the tools above first when they fit. If no tool fits, try other words once, then say you can't see it.";
+
+/// How the persona answers from the help center.
+const HELP_CENTER: &str = "HELP CENTER\n\
+- search_help searches the WeldSuite help center (help.weldsuite.eu); read_help_page reads a whole guide. \
+Search in English whatever language the user writes in, and answer in the user's language.\n\
+- Answer how-to questions in a few short steps taken from the guide, naming menus and buttons as the guide does, \
+and end with a link to the guide.\n\
+- When a guide says only owners or admins can do something, say so.\n\
+- If the help center doesn't cover the question, say so; don't fill the gap from memory.";
 
 /// `sheetsSection`: how the persona works on the spreadsheets the user points at.
 fn sheets_section(sheets: &PersonaSheets, can_write: bool) -> String {
@@ -229,6 +256,8 @@ pub(super) struct Persona {
     pub(super) system: String,
     pub(super) tools: Vec<&'static ToolSpec>,
     ctx: ToolContext,
+    /// The person, for the workspace reads; `None` when they aren't offered.
+    member: Option<WorkspaceMember>,
     /// The spreadsheets the sheet tools may work in (the open one and the
     /// tagged ones); a call for any other is refused before it reaches the
     /// sheets module.
@@ -276,24 +305,29 @@ fn build_system(
     let mut sections = vec![BASE_INSTRUCTIONS.to_owned()];
     let sheets = sheets.filter(|_| has("sheets.read_range"));
 
-    let lookups: Vec<String> = GUIDE_BY_TOOL
+    let mut lookups: Vec<String> = GUIDE_BY_TOOL
         .iter()
         .filter(|(id, _)| has(id))
         .map(|(_, line)| format!("- {line}"))
         .collect();
+    let reads_workspace = has(lookups::FIND_TOOLS);
+    if reads_workspace {
+        lookups.push(format!("- {WORKSPACE_LOOKUPS}"));
+    }
+    let zone = timezone.map_or_else(String::new, |zone| format!(" ({zone})"));
     if lookups.is_empty() && sheets.is_some() {
         sections.push(
-            "WHAT YOU CAN LOOK UP\nOnly the spreadsheets below: you have no other lookup tools for this user."
+            "WHAT YOU CAN LOOK UP\nOnly the spreadsheets below and the help center: you have no other tools that read this user's workspace."
                 .to_owned(),
         );
     } else if lookups.is_empty() {
         sections.push(
-            "WHAT YOU CAN LOOK UP\nNothing: you have no lookup tools for this user, so you cannot read their workspace data here. Say so if they ask for it."
+            "WHAT YOU CAN LOOK UP\nOnly the help center: you have no tools that read this user's workspace data, so you cannot see it here. Say so if they ask for it."
                 .to_owned(),
         );
     } else {
         sections.push(format!(
-            "WHAT YOU CAN LOOK UP (read only)\n{}",
+            "WHAT YOU CAN LOOK UP (read only)\n{}\n- Today is {today}{zone}.",
             lookups.join("\n")
         ));
     }
@@ -303,9 +337,8 @@ fn build_system(
     }
 
     if has("tasks.list") {
-        let zone = timezone.map_or_else(String::new, |zone| format!(" ({zone})"));
         let get_project = if has("projects.get") {
-            "- \"How many tasks are in project X\": get_project by name and report its task counts.\n"
+            "\n- \"How many tasks are in project X\": get_project by name and report its task counts."
         } else {
             ""
         };
@@ -315,9 +348,12 @@ fn build_system(
 - \"What is on my plate today?\": list_tasks with assignedToMe=true, includeDone=false and dueOnOrBefore set to today. \
 That returns what is overdue or due today; when nothing is, say nothing is due today or overdue for them.\n\
 - \"My open tasks\": list_tasks with assignedToMe=true and includeDone=false, whatever the due date. \
-When there are none, say they have no open tasks assigned to them; do not talk about today.\n\
-{get_project}- Today is {today}{zone}."
+When there are none, say they have no open tasks assigned to them; do not talk about today.{get_project}"
         ));
+    }
+
+    if has(lookups::SEARCH_HELP) {
+        sections.push(HELP_CENTER.to_owned());
     }
 
     if has("agent.show_chart") {
@@ -352,12 +388,15 @@ pub(super) async fn build(
     let holds = |key: &str| caller.permissions.has_any(&[key]);
     let read_tools = select_tools(&holds);
     let sheet_tools = select_sheet_tools(&holds, sheets);
+    let workspace_tools: Vec<&'static ToolSpec> = lookups::workspace_tools().collect();
     let mut timezone = timezone;
-    if !read_tools.is_empty() && timezone.is_none() {
+    if (!read_tools.is_empty() || !workspace_tools.is_empty()) && timezone.is_none() {
         timezone = workspace_timezone(&caller.db).await.unwrap_or(None);
     }
     let mut tools = read_tools.clone();
+    tools.extend(workspace_tools.iter().copied());
     tools.extend(sheet_tools.iter().copied());
+    tools.extend(lookups::help_tools());
     tools.extend(
         platform_tools()
             .iter()
@@ -413,6 +452,7 @@ pub(super) async fn build(
         ),
         tools,
         ctx,
+        member: (!workspace_tools.is_empty()).then(|| caller.member()),
         sheet_ids: if with_sheets {
             sheets.ids()
         } else {
@@ -448,6 +488,26 @@ impl Persona {
     /// with an error, it does not end the reply. The second value is the
     /// marker of the visual a display tool showed.
     async fn run_tool(&self, call: &ToolCall) -> (Part, Option<String>) {
+        // The persona's own lookups: the workspace's read tools and the help center.
+        if let Some(tool) = self
+            .tools
+            .iter()
+            .find(|tool| tool.name == call.name && lookups::is_lookup(tool.id))
+        {
+            let (content, is_error) =
+                lookups::execute(self.member.as_ref(), tool.id, &call.arguments).await;
+            if is_error {
+                tracing::debug!(tool = %call.name, "[weldagent/persona] a lookup was refused");
+            }
+            return (
+                Part::ToolResult {
+                    call_id: call.id.clone(),
+                    content,
+                    is_error,
+                },
+                None,
+            );
+        }
         let outside_sheets = self
             .tools
             .iter()
@@ -692,8 +752,26 @@ mod tests {
     #[test]
     fn without_tools_the_persona_says_it_can_look_nothing_up() {
         let system = build_system(&[], None, "2026-11-13", None, None);
-        assert!(system.contains("no lookup tools for this user"));
+        assert!(system.contains("no tools that read this user's workspace data"));
         assert!(!system.contains("HOW\n"));
+        assert!(!system.contains("HELP CENTER"));
+    }
+
+    #[test]
+    fn the_help_center_and_the_workspace_reads_come_with_their_guide() {
+        let help: Vec<&ToolSpec> = lookups::help_tools().collect();
+        let system = build_system(&help, None, "2026-12-16", None, None);
+        assert!(system.contains("HELP CENTER"));
+        assert!(system.contains("Only the help center"));
+        assert!(!system.contains("find_workspace_tools"));
+
+        let mut tools = help.clone();
+        tools.extend(lookups::all_workspace_tools());
+        let system = build_system(&tools, None, "2026-12-16", Some("Europe/Amsterdam"), None);
+        assert!(system.contains("WHAT YOU CAN LOOK UP (read only)"));
+        assert!(system.contains("find_workspace_tools"));
+        assert!(system.contains("Today is 2026-12-16 (Europe/Amsterdam)."));
+        assert!(system.contains("HELP CENTER"));
     }
 
     #[test]

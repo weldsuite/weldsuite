@@ -284,6 +284,25 @@ variable "mx_node_port" {
   }
 }
 
+variable "ingress_health_check" {
+  description = "An HTTP check that decides which targets of the ingress load balancer take HTTP and HTTPS: the load balancer asks for path on this NodePort of each target and counts a 2xx as healthy. For a gate that opens one site at a time, and answers 2xx only on a node of the open site where a ready Traefik pod runs (README, \"A gate for the health checks\"). The MX's port 25 keeps its TCP check on mx_node_port. null: HTTP and HTTPS check their own NodePorts over TCP."
+  type = object({
+    port = number
+    path = optional(string, "/")
+  })
+  default = null
+
+  validation {
+    condition     = var.ingress_health_check == null || (try(var.ingress_health_check.port, 0) >= 30000 && try(var.ingress_health_check.port, 0) <= 32767)
+    error_message = "ingress_health_check.port: a NodePort (30000-32767)."
+  }
+
+  validation {
+    condition     = var.ingress_health_check == null || startswith(try(var.ingress_health_check.path, "/"), "/")
+    error_message = "ingress_health_check.path starts with /."
+  }
+}
+
 variable "labels" {
   description = "Extra labels on every resource."
   type        = map(string)

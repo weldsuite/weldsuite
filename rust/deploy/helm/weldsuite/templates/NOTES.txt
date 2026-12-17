@@ -5,7 +5,7 @@ Check it:
   kubectl -n {{ .Release.Namespace }} port-forward service/{{ include "weldsuite.fullname" . }} 8080:{{ .Values.service.port }}
   curl http://localhost:8080/health
 
-Pods report ready once the master database answers (/readyz).
+Pods report ready once the master database has answered (/readyz); /health checks it on every call.
 {{- if .Values.metrics.enabled }}
 
 Prometheus metrics: GET /metrics on port {{ .Values.metrics.port }} (container port `metrics`) of the server,

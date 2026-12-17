@@ -397,9 +397,25 @@ pub(crate) struct Caller {
     pub(crate) events: EventContext,
     /// The `Ai` on the request (conformance builds put one on every request).
     pub(crate) request_ai: Option<weldsuite_ai::Ai>,
+    /// The request's workspace, for the reads the side panel makes as this
+    /// person ([`tools::WorkspaceMember`]).
+    pub(crate) tenant: Tenant,
 }
 
 impl Caller {
+    /// The person as the workspace reads see them: their workspace, and
+    /// their permissions as this request resolved them.
+    pub(crate) fn member(&self) -> tools::WorkspaceMember {
+        let resolved = self.permissions.resolved();
+        tools::WorkspaceMember {
+            tenant: self.tenant.clone(),
+            user_id: self.user_id.clone(),
+            permissions: resolved.permissions.clone(),
+            denies: resolved.denies.clone(),
+            role: resolved.role.clone(),
+        }
+    }
+
     /// The AI this request calls: the request's first, then the app's; `None`
     /// without a provider.
     pub(crate) fn ai(&self, state: &AgentState) -> Option<weldsuite_ai::Ai> {
@@ -437,6 +453,7 @@ impl<S: Send + Sync> FromRequestParts<S> for Caller {
                     permissions: permissions.clone(),
                     events: EventContext::for_request(auth, tenant),
                     request_ai: parts.extensions.get::<weldsuite_ai::Ai>().cloned(),
+                    tenant: tenant.clone(),
                 })
             } else {
                 tracing::error!("agent: a route without the session, tenant or permission layer");
