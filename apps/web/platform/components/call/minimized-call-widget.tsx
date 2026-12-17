@@ -2,34 +2,57 @@
  * Minimized call widget, shared by WeldMeet meetings and WeldChat calls.
  *
  * Google-Meet–style picture-in-picture panel: one edge-to-edge video tile
- * (active speaker / self) with hover-revealed hide / pop-out / open buttons,
- * above the call controls. It is purely presentational over a RealtimeKit
- * client; each module feeds it from its own call context:
+ * (presenter / active speaker / self) with hover-revealed hide / pop-out /
+ * open buttons, above the call controls. It is purely presentational over a
+ * RealtimeKit client; each module feeds it from its own call context:
  *   - app/weldmeet/components/meeting-pip-widget.tsx  (useWeldMeetCall)
  *   - app/weldchat/components/pip-call-widget.tsx     (useWeldChatCall)
+ *
+ * It also owns the call's window outside the browser tab:
+ *   - the pop-out (Document Picture-in-Picture, ./pip-call-window.tsx): the
+ *     people in the call and the controls, opened from the pop-out button or,
+ *     for WeldMeet, by the browser itself when the user switches away during
+ *     a meeting (the MediaSession `enterpictureinpicture` action);
+ *   - a plain video PiP where Document PiP is missing: a hidden <video>
+ *     showing the person on stage, or a drawn card of the call
+ *     (./pip-card-canvas.ts) when nobody's camera is on.
  */
 
 import { useEffect, useRef, useState, useCallback, useReducer } from 'react';
 import { createPortal } from 'react-dom';
 import { usePathname } from '@/lib/router';
-import { Mic, MicOff, VideoOff, Phone, MonitorUp, MoreVertical, Hand, Maximize, Minus, PictureInPicture2, Copy } from 'lucide-react';
+import { MicOff, Maximize, Minus, PictureInPicture2 } from 'lucide-react';
 import type RealtimeKitClient from '@cloudflare/realtimekit';
 import type { RTKParticipant, RTKSelf } from '@cloudflare/realtimekit';
 import { ParticipantAvatar, getPersonTheme, getInitials, useSpeakerOutput, useBreakoutParticipants } from '@weldsuite/weldmeet-ui';
 import { Button } from '@weldsuite/ui/components/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@weldsuite/ui/components/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { stripWorkspacePrefix } from '@/lib/workspace-url';
 import { usePipCornerDrag } from './use-pip-corner-drag';
+import type { MinimizedCallWidgetLabels } from './call-widget-labels';
+import { CallWidgetControls } from './call-widget-controls';
+import { PipCallWindow, type CallPeer } from './pip-call-window';
+import { pickPipVideoTrack, selectPipLayout, type PipLayout } from './pip-layout';
+import { PIP_CARD_HEIGHT, PIP_CARD_WIDTH, drawPipCard, pipCardCells, type PipCardState } from './pip-card-canvas';
 
-// Chrome-only Document Picture-in-Picture API — not yet in standard DOM lib types.
+export type { MinimizedCallWidgetLabels } from './call-widget-labels';
+
+// Chromium's Document Picture-in-Picture API — not yet in the standard DOM lib types.
 interface DocumentPictureInPictureAPI {
+  readonly window: Window | null;
   requestWindow(options?: { width?: number; height?: number }): Promise<Window>;
+}
+
+function getDocumentPip(): DocumentPictureInPictureAPI | undefined {
+  return (window as Window & { documentPictureInPicture?: DocumentPictureInPictureAPI }).documentPictureInPicture;
+}
+
+/** Size the pop-out window opens at: a 16:9 stage between its title row and the controls. */
+const POP_OUT_SIZE = { width: 420, height: 320 };
+
+/** The call exists and may show outside the tab: joining or joined (not the pre-join preview). */
+function isCallLive(status: string): boolean {
+  return status === 'connecting' || status === 'connected';
 }
 
 function formatDuration(seconds: number): string {
@@ -125,6 +148,29 @@ function useMeetingRenderTick(meeting: RealtimeKitClient | null, forceUpdate: ()
 }
 
 /**
+ * RTK's dominant speaker: a server-side pick kept in
+ * `participants.lastActiveSpeaker` (a peer id) and announced with
+ * `activeSpeaker`. It never empties between turns, so the stage doesn't flicker.
+ */
+function useActiveSpeakerId(meeting: RealtimeKitClient | null): string | null {
+  const [activeSpeakerId, setActiveSpeakerId] = useState<string | null>(null);
+  useEffect(() => {
+    const parts = meeting?.participants;
+    if (!parts) {
+      setActiveSpeakerId(null);
+      return;
+    }
+    const sync = () => setActiveSpeakerId(parts.lastActiveSpeaker || null);
+    sync();
+    parts.on?.('activeSpeaker', sync);
+    return () => {
+      try { parts.removeListener?.('activeSpeaker', sync); } catch { /* ignore */ }
+    };
+  }, [meeting]);
+  return activeSpeakerId;
+}
+
+/**
  * Hidden playback of one remote audio track (a participant's mic, or the audio
  * they share alongside their screen).
  *
@@ -172,53 +218,49 @@ function RemoteAudio({ remotes }: Readonly<{ remotes: RTKParticipant[] }>) {
   );
 }
 
-/** Continuously-redrawn placeholder canvas stream; returns the stream and a stop function. */
-function createPlaceholderStream(meetingTitle: string): { stream: MediaStream; stop: () => void } {
-  // Continuously-redrawn canvas at 30fps. captureStream(1) produces a
-  // single static frame, which Chrome's auto-PiP heuristic treats as
-  // "not actively playing" — the tab-switch trigger then never fires
-  // until something else (a real track or a user gesture) wakes the
-  // video up.
+/**
+ * A continuously repainted canvas of the call card (who is in the call, who is
+ * muted, the title and running time), read from `stateRef` on every paint.
+ */
+function createCardStream(stateRef: React.RefObject<PipCardState>): { stream: MediaStream; stop: () => void } {
+  // Repainted every second and captured at 30fps. captureStream(1) produces a
+  // single static frame, which Chrome's auto-PiP heuristic treats as "not
+  // actively playing" — the tab-switch trigger then never fires until
+  // something else (a real track or a user gesture) wakes the video up.
   const canvas = document.createElement('canvas');
-  canvas.width = 320;
-  canvas.height = 180;
-  const ctx = canvas.getContext('2d')!;
-  const draw = () => {
-    ctx.fillStyle = '#0b0b0e';
-    ctx.fillRect(0, 0, 320, 180);
-    ctx.fillStyle = '#fff';
-    ctx.font = '16px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(meetingTitle || 'Meeting', 160, 95);
+  canvas.width = PIP_CARD_WIDTH;
+  canvas.height = PIP_CARD_HEIGHT;
+  const ctx = canvas.getContext('2d');
+  const paint = () => {
+    if (ctx) drawPipCard(ctx, stateRef.current);
   };
-  draw();
-  const redrawTimer = setInterval(draw, 1000);
-  return { stream: canvas.captureStream(30), stop: () => clearInterval(redrawTimer) };
+  paint();
+  const timer = setInterval(paint, 1000);
+  return { stream: canvas.captureStream(30), stop: () => clearInterval(timer) };
 }
 
 /**
  * Keep the hidden video continuously playing on the highest-fidelity stream we
- * have (a live/pre-warmed track, else a placeholder canvas).
+ * have (a live/pre-warmed track, else the drawn call card).
  */
 function useHiddenPipStream(
   pipVideoRef: React.RefObject<HTMLVideoElement | null>,
   activeRealTrack: MediaStreamTrack | null,
-  meetingTitle: string,
+  cardStateRef: React.RefObject<PipCardState>,
   enabled: boolean,
 ) {
   useEffect(() => {
     const video = pipVideoRef.current;
     if (!video || !enabled) return;
 
-    let stopPlaceholder: (() => void) | null = null;
-    let playRetryTimer: ReturnType<typeof setInterval> | null = null;
+    let stopCard: (() => void) | null = null;
 
     if (activeRealTrack) {
       video.srcObject = new MediaStream([activeRealTrack]);
     } else {
-      const placeholder = createPlaceholderStream(meetingTitle);
-      stopPlaceholder = placeholder.stop;
-      video.srcObject = placeholder.stream;
+      const card = createCardStream(cardStateRef);
+      stopCard = card.stop;
+      video.srcObject = card.stream;
     }
 
     // Some autoplay paths (off-screen muted video, no recent gesture) leave
@@ -229,15 +271,15 @@ function useHiddenPipStream(
     // the video paused and Chrome then skips auto-PiP.
     const tryPlay = () => video.play().catch(() => {});
     void tryPlay();
-    playRetryTimer = setInterval(() => {
+    const playRetryTimer = setInterval(() => {
       if (video.paused) void tryPlay();
     }, 250);
 
     return () => {
-      if (stopPlaceholder) stopPlaceholder();
-      if (playRetryTimer) clearInterval(playRetryTimer);
+      if (stopCard) stopCard();
+      clearInterval(playRetryTimer);
     };
-  }, [activeRealTrack, meetingTitle, pipVideoRef, enabled]);
+  }, [activeRealTrack, cardStateRef, pipVideoRef, enabled]);
 }
 
 /** Run `fn`, ignoring any error (unsupported browser API). */
@@ -245,56 +287,93 @@ function tryIgnore(fn: () => void): void {
   try { fn(); } catch { /* ignore */ }
 }
 
+/** MediaSession actions of a call; Chromium names, not all in the DOM lib types yet. */
+type CallMediaSessionAction = 'enterpictureinpicture' | 'togglemicrophone' | 'togglecamera' | 'hangup';
+
+/** Set (or clear) a MediaSession action handler. False when the browser doesn't know the action. */
+function setCallMediaAction(action: CallMediaSessionAction, handler: (() => void) | null): boolean {
+  if (!('mediaSession' in navigator)) return false;
+  try {
+    navigator.mediaSession.setActionHandler(action as string as MediaSessionAction, handler);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
- * Register MediaSession action handlers ONCE on mount (not gated on
- * status). Reason: the click that starts an instant meeting → immediate
- * tab switch happens BEFORE `status` reaches 'connected' (RTK takes
- * ~1–3 s to negotiate). Chrome only fires `enterpictureinpicture` on
- * tab switch when the action handler is already wired up at the moment
- * the tab loses visibility. The handler reads the LATEST enterNativePiP
- * via a ref, so closure staleness doesn't matter.
+ * The browser's automatic picture-in-picture (Chrome 120+): when the user
+ * switches away from the tab while a site captures the camera or microphone,
+ * Chrome runs the `enterpictureinpicture` action, which may open the Document
+ * PiP window without a click. Registered only while a call is live, so the
+ * pre-join preview (camera on, no call yet) never pops out.
+ *
+ * Returns a ref that says whether the browser knows the action; where it
+ * doesn't, the visibility listener tries a pop-out itself.
  */
-function useMediaSessionActionHandlers(enterNativePiP: () => Promise<void> | void, enabled: boolean, appName: string) {
-  const enterPipForActionRef = useRef(enterNativePiP);
-  useEffect(() => { enterPipForActionRef.current = enterNativePiP; }, [enterNativePiP]);
+function useAutoPipAction(openAutoPip: () => void, enabled: boolean): React.RefObject<boolean> {
+  const openRef = useRef(openAutoPip);
+  useEffect(() => { openRef.current = openAutoPip; }, [openAutoPip]);
+  const supportedRef = useRef(false);
+
+  useEffect(() => {
+    if (!enabled) {
+      supportedRef.current = false;
+      return;
+    }
+    supportedRef.current = setCallMediaAction('enterpictureinpicture', () => openRef.current());
+    return () => {
+      setCallMediaAction('enterpictureinpicture', null);
+      supportedRef.current = false;
+    };
+  }, [enabled]);
+
+  return supportedRef;
+}
+
+interface ConferencingActions {
+  toggleMute: () => void;
+  toggleVideo: () => void;
+  onLeave: () => void;
+}
+
+/**
+ * Mic, camera and hang-up buttons in the browser's own video PiP window (and
+ * its media controls), through the MediaSession video-conferencing actions.
+ * They replace the play/pause button a call has no use for.
+ */
+function useConferencingActions(actions: ConferencingActions, isMuted: boolean, isVideoOff: boolean, enabled: boolean) {
+  const actionsRef = useRef(actions);
+  useEffect(() => { actionsRef.current = actions; }, [actions]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    setCallMediaAction('togglemicrophone', () => actionsRef.current.toggleMute());
+    setCallMediaAction('togglecamera', () => actionsRef.current.toggleVideo());
+    setCallMediaAction('hangup', () => actionsRef.current.onLeave());
+    return () => {
+      setCallMediaAction('togglemicrophone', null);
+      setCallMediaAction('togglecamera', null);
+      setCallMediaAction('hangup', null);
+    };
+  }, [enabled]);
 
   useEffect(() => {
     if (!enabled || !('mediaSession' in navigator)) return;
-
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: appName,
-      artist: appName,
-    });
-    const handleEnterPiP = () => { void enterPipForActionRef.current(); };
-    try {
-      // @ts-expect-error -- 'enterpictureinpicture' is a Chrome MediaSessionAction not in standard lib types
-      navigator.mediaSession.setActionHandler('enterpictureinpicture', handleEnterPiP);
-    } catch { /* unsupported */ }
-    // Other handlers Chrome expects on a "real" media session — without these
-    // some Chrome builds silently downgrade the session and skip auto-PiP.
-    const noop = () => {};
-    tryIgnore(() => navigator.mediaSession.setActionHandler('play', noop));
-    tryIgnore(() => navigator.mediaSession.setActionHandler('pause', noop));
-
-    return () => {
-      try {
-        // @ts-expect-error -- see above
-        navigator.mediaSession.setActionHandler('enterpictureinpicture', null);
-      } catch { /* ignore */ }
-      tryIgnore(() => navigator.mediaSession.setActionHandler('play', null));
-      tryIgnore(() => navigator.mediaSession.setActionHandler('pause', null));
-      navigator.mediaSession.metadata = null;
+    const session = navigator.mediaSession as MediaSession & {
+      setMicrophoneActive?: (active: boolean) => unknown;
+      setCameraActive?: (active: boolean) => unknown;
     };
-  }, [enabled, appName]);
+    tryIgnore(() => { void Promise.resolve(session.setMicrophoneActive?.(!isMuted)).catch(() => {}); });
+    tryIgnore(() => { void Promise.resolve(session.setCameraActive?.(!isVideoOff)).catch(() => {}); });
+  }, [enabled, isMuted, isVideoOff]);
 }
 
 /**
  * Flip playbackState to 'playing' as soon as a meeting starts negotiating
- * (`connecting`), not just after `connected`. RTK takes ~1–3 s to fully
- * connect, and a user who immediately switches tabs after clicking
- * "Instant Meeting" otherwise hits a window where no MediaSession is
- * active → Chrome skips auto-PiP. Reset to 'none' when the meeting ends
- * so a later random tab-switch doesn't auto-PiP a stale placeholder.
+ * (`connecting`), not just after `connected`, and name the call in the OS
+ * media controls. Reset to 'none' when the meeting ends so a later tab-switch
+ * doesn't treat a stale session as playing.
  */
 function useMediaSessionPlaybackState(status: string, meetingTitle: string, enabled: boolean, appName: string) {
   useEffect(() => {
@@ -307,36 +386,41 @@ function useMediaSessionPlaybackState(status: string, meetingTitle: string, enab
       });
     } else if (status === 'idle' || status === 'ended') {
       tryIgnore(() => { navigator.mediaSession.playbackState = 'none'; });
+      navigator.mediaSession.metadata = null;
     }
   }, [status, meetingTitle, enabled, appName]);
 }
 
 /**
- * Enter native PiP when the tab is hidden and exit when it is shown again;
- * re-prime the video when PiP closes. Registers ONCE per connected session.
+ * React to the tab being hidden and shown again during a live call.
+ *
+ * Hidden: only where the browser has no `enterpictureinpicture` action does
+ * this try a pop-out itself (it needs a recent click, so it often can't).
+ * Where the action exists, the browser runs it; trying here as well started
+ * a second request that raced the browser's and could leave no window at all.
+ *
+ * Shown: close whatever opened automatically (Chrome closes its automatic
+ * window on its own; this covers the rest), and re-prime the hidden video
+ * when its PiP closes so the next tab switch is eligible again.
  */
 function usePipVisibilityListeners(
-  status: string,
+  live: boolean,
   autoPictureInPicture: boolean,
+  autoActionSupportedRef: React.RefObject<boolean>,
   pipVideoRef: React.RefObject<HTMLVideoElement | null>,
-  pipWindowRef: React.RefObject<Window | null>,
-  enterNativePipRef: React.RefObject<() => Promise<void> | void>,
+  openAutoPipRef: React.RefObject<() => void>,
+  closeAutoPipRef: React.RefObject<() => void>,
   exitNativePipRef: React.RefObject<() => void>,
 ) {
   useEffect(() => {
-    if (status !== 'connected') return;
+    if (!live || !autoPictureInPicture) return;
     const onVisChange = () => {
-      if (!autoPictureInPicture) return;
-      // Don't fire native PiP while Document PiP popup is already open
-      if (pipWindowRef.current) return;
-      if (document.hidden) void enterNativePipRef.current();
-      else exitNativePipRef.current();
+      if (document.hidden) {
+        if (!autoActionSupportedRef.current) openAutoPipRef.current();
+      } else {
+        closeAutoPipRef.current();
+      }
     };
-    // When PiP closes (user clicks the close button or returns to the tab),
-    // re-prime the video AND media session right away so the next tab
-    // switch is again eligible for auto-PiP. Without this, Chrome leaves the
-    // session in a state where the second `enterpictureinpicture` action
-    // never fires.
     const onPiPLeave = () => { exitNativePipRef.current(); };
     const videoEl = pipVideoRef.current;
 
@@ -345,30 +429,24 @@ function usePipVisibilityListeners(
     return () => {
       document.removeEventListener('visibilitychange', onVisChange);
       videoEl?.removeEventListener('leavepictureinpicture', onPiPLeave);
-      exitNativePipRef.current();
     };
-  }, [status, autoPictureInPicture, pipVideoRef, pipWindowRef, enterNativePipRef, exitNativePipRef]);
+  }, [live, autoPictureInPicture, autoActionSupportedRef, pipVideoRef, openAutoPipRef, closeAutoPipRef, exitNativePipRef]);
 }
 
 /**
  * Capture user gestures globally and ALWAYS — not gated on status — so the
  * very click that starts the instant meeting is what promotes the hidden
- * video to "user-initiated playback". Chrome only fires auto-PiP on tab
- * switch when the active media session was started under a user gesture;
- * programmatic play() from setInterval doesn't qualify. The widget mounts
- * in the app shell, so registering at mount means the "Instant Meeting"
- * click in another component is observed in the capture phase before any
- * navigation, and its activation is bound to play() of the hidden video.
+ * video to "user-initiated playback" (its plain video PiP is the fallback
+ * where Document PiP is missing). The widget mounts in the app shell, so
+ * registering at mount means the "Instant Meeting" click in another component
+ * is observed in the capture phase before any navigation.
  *
  * For the click that STARTS a meeting (status is still 'idle' until RTK
  * reaches 'connecting' a moment later), we gate by pathname: any click
  * while on a `contextPathPrefix` URL (e.g. `/weldmeet`) is treated as
- * meeting-context, so we both
- * play() the video AND mark MediaSession 'playing' immediately. Without
- * this, the tab-switch happening before `status` flips finds the session
- * inactive and Chrome skips auto-PiP. Random clicks elsewhere on the
- * platform skip the playbackState change so they don't leave a stale
- * session that would auto-PiP a placeholder canvas later.
+ * meeting-context, so we both play() the video AND mark MediaSession
+ * 'playing' immediately. Random clicks elsewhere on the platform skip the
+ * playbackState change so they don't leave a stale session behind.
  */
 function useGestureMediaSessionPromotion(
   pipVideoRef: React.RefObject<HTMLVideoElement | null>,
@@ -401,41 +479,53 @@ function useGestureMediaSessionPromotion(
   }, [pipVideoRef, statusRef, enabled, contextPathPrefix]);
 }
 
-/** Every string the widget shows; each module passes its own wording. */
-export interface MinimizedCallWidgetLabels {
-  turnOnMicrophone: string;
-  turnOffMicrophone: string;
-  turnOnCamera: string;
-  turnOffCamera: string;
-  stopSharing: string;
-  shareScreen: string;
-  lowerHand: string;
-  raiseHand: string;
-  moreOptions: string;
-  /** "Open meeting" / "Open call": back to the full call view. */
-  open: string;
-  copyJoiningInfo: string;
-  popOut: string;
-  hide: string;
-  /** "Leave meeting" / "Leave call": the hangup button. */
-  leave: string;
-  you: string;
-  participant: string;
+/**
+ * Copy what the pop-out needs from the main document: every stylesheet (so
+ * Tailwind utilities and the theme's custom properties work) and every
+ * attribute of <html> (the dark class, theme data attributes, lang, dir).
+ */
+function preparePopOutDocument(w: Window, title: string) {
+  Array.from(document.styleSheets).forEach((sheet) => {
+    try {
+      const rules = Array.from(sheet.cssRules ?? [])
+        .map((r) => r.cssText)
+        .join('\n');
+      const style = w.document.createElement('style');
+      style.textContent = rules;
+      w.document.head.appendChild(style);
+    } catch {
+      // Cross-origin sheet: its rules can't be read, so link it by URL.
+      if (sheet.href) {
+        const link = w.document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = sheet.href;
+        w.document.head.appendChild(link);
+      }
+    }
+  });
+  for (const { name, value } of Array.from(document.documentElement.attributes)) {
+    w.document.documentElement.setAttribute(name, value);
+  }
+  w.document.title = title;
+  w.document.body.style.margin = '0';
 }
 
 /**
  * Pick the most relevant participant — a remote presenter (showing their
- * screen), else the first remote (active speaker proxy), else self — and
+ * screen), else whoever is talking, else the first remote, else self — and
  * derive everything the tile needs to render.
  */
 function deriveFocusedParticipant(
   meeting: RealtimeKitClient | null,
   remoteParticipants: RTKParticipant[],
+  activeSpeakerId: string | null,
   t: MinimizedCallWidgetLabels,
 ) {
   const presenter = remoteParticipants.find((p) => p.screenShareEnabled && p.screenShareTracks?.video);
-  const focused = presenter ?? remoteParticipants[0] ?? meeting?.self ?? null;
-  const focusedIsSelf = !presenter && !remoteParticipants[0];
+  const speaker = activeSpeakerId ? remoteParticipants.find((p) => p.id === activeSpeakerId) : undefined;
+  const remote = presenter ?? speaker ?? remoteParticipants[0];
+  const focused = remote ?? meeting?.self ?? null;
+  const focusedIsSelf = !remote;
   const focusedName = focused?.name || (focusedIsSelf ? t.you : t.participant);
   const focusedHasVideo = !!(focused?.videoEnabled && focused?.videoTrack);
   const screenTrack = presenter?.screenShareTracks?.video ?? null;
@@ -456,12 +546,10 @@ function deriveFocusedParticipant(
 type FocusedParticipant = ReturnType<typeof deriveFocusedParticipant>;
 
 function widgetClassName({
-  isInPipWindow,
   isDragging,
   shouldShow,
   hasAnimated,
 }: {
-  isInPipWindow: boolean;
   isDragging: boolean;
   shouldShow: boolean;
   hasAnimated: boolean;
@@ -469,16 +557,12 @@ function widgetClassName({
   const visibilityClass = shouldShow ? 'opacity-100' : 'opacity-0 pointer-events-none sr-only';
   return cn(
     'group/pip bg-card overflow-hidden',
-    isInPipWindow
-      ? 'w-screen h-screen flex flex-col'
-      : cn(
-          // z-50 at the body level (see the portal below): above the app rail
-          // and module sidebar, below dialogs and menus opened afterwards.
-          'fixed z-50 w-[290px] rounded-[12px] shadow-2xl ring-1 ring-border cursor-grab [&_img]:select-none',
-          isDragging && 'cursor-grabbing select-none',
-          visibilityClass,
-          !hasAnimated && shouldShow && !isDragging && 'animate-in slide-in-from-bottom-4 fade-in duration-300',
-        ),
+    // z-50 at the body level (see the portal below): above the app rail
+    // and module sidebar, below dialogs and menus opened afterwards.
+    'fixed z-50 w-[290px] rounded-[12px] shadow-2xl ring-1 ring-border cursor-grab [&_img]:select-none',
+    isDragging && 'cursor-grabbing select-none',
+    visibilityClass,
+    !hasAnimated && shouldShow && !isDragging && 'animate-in slide-in-from-bottom-4 fade-in duration-300',
   );
 }
 
@@ -486,7 +570,6 @@ interface PipVideoAreaProps {
   t: MinimizedCallWidgetLabels;
   focus: FocusedParticipant;
   isMuted: boolean;
-  isInPipWindow: boolean;
   videoRef: React.RefObject<HTMLVideoElement | null>;
   onExpand: () => void;
   onPopOut: () => void;
@@ -497,15 +580,14 @@ const QUICK_ACTION_CLASS =
   'flex h-7 w-7 items-center justify-center rounded-md bg-black/60 hover:bg-black/75 text-white transition-colors';
 
 /** Video / avatar area — runs edge to edge at the top of the panel. */
-function PipVideoArea({ t, focus, isMuted, isInPipWindow, videoRef, onExpand, onPopOut, onHide }: Readonly<PipVideoAreaProps>) {
+function PipVideoArea({ t, focus, isMuted, videoRef, onExpand, onPopOut, onHide }: Readonly<PipVideoAreaProps>) {
   const { focused, focusedIsSelf, focusedIsScreen, focusedName, focusedTrack, focusedTheme, focusedInitials } = focus;
   const showMutedIcon = focusedIsSelf ? isMuted : !focused?.audioEnabled;
   return (
     <div
       className={cn(
-        'relative w-full cursor-pointer overflow-hidden',
+        'relative h-[180px] w-full cursor-pointer overflow-hidden',
         focusedIsScreen ? 'bg-black' : 'bg-muted dark:bg-background',
-        isInPipWindow ? 'flex-1 min-h-0' : 'h-[180px]',
       )}
     >
       {focusedTrack ? (
@@ -542,18 +624,15 @@ function PipVideoArea({ t, focus, isMuted, isInPipWindow, videoRef, onExpand, on
 
       {/* Top-right: hover-revealed quick actions */}
       <div className="absolute top-2 right-2 z-[1] flex items-center gap-1 opacity-0 group-hover/pip:opacity-100 transition-opacity duration-150">
-        {/* Hide the widget — the Document PiP popup has its own window controls. */}
-        {!isInPipWindow && (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={(e) => { e.stopPropagation(); onHide(); }}
-            title={t.hide}
-            className={QUICK_ACTION_CLASS}
-          >
-            <Minus className="h-3.5 w-3.5" />
-          </Button>
-        )}
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={(e) => { e.stopPropagation(); onHide(); }}
+          title={t.hide}
+          className={QUICK_ACTION_CLASS}
+        >
+          <Minus className="h-3.5 w-3.5" />
+        </Button>
         <Button
           variant="ghost"
           size="icon"
@@ -587,207 +666,33 @@ function PipVideoArea({ t, focus, isMuted, isInPipWindow, videoRef, onExpand, on
   );
 }
 
-const OFF_BUTTON_CLASS =
-  'bg-red-100 hover:bg-red-200 text-red-500 dark:bg-red-500/20 dark:hover:bg-red-500/30 dark:text-red-400';
-const NEUTRAL_BUTTON_CLASS = '[&]:hover:brightness-95 dark:[&]:hover:brightness-110';
-
-function MicControl({ t, isMuted, onToggle }: Readonly<{ t: MinimizedCallWidgetLabels; isMuted: boolean; onToggle: () => void }>) {
-  return (
-    <div className={cn('rounded-[12px]', !isMuted && 'ring-1 ring-border')}>
-      <Button
-        variant="secondary"
-        size="icon"
-        className={cn(
-          'h-10 w-10 rounded-[12px] border-0 transition-all',
-          isMuted ? OFF_BUTTON_CLASS : NEUTRAL_BUTTON_CLASS,
-        )}
-        onClick={onToggle}
-        title={isMuted ? t.turnOnMicrophone : t.turnOffMicrophone}
-      >
-        {isMuted ? <MicOff className="size-[17px]" /> : <Mic className="size-[17px]" />}
-      </Button>
-    </div>
-  );
-}
-
-function CameraControl({ t, isVideoOff, onToggle }: Readonly<{ t: MinimizedCallWidgetLabels; isVideoOff: boolean; onToggle: () => void }>) {
-  return (
-    <div className={cn('relative rounded-[12px]', !isVideoOff && 'ring-1 ring-border')}>
-      <Button
-        variant="secondary"
-        size="icon"
-        className={cn(
-          'h-10 w-10 rounded-[12px] border-0 transition-all',
-          isVideoOff ? OFF_BUTTON_CLASS : NEUTRAL_BUTTON_CLASS,
-        )}
-        onClick={onToggle}
-        title={isVideoOff ? t.turnOnCamera : t.turnOffCamera}
-      >
-        {isVideoOff ? (
-          <VideoOff className="size-[18px]" />
-        ) : (
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth={1.5}
-            stroke="currentColor"
-            className="size-5"
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="m15.75 10.5 4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z"
-            />
-          </svg>
-        )}
-      </Button>
-      {isVideoOff && (
-        <span className="pointer-events-none absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-amber-400 ring-2 ring-card flex items-center justify-center">
-          <span className="text-[8px] font-bold text-amber-900 leading-none">!</span>
-        </span>
-      )}
-    </div>
-  );
-}
-
-function ScreenShareControl({
-  t,
-  isScreenSharing,
-  onToggle,
-}: Readonly<{
-  t: MinimizedCallWidgetLabels;
-  isScreenSharing: boolean;
-  onToggle: () => void;
-}>) {
-  return (
-    <div className="rounded-[12px] ring-1 ring-border">
-      <Button
-        variant={isScreenSharing ? 'default' : 'secondary'}
-        size="icon"
-        className="h-10 w-10 rounded-[12px] border-0 transition-all [&]:hover:brightness-95 dark:[&]:hover:brightness-110"
-        onClick={onToggle}
-        title={isScreenSharing ? t.stopSharing : t.shareScreen}
-      >
-        <MonitorUp className="size-[17px]" />
-      </Button>
-    </div>
-  );
-}
-
-function MoreControl({
-  t,
-  handRaised,
-  onToggleHandRaise,
-  onExpand,
-  onCopyJoiningInfo,
-}: Readonly<{
-  t: MinimizedCallWidgetLabels;
-  handRaised: boolean;
-  onToggleHandRaise: () => void;
-  onExpand: () => void;
-  onCopyJoiningInfo?: () => void;
-}>) {
-  return (
-    <div className="rounded-[12px] ring-1 ring-border">
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="secondary"
-            size="icon"
-            className="h-10 w-10 rounded-[12px] border-0 transition-all [&]:hover:brightness-95 dark:[&]:hover:brightness-110 data-[state=open]:brightness-95 dark:data-[state=open]:brightness-110"
-            title={t.moreOptions}
-          >
-            <MoreVertical className="size-[17px]" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent side="top" align="end" sideOffset={6} className="w-48 z-[10000]">
-          <DropdownMenuItem onClick={onToggleHandRaise}>
-            <Hand className={cn('h-4 w-4 mr-0.5', handRaised && 'text-primary')} />
-            {handRaised ? t.lowerHand : t.raiseHand}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={onExpand}>
-            <Maximize className="h-4 w-4 mr-0.5" />
-            {t.open}
-          </DropdownMenuItem>
-          {onCopyJoiningInfo && (
-            <DropdownMenuItem onClick={onCopyJoiningInfo}>
-              <Copy className="h-4 w-4 mr-0.5" />
-              {t.copyJoiningInfo}
-            </DropdownMenuItem>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
-  );
-}
-
-interface PipControlsBarProps {
-  t: MinimizedCallWidgetLabels;
-  isMuted: boolean;
-  isVideoOff: boolean;
-  isScreenSharing: boolean;
-  handRaised: boolean;
-  onToggleMute: () => void;
-  onToggleVideo: () => void;
-  onScreenShare: () => void;
-  onToggleHandRaise: () => void;
-  onExpand: () => void;
-  onCopyJoiningInfo?: () => void;
-  onLeave: () => void;
-}
-
-/** Controls bar — same button style as the main CallControlsBar; hangup sits on the right. */
-function PipControlsBar({
-  t,
-  isMuted,
-  isVideoOff,
-  isScreenSharing,
-  handRaised,
-  onToggleMute,
-  onToggleVideo,
-  onScreenShare,
-  onToggleHandRaise,
-  onExpand,
-  onCopyJoiningInfo,
-  onLeave,
-}: Readonly<PipControlsBarProps>) {
-  return (
-    <div className="flex shrink-0 items-center gap-2 px-3 pt-[9px] pb-2.5">
-      <MicControl t={t} isMuted={isMuted} onToggle={onToggleMute} />
-      <CameraControl t={t} isVideoOff={isVideoOff} onToggle={onToggleVideo} />
-      <ScreenShareControl t={t} isScreenSharing={isScreenSharing} onToggle={onScreenShare} />
-      <MoreControl
-        t={t}
-        handRaised={handRaised}
-        onToggleHandRaise={onToggleHandRaise}
-        onExpand={onExpand}
-        onCopyJoiningInfo={onCopyJoiningInfo}
-      />
-
-      {/* Hangup — same destructive pill + rotated phone icon as the
-          maximized meeting's CallControlsBar leave button. It only ever
-          leaves, for the host too: the meeting carries on for the others. */}
-      <Button
-        variant="destructive"
-        size="icon"
-        className="ml-auto h-10 w-[52px] rounded-[12px] transition-all [&]:hover:brightness-90"
-        onClick={onLeave}
-        title={t.leave}
-        aria-label={t.leave}
-      >
-        <Phone className="!h-[18px] !w-[18px] rotate-[135deg] fill-current" />
-      </Button>
-    </div>
-  );
+/** What the drawn call card shows (title, time, the people, a note). */
+function buildCardState(
+  layout: PipLayout<CallPeer>,
+  t: MinimizedCallWidgetLabels,
+  title: string,
+  duration: number,
+  isMuted: boolean,
+  connecting: boolean,
+): PipCardState {
+  let note: string | null = null;
+  if (connecting) note = t.connecting;
+  else if (layout.kind === 'solo') note = t.waitingForOthers;
+  const hidden = layout.kind === 'grid' ? layout.hidden : 0;
+  return {
+    title,
+    duration,
+    note,
+    cells: pipCardCells(layout, isMuted, t),
+    moreLabel: hidden > 0 ? t.moreParticipants.replace('{count}', String(hidden)) : null,
+  };
 }
 
 export interface MinimizedCallWidgetProps {
   /** Call lifecycle; the widget is live only while `'connected'`. */
   status: string;
   meeting: RealtimeKitClient | null;
-  /** Shown on the pop-out placeholder and the OS media session. */
+  /** Shown in the pop-out window and the OS media session. */
   title: string;
   /** App name for the OS media session (e.g. "WeldMeet"). */
   appName: string;
@@ -816,8 +721,8 @@ export interface MinimizedCallWidgetProps {
   /** Hands the pop-out opener to the call context (in-call menus can trigger it). */
   registerPopOut?: (fn: () => void) => void;
   /**
-   * Pop the call into a native browser PiP window on tab switch (WeldMeet).
-   * Off: the pop-out only opens from its button.
+   * Pop the call out of the tab automatically when the user switches away
+   * (WeldMeet). Off: the pop-out only opens from its button.
    */
   autoPictureInPicture?: boolean;
   /** With auto-PiP: a click on a URL under this prefix counts as starting a call. */
@@ -864,13 +769,28 @@ export function MinimizedCallWidget({
   const pipActiveRef = useRef(false);
   const hasAnimatedRef = useRef(false);
   const [, forceUpdate] = useReducer((n: number) => n + 1, 0);
+  // The Document PiP pop-out window. The ref is set the moment the window
+  // exists (state follows on the next render), so a second request in the
+  // same tick sees it.
   const [pipWindow, setPipWindow] = useState<Window | null>(null);
+  const pipWindowRef = useRef<Window | null>(null);
+  // Whatever is open outside the tab (pop-out or video PiP) was opened by
+  // the browser on a tab switch, not by the user: it closes when they're back.
+  const autoOpenedRef = useRef(false);
   // Hidden via the widget's minus button — the call itself keeps running.
   const [hidden, setHidden] = useState(false);
   const panelWidth = usePanelWidth(pathname);
+  const live = isCallLive(status);
 
-  // Drag-to-corner for the in-page minimized widget (disabled in the Document
-  // PiP popup, which fills its own OS window).
+  // Always-current status, for handlers registered once (MediaSession, gestures).
+  const statusRef = useRef(status);
+  useEffect(() => { statusRef.current = status; }, [status]);
+  const onPopOutClosedRef = useRef(onPopOutClosed);
+  useEffect(() => { onPopOutClosedRef.current = onPopOutClosed; }, [onPopOutClosed]);
+  const titleRef = useRef(meetingTitle);
+  useEffect(() => { titleRef.current = meetingTitle; }, [meetingTitle]);
+
+  // Drag-to-corner for the in-page minimized widget.
   const widgetRef = useRef<HTMLDivElement>(null);
 
   // Hiding lasts until the widget would go away anyway (back on the call
@@ -878,11 +798,12 @@ export function MinimizedCallWidget({
   useEffect(() => {
     if (!shouldShow) setHidden(false);
   }, [shouldShow]);
-  // The Document PiP popup is never hidden; it has its own window controls.
-  const isVisible = shouldShow && (!hidden || !!pipWindow);
-  const pipDrag = usePipCornerDrag(widgetRef, { panelWidth, enabled: !pipWindow && isVisible });
+  // While the pop-out window is open it shows the call instead.
+  const isVisible = shouldShow && !hidden && !pipWindow;
+  const pipDrag = usePipCornerDrag(widgetRef, { panelWidth, enabled: isVisible });
 
   useMeetingRenderTick(meeting, forceUpdate);
+  const activeSpeakerId = useActiveSpeakerId(meeting);
 
   // While breakout rooms are open, only people from the user's own room may
   // be shown and heard here; the first entry is the local participant.
@@ -891,13 +812,11 @@ export function MinimizedCallWidget({
     ...(meeting?.participants?.joined?.toArray?.() ?? []),
   ]);
   const remoteParticipants = roomParticipants.slice(1) as RTKParticipant[];
-  const focus = deriveFocusedParticipant(meeting, remoteParticipants, t);
+  const focus = deriveFocusedParticipant(meeting, remoteParticipants, activeSpeakerId, t);
   const { focusedTrack } = focus;
+  const layout = selectPipLayout<CallPeer>(meeting?.self ?? null, remoteParticipants, activeSpeakerId);
 
   // Attach video to the visible tile.
-  // NOTE: `pipWindow` MUST be a dep — when Document PiP opens, createPortal
-  // mounts a new <video> element in the popup document, so we have to re-bind
-  // the MediaStream to the new element. Without this, the popup renders blank.
   useEffect(() => {
     if (!videoRef.current) return;
     if (focusedTrack) {
@@ -906,131 +825,116 @@ export function MinimizedCallWidget({
     } else {
       videoRef.current.srcObject = null;
     }
-  }, [focusedTrack, pipWindow]);
+  }, [focusedTrack]);
 
-  // ─── Native browser PiP (auto on tab switch) ─────────────────────────────
-  // Do NOT touch srcObject here — the dedicated effect below owns the stream
-  // (a continuous 30fps canvas or the focused track) and clobbering it with
-  // a fresh static captureStream(1) leaves the video with a single-frame
-  // stream after PiP exits, which then disqualifies it from Chrome's
-  // auto-PiP heuristic on subsequent tab switches. That's exactly the
-  // "works once, then breaks" pattern.
-  const enterNativePiP = useCallback((): Promise<void> | void => {
+  // ─── Native browser (video) PiP — the fallback without Document PiP ───────
+  // Do NOT touch srcObject here — useHiddenPipStream owns the stream, and
+  // swapping in a one-frame stream disqualifies the video from Chrome's
+  // auto-PiP heuristic on later tab switches ("works once, then breaks").
+  const enterNativePiP = useCallback((auto: boolean): Promise<void> | void => {
     const video = pipVideoRef.current;
     if (!video || pipActiveRef.current) return;
     if (!document.pictureInPictureEnabled) return;
-    // Don't double-PiP if Document PiP is already open
-    if (pipWindow) return;
+    // Don't double-PiP if the pop-out is already open.
+    if (pipWindowRef.current) return;
 
-    // CRITICAL: when this is invoked from the MediaSession action handler
-    // (Chrome's auto-PiP path on tab switch), the activation token Chrome
-    // grants is consumed by the FIRST relevant API call AND does NOT
-    // survive `await`s across microtasks. So:
-    //   - DO NOT `await video.play()` — that consumes the activation
-    //     before requestPictureInPicture sees it. Call play() in a
-    //     fire-and-forget way so the video is primed but the next
-    //     statement runs synchronously.
-    //   - DO NOT wait for `onloadeddata` — keep the video continuously
-    //     primed externally so readyState >= 2 by the time we get here.
-    //   - Call requestPictureInPicture SYNCHRONOUSLY in the same task as
-    //     the action handler invocation.
+    // The activation the browser grants (a click, or its auto-PiP action) is
+    // consumed by the first relevant call and does NOT survive an await, so
+    // play() is fire-and-forget and requestPictureInPicture runs in the same
+    // task. The video is kept playing elsewhere, so it is ready by now.
     if (video.paused) video.play().catch(() => {});
-    const p = video.requestPictureInPicture();
-    return p
-      .then(() => { pipActiveRef.current = true; })
+    return video.requestPictureInPicture()
+      .then(() => {
+        pipActiveRef.current = true;
+        autoOpenedRef.current = auto;
+      })
       .catch((err: unknown) => {
-        // NotAllowedError is expected on visibilitychange-triggered calls
-        // when the user hasn't recently clicked — Chrome requires user
-        // activation for `requestPictureInPicture` outside the MediaSession
-        // action callback. Silently swallow that specific case so the
-        // console isn't spammed; log everything else.
+        // NotAllowedError is expected without a recent click (the browser
+        // wants activation); log everything else.
         const name = (err as { name?: string } | null)?.name;
         if (name !== 'NotAllowedError') {
           console.error('[MinimizedCall] requestPictureInPicture failed:', err);
         }
       });
-  }, [pipWindow]);
+  }, []);
 
   const exitNativePiP = useCallback(() => {
     if (document.pictureInPictureElement && pipActiveRef.current) {
       document.exitPictureInPicture().catch(() => {});
     }
     pipActiveRef.current = false;
-    // Re-prime the video and media session so the NEXT tab switch is also
-    // eligible for auto-PiP. Chrome briefly pauses the off-screen video on
-    // PiP exit and may downgrade the media session — we restore both.
+    // Re-prime the video so the NEXT tab switch is eligible again: Chrome
+    // briefly pauses the off-screen video on PiP exit.
     const video = pipVideoRef.current;
     if (video?.paused) video.play().catch(() => {});
-    if (autoPictureInPicture && 'mediaSession' in navigator) {
-      try { navigator.mediaSession.playbackState = 'playing'; } catch { /* ignore */ }
+    if (autoPictureInPicture && 'mediaSession' in navigator && isCallLive(statusRef.current)) {
+      tryIgnore(() => { navigator.mediaSession.playbackState = 'playing'; });
     }
   }, [autoPictureInPicture]);
 
-  // ─── Document Picture-in-Picture (Chromium 116+) — full DOM popup ────────
-  // Lets us render the same React widget into a real popup window, so the
-  // pop-out has the EXACT same design (Tailwind classes, theme tokens, all
-  // interactive controls work).
-  const openDocumentPip = useCallback(async () => {
-    const dpip = (window as Window & { documentPictureInPicture?: DocumentPictureInPictureAPI }).documentPictureInPicture;
-    if (!dpip) {
-      // Fallback: legacy native video PiP (just a video tile, no UI)
-      return enterNativePiP();
-    }
-    if (pipWindow) return;
-    try {
-      const w: Window = await dpip.requestWindow({ width: 360, height: 380 });
+  // ─── Document Picture-in-Picture (Chromium 116+) — the pop-out window ─────
+  // Returns false when there is no Document PiP to open (the caller falls
+  // back to the video PiP).
+  const openDocumentPip = useCallback((auto: boolean): boolean => {
+    const dpip = getDocumentPip();
+    if (!dpip) return false;
+    if (pipWindowRef.current) return true;
+    // The browser's own pop-out never replaces another app's pop-out window.
+    if (auto && dpip.window) return true;
 
-      // Clone every stylesheet from the host document so Tailwind v4 utilities
-      // and CSS custom properties (--background, --card, --border, etc.) work.
-      Array.from(document.styleSheets).forEach((sheet) => {
-        try {
-          const rules = Array.from(sheet.cssRules ?? [])
-            .map((r) => r.cssText)
-            .join('\n');
-          const style = w.document.createElement('style');
-          style.textContent = rules;
-          w.document.head.appendChild(style);
-        } catch {
-          // CORS-restricted — re-link by URL
-          if (sheet.href) {
-            const link = w.document.createElement('link');
-            link.rel = 'stylesheet';
-            link.href = sheet.href;
-            w.document.head.appendChild(link);
-          }
+    // requestWindow must be the first thing that runs: the activation it
+    // needs (the click, or the browser's auto-PiP action) does not survive
+    // an await.
+    dpip.requestWindow(POP_OUT_SIZE)
+      .then((w) => {
+        if (!isCallLive(statusRef.current)) {
+          w.close();
+          return;
+        }
+        preparePopOutDocument(w, titleRef.current);
+        pipWindowRef.current = w;
+        autoOpenedRef.current = auto;
+        // Fires however the window closes: its close button, "back to tab",
+        // Chrome closing an automatic window, or our own close().
+        w.addEventListener('pagehide', () => {
+          if (pipWindowRef.current !== w) return;
+          pipWindowRef.current = null;
+          autoOpenedRef.current = false;
+          setPipWindow(null);
+          // Also clears the minimized (isPiP) state, else the in-page widget
+          // would come back over the full meeting page.
+          onPopOutClosedRef.current();
+        }, { once: true });
+        setPipWindow(w);
+      })
+      .catch((err: unknown) => {
+        const name = (err as { name?: string } | null)?.name;
+        if (name !== 'NotAllowedError') {
+          console.error('[MinimizedCall] Document PiP failed:', err);
         }
       });
+    return true;
+  }, []);
 
-      // Mirror dark/light theme onto the popup
-      if (document.documentElement.classList.contains('dark')) {
-        w.document.documentElement.classList.add('dark');
-      }
-      w.document.body.style.margin = '0';
-      w.document.body.style.background = 'transparent';
-
-      // Closing the pop-out window must also clear the minimized (isPiP) state.
-      // Otherwise `shouldShow` stays true and the widget re-renders inline,
-      // overlaying the full meeting page. Clearing it returns to the full
-      // meeting when on the meeting page; off-page the widget still shows via
-      // `!isOnMeetingPage`.
-      w.addEventListener('pagehide', () => {
-        setPipWindow(null);
-        onPopOutClosed();
-      });
-      setPipWindow(w);
-    } catch (err) {
-      console.error('[MinimizedCall] Document PiP failed:', err);
-    }
-  }, [enterNativePiP, pipWindow, onPopOutClosed]);
-
-  // Single entry point: prefer Document PiP, fall back to legacy native PiP
+  // The pop-out button and the in-call menus: prefer the pop-out window.
   const openPopOut = useCallback(() => {
-    if ('documentPictureInPicture' in window) {
-      void openDocumentPip();
-    } else {
-      void enterNativePiP();
-    }
+    if (!openDocumentPip(false)) void enterNativePiP(false);
   }, [openDocumentPip, enterNativePiP]);
+
+  // The browser's automatic picture-in-picture during a live call.
+  const openAutoPip = useCallback(() => {
+    if (!isCallLive(statusRef.current)) return;
+    if (pipWindowRef.current || document.pictureInPictureElement) return;
+    if (!openDocumentPip(true)) void enterNativePiP(true);
+  }, [openDocumentPip, enterNativePiP]);
+
+  // Back in the tab: close what the browser opened on its own.
+  const closeAutoPip = useCallback(() => {
+    if (!autoOpenedRef.current) return;
+    autoOpenedRef.current = false;
+    pipWindowRef.current?.close();
+    exitNativePiP();
+  }, [exitNativePiP]);
 
   // Expose the pop-out opener to the call context so the in-meeting 3-dots menu
   // can trigger the out-of-browser PiP window (not just the in-app widget).
@@ -1038,65 +942,58 @@ export function MinimizedCallWidget({
     registerPopOut?.(openPopOut);
   }, [registerPopOut, openPopOut]);
 
-  // Close the document PiP when the meeting ends
+  // Close the pop-out once the call is over (or never got going).
   useEffect(() => {
-    if (status !== 'connected' && pipWindow) {
-      try { pipWindow.close(); } catch { /* ignore */ }
-      setPipWindow(null);
-    }
-  }, [status, pipWindow]);
+    if (!live) pipWindowRef.current?.close();
+  }, [live]);
 
-  // Cleanup the popup if the component unmounts mid-call
+  // Close the pop-out if the widget unmounts mid-call.
   useEffect(() => {
-    return () => {
-      if (pipWindowRef.current) {
-        try { pipWindowRef.current.close(); } catch { /* ignore */ }
-      }
-    };
+    return () => { pipWindowRef.current?.close(); };
   }, []);
 
-  // Pick the highest-fidelity stream we have available to keep the hidden
-  // video continuously playing. Priority:
-  //   1. focusedTrack — live meeting (active speaker / self), once connected.
-  //   2. prewarmedVideoTrack — RTK SelfMedia from `RealtimeKitClient.initMedia`,
-  //      acquired by WeldMeetCallProvider while the user is on /weldmeet/new.
-  //      This is what gives the click that starts an instant meeting an
-  //      already-active real-media session on the origin so Chrome fires
-  //      auto-PiP immediately on tab switch — and the same SelfMedia is
-  //      handed off to RealtimeKitClient.init via `defaults.mediaHandler`,
-  //      so RTK reuses these tracks without re-acquiring the device (no
-  //      permission re-prompt, no camera-light flicker on join).
-  //   3. canvas — placeholder when there's neither a meeting nor a pre-warm.
-  const activeRealTrack = focusedTrack ?? prewarmedVideoTrack;
+  // The hidden video shows the call in a plain video PiP: the person on
+  // stage's camera or screen, the pre-warmed camera while joining an instant
+  // meeting (an active real-media session Chrome accepts for auto-PiP, handed
+  // to RTK on join so the device isn't acquired twice), else the drawn card.
+  const pipVideoTrack = pickPipVideoTrack(layout, activeSpeakerId) ?? (status === 'connected' ? null : prewarmedVideoTrack);
+  const cardStateRef = useRef<PipCardState>(buildCardState(layout, t, meetingTitle, duration, isMuted, status !== 'connected'));
+  useEffect(() => {
+    cardStateRef.current = buildCardState(layout, t, meetingTitle, duration, isMuted, status !== 'connected');
+  });
 
   // Without auto-PiP the hidden video only backs the pop-out fallback, so it
   // is fed only during a call.
-  useHiddenPipStream(pipVideoRef, activeRealTrack, meetingTitle, autoPictureInPicture || status === 'connected');
+  useHiddenPipStream(pipVideoRef, pipVideoTrack, cardStateRef, autoPictureInPicture || status === 'connected');
 
   // The OS media session belongs to one call surface: only the auto-PiP widget
   // claims it (both widgets are mounted in the shell at once).
-  useMediaSessionActionHandlers(enterNativePiP, autoPictureInPicture, appName);
-
+  const autoActionSupportedRef = useAutoPipAction(openAutoPip, autoPictureInPicture && live);
+  useConferencingActions(
+    { toggleMute, toggleVideo, onLeave },
+    isMuted,
+    isVideoOff,
+    autoPictureInPicture && status === 'connected',
+  );
   useMediaSessionPlaybackState(status, meetingTitle, autoPictureInPicture, appName);
 
-  // Always-current status, so the gesture listener (registered once at
-  // mount with []-deps) can decide whether to promote MediaSession without
-  // tearing down and re-attaching on every status flip.
-  const statusRef = useRef(status);
-  useEffect(() => { statusRef.current = status; }, [status]);
-
-  // Stable refs to the latest enter/exit fns + pipWindow flag, so the
-  // visibilitychange listener registers ONCE per connected session.
-  // Previously the listener re-registered on every focusedTrack/meetingTitle
-  // change, leaving brief windows where tab-switches were missed.
-  const enterNativePipRef = useRef(enterNativePiP);
+  // Stable refs so the visibility listener registers once per live call.
+  const openAutoPipRef = useRef(openAutoPip);
+  const closeAutoPipRef = useRef(closeAutoPip);
   const exitNativePipRef = useRef(exitNativePiP);
-  const pipWindowRef = useRef(pipWindow);
-  useEffect(() => { enterNativePipRef.current = enterNativePiP; }, [enterNativePiP]);
+  useEffect(() => { openAutoPipRef.current = openAutoPip; }, [openAutoPip]);
+  useEffect(() => { closeAutoPipRef.current = closeAutoPip; }, [closeAutoPip]);
   useEffect(() => { exitNativePipRef.current = exitNativePiP; }, [exitNativePiP]);
-  useEffect(() => { pipWindowRef.current = pipWindow; }, [pipWindow]);
 
-  usePipVisibilityListeners(status, autoPictureInPicture, pipVideoRef, pipWindowRef, enterNativePipRef, exitNativePipRef);
+  usePipVisibilityListeners(
+    live,
+    autoPictureInPicture,
+    autoActionSupportedRef,
+    pipVideoRef,
+    openAutoPipRef,
+    closeAutoPipRef,
+    exitNativePipRef,
+  );
 
   useGestureMediaSessionPromotion(pipVideoRef, statusRef, autoPictureInPicture, autoPictureInPicturePathPrefix);
 
@@ -1110,6 +1007,13 @@ export function MinimizedCallWidget({
     if (pipDrag.didDragRef.current) return;
     onExpand();
   }, [onExpand, pipDrag.didDragRef]);
+
+  // "Open" in the pop-out: back to the call in the tab, then close the window.
+  const handleExpandFromWindow = useCallback(() => {
+    onExpand();
+    tryIgnore(() => window.focus());
+    pipWindowRef.current?.close();
+  }, [onExpand]);
 
   const handleScreenShare = useCallback(() => {
     if (isScreenSharing) stopScreenShare();
@@ -1130,28 +1034,21 @@ export function MinimizedCallWidget({
   // - `muted` is REQUIRED for unattended autoplay in Chromium.
   // - The participant tiles in the meeting overlay deliberately do NOT have
   //   `autopictureinpicture`, so this hidden video is the SOLE candidate
-  //   Chrome can auto-PiP on tab switch.
+  //   Chrome can auto-PiP.
   // - The element must be IN THE VIEWPORT for Chrome's auto-PiP heuristic
-  //   to consider it eligible. Chrome prunes:
-  //     * `display: none` / `visibility: hidden` videos
-  //     * `opacity: 0` videos
-  //     * videos whose bounding box doesn't intersect the viewport (e.g.
-  //       positioned at `top: -9999px`)
-  //   So we render it ON-SCREEN at 1×1 px with opacity 0.01 — visually
-  //   undetectable to the user, but a real, in-viewport, "playing" video
-  //   that satisfies the heuristic.
-  // React 19 doesn't always pass through the lowercase `autopictureinpicture`
-  // HTML attribute reliably — it's a Chrome vendor-specific attribute that
-  // isn't in React's known-attribute list. Set BOTH the JSX attribute (as a
-  // hint) AND the DOM property imperatively to be sure Chrome sees it.
+  //   to consider it eligible. Chrome prunes `display: none`,
+  //   `visibility: hidden` and `opacity: 0` videos, and ones outside the
+  //   viewport. So it sits ON-SCREEN at 1×1 px with opacity 0.01 — invisible
+  //   to the user, but a real, in-viewport, "playing" video.
+  // React 19 doesn't reliably pass the vendor-specific lowercase
+  // `autopictureinpicture` attribute through, so set the DOM property (what
+  // Chrome reads) and the attribute imperatively.
   const setHiddenPipRef = useCallback((el: HTMLVideoElement | null) => {
     pipVideoRef.current = el;
     if (el) {
       try {
-        // The DOM property is the source of truth Chrome reads. Cleared again
-        // when auto-PiP is switched off (e.g. during a WeldChat call).
+        // Cleared again when auto-PiP is switched off (e.g. during a WeldChat call).
         (el as HTMLVideoElement & { autoPictureInPicture?: boolean }).autoPictureInPicture = autoPictureInPicture;
-        // Belt-and-suspenders: also set the HTML attribute explicitly.
         if (autoPictureInPicture) el.setAttribute('autopictureinpicture', '');
         else el.removeAttribute('autopictureinpicture');
       } catch { /* property unsupported in this browser — silently degrade */ }
@@ -1177,51 +1074,39 @@ export function MinimizedCallWidget({
     />
   );
 
-  const isInPipWindow = !!pipWindow;
-
-  // The in-page widget is draggable; the Document PiP popup fills its own OS window.
-  const interactiveProps = isInPipWindow
-    ? {}
-    : {
-        ref: widgetRef,
-        onPointerDown: pipDrag.handlers.onPointerDown,
-        onPointerMove: pipDrag.handlers.onPointerMove,
-        onPointerUp: pipDrag.handlers.onPointerUp,
-        onPointerCancel: pipDrag.handlers.onPointerCancel,
-        // Block the browser's native image/text drag so grabbing the avatar (or
-        // any image) drags the whole widget instead of starting a ghost-image drag.
-        onDragStart: (e: React.DragEvent) => e.preventDefault(),
-        style: pipDrag.style,
-      };
-
   const widget = (
     <div
-      {...interactiveProps}
+      ref={widgetRef}
+      onPointerDown={pipDrag.handlers.onPointerDown}
+      onPointerMove={pipDrag.handlers.onPointerMove}
+      onPointerUp={pipDrag.handlers.onPointerUp}
+      onPointerCancel={pipDrag.handlers.onPointerCancel}
+      // Block the browser's native image/text drag so grabbing the avatar (or
+      // any image) drags the whole widget instead of starting a ghost-image drag.
+      onDragStart={(e) => e.preventDefault()}
+      style={pipDrag.style}
       // Out of sight means out of the tab order too — an invisible hangup
       // button must not be reachable from the keyboard.
-      inert={!isInPipWindow && !isVisible}
+      inert={!isVisible}
       className={widgetClassName({
-        isInPipWindow,
         isDragging: pipDrag.isDragging,
         shouldShow: isVisible,
         hasAnimated: hasAnimatedRef.current,
       })}
     >
-      {/* Video / avatar area. Fixed height in the in-page widget; flexes to
-          fill the popup window in Document PiP mode. */}
       <PipVideoArea
         t={t}
         focus={focus}
         isMuted={isMuted}
-        isInPipWindow={isInPipWindow}
         videoRef={videoRef}
         onExpand={handleExpand}
         onPopOut={openPopOut}
         onHide={() => setHidden(true)}
       />
 
-      <PipControlsBar
+      <CallWidgetControls
         t={t}
+        variant="widget"
         isMuted={isMuted}
         isVideoOff={isVideoOff}
         isScreenSharing={isScreenSharing}
@@ -1247,7 +1132,29 @@ export function MinimizedCallWidget({
       {/* In-page, portal to <body>: the shell's content card is its own
           stacking context, so rendered inline the widget sits under the app
           rail and module sidebar when dragged to a left corner. */}
-      {createPortal(widget, isInPipWindow ? pipWindow!.document.body : document.body)}
+      {createPortal(widget, document.body)}
+      {pipWindow &&
+        createPortal(
+          <PipCallWindow
+            t={t}
+            title={meetingTitle}
+            duration={duration}
+            connecting={status !== 'connected'}
+            layout={layout}
+            fallbackTrack={status === 'connected' ? null : prewarmedVideoTrack}
+            isMuted={isMuted}
+            isVideoOff={isVideoOff}
+            isScreenSharing={isScreenSharing}
+            handRaised={handRaised}
+            onToggleMute={toggleMute}
+            onToggleVideo={toggleVideo}
+            onScreenShare={handleScreenShare}
+            onToggleHandRaise={toggleHandRaise}
+            onExpand={handleExpandFromWindow}
+            onLeave={onLeave}
+          />,
+          pipWindow.document.body,
+        )}
     </>
   );
 }
