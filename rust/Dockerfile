@@ -24,6 +24,7 @@
 #   docker build -f rust/Dockerfile --target forms-portal -t weldsuite-forms-portal:dev .
 #   docker build -f rust/Dockerfile --target pay-portal -t weldsuite-pay-portal:dev .
 #   docker build -f rust/Dockerfile --target present-portal -t weldsuite-present-portal:dev .
+#   docker build -f rust/Dockerfile --target meet-portal -t weldsuite-meet-portal:dev .
 #   docker build -f rust/Dockerfile --target bound-portal -t weldsuite-bound-portal:dev .
 #   docker build -f rust/Dockerfile --target docs -t weldsuite-docs:dev .
 #   docker build -f rust/Dockerfile --target api-docs -t weldsuite-api-docs:dev .
@@ -47,11 +48,11 @@ RUN corepack enable
 WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY patches patches
-COPY --parents apps/web/platform/package.json apps/web/sign-portal/package.json apps/web/forms-portal/package.json apps/web/admin/package.json apps/web/storefront/package.json apps/web/pay-portal/package.json apps/web/present-portal/package.json apps/web/bound-portal/package.json apps/web/helpdesk-widget/package.json packages/*/*/package.json ./
+COPY --parents apps/web/platform/package.json apps/web/sign-portal/package.json apps/web/forms-portal/package.json apps/web/admin/package.json apps/web/storefront/package.json apps/web/pay-portal/package.json apps/web/present-portal/package.json apps/web/meet-portal/package.json apps/web/bound-portal/package.json apps/web/helpdesk-widget/package.json packages/*/*/package.json ./
 RUN --mount=type=cache,id=weldsuite-pnpm-store,target=/pnpm/store \
     pnpm install --frozen-lockfile --ignore-scripts --store-dir /pnpm/store \
       --filter platform... --filter sign-portal... --filter forms-portal... --filter admin... \
-      --filter storefront... --filter pay-portal... --filter present-portal... --filter bound-portal... --filter helpdesk-widget... --filter @weldsuite/panel-sdk
+      --filter storefront... --filter pay-portal... --filter present-portal... --filter meet-portal... --filter bound-portal... --filter helpdesk-widget... --filter @weldsuite/panel-sdk
 COPY packages packages
 
 # ── The platform SPA, built for Kubernetes ──────────────────────────────────
@@ -235,6 +236,34 @@ LABEL org.opencontainers.image.title="weldsuite-present-portal" \
       org.opencontainers.image.licenses="AGPL-3.0-only"
 WORKDIR /app
 COPY --from=present-portal-build /portal /app
+ENV NODE_ENV=production \
+    PORT=3000
+USER nonroot:nonroot
+EXPOSE 3000
+CMD ["node/server.mjs"]
+
+# ── WeldMeet's meet portal (guest page), TanStack Start's Node build ────────
+FROM web-deps AS meet-portal-build
+COPY apps/web/meet-portal apps/web/meet-portal
+RUN set -eux; \
+    cd apps/web/meet-portal; \
+    pnpm build:node; \
+    echo '{"type":"module"}' > dist/package.json; \
+    mkdir /portal; \
+    mv dist node /portal/
+
+# Node, the build and nothing else (every dependency is bundled). Configured
+# by MEET_PORTAL_BACKEND_URL, MEET_PORTAL_PUBLIC_URL, MEET_PORTAL_APP_URL and
+# MEET_PORTAL_MEDIA_ORIGINS (the Helm chart sets them); it passes
+# /public/meet/* and the meeting chat socket (/ws/chat/meet_*) on to that
+# server. The meeting's join code is the only credential: no secret.
+FROM gcr.io/distroless/nodejs22-debian12:nonroot AS meet-portal
+LABEL org.opencontainers.image.title="weldsuite-meet-portal" \
+      org.opencontainers.image.description="WeldMeet's guest page for the Kubernetes editions" \
+      org.opencontainers.image.source="https://github.com/weldsuite/weldsuite" \
+      org.opencontainers.image.licenses="AGPL-3.0-only"
+WORKDIR /app
+COPY --from=meet-portal-build /portal /app
 ENV NODE_ENV=production \
     PORT=3000
 USER nonroot:nonroot

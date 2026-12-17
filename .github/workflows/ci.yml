@@ -486,6 +486,16 @@ jobs:
           load: true
           tags: weldsuite-present-portal:dev
           cache-from: type=gha,scope=rust-image
+      # WeldMeet's guest page's Node container (apps/web/meet-portal).
+      - name: Build the meet portal's image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: rust/Dockerfile
+          target: meet-portal
+          load: true
+          tags: weldsuite-meet-portal:dev
+          cache-from: type=gha,scope=rust-image
       # WeldBound's link domain pages' Node container (apps/web/bound-portal).
       - name: Build the bound portal's image
         uses: docker/build-push-action@v6

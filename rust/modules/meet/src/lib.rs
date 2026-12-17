@@ -2,7 +2,9 @@
 //! sessions (start, join, leave, end, remove a participant), the session
 //! recording, transcript and summary routes and their per-meeting aliases,
 //! meeting chat messages, the waiting room, transcriptions, the tokenized
-//! recording stream at `/public/meeting-recordings`, `RealtimeKit`'s webhook
+//! recording stream at `/public/meeting-recordings`, the guest portal's
+//! routes at `/public/meet` (join a meeting by its link without an account),
+//! `RealtimeKit`'s webhook
 //! at `/api/webhooks/cloudflare-realtime` and, on Kubernetes, `LiveKit`'s at
 //! `/api/webhooks/livekit`.
 //!
@@ -32,6 +34,7 @@ mod attendees;
 mod billing;
 mod chat_calls;
 mod crm;
+mod guest;
 mod invitations;
 mod js;
 mod lifecycle;
@@ -189,6 +192,9 @@ pub struct MeetState {
     /// The install's AI (`weldsuite_ai`, ADR AI-012), for the [`MeetingAiJob`]
     /// (transcripts and summaries). `None` with AI off.
     pub ai: Option<weldsuite_ai::Ai>,
+    /// Proxies in front of the server (`TRUSTED_PROXIES`), to read the
+    /// caller's address from `X-Forwarded-For` for the guest routes' limits.
+    pub trusted_proxies: usize,
 }
 
 impl std::fmt::Debug for MeetState {
@@ -222,8 +228,10 @@ where
 /// The routes served ahead of the session, at their full paths:
 /// `/api/webhooks/cloudflare-realtime` (each delivery's signature is its
 /// credential, the admin routes take an operator token),
-/// `/api/webhooks/livekit` (`LiveKit`'s signed deliveries) and
-/// `/public/meeting-recordings/:token` (the token is the credential).
+/// `/api/webhooks/livekit` (`LiveKit`'s signed deliveries),
+/// `/public/meeting-recordings/:token` (the token is the credential) and
+/// `/public/meet/*` (the guest portal's routes: the join code, then a signed
+/// guest token, are the credentials).
 pub fn public_router<S>(state: MeetState) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
@@ -232,6 +240,7 @@ where
         .nest("/api/webhooks/cloudflare-realtime", webhook::routes())
         .nest("/api/webhooks/livekit", livekit_webhook::routes())
         .nest("/public/meeting-recordings", recordings_public::routes())
+        .nest("/public/meet", guest::routes())
         .with_state(state)
 }
 

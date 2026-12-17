@@ -81,8 +81,10 @@ export { Toaster as MeetingToaster } from 'sonner';
 export { InvitePopover, type InvitePopoverProps } from './components/invite-popover';
 export {
   PreviewView,
+  PreviewDeviceControls,
   DEFAULT_PREVIEW_VIEW_LABELS,
   type PreviewViewProps,
+  type PreviewDeviceControlsProps,
   type PreviewViewLabels,
   type PreviewPermission,
 } from './components/preview-view';

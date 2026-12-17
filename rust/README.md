@@ -1159,6 +1159,7 @@ docker build -f rust/Dockerfile -t weldsuite:dev .                              
 docker build -f rust/Dockerfile --target sign-portal -t weldsuite-sign-portal:dev .     # the WeldSign signer portal (Node, ADR FE-017)
 docker build -f rust/Dockerfile --target collab-rooms -t weldsuite-collab-rooms:dev .   # WeldDocs', WeldSheets' and WeldBoard's rooms (Node, docs/collab-rooms.md)
 docker build -f rust/Dockerfile --target pay-portal -t weldsuite-pay-portal:dev .       # WeldBooks' public invoice and quote page (Node, ADR BOOKS-014)
+docker build -f rust/Dockerfile --target meet-portal -t weldsuite-meet-portal:dev .     # WeldMeet's guest page, meet.<domain> (Node)
 docker build -f rust/Dockerfile --target docs -t weldsuite-docs:dev .                   # the help site, apps/web/docs (Node)
 docker build -f rust/Dockerfile --target api-docs -t weldsuite-api-docs:dev .           # the API docs, apps/web/api-docs (Node)
 docker build -f rust/Dockerfile --target storefront -t weldsuite-storefront:dev .       # WeldCommerce's online store renderer (Node, ADR COM-015), behind the storefront edge
@@ -1168,10 +1169,11 @@ rust/deploy/kind/upgrade-test.sh   # the newest release installed into kind, the
 ```
 
 Built images for the test clusters: the "Rust images" workflow
-(`.github/workflows/rust-images.yml`) pushes eleven images,
+(`.github/workflows/rust-images.yml`) pushes fifteen images,
 `ghcr.io/weldsuite/weldsuite` and `weldsuite-sign-portal`, `-forms-portal`,
-`-storefront`, `-pay-portal`, `-present-portal`, `-docs`, `-admin`,
-`-collab-rooms`, `-haraka` and `-sandbox`, each one index for linux/amd64
+`-storefront`, `-pay-portal`, `-present-portal`, `-meet-portal`,
+`-bound-portal`, `-docs`, `-api-docs`, `-admin`, `-collab-rooms`, `-haraka`,
+`-sandbox` and `-scanner`, each one index for linux/amd64
 and linux/arm64, tagged `sha-<12 characters of the commit>`, on every push
 to `main` or a `deploy/*` branch that changes what the images are built
 from. A push to `main` also moves the tag `main` and publishes the chart as

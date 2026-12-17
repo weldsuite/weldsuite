@@ -166,6 +166,7 @@ fn job(dbs: &Databases, bucket: Bucket, fake: &FakeProvider) -> MeetingAiJob {
             tenants: Some(tenants),
             livekit: None,
             ai: Some(ai),
+            trusted_proxies: 1,
         },
     }
 }

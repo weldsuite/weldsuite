@@ -50,6 +50,7 @@ servers later; only this OpenTofu module is replaced by Talos on bare metal.
 | weldsuite forms portal | this repository | `forms.<domain>`, 2 replicas (Node; ADR FORMS-002) |
 | weldsuite pay portal (off) | this repository | `pay.<domain>`, 2 replicas (Node; ADR BOOKS-014): WeldBooks' public invoice and quote page, calls the server's `/public/weldbooks`. On with `PAY_PORTAL_ENABLED` once `pay.` resolves |
 | weldsuite present portal (off) | this repository | `present.<domain>`, 2 replicas (Node): WeldSlides' audience page (join a live show by code, polls, published and embedded decks), calls the server's `/public/present/*` and tunnels `/ws/show/*`. On with `PRESENT_PORTAL_ENABLED` once `present.` resolves. The server needs `PRESENT_TOKEN_SECRET`, which the chart generates; with `secret.generate: false` put it in your Secret, or those routes answer 503 |
+| weldsuite meet portal (off) | this repository | `meet.<domain>`, 2 replicas (Node): WeldMeet's guest page (join a meeting from its invitation link without an account), calls the server's `/public/meet/*` and tunnels `/ws/chat/meet_*`; media goes from the browser to LiveKit. On with `MEET_PORTAL_ENABLED` once `meet.` resolves; then the server's invitation links and the platform's share links point at it (`MEETING_PORTAL_URL`, `VITE_MEETING_PORTAL_URL`) |
 | weldsuite bound portal (off) | this repository | The `BOUND_LINK_DOMAIN` host (a domain of its own, e.g. `links.<domain>`), 2 replicas (Node): WeldBound's link domain (unsubscribe, preferences and double opt-in pages; tracking, the web view and images through the server's `/public/bound/*`). On with `BOUND_PORTAL_ENABLED` once the link domain resolves. The server needs `BOUND_LINK_KEY`, which the chart generates |
 | weldsuite help site (off) | this repository | `help.<domain>`, 2 replicas (Node): the help guides (`apps/web/docs`). On with `DOCS_ENABLED` once `help.` resolves |
 | weldsuite API docs (off) | this repository | `docs.<domain>`, 2 replicas (Node): the External API's reference (`apps/web/api-docs`). On with `API_DOCS_ENABLED` once `docs.` resolves |
@@ -101,7 +102,7 @@ differ.
   pushes: a public copy needs no credentials, a private one a read-only
   credential (a GitHub App, `flux create secret githubapp`, or a deploy key).
 - **A release** to run: `WELDSUITE_VERSION` (step 4), a `weldsuite-vX.Y.Z`
-  release of this repository ("Releases" below). Its fourteen images
+  release of this repository ("Releases" below). Its fifteen images
   (`weldsuite`, the portals, the help site, the API docs, `weldsuite-admin`,
   `weldsuite-collab-rooms`, `weldsuite-haraka`, `weldsuite-sandbox`,
   `weldsuite-scanner`; linux/amd64 and arm64, signed) and chart are public
@@ -429,7 +430,7 @@ follows it: a gate that answers nothing takes every target out at once.
 ## 5. DNS
 
 Create the records `tofu output dns_records` prints (A and AAAA for `app.`,
-`api.`, `mcp.`, `auth.`, `sign.`, `forms.`, `pay.`, `present.`, `admin.`, `widget.`, `grafana.`, `livekit.`, `turn.`, `collect.`, `shops.`, and `mx.` with
+`api.`, `mcp.`, `auth.`, `sign.`, `forms.`, `pay.`, `present.`, `meet.`, `admin.`, `widget.`, `grafana.`, `livekit.`, `turn.`, `collect.`, `shops.`, and `mx.` with
 `mx_node_port` → the ingress load balancer) at the DNS provider. cert-manager
 issues certificates once they resolve. `collect.` is what customers point
 WeldPanel's own collection domains at (ADR PANEL-014); turn them on with
@@ -880,10 +881,10 @@ A cluster runs a release, never a development build. (WeldSuite's own EU
 production is the exception: it follows the main builds its test cluster ran,
 ADR OPS-020.) WeldSuite cuts a release with the "Rust release" workflow (`.github/workflows/rust-release.yml`)
 from a build its own test cluster already ran, promoted unchanged: the
-twelve images under the version tag (`ghcr.io/weldsuite/weldsuite:X.Y.Z`,
+fifteen images under the version tag (`ghcr.io/weldsuite/weldsuite:X.Y.Z`,
 `-sign-portal`, `-forms-portal`, `-storefront`, `-pay-portal`,
-`-present-portal`, `-bound-portal`, `-docs`, `-admin`, `-collab-rooms`, `-haraka`,
-`-sandbox`; the same digests as the build, linux/amd64 and arm64), the
+`-present-portal`, `-meet-portal`, `-bound-portal`, `-docs`, `-api-docs`,
+`-admin`, `-collab-rooms`, `-haraka`, `-sandbox`, `-scanner`; the same digests as the build, linux/amd64 and arm64), the
 chart of the same commit as `oci://ghcr.io/weldsuite/releases/weldsuite`
 X.Y.Z (its appVersion names those images), and the GitHub release
 `weldsuite-vX.Y.Z` on that commit, with notes, the SBOMs and

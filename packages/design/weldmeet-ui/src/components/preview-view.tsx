@@ -240,6 +240,94 @@ function BlockedState({ labels }: Readonly<{ labels: PreviewViewLabels }>) {
   );
 }
 
+/** The microphone and camera of the pre-join screen: what `PreviewDeviceControls` takes. */
+export type PreviewDeviceControlsProps = Pick<
+  PreviewViewProps,
+  | 'previewAudioEnabled'
+  | 'previewVideoEnabled'
+  | 'togglePreviewAudio'
+  | 'togglePreviewVideo'
+  | 'audioInputs'
+  | 'videoInputs'
+  | 'selectedAudioInputId'
+  | 'selectedVideoInputId'
+  | 'onChangeAudioInput'
+  | 'onChangeVideoInput'
+  | 'audioPermission'
+  | 'videoPermission'
+  | 'permissionHelpLabels'
+  | 'labels'
+> & { className?: string };
+
+/**
+ * The pre-join screen's microphone and camera buttons, each a toggle with a
+ * device menu (when `onChangeAudioInput` / `onChangeVideoInput` are given) or,
+ * while the browser blocks the device, a button that explains how to allow
+ * it. `PreviewView` shows them under its video; a host app with a pre-join
+ * screen of its own (the meeting portal's guest page) places them itself.
+ */
+export function PreviewDeviceControls({
+  previewAudioEnabled,
+  previewVideoEnabled,
+  togglePreviewAudio,
+  togglePreviewVideo,
+  audioInputs,
+  videoInputs,
+  selectedAudioInputId,
+  selectedVideoInputId,
+  onChangeAudioInput,
+  onChangeVideoInput,
+  audioPermission = 'unknown',
+  videoPermission = 'unknown',
+  permissionHelpLabels: permissionHelpLabelsProp,
+  labels: labelOverrides,
+  className,
+}: Readonly<PreviewDeviceControlsProps>) {
+  const meetLabels = useMeetLabels();
+  const labels: PreviewViewLabels = withLabelOverrides(meetLabels.preview, labelOverrides);
+  const permissionHelpLabels = permissionHelpLabelsProp ?? meetLabels.permissionHelp;
+  const unnamedDeviceLabel = meetLabels.common.unnamedDevice;
+
+  return (
+    <div className={cn('flex justify-center gap-3', className)}>
+      <DeviceControl
+        config={MIC_CONTROL}
+        enabled={previewAudioEnabled}
+        permission={audioPermission}
+        permissionHelpLabels={permissionHelpLabels}
+        toggleLabel={previewAudioEnabled ? labels.turnOffMicrophone : labels.turnOnMicrophone}
+        blockedLabel={permissionHelpLabels.microphoneBlockedAction}
+        menuLabel={labels.microphone}
+        fallbackPrefix={labels.microphoneFallback}
+        emptyLabel={labels.noMicrophones}
+        permissionRequiredLabel={labels.permissionRequired}
+        unnamedDeviceLabel={unnamedDeviceLabel}
+        inputs={audioInputs}
+        selectedId={selectedAudioInputId}
+        onToggle={togglePreviewAudio}
+        onChangeDevice={onChangeAudioInput}
+      />
+      <DeviceControl
+        config={CAMERA_CONTROL}
+        enabled={previewVideoEnabled}
+        permission={videoPermission}
+        permissionHelpLabels={permissionHelpLabels}
+        toggleLabel={previewVideoEnabled ? labels.turnOffCamera : labels.turnOnCamera}
+        blockedLabel={permissionHelpLabels.cameraBlockedAction}
+        menuLabel={labels.camera}
+        fallbackPrefix={labels.cameraFallback}
+        emptyLabel={labels.noCameras}
+        permissionRequiredLabel={labels.permissionRequired}
+        unnamedDeviceLabel={unnamedDeviceLabel}
+        inputs={videoInputs}
+        selectedId={selectedVideoInputId}
+        onToggle={togglePreviewVideo}
+        onChangeDevice={onChangeVideoInput}
+      />
+    </div>
+  );
+}
+
 export function PreviewView({
   meetingTitle,
   previewStream,
@@ -264,7 +352,6 @@ export function PreviewView({
   const meetLabels = useMeetLabels();
   const labels: PreviewViewLabels = withLabelOverrides(meetLabels.preview, labelOverrides);
   const permissionHelpLabels = permissionHelpLabelsProp ?? meetLabels.permissionHelp;
-  const unnamedDeviceLabel = meetLabels.common.unnamedDevice;
 
   useEffect(() => {
     if (videoRef.current && previewStream) {
@@ -303,42 +390,22 @@ export function PreviewView({
           )}
         </div>
 
-        <div className="flex justify-center gap-3">
-          <DeviceControl
-            config={MIC_CONTROL}
-            enabled={previewAudioEnabled}
-            permission={audioPermission}
-            permissionHelpLabels={permissionHelpLabels}
-            toggleLabel={previewAudioEnabled ? labels.turnOffMicrophone : labels.turnOnMicrophone}
-            blockedLabel={permissionHelpLabels.microphoneBlockedAction}
-            menuLabel={labels.microphone}
-            fallbackPrefix={labels.microphoneFallback}
-            emptyLabel={labels.noMicrophones}
-            permissionRequiredLabel={labels.permissionRequired}
-            unnamedDeviceLabel={unnamedDeviceLabel}
-            inputs={audioInputs}
-            selectedId={selectedAudioInputId}
-            onToggle={togglePreviewAudio}
-            onChangeDevice={onChangeAudioInput}
-          />
-          <DeviceControl
-            config={CAMERA_CONTROL}
-            enabled={previewVideoEnabled}
-            permission={videoPermission}
-            permissionHelpLabels={permissionHelpLabels}
-            toggleLabel={previewVideoEnabled ? labels.turnOffCamera : labels.turnOnCamera}
-            blockedLabel={permissionHelpLabels.cameraBlockedAction}
-            menuLabel={labels.camera}
-            fallbackPrefix={labels.cameraFallback}
-            emptyLabel={labels.noCameras}
-            permissionRequiredLabel={labels.permissionRequired}
-            unnamedDeviceLabel={unnamedDeviceLabel}
-            inputs={videoInputs}
-            selectedId={selectedVideoInputId}
-            onToggle={togglePreviewVideo}
-            onChangeDevice={onChangeVideoInput}
-          />
-        </div>
+        <PreviewDeviceControls
+          previewAudioEnabled={previewAudioEnabled}
+          previewVideoEnabled={previewVideoEnabled}
+          togglePreviewAudio={togglePreviewAudio}
+          togglePreviewVideo={togglePreviewVideo}
+          audioInputs={audioInputs}
+          videoInputs={videoInputs}
+          selectedAudioInputId={selectedAudioInputId}
+          selectedVideoInputId={selectedVideoInputId}
+          onChangeAudioInput={onChangeAudioInput}
+          onChangeVideoInput={onChangeVideoInput}
+          audioPermission={audioPermission}
+          videoPermission={videoPermission}
+          permissionHelpLabels={permissionHelpLabels}
+          labels={labelOverrides}
+        />
 
         <div className="flex justify-center gap-3">
           <Button variant="outline" onClick={cancelPreview}>

@@ -94,6 +94,12 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 {{- with (.Values.config.panel | default dict).platformToken }}
 {{- $_ := set $publicEnv "VITE_WELDPANEL_TOKEN" . }}
 {{- end }}
+{{- /* While the meet portal runs, the platform's meeting links point at it
+       (VITE_MEETING_PORTAL_URL), unless config.publicEnv names another
+       address. Off, guests join on the platform after signing in. */}}
+{{- if and .Values.meetPortal.enabled .Values.meetPortal.publicUrl (not (get $publicEnv "VITE_MEETING_PORTAL_URL")) }}
+{{- $_ := set $publicEnv "VITE_MEETING_PORTAL_URL" .Values.meetPortal.publicUrl }}
+{{- end }}
 {{- with $publicEnv }}
 - name: PUBLIC_ENV
   value: {{ toJson . | quote }}
@@ -520,6 +526,13 @@ exists, and needs only the databases.
 {{- with .Values.presentPortal.publicUrl }}
 - name: PRESENT_PORTAL_PUBLIC_URL
   value: {{ . | quote }}
+{{- end }}
+{{- /* WeldMeet's invitation links send guests to the meet portal. Only while it runs: without the address they join on the platform after signing in. */}}
+{{- if .Values.meetPortal.enabled }}
+{{- with .Values.meetPortal.publicUrl }}
+- name: MEETING_PORTAL_URL
+  value: {{ . | quote }}
+{{- end }}
 {{- end }}
 {{- /* WeldBound's link domain (the bound portal's host) and the key its link tokens are signed with: without both it refuses to send. */}}
 {{- if .Values.boundPortal.enabled }}
@@ -1171,6 +1184,24 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 app.kubernetes.io/part-of: weldsuite
 {{- end }}
 
+{{- define "weldsuite.meetPortal.fullname" -}}
+{{- printf "%s-meet-portal" (include "weldsuite.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{- define "weldsuite.meetPortal.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "weldsuite.name" . }}
+app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/component: meet-portal
+{{- end }}
+
+{{- define "weldsuite.meetPortal.labels" -}}
+helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" }}
+{{ include "weldsuite.meetPortal.selectorLabels" . }}
+app.kubernetes.io/version: {{ .Values.meetPortal.image.tag | default .Chart.AppVersion | quote }}
+app.kubernetes.io/managed-by: {{ .Release.Service }}
+app.kubernetes.io/part-of: weldsuite
+{{- end }}
+
 {{- define "weldsuite.boundPortal.fullname" -}}
 {{- printf "%s-bound-portal" (include "weldsuite.fullname" .) | trunc 63 | trimSuffix "-" }}
 {{- end }}
@@ -1561,6 +1592,22 @@ app.kubernetes.io/part-of: weldsuite
 
 {{- define "weldsuite.presentPortal.backendUrl" -}}
 {{- default (printf "http://%s.%s.svc:%v" (include "weldsuite.fullname" .) .Release.Namespace .Values.service.port) .Values.presentPortal.backendUrl }}
+{{- end }}
+
+{{- define "weldsuite.meetPortal.backendUrl" -}}
+{{- default (printf "http://%s.%s.svc:%v" (include "weldsuite.fullname" .) .Release.Namespace .Values.service.port) .Values.meetPortal.backendUrl }}
+{{- end }}
+
+{{- /* The origins a meeting's media connects to, space separated (the portal's
+       connect-src): meetPortal.mediaOrigins, else LiveKit's URL from
+       config.video. Empty with the realtimekit provider and no list. */ -}}
+{{- define "weldsuite.meetPortal.mediaOrigins" -}}
+{{- $origins := .Values.meetPortal.mediaOrigins | default list -}}
+{{- $video := .Values.config.video | default dict -}}
+{{- if and (not $origins) (ne ($video.provider | default "") "realtimekit") -}}
+{{- with ($video.livekit | default dict).url }}{{ $origins = list . }}{{ end -}}
+{{- end -}}
+{{- join " " $origins -}}
 {{- end }}
 
 {{- define "weldsuite.boundPortal.backendUrl" -}}

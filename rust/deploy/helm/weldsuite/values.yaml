@@ -59,6 +59,7 @@ config:
   #   VITE_USER_APP_BUNDLE_ORIGIN           WeldApps' dedicated bundle origin
   #   VITE_USER_APP_ISOLATE_COMMUNITY_APPS  "true": one origin per community app
   #   VITE_BOOKING_PORTAL_URL, VITE_MEETING_PORTAL_URL  public pages the platform links to
+  #                                         (meetPortal sets the latter while it runs)
   #   VITE_WELDPANEL_TOKEN                  WeldPanel project (wpk_…) the platform reports its own
   #                                         use to (or config.panel.platformToken); unset: none
   #   VITE_WELDPANEL_HOST                   that project's collector, when not this install
@@ -1299,6 +1300,58 @@ presentPortal:
             pathType: Prefix
     tls: []
 
+# WeldMeet's guest page (apps/web/meet-portal): a Node container
+# (ghcr.io/weldsuite/weldsuite-meet-portal, `--target meet-portal` of
+# rust/Dockerfile) where people outside the workspace join a meeting from its
+# invitation link (meet.<domain>/<workspace>/<code>) without an account. It
+# calls this server's /public/meet/* and tunnels the meeting chat socket
+# (/ws/chat/meet_*); the room's media goes from the browser to the video
+# provider (config.video), never through the portal. The join code is the only
+# credential: no shared secret, nothing in the Secret. While it runs, the
+# server's invitation links (MEETING_PORTAL_URL) and the platform's share
+# links (VITE_MEETING_PORTAL_URL in /config.json, unless config.publicEnv
+# names another) point at publicUrl; off, guests join on the platform after
+# signing in.
+meetPortal:
+  enabled: false
+  image:
+    repository: ghcr.io/weldsuite/weldsuite-meet-portal
+    # Defaults to the chart's appVersion.
+    tag: ""
+    pullPolicy: IfNotPresent
+  replicaCount: 2
+  # Where the portal calls the server; defaults to the server's Service. Set,
+  # the portal's NetworkPolicy leaves its egress open.
+  backendUrl: ""
+  # The portal's own origin (https://meet.<domain>): the address of the
+  # invitation and share links (MEETING_PORTAL_URL for the server,
+  # VITE_MEETING_PORTAL_URL for the platform, MEET_PORTAL_PUBLIC_URL for the
+  # portal).
+  publicUrl: ""
+  # The platform's origin, which the page links back to (MEET_PORTAL_APP_URL);
+  # defaults to config.publicUrl.
+  appUrl: ""
+  # The origins the room's media connects to (MEET_PORTAL_MEDIA_ORIGINS, the
+  # page's connect-src), e.g. wss://livekit.<domain>; defaults to
+  # config.video.livekit.url.
+  mediaOrigins: []
+  resources:
+    requests:
+      cpu: 50m
+      memory: 96Mi
+    limits:
+      memory: 256Mi
+  ingress:
+    enabled: false
+    className: ""
+    annotations: {}
+    hosts:
+      - host: meet.example.org
+        paths:
+          - path: /
+            pathType: Prefix
+    tls: []
+
 # WeldBound's recipient pages (apps/web/bound-portal): a Node container
 # (ghcr.io/weldsuite/weldsuite-bound-portal, `--target bound-portal` of
 # rust/Dockerfile) on the install's link domain, the host every campaign's
@@ -2003,7 +2056,8 @@ topologySpread:
   enabled: true
 
 # Only allow ingress to the HTTP port from the listed peers. Egress stays
-# open (databases, the identity provider).
+# open (databases, the identity provider), except the meet portal's
+# (meetPortalFrom below).
 networkPolicy:
   enabled: false
   # Also who may reach the storefront edge's port (storefront.enabled): the
@@ -2021,6 +2075,10 @@ networkPolicy:
   payPortalFrom: []
   # Who may call the present portal (the ingress controller); empty allows any peer.
   presentPortalFrom: []
+  # Who may call the meet portal (the ingress controller); empty allows any
+  # peer. Its own egress is the server's pods and DNS (meetPortal.backendUrl
+  # unset).
+  meetPortalFrom: []
   # Who may call the bound portal (the ingress controller); empty allows any peer.
   boundPortalFrom: []
   # Who may call the help site (the ingress controller); empty allows any peer.

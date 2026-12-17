@@ -1563,6 +1563,7 @@ fn meet_state(state: &AppState) -> weldsuite_meet::MeetState {
         tenants: Some(tenants),
         livekit,
         ai,
+        trusted_proxies: state.trusted_proxies,
     }
 }
 
