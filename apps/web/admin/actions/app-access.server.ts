@@ -3,6 +3,7 @@ import '@tanstack/react-start/server-only';
 import { and, eq, max } from 'drizzle-orm';
 import { guardWrite } from '@/lib/auth';
 import { recordConsoleAudit } from '@/lib/audit';
+import { appStoreListing } from '@weldsuite/permissions/app-store';
 import { getMasterDb, getTenantDbForWorkspace, masterSchema, schema } from '@/lib/db';
 import { generateId } from '@/lib/id';
 import {
@@ -18,7 +19,7 @@ import { sendAccessApprovedEmail, sendAccessRejectedEmail } from '@/lib/app-acce
 import type { ActionResult } from './workspaces';
 import { adminCopy, fill } from '@/lib/i18n';
 
-const { workspaceAppAccess, workspaces, appCatalog } = masterSchema;
+const { workspaceAppAccess, workspaces } = masterSchema;
 
 /**
  * Staff decisions on access to apps that are on request only (WeldReach first).
@@ -119,11 +120,10 @@ async function loadWorkspace(
   return { ok: true, workspace };
 }
 
-/** With no access row yet, only an approval of an app in the catalog can start one. Returns the refusal, if any. */
-async function refuseWithoutRow(db: MasterDb, action: AccessAction, appCode: string): Promise<string | null> {
+/** With no access row yet, only an approval of an app the App Store lists can start one. Returns the refusal, if any. */
+function refuseWithoutRow(action: AccessAction, appCode: string): string | null {
   if (action !== 'approve') return notFound();
-  const [app] = await db.select({ code: appCatalog.code }).from(appCatalog).where(eq(appCatalog.code, appCode)).limit(1);
-  return app ? null : fill(adminCopy().appAccess.errors.unknownApp, { app: appCode });
+  return appStoreListing(appCode) ? null : fill(adminCopy().appAccess.errors.unknownApp, { app: appCode });
 }
 
 /** The limits already stored on the row; empty when there is no row or none were stored yet. */
@@ -231,7 +231,7 @@ async function changeStatus(
 
   const current = await getAppAccess(workspaceId, appCode);
   if (!current) {
-    const refusal = await refuseWithoutRow(db, action, appCode);
+    const refusal = refuseWithoutRow(action, appCode);
     if (refusal) return { ok: false, error: refusal };
   }
 

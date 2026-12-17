@@ -1,8 +1,8 @@
 /**
  * What an app's store listing promises that this deployment doesn't offer.
  *
- * The App Store copy (`app_catalog`, seeded from `apps/web/admin/lib/apps-seed-data.ts`)
- * is one text for every edition, and it describes Global: WeldMeet's AI notes
+ * The App Store copy (`@weldsuite/permissions/app-store`) is one text for
+ * every edition, and it describes Global: WeldMeet's AI notes
  * and recordings, WeldHost's domain checkout, buying numbers in WeldCall, …
  * On an edition without one of those features (`unavailableFeatures` in
  * `/config.json`, `lib/edition.ts`) the app page names them under the

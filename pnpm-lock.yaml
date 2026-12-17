@@ -394,6 +394,9 @@ importers:
       '@weldsuite/i18n':
         specifier: workspace:*
         version: link:../../../packages/core/i18n
+      '@weldsuite/permissions':
+        specifier: workspace:*
+        version: link:../../../packages/core/permissions
       '@weldsuite/ui':
         specifier: workspace:*
         version: link:../../../packages/design/ui

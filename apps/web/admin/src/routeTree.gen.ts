@@ -25,9 +25,6 @@ import { Route as AuthSignOutRouteImport } from './routes/auth/sign-out'
 import { Route as SignInSplatRouteImport } from './routes/sign-in.$'
 import { Route as AdminAccessRequestsIndexRouteImport } from './routes/_admin/access-requests/index'
 import { Route as AdminAccessRequestsIdRouteImport } from './routes/_admin/access-requests/$id'
-import { Route as AdminAppsIndexRouteImport } from './routes/_admin/apps/index'
-import { Route as AdminAppsIdRouteImport } from './routes/_admin/apps/$id'
-import { Route as AdminAppsNewRouteImport } from './routes/_admin/apps/new'
 import { Route as AdminOutboundMailIndexRouteImport } from './routes/_admin/outbound-mail/index'
 import { Route as AdminOutboundMailWorkspaceIdRouteImport } from './routes/_admin/outbound-mail/$workspaceId'
 import { Route as AdminPlansIndexRouteImport } from './routes/_admin/plans/index'
@@ -116,21 +113,6 @@ const AdminAccessRequestsIdRoute = AdminAccessRequestsIdRouteImport.update({
   path: '/access-requests/$id',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminAppsIndexRoute = AdminAppsIndexRouteImport.update({
-  id: '/apps/',
-  path: '/apps/',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminAppsIdRoute = AdminAppsIdRouteImport.update({
-  id: '/apps/$id',
-  path: '/apps/$id',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminAppsNewRoute = AdminAppsNewRouteImport.update({
-  id: '/apps/new',
-  path: '/apps/new',
-  getParentRoute: () => AdminRoute,
-} as any)
 const AdminOutboundMailIndexRoute = AdminOutboundMailIndexRouteImport.update({
   id: '/outbound-mail/',
   path: '/outbound-mail/',
@@ -183,14 +165,11 @@ export interface FileRoutesByFullPath {
   '/auth/sign-out': typeof AuthSignOutRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/access-requests/$id': typeof AdminAccessRequestsIdRoute
-  '/apps/$id': typeof AdminAppsIdRoute
-  '/apps/new': typeof AdminAppsNewRoute
   '/outbound-mail/$workspaceId': typeof AdminOutboundMailWorkspaceIdRoute
   '/plans/$id': typeof AdminPlansIdRoute
   '/plans/new': typeof AdminPlansNewRoute
   '/workspaces/$id': typeof AdminWorkspacesIdRoute
   '/access-requests/': typeof AdminAccessRequestsIndexRoute
-  '/apps/': typeof AdminAppsIndexRoute
   '/outbound-mail/': typeof AdminOutboundMailIndexRoute
   '/plans/': typeof AdminPlansIndexRoute
   '/workspaces/': typeof AdminWorkspacesIndexRoute
@@ -210,14 +189,11 @@ export interface FileRoutesByTo {
   '/sign-in/$': typeof SignInSplatRoute
   '/': typeof AdminIndexRoute
   '/access-requests/$id': typeof AdminAccessRequestsIdRoute
-  '/apps/$id': typeof AdminAppsIdRoute
-  '/apps/new': typeof AdminAppsNewRoute
   '/outbound-mail/$workspaceId': typeof AdminOutboundMailWorkspaceIdRoute
   '/plans/$id': typeof AdminPlansIdRoute
   '/plans/new': typeof AdminPlansNewRoute
   '/workspaces/$id': typeof AdminWorkspacesIdRoute
   '/access-requests': typeof AdminAccessRequestsIndexRoute
-  '/apps': typeof AdminAppsIndexRoute
   '/outbound-mail': typeof AdminOutboundMailIndexRoute
   '/plans': typeof AdminPlansIndexRoute
   '/workspaces': typeof AdminWorkspacesIndexRoute
@@ -239,14 +215,11 @@ export interface FileRoutesById {
   '/sign-in/$': typeof SignInSplatRoute
   '/_admin/': typeof AdminIndexRoute
   '/_admin/access-requests/$id': typeof AdminAccessRequestsIdRoute
-  '/_admin/apps/$id': typeof AdminAppsIdRoute
-  '/_admin/apps/new': typeof AdminAppsNewRoute
   '/_admin/outbound-mail/$workspaceId': typeof AdminOutboundMailWorkspaceIdRoute
   '/_admin/plans/$id': typeof AdminPlansIdRoute
   '/_admin/plans/new': typeof AdminPlansNewRoute
   '/_admin/workspaces/$id': typeof AdminWorkspacesIdRoute
   '/_admin/access-requests/': typeof AdminAccessRequestsIndexRoute
-  '/_admin/apps/': typeof AdminAppsIndexRoute
   '/_admin/outbound-mail/': typeof AdminOutboundMailIndexRoute
   '/_admin/plans/': typeof AdminPlansIndexRoute
   '/_admin/workspaces/': typeof AdminWorkspacesIndexRoute
@@ -268,14 +241,11 @@ export interface FileRouteTypes {
     | '/auth/sign-out'
     | '/sign-in/$'
     | '/access-requests/$id'
-    | '/apps/$id'
-    | '/apps/new'
     | '/outbound-mail/$workspaceId'
     | '/plans/$id'
     | '/plans/new'
     | '/workspaces/$id'
     | '/access-requests/'
-    | '/apps/'
     | '/outbound-mail/'
     | '/plans/'
     | '/workspaces/'
@@ -295,14 +265,11 @@ export interface FileRouteTypes {
     | '/sign-in/$'
     | '/'
     | '/access-requests/$id'
-    | '/apps/$id'
-    | '/apps/new'
     | '/outbound-mail/$workspaceId'
     | '/plans/$id'
     | '/plans/new'
     | '/workspaces/$id'
     | '/access-requests'
-    | '/apps'
     | '/outbound-mail'
     | '/plans'
     | '/workspaces'
@@ -323,14 +290,11 @@ export interface FileRouteTypes {
     | '/sign-in/$'
     | '/_admin/'
     | '/_admin/access-requests/$id'
-    | '/_admin/apps/$id'
-    | '/_admin/apps/new'
     | '/_admin/outbound-mail/$workspaceId'
     | '/_admin/plans/$id'
     | '/_admin/plans/new'
     | '/_admin/workspaces/$id'
     | '/_admin/access-requests/'
-    | '/_admin/apps/'
     | '/_admin/outbound-mail/'
     | '/_admin/plans/'
     | '/_admin/workspaces/'
@@ -459,27 +423,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAccessRequestsIdRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/_admin/apps/': {
-      id: '/_admin/apps/'
-      path: '/apps'
-      fullPath: '/apps/'
-      preLoaderRoute: typeof AdminAppsIndexRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/_admin/apps/$id': {
-      id: '/_admin/apps/$id'
-      path: '/apps/$id'
-      fullPath: '/apps/$id'
-      preLoaderRoute: typeof AdminAppsIdRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/_admin/apps/new': {
-      id: '/_admin/apps/new'
-      path: '/apps/new'
-      fullPath: '/apps/new'
-      preLoaderRoute: typeof AdminAppsNewRouteImport
-      parentRoute: typeof AdminRoute
-    }
     '/_admin/outbound-mail/': {
       id: '/_admin/outbound-mail/'
       path: '/outbound-mail'
@@ -542,14 +485,11 @@ interface AdminRouteChildren {
   AdminWeldformsRoute: typeof AdminWeldformsRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminAccessRequestsIdRoute: typeof AdminAccessRequestsIdRoute
-  AdminAppsIdRoute: typeof AdminAppsIdRoute
-  AdminAppsNewRoute: typeof AdminAppsNewRoute
   AdminOutboundMailWorkspaceIdRoute: typeof AdminOutboundMailWorkspaceIdRoute
   AdminPlansIdRoute: typeof AdminPlansIdRoute
   AdminPlansNewRoute: typeof AdminPlansNewRoute
   AdminWorkspacesIdRoute: typeof AdminWorkspacesIdRoute
   AdminAccessRequestsIndexRoute: typeof AdminAccessRequestsIndexRoute
-  AdminAppsIndexRoute: typeof AdminAppsIndexRoute
   AdminOutboundMailIndexRoute: typeof AdminOutboundMailIndexRoute
   AdminPlansIndexRoute: typeof AdminPlansIndexRoute
   AdminWorkspacesIndexRoute: typeof AdminWorkspacesIndexRoute
@@ -565,14 +505,11 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminWeldformsRoute: AdminWeldformsRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminAccessRequestsIdRoute: AdminAccessRequestsIdRoute,
-  AdminAppsIdRoute: AdminAppsIdRoute,
-  AdminAppsNewRoute: AdminAppsNewRoute,
   AdminOutboundMailWorkspaceIdRoute: AdminOutboundMailWorkspaceIdRoute,
   AdminPlansIdRoute: AdminPlansIdRoute,
   AdminPlansNewRoute: AdminPlansNewRoute,
   AdminWorkspacesIdRoute: AdminWorkspacesIdRoute,
   AdminAccessRequestsIndexRoute: AdminAccessRequestsIndexRoute,
-  AdminAppsIndexRoute: AdminAppsIndexRoute,
   AdminOutboundMailIndexRoute: AdminOutboundMailIndexRoute,
   AdminPlansIndexRoute: AdminPlansIndexRoute,
   AdminWorkspacesIndexRoute: AdminWorkspacesIndexRoute,

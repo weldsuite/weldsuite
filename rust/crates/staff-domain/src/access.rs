@@ -41,7 +41,7 @@ use weldsuite_emails::{EmailBrand, EmailLocale, SystemEmail, send_system_email};
 use weldsuite_kit::generate_id;
 use weldsuite_ports::DynSystemMail;
 use weldsuite_reach_domain::schemas::{Limits, WELDREACH_APP_CODE, resolve_limits};
-use weldsuite_schema::master::{app_catalog, users, workspace_app_access as access, workspaces};
+use weldsuite_schema::master::{users, workspace_app_access as access, workspaces};
 use weldsuite_schema::tenant::workspace_installed_apps as installed;
 
 use crate::audit::{self, AuditEntry};
@@ -359,7 +359,6 @@ struct SummaryRow {
     workspace_id: String,
     workspace_name: String,
     app_code: String,
-    app_name: String,
     status: String,
     requested_at: Option<OffsetDateTime>,
     reviewed_at: Option<OffsetDateTime>,
@@ -375,8 +374,8 @@ impl From<SummaryRow> for AccessSummary {
             id: row.id,
             workspace_id: row.workspace_id,
             workspace_name: row.workspace_name,
+            app_name: app_name(row.app_code.clone()),
             app_code: row.app_code,
-            app_name: row.app_name,
             status: row.status,
             requested_at: row.requested_at.and_then(utc_seconds),
             reviewed_at: row.reviewed_at.and_then(utc_seconds),
@@ -408,16 +407,13 @@ fn access_workspace() -> RelationDef {
         .into()
 }
 
-/// `leftJoin(appCatalog, eq(appCatalog.code, a.appCode))`.
-fn access_app() -> RelationDef {
-    access::Entity::belongs_to(app_catalog::Entity)
-        .from(access::Column::AppCode)
-        .to(app_catalog::Column::Code)
-        .into()
+/// The App Store's name for an app, else its code.
+fn app_name(app_code: String) -> String {
+    weldsuite_catalogs::store_app(&app_code).map_or(app_code, |app| app.name.clone())
 }
 
-/// The access rows with their workspace and app names (`app_name` falls back
-/// to the code).
+/// The access rows with their workspace names (the app's name is filled in
+/// from the App Store afterwards: [`app_name`]).
 fn with_names() -> Select<access::Entity> {
     access::Entity::find()
         .select_only()
@@ -425,18 +421,10 @@ fn with_names() -> Select<access::Entity> {
         .column(access::Column::WorkspaceId)
         .column_as(workspaces::Column::Name, "workspace_name")
         .column(access::Column::AppCode)
-        .column_as(
-            Expr::from(Func::coalesce([
-                Expr::col((app_catalog::Entity, app_catalog::Column::Name)),
-                Expr::col((access::Entity, access::Column::AppCode)),
-            ])),
-            "app_name",
-        )
         .column(access::Column::Status)
         .column(access::Column::RequestedAt)
         .column(access::Column::ReviewedAt)
         .join(JoinType::InnerJoin, access_workspace())
-        .join(JoinType::LeftJoin, access_app())
 }
 
 /// What [`list`] narrows to.
@@ -534,7 +522,6 @@ struct DetailRow {
     workspace_name: String,
     workspace_slug: String,
     app_code: String,
-    app_name: String,
     status: String,
     request: Option<Value>,
     limits: Option<Value>,
@@ -561,8 +548,8 @@ impl From<DetailRow> for AccessDetail {
             workspace_id: row.workspace_id,
             workspace_name: row.workspace_name,
             workspace_slug: row.workspace_slug,
+            app_name: app_name(row.app_code.clone()),
             app_code: row.app_code,
-            app_name: row.app_name,
             status: row.status,
             request: row.request.filter(|r| !r.is_null()),
             limits: resolve_limits(row.limits.as_ref()),
@@ -710,32 +697,24 @@ async fn refuse(
 
 /// Why a decision is refused before the rules are asked: a deleted
 /// workspace; without an access row, any action but approval
-/// (`refuseWithoutRow`), or approval of an app the catalog doesn't have.
-async fn refusal_before_planning(
-    master: &PgPool,
+/// (`refuseWithoutRow`), or approval of an app the App Store doesn't list.
+fn refusal_before_planning(
     workspace: &WorkspaceRef,
     current: Option<&AccessDetail>,
     action: AccessAction,
     app_code: &str,
-) -> StaffResult<Option<String>> {
+) -> Option<String> {
     if workspace.deleted {
-        return Ok(Some("This workspace has been deleted.".to_owned()));
+        return Some("This workspace has been deleted.".to_owned());
     }
     if current.is_some() {
-        return Ok(None);
+        return None;
     }
     if action != AccessAction::Approve {
-        return Ok(Some(NOT_FOUND.to_owned()));
+        return Some(NOT_FOUND.to_owned());
     }
-    let known = app_catalog::Entity::find()
-        .select_only()
-        .column(app_catalog::Column::Id)
-        .filter(app_catalog::Column::Code.eq(app_code))
-        .into_tuple::<String>()
-        .one(&orm(master))
-        .await?
-        .is_some();
-    Ok((!known).then(|| format!("Unknown app \"{app_code}\".")))
+    let known = weldsuite_catalogs::store_app(app_code).is_some();
+    (!known).then(|| format!("Unknown app \"{app_code}\"."))
 }
 
 /// Approve, reject, suspend, unsuspend or revoke, as the console's
@@ -765,9 +744,7 @@ pub async fn decide(
         details: Some(json!({ "appCode": app_code })),
     };
     let current = get(master, &workspace.id, app_code).await?;
-    if let Some(message) =
-        refusal_before_planning(master, &workspace, current.as_ref(), action, app_code).await?
-    {
+    if let Some(message) = refusal_before_planning(&workspace, current.as_ref(), action, app_code) {
         return Err(refuse(master, &entry, dry_run, message).await);
     }
 

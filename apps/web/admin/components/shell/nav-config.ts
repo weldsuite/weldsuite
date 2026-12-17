@@ -11,7 +11,6 @@ import {
   MailWarning,
   History,
   ListTree,
-  Package,
   PackagePlus,
   ShieldCheck,
   UserCog,
@@ -71,7 +70,6 @@ export function getNavAreas(): NavArea[] {
       {
         group: t.jumpToGroup,
         items: [
-          { title: t.appCatalog, href: '/apps', icon: Package },
           { title: t.accessRequests, href: '/access-requests', icon: ShieldCheck },
           { title: t.warmupNetwork, href: '/warmup', icon: Flame },
           { title: t.outboundMail, href: '/outbound-mail', icon: MailWarning },
@@ -83,21 +81,6 @@ export function getNavAreas(): NavArea[] {
           { title: billing.activity, href: '/activity', icon: History },
           { title: billing.staff, href: '/staff', icon: UserCog },
           { title: billing.flags, href: '/flags', icon: Flag },
-        ],
-      },
-    ],
-  },
-  {
-    key: 'apps',
-    name: t.appCatalog,
-    icon: Package,
-    href: '/apps',
-    groups: [
-      {
-        group: t.catalogGroup,
-        items: [
-          { title: t.allApps, href: '/apps', icon: ListTree },
-          { title: t.newApp, href: '/apps/new', icon: PackagePlus },
         ],
       },
     ],

@@ -11,8 +11,6 @@ describe('getNavAreas', () => {
     expect(hrefs()).toEqual(
       expect.arrayContaining([
         '/',
-        '/apps',
-        '/apps/new',
         '/access-requests',
         '/warmup',
         '/outbound-mail',
@@ -38,7 +36,7 @@ describe('getNavAreas', () => {
 
 describe('getActiveArea', () => {
   it('finds the area of a nested page, and of a path it also matches', () => {
-    expect(getActiveArea('/apps/new').key).toBe('apps');
+    expect(getActiveArea('/plans/new').key).toBe('billing');
     expect(getActiveArea('/activity').key).toBe('billing');
     expect(getActiveArea('/domain-pricing').key).toBe('domain-pricing');
   });
@@ -50,8 +48,8 @@ describe('getActiveArea', () => {
 
 describe('isItemActive', () => {
   it('matches exactly or a deeper page, never the root on another page', () => {
-    expect(isItemActive('/apps', '/apps')).toBe(true);
-    expect(isItemActive('/apps/app_1', '/apps')).toBe(true);
-    expect(isItemActive('/apps', '/')).toBe(false);
+    expect(isItemActive('/plans', '/plans')).toBe(true);
+    expect(isItemActive('/plans/plan_1', '/plans')).toBe(true);
+    expect(isItemActive('/plans', '/')).toBe(false);
   });
 });

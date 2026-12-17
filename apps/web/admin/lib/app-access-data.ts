@@ -2,6 +2,7 @@ import '@tanstack/react-start/server-only';
 
 import { and, asc, desc, eq, gte, ilike, isNull, or, sql, type SQL } from 'drizzle-orm';
 import type { AppAccessRequestDetails } from '@weldsuite/db/schema/master';
+import { APP_STORE, appStoreListing } from '@weldsuite/permissions/app-store';
 import { getMasterDb, getTenantDbForWorkspace, masterSchema, schema } from './db';
 import {
   EMPTY_USAGE,
@@ -12,7 +13,12 @@ import {
   type WeldReachLimits,
 } from './app-access';
 
-const { workspaceAppAccess, workspaces, appCatalog, users } = masterSchema;
+const { workspaceAppAccess, workspaces, users } = masterSchema;
+
+/** The App Store's name for an app, else its code. */
+function appName(appCode: string): string {
+  return appStoreListing(appCode)?.name ?? appCode;
+}
 
 /** One row of the Access requests list. */
 export interface AccessRequestSummary {
@@ -101,7 +107,6 @@ export async function listAccessRequests(filters: AccessRequestFilters = {}): Pr
       workspaceId: workspaceAppAccess.workspaceId,
       workspaceName: workspaces.name,
       appCode: workspaceAppAccess.appCode,
-      appName: appCatalog.name,
       status: workspaceAppAccess.status,
       request: workspaceAppAccess.request,
       requestedAt: workspaceAppAccess.requestedAt,
@@ -109,7 +114,6 @@ export async function listAccessRequests(filters: AccessRequestFilters = {}): Pr
     })
     .from(workspaceAppAccess)
     .innerJoin(workspaces, eq(workspaces.id, workspaceAppAccess.workspaceId))
-    .leftJoin(appCatalog, eq(appCatalog.code, workspaceAppAccess.appCode))
     .where(conditions.length ? and(...conditions) : undefined)
     // Oldest open request first when working through the queue; newest first elsewhere.
     .orderBy(
@@ -122,7 +126,7 @@ export async function listAccessRequests(filters: AccessRequestFilters = {}): Pr
     workspaceId: row.workspaceId,
     workspaceName: row.workspaceName,
     appCode: row.appCode,
-    appName: row.appName ?? row.appCode,
+    appName: appName(row.appCode),
     status: row.status,
     requestedAt: iso(row.requestedAt),
     reviewedAt: iso(row.reviewedAt),
@@ -152,7 +156,6 @@ const detailColumns = {
   workspaceSlug: workspaces.slug,
   clerkOrgId: workspaces.clerkOrgId,
   appCode: workspaceAppAccess.appCode,
-  appName: appCatalog.name,
   status: workspaceAppAccess.status,
   request: workspaceAppAccess.request,
   limits: workspaceAppAccess.limits,
@@ -179,7 +182,7 @@ function toDetail(row: DetailRow): AppAccessDetail {
     workspaceSlug: row.workspaceSlug,
     clerkOrgId: row.clerkOrgId,
     appCode: row.appCode,
-    appName: row.appName ?? row.appCode,
+    appName: appName(row.appCode),
     status: row.status,
     request: row.request ?? null,
     limits: resolveLimits(stored),
@@ -203,7 +206,6 @@ function detailQuery() {
     .select(detailColumns)
     .from(workspaceAppAccess)
     .innerJoin(workspaces, eq(workspaces.id, workspaceAppAccess.workspaceId))
-    .leftJoin(appCatalog, eq(appCatalog.code, workspaceAppAccess.appCode))
     .leftJoin(users, eq(users.id, workspaceAppAccess.requestedBy));
 }
 
@@ -222,19 +224,12 @@ export async function getAppAccess(workspaceId: string, appCode: string): Promis
 }
 
 /**
- * Every on-request app (`app_catalog.requires_approval`, plus any app this
- * workspace already has a row for) with the workspace's access to it.
+ * Every on-request app (the App Store's `requiresApproval` listings, plus any
+ * app this workspace already has a row for) with the workspace's access to it.
  */
 export async function listWorkspaceAppAccess(workspaceId: string): Promise<WorkspaceAppAccessEntry[]> {
-  const db = getMasterDb();
-  const [apps, rows] = await Promise.all([
-    db
-      .select({ code: appCatalog.code, name: appCatalog.name })
-      .from(appCatalog)
-      .where(and(eq(appCatalog.requiresApproval, true), eq(appCatalog.isActive, true)))
-      .orderBy(asc(appCatalog.sortOrder), asc(appCatalog.name)),
-    detailQuery().where(eq(workspaceAppAccess.workspaceId, workspaceId)),
-  ]);
+  const apps = APP_STORE.filter((app) => app.requiresApproval);
+  const rows = await detailQuery().where(eq(workspaceAppAccess.workspaceId, workspaceId));
 
   const byCode = new Map(rows.map((row) => [row.appCode, toDetail(row)]));
   const entries: WorkspaceAppAccessEntry[] = apps.map((app) => ({
@@ -242,7 +237,7 @@ export async function listWorkspaceAppAccess(workspaceId: string): Promise<Works
     appName: app.name,
     access: byCode.get(app.code) ?? null,
   }));
-  // A row for an app that is no longer on request (or inactive) still shows, so access is never hidden.
+  // A row for an app that is no longer on request still shows, so access is never hidden.
   for (const [code, access] of byCode) {
     if (!entries.some((e) => e.appCode === code)) entries.push({ appCode: code, appName: access.appName, access });
   }

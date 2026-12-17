@@ -2,8 +2,10 @@
 //! and its access requests (`routes/app-access`, `services/app-access.ts`):
 //! the first-party app store.
 //!
-//! - `GET /`, `GET /:code`: published apps (master `app_catalog`) with whether
-//!   this workspace installed them; apps on request only also carry the
+//! - `GET /`, `GET /:code`: the apps the App Store lists, with whether this
+//!   workspace installed them. The store is code, not a table: its listings
+//!   are `weldsuite_catalogs::app_store`, exported from
+//!   `packages/core/permissions/src/app-store.ts`; apps on request only also carry the
 //!   workspace's access status. Codes go out as the mobile app's legacy codes
 //!   (`helpdesk`, `mail`) unless `?codes=canonical`.
 //! - `GET /categories`, `GET /beta`.
@@ -31,10 +33,11 @@ use http::StatusCode;
 use sea_orm::ActiveValue::Set;
 use sea_orm::sea_query::{Expr, IntoCondition, OnConflict};
 use sea_orm::{
-    ColumnTrait, Condition, DbErr, EntityTrait, FromQueryResult, JoinType, QueryFilter, QueryOrder,
+    ColumnTrait, Condition, DbErr, EntityTrait, FromQueryResult, JoinType, QueryFilter,
     QuerySelect, RelationDef,
 };
 use serde_json::{Map, Value, json};
+use weldsuite_catalogs::{StoreApp, app_store, store_app};
 use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_events::iso_timestamp;
 use weldsuite_kit::validation::Format;
@@ -43,8 +46,7 @@ use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_ports::DynCache;
 use weldsuite_schema::master::{
-    app_catalog as catalog, partners, workspace_app_access as app_access,
-    workspace_licences as licences, workspaces,
+    partners, workspace_app_access as app_access, workspace_licences as licences, workspaces,
 };
 use weldsuite_schema::tenant::{
     workspace_installed_apps as installed, workspace_members as members,
@@ -137,50 +139,53 @@ async fn statuses_for(
     }
 }
 
-/// `toCatalogItem`.
+/// `toCatalogItem`. The code stands in for the listing's id: the store is
+/// code, so a listing has no row.
 fn catalog_item(
-    app: &Value,
+    app: &StoreApp,
     installed: bool,
     statuses: Option<&HashMap<String, String>>,
     query: Option<&str>,
 ) -> Value {
-    let code = app["code"].as_str().unwrap_or_default();
-    let or_empty = |value: &Value| {
-        if value.is_null() {
-            json!([])
-        } else {
-            value.clone()
-        }
-    };
-    let requires_approval = app["requiresApproval"].as_bool().unwrap_or(false);
     let mut item = json!({
-        "id": app["id"],
-        "code": emit_code(query, code),
-        "name": app["name"],
-        "description": app["description"],
-        "icon": app["icon"],
-        "category": app["category"],
-        "path": app["path"],
-        "overview": app["overview"],
-        "features": or_empty(&app["features"]),
-        "howItWorks": or_empty(&app["howItWorks"]),
-        "version": app["version"],
-        "provider": app["provider"],
+        "id": app.code,
+        "code": emit_code(query, &app.code),
+        "name": app.name,
+        "description": app.description,
+        "icon": app.icon,
+        "category": app.category,
+        "path": app.path,
+        "overview": app.overview,
+        "features": app.features,
+        "howItWorks": app.how_it_works,
+        "version": app.version,
+        "provider": app.provider,
         "isInstalled": installed,
-        "verified": app["verified"],
-        "releasedAt": app["releasedAt"],
-        "websiteUrl": app["websiteUrl"],
-        "documentationUrl": app["documentationUrl"],
-        "contactUrl": app["contactUrl"],
-        "requiresApproval": requires_approval,
+        "verified": app.verified,
+        "releasedAt": released_at(&app.released_at),
+        "websiteUrl": app.website_url,
+        "documentationUrl": app.documentation_url,
+        "contactUrl": app.contact_url,
+        "screenshots": app
+            .screenshots
+            .iter()
+            .map(|shot| json!({ "url": shot.url, "altText": shot.alt }))
+            .collect::<Vec<_>>(),
+        "requiresApproval": app.requires_approval,
     });
-    if requires_approval {
+    if app.requires_approval {
         let status = statuses
-            .and_then(|s| s.get(code))
+            .and_then(|s| s.get(&app.code))
             .map_or("none", String::as_str);
         item["accessStatus"] = json!(status);
     }
     item
+}
+
+/// A listing's release date as the catalog table's timestamp went out
+/// (`2024-02-12T00:00:00.000Z`).
+fn released_at(date: &str) -> String {
+    format!("{date}T00:00:00.000Z")
 }
 
 async fn list(
@@ -191,12 +196,6 @@ async fn list(
     let master = caller.master(&state);
     let result: Result<Value, DbErr> = async {
         let statuses = statuses_for(&caller, &master).await?;
-        let apps = catalog::Entity::find()
-            .filter(catalog::Column::IsActive.eq(true))
-            .filter(catalog::Column::IsPublished.eq(true))
-            .order_by_asc(catalog::Column::SortOrder)
-            .all(&orm(&master))
-            .await?;
         let installed: HashSet<String> = installed::Entity::find()
             .select_only()
             .column(installed::Column::AppCode)
@@ -207,17 +206,17 @@ async fn list(
             .await?
             .into_iter()
             .collect();
-        let mut items = Vec::with_capacity(apps.len());
-        for app in apps {
-            let app = js(app)?;
-            let code = app["code"].as_str().unwrap_or_default();
-            items.push(catalog_item(
-                &app,
-                installed.contains(code),
-                statuses.as_ref(),
-                query.as_deref(),
-            ));
-        }
+        let items = app_store()
+            .iter()
+            .map(|app| {
+                catalog_item(
+                    app,
+                    installed.contains(&app.code),
+                    statuses.as_ref(),
+                    query.as_deref(),
+                )
+            })
+            .collect();
         Ok(Value::Array(items))
     }
     .await;
@@ -235,55 +234,24 @@ fn locale_compare(a: &str, b: &str) -> Ordering {
         .then_with(|| b.cmp(a))
 }
 
-async fn categories(caller: Caller, State(state): State<CoreTeamState>) -> Response {
-    let master = caller.master(&state);
-    let rows: Result<Vec<String>, DbErr> = catalog::Entity::find()
-        .select_only()
-        .column(catalog::Column::Category)
-        .filter(catalog::Column::IsActive.eq(true))
-        .filter(catalog::Column::IsPublished.eq(true))
-        .into_tuple()
-        .all(&orm(&master))
-        .await;
-    match rows {
-        Ok(rows) => {
-            let mut seen = HashSet::new();
-            let mut categories: Vec<String> = rows
-                .into_iter()
-                .filter(|c| !c.is_empty() && seen.insert(c.clone()))
-                .collect();
-            categories.sort_by(|a, b| locale_compare(a, b));
-            Data(json!(categories)).into_response()
-        }
-        Err(error) => TeamError::Database(error).respond(),
-    }
+async fn categories(_caller: Caller) -> Response {
+    let mut seen = HashSet::new();
+    let mut categories: Vec<&str> = app_store()
+        .iter()
+        .map(|app| app.category.as_str())
+        .filter(|category| !category.is_empty() && seen.insert(*category))
+        .collect();
+    categories.sort_by(|a, b| locale_compare(a, b));
+    Data(json!(categories)).into_response()
 }
 
-async fn beta(caller: Caller, State(state): State<CoreTeamState>) -> Response {
-    let master = caller.master(&state);
-    let rows: Result<Vec<String>, DbErr> = catalog::Entity::find()
-        .select_only()
-        .column(catalog::Column::Code)
-        .filter(catalog::Column::IsActive.eq(true))
-        .filter(catalog::Column::IsBeta.eq(true))
-        .into_tuple()
-        .all(&orm(&master))
-        .await;
-    match rows {
-        Ok(codes) => Data(json!(codes)).into_response(),
-        Err(error) => TeamError::Database(error).respond(),
-    }
-}
-
-async fn published_app(master: &PgPool, code: &str) -> Result<Option<Value>, DbErr> {
-    catalog::Entity::find()
-        .filter(catalog::Column::Code.eq(code))
-        .filter(catalog::Column::IsActive.eq(true))
-        .filter(catalog::Column::IsPublished.eq(true))
-        .one(&orm(master))
-        .await?
-        .map(js)
-        .transpose()
+async fn beta(_caller: Caller) -> Response {
+    let codes: Vec<&str> = app_store()
+        .iter()
+        .filter(|app| app.beta)
+        .map(|app| app.code.as_str())
+        .collect();
+    Data(json!(codes)).into_response()
 }
 
 /// The installation `GET /:code` adds: `{ id, installedAt, settings }`.
@@ -306,7 +274,7 @@ async fn detail(
     let master = caller.master(&state);
     let result: Result<Option<Value>, DbErr> = async {
         let statuses = statuses_for(&caller, &master).await?;
-        let Some(app) = published_app(&master, &code).await? else {
+        let Some(app) = store_app(&code) else {
             return Ok(None);
         };
         let installation = installed::Entity::find()
@@ -325,7 +293,7 @@ async fn detail(
             .map(js)
             .transpose()?;
         let mut item = catalog_item(
-            &app,
+            app,
             installation.is_some(),
             statuses.as_ref(),
             query.as_deref(),
@@ -444,14 +412,7 @@ async fn missing_access(
     org_ref: Option<&str>,
     app_code: &str,
 ) -> Result<Option<String>, DbErr> {
-    let requires: Option<bool> = catalog::Entity::find()
-        .select_only()
-        .column(catalog::Column::RequiresApproval)
-        .filter(catalog::Column::Code.eq(app_code))
-        .into_tuple()
-        .one(&orm(master))
-        .await?;
-    if requires != Some(true) {
+    if !store_app(app_code).is_some_and(|app| app.requires_approval) {
         return Ok(None);
     }
     let Some(org) = org_ref else {
@@ -553,16 +514,7 @@ async fn install_app(
     }
     let settings = install_settings(body)?;
 
-    let listed: Option<String> = catalog::Entity::find()
-        .select_only()
-        .column(catalog::Column::Code)
-        .filter(catalog::Column::Code.eq(app_code))
-        .filter(catalog::Column::IsActive.eq(true))
-        .filter(catalog::Column::IsPublished.eq(true))
-        .into_tuple()
-        .one(&orm(&master))
-        .await?;
-    if listed.is_none() {
+    if store_app(app_code).is_none() {
         return Err(ApiError::not_found("App", Some(app_code)).into());
     }
 
@@ -989,16 +941,7 @@ async fn file_request(
             .with_message("Only workspace admins can request access to an app")
             .into());
     }
-    let requestable: Option<String> = catalog::Entity::find()
-        .select_only()
-        .column(catalog::Column::Id)
-        .filter(catalog::Column::Code.eq(app_code))
-        .filter(catalog::Column::IsActive.eq(true))
-        .filter(catalog::Column::RequiresApproval.eq(true))
-        .into_tuple()
-        .one(&orm(&master))
-        .await?;
-    if requestable.is_none() {
+    if !store_app(app_code).is_some_and(|app| app.requires_approval) {
         return Err(ApiError::not_found("App", Some(app_code)).into());
     }
     if let Some(refusal) = licence_refusal(&master, Some(org), app_code).await? {
