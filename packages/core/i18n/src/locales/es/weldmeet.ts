@@ -640,6 +640,11 @@ export const weldmeet = {
     joiningInfoTitle: 'Reunión de WeldMeet',
     joiningInfoJoin: 'Unirse',
     joiningInfoMeetingId: 'ID de reunión',
+    waitingForOthers: 'Esperando a que se unan los demás',
+    connecting: 'Conectando…',
+    youArePresenting: 'Estás presentando',
+    screenOf: 'Pantalla de {name}',
+    moreParticipants: '+{count}',
   },
   permissionHelp: {
     microphoneTitle: 'Acceso al micrófono bloqueado',

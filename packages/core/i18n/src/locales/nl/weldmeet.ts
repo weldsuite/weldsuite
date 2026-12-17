@@ -635,6 +635,11 @@ export const weldmeet = {
     joiningInfoTitle: 'WeldMeet-vergadering',
     joiningInfoJoin: 'Deelnemen',
     joiningInfoMeetingId: 'Vergader-ID',
+    waitingForOthers: 'Wachten tot anderen deelnemen',
+    connecting: 'Verbinden…',
+    youArePresenting: 'Je presenteert',
+    screenOf: 'Scherm van {name}',
+    moreParticipants: '+{count}',
   },
   /** Getoond wanneer de browser microfoon / camera blokkeert. `{device}` is de
    *  apparaatnaam zoals de site-instellingen van de browser die tonen. */

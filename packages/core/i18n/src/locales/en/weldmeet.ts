@@ -634,6 +634,11 @@ export const weldmeet = {
     joiningInfoTitle: 'WeldMeet meeting',
     joiningInfoJoin: 'Join',
     joiningInfoMeetingId: 'Meeting ID',
+    waitingForOthers: 'Waiting for others to join',
+    connecting: 'Connecting…',
+    youArePresenting: 'You are presenting',
+    screenOf: "{name}'s screen",
+    moreParticipants: '+{count}',
   },
   /** Shown when the browser blocks mic / camera access. `{device}` is the
    *  device name as the browser's site settings show it. */

@@ -122,7 +122,7 @@ function drawCell(ctx: CanvasRenderingContext2D, cell: PipCardCell, x: number, y
   roundedRect(ctx, x, y, w, h, 14);
   ctx.fill();
 
-  const nameSize = large ? 28 : 22;
+  const nameSize = large ? 34 : 26;
   const box = Math.min(w, h) * (large ? 0.34 : 0.4);
   const blockHeight = box + 16 + nameSize;
   const boxX = x + (w - box) / 2;
@@ -161,21 +161,21 @@ export function drawPipCard(ctx: CanvasRenderingContext2D, state: PipCardState) 
 
   // Header: title on the left, running time on the right.
   ctx.textBaseline = 'middle';
-  ctx.font = `500 24px ${FONT}`;
+  ctx.font = `500 28px ${FONT}`;
   ctx.textAlign = 'right';
   ctx.fillStyle = '#9aa0a6';
   const time = formatDuration(state.duration);
-  ctx.fillText(time, W - pad, 38);
+  ctx.fillText(time, W - pad, 40);
   const timeWidth = ctx.measureText(time).width;
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ffffff';
-  ctx.font = `600 26px ${FONT}`;
-  fillTextFit(ctx, state.title, pad, 38, W - pad * 3 - timeWidth);
+  ctx.font = `600 30px ${FONT}`;
+  fillTextFit(ctx, state.title, pad, 40, W - pad * 3 - timeWidth);
 
   // People: one big card, two side by side, or two by two.
   const cells = state.cells.slice(0, 4);
-  const top = 72;
-  const bottom = H - (state.note ? 60 : 24);
+  const top = 78;
+  const bottom = H - (state.note ? 66 : 24);
   const cols = cells.length <= 1 ? 1 : 2;
   const rows = cells.length <= 2 ? 1 : 2;
   const gap = 12;
@@ -188,20 +188,20 @@ export function drawPipCard(ctx: CanvasRenderingContext2D, state: PipCardState) 
   });
 
   if (state.moreLabel) {
-    ctx.font = `600 20px ${FONT}`;
+    ctx.font = `600 24px ${FONT}`;
     const w = ctx.measureText(state.moreLabel).width + 28;
     ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
-    roundedRect(ctx, W - pad - w - 10, top + 10, w, 36, 18);
+    roundedRect(ctx, W - pad - w - 10, top + 10, w, 40, 20);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
-    ctx.fillText(state.moreLabel, W - pad - 10 - w / 2, top + 28);
+    ctx.fillText(state.moreLabel, W - pad - 10 - w / 2, top + 30);
   }
 
   if (state.note) {
-    ctx.font = `500 22px ${FONT}`;
+    ctx.font = `500 26px ${FONT}`;
     ctx.fillStyle = '#bdc1c6';
     ctx.textAlign = 'center';
-    fillTextFit(ctx, state.note, W / 2, H - 32, W - pad * 2);
+    fillTextFit(ctx, state.note, W / 2, H - 34, W - pad * 2);
   }
 }

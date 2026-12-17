@@ -7,6 +7,8 @@
 /** The fields of a call participant the layout reads. */
 export interface PipLayoutPeer {
   id: string;
+  videoEnabled?: boolean;
+  videoTrack?: MediaStreamTrack | null;
   screenShareEnabled?: boolean;
   screenShareTracks?: { video?: MediaStreamTrack | null } | null;
 }
@@ -57,4 +59,35 @@ export function selectPipLayout<P extends PipLayoutPeer>(
   const tiles: PipLayoutTile<P>[] = visible.map((peer) => ({ peer, isSelf: false }));
   if (self) tiles.push({ peer: self, isSelf: true });
   return { kind: 'grid', tiles, hidden: remotes.length - visible.length };
+}
+
+/** A participant's camera track while it is on. */
+function cameraTrack(peer: PipLayoutPeer | null | undefined): MediaStreamTrack | null {
+  return peer?.videoEnabled ? peer.videoTrack ?? null : null;
+}
+
+/**
+ * The one video a plain (video-element) picture-in-picture window can show
+ * for a layout: the presenter's screen, else the camera of the person on the
+ * stage (the active speaker in a grid, else the first remote with a camera).
+ * Null when nobody on the stage has a camera on: the PiP then shows a drawn
+ * card of the call instead.
+ */
+export function pickPipVideoTrack<P extends PipLayoutPeer>(
+  layout: PipLayout<P>,
+  activeSpeakerId: string | null | undefined,
+): MediaStreamTrack | null {
+  switch (layout.kind) {
+    case 'screen':
+      return layout.presenter.screenShareTracks?.video ?? null;
+    case 'solo':
+      return cameraTrack(layout.self);
+    case 'duo':
+      return cameraTrack(layout.main);
+    case 'grid': {
+      const remotes = layout.tiles.filter((tile) => !tile.isSelf).map((tile) => tile.peer);
+      const speaker = activeSpeakerId ? remotes.find((p) => p.id === activeSpeakerId) : undefined;
+      return cameraTrack(speaker) ?? remotes.map(cameraTrack).find((track) => track !== null) ?? null;
+    }
+  }
 }
