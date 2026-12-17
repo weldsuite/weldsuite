@@ -1234,7 +1234,7 @@ export const sweep = {
       low: 'Baja',
       medium: 'Media',
       high: 'Alta',
-      urgent: 'Urgent',
+      urgent: 'Urgente',
       critical: 'Crítica',
       none: 'Ninguna',
     },

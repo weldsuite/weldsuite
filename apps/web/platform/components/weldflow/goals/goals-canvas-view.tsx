@@ -2225,7 +2225,7 @@ export function GoalsCanvasView({ projectId, initialGoalsData, initialTasks = []
             'not-started': 'todo',
           };
           const priorityMap: Record<string, CrmTask['priority']> = {
-            low: 'low', medium: 'medium', high: 'high', critical: 'high',
+            low: 'low', medium: 'medium', high: 'high', critical: 'critical',
           };
           return {
             id: goalForPanel.id,

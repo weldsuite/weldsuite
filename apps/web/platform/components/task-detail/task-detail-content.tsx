@@ -126,7 +126,20 @@ const priorityConfig = {
   'low': { color: 'bg-gray-100 dark:bg-secondary text-gray-600 dark:text-muted-foreground' },
   'medium': { color: 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400' },
   'high': { color: 'bg-orange-50 dark:bg-orange-950 text-orange-600 dark:text-orange-400' },
+  'urgent': { color: 'bg-red-50 dark:bg-red-950 text-red-600 dark:text-red-400' },
+  'critical': { color: 'bg-red-50 dark:bg-red-950 text-red-600 dark:text-red-400' },
 };
+
+/** Every priority the panel shows, as the task lists do. */
+export const TASK_PANEL_PRIORITIES = ['low', 'medium', 'high', 'urgent', 'critical'] as const;
+
+/**
+ * What the priority picker offers, as before. "urgent" and "critical" come
+ * from WeldFlow's lists, an import or an agent: the panel shows them, and
+ * picking another priority replaces them. Goals and CRM tasks have neither.
+ */
+const PRIORITY_CHOICES = ['low', 'medium', 'high'] as const;
+type PickablePriority = (typeof PRIORITY_CHOICES)[number];
 
 // Repeat configuration
 const repeatOrder = ['daily', 'weekly', 'biweekly', 'monthly', 'yearly'] as const;
@@ -223,6 +236,8 @@ function useTaskPriorityLabels(t: (path: string, params?: Record<string, unknown
     low: t('sweep.shared.taskPriority.low'),
     medium: t('sweep.shared.taskPriority.medium'),
     high: t('sweep.shared.taskPriority.high'),
+    urgent: t('sweep.shared.taskPriority.urgent'),
+    critical: t('sweep.shared.taskPriority.critical'),
   };
 }
 
@@ -541,7 +556,7 @@ export interface TaskUpdateData {
   status?: Task['status'];
   /** The project stage picked with the status; the API keeps task and stage in step. */
   stageId?: string;
-  priority?: NonNullable<Task['priority']>;
+  priority?: PickablePriority;
   /** `null` clears the date (`undefined` means "leave it alone"). */
   dueDate?: Date | null;
   startDate?: Date | null;
@@ -748,7 +763,7 @@ function PriorityField({ task, onUpdate }: Readonly<{ task: Task; onUpdate: (tas
   const t = useTranslations();
   const priorityLabels = useTaskPriorityLabels(t);
   const [open, setOpen] = useState(false);
-  const pick = (priority: Task['priority']) => {
+  const pick = (priority: PickablePriority) => {
     setOpen(false);
     onUpdate(task.id, { priority });
   };
@@ -777,13 +792,13 @@ function PriorityField({ task, onUpdate }: Readonly<{ task: Task; onUpdate: (tas
           <Command className="outline-hidden">
             <CommandList>
               <CommandGroup>
-                {Object.keys(priorityConfig).map((key) => (
+                {PRIORITY_CHOICES.map((key) => (
                   <CommandItem
                     key={key}
                     value={key}
-                    onSelect={() => pick(key as Task['priority'])}
+                    onSelect={() => pick(key)}
                   >
-                    {priorityLabels[key as keyof typeof priorityLabels]}
+                    {priorityLabels[key]}
                     <PickerCheck selected={task.priority === key} />
                   </CommandItem>
                 ))}
