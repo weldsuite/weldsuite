@@ -423,7 +423,7 @@ impl Woo {
             ("Accept".to_owned(), "application/json".to_owned()),
             (
                 "User-Agent".to_owned(),
-                "WeldSuite-WooCommerce/1.0 (+https://weldsuite.org)".to_owned(),
+                "WeldSuite-WooCommerce/1.0 (+https://weldsuite.eu)".to_owned(),
             ),
         ];
         if auth == Auth::Basic {
@@ -992,7 +992,7 @@ impl Picqer {
             ("Accept".to_owned(), "application/json".to_owned()),
             (
                 "User-Agent".to_owned(),
-                "WeldSuite Picqer Connector (weldsuite.com)".to_owned(),
+                "WeldSuite Picqer Connector (weldsuite.eu)".to_owned(),
             ),
         ];
         if body.is_some() {

@@ -7,7 +7,7 @@ import WeldUI
 enum FlowPages {
     static let privacy = URL(string: "https://www.weldsuite.eu/privacy")
     static let terms = URL(string: "https://www.weldsuite.eu/terms")
-    static let support = URL(string: "mailto:privacy@weldsuite.com?subject=Privacy%20Inquiry")
+    static let support = URL(string: "mailto:privacy@weldsuite.eu?subject=Privacy%20Inquiry")
 }
 
 /// Tapping the theme row steps through the same three choices as Settings.

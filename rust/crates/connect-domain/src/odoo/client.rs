@@ -45,7 +45,7 @@ use crate::clients::{
 };
 use crate::provider::Tested;
 
-const USER_AGENT: &str = "WeldSuite Odoo Connector (weldsuite.com)";
+const USER_AGENT: &str = "WeldSuite Odoo Connector (weldsuite.eu)";
 /// Appended to an authentication failure on an Odoo Online host.
 pub const ONLINE_PLAN_HINT: &str = "On Odoo Online, external API access needs the Custom plan.";
 

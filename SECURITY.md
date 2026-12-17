@@ -9,7 +9,7 @@ We take the security of WeldSuite seriously. Because this platform handles custo
 Instead, use one of these private channels:
 
 1. **GitHub private vulnerability reporting** (preferred): go to the **Security** tab of this repository and click **Report a vulnerability**. This opens a private advisory visible only to you and the maintainers.
-2. **Email:** send details to **security@weldsuite.org**. If you'd like to encrypt your report, ask for a PGP key first.
+2. **Email:** send details to **security@weldsuite.eu**. If you'd like to encrypt your report, ask for a PGP key first.
 
 Please include, as far as you can:
 

@@ -2068,7 +2068,7 @@ export function BillingSettingsSection() {
   const handleSelectPlan = (plan: Billing.BillingPlan) => {
     // Enterprise requires contact
     if (plan.requiresContact) {
-      window.open('mailto:sales@weldsuite.com?subject=Enterprise%20Plan%20Inquiry', '_blank');
+      window.open('mailto:sales@weldsuite.eu?subject=Enterprise%20Plan%20Inquiry', '_blank');
       return;
     }
 
