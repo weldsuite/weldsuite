@@ -217,6 +217,18 @@ pub fn member_preset(is_host: bool, captions: bool) -> &'static str {
     }
 }
 
+/// `rtkPreset(waiting ? 'GUEST_WAITING' : 'GUEST', { captions })`: the preset of
+/// a guest without an account. `waiting` drops them into the room's waiting
+/// room until the host admits them.
+pub fn guest_preset(waiting: bool, captions: bool) -> &'static str {
+    match (waiting, captions) {
+        (false, false) => GUEST_PRESET,
+        (false, true) => GUEST_CAPTIONS_PRESET,
+        (true, false) => GUEST_WAITING_PRESET,
+        (true, true) => GUEST_WAITING_CAPTIONS_PRESET,
+    }
+}
+
 /// `buildAiConfig(opts)`: the `ai_config` fragment, or `None` when nothing
 /// is set.
 fn ai_config(options: &RoomOptions) -> Option<Value> {

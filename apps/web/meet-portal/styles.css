@@ -1,0 +1,22 @@
+@import "@weldsuite/ui/globals.css";
+@import "@fontsource-variable/inter";
+
+/* The meeting room's components live in @weldsuite/weldmeet-ui. */
+@source "../../../packages/design/weldmeet-ui/src/**/*.{ts,tsx}";
+
+/* Tailwind finds class names by scanning this folder, minus what .gitignore
+   lists. The image build (rust/Dockerfile) has no .gitignore, so the server
+   build would also scan the client build's output in dist/, make different
+   CSS, and link a stylesheet under a hash the client never wrote. */
+@source not "./dist";
+
+body {
+  font-family: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* The camera preview shows you as a mirror does. */
+video.self-view {
+  transform: scaleX(-1);
+}

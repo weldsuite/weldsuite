@@ -120,7 +120,10 @@ without a carrier. The rebuild goes into `rust/modules/commerce`.
   link from the e-mail; ADR BOOKS-014), `bound-portal` (3034, WeldBound's
   pages on the link domain: unsubscribe, email preferences and the double
   opt-in confirmation, by the token in the campaign link; it passes
-  `/public/bound/*` on to the server) and `docs` (3010, the help site at
+  `/public/bound/*` on to the server), `meet-portal` (3036, WeldMeet's guest
+  page at `meet.<domain>`: a guest joins a meeting from its link with a name
+  and an email, through the server's `/public/meet/*`; ADR MEET-009) and
+  `docs` (3010, the help site at
   `help.<domain>` (help.weldsuite.eu): Markdoc guides under
   `src/content`, compiled at build time) and `api-docs` (3009, the public
   API reference at `docs.<domain>` (docs.weldsuite.eu): MDX pages under
@@ -344,7 +347,7 @@ is stale. The catalogs only the backend reads (`api-modules.json`,
   API's error messages (`api-errors*.ts`; `pnpm rust:i18n` fails on a Rust
   message without them), the portals' strings (`sign-portal.ts`,
   `pay-portal.ts`, `forms-portal.ts`, `bound-portal.ts`,
-  `present-portal.ts`) and the helpdesk widget's
+  `present-portal.ts`, `meet-portal.ts`) and the helpdesk widget's
   (`apps/web/helpdesk-widget/src/locales`). What does not load the catalogs
   (the portals, the widget, the system emails, the mobile apps, whose
   strings are `en` and `nl` by hand, and the WeldPass extension, `en` and

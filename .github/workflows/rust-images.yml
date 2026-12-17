@@ -7,6 +7,7 @@ name: Rust images
 #   ghcr.io/weldsuite/weldsuite-forms-portal:sha-<same>
 #   ghcr.io/weldsuite/weldsuite-pay-portal:sha-<same>
 #   ghcr.io/weldsuite/weldsuite-present-portal:sha-<same>
+#   ghcr.io/weldsuite/weldsuite-meet-portal:sha-<same>  (WeldMeet's guest page)
 #   ghcr.io/weldsuite/weldsuite-bound-portal:sha-<same>  (WeldBound's link domain pages)
 #   ghcr.io/weldsuite/weldsuite-docs:sha-<same>  (the help site, apps/web/docs)
 #   ghcr.io/weldsuite/weldsuite-api-docs:sha-<same>  (the API docs, apps/web/api-docs)
@@ -71,6 +72,7 @@ on:
       - 'apps/web/storefront/**'
       - 'apps/web/pay-portal/**'
       - 'apps/web/present-portal/**'
+      - 'apps/web/meet-portal/**'
       - 'apps/web/bound-portal/**'
       - 'apps/web/docs/**'
       - 'apps/web/api-docs/**'
@@ -108,7 +110,7 @@ env:
   # step with the build steps below, the attest matrix and rust-release.yml.
   IMAGES: >-
     weldsuite weldsuite-sign-portal weldsuite-forms-portal weldsuite-storefront
-    weldsuite-pay-portal weldsuite-present-portal weldsuite-bound-portal
+    weldsuite-pay-portal weldsuite-present-portal weldsuite-meet-portal weldsuite-bound-portal
     weldsuite-docs weldsuite-api-docs weldsuite-admin weldsuite-collab-rooms
     weldsuite-haraka weldsuite-sandbox weldsuite-scanner
 
@@ -139,7 +141,7 @@ jobs:
       - name: Run the rules' tests
         run: docker run --rm scanner-rules:ci /rules-src/test.sh /out/rules-test /rules-src/known-failures.txt
 
-  # One platform's fourteen images, pushed by digest (untagged); "publish"
+  # One platform's fifteen images, pushed by digest (untagged); "publish"
   # tags them. The build is the one "Rust · image and chart" in ci.yml runs,
   # and reuses its layer cache.
   images:
@@ -188,7 +190,7 @@ jobs:
         org.opencontainers.image.source=https://github.com/${{ github.repository }}
         org.opencontainers.image.revision=${{ github.sha }}
     steps:
-      # Room for the swap file below and thirteen images' layers.
+      # Room for the swap file below and fifteen images' layers.
       - name: Free disk space
         run: |
           df -h /
@@ -326,6 +328,21 @@ jobs:
           sbom: false
           labels: ${{ env.LABELS }}
           cache-from: type=gha,scope=rust-image
+      # WeldMeet's guest page (meet.<domain>), which the EU values turn on
+      # with MEET_PORTAL_ENABLED (meetPortal).
+      - name: Build the meet portal's image
+        id: weldsuite-meet-portal
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: rust/Dockerfile
+          target: meet-portal
+          platforms: ${{ env.PLATFORM }}
+          outputs: type=image,name=${{ env.REGISTRY }}/weldsuite-meet-portal,push-by-digest=true,name-canonical=true,push=true
+          provenance: false
+          sbom: false
+          labels: ${{ env.LABELS }}
+          cache-from: type=gha,scope=rust-image
       # WeldBound's recipient pages on the link domain, which the EU values turn
       # on with BOUND_PORTAL_ENABLED (boundPortal).
       - name: Build the bound portal's image
@@ -457,6 +474,7 @@ jobs:
           D_weldsuite_storefront: ${{ steps.weldsuite-storefront.outputs.digest }}
           D_weldsuite_pay_portal: ${{ steps.weldsuite-pay-portal.outputs.digest }}
           D_weldsuite_present_portal: ${{ steps.weldsuite-present-portal.outputs.digest }}
+          D_weldsuite_meet_portal: ${{ steps.weldsuite-meet-portal.outputs.digest }}
           D_weldsuite_bound_portal: ${{ steps.weldsuite-bound-portal.outputs.digest }}
           D_weldsuite_docs: ${{ steps.weldsuite-docs.outputs.digest }}
           D_weldsuite_api_docs: ${{ steps.weldsuite-api-docs.outputs.digest }}
@@ -660,6 +678,7 @@ jobs:
           - weldsuite-storefront
           - weldsuite-pay-portal
           - weldsuite-present-portal
+          - weldsuite-meet-portal
           - weldsuite-bound-portal
           - weldsuite-docs
           - weldsuite-api-docs

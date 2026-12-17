@@ -100,7 +100,7 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
 }
 
 /// `listMeetingChat(c, meetingId, before, limit)`.
-async fn meeting_chat(
+pub(crate) async fn meeting_chat(
     db: &PgPool,
     meeting: &str,
     before: Option<&str>,
@@ -359,41 +359,83 @@ async fn send_message(
     let picture =
         weldsuite_db::load_account_picture(caller.request_master(), &caller.user_id).await;
     let author_name = name.unwrap_or_else(|| "Unknown".to_owned());
+    let (id, message) = store_message(
+        state,
+        &caller.db,
+        &NewMessage {
+            meeting_id: &body.meeting_id,
+            author_id: &caller.user_id,
+            author_name: &author_name,
+            picture: picture.as_deref(),
+            content: &body.content,
+            html: body.html.as_deref(),
+            attachments: body.attachments.as_deref(),
+        },
+    )
+    .await?;
+    caller.publish(
+        state,
+        MEETING_MESSAGE_CREATED,
+        &id,
+        &json!({ "id": id, "meetingId": body.meeting_id, "authorId": caller.user_id, "type": "message" }),
+    );
+    Ok(Created(message).into_response())
+}
+
+/// A message to store: what a member's `POST /` and a guest's carry.
+pub(crate) struct NewMessage<'a> {
+    pub(crate) meeting_id: &'a str,
+    pub(crate) author_id: &'a str,
+    pub(crate) author_name: &'a str,
+    pub(crate) picture: Option<&'a str>,
+    pub(crate) content: &'a str,
+    pub(crate) html: Option<&'a str>,
+    pub(crate) attachments: Option<&'a [Value]>,
+}
+
+/// Insert a meeting message and publish it live on the meeting's room
+/// (`meet_<meetingId>`): the message as the routes answer it, and its id.
+/// The caller publishes the entity event.
+pub(crate) async fn store_message(
+    state: &MeetState,
+    db: &PgPool,
+    new: &NewMessage<'_>,
+) -> Result<(String, Value), DbErr> {
+    let tenant = &orm(db);
     let id = generate_id("mmsg");
     let (now, stamp) = now_both();
-    let has_attachments = body.attachments.as_ref().is_some_and(|a| !a.is_empty());
-    let metadata = body
+    let has_attachments = new.attachments.is_some_and(|a| !a.is_empty());
+    let metadata = new
         .html
-        .as_ref()
         .filter(|h| !h.is_empty())
         .map(|html| json!({ "htmlContent": html }));
-    let message = meeting_messages::ActiveModel {
+    let row = meeting_messages::ActiveModel {
         id: Set(id.clone()),
-        meeting_id: Set(body.meeting_id.clone()),
-        author_id: Set(caller.user_id.clone()),
-        author_name: Set(author_name.clone()),
-        author_avatar: Set(picture.clone()),
-        content: Set(body.content.clone()),
-        attachments: Set(body.attachments.clone().map(Value::Array)),
+        meeting_id: Set(new.meeting_id.to_owned()),
+        author_id: Set(new.author_id.to_owned()),
+        author_name: Set(new.author_name.to_owned()),
+        author_avatar: Set(new.picture.map(str::to_owned)),
+        content: Set(new.content.to_owned()),
+        attachments: Set(new.attachments.map(|a| Value::Array(a.to_vec()))),
         has_attachments: Set(has_attachments),
         metadata: Set(metadata.clone()),
         created_at: Set(stamp),
         updated_at: Set(stamp),
         ..Default::default()
     };
-    meeting_messages::Entity::insert(message)
-        .exec_without_returning(db)
+    meeting_messages::Entity::insert(row)
+        .exec_without_returning(tenant)
         .await?;
     let message = json!({
         "id": id,
-        "meetingId": body.meeting_id,
-        "authorId": caller.user_id,
-        "authorName": author_name,
-        "authorAvatar": picture,
-        "content": body.content,
-        "htmlContent": body.html,
+        "meetingId": new.meeting_id,
+        "authorId": new.author_id,
+        "authorName": new.author_name,
+        "authorAvatar": new.picture,
+        "content": new.content,
+        "htmlContent": new.html,
         "type": "message",
-        "attachments": body.attachments,
+        "attachments": new.attachments,
         "hasAttachments": has_attachments,
         "createdAt": now,
         "updatedAt": now,
@@ -402,16 +444,16 @@ async fn send_message(
     });
     let mut realtime = Map::new();
     realtime.insert("id".into(), json!(id));
-    realtime.insert("content".into(), json!(body.content));
-    if let Some(html) = &body.html {
+    realtime.insert("content".into(), json!(new.content));
+    if let Some(html) = new.html {
         realtime.insert("htmlContent".into(), json!(html));
     }
-    realtime.insert("senderId".into(), json!(caller.user_id));
-    realtime.insert("senderName".into(), json!(author_name));
-    if let Some(picture) = &picture {
+    realtime.insert("senderId".into(), json!(new.author_id));
+    realtime.insert("senderName".into(), json!(new.author_name));
+    if let Some(picture) = new.picture {
         realtime.insert("senderAvatar".into(), json!(picture));
     }
-    if let Some(attachments) = &body.attachments {
+    if let Some(attachments) = new.attachments {
         let mapped: Vec<Value> = attachments
             .iter()
             .map(|a| {
@@ -426,14 +468,8 @@ async fn send_message(
             .collect();
         realtime.insert("attachments".into(), Value::Array(mapped));
     }
-    publish::chat_message(state, &body.meeting_id, realtime).await;
-    caller.publish(
-        state,
-        MEETING_MESSAGE_CREATED,
-        &id,
-        &json!({ "id": id, "meetingId": body.meeting_id, "authorId": caller.user_id, "type": "message" }),
-    );
-    Ok(Created(message).into_response())
+    publish::chat_message(state, new.meeting_id, realtime).await;
+    Ok((id, message))
 }
 
 // ── pin / unpin / delete ───────────────────────────────────────────────────

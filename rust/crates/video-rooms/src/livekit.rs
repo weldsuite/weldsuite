@@ -489,6 +489,32 @@ impl DynVideoRooms for LiveKit {
         })
     }
 
+    /// `GetParticipant`: waiting while its [`WAITING_ATTRIBUTE`] is `true`
+    /// (a host's admit clears it), or while it is not connected at all.
+    fn waiting<'a>(
+        &'a self,
+        room_id: &'a str,
+        participant_id: &'a str,
+    ) -> BoxFuture<'a, Result<Option<bool>, VideoError>> {
+        Box::pin(async move {
+            match self
+                .twirp(
+                    "GetParticipant",
+                    Some(room_id),
+                    &json!({ "room": room_id, "identity": participant_id }),
+                )
+                .await
+            {
+                Ok(participant) => Ok(Some(
+                    !is_connected_person(&participant)
+                        || participant["attributes"][WAITING_ATTRIBUTE].as_str() == Some("true"),
+                )),
+                Err(error) if error.not_found() => Ok(Some(true)),
+                Err(error) => Err(error.into_video("get LiveKit participant")),
+            }
+        })
+    }
+
     fn kick_participants<'a>(
         &'a self,
         room_id: &'a str,
@@ -861,6 +887,50 @@ mod tests {
             .await
             .expect_err("unknown");
         assert_eq!(error.status, Some(503));
+    }
+
+    #[tokio::test]
+    async fn a_guest_waits_until_a_host_clears_the_flag() {
+        let still = Fake::new(|_| {
+            answer(
+                200,
+                &json!({ "identity": "guest:a@x.io~ab", "state": "ACTIVE",
+                         "attributes": { "weldsuite.waiting": "true" } }),
+            )
+        });
+        assert_eq!(
+            livekit(&still).waiting("r", "guest:a@x.io~ab").await,
+            Ok(Some(true))
+        );
+        let asked = still.requests();
+        assert!(asked[0].url.ends_with("/GetParticipant"));
+        assert_eq!(
+            body_of(&asked[0]),
+            json!({ "room": "r", "identity": "guest:a@x.io~ab" })
+        );
+
+        let admitted = Fake::new(|_| {
+            answer(
+                200,
+                &json!({ "identity": "g", "state": "ACTIVE",
+                         "attributes": { "weldsuite.waiting": "", "customParticipantId": "g" } }),
+            )
+        });
+        assert_eq!(livekit(&admitted).waiting("r", "g").await, Ok(Some(false)));
+
+        let gone = Fake::new(|_| {
+            answer(
+                404,
+                &json!({ "code": "not_found", "msg": "participant does not exist" }),
+            )
+        });
+        assert_eq!(livekit(&gone).waiting("r", "g").await, Ok(Some(true)));
+
+        let left = Fake::new(|_| answer(200, &json!({ "identity": "g", "state": "DISCONNECTED" })));
+        assert_eq!(livekit(&left).waiting("r", "g").await, Ok(Some(true)));
+
+        let down = Fake::new(|_| answer(503, &json!({ "code": "unavailable", "msg": "down" })));
+        assert!(livekit(&down).waiting("r", "g").await.is_err());
     }
 
     fn body_of(request: &HttpRequest) -> Value {

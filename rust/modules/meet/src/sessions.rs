@@ -34,7 +34,7 @@ use crate::lifecycle::{self, EndIfEmpty, Env};
 use crate::participants::{self, AvatarStore, Input, Link};
 use crate::table::{WriteError, js_instant, now_both, row_json};
 use crate::tables::MEETING_SESSIONS;
-use crate::{Caller, MeetState, internal, now, publish, validate};
+use crate::{Caller, MeetState, RequestParts, internal, now, publish, validate};
 
 /// `RTK_SESSION_MAPPING_TTL_SECONDS`: the post-meeting mapping lives 14 days.
 pub(crate) const SESSION_MAPPING_TTL_SECONDS: u64 = 14 * 24 * 60 * 60;
@@ -111,18 +111,29 @@ where
 
 /// The lifecycle's view of the request.
 pub(crate) fn lifecycle_env(state: &MeetState, caller: &Caller) -> Env {
+    lifecycle_env_for(state, &caller.parts)
+}
+
+/// [`lifecycle_env`] for a request without a signed-in caller (the guest
+/// routes).
+pub(crate) fn lifecycle_env_for(state: &MeetState, parts: &RequestParts) -> Env {
     Env {
-        video: caller.parts.video(state),
-        cache: caller.parts.cache(state),
+        video: parts.video(state),
+        cache: parts.cache(state),
     }
 }
 
 /// Where a new person's avatar goes (`STORAGE`, `R2_PUBLIC_URL`).
 pub(crate) fn avatars(state: &MeetState, caller: &Caller) -> AvatarStore {
+    avatars_for(state, &caller.parts)
+}
+
+/// [`avatars`] for a request without a signed-in caller.
+pub(crate) fn avatars_for(state: &MeetState, parts: &RequestParts) -> AvatarStore {
     AvatarStore {
-        bucket: caller.parts.public_bucket(state),
-        public_url: caller.parts.env("R2_PUBLIC_URL"),
-        master: caller.request_master().cloned(),
+        bucket: parts.public_bucket(state),
+        public_url: parts.env("R2_PUBLIC_URL"),
+        master: parts.request_master().cloned(),
     }
 }
 
@@ -231,7 +242,7 @@ async fn session(db: &PgPool, id: &str) -> Result<Option<Value>, DbErr> {
 }
 
 /// The member's `name` (`select name from workspace_members where user_id = $1`).
-async fn member_name(db: &PgPool, user_id: &str) -> Result<Option<String>, DbErr> {
+pub(crate) async fn member_name(db: &PgPool, user_id: &str) -> Result<Option<String>, DbErr> {
     let name: Option<Option<String>> = workspace_members::Entity::find()
         .select_only()
         .column(workspace_members::Column::Name)
@@ -397,16 +408,23 @@ async fn member_display(
 
 /// `ensurePresets(env)`: seed the provider's presets once per version.
 pub(crate) async fn ensure_presets(state: &MeetState, caller: &Caller) -> Result<(), String> {
+    ensure_presets_for(state, &caller.parts).await
+}
+
+/// [`ensure_presets`] for a request without a signed-in caller.
+pub(crate) async fn ensure_presets_for(
+    state: &MeetState,
+    parts: &RequestParts,
+) -> Result<(), String> {
     const KEY: &str = "rtk-presets-seeded-v8";
-    let cache = caller.parts.cache(state);
+    let cache = parts.cache(state);
     if let Some(cache) = &cache
         && let Ok(Some(value)) = cache.get_boxed(KEY).await
         && !value.is_empty()
     {
         return Ok(());
     }
-    caller
-        .parts
+    parts
         .video(state)
         .seed_presets()
         .await
@@ -734,16 +752,69 @@ fn join_policy(meeting: &Value, session: &Value, user_id: &str) -> Option<&'stat
             return Some("locked");
         }
     }
-    if truthy(meeting.get("hostMustJoinFirst")) {
-        let organizer = meeting.get("organizerId");
-        let present = session["participants"]
-            .as_array()
-            .is_some_and(|all| all.iter().any(|p| p.get("userId") == organizer));
-        if !present {
-            return Some("host_must_join_first");
-        }
+    if truthy(meeting.get("hostMustJoinFirst")) && !host_present(meeting, Some(session)) {
+        return Some("host_must_join_first");
     }
     None
+}
+
+/// Whether the meeting's organizer is among the session's participants
+/// (nobody is, without a session).
+pub(crate) fn host_present(meeting: &Value, session: Option<&Value>) -> bool {
+    let organizer = meeting.get("organizerId");
+    session
+        .and_then(|session| session["participants"].as_array())
+        .is_some_and(|all| all.iter().any(|p| p.get("userId") == organizer))
+}
+
+/// Put a joining participant in the session's list: a rejoin replaces the
+/// earlier entry but keeps its first join time and the time already spent
+/// ([`merge_rejoin`]), the peak head count is kept, and a waiting session goes
+/// live with its first join. Returns the new list and the replaced entry.
+pub(crate) async fn save_participant(
+    db: &PgPool,
+    session: &Value,
+    id: &str,
+    user_id: &str,
+    participant: Value,
+) -> Result<(Vec<Value>, Option<Value>), DbErr> {
+    let current = session["participants"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
+    let previous = current
+        .iter()
+        .find(|p| text(p, "userId") == Some(user_id))
+        .cloned();
+    let mut filtered: Vec<Value> = current
+        .into_iter()
+        .filter(|p| text(p, "userId") != Some(user_id))
+        .collect();
+    filtered.push(merge_rejoin(previous.as_ref(), participant));
+    let max = session["maxParticipants"]
+        .as_i64()
+        .unwrap_or(0)
+        .max(i64::try_from(filtered.len()).unwrap_or(i64::MAX));
+    let now = weldsuite_db::utc_now();
+    let waiting = text(session, "status") == Some("waiting");
+    let mut write = meeting_sessions::Entity::update_many()
+        .col_expr(
+            Session::Participants,
+            Expr::value(Value::Array(filtered.clone())),
+        )
+        .col_expr(
+            Session::MaxParticipants,
+            Expr::value(i32::try_from(max).unwrap_or(i32::MAX)),
+        )
+        .col_expr(Session::UpdatedAt, Expr::value(now));
+    // A waiting session goes live with its first join.
+    if waiting {
+        write = write
+            .col_expr(Session::Status, Expr::value("active"))
+            .col_expr(Session::StartedAt, Expr::value(now));
+    }
+    write.filter(Session::Id.eq(id)).exec(&orm(db)).await?;
+    Ok((filtered, previous))
 }
 
 async fn join(State(state): State<MeetState>, caller: Caller, Path(id): Path<String>) -> Response {
@@ -847,44 +918,7 @@ async fn join_session(
         &link,
         &joined.participant_id,
     );
-    let current = session["participants"]
-        .as_array()
-        .cloned()
-        .unwrap_or_default();
-    let previous = current
-        .iter()
-        .find(|p| text(p, "userId") == Some(caller.user_id.as_str()))
-        .cloned();
-    let mut filtered: Vec<Value> = current
-        .into_iter()
-        .filter(|p| text(p, "userId") != Some(caller.user_id.as_str()))
-        .collect();
-    filtered.push(merge_rejoin(previous.as_ref(), participant));
-    let max = session["maxParticipants"]
-        .as_i64()
-        .unwrap_or(0)
-        .max(i64::try_from(filtered.len()).unwrap_or(i64::MAX));
-    let now = weldsuite_db::utc_now();
-    let waiting = text(&session, "status") == Some("waiting");
-    let mut write = meeting_sessions::Entity::update_many()
-        .col_expr(
-            Session::Participants,
-            Expr::value(Value::Array(filtered.clone())),
-        )
-        .col_expr(
-            Session::MaxParticipants,
-            Expr::value(i32::try_from(max).unwrap_or(i32::MAX)),
-        )
-        .col_expr(Session::UpdatedAt, Expr::value(now));
-    // A waiting session goes live with its first join.
-    if waiting {
-        write = write
-            .col_expr(Session::Status, Expr::value("active"))
-            .col_expr(Session::StartedAt, Expr::value(now));
-    }
-    write
-        .filter(Session::Id.eq(id))
-        .exec(&orm(db))
+    let (filtered, previous) = save_participant(db, &session, id, &caller.user_id, participant)
         .await
         .map_err(|e| e.to_string())?;
     let superseded = lifecycle::superseded_cf_session_id(previous.as_ref(), &joined.participant_id)
@@ -1010,13 +1044,13 @@ async fn end(State(state): State<MeetState>, caller: Caller, Path(id): Path<Stri
 const GUEST_PREFIX: &str = "guest:";
 
 /// `guestEmailFromUserId(userId)`.
-fn guest_email(user_id: &str) -> Option<String> {
+pub(crate) fn guest_email(user_id: &str) -> Option<String> {
     let email = user_id.strip_prefix(GUEST_PREFIX)?.trim().to_lowercase();
     (!email.is_empty()).then_some(email)
 }
 
 /// `isGuestRemovedFromSession(metadata, email)`.
-fn guest_removed(metadata: &Value, email: &str) -> bool {
+pub(crate) fn guest_removed(metadata: &Value, email: &str) -> bool {
     let key = email.trim().to_lowercase();
     !key.is_empty()
         && metadata

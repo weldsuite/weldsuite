@@ -249,6 +249,7 @@ fn state(tracker: &TaskTracker) -> MeetState {
         tenants: None,
         livekit: None,
         ai: None,
+        trusted_proxies: 1,
     }
 }
 

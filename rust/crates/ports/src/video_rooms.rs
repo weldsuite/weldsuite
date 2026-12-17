@@ -199,6 +199,19 @@ pub trait DynVideoRooms: Send + Sync {
         participant_ids: &'a [String],
     ) -> BoxFuture<'a, Result<(), VideoError>>;
 
+    /// Whether a participant (by provider id) is still in the waiting room:
+    /// `Some(true)` while it waits or is not connected, `Some(false)` once a
+    /// host has let it in, `None` when the provider can't tell, because its
+    /// waiting room lives in its own clients (`RealtimeKit`). An error means
+    /// the provider could not be asked.
+    fn waiting<'a>(
+        &'a self,
+        _room_id: &'a str,
+        _participant_id: &'a str,
+    ) -> BoxFuture<'a, Result<Option<bool>, VideoError>> {
+        Box::pin(std::future::ready(Ok(None)))
+    }
+
     /// Disconnect everyone; how many were connected.
     fn kick_all<'a>(&'a self, room_id: &'a str) -> BoxFuture<'a, Result<u32, VideoError>>;
 

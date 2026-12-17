@@ -54,6 +54,8 @@ payPortal:
   replicaCount: 1
 presentPortal:
   replicaCount: 1
+meetPortal:
+  replicaCount: 1
 boundPortal:
   replicaCount: 1
 docs:

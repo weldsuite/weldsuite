@@ -112,6 +112,10 @@ networkPolicy:
     - namespaceSelector:
         matchLabels:
           kubernetes.io/metadata.name: traefik
+  meetPortalFrom:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: traefik
   boundPortalFrom:
     - namespaceSelector:
         matchLabels:
@@ -139,6 +143,15 @@ formsPortal:
     cnameTarget: forms.example.org
 payPortal:
   enabled: true
+  ingress:
+    enabled: true
+# WeldMeet's guest page: its address reaches the server (MEETING_PORTAL_URL)
+# and the platform (VITE_MEETING_PORTAL_URL in PUBLIC_ENV).
+meetPortal:
+  enabled: true
+  publicUrl: https://meet.example.org
+  mediaOrigins:
+    - wss://livekit.example.org
   ingress:
     enabled: true
 # WeldBound's link domain. BOUND_LINK_KEY is left out of secret.values on

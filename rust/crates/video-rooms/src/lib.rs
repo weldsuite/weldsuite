@@ -36,7 +36,7 @@ pub use livekit_webhook::{WebhookRejected, verify_livekit_webhook};
 pub use realtimekit::{
     GUEST_CAPTIONS_PRESET, GUEST_PRESET, GUEST_WAITING_CAPTIONS_PRESET, GUEST_WAITING_PRESET,
     HOST_CAPTIONS_PRESET, HOST_PRESET, MEMBER_CAPTIONS_PRESET, MEMBER_PRESET, RealtimeKit,
-    RealtimeKitConfig, member_preset,
+    RealtimeKitConfig, guest_preset, member_preset,
 };
 use weldsuite_ports::OutboundHttp;
 pub use weldsuite_ports::call_rooms::{

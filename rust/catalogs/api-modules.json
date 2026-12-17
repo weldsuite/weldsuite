@@ -419,6 +419,7 @@
       "/api/meetings",
       "/api/transcriptions",
       "/api/webhooks/cloudflare-realtime",
+      "/public/meet",
       "/public/meeting-recordings"
     ],
     "rust": true,

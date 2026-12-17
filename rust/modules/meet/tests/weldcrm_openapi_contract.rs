@@ -101,6 +101,7 @@ fn app(db: PgPool) -> Router {
         tenants: None,
         livekit: None,
         ai: None,
+        trusted_proxies: 1,
     };
     let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));
     let resolved = ResolvedPermissions {

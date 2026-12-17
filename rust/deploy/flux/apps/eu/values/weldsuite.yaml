@@ -442,6 +442,41 @@ presentPortal:
         hosts:
           - present.${DOMAIN}
 
+# WeldMeet's guest page at meet.${DOMAIN}: people outside the workspace join a
+# meeting from its invitation link without an account. Its image is the
+# `meet-portal` target of rust/Dockerfile, released with the server's. It
+# calls the server's /public/meet/* and tunnels /ws/chat/meet_* (the join
+# code is the only credential: no secret); the room's media goes from the
+# browser to LiveKit (config.video above). While it is on, the server's
+# invitation links (MEETING_PORTAL_URL) and the platform's share links
+# (VITE_MEETING_PORTAL_URL) point at it; off, guests join on the platform
+# after signing in. Off until meet.${DOMAIN} resolves (MEET_PORTAL_ENABLED,
+# cluster settings).
+meetPortal:
+  enabled: ${MEET_PORTAL_ENABLED:=false}
+  image:
+    repository: ghcr.io/weldsuite/weldsuite-meet-portal
+    tag: ${WELDSUITE_IMAGE_TAG}
+  publicUrl: https://meet.${DOMAIN}
+  appUrl: https://app.${DOMAIN}
+  # LiveKit's signalling, as config.video.livekit.url.
+  mediaOrigins:
+    - wss://livekit.${DOMAIN}
+  ingress:
+    enabled: true
+    className: traefik
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt
+    hosts:
+      - host: meet.${DOMAIN}
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: weldsuite-meet-tls
+        hosts:
+          - meet.${DOMAIN}
+
 # WeldBound's recipient pages on the link domain (apps/web/bound-portal):
 # unsubscribe, email preferences and the double opt-in confirmation, and the
 # pass-through of /public/bound/* (clicks, opens, one-click unsubscribe, the
