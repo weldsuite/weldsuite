@@ -721,7 +721,9 @@ export function GlobalCallPanel() {
 
   const [toNumber, setToNumber] = useState('');
   const [fromNumber, setFromNumber] = useState('');
-  const [enableRecording, setEnableRecording] = useState(true);
+  // Off until the caller turns it on: recording a call needs a reason and, in
+  // many countries, telling the other side, so it is never a silent default.
+  const [enableRecording, setEnableRecording] = useState(false);
   const [showDtmfPad, setShowDtmfPad] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [isDismissing, setIsDismissing] = useState(false);
