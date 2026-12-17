@@ -546,25 +546,7 @@
     "timelineExitedSequence": "{name} је изашао из секвенце",
     "timelineSequenceFailed": "Секвенца није успела: {message}",
     "timelineSequenceFailedNoMsg": "Секвенца није успела",
-    "timelinePaused": "{name} је паузиран",
-    "duration": {
-      "day": {
-        "one": "1 day",
-        "other": "{count} days"
-      },
-      "hour": {
-        "one": "1 hour",
-        "other": "{count} hours"
-      },
-      "minute": {
-        "one": "1 minute",
-        "other": "{count} minutes"
-      },
-      "second": {
-        "one": "1 second",
-        "other": "{count} seconds"
-      }
-    }
+    "timelinePaused": "{name} је паузиран"
   },
   "notes": {
     "title": "Напомене",

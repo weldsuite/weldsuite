@@ -467,26 +467,6 @@
     <string name="weldcrm_sequences_actions_for">Akce pro %1$s</string>
     <string name="weldcrm_sequences_activity">Aktivita</string>
     <string name="weldcrm_sequences_already_enrolled">%1$s je již zařazen</string>
-    <plurals name="weldcrm_sequences_duration_day">
-        <item quantity="one">1 day</item>
-        <item quantity="other">%1$d days</item>
-        <item quantity="many">%1$d days</item>
-    </plurals>
-    <plurals name="weldcrm_sequences_duration_hour">
-        <item quantity="one">1 hour</item>
-        <item quantity="other">%1$d hours</item>
-        <item quantity="many">%1$d hours</item>
-    </plurals>
-    <plurals name="weldcrm_sequences_duration_minute">
-        <item quantity="one">1 minute</item>
-        <item quantity="other">%1$d minutes</item>
-        <item quantity="many">%1$d minutes</item>
-    </plurals>
-    <plurals name="weldcrm_sequences_duration_second">
-        <item quantity="one">1 second</item>
-        <item quantity="other">%1$d seconds</item>
-        <item quantity="many">%1$d seconds</item>
-    </plurals>
     <string name="weldcrm_sequences_empty">Zatím žádné sekvence</string>
     <string name="weldcrm_sequences_empty_filtered">Nebyly nalezeny žádné sekvence</string>
     <string name="weldcrm_sequences_empty_hint">Vytvořte sekvenci na webu a zobrazí se zde.</string>

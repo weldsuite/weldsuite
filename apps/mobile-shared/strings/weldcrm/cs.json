@@ -550,29 +550,7 @@
     "timelineExitedSequence": "{name} opustil sekvenci",
     "timelineSequenceFailed": "Sekvence selhala: {message}",
     "timelineSequenceFailedNoMsg": "Sekvence selhala",
-    "timelinePaused": "{name} byl pozastaven",
-    "duration": {
-      "day": {
-        "one": "1 day",
-        "other": "{count} days",
-        "many": "{count} days"
-      },
-      "hour": {
-        "one": "1 hour",
-        "other": "{count} hours",
-        "many": "{count} hours"
-      },
-      "minute": {
-        "one": "1 minute",
-        "other": "{count} minutes",
-        "many": "{count} minutes"
-      },
-      "second": {
-        "one": "1 second",
-        "other": "{count} seconds",
-        "many": "{count} seconds"
-      }
-    }
+    "timelinePaused": "{name} byl pozastaven"
   },
   "notes": {
     "title": "Poznámky",

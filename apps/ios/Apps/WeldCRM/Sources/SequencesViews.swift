@@ -132,10 +132,16 @@ struct SequencesView: View {
             }
         }
         .pages(list, store: store, id: AnyHashable(status ?? "all")) { search, cursor in
-            // The API has no status filter: each page is filtered here (a workspace has few sequences).
-            let page = try await store.sequences(search: search, cursor: cursor)
+            // The API has no status filter, so pages are filtered here. A page with no match
+            // would show "no sequences match" with more left to load, so keep reading pages
+            // until one has a match or the list ends (a workspace has few sequences).
+            var page = try await store.sequences(search: search, cursor: cursor)
             guard let status else { return page }
-            let items = page.items.filter { $0.status == status }
+            var items = page.items.filter { $0.status == status }
+            while items.isEmpty, page.hasMore, let next = page.cursor {
+                page = try await store.sequences(search: search, cursor: next)
+                items = page.items.filter { $0.status == status }
+            }
             return Page(items: items, totalCount: page.hasMore ? page.totalCount : items.count, hasMore: page.hasMore, cursor: page.cursor)
         }
     }

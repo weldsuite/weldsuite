@@ -905,14 +905,6 @@ enum CRMStrings {
     static var sequencesActivity: String { tr("sequences.activity") }
     /// {name} is already enrolled
     static func sequencesAlreadyEnrolled(name: String) -> String { tr("sequences.alreadyEnrolled", name) }
-    /// {count} days
-    static func sequencesDurationDay(_ count: Int) -> String { tr("sequences.duration.day", count) }
-    /// {count} hours
-    static func sequencesDurationHour(_ count: Int) -> String { tr("sequences.duration.hour", count) }
-    /// {count} minutes
-    static func sequencesDurationMinute(_ count: Int) -> String { tr("sequences.duration.minute", count) }
-    /// {count} seconds
-    static func sequencesDurationSecond(_ count: Int) -> String { tr("sequences.duration.second", count) }
     /// No sequences yet
     static var sequencesEmpty: String { tr("sequences.empty") }
     /// No sequences found

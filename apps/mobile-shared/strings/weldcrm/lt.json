@@ -550,29 +550,7 @@
     "timelineExitedSequence": "{name} paliko seką",
     "timelineSequenceFailed": "Seka nepavyko: {message}",
     "timelineSequenceFailedNoMsg": "Seka nepavyko",
-    "timelinePaused": "{name} pristabdytas",
-    "duration": {
-      "day": {
-        "one": "1 day",
-        "other": "{count} days",
-        "many": "{count} days"
-      },
-      "hour": {
-        "one": "1 hour",
-        "other": "{count} hours",
-        "many": "{count} hours"
-      },
-      "minute": {
-        "one": "1 minute",
-        "other": "{count} minutes",
-        "many": "{count} minutes"
-      },
-      "second": {
-        "one": "1 second",
-        "other": "{count} seconds",
-        "many": "{count} seconds"
-      }
-    }
+    "timelinePaused": "{name} pristabdytas"
   },
   "notes": {
     "title": "Pastabos",

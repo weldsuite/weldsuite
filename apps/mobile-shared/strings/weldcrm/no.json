@@ -542,25 +542,7 @@
     "timelineExitedSequence": "{name} forlot sekvensen",
     "timelineSequenceFailed": "Sekvensen mislyktes: {message}",
     "timelineSequenceFailedNoMsg": "Sekvensen mislyktes",
-    "timelinePaused": "{name} ble satt på pause",
-    "duration": {
-      "day": {
-        "one": "1 day",
-        "other": "{count} days"
-      },
-      "hour": {
-        "one": "1 hour",
-        "other": "{count} hours"
-      },
-      "minute": {
-        "one": "1 minute",
-        "other": "{count} minutes"
-      },
-      "second": {
-        "one": "1 second",
-        "other": "{count} seconds"
-      }
-    }
+    "timelinePaused": "{name} ble satt på pause"
   },
   "notes": {
     "title": "Notater",

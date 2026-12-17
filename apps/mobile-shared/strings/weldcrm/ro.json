@@ -546,25 +546,7 @@
     "timelineExitedSequence": "{name} a ieșit din secvență",
     "timelineSequenceFailed": "Secvența a eșuat: {message}",
     "timelineSequenceFailedNoMsg": "Secvența a eșuat",
-    "timelinePaused": "{name} a fost pus în pauză",
-    "duration": {
-      "day": {
-        "one": "1 day",
-        "other": "{count} days"
-      },
-      "hour": {
-        "one": "1 hour",
-        "other": "{count} hours"
-      },
-      "minute": {
-        "one": "1 minute",
-        "other": "{count} minutes"
-      },
-      "second": {
-        "one": "1 second",
-        "other": "{count} seconds"
-      }
-    }
+    "timelinePaused": "{name} a fost pus în pauză"
   },
   "notes": {
     "title": "Notițe",

@@ -546,29 +546,7 @@
     "timelineExitedSequence": "{name} exited the sequence",
     "timelineSequenceFailed": "Sequence failed: {message}",
     "timelineSequenceFailedNoMsg": "Sequence failed",
-    "timelinePaused": "{name} was paused",
-    "duration": {
-      "day": {
-        "one": "1 day",
-        "other": "{count} days",
-        "many": "{count} days"
-      },
-      "hour": {
-        "one": "1 hour",
-        "other": "{count} hours",
-        "many": "{count} hours"
-      },
-      "minute": {
-        "one": "1 minute",
-        "other": "{count} minutes",
-        "many": "{count} minutes"
-      },
-      "second": {
-        "one": "1 second",
-        "other": "{count} seconds",
-        "many": "{count} seconds"
-      }
-    }
+    "timelinePaused": "{name} was paused"
   },
   "notes": {
     "title": "Notas",

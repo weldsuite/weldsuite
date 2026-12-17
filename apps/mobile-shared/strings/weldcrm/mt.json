@@ -554,25 +554,7 @@
     "timelineExitedSequence": "{name} ħareġ mis-sekwenza",
     "timelineSequenceFailed": "Is-sekwenza falliet: {message}",
     "timelineSequenceFailedNoMsg": "Is-sekwenza falliet",
-    "timelinePaused": "{name} ġie sospiż",
-    "duration": {
-      "day": {
-        "one": "1 day",
-        "other": "{count} days"
-      },
-      "hour": {
-        "one": "1 hour",
-        "other": "{count} hours"
-      },
-      "minute": {
-        "one": "1 minute",
-        "other": "{count} minutes"
-      },
-      "second": {
-        "one": "1 second",
-        "other": "{count} seconds"
-      }
-    }
+    "timelinePaused": "{name} ġie sospiż"
   },
   "notes": {
     "title": "Noti",

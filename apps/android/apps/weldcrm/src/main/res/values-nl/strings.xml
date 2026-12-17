@@ -461,22 +461,6 @@
     <string name="weldcrm_sequences_actions_for">Acties voor %1$s</string>
     <string name="weldcrm_sequences_activity">Activiteit</string>
     <string name="weldcrm_sequences_already_enrolled">%1$s is al ingeschreven</string>
-    <plurals name="weldcrm_sequences_duration_day">
-        <item quantity="one">1 dag</item>
-        <item quantity="other">%1$d dagen</item>
-    </plurals>
-    <plurals name="weldcrm_sequences_duration_hour">
-        <item quantity="one">1 uur</item>
-        <item quantity="other">%1$d uur</item>
-    </plurals>
-    <plurals name="weldcrm_sequences_duration_minute">
-        <item quantity="one">1 minuut</item>
-        <item quantity="other">%1$d minuten</item>
-    </plurals>
-    <plurals name="weldcrm_sequences_duration_second">
-        <item quantity="one">1 seconde</item>
-        <item quantity="other">%1$d seconden</item>
-    </plurals>
     <string name="weldcrm_sequences_empty">Nog geen sequenties</string>
     <string name="weldcrm_sequences_empty_filtered">Geen sequenties gevonden</string>
     <string name="weldcrm_sequences_empty_hint">Bouw een sequentie op het web en hij verschijnt hier.</string>

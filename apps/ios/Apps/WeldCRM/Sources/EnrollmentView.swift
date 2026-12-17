@@ -25,26 +25,20 @@ private let agoFormatter: RelativeDateTimeFormatter = {
 private let reEnrollable: Set<String> = ["failed", "unenrolled", "completed"]
 private let leavable: Set<String> = ["active", "pending", "paused"]
 
-/// A span of seconds in words, by its two largest units (`formatDuration`):
-/// "3 dagen", "1 uur 30 minuten"; "" for none.
+/// A span of seconds in words, by its two largest units (`formatDuration`),
+/// in the phone's language: "3 dagen", "1 uur en 30 minuten"; "" for none.
 private func durationText(_ total: Int) -> String {
-    let units: [(Int, (Int) -> String)] = [
-        (86_400, CRMStrings.sequencesDurationDay),
-        (3_600, CRMStrings.sequencesDurationHour),
-        (60, CRMStrings.sequencesDurationMinute),
-        (1, CRMStrings.sequencesDurationSecond),
-    ]
-    var remaining = total
-    var parts: [String] = []
-    for (size, label) in units {
-        let count = remaining / size
-        guard count > 0 else { continue }
-        remaining -= count * size
-        parts.append(label(count))
-        if parts.count == 2 { break }
-    }
-    return parts.joined(separator: " ")
+    guard total > 0 else { return "" }
+    return durationFormatter.string(from: TimeInterval(total)) ?? ""
 }
+
+private let durationFormatter: DateComponentsFormatter = {
+    let formatter = DateComponentsFormatter()
+    formatter.unitsStyle = .full
+    formatter.allowedUnits = [.day, .hour, .minute, .second]
+    formatter.maximumUnitCount = 2
+    return formatter
+}()
 
 /// The step a running person is on (`getCurrentStep`): a delay they reached is
 /// the one they wait in, else the step after the last one reached.

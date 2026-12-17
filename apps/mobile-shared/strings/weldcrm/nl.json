@@ -542,25 +542,7 @@
     "timelineExitedSequence": "{name} heeft de sequentie verlaten",
     "timelineSequenceFailed": "Sequentie mislukt: {message}",
     "timelineSequenceFailedNoMsg": "Sequentie mislukt",
-    "timelinePaused": "{name} is gepauzeerd",
-    "duration": {
-      "day": {
-        "one": "1 dag",
-        "other": "{count} dagen"
-      },
-      "hour": {
-        "one": "1 uur",
-        "other": "{count} uur"
-      },
-      "minute": {
-        "one": "1 minuut",
-        "other": "{count} minuten"
-      },
-      "second": {
-        "one": "1 seconde",
-        "other": "{count} seconden"
-      }
-    }
+    "timelinePaused": "{name} is gepauzeerd"
   },
   "notes": {
     "title": "Notities",

@@ -542,25 +542,7 @@
     "timelineExitedSequence": "{name} doli nga sekuenca",
     "timelineSequenceFailed": "Sekuenca dështoi: {message}",
     "timelineSequenceFailedNoMsg": "Sekuenca dështoi",
-    "timelinePaused": "{name} u vendos në pauzë",
-    "duration": {
-      "day": {
-        "one": "1 day",
-        "other": "{count} days"
-      },
-      "hour": {
-        "one": "1 hour",
-        "other": "{count} hours"
-      },
-      "minute": {
-        "one": "1 minute",
-        "other": "{count} minutes"
-      },
-      "second": {
-        "one": "1 second",
-        "other": "{count} seconds"
-      }
-    }
+    "timelinePaused": "{name} u vendos në pauzë"
   },
   "notes": {
     "title": "Shënime",
