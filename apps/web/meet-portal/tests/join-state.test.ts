@@ -25,6 +25,12 @@ describe('loading the meeting', () => {
     expect(run({ type: 'infoFailed', code: 'WORKSPACE_ONLY' })).toEqual({ phase: 'unavailable', reason: 'workspaceOnly' })
     expect(run({ type: 'infoFailed', code: 'NETWORK' })).toEqual({ phase: 'unavailable', reason: 'error' })
   })
+
+  it('loads again after a failed load, and takes the new answer', () => {
+    expect(run({ type: 'infoFailed', code: 'NETWORK' }, { type: 'reloading' })).toEqual(initialJoinState)
+    expect(run({ type: 'infoFailed', code: 'NETWORK' }, { type: 'reloading' }, landing).phase).toBe('landing')
+    expect(run(landing, { type: 'reloading' }).phase).toBe('landing')
+  })
 })
 
 describe('joining', () => {
@@ -57,6 +63,9 @@ describe('joining', () => {
     expect(run(landing, submit, { type: 'joinFailed', code: 'INVITE_ONLY' })).toEqual({ phase: 'landing', info, error: 'inviteOnly', submitting: false })
     expect(run(landing, submit, { type: 'joinFailed', code: 'MEETING_LOCKED' })).toMatchObject({ error: 'locked' })
     expect(run(landing, submit, { type: 'joinFailed', code: 'RATE_LIMITED' })).toMatchObject({ error: 'rateLimited' })
+    expect(run(landing, submit, { type: 'joinFailed', code: 'VALIDATION_ERROR' })).toMatchObject({ error: 'invalid' })
+    expect(run(landing, submit, { type: 'joinFailed', code: 'BAD_GATEWAY' })).toMatchObject({ error: 'unreachable' })
+    expect(run(landing, submit, { type: 'joinFailed', code: 'HTTP_500' })).toMatchObject({ error: 'generic' })
     expect(run(landing, submit, { type: 'joinFailed', code: 'MEETING_CANCELLED' })).toEqual({ phase: 'unavailable', reason: 'cancelled' })
     expect(run(landing, submit, { type: 'joinAnswered', guest, result: { status: 'ended' } })).toEqual({ phase: 'unavailable', reason: 'completed' })
   })
@@ -92,6 +101,7 @@ describe('in the room', () => {
     const inMeeting = joinReducer(connecting, { type: 'roomJoined' })
     expect(joinReducer(inMeeting, { type: 'roomLeft', state: 'ended' })).toMatchObject({ reason: 'hostEnded' })
     expect(joinReducer(inMeeting, { type: 'roomLeft', state: 'failed' })).toMatchObject({ reason: 'lost' })
+    expect(joinReducer(inMeeting, { type: 'roomLeft', state: 'left' })).toMatchObject({ phase: 'ended', reason: 'left' })
     expect(joinReducer(inMeeting, { type: 'left' })).toMatchObject({ phase: 'ended', reason: 'left' })
   })
 

@@ -67,11 +67,12 @@ function useRoomPeople(client: MeetingClient, onSwitches: (switches: HostControl
     const c = client as ClientWithAi
     const joined = c.participants.joined
     const refresh = () => setParticipants([c.self, ...joined.toArray()] as MeetingPeer[])
+    // The peers listened to, so a peer who has left is let go of too.
+    let watched: ReturnType<typeof joined.toArray> = []
     const watchScreens = (on: boolean) => {
-      for (const peer of joined.toArray()) {
-        if (on) peer.on?.('screenShareUpdate', refresh)
-        else peer.off?.('screenShareUpdate', refresh)
-      }
+      for (const peer of watched) peer.off?.('screenShareUpdate', refresh)
+      watched = on ? joined.toArray() : []
+      for (const peer of watched) peer.on?.('screenShareUpdate', refresh)
     }
     const membership = () => {
       watchScreens(false)

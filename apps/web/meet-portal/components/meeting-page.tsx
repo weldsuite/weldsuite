@@ -223,6 +223,11 @@ export function MeetingPage({ workspaceId, joinCode }: Readonly<{ workspaceId: s
 
   useEffect(load, [load])
 
+  const retry = useCallback(() => {
+    dispatch({ type: 'reloading' })
+    load()
+  }, [load])
+
   useEffect(() => {
     document.title = info ? fill(t.meta.meetingTitle, { title: info.title || t.landing.defaultTitle }) : t.meta.title
   }, [info, fill, t])
@@ -298,7 +303,7 @@ export function MeetingPage({ workspaceId, joinCode }: Readonly<{ workspaceId: s
     case 'loading':
       return <PageLoader label={t.loading} />
     case 'unavailable':
-      return <UnavailableScreen reason={state.reason} signInHref={signInHref} onRetry={load} />
+      return <UnavailableScreen reason={state.reason} signInHref={signInHref} onRetry={retry} />
     case 'landing':
       return (
         <Landing

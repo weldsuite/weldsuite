@@ -51,6 +51,7 @@ export type RoomLeftState = 'left' | 'kicked' | 'ended' | 'rejected' | 'disconne
 export type JoinEvent =
   | { type: 'infoLoaded'; info: MeetingInfo }
   | { type: 'infoFailed'; code: string }
+  | { type: 'reloading' }
   | { type: 'joinSubmitted'; guest: Guest }
   | { type: 'joinAnswered'; guest: Guest; result: JoinResult }
   | { type: 'joinFailed'; code: string }
@@ -181,6 +182,8 @@ function kickResolved(state: JoinState, fresh: MeetingInfo | null): JoinState {
 const handlers: Handlers = {
   infoLoaded: (state, event) => (state.phase === 'loading' ? landingOrUnavailable(event.info) : state),
   infoFailed: (state, event) => (state.phase === 'loading' ? { phase: 'unavailable', reason: unavailableFor(event.code) ?? 'error' } : state),
+  // "Try again" on a page that couldn't load: back to loading, so the next answer counts.
+  reloading: (state) => (state.phase === 'unavailable' ? initialJoinState : state),
   joinSubmitted: (state) => (state.phase === 'landing' ? { ...state, error: null, submitting: true } : state),
   joinAnswered: (state, event, info) => {
     if ((state.phase !== 'landing' && state.phase !== 'waiting') || !info) return state

@@ -47,6 +47,36 @@ describe('the chat socket', () => {
     sockets[1]!.dispatchEvent(new Event('close'))
     expect(timers).toHaveLength(1)
   })
+
+  it('hands over the frames it knows, and starts the pauses over once connected', () => {
+    const sockets: EventTarget[] = []
+    const pauses: Array<{ run: () => void; ms: number }> = []
+    const onFrame = vi.fn()
+    openChatSocket({
+      meetingId: 'mtg_1',
+      guestUserId: 'g',
+      guestName: 'n',
+      onFrame,
+      location: { protocol: 'https:', host: 'meet.test' },
+      createSocket: () => {
+        const socket = Object.assign(new EventTarget(), { close: vi.fn() })
+        sockets.push(socket)
+        return socket as unknown as WebSocket
+      },
+      setTimer: (run, ms) => pauses.push({ run, ms }),
+      clearTimer: vi.fn(),
+    })
+    sockets[0]!.dispatchEvent(new MessageEvent('message', { data: JSON.stringify({ type: 'message:deleted', id: 'm1' }) }))
+    sockets[0]!.dispatchEvent(new MessageEvent('message', { data: 'noise' }))
+    expect(onFrame.mock.calls).toEqual([[{ type: 'message:deleted', id: 'm1' }]])
+    sockets[0]!.dispatchEvent(new Event('close'))
+    pauses[0]!.run()
+    sockets[1]!.dispatchEvent(new Event('close'))
+    pauses[1]!.run()
+    sockets[2]!.dispatchEvent(new Event('open'))
+    sockets[2]!.dispatchEvent(new Event('close'))
+    expect(pauses.map((pause) => pause.ms)).toEqual([1000, 2000, 1000])
+  })
 })
 
 describe('the chat list', () => {
