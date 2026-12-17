@@ -39,7 +39,8 @@
     "yes": "Taip",
     "no": "Ne",
     "done": "Atlikta",
-    "remove": "Pašalinti"
+    "remove": "Pašalinti",
+    "filter": "Filtruoti"
   },
   "validation": {
     "required": "Laukas „{field}“ privalomas",
@@ -55,7 +56,9 @@
     "companies": "Įmonės",
     "people": "Asmenys",
     "tasks": "Užduotys",
-    "more": "Daugiau"
+    "more": "Daugiau",
+    "deals": "Sandoriai",
+    "sequences": "Numeracijos"
   },
   "status": {
     "active": "Aktyvi",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Nepavyko įkelti kontaktų",
     "actionsFor": "Veiksmai: {name}",
-    "deleteFailed": "Nepavyko ištrinti"
+    "deleteFailed": "Nepavyko ištrinti",
+    "allCompanies": "Visos įmonės",
+    "allPeople": "Visi asmenys",
+    "manageLists": "Manage lists",
+    "removeFromList": "Pašalinti iš sąrašo",
+    "columnCompany": "Įmonė",
+    "columnName": "Pavadinimas",
+    "columnTitle": "Pavadinimas",
+    "columnEmail": "El. paštas",
+    "columnPhone": "Telefonas",
+    "columnIndustry": "Pramonės šaka",
+    "columnStatus": "Būsena",
+    "columnDomains": "Domenai",
+    "columnLocation": "Pagrindinė vieta"
   },
   "person": {
     "title": "Asmuo",
@@ -362,7 +378,14 @@
     "updateFailed": "Nepavyko atnaujinti užduoties",
     "deleteFailed": "Nepavyko ištrinti užduoties",
     "markDone": "Pažymėti užduotį kaip atliktą",
-    "markNotDone": "Pažymėti užduotį kaip neatliktą"
+    "markNotDone": "Pažymėti užduotį kaip neatliktą",
+    "fieldNumber": "Numeris",
+    "history": "Istorija",
+    "duplicate": "Dubliuoti",
+    "copyTitle": "{title} (kopija)",
+    "duplicatedToast": "Užduotis dubliuota",
+    "duplicateFailed": "Nepavyko dubliuoti užduoties",
+    "assigneesLabel": "Vykdytojai"
   },
   "lists": {
     "title": "Sąrašai",
@@ -504,7 +527,52 @@
     "unenrollTitle": "Išregistruoti asmenį",
     "unenrollMessage": "Išregistruoti: {name}? Jis nebegaus daugiau laiškų iš šios sekos.",
     "unenrolledToast": "{name} išregistruotas",
-    "unenrollFailed": "Nepavyko atšaukti registracijos"
+    "unenrollFailed": "Nepavyko atšaukti registracijos",
+    "viewPerson": "View person",
+    "enrollAgain": "Registruoti iš naujo",
+    "enrolledAgainToast": "{name} užregistruotas iš naujo",
+    "enrollAgainAlready": "{name} jau yra šioje sekoje",
+    "enrollAgainFailed": "Nepavyko iš naujo užregistruoti asmens",
+    "activity": "Veikla",
+    "nowWaitingFor": "Laukiama {duration}",
+    "nowWaiting": "Laukiama",
+    "nowSendingEmail": "Siunčiamas el. laiškas",
+    "nowCheckingCondition": "Tikrinama sąlyga",
+    "nowRunning": "Vykdoma",
+    "timelineEnrolled": "buvo užregistruotas",
+    "timelineAutomatedEmail": "Automatinis el. laiškas",
+    "timelineWaited": "Laukta {duration}",
+    "timelineWaiting": "Laukiama {duration}",
+    "timelineDelay": "Pauzė",
+    "timelineConditionChecked": "Sąlyga patikrinta",
+    "timelineStepCompleted": "{step} žingsnis užbaigtas",
+    "timelineCompletedSequence": "{name} užbaigė seką",
+    "timelineExitedSequence": "{name} paliko seką",
+    "timelineSequenceFailed": "Seka nepavyko: {message}",
+    "timelineSequenceFailedNoMsg": "Seka nepavyko",
+    "timelinePaused": "{name} pristabdytas",
+    "duration": {
+      "day": {
+        "one": "1 day",
+        "other": "{count} days",
+        "many": "{count} days"
+      },
+      "hour": {
+        "one": "1 hour",
+        "other": "{count} hours",
+        "many": "{count} hours"
+      },
+      "minute": {
+        "one": "1 minute",
+        "other": "{count} minutes",
+        "many": "{count} minutes"
+      },
+      "second": {
+        "one": "1 second",
+        "other": "{count} seconds",
+        "many": "{count} seconds"
+      }
+    }
   },
   "notes": {
     "title": "Pastabos",
@@ -645,7 +713,37 @@
     "noMessages": "Žinučių dar nėra. Pradėkite pokalbį apie šį įrašą.",
     "messagePlaceholder": "Parašykite žinutę...",
     "send": "Siųsti",
-    "sendFailed": "Nepavyko išsiųsti žinutės"
+    "sendFailed": "Nepavyko išsiųsti žinutės",
+    "panel": {
+      "website": "Svetainė",
+      "name": "Pavadinimas",
+      "firstName": "Vardas",
+      "lastName": "Pavardė",
+      "title": "Pavadinimas",
+      "department": "Skyrius",
+      "notes": "Pastabos",
+      "email": "El. paštas",
+      "phone": "Telefonas",
+      "mobile": "Mobilusis telefonas",
+      "owner": "Savininkas",
+      "manager": "Vadovas",
+      "tags": "Žymos",
+      "industry": "Pramonės šaka",
+      "status": "Būsena",
+      "vat": "PVM",
+      "registrationNumber": "Reg. nr.",
+      "employees": "Darbuotojai",
+      "lifecycle": "Gyvavimo ciklas",
+      "language": "Kalba",
+      "linkedin": "LinkedIn",
+      "address": "Adresas",
+      "setField": "Nustatyti: {label}…",
+      "chatPlaceholder": "Įveskite žinutę...",
+      "moreActions": "Daugiau veiksmų",
+      "composeEmail": "Naujas el. laiškas",
+      "moreTabs": "Daugiau skirtukų",
+      "moreCount": "+{count} daugiau"
+    }
   },
   "members": {
     "search": "Ieškoti narių...",

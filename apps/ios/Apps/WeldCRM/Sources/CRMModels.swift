@@ -20,6 +20,16 @@ struct RecordRef: Hashable, Sendable {
     let kind: RecordKind
     let id: String
     var name: String? = nil
+
+    /// The record as a history or a chat names it.
+    var entity: EntityRef { EntityRef(type: kind.rawValue, id: id) }
+}
+
+/// What a history or a chat is about: a company, a person or a task
+/// (`entityType` and `entityId` on the server).
+struct EntityRef: Hashable, Sendable {
+    let type: String
+    let id: String
 }
 
 /// A page of a cursor-paginated list.
@@ -431,6 +441,19 @@ struct CRMSequence: Identifiable, Hashable, Sendable {
     let failedCount: Int?
     let lastRunAt: String?
     let createdAt: String
+    /// Read with the sequence itself only; a list leaves them out.
+    var steps: [SequenceStepInfo] = []
+}
+
+/// A step of a sequence as the enrollment timeline reads it (the platform's
+/// `enrollment-progress.ts`).
+struct SequenceStepInfo: Hashable, Sendable {
+    enum Kind: Hashable, Sendable { case email, delay, condition, other }
+
+    let kind: Kind
+    let name: String?
+    /// A delay's length (0 for any other step, or a length still a `{{variable}}`).
+    let delaySeconds: Int
 }
 
 struct SequenceEnrollment: Identifiable, Hashable, Sendable {
@@ -445,6 +468,10 @@ struct SequenceEnrollment: Identifiable, Hashable, Sendable {
     let totalSteps: Int
     let enrolledAt: String?
     let errorMessage: String?
+    var completedAt: String?
+    var pausedAt: String?
+    var unenrolledAt: String?
+    var failedAt: String?
 }
 
 struct EmailItem: Identifiable, Hashable, Sendable {
@@ -535,6 +562,10 @@ enum CRMRoute: Hashable, Sendable {
     /// A company; `tab` opens one of its tabs, `edit` its edit form.
     case company(id: String, name: String? = nil, tab: String? = nil, edit: Bool = false)
     case person(id: String, name: String? = nil, tab: String? = nil, edit: Bool = false)
+    /// A task's page; `title` shows while it loads.
+    case task(id: String, title: String? = nil)
+    /// A person's run through a sequence, opened from the sequence's people.
+    case enrollment(SequenceEnrollment, sequenceName: String?)
 
     case newCompany
     case newPerson(companyId: String? = nil, companyName: String? = nil)
@@ -550,6 +581,10 @@ enum CRMRoute: Hashable, Sendable {
     case sequences
     case sequenceDetail(id: String, name: String? = nil)
     case newActivity(record: RecordRef? = nil, opportunityId: String? = nil)
+    /// The settings every app has (and switching workspace), from the avatar menu.
+    case settings
+    /// A tab's search screen: its list, with the search field in the header.
+    case search(CRMTab)
 }
 
 /// What a new deal starts with (`CrmRoute.NewDeal`).
@@ -564,9 +599,9 @@ struct NewDealRoute: Hashable, Sendable {
 
 /// The five tabs.
 enum CRMTab: String, CaseIterable, Hashable, Sendable {
-    case home
+    case tasks
     case companies
     case people
-    case tasks
-    case more
+    case deals
+    case sequences
 }

@@ -75,19 +75,25 @@ private func stepCountText(_ count: Int) -> String {
     CRMStrings.sequencesStepCount(count)
 }
 
-/// The sequences (the Expo app's `app/sequences/index.tsx`), searchable; they
-/// are built on the web. `SequencesScreen(repository, nav)`.
+/// The statuses the sequences list filters on, in the web's order.
+private let sequenceStatuses = ["draft", "active", "paused", "archived"]
+
+/// The sequences (the Expo app's `app/sequences/index.tsx`), searchable and
+/// filtered by status in the header; they are built on the web.
+/// `SequencesScreen(repository, nav)`.
 struct SequencesView: View {
     let store: CRMStore
     let nav: CRMNav
+    /// The tab's search screen: the search field in the header.
+    var searching = false
 
     @State private var list = PagedList<CRMSequence>()
+    /// The status on display; nil shows them all.
+    @State private var status: String? = nil
 
     var body: some View {
-        let filtered = !list.searchText.trimmed.isEmpty
+        let filtered = !list.searchText.trimmed.isEmpty || status != nil
         CRMPage(CRMStrings.sequencesTitle, onRefresh: { await list.refresh() }) {
-            SearchField(text: list.searchBinding, placeholder: CRMStrings.sequencesSearchPlaceholder, tag: "sequences-search")
-        } content: {
             PagedRows(
                 list,
                 emptyTitle: filtered ? CRMStrings.sequencesEmptyFiltered : CRMStrings.sequencesEmpty,
@@ -109,8 +115,28 @@ struct SequencesView: View {
                 }
             }
         }
-        .pages(list, store: store) { search, cursor in
-            try await store.sequences(search: search, cursor: cursor)
+        .crmSubtitle(status.map(sequenceStatusLabel))
+        .crmHeader(
+            tab: .sequences,
+            searching: searching,
+            query: list.searchBinding,
+            placeholder: CRMStrings.sequencesSearchPlaceholder,
+            nav: nav,
+            filterActive: status != nil
+        ) {
+            FilterOption(title: CRMStrings.sequencesFilterAll, selected: status == nil) { status = nil }
+                .tagged("status-all")
+            ForEach(sequenceStatuses, id: \.self) { option in
+                FilterOption(title: sequenceStatusLabel(option), selected: status == option) { status = option }
+                    .tagged("status-\(option)")
+            }
+        }
+        .pages(list, store: store, id: AnyHashable(status ?? "all")) { search, cursor in
+            // The API has no status filter: each page is filtered here (a workspace has few sequences).
+            let page = try await store.sequences(search: search, cursor: cursor)
+            guard let status else { return page }
+            let items = page.items.filter { $0.status == status }
+            return Page(items: items, totalCount: page.hasMore ? page.totalCount : items.count, hasMore: page.hasMore, cursor: page.cursor)
         }
     }
 }
@@ -118,7 +144,7 @@ struct SequencesView: View {
 /// A sequence (the Expo app's `app/sequences/[id].tsx`): its status, counts
 /// and run action (launch, pause, resume), and the people enrolled, with a
 /// status filter and search; enroll a person, and pause, resume or unenroll
-/// one. `SequenceScreen(repository, id, name, nav)`.
+/// one. A person opens their run's timeline (`EnrollmentView`). `SequenceScreen(repository, id, name, nav)`.
 struct SequenceView: View {
     let store: CRMStore
     let id: String
@@ -178,7 +204,7 @@ struct SequenceView: View {
             ) { item in
                 EnrollmentRow(
                     item: item,
-                    onOpen: { nav.open(.person(id: item.personId, name: item.name)) },
+                    onOpen: { nav.open(.enrollment(item, sequenceName: sequence?.name ?? name)) },
                     onActions: { target = item }
                 )
             }
@@ -189,7 +215,7 @@ struct SequenceView: View {
                     Button {
                         picking = true
                     } label: {
-                        Image(systemName: "plus")
+                        LucideIcon("lucide-plus")
                     }
                     .accessibilityLabel(CRMStrings.sequencesEnroll)
                     .tagged("sequence-enroll")
@@ -451,7 +477,7 @@ private struct SequenceSummary: View {
                 if busy {
                     ProgressView()
                 } else {
-                    Image(systemName: action == .pause ? "pause" : "play")
+                    LucideIcon(action == .pause ? "lucide-pause" : "lucide-play")
                         .font(.system(size: 14, weight: .semibold))
                         .accessibilityHidden(true)
                     Text(actionLabel(action))
@@ -501,7 +527,7 @@ private struct EnrollmentRow: View {
                     Pill(enrollmentStatusLabel(item.status), color: enrollmentStatusColor(item.status))
                     if unenrollable.contains(item.status) {
                         Button(action: onActions) {
-                            Image(systemName: "ellipsis")
+                            LucideIcon("lucide-ellipsis")
                                 .font(.system(size: 16, weight: .medium))
                                 .foregroundStyle(Tokens.Palette.mutedForeground)
                                 .frame(width: 32, height: 32)

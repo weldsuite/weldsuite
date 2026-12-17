@@ -260,7 +260,7 @@ private struct MemberRow: View {
                 }
                 Spacer(minLength: 0)
                 if isSelected {
-                    Image(systemName: "checkmark")
+                    LucideIcon("lucide-check")
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(Tokens.Palette.primary)
                 }

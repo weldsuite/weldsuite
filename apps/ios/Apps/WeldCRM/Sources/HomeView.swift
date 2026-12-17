@@ -43,12 +43,12 @@ private func homeGreeting(_ now: Date) -> String {
 
 private func homeActivityIcon(_ type: String) -> String {
     switch type {
-    case "call": return "phone"
-    case "email": return "envelope"
-    case "meeting": return "video"
-    case "note": return "doc.text"
-    case "task": return "checkmark.square"
-    default: return "chart.xyaxis.line"
+    case "call": return "lucide-phone"
+    case "email": return "lucide-mail"
+    case "meeting": return "lucide-video"
+    case "note": return "lucide-file-text"
+    case "task": return "lucide-square-check"
+    default: return "lucide-chart-line"
     }
 }
 
@@ -123,7 +123,7 @@ struct HomeView: View {
                     .homeRow()
             } else {
                 ForEach(tasks) { task in
-                    TaskItem(task: task, onToggle: { toggle(task) }, onClick: { sheet = HomeTaskSheet(task: task) }, inset: homeInset)
+                    TaskItem(task: task, onToggle: { toggle(task) }, onClick: { nav.open(.task(id: task.id, title: task.title)) }, inset: homeInset)
                 }
             }
             HomeSectionTitle(CRMStrings.homeRecentActivities) {
@@ -298,7 +298,7 @@ private struct HomeHeader: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: onCreate) {
-                Image(systemName: "plus")
+                LucideIcon("lucide-plus")
                     .font(.system(size: 18, weight: .medium))
                     .foregroundStyle(Tokens.Palette.primaryForeground)
                     .frame(width: 44, height: 44)
@@ -380,7 +380,7 @@ private struct HomeActivityRow: View {
         let time = WeldDate.parse(activity.createdAt)?.formatted(.dateTime.day().month(.abbreviated).hour().minute())
         let meta = [CRMLogic.text(activity.record?.name), time].compactMap { $0 }.joined(separator: " · ")
         return HStack(spacing: Tokens.Spacing.m) {
-            Image(systemName: homeActivityIcon(activity.type))
+            LucideIcon(homeActivityIcon(activity.type))
                 .font(.system(size: 15))
                 .foregroundStyle(Tokens.Palette.mutedForeground)
                 .frame(width: 16)

@@ -152,7 +152,7 @@ struct CustomFieldsEdit: View {
                         Button {
                             set(def, stars == n ? .null : .number(Double(n)))
                         } label: {
-                            Image(systemName: n <= stars ? "star.fill" : "star")
+                            LucideIcon(n <= stars ? "lucide-star-filled" : "lucide-star")
                                 .font(.system(size: 24))
                                 .foregroundStyle(Self.ratingColor)
                                 .frame(width: 32, height: 32)

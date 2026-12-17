@@ -39,7 +39,8 @@
     "yes": "Áno",
     "no": "Nie",
     "done": "Hotovo",
-    "remove": "Odstrániť"
+    "remove": "Odstrániť",
+    "filter": "Filtrovať"
   },
   "validation": {
     "required": "Pole {field} je povinné",
@@ -55,7 +56,9 @@
     "companies": "Spoločnosti",
     "people": "Ľudia",
     "tasks": "Úlohy",
-    "more": "Viac"
+    "more": "Viac",
+    "deals": "Obchody",
+    "sequences": "Číselné rady"
   },
   "status": {
     "active": "Aktívny",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Kontakty sa nepodarilo načítať",
     "actionsFor": "Akcie pre {name}",
-    "deleteFailed": "Odstránenie zlyhalo"
+    "deleteFailed": "Odstránenie zlyhalo",
+    "allCompanies": "Všetky spoločnosti",
+    "allPeople": "Všetky osoby",
+    "manageLists": "Manage lists",
+    "removeFromList": "Odstrániť zo zoznamu",
+    "columnCompany": "Spoločnosť",
+    "columnName": "Názov",
+    "columnTitle": "Názov",
+    "columnEmail": "E-mail",
+    "columnPhone": "Telefón",
+    "columnIndustry": "Odvetvie",
+    "columnStatus": "Stav",
+    "columnDomains": "Domény",
+    "columnLocation": "Hlavné miesto"
   },
   "person": {
     "title": "Osoba",
@@ -362,7 +378,14 @@
     "updateFailed": "Úlohu sa nepodarilo aktualizovať",
     "deleteFailed": "Úlohu sa nepodarilo odstrániť",
     "markDone": "Označiť úlohu ako hotovú",
-    "markNotDone": "Označiť úlohu ako nehotovú"
+    "markNotDone": "Označiť úlohu ako nehotovú",
+    "fieldNumber": "Číslo",
+    "history": "História",
+    "duplicate": "Duplikovať",
+    "copyTitle": "{title} (kópia)",
+    "duplicatedToast": "Úloha bola duplikovaná",
+    "duplicateFailed": "Úlohu sa nepodarilo duplikovať",
+    "assigneesLabel": "Riešitelia"
   },
   "lists": {
     "title": "Zoznamy",
@@ -504,7 +527,52 @@
     "unenrollTitle": "Vyradiť osobu",
     "unenrollMessage": "Vyradiť {name}? Z tejto sekvencie už nebude dostávať žiadne e-maily.",
     "unenrolledToast": "{name} bol(a) vyradený(á)",
-    "unenrollFailed": "Zaradenie sa nepodarilo zrušiť"
+    "unenrollFailed": "Zaradenie sa nepodarilo zrušiť",
+    "viewPerson": "View person",
+    "enrollAgain": "Zaradiť znova",
+    "enrolledAgainToast": "{name} bol(a) znova zaradený(á)",
+    "enrollAgainAlready": "{name} už je v tejto sekvencii",
+    "enrollAgainFailed": "Osobu sa nepodarilo znova zaradiť",
+    "activity": "Aktivita",
+    "nowWaitingFor": "Čaká sa {duration}",
+    "nowWaiting": "Čaká sa",
+    "nowSendingEmail": "Odosiela sa e-mail",
+    "nowCheckingCondition": "Kontroluje sa podmienka",
+    "nowRunning": "Prebieha",
+    "timelineEnrolled": "bol(a) zaradený(á)",
+    "timelineAutomatedEmail": "Automatický e-mail",
+    "timelineWaited": "Čakalo sa {duration}",
+    "timelineWaiting": "Čaká sa {duration}",
+    "timelineDelay": "Oneskorenie",
+    "timelineConditionChecked": "Podmienka bola skontrolovaná",
+    "timelineStepCompleted": "Krok {step} bol dokončený",
+    "timelineCompletedSequence": "{name} dokončil(a) sekvenciu",
+    "timelineExitedSequence": "{name} opustil(a) sekvenciu",
+    "timelineSequenceFailed": "Sekvencia zlyhala: {message}",
+    "timelineSequenceFailedNoMsg": "Sekvencia zlyhala",
+    "timelinePaused": "{name} bol(a) pozastavený(á)",
+    "duration": {
+      "day": {
+        "one": "1 day",
+        "other": "{count} days",
+        "many": "{count} days"
+      },
+      "hour": {
+        "one": "1 hour",
+        "other": "{count} hours",
+        "many": "{count} hours"
+      },
+      "minute": {
+        "one": "1 minute",
+        "other": "{count} minutes",
+        "many": "{count} minutes"
+      },
+      "second": {
+        "one": "1 second",
+        "other": "{count} seconds",
+        "many": "{count} seconds"
+      }
+    }
   },
   "notes": {
     "title": "Poznámky",
@@ -645,7 +713,37 @@
     "noMessages": "Zatiaľ žiadne správy. Začnite konverzáciu o tomto zázname.",
     "messagePlaceholder": "Napíšte správu...",
     "send": "Odoslať",
-    "sendFailed": "Správu sa nepodarilo odoslať"
+    "sendFailed": "Správu sa nepodarilo odoslať",
+    "panel": {
+      "website": "Webová stránka",
+      "name": "Názov",
+      "firstName": "Meno",
+      "lastName": "Priezvisko",
+      "title": "Názov",
+      "department": "Oddelenie",
+      "notes": "Poznámky",
+      "email": "E-mail",
+      "phone": "Telefón",
+      "mobile": "Mobil",
+      "owner": "Vlastník",
+      "manager": "Manažér",
+      "tags": "Štítky",
+      "industry": "Odvetvie",
+      "status": "Stav",
+      "vat": "DPH",
+      "registrationNumber": "IČO",
+      "employees": "Zamestnanci",
+      "lifecycle": "Životný cyklus",
+      "language": "Jazyk",
+      "linkedin": "LinkedIn",
+      "address": "Adresa",
+      "setField": "Nastaviť {label}…",
+      "chatPlaceholder": "Napíšte správu...",
+      "moreActions": "Ďalšie akcie",
+      "composeEmail": "Napísať e-mail",
+      "moreTabs": "Ďalšie karty",
+      "moreCount": "+{count} ďalších"
+    }
   },
   "members": {
     "search": "Hľadať členov...",

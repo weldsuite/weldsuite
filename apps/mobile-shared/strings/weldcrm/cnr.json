@@ -39,7 +39,8 @@
     "yes": "Da",
     "no": "Ne",
     "done": "Gotovo",
-    "remove": "Ukloni"
+    "remove": "Ukloni",
+    "filter": "Filtriraj"
   },
   "validation": {
     "required": "{field} je obavezno",
@@ -55,7 +56,9 @@
     "companies": "Kompanije",
     "people": "Osobe",
     "tasks": "Zadaci",
-    "more": "Više"
+    "more": "Više",
+    "deals": "Poslovi",
+    "sequences": "Sekvence"
   },
   "status": {
     "active": "Aktivno",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Kontakti nijesu mogli biti učitani",
     "actionsFor": "Radnje za {name}",
-    "deleteFailed": "Brisanje nije uspjelo"
+    "deleteFailed": "Brisanje nije uspjelo",
+    "allCompanies": "Sve kompanije",
+    "allPeople": "Sve osobe",
+    "manageLists": "Manage lists",
+    "removeFromList": "Ukloni s liste",
+    "columnCompany": "Kompanija",
+    "columnName": "Naziv",
+    "columnTitle": "Naslov",
+    "columnEmail": "E-pošta",
+    "columnPhone": "Telefon",
+    "columnIndustry": "Djelatnost",
+    "columnStatus": "Status",
+    "columnDomains": "Domeni",
+    "columnLocation": "Primarna lokacija"
   },
   "person": {
     "title": "Osoba",
@@ -362,7 +378,14 @@
     "updateFailed": "Ažuriranje zadatka nije uspjelo",
     "deleteFailed": "Brisanje zadatka nije uspjelo",
     "markDone": "Označi zadatak kao urađen",
-    "markNotDone": "Označi zadatak kao neurađen"
+    "markNotDone": "Označi zadatak kao neurađen",
+    "fieldNumber": "Broj",
+    "history": "Istorija",
+    "duplicate": "Dupliciraj",
+    "copyTitle": "{title} (kopija)",
+    "duplicatedToast": "Zadatak je dupliran",
+    "duplicateFailed": "Dupliranje zadatka nije uspjelo",
+    "assigneesLabel": "Izvršioci"
   },
   "lists": {
     "title": "Liste",
@@ -500,7 +523,48 @@
     "unenrollTitle": "Ispiši osobu",
     "unenrollMessage": "Ispisati {name}? Neće dobijati više e-poruka iz ove sekvence.",
     "unenrolledToast": "{name} je ispisan/a",
-    "unenrollFailed": "Nije uspjelo ispisivanje"
+    "unenrollFailed": "Nije uspjelo ispisivanje",
+    "viewPerson": "View person",
+    "enrollAgain": "Ponovo upiši",
+    "enrolledAgainToast": "{name} je ponovo upisan",
+    "enrollAgainAlready": "{name} je već u ovoj sekvenci",
+    "enrollAgainFailed": "Ponovno upisivanje osobe nije uspjelo",
+    "activity": "Aktivnost",
+    "nowWaitingFor": "Čeka {duration}",
+    "nowWaiting": "Čeka",
+    "nowSendingEmail": "Slanje e-pošte",
+    "nowCheckingCondition": "Provjera uslova",
+    "nowRunning": "U toku",
+    "timelineEnrolled": "je upisan",
+    "timelineAutomatedEmail": "Automatska e-pošta",
+    "timelineWaited": "Čekalo {duration}",
+    "timelineWaiting": "Čeka {duration}",
+    "timelineDelay": "Odlaganje",
+    "timelineConditionChecked": "Uslov provjeren",
+    "timelineStepCompleted": "Korak {step} je završen",
+    "timelineCompletedSequence": "{name} je završio sekvencu",
+    "timelineExitedSequence": "{name} je izašao iz sekvence",
+    "timelineSequenceFailed": "Sekvenca nije uspjela: {message}",
+    "timelineSequenceFailedNoMsg": "Sekvenca nije uspjela",
+    "timelinePaused": "{name} je pauziran",
+    "duration": {
+      "day": {
+        "one": "1 day",
+        "other": "{count} days"
+      },
+      "hour": {
+        "one": "1 hour",
+        "other": "{count} hours"
+      },
+      "minute": {
+        "one": "1 minute",
+        "other": "{count} minutes"
+      },
+      "second": {
+        "one": "1 second",
+        "other": "{count} seconds"
+      }
+    }
   },
   "notes": {
     "title": "Napomene",
@@ -640,7 +704,37 @@
     "noMessages": "Još nema poruka. Započnite razgovor o ovom zapisu.",
     "messagePlaceholder": "Napišite poruku...",
     "send": "Pošalji",
-    "sendFailed": "Nije uspjelo slanje poruke"
+    "sendFailed": "Nije uspjelo slanje poruke",
+    "panel": {
+      "website": "Veb-sajt",
+      "name": "Naziv",
+      "firstName": "Ime",
+      "lastName": "Prezime",
+      "title": "Naslov",
+      "department": "Odjeljenje",
+      "notes": "Napomene",
+      "email": "E-pošta",
+      "phone": "Telefon",
+      "mobile": "Mobilni",
+      "owner": "Vlasnik",
+      "manager": "Menadžer",
+      "tags": "Oznake",
+      "industry": "Djelatnost",
+      "status": "Status",
+      "vat": "PDV",
+      "registrationNumber": "Matični broj",
+      "employees": "Zaposleni",
+      "lifecycle": "Životni ciklus",
+      "language": "Jezik",
+      "linkedin": "LinkedIn",
+      "address": "Adresa",
+      "setField": "Postavi: {label}…",
+      "chatPlaceholder": "Unesite poruku...",
+      "moreActions": "Više radnji",
+      "composeEmail": "Napiši e-poruku",
+      "moreTabs": "Još kartica",
+      "moreCount": "+{count} više"
+    }
   },
   "members": {
     "search": "Pretraži članove...",

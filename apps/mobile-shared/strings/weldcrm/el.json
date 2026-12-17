@@ -39,7 +39,8 @@
     "yes": "Ναι",
     "no": "Όχι",
     "done": "Ολοκληρώθηκε",
-    "remove": "Αφαίρεση"
+    "remove": "Αφαίρεση",
+    "filter": "Φίλτρο"
   },
   "validation": {
     "required": "Το {field} είναι υποχρεωτικό",
@@ -55,7 +56,9 @@
     "companies": "Εταιρείες",
     "people": "Άτομα",
     "tasks": "Εργασίες",
-    "more": "Περισσότερα"
+    "more": "Περισσότερα",
+    "deals": "Συμφωνίες",
+    "sequences": "Ακολουθίες"
   },
   "status": {
     "active": "Ενεργός",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Η φόρτωση των επαφών απέτυχε",
     "actionsFor": "Ενέργειες για το {name}",
-    "deleteFailed": "Η διαγραφή απέτυχε"
+    "deleteFailed": "Η διαγραφή απέτυχε",
+    "allCompanies": "Όλες οι εταιρείες",
+    "allPeople": "Όλα τα άτομα",
+    "manageLists": "Manage lists",
+    "removeFromList": "Αφαίρεση από τη λίστα",
+    "columnCompany": "Εταιρεία",
+    "columnName": "Όνομα",
+    "columnTitle": "Τίτλος",
+    "columnEmail": "Email",
+    "columnPhone": "Τηλέφωνο",
+    "columnIndustry": "Κλάδος",
+    "columnStatus": "Κατάσταση",
+    "columnDomains": "Τομείς (domain)",
+    "columnLocation": "Κύρια τοποθεσία"
   },
   "person": {
     "title": "Άτομο",
@@ -362,7 +378,14 @@
     "updateFailed": "Αποτυχία ενημέρωσης εργασίας",
     "deleteFailed": "Αποτυχία διαγραφής εργασίας",
     "markDone": "Επισήμανση εργασίας ως ολοκληρωμένης",
-    "markNotDone": "Επισήμανση εργασίας ως μη ολοκληρωμένης"
+    "markNotDone": "Επισήμανση εργασίας ως μη ολοκληρωμένης",
+    "fieldNumber": "Αριθμός",
+    "history": "Ιστορικό",
+    "duplicate": "Αντιγραφή",
+    "copyTitle": "{title} (αντίγραφο)",
+    "duplicatedToast": "Η εργασία αντιγράφηκε",
+    "duplicateFailed": "Αποτυχία αντιγραφής εργασίας",
+    "assigneesLabel": "Υπεύθυνοι"
   },
   "lists": {
     "title": "Λίστες",
@@ -496,7 +519,48 @@
     "unenrollTitle": "Διαγραφή εγγραφής ατόμου",
     "unenrollMessage": "Διαγραφή εγγραφής του {name}; Δεν θα λαμβάνει άλλα email από αυτή την ακολουθία.",
     "unenrolledToast": "Η εγγραφή του {name} διαγράφηκε",
-    "unenrollFailed": "Δεν ήταν δυνατή η κατάργηση της εγγραφής"
+    "unenrollFailed": "Δεν ήταν δυνατή η κατάργηση της εγγραφής",
+    "viewPerson": "View person",
+    "enrollAgain": "Επανεγγραφή",
+    "enrolledAgainToast": "Το άτομο {name} εγγράφηκε ξανά",
+    "enrollAgainAlready": "Το άτομο {name} βρίσκεται ήδη σε αυτή την ακολουθία",
+    "enrollAgainFailed": "Η επανεγγραφή του ατόμου απέτυχε",
+    "activity": "Δραστηριότητα",
+    "nowWaitingFor": "Σε αναμονή {duration}",
+    "nowWaiting": "Σε αναμονή",
+    "nowSendingEmail": "Αποστολή email",
+    "nowCheckingCondition": "Έλεγχος συνθήκης",
+    "nowRunning": "Σε εξέλιξη",
+    "timelineEnrolled": "εγγράφηκε",
+    "timelineAutomatedEmail": "Αυτοματοποιημένο email",
+    "timelineWaited": "Αναμονή {duration}",
+    "timelineWaiting": "Σε αναμονή {duration}",
+    "timelineDelay": "Καθυστέρηση",
+    "timelineConditionChecked": "Η συνθήκη ελέγχθηκε",
+    "timelineStepCompleted": "Το βήμα {step} ολοκληρώθηκε",
+    "timelineCompletedSequence": "Το άτομο {name} ολοκλήρωσε την ακολουθία",
+    "timelineExitedSequence": "Το άτομο {name} βγήκε από την ακολουθία",
+    "timelineSequenceFailed": "Η ακολουθία απέτυχε: {message}",
+    "timelineSequenceFailedNoMsg": "Η ακολουθία απέτυχε",
+    "timelinePaused": "Το άτομο {name} τέθηκε σε παύση",
+    "duration": {
+      "day": {
+        "one": "1 day",
+        "other": "{count} days"
+      },
+      "hour": {
+        "one": "1 hour",
+        "other": "{count} hours"
+      },
+      "minute": {
+        "one": "1 minute",
+        "other": "{count} minutes"
+      },
+      "second": {
+        "one": "1 second",
+        "other": "{count} seconds"
+      }
+    }
   },
   "notes": {
     "title": "Σημειώσεις",
@@ -635,7 +699,37 @@
     "noMessages": "Δεν υπάρχουν ακόμη μηνύματα. Ξεκινήστε τη συζήτηση για αυτή την εγγραφή.",
     "messagePlaceholder": "Γράψτε ένα μήνυμα...",
     "send": "Αποστολή",
-    "sendFailed": "Δεν ήταν δυνατή η αποστολή του μηνύματος"
+    "sendFailed": "Δεν ήταν δυνατή η αποστολή του μηνύματος",
+    "panel": {
+      "website": "Ιστότοπος",
+      "name": "Όνομα",
+      "firstName": "Όνομα",
+      "lastName": "Επώνυμο",
+      "title": "Τίτλος",
+      "department": "Τμήμα",
+      "notes": "Σημειώσεις",
+      "email": "Email",
+      "phone": "Τηλέφωνο",
+      "mobile": "Κινητό",
+      "owner": "Ιδιοκτήτης",
+      "manager": "Διαχειριστής",
+      "tags": "Ετικέτες",
+      "industry": "Κλάδος",
+      "status": "Κατάσταση",
+      "vat": "ΦΠΑ",
+      "registrationNumber": "Αρ. μητρώου",
+      "employees": "Εργαζόμενοι",
+      "lifecycle": "Κύκλος ζωής",
+      "language": "Γλώσσα",
+      "linkedin": "LinkedIn",
+      "address": "Διεύθυνση",
+      "setField": "Ορισμός {label}…",
+      "chatPlaceholder": "Πληκτρολογήστε ένα μήνυμα...",
+      "moreActions": "Περισσότερες ενέργειες",
+      "composeEmail": "Σύνταξη email",
+      "moreTabs": "Περισσότερες καρτέλες",
+      "moreCount": "+{count} ακόμη"
+    }
   },
   "members": {
     "search": "Αναζήτηση μελών...",

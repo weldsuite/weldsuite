@@ -170,14 +170,14 @@ struct TaskSheet: View {
                             errors = [:]
                             mode = .edit
                         } label: {
-                            Image(systemName: "pencil")
+                            LucideIcon("lucide-pencil")
                         }
                         .accessibilityLabel(CRMStrings.tasksEditTask)
                         .tagged("task-edit")
                         Button {
                             confirmingDelete = true
                         } label: {
-                            Image(systemName: "trash")
+                            LucideIcon("lucide-trash-2")
                                 .foregroundStyle(Tokens.Status.danger)
                         }
                         .accessibilityLabel(CRMStrings.tasksDeleteTask)
@@ -359,7 +359,12 @@ struct TaskSheet: View {
                 if let original {
                     current = try await store.updateTask(original.id, input)
                     nav.notify(CRMStrings.tasksUpdatedToast)
-                    mode = .view
+                    // Opened as the form (from the task's page): done once saved.
+                    if startEditing {
+                        onDismiss()
+                    } else {
+                        mode = .view
+                    }
                 } else {
                     _ = try await store.createTask(input)
                     nav.notify(CRMStrings.tasksCreatedToast)
@@ -458,7 +463,7 @@ private struct TaskDetails: View {
                                 Text(CRMLogic.text(record.name) ?? CRMStrings.commonUnknown)
                                     .font(.inter(.callout))
                                     .foregroundStyle(Tokens.Palette.link)
-                                Image(systemName: "chevron.right")
+                                LucideIcon("lucide-chevron-right")
                                     .font(.system(size: 12, weight: .medium))
                                     .foregroundStyle(Tokens.Palette.mutedForeground)
                                     .accessibilityHidden(true)
@@ -472,12 +477,12 @@ private struct TaskDetails: View {
                 }
                 if CRMLogic.dueDay(task.dueDate) != nil {
                     TaskDetailSection(CRMStrings.tasksFieldDueDate) {
-                        TaskIconLine(systemImage: "calendar", text: dueLabel(task.dueDate))
+                        TaskIconLine(icon: "lucide-calendar", text: dueLabel(task.dueDate))
                     }
                 }
                 if let rule = task.`repeat` {
                     TaskDetailSection(CRMStrings.tasksFieldRepeat) {
-                        TaskIconLine(systemImage: "repeat", text: repeatLabel(rule.frequency))
+                        TaskIconLine(icon: "lucide-repeat", text: repeatLabel(rule.frequency))
                     }
                 }
                 if !task.assignees.isEmpty {
@@ -568,12 +573,12 @@ private struct TaskDetailSection<Content: View>: View {
 
 /// An icon and a line of text: the due date, the repeat.
 private struct TaskIconLine: View {
-    let systemImage: String
+    let icon: String
     let text: String
 
     var body: some View {
         HStack(spacing: Tokens.Spacing.s) {
-            Image(systemName: systemImage)
+            LucideIcon(icon)
                 .font(.system(size: 15))
                 .accessibilityHidden(true)
             Text(text)

@@ -39,7 +39,8 @@
     "yes": "Sí",
     "no": "No",
     "done": "Listo",
-    "remove": "Quitar"
+    "remove": "Quitar",
+    "filter": "Filtrar"
   },
   "validation": {
     "required": "El campo {field} es obligatorio",
@@ -55,7 +56,9 @@
     "companies": "Empresas",
     "people": "Personas",
     "tasks": "Tareas",
-    "more": "Más"
+    "more": "Más",
+    "deals": "Negocios",
+    "sequences": "Secuencias"
   },
   "status": {
     "active": "Activo",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "No se han podido cargar los contactos",
     "actionsFor": "Acciones para {name}",
-    "deleteFailed": "No se ha podido eliminar"
+    "deleteFailed": "No se ha podido eliminar",
+    "allCompanies": "All companies",
+    "allPeople": "All people",
+    "manageLists": "Manage lists",
+    "removeFromList": "Quitar de la lista",
+    "columnCompany": "Empresa",
+    "columnName": "Nombre",
+    "columnTitle": "Título",
+    "columnEmail": "Correo electrónico",
+    "columnPhone": "Teléfono",
+    "columnIndustry": "Sector",
+    "columnStatus": "Estado",
+    "columnDomains": "Dominios",
+    "columnLocation": "Primary location"
   },
   "person": {
     "title": "Persona",
@@ -362,7 +378,14 @@
     "updateFailed": "No se ha podido actualizar la tarea",
     "deleteFailed": "No se ha podido eliminar la tarea",
     "markDone": "Marcar tarea como hecha",
-    "markNotDone": "Marcar tarea como no hecha"
+    "markNotDone": "Marcar tarea como no hecha",
+    "fieldNumber": "Number",
+    "history": "Historial",
+    "duplicate": "Duplicar",
+    "copyTitle": "{title} (copy)",
+    "duplicatedToast": "Task duplicated",
+    "duplicateFailed": "Failed to duplicate task",
+    "assigneesLabel": "Asignados"
   },
   "lists": {
     "title": "Listas",
@@ -500,7 +523,52 @@
     "unenrollTitle": "Dar de baja a la persona",
     "unenrollMessage": "¿Dar de baja a {name}? No recibirá más correos de esta secuencia.",
     "unenrolledToast": "Se ha dado de baja a {name}",
-    "unenrollFailed": "No se ha podido dar de baja"
+    "unenrollFailed": "No se ha podido dar de baja",
+    "viewPerson": "View person",
+    "enrollAgain": "Enroll again",
+    "enrolledAgainToast": "{name} enrolled again",
+    "enrollAgainAlready": "{name} is already in this sequence",
+    "enrollAgainFailed": "Failed to enroll person again",
+    "activity": "Actividad",
+    "nowWaitingFor": "Waiting {duration}",
+    "nowWaiting": "Waiting",
+    "nowSendingEmail": "Sending email",
+    "nowCheckingCondition": "Checking condition",
+    "nowRunning": "En curso",
+    "timelineEnrolled": "was enrolled",
+    "timelineAutomatedEmail": "Automated email",
+    "timelineWaited": "Waited {duration}",
+    "timelineWaiting": "Waiting {duration}",
+    "timelineDelay": "Delay",
+    "timelineConditionChecked": "Condition checked",
+    "timelineStepCompleted": "Step {step} completed",
+    "timelineCompletedSequence": "{name} completed the sequence",
+    "timelineExitedSequence": "{name} exited the sequence",
+    "timelineSequenceFailed": "Sequence failed: {message}",
+    "timelineSequenceFailedNoMsg": "Sequence failed",
+    "timelinePaused": "{name} was paused",
+    "duration": {
+      "day": {
+        "one": "1 day",
+        "other": "{count} days",
+        "many": "{count} days"
+      },
+      "hour": {
+        "one": "1 hour",
+        "other": "{count} hours",
+        "many": "{count} hours"
+      },
+      "minute": {
+        "one": "1 minute",
+        "other": "{count} minutes",
+        "many": "{count} minutes"
+      },
+      "second": {
+        "one": "1 second",
+        "other": "{count} seconds",
+        "many": "{count} seconds"
+      }
+    }
   },
   "notes": {
     "title": "Notas",
@@ -555,7 +623,7 @@
       "calls": "Llamadas",
       "meetings": "Reuniones",
       "files": "Archivos",
-      "audit": "Registro de auditoría",
+      "audit": "Audit Log",
       "chat": "Chat"
     },
     "owner": "Propietario",
@@ -640,7 +708,37 @@
     "noMessages": "Aún no hay mensajes. Inicia la conversación sobre este registro.",
     "messagePlaceholder": "Escribe un mensaje...",
     "send": "Enviar",
-    "sendFailed": "No se ha podido enviar el mensaje"
+    "sendFailed": "No se ha podido enviar el mensaje",
+    "panel": {
+      "website": "Sitio web",
+      "name": "Nombre",
+      "firstName": "Nombre",
+      "lastName": "Apellidos",
+      "title": "Título",
+      "department": "Departamento",
+      "notes": "Notas",
+      "email": "Correo electrónico",
+      "phone": "Teléfono",
+      "mobile": "Móvil",
+      "owner": "Propietario",
+      "manager": "Responsable",
+      "tags": "Etiquetas",
+      "industry": "Sector",
+      "status": "Estado",
+      "vat": "IVA",
+      "registrationNumber": "Reg. no.",
+      "employees": "Empleados",
+      "lifecycle": "Lifecycle",
+      "language": "Idioma",
+      "linkedin": "LinkedIn",
+      "address": "Dirección",
+      "setField": "Establecer {label}…",
+      "chatPlaceholder": "Type a message...",
+      "moreActions": "Más acciones",
+      "composeEmail": "Redactar correo",
+      "moreTabs": "Más pestañas",
+      "moreCount": "+{count} más"
+    }
   },
   "members": {
     "search": "Buscar miembros...",

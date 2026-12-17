@@ -5,8 +5,6 @@ import WeldUI
 // The Tasks tab: `ui/TasksScreen.kt` in the Android app.
 
 private let tasksPageSize = 100
-private let tasksScopeMine = "mine"
-private let tasksScopeAll = "all"
 
 /// A task sheet the Tasks tab shows: a task to read, or a new one (`task` nil).
 private struct TasksTaskSheet: Identifiable {
@@ -23,20 +21,21 @@ private struct TaskStatusChoice: Identifiable {
     var id: String { key ?? "all" }
 }
 
-/// The Tasks tab (the Expo app's `(tabs)/tasks`): my tasks or everyone's,
-/// a search, the status filter with counts, and the tasks grouped by when
+/// The Tasks tab (the Expo app's `(tabs)/tasks`): your own tasks, a
+/// search, the status filter with counts, and the tasks grouped by when
 /// they're due (overdue, today, tomorrow, this week, later, no date,
 /// completed). Ticking one marks it done at once and undoes that if the
 /// server refuses. A `weldcrm://tasks?new=1` link (`TabRequests.createTask`)
-/// opens the new-task sheet. Tags `tasks-search`, `scope-mine`, `scope-all`,
-/// `status-<status>`, `task-row`, `task-toggle`, `task-add`.
+/// opens the new-task sheet. Tags `tasks-search`, `status-<status>`,
+/// `task-row`, `task-toggle`, `task-add`.
 struct TasksView: View {
     let store: CRMStore
     let userId: String
     let requests: TabRequests
     let nav: CRMNav
+    /// The tab's search screen: the search field in the header.
+    var searching = false
 
-    @State private var taskScope = tasksScopeMine
     @State private var status: String? = nil
     @State private var sheet: TasksTaskSheet? = nil
     @State private var list = PagedList<CRMTask>()
@@ -48,30 +47,9 @@ struct TasksView: View {
         let tasks = list.items.map { overrides[$0.id] ?? $0 }
         let filtered = tasks.filter { CRMLogic.matchesTaskFilters($0, searchTerm: list.searchText, status: status) }
         let groups = CRMLogic.groupTasks(filtered)
-        CRMPage(CRMStrings.tasksTitleWithCount(count: filtered.count), large: true, onRefresh: { await list.refresh() }) {
-            SearchField(text: list.searchBinding, placeholder: CRMStrings.tasksSearch, tag: "tasks-search")
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: Tokens.Spacing.s) {
-                    TaskFilterChip(label: CRMStrings.tasksScopeMine, on: taskScope == tasksScopeMine, tag: "scope-mine") {
-                        taskScope = tasksScopeMine
-                    }
-                    TaskFilterChip(label: CRMStrings.tasksScopeAll, on: taskScope == tasksScopeAll, tag: "scope-all") {
-                        taskScope = tasksScopeAll
-                    }
-                    Rectangle()
-                        .fill(Tokens.Palette.border)
-                        .frame(width: 1, height: 20)
-                        .accessibilityHidden(true)
-                    ForEach(statusChoices(tasks)) { choice in
-                        TaskFilterChip(label: "\(choice.label) \(choice.count)", on: status == choice.key, tag: "status-\(choice.id)") {
-                            status = choice.key
-                        }
-                    }
-                }
-                .padding(.horizontal, Tokens.Spacing.l)
-                .padding(.vertical, Tokens.Spacing.xs)
-            }
-        } content: {
+        let choices = statusChoices(tasks)
+        CRMPage(CRMStrings.tasksTitle, onRefresh: { await list.refresh() }) {
+
             if list.items.isEmpty, list.loading {
                 LoadingRow()
             } else if list.items.isEmpty, list.error != nil {
@@ -80,7 +58,7 @@ struct TasksView: View {
                 ForEach(groups) { group in
                     Section {
                         ForEach(group.tasks) { task in
-                            TaskItem(task: task, onToggle: { toggle(task) }, onClick: { sheet = TasksTaskSheet(task: task) })
+                            TaskItem(task: task, onToggle: { toggle(task) }, onClick: { nav.open(.task(id: task.id, title: task.title)) })
                         }
                     } header: {
                         SectionHeader(taskSectionLabel(group.section), count: group.tasks.count)
@@ -110,23 +88,33 @@ struct TasksView: View {
                 }
             }
         }
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    sheet = TasksTaskSheet(task: nil)
-                } label: {
-                    Image(systemName: "plus")
+        // No blank band above each day's header: the sections follow on.
+        .listSectionSpacing(0)
+        .crmSubtitle(choices.first { $0.key != nil && $0.key == status }?.label)
+        .crmHeader(
+            tab: .tasks,
+            searching: searching,
+            query: list.searchBinding,
+            placeholder: CRMStrings.tasksSearch,
+            nav: nav,
+            filterActive: status != nil,
+            add: CRMHeaderAdd(label: CRMStrings.tasksAdd, tag: "task-add") { sheet = TasksTaskSheet(task: nil) }
+        ) {
+            // The status, each with how many of the loaded tasks have it.
+            ForEach(choices) { choice in
+                FilterOption(title: "\(choice.label) (\(choice.count))", selected: status == choice.key) {
+                    status = choice.key
                 }
-                .accessibilityLabel(CRMStrings.tasksAdd)
-                .tagged("task-add")
+                .tagged("status-\(choice.id)")
             }
         }
-        .pages(list, store: store, id: AnyHashable([taskScope, userId])) { search, cursor in
+        // Only your own tasks: the tab has no "everyone's" view.
+        .pages(list, store: store, id: AnyHashable(userId)) { search, cursor in
             try await store.tasks(
                 search: search,
                 cursor: cursor,
                 limit: tasksPageSize,
-                assigneeId: taskScope == tasksScopeMine ? userId : nil
+                assigneeId: userId
             )
         }
         .onChange(of: list.items) { _, _ in
@@ -217,7 +205,7 @@ private struct TaskFilterChip: View {
 private struct TasksEmptyRow: View {
     var body: some View {
         VStack(spacing: Tokens.Spacing.s) {
-            Image(systemName: "checkmark.square")
+            LucideIcon("lucide-square-check")
                 .font(.system(size: 32))
                 .foregroundStyle(Tokens.Palette.mutedForeground)
                 .accessibilityHidden(true)

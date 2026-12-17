@@ -295,7 +295,10 @@ public struct WorkspacePicker: View {
                 HStack {
                     Text(workspace.name).foregroundStyle(.primary)
                     Spacer()
-                    Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                    Image(decorative: "lucide-chevron-right", bundle: .module)
+                        .resizable()
+                        .frame(width: 16, height: 16)
+                        .foregroundStyle(.tertiary)
                 }
             }
             .accessibilityIdentifier("workspace-\(workspace.name)")

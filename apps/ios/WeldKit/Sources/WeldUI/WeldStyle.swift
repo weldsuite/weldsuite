@@ -106,6 +106,10 @@ struct WeldStyle: ViewModifier {
         edge.configureWithTransparentBackground()
         edge.titleTextAttributes = title
         edge.largeTitleTextAttributes = largeTitle
+        if WeldBarOptions.lucideBackArrow, let arrow = lucideBackArrow() {
+            standard.setBackIndicatorImage(arrow, transitionMaskImage: arrow)
+            edge.setBackIndicatorImage(arrow, transitionMaskImage: arrow)
+        }
         let bar = UINavigationBar.appearance()
         bar.standardAppearance = standard
         bar.compactAppearance = standard
@@ -124,6 +128,22 @@ struct WeldStyle: ViewModifier {
     }()
 
     static func applyBarAppearance() { _ = barsStyled }
+
+    /// Lucide's chevron-left at the size of the system's back arrow (its stroke grows with it).
+    private static func lucideBackArrow() -> UIImage? {
+        guard let vector = UIImage(named: "lucide-chevron-left", in: .module, with: nil) else { return nil }
+        let side: CGFloat = 32
+        let image = UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { _ in
+            vector.draw(in: CGRect(x: 0, y: 0, width: side, height: side))
+        }
+        return image.withRenderingMode(.alwaysTemplate)
+    }
+}
+
+/// Bar options an app sets in its `init`, before its first screen is drawn.
+public enum WeldBarOptions {
+    /// Lucide's chevron-left as the back button's arrow, for an app drawn with Lucide icons.
+    nonisolated(unsafe) public static var lucideBackArrow = false
 }
 
 extension View {

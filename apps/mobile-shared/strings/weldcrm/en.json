@@ -39,7 +39,8 @@
     "yes": "Yes",
     "no": "No",
     "done": "Done",
-    "remove": "Remove"
+    "remove": "Remove",
+    "filter": "Filter"
   },
   "validation": {
     "required": "{field} is required",
@@ -55,7 +56,9 @@
     "companies": "Companies",
     "people": "People",
     "tasks": "Tasks",
-    "more": "More"
+    "more": "More",
+    "deals": "Deals",
+    "sequences": "Sequences"
   },
   "status": {
     "active": "Active",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Failed to load contacts",
     "actionsFor": "Actions for {name}",
-    "deleteFailed": "Failed to delete"
+    "deleteFailed": "Failed to delete",
+    "allCompanies": "All companies",
+    "allPeople": "All people",
+    "manageLists": "Manage lists",
+    "removeFromList": "Remove from list",
+    "columnCompany": "Company",
+    "columnName": "Name",
+    "columnTitle": "Title",
+    "columnEmail": "Email",
+    "columnPhone": "Phone",
+    "columnIndustry": "Industry",
+    "columnStatus": "Status",
+    "columnDomains": "Domains",
+    "columnLocation": "Primary location"
   },
   "person": {
     "title": "Person",
@@ -362,7 +378,14 @@
     "updateFailed": "Failed to update task",
     "deleteFailed": "Failed to delete task",
     "markDone": "Mark task as done",
-    "markNotDone": "Mark task as not done"
+    "markNotDone": "Mark task as not done",
+    "fieldNumber": "Number",
+    "history": "History",
+    "duplicate": "Duplicate",
+    "copyTitle": "{title} (copy)",
+    "duplicatedToast": "Task duplicated",
+    "duplicateFailed": "Failed to duplicate task",
+    "assigneesLabel": "Assignees"
   },
   "lists": {
     "title": "Lists",
@@ -496,7 +519,48 @@
     "unenrollTitle": "Unenroll person",
     "unenrollMessage": "Unenroll {name}? They will not get any more emails from this sequence.",
     "unenrolledToast": "{name} unenrolled",
-    "unenrollFailed": "Failed to unenroll"
+    "unenrollFailed": "Failed to unenroll",
+    "viewPerson": "View person",
+    "enrollAgain": "Enroll again",
+    "enrolledAgainToast": "{name} enrolled again",
+    "enrollAgainAlready": "{name} is already in this sequence",
+    "enrollAgainFailed": "Failed to enroll person again",
+    "activity": "Activity",
+    "nowWaitingFor": "Waiting {duration}",
+    "nowWaiting": "Waiting",
+    "nowSendingEmail": "Sending email",
+    "nowCheckingCondition": "Checking condition",
+    "nowRunning": "In progress",
+    "timelineEnrolled": "was enrolled",
+    "timelineAutomatedEmail": "Automated email",
+    "timelineWaited": "Waited {duration}",
+    "timelineWaiting": "Waiting {duration}",
+    "timelineDelay": "Delay",
+    "timelineConditionChecked": "Condition checked",
+    "timelineStepCompleted": "Step {step} completed",
+    "timelineCompletedSequence": "{name} completed the sequence",
+    "timelineExitedSequence": "{name} exited the sequence",
+    "timelineSequenceFailed": "Sequence failed: {message}",
+    "timelineSequenceFailedNoMsg": "Sequence failed",
+    "timelinePaused": "{name} was paused",
+    "duration": {
+      "day": {
+        "one": "1 day",
+        "other": "{count} days"
+      },
+      "hour": {
+        "one": "1 hour",
+        "other": "{count} hours"
+      },
+      "minute": {
+        "one": "1 minute",
+        "other": "{count} minutes"
+      },
+      "second": {
+        "one": "1 second",
+        "other": "{count} seconds"
+      }
+    }
   },
   "notes": {
     "title": "Notes",
@@ -551,7 +615,7 @@
       "calls": "Calls",
       "meetings": "Meetings",
       "files": "Files",
-      "audit": "Audit log",
+      "audit": "Audit Log",
       "chat": "Chat"
     },
     "owner": "Owner",
@@ -635,7 +699,37 @@
     "noMessages": "No messages yet. Start the conversation about this record.",
     "messagePlaceholder": "Write a message...",
     "send": "Send",
-    "sendFailed": "Failed to send the message"
+    "sendFailed": "Failed to send the message",
+    "panel": {
+      "website": "Website",
+      "name": "Name",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "title": "Title",
+      "department": "Department",
+      "notes": "Notes",
+      "email": "Email",
+      "phone": "Phone",
+      "mobile": "Mobile",
+      "owner": "Owner",
+      "manager": "Manager",
+      "tags": "Tags",
+      "industry": "Industry",
+      "status": "Status",
+      "vat": "VAT",
+      "registrationNumber": "Reg. no.",
+      "employees": "Employees",
+      "lifecycle": "Lifecycle",
+      "language": "Language",
+      "linkedin": "LinkedIn",
+      "address": "Address",
+      "setField": "Set {label}…",
+      "chatPlaceholder": "Type a message...",
+      "moreActions": "More actions",
+      "composeEmail": "Compose email",
+      "moreTabs": "More tabs",
+      "moreCount": "+{count} more"
+    }
   },
   "members": {
     "search": "Search members...",

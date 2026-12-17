@@ -39,7 +39,8 @@
     "yes": "Ja",
     "no": "Nein",
     "done": "Fertig",
-    "remove": "Entfernen"
+    "remove": "Entfernen",
+    "filter": "Filtern"
   },
   "validation": {
     "required": "{field} ist erforderlich",
@@ -55,7 +56,9 @@
     "companies": "Unternehmen",
     "people": "Personen",
     "tasks": "Aufgaben",
-    "more": "Mehr"
+    "more": "Mehr",
+    "deals": "Deals",
+    "sequences": "Nummernkreise"
   },
   "status": {
     "active": "Aktiv",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Kontakte konnten nicht geladen werden",
     "actionsFor": "Aktionen für {name}",
-    "deleteFailed": "Löschen fehlgeschlagen"
+    "deleteFailed": "Löschen fehlgeschlagen",
+    "allCompanies": "Alle Unternehmen",
+    "allPeople": "Alle Personen",
+    "manageLists": "Manage lists",
+    "removeFromList": "Aus Liste entfernen",
+    "columnCompany": "Unternehmen",
+    "columnName": "Name",
+    "columnTitle": "Titel",
+    "columnEmail": "E-Mail",
+    "columnPhone": "Telefon",
+    "columnIndustry": "Branche",
+    "columnStatus": "Status",
+    "columnDomains": "Domains",
+    "columnLocation": "Hauptstandort"
   },
   "person": {
     "title": "Person",
@@ -362,7 +378,14 @@
     "updateFailed": "Aufgabe konnte nicht aktualisiert werden",
     "deleteFailed": "Aufgabe konnte nicht gelöscht werden",
     "markDone": "Aufgabe als erledigt markieren",
-    "markNotDone": "Aufgabe als nicht erledigt markieren"
+    "markNotDone": "Aufgabe als nicht erledigt markieren",
+    "fieldNumber": "Nummer",
+    "history": "Verlauf",
+    "duplicate": "Duplizieren",
+    "copyTitle": "{title} (Kopie)",
+    "duplicatedToast": "Aufgabe dupliziert",
+    "duplicateFailed": "Aufgabe konnte nicht dupliziert werden",
+    "assigneesLabel": "Bearbeiter"
   },
   "lists": {
     "title": "Listen",
@@ -496,7 +519,48 @@
     "unenrollTitle": "Person austragen",
     "unenrollMessage": "{name} austragen? Diese Person erhält keine weiteren E-Mails aus dieser Sequenz.",
     "unenrolledToast": "{name} ausgetragen",
-    "unenrollFailed": "Fehler beim Abbrechen der Registrierung"
+    "unenrollFailed": "Fehler beim Abbrechen der Registrierung",
+    "viewPerson": "View person",
+    "enrollAgain": "Erneut einschreiben",
+    "enrolledAgainToast": "{name} erneut eingeschrieben",
+    "enrollAgainAlready": "{name} ist bereits in dieser Sequenz",
+    "enrollAgainFailed": "Person konnte nicht erneut eingeschrieben werden",
+    "activity": "Aktivität",
+    "nowWaitingFor": "Wartet {duration}",
+    "nowWaiting": "Wartet",
+    "nowSendingEmail": "E-Mail wird gesendet",
+    "nowCheckingCondition": "Bedingung wird geprüft",
+    "nowRunning": "In Bearbeitung",
+    "timelineEnrolled": "wurde eingeschrieben",
+    "timelineAutomatedEmail": "Automatisierte E-Mail",
+    "timelineWaited": "{duration} gewartet",
+    "timelineWaiting": "Wartet {duration}",
+    "timelineDelay": "Verzögerung",
+    "timelineConditionChecked": "Bedingung geprüft",
+    "timelineStepCompleted": "Schritt {step} abgeschlossen",
+    "timelineCompletedSequence": "{name} hat die Sequenz abgeschlossen",
+    "timelineExitedSequence": "{name} hat die Sequenz verlassen",
+    "timelineSequenceFailed": "Sequenz fehlgeschlagen: {message}",
+    "timelineSequenceFailedNoMsg": "Sequenz fehlgeschlagen",
+    "timelinePaused": "{name} wurde pausiert",
+    "duration": {
+      "day": {
+        "one": "1 day",
+        "other": "{count} days"
+      },
+      "hour": {
+        "one": "1 hour",
+        "other": "{count} hours"
+      },
+      "minute": {
+        "one": "1 minute",
+        "other": "{count} minutes"
+      },
+      "second": {
+        "one": "1 second",
+        "other": "{count} seconds"
+      }
+    }
   },
   "notes": {
     "title": "Notizen",
@@ -635,7 +699,37 @@
     "noMessages": "Noch keine Nachrichten. Beginne die Unterhaltung über diesen Datensatz.",
     "messagePlaceholder": "Nachricht schreiben...",
     "send": "Senden",
-    "sendFailed": "Fehler beim Senden der Nachricht"
+    "sendFailed": "Fehler beim Senden der Nachricht",
+    "panel": {
+      "website": "Website",
+      "name": "Name",
+      "firstName": "Vorname",
+      "lastName": "Nachname",
+      "title": "Titel",
+      "department": "Abteilung",
+      "notes": "Notizen",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "mobile": "Mobil",
+      "owner": "Eigentümer",
+      "manager": "Leitung",
+      "tags": "Schlagworte",
+      "industry": "Branche",
+      "status": "Status",
+      "vat": "USt",
+      "registrationNumber": "Reg.-Nr.",
+      "employees": "Mitarbeiter",
+      "lifecycle": "Lebenszyklus",
+      "language": "Sprache",
+      "linkedin": "LinkedIn",
+      "address": "Adresse",
+      "setField": "{label} festlegen…",
+      "chatPlaceholder": "Nachricht eingeben...",
+      "moreActions": "Weitere Aktionen",
+      "composeEmail": "E-Mail verfassen",
+      "moreTabs": "Weitere Tabs",
+      "moreCount": "+{count} weitere"
+    }
   },
   "members": {
     "search": "Mitglieder durchsuchen...",

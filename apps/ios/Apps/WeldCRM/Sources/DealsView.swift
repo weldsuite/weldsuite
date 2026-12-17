@@ -67,46 +67,50 @@ private func moving(_ deal: Deal, to stageId: String) -> Deal {
 
 /// The deals board (the Expo app's `app/deals/index.tsx`): a pipeline picker,
 /// a column per stage with its total in the workspace currency, a search over
-/// the deals, a long press to move a deal to another stage, "Add deal" per
-/// stage and a new deal from the bar's +. `create` (Home's "New deal") starts
+/// the deals, a card dragged onto another stage's column moves the deal there
+/// (as on the platform's board; a long press also offers the stages), "Add
+/// deal" per stage and a new deal from the bar's +. `create` (Home's "New deal") starts
 /// a deal in the first stage once. `DealsScreen(repository, create, nav)`.
 struct DealsView: View {
     let store: CRMStore
     let create: Bool
     let nav: CRMNav
+    /// The tab's search screen: the search field in the header.
+    var searching = false
 
     @State private var selected: String?
     @State private var search = ""
     @State private var createHandled = false
-    @State private var pickingPipeline = false
     @State private var loader = Loader<DealBoard>()
 
     var body: some View {
         let board = loader.data
         let pipeline = board?.pipeline
         VStack(spacing: 0) {
-            if let board, !board.pipelines.isEmpty {
-                PipelineButton(board: board) { pickingPipeline = true }
-            }
-            if pipeline != nil {
-                SearchField(text: $search, placeholder: CRMStrings.dealsSearchPlaceholder, tag: "deals-search")
-            }
             content(board)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Tokens.Palette.background)
         .navigationTitle(CRMStrings.dealsTitle)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if let pipeline {
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        startCreate(pipeline.stages.first?.id)
-                    } label: {
-                        Image(systemName: "plus")
+        .crmSubtitle(pipeline?.name)
+        .crmHeader(
+            tab: .deals,
+            searching: searching,
+            query: $search,
+            placeholder: CRMStrings.dealsSearchPlaceholder,
+            nav: nav,
+            add: pipeline.map { pipeline in
+                CRMHeaderAdd(label: CRMStrings.dealsNewDeal, tag: "deal-new") { startCreate(pipeline.stages.first?.id) }
+            }
+        ) {
+            // The pipeline on display.
+            if let board, !board.pipelines.isEmpty {
+                ForEach(board.pipelines) { option in
+                    FilterOption(title: option.name, selected: option.id == pipeline?.id) {
+                        if option.id != pipeline?.id { selected = option.id }
                     }
-                    .accessibilityLabel(CRMStrings.dealsNewDeal)
-                    .tagged("deal-new")
+                    .tagged("deals-pipeline")
                 }
             }
         }
@@ -116,18 +120,6 @@ struct DealsView: View {
         // Home's "New deal" lands here with create: start in the first stage, once.
         .onChange(of: loader.data != nil || loader.state.error != nil, initial: true) { _, _ in
             handleCreate()
-        }
-        .sheet(isPresented: $pickingPipeline) {
-            if let board {
-                OptionSheet(
-                    CRMStrings.dealsPipeline,
-                    options: board.pipelines.map { SheetOption(value: $0.id, label: $0.name, color: $0.color.map { hexColor($0) }) },
-                    selected: Set([pipeline?.id].compactMap { $0 })
-                ) { id in
-                    pickingPipeline = false
-                    if let id, id != pipeline?.id { selected = id }
-                }
-            }
         }
     }
 
@@ -146,6 +138,11 @@ struct DealsView: View {
                                 stages: pipeline.stages,
                                 onOpen: { nav.open(.deal(id: $0.id, name: $0.name)) },
                                 onMove: { deal, stageId in moveDeal(deal, to: stageId) },
+                                onDrop: { id in
+                                    guard let deal = board.deals.first(where: { $0.id == id }) else { return false }
+                                    moveDeal(deal, to: stage.id)
+                                    return true
+                                },
                                 onAdd: { startCreate(stage.id) },
                                 onRefresh: { await loader.refresh() }
                             )
@@ -226,47 +223,9 @@ struct DealsView: View {
     }
 }
 
-/// The pipeline on display; opens the picker when there is more than one.
-private struct PipelineButton: View {
-    let board: DealBoard
-    let onClick: () -> Void
-
-    var body: some View {
-        let several = board.pipelines.count > 1
-        let name = board.pipeline?.name ?? ""
-        Button(action: onClick) {
-            HStack(spacing: Tokens.Spacing.s) {
-                if let color = board.pipeline?.color {
-                    Dot(color: hexColor(color), size: 10)
-                }
-                Text(name)
-                    .font(.inter(.subheadline, weight: .medium))
-                    .foregroundStyle(Tokens.Palette.foreground)
-                    .lineLimit(1)
-                if several {
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(Tokens.Palette.mutedForeground)
-                        .accessibilityHidden(true)
-                }
-            }
-            .padding(.horizontal, Tokens.Spacing.m)
-            .padding(.vertical, 7)
-            .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.medium).strokeBorder(Tokens.Palette.border, lineWidth: 1))
-            .contentShape(RoundedRectangle(cornerRadius: Tokens.Radius.medium))
-        }
-        .buttonStyle(.plain)
-        .disabled(!several)
-        .frame(maxWidth: 320, alignment: .leading)
-        .accessibilityLabel("\(CRMStrings.dealsPipeline): \(name)")
-        .tagged("deals-pipeline")
-        .padding(.horizontal, Tokens.Spacing.l)
-        .padding(.vertical, Tokens.Spacing.xs)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
 /// One stage: its name, total and count, its deals as cards and "Add deal".
+/// A card dropped on it moves there (`onDrop` gets the deal's id); while one
+/// is held over it, the column lights up as the platform's board does.
 private struct StageColumn: View {
     let stage: PipelineStage
     let deals: [Deal]
@@ -274,8 +233,11 @@ private struct StageColumn: View {
     let stages: [PipelineStage]
     let onOpen: (Deal) -> Void
     let onMove: (Deal, String) -> Void
+    let onDrop: (String) -> Bool
     let onAdd: () -> Void
     let onRefresh: @MainActor () async -> Void
+
+    @State private var targeted = false
 
     var body: some View {
         let sum = CRMLogic.sumInCurrency(deals, currency: currency).total
@@ -303,7 +265,7 @@ private struct StageColumn: View {
                     }
                     Button(action: onAdd) {
                         HStack(spacing: 6) {
-                            Image(systemName: "plus")
+                            LucideIcon("lucide-plus")
                                 .font(.system(size: 15, weight: .medium))
                             Text(addLabel)
                                 .font(.inter(.subheadline, weight: .medium))
@@ -322,17 +284,35 @@ private struct StageColumn: View {
             }
             .refreshable { await onRefresh() }
         }
-        .padding(.horizontal, Tokens.Spacing.m)
-        .frame(width: 280)
+        .padding(.top, Tokens.Spacing.s)
+        .padding(.horizontal, Tokens.Spacing.s)
         .frame(maxHeight: .infinity, alignment: .top)
+        .background(
+            RoundedRectangle(cornerRadius: Tokens.Radius.xlarge, style: .continuous)
+                .fill(targeted ? Tokens.Status.info.opacity(0.08) : Color.clear)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: Tokens.Radius.xlarge, style: .continuous)
+                .strokeBorder(targeted ? Tokens.Status.info.opacity(0.45) : Color.clear, lineWidth: 1.5)
+        )
+        .animation(.snappy(duration: 0.15), value: targeted)
+        .dropDestination(for: String.self) { ids, _ in
+            guard let id = ids.first else { return false }
+            return onDrop(id)
+        } isTargeted: { over in
+            targeted = over
+        }
+        .padding(.horizontal, Tokens.Spacing.xs)
+        .frame(width: 280)
         .accessibilityElement(children: .contain)
         .tagged("deal-column")
     }
 }
 
-/// A deal on the board: its name, company, value and closing date; a long
-/// press offers the other stages to move it to (rows tagged `option-<stage id>`,
-/// as the Android sheet's).
+/// A deal on the board: its name, company, value and closing date. Held
+/// down, it lifts and can be dragged onto another stage's column; let go
+/// without moving, it offers the stages to move it to (rows tagged
+/// `option-<stage id>`, as the Android sheet's).
 private struct DealCard: View {
     let deal: Deal
     let currency: String
@@ -341,27 +321,15 @@ private struct DealCard: View {
     let onMove: (String) -> Void
 
     var body: some View {
-        let amount = CRMLogic.toNumber(deal.value)
         Button(action: onClick) {
-            VStack(alignment: .leading, spacing: 10) {
-                CardLine(icon: "doc.text", text: deal.name, color: Tokens.Palette.foreground, weight: .medium)
-                if let company = deal.companyName, !company.isEmpty {
-                    CardLine(icon: "building.2", text: company, color: Tokens.Palette.mutedForeground)
-                }
-                if amount != 0 {
-                    CardLine(icon: "dollarsign", text: formatMoney(amount, currency: deal.currency ?? currency), color: Tokens.Palette.foreground)
-                } else {
-                    CardLine(icon: "dollarsign", text: CRMStrings.dealsSetValue, color: cardIconColor)
-                }
-                CardLine(icon: "calendar", text: dealDay(deal.expectedCloseDate) ?? CRMStrings.dealsNoDate, color: Tokens.Palette.foreground)
-            }
-            .padding(Tokens.Spacing.m)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Tokens.Palette.background, in: RoundedRectangle(cornerRadius: Tokens.Radius.medium))
-            .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.medium).strokeBorder(Tokens.Palette.border, lineWidth: 1))
-            .contentShape(RoundedRectangle(cornerRadius: Tokens.Radius.medium))
+            DealCardFace(deal: deal, currency: currency)
         }
         .buttonStyle(.plain)
+        // The deal's id is what travels: the column it lands on moves it.
+        .draggable(deal.id) {
+            DealCardFace(deal: deal, currency: currency)
+                .frame(width: 256)
+        }
         .contextMenu {
             Section(CRMStrings.dealsMoveTo(name: deal.name)) {
                 ForEach(stages) { stage in
@@ -369,7 +337,7 @@ private struct DealCard: View {
                         onMove(stage.id)
                     } label: {
                         if stage.id == deal.stageId {
-                            Label(stage.name, systemImage: "checkmark")
+                            Label(stage.name, image: "lucide-check")
                         } else {
                             Text(stage.name)
                         }
@@ -384,6 +352,33 @@ private struct DealCard: View {
     }
 }
 
+/// What a card shows: the deal's name, company, value and closing date.
+private struct DealCardFace: View {
+    let deal: Deal
+    let currency: String
+
+    var body: some View {
+        let amount = CRMLogic.toNumber(deal.value)
+        VStack(alignment: .leading, spacing: 10) {
+            CardLine(icon: "lucide-file-text", text: deal.name, color: Tokens.Palette.foreground, weight: .medium)
+            if let company = deal.companyName, !company.isEmpty {
+                CardLine(icon: "lucide-building", text: company, color: Tokens.Palette.mutedForeground)
+            }
+            if amount != 0 {
+                CardLine(icon: "lucide-dollar-sign", text: formatMoney(amount, currency: deal.currency ?? currency), color: Tokens.Palette.foreground)
+            } else {
+                CardLine(icon: "lucide-dollar-sign", text: CRMStrings.dealsSetValue, color: cardIconColor)
+            }
+            CardLine(icon: "lucide-calendar", text: dealDay(deal.expectedCloseDate) ?? CRMStrings.dealsNoDate, color: Tokens.Palette.foreground)
+        }
+        .padding(Tokens.Spacing.m)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Tokens.Palette.background, in: RoundedRectangle(cornerRadius: Tokens.Radius.medium))
+        .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.medium).strokeBorder(Tokens.Palette.border, lineWidth: 1))
+        .contentShape(RoundedRectangle(cornerRadius: Tokens.Radius.medium))
+    }
+}
+
 private struct CardLine: View {
     let icon: String
     let text: String
@@ -392,7 +387,7 @@ private struct CardLine: View {
 
     var body: some View {
         HStack(spacing: Tokens.Spacing.s) {
-            Image(systemName: icon)
+            LucideIcon(icon)
                 .font(.system(size: 14))
                 .foregroundStyle(cardIconColor)
                 .frame(width: 16, height: 16)

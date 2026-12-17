@@ -126,7 +126,7 @@ struct DealView: View {
                     Button {
                         picker = .actions
                     } label: {
-                        Image(systemName: "ellipsis.circle")
+                        LucideIcon("lucide-ellipsis")
                     }
                     .accessibilityLabel(CRMStrings.recordsActions)
                     .tagged("deal-actions")

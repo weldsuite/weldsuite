@@ -2420,7 +2420,10 @@ components:
     # ── Sequences ──
     SequenceStep:
       type: object
-      description: A step of a sequence (send_email, wait, condition, …).
+      description: >-
+        A step of a sequence (send_email, delay, condition, …). Its `config` is
+        free-form JSON the spec leaves out (a delay's length is in `days`,
+        `hours`, `minutes` or `seconds`), read by hand like custom fields.
       properties:
         id:
           type: string
@@ -2504,6 +2507,18 @@ components:
           type: integer
           nullable: true
         enrolledAt:
+          type: string
+          nullable: true
+        completedAt:
+          type: string
+          nullable: true
+        pausedAt:
+          type: string
+          nullable: true
+        unenrolledAt:
+          type: string
+          nullable: true
+        failedAt:
           type: string
           nullable: true
         errorMessage:

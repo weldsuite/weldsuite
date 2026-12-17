@@ -65,7 +65,7 @@ struct NotesView: View {
                 Button {
                     nav.open(.note(id: nil))
                 } label: {
-                    Image(systemName: "plus")
+                    LucideIcon("lucide-plus")
                 }
                 .accessibilityLabel(CRMStrings.notesAdd)
                 .tagged("note-new")
@@ -97,7 +97,7 @@ struct NotesView: View {
                 SheetAction(
                     note.isFavorite ? CRMStrings.notesUnpin : CRMStrings.notesPin,
                     tag: "note-pin",
-                    systemImage: note.isFavorite ? "star.slash" : "star"
+                    icon: note.isFavorite ? "lucide-star-off" : "lucide-star"
                 ) {
                     setFavorite(note, !note.isFavorite)
                 },
@@ -105,7 +105,7 @@ struct NotesView: View {
             onClick: { nav.open(.note(id: note.id)) }
         ) {
             if note.isFavorite {
-                Image(systemName: "star.fill")
+                LucideIcon("lucide-star-filled")
                     .font(.system(size: 13))
                     .foregroundStyle(pinColor)
                     .accessibilityLabel(CRMStrings.notesSectionsPinned)
@@ -171,7 +171,7 @@ struct NoteView: View {
                         Button {
                             toggleFavorite()
                         } label: {
-                            Image(systemName: pinned ? "star.fill" : "star")
+                            LucideIcon(pinned ? "lucide-star-filled" : "lucide-star")
                                 .foregroundStyle(pinned ? pinColor : Tokens.Palette.foreground)
                         }
                         .accessibilityLabel(pinned ? CRMStrings.notesUnpin : CRMStrings.notesPin)
@@ -179,7 +179,7 @@ struct NoteView: View {
                         Button(role: .destructive) {
                             confirmDelete = true
                         } label: {
-                            Image(systemName: "trash")
+                            LucideIcon("lucide-trash-2")
                                 .foregroundStyle(Tokens.Status.danger)
                         }
                         .accessibilityLabel(CRMStrings.commonDelete)

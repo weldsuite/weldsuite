@@ -44,9 +44,10 @@ struct DuplicatePersonError: Error, Equatable {
 /// `X-Weld-Workspace`; a 401 refreshes the token once). `CrmRawApi` in the
 /// Android app:
 ///
-/// - a record's `customFields` and an audit entry's `changes` are free-form
-///   JSON the spec leaves out (see `weldcrm.yaml`), so those reads answer
-///   JSON and the generated types read the rest;
+/// - a record's `customFields`, an audit entry's `changes` and a sequence
+///   step's `config` are free-form JSON the spec leaves out (see
+///   `weldcrm.yaml`), so those reads answer JSON and the generated types read
+///   the rest;
 /// - updates send `null` to clear a field, which the generated inputs never
 ///   send, so they're built by hand;
 /// - `createPerson`'s 409 names the person who has the email in

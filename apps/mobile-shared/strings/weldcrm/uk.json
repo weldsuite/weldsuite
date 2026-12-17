@@ -39,7 +39,8 @@
     "yes": "Так",
     "no": "Ні",
     "done": "Готово",
-    "remove": "Вилучити"
+    "remove": "Вилучити",
+    "filter": "Фільтр"
   },
   "validation": {
     "required": "Поле «{field}» є обов'язковим",
@@ -55,7 +56,9 @@
     "companies": "Компанії",
     "people": "Люди",
     "tasks": "Завдання",
-    "more": "Ще"
+    "more": "Ще",
+    "deals": "Угоди",
+    "sequences": "Нумерація"
   },
   "status": {
     "active": "Активний",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Не вдалося завантажити контакти",
     "actionsFor": "Дії для {name}",
-    "deleteFailed": "Не вдалося видалити"
+    "deleteFailed": "Не вдалося видалити",
+    "allCompanies": "Усі компанії",
+    "allPeople": "Усі люди",
+    "manageLists": "Manage lists",
+    "removeFromList": "Видалити зі списку",
+    "columnCompany": "Компанія",
+    "columnName": "Назва",
+    "columnTitle": "Заголовок",
+    "columnEmail": "Електронна пошта",
+    "columnPhone": "Телефон",
+    "columnIndustry": "Галузь",
+    "columnStatus": "Статус",
+    "columnDomains": "Домени",
+    "columnLocation": "Основне місцезнаходження"
   },
   "person": {
     "title": "Особа",
@@ -362,7 +378,14 @@
     "updateFailed": "Не вдалося оновити завдання",
     "deleteFailed": "Не вдалося видалити завдання",
     "markDone": "Позначити завдання як виконане",
-    "markNotDone": "Позначити завдання як невиконане"
+    "markNotDone": "Позначити завдання як невиконане",
+    "fieldNumber": "Номер",
+    "history": "Історія",
+    "duplicate": "Дублювати",
+    "copyTitle": "{title} (копія)",
+    "duplicatedToast": "Завдання продубльовано",
+    "duplicateFailed": "Не вдалося продублювати завдання",
+    "assigneesLabel": "Виконавці"
   },
   "lists": {
     "title": "Списки",
@@ -504,7 +527,48 @@
     "unenrollTitle": "Відписати особу",
     "unenrollMessage": "Відписати {name}? Ця особа більше не отримуватиме листів із цієї послідовності.",
     "unenrolledToast": "{name} відписано",
-    "unenrollFailed": "Не вдалося вилучити з послідовності"
+    "unenrollFailed": "Не вдалося вилучити з послідовності",
+    "viewPerson": "View person",
+    "enrollAgain": "Зарахувати знову",
+    "enrolledAgainToast": "{name} знову зараховано",
+    "enrollAgainAlready": "{name} уже є в цій послідовності",
+    "enrollAgainFailed": "Не вдалося знову зарахувати людину",
+    "activity": "Активність",
+    "nowWaitingFor": "Очікування {duration}",
+    "nowWaiting": "Очікування",
+    "nowSendingEmail": "Надсилання листа",
+    "nowCheckingCondition": "Перевірка умови",
+    "nowRunning": "У роботі",
+    "timelineEnrolled": "зараховано",
+    "timelineAutomatedEmail": "Автоматичний лист",
+    "timelineWaited": "Очікування: {duration}",
+    "timelineWaiting": "Очікування {duration}",
+    "timelineDelay": "Затримка",
+    "timelineConditionChecked": "Умову перевірено",
+    "timelineStepCompleted": "Крок {step} завершено",
+    "timelineCompletedSequence": "{name} завершив послідовність",
+    "timelineExitedSequence": "{name} вийшов з послідовності",
+    "timelineSequenceFailed": "Послідовність не вдалася: {message}",
+    "timelineSequenceFailedNoMsg": "Послідовність не вдалася",
+    "timelinePaused": "{name} призупинено",
+    "duration": {
+      "day": {
+        "one": "1 day",
+        "other": "{count} days"
+      },
+      "hour": {
+        "one": "1 hour",
+        "other": "{count} hours"
+      },
+      "minute": {
+        "one": "1 minute",
+        "other": "{count} minutes"
+      },
+      "second": {
+        "one": "1 second",
+        "other": "{count} seconds"
+      }
+    }
   },
   "notes": {
     "title": "Нотатки",
@@ -645,7 +709,37 @@
     "noMessages": "Повідомлень ще немає. Почніть розмову про цей запис.",
     "messagePlaceholder": "Напишіть повідомлення...",
     "send": "Надіслати",
-    "sendFailed": "Не вдалося надіслати повідомлення"
+    "sendFailed": "Не вдалося надіслати повідомлення",
+    "panel": {
+      "website": "Вебсайт",
+      "name": "Назва",
+      "firstName": "Ім'я",
+      "lastName": "Прізвище",
+      "title": "Заголовок",
+      "department": "Відділ",
+      "notes": "Нотатки",
+      "email": "Електронна пошта",
+      "phone": "Телефон",
+      "mobile": "Мобільний",
+      "owner": "Власник",
+      "manager": "Керівник",
+      "tags": "Теги",
+      "industry": "Галузь",
+      "status": "Статус",
+      "vat": "ПДВ",
+      "registrationNumber": "Реєстр. номер",
+      "employees": "Співробітники",
+      "lifecycle": "Життєвий цикл",
+      "language": "Мова",
+      "linkedin": "LinkedIn",
+      "address": "Адреса",
+      "setField": "Вкажіть {label}…",
+      "chatPlaceholder": "Введіть повідомлення...",
+      "moreActions": "Більше дій",
+      "composeEmail": "Новий лист",
+      "moreTabs": "Інші вкладки",
+      "moreCount": "ще {count}"
+    }
   },
   "members": {
     "search": "Пошук учасників...",

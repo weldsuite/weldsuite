@@ -39,7 +39,8 @@
     "yes": "Oui",
     "no": "Non",
     "done": "Terminé",
-    "remove": "Supprimer"
+    "remove": "Supprimer",
+    "filter": "Filtrer"
   },
   "validation": {
     "required": "Champ obligatoire : {field}",
@@ -55,7 +56,9 @@
     "companies": "Entreprises",
     "people": "Personnes",
     "tasks": "Tâches",
-    "more": "Plus"
+    "more": "Plus",
+    "deals": "Affaires",
+    "sequences": "Séquences"
   },
   "status": {
     "active": "Actif",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Échec du chargement des contacts",
     "actionsFor": "Actions pour {name}",
-    "deleteFailed": "Échec de la suppression"
+    "deleteFailed": "Échec de la suppression",
+    "allCompanies": "All companies",
+    "allPeople": "All people",
+    "manageLists": "Manage lists",
+    "removeFromList": "Retirer de la liste",
+    "columnCompany": "Entreprise",
+    "columnName": "Nom",
+    "columnTitle": "Titre",
+    "columnEmail": "E-mail",
+    "columnPhone": "Téléphone",
+    "columnIndustry": "Secteur d’activité",
+    "columnStatus": "Statut",
+    "columnDomains": "Domaines",
+    "columnLocation": "Primary location"
   },
   "person": {
     "title": "Personne",
@@ -362,7 +378,14 @@
     "updateFailed": "Échec de la mise à jour de la tâche",
     "deleteFailed": "Échec de la suppression de la tâche",
     "markDone": "Marquer la tâche comme terminée",
-    "markNotDone": "Marquer la tâche comme non terminée"
+    "markNotDone": "Marquer la tâche comme non terminée",
+    "fieldNumber": "Number",
+    "history": "Historique",
+    "duplicate": "Dupliquer",
+    "copyTitle": "{title} (copy)",
+    "duplicatedToast": "Task duplicated",
+    "duplicateFailed": "Failed to duplicate task",
+    "assigneesLabel": "Assignés"
   },
   "lists": {
     "title": "Listes",
@@ -500,7 +523,52 @@
     "unenrollTitle": "Désinscrire la personne",
     "unenrollMessage": "Désinscrire {name} ? Cette personne ne recevra plus d’e-mails de cette séquence.",
     "unenrolledToast": "Désinscription de {name} réussie",
-    "unenrollFailed": "Échec de la désinscription"
+    "unenrollFailed": "Échec de la désinscription",
+    "viewPerson": "View person",
+    "enrollAgain": "Enroll again",
+    "enrolledAgainToast": "{name} enrolled again",
+    "enrollAgainAlready": "{name} is already in this sequence",
+    "enrollAgainFailed": "Failed to enroll person again",
+    "activity": "Activité",
+    "nowWaitingFor": "Waiting {duration}",
+    "nowWaiting": "Waiting",
+    "nowSendingEmail": "Sending email",
+    "nowCheckingCondition": "Checking condition",
+    "nowRunning": "En cours",
+    "timelineEnrolled": "was enrolled",
+    "timelineAutomatedEmail": "Automated email",
+    "timelineWaited": "Waited {duration}",
+    "timelineWaiting": "Waiting {duration}",
+    "timelineDelay": "Delay",
+    "timelineConditionChecked": "Condition checked",
+    "timelineStepCompleted": "Step {step} completed",
+    "timelineCompletedSequence": "{name} completed the sequence",
+    "timelineExitedSequence": "{name} exited the sequence",
+    "timelineSequenceFailed": "Sequence failed: {message}",
+    "timelineSequenceFailedNoMsg": "Sequence failed",
+    "timelinePaused": "{name} was paused",
+    "duration": {
+      "day": {
+        "one": "1 day",
+        "other": "{count} days",
+        "many": "{count} days"
+      },
+      "hour": {
+        "one": "1 hour",
+        "other": "{count} hours",
+        "many": "{count} hours"
+      },
+      "minute": {
+        "one": "1 minute",
+        "other": "{count} minutes",
+        "many": "{count} minutes"
+      },
+      "second": {
+        "one": "1 second",
+        "other": "{count} seconds",
+        "many": "{count} seconds"
+      }
+    }
   },
   "notes": {
     "title": "Notes",
@@ -555,7 +623,7 @@
       "calls": "Appels",
       "meetings": "Réunions",
       "files": "Fichiers",
-      "audit": "Journal d’audit",
+      "audit": "Audit Log",
       "chat": "Discussion"
     },
     "owner": "Propriétaire",
@@ -640,7 +708,37 @@
     "noMessages": "Aucun message pour l’instant. Lancez la conversation sur cette fiche.",
     "messagePlaceholder": "Écrivez un message...",
     "send": "Envoyer",
-    "sendFailed": "Échec de l’envoi du message"
+    "sendFailed": "Échec de l’envoi du message",
+    "panel": {
+      "website": "Site web",
+      "name": "Nom",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "title": "Titre",
+      "department": "Service",
+      "notes": "Notes",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "mobile": "Mobile",
+      "owner": "Propriétaire",
+      "manager": "Responsable",
+      "tags": "Tags",
+      "industry": "Secteur d’activité",
+      "status": "Statut",
+      "vat": "TVA",
+      "registrationNumber": "Reg. no.",
+      "employees": "Employés",
+      "lifecycle": "Lifecycle",
+      "language": "Langue",
+      "linkedin": "LinkedIn",
+      "address": "Adresse",
+      "setField": "Définir {label}…",
+      "chatPlaceholder": "Type a message...",
+      "moreActions": "Plus d’actions",
+      "composeEmail": "Écrire un e-mail",
+      "moreTabs": "Plus d'onglets",
+      "moreCount": "+{count} de plus"
+    }
   },
   "members": {
     "search": "Rechercher des membres...",

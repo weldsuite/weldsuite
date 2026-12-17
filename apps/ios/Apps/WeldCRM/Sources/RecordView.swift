@@ -2,13 +2,17 @@ import SwiftUI
 import WeldCore
 import WeldUI
 
-// A company or a person, like the platform's record panel: `ui/RecordScreen.kt`
-// in the Android app (the Expo app's `record-screen.tsx` and `record.tsx`):
-// the profile, every Details field (view and edit), archive and delete, and
-// the tabs below it.
+// A company or a person as the platform's object panel draws it
+// (`company-panel.tsx`, `person-panel.tsx`): the avatar and name in the bar
+// and the ⋮ menu (mail, call, edit, archive, delete), the panel's tabs with
+// their icons, and the Details tab as property rows. The record chat, the
+// platform's chat sidebar, is the last tab. `ui/RecordScreen.kt` in the
+// Android app.
 
-/// The tabs in the platform's order; `links` is People (a company) or Companies (a person).
-private let recordTabs = ["details", "activity", "links", "deals", "notes", "tasks", "emails", "calls", "meetings", "files", "audit", "chat"]
+/// The panel's tabs in the platform's order (`company-tabs.ts`,
+/// `person-tabs.ts`), then the record chat; `links` is People (a company) or
+/// Companies (a person).
+private let recordTabs = ["details", "activity", "links", "emails", "calls", "deals", "notes", "meetings", "tasks", "files", "audit", "chat"]
 
 /// The tab a route asked for (`?tab=`), Details for none or one the screen doesn't have.
 private func initialTab(_ tab: String?) -> String {
@@ -17,24 +21,45 @@ private func initialTab(_ tab: String?) -> String {
     return "details"
 }
 
+/// Each tab's Lucide icon, the platform's.
+private func recordTabIcon(_ key: String, _ kind: RecordKind) -> String {
+    switch key {
+    case "activity": return "lucide-square-activity"
+    case "links": return kind == .company ? "lucide-user" : "lucide-building"
+    case "emails": return "lucide-mail"
+    case "calls": return "lucide-phone"
+    case "deals": return "lucide-square-kanban"
+    case "notes": return "lucide-sticky-note"
+    case "meetings": return "lucide-video"
+    case "tasks": return "lucide-square-check"
+    case "files": return "lucide-folder"
+    case "audit": return "lucide-history"
+    case "chat": return "lucide-message-circle"
+    default: return "lucide-chart-no-axes-gantt"
+    }
+}
+
 /// The record and what its screen needs beside it. `defs` is nil when it didn't load: then a save must not send custom fields.
 private struct RecScreenData: Sendable {
     let record: RecordModel
     let defs: [CustomFieldDefinition]?
     let statuses: [StatusOption]
     let currency: String
-    let primaryCompany: String?
+    /// How many people a company has, or companies a person: the count on the People / Companies tab.
+    let linkCount: Int?
 
     func with(record: RecordModel) -> RecScreenData {
-        RecScreenData(record: record, defs: defs, statuses: statuses, currency: currency, primaryCompany: primaryCompany)
+        RecScreenData(record: record, defs: defs, statuses: statuses, currency: currency, linkCount: linkCount)
     }
 }
 
-/// A person's primary company (else their first one); nil for a company or when it can't be read.
+/// The count on the People / Companies tab; nil when it can't be read.
 @MainActor
-private func primaryCompanyName(_ store: CRMStore, kind: RecordKind, id: String) async -> String? {
-    guard kind == .person, let links = try? await store.personCompanies(id) else { return nil }
-    return (links.first { $0.isPrimary } ?? links.first)?.name
+private func recordLinkCount(_ store: CRMStore, kind: RecordKind, id: String) async -> Int? {
+    if kind == .person {
+        return try? await store.personCompanies(id).count
+    }
+    return try? await store.companyPeople(id).count
 }
 
 /// The record, and beside it the reads that may fail without failing the screen.
@@ -43,7 +68,7 @@ private func loadRecord(_ store: CRMStore, kind: RecordKind, id: String) async t
     async let defs = try? await store.customFields(kind.rawValue)
     async let statuses = try? await store.customerStatuses()
     async let currency = store.workspaceCurrency()
-    async let primaryCompany = primaryCompanyName(store, kind: kind, id: id)
+    async let linkCount = recordLinkCount(store, kind: kind, id: id)
     let record: RecordModel
     if kind == .company {
         record = RecordModel.of(try await store.company(id))
@@ -55,7 +80,7 @@ private func loadRecord(_ store: CRMStore, kind: RecordKind, id: String) async t
         defs: await defs,
         statuses: await statuses ?? [],
         currency: await currency,
-        primaryCompany: await primaryCompany
+        linkCount: await linkCount
     )
 }
 
@@ -80,7 +105,6 @@ struct RecordView: View {
     @State private var serverErrors: [String: String] = [:]
     @State private var saving = false
     @State private var picker: RecordDetailsPicker?
-    @State private var showActions = false
     @State private var confirmDelete = false
     @State private var refreshTick = 0
 
@@ -114,29 +138,28 @@ struct RecordView: View {
 
     var body: some View {
         content
-            .navigationTitle(editing ? (company ? CRMStrings.companyEditTitle : CRMStrings.personEditTitle) : displayName)
+            // Reading, the name sits beside the back button (the panel's header), not in the middle.
+            .navigationTitle(editing ? (company ? CRMStrings.companyEditTitle : CRMStrings.personEditTitle) : "")
             .navigationBarTitleDisplayMode(.inline)
             // Back while editing cancels the edit (Android's BackHandler): the bar's Cancel does that here.
             .navigationBarBackButtonHidden(editing)
             .toolbar {
+                if !editing {
+                    identityItem
+                }
                 if let data = loader.data {
                     ToolbarItemGroup(placement: .topBarTrailing) {
-                        RecordHeaderActions(
-                            editing: editing,
-                            saving: saving,
-                            onCancel: { cancelEdit() },
-                            onSave: { save() },
-                            onEdit: { beginEdit(data) },
-                            onDelete: { confirmDelete = true }
-                        )
-                        if !editing {
-                            Button {
-                                showActions = true
-                            } label: {
-                                Image(systemName: "ellipsis.circle")
-                            }
-                            .accessibilityLabel(CRMStrings.recordsActions)
-                            .tagged("record-actions")
+                        if editing {
+                            RecordHeaderActions(
+                                editing: true,
+                                saving: saving,
+                                onCancel: { cancelEdit() },
+                                onSave: { save() },
+                                onEdit: {},
+                                onDelete: {}
+                            )
+                        } else {
+                            headerButtons(data.record)
                         }
                     }
                 }
@@ -153,7 +176,6 @@ struct RecordView: View {
             .sheet(item: $picker) { which in
                 pickerSheet(which)
             }
-            .actionsDialog(displayName, isPresented: $showActions, actions: recordActions)
             .confirmDialog(
                 company ? CRMStrings.companyDeleteTitle : CRMStrings.personDeleteTitle,
                 isPresented: $confirmDelete,
@@ -212,30 +234,30 @@ struct RecordView: View {
 
     private func readView(_ data: RecScreenData) -> some View {
         let record = data.record
-        let subtitle: String
-        if company {
-            subtitle = record.text(.industry)
-        } else {
-            subtitle = [record.text(.jobTitle), data.primaryCompany ?? ""].filter { !$0.trimmed.isEmpty }.joined(separator: " · ")
-        }
-        let tabs = ScrollTabs(recordTabs.map { Choice($0, recordTabLabel($0, kind)) }, active: activeTab) { activeTab = $0 }
+        let tabs = ScrollTabs(
+            recordTabs.map { key in
+                Choice(key, recordTabLabel(key, kind), icon: recordTabIcon(key, kind), count: key == "links" ? data.linkCount : nil)
+            },
+            active: activeTab
+        ) { activeTab = $0 }
         return List {
-            RecordProfileHeader(
-                name: displayName,
-                subtitle: subtitle,
-                archived: record.archivedAt != nil,
-                phone: record.callNumber.trimmed.isEmpty ? nil : record.callNumber,
-                email: record.email.trimmed.isEmpty ? nil : record.email,
-                onCall: { open(RecordLinks.dial($0)) },
-                onEmail: { open(RecordLinks.email($0)) }
-            )
-            .crmRow(insets: EdgeInsets())
-            .listRowSeparator(.hidden)
+            if record.archivedAt != nil {
+                StatusBadge(CRMStrings.recordsArchived, color: Tokens.Palette.mutedForeground)
+                    .tagged("record-archived")
+                    .crmRow()
+                    .listRowSeparator(.hidden)
+            }
             if activeTab == "details" {
                 Section {
-                    RecordDetailsView(record: record, defs: data.defs, members: members, statusOptions: statusChoices)
-                        .crmRow()
-                        .listRowSeparator(.hidden)
+                    RecordPropertiesView(
+                        record: record,
+                        defs: data.defs,
+                        members: members,
+                        statusOptions: statusChoices,
+                        onEdit: { beginEdit(data) }
+                    )
+                    .crmRow(insets: EdgeInsets())
+                    .listRowSeparator(.hidden)
                 } header: {
                     RecordTabsHeader(tabs: tabs)
                 }
@@ -255,11 +277,118 @@ struct RecordView: View {
             }
         }
         .crmList()
+        // A plain list keeps 22 points above a section header until it pins.
+        // A hair of negative margin has the tabs' header count as pinned from
+        // the start: at the top of the page the tabs sit where they stay when
+        // it's scrolled, right under the header's buttons.
+        .contentMargins(.top, -1, for: .scrollContent)
         .contentMargins(.bottom, 40, for: .scrollContent)
         .refreshable {
             refreshTick += 1
             await loader.refresh()
         }
+    }
+
+    // MARK: Header
+
+    /// The panel's header beside the back button, as WeldChat's chat header:
+    /// the avatar in its own glass circle the size of the back button's, the
+    /// name beside it without glass.
+    @ToolbarContentBuilder
+    private var identityItem: some ToolbarContent {
+        if #available(iOS 26.0, *) {
+            ToolbarItem(placement: .topBarLeading) { identity }
+                .sharedBackgroundVisibility(.hidden)
+        } else {
+            ToolbarItem(placement: .topBarLeading) { identity }
+        }
+    }
+
+    private var identity: some View {
+        // The bar proposes no width: cap the name so the buttons keep their room.
+        RecordNameWidth(cap: 230) {
+            HStack(spacing: Tokens.Spacing.s) {
+                // WeldChat's chat header: 30 points, its rounding plus 3, the letters at 42 %.
+                TableAvatar(
+                    initials: company ? String(displayName.prefix(1)).uppercased() : AvatarView.initials(of: displayName),
+                    size: 30,
+                    extraRounding: 3,
+                    letterScale: 0.42
+                )
+                .frame(width: 44, height: 44)
+                .avatarGlass()
+                Text(displayName)
+                    .font(.inter(size: 15, weight: .semibold))
+                    .foregroundStyle(Tokens.Palette.foreground)
+                    .lineLimit(1)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+        .tagged("record-name")
+    }
+
+    /// One glass ⋮ button. Its menu: mail and call (only with an address or a
+    /// number, as the platform's header buttons), then edit, log activity,
+    /// archive and delete.
+    @ViewBuilder
+    private func headerButtons(_ record: RecordModel) -> some View {
+        Menu {
+            let mail = record.email.trimmed.isEmpty ? nil : RecordLinks.email(record.email)
+            let dial = RecordLinks.dial(record.callNumber)
+            if mail != nil || dial != nil {
+                Section {
+                    if let mail {
+                        Button {
+                            open(mail)
+                        } label: {
+                            Label(CRMStrings.recordsPanelComposeEmail, image: "lucide-mail")
+                        }
+                        .tagged("record-email")
+                    }
+                    if let dial {
+                        Button {
+                            open(dial)
+                        } label: {
+                            Label(CRMStrings.commonCall, image: "lucide-phone")
+                        }
+                        .tagged("record-call")
+                    }
+                }
+            }
+            Button {
+                if let data = loader.data { beginEdit(data) }
+            } label: {
+                Label(CRMStrings.commonEdit, image: "lucide-pencil")
+            }
+            .tagged("record-edit")
+            Button {
+                nav.open(.newActivity(record: record.ref))
+            } label: {
+                Label(CRMStrings.activityTitle, image: "lucide-square-activity")
+            }
+            .tagged("record-log-activity")
+            Button {
+                toggleArchive()
+            } label: {
+                Label(
+                    record.archivedAt != nil ? CRMStrings.recordsUnarchive : CRMStrings.recordsArchive,
+                    image: record.archivedAt != nil ? "lucide-archive-restore" : "lucide-archive"
+                )
+            }
+            .tagged("record-archive")
+            Divider()
+            Button(role: .destructive) {
+                confirmDelete = true
+            } label: {
+                Label(CRMStrings.commonDelete, image: "lucide-trash-2")
+            }
+            .tagged("record-delete")
+        } label: {
+            LucideIcon("lucide-ellipsis-vertical")
+        }
+        .accessibilityLabel(CRMStrings.recordsPanelMoreActions)
+        .tagged("record-actions")
     }
 
     /// The Details form's pickers.
@@ -308,18 +437,6 @@ struct RecordView: View {
                 }
             }
         }
-    }
-
-    private var recordActions: [SheetAction] {
-        guard let record = loader.data?.record else { return [] }
-        return [
-            SheetAction(CRMStrings.activityTitle, tag: "record-log-activity") {
-                nav.open(.newActivity(record: record.ref))
-            },
-            SheetAction(record.archivedAt != nil ? CRMStrings.recordsUnarchive : CRMStrings.recordsArchive, tag: "record-archive") {
-                toggleArchive()
-            },
-        ]
     }
 
     // MARK: Actions
@@ -470,10 +587,10 @@ private struct RecordProfileHeader: View {
             if phone != nil || email != nil {
                 HStack(spacing: Tokens.Spacing.m) {
                     if let phone {
-                        contactButton(CRMStrings.commonCall, systemImage: "phone", tag: "record-call") { onCall(phone) }
+                        contactButton(CRMStrings.commonCall, icon: "lucide-phone", tag: "record-call") { onCall(phone) }
                     }
                     if let email {
-                        contactButton(CRMStrings.commonEmail, systemImage: "envelope", tag: "record-email") { onEmail(email) }
+                        contactButton(CRMStrings.commonEmail, icon: "lucide-mail", tag: "record-email") { onEmail(email) }
                     }
                 }
                 .padding(.top, Tokens.Spacing.m)
@@ -487,10 +604,10 @@ private struct RecordProfileHeader: View {
     }
 
     /// The platform's outline button: an icon and a label.
-    private func contactButton(_ label: String, systemImage: String, tag: String, action: @escaping () -> Void) -> some View {
+    private func contactButton(_ label: String, icon: String, tag: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: Tokens.Spacing.s) {
-                Image(systemName: systemImage)
+                LucideIcon(icon)
                     .font(.system(size: 15, weight: .medium))
                 Text(label)
                     .font(.inter(.subheadline, weight: .medium))
@@ -507,5 +624,33 @@ private struct RecordProfileHeader: View {
         }
         .buttonStyle(.borderless)
         .tagged(tag)
+    }
+}
+
+/// Gives the bar's name its own width up to `cap`, then cuts it off: the bar
+/// proposes no width to a toolbar item.
+struct RecordNameWidth: Layout {
+    let cap: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let child = subviews.first else { return .zero }
+        let width = min(child.sizeThatFits(.unspecified).width, cap)
+        return child.sizeThatFits(ProposedViewSize(width: width, height: nil))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
+    }
+}
+
+extension View {
+    /// The header avatar's glass circle, WeldChat's `headerGlass`.
+    @ViewBuilder
+    func avatarGlass() -> some View {
+        if #available(iOS 26.0, *) {
+            glassEffect(.regular.interactive(), in: Circle())
+        } else {
+            background(Tokens.Palette.secondary, in: Circle())
+        }
     }
 }

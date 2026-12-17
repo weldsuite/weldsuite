@@ -16,6 +16,8 @@ struct WeldCRMApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        // Every icon in WeldCRM is Lucide's, the back arrow too.
+        WeldBarOptions.lucideBackArrow = true
         let info = Bundle.main.infoDictionary ?? [:]
         let server = (info["WeldEUServerURL"] as? String).flatMap(URL.init(string:)) ?? URL(string: "https://app.weldsuite.eu")!
         let env = AppEnvironment(

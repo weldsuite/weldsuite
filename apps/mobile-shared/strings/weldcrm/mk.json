@@ -39,7 +39,8 @@
     "yes": "Да",
     "no": "Не",
     "done": "Готово",
-    "remove": "Отстрани"
+    "remove": "Отстрани",
+    "filter": "Филтрирај"
   },
   "validation": {
     "required": "{field} е задолжително",
@@ -55,7 +56,9 @@
     "companies": "Компании",
     "people": "Луѓе",
     "tasks": "Задачи",
-    "more": "Повеќе"
+    "more": "Повеќе",
+    "deals": "Зделки",
+    "sequences": "Секвенции"
   },
   "status": {
     "active": "Активна",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Контактите не можеа да се вчитаат",
     "actionsFor": "Дејства за {name}",
-    "deleteFailed": "Бришењето не успеа"
+    "deleteFailed": "Бришењето не успеа",
+    "allCompanies": "Сите компании",
+    "allPeople": "Сите луѓе",
+    "manageLists": "Manage lists",
+    "removeFromList": "Отстрани од листата",
+    "columnCompany": "Компанија",
+    "columnName": "Назив",
+    "columnTitle": "Наслов",
+    "columnEmail": "Е-пошта",
+    "columnPhone": "Телефон",
+    "columnIndustry": "Дејност",
+    "columnStatus": "Статус",
+    "columnDomains": "Домени",
+    "columnLocation": "Примарна локација"
   },
   "person": {
     "title": "Лице",
@@ -362,7 +378,14 @@
     "updateFailed": "Ажурирањето на задачата не успеа",
     "deleteFailed": "Бришењето на задачата не успеа",
     "markDone": "Означи ја задачата како завршена",
-    "markNotDone": "Означи ја задачата како незавршена"
+    "markNotDone": "Означи ја задачата како незавршена",
+    "fieldNumber": "Број",
+    "history": "Историја",
+    "duplicate": "Дуплирај",
+    "copyTitle": "{title} (копија)",
+    "duplicatedToast": "Задачата е дуплирана",
+    "duplicateFailed": "Дуплирањето на задачата не успеа",
+    "assigneesLabel": "Задолжени"
   },
   "lists": {
     "title": "Листи",
@@ -496,7 +519,48 @@
     "unenrollTitle": "Отпиши лице",
     "unenrollMessage": "Да се отпише {name}? Нема да добива повеќе е-пошта од оваа секвенца.",
     "unenrolledToast": "{name} е отпишано",
-    "unenrollFailed": "Откажувањето на запишувањето не успеа"
+    "unenrollFailed": "Откажувањето на запишувањето не успеа",
+    "viewPerson": "View person",
+    "enrollAgain": "Запиши повторно",
+    "enrolledAgainToast": "{name} е повторно запишан",
+    "enrollAgainAlready": "{name} е веќе во оваа секвенца",
+    "enrollAgainFailed": "Повторното запишување на лицето не успеа",
+    "activity": "Активност",
+    "nowWaitingFor": "Чека {duration}",
+    "nowWaiting": "Чека",
+    "nowSendingEmail": "Се испраќа е-пошта",
+    "nowCheckingCondition": "Се проверува услов",
+    "nowRunning": "Во тек",
+    "timelineEnrolled": "бил запишан",
+    "timelineAutomatedEmail": "Автоматизирана е-пошта",
+    "timelineWaited": "Чекано {duration}",
+    "timelineWaiting": "Чека {duration}",
+    "timelineDelay": "Одложување",
+    "timelineConditionChecked": "Условот е проверен",
+    "timelineStepCompleted": "Чекорот {step} е завршен",
+    "timelineCompletedSequence": "{name} ја заврши секвенцата",
+    "timelineExitedSequence": "{name} излезе од секвенцата",
+    "timelineSequenceFailed": "Секвенцата не успеа: {message}",
+    "timelineSequenceFailedNoMsg": "Секвенцата не успеа",
+    "timelinePaused": "{name} е паузиран",
+    "duration": {
+      "day": {
+        "one": "1 day",
+        "other": "{count} days"
+      },
+      "hour": {
+        "one": "1 hour",
+        "other": "{count} hours"
+      },
+      "minute": {
+        "one": "1 minute",
+        "other": "{count} minutes"
+      },
+      "second": {
+        "one": "1 second",
+        "other": "{count} seconds"
+      }
+    }
   },
   "notes": {
     "title": "Белешки",
@@ -635,7 +699,37 @@
     "noMessages": "Сѐ уште нема пораки. Започнете го разговорот за овој запис.",
     "messagePlaceholder": "Напишете порака...",
     "send": "Испрати",
-    "sendFailed": "Испраќањето на пораката не успеа"
+    "sendFailed": "Испраќањето на пораката не успеа",
+    "panel": {
+      "website": "Веб-страница",
+      "name": "Назив",
+      "firstName": "Име",
+      "lastName": "Презиме",
+      "title": "Наслов",
+      "department": "Оддел",
+      "notes": "Белешки",
+      "email": "Е-пошта",
+      "phone": "Телефон",
+      "mobile": "Мобилен",
+      "owner": "Сопственик",
+      "manager": "Менаџер",
+      "tags": "Ознаки",
+      "industry": "Дејност",
+      "status": "Статус",
+      "vat": "ДДВ",
+      "registrationNumber": "Рег. бр.",
+      "employees": "Вработени",
+      "lifecycle": "Животен циклус",
+      "language": "Јазик",
+      "linkedin": "LinkedIn",
+      "address": "Адреса",
+      "setField": "Постави {label}…",
+      "chatPlaceholder": "Напишете порака...",
+      "moreActions": "Повеќе дејства",
+      "composeEmail": "Напиши е-пошта",
+      "moreTabs": "Повеќе картички",
+      "moreCount": "+{count} повеќе"
+    }
   },
   "members": {
     "search": "Пребарај членови...",

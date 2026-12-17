@@ -39,7 +39,8 @@
     "yes": "Tá",
     "no": "Níl",
     "done": "Déanta",
-    "remove": "Bain"
+    "remove": "Bain",
+    "filter": "Scag"
   },
   "validation": {
     "required": "Tá {field} ag teastáil",
@@ -55,7 +56,9 @@
     "companies": "Cuideachtaí",
     "people": "Daoine",
     "tasks": "Tascanna",
-    "more": "Tuilleadh"
+    "more": "Tuilleadh",
+    "deals": "Margaí",
+    "sequences": "Seicheamh"
   },
   "status": {
     "active": "Gníomhach",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Theip ar lódáil na dteagmhálaithe",
     "actionsFor": "Gníomhartha do {name}",
-    "deleteFailed": "Theip ar an scriosadh"
+    "deleteFailed": "Theip ar an scriosadh",
+    "allCompanies": "Gach cuideachta",
+    "allPeople": "Gach duine",
+    "manageLists": "Manage lists",
+    "removeFromList": "Bain den liosta",
+    "columnCompany": "Cuideachta",
+    "columnName": "Ainm",
+    "columnTitle": "Teideal",
+    "columnEmail": "Ríomhphost",
+    "columnPhone": "Guthán",
+    "columnIndustry": "Tionscal",
+    "columnStatus": "Stádas",
+    "columnDomains": "Fearainn",
+    "columnLocation": "Príomhshuíomh"
   },
   "person": {
     "title": "Duine",
@@ -362,7 +378,14 @@
     "updateFailed": "Theip ar an tasc a nuashonrú",
     "deleteFailed": "Theip ar an tasc a scriosadh",
     "markDone": "Marcáil an tasc mar dhéanta",
-    "markNotDone": "Marcáil an tasc mar neamhdhéanta"
+    "markNotDone": "Marcáil an tasc mar neamhdhéanta",
+    "fieldNumber": "Uimhir",
+    "history": "Stair",
+    "duplicate": "Dúbail",
+    "copyTitle": "{title} (cóip)",
+    "duplicatedToast": "Dúbláladh an tasc",
+    "duplicateFailed": "Theip ar an tasc a dhúbláil",
+    "assigneesLabel": "Sannaithe"
   },
   "lists": {
     "title": "Liostaí",
@@ -508,7 +531,48 @@
     "unenrollTitle": "Díchláraigh duine",
     "unenrollMessage": "An ndíchlárófar {name}? Ní gheobhaidh sé/sí aon ríomhphoist eile ón seicheamh seo.",
     "unenrolledToast": "Díchláraíodh {name}",
-    "unenrollFailed": "Theip ar dhíchlárú"
+    "unenrollFailed": "Theip ar dhíchlárú",
+    "viewPerson": "View person",
+    "enrollAgain": "Cláraigh arís",
+    "enrolledAgainToast": "Cláraíodh {name} arís",
+    "enrollAgainAlready": "Tá {name} sa seicheamh seo cheana",
+    "enrollAgainFailed": "Theip ar chlárú an duine arís",
+    "activity": "Gníomhaíocht",
+    "nowWaitingFor": "Ag fanacht {duration}",
+    "nowWaiting": "Ag fanacht",
+    "nowSendingEmail": "Ag seoladh ríomhphoist",
+    "nowCheckingCondition": "Coinníoll á sheiceáil",
+    "nowRunning": "Ar siúl",
+    "timelineEnrolled": "cláraíodh",
+    "timelineAutomatedEmail": "Ríomhphost uathoibrithe",
+    "timelineWaited": "D'fhan sé {duration}",
+    "timelineWaiting": "Ag fanacht {duration}",
+    "timelineDelay": "Moill",
+    "timelineConditionChecked": "Seiceáladh an coinníoll",
+    "timelineStepCompleted": "Críochnaíodh céim {step}",
+    "timelineCompletedSequence": "Chríochnaigh {name} an seicheamh",
+    "timelineExitedSequence": "D'fhág {name} an seicheamh",
+    "timelineSequenceFailed": "Theip ar an seicheamh: {message}",
+    "timelineSequenceFailedNoMsg": "Theip ar an seicheamh",
+    "timelinePaused": "Cuireadh {name} ar sos",
+    "duration": {
+      "day": {
+        "one": "1 day",
+        "other": "{count} days"
+      },
+      "hour": {
+        "one": "1 hour",
+        "other": "{count} hours"
+      },
+      "minute": {
+        "one": "1 minute",
+        "other": "{count} minutes"
+      },
+      "second": {
+        "one": "1 second",
+        "other": "{count} seconds"
+      }
+    }
   },
   "notes": {
     "title": "Nótaí",
@@ -650,7 +714,37 @@
     "noMessages": "Gan teachtaireachtaí fós. Tosaigh an comhrá faoin taifead seo.",
     "messagePlaceholder": "Scríobh teachtaireacht...",
     "send": "Seol",
-    "sendFailed": "Theip ar an teachtaireacht a sheoladh"
+    "sendFailed": "Theip ar an teachtaireacht a sheoladh",
+    "panel": {
+      "website": "Suíomh gréasáin",
+      "name": "Ainm",
+      "firstName": "Céadainm",
+      "lastName": "Sloinne",
+      "title": "Teideal",
+      "department": "Roinn",
+      "notes": "Nótaí",
+      "email": "Ríomhphost",
+      "phone": "Guthán",
+      "mobile": "Soghluaiste",
+      "owner": "Úinéir",
+      "manager": "Bainisteoir",
+      "tags": "Clibeanna",
+      "industry": "Tionscal",
+      "status": "Stádas",
+      "vat": "CBL",
+      "registrationNumber": "Uimh. chlár.",
+      "employees": "Fostaithe",
+      "lifecycle": "Saolré",
+      "language": "Teanga",
+      "linkedin": "LinkedIn",
+      "address": "Seoladh",
+      "setField": "Socraigh {label}…",
+      "chatPlaceholder": "Clóscríobh teachtaireacht...",
+      "moreActions": "Tuilleadh gníomhartha",
+      "composeEmail": "Scríobh ríomhphost",
+      "moreTabs": "Tuilleadh cluaisíní",
+      "moreCount": "+{count} eile"
+    }
   },
   "members": {
     "search": "Cuardaigh baill...",
