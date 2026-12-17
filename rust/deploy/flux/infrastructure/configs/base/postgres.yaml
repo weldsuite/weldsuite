@@ -14,6 +14,17 @@
 # Images: CloudNativePG's "standard" images, which ship pgvector (tenant
 # schemas use it, with pg_trgm). Both are created in template1, so every new
 # database has them.
+#
+# smartShutdownTimeout: 10 on every cluster (CloudNativePG's default is
+# 180). A primary that is stopped (its liveness probe failed, it is
+# isolated, its pod is deleted) first gets a smart shutdown, which waits for
+# every client session to end. PgBouncer and the servers' connection pools
+# never end theirs, so it always ran the full 180 s, refusing new
+# connections, before the fast shutdown and the failover: on 2026-12-16 an
+# unplanned failover of master took just over 3 minutes, all but a few
+# seconds of them here. After
+# 10 s the fast shutdown rolls back what is still running; the callers
+# retry. Not part of the pod spec: changing it restarts nothing.
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
@@ -23,6 +34,7 @@ spec:
   instances: 2
   imageName: ghcr.io/cloudnative-pg/postgresql:17.8-standard-trixie
   primaryUpdateStrategy: unsupervised
+  smartShutdownTimeout: 10
   postgresql:
     synchronous:
       method: any
@@ -100,6 +112,7 @@ spec:
   instances: 2
   imageName: ghcr.io/cloudnative-pg/postgresql:17.8-standard-trixie
   primaryUpdateStrategy: unsupervised
+  smartShutdownTimeout: 10
   postgresql:
     synchronous:
       method: any
@@ -159,6 +172,7 @@ spec:
   instances: 2
   imageName: ghcr.io/cloudnative-pg/postgresql:17.8-standard-trixie
   primaryUpdateStrategy: unsupervised
+  smartShutdownTimeout: 10
   enableSuperuserAccess: true
   postgresql:
     synchronous:

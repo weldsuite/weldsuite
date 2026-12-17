@@ -83,6 +83,11 @@ pub(crate) fn prepare() -> Result<(), String> {
     compiled().map(|_| ())
 }
 
+/// Whether the guest has been compiled, or has failed to.
+pub(crate) fn is_compiled() -> bool {
+    COMPILED.get().is_some()
+}
+
 fn compiled() -> Result<&'static Compiled, String> {
     COMPILED.get_or_init(compile).as_ref().map_err(Clone::clone)
 }
