@@ -82,9 +82,20 @@ describe('DeskCallButton', () => {
     expect(dial).toHaveBeenCalledWith({
       toNumber: '+31612345678',
       fromNumber: '+31200000002',
-      enableRecording: true,
+      enableRecording: false,
       deskConversationId: 'dconv_1',
     });
+  });
+
+  it('records only a call from a number that has recording on', async () => {
+    numbers.data = {
+      data: [{ phoneNumber: '+31200000002', status: 'active', allowOutbound: true, isDefault: true, enableRecording: true }],
+    };
+    render(<DeskCallButton conversation={conversation()} />);
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('desk-inbox-call'));
+    });
+    expect(dial).toHaveBeenCalledWith(expect.objectContaining({ fromNumber: '+31200000002', enableRecording: true }));
   });
 
   it('calls the caller from the timeline, from the number they called', async () => {

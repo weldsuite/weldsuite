@@ -815,7 +815,7 @@ async fn live_ported_number(
         is_default: Set(Some(false)),
         allow_inbound: Set(Some(true)),
         allow_outbound: Set(Some(true)),
-        enable_recording: Set(Some(true)),
+        enable_recording: Set(Some(false)),
         display_name: Set(draft.business_name.clone()),
         created_at: Set(now),
         updated_at: Set(now),
@@ -1090,7 +1090,7 @@ async fn inbound(hook: &Hook<'_>, payload: &Value) -> Result<(), String> {
         desk.created,
     )
     .await;
-    let record = recording != Some(false);
+    let record = crate::calls::recording_on(recording);
     voip_calls::Entity::insert(voip_calls::ActiveModel {
         id: Set(call_id.clone()),
         created_at: Set(now),
@@ -1110,7 +1110,7 @@ async fn inbound(hook: &Hook<'_>, payload: &Value) -> Result<(), String> {
         to_number_formatted: Set(Some(to_number.clone())),
         initiated_at: Set(now),
         desk_conversation_id: Set(Some(conversation_id.clone())),
-        is_recorded: Set(Some(recording.unwrap_or(true))),
+        is_recorded: Set(Some(record)),
         customer_id: Set(caller.customer_id.clone()),
         contact_id: Set(caller.contact_id.clone()),
         sip_trunk_id: Set(trunk_id),
