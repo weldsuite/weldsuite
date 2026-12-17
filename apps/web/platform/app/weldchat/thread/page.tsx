@@ -9,6 +9,8 @@ import { useChannel } from '@/hooks/queries/use-weldchat-queries';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { useAuth } from '@/lib/auth';
+import { channelCrumbLabel, type CrumbChannel } from '../lib/channel-crumb';
 
 /**
  * A thread's link (`/weldchat/<channel>/thread/<message>`, from a draft, a
@@ -20,6 +22,7 @@ import { useTranslations } from '@weldsuite/i18n/client';
 export default function ThreadPage() {
   const { t } = useI18n();
   const st = useTranslations();
+  const { userId } = useAuth();
   const { channelId, messageId } = useParams({
     from: '/weldchat/$channelId/thread/$messageId',
   });
@@ -37,7 +40,9 @@ export default function ThreadPage() {
 
   useBreadcrumbs([
     { label: st('sweep.weldchat.breadcrumb.chat'), href: '/weldchat' },
-    ...(channel ? [{ label: `${channel.type === 'private' ? '' : '#'}${channel.name}`, href: `/weldchat/${channelId}` }] : []),
+    ...(channel
+      ? [{ label: channelCrumbLabel(channel as CrumbChannel, userId, st('sweep.weldchat.dmConversation.defaultName')), href: `/weldchat/${channelId}` }]
+      : []),
     { label: t.weldchat.thread.title },
   ]);
 

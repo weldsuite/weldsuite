@@ -42,12 +42,14 @@ import {
   showOsNotification,
 } from '@/lib/desktop-notifications';
 import { isInlineCall, isReturningFromCall, RETURN_FROM_CALL_CLASS } from '../lib/inline-call';
+import { channelCrumbLabel, type CrumbChannel } from '../lib/channel-crumb';
 import { cn } from '@/lib/utils';
 
 /** Breadcrumbs after "Chat": "Companies › Acme" for a record chat, "#general" for a channel. */
 function channelCrumbs(
   channel: ChatChannel | undefined,
   st: (path: string) => string,
+  selfUserId: string | null | undefined,
 ): Array<{ label: string }> {
   if (!channel) return [];
   if (channel.type === 'entity') {
@@ -55,7 +57,7 @@ function channelCrumbs(
     const name = { label: channel.entityDisplayName || channel.name || '' };
     return info ? [{ label: st(info.groupLabelKey) }, name] : [name];
   }
-  return [{ label: `${channel.type === 'private' ? '' : '#'}${channel.name}` }];
+  return [{ label: channelCrumbLabel(channel as CrumbChannel, selfUserId, st('sweep.weldchat.dmConversation.defaultName')) }];
 }
 
 export default function ChannelPage() {
@@ -155,7 +157,7 @@ export default function ChannelPage() {
 
   useBreadcrumbs([
     { label: st('sweep.weldchat.breadcrumb.chat'), href: '/weldchat' },
-    ...channelCrumbs(channel, st),
+    ...channelCrumbs(channel, st, currentUserId),
   ]);
 
   if (isLoading || isDmChannel) return <ChatPageSkeleton />;
