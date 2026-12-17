@@ -33,12 +33,15 @@
 //!   ([`discovery`]) and call the others, and `run_code` ([`code`]), which
 //!   runs JavaScript over read tools in `weldsuite-codemode`'s sandbox.
 //!   `/mcp/full` lists every tool.
+//! - [`assistant`]: the same finding and reading for WeldAgent's side panel,
+//!   in process, for the member chatting there.
 
 #![allow(clippy::result_large_err)]
 
 mod annotations;
 #[rustfmt::skip]
 mod args_gen;
+pub mod assistant;
 pub mod auth;
 mod call;
 pub mod catalog;

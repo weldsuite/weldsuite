@@ -29,7 +29,8 @@
 # (members, plan, settings kept there), its files in object storage and
 # anything already sent (mail, webhooks) stay as they are now. During a swap
 # that workspace gets errors for a few seconds (up to PgBouncer's
-# server_login_retry, 15s, for a connection that raced the rename).
+# server_login_retry, 1 s in configs/base/poolers.yaml, for a connection
+# that raced the rename).
 #
 # The copy streams through the machine this runs on (pg_dump | pg_restore,
 # both over kubectl exec), so run it close to the cluster for large

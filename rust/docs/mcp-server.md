@@ -266,6 +266,11 @@ addresses it offers.
   `search_tools` (`src/code.rs`). Each call counts against the workspace's
   rate limit. The answer is cut at 24,000 characters.
 
+WeldAgent's side panel uses the same search and read path without a bearer
+token (ADR AGENT-018, `src/assistant.rs`): `serve` installs it for the agent
+module, which builds the session from the person chatting (their permissions,
+the plan tier, licensed apps) and offers the model only read tools.
+
 The sandbox is `crates/codemode`: Boa compiled to `wasm32-wasip1`
 (`crates/codemode/guest`, its own Cargo workspace, built by the crate's
 `build.rs` and embedded), run under wasmtime with fuel, a memory cap and the

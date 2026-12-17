@@ -1970,8 +1970,11 @@ without AI). Parity:
 `crates/mail-inbound/tests/parity.rs` against fixtures the worker's own code
 wrote before it was deleted.
 
-Probes: `/livez` (the process answers), `/readyz` (the master database answers
-and the pod is not draining). `/health` keeps the workers' JSON.
+Probes: `/livez` (the process answers), `/readyz` (the master database has
+answered since the process started, and the pod is not draining: a master
+failover no longer takes every pod out of the Service). `/health` keeps the
+workers' JSON and pings the master on every call; the blackbox probes of
+`app.` and `api.` watch it.
 
 Not there yet in the realtime gateway: the whiteboard rooms (Flow's REST
 routes are ported, its collaborative rooms are not; WeldDocs' document rooms

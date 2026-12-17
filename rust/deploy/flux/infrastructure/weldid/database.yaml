@@ -22,6 +22,10 @@ spec:
   instances: 2
   imageName: ghcr.io/cloudnative-pg/postgresql:17.8-standard-trixie
   primaryUpdateStrategy: unsupervised
+  # A stopped primary waits 10 s for its clients, not 180 (WeldID's pool
+  # never lets go), before the fast shutdown and the failover: see
+  # ../configs/base/postgres.yaml.
+  smartShutdownTimeout: 10
   postgresql:
     synchronous:
       method: any

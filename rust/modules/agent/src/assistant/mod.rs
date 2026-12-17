@@ -3,7 +3,9 @@
 //! (`apps/workers/agent-api/src/routes/ai/index.ts`).
 //!
 //! Without an `agentId` the chat is the default WeldAgent ([`persona`]): the
-//! person's own permissions decide which read tools it gets, and the model is
+//! person's own permissions decide which read tools it gets, it reads the rest
+//! of the workspace through the MCP server's read tools and searches the help
+//! center ([`lookups`], [`help`]), and the model is
 //! `weldsuite-ai` with [`Feature::Assistant`] and [`Task::Copilot`]. A `model`
 //! in the body is the caller's choice (422 `AI_MODEL_NOT_ALLOWED` when the
 //! workspace policy refuses it). With an `agentId` the turn is a workspace
@@ -15,6 +17,8 @@
 //! provider that answered) is added to the JSON answers.
 
 mod agent;
+mod help;
+mod lookups;
 mod persona;
 mod tags;
 
