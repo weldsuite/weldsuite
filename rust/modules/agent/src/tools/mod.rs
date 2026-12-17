@@ -30,6 +30,7 @@ mod sheet_tools;
 mod slides_tools;
 mod ticket_tools;
 mod visual_tools;
+pub mod workspace;
 
 pub use modules::{ModuleCall, ModuleTools, install_module_tools};
 pub use sandbox_tools::{
@@ -41,6 +42,7 @@ pub use visual_tools::{
     shown_visual_marker, visual_to_plain_text,
 };
 pub use weldsuite_sandbox::ToolOutput;
+pub use workspace::{WorkspaceMember, WorkspaceReads, install_workspace_reads};
 
 use std::sync::LazyLock;
 

@@ -291,7 +291,8 @@ built once, in Rust.
 
 Part of `rust/catalogs` is exported from the TypeScript packages the frontends
 share. After changing entity events, permissions, feature flags, the AI
-catalog, the forms templates or the WeldConnect templates, run
+catalog, the forms templates, the WeldConnect templates or a help guide
+(`apps/web/docs/src/content`, which WeldAgent searches), run
 `pnpm rust:catalogs` and commit the `rust/` changes; Lint fails when the export
 is stale. The catalogs only the backend reads (`api-modules.json`,
 `record-chat.json`, `core-platform-prefixes.json`, `first-party-origins.json`,

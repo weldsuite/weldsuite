@@ -100,6 +100,8 @@ pnpm --filter docs capture-screenshots
 
 Always commit UI/copy changes **with** updated PNGs under `public/images/help/`. Never leave docs pointing at stale images.
 
+After changing a guide's text, also run `pnpm rust:catalogs` and commit `rust/catalogs/help-guides.json`: WeldAgent answers from that export, and Lint fails when it is stale.
+
 ## Adding a new screenshot
 
 1. Mount the screen: a child route under `src/routes/preview/<module>/`

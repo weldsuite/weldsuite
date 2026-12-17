@@ -7,10 +7,12 @@
 //! authenticated (session token → tenant database), as `apiAuth()` does.
 //!
 //! Probes for Kubernetes: `/livez` (the process answers), `/readyz` (the
-//! master database answers and the pod is not draining). `/health` keeps the
-//! workers' JSON shape. The request metrics are layered on top of all of it
-//! (`crate::monitoring::track_http`); `/metrics` is not served here but on
-//! its own listener (`METRICS_ADDR`), out of the ingress's reach.
+//! master database has answered since the process started, and the pod is
+//! not draining). `/health` keeps the workers' JSON shape and pings the
+//! master database on every call: monitoring watches it. The request
+//! metrics are layered on top of all of it (`crate::monitoring::track_http`);
+//! `/metrics` is not served here but on its own listener (`METRICS_ADDR`),
+//! out of the ingress's reach.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, LazyLock};
@@ -50,6 +52,9 @@ pub(crate) struct AppState {
     pub(crate) permissions_app_enforce: bool,
     /// Set on SIGTERM: `/readyz` fails so the pod leaves the Service first.
     pub(crate) draining: Arc<AtomicBool>,
+    /// Set once the master database has answered `/readyz`; from then on
+    /// `/readyz` no longer asks it.
+    pub(crate) master_reached: Arc<AtomicBool>,
     /// Events, realtime, cache and flag source.
     pub(crate) infra: Infra,
     /// `requirePermission(...)` for the routes.
@@ -393,12 +398,25 @@ async fn livez() -> &'static str {
     "ok"
 }
 
+/// `GET /readyz`: fails while the pod drains, and until the master database
+/// has answered once, so a release that can't reach it never takes traffic.
+/// After that a database outage doesn't fail it: a failover of the master
+/// (seconds) used to take every pod out of the Service at once, and the
+/// load balancer then answered 503 for all of app. and api., the SPA
+/// included, for longer than the database was gone. Requests that need the
+/// database fail or wait on their own meanwhile; `/health` reports it.
 async fn readyz(State(state): State<AppState>) -> Response {
     if state.draining.load(Ordering::Relaxed) {
         return (StatusCode::SERVICE_UNAVAILABLE, "draining").into_response();
     }
+    if state.master_reached.load(Ordering::Relaxed) {
+        return "ok".into_response();
+    }
     match tokio::time::timeout(Duration::from_secs(2), state.workspaces.ping_master()).await {
-        Ok(Ok(())) => "ok".into_response(),
+        Ok(Ok(())) => {
+            state.master_reached.store(true, Ordering::Relaxed);
+            "ok".into_response()
+        }
         _ => (
             StatusCode::SERVICE_UNAVAILABLE,
             "master database unavailable",
@@ -646,6 +664,7 @@ mod tests {
             verifier: Arc::new(verifier),
             permissions_app_enforce: false,
             draining: Arc::new(AtomicBool::new(false)),
+            master_reached: Arc::new(AtomicBool::new(false)),
             infra: crate::infra::Infra::disconnected(weldsuite_events::TaskTracker::new()),
             permissions: AppState::permission_gate(false),
             flags: Arc::new(weldsuite_pipeline::FlagGate::new(
@@ -716,10 +735,34 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn readiness_and_health_follow_the_master_database() {
-        let (status, _, _) = call(state(), get("/readyz")).await;
-        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+    async fn readiness_waits_for_the_master_database_once() {
+        let state = state();
+        let (status, _, body) = call(state.clone(), get("/readyz")).await;
+        assert_eq!(
+            (status, body.as_str()),
+            (
+                StatusCode::SERVICE_UNAVAILABLE,
+                "master database unavailable"
+            )
+        );
 
+        // Once it has answered, an outage no longer takes the pod out of the
+        // Service: the master here is unreachable again.
+        state.master_reached.store(true, Ordering::Relaxed);
+        let (status, _, body) = call(state.clone(), get("/readyz")).await;
+        assert_eq!((status, body.as_str()), (StatusCode::OK, "ok"));
+
+        // Draining still does.
+        state.draining.store(true, Ordering::Relaxed);
+        let (status, _, body) = call(state, get("/readyz")).await;
+        assert_eq!(
+            (status, body.as_str()),
+            (StatusCode::SERVICE_UNAVAILABLE, "draining")
+        );
+    }
+
+    #[tokio::test]
+    async fn health_follows_the_master_database() {
         let (status, headers, body) = call(state(), get("/health")).await;
         assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
         assert_eq!(headers[header::CACHE_CONTROL], "no-cache, no-store");
