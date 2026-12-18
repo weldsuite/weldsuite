@@ -95,10 +95,12 @@ export function detectUserCountry(fallback = 'NL'): string {
     navigator.language,
   ].filter((l): l is string => Boolean(l));
 
-  // Prefer an explicit region subtag (most reliable signal).
+  // Prefer an explicit region subtag (most reliable signal). The first subtag
+  // is the language, which can look like a country ("nl-BE" is Belgium).
   for (const lang of candidates) {
     const region = lang
       .split('-')
+      .slice(1)
       .map((part) => part.toUpperCase())
       .find((part) => /^[A-Z]{2}$/.test(part) && COUNTRY_CODES.has(part));
     if (region) return region;
