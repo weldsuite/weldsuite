@@ -707,8 +707,15 @@ async fn store(
         reasons = %spam.reasons.join(", "),
         "[Spam] scored"
     );
-    // An infected file or a malicious link sends the message to Spam,
-    // whatever its spam score (`crate::threats`).
+    // A sender posing as a brand, an infected file or a malicious link sends
+    // the message to Spam, whatever its spam score (`crate::threats`). The
+    // sender verdict is for strangers: not for a correspondent already in a
+    // conversation with this mailbox.
+    let threats = threats.for_thread(
+        resolved.is_existing_ham_thread,
+        email.dmarc_status.as_deref(),
+    );
+    let threats = threats.as_ref();
     let dangerous = threats.is_dangerous();
     if dangerous && !spam.is_spam {
         tracing::info!(message_id, reasons = %threats.reasons().join(", "), "[Threats] moved to Spam");
