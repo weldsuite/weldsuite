@@ -3,11 +3,14 @@
  * page's one answer, and the metric query for anything else. The app is named
  * by its route prefix (`/api/crm-analytics`), so one pair of hooks serves them
  * all. A new range keeps showing the old numbers until the new ones arrive.
+ * The client is built per request from the shared transport, like the
+ * activity hooks do, so `useAppApi` doesn't build every domain for it.
  */
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { AnalyticsMetricsRequest } from '@weldsuite/app-api-client/schemas/analytics';
-import { useAppApi } from '@/lib/api/use-app-api';
+import { createAnalyticsApi } from '@weldsuite/app-api-client/domains/analytics';
+import { useAppApiClient } from '@/lib/api/use-app-api';
 
 export const analyticsKeys = {
   all: ['analytics'] as const,
@@ -28,10 +31,10 @@ export function useAnalyticsOverview(
   params: { range: string; compare: boolean },
   options: AnalyticsQueryOptions = {},
 ) {
-  const api = useAppApi();
+  const { getClient } = useAppApiClient();
   return useQuery({
     queryKey: analyticsKeys.overview(prefix, params.range, params.compare),
-    queryFn: () => api.analytics.overview(prefix, params),
+    queryFn: async () => createAnalyticsApi(await getClient()).overview(prefix, params),
     enabled: options.enabled ?? true,
     placeholderData: keepPreviousData,
     staleTime: 30_000,
@@ -44,10 +47,10 @@ export function useAnalyticsMetrics(
   request: AnalyticsMetricsRequest,
   options: AnalyticsQueryOptions = {},
 ) {
-  const api = useAppApi();
+  const { getClient } = useAppApiClient();
   return useQuery({
     queryKey: analyticsKeys.metrics(prefix, request),
-    queryFn: () => api.analytics.metrics(prefix, request),
+    queryFn: async () => createAnalyticsApi(await getClient()).metrics(prefix, request),
     enabled: options.enabled ?? true,
     placeholderData: keepPreviousData,
     staleTime: 30_000,

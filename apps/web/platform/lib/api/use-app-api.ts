@@ -24,7 +24,6 @@ import { createFlowAgileApi } from '@weldsuite/app-api-client/domains/flow-agile
 import { createFlowPortfolioApi } from '@weldsuite/app-api-client/domains/flow-portfolio';
 import { createTicketsApi } from '@weldsuite/app-api-client/domains/tickets';
 import { createCompaniesApi } from '@weldsuite/app-api-client/domains/companies';
-import { createAnalyticsApi } from '@weldsuite/app-api-client/domains/analytics';
 import { createObjectTemplatesApi } from '@weldsuite/app-api-client/domains/object-templates';
 import { createTaskCommentsApi } from '@weldsuite/core-api-client/domains/task-comments';
 import { createSlasApi } from '@weldsuite/core-api-client/domains/slas';
@@ -205,8 +204,6 @@ export function useAppApi() {
       flowPortfolio: createFlowPortfolioApi(lazyClient),
       tickets: createTicketsApi(lazyClient),
       companies: createCompaniesApi(lazyClient),
-      // Every app's analytics overview, by the app's route prefix (ADR EVT-023).
-      analytics: createAnalyticsApi(lazyClient),
       objectTemplates: createObjectTemplatesApi(lazyClient),
       taskComments: createTaskCommentsApi(lazyClient),
       slas: createSlasApi(lazyClient),

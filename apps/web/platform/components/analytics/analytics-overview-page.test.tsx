@@ -12,11 +12,9 @@ vi.mock('@tanstack/react-router', () => ({
 }));
 
 const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
-vi.mock('@/lib/api/use-app-api', async () => {
-  const { createAnalyticsApi } = await import('@weldsuite/app-api-client/domains/analytics');
-  const analytics = createAnalyticsApi(api as never);
-  return { useAppApi: () => ({ analytics }) };
-});
+vi.mock('@/lib/api/use-app-api', () => ({
+  useAppApiClient: () => ({ getClient: () => Promise.resolve(api) }),
+}));
 
 import { AnalyticsOverviewPage, isOverviewEmpty } from './analytics-overview-page';
 
