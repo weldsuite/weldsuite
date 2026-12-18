@@ -43,7 +43,7 @@ use crate::{Caller, PanelState, unexpected};
 const MAX_GROUP_TYPES: usize = 5;
 
 /// `defaultGroupTypeNames(groupType)`: `company` → Company / Companies.
-fn default_names(group_type: &str) -> (String, String) {
+pub(crate) fn default_names(group_type: &str) -> (String, String) {
     let words = group_type.replace('_', " ");
     let words = weldsuite_panel_domain::js::trim(&words);
     let mut chars = words.chars();

@@ -116,6 +116,7 @@ import { useCompanyDeleteGuard } from './use-company-delete-guard';
 import { logoDomainForCompany, useCompanyLogo } from '@/lib/crm/company-logo';
 import { type CompanyTab } from './company-tabs';
 import { useCompanyTabList } from './use-company-tab-list';
+import { CompanyUsageTab } from './company-usage-tab';
 import { CompanyBuyersTab } from './company-buyers-tab';
 import { CrmFinanceTab } from '@/components/objects/_shared/crm-finance-tab';
 import type { Company } from '@weldsuite/app-api-client/schemas/companies';
@@ -859,6 +860,7 @@ export function CompanyPanel(props: Readonly<ObjectPanelComponentProps>) {
           }}
         />
       )}
+      {company && activeTab === 'usage' && <CompanyUsageTab companyId={company.id} />}
       {company && activeTab === 'buyers' && (
         <CompanyBuyersTab companyId={company.id} companyName={company.displayName} />
       )}

@@ -32,6 +32,12 @@ export const PANEL_ENTITY_EVENTS = {
   panel_path_rule: ['created', 'updated', 'deleted'],
   /** A group type for group analytics. Payload: id, project id, group type and names. */
   panel_group_type: ['created', 'updated', 'deleted'],
+  /**
+   * A tracked user or group linked to a WeldCRM person or company by hand, or its automatic
+   * match turned down (PANEL-017). Payload: id, project id, panel kind, CRM kind and id, and
+   * status (`linked` / `rejected`); the user id, group key and properties stay off the bus.
+   */
+  panel_crm_link: ['created', 'updated', 'deleted'],
   /** A chart annotation. Payload: id, project id, report id, date and label. */
   panel_annotation: ['created', 'updated', 'deleted'],
   /** A comment on a report or dashboard. Payload: id, project id, target and author; the body stays off the bus. */

@@ -484,7 +484,7 @@ function PersonDetailsTab({
         layout="row"
       />
 
-      <WebsiteActivityCard email={person.email} />
+      <WebsiteActivityCard personId={person.id} />
       <CrmMarketingCard personId={person.id} />
     </div>
   );

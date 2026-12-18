@@ -444,9 +444,17 @@ pub(crate) async fn erase_person(
         recording_chunks_deleted: 0,
     };
 
+    // 1b. Its WeldCRM link or turned-down match (ADR PANEL-017).
+    let mut failure: Option<String> = None;
+    if let Err(error) =
+        crate::crm_links::forget_people(&erase.caller.db, &workspace_id, project_id, &ids).await
+    {
+        tracing::error!(%error, "[panel-api] erasure: the CRM link was not deleted");
+        failure = Some(error.to_string());
+    }
+
     // 2-3. Recordings. Without the bucket there are none; without the
     // engine they cannot be looked up.
-    let mut failure: Option<String> = None;
     if let Some(bucket) = erase.replays.clone() {
         match delete_recordings(&erase, bucket.as_ref(), project_id, &ids).await {
             Ok(deleted) => result.recording_chunks_deleted = deleted,

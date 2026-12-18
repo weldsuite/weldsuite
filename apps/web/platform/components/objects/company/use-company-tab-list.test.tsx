@@ -7,26 +7,40 @@ const env = vi.hoisted(() => ({
   /** Edition feature `books-contact-page`, and the right to read invoices. */
   contactPage: true,
   canReadInvoices: true,
+  /** WeldPanel installed, edition feature `panel-analytics`, and the right to read its profiles. */
+  panelInstalled: true,
+  analytics: true,
+  canReadProfiles: true,
 }));
 
 vi.mock('@/lib/edition', () => ({
-  isFeatureAvailable: (feature: string) => (feature === 'books-contact-page' ? env.contactPage : env.offered),
+  isFeatureAvailable: (feature: string) => {
+    if (feature === 'books-contact-page') return env.contactPage;
+    if (feature === 'panel-analytics') return env.analytics;
+    return env.offered;
+  },
 }));
+vi.mock('@/hooks/use-app-access', () => ({ useAppAccess: () => ({ isInstalled: env.panelInstalled, isLoading: false }) }));
 vi.mock('@weldsuite/permissions/react', () => ({
   usePermissionsMaybe: () => ({
     can: (permission: string) =>
-      (permission === 'companies:read' && env.canRead) || (permission === 'invoices:read' && env.canReadInvoices),
+      (permission === 'companies:read' && env.canRead) ||
+      (permission === 'invoices:read' && env.canReadInvoices) ||
+      (permission === 'panel_people:read' && env.canReadProfiles),
   }),
 }));
 
 import { useCompanyTabList } from './use-company-tab-list';
-import { COMPANY_TABS, canShowBuyers, canShowFinance, companyTabs } from './company-tabs';
+import { COMPANY_TABS, canShowBuyers, canShowFinance, canShowUsage, companyTabs } from './company-tabs';
 
 beforeEach(() => {
   env.offered = true;
   env.canRead = true;
   env.contactPage = true;
   env.canReadInvoices = true;
+  env.panelInstalled = true;
+  env.analytics = true;
+  env.canReadProfiles = true;
 });
 
 describe('the Buyers tab', () => {
@@ -38,9 +52,9 @@ describe('the Buyers tab', () => {
 
   it('is the last of the company tabs, and left out when it does not apply', () => {
     expect(COMPANY_TABS.at(-1)?.id).toBe('buyers');
-    expect(companyTabs(true, true)).toHaveLength(COMPANY_TABS.length);
-    expect(companyTabs(false, true).some((tab) => tab.id === 'buyers')).toBe(false);
-    expect(companyTabs(false, true)).toHaveLength(COMPANY_TABS.length - 1);
+    expect(companyTabs(true, true, true)).toHaveLength(COMPANY_TABS.length);
+    expect(companyTabs(false, true, true).some((tab) => tab.id === 'buyers')).toBe(false);
+    expect(companyTabs(false, true, true)).toHaveLength(COMPANY_TABS.length - 1);
   });
 });
 
@@ -71,6 +85,30 @@ describe('the Finance tab', () => {
     env.canReadInvoices = false;
     const { result } = renderHook(() => useCompanyTabList());
     expect(result.current.some((tab) => tab.id === 'finance')).toBe(false);
+  });
+});
+
+describe('the Product usage tab', () => {
+  it('needs WeldPanel installed, analytics in the edition and the right to read its profiles', () => {
+    expect(canShowUsage(true, true, true)).toBe(true);
+    expect(canShowUsage(false, true, true)).toBe(false);
+    expect(canShowUsage(true, false, true)).toBe(false);
+    expect(canShowUsage(true, true, false)).toBe(false);
+  });
+
+  it('joins the list, labelled in the UI language, where it applies', () => {
+    const { result } = renderHook(() => useCompanyTabList());
+    expect(result.current.find((tab) => tab.id === 'usage')?.label).toBe('Product usage');
+  });
+
+  it.each([
+    ['WeldPanel is not installed', () => (env.panelInstalled = false)],
+    ['the edition has no analytics', () => (env.analytics = false)],
+    ['the member cannot read WeldPanel profiles', () => (env.canReadProfiles = false)],
+  ])('is left out when %s', (_name, change) => {
+    change();
+    const { result } = renderHook(() => useCompanyTabList());
+    expect(result.current.some((tab) => tab.id === 'usage')).toBe(false);
   });
 });
 

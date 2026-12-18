@@ -1,8 +1,9 @@
 //! The visitor routes through the panel router: `/api/panel/people` (with
-//! GDPR erasure), `/api/panel/sessions` (one recording, its chunks,
-//! favourites and AI summary) and `/api/panel/live`. Profiles and the live
-//! view come from the fake project state, activity and chunk manifests from
-//! the fake engine's canned rows, chunk bytes from the in-memory replays
+//! GDPR erasure), `/api/panel/crm-links` (their WeldCRM records),
+//! `/api/panel/sessions` (one recording, its chunks, favourites and AI
+//! summary) and `/api/panel/live`. Profiles and the live view come from
+//! the fake project state, activity and chunk manifests from the fake
+//! engine's canned rows, chunk bytes from the in-memory replays
 //! bucket.
 //!
 //! Visitor data never goes on the entity bus (ADR EVT-005): the tests check
@@ -23,6 +24,7 @@
 mod common;
 
 mod canned;
+mod crm_links;
 mod live;
 mod people;
 mod sessions;

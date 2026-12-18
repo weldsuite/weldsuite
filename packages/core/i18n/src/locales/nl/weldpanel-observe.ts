@@ -72,6 +72,34 @@ export const weldpanelObserve = {
     },
   },
 
+  /** A tracked user's or group's WeldCRM record (ADR PANEL-017), on its panel. */
+  crmLink: {
+    title: 'WeldCRM',
+    notLinked: {
+      person: 'Niet gekoppeld aan een persoon in WeldCRM.',
+      group: 'Niet gekoppeld aan een bedrijf in WeldCRM.',
+    },
+    source: {
+      manual: 'Handmatig gekoppeld',
+      email: 'Zelfde e-mailadres',
+      property: 'Gevonden op domein of naam',
+    },
+    rejected: '{name} is afgewezen als match.',
+    link: 'Koppelen',
+    change: 'Wijzigen',
+    unlink: 'Ontkoppelen',
+    notThisOne: 'Niet deze',
+    undo: 'Ongedaan maken',
+    searchPeople: 'Personen zoeken…',
+    searchCompanies: 'Bedrijven zoeken…',
+    linked: 'Gekoppeld aan {name}.',
+    unlinked: 'Koppeling verwijderd.',
+    turnedDown: 'Match afgewezen.',
+    restored: 'Match hersteld.',
+    failed: 'De koppeling met WeldCRM kon niet worden gewijzigd.',
+    loadFailed: 'De koppeling met WeldCRM kon niet worden geladen.',
+  },
+
   recordings: {
     title: 'Opnames',
     description: 'Bekijk hoe bezoekers je site gebruiken, met frustratiesignalen en AI-samenvattingen.',

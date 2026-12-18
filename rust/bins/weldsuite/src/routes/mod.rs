@@ -741,6 +741,10 @@ fn panel(router: Router<AppState>, state: &AppState) -> Router<AppState> {
             weldsuite_panel::groups_router(panel.clone(), gate),
         )
         .nest(
+            "/panel/crm-links",
+            weldsuite_panel::crm_links_router(panel.clone(), gate),
+        )
+        .nest(
             "/panel/sessions",
             weldsuite_panel::sessions_router(panel.clone(), gate),
         )
