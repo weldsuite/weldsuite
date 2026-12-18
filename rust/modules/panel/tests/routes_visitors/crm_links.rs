@@ -62,6 +62,43 @@ async fn crm_company(db: &PgPool, name: &str, website: &str) -> String {
     id
 }
 
+/// A group as the project state holds it, which the forward match reads.
+fn state_group(key: &str, domain: &str) -> weldsuite_panel::project_state::Group {
+    let mut properties = serde_json::Map::new();
+    properties.insert("domain".to_owned(), json!(domain));
+    weldsuite_panel::project_state::Group {
+        group_type: "company".to_owned(),
+        group_key: key.to_owned(),
+        properties,
+        first_seen: "2026-11-01T10:00:00.000Z".to_owned(),
+        last_seen: "2026-11-27T10:00:00.000Z".to_owned(),
+    }
+}
+
+/// Makes `project_id` the oldest project. The WeldCRM lookups read a
+/// workspace's oldest `MAX_PROJECTS` projects, and the tests share one tenant
+/// database that other tests (and earlier runs) fill with projects.
+async fn make_oldest(db: &PgPool, project_id: &str) {
+    sqlx::query(
+        "update panel_projects set created_at = (select min(created_at) from panel_projects) - interval '1 second' where id = $1",
+    )
+    .bind(project_id)
+    .execute(db)
+    .await
+    .expect("an old project");
+}
+
+/// A WeldCRM person's users in `project_id`: the tests share one tenant
+/// database, whose other projects the lookup also reads.
+fn in_project<'a>(usage: &'a Value, project_id: &str) -> Vec<&'a Value> {
+    usage["people"]
+        .as_array()
+        .expect("people")
+        .iter()
+        .filter(|entry| entry["projectId"] == project_id)
+        .collect()
+}
+
 async fn link_rows(db: &PgPool, project_id: &str) -> Vec<(String, String, String)> {
     sqlx::query_as(
         "select panel_key, crm_id, status from panel_crm_links where project_id = $1 order by panel_key",
@@ -192,11 +229,14 @@ async fn a_user_is_matched_by_email_linked_turned_down_cleared_and_erased() {
     let Some((db, master)) = databases() else {
         return;
     };
+    // `ALL` for the project it makes; the link routes need `LINK_PEOPLE`.
+    let permissions: Vec<&str> = ALL.iter().chain(LINK_PEOPLE).copied().collect();
     let app = panel(db.clone())
         .master(master)
-        .permissions(LINK_PEOPLE)
+        .permissions(&permissions)
         .build();
     let (project_id, _) = app.website(&fresh("Links ")).await;
+    make_oldest(&db, &project_id).await;
     let email = format!("{}@example.com", fresh("ada"));
     let ada = crm_person(&db, "Ada", &email.to_uppercase(), None).await;
     let other = crm_person(&db, "Ada (old)", &fresh("x@example.com"), None).await;
@@ -212,8 +252,10 @@ async fn a_user_is_matched_by_email_linked_turned_down_cleared_and_erased() {
     assert_eq!(link["rejected"], Value::Null);
     assert_eq!(link["canEdit"], true);
     let usage = read(&app, &format!("/panel/crm-links/people/{ada}")).await;
-    assert_eq!(usage["people"][0]["person"]["userId"], "u-ada", "{usage}");
-    assert_eq!(usage["people"][0]["source"], "email");
+    let found = in_project(&usage, &project_id);
+    assert_eq!(found.len(), 1, "{usage}");
+    assert_eq!(found[0]["person"]["userId"], "u-ada");
+    assert_eq!(found[0]["source"], "email");
 
     // Linked by hand to another person: the match no longer counts.
     let (status, linked) = app
@@ -229,9 +271,11 @@ async fn a_user_is_matched_by_email_linked_turned_down_cleared_and_erased() {
     assert_eq!(created.len(), 1, "{created:?}");
     assert_eq!(created[0]["data"]["crmId"], other.as_str());
     let usage = read(&app, &format!("/panel/crm-links/people/{ada}")).await;
-    assert_eq!(usage["people"], json!([]), "{usage}");
+    assert!(in_project(&usage, &project_id).is_empty(), "{usage}");
     let usage = read(&app, &format!("/panel/crm-links/people/{other}")).await;
-    assert_eq!(usage["people"][0]["source"], "manual", "{usage}");
+    let found = in_project(&usage, &project_id);
+    assert_eq!(found.len(), 1, "{usage}");
+    assert_eq!(found[0]["source"], "manual");
 
     // Turned down: no record, the match named as rejected.
     let (status, rejected) = app
@@ -245,7 +289,7 @@ async fn a_user_is_matched_by_email_linked_turned_down_cleared_and_erased() {
     assert_eq!(rejected["data"]["rejected"]["id"], ada.as_str());
     assert_eq!(link_events(&app, "updated", "u-ada").await.len(), 1);
     let usage = read(&app, &format!("/panel/crm-links/people/{ada}")).await;
-    assert_eq!(usage["people"], json!([]), "{usage}");
+    assert!(in_project(&usage, &project_id).is_empty(), "{usage}");
 
     // Cleared: the match is back.
     let (status, _) = app.delete(&profile_query(&project_id, "u-ada")).await;
@@ -311,6 +355,7 @@ async fn a_company_finds_its_groups_by_the_match_property_and_by_hand() {
         .permissions(&permissions)
         .build();
     let (project_id, _) = app.website(&fresh("Groups ")).await;
+    make_oldest(&db, &project_id).await;
     let (status, created) = app
         .post(
             "/panel/group-types",
@@ -327,7 +372,14 @@ async fn a_company_finds_its_groups_by_the_match_property_and_by_hand() {
         &format!("https://{}.example", fresh("globex")),
     )
     .await;
-    for (key, value) in [("acme-1", domain.as_str()), ("acme-2", "nobody.example")] {
+    let groups = [("acme-1", domain.as_str()), ("acme-2", "nobody.example")];
+    app.project_state.with(|data| {
+        data.groups = groups
+            .iter()
+            .map(|(key, value)| state_group(key, value))
+            .collect();
+    });
+    for (key, value) in groups {
         sqlx::query(
             "insert into panel_groups (id, workspace_id, project_id, group_type, group_key, properties, first_seen, last_seen) \
              values ($1, $2, $3, 'company', $4, $5, now(), now())",
@@ -383,13 +435,7 @@ async fn a_company_finds_its_groups_by_the_match_property_and_by_hand() {
 
     // Deleting a group deletes its row.
     app.project_state.with(|data| {
-        data.groups = vec![weldsuite_panel::project_state::Group {
-            group_type: "company".to_owned(),
-            group_key: "acme-2".to_owned(),
-            properties: serde_json::Map::new(),
-            first_seen: "2026-11-01T10:00:00.000Z".to_owned(),
-            last_seen: "2026-11-27T10:00:00.000Z".to_owned(),
-        }];
+        data.groups = vec![state_group("acme-2", "nobody.example")];
     });
     let (status, _) = app
         .delete(&format!(
