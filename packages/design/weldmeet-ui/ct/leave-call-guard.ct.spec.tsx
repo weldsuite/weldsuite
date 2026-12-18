@@ -30,6 +30,21 @@ test.describe('useLeaveCallGuard', () => {
     expect(await page.evaluate(() => sessionStorage.getItem('left-call'))).toBe('yes');
   });
 
+  test('once released (signing out), a reload in a call goes through without a prompt but still leaves', async ({
+    mount,
+    page,
+  }) => {
+    await mount(<LeaveCallGuardHarness warn />);
+    await page.getByRole('button', { name: 'sign out' }).click();
+
+    let prompted = false;
+    page.on('dialog', (dialog) => { prompted = true; void dialog.accept(); });
+    await page.reload();
+
+    expect(prompted).toBe(false);
+    expect(await page.evaluate(() => sessionStorage.getItem('left-call'))).toBe('yes');
+  });
+
   test('outside a call, a reload goes through without a prompt but still leaves', async ({ mount, page }) => {
     await mount(<LeaveCallGuardHarness warn={false} />);
     await page.getByRole('button', { name: 'in call' }).click();

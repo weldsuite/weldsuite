@@ -16,6 +16,7 @@ import {
   canStepUp,
   completeSignIn,
   isWeldIdProvider,
+  onBeforeSignOut,
   redirectToSignIn,
   setAuthImplementation,
   signInWithBrowser,
@@ -563,6 +564,121 @@ describe('the facade on OIDC', () => {
       const endSession = await signOutTo('//evil.example/phish');
       expect(endSession.searchParams.get('post_logout_redirect_uri')).toBe(`${ORIGIN}/`);
       expect(endSession.searchParams.has('state')).toBe(false);
+    });
+  });
+
+  describe('signing out in every tab at once', () => {
+    /** Where oidc-client-ts keeps the session; other tabs watch this key. */
+    const USER_KEY = `oidc.user:${ISSUER}:${CLIENT_ID}`;
+
+    /**
+     * A storage of this test's own: earlier tests' sessions (still listening
+     * on `window`) watch `localStorage`, and must not hear this test's events.
+     */
+    function memoryStorage(): Storage {
+      const items = new Map<string, string>();
+      return {
+        get length() {
+          return items.size;
+        },
+        key: (index) => [...items.keys()][index] ?? null,
+        getItem: (key) => items.get(key) ?? null,
+        setItem: (key, value) => void items.set(key, String(value)),
+        removeItem: (key) => void items.delete(key),
+        clear: () => items.clear(),
+      };
+    }
+
+    /** What the browser tells this page when another tab changed `storage` (`key` null: cleared). */
+    function changedInAnotherTab(storage: Storage, key: string | null) {
+      // jsdom's StorageEvent only takes its own Storage objects.
+      const event = new Event('storage');
+      Object.defineProperties(event, { key: { value: key }, storageArea: { value: storage } });
+      window.dispatchEvent(event);
+    }
+
+    async function signedInTab(storage: Storage) {
+      const auth = createOidcAuth(CONFIG, { origin: ORIGIN, storage });
+      setAuthImplementation(auth);
+      void auth.redirectToSignIn?.({ returnTo: '/weldknow' });
+      await answerRedirect(auth, 0);
+      const { result } = renderHook(() => useAuth());
+      await waitFor(() => expect(result.current.isSignedIn).toBe(true));
+      return result;
+    }
+
+    it('leaves the calls here before it signs out, with the token still in hand', async () => {
+      await signedIn();
+      const { result } = renderHook(() => useAuth());
+      await waitFor(() => expect(result.current.isSignedIn).toBe(true));
+      const seen: Array<{ token: string | null; navigated: number }> = [];
+      const off = onBeforeSignOut(async () => {
+        seen.push({ token: await getAuthToken(), navigated: assign.mock.calls.length });
+      });
+      try {
+        // The redirect never resolves (the page would unload), so it is not awaited.
+        void result.current.signOut({ redirectUrl: '/auth/login' });
+        await waitFor(() => expect(assign.mock.calls.length).toBe(2));
+        expect(String(assign.mock.calls[1]![0])).toContain(`${ISSUER}/oidc/v1/end_session`);
+        // Only the sign-in redirect had happened when the call was left.
+        expect(seen).toEqual([{ token: 'at-1', navigated: 1 }]);
+      } finally {
+        off();
+      }
+    });
+
+    it('signs this tab out when another tab signs out, once its calls are left', async () => {
+      const storage = memoryStorage();
+      const auth = await signedInTab(storage);
+      const seen: Array<{ signedIn: boolean | undefined; token: string | null }> = [];
+      const off = onBeforeSignOut(async () => {
+        seen.push({ signedIn: auth.current.isSignedIn, token: await getAuthToken() });
+      });
+      try {
+        act(() => {
+          // The other tab's sign-out removes the stored session.
+          storage.removeItem(USER_KEY);
+          changedInAnotherTab(storage, USER_KEY);
+        });
+        await waitFor(() => expect(auth.current.isSignedIn).toBe(false));
+        // Still signed in here while the call was left: the server could be told.
+        expect(seen).toEqual([{ signedIn: true, token: 'at-1' }]);
+        await expect(getAuthToken()).resolves.toBeNull();
+      } finally {
+        off();
+      }
+    });
+
+    it('signs this tab out when another tab cleared the whole storage', async () => {
+      const storage = memoryStorage();
+      const auth = await signedInTab(storage);
+      act(() => {
+        storage.clear();
+        changedInAnotherTab(storage, null);
+      });
+      await waitFor(() => expect(auth.current.isSignedIn).toBe(false));
+    });
+
+    it('stays signed in when another tab only renewed the session or changed something else', async () => {
+      const storage = memoryStorage();
+      const auth = await signedInTab(storage);
+      const left = vi.fn();
+      const off = onBeforeSignOut(left);
+      try {
+        act(() => {
+          storage.setItem(USER_KEY, storage.getItem(USER_KEY) ?? '');
+          changedInAnotherTab(storage, USER_KEY);
+          storage.removeItem('weldsuite:oidc:workspaces');
+          changedInAnotherTab(storage, 'weldsuite:oidc:workspaces');
+          // A session removed from another storage is not this tab's.
+          changedInAnotherTab(memoryStorage(), USER_KEY);
+        });
+        await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+        expect(left).not.toHaveBeenCalled();
+        expect(auth.current.isSignedIn).toBe(true);
+      } finally {
+        off();
+      }
     });
   });
 

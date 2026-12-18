@@ -75,6 +75,7 @@ vi.mock('livekit-client', () => ({
 const api = vi.hoisted(() => ({ post: vi.fn() }));
 vi.mock('@/lib/api/app-api-browser-client', () => ({ appApi: api }));
 
+import { runBeforeSignOut } from '@/lib/auth/before-sign-out';
 import { CallProvider, useCall } from './call-context';
 
 const MEDIA = { engine: 'livekit' as const, url: 'wss://lk.example', room: 'call_1', token: 'jwt-1' };
@@ -334,6 +335,21 @@ describe('controls', () => {
     });
     expect(order).toEqual(['post /calls/call_1/hangup', 'disconnect']);
     expect(hook.result.current.callState?.status).toBe('ended');
+  });
+
+  it('has hung up through the server, and left the room, before the tab signs out', async () => {
+    vi.useFakeTimers();
+    const hook = await connected();
+    order.length = 0;
+    await act(() => runBeforeSignOut());
+    expect(order).toEqual(['post /calls/call_1/hangup', 'disconnect']);
+    expect(hook.result.current.callState?.status).toBe('ended');
+  });
+
+  it('sends nothing when the tab signs out without a call', async () => {
+    renderHook(() => useCall(), { wrapper });
+    await act(() => runBeforeSignOut());
+    expect(api.post).not.toHaveBeenCalled();
   });
 
   it('leaves the room, and releases the call, when the provider unmounts mid-call', async () => {

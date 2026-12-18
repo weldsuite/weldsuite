@@ -16,6 +16,11 @@ export interface UseLeaveCallGuardOptions {
   onLeave?: () => void;
 }
 
+type BeforeUnloadHandler = (e: BeforeUnloadEvent) => void;
+
+/** The prompts armed right now, so `releaseLeaveCallGuards` can take them all down. */
+const armed = new Set<BeforeUnloadHandler>();
+
 /**
  * Guards an in-call page against an accidental reload or tab close.
  *
@@ -31,13 +36,17 @@ export function useLeaveCallGuard({ warn, onLeave }: UseLeaveCallGuardOptions): 
 
   useEffect(() => {
     if (!warn) return;
-    const handler = (e: BeforeUnloadEvent) => {
+    const handler: BeforeUnloadHandler = (e) => {
       e.preventDefault();
       // Older Chromium/Safari only prompt when returnValue is set.
       e.returnValue = '';
     };
+    armed.add(handler);
     window.addEventListener('beforeunload', handler);
-    return () => window.removeEventListener('beforeunload', handler);
+    return () => {
+      armed.delete(handler);
+      window.removeEventListener('beforeunload', handler);
+    };
   }, [warn]);
 
   useEffect(() => {
@@ -48,4 +57,15 @@ export function useLeaveCallGuard({ warn, onLeave }: UseLeaveCallGuardOptions): 
     window.addEventListener('pagehide', handler);
     return () => window.removeEventListener('pagehide', handler);
   }, []);
+}
+
+/**
+ * The page is leaving on purpose (the person signed out): no guard asks the
+ * browser to confirm any more, at once, without waiting for the calls to
+ * re-render as ended. `onLeave` still runs when the page goes. A guard whose
+ * `warn` turns true again later is armed again.
+ */
+export function releaseLeaveCallGuards(): void {
+  for (const handler of armed) window.removeEventListener('beforeunload', handler);
+  armed.clear();
 }

@@ -156,7 +156,7 @@
         },
         {
           "id": "the-sidebar",
-          "text": "The sidebar lists the pages of the app you are in, for example **Inbox** in WeldMail or **Projects** in WeldFlow. Use the sidebar button at the left of the header to collapse it and make more room.\n\nAt the bottom of the sidebar you find:\n\n- **Credits**: how many of your workspace's credits remain. AI features and some other services use them. See [Plans, billing and credits](/settings/billing-and-credits).\n- Your **user menu**: click your name to switch workspaces, create a workspace, open **Settings** or **Sign out**. If your workspace has WeldChat, you also set your chat status here.",
+          "text": "The sidebar lists the pages of the app you are in, for example **Inbox** in WeldMail or **Projects** in WeldFlow. Use the sidebar button at the left of the header to collapse it and make more room.\n\nAt the bottom of the sidebar you find:\n\n- **Credits**: how many of your workspace's credits remain. AI features and some other services use them. See [Plans, billing and credits](/settings/billing-and-credits).\n- Your **user menu**: click your name to switch workspaces, create a workspace, open **Settings** or **Sign out**. Signing out signs you out in every tab and window of that browser at once, and leaves any call or meeting you're in. If your workspace has WeldChat, you also set your chat status here.",
           "title": "The sidebar"
         },
         {
