@@ -25,6 +25,7 @@ use weldsuite_permissions::{
 use crate::AgentState;
 
 mod sheets_tests;
+mod tasks_tests;
 mod workspace_reads_tests;
 
 struct NoQueries;

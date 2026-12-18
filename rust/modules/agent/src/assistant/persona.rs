@@ -12,11 +12,14 @@
 //! help center's guides (`search_help`, `read_help_page`). Both are
 //! [`super::lookups`] (ADR AGENT-018).
 //!
-//! It writes in one place only: the spreadsheets the person points it at, the
-//! one open next to the chat and the ones tagged in it (AGENT-015). It gets
-//! the spreadsheet tools limited to those sheets, with the person's own
+//! It writes in two places only. The spreadsheets the person points it at,
+//! the one open next to the chat and the ones tagged in it (AGENT-015): it
+//! gets the spreadsheet tools limited to those sheets, with the person's own
 //! `sheets:*` permissions (reading needs `sheets:read`, writing
-//! `sheets:update` as well) and their edit access to each sheet.
+//! `sheets:update` as well) and their edit access to each sheet. And tasks
+//! (AGENT-019): with `tasks:create` and `projects:read` it creates a task the
+//! way the person's New Task dialog does, in a project they may add tasks to,
+//! assigned to them, with the entity event of any create.
 
 use tokio::sync::mpsc;
 use weldsuite_ai::{
@@ -28,9 +31,9 @@ use weldsuite_flow_domain::day_bounds::workspace_timezone;
 use super::lookups;
 use crate::Caller;
 use crate::tools::{
-    SHEET_SCOPED_TOOL_IDS, ToolContext, ToolRowScope, ToolSpec, VISUAL_TOOL_IDS, WorkspaceMember,
-    execute_tool, platform_tools, sheet_call_allowed, sheet_not_allowed, shown_visual_marker,
-    tool_defs,
+    EventSink, SHEET_SCOPED_TOOL_IDS, ToolContext, ToolRowScope, ToolSpec, VISUAL_TOOL_IDS,
+    WorkspaceMember, execute_tool, platform_tools, sheet_call_allowed, sheet_not_allowed,
+    shown_visual_marker, tool_defs,
 };
 
 /// When and how the persona shows a visual (`SHOWING_DATA`, visual-tools).
@@ -132,15 +135,20 @@ pub(crate) fn open_sheet_instructions(
     )
 }
 
-/// The only tools the default WeldAgent has, all read-only.
-const TOOL_IDS: [&str; 6] = [
+/// The default WeldAgent's own platform tools: reads, and creating a task.
+const TOOL_IDS: [&str; 7] = [
     "people.list",
     "people.get",
     "tickets.list",
     "tasks.list",
+    "tasks.create",
     "projects.list",
     "projects.get",
 ];
+
+/// The one record the persona creates: a task, in a project the person may
+/// add tasks to, assigned to them (`create_task` on their behalf).
+const CREATE_TASK: &str = "tasks.create";
 
 /// The row-level grants that widen what a person sees to everyone's records.
 const SCOPE_PEOPLE: &str = "people:scope:all";
@@ -162,13 +170,33 @@ Do not write text before calling a tool, and never say you are going to look som
 Never guess, estimate or invent an example. If a tool returns nothing, say so plainly.\n\
 - For a question about WeldSuite itself (how something works, where a setting or page is, what an app can do, how to do something), \
 search the help center first and answer from it. Never invent menus, settings, features, prices or comparisons it does not describe.\n\
-- You only read. When the user asks you to create, change or delete something, say in one short sentence that you can't do that here, \
-then give the steps from the help center, or point to a workspace agent from the agent menu.\n\
+{CHANGES}\n\
 - If no tool can answer, say so in one short sentence of your own, speaking as \"I\" (never \"You cannot …\"), \
 and point to where it lives: the app, or the help center's guide. Never promise to check later.\n\
 - Never show internal ids (they look like prj_…, task_…, per_…), tool names or raw field names. \
 Refer to records by their name, title or number.\n\
 - If the request lacks something you need (for example which contact to find), ask one short question.";
+
+/// The rule on changes, when the persona only reads.
+const READ_ONLY_RULE: &str = "- You only read. When the user asks you to create, change or delete something, say in one short sentence that you can't do that here, \
+then give the steps from the help center, or point to a workspace agent from the agent menu.";
+
+/// The rule on changes, when the persona may create tasks.
+const CREATES_TASKS_RULE: &str = "- You can create tasks (see CREATING TASKS), and that is the only record you can create. \
+When the user asks you to create anything else, or to change or delete something, say in one short sentence that you can't do that here, \
+then give the steps from the help center, or point to a workspace agent from the agent menu.";
+
+/// How the persona creates a task.
+const CREATING_TASKS: &str = "CREATING TASKS\n\
+- When the user asks you to create or add a task (\"create a task to …\", \"remind me to …\", \"add a to-do …\"), create it with create_task. \
+Don't ask them to confirm a task they asked for plainly.\n\
+- Every task needs a project. Use the project the user names, found with list_projects. If they name none, look at their projects: \
+when they have exactly one, use it; otherwise ask which project it belongs to, naming a few of theirs.\n\
+- Write a short title in the user's own words; put any further detail in the description. \
+Set dueDate (YYYY-MM-DD, worked out from today) only when they give a date or a day. Set priority only when they ask.\n\
+- The task is assigned to the user, as when they create it themselves in WeldFlow.\n\
+- After create_task answers, say in one sentence that the task was created, with its title and project. \
+Never say a task was created unless create_task returned it. If it answers with an error, say what it says in your own words.";
 
 /// What the persona can read of the workspace beyond its own tools, when it
 /// has the workspace's read tools.
@@ -219,7 +247,7 @@ fn sheets_section(sheets: &PersonaSheets, can_write: bool) -> String {
     if can_write {
         lines.extend([
             "You can read and change these spreadsheets, and only these, with list_spreadsheet_tabs, read_spreadsheet_range and write_spreadsheet_range. \
-             Changing them is the one exception to the rule that you cannot change records.".to_owned(),
+             Changing them is an exception to the rule that you cannot change records.".to_owned(),
             "- Look before you write: read the tab first (read_spreadsheet_range without a range returns its used cells), so your changes fit its layout.".to_owned(),
             "- write_spreadsheet_range writes rows of values from a start cell. Text starting with \"=\" is a formula in English syntax, for example =SUM(B2:B9); null clears a cell.".to_owned(),
             "- Change cells only when the user asks for a change, and never overwrite filled cells they did not ask you to change.".to_owned(),
@@ -284,12 +312,18 @@ fn select_sheet_tools(
 }
 
 /// The persona's tools this person may use: those whose permissions they all
-/// hold.
+/// hold. `create_task` comes only with `list_projects`: a task needs a
+/// project, and that is where the persona finds it.
 fn select_tools(holds: &impl Fn(&str) -> bool) -> Vec<&'static ToolSpec> {
-    platform_tools()
+    let tools: Vec<&'static ToolSpec> = platform_tools()
         .iter()
         .filter(|tool| TOOL_IDS.contains(&tool.id))
         .filter(|tool| tool.required_permissions.iter().all(|key| holds(key)))
+        .collect();
+    let finds_projects = tools.iter().any(|tool| tool.id == "projects.list");
+    tools
+        .into_iter()
+        .filter(|tool| tool.id != CREATE_TASK || finds_projects)
         .collect()
 }
 
@@ -302,7 +336,13 @@ fn build_system(
     sheets: Option<&PersonaSheets>,
 ) -> String {
     let has = |id: &str| tools.iter().any(|tool| tool.id == id);
-    let mut sections = vec![BASE_INSTRUCTIONS.to_owned()];
+    let creates_tasks = has(CREATE_TASK);
+    let changes = if creates_tasks {
+        CREATES_TASKS_RULE
+    } else {
+        READ_ONLY_RULE
+    };
+    let mut sections = vec![BASE_INSTRUCTIONS.replace("{CHANGES}", changes)];
     let sheets = sheets.filter(|_| has("sheets.read_range"));
 
     let mut lookups: Vec<String> = GUIDE_BY_TOOL
@@ -352,6 +392,10 @@ When there are none, say they have no open tasks assigned to them; do not talk a
         ));
     }
 
+    if creates_tasks {
+        sections.push(CREATING_TASKS.to_owned());
+    }
+
     if has(lookups::SEARCH_HELP) {
         sections.push(HELP_CENTER.to_owned());
     }
@@ -378,22 +422,24 @@ fn today_in(timezone: Option<&str>) -> String {
 }
 
 /// `buildPersonaCall`: everything a persona model call needs besides the
-/// model and the messages.
+/// model and the messages. `events` is where the entity event of a task it
+/// creates goes.
 pub(super) async fn build(
     caller: &Caller,
     timezone: Option<String>,
     extra_system: Option<&str>,
     sheets: &PersonaSheets,
+    events: Option<EventSink>,
 ) -> Persona {
     let holds = |key: &str| caller.permissions.has_any(&[key]);
-    let read_tools = select_tools(&holds);
+    let own_tools = select_tools(&holds);
     let sheet_tools = select_sheet_tools(&holds, sheets);
     let workspace_tools: Vec<&'static ToolSpec> = lookups::workspace_tools().collect();
     let mut timezone = timezone;
-    if (!read_tools.is_empty() || !workspace_tools.is_empty()) && timezone.is_none() {
+    if (!own_tools.is_empty() || !workspace_tools.is_empty()) && timezone.is_none() {
         timezone = workspace_timezone(&caller.db).await.unwrap_or(None);
     }
-    let mut tools = read_tools.clone();
+    let mut tools = own_tools.clone();
     tools.extend(workspace_tools.iter().copied());
     tools.extend(sheet_tools.iter().copied());
     tools.extend(lookups::help_tools());
@@ -430,7 +476,7 @@ pub(super) async fn build(
             all_people: holds(SCOPE_PEOPLE),
             all_projects: holds(SCOPE_PROJECTS),
         }),
-        events: None,
+        events,
         sandbox: false,
         channel_id: None,
         conversation_id: None,
@@ -795,8 +841,37 @@ mod tests {
 
     #[test]
     fn a_tool_needs_every_permission_it_declares() {
+        // `tasks:create` too, but no projects to put a task in.
         let tasks_only = |key: &str| key.starts_with("tasks:");
         let ids: Vec<&str> = select_tools(&tasks_only).iter().map(|t| t.id).collect();
         assert_eq!(ids, ["tasks.list"]);
+    }
+
+    #[test]
+    fn with_tasks_and_projects_the_persona_creates_tasks_and_says_how() {
+        let makes = |key: &str| key.starts_with("tasks:") || key == "projects:read";
+        let tools = select_tools(&makes);
+        let ids: Vec<&str> = tools.iter().map(|t| t.id).collect();
+        assert_eq!(
+            ids,
+            [
+                "tasks.list",
+                "tasks.create",
+                "projects.list",
+                "projects.get"
+            ]
+        );
+        let system = build_system(&tools, None, "2026-12-18", None, None);
+        assert!(system.contains("You can create tasks (see CREATING TASKS)"));
+        assert!(system.contains("CREATING TASKS\n"));
+        assert!(system.contains("Today is 2026-12-18."));
+        assert!(!system.contains("You only read"));
+        assert!(!system.contains("{CHANGES}"));
+
+        let reads = |key: &str| key == "tasks:read" || key == "projects:read";
+        let system = build_system(&select_tools(&reads), None, "2026-12-18", None, None);
+        assert!(system.contains("- You only read."));
+        assert!(!system.contains("CREATING TASKS"));
+        assert!(!system.contains("{CHANGES}"));
     }
 }
