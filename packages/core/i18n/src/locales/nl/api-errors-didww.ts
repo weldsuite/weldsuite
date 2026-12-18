@@ -22,6 +22,7 @@ export const apiErrors: Record<string, string> = {
   "Failed to save the verification": "Verificatie opslaan mislukt",
   "Name the identity or the address the document is for": "Geef de identiteit of het adres op waarvoor het document is",
   "Name the identity or the address to check": "Geef de identiteit of het adres op dat gecontroleerd moet worden",
+  "Numbers can't be ordered right now. Try again later": "Nummers kunnen nu niet besteld worden. Probeer het later opnieuw",
   "Phone numbers are not available on this server": "Telefoonnummers zijn niet beschikbaar op deze server",
   "The address does not belong to the identity": "Het adres hoort niet bij de identiteit",
   "The details were not accepted": "De gegevens zijn niet geaccepteerd",

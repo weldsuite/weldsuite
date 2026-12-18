@@ -3131,6 +3131,7 @@ export const settings = {
           insufficient: 'Je gekochte tokens dekken dit nummer niet. Koop tokens bij en kom terug: wat je invulde blijft bewaard.',
           buyFailed: 'Het nummer kon niet worden besteld',
           numberTaken: 'Dit nummer is intussen door iemand anders genomen. Kies een ander nummer',
+          orderingUnavailable: 'Nummers kunnen nu niet besteld worden. Er is niets afgeschreven. Probeer het later opnieuw.',
           incomplete: 'De provider meldt dat de registratie nog niet compleet is. Pas aan wat wordt genoemd.',
           orderedActive: 'Het nummer is van jou en klaar voor gebruik',
           orderedPending: 'Het nummer is besteld. Het wacht tot de provider je gegevens heeft gecontroleerd.',

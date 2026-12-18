@@ -22,6 +22,7 @@ export const apiErrors: Record<string, string> = {
   "Failed to save the verification": "Impossible d'enregistrer la vérification",
   "Name the identity or the address the document is for": "Indiquez l'identité ou l'adresse concernée par le document",
   "Name the identity or the address to check": "Indiquez l'identité ou l'adresse à vérifier",
+  "Numbers can't be ordered right now. Try again later": "Impossible de commander des numéros pour le moment. Réessayez plus tard",
   "Phone numbers are not available on this server": "Les numéros de téléphone ne sont pas disponibles sur ce serveur",
   "The address does not belong to the identity": "L'adresse n'appartient pas à l'identité",
   "The details were not accepted": "Les informations n'ont pas été acceptées",

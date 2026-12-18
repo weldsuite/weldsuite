@@ -3030,6 +3030,7 @@ export const settings = {
         insufficient: 'Tus tokens comprados no cubren este número. Recarga y vuelve: lo que rellenaste se conserva.',
         buyFailed: 'No se pudo pedir el número',
         numberTaken: 'Este número ya no está disponible. Elige otro',
+        orderingUnavailable: 'Ahora no se pueden pedir números. No se te ha cobrado nada. Vuelve a intentarlo más tarde.',
         incomplete: 'El operador indica que el registro aún no está completo. Corrige lo que se indica.',
         orderedActive: 'El número es tuyo y está listo para usar',
         orderedPending: 'El número está pedido. Espera a que el operador verifique tus datos.',

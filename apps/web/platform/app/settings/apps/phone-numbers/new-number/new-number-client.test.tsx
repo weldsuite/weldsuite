@@ -824,6 +824,17 @@ describe('NewNumberClient', () => {
       expect(screen.queryByRole('heading', { name: t.confirm.title })).not.toBeInTheDocument();
     });
 
+    it('keeps the pick and says ordering is unavailable when the carrier account refuses', async () => {
+      mocks.buyAsync.mockRejectedValue(apiError(503, { error: { code: 'SERVICE_UNAVAILABLE' } }));
+      arriveWithDraft(draft());
+      renderClient();
+      await userEvent.click(screen.getByRole('button', { name: PAY }));
+
+      await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith(t.confirm.orderingUnavailable));
+      expect(mocks.toastError).not.toHaveBeenCalledWith(t.confirm.numberTaken);
+      expect(screen.getByRole('heading', { name: t.confirm.title })).toBeInTheDocument();
+    });
+
     it('shows a general error for any other failure and stays on the confirm step', async () => {
       mocks.buyAsync.mockRejectedValue(new Error('boom'));
       arriveWithDraft(draft());

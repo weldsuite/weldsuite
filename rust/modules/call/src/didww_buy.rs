@@ -489,7 +489,15 @@ pub(crate) async fn buy(
         let order = match ordered {
             Ok(order) => order,
             Err(error) if order_refused(&error) => {
-                tracing::error!(%error, "[call] DIDWW refused an order");
+                // Our own DIDWW account (an empty prepaid balance, say) is not
+                // the number's fault: picking another one would fail the same
+                // way, so the customer is told to come back, not to pick again.
+                let account = error.is_account_problem();
+                if account {
+                    tracing::error!(%error, "[call] DIDWW refused an order: the DIDWW account needs attention");
+                } else {
+                    tracing::error!(%error, "[call] DIDWW refused an order");
+                }
                 if let Err(error) = give_back(
                     &ctx,
                     &id,
@@ -507,9 +515,12 @@ pub(crate) async fn buy(
                 {
                     tracing::error!(%error, "[call] removing a refused number failed");
                 }
-                return Err(
-                    ApiError::conflict("This number is no longer available").into_response()
-                );
+                return Err(if account {
+                    ApiError::unavailable("Numbers can't be ordered right now. Try again later")
+                } else {
+                    ApiError::conflict("This number is no longer available")
+                }
+                .into_response());
             }
             Err(error) => {
                 // No answer: the order may exist, so the charge stays and the

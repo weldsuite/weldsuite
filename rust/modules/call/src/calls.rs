@@ -505,6 +505,24 @@ async fn insert_call(caller: &Caller, id: &str, data: &NewCall) -> Result<u64, D
     .await
 }
 
+/// The new call as its route makes it: a call on the media server gets the
+/// carrier and the numbers the route settled on.
+fn on_route(data: &mut NewCall, route: &Route) {
+    if let Route::LiveKit(plan) = route {
+        data.provider = Some(PROVIDER.to_owned());
+        data.from_number.clone_from(&plan.from);
+        data.to_number.clone_from(&plan.to);
+        // Nothing records a call on the media server yet (LiveKit Egress comes
+        // with the plan's phase 4): a call there is not marked recorded,
+        // whatever the dialer asked for, so no recording is promised.
+        data.is_recorded = Some(false);
+    } else if data.provider.as_deref() == Some(PROVIDER) {
+        // Only a carrier number of the workspace makes a call of the media
+        // server's: a client cannot ask for the provider (and its dialling).
+        data.provider = None;
+    }
+}
+
 /// `POST /api/calls`: a call record, before the dialer dials. An outbound
 /// call needs a minute's credits in the wallet (402 otherwise).
 pub(crate) async fn create(
@@ -553,15 +571,7 @@ pub(crate) async fn create(
             Err(error) => return internal(&error, "Internal server error"),
         }
     }
-    if let Route::LiveKit(plan) = &route {
-        data.provider = Some(PROVIDER.to_owned());
-        data.from_number.clone_from(&plan.from);
-        data.to_number.clone_from(&plan.to);
-    } else if data.provider.as_deref() == Some(PROVIDER) {
-        // Only a carrier number of the workspace makes a call of the media
-        // server's: a client cannot ask for the provider (and its dialling).
-        data.provider = None;
-    }
+    on_route(&mut data, &route);
     // Click-to-call: the conversation the call is placed from must exist.
     if let Some(conversation) = data.desk_conversation_id.as_deref() {
         let found: Result<Option<String>, DbErr> = desk_conversations::Entity::find()

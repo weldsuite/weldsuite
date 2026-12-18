@@ -3136,6 +3136,7 @@ export const settings = {
           insufficient: 'Your bought tokens do not cover this number. Top up and come back: what you filled in is kept.',
           buyFailed: 'Could not order the number',
           numberTaken: 'This number was taken in the meantime. Choose another one',
+          orderingUnavailable: "Numbers can't be ordered right now. You were not charged. Try again later.",
           incomplete: 'The carrier says the registration is not complete yet. Fix what is listed.',
           orderedActive: 'The number is yours and ready to use',
           orderedPending: 'The number is ordered. It is waiting for the carrier to verify your details.',

@@ -86,6 +86,14 @@ export function isNumberTaken(error: unknown): boolean {
   return isApiError(error) && error.status === 409;
 }
 
+/**
+ * A 503 of a purchase: the carrier refused for a reason of WeldSuite's own
+ * account there, so no number can be ordered for now. Nothing was charged.
+ */
+export function isOrderingUnavailable(error: unknown): boolean {
+  return isApiError(error) && error.status === 503;
+}
+
 // =============================================================================
 // Search
 // =============================================================================

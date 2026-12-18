@@ -1649,6 +1649,7 @@
   "Nothing to import was found in that file.": "Rien à importer n'a été trouvé dans ce fichier.",
   "Notification": "Notification",
   "Notification preference": "Préférence de notification",
+  "Numbers can't be ordered right now. Try again later": "Impossible de commander des numéros pour le moment. Réessayez plus tard",
   "OAuth callback failed": "Échec du rappel OAuth",
   "OAuth client": "Client OAuth",
   "OAuth not configured for {0}": "OAuth n'est pas configuré pour {0}",
