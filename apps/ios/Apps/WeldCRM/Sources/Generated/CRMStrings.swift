@@ -73,6 +73,8 @@ enum CRMStrings {
     static var commonEdit: String { tr("common.edit") }
     /// Email
     static var commonEmail: String { tr("common.email") }
+    /// Filter
+    static var commonFilter: String { tr("common.filter") }
     /// Loading more...
     static var commonLoadMore: String { tr("common.loadMore") }
     /// Loading...
@@ -191,6 +193,28 @@ enum CRMStrings {
     static var contactsAddCompany: String { tr("contacts.addCompany") }
     /// Add person
     static var contactsAddPerson: String { tr("contacts.addPerson") }
+    /// All companies
+    static var contactsAllCompanies: String { tr("contacts.allCompanies") }
+    /// All people
+    static var contactsAllPeople: String { tr("contacts.allPeople") }
+    /// Company
+    static var contactsColumnCompany: String { tr("contacts.columnCompany") }
+    /// Domains
+    static var contactsColumnDomains: String { tr("contacts.columnDomains") }
+    /// Email
+    static var contactsColumnEmail: String { tr("contacts.columnEmail") }
+    /// Industry
+    static var contactsColumnIndustry: String { tr("contacts.columnIndustry") }
+    /// Primary location
+    static var contactsColumnLocation: String { tr("contacts.columnLocation") }
+    /// Name
+    static var contactsColumnName: String { tr("contacts.columnName") }
+    /// Phone
+    static var contactsColumnPhone: String { tr("contacts.columnPhone") }
+    /// Status
+    static var contactsColumnStatus: String { tr("contacts.columnStatus") }
+    /// Title
+    static var contactsColumnTitle: String { tr("contacts.columnTitle") }
     /// Companies
     static var contactsCompanies: String { tr("contacts.companies") }
     /// Failed to delete
@@ -211,8 +235,12 @@ enum CRMStrings {
     static var contactsFiltersSuppliers: String { tr("contacts.filters.suppliers") }
     /// Failed to load contacts
     static var contactsLoadFailed: String { tr("contacts.loadFailed") }
+    /// Manage lists
+    static var contactsManageLists: String { tr("contacts.manageLists") }
     /// People
     static var contactsPeople: String { tr("contacts.people") }
+    /// Remove from list
+    static var contactsRemoveFromList: String { tr("contacts.removeFromList") }
     /// Search companies...
     static var contactsSearchCompanies: String { tr("contacts.searchCompanies") }
     /// Search people...
@@ -759,6 +787,62 @@ enum CRMStrings {
     static var recordsOutbound: String { tr("records.outbound") }
     /// Owner
     static var recordsOwner: String { tr("records.owner") }
+    /// Address
+    static var recordsPanelAddress: String { tr("records.panel.address") }
+    /// Type a message...
+    static var recordsPanelChatPlaceholder: String { tr("records.panel.chatPlaceholder") }
+    /// Compose email
+    static var recordsPanelComposeEmail: String { tr("records.panel.composeEmail") }
+    /// Department
+    static var recordsPanelDepartment: String { tr("records.panel.department") }
+    /// Email
+    static var recordsPanelEmail: String { tr("records.panel.email") }
+    /// Employees
+    static var recordsPanelEmployees: String { tr("records.panel.employees") }
+    /// First name
+    static var recordsPanelFirstName: String { tr("records.panel.firstName") }
+    /// Industry
+    static var recordsPanelIndustry: String { tr("records.panel.industry") }
+    /// Language
+    static var recordsPanelLanguage: String { tr("records.panel.language") }
+    /// Last name
+    static var recordsPanelLastName: String { tr("records.panel.lastName") }
+    /// Lifecycle
+    static var recordsPanelLifecycle: String { tr("records.panel.lifecycle") }
+    /// LinkedIn
+    static var recordsPanelLinkedin: String { tr("records.panel.linkedin") }
+    /// Manager
+    static var recordsPanelManager: String { tr("records.panel.manager") }
+    /// Mobile
+    static var recordsPanelMobile: String { tr("records.panel.mobile") }
+    /// More actions
+    static var recordsPanelMoreActions: String { tr("records.panel.moreActions") }
+    /// +{count} more
+    static func recordsPanelMoreCount(count: Int) -> String { tr("records.panel.moreCount", count) }
+    /// More tabs
+    static var recordsPanelMoreTabs: String { tr("records.panel.moreTabs") }
+    /// Name
+    static var recordsPanelName: String { tr("records.panel.name") }
+    /// Notes
+    static var recordsPanelNotes: String { tr("records.panel.notes") }
+    /// Owner
+    static var recordsPanelOwner: String { tr("records.panel.owner") }
+    /// Phone
+    static var recordsPanelPhone: String { tr("records.panel.phone") }
+    /// Reg. no.
+    static var recordsPanelRegistrationNumber: String { tr("records.panel.registrationNumber") }
+    /// Set {label}…
+    static func recordsPanelSetField(label: String) -> String { tr("records.panel.setField", label) }
+    /// Status
+    static var recordsPanelStatus: String { tr("records.panel.status") }
+    /// Tags
+    static var recordsPanelTags: String { tr("records.panel.tags") }
+    /// Title
+    static var recordsPanelTitle: String { tr("records.panel.title") }
+    /// VAT
+    static var recordsPanelVat: String { tr("records.panel.vat") }
+    /// Website
+    static var recordsPanelWebsite: String { tr("records.panel.website") }
     /// Person
     static var recordsPerson: String { tr("records.person") }
     /// Registration number
@@ -771,7 +855,7 @@ enum CRMStrings {
     static var recordsSendFailed: String { tr("records.sendFailed") }
     /// Activity
     static var recordsTabsActivity: String { tr("records.tabs.activity") }
-    /// Audit log
+    /// Audit Log
     static var recordsTabsAudit: String { tr("records.tabs.audit") }
     /// Calls
     static var recordsTabsCalls: String { tr("records.tabs.calls") }
@@ -817,6 +901,8 @@ enum CRMStrings {
     static var recordsVatNumber: String { tr("records.vatNumber") }
     /// Actions for {name}
     static func sequencesActionsFor(name: String) -> String { tr("sequences.actionsFor", name) }
+    /// Activity
+    static var sequencesActivity: String { tr("sequences.activity") }
     /// {name} is already enrolled
     static func sequencesAlreadyEnrolled(name: String) -> String { tr("sequences.alreadyEnrolled", name) }
     /// No sequences yet
@@ -829,8 +915,16 @@ enum CRMStrings {
     static var sequencesEnroll: String { tr("sequences.enroll") }
     /// {name} starts getting emails from "{sequence}" right away. Continue?
     static func sequencesEnrollActiveMessage(name: String, sequence: String) -> String { tr("sequences.enrollActiveMessage", name, sequence) }
+    /// Enroll again
+    static var sequencesEnrollAgain: String { tr("sequences.enrollAgain") }
+    /// {name} is already in this sequence
+    static func sequencesEnrollAgainAlready(name: String) -> String { tr("sequences.enrollAgainAlready", name) }
+    /// Failed to enroll person again
+    static var sequencesEnrollAgainFailed: String { tr("sequences.enrollAgainFailed") }
     /// Failed to enroll person
     static var sequencesEnrollFailed: String { tr("sequences.enrollFailed") }
+    /// {name} enrolled again
+    static func sequencesEnrolledAgainToast(name: String) -> String { tr("sequences.enrolledAgainToast", name) }
     /// {count} people enrolled
     static func sequencesEnrolledCount(_ count: Int) -> String { tr("sequences.enrolledCount", count) }
     /// Enrolled {date}
@@ -869,6 +963,16 @@ enum CRMStrings {
     static var sequencesNeverRun: String { tr("sequences.neverRun") }
     /// This sequence could not be loaded
     static var sequencesNotFound: String { tr("sequences.notFound") }
+    /// Checking condition
+    static var sequencesNowCheckingCondition: String { tr("sequences.nowCheckingCondition") }
+    /// In progress
+    static var sequencesNowRunning: String { tr("sequences.nowRunning") }
+    /// Sending email
+    static var sequencesNowSendingEmail: String { tr("sequences.nowSendingEmail") }
+    /// Waiting
+    static var sequencesNowWaiting: String { tr("sequences.nowWaiting") }
+    /// Waiting {duration}
+    static func sequencesNowWaitingFor(duration: String) -> String { tr("sequences.nowWaitingFor", duration) }
     /// Pause
     static var sequencesPause: String { tr("sequences.pause") }
     /// Pause
@@ -939,6 +1043,30 @@ enum CRMStrings {
     static func sequencesStepCount(_ count: Int) -> String { tr("sequences.stepCount", count) }
     /// Step {current} of {total}
     static func sequencesStepProgress(current: String, total: String) -> String { tr("sequences.stepProgress", current, total) }
+    /// Automated email
+    static var sequencesTimelineAutomatedEmail: String { tr("sequences.timelineAutomatedEmail") }
+    /// {name} completed the sequence
+    static func sequencesTimelineCompletedSequence(name: String) -> String { tr("sequences.timelineCompletedSequence", name) }
+    /// Condition checked
+    static var sequencesTimelineConditionChecked: String { tr("sequences.timelineConditionChecked") }
+    /// Delay
+    static var sequencesTimelineDelay: String { tr("sequences.timelineDelay") }
+    /// was enrolled
+    static var sequencesTimelineEnrolled: String { tr("sequences.timelineEnrolled") }
+    /// {name} exited the sequence
+    static func sequencesTimelineExitedSequence(name: String) -> String { tr("sequences.timelineExitedSequence", name) }
+    /// {name} was paused
+    static func sequencesTimelinePaused(name: String) -> String { tr("sequences.timelinePaused", name) }
+    /// Sequence failed: {message}
+    static func sequencesTimelineSequenceFailed(message: String) -> String { tr("sequences.timelineSequenceFailed", message) }
+    /// Sequence failed
+    static var sequencesTimelineSequenceFailedNoMsg: String { tr("sequences.timelineSequenceFailedNoMsg") }
+    /// Step {step} completed
+    static func sequencesTimelineStepCompleted(step: String) -> String { tr("sequences.timelineStepCompleted", step) }
+    /// Waited {duration}
+    static func sequencesTimelineWaited(duration: String) -> String { tr("sequences.timelineWaited", duration) }
+    /// Waiting {duration}
+    static func sequencesTimelineWaiting(duration: String) -> String { tr("sequences.timelineWaiting", duration) }
     /// Sequences
     static var sequencesTitle: String { tr("sequences.title") }
     /// Unenroll
@@ -951,6 +1079,8 @@ enum CRMStrings {
     static var sequencesUnenrollTitle: String { tr("sequences.unenrollTitle") }
     /// {name} unenrolled
     static func sequencesUnenrolledToast(name: String) -> String { tr("sequences.unenrolledToast", name) }
+    /// View person
+    static var sequencesViewPerson: String { tr("sequences.viewPerson") }
     /// Steps and email content are edited on the web.
     static var sequencesWebOnlyHint: String { tr("sequences.webOnlyHint") }
     /// Active
@@ -971,18 +1101,26 @@ enum CRMStrings {
     static var statusProspect: String { tr("status.prospect") }
     /// Companies
     static var tabsCompanies: String { tr("tabs.companies") }
+    /// Deals
+    static var tabsDeals: String { tr("tabs.deals") }
     /// Home
     static var tabsHome: String { tr("tabs.home") }
     /// More
     static var tabsMore: String { tr("tabs.more") }
     /// People
     static var tabsPeople: String { tr("tabs.people") }
+    /// Sequences
+    static var tabsSequences: String { tr("tabs.sequences") }
     /// Tasks
     static var tabsTasks: String { tr("tabs.tasks") }
     /// Add
     static var tasksAdd: String { tr("tasks.add") }
+    /// Assignees
+    static var tasksAssigneesLabel: String { tr("tasks.assigneesLabel") }
     /// Clear date
     static var tasksClearDate: String { tr("tasks.clearDate") }
+    /// {title} (copy)
+    static func tasksCopyTitle(title: String) -> String { tr("tasks.copyTitle", title) }
     /// Failed to create task
     static var tasksCreateFailed: String { tr("tasks.createFailed") }
     /// Create Task
@@ -1011,6 +1149,12 @@ enum CRMStrings {
     static var tasksDetailsTitle: String { tr("tasks.detailsTitle") }
     /// YYYY-MM-DD
     static var tasksDueDatePlaceholder: String { tr("tasks.dueDatePlaceholder") }
+    /// Duplicate
+    static var tasksDuplicate: String { tr("tasks.duplicate") }
+    /// Failed to duplicate task
+    static var tasksDuplicateFailed: String { tr("tasks.duplicateFailed") }
+    /// Task duplicated
+    static var tasksDuplicatedToast: String { tr("tasks.duplicatedToast") }
     /// Edit task
     static var tasksEditTask: String { tr("tasks.editTask") }
     /// Edit Task
@@ -1033,6 +1177,8 @@ enum CRMStrings {
     static var tasksFieldDueDateOptional: String { tr("tasks.fieldDueDateOptional") }
     /// Labels
     static var tasksFieldLabels: String { tr("tasks.fieldLabels") }
+    /// Number
+    static var tasksFieldNumber: String { tr("tasks.fieldNumber") }
     /// Priority
     static var tasksFieldPriority: String { tr("tasks.fieldPriority") }
     /// Company or person
@@ -1045,6 +1191,8 @@ enum CRMStrings {
     static var tasksFieldTitle: String { tr("tasks.fieldTitle") }
     /// All
     static var tasksFilterAll: String { tr("tasks.filterAll") }
+    /// History
+    static var tasksHistory: String { tr("tasks.history") }
     /// Add a label and press enter
     static var tasksLabelsPlaceholder: String { tr("tasks.labelsPlaceholder") }
     /// Failed to load tasks

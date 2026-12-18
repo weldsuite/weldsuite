@@ -39,7 +39,8 @@
     "yes": "Da",
     "no": "Ne",
     "done": "Gotovo",
-    "remove": "Ukloni"
+    "remove": "Ukloni",
+    "filter": "Filtriraj"
   },
   "validation": {
     "required": "{field} je obavezno",
@@ -55,7 +56,9 @@
     "companies": "Kompanije",
     "people": "Osobe",
     "tasks": "Zadaci",
-    "more": "Više"
+    "more": "Više",
+    "deals": "Poslovi",
+    "sequences": "Sekvence"
   },
   "status": {
     "active": "Aktivno",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Kontakti se nisu mogli učitati",
     "actionsFor": "Radnje za {name}",
-    "deleteFailed": "Brisanje nije uspjelo"
+    "deleteFailed": "Brisanje nije uspjelo",
+    "allCompanies": "Sve kompanije",
+    "allPeople": "Sve osobe",
+    "manageLists": "Manage lists",
+    "removeFromList": "Ukloni s liste",
+    "columnCompany": "Kompanija",
+    "columnName": "Naziv",
+    "columnTitle": "Naslov",
+    "columnEmail": "E-pošta",
+    "columnPhone": "Telefon",
+    "columnIndustry": "Djelatnost",
+    "columnStatus": "Status",
+    "columnDomains": "Domene",
+    "columnLocation": "Primarna lokacija"
   },
   "person": {
     "title": "Osoba",
@@ -362,7 +378,14 @@
     "updateFailed": "Ažuriranje zadatka nije uspjelo",
     "deleteFailed": "Brisanje zadatka nije uspjelo",
     "markDone": "Označi zadatak kao završen",
-    "markNotDone": "Označi zadatak kao nezavršen"
+    "markNotDone": "Označi zadatak kao nezavršen",
+    "fieldNumber": "Broj",
+    "history": "Historija",
+    "duplicate": "Dupliciraj",
+    "copyTitle": "{title} (kopija)",
+    "duplicatedToast": "Zadatak je dupliciran",
+    "duplicateFailed": "Dupliciranje zadatka nije uspjelo",
+    "assigneesLabel": "Izvršioci"
   },
   "lists": {
     "title": "Liste",
@@ -500,7 +523,30 @@
     "unenrollTitle": "Ispiši osobu",
     "unenrollMessage": "Ispisati: {name}? Neće više primati e-poruke iz ove sekvence.",
     "unenrolledToast": "{name} je ispisan(a)",
-    "unenrollFailed": "Nije moguće ukloniti upis"
+    "unenrollFailed": "Nije moguće ukloniti upis",
+    "viewPerson": "View person",
+    "enrollAgain": "Ponovo upiši",
+    "enrolledAgainToast": "{name} je ponovo upisan",
+    "enrollAgainAlready": "{name} je već u ovoj sekvenci",
+    "enrollAgainFailed": "Ponovno upisivanje osobe nije uspjelo",
+    "activity": "Aktivnost",
+    "nowWaitingFor": "Čeka: {duration}",
+    "nowWaiting": "Čeka",
+    "nowSendingEmail": "Slanje e-pošte",
+    "nowCheckingCondition": "Provjera uslova",
+    "nowRunning": "U toku",
+    "timelineEnrolled": "je upisan",
+    "timelineAutomatedEmail": "Automatska e-pošta",
+    "timelineWaited": "Čekalo: {duration}",
+    "timelineWaiting": "Čeka: {duration}",
+    "timelineDelay": "Odgoda",
+    "timelineConditionChecked": "Uslov je provjeren",
+    "timelineStepCompleted": "Korak {step} je završen",
+    "timelineCompletedSequence": "{name} je završio sekvencu",
+    "timelineExitedSequence": "{name} je napustio sekvencu",
+    "timelineSequenceFailed": "Sekvenca nije uspjela: {message}",
+    "timelineSequenceFailedNoMsg": "Sekvenca nije uspjela",
+    "timelinePaused": "{name} je pauziran"
   },
   "notes": {
     "title": "Bilješke",
@@ -640,7 +686,37 @@
     "noMessages": "Još nema poruka. Započnite razgovor o ovom zapisu.",
     "messagePlaceholder": "Napišite poruku...",
     "send": "Pošalji",
-    "sendFailed": "Nije moguće poslati poruku"
+    "sendFailed": "Nije moguće poslati poruku",
+    "panel": {
+      "website": "Web stranica",
+      "name": "Naziv",
+      "firstName": "Ime",
+      "lastName": "Prezime",
+      "title": "Naslov",
+      "department": "Odjel",
+      "notes": "Bilješke",
+      "email": "E-pošta",
+      "phone": "Telefon",
+      "mobile": "Mobitel",
+      "owner": "Vlasnik",
+      "manager": "Menadžer",
+      "tags": "Oznake",
+      "industry": "Djelatnost",
+      "status": "Status",
+      "vat": "PDV",
+      "registrationNumber": "Reg. br.",
+      "employees": "Zaposlenici",
+      "lifecycle": "Životni ciklus",
+      "language": "Jezik",
+      "linkedin": "LinkedIn",
+      "address": "Adresa",
+      "setField": "Postavi: {label}…",
+      "chatPlaceholder": "Upišite poruku...",
+      "moreActions": "Više radnji",
+      "composeEmail": "Napiši e-poruku",
+      "moreTabs": "Više kartica",
+      "moreCount": "+{count} više"
+    }
   },
   "members": {
     "search": "Pretraži članove...",

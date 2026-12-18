@@ -39,7 +39,8 @@
     "yes": "Jo",
     "no": "Nee",
     "done": "Fäerdeg",
-    "remove": "Ewechhuelen"
+    "remove": "Ewechhuelen",
+    "filter": "Filteren"
   },
   "validation": {
     "required": "{field} ass erfuerdert",
@@ -55,7 +56,9 @@
     "companies": "Firmen",
     "people": "Leit",
     "tasks": "Aufgaben",
-    "more": "Méi"
+    "more": "Méi",
+    "deals": "Deals",
+    "sequences": "Nummereriounen"
   },
   "status": {
     "active": "Aktiv",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "D'Kontakter konnten net gelueden ginn",
     "actionsFor": "Aktioune fir {name}",
-    "deleteFailed": "Läsche feelgeschloen"
+    "deleteFailed": "Läsche feelgeschloen",
+    "allCompanies": "All Firmen",
+    "allPeople": "All Leit",
+    "manageLists": "Manage lists",
+    "removeFromList": "Vun der Lëscht ewechhuelen",
+    "columnCompany": "Firma",
+    "columnName": "Numm",
+    "columnTitle": "Titel",
+    "columnEmail": "E-Mail",
+    "columnPhone": "Telefon",
+    "columnIndustry": "Branche",
+    "columnStatus": "Status",
+    "columnDomains": "Domainen",
+    "columnLocation": "Haaptstanduert"
   },
   "person": {
     "title": "Persoun",
@@ -362,7 +378,14 @@
     "updateFailed": "D'Aufgab konnt net aktualiséiert ginn",
     "deleteFailed": "D'Aufgab konnt net geläscht ginn",
     "markDone": "Aufgab als erledegt markéieren",
-    "markNotDone": "Aufgab als net erledegt markéieren"
+    "markNotDone": "Aufgab als net erledegt markéieren",
+    "fieldNumber": "Nummer",
+    "history": "Verlaf",
+    "duplicate": "Duplizéieren",
+    "copyTitle": "{title} (Kopie)",
+    "duplicatedToast": "Aufgab duplizéiert",
+    "duplicateFailed": "D'Aufgab konnt net duplizéiert ginn",
+    "assigneesLabel": "Zoustänneg Persounen"
   },
   "lists": {
     "title": "Lëschten",
@@ -496,7 +519,30 @@
     "unenrollTitle": "Persoun ofmellen",
     "unenrollMessage": "{name} ofmellen? Si kritt keng E-Mailen méi aus dëser Sequenz.",
     "unenrolledToast": "{name} ofgemellt",
-    "unenrollFailed": "Ausschreiwen ass feelgeschloen"
+    "unenrollFailed": "Ausschreiwen ass feelgeschloen",
+    "viewPerson": "View person",
+    "enrollAgain": "Nei aschreiwen",
+    "enrolledAgainToast": "{name} nei ageschriwwen",
+    "enrollAgainAlready": "{name} ass dëser Sequenz schonn",
+    "enrollAgainFailed": "Persoun konnt net nei ageschriwwe ginn",
+    "activity": "Aktivitéit",
+    "nowWaitingFor": "Waarden: {duration}",
+    "nowWaiting": "Waarden",
+    "nowSendingEmail": "E-Mail gëtt geschéckt",
+    "nowCheckingCondition": "Konditioun gëtt gepréift",
+    "nowRunning": "Am Gaang",
+    "timelineEnrolled": "gouf ageschriwwen",
+    "timelineAutomatedEmail": "Automatesch E-Mail",
+    "timelineWaited": "{duration} gewaart",
+    "timelineWaiting": "Waarden: {duration}",
+    "timelineDelay": "Verzögerung",
+    "timelineConditionChecked": "Konditioun gepréift",
+    "timelineStepCompleted": "Schrëtt {step} ofgeschloss",
+    "timelineCompletedSequence": "{name} huet d'Sequenz ofgeschloss",
+    "timelineExitedSequence": "{name} huet d'Sequenz verlooss",
+    "timelineSequenceFailed": "Sequenz feelgeschloen: {message}",
+    "timelineSequenceFailedNoMsg": "Sequenz feelgeschloen",
+    "timelinePaused": "{name} gouf ënnerbrach"
   },
   "notes": {
     "title": "Notizen",
@@ -635,7 +681,37 @@
     "noMessages": "Nach keng Noriichten. Fänkt d'Gespréich iwwer dës Aschreiwung un.",
     "messagePlaceholder": "Eng Noriicht schreiwen...",
     "send": "Schécken",
-    "sendFailed": "Noriicht schécken ass feelgeschloen"
+    "sendFailed": "Noriicht schécken ass feelgeschloen",
+    "panel": {
+      "website": "Websäit",
+      "name": "Numm",
+      "firstName": "Virnumm",
+      "lastName": "Familljennumm",
+      "title": "Titel",
+      "department": "Departement",
+      "notes": "Notizen",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "mobile": "Handy",
+      "owner": "Besëtzer",
+      "manager": "Manager",
+      "tags": "Tags",
+      "industry": "Branche",
+      "status": "Status",
+      "vat": "TVA",
+      "registrationNumber": "Reg.-Nr.",
+      "employees": "Mataarbechter",
+      "lifecycle": "Liewenszyklus",
+      "language": "Sprooch",
+      "linkedin": "LinkedIn",
+      "address": "Adress",
+      "setField": "{label} festleeën…",
+      "chatPlaceholder": "Schreift eng Message...",
+      "moreActions": "Méi Aktiounen",
+      "composeEmail": "E-Mail schreiwen",
+      "moreTabs": "Méi Tabs",
+      "moreCount": "+{count} méi"
+    }
   },
   "members": {
     "search": "Memberen sichen...",

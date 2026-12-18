@@ -48,9 +48,9 @@ struct RecordPanel: View {
         case "files":
             FilesPanel(store: store, record: record, refreshTick: refreshTick, tabs: tabs, nav: nav)
         case "audit":
-            AuditPanel(store: store, record: record, refreshTick: refreshTick, tabs: tabs)
+            AuditPanel(store: store, entity: record.entity, refreshTick: refreshTick, tabs: tabs)
         case "chat":
-            ChatPanel(store: store, record: record, refreshTick: refreshTick, tabs: tabs, nav: nav)
+            ChatPanel(store: store, entity: record.entity, refreshTick: refreshTick, tabs: tabs, nav: nav)
         default:
             Section {
                 EmptyView()
@@ -67,18 +67,10 @@ struct RecordTabsHeader: View {
 
     var body: some View {
         tabs
-            // Each panel has its own header, so the strip is new after a tab
-            // change: open it around the active tab, not at the first one.
-            .defaultScrollAnchor(anchor)
             .frame(maxWidth: .infinity)
             .background(Tokens.Palette.background)
             .listRowInsets(EdgeInsets())
             .textCase(nil)
-    }
-
-    private var anchor: UnitPoint {
-        let index = tabs.tabs.firstIndex { $0.key == tabs.active } ?? 0
-        return UnitPoint(x: (CGFloat(index) + 0.5) / CGFloat(max(tabs.tabs.count, 1)), y: 0.5)
     }
 }
 
@@ -86,7 +78,11 @@ struct RecordTabsHeader: View {
 
 /// What a panel's loads are keyed by: the record.
 private func panelKey(_ record: RecordRef) -> AnyHashable {
-    AnyHashable("\(record.kind.rawValue):\(record.id)")
+    panelKey(record.entity)
+}
+
+private func panelKey(_ entity: EntityRef) -> AnyHashable {
+    AnyHashable("\(entity.type):\(entity.id)")
 }
 
 private extension View {
@@ -236,7 +232,7 @@ private struct PanelItem<Trailing: View>: View {
 
     private var content: some View {
         HStack(alignment: .top, spacing: Tokens.Spacing.m) {
-            Image(systemName: icon)
+            LucideIcon(icon)
                 .font(.system(size: 14))
                 .foregroundStyle(iconTint ?? Tokens.Palette.foreground)
                 .frame(width: 32, height: 32)
@@ -329,8 +325,8 @@ private struct PanelRowActions: ViewModifier {
 
     @ViewBuilder
     private func label(_ action: SheetAction) -> some View {
-        if let image = action.systemImage {
-            Label(action.label, systemImage: image)
+        if let image = action.icon {
+            Label(action.label, image: image)
         } else {
             Text(action.label)
         }
@@ -353,12 +349,12 @@ private func newDealFor(_ record: RecordRef) -> CRMRoute {
 
 private func activityIcon(_ type: String) -> String {
     switch type {
-    case "call": return "phone"
-    case "email": return "envelope"
-    case "meeting": return "video"
-    case "note": return "doc.text"
-    case "task": return "checkmark.square"
-    default: return "bubble.left"
+    case "call": return "lucide-phone"
+    case "email": return "lucide-mail"
+    case "meeting": return "lucide-video"
+    case "note": return "lucide-file-text"
+    case "task": return "lucide-square-check"
+    default: return "lucide-message-square"
     }
 }
 
@@ -421,7 +417,7 @@ private struct NotesPanel: View {
             PanelRows(loader, emptyText: CRMStrings.notesEmptyRecord) { notes in
                 ForEach(notes) { note in
                     PanelItem(
-                        icon: "doc.text",
+                        icon: "lucide-file-text",
                         title: note.subject,
                         subtitle: timestampText(note.updatedAt),
                         detail: CRMLogic.htmlToText(note.html).components(separatedBy: "\n").dropFirst().joined(separator: " ").trimmed,
@@ -429,7 +425,7 @@ private struct NotesPanel: View {
                         onClick: { nav.open(.note(id: note.id, record: record)) }
                     ) {
                         if note.isFavorite {
-                            Image(systemName: "star.fill")
+                            LucideIcon("lucide-star-filled")
                                 .font(.system(size: 14))
                                 .foregroundStyle(Self.starColor)
                                 .accessibilityHidden(true)
@@ -473,7 +469,7 @@ private struct TasksPanel: View {
             }
             PanelRows(loader, emptyText: CRMStrings.recordsNoTasks) { tasks in
                 ForEach(tasks) { task in
-                    TaskItem(task: task, showRecord: false, onToggle: { toggle(task) }, onClick: { sheet = RecTaskSheet(task: task, editing: false) })
+                    TaskItem(task: task, showRecord: false, onToggle: { toggle(task) }, onClick: { nav.open(.task(id: task.id, title: task.title)) })
                 }
             }
         } header: {
@@ -693,7 +689,7 @@ private struct LinkRow: View {
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
             Button(action: onActions) {
-                Image(systemName: "ellipsis")
+                LucideIcon("lucide-ellipsis")
                     .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(Tokens.Palette.mutedForeground)
                     .frame(width: 32, height: 32)
@@ -750,7 +746,7 @@ private struct EmailListPanel: View {
             PanelRows(loader, emptyText: CRMStrings.recordsNoEmails) { emails in
                 ForEach(emails) { mail in
                     PanelItem(
-                        icon: mail.hasAttachments ? "paperclip" : "envelope",
+                        icon: mail.hasAttachments ? "lucide-paperclip" : "lucide-mail",
                         title: mail.subject.trimmed.isEmpty ? CRMStrings.recordsNoSubject : mail.subject,
                         subtitle: joined(mail.fromName ?? mail.fromEmail, timestampText(mail.date)),
                         detail: openId == mail.id ? mail.preview : nil,
@@ -795,7 +791,7 @@ private struct CallsPanel: View {
                 ForEach(calls) { call in
                     let incoming = call.direction == "inbound"
                     PanelItem(
-                        icon: incoming ? "phone.arrow.down.left" : "phone.arrow.up.right",
+                        icon: incoming ? "lucide-phone-incoming" : "lucide-phone-outgoing",
                         title: call.number,
                         subtitle: joined(incoming ? CRMStrings.recordsInbound : CRMStrings.recordsOutbound, timestampText(call.startedAt)),
                         meta: durationText(call.duration) ?? call.status,
@@ -825,7 +821,7 @@ private struct MeetingsPanel: View {
             PanelRows(loader, emptyText: CRMStrings.recordsNoMeetings) { meetings in
                 ForEach(meetings) { meeting in
                     PanelItem(
-                        icon: "calendar",
+                        icon: "lucide-calendar",
                         title: meeting.title,
                         subtitle: joined(timestampText(meeting.start), attendeesText(meeting.attendeeCount)),
                         meta: meetingStatusLabel(meeting.status),
@@ -869,19 +865,19 @@ private struct FilesPanel: View {
             PanelRows(loader, emptyText: CRMStrings.recordsNoFiles) { files in
                 ForEach(files) { file in
                     PanelItem(
-                        icon: "paperclip",
+                        icon: "lucide-paperclip",
                         title: file.name,
                         subtitle: joined(sizeText(file.size), timestampDay(file.createdAt)),
                         tag: "file-row",
                         actions: [
-                            SheetAction(CRMStrings.commonDelete, tag: "file-delete", destructive: true, systemImage: "trash") { deleting = file },
+                            SheetAction(CRMStrings.commonDelete, tag: "file-delete", destructive: true, icon: "lucide-trash-2") { deleting = file },
                         ],
                         onClick: opener(file.url)
                     ) {
                         Button {
                             deleting = file
                         } label: {
-                            Image(systemName: "trash")
+                            LucideIcon("lucide-trash-2")
                                 .font(.system(size: 16))
                                 .foregroundStyle(Tokens.Palette.mutedForeground)
                                 .frame(width: 32, height: 32)
@@ -960,9 +956,10 @@ private struct FilesPanel: View {
 
 // MARK: - Audit log
 
-private struct AuditPanel: View {
+/// A record's or a task's history, newest first.
+struct AuditPanel: View {
     let store: CRMStore
-    let record: RecordRef
+    let entity: EntityRef
     let refreshTick: Int
     let tabs: ScrollTabs
 
@@ -973,7 +970,7 @@ private struct AuditPanel: View {
             PanelRows(loader, emptyText: CRMStrings.recordsNoAudit) { entries in
                 ForEach(entries) { entry in
                     PanelItem(
-                        icon: "clock.arrow.circlepath",
+                        icon: "lucide-history",
                         title: entry.description.trimmed.isEmpty ? entry.action : entry.description,
                         subtitle: joined(entry.by, timestampText(entry.createdAt)),
                         detail: entry.changes.map { "\($0.field): \($0.from) → \($0.to)" }.joined(separator: "\n"),
@@ -983,8 +980,8 @@ private struct AuditPanel: View {
             }
         } header: {
             RecordTabsHeader(tabs: tabs)
-                .panelLoads(loader, store: store, id: panelKey(record), refreshTick: refreshTick) { [store, record] in
-                    try await store.auditLog(record)
+                .panelLoads(loader, store: store, id: panelKey(entity), refreshTick: refreshTick) { [store, entity] in
+                    try await store.auditLog(entity)
                 }
         }
     }
@@ -992,9 +989,10 @@ private struct AuditPanel: View {
 
 // MARK: - Chat
 
-private struct ChatPanel: View {
+/// A record's or a task's chat: its messages and a composer under them.
+struct ChatPanel: View {
     let store: CRMStore
-    let record: RecordRef
+    let entity: EntityRef
     let refreshTick: Int
     let tabs: ScrollTabs
     let nav: CRMNav
@@ -1012,8 +1010,8 @@ private struct ChatPanel: View {
             composer
         } header: {
             RecordTabsHeader(tabs: tabs)
-                .panelLoads(loader, store: store, id: panelKey(record), refreshTick: refreshTick) { [store, record] in
-                    try await store.chat(record)
+                .panelLoads(loader, store: store, id: panelKey(entity), refreshTick: refreshTick) { [store, entity] in
+                    try await store.chat(entity)
                 }
         }
     }
@@ -1038,20 +1036,20 @@ private struct ChatPanel: View {
 
     private var composer: some View {
         HStack(alignment: .bottom, spacing: Tokens.Spacing.s) {
-            TextField(CRMStrings.recordsMessagePlaceholder, text: $draft, axis: .vertical)
+            TextField(CRMStrings.recordsPanelChatPlaceholder, text: $draft, axis: .vertical)
                 .lineLimit(1 ... 5)
                 .font(.inter(.subheadline))
                 .foregroundStyle(Tokens.Palette.foreground)
                 .focused($focused)
                 .inputChrome(focused: focused)
-                .accessibilityLabel(CRMStrings.recordsMessagePlaceholder)
+                .accessibilityLabel(CRMStrings.recordsPanelChatPlaceholder)
                 .tagged("chat-input")
             Button(action: send) {
                 Group {
                     if sending {
                         ProgressView()
                     } else {
-                        Image(systemName: "paperplane.fill")
+                        LucideIcon("lucide-send")
                             .font(.system(size: 18))
                             .foregroundStyle(draft.trimmed.isEmpty ? Tokens.Palette.mutedForeground : Tokens.Palette.primary)
                     }
@@ -1074,8 +1072,9 @@ private struct ChatPanel: View {
         sending = true
         Task {
             do {
-                _ = try await store.sendChat(record, content: content)
+                _ = try await store.sendChat(entity, content: content)
                 draft = ""
+                await loader.load()
             } catch {
                 nav.notify(CRMStrings.recordsSendFailed)
             }

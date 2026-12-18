@@ -39,7 +39,8 @@
     "yes": "Sí",
     "no": "No",
     "done": "Fet",
-    "remove": "Elimina"
+    "remove": "Elimina",
+    "filter": "Filtra"
   },
   "validation": {
     "required": "{field} és obligatori",
@@ -55,7 +56,9 @@
     "companies": "Empreses",
     "people": "Persones",
     "tasks": "Tasques",
-    "more": "Més"
+    "more": "Més",
+    "deals": "Acords",
+    "sequences": "Seqüències"
   },
   "status": {
     "active": "Actiu",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "No s'han pogut carregar els contactes",
     "actionsFor": "Accions per a {name}",
-    "deleteFailed": "No s'ha pogut suprimir"
+    "deleteFailed": "No s'ha pogut suprimir",
+    "allCompanies": "Totes les empreses",
+    "allPeople": "Totes les persones",
+    "manageLists": "Manage lists",
+    "removeFromList": "Elimina de la llista",
+    "columnCompany": "Empresa",
+    "columnName": "Nom",
+    "columnTitle": "Títol",
+    "columnEmail": "Correu electrònic",
+    "columnPhone": "Telèfon",
+    "columnIndustry": "Sector",
+    "columnStatus": "Estat",
+    "columnDomains": "Dominis",
+    "columnLocation": "Ubicació principal"
   },
   "person": {
     "title": "Persona",
@@ -362,7 +378,14 @@
     "updateFailed": "No s'ha pogut actualitzar la tasca",
     "deleteFailed": "No s'ha pogut suprimir la tasca",
     "markDone": "Marca la tasca com a feta",
-    "markNotDone": "Marca la tasca com a no feta"
+    "markNotDone": "Marca la tasca com a no feta",
+    "fieldNumber": "Número",
+    "history": "Historial",
+    "duplicate": "Duplica",
+    "copyTitle": "{title} (còpia)",
+    "duplicatedToast": "Tasca duplicada",
+    "duplicateFailed": "No s'ha pogut duplicar la tasca",
+    "assigneesLabel": "Responsables"
   },
   "lists": {
     "title": "Llistes",
@@ -500,7 +523,30 @@
     "unenrollTitle": "Dona de baixa la persona",
     "unenrollMessage": "Vols donar de baixa {name}? No rebrà més correus d'aquesta seqüència.",
     "unenrolledToast": "{name} donat de baixa",
-    "unenrollFailed": "No s'ha pogut cancel·lar la inscripció"
+    "unenrollFailed": "No s'ha pogut cancel·lar la inscripció",
+    "viewPerson": "View person",
+    "enrollAgain": "Torna a inscriure",
+    "enrolledAgainToast": "{name} s'ha tornat a inscriure",
+    "enrollAgainAlready": "{name} ja és en aquesta seqüència",
+    "enrollAgainFailed": "No s'ha pogut tornar a inscriure la persona",
+    "activity": "Activitat",
+    "nowWaitingFor": "Esperant {duration}",
+    "nowWaiting": "Esperant",
+    "nowSendingEmail": "Enviant correu",
+    "nowCheckingCondition": "Comprovant condició",
+    "nowRunning": "En curs",
+    "timelineEnrolled": "s'ha inscrit",
+    "timelineAutomatedEmail": "Correu automàtic",
+    "timelineWaited": "Ha esperat {duration}",
+    "timelineWaiting": "Esperant {duration}",
+    "timelineDelay": "Retard",
+    "timelineConditionChecked": "Condició comprovada",
+    "timelineStepCompleted": "Pas {step} completat",
+    "timelineCompletedSequence": "{name} ha completat la seqüència",
+    "timelineExitedSequence": "{name} ha sortit de la seqüència",
+    "timelineSequenceFailed": "La seqüència ha fallat: {message}",
+    "timelineSequenceFailedNoMsg": "La seqüència ha fallat",
+    "timelinePaused": "{name} s'ha posat en pausa"
   },
   "notes": {
     "title": "Notes",
@@ -640,7 +686,37 @@
     "noMessages": "Encara no hi ha missatges. Inicia la conversa sobre aquest registre.",
     "messagePlaceholder": "Escriu un missatge...",
     "send": "Envia",
-    "sendFailed": "No s'ha pogut enviar el missatge"
+    "sendFailed": "No s'ha pogut enviar el missatge",
+    "panel": {
+      "website": "Lloc web",
+      "name": "Nom",
+      "firstName": "Nom",
+      "lastName": "Cognoms",
+      "title": "Títol",
+      "department": "Departament",
+      "notes": "Notes",
+      "email": "Correu electrònic",
+      "phone": "Telèfon",
+      "mobile": "Mòbil",
+      "owner": "Propietari",
+      "manager": "Responsable",
+      "tags": "Etiquetes",
+      "industry": "Sector",
+      "status": "Estat",
+      "vat": "IVA",
+      "registrationNumber": "N. de registre",
+      "employees": "Empleats",
+      "lifecycle": "Cicle de vida",
+      "language": "Idioma",
+      "linkedin": "LinkedIn",
+      "address": "Adreça",
+      "setField": "Defineix {label}…",
+      "chatPlaceholder": "Escriu un missatge...",
+      "moreActions": "Més accions",
+      "composeEmail": "Redacta un correu",
+      "moreTabs": "Més pestanyes",
+      "moreCount": "+{count} més"
+    }
   },
   "members": {
     "search": "Cerca membres...",

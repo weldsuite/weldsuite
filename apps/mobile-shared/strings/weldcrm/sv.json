@@ -39,7 +39,8 @@
     "yes": "Ja",
     "no": "Nej",
     "done": "Klar",
-    "remove": "Ta bort"
+    "remove": "Ta bort",
+    "filter": "Filtrera"
   },
   "validation": {
     "required": "{field} är obligatoriskt",
@@ -55,7 +56,9 @@
     "companies": "Företag",
     "people": "Personer",
     "tasks": "Uppgifter",
-    "more": "Mer"
+    "more": "Mer",
+    "deals": "Affärer",
+    "sequences": "Nummerserier"
   },
   "status": {
     "active": "Aktiv",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Kunde inte läsa in kontakter",
     "actionsFor": "Åtgärder för {name}",
-    "deleteFailed": "Kunde inte radera"
+    "deleteFailed": "Kunde inte radera",
+    "allCompanies": "Alla företag",
+    "allPeople": "Alla personer",
+    "manageLists": "Manage lists",
+    "removeFromList": "Ta bort från listan",
+    "columnCompany": "Företag",
+    "columnName": "Namn",
+    "columnTitle": "Titel",
+    "columnEmail": "E-post",
+    "columnPhone": "Telefon",
+    "columnIndustry": "Bransch",
+    "columnStatus": "Status",
+    "columnDomains": "Domäner",
+    "columnLocation": "Primär plats"
   },
   "person": {
     "title": "Person",
@@ -362,7 +378,14 @@
     "updateFailed": "Uppgiften kunde inte uppdateras",
     "deleteFailed": "Uppgiften kunde inte raderas",
     "markDone": "Markera uppgiften som klar",
-    "markNotDone": "Markera uppgiften som inte klar"
+    "markNotDone": "Markera uppgiften som inte klar",
+    "fieldNumber": "Nummer",
+    "history": "Historik",
+    "duplicate": "Duplicera",
+    "copyTitle": "{title} (kopia)",
+    "duplicatedToast": "Uppgiften har duplicerats",
+    "duplicateFailed": "Det gick inte att duplicera uppgiften",
+    "assigneesLabel": "Tilldelade"
   },
   "lists": {
     "title": "Listor",
@@ -496,7 +519,30 @@
     "unenrollTitle": "Avregistrera person",
     "unenrollMessage": "Avregistrera {name}? De får inte fler e-postmeddelanden från den här sekvensen.",
     "unenrolledToast": "{name} avregistrerad",
-    "unenrollFailed": "Kunde inte avregistrera"
+    "unenrollFailed": "Kunde inte avregistrera",
+    "viewPerson": "View person",
+    "enrollAgain": "Registrera igen",
+    "enrolledAgainToast": "{name} registrerades igen",
+    "enrollAgainAlready": "{name} finns redan i den här sekvensen",
+    "enrollAgainFailed": "Personen kunde inte registreras igen",
+    "activity": "Aktivitet",
+    "nowWaitingFor": "Väntar {duration}",
+    "nowWaiting": "Väntar",
+    "nowSendingEmail": "Skickar e-post",
+    "nowCheckingCondition": "Kontrollerar villkor",
+    "nowRunning": "Pågår",
+    "timelineEnrolled": "registrerades",
+    "timelineAutomatedEmail": "Automatiskt e-postmeddelande",
+    "timelineWaited": "Väntade {duration}",
+    "timelineWaiting": "Väntar {duration}",
+    "timelineDelay": "Fördröjning",
+    "timelineConditionChecked": "Villkor kontrollerat",
+    "timelineStepCompleted": "Steg {step} slutfört",
+    "timelineCompletedSequence": "{name} slutförde sekvensen",
+    "timelineExitedSequence": "{name} lämnade sekvensen",
+    "timelineSequenceFailed": "Sekvensen misslyckades: {message}",
+    "timelineSequenceFailedNoMsg": "Sekvensen misslyckades",
+    "timelinePaused": "{name} pausades"
   },
   "notes": {
     "title": "Anteckningar",
@@ -635,7 +681,37 @@
     "noMessages": "Inga meddelanden ännu. Starta konversationen om den här posten.",
     "messagePlaceholder": "Skriv ett meddelande...",
     "send": "Skicka",
-    "sendFailed": "Kunde inte skicka meddelandet"
+    "sendFailed": "Kunde inte skicka meddelandet",
+    "panel": {
+      "website": "Webbplats",
+      "name": "Namn",
+      "firstName": "Förnamn",
+      "lastName": "Efternamn",
+      "title": "Titel",
+      "department": "Avdelning",
+      "notes": "Anteckningar",
+      "email": "E-post",
+      "phone": "Telefon",
+      "mobile": "Mobil",
+      "owner": "Ägare",
+      "manager": "Chef",
+      "tags": "Taggar",
+      "industry": "Bransch",
+      "status": "Status",
+      "vat": "Moms",
+      "registrationNumber": "Org.nr",
+      "employees": "Antal anställda",
+      "lifecycle": "Livscykel",
+      "language": "Språk",
+      "linkedin": "LinkedIn",
+      "address": "Adress",
+      "setField": "Ange {label}…",
+      "chatPlaceholder": "Skriv ett meddelande...",
+      "moreActions": "Fler åtgärder",
+      "composeEmail": "Skriv e-post",
+      "moreTabs": "Fler flikar",
+      "moreCount": "+{count} till"
+    }
   },
   "members": {
     "search": "Sök medlemmar...",

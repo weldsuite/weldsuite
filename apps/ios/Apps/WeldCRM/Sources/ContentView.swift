@@ -52,7 +52,7 @@ final class TabRequests {
 @MainActor
 @Observable
 final class CRMNavigator {
-    var tab: CRMTab = .home
+    var tab: CRMTab = .tasks
     var paths: [CRMTab: [CRMRoute]] = [:]
     let requests = TabRequests()
 
@@ -63,11 +63,11 @@ final class CRMNavigator {
     /// The tab a route is, nil for a pushed page.
     static func tab(of route: CRMRoute) -> CRMTab? {
         switch route {
-        case .home: return .home
+        case .home, .tasks: return .tasks
         case .companies: return .companies
         case .people: return .people
-        case .tasks: return .tasks
-        case .more: return .more
+        case .deals: return .deals
+        case .sequences: return .sequences
         default: return nil
         }
     }
@@ -75,6 +75,11 @@ final class CRMNavigator {
     /// A tap, a link or a notification: a tab (on its first page, with the
     /// route's request), or a page pushed on the tab that is up.
     func open(_ route: CRMRoute) {
+        // More is gone: its settings open from the avatar menu.
+        if route == .more {
+            open(.settings)
+            return
+        }
         if let tab = Self.tab(of: route) {
             switch route {
             case let .companies(filter): requests.companiesFilter = filter
@@ -84,6 +89,8 @@ final class CRMNavigator {
             }
             paths[tab] = []
             self.tab = tab
+            // A link's "new deal" starts one on the deals tab.
+            if case .deals(create: true) = route { paths[tab] = [.newDeal()] }
             return
         }
         // Not the page on top again (a double tap, the same link twice).
@@ -110,8 +117,9 @@ final class CRMNavigator {
     }
 }
 
-/// WeldCRM once signed in, in a workspace and unlocked: Home, Companies,
-/// People, Tasks and More, each with its pages.
+/// WeldCRM once signed in, in a workspace and unlocked: Tasks, Companies,
+/// People, Deals and Sequences, each with its pages. Settings open from the
+/// avatar in each tab's header.
 struct ContentView: View {
     let env: AppEnvironment
     let store: CRMStore
@@ -134,40 +142,40 @@ struct ContentView: View {
 
     var body: some View {
         TabView(selection: $navigator.tab) {
-            stack(.home) {
-                HomeView(store: store, userId: person.id, userName: person.name, nav: nav)
+            stack(.tasks) {
+                TasksView(store: store, userId: person.id, requests: navigator.requests, nav: nav)
             }
-            .tabItem { Label(CRMStrings.tabsHome, systemImage: "house") }
-            .tag(CRMTab.home)
-            .accessibilityIdentifier("tab-home")
+            .tabItem { Label(CRMStrings.tabsTasks, image: "lucide-square-check") }
+            .tag(CRMTab.tasks)
+            .accessibilityIdentifier("tab-tasks")
 
             stack(.companies) {
                 ContactsView(store: store, kind: .company, requests: navigator.requests, nav: nav)
             }
-            .tabItem { Label(CRMStrings.tabsCompanies, systemImage: "building.2") }
+            .tabItem { Label(CRMStrings.tabsCompanies, image: "lucide-building") }
             .tag(CRMTab.companies)
             .accessibilityIdentifier("tab-companies")
 
             stack(.people) {
                 ContactsView(store: store, kind: .person, requests: navigator.requests, nav: nav)
             }
-            .tabItem { Label(CRMStrings.tabsPeople, systemImage: "person.2") }
+            .tabItem { Label(CRMStrings.tabsPeople, image: "lucide-user") }
             .tag(CRMTab.people)
             .accessibilityIdentifier("tab-people")
 
-            stack(.tasks) {
-                TasksView(store: store, userId: person.id, requests: navigator.requests, nav: nav)
+            stack(.deals) {
+                DealsView(store: store, create: false, nav: nav)
             }
-            .tabItem { Label(CRMStrings.tabsTasks, systemImage: "checkmark.square") }
-            .tag(CRMTab.tasks)
-            .accessibilityIdentifier("tab-tasks")
+            .tabItem { Label(CRMStrings.tabsDeals, image: "lucide-handshake") }
+            .tag(CRMTab.deals)
+            .accessibilityIdentifier("tab-deals")
 
-            stack(.more) {
-                MoreView(env: env, store: store, person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance, nav: nav)
+            stack(.sequences) {
+                SequencesView(store: store, nav: nav)
             }
-            .tabItem { Label(CRMStrings.tabsMore, systemImage: "line.3.horizontal") }
-            .tag(CRMTab.more)
-            .accessibilityIdentifier("tab-more")
+            .tabItem { Label(CRMStrings.tabsSequences, image: "lucide-workflow") }
+            .tag(CRMTab.sequences)
+            .accessibilityIdentifier("tab-sequences")
         }
         // Any CRM change on the hub reloads what is on screen (the screens watch `store.changes`).
         .realtimeRefresh(env, topics: CRMTopics.all) { store.changed() }
@@ -196,6 +204,7 @@ struct ContentView: View {
     private func stack<Root: View>(_ tab: CRMTab, @ViewBuilder root: () -> Root) -> some View {
         NavigationStack(path: navigator.path(tab)) {
             root()
+                .environment(\.crmAccount, CRMAccount(env: env, person: person, workspace: workspace, workspaces: workspaces))
                 .panelScreen(route: tab)
                 .navigationDestination(for: CRMRoute.self) { route in destination(route).panelScreen(route: route) }
         }
@@ -210,12 +219,16 @@ struct ContentView: View {
         case let .person(id, name, tab, edit):
             RecordView(store: store, kind: .person, id: id, name: name, tab: tab, startEditing: edit, nav: nav)
                 .id(route)
+        case let .task(id, title):
+            TaskView(store: store, id: id, title: title, nav: nav)
+                .id(route)
+        case let .enrollment(item, sequenceName):
+            EnrollmentView(store: store, item: item, sequenceName: sequenceName, nav: nav)
+                .id(route)
         case .newCompany:
             NewCompanyView(store: store, nav: nav)
         case let .newPerson(companyId, companyName):
             NewPersonView(store: store, companyId: companyId, companyName: companyName, nav: nav)
-        case let .deals(create):
-            DealsView(store: store, create: create, nav: nav)
         case let .deal(id, name):
             DealView(store: store, id: id, name: name, nav: nav)
                 .id(route)
@@ -231,14 +244,27 @@ struct ContentView: View {
         case let .note(id, record):
             NoteView(store: store, id: id, record: record, nav: nav)
                 .id(route)
-        case .sequences:
-            SequencesView(store: store, nav: nav)
         case let .sequenceDetail(id, name):
             SequenceView(store: store, id: id, name: name, nav: nav)
                 .id(route)
         case let .newActivity(record, opportunityId):
             NewActivityView(store: store, record: record, opportunityId: opportunityId, nav: nav)
-        case .home, .companies, .people, .tasks, .more:
+        case let .search(tab):
+            switch tab {
+            case .tasks:
+                TasksView(store: store, userId: person.id, requests: TabRequests(), nav: nav, searching: true)
+            case .companies:
+                ContactsView(store: store, kind: .company, requests: TabRequests(), nav: nav, searching: true)
+            case .people:
+                ContactsView(store: store, kind: .person, requests: TabRequests(), nav: nav, searching: true)
+            case .deals:
+                DealsView(store: store, create: false, nav: nav, searching: true)
+            case .sequences:
+                SequencesView(store: store, nav: nav, searching: true)
+            }
+        case .settings:
+            SettingsView(env: env, person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
+        case .home, .companies, .people, .tasks, .deals, .sequences, .more:
             // Tabs, never pushed (CRMNavigator.open switches to them).
             EmptyView()
         }

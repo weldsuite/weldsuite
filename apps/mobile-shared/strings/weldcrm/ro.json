@@ -39,7 +39,8 @@
     "yes": "Da",
     "no": "Nu",
     "done": "Terminat",
-    "remove": "Eliminați"
+    "remove": "Eliminați",
+    "filter": "Filtrați"
   },
   "validation": {
     "required": "{field} este obligatoriu",
@@ -55,7 +56,9 @@
     "companies": "Companii",
     "people": "Persoane",
     "tasks": "Sarcini",
-    "more": "Mai multe"
+    "more": "Mai multe",
+    "deals": "Tranzacții",
+    "sequences": "Secvențe"
   },
   "status": {
     "active": "Activ",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Contactele nu au putut fi încărcate",
     "actionsFor": "Acțiuni pentru {name}",
-    "deleteFailed": "Ștergerea a eșuat"
+    "deleteFailed": "Ștergerea a eșuat",
+    "allCompanies": "Toate companiile",
+    "allPeople": "Toate persoanele",
+    "manageLists": "Manage lists",
+    "removeFromList": "Eliminați din listă",
+    "columnCompany": "Companie",
+    "columnName": "Nume",
+    "columnTitle": "Titlu",
+    "columnEmail": "E-mail",
+    "columnPhone": "Telefon",
+    "columnIndustry": "Industrie",
+    "columnStatus": "Stare",
+    "columnDomains": "Domenii",
+    "columnLocation": "Locație principală"
   },
   "person": {
     "title": "Persoană",
@@ -362,7 +378,14 @@
     "updateFailed": "Sarcina nu a putut fi actualizată",
     "deleteFailed": "Sarcina nu a putut fi ștearsă",
     "markDone": "Marcați sarcina ca terminată",
-    "markNotDone": "Marcați sarcina ca neterminată"
+    "markNotDone": "Marcați sarcina ca neterminată",
+    "fieldNumber": "Număr",
+    "history": "Istoric",
+    "duplicate": "Duplicați",
+    "copyTitle": "{title} (copie)",
+    "duplicatedToast": "Sarcină duplicată",
+    "duplicateFailed": "Sarcina nu a putut fi duplicată",
+    "assigneesLabel": "Responsabili"
   },
   "lists": {
     "title": "Liste",
@@ -500,7 +523,30 @@
     "unenrollTitle": "Anulați înscrierea persoanei",
     "unenrollMessage": "Anulați înscrierea lui {name}? Nu va mai primi e-mailuri din această secvență.",
     "unenrolledToast": "Înscrierea lui {name} a fost anulată",
-    "unenrollFailed": "Nu s-a putut anula înscrierea"
+    "unenrollFailed": "Nu s-a putut anula înscrierea",
+    "viewPerson": "View person",
+    "enrollAgain": "Înscrieți din nou",
+    "enrolledAgainToast": "{name} a fost înscris din nou",
+    "enrollAgainAlready": "{name} este deja în această secvență",
+    "enrollAgainFailed": "Reînscrierea persoanei a eșuat",
+    "activity": "Activitate",
+    "nowWaitingFor": "În așteptare {duration}",
+    "nowWaiting": "În așteptare",
+    "nowSendingEmail": "Se trimite e-mailul",
+    "nowCheckingCondition": "Se verifică condiția",
+    "nowRunning": "În curs",
+    "timelineEnrolled": "a fost înscris",
+    "timelineAutomatedEmail": "E-mail automat",
+    "timelineWaited": "A așteptat {duration}",
+    "timelineWaiting": "În așteptare {duration}",
+    "timelineDelay": "Întârziere",
+    "timelineConditionChecked": "Condiție verificată",
+    "timelineStepCompleted": "Pasul {step} finalizat",
+    "timelineCompletedSequence": "{name} a finalizat secvența",
+    "timelineExitedSequence": "{name} a ieșit din secvență",
+    "timelineSequenceFailed": "Secvența a eșuat: {message}",
+    "timelineSequenceFailedNoMsg": "Secvența a eșuat",
+    "timelinePaused": "{name} a fost pus în pauză"
   },
   "notes": {
     "title": "Notițe",
@@ -640,7 +686,37 @@
     "noMessages": "Niciun mesaj încă. Începeți conversația despre această înregistrare.",
     "messagePlaceholder": "Scrieți un mesaj...",
     "send": "Trimiteți",
-    "sendFailed": "Nu s-a putut trimite mesajul"
+    "sendFailed": "Nu s-a putut trimite mesajul",
+    "panel": {
+      "website": "Site web",
+      "name": "Nume",
+      "firstName": "Prenume",
+      "lastName": "Nume de familie",
+      "title": "Titlu",
+      "department": "Departament",
+      "notes": "Notițe",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "mobile": "Mobil",
+      "owner": "Proprietar",
+      "manager": "Manager",
+      "tags": "Etichete",
+      "industry": "Industrie",
+      "status": "Stare",
+      "vat": "TVA",
+      "registrationNumber": "Nr. înreg.",
+      "employees": "Angajați",
+      "lifecycle": "Ciclul de viață",
+      "language": "Limbă",
+      "linkedin": "LinkedIn",
+      "address": "Adresă",
+      "setField": "Setați {label}…",
+      "chatPlaceholder": "Scrieți un mesaj...",
+      "moreActions": "Mai multe acțiuni",
+      "composeEmail": "Scrieți un e-mail",
+      "moreTabs": "Mai multe file",
+      "moreCount": "+{count} în plus"
+    }
   },
   "members": {
     "search": "Căutați membri...",

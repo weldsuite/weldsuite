@@ -39,7 +39,8 @@
     "yes": "Juo",
     "no": "Ii",
     "done": "Gárvvis",
-    "remove": "Eret váldit"
+    "remove": "Eret váldit",
+    "filter": "Siidut"
   },
   "validation": {
     "required": "{field} lea gáibiduvvon",
@@ -55,7 +56,9 @@
     "companies": "Fitnodagat",
     "people": "Olbmot",
     "tasks": "Barggut",
-    "more": "Eambbo"
+    "more": "Eambbo",
+    "deals": "Šiehtadusat",
+    "sequences": "Čuovvugasat"
   },
   "status": {
     "active": "Aktiivalaš",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Oktavuođaid ii viežžan",
     "actionsFor": "Doaimmat: {name}",
-    "deleteFailed": "Sihkkun ii lihkostuvvan"
+    "deleteFailed": "Sihkkun ii lihkostuvvan",
+    "allCompanies": "Buot fitnodagat",
+    "allPeople": "Buot olbmot",
+    "manageLists": "Manage lists",
+    "removeFromList": "Váldde eret listtus",
+    "columnCompany": "Fitnodat",
+    "columnName": "Namma",
+    "columnTitle": "Namahus",
+    "columnEmail": "E-poasta",
+    "columnPhone": "Telefovdna",
+    "columnIndustry": "Ealáhus",
+    "columnStatus": "Dilli",
+    "columnDomains": "Domeanat",
+    "columnLocation": "Váldosadji"
   },
   "person": {
     "title": "Olmmoš",
@@ -362,7 +378,14 @@
     "updateFailed": "Barggu ođasmahttin ii lihkostuvvan",
     "deleteFailed": "Barggu sihkkun ii lihkostuvvan",
     "markDone": "Merke bargu gárvvisin",
-    "markNotDone": "Merke bargu gárvvekeahttin"
+    "markNotDone": "Merke bargu gárvvekeahttin",
+    "fieldNumber": "Nummir",
+    "history": "Historjá",
+    "duplicate": "Dubleara",
+    "copyTitle": "{title} (kopia)",
+    "duplicatedToast": "Bargu dublerejuvvon",
+    "duplicateFailed": "Barggu dubleren ii lihkostuvvan",
+    "assigneesLabel": "Ovddasvástideaddjit"
   },
   "lists": {
     "title": "Listtut",
@@ -500,7 +523,30 @@
     "unenrollTitle": "Váldde olbmo eret ilmmuheamis",
     "unenrollMessage": "Váldde {name} eret? Son ii šat oaččo e-poastta dán sekvenssas.",
     "unenrolledToast": "{name} váldojuvvon eret",
-    "unenrollFailed": "Searvama gaskkaldahttin ii lihkostuvvan"
+    "unenrollFailed": "Searvama gaskkaldahttin ii lihkostuvvan",
+    "viewPerson": "View person",
+    "enrollAgain": "Searvvat ođđasit",
+    "enrolledAgainToast": "{name} lea searvvašuvvon ođđasit",
+    "enrollAgainAlready": "{name} lea juo dán sekveanssas",
+    "enrollAgainFailed": "Olbmo ođđasitsearvvašuhttin mannjánii",
+    "activity": "Doaibma",
+    "nowWaitingFor": "Vurdá {duration}",
+    "nowWaiting": "Vurdá",
+    "nowSendingEmail": "Sáddejuvvo e-poasta",
+    "nowCheckingCondition": "Dárkkista eavttu",
+    "nowRunning": "Barggus",
+    "timelineEnrolled": "searvvašuvvui",
+    "timelineAutomatedEmail": "Automáhtalaš e-poasta",
+    "timelineWaited": "Vuordii {duration}",
+    "timelineWaiting": "Vurdá {duration}",
+    "timelineDelay": "Šaddu",
+    "timelineConditionChecked": "Eaktu dárkkistuvvon",
+    "timelineStepCompleted": "Lávki {step} lea gárvvis",
+    "timelineCompletedSequence": "{name} gárvvistii sekveanssa",
+    "timelineExitedSequence": "{name} mannan olggos sekveanssas",
+    "timelineSequenceFailed": "Sekveansa mannjánii: {message}",
+    "timelineSequenceFailedNoMsg": "Sekveansa mannjánii",
+    "timelinePaused": "{name} bisánahttojuvvui"
   },
   "notes": {
     "title": "Mearkkašumit",
@@ -640,7 +686,37 @@
     "noMessages": "Ii vel dieđut. Álggat ságastallama dán merkema birra.",
     "messagePlaceholder": "Čále dieđu...",
     "send": "Sádde",
-    "sendFailed": "Dieđu sádden ii lihkostuvvan"
+    "sendFailed": "Dieđu sádden ii lihkostuvvan",
+    "panel": {
+      "website": "Neahttabáiki",
+      "name": "Namma",
+      "firstName": "Ovdanamma",
+      "lastName": "Sohkanamma",
+      "title": "Namahus",
+      "department": "Ossodat",
+      "notes": "Mearkkašumit",
+      "email": "E-poasta",
+      "phone": "Telefovdna",
+      "mobile": "Mobiila",
+      "owner": "Eaiggát",
+      "manager": "Jodiheaddji",
+      "tags": "Mearkkat",
+      "industry": "Ealáhus",
+      "status": "Dilli",
+      "vat": "Moms",
+      "registrationNumber": "Reg. nr.",
+      "employees": "Bargit",
+      "lifecycle": "Eallinmuttu",
+      "language": "Giella",
+      "linkedin": "LinkedIn",
+      "address": "Čujuhus",
+      "setField": "Mearrit {label}…",
+      "chatPlaceholder": "Čále reivve...",
+      "moreActions": "Eanet doaimmat",
+      "composeEmail": "Čále e-poastta",
+      "moreTabs": "Eanet gilkorat",
+      "moreCount": "+{count} eanet"
+    }
   },
   "members": {
     "search": "Ohcat lahtuid...",

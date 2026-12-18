@@ -89,7 +89,14 @@ public struct LoadErrorView: View {
 
     public var body: some View {
         ContentUnavailableView {
-            Label(CoreStrings.errorsLoadFailed, systemImage: error?.isNetwork == true ? "wifi.slash" : "exclamationmark.triangle")
+            Label {
+                Text(CoreStrings.errorsLoadFailed)
+            } icon: {
+                // Lucide, as the apps' own icons.
+                Image(decorative: error?.isNetwork == true ? "lucide-wifi-off" : "lucide-triangle-alert", bundle: .module)
+                    .resizable()
+                    .frame(width: 40, height: 40)
+            }
         } description: {
             Text(apiErrorMessage(error))
         } actions: {

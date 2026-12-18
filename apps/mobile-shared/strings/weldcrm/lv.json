@@ -39,7 +39,8 @@
     "yes": "Jā",
     "no": "Nē",
     "done": "Gatavs",
-    "remove": "Noņemt"
+    "remove": "Noņemt",
+    "filter": "Filtrēt"
   },
   "validation": {
     "required": "{field} ir obligāts",
@@ -55,7 +56,9 @@
     "companies": "Uzņēmumi",
     "people": "Cilvēki",
     "tasks": "Uzdevumi",
-    "more": "Vairāk"
+    "more": "Vairāk",
+    "deals": "Darījumi",
+    "sequences": "Numerācijas"
   },
   "status": {
     "active": "Aktīvs",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Neizdevās ielādēt kontaktpersonas",
     "actionsFor": "Darbības: {name}",
-    "deleteFailed": "Neizdevās izdzēst"
+    "deleteFailed": "Neizdevās izdzēst",
+    "allCompanies": "Visi uzņēmumi",
+    "allPeople": "Visi cilvēki",
+    "manageLists": "Manage lists",
+    "removeFromList": "Noņemt no saraksta",
+    "columnCompany": "Uzņēmums",
+    "columnName": "Nosaukums",
+    "columnTitle": "Nosaukums",
+    "columnEmail": "E-pasts",
+    "columnPhone": "Tālrunis",
+    "columnIndustry": "Nozare",
+    "columnStatus": "Statuss",
+    "columnDomains": "Domēni",
+    "columnLocation": "Galvenā atrašanās vieta"
   },
   "person": {
     "title": "Persona",
@@ -362,7 +378,14 @@
     "updateFailed": "Neizdevās atjaunināt uzdevumu",
     "deleteFailed": "Neizdevās izdzēst uzdevumu",
     "markDone": "Atzīmēt uzdevumu kā izpildītu",
-    "markNotDone": "Atzīmēt uzdevumu kā neizpildītu"
+    "markNotDone": "Atzīmēt uzdevumu kā neizpildītu",
+    "fieldNumber": "Numurs",
+    "history": "Vēsture",
+    "duplicate": "Dublēt",
+    "copyTitle": "{title} (kopija)",
+    "duplicatedToast": "Uzdevums dublēts",
+    "duplicateFailed": "Neizdevās dublēt uzdevumu",
+    "assigneesLabel": "Atbildīgie"
   },
   "lists": {
     "title": "Saraksti",
@@ -500,7 +523,30 @@
     "unenrollTitle": "Atreģistrēt personu",
     "unenrollMessage": "Vai atreģistrēt: {name}? Persona vairs nesaņems e-pastus no šīs secības.",
     "unenrolledToast": "{name} atreģistrēts",
-    "unenrollFailed": "Neizdevās atcelt uzņemšanu"
+    "unenrollFailed": "Neizdevās atcelt uzņemšanu",
+    "viewPerson": "View person",
+    "enrollAgain": "Reģistrēt atkārtoti",
+    "enrolledAgainToast": "{name} reģistrēts atkārtoti",
+    "enrollAgainAlready": "{name} jau ir šajā secībā",
+    "enrollAgainFailed": "Neizdevās atkārtoti reģistrēt personu",
+    "activity": "Aktivitāte",
+    "nowWaitingFor": "Gaida {duration}",
+    "nowWaiting": "Gaida",
+    "nowSendingEmail": "Sūta e-pastu",
+    "nowCheckingCondition": "Pārbauda nosacījumu",
+    "nowRunning": "Izpildē",
+    "timelineEnrolled": "tika reģistrēts",
+    "timelineAutomatedEmail": "Automātisks e-pasts",
+    "timelineWaited": "Gaidīts {duration}",
+    "timelineWaiting": "Gaida {duration}",
+    "timelineDelay": "Aizkave",
+    "timelineConditionChecked": "Nosacījums pārbaudīts",
+    "timelineStepCompleted": "{step}. solis pabeigts",
+    "timelineCompletedSequence": "{name} pabeidza secību",
+    "timelineExitedSequence": "{name} izgāja no secības",
+    "timelineSequenceFailed": "Secība neizdevās: {message}",
+    "timelineSequenceFailedNoMsg": "Secība neizdevās",
+    "timelinePaused": "{name} tika pauzēts"
   },
   "notes": {
     "title": "Piezīmes",
@@ -640,7 +686,37 @@
     "noMessages": "Ziņojumu vēl nav. Sāciet sarunu par šo ierakstu.",
     "messagePlaceholder": "Uzrakstiet ziņojumu...",
     "send": "Sūtīt",
-    "sendFailed": "Neizdevās nosūtīt ziņojumu"
+    "sendFailed": "Neizdevās nosūtīt ziņojumu",
+    "panel": {
+      "website": "Tīmekļa vietne",
+      "name": "Nosaukums",
+      "firstName": "Vārds",
+      "lastName": "Uzvārds",
+      "title": "Nosaukums",
+      "department": "Nodaļa",
+      "notes": "Piezīmes",
+      "email": "E-pasts",
+      "phone": "Tālrunis",
+      "mobile": "Mobilais tālrunis",
+      "owner": "Īpašnieks",
+      "manager": "Vadītājs",
+      "tags": "Atzīmes",
+      "industry": "Nozare",
+      "status": "Statuss",
+      "vat": "PVN",
+      "registrationNumber": "Reģ. nr.",
+      "employees": "Darbinieki",
+      "lifecycle": "Dzīves cikls",
+      "language": "Valoda",
+      "linkedin": "LinkedIn",
+      "address": "Adrese",
+      "setField": "Iestatīt {label}…",
+      "chatPlaceholder": "Rakstiet ziņojumu...",
+      "moreActions": "Citas darbības",
+      "composeEmail": "Jauns e-pasts",
+      "moreTabs": "Citas cilnes",
+      "moreCount": "+{count} vēl"
+    }
   },
   "members": {
     "search": "Meklēt dalībniekus...",

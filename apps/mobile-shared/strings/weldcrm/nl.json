@@ -39,7 +39,8 @@
     "yes": "Ja",
     "no": "Nee",
     "done": "Klaar",
-    "remove": "Verwijderen"
+    "remove": "Verwijderen",
+    "filter": "Filteren"
   },
   "validation": {
     "required": "{field} is verplicht",
@@ -55,7 +56,9 @@
     "companies": "Bedrijven",
     "people": "Personen",
     "tasks": "Taken",
-    "more": "Meer"
+    "more": "Meer",
+    "deals": "Deals",
+    "sequences": "Sequenties"
   },
   "status": {
     "active": "Actief",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Contacten laden mislukt",
     "actionsFor": "Acties voor {name}",
-    "deleteFailed": "Verwijderen mislukt"
+    "deleteFailed": "Verwijderen mislukt",
+    "allCompanies": "Alle bedrijven",
+    "allPeople": "Alle personen",
+    "manageLists": "Lijsten beheren",
+    "removeFromList": "Uit lijst halen",
+    "columnCompany": "Bedrijf",
+    "columnName": "Naam",
+    "columnTitle": "Functie",
+    "columnEmail": "E-mail",
+    "columnPhone": "Telefoon",
+    "columnIndustry": "Branche",
+    "columnStatus": "Status",
+    "columnDomains": "Domeinen",
+    "columnLocation": "Primaire locatie"
   },
   "person": {
     "title": "Persoon",
@@ -362,7 +378,14 @@
     "updateFailed": "Taak bijwerken mislukt",
     "deleteFailed": "Taak verwijderen mislukt",
     "markDone": "Taak afvinken",
-    "markNotDone": "Taak weer openzetten"
+    "markNotDone": "Taak weer openzetten",
+    "fieldNumber": "Nummer",
+    "history": "Geschiedenis",
+    "duplicate": "Dupliceren",
+    "copyTitle": "{title} (kopie)",
+    "duplicatedToast": "Taak gedupliceerd",
+    "duplicateFailed": "Taak dupliceren mislukt",
+    "assigneesLabel": "Toegewezen"
   },
   "lists": {
     "title": "Lijsten",
@@ -496,7 +519,30 @@
     "unenrollTitle": "Persoon uitschrijven",
     "unenrollMessage": "{name} uitschrijven? Deze persoon krijgt geen e-mails meer uit deze sequentie.",
     "unenrolledToast": "{name} uitgeschreven",
-    "unenrollFailed": "Uitschrijven mislukt"
+    "unenrollFailed": "Uitschrijven mislukt",
+    "viewPerson": "Persoon bekijken",
+    "enrollAgain": "Opnieuw inschrijven",
+    "enrolledAgainToast": "{name} opnieuw ingeschreven",
+    "enrollAgainAlready": "{name} zit al in deze sequentie",
+    "enrollAgainFailed": "Opnieuw inschrijven mislukt",
+    "activity": "Activiteit",
+    "nowWaitingFor": "Wacht {duration}",
+    "nowWaiting": "Wacht",
+    "nowSendingEmail": "E-mail wordt verstuurd",
+    "nowCheckingCondition": "Voorwaarde wordt gecontroleerd",
+    "nowRunning": "Bezig",
+    "timelineEnrolled": "is ingeschreven",
+    "timelineAutomatedEmail": "Geautomatiseerde e-mail",
+    "timelineWaited": "Wachtte {duration}",
+    "timelineWaiting": "Wacht {duration}",
+    "timelineDelay": "Wachttijd",
+    "timelineConditionChecked": "Voorwaarde gecontroleerd",
+    "timelineStepCompleted": "Stap {step} voltooid",
+    "timelineCompletedSequence": "{name} heeft de sequentie voltooid",
+    "timelineExitedSequence": "{name} heeft de sequentie verlaten",
+    "timelineSequenceFailed": "Sequentie mislukt: {message}",
+    "timelineSequenceFailedNoMsg": "Sequentie mislukt",
+    "timelinePaused": "{name} is gepauzeerd"
   },
   "notes": {
     "title": "Notities",
@@ -540,7 +586,7 @@
     "details": "Gegevens",
     "contact": "Contact",
     "tabs": {
-      "details": "Gegevens",
+      "details": "Details",
       "activity": "Activiteit",
       "people": "Personen",
       "companies": "Bedrijven",
@@ -549,9 +595,9 @@
       "tasks": "Taken",
       "emails": "E-mails",
       "calls": "Gesprekken",
-      "meetings": "Afspraken",
+      "meetings": "Vergaderingen",
       "files": "Bestanden",
-      "audit": "Logboek",
+      "audit": "Auditlog",
       "chat": "Chat"
     },
     "owner": "Eigenaar",
@@ -635,7 +681,37 @@
     "noMessages": "Nog geen berichten. Begin het gesprek over dit record.",
     "messagePlaceholder": "Schrijf een bericht...",
     "send": "Versturen",
-    "sendFailed": "Bericht versturen mislukt"
+    "sendFailed": "Bericht versturen mislukt",
+    "panel": {
+      "website": "Website",
+      "name": "Naam",
+      "firstName": "Voornaam",
+      "lastName": "Achternaam",
+      "title": "Functietitel",
+      "department": "Afdeling",
+      "notes": "Notities",
+      "email": "E-mail",
+      "phone": "Telefoon",
+      "mobile": "Mobiel",
+      "owner": "Eigenaar",
+      "manager": "Manager",
+      "tags": "Labels",
+      "industry": "Branche",
+      "status": "Status",
+      "vat": "Btw-nummer",
+      "registrationNumber": "KvK-nummer",
+      "employees": "Werknemers",
+      "lifecycle": "Levenscyclus",
+      "language": "Taal",
+      "linkedin": "LinkedIn",
+      "address": "Adres",
+      "setField": "{label} instellen…",
+      "chatPlaceholder": "Typ een bericht...",
+      "moreActions": "Meer acties",
+      "composeEmail": "E-mail opstellen",
+      "moreTabs": "Meer tabbladen",
+      "moreCount": "+{count} meer"
+    }
   },
   "members": {
     "search": "Leden zoeken...",

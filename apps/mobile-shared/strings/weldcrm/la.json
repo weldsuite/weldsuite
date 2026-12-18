@@ -39,7 +39,8 @@
     "yes": "Ita",
     "no": "Non",
     "done": "Factum",
-    "remove": "Removere"
+    "remove": "Removere",
+    "filter": "Filtra"
   },
   "validation": {
     "required": "{field} requiritur",
@@ -55,7 +56,9 @@
     "companies": "Societates",
     "people": "Personae",
     "tasks": "Munera",
-    "more": "Plura"
+    "more": "Plura",
+    "deals": "Pactiones",
+    "sequences": "Sequentiae"
   },
   "status": {
     "active": "Activa",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Contactus onerari non potuerunt",
     "actionsFor": "Actiones pro {name}",
-    "deleteFailed": "Delere defecit"
+    "deleteFailed": "Delere defecit",
+    "allCompanies": "Omnes societates",
+    "allPeople": "Omnes personae",
+    "manageLists": "Manage lists",
+    "removeFromList": "Removere ex indice",
+    "columnCompany": "Societas",
+    "columnName": "Nomen",
+    "columnTitle": "Titulus",
+    "columnEmail": "Epistula electronica",
+    "columnPhone": "Telephonum",
+    "columnIndustry": "Industria",
+    "columnStatus": "Status",
+    "columnDomains": "Dominia",
+    "columnLocation": "Locus primarius"
   },
   "person": {
     "title": "Persona",
@@ -362,7 +378,14 @@
     "updateFailed": "Munus renovari non potuit",
     "deleteFailed": "Munus deleri non potuit",
     "markDone": "Notare munus ut factum",
-    "markNotDone": "Notare munus ut non factum"
+    "markNotDone": "Notare munus ut non factum",
+    "fieldNumber": "Numerus",
+    "history": "Historia",
+    "duplicate": "Duplicare",
+    "copyTitle": "{title} (exemplar)",
+    "duplicatedToast": "Munus duplicatum",
+    "duplicateFailed": "Munus duplicari non potuit",
+    "assigneesLabel": "Cessionarii"
   },
   "lists": {
     "title": "Indices",
@@ -496,7 +519,30 @@
     "unenrollTitle": "Removere inscriptionem personae",
     "unenrollMessage": "Removere inscriptionem {name}? Nullas ulterius epistulas ex hac sequentia accipiet.",
     "unenrolledToast": "Inscriptio {name} remota",
-    "unenrollFailed": "Inscriptio exscribi non potuit"
+    "unenrollFailed": "Inscriptio exscribi non potuit",
+    "viewPerson": "View person",
+    "enrollAgain": "Iterum inscribere",
+    "enrolledAgainToast": "{name} iterum inscriptus/inscripta est",
+    "enrollAgainAlready": "{name} iam in hac serie est",
+    "enrollAgainFailed": "Persona iterum inscribi non potuit",
+    "activity": "Actio",
+    "nowWaitingFor": "Exspectat {duration}",
+    "nowWaiting": "Exspectat",
+    "nowSendingEmail": "Epistula mittitur",
+    "nowCheckingCondition": "Condicio inspicitur",
+    "nowRunning": "In progressu",
+    "timelineEnrolled": "inscriptus/inscripta est",
+    "timelineAutomatedEmail": "Epistula automata",
+    "timelineWaited": "Exspectatum {duration}",
+    "timelineWaiting": "Exspectat {duration}",
+    "timelineDelay": "Mora",
+    "timelineConditionChecked": "Condicio inspecta",
+    "timelineStepCompleted": "Gradus {step} completus",
+    "timelineCompletedSequence": "{name} seriem complevit",
+    "timelineExitedSequence": "{name} ex serie exiit",
+    "timelineSequenceFailed": "Series defecit: {message}",
+    "timelineSequenceFailedNoMsg": "Series defecit",
+    "timelinePaused": "{name} intermissus/intermissa est"
   },
   "notes": {
     "title": "Notae",
@@ -635,7 +681,37 @@
     "noMessages": "Nondum nuntii. Incipe colloquium de hac tabula.",
     "messagePlaceholder": "Scribe nuntium...",
     "send": "Mitte",
-    "sendFailed": "Nuntius mitti non potuit"
+    "sendFailed": "Nuntius mitti non potuit",
+    "panel": {
+      "website": "Situs interretialis",
+      "name": "Nomen",
+      "firstName": "Praenomen",
+      "lastName": "Cognomen",
+      "title": "Titulus",
+      "department": "Departimentum",
+      "notes": "Notae",
+      "email": "Epistula electronica",
+      "phone": "Telephonum",
+      "mobile": "Telephonum mobile",
+      "owner": "Dominus",
+      "manager": "Procurator",
+      "tags": "Etiquettae",
+      "industry": "Industria",
+      "status": "Status",
+      "vat": "TVA",
+      "registrationNumber": "Num. reg.",
+      "employees": "Operarii",
+      "lifecycle": "Cursus vitae",
+      "language": "Lingua",
+      "linkedin": "LinkedIn",
+      "address": "Locus",
+      "setField": "{label} ponere…",
+      "chatPlaceholder": "Scribe nuntium...",
+      "moreActions": "Plures actiones",
+      "composeEmail": "Epistulam componere",
+      "moreTabs": "Plures tabulae",
+      "moreCount": "+{count} plura"
+    }
   },
   "members": {
     "search": "Socios quaerere...",

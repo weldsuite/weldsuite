@@ -39,7 +39,8 @@
     "yes": "Gea",
     "no": "Na",
     "done": "Fatg",
-    "remove": "Allontanar"
+    "remove": "Allontanar",
+    "filter": "Filtrar"
   },
   "validation": {
     "required": "{field} è obligatoric",
@@ -55,7 +56,9 @@
     "companies": "Interpresas",
     "people": "Persunas",
     "tasks": "Incumbensas",
-    "more": "Dapli"
+    "more": "Dapli",
+    "deals": "Fatschentas",
+    "sequences": "Sequenzas"
   },
   "status": {
     "active": "Activ",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Ils contacts n'han betg pudì vegnir chargiads",
     "actionsFor": "Acziuns per {name}",
-    "deleteFailed": "Stizzar n'ha betg funcziunà"
+    "deleteFailed": "Stizzar n'ha betg funcziunà",
+    "allCompanies": "Tut las interpresas",
+    "allPeople": "Tut las persunas",
+    "manageLists": "Manage lists",
+    "removeFromList": "Allontanar da la glista",
+    "columnCompany": "Interpresa",
+    "columnName": "Num",
+    "columnTitle": "Titel",
+    "columnEmail": "E-mail",
+    "columnPhone": "Telefon",
+    "columnIndustry": "Branscha",
+    "columnStatus": "Status",
+    "columnDomains": "Domenas",
+    "columnLocation": "Lieu principal"
   },
   "person": {
     "title": "Persuna",
@@ -362,7 +378,14 @@
     "updateFailed": "Impussibel d'actualisar l'incumbensa",
     "deleteFailed": "Impussibel da stizzar l'incumbensa",
     "markDone": "Marcar l'incumbensa sco fatga",
-    "markNotDone": "Marcar l'incumbensa sco betg fatga"
+    "markNotDone": "Marcar l'incumbensa sco betg fatga",
+    "fieldNumber": "Numer",
+    "history": "Cronologia",
+    "duplicate": "Duplitgar",
+    "copyTitle": "{title} (copia)",
+    "duplicatedToast": "Incumbensa duplitgada",
+    "duplicateFailed": "Impussibel da duplitgar l'incumbensa",
+    "assigneesLabel": "Incumbensads"
   },
   "lists": {
     "title": "Glistas",
@@ -496,7 +519,30 @@
     "unenrollTitle": "Deinscriver la persuna",
     "unenrollMessage": "Deinscriver {name}? El/ella na retschaiva pli e-mails da questa sequenza.",
     "unenrolledToast": "{name} deinscrit",
-    "unenrollFailed": "Impussibel da deregistrar"
+    "unenrollFailed": "Impussibel da deregistrar",
+    "viewPerson": "View person",
+    "enrollAgain": "Inscriver danovamain",
+    "enrolledAgainToast": "{name} è vegnì inscrit danovamain",
+    "enrollAgainAlready": "{name} è gia en questa sequenza",
+    "enrollAgainFailed": "Betg reussì d'inscriver la persuna danovamain",
+    "activity": "Activitad",
+    "nowWaitingFor": "En spetga {duration}",
+    "nowWaiting": "En spetga",
+    "nowSendingEmail": "Trametter l'e-mail",
+    "nowCheckingCondition": "Controllar la cundiziun",
+    "nowRunning": "En elavuraziun",
+    "timelineEnrolled": "è vegnì inscrit",
+    "timelineAutomatedEmail": "E-mail automatic",
+    "timelineWaited": "Spetgà {duration}",
+    "timelineWaiting": "En spetga {duration}",
+    "timelineDelay": "Retard",
+    "timelineConditionChecked": "Cundiziun controllada",
+    "timelineStepCompleted": "Il pass {step} è terminà",
+    "timelineCompletedSequence": "{name} ha terminà la sequenza",
+    "timelineExitedSequence": "{name} è sortì da la sequenza",
+    "timelineSequenceFailed": "La sequenza n'è betg reussida: {message}",
+    "timelineSequenceFailedNoMsg": "La sequenza n'è betg reussida",
+    "timelinePaused": "{name} è vegnì mess en pausa"
   },
   "notes": {
     "title": "Notizias",
@@ -635,7 +681,37 @@
     "noMessages": "Anc naginas missivas. Cumenzai la conversaziun davart questa registraziun.",
     "messagePlaceholder": "Scrivai ina missiva...",
     "send": "Trametter",
-    "sendFailed": "Impussibel da trametter la missiva"
+    "sendFailed": "Impussibel da trametter la missiva",
+    "panel": {
+      "website": "Website",
+      "name": "Num",
+      "firstName": "Prenum",
+      "lastName": "Num da famiglia",
+      "title": "Titel",
+      "department": "Departament",
+      "notes": "Notizias",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "mobile": "Mobil",
+      "owner": "Proprietari",
+      "manager": "Manader",
+      "tags": "Tags",
+      "industry": "Branscha",
+      "status": "Status",
+      "vat": "TVA",
+      "registrationNumber": "Nr. da registraziun",
+      "employees": "Collavuraturs",
+      "lifecycle": "Ciclus da vita",
+      "language": "Lingua",
+      "linkedin": "LinkedIn",
+      "address": "Adressa",
+      "setField": "Definir {label}…",
+      "chatPlaceholder": "Scrivai ina missiva...",
+      "moreActions": "Pli blers acziuns",
+      "composeEmail": "Scriver in e-mail",
+      "moreTabs": "Dapli tabs",
+      "moreCount": "+{count} dapli"
+    }
   },
   "members": {
     "search": "Tschertgar commembers...",

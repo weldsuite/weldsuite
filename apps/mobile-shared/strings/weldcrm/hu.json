@@ -39,7 +39,8 @@
     "yes": "Igen",
     "no": "Nem",
     "done": "Kész",
-    "remove": "Eltávolítás"
+    "remove": "Eltávolítás",
+    "filter": "Szűrés"
   },
   "validation": {
     "required": "A(z) {field} megadása kötelező",
@@ -55,7 +56,9 @@
     "companies": "Cégek",
     "people": "Személyek",
     "tasks": "Feladatok",
-    "more": "Továbbiak"
+    "more": "Továbbiak",
+    "deals": "Üzletek",
+    "sequences": "Sorozatok"
   },
   "status": {
     "active": "Aktív",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "A kapcsolatokat nem sikerült betölteni",
     "actionsFor": "{name} műveletei",
-    "deleteFailed": "A törlés nem sikerült"
+    "deleteFailed": "A törlés nem sikerült",
+    "allCompanies": "Minden cég",
+    "allPeople": "Összes személy",
+    "manageLists": "Manage lists",
+    "removeFromList": "Eltávolítás a listáról",
+    "columnCompany": "Cég",
+    "columnName": "Név",
+    "columnTitle": "Cím",
+    "columnEmail": "E-mail",
+    "columnPhone": "Telefon",
+    "columnIndustry": "Iparág",
+    "columnStatus": "Állapot",
+    "columnDomains": "Domainek",
+    "columnLocation": "Elsődleges helyszín"
   },
   "person": {
     "title": "Személy",
@@ -362,7 +378,14 @@
     "updateFailed": "A feladat frissítése sikertelen",
     "deleteFailed": "A feladat törlése sikertelen",
     "markDone": "Feladat késznek jelölése",
-    "markNotDone": "Feladat nem késznek jelölése"
+    "markNotDone": "Feladat nem késznek jelölése",
+    "fieldNumber": "Szám",
+    "history": "Előzmények",
+    "duplicate": "Másolás",
+    "copyTitle": "{title} (másolat)",
+    "duplicatedToast": "Feladat duplikálva",
+    "duplicateFailed": "A feladat duplikálása sikertelen",
+    "assigneesLabel": "Felelősök"
   },
   "lists": {
     "title": "Listák",
@@ -496,7 +519,30 @@
     "unenrollTitle": "Személy kiléptetése",
     "unenrollMessage": "Kiléptet: {name}? Nem kap több e-mailt ebből a sorozatból.",
     "unenrolledToast": "{name} kiléptetve",
-    "unenrollFailed": "A kiléptetés sikertelen"
+    "unenrollFailed": "A kiléptetés sikertelen",
+    "viewPerson": "View person",
+    "enrollAgain": "Újra beléptetés",
+    "enrolledAgainToast": "{name} újra beléptetve",
+    "enrollAgainAlready": "{name} már szerepel ebben a sorozatban",
+    "enrollAgainFailed": "A személy újra beléptetése sikertelen",
+    "activity": "Tevékenység",
+    "nowWaitingFor": "Várakozik: {duration}",
+    "nowWaiting": "Várakozik",
+    "nowSendingEmail": "E-mail küldése",
+    "nowCheckingCondition": "Feltétel ellenőrzése",
+    "nowRunning": "Folyamatban",
+    "timelineEnrolled": "beléptetve",
+    "timelineAutomatedEmail": "Automatikus e-mail",
+    "timelineWaited": "Várakozás: {duration}",
+    "timelineWaiting": "Várakozik: {duration}",
+    "timelineDelay": "Késleltetés",
+    "timelineConditionChecked": "Feltétel ellenőrizve",
+    "timelineStepCompleted": "{step}. lépés befejezve",
+    "timelineCompletedSequence": "{name} befejezte a sorozatot",
+    "timelineExitedSequence": "{name} kilépett a sorozatból",
+    "timelineSequenceFailed": "A sorozat meghiúsult: {message}",
+    "timelineSequenceFailedNoMsg": "A sorozat meghiúsult",
+    "timelinePaused": "{name} szüneteltetve lett"
   },
   "notes": {
     "title": "Megjegyzések",
@@ -635,7 +681,37 @@
     "noMessages": "Még nincsenek üzenetek. Kezdjen beszélgetést erről a rekordról.",
     "messagePlaceholder": "Írjon üzenetet...",
     "send": "Küldés",
-    "sendFailed": "Az üzenet küldése sikertelen"
+    "sendFailed": "Az üzenet küldése sikertelen",
+    "panel": {
+      "website": "Weboldal",
+      "name": "Név",
+      "firstName": "Utónév",
+      "lastName": "Vezetéknév",
+      "title": "Cím",
+      "department": "Részleg",
+      "notes": "Megjegyzések",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "mobile": "Mobil",
+      "owner": "Tulajdonos",
+      "manager": "Vezető",
+      "tags": "Címkék",
+      "industry": "Iparág",
+      "status": "Állapot",
+      "vat": "ÁFA",
+      "registrationNumber": "Cégjegyzékszám",
+      "employees": "Munkavállalók",
+      "lifecycle": "Életciklus",
+      "language": "Nyelv",
+      "linkedin": "LinkedIn",
+      "address": "Cím",
+      "setField": "{label} megadása…",
+      "chatPlaceholder": "Írjon üzenetet...",
+      "moreActions": "További műveletek",
+      "composeEmail": "E-mail írása",
+      "moreTabs": "További lapok",
+      "moreCount": "+{count} további"
+    }
   },
   "members": {
     "search": "Tagok keresése...",

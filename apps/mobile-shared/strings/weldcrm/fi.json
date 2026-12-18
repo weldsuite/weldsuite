@@ -39,7 +39,8 @@
     "yes": "Kyllä",
     "no": "Ei",
     "done": "Valmis",
-    "remove": "Poista"
+    "remove": "Poista",
+    "filter": "Suodata"
   },
   "validation": {
     "required": "{field} on pakollinen",
@@ -55,7 +56,9 @@
     "companies": "Yritykset",
     "people": "Henkilöt",
     "tasks": "Tehtävät",
-    "more": "Lisää"
+    "more": "Lisää",
+    "deals": "Kaupat",
+    "sequences": "Numerosarjat"
   },
   "status": {
     "active": "Aktiivinen",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Yhteystietojen lataus epäonnistui",
     "actionsFor": "Toiminnot: {name}",
-    "deleteFailed": "Poisto epäonnistui"
+    "deleteFailed": "Poisto epäonnistui",
+    "allCompanies": "Kaikki yritykset",
+    "allPeople": "Kaikki henkilöt",
+    "manageLists": "Manage lists",
+    "removeFromList": "Poista luettelosta",
+    "columnCompany": "Yritys",
+    "columnName": "Nimi",
+    "columnTitle": "Otsikko",
+    "columnEmail": "Sähköposti",
+    "columnPhone": "Puhelin",
+    "columnIndustry": "Toimiala",
+    "columnStatus": "Tila",
+    "columnDomains": "Verkkotunnukset",
+    "columnLocation": "Ensisijainen sijainti"
   },
   "person": {
     "title": "Henkilö",
@@ -362,7 +378,14 @@
     "updateFailed": "Tehtävän päivitys epäonnistui",
     "deleteFailed": "Tehtävän poisto epäonnistui",
     "markDone": "Merkitse tehtävä tehdyksi",
-    "markNotDone": "Merkitse tehtävä tekemättömäksi"
+    "markNotDone": "Merkitse tehtävä tekemättömäksi",
+    "fieldNumber": "Numero",
+    "history": "Historia",
+    "duplicate": "Monista",
+    "copyTitle": "{title} (kopio)",
+    "duplicatedToast": "Tehtävä kopioitu",
+    "duplicateFailed": "Tehtävän kopiointi epäonnistui",
+    "assigneesLabel": "Vastuuhenkilöt"
   },
   "lists": {
     "title": "Luettelot",
@@ -496,7 +519,30 @@
     "unenrollTitle": "Poista henkilön ilmoittautuminen",
     "unenrollMessage": "Poistetaanko henkilön {name} ilmoittautuminen? Hän ei saa enää sähköposteja tästä sekvenssistä.",
     "unenrolledToast": "{name} poistettu sekvenssistä",
-    "unenrollFailed": "Liittämisen peruutus epäonnistui"
+    "unenrollFailed": "Liittämisen peruutus epäonnistui",
+    "viewPerson": "View person",
+    "enrollAgain": "Ilmoita uudelleen mukaan",
+    "enrolledAgainToast": "{name} ilmoitettu uudelleen mukaan",
+    "enrollAgainAlready": "{name} on jo tässä sarjassa",
+    "enrollAgainFailed": "Henkilön ilmoittaminen uudelleen mukaan epäonnistui",
+    "activity": "Toiminta",
+    "nowWaitingFor": "Odottaa {duration}",
+    "nowWaiting": "Odottaa",
+    "nowSendingEmail": "Lähetetään sähköpostia",
+    "nowCheckingCondition": "Tarkistetaan ehtoa",
+    "nowRunning": "Käsittelyssä",
+    "timelineEnrolled": "ilmoitettiin mukaan",
+    "timelineAutomatedEmail": "Automaattinen sähköposti",
+    "timelineWaited": "Odotettiin {duration}",
+    "timelineWaiting": "Odottaa {duration}",
+    "timelineDelay": "Viive",
+    "timelineConditionChecked": "Ehto tarkistettu",
+    "timelineStepCompleted": "Vaihe {step} suoritettu",
+    "timelineCompletedSequence": "{name} suoritti sarjan",
+    "timelineExitedSequence": "{name} poistui sarjasta",
+    "timelineSequenceFailed": "Sarja epäonnistui: {message}",
+    "timelineSequenceFailedNoMsg": "Sarja epäonnistui",
+    "timelinePaused": "{name} keskeytettiin"
   },
   "notes": {
     "title": "Muistiinpanot",
@@ -635,7 +681,37 @@
     "noMessages": "Ei vielä viestejä. Aloita keskustelu tästä tietueesta.",
     "messagePlaceholder": "Kirjoita viesti...",
     "send": "Lähetä",
-    "sendFailed": "Viestin lähetys epäonnistui"
+    "sendFailed": "Viestin lähetys epäonnistui",
+    "panel": {
+      "website": "Verkkosivusto",
+      "name": "Nimi",
+      "firstName": "Etunimi",
+      "lastName": "Sukunimi",
+      "title": "Otsikko",
+      "department": "Osasto",
+      "notes": "Muistiinpanot",
+      "email": "Sähköposti",
+      "phone": "Puhelin",
+      "mobile": "Matkapuhelin",
+      "owner": "Omistaja",
+      "manager": "Esihenkilö",
+      "tags": "Tunnisteet",
+      "industry": "Toimiala",
+      "status": "Tila",
+      "vat": "ALV",
+      "registrationNumber": "Y-tunnus",
+      "employees": "Työntekijät",
+      "lifecycle": "Elinkaari",
+      "language": "Kieli",
+      "linkedin": "LinkedIn",
+      "address": "Osoite",
+      "setField": "Aseta {label}…",
+      "chatPlaceholder": "Kirjoita viesti...",
+      "moreActions": "Lisää toimintoja",
+      "composeEmail": "Kirjoita sähköposti",
+      "moreTabs": "Lisää välilehtiä",
+      "moreCount": "+{count} lisää"
+    }
   },
   "members": {
     "search": "Hae jäseniä...",

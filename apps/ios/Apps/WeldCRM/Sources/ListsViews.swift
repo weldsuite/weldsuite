@@ -26,7 +26,7 @@ private struct ListTile: View {
     let kind: RecordKind
 
     var body: some View {
-        Image(systemName: kind == .company ? "building.2" : "person")
+        LucideIcon(kind == .company ? "lucide-building" : "lucide-user")
             .font(.system(size: 17))
             .foregroundStyle(listTileIcon)
             .frame(width: 38, height: 38)
@@ -78,8 +78,8 @@ struct ListsView: View {
                     subtitle: list.description.map { "\(count) · \($0)" } ?? count,
                     tag: "list-row",
                     actions: [
-                        SheetAction(CRMStrings.listsRename, tag: "list-rename", systemImage: "pencil") { renaming = list },
-                        SheetAction(CRMStrings.listsDeleteList, tag: "list-delete", destructive: true, systemImage: "trash") { deleting = list },
+                        SheetAction(CRMStrings.listsRename, tag: "list-rename", icon: "lucide-pencil") { renaming = list },
+                        SheetAction(CRMStrings.listsDeleteList, tag: "list-delete", destructive: true, icon: "lucide-trash-2") { deleting = list },
                     ],
                     onClick: { open(list) }
                 ) {
@@ -92,7 +92,7 @@ struct ListsView: View {
                 Button {
                     creating = true
                 } label: {
-                    Image(systemName: "plus")
+                    LucideIcon("lucide-plus")
                 }
                 .accessibilityLabel(CRMStrings.listsAdd)
                 .tagged("list-new")
@@ -349,7 +349,7 @@ struct ListDetailView: View {
                                 Button {
                                     removing = member
                                 } label: {
-                                    Image(systemName: "xmark")
+                                    LucideIcon("lucide-x")
                                         .font(.system(size: 15, weight: .medium))
                                         .foregroundStyle(Tokens.Palette.mutedForeground)
                                         .frame(width: 32, height: 32)
@@ -370,14 +370,14 @@ struct ListDetailView: View {
                     Button {
                         picking = true
                     } label: {
-                        Image(systemName: "plus")
+                        LucideIcon("lucide-plus")
                     }
                     .accessibilityLabel(CRMStrings.listsAddMember)
                     .tagged("list-add-member")
                     Button {
                         menuOpen = true
                     } label: {
-                        Image(systemName: "ellipsis.circle")
+                        LucideIcon("lucide-ellipsis")
                     }
                     .accessibilityLabel(CRMStrings.listsActionsFor(name: title))
                     .tagged("list-actions")

@@ -39,7 +39,8 @@
     "yes": "Já",
     "no": "Nei",
     "done": "Lokið",
-    "remove": "Fjarlægja"
+    "remove": "Fjarlægja",
+    "filter": "Sía"
   },
   "validation": {
     "required": "{field} er áskilið",
@@ -55,7 +56,9 @@
     "companies": "Fyrirtæki",
     "people": "Fólk",
     "tasks": "Verk",
-    "more": "Meira"
+    "more": "Meira",
+    "deals": "Samningar",
+    "sequences": "Númeraraðir"
   },
   "status": {
     "active": "Virkt",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Ekki tókst að hlaða tengiliðum",
     "actionsFor": "Aðgerðir fyrir {name}",
-    "deleteFailed": "Ekki tókst að eyða"
+    "deleteFailed": "Ekki tókst að eyða",
+    "allCompanies": "Öll fyrirtæki",
+    "allPeople": "Allt fólk",
+    "manageLists": "Manage lists",
+    "removeFromList": "Fjarlægja af lista",
+    "columnCompany": "Fyrirtæki",
+    "columnName": "Nafn",
+    "columnTitle": "Titill",
+    "columnEmail": "Netfang",
+    "columnPhone": "Sími",
+    "columnIndustry": "Atvinnugrein",
+    "columnStatus": "Staða",
+    "columnDomains": "Lén",
+    "columnLocation": "Aðalstaðsetning"
   },
   "person": {
     "title": "Einstaklingur",
@@ -362,7 +378,14 @@
     "updateFailed": "Ekki tókst að uppfæra verk",
     "deleteFailed": "Ekki tókst að eyða verki",
     "markDone": "Merkja verk sem lokið",
-    "markNotDone": "Merkja verk sem ólokið"
+    "markNotDone": "Merkja verk sem ólokið",
+    "fieldNumber": "Númer",
+    "history": "Saga",
+    "duplicate": "Afrita",
+    "copyTitle": "{title} (afrit)",
+    "duplicatedToast": "Verk afritað",
+    "duplicateFailed": "Ekki tókst að afrita verk",
+    "assigneesLabel": "Umsjónarmenn"
   },
   "lists": {
     "title": "Listar",
@@ -496,7 +519,30 @@
     "unenrollTitle": "Afskrá einstakling",
     "unenrollMessage": "Afskrá {name}? Viðkomandi fær ekki fleiri tölvupósta úr þessari röð.",
     "unenrolledToast": "{name} afskráð/ur",
-    "unenrollFailed": "Ekki tókst að afskrá"
+    "unenrollFailed": "Ekki tókst að afskrá",
+    "viewPerson": "View person",
+    "enrollAgain": "Skrá aftur",
+    "enrolledAgainToast": "{name} skráð(ur) aftur",
+    "enrollAgainAlready": "{name} er þegar í þessari runu",
+    "enrollAgainFailed": "Ekki tókst að skrá manneskju aftur",
+    "activity": "Virkni",
+    "nowWaitingFor": "Bíður {duration}",
+    "nowWaiting": "Bíður",
+    "nowSendingEmail": "Sendi tölvupóst",
+    "nowCheckingCondition": "Athuga skilyrði",
+    "nowRunning": "Í vinnslu",
+    "timelineEnrolled": "var skráð(ur)",
+    "timelineAutomatedEmail": "Sjálfvirkur tölvupóstur",
+    "timelineWaited": "Beið í {duration}",
+    "timelineWaiting": "Bíður {duration}",
+    "timelineDelay": "Töf",
+    "timelineConditionChecked": "Skilyrði athugað",
+    "timelineStepCompleted": "Skrefi {step} lokið",
+    "timelineCompletedSequence": "{name} lauk rununni",
+    "timelineExitedSequence": "{name} fór úr rununni",
+    "timelineSequenceFailed": "Runa mistókst: {message}",
+    "timelineSequenceFailedNoMsg": "Runa mistókst",
+    "timelinePaused": "{name} var sett(ur) í bið"
   },
   "notes": {
     "title": "Athugasemdir",
@@ -635,7 +681,37 @@
     "noMessages": "Engin skilaboð enn. Hefðu samtal um þessa færslu.",
     "messagePlaceholder": "Skrifaðu skilaboð...",
     "send": "Senda",
-    "sendFailed": "Ekki tókst að senda skilaboðin"
+    "sendFailed": "Ekki tókst að senda skilaboðin",
+    "panel": {
+      "website": "Vefsvæði",
+      "name": "Nafn",
+      "firstName": "Fornafn",
+      "lastName": "Eftirnafn",
+      "title": "Titill",
+      "department": "Deild",
+      "notes": "Athugasemdir",
+      "email": "Netfang",
+      "phone": "Sími",
+      "mobile": "Farsími",
+      "owner": "Eigandi",
+      "manager": "Stjórnandi",
+      "tags": "Merki",
+      "industry": "Atvinnugrein",
+      "status": "Staða",
+      "vat": "VSK",
+      "registrationNumber": "Skr.nr.",
+      "employees": "Starfsmenn",
+      "lifecycle": "Lífsferill",
+      "language": "Tungumál",
+      "linkedin": "LinkedIn",
+      "address": "Heimilisfang",
+      "setField": "Stilla {label}…",
+      "chatPlaceholder": "Skrifaðu skilaboð...",
+      "moreActions": "Fleiri aðgerðir",
+      "composeEmail": "Skrifa tölvupóst",
+      "moreTabs": "Fleiri flipar",
+      "moreCount": "+{count} í viðbót"
+    }
   },
   "members": {
     "search": "Leita að meðlimum...",

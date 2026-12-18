@@ -349,7 +349,7 @@ final class CRMNavigatorTests: XCTestCase {
         let navigator = CRMNavigator()
         navigator.open(.deal(id: "opp_1"))
         navigator.open(.deal(id: "opp_1"))
-        XCTAssertEqual(navigator.paths[.home], [.deal(id: "opp_1")])
+        XCTAssertEqual(navigator.paths[.tasks], [.deal(id: "opp_1")])
     }
 
     @MainActor
@@ -358,11 +358,11 @@ final class CRMNavigatorTests: XCTestCase {
         navigator.open(.lists)
         navigator.open(.newCompany)
         navigator.replace(.company(id: "comp_1", name: "Acme"))
-        XCTAssertEqual(navigator.paths[.home], [.lists, .company(id: "comp_1", name: "Acme")])
+        XCTAssertEqual(navigator.paths[.tasks], [.lists, .company(id: "comp_1", name: "Acme")])
         navigator.back()
-        XCTAssertEqual(navigator.paths[.home], [.lists])
+        XCTAssertEqual(navigator.paths[.tasks], [.lists])
         navigator.back()
         navigator.back()
-        XCTAssertEqual(navigator.paths[.home], [])
+        XCTAssertEqual(navigator.paths[.tasks], [])
     }
 }

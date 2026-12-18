@@ -867,13 +867,26 @@ final class CRMStore {
         }
     }
 
+    /// Read by hand: a step's `config` (a delay's length) is free-form JSON the spec leaves out.
     func sequence(_ id: String) async throws -> CRMSequence {
-        try await run { client in
-            switch try await client.getSequence(path: .init(id: id)) {
-            case let .ok(ok): return Self.sequence(try ok.body.json.data)
-            case let .default(status, response): throw Self.failure(status, try? response.body.json)
-            }
+        let data = try await raw.send("GET", "api/sequences/\(CRMRaw.segment(id))")
+        var sequence = Self.sequence(try CRMRaw.decode(Components.Schemas.SequenceResponse.self, data).data)
+        let rows = (CRMRaw.object(data)?["data"] as? [String: Any])?["steps"] as? [Any] ?? []
+        sequence.steps = rows.map { Self.sequenceStep($0 as? [String: Any] ?? [:]) }
+        return sequence
+    }
+
+    /// One person's enrollment as it is now. There's no read of one, so the
+    /// sequence's people are searched for it (by `search`, the email or name).
+    func enrollment(sequenceId: String, id: String, search: String?) async throws -> SequenceEnrollment? {
+        var cursor: String?
+        for _ in 0 ..< 5 {
+            let page = try await enrollments(sequenceId, search: search, cursor: cursor, status: nil, limit: 100)
+            if let hit = page.items.first(where: { $0.id == id }) { return hit }
+            guard page.hasMore, let next = page.cursor else { return nil }
+            cursor = next
         }
+        return nil
     }
 
     func enrollments(_ id: String, search: String?, cursor: String?, status: String?, limit: Int = CRMLogic.pageSize) async throws -> Page<SequenceEnrollment> {
@@ -1105,9 +1118,9 @@ final class CRMStore {
         changed()
     }
 
-    /// The record's history (up to 100 entries), each change as one short line.
-    func auditLog(_ record: RecordRef) async throws -> [AuditItem] {
-        let data = try await raw.send("GET", "api/audit-logs/\(CRMRaw.segment(record.kind.rawValue))/\(CRMRaw.segment(record.id))?limit=100")
+    /// A record's or a task's history (up to 100 entries), each change as one short line.
+    func auditLog(_ entity: EntityRef) async throws -> [AuditItem] {
+        let data = try await raw.send("GET", "api/audit-logs/\(CRMRaw.segment(entity.type))/\(CRMRaw.segment(entity.id))?limit=100")
         let rows = try CRMRaw.decode(Components.Schemas.AuditEntryList.self, data).data
         let raws = CRMRaw.object(data)?["data"] as? [Any] ?? []
         return rows.enumerated().map { index, row in
@@ -1131,11 +1144,11 @@ final class CRMStore {
         }
     }
 
-    /// The record's chat: no channel before its first message.
-    func chat(_ record: RecordRef) async throws -> RecordChat {
+    /// A record's or a task's chat: no channel before its first message.
+    func chat(_ entity: EntityRef) async throws -> RecordChat {
         try await run { client in
             let found: Components.Schemas.RecordChannel?
-            switch try await client.getRecordChannel(path: .init(entityType: record.kind.rawValue, entityId: record.id)) {
+            switch try await client.getRecordChannel(path: .init(entityType: entity.type, entityId: entity.id)) {
             case let .ok(ok): found = try ok.body.json.data?.value1
             case let .default(status, response): throw Self.failure(status, try? response.body.json)
             }
@@ -1154,11 +1167,11 @@ final class CRMStore {
         }
     }
 
-    /// Writes in the record's chat (the first message makes it); the chat's id.
-    func sendChat(_ record: RecordRef, content: String) async throws -> String {
+    /// Writes in a record's or a task's chat (the first message makes it); the chat's id.
+    func sendChat(_ entity: EntityRef, content: String) async throws -> String {
         let channelId = try await run { client -> String in
             switch try await client.postRecordChatMessage(
-                path: .init(entityType: record.kind.rawValue, entityId: record.id),
+                path: .init(entityType: entity.type, entityId: entity.id),
                 body: .json(.init(content: content))
             ) {
             case let .created(created): return try created.body.json.data.channel.id
@@ -1447,8 +1460,38 @@ final class CRMStore {
             currentStepIndex: row.currentStepIndex ?? 0,
             totalSteps: row.totalSteps ?? 0,
             enrolledAt: CRMLogic.text(row.enrolledAt),
-            errorMessage: CRMLogic.text(row.errorMessage)
+            errorMessage: CRMLogic.text(row.errorMessage),
+            completedAt: CRMLogic.text(row.completedAt),
+            pausedAt: CRMLogic.text(row.pausedAt),
+            unenrolledAt: CRMLogic.text(row.unenrolledAt),
+            failedAt: CRMLogic.text(row.failedAt)
         )
+    }
+
+    /// A step as the engine reads it (`getStepKind`, `getDelaySeconds` in the
+    /// platform): a delay's length is its first positive `days`, `hours`,
+    /// `minutes` or `seconds`, a number or a string of one.
+    nonisolated static func sequenceStep(_ row: [String: Any]) -> SequenceStepInfo {
+        let kind: SequenceStepInfo.Kind
+        switch row["type"] as? String {
+        case "send_email": kind = .email
+        case "delay": kind = .delay
+        case "condition": kind = .condition
+        default: kind = .other
+        }
+        var seconds = 0
+        if kind == .delay, let config = row["config"] as? [String: Any] {
+            for (field, size) in [("days", 86_400), ("hours", 3_600), ("minutes", 60), ("seconds", 1)] {
+                let value = config[field]
+                let amount = (value as? NSNumber)?.doubleValue ?? Double((value as? String)?.trimmingCharacters(in: .whitespaces) ?? "") ?? 0
+                if amount > 0 {
+                    seconds = Int(amount * Double(size))
+                    break
+                }
+            }
+        }
+        let name = (row["name"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return SequenceStepInfo(kind: kind, name: name?.isEmpty == false ? name : nil, delaySeconds: seconds)
     }
 
     // MARK: Payloads (the app's → what the server takes)

@@ -547,8 +547,8 @@ private struct MetaRowActions: ViewModifier {
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                     ForEach(actions.reversed()) { action in
                         Button(action: action.onClick) {
-                            if let image = action.systemImage {
-                                Label(action.label, systemImage: image)
+                            if let image = action.icon {
+                                Label(action.label, image: image)
                             } else {
                                 Text(action.label)
                             }
@@ -560,8 +560,8 @@ private struct MetaRowActions: ViewModifier {
                 .contextMenu {
                     ForEach(actions) { action in
                         Button(role: action.destructive ? .destructive : nil, action: action.onClick) {
-                            if let image = action.systemImage {
-                                Label(action.label, systemImage: image)
+                            if let image = action.icon {
+                                Label(action.label, image: image)
                             } else {
                                 Text(action.label)
                             }

@@ -39,7 +39,8 @@
     "yes": "Iva",
     "no": "Le",
     "done": "Magħmul",
-    "remove": "Neħħi"
+    "remove": "Neħħi",
+    "filter": "Iffiltra"
   },
   "validation": {
     "required": "{field} huwa obbligatorju",
@@ -55,7 +56,9 @@
     "companies": "Kumpaniji",
     "people": "Nies",
     "tasks": "Kompiti",
-    "more": "Aktar"
+    "more": "Aktar",
+    "deals": "Ftehimiet",
+    "sequences": "Sekwenzi"
   },
   "status": {
     "active": "Attiv",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Il-kuntatti ma setgħux jitgħabbew",
     "actionsFor": "Azzjonijiet għal {name}",
-    "deleteFailed": "It-tħassir falla"
+    "deleteFailed": "It-tħassir falla",
+    "allCompanies": "Il-kumpaniji kollha",
+    "allPeople": "In-nies kollha",
+    "manageLists": "Manage lists",
+    "removeFromList": "Neħħi mil-lista",
+    "columnCompany": "Kumpanija",
+    "columnName": "Isem",
+    "columnTitle": "Titlu",
+    "columnEmail": "Email",
+    "columnPhone": "Telefon",
+    "columnIndustry": "Industrija",
+    "columnStatus": "Status",
+    "columnDomains": "Dominji",
+    "columnLocation": "Lokazzjoni primarja"
   },
   "person": {
     "title": "Persuna",
@@ -362,7 +378,14 @@
     "updateFailed": "Ma setax jiġi aġġornat il-kompitu",
     "deleteFailed": "Ma setax jitħassar il-kompitu",
     "markDone": "Immarka l-kompitu bħala magħmul",
-    "markNotDone": "Immarka l-kompitu bħala mhux magħmul"
+    "markNotDone": "Immarka l-kompitu bħala mhux magħmul",
+    "fieldNumber": "Numru",
+    "history": "Storja",
+    "duplicate": "Duplika",
+    "copyTitle": "{title} (kopja)",
+    "duplicatedToast": "Il-kompitu ġie duplikat",
+    "duplicateFailed": "Ma setax jiġi duplikat il-kompitu",
+    "assigneesLabel": "Assenjati"
   },
   "lists": {
     "title": "Listi",
@@ -508,7 +531,30 @@
     "unenrollTitle": "Neħħi r-reġistrazzjoni tal-persuna",
     "unenrollMessage": "Tneħħi r-reġistrazzjoni ta' {name}? Ma jirċievi l-ebda email oħra minn din is-sekwenza.",
     "unenrolledToast": "Ir-reġistrazzjoni ta' {name} tneħħiet",
-    "unenrollFailed": "Ma stajniex innaqqsu r-reġistrazzjoni"
+    "unenrollFailed": "Ma stajniex innaqqsu r-reġistrazzjoni",
+    "viewPerson": "View person",
+    "enrollAgain": "Irreġistra mill-ġdid",
+    "enrolledAgainToast": "{name} reġa' ġie rreġistrat",
+    "enrollAgainAlready": "{name} diġà qiegħed f'din is-sekwenza",
+    "enrollAgainFailed": "Ir-reġistrazzjoni mill-ġdid tal-persuna falliet",
+    "activity": "Attività",
+    "nowWaitingFor": "Qed jistenna {duration}",
+    "nowWaiting": "Qed jistenna",
+    "nowSendingEmail": "Qed jibgħat email",
+    "nowCheckingCondition": "Qed jiċċekkja l-kundizzjoni",
+    "nowRunning": "Għaddej",
+    "timelineEnrolled": "ġie rreġistrat",
+    "timelineAutomatedEmail": "Email awtomatiku",
+    "timelineWaited": "Stenna {duration}",
+    "timelineWaiting": "Qed jistenna {duration}",
+    "timelineDelay": "Dewmien",
+    "timelineConditionChecked": "Kundizzjoni ċċekkjata",
+    "timelineStepCompleted": "Il-pass {step} tlesta",
+    "timelineCompletedSequence": "{name} temm is-sekwenza",
+    "timelineExitedSequence": "{name} ħareġ mis-sekwenza",
+    "timelineSequenceFailed": "Is-sekwenza falliet: {message}",
+    "timelineSequenceFailedNoMsg": "Is-sekwenza falliet",
+    "timelinePaused": "{name} ġie sospiż"
   },
   "notes": {
     "title": "Noti",
@@ -650,7 +696,37 @@
     "noMessages": "Għad m'hemm l-ebda messaġġ. Ibda l-konversazzjoni dwar dan ir-rekord.",
     "messagePlaceholder": "Ikteb messaġġ...",
     "send": "Ibgħat",
-    "sendFailed": "Ma stajniex nibagħtu l-messaġġ"
+    "sendFailed": "Ma stajniex nibagħtu l-messaġġ",
+    "panel": {
+      "website": "Websajt",
+      "name": "Isem",
+      "firstName": "Isem",
+      "lastName": "Kunjom",
+      "title": "Titlu",
+      "department": "Dipartiment",
+      "notes": "Noti",
+      "email": "Email",
+      "phone": "Telefon",
+      "mobile": "Mowbajl",
+      "owner": "Sid",
+      "manager": "Maniġer",
+      "tags": "Tags",
+      "industry": "Industrija",
+      "status": "Status",
+      "vat": "VAT",
+      "registrationNumber": "Nru tar-reġ.",
+      "employees": "Impjegati",
+      "lifecycle": "Ċiklu tal-ħajja",
+      "language": "Lingwa",
+      "linkedin": "LinkedIn",
+      "address": "Indirizz",
+      "setField": "Issettja {label}…",
+      "chatPlaceholder": "Ikteb messaġġ...",
+      "moreActions": "Aktar azzjonijiet",
+      "composeEmail": "Ikteb email",
+      "moreTabs": "Aktar tabs",
+      "moreCount": "+{count} oħra"
+    }
   },
   "members": {
     "search": "Fittex membri...",

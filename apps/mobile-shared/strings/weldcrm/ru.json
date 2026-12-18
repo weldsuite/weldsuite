@@ -39,7 +39,8 @@
     "yes": "Да",
     "no": "Нет",
     "done": "Готово",
-    "remove": "Удалить"
+    "remove": "Удалить",
+    "filter": "Фильтр"
   },
   "validation": {
     "required": "Поле «{field}» обязательно",
@@ -55,7 +56,9 @@
     "companies": "Компании",
     "people": "Люди",
     "tasks": "Задачи",
-    "more": "Ещё"
+    "more": "Ещё",
+    "deals": "Сделки",
+    "sequences": "Нумерация"
   },
   "status": {
     "active": "Активен",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Не удалось загрузить контакты",
     "actionsFor": "Действия с {name}",
-    "deleteFailed": "Не удалось удалить"
+    "deleteFailed": "Не удалось удалить",
+    "allCompanies": "Все компании",
+    "allPeople": "Все контакты",
+    "manageLists": "Manage lists",
+    "removeFromList": "Удалить из списка",
+    "columnCompany": "Компания",
+    "columnName": "Название",
+    "columnTitle": "Заголовок",
+    "columnEmail": "Email",
+    "columnPhone": "Телефон",
+    "columnIndustry": "Отрасль",
+    "columnStatus": "Статус",
+    "columnDomains": "Домены",
+    "columnLocation": "Основное местоположение"
   },
   "person": {
     "title": "Физическое лицо",
@@ -362,7 +378,14 @@
     "updateFailed": "Не удалось обновить задачу",
     "deleteFailed": "Не удалось удалить задачу",
     "markDone": "Отметить задачу как выполненную",
-    "markNotDone": "Отметить задачу как невыполненную"
+    "markNotDone": "Отметить задачу как невыполненную",
+    "fieldNumber": "Номер",
+    "history": "История",
+    "duplicate": "Дублировать",
+    "copyTitle": "{title} (копия)",
+    "duplicatedToast": "Задача продублирована",
+    "duplicateFailed": "Не удалось продублировать задачу",
+    "assigneesLabel": "Исполнители"
   },
   "lists": {
     "title": "Списки",
@@ -504,7 +527,30 @@
     "unenrollTitle": "Исключить из последовательности",
     "unenrollMessage": "Исключить {name} из последовательности? Он больше не будет получать письма из неё.",
     "unenrolledToast": "{name} исключён из последовательности",
-    "unenrollFailed": "Не удалось отписать от последовательности"
+    "unenrollFailed": "Не удалось отписать от последовательности",
+    "viewPerson": "View person",
+    "enrollAgain": "Зачислить снова",
+    "enrolledAgainToast": "{name} зачислен снова",
+    "enrollAgainAlready": "{name} уже в этой последовательности",
+    "enrollAgainFailed": "Не удалось зачислить человека снова",
+    "activity": "Активность",
+    "nowWaitingFor": "Ожидание: {duration}",
+    "nowWaiting": "Ожидание",
+    "nowSendingEmail": "Отправка письма",
+    "nowCheckingCondition": "Проверка условия",
+    "nowRunning": "В работе",
+    "timelineEnrolled": "зачислен",
+    "timelineAutomatedEmail": "Автоматическое письмо",
+    "timelineWaited": "Ожидание: {duration}",
+    "timelineWaiting": "Ожидание: {duration}",
+    "timelineDelay": "Задержка",
+    "timelineConditionChecked": "Условие проверено",
+    "timelineStepCompleted": "Шаг {step} выполнен",
+    "timelineCompletedSequence": "{name} завершил последовательность",
+    "timelineExitedSequence": "{name} вышел из последовательности",
+    "timelineSequenceFailed": "Ошибка последовательности: {message}",
+    "timelineSequenceFailedNoMsg": "Ошибка последовательности",
+    "timelinePaused": "{name} приостановлен"
   },
   "notes": {
     "title": "Примечания",
@@ -645,7 +691,37 @@
     "noMessages": "Сообщений пока нет. Начните обсуждение по этой записи.",
     "messagePlaceholder": "Напишите сообщение...",
     "send": "Отправить",
-    "sendFailed": "Не удалось отправить сообщение"
+    "sendFailed": "Не удалось отправить сообщение",
+    "panel": {
+      "website": "Сайт",
+      "name": "Название",
+      "firstName": "Имя",
+      "lastName": "Фамилия",
+      "title": "Заголовок",
+      "department": "Отдел",
+      "notes": "Примечания",
+      "email": "Email",
+      "phone": "Телефон",
+      "mobile": "Мобильный",
+      "owner": "Владелец",
+      "manager": "Руководитель",
+      "tags": "Теги",
+      "industry": "Отрасль",
+      "status": "Статус",
+      "vat": "НДС",
+      "registrationNumber": "Рег. номер",
+      "employees": "Сотрудники",
+      "lifecycle": "Жизненный цикл",
+      "language": "Язык",
+      "linkedin": "LinkedIn",
+      "address": "Адрес",
+      "setField": "Укажите {label}…",
+      "chatPlaceholder": "Введите сообщение...",
+      "moreActions": "Другие действия",
+      "composeEmail": "Новое письмо",
+      "moreTabs": "Другие вкладки",
+      "moreCount": "ещё {count}"
+    }
   },
   "members": {
     "search": "Поиск участников...",

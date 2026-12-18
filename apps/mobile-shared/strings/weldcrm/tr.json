@@ -39,7 +39,8 @@
     "yes": "Evet",
     "no": "Hayır",
     "done": "Bitti",
-    "remove": "Kaldır"
+    "remove": "Kaldır",
+    "filter": "Filtrele"
   },
   "validation": {
     "required": "{field} zorunludur",
@@ -55,7 +56,9 @@
     "companies": "Şirketler",
     "people": "Kişiler",
     "tasks": "Görevler",
-    "more": "Daha fazla"
+    "more": "Daha fazla",
+    "deals": "Anlaşmalar",
+    "sequences": "Numara dizileri"
   },
   "status": {
     "active": "Aktif",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Kişiler yüklenemedi",
     "actionsFor": "{name} için işlemler",
-    "deleteFailed": "Silinemedi"
+    "deleteFailed": "Silinemedi",
+    "allCompanies": "Tüm şirketler",
+    "allPeople": "Tüm kişiler",
+    "manageLists": "Manage lists",
+    "removeFromList": "Listeden kaldır",
+    "columnCompany": "Şirket",
+    "columnName": "Ad",
+    "columnTitle": "Başlık",
+    "columnEmail": "E-posta",
+    "columnPhone": "Telefon",
+    "columnIndustry": "Sektör",
+    "columnStatus": "Durum",
+    "columnDomains": "Alan adları",
+    "columnLocation": "Birincil konum"
   },
   "person": {
     "title": "Kişi",
@@ -362,7 +378,14 @@
     "updateFailed": "Görev güncellenemedi",
     "deleteFailed": "Görev silinemedi",
     "markDone": "Görevi tamamlandı olarak işaretle",
-    "markNotDone": "Görevi tamamlanmadı olarak işaretle"
+    "markNotDone": "Görevi tamamlanmadı olarak işaretle",
+    "fieldNumber": "Numara",
+    "history": "Geçmiş",
+    "duplicate": "Çoğalt",
+    "copyTitle": "{title} (kopya)",
+    "duplicatedToast": "Görev çoğaltıldı",
+    "duplicateFailed": "Görev çoğaltılamadı",
+    "assigneesLabel": "Atananlar"
   },
   "lists": {
     "title": "Listeler",
@@ -496,7 +519,30 @@
     "unenrollTitle": "Kişinin kaydını sil",
     "unenrollMessage": "{name} kaydı silinsin mi? Bu diziden artık e-posta almayacak.",
     "unenrolledToast": "{name} kaydı silindi",
-    "unenrollFailed": "Kayıt iptal edilemedi"
+    "unenrollFailed": "Kayıt iptal edilemedi",
+    "viewPerson": "View person",
+    "enrollAgain": "Yeniden ekle",
+    "enrolledAgainToast": "{name} yeniden eklendi",
+    "enrollAgainAlready": "{name} zaten bu dizide",
+    "enrollAgainFailed": "Kişi yeniden eklenemedi",
+    "activity": "Etkinlik",
+    "nowWaitingFor": "{duration} bekleniyor",
+    "nowWaiting": "Bekleniyor",
+    "nowSendingEmail": "E-posta gönderiliyor",
+    "nowCheckingCondition": "Koşul kontrol ediliyor",
+    "nowRunning": "Devam ediyor",
+    "timelineEnrolled": "diziye eklendi",
+    "timelineAutomatedEmail": "Otomatik e-posta",
+    "timelineWaited": "{duration} beklendi",
+    "timelineWaiting": "{duration} bekleniyor",
+    "timelineDelay": "Gecikme",
+    "timelineConditionChecked": "Koşul kontrol edildi",
+    "timelineStepCompleted": "Adım {step} tamamlandı",
+    "timelineCompletedSequence": "{name} diziyi tamamladı",
+    "timelineExitedSequence": "{name} diziden çıktı",
+    "timelineSequenceFailed": "Dizi başarısız oldu: {message}",
+    "timelineSequenceFailedNoMsg": "Dizi başarısız oldu",
+    "timelinePaused": "{name} duraklatıldı"
   },
   "notes": {
     "title": "Notlar",
@@ -635,7 +681,37 @@
     "noMessages": "Henüz mesaj yok. Bu kayıt hakkında sohbeti başlatın.",
     "messagePlaceholder": "Mesaj yazın...",
     "send": "Gönder",
-    "sendFailed": "Mesaj gönderilemedi"
+    "sendFailed": "Mesaj gönderilemedi",
+    "panel": {
+      "website": "Web sitesi",
+      "name": "Ad",
+      "firstName": "Ad",
+      "lastName": "Soyad",
+      "title": "Başlık",
+      "department": "Departman",
+      "notes": "Notlar",
+      "email": "E-posta",
+      "phone": "Telefon",
+      "mobile": "Cep telefonu",
+      "owner": "Sahip",
+      "manager": "Yönetici",
+      "tags": "Etiketler",
+      "industry": "Sektör",
+      "status": "Durum",
+      "vat": "KDV",
+      "registrationNumber": "Kayıt no.",
+      "employees": "Çalışan sayısı",
+      "lifecycle": "Yaşam döngüsü",
+      "language": "Dil",
+      "linkedin": "LinkedIn",
+      "address": "Adres",
+      "setField": "{label} ayarla…",
+      "chatPlaceholder": "Bir mesaj yazın...",
+      "moreActions": "Diğer işlemler",
+      "composeEmail": "E-posta yaz",
+      "moreTabs": "Diğer sekmeler",
+      "moreCount": "+{count} daha"
+    }
   },
   "members": {
     "search": "Üyelerde ara...",

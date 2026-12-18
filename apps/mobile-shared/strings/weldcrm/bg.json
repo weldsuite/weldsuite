@@ -39,7 +39,8 @@
     "yes": "Да",
     "no": "Не",
     "done": "Готово",
-    "remove": "Премахване"
+    "remove": "Премахване",
+    "filter": "Филтриране"
   },
   "validation": {
     "required": "{field} е задължително",
@@ -55,7 +56,9 @@
     "companies": "Фирми",
     "people": "Хора",
     "tasks": "Задачи",
-    "more": "Още"
+    "more": "Още",
+    "deals": "Сделки",
+    "sequences": "Номерации"
   },
   "status": {
     "active": "Активна",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Контактите не можаха да бъдат заредени",
     "actionsFor": "Действия за {name}",
-    "deleteFailed": "Изтриването не успя"
+    "deleteFailed": "Изтриването не успя",
+    "allCompanies": "Всички фирми",
+    "allPeople": "Всички хора",
+    "manageLists": "Manage lists",
+    "removeFromList": "Премахване от списъка",
+    "columnCompany": "Фирма",
+    "columnName": "Име",
+    "columnTitle": "Заглавие",
+    "columnEmail": "Имейл",
+    "columnPhone": "Телефон",
+    "columnIndustry": "Сектор",
+    "columnStatus": "Състояние",
+    "columnDomains": "Домейни",
+    "columnLocation": "Основно местоположение"
   },
   "person": {
     "title": "Лице",
@@ -362,7 +378,14 @@
     "updateFailed": "Задачата не можа да се обнови",
     "deleteFailed": "Задачата не можа да се изтрие",
     "markDone": "Отбелязване на задачата като изпълнена",
-    "markNotDone": "Отбелязване на задачата като неизпълнена"
+    "markNotDone": "Отбелязване на задачата като неизпълнена",
+    "fieldNumber": "Номер",
+    "history": "История",
+    "duplicate": "Дублиране",
+    "copyTitle": "{title} (копие)",
+    "duplicatedToast": "Задачата е дублирана",
+    "duplicateFailed": "Задачата не можа да се дублира",
+    "assigneesLabel": "Изпълнители"
   },
   "lists": {
     "title": "Списъци",
@@ -496,7 +519,30 @@
     "unenrollTitle": "Отписване на човек",
     "unenrollMessage": "Да се отпише ли {name}? Няма да получава повече имейли от тази последователност.",
     "unenrolledToast": "{name} е отписан",
-    "unenrollFailed": "Неуспешно отписване"
+    "unenrollFailed": "Неуспешно отписване",
+    "viewPerson": "View person",
+    "enrollAgain": "Повторно записване",
+    "enrolledAgainToast": "{name} е записан отново",
+    "enrollAgainAlready": "{name} вече е в тази последователност",
+    "enrollAgainFailed": "Повторното записване на човека не бе успешно",
+    "activity": "Активност",
+    "nowWaitingFor": "Изчакване {duration}",
+    "nowWaiting": "Изчакване",
+    "nowSendingEmail": "Изпращане на имейл",
+    "nowCheckingCondition": "Проверка на условие",
+    "nowRunning": "В процес",
+    "timelineEnrolled": "беше записан",
+    "timelineAutomatedEmail": "Автоматичен имейл",
+    "timelineWaited": "Изчакано {duration}",
+    "timelineWaiting": "Изчакване {duration}",
+    "timelineDelay": "Забавяне",
+    "timelineConditionChecked": "Условието е проверено",
+    "timelineStepCompleted": "Стъпка {step} е завършена",
+    "timelineCompletedSequence": "{name} завърши последователността",
+    "timelineExitedSequence": "{name} излезе от последователността",
+    "timelineSequenceFailed": "Последователността е неуспешна: {message}",
+    "timelineSequenceFailedNoMsg": "Последователността е неуспешна",
+    "timelinePaused": "{name} беше поставен на пауза"
   },
   "notes": {
     "title": "Бележки",
@@ -635,7 +681,37 @@
     "noMessages": "Още няма съобщения. Започнете разговор за този запис.",
     "messagePlaceholder": "Напишете съобщение...",
     "send": "Изпрати",
-    "sendFailed": "Неуспешно изпращане на съобщението"
+    "sendFailed": "Неуспешно изпращане на съобщението",
+    "panel": {
+      "website": "Уебсайт",
+      "name": "Име",
+      "firstName": "Собствено име",
+      "lastName": "Фамилно име",
+      "title": "Заглавие",
+      "department": "Отдел",
+      "notes": "Бележки",
+      "email": "Имейл",
+      "phone": "Телефон",
+      "mobile": "Мобилен телефон",
+      "owner": "Собственик",
+      "manager": "Мениджър",
+      "tags": "Етикети",
+      "industry": "Сектор",
+      "status": "Състояние",
+      "vat": "ДДС",
+      "registrationNumber": "Рег. №",
+      "employees": "Служители",
+      "lifecycle": "Жизнен цикъл",
+      "language": "Език",
+      "linkedin": "LinkedIn",
+      "address": "Адрес",
+      "setField": "Задайте {label}…",
+      "chatPlaceholder": "Напишете съобщение...",
+      "moreActions": "Още действия",
+      "composeEmail": "Нов имейл",
+      "moreTabs": "Още раздели",
+      "moreCount": "+{count} още"
+    }
   },
   "members": {
     "search": "Търсене на членове...",

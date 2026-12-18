@@ -39,7 +39,8 @@
     "yes": "Jah",
     "no": "Ei",
     "done": "Valmis",
-    "remove": "Eemalda"
+    "remove": "Eemalda",
+    "filter": "Filtreeri"
   },
   "validation": {
     "required": "{field} on kohustuslik",
@@ -55,7 +56,9 @@
     "companies": "Ettevõtted",
     "people": "Inimesed",
     "tasks": "Ülesanded",
-    "more": "Rohkem"
+    "more": "Rohkem",
+    "deals": "Tehingud",
+    "sequences": "Numeratsioonid"
   },
   "status": {
     "active": "Aktiivne",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Kontakte ei saanud laadida",
     "actionsFor": "Toimingud: {name}",
-    "deleteFailed": "Kustutamine ebaõnnestus"
+    "deleteFailed": "Kustutamine ebaõnnestus",
+    "allCompanies": "Kõik ettevõtted",
+    "allPeople": "Kõik inimesed",
+    "manageLists": "Manage lists",
+    "removeFromList": "Eemalda loendist",
+    "columnCompany": "Ettevõte",
+    "columnName": "Nimi",
+    "columnTitle": "Pealkiri",
+    "columnEmail": "E-post",
+    "columnPhone": "Telefon",
+    "columnIndustry": "Tegevusala",
+    "columnStatus": "Olek",
+    "columnDomains": "Domeenid",
+    "columnLocation": "Peamine asukoht"
   },
   "person": {
     "title": "Isik",
@@ -362,7 +378,14 @@
     "updateFailed": "Ülesande uuendamine ebaõnnestus",
     "deleteFailed": "Ülesande kustutamine ebaõnnestus",
     "markDone": "Märgi ülesanne tehtuks",
-    "markNotDone": "Märgi ülesanne mittetehtuks"
+    "markNotDone": "Märgi ülesanne mittetehtuks",
+    "fieldNumber": "Number",
+    "history": "Ajalugu",
+    "duplicate": "Dubleeri",
+    "copyTitle": "{title} (koopia)",
+    "duplicatedToast": "Ülesanne duplitseeritud",
+    "duplicateFailed": "Ülesande duplitseerimine ebaõnnestus",
+    "assigneesLabel": "Vastutajad"
   },
   "lists": {
     "title": "Loendid",
@@ -496,7 +519,30 @@
     "unenrollTitle": "Tühista isiku registreering",
     "unenrollMessage": "Tühistada {name} registreering? Ta ei saa sellest jadast enam e-kirju.",
     "unenrolledToast": "{name} registreering tühistatud",
-    "unenrollFailed": "Registreerimise tühistamine ebaõnnestus"
+    "unenrollFailed": "Registreerimise tühistamine ebaõnnestus",
+    "viewPerson": "View person",
+    "enrollAgain": "Registreeri uuesti",
+    "enrolledAgainToast": "{name} registreeriti uuesti",
+    "enrollAgainAlready": "{name} on selles jadas juba",
+    "enrollAgainFailed": "Inimese uuesti registreerimine ebaõnnestus",
+    "activity": "Tegevus",
+    "nowWaitingFor": "Ootel {duration}",
+    "nowWaiting": "Ootel",
+    "nowSendingEmail": "E-kirja saatmine",
+    "nowCheckingCondition": "Tingimuse kontrollimine",
+    "nowRunning": "Pooleli",
+    "timelineEnrolled": "registreeriti",
+    "timelineAutomatedEmail": "Automaatne e-kiri",
+    "timelineWaited": "Oodati {duration}",
+    "timelineWaiting": "Ootel {duration}",
+    "timelineDelay": "Viivitus",
+    "timelineConditionChecked": "Tingimus kontrollitud",
+    "timelineStepCompleted": "Samm {step} lõpetatud",
+    "timelineCompletedSequence": "{name} lõpetas jada",
+    "timelineExitedSequence": "{name} väljus jadast",
+    "timelineSequenceFailed": "Jada ebaõnnestus: {message}",
+    "timelineSequenceFailedNoMsg": "Jada ebaõnnestus",
+    "timelinePaused": "{name} peatati"
   },
   "notes": {
     "title": "Märkused",
@@ -635,7 +681,37 @@
     "noMessages": "Sõnumeid veel pole. Alusta selle kirje kohta vestlust.",
     "messagePlaceholder": "Kirjuta sõnum...",
     "send": "Saada",
-    "sendFailed": "Sõnumi saatmine ebaõnnestus"
+    "sendFailed": "Sõnumi saatmine ebaõnnestus",
+    "panel": {
+      "website": "Veebisait",
+      "name": "Nimi",
+      "firstName": "Eesnimi",
+      "lastName": "Perekonnanimi",
+      "title": "Pealkiri",
+      "department": "Osakond",
+      "notes": "Märkused",
+      "email": "E-post",
+      "phone": "Telefon",
+      "mobile": "Mobiil",
+      "owner": "Omanik",
+      "manager": "Juht",
+      "tags": "Sildid",
+      "industry": "Tegevusala",
+      "status": "Olek",
+      "vat": "Käibemaks",
+      "registrationNumber": "Reg. nr",
+      "employees": "Töötajaid",
+      "lifecycle": "Elutsükkel",
+      "language": "Keel",
+      "linkedin": "LinkedIn",
+      "address": "Aadress",
+      "setField": "Määra {label}…",
+      "chatPlaceholder": "Kirjuta sõnum...",
+      "moreActions": "Veel toiminguid",
+      "composeEmail": "Koosta e-kiri",
+      "moreTabs": "Veel vahekaarte",
+      "moreCount": "+{count} veel"
+    }
   },
   "members": {
     "search": "Otsi liikmeid...",

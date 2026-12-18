@@ -39,7 +39,8 @@
     "yes": "Ja",
     "no": "Nei",
     "done": "Ferdig",
-    "remove": "Fjern"
+    "remove": "Fjern",
+    "filter": "Filtrer"
   },
   "validation": {
     "required": "{field} er obligatorisk",
@@ -55,7 +56,9 @@
     "companies": "Selskaper",
     "people": "Personer",
     "tasks": "Oppgaver",
-    "more": "Mer"
+    "more": "Mer",
+    "deals": "Avtaler",
+    "sequences": "Nummerserier"
   },
   "status": {
     "active": "Aktiv",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Kunne ikke laste inn kontakter",
     "actionsFor": "Handlinger for {name}",
-    "deleteFailed": "Kunne ikke slette"
+    "deleteFailed": "Kunne ikke slette",
+    "allCompanies": "Alle selskaper",
+    "allPeople": "Alle personer",
+    "manageLists": "Manage lists",
+    "removeFromList": "Fjern fra listen",
+    "columnCompany": "Selskap",
+    "columnName": "Navn",
+    "columnTitle": "Tittel",
+    "columnEmail": "E-post",
+    "columnPhone": "Telefon",
+    "columnIndustry": "Bransje",
+    "columnStatus": "Status",
+    "columnDomains": "Domener",
+    "columnLocation": "Hovedsted"
   },
   "person": {
     "title": "Person",
@@ -362,7 +378,14 @@
     "updateFailed": "Kunne ikke oppdatere oppgaven",
     "deleteFailed": "Kunne ikke slette oppgaven",
     "markDone": "Merk oppgaven som ferdig",
-    "markNotDone": "Merk oppgaven som ikke ferdig"
+    "markNotDone": "Merk oppgaven som ikke ferdig",
+    "fieldNumber": "Nummer",
+    "history": "Historikk",
+    "duplicate": "Dupliser",
+    "copyTitle": "{title} (kopi)",
+    "duplicatedToast": "Oppgaven er duplisert",
+    "duplicateFailed": "Kunne ikke duplisere oppgaven",
+    "assigneesLabel": "Ansvarlige"
   },
   "lists": {
     "title": "Lister",
@@ -496,7 +519,30 @@
     "unenrollTitle": "Meld av person",
     "unenrollMessage": "Melde av {name}? Vedkommende får ikke flere e-poster fra denne sekvensen.",
     "unenrolledToast": "{name} er avmeldt",
-    "unenrollFailed": "Kunne ikke avregistrere"
+    "unenrollFailed": "Kunne ikke avregistrere",
+    "viewPerson": "View person",
+    "enrollAgain": "Meld på igjen",
+    "enrolledAgainToast": "{name} er meldt på igjen",
+    "enrollAgainAlready": "{name} er allerede i denne sekvensen",
+    "enrollAgainFailed": "Kunne ikke melde personen på igjen",
+    "activity": "Aktivitet",
+    "nowWaitingFor": "Venter {duration}",
+    "nowWaiting": "Venter",
+    "nowSendingEmail": "Sender e-post",
+    "nowCheckingCondition": "Sjekker betingelse",
+    "nowRunning": "Under arbeid",
+    "timelineEnrolled": "ble meldt på",
+    "timelineAutomatedEmail": "Automatisk e-post",
+    "timelineWaited": "Ventet {duration}",
+    "timelineWaiting": "Venter {duration}",
+    "timelineDelay": "Forsinkelse",
+    "timelineConditionChecked": "Betingelse sjekket",
+    "timelineStepCompleted": "Trinn {step} fullført",
+    "timelineCompletedSequence": "{name} fullførte sekvensen",
+    "timelineExitedSequence": "{name} forlot sekvensen",
+    "timelineSequenceFailed": "Sekvensen mislyktes: {message}",
+    "timelineSequenceFailedNoMsg": "Sekvensen mislyktes",
+    "timelinePaused": "{name} ble satt på pause"
   },
   "notes": {
     "title": "Notater",
@@ -635,7 +681,37 @@
     "noMessages": "Ingen meldinger ennå. Start samtalen om denne posten.",
     "messagePlaceholder": "Skriv en melding ...",
     "send": "Send",
-    "sendFailed": "Kunne ikke sende meldingen"
+    "sendFailed": "Kunne ikke sende meldingen",
+    "panel": {
+      "website": "Nettsted",
+      "name": "Navn",
+      "firstName": "Fornavn",
+      "lastName": "Etternavn",
+      "title": "Tittel",
+      "department": "Avdeling",
+      "notes": "Notater",
+      "email": "E-post",
+      "phone": "Telefon",
+      "mobile": "Mobil",
+      "owner": "Eier",
+      "manager": "Leder",
+      "tags": "Etiketter",
+      "industry": "Bransje",
+      "status": "Status",
+      "vat": "MVA",
+      "registrationNumber": "Org.nr.",
+      "employees": "Ansatte",
+      "lifecycle": "Livssyklus",
+      "language": "Språk",
+      "linkedin": "LinkedIn",
+      "address": "Adresse",
+      "setField": "Angi {label}…",
+      "chatPlaceholder": "Skriv en melding ...",
+      "moreActions": "Flere handlinger",
+      "composeEmail": "Skriv e-post",
+      "moreTabs": "Flere faner",
+      "moreCount": "+{count} til"
+    }
   },
   "members": {
     "search": "Søk i medlemmer ...",

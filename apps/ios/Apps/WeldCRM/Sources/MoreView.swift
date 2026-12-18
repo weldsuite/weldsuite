@@ -1,41 +1,22 @@
 import SwiftUI
+import UIKit
 import WeldCore
 import WeldUI
 
-// The More tab: `ui/MoreScreen.kt` in the Android app.
+// Settings, opened from the avatar in each tab's header (the More tab is gone).
 
-/// The More tab (the Expo app's `(tabs)/more`): the CRM's other screens
-/// (deals, notes, lists, sequences), then the settings every app has (the
-/// workspace and switching it, the app lock, notifications, appearance,
-/// language, the account and sign-out). Tags `settings`, `more-deals`,
-/// `more-notes`, `more-lists`, `more-sequences`, plus those of
-/// `CommonSettingsSections`. `store` is part of the tab's fixed signature;
-/// nothing here reads it.
-struct MoreView: View {
+/// The settings every app has: the workspace and switching it, the app lock,
+/// notifications, appearance, language, the account and sign-out. Tags
+/// `settings` plus those of `CommonSettingsSections`.
+struct SettingsView: View {
     let env: AppEnvironment
-    let store: CRMStore
     let person: Person
     let workspace: WorkspaceRef
     let workspaces: [WorkspaceRef]
     @Binding var appearance: AppAppearance
-    let nav: CRMNav
 
     var body: some View {
         Form {
-            Section(CRMStrings.moreCrm) {
-                MoreLink(systemImage: "scope", label: CRMStrings.moreDeals, hint: CRMStrings.moreDealsHint, tag: "more-deals") {
-                    nav.open(.deals())
-                }
-                MoreLink(systemImage: "doc.text", label: CRMStrings.moreNotes, hint: CRMStrings.moreNotesHint, tag: "more-notes") {
-                    nav.open(.notes)
-                }
-                MoreLink(systemImage: "checklist", label: CRMStrings.moreLists, hint: CRMStrings.moreListsHint, tag: "more-lists") {
-                    nav.open(.lists)
-                }
-                MoreLink(systemImage: "paperplane", label: CRMStrings.moreSequences, hint: CRMStrings.moreSequencesHint, tag: "more-sequences") {
-                    nav.open(.sequences)
-                }
-            }
             CommonSettingsSections(
                 env: env,
                 appName: CRMStrings.appName,
@@ -46,47 +27,94 @@ struct MoreView: View {
             )
         }
         .accessibilityIdentifier("settings")
-        .navigationTitle(CRMStrings.moreTitle)
-        .navigationBarTitleDisplayMode(.large)
+        .navigationTitle(CoreStrings.settingsTitle)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
-/// A row that opens one of the CRM's screens: the platform's neutral icon
-/// square, the name, a hint and a chevron.
-private struct MoreLink: View {
-    let systemImage: String
-    let label: String
-    let hint: String
-    let tag: String
-    let action: () -> Void
+/// Who is signed in, for the avatar at the right of each tab's header.
+struct CRMAccount {
+    let env: AppEnvironment
+    let person: Person
+    let workspace: WorkspaceRef
+    let workspaces: [WorkspaceRef]
+}
 
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: Tokens.Spacing.m) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 15))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-                    .frame(width: 36, height: 36)
-                    .background(Tokens.Palette.muted, in: RoundedRectangle(cornerRadius: Tokens.Radius.medium))
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(label)
-                        .font(.inter(.body))
-                        .foregroundStyle(Tokens.Palette.foreground)
-                    Text(hint)
-                        .font(.inter(.subheadline))
-                        .foregroundStyle(Tokens.Palette.mutedForeground)
-                        .lineLimit(1)
+private struct CRMAccountKey: EnvironmentKey {
+    static let defaultValue: CRMAccount? = nil
+}
+
+extension EnvironmentValues {
+    /// Set on each tab's first screen: its header shows the avatar.
+    var crmAccount: CRMAccount? {
+        get { self[CRMAccountKey.self] }
+        set { self[CRMAccountKey.self] = newValue }
+    }
+}
+
+/// The signed-in person's avatar in a tab's header: the menu for settings,
+/// notes and the workspaces, as WeldDesk's.
+struct CRMAvatarMenu: View {
+    let account: CRMAccount
+    let nav: CRMNav
+
+    @Environment(\.displayScale) private var displayScale
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var env: AppEnvironment { account.env }
+    private var person: Person { account.person }
+    private var workspace: WorkspaceRef { account.workspace }
+    private var workspaces: [WorkspaceRef] { account.workspaces }
+
+    var body: some View { menu }
+
+    /// The avatar drawn as an image, so the toolbar sets it in a round glass button.
+    private var avatarImage: Image {
+        let renderer = ImageRenderer(content:
+            AvatarView(name: person.name ?? person.email, size: 32)
+                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .environment(\.colorScheme, colorScheme)
+        )
+        renderer.scale = displayScale
+        guard let image = renderer.uiImage else { return Image("lucide-user") }
+        return Image(uiImage: image).renderingMode(.original)
+    }
+
+    private var menu: some View {
+        Menu {
+            Section(person.email ?? person.name ?? "") {
+                Button {
+                    nav.open(.settings)
+                } label: {
+                    Label(CoreStrings.settingsTitle, image: "lucide-settings")
                 }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-                    .accessibilityHidden(true)
+                .accessibilityIdentifier("open-settings")
+                Button {
+                    nav.open(.notes)
+                } label: {
+                    Label(CRMStrings.moreNotes, image: "lucide-sticky-note")
+                }
+                .accessibilityIdentifier("open-notes")
             }
-            .contentShape(Rectangle())
+            Section(CoreStrings.settingsSwitchWorkspace) {
+                ForEach(workspaces.isEmpty ? [workspace] : workspaces) { option in
+                    Button {
+                        if option.id != workspace.id { env.chooseWorkspace(option.id) }
+                    } label: {
+                        let name = option.name.isEmpty ? CoreStrings.settingsWorkspace : option.name
+                        if option.id == workspace.id {
+                            Label(name, image: "lucide-check")
+                        } else {
+                            Text(name)
+                        }
+                    }
+                    .accessibilityIdentifier("workspace-\(option.id)")
+                }
+            }
+        } label: {
+            avatarImage
         }
-        .accessibilityElement(children: .combine)
-        .tagged(tag)
+        .accessibilityLabel(CoreStrings.settingsAccount)
+        .accessibilityIdentifier("open-account")
     }
 }

@@ -39,7 +39,8 @@
     "yes": "Так",
     "no": "Не",
     "done": "Гатова",
-    "remove": "Выдаліць"
+    "remove": "Выдаліць",
+    "filter": "Фільтр"
   },
   "validation": {
     "required": "Поле {field} абавязковае",
@@ -55,7 +56,9 @@
     "companies": "Кампаніі",
     "people": "Людзі",
     "tasks": "Задачы",
-    "more": "Яшчэ"
+    "more": "Яшчэ",
+    "deals": "Здзелкі",
+    "sequences": "Паслядоўнасці"
   },
   "status": {
     "active": "Актыўны",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Не ўдалося загрузіць кантакты",
     "actionsFor": "Дзеянні для {name}",
-    "deleteFailed": "Не ўдалося выдаліць"
+    "deleteFailed": "Не ўдалося выдаліць",
+    "allCompanies": "Усе кампаніі",
+    "allPeople": "Усе людзі",
+    "manageLists": "Manage lists",
+    "removeFromList": "Прыбраць са спіса",
+    "columnCompany": "Кампанія",
+    "columnName": "Назва",
+    "columnTitle": "Загаловак",
+    "columnEmail": "Электронная пошта",
+    "columnPhone": "Тэлефон",
+    "columnIndustry": "Галіна",
+    "columnStatus": "Статус",
+    "columnDomains": "Дамены",
+    "columnLocation": "Асноўнае месцазнаходжанне"
   },
   "person": {
     "title": "Фізічная асоба",
@@ -362,7 +378,14 @@
     "updateFailed": "Не ўдалося абнавіць задачу",
     "deleteFailed": "Не ўдалося выдаліць задачу",
     "markDone": "Пазначыць задачу выкананай",
-    "markNotDone": "Пазначыць задачу нявыкананай"
+    "markNotDone": "Пазначыць задачу нявыкананай",
+    "fieldNumber": "Нумар",
+    "history": "Гісторыя",
+    "duplicate": "Дубляваць",
+    "copyTitle": "{title} (копія)",
+    "duplicatedToast": "Задачу прадубліравана",
+    "duplicateFailed": "Не ўдалося прадубліраваць задачу",
+    "assigneesLabel": "Выканаўцы"
   },
   "lists": {
     "title": "Спісы",
@@ -504,7 +527,30 @@
     "unenrollTitle": "Выключыць чалавека",
     "unenrollMessage": "Выключыць {name}? Ён больш не будзе атрымліваць лісты з гэтай паслядоўнасці.",
     "unenrolledToast": "{name} выключаны",
-    "unenrollFailed": "Не ўдалося адключыць запіс"
+    "unenrollFailed": "Не ўдалося адключыць запіс",
+    "viewPerson": "View person",
+    "enrollAgain": "Падпісаць зноў",
+    "enrolledAgainToast": "{name} падпісаны зноў",
+    "enrollAgainAlready": "{name} ужо ў гэтай паслядоўнасці",
+    "enrollAgainFailed": "Не ўдалося падпісаць чалавека зноў",
+    "activity": "Актыўнасць",
+    "nowWaitingFor": "Чаканне: {duration}",
+    "nowWaiting": "Чаканне",
+    "nowSendingEmail": "Адпраўка ліста",
+    "nowCheckingCondition": "Праверка ўмовы",
+    "nowRunning": "У працы",
+    "timelineEnrolled": "быў падпісаны",
+    "timelineAutomatedEmail": "Аўтаматычны ліст",
+    "timelineWaited": "Чаканне: {duration}",
+    "timelineWaiting": "Чаканне: {duration}",
+    "timelineDelay": "Паўза",
+    "timelineConditionChecked": "Умова правераная",
+    "timelineStepCompleted": "Крок {step} завершаны",
+    "timelineCompletedSequence": "{name} завяршыў(-ла) паслядоўнасць",
+    "timelineExitedSequence": "{name} выйшаў(-ла) з паслядоўнасці",
+    "timelineSequenceFailed": "Збой паслядоўнасці: {message}",
+    "timelineSequenceFailedNoMsg": "Збой паслядоўнасці",
+    "timelinePaused": "Для {name} паслядоўнасць прыпынена"
   },
   "notes": {
     "title": "Нататкі",
@@ -645,7 +691,37 @@
     "noMessages": "Паведамленняў пакуль няма. Пачніце размову пра гэты запіс.",
     "messagePlaceholder": "Напішыце паведамленне...",
     "send": "Адправіць",
-    "sendFailed": "Не ўдалося адправіць паведамленне"
+    "sendFailed": "Не ўдалося адправіць паведамленне",
+    "panel": {
+      "website": "Вэбсайт",
+      "name": "Назва",
+      "firstName": "Імя",
+      "lastName": "Прозвішча",
+      "title": "Загаловак",
+      "department": "Аддзел",
+      "notes": "Нататкі",
+      "email": "Электронная пошта",
+      "phone": "Тэлефон",
+      "mobile": "Мабільны",
+      "owner": "Уладальнік",
+      "manager": "Кіраўнік",
+      "tags": "Тэгі",
+      "industry": "Галіна",
+      "status": "Статус",
+      "vat": "ПДВ",
+      "registrationNumber": "Рэг. нумар",
+      "employees": "Работнікі",
+      "lifecycle": "Жыццёвы цыкл",
+      "language": "Мова",
+      "linkedin": "LinkedIn",
+      "address": "Адрас",
+      "setField": "Задайце {label}…",
+      "chatPlaceholder": "Увядзіце паведамленне...",
+      "moreActions": "Іншыя дзеянні",
+      "composeEmail": "Стварыць ліст",
+      "moreTabs": "Іншыя ўкладкі",
+      "moreCount": "+{count} яшчэ"
+    }
   },
   "members": {
     "search": "Пошук удзельнікаў...",

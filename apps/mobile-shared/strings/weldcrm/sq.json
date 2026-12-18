@@ -39,7 +39,8 @@
     "yes": "Po",
     "no": "Jo",
     "done": "Përfundoi",
-    "remove": "Hiq"
+    "remove": "Hiq",
+    "filter": "Filtro"
   },
   "validation": {
     "required": "{field} është i detyrueshëm",
@@ -55,7 +56,9 @@
     "companies": "Kompani",
     "people": "Persona",
     "tasks": "Detyrat",
-    "more": "Më shumë"
+    "more": "Më shumë",
+    "deals": "Marrëveshje",
+    "sequences": "Sekuencat"
   },
   "status": {
     "active": "Aktive",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Kontaktet nuk mund të ngarkoheshin",
     "actionsFor": "Veprime për {name}",
-    "deleteFailed": "Fshirja dështoi"
+    "deleteFailed": "Fshirja dështoi",
+    "allCompanies": "Të gjitha kompanitë",
+    "allPeople": "Të gjithë personat",
+    "manageLists": "Manage lists",
+    "removeFromList": "Hiq nga lista",
+    "columnCompany": "Kompania",
+    "columnName": "Emri",
+    "columnTitle": "Titulli",
+    "columnEmail": "Email",
+    "columnPhone": "Telefoni",
+    "columnIndustry": "Sektori",
+    "columnStatus": "Statusi",
+    "columnDomains": "Domenet",
+    "columnLocation": "Vendndodhja kryesore"
   },
   "person": {
     "title": "Person",
@@ -362,7 +378,14 @@
     "updateFailed": "Detyra nuk u përditësua",
     "deleteFailed": "Detyra nuk u fshi",
     "markDone": "Shëno detyrën si të kryer",
-    "markNotDone": "Shëno detyrën si të pakryer"
+    "markNotDone": "Shëno detyrën si të pakryer",
+    "fieldNumber": "Numri",
+    "history": "Historiku",
+    "duplicate": "Dyfisho",
+    "copyTitle": "{title} (kopje)",
+    "duplicatedToast": "Detyra u dyfishua",
+    "duplicateFailed": "Detyra nuk u dyfishua",
+    "assigneesLabel": "Të ngarkuarit"
   },
   "lists": {
     "title": "Listat",
@@ -496,7 +519,30 @@
     "unenrollTitle": "Çregjistro personin",
     "unenrollMessage": "Të çregjistrohet {name}? Ai nuk do të marrë më e-maile nga kjo sekuencë.",
     "unenrolledToast": "{name} u çregjistrua",
-    "unenrollFailed": "Çregjistrimi dështoi"
+    "unenrollFailed": "Çregjistrimi dështoi",
+    "viewPerson": "View person",
+    "enrollAgain": "Regjistro përsëri",
+    "enrolledAgainToast": "{name} u regjistrua përsëri",
+    "enrollAgainAlready": "{name} është tashmë në këtë sekuencë",
+    "enrollAgainFailed": "Regjistrimi i përsëritur i personit dështoi",
+    "activity": "Veprimtaria",
+    "nowWaitingFor": "Në pritje {duration}",
+    "nowWaiting": "Në pritje",
+    "nowSendingEmail": "Po dërgohet email",
+    "nowCheckingCondition": "Po kontrollohet kushti",
+    "nowRunning": "Në vazhdim",
+    "timelineEnrolled": "u regjistrua",
+    "timelineAutomatedEmail": "Email i automatizuar",
+    "timelineWaited": "Pritje {duration}",
+    "timelineWaiting": "Në pritje {duration}",
+    "timelineDelay": "Vonesë",
+    "timelineConditionChecked": "Kushti u kontrollua",
+    "timelineStepCompleted": "Hapi {step} u përfundua",
+    "timelineCompletedSequence": "{name} përfundoi sekuencën",
+    "timelineExitedSequence": "{name} doli nga sekuenca",
+    "timelineSequenceFailed": "Sekuenca dështoi: {message}",
+    "timelineSequenceFailedNoMsg": "Sekuenca dështoi",
+    "timelinePaused": "{name} u vendos në pauzë"
   },
   "notes": {
     "title": "Shënime",
@@ -635,7 +681,37 @@
     "noMessages": "Ende pa mesazhe. Nisni bisedën për këtë regjistrim.",
     "messagePlaceholder": "Shkruani një mesazh...",
     "send": "Dërgo",
-    "sendFailed": "Mesazhi nuk u dërgua"
+    "sendFailed": "Mesazhi nuk u dërgua",
+    "panel": {
+      "website": "Faqja e internetit",
+      "name": "Emri",
+      "firstName": "Emri",
+      "lastName": "Mbiemri",
+      "title": "Titulli",
+      "department": "Departamenti",
+      "notes": "Shënime",
+      "email": "Email",
+      "phone": "Telefoni",
+      "mobile": "Celulari",
+      "owner": "Pronari",
+      "manager": "Menaxheri",
+      "tags": "Etiketat",
+      "industry": "Sektori",
+      "status": "Statusi",
+      "vat": "TVSH",
+      "registrationNumber": "Nr. i regjistrimit",
+      "employees": "Punonjës",
+      "lifecycle": "Cikli i jetës",
+      "language": "Gjuha",
+      "linkedin": "LinkedIn",
+      "address": "Adresa",
+      "setField": "Cakto {label}…",
+      "chatPlaceholder": "Shkruani një mesazh...",
+      "moreActions": "Më shumë veprime",
+      "composeEmail": "Shkruaj email",
+      "moreTabs": "Më shumë skeda",
+      "moreCount": "+{count} të tjera"
+    }
   },
   "members": {
     "search": "Kërko anëtarë...",

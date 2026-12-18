@@ -4,8 +4,6 @@ import WeldUI
 
 // The Companies and People tabs: `ui/ContactsScreen.kt` in the Android app.
 
-/// The web's People/Companies `filter`: a lead or a supplier is a flag on the record.
-private let contactFilters = ["all", "leads", "suppliers"]
 
 /// A company or a person as a row of the list shows it and its actions need it.
 private struct ContactListItem: Identifiable, Hashable {
@@ -13,80 +11,103 @@ private struct ContactListItem: Identifiable, Hashable {
     let name: String
     /// The job title or the industry.
     let detail: String?
-    /// The third line: an email address, a phone number or the website.
-    let meta: String?
     let status: String?
-    let isLead: Bool
-    let isSupplier: Bool
     let archived: Bool
     let email: String?
+    /// The Phone column: the direct number, as the web grid shows it.
+    let directPhone: String?
+    /// The number to call: the direct one, else the mobile.
     let phone: String?
+    /// The website as a domain: `https://acme.nl/` → `acme.nl`.
+    let domain: String?
+    /// The primary location: "City, State, Country".
+    let location: String?
 
     init(person: PersonRecord) {
         id = person.id
         name = person.name
         detail = CRMLogic.text(person.jobTitle)
-        meta = CRMLogic.text(person.email) ?? CRMLogic.text(person.phone) ?? CRMLogic.text(person.mobile)
         status = CRMLogic.text(person.status)
-        isLead = person.isLead
-        isSupplier = person.isSupplier
         archived = person.archivedAt != nil
         email = CRMLogic.text(person.email)
+        directPhone = CRMLogic.text(person.phone)
         phone = CRMLogic.text(person.phone) ?? CRMLogic.text(person.mobile)
+        domain = nil
+        location = Self.location(person.address)
+    }
+
+    /// A member of a list: what the list's answer carries (no status or flags).
+    init(member: ListMember) {
+        id = member.id
+        name = member.name
+        // The answer falls back to the email when there is no title or industry.
+        detail = member.subtitle == member.email ? nil : member.subtitle
+        status = nil
+        archived = false
+        email = member.email
+        directPhone = nil
+        phone = nil
+        domain = nil
+        location = nil
     }
 
     init(company: CompanyRecord) {
         id = company.id
         name = company.name
         detail = CRMLogic.text(company.industry)
-        meta = CRMLogic.text(company.email) ?? CRMLogic.text(company.phone) ?? CRMLogic.text(company.website)
         status = CRMLogic.text(company.status)
-        isLead = company.isLead
-        isSupplier = company.isSupplier
         archived = company.archivedAt != nil
         email = CRMLogic.text(company.email)
+        directPhone = CRMLogic.text(company.phone)
         phone = CRMLogic.text(company.phone) ?? CRMLogic.text(company.mobile)
+        domain = CRMLogic.text(company.website.map(Self.domain))
+        location = Self.location(company.address)
+    }
+
+    /// `https://acme.nl/` → `acme.nl`, the way the web grid lists domains.
+    private static func domain(_ website: String) -> String {
+        var text = website.trimmingCharacters(in: .whitespaces)
+        for scheme in ["https://", "http://"] where text.lowercased().hasPrefix(scheme) {
+            text = String(text.dropFirst(scheme.count))
+        }
+        return text.hasSuffix("/") ? String(text.dropLast()) : text
+    }
+
+    private static func location(_ address: Address?) -> String? {
+        guard let address else { return nil }
+        let parts = [address.city, address.state, address.country].compactMap { CRMLogic.text($0) }
+        return parts.isEmpty ? nil : parts.joined(separator: ", ")
     }
 }
 
-/// A status pill's colour, as the Expo list colours them.
-private func contactStatusColor(_ status: String) -> Color {
-    switch status.lowercased() {
-    case "active", "customer": return Color(argb: 0xFF10_B981)
-    case "lead": return Color(argb: 0xFF3B_82F6)
-    case "prospect": return Color(argb: 0xFFF5_9E0B)
-    case "inactive": return Color(argb: 0xFF9C_A3AF)
-    case "churned": return Color(argb: 0xFFEF_4444)
-    default: return Color(argb: 0xFF6B_7280)
-    }
-}
-
-/// The Companies and People tabs (the Expo app's `ContactsList`): a search,
-/// the web's All / Leads / Suppliers filter, the rows, more as the list
-/// scrolls, and swipe actions (and a context menu) for call, email, edit,
-/// archive and delete. Another screen can open it on a filter
-/// (`TabRequests`). Tags `contacts-search`, `filter-all|leads|suppliers`,
-/// `company-row` / `person-row`, `add-company` / `add-person`, `row-call`,
+/// The Companies and People tabs: a search, the list on display in the
+/// header's filter, and the records as the platform's grid (its default
+/// columns), more as the table scrolls, with a context menu for call, email,
+/// edit, archive and delete. Tags `contacts-search`, `company-row` / `person-row`, `add-company` / `add-person`, `row-call`,
 /// `row-email`, `row-edit`, `row-archive`, `row-delete`.
 struct ContactsView: View {
     let store: CRMStore
     let kind: RecordKind
     let requests: TabRequests
     let nav: CRMNav
+    /// The tab's search screen: the search field in the header.
+    let searching: Bool
 
-    @State private var filter: String
     @State private var list = PagedList<ContactListItem>()
     @State private var deleting: ContactListItem? = nil
+    /// The workspace's lists of this kind, for the select box in the header.
+    @State private var lists: [CRMList] = []
+    /// The list on display; nil shows every company or person.
+    @State private var chosenList: CRMList? = nil
     @Environment(\.openURL) private var openURL
 
     @MainActor
-    init(store: CRMStore, kind: RecordKind, requests: TabRequests, nav: CRMNav) {
+    init(store: CRMStore, kind: RecordKind, requests: TabRequests, nav: CRMNav, searching: Bool = false) {
         self.store = store
         self.kind = kind
         self.requests = requests
         self.nav = nav
-        let requested = kind == .person ? requests.peopleFilter : requests.companiesFilter
-        _filter = State(initialValue: requested.flatMap { contactFilters.contains($0) ? $0 : nil } ?? "all")
+        self.searching = searching
     }
 
     private var isPeople: Bool { kind == .person }
@@ -97,82 +118,86 @@ struct ContactsView: View {
     }
 
     var body: some View {
-        // A search or a filter drops the "add your first" hint.
-        let narrowed = !list.searchText.trimmed.isEmpty || filter != "all"
-        CRMPage(
-            isPeople ? CRMStrings.contactsPeople : CRMStrings.contactsCompanies,
-            large: true,
-            onRefresh: { await list.refresh() }
+        // A search or a list drops the "add your first" hint.
+        let narrowed = !list.searchText.trimmed.isEmpty || chosenList != nil
+        let title = isPeople ? CRMStrings.contactsPeople : CRMStrings.contactsCompanies
+        Group {
+            if list.items.isEmpty {
+                // Loading, failed or empty: the page's usual state rows.
+                CRMPage(title, onRefresh: { await list.refresh() }) {
+                    PagedRows(
+                        list,
+                        emptyTitle: chosenList != nil
+                            ? (isPeople ? CRMStrings.listsEmptyMembersPerson : CRMStrings.listsEmptyMembersCompany)
+                            : (isPeople ? CRMStrings.contactsEmptyPeople : CRMStrings.contactsEmptyCompanies),
+                        emptyDescription: narrowed ? nil : (isPeople ? CRMStrings.contactsEmptyPeopleHint : CRMStrings.contactsEmptyCompaniesHint)
+                    ) { (_: ContactListItem) in EmptyView() }
+                }
+            } else {
+                RecordTable(
+                    nameTitle: isPeople ? CRMStrings.contactsColumnName : CRMStrings.contactsColumnCompany,
+                    nameWidth: isPeople ? 260 : 280,
+                    name: { $0.name },
+                    // One letter for a company, first and last for a person, as on the web.
+                    initials: { isPeople ? AvatarView.initials(of: $0.name) : String($0.name.prefix(1)).uppercased() },
+                    columns: tableColumns,
+                    rows: list.items,
+                    loadingMore: list.loadingMore,
+                    rowTag: isPeople ? "person-row" : "company-row",
+                    actions: { actions($0) },
+                    onOpen: { openRecord($0, edit: false) },
+                    // The last row on display loads the next page.
+                    onLastRow: { Task { await list.loadMore() } }
+                )
+                .refreshable { await list.refresh() }
+                .navigationTitle(title)
+                .navigationBarTitleDisplayMode(.inline)
+            }
+        }
+        .crmSubtitle(chosenList?.name)
+        .crmHeader(
+            tab: isPeople ? .people : .companies,
+            searching: searching,
+            query: list.searchBinding,
+            placeholder: isPeople ? CRMStrings.contactsSearchPeople : CRMStrings.contactsSearchCompanies,
+            nav: nav,
+            filterActive: chosenList != nil,
+            add: CRMHeaderAdd(
+                label: isPeople ? CRMStrings.contactsAddPerson : CRMStrings.contactsAddCompany,
+                tag: isPeople ? "add-person" : "add-company"
+            ) { nav.open(isPeople ? .newPerson() : .newCompany) }
         ) {
-            SearchField(
-                text: list.searchBinding,
-                placeholder: isPeople ? CRMStrings.contactsSearchPeople : CRMStrings.contactsSearchCompanies,
-                tag: "contacts-search"
-            )
-            FilterChips(
-                [
-                    Choice("all", CRMStrings.contactsFiltersAll),
-                    Choice("leads", CRMStrings.contactsFiltersLeads),
-                    Choice("suppliers", CRMStrings.contactsFiltersSuppliers),
-                ],
-                selected: filter,
-                tagPrefix: "filter"
-            ) { key in
-                filter = key
-            }
-        } content: {
-            PagedRows(
-                list,
-                emptyTitle: isPeople ? CRMStrings.contactsEmptyPeople : CRMStrings.contactsEmptyCompanies,
-                emptyDescription: narrowed ? nil : (isPeople ? CRMStrings.contactsEmptyPeopleHint : CRMStrings.contactsEmptyCompaniesHint)
-            ) { item in
-                ContactRow(
-                    item: item,
-                    round: isPeople,
-                    subtitle: subtitle(item),
-                    tag: isPeople ? "person-row" : "company-row",
-                    actions: actions(item)
-                ) {
-                    openRecord(item, edit: false)
-                }
-                .onAppear {
-                    // The last row on display loads the next page, as the Expo list does on reaching its end.
-                    if item.id == list.items.last?.id {
-                        Task { await list.loadMore() }
-                    }
-                }
-            }
+            listChoices
         }
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    nav.open(isPeople ? .newPerson() : .newCompany)
-                } label: {
-                    Image(systemName: "plus")
-                }
-                .accessibilityLabel(isPeople ? CRMStrings.contactsAddPerson : CRMStrings.contactsAddCompany)
-                .tagged(isPeople ? "add-person" : "add-company")
+        .pages(list, store: store, id: AnyHashable([kind.rawValue, chosenList?.id ?? ""])) { search, cursor in
+            if let chosen = chosenList {
+                let term = (search ?? "").trimmed.lowercased()
+                let members = try await store.listMembers(chosen.id, kind: kind)
+                    .filter { term.isEmpty || $0.name.lowercased().contains(term) || ($0.email ?? "").lowercased().contains(term) }
+                return Page(items: members.map { ContactListItem(member: $0) }, totalCount: members.count, hasMore: false, cursor: nil)
             }
-        }
-        .pages(list, store: store, id: AnyHashable([kind.rawValue, filter])) { search, cursor in
-            let leads = filter == "leads"
-            let suppliers = filter == "suppliers"
             if isPeople {
-                let page = try await store.people(search: search, cursor: cursor, isLead: leads, isSupplier: suppliers)
+                let page = try await store.people(search: search, cursor: cursor)
                 return Page(items: page.items.map { ContactListItem(person: $0) }, totalCount: page.totalCount, hasMore: page.hasMore, cursor: page.cursor)
             }
-            let page = try await store.companies(search: search, cursor: cursor, isLead: leads, isSupplier: suppliers)
+            let page = try await store.companies(search: search, cursor: cursor)
             return Page(items: page.items.map { ContactListItem(company: $0) }, totalCount: page.totalCount, hasMore: page.hasMore, cursor: page.cursor)
         }
-        // Other screens can land here with a filter (`?filter=leads`); take it once.
+        // Other screens can still ask for a leads or suppliers filter (`?filter=leads`);
+        // the tab has no such filter any more, so it shows them all and drops the request.
         .onChange(of: requested, initial: true) { _, value in
-            guard let value else { return }
-            if contactFilters.contains(value) { filter = value }
+            guard value != nil else { return }
             if isPeople {
                 requests.peopleFilter = nil
             } else {
                 requests.companiesFilter = nil
             }
+        }
+        .task(id: store.changes) {
+            guard let page = try? await store.lists(search: nil, cursor: nil, kind: kind, limit: 50) else { return }
+            lists = page.items
+            // The chosen list was renamed or deleted elsewhere.
+            if let chosen = chosenList { chosenList = page.items.first { $0.id == chosen.id } }
         }
         .onChange(of: list.error) { _, error in
             if error != nil { nav.notify(CRMStrings.contactsLoadFailed) }
@@ -188,45 +213,113 @@ struct ContactsView: View {
         }
     }
 
-    /// The title or industry with the record's flags: "CEO · Lead · Archived".
-    private func subtitle(_ item: ContactListItem) -> String? {
-        let parts = [
-            item.detail,
-            item.isLead ? CRMStrings.recordsIsLead : nil,
-            item.isSupplier ? CRMStrings.recordsIsSupplier : nil,
-            item.archived ? CRMStrings.recordsArchived : nil,
-        ].compactMap { $0 }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    /// The web grid's default columns after the name (`person-grid-config.ts`,
+    /// `company-grid-config.ts`), with its widths and icons.
+    private var tableColumns: [RecordTableColumn<ContactListItem>] {
+        if isPeople {
+            return [
+                RecordTableColumn(id: "title", title: CRMStrings.contactsColumnTitle, icon: "lucide-briefcase", width: 180) { $0.detail },
+                RecordTableColumn(id: "email", title: CRMStrings.contactsColumnEmail, icon: "lucide-mail", width: 220) { $0.email },
+                RecordTableColumn(id: "phone", title: CRMStrings.contactsColumnPhone, icon: "lucide-phone", width: 150) { $0.directPhone },
+                RecordTableColumn(id: "status", title: CRMStrings.contactsColumnStatus, icon: "lucide-circle-check", width: 140, style: .status) { $0.status },
+            ]
+        }
+        return [
+            RecordTableColumn(id: "email", title: CRMStrings.contactsColumnEmail, icon: "lucide-mail", width: 220) { $0.email },
+            RecordTableColumn(id: "phone", title: CRMStrings.contactsColumnPhone, icon: "lucide-phone", width: 150) { $0.directPhone },
+            RecordTableColumn(id: "industry", title: CRMStrings.contactsColumnIndustry, icon: "lucide-factory", width: 160) { $0.detail },
+            RecordTableColumn(id: "status", title: CRMStrings.contactsColumnStatus, icon: "lucide-circle-check", width: 130, style: .status) { $0.status },
+            RecordTableColumn(id: "website", title: CRMStrings.contactsColumnDomains, icon: "lucide-globe", width: 200, style: .link) { $0.domain },
+            RecordTableColumn(id: "location", title: CRMStrings.contactsColumnLocation, icon: "lucide-map-pin", width: 180) { $0.location },
+        ]
     }
 
     /// Android's long-press sheet: call and email when the record has them, edit, archive and delete.
     private func actions(_ item: ContactListItem) -> [SheetAction] {
         var actions: [SheetAction] = []
         if let phone = item.phone {
-            actions.append(SheetAction(CRMStrings.commonCall, tag: "row-call", systemImage: "phone") {
+            actions.append(SheetAction(CRMStrings.commonCall, tag: "row-call", icon: "lucide-phone") {
                 let digits = phone.filter { $0.isNumber || $0 == "+" }
                 if let url = URL(string: "tel:\(digits)") { openURL(url) }
             })
         }
         if let email = item.email {
-            actions.append(SheetAction(CRMStrings.commonEmail, tag: "row-email", systemImage: "envelope") {
+            actions.append(SheetAction(CRMStrings.commonEmail, tag: "row-email", icon: "lucide-mail") {
                 if let url = URL(string: "mailto:\(email)") { openURL(url) }
             })
         }
-        actions.append(SheetAction(CRMStrings.commonEdit, tag: "row-edit", systemImage: "pencil") {
+        actions.append(SheetAction(CRMStrings.commonEdit, tag: "row-edit", icon: "lucide-pencil") {
             openRecord(item, edit: true)
         })
+        if let chosen = chosenList {
+            actions.append(SheetAction(CRMStrings.contactsRemoveFromList, tag: "row-remove-from-list", icon: "lucide-circle-minus") {
+                removeFromList(item, chosen)
+            })
+            return actions
+        }
         actions.append(SheetAction(
             item.archived ? CRMStrings.recordsUnarchive : CRMStrings.recordsArchive,
             tag: "row-archive",
-            systemImage: item.archived ? "tray.and.arrow.up" : "archivebox"
+            icon: item.archived ? "lucide-archive-restore" : "lucide-archive"
         ) {
             archive(item)
         })
-        actions.append(SheetAction(CRMStrings.commonDelete, tag: "row-delete", destructive: true, systemImage: "trash") {
+        actions.append(SheetAction(CRMStrings.commonDelete, tag: "row-delete", destructive: true, icon: "lucide-trash-2") {
             deleting = item
         })
         return actions
+    }
+
+    /// The header's filter: every company (or person), or one of the workspace's lists of them.
+    @ViewBuilder
+    private var listChoices: some View {
+        Button {
+            chosenList = nil
+        } label: {
+            let all = isPeople ? CRMStrings.contactsAllPeople : CRMStrings.contactsAllCompanies
+            if chosenList == nil { Label(all, image: "lucide-check") } else { Text(all) }
+        }
+        .tagged("list-all")
+        if !lists.isEmpty {
+            Section(CRMStrings.listsTitle) {
+                ForEach(lists) { option in
+                    Button {
+                        chosenList = option
+                    } label: {
+                        let count = isPeople ? CRMStrings.listsMemberCountPerson(option.memberCount) : CRMStrings.listsMemberCountCompany(option.memberCount)
+                        if chosenList?.id == option.id {
+                            Label(option.name, image: "lucide-check")
+                        } else {
+                            Text(option.name)
+                        }
+                        Text(count)
+                    }
+                    .tagged("list-option")
+                }
+            }
+        }
+        Section {
+            Button {
+                nav.open(.lists)
+            } label: {
+                Label(CRMStrings.contactsManageLists, image: "lucide-list")
+            }
+            .tagged("list-manage")
+        }
+    }
+
+    @MainActor
+    private func removeFromList(_ item: ContactListItem, _ chosen: CRMList) {
+        Task {
+            do {
+                try await store.removeListMember(chosen.id, entityId: item.id)
+                list.remove { $0.id == item.id }
+            } catch is CancellationError {
+                // Nothing to tell.
+            } catch {
+                nav.notify(CRMFailure.from(error).text)
+            }
+        }
     }
 
     private func openRecord(_ item: ContactListItem, edit: Bool) {
@@ -268,82 +361,6 @@ struct ContactsView: View {
             } catch {
                 nav.notify(CRMFailure.from(error).text(fallback: CRMStrings.contactsDeleteFailed))
             }
-        }
-    }
-}
-
-/// One company or person: the initials tile, the name, the title or industry
-/// with its flags, the email (or phone or website) and the status pill. Its
-/// actions are trailing swipe actions and a context menu.
-private struct ContactRow: View {
-    let item: ContactListItem
-    let round: Bool
-    let subtitle: String?
-    let tag: String
-    let actions: [SheetAction]
-    let onClick: () -> Void
-
-    var body: some View {
-        Button(action: onClick) {
-            HStack(spacing: Tokens.Spacing.m) {
-                InitialsTile(name: item.name, round: round)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(item.name)
-                        .font(.inter(.subheadline, weight: .semibold))
-                        .foregroundStyle(Tokens.Palette.foreground)
-                        .lineLimit(1)
-                    if let subtitle {
-                        Text(subtitle)
-                            .font(.inter(.caption))
-                            .foregroundStyle(Tokens.Palette.mutedForeground)
-                            .lineLimit(1)
-                    }
-                    if let meta = item.meta {
-                        Text(meta)
-                            .font(.inter(.caption, weight: .medium))
-                            .foregroundStyle(Tokens.Palette.mutedForeground)
-                            .lineLimit(1)
-                    }
-                }
-                Spacer(minLength: 0)
-                if let status = item.status {
-                    Pill(builtInStatusLabel(status), color: contactStatusColor(status))
-                }
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel([item.name, subtitle].compactMap { $0 }.joined(separator: ", "))
-        .tagged(tag)
-        .crmRow()
-        // A destructive action is tinted red without the destructive role, which
-        // would slide the row away before its confirmation.
-        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-            ForEach(actions.reversed()) { action in
-                Button(action: action.onClick) {
-                    actionLabel(action)
-                }
-                .tint(action.destructive ? Tokens.Status.danger : Tokens.Palette.mutedForeground)
-                .tagged(action.tag)
-            }
-        }
-        .contextMenu {
-            ForEach(actions) { action in
-                Button(role: action.destructive ? .destructive : nil, action: action.onClick) {
-                    actionLabel(action)
-                }
-                .tagged(action.tag)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func actionLabel(_ action: SheetAction) -> some View {
-        if let image = action.systemImage {
-            Label(action.label, systemImage: image)
-        } else {
-            Text(action.label)
         }
     }
 }

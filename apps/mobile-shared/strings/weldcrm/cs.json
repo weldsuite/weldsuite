@@ -39,7 +39,8 @@
     "yes": "Ano",
     "no": "Ne",
     "done": "Hotovo",
-    "remove": "Odebrat"
+    "remove": "Odebrat",
+    "filter": "Filtrovat"
   },
   "validation": {
     "required": "{field} je povinné",
@@ -55,7 +56,9 @@
     "companies": "Společnosti",
     "people": "Lidé",
     "tasks": "Úkoly",
-    "more": "Více"
+    "more": "Více",
+    "deals": "Obchody",
+    "sequences": "Číselné řady"
   },
   "status": {
     "active": "Aktivní",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Kontakty se nepodařilo načíst",
     "actionsFor": "Akce pro {name}",
-    "deleteFailed": "Smazání selhalo"
+    "deleteFailed": "Smazání selhalo",
+    "allCompanies": "Všechny společnosti",
+    "allPeople": "Všechny osoby",
+    "manageLists": "Manage lists",
+    "removeFromList": "Odebrat ze seznamu",
+    "columnCompany": "Společnost",
+    "columnName": "Název",
+    "columnTitle": "Název",
+    "columnEmail": "E-mail",
+    "columnPhone": "Telefon",
+    "columnIndustry": "Odvětví",
+    "columnStatus": "Stav",
+    "columnDomains": "Domény",
+    "columnLocation": "Hlavní lokalita"
   },
   "person": {
     "title": "Osoba",
@@ -362,7 +378,14 @@
     "updateFailed": "Úkol se nepodařilo aktualizovat",
     "deleteFailed": "Úkol se nepodařilo smazat",
     "markDone": "Označit úkol jako hotový",
-    "markNotDone": "Označit úkol jako nehotový"
+    "markNotDone": "Označit úkol jako nehotový",
+    "fieldNumber": "Číslo",
+    "history": "Historie",
+    "duplicate": "Duplikovat",
+    "copyTitle": "{title} (kopie)",
+    "duplicatedToast": "Úkol byl duplikován",
+    "duplicateFailed": "Úkol se nepodařilo duplikovat",
+    "assigneesLabel": "Přiřazení"
   },
   "lists": {
     "title": "Seznamy",
@@ -504,7 +527,30 @@
     "unenrollTitle": "Odhlásit osobu",
     "unenrollMessage": "Odhlásit {name}? Nebudou z této sekvence dostávat žádné další e-maily.",
     "unenrolledToast": "{name} odhlášen",
-    "unenrollFailed": "Nepodařilo se odhlásit zařazení"
+    "unenrollFailed": "Nepodařilo se odhlásit zařazení",
+    "viewPerson": "View person",
+    "enrollAgain": "Zapsat znovu",
+    "enrolledAgainToast": "{name} byl znovu zapsán",
+    "enrollAgainAlready": "{name} už je v této sekvenci",
+    "enrollAgainFailed": "Opětovné zapsání osoby se nezdařilo",
+    "activity": "Aktivita",
+    "nowWaitingFor": "Čeká se {duration}",
+    "nowWaiting": "Čeká se",
+    "nowSendingEmail": "Odesílání e-mailu",
+    "nowCheckingCondition": "Kontrola podmínky",
+    "nowRunning": "Probíhá",
+    "timelineEnrolled": "byl zapsán",
+    "timelineAutomatedEmail": "Automatizovaný e-mail",
+    "timelineWaited": "Čekáno {duration}",
+    "timelineWaiting": "Čeká se {duration}",
+    "timelineDelay": "Prodleva",
+    "timelineConditionChecked": "Podmínka zkontrolována",
+    "timelineStepCompleted": "Krok {step} dokončen",
+    "timelineCompletedSequence": "{name} dokončil sekvenci",
+    "timelineExitedSequence": "{name} opustil sekvenci",
+    "timelineSequenceFailed": "Sekvence selhala: {message}",
+    "timelineSequenceFailedNoMsg": "Sekvence selhala",
+    "timelinePaused": "{name} byl pozastaven"
   },
   "notes": {
     "title": "Poznámky",
@@ -645,7 +691,37 @@
     "noMessages": "Zatím žádné zprávy. Zahajte konverzaci o tomto záznamu.",
     "messagePlaceholder": "Napsat zprávu…",
     "send": "Odeslat",
-    "sendFailed": "Nepodařilo se odeslat zprávu"
+    "sendFailed": "Nepodařilo se odeslat zprávu",
+    "panel": {
+      "website": "Web",
+      "name": "Název",
+      "firstName": "Jméno",
+      "lastName": "Příjmení",
+      "title": "Název",
+      "department": "Oddělení",
+      "notes": "Poznámky",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "mobile": "Mobil",
+      "owner": "Vlastník",
+      "manager": "Vedoucí",
+      "tags": "Štítky",
+      "industry": "Odvětví",
+      "status": "Stav",
+      "vat": "DPH",
+      "registrationNumber": "IČ",
+      "employees": "Zaměstnanci",
+      "lifecycle": "Životní cyklus",
+      "language": "Jazyk",
+      "linkedin": "LinkedIn",
+      "address": "Adresa",
+      "setField": "Nastavit {label}…",
+      "chatPlaceholder": "Napište zprávu...",
+      "moreActions": "Další akce",
+      "composeEmail": "Napsat e-mail",
+      "moreTabs": "Další záložky",
+      "moreCount": "+{count} dalších"
+    }
   },
   "members": {
     "search": "Hledat členy...",

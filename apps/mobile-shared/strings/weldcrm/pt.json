@@ -39,7 +39,8 @@
     "yes": "Sim",
     "no": "Não",
     "done": "Feito",
-    "remove": "Remover"
+    "remove": "Remover",
+    "filter": "Filtrar"
   },
   "validation": {
     "required": "{field} é obrigatório",
@@ -55,7 +56,9 @@
     "companies": "Empresas",
     "people": "Pessoas",
     "tasks": "Tarefas",
-    "more": "Mais"
+    "more": "Mais",
+    "deals": "Negócios",
+    "sequences": "Sequências"
   },
   "status": {
     "active": "Ativa",
@@ -107,7 +110,20 @@
     },
     "loadFailed": "Falha ao carregar os contatos",
     "actionsFor": "Ações para {name}",
-    "deleteFailed": "Falha ao excluir"
+    "deleteFailed": "Falha ao excluir",
+    "allCompanies": "Todas as empresas",
+    "allPeople": "Todas as pessoas",
+    "manageLists": "Manage lists",
+    "removeFromList": "Remover da lista",
+    "columnCompany": "Empresa",
+    "columnName": "Nome",
+    "columnTitle": "Título",
+    "columnEmail": "E-mail",
+    "columnPhone": "Telefone",
+    "columnIndustry": "Setor",
+    "columnStatus": "Status",
+    "columnDomains": "Domínios",
+    "columnLocation": "Localização principal"
   },
   "person": {
     "title": "Pessoa",
@@ -362,7 +378,14 @@
     "updateFailed": "Falha ao atualizar a tarefa",
     "deleteFailed": "Falha ao excluir a tarefa",
     "markDone": "Marcar tarefa como concluída",
-    "markNotDone": "Marcar tarefa como não concluída"
+    "markNotDone": "Marcar tarefa como não concluída",
+    "fieldNumber": "Número",
+    "history": "Histórico",
+    "duplicate": "Duplicar",
+    "copyTitle": "{title} (cópia)",
+    "duplicatedToast": "Tarefa duplicada",
+    "duplicateFailed": "Falha ao duplicar a tarefa",
+    "assigneesLabel": "Responsáveis"
   },
   "lists": {
     "title": "Listas",
@@ -500,7 +523,30 @@
     "unenrollTitle": "Cancelar inscrição da pessoa",
     "unenrollMessage": "Cancelar a inscrição de {name}? A pessoa não receberá mais e-mails desta sequência.",
     "unenrolledToast": "Inscrição de {name} cancelada",
-    "unenrollFailed": "Falha ao cancelar a inscrição"
+    "unenrollFailed": "Falha ao cancelar a inscrição",
+    "viewPerson": "View person",
+    "enrollAgain": "Inscrever novamente",
+    "enrolledAgainToast": "{name} inscrito novamente",
+    "enrollAgainAlready": "{name} já está nesta sequência",
+    "enrollAgainFailed": "Falha ao inscrever a pessoa novamente",
+    "activity": "Atividade",
+    "nowWaitingFor": "Aguardando {duration}",
+    "nowWaiting": "Aguardando",
+    "nowSendingEmail": "Enviando e-mail",
+    "nowCheckingCondition": "Verificando condição",
+    "nowRunning": "Em andamento",
+    "timelineEnrolled": "foi inscrito",
+    "timelineAutomatedEmail": "E-mail automático",
+    "timelineWaited": "Aguardou {duration}",
+    "timelineWaiting": "Aguardando {duration}",
+    "timelineDelay": "Intervalo",
+    "timelineConditionChecked": "Condição verificada",
+    "timelineStepCompleted": "Etapa {step} concluída",
+    "timelineCompletedSequence": "{name} concluiu a sequência",
+    "timelineExitedSequence": "{name} saiu da sequência",
+    "timelineSequenceFailed": "A sequência falhou: {message}",
+    "timelineSequenceFailedNoMsg": "A sequência falhou",
+    "timelinePaused": "{name} foi pausado"
   },
   "notes": {
     "title": "Notas",
@@ -640,7 +686,37 @@
     "noMessages": "Nenhuma mensagem ainda. Inicie a conversa sobre este registro.",
     "messagePlaceholder": "Escreva uma mensagem...",
     "send": "Enviar",
-    "sendFailed": "Falha ao enviar a mensagem"
+    "sendFailed": "Falha ao enviar a mensagem",
+    "panel": {
+      "website": "Site",
+      "name": "Nome",
+      "firstName": "Nome",
+      "lastName": "Sobrenome",
+      "title": "Título",
+      "department": "Departamento",
+      "notes": "Notas",
+      "email": "E-mail",
+      "phone": "Telefone",
+      "mobile": "Celular",
+      "owner": "Proprietário",
+      "manager": "Gerente",
+      "tags": "Tags",
+      "industry": "Setor",
+      "status": "Status",
+      "vat": "IVA",
+      "registrationNumber": "N.º de registro",
+      "employees": "Funcionários",
+      "lifecycle": "Ciclo de vida",
+      "language": "Idioma",
+      "linkedin": "LinkedIn",
+      "address": "Endereço",
+      "setField": "Definir {label}…",
+      "chatPlaceholder": "Digite uma mensagem...",
+      "moreActions": "Mais ações",
+      "composeEmail": "Escrever e-mail",
+      "moreTabs": "Mais abas",
+      "moreCount": "+{count} mais"
+    }
   },
   "members": {
     "search": "Pesquisar membros...",
