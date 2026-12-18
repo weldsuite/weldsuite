@@ -10,6 +10,9 @@
 //!   `threats` entry.
 //! - A **malicious** link (a threat feed lists it) sends the message to Spam
 //!   too; a **suspicious** one is only recorded.
+//! - A **sender posing as a brand** (`American Express <all@info.net>` with
+//!   no DMARC pass, [`crate::spam::sender_threat`]) is phishing: the message
+//!   goes to Spam with a `sender` entry, and the message view says so.
 //! - When the scanner can't be reached, the attachment is **pending**: kept
 //!   in the private mail bucket under the message's `quarantine/` folder,
 //!   not served, and the workspace is marked due for the
@@ -22,7 +25,9 @@
 //! served ([`MessageThreats::servable`]), and nothing at all from a message
 //! that is dangerous.
 
-use serde_json::Value;
+use std::borrow::Cow;
+
+use serde_json::{Value, json};
 use weldsuite_mail_domain::threats::{
     LinkFinding, LinkVerdict, attachment_threat_json, check_message_links,
 };
@@ -30,6 +35,7 @@ use weldsuite_ports::{ScanVerdict, VirusScanner};
 
 use crate::context::InboundContext;
 use crate::parsed::{ParsedAttachment, ParsedEmail};
+use crate::spam::{SenderThreat, sender_threat};
 
 /// One attachment's scan.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -91,6 +97,8 @@ pub struct MessageThreats {
     pub attachments: Vec<AttachmentScan>,
     /// The links that are not safe, worst first.
     pub links: Vec<LinkFinding>,
+    /// A sender posing as a brand.
+    pub sender: Option<SenderThreat>,
 }
 
 impl MessageThreats {
@@ -101,15 +109,33 @@ impl MessageThreats {
             .unwrap_or(&AttachmentScan::NotScanned)
     }
 
-    /// An infected file or a malicious link: the message goes to Spam.
+    /// An infected file, a malicious link or a sender posing as a brand:
+    /// the message goes to Spam.
     pub fn is_dangerous(&self) -> bool {
-        self.attachments
-            .iter()
-            .any(|a| matches!(a, AttachmentScan::Infected { .. }))
+        self.sender.is_some()
+            || self
+                .attachments
+                .iter()
+                .any(|a| matches!(a, AttachmentScan::Infected { .. }))
             || self
                 .links
                 .iter()
                 .any(|l| l.verdict == LinkVerdict::Malicious)
+    }
+
+    /// The threats as one mailbox sees them. A correspondent already in a
+    /// conversation with it keeps that thread's trust, as the spam cap does
+    /// ([`crate::spam::score_inbound_spam`]): no sender verdict there,
+    /// unless DMARC failed (a thread hijack).
+    pub fn for_thread(&self, existing_ham_thread: bool, dmarc: Option<&str>) -> Cow<'_, Self> {
+        if self.sender.is_some() && existing_ham_thread && dmarc != Some("fail") {
+            Cow::Owned(Self {
+                sender: None,
+                ..self.clone()
+            })
+        } else {
+            Cow::Borrowed(self)
+        }
     }
 
     pub fn has_pending(&self) -> bool {
@@ -119,17 +145,22 @@ impl MessageThreats {
     /// Short reasons for the logs.
     pub fn reasons(&self) -> Vec<String> {
         let mut out: Vec<String> = self
-            .attachments
+            .sender
             .iter()
-            .enumerate()
-            .filter_map(|(i, a)| match a {
-                AttachmentScan::Infected { signature } => {
-                    Some(format!("attachment {} infected ({signature})", i + 1))
-                }
-                AttachmentScan::Pending => Some(format!("attachment {} pending", i + 1)),
-                _ => None,
-            })
+            .map(|s| format!("sender {}", s.reason.code()))
             .collect();
+        out.extend(
+            self.attachments
+                .iter()
+                .enumerate()
+                .filter_map(|(i, a)| match a {
+                    AttachmentScan::Infected { signature } => {
+                        Some(format!("attachment {} infected ({signature})", i + 1))
+                    }
+                    AttachmentScan::Pending => Some(format!("attachment {} pending", i + 1)),
+                    _ => None,
+                }),
+        );
         out.extend(self.links.iter().map(|l| {
             format!(
                 "link {} {}",
@@ -140,15 +171,15 @@ impl MessageThreats {
         out
     }
 
-    /// The message's `threats` column: each infected attachment (with the
-    /// id its row got in this mailbox, when stored) and each link finding.
-    /// `None` when there is nothing to say.
+    /// The message's `threats` column: the sender posing as a brand, each
+    /// infected attachment (with the id its row got in this mailbox, when
+    /// stored) and each link finding. `None` when there is nothing to say.
     pub fn to_json(
         &self,
         attachments: &[ParsedAttachment],
         ids: &[Option<String>],
     ) -> Option<Value> {
-        let mut out: Vec<Value> = Vec::new();
+        let mut out: Vec<Value> = self.sender.iter().map(sender_threat_json).collect();
         for (i, scan) in self.attachments.iter().enumerate() {
             if let AttachmentScan::Infected { signature } = scan {
                 let name = attachments.get(i).map_or("", |a| a.file_name.as_str());
@@ -204,7 +235,18 @@ pub async fn scan_attachments(
     out
 }
 
-/// The checks for one message: its attachments and its links.
+/// The `threats` entry for a sender posing as a brand.
+fn sender_threat_json(threat: &SenderThreat) -> Value {
+    json!({
+        "kind": "sender",
+        "verdict": "phishing",
+        "reason": threat.reason.code(),
+        "name": threat.name,
+        "domain": threat.domain,
+    })
+}
+
+/// The checks for one message: its sender, its attachments and its links.
 pub async fn inspect(
     ctx: &InboundContext,
     email: &ParsedEmail,
@@ -217,7 +259,11 @@ pub async fn inspect(
         email.text_body.as_deref(),
     )
     .await;
-    let threats = MessageThreats { attachments, links };
+    let threats = MessageThreats {
+        attachments,
+        links,
+        sender: sender_threat(Some(&email.from), email.dmarc_status.as_deref()),
+    };
     if threats.is_dangerous() || threats.has_pending() || !threats.links.is_empty() {
         tracing::info!(
             dangerous = threats.is_dangerous(),
@@ -300,6 +346,7 @@ mod tests {
                     threat: None,
                 }],
             }],
+            sender: None,
         };
         assert!(threats.is_dangerous());
         assert!(!threats.has_pending());
@@ -316,5 +363,29 @@ mod tests {
         );
         assert_eq!(threats.servable(&files).len(), 1);
         assert_eq!(MessageThreats::default().to_json(&files, &[]), None);
+    }
+
+    #[test]
+    fn a_sender_posing_as_a_brand() {
+        let from = crate::parsed::EmailAddress::new("all@info.net", Some("American Express"));
+        let threats = MessageThreats {
+            sender: sender_threat(Some(&from), Some("none")),
+            ..MessageThreats::default()
+        };
+        // Phishing: to Spam, out of the helpdesk and accounting inboxes.
+        assert!(threats.is_dangerous());
+        assert_eq!(threats.reasons(), ["sender brand_unauthenticated"]);
+        // Not for a correspondent already in a conversation with the
+        // mailbox, unless DMARC failed.
+        assert!(!threats.for_thread(true, Some("none")).is_dangerous());
+        assert!(threats.for_thread(true, Some("fail")).is_dangerous());
+        assert!(threats.for_thread(false, Some("none")).is_dangerous());
+        assert_eq!(
+            threats.to_json(&[], &[]),
+            Some(json!([
+                { "kind": "sender", "verdict": "phishing", "reason": "brand_unauthenticated",
+                  "name": "American Express", "domain": "info.net" },
+            ]))
+        );
     }
 }

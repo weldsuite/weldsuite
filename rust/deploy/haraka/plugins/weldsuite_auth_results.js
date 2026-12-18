@@ -69,6 +69,19 @@ async function evaluateDmarc(from, spf, spfDomain, dkimPass) {
   return spfAligned || dkimAligned ? 'pass' : 'fail'
 }
 
+/**
+ * Takes every `;` out of the entries, in place. A sender writes parts of
+ * them: the HELO name (`smtp.helo=`, and `smtp.mailfrom=` for a null
+ * sender; Haraka only refuses control characters in it) and a DKIM
+ * signature's `i=`. Haraka joins the entries with `;`, so one in there
+ * would end the entry and start a result of the sender's own, such as
+ * `dmarc=pass`, which the consumer reads as the MX's.
+ */
+function withoutClauseBreaks(entries) {
+  if (!Array.isArray(entries)) return
+  for (let i = 0; i < entries.length; i++) entries[i] = String(entries[i]).replaceAll(';', ' ')
+}
+
 exports.add_auth_results = async function (next, connection) {
   const txn = connection.transaction
   if (!txn) return next()
@@ -96,5 +109,7 @@ exports.add_auth_results = async function (next, connection) {
   } catch (err) {
     connection.logerror(this, `authentication results: ${err.message}`)
   }
+  withoutClauseBreaks(connection.notes.authentication_results)
+  withoutClauseBreaks(txn.notes.authentication_results)
   next()
 }

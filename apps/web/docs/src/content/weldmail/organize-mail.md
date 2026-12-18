@@ -91,7 +91,7 @@ Click **Search** to apply the filter and **Clear all filters** to start over. Th
 
 ## Spam and blocked senders
 
-In a message's menu:
+WeldMail moves likely spam and phishing to **Spam** on its own (see [Phishing and unverified senders](/weldmail/send-email#phishing-and-unverified-senders)). In a message's menu:
 
 - **Mark as spam** moves the conversation to **Spam**. In **Spam**, **Not spam** moves it back.
 - **Block sender** sends all future mail from that address straight to **Spam**.

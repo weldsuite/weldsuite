@@ -47,6 +47,14 @@ describe('message threats', () => {
     expect(mailThreatsSchema.parse(undefined)).toBeUndefined();
   });
 
+  it('reads a sender posing as a brand', () => {
+    const threat = { kind: 'sender', verdict: 'phishing', reason: 'brand_unauthenticated', name: 'American Express', domain: 'info.net' };
+    expect(mailThreatSchema.parse(threat)).toEqual(threat);
+    expect(mailThreatSchema.safeParse({ ...threat, reason: 'brand_free_mail' }).success).toBe(true);
+    expect(mailThreatSchema.safeParse({ ...threat, verdict: 'suspicious' }).success).toBe(false);
+    expect(mailThreatSchema.safeParse({ ...threat, reason: 'lookalike' }).success).toBe(false);
+  });
+
   it('refuses entries the server never sends', () => {
     expect(mailThreatSchema.safeParse({ kind: 'attachment', verdict: 'malicious', fileName: 'a', signature: 's' }).success).toBe(
       false,

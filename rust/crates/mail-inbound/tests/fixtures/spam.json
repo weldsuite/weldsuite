@@ -74,9 +74,9 @@
     },
     "options": {},
     "result": {
-      "score": 1,
+      "score": 2,
       "reasons": [
-        "auth_all_missing"
+        "unauthenticated"
       ],
       "isSpam": false
     }
@@ -230,9 +230,10 @@
       ]
     },
     "result": {
-      "score": 11,
+      "score": 13,
       "reasons": [
         "spf_fail",
+        "unauthenticated",
         "executable_attachment",
         "subject_spam_lexicon",
         "subject_shouting",

@@ -765,6 +765,8 @@ function MessageDetailsPopover({ msg, open, onOpenChange, onSelect, triggerClass
     [d.bcc, addressListToEmails(msg.bcc)],
   ];
   const hasAuth = Boolean(msg.spfStatus || msg.dkimStatus || msg.dmarcStatus);
+  // Nothing vouches for the sender: no SPF, DKIM or DMARC pass.
+  const unverified = hasAuth && ![msg.spfStatus, msg.dkimStatus, msg.dmarcStatus].includes('pass');
 
   const person = (email: string, name: string | undefined, key: string) => (
     <Button
@@ -813,10 +815,18 @@ function MessageDetailsPopover({ msg, open, onOpenChange, onSelect, triggerClass
           {hasAuth &&
             row(
               d.security,
-              <div className="flex flex-wrap gap-x-3 gap-y-1">
-                <AuthResult name="SPF" status={msg.spfStatus} />
-                <AuthResult name="DKIM" status={msg.dkimStatus} />
-                <AuthResult name="DMARC" status={msg.dmarcStatus} />
+              <div className="space-y-1">
+                <div className="flex flex-wrap gap-x-3 gap-y-1">
+                  <AuthResult name="SPF" status={msg.spfStatus} />
+                  <AuthResult name="DKIM" status={msg.dkimStatus} />
+                  <AuthResult name="DMARC" status={msg.dmarcStatus} />
+                </div>
+                {unverified && (
+                  <p className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400" data-testid="mail-sender-unverified">
+                    <AlertTriangle aria-hidden="true" className="size-3.5 shrink-0" />
+                    {d.unverified}
+                  </p>
+                )}
               </div>,
             )}
         </dl>

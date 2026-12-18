@@ -56,6 +56,7 @@ describe('summarizeThreats', () => {
       ]),
     ).toEqual({
       severity: 'danger',
+      phishing: null,
       files: [{ fileName: 'invoice.exe', signature: 'Win.Test.EICAR_HDB-1' }],
       links: [],
     });
@@ -69,7 +70,12 @@ describe('summarizeThreats', () => {
       { kind: 'link', verdict: 'suspicious', url: 'http://1.2.3.4/a', reason: 'ip_host' },
       { kind: 'link', verdict: 'suspicious', url: 'http://1.2.3.4/b', reason: 'ip_host' },
     ]);
-    expect(summary).toEqual({ severity: 'warning', files: [], links: [{ host: '1.2.3.4', verdict: 'suspicious' }] });
+    expect(summary).toEqual({
+      severity: 'warning',
+      phishing: null,
+      files: [],
+      links: [{ host: '1.2.3.4', verdict: 'suspicious' }],
+    });
   });
 
   it('lists dangerous links before suspicious ones', () => {
@@ -78,5 +84,24 @@ describe('summarizeThreats', () => {
       { kind: 'link', verdict: 'malicious', url: 'https://bad.example/', reason: 'threat_feed', threat: 'phishing' },
     ]);
     expect(summary?.links.map((link) => link.host)).toEqual(['bad.example', 'odd.example']);
+  });
+
+  it('is a danger for a sender posing as a brand', () => {
+    expect(
+      summarizeThreats([
+        { kind: 'link', verdict: 'suspicious', url: 'http://1.2.3.4/a', reason: 'ip_host' },
+        { kind: 'sender', verdict: 'phishing', reason: 'brand_unauthenticated', name: 'American Express', domain: 'info.net' },
+      ]),
+    ).toEqual({
+      severity: 'danger',
+      phishing: { reason: 'brand_unauthenticated', name: 'American Express', domain: 'info.net' },
+      files: [],
+      links: [{ host: '1.2.3.4', verdict: 'suspicious' }],
+    });
+  });
+
+  it('skips entries a newer server may send', () => {
+    const unknown = [{ kind: 'header', verdict: 'odd' }] as unknown as Parameters<typeof summarizeThreats>[0];
+    expect(summarizeThreats(unknown)).toBeNull();
   });
 });
