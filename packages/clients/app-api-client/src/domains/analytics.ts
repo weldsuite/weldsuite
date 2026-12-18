@@ -24,8 +24,11 @@ export interface AnalyticsOverviewParams {
 
 /** The client adds `/api` itself, so `/api/crm-analytics` and `/crm-analytics` mean the same. */
 function appPath(prefix: string): string {
-  const path = prefix.replace(/\/+$/, '');
-  return (path.startsWith('/') ? path : `/${path}`).replace(/^\/api(?=\/)/, '');
+  let end = prefix.length;
+  while (end > 0 && prefix[end - 1] === '/') end -= 1;
+  const path = prefix.slice(0, end);
+  const absolute = path.startsWith('/') ? path : `/${path}`;
+  return absolute.startsWith('/api/') ? absolute.slice('/api'.length) : absolute;
 }
 
 export function createAnalyticsApi(api: ClientApi) {
