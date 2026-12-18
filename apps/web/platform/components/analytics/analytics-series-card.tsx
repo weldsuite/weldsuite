@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts';
 import type { AnalyticsSeries } from '@weldsuite/app-api-client/schemas/analytics';
 import {
@@ -28,6 +29,22 @@ export interface AnalyticsSeriesCardProps {
   previousLabel: string;
   /** `t.analytics.chartLabel`, with `{metric}`. */
   chartLabel: string;
+}
+
+type TooltipFormatter = NonNullable<ComponentProps<typeof ChartTooltipContent>['formatter']>;
+
+/** The tooltip's row for each line: this period, or the previous one dashed. */
+function tooltipRows(labels: { current: string; previous: string }, format: (value: number | null) => string): TooltipFormatter {
+  return function tooltipRow(value, name, item) {
+    return (
+      <ChartTooltipRow
+        label={name === 'previous' ? labels.previous : labels.current}
+        value={format(typeof value === 'number' ? value : null)}
+        color={item.color}
+        dashed={name === 'previous'}
+      />
+    );
+  };
 }
 
 /**
@@ -67,13 +84,8 @@ export function AnalyticsSeriesCard({ series, label, kind, locale, previousLabel
             <ChartTooltip
               content={
                 <ChartTooltipContent
-                  formatter={(value, name, item) => (
-                    <ChartTooltipRow
-                      label={name === 'previous' ? previousLabel : label}
-                      value={formatNumeric(locale, kind, typeof value === 'number' ? value : null, currency)}
-                      color={item.color}
-                      dashed={name === 'previous'}
-                    />
+                  formatter={tooltipRows({ current: label, previous: previousLabel }, (value) =>
+                    formatNumeric(locale, kind, value, currency),
                   )}
                 />
               }

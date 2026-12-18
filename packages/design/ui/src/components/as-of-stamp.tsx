@@ -71,9 +71,7 @@ export function AsOfStamp({ asOf, onRefresh, refreshing = false, timeZone, now, 
           <RefreshCw className={cn(refreshing && 'animate-spin motion-reduce:animate-none')} aria-hidden />
         </Button>
       )}
-      <span role="status" className="sr-only">
-        {refreshing ? asOfStamp.refreshing : ''}
-      </span>
+      <output className="sr-only">{refreshing ? asOfStamp.refreshing : ''}</output>
     </span>
   );
 }
