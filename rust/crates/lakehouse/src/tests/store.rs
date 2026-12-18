@@ -40,10 +40,19 @@ async fn the_catalog_keeps_namespaces_and_tables_and_swaps_only_from_the_current
     let lake = test_lake!();
     let catalog = lake.lake.catalog();
     let panel = NamespaceIdent::new("panel".to_owned());
+    let analytics = NamespaceIdent::new("analytics".to_owned());
     assert_eq!(
         catalog.list_namespaces(None).await.expect("namespaces"),
-        std::slice::from_ref(&panel)
+        [analytics.clone(), panel.clone()]
     );
+    let history: Vec<String> = catalog
+        .list_tables(&analytics)
+        .await
+        .expect("tables")
+        .into_iter()
+        .map(|table| table.name().to_owned())
+        .collect();
+    assert_eq!(history, ["entity_events_v1"]);
     let again = catalog
         .create_namespace(&panel, HashMap::new())
         .await
