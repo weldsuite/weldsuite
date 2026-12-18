@@ -233,7 +233,7 @@ url = "2.5.8"
 uuid = "1.29.0"
 # Runs the run_code guest (crates/codemode): Cranelift, no WASI, no component
 # model, no async.
-wasmtime = { version = "51.0.1", default-features = false, features = ["cranelift", "runtime", "std", "parallel-compilation"] }
+wasmtime = { version = "51.0.2", default-features = false, features = ["cranelift", "runtime", "std", "parallel-compilation"] }
 webauthn-rs = "0.6.3"
 
 [workspace.lints.rust]
