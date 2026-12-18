@@ -375,22 +375,22 @@ mod tests {
 
     #[test]
     fn a_question_needs_a_two_letter_country() {
-        assert_eq!(vat_question(None).unwrap(), None);
-        assert_eq!(vat_question(Some("vatNumber=BE0123456789")).unwrap(), None);
-        assert_eq!(vat_question(Some("country=")).unwrap(), None);
+        assert_eq!(vat_question(None).ok(), Some(None));
+        assert_eq!(vat_question(Some("vatNumber=BE0123456789")).ok(), Some(None));
+        assert_eq!(vat_question(Some("country=")).ok(), Some(None));
         assert_eq!(
-            vat_question(Some("country=be&vatNumber=%20BE0123456789%20")).unwrap(),
-            Some(VatQuestion {
+            vat_question(Some("country=be&vatNumber=%20BE0123456789%20")).ok(),
+            Some(Some(VatQuestion {
                 country: "BE".to_owned(),
                 vat_number: Some("BE0123456789".to_owned()),
-            })
+            }))
         );
         assert_eq!(
-            vat_question(Some("country=NL&vatNumber=")).unwrap(),
-            Some(VatQuestion {
+            vat_question(Some("country=NL&vatNumber=")).ok(),
+            Some(Some(VatQuestion {
                 country: "NL".to_owned(),
                 vat_number: None,
-            })
+            }))
         );
         assert!(vat_question(Some("country=NLD")).is_err());
         assert!(vat_question(Some("country=N1")).is_err());
