@@ -133,7 +133,7 @@ describe('AnalyticsOverviewPage', () => {
     expect(within(list).getByText('Other')).toBeTruthy();
 
     // The range and the zone the days follow, and the "as of" stamp.
-    expect(screen.getByText(/Nov 19 – Dec 18, 2026, compared with Oct 20 – Nov 18, 2026, days cut in Europe\/Amsterdam/)).toBeTruthy();
+    expect(screen.getByText(/Nov 19 – Dec 18, 2026, compared with Oct 20 – Nov 18, 2026 \(Europe\/Amsterdam time\)/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Refresh' })).toBeTruthy();
   });
 

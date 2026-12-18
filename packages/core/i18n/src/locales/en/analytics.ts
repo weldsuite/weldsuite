@@ -35,8 +35,8 @@ export const analytics = {
   previousPeriod: 'Previous period',
   asOf: 'As of',
   refresh: 'Refresh',
-  description: '{range}, days cut in {timeZone}',
-  descriptionCompare: '{range}, compared with {previous}, days cut in {timeZone}',
+  description: '{range} ({timeZone} time)',
+  descriptionCompare: '{range}, compared with {previous} ({timeZone} time)',
   empty: {
     title: 'No numbers in this range',
     description: 'There was no activity in this range. Pick another range.',

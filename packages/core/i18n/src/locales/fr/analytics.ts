@@ -32,8 +32,8 @@ export const analytics: typeof en = {
   previousPeriod: 'Période précédente',
   asOf: 'Données de',
   refresh: 'Actualiser',
-  description: '{range}, jours selon {timeZone}',
-  descriptionCompare: '{range}, comparé à {previous}, jours selon {timeZone}',
+  description: '{range} (heure de {timeZone})',
+  descriptionCompare: '{range}, comparé à {previous} (heure de {timeZone})',
   empty: {
     title: 'Aucun chiffre sur cette période',
     description: 'Il n\'y a eu aucune activité sur cette période. Choisissez-en une autre.',
