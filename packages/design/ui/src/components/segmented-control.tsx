@@ -47,6 +47,8 @@ export function SegmentedControl<T extends string>({
   className,
 }: Readonly<SegmentedControlProps<T>>) {
   const chips = variant === 'chips';
+  // The taller default size has a size larger text to match.
+  const segmentClass = cn('basis-auto px-3', size === 'default' ? 'text-[13px]' : 'text-xs');
   return (
     <ToggleGroup
       type="single"
@@ -65,9 +67,8 @@ export function SegmentedControl<T extends string>({
           key={option.value}
           value={option.value}
           // Segments start at their own label's width and share any room left:
-          // equal shares of a fit-content bar cut into the longest label. The
-          // taller default size has a size larger text to match.
-          className={chips ? CHIP_ITEM : cn('basis-auto px-3', size === 'default' ? 'text-[13px]' : 'text-xs')}
+          // equal shares of a fit-content bar cut into the longest label.
+          className={chips ? CHIP_ITEM : segmentClass}
         >
           {option.label}
         </ToggleGroupItem>

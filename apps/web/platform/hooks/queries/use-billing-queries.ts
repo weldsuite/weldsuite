@@ -174,16 +174,21 @@ export interface SeatPrice {
  * saved ones: billing details being typed. Until the next answer arrives the
  * last one stays (`isPlaceholderData`), so the summary doesn't jump.
  */
+/** `?country=&vatNumber=` for a question (the number only when there is one), nothing without. */
+function vatQuestionSearch(question?: BillingVatQuestion | null): string {
+  if (!question) return '';
+  const params = new URLSearchParams({ country: question.country });
+  if (question.vatNumber) params.set('vatNumber', question.vatNumber);
+  return `?${params}`;
+}
+
 export function useBillingVat(enabled = true, question?: BillingVatQuestion | null) {
   const { getClient } = useAppApiClient();
   return useQuery({
     queryKey: question ? [...billingKeys.vat(), question.country, question.vatNumber] : billingKeys.vat(),
     queryFn: async () => {
       const client = await getClient();
-      const search = question
-        ? `?${new URLSearchParams(question.vatNumber ? { country: question.country, vatNumber: question.vatNumber } : { country: question.country })}`
-        : '';
-      const res = await client.get<{ data: BillingVatPreview }>(`/billing/vat${search}`);
+      const res = await client.get<{ data: BillingVatPreview }>(`/billing/vat${vatQuestionSearch(question)}`);
       return res.data;
     },
     enabled,

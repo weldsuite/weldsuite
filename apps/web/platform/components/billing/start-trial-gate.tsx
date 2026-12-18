@@ -77,6 +77,39 @@ import {
 
 const planCurrency = (plan: Billing.BillingPlan) => plan.currency || 'USD';
 
+/**
+ * The VAT of the billing details as they are typed, asked once the typing
+ * stops. A VAT number goes along only once it has its country's format, so
+ * VIES is never asked about half a number.
+ */
+function useTypedVat(country: string, vatNumber: string): { vat: BillingVatPreview | null; loading: boolean } {
+  const numberCheck = country ? checkVatNumber(vatNumber, country) : null;
+  const askedNumber = numberCheck?.valid ? numberCheck.compact : '';
+  const typedQuestion = useMemo<BillingVatQuestion | null>(
+    () => (country ? { country, vatNumber: askedNumber } : null),
+    [country, askedNumber],
+  );
+  const question = useDebounce(typedQuestion, VAT_QUESTION_DELAY_MS);
+  const vatQuery = useBillingVat(question !== null, question);
+  // While a new question waits for the typing to stop, the last answer is out of date too.
+  const settled = typedQuestion === question;
+  const current = settled && question !== null && !vatQuery.isPlaceholderData && answers(vatQuery.data, question);
+  const vat = current ? (vatQuery.data ?? null) : null;
+  return { vat, loading: typedQuestion !== null && vat === null && (!settled || vatQuery.isFetching) };
+}
+
+/** The first payment, formatted: with VAT once it is known, else "{amount} + VAT"; `null` while the plans load. */
+function firstPaymentText(
+  plan: Billing.BillingPlan | null,
+  charge: number | null,
+  tax: number | null,
+  plusVat: (amount: string) => string,
+): string | null {
+  if (!plan || charge === null) return null;
+  const currency = planCurrency(plan);
+  return tax === null ? plusVat(formatPlanPrice(charge, currency)) : formatPlanPrice(charge + tax, currency);
+}
+
 /** How long the billing details rest before their VAT is asked for. */
 const VAT_QUESTION_DELAY_MS = 400;
 
@@ -265,23 +298,8 @@ function ChooseTrialScreen({
   useEffect(() => {
     if (!detailsForm.formState.isDirty) detailsForm.reset(startingDetails);
   }, [startingDetails, detailsForm]);
-  // The VAT of the details as they are typed, asked once the typing stops. A
-  // VAT number goes along only once it has its country's format, so VIES is
-  // never asked about half a number.
   const [country, vatNumber] = detailsForm.watch(['country', 'vatNumber']);
-  const numberCheck = country ? checkVatNumber(vatNumber, country) : null;
-  const askedNumber = numberCheck?.valid ? numberCheck.compact : '';
-  const typedQuestion = useMemo<BillingVatQuestion | null>(
-    () => (country ? { country, vatNumber: askedNumber } : null),
-    [country, askedNumber],
-  );
-  const question = useDebounce(typedQuestion, VAT_QUESTION_DELAY_MS);
-  const vatQuery = useBillingVat(question !== null, question);
-  // While a new question waits for the typing to stop, the last answer is out of date too.
-  const settled = typedQuestion === question;
-  const vat =
-    settled && question && !vatQuery.isPlaceholderData && answers(vatQuery.data, question) ? vatQuery.data : null;
-  const vatLoading = typedQuestion !== null && vat === null && (!settled || vatQuery.isFetching);
+  const { vat, loading: vatLoading } = useTypedVat(country, vatNumber);
 
   const options = useMemo(() => trialPlanOptions(plansData?.plans), [plansData]);
   const [planId, setPlanId] = useState<string | null>(null);
@@ -302,13 +320,7 @@ function ChooseTrialScreen({
   const vatRate = vat?.vat?.rateBps;
   const tax = charge !== null && vatRate !== undefined ? vatOfCents(charge, vatRate) : null;
   // What the first payment is, said the same in both columns: with VAT once it is known.
-  let chargeAmount: string | null = null;
-  if (plan && charge !== null) {
-    chargeAmount =
-      tax === null
-        ? format(ts.amountPlusVat, { amount: formatPlanPrice(charge, planCurrency(plan)) })
-        : formatPlanPrice(charge + tax, planCurrency(plan));
-  }
+  const chargeAmount = firstPaymentText(plan, charge, tax, (amount) => format(ts.amountPlusVat, { amount }));
 
   // The seats asked for past the plan's maximum, and the plan with room for them.
   const wantedSeats = maxSeats && seats !== undefined && seats > maxSeats ? seats : (maxSeats ?? 0) + 1;
@@ -754,9 +766,8 @@ function TrialPanel({
   const { t, format } = useI18n();
   const { organization } = useOrganization();
   const ts = t.settings.billing.trialGate;
-  const then = chargeAmount
-    ? format(cycle === 'yearly' ? ts.thenPerYear : ts.thenPerMonth, { amount: chargeAmount })
-    : null;
+  const thenLine = cycle === 'yearly' ? ts.thenPerYear : ts.thenPerMonth;
+  const then = chargeAmount ? format(thenLine, { amount: chargeAmount }) : null;
 
   return (
     <div className="flex flex-col border-b bg-muted/50 p-6 @3xl:border-r @3xl:border-b-0 @3xl:p-8">

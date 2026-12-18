@@ -259,7 +259,10 @@ pub(crate) fn vat_question(query: Option<&str>) -> Result<Option<VatQuestion>, A
         ));
     }
     let vat_number = vat_number.filter(|n| !n.is_empty());
-    Ok(Some(VatQuestion { country, vat_number }))
+    Ok(Some(VatQuestion {
+        country,
+        vat_number,
+    }))
 }
 
 fn status_of(check: VatCheck) -> &'static str {

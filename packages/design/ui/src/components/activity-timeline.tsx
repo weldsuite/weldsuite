@@ -59,19 +59,7 @@ export function ActivityTimeline({ items, label, size = 'default', className }: 
   return (
     <ol aria-label={label} data-size={size} className={cn('m-0 list-none p-0', className)}>
       {items.map((item, index) => {
-        const Icon = item.icon;
         const next = items[index + 1];
-        const tone = item.tone ?? 'neutral';
-        // Small upcoming markers stay empty rings: an empty ring reads as "to come" on its own.
-        const emptyMarker = small && item.upcoming;
-        // On a tinted column the default hairline is too faint for small markers and their rail.
-        const upcomingRing = small ? 'border-foreground/25' : 'border-dashed border-border';
-        let rail = 'bg-border';
-        if (small) rail = 'bg-foreground/15';
-        else if (item.upcoming || next?.upcoming) rail = 'border-l border-dashed border-border';
-        let marker: ReactNode = null;
-        if (Icon && !emptyMarker) marker = <Icon className={small ? 'size-2.5' : 'size-3.5'} />;
-        else if (!emptyMarker) marker = <span className={cn('rounded-full bg-current', small ? 'size-1' : 'size-1.5')} />;
         return (
           <li
             key={item.id}
@@ -85,59 +73,92 @@ export function ActivityTimeline({ items, label, size = 'default', className }: 
                   'absolute w-px -translate-x-1/2',
                   // From the bottom of this marker to the top of the next one.
                   small ? 'top-[18px] -bottom-0.5 left-2' : 'top-6 bottom-0 left-3',
-                  rail,
+                  railClass(small, item, next),
                 )}
               />
             ) : null}
-            <span
-              aria-hidden="true"
-              className={cn(
-                'relative z-[1] flex shrink-0 items-center justify-center rounded-full border',
-                small ? 'mt-0.5 size-4 [&_svg]:size-2.5' : 'size-6 [&_svg]:size-3.5',
-                item.upcoming ? cn(upcomingRing, 'bg-background text-muted-foreground') : MARKER[tone],
-              )}
-            >
-              {marker}
-            </span>
-            {small ? (
-              <div className="min-w-0 flex-1">
-                <div className="flex items-baseline justify-between gap-3">
-                  <p className="text-sm leading-5 font-medium text-pretty">
-                    {item.srPrefix ? <span className="sr-only">{item.srPrefix} </span> : null}
-                    {item.title}
-                  </p>
-                  {item.time ? (
-                    <time
-                      dateTime={item.dateTime}
-                      className="shrink-0 text-[13px] leading-5 tabular-nums text-muted-foreground"
-                    >
-                      {item.time}
-                    </time>
-                  ) : null}
-                </div>
-                {item.description ? (
-                  <p className="text-[13px] leading-5 text-muted-foreground text-pretty">{item.description}</p>
-                ) : null}
-              </div>
-            ) : (
-              <div className={cn('min-w-0 flex-1 pt-0.5', item.upcoming && 'text-muted-foreground')}>
-                <p className="text-sm leading-snug font-medium text-pretty">
-                  {item.srPrefix ? <span className="sr-only">{item.srPrefix} </span> : null}
-                  {item.title}
-                </p>
-                {item.description ? (
-                  <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground text-pretty">{item.description}</p>
-                ) : null}
-                {item.time ? (
-                  <time dateTime={item.dateTime} className="mt-0.5 block text-xs tabular-nums text-muted-foreground">
-                    {item.time}
-                  </time>
-                ) : null}
-              </div>
-            )}
+            <TimelineMarker item={item} small={small} />
+            {small ? <SmallItemText item={item} /> : <ItemText item={item} />}
           </li>
         );
       })}
     </ol>
+  );
+}
+
+/**
+ * The rail from an item to the next: solid in the small size (on a tinted
+ * column the default hairline is too faint), dashed towards an event still
+ * to come in the default size.
+ */
+function railClass(small: boolean, item: ActivityTimelineItem, next: ActivityTimelineItem): string {
+  if (small) return 'bg-foreground/15';
+  return item.upcoming || next.upcoming ? 'border-l border-dashed border-border' : 'bg-border';
+}
+
+function TimelineMarker({ item, small }: Readonly<{ item: ActivityTimelineItem; small: boolean }>) {
+  const Icon = item.icon;
+  // Small upcoming markers stay empty rings: an empty ring reads as "to come" on its own.
+  const empty = small && item.upcoming;
+  const upcomingRing = small ? 'border-foreground/25' : 'border-dashed border-border';
+  let marker: ReactNode = null;
+  if (!empty && Icon) marker = <Icon className={small ? 'size-2.5' : 'size-3.5'} />;
+  else if (!empty) marker = <span className={cn('rounded-full bg-current', small ? 'size-1' : 'size-1.5')} />;
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'relative z-[1] flex shrink-0 items-center justify-center rounded-full border',
+        small ? 'mt-0.5 size-4 [&_svg]:size-2.5' : 'size-6 [&_svg]:size-3.5',
+        item.upcoming ? cn(upcomingRing, 'bg-background text-muted-foreground') : MARKER[item.tone ?? 'neutral'],
+      )}
+    >
+      {marker}
+    </span>
+  );
+}
+
+function ItemTitle({ item, className }: Readonly<{ item: ActivityTimelineItem; className: string }>) {
+  return (
+    <p className={className}>
+      {item.srPrefix ? <span className="sr-only">{item.srPrefix} </span> : null}
+      {item.title}
+    </p>
+  );
+}
+
+/** Small size: the time at the end of the title line. */
+function SmallItemText({ item }: Readonly<{ item: ActivityTimelineItem }>) {
+  return (
+    <div className="min-w-0 flex-1">
+      <div className="flex items-baseline justify-between gap-3">
+        <ItemTitle item={item} className="text-sm leading-5 font-medium text-pretty" />
+        {item.time ? (
+          <time dateTime={item.dateTime} className="shrink-0 text-[13px] leading-5 tabular-nums text-muted-foreground">
+            {item.time}
+          </time>
+        ) : null}
+      </div>
+      {item.description ? (
+        <p className="text-[13px] leading-5 text-muted-foreground text-pretty">{item.description}</p>
+      ) : null}
+    </div>
+  );
+}
+
+/** Default size: title, description, then the time; muted while still to come. */
+function ItemText({ item }: Readonly<{ item: ActivityTimelineItem }>) {
+  return (
+    <div className={cn('min-w-0 flex-1 pt-0.5', item.upcoming && 'text-muted-foreground')}>
+      <ItemTitle item={item} className="text-sm leading-snug font-medium text-pretty" />
+      {item.description ? (
+        <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground text-pretty">{item.description}</p>
+      ) : null}
+      {item.time ? (
+        <time dateTime={item.dateTime} className="mt-0.5 block text-xs tabular-nums text-muted-foreground">
+          {item.time}
+        </time>
+      ) : null}
+    </div>
   );
 }
