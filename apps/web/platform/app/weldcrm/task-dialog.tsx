@@ -276,7 +276,8 @@ function htmlToMarkdown(html: string): string {
 
 type PriorityValue = 'low' | 'medium' | 'high';
 /** What the form can hold: an existing task may carry 'urgent', which the picker only displays and never sends (omitting it keeps the stored value instead of downgrading it). */
-type PriorityState = PriorityValue | 'urgent';
+/** What a task can hold: "urgent" and "critical" are shown, not offered (they come from WeldFlow). */
+type PriorityState = PriorityValue | 'urgent' | 'critical';
 type RepeatValue = 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'yearly' | 'custom';
 type RepeatUnitValue = 'days' | 'weeks' | 'months' | 'years';
 type AssigneeOption = { id: string; name: string; avatar?: string; departed?: boolean };
@@ -405,9 +406,9 @@ function buildCommonPayload(form: TaskFormState, description: string) {
     title: form.title,
     description: description || undefined,
     status: form.status as Task['status'],
-    // An urgent task keeps its priority: it is not sent, so the edit cannot
-    // downgrade it to "high" (the picker has no urgent option to send).
-    priority: form.priority && form.priority !== 'urgent' ? form.priority : undefined,
+    // An urgent or critical task keeps its priority: it is not sent, so the
+    // edit cannot change it (the picker offers neither).
+    priority: form.priority && form.priority !== 'urgent' && form.priority !== 'critical' ? form.priority : undefined,
     dueDate: form.dueDate,
     duration: form.duration ?? undefined,
     labels: form.selectedLabels.length > 0 ? form.selectedLabels : undefined,
@@ -539,6 +540,7 @@ function PriorityPopover({
     medium: tCrm.tasks.priority.medium,
     high: tCrm.tasks.priority.high,
     urgent: tCrm.tasks.priority.urgent,
+    critical: getTranslations('sweep').shared.taskPriority.critical,
   };
   const [open, setOpen] = useState(false);
   const pick = (next: PriorityValue | null) => {
@@ -551,7 +553,7 @@ function PriorityPopover({
       <PopoverTrigger asChild>
         <DetailRow icon={SignalHigh} label={tCrm.taskDialog.priorityFallback}>
           {priority ? (
-            <span className="truncate">{translatedPriorityLabels[priority] || priorityConfig[priority]?.label}</span>
+            <span className="truncate">{translatedPriorityLabels[priority]}</span>
           ) : (
             <EmptyValue>{tCrm.taskDialog.none}</EmptyValue>
           )}

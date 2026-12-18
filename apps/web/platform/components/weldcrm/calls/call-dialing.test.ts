@@ -1,6 +1,6 @@
 import { afterEach, describe, it, expect } from 'vitest';
 import { setRuntimeConfig } from '@/lib/runtime-config';
-import { canRecordFrom, isWeldCallDialerPath } from './call-dialing';
+import { canRecordFrom, formatPhoneDisplay, isWeldCallDialerPath } from './call-dialing';
 
 describe('isWeldCallDialerPath', () => {
   it('matches the WeldCall landing page, which shows a live call in place', () => {
@@ -40,5 +40,19 @@ describe('canRecordFrom', () => {
     expect(canRecordFrom({ provider: 'didww', enableRecording: null })).toBe(false);
     offerCallRecording(false);
     expect(canRecordFrom({ provider: 'didww', enableRecording: true })).toBe(false);
+  });
+});
+
+describe('formatPhoneDisplay', () => {
+  it('groups an international number without dropping digits', () => {
+    expect(formatPhoneDisplay('+31302074410')).toBe('+31 302 074 410');
+    // Numbers run to 15 digits (E.164); the last group took only four, so digits 13 to 15 vanished.
+    expect(formatPhoneDisplay('+442079460123')).toBe('+44 207 946 0123');
+    expect(formatPhoneDisplay('+4312345678901')).toBe('+43 123 456 78901');
+    expect(formatPhoneDisplay('+861234567890123').replaceAll(' ', '')).toBe('+861234567890123');
+  });
+
+  it('keeps every digit of a long local number', () => {
+    expect(formatPhoneDisplay('0612345678').replaceAll(' ', '')).toBe('0612345678');
   });
 });

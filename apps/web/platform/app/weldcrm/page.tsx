@@ -384,6 +384,8 @@ export default function CrmTasksClient() {
     'low': { label: t('crm.tasks.priority.low'), color: 'text-gray-600 dark:text-muted-foreground', bg: 'bg-gray-100 dark:bg-secondary' },
     'medium': { label: t('crm.tasks.priority.medium'), color: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-50 dark:bg-blue-950' },
     'high': { label: t('crm.tasks.priority.high'), color: 'text-orange-600 dark:text-orange-400', bg: 'bg-orange-50 dark:bg-orange-950' },
+    'urgent': { label: t('crm.tasks.priority.urgent'), color: 'text-red-600 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-950' },
+    'critical': { label: t('sweep.shared.taskPriority.critical'), color: 'text-red-600 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-950' },
   }), [t]);
 
   // Due date configuration

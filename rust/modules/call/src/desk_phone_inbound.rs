@@ -415,7 +415,7 @@ async fn inbound_context_of<'a>(
         to_number: &call.to_number,
         from_number: &call.from_number,
         caller: match_caller_safe(phone.db, &call.from_number).await,
-        record: enable_recording != Some(false),
+        record: crate::calls::recording_on(enable_recording),
     }))
 }
 

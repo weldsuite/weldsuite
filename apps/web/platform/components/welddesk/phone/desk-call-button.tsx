@@ -46,13 +46,17 @@ function CallButton({
   if (!toNumber || !fromNumber) return null;
 
   const place = async () => {
+    const from = numbers?.data?.find((n) => n.phoneNumber === fromNumber);
     // A number that runs on LiveKit has no softphone to sign in.
-    const fromProvider = numbers?.data?.find((n) => n.phoneNumber === fromNumber)?.provider;
+    const fromProvider = from?.provider;
     if (!isLiveKitNumber(fromProvider) && !(await ensureReady())) {
       toast.error(t.notConnected);
       return;
     }
-    await dial({ toNumber, fromNumber, fromProvider, enableRecording: true, deskConversationId: conversation.id });
+    // Recorded only when the number has recording switched on, as its
+    // incoming calls are: never by default.
+    const enableRecording = from?.enableRecording === true;
+    await dial({ toNumber, fromNumber, fromProvider, enableRecording, deskConversationId: conversation.id });
   };
 
   const busy = isDialing || Boolean(callState);

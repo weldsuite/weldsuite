@@ -473,6 +473,13 @@ async fn unverified_trunk_number(caller: &Caller, number: &str) -> Result<bool, 
     Ok(found.is_some())
 }
 
+/// Whether a call is recorded, from the caller's choice or the number's
+/// setting: only when it is switched on. Recording needs a reason and, in
+/// many countries, telling the other side, so it is never a silent default.
+pub(crate) fn recording_on(choice: Option<bool>) -> bool {
+    choice == Some(true)
+}
+
 /// The new call's row: `initiated`, now.
 async fn insert_call(caller: &Caller, id: &str, data: &NewCall) -> Result<u64, DbErr> {
     let now = utc_now();
@@ -494,7 +501,7 @@ async fn insert_call(caller: &Caller, id: &str, data: &NewCall) -> Result<u64, D
         customer_id: Set(data.customer_id.clone()),
         contact_id: Set(data.contact_id.clone()),
         opportunity_id: Set(data.opportunity_id.clone()),
-        is_recorded: Set(Some(data.is_recorded.unwrap_or(true))),
+        is_recorded: Set(Some(recording_on(data.is_recorded))),
         notes: Set(data.notes.clone()),
         initiated_at: Set(now),
         created_at: Set(now),
@@ -513,10 +520,10 @@ fn on_route(data: &mut NewCall, route: &Route) {
         data.provider = Some(PROVIDER.to_owned());
         data.from_number.clone_from(&plan.from);
         data.to_number.clone_from(&plan.to);
-        // Recorded when the dialer asks (the default) and the number records
-        // on a server that can (`call_recordings`); otherwise not marked
-        // recorded, so no recording is promised.
-        data.is_recorded = Some(plan.records && data.is_recorded.unwrap_or(true));
+        // Recorded when the dialer asks and the number records on a server
+        // that can (`call_recordings`); otherwise not marked recorded, so no
+        // recording is promised.
+        data.is_recorded = Some(plan.records && recording_on(data.is_recorded));
     } else if data.provider.as_deref() == Some(PROVIDER) {
         // Only a carrier number of the workspace makes a call of the media
         // server's: a client cannot ask for the provider (and its dialling).
@@ -946,4 +953,16 @@ pub(crate) async fn remove(
     }
     caller.publish(&state, CALL_DELETED, &id, &json!({ "id": id }));
     NoContent.into_response()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::recording_on;
+
+    #[test]
+    fn records_only_when_switched_on() {
+        assert!(recording_on(Some(true)));
+        assert!(!recording_on(Some(false)));
+        assert!(!recording_on(None));
+    }
 }
