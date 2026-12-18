@@ -15,6 +15,8 @@ const state = vi.hoisted(() => ({
   reject: vi.fn(),
   clear: vi.fn(),
   toast: { success: vi.fn(), error: vi.fn() },
+  /** The filters each WeldCRM list hook was called with. */
+  listed: { people: [] as unknown[], companies: [] as unknown[] },
 }));
 
 vi.mock('@/lib/i18n/provider', async () => {
@@ -36,10 +38,16 @@ vi.mock('@/hooks/queries/use-weldpanel-crm-links-queries', () => ({
   useClearWeldPanelProfileLink: () => ({ mutate: state.clear, isPending: false }),
 }));
 vi.mock('@/components/objects/person/use-person-data', () => ({
-  usePeople: () => ({ data: { data: [{ id: 'per_2', displayName: 'Grace Hopper', email: 'grace@example.com', avatarUrl: null }] }, isLoading: false }),
+  usePeople: (filters: unknown) => {
+    state.listed.people.push(filters);
+    return { data: { data: [{ id: 'per_2', displayName: 'Grace Hopper', email: 'grace@example.com', avatarUrl: null }] }, isLoading: false };
+  },
 }));
 vi.mock('@/components/objects/company/use-company-data', () => ({
-  useCompanies: () => ({ data: { data: [{ id: 'cmp_2', displayName: 'Globex', website: 'globex.example', avatarUrl: null }] }, isLoading: false }),
+  useCompanies: (filters: unknown) => {
+    state.listed.companies.push(filters);
+    return { data: { data: [{ id: 'cmp_2', displayName: 'Globex', website: 'globex.example', avatarUrl: null }] }, isLoading: false };
+  },
 }));
 vi.mock('@/components/objects/_shared/record-picker-menu', () => ({
   RecordPickerMenu: ({ options, onSelect }: { options: { id: string; name: string }[]; onSelect: (option: { id: string; name: string }) => void }) => (
@@ -71,6 +79,7 @@ describe('CrmLinkSection', () => {
     state.link.mockReset();
     state.reject.mockReset();
     state.clear.mockReset();
+    state.listed = { people: [], companies: [] };
     answer({});
   });
 
@@ -118,6 +127,8 @@ describe('CrmLinkSection', () => {
     await userEvent.click(screen.getByRole('button', { name: tl.link }));
     await userEvent.click(await screen.findByRole('button', { name: 'Grace Hopper' }));
     expect(state.link).toHaveBeenCalledWith({ ...user, crmId: 'per_2' }, expect.anything());
+    expect(state.listed.people.at(-1)).toEqual({ limit: 25, inCrm: true });
+    expect(state.listed.companies).toEqual([]);
   });
 
   it('links a group to a company', async () => {
@@ -127,6 +138,8 @@ describe('CrmLinkSection', () => {
     await userEvent.click(screen.getByRole('button', { name: tl.change }));
     await userEvent.click(await screen.findByRole('button', { name: 'Globex' }));
     expect(state.link).toHaveBeenCalledWith({ ...group, crmId: 'cmp_2' }, expect.anything());
+    expect(state.listed.companies.at(-1)).toEqual({ limit: 25 });
+    expect(state.listed.people).toEqual([]);
   });
 
   it('offers no changes to a member who may not change WeldCRM records', () => {

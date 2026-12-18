@@ -13,11 +13,7 @@ import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Building2, UserRound } from 'lucide-react';
 import { useCan } from '@weldsuite/permissions/react';
-import type {
-  PanelCrmProfileKind,
-  PanelCrmProfileParams,
-  PanelCrmRecordDto,
-} from '@weldsuite/app-api-client/schemas/weldpanel-crm-links';
+import type { PanelCrmProfileParams, PanelCrmRecordDto } from '@weldsuite/app-api-client/schemas/weldpanel-crm-links';
 import { Button } from '@weldsuite/ui/components/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import { PanelSection } from '@/components/objects/_shared/record-panel-parts';
@@ -56,38 +52,94 @@ export function usePanelCrmLink(params: PanelCrmProfileParams) {
 
 type PickedOption = RecordPickerOption;
 
-/** The search menu: WeldCRM people for a user, companies for a group. Mounted only while open. */
-function PickerMenu({
-  kind,
-  currentId,
-  onPick,
-  disabled,
-}: Readonly<{ kind: PanelCrmProfileKind; currentId: string | null; onPick: (option: PickedOption) => void; disabled: boolean }>) {
-  const { t } = useI18n();
-  const tl = t.weldpanel.observe.crmLink;
+type PickerProps = Readonly<{ currentId: string | null; onPick: (option: PickedOption) => void; disabled: boolean }>;
+
+/** The typed search and the list filters it gives, debounced. */
+function usePickerSearch() {
   const [search, setSearch] = useState('');
   const debounced = useDebounce(search, 200);
   const filters = debounced ? { limit: 25, search: debounced } : { limit: 25 };
-  const people = usePeople(kind === 'person' ? { ...filters, inCrm: true } : { limit: 0 });
-  const companies = useCompanies(kind === 'group' ? filters : { limit: 0 });
-  const options = useMemo<PickedOption[]>(
-    () =>
-      kind === 'person'
-        ? (people.data?.data ?? []).map((person) => ({ id: person.id, name: person.displayName, detail: person.email, avatarUrl: person.avatarUrl }))
-        : (companies.data?.data ?? []).map((company) => ({ id: company.id, name: company.displayName, detail: company.website, avatarUrl: company.avatarUrl })),
-    [kind, people.data, companies.data],
-  );
+  return { search, setSearch, filters };
+}
+
+function PickerShell({
+  kind,
+  options,
+  isLoading,
+  search,
+  onSearch,
+  placeholder,
+  currentId,
+  onPick,
+  disabled,
+}: PickerProps &
+  Readonly<{
+    kind: 'person' | 'company';
+    options: PickedOption[];
+    isLoading: boolean;
+    search: string;
+    onSearch: (value: string) => void;
+    placeholder: string;
+  }>) {
+  const { t } = useI18n();
   return (
     <RecordPickerMenu
       options={options}
-      kind={kind === 'person' ? 'person' : 'company'}
-      isLoading={kind === 'person' ? people.isLoading : companies.isLoading}
+      kind={kind}
+      isLoading={isLoading}
       loadingLabel={t.common.ui.table.loading}
       emptyLabel={t.common.ui.table.noResults}
       isChecked={(option) => option.id === currentId}
       isDisabled={() => disabled}
       onSelect={onPick}
-      search={{ value: search, onChange: setSearch, placeholder: kind === 'person' ? tl.searchPeople : tl.searchCompanies }}
+      search={{ value: search, onChange: onSearch, placeholder }}
+    />
+  );
+}
+
+/**
+ * The search menus, mounted only while open: WeldCRM people for a user, companies for a group. One component per
+ * kind, so only that kind's list query (and live sync) runs.
+ */
+function PeoplePicker(props: PickerProps) {
+  const { t } = useI18n();
+  const { search, setSearch, filters } = usePickerSearch();
+  const people = usePeople({ ...filters, inCrm: true });
+  const options = useMemo<PickedOption[]>(
+    () => (people.data?.data ?? []).map((person) => ({ id: person.id, name: person.displayName, detail: person.email, avatarUrl: person.avatarUrl })),
+    [people.data],
+  );
+  return (
+    <PickerShell
+      {...props}
+      kind="person"
+      options={options}
+      isLoading={people.isLoading}
+      search={search}
+      onSearch={setSearch}
+      placeholder={t.weldpanel.observe.crmLink.searchPeople}
+    />
+  );
+}
+
+function CompanyPicker(props: PickerProps) {
+  const { t } = useI18n();
+  const { search, setSearch, filters } = usePickerSearch();
+  const companies = useCompanies(filters);
+  const options = useMemo<PickedOption[]>(
+    () =>
+      (companies.data?.data ?? []).map((company) => ({ id: company.id, name: company.displayName, detail: company.website, avatarUrl: company.avatarUrl })),
+    [companies.data],
+  );
+  return (
+    <PickerShell
+      {...props}
+      kind="company"
+      options={options}
+      isLoading={companies.isLoading}
+      search={search}
+      onSearch={setSearch}
+      placeholder={t.weldpanel.observe.crmLink.searchCompanies}
     />
   );
 }
@@ -170,7 +222,11 @@ export function CrmLinkSection({ params }: Readonly<{ params: PanelCrmProfilePar
               </Button>
             </PopoverTrigger>
             <PopoverContent align="start" className="w-80 max-w-[calc(100vw-2rem)] p-0">
-              <PickerMenu kind={params.kind} currentId={record?.id ?? null} onPick={pick} disabled={busy} />
+              {params.kind === 'person' ? (
+                <PeoplePicker currentId={record?.id ?? null} onPick={pick} disabled={busy} />
+              ) : (
+                <CompanyPicker currentId={record?.id ?? null} onPick={pick} disabled={busy} />
+              )}
             </PopoverContent>
           </Popover>
           {record && source === 'manual' && (
