@@ -174,6 +174,22 @@ impl DidwwError {
         self.status() == Some(wanted)
     }
 
+    /// DIDWW refused because of WeldSuite's own account there (an empty
+    /// prepaid balance, a key it no longer takes), not because of what was
+    /// asked for: asking for another number doesn't help, topping up or
+    /// fixing the account does.
+    pub fn is_account_problem(&self) -> bool {
+        let Self::Api { status, errors } = self else {
+            return false;
+        };
+        matches!(status, 401..=403)
+            || errors.iter().any(|error| {
+                [&error.title, &error.detail]
+                    .iter()
+                    .any(|text| text.to_ascii_lowercase().contains("insufficient balance"))
+            })
+    }
+
     /// What was wrong, per error entry.
     pub fn problems(&self) -> Vec<Problem> {
         let Self::Api { errors, .. } = self else {

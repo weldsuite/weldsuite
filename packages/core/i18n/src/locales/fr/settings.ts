@@ -3030,6 +3030,7 @@ export const settings = {
         insufficient: 'Vos jetons achetés ne couvrent pas ce numéro. Rechargez puis revenez : ce que vous avez rempli est conservé.',
         buyFailed: 'Le numéro n’a pas pu être commandé',
         numberTaken: 'Ce numéro n’est plus disponible. Choisissez-en un autre',
+        orderingUnavailable: 'Impossible de commander des numéros pour le moment. Rien ne vous a été facturé. Réessayez plus tard.',
         incomplete: 'L’opérateur indique que l’enregistrement n’est pas encore complet. Corrigez ce qui est listé.',
         orderedActive: 'Le numéro est à vous et prêt à l’emploi',
         orderedPending: 'Le numéro est commandé. Il attend que l’opérateur vérifie vos informations.',

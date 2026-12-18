@@ -1649,6 +1649,7 @@
   "Nothing to import was found in that file.": "Er is niets om te importeren gevonden in dat bestand.",
   "Notification": "Melding",
   "Notification preference": "Meldingsvoorkeur",
+  "Numbers can't be ordered right now. Try again later": "Nummers kunnen nu niet besteld worden. Probeer het later opnieuw",
   "OAuth callback failed": "OAuth-callback mislukt",
   "OAuth client": "OAuth-client",
   "OAuth not configured for {0}": "OAuth is niet geconfigureerd voor {0}",

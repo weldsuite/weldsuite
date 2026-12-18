@@ -27,6 +27,7 @@ import { useWorkspaceSettings } from '@/hooks/queries/use-settings-queries';
 import { useBuyCredits, useCreditsBalance } from '@/hooks/queries/use-billing-queries';
 import {
   isNumberTaken,
+  isOrderingUnavailable,
   parseInsufficientTokens,
   parseRegistrationIncomplete,
   useBuyNumber,
@@ -343,6 +344,11 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
       setReservation(null);
       setStep('number');
       toast.error(t.confirm.numberTaken);
+      return;
+    }
+    if (isOrderingUnavailable(error)) {
+      // Not this number's fault: another pick fails the same way, so the choice stays.
+      toast.error(t.confirm.orderingUnavailable);
       return;
     }
     toast.error(t.confirm.buyFailed);

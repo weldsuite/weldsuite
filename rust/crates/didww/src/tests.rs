@@ -423,6 +423,26 @@ async fn insufficient_balance_is_a_400_with_the_amounts() {
         .expect_err("refused");
     assert!(error.is_status(400));
     assert_eq!(error.problems()[0].message, "Insufficient balance");
+    assert!(error.is_account_problem());
+}
+
+#[test]
+fn only_the_account_s_own_refusals_are_account_problems() {
+    let refusal = |status: u16, title: &str| DidwwError::Api {
+        status,
+        errors: vec![ApiErrorItem {
+            title: title.to_owned(),
+            detail: title.to_owned(),
+            code: status.to_string(),
+            pointer: None,
+        }],
+    };
+    assert!(refusal(401, "Unauthorized").is_account_problem());
+    assert!(refusal(403, "Forbidden").is_account_problem());
+    assert!(refusal(400, "insufficient balance").is_account_problem());
+    assert!(!refusal(422, "DID is not available").is_account_problem());
+    assert!(!refusal(404, "Not found").is_account_problem());
+    assert!(!DidwwError::BadResponse("no data".to_owned()).is_account_problem());
 }
 
 #[tokio::test]
