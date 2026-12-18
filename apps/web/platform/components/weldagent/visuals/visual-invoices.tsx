@@ -73,8 +73,8 @@ export function VisualInvoices({ visual, labels, onAsk }: Readonly<VisualInvoice
             id: 'contact',
             header: '',
             width: 'hidden shrink-0 @xl/list:flex w-[140px]',
-            render: ({ invoice }: Row) => <ContactCell name={invoice.customer} />,
-          },
+            render: ({ invoice }) => <ContactCell name={invoice.customer} />,
+          } satisfies ColumnDef<Row>,
         ]
       : []),
     ...(hasDue
@@ -83,8 +83,8 @@ export function VisualInvoices({ visual, labels, onAsk }: Readonly<VisualInvoice
             id: 'dueDate',
             header: '',
             width: 'hidden shrink-0 @3xl/list:flex w-[110px]',
-            render: ({ invoice }: Row) => <RowDate>{formatDate(invoice.dueDate)}</RowDate>,
-          },
+            render: ({ invoice }) => <RowDate>{formatDate(invoice.dueDate)}</RowDate>,
+          } satisfies ColumnDef<Row>,
         ]
       : []),
     {
@@ -99,12 +99,12 @@ export function VisualInvoices({ visual, labels, onAsk }: Readonly<VisualInvoice
             id: 'status',
             header: '',
             width: 'shrink-0 w-[72px] @2xl/list:w-[110px]',
-            render: ({ invoice }: Row) => {
+            render: ({ invoice }) => {
               const key = statusKey(invoice.status);
               if (!invoice.status) return null;
               return <StatusChip status={key ?? invoice.status}>{key ? labels.status[key] : invoice.status}</StatusChip>;
             },
-          },
+          } satisfies ColumnDef<Row>,
         ]
       : []),
   ];

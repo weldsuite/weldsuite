@@ -209,7 +209,7 @@ export function initialsOf(name: string): string {
     .split(/\s+/)
     .filter((word) => /^\p{Lu}/u.test(word))
     .map((word) => word[0]);
-  const picked = capitals.length > 2 ? [capitals[0], capitals[capitals.length - 1]] : capitals;
+  const picked = capitals.length > 2 ? [capitals[0], capitals.at(-1)] : capitals;
   return picked.length > 0 ? picked.join('') : name.trim().charAt(0).toUpperCase();
 }
 
