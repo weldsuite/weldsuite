@@ -250,7 +250,7 @@ mod tests {
         for (path, value) in [
             ("id", json!("")),
             ("entityType", json!("")),
-            ("entityId", Value::Null),
+            ("entityId", json!("")),
             ("action", json!("")),
         ] {
             let mut event = opportunity_won();
@@ -258,7 +258,11 @@ mod tests {
             let error = row_of(&message(&event), &none).expect_err("refused");
             assert!(error.contains("has no"), "{error}");
         }
+        // A field of the wrong type: the message doesn't parse.
         let mut event = opportunity_won();
+        event["entityId"] = Value::Null;
+        assert!(row_of(&message(&event), &none).is_err());
+        event = opportunity_won();
         event["metadata"]["workspaceId"] = json!("");
         assert!(row_of(&message(&event), &none).is_err());
         event = opportunity_won();

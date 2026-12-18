@@ -318,7 +318,8 @@ impl<T: PanelProjectState + ?Sized> ErasedIds for T {
 
 /// Lists what the object store holds under a table's location.
 pub(crate) trait Lister: Send + Sync {
-    /// Every file under `location` (`s3://<bucket>/lake/panel/<table>`).
+    /// Every file under `location` (`s3://<bucket>/lake/<namespace>/<table>`);
+    /// none when nothing is there yet.
     fn list<'a>(&'a self, location: &'a str) -> BoxFuture<'a, Result<Vec<ListedFile>, String>>;
 }
 
@@ -1091,9 +1092,18 @@ mod tests {
     impl Lister for DiskLister {
         fn list<'a>(&'a self, location: &'a str) -> BoxFuture<'a, Result<Vec<ListedFile>, String>> {
             Box::pin(async move {
-                let table = location.rsplit('/').next().unwrap_or_default();
+                // `<warehouse>/<namespace>/<table>`, as the tables are made.
+                let mut segments = location.trim_end_matches('/').rsplit('/');
+                let table = segments.next().unwrap_or_default();
+                let namespace = segments.next().unwrap_or_default();
+                let root = self.0.join("warehouse").join(namespace).join(table);
                 let mut out = Vec::new();
-                let mut stack = vec![self.0.join("warehouse").join("panel").join(table)];
+                // As an S3 prefix with no object under it: nothing.
+                let mut stack = if root.exists() {
+                    vec![root]
+                } else {
+                    Vec::new()
+                };
                 while let Some(at) = stack.pop() {
                     for entry in std::fs::read_dir(&at).map_err(|error| error.to_string())? {
                         let path = entry.map_err(|error| error.to_string())?.path();
