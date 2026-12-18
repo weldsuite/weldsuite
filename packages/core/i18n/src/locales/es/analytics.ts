@@ -1,0 +1,60 @@
+/**
+ * La vista general de analítica que comparten todas las apps (apps/web/platform/components/analytics): nombres de intervalos,
+ * textos del marco de página y `metrics`, que las apps rellenan con la etiqueta de cada métrica de su
+ * catálogo, según la `labelKey` del catálogo (`crm.wonValue`).
+ */
+import type { analytics as en } from '../en/analytics';
+
+export const analytics: typeof en = {
+  title: 'Analítica',
+  ranges: {
+    today: 'Hoy',
+    yesterday: 'Ayer',
+    last_7_days: 'Últimos 7 días',
+    last_14_days: 'Últimos 14 días',
+    last_30_days: 'Últimos 30 días',
+    last_90_days: 'Últimos 90 días',
+    last_180_days: 'Últimos 180 días',
+    last_365_days: 'Últimos 365 días',
+    this_week: 'Esta semana',
+    last_week: 'Semana pasada',
+    this_month: 'Este mes',
+    last_month: 'Mes pasado',
+    this_quarter: 'Este trimestre',
+    last_quarter: 'Trimestre pasado',
+    this_year: 'Este año',
+    last_year: 'Año pasado',
+    all_time: 'Todo el tiempo',
+  },
+  customRange: 'Intervalo personalizado',
+  compare: 'Comparar con el periodo anterior',
+  vsPrevious: 'frente al periodo anterior',
+  previousPeriod: 'Periodo anterior',
+  asOf: 'Datos de',
+  refresh: 'Actualizar',
+  description: '{range}, días según {timeZone}',
+  descriptionCompare: '{range}, comparado con {previous}, días según {timeZone}',
+  empty: {
+    title: 'Sin cifras en este intervalo',
+    description: 'No hubo actividad en este intervalo. Elige otro intervalo.',
+  },
+  loadError: 'No se pudo cargar la analítica.',
+  limited: 'Tu plan guarda un historial limitado, así que estas cifras empiezan el {from}.',
+  chartLabel: '{metric} a lo largo del tiempo',
+  breakdownTitle: '{metric} por {dimension}',
+  noRows: 'Nada que mostrar en este intervalo',
+  other: 'Otros',
+  dimensions: {
+    owner: 'propietario',
+    stage: 'etapa',
+    source: 'origen',
+    status: 'estado',
+    channel: 'canal',
+    priority: 'prioridad',
+    team: 'equipo',
+    type: 'tipo',
+    category: 'categoría',
+    currency: 'moneda',
+  },
+  metrics: {},
+};

@@ -1,0 +1,60 @@
+/**
+ * Het analytics-overzicht dat elke app deelt (apps/web/platform/components/analytics): namen van periodes,
+ * teksten van de paginaschil en `metrics`, die de apps vullen met het label van elke meting uit hun
+ * catalogus, op de `labelKey` van de catalogus (`crm.wonValue`).
+ */
+import type { analytics as en } from '../en/analytics';
+
+export const analytics: typeof en = {
+  title: 'Analytics',
+  ranges: {
+    today: 'Vandaag',
+    yesterday: 'Gisteren',
+    last_7_days: 'Laatste 7 dagen',
+    last_14_days: 'Laatste 14 dagen',
+    last_30_days: 'Laatste 30 dagen',
+    last_90_days: 'Laatste 90 dagen',
+    last_180_days: 'Laatste 180 dagen',
+    last_365_days: 'Laatste 365 dagen',
+    this_week: 'Deze week',
+    last_week: 'Vorige week',
+    this_month: 'Deze maand',
+    last_month: 'Vorige maand',
+    this_quarter: 'Dit kwartaal',
+    last_quarter: 'Vorig kwartaal',
+    this_year: 'Dit jaar',
+    last_year: 'Vorig jaar',
+    all_time: 'Alles',
+  },
+  customRange: 'Aangepaste periode',
+  compare: 'Vergelijk met vorige periode',
+  vsPrevious: 't.o.v. vorige periode',
+  previousPeriod: 'Vorige periode',
+  asOf: 'Stand van',
+  refresh: 'Vernieuwen',
+  description: '{range}, dagen volgens {timeZone}',
+  descriptionCompare: '{range}, vergeleken met {previous}, dagen volgens {timeZone}',
+  empty: {
+    title: 'Geen cijfers in deze periode',
+    description: 'Er was geen activiteit in deze periode. Kies een andere periode.',
+  },
+  loadError: 'De analytics konden niet worden geladen.',
+  limited: 'Je abonnement bewaart een beperkte geschiedenis, dus deze cijfers beginnen op {from}.',
+  chartLabel: '{metric} in de tijd',
+  breakdownTitle: '{metric} per {dimension}',
+  noRows: 'Niets om te tonen voor deze periode',
+  other: 'Overig',
+  dimensions: {
+    owner: 'eigenaar',
+    stage: 'fase',
+    source: 'bron',
+    status: 'status',
+    channel: 'kanaal',
+    priority: 'prioriteit',
+    team: 'team',
+    type: 'type',
+    category: 'categorie',
+    currency: 'valuta',
+  },
+  metrics: {},
+};

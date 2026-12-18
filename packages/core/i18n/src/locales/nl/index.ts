@@ -99,6 +99,7 @@ import { presentPortal } from './present-portal';
 import { weldstashPurchasing } from './weldstash-purchasing';
 import { weldstashReplenishment } from './weldstash-replenishment';
 import { uiLibrary } from './ui-library';
+import { analytics } from './analytics';
 import { platformShell } from './platform-shell';
 import { weldcall } from './weldcall';
 import { weldagent } from './weldagent';
@@ -204,6 +205,7 @@ export const nl = {
   weldstashPurchasing,
   weldstashReplenishment,
   uiLibrary,
+  analytics,
   platformShell,
   weldcall,
   weldagent,

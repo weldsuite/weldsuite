@@ -1,6 +1,9 @@
 import type { ComponentType, ReactNode } from 'react';
+import { ArrowDown, ArrowRight, ArrowUp } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
+import { formatNumber, fillTemplate } from '@weldsuite/ui/lib/ui-text';
+import { useUiLabels } from '@weldsuite/ui/providers/ui-labels-provider';
 import { cn } from '@weldsuite/ui/lib/utils';
 
 export type KpiTone = 'default' | 'warning' | 'danger' | 'success';
@@ -89,5 +92,53 @@ export function KpiCard({
         {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
       </CardContent>
     </Card>
+  );
+}
+
+export interface KpiDeltaProps {
+  direction: 'up' | 'down' | 'flat';
+  /** Percent change (12.5 for +12.5%); `null` when the previous value was 0 or missing. */
+  percent: number | null;
+  /** Whether the change is good news: green for true, red for false, muted for `null` (a neutral metric). */
+  good: boolean | null;
+  /** Visible text after the figure ("vs previous period"). */
+  suffix?: ReactNode;
+  className?: string;
+}
+
+const DELTA_ICON = { up: ArrowUp, down: ArrowDown, flat: ArrowRight } as const;
+
+/**
+ * The change of a KPI against the previous period: an arrow and the percent,
+ * coloured by whether the change is good, and a full sentence for screen
+ * readers ("up 12.5% compared with the previous period"). Renders spans only,
+ * so it fits a `KpiCard` hint.
+ */
+export function KpiDelta({ direction, percent, good, suffix, className }: Readonly<KpiDeltaProps>) {
+  const { locale, kpiDelta } = useUiLabels();
+  const Icon = DELTA_ICON[direction];
+  const size = percent === null ? null : Math.abs(percent);
+  const shown = size === null ? null : formatNumber(locale, size / 100, { style: 'percent', maximumFractionDigits: 1 });
+  let sentence: string;
+  if (direction === 'flat') sentence = kpiDelta.flat;
+  else if (shown === null) sentence = direction === 'up' ? kpiDelta.upNoPercent : kpiDelta.downNoPercent;
+  else sentence = fillTemplate(direction === 'up' ? kpiDelta.up : kpiDelta.down, { percent: shown });
+
+  return (
+    <span className={cn('inline-flex flex-wrap items-center gap-x-1.5', className)}>
+      <span
+        className={cn(
+          'inline-flex items-center gap-0.5 font-medium tabular-nums',
+          good === true && 'text-emerald-600 dark:text-emerald-400',
+          good === false && 'text-destructive',
+          good === null && 'text-muted-foreground',
+        )}
+      >
+        <Icon aria-hidden className="size-3" />
+        {shown !== null && <span aria-hidden>{shown}</span>}
+        <span className="sr-only">{sentence}</span>
+      </span>
+      {suffix && <span aria-hidden>{suffix}</span>}
+    </span>
   );
 }
