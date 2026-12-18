@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import { en } from '@weldsuite/i18n/locales/en';
 import type { MeetingIntelligenceProps } from '@/components/weldcrm/calls/meeting-intelligence/types';
 import type { VoipCall } from '@/lib/api/domains/call-intelligence';
@@ -150,6 +150,32 @@ describe('CallDetailClient recording', () => {
     expect(props?.tabLabels?.summary).toBe(en.weldmeet.weldcall.callDetail.summaryTab);
     const summary = render(<>{props?.renderSummary?.()}</>);
     expect(summary.getByText('Agreed')).toBeTruthy();
+  });
+
+  it('shows the summary that comes with a finished transcription', async () => {
+    offerCallTranscripts(true);
+    const props = renderCall(pending);
+    // The tab as the page renders it now, in a container of its own.
+    const summaryTab = () => render(<>{mocks.props.at(-1)?.renderSummary?.()}</>, { container: document.createElement('div') });
+    expect(summaryTab().getByText(en.weldmeet.weldcall.callDetail.summaryEmpty)).toBeTruthy();
+
+    mocks.get.mockResolvedValueOnce({
+      data: { id: 'vtr_1', status: 'completed', summary: 'A **demo** next week.', segments: [] },
+    });
+    const fetched = await act(() => props.transcriptionActions!.onFetchTranscription('call_1'));
+    expect(fetched).toMatchObject({ success: true, transcription: { id: 'vtr_1', status: 'completed' } });
+    expect(mocks.get).toHaveBeenCalledWith('/call-intelligence/calls/call_1/transcription');
+    expect(summaryTab().getByText('demo')).toBeTruthy();
+  });
+
+  it('reports a transcription that is not there yet', async () => {
+    offerCallTranscripts(true);
+    const props = renderCall(pending);
+    mocks.get.mockRejectedValueOnce(new Error('Not found'));
+    await expect(props.transcriptionActions!.onFetchTranscription('call_1')).resolves.toEqual({
+      success: false,
+      transcription: null,
+    });
   });
 
   it('leaves the summary tab out where calls are not transcribed and none was written', () => {

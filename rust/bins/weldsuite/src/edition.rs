@@ -789,7 +789,7 @@ mod tests {
                 .as_array()
                 .map(Vec::len)
                 .unwrap_or_default(),
-            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 17
+            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 19
         );
         // Self-hosted: the operator decides about services outside the EU.
         assert!(
