@@ -97,22 +97,69 @@ object EmailHtml {
         return html.replace(TRAILING_BR, "").replace(TRAILING_EMPTY_BLOCK, "")
     }
 
-    /** A whole HTML document: its `<style>` blocks and body (with the body's bgcolor and style) kept. */
+    private val ACROSS_LINES = setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)
+    private val BODY_TAG = Regex("<body\\b([^>]*)>", RegexOption.IGNORE_CASE)
+    private val HEAD_BLOCK = Regex("<head\\b[^>]*>(.*?)</head\\s*>", ACROSS_LINES)
+    private val STYLE_BLOCK = Regex("<style\\b[^>]*>.*?</style\\s*>", ACROSS_LINES)
+    private val COMMENT = Regex("<!--.*?-->", ACROSS_LINES)
+    private val STYLE_OR_TITLE = Regex("<(style|title)\\b[^>]*>.*?</\\1\\s*>", ACROSS_LINES)
+    private val DOCTYPE_OR_XML = Regex("<(?:!doctype|\\?xml)[^>]*>", RegexOption.IGNORE_CASE)
+    private val PROLOGUE_TAG = Regex("</?(?:html|head|meta|link|base)\\b[^>]*>", RegexOption.IGNORE_CASE)
+    private val DOCTYPE = Regex("<!doctype[^>]*>", RegexOption.IGNORE_CASE)
+    private val DOCUMENT_TAG = Regex("</?(?:html|head|body)\\b[^>]*>", RegexOption.IGNORE_CASE)
+
+    /**
+     * A whole HTML document: its `<style>` blocks and body (with the body's
+     * bgcolor and style) kept.
+     *
+     * Only the document's own `<body>` counts: the one nothing but the
+     * doctype, `<html>` and `<head>` comes before. A reply often quotes the
+     * earlier email's whole document (`<html>…<body>…</body></html>` inside
+     * the platform's `<blockquote class="gmail_quote">`); its `<body>` is part
+     * of the reply's text, and taking it for the reply's own would show the
+     * quoted email instead of the reply. The quoted documents' own `<html>`,
+     * `<head>` and `<body>` tags are taken out (their styles kept), as a
+     * browser's parser drops them.
+     */
     fun unwrap(html: String): String {
         if (html.isEmpty()) return ""
-        val opts = setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)
-        val head = Regex("<head\\b[^>]*>(.*?)</head>", opts).find(html)
-        val body = Regex("<body\\b([^>]*)>(.*?)</body>", opts).find(html)
-        if (head == null && body == null) return html
-        val styles = head?.let { Regex("<style\\b[^>]*>.*?</style\\s*>", opts).findAll(it.groupValues[1]).joinToString("") { m -> m.value } }.orEmpty()
-        val content = body?.groupValues?.get(2) ?: html
-        val attrs = body?.groupValues?.get(1).orEmpty()
+        val body = BODY_TAG.find(html) ?: return flattenDocuments(html)
+        val prologue = html.substring(0, body.range.first)
+        if (!isPrologue(prologue)) return flattenDocuments(html)
+        val styles = styleBlocks(prologue)
+        val content = flattenDocuments(html.substring(body.range.last + 1))
+        val attrs = body.groupValues[1]
         val style = Regex("\\sstyle\\s*=\\s*(\"[^\"]*\"|'[^']*')", RegexOption.IGNORE_CASE).find(attrs)?.groupValues?.get(1)
         val bg = Regex("\\sbgcolor\\s*=\\s*(\"[^\"]*\"|'[^']*'|[^\\s>]+)", RegexOption.IGNORE_CASE).find(attrs)?.groupValues?.get(1)
         if (style == null && bg == null) return styles + content
         val open = "<div" + (bg?.let { " bgcolor=$it" } ?: "") + (style?.let { " style=$it" } ?: "") + ">"
         return "$styles$open$content</div>"
     }
+
+    /**
+     * Whether the text before a `<body>` is only a document's start: the
+     * doctype, comments, `<html>` and the head, so the `<body>` is the
+     * document's own and not one inside a quote.
+     */
+    private fun isPrologue(text: String): Boolean = text
+        .replace(COMMENT, "")
+        .replace(HEAD_BLOCK, "")
+        .replace(STYLE_OR_TITLE, "")
+        .replace(DOCTYPE_OR_XML, "")
+        .replace(PROLOGUE_TAG, "")
+        .all { it.isWhitespace() || it == '\uFEFF' }
+
+    /** The `<style>` blocks of some markup, in order. */
+    private fun styleBlocks(text: String): String = STYLE_BLOCK.findAll(text).joinToString("") { it.value }
+
+    /**
+     * Markup without document tags: a head keeps only its `<style>` blocks,
+     * and the doctype and `<html>` and `<body>` tags go, their content stays.
+     */
+    private fun flattenDocuments(text: String): String = text
+        .replace(HEAD_BLOCK) { styleBlocks(it.groupValues[1]) }
+        .replace(DOCTYPE, "")
+        .replace(DOCUMENT_TAG, "")
 
     /**
      * Fixed-width email layouts reflow on a phone; quotes can be hidden. On

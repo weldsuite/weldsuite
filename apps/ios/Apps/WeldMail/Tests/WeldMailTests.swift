@@ -446,6 +446,19 @@ final class MailRulesTests: XCTestCase {
         XCTAssertEqual(EmailHTML.trimTrailingEmpty("<p>Hi</p><div><br></div><br>&nbsp; "), "<p>Hi</p>")
     }
 
+    /// A reply quoting the earlier email's whole document keeps its own text:
+    /// the quoted `<body>` is not the reply's.
+    func testAReplyQuotingAWholeDocumentKeepsItsOwnText() {
+        let reply = ##"<div>Try it again now.</div><br><div class="gmail_quote"><div dir="ltr" class="gmail_attr">On 17 Dec, Patrick wrote:<br></div><blockquote class="gmail_quote"><html><head><style>.sig{color:gray}</style><title>t</title></head><body style="word-wrap:break-word"><div>Hey Daniel,</div></body></html></blockquote></div>"##
+        XCTAssertEqual(
+            EmailHTML.unwrap(reply),
+            ##"<div>Try it again now.</div><br><div class="gmail_quote"><div dir="ltr" class="gmail_attr">On 17 Dec, Patrick wrote:<br></div><blockquote class="gmail_quote"><style>.sig{color:gray}</style><div>Hey Daniel,</div></blockquote></div>"##
+        )
+        let document = ##"<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><p>Reply</p><blockquote><html><body bgcolor="#000"><p>Original</p></body></html></blockquote><p>After</p></body></html>"##
+        XCTAssertEqual(EmailHTML.unwrap(document), "<p>Reply</p><blockquote><p>Original</p></blockquote><p>After</p>")
+        XCTAssertEqual(EmailHTML.unwrap("<html><head><style>p{}</style></head><p>No body</p></html>"), "<style>p{}</style><p>No body</p>")
+    }
+
     func testLinksNeverLoadInTheFrame() {
         XCTAssertTrue(EmailHTML.isInlineDocumentLoad("https://email.local/", loaded: true))
         XCTAssertTrue(EmailHTML.isInlineDocumentLoad("https://email.local/#top", loaded: true))
