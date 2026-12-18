@@ -618,7 +618,7 @@ describe('the facade on OIDC', () => {
       try {
         // The redirect never resolves (the page would unload), so it is not awaited.
         void result.current.signOut({ redirectUrl: '/auth/login' });
-        await waitFor(() => expect(assign.mock.calls.length).toBe(2));
+        await waitFor(() => expect(assign.mock.calls).toHaveLength(2));
         expect(String(assign.mock.calls[1]![0])).toContain(`${ISSUER}/oidc/v1/end_session`);
         // Only the sign-in redirect had happened when the call was left.
         expect(seen).toEqual([{ token: 'at-1', navigated: 1 }]);
