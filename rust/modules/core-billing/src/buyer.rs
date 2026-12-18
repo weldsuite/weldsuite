@@ -423,7 +423,7 @@ mod tests {
             vat_number: None,
         };
         let preview = preview_for(&Ok(details("BE", None)), question, "NL", VatCheck::None);
-        assert!(preview.missing.is_empty());
+        assert_eq!(preview.missing, Vec::<&str>::new());
         assert_eq!(preview.vat_number_status, "none");
         let vat = preview.vat.expect("a decision");
         assert_eq!(vat.treatment, Treatment::Domestic);
