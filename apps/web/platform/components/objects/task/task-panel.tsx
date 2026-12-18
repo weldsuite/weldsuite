@@ -48,14 +48,13 @@ import {
   type TaskAttachment,
   type TaskUpdateData,
 } from '@/components/task-detail';
-import { DescriptionField } from '@/components/task-detail/task-detail-content';
+import { DescriptionField, TASK_PANEL_PRIORITIES } from '@/components/task-detail/task-detail-content';
 import { TaskChat } from '@/components/task-detail/task-chat';
 import { TaskAgileFields, TaskAgileSections } from '@/components/weldflow/agile/task-agile-fields';
 import type { Task as CrmTask } from '@/hooks/use-crm-tasks';
 import { TaskDialog } from '@/app/weldcrm/task-dialog';
 import type { TaskRow } from '@weldsuite/app-api-client/domains/tasks';
 import { normalizeTaskStatus } from '@weldsuite/app-api-client/schemas/tasks';
-import { TASK_PANEL_PRIORITIES } from '@/components/task-detail/task-detail-content';
 import { buildTaskUpdatePayload } from './task-update-payload';
 import type { TaskCommentRow } from '@weldsuite/core-api-client/domains/task-comments';
 import {
