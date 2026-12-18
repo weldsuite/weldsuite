@@ -32,6 +32,15 @@ export function appStoreName(appCode: string): string {
 }
 
 /**
+ * With no access row yet, only an approval of an app the App Store lists can
+ * start one. Returns the refusal, if any.
+ */
+export function refusalWithoutRow(action: AccessAction, appCode: string): string | null {
+  if (action !== 'approve') return adminCopy().appAccess.errors.notRequested;
+  return appStoreListing(appCode) ? null : fill(adminCopy().appAccess.errors.unknownApp, { app: appCode });
+}
+
+/**
  * Every on-request app (the App Store's `requiresApproval` listings) with the
  * workspace's access to it, from `accessByCode`. An app it has access for that
  * is no longer on request still shows, so access is never hidden.

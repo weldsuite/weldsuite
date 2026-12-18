@@ -4,6 +4,7 @@ import {
   ACCESS_STATUSES,
   appStoreName,
   onRequestAppEntries,
+  refusalWithoutRow,
   termLabels,
   availableActions,
   countryLabel,
@@ -299,5 +300,13 @@ describe('the apps a workspace asks access for', () => {
   it('still lists access to an app that is no longer on request', () => {
     const old = { appName: 'WeldLegacy', status: 'approved' };
     expect(onRequestAppEntries(new Map([['weldlegacy', old]]))).toContainEqual({ appCode: 'weldlegacy', appName: 'WeldLegacy', access: old });
+  });
+});
+
+describe('a decision on an app the workspace has no access row for', () => {
+  it('can only approve, and only an app the App Store lists', () => {
+    expect(refusalWithoutRow('approve', 'weldreach')).toBeNull();
+    expect(refusalWithoutRow('approve', 'weldnothing')).toContain('weldnothing');
+    expect(refusalWithoutRow('revoke', 'weldreach')).toBe('This workspace has not asked for access to that app.');
   });
 });

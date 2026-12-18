@@ -3,13 +3,13 @@ import '@tanstack/react-start/server-only';
 import { and, eq, max } from 'drizzle-orm';
 import { guardWrite } from '@/lib/auth';
 import { recordConsoleAudit } from '@/lib/audit';
-import { appStoreListing } from '@weldsuite/permissions/app-store';
 import { getMasterDb, getTenantDbForWorkspace, masterSchema, schema } from '@/lib/db';
 import { generateId } from '@/lib/id';
 import {
   WELDREACH_APP_CODE,
   parseLimitsForm,
   planAccessUpdate,
+  refusalWithoutRow,
   type AccessAction,
   type AccessUpdate,
   type LimitsFormValues,
@@ -120,12 +120,6 @@ async function loadWorkspace(
   return { ok: true, workspace };
 }
 
-/** With no access row yet, only an approval of an app the App Store lists can start one. Returns the refusal, if any. */
-function refuseWithoutRow(action: AccessAction, appCode: string): string | null {
-  if (action !== 'approve') return notFound();
-  return appStoreListing(appCode) ? null : fill(adminCopy().appAccess.errors.unknownApp, { app: appCode });
-}
-
 /** The limits already stored on the row; empty when there is no row or none were stored yet. */
 function storedLimits(current: AppAccessDetail | null): Record<string, unknown> {
   return current && !current.limitsUnset ? current.limits : {};
@@ -231,7 +225,7 @@ async function changeStatus(
 
   const current = await getAppAccess(workspaceId, appCode);
   if (!current) {
-    const refusal = refuseWithoutRow(action, appCode);
+    const refusal = refusalWithoutRow(action, appCode);
     if (refusal) return { ok: false, error: refusal };
   }
 
