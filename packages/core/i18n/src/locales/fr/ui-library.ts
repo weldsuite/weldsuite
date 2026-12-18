@@ -107,6 +107,7 @@ export const uiLibrary = {
   infoTooltip: {
     moreInformation: 'Plus d’informations',
   },
+  numberInput: { decrease: 'Diminuer', increase: 'Augmenter' },
   listTable: {
     noResults: 'Aucun résultat',
     clearFilters: 'Effacer les filtres',

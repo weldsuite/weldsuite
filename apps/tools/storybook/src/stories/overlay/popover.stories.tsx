@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import {
   Popover,
+  PopoverArrow,
   PopoverContent,
   PopoverTrigger,
 } from "@weldsuite/ui/components/popover";
@@ -43,6 +44,22 @@ export const Default: Story = {
             </div>
           </div>
         </div>
+      </PopoverContent>
+    </Popover>
+  ),
+};
+
+/** `PopoverArrow` points at the trigger, in the popover's fill and border. */
+export const WithArrow: Story = {
+  render: () => (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="outline">Seats</Button>
+      </PopoverTrigger>
+      <PopoverContent side="top" sideOffset={6} className="w-64 p-3">
+        <p className="text-sm font-medium">Starter includes up to 10 seats</p>
+        <p className="mt-1 text-[13px] text-muted-foreground">Business has no seat limit.</p>
+        <PopoverArrow />
       </PopoverContent>
     </Popover>
   ),

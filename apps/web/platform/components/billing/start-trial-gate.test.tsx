@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiError } from '@weldsuite/api-client';
 
@@ -9,27 +9,22 @@ const mocks = vi.hoisted(() => ({
   toastError: vi.fn(),
   toastInfo: vi.fn(),
   saveSettings: vi.fn(),
+  vat: vi.fn(),
+  settings: vi.fn(),
 }));
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), info: mocks.toastInfo, error: mocks.toastError } }));
-vi.mock('@/lib/auth', () => ({ useOrganization: () => ({ organization: { name: 'Acme' } }) }));
+vi.mock('@/lib/auth', () => ({
+  useOrganization: () => ({ organization: { name: 'Acme' } }),
+  useUser: () => ({ user: { primaryEmailAddress: { emailAddress: 'owner@acme.test' } } }),
+}));
 vi.mock('@/hooks/queries/use-billing-queries', () => ({
   useBillingPlans: () => mocks.plans(),
+  useBillingVat: (enabled: boolean, question: unknown) => mocks.vat(enabled, question),
   useStartTrial: () => ({ mutateAsync: mocks.startTrial, isPending: false, isSuccess: false }),
 }));
 vi.mock('@/hooks/queries/use-settings-queries', () => ({
-  useWorkspaceSettings: () => ({
-    data: {
-      data: {
-        email: 'billing@acme.test',
-        legalName: 'Acme B.V.',
-        addressLine1: 'Keizersgracht 100',
-        city: 'Amsterdam',
-        postalCode: '1015 AA',
-        country: 'NL',
-      },
-    },
-  }),
+  useWorkspaceSettings: () => ({ data: { data: mocks.settings() } }),
   useUpdateWorkspaceSettings: () => ({ mutateAsync: mocks.saveSettings, isPending: false }),
 }));
 vi.mock('@weldsuite/i18n/client', () => ({ useTranslations: () => (key: string) => key }));
@@ -78,6 +73,28 @@ const SUBSCRIPTION = {
   trialEndsAt: null,
 };
 
+/** Complete billing details, as saved. */
+const SAVED_DETAILS = {
+  email: 'billing@acme.test',
+  legalName: 'Acme B.V.',
+  addressLine1: 'Keizersgracht 100',
+  city: 'Amsterdam',
+  postalCode: '1015 AA',
+  country: 'NL',
+};
+
+/** `GET /billing/vat` for complete Dutch billing details: 21%. */
+const DUTCH_VAT = {
+  missing: [],
+  country: 'NL',
+  vatNumber: null,
+  vatNumberStatus: 'none',
+  vat: { treatment: 'domestic', rateBps: 2100, country: 'NL' },
+};
+
+/** What `useBillingVat` returns once `data` has arrived. */
+const vatAnswer = (data: unknown) => ({ data, isLoading: false, isFetching: false, isPlaceholderData: false });
+
 function renderGate(view: 'choose' | 'ask-owner' | 'starting' | 'slow' | 'failed' = 'choose') {
   const onTryAgain = vi.fn();
   const onCheckAgain = vi.fn();
@@ -95,6 +112,8 @@ describe('StartTrialGate', () => {
         plans: [plan('free', 'Free', 0, 0), plan('starter', 'Starter', 1200, 1), plan('business', 'Business', 2900, 2)],
       },
     });
+    mocks.vat.mockReturnValue(vatAnswer(DUTCH_VAT));
+    mocks.settings.mockReturnValue(SAVED_DETAILS);
     vi.stubGlobal('location', { href: 'https://app.test/', search: '' });
   });
 
@@ -104,7 +123,8 @@ describe('StartTrialGate', () => {
 
   it('offers Starter and Business with Business preselected, never Free', () => {
     renderGate();
-    expect(screen.getByRole('heading', { name: 'Start your 14-day free trial' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '14 days free' })).toBeInTheDocument();
+    expect(screen.getByText('Free trial for Acme')).toBeInTheDocument();
     expect(screen.queryByRole('radio', { name: /Free/ })).not.toBeInTheDocument();
     expect(screen.getByRole('radio', { name: /Starter/ })).not.toBeChecked();
     expect(screen.getByRole('radio', { name: /Business/ })).toBeChecked();
@@ -113,14 +133,145 @@ describe('StartTrialGate', () => {
 
   it('says nothing is paid today, what is charged when, and when the workspace is deleted', () => {
     renderGate();
-    expect(screen.getByText(/Nothing to pay today: we check your payment method with €0\.02/)).toBeInTheDocument();
-    expect(screen.getByText(/You are charged €87 on/)).toBeInTheDocument();
+    expect(screen.getByText(/We check it with €0\.02 and refund it right away/)).toBeInTheDocument();
+    expect(screen.getByText('Then €105.27 per month.')).toBeInTheDocument();
+    expect(screen.getByText(/^Cancel anytime before /)).toBeInTheDocument();
+    expect(screen.getByText('Due today').nextElementSibling).toHaveTextContent('€0.00');
+    expect(screen.getByText('14-day free trial')).toBeInTheDocument();
+    expect(screen.getByText('First payment, €105.27')).toBeInTheDocument();
     expect(screen.getByText(/this workspace is deleted on/)).toBeInTheDocument();
+  });
+
+  it('itemises the monthly bill after the trial: seats, VAT and the total', () => {
+    renderGate();
+    expect(screen.getByText('€87.00').previousElementSibling).toHaveTextContent('Business · 3 seats × €29.00');
+    expect(screen.getByText('VAT 21%').nextElementSibling).toHaveTextContent('€18.27');
+    expect(screen.getByText('Total per month').nextElementSibling).toHaveTextContent('€105.27');
+    // Home-country VAT needs no note.
+    expect(screen.queryByText(/VAT of/)).not.toBeInTheDocument();
+  });
+
+  it('totals without VAT until a country is chosen, and asks nothing yet', () => {
+    mocks.settings.mockReturnValue({});
+    mocks.vat.mockReturnValue({ data: undefined, isLoading: false, isFetching: false, isPlaceholderData: false });
+    renderGate();
+    expect(screen.getByText('VAT').nextElementSibling).toHaveTextContent('From your billing details');
+    expect(screen.getByText('Per month, excl. VAT').nextElementSibling).toHaveTextContent('€87.00');
+    expect(screen.getByText('Then €87 + VAT per month.')).toBeInTheDocument();
+    expect(screen.getByText('First payment, €87 + VAT')).toBeInTheDocument();
+    expect(mocks.vat).toHaveBeenLastCalledWith(false, null);
+  });
+
+  it('asks for the VAT of the country and VAT number as they are typed, never of half a number', async () => {
+    mocks.vat.mockImplementation((_enabled: boolean, question: { vatNumber: string } | null) =>
+      vatAnswer(question?.vatNumber ? { ...DUTCH_VAT, vatNumber: question.vatNumber, vatNumberStatus: 'valid' } : DUTCH_VAT),
+    );
+    const user = userEvent.setup();
+    renderGate();
+    expect(mocks.vat).toHaveBeenCalledWith(true, { country: 'NL', vatNumber: '' });
+
+    await user.type(screen.getByLabelText(/^VAT number/), 'NL123456789B01');
+    await waitFor(() => expect(mocks.vat).toHaveBeenLastCalledWith(true, { country: 'NL', vatNumber: 'NL123456789B01' }));
+    const asked = mocks.vat.mock.calls.map(([, question]) => (question as { vatNumber: string } | null)?.vatNumber);
+    expect(asked.every((number) => number === '' || number === 'NL123456789B01')).toBe(true);
+    expect(screen.getByText('VAT 21%').nextElementSibling).toHaveTextContent('€18.27');
+  });
+
+  it('ignores an answer about other billing details than the ones in the form', () => {
+    // A server that doesn't know the question answers for what is saved.
+    mocks.vat.mockReturnValue(
+      vatAnswer({ ...DUTCH_VAT, country: 'BE', vat: { treatment: 'oss', rateBps: 2100, country: 'BE' } }),
+    );
+    renderGate();
+    expect(screen.getByText('VAT').nextElementSibling).toHaveTextContent('From your billing details');
+    expect(screen.getByText('Per month, excl. VAT')).toBeInTheDocument();
+  });
+
+  it('explains a reverse-charged VAT of 0%', () => {
+    mocks.settings.mockReturnValue({ ...SAVED_DETAILS, country: 'BE', vatNumber: 'BE0123456789' });
+    mocks.vat.mockReturnValue(
+      vatAnswer({
+        ...DUTCH_VAT,
+        country: 'BE',
+        vatNumber: 'BE0123456789',
+        vatNumberStatus: 'valid',
+        vat: { treatment: 'reverse_charge', rateBps: 0, country: 'BE' },
+      }),
+    );
+    renderGate();
+    expect(screen.getByText('VAT 0%').nextElementSibling).toHaveTextContent('€0.00');
+    expect(screen.getByText('Reverse charge: you account for the VAT in Belgium.')).toBeInTheDocument();
+    expect(screen.getByText('Total per month').nextElementSibling).toHaveTextContent('€87.00');
+  });
+
+  it('shows the trial as a timeline: today, the reminder a week before the end, the first payment', () => {
+    renderGate();
+    const steps = within(screen.getByRole('list', { name: 'How your trial works' })).getAllByRole('listitem');
+    expect(steps.map((step) => step.querySelector('p')?.textContent)).toEqual([
+      'Trial starts',
+      'Reminder email',
+      'First payment, €105.27',
+    ]);
+  });
+
+  it('changes the seats with the stepper, and the charge follows', async () => {
+    const user = userEvent.setup();
+    renderGate();
+    await user.click(screen.getByRole('button', { name: 'Increase' }));
+    expect(screen.getByLabelText('Seats')).toHaveValue(4);
+    expect(screen.getByText('€116.00').previousElementSibling).toHaveTextContent('Business · 4 seats × €29.00');
+    expect(screen.getByText('Total per month').nextElementSibling).toHaveTextContent('€140.36');
+    expect(screen.getByText('First payment, €140.36')).toBeInTheDocument();
+    expect(screen.getByText('Then €140.36 per month.')).toBeInTheDocument();
+  });
+
+  describe('past the plan\'s seat limit', () => {
+    beforeEach(() => {
+      mocks.plans.mockReturnValue({
+        isLoading: false,
+        isError: false,
+        data: {
+          plans: [{ ...plan('starter', 'Starter', 1200, 1), maxMembers: 3 }, plan('business', 'Business', 2900, 2)],
+        },
+      });
+    });
+
+    it('says so above the seats when + is pressed at the maximum, and switches to a plan with room', async () => {
+      const user = userEvent.setup();
+      renderGate();
+      await user.click(screen.getByRole('radio', { name: /Starter/ }));
+      const increase = screen.getByRole('button', { name: 'Increase' });
+      expect(increase).toHaveAttribute('aria-disabled', 'true');
+
+      await user.click(increase);
+      const message = screen.getByRole('dialog', { name: 'Starter includes up to 3 seats' });
+      expect(within(message).getByText(/^Business has no seat limit, from €29/)).toBeInTheDocument();
+      expect(screen.getByLabelText('Seats')).toHaveValue(3);
+      expect(increase).toHaveFocus();
+
+      await user.click(within(message).getByRole('button', { name: 'Switch to Business' }));
+      expect(screen.getByRole('radio', { name: /Business/ })).toBeChecked();
+      expect(screen.getByLabelText('Seats')).toHaveValue(4);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('says so while more seats are typed than the plan has', async () => {
+      const user = userEvent.setup();
+      renderGate();
+      await user.click(screen.getByRole('radio', { name: /Starter/ }));
+      await user.clear(screen.getByLabelText('Seats'));
+      await user.type(screen.getByLabelText('Seats'), '7');
+
+      expect(screen.getByRole('dialog', { name: 'Starter includes up to 3 seats' })).toBeInTheDocument();
+      expect(screen.getByLabelText('Seats')).toHaveFocus();
+      await user.click(screen.getByRole('button', { name: 'Switch to Business' }));
+      expect(screen.getByLabelText('Seats')).toHaveValue(7);
+    });
   });
 
   it('names the payment methods a trial starts with', () => {
     renderGate();
-    expect(screen.getByText(/add a payment method to begin: a card, iDEAL or Bancontact/)).toBeInTheDocument();
+    expect(screen.getByText(/^Card, iDEAL or Bancontact\./)).toBeInTheDocument();
   });
 
   it('starts the trial with the chosen plan, seats and cycle and redirects to Mollie', async () => {
@@ -134,36 +285,86 @@ describe('StartTrialGate', () => {
     expect(mocks.startTrial).toHaveBeenCalledWith({ planId: 'plan_starter', seats: 3, cycle: 'monthly' });
   });
 
-  it('sits below dialogs, so the billing details dialog opens over it', () => {
+  it('sits below dialogs, so the step-up and usage dialogs open over it', () => {
     renderGate();
-    // Dialogs (and their overlay) are z-50: a gate above that hides the
-    // billing details dialog it opens, leaving only the toast.
+    // Dialogs (and their overlay) are z-50: a gate above that hides them.
     const layer = /(?:^|\s)z-(\d+)(?:\s|$)/.exec(screen.getByRole('main').className);
     expect(layer).not.toBeNull();
     expect(Number(layer?.[1])).toBeLessThan(50);
   });
 
-  it('asks for billing details first, and starts the trial once after they are saved', async () => {
-    mocks.saveSettings.mockResolvedValue({ data: {} });
-    mocks.startTrial
-      .mockRejectedValueOnce(
-        new ApiError('Billing details required', 400, {
-          error: { code: 'BILLING_DETAILS_REQUIRED', message: 'Billing details required' },
-        }),
-      )
-      .mockResolvedValue({ url: 'https://www.mollie.com/checkout/card' });
+  it('fills the billing email and company from the account and the workspace', () => {
+    mocks.settings.mockReturnValue({ country: 'NL' });
+    renderGate();
+    expect(screen.getByLabelText('Billing email')).toHaveValue('owner@acme.test');
+    expect(screen.getByLabelText('Company name')).toHaveValue('Acme');
+  });
+
+  it('starts nothing while the billing details are incomplete, and marks what is missing', async () => {
+    mocks.settings.mockReturnValue({ country: 'NL' });
     const user = userEvent.setup();
     renderGate();
     await user.click(screen.getByRole('button', { name: 'Start 14-day free trial' }));
 
-    await waitFor(() => expect(mocks.toastInfo).toHaveBeenCalledWith(en.settings.billing.mollie.billingDetailsRequired));
-    const save = await screen.findByRole('button', { name: en.settings.billing.updateBillingDetails });
-    await user.click(save);
+    const v = en.settings.generalSettings.validation;
+    expect(await screen.findByText(v.addressRequired)).toBeInTheDocument();
+    expect(screen.getByText(v.postalCodeRequired)).toBeInTheDocument();
+    expect(screen.getByText(v.cityRequired)).toBeInTheDocument();
+    expect(screen.getByLabelText('Address')).toHaveFocus();
+    expect(mocks.saveSettings).not.toHaveBeenCalled();
+    expect(mocks.startTrial).not.toHaveBeenCalled();
+  });
 
-    await waitFor(() => expect(mocks.saveSettings).toHaveBeenCalledTimes(1));
+  it('saves the billing details from the same form, then starts the trial', async () => {
+    mocks.settings.mockReturnValue({ country: 'NL' });
+    mocks.saveSettings.mockResolvedValue({ data: {} });
+    mocks.startTrial.mockResolvedValue({ url: 'https://www.mollie.com/checkout/card' });
+    const user = userEvent.setup();
+    renderGate();
+    await user.type(screen.getByLabelText('Address'), 'Keizersgracht 100');
+    await user.type(screen.getByLabelText('Postal code'), '1015 AA');
+    await user.type(screen.getByLabelText('City'), 'Amsterdam');
+    await user.click(screen.getByRole('button', { name: 'Start 14-day free trial' }));
+
     await waitFor(() => expect(window.location.href).toBe('https://www.mollie.com/checkout/card'));
-    // Saving the dialog starts the trial again once, not a second time through the trial form.
-    expect(mocks.startTrial).toHaveBeenCalledTimes(2);
+    expect(mocks.saveSettings).toHaveBeenCalledTimes(1);
+    expect(mocks.saveSettings).toHaveBeenCalledWith(
+      expect.objectContaining({
+        email: 'owner@acme.test',
+        legalName: 'Acme',
+        addressLine1: 'Keizersgracht 100',
+        postalCode: '1015 AA',
+        city: 'Amsterdam',
+        country: 'NL',
+      }),
+    );
+    expect(mocks.startTrial).toHaveBeenCalledTimes(1);
+    expect(mocks.saveSettings.mock.invocationCallOrder[0]).toBeLessThan(mocks.startTrial.mock.invocationCallOrder[0]);
+  });
+
+  it('does not save billing details that did not change', async () => {
+    mocks.startTrial.mockResolvedValue({ url: 'https://www.mollie.com/checkout/card' });
+    const user = userEvent.setup();
+    renderGate();
+    await user.click(screen.getByRole('button', { name: 'Start 14-day free trial' }));
+
+    await waitFor(() => expect(mocks.startTrial).toHaveBeenCalledTimes(1));
+    expect(mocks.saveSettings).not.toHaveBeenCalled();
+  });
+
+  it('marks the fields the server still misses', async () => {
+    mocks.startTrial.mockRejectedValue(
+      new ApiError('Billing details required', 400, {
+        error: { code: 'BILLING_DETAILS_REQUIRED', message: 'Billing details required', details: { missing: ['postalCode'] } },
+      }),
+    );
+    const user = userEvent.setup();
+    renderGate();
+    await user.click(screen.getByRole('button', { name: 'Start 14-day free trial' }));
+
+    expect(await screen.findByText(en.settings.generalSettings.validation.postalCodeRequired)).toBeInTheDocument();
+    expect(mocks.toastError).toHaveBeenCalledWith(en.settings.billing.mollie.billingDetailsRequired);
+    expect(window.location.href).toBe('https://app.test/');
   });
 
   it('tells a person who cannot manage billing to ask an owner or admin', () => {

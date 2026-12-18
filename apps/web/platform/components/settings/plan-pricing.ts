@@ -1,10 +1,12 @@
 /**
  * Plan price and VAT helpers for the Plans page's checkout
- * (`billing-settings-section.tsx`), the Billing page and the seats dialog
- * (`components/billing/manage-seats.tsx`).
+ * (`billing-settings-section.tsx`), the Billing page, the seats dialog
+ * (`components/billing/manage-seats.tsx`) and the trial screen
+ * (`components/billing/start-trial-gate.tsx`).
  */
 import { getLocale } from '@weldsuite/i18n';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
+import type { BillingVatPreview } from '@/lib/api/domains/billing';
 
 /** What `hasRunningPlan` reads: Global's and Mollie's subscription both fit. */
 export interface PlanOfSubscription {
@@ -57,6 +59,16 @@ export function formatPlanPrice(cents: number, currency: string = 'USD'): string
   }).format(amount);
 }
 
+/** An amount with its cents always shown (`€50.00`), for a column of figures that has to line up. */
+export function formatPlanAmount(cents: number, currency: string = 'USD'): string {
+  return new Intl.NumberFormat(getIntlLocale(getLocale()), {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(cents / 100);
+}
+
 /**
  * The VAT on `net` cents at `rateBps` (2100 is 21%), rounded half up: how the
  * server totals a charge line (`vat_of`, rust/modules/core-billing/src/vat.rs),
@@ -78,5 +90,38 @@ export function countryName(code: string, language: string): string {
     return new Intl.DisplayNames([language], { type: 'region' }).of(code) ?? code;
   } catch {
     return code;
+  }
+}
+
+/** The VAT copy `vatHint` picks from (`settings.billing.mollie`). */
+export interface VatHintCopy {
+  vatDomestic: string;
+  vatReverseCharge: string;
+  vatOss: string;
+  vatOutsideEu: string;
+  vatNumberNotConfirmed: string;
+}
+
+/** Why the VAT is what it is, from `GET /billing/vat`: whose VAT, reverse charge, or none outside the EU. */
+export function vatHint(
+  preview: BillingVatPreview,
+  language: string,
+  m: VatHintCopy,
+  fill: (text: string, values: Record<string, string>) => string,
+): string | null {
+  const vat = preview.vat;
+  if (!vat) return null;
+  const country = countryName(vat.country, language);
+  switch (vat.treatment) {
+    case 'domestic':
+      return fill(m.vatDomestic, { country });
+    case 'reverse_charge':
+      return fill(m.vatReverseCharge, { country });
+    case 'oss':
+      return preview.vatNumberStatus === 'invalid' ? m.vatNumberNotConfirmed : fill(m.vatOss, { country });
+    case 'outside_eu':
+      return m.vatOutsideEu;
+    default:
+      return null;
   }
 }

@@ -164,13 +164,24 @@ pub(crate) fn details_required(missing: &[&'static str]) -> ApiError {
 /// than reverse-charged on a number nobody verified: WeldSuite would owe that
 /// VAT. The next charge checks it again.
 pub(crate) async fn check_vat(http: Option<&OutboundHttp>, details: &BillingDetails) -> VatCheck {
-    let Some(number) = &details.vat_number else {
+    check_vat_number(http, details.vat_number.as_deref(), &details.country).await
+}
+
+/// [`check_vat`] for a VAT number and billing country that need not be
+/// saved: a malformed number, or one of another country, is invalid
+/// without asking VIES.
+pub(crate) async fn check_vat_number(
+    http: Option<&OutboundHttp>,
+    number: Option<&str>,
+    country: &str,
+) -> VatCheck {
+    let Some(number) = number else {
         return VatCheck::None;
     };
     let Some(normalized) = weldsuite_books_domain::vies::normalize_vat_number(number) else {
         return VatCheck::Invalid;
     };
-    if !vat_number_matches_country(&normalized.country_code, &details.country) {
+    if !vat_number_matches_country(&normalized.country_code, country) {
         return VatCheck::Invalid;
     }
     match weldsuite_books_domain::vies::consult_vies(http, &normalized).await {
@@ -197,6 +208,10 @@ pub(crate) async fn vat_for(
 /// they lead to, so the checkout summary can show the VAT number and the
 /// rate before the customer is sent to Mollie. The same decision a
 /// checkout makes a moment later (`vat_for`); VIES is asked again then.
+///
+/// With `?country=` (and `&vatNumber=`) it answers for that country and
+/// number instead of the saved ones: the trial screen's billing details
+/// before they are saved. `missing` still describes what is saved.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct VatPreview {
@@ -209,8 +224,70 @@ pub(crate) struct VatPreview {
     /// rejects it, it belongs to another country than the billing address,
     /// or VIES couldn't be asked: VAT is charged in each case).
     pub(crate) vat_number_status: &'static str,
-    /// Null until the details are complete.
+    /// Null until the details are complete; set for a [`VatQuestion`].
     pub(crate) vat: Option<VatDecision>,
+}
+
+/// A `country` and `vatNumber` from `GET /vat`'s query: details not saved yet.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct VatQuestion {
+    /// ISO 3166-1 alpha-2, upper case.
+    pub(crate) country: String,
+    /// As typed; [`check_vat_number`] normalizes it.
+    pub(crate) vat_number: Option<String>,
+}
+
+/// The question in `query`: `None` without a `country`; an error when the
+/// country isn't two letters. The `vatNumber` is checked by
+/// [`check_vat_number`], which finds a malformed one before asking VIES.
+pub(crate) fn vat_question(query: Option<&str>) -> Result<Option<VatQuestion>, ApiError> {
+    let mut country = None;
+    let mut vat_number = None;
+    for (key, value) in url::form_urlencoded::parse(query.unwrap_or_default().as_bytes()) {
+        match key.as_ref() {
+            "country" => country = Some(value.trim().to_ascii_uppercase()),
+            "vatNumber" => vat_number = Some(value.trim().to_owned()),
+            _ => {}
+        }
+    }
+    let Some(country) = country.filter(|c| !c.is_empty()) else {
+        return Ok(None);
+    };
+    if country.len() != 2 || !country.bytes().all(|b| b.is_ascii_uppercase()) {
+        return Err(ApiError::bad_request(
+            "Give the country as its two-letter ISO code, such as NL.",
+        ));
+    }
+    let vat_number = vat_number.filter(|n| !n.is_empty());
+    Ok(Some(VatQuestion { country, vat_number }))
+}
+
+fn status_of(check: VatCheck) -> &'static str {
+    match check {
+        VatCheck::None => "none",
+        VatCheck::Valid => "valid",
+        VatCheck::Invalid => "invalid",
+    }
+}
+
+/// The preview for a [`VatQuestion`] and what VIES said about its number:
+/// the VAT those details would lead to once saved, whatever is saved now.
+pub(crate) fn preview_for(
+    saved: &Result<BillingDetails, Vec<&'static str>>,
+    question: VatQuestion,
+    seller_country: &str,
+    check: VatCheck,
+) -> VatPreview {
+    VatPreview {
+        missing: saved.as_ref().err().cloned().unwrap_or_default(),
+        vat: Some(decide(seller_country, &question.country, check)),
+        vat_number_status: status_of(check),
+        vat_number: question
+            .vat_number
+            .as_deref()
+            .and_then(|raw| normalize_vat_number(raw).map(|(_, full)| full)),
+        country: Some(question.country),
+    }
 }
 
 /// The preview for loaded details (`load`) and what VIES said (`check_vat`).
@@ -230,11 +307,7 @@ pub(crate) fn preview(
         Ok(details) => VatPreview {
             missing: Vec::new(),
             vat: Some(decide(seller_country, &details.country, check)),
-            vat_number_status: match check {
-                VatCheck::None => "none",
-                VatCheck::Valid => "valid",
-                VatCheck::Invalid => "invalid",
-            },
+            vat_number_status: status_of(check),
             country: Some(details.country),
             vat_number: details.vat_number,
         },
@@ -295,6 +368,60 @@ mod tests {
         let vat = preview.vat.expect("a decision");
         assert_eq!(vat.treatment, Treatment::Oss);
         assert_eq!(vat.rate_bps, 1900);
+    }
+
+    #[test]
+    fn a_question_needs_a_two_letter_country() {
+        assert_eq!(vat_question(None).unwrap(), None);
+        assert_eq!(vat_question(Some("vatNumber=BE0123456789")).unwrap(), None);
+        assert_eq!(vat_question(Some("country=")).unwrap(), None);
+        assert_eq!(
+            vat_question(Some("country=be&vatNumber=%20BE0123456789%20")).unwrap(),
+            Some(VatQuestion {
+                country: "BE".to_owned(),
+                vat_number: Some("BE0123456789".to_owned()),
+            })
+        );
+        assert_eq!(
+            vat_question(Some("country=NL&vatNumber=")).unwrap(),
+            Some(VatQuestion {
+                country: "NL".to_owned(),
+                vat_number: None,
+            })
+        );
+        assert!(vat_question(Some("country=NLD")).is_err());
+        assert!(vat_question(Some("country=N1")).is_err());
+    }
+
+    #[test]
+    fn a_question_is_answered_even_while_the_saved_details_are_incomplete() {
+        let saved = Err(vec!["addressLine1", "country"]);
+        let question = VatQuestion {
+            country: "BE".to_owned(),
+            vat_number: Some("be 0123.456.789".to_owned()),
+        };
+        let preview = preview_for(&saved, question, "NL", VatCheck::Valid);
+        assert_eq!(preview.missing, vec!["addressLine1", "country"]);
+        assert_eq!(preview.country.as_deref(), Some("BE"));
+        assert_eq!(preview.vat_number.as_deref(), Some("BE0123456789"));
+        assert_eq!(preview.vat_number_status, "valid");
+        let vat = preview.vat.expect("a decision");
+        assert_eq!(vat.treatment, Treatment::ReverseCharge);
+        assert_eq!(vat.rate_bps, 0);
+    }
+
+    #[test]
+    fn a_question_without_a_number_pays_the_country_rate() {
+        let question = VatQuestion {
+            country: "NL".to_owned(),
+            vat_number: None,
+        };
+        let preview = preview_for(&Ok(details("BE", None)), question, "NL", VatCheck::None);
+        assert!(preview.missing.is_empty());
+        assert_eq!(preview.vat_number_status, "none");
+        let vat = preview.vat.expect("a decision");
+        assert_eq!(vat.treatment, Treatment::Domestic);
+        assert_eq!(vat.rate_bps, 2100);
     }
 
     #[test]

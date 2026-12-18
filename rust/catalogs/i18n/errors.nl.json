@@ -1463,6 +1463,7 @@
   "GitHub project-sync workflow binding not configured": "Workflowkoppeling voor GitHub-projectsynchronisatie is niet geconfigureerd",
   "Give a reason of at least 3 characters": "Geef een reden van minstens 3 tekens",
   "Give either a report or a spec": "Geef een rapport of een specificatie op",
+  "Give the country as its two-letter ISO code, such as NL.": "Geef het land op als tweeletterige ISO-code, zoals NL.",
   "Give the shop an address first (Settings → Apps → WeldCommerce → Online store)": "Geef de winkel eerst een adres (Instellingen → Apps → WeldCommerce → Webwinkel)",
   "Give this repository a team first: imported issues belong to it": "Geef deze repository eerst een team: geïmporteerde issues horen erbij",
   "Goal": "Doel",

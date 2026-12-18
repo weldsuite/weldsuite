@@ -95,6 +95,7 @@ export const uiLibrary = {
     removeMarker: 'Remove marker',
   },
   infoTooltip: { moreInformation: 'More information' },
+  numberInput: { decrease: 'Decrease', increase: 'Increase' },
   listTable: {
     noResults: 'No results',
     clearFilters: 'Clear filters',

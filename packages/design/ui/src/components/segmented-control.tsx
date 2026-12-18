@@ -64,7 +64,10 @@ export function SegmentedControl<T extends string>({
         <ToggleGroupItem
           key={option.value}
           value={option.value}
-          className={chips ? CHIP_ITEM : 'px-3 text-xs'}
+          // Segments start at their own label's width and share any room left:
+          // equal shares of a fit-content bar cut into the longest label. The
+          // taller default size has a size larger text to match.
+          className={chips ? CHIP_ITEM : cn('basis-auto px-3', size === 'default' ? 'text-[13px]' : 'text-xs')}
         >
           {option.label}
         </ToggleGroupItem>

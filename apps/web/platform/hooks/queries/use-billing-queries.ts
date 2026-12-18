@@ -1,5 +1,5 @@
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { isFeatureAvailable } from '@/lib/edition';
 import { useWorkspaceUrl } from '@/hooks/use-workspace-url';
@@ -11,6 +11,7 @@ import type {
   BillingPaymentMethodResponse,
   BillingSubscriptionResponse,
   BillingVatPreview,
+  BillingVatQuestion,
   PhoneSubscriptionResponse,
 } from '@/lib/api/domains/billing';
 import type { Billing } from '@/lib/api/types/apps/billing.types';
@@ -168,20 +169,28 @@ export interface SeatPrice {
  * (`GET /billing/vat`, Rust only): the checkout summary shows it before the
  * customer goes to Mollie. Enable it only where `billingProvider()` is
  * `mollie`; Global has no such route.
+ *
+ * With a `question`, the VAT of that country and VAT number instead of the
+ * saved ones: billing details being typed. Until the next answer arrives the
+ * last one stays (`isPlaceholderData`), so the summary doesn't jump.
  */
-export function useBillingVat(enabled = true) {
+export function useBillingVat(enabled = true, question?: BillingVatQuestion | null) {
   const { getClient } = useAppApiClient();
   return useQuery({
-    queryKey: billingKeys.vat(),
+    queryKey: question ? [...billingKeys.vat(), question.country, question.vatNumber] : billingKeys.vat(),
     queryFn: async () => {
       const client = await getClient();
-      const res = await client.get<{ data: BillingVatPreview }>('/billing/vat');
+      const search = question
+        ? `?${new URLSearchParams(question.vatNumber ? { country: question.country, vatNumber: question.vatNumber } : { country: question.country })}`
+        : '';
+      const res = await client.get<{ data: BillingVatPreview }>(`/billing/vat${search}`);
       return res.data;
     },
     enabled,
     // VIES is asked on every read: keep one answer while the dialog is open.
     staleTime: 60_000,
     retry: false,
+    placeholderData: question ? keepPreviousData : undefined,
   });
 }
 

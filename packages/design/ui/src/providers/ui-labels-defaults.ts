@@ -138,6 +138,12 @@ export const INFO_TOOLTIP_LABELS = {
   moreInformation: "More information",
 }
 
+/** The − and + buttons of a `NumberInput` with `stepper`. */
+export const NUMBER_INPUT_LABELS = {
+  decrease: "Decrease",
+  increase: "Increase",
+}
+
 export const LIST_TABLE_LABELS = {
   noResults: "No results",
   clearFilters: "Clear filters",

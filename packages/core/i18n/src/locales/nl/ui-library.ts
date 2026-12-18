@@ -97,6 +97,7 @@ export const uiLibrary: typeof en = {
     removeMarker: 'Markering verwijderen',
   },
   infoTooltip: { moreInformation: 'Meer informatie' },
+  numberInput: { decrease: 'Verlagen', increase: 'Verhogen' },
   listTable: {
     noResults: 'Geen resultaten',
     clearFilters: 'Filters wissen',

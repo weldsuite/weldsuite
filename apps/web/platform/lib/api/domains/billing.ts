@@ -178,6 +178,14 @@ export interface BillingVatPreview {
   vat: { treatment: BillingVatTreatment; rateBps: number; country: string } | null;
 }
 
+/** `GET /billing/vat?country=&vatNumber=`: the VAT of billing details not saved yet. */
+export interface BillingVatQuestion {
+  /** ISO 3166-1 alpha-2. */
+  country: string;
+  /** Empty when there is none, or it isn't complete yet. */
+  vatNumber: string;
+}
+
 /** `GET /billing/checkout/:id`: how a Mollie billing checkout (`bpy_…`) ended. */
 export interface BillingCheckoutStatusResponse {
   id: string;
