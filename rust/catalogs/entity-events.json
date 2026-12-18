@@ -1077,6 +1077,11 @@
     "updated",
     "deleted"
   ],
+  "panel_crm_link": [
+    "created",
+    "updated",
+    "deleted"
+  ],
   "panel_custom_domain": [
     "created",
     "updated",

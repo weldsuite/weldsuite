@@ -243,8 +243,8 @@ export function hostnameWeights(projectId: string): Weighted[] {
   return isApp(projectId)
     ? [{ value: 'app.weldsuite.org', weight: 100 }]
     : [
-        { value: 'weldsuite.com', weight: 78 },
-        { value: 'www.weldsuite.com', weight: 22 },
+        { value: 'weldsuite.eu', weight: 78 },
+        { value: 'www.weldsuite.eu', weight: 22 },
       ];
 }
 
@@ -351,7 +351,7 @@ function columnWeights(field: string, projectId: string): Weighted[] {
     case 'path':
       return pageWeights(projectId);
     case 'url':
-      return pages.map((p) => ({ value: `https://${site ? 'weldsuite.com' : 'app.weldsuite.org'}${p.path}`, weight: p.weight }));
+      return pages.map((p) => ({ value: `https://${site ? 'weldsuite.eu' : 'app.weldsuite.org'}${p.path}`, weight: p.weight }));
     case 'host':
       return hostnameWeights(projectId);
     case 'title':

@@ -16,8 +16,8 @@ const state = vi.hoisted(() => ({
   personArgs: [] as string[][],
   erase: vi.fn(),
   push: vi.fn(),
-  crmInstalled: true,
-  crm: { data: undefined as unknown },
+  crmLink: { data: undefined as unknown },
+  crmParams: [] as unknown[],
   toast: { success: vi.fn(), error: vi.fn() },
 }));
 
@@ -30,8 +30,14 @@ vi.mock('@/lib/i18n/provider', async () => {
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: (key: string) => state.perms.has(key) }));
 vi.mock('@/contexts/workspace-context', () => ({ useWorkspaceId: () => 'ws_1' }));
 vi.mock('sonner', () => ({ toast: state.toast }));
-vi.mock('@/hooks/use-app-access', () => ({ useAppAccess: () => ({ isInstalled: state.crmInstalled, isLoading: false }) }));
-vi.mock('@/components/objects/person/use-person-data', () => ({ usePersonSearch: () => state.crm }));
+vi.mock('@/app/weldpanel/components/crm-link-section', async (importOriginal) => ({
+  crmRecordHref: (await importOriginal<typeof import('@/app/weldpanel/components/crm-link-section')>()).crmRecordHref,
+  CrmLinkSection: () => <div data-testid="crm-link-section" />,
+  usePanelCrmLink: (params: unknown) => {
+    state.crmParams.push(params);
+    return { visible: true, query: state.crmLink };
+  },
+}));
 vi.mock('@/lib/router', () => ({ useRouter: () => ({ push: state.push, replace: vi.fn(), back: vi.fn() }) }));
 vi.mock('@/hooks/queries/use-weldpanel-queries', () => ({
   useWeldPanelProjects: () => ({ data: [makeProject({ id: 'wpp_1' })], isLoading: false, isError: false, refetch: vi.fn() }),
@@ -74,8 +80,8 @@ describe('PanelPersonPanel', () => {
     state.push.mockReset();
     state.toast.success.mockReset();
     state.toast.error.mockReset();
-    state.crmInstalled = true;
-    state.crm = { data: undefined };
+    state.crmLink = { data: undefined };
+    state.crmParams = [];
     window.localStorage.clear();
     resetCurrentProjectChoice();
   });
@@ -120,15 +126,19 @@ describe('PanelPersonPanel', () => {
     expect(screen.queryByRole('button', { name: tp.watch })).toBeNull();
   });
 
-  it('links to the WeldCRM person with the same email, and only then', async () => {
-    state.crm = { data: { data: [{ id: 'per_9', email: 'ADA@example.com' }] } };
+  it("links to the user's WeldCRM person, asked for by the user id", async () => {
+    state.crmLink = {
+      data: { record: { kind: 'person', id: 'per_9', name: 'Ada', email: 'ada@example.com', domain: null }, source: 'email', rejected: null, canEdit: true },
+    };
     renderPanel();
+    expect(state.crmParams.at(-1)).toEqual({ projectId: 'wpp_1', kind: 'person', key: makeProfile().person.userId });
+    expect(screen.getByTestId('crm-link-section')).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: tp.openInCrm }));
     expect(state.push).toHaveBeenCalledWith('/weldcrm/people/per_9');
   });
 
-  it('has no WeldCRM link when nobody matches', () => {
-    state.crm = { data: { data: [{ id: 'per_9', email: 'someone@else.com' }] } };
+  it('has no WeldCRM link when nothing is linked or matches', () => {
+    state.crmLink = { data: { record: null, source: null, rejected: null, canEdit: true } };
     renderPanel();
     expect(screen.queryByRole('button', { name: tp.openInCrm })).toBeNull();
   });

@@ -48,7 +48,7 @@ import {
   type TaskAttachment,
   type TaskUpdateData,
 } from '@/components/task-detail';
-import { DescriptionField } from '@/components/task-detail/task-detail-content';
+import { DescriptionField, TASK_PANEL_PRIORITIES } from '@/components/task-detail/task-detail-content';
 import { TaskChat } from '@/components/task-detail/task-chat';
 import { TaskAgileFields, TaskAgileSections } from '@/components/weldflow/agile/task-agile-fields';
 import type { Task as CrmTask } from '@/hooks/use-crm-tasks';
@@ -111,7 +111,7 @@ function toSubtaskItems(
  * picker trigger collapses to a "?" because `TaskDetailContent` falls back
  * to the first character of the assignee's name (empty string → "?").
  */
-function toCrmTask(
+export function toCrmTask(
   api: TaskRow,
   memberLookup: Map<string, { name: string; avatar?: string }>,
 ): CrmTask {
@@ -132,9 +132,8 @@ function toCrmTask(
     title: api.title,
     description: api.description ?? undefined,
     status: (normalizeTaskStatus(api.status) as CrmTask['status']) ?? 'todo',
-    priority: ((api.priority === 'urgent' || api.priority === 'critical')
-      ? 'high'
-      : api.priority) as CrmTask['priority'],
+    // As stored: WeldFlow's lists show "Urgent" and "Critical", so the panel does too.
+    priority: TASK_PANEL_PRIORITIES.find((p) => p === api.priority),
     assignee: primary,
     assignees: assigneesList,
     dueDate: api.dueDate ? new Date(api.dueDate) : undefined,

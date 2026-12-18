@@ -41,6 +41,7 @@ The header shows the name and the quickest actions:
 | **Forms** (people) | WeldForms responses from this person. |
 | **Buyers** (companies) | The company's buyers in WeldCommerce. |
 | **Finance** | Invoices and payments from WeldBooks. Shown only to people who can see invoices. |
+| **Product usage** (companies) | The company's WeldPanel groups, with their events, people and recent activity over the last 30 days. Shown where WeldPanel is installed, to people who can see its profiles. |
 | **Audit Log** | Who changed what on the record, and when. |
 
 To hide tabs you don't use, choose **Configure tabs** in the more actions menu and untick them. **Reset to defaults** shows them all again.

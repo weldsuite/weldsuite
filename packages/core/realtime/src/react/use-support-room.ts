@@ -8,7 +8,7 @@ import type {
 } from '../types';
 
 interface UseSupportRoomConfig {
-  /** Base URL for the realtime worker, e.g. wss://realtime.weldsuite.com */
+  /** Base URL for the realtime worker, e.g. wss://app.weldsuite.eu */
   baseUrl: string;
   /** Returns auth JWT (Clerk token from either platform or admin instance) */
   getToken: () => Promise<string>;

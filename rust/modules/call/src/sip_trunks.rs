@@ -977,7 +977,7 @@ impl<'a> Trunks<'a> {
             is_default: Set(Some(false)),
             allow_inbound: Set(Some(true)),
             allow_outbound: Set(Some(false)),
-            enable_recording: Set(Some(true)),
+            enable_recording: Set(Some(false)),
             display_name: Set(display_name.map(str::to_owned)),
             sip_trunk_id: Set(trunk["id"].as_str().map(str::to_owned)),
             caller_id_verified_at: Set(None),

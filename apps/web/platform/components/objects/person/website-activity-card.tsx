@@ -1,16 +1,18 @@
 /**
- * "Website activity" on a WeldCRM person: when WeldPanel has a profile with
- * this person's email, shows when they were last on the site, what they did
- * lately and their recordings, with links into WeldPanel. Shown only when
- * WeldPanel is installed, analytics exist in this edition, the viewer may read
- * profiles, and the API returns at least one profile; otherwise it renders
- * nothing (a person who never visited needs no empty card).
+ * "Website activity" on a WeldCRM person: the WeldPanel users that belong
+ * with this person (ADR PANEL-017: linked by hand, or matched on the
+ * person's primary or alternate email and not turned down), with when they
+ * were last on the site, what they did lately and their recordings, with
+ * links into WeldPanel. Shown only when WeldPanel is installed, analytics
+ * exist in this edition, the viewer may read profiles, and the API returns
+ * at least one user; otherwise it renders nothing (a person who never
+ * visited needs no empty card).
  */
 
 import { Globe } from 'lucide-react';
 import { useCan } from '@weldsuite/permissions/react';
 import { useAppAccess } from '@/hooks/use-app-access';
-import { useWeldPanelPeopleByEmail } from '@/hooks/queries/use-weldpanel-queries';
+import { useWeldPanelCrmPersonActivity } from '@/hooks/queries/use-weldpanel-crm-links-queries';
 import { isFeatureAvailable } from '@/lib/edition';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
@@ -25,14 +27,14 @@ function eventLabel(event: { name: string; path: string | null }, viewed: string
   return event.name.startsWith('$') ? event.name.slice(1) : event.name;
 }
 
-export function WebsiteActivityCard({ email }: Readonly<{ email: string | null | undefined }>) {
+export function WebsiteActivityCard({ personId }: Readonly<{ personId: string }>) {
   const { t, language, format } = useI18n();
   const tw = t.crm.websiteActivity;
   const { isInstalled, isLoading } = useAppAccess('weldpanel');
   const canReadPeople = useCan('panel_people:read');
   const canWatch = useCan('panel_recordings:read');
   const enabled = !isLoading && isInstalled && canReadPeople && isFeatureAvailable('panel-analytics');
-  const { data } = useWeldPanelPeopleByEmail(enabled ? email : null);
+  const { data } = useWeldPanelCrmPersonActivity(personId, enabled);
 
   if (!enabled || !data || data.people.length === 0) return null;
   const when = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' });

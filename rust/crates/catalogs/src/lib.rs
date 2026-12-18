@@ -10,6 +10,7 @@
 //! |---|---|
 //! | [`entity_events`] | `packages/core/entity-events/src/events/` |
 //! | [`permission_keys`], [`permissions()`] | `packages/core/permissions/src/{catalog,apps}.ts` |
+//! | [`app_store()`] | `packages/core/permissions/src/app-store.ts` |
 //! | [`flags`] | `packages/core/feature-flags/src/flags.ts` |
 //! | [`api_modules()`] | `rust/catalogs/api-modules.json` |
 //! | [`FIRST_PARTY_ORIGINS`] | `rust/catalogs/first-party-origins.json` |
@@ -158,6 +159,57 @@ pub struct PermissionCatalog {
     pub app_code_aliases: BTreeMap<String, String>,
 }
 
+/// One App Store listing (`APP_STORE` in
+/// `packages/core/permissions/src/app-store.ts`). The store is code: what it
+/// lists, and every word and flag of a listing, changes in that file.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StoreApp {
+    pub code: String,
+    pub name: String,
+    pub description: String,
+    /// A lucide icon name.
+    pub icon: String,
+    pub category: String,
+    pub path: String,
+    pub overview: String,
+    pub features: Vec<String>,
+    pub how_it_works: Vec<StoreAppStep>,
+    pub version: String,
+    pub provider: String,
+    pub verified: bool,
+    /// An ISO date (`2024-02-12`).
+    pub released_at: String,
+    pub website_url: Option<String>,
+    pub documentation_url: Option<String>,
+    pub contact_url: Option<String>,
+    /// On request only: staff approve a workspace before it can install the
+    /// app (WeldReach, ADR REACH-003).
+    #[serde(default)]
+    pub requires_approval: bool,
+    /// Listed as a beta.
+    #[serde(default)]
+    pub beta: bool,
+    /// The gallery at the top of the app's page, in order.
+    #[serde(default)]
+    pub screenshots: Vec<StoreScreenshot>,
+}
+
+/// One picture of a listing's gallery, served by the platform from
+/// `apps/web/platform/public` (`url` is `/app-store/<code>/<n>.webp`).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct StoreScreenshot {
+    pub url: String,
+    pub alt: String,
+}
+
+/// One step of a listing's "How it works".
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, serde::Serialize)]
+pub struct StoreAppStep {
+    pub title: String,
+    pub description: String,
+}
+
 /// One API module and the paths it owns (`API_MODULES`).
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -204,6 +256,11 @@ static API_MODULES: LazyLock<Vec<ApiModule>> = LazyLock::new(|| {
         .expect("api-modules.json matches ApiModule (checked by the tests)")
 });
 
+static APP_STORE: LazyLock<Vec<StoreApp>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../../catalogs/app-store.json"))
+        .expect("app-store.json matches StoreApp (checked by the tests)")
+});
+
 /// `core-platform-prefixes.json` (`CORE_PLATFORM_PREFIXES`): the integration
 /// prefixes, core platform and never licence-gated (ADR INT-014), though the
 /// `connect` entry still owns them for Global's routing.
@@ -218,6 +275,16 @@ static CORE_PLATFORM_PREFIXES: LazyLock<Vec<String>> = LazyLock::new(|| {
 /// the app registry.
 pub fn permissions() -> &'static PermissionCatalog {
     &PERMISSIONS
+}
+
+/// The App Store's listings, in the order the store shows them.
+pub fn app_store() -> &'static [StoreApp] {
+    &APP_STORE
+}
+
+/// The App Store's listing of `code`, if it lists the app.
+pub fn store_app(code: &str) -> Option<&'static StoreApp> {
+    app_store().iter().find(|app| app.code == code)
 }
 
 /// Every API module, `core` first.
@@ -312,7 +379,40 @@ mod tests {
     #[test]
     fn json_catalogs_parse() {
         assert_ne!(permissions().objects.len(), 0);
+        assert_ne!(app_store().len(), 0);
         assert_eq!(api_modules()[0].id, "core");
+    }
+
+    #[test]
+    fn the_app_store_lists_each_app_once() {
+        let codes: Vec<&str> = app_store().iter().map(|app| app.code.as_str()).collect();
+        let unique: std::collections::BTreeSet<&str> = codes.iter().copied().collect();
+        assert_eq!(unique.len(), codes.len(), "a code is listed twice");
+        assert!(store_app("weldreach").is_some_and(|app| app.requires_approval));
+        assert!(store_app("weldcrm").is_some_and(|app| !app.requires_approval));
+        assert!(store_app("weldnothing").is_none());
+    }
+
+    /// Every listing has a gallery of three or four pictures, numbered from
+    /// one, and each picture is in the platform's public folder.
+    #[test]
+    fn every_listing_has_its_gallery() {
+        let public = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../apps/web/platform/public");
+        for app in app_store() {
+            let count = app.screenshots.len();
+            assert!(
+                (3..=4).contains(&count),
+                "{} has {count} screenshots",
+                app.code
+            );
+            for (index, shot) in app.screenshots.iter().enumerate() {
+                let url = format!("/app-store/{}/{}.webp", app.code, index + 1);
+                assert_eq!(shot.url, url, "{}'s picture {}", app.code, index + 1);
+                assert!(!shot.alt.trim().is_empty(), "{url} has no alt text");
+                assert!(public.join(&url[1..]).is_file(), "{url} is missing");
+            }
+        }
     }
 
     #[test]

@@ -4,7 +4,8 @@
  * panel and the other record panels: the `EntityDetailView` shell from
  * `useObjectPanelShell`, an avatar + name header with the WeldCRM link and
  * the "⋮" menu, the icon tab strip, and tabs of property rows and standard
- * list rows.
+ * list rows. The WeldCRM company is the group's link or automatic match (ADR
+ * PANEL-017), changed in the Details tab.
  *
  * It replaces the standalone `/weldpanel/groups/:type/:key` page, which now
  * redirects to the Groups list with this panel open in fullscreen.
@@ -45,6 +46,7 @@ import { ActivityIllustration, PeopleIllustration, TAB_EMPTY_STATE_TABLE_CLASS, 
 import { TabListRow, TabListScope } from '@/components/objects/_shared/tab-list-row';
 import { PANEL_PERSON_TYPE, panelPersonId } from '@/components/objects/panel-person/panel-person-tabs';
 import { useDeleteWeldPanelGroup, useWeldPanelGroup, useWeldPanelGroupTypes } from '@/hooks/queries/use-weldpanel-analysis-queries';
+import { CrmLinkSection } from '@/app/weldpanel/components/crm-link-section';
 import { useI18n } from '@/lib/i18n/provider';
 import { useRouter } from '@/lib/router';
 import { isNotFoundError } from '@/app/weldpanel/lib/api-errors';
@@ -130,7 +132,7 @@ function GroupPanelActions({
 
 // ─── Tabs ──────────────────────────────────────────────────────────────────
 
-function DetailsTab({ profile, typeName }: Readonly<{ profile: PanelGroupProfileDto; typeName: string }>) {
+function DetailsTab({ profile, typeName, projectId }: Readonly<{ profile: PanelGroupProfileDto; typeName: string; projectId: string }>) {
   const { t, language, format } = useI18n();
   const tp = t.weldpanel.explore.groups.profile;
   const { group } = profile;
@@ -146,6 +148,7 @@ function DetailsTab({ profile, typeName }: Readonly<{ profile: PanelGroupProfile
         <PanelRow icon={Hash} label={format(tp.events, { days: profile.days })} value={formatNumber(profile.eventCount, language)} tabular />
         <PanelRow icon={Users} label={format(tp.members, { days: profile.days })} value={formatNumber(profile.memberCount, language)} tabular />
       </div>
+      <CrmLinkSection params={{ projectId, kind: 'group', groupType: group.groupType, key: group.groupKey }} />
       <PanelSection title={tp.tabs.properties}>
         {properties.length === 0 ? (
           <p className="text-sm text-muted-foreground">{tp.noProperties}</p>
@@ -329,7 +332,7 @@ export function PanelGroupPanel(props: Readonly<ObjectPanelComponentProps>) {
         />
       )}
 
-      {profile && activeTab === 'overview' && <DetailsTab profile={profile} typeName={typeName} />}
+      {profile && activeTab === 'overview' && <DetailsTab profile={profile} typeName={typeName} projectId={projectId} />}
       {profile && activeTab === 'members' && <MembersTab profile={profile} projectId={projectId} />}
       {profile && activeTab === 'activity' && <ActivityTab events={profile.recentEvents} />}
 

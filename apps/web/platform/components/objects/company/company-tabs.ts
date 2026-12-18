@@ -1,4 +1,5 @@
 import {
+  ChartLine,
   ChartNoAxesGantt,
   SquareActivity,
   User,
@@ -36,7 +37,8 @@ export interface CompanyTab extends ObjectPanelTabDescriptor {
     | 'files'
     | 'audit'
     | 'buyers'
-    | 'finance';
+    | 'finance'
+    | 'usage';
   defaultVisibleInPanel?: boolean;
   defaultVisibleInFullscreen?: boolean;
   required?: boolean;
@@ -58,6 +60,8 @@ export const COMPANY_TABS: CompanyTabSpec[] = [
   { id: 'files', icon: Folder, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
   // WeldBooks contact page: only where the edition has it and the member can read invoices, see `companyTabs`.
   { id: 'finance', icon: Wallet, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  // WeldPanel groups of the company (ADR PANEL-017): only where WeldPanel runs and profiles are readable, see `companyTabs`.
+  { id: 'usage', icon: ChartLine, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
   { id: 'audit', icon: History, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
   // WeldCommerce (phase 6): only where WeldCommerce is offered and the member can read companies, see `companyTabs`.
   { id: 'buyers', icon: Store, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
@@ -65,10 +69,18 @@ export const COMPANY_TABS: CompanyTabSpec[] = [
 
 /**
  * The tabs a member gets: Buyers only where WeldCommerce is offered (edition) and companies are readable, Finance
- * only where the edition has the WeldBooks contact page and invoices are readable.
+ * only where the edition has the WeldBooks contact page and invoices are readable, Product usage only where
+ * WeldPanel's groups can be shown.
  */
-export function companyTabs(showBuyers: boolean, showFinance = false): CompanyTabSpec[] {
-  return COMPANY_TABS.filter((tab) => (tab.id !== 'buyers' || showBuyers) && (tab.id !== 'finance' || showFinance));
+export function companyTabs(showBuyers: boolean, showFinance = false, showUsage = false): CompanyTabSpec[] {
+  return COMPANY_TABS.filter(
+    (tab) => (tab.id !== 'buyers' || showBuyers) && (tab.id !== 'finance' || showFinance) && (tab.id !== 'usage' || showUsage),
+  );
+}
+
+/** Whether the Product usage tab applies: WeldPanel installed, analytics in the edition, profiles readable. */
+export function canShowUsage(panelInstalled: boolean, analyticsOffered: boolean, canReadProfiles: boolean): boolean {
+  return panelInstalled && analyticsOffered && canReadProfiles;
 }
 
 /** Whether the Finance tab applies, from the edition and the member's permission to read invoices. */

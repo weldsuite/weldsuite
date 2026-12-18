@@ -2611,5 +2611,24 @@ export const crm = {
       recordings: 'Recordings',
       watchSession: 'Watch the visit of {date}',
     },
+
+    productUsage: {
+      description: 'The WeldPanel groups that belong to this company, over the last {days} days.',
+      empty: 'No WeldPanel group belongs to this company yet.',
+      emptyHint: "Link a group to this company from its panel in WeldPanel, or set the group type's WeldCRM match property.",
+      loadFailed: 'Could not load the product usage.',
+      events: '{count} events',
+      members: '{count} people',
+      lastSeen: 'Last seen {date}',
+      recentEvents: 'Recent activity',
+      activeMembers: 'Most active people',
+      noEvents: 'No events in this period.',
+      openInWeldPanel: 'Open in WeldPanel',
+      source: {
+        manual: 'Linked by hand',
+        email: 'Same email address',
+        property: 'Matched by domain or name',
+      },
+    },
   };
 

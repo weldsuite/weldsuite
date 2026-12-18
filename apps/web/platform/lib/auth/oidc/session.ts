@@ -54,6 +54,15 @@
  * in the request's `state`, which the provider sends back; `init` then goes
  * on to it before the shell renders.
  *
+ * **Every tab signs out together.** The session is stored once for all tabs
+ * and windows of this origin, but each page holds its own copy in memory.
+ * Signing out first ends this tab's calls (`../before-sign-out.ts`), then
+ * removes the stored session. Every other tab sees that removal (a `storage`
+ * event), ends its own calls while its access token still works, and drops
+ * its copy; the shell then sends it to sign in. Without this, other tabs
+ * stayed signed in until their token next needed refreshing, and their calls
+ * kept running.
+ *
  * **Step-up** (ADR SEC-022): before a sensitive action the API may want a
  * fresh sign-in or second factor (`MFA_REQUIRED` / `REVERIFICATION_REQUIRED`).
  * `stepUp` signs the same person in again with `prompt=login` and, for a
@@ -69,6 +78,7 @@ import { getLocale } from '@weldsuite/i18n';
 import type { OidcAuthConfig } from '@/lib/runtime-config';
 import { parseWorkspacePath, workspacePath } from '@/lib/workspace-url';
 import { sameOriginPath } from '../same-origin-path';
+import { runBeforeSignOut } from '../before-sign-out';
 import { loadWorkspacesFromApi, type LoadWorkspaces, type WorkspaceDirectoryEntry } from './workspaces';
 import { endProviderSession } from './sign-in-api';
 import { BrowserSignInError, type BrowserSignIn } from './browser-sign-in';
@@ -243,6 +253,10 @@ export class OidcSession {
   /** The person and active workspace the directory was last read for. */
   private directoryReadFor: string | null = null;
   private directoryReading: Promise<void> | null = null;
+  /** Where the UserManager keeps the session: `WebStorageStateStore`'s prefix and `UserManager`'s key. */
+  private readonly userStoreKey: string;
+  /** This tab is dropping a session another tab signed out of. */
+  private endingElsewhere = false;
 
   constructor(config: OidcSessionConfig, options: OidcSessionOptions = {}) {
     this.origin = options.origin ?? (typeof window === 'undefined' ? '' : window.location.origin);
@@ -282,6 +296,49 @@ export class OidcSession {
     this.manager.events.addUserLoaded((user) => this.setUser(user));
     this.manager.events.addUserUnloaded(() => this.setUser(null));
     this.manager.events.addUserSignedOut(() => void this.manager.removeUser());
+    this.userStoreKey = `oidc.user:${this.manager.settings.authority}:${this.manager.settings.client_id}`;
+    if (typeof window !== 'undefined' && this.storage) window.addEventListener('storage', this.onStorage);
+  }
+
+  /**
+   * Another tab changed the stored session. Only its removal matters here: a
+   * sign-out there, or a refresh that failed there (no tab can renew the
+   * session after that either). `key` is null when the whole storage was
+   * cleared.
+   */
+  private readonly onStorage = (event: StorageEvent): void => {
+    if (event.storageArea !== this.storage) return;
+    if (event.key !== null && event.key !== this.userStoreKey) return;
+    if (this.storedSession() !== null) return;
+    void this.signedOutElsewhere();
+  };
+
+  private storedSession(): string | null {
+    try {
+      return this.storage?.getItem(this.userStoreKey) ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * The person signed out in another tab: end this tab's calls while its
+   * access token still works (the server is told they left), then forget the
+   * session here. Storage is left alone: the session is gone from it
+   * already, and should someone have signed in again in another tab
+   * meanwhile, that new session stays.
+   */
+  private async signedOutElsewhere(): Promise<void> {
+    if (!this.user || this.endingElsewhere) return;
+    this.endingElsewhere = true;
+    try {
+      await runBeforeSignOut();
+      // Stops the token timers (no renewal of a session that is gone) and
+      // raises `userUnloaded`, which signs this tab out.
+      await this.manager.events.unload();
+    } finally {
+      this.endingElsewhere = false;
+    }
   }
 
   subscribe = (listener: () => void): (() => void) => {
@@ -494,6 +551,9 @@ export class OidcSession {
   }
 
   async signOut(redirectUrl?: string): Promise<void> {
+    // Calls end first, while the token still works: the server hears they
+    // left, and the page can leave without the browser's "Leave site?".
+    await runBeforeSignOut();
     this.forgetMemberships();
     // The session the sign-in screens opened: without this the next visit to
     // `/auth/login` would sign the same person straight back in.

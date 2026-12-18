@@ -7,6 +7,8 @@
 import type { ReactNode } from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { act, render } from '@testing-library/react';
+import { useLeaveCallGuard } from '@weldsuite/weldmeet-ui/hooks/use-leave-call-guard';
+import { runBeforeSignOut } from '@/lib/auth/before-sign-out';
 import {
   ActiveCallProvider,
   useCallSwitchDialog,
@@ -375,6 +377,50 @@ describe('useOtherActiveCall', () => {
   it('still reports a different meeting', () => {
     setup(<LiveCall kind="meet" id="mtg_1" label="Standup" leave={makeLeave()} />, { kind: 'meet', id: 'mtg_2' });
     expect(other).toEqual({ kind: 'meet', id: 'mtg_1' });
+  });
+});
+
+describe('signing out', () => {
+  function GuardedCall() {
+    useLeaveCallGuard({ warn: true });
+    return null;
+  }
+
+  /** Whether the browser would ask "Leave site?" before the page goes now. */
+  function wouldAskBeforeLeaving(): boolean {
+    const event = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(event);
+    return event.defaultPrevented;
+  }
+
+  it('leaves every live call first, without asking and without ending them for the others', async () => {
+    const leaveChat = makeLeave('leave chat');
+    const leaveMeeting = makeLeave('leave meeting');
+    setup(
+      <>
+        <LiveCall kind="chat" id="call_1" label="the call with Alice" leave={leaveChat} />
+        <LiveCall kind="meet" id="mtg_1" label="Standup" leave={leaveMeeting} />
+      </>,
+    );
+
+    await act(() => runBeforeSignOut());
+
+    expect(log.sort()).toEqual(['leave chat', 'leave meeting']);
+    expect(dialog?.dialog).toBeNull();
+  });
+
+  it('lets the page go to sign-in without the browser asking first', async () => {
+    setup(
+      <>
+        <LiveCall kind="meet" id="mtg_1" label="Standup" leave={() => new Promise<void>(() => undefined)} />
+        <GuardedCall />
+      </>,
+    );
+    expect(wouldAskBeforeLeaving()).toBe(true);
+
+    // The leave never finishes: sign-out stops waiting, and the page still goes without a prompt.
+    void runBeforeSignOut(10);
+    expect(wouldAskBeforeLeaving()).toBe(false);
   });
 });
 

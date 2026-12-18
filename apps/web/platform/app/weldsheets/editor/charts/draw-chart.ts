@@ -250,7 +250,11 @@ function drawAxes(ctx: CanvasRenderingContext2D, box: Rect, chart: Chart, scale:
   const xTitle = horizontal ? chart.yTitle : chart.xTitle;
   const left = box.x + (yTitle ? LINE + 4 : 0) + (horizontal ? labelWidth : tickWidth) + 8;
   const bottom = box.y + box.h - (xTitle ? LINE + 4 : 0) - LINE - 4;
-  const plot: Rect = { x: left, y: box.y + 4, w: box.x + box.w - left - 4, h: bottom - box.y - 4 };
+  // A horizontal chart's value labels sit centred under their gridlines, and
+  // the last gridline is the plot's right edge: leave room for half that label.
+  const lastTick = tickTexts.at(-1);
+  const right = horizontal && lastTick ? Math.max(4, ctx.measureText(lastTick).width / 2 + 1) : 4;
+  const plot: Rect = { x: left, y: box.y + 4, w: box.x + box.w - left - right, h: bottom - box.y - 4 };
   const span = scale.max - scale.min || 1;
   const at = horizontal ? (v: number) => plot.x + ((v - scale.min) / span) * plot.w : (v: number) => plot.y + plot.h - ((v - scale.min) / span) * plot.h;
   const bandSize = (horizontal ? plot.h : plot.w) / Math.max(1, labels.length);

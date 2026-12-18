@@ -318,7 +318,7 @@ export function AppDetailClient({ app: initialApp, canManage = false, content, o
                   <div className="sticky top-0 grid grid-cols-12 py-16 lg:py-[88px]">
                     <div className="col-[2/-2] flex flex-col items-start gap-x-4 gap-y-6 sm:max-lg:grid sm:max-lg:grid-cols-2 lg:col-[3/-3]">
                       {app.verified && (
-                        <div className="flex w-fit items-center gap-1.5 rounded-[10px] border border-border py-1 pr-2.5 pl-2 text-sm leading-5 font-medium text-muted-foreground">
+                        <div className="flex w-fit items-center gap-1.5 rounded-[10px] border border-border py-1.5 pr-2.5 pl-2 text-sm leading-5 font-medium text-muted-foreground">
                           {/* Lucide's badge-check, filled: the check is cut out in the page colour. */}
                           <BadgeCheck aria-hidden className="size-4 shrink-0 fill-emerald-500 text-background" />
                           {t.appstore.officialApp}

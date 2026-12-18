@@ -4,7 +4,8 @@
  * company): the `EntityDetailView` shell from `useObjectPanelShell` (side
  * panel ↔ fullscreen, previous / next, back arrow), an avatar + name header
  * with the WeldCRM link and the "⋮" menu, the icon tab strip, and tabs of
- * property rows and standard list rows.
+ * property rows and standard list rows. The WeldCRM person is the user's
+ * link or automatic match (ADR PANEL-017), changed in the Details tab.
  *
  * It replaces the standalone `/weldpanel/users/:distinctId` page, which now
  * redirects to the Users list with this panel open in fullscreen.
@@ -50,11 +51,10 @@ import { EntityList, type HeaderColumn } from '@/components/entity-list';
 import { PanelRow, PanelSection, RecordLoadFailed } from '@/components/objects/_shared/record-panel-parts';
 import { ActivityIllustration, TAB_EMPTY_STATE_TABLE_CLASS, tabBodyClassName } from '@/components/objects/_shared/tab-empty-state';
 import { TabListRow, TabListScope } from '@/components/objects/_shared/tab-list-row';
-import { usePersonSearch } from '@/components/objects/person/use-person-data';
-import { useAppAccess } from '@/hooks/use-app-access';
 import { useEraseWeldPanelPerson, useWeldPanelPerson } from '@/hooks/queries/use-weldpanel-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { useRouter } from '@/lib/router';
+import { CrmLinkSection, crmRecordHref, usePanelCrmLink } from '@/app/weldpanel/components/crm-link-section';
 import { TypedConfirmDialog } from '@/app/weldpanel/components/typed-confirm-dialog';
 import { SignalBadges } from '@/app/weldpanel/recordings/signal-badges';
 import { isNotFoundError } from '@/app/weldpanel/lib/api-errors';
@@ -69,14 +69,6 @@ const PANEL_PERSON_WIDTH = 400;
 function initials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
   return ((words[0]?.[0] ?? '') + (words.length > 1 ? (words.at(-1)?.[0] ?? '') : '')).toUpperCase() || '#';
-}
-
-/** The WeldCRM person with this email, if WeldCRM is installed and one exists. */
-function useCrmPerson(email: string | null) {
-  const { isInstalled } = useAppAccess('weldcrm');
-  const address = email?.trim().toLowerCase() ?? '';
-  const { data } = usePersonSearch(address, isInstalled && address !== '');
-  return useMemo(() => (isInstalled ? (data?.data.find((p) => p.email?.toLowerCase() === address) ?? null) : null), [data, address, isInstalled]);
 }
 
 // ─── Header ────────────────────────────────────────────────────────────────
@@ -95,12 +87,12 @@ function PersonPanelTitle({ name }: Readonly<{ name?: string }>) {
   return <span className="block truncate text-[15px] font-medium leading-6 text-foreground">{name}</span>;
 }
 
-/** The header actions: the matching WeldCRM person, and the "⋮" menu with Erase. */
+/** The header actions: the user's WeldCRM person, and the "⋮" menu with Erase. */
 function PersonPanelActions({
-  crmPersonId,
+  crmHref,
   canErase,
   onErase,
-}: Readonly<{ crmPersonId: string | null; canErase: boolean; onErase: () => void }>) {
+}: Readonly<{ crmHref: string | null; canErase: boolean; onErase: () => void }>) {
   const { t } = useI18n();
   const st = useTranslations();
   const router = useRouter();
@@ -108,14 +100,14 @@ function PersonPanelActions({
   // Same 28px icon buttons as the shell's Expand / Close.
   return (
     <>
-      {crmPersonId && (
+      {crmHref && (
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
               variant="ghost"
               size="icon-sm"
               className="size-7"
-              onClick={() => router.push(`/weldcrm/people/${encodeURIComponent(crmPersonId)}`)}
+              onClick={() => router.push(crmHref)}
               aria-label={tp.openInCrm}
             >
               <SquareArrowOutUpRight className="size-4 text-muted-foreground" />
@@ -150,7 +142,7 @@ function PersonPanelActions({
 
 // ─── Tabs ──────────────────────────────────────────────────────────────────
 
-function DetailsTab({ profile }: Readonly<{ profile: PanelPersonProfile }>) {
+function DetailsTab({ profile, projectId }: Readonly<{ profile: PanelPersonProfile; projectId: string }>) {
   const { t, language } = useI18n();
   const tp = t.weldpanel.observe.person;
   const { person } = profile;
@@ -165,6 +157,7 @@ function DetailsTab({ profile }: Readonly<{ profile: PanelPersonProfile }>) {
         <PanelRow icon={UserRound} label={tp.userId} value={person.userId} />
         <PanelRow icon={Fingerprint} label={tp.anonIds} value={person.anonIds.length === 0 ? tp.noAnonIds : person.anonIds.join(', ')} />
       </div>
+      <CrmLinkSection params={{ projectId, kind: 'person', key: person.userId }} />
       <PanelSection title={tp.properties}>
         {properties.length === 0 ? (
           <p className="text-sm text-muted-foreground">{tp.noProperties}</p>
@@ -294,7 +287,8 @@ export function PanelPersonPanel(props: Readonly<ObjectPanelComponentProps>) {
   const query = useWeldPanelPerson(projectId, distinctId);
   const profile = query.data;
   const erase = useEraseWeldPanelPerson(projectId);
-  const crmPerson = useCrmPerson(profile?.person.email ?? null);
+  const { query: crmLink } = usePanelCrmLink({ projectId, kind: 'person', key: profile?.person.userId ?? '' });
+  const crmRecord = crmLink.data?.record ?? null;
   const name = profile ? personDisplayName(profile.person) : undefined;
 
   const shell = useObjectPanelShell({ ...props, width: PANEL_PERSON_WIDTH, loading: query.isLoading && !profile });
@@ -331,7 +325,7 @@ export function PanelPersonPanel(props: Readonly<ObjectPanelComponentProps>) {
       contentClassName={tabBodyClassName(mode)}
       avatar={<PersonPanelAvatar name={name} />}
       title={<PersonPanelTitle name={name} />}
-      actions={profile ? <PersonPanelActions crmPersonId={crmPerson?.id ?? null} canErase={canErase} onErase={() => setConfirmErase(true)} /> : null}
+      actions={profile ? <PersonPanelActions crmHref={crmRecord ? crmRecordHref(crmRecord) : null} canErase={canErase} onErase={() => setConfirmErase(true)} /> : null}
       tabs={<ObjectPanelTabs tabs={tabs} activeTab={activeTab} onChange={(tabId) => setActiveTab(tabId as PanelPersonTabId)} />}
     >
       {!profile && query.isError && (
@@ -343,7 +337,7 @@ export function PanelPersonPanel(props: Readonly<ObjectPanelComponentProps>) {
         />
       )}
 
-      {profile && activeTab === 'overview' && <DetailsTab profile={profile} />}
+      {profile && activeTab === 'overview' && <DetailsTab profile={profile} projectId={projectId} />}
       {profile && activeTab === 'activity' && <ActivityTab events={profile.recentEvents} />}
       {profile && activeTab === 'recordings' && <RecordingsTab profile={profile} projectId={projectId} canWatch={canWatch} />}
 

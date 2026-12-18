@@ -1,11 +1,12 @@
-//! The workspace as WeldAgent's side panel reads it: the tools an MCP client
+//! The workspace as WeldAgent's side panel uses it: the tools an MCP client
 //! of the same member gets, found and called in process, with the member's
-//! own permissions (ADR AGENT-018).
+//! own permissions (ADR AGENT-018, AGENT-019).
 //!
-//! Only tools that read. [`find`] lists none that change data and [`read`]
-//! refuses them, so the assistant can look anything up that the person may
-//! open and change nothing. The server installs these behind
-//! `weldsuite_agent::tools::WorkspaceReads`.
+//! [`find`] lists the tools that read and the ones that change data, each
+//! marked. [`read`] calls only tools that read. [`change`] calls the others,
+//! and refuses one that deletes or replaces data, or reaches outside the
+//! workspace, until the person has said yes ([`asks_first`]). The server
+//! installs these behind `weldsuite_agent::tools::WorkspaceTools`.
 
 use http::request::Parts;
 use serde_json::{Map, Value, json};
@@ -13,7 +14,7 @@ use weldsuite_core_domain::api_rate_limit::plan_rate;
 use weldsuite_db::Tenant;
 use weldsuite_external_api::tier_from_plan;
 
-use crate::call::{Shape, call_named, refused_write};
+use crate::call::{Shape, call_named, is_read_only, refused_write};
 use crate::discovery::{self, Entry};
 use crate::{McpSession, McpState};
 
@@ -82,19 +83,37 @@ fn parts(tenant: &Tenant) -> Parts {
     parts
 }
 
-/// What a found tool shows the model: its name, what it does and its input
-/// schema (`search_tools`' summary, without `access`: all of them read).
+/// Whether a tool that changes data waits for the person's yes: it deletes
+/// or replaces data (`destructiveHint`), or reaches people or systems
+/// outside the workspace (`openWorldHint`: a reply to a customer, a public
+/// file or article, a campaign launch, DNS, a webhook). A tool that doesn't
+/// say is taken to do both, the spec's own default.
+pub(crate) fn asks_first(definition: &Value) -> bool {
+    let hint = |key: &str| {
+        definition
+            .pointer(&format!("/annotations/{key}"))
+            .and_then(Value::as_bool)
+            .unwrap_or(true)
+    };
+    !is_read_only(definition) && (hint("destructiveHint") || hint("openWorldHint"))
+}
+
+/// What a found tool shows the model: its name, whether it reads or writes,
+/// what it does and its input schema (`search_tools`' summary), and
+/// `asksFirst` on a write that waits for the person's yes.
 fn summary(entry: &Entry) -> Value {
     let mut summary = entry.summary();
-    if let Some(object) = summary.as_object_mut() {
-        object.remove("access");
+    if asks_first(&entry.definition)
+        && let Some(object) = summary.as_object_mut()
+    {
+        object.insert("asksFirst".to_owned(), Value::Bool(true));
     }
     summary
 }
 
-/// The read tools that fit `query`, best first, at most `limit` (1 to
-/// [`MAX_FOUND`]): `{ tools: [{ name, description, inputSchema }] }`, and
-/// how many read tools the member has in all.
+/// The tools that fit `query`, best first, at most `limit` (1 to
+/// [`MAX_FOUND`]): `{ tools: [{ name, access, asksFirst?, description,
+/// inputSchema }] }`, and how many tools the member has in all.
 pub async fn find(state: &McpState, member: &Member, query: &str, limit: usize) -> Value {
     let session = session(state, member).await;
     found(state, &session, &parts(&member.tenant), query, limit).await
@@ -108,16 +127,20 @@ async fn found(
     query: &str,
     limit: usize,
 ) -> Value {
-    let entries: Vec<Entry> = discovery::available(state, session, parts)
-        .await
-        .into_iter()
-        .filter(Entry::read_only)
-        .collect();
+    let entries: Vec<Entry> = discovery::available(state, session, parts).await;
     let found = discovery::search(&entries, query, limit.clamp(1, MAX_FOUND));
     json!({
         "tools": found.into_iter().map(summary).collect::<Vec<_>>(),
-        "readToolsInAll": entries.len(),
+        "toolsInAll": entries.len(),
     })
+}
+
+/// How a call may go: a read, or a change the person has (or hasn't yet)
+/// said yes to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Call {
+    Read,
+    Change { confirmed: bool },
 }
 
 /// One read tool's answer, as text the model reads. `Err`: the refusal or
@@ -134,24 +157,81 @@ pub async fn read(
     arguments: &Value,
 ) -> Result<String, String> {
     let session = session(state, member).await;
-    answer(state, &session, &parts(&member.tenant), name, arguments).await
+    answer(
+        state,
+        &session,
+        &parts(&member.tenant),
+        name,
+        arguments,
+        Call::Read,
+    )
+    .await
 }
 
-/// [`read`] for a member already made a session.
+/// One tool that changes data, called for the member: its answer as text
+/// the model reads. A tool that [`asks_first`] runs only with `confirmed`
+/// (the person said yes); without it nothing happens and the model is told
+/// to ask. `Err`: that, or the refusal or failure, in words for the model.
+///
+/// # Errors
+///
+/// As above.
+pub async fn change(
+    state: &McpState,
+    member: &Member,
+    name: &str,
+    arguments: &Value,
+    confirmed: bool,
+) -> Result<String, String> {
+    let session = session(state, member).await;
+    answer(
+        state,
+        &session,
+        &parts(&member.tenant),
+        name,
+        arguments,
+        Call::Change { confirmed },
+    )
+    .await
+}
+
+/// What the model is told when a change waits for the person's yes.
+fn not_confirmed(name: &str, definition: &Value) -> String {
+    let outside = definition
+        .pointer("/annotations/openWorldHint")
+        .and_then(Value::as_bool)
+        .unwrap_or(true);
+    let what = if outside {
+        "reaches people or systems outside the workspace"
+    } else {
+        "deletes or replaces data"
+    };
+    format!(
+        "Not done: {name} {what}. Tell the user in a sentence or two exactly what it will do, and ask them to confirm. \
+         Call it again with confirmed=true only after they say yes."
+    )
+}
+
+/// [`read`] and [`change`] for a member already made a session.
 async fn answer(
     state: &McpState,
     session: &McpSession,
     parts: &Parts,
     name: &str,
     arguments: &Value,
+    call: Call,
 ) -> Result<String, String> {
     let Some(entry) = discovery::find(state, session, parts, name).await else {
         return Err(format!(
             "No tool is named {name}, or this person may not use it. Find tools with find_workspace_tools."
         ));
     };
-    if !entry.read_only() {
-        return Err(text_of(&refused_write(name)));
+    match call {
+        Call::Read if !entry.read_only() => return Err(text_of(&refused_write(name))),
+        Call::Change { confirmed: false } if asks_first(&entry.definition) => {
+            return Err(not_confirmed(name, &entry.definition));
+        }
+        _ => {}
     }
     let empty = Value::Object(Map::new());
     let arguments = if arguments.is_null() {
@@ -166,7 +246,7 @@ async fn answer(
         name,
         arguments,
         Shape::Presented,
-        true,
+        call == Call::Read,
     )
     .await;
     let text = cut(text_of(&result));
@@ -254,7 +334,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn find_lists_only_the_read_tools_the_member_may_use() {
+    async fn find_lists_the_tools_the_member_may_use_and_marks_the_writes() {
         let state = server();
         let reader = member_with(&["dns:read"]);
         let session = session_of(&reader, "enterprise");
@@ -266,6 +346,7 @@ mod tests {
             tools.iter().any(|name| name == "search_dns_records"),
             "{found}"
         );
+        // A reader gets no tool that changes DNS.
         assert!(
             !tools
                 .iter()
@@ -273,8 +354,38 @@ mod tests {
             "{found}"
         );
         assert!(found["tools"][0]["inputSchema"].is_object(), "{found}");
-        assert!(found["tools"][0].get("access").is_none(), "{found}");
-        assert!(found["readToolsInAll"].as_u64().unwrap_or_default() > 0);
+        assert_eq!(found["tools"][0]["access"], "read", "{found}");
+        assert!(found["tools"][0].get("asksFirst").is_none(), "{found}");
+        assert!(found["toolsInAll"].as_u64().unwrap_or_default() > 0);
+
+        // One who may change domains gets the writes too, marked; the ones
+        // that delete or reach outside the workspace ask first.
+        let editor = member_with(&[
+            "domains:read",
+            "domains:update",
+            "domains:delete",
+            "dns:read",
+            "dns:create",
+        ]);
+        let editor = session_of(&editor, "enterprise");
+        let tool = |name: &'static str| {
+            let (state, editor, parts) = (&state, &editor, &parts);
+            async move {
+                let found = super::found(state, editor, parts, name, MAX_FOUND).await;
+                found["tools"]
+                    .as_array()
+                    .and_then(|tools| tools.iter().find(|tool| tool["name"] == name))
+                    .cloned()
+                    .unwrap_or_else(|| panic!("{name} not found: {found}"))
+            }
+        };
+        let update = tool("update_domain").await;
+        assert_eq!(update["access"], "write", "{update}");
+        assert!(update.get("asksFirst").is_none(), "{update}");
+        let delete = tool("delete_domain").await;
+        assert_eq!(delete["asksFirst"], true, "{delete}");
+        let outside = tool("create_dns_record").await;
+        assert_eq!(outside["asksFirst"], true, "{outside}");
 
         let one = super::found(&state, &session, &parts, "dns records", 1).await;
         assert_eq!(names(&one).len(), 1);
@@ -307,14 +418,22 @@ mod tests {
             &parts,
             "create_dns_record",
             &json!({ "domainId": "dom_1", "zoneId": "zone_1", "type": "A", "name": "www" }),
+            Call::Read,
         )
         .await
         .expect_err("a write");
         assert!(refused.contains("changes data"), "{refused}");
 
-        let unknown = answer(&state, &session, &parts, "no_such_tool", &json!({}))
-            .await
-            .expect_err("no such tool");
+        let unknown = answer(
+            &state,
+            &session,
+            &parts,
+            "no_such_tool",
+            &json!({}),
+            Call::Read,
+        )
+        .await
+        .expect_err("no such tool");
         assert!(
             unknown.starts_with("No tool is named no_such_tool"),
             "{unknown}"
@@ -327,6 +446,7 @@ mod tests {
             &parts,
             "delete_dns_record",
             &json!({}),
+            Call::Read,
         )
         .await
         .expect_err("not this member's");
@@ -334,13 +454,90 @@ mod tests {
 
         // A read reaches the tool: its own argument check answers, also for
         // no arguments at all.
-        let invalid = answer(&state, &session, &parts, "search_dns_records", &Value::Null)
-            .await
-            .expect_err("invalid arguments");
+        let invalid = answer(
+            &state,
+            &session,
+            &parts,
+            "search_dns_records",
+            &Value::Null,
+            Call::Read,
+        )
+        .await
+        .expect_err("invalid arguments");
         assert!(
             invalid.contains("Invalid arguments for tool search_dns_records"),
             "{invalid}"
         );
+    }
+
+    #[tokio::test]
+    async fn a_change_runs_and_one_that_deletes_or_reaches_out_waits_for_a_yes() {
+        let state = server();
+        let admin = member_with(&["*"]);
+        let session = session_of(&admin, "enterprise");
+        let parts = parts(&admin.tenant);
+        let change = |name: &'static str, confirmed: bool| {
+            let (state, session, parts) = (&state, &session, &parts);
+            async move {
+                answer(
+                    state,
+                    session,
+                    parts,
+                    name,
+                    &json!({}),
+                    Call::Change { confirmed },
+                )
+                .await
+                .expect_err("refused before any database")
+            }
+        };
+
+        // A plain update runs at once: the tool's own argument check answers.
+        let update = change("update_domain", false).await;
+        assert!(
+            update.contains("Invalid arguments for tool update_domain"),
+            "{update}"
+        );
+        // A delete waits for the person's yes, then runs.
+        let delete = change("delete_domain", false).await;
+        assert!(
+            delete.starts_with("Not done: delete_domain deletes or replaces data."),
+            "{delete}"
+        );
+        let delete = change("delete_domain", true).await;
+        assert!(
+            delete.contains("Invalid arguments for tool delete_domain"),
+            "{delete}"
+        );
+        // So does one that reaches outside the workspace.
+        let outside = change("create_dns_record", false).await;
+        assert!(
+            outside.contains("reaches people or systems outside the workspace"),
+            "{outside}"
+        );
+        // A denied tool stays out of reach, confirmed or not.
+        let denied = change("delete_dns_record", true).await;
+        assert!(
+            denied.starts_with("No tool is named delete_dns_record"),
+            "{denied}"
+        );
+    }
+
+    #[test]
+    fn asks_first_follows_the_hints_and_a_missing_one_asks() {
+        let tool = |annotations: Value| json!({ "annotations": annotations });
+        assert!(!asks_first(&tool(json!({ "readOnlyHint": true }))));
+        assert!(!asks_first(&tool(
+            json!({ "readOnlyHint": false, "destructiveHint": false, "openWorldHint": false })
+        )));
+        assert!(asks_first(&tool(
+            json!({ "readOnlyHint": false, "destructiveHint": true, "openWorldHint": false })
+        )));
+        assert!(asks_first(&tool(
+            json!({ "readOnlyHint": false, "destructiveHint": false, "openWorldHint": true })
+        )));
+        assert!(asks_first(&tool(json!({ "readOnlyHint": false }))));
+        assert!(asks_first(&json!({})));
     }
 
     #[test]

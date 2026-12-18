@@ -2024,6 +2024,13 @@
       "when": 1797287981094,
       "tag": "0288_mail_signatures_default_above",
       "breakpoints": true
+    },
+    {
+      "idx": 289,
+      "version": "7",
+      "when": 1797591334255,
+      "tag": "0289_panel_crm_links",
+      "breakpoints": true
     }
   ]
 }

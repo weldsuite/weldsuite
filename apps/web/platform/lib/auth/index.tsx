@@ -18,6 +18,8 @@
  *   to (`workspaces.id` in membership mode, the organization id elsewhere).
  * - `redirectToSignIn()` / `completeSignIn()` / `getAccountUrl()`: the
  *   redirect that starts and finishes a sign-in.
+ * - `useBeforeSignOut()` / `onBeforeSignOut()`: end something (a call) before
+ *   this tab signs out, whether the person signs out here or in another tab.
  * - `isWeldIdProvider()`: the provider is WeldID, WeldSuite's own.
  * - `usesPlatformSignIn()`: WeldSuite shows the sign-in screens itself
  *   (`lib/auth/oidc/sign-in-api.ts`) rather than the provider.
@@ -63,6 +65,7 @@ export type {
 } from './types';
 export { BrowserSignInError, type BrowserSignInFailure } from './oidc/browser-sign-in';
 export { StepUpError, type StepUpLevel } from './oidc/step-up-error';
+export { onBeforeSignOut, useBeforeSignOut, type BeforeSignOut } from './before-sign-out';
 
 const SIGNED_OUT_AUTH: AuthState = {
   isLoaded: true,

@@ -9,8 +9,8 @@
 
 use sea_orm::sea_query::{Expr, Func, Query};
 use sea_orm::{
-    ActiveValue::Set, ColumnTrait, Condition, DbErr, EntityTrait, FromQueryResult, Order,
-    PaginatorTrait, QueryFilter, QueryOrder, QuerySelect,
+    ColumnTrait, Condition, DbErr, EntityTrait, FromQueryResult, Order, PaginatorTrait,
+    QueryFilter, QueryOrder, QuerySelect,
 };
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
@@ -21,13 +21,13 @@ use weldsuite_crm_domain::people::{
 };
 use weldsuite_db::orm;
 use weldsuite_events::publish_entity_event;
-use weldsuite_flow_domain::numbering::allocate_task_number;
+use weldsuite_flow_domain::access::can_write_project;
 use weldsuite_flow_domain::stats::project_stats;
-use weldsuite_kit::generate_id;
+use weldsuite_flow_domain::tasks::{CreateError, create_task};
 use weldsuite_schema::tenant::{project_members, projects, tasks, workspace_members};
 
 use super::{ToolContext, ToolError, ToolSpec};
-use crate::agents::{int4, js, row_limit};
+use crate::agents::{js, row_limit};
 
 const DESCRIPTION_MAX_CHARS: usize = 500;
 
@@ -99,16 +99,17 @@ pub(super) fn specs() -> Vec<ToolSpec> {
         ToolSpec {
             id: "tasks.create",
             name: "create_task",
-            description: "Create a new project/personal task.",
+            description: "Create a new WeldFlow task in a project. Answers with the task it made, or with an error that says why it could not.",
             required_permissions: &["tasks:create"],
             parameters: json!({
                 "type": "object",
                 "properties": {
                     "title": { "type": "string", "minLength": 1, "maxLength": 500 },
                     "description": { "type": "string", "maxLength": 10000 },
-                    "projectId": { "type": "string", "maxLength": 30 },
+                    "projectId": { "type": "string", "maxLength": 30, "description": "The project the task belongs to (id from list_projects)" },
                     "priority": { "type": "string", "enum": ["low", "medium", "high", "urgent"] },
-                    "status": { "type": "string", "maxLength": 30 },
+                    "status": { "type": "string", "maxLength": 30, "description": "Omitted: todo" },
+                    "dueDate": { "type": "string", "maxLength": 40, "description": "ISO date such as 2026-10-27, only when a due date was asked for" },
                 },
                 "required": ["title"],
             }),
@@ -588,36 +589,95 @@ async fn project_names(db: &PgPool, ids: &[String]) -> Result<Vec<(String, Strin
         .await
 }
 
+/// Whether a live project has this id.
+async fn project_exists(db: &PgPool, id: &str) -> Result<bool, DbErr> {
+    let found: Option<String> = projects::Entity::find_by_id(id.to_owned())
+        .filter(projects::Column::DeletedAt.is_null())
+        .select_only()
+        .column(projects::Column::Id)
+        .into_tuple()
+        .one(&orm(db))
+        .await?;
+    Ok(found.is_some())
+}
+
+/// Why a task can't go into a project, in words for the model; `None` when
+/// it can. On a person's behalf ([`ToolContext::row_scope`]) the task is
+/// made as their New Task dialog makes it: it needs a project, and one they
+/// may add tasks to (`canWriteProject`, as the platform's create route).
+async fn project_refusal(
+    ctx: &ToolContext,
+    project_id: Option<&str>,
+) -> Result<Option<&'static str>, DbErr> {
+    let Some(project_id) = project_id else {
+        return Ok(ctx.row_scope.is_some().then_some(
+            "Every task needs a project. Ask the user which project it belongs to (list_projects shows theirs), then create it there.",
+        ));
+    };
+    if !project_exists(&ctx.db, project_id).await? {
+        return Ok(Some(
+            "No project has that projectId. Find the project's id with list_projects.",
+        ));
+    }
+    if let Some(scope) = &ctx.row_scope
+        && !can_write_project(
+            &ctx.db,
+            Some(&scope.user_id),
+            scope.all_projects,
+            project_id,
+        )
+        .await?
+    {
+        return Ok(Some(
+            "The user can't add tasks to that project: they are not a member, or only a viewer. Tell them so.",
+        ));
+    }
+    Ok(None)
+}
+
+/// `create_task`: the platform's own `createTask` (number, position, status
+/// and priority defaults). On a person's behalf the task is theirs, as when
+/// they make it in WeldFlow: they report it and are its assignee.
 async fn tasks_create(ctx: &ToolContext, args: &Value) -> Result<Value, ToolError> {
-    let id = generate_id("task");
-    let now = weldsuite_db::utc_now();
-    let number = allocate_task_number(&orm(&ctx.db)).await?;
-    let status = text(args, "status").unwrap_or("todo").to_owned();
-    let title = text(args, "title").unwrap_or_default().to_owned();
-    tasks::Entity::insert(tasks::ActiveModel {
-        id: Set(id.clone()),
-        number: Set(Some(int4(number)?)),
-        title: Set(title.clone()),
-        description: Set(text(args, "description").map(str::to_owned)),
-        project_id: Set(text(args, "projectId").map(str::to_owned)),
-        status: Set(status.clone()),
-        priority: Set(text(args, "priority").unwrap_or("medium").to_owned()),
-        type_: Set(Some("task".to_owned())),
-        reporter_id: Set(Some(ctx.actor_user_id.clone())),
-        position: Set(0),
-        created_at: Set(now),
-        updated_at: Set(now),
-        ..Default::default()
-    })
-    .exec_without_returning(&orm(&ctx.db))
-    .await?;
+    let project_id = text(args, "projectId").filter(|id| !id.is_empty());
+    if let Some(refusal) = project_refusal(ctx, project_id).await? {
+        return Ok(json!({ "error": refusal }));
+    }
+    let mut data = Map::new();
+    for key in ["title", "description", "status", "priority", "dueDate"] {
+        if let Some(value) = text(args, key).filter(|value| !value.is_empty()) {
+            data.insert(key.to_owned(), json!(value));
+        }
+    }
+    if let Some(scope) = &ctx.row_scope {
+        data.insert("assigneeIds".to_owned(), json!([scope.user_id]));
+    }
+    let created = match create_task(&ctx.db, &data, project_id, &ctx.actor_user_id).await {
+        Ok(created) => created.row,
+        Err(CreateError::InvalidDate) => {
+            return Err(ToolError::InvalidArguments(
+                "dueDate is not a date; use YYYY-MM-DD".to_owned(),
+            ));
+        }
+        Err(CreateError::Database(error)) => return Err(error.into()),
+    };
+    let field = |key: &str| created.get(key).cloned().unwrap_or(Value::Null);
+    let id = field("id").as_str().unwrap_or_default().to_owned();
     emit_created(
         ctx,
         PROJECT_TASK_CREATED,
         &id,
-        json!({ "id": id, "title": title, "projectId": text(args, "projectId"), "status": status }),
+        json!({ "id": id, "title": field("title"), "projectId": project_id, "status": field("status") }),
     );
-    Ok(json!({ "id": id, "title": title, "status": status }))
+    Ok(json!({
+        "id": id,
+        "number": field("number"),
+        "title": field("title"),
+        "projectId": project_id,
+        "status": field("status"),
+        "priority": field("priority"),
+        "dueDate": field("dueDate"),
+    }))
 }
 
 fn task_counts(stats: Option<&weldsuite_flow_domain::stats::ProjectStats>) -> Value {

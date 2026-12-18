@@ -19,7 +19,7 @@ export interface CursorStore {
 }
 
 export interface WorkspaceClientConfig {
-  /** WebSocket URL, e.g. wss://realtime.weldsuite.com/ws */
+  /** WebSocket URL, e.g. wss://app.weldsuite.eu/ws */
   url: string;
   /** Returns a Clerk JWT for authentication */
   getToken: () => Promise<string>;

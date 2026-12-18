@@ -14,9 +14,13 @@
  *
  * "Live" means connecting or connected. A pre-join preview is not live, and a
  * ringing incoming call is not either: only ACCEPTING it asks.
+ *
+ * Signing out (in this tab or another) leaves every live call, without asking.
  */
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { releaseLeaveCallGuards } from '@weldsuite/weldmeet-ui/hooks/use-leave-call-guard';
+import { useBeforeSignOut } from '@/lib/auth';
 
 export type ActiveCallKind = 'chat' | 'meet';
 
@@ -268,6 +272,15 @@ export function ActiveCallProvider({ children }: Readonly<{ children: React.Reac
     closeDialog(pending);
     pending.request.onCancel?.();
   }, [closeDialog]);
+
+  // Signing out, here or in another tab, leaves every live call first (never
+  // ends it for the others): the page is about to leave for sign-in. It must
+  // not stop on the browser's "Leave site?" either, not even for a call whose
+  // leave is still under way when sign-out stops waiting.
+  useBeforeSignOut(async () => {
+    releaseLeaveCallGuards();
+    await Promise.allSettled(callsToLeave(undefined).map((call) => call.leave()));
+  });
 
   // The call being waited on can end by itself (the other side hung up, a
   // second tab left): there is nothing left to leave, so the join just goes ahead.

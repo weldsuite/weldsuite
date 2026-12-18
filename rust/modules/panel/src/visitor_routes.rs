@@ -1,5 +1,6 @@
 //! The routers of panel-api's visitor routes: people (with erasure),
-//! groups, sessions and recordings, heatmaps and the live view, each
+//! groups, their WeldCRM links, sessions and recordings, heatmaps and the
+//! live view, each
 //! relative to its prefix, behind the session, tenant database, licence and
 //! flag layers like [`crate::router`].
 
@@ -8,12 +9,13 @@ use std::sync::Arc;
 use axum::Router;
 use axum::routing::{delete, get, patch, post, put};
 use weldsuite_catalogs::permission_keys::{
-    PANEL_PEOPLE_DELETE, PANEL_PEOPLE_READ, PANEL_RECORDINGS_READ, PANEL_REPORTS_CREATE,
-    PANEL_REPORTS_DELETE, PANEL_REPORTS_READ, PANEL_REPORTS_UPDATE, PEOPLE_READ,
+    COMPANIES_READ, PANEL_PEOPLE_DELETE, PANEL_PEOPLE_READ, PANEL_RECORDINGS_READ,
+    PANEL_REPORTS_CREATE, PANEL_REPORTS_DELETE, PANEL_REPORTS_READ, PANEL_REPORTS_UPDATE,
+    PEOPLE_READ,
 };
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 
-use crate::{PanelState, ai_summaries, groups, heatmaps, live, people, sessions};
+use crate::{PanelState, ai_summaries, crm_links, groups, heatmaps, live, people, sessions};
 
 /// `/api/panel/people`.
 pub fn people_router<S, Q>(state: PanelState, gate: &Arc<PermissionGate<Q>>) -> Router<S>
@@ -50,6 +52,40 @@ where
         .route(
             "/{type}/{key}",
             delete(groups::remove).route_layer(gate.require([PANEL_PEOPLE_DELETE])),
+        )
+        .with_state(state)
+}
+
+/// `/api/panel/crm-links` (ADR PANEL-017). Changing a link also needs the
+/// WeldCRM record's update permission, checked in the handler.
+pub fn crm_links_router<S, Q>(state: PanelState, gate: &Arc<PermissionGate<Q>>) -> Router<S>
+where
+    S: Clone + Send + Sync + 'static,
+    Q: PermissionQueries + 'static,
+{
+    let read = || gate.require([PANEL_PEOPLE_READ]);
+    Router::new()
+        .route(
+            "/profile",
+            get(crm_links::profile)
+                .put(crm_links::link)
+                .delete(crm_links::clear)
+                .route_layer(read()),
+        )
+        .route(
+            "/profile/reject",
+            post(crm_links::reject).route_layer(read()),
+        )
+        // The WeldCRM tabs: `people:read` / `companies:read` too, like the person card.
+        .route(
+            "/people/{id}",
+            get(crm_links::person_activity)
+                .route_layer(gate.require([PANEL_PEOPLE_READ, PEOPLE_READ])),
+        )
+        .route(
+            "/companies/{id}",
+            get(crm_links::company_activity)
+                .route_layer(gate.require([PANEL_PEOPLE_READ, COMPANIES_READ])),
         )
         .with_state(state)
 }

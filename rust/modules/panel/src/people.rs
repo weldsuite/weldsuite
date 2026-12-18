@@ -473,7 +473,7 @@ pub(crate) async fn detail(
 
 /// One profile's recent events and (when allowed) recordings in one
 /// project; a failure leaves both empty rather than breaking the card.
-async fn card_activity(
+pub(crate) async fn card_activity(
     caller: &Caller,
     deps: &QueryDeps,
     project_id: &str,

@@ -29,7 +29,7 @@ export function viewportFor(deviceClass: PanelDeviceClass | string): { width: nu
 }
 
 export function hostFor(path: string): string {
-  return APP_SCREENS.some((s) => s.path === path) ? 'app.weldsuite.org' : 'weldsuite.com';
+  return APP_SCREENS.some((s) => s.path === path) ? 'app.weldsuite.org' : 'weldsuite.eu';
 }
 
 export function urlFor(path: string): string {
