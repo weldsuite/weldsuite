@@ -77,20 +77,29 @@ enum EmailHTML {
         return replace(noBreak, #"<(p|div|span|o:p)\b[^>]*>(?:\s|&nbsp;|&#160;|<br\s*/?>)*</\1\s*>$"#, "")
     }
 
-    /// A whole HTML document: its `<style>` blocks and body (with the body's bgcolor and style) kept.
+    /// A whole HTML document: its `<style>` blocks and body (with the body's
+    /// bgcolor and style) kept.
+    ///
+    /// Only the document's own `<body>` counts: the one nothing but the
+    /// doctype, `<html>` and `<head>` comes before. A reply often quotes the
+    /// earlier email's whole document (`<html>…<body>…</body></html>` inside
+    /// the platform's `<blockquote class="gmail_quote">`); its `<body>` is
+    /// part of the reply's text, and taking it for the reply's own would show
+    /// the quoted email instead of the reply. The quoted documents' own
+    /// `<html>`, `<head>` and `<body>` tags are taken out (their styles kept),
+    /// as a browser's parser drops them.
     static func unwrap(_ html: String) -> String {
         if html.isEmpty { return "" }
-        let head = firstMatch(html, #"<head\b[^>]*>(.*?)</head>"#, dotAll: true)
-        let body = firstMatch(html, #"<body\b([^>]*)>(.*?)</body>"#, dotAll: true)
-        if head == nil && body == nil { return html }
-        var styles = ""
-        if let headContent = head?[1],
-           let regex = try? NSRegularExpression(pattern: #"<style\b[^>]*>.*?</style\s*>"#, options: [.caseInsensitive, .dotMatchesLineSeparators]) {
-            let matches = regex.matches(in: headContent, range: NSRange(headContent.startIndex..., in: headContent))
-            styles = matches.compactMap { Range($0.range, in: headContent).map { String(headContent[$0]) } }.joined()
-        }
-        let content = body?[2] ?? html
-        let attributes = body?[1] ?? ""
+        guard let regex = try? NSRegularExpression(pattern: #"<body\b([^>]*)>"#, options: [.caseInsensitive]),
+              let match = regex.firstMatch(in: html, range: NSRange(html.startIndex..., in: html)),
+              let bodyTag = Range(match.range, in: html),
+              let attributesRange = Range(match.range(at: 1), in: html)
+        else { return flattenDocuments(html) }
+        let prologue = String(html[..<bodyTag.lowerBound])
+        if !isPrologue(prologue) { return flattenDocuments(html) }
+        let styles = styleBlocks(prologue)
+        let content = flattenDocuments(String(html[bodyTag.upperBound...]))
+        let attributes = String(html[attributesRange])
         let style = firstMatch(attributes, #"\sstyle\s*=\s*("[^"]*"|'[^']*')"#)?[1]
         let background = firstMatch(attributes, #"\sbgcolor\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)"#)?[1]
         if style == nil && background == nil { return styles + content }
@@ -99,6 +108,45 @@ enum EmailHTML {
         if let style { open += " style=\(style)" }
         open += ">"
         return "\(styles)\(open)\(content)</div>"
+    }
+
+    /// Whether the text before a `<body>` is only a document's start: the
+    /// doctype, comments, `<html>` and the head, so the `<body>` is the
+    /// document's own and not one inside a quote.
+    private static func isPrologue(_ text: String) -> Bool {
+        var rest = text
+        rest = replace(rest, #"<!--.*?-->"#, "", dotAll: true)
+        rest = replace(rest, #"<head\b[^>]*>.*?</head\s*>"#, "", dotAll: true)
+        rest = replace(rest, #"<(style|title)\b[^>]*>.*?</\1\s*>"#, "", dotAll: true)
+        rest = replace(rest, #"<(?:!doctype|\?xml)[^>]*>"#, "")
+        rest = replace(rest, #"</?(?:html|head|meta|link|base)\b[^>]*>"#, "")
+        return rest.allSatisfy { $0.isWhitespace || $0 == "\u{FEFF}" }
+    }
+
+    /// The `<style>` blocks of some markup, in order.
+    private static func styleBlocks(_ text: String) -> String {
+        guard let regex = try? NSRegularExpression(pattern: #"<style\b[^>]*>.*?</style\s*>"#, options: [.caseInsensitive, .dotMatchesLineSeparators]) else { return "" }
+        return regex.matches(in: text, range: NSRange(text.startIndex..., in: text))
+            .compactMap { Range($0.range, in: text).map { String(text[$0]) } }
+            .joined()
+    }
+
+    /// Markup without document tags: a head keeps only its `<style>` blocks,
+    /// and the doctype and `<html>` and `<body>` tags go, their content stays.
+    private static func flattenDocuments(_ text: String) -> String {
+        var out = ""
+        var next = text.startIndex
+        if let regex = try? NSRegularExpression(pattern: #"<head\b[^>]*>(.*?)</head\s*>"#, options: [.caseInsensitive, .dotMatchesLineSeparators]) {
+            for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+                guard let whole = Range(match.range, in: text), let inner = Range(match.range(at: 1), in: text) else { continue }
+                out += text[next..<whole.lowerBound]
+                out += styleBlocks(String(text[inner]))
+                next = whole.upperBound
+            }
+        }
+        out += text[next...]
+        out = replace(out, #"<!doctype[^>]*>"#, "")
+        return replace(out, #"</?(?:html|head|body)\b[^>]*>"#, "")
     }
 
     /// Background values that paint nothing a dark screen can't stand in for.
