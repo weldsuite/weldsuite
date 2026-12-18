@@ -508,6 +508,8 @@ interface DialerViewProps {
   fromNumber: string;
   toNumber: string;
   enableRecording: boolean;
+  /** Whether a call from `fromNumber` can be recorded at all. */
+  canRecord: boolean;
   initError: string | null;
   isInitializing: boolean;
   isDialing: boolean;
@@ -528,6 +530,7 @@ function DialerView({
   fromNumber,
   toNumber,
   enableRecording,
+  canRecord,
   initError,
   isInitializing,
   isDialing,
@@ -641,19 +644,21 @@ function DialerView({
       </Button>
 
       {/* Recording Toggle */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className={cn("h-2.5 w-2.5 rounded-full", enableRecording ? "bg-red-500" : "bg-gray-300")} />
-          <Label htmlFor="recording" className="text-sm text-muted-foreground">
-            {t('sweep.weldcrm.globalCallPanel.recordCall')}
-          </Label>
+      {canRecord && (
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className={cn("h-2.5 w-2.5 rounded-full", enableRecording ? "bg-red-500" : "bg-gray-300")} />
+            <Label htmlFor="recording" className="text-sm text-muted-foreground">
+              {t('sweep.weldcrm.globalCallPanel.recordCall')}
+            </Label>
+          </div>
+          <Switch
+            id="recording"
+            checked={enableRecording}
+            onCheckedChange={onEnableRecordingChange}
+          />
         </div>
-        <Switch
-          id="recording"
-          checked={enableRecording}
-          onCheckedChange={onEnableRecordingChange}
-        />
-      </div>
+      )}
 
       {/* Status indicator */}
       {isInitializing && (
@@ -814,7 +819,9 @@ export function GlobalCallPanel() {
     setToNumber(prev => (prev.startsWith('+') ? prev + '+' : '+' + prev));
   };
 
-  const handleCall = () => dial({ toNumber, fromNumber, enableRecording });
+  // Calls on LiveKit are not recorded yet: no switch, and none asked for.
+  const canRecord = needsSoftphone;
+  const handleCall = () => dial({ toNumber, fromNumber, enableRecording: canRecord && enableRecording });
 
   const handleEndCall = () => {
     endCall();
@@ -875,6 +882,7 @@ export function GlobalCallPanel() {
         fromNumber={fromNumber}
         toNumber={toNumber}
         enableRecording={enableRecording}
+        canRecord={canRecord}
         initError={initError}
         isInitializing={isInitializing}
         isDialing={isDialing}

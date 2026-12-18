@@ -85,6 +85,22 @@ describe('usePlaceCall', () => {
     expect(call.startCall).toHaveBeenCalledWith(expect.objectContaining({ callId: 'call_1', media }));
   });
 
+  it('shows a call on LiveKit as not recorded, and a Telnyx call as asked', async () => {
+    const media = { engine: 'livekit', url: 'wss://lk.example', room: 'call_1', token: 'jwt' };
+    client.post.mockResolvedValue({ data: { id: 'call_1', media } });
+    const { result } = renderHook(() => usePlaceCall());
+    await act(async () => {
+      await result.current.dial(dialParams);
+    });
+    expect(call.startCall).toHaveBeenLastCalledWith(expect.objectContaining({ isRecording: false }));
+
+    client.post.mockResolvedValue({ data: { id: 'call_2' } });
+    await act(async () => {
+      await result.current.dial(dialParams);
+    });
+    expect(call.startCall).toHaveBeenLastCalledWith(expect.objectContaining({ isRecording: true }));
+  });
+
   it('needs no softphone token for a call that came back with media', async () => {
     call.voipConfigured = true;
     call.isVoipReady = false;

@@ -196,11 +196,12 @@ async function placeCall({
     return;
   }
 
-  // Now start the actual call with the callId
+  // Now start the actual call with the callId. Nothing records a call on
+  // LiveKit yet (the server marks it not recorded), so it shows as not recorded.
   const result = await startCall({
     toNumber: formattedTo,
     fromNumber,
-    isRecording: enableRecording,
+    isRecording: enableRecording && !initResult.media,
     workspaceId,
     callId: initResult.callId,
     ...(initResult.media ? { media: initResult.media } : {}),
