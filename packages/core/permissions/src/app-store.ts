@@ -501,9 +501,6 @@ export const APP_STORE: readonly AppStoreListing[] = [
     websiteUrl: `${WEBSITE_BASE}/products/commerce`,
     documentationUrl: `${HELP_BASE}/weldcommerce`,
     contactUrl: SUPPORT_EMAIL,
-    // Rebuilt for the EU edition (ADR COM-009). Not in the App Store until
-    // milestone 1 is usable (weldsuite-documentation/plans/weldcommerce-rebuild.md);
-    // staff publish the row then.
     screenshots: [
       { url: '/app-store/weldcommerce/1.webp', alt: 'The webshop overview: revenue over 30 days, open orders and the latest orders from riders and dealers' },
       { url: '/app-store/weldcommerce/2.webp', alt: 'The product catalogue: e-bikes and accessories with price, variants and stock' },
@@ -869,8 +866,6 @@ export const APP_STORE: readonly AppStoreListing[] = [
     websiteUrl: `${WEBSITE_BASE}/products/sign`,
     documentationUrl: null,
     contactUrl: SUPPORT_EMAIL,
-    // Not installable from the App Store until signing works (phase 2 of
-    // weldsuite-documentation/plans/weldsign.md); staff publish the row then.
     screenshots: [
       { url: '/app-store/weldsign/1.webp', alt: 'Signature requests for dealer agreements, employment contracts and supplier terms, with who has signed' },
       { url: '/app-store/weldsign/2.webp', alt: 'A dealer agreement in the request editor, with signature and date fields placed for each signer' },
@@ -909,8 +904,6 @@ export const APP_STORE: readonly AppStoreListing[] = [
     websiteUrl: `${WEBSITE_BASE}/products/panel`,
     documentationUrl: null,
     contactUrl: SUPPORT_EMAIL,
-    // Not installable from the App Store until projects and the snippet work
-    // (phase 1 of weldsuite-documentation/plans/weldpanel.md); staff publish the row then.
     screenshots: [
       { url: '/app-store/weldpanel/1.webp', alt: 'Visitors to velvoort.eu over the last 30 days, with the top pages, sources and countries' },
       { url: '/app-store/weldpanel/2.webp', alt: 'Who is on velvoort.eu right now: where they are, which page they are reading and on what device' },
@@ -992,8 +985,6 @@ export const APP_STORE: readonly AppStoreListing[] = [
     websiteUrl: `${WEBSITE_BASE}/products/merge`,
     documentationUrl: null,
     contactUrl: SUPPORT_EMAIL,
-    // Not installable from the App Store until phase 1 works end to end
-    // (design/modules/weldmerge.md); staff publish the row then.
     screenshots: [
       { url: '/app-store/weldmerge/1.webp', alt: "Open pull requests across Velvoort's GitHub and GitLab repositories, with checks, reviews and linked issues" },
       { url: '/app-store/weldmerge/2.webp', alt: 'The Bancontact pull request opened at its changed files, with a review comment on the diff' },
@@ -1104,8 +1095,6 @@ export const APP_STORE: readonly AppStoreListing[] = [
     websiteUrl: `${WEBSITE_BASE}/products/form`,
     documentationUrl: null,
     contactUrl: SUPPORT_EMAIL,
-    // Not installable from the App Store until forms work end to end
-    // (weldsuite-documentation/plans/weldforms.md); staff publish the row then.
     screenshots: [
       { url: '/app-store/weldforms/1.webp', alt: 'The builder with the "Book a test ride" form: the questions, a live preview and the settings of the selected question' },
       { url: '/app-store/weldforms/2.webp', alt: 'The dealer application form in the dark Velvoort theme, with all questions on one page' },
@@ -1121,7 +1110,7 @@ export const APP_STORE: readonly AppStoreListing[] = [
     category: 'Productivity',
     path: '/agents',
     overview:
-      'WeldAgent is the AI layer of WeldSuite. Build agents that read and act on your CRM, helpdesk, mail and projects with the permissions you give them, or ask the general WeldAgent from the side panel on any page. WeldAgent is built in to every workspace, so it is never installed from the App Store.',
+      'WeldAgent is the AI layer of WeldSuite. Build agents that read and act on your CRM, helpdesk, mail and projects with the permissions you give them, or ask the general WeldAgent from the side panel on any page.',
     features: [
       'Workspace agents with their own instructions, tools and permissions',
       'Side-panel chat available on every page',

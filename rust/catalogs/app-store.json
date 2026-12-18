@@ -1580,7 +1580,7 @@
     ],
     "icon": "Bot",
     "name": "WeldAgent",
-    "overview": "WeldAgent is the AI layer of WeldSuite. Build agents that read and act on your CRM, helpdesk, mail and projects with the permissions you give them, or ask the general WeldAgent from the side panel on any page. WeldAgent is built in to every workspace, so it is never installed from the App Store.",
+    "overview": "WeldAgent is the AI layer of WeldSuite. Build agents that read and act on your CRM, helpdesk, mail and projects with the permissions you give them, or ask the general WeldAgent from the side panel on any page.",
     "path": "/agents",
     "provider": "WeldSuite",
     "releasedAt": "",
