@@ -44,7 +44,9 @@ use weldsuite_call::{
     CALL_TRANSCRIPTION_JOB, CallMedia, CallState, CallTranscriptionJob, CallTranscriptionRun,
     LiveKitKeys,
 };
-use weldsuite_catalogs::permission_keys::{ACTIVITIES_CREATE, ACTIVITIES_READ, ACTIVITIES_UPDATE};
+use weldsuite_catalogs::permission_keys::{
+    ACTIVITIES_CREATE, ACTIVITIES_READ, ACTIVITIES_UPDATE, TELEPHONY_MANAGE,
+};
 use weldsuite_db::{Tenant, TenantPermissionQueries, WorkspaceRestrictions, master_pool};
 use weldsuite_events::{EntityEventPublisher, TaskTracker};
 use weldsuite_kit::{ApiError, generate_id};
@@ -214,7 +216,8 @@ impl Setup {
 }
 
 /// `/api` and the public routes, behind the session and tenant layers, for
-/// `user`, who reads, creates and updates their own activities.
+/// `user`, who reads, creates and updates their own activities and manages
+/// the phone numbers.
 fn app(tenant: &PgPool, workspace: &str, user: &str, state: CallState) -> Router {
     let gate = Arc::new(PermissionGate::new(|_| {
         Err::<TenantPermissionQueries, _>(ApiError::internal())
@@ -224,6 +227,7 @@ fn app(tenant: &PgPool, workspace: &str, user: &str, state: CallState) -> Router
             ACTIVITIES_READ.to_owned(),
             ACTIVITIES_CREATE.to_owned(),
             ACTIVITIES_UPDATE.to_owned(),
+            TELEPHONY_MANAGE.to_owned(),
         ],
         ..ResolvedPermissions::default()
     };
@@ -270,8 +274,12 @@ async fn send(app: &Router, request: Request<Body>) -> (StatusCode, http::Header
 }
 
 async fn post(app: &Router, uri: &str, body: &Value) -> (StatusCode, Value) {
+    send_json(app, "POST", uri, body).await
+}
+
+async fn send_json(app: &Router, method: &str, uri: &str, body: &Value) -> (StatusCode, Value) {
     let request = Request::builder()
-        .method("POST")
+        .method(method)
         .uri(uri)
         .header(header::HOST, "api.test.weldsuite.eu")
         .header("x-forwarded-proto", "https")
@@ -757,4 +765,60 @@ async fn the_job_stores_the_transcript_and_the_summary() {
             .all(|feature| feature.as_deref() == Some("call")),
         "{features:?}"
     );
+}
+
+/// A DIDWW number of the workspace, recording off, as `didww_buy` leaves one.
+async fn number(db: &PgPool) -> String {
+    let id = generate_id("vpn");
+    sqlx::query(
+        "insert into voip_phone_numbers (id, provider, phone_number, country_code, status, \
+         enable_recording) values ($1, 'didww', '+3197010267177', 'NL', 'active', false)",
+    )
+    .bind(&id)
+    .execute(db)
+    .await
+    .unwrap();
+    id
+}
+
+async fn records(db: &PgPool, number: &str) -> Option<bool> {
+    sqlx::query_scalar("select enable_recording from voip_phone_numbers where id = $1")
+        .bind(number)
+        .fetch_one(db)
+        .await
+        .unwrap()
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn the_settings_turn_a_number_s_recording_on_and_off() {
+    let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL is not set; skipping");
+        return;
+    };
+    let db = master_pool(&url, 4).unwrap();
+    let setup = Setup::new();
+    let app = app(
+        &db,
+        &generate_id("ws"),
+        &generate_id("u_rec"),
+        setup.state(&db, true),
+    );
+    let id = number(&db).await;
+    let uri = format!("/api/telephony/phone-numbers/{id}");
+
+    let (status, answer) = send_json(&app, "PUT", &uri, &json!({ "enableRecording": true })).await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    assert_eq!(records(&db, &id).await, Some(true));
+
+    // A change of name leaves it as it is.
+    let (status, _) = send_json(&app, "PUT", &uri, &json!({ "displayName": "Sales" })).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(records(&db, &id).await, Some(true));
+
+    let (status, _) = send_json(&app, "PUT", &uri, &json!({ "enableRecording": false })).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(records(&db, &id).await, Some(false));
+
+    let (status, _) = send_json(&app, "PUT", &uri, &json!({ "enableRecording": "yes" })).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
 }
