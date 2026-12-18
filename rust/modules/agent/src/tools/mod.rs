@@ -42,7 +42,7 @@ pub use visual_tools::{
     shown_visual_marker, visual_to_plain_text,
 };
 pub use weldsuite_sandbox::ToolOutput;
-pub use workspace::{WorkspaceMember, WorkspaceReads, install_workspace_reads};
+pub use workspace::{WorkspaceMember, WorkspaceTools, install_workspace_tools};
 
 use std::sync::LazyLock;
 

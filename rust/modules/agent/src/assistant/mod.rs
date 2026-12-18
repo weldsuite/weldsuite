@@ -3,9 +3,9 @@
 //! (`apps/workers/agent-api/src/routes/ai/index.ts`).
 //!
 //! Without an `agentId` the chat is the default WeldAgent ([`persona`]): the
-//! person's own permissions decide which read tools it gets, it reads the rest
-//! of the workspace through the MCP server's read tools and searches the help
-//! center ([`lookups`], [`help`]), and the model is
+//! person's own permissions decide which tools it gets (reads, and creating a
+//! task), it reads the rest of the workspace through the MCP server's read
+//! tools and searches the help center ([`lookups`], [`help`]), and the model is
 //! `weldsuite-ai` with [`Feature::Assistant`] and [`Task::Copilot`]. A `model`
 //! in the body is the caller's choice (422 `AI_MODEL_NOT_ALLOWED` when the
 //! workspace policy refuses it). With an `agentId` the turn is a workspace
@@ -320,6 +320,15 @@ async fn gate(ai: &Ai, call: &AiCall) -> Result<(), Response> {
         .map_err(|error| error.into_api_error().into_response())
 }
 
+/// Where the entity events of what a chat creates go: the install's
+/// publisher, with the request's context (who, in which workspace).
+fn event_sink(state: &AgentState, caller: &Caller) -> EventSink {
+    EventSink {
+        publisher: state.events.clone(),
+        context: caller.events.clone(),
+    }
+}
+
 fn answer(data: &Value, meta: Option<Value>) -> Response {
     let mut body = json!({ "data": data });
     if let (Some(meta), Some(map)) = (meta, body.as_object_mut()) {
@@ -481,10 +490,7 @@ async fn with_agent(
         extra_system,
         actor_permissions: caller.permissions.resolved().permissions.clone(),
         env: state.run_env(),
-        events: Some(EventSink {
-            publisher: state.events.clone(),
-            context: caller.events.clone(),
-        }),
+        events: Some(event_sink(state, caller)),
     };
     if streaming {
         return match chat_stream(ai, chat).await {
@@ -549,7 +555,14 @@ async fn chat(
     if let Err(response) = gate(&ai, &call).await {
         return response;
     }
-    let persona = persona::build(&caller, None, extra_system.as_deref(), &input.sheets()).await;
+    let persona = persona::build(
+        &caller,
+        None,
+        extra_system.as_deref(),
+        &input.sheets(),
+        Some(event_sink(&state, &caller)),
+    )
+    .await;
     match persona::run(
         &ai,
         &call,
@@ -613,7 +626,14 @@ async fn chat_stream_route(
     if let Err(response) = gate(&ai, &call).await {
         return response;
     }
-    let persona = persona::build(&caller, None, extra_system.as_deref(), &input.sheets()).await;
+    let persona = persona::build(
+        &caller,
+        None,
+        extra_system.as_deref(),
+        &input.sheets(),
+        Some(event_sink(&state, &caller)),
+    )
+    .await;
     let (out, chunks) = mpsc::channel::<String>(32);
     tokio::spawn(persona::stream(
         ai,
