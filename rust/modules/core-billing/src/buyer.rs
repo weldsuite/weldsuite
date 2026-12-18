@@ -376,7 +376,10 @@ mod tests {
     #[test]
     fn a_question_needs_a_two_letter_country() {
         assert_eq!(vat_question(None).ok(), Some(None));
-        assert_eq!(vat_question(Some("vatNumber=BE0123456789")).ok(), Some(None));
+        assert_eq!(
+            vat_question(Some("vatNumber=BE0123456789")).ok(),
+            Some(None)
+        );
         assert_eq!(vat_question(Some("country=")).ok(), Some(None));
         assert_eq!(
             vat_question(Some("country=be&vatNumber=%20BE0123456789%20")).ok(),
