@@ -37,7 +37,7 @@ The sidebar lists the pages of the app you are in, for example **Inbox** in Weld
 At the bottom of the sidebar you find:
 
 - **Credits**: how many of your workspace's credits remain. AI features and some other services use them. See [Plans, billing and credits](/settings/billing-and-credits).
-- Your **user menu**: click your name to switch workspaces, create a workspace, open **Settings** or **Sign out**. If your workspace has WeldChat, you also set your chat status here.
+- Your **user menu**: click your name to switch workspaces, create a workspace, open **Settings** or **Sign out**. Signing out signs you out in every tab and window of that browser at once, and leaves any call or meeting you're in. If your workspace has WeldChat, you also set your chat status here.
 
 ---
 

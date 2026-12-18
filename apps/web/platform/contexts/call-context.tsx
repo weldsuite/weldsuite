@@ -1,6 +1,7 @@
 
 import { createContext, useContext, useState, ReactNode, useCallback, useRef, useEffect, useMemo } from 'react';
 import { appApi } from '@/lib/api/app-api-browser-client';
+import { useBeforeSignOut } from '@/lib/auth';
 import { isCallableNumber } from '@/lib/telephony/number-status';
 import { joinLiveKitCall, type LiveKitCallMedia, type LiveKitCallSession } from './livekit-call-session';
 
@@ -758,7 +759,8 @@ export function CallProvider({ children }: Readonly<{ children: ReactNode }>) {
     return { success: true };
   }, [trackCall, startLiveKitCall]);
 
-  const endCall = useCallback(() => {
+  /** Resolves once the server has hung up a LiveKit call and this browser has left its room. */
+  const endCall = useCallback((): Promise<void> => {
     if (durationInterval.current) {
       clearInterval(durationInterval.current);
       durationInterval.current = null;
@@ -766,10 +768,11 @@ export function CallProvider({ children }: Readonly<{ children: ReactNode }>) {
 
     // A LiveKit call: the server ends the phone leg, then this browser leaves the room.
     const attempt = liveKitCall.current;
+    let hungUp = Promise.resolve();
     if (attempt) {
       liveKitCall.current = null;
       attempt.cancelled = true;
-      void hangUpLiveKitCall(attempt);
+      hungUp = hangUpLiveKitCall(attempt);
     }
 
     // Hangup Telnyx call if active
@@ -784,7 +787,14 @@ export function CallProvider({ children }: Readonly<{ children: ReactNode }>) {
       setCallState(null);
       setIsMinimized(false);
     }, 2000);
+    return hungUp;
   }, []);
+
+  // Signing out, here or in another tab, hangs up the phone call first: the
+  // phone leg must not stay connected to a page that is leaving for sign-in.
+  useBeforeSignOut(async () => {
+    if (liveKitCall.current || activeCall.current) await endCall();
+  });
 
   const dismissCall = useCallback(() => {
     setCallStreams(NO_STREAMS);

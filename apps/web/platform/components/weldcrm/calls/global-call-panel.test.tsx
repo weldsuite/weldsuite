@@ -1,12 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { releaseLeaveCallGuards } from '@weldsuite/weldmeet-ui/hooks/use-leave-call-guard';
 import { setRuntimeConfig } from '@/lib/runtime-config';
 
 const dial = vi.fn();
 const call = {
   isDialerOpen: true,
   setIsDialerOpen: vi.fn(),
-  callState: null,
+  callState: null as Record<string, unknown> | null,
   endCall: vi.fn(),
   dismissCall: vi.fn(),
   toggleMute: vi.fn(),
@@ -106,5 +107,37 @@ describe('GlobalCallPanel recording switch', () => {
     setRuntimeConfig({ backend: 'rust', modules: ['core', 'call'], unavailableFeatures: ['call-recording'] } as never);
     dialFrom('didww', true);
     expect(screen.queryByText(RECORD)).not.toBeInTheDocument();
+  });
+});
+
+describe('GlobalCallPanel during a call', () => {
+  afterEach(() => {
+    call.callState = null;
+  });
+
+  /** Whether the browser would ask "Leave site?" before the page goes now. */
+  function wouldAskBeforeLeaving(): boolean {
+    const event = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(event);
+    return event.defaultPrevented;
+  }
+
+  it('asks before the page leaves, until signing out takes the prompt down', () => {
+    call.callState = {
+      status: 'connected',
+      direction: 'outbound',
+      toNumber: '+31612345678',
+      fromNumber: '+31201234567',
+      duration: 0,
+      isRecording: false,
+      isMuted: false,
+      isOnHold: false,
+    };
+    render(<GlobalCallPanel />);
+    expect(wouldAskBeforeLeaving()).toBe(true);
+
+    // What sign-out does first, before the call has re-rendered as ended.
+    releaseLeaveCallGuards();
+    expect(wouldAskBeforeLeaving()).toBe(false);
   });
 });
