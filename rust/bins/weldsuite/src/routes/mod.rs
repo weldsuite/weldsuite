@@ -1128,10 +1128,26 @@ fn call(router: Router<AppState>, state: &AppState) -> Router<AppState> {
     if !mounts("call") {
         return router;
     }
-    router.merge(weldsuite_call::router(
-        call_state(state),
-        &state.permissions,
-    ))
+    let call = call_state(state);
+    // A recorded call's transcript, made on the install's AI from the
+    // private bucket the recorder writes into.
+    if let (Some(ai), Some(store), Some(tenants)) = (
+        call.ai.clone(),
+        call.recordings.clone(),
+        call.tenants.clone(),
+    ) {
+        state
+            .infra
+            .job_registry
+            .register(weldsuite_call::CallTranscriptionJob {
+                tenants,
+                store,
+                ai,
+                master: call.master.clone(),
+                events: call.events.clone(),
+            });
+    }
+    router.merge(weldsuite_call::router(call, &state.permissions))
 }
 
 /// call-api's routes ahead of the session: billing-worker's phone-number
@@ -1146,8 +1162,10 @@ fn call_public(state: &AppState) -> Router<AppState> {
 
 /// WeldCall's handle on the app: events, the master database, Telnyx over the
 /// shared HTTP client, the `STORAGE` bucket, realtime, the workspaces'
-/// tenant databases and the media server phone calls run on (`LIVEKIT_*`,
-/// `LIVEKIT_SIP_OUTBOUND_TRUNK_ID`).
+/// tenant databases, the media server phone calls run on (`LIVEKIT_*`,
+/// `LIVEKIT_SIP_OUTBOUND_TRUNK_ID`, and `LIVEKIT_EGRESS_ENABLED` for its
+/// recorder), the private bucket call recordings land in, the install's AI
+/// and the jobs that transcribe them.
 fn call_state(state: &AppState) -> weldsuite_call::CallState {
     let workspaces = Arc::clone(&state.workspaces);
     let tenants: weldsuite_call::TenantDatabases = Arc::new(move |reference: String| {
@@ -1189,6 +1207,9 @@ fn call_state(state: &AppState) -> weldsuite_call::CallState {
             _ => None,
         },
         didww: didww_client(),
+        recordings: state.infra.files.clone(),
+        ai: state.ai.clone().filter(weldsuite_ai::Ai::enabled),
+        jobs: Some(Arc::clone(&state.infra.jobs)),
     }
 }
 

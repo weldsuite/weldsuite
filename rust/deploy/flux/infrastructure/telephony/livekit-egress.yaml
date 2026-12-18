@@ -1,0 +1,127 @@
+# LiveKit Egress, the recorder of WeldCall's phone calls (phase 4 of
+# weldsuite-documentation/plans/telephony-didww-livekit.md). When a call on a
+# number that records is dialled, the server asks LiveKit for a room
+# composite egress, audio only, of the call's room; LiveKit hands it to an
+# Egress through Valkey, which joins the room as a hidden participant, mixes
+# both sides into one MP3 and uploads it into the private bucket when the
+# call ends. livekit-server then sends `egress_ended` to the server's
+# /public/webhooks/livekit-call, which puts the file on the call.
+#
+# Audio-only room composites run on Egress's own media pipeline, not in
+# Chrome: about half a CPU per call being recorded, so this is sized far
+# below the 4 CPU / 4 GB a video recorder wants. Egress refuses a new
+# recording when its node's CPU is near full; the call then goes ahead
+# unrecorded (the server marks it so).
+#
+# The server only asks for recordings with config.telephony.recordCalls on
+# in its HelmRelease (LIVEKIT_EGRESS_ENABLED).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: livekit-egress
+  namespace: livekit
+  labels:
+    app.kubernetes.io/name: livekit-egress
+spec:
+  # One is enough for the first calls; a cluster with more raises it in this
+  # layer's patches. Each takes as many recordings as its CPU allows.
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: livekit-egress
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: livekit-egress
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+    spec:
+      # As livekit-server's and LiveKit SIP's: the livekit Services would put
+      # LIVEKIT_* variables in its environment.
+      enableServiceLinks: false
+      # It never calls the Kubernetes API.
+      automountServiceAccountToken: false
+      # Beside livekit-server, which sends it the call audio.
+      nodeSelector:
+        node.weldsuite.org/livekit: "true"
+      # On SIGTERM it takes no new recordings and finishes the ones it has,
+      # each until its call ends: as long as LiveKit SIP gives a call (five
+      # hours). A recording cut short is never uploaded.
+      terminationGracePeriodSeconds: 18000
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: livekit-egress
+          image: docker.io/livekit/egress:v1.15.0
+          # The image runs as its own user (egress), starts PulseAudio and
+          # then the service, which reads this file (secrets/telephony).
+          env:
+            - name: EGRESS_CONFIG_FILE
+              value: /etc/egress/config.yaml
+          ports:
+            - name: health
+              containerPort: 8080
+              protocol: TCP
+            - name: metrics
+              containerPort: 9090
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /
+              port: health
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: health
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 3
+          # A request keeps its share of the node; no CPU limit, because
+          # throttling breaks up the recording. Memory holds the call's
+          # audio until the upload.
+          resources:
+            requests:
+              cpu: 500m
+              memory: 512Mi
+            limits:
+              memory: 2Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: config
+              mountPath: /etc/egress
+              readOnly: true
+            # Each recording is written here, then uploaded.
+            - name: tmp
+              mountPath: /home/egress/tmp
+      volumes:
+        - name: config
+          secret:
+            secretName: livekit-egress-env
+            items:
+              - key: config.yaml
+                path: config.yaml
+        - name: tmp
+          emptyDir:
+            sizeLimit: 4Gi
+---
+# A node drain never takes the recorder while it is the only one.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: livekit-egress
+  namespace: livekit
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: livekit-egress

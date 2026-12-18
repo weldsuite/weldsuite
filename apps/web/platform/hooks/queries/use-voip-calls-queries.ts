@@ -57,7 +57,42 @@ const voipCallKeys = {
   voipConfigured: () => [...voipCallKeys.all, 'configured'] as const,
   transcription: (callId: string) => [...voipCallKeys.all, callId, 'transcription'] as const,
   transcriptionStatus: (callId: string) => [...voipCallKeys.all, callId, 'transcription-status'] as const,
+  recording: (callId: string) => [...voipCallKeys.all, callId, 'recording'] as const,
 };
+
+/** A link that plays a call's recording, and when it stops working. */
+export interface VoipCallRecordingLink {
+  url: string;
+  expiresAt: string;
+}
+
+/** `POST /api/calls/:id/recording/access`: a new link to the call's recording. */
+export function useMintVoipCallRecordingLink() {
+  const { getClient } = useAppApiClient();
+  return async (callId: string): Promise<VoipCallRecordingLink> => {
+    const client = await getClient();
+    const res = await client.post<{ data: VoipCallRecordingLink }>(`/calls/${callId}/recording/access`, {});
+    return res.data;
+  };
+}
+
+/**
+ * The link the call page plays a recording in WeldSuite's own storage from
+ * (calls on LiveKit), minted when `enabled`. Links hold for an hour; the
+ * player asks for a new one before that (`onRefreshRecordingUrl`).
+ */
+export function useVoipCallRecordingLink(callId: string, enabled: boolean) {
+  const mint = useMintVoipCallRecordingLink();
+  return useQuery({
+    queryKey: voipCallKeys.recording(callId),
+    queryFn: () => mint(callId),
+    enabled: enabled && !!callId,
+    staleTime: 20 * 60_000,
+    retry: 1,
+    // A link is a short-lived credential: never written to the persisted cache.
+    meta: { persist: false },
+  });
+}
 
 // =============================================================================
 // Queries
@@ -205,9 +240,10 @@ export function useVoipCallTranscription(callId: string, enabled = true) {
   });
 }
 /**
- * Asks for a call's transcription (`POST .../transcription`). The Rust backend
- * keeps no call audio yet and answers 503, so the call page offers it only
- * where the `call-transcription` edition feature is available.
+ * Asks for a call's transcription (`POST .../transcription`): the recording in
+ * WeldSuite's storage through the install's AI. Where the server records no
+ * calls it answers 503, so the call page offers it only where the
+ * `call-transcription` edition feature is available.
  */
 export function useTranscribeVoipCall() {
   const { getClient } = useAppApiClient();

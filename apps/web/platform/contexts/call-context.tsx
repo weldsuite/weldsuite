@@ -76,6 +76,8 @@ type DialerPhoneNumber = {
   provider?: string;
   status?: string | null;
   pausedAt?: string | null;
+  /** "Record calls" on the number (Settings → Phone numbers). */
+  enableRecording?: boolean | null;
 };
 
 type CallStatus = 'idle' | 'dialing' | 'ringing' | 'connecting' | 'connected' | 'ended' | 'failed';

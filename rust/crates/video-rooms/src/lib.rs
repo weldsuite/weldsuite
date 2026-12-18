@@ -19,6 +19,7 @@
 //! | `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | the API key pair |
 //! | `LIVEKIT_TOKEN_TTL_SECONDS` | how long a join token can be used to connect (default 600) |
 //! | `LIVEKIT_SIP_OUTBOUND_TRUNK_ID` | the `LiveKit` outbound trunk to the carrier phone calls dial through ([`call_media`]) |
+//! | `LIVEKIT_EGRESS_ENABLED` | `true` when `LiveKit` Egress runs and writes into the private bucket, so calls can be recorded ([`call_media`]) |
 //! | `CF_ACCOUNT_ID`, `CF_REALTIME_APP_ID`, `CF_REALTIME_APP_SECRET` | `RealtimeKit` |
 //!
 //! [`configured`] says whether the chosen provider has what it needs; the
@@ -40,7 +41,7 @@ pub use realtimekit::{
 };
 use weldsuite_ports::OutboundHttp;
 pub use weldsuite_ports::call_rooms::{
-    CallMedia, CallParticipant, DynCallRooms, NewCallRoom, SipDial, SipParticipant,
+    CallMedia, CallParticipant, CallRecording, DynCallRooms, NewCallRoom, SipDial, SipParticipant,
 };
 pub use weldsuite_ports::video_rooms::{
     DynVideoRooms, JoinToken, NewParticipant, RoomOptions, RoomParticipant, UnconfiguredVideoRooms,
@@ -80,11 +81,33 @@ pub fn call_media(get: impl Fn(&str) -> Option<String>, http: OutboundHttp) -> O
     let trunk_id = value("LIVEKIT_SIP_OUTBOUND_TRUNK_ID")?;
     let client_url = value("LIVEKIT_URL")?.trim_end_matches('/').to_owned();
     let config = LiveKitConfig::from_env(&get)?;
+    let records = egress_enabled(&get);
     Some(CallMedia {
         rooms: Arc::new(LiveKit::new(config, http)),
         client_url,
         trunk_id,
+        records,
     })
+}
+
+/// `LIVEKIT_EGRESS_ENABLED`: the `LiveKit` server has an Egress recorder.
+fn egress_enabled(get: &impl Fn(&str) -> Option<String>) -> bool {
+    get("LIVEKIT_EGRESS_ENABLED").is_some_and(|on| {
+        matches!(
+            on.trim().to_ascii_lowercase().as_str(),
+            "true" | "1" | "yes"
+        )
+    })
+}
+
+/// Whether phone calls run on `LiveKit` here and its recorder is switched on
+/// ([`call_media`] with `records`), without building the client.
+pub fn records_calls(get: impl Fn(&str) -> Option<String>) -> bool {
+    let set = |name: &str| get(name).is_some_and(|value| !value.trim().is_empty());
+    set("LIVEKIT_SIP_OUTBOUND_TRUNK_ID")
+        && set("LIVEKIT_URL")
+        && LiveKitConfig::from_env(&get).is_some()
+        && egress_enabled(&get)
 }
 
 /// Whether the environment picks `LiveKit` (see the table above).
@@ -292,8 +315,41 @@ mod tests {
         let media = call_media(env(true), OutboundHttp(fake.clone())).expect("configured");
         assert_eq!(media.client_url, "wss://lk.example.com");
         assert_eq!(media.trunk_id, "ST_1");
+        assert!(!media.records);
         assert!(call_media(env(false), OutboundHttp(fake.clone())).is_none());
         assert!(call_media(|_| None, OutboundHttp(fake)).is_none());
+    }
+
+    #[test]
+    fn call_media_records_once_egress_is_switched_on() {
+        let fake = Fake::new(|_| json(200, &serde_json::json!({})));
+        let env = |egress: &'static str| {
+            move |name: &str| match name {
+                "LIVEKIT_URL" => Some("wss://lk.example.com".to_owned()),
+                "LIVEKIT_API_KEY" => Some("k".to_owned()),
+                "LIVEKIT_API_SECRET" => Some("s".to_owned()),
+                "LIVEKIT_SIP_OUTBOUND_TRUNK_ID" => Some("ST_1".to_owned()),
+                "LIVEKIT_EGRESS_ENABLED" => Some(egress.to_owned()),
+                _ => None,
+            }
+        };
+        let records = |value| {
+            call_media(env(value), OutboundHttp(fake.clone()))
+                .expect("configured")
+                .records
+        };
+        assert!(records("true"));
+        assert!(records(" 1 "));
+        assert!(!records("false"));
+        assert!(!records(""));
+        assert!(records_calls(env("yes")));
+        assert!(!records_calls(env("no")));
+        assert!(
+            !records_calls(|name: &str| (name != "LIVEKIT_SIP_OUTBOUND_TRUNK_ID")
+                .then(|| env("true")(name))
+                .flatten()),
+            "no trunk, no calls to record"
+        );
     }
 
     #[test]

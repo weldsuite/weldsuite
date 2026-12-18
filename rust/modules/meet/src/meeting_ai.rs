@@ -42,7 +42,9 @@ use weldsuite_schema::tenant::crm_transcriptions::{self, Column as Transcription
 use crate::billing::{self, AiKind, Charge};
 use crate::js::text;
 use crate::recording::{find_transcription, patch_session, ready_parts, whisper_language};
-use crate::{MeetState, MeetWorkflow, RecordingsBucket, lifecycle, mp3, now, publish_system};
+use weldsuite_ai::mp3;
+
+use crate::{MeetState, MeetWorkflow, RecordingsBucket, lifecycle, now, publish_system};
 
 /// The job the `MEETING_AI` binding starts on the Kubernetes editions.
 pub const MEETING_AI_JOB: &str = "meet.meeting-ai";
@@ -1083,7 +1085,16 @@ mod tests {
 
     use super::*;
     use crate::Listed;
-    use crate::mp3::tests::mp3;
+
+    /// `frames` MPEG-1 Layer III frames at 128 kbps, 44.1 kHz: 417 bytes and
+    /// 1152 samples each (the meet-api workflow test's fixture).
+    fn mp3(frames: usize) -> Vec<u8> {
+        let mut out = vec![0; frames * 417];
+        for i in 0..frames {
+            out[i * 417..i * 417 + 4].copy_from_slice(&[0xff, 0xfb, 0x90, 0x00]);
+        }
+        out
+    }
 
     /// A recordings bucket over a map, recording each ranged read.
     #[derive(Default)]

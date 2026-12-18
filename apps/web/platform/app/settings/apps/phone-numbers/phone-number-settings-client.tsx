@@ -13,6 +13,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
+import { Switch } from '@weldsuite/ui/components/switch';
 import {
   Table,
   TableBody,
@@ -422,6 +423,15 @@ function buildPhoneNumberColumns(
   ];
 }
 
+/**
+ * Whether a number offers "Record calls": a DIDWW number (its calls run on
+ * LiveKit) where the server records calls. Telnyx numbers record per call
+ * from the dialer.
+ */
+function canRecordCalls(phone: Pick<VoipPhoneNumber, 'provider'>): boolean {
+  return phone.provider === 'didww' && isFeatureAvailable('call-recording');
+}
+
 export function PhoneNumberSettingsClient({
   phoneNumbers,
   isConfigured,
@@ -438,6 +448,7 @@ export function PhoneNumberSettingsClient({
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [editDisplayName, setEditDisplayName] = useState('');
+  const [editRecordCalls, setEditRecordCalls] = useState(false);
   const [fixing, setFixing] = useState<VoipPhoneNumber | null>(null);
 
   // Mutation hooks. Each one refetches the list, which this component reads from its props.
@@ -476,13 +487,20 @@ export function PhoneNumberSettingsClient({
   const handleEdit = (phoneNumber: VoipPhoneNumber) => {
     setSelectedNumber(phoneNumber);
     setEditDisplayName(phoneNumber.displayName || '');
+    setEditRecordCalls(phoneNumber.enableRecording === true);
     setIsEditDialogOpen(true);
   };
 
   const handleSaveEdit = () => {
     if (!selectedNumber) return;
     updateMutation.mutate(
-      { id: selectedNumber.id, data: { displayName: editDisplayName || null } },
+      {
+        id: selectedNumber.id,
+        data: {
+          displayName: editDisplayName || null,
+          ...(canRecordCalls(selectedNumber) ? { enableRecording: editRecordCalls } : {}),
+        },
+      },
       {
         onSuccess: () => {
           toast.success(tp.messages.updated);
@@ -711,6 +729,22 @@ export function PhoneNumberSettingsClient({
                 {tp.editDialog.displayNameDescription}
               </p>
             </div>
+            {selectedNumber && canRecordCalls(selectedNumber) && (
+              <div className="flex items-start justify-between gap-4">
+                <div className="space-y-1">
+                  <Label htmlFor="recordCalls">{tp.editDialog.recordCallsLabel}</Label>
+                  <p id="recordCallsDescription" className="text-sm text-muted-foreground">
+                    {tp.editDialog.recordCallsDescription}
+                  </p>
+                </div>
+                <Switch
+                  id="recordCalls"
+                  checked={editRecordCalls}
+                  onCheckedChange={setEditRecordCalls}
+                  aria-describedby="recordCallsDescription"
+                />
+              </div>
+            )}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>

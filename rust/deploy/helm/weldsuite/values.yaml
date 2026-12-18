@@ -102,6 +102,12 @@ config:
     # (ST_…), made once with `lk sip outbound create`
     # (LIVEKIT_SIP_OUTBOUND_TRUNK_ID). Empty: no outbound phone calls.
     sipOutboundTrunkId: ""
+    # Record calls on numbers with recording on (LIVEKIT_EGRESS_ENABLED): the
+    # LiveKit server has an Egress recorder that writes into this install's
+    # private bucket (S3_BUCKET_PRIVATE), as the Flux telephony layer's
+    # livekit-egress does. Off: calls are never recorded, and with them there
+    # are no call transcripts (features call-recording, call-transcription).
+    recordCalls: false
     # Buying and routing phone numbers at DIDWW (ADR CALL-012). The API key and
     # the callback secret are DIDWW_API_KEY and DIDWW_CALLBACK_SECRET in the
     # Secret (below). Without them and the two values here, phone numbers can't

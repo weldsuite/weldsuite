@@ -41,6 +41,7 @@ import { DeskCallTranslation } from '@/components/welddesk/phone/call-translatio
 import {
   DIAL_PAD_DIGITS,
   MAX_PHONE_DIGITS,
+  canRecordFrom,
   formatPhoneDisplay,
   getStatusText,
   isLiveKitNumber,
@@ -819,8 +820,8 @@ export function GlobalCallPanel() {
     setToNumber(prev => (prev.startsWith('+') ? prev + '+' : '+' + prev));
   };
 
-  // Calls on LiveKit are not recorded yet: no switch, and none asked for.
-  const canRecord = needsSoftphone;
+  // A number on LiveKit offers the switch only when it records.
+  const canRecord = canRecordFrom(phoneNumbers.find((p) => p.phoneNumber === fromNumber));
   const handleCall = () => dial({ toNumber, fromNumber, enableRecording: canRecord && enableRecording });
 
   const handleEndCall = () => {

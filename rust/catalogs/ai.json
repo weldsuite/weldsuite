@@ -166,6 +166,15 @@
       ]
     },
     {
+      "id": "call",
+      "needs": [],
+      "overridable": true,
+      "tasks": [
+        "summarize",
+        "transcribe"
+      ]
+    },
+    {
       "id": "assistant",
       "needs": [
         "tools",

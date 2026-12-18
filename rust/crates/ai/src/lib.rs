@@ -48,6 +48,7 @@ pub mod config;
 pub mod error;
 pub mod fake;
 pub mod fallback;
+pub mod mp3;
 pub mod policy;
 pub mod providers;
 pub mod settings;

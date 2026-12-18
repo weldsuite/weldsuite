@@ -591,7 +591,8 @@ async fn can_access(caller: &Caller, call_id: &str) -> Result<(), Response> {
 }
 
 /// `GET /api/call-intelligence/calls/:id/transcription`: the transcription
-/// with its segments in order.
+/// with its segments in order, and the call's summary (`summary`) once one
+/// is written.
 pub(crate) async fn transcription(caller: Caller, Path(id): Path<String>) -> Response {
     if let Err(response) = can_access(&caller, &id).await {
         return response;
@@ -605,6 +606,13 @@ pub(crate) async fn transcription(caller: Caller, Path(id): Path<String>) -> Res
         let Some(transcription) = transcription else {
             return Ok(None);
         };
+        let summary: Option<Option<String>> = voip_calls::Entity::find()
+            .select_only()
+            .column(voip_calls::Column::AiSummary)
+            .filter(voip_calls::Column::Id.eq(&id))
+            .into_tuple()
+            .one(&db)
+            .await?;
         let segments = segments::Entity::find()
             .filter(segments::Column::TranscriptionId.eq(&transcription.id))
             .order_by(segments::Column::SequenceNumber, Order::Asc)
@@ -617,11 +625,11 @@ pub(crate) async fn transcription(caller: Caller, Path(id): Path<String>) -> Res
             .map(serde_json::to_value)
             .collect::<Result<Vec<_>, _>>()
             .map_err(|error| json_error(&error))?;
-        Ok::<_, DbErr>(Some((transcription, segments)))
+        Ok::<_, DbErr>(Some((transcription, segments, summary.flatten())))
     }
     .await;
     match result {
-        Ok(Some((mut transcription, segments))) => {
+        Ok(Some((mut transcription, segments, summary))) => {
             let segments: Vec<Value> = segments
                 .into_iter()
                 .map(|mut segment| {
@@ -632,6 +640,9 @@ pub(crate) async fn transcription(caller: Caller, Path(id): Path<String>) -> Res
                 })
                 .collect();
             transcription["segments"] = Value::Array(segments);
+            if let Some(summary) = summary.filter(|s| !s.trim().is_empty()) {
+                transcription["summary"] = Value::String(summary);
+            }
             Data(transcription).into_response()
         }
         Ok(None) => ApiError::not_found("Transcription", None).into_response(),
@@ -696,39 +707,4 @@ pub(crate) async fn transcription_status(caller: Caller, Path(id): Path<String>)
         Ok(None) => Data(json!({ "exists": false })).into_response(),
         Err(error) => internal(&error, "Failed to fetch transcription status"),
     }
-}
-
-/// `POST /api/call-intelligence/calls/:id/transcription`: transcribe the
-/// call's recording. Nothing can yet: a Telnyx recording stays at Telnyx (a
-/// short-lived URL on the call row) and calls over `LiveKit` aren't recorded,
-/// so there is no audio in our storage to transcribe (phases 4 and 5 of
-/// `weldsuite-documentation/plans/telephony-didww-livekit.md`). After the
-/// body and access checks it answers 503 rather than storing a `pending`
-/// transcription no job ever picks up; the platform hides the button
-/// (`call-transcription` in the binary's `UNAVAILABLE_FEATURES`).
-pub(crate) async fn create_transcription(
-    caller: Caller,
-    Path(id): Path<String>,
-    headers: HeaderMap,
-    body: Bytes,
-) -> Response {
-    if let Err(response) = validate(&headers, &body, |issues, fields| {
-        optional_text(issues, fields, "language", Presence::Optional)
-    }) {
-        return *response;
-    }
-    let result = async {
-        let owner = call_owner(&caller, &id).await?;
-        let Some(owner) = owner else {
-            return Ok(ApiError::not_found("VoIP call", Some(&id)).into_response());
-        };
-        if caller.scope().is_some_and(|scope| scope != owner) {
-            return Ok(ApiError::forbidden()
-                .with_message(CALL_DENIED)
-                .into_response());
-        }
-        Ok::<_, DbErr>(ApiError::unavailable("Transcription is not configured").into_response())
-    }
-    .await;
-    result.unwrap_or_else(|error| internal(&error, "Failed to create transcription"))
 }

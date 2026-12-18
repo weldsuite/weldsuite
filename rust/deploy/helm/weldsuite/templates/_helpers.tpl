@@ -134,6 +134,10 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 - name: LIVEKIT_SIP_OUTBOUND_TRUNK_ID
   value: {{ . | toString | quote }}
 {{- end }}
+{{- if (.Values.config.telephony | default dict).recordCalls }}
+- name: LIVEKIT_EGRESS_ENABLED
+  value: "true"
+{{- end }}
 {{- with (.Values.config.telephony | default dict).didww }}
 {{- with .callbackBaseUrl }}
 - name: DIDWW_CALLBACK_BASE_URL

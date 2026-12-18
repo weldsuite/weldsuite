@@ -65,7 +65,7 @@ export function useUpdatePhoneNumber() {
   const { getClient } = useAppApiClient();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: { displayName?: string | null; isDefault?: boolean } }) => {
+    mutationFn: async ({ id, data }: { id: string; data: { displayName?: string | null; isDefault?: boolean; enableRecording?: boolean } }) => {
       const client = await getClient();
       return client.put<Envelope<{ success: boolean }>>(`/telephony/phone-numbers/${id}`, data);
     },

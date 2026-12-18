@@ -27,6 +27,7 @@ use crate::credits::{self, VOIP_CALL_PER_MINUTE};
 use crate::desk_phone_messages::post_phone_message;
 use crate::livekit_calls::{self, PROVIDER, Route};
 use crate::{CallState, Caller, internal, js, validate};
+use crate::{call_recordings, call_transcription};
 
 /// `Date#toISOString()` of a `timestamp` column, as Drizzle reads it.
 pub(crate) fn iso_of(at: PrimitiveDateTime) -> String {
@@ -512,10 +513,10 @@ fn on_route(data: &mut NewCall, route: &Route) {
         data.provider = Some(PROVIDER.to_owned());
         data.from_number.clone_from(&plan.from);
         data.to_number.clone_from(&plan.to);
-        // Nothing records a call on the media server yet (LiveKit Egress comes
-        // with the plan's phase 4): a call there is not marked recorded,
-        // whatever the dialer asked for, so no recording is promised.
-        data.is_recorded = Some(false);
+        // Recorded when the dialer asks (the default) and the number records
+        // on a server that can (`call_recordings`); otherwise not marked
+        // recorded, so no recording is promised.
+        data.is_recorded = Some(plan.records && data.is_recorded.unwrap_or(true));
     } else if data.provider.as_deref() == Some(PROVIDER) {
         // Only a carrier number of the workspace makes a call of the media
         // server's: a client cannot ask for the provider (and its dialling).
@@ -620,7 +621,10 @@ pub(crate) async fn create(
                 .await;
             }
             match &route {
-                Route::LiveKit(plan) => livekit_calls::open_room(&caller, &state, &id, plan).await,
+                Route::LiveKit(plan) => {
+                    let recorded = data.is_recorded == Some(true);
+                    livekit_calls::open_room(&caller, &state, &id, plan, recorded).await
+                }
                 Route::Telnyx => Created(json!({ "id": id })).into_response(),
             }
         }
@@ -919,25 +923,26 @@ pub(crate) async fn remove(
     Path(id): Path<String>,
 ) -> Response {
     let db = orm(&caller.db);
-    let existing: Result<Option<String>, DbErr> = voip_calls::Entity::find()
-        .select_only()
-        .column(voip_calls::Column::Id)
+    let existing: Result<Option<voip_calls::Model>, DbErr> = voip_calls::Entity::find()
         .filter(voip_calls::Column::Id.eq(&id))
-        .limit(1)
-        .into_tuple()
         .one(&db)
         .await;
-    match existing {
-        Ok(Some(_)) => {}
+    let call = match existing {
+        Ok(Some(call)) => call,
         Ok(None) => return ApiError::not_found("Call", Some(&id)).into_response(),
         Err(error) => return internal(&error, "Failed to delete call"),
-    }
+    };
     if let Err(error) = voip_calls::Entity::delete_many()
         .filter(voip_calls::Column::Id.eq(&id))
         .exec(&db)
         .await
     {
         return internal(&error, "Failed to delete call");
+    }
+    // What the call left: its recording and its transcript.
+    call_recordings::delete(&state, &caller.workspace_id, &call).await;
+    if let Err(error) = call_transcription::delete(&caller.db, &id).await {
+        tracing::warn!(%error, call = id, "[call-api/calls] deleting the call's transcript failed");
     }
     caller.publish(&state, CALL_DELETED, &id, &json!({ "id": id }));
     NoContent.into_response()

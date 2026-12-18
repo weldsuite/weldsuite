@@ -4,16 +4,19 @@
 # (DIDWW) into a participant in a LiveKit room, so it runs beside LiveKit on
 # the same nodes and talks to it through the same Valkey.
 #
-#   livekit-sip.yaml  the SIP service on the host network of each LiveKit
-#                     node, and its disruption budget
+#   livekit-sip.yaml     the SIP service on the host network of each LiveKit
+#                        node, and its disruption budget
+#   livekit-egress.yaml  the recorder of calls on numbers that record
+#                        (LiveKit Egress, audio only, into the private
+#                        bucket), and its disruption budget
 #
-# After the secrets layer, whose telephony component writes its Secret
-# (livekit-sip-env), and the video layer (LiveKit itself); the namespace is
-# in ../controllers. Nothing here is substituted.
+# After the secrets layer, whose telephony component writes their Secrets
+# (livekit-sip-env, livekit-egress-env), and the video layer (LiveKit
+# itself); the namespace is in ../controllers. Nothing here is substituted.
 #
-# Not here yet: SIP over TLS (5061) and call recording (LiveKit Egress); the
-# README says why.
+# Not here yet: SIP over TLS (5061); the README says why.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - livekit-sip.yaml
+  - livekit-egress.yaml

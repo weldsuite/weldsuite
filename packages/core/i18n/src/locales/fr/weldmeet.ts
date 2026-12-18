@@ -1167,6 +1167,8 @@ export const weldmeet = {
       history: 'Historique',
       speaker: 'Intervenant',
       transcriptUnavailable: "La transcription des appels n'est pas encore disponible dans cette édition.",
+      summaryTab: 'Résumé',
+      summaryEmpty: 'Le résumé apparaît ici une fois l’appel transcrit.',
     },
     callDetailPage: {
       callNotFound: 'Appel introuvable.',

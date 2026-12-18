@@ -1,10 +1,14 @@
 
+import { useState } from 'react';
+import Markdown from 'react-markdown';
 import { MeetingIntelligence } from '@/components/weldcrm/calls/meeting-intelligence';
 import type { MeetingIntelligenceCall, TranscriptionActions, TranscriptionData } from '@/components/weldcrm/calls/meeting-intelligence';
 import { usableTranscription } from '@/components/weldcrm/calls/meeting-intelligence/utils';
 import {
   useDeleteVoipCall,
+  useMintVoipCallRecordingLink,
   useTranscribeVoipCall,
+  useVoipCallRecordingLink,
 } from '@/hooks/queries/use-voip-calls-queries';
 import type { VoipCall } from '@/lib/api/domains/call-intelligence';
 import { useAppApiClient } from '@/lib/api/use-app-api';
@@ -100,6 +104,16 @@ export function CallDetailClient({ call, transcription }: Readonly<CallDetailCli
   const canTranscribe = isFeatureAvailable('call-transcription');
   const normalizedTranscription = normalizeTranscription(transcription, td.speaker);
   const initialTranscription = canTranscribe ? normalizedTranscription : usableTranscription(normalizedTranscription);
+  // The summary the server writes from the transcript; picked up again with
+  // the transcript once a transcription finishes.
+  const [summaryText, setSummaryText] = useState<string | null>(transcription?.summary || call.aiSummary || null);
+
+  // A recording in WeldSuite's own storage (calls on LiveKit) plays through a
+  // link that holds for an hour; a Telnyx recording is a URL on the row.
+  const storedRecording = !!call.recordingStorageKey && !call.recordingStorageUrl;
+  const recordingLink = useVoipCallRecordingLink(call.id, storedRecording);
+  const mintRecordingLink = useMintVoipCallRecordingLink();
+  const recordingUrl = call.recordingStorageUrl || recordingLink.data?.url || undefined;
 
   const onTranscribe: TranscriptionActions['onTranscribe'] = async (id) => {
     // The backend answers with `{ data: { id } }` on 201 and throws on failure.
@@ -133,7 +147,8 @@ export function CallDetailClient({ call, transcription }: Readonly<CallDetailCli
           `/call-intelligence/calls/${id}/transcription`,
         );
         if (!result.data) return { success: false, transcription: null };
-        return { success: true, transcription: normalizeTranscription(result.data) };
+        if (result.data.summary) setSummaryText(result.data.summary);
+        return { success: true, transcription: normalizeTranscription(result.data, td.speaker) };
       } catch {
         return { success: false, transcription: null };
       }
@@ -149,17 +164,16 @@ export function CallDetailClient({ call, transcription }: Readonly<CallDetailCli
     }
   };
 
-  // `recordingStorageUrl` is the Telnyx-signed mp3 the `call.recording.saved`
-  // webhook stores on the row, and app-api's `GET /api/calls/:id` returns it
-  // verbatim — it's the same URL the transcription pipeline fetches, so the
-  // player can point straight at it with no streaming endpoint in between.
-  // Gate on the URL rather than `isRecorded`: that flag is set optimistically
-  // when the call is *created*, so it's true long before (and when) no
-  // recording ever lands.
+  // Gate the player on a recording that landed (a key or a URL on the row),
+  // never on `isRecorded`: that flag says a recording was asked for when the
+  // call was created, long before (and whether) one exists.
+  const showSummary = canTranscribe || !!summaryText;
   return (
     <MeetingIntelligence
       call={normalizedCall}
-      recordingUrl={call.recordingStorageUrl || undefined}
+      recordingUrl={recordingUrl}
+      recordingUrlExpiresAt={storedRecording ? recordingLink.data?.expiresAt : undefined}
+      onRefreshRecordingUrl={storedRecording ? () => mintRecordingLink(call.id) : undefined}
       mediaType="audio"
       initialTranscription={initialTranscription}
       transcriptionActions={transcriptionActions}
@@ -173,7 +187,17 @@ export function CallDetailClient({ call, transcription }: Readonly<CallDetailCli
         { label: td.history, href: '/weldcall/history' },
         { label: phoneLabel || td.callDetails },
       ]}
-      tabs={['transcript', 'speakers', 'meeting']}
+      tabs={showSummary ? ['transcript', 'summary', 'speakers', 'meeting'] : ['transcript', 'speakers', 'meeting']}
+      tabLabels={{ summary: td.summaryTab }}
+      renderSummary={() =>
+        summaryText ? (
+          <div className="prose prose-sm max-w-none dark:prose-invert prose-headings:font-semibold">
+            <Markdown>{summaryText}</Markdown>
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">{td.summaryEmpty}</p>
+        )
+      }
       layout="full-width"
     />
   );

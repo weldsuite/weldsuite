@@ -2,7 +2,8 @@
 //! holds at the carrier (provider `didww`) is a `LiveKit` room. `POST
 //! /api/calls` creates the record and the room and hands the browser a token;
 //! `POST /api/calls/:id/dial` has the server dial the number into the room
-//! over the carrier trunk; `POST /api/calls/:id/hangup` closes the room. What
+//! over the carrier trunk, and starts its recording when the number records
+//! (`call_recordings`); `POST /api/calls/:id/hangup` closes the room. What
 //! happened on the line (answered, ended, how long) comes only from the media
 //! server's own webhook events (`livekit_webhook`), never from the browser.
 
@@ -18,6 +19,7 @@ use weldsuite_kit::{ApiError, Created, Data};
 use weldsuite_ports::call_rooms::{CallMedia, CallParticipant, NewCallRoom, SipDial};
 use weldsuite_schema::tenant::{voip_calls, voip_phone_numbers};
 
+use crate::call_recordings;
 use crate::call_rooms::{member_identity, room_name, sip_identity};
 use crate::credits::{self, Hundredths, Rate};
 use crate::registry::{self, normalize_e164};
@@ -140,19 +142,23 @@ pub(crate) struct Plan {
     pub(crate) from: String,
     /// What a minute to `to` costs.
     pub(crate) rate: Hundredths,
+    /// Whether the call may be recorded: the number has recording on and
+    /// this server records calls (`call_recordings`).
+    pub(crate) records: bool,
 }
 
 /// The workspace's carrier number `from`, if it is one: `(allow outbound,
-/// status)`.
+/// status, record calls)`.
 async fn carrier_number(
     caller: &Caller,
     from: &str,
-) -> Result<Option<(Option<bool>, String)>, DbErr> {
+) -> Result<Option<(Option<bool>, String, Option<bool>)>, DbErr> {
     voip_phone_numbers::Entity::find()
         .select_only()
         .columns([
             voip_phone_numbers::Column::AllowOutbound,
             voip_phone_numbers::Column::Status,
+            voip_phone_numbers::Column::EnableRecording,
         ])
         .filter(voip_phone_numbers::Column::PhoneNumber.eq(from))
         .filter(voip_phone_numbers::Column::Provider.eq(PROVIDER))
@@ -182,7 +188,7 @@ pub(crate) async fn route(
         Ok(own) => own,
         Err(error) => return Err(Box::new(internal(&error, "Internal server error"))),
     };
-    let Some((allow_outbound, status)) = own else {
+    let Some((allow_outbound, status, enable_recording)) = own else {
         return Ok(Route::Telnyx);
     };
     let Some(media) = state.media.clone() else {
@@ -215,6 +221,7 @@ pub(crate) async fn route(
         to,
         from,
         rate,
+        records: enable_recording == Some(true) && call_recordings::can_record(state),
     })))
 }
 
@@ -240,12 +247,14 @@ async fn drop_room(media: &CallMedia, room: &str) {
 }
 
 /// The call's record exists: create its room and the browser's token
-/// (`POST /api/calls`' answer, `media`).
+/// (`POST /api/calls`' answer, `media`, and whether the call will be
+/// recorded, `isRecorded`).
 pub(crate) async fn open_room(
     caller: &Caller,
     state: &CallState,
     id: &str,
     plan: &Plan,
+    recorded: bool,
 ) -> Response {
     let Some(room) = room_name(&caller.workspace_id, id) else {
         let _ = mark_failed(&caller.db, id).await;
@@ -278,6 +287,7 @@ pub(crate) async fn open_room(
     match plan.media.rooms.join_token(&room, &participant).await {
         Ok(joined) => Created(json!({
             "id": id,
+            "isRecorded": recorded,
             "media": {
                 "engine": "livekit",
                 "url": plan.media.client_url,
@@ -412,13 +422,19 @@ pub(crate) async fn dial(
             {
                 return internal(&error, "Failed to update call");
             }
+            // Recorded from here, the ringing included: no event says when
+            // the callee answers until the call ends.
+            let recorded = call.is_recorded == Some(true)
+                && call_recordings::can_record(&state)
+                && call_recordings::start(&media, &caller.db, &caller.workspace_id, &id, &room)
+                    .await;
             caller.publish(
                 &state,
                 CALL_UPDATED,
                 &id,
-                &json!({ "id": id, "status": "ringing" }),
+                &json!({ "id": id, "status": "ringing", "isRecorded": recorded }),
             );
-            Data(json!({ "id": id, "status": "ringing" })).into_response()
+            Data(json!({ "id": id, "status": "ringing", "isRecorded": recorded })).into_response()
         }
         Err(error) => {
             tracing::error!(%error, call = id, "[call-api/calls] dialling through the media server failed");

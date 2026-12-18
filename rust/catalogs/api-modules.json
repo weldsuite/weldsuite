@@ -472,6 +472,7 @@
       "/api/internal/telephony",
       "/api/porting",
       "/api/telephony",
+      "/public/call-recordings",
       "/public/webhooks/didww",
       "/public/webhooks/livekit-call",
       "/public/webhooks/telnyx"
