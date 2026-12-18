@@ -1,20 +1,28 @@
-//! WeldPanel's five tables, with Global's columns and types
-//! (`packages/domains/panel/src/*-v1-schema.json`, `tables.ts`), and the
-//! partitioning these editions choose (Basin has none): every table by
-//! `workspace_id`, events and recording chunks also by the day of their time.
+//! The lakehouse's tables: WeldPanel's five, with Global's columns and types
+//! (`packages/domains/panel/src/*-v1-schema.json`, `tables.ts`), in the
+//! `panel` namespace, and the app analytics history (ADR EVT-023),
+//! `analytics.entity_events_v1`. Every table is partitioned by
+//! `workspace_id` first (Basin had no partitioning), the event tables and
+//! recording chunks also by the day of their time.
 //!
 //! A column change is a `_v2` table, as on Global.
 
 use std::collections::HashMap;
+use std::fmt;
+use std::sync::Arc;
 
+use arrow_schema::SchemaRef;
 use iceberg::spec::{
     FormatVersion, NestedField, PrimitiveType, Schema, TableProperties, Transform, Type,
     UnboundPartitionSpec,
 };
 use iceberg::{NamespaceIdent, TableCreation, TableIdent};
 
-/// The namespace the tables live in, so SQL says `panel.events_v1`.
+/// The namespace WeldPanel's tables live in, so SQL says `panel.events_v1`.
 pub const NAMESPACE: &str = "panel";
+
+/// The namespace of the app analytics history: `analytics.entity_events_v1`.
+pub const ANALYTICS_NAMESPACE: &str = "analytics";
 
 /// Data files are rolled at this size (the writer flushes at 64 MB of rows,
 /// so a flush is one file per partition; compaction aims here).
@@ -156,6 +164,27 @@ const REPLAY_CHUNKS: &[Column] = &[
     req("r2_key", Text),
 ];
 
+/// `analytics.entity_events_v1`: one row per entity event, and per record a
+/// `snapshot` row from `weldsuite admin analytics-snapshot`. `data` and
+/// `changes` are JSON object text holding only the reportable fields
+/// (`weldsuite_events::history`); `changes` is null when the event had none.
+const ENTITY_EVENTS: &[Column] = &[
+    req("event_id", Text),
+    req("workspace_id", Text),
+    // The app code (`weldcrm`, `weldmail`, …; `workspace` for the platform).
+    req("app", Text),
+    req("entity_type", Text),
+    req("entity_id", Text),
+    req("action", Text),
+    req("occurred_at", Timestamp),
+    // The user who caused it, as the event names them (`system` for jobs).
+    opt("actor_id", Text),
+    // `web`, `mobile`, `api` or `system`.
+    opt("source", Text),
+    req("data", Text),
+    opt("changes", Text),
+];
+
 /// One of WeldPanel's tables.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum PanelTable {
@@ -219,8 +248,139 @@ impl PanelTable {
 
     /// `panel.<name>`.
     pub fn ident(self) -> TableIdent {
+        LakeTable::Panel(self).ident()
+    }
+
+    /// The Iceberg schema: field ids 1… in column order.
+    pub fn schema(self) -> iceberg::Result<Schema> {
+        LakeTable::Panel(self).schema()
+    }
+
+    /// Identity on `workspace_id`, then `day(<day column>)` where there is one.
+    pub fn partition_spec(self) -> iceberg::Result<UnboundPartitionSpec> {
+        LakeTable::Panel(self).partition_spec()
+    }
+
+    /// What `create_table` gets.
+    pub fn creation(self) -> iceberg::Result<TableCreation> {
+        LakeTable::Panel(self).creation()
+    }
+}
+
+/// One of the app analytics history's tables (ADR EVT-023).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum AnalyticsTable {
+    /// `analytics.entity_events_v1`
+    EntityEvents,
+}
+
+impl AnalyticsTable {
+    /// Every table.
+    pub const ALL: [Self; 1] = [Self::EntityEvents];
+
+    /// The table's name in [`ANALYTICS_NAMESPACE`].
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::EntityEvents => "entity_events_v1",
+        }
+    }
+
+    /// The columns, in order.
+    pub const fn columns(self) -> &'static [Column] {
+        match self {
+            Self::EntityEvents => ENTITY_EVENTS,
+        }
+    }
+
+    /// The column partitioned by day.
+    pub const fn day_column(self) -> Option<&'static str> {
+        match self {
+            Self::EntityEvents => Some("occurred_at"),
+        }
+    }
+
+    /// `analytics.<name>`.
+    pub fn ident(self) -> TableIdent {
+        LakeTable::Analytics(self).ident()
+    }
+}
+
+/// Any table of the lakehouse: what the store's writing and upkeep take.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum LakeTable {
+    Panel(PanelTable),
+    Analytics(AnalyticsTable),
+}
+
+impl From<PanelTable> for LakeTable {
+    fn from(table: PanelTable) -> Self {
+        Self::Panel(table)
+    }
+}
+
+impl From<AnalyticsTable> for LakeTable {
+    fn from(table: AnalyticsTable) -> Self {
+        Self::Analytics(table)
+    }
+}
+
+impl fmt::Display for LakeTable {
+    /// `panel.events_v1`, `analytics.entity_events_v1`.
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}.{}", self.namespace(), self.name())
+    }
+}
+
+impl LakeTable {
+    /// Every table, WeldPanel's first.
+    pub const ALL: [Self; 6] = [
+        Self::Panel(PanelTable::Events),
+        Self::Panel(PanelTable::Identities),
+        Self::Panel(PanelTable::People),
+        Self::Panel(PanelTable::Groups),
+        Self::Panel(PanelTable::ReplayChunks),
+        Self::Analytics(AnalyticsTable::EntityEvents),
+    ];
+
+    /// The namespaces the tables live in.
+    pub const NAMESPACES: [&'static str; 2] = [NAMESPACE, ANALYTICS_NAMESPACE];
+
+    /// [`NAMESPACE`] or [`ANALYTICS_NAMESPACE`].
+    pub const fn namespace(self) -> &'static str {
+        match self {
+            Self::Panel(_) => NAMESPACE,
+            Self::Analytics(_) => ANALYTICS_NAMESPACE,
+        }
+    }
+
+    /// The table's name in its namespace.
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Panel(table) => table.name(),
+            Self::Analytics(table) => table.name(),
+        }
+    }
+
+    /// The columns, in order.
+    pub const fn columns(self) -> &'static [Column] {
+        match self {
+            Self::Panel(table) => table.columns(),
+            Self::Analytics(table) => table.columns(),
+        }
+    }
+
+    /// The column partitioned by day, if any.
+    pub const fn day_column(self) -> Option<&'static str> {
+        match self {
+            Self::Panel(table) => table.day_column(),
+            Self::Analytics(table) => table.day_column(),
+        }
+    }
+
+    /// `<namespace>.<name>`.
+    pub fn ident(self) -> TableIdent {
         TableIdent::new(
-            NamespaceIdent::new(NAMESPACE.to_owned()),
+            NamespaceIdent::new(self.namespace().to_owned()),
             self.name().to_owned(),
         )
     }
@@ -247,6 +407,14 @@ impl PanelTable {
             .with_schema_id(0)
             .with_fields(fields)
             .build()
+    }
+
+    /// The Arrow schema of the table as it is made: what a writer's rows
+    /// must fit ([`crate::check_row`]).
+    pub fn arrow_schema(self) -> crate::Result<SchemaRef> {
+        Ok(Arc::new(iceberg::arrow::schema_to_arrow_schema(
+            &self.schema()?,
+        )?))
     }
 
     /// Identity on `workspace_id`, then `day(<day column>)` where there is one.
@@ -309,16 +477,63 @@ mod tests {
 
     #[test]
     fn every_table_has_a_schema_and_a_partition_spec() {
-        for table in PanelTable::ALL {
+        for table in LakeTable::ALL {
             let schema = table.schema().expect("a schema");
             assert_eq!(schema.as_struct().fields().len(), table.columns().len());
             let spec = table.partition_spec().expect("a spec");
+            assert_ne!(table.field_id("workspace_id"), 0, "{table}");
             assert_eq!(spec.fields()[0].source_id, table.field_id("workspace_id"));
             assert_eq!(
                 spec.fields().len(),
                 1 + usize::from(table.day_column().is_some())
             );
-            assert_eq!(PanelTable::from_name(table.name()), Some(table));
+            if let Some(day) = table.day_column() {
+                assert_ne!(table.field_id(day), 0, "{table}");
+            }
         }
+        for table in PanelTable::ALL {
+            assert_eq!(PanelTable::from_name(table.name()), Some(table));
+            assert_eq!(table.ident(), LakeTable::from(table).ident());
+        }
+    }
+
+    #[test]
+    fn the_history_lives_in_its_own_namespace_by_workspace_and_day() {
+        let table = LakeTable::from(AnalyticsTable::EntityEvents);
+        assert_eq!(table.to_string(), "analytics.entity_events_v1");
+        assert_eq!(
+            AnalyticsTable::EntityEvents.ident().to_string(),
+            "analytics.entity_events_v1"
+        );
+        let names: Vec<&str> = table.columns().iter().map(|column| column.name).collect();
+        assert_eq!(
+            names,
+            [
+                "event_id",
+                "workspace_id",
+                "app",
+                "entity_type",
+                "entity_id",
+                "action",
+                "occurred_at",
+                "actor_id",
+                "source",
+                "data",
+                "changes",
+            ]
+        );
+        let spec = table.partition_spec().expect("a spec");
+        let fields: Vec<String> = spec
+            .fields()
+            .iter()
+            .map(|field| format!("{}:{}", field.name, field.transform))
+            .collect();
+        assert_eq!(fields, ["workspace_id:identity", "occurred_at_day:day"]);
+        // WeldPanel's queries see only their own namespace.
+        assert!(
+            LakeTable::ALL[..5]
+                .iter()
+                .all(|t| t.namespace() == NAMESPACE)
+        );
     }
 }

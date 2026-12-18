@@ -19,7 +19,7 @@ use sqlx::PgPool;
 
 use crate::error::Result;
 use crate::pg_catalog::{PgCatalog, SwapOutcome};
-use crate::tables::{NAMESPACE, PanelTable};
+use crate::tables::LakeTable;
 
 /// The catalog name the install's tables are registered under.
 pub const CATALOG_NAME: &str = "weldsuite";
@@ -141,11 +141,15 @@ impl Lakehouse {
         &self.warehouse
     }
 
-    /// Creates the `panel` namespace and the five tables where missing (at
-    /// startup). Two pods racing are fine: the loser sees the table exists.
+    /// Creates the namespaces (`panel`, `analytics`) and every table
+    /// ([`LakeTable::ALL`]) where missing (at startup). Two pods racing are
+    /// fine: the loser sees the table exists.
     pub async fn ensure_tables(&self) -> Result<()> {
-        let namespace = NamespaceIdent::new(NAMESPACE.to_owned());
-        if !self.catalog.namespace_exists(&namespace).await? {
+        for name in LakeTable::NAMESPACES {
+            let namespace = NamespaceIdent::new(name.to_owned());
+            if self.catalog.namespace_exists(&namespace).await? {
+                continue;
+            }
             match self
                 .catalog
                 .create_namespace(&namespace, HashMap::new())
@@ -158,10 +162,11 @@ impl Lakehouse {
                 Err(error) => return Err(error.into()),
             }
         }
-        for table in PanelTable::ALL {
+        for table in LakeTable::ALL {
             if self.catalog.table_exists(&table.ident()).await? {
                 continue;
             }
+            let namespace = NamespaceIdent::new(table.namespace().to_owned());
             match self
                 .catalog
                 .create_table(&namespace, table.creation()?)
@@ -169,7 +174,7 @@ impl Lakehouse {
             {
                 Ok(_) => {}
                 Err(error) if error.kind() == ErrorKind::TableAlreadyExists => {
-                    tracing::debug!(%error, table = table.name(), "table made by another pod");
+                    tracing::debug!(%error, table = %table, "table made by another pod");
                 }
                 Err(error) => return Err(error.into()),
             }
@@ -178,12 +183,12 @@ impl Lakehouse {
     }
 
     /// The table's current state.
-    pub async fn load(&self, table: PanelTable) -> Result<Table> {
-        Ok(self.catalog.load_table(&table.ident()).await?)
+    pub async fn load(&self, table: impl Into<LakeTable>) -> Result<Table> {
+        Ok(self.catalog.load_table(&table.into().ident()).await?)
     }
 
     /// Where the table's files are: `s3://<bucket>/lake/panel/events_v1`.
-    pub async fn table_location(&self, table: PanelTable) -> Result<String> {
+    pub async fn table_location(&self, table: impl Into<LakeTable>) -> Result<String> {
         Ok(self
             .load(table)
             .await?

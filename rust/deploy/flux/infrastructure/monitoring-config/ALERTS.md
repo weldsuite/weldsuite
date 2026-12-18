@@ -179,6 +179,22 @@ A consumer fails more than 10% of its messages for 15 minutes. Its logs say
 why; failed messages are redelivered, so a persistent failure also shows as
 growing lag.
 
+### LakehouseWriterBehind
+
+A lakehouse table hasn't committed a message that has waited more than 30
+minutes, for 15 minutes: WeldPanel's tables (`panel-writer`) or the app
+analytics history (`entity_events_v1`, the `analytics` subscriber). Healthy,
+a writer commits every five minutes. The feeds keep messages for a while
+only (the hub seven days), so a writer that stays behind loses them.
+
+- The consume logs, `lake-writer:` lines: a commit failing (the bucket, the
+  master database), the lease out of reach (Valkey), dead letters.
+- `weldsuite_panel_writer_commits_total` and
+  `weldsuite_analytics_writer_commits_total` by `outcome`: `fenced` or
+  `unknown` restart the session, which is fine once in a while.
+- One replica writes a table at a time, under a lease in Valkey
+  (`weldsuite:lease:<subscriber>:<table>`); the others stand by.
+
 ## Postgres
 
 ### PostgresInstanceDown

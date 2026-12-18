@@ -30,9 +30,9 @@
 //! | `FEATURE_FLAGS`, `FEATURE_FLAGS_REFRESH_SECONDS` | as for `serve`: where `reach-send` reads the `weldreach-sending` kill switch, and the warmup subscribers `weldreach-warmup` |
 //! | `PORT`, `HOST`, `ENVIRONMENT`, `LOG_FORMAT`, `RUST_LOG` | probes (`/livez`, `/readyz`, `/health`) and logs |
 //! | `METRICS_ADDR` | as for `serve`: `GET /metrics` on a listener of its own (default `0.0.0.0:9464`; `off` or empty turns it off) |
-//! | `S3_BUCKET_PANEL` (+ the `S3_*` settings) | WeldPanel's store (`crate::panel_store`); set, the `panel-writer` and `panel-state` subscribers run by default (they need `VALKEY_URL` for their leases; `panel-state` keeps the collector's lists there, under `VALKEY_CACHE_PREFIX`) |
+//! | `S3_BUCKET_PANEL` (+ the `S3_*` settings) | the lakehouse (`crate::panel_store`); set, the `panel-writer`, `panel-state` and `analytics` subscribers run by default (they need `VALKEY_URL` for their leases; `panel-state` keeps the collector's lists there, under `VALKEY_CACHE_PREFIX`) |
 //! | `NATS_PANEL_EVENTS_STREAM`, `NATS_PANEL_EVENTS_SUBJECT`, `NATS_PANEL_STATE_STREAM`, `NATS_PANEL_EVENTS_MAX_AGE_DAYS` | the streams `panel-writer` reads; with `NATS_ENSURE_STREAMS` it creates or updates them (an existing `PANEL_EVENTS` gets the max age), with `PANEL_DLQ` for bad rows |
-//! | `PANEL_WRITER_FLUSH_BYTES`, `PANEL_WRITER_FLUSH_SECONDS`, `PANEL_WRITER_MAX_PENDING` | when `panel-writer` commits: at this many bytes of messages (default 64 MiB) or when the oldest is this old (default 300), holding at most this many unacknowledged (default 200000) |
+//! | `PANEL_WRITER_FLUSH_BYTES`, `PANEL_WRITER_FLUSH_SECONDS`, `PANEL_WRITER_MAX_PENDING` | when `panel-writer` and `analytics` commit: at this many bytes of messages (default 64 MiB) or when the oldest is this old (default 300), holding at most this many unacknowledged (default 200000) |
 //! | `HOSTNAME` | the pod, named as the leases' holder |
 
 use std::fmt;
@@ -91,12 +91,20 @@ pub(crate) const PANEL_WRITER: &str = "panel-writer";
 /// `PANEL_STATE`) into the tenant tables (ADR PANEL-004 on Kubernetes).
 pub(crate) const PANEL_STATE: &str = "panel-state";
 
-/// The `panel-writer` subscriber's settings (`S3_BUCKET_PANEL` set).
+/// Every app's entity events from the hub into the app analytics history
+/// in the lakehouse (ADR EVT-023): the registry's `analytics` subscriber.
+/// The lakehouse writer runs it (`super::analytics_writer`), not
+/// `run_consumer`, so it is not in [`PORTED`]; it needs the lakehouse
+/// (`S3_BUCKET_PANEL`) and `VALKEY_URL` for its lease.
+pub(crate) const ANALYTICS: &str = "analytics";
+
+/// The lakehouse writers' settings (`S3_BUCKET_PANEL` set): `panel-writer`'s
+/// and `analytics`'.
 #[derive(Clone, Debug)]
 pub(crate) struct PanelWriterConfig {
     pub(crate) store: crate::panel_store::PanelStoreConfig,
     pub(crate) streams: crate::panel_store::PanelStreams,
-    pub(crate) settings: super::panel_writer::WriterSettings,
+    pub(crate) settings: super::lake_writer::WriterSettings,
     /// The pod (`HOSTNAME`), named in the leases.
     pub(crate) holder: String,
 }
@@ -108,7 +116,7 @@ impl PanelWriterConfig {
     ) -> Option<Self> {
         let streams = crate::panel_store::PanelStreams::from_lookup(lookup, problems);
         let store = crate::panel_store::PanelStoreConfig::from_lookup(lookup, problems)?;
-        let defaults = super::panel_writer::WriterSettings::default();
+        let defaults = super::lake_writer::WriterSettings::default();
         let mut number = |name: &str, default: u64| -> u64 {
             match lookup(name) {
                 None => default,
@@ -133,7 +141,7 @@ impl PanelWriterConfig {
         Some(Self {
             store,
             streams,
-            settings: super::panel_writer::WriterSettings {
+            settings: super::lake_writer::WriterSettings {
                 flush_bytes: usize::try_from(flush_bytes).unwrap_or(usize::MAX),
                 flush_after: Duration::from_secs(flush_seconds),
                 max_pending: usize::try_from(max_pending)
@@ -587,6 +595,7 @@ impl ConsumeConfig {
                 .chain(reach_warmup.then_some(REACH_WARMUP_ENGAGE))
                 .chain(panel.is_some().then_some(PANEL_WRITER))
                 .chain(panel.is_some().then_some(PANEL_STATE))
+                .chain(panel.is_some().then_some(ANALYTICS))
                 .map(str::to_owned)
                 .collect(),
             Some(list) => list
@@ -604,7 +613,7 @@ impl ConsumeConfig {
                 }
                 continue;
             }
-            if id == PANEL_WRITER || id == PANEL_STATE {
+            if id == PANEL_WRITER || id == PANEL_STATE || id == ANALYTICS {
                 if panel.is_none() {
                     problems.push(format!("CONSUME_SUBSCRIBERS: {id} needs S3_BUCKET_PANEL"));
                 }
@@ -945,8 +954,10 @@ mod tests {
         ])
         .expect("valid");
         assert!(with.subscribers.iter().any(|s| s == PANEL_WRITER));
-        // The collector's project state is applied beside it.
+        // The collector's project state is applied beside it, and the apps'
+        // history written to the same lakehouse.
         assert!(with.subscribers.iter().any(|s| s == PANEL_STATE));
+        assert!(with.subscribers.iter().any(|s| s == ANALYTICS));
         let panel = with.panel.expect("the writer's settings");
         assert_eq!(panel.settings.flush_after, Duration::from_secs(60));
         assert_eq!(panel.settings.flush_bytes, 64 * 1024 * 1024);
@@ -964,11 +975,14 @@ mod tests {
         ])
         .expect_err("no valkey");
         // The bad number, and each subscriber's lease.
-        assert_eq!(error.0.len(), 3, "{error}");
+        assert_eq!(error.0.len(), 4, "{error}");
         let error = config(&[base[0], base[1], ("CONSUME_SUBSCRIBERS", "panel-writer")])
             .expect_err("no bucket");
         assert_eq!(error.0.len(), 2, "{error}");
         let error = config(&[base[0], base[1], ("CONSUME_SUBSCRIBERS", "panel-state")])
+            .expect_err("no bucket");
+        assert_eq!(error.0.len(), 2, "{error}");
+        let error = config(&[base[0], base[1], ("CONSUME_SUBSCRIBERS", "analytics")])
             .expect_err("no bucket");
         assert_eq!(error.0.len(), 2, "{error}");
     }
@@ -976,7 +990,7 @@ mod tests {
     #[test]
     fn lists_every_problem() {
         let error = config(&[
-            ("CONSUME_SUBSCRIBERS", "audit,analytics"),
+            ("CONSUME_SUBSCRIBERS", "audit,nonesuch"),
             ("EMBEDDINGS_URL", "http://tei"),
             ("WEBHOOK_ALLOW_PRIVATE_NETWORKS", "yes"),
         ])

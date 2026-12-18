@@ -54,7 +54,7 @@ use weldsuite_adapters_oss::{
 use weldsuite_panel::ProjectRef;
 use weldsuite_ports::PortError;
 
-use super::panel_writer::{AbortOnDrop, DLQ_SUBJECT, Start, fetch, keep_lease, start};
+use super::lake_writer::{AbortOnDrop, DLQ_SUBJECT, Start, fetch, keep_lease, start};
 use crate::panel_project::ops::{OPS_SUBJECT, OpMessage, ProjectOp};
 use crate::panel_project::rows::{Emitted, RowSink};
 use crate::panel_project::{PanelValkey, TenantPools, db, tenant};
@@ -989,7 +989,7 @@ mod tests {
         .await
         .expect("the stream");
         js.get_or_create_stream(weldsuite_adapters_oss::dead_letter_stream_config(
-            super::super::panel_writer::DLQ_STREAM,
+            super::super::lake_writer::DLQ_STREAM,
             DLQ_SUBJECT,
             1,
         ))
@@ -1107,7 +1107,7 @@ mod tests {
         let dead_letters = |ws: String| {
             let js = js.clone();
             async move {
-                js.get_stream(super::super::panel_writer::DLQ_STREAM)
+                js.get_stream(super::super::lake_writer::DLQ_STREAM)
                     .await
                     .expect("the dead letters")
                     .info_with_subjects(format!("{DLQ_SUBJECT}.ops.v1.{ws}"))
@@ -1229,7 +1229,7 @@ mod tests {
         .await
         .expect("the stream");
         js.get_or_create_stream(weldsuite_adapters_oss::dead_letter_stream_config(
-            super::super::panel_writer::DLQ_STREAM,
+            super::super::lake_writer::DLQ_STREAM,
             DLQ_SUBJECT,
             1,
         ))
@@ -1421,7 +1421,7 @@ mod tests {
         );
         assert_eq!(count("groups"), 1, "{counts:?}");
         let dead: usize = js
-            .get_stream(super::super::panel_writer::DLQ_STREAM)
+            .get_stream(super::super::lake_writer::DLQ_STREAM)
             .await
             .expect("the dead letters")
             .info_with_subjects(format!("{DLQ_SUBJECT}.ops.v1.{ws}"))

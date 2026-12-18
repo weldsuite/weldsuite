@@ -297,9 +297,11 @@ config:
   # /config.json lists panel-analytics as unavailable, so the platform shows
   # only projects and the install instructions). Set, analytics is offered
   # and consume runs the panel-writer subscriber (it needs VALKEY_URL for its per-table
-  # lease; give consume about 1Gi more memory: it buffers up to 64 MB of rows
-  # per table between commits) and panel-state (the collector's people,
-  # identity and group calls into the tenant tables, under a lease too).
+  # lease; give consume about 1.25Gi more memory: it buffers up to 64 MB of rows
+  # per table between commits), panel-state (the collector's people,
+  # identity and group calls into the tenant tables, under a lease too) and
+  # analytics (every app's entity events into the app analytics history,
+  # analytics.entity_events_v1, one more table and lease).
   # With bundle.objectStorage the bucket is objectStorage.buckets.panel
   # instead.
   panel:
@@ -1698,7 +1700,8 @@ podDisruptionBudget:
 # the same image, no Service): the audit log, the semantic search index,
 # outgoing webhooks and realtime fan-out, each a durable consumer on the NATS
 # JetStream hub (config.nats). Needs NATS_URL in the Secret; realtime needs
-# VALKEY_URL. Analytics, WeldConnect and WeldAgent have no consumer yet.
+# VALKEY_URL. With the panel bucket set, `analytics` writes every app's
+# events into the lakehouse too (the app analytics history, ADR EVT-023).
 consume:
   enabled: false
   replicaCount: 2

@@ -62,8 +62,9 @@ config:
   # WeldPanel's store (ADR EVT-019): a Hetzner bucket made next to the
   # others with the same keys. Empty until it exists: WeldPanel analytics
   # stays off and /config.json keeps listing panel-analytics as unavailable.
-  # Set, the platform offers it and consume runs panel-writer and
-  # panel-state (consume.subscribers below is empty: every subscriber runs).
+  # Set, the platform offers it and consume runs panel-writer, panel-state
+  # and analytics, the app analytics history (consume.subscribers below is
+  # empty: every subscriber runs).
   # The chart's panel-usage, panel-schedule, panel-maintenance and
   # panel-compact cron jobs are on by default.
   panel:
@@ -658,14 +659,15 @@ consume:
   streamMaxBytes: 12884901888
   deadLetterMaxBytes: 2147483648
   # With the panel bucket set, panel-writer buffers up to 64 MB per WeldPanel
-  # table before a commit (PANEL_WRITER_FLUSH_BYTES, five tables) and encodes
-  # them as Parquet: about 1 GiB above what the other subscribers need.
+  # table before a commit (PANEL_WRITER_FLUSH_BYTES, five tables), and
+  # analytics as much for the app analytics history, and encodes them as
+  # Parquet: about 1.25 GiB above what the other subscribers need.
   resources:
     requests:
       cpu: 100m
       memory: 320Mi
     limits:
-      memory: 1536Mi
+      memory: 1792Mi
 
 # WeldMail's MX (ADR MAIL-010): Haraka at mx.${DOMAIN}, released with the
 # server's image. The ingress load balancer passes port 25 to this NodePort

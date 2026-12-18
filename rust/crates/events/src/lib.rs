@@ -18,6 +18,7 @@
 
 mod context;
 mod envelope;
+pub mod history;
 mod publisher;
 mod scrub;
 

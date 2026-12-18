@@ -26,7 +26,7 @@ use iceberg::transaction::{ApplyTransactionAction, Transaction};
 use crate::catalog::Lakehouse;
 use crate::error::{LakehouseError, Result};
 use crate::replace::{ReplaceFiles, ReplaceOutcome, delete_quietly};
-use crate::tables::PanelTable;
+use crate::tables::{LakeTable, PanelTable};
 use crate::writer::DataFileSink;
 
 /// Files smaller than this are compacted (a quarter of the target size).
@@ -115,6 +115,14 @@ pub struct ListedFile {
     pub modified_ms: Option<i64>,
 }
 
+/// What a workspace holds in a table: its live files, their rows and bytes.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct WorkspaceSize {
+    pub files: u64,
+    pub rows: u64,
+    pub bytes: u64,
+}
+
 /// What the orphan sweep found (and deleted).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct OrphanSweep {
@@ -128,7 +136,8 @@ pub struct OrphanSweep {
 
 impl Lakehouse {
     /// The current snapshot's live data files.
-    pub async fn live_data_files(&self, table: PanelTable) -> Result<Vec<DataFile>> {
+    pub async fn live_data_files(&self, table: impl Into<LakeTable>) -> Result<Vec<DataFile>> {
+        let table: LakeTable = table.into();
         live_files(&self.load(table).await?).await
     }
 
@@ -138,10 +147,11 @@ impl Lakehouse {
     /// small files) is `None`.
     pub async fn compact_partition(
         &self,
-        table: PanelTable,
+        table: impl Into<LakeTable>,
         workspace_id: &str,
         day: Option<i32>,
     ) -> Result<Option<ReplaceOutcome>> {
+        let table: LakeTable = table.into();
         let current = self.load(table).await?;
         let remove: HashSet<String> = live_files(&current)
             .await?
@@ -191,10 +201,11 @@ impl Lakehouse {
     /// reported and the next one tried.
     pub async fn compact_small_files(
         &self,
-        table: PanelTable,
+        table: impl Into<LakeTable>,
         wanted: impl Fn(&str, Option<i32>) -> bool,
         min_small_files: usize,
     ) -> Result<Compaction> {
+        let table: LakeTable = table.into();
         let current = self.load(table).await?;
         let mut small: BTreeMap<(String, Option<i32>), Vec<DataFile>> = BTreeMap::new();
         for file in live_files(&current).await? {
@@ -259,10 +270,11 @@ impl Lakehouse {
     /// size and commits the swap: how many files it wrote.
     async fn rewrite_files(
         &self,
-        table: PanelTable,
+        table: impl Into<LakeTable>,
         current: &Table,
         remove: HashSet<String>,
     ) -> Result<usize> {
+        let table: LakeTable = table.into();
         let tasks = planned_tasks(current, &remove).await?;
         let schema = table_schema(current)?;
         let mut sink = DataFileSink::new(current)?;
@@ -298,10 +310,11 @@ impl Lakehouse {
     /// with only such rows is removed. Nothing to erase is `None`.
     pub async fn erase(
         &self,
-        table: PanelTable,
+        table: impl Into<LakeTable>,
         erasure: &Erasure,
         columns: &[&str],
     ) -> Result<Option<ReplaceOutcome>> {
+        let table: LakeTable = table.into();
         Ok(self.erase_counting(table, erasure, columns).await?.0)
     }
 
@@ -372,10 +385,11 @@ impl Lakehouse {
 
     async fn erase_counting(
         &self,
-        table: PanelTable,
+        table: impl Into<LakeTable>,
         erasure: &Erasure,
         columns: &[&str],
     ) -> Result<(Option<ReplaceOutcome>, u64)> {
+        let table: LakeTable = table.into();
         if erasure.is_empty() {
             return Ok((None, 0));
         }
@@ -433,10 +447,11 @@ impl Lakehouse {
     /// since 1970) from a day-partitioned table. Nothing is rewritten.
     pub async fn drop_days_before(
         &self,
-        table: PanelTable,
+        table: impl Into<LakeTable>,
         workspace_id: &str,
         before_day: i32,
     ) -> Result<Option<ReplaceOutcome>> {
+        let table: LakeTable = table.into();
         Ok(self
             .drop_expired_days(table, &|workspace| {
                 (workspace == workspace_id).then_some(before_day)
@@ -451,9 +466,10 @@ impl Lakehouse {
     /// commit and the rows it dropped; nothing to drop is `None`.
     pub async fn drop_expired_days(
         &self,
-        table: PanelTable,
+        table: impl Into<LakeTable>,
         cutoff: &(dyn Fn(&str) -> Option<i32> + Sync),
     ) -> Result<Option<(ReplaceOutcome, u64)>> {
+        let table: LakeTable = table.into();
         if table.day_column().is_none() {
             return Err(LakehouseError::Rows(format!(
                 "{} has no day partitions",
@@ -502,9 +518,10 @@ impl Lakehouse {
     /// dropped; nothing to drop is `None`.
     pub async fn drop_workspaces(
         &self,
-        table: PanelTable,
+        table: impl Into<LakeTable>,
         gone: &(dyn Fn(&str) -> bool + Sync),
     ) -> Result<Option<(ReplaceOutcome, u64)>> {
+        let table: LakeTable = table.into();
         let current = self.load(table).await?;
         let mut rows = 0_u64;
         let remove: HashSet<String> = live_files(&current)
@@ -542,10 +559,11 @@ impl Lakehouse {
     /// files the table's log let go of.
     pub async fn expire_snapshots(
         &self,
-        table: PanelTable,
+        table: impl Into<LakeTable>,
         older_than_ms: i64,
         retain_last: usize,
     ) -> Result<ExpireOutcome> {
+        let table: LakeTable = table.into();
         self.expire_settled_snapshots(table, older_than_ms, i64::MAX, retain_last)
             .await
     }
@@ -557,11 +575,12 @@ impl Lakehouse {
     /// a query started on a moment ago, if it was old.
     pub async fn expire_settled_snapshots(
         &self,
-        table: PanelTable,
+        table: impl Into<LakeTable>,
         older_than_ms: i64,
         superseded_before_ms: i64,
         retain_last: usize,
     ) -> Result<ExpireOutcome> {
+        let table: LakeTable = table.into();
         let before = self.load(table).await?;
         let older_than_ms = oldest_in_use(before.metadata(), superseded_before_ms)
             .map_or(older_than_ms, |in_use| older_than_ms.min(in_use));
@@ -615,7 +634,8 @@ impl Lakehouse {
     /// Every file the table's metadata references: the current metadata file
     /// and the ones its log keeps, every snapshot's manifest list, manifests
     /// and live data and delete files, and statistics files.
-    pub async fn referenced_files(&self, table: PanelTable) -> Result<HashSet<String>> {
+    pub async fn referenced_files(&self, table: impl Into<LakeTable>) -> Result<HashSet<String>> {
+        let table: LakeTable = table.into();
         let current = self.load(table).await?;
         let mut files = metadata_files(&current);
         let metadata = current.metadata();
@@ -658,10 +678,11 @@ impl Lakehouse {
     /// or of unknown age, is left alone.
     pub async fn sweep_orphans(
         &self,
-        table: PanelTable,
+        table: impl Into<LakeTable>,
         listed: &[ListedFile],
         older_than_ms: i64,
     ) -> Result<OrphanSweep> {
+        let table: LakeTable = table.into();
         let current = self.load(table).await?;
         let location = format!("{}/", current.metadata().location().trim_end_matches('/'));
         let referenced = self.referenced_files(table).await?;
@@ -691,10 +712,11 @@ impl Lakehouse {
     /// them, and the orphan sweep takes them if it doesn't.
     async fn commit_or_clean(
         &self,
-        table: PanelTable,
+        table: impl Into<LakeTable>,
         current: &Table,
         change: ReplaceFiles,
     ) -> Result<ReplaceOutcome> {
+        let table: LakeTable = table.into();
         match self.replace_files(table, &change).await {
             Ok(outcome) => Ok(outcome),
             Err(error @ LakehouseError::CommitUnknown(_)) => Err(error),
@@ -1002,8 +1024,9 @@ fn partition_day(partition: &Struct) -> Option<i32> {
 /// a nightly compaction walks.
 pub async fn partitions(
     lakehouse: &Lakehouse,
-    table: PanelTable,
+    table: impl Into<LakeTable>,
 ) -> Result<BTreeMap<(String, Option<i32>), Vec<DataFile>>> {
+    let table: LakeTable = table.into();
     let mut groups: BTreeMap<(String, Option<i32>), Vec<DataFile>> = BTreeMap::new();
     for file in lakehouse.live_data_files(table).await? {
         let key = (
@@ -1017,8 +1040,30 @@ pub async fn partitions(
     Ok(groups)
 }
 
+/// The table's size per workspace, from its live files as the manifests
+/// list them (no data file is read).
+pub async fn sizes_by_workspace(
+    lakehouse: &Lakehouse,
+    table: impl Into<LakeTable>,
+) -> Result<BTreeMap<String, WorkspaceSize>> {
+    let table: LakeTable = table.into();
+    let mut sizes: BTreeMap<String, WorkspaceSize> = BTreeMap::new();
+    for file in lakehouse.live_data_files(table).await? {
+        let workspace = partition_workspace(file.partition()).unwrap_or_default();
+        let size = sizes.entry(workspace.to_owned()).or_default();
+        size.files += 1;
+        size.rows += file.record_count();
+        size.bytes += file.file_size_in_bytes();
+    }
+    Ok(sizes)
+}
+
 /// The workspaces with live files in the table.
-pub async fn workspaces_in(lakehouse: &Lakehouse, table: PanelTable) -> Result<HashSet<String>> {
+pub async fn workspaces_in(
+    lakehouse: &Lakehouse,
+    table: impl Into<LakeTable>,
+) -> Result<HashSet<String>> {
+    let table: LakeTable = table.into();
     Ok(lakehouse
         .live_data_files(table)
         .await?

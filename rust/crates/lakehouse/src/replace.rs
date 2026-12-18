@@ -50,7 +50,7 @@ use uuid::Uuid;
 use crate::catalog::Lakehouse;
 use crate::error::{LakehouseError, Result};
 use crate::pg_catalog::SwapOutcome;
-use crate::tables::PanelTable;
+use crate::tables::LakeTable;
 use crate::writer::{STREAM_SEQ_PROPERTY, stream_seq_of};
 
 /// How many times a replace starts over after losing the swap.
@@ -90,7 +90,7 @@ impl Lakehouse {
     /// Commits `change` to `table`.
     pub async fn replace_files(
         &self,
-        table: PanelTable,
+        table: impl Into<LakeTable>,
         change: &ReplaceFiles,
     ) -> Result<ReplaceOutcome> {
         self.replace_files_with(table, change, |_| async { Ok(()) })
@@ -100,7 +100,11 @@ impl Lakehouse {
     /// Merges the table's small data manifests when there are enough
     /// ([`MIN_MANIFESTS_TO_MERGE`]): a `replace` commit that changes no data
     /// file. `None` when there was nothing to merge.
-    pub async fn merge_manifests(&self, table: PanelTable) -> Result<Option<ReplaceOutcome>> {
+    pub async fn merge_manifests(
+        &self,
+        table: impl Into<LakeTable>,
+    ) -> Result<Option<ReplaceOutcome>> {
+        let table = table.into();
         let current = self.load(table).await?;
         let Some(snapshot) = current.metadata().current_snapshot() else {
             return Ok(None);
@@ -121,7 +125,7 @@ impl Lakehouse {
     /// writing an attempt's metadata and swapping it in (tests race it).
     pub(crate) async fn replace_files_with<H, F>(
         &self,
-        table: PanelTable,
+        table: impl Into<LakeTable>,
         change: &ReplaceFiles,
         mut before_swap: H,
     ) -> Result<ReplaceOutcome>
@@ -129,6 +133,7 @@ impl Lakehouse {
         H: FnMut(u32) -> F,
         F: Future<Output = Result<()>>,
     {
+        let table = table.into();
         let ident = table.ident();
         for attempt in 1..=MAX_ATTEMPTS {
             let current = self.load(table).await?;

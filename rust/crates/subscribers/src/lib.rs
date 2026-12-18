@@ -11,8 +11,9 @@
 //! WeldConnect's (`weldconnect`, workflow-worker's
 //! `entity-workflows-consumer.ts`) lives with its module, in
 //! `weldsuite_connect::EntityWorkflowsSubscriber`. Analytics (Cloudflare
-//! Pipelines into Iceberg) and WeldAgent have no consumer on Kubernetes
-//! yet; [`registry::SUBSCRIBERS`] says which are ported. Each subscriber implements `weldsuite_ports::BatchHandler`:
+//! Pipelines into Iceberg on Global) is the lakehouse writer of
+//! `weldsuite consume` (its `analytics_writer`, ADR EVT-023), not a
+//! handler; [`registry::SUBSCRIBERS`] says which are ported. Each subscriber implements `weldsuite_ports::BatchHandler`:
 //! it decides per delivery (ack, retry, defer), and the bus adapter does the
 //! acking, the backoff and the dead letters.
 
