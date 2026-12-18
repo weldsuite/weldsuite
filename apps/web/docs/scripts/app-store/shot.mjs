@@ -55,7 +55,7 @@ export function teamMember(m, index = 0) {
   }
 }
 
-export const TEAM_MEMBERS = TEAM.map(teamMember)
+export const TEAM_MEMBERS = TEAM.map((m, i) => teamMember(m, i))
 
 /**
  * The calls every screen's shell makes (the member list, the signed-in

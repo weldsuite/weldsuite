@@ -15,7 +15,7 @@ import { appShot, minutesAgo, velvoort } from './shot.mjs'
 const changed = (d, name) => {
   const at = new Date(Date.now() - d * 24 * 60 * 60_000)
   const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(at)
-  const minute = 9 * 60 + ((name.length * 97 + name.charCodeAt(0) * 13) % 480)
+  const minute = 9 * 60 + ((name.length * 97 + name.codePointAt(0) * 13) % 480)
   const offset = new Intl.DateTimeFormat('en', { timeZone: 'Europe/Amsterdam', timeZoneName: 'shortOffset' })
     .formatToParts(at)
     .find((part) => part.type === 'timeZoneName')

@@ -75,7 +75,7 @@ const only = process.argv.slice(2).map((arg) => {
 
 /** Every `app-store/<app code>.mjs` (not the shared helpers), in name order. */
 async function loadShots() {
-  const files = (await readdir(shotsDir)).filter((f) => f.endsWith('.mjs') && !['company.mjs', 'shot.mjs'].includes(f)).sort()
+  const files = (await readdir(shotsDir)).filter((f) => f.endsWith('.mjs') && !['company.mjs', 'shot.mjs'].includes(f)).sort((a, b) => a.localeCompare(b))
   const shots = []
   for (const file of files) {
     const code = file.replace(/\.mjs$/, '')

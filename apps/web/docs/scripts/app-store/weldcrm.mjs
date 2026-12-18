@@ -173,7 +173,7 @@ function company(c, i) {
   }
 }
 
-const companies = CUSTOMERS.map(company)
+const companies = CUSTOMERS.map((c, i) => company(c, i))
 
 const handlers = [
   ['GET /api/companies', () => list(companies)],
