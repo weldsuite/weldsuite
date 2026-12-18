@@ -27,4 +27,9 @@ describe('channelCrumbLabel', () => {
     const femke = { userId: 'usr_femke', name: 'Femke Jansen' };
     expect(channelCrumbLabel({ type: 'group', name: null, members: [sanne, joris, femke] }, 'usr_sanne', 'Conversation')).toBe('Joris van Dam, Femke Jansen');
   });
+
+  it('names a guest by email, once, when both lists hold them', () => {
+    const guest = { email: 'piet@fietsplein.nl', name: null };
+    expect(channelCrumbLabel({ type: 'group', otherMembers: [guest], members: [sanne, guest] }, 'usr_sanne', 'Conversation')).toBe('piet@fietsplein.nl');
+  });
 });

@@ -32,7 +32,7 @@ import {
 } from 'lucide-react';
 import { VideoCameraIcon } from '../components/video-camera-icon';
 import { format, addYears, isToday, isTomorrow } from 'date-fns';
-import { upcomingDateGroup, type UpcomingDateGroup } from './date-groups';
+import { isInUpcomingDateGroup, matchesUpcomingDateFilter, type UpcomingDateGroup } from './date-groups';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
@@ -63,20 +63,13 @@ function matchesParticipantCount(count: number, value: string): boolean {
   }
 }
 
-/** The date filter's choices: the page's own date groups, with everything after this month as "later". */
-function matchesDateBucket(d: Date, value: string, now: Date): boolean {
-  const group = upcomingDateGroup(d, now);
-  if (value === 'later') return group === 'next-month' || group === 'this-year' || group === 'next-year' || group === null;
-  return group === value;
-}
-
 /** One predicate per filter field; the `is` / `is not` operator is applied by the caller. */
 const UPCOMING_FILTER_MATCHERS = new Map<string, UpcomingFilterMatcher>([
   ['organizer', (m, value) => getMeetingOrganizer(m)?.userId === value],
   ['meetingType', (m, value) => m.meetingType === value],
   ['participants', (m, value) => matchesParticipantCount(getInvitedParticipants(m).length, value)],
   // An unscheduled meeting has no date, so it is in no date bucket.
-  ['date', (m, value, now) => !!m.scheduledStart && matchesDateBucket(new Date(m.scheduledStart), value, now)],
+  ['date', (m, value, now) => !!m.scheduledStart && matchesUpcomingDateFilter(new Date(m.scheduledStart), value, now)],
   ['accessType', (m, value) => m.accessType === value],
 ]);
 
@@ -192,11 +185,8 @@ export default function UpcomingMeetingsPage() {
     // A date group holds the meetings that are scheduled and not live: a live
     // one is in "Live now", an unscheduled one in "Not scheduled". Each
     // scheduled meeting is in exactly one date group (`upcomingDateGroup`).
-    const inDateGroup = (group: UpcomingDateGroup) => (m: Meeting): boolean => {
-      if (m.status === 'in_progress') return false;
-      const d = getScheduledDate(m);
-      return !!d && upcomingDateGroup(d, now) === group;
-    };
+    const inDateGroup = (group: UpcomingDateGroup) => (m: Meeting): boolean =>
+      m.status !== 'in_progress' && isInUpcomingDateGroup(group, getScheduledDate(m), now);
 
     return [
       { id: 'live-now', label: t.upcomingPage.groups.liveNow, sortOrder: 0, filter: (m) => m.status === 'in_progress' },

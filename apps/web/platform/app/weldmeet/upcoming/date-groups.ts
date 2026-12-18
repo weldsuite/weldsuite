@@ -38,7 +38,19 @@ export function upcomingDateGroup(d: Date, now: Date): UpcomingDateGroup | null 
   return null;
 }
 
-/** Whether a meeting on `d` belongs in date group `group`, seen from `now`. */
-export function isInUpcomingDateGroup(group: UpcomingDateGroup, d: Date, now: Date): boolean {
-  return upcomingDateGroup(d, now) === group;
+/** Whether a meeting on `d` belongs in date group `group`, seen from `now`; one with no date is in none. */
+export function isInUpcomingDateGroup(group: UpcomingDateGroup, d: Date | null, now: Date): boolean {
+  return !!d && upcomingDateGroup(d, now) === group;
+}
+
+/** The groups after this month, which the date filter offers as one choice, "later". */
+const LATER: ReadonlySet<UpcomingDateGroup | null> = new Set<UpcomingDateGroup | null>(['next-month', 'this-year', 'next-year', null]);
+
+/**
+ * Whether a meeting on `d` matches the date filter's choice `value`: one of the
+ * date groups up to this month, or "later" for everything after it.
+ */
+export function matchesUpcomingDateFilter(d: Date, value: string, now: Date): boolean {
+  const group = upcomingDateGroup(d, now);
+  return value === 'later' ? LATER.has(group) : group === value;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isInUpcomingDateGroup, UPCOMING_DATE_GROUPS } from './date-groups';
+import { isInUpcomingDateGroup, matchesUpcomingDateFilter, UPCOMING_DATE_GROUPS } from './date-groups';
 
 const groupsOf = (d: Date, now: Date) => UPCOMING_DATE_GROUPS.filter((group) => isInUpcomingDateGroup(group, d, now));
 
@@ -26,5 +26,27 @@ describe('upcoming date groups', () => {
       const d = new Date(2026, 5, 13 + day, 12, 0);
       expect(groupsOf(d, now), d.toDateString()).toHaveLength(1);
     }
+  });
+
+  it('puts a meeting after next year, or one with no date, in no group', () => {
+    const now = new Date(2026, 11, 17, 9, 0);
+    expect(groupsOf(new Date(2029, 2, 1, 10, 0), now)).toEqual([]);
+    expect(UPCOMING_DATE_GROUPS.some((group) => isInUpcomingDateGroup(group, null, now))).toBe(false);
+  });
+});
+
+describe('the upcoming date filter', () => {
+  const now = new Date(2026, 11, 17, 9, 0); // Thursday 17 December
+
+  it('matches the date group a meeting is in, and no other', () => {
+    expect(matchesUpcomingDateFilter(new Date(2026, 11, 17, 15, 0), 'today', now)).toBe(true);
+    expect(matchesUpcomingDateFilter(new Date(2026, 11, 19, 10, 0), 'this-week', now)).toBe(true);
+    expect(matchesUpcomingDateFilter(new Date(2026, 11, 19, 10, 0), 'today', now)).toBe(false);
+  });
+
+  it('takes everything after this month as "later", even past next year', () => {
+    expect(matchesUpcomingDateFilter(new Date(2027, 0, 14, 10, 0), 'later', now)).toBe(true);
+    expect(matchesUpcomingDateFilter(new Date(2029, 2, 1, 10, 0), 'later', now)).toBe(true);
+    expect(matchesUpcomingDateFilter(new Date(2026, 11, 28, 10, 0), 'later', now)).toBe(false);
   });
 });
