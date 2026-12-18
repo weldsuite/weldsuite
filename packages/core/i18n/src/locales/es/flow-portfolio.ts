@@ -106,6 +106,10 @@ export const flowPortfolio = {
       approvedNote: 'Aún sin iniciar',
       none: 'Ninguna',
     },
+    list: {
+      open: 'Solicitudes abiertas',
+      emptyFiltered: 'Ninguna solicitud coincide.',
+    },
     table: {
       title: 'Ordenadas por puntuación',
       showRejected: 'Mostrar rechazadas',
@@ -129,6 +133,7 @@ export const flowPortfolio = {
       converted: 'Convertida',
     },
     detail: {
+      selectTitle: 'Selecciona una solicitud',
       select: 'Selecciona una solicitud para ver cómo puntúa.',
       score: 'Puntuación',
       cost: 'Coste',
@@ -156,7 +161,7 @@ export const flowPortfolio = {
       },
       submit: 'Enviar al comité',
       submitted: 'Enviada al comité de la cartera',
-      noBoard: 'Primero añade miembros al comité de la cartera en la tarjeta del modelo de puntuación.',
+      noBoard: 'Primero añade miembros al comité de la cartera, en Filter → Modelo de puntuación.',
       myReviews: 'El comité responde en Mis revisiones.',
       createProject: 'Crear proyecto',
       converted: 'Convertida en proyecto',
@@ -193,6 +198,7 @@ export const flowPortfolio = {
       value: 'Valor estimado por año',
       start: 'Inicio deseado',
       end: 'Fin deseado',
+      pickDate: 'Elige una fecha',
       skills: 'Personas necesarias',
       skillsHint: 'Habilidad y horas por semana, como «Backend 24, PM 8». Las horas son opcionales.',
       submit: 'Presentar solicitud',

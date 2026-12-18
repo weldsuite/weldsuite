@@ -9,6 +9,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { useRoadmap } from '@/hooks/queries/use-flow-portfolio-queries';
 import { BAND_CLASS, bandOf, formatDay, intlLocaleOf } from '../../workload/capacity/_lib/capacity';
 import { lanePosition } from '../_lib/intake';
+import { IntakePageMenu } from '../_components/intake-page-menu';
 
 /** Running (solid), approved and not started (dashed blue), and if approved (dashed orange). */
 function laneStyle(item: RoadmapItem): string {
@@ -27,12 +28,10 @@ export default function RoadmapPage() {
   const { data, isLoading, isError, refetch } = useRoadmap({ tentative });
 
   return (
-    <div className="flex flex-col gap-4 p-5">
-      <section aria-labelledby="roadmap-title" className="overflow-hidden rounded-lg border bg-card">
-        <div className="flex flex-wrap items-center gap-4 border-b px-4 py-3">
-          <h2 id="roadmap-title" className="flex-1 text-[15px] font-semibold">
-            {copy.title}
-          </h2>
+    <div className="-mx-3 -mt-3 flex min-h-0 flex-1 flex-col overflow-hidden bg-white dark:bg-background md:-mx-4 md:-mt-4" data-testid="roadmap">
+      <div className="flex h-[53px] flex-shrink-0 items-center justify-between gap-4 border-b border-border px-4">
+        <IntakePageMenu current="roadmap" />
+        <div className="flex items-center gap-4">
           <span className="inline-flex items-center gap-1.5 text-xs text-foreground/80">
             <span aria-hidden className="h-2 w-[18px] rounded-sm bg-primary" />
             {copy.running}
@@ -52,7 +51,9 @@ export default function RoadmapPage() {
             </Label>
           </div>
         </div>
+      </div>
 
+      <section aria-label={copy.title} className="min-h-0 flex-1 overflow-auto subtle-scrollbar">
         {isLoading ? <Skeleton className="m-4 h-56 rounded-lg" /> : null}
         {isError ? (
           <div role="alert" className="flex items-center gap-3 p-4 text-sm">
@@ -63,7 +64,7 @@ export default function RoadmapPage() {
           </div>
         ) : null}
         {data ? (
-          <div className="overflow-x-auto">
+          <div>
             <div className="min-w-[860px] px-4 pt-2 pb-3.5">
               <div className="grid grid-cols-[200px_minmax(0,1fr)] text-xs font-medium text-muted-foreground">
                 <span />
