@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   finalize: vi.fn(),
   submitRequest: vi.fn(),
   setActive: vi.fn(),
+  requestCountry: null as string | null,
 }));
 
 vi.mock('@/hooks/use-onboarding', () => ({
@@ -27,6 +28,7 @@ vi.mock('@/hooks/use-onboarding', () => ({
     isLoading: false,
     data: [{ code: 'crm', name: 'WeldCRM', description: '', icon: 'Users', category: 'sales', path: '/weldcrm' }],
   }),
+  useRequestCountry: () => ({ data: mocks.requestCountry }),
 }));
 vi.mock('@/hooks/queries/use-partner-queries', () => ({
   useSubmitPartnerRequest: () => ({ mutateAsync: mocks.submitRequest, isPending: false }),
@@ -72,6 +74,7 @@ describe('CreateWorkspaceDialog and partner territories', () => {
   beforeEach(() => {
     mocks.create.mockReset();
     mocks.submitRequest.mockReset();
+    mocks.requestCountry = null;
   });
 
   it('activates the new workspace, returning to /onboarding where the provider switches by redirect', async () => {
@@ -122,6 +125,16 @@ describe('CreateWorkspaceDialog and partner territories', () => {
     expect(body.selectedApps).toEqual(['crm']);
     // Pre-filled from the browser locale; always an ISO-2 code.
     expect(body.country).toMatch(/^[A-Z]{2}$/);
+  });
+
+  it('starts on the country the connection comes from', async () => {
+    mocks.requestCountry = 'BE';
+    mocks.create.mockRejectedValue(new Error('stop here'));
+    renderDialog();
+    await fillAndCreate();
+
+    await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1));
+    expect((mocks.create.mock.calls[0]![0] as { country?: string }).country).toBe('BE');
   });
 
   it('shows the partner screen on 409 PARTNER_TERRITORY instead of an error', async () => {

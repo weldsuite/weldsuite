@@ -10,12 +10,17 @@ import {
   useDatabaseStatus,
   useUserAndOrgInfo,
   useAvailableApps,
+  useRequestCountry,
 } from '@/hooks/use-onboarding';
 import { OnboardingWizard } from './components/onboarding-wizard';
 import { ProvisioningScreen } from './components/provisioning-screen';
-import { getDefaultRegionForCountry } from './types';
+import { getDefaultRegionForCountry, startingCountry } from './types';
 
-export function OnboardingPageClient({ detectedCountry }: Readonly<{ detectedCountry: string }>) {
+/**
+ * `browserCountry` is the browser's guess at the person's country, used when
+ * the server can't tell from their connection.
+ */
+export function OnboardingPageClient({ browserCountry }: Readonly<{ browserCountry: string }>) {
   const { orgId, isLoaded } = useAuth();
   const { user } = useUser();
   // Invitees sign up with an existing org membership but Clerk doesn't always
@@ -54,6 +59,8 @@ export function OnboardingPageClient({ detectedCountry }: Readonly<{ detectedCou
   const { data: onboardingStatus, isLoading: isLoadingStatus } = useOnboardingStatus();
   const { data: userInfo } = useUserAndOrgInfo(!orgId);
   const { data: availableApps } = useAvailableApps();
+  // The wizard's country picker starts on it, so the wizard waits for it.
+  const { data: requestCountry, isLoading: isLoadingCountry } = useRequestCountry(isLoaded && !orgId);
 
   if (!isLoaded || isLoadingStatus || isActivatingOrg) {
     return <PageLoader />;
@@ -83,6 +90,10 @@ export function OnboardingPageClient({ detectedCountry }: Readonly<{ detectedCou
   }
 
   // No org yet - show wizard
+  if (isLoadingCountry) {
+    return <PageLoader />;
+  }
+  const detectedCountry = startingCountry(requestCountry, browserCountry);
   const defaultRegion = getDefaultRegionForCountry(detectedCountry);
   const userInfoData = {
     user: {

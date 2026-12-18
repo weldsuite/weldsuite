@@ -1,4 +1,5 @@
-//! The 13 `/api/onboarding` routes, as app-api answers them.
+//! The 13 `/api/onboarding` routes, as app-api answers them, and
+//! `GET /country`, which Global answered in the browser from the languages.
 
 use std::sync::Arc;
 
@@ -29,9 +30,9 @@ use weldsuite_schema::tenant::{user_app_assignments, workspace_installed_apps};
 
 use crate::caller::OnboardingCaller;
 use crate::territory::{
-    RequestError, RequestNotice, WorkspaceRequest, create_workspace_request, is_country_code,
-    normalize_country_code, partner_admin_emails, request_country, territory_partner,
-    territory_refusal,
+    RequestError, RequestNotice, WorkspaceRequest, create_workspace_request, detected_country,
+    is_country_code, normalize_country_code, partner_admin_emails, request_country,
+    territory_partner, territory_refusal,
 };
 use crate::{OnboardingState, WorkspaceService};
 
@@ -45,6 +46,7 @@ pub(crate) fn router() -> Router<OnboardingState> {
         .route("/status", get(status))
         .route("/database-status", get(database_status))
         .route("/user-info", get(user_info))
+        .route("/country", get(country))
         .route("/available-apps", get(available_apps))
         .route("/profile", post(profile))
         .route("/workspace", post(workspace))
@@ -522,6 +524,24 @@ async fn database_status(
             pending()
         }
     }
+}
+
+// ── GET /country ────────────────────────────────────────────────────────────
+
+/// `{ country }`: where the caller is, by network (`detected_country`), for
+/// the workspace step's country picker to start on; `null` when neither a
+/// proxy nor the geo database knows, and the platform falls back to the
+/// browser's languages.
+async fn country(
+    State(state): State<OnboardingState>,
+    caller: OnboardingCaller,
+    headers: HeaderMap,
+) -> Response {
+    if caller.user_id.is_none() {
+        return not_authenticated();
+    }
+    let country = detected_country(&headers, state.geoip.as_deref(), state.trusted_proxies);
+    ok(json!({ "country": country }))
 }
 
 // ── GET /user-info ──────────────────────────────────────────────────────────
