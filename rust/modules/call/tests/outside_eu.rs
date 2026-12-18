@@ -95,6 +95,9 @@ fn app(tenant: PgPool, master: PgPool, telnyx: &Arc<FakeTelnyx>) -> Router {
         media: None,
         livekit_keys: None,
         didww: None,
+        recordings: None,
+        ai: None,
+        jobs: None,
     };
     let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));
     let resolved = ResolvedPermissions {

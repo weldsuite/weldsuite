@@ -25,7 +25,7 @@ use serde_json::{Value, json};
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
 use weldsuite_ports::call_rooms::{
-    CallParticipant, DynCallRooms, NewCallRoom, SipDial, SipParticipant,
+    CallParticipant, CallRecording, DynCallRooms, NewCallRoom, SipDial, SipParticipant,
 };
 use weldsuite_ports::video_rooms::{
     DynVideoRooms, JoinToken, NewParticipant, RoomParticipant, VideoError,
@@ -100,6 +100,8 @@ struct VideoGrant<'a> {
     room_list: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     room_admin: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    room_record: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     can_publish: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -132,6 +134,17 @@ struct Claims<'a> {
 #[derive(Serialize)]
 struct SipGrant {
     call: bool,
+}
+
+/// What a server token may do beyond administering rooms.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Extra {
+    /// Nothing more (`RoomService`).
+    None,
+    /// Dial out: the `sip.call` grant (`SIP/CreateSIPParticipant`).
+    SipCall,
+    /// Record: the `roomRecord` grant (`Egress`).
+    Record,
 }
 
 /// A Twirp error answer.
@@ -196,7 +209,7 @@ impl LiveKit {
     }
 
     /// A short-lived server token for one room's administration.
-    fn admin_token(&self, room: Option<&str>, sip_call: bool) -> Result<String, VideoError> {
+    fn admin_token(&self, room: Option<&str>, extra: Extra) -> Result<String, VideoError> {
         let now = OffsetDateTime::now_utc().unix_timestamp();
         self.sign(&Claims {
             iss: &self.config.api_key,
@@ -207,12 +220,13 @@ impl LiveKit {
             name: None,
             metadata: None,
             attributes: None,
-            sip: sip_call.then_some(SipGrant { call: true }),
+            sip: (extra == Extra::SipCall).then_some(SipGrant { call: true }),
             video: VideoGrant {
                 room,
                 room_create: true,
                 room_list: true,
                 room_admin: true,
+                room_record: extra == Extra::Record,
                 ..VideoGrant::default()
             },
         })
@@ -225,28 +239,26 @@ impl LiveKit {
         room: Option<&str>,
         body: &Value,
     ) -> Result<Value, TwirpError> {
-        self.twirp_service("RoomService", method, room, false, body)
+        self.twirp_service("RoomService", method, room, Extra::None, body)
             .await
     }
 
-    /// One call of a `livekit.<service>` Twirp service; `sip_call` adds the
-    /// `sip.call` grant that `SIP/CreateSIPParticipant` needs.
+    /// One call of a `livekit.<service>` Twirp service, with a token that
+    /// also grants `extra`.
     async fn twirp_service(
         &self,
         service: &str,
         method: &str,
         room: Option<&str>,
-        sip_call: bool,
+        extra: Extra,
         body: &Value,
     ) -> Result<Value, TwirpError> {
-        let token = self
-            .admin_token(room, sip_call)
-            .map_err(|error| TwirpError {
-                status: 0,
-                code: "internal".to_owned(),
-                message: error.message,
-                sip_status: None,
-            })?;
+        let token = self.admin_token(room, extra).map_err(|error| TwirpError {
+            status: 0,
+            code: "internal".to_owned(),
+            message: error.message,
+            sip_status: None,
+        })?;
         let request = HttpRequest::json(
             "POST",
             format!("{}/twirp/livekit.{service}/{method}", self.config.api_url),
@@ -635,7 +647,13 @@ impl DynCallRooms for LiveKit {
                 body["play_ringtone"] = Value::from(true);
             }
             let answer = self
-                .twirp_service("SIP", "CreateSIPParticipant", Some(&dial.room), true, &body)
+                .twirp_service(
+                    "SIP",
+                    "CreateSIPParticipant",
+                    Some(&dial.room),
+                    Extra::SipCall,
+                    &body,
+                )
                 .await
                 .map_err(|error| error.into_video("dial a phone number through LiveKit SIP"))?;
             let text = |snake: &str, camel: &str| {
@@ -656,6 +674,45 @@ impl DynCallRooms for LiveKit {
 
     fn delete_room<'a>(&'a self, room: &'a str) -> BoxFuture<'a, Result<(), VideoError>> {
         DynVideoRooms::end_room(self, room)
+    }
+
+    /// A room composite egress with audio only: with no layout and no page
+    /// to render, Egress mixes the tracks itself (its SDK pipeline, no
+    /// Chrome), into one MP3 in the bucket its own config names. The
+    /// deprecated `StartRoomCompositeEgress` rather than `StartEgress`,
+    /// which needs `livekit-server` 1.13.5 or later.
+    fn record<'a>(
+        &'a self,
+        recording: &'a CallRecording,
+    ) -> BoxFuture<'a, Result<String, VideoError>> {
+        Box::pin(async move {
+            let body = json!({
+                "room_name": recording.room,
+                "audio_only": true,
+                "file_outputs": [{
+                    "file_type": "MP3",
+                    "filepath": recording.key,
+                }],
+            });
+            let answer = self
+                .twirp_service(
+                    "Egress",
+                    "StartRoomCompositeEgress",
+                    Some(&recording.room),
+                    Extra::Record,
+                    &body,
+                )
+                .await
+                .map_err(|error| error.into_video("start a LiveKit Egress recording"))?;
+            answer["egress_id"]
+                .as_str()
+                .or_else(|| answer["egressId"].as_str())
+                .filter(|id| !id.is_empty())
+                .map(str::to_owned)
+                .ok_or_else(|| {
+                    VideoError::new(None, "LiveKit Egress returned no egress id".to_owned())
+                })
+        })
     }
 }
 
@@ -1106,6 +1163,90 @@ mod tests {
             .await
             .expect("closed");
         assert!(fake.requests()[0].url.ends_with("/DeleteRoom"));
+    }
+
+    #[tokio::test]
+    async fn records_a_call_room_as_one_mp3() {
+        let fake = Fake::new(|_| {
+            answer(
+                200,
+                &json!({ "egress_id": "EG_x", "room_name": "call-ws_1-vcall_1", "status": "EGRESS_STARTING" }),
+            )
+        });
+        let id = livekit(&fake)
+            .record(&CallRecording {
+                room: "call-ws_1-vcall_1".to_owned(),
+                key: "workspaces/ws_1/call-recordings/vcall_1.mp3".to_owned(),
+            })
+            .await
+            .expect("started");
+        assert_eq!(id, "EG_x");
+        let sent = fake.requests();
+        assert_eq!(
+            sent[0].url,
+            "https://lk.example.com/twirp/livekit.Egress/StartRoomCompositeEgress"
+        );
+        assert_eq!(
+            body_of(&sent[0]),
+            json!({
+                "room_name": "call-ws_1-vcall_1",
+                "audio_only": true,
+                "file_outputs": [{
+                    "file_type": "MP3",
+                    "filepath": "workspaces/ws_1/call-recordings/vcall_1.mp3",
+                }],
+            })
+        );
+        let claims = decode(&bearer_of(&sent[0]));
+        assert_eq!(claims["video"]["roomRecord"], true);
+        assert_eq!(claims["video"]["room"], "call-ws_1-vcall_1");
+        assert!(claims.get("sip").is_none());
+    }
+
+    #[tokio::test]
+    async fn a_refused_recording_is_an_error() {
+        let fake = Fake::new(|_| {
+            answer(
+                503,
+                &json!({ "code": "unavailable", "msg": "no response from servers" }),
+            )
+        });
+        let error = livekit(&fake)
+            .record(&CallRecording {
+                room: "r".to_owned(),
+                key: "k.mp3".to_owned(),
+            })
+            .await
+            .expect_err("refused");
+        assert_eq!(error.status, Some(503));
+        assert!(
+            error.message.contains("no response from servers"),
+            "{error}"
+        );
+
+        let empty = Fake::new(|_| answer(200, &json!({})));
+        assert!(
+            livekit(&empty)
+                .record(&CallRecording {
+                    room: "r".to_owned(),
+                    key: "k.mp3".to_owned(),
+                })
+                .await
+                .is_err()
+        );
+    }
+
+    /// A room service token cannot record or dial.
+    #[tokio::test]
+    async fn room_service_tokens_grant_no_recording() {
+        let fake = Fake::new(|_| answer(200, &json!({})));
+        livekit(&fake)
+            .delete_room("call-ws_1-vcall_1")
+            .await
+            .expect("closed");
+        let claims = decode(&bearer_of(&fake.requests()[0]));
+        assert!(claims["video"].get("roomRecord").is_none());
+        assert!(claims.get("sip").is_none());
     }
 
     #[test]

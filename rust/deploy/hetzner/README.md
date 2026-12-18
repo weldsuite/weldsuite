@@ -1016,9 +1016,10 @@ Cloudflare RealtimeKit (rust/README.md, "WeldMeet on LiveKit").
   a month, roughly 1,000 users, or calls breaking up while the server is
   busy), move LiveKit to nodes of its own: dedicated servers or larger
   workers carrying the label and the `livekit` firewall. Flux needs no change.
-- **Not on LiveKit yet:** recording and transcripts. Recording would be
-  LiveKit Egress, at about 4 CPUs per concurrent recording, so it doesn't
-  belong on these shared nodes.
+- **Not on LiveKit yet:** meeting recordings and transcripts. A video
+  recording would be LiveKit Egress in Chrome, at about 4 CPUs per concurrent
+  recording, so it doesn't belong on these shared nodes. Phone calls are
+  recorded (audio only, far cheaper): "Recording calls" under "Telephony".
 
 ## Telephony: LiveKit SIP and DIDWW
 
@@ -1072,9 +1073,6 @@ own repository (for WeldSuite's clusters, the deploy repository) turns it on.
     `certs: [{cert_file, key_file}]`) in its config. Until then, signalling
     goes over TCP and audio is plain RTP, both only to and from the carrier's
     networks.
-  - **Call recording** (LiveKit Egress) comes with recordings, in a later
-    phase (4): about 4 CPUs per concurrent recording is too much to run with
-    nothing to record.
   - **Stable addresses.** The LiveKit nodes' public addresses are the
     servers' own: a replaced node comes back with a new one, and DIDWW's
     trunks (below) must be changed with it. Primary IPs that outlive the
@@ -1197,6 +1195,47 @@ Test cluster first.
    is the RTP range not open to DIDWW's media networks (step 1) or the wrong
    `external` address (step 3); 500 "No suitable media" is SRTP on one side
    only. DIDWW speaks PCMA and PCMU only.
+
+### Recording calls
+
+A call from a number with "Record calls" on (WeldCall's settings → Phone
+numbers) is recorded by LiveKit Egress (`livekit-egress` in the telephony
+layer): the server asks for an audio-only room composite of the call's room
+when it dials, Egress mixes both sides into one MP3 and uploads it into the
+private files bucket (`workspaces/<id>/call-recordings/<call>.mp3`), and
+LiveKit's `egress_ended` webhook puts it on the call. The call page plays it
+through a link that holds for an hour, and the server transcribes it with
+the install's AI (Voxtral; charged to the workspace as AI usage) and writes a
+summary. The recording starts at the dial, so it includes the ringing.
+
+- **Size.** An audio-only recording runs on Egress's own media pipeline, not
+  Chrome. Egress counts a new one as one CPU of its node until it has
+  measured what the recording really uses, and refuses a recording that
+  would take the node past 80% (`cpu_cost` in its config): the call goes on
+  unrecorded. One pod with 500m requested and no CPU limit, on a LiveKit
+  node, takes the first calls (a node with less CPU to spare can request
+  less: Egress goes by the node's cores, not the request). Raise `replicas`
+  in the layer's patches as calls grow.
+- **Rollouts** wait for recordings, as LiveKit SIP's do: a stopping pod
+  finishes each recording until its call ends (up to five hours).
+- **Turning it on**, after the telephony layer runs:
+  1. The Secret: the telephony component writes `livekit-egress-env`
+     (its `config.yaml`, with the files bucket's keys, Valkey's password and
+     the key pair's secret). Check: `kubectl -n livekit get externalsecret
+     livekit-egress-env` is `Ready`.
+  2. The layer applies `livekit-egress`. Check: `kubectl -n livekit get pods
+     -l app.kubernetes.io/name=livekit-egress` is ready, and
+     `kubectl -n livekit logs deploy/livekit-egress | grep -i "service ready"`.
+  3. The server: `config.telephony.recordCalls: true` in the same
+     HelmRelease patch as `sipOutboundTrunkId` (the chart's
+     `LIVEKIT_EGRESS_ENABLED`). Features `call-recording` and, with an AI
+     provider, `call-transcription` become available.
+  4. A test: turn "Record calls" on for a number, call a phone you hold from
+     it, talk, hang up. Within a minute the call page plays the recording;
+     its transcript follows. What goes wrong: no `egress_ended` in the
+     server's log is Egress not running or not reaching Valkey; a
+     `FAILED` one with an upload error is the bucket's keys or address
+     (`livekit-egress-env`).
 
 ### Buying numbers at DIDWW
 

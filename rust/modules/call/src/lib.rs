@@ -45,7 +45,9 @@
 //! TypeScript worker's; its tests run against this crate in the `call`
 //! conformance suites (`rust/conformance/suites.json`).
 
+mod call_recordings;
 mod call_rooms;
+mod call_transcription;
 mod calls;
 mod credits;
 mod crm;
@@ -113,10 +115,13 @@ use weldsuite_kit::{ApiError, RequestEnv};
 use weldsuite_outside_eu::ServiceId;
 use weldsuite_permissions::{PermissionGate, PermissionQueries, Permissions};
 use weldsuite_ports::{
-    BoxFuture, DynCache, DynFileStore, DynOutboundHttp, DynRealtimePublisher, HttpRequest,
+    BoxFuture, DynCache, DynFileStore, DynJobs, DynOutboundHttp, DynRealtimePublisher, HttpRequest,
     HttpResponse, OutboundHttp, PortError, PresenceReader, RequestCache, StorageBuckets,
 };
 
+pub use crate::call_transcription::{
+    CALL_TRANSCRIPTION_JOB, CallTranscriptionJob, CallTranscriptionRun,
+};
 use crate::desk_phone_ring::Phone;
 pub use crate::livekit_webhook::LiveKitKeys;
 pub use weldsuite_ports::call_rooms::CallMedia;
@@ -166,6 +171,15 @@ pub struct CallState {
     /// DIDWW, where numbers are bought (`DIDWW_*`); without it the buying
     /// routes answer 503 `TELEPHONY_UNAVAILABLE`.
     pub didww: Option<weldsuite_didww::Didww>,
+    /// The private bucket (`PRIVATE_STORAGE`) the media server's recorder
+    /// writes call recordings into and they are played from
+    /// (`call_recordings`); without it no call is recorded.
+    pub recordings: Option<Arc<dyn DynFileStore>>,
+    /// The install's AI, when it has a provider: a recorded call's
+    /// transcript and summary (`call_transcription`).
+    pub ai: Option<weldsuite_ai::Ai>,
+    /// Durable jobs: a recording's transcription.
+    pub jobs: Option<Arc<dyn DynJobs>>,
 }
 
 impl std::fmt::Debug for CallState {
@@ -177,6 +191,9 @@ impl std::fmt::Debug for CallState {
             .field("storage", &self.storage.is_some())
             .field("realtime", &self.realtime.is_some())
             .field("media", &self.media)
+            .field("recordings", &self.recordings.is_some())
+            .field("ai", &self.ai.is_some())
+            .field("jobs", &self.jobs.is_some())
             .finish_non_exhaustive()
     }
 }
@@ -242,6 +259,10 @@ where
             post(livekit_calls::hangup).route_layer(activities_update()),
         )
         .route(
+            "/{id}/recording/access",
+            post(call_recordings::access).route_layer(activities_read()),
+        )
+        .route(
             "/{id}",
             delete(calls::remove).route_layer(activities_delete()),
         );
@@ -278,7 +299,7 @@ where
         )
         .route(
             "/calls/{id}/transcription",
-            post(intelligence::create_transcription).route_layer(activities_create()),
+            post(call_transcription::create).route_layer(activities_create()),
         )
         .route(
             "/calls/{id}/transcription/status",
@@ -623,6 +644,10 @@ where
             post(livekit_webhook::receive),
         )
         .route("/public/webhooks/didww", post(didww_callback::receive))
+        .route(
+            &format!("{}/{{token}}", call_recordings::PUBLIC_PATH),
+            get(call_recordings::stream),
+        )
         .route(
             desk_phone_audio::RINGBACK_PATH,
             get(desk_phone_audio::ringback),

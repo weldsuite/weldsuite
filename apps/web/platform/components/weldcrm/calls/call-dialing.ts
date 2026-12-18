@@ -6,6 +6,7 @@ import { useTranslations } from '@weldsuite/i18n/client';
 import { useCall, type VoipConnectionState, type VoipCredential } from '@/contexts/call-context';
 import { useFetchVoiceToken } from '@/hooks/queries';
 import { useAppApiClient } from '@/lib/api/use-app-api';
+import { isFeatureAvailable } from '@/lib/edition';
 import type { callCreatedSchema } from '@weldsuite/app-api-client/schemas/call-responses';
 import type { z } from 'zod';
 
@@ -27,6 +28,17 @@ type CallCreated = z.infer<typeof callCreatedSchema>;
  */
 export function isLiveKitNumber(provider: string | undefined): boolean {
   return provider === 'didww';
+}
+
+/**
+ * Whether a call from this number can be recorded: a Telnyx number always
+ * could; one on LiveKit when it has "Record calls" on and the server records
+ * calls (`call-recording`). The server decides in the end (`isRecorded` in
+ * its answer).
+ */
+export function canRecordFrom(number: Pick<PhoneNumberOption, 'provider' | 'enableRecording'> | undefined): boolean {
+  if (!isLiveKitNumber(number?.provider)) return true;
+  return number?.enableRecording === true && isFeatureAvailable('call-recording');
 }
 
 export const DIAL_PAD_DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
@@ -177,11 +189,18 @@ async function placeCall({
     toNumber: formattedTo,
     isRecorded: enableRecording,
     ...(deskConversationId ? { deskConversationId } : {}),
-  }).then(r => ({ success: !!r.data?.id, callId: r.data?.id, media: r.data?.media, error: undefined as string | undefined }))
+  }).then(r => ({
+    success: !!r.data?.id,
+    callId: r.data?.id,
+    media: r.data?.media,
+    isRecorded: r.data?.isRecorded,
+    error: undefined as string | undefined,
+  }))
     .catch((err) => ({
       success: false,
       callId: undefined,
       media: undefined,
+      isRecorded: undefined,
       error: callRecordErrorMessage(err, t),
     }));
 
@@ -196,12 +215,13 @@ async function placeCall({
     return;
   }
 
-  // Now start the actual call with the callId. Nothing records a call on
-  // LiveKit yet (the server marks it not recorded), so it shows as not recorded.
+  // Now start the actual call with the callId. A call on LiveKit is recorded
+  // when the server says so: only numbers that record, on a server with a
+  // recorder.
   const result = await startCall({
     toNumber: formattedTo,
     fromNumber,
-    isRecording: enableRecording && !initResult.media,
+    isRecording: initResult.media ? initResult.isRecorded === true : enableRecording,
     workspaceId,
     callId: initResult.callId,
     ...(initResult.media ? { media: initResult.media } : {}),

@@ -19,6 +19,9 @@
 //!   WeldPanel's store (`S3_BUCKET_PANEL`); [`SSO_CONNECTIONS_FEATURE`],
 //!   unless WeldID is the identity provider (`IDENTITY_PROVIDER=weldid`);
 //!   [`PHONE_NUMBER_PURCHASE_FEATURE`], without DIDWW (`DIDWW_*`);
+//!   [`CALL_RECORDING_FEATURE`], without the call engine's recorder
+//!   (`LIVEKIT_EGRESS_ENABLED`) and the private bucket, and
+//!   [`CALL_TRANSCRIPTION_FEATURE`], without those or an AI provider;
 //!   [`DOMAIN_PURCHASE_FEATURE`], without plan billing, Realtime Register,
 //!   its contact handle and Hetzner's DNS;
 //!   [`BOOKS_PUBLIC_LINK_FEATURE`], without the pay portal's address
@@ -123,12 +126,6 @@ pub(crate) const UNAVAILABLE_FEATURES: &[&str] = &[
     // It comes back with the call engine's media pipeline (phase 7 of
     // `weldsuite-documentation/plans/telephony-didww-livekit.md`).
     "desk-call-translation",
-    // WeldCall call transcripts (`POST /api/call-intelligence/calls/:id/transcription`
-    // answers 503): there is no recording in our storage to transcribe. A
-    // Telnyx recording stays at Telnyx and calls over LiveKit aren't recorded
-    // yet; they come with phases 4 and 5 of
-    // `weldsuite-documentation/plans/telephony-didww-livekit.md`.
-    "call-transcription",
 ];
 
 /// The AI features (ADR AI-012): served on the install's AI provider
@@ -204,6 +201,21 @@ pub(crate) const COLLAB_ROOMS_FEATURE: &str = "collab-rooms";
 /// the routes answer 503 `TELEPHONY_UNAVAILABLE`, so the platform hides the
 /// purchase. Whether production offers it is a deploy setting.
 pub(crate) const PHONE_NUMBER_PURCHASE_FEATURE: &str = "phone-number-purchase";
+
+/// WeldCall: recording calls on carrier numbers (phase 4 of
+/// `weldsuite-documentation/plans/telephony-didww-livekit.md`). `LiveKit`'s
+/// Egress records the call's room into the private bucket, so it needs the
+/// call engine (`LIVEKIT_SIP_OUTBOUND_TRUNK_ID` and the `LiveKit` keys), the
+/// recorder (`LIVEKIT_EGRESS_ENABLED`) and the private bucket
+/// (`S3_BUCKET_PRIVATE`). Without them a call is never marked recorded and
+/// the platform hides the number's "Record calls" switch.
+pub(crate) const CALL_RECORDING_FEATURE: &str = "call-recording";
+
+/// WeldCall call transcripts (`POST /api/call-intelligence/calls/:id/transcription`
+/// and the transcript a recording starts by itself): a recorded call's
+/// recording through the install's transcription model. Unavailable without
+/// [`CALL_RECORDING_FEATURE`] or an AI provider; the route answers 503.
+pub(crate) const CALL_TRANSCRIPTION_FEATURE: &str = "call-transcription";
 
 /// WeldHost: buying and renewing domains (ADR HOST-009). A domain is paid
 /// through plan billing's Mollie account (`BILLING_PROVIDER=mollie`),
@@ -361,6 +373,8 @@ pub(crate) struct EditionConfig {
     /// Phone numbers can be bought at DIDWW (`DIDWW_*`):
     /// [`PHONE_NUMBER_PURCHASE_FEATURE`].
     pub(crate) phone_numbers: bool,
+    /// Calls on carrier numbers can be recorded: [`CALL_RECORDING_FEATURE`].
+    pub(crate) call_recording: bool,
     /// Credits can be bought through Mollie: [`CREDIT_TOP_UP_FEATURE`].
     pub(crate) credit_top_up: bool,
     /// Plans are billed through Mollie (`BILLING_PROVIDER=mollie`):
@@ -436,6 +450,7 @@ impl Default for EditionConfig {
             mail: MailOffer::default(),
             ai: None,
             phone_numbers: false,
+            call_recording: false,
             credit_top_up: false,
             plan_billing: false,
             sandbox: false,
@@ -502,6 +517,10 @@ impl EditionConfig {
             books_public_link: lookup("PAY_PORTAL_PUBLIC_URL")
                 .is_some_and(|url| is_web_origin(url.trim())),
             phone_numbers: weldsuite_didww::Settings::from_lookup(lookup).is_some(),
+            call_recording: weldsuite_video_rooms::records_calls(lookup)
+                && ["S3_ENDPOINT", "S3_BUCKET_PRIVATE"]
+                    .iter()
+                    .all(|name| lookup(name).is_some_and(|value| !value.trim().is_empty())),
             edition,
             public_env,
             mobile_min_versions,
@@ -557,7 +576,7 @@ impl EditionConfig {
     /// domains, the sandbox, WeldPanel's analytics and live editing when
     /// they aren't configured.
     pub(crate) fn unavailable_features(&self) -> Vec<&'static str> {
-        let mut features = Vec::with_capacity(UNAVAILABLE_FEATURES.len() + 17);
+        let mut features = Vec::with_capacity(UNAVAILABLE_FEATURES.len() + 19);
         if !self.sso_connections {
             features.push(SSO_CONNECTIONS_FEATURE);
         }
@@ -602,6 +621,12 @@ impl EditionConfig {
         }
         if !self.phone_numbers {
             features.push(PHONE_NUMBER_PURCHASE_FEATURE);
+        }
+        if !self.call_recording {
+            features.push(CALL_RECORDING_FEATURE);
+        }
+        if !self.call_recording || self.ai.is_none() {
+            features.push(CALL_TRANSCRIPTION_FEATURE);
         }
         if !self.domain_purchase {
             features.push(DOMAIN_PURCHASE_FEATURE);
@@ -764,7 +789,7 @@ mod tests {
                 .as_array()
                 .map(Vec::len)
                 .unwrap_or_default(),
-            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 17
+            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 19
         );
         // Self-hosted: the operator decides about services outside the EU.
         assert!(
@@ -808,7 +833,8 @@ mod tests {
             "meet-transcription",
             "meet-recordings",
             "agent-sandbox",
-            "call-transcription",
+            // Nothing records a call here: nothing to transcribe.
+            CALL_TRANSCRIPTION_FEATURE,
         ] {
             assert!(lacks.contains(&still), "{still}");
         }
@@ -976,6 +1002,9 @@ mod tests {
             OUTSIDE_EU_SERVICES_FEATURE,
             // No DIDWW account configured.
             PHONE_NUMBER_PURCHASE_FEATURE,
+            // No call recorder, so nothing to transcribe either.
+            CALL_RECORDING_FEATURE,
+            CALL_TRANSCRIPTION_FEATURE,
             // No plan billing, registrar or DNS host.
             DOMAIN_PURCHASE_FEATURE,
             // No pay portal address.
@@ -1345,6 +1374,59 @@ mod tests {
         );
     }
 
+    /// Recording needs the call engine with its recorder and the private
+    /// bucket; transcripts need that and an AI provider.
+    #[test]
+    fn call_recording_follows_the_recorder_and_the_private_bucket() {
+        let all = [
+            ("LIVEKIT_URL", "wss://lk.example.eu"),
+            ("LIVEKIT_API_KEY", "key"),
+            ("LIVEKIT_API_SECRET", "secret"),
+            ("LIVEKIT_SIP_OUTBOUND_TRUNK_ID", "ST_1"),
+            ("LIVEKIT_EGRESS_ENABLED", "true"),
+            ("S3_ENDPOINT", "https://s3.example.eu"),
+            ("S3_BUCKET_PRIVATE", "private"),
+            ("S3_ACCESS_KEY_ID", "id"),
+            ("S3_SECRET_ACCESS_KEY", "secret"),
+        ];
+        let (on, problems) = read(&all);
+        assert!(problems.is_empty(), "{problems:?}");
+        let lacks = on.unavailable_features();
+        assert!(!lacks.contains(&CALL_RECORDING_FEATURE));
+        assert!(
+            lacks.contains(&CALL_TRANSCRIPTION_FEATURE),
+            "no AI provider"
+        );
+        let with_ai = EditionConfig {
+            ai: Some(json!({ "defaultProvider": "mistral" })),
+            ..on
+        };
+        assert!(
+            !with_ai
+                .unavailable_features()
+                .contains(&CALL_TRANSCRIPTION_FEATURE)
+        );
+        for missing in [
+            "LIVEKIT_EGRESS_ENABLED",
+            "S3_BUCKET_PRIVATE",
+            "LIVEKIT_SIP_OUTBOUND_TRUNK_ID",
+        ] {
+            let lookup = |name: &str| {
+                all.iter()
+                    .find(|(key, _)| *key == name && name != missing)
+                    .map(|(_, value)| (*value).to_owned())
+            };
+            let mut problems = Vec::new();
+            let off = EditionConfig {
+                ai: Some(json!({ "defaultProvider": "mistral" })),
+                ..EditionConfig::from_lookup(&lookup, &mut problems)
+            };
+            let lacks = off.unavailable_features();
+            assert!(lacks.contains(&CALL_RECORDING_FEATURE), "{missing}");
+            assert!(lacks.contains(&CALL_TRANSCRIPTION_FEATURE), "{missing}");
+        }
+    }
+
     #[test]
     fn domain_purchase_needs_billing_the_registrar_and_the_dns_host() {
         let billing = [
@@ -1397,6 +1479,8 @@ mod tests {
             &MAIL_DMARC_REPORTS_FEATURE,
             &COLLAB_ROOMS_FEATURE,
             &PHONE_NUMBER_PURCHASE_FEATURE,
+            &CALL_RECORDING_FEATURE,
+            &CALL_TRANSCRIPTION_FEATURE,
             &DOMAIN_PURCHASE_FEATURE,
             &REACH_BILLING_FEATURE,
             &CHAT_CALLS_FEATURE,

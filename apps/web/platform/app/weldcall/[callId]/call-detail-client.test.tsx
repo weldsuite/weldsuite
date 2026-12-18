@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import { en } from '@weldsuite/i18n/locales/en';
 import type { MeetingIntelligenceProps } from '@/components/weldcrm/calls/meeting-intelligence/types';
 import type { VoipCall } from '@/lib/api/domains/call-intelligence';
@@ -9,6 +9,8 @@ const mocks = vi.hoisted(() => ({
   props: [] as MeetingIntelligenceProps[],
   transcribe: vi.fn(),
   get: vi.fn(),
+  mintLink: vi.fn(),
+  linkFor: vi.fn(),
 }));
 
 vi.mock('@/components/weldcrm/calls/meeting-intelligence', () => ({
@@ -21,6 +23,8 @@ vi.mock('@/components/weldcrm/calls/meeting-intelligence', () => ({
 vi.mock('@/hooks/queries/use-voip-calls-queries', () => ({
   useDeleteVoipCall: () => ({ mutateAsync: vi.fn() }),
   useTranscribeVoipCall: () => ({ mutateAsync: mocks.transcribe }),
+  useMintVoipCallRecordingLink: () => mocks.mintLink,
+  useVoipCallRecordingLink: (callId: string, enabled: boolean) => ({ data: mocks.linkFor(callId, enabled) }),
 }));
 
 vi.mock('@/lib/api/use-app-api', () => ({
@@ -65,6 +69,9 @@ beforeEach(() => {
   mocks.props.length = 0;
   mocks.transcribe.mockReset();
   mocks.get.mockReset();
+  mocks.mintLink.mockReset();
+  mocks.linkFor.mockReset();
+  mocks.linkFor.mockReturnValue(undefined);
 });
 
 afterEach(() => {
@@ -104,5 +111,76 @@ describe('CallDetailClient transcription', () => {
       success: false,
       error: 'Transcription is not configured',
     });
+  });
+});
+
+describe('CallDetailClient recording', () => {
+  it('plays a Telnyx recording from the URL on the row, minting nothing', () => {
+    offerCallTranscripts(true);
+    render(<CallDetailClient call={{ ...call, recordingStorageUrl: 'https://telnyx.example/rec.mp3' }} />);
+    const props = mocks.props.at(-1);
+    expect(props?.recordingUrl).toBe('https://telnyx.example/rec.mp3');
+    expect(props?.onRefreshRecordingUrl).toBeUndefined();
+    expect(mocks.linkFor).toHaveBeenLastCalledWith('call_1', false);
+  });
+
+  it('plays a stored recording through a link, and asks for a new one before it lapses', async () => {
+    offerCallTranscripts(true);
+    const link = { url: 'https://api.example/public/call-recordings/tok', expiresAt: '2026-12-18T12:00:00.000Z' };
+    mocks.linkFor.mockReturnValue(link);
+    mocks.mintLink.mockResolvedValue({ ...link, url: 'https://api.example/public/call-recordings/tok2' });
+    render(
+      <CallDetailClient
+        call={{ ...call, provider: 'didww', recordingStorageKey: 'workspaces/ws_1/call-recordings/call_1.mp3' }}
+      />,
+    );
+    const props = mocks.props.at(-1);
+    expect(mocks.linkFor).toHaveBeenLastCalledWith('call_1', true);
+    expect(props?.recordingUrl).toBe(link.url);
+    expect(props?.recordingUrlExpiresAt).toBe(link.expiresAt);
+    await expect(props?.onRefreshRecordingUrl?.()).resolves.toMatchObject({ url: 'https://api.example/public/call-recordings/tok2' });
+    expect(mocks.mintLink).toHaveBeenCalledWith('call_1');
+  });
+
+  it('shows the call summary in its own tab', () => {
+    offerCallTranscripts(true);
+    render(<CallDetailClient call={{ ...call, aiSummary: '**Agreed** on a demo.' }} />);
+    const props = mocks.props.at(-1);
+    expect(props?.tabs).toContain('summary');
+    expect(props?.tabLabels?.summary).toBe(en.weldmeet.weldcall.callDetail.summaryTab);
+    const summary = render(<>{props?.renderSummary?.()}</>);
+    expect(summary.getByText('Agreed')).toBeTruthy();
+  });
+
+  it('shows the summary that comes with a finished transcription', async () => {
+    offerCallTranscripts(true);
+    const props = renderCall(pending);
+    // The tab as the page renders it now, in a container of its own.
+    const summaryTab = () => render(<>{mocks.props.at(-1)?.renderSummary?.()}</>, { container: document.createElement('div') });
+    expect(summaryTab().getByText(en.weldmeet.weldcall.callDetail.summaryEmpty)).toBeTruthy();
+
+    mocks.get.mockResolvedValueOnce({
+      data: { id: 'vtr_1', status: 'completed', summary: 'A **demo** next week.', segments: [] },
+    });
+    const fetched = await act(() => props.transcriptionActions!.onFetchTranscription('call_1'));
+    expect(fetched).toMatchObject({ success: true, transcription: { id: 'vtr_1', status: 'completed' } });
+    expect(mocks.get).toHaveBeenCalledWith('/call-intelligence/calls/call_1/transcription');
+    expect(summaryTab().getByText('demo')).toBeTruthy();
+  });
+
+  it('reports a transcription that is not there yet', async () => {
+    offerCallTranscripts(true);
+    const props = renderCall(pending);
+    mocks.get.mockRejectedValueOnce(new Error('Not found'));
+    await expect(props.transcriptionActions!.onFetchTranscription('call_1')).resolves.toEqual({
+      success: false,
+      transcription: null,
+    });
+  });
+
+  it('leaves the summary tab out where calls are not transcribed and none was written', () => {
+    offerCallTranscripts(false);
+    render(<CallDetailClient call={call} />);
+    expect(mocks.props.at(-1)?.tabs).not.toContain('summary');
   });
 });

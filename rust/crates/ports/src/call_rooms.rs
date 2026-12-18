@@ -1,8 +1,9 @@
 //! Call media: the engine behind a phone call (ADR CALL-011). A call is a
 //! room; the member's browser joins it with a token the server mints, and the
 //! server dials the phone number into the same room over a SIP trunk. Adapter:
-//! `LiveKit` in `weldsuite-video-rooms` (its `SIP` and `RoomService` Twirp
-//! APIs), reaching the carrier through an outbound trunk.
+//! `LiveKit` in `weldsuite-video-rooms` (its `SIP`, `RoomService` and `Egress`
+//! Twirp APIs), reaching the carrier through an outbound trunk; `Egress`
+//! records a call's audio into the private bucket.
 //!
 //! Errors are [`VideoError`], as for [`crate::video_rooms::DynVideoRooms`].
 
@@ -66,6 +67,16 @@ pub struct SipParticipant {
     pub sip_call_id: String,
 }
 
+/// A call's audio to record (ADR CALL-012): every participant of the room,
+/// mixed into one MP3 that the recorder writes to `key` in its bucket, the
+/// server's private one (`LiveKit` Egress, `StartRoomCompositeEgress`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CallRecording {
+    pub room: String,
+    /// The object key the recording is written to.
+    pub key: String,
+}
+
 /// The call media provider.
 pub trait DynCallRooms: Send + Sync {
     /// Create a call room.
@@ -88,6 +99,14 @@ pub trait DynCallRooms: Send + Sync {
     /// Close the room, which hangs up the phone leg. A room that is gone is
     /// closed.
     fn delete_room<'a>(&'a self, room: &'a str) -> BoxFuture<'a, Result<(), VideoError>>;
+
+    /// Start recording a room's audio. Returns the recording's id (the
+    /// egress id); the recording stops by itself when the room closes, and
+    /// the media server's webhook says when the file is written.
+    fn record<'a>(
+        &'a self,
+        recording: &'a CallRecording,
+    ) -> BoxFuture<'a, Result<String, VideoError>>;
 }
 
 /// What the call module needs to run calls through [`DynCallRooms`]; present
@@ -99,6 +118,9 @@ pub struct CallMedia {
     pub client_url: String,
     /// The outbound trunk to the carrier (`LIVEKIT_SIP_OUTBOUND_TRUNK_ID`).
     pub trunk_id: String,
+    /// Whether calls can be recorded: the recorder (`LiveKit` Egress) runs
+    /// and writes into the server's private bucket (`LIVEKIT_EGRESS_ENABLED`).
+    pub records: bool,
 }
 
 impl std::fmt::Debug for CallMedia {
@@ -106,6 +128,7 @@ impl std::fmt::Debug for CallMedia {
         f.debug_struct("CallMedia")
             .field("client_url", &self.client_url)
             .field("trunk_id", &self.trunk_id)
+            .field("records", &self.records)
             .finish_non_exhaustive()
     }
 }

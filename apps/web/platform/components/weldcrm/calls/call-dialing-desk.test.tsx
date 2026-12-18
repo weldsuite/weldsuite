@@ -85,10 +85,23 @@ describe('usePlaceCall', () => {
     expect(call.startCall).toHaveBeenCalledWith(expect.objectContaining({ callId: 'call_1', media }));
   });
 
-  it('shows a call on LiveKit as not recorded, and a Telnyx call as asked', async () => {
+  it('shows a call on LiveKit as the server recorded it, and a Telnyx call as asked', async () => {
     const media = { engine: 'livekit', url: 'wss://lk.example', room: 'call_1', token: 'jwt' };
     client.post.mockResolvedValue({ data: { id: 'call_1', media } });
     const { result } = renderHook(() => usePlaceCall());
+    await act(async () => {
+      await result.current.dial(dialParams);
+    });
+    // No word from the server: not recorded.
+    expect(call.startCall).toHaveBeenLastCalledWith(expect.objectContaining({ isRecording: false }));
+
+    client.post.mockResolvedValue({ data: { id: 'call_1', media, isRecorded: true } });
+    await act(async () => {
+      await result.current.dial(dialParams);
+    });
+    expect(call.startCall).toHaveBeenLastCalledWith(expect.objectContaining({ isRecording: true }));
+
+    client.post.mockResolvedValue({ data: { id: 'call_1', media, isRecorded: false } });
     await act(async () => {
       await result.current.dial(dialParams);
     });

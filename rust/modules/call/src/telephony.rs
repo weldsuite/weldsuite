@@ -94,7 +94,9 @@ async fn update_number_row(
     Ok(())
 }
 
-/// `PUT /api/telephony/phone-numbers/:id { displayName?, isDefault? }`.
+/// `PUT /api/telephony/phone-numbers/:id { displayName?, isDefault?,
+/// enableRecording? }`. Recording is asked for here; a call is recorded only
+/// where the install records calls (`call_recordings::can_record`).
 pub(crate) async fn update_number(
     State(state): State<CallState>,
     caller: Caller,
@@ -102,17 +104,21 @@ pub(crate) async fn update_number(
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    let (display_name, is_default) = match validate(&headers, &body, |issues, fields| {
-        (
-            issues.text_with(fields, "displayName", Presence::Nullish, Text::default()),
-            issues
-                .boolean(fields, "isDefault", Presence::Optional)
-                .into_option(),
-        )
-    }) {
-        Ok(data) => data,
-        Err(response) => return *response,
-    };
+    let (display_name, is_default, enable_recording) =
+        match validate(&headers, &body, |issues, fields| {
+            (
+                issues.text_with(fields, "displayName", Presence::Nullish, Text::default()),
+                issues
+                    .boolean(fields, "isDefault", Presence::Optional)
+                    .into_option(),
+                issues
+                    .boolean(fields, "enableRecording", Presence::Optional)
+                    .into_option(),
+            )
+        }) {
+            Ok(data) => data,
+            Err(response) => return *response,
+        };
     let result = async {
         let Some((phone, status, _, _, _)) = live_number(&caller, &id).await? else {
             return Ok(ApiError::not_found("Phone number", Some(&id)).into_response());
@@ -126,6 +132,9 @@ pub(crate) async fn update_number(
         }
         if let Some(is_default) = is_default {
             set.is_default = Set(Some(is_default));
+        }
+        if let Some(enable_recording) = enable_recording {
+            set.enable_recording = Set(Some(enable_recording));
         }
         update_number_row(&caller, &id, set).await?;
         caller.publish(

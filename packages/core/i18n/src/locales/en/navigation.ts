@@ -467,6 +467,7 @@ export const navigation = {
         'desk-ai': 'AI translation',
         'panel-analytics': 'analytics, session recordings and heatmaps',
         'phone-number-purchase': 'buying and porting phone numbers',
+        'call-recording': 'call recording',
         'call-transcription': 'call transcripts',
         'mail-ai': 'AI drafts, summaries and labels',
         'forms-ai': 'AI form building',

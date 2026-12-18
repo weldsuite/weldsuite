@@ -42,7 +42,6 @@ mod livekit_webhook;
 mod meeting_ai;
 mod meetings;
 mod messages;
-mod mp3;
 mod participants;
 mod publish;
 mod recording;

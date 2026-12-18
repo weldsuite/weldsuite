@@ -29,9 +29,14 @@ export const callMediaSchema = z.object({
   token: z.string(),
 });
 
-/** `POST /api/calls`: the new call's id, and its `media` when the call runs on LiveKit. */
+/**
+ * `POST /api/calls`: the new call's id, its `media` when the call runs on
+ * LiveKit, and whether it will be recorded (`isRecorded`: on LiveKit only when
+ * the number records and the server has a recorder).
+ */
 export const callCreatedSchema = z.object({
   id: z.string(),
+  isRecorded: z.boolean().optional(),
   media: callMediaSchema.optional(),
 });
 

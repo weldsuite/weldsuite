@@ -1,6 +1,7 @@
-# LiveKit SIP, WeldCall's phone calls through the carrier (infrastructure/
-# telephony), OPT-IN: applied only when kustomization.yaml here lists this
-# file. Before listing it: `telephony` in the secrets layer's components in
+# LiveKit SIP, WeldCall's phone calls through the carrier, and LiveKit
+# Egress, their recorder (infrastructure/telephony), OPT-IN: applied only
+# when kustomization.yaml here lists this file. The server records calls
+# only with config.telephony.recordCalls in its HelmRelease. Before listing it: `telephony` in the secrets layer's components in
 # layers.yaml, which writes its Secret, and the carrier's networks in
 # sip_carrier_source_cidrs (rust/deploy/hetzner), which open the SIP and call
 # audio ports on the LiveKit nodes (rust/deploy/hetzner/README.md,

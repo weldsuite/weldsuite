@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
   emergency: vi.fn(),
   can: vi.fn(),
   purchaseAvailable: { value: true },
+  recordingAvailable: { value: true },
   portingOrders: vi.fn(),
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
@@ -35,7 +36,10 @@ vi.mock('@/hooks/queries/use-phone-number-registration-queries', () => ({
   useRegisterEmergency: () => ({ mutate: mocks.emergency, isPending: false }),
 }));
 vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: mocks.can }) }));
-vi.mock('@/lib/edition', () => ({ isFeatureAvailable: () => mocks.purchaseAvailable.value }));
+vi.mock('@/lib/edition', () => ({
+  isFeatureAvailable: (feature: string) =>
+    feature === 'call-recording' ? mocks.recordingAvailable.value : mocks.purchaseAvailable.value,
+}));
 vi.mock('@/components/outside-eu/outside-eu-notice', () => ({ OutsideEuNotice: () => null }));
 // The dialog has its own tests: here it only shows which number is being fixed.
 vi.mock('./resubmit-verification-dialog', () => ({
@@ -402,7 +406,10 @@ describe('PhoneNumberSettingsClient', () => {
       await user.clear(input);
       await user.type(input, 'Support');
       await user.click(screen.getByRole('button', { name: tp.editDialog.save }));
-      expect(mocks.update).toHaveBeenCalledWith({ id: 'num_1', data: { displayName: 'Support' } }, expect.any(Object));
+      expect(mocks.update).toHaveBeenCalledWith(
+        { id: 'num_1', data: { displayName: 'Support', enableRecording: false } },
+        expect.any(Object),
+      );
       expect(mocks.toastSuccess).toHaveBeenCalledWith(tp.messages.updated);
     });
 
@@ -413,8 +420,62 @@ describe('PhoneNumberSettingsClient', () => {
       await openMenu(user, '+31 20 123 4567');
       await user.click(await screen.findByRole('menuitem', { name: tp.menu.settings }));
       await user.click(await screen.findByRole('button', { name: tp.editDialog.save }));
-      expect(mocks.update).toHaveBeenCalledWith({ id: 'num_1', data: { displayName: null } }, expect.any(Object));
+      expect(mocks.update).toHaveBeenCalledWith(
+        { id: 'num_1', data: { displayName: null, enableRecording: false } },
+        expect.any(Object),
+      );
       expect(mocks.toastError).toHaveBeenCalledWith(tp.messages.updateFailed);
+    });
+
+    describe('recording', () => {
+      beforeEach(() => {
+        mocks.recordingAvailable.value = true;
+      });
+
+      async function openSettings(number: VoipPhoneNumber) {
+        const user = userEvent.setup();
+        renderClient([number]);
+        await openMenu(user, '+31 20 123 4567');
+        await user.click(await screen.findByRole('menuitem', { name: tp.menu.settings }));
+        return user;
+      }
+
+      it('turns recording on for a number bought at DIDWW where the install records calls', async () => {
+        const user = await openSettings(phone({ displayName: 'Sales' }));
+        const record = await screen.findByRole('switch', { name: tp.editDialog.recordCallsLabel });
+        expect(record).not.toBeChecked();
+        expect(record).toHaveAccessibleDescription(tp.editDialog.recordCallsDescription);
+        await user.click(record);
+        await user.click(screen.getByRole('button', { name: tp.editDialog.save }));
+        expect(mocks.update).toHaveBeenCalledWith(
+          { id: 'num_1', data: { displayName: 'Sales', enableRecording: true } },
+          expect.any(Object),
+        );
+      });
+
+      it('starts from the number\'s setting and turns it off', async () => {
+        const user = await openSettings(phone({ enableRecording: true }));
+        const record = await screen.findByRole('switch', { name: tp.editDialog.recordCallsLabel });
+        expect(record).toBeChecked();
+        await user.click(record);
+        await user.click(screen.getByRole('button', { name: tp.editDialog.save }));
+        expect(mocks.update).toHaveBeenCalledWith(
+          { id: 'num_1', data: { displayName: null, enableRecording: false } },
+          expect.any(Object),
+        );
+      });
+
+      it.each([
+        ['where the install records no calls', phone(), false],
+        ['for a number of another provider', phone({ provider: 'telnyx' }), true],
+      ])('offers no switch %s', async (_case, number, recordingAvailable) => {
+        mocks.recordingAvailable.value = recordingAvailable;
+        const user = await openSettings(number);
+        expect(await screen.findByLabelText(tp.editDialog.displayNameLabel)).toBeInTheDocument();
+        expect(screen.queryByRole('switch', { name: tp.editDialog.recordCallsLabel })).not.toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: tp.editDialog.save }));
+        expect(mocks.update).toHaveBeenCalledWith({ id: 'num_1', data: { displayName: null } }, expect.any(Object));
+      });
     });
 
     it('offers Submit verification for a number whose verification was never sent and opens the fix dialog', async () => {

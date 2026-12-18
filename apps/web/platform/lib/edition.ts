@@ -105,10 +105,16 @@ export const EDITION_FEATURES = [
   /** WeldBooks document OCR (`POST /api/accounting-documents/:id/process`, Workers AI). */
   'books-ocr',
   /**
-   * WeldCall transcripts (`POST /api/call-intelligence/calls/:id/transcription`).
-   * The Rust backend keeps no call audio yet (LiveKit calls are not recorded,
-   * a Telnyx recording stays at Telnyx), so it answers 503 and lists this as
-   * unavailable; the call page then hides the Transcribe button.
+   * WeldCall recordings of calls on carrier numbers (LiveKit Egress into the
+   * private bucket). Unavailable where the server has no recorder: a number on
+   * LiveKit then offers no "Record calls" switch and calls are never recorded.
+   */
+  'call-recording',
+  /**
+   * WeldCall transcripts (`POST /api/call-intelligence/calls/:id/transcription`)
+   * of a call's recording, on the install's AI. Unavailable without
+   * `call-recording` or an AI provider (the route answers 503); the call page
+   * then hides the Transcribe button.
    */
   'call-transcription',
   /**

@@ -27,7 +27,10 @@
 //! - the member's browser leaving a call that has not ended closes the room,
 //!   which ends the line the same way;
 //! - `room_finished` ends a call nothing else ended (the browser left before
-//!   anyone answered): canceled, not charged.
+//!   anyone answered): canceled, not charged;
+//! - `egress_ended` (the room's recorder, about `egressInfo.roomName`) puts
+//!   the recording's file on the call and starts its transcription
+//!   (`call_recordings`).
 //!
 //! Every change is conditional (`ended_at IS NULL`, `answered_at IS NULL`), so
 //! a redelivery or two racing events change a call once. A database error is a
@@ -50,6 +53,7 @@ use weldsuite_events::{EventContext, EventSource, publish_entity_event};
 use weldsuite_schema::tenant::voip_calls;
 use weldsuite_video_rooms::verify_livekit_webhook;
 
+use crate::call_recordings;
 use crate::call_rooms::{is_member, is_sip_identity, parse_room};
 use crate::credits::{self, FLAT_RATE, Rate};
 use crate::livekit_calls::PROVIDER;
@@ -452,6 +456,54 @@ impl CallEvent<'_> {
         Ok(())
     }
 
+    /// What the event `kind` does to the call.
+    async fn apply(
+        &self,
+        kind: &str,
+        event: &Value,
+        room: &str,
+        egress: &Value,
+    ) -> Result<(), String> {
+        let participant = event.get("participant").unwrap_or(&Value::Null);
+        match (kind, leg_of(participant)) {
+            ("participant_joined", Leg::Sip) => self.ringing().await?,
+            ("participant_left", Leg::Sip) => {
+                if self
+                    .end(answer_time(participant), disconnect_reason(participant))
+                    .await?
+                {
+                    self.close_room(room).await;
+                }
+            }
+            ("participant_left", Leg::Member) => {
+                // The member hung up (or dropped): close the room, which ends
+                // the line, which ends the call above.
+                if self.call.ended_at.is_none() {
+                    self.close_room(room).await;
+                }
+            }
+            ("room_finished", _) => {
+                self.end(None, None).await?;
+            }
+            ("egress_ended", _) => {
+                if let Some(ended) = call_recordings::read_ended(egress) {
+                    call_recordings::ended(
+                        &call_recordings::EndedCall {
+                            state: self.state,
+                            workspace_id: self.workspace_id,
+                            db: &self.db,
+                            call: &self.call,
+                        },
+                        &ended,
+                    )
+                    .await?;
+                }
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
     /// Close the call's room, the failure only logged.
     async fn close_room(&self, room: &str) {
         if let Some(media) = &self.state.media
@@ -467,15 +519,23 @@ async fn handle(state: &CallState, ctx: &PublicCtx, event: &Value) -> Result<(),
     let kind = text(event, "event").unwrap_or_default();
     if !matches!(
         kind,
-        "participant_joined" | "participant_left" | "room_finished"
+        "participant_joined" | "participant_left" | "room_finished" | "egress_ended"
     ) {
         return Ok(());
     }
-    let Some(room) = event
-        .pointer("/room/name")
-        .and_then(Value::as_str)
-        .filter(|name| !name.is_empty())
-    else {
+    let egress = event
+        .get("egressInfo")
+        .or_else(|| event.get("egress_info"))
+        .unwrap_or(&Value::Null);
+    let room = if kind == "egress_ended" {
+        call_recordings::egress_room(egress)
+    } else {
+        event
+            .pointer("/room/name")
+            .and_then(Value::as_str)
+            .filter(|name| !name.is_empty())
+    };
+    let Some(room) = room else {
         return Ok(());
     };
     let Some((workspace_id, call_id)) = parse_room(room) else {
@@ -526,29 +586,7 @@ async fn handle(state: &CallState, ctx: &PublicCtx, event: &Value) -> Result<(),
         call,
         at,
     };
-    let participant = event.get("participant").unwrap_or(&Value::Null);
-    match (kind, leg_of(participant)) {
-        ("participant_joined", Leg::Sip) => call.ringing().await?,
-        ("participant_left", Leg::Sip) => {
-            if call
-                .end(answer_time(participant), disconnect_reason(participant))
-                .await?
-            {
-                call.close_room(room).await;
-            }
-        }
-        ("participant_left", Leg::Member) => {
-            // The member hung up (or dropped): close the room, which ends the
-            // line, which ends the call above.
-            if call.call.ended_at.is_none() {
-                call.close_room(room).await;
-            }
-        }
-        ("room_finished", _) => {
-            call.end(None, None).await?;
-        }
-        _ => {}
-    }
+    call.apply(kind, event, room, egress).await?;
     if let (Some(key), Some(cache)) = (&dedupe, &state.cache) {
         cache
             .put_boxed(key, "1", Some(Duration::from_secs(DEDUPE_TTL_SECONDS)))

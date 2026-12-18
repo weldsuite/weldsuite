@@ -1169,6 +1169,8 @@ export const weldmeet = {
       history: 'Historie',
       speaker: 'Spreker',
       transcriptUnavailable: 'Gesprekken transcriberen is in deze editie nog niet beschikbaar.',
+      summaryTab: 'Samenvatting',
+      summaryEmpty: 'De samenvatting verschijnt hier zodra het gesprek is uitgeschreven.',
     },
     callDetailPage: {
       callNotFound: 'Gesprek niet gevonden.',

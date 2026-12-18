@@ -17,7 +17,7 @@ const LISTED_FEATURES: Readonly<Record<string, readonly EditionFeature[]>> = {
   weldhost: ['domain-purchase'],
   welddesk: ['agent-ai', 'desk-ai'],
   weldpanel: ['panel-analytics'],
-  weldcall: ['phone-number-purchase', 'call-transcription'],
+  weldcall: ['phone-number-purchase', 'call-recording', 'call-transcription'],
   weldreach: ['domain-purchase'],
   weldmail: ['mail-ai'],
   weldforms: ['forms-ai'],

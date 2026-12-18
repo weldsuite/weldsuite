@@ -1,5 +1,7 @@
 //! MP3 frame helpers for cutting a stored recording into clips before
-//! transcription (`@weldsuite/meet-domain/audio/mp3`).
+//! transcription ([`crate::Ai::transcribe`] takes one clip per request):
+//! WeldMeet's recordings and WeldCall's call recordings
+//! (`@weldsuite/meet-domain/audio/mp3`).
 //!
 //! MP3 can be cut on frame boundaries without re-encoding: read a byte range
 //! from the bucket, align both ends to a frame header, send it. Anything that
@@ -7,7 +9,7 @@
 
 /// `MP3_ALIGN_SLACK_BYTES`: how far past a nominal chunk end a reader fetches
 /// to find the next frame.
-pub(crate) const ALIGN_SLACK_BYTES: u64 = 16 * 1024;
+pub const ALIGN_SLACK_BYTES: u64 = 16 * 1024;
 
 // Bitrates in kbps by the 4-bit header field; 0 (free) and 15 are invalid.
 const BITRATES_MPEG1_L3: [u32; 16] = [
@@ -19,16 +21,16 @@ const BITRATES_MPEG2_L3: [u32; 16] = [
 
 /// `Mp3FrameHeader`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct FrameHeader {
+pub struct FrameHeader {
     /// The whole frame, header included.
-    pub(crate) frame_length: usize,
-    pub(crate) sample_rate: u32,
+    pub frame_length: usize,
+    pub sample_rate: u32,
     /// PCM samples per frame (1152 for MPEG 1, 576 otherwise).
-    pub(crate) samples_per_frame: u32,
+    pub samples_per_frame: u32,
 }
 
 /// `parseFrameHeader(buf, i)`: the Layer III header at `i`, if there is one.
-pub(crate) fn parse_frame_header(buf: &[u8], i: usize) -> Option<FrameHeader> {
+pub fn parse_frame_header(buf: &[u8], i: usize) -> Option<FrameHeader> {
     let header = buf.get(i..i.checked_add(4)?)?;
     let (b0, b1, b2) = (header[0], header[1], header[2]);
     if b0 != 0xff || (b1 & 0xe0) != 0xe0 {
@@ -80,13 +82,13 @@ fn is_frame_start(buf: &[u8], i: usize) -> Option<FrameHeader> {
 }
 
 /// `findFrameStart(buf, from)`: the first frame start at or after `from`.
-pub(crate) fn find_frame_start(buf: &[u8], from: usize) -> Option<usize> {
+pub fn find_frame_start(buf: &[u8], from: usize) -> Option<usize> {
     (from..buf.len().saturating_sub(3))
         .find(|&i| buf[i] == 0xff && is_frame_start(buf, i).is_some())
 }
 
 /// `id3v2Size(buf)`: the size of a leading `ID3v2` tag, 0 without one.
-pub(crate) fn id3v2_size(buf: &[u8]) -> usize {
+pub fn id3v2_size(buf: &[u8]) -> usize {
     if buf.len() < 10 || &buf[..3] != b"ID3" {
         return 0;
     }
@@ -98,12 +100,12 @@ pub(crate) fn id3v2_size(buf: &[u8]) -> usize {
 }
 
 /// `isMp3(head)`: the first bytes of a file are Layer III MPEG audio.
-pub(crate) fn is_mp3(head: &[u8]) -> bool {
+pub fn is_mp3(head: &[u8]) -> bool {
     find_frame_start(head, id3v2_size(head)).is_some()
 }
 
 /// `mp3DurationSeconds(buf)`: the playing time of the whole frames in `buf`.
-pub(crate) fn duration_seconds(buf: &[u8]) -> f64 {
+pub fn duration_seconds(buf: &[u8]) -> f64 {
     let mut at = find_frame_start(buf, id3v2_size(buf));
     let mut seconds = 0.0;
     while let Some(i) = at {
@@ -123,17 +125,17 @@ pub(crate) fn duration_seconds(buf: &[u8]) -> f64 {
 
 /// `Mp3ChunkWindow`: the bytes to fetch for one chunk.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct ChunkWindow {
-    pub(crate) offset: u64,
+pub struct ChunkWindow {
+    pub offset: u64,
     /// The nominal chunk plus the alignment slack, clipped to the file.
-    pub(crate) length: u64,
-    pub(crate) is_last: bool,
+    pub length: u64,
+    pub is_last: bool,
 }
 
 /// `mp3ChunkWindow(totalBytes, chunkBytes, index)`. A chunk boundary is the
 /// first frame start at or after `index * chunk_bytes`, so adjacent chunks
 /// share it exactly.
-pub(crate) fn chunk_window(total_bytes: u64, chunk_bytes: u64, index: u64) -> ChunkWindow {
+pub fn chunk_window(total_bytes: u64, chunk_bytes: u64, index: u64) -> ChunkWindow {
     let offset = index * chunk_bytes;
     let is_last = offset + chunk_bytes >= total_bytes;
     let slack = if is_last { 0 } else { ALIGN_SLACK_BYTES };
@@ -145,13 +147,13 @@ pub(crate) fn chunk_window(total_bytes: u64, chunk_bytes: u64, index: u64) -> Ch
 }
 
 /// `mp3ChunkCount(totalBytes, chunkBytes)`.
-pub(crate) fn chunk_count(total_bytes: u64, chunk_bytes: u64) -> u64 {
+pub fn chunk_count(total_bytes: u64, chunk_bytes: u64) -> u64 {
     total_bytes.div_ceil(chunk_bytes).max(1)
 }
 
 /// `alignMp3Chunk(window, chunkBytes, { index, isLast })`: the whole frames
 /// of a fetched window.
-pub(crate) fn align_chunk(window: &[u8], chunk_bytes: u64, index: u64, is_last: bool) -> &[u8] {
+pub fn align_chunk(window: &[u8], chunk_bytes: u64, index: u64, is_last: bool) -> &[u8] {
     // The first chunk may open with an ID3v2 tag; later ones begin mid-stream.
     let from = if index == 0 { id3v2_size(window) } else { 0 };
     let Some(start) = find_frame_start(window, from) else {
@@ -169,12 +171,12 @@ pub(crate) fn align_chunk(window: &[u8], chunk_bytes: u64, index: u64, is_last: 
 }
 
 #[cfg(test)]
-pub(crate) mod tests {
+mod tests {
     use super::*;
 
     /// `frames` MPEG-1 Layer III frames at 128 kbps, 44.1 kHz: 417 bytes and
     /// 1152 samples each (the meet-api workflow test's fixture).
-    pub(crate) fn mp3(frames: usize) -> Vec<u8> {
+    fn mp3(frames: usize) -> Vec<u8> {
         let mut out = vec![0; frames * 417];
         for i in 0..frames {
             out[i * 417..i * 417 + 4].copy_from_slice(&[0xff, 0xfb, 0x90, 0x00]);
