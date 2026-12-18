@@ -312,7 +312,7 @@ export function ReviewDetail({ review, nameOf, onClose, readOnly = false }: Read
                 variant={mode === 'rejected' ? 'destructive' : 'default'}
                 className="ml-1 !px-3"
                 disabled={decide.isPending}
-                title="Ctrl+Enter"
+                title="Ctrl+Enter" // i18n-ignore: keyboard shortcut
                 data-needs-note={noteRequired(mode) ? 'true' : undefined}
               >
                 {decide.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
