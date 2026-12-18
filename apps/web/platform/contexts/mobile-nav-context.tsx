@@ -21,7 +21,6 @@ interface MobileNavStateContextType {
   moduleInfo: ModuleInfo | null;
   showWeldAgent: boolean;
   weldAgentWidth: number;
-  weldAgentLastPath: string | null;
   weldAgentPrefill: string | null;
   headerVariant: HeaderVariant;
   weldAgentSkipAnimation: boolean;
@@ -35,7 +34,6 @@ interface MobileNavActionsContextType {
   setShowWeldAgent: (show: boolean) => void;
   toggleWeldAgent: () => void;
   setWeldAgentWidth: (width: number) => void;
-  setWeldAgentLastPath: (path: string | null) => void;
   setWeldAgentPrefill: (text: string | null) => void;
   setHeaderVariant: (variant: HeaderVariant) => void;
   setWeldAgentSkipAnimation: (skip: boolean) => void;
@@ -56,7 +54,6 @@ export function MobileNavProvider({ children }: Readonly<{ children: React.React
   // synchronously on mount, so the panel survives navigation with no flash or layout shift.
   const [showWeldAgent, setShowWeldAgentInternal] = useWeldAgentDrawerOpen();
   const [weldAgentWidthState, setWeldAgentWidthState] = useState(DEFAULT_WELDAGENT_WIDTH);
-  const [weldAgentLastPathState, setWeldAgentLastPathState] = useState<string | null>(null);
   const [weldAgentPrefillState, setWeldAgentPrefillState] = useState<string | null>(null);
   const [headerVariantState, setHeaderVariantState] = useState<HeaderVariant>('default');
   // If we're restoring an already-open panel, suppress the slide-in animation on the very first paint
@@ -144,10 +141,6 @@ export function MobileNavProvider({ children }: Readonly<{ children: React.React
     setWeldAgentWidthState(width);
   }, []);
 
-  const setWeldAgentLastPath = useCallback((path: string | null) => {
-    setWeldAgentLastPathState(path);
-  }, []);
-
   const setWeldAgentPrefill = useCallback((text: string | null) => {
     setWeldAgentPrefillState(text);
   }, []);
@@ -161,13 +154,13 @@ export function MobileNavProvider({ children }: Readonly<{ children: React.React
   }, []);
 
   const stateValue = React.useMemo(
-    () => ({ isOpen: isOpenState, moduleMenuItems: moduleMenuItemsState, moduleInfo: moduleInfoState, showWeldAgent, weldAgentWidth: weldAgentWidthState, weldAgentLastPath: weldAgentLastPathState, weldAgentPrefill: weldAgentPrefillState, headerVariant: headerVariantState, weldAgentSkipAnimation: weldAgentSkipAnimationState }),
-    [isOpenState, moduleMenuItemsState, moduleInfoState, showWeldAgent, weldAgentWidthState, weldAgentLastPathState, weldAgentPrefillState, headerVariantState, weldAgentSkipAnimationState]
+    () => ({ isOpen: isOpenState, moduleMenuItems: moduleMenuItemsState, moduleInfo: moduleInfoState, showWeldAgent, weldAgentWidth: weldAgentWidthState, weldAgentPrefill: weldAgentPrefillState, headerVariant: headerVariantState, weldAgentSkipAnimation: weldAgentSkipAnimationState }),
+    [isOpenState, moduleMenuItemsState, moduleInfoState, showWeldAgent, weldAgentWidthState, weldAgentPrefillState, headerVariantState, weldAgentSkipAnimationState]
   );
 
   const actionsValue = React.useMemo(
-    () => ({ setIsOpen, toggleOpen, setModuleMenuItems, setModuleInfo, setShowWeldAgent, toggleWeldAgent, setWeldAgentWidth, setWeldAgentLastPath, setWeldAgentPrefill, setHeaderVariant, setWeldAgentSkipAnimation }),
-    [setIsOpen, toggleOpen, setModuleMenuItems, setModuleInfo, setShowWeldAgent, toggleWeldAgent, setWeldAgentWidth, setWeldAgentLastPath, setWeldAgentPrefill, setHeaderVariant, setWeldAgentSkipAnimation]
+    () => ({ setIsOpen, toggleOpen, setModuleMenuItems, setModuleInfo, setShowWeldAgent, toggleWeldAgent, setWeldAgentWidth, setWeldAgentPrefill, setHeaderVariant, setWeldAgentSkipAnimation }),
+    [setIsOpen, toggleOpen, setModuleMenuItems, setModuleInfo, setShowWeldAgent, toggleWeldAgent, setWeldAgentWidth, setWeldAgentPrefill, setHeaderVariant, setWeldAgentSkipAnimation]
   );
 
   return (

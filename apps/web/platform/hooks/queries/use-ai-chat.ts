@@ -1,17 +1,17 @@
 /**
  * WeldAgent chat — client state + streaming send.
  *
- * Holds the in-memory conversation for one open of the agent panel and streams
- * the assistant reply token-by-token from `POST /api/ai/chat/stream` (the server
- * is stateless and routes through the Cloudflare AI Gateway). No persistence —
- * closing the panel / starting a new conversation clears it.
+ * Holds the in-memory conversation and streams the assistant reply
+ * token-by-token from `POST /api/ai/chat/stream` (the server is stateless).
+ * The conversation lives in a `ChatStore`: one per hook unless the caller
+ * passes its own, which can outlive the component (see `createChatStore`).
  *
  * Streaming can't go through the typed app-api client (it parses JSON), so this
  * does a direct `fetch` with the Clerk token and reads the `text/plain` body
  * incrementally.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useAuth } from '@/lib/auth';
 import { apiUrl } from '@/lib/api/public-env';
 import { randomSuffix } from '@/lib/random';
@@ -26,6 +26,46 @@ export interface ChatMessage {
 
 /** `credits` → wallet empty (402); `generic` → anything else. */
 export type ChatError = 'credits' | 'generic' | null;
+
+interface ChatState {
+  messages: ChatMessage[];
+  isSending: boolean;
+  error: ChatError;
+}
+
+/**
+ * Where a chat keeps its conversation and the reply streaming in. A store
+ * created outside a component outlives it: the reply keeps streaming in while
+ * the component is unmounted, and the next mount shows the conversation as it
+ * stands (the WeldAgent panel, which remounts when the page moves to another
+ * module).
+ */
+export interface ChatStore {
+  getState: () => ChatState;
+  update: (change: (state: ChatState) => ChatState) => void;
+  subscribe: (listener: () => void) => () => void;
+  /** The reply streaming in; aborting it stops the reply. */
+  controller: AbortController | null;
+}
+
+export function createChatStore(messages: ChatMessage[] = []): ChatStore {
+  let state: ChatState = { messages, isSending: false, error: null };
+  const listeners = new Set<() => void>();
+  return {
+    controller: null,
+    getState: () => state,
+    update: (change) => {
+      state = change(state);
+      listeners.forEach((listener) => listener());
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+}
 
 interface UseWeldAgentChatOptions {
   /** Extra system context (e.g. the entity the user is viewing). */
@@ -53,6 +93,8 @@ interface UseWeldAgentChatOptions {
    * Runs fire-and-forget (see `onUserMessage`).
    */
   onAssistantMessage?: (content: string) => void | Promise<void>;
+  /** Keep the conversation here instead of in the component (see `ChatStore`). */
+  store?: ChatStore;
 }
 
 function newId(): string {
@@ -68,12 +110,19 @@ export function useWeldAgentChat({
   initialMessages,
   onUserMessage,
   onAssistantMessage,
+  store,
 }: UseWeldAgentChatOptions = {}) {
   const { getToken } = useAuth();
-  const [messages, setMessages] = useState<ChatMessage[]>(initialMessages ?? []);
-  const [error, setError] = useState<ChatError>(null);
-  const [isSending, setIsSending] = useState(false);
-  const abortRef = useRef<AbortController | null>(null);
+  const [ownStore] = useState(() => createChatStore(initialMessages));
+  const chat = store ?? ownStore;
+  const { messages, isSending, error } = useSyncExternalStore(chat.subscribe, chat.getState);
+  const setMessages = useCallback(
+    (next: ChatMessage[] | ((prev: ChatMessage[]) => ChatMessage[])) =>
+      chat.update((s) => ({ ...s, messages: typeof next === 'function' ? next(s.messages) : next })),
+    [chat],
+  );
+  const setError = useCallback((next: ChatError) => chat.update((s) => ({ ...s, error: next })), [chat]);
+  const setIsSending = useCallback((next: boolean) => chat.update((s) => ({ ...s, isSending: next })), [chat]);
   // The selection moves while the chat is open: send where the user is now.
   const contextRef = useRef(context);
   contextRef.current = context;
@@ -87,7 +136,7 @@ export function useWeldAgentChat({
   // Seed / re-seed when loaded history arrives (e.g. opening a saved chat).
   useEffect(() => {
     if (initialMessages) setMessages(initialMessages);
-  }, [initialMessages]);
+  }, [initialMessages, setMessages]);
 
   /** Stream one turn. `history` already includes the triggering user message. */
   const streamTurn = useCallback(
@@ -99,7 +148,7 @@ export function useWeldAgentChat({
       setMessages((prev) => [...prev, { id: assistantId, role: 'assistant', content: '' }]);
 
       const controller = new AbortController();
-      abortRef.current = controller;
+      chat.controller = controller;
 
       try {
         const token = await getToken();
@@ -152,15 +201,18 @@ export function useWeldAgentChat({
           void Promise.resolve(onAssistantMessageRef.current?.(acc)).catch(() => {});
         }
       } catch (err) {
-        if ((err as { name?: string })?.name === 'AbortError') return;
-        setError('generic'); // i18n-ignore: error code
+        // Keep what arrived, but not a bubble that never got any text.
         setMessages((prev) => prev.filter((m) => m.id !== assistantId || m.content.length > 0));
+        if ((err as { name?: string })?.name !== 'AbortError') setError('generic'); // i18n-ignore: error code
       } finally {
-        setIsSending(false);
-        abortRef.current = null;
+        // After a reset a newer turn may own the store already.
+        if (chat.controller === controller) {
+          chat.controller = null;
+          setIsSending(false);
+        }
       }
     },
-    [getToken, model, system, agentId],
+    [getToken, model, system, agentId, chat, setMessages, setError, setIsSending],
   );
 
   const sendMessage = useCallback(
@@ -173,7 +225,7 @@ export function useWeldAgentChat({
       void Promise.resolve(onUserMessageRef.current?.(text)).catch(() => {});
       void streamTurn(history);
     },
-    [isSending, messages, streamTurn],
+    [isSending, messages, setMessages, streamTurn],
   );
 
   /** Re-send after an error: the failed assistant bubble was already dropped, so
@@ -186,16 +238,14 @@ export function useWeldAgentChat({
   }, [isSending, messages, streamTurn]);
 
   const reset = useCallback(() => {
-    abortRef.current?.abort();
-    setMessages([]);
-    setError(null);
-    setIsSending(false);
-  }, []);
+    chat.controller?.abort();
+    chat.update(() => ({ messages: [], error: null, isSending: false }));
+  }, [chat]);
 
   /** Interrupt a reply that is still streaming, keeping what arrived so far. */
   const stop = useCallback(() => {
-    abortRef.current?.abort();
-  }, []);
+    chat.controller?.abort();
+  }, [chat]);
 
   return { messages, sendMessage, retry, reset, stop, isSending, error };
 }

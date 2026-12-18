@@ -18,7 +18,7 @@ import { InlineTextEditor } from '@/components/shared/inline-text-editor';
 import { AssistantMessage, TypingIndicator, UserMessage } from './chat/chat-message';
 import { QuestionCard } from './chat/question-card';
 import { ChatVisualActionsProvider, usePrefillComposer } from './visuals/visual-actions-context';
-import { messagesToRemember, panelSessionAtom } from './panel-session';
+import { panelChat, panelSessionAtom } from './panel-session';
 import { getTranslations } from '@/lib/i18n';
 import { usePathname } from '@/lib/router';
 import { cn } from '@/lib/utils';
@@ -35,8 +35,6 @@ interface WeldAgentPanelProps {
   width?: number;
   disableAnimation?: boolean;
   className?: string;
-  forceNewConversation?: boolean;
-  onNewConversationCreated?: () => void;
   prefillText?: string | null;
   onPrefillConsumed?: () => void;
 }
@@ -100,8 +98,6 @@ export function WeldAgentPanel({
   width = FLOATING_DRAWER_WIDTH,
   disableAnimation = false,
   className,
-  forceNewConversation = false,
-  onNewConversationCreated,
   prefillText,
   onPrefillConsumed,
 }: Readonly<WeldAgentPanelProps>) {
@@ -109,55 +105,26 @@ export function WeldAgentPanel({
   const pathname = usePathname();
   const { data: agents = [], isSuccess: agentsLoaded } = useAgents();
   const { data: betaAppCodes } = useBetaAppCodes();
-  // The agent and the conversation outlive the panel: it unmounts on close.
+  // The agent and the conversation outlive the panel: it unmounts on close and
+  // remounts on another module's page.
   const [session, setSession] = useAtom(panelSessionAtom);
   const selectedAgent = agents.find((a) => a.id === session.agentId) ?? null;
   // An agent that was deleted (or is no longer visible) falls back to WeldAgent.
   const selectedAgentId = selectedAgent || !agentsLoaded ? session.agentId : '';
-  const [restored] = useState(() => session.messages);
 
   const chatContext = useMemo(() => chatContextOf(entityContext), [entityContext]);
   const openSheet = chatContext?.sheet;
-  const { messages, sendMessage, retry, reset, stop, isSending, error } = useWeldAgentChat({
+  const { messages, sendMessage, retry, reset, isSending, error } = useWeldAgentChat({
     system: entityContext?.customSystemPrompt,
     agentId: selectedAgentId || null,
     context: chatContext,
-    initialMessages: restored,
+    store: panelChat,
   });
-
-  // Remember the conversation, so a reopened panel picks it up: once a reply
-  // has finished, and again when the panel closes (which ends a reply that is
-  // still streaming in, keeping what arrived).
-  const latestMessages = useRef(messages);
-  latestMessages.current = messages;
-  useEffect(() => {
-    if (isSending) return;
-    const remembered = messagesToRemember(messages);
-    setSession((prev) => (prev.messages === remembered ? prev : { ...prev, messages: remembered }));
-  }, [messages, isSending, setSession]);
-  useEffect(
-    () => () => {
-      stop();
-      const remembered = messagesToRemember(latestMessages.current);
-      setSession((prev) => ({ ...prev, messages: remembered }));
-    },
-    [stop, setSession],
-  );
 
   const [input, setInput] = useState('');
   // "Ask about this" on a visual puts the follow-up in the composer.
   const { ask: askAboutVisual, composerRef } = usePrefillComposer(setInput);
   const scrollEndRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (isOpen && forceNewConversation) {
-      reset();
-      setInput('');
-      setSession((prev) => ({ ...prev, title: '' }));
-      onNewConversationCreated?.();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, forceNewConversation]);
 
   useEffect(() => {
     if (prefillText) {
@@ -181,7 +148,7 @@ export function WeldAgentPanel({
   );
 
   const switchAgent = (id: string) => {
-    setSession({ agentId: id, messages: [], title: '' });
+    setSession({ agentId: id, title: '' });
     reset();
     setInput('');
   };
