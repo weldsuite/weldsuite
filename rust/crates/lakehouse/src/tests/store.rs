@@ -41,6 +41,7 @@ async fn the_catalog_keeps_namespaces_and_tables_and_swaps_only_from_the_current
     let catalog = lake.lake.catalog();
     let panel = NamespaceIdent::new("panel".to_owned());
     let analytics = NamespaceIdent::new("analytics".to_owned());
+    // In name order.
     assert_eq!(
         catalog.list_namespaces(None).await.expect("namespaces"),
         [analytics.clone(), panel.clone()]

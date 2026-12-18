@@ -643,7 +643,10 @@ impl Catalog for PgCatalog {
                 }
             }
         }
-        Ok(out.into_iter().collect())
+        // In name order, as `list_tables` lists tables.
+        let mut out: Vec<NamespaceIdent> = out.into_iter().collect();
+        out.sort_by_key(NamespaceIdent::to_url_string);
+        Ok(out)
     }
 
     async fn create_namespace(
