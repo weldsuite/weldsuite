@@ -708,8 +708,13 @@ function withFacts(base: string, facts: Array<string | number | undefined>): str
 /** One event as text: `event evt_1 "Weekly sync" (2026-12-17T10:30 – 2026-12-17T11:00, WeldMeet)`. */
 function eventText(item: EventItem): string {
   const id = item.id ? ` ${item.id}` : '';
-  const when = item.allDay ? `${item.start} all day` : item.end ? `${item.start} – ${item.end}` : item.start;
-  return withFacts(`event${id} "${item.title}"`, [when, item.location]);
+  return withFacts(`event${id} "${item.title}"`, [eventWhen(item), item.location]);
+}
+
+/** When an event is: `start all day`, `start – end`, or the start alone. */
+function eventWhen(item: EventItem): string {
+  if (item.allDay) return `${item.start} all day`;
+  return item.end ? `${item.start} – ${item.end}` : item.start;
 }
 
 /** One ticket as text: `ticket tkt_1 #1042 "Printer jammed" (open, urgent, Acme BV)`. */
@@ -732,8 +737,13 @@ function invoiceText(item: InvoiceItem): string {
 
 /** One pipeline stage as text: `Proposal 4 deals 48000 EUR`. */
 function stageText(stage: PipelineStage, currency: string | undefined): string {
-  const amount = stage.amount === undefined ? '' : currency ? ` ${stage.amount} ${currency}` : ` ${stage.amount}`;
-  return `${stage.name} ${stage.count} deals${amount}`;
+  return `${stage.name} ${stage.count} deals${stageAmount(stage.amount, currency)}`;
+}
+
+/** A stage's value after its deals: ` 48000 EUR`, ` 48000` without a currency, or nothing. */
+function stageAmount(amount: number | undefined, currency: string | undefined): string {
+  if (amount === undefined) return '';
+  return currency ? ` ${amount} ${currency}` : ` ${amount}`;
 }
 
 /** One progress bar as text: `Website relaunch 12/40 (Due 19 Dec)`. */

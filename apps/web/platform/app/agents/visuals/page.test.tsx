@@ -46,7 +46,28 @@ vi.mock('@/lib/router', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 const flag = vi.hoisted(() => ({ value: undefined as boolean | undefined }));
 vi.mock('@/hooks/queries/use-feature-flags-queries', () => ({ useFeatureFlagStatus: () => flag.value }));
 
+// The app rows the lists borrow read the signed-in person, the WeldBooks entity and preferences.
+vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: () => undefined }));
+vi.mock('@/hooks/use-current-entity-currency', () => ({
+  useCurrentEntityCurrency: () => ({
+    formatMoney: (amount: number, currency = 'EUR') => `${currency} ${amount}`,
+    currency: 'EUR',
+    entityCurrency: 'EUR',
+    locale: 'en-US',
+    entity: null,
+  }),
+}));
+vi.mock('@/hooks/queries/use-settings-queries', () => ({ useUserPreferences: () => ({ data: undefined }) }));
+vi.mock('@/lib/i18n/provider', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useI18n: () => ({ language: 'en' }),
+}));
+
 import ChatVisualsGalleryPage from './page';
+import { EXAMPLES, EXAMPLE_ORDER } from './examples';
+import { en } from '@weldsuite/i18n/locales/en';
+import { I18nProvider } from '@weldsuite/i18n/provider';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 beforeEach(() => {
   flag.value = true;
@@ -112,6 +133,23 @@ describe('the gallery', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Record cards' }));
     expect(within(interactive).queryAllByRole('button', { name: /Open / })).toHaveLength(0);
+  });
+
+  it.each(EXAMPLE_ORDER)('shows the %s example in every frame', (key) => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <I18nProvider initialLanguage="en">
+          <ChatVisualsGalleryPage />
+        </I18nProvider>
+      </QueryClientProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: en.common.ai.visuals.gallery.examples[key] }));
+    fireEvent.click(screen.getByRole('radio', { name: 'All widths' }));
+    const frames = screen.getAllByTestId('frame');
+    expect(frames).toHaveLength(6);
+    for (const frame of frames) {
+      expect(frame.querySelector(`figure[data-visual-type="${EXAMPLES[key].type}"]`)).not.toBeNull();
+    }
   });
 
   it('opens a visual the AI produced in the gallery', () => {

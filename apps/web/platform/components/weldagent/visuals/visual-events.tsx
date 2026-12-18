@@ -48,7 +48,8 @@ function place(item: EventItem, now: Date): Placed {
   const start = parseMoment(item.start);
   const allDay = item.allDay === true || isDateOnly(item.start);
   // Without an end a meeting runs an hour, as WeldMeet assumes; an all-day event the day.
-  const end = parseMoment(item.end) ?? (start ? new Date(start.getTime() + (allDay ? 24 : 1) * HOUR_MS) : null);
+  const hours = allDay ? 24 : 1;
+  const end = parseMoment(item.end) ?? (start ? new Date(start.getTime() + hours * HOUR_MS) : null);
   const live = !allDay && start !== null && end !== null && start <= now && now < end;
   return { item, start, end, allDay, live };
 }

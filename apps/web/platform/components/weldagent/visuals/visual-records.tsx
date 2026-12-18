@@ -39,7 +39,7 @@ import { useObjectPanel } from '@/components/object-panel/use-object-panel';
 import { resolveObjectPanel } from '@/components/object-panel/object-panel-registry';
 import type { ObjectType } from '@/components/object-panel/types';
 import type { EntitySheetType } from '@/components/entity-sheet/types';
-import { hasEntityTitleLookup, useEntityTitle } from '@/app/weldchat/hooks/use-entity-title';
+import { hasEntityTitleLookup, useEntityTitle, type EntityTitleStatus } from '@/app/weldchat/hooks/use-entity-title';
 import { companyLogoDomain, useCompanyLogo } from '@/lib/crm/company-logo';
 import { useChatVisualActions } from './visual-actions-context';
 
@@ -195,11 +195,12 @@ function textField(record: Readonly<Record<string, unknown>> | null | undefined,
 
 /** A website as a row shows it: `acme.nl`, without the scheme, `www.` or a trailing slash. */
 export function bareWebsite(url: string): string {
-  return url
+  let bare = url
     .trim()
     .replace(/^https?:\/\//i, '')
-    .replace(/^www\./i, '')
-    .replace(/\/+$/, '');
+    .replace(/^www\./i, '');
+  while (bare.endsWith('/')) bare = bare.slice(0, -1);
+  return bare;
 }
 
 /** Up to two initials: the capitalised words' (Lisa de Groot: LG), else the first letter. */
@@ -229,28 +230,47 @@ function CompanyLogoAvatar({ name, website, email }: Readonly<{ name: string; we
   return <RowAvatar name={name} src={logo} />;
 }
 
-function RecordRow({ item, labels }: Readonly<{ item: RecordItem; labels: RecordCardLabels }>) {
+/** What a row's name says on hover: open it, or why it can't be opened. */
+function rowTooltip(labels: RecordCardLabels, name: string, status: EntityTitleStatus | null): string {
+  if (status === 'forbidden') return labels.noAccess(name);
+  if (status === 'notfound') return labels.deleted(name);
+  return labels.open(name);
+}
+
+/** The record as it stands now: its live title and fields once the lookup answers, the AI's until then. */
+function useLiveRecord(item: RecordItem) {
   const { sampleRecords = false } = useChatVisualActions();
   const opener = useRecordOpener(item.entityType, item.id);
   const titleType = titleTypeOf(item.entityType);
   const lookedUp = !sampleRecords && titleType !== null && hasEntityTitleLookup(titleType);
   const { status, title, record } = useEntityTitle(titleType ?? 'task', lookedUp ? item.id : '');
-  const name = lookedUp && status === 'ok' && title ? title : item.label;
+  const found = lookedUp && status === 'ok';
   const unavailable = lookedUp && (status === 'forbidden' || status === 'notfound');
-  const openable = !sampleRecords && !unavailable && opener.canOpen;
+  return {
+    opener,
+    name: found && title ? title : item.label,
+    live: found ? record : null,
+    status: lookedUp ? status : null,
+    unavailable,
+    openable: !sampleRecords && !unavailable && opener.canOpen,
+  };
+}
 
-  const live = lookedUp && status === 'ok' ? record : null;
+/** A company's website and the AI's status; a person's email and job title. */
+function rowColumns(item: RecordItem, live: Readonly<Record<string, unknown>> | null | undefined) {
   const company = item.entityType === 'customer';
   const website = company ? textField(live, 'website') : undefined;
   const email = textField(live, 'email');
-  const avatarUrl = textField(live, 'avatarUrl');
   // The AI's one line stands in until the lookup answers (and in the gallery, which looks nothing up).
   const detail = (company ? website && bareWebsite(website) : email) || item.subtitle;
   const label = company ? item.status : textField(live, 'title') || item.status;
+  return { company, website, email, avatarUrl: textField(live, 'avatarUrl'), detail, label };
+}
 
-  let tooltip = labels.open(name);
-  if (lookedUp && status === 'forbidden') tooltip = labels.noAccess(name);
-  else if (status === 'notfound' && lookedUp) tooltip = labels.deleted(name);
+function RecordRow({ item, labels }: Readonly<{ item: RecordItem; labels: RecordCardLabels }>) {
+  const { opener, name, live, status, unavailable, openable } = useLiveRecord(item);
+  const { company, website, email, avatarUrl, detail, label } = rowColumns(item, live);
+  const tooltip = rowTooltip(labels, name, status);
 
   const nameClass = cn('min-w-0 flex-1 truncate text-left font-medium', unavailable && 'text-muted-foreground line-through');
 

@@ -671,13 +671,12 @@ fn visual_title(visual: &Value) -> String {
         return title.to_owned();
     }
     match visual["type"].as_str() {
-        Some("stats" | "records") => labels_of(&visual["items"], "label"),
+        Some("stats" | "records" | "progress") => labels_of(&visual["items"], "label"),
         Some("table") => labels_of(&visual["columns"], "label"),
         Some("tasks" | "events" | "activity") => labels_of(&visual["items"], "title"),
         Some("tickets" | "emails") => labels_of(&visual["items"], "subject"),
         Some("invoices") => labels_of(&visual["items"], "number"),
         Some("pipeline") => labels_of(&visual["stages"], "name"),
-        Some("progress") => labels_of(&visual["items"], "label"),
         _ => String::new(),
     }
 }
