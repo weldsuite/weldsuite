@@ -1,10 +1,11 @@
 //! The default WeldAgent's own lookups, beside the platform tools it shares
-//! with workspace agents (ADR AGENT-018):
+//! with workspace agents (ADR AGENT-018, AGENT-019):
 //!
-//! - `find_workspace_tools` and `read_workspace`: every read tool of the
-//!   workspace's MCP server, for the person chatting, with their own
-//!   permissions ([`crate::tools::workspace`]). Offered when the server
-//!   installed them.
+//! - `find_workspace_tools`, `read_workspace` and `change_workspace`: every
+//!   tool of the workspace's MCP server, for the person chatting, with their
+//!   own permissions ([`crate::tools::workspace`]). A change that deletes or
+//!   reaches outside the workspace runs only with `confirmed`, after the
+//!   person said yes. Offered when the server installed them.
 //! - `search_help` and `read_help_page`: the help center's guides
 //!   ([`super::help`]). Always offered; they read nothing of the workspace.
 //!
@@ -17,10 +18,11 @@ use serde_json::{Map, Value, json};
 
 use super::help;
 use crate::tools::ToolSpec;
-use crate::tools::workspace::{WorkspaceMember, workspace_reads};
+use crate::tools::workspace::{WorkspaceMember, workspace_tools as installed_tools};
 
 pub(super) const FIND_TOOLS: &str = "workspace.find_tools";
 pub(super) const READ_WORKSPACE: &str = "workspace.read";
+pub(super) const CHANGE_WORKSPACE: &str = "workspace.change";
 pub(super) const SEARCH_HELP: &str = "help.search";
 pub(super) const READ_HELP: &str = "help.read";
 
@@ -71,22 +73,23 @@ static HELP_TOOLS: LazyLock<[ToolSpec; 2]> = LazyLock::new(|| {
     ]
 });
 
-static WORKSPACE_TOOLS: LazyLock<[ToolSpec; 2]> = LazyLock::new(|| {
+static WORKSPACE_TOOLS: LazyLock<[ToolSpec; 3]> = LazyLock::new(|| {
     [
         ToolSpec {
             id: FIND_TOOLS,
             name: "find_workspace_tools",
-            description: "Find the tools that read the user's workspace: CRM, helpdesk, mail, calendar, projects and tasks, files, chat, \
-                knowledge, accounting, analytics, domains, social, workspace members and settings, and the workspace's own apps. \
-                Only tools this user may use, and only ones that read. Gives each tool's name, what it does and its input schema; \
-                call one with read_workspace.",
+            description: "Find the tools that read or change the user's workspace: CRM, helpdesk, mail, calendar, projects and tasks, \
+                files, chat, knowledge, accounting, analytics, domains, social, workspace members and settings, and the workspace's \
+                own apps. Only tools this user may use. Gives each tool's name, whether it reads or writes (access), what it does \
+                and its input schema; asksFirst marks a write that needs the user's yes first. Call a read with read_workspace, \
+                a write with change_workspace.",
             required_permissions: &[],
             parameters: json!({
                 "type": "object",
                 "properties": {
                     "query": {
                         "type": "string",
-                        "description": "What to look up, in a few English words: the kind of record and what about it (\"workspace members\", \"open deals for a company\", \"unread emails\").",
+                        "description": "What to look up or do, in a few English words: the kind of record and what about it (\"workspace members\", \"open deals for a company\", \"update a contact\", \"create a ticket\").",
                     },
                     "limit": {
                         "type": "integer",
@@ -113,6 +116,27 @@ static WORKSPACE_TOOLS: LazyLock<[ToolSpec; 2]> = LazyLock::new(|| {
                 "required": ["name"],
             }),
         },
+        ToolSpec {
+            id: CHANGE_WORKSPACE,
+            name: "change_workspace",
+            description: "Call one write tool that find_workspace_tools gave (access: write), with arguments as its input schema \
+                describes: it creates, updates or deletes a record as the user. A tool marked asksFirst (it deletes or replaces \
+                data, or reaches outside the workspace) runs only with confirmed: true, after the user said yes to exactly that \
+                change in this chat. Answers with what changed, or why nothing did.",
+            required_permissions: &[],
+            parameters: json!({
+                "type": "object",
+                "properties": {
+                    "name": { "type": "string", "description": "The tool's name, as find_workspace_tools gave it." },
+                    "arguments": { "type": "object", "description": "The tool's arguments, as its input schema describes." },
+                    "confirmed": {
+                        "type": "boolean",
+                        "description": "true only when the user said yes to this change after you described it. Leave it out otherwise.",
+                    },
+                },
+                "required": ["name"],
+            }),
+        },
     ]
 });
 
@@ -121,13 +145,13 @@ pub(super) fn help_tools() -> impl Iterator<Item = &'static ToolSpec> {
     HELP_TOOLS.iter()
 }
 
-/// The workspace's read tools, when the server installed them.
+/// The workspace's tools, when the server installed them.
 pub(super) fn workspace_tools() -> impl Iterator<Item = &'static ToolSpec> {
-    let installed = workspace_reads().is_some();
+    let installed = installed_tools().is_some();
     WORKSPACE_TOOLS.iter().filter(move |_| installed)
 }
 
-/// The workspace's read tools whether or not the server installed them.
+/// The workspace's tools whether or not the server installed them.
 #[cfg(test)]
 pub(super) fn all_workspace_tools() -> impl Iterator<Item = &'static ToolSpec> {
     WORKSPACE_TOOLS.iter()
@@ -135,7 +159,14 @@ pub(super) fn all_workspace_tools() -> impl Iterator<Item = &'static ToolSpec> {
 
 /// Whether a tool is one of these lookups (not a platform tool).
 pub(super) fn is_lookup(id: &str) -> bool {
-    [FIND_TOOLS, READ_WORKSPACE, SEARCH_HELP, READ_HELP].contains(&id)
+    [
+        FIND_TOOLS,
+        READ_WORKSPACE,
+        CHANGE_WORKSPACE,
+        SEARCH_HELP,
+        READ_HELP,
+    ]
+    .contains(&id)
 }
 
 fn text_argument<'a>(args: &'a Map<String, Value>, key: &str) -> Result<&'a str, String> {
@@ -173,17 +204,18 @@ pub(super) async fn execute(
         READ_HELP => text_argument(args, "path")
             .and_then(help::read)
             .map(|guide| guide.to_string()),
-        FIND_TOOLS | READ_WORKSPACE => {
-            let (Some(reads), Some(member)) = (workspace_reads(), member) else {
-                return (
-                    json!({ "error": "The workspace can't be read here right now. Say you could not check it; do not guess." })
-                        .to_string(),
-                    false,
-                );
+        FIND_TOOLS | READ_WORKSPACE | CHANGE_WORKSPACE => {
+            let (Some(tools), Some(member)) = (installed_tools(), member) else {
+                let error = if id == CHANGE_WORKSPACE {
+                    "The workspace can't be changed here right now. Say nothing was changed."
+                } else {
+                    "The workspace can't be read here right now. Say you could not check it; do not guess."
+                };
+                return (json!({ "error": error }).to_string(), false);
             };
             if id == FIND_TOOLS {
                 match text_argument(args, "query") {
-                    Ok(query) => Ok(reads
+                    Ok(query) => Ok(tools
                         .find(
                             member,
                             query,
@@ -197,7 +229,13 @@ pub(super) async fn execute(
                 match text_argument(args, "name") {
                     Ok(name) => {
                         let tool_arguments = args.get("arguments").cloned().unwrap_or(Value::Null);
-                        reads.read(member, name, &tool_arguments).await
+                        if id == READ_WORKSPACE {
+                            tools.read(member, name, &tool_arguments).await
+                        } else {
+                            let confirmed =
+                                args.get("confirmed").and_then(Value::as_bool) == Some(true);
+                            tools.change(member, name, &tool_arguments, confirmed).await
+                        }
                     }
                     Err(error) => Err(error),
                 }
@@ -251,10 +289,18 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn without_the_workspace_reads_the_lookup_says_so() {
+    async fn without_the_workspace_tools_the_lookup_says_so() {
         let (answer, is_error) =
             execute(None, FIND_TOOLS, &json!({ "query": "workspace members" })).await;
         assert!(!is_error);
         assert!(answer.contains("can't be read here"));
+        let (answer, is_error) = execute(
+            None,
+            CHANGE_WORKSPACE,
+            &json!({ "name": "update_contact", "arguments": {} }),
+        )
+        .await;
+        assert!(!is_error);
+        assert!(answer.contains("Say nothing was changed"), "{answer}");
     }
 }

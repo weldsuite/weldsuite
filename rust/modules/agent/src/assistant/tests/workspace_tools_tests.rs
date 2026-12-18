@@ -1,13 +1,13 @@
-//! The workspace beyond the persona's own tools (AGENT-018): a stand-in for
-//! the server's MCP reads, installed for the process, records who asked what;
-//! and the help center, which needs no stand-in.
+//! The workspace beyond the persona's own tools (AGENT-018, AGENT-019): a
+//! stand-in for the server's MCP tools, installed for the process, records
+//! who asked what; and the help center, which needs no stand-in.
 
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use weldsuite_ports::BoxFuture;
 
 use super::*;
-use crate::tools::{WorkspaceMember, WorkspaceReads, install_workspace_reads};
+use crate::tools::{WorkspaceMember, WorkspaceTools, install_workspace_tools};
 
 /// One call the stand-in got: the user, their permissions, what was asked.
 type Asked = (String, Vec<String>, String);
@@ -26,7 +26,7 @@ impl FakeReads {
     }
 }
 
-impl WorkspaceReads for FakeReads {
+impl WorkspaceTools for FakeReads {
     fn find<'a>(
         &'a self,
         member: &'a WorkspaceMember,
@@ -48,6 +48,27 @@ impl WorkspaceReads for FakeReads {
         self.record(member, format!("read {name} {arguments}"));
         Box::pin(async { Ok("3 members: Ann, Bo, Cy".to_owned()) })
     }
+
+    /// As the server's: a delete waits for the person's yes.
+    fn change<'a>(
+        &'a self,
+        member: &'a WorkspaceMember,
+        name: &'a str,
+        arguments: &'a Value,
+        confirmed: bool,
+    ) -> BoxFuture<'a, Result<String, String>> {
+        self.record(member, format!("change {name} {arguments} {confirmed}"));
+        let waits = name.starts_with("delete_") && !confirmed;
+        Box::pin(async move {
+            if waits {
+                Err(format!(
+                    "Not done: {name} deletes or replaces data. Ask the user to confirm."
+                ))
+            } else {
+                Ok("Done.".to_owned())
+            }
+        })
+    }
 }
 
 /// The stand-in, installed once for the test process.
@@ -55,7 +76,7 @@ fn installed() -> Arc<FakeReads> {
     static FAKE: OnceLock<Arc<FakeReads>> = OnceLock::new();
     Arc::clone(FAKE.get_or_init(|| {
         let fake = Arc::new(FakeReads::default());
-        install_workspace_reads(Arc::clone(&fake) as Arc<dyn WorkspaceReads>);
+        install_workspace_tools(Arc::clone(&fake) as Arc<dyn WorkspaceTools>);
         fake
     }))
 }
@@ -120,6 +141,90 @@ async fn the_persona_finds_and_reads_a_workspace_tool_as_the_person() {
     let last = calls[2].body["messages"].to_string();
     assert!(last.contains("get_settings_members"), "{last}");
     assert!(last.contains("3 members: Ann, Bo, Cy"), "{last}");
+}
+
+#[tokio::test]
+async fn the_persona_changes_the_workspace_as_the_person_and_a_delete_waits_for_a_yes() {
+    let Some(tenant) = tenant() else { return };
+    let tools = installed();
+    let update = json!({ "id": "per_1", "jobTitle": "CFO" });
+    let delete = json!({ "id": "per_2" });
+    let fake = FakeProvider::new()
+        .reply_tool_call(
+            "change_workspace",
+            &json!({ "name": "update_contact", "arguments": update }),
+        )
+        .reply_tool_call(
+            "change_workspace",
+            &json!({ "name": "delete_contact", "arguments": delete }),
+        )
+        .reply_text("Shall I delete Bo Jansen?");
+    let user = "user_workspace_changer";
+    let router = app_as(
+        tenant.clone(),
+        Some(Ai::fake(config(), fake.clone())),
+        &[
+            "agents:read",
+            "weldagent:use",
+            "contacts:read",
+            "contacts:update",
+        ],
+        user,
+    );
+    let (status, text, _) = post(&router, "/ai/chat", &hello()).await;
+    assert_eq!(status, StatusCode::OK, "{text}");
+
+    let calls = fake.calls();
+    assert_eq!(calls.len(), 3);
+    assert!(
+        tool_names(&calls[0]).contains(&"change_workspace".to_owned()),
+        "{:?}",
+        tool_names(&calls[0])
+    );
+    let system = calls[0].body["messages"][0]["content"]
+        .as_str()
+        .unwrap_or_default()
+        .to_owned();
+    assert!(system.contains("MAKING CHANGES"), "{system}");
+    assert!(!system.contains("You only read"), "{system}");
+    // The update ran; the delete went back to the model to ask about.
+    let last = calls[2].body["messages"].to_string();
+    assert!(last.contains("Done."), "{last}");
+    assert!(last.contains("Not done: delete_contact"), "{last}");
+
+    // The person says yes; only now is the delete confirmed.
+    let fake = FakeProvider::new()
+        .reply_tool_call(
+            "change_workspace",
+            &json!({ "name": "delete_contact", "arguments": delete, "confirmed": true }),
+        )
+        .reply_text("Deleted Bo Jansen.");
+    let router = app_as(
+        tenant,
+        Some(Ai::fake(config(), fake.clone())),
+        &[
+            "agents:read",
+            "weldagent:use",
+            "contacts:read",
+            "contacts:update",
+        ],
+        user,
+    );
+    let (status, text, _) = post(&router, "/ai/chat", &hello()).await;
+    assert_eq!(status, StatusCode::OK, "{text}");
+
+    let asked = asked_by(&tools, user);
+    let changes: Vec<&str> = asked.iter().map(|(_, _, what)| what.as_str()).collect();
+    assert_eq!(
+        changes,
+        [
+            r#"change update_contact {"id":"per_1","jobTitle":"CFO"} false"#,
+            r#"change delete_contact {"id":"per_2"} false"#,
+            r#"change delete_contact {"id":"per_2"} true"#,
+        ]
+    );
+    // As the person, with their permissions.
+    assert!(asked[0].1.contains(&"contacts:update".to_owned()));
 }
 
 #[tokio::test]

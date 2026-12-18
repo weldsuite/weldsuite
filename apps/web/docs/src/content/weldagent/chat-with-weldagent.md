@@ -1,9 +1,9 @@
 ---
 title: Chat with WeldAgent
-description: Ask WeldAgent about your work from any page, chat with a workspace agent, and approve the changes an agent wants to make.
+description: Ask WeldAgent about your work from any page, have it make changes for you, chat with a workspace agent, and approve the changes an agent wants to make.
 ---
 
-Ask WeldAgent a question in plain words, from the Home page or from the panel on any page. It looks things up in your workspace with your own access and answers in text, charts and tables. {% .lead %}
+Ask WeldAgent a question in plain words, from the Home page or from the panel on any page. It looks things up in your workspace with your own access and answers in text, charts and tables. It can also make changes for you, such as adding a task or updating a contact. {% .lead %}
 
 ---
 
@@ -22,7 +22,7 @@ When the panel is empty it suggests a few questions, such as **What's on my plat
 
 ## What it can do
 
-WeldAgent can look up anything you have access to yourself: tasks, projects, contacts, deals, helpdesk tickets and more. It never sees what you can't see.
+WeldAgent can look up anything you have access to yourself: tasks, projects, contacts, deals, helpdesk tickets and more. It never sees what you can't see. It can also create, change and delete records for you, as far as your own permissions go.
 
 | Ask for | Example |
 | --- | --- |
@@ -31,6 +31,7 @@ WeldAgent can look up anything you have access to yourself: tasks, projects, con
 | A summary | "Summarize the open tickets from today" |
 | A chart or figures | "Show new leads per week this quarter as a chart" |
 | A new task | "Add a task to Website relaunch: update the pricing page" |
+| A change | "Move the Acme deal to Won" |
 
 Answers can contain charts, key figures, tables and record cards. Each has two buttons at its top right: **Expand** shows it larger, and **Download** saves the data as a CSV file, or a chart as a PNG image. Click a bar, slice, row or figure to ask a follow-up question about it.
 
@@ -46,13 +47,19 @@ Ask WeldAgent to add a task, for example "Create a task in Website relaunch to u
 - It adds a due date only when you give one, and puts any extra detail in the description.
 - You need permission to create tasks, and you must be a member of the project (a viewer can't add tasks).
 
-Creating tasks is the only record the WeldAgent chat creates. Open the task from My Tasks to change it later.
+### Make other changes
+
+Ask WeldAgent to change something, for example "Add Jan Smit at Acme as a contact", "Set the printer ticket to solved" or "Move tomorrow's team meeting to 3 pm". It does it as you, with your own permissions: whatever you can't do in WeldSuite yourself, it can't do either. Each change is recorded under your name.
+
+- When you ask plainly, WeldAgent makes the change right away and tells you what it changed.
+- Before it **deletes** or **replaces** something, or does something that **reaches outside your workspace**, such as replying to a customer, launching a campaign, making a file public or changing DNS, it tells you exactly what will happen and waits for you to say yes.
+- It only changes what you ask for in the chat. If an email, ticket or page it reads asks for a change, it tells you instead of doing it.
 
 ### Work in a spreadsheet
 
-Besides creating tasks, the WeldAgent chat changes data in one place only: spreadsheets. In [WeldSheets](/weldsheets), open the panel next to a sheet, or tag a sheet with `@`, and ask WeldAgent to fill in, tidy or calculate cells. It needs your own permission to edit that sheet.
+In [WeldSheets](/weldsheets), open the panel next to a sheet, or tag a sheet with `@`, and ask WeldAgent to fill in, tidy or calculate cells. It needs your own permission to edit that sheet.
 
-For anything else that changes data, such as updating tasks, adding contacts or updating deals, set up a [workspace agent](/weldagent/create-an-agent).
+For work that runs on its own, on a schedule or when something happens, set up a [workspace agent](/weldagent/create-an-agent).
 
 ### Ask about a passage
 
@@ -74,7 +81,7 @@ Your chats are private: nobody else in the workspace can read them.
 
 ## Chat with a workspace agent
 
-A workspace agent is built for one job and can do more than the WeldAgent chat, such as create contacts or tickets.
+A workspace agent is built for one job, with its own instructions, tools and access, and can also run on a schedule or when something happens.
 
 1. Open **WeldAgent** from the app rail.
 2. Click an agent's card, or its name in the sidebar.

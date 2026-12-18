@@ -188,7 +188,14 @@ async fn without_projects_or_the_create_permission_the_persona_only_reads() {
         let system = call.body["messages"][0]["content"]
             .as_str()
             .unwrap_or_default();
-        assert!(system.contains("You only read"), "{permissions:?}");
+        // Once a test installed the workspace's tools for the process, it may
+        // change the workspace through those instead; never by create_task.
+        let changes = tool_names(call).contains(&"change_workspace".to_owned());
+        assert_eq!(
+            system.contains("You only read"),
+            !changes,
+            "{permissions:?}"
+        );
         assert!(!system.contains("CREATING TASKS"), "{permissions:?}");
     }
 }
