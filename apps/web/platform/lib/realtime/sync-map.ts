@@ -673,6 +673,10 @@ export const platformSyncMap: EntitySyncMap = {
   panel_computed_property: inv(['weldpanel', 'computed-properties'], ['weldpanel', 'query']),
   panel_path_rule: inv(['weldpanel', 'path-rules'], ['weldpanel', 'query']),
   panel_group_type: inv(['weldpanel', 'group-types'], ['weldpanel', 'groups']),
+  // WeldCRM links (use-weldpanel-crm-links-queries.ts, ADR PANEL-017): a link
+  // changes the WeldCRM section, the WeldCRM person's and company's views, and
+  // the company in a group panel's header.
+  panel_crm_link: inv(['weldpanel', 'crm-links'], ['weldpanel', 'groups', 'profile']),
   panel_metric_tree: inv(['weldpanel', 'metric-trees']),
   // Collaboration and monitoring (use-weldpanel-collab-queries.ts). Domains
   // sit under the project detail.

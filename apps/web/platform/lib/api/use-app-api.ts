@@ -96,6 +96,7 @@ import { createWeldPanelApi } from '@weldsuite/app-api-client/domains/weldpanel'
 import { createWeldPanelAnalysisApi } from '@weldsuite/app-api-client/domains/weldpanel-analysis';
 import { createWeldPanelCollabApi } from '@weldsuite/app-api-client/domains/weldpanel-collab';
 import { createWeldPanelGroupsApi } from '@weldsuite/app-api-client/domains/weldpanel-groups';
+import { createWeldPanelCrmLinksApi } from '@weldsuite/app-api-client/domains/weldpanel-crm-links';
 import { createWeldPanelMonitorApi } from '@weldsuite/app-api-client/domains/weldpanel-monitor';
 import { createWeldFormsApi } from '@weldsuite/app-api-client/domains/weldforms';
 import { createWeldMergeApi } from '@weldsuite/app-api-client/domains/weldmerge';
@@ -306,6 +307,8 @@ export function useAppApi() {
       // and monitoring/data out (alerts, scheduled reports, exports, domains).
       weldpanelAnalysis: createWeldPanelAnalysisApi(panelClient),
       weldpanelGroups: createWeldPanelGroupsApi(panelClient),
+      // WeldPanel users and groups ↔ WeldCRM people and companies (ADR PANEL-017).
+      weldpanelCrmLinks: createWeldPanelCrmLinksApi(panelClient),
       weldpanelCollab: createWeldPanelCollabApi(panelClient),
       weldpanelMonitor: createWeldPanelMonitorApi(panelClient),
       // WeldMerge (merge-api): issues, pull requests, git provider connections.

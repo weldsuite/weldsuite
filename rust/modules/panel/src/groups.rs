@@ -7,20 +7,19 @@
 //!   GET    /:type/:key   → profile, recent events, members, the WeldCRM company (`?projectId&days`)
 //!   DELETE /:type/:key   → deletes the profile (`panel_people:delete`, `?projectId`)
 //!
-//! The WeldCRM company is looked up only for callers who can read companies
-//! (`companies:read`, own companies unless `companies:scope:all`). Group
-//! profiles are tracked visitor-side data, like people: they never go on
-//! the entity bus (EVT-005).
+//! The WeldCRM company is the group's link or automatic match
+//! ([`crate::crm_links`], ADR PANEL-017), looked up only for callers who can
+//! read companies (`companies:read`, own companies unless
+//! `companies:scope:all`). Group profiles are tracked visitor-side data,
+//! like people: they never go on the entity bus (EVT-005); deleting one
+//! deletes its link row too.
 
-use std::sync::{Arc, LazyLock};
+use std::sync::Arc;
 
 use axum::extract::{Path, RawQuery, State};
 use axum::response::{IntoResponse, Response};
-use regex::Regex;
-use sea_orm::sea_query::{Expr, Func};
-use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySelect};
+use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
-use weldsuite_catalogs::permission_keys::{COMPANIES_READ, COMPANIES_SCOPE_ALL};
 use weldsuite_db::orm;
 use weldsuite_kit::{ApiError, Data, List, NoContent, Pagination};
 use weldsuite_panel_domain::js;
@@ -30,9 +29,10 @@ use weldsuite_panel_domain::query::time::resolve_range;
 use weldsuite_panel_domain::query::{PanelQueryContext, PanelSqlQuery, Runner};
 use weldsuite_panel_domain::schemas::{DateRange, PanelFilter};
 use weldsuite_permissions::Permissions;
-use weldsuite_schema::tenant::{companies, panel_group_types};
+use weldsuite_schema::tenant::panel_group_types;
 use weldsuite_zod::{Hook, Keys, N, S, Z};
 
+use crate::crm_match::{CrmKind, CrmScope, crm_scope, match_value};
 use crate::people::events_from;
 use crate::project_state::{
     DeleteGroupInput, Group, ListGroupsInput, PanelProjectState, ProjectRef,
@@ -45,7 +45,6 @@ use crate::{Caller, PanelState, unexpected};
 
 const RECENT_EVENTS: i64 = 25;
 const TOP_MEMBERS: i64 = 50;
-const CRM_CANDIDATES: u64 = 20;
 const DAY_MS: i64 = 86_400_000;
 
 /// A recent event that is worth a line in a feed: not a page leave or an identity link.
@@ -153,7 +152,10 @@ fn group_params(group_type: &str, key: &str) -> Result<(String, String), Box<Res
     ))
 }
 
-async fn require_project(caller: &Caller, project_id: &str) -> Result<(), Box<Response>> {
+pub(crate) async fn require_project(
+    caller: &Caller,
+    project_id: &str,
+) -> Result<(), Box<Response>> {
     match live_project(caller, project_id).await {
         Ok(Some(_)) => Ok(()),
         Ok(None) => Err(Box::new(
@@ -175,7 +177,7 @@ fn display_name(properties: &Map<String, Value>) -> Option<String> {
 }
 
 /// `toGroupDto`.
-fn group_dto(group: &Group) -> Value {
+pub(crate) fn group_dto(group: &Group) -> Value {
     json!({
         "groupType": group.group_type,
         "groupKey": group.group_key,
@@ -261,24 +263,6 @@ pub(crate) async fn list(
 // Profile
 // ---------------------------------------------------------------------------
 
-/// How the caller may see WeldCRM companies: `None` without
-/// `companies:read`, else only their own unless `companies:scope:all`.
-struct CrmLookup {
-    owner_scope: Option<String>,
-}
-
-fn crm_lookup_for(caller: &Caller, permissions: &Permissions) -> Option<CrmLookup> {
-    if !permissions.has_any(&[COMPANIES_READ]) {
-        return None;
-    }
-    if permissions.has_any(&[COMPANIES_SCOPE_ALL]) {
-        return Some(CrmLookup { owner_scope: None });
-    }
-    (!caller.user_id.is_empty()).then(|| CrmLookup {
-        owner_scope: Some(caller.user_id.clone()),
-    })
-}
-
 /// The last `days` days (today included), within the plan's retention.
 fn last_days(
     ctx: &PanelQueryContext,
@@ -297,7 +281,7 @@ fn last_days(
 
 /// `groupActivityQueries`: the group's recent events, its counts (events,
 /// people, first and last event) and its most recently seen people.
-fn group_activity_queries(
+pub(crate) fn group_activity_queries(
     ctx: &PanelQueryContext,
     group_type: &str,
     group_key: &str,
@@ -374,131 +358,6 @@ fn group_activity_queries(
     ])
 }
 
-static DOMAIN: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
-        .expect("a valid pattern")
-});
-
-/// `domainOf`: `acme.com` from `acme.com`, `https://www.acme.com/about` or
-/// `ceo@acme.com`; `None` when the value is none of those.
-pub(crate) fn domain_of(value: Option<&str>) -> Option<String> {
-    let text = js::trim(value.unwrap_or_default()).to_lowercase();
-    if text.is_empty() || text.chars().any(js::is_js_whitespace) {
-        return None;
-    }
-    let candidate = match text.rfind('@') {
-        Some(at) if !text.contains("://") => &text[at + 1..],
-        _ => text.as_str(),
-    };
-    let has_scheme = {
-        let mut chars = candidate.chars();
-        chars.next().is_some_and(|c| c.is_ascii_lowercase())
-            && candidate.split_once("://").is_some_and(|(scheme, _)| {
-                scheme.chars().all(|c| {
-                    c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, '+' | '.' | '-')
-                })
-            })
-    };
-    let url = if has_scheme {
-        candidate.to_owned()
-    } else {
-        format!("https://{candidate}")
-    };
-    let parsed = url::Url::parse(&url).ok()?;
-    let host = parsed.host_str()?;
-    let host = host.strip_prefix("www.").unwrap_or(host);
-    DOMAIN.is_match(host).then(|| host.to_owned())
-}
-
-/// `escapeLike`: `\`, `%` and `_` escaped with a backslash.
-fn escape_like(value: &str) -> String {
-    let mut out = String::with_capacity(value.len());
-    for c in value.chars() {
-        if matches!(c, '\\' | '%' | '_') {
-            out.push('\\');
-        }
-        out.push(c);
-    }
-    out
-}
-
-/// `(id, display_name, website, email)` of a company.
-type CompanyRow = (String, String, Option<String>, Option<String>);
-
-fn company_dto(company: &CompanyRow) -> Value {
-    json!({ "id": company.0, "name": company.1, "domain": domain_of(company.2.as_deref()) })
-}
-
-/// `matchCrmCompany`: a live company whose website host or email domain is
-/// the value's domain, else whose name or display name equals the value
-/// (case-insensitive). Oldest first on ties.
-async fn match_crm_company(
-    caller: &Caller,
-    value: &str,
-    lookup: &CrmLookup,
-) -> Result<Option<Value>, DbErr> {
-    let needle = js::trim(value);
-    if needle.is_empty() {
-        return Ok(None);
-    }
-    let db = orm(&caller.db);
-    // Live companies the caller may see, oldest first.
-    let live_companies = || {
-        let mut find = companies::Entity::find()
-            .select_only()
-            .columns([
-                companies::Column::Id,
-                companies::Column::DisplayName,
-                companies::Column::Website,
-                companies::Column::Email,
-            ])
-            .filter(companies::Column::DeletedAt.is_null());
-        if let Some(owner) = lookup.owner_scope.as_deref() {
-            find = find.filter(companies::Column::OwnerId.eq(owner));
-        }
-        find.order_by_asc(companies::Column::CreatedAt)
-            .order_by_asc(companies::Column::Id)
-    };
-    if let Some(domain) = domain_of(Some(needle)) {
-        let like = escape_like(&domain);
-        let candidates: Vec<CompanyRow> = live_companies()
-            .filter(
-                Condition::any()
-                    .add(companies::Column::Website.ilike(format!("%{like}%")))
-                    .add(companies::Column::Email.ilike(format!("%@{like}"))),
-            )
-            .limit(CRM_CANDIDATES)
-            .into_tuple()
-            .all(&db)
-            .await?;
-        let hit = candidates
-            .iter()
-            .find(|c| domain_of(c.2.as_deref()).as_deref() == Some(domain.as_str()))
-            .or_else(|| {
-                candidates.iter().find(|c| {
-                    c.3.is_some() && domain_of(c.3.as_deref()).as_deref() == Some(domain.as_str())
-                })
-            });
-        if let Some(hit) = hit {
-            return Ok(Some(company_dto(hit)));
-        }
-    }
-    let lower = needle.to_lowercase();
-    let lowered = |column: companies::Column| {
-        sea_orm::ExprTrait::eq(Func::lower(Expr::col(column)), lower.as_str())
-    };
-    let by_name: Option<CompanyRow> = live_companies()
-        .filter(
-            Condition::any()
-                .add(lowered(companies::Column::DisplayName))
-                .add(lowered(companies::Column::Name)),
-        )
-        .into_tuple()
-        .one(&db)
-        .await?;
-    Ok(by_name.as_ref().map(company_dto))
-}
-
 /// Which group's profile, over how many days.
 #[derive(Clone, Copy)]
 struct GroupAsked<'a> {
@@ -515,7 +374,7 @@ async fn load_group_profile(
     panel: &PanelState,
     deps: &QueryDeps,
     asked: GroupAsked<'_>,
-    crm: Option<&CrmLookup>,
+    crm: Option<&CrmScope>,
 ) -> Result<Option<Value>, Failure> {
     let GroupAsked {
         project_id,
@@ -574,20 +433,19 @@ async fn load_group_profile(
         }
     }
 
-    let match_value = match (&group, &match_property) {
-        (Some(group), Some(property)) => group.properties.get(property),
+    let match_with = match (&group, &match_property) {
+        (Some(group), Some(property)) => match_value(&group.properties, property),
         _ => None,
     };
-    let crm_company = match (crm, match_value) {
-        (Some(lookup), Some(Value::String(text))) => {
-            match_crm_company(caller, text, lookup).await?
-        }
-        (Some(lookup), Some(Value::Number(number))) => {
-            let text = js::number_text(number.as_f64().unwrap_or(f64::NAN));
-            match_crm_company(caller, &text, lookup).await?
-        }
-        _ => None,
-    };
+    let crm_company = crate::crm_links::group_company(
+        caller,
+        project_id,
+        group_type,
+        group_key,
+        match_with.as_deref(),
+        crm,
+    )
+    .await?;
 
     let group_json = match &group {
         Some(group) => group_dto(group),
@@ -644,7 +502,7 @@ pub(crate) async fn profile(
     if let Err(response) = require_project(&caller, &project_id).await {
         return *response;
     }
-    let crm = crm_lookup_for(&caller, &permissions);
+    let crm = crm_scope(&caller, &permissions, CrmKind::Company);
     let deps = QueryDeps::new(&caller, &state);
     let asked = GroupAsked {
         project_id: &project_id,
@@ -702,7 +560,20 @@ pub(crate) async fn remove(
         )
     };
     match deleted.await {
-        Ok(true) => NoContent.into_response(),
+        Ok(true) => {
+            match crate::crm_links::forget_group(
+                &caller.db,
+                &caller.workspace_id,
+                &project_id,
+                &group_type,
+                &group_key,
+            )
+            .await
+            {
+                Ok(_) => NoContent.into_response(),
+                Err(error) => unexpected(&error, "delete the group's CRM link"),
+            }
+        }
         Ok(false) => ApiError::not_found("Group", Some(&group_key)).into_response(),
         Err(failure) => failure.into_response(),
     }
@@ -711,23 +582,6 @@ pub(crate) async fn remove(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn reads_a_domain_from_a_host_a_url_or_an_email() {
-        assert_eq!(domain_of(Some("acme.com")).as_deref(), Some("acme.com"));
-        assert_eq!(
-            domain_of(Some("https://www.Acme.com/about")).as_deref(),
-            Some("acme.com")
-        );
-        assert_eq!(
-            domain_of(Some("ceo@acme.co.uk")).as_deref(),
-            Some("acme.co.uk")
-        );
-        assert_eq!(domain_of(Some("Acme Inc.")), None);
-        assert_eq!(domain_of(Some("acme")), None);
-        assert_eq!(domain_of(Some("")), None);
-        assert_eq!(domain_of(None), None);
-    }
 
     #[test]
     fn group_keys_refuse_control_characters() {

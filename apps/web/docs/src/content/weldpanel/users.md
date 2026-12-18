@@ -1,11 +1,11 @@
 ---
 title: Users and profiles
-description: Find the people who visit your site, read their profile and activity, see their website activity in WeldCRM, and erase a person on request.
+description: Find the people who visit your site, read their profile and activity, link them to WeldCRM people, see their website activity in WeldCRM, and erase a person on request.
 screenshots_todo:
   - file: weldpanel-users.png
     shows: The Users list with the search box, the cohort filter and identified and anonymous visitors
   - file: weldpanel-profile.png
-    shows: A user profile in its panel on the Overview tab with first and last seen, properties, anonymous ids and the WeldCRM button
+    shows: A user profile in its panel on the Overview tab with first and last seen, anonymous ids, the WeldCRM section with its person and Not this one, properties and the WeldCRM button
   - file: weldpanel-crm-website-activity.png
     shows: A WeldCRM person with the Website activity card showing last seen, recent activity and recordings
 ---
@@ -33,17 +33,31 @@ A person appears here once your site calls `identify()` for them, or your server
 
 Click a person to open their profile in a panel. It has three tabs:
 
-- **Overview**: the email, **First seen**, **Last seen**, **Events (90 days)**, the **User id**, the **Anonymous ids** linked to it (one per browser or device) and all **Properties**.
+- **Overview**: the email, **First seen**, **Last seen**, **Events (90 days)**, the **User id**, the **Anonymous ids** linked to it (one per browser or device), the **WeldCRM** person and all **Properties**.
 - **Activity**: their events of the last 90 days, newest first.
 - **Recordings**: their recorded visits. Click one to watch it.
 
-When a WeldCRM person has the same email as the profile, the WeldCRM button at the top of the panel (**Open in WeldCRM**) takes you to them.
+---
+
+## Link a user to a WeldCRM person
+
+WeldPanel finds the WeldCRM person a user belongs with by email: the oldest WeldCRM person with the profile's email, or else with it as an alternate email. The **WeldCRM** section on the **Overview** tab shows who it is and how they were found (**Same email address** or **Linked by hand**). **Open in WeldCRM** at the top of the panel takes you to them.
+
+If you can edit WeldCRM people, you can correct it there:
+
+- **Link** or **Change**: search WeldCRM and pick the person yourself.
+- **Not this one**: turn down a match that is wrong. The section then says who was turned down, and **Undo** brings the match back.
+- **Unlink**: remove a person you linked. The email match applies again.
+
+Nothing is written to WeldCRM. You only see WeldCRM people you are allowed to see there. Erasing the user removes their link too.
+
+Groups work the same way: a group's **Overview** tab shows the WeldCRM company it belongs with, found through the group type's WeldCRM match property (**Matched by domain or name**) or linked by hand.
 
 ---
 
 ## Website activity in WeldCRM
 
-When a WeldCRM person's email matches the email of a WeldPanel profile, the person's page shows a **Website activity** card:
+When a WeldCRM person has WeldPanel users, the person's page shows a **Website activity** card. Their users are the ones linked to them, and the ones whose email is the person's email or one of their alternate emails, unless that match was turned down or the user is linked to someone else. The card shows:
 
 - when they were last on your site;
 - their **Recent activity**, such as the pages they viewed;
@@ -53,6 +67,8 @@ When a WeldCRM person's email matches the email of a WeldPanel profile, the pers
 If they visited more than one of your projects, the card shows each project.
 
 The card only reads from WeldPanel. Nothing is written to WeldCRM, and no CRM person is created for a visitor. It shows when WeldPanel is installed and you can see user profiles. A person who never visited gets no card.
+
+A WeldCRM company has a **Product usage** tab the same way: the WeldPanel groups that belong with it, each with its events and people over the last 30 days, its recent activity and its most active people.
 
 ---
 

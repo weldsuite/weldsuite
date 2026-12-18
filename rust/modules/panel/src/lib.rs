@@ -71,6 +71,8 @@ mod annotations;
 mod cohorts;
 pub mod collector;
 mod comments;
+mod crm_links;
+mod crm_match;
 mod dashboards;
 mod definitions;
 mod domain;
@@ -165,7 +167,7 @@ pub use saved_routes::{
     path_rules_router, public_share_router, reports_router, share_links_router,
 };
 pub use visitor_routes::{
-    groups_router, heatmaps_router, live_router, people_router, sessions_router,
+    crm_links_router, groups_router, heatmaps_router, live_router, people_router, sessions_router,
 };
 
 /// What the project routes share.
