@@ -43,6 +43,12 @@ const profileFields = {
   key: z.string().min(1).max(255),
 };
 
+/** Not a control character (below U+0020, or DEL). */
+function isPrintable(ch: string): boolean {
+  const code = ch.codePointAt(0) ?? 0;
+  return code >= 0x20 && code !== 0x7f;
+}
+
 /** A group names its type, a user has none; a group key has no control characters. */
 function checkProfile(value: { kind: PanelCrmProfileKind; groupType?: string; key: string }, ctx: z.RefinementCtx): void {
   if (value.kind === 'group' && value.groupType === undefined) {
@@ -51,7 +57,7 @@ function checkProfile(value: { kind: PanelCrmProfileKind; groupType?: string; ke
   if (value.kind === 'person' && value.groupType !== undefined) {
     ctx.addIssue({ code: 'custom', path: ['groupType'], message: 'Only a group has a type' });
   }
-  if (value.kind === 'group' && ![...value.key].every((ch) => ch.charCodeAt(0) >= 0x20 && ch.charCodeAt(0) !== 0x7f)) {
+  if (value.kind === 'group' && ![...value.key].every(isPrintable)) {
     ctx.addIssue({ code: 'custom', path: ['key'], message: 'Not a valid group key' });
   }
 }
