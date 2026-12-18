@@ -870,9 +870,9 @@ MIT © WeldSuite
 
 For questions or issues:
 - Open an issue on [GitHub](https://github.com/weldcorporation/weldsuite/issues)
-- Email: support@weldsuite.com
+- Email: support@weldsuite.eu
 - Documentation: [Full Integration Guide](./INTEGRATION_GUIDE.md)
 
 ---
 
-Made with ❤️ by [WeldSuite](https://weldsuite.com)
+Made with ❤️ by [WeldSuite](https://weldsuite.eu)

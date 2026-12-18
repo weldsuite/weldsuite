@@ -11,12 +11,12 @@ use http::header::CONTENT_TYPE;
 use http::{HeaderMap, StatusCode};
 use sea_orm::sea_query::{Expr, OnConflict};
 use sea_orm::{
-    ActiveValue::Set, ColumnTrait, Condition, DbErr, EntityTrait, FromQueryResult, QueryFilter,
-    QuerySelect,
+    ActiveValue::Set, ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QuerySelect,
 };
 use serde::Serialize;
 use serde_json::{Map, Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
+use weldsuite_catalogs::{StoreAppStep, app_store};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::validation::{Issues, Presence, Text, js_trim, json_body};
 use weldsuite_kit::{ApiError, Created, Data};
@@ -24,7 +24,7 @@ use weldsuite_ports::{
     Identity, IdentityError, IdentityResult, NewInvitation, UserChanges, UserProfile, with_identity,
 };
 use weldsuite_schema::master::enums::MembershipStatus;
-use weldsuite_schema::master::{app_catalog, user_workspaces, workspaces};
+use weldsuite_schema::master::{user_workspaces, workspaces};
 use weldsuite_schema::tenant::{user_app_assignments, workspace_installed_apps};
 
 use crate::caller::OnboardingCaller;
@@ -579,216 +579,48 @@ async fn user_info(State(state): State<OnboardingState>, caller: OnboardingCalle
 
 // ── GET /available-apps ─────────────────────────────────────────────────────
 
-/// A static catalog entry (`FALLBACK_CATALOG`), in the workers' key order.
+/// An App Store listing as onboarding offers it.
 #[derive(Serialize)]
-struct FallbackApp {
+#[serde(rename_all = "camelCase")]
+struct OfferedApp {
     code: &'static str,
     name: &'static str,
     description: &'static str,
     icon: &'static str,
     category: &'static str,
     path: &'static str,
+    overview: &'static str,
+    features: &'static [String],
+    how_it_works: &'static [StoreAppStep],
+    version: &'static str,
+    provider: &'static str,
 }
 
-const fn app(
-    code: &'static str,
-    name: &'static str,
-    description: &'static str,
-    icon: &'static str,
-    category: &'static str,
-    path: &'static str,
-) -> FallbackApp {
-    FallbackApp {
-        code,
-        name,
-        description,
-        icon,
-        category,
-        path,
-    }
-}
-
-/// `FALLBACK_CATALOG`, copied from the workers.
-const FALLBACK_CATALOG: [FallbackApp; 13] = [
-    app(
-        "crm",
-        "CRM",
-        "Manage leads, contacts, and sales pipelines",
-        "Users",
-        "Sales & Marketing",
-        "/crm",
-    ),
-    app(
-        "projects",
-        "Projects",
-        "Project management and collaboration tools for teams, tasks, timelines, and deliverables",
-        "ClipboardList",
-        "Productivity",
-        "/projects",
-    ),
-    app(
-        "weldconnect",
-        "WeldConnect",
-        "Workspace workflow automation — triggers, actions, integrations, and execution monitoring",
-        "Zap",
-        "Productivity",
-        "/weldconnect",
-    ),
-    app(
-        "helpdesk",
-        "Helpdesk",
-        "Customer support ticketing system for managing customer inquiries and support requests",
-        "Headphones",
-        "Customer Support",
-        "/helpdesk",
-    ),
-    app(
-        "mail",
-        "Mail",
-        "Email management and communication platform for team collaboration and customer outreach",
-        "Mail",
-        "Communication",
-        "/mail",
-    ),
-    app(
-        "parcel",
-        "Parcel",
-        "Parcel tracking and shipping management for deliveries, returns, and carrier integrations",
-        "Package",
-        "Operations",
-        "/parcel",
-    ),
-    app(
-        "host",
-        "Host",
-        "Domain management and hosting services for websites and online presence",
-        "Globe",
-        "Infrastructure",
-        "/host",
-    ),
-    app(
-        "weldsheets",
-        "WeldSheets",
-        "Spreadsheets with Excel-compatible formulas, number formats and multiple sheets",
-        "FileSpreadsheet",
-        "Productivity",
-        "/weldsheets",
-    ),
-    app(
-        "welddocs",
-        "WeldDocs",
-        "Documents with rich formatting, pages, headers and footers, tables and live co-editing",
-        "FileText",
-        "Productivity",
-        "/welddocs",
-    ),
-    app(
-        "weldboard",
-        "WeldBoard",
-        "Online whiteboards with sticky notes, shapes, connectors, templates and live collaboration",
-        "StickyNote",
-        "Productivity",
-        "/weldboard",
-    ),
-    app(
-        "weldslides",
-        "WeldSlides",
-        "Presentations with themes, animations and transitions, presenter view, audience polls and live co-editing",
-        "Presentation",
-        "Productivity",
-        "/weldslides",
-    ),
-    app(
-        "weldpass",
-        "WeldPass",
-        "Team password manager with shared vaults, plus encrypted secret vaults for your apps synced to Cloudflare and Vercel",
-        "KeyRound",
-        "Infrastructure",
-        "/weldpass",
-    ),
-    app(
-        "weldhr",
-        "WeldHR",
-        "Employee records, onboarding, attendance, leave, coaching and evaluations, with a branded portal for your employees and clients",
-        "UsersRound",
-        "Operations",
-        "/weldhr",
-    ),
-];
-
-/// `fallbackCatalog(env)`: WeldBoard and WeldSlides only where they are offered.
-fn fallback_catalog(state: &OnboardingState) -> Vec<&'static FallbackApp> {
-    FALLBACK_CATALOG
+/// The apps the App Store lists (`weldsuite_catalogs::app_store`), WeldBoard
+/// and WeldSlides only where they are offered.
+async fn available_apps(
+    State(state): State<OnboardingState>,
+    _caller: OnboardingCaller,
+) -> Response {
+    let apps: Vec<OfferedApp> = app_store()
         .iter()
         .filter(|app| app.code != "weldboard" || state.board_offered)
         .filter(|app| app.code != "weldslides" || state.slides_offered)
-        .collect()
-}
-
-/// A published catalog row, mapped as the route maps it.
-#[derive(Serialize, FromQueryResult)]
-#[serde(rename_all = "camelCase")]
-struct CatalogApp {
-    code: String,
-    name: String,
-    description: Option<String>,
-    icon: Option<String>,
-    category: Option<String>,
-    path: Option<String>,
-    overview: Option<String>,
-    features: Option<Value>,
-    how_it_works: Option<Value>,
-    version: Option<String>,
-    provider: Option<String>,
-}
-
-async fn available_apps(
-    State(state): State<OnboardingState>,
-    caller: OnboardingCaller,
-) -> Response {
-    use app_catalog::Column;
-    let rows: Result<Vec<CatalogApp>, DbErr> = app_catalog::Entity::find()
-        .select_only()
-        .columns([
-            Column::Code,
-            Column::Name,
-            Column::Description,
-            Column::Icon,
-            Column::Category,
-            Column::Path,
-            Column::Overview,
-            Column::Features,
-            Column::HowItWorks,
-            Column::Version,
-            Column::Provider,
-        ])
-        .filter(Column::IsActive.eq(true))
-        .filter(Column::IsPublished.eq(true))
-        .into_model()
-        .all(&orm(&caller.master(&state)))
-        .await;
-    match rows {
-        Ok(rows) if !rows.is_empty() => {
-            let mapped: Vec<CatalogApp> = rows
-                .into_iter()
-                .map(|row| CatalogApp {
-                    version: Some(
-                        row.version
-                            .clone()
-                            .filter(|v| !v.is_empty())
-                            .unwrap_or_else(|| "1.0.0".to_owned()),
-                    ),
-                    ..row
-                })
-                .collect();
-            Data(mapped).into_response()
-        }
-        Ok(_) => Data(fallback_catalog(&state)).into_response(),
-        Err(error) => {
-            tracing::error!(%error, "onboarding: error getting available apps");
-            Data(fallback_catalog(&state)).into_response()
-        }
-    }
+        .map(|app| OfferedApp {
+            code: &app.code,
+            name: &app.name,
+            description: &app.description,
+            icon: &app.icon,
+            category: &app.category,
+            path: &app.path,
+            overview: &app.overview,
+            features: &app.features,
+            how_it_works: &app.how_it_works,
+            version: &app.version,
+            provider: &app.provider,
+        })
+        .collect();
+    Data(apps).into_response()
 }
 
 // ── POST /profile ───────────────────────────────────────────────────────────
@@ -1413,7 +1245,7 @@ async fn finalize(State(state): State<OnboardingState>, caller: OnboardingCaller
         return failed(&error);
     }
     if !selected.is_empty() {
-        install_selected_apps(&state, &caller, &master, &org, &user_id, &selected).await;
+        install_selected_apps(&state, &caller, &org, &user_id, &selected).await;
     }
     ok(json!({ "success": true }))
 }
@@ -1423,7 +1255,6 @@ async fn finalize(State(state): State<OnboardingState>, caller: OnboardingCaller
 async fn install_selected_apps(
     state: &OnboardingState,
     caller: &OnboardingCaller,
-    master: &weldsuite_db::PgPool,
     org: &str,
     user_id: &str,
     apps: &[String],
@@ -1435,22 +1266,13 @@ async fn install_selected_apps(
             return;
         }
     };
-    let on_request: Vec<String> = match app_catalog::Entity::find()
-        .select_only()
-        .column(app_catalog::Column::Code)
-        .filter(app_catalog::Column::RequiresApproval.eq(true))
-        .into_tuple()
-        .all(&orm(master))
-        .await
-    {
-        Ok(codes) => codes,
-        Err(error) => {
-            tracing::error!(%error, "onboarding: could not read the apps on request");
-            return;
-        }
+    let on_request = |code: &str| {
+        app_store()
+            .iter()
+            .any(|app| app.code == code && app.requires_approval)
     };
     let tenant = orm(&tenant);
-    for app in apps.iter().filter(|app| !on_request.contains(app)) {
+    for app in apps.iter().filter(|app| !on_request(app)) {
         if let Err(error) = install_app(&tenant, app, user_id).await {
             tracing::error!(%error, app, "onboarding: failed to install an app");
         }

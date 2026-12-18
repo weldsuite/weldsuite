@@ -3712,7 +3712,7 @@ export function InboxClient({
 
                   <span className="text-gray-500 dark:text-muted-foreground">{t.mail.inboxPage.senderWebsite}</span>
                   <button type="button" className="text-gray-900 dark:text-foreground flex items-center gap-1 hover:underline">
-                    weldsuite.com
+                    weldsuite.eu
                     <ExternalLink className="h-3 w-3" />
                   </button>
 

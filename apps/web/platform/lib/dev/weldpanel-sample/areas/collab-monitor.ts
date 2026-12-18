@@ -596,15 +596,15 @@ function pendingDomain(id: string, projectId: string, hostname: string, minutes:
 }
 
 const domains: PanelDomainDto[] = [
-  activeDomain('pndm_sample_stats', W, 'stats.weldsuite.com', 74),
-  pendingDomain('pndm_sample_insights', W, 'insights.weldsuite.com', 12),
+  activeDomain('pndm_sample_stats', W, 'stats.weldsuite.eu', 74),
+  pendingDomain('pndm_sample_insights', W, 'insights.weldsuite.eu', 12),
   {
     ...pendingDomain('pndm_sample_old', W, 'analytics.weldsuite-demo.net', 60 * 30),
     status: 'failed',
     sslStatus: 'validation_timed_out',
     lastError: 'The DNS records were not found within 7 days. Check the CNAME and TXT records at your DNS provider and add the host name again.',
   },
-  activeDomain('pndm_sample_app', A, 'collect.app.weldsuite.com', 41),
+  activeDomain('pndm_sample_app', A, 'collect.app.weldsuite.eu', 41),
 ];
 
 // ---------------------------------------------------------------------------

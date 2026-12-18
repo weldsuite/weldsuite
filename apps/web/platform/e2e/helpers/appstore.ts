@@ -69,9 +69,9 @@ export const SAMPLE_APPS: MockApp[] = [
     features: ['Contacts', 'Pipelines', 'Quotes'],
     version: '2.3.0',
     releasedAt: NOW,
-    websiteUrl: 'https://weldsuite.org/weldcrm',
-    documentationUrl: 'https://docs.weldsuite.org/weldcrm',
-    contactUrl: 'mailto:support@weldsuite.org',
+    websiteUrl: 'https://weldsuite.eu/products/crm',
+    documentationUrl: 'https://help.weldsuite.eu/weldcrm',
+    contactUrl: 'mailto:support@weldsuite.eu',
   },
   {
     code: 'weldmail',

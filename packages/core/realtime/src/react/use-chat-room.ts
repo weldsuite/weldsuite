@@ -9,7 +9,7 @@ import type {
 } from '../types';
 
 interface UseChatRoomConfig {
-  /** Base URL for the realtime worker, e.g. wss://realtime.weldsuite.com */
+  /** Base URL for the realtime worker, e.g. wss://app.weldsuite.eu */
   baseUrl: string;
   /** Returns Clerk JWT */
   getToken: () => Promise<string>;

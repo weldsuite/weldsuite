@@ -8,7 +8,7 @@ import type {
 import { socketUrl } from './workspace-client';
 
 export interface RoomClientConfig {
-  /** WebSocket URL, e.g. wss://realtime.weldsuite.com/ws/conversation/conv_123 */
+  /** WebSocket URL, e.g. wss://app.weldsuite.eu/ws/conversation/conv_123 */
   url: string;
   /** Returns a Clerk JWT or widget token for authentication */
   getToken: () => Promise<string>;

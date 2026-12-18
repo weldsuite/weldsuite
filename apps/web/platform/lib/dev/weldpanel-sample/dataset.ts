@@ -213,11 +213,11 @@ export const APP_PROJECT_ID = 'pnp_sample_app';
 export const PROJECTS: PanelProjectDto[] = [
   {
     id: WEBSITE_PROJECT_ID,
-    name: 'weldsuite.com',
+    name: 'weldsuite.eu',
     kind: 'website',
     status: 'active',
     token: 'wpk_sample_site_7f3a91',
-    allowedDomains: ['weldsuite.com', 'www.weldsuite.com'],
+    allowedDomains: ['weldsuite.eu', 'www.weldsuite.eu'],
     settings: {
       autocapture: true,
       maskingLevel: 'balanced',

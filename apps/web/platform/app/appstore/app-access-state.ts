@@ -1,6 +1,6 @@
 /**
  * How the app store treats apps that are on request only
- * (`app_catalog.requires_approval`, WeldReach first).
+ * (the App Store's `requiresApproval`, WeldReach first).
  *
  * app-api adds `requiresApproval` and `accessStatus` to each catalog entry;
  * both are optional here, so an older response simply reads as "no approval

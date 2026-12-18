@@ -357,7 +357,7 @@ export function seedDashboards(): { dashboards: PanelDashboardDto[]; tiles: Tile
       id: marketing.id,
       projectId: marketing.projectId,
       name: marketing.name,
-      description: 'Traffic, paths and page speed on weldsuite.com.',
+      description: 'Traffic, paths and page speed on weldsuite.eu.',
       ownerUserId: owner(1),
       visibility: 'private',
       filters: { dateRange: { preset: '7d' }, filters: [] },

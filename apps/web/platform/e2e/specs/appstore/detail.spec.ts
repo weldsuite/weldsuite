@@ -33,13 +33,13 @@ test.describe('App Store · detail (owner)', () => {
     // contact link is shown as the bare email address).
     await expect(page.getByRole('link', { name: 'Website' })).toHaveAttribute(
       'href',
-      'https://weldsuite.org/weldcrm',
+      'https://weldsuite.eu/products/crm',
     );
     await expect(page.getByRole('link', { name: 'Documentation' })).toHaveAttribute(
       'href',
-      'https://docs.weldsuite.org/weldcrm',
+      'https://help.weldsuite.eu/weldcrm',
     );
-    await expect(page.getByRole('link', { name: 'support@weldsuite.org' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'support@weldsuite.eu' })).toBeVisible();
 
     // Overview section uses the app's own overview text.
     await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();

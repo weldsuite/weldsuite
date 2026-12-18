@@ -47,4 +47,4 @@ You agree to notify Us of any facts or circumstances of which You become aware t
 
 ---
 
-**Corporate contributors:** if you are contributing on behalf of a company, please contact **legal@weldsuite.org** to arrange a Corporate CLA covering your organization's contributors.
+**Corporate contributors:** if you are contributing on behalf of a company, please contact **legal@weldsuite.eu** to arrange a Corporate CLA covering your organization's contributors.

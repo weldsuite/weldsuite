@@ -11098,6 +11098,7 @@ dependencies = [
  "tracing",
  "unicode-normalization",
  "weldsuite-auth",
+ "weldsuite-catalogs",
  "weldsuite-db",
  "weldsuite-events",
  "weldsuite-kit",

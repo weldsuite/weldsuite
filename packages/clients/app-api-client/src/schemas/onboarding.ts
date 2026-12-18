@@ -80,7 +80,7 @@ export const onboardingFallbackAppSchema = z
   })
   .strict();
 
-/** A published, active `app_catalog` row as GET /available-apps maps it. */
+/** An App Store listing as GET /available-apps maps it (`@weldsuite/permissions/app-store`). */
 export const onboardingCatalogAppSchema = onboardingFallbackAppSchema
   .extend({
     overview: z.string().nullable(),

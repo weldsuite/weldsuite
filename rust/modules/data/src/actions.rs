@@ -653,7 +653,7 @@ impl WebPages for PublicPages {
                 .get(parsed)
                 .header(
                     "User-Agent",
-                    "Mozilla/5.0 (compatible; WeldSuiteBot/1.0; +https://weldsuite.org/bot)",
+                    "Mozilla/5.0 (compatible; WeldSuiteBot/1.0; +https://weldsuite.eu/bot)",
                 )
                 .header("Accept", "text/html,application/xhtml+xml")
                 .send()

@@ -1,7 +1,7 @@
 /**
  * App-API app-access domain client — `/api/app-catalog/:code/access-request`.
  *
- * Apps that are on request only (`app_catalog.requires_approval`, WeldReach
+ * Apps that are on request only (the App Store's `requiresApproval`, WeldReach
  * first) are requested here by a workspace OWNER/ADMIN and approved by
  * WeldSuite staff in the admin console. Lives in app-api (core) because the
  * module worker itself refuses every request until access is approved.

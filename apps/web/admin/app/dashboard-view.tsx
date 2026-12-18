@@ -1,20 +1,13 @@
 import Link from '@/components/link';
-import { ArrowRight, Building2, Package } from 'lucide-react';
+import { ArrowRight, Building2 } from 'lucide-react';
 import { Card, CardContent } from '@weldsuite/ui/components/card';
 import { PageBody, PageContent, PageHeading } from '@/components/shell/admin-shell';
-import { adminCopy, fill, formatNumber } from '@/lib/i18n';
+import { adminCopy, fill } from '@/lib/i18n';
 import type { DashboardPageData } from './dashboard-data';
 
-export function DashboardPage({ greetingName, appStats }: Readonly<DashboardPageData>) {
+export function DashboardPage({ greetingName }: Readonly<DashboardPageData>) {
   const t = adminCopy().dashboard;
-  const cards: { href: string; icon: typeof Package; title: string; description: string; stat: string | null }[] = [
-    {
-      href: '/apps',
-      icon: Package,
-      title: t.appsTitle,
-      description: t.appsDescription,
-      stat: fill(t.appsStat, { published: formatNumber(appStats.published), total: formatNumber(appStats.total) }),
-    },
+  const cards: { href: string; icon: typeof Building2; title: string; description: string; stat: string | null }[] = [
     {
       href: '/workspaces',
       icon: Building2,
