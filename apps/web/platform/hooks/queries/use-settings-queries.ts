@@ -727,7 +727,7 @@ export interface AvailableApp {
   websiteUrl?: string | null;
   documentationUrl?: string | null;
   contactUrl?: string | null;
-  /** The gallery's pictures, in order: paths on the platform's own origin (`/app-store/<code>/<n>.webp`). */
+  /** The gallery's pictures, in order: paths on the platform's own origin (`/assets/app-store/<code>/<n>.webp`). */
   screenshots?: { url: string; altText: string }[];
   /** On request only (WeldReach): a workspace must be approved by WeldSuite staff before it can install the app. */
   requiresApproval?: boolean;

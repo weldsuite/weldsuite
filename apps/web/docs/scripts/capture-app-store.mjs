@@ -13,7 +13,7 @@
  *
  * Each app's shots are the default export of `app-store/<app code>.mjs`
  * (`appShot(...)` entries). Image `n` of app `code` is written to
- * `apps/web/platform/public/app-store/<code>/<n>.webp`, 1920 × 1200 (8:5, the
+ * `apps/web/platform/public/assets/app-store/<code>/<n>.webp`, 1920 × 1200 (8:5, the
  * App Store gallery's frame), and listed in the app's `screenshots` in
  * `packages/core/permissions/src/app-store.ts`.
  *
@@ -30,7 +30,7 @@ import { euRuntimeConfig, PREVIEW_API_ORIGIN } from './eu-config.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const shotsDir = path.resolve(__dirname, 'app-store')
-const outputRoot = path.resolve(__dirname, '../../platform/public/app-store')
+const outputRoot = path.resolve(__dirname, '../../platform/public/assets/app-store')
 
 /** The screen is laid out at this size, then written at OUTPUT (same 8:5). */
 const VIEWPORT = { width: 1280, height: 800 }
