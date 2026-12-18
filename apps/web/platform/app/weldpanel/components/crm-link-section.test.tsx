@@ -50,10 +50,20 @@ vi.mock('@/components/objects/company/use-company-data', () => ({
   },
 }));
 vi.mock('@/components/objects/_shared/record-picker-menu', () => ({
-  RecordPickerMenu: ({ options, onSelect }: { options: { id: string; name: string }[]; onSelect: (option: { id: string; name: string }) => void }) => (
+  RecordPickerMenu: ({
+    options,
+    onSelect,
+    isChecked,
+    isDisabled,
+  }: {
+    options: { id: string; name: string }[];
+    onSelect: (option: { id: string; name: string }) => void;
+    isChecked: (option: { id: string }) => boolean;
+    isDisabled: (option: { id: string }) => boolean;
+  }) => (
     <div>
       {options.map((option) => (
-        <button key={option.id} type="button" onClick={() => onSelect(option)}>
+        <button key={option.id} type="button" aria-pressed={isChecked(option)} disabled={isDisabled(option)} onClick={() => onSelect(option)}>
           {option.name}
         </button>
       ))}
@@ -66,6 +76,11 @@ const user: PanelCrmProfileParams = { projectId: 'wpp_1', kind: 'person', key: '
 const group: PanelCrmProfileParams = { projectId: 'wpp_1', kind: 'group', groupType: 'company', key: 'acme' };
 const ada = { kind: 'person' as const, id: 'per_1', name: 'Ada Lovelace', email: 'ada@example.com', domain: null };
 const acme = { kind: 'company' as const, id: 'cmp_1', name: 'Acme', email: null, domain: 'acme.com' };
+
+/** Runs the success or failure callback the component handed a mutation. */
+function settle(mutate: ReturnType<typeof vi.fn>, outcome: 'onSuccess' | 'onError') {
+  (mutate.mock.calls.at(-1)?.[1] as Record<typeof outcome, () => void>)[outcome]();
+}
 
 function answer(view: Partial<PanelCrmProfileLinkDto>) {
   state.query = { data: { record: null, source: null, rejected: null, canEdit: true, ...view }, isError: false };
@@ -80,6 +95,8 @@ describe('CrmLinkSection', () => {
     state.reject.mockReset();
     state.clear.mockReset();
     state.listed = { people: [], companies: [] };
+    state.toast.success.mockReset();
+    state.toast.error.mockReset();
     answer({});
   });
 
@@ -101,6 +118,10 @@ describe('CrmLinkSection', () => {
     expect(screen.queryByRole('button', { name: tl.unlink })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: tl.notThisOne }));
     expect(state.reject).toHaveBeenCalledWith({ ...user, crmId: 'per_1' }, expect.anything());
+    settle(state.reject, 'onSuccess');
+    expect(state.toast.success).toHaveBeenCalledWith(tl.turnedDown);
+    settle(state.reject, 'onError');
+    expect(state.toast.error).toHaveBeenCalledWith(tl.failed);
   });
 
   it('unlinks a record linked by hand', async () => {
@@ -128,6 +149,10 @@ describe('CrmLinkSection', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Grace Hopper' }));
     expect(state.link).toHaveBeenCalledWith({ ...user, crmId: 'per_2' }, expect.anything());
     expect(state.listed.people.at(-1)).toEqual({ limit: 25, inCrm: true });
+    settle(state.link, 'onSuccess');
+    expect(state.toast.success).toHaveBeenCalledWith('Linked to Grace Hopper.');
+    settle(state.link, 'onError');
+    expect(state.toast.error).toHaveBeenCalledWith(tl.failed);
     expect(state.listed.companies).toEqual([]);
   });
 
@@ -136,10 +161,22 @@ describe('CrmLinkSection', () => {
     render(<CrmLinkSection params={group} />);
     expect(screen.getByText(`acme.com · ${tl.source.property}`)).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: tl.change }));
-    await userEvent.click(await screen.findByRole('button', { name: 'Globex' }));
+    expect((await screen.findByRole('button', { name: 'Globex' })).getAttribute('aria-pressed')).toBe('false');
+    await userEvent.click(screen.getByRole('button', { name: 'Globex' }));
     expect(state.link).toHaveBeenCalledWith({ ...group, crmId: 'cmp_2' }, expect.anything());
     expect(state.listed.companies.at(-1)).toEqual({ limit: 25 });
     expect(state.listed.people).toEqual([]);
+  });
+
+  it('says so when the record could not be loaded, and waits quietly while it loads', () => {
+    state.query = { data: undefined, isError: true };
+    const { rerender } = render(<CrmLinkSection params={user} />);
+    expect(screen.getByText(tl.loadFailed)).toBeTruthy();
+    state.query = { data: undefined, isError: false };
+    rerender(<CrmLinkSection params={user} />);
+    expect(screen.getByText(tl.title)).toBeTruthy();
+    expect(screen.queryByText(tl.loadFailed)).toBeNull();
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 
   it('offers no changes to a member who may not change WeldCRM records', () => {

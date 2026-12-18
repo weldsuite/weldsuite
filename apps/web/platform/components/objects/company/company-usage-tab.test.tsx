@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { en } from '@weldsuite/i18n/locales/en';
 import type { PanelCrmCompanyGroupDto } from '@weldsuite/app-api-client/schemas/weldpanel-crm-links';
@@ -89,9 +90,12 @@ describe('CompanyUsageTab', () => {
     expect(screen.getByText(tu.emptyHint)).toBeTruthy();
   });
 
-  it('offers a retry when it could not load', () => {
-    state.query = { data: undefined, isError: true, refetch: vi.fn() };
+  it('offers a retry when it could not load', async () => {
+    const refetch = vi.fn();
+    state.query = { data: undefined, isError: true, refetch };
     render(<CompanyUsageTab companyId="cmp_1" />);
     expect(screen.getByRole('alert').textContent).toContain(tu.loadFailed);
+    await userEvent.click(screen.getByRole('button'));
+    expect(refetch).toHaveBeenCalled();
   });
 });
