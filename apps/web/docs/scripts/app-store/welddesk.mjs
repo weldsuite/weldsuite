@@ -220,7 +220,9 @@ const series = Array.from({ length: 30 }, (_, i) => {
   const weekday = day.getDay()
   const weekend = weekday === 0 || weekday === 6
   const wave = [3, -2, 4, 0, -3, 2, -1][i % 7]
-  const created = weekend ? 5 + (i % 3) : weekday === 1 ? 24 + (i % 4) : 15 + wave + (i % 3)
+  // Mondays are the busiest working day.
+  const workday = weekday === 1 ? 24 + (i % 4) : 15 + wave + (i % 3)
+  const created = weekend ? 5 + (i % 3) : workday
   const resolved = weekend ? 4 + (i % 2) : Math.max(8, created + [1, -2, 2, 0, -1][i % 5])
   return {
     label: day.toISOString().slice(0, 10),

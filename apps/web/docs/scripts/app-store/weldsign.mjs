@@ -300,12 +300,12 @@ const markus = { recipientId: 'srec_markus', recipientName: 'Markus Becker' }
 const events = [
   event(1, 'created', daysAgo(4.1), { actorName: 'Joris van Dam' }),
   event(2, 'sent', daysAgo(4), { ...katrin, actorName: 'Joris van Dam' }),
-  event(3, 'opened', daysAgo(3), { ...katrin, ip: '91.64.118.27' }),
-  event(4, 'code_verified', daysAgo(2.01), { ...katrin, ip: '91.64.118.27' }),
-  event(5, 'signed', daysAgo(2), { ...katrin, ip: '91.64.118.27' }),
+  event(3, 'opened', daysAgo(3), { ...katrin, ip: '203.0.113.27' }),
+  event(4, 'code_verified', daysAgo(2.01), { ...katrin, ip: '203.0.113.27' }),
+  event(5, 'signed', daysAgo(2), { ...katrin, ip: '203.0.113.27' }),
   event(6, 'sent', daysAgo(2), markus),
   event(7, 'reminded', hoursAgo(20), markus),
-  event(8, 'opened', hoursAgo(3), { ...markus, ip: '84.159.40.212' }),
+  event(8, 'opened', hoursAgo(3), { ...markus, ip: '198.51.100.212' }),
 ]
 
 const templates = [

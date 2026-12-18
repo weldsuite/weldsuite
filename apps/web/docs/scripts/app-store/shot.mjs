@@ -43,7 +43,7 @@ export function teamMember(m, index = 0) {
     avatarUrl: null,
     role: m.role,
     roleId: `role_${m.role.toLowerCase()}`,
-    roleName: m.role === 'OWNER' ? 'Owner' : m.role === 'ADMIN' ? 'Admin' : 'Member',
+    roleName: { OWNER: 'Owner', ADMIN: 'Admin' }[m.role] ?? 'Member',
     status: 'ACTIVE',
     title: m.title,
     jobTitle: m.title,

@@ -207,7 +207,8 @@ async function seedBoards(page) {
       const votes = {}
       ballot.forEach((id, i) => {
         const who = retro.voters[i % retro.voters.length]
-        ;(votes[who] ??= []).push(id)
+        votes[who] ??= []
+        votes[who].push(id)
       })
       const voting = { id: 'vretro', votesPerPerson: 4, anonymous: false, status: 'closed', title: 'What do we change first?' }
       const retroSnap = snapshotOf(retroEls, { props: { voting }, votes })

@@ -84,7 +84,8 @@ const daily = SENT.map((sent, i) => {
   const date = isoDay(offset)
   const weekday = new Date(`${date}T00:00:00`).getDay()
   const weekend = weekday === 0 || weekday === 6
-  return { date, sent: weekend ? 0 : offset === 0 ? 184 : sent, replies: weekend ? 1 + (i % 2) : REPLIES[i] }
+  const workdaySent = offset === 0 ? 184 : sent
+  return { date, sent: weekend ? 0 : workdaySent, replies: weekend ? 1 + (i % 2) : REPLIES[i] }
 })
 const lastWeek = daily.slice(-7)
 const sent7d = lastWeek.reduce((sum, day) => sum + day.sent, 0)

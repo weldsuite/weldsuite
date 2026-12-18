@@ -166,7 +166,8 @@ async function captureShot(browser, encoder, shot, name) {
     await writeFile(path.join(outDir, `${shot.n}.webp`), await toWebp(encoder, png))
     // A shot that shows one of the shell's own areas (chat, calendar) answers those calls itself.
     const missing = [...unanswered].filter((call) => reportShellCalls || !SHELL_CALLS.has(call))
-    console.log(`Captured ${name}${missing.length ? `  (no fixture: ${missing.join(', ')})` : ''}`)
+    const note = missing.length ? `  (no fixture: ${missing.join(', ')})` : ''
+    console.log(`Captured ${name}${note}`)
     return null
   } catch (err) {
     return err

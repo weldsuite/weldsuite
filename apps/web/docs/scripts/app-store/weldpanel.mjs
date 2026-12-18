@@ -54,7 +54,7 @@ const dayKey = (d) => {
 const visitorsOn = (age) => {
   const date = new Date(`${dayKey(age)}T12:00:00Z`)
   const day = date.getUTCDay()
-  const weekendBoost = day === 6 ? 1.22 : day === 0 ? 1.12 : 1
+  const weekendBoost = { 6: 1.22, 0: 1.12 }[day] ?? 1
   const wobble = [0, 41, -28, 63, -12, 35, -47, 18, 52, -22, 9, -36][age % 12]
   const newsletter = age === 9 || age === 23 ? 310 : 0
   return Math.round((1180 - age * 6.5) * weekendBoost + wobble + newsletter)
@@ -363,14 +363,15 @@ const handlers = [
   [/^GET \/api\/panel\/(annotations|cohorts|custom-events|computed-properties)$/, () => list([])],
   [
     /^POST \/api\/panel\/query$/,
-    ({ json }) =>
-      json?.kind === 'web'
-        ? { data: { kind: 'web', result: webResult, dataAsOf: minutesAgo(2), cached: false } }
-        : json?.kind === 'funnel'
-          ? { data: { kind: 'funnel', result: funnelResult, dataAsOf: minutesAgo(4), cached: false } }
-          : json?.kind === 'retention'
-            ? { data: { kind: 'retention', result: retentionResult, dataAsOf: minutesAgo(6), cached: false } }
-            : { status: 404, body: { error: { code: 'not_mocked', message: 'No fixture for this query' } } },
+    ({ json }) => {
+      // Each kind's result, and how many minutes old its data is.
+      const results = { web: [webResult, 2], funnel: [funnelResult, 4], retention: [retentionResult, 6] }
+      if (!Object.hasOwn(results, json?.kind)) {
+        return { status: 404, body: { error: { code: 'not_mocked', message: 'No fixture for this query' } } }
+      }
+      const [result, age] = results[json.kind]
+      return { data: { kind: json.kind, result, dataAsOf: minutesAgo(age), cached: false } }
+    },
   ],
 ]
 

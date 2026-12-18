@@ -332,6 +332,36 @@ function velvoortForms(fx, now, lib, data) {
       return at < now.getTime() - 12 * 60000 ? at : now.getTime() - int(15, 420) * 60000
     }).sort((a, b) => a - b)
 
+    // The answers below draw from `rng` in the same order as before, so the
+    // made-up responses stay the same from run to run.
+    const contactAnswer = (how, { first, last, email, index }) => {
+      const value = { firstName: first, lastName: last, email, phone: `+31 6 ${int(1000, 9999)} ${int(1000, 9999)}` }
+      if (how.company) value.company = how.company[index % how.company.length]
+      return value
+    }
+    const choiceAnswer = (how) => {
+      if (how.number) return Number(weighted(how.weights))
+      const ids = new Set([weighted(how.weights)])
+      if (how.multi && rng() < how.multi) ids.add(weighted(how.weights))
+      return { choiceIds: [...ids] }
+    }
+    const isoDay = (at) => new Date(at).toISOString().slice(0, 10)
+    // One block's answer, as `plan` describes it; undefined leaves it out.
+    const answerFor = (how, who) => {
+      const { index, submitted } = who
+      if (how.skip && rng() < how.skip) return undefined
+      if (how.contact) return contactAnswer(how, who)
+      if (how.weights) return choiceAnswer(how)
+      if (how.daysAhead) return isoDay(submitted + int(how.daysAhead[0], how.daysAhead[1]) * DAY)
+      if (how.daysBack) return isoDay(submitted - int(how.daysBack[0], how.daysBack[1]) * DAY)
+      if (how.range) return int(how.range[0], how.range[1])
+      if (how.yes !== undefined) return rng() < how.yes
+      if (how.texts) return how.company ? how.texts[index % how.texts.length] : pick(how.texts)
+      if (how.frame) return `VV${int(1, 9)}${pick(['K', 'M', 'R', 'T'])}${int(1, 9)}${pick(['A', 'C', 'P', 'X'])}${int(1, 9)}`
+      if (how.legal) return true
+      return undefined
+    }
+
     const responses = []
     const activity = []
     times.forEach((submitted, index) => {
@@ -340,23 +370,8 @@ function velvoortForms(fx, now, lib, data) {
       const email = `${first}.${last}`.toLowerCase().normalize('NFD').replace(/[^a-z.]/g, '') + '@' + pick(data.riders.mail)
       const raw = {}
       for (const [blockId, how] of Object.entries(plan)) {
-        if (how.skip && rng() < how.skip) continue
-        if (how.contact) {
-          const value = { firstName: first, lastName: last, email, phone: `+31 6 ${int(1000, 9999)} ${int(1000, 9999)}` }
-          if (how.company) value.company = how.company[index % how.company.length]
-          raw[blockId] = value
-        } else if (how.weights && how.number) raw[blockId] = Number(weighted(how.weights))
-        else if (how.weights) {
-          const ids = new Set([weighted(how.weights)])
-          if (how.multi && rng() < how.multi) ids.add(weighted(how.weights))
-          raw[blockId] = { choiceIds: [...ids] }
-        } else if (how.daysAhead) raw[blockId] = new Date(submitted + int(how.daysAhead[0], how.daysAhead[1]) * DAY).toISOString().slice(0, 10)
-        else if (how.daysBack) raw[blockId] = new Date(submitted - int(how.daysBack[0], how.daysBack[1]) * DAY).toISOString().slice(0, 10)
-        else if (how.range) raw[blockId] = int(how.range[0], how.range[1])
-        else if (how.yes !== undefined) raw[blockId] = rng() < how.yes
-        else if (how.texts) raw[blockId] = how.company ? how.texts[index % how.texts.length] : pick(how.texts)
-        else if (how.frame) raw[blockId] = `VV${int(1, 9)}${pick(['K', 'M', 'R', 'T'])}${int(1, 9)}${pick(['A', 'C', 'P', 'X'])}${int(1, 9)}`
-        else if (how.legal) raw[blockId] = true
+        const value = answerFor(how, { first, last, email, index, submitted })
+        if (value !== undefined) raw[blockId] = value
       }
       const result = lib.evaluateSubmission(definition, { answers: raw })
       const durationMs = int(40000, 260000)

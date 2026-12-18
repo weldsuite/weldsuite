@@ -58,6 +58,12 @@ const who = (id) => {
 
 const C3_TEAM = ['usr_chloe', 'usr_lukas', 'usr_pieter', 'usr_ines', 'usr_joris', 'usr_tomasz', 'usr_ravi', 'usr_mehmet', 'usr_sanne']
 
+/** The project's owner, the next two people its admins, the rest members. */
+function memberRole(isOwner, i) {
+  if (isOwner) return 'owner'
+  return i < 3 ? 'admin' : 'member'
+}
+
 function membersOf(projectId) {
   const p = projectById(projectId)
   const ids = projectId === C3 ? C3_TEAM : [p.owner, 'usr_sanne', 'usr_lukas'].filter((v, i, a) => a.indexOf(v) === i)
@@ -65,7 +71,7 @@ function membersOf(projectId) {
     id: `pm_${projectId}_${i}`,
     projectId,
     userId,
-    role: userId === p.owner ? 'owner' : i < 3 ? 'admin' : 'member',
+    role: memberRole(userId === p.owner, i),
     isActive: true,
     joinedAt: daysAgo(100 - i),
     createdAt: daysAgo(100 - i),

@@ -340,7 +340,7 @@ const issue = (key, title, status, priority, assignee, labelIds = [], prs = 0) =
     priority,
     assigneeUserId: assignee,
     creatorUserId: 'usr_lukas',
-    cycleId: teamKey === 'WEB' ? 'mcy_14' : teamKey === 'RIDE' ? 'mcy_9' : null,
+    cycleId: { WEB: 'mcy_14', RIDE: 'mcy_9' }[teamKey] ?? null,
     parentIssueId: null,
     labelIds,
     estimate: null,

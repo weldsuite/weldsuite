@@ -116,7 +116,8 @@ async function seedDocs(page) {
       }
       let minute = 0
       for (const s of suggestions) {
-        const now = Date.now() - (90 - (minute += 17)) * 60_000
+        minute += 17
+        const now = Date.now() - (90 - minute) * 60_000
         if (s.remove) {
           const from = find(s.remove)
           const del = e.suggestDelete(agreement, { story: e.BODY, anchor: from, head: from + s.remove.length }, s.author, 1, undefined, now)

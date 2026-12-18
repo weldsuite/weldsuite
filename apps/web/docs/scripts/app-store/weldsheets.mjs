@@ -14,10 +14,14 @@ const NOTE = 'This preview keeps spreadsheets in your browser.'
 
 /** The engine's style key: the canonical JSON of the style, keys in this order (sheets-engine model/styles.ts). */
 const STYLE_KEYS = ['fontFamily', 'fontSize', 'bold', 'italic', 'underline', 'strike', 'color', 'fill', 'hAlign', 'vAlign', 'wrap', 'indent', 'rotation', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft', 'numFmt']
-const canonical = (v) =>
-  v && typeof v === 'object'
-    ? `{${Object.entries(v).filter(([, x]) => x !== undefined).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, x]) => `${JSON.stringify(k)}:${canonical(x)}`).join(',')}}`
-    : JSON.stringify(v)
+const canonical = (v) => {
+  if (!v || typeof v !== 'object') return JSON.stringify(v)
+  const fields = Object.entries(v)
+    .filter(([, x]) => x !== undefined)
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .map(([k, x]) => `${JSON.stringify(k)}:${canonical(x)}`)
+  return `{${fields.join(',')}}`
+}
 const styleKey = (style) => {
   const parts = STYLE_KEYS.filter((k) => style[k] !== undefined).map((k) => `${JSON.stringify(k)}:${canonical(style[k])}`)
   return parts.length ? `{${parts.join(',')}}` : undefined
