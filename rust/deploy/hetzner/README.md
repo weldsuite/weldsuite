@@ -1209,10 +1209,13 @@ the install's AI (Voxtral; charged to the workspace as AI usage) and writes a
 summary. The recording starts at the dial, so it includes the ringing.
 
 - **Size.** An audio-only recording runs on Egress's own media pipeline, not
-  Chrome: about half a CPU per call being recorded. One pod with 500m
-  requested and no CPU limit, on a LiveKit node, takes the first calls;
-  Egress refuses a recording when its node's CPU is near full, and the call
-  goes on unrecorded. Raise `replicas` in the layer's patches as calls grow.
+  Chrome. Egress counts a new one as one CPU of its node until it has
+  measured what the recording really uses, and refuses a recording that
+  would take the node past 80% (`cpu_cost` in its config): the call goes on
+  unrecorded. One pod with 500m requested and no CPU limit, on a LiveKit
+  node, takes the first calls (a node with less CPU to spare can request
+  less: Egress goes by the node's cores, not the request). Raise `replicas`
+  in the layer's patches as calls grow.
 - **Rollouts** wait for recordings, as LiveKit SIP's do: a stopping pod
   finishes each recording until its call ends (up to five hours).
 - **Turning it on**, after the telephony layer runs:

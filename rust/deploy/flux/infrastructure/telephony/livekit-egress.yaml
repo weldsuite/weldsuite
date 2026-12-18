@@ -8,9 +8,10 @@
 # /public/webhooks/livekit-call, which puts the file on the call.
 #
 # Audio-only room composites run on Egress's own media pipeline, not in
-# Chrome: about half a CPU per call being recorded, so this is sized far
-# below the 4 CPU / 4 GB a video recorder wants. Egress refuses a new
-# recording when its node's CPU is near full; the call then goes ahead
+# Chrome, so this is sized far below the 4 CPU / 4 GB a video recorder
+# wants. Egress counts a new audio recording as one CPU of its node until it
+# has measured what the recording really uses, and refuses one that would
+# take the node past 80% (its cpu_cost settings); the call then goes ahead
 # unrecorded (the server marks it so).
 #
 # The server only asks for recordings with config.telephony.recordCalls on
