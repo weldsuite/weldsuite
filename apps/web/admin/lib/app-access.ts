@@ -21,9 +21,34 @@ import {
   type WeldReachLimits,
   type WeldReachTermKey,
 } from '@weldsuite/app-api-client/schemas/reach';
+import { APP_STORE, appStoreListing } from '@weldsuite/permissions/app-store';
 import { adminCopy, adminIntlLocale, fill } from './i18n';
 
 export { WELDREACH_APP_CODE, WELDREACH_CONSENT_COUNTRIES };
+
+/** The App Store's name for an app, else its code. */
+export function appStoreName(appCode: string): string {
+  return appStoreListing(appCode)?.name ?? appCode;
+}
+
+/**
+ * Every on-request app (the App Store's `requiresApproval` listings) with the
+ * workspace's access to it, from `accessByCode`. An app it has access for that
+ * is no longer on request still shows, so access is never hidden.
+ */
+export function onRequestAppEntries<A extends { appName: string }>(
+  accessByCode: ReadonlyMap<string, A>,
+): { appCode: string; appName: string; access: A | null }[] {
+  const entries = APP_STORE.filter((app) => app.requiresApproval).map((app) => ({
+    appCode: app.code,
+    appName: app.name,
+    access: accessByCode.get(app.code) ?? null,
+  }));
+  for (const [code, access] of accessByCode) {
+    if (!entries.some((e) => e.appCode === code)) entries.push({ appCode: code, appName: access.appName, access });
+  }
+  return entries;
+}
 
 /** The stored limits with the defaults filled in per key. */
 export const resolveLimits = resolveWeldReachLimits;

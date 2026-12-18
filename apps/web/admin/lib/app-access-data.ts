@@ -2,11 +2,12 @@ import '@tanstack/react-start/server-only';
 
 import { and, asc, desc, eq, gte, ilike, isNull, or, sql, type SQL } from 'drizzle-orm';
 import type { AppAccessRequestDetails } from '@weldsuite/db/schema/master';
-import { APP_STORE, appStoreListing } from '@weldsuite/permissions/app-store';
 import { getMasterDb, getTenantDbForWorkspace, masterSchema, schema } from './db';
 import {
   EMPTY_USAGE,
+  appStoreName,
   isAccessStatus,
+  onRequestAppEntries,
   resolveLimits,
   type AppAccessStatus,
   type ReachUsage,
@@ -14,11 +15,6 @@ import {
 } from './app-access';
 
 const { workspaceAppAccess, workspaces, users } = masterSchema;
-
-/** The App Store's name for an app, else its code. */
-function appName(appCode: string): string {
-  return appStoreListing(appCode)?.name ?? appCode;
-}
 
 /** One row of the Access requests list. */
 export interface AccessRequestSummary {
@@ -126,7 +122,7 @@ export async function listAccessRequests(filters: AccessRequestFilters = {}): Pr
     workspaceId: row.workspaceId,
     workspaceName: row.workspaceName,
     appCode: row.appCode,
-    appName: appName(row.appCode),
+    appName: appStoreName(row.appCode),
     status: row.status,
     requestedAt: iso(row.requestedAt),
     reviewedAt: iso(row.reviewedAt),
@@ -182,7 +178,7 @@ function toDetail(row: DetailRow): AppAccessDetail {
     workspaceSlug: row.workspaceSlug,
     clerkOrgId: row.clerkOrgId,
     appCode: row.appCode,
-    appName: appName(row.appCode),
+    appName: appStoreName(row.appCode),
     status: row.status,
     request: row.request ?? null,
     limits: resolveLimits(stored),
@@ -228,20 +224,8 @@ export async function getAppAccess(workspaceId: string, appCode: string): Promis
  * app this workspace already has a row for) with the workspace's access to it.
  */
 export async function listWorkspaceAppAccess(workspaceId: string): Promise<WorkspaceAppAccessEntry[]> {
-  const apps = APP_STORE.filter((app) => app.requiresApproval);
   const rows = await detailQuery().where(eq(workspaceAppAccess.workspaceId, workspaceId));
-
-  const byCode = new Map(rows.map((row) => [row.appCode, toDetail(row)]));
-  const entries: WorkspaceAppAccessEntry[] = apps.map((app) => ({
-    appCode: app.code,
-    appName: app.name,
-    access: byCode.get(app.code) ?? null,
-  }));
-  // A row for an app that is no longer on request still shows, so access is never hidden.
-  for (const [code, access] of byCode) {
-    if (!entries.some((e) => e.appCode === code)) entries.push({ appCode: code, appName: access.appName, access });
-  }
-  return entries;
+  return onRequestAppEntries(new Map(rows.map((row) => [row.appCode, toDetail(row)])));
 }
 
 /** The people to email about a decision: the requester's account, else the contact on the request. */

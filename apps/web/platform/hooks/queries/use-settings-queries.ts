@@ -772,7 +772,7 @@ export interface AvailableApp {
  * Edition flags (4.F3): the store lists only apps whose module this
  * deployment serves.
  */
-const selectListedApps = (apps: AvailableApp[]) => apps.map(withListing);
+export const selectListedApps = (apps: AvailableApp[]) => apps.map(withListing);
 const selectOfferedApps = (apps: AvailableApp[]) => apps.filter((app) => isAppOffered(app.code)).map(withListing);
 
 /**
