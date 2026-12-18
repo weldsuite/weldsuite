@@ -21,8 +21,14 @@ import { TerritoryScreen } from '@/components/partner/territory-screen';
 import { COUNTRIES, localizedCountries } from '@/lib/constants/countries';
 import { useI18n } from '@/lib/i18n/provider';
 import { territoryErrorDetails } from '@/lib/partner/api-errors';
-import { detectUserCountry } from '@/app/onboarding/types';
-import { useDatabaseStatus, useCreateWorkspace, useFinalizeOnboarding, useAvailableApps } from '@/hooks/use-onboarding';
+import { detectUserCountry, startingCountry } from '@/app/onboarding/types';
+import {
+  useDatabaseStatus,
+  useCreateWorkspace,
+  useFinalizeOnboarding,
+  useAvailableApps,
+  useRequestCountry,
+} from '@/hooks/use-onboarding';
 import { getAppIcon, getAppName, isHiddenFromOnboarding } from '@/lib/apps/app-registry';
 import { LucideDynamicIcon } from '@weldsuite/ui/components/lucide-dynamic-icon';
 import { setPendingOrganization } from '@/lib/pending-organization';
@@ -74,10 +80,15 @@ export function CreateWorkspaceDialog({ open, onOpenChange }: Readonly<CreateWor
   const [workspaceName, setWorkspaceName] = React.useState('');
   // Where the company is based. Decides whether a partner provides WeldSuite
   // there (then the server answers 409 PARTNER_TERRITORY instead of creating).
-  const [country, setCountry] = React.useState(() => {
+  // Until the person picks one, it is where their connection comes from (the
+  // server's geo lookup), else the browser's guess.
+  const [browserCountry] = React.useState(() => {
     const detected = detectUserCountry();
     return COUNTRIES.some((c) => c.code === detected) ? detected : '';
   });
+  const [chosenCountry, setCountry] = React.useState<string | null>(null);
+  const { data: requestCountry } = useRequestCountry(open);
+  const country = chosenCountry ?? startingCountry(requestCountry, browserCountry);
   const [territory, setTerritory] = React.useState<PartnerTerritoryErrorDetails | null>(null);
   const [selectedApps, setSelectedApps] = React.useState<string[]>([]);
   const didInitApps = React.useRef(false);

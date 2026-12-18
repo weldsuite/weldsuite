@@ -72,11 +72,20 @@ const APAC_OCEANIA_COUNTRIES = new Set(['AU', 'NZ', 'FJ', 'PG', 'WS', 'TO', 'VU'
 const COUNTRY_CODES = new Set<string>(COUNTRIES.map((c) => c.code));
 
 /**
- * Best-effort, client-side detection of the user's country from their browser
- * locale. The platform is a Vite SPA with no server, so there's no request-time
- * geo header to rely on — we derive the country from the region subtag of the
- * user's configured languages (e.g. "nl-NL" -> "NL"), falling back to inferring
- * a region from the primary locale, and finally to `fallback`.
+ * The country to start the setup's picker on: the one the server found for
+ * the connection (`GET /onboarding/country`) when it is one the picker lists,
+ * else `fallback`, the browser's guess.
+ */
+export function startingCountry(requestCountry: string | null | undefined, fallback: string): string {
+  return requestCountry && COUNTRY_CODES.has(requestCountry) ? requestCountry : fallback;
+}
+
+/**
+ * Best-effort, client-side guess at the user's country from their browser
+ * locale, for when the server can't tell from the connection: the region
+ * subtag of the user's configured languages (e.g. "nl-NL" -> "NL"), falling
+ * back to inferring a region from the primary locale, and finally to
+ * `fallback`. An "en-US" browser says little about where someone is.
  */
 export function detectUserCountry(fallback = 'NL'): string {
   if (typeof navigator === 'undefined') return fallback;

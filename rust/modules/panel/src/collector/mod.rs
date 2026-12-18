@@ -251,10 +251,11 @@ impl CollectorState {
         }
     }
 
-    /// With a geo database for events that come without geo headers.
+    /// With a geo database for events that come without geo headers (shared:
+    /// onboarding looks callers up in the same one).
     #[must_use]
-    pub fn with_geoip(mut self, geoip: Option<GeoDatabase>) -> Self {
-        self.geoip = geoip.map(|database| Arc::new(database) as Arc<dyn GeoLookup>);
+    pub fn with_geoip(mut self, geoip: Option<Arc<GeoDatabase>>) -> Self {
+        self.geoip = geoip.map(|database| database as Arc<dyn GeoLookup>);
         self
     }
 }

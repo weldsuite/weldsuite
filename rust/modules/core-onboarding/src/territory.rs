@@ -3,6 +3,8 @@
 //! direct workspace there, and the request a signup files with that partner
 //! instead (`@weldsuite/core-domain/partners`, `services/partner/*`).
 
+use std::net::IpAddr;
+
 use axum::response::{IntoResponse, Response};
 use http::{HeaderMap, StatusCode};
 use sea_orm::sea_query::Expr;
@@ -13,7 +15,8 @@ use sea_orm::{
 use serde::Serialize;
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::ApiError;
-use weldsuite_ports::{DynSystemMail, Mailbox, OutgoingMail};
+use weldsuite_kit::client_ip::forwarded_client_ip;
+use weldsuite_ports::{CountryLookup, DynSystemMail, Mailbox, OutgoingMail};
 use weldsuite_schema::master::{
     partner_members, partner_territories, partner_workspace_requests, partners,
 };
@@ -42,6 +45,24 @@ pub(crate) fn request_country(headers: &HeaderMap) -> Option<String> {
             .get("cf-ipcountry")
             .and_then(|value| value.to_str().ok()),
     )
+}
+
+/// The country a signup's workspace step starts on: the proxy's
+/// [`request_country`], else the caller's address (the `X-Forwarded-For` hop
+/// `trusted_proxies` from the right) in the pod's geo database. The address
+/// is only looked up, never kept or logged. Only a default for the picker:
+/// the partner territory checks still go by [`request_country`] alone.
+pub(crate) fn detected_country(
+    headers: &HeaderMap,
+    geoip: Option<&dyn CountryLookup>,
+    trusted_proxies: usize,
+) -> Option<String> {
+    request_country(headers).or_else(|| {
+        let address = forwarded_client_ip(headers, trusted_proxies)?
+            .parse::<IpAddr>()
+            .ok()?;
+        normalize_country_code(geoip?.country(address).as_deref())
+    })
 }
 
 /// `PartnerPublicInfo`: what a signup sees about a reseller.
@@ -322,6 +343,37 @@ mod tests {
         let mut headers = HeaderMap::new();
         headers.insert("CF-IPCountry", "nl".parse().expect("header"));
         assert_eq!(request_country(&headers).as_deref(), Some("NL"));
+    }
+
+    fn forwarded(hops: &str) -> HeaderMap {
+        let mut headers = HeaderMap::new();
+        headers.insert("x-forwarded-for", hops.parse().expect("header"));
+        headers
+    }
+
+    #[test]
+    fn the_detected_country_is_the_proxy_s_else_the_address_s() {
+        let geoip = weldsuite_ports::StaticCountries::default()
+            .with("198.51.100.9".parse().expect("address"), "nl")
+            .with("203.0.113.7".parse().expect("address"), "XX")
+            .with("2001:db8::1".parse().expect("address"), "BE");
+        let lookup = Some(&geoip as &dyn CountryLookup);
+        // The caller's hop is the one before the ingress's.
+        let headers = forwarded("192.0.2.1, 198.51.100.9, 10.0.0.2");
+        assert_eq!(detected_country(&headers, lookup, 2).as_deref(), Some("NL"));
+        assert_eq!(detected_country(&headers, lookup, 1), None);
+        assert_eq!(
+            detected_country(&forwarded("2001:db8::1"), lookup, 1).as_deref(),
+            Some("BE")
+        );
+        // A proxy that names the country wins over the database.
+        let mut named = forwarded("198.51.100.9");
+        named.insert("cf-ipcountry", "DE".parse().expect("header"));
+        assert_eq!(detected_country(&named, lookup, 1).as_deref(), Some("DE"));
+        // Unknown in the database, no database, no address: no country.
+        assert_eq!(detected_country(&forwarded("203.0.113.7"), lookup, 1), None);
+        assert_eq!(detected_country(&headers, None, 2), None);
+        assert_eq!(detected_country(&HeaderMap::new(), lookup, 1), None);
     }
 
     #[test]
