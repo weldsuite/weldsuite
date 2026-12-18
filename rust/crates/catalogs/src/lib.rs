@@ -196,7 +196,7 @@ pub struct StoreApp {
 }
 
 /// One picture of a listing's gallery, served by the platform from
-/// `apps/web/platform/public` (`url` is `/assets/app-store/<code>/<n>.webp`).
+/// `apps/web/platform/public` (`url` is `/app-store/<code>/<n>.webp`).
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct StoreScreenshot {
     pub url: String,
@@ -407,7 +407,7 @@ mod tests {
                 app.code
             );
             for (index, shot) in app.screenshots.iter().enumerate() {
-                let url = format!("/assets/app-store/{}/{}.webp", app.code, index + 1);
+                let url = format!("/app-store/{}/{}.webp", app.code, index + 1);
                 assert_eq!(shot.url, url, "{}'s picture {}", app.code, index + 1);
                 assert!(!shot.alt.trim().is_empty(), "{url} has no alt text");
                 assert!(public.join(&url[1..]).is_file(), "{url} is missing");

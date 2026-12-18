@@ -16,9 +16,9 @@ const app = (screenshots: AvailableApp['screenshots']): AvailableApp => ({
 });
 
 const shots = [
-  { url: '/assets/app-store/weldcrm/1.webp', altText: 'The pipeline' },
-  { url: '/assets/app-store/weldcrm/2.webp', altText: 'A deal' },
-  { url: '/assets/app-store/weldcrm/3.webp', altText: '' },
+  { url: '/app-store/weldcrm/1.webp', altText: 'The pipeline' },
+  { url: '/app-store/weldcrm/2.webp', altText: 'A deal' },
+  { url: '/app-store/weldcrm/3.webp', altText: '' },
 ];
 
 const largeImage = (container: HTMLElement) => container.querySelector('img[fetchpriority="high"]');
@@ -26,10 +26,10 @@ const largeImage = (container: HTMLElement) => container.querySelector('img[fetc
 describe('AppGallery', () => {
   it('shows the first picture large, and the one picked from the thumbnails', () => {
     const { container } = render(<AppGallery app={app(shots)} largeIcon={<span />} smallIcon={<span />} />);
-    expect(largeImage(container)).toHaveAttribute('src', '/assets/app-store/weldcrm/1.webp');
+    expect(largeImage(container)).toHaveAttribute('src', '/app-store/weldcrm/1.webp');
 
     fireEvent.click(screen.getByRole('button', { name: 'A deal 2' }));
-    expect(largeImage(container)).toHaveAttribute('src', '/assets/app-store/weldcrm/2.webp');
+    expect(largeImage(container)).toHaveAttribute('src', '/app-store/weldcrm/2.webp');
     expect(screen.getByRole('button', { name: 'A deal 2' })).toHaveAttribute('aria-pressed', 'true');
   });
 

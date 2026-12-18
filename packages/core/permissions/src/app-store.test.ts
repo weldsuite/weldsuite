@@ -25,7 +25,7 @@ describe('the App Store listing', () => {
       expect(app.screenshots.length, app.code).toBeGreaterThanOrEqual(3);
       expect(app.screenshots.length, app.code).toBeLessThanOrEqual(4);
       app.screenshots.forEach((shot, index) => {
-        expect(shot.url).toBe(`/assets/app-store/${app.code}/${index + 1}.webp`);
+        expect(shot.url).toBe(`/app-store/${app.code}/${index + 1}.webp`);
         expect(shot.alt.trim(), shot.url).not.toBe('');
       });
     }

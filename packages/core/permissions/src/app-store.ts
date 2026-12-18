@@ -23,10 +23,10 @@ export interface AppStoreStep {
  * One picture of an app's gallery: a real screen filled with the made-up
  * company Velvoort Cycles, captured by `pnpm --filter docs capture-app-store`
  * (`apps/web/docs/scripts/app-store/<code>.mjs`) and served by the platform
- * from `apps/web/platform/public/assets/app-store/<code>/<n>.webp`.
+ * from `apps/web/platform/public/app-store/<code>/<n>.webp`.
  */
 export interface AppStoreScreenshot {
-  /** Path on the platform's own origin: `/assets/app-store/<code>/<n>.webp`. */
+  /** Path on the platform's own origin: `/app-store/<code>/<n>.webp`. */
   url: string;
   /** What the picture shows, in one sentence. */
   alt: string;
@@ -98,10 +98,10 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: `${HELP_BASE}/weldcrm`,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/weldcrm/1.webp', alt: 'Dealer deals moving through the sales pipeline, from first call to won' },
-      { url: '/assets/app-store/weldcrm/2.webp', alt: 'Every dealer contact in one table, with their company, title and phone' },
-      { url: '/assets/app-store/weldcrm/3.webp', alt: 'Dealers and fleet customers in one table, with their contact details, industry and status' },
-      { url: '/assets/app-store/weldcrm/4.webp', alt: "A dealer's record open beside the list, with its owner, tags and company details" },
+      { url: '/app-store/weldcrm/1.webp', alt: 'Dealer deals moving through the sales pipeline, from first call to won' },
+      { url: '/app-store/weldcrm/2.webp', alt: 'Every dealer contact in one table, with their company, title and phone' },
+      { url: '/app-store/weldcrm/3.webp', alt: 'Dealers and fleet customers in one table, with their contact details, industry and status' },
+      { url: '/app-store/weldcrm/4.webp', alt: "A dealer's record open beside the list, with its owner, tags and company details" },
     ],
   },
   {
@@ -136,10 +136,10 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: `${HELP_BASE}/welddesk`,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/welddesk/1.webp', alt: 'A rider’s question about a display error, with the reply and an internal note for the team' },
-      { url: '/assets/app-store/welddesk/2.webp', alt: 'A warranty claim from a chat, with the ticket’s type, priority, team and frame number beside it' },
-      { url: '/assets/app-store/welddesk/3.webp', alt: 'Help center articles suggested for a rider’s question, ready to send as a link' },
-      { url: '/assets/app-store/welddesk/4.webp', alt: 'Support numbers for the last 30 days: response times, SLA, satisfaction and volume per day' },
+      { url: '/app-store/welddesk/1.webp', alt: 'A rider’s question about a display error, with the reply and an internal note for the team' },
+      { url: '/app-store/welddesk/2.webp', alt: 'A warranty claim from a chat, with the ticket’s type, priority, team and frame number beside it' },
+      { url: '/app-store/welddesk/3.webp', alt: 'Help center articles suggested for a rider’s question, ready to send as a link' },
+      { url: '/app-store/welddesk/4.webp', alt: 'Support numbers for the last 30 days: response times, SLA, satisfaction and volume per day' },
     ],
   },
   {
@@ -173,10 +173,10 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: `${HELP_BASE}/weldmail`,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/weldmail/1.webp', alt: 'The inbox with a dealer’s spring stock order open, its order form and delivery sheet attached' },
-      { url: '/assets/app-store/weldmail/2.webp', alt: 'A reply being written to a Copenhagen dealer who offers to host a test-ride day' },
-      { url: '/assets/app-store/weldmail/3.webp', alt: 'A new message to the battery supplier in the compose window' },
-      { url: '/assets/app-store/weldmail/4.webp', alt: 'The dealer’s contact card from WeldCRM next to her message' },
+      { url: '/app-store/weldmail/1.webp', alt: 'The inbox with a dealer’s spring stock order open, its order form and delivery sheet attached' },
+      { url: '/app-store/weldmail/2.webp', alt: 'A reply being written to a Copenhagen dealer who offers to host a test-ride day' },
+      { url: '/app-store/weldmail/3.webp', alt: 'A new message to the battery supplier in the compose window' },
+      { url: '/app-store/weldmail/4.webp', alt: 'The dealer’s contact card from WeldCRM next to her message' },
     ],
   },
   {
@@ -210,10 +210,10 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: `${HELP_BASE}/weldflow`,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/weldflow/1.webp', alt: 'The Cargo C3 launch project on a board, with tasks in columns from to do to done' },
-      { url: '/assets/app-store/weldflow/2.webp', alt: 'All of Velvoort’s projects in one list, with their status, priority, progress, owner and due date' },
-      { url: '/assets/app-store/weldflow/3.webp', alt: 'A Cargo C3 task opened beside the task list, with its description, details and subtasks' },
-      { url: '/assets/app-store/weldflow/4.webp', alt: 'My Tasks: the CEO’s tasks across every project, with status, priority and due date' },
+      { url: '/app-store/weldflow/1.webp', alt: 'The Cargo C3 launch project on a board, with tasks in columns from to do to done' },
+      { url: '/app-store/weldflow/2.webp', alt: 'All of Velvoort’s projects in one list, with their status, priority, progress, owner and due date' },
+      { url: '/app-store/weldflow/3.webp', alt: 'A Cargo C3 task opened beside the task list, with its description, details and subtasks' },
+      { url: '/app-store/weldflow/4.webp', alt: 'My Tasks: the CEO’s tasks across every project, with status, priority and due date' },
     ],
   },
   {
@@ -247,9 +247,9 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: `${HELP_BASE}/weldconnect`,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/weldconnect/1.webp', alt: "Velvoort's workflows, from webshop orders to invoices and warranty claims to tickets, with their trigger and status" },
-      { url: '/assets/app-store/weldconnect/2.webp', alt: 'The warranty-claim workflow in the editor, with the AI step open: it sorts each claim into battery, motor, display error or frame and parts' },
-      { url: '/assets/app-store/weldconnect/3.webp', alt: 'Run history: every workflow run with its status, trigger and duration, and the one that failed' },
+      { url: '/app-store/weldconnect/1.webp', alt: "Velvoort's workflows, from webshop orders to invoices and warranty claims to tickets, with their trigger and status" },
+      { url: '/app-store/weldconnect/2.webp', alt: 'The warranty-claim workflow in the editor, with the AI step open: it sorts each claim into battery, motor, display error or frame and parts' },
+      { url: '/app-store/weldconnect/3.webp', alt: 'Run history: every workflow run with its status, trigger and duration, and the one that failed' },
     ],
   },
   {
@@ -283,9 +283,9 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: `${HELP_BASE}/weldhost`,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/weldhost/1.webp', alt: "Velvoort's domains in one list, with their registrar, renewal date and status" },
-      { url: '/assets/app-store/weldhost/2.webp', alt: "The DNS records of velvoort.eu: the webshop's addresses, WeldMail's MX, SPF, DKIM and DMARC records, and the Ride app's API" },
-      { url: '/assets/app-store/weldhost/3.webp', alt: 'Connecting velvoort.at, registered elsewhere: after the ownership check, WeldHost finds its DNS records to copy over' },
+      { url: '/app-store/weldhost/1.webp', alt: "Velvoort's domains in one list, with their registrar, renewal date and status" },
+      { url: '/app-store/weldhost/2.webp', alt: "The DNS records of velvoort.eu: the webshop's addresses, WeldMail's MX, SPF, DKIM and DMARC records, and the Ride app's API" },
+      { url: '/app-store/weldhost/3.webp', alt: 'Connecting velvoort.at, registered elsewhere: after the ownership check, WeldHost finds its DNS records to copy over' },
     ],
   },
   {
@@ -319,9 +319,9 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: `${HELP_BASE}/welddrive`,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/welddrive/1.webp', alt: "Velvoort's drive: team folders, launch plans, price lists and videos in one list" },
-      { url: '/assets/app-store/welddrive/2.webp', alt: "The technical drawings folder, with a frame drawing's details and who can open it" },
-      { url: '/assets/app-store/welddrive/3.webp', alt: 'Sharing the Cargo C3 photos folder: the launch team can edit, sales can view' },
+      { url: '/app-store/welddrive/1.webp', alt: "Velvoort's drive: team folders, launch plans, price lists and videos in one list" },
+      { url: '/app-store/welddrive/2.webp', alt: "The technical drawings folder, with a frame drawing's details and who can open it" },
+      { url: '/app-store/welddrive/3.webp', alt: 'Sharing the Cargo C3 photos folder: the launch team can edit, sales can view' },
     ],
   },
   {
@@ -355,10 +355,10 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: `${HELP_BASE}/weldknow`,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/weldknow/1.webp', alt: 'A service manual page with a table of display error codes, while two teammates read along' },
-      { url: '/assets/app-store/weldknow/2.webp', alt: "The dealer handbook's checklist for running a test-ride day" },
-      { url: '/assets/app-store/weldknow/3.webp', alt: 'Adding a block to a workshop guide: headings, lists, tables, callouts and more' },
-      { url: '/assets/app-store/weldknow/4.webp', alt: 'The members of the Service manual teamspace and what each of them can do' },
+      { url: '/app-store/weldknow/1.webp', alt: 'A service manual page with a table of display error codes, while two teammates read along' },
+      { url: '/app-store/weldknow/2.webp', alt: "The dealer handbook's checklist for running a test-ride day" },
+      { url: '/app-store/weldknow/3.webp', alt: 'Adding a block to a workshop guide: headings, lists, tables, callouts and more' },
+      { url: '/app-store/weldknow/4.webp', alt: 'The members of the Service manual teamspace and what each of them can do' },
     ],
   },
   {
@@ -392,10 +392,10 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: `${HELP_BASE}/weldchat`,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/weldchat/1.webp', alt: 'The Cargo C3 launch channel, with a shared colour board, the launch plan and reactions' },
-      { url: '/assets/app-store/weldchat/2.webp', alt: 'A thread beside the channel: the team plans around the frame sign-off' },
-      { url: '/assets/app-store/weldchat/3.webp', alt: 'The customer care team working through a run of E30 error tickets' },
-      { url: '/assets/app-store/weldchat/4.webp', alt: 'A direct message about a dealer agreement, with the contract attached' },
+      { url: '/app-store/weldchat/1.webp', alt: 'The Cargo C3 launch channel, with a shared colour board, the launch plan and reactions' },
+      { url: '/app-store/weldchat/2.webp', alt: 'A thread beside the channel: the team plans around the frame sign-off' },
+      { url: '/app-store/weldchat/3.webp', alt: 'The customer care team working through a run of E30 error tickets' },
+      { url: '/app-store/weldchat/4.webp', alt: 'A direct message about a dealer agreement, with the contract attached' },
     ],
   },
   {
@@ -429,10 +429,10 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: `${HELP_BASE}/weldcalendar`,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/weldcalendar/1.webp', alt: 'A week of dealer visits, test rides, a roadshow stop and team meetings' },
-      { url: '/assets/app-store/weldcalendar/2.webp', alt: 'The month at a glance, with a dealer visit open showing its place, time and guests' },
-      { url: '/assets/app-store/weldcalendar/3.webp', alt: 'The hours people can book a test ride, set per weekday next to the week they fill' },
-      { url: '/assets/app-store/weldcalendar/4.webp', alt: 'A new meeting being planned, with three colleagues invited and a video call added' },
+      { url: '/app-store/weldcalendar/1.webp', alt: 'A week of dealer visits, test rides, a roadshow stop and team meetings' },
+      { url: '/app-store/weldcalendar/2.webp', alt: 'The month at a glance, with a dealer visit open showing its place, time and guests' },
+      { url: '/app-store/weldcalendar/3.webp', alt: 'The hours people can book a test ride, set per weekday next to the week they fill' },
+      { url: '/app-store/weldcalendar/4.webp', alt: 'A new meeting being planned, with three colleagues invited and a video call added' },
     ],
   },
   {
@@ -466,9 +466,9 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: `${HELP_BASE}/weldmeet`,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/weldmeet/1.webp', alt: 'Start or join a meeting, with the weekly dealer call live and the next meetings below' },
-      { url: '/assets/app-store/weldmeet/2.webp', alt: 'Upcoming meetings with dealers and the team, with organizer and participants' },
-      { url: '/assets/app-store/weldmeet/3.webp', alt: 'Past meetings grouped by week, with who took part and how long each lasted' },
+      { url: '/app-store/weldmeet/1.webp', alt: 'Start or join a meeting, with the weekly dealer call live and the next meetings below' },
+      { url: '/app-store/weldmeet/2.webp', alt: 'Upcoming meetings with dealers and the team, with organizer and participants' },
+      { url: '/app-store/weldmeet/3.webp', alt: 'Past meetings grouped by week, with who took part and how long each lasted' },
     ],
   },
   {
@@ -502,10 +502,10 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: `${HELP_BASE}/weldcommerce`,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/weldcommerce/1.webp', alt: 'The webshop overview: revenue over 30 days, open orders and the latest orders from riders and dealers' },
-      { url: '/assets/app-store/weldcommerce/2.webp', alt: 'The product catalogue: e-bikes and accessories with price, variants and stock' },
-      { url: '/assets/app-store/weldcommerce/3.webp', alt: 'The Stad S8 city bike with its nine variants by frame size and colour, each with its own stock' },
-      { url: '/assets/app-store/weldcommerce/4.webp', alt: 'Categories for the webshop: e-bikes, accessories and service plans, and one filled automatically' },
+      { url: '/app-store/weldcommerce/1.webp', alt: 'The webshop overview: revenue over 30 days, open orders and the latest orders from riders and dealers' },
+      { url: '/app-store/weldcommerce/2.webp', alt: 'The product catalogue: e-bikes and accessories with price, variants and stock' },
+      { url: '/app-store/weldcommerce/3.webp', alt: 'The Stad S8 city bike with its nine variants by frame size and colour, each with its own stock' },
+      { url: '/app-store/weldcommerce/4.webp', alt: 'Categories for the webshop: e-bikes, accessories and service plans, and one filled automatically' },
     ],
   },
   {
@@ -536,9 +536,9 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: `${HELP_BASE}/weldads`,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/weldads/1.webp', alt: 'Ad campaigns for the Cargo C3 launch and the spring test rides, per ad account and status' },
-      { url: '/assets/app-store/weldads/2.webp', alt: 'A new campaign for Cargo C3 test rides in Köln and Düsseldorf, with its ad account, objective and budgets' },
-      { url: '/assets/app-store/weldads/3.webp', alt: 'The ad accounts WeldAds plans campaigns on, switched on per country and purpose' },
+      { url: '/app-store/weldads/1.webp', alt: 'Ad campaigns for the Cargo C3 launch and the spring test rides, per ad account and status' },
+      { url: '/app-store/weldads/2.webp', alt: 'A new campaign for Cargo C3 test rides in Köln and Düsseldorf, with its ad account, objective and budgets' },
+      { url: '/app-store/weldads/3.webp', alt: 'The ad accounts WeldAds plans campaigns on, switched on per country and purpose' },
     ],
   },
   {
@@ -575,10 +575,10 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: `${HELP_BASE}/weldbooks`,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/weldbooks/1.webp', alt: "This year's revenue, costs and profit, with the cash in the bank and what customers owe" },
-      { url: '/assets/app-store/weldbooks/2.webp', alt: 'Invoices to dealers, with what is paid, open and overdue' },
-      { url: '/assets/app-store/weldbooks/3.webp', alt: 'A draft invoice for four cargo bikes, next to a preview of the PDF' },
-      { url: '/assets/app-store/weldbooks/4.webp', alt: 'The VAT return for the third quarter, box by box' },
+      { url: '/app-store/weldbooks/1.webp', alt: "This year's revenue, costs and profit, with the cash in the bank and what customers owe" },
+      { url: '/app-store/weldbooks/2.webp', alt: 'Invoices to dealers, with what is paid, open and overdue' },
+      { url: '/app-store/weldbooks/3.webp', alt: 'A draft invoice for four cargo bikes, next to a preview of the PDF' },
+      { url: '/app-store/weldbooks/4.webp', alt: 'The VAT return for the third quarter, box by box' },
     ],
   },
   {
@@ -615,9 +615,9 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: `${HELP_BASE}/weldcall`,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/weldcall/1.webp', alt: 'Calls with dealers and riders from the office and customer care lines, grouped by day' },
-      { url: '/assets/app-store/weldcall/2.webp', alt: 'A call to a dealer in Amsterdam in progress, with the people on the call and the mute, keypad and hold buttons' },
-      { url: '/assets/app-store/weldcall/3.webp', alt: 'Dealer contacts and riders with their phone numbers and how often each was called' },
+      { url: '/app-store/weldcall/1.webp', alt: 'Calls with dealers and riders from the office and customer care lines, grouped by day' },
+      { url: '/app-store/weldcall/2.webp', alt: 'A call to a dealer in Amsterdam in progress, with the people on the call and the mute, keypad and hold buttons' },
+      { url: '/app-store/weldcall/3.webp', alt: 'Dealer contacts and riders with their phone numbers and how often each was called' },
     ],
   },
   {
@@ -648,10 +648,10 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: `${HELP_BASE}/social`,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/social/1.webp', alt: 'The content calendar for next month, with Cargo C3 teasers and winter riding tips planned' },
-      { url: '/assets/app-store/social/2.webp', alt: 'A new post for the Cargo C3 launch in the composer, with its channels, image and planned time' },
-      { url: '/assets/app-store/social/3.webp', alt: 'Drafts for the launch with their images and the channels each is meant for' },
-      { url: '/assets/app-store/social/4.webp', alt: 'Launch posts waiting for approval, with review notes and approve or reject buttons' },
+      { url: '/app-store/social/1.webp', alt: 'The content calendar for next month, with Cargo C3 teasers and winter riding tips planned' },
+      { url: '/app-store/social/2.webp', alt: 'A new post for the Cargo C3 launch in the composer, with its channels, image and planned time' },
+      { url: '/app-store/social/3.webp', alt: 'Drafts for the launch with their images and the channels each is meant for' },
+      { url: '/app-store/social/4.webp', alt: 'Launch posts waiting for approval, with review notes and approve or reject buttons' },
     ],
   },
   {
@@ -697,9 +697,9 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: `${HELP_BASE}/weldpass`,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/weldpass/1.webp', alt: "Velvoort's shared logins, keys and cards in one list, across the Engineering, Webshop, Finance and Marketing vaults" },
-      { url: '/assets/app-store/weldpass/2.webp', alt: 'The webshop admin login opened: username, a masked password, a one-time code and the site it belongs to' },
-      { url: '/assets/app-store/weldpass/3.webp', alt: 'Password health: the logins with a weak, reused or old password, worst first' },
+      { url: '/app-store/weldpass/1.webp', alt: "Velvoort's shared logins, keys and cards in one list, across the Engineering, Webshop, Finance and Marketing vaults" },
+      { url: '/app-store/weldpass/2.webp', alt: 'The webshop admin login opened: username, a masked password, a one-time code and the site it belongs to' },
+      { url: '/app-store/weldpass/3.webp', alt: 'Password health: the logins with a weak, reused or old password, worst first' },
     ],
   },
   {
@@ -741,9 +741,9 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: `${HELP_BASE}/weldsheets`,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/weldsheets/1.webp', alt: 'Sales by account for 2026 per quarter, with totals and a chart comparing each quarter with 2025' },
-      { url: '/assets/app-store/weldsheets/2.webp', alt: "Velvoort's spreadsheets in one list, newest first" },
-      { url: '/assets/app-store/weldsheets/3.webp', alt: 'The Cargo C3 bill of materials with the cost-per-bike formula open and its range outlined' },
+      { url: '/app-store/weldsheets/1.webp', alt: 'Sales by account for 2026 per quarter, with totals and a chart comparing each quarter with 2025' },
+      { url: '/app-store/weldsheets/2.webp', alt: "Velvoort's spreadsheets in one list, newest first" },
+      { url: '/app-store/weldsheets/3.webp', alt: 'The Cargo C3 bill of materials with the cost-per-bike formula open and its range outlined' },
     ],
   },
   {
@@ -785,9 +785,9 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: `${HELP_BASE}/welddocs`,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/welddocs/1.webp', alt: 'The Cargo C3 launch plan open in the editor, with headings, a milestone table and lists' },
-      { url: '/assets/app-store/welddocs/2.webp', alt: 'The 2027 dealer agreement with suggested changes, listed beside the text to accept or reject' },
-      { url: '/assets/app-store/welddocs/3.webp', alt: "Velvoort's documents in one list, newest first" },
+      { url: '/app-store/welddocs/1.webp', alt: 'The Cargo C3 launch plan open in the editor, with headings, a milestone table and lists' },
+      { url: '/app-store/welddocs/2.webp', alt: 'The 2027 dealer agreement with suggested changes, listed beside the text to accept or reject' },
+      { url: '/app-store/welddocs/3.webp', alt: "Velvoort's documents in one list, newest first" },
     ],
   },
   {
@@ -829,9 +829,9 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: `${HELP_BASE}/weldslides`,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/weldslides/1.webp', alt: 'The Cargo C3 dealer presentation open in the editor, with its slides down the side' },
-      { url: '/assets/app-store/weldslides/2.webp', alt: "Velvoort's presentations in one list, newest first" },
-      { url: '/assets/app-store/weldslides/3.webp', alt: 'A slide with a column chart of Cargo pre-orders by country' },
+      { url: '/app-store/weldslides/1.webp', alt: 'The Cargo C3 dealer presentation open in the editor, with its slides down the side' },
+      { url: '/app-store/weldslides/2.webp', alt: "Velvoort's presentations in one list, newest first" },
+      { url: '/app-store/weldslides/3.webp', alt: 'A slide with a column chart of Cargo pre-orders by country' },
     ],
   },
   {
@@ -867,9 +867,9 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: null,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/weldsign/1.webp', alt: 'Signature requests for dealer agreements, employment contracts and supplier terms, with who has signed' },
-      { url: '/assets/app-store/weldsign/2.webp', alt: 'A dealer agreement in the request editor, with signature and date fields placed for each signer' },
-      { url: '/assets/app-store/weldsign/3.webp', alt: 'A dealer agreement halfway through signing: who has signed, who is next and what happened so far' },
+      { url: '/app-store/weldsign/1.webp', alt: 'Signature requests for dealer agreements, employment contracts and supplier terms, with who has signed' },
+      { url: '/app-store/weldsign/2.webp', alt: 'A dealer agreement in the request editor, with signature and date fields placed for each signer' },
+      { url: '/app-store/weldsign/3.webp', alt: 'A dealer agreement halfway through signing: who has signed, who is next and what happened so far' },
     ],
   },
   {
@@ -905,10 +905,10 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: null,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/weldpanel/1.webp', alt: 'Visitors to velvoort.eu over the last 30 days, with the top pages, sources and countries' },
-      { url: '/assets/app-store/weldpanel/2.webp', alt: 'Who is on velvoort.eu right now: where they are, which page they are reading and on what device' },
-      { url: '/assets/app-store/weldpanel/3.webp', alt: 'The velvoort.eu checkout funnel: how many visitors go from a bike page to a paid order, step by step' },
-      { url: '/assets/app-store/weldpanel/4.webp', alt: 'Weekly retention in the dealer portal: of the dealer staff who joined each week, the share who came back to check stock' },
+      { url: '/app-store/weldpanel/1.webp', alt: 'Visitors to velvoort.eu over the last 30 days, with the top pages, sources and countries' },
+      { url: '/app-store/weldpanel/2.webp', alt: 'Who is on velvoort.eu right now: where they are, which page they are reading and on what device' },
+      { url: '/app-store/weldpanel/3.webp', alt: 'The velvoort.eu checkout funnel: how many visitors go from a bike page to a paid order, step by step' },
+      { url: '/app-store/weldpanel/4.webp', alt: 'Weekly retention in the dealer portal: of the dealer staff who joined each week, the share who came back to check stock' },
     ],
   },
   {
@@ -950,9 +950,9 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: `${HELP_BASE}/weldboard`,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/weldboard/1.webp', alt: 'The Cargo C3 launch plan on a board: four phases with sticky notes, milestone cards and arrows' },
-      { url: '/assets/app-store/weldboard/2.webp', alt: 'A retrospective board after a vote, with the most voted notes listed beside it' },
-      { url: '/assets/app-store/weldboard/3.webp', alt: "Velvoort's boards in one list, newest first" },
+      { url: '/app-store/weldboard/1.webp', alt: 'The Cargo C3 launch plan on a board: four phases with sticky notes, milestone cards and arrows' },
+      { url: '/app-store/weldboard/2.webp', alt: 'A retrospective board after a vote, with the most voted notes listed beside it' },
+      { url: '/app-store/weldboard/3.webp', alt: "Velvoort's boards in one list, newest first" },
     ],
   },
   {
@@ -986,9 +986,9 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: null,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/weldmerge/1.webp', alt: "Open pull requests across Velvoort's GitHub and GitLab repositories, with checks, reviews and linked issues" },
-      { url: '/assets/app-store/weldmerge/2.webp', alt: 'The Bancontact pull request opened at its changed files, with a review comment on the diff' },
-      { url: '/assets/app-store/weldmerge/3.webp', alt: 'Engineering issues for the webshop, Ride app, display firmware and dealer portal, grouped by status' },
+      { url: '/app-store/weldmerge/1.webp', alt: "Open pull requests across Velvoort's GitHub and GitLab repositories, with checks, reviews and linked issues" },
+      { url: '/app-store/weldmerge/2.webp', alt: 'The Bancontact pull request opened at its changed files, with a review comment on the diff' },
+      { url: '/app-store/weldmerge/3.webp', alt: 'Engineering issues for the webshop, Ride app, display firmware and dealer portal, grouped by status' },
     ],
   },
   {
@@ -1022,10 +1022,10 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: `${HELP_BASE}/weldhr`,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/weldhr/1.webp', alt: "Velvoort's 46 employees with their job, department, manager and start date" },
-      { url: '/assets/app-store/weldhr/2.webp', alt: "The operations manager's record, open next to the employee list" },
-      { url: '/assets/app-store/weldhr/3.webp', alt: "One employee's leave: what is left this year, and every request with its status" },
-      { url: '/assets/app-store/weldhr/4.webp', alt: "Payroll: this month's salary run, the workshop's four-weekly pay and the payroll tax returns due" },
+      { url: '/app-store/weldhr/1.webp', alt: "Velvoort's 46 employees with their job, department, manager and start date" },
+      { url: '/app-store/weldhr/2.webp', alt: "The operations manager's record, open next to the employee list" },
+      { url: '/app-store/weldhr/3.webp', alt: "One employee's leave: what is left this year, and every request with its status" },
+      { url: '/app-store/weldhr/4.webp', alt: "Payroll: this month's salary run, the workshop's four-weekly pay and the payroll tax returns due" },
     ],
   },
   {
@@ -1058,10 +1058,10 @@ export const APP_STORE: readonly AppStoreListing[] = [
     contactUrl: SUPPORT_EMAIL,
     requiresApproval: true,
     screenshots: [
-      { url: '/assets/app-store/weldreach/1.webp', alt: 'Outreach campaigns looking for new bike dealers across Europe, with prospects, emails sent and replies' },
-      { url: '/assets/app-store/weldreach/2.webp', alt: 'Results of a campaign to bike shops in Austria, per email in the sequence' },
-      { url: '/assets/app-store/weldreach/3.webp', alt: 'A reply from a bike shop in Graz that wants the dealer terms, labelled as interested' },
-      { url: '/assets/app-store/weldreach/4.webp', alt: 'The outreach overview: emails sent, replies, interested shops and mailbox health' },
+      { url: '/app-store/weldreach/1.webp', alt: 'Outreach campaigns looking for new bike dealers across Europe, with prospects, emails sent and replies' },
+      { url: '/app-store/weldreach/2.webp', alt: 'Results of a campaign to bike shops in Austria, per email in the sequence' },
+      { url: '/app-store/weldreach/3.webp', alt: 'A reply from a bike shop in Graz that wants the dealer terms, labelled as interested' },
+      { url: '/app-store/weldreach/4.webp', alt: 'The outreach overview: emails sent, replies, interested shops and mailbox health' },
     ],
   },
   {
@@ -1096,10 +1096,10 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: null,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/weldforms/1.webp', alt: 'The builder with the "Book a test ride" form: the questions, a live preview and the settings of the selected question' },
-      { url: '/assets/app-store/weldforms/2.webp', alt: 'The dealer application form in the dark Velvoort theme, with all questions on one page' },
-      { url: '/assets/app-store/weldforms/3.webp', alt: 'Results of the service feedback form: the recommendation score, how happy riders are with the repair and what was fixed' },
-      { url: '/assets/app-store/weldforms/4.webp', alt: 'Insights for the test ride form: views, starts, completions and activity by day' },
+      { url: '/app-store/weldforms/1.webp', alt: 'The builder with the "Book a test ride" form: the questions, a live preview and the settings of the selected question' },
+      { url: '/app-store/weldforms/2.webp', alt: 'The dealer application form in the dark Velvoort theme, with all questions on one page' },
+      { url: '/app-store/weldforms/3.webp', alt: 'Results of the service feedback form: the recommendation score, how happy riders are with the repair and what was fixed' },
+      { url: '/app-store/weldforms/4.webp', alt: 'Insights for the test ride form: views, starts, completions and activity by day' },
     ],
   },
   {
@@ -1129,9 +1129,9 @@ export const APP_STORE: readonly AppStoreListing[] = [
     documentationUrl: null,
     contactUrl: SUPPORT_EMAIL,
     screenshots: [
-      { url: '/assets/app-store/weldagent/1.webp', alt: "Velvoort's workspace agents: service, dealer sales, invoices, warranty and stock" },
-      { url: '/assets/app-store/weldagent/2.webp', alt: 'The service assistant finds a pattern in E30 tickets, shows it in a chart and drafts the replies' },
-      { url: '/assets/app-store/weldagent/3.webp', alt: "The service assistant's instructions, written in plain language" },
+      { url: '/app-store/weldagent/1.webp', alt: "Velvoort's workspace agents: service, dealer sales, invoices, warranty and stock" },
+      { url: '/app-store/weldagent/2.webp', alt: 'The service assistant finds a pattern in E30 tickets, shows it in a chart and drafts the replies' },
+      { url: '/app-store/weldagent/3.webp', alt: "The service assistant's instructions, written in plain language" },
     ],
   },
 ];

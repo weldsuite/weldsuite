@@ -709,6 +709,7 @@ const RESERVED_SLUGS: &[&str] = &[
     "weldslides",
     "weldsocial",
     "weldstash",
+    "app-store",
     "assets",
     "email",
     "logos",
