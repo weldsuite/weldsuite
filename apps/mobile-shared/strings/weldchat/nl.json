@@ -159,7 +159,15 @@
       "chart": "Grafiek",
       "stats": "Kerncijfers",
       "table": "Tabel",
-      "records": "Records"
+      "records": "Records",
+      "tasks": "Taken",
+      "events": "Afspraken",
+      "tickets": "Tickets",
+      "emails": "E-mails",
+      "invoices": "Facturen",
+      "pipeline": "Pipeline",
+      "progress": "Voortgang",
+      "activity": "Activiteit"
     },
     "replyCount": {
       "one": "{count} antwoord",

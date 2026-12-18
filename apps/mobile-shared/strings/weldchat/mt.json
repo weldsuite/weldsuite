@@ -171,7 +171,15 @@
       "chart": "Grafika",
       "stats": "Figuri",
       "table": "Tabella",
-      "records": "Rekords"
+      "records": "Rekords",
+      "tasks": "Kompiti",
+      "events": "Avvenimenti",
+      "tickets": "Biljetti",
+      "emails": "Emails",
+      "invoices": "Fatturi",
+      "pipeline": "Pipeline",
+      "progress": "Progress",
+      "activity": "Attività"
     },
     "replyCount": {
       "one": "{count} tweġiba",

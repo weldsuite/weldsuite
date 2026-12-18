@@ -159,7 +159,15 @@
       "chart": "Kaavio",
       "stats": "Luvut",
       "table": "Taulukko",
-      "records": "Tietueet"
+      "records": "Tietueet",
+      "tasks": "Tehtävät",
+      "events": "Tapahtumat",
+      "tickets": "Tiketit",
+      "emails": "Sähköpostit",
+      "invoices": "Laskut",
+      "pipeline": "Myyntiputki",
+      "progress": "Eteneminen",
+      "activity": "Toiminta"
     },
     "replyCount": {
       "one": "{count} vastaus",

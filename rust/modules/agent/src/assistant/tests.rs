@@ -257,7 +257,8 @@ fn tool_names(call: &weldsuite_ai::fake::FakeCall) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// The display tools the persona always has (`show_*`, visual-tools).
+/// The display tools the persona always has (`show_*`, visual-tools); the
+/// dedicated ones (`show_tasks`, `show_tickets`, …) come with their lookups.
 const DISPLAY_TOOLS: [&str; 4] = ["show_chart", "show_stats", "show_table", "show_records"];
 
 /// The help center's tools, which the persona always has.
@@ -273,7 +274,7 @@ fn lookup_tool_names(call: &weldsuite_ai::fake::FakeCall) -> Vec<String> {
     let mut names: Vec<String> = tool_names(call)
         .into_iter()
         .filter(|name| {
-            !DISPLAY_TOOLS.contains(&name.as_str())
+            !name.starts_with("show_")
                 && !HELP_TOOLS.contains(&name.as_str())
                 && !WORKSPACE_TOOLS.contains(&name.as_str())
         })

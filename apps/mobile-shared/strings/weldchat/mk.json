@@ -159,7 +159,15 @@
       "chart": "Графикон",
       "stats": "Бројки",
       "table": "Табела",
-      "records": "Записи"
+      "records": "Записи",
+      "tasks": "Задачи",
+      "events": "Настани",
+      "tickets": "Тикети",
+      "emails": "Е-пораки",
+      "invoices": "Фактури",
+      "pipeline": "Продажен тек",
+      "progress": "Напредок",
+      "activity": "Активност"
     },
     "replyCount": {
       "one": "{count} одговор",

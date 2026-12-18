@@ -159,7 +159,15 @@
       "chart": "Grafik",
       "stats": "Shifra",
       "table": "Tabelë",
-      "records": "Regjistrime"
+      "records": "Regjistrime",
+      "tasks": "Detyrat",
+      "events": "Ngjarje",
+      "tickets": "Tiketa",
+      "emails": "Emailet",
+      "invoices": "Faturat",
+      "pipeline": "Tubacioni",
+      "progress": "Përparimi",
+      "activity": "Veprimtaria"
     },
     "replyCount": {
       "one": "{count} përgjigje",

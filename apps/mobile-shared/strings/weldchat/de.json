@@ -159,7 +159,15 @@
       "chart": "Diagramm",
       "stats": "Kennzahlen",
       "table": "Tabelle",
-      "records": "Datensätze"
+      "records": "Datensätze",
+      "tasks": "Aufgaben",
+      "events": "Ereignisse",
+      "tickets": "Tickets",
+      "emails": "E-Mails",
+      "invoices": "Rechnungen",
+      "pipeline": "Pipeline",
+      "progress": "Fortschritt",
+      "activity": "Aktivität"
     },
     "replyCount": {
       "one": "{count} Antwort",

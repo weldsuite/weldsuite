@@ -38,8 +38,8 @@ pub use sandbox_tools::{
 };
 pub use sheet_tools::{SHEET_SCOPED_TOOL_IDS, sheet_call_allowed, sheet_not_allowed};
 pub use visual_tools::{
-    VISUAL_TOOL_IDS, extract_visuals, reply_to_plain_text, reply_to_summary_text,
-    shown_visual_marker, visual_to_plain_text,
+    VISUAL_TOOL_IDS, extract_visuals, is_fed as display_tool_is_fed, reply_to_plain_text,
+    reply_to_summary_text, shown_visual_marker, visual_to_plain_text,
 };
 pub use weldsuite_sandbox::ToolOutput;
 pub use workspace::{WorkspaceMember, WorkspaceReads, install_workspace_reads};
@@ -64,7 +64,7 @@ pub const AGENT_EDIT_TOOL_IDS: [&str; 5] = [
 
 /// Tools every agent has, whatever its grants (`alwaysOn` in
 /// `resolveAgentTools`), the display tools included (they read nothing).
-const ALWAYS_ON: [&str; 11] = [
+const ALWAYS_ON: [&str; 19] = [
     "agent.ask_user",
     "agent.save_setup",
     "agent.save_skill",
@@ -76,6 +76,14 @@ const ALWAYS_ON: [&str; 11] = [
     "agent.show_stats",
     "agent.show_table",
     "agent.show_records",
+    "agent.show_tasks",
+    "agent.show_events",
+    "agent.show_tickets",
+    "agent.show_emails",
+    "agent.show_invoices",
+    "agent.show_pipeline",
+    "agent.show_progress",
+    "agent.show_activity",
 ];
 
 /// What a tool answers a person who may not change the agent.
@@ -84,7 +92,7 @@ pub(crate) fn not_editor() -> Value {
 }
 
 /// Tool ids ported to Rust.
-pub const PORTED: [&str; 48] = [
+pub const PORTED: [&str; 56] = [
     "tickets.list",
     "tickets.create",
     "sheets.create",
@@ -117,6 +125,14 @@ pub const PORTED: [&str; 48] = [
     "agent.show_stats",
     "agent.show_table",
     "agent.show_records",
+    "agent.show_tasks",
+    "agent.show_events",
+    "agent.show_tickets",
+    "agent.show_emails",
+    "agent.show_invoices",
+    "agent.show_pipeline",
+    "agent.show_progress",
+    "agent.show_activity",
     "agent.save_setup",
     "agent.ask_user",
     "agent.list_routines",
@@ -283,14 +299,15 @@ pub fn effective_agent_permissions(
 /// filtered to what the agent may use. `agent.save_setup` is always available
 /// so unfinished agents can finish onboarding, `agent.ask_user` so any agent
 /// can put a question to the user, and the display tools so any agent can
-/// show data.
+/// show data: the general ones always, a dedicated one (`show_tickets`) only
+/// next to a lookup that feeds it (`list_tickets`).
 pub fn resolve_agent_tools(
     agent_permissions: &[String],
     enabled_tools: &[String],
     can_edit: bool,
 ) -> Vec<&'static ToolSpec> {
     let allow = explicit_tool_allow_list(enabled_tools);
-    platform_tools()
+    let tools: Vec<&'static ToolSpec> = platform_tools()
         .iter()
         .filter(|tool| {
             if !can_edit && AGENT_EDIT_TOOL_IDS.contains(&tool.id) {
@@ -308,6 +325,11 @@ pub fn resolve_agent_tools(
             }
             agent_has_grants(agent_permissions, tool.required_permissions)
         })
+        .collect();
+    tools
+        .iter()
+        .copied()
+        .filter(|tool| visual_tools::is_fed(tool.id, &tools))
         .collect()
 }
 
@@ -600,6 +622,20 @@ mod tests {
             &s(&["weldcrm:people:read"]),
             &["people:create"]
         ));
+    }
+
+    #[test]
+    fn a_dedicated_display_tool_comes_with_its_lookup() {
+        let names = |grants: &[&str]| -> Vec<&'static str> {
+            resolve_agent_tools(&s(grants), &[], true)
+                .iter()
+                .map(|t| t.name)
+                .collect()
+        };
+        assert!(names(&[]).contains(&"show_chart"));
+        assert!(!names(&[]).contains(&"show_tickets"));
+        assert!(names(&["tickets:read"]).contains(&"show_tickets"));
+        assert!(!names(&["tickets:read"]).contains(&"show_events"));
     }
 
     #[test]

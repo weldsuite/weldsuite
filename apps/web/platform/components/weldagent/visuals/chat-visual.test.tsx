@@ -31,8 +31,8 @@ vi.mock('@/app/weldchat/hooks/use-entity-title', () => ({
     id === 'tkt_1' ? { status: 'ok', title: 'Renamed ticket' } : { status: 'loading', title: null },
 }));
 
-const downloads = vi.hoisted(() => ({ csv: vi.fn(), png: vi.fn(async () => undefined) }));
-vi.mock('./download', () => ({ downloadVisualCsv: downloads.csv, downloadChartPng: downloads.png }));
+const downloads = vi.hoisted(() => ({ csv: vi.fn() }));
+vi.mock('./download', () => ({ downloadVisualCsv: downloads.csv }));
 
 import { ChatVisual } from './chat-visual';
 import { ChatVisualActionsProvider, usePrefillComposer } from './visual-actions-context';
@@ -65,7 +65,8 @@ const table: Spec = {
 describe('stat tiles', () => {
   it('formats values and colours the change by whether a rise is good', () => {
     renderVisual(stats);
-    expect(screen.getByText('€48,210.00')).toBeTruthy();
+    // A whole amount without cents.
+    expect(screen.getByText('€48,210')).toBeTruthy();
     expect(screen.getByText('+12.5%').closest('span')?.className).toContain('emerald');
     // More open tickets is bad.
     expect(screen.getByText('+8%').closest('span')?.className).toContain('destructive');
@@ -75,7 +76,7 @@ describe('stat tiles', () => {
     const ask = vi.fn();
     renderVisual(stats, ask);
     fireEvent.click(screen.getByText('Revenue'));
-    expect(ask).toHaveBeenCalledWith('Tell me more about “Revenue” (€48,210.00) in “This month”.');
+    expect(ask).toHaveBeenCalledWith('Tell me more about “Revenue” (€48,210) in “This month”.');
   });
 
   it('has no ask buttons without a chat to ask in', () => {
@@ -161,12 +162,12 @@ describe('chart', () => {
     caption: 'Today',
   };
 
-  it('has a title, caption, actions and a data table for screen readers', () => {
+  it('has a title, caption and a data table for screen readers, and no download or expand', () => {
     renderVisual(chart);
     expect(screen.getByText('Tickets per status', { selector: 'p' })).toBeTruthy();
     expect(screen.getByText('Today')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Download' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Expand' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Download' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Expand' })).toBeNull();
     const data = screen.getByRole('table');
     expect(within(data).getAllByRole('row').map((row) => row.textContent)).toEqual(['Tickets', 'Open3', 'Solved9']);
   });
@@ -218,22 +219,11 @@ describe('every chart kind', () => {
 });
 
 describe('actions', () => {
-  const chart: Spec = {
-    type: 'chart',
-    kind: 'bar',
-    title: 'Tickets per status',
-    description: 'Mostly solved',
-    labels: ['Open', 'Solved'],
-    series: [{ name: 'Tickets', values: [3, 9] }],
-    caption: 'Today',
-  };
-
-  it('expands into a dialog with the description and caption', () => {
-    renderVisual(chart);
+  it('expands into a dialog with the title', () => {
+    renderVisual(table);
     fireEvent.click(screen.getByRole('button', { name: 'Expand' }));
     const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByRole('heading', { name: 'Tickets per status' })).toBeTruthy();
-    expect(within(dialog).getByText('Mostly solved · Today')).toBeTruthy();
+    expect(within(dialog).getByRole('heading', { name: 'Deals' })).toBeTruthy();
   });
 
   it('opens all rows of a long table in the dialog', () => {
@@ -243,24 +233,12 @@ describe('actions', () => {
     expect(within(within(dialog).getAllByRole('rowgroup')[1]).getAllByRole('row')).toHaveLength(12);
   });
 
-  it('downloads the data as CSV, and a chart as PNG', async () => {
+  it('downloads the data as CSV', async () => {
     downloads.csv.mockClear();
-    renderVisual(chart);
-    const trigger = screen.getByRole('button', { name: 'Download' });
-    fireEvent.keyDown(trigger, { key: 'Enter' });
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Download as CSV' }));
-    expect(downloads.csv).toHaveBeenCalledWith(chart, expect.objectContaining({ label: 'Label', value: 'Value' }));
-
-    fireEvent.keyDown(trigger, { key: 'Enter' });
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Download as PNG' }));
-    expect(downloads.png).toHaveBeenCalled();
-  });
-
-  it('offers no PNG for anything but a chart', async () => {
     renderVisual(table);
     fireEvent.keyDown(screen.getByRole('button', { name: 'Download' }), { key: 'Enter' });
-    expect(await screen.findByRole('menuitem', { name: 'Download as CSV' })).toBeTruthy();
-    expect(screen.queryByRole('menuitem', { name: 'Download as PNG' })).toBeNull();
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Download as CSV' }));
+    expect(downloads.csv).toHaveBeenCalledWith(table, expect.objectContaining({ label: 'Label', value: 'Value' }));
   });
 });
 

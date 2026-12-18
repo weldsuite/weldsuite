@@ -167,7 +167,15 @@
       "chart": "Wykres",
       "stats": "Wartości",
       "table": "Tabela",
-      "records": "Rekordy"
+      "records": "Rekordy",
+      "tasks": "Zadania",
+      "events": "Zdarzenia",
+      "tickets": "Zgłoszenia",
+      "emails": "E-maile",
+      "invoices": "Faktury",
+      "pipeline": "Lejek",
+      "progress": "Postęp",
+      "activity": "Aktywność"
     },
     "replyCount": {
       "one": "{count} odpowiedź",

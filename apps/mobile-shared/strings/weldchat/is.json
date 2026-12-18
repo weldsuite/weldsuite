@@ -159,7 +159,15 @@
       "chart": "Graf",
       "stats": "Tölur",
       "table": "Tafla",
-      "records": "Færslur"
+      "records": "Færslur",
+      "tasks": "Verk",
+      "events": "Atburðir",
+      "tickets": "Beiðnir",
+      "emails": "Tölvupóstar",
+      "invoices": "Reikningar",
+      "pipeline": "Söluferli",
+      "progress": "Framvinda",
+      "activity": "Virkni"
     },
     "replyCount": {
       "one": "{count} svar",

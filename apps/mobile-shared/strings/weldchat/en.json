@@ -159,7 +159,15 @@
       "chart": "Chart",
       "stats": "Figures",
       "table": "Table",
-      "records": "Records"
+      "records": "Records",
+      "tasks": "Tasks",
+      "events": "Events",
+      "tickets": "Tickets",
+      "emails": "Emails",
+      "invoices": "Invoices",
+      "pipeline": "Pipeline",
+      "progress": "Progress",
+      "activity": "Activity"
     },
     "replyCount": {
       "one": "{count} reply",

@@ -48,10 +48,6 @@ vi.mock('@/hooks/queries/use-feature-flags-queries', () => ({ useFeatureFlagStat
 
 import ChatVisualsGalleryPage from './page';
 
-function editor(): HTMLTextAreaElement {
-  return screen.getByRole('textbox', { name: 'Spec' }) as HTMLTextAreaElement;
-}
-
 beforeEach(() => {
   flag.value = true;
   toast.mockClear();
@@ -83,20 +79,19 @@ describe('the gallery behind its flag', () => {
 });
 
 describe('the gallery', () => {
-  it('shows the first example in the editor, live and in a light and a dark frame', () => {
+  it('shows the first example live and in a light and a dark frame, with no spec editor', () => {
     render(<ChatVisualsGalleryPage />);
-    expect(JSON.parse(editor().value)).toMatchObject({ type: 'chart', kind: 'bar', title: 'Open tickets per status' });
+    expect(screen.getAllByText('Open tickets per status').length).toBeGreaterThan(0);
     expect(screen.getAllByTestId('frame').map((frame) => frame.getAttribute('aria-label'))).toEqual([
       'Light 720px',
       'Dark 720px',
     ]);
-    expect(screen.getByText('Valid spec')).toBeTruthy();
+    expect(screen.queryByRole('textbox', { name: 'Spec' })).toBeNull();
   });
 
   it('switches examples and widths', () => {
     render(<ChatVisualsGalleryPage />);
     fireEvent.click(screen.getByRole('button', { name: 'Stat tiles' }));
-    expect(JSON.parse(editor().value).type).toBe('stats');
     expect(screen.getAllByText('This month so far').length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole('radio', { name: 'All widths' }));
@@ -106,39 +101,6 @@ describe('the gallery', () => {
       'Light 375px',
       'Dark 375px',
     ]);
-  });
-
-  it('draws an edited spec, explains an invalid one and keeps the last good one meanwhile', () => {
-    render(<ChatVisualsGalleryPage />);
-    const spec = JSON.parse(editor().value);
-    fireEvent.change(editor(), { target: { value: JSON.stringify({ ...spec, title: 'Edited title' }) } });
-    expect(screen.getAllByText('Edited title').length).toBeGreaterThan(0);
-
-    fireEvent.change(editor(), { target: { value: JSON.stringify({ ...spec, labels: ['one'] }) } });
-    expect(screen.getByText('This spec cannot be shown:')).toBeTruthy();
-    expect(screen.getAllByText('Edited title').length).toBeGreaterThan(0);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
-    expect(JSON.parse(editor().value).title).toBe('Open tickets per status');
-  });
-
-  it('toggles chart options in the spec', () => {
-    render(<ChatVisualsGalleryPage />);
-    fireEvent.click(screen.getByRole('switch', { name: 'Stacked' }));
-    expect(JSON.parse(editor().value).stacked).toBe(true);
-    fireEvent.click(screen.getByRole('switch', { name: 'Stacked' }));
-    expect(JSON.parse(editor().value)).not.toHaveProperty('stacked');
-    fireEvent.click(screen.getByRole('switch', { name: 'Horizontal bars' }));
-    expect(JSON.parse(editor().value).horizontal).toBe(true);
-  });
-
-  it('copies the spec', async () => {
-    const writeText = vi.fn(async () => undefined);
-    Object.assign(navigator, { clipboard: { writeText } });
-    render(<ChatVisualsGalleryPage />);
-    fireEvent.click(screen.getByRole('button', { name: 'Copy spec' }));
-    await vi.waitFor(() => expect(toast.success).toHaveBeenCalledWith('Spec copied'));
-    expect(writeText).toHaveBeenCalledWith(editor().value);
   });
 
   it('shows what asking about a tile would write, with sample records that do not open', () => {
@@ -152,11 +114,11 @@ describe('the gallery', () => {
     expect(within(interactive).queryAllByRole('button', { name: /Open / })).toHaveLength(0);
   });
 
-  it('opens a spec the AI produced in the editor', () => {
+  it('opens a visual the AI produced in the gallery', () => {
     render(<ChatVisualsGalleryPage />);
     // Radix tabs switch on mouse down.
     fireEvent.mouseDown(screen.getByRole('tab', { name: 'Try with AI' }), { button: 0 });
     fireEvent.click(screen.getByRole('button', { name: 'open from ai' }));
-    expect(JSON.parse(editor().value).title).toBe('From the AI');
+    expect(screen.getAllByText('From the AI').length).toBeGreaterThan(0);
   });
 });

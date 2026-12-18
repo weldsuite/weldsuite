@@ -74,6 +74,11 @@ export type EntityTitleStatus = 'loading' | 'ok' | 'forbidden' | 'notfound' | 'e
 export interface EntityTitleResult {
   status: EntityTitleStatus;
   title: string | null;
+  /**
+   * The record the title came from, as the API returned it, once `ok`: a
+   * chat visual's row reads a company's website or a person's email from it.
+   */
+  record?: Readonly<Record<string, unknown>> | null;
 }
 
 /**
@@ -81,7 +86,7 @@ export interface EntityTitleResult {
  * resolved to a non-ok status" from "react-query is loading or errored".
  */
 type EntityTitlePayload =
-  | { status: 'ok'; title: string }
+  | { status: 'ok'; title: string; record: Readonly<Record<string, unknown>> | null }
   | { status: 'forbidden' }
   | { status: 'notfound' };
 
@@ -97,10 +102,7 @@ function pickTitle(record: unknown, fields: readonly string[]): string | null {
   return null;
 }
 
-export function useEntityTitle(
-  type: EntitySheetType,
-  id: string,
-): { status: EntityTitleStatus; title: string | null } {
+export function useEntityTitle(type: EntitySheetType, id: string): EntityTitleResult {
   const { getToken } = useAuth();
 
   const query: UseQueryResult<EntityTitlePayload> = useQuery<EntityTitlePayload>({
@@ -138,7 +140,8 @@ export function useEntityTitle(
       // Server returned 200 — emit ok with the live title (or empty when the
       // record lacks every candidate field; the chip falls back to its
       // baked-in label in that case).
-      return { status: 'ok', title: title ?? '' } as const;
+      const fields = record && typeof record === 'object' ? (record as Record<string, unknown>) : null;
+      return { status: 'ok', title: title ?? '', record: fields } as const;
     },
   });
 
@@ -152,5 +155,5 @@ export function useEntityTitle(
   if (!data) return { status: 'loading', title: null };
   if (data.status === 'forbidden') return { status: 'forbidden', title: null };
   if (data.status === 'notfound') return { status: 'notfound', title: null };
-  return { status: 'ok', title: data.title || null };
+  return { status: 'ok', title: data.title || null, record: data.record };
 }

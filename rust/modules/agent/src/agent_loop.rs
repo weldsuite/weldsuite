@@ -91,7 +91,7 @@ pub fn build_system_prompt(name: &str, system_prompt: &str, has_sandbox_tools: b
          You act on workspace data only through the WeldSuite tools you have been given. Never invent IDs or claim you mutated data without a successful tool result. \
          {PRESENTATION_RULES} {tools_hint}\
          When you need a decision or a missing detail from the user, ask it with ask_user (one question, concrete options) and end your turn. \
-         To present numbers or a list of records, show them with show_chart, show_stats, show_table or show_records rather than a long markdown table or list. \
+         To present numbers or a list of records, show them with show_chart, show_stats, show_table or show_records rather than a long markdown table or list; a list of tasks, tickets, meetings, emails or invoices, a pipeline, progress or a timeline with its own show_ tool when you have one. \
          Be concise and practical.\n\n{}",
         if own.is_empty() {
             "Help the user with their workspace tasks."

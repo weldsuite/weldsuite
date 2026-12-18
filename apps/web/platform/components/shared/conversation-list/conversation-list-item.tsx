@@ -132,6 +132,7 @@ function ItemHeader({
   isPinned?: boolean;
 }>) {
   const t = useTranslations();
+  const date = new Date(item.date);
   return (
     <div className="flex items-center justify-between gap-2">
       <div className="flex items-center gap-1.5 min-w-0">
@@ -172,9 +173,12 @@ function ItemHeader({
           <Star className="size-[11.5px] text-yellow-500 fill-yellow-500 -translate-y-[1.5px]" />
         )}
         {item.indicators}
-        <span className="text-[11.5px] text-gray-400 dark:text-muted-foreground">
-          {formatListDate(new Date(item.date))}
-        </span>
+        {/* A row from elsewhere (an AI's email list) may not know when it came in. */}
+        {!Number.isNaN(date.getTime()) && (
+          <span className="text-[11.5px] text-gray-400 dark:text-muted-foreground">
+            {formatListDate(date)}
+          </span>
+        )}
       </div>
     </div>
   );
@@ -203,22 +207,16 @@ export function ConversationListItem({
   const displayLabels = filterDisplayLabels(item.labels);
   const { isDragOver, dragHandlers } = useLabelDrop(onLabelDrop);
 
-  const content = (
-    <Link
-      href={href}
-      scroll={false}
-      aria-current={isSelected ? 'true' : undefined}
-      onClick={onClick ? (e) => { e.preventDefault(); onClick(); } : undefined}
-      className={cn(
-        'group border-b border-gray-100 dark:border-border transition-colors',
-        // In compact mode the row may be stretched by FitContent; make it a
-        // vertical flex so any extra height is split equally above and below
-        // the content (otherwise top/bottom padding looks lopsided).
-        compact ? 'flex flex-col justify-center' : 'block',
-        getRowStateClass(isDragOver, isSelected)
-      )}
-      {...dragHandlers}
-    >
+  const rowClass = cn(
+    'group border-b border-gray-100 dark:border-border transition-colors',
+    // In compact mode the row may be stretched by FitContent; make it a
+    // vertical flex so any extra height is split equally above and below
+    // the content (otherwise top/bottom padding looks lopsided).
+    compact ? 'flex flex-col justify-center' : 'block',
+    getRowStateClass(isDragOver, isSelected)
+  );
+
+  const body = (
       <div className={cn('px-3 md:px-4', compact ? 'py-2' : 'py-3')}>
         <div className="flex items-start gap-2.5">
           {/* Avatar */}
@@ -261,8 +259,31 @@ export function ConversationListItem({
           </div>
         </div>
       </div>
-    </Link>
   );
+
+  let content: React.ReactElement;
+  if (href) {
+    content = (
+      <Link
+        href={href}
+        scroll={false}
+        aria-current={isSelected ? 'true' : undefined}
+        onClick={onClick ? (e) => { e.preventDefault(); onClick(); } : undefined}
+        className={rowClass}
+        {...dragHandlers}
+      >
+        {body}
+      </Link>
+    );
+  } else if (onClick) {
+    content = (
+      <button type="button" onClick={onClick} className={cn(rowClass, 'w-full text-left')} {...dragHandlers}>
+        {body}
+      </button>
+    );
+  } else {
+    content = <div className={rowClass} {...dragHandlers}>{body}</div>;
+  }
 
   if (contextMenuContent) {
     return (

@@ -163,7 +163,15 @@
       "chart": "Gráfico",
       "stats": "Cifras",
       "table": "Tabla",
-      "records": "Registros"
+      "records": "Registros",
+      "tasks": "Tareas",
+      "events": "Events",
+      "tickets": "Tickets",
+      "emails": "Correos",
+      "invoices": "Facturas",
+      "pipeline": "Embudo",
+      "progress": "Progreso",
+      "activity": "Actividad"
     },
     "replyCount": {
       "one": "{count} respuesta",

@@ -1240,7 +1240,10 @@ enum PinDuration: String, CaseIterable, Identifiable {
 // MARK: - Agents
 
 enum AgentVisuals {
-    static let kinds: Set<String> = ["chart", "stats", "table", "records"]
+    static let kinds: Set<String> = [
+        "chart", "stats", "table", "records", "tasks",
+        "events", "tickets", "emails", "invoices", "pipeline", "progress", "activity",
+    ]
 
     static func line(_ visual: AgentVisualRef) -> String {
         let kind: String
@@ -1248,6 +1251,14 @@ enum AgentVisuals {
         case "chart": kind = ChatStrings.channelVisualKindsChart
         case "stats": kind = ChatStrings.channelVisualKindsStats
         case "table": kind = ChatStrings.channelVisualKindsTable
+        case "tasks": kind = ChatStrings.channelVisualKindsTasks
+        case "events": kind = ChatStrings.channelVisualKindsEvents
+        case "tickets": kind = ChatStrings.channelVisualKindsTickets
+        case "emails": kind = ChatStrings.channelVisualKindsEmails
+        case "invoices": kind = ChatStrings.channelVisualKindsInvoices
+        case "pipeline": kind = ChatStrings.channelVisualKindsPipeline
+        case "progress": kind = ChatStrings.channelVisualKindsProgress
+        case "activity": kind = ChatStrings.channelVisualKindsActivity
         default: kind = ChatStrings.channelVisualKindsRecords
         }
         return ChatStrings.channelVisualShown(kind: kind, title: visual.title)

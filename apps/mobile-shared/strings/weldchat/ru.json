@@ -167,7 +167,15 @@
       "chart": "График",
       "stats": "Показатели",
       "table": "Таблица",
-      "records": "Записи"
+      "records": "Записи",
+      "tasks": "Задачи",
+      "events": "События",
+      "tickets": "Тикеты",
+      "emails": "E-mail",
+      "invoices": "Счета",
+      "pipeline": "Воронка",
+      "progress": "Прогресс",
+      "activity": "Активность"
     },
     "replyCount": {
       "one": "{count} ответ",

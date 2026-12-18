@@ -1,12 +1,14 @@
 /**
- * Chat visuals — charts, stat tiles, tables and record cards an AI reply can
- * show (ADR AGENT-017). Shared by the agent runtime (the `show_*` tools and
- * the stream marker), the platform and the mobile apps (the renderers).
+ * Chat visuals — charts, stat tiles, tables, record cards, and lists of
+ * tasks, meetings, tickets, emails, invoices, pipeline stages, progress and
+ * activity an AI reply can show (ADR AGENT-017). Shared by the agent runtime
+ * (the `show_*` tools and the stream marker), the platform and the mobile
+ * apps (the renderers).
  *
  * The model never writes markup: it calls a `show_*` tool with a spec, the
  * spec is validated here, and each client draws it with its own components.
- * Colours are never part of a spec; series take the theme's chart colours in
- * order.
+ * Colours are never part of a spec (series take the theme's chart colours in
+ * order), except an event's calendar colour, which is the calendar's own.
  *
  * A shown visual travels inside the reply text as a marker between two
  * record-separator characters (`\u001evisual:{json}\u001e`), at the place in
@@ -31,6 +33,15 @@ export const CHAT_VISUAL_LIMITS = {
   tableRows: 100,
   records: 20,
   recordFields: 4,
+  tasks: 20,
+  events: 20,
+  eventAttendees: 20,
+  tickets: 20,
+  emails: 20,
+  invoices: 20,
+  pipelineStages: 12,
+  progress: 12,
+  activity: 20,
 } as const;
 
 export const visualFormatSchema = z
@@ -147,6 +158,181 @@ const recordFields = {
     .max(CHAT_VISUAL_LIMITS.records),
 };
 
+export const TASK_PRIORITIES = ['low', 'medium', 'high', 'urgent', 'critical'] as const;
+export type TaskPriority = (typeof TASK_PRIORITIES)[number];
+
+const taskFields = {
+  title: optionalTitle,
+  items: z
+    .array(
+      z.object({
+        id: z.string().trim().min(1).max(64).describe('The task id list_tasks returned.'),
+        number: z.number().int().min(1).optional().describe('The task number list_tasks returned.'),
+        title: z.string().trim().min(1).max(300).describe('The task title.'),
+        status: z.string().trim().max(30).optional().describe('Its status as list_tasks returned it, e.g. "todo" or "done".'),
+        priority: z.enum(TASK_PRIORITIES).optional(),
+        dueDate: z.string().trim().max(40).optional().describe('Its due date as list_tasks returned it.'),
+        project: z.string().trim().max(120).optional().describe('The name of its project.'),
+      }),
+    )
+    .min(1)
+    .max(CHAT_VISUAL_LIMITS.tasks)
+    .describe('The tasks in the order you advise doing them.'),
+};
+
+const recordId = z.string().trim().min(1).max(64);
+const currencyCode = z
+  .string()
+  .regex(/^[A-Z]{3}$/)
+  .describe('ISO 4217 code, e.g. "EUR".');
+
+const eventFields = {
+  title: optionalTitle,
+  items: z
+    .array(
+      z.object({
+        id: recordId.optional().describe('The event or meeting id your lookup returned.'),
+        title: z.string().trim().min(1).max(200).describe('What the event is called.'),
+        start: z
+          .string()
+          .trim()
+          .min(1)
+          .max(40)
+          .describe('When it starts, as your lookup returned it: an ISO date-time, or a date (2026-12-18) for an all-day event.'),
+        end: z.string().trim().max(40).optional().describe('When it ends, as an ISO date-time.'),
+        allDay: z.boolean().optional(),
+        location: z.string().trim().max(200).optional().describe('Where: a room, an address or the meeting app.'),
+        joinUrl: z
+          .string()
+          .trim()
+          .max(1000)
+          .regex(/^https:\/\/\S+$/)
+          .optional()
+          .describe('The https link to join an online meeting.'),
+        attendees: z
+          .array(z.string().trim().min(1).max(80))
+          .max(CHAT_VISUAL_LIMITS.eventAttendees)
+          .optional()
+          .describe('The names of who is invited.'),
+        color: z
+          .string()
+          .regex(/^#[0-9a-fA-F]{6}$/)
+          .optional()
+          .describe('The colour of its calendar, as your lookup returned it, e.g. "#3b82f6".'),
+      }),
+    )
+    .min(1)
+    .max(CHAT_VISUAL_LIMITS.events)
+    .describe('The events in time order.'),
+};
+
+const ticketFields = {
+  title: optionalTitle,
+  items: z
+    .array(
+      z.object({
+        id: recordId.describe('The ticket id list_tickets returned.'),
+        number: z.number().int().min(1).optional().describe('The ticket number list_tickets returned.'),
+        subject: z.string().trim().min(1).max(300).describe('The ticket subject.'),
+        status: z.string().trim().max(30).optional().describe('Its state as list_tickets returned it, e.g. "open" or "closed".'),
+        priority: z.enum(TASK_PRIORITIES).optional(),
+        customer: z.string().trim().max(120).optional().describe('Who asked: the customer name, or the email when there is none.'),
+        updatedAt: z.string().trim().max(40).optional().describe('When it last changed, as an ISO date-time.'),
+      }),
+    )
+    .min(1)
+    .max(CHAT_VISUAL_LIMITS.tickets)
+    .describe('The tickets in the order you advise handling them.'),
+};
+
+const emailFields = {
+  title: optionalTitle,
+  items: z
+    .array(
+      z.object({
+        id: recordId.optional().describe('The message or thread id your lookup returned.'),
+        from: z.string().trim().min(1).max(120).describe('The sender name, or the address when there is none.'),
+        subject: z.string().trim().max(300).describe('The subject line.'),
+        snippet: z.string().trim().max(300).optional().describe('The start of the message.'),
+        receivedAt: z.string().trim().max(40).optional().describe('When it arrived, as an ISO date-time.'),
+        unread: z.boolean().optional(),
+      }),
+    )
+    .min(1)
+    .max(CHAT_VISUAL_LIMITS.emails)
+    .describe('The emails in the order you advise reading them.'),
+};
+
+const invoiceFields = {
+  title: optionalTitle,
+  items: z
+    .array(
+      z.object({
+        id: recordId.optional().describe('The invoice id your lookup returned, so the row opens it.'),
+        number: z.string().trim().min(1).max(40).describe('The invoice number.'),
+        customer: z.string().trim().max(160).optional().describe('Who it is for.'),
+        amount: z.number().describe('The amount still due, or the total.'),
+        currency: currencyCode.optional(),
+        dueDate: z.string().trim().max(40).optional().describe('Its due date as your lookup returned it.'),
+        status: z.string().trim().max(30).optional().describe('Its status, e.g. "draft", "sent", "paid" or "overdue".'),
+      }),
+    )
+    .min(1)
+    .max(CHAT_VISUAL_LIMITS.invoices),
+};
+
+const pipelineFields = {
+  title: optionalTitle,
+  currency: currencyCode.optional(),
+  stages: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1).max(60).describe('The stage name.'),
+        count: z.number().int().min(0).describe('How many deals are in it.'),
+        amount: z.number().min(0).optional().describe('Their total value.'),
+      }),
+    )
+    .min(1)
+    .max(CHAT_VISUAL_LIMITS.pipelineStages)
+    .describe('The stages in pipeline order, first to last.'),
+};
+
+const progressFields = {
+  title: optionalTitle,
+  items: z
+    .array(
+      z.object({
+        label: z.string().trim().min(1).max(120).describe('What is progressing, e.g. a project or a goal.'),
+        done: z.number().min(0).describe('How much is done, e.g. the completed tasks.'),
+        total: z.number().positive().describe('The whole, e.g. all its tasks.'),
+        detail: z.string().trim().max(60).optional().describe('One short fact, e.g. "Due 19 Dec".'),
+        projectId: recordId.optional().describe('The project id list_projects returned, so the row opens it.'),
+      }),
+    )
+    .min(1)
+    .max(CHAT_VISUAL_LIMITS.progress),
+};
+
+export const ACTIVITY_KINDS = ['call', 'email', 'meeting', 'note', 'task', 'deal', 'ticket', 'change'] as const;
+export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
+
+const activityFields = {
+  title: optionalTitle,
+  items: z
+    .array(
+      z.object({
+        kind: z.enum(ACTIVITY_KINDS),
+        title: z.string().trim().min(1).max(200).describe('What happened, e.g. "Call with Sanne about the renewal".'),
+        at: z.string().trim().min(1).max(40).describe('When, as an ISO date-time.'),
+        by: z.string().trim().max(80).optional().describe('Who did it.'),
+        detail: z.string().trim().max(300).optional().describe('One line more, e.g. the outcome.'),
+      }),
+    )
+    .min(1)
+    .max(CHAT_VISUAL_LIMITS.activity)
+    .describe('Newest first.'),
+};
+
 /** Every value has one entry per label. */
 function seriesMatchLabels(spec: { labels: string[]; series: { values: unknown[] }[] }, ctx: z.RefinementCtx) {
   spec.series.forEach((s, i) => {
@@ -181,14 +367,51 @@ export const showStatsInputSchema = z.object(statFields);
 export const showTableInputSchema = z.object(tableFields).superRefine(rowsMatchColumns);
 /** Tool input of `show_records`. */
 export const showRecordsInputSchema = z.object(recordFields);
+/** Tool input of `show_tasks`. */
+export const showTasksInputSchema = z.object(taskFields);
+/** Tool input of `show_events`. */
+export const showEventsInputSchema = z.object(eventFields);
+/** Tool input of `show_tickets`. */
+export const showTicketsInputSchema = z.object(ticketFields);
+/** Tool input of `show_emails`. */
+export const showEmailsInputSchema = z.object(emailFields);
+/** Tool input of `show_invoices`. */
+export const showInvoicesInputSchema = z.object(invoiceFields);
+/** Tool input of `show_pipeline`. */
+export const showPipelineInputSchema = z.object(pipelineFields);
+/** Tool input of `show_progress`. */
+export const showProgressInputSchema = z.object(progressFields);
+/** Tool input of `show_activity`. */
+export const showActivityInputSchema = z.object(activityFields);
 
 const chartVisualSchema = z.object({ type: z.literal('chart'), ...chartFields });
 const statsVisualSchema = z.object({ type: z.literal('stats'), ...statFields });
 const tableVisualSchema = z.object({ type: z.literal('table'), ...tableFields });
 const recordsVisualSchema = z.object({ type: z.literal('records'), ...recordFields });
+const tasksVisualSchema = z.object({ type: z.literal('tasks'), ...taskFields });
+const eventsVisualSchema = z.object({ type: z.literal('events'), ...eventFields });
+const ticketsVisualSchema = z.object({ type: z.literal('tickets'), ...ticketFields });
+const emailsVisualSchema = z.object({ type: z.literal('emails'), ...emailFields });
+const invoicesVisualSchema = z.object({ type: z.literal('invoices'), ...invoiceFields });
+const pipelineVisualSchema = z.object({ type: z.literal('pipeline'), ...pipelineFields });
+const progressVisualSchema = z.object({ type: z.literal('progress'), ...progressFields });
+const activityVisualSchema = z.object({ type: z.literal('activity'), ...activityFields });
 
 export const chatVisualSchema = z
-  .discriminatedUnion('type', [chartVisualSchema, statsVisualSchema, tableVisualSchema, recordsVisualSchema])
+  .discriminatedUnion('type', [
+    chartVisualSchema,
+    statsVisualSchema,
+    tableVisualSchema,
+    recordsVisualSchema,
+    tasksVisualSchema,
+    eventsVisualSchema,
+    ticketsVisualSchema,
+    emailsVisualSchema,
+    invoicesVisualSchema,
+    pipelineVisualSchema,
+    progressVisualSchema,
+    activityVisualSchema,
+  ])
   .superRefine((spec, ctx) => {
     if (spec.type === 'chart') seriesMatchLabels(spec, ctx);
     if (spec.type === 'table') rowsMatchColumns(spec, ctx);
@@ -200,8 +423,24 @@ export type ChartVisual = Extract<ChatVisual, { type: 'chart' }>;
 export type StatsVisual = Extract<ChatVisual, { type: 'stats' }>;
 export type TableVisual = Extract<ChatVisual, { type: 'table' }>;
 export type RecordsVisual = Extract<ChatVisual, { type: 'records' }>;
+export type TasksVisual = Extract<ChatVisual, { type: 'tasks' }>;
+export type EventsVisual = Extract<ChatVisual, { type: 'events' }>;
+export type TicketsVisual = Extract<ChatVisual, { type: 'tickets' }>;
+export type EmailsVisual = Extract<ChatVisual, { type: 'emails' }>;
+export type InvoicesVisual = Extract<ChatVisual, { type: 'invoices' }>;
+export type PipelineVisual = Extract<ChatVisual, { type: 'pipeline' }>;
+export type ProgressVisual = Extract<ChatVisual, { type: 'progress' }>;
+export type ActivityVisual = Extract<ChatVisual, { type: 'activity' }>;
 export type StatItem = StatsVisual['items'][number];
 export type RecordItem = RecordsVisual['items'][number];
+export type TaskItem = TasksVisual['items'][number];
+export type EventItem = EventsVisual['items'][number];
+export type TicketItem = TicketsVisual['items'][number];
+export type EmailItem = EmailsVisual['items'][number];
+export type InvoiceItem = InvoicesVisual['items'][number];
+export type PipelineStage = PipelineVisual['stages'][number];
+export type ProgressItem = ProgressVisual['items'][number];
+export type ActivityItem = ActivityVisual['items'][number];
 export type TableCell = TableVisual['rows'][number][number];
 
 /** Validate a spec, or null. */
@@ -219,6 +458,14 @@ export const SHOW_VISUAL_TOOLS = {
   show_stats: 'stats',
   show_table: 'table',
   show_records: 'records',
+  show_tasks: 'tasks',
+  show_events: 'events',
+  show_tickets: 'tickets',
+  show_emails: 'emails',
+  show_invoices: 'invoices',
+  show_pipeline: 'pipeline',
+  show_progress: 'progress',
+  show_activity: 'activity',
 } as const satisfies Record<string, ChatVisualType>;
 
 export type ShowVisualToolName = keyof typeof SHOW_VISUAL_TOOLS;
@@ -361,6 +608,14 @@ const KIND_NAME: Record<ChatVisualType, string> = {
   stats: 'Figures',
   table: 'Table',
   records: 'Records',
+  tasks: 'Tasks',
+  events: 'Events',
+  tickets: 'Tickets',
+  emails: 'Emails',
+  invoices: 'Invoices',
+  pipeline: 'Pipeline',
+  progress: 'Progress',
+  activity: 'Activity',
 };
 
 /**
@@ -385,6 +640,19 @@ export function visualTitle(visual: ChatVisual): string {
     case 'table':
       return visual.columns.map((column) => column.label).join(', ');
     case 'records':
+      return visual.items.map((item) => item.label).join(', ');
+    case 'tasks':
+    case 'events':
+    case 'activity':
+      return visual.items.map((item) => item.title).join(', ');
+    case 'tickets':
+    case 'emails':
+      return visual.items.map((item) => item.subject).join(', ');
+    case 'invoices':
+      return visual.items.map((item) => item.number).join(', ');
+    case 'pipeline':
+      return visual.stages.map((stage) => stage.name).join(', ');
+    case 'progress':
       return visual.items.map((item) => item.label).join(', ');
     default:
       return '';
@@ -423,6 +691,61 @@ function recordText(item: RecordItem): string {
   return item.status ? `${base} (${item.status})` : base;
 }
 
+/** One task as text: `task tsk_1 #1042 "Send the quote" (todo, urgent, due 2026-12-16)`. */
+function taskText(item: TaskItem): string {
+  const number = item.number === undefined ? '' : ` #${item.number}`;
+  const facts = [item.status, item.priority, item.dueDate ? `due ${item.dueDate}` : undefined].filter(Boolean);
+  const base = `task ${item.id}${number} "${item.title}"`;
+  return facts.length > 0 ? `${base} (${facts.join(', ')})` : base;
+}
+
+/** `base (fact, fact)`, or `base` without facts. */
+function withFacts(base: string, facts: Array<string | number | undefined>): string {
+  const shown = facts.filter((fact) => fact !== undefined && fact !== '');
+  return shown.length > 0 ? `${base} (${shown.join(', ')})` : base;
+}
+
+/** One event as text: `event evt_1 "Weekly sync" (2026-12-17T10:30 – 2026-12-17T11:00, WeldMeet)`. */
+function eventText(item: EventItem): string {
+  const id = item.id ? ` ${item.id}` : '';
+  const when = item.allDay ? `${item.start} all day` : item.end ? `${item.start} – ${item.end}` : item.start;
+  return withFacts(`event${id} "${item.title}"`, [when, item.location]);
+}
+
+/** One ticket as text: `ticket tkt_1 #1042 "Printer jammed" (open, urgent, Acme BV)`. */
+function ticketText(item: TicketItem): string {
+  const number = item.number === undefined ? '' : ` #${item.number}`;
+  return withFacts(`ticket ${item.id}${number} "${item.subject}"`, [item.status, item.priority, item.customer]);
+}
+
+/** One email as text: `email from Sanne Bakker "Quote" (2026-12-17T09:12, unread)`. */
+function emailText(item: EmailItem): string {
+  return withFacts(`email from ${item.from} "${item.subject}"`, [item.receivedAt, item.unread ? 'unread' : undefined]);
+}
+
+/** One invoice as text: `invoice INV-014 "Acme BV" 1250 EUR (overdue, due 2026-12-01)`. */
+function invoiceText(item: InvoiceItem): string {
+  const customer = item.customer ? ` "${item.customer}"` : '';
+  const amount = item.currency ? `${item.amount} ${item.currency}` : `${item.amount}`;
+  return withFacts(`invoice ${item.number}${customer} ${amount}`, [item.status, item.dueDate ? `due ${item.dueDate}` : undefined]);
+}
+
+/** One pipeline stage as text: `Proposal 4 deals 48000 EUR`. */
+function stageText(stage: PipelineStage, currency: string | undefined): string {
+  const amount = stage.amount === undefined ? '' : currency ? ` ${stage.amount} ${currency}` : ` ${stage.amount}`;
+  return `${stage.name} ${stage.count} deals${amount}`;
+}
+
+/** One progress bar as text: `Website relaunch 12/40 (Due 19 Dec)`. */
+function progressText(item: ProgressItem): string {
+  return withFacts(`${item.label} ${item.done}/${item.total}`, [item.detail]);
+}
+
+/** One activity as text: `call 2026-12-16T14:00 "Call with Sanne" (Daniel)`. */
+function activityText(item: ActivityItem): string {
+  return withFacts(`${item.kind} ${item.at} "${item.title}"`, [item.by]);
+}
+
 /** A visual's data as compact text the model can read back next turn. */
 function visualDataText(visual: ChatVisual): string {
   switch (visual.type) {
@@ -436,6 +759,22 @@ function visualDataText(visual: ChatVisual): string {
       );
     case 'records':
       return visual.items.map(recordText).join(', ');
+    case 'tasks':
+      return visual.items.map(taskText).join(', ');
+    case 'events':
+      return visual.items.map(eventText).join(', ');
+    case 'tickets':
+      return visual.items.map(ticketText).join(', ');
+    case 'emails':
+      return visual.items.map(emailText).join(', ');
+    case 'invoices':
+      return visual.items.map(invoiceText).join(', ');
+    case 'pipeline':
+      return visual.stages.map((stage) => stageText(stage, visual.currency)).join(', ');
+    case 'progress':
+      return visual.items.map(progressText).join(', ');
+    case 'activity':
+      return visual.items.map(activityText).join(', ');
     default:
       return '';
   }
@@ -483,6 +822,27 @@ export interface VisualCsvHeaders {
   status: string;
   details: string;
   id: string;
+  number: string;
+  priority: string;
+  due: string;
+  project: string;
+  start: string;
+  end: string;
+  location: string;
+  people: string;
+  subject: string;
+  customer: string;
+  updated: string;
+  from: string;
+  received: string;
+  amount: string;
+  currency: string;
+  stage: string;
+  deals: string;
+  done: string;
+  total: string;
+  when: string;
+  by: string;
 }
 
 const DEFAULT_CSV_HEADERS: VisualCsvHeaders = {
@@ -493,6 +853,27 @@ const DEFAULT_CSV_HEADERS: VisualCsvHeaders = {
   status: 'Status',
   details: 'Details',
   id: 'Id',
+  number: 'Number',
+  priority: 'Priority',
+  due: 'Due',
+  project: 'Project',
+  start: 'Start',
+  end: 'End',
+  location: 'Location',
+  people: 'People',
+  subject: 'Subject',
+  customer: 'Customer',
+  updated: 'Updated',
+  from: 'From',
+  received: 'Received',
+  amount: 'Amount',
+  currency: 'Currency',
+  stage: 'Stage',
+  deals: 'Deals',
+  done: 'Done',
+  total: 'Total',
+  when: 'When',
+  by: 'By',
 };
 
 /** Text a spreadsheet would read as a formula (`=HYPERLINK(…)`, `+cmd|…`, `@SUM(…)`). */
@@ -534,6 +915,77 @@ export function visualToRows(visual: ChatVisual, headers: Partial<VisualCsvHeade
           [item.subtitle, ...(item.fields ?? []).map((f) => `${f.label}: ${f.value}`)].filter(Boolean).join(' · '),
           item.id,
         ]),
+      ];
+    case 'tasks':
+      return [
+        [h.number, h.label, h.status, h.priority, h.due, h.project, h.id],
+        ...visual.items.map((item) => [
+          item.number ?? null,
+          item.title,
+          item.status ?? null,
+          item.priority ?? null,
+          item.dueDate ?? null,
+          item.project ?? null,
+          item.id,
+        ]),
+      ];
+    case 'events':
+      return [
+        [h.label, h.start, h.end, h.location, h.people, h.id],
+        ...visual.items.map((item) => [
+          item.title,
+          item.start,
+          item.end ?? null,
+          item.location ?? null,
+          item.attendees?.join(', ') ?? null,
+          item.id ?? null,
+        ]),
+      ];
+    case 'tickets':
+      return [
+        [h.number, h.subject, h.status, h.priority, h.customer, h.updated, h.id],
+        ...visual.items.map((item) => [
+          item.number ?? null,
+          item.subject,
+          item.status ?? null,
+          item.priority ?? null,
+          item.customer ?? null,
+          item.updatedAt ?? null,
+          item.id,
+        ]),
+      ];
+    case 'emails':
+      return [
+        [h.from, h.subject, h.received, h.details],
+        ...visual.items.map((item) => [item.from, item.subject, item.receivedAt ?? null, item.snippet ?? null]),
+      ];
+    case 'invoices':
+      return [
+        [h.number, h.customer, h.amount, h.currency, h.due, h.status, h.id],
+        ...visual.items.map((item) => [
+          item.number,
+          item.customer ?? null,
+          item.amount,
+          item.currency ?? null,
+          item.dueDate ?? null,
+          item.status ?? null,
+          item.id ?? null,
+        ]),
+      ];
+    case 'pipeline':
+      return [
+        [h.stage, h.deals, h.amount, h.currency],
+        ...visual.stages.map((stage) => [stage.name, stage.count, stage.amount ?? null, visual.currency ?? null]),
+      ];
+    case 'progress':
+      return [
+        [h.label, h.done, h.total, h.details],
+        ...visual.items.map((item) => [item.label, item.done, item.total, item.detail ?? null]),
+      ];
+    case 'activity':
+      return [
+        [h.when, h.type, h.label, h.by, h.details],
+        ...visual.items.map((item) => [item.at, item.kind, item.title, item.by ?? null, item.detail ?? null]),
       ];
     default:
       return [];

@@ -159,7 +159,15 @@
       "chart": "Диаграма",
       "stats": "Показатели",
       "table": "Таблица",
-      "records": "Записи"
+      "records": "Записи",
+      "tasks": "Задачи",
+      "events": "Събития",
+      "tickets": "Заявки",
+      "emails": "Имейли",
+      "invoices": "Фактури",
+      "pipeline": "Фуния",
+      "progress": "Напредък",
+      "activity": "Активност"
     },
     "replyCount": {
       "one": "{count} отговор",
