@@ -44,7 +44,8 @@
         "lists",
         "telephony",
         "tasks",
-        "workflows"
+        "workflows",
+        "analytics"
       ]
     },
     {
@@ -59,7 +60,8 @@
         "commerce_channels",
         "websites",
         "companies",
-        "people"
+        "people",
+        "analytics"
       ]
     },
     {
@@ -79,7 +81,8 @@
         "boxes",
         "returns",
         "pickups",
-        "integrations"
+        "integrations",
+        "analytics"
       ]
     },
     {
@@ -95,7 +98,8 @@
         "reports",
         "settings",
         "taxes",
-        "tax_ids"
+        "tax_ids",
+        "analytics"
       ]
     },
     {
@@ -115,7 +119,8 @@
         "activities",
         "telephony",
         "workflows",
-        "integrations"
+        "integrations",
+        "analytics"
       ]
     },
     {
@@ -132,7 +137,8 @@
         "messages",
         "integrations",
         "portfolio",
-        "project_templates"
+        "project_templates",
+        "analytics"
       ]
     },
     {
@@ -152,7 +158,8 @@
         "tasks",
         "events",
         "calendars",
-        "domains"
+        "domains",
+        "analytics"
       ]
     },
     {
@@ -163,7 +170,8 @@
         "messages",
         "settings",
         "tasks",
-        "agents"
+        "agents",
+        "analytics"
       ]
     },
     {
@@ -174,7 +182,8 @@
         "sessions",
         "recordings",
         "people",
-        "calendars"
+        "calendars",
+        "analytics"
       ]
     },
     {
@@ -187,7 +196,8 @@
         "meetings",
         "tasks",
         "people",
-        "integrations"
+        "integrations",
+        "analytics"
       ]
     },
     {
@@ -195,7 +205,8 @@
       "label": "WeldCall",
       "objects": [
         "activities",
-        "telephony"
+        "telephony",
+        "analytics"
       ]
     },
     {
@@ -217,7 +228,8 @@
         "workflow-webhooks",
         "integrations",
         "entities",
-        "accounts"
+        "accounts",
+        "analytics"
       ]
     },
     {
@@ -245,14 +257,16 @@
       "label": "WeldAds",
       "objects": [
         "ad_accounts",
-        "ad_campaigns"
+        "ad_campaigns",
+        "analytics"
       ]
     },
     {
       "code": "weldknow",
       "label": "WeldKnow",
       "objects": [
-        "knowledge"
+        "knowledge",
+        "analytics"
       ]
     },
     {
@@ -261,7 +275,8 @@
       "objects": [
         "prospects",
         "lists",
-        "companies"
+        "companies",
+        "analytics"
       ]
     },
     {
@@ -305,7 +320,8 @@
       "label": "WeldSign",
       "objects": [
         "sign_envelopes",
-        "sign_templates"
+        "sign_templates",
+        "analytics"
       ]
     },
     {
@@ -313,7 +329,8 @@
       "label": "WeldForms",
       "objects": [
         "forms",
-        "form_responses"
+        "form_responses",
+        "analytics"
       ]
     },
     {
@@ -335,7 +352,8 @@
         "merge_releases",
         "merge_teams",
         "merge_connections",
-        "merge_security"
+        "merge_security",
+        "analytics"
       ]
     },
     {
@@ -346,7 +364,8 @@
         "reach_prospects",
         "reach_inbox",
         "reach_mailboxes",
-        "reach_settings"
+        "reach_settings",
+        "analytics"
       ]
     },
     {
@@ -357,7 +376,8 @@
         "bound_templates",
         "bound_contacts",
         "bound_send",
-        "bound_settings"
+        "bound_settings",
+        "analytics"
       ]
     },
     {
@@ -374,7 +394,8 @@
         "announcements",
         "payroll",
         "companies",
-        "people"
+        "people",
+        "analytics"
       ]
     }
   ],
@@ -3714,7 +3735,6 @@
         "posts:create",
         "posts:update",
         "posts:delete",
-        "analytics:read",
         "ad_accounts:read",
         "ad_accounts:update",
         "ad_campaigns:read",
@@ -3956,7 +3976,29 @@
         "websites:create",
         "websites:update",
         "websites:delete",
-        "websites:manage"
+        "websites:manage",
+        "weldcrm:analytics:read",
+        "weldcommerce:analytics:read",
+        "weldstash:analytics:read",
+        "weldbooks:analytics:read",
+        "welddesk:analytics:read",
+        "weldflow:analytics:read",
+        "weldmail:analytics:read",
+        "weldchat:analytics:read",
+        "weldmeet:analytics:read",
+        "weldcalendar:analytics:read",
+        "weldcall:analytics:read",
+        "weldconnect:analytics:read",
+        "weldsocial:analytics:read",
+        "weldads:analytics:read",
+        "weldknow:analytics:read",
+        "welddata:analytics:read",
+        "weldsign:analytics:read",
+        "weldforms:analytics:read",
+        "weldmerge:analytics:read",
+        "weldreach:analytics:read",
+        "weldbound:analytics:read",
+        "weldhr:analytics:read"
       ]
     },
     "MEMBER": {
@@ -4117,7 +4159,6 @@
         "posts:create",
         "posts:update",
         "campaigns:read",
-        "analytics:read",
         "ad_accounts:read",
         "ad_accounts:update",
         "ad_campaigns:read",
@@ -4226,7 +4267,28 @@
         "commerce_settings:read",
         "websites:read",
         "websites:create",
-        "websites:update"
+        "websites:update",
+        "weldcrm:analytics:read",
+        "weldcommerce:analytics:read",
+        "weldstash:analytics:read",
+        "weldbooks:analytics:read",
+        "welddesk:analytics:read",
+        "weldflow:analytics:read",
+        "weldmail:analytics:read",
+        "weldchat:analytics:read",
+        "weldmeet:analytics:read",
+        "weldcalendar:analytics:read",
+        "weldcall:analytics:read",
+        "weldconnect:analytics:read",
+        "weldsocial:analytics:read",
+        "weldads:analytics:read",
+        "weldknow:analytics:read",
+        "welddata:analytics:read",
+        "weldsign:analytics:read",
+        "weldforms:analytics:read",
+        "weldmerge:analytics:read",
+        "weldreach:analytics:read",
+        "weldbound:analytics:read"
       ]
     },
     "OWNER": {
@@ -4309,7 +4371,6 @@
         "sessions:read",
         "recordings:read",
         "posts:read",
-        "analytics:read",
         "ad_accounts:read",
         "ad_campaigns:read",
         "prospects:read",
@@ -4345,7 +4406,28 @@
         "discounts:read",
         "commerce_channels:read",
         "commerce_settings:read",
-        "websites:read"
+        "websites:read",
+        "weldcrm:analytics:read",
+        "weldcommerce:analytics:read",
+        "weldstash:analytics:read",
+        "weldbooks:analytics:read",
+        "welddesk:analytics:read",
+        "weldflow:analytics:read",
+        "weldmail:analytics:read",
+        "weldchat:analytics:read",
+        "weldmeet:analytics:read",
+        "weldcalendar:analytics:read",
+        "weldcall:analytics:read",
+        "weldconnect:analytics:read",
+        "weldsocial:analytics:read",
+        "weldads:analytics:read",
+        "weldknow:analytics:read",
+        "welddata:analytics:read",
+        "weldsign:analytics:read",
+        "weldforms:analytics:read",
+        "weldmerge:analytics:read",
+        "weldreach:analytics:read",
+        "weldbound:analytics:read"
       ]
     }
   }

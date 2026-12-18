@@ -27,16 +27,20 @@ export const APP_CONTEXT_HEADER = 'X-Weld-App';
 export const WORKSPACE_APP_CONTEXT = 'workspace';
 
 // Object lists follow what each module's screens call: its own hooks plus the
-// shared record panels it opens. Generic cross-module lookups (WeldChat
-// resolving any entity's title, the workspace shell's header widgets) are
-// left out on purpose; those requests fall back to the any-app check.
+// shared record panels it opens. `analytics` is the app's Analytics overview
+// (ADR EVT-023): every app with business numbers has it, so
+// `<app>:analytics:read` is granted per app; the documents, Drive, Pass, Host
+// and WeldPanel (analytics is its whole product) don't. Generic cross-module
+// lookups (WeldChat resolving any entity's title, the workspace shell's
+// header widgets) are left out on purpose; those requests fall back to the
+// any-app check.
 export const PERMISSION_APPS: readonly PermissionAppDefinition[] = [
   {
     code: 'weldcrm',
     label: 'WeldCRM',
     objects: [
       'companies', 'people', 'contacts', 'leads', 'opportunities', 'activities',
-      'pipelines', 'quotes', 'lists', 'telephony', 'tasks', 'workflows',
+      'pipelines', 'quotes', 'lists', 'telephony', 'tasks', 'workflows', 'analytics',
     ],
   },
   {
@@ -44,27 +48,27 @@ export const PERMISSION_APPS: readonly PermissionAppDefinition[] = [
     // objects of WeldStash too, which fulfils the orders.
     code: 'weldcommerce',
     label: 'WeldCommerce',
-    objects: ['products', 'categories', 'orders', 'discounts', 'commerce_settings', 'commerce_channels', 'websites', 'companies', 'people'],
+    objects: ['products', 'categories', 'orders', 'discounts', 'commerce_settings', 'commerce_channels', 'websites', 'companies', 'people', 'analytics'],
   },
   {
     code: 'weldstash',
     label: 'WeldStash',
     objects: [
       'products', 'inventory', 'warehouses', 'picklists', 'locations', 'suppliers',
-      'orders', 'purchase_orders', 'parcels', 'carriers', 'boxes', 'returns', 'pickups', 'integrations',
+      'orders', 'purchase_orders', 'parcels', 'carriers', 'boxes', 'returns', 'pickups', 'integrations', 'analytics',
     ],
   },
   {
     code: 'weldbooks',
     label: 'WeldBooks',
-    objects: ['entities', 'invoices', 'bills', 'journal', 'accounts', 'banking', 'reports', 'settings', 'taxes', 'tax_ids'],
+    objects: ['entities', 'invoices', 'bills', 'journal', 'accounts', 'banking', 'reports', 'settings', 'taxes', 'tax_ids', 'analytics'],
   },
   {
     code: 'welddesk',
     label: 'WeldDesk',
     objects: [
       'tickets', 'conversations', 'problems', 'articles', 'agents', 'departments', 'slas', 'settings',
-      'companies', 'people', 'activities', 'telephony', 'workflows', 'integrations',
+      'companies', 'people', 'activities', 'telephony', 'workflows', 'integrations', 'analytics',
     ],
   },
   {
@@ -72,7 +76,7 @@ export const PERMISSION_APPS: readonly PermissionAppDefinition[] = [
     label: 'WeldFlow',
     objects: [
       'projects', 'tasks', 'milestones', 'time', 'files', 'companies', 'channels',
-      'messages', 'integrations', 'portfolio', 'project_templates',
+      'messages', 'integrations', 'portfolio', 'project_templates', 'analytics',
     ],
   },
   {
@@ -81,28 +85,28 @@ export const PERMISSION_APPS: readonly PermissionAppDefinition[] = [
     objects: [
       'accounts', 'messages', 'templates', 'companies', 'people', 'contacts',
       'opportunities', 'pipelines', 'activities', 'channels', 'tasks', 'events',
-      'calendars', 'domains',
+      'calendars', 'domains', 'analytics',
     ],
   },
   {
     code: 'weldchat',
     label: 'WeldChat',
-    objects: ['channels', 'messages', 'settings', 'tasks', 'agents'],
+    objects: ['channels', 'messages', 'settings', 'tasks', 'agents', 'analytics'],
   },
   {
     code: 'weldmeet',
     label: 'WeldMeet',
-    objects: ['meetings', 'sessions', 'recordings', 'people', 'calendars'],
+    objects: ['meetings', 'sessions', 'recordings', 'people', 'calendars', 'analytics'],
   },
   {
     code: 'weldcalendar',
     label: 'WeldCalendar',
-    objects: ['events', 'calendars', 'bookings', 'meetings', 'tasks', 'people', 'integrations'],
+    objects: ['events', 'calendars', 'bookings', 'meetings', 'tasks', 'people', 'integrations', 'analytics'],
   },
   {
     code: 'weldcall',
     label: 'WeldCall',
-    objects: ['activities', 'telephony'],
+    objects: ['activities', 'telephony', 'analytics'],
   },
   {
     code: 'welddrive',
@@ -114,7 +118,7 @@ export const PERMISSION_APPS: readonly PermissionAppDefinition[] = [
     label: 'WeldConnect',
     objects: [
       'workflows', 'workflow-executions', 'workflow-templates', 'workflow-variables',
-      'workflow-webhooks', 'integrations', 'entities', 'accounts',
+      'workflow-webhooks', 'integrations', 'entities', 'accounts', 'analytics',
     ],
   },
   {
@@ -130,17 +134,17 @@ export const PERMISSION_APPS: readonly PermissionAppDefinition[] = [
   {
     code: 'weldads',
     label: 'WeldAds',
-    objects: ['ad_accounts', 'ad_campaigns'],
+    objects: ['ad_accounts', 'ad_campaigns', 'analytics'],
   },
   {
     code: 'weldknow',
     label: 'WeldKnow',
-    objects: ['knowledge'],
+    objects: ['knowledge', 'analytics'],
   },
   {
     code: 'welddata',
     label: 'WeldData',
-    objects: ['prospects', 'lists', 'companies'],
+    objects: ['prospects', 'lists', 'companies', 'analytics'],
   },
   {
     code: 'weldpass',
@@ -170,12 +174,12 @@ export const PERMISSION_APPS: readonly PermissionAppDefinition[] = [
   {
     code: 'weldsign',
     label: 'WeldSign',
-    objects: ['sign_envelopes', 'sign_templates'],
+    objects: ['sign_envelopes', 'sign_templates', 'analytics'],
   },
   {
     code: 'weldforms',
     label: 'WeldForms',
-    objects: ['forms', 'form_responses'],
+    objects: ['forms', 'form_responses', 'analytics'],
   },
   {
     code: 'weldpanel',
@@ -185,23 +189,23 @@ export const PERMISSION_APPS: readonly PermissionAppDefinition[] = [
   {
     code: 'weldmerge',
     label: 'WeldMerge',
-    objects: ['merge_issues', 'merge_pull_requests', 'merge_releases', 'merge_teams', 'merge_connections', 'merge_security'],
+    objects: ['merge_issues', 'merge_pull_requests', 'merge_releases', 'merge_teams', 'merge_connections', 'merge_security', 'analytics'],
   },
   {
     code: 'weldreach',
     label: 'WeldReach',
-    objects: ['reach_campaigns', 'reach_prospects', 'reach_inbox', 'reach_mailboxes', 'reach_settings'],
+    objects: ['reach_campaigns', 'reach_prospects', 'reach_inbox', 'reach_mailboxes', 'reach_settings', 'analytics'],
   },
   {
     // Email marketing to people who opted in (weldsuite-documentation/plans/weldbound.md).
     code: 'weldbound',
     label: 'WeldBound',
-    objects: ['bound_campaigns', 'bound_templates', 'bound_contacts', 'bound_send', 'bound_settings'],
+    objects: ['bound_campaigns', 'bound_templates', 'bound_contacts', 'bound_send', 'bound_settings', 'analytics'],
   },
   {
     code: 'weldhr',
     label: 'WeldHR',
-    objects: ['employees', 'attendance', 'leave', 'declarations', 'absences', 'coaching', 'evaluations', 'announcements', 'payroll', 'companies', 'people'],
+    objects: ['employees', 'attendance', 'leave', 'declarations', 'absences', 'coaching', 'evaluations', 'announcements', 'payroll', 'companies', 'people', 'analytics'],
   },
 ];
 

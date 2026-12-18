@@ -144,6 +144,10 @@ const PERMISSION_ENTITIES = [
   { entityKey: 'accountingSettings', group: 'weldbooks', scopes: ro('accounting_settings') },
   // WeldPanel — product analytics: projects, reports, dashboards, cohorts, people and groups, read only (`/v1/panel`).
   { entityKey: 'panelAnalytics', group: 'weldpanel', scopes: ro('panel') },
+  // App analytics: every app's overview and metrics, read only (`/v1/analytics`,
+  // ADR EVT-023; served from phase 8 of weldsuite-documentation/plans/app-analytics.md).
+  // A personal key's numbers count only what its owner can see.
+  { entityKey: 'appAnalytics', group: 'analytics', scopes: ro('analytics') },
   // Settings
   { entityKey: 'settings', group: 'settings', scopes: ro('settings') },
   { entityKey: 'members', group: 'settings', scopes: ro('members') },
@@ -193,6 +197,7 @@ const GROUP_LOGOS: Record<string, string> = {
   automation: '/assets/images/weldconnect/icon.svg?v=2',
   weldbooks: '/assets/images/weldbooks/icon.svg?v=6',
   weldpanel: '/assets/images/weldpanel/icon.svg?v=2',
+  analytics: '/assets/images/weldsuite/icon.svg',
   settings: '/assets/images/weldsuite/icon.svg',
 };
 
