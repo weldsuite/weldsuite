@@ -23,6 +23,7 @@ const allowances = {
   fileStorageGb: null,
   meters: [{ meter: 'emails' as const, perSeat: 1000, perWorkspace: null, allowance: 3000, block: 1000, tokensPerBlock: 5 }],
   counts: [],
+  analytics: { historyMonths: null, reportBuilder: true, scheduledReports: true, exports: true },
 };
 
 describe('UsageMetersSection', () => {

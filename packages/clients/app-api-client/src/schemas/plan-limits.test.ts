@@ -14,12 +14,29 @@ describe('planLimitsSchema', () => {
     for (const row of rows) expect(planLimitsSchema.strict().safeParse(row).error).toBeUndefined();
   });
 
+  it('accepts every analytics object the EU analytics script writes', () => {
+    const script = readFileSync(
+      new URL('../../../../../scripts/pricing/2026-12-eu-analytics.sql', import.meta.url),
+      'utf8',
+    );
+    const rows = [...script.matchAll(/'(\{[^']+\})'::jsonb/g)].map((match) => JSON.parse(match[1] ?? '') as unknown);
+    expect(rows).toHaveLength(4);
+    for (const row of rows) {
+      expect(planLimitsSchema.strict().safeParse({ analytics: row }).error).toBeUndefined();
+    }
+  });
+
+  it('refuses an analytics key it does not know', () => {
+    expect(planLimitsSchema.safeParse({ analytics: { charts: true } }).success).toBe(false);
+    expect(planLimitsSchema.safeParse({ analytics: { historyMonths: -1 } }).success).toBe(false);
+  });
+
   it('accepts every meters object the EU meters script writes', () => {
     const script = readFileSync(new URL('../../../../../scripts/pricing/2026-12-eu-meters.sql', import.meta.url), 'utf8');
     const rows = [...script.matchAll(/'(\{[^']+\})'::jsonb/g)].map((match) => JSON.parse(match[1] ?? '') as unknown);
     expect(rows).toHaveLength(4);
     for (const row of rows) {
-      const parsed = planLimitsSchema.strict().safeParse(row);
+      const parsed = planLimitsSchema.strict().safeParse({ meters: row });
       expect(parsed.error).toBeUndefined();
       expect(Object.keys(parsed.data?.meters ?? {}).sort()).toEqual([
         'campaign_emails',
@@ -71,8 +88,12 @@ describe('planAllowancesSchema', () => {
         { meter: 'workflow_runs', perSeat: 1000, perWorkspace: null, allowance: 3000, block: 100, tokensPerBlock: 20 },
       ],
       counts: [{ count: 'dns_zones', limit: 10 }],
+      analytics: { historyMonths: 12, reportBuilder: false, scheduledReports: false, exports: false },
     };
     expect(planAllowancesSchema.safeParse(answer).success).toBe(true);
+    expect(
+      planAllowancesSchema.safeParse({ ...answer, analytics: { ...answer.analytics, historyMonths: null } }).success,
+    ).toBe(true);
   });
 });
 

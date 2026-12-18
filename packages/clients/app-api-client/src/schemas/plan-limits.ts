@@ -83,6 +83,23 @@ export const planMeterLimitSchema = z
   });
 export type PlanMeterLimit = z.infer<typeof planMeterLimitSchema>;
 
+/**
+ * `limits.analytics`: what a plan allows of app analytics (ADR EVT-023). The
+ * apps' overviews are on every plan; history beyond `historyMonths` (counted
+ * back from today, `null` for all of it) and the three features are not. A
+ * paid row that leaves a key out has it; an unpaid one takes Free's value,
+ * else 12 months and none of the features.
+ */
+export const planAnalyticsLimitsSchema = z.object({
+  historyMonths: limit.optional(),
+  /** Saved reports and custom dashboards. */
+  reportBuilder: z.boolean().optional(),
+  scheduledReports: z.boolean().optional(),
+  /** CSV and PDF exports of reports. */
+  exports: z.boolean().optional(),
+});
+export type PlanAnalyticsLimits = z.infer<typeof planAnalyticsLimitsSchema>;
+
 /** `plans.features.limits`: what one plan row states. */
 export const planLimitsSchema = z.object({
   /** Tokens granted per billed seat each period. */
@@ -96,8 +113,19 @@ export const planLimitsSchema = z.object({
   /** The storefront transaction fee in hundredths of a percent (ADR COM-015). */
   storefrontFeeBasisPoints: z.number().int().min(0).max(10_000).optional(),
   fileStorageGbPerSeat: limit.optional(),
+  analytics: planAnalyticsLimitsSchema.strict().optional(),
 });
 export type PlanLimits = z.infer<typeof planLimitsSchema>;
+
+/** `analytics` in `GET /api/billing/limits`: the plan's analytics, resolved for the workspace. */
+export const analyticsAllowancesSchema = z.object({
+  /** Months of history a query reads; `null` reads all of it. */
+  historyMonths: z.number().int().nullable(),
+  reportBuilder: z.boolean(),
+  scheduledReports: z.boolean(),
+  exports: z.boolean(),
+});
+export type AnalyticsAllowances = z.infer<typeof analyticsAllowancesSchema>;
 
 /** One limited meter as it applies to a workspace; one of `perSeat` and `perWorkspace` is set. */
 export const planMeterAllowanceSchema = z.object({
@@ -126,6 +154,7 @@ export const planAllowancesSchema = z.object({
   meters: z.array(planMeterAllowanceSchema),
   /** Every count the plan limits; a count not listed is unlimited. */
   counts: z.array(z.object({ count: z.enum(PLAN_COUNTS), limit: z.number().int() })),
+  analytics: analyticsAllowancesSchema,
 });
 export type PlanAllowances = z.infer<typeof planAllowancesSchema>;
 
